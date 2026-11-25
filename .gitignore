@@ -18,3 +18,4 @@ storybook-static
 # Local Netlify folder
 .netlify
 .vitest/
+.playwright-mcp/

@@ -1,0 +1,64 @@
+.typography-sheet {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 248px), 248px));
+  align-content: start;
+  gap: 10px;
+  min-height: 100vh;
+  padding: 24px;
+  background: #faf5fb;
+}
+
+.typography-column {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.typography-sample {
+  display: flex;
+  min-height: 68px;
+  flex-direction: column;
+  justify-content: center;
+  padding: 8px 10px;
+  border: 1px solid #842093;
+  border-radius: 6px;
+  background: #fff;
+  color: #5d5e73;
+}
+
+.typography-example {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: fit-content;
+  margin: 0;
+  transition:
+    font 200ms ease,
+    letter-spacing 200ms ease;
+}
+
+.typography-size {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 5px;
+  background: #f5a0f1;
+  color: #6b176f;
+  font: 700 11px/1 sans-serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .typography-example {
+    transition: none;
+  }
+}
+
+@media (max-width: 540px) {
+  .typography-sheet {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

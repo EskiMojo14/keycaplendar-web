@@ -1,6 +1,6 @@
-import type { Preview } from "@storybook/tanstack-react";
+import { definePreview } from "@storybook/tanstack-react";
 
-const preview: Preview = {
+export default definePreview({
   parameters: {
     controls: {
       matchers: {
@@ -16,6 +16,4 @@ const preview: Preview = {
       test: "todo",
     },
   },
-};
-
-export default preview;
+});

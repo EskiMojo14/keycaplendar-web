@@ -1,7 +1,6 @@
 :root {
-  --typescale-family-logo: "Courgette", cursive;
-  --typescale-family-brand: "Roboto Slab", serif;
-  --typescale-family-plain: "Lato", sans-serif;
+  --typescale-family-brand: "Merriweather", serif;
+  --typescale-family-plain: "Signika", sans-serif;
 
   /* display */
   --typescale-display-large: 400 57px/64px var(--typescale-family-brand);
