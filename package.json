@@ -29,7 +29,6 @@
     "tailwindcss": "^4.1.18"
   },
   "devDependencies": {
-    "@chromatic-com/storybook": "latest",
     "@netlify/vite-plugin-tanstack-start": "^1.2.15",
     "@storybook/addon-a11y": "10.6.8",
     "@storybook/addon-docs": "10.6.8",
