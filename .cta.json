@@ -14,9 +14,5 @@
   "intent": true,
   "version": 1,
   "framework": "react",
-  "chosenAddOns": [
-    "netlify",
-    "storybook",
-    "tanstack-query"
-  ]
+  "chosenAddOns": ["netlify", "storybook", "tanstack-query"]
 }

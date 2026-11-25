@@ -6,12 +6,13 @@
     "#/*": "./src/*"
   },
   "scripts": {
-    "dev": "vite dev --port 3000",
-    "generate-routes": "vite build",
-    "build": "vite build",
-    "preview": "vite preview",
+    "dev": "vp dev --port 3000",
+    "generate-routes": "vp build",
+    "build": "vp build",
+    "preview": "vp preview",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "prepare": "vp config"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.18",
@@ -40,12 +41,13 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^6.0.1",
-    "@vitest/browser-playwright": "latest",
-    "@vitest/coverage-v8": "latest",
+    "@vitest/browser-playwright": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
     "playwright": "latest",
     "storybook": "10.6.8",
     "typescript": "^6.0.2",
-    "vite": "^8.0.0",
-    "vitest": "latest"
+    "vite": "catalog:",
+    "vite-plus": "catalog:",
+    "vitest": "catalog:"
   }
 }
