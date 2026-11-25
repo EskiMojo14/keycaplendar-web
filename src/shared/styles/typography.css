@@ -1,0 +1,105 @@
+:root {
+  --typescale-family-logo: "Courgette", cursive;
+  --typescale-family-brand: "Roboto Slab", serif;
+  --typescale-family-plain: "Lato", sans-serif;
+
+  /* display */
+  --typescale-display-large: 400 57px/64px var(--typescale-family-brand);
+  --typescale-display-large-letter-spacing: -0.25px;
+
+  --typescale-display-medium: 400 45px/52px var(--typescale-family-brand);
+  --typescale-display-medium-letter-spacing: 0;
+
+  --typescale-display-small: 400 36px/44px var(--typescale-family-brand);
+  --typescale-display-small-letter-spacing: 0;
+
+  /* headline */
+  --typescale-headline-large: 400 32px/40px var(--typescale-family-brand);
+  --typescale-headline-large-letter-spacing: 0;
+
+  --typescale-headline-medium: 400 28px/36px var(--typescale-family-brand);
+  --typescale-headline-medium-letter-spacing: 0;
+
+  --typescale-headline-small: 400 24px/32px var(--typescale-family-brand);
+  --typescale-headline-small-letter-spacing: 0;
+
+  /* body */
+  --typescale-body-large: 400 16px/24px var(--typescale-family-plain);
+  --typescale-body-large-letter-spacing: 0.5px;
+
+  --typescale-body-medium: 400 14px/20px var(--typescale-family-plain);
+  --typescale-body-medium-letter-spacing: 0.25px;
+
+  --typescale-body-small: 400 12px/16px var(--typescale-family-plain);
+  --typescale-body-small-letter-spacing: 0.4px;
+
+  /* label */
+  --typescale-label-large: 500 14px/20px var(--typescale-family-plain);
+  --typescale-label-large-letter-spacing: 0.1px;
+
+  --typescale-label-medium: 500 12px/16px var(--typescale-family-plain);
+  --typescale-label-medium-letter-spacing: 0.5px;
+
+  --typescale-label-small: 500 11px/16px var(--typescale-family-plain);
+  --typescale-label-small-letter-spacing: 0.5px;
+
+  /* title */
+  --typescale-title-large: 400 22px/28px var(--typescale-family-plain);
+  --typescale-title-large-letter-spacing: 0;
+
+  --typescale-title-medium: 500 16px/24px var(--typescale-family-plain);
+  --typescale-title-medium-letter-spacing: 0.15px;
+
+  --typescale-title-small: 500 14px/20px var(--typescale-family-plain);
+  --typescale-title-small-letter-spacing: 0.1px;
+
+  /* emphasized display */
+  --typescale-display-large-emphasized: 500 57px/64px var(--typescale-family-brand);
+  --typescale-display-large-emphasized-letter-spacing: 0;
+
+  --typescale-display-medium-emphasized: 500 45px/52px var(--typescale-family-brand);
+  --typescale-display-medium-emphasized-letter-spacing: 0;
+
+  --typescale-display-small-emphasized: 500 36px/44px var(--typescale-family-brand);
+  --typescale-display-small-emphasized-letter-spacing: 0;
+
+  /* emphasized headline */
+  --typescale-headline-large-emphasized: 500 32px/40px var(--typescale-family-brand);
+  --typescale-headline-large-emphasized-letter-spacing: 0;
+
+  --typescale-headline-medium-emphasized: 500 28px/36px var(--typescale-family-brand);
+  --typescale-headline-medium-emphasized-letter-spacing: 0;
+
+  --typescale-headline-small-emphasized: 500 24px/32px var(--typescale-family-brand);
+  --typescale-headline-small-emphasized-letter-spacing: 0;
+
+  /* emphasized body */
+  --typescale-body-large-emphasized: 500 16px/24px var(--typescale-family-plain);
+  --typescale-body-large-emphasized-letter-spacing: 0.15px;
+
+  --typescale-body-medium-emphasized: 500 14px/20px var(--typescale-family-plain);
+  --typescale-body-medium-emphasized-letter-spacing: 0.25px;
+
+  --typescale-body-small-emphasized: 500 12px/16px var(--typescale-family-plain);
+  --typescale-body-small-emphasized-letter-spacing: 0.4px;
+
+  /* emphasized label */
+  --typescale-label-large-emphasized: 700 14px/20px var(--typescale-family-plain);
+  --typescale-label-large-emphasized-letter-spacing: 0.1px;
+
+  --typescale-label-medium-emphasized: 700 12px/16px var(--typescale-family-plain);
+  --typescale-label-medium-emphasized-letter-spacing: 0.5px;
+
+  --typescale-label-small-emphasized: 700 11px/16px var(--typescale-family-plain);
+  --typescale-label-small-emphasized-letter-spacing: 0.5px;
+
+  /* emphasized title */
+  --typescale-title-large-emphasized: 500 22px/28px var(--typescale-family-plain);
+  --typescale-title-large-emphasized-letter-spacing: 0;
+
+  --typescale-title-medium-emphasized: 700 16px/24px var(--typescale-family-plain);
+  --typescale-title-medium-emphasized-letter-spacing: 0.15px;
+
+  --typescale-title-small-emphasized: 700 14px/20px var(--typescale-family-plain);
+  --typescale-title-small-emphasized-letter-spacing: 0.1px;
+}
