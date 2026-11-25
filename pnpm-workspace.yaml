@@ -4,6 +4,8 @@ allowBuilds:
   sharp: true
 packages:
   - .
+patchedDependencies:
+  postcss-extend-rule@4.0.0: patches/postcss-extend-rule@4.0.0.patch
 catalog:
   vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
   vitest: 5.1.1

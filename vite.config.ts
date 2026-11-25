@@ -10,6 +10,8 @@ import viteReact from "@vitejs/plugin-react";
 import { defineConfig, lazyPlugins } from "vite-plus";
 import { playwright } from "vite-plus/test/browser-playwright";
 
+import { cssConfig } from "./config/css.config.ts";
+
 const dirname =
   typeof __dirname !== "undefined" ? __dirname : path.dirname(fileURLToPath(import.meta.url));
 
@@ -33,8 +35,16 @@ const config = defineConfig({
     tsconfigPaths: true,
   },
   plugins: lazyPlugins(() => [devtools(), netlify(), tailwindcss(), tanstackStart(), viteReact()]),
+  css: cssConfig,
   test: {
     projects: [
+      {
+        extends: true,
+        test: {
+          name: "node",
+          include: ["config/**/*.node.test.ts"],
+        },
+      },
       {
         extends: true,
         plugins: [
