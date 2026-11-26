@@ -3,6 +3,7 @@ import type { AnyRouter, LinkComponentProps, RegisteredRouter } from "@tanstack/
 import type { ComponentPropsWithRef, MouseEventHandler, ReactElement, ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
+import { useButtonGroupItem } from "#/shared/components/button-group/context";
 import { useRipple } from "#/shared/components/ripple";
 import { withTooltip } from "#/shared/components/tooltip";
 import type { TooltipProps } from "#/shared/components/tooltip";
@@ -64,12 +65,13 @@ function IconButtonBase({
   onPointerLeave,
   selected,
   shape = "round",
-  size = "small",
+  size: sizeProp,
   title,
   type = "button",
   width = "default",
   ...buttonProps
 }: IconButtonBaseProps) {
+  const { size, groupPressed } = useButtonGroupItem(sizeProp, buttonProps.id);
   const { handlers, ripple } = useRipple<HTMLButtonElement>({
     disabled,
     "aria-disabled": ariaDisabled,
@@ -98,7 +100,13 @@ function IconButtonBase({
       aria-disabled={ariaDisabled}
       aria-pressed={selected}
       {...iconButtonBem({
-        modifiers: [`color-${color}`, `shape-${shape}`, `size-${size}`, `width-${width}`],
+        modifiers: [
+          `color-${color}`,
+          `shape-${shape}`,
+          `size-${size}`,
+          `width-${width}`,
+          ...(groupPressed ? ["group-pressed"] : []),
+        ],
         extra: className ?? "",
       })}
       disabled={disabled}
@@ -132,11 +140,12 @@ function ExternalLinkIconButtonBase({
   onPointerLeave,
   role,
   shape = "round",
-  size = "small",
+  size: sizeProp,
   tabIndex,
   width = "default",
   ...linkProps
 }: ExternalLinkIconButtonBaseProps) {
+  const { size, groupPressed } = useButtonGroupItem(sizeProp, linkProps.id);
   const isDisabled = disabled || ariaDisabled === true || ariaDisabled === "true";
   const { handlers, ripple } = useRipple<HTMLAnchorElement>({
     disabled: isDisabled,
@@ -161,7 +170,13 @@ function ExternalLinkIconButtonBase({
       {...linkProps}
       {...handlers}
       {...iconButtonBem({
-        modifiers: [`color-${color}`, `shape-${shape}`, `size-${size}`, `width-${width}`],
+        modifiers: [
+          `color-${color}`,
+          `shape-${shape}`,
+          `size-${size}`,
+          `width-${width}`,
+          ...(groupPressed ? ["group-pressed"] : []),
+        ],
         extra: className ?? "",
       })}
       aria-disabled={isDisabled || ariaDisabled}

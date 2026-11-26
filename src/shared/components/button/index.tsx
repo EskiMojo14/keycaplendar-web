@@ -3,6 +3,7 @@ import type { AnyRouter, LinkComponentProps, RegisteredRouter } from "@tanstack/
 import type { ComponentPropsWithRef, MouseEventHandler, ReactElement, ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
+import { useButtonGroupItem } from "#/shared/components/button-group/context";
 import { useRipple } from "#/shared/components/ripple";
 import { withTooltip } from "#/shared/components/tooltip";
 import type { TooltipProps } from "#/shared/components/tooltip";
@@ -48,10 +49,11 @@ function ButtonBase({
   onPointerDown,
   onPointerLeave,
   selected,
-  size = "small",
+  size: sizeProp,
   type = "button",
   ...buttonProps
 }: ButtonOptions) {
+  const { size, groupPressed } = useButtonGroupItem(sizeProp, buttonProps.id);
   const { handlers, ripple } = useRipple<HTMLButtonElement>({
     disabled,
     "aria-disabled": ariaDisabled,
@@ -80,7 +82,7 @@ function ButtonBase({
       aria-disabled={ariaDisabled}
       aria-pressed={selected}
       {...buttonBem({
-        modifiers: [`color-${color}`, `size-${size}`],
+        modifiers: [`color-${color}`, `size-${size}`, ...(groupPressed ? ["group-pressed"] : [])],
         extra: className ?? "",
       })}
       disabled={disabled}
@@ -116,10 +118,11 @@ function ExternalLinkButtonBase({
   onPointerDown,
   onPointerLeave,
   role,
-  size = "small",
+  size: sizeProp,
   tabIndex,
   ...linkProps
 }: ExternalLinkButtonOptions) {
+  const { size, groupPressed } = useButtonGroupItem(sizeProp, linkProps.id);
   const isDisabled = disabled || ariaDisabled === true || ariaDisabled === "true";
   const { handlers, ripple } = useRipple<HTMLAnchorElement>({
     disabled: isDisabled,
@@ -144,7 +147,7 @@ function ExternalLinkButtonBase({
       {...linkProps}
       {...handlers}
       {...buttonBem({
-        modifiers: [`color-${color}`, `size-${size}`],
+        modifiers: [`color-${color}`, `size-${size}`, ...(groupPressed ? ["group-pressed"] : [])],
         extra: className ?? "",
       })}
       aria-disabled={isDisabled || ariaDisabled}

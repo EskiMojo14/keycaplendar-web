@@ -1,0 +1,133 @@
+.button-group {
+  --button-group-gap: 12px;
+  --button-group-height: calc(40px + var(--md-density-px));
+  --button-group-square-corner: var(--md-sys-shape-medium);
+  --button-group-inner-corner: var(--md-sys-shape-small);
+  --button-group-pressed-corner: var(--md-sys-shape-extra-small);
+  --button-group-standard-pressed-corner: var(--md-sys-shape-small);
+  --button-group-outer-corner: calc(var(--button-group-height) / 2);
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--button-group-gap);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  vertical-align: middle;
+
+  &--size-extra-small {
+    --button-group-gap: 18px;
+    --button-group-height: calc(32px + var(--md-density-px));
+    --button-group-inner-corner: var(--md-sys-shape-extra-small);
+  }
+
+  &--size-medium {
+    --button-group-gap: 8px;
+    --button-group-height: calc(56px + var(--md-density-px));
+    --button-group-square-corner: var(--md-sys-shape-large);
+    --button-group-standard-pressed-corner: var(--md-sys-shape-medium);
+  }
+
+  &--size-large {
+    --button-group-gap: 8px;
+    --button-group-height: calc(96px + var(--md-density-px));
+    --button-group-square-corner: var(--md-sys-shape-extra-large);
+    --button-group-inner-corner: var(--md-sys-shape-large);
+    --button-group-pressed-corner: var(--md-sys-shape-medium);
+    --button-group-standard-pressed-corner: var(--md-sys-shape-large);
+  }
+
+  &--size-extra-large {
+    --button-group-gap: 8px;
+    --button-group-height: calc(136px + var(--md-density-px));
+    --button-group-square-corner: var(--md-sys-shape-extra-large);
+    --button-group-inner-corner: var(--md-sys-shape-large-increased);
+    --button-group-pressed-corner: var(--md-sys-shape-large);
+    --button-group-standard-pressed-corner: var(--md-sys-shape-large);
+  }
+
+  &--shape-square {
+    --button-group-outer-corner: var(--button-group-inner-corner);
+  }
+
+  &--standard > :is(.button, .icon-button) {
+    flex: none;
+    white-space: nowrap;
+    border-radius: calc(var(--button-group-height) / 2);
+
+    &:is([aria-pressed="true"], [aria-current="page"]) {
+      border-radius: var(--button-group-square-corner);
+    }
+  }
+
+  &--standard > .icon-button {
+    min-inline-size: max(0px, calc(48px - var(--button-group-gap)));
+  }
+
+  &--standard&--shape-square > :is(.button, .icon-button) {
+    border-radius: var(--button-group-square-corner);
+
+    &:is([aria-pressed="true"], [aria-current="page"]) {
+      border-radius: calc(var(--button-group-height) / 2);
+    }
+  }
+
+  &--standard
+    > :is(.button, .icon-button):not(:disabled, [aria-disabled="true"]):is(
+      :active,
+      .button--group-pressed,
+      .icon-button--group-pressed
+    ) {
+    border-radius: var(--button-group-standard-pressed-corner);
+  }
+
+  &--connected {
+    --button-group-gap: 2px;
+
+    display: flex;
+    inline-size: 100%;
+
+    > :is(.button, .icon-button) {
+      flex: 1 1 0;
+      min-inline-size: 48px;
+      border-radius: var(--button-group-inner-corner);
+
+      &:where(:nth-child(1 of :is(.button, .icon-button))) {
+        border-start-start-radius: var(--button-group-outer-corner);
+        border-end-start-radius: var(--button-group-outer-corner);
+      }
+
+      &:where(:nth-last-child(1 of :is(.button, .icon-button))) {
+        border-start-end-radius: var(--button-group-outer-corner);
+        border-end-end-radius: var(--button-group-outer-corner);
+      }
+
+      &:is([aria-pressed="true"], [aria-current="page"]) {
+        border-radius: calc(var(--button-group-height) / 2);
+      }
+
+      &:not(:disabled, [aria-disabled="true"]):is(
+          :active,
+          .button--group-pressed,
+          .icon-button--group-pressed
+        ) {
+        border-radius: var(--button-group-pressed-corner);
+
+        &:nth-child(1 of :is(.button, .icon-button)) {
+          border-start-start-radius: var(--button-group-outer-corner);
+          border-end-start-radius: var(--button-group-outer-corner);
+        }
+
+        &:nth-last-child(1 of :is(.button, .icon-button)) {
+          border-start-end-radius: var(--button-group-outer-corner);
+          border-end-end-radius: var(--button-group-outer-corner);
+        }
+      }
+    }
+  }
+
+  > :is(.button, .icon-button):focus-visible {
+    z-index: 1;
+  }
+}

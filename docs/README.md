@@ -11,3 +11,5 @@ verified project decisions.
   browser fallbacks, and upstream provenance.
 - [Link buttons](link-buttons.md): Native external anchors, typed internal
   navigation, current-page styling, and disabled behavior.
+- [Button groups](button-groups.md): Standard and connected MD3 layouts,
+  caller-controlled selection, width/shape motion, and keyboard navigation.

@@ -4,6 +4,8 @@
  */
 import { useCallback, useEffect, useRef, type DOMAttributes } from "react";
 
+import { durationInMilliseconds } from "#/shared/styles/motion/time";
+
 type RippleHandlers<T extends HTMLElement> = Pick<
   DOMAttributes<T>,
   "onPointerDown" | "onPointerLeave" | "onKeyDown" | "onKeyUp" | "onBlur"
@@ -26,17 +28,6 @@ interface ActiveRipple {
   reducedMotion: boolean;
   pointerId?: number;
   key?: string;
-}
-
-function durationInMilliseconds(style: CSSStyleDeclaration, property: string) {
-  const value = style.getPropertyValue(property).trim();
-  const duration = Number.parseFloat(value);
-
-  if (!Number.isFinite(duration) || !value.endsWith("s")) {
-    throw new Error(`Expected a CSS time for ${property}, received "${value}"`);
-  }
-
-  return duration * (value.endsWith("ms") ? 1 : 1000);
 }
 
 /** Render `ripple` inside a positioned, isolated host and spread `handlers` onto it. */
