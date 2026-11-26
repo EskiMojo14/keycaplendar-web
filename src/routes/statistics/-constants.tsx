@@ -9,4 +9,4 @@ export const tabsSchema = v.picklist([
   "vendors",
 ]);
 
-export type Tabs = v.InferOutput<typeof tabsSchema>;
+export type Tab = v.InferOutput<typeof tabsSchema>;

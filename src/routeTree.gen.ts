@@ -9,16 +9,10 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
 import { Route as exploreChar123TabChar125RouteImport } from './routes/(explore)/{-$tab}'
 import { Route as StatisticsTabRouteImport } from './routes/statistics/$tab'
 import { Route as signedInMySetsTabRouteImport } from './routes/(signed-in)/my-sets/$tab'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const exploreChar123TabChar125Route =
   exploreChar123TabChar125RouteImport.update({
     id: '/(explore)/{-$tab}',
@@ -37,39 +31,34 @@ const signedInMySetsTabRoute = signedInMySetsTabRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
   '/{-$tab}': typeof exploreChar123TabChar125Route
   '/statistics/$tab': typeof StatisticsTabRoute
   '/my-sets/$tab': typeof signedInMySetsTabRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
   '/{-$tab}': typeof exploreChar123TabChar125Route
   '/statistics/$tab': typeof StatisticsTabRoute
   '/my-sets/$tab': typeof signedInMySetsTabRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
   '/(explore)/{-$tab}': typeof exploreChar123TabChar125Route
   '/statistics/$tab': typeof StatisticsTabRoute
   '/(signed-in)/my-sets/$tab': typeof signedInMySetsTabRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/{-$tab}' | '/statistics/$tab' | '/my-sets/$tab'
+  fullPaths: '/{-$tab}' | '/statistics/$tab' | '/my-sets/$tab'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/{-$tab}' | '/statistics/$tab' | '/my-sets/$tab'
+  to: '/{-$tab}' | '/statistics/$tab' | '/my-sets/$tab'
   id:
     | '__root__'
-    | '/'
     | '/(explore)/{-$tab}'
     | '/statistics/$tab'
     | '/(signed-in)/my-sets/$tab'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
   exploreChar123TabChar125Route: typeof exploreChar123TabChar125Route
   StatisticsTabRoute: typeof StatisticsTabRoute
   signedInMySetsTabRoute: typeof signedInMySetsTabRoute
@@ -77,13 +66,6 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/(explore)/{-$tab}': {
       id: '/(explore)/{-$tab}'
       path: '/{-$tab}'
@@ -109,7 +91,6 @@ declare module '@tanstack/react-router' {
 }
 
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
   exploreChar123TabChar125Route: exploreChar123TabChar125Route,
   StatisticsTabRoute: StatisticsTabRoute,
   signedInMySetsTabRoute: signedInMySetsTabRoute,
