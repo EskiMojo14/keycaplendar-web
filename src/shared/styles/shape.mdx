@@ -1,0 +1,89 @@
+import { Meta, Canvas } from "@storybook/addon-docs/blocks";
+import * as ShapeStories from "./shape.stories";
+
+<Meta of={ShapeStories} />
+
+# Shape
+
+Choose a corner token consistently for a component, not a new literal radius at
+each call site. This summary follows [Material 3's corner radius scale](https://m3.material.io/styles/shape/corner-radius-scale),
+including its cut-corner customization guidance. Reviewed November 2026.
+
+## Corner scale
+
+Material uses ten steps, named for the amount of corner treatment, not a universal
+small/medium/large component-size classification.
+
+| Project token                   | Material corner value | Project CSS value                        |
+| ------------------------------- | --------------------- | ---------------------------------------- |
+| `--shape-none`                  | 0dp                   | `0`                                      |
+| `--shape-extra-small`           | 4dp                   | `4px`                                    |
+| `--shape-small`                 | 8dp                   | `8px`                                    |
+| `--shape-medium`                | 12dp                  | `12px`                                   |
+| `--shape-large`                 | 16dp                  | `16px`                                   |
+| `--shape-large-increased`       | 20dp                  | `20px`                                   |
+| `--shape-extra-large`           | 28dp                  | `28px`                                   |
+| `--shape-extra-large-increased` | 32dp                  | `32px`                                   |
+| `--shape-extra-extra-large`     | 48dp                  | `48px`                                   |
+| `--shape-full`                  | Fully treated corners | `99999px`, clamped by CSS to fit the box |
+
+These tokens represent corner **geometry**, not font size. Their existing px values
+are intentional; typography's rem conversion does not automatically apply here.
+
+## Map components to tokens
+
+```css
+.card {
+  border-radius: var(--shape-medium);
+}
+
+.action {
+  border-radius: var(--shape-full);
+}
+```
+
+Material's examples include cards and small FABs mapped to medium, and buttons
+mapped to full. Follow the relevant component specification when adopting a
+Material component; these are not universal requirements for custom components.
+
+There are two separate customization decisions:
+
+1. **Change a scale value** in `shape.css` to update every component mapped to it.
+2. **Remap a component** to another existing scale token to change only that component family.
+
+Use the same scale for asymmetric corners. A CSS four-value `border-radius` goes
+top-left, top-right, bottom-right, bottom-left:
+
+```css
+.asymmetric-container {
+  border-radius: var(--shape-large) var(--shape-small) var(--shape-small) var(--shape-large);
+}
+```
+
+## This project uses cut corners
+
+The shared stylesheet sets **`corner-shape: bevel`**. Material permits changing
+the shape family from rounded to cut, so this is an intentional customization,
+not a broken radius token. The radius still controls the extent of the cut.
+
+Do not override the story to `round`. In supporting browsers, `full` with bevel is
+a fully cut shape, **not** Material's default rounded pill or circle. In browsers
+without `corner-shape` support, the declaration is ignored and the same
+`border-radius` provides rounded corners as a progressive fallback.
+
+Large cut corners consume more space than rounded corners of the same size.
+Add adequate padding and keep text or images out of the cut areas. Avoid large/full
+corners on information-dense cards. The visual token samples below are deliberately empty.
+
+For nested rounded objects, Material's optical-roundness rule is
+**inner radius = outer radius - padding** (for example, 48 - 14 = 34).
+Do not blindly give both objects the same radius. Beveled nesting also needs visual
+inspection; the rounded formula is not a guarantee for cut-corner geometry.
+
+## Scale
+
+<Canvas of={ShapeStories.Tokens} />
+
+### Source
+
+- [Material 3: corner scale, symmetry, customization, cut corners, and optical roundness](https://m3.material.io/styles/shape/corner-radius-scale)

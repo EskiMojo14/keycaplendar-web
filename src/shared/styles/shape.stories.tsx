@@ -60,6 +60,18 @@ export const Tokens = meta.story({
       .getByRole("region", { name: "Shape tokens" })
       .querySelectorAll<HTMLElement>(".shape-sample");
     await expect(samples).toHaveLength(shapeTokens.length);
-    await expect(samples[0]?.style.getPropertyValue("--shape-demo")).toBe("var(--shape-none)");
+    for (const [index, sample] of samples.entries()) {
+      const token = shapeTokens[index];
+      const style = getComputedStyle(sample);
+      await expect(sample.style.getPropertyValue("--shape-demo")).toBe(`var(--shape-${token})`);
+      await expect(parseFloat(style.borderTopLeftRadius)).toBe(
+        parseFloat(style.getPropertyValue(`--shape-${token}`)),
+      );
+      if (CSS.supports("corner-shape", "bevel")) {
+        await expect(["bevel", "superellipse(0)"]).toContain(
+          style.getPropertyValue("corner-shape"),
+        );
+      }
+    }
   },
 });

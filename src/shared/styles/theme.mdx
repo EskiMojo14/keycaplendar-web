@@ -1,0 +1,102 @@
+import { Meta, Canvas } from "@storybook/addon-docs/blocks";
+import * as ThemeStories from "./theme.stories";
+
+<Meta of={ThemeStories} />
+
+# Theme colours
+
+Choose colours by **role and emphasis**, not by the hue a token happens to resolve to.
+This is a project-specific summary of [Material 3 colour roles](https://m3.material.io/styles/color/roles)
+and the [colour system](https://m3.material.io/styles/color/overview), reviewed November 2026.
+
+## Choose the role
+
+All system roles below use the `--md-sys-color-` prefix.
+
+| Role family                                                                       | Use                                                             | Foreground on its fill                              |
+| --------------------------------------------------------------------------------- | --------------------------------------------------------------- | --------------------------------------------------- |
+| `primary`                                                                         | Important actions, active states, highest-emphasis accents      | `on-primary`                                        |
+| `primary-container`                                                               | Standout containers, such as a FAB                              | `on-primary-container`                              |
+| `secondary` / `secondary-container`                                               | Less prominent accents, chips, tonal actions                    | Matching `on-secondary` / `on-secondary-container`  |
+| `tertiary` / `tertiary-container`                                                 | Complementary accents and special emphasis                      | Matching `on-tertiary` / `on-tertiary-container`    |
+| `error` / `error-container`                                                       | Errors and urgent feedback; include explanatory text or an icon | Matching `on-error` / `on-error-container`          |
+| `surface`                                                                         | Page backgrounds and low-emphasis regions                       | `on-surface` or lower-emphasis `on-surface-variant` |
+| `surface-container-lowest`, `-low`, the unsuffixed container, `-high`, `-highest` | Neutral component fills, ordered by emphasis                    | `on-surface` or `on-surface-variant`                |
+| `outline`                                                                         | Important boundaries, such as a text field outline              | Not a text or fill role                             |
+| `outline-variant`                                                                 | Dividers and decorative card borders                            | Not a text or fill role                             |
+| `inverse-surface`                                                                 | Contrasting regions, such as a snackbar                         | `inverse-on-surface`; `inverse-primary` for actions |
+
+Container roles are fills, **not text colours**. `on-*` roles are for text and icons,
+not general-purpose fills. Do not put `on-surface` on an accent container or combine
+`primary` and `primary-container` as a text/fill pair.
+
+Use `outline`, or another sufficiently contrasting colour, when a boundary alone
+identifies an interactive target. `outline-variant` is suitable for a target only
+when its contents already provide the necessary contrast.
+
+Surface container levels express tonal hierarchy, **not a mandatory elevation/shadow
+ladder**. Keep a layout region's role consistent across breakpoints. `surface-dim`
+and `surface-bright` are optional roles retaining their relative brightness in both themes.
+
+## Apply tokens together
+
+```css
+.important-action {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}
+
+.card {
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface);
+  border: 1px solid var(--md-sys-color-outline-variant);
+}
+```
+
+Do not choose black or white by eye, derive an `on-*` colour manually, or substitute
+a different role because it looks good in one theme. Test actual text at **4.5:1**
+for normal text and **3:1** for large text; necessary non-text boundaries need **3:1**.
+Material's general colour-pair guarantee alone does not establish 4.5:1 for every
+small-text use. Check light/dark and standard/medium/high contrast, not only the default.
+
+## Optional and compatibility tokens
+
+- **Fixed accents:** `primary-fixed`, `secondary-fixed`, and `tertiary-fixed` are
+  alternative fills intended to retain their tone between light and dark themes.
+  `*-fixed-dim` is the stronger alternative. Use the matching `on-*-fixed` for
+  prominent content and `on-*-fixed-variant` for lower-emphasis content on either fill.
+  Do not use fixed fills as text/icons on surfaces: their surface contrast is not
+  guaranteed. This project's exported contrast schemes can change fixed values;
+  "fixed" does not mean immutable across contrast settings.
+- **Older exported roles:** `background`, `on-background`, and `surface-variant` remain
+  available for compatibility. Prefer `surface`, `on-surface`, and tone-based
+  surface containers for new UI. `on-surface-variant` is still a current text role.
+- **Surface tint:** retained for older elevation-overlay implementations; do not
+  treat it as a standalone container with `on-primary`. Prefer tone-based surface
+  containers instead of inventing tint overlays.
+- **Scrim and shadow:** effect colours, not content fills. A scrim dims content behind
+  an overlay; shadow is used in a shadow definition. Their tokens do not encode an
+  entire effect's opacity, geometry, or elevation.
+- **Extended colours:** `--md-extended-color-{name}-color` and `-color-container` are
+  project palette extensions, not extra Material emphasis levels. Use their matching
+  `-on-color` and `-on-color-container` tokens. For semantic uses such as categories,
+  define the meaning consistently and do not rely on colour alone.
+
+## Project implementation
+
+`theme.css` selects the exported schemes with `color-scheme`, `light-dark()`, and
+`data-theme` / `data-contrast`. Storybook's Theme and Contrast menus exercise those
+same tokens. "System" follows OS preferences; this is **not** a wallpaper-based
+dynamic colour generator.
+
+Change source exports and run `vp run generate-palette`; do not edit `palette.gen.css`.
+
+## Palette
+
+<Canvas of={ThemeStories.Colors} />
+
+### Sources
+
+- [Material 3: colour roles, pairing, surfaces, outlines, and fixed accents](https://m3.material.io/styles/color/roles)
+- [Material 3: colour system updates and contrast levels](https://m3.material.io/styles/color/overview)
+- [Flutter's Material 3 migration: compatibility roles and tone-based surfaces](https://docs.flutter.dev/release/breaking-changes/new-color-scheme-roles)

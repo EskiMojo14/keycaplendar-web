@@ -1,0 +1,89 @@
+import { Meta, Canvas } from "@storybook/addon-docs/blocks";
+import * as TypographyStories from "./typography.stories";
+
+<Meta of={TypographyStories} />
+
+# Typography
+
+Choose a type role for its **content purpose**, then choose its size and emphasis.
+This summary maps [Material 3 applying type](https://m3.material.io/styles/typography/applying-type)
+and [type scale and tokens](https://m3.material.io/styles/typography/type-scale-tokens)
+to this project's CSS. Reviewed November 2026.
+
+## Choose a role
+
+Each role has `large`, `medium`, and `small` sizes.
+
+| Role       | Intended use                                                                                | Avoid                                                  |
+| ---------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `display`  | Short, important text or hero numerals, particularly on larger screens                      | Long reading passages                                  |
+| `headline` | Short, high-emphasis headings and primary regions, including smaller screens                | Using it for every secondary heading                   |
+| `title`    | Short, medium-emphasis text: app bars, card titles, secondary section headings              | Decorative fonts that undermine readability            |
+| `body`     | Longer passages, explanations, and readable content                                         | Expressive display fonts at small sizes                |
+| `label`    | Concise component text, captions, navigation, timecodes; buttons commonly use `label-large` | Long paragraphs or shrinking labels to fit a rigid box |
+
+Material defines 15 baseline styles plus 15 emphasized equivalents. A product need
+not use all of them. CSS visual roles do **not** determine HTML heading levels: choose
+`h1` through `h6` by document hierarchy, even when two headings share a type token.
+
+## Apply the complete style
+
+```css
+.section-title {
+  font: var(--typescale-title-medium);
+  letter-spacing: var(--typescale-title-medium-letter-spacing);
+}
+
+.selected-item-label {
+  font: var(--typescale-label-large-emphasized);
+  letter-spacing: var(--typescale-label-large-emphasized-letter-spacing);
+}
+```
+
+The `font` shorthand supplies weight, size, line height, and family. It does **not**
+include tracking: always apply the matching `-letter-spacing` token. Do not apply
+an arbitrary `font-weight: bold` on top of a token when an emphasized style exists.
+
+Use baseline and emphasized styles together. Emphasis is for selection, unread
+content, key actions, or editorial hierarchy, not a blanket bold mode. Swap to the
+emphasized token of the **same role and size**. Components do not automatically
+require emphasis just because they are interactive.
+
+## Project mapping and units
+
+- `--typescale-family-brand` uses Merriweather for display and headline.
+- `--typescale-family-plain` uses Signika for title, body, and label.
+- These are intentional brand customizations; Material defaults to Roboto.
+- Size and tracking are stored in `rem`; the conversion reference is **16px = 1rem**.
+  For example, display large is `57 / 16 = 3.5625rem`, body medium is
+  `14 / 16 = 0.875rem`, and a `0.5px` tracking value becomes `0.03125rem`.
+- The browser root size is not forced to 16px. Users can change it. Material's
+  **14-unit body-medium design-scale anchor is not the browser rem base**.
+- Line heights are unitless ratios of the original line height to type size.
+  Comments retain the original values; these are references, not fixed layout constraints.
+- This project does not implement Material's automatic language-height contexts.
+  Check the chosen fonts, ascenders/descenders, and translated scripts; adjust
+  line height and tracking coherently in both baseline and emphasized styles.
+
+Preserve readable spacing and allow wrapping and content-driven heights. Test text
+resizing to 200% and reflow at 320 CSS pixels. Do not shrink the scale to hide overflow.
+For changing numeric values, use `font-variant-numeric: tabular-nums` when supported
+by the selected font.
+
+## Colour and semantics
+
+Use `on-surface` or `on-surface-variant` for reading text on surfaces, and the paired
+`on-*` for accent fills. Normal text needs 4.5:1 contrast; large text needs 3:1.
+Links on surfaces use `primary` (or `tertiary` for lower emphasis) **and an underline**.
+Use real links and buttons for interactions; a label type token is only presentation.
+
+## Scale
+
+<Canvas of={TypographyStories.Scale} />
+
+<Canvas of={TypographyStories.EmphasizedScale} />
+
+### Sources
+
+- [Material 3: applying type, readability, colour, and web typesetting](https://m3.material.io/styles/typography/applying-type)
+- [Material 3: type scale, emphasis, customization, language height, and rem conversion](https://m3.material.io/styles/typography/type-scale-tokens)

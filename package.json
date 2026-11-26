@@ -58,6 +58,7 @@
     "postcss-extend-rule": "4.0.0",
     "postcss-nested": "^9.0.1",
     "postcss-value-parser": "^4.2.0",
+    "remark-gfm": "^4.0.1",
     "storybook": "10.6.8",
     "typescript": "^6.0.2",
     "vite": "catalog:",

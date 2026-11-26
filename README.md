@@ -29,6 +29,10 @@ Generated files use the `*.gen.*` naming convention.
 Storybook's Theme and Contrast toolbar menus apply to all stories. Choose System
 to follow the operating system, or select a specific color scheme and contrast.
 
+The Foundations/Theme, Foundations/Typography, and Foundations/Shape Docs pages
+summarize Material 3 usage and this project's customizations. Read them before
+mapping tokens to new components. Run `vp run storybook` to browse them.
+
 ## Deploy to Netlify
 
 This project ships with `netlify.toml` configured for a Netlify site:

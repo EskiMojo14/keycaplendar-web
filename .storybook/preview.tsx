@@ -1,3 +1,4 @@
+import addonDocs from "@storybook/addon-docs";
 import { definePreview } from "@storybook/tanstack-react";
 import { useLayoutEffect } from "react";
 import type { ReactNode } from "react";
@@ -35,6 +36,7 @@ function ThemeGlobals({
 }
 
 export default definePreview({
+  addons: [addonDocs()],
   globalTypes: {
     theme: {
       description: "Color scheme",

@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { expect } from "storybook/test";
 
 import preview from "../../../.storybook/preview";
@@ -17,15 +18,16 @@ const sizeLabels: Record<TypeSize, string> = {
 };
 
 function TypographyScale({ emphasized }: { emphasized: boolean }) {
+  const id = useId();
   return (
     <main className="typography-sheet">
       {categories.map((category) => (
         <section
           className="typography-column"
           key={category}
-          aria-labelledby={`typography-${category}-heading`}
+          aria-labelledby={`${id}-${category}-heading`}
         >
-          <h2 id={`typography-${category}-heading`} className="typography-category">
+          <h2 id={`${id}-${category}-heading`} className="typography-category">
             {category}
           </h2>
           {sizes.map((size) => {
