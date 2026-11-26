@@ -1,0 +1,57 @@
+diff --git a/dist/cjs/router.cjs b/dist/cjs/router.cjs
+index 68b6ef850a1e1cd10d492dff39b8542adcc372db..b1f59739393cabede11e64c90ffdb11d08994472 100644
+--- a/dist/cjs/router.cjs
++++ b/dist/cjs/router.cjs
+@@ -503,7 +503,12 @@ var RouterCore = class {
+ 						types: resolvedViewTransitionTypes
+ 					};
+ 				} else startViewTransitionParams = fn;
+-				return document.startViewTransition(startViewTransitionParams).updateCallbackDone;
++				const transition = document.startViewTransition(startViewTransitionParams);
++				transition.ready.catch((error) => {
++					if (error instanceof DOMException && error.name === "AbortError") return;
++					console.error("View transition failed to start:", error);
++				});
++				return transition.updateCallbackDone;
+ 			}
+ 			return fn();
+ 		};
+diff --git a/dist/esm/router.js b/dist/esm/router.js
+index a31886020d1dfff3c10ee27fea6ae781e6211f9a..7d968dd96b078ba0d90ca6942112e48dc2184aa6 100644
+--- a/dist/esm/router.js
++++ b/dist/esm/router.js
+@@ -503,7 +503,12 @@ var RouterCore = class {
+ 						types: resolvedViewTransitionTypes
+ 					};
+ 				} else startViewTransitionParams = fn;
+-				return document.startViewTransition(startViewTransitionParams).updateCallbackDone;
++				const transition = document.startViewTransition(startViewTransitionParams);
++				transition.ready.catch((error) => {
++					if (error instanceof DOMException && error.name === "AbortError") return;
++					console.error("View transition failed to start:", error);
++				});
++				return transition.updateCallbackDone;
+ 			}
+ 			return fn();
+ 		};
+diff --git a/src/router.ts b/src/router.ts
+index ecf443168dedd8962b1f75298a57dbfd9b047912..38a9ef6931ea1a633fce3ba2cd2e88ebab8698fd 100644
+--- a/src/router.ts
++++ b/src/router.ts
+@@ -2476,8 +2476,14 @@ export class RouterCore<
+         startViewTransitionParams = fn
+       }
+ 
+-      return (document as any).startViewTransition(startViewTransitionParams)
+-        .updateCallbackDone
++      const transition = (document as any).startViewTransition(
++        startViewTransitionParams,
++      )
++      transition.ready.catch((error: unknown) => {
++        if (error instanceof DOMException && error.name === 'AbortError') return
++        console.error('View transition failed to start:', error)
++      })
++      return transition.updateCallbackDone
+     }
+     return fn()
+   }

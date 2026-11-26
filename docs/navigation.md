@@ -121,13 +121,49 @@ Keep at most one available destination current.
   effects springs. Reduced motion removes its expansion and reuses the ripple's
   non-expanding feedback.
 
-There is no expanded drawer, hamburger menu, FAB slot, badge API, or automatic
-route-content focus management. Those are separate interactions; applications
-remain responsible for route titles and focus after navigation.
+There is no expanded drawer, hamburger menu, FAB slot, or badge API. The
+navigation components do not manage route-content focus themselves; the
+application router handles it as described below. Applications remain
+responsible for meaningful route titles and headings.
 
 Storybook's **Components / Navigation Rail** includes a responsive application
 shell, five destinations, long labels, and an unavailable destination.
 Shared styles load through the central stylesheet.
+
+## Global route transitions
+
+The application router enables TanStack Router's `defaultViewTransition`.
+Internal links, programmatic navigation, and browser Back/Forward use the
+native same-document View Transitions API when available. External document
+navigations are unchanged; unsupported browsers navigate immediately.
+Individual links or navigations can opt out with `viewTransition={false}` or
+`navigate({ ..., viewTransition: false })`.
+
+The root snapshot follows MD3's **top level** fade-through pattern: the old
+screen fades out using the fast effects spring, then the new screen fades in
+using the default effects spring. Both phases use matching duration/easing
+tokens. The incoming snapshot stays transparent during the outgoing phase;
+normal blending replaces the browser's default overlapping crossfade.
+There is no slide, scale, shared-element morph, or inferred route hierarchy.
+The primary rail or bottom bar directly inside `NavigationRailLayout` uses a
+separate `primary-navigation` snapshot. Its new image stays visible without a
+fade or geometry animation above the transitioning content. Only use one
+application-shell layout per document: transition names must be unique.
+Standalone rails in caller-owned layouts can opt into this same behavior with
+`style={{ viewTransitionName: "primary-navigation" }}`.
+
+Reduced motion removes snapshot animations, including the incoming delay,
+rather than relying on spatial spring overrides (which do not affect opacity).
+After a pathname change commits, the application router focuses the new `h1`,
+falling back to `main`, without scrolling. A missing `tabindex` becomes `-1`
+so the target can receive focus without adding a Tab stop. Initial loading and
+same-path search/hash updates leave focus alone. This also applies without
+View Transitions support and when a navigation opts out of animation.
+
+Rapid navigation may cancel a snapshot animation without canceling the route
+change. A [version-pinned router patch](../patches/README.md) handles this
+expected cancellation; unexpected snapshot-readiness failures are logged.
+Navigation still completes at DOM commit rather than waiting for the animation.
 
 ## References
 
@@ -144,3 +180,6 @@ Shared styles load through the central stylesheet.
 - [Kyra Labs navigation rail](https://m3e.kyralabs.dev/components/navigation-rail/)
   is an additional implementation reference; this component uses native React
   links and CSS adaptation, not its expanded/modal rail system.
+- [MD3 transition patterns: top level](https://m3.material.io/styles/motion/transitions/transition-patterns#f852afd2-396f-49fd-a265-5f6d96680e16)
+  supplies the fade-through pattern. Its legacy easing/duration guidance is
+  adapted to this project's effects springs.

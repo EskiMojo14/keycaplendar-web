@@ -4,6 +4,13 @@ import { ReactQueryDevtoolsPanel } from "@tanstack/react-query-devtools";
 import { HeadContent, Scripts, createRootRouteWithContext } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 
+import {
+  InternalLinkNavigationItem,
+  NavigationRail,
+  NavigationRailLayout,
+} from "#/shared/components/navigation-rail";
+import { symbolsUrl, MdSymbol } from "#/shared/components/symbol/index.tsx";
+
 import appCss from "#/shared/styles/index.css?url";
 
 interface MyRouterContext {
@@ -23,8 +30,29 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
       {
         title: "Keycaplendar",
       },
+      {
+        name: "text-scale",
+        content: "scale",
+      },
     ],
     links: [
+      {
+        rel: "preconnect",
+        href: "https://fonts.googleapis.com",
+      },
+      {
+        rel: "preconnect",
+        href: "https://fonts.gstatic.com",
+        crossOrigin: "anonymous",
+      },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Merriweather:ital,opsz,wdth,wght@0,18..144,87..112,300..900;1,18..144,87..112,300..900&family=Signika:wght,GRAD@300..700,-30..0&display=swap",
+      },
+      {
+        rel: "stylesheet",
+        href: symbolsUrl,
+      },
       {
         rel: "stylesheet",
         href: appCss,
@@ -42,7 +70,35 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        {children}
+        <NavigationRailLayout
+          navigation={
+            <NavigationRail>
+              <InternalLinkNavigationItem
+                icon={<MdSymbol>explore</MdSymbol>}
+                to="/$tab"
+                params={{ tab: "calendar" }}
+              >
+                Explore
+              </InternalLinkNavigationItem>
+              <InternalLinkNavigationItem
+                icon={<MdSymbol>bookmark</MdSymbol>}
+                to="/my-sets/$tab"
+                params={{ tab: "favorites" }}
+              >
+                My Sets
+              </InternalLinkNavigationItem>
+              <InternalLinkNavigationItem
+                icon={<MdSymbol>bar_chart</MdSymbol>}
+                to="/statistics/$tab"
+                params={{ tab: "overview" }}
+              >
+                Statistics
+              </InternalLinkNavigationItem>
+            </NavigationRail>
+          }
+        >
+          {children}
+        </NavigationRailLayout>
         <TanStackDevtools
           config={{
             position: "bottom-right",

@@ -12,11 +12,25 @@ export function getRouter() {
     routeTree,
     context: { queryClient },
     scrollRestoration: true,
+    defaultViewTransition: true,
     defaultPreload: "intent",
     defaultPreloadStaleTime: 0,
   });
 
   setupRouterSsrQueryIntegration({ router, queryClient });
+
+  if (typeof document !== "undefined") {
+    router.subscribe("onResolved", ({ fromLocation, pathChanged }) => {
+      if (!fromLocation || !pathChanged) return;
+
+      const target =
+        document.querySelector<HTMLElement>("h1") ?? document.querySelector<HTMLElement>("main");
+      if (!target) return;
+
+      if (!target.hasAttribute("tabindex")) target.tabIndex = -1;
+      target.focus({ preventScroll: true });
+    });
+  }
 
   return router;
 }

@@ -27,4 +27,5 @@ verified project decisions.
   content, native whole-card actions, independent controls, state elevation, and
   accessibility.
 - [Responsive navigation](navigation.md): Native-link navigation rail and mobile
-  bottom bar, responsive application layout, routing, and keyboard access.
+  bottom bar, responsive application layout, global route transitions, focus,
+  and keyboard access.

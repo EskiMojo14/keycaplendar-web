@@ -57,6 +57,13 @@ release. Add a tool name to select part of the graph. For example, run
 - Treat official MD3 guidance as the design source of truth; use Kyra Labs
   alongside it for web implementation details while preserving project conventions.
 
+## Route APIs
+
+- Do not import `Route` objects from other route modules. Use TanStack Router's
+  `getRouteApi` for route-specific hooks and data access instead.
+- Keep each route's own `Route` export and the generated route-tree imports;
+  they define routing rather than consume another route's API.
+
 ## Stylesheet loading
 
 - Do not side-effect import CSS from application JavaScript or TypeScript.

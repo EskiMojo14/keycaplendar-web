@@ -1,0 +1,64 @@
+.navigation-rail-layout > .navigation-rail {
+  view-transition-name: primary-navigation;
+}
+
+::view-transition-group(primary-navigation) {
+  animation: none;
+  z-index: 1;
+}
+
+::view-transition-new(primary-navigation) {
+  animation: none;
+}
+
+::view-transition-old(primary-navigation) {
+  display: none;
+}
+
+::view-transition-group(root) {
+  animation: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  animation: navigation-fade-out var(--md-sys-motion-spring-fast-effects-duration)
+    var(--md-sys-motion-spring-fast-effects) both;
+}
+
+::view-transition-new(root) {
+  animation: navigation-fade-in var(--md-sys-motion-spring-default-effects-duration)
+    var(--md-sys-motion-spring-default-effects) var(--md-sys-motion-spring-fast-effects-duration)
+    both;
+}
+
+@keyframes navigation-fade-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes navigation-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

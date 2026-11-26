@@ -5,6 +5,7 @@ allowBuilds:
 packages:
   - .
 patchedDependencies:
+  "@tanstack/router-core@1.171.39": patches/@tanstack__router-core@1.171.39.patch
   modern-web-guidance: patches/modern-web-guidance.patch
   postcss-extend-rule@4.0.0: patches/postcss-extend-rule@4.0.0.patch
 catalog:

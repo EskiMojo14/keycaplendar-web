@@ -61,6 +61,12 @@ Effects are not automatically disabled; avoid flashing and consider whether a
 fade is appropriate. Easing/duration and ripple tokens are not automatically
 reduced, so consumers must handle their own reduced-motion behavior.
 
+Global router navigation uses an MD3 top-level fade-through with effects
+springs, rather than a slide or scale. The primary navigation rail or bottom bar
+stays visible on a separate, non-animating layer. Reduced motion removes the
+content transition entirely, including its delay. Individual links and
+navigations can opt out with the router's `viewTransition: false` option.
+
 Prefer `transform` and `opacity` for visual animation where appropriate. Avoid
 relying on a transition-end event alone: if a transition is removed or canceled,
 the event may not fire.
