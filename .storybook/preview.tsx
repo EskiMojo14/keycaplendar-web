@@ -10,21 +10,24 @@ type PreviewGlobalsProps = {
   theme: string;
   contrast: string;
   density: string;
+  direction: string;
   children: ReactNode;
 };
 
-function PreviewGlobals({ theme, contrast, density, children }: PreviewGlobalsProps) {
+function PreviewGlobals({ theme, contrast, density, direction, children }: PreviewGlobalsProps) {
   useLayoutEffect(() => {
     const root = document.documentElement;
     const previousTheme = root.getAttribute("data-theme");
     const previousContrast = root.getAttribute("data-contrast");
     const previousDensity = root.getAttribute("data-density");
+    const previousDirection = root.getAttribute("dir");
 
     if (theme === "system") root.removeAttribute("data-theme");
     else root.setAttribute("data-theme", theme);
     if (contrast === "system") root.removeAttribute("data-contrast");
     else root.setAttribute("data-contrast", contrast);
     root.setAttribute("data-density", density);
+    root.setAttribute("dir", direction);
 
     return () => {
       if (previousTheme === null) root.removeAttribute("data-theme");
@@ -33,8 +36,10 @@ function PreviewGlobals({ theme, contrast, density, children }: PreviewGlobalsPr
       else root.setAttribute("data-contrast", previousContrast);
       if (previousDensity === null) root.removeAttribute("data-density");
       else root.setAttribute("data-density", previousDensity);
+      if (previousDirection === null) root.removeAttribute("dir");
+      else root.setAttribute("dir", previousDirection);
     };
-  }, [theme, contrast, density]);
+  }, [theme, contrast, density, direction]);
 
   return children;
 }
@@ -82,15 +87,33 @@ export default definePreview({
         dynamicTitle: true,
       },
     },
+    direction: {
+      description: "Text direction",
+      toolbar: {
+        title: "Direction",
+        icon: "globe",
+        items: [
+          { value: "ltr", title: "Left to right (LTR)" },
+          { value: "rtl", title: "Right to left (RTL)" },
+        ],
+        dynamicTitle: true,
+      },
+    },
   },
   initialGlobals: {
     theme: "system",
     contrast: "system",
     density: "medium",
+    direction: "ltr",
   },
   decorators: [
     (Story, { globals }) => (
-      <PreviewGlobals theme={globals.theme} contrast={globals.contrast} density={globals.density}>
+      <PreviewGlobals
+        theme={globals.theme}
+        contrast={globals.contrast}
+        density={globals.density}
+        direction={globals.direction}
+      >
         <Story />
       </PreviewGlobals>
     ),
