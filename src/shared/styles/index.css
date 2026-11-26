@@ -40,3 +40,20 @@ body {
   background-color: var(--md-sys-color-surface);
   color: var(--md-sys-color-on-surface);
 }
+
+.root-fallback {
+  --loading-indicator-size: clamp(48px, 8cqi, 96px);
+
+  container-type: inline-size;
+  display: grid;
+  place-items: center;
+  min-inline-size: 0;
+  min-block-size: 100%;
+  padding: 24px;
+
+  &--not-found {
+    --empty-state-icon-size: 176;
+
+    padding: 0;
+  }
+}

@@ -27,9 +27,12 @@ content, supporting content can include paragraphs, and actions remain ordinary
 buttons or links with their own behavior. Use typed `InternalLinkButton` for
 application navigation.
 
-The icon occupies 48px and is decorative, hidden from assistive technology
+The icon occupies 48px by default and is decorative, hidden from assistive technology
 because the title conveys the state. Use `MdSymbol`, an SVG, or an image; do not
 put controls or essential information in this slot.
+For larger illustrations, set `--empty-state-icon-size` to a unitless pixel size
+(for example, `176`). The slot and Material Symbols scale together, while images
+and SVGs fit the slot. The root not-found page uses this for its 404 artwork.
 
 The title is an `h2` by default. Set `headingLevel` from 1 to 6 to fit the document
 outline; do not pass another heading inside the title slot. Native div props,

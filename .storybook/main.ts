@@ -1,8 +1,6 @@
 import { defineMain } from "@storybook/tanstack-react/node";
 import remarkGfm from "remark-gfm";
 
-import { cssConfig } from "../config/css.config.ts";
-
 export default defineMain({
   stories: ["../src/**/*.mdx", "../src/**/*.stories.@(js|jsx|mjs|ts|tsx)"],
   addons: [
@@ -16,8 +14,4 @@ export default defineMain({
     "@storybook/addon-mcp",
   ],
   framework: "@storybook/tanstack-react",
-  viteFinal: (viteConfig) => ({
-    ...viteConfig,
-    css: { ...viteConfig.css, ...cssConfig },
-  }),
 });

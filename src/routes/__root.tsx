@@ -3,7 +3,12 @@ import type { QueryClient } from "@tanstack/react-query";
 import { ReactQueryDevtoolsPanel } from "@tanstack/react-query-devtools";
 import { HeadContent, Scripts, createRootRouteWithContext } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
+import BEMHelper from "react-bem-helper";
 
+import NotFoundIllustration from "#/shared/assets/404.svg?react";
+import { InternalLinkButton } from "#/shared/components/button";
+import { EmptyState } from "#/shared/components/empty-state";
+import { LoadingIndicator } from "#/shared/components/loading-indicator";
 import {
   InternalLinkNavigationItem,
   NavigationRail,
@@ -12,6 +17,8 @@ import {
 import { symbolsUrl, MdSymbol } from "#/shared/components/symbol/index.tsx";
 
 import appCss from "#/shared/styles/index.css?url";
+
+const rootFallbackBem = BEMHelper("root-fallback");
 
 interface MyRouterContext {
   queryClient: QueryClient;
@@ -88,8 +95,38 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
       },
     ],
   }),
+  notFoundComponent: RootNotFound,
+  pendingComponent: RootPending,
   shellComponent: RootDocument,
 });
+
+// oxlint-disable-next-line react/only-export-components
+function RootNotFound() {
+  return (
+    <div {...rootFallbackBem({ modifiers: ["not-found"] })}>
+      <EmptyState
+        icon={<NotFoundIllustration focusable="false" />}
+        title="Page not found"
+        headingLevel={1}
+        supporting="The page you're looking for doesn't exist or has moved."
+        action={
+          <InternalLinkButton to="/" color="outlined">
+            Go home
+          </InternalLinkButton>
+        }
+      />
+    </div>
+  );
+}
+
+// oxlint-disable-next-line react/only-export-components
+function RootPending() {
+  return (
+    <div {...rootFallbackBem()}>
+      <LoadingIndicator label="Loading page" />
+    </div>
+  );
+}
 
 // oxlint-disable-next-line react/only-export-components
 function RootDocument({ children }: { children: React.ReactNode }) {

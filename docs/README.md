@@ -32,4 +32,4 @@ verified project decisions.
   content/actions, responsive layout, and heading semantics.
 - [Responsive navigation](navigation.md): Native-link navigation rail and mobile
   bottom bar, responsive application layout, global route transitions, focus,
-  and keyboard access.
+  root fallbacks, and keyboard access.

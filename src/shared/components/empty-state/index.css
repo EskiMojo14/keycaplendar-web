@@ -22,14 +22,15 @@
   }
 
   &__icon {
-    --icon-size: 48;
+    --icon-size: var(--empty-state-icon-size, 48);
 
     display: flex;
     align-items: center;
     justify-content: center;
     flex: none;
-    inline-size: 48px;
-    block-size: 48px;
+    inline-size: calc(var(--icon-size) * 1px);
+    max-inline-size: 100%;
+    block-size: calc(var(--icon-size) * 1px);
     color: var(--md-sys-color-on-surface-variant);
 
     > :where(svg, img) {

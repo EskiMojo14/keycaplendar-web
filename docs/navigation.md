@@ -130,6 +130,30 @@ Storybook's **Components / Navigation Rail** includes a responsive application
 shell, five destinations, long labels, and an unavailable destination.
 Shared styles load through the central stylesheet.
 
+## Root route fallbacks
+
+The root route supplies a `notFoundComponent` with `EmptyState`, the decorative
+404 illustration, and a typed **Go home** link. Unknown paths and not-found
+errors that reach the root use this view. The heading is an `h1`, so destination
+focus works consistently with ordinary pages.
+
+Its `pendingComponent` uses the existing `LoadingIndicator` labeled **Loading
+page**. The router also uses this component as `defaultPendingComponent`, so
+child routes without their own pending view show it while loading.
+The global indicator scales smoothly from 48px to 96px with the available
+content width; loading indicators elsewhere keep their existing size.
+Router pending-delay and minimum-display defaults remain unchanged;
+there is no separate loading timer or duplicated state.
+
+Both fallbacks render inside the document shell, so the navigation stays mounted.
+The shared stylesheet centers them within the scrolling `main` area,
+not the entire viewport, and allows tall content to scroll on short screens.
+The illustration lives in `src/shared/assets/404.svg` and is imported inline with
+`?react` through `vite-plugin-svgr`. Its painted paths use `currentColor`, inheriting
+the empty state's `on-surface-variant` token in every theme and contrast mode.
+SVG component imports are supported by both the app and Storybook; ordinary SVG
+URLs remain unchanged.
+
 ## Global route transitions
 
 The application router enables TanStack Router's `defaultViewTransition`.

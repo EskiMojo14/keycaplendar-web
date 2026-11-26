@@ -13,6 +13,7 @@ export function getRouter() {
     context: { queryClient },
     scrollRestoration: true,
     defaultViewTransition: true,
+    defaultPendingComponent: routeTree.options.pendingComponent,
     defaultPreload: "intent",
     defaultPreloadStaleTime: 0,
   });

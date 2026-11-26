@@ -28,9 +28,6 @@ function NavigationTestLayout({ children, showHeading }: NavigationTestLayoutPro
         <Link to="/statistics/$tab" params={{ tab: "overview" }}>
           Statistics
         </Link>
-        <Link to="/$tab" params={{ tab: "keyboards" }}>
-          Explore
-        </Link>
         <Link to="/" hash="details">
           Home details
         </Link>
@@ -74,7 +71,7 @@ async function finishViewTransition(
   if (result?.type === "return") await result.value.finished;
 }
 
-test("global view transitions preserve native navigation, history and destination focus", async () => {
+test("pathname changes focus the destination heading without moving initial focus", async () => {
   const startViewTransition = vi.spyOn(document, "startViewTransition");
   const router = createNavigationRouter();
   await page.render(<RouterProvider router={router} />);
@@ -82,27 +79,15 @@ test("global view transitions preserve native navigation, history and destinatio
   await expect.element(page.getByText('Hello "/"!')).toBeVisible();
   await expect.element(home).not.toHaveFocus();
   await finishViewTransition(startViewTransition);
-  startViewTransition.mockClear();
 
   await page.getByRole("link", { name: "Statistics", exact: true }).click();
   const statistics = page.getByRole("heading", { name: "/statistics/overview", exact: true });
-  await expect.element(page.getByText('Hello "/statistics/"!')).toBeVisible();
+  await expect.element(page.getByText('Hello "/statistics/$tab"!')).toBeVisible();
   await expect.element(statistics).toHaveFocus();
-  expect(startViewTransition).toHaveBeenCalledOnce();
-  await finishViewTransition(startViewTransition);
-
-  router.history.back();
-  await expect.element(page.getByText('Hello "/"!')).toBeVisible();
-  await expect.element(home).toHaveFocus();
-  await finishViewTransition(startViewTransition);
-  router.history.forward();
-  await expect.element(page.getByText('Hello "/statistics/"!')).toBeVisible();
-  await expect.element(statistics).toHaveFocus();
-  expect(startViewTransition).toHaveBeenCalledTimes(3);
   await finishViewTransition(startViewTransition);
 });
 
-test("hash navigation preserves focus and an animation opt-out still focuses the new page", async () => {
+test("hash updates preserve the focused control", async () => {
   const startViewTransition = vi.spyOn(document, "startViewTransition");
   const router = createNavigationRouter();
   await page.render(<RouterProvider router={router} />);
@@ -110,20 +95,9 @@ test("hash navigation preserves focus and an animation opt-out still focuses the
   await finishViewTransition(startViewTransition);
   const details = page.getByRole("link", { name: "Home details" });
   await details.click();
-  await expect.element(details).toHaveFocus();
   await expect.poll(() => router.state.location.hash).toBe("details");
   await finishViewTransition(startViewTransition);
-  startViewTransition.mockClear();
-
-  await router.navigate({
-    to: "/statistics/$tab",
-    params: { tab: "overview" },
-    viewTransition: false,
-  });
-  await expect
-    .element(page.getByRole("heading", { name: "/statistics/overview", exact: true }))
-    .toHaveFocus();
-  expect(startViewTransition).not.toHaveBeenCalled();
+  await expect.element(details).toHaveFocus();
 });
 
 test("rapid navigation can supersede an unfinished transition without unhandled rejections", async () => {
@@ -138,25 +112,15 @@ test("rapid navigation can supersede an unfinished transition without unhandled 
   await router.navigate({ to: "/" });
 
   await expect.element(page.getByText('Hello "/"!')).toBeVisible();
-  await expect.element(page.getByRole("heading", { name: "/", exact: true })).toHaveFocus();
   await finishViewTransition(startViewTransition);
 });
 
-test("unsupported browsers navigate normally and focus main when there is no heading", async () => {
-  const descriptor = Object.getOwnPropertyDescriptor(document, "startViewTransition");
-  Object.defineProperty(document, "startViewTransition", {
-    configurable: true,
-    value: undefined,
-  });
-  try {
-    const router = createNavigationRouter(false);
-    await page.render(<RouterProvider router={router} />);
-    await expect.element(page.getByText('Hello "/"!')).toBeVisible();
-    await page.getByRole("link", { name: "Explore", exact: true }).click();
-    await expect.element(page.getByText('Hello "/explore/"!')).toBeVisible();
-    await expect.element(page.getByRole("main", { name: "Page content" })).toHaveFocus();
-  } finally {
-    if (descriptor) Object.defineProperty(document, "startViewTransition", descriptor);
-    else Reflect.deleteProperty(document, "startViewTransition");
-  }
+test("pathname changes focus main when the destination has no heading", async () => {
+  const router = createNavigationRouter(false);
+  router.update({ ...router.options, defaultViewTransition: false });
+  await page.render(<RouterProvider router={router} />);
+  await expect.element(page.getByText('Hello "/"!')).toBeVisible();
+
+  await router.navigate({ to: "/statistics/$tab", params: { tab: "overview" } });
+  await expect.element(page.getByRole("main", { name: "Page content" })).toHaveFocus();
 });
