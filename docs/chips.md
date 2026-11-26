@@ -107,6 +107,7 @@ Flat outlines use `outline-variant`, selected containers use
 `secondary-container`, and elevated containers use `surface-container-low`.
 Elevation, focus, disabled colors and state layers follow the
 [MD3 chip specification](https://m3.material.io/components/chips/specs).
+Shadows use the shared [elevation tokens](elevation.md).
 The project's global bevel treatment remains intact; avatars stay circular.
 State transitions use the existing effects spring tokens and reduced-motion
 behavior. Ripples and explicit tooltips reuse the shared implementations.

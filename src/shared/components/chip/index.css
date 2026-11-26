@@ -54,9 +54,7 @@
     --chip-outline-color: transparent;
 
     background: var(--md-sys-color-surface-container-low);
-    box-shadow:
-      0 1px 2px rgb(0 0 0 / 30%),
-      0 1px 3px 1px rgb(0 0 0 / 15%);
+    box-shadow: var(--md-sys-elevation-shadow-level1);
   }
 
   &--selected {
@@ -88,15 +86,11 @@
   @media (hover: hover) {
     &:not(.chip--disabled):not(:has(> .chip__action:disabled)):has(> .chip__action:hover) {
       &.chip--elevated {
-        box-shadow:
-          0 1px 2px rgb(0 0 0 / 30%),
-          0 2px 6px 2px rgb(0 0 0 / 15%);
+        box-shadow: var(--md-sys-elevation-shadow-level2);
       }
 
       &.chip--variant-filter.chip--selected:not(.chip--elevated) {
-        box-shadow:
-          0 1px 2px rgb(0 0 0 / 30%),
-          0 1px 3px 1px rgb(0 0 0 / 15%);
+        box-shadow: var(--md-sys-elevation-shadow-level1);
       }
     }
   }
@@ -105,13 +99,11 @@
       > .chip__action:is(:focus-visible, :active)
     ) {
     &.chip--elevated {
-      box-shadow:
-        0 1px 2px rgb(0 0 0 / 30%),
-        0 1px 3px 1px rgb(0 0 0 / 15%);
+      box-shadow: var(--md-sys-elevation-shadow-level1);
     }
 
     &.chip--variant-filter.chip--selected:not(.chip--elevated) {
-      box-shadow: none;
+      box-shadow: var(--md-sys-elevation-shadow-level0);
     }
   }
 
@@ -130,7 +122,7 @@
     --chip-icon-color: currentColor;
 
     color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
-    box-shadow: none;
+    box-shadow: var(--md-sys-elevation-shadow-level0);
 
     &.chip--elevated,
     &.chip--selected {

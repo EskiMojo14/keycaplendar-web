@@ -1,0 +1,55 @@
+import { Meta, Canvas } from "@storybook/addon-docs/blocks";
+import * as ElevationStories from "./elevation.stories";
+
+<Meta of={ElevationStories} />
+
+# Elevation
+
+Material Design 3 has six elevation levels, from 0 to 5. Their distances are
+0, 1, 3, 6, 8 and 12dp: a level number is not itself a distance.
+Elevation describes the relationship between surfaces, not their CSS stacking
+order. It does not replace `z-index` or the surface-container color tokens.
+
+## Shadow tokens
+
+The project provides complete `box-shadow` values through
+`--md-sys-elevation-shadow-level0` to `--md-sys-elevation-shadow-level5`.
+These shadow companions are distinct from MD3's numeric elevation tokens.
+Level 0 is `none`; the other levels combine a 30% key shadow with a 15%
+ambient shadow, both derived from `--md-sys-color-shadow`.
+
+The gallery keeps the surface color constant so only the shadow changes.
+Use the theme and contrast toolbar controls to inspect different schemes.
+
+<Canvas of={ElevationStories.Levels} />
+
+## Choosing and transitioning a level
+
+Follow the component's specification rather than increasing elevation for
+emphasis. Elevated buttons and chips rest at level 1; rich tooltips and
+elevated chip hover use level 2. Disabled controls return to level 0.
+
+```css
+.raised-surface {
+  box-shadow: var(--md-sys-elevation-shadow-level1);
+  transition: box-shadow var(--md-sys-motion-spring-fast-effects-duration)
+    var(--md-sys-motion-spring-fast-effects);
+}
+
+.raised-surface[aria-disabled="true"] {
+  box-shadow: var(--md-sys-elevation-shadow-level0);
+}
+```
+
+Keep the transition on the base component so both disabling and re-enabling
+animate. Shadow fades use effects springs, which remain active under the
+project's reduced-motion policy.
+
+The shared stylesheet loads these tokens automatically. Do not side-effect
+import the elevation stylesheet from application JavaScript.
+
+### Sources
+
+- [Material 3 elevation tokens](https://m3.material.io/styles/elevation/tokens)
+- [Material Web shadow geometry](https://github.com/material-components/material-web/blob/main/elevation/internal/_elevation.scss)
+- [Material Web shadow color token](https://github.com/material-components/material-web/blob/main/tokens/_md-comp-elevation.scss)

@@ -7,6 +7,8 @@ verified project decisions.
   CSS without relying on application JavaScript; story- and test-only exceptions.
 - [Component density](density.md): Height scaling, nested presets, Storybook
   controls, and layout-independent 48x48px hit targets.
+- [Elevation](elevation.md): MD3's six elevation levels, shared shadow tokens,
+  component state mappings, and spring transitions.
 - [Tooltips](tooltips.md): Opt-in button hints, accessibility, MD3 styling,
   browser fallbacks, and upstream provenance.
 - [Link buttons](link-buttons.md): Native external anchors, typed internal
