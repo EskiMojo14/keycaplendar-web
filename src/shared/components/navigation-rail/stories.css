@@ -1,0 +1,22 @@
+.navigation-story-content {
+  padding: 24px;
+  font: var(--md-sys-typescale-body-large);
+  letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
+  overflow-wrap: anywhere;
+
+  h1 {
+    margin-block-start: 0;
+    font: var(--md-sys-typescale-headline-large);
+    letter-spacing: var(--md-sys-typescale-headline-large-letter-spacing);
+  }
+
+  > .button {
+    margin-block-start: 24px;
+  }
+}
+
+.navigation-story-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 16px;
+}

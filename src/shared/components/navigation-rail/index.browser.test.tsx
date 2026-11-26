@@ -1,0 +1,172 @@
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  RouterProvider,
+} from "@tanstack/react-router";
+import { createRef, type MouseEventHandler } from "react";
+import { beforeEach, expect, test, vi } from "vite-plus/test";
+import { page, userEvent } from "vite-plus/test/browser";
+
+import { MdSymbol } from "#/shared/components/symbol";
+
+import {
+  ExternalLinkNavigationItem,
+  InternalLinkNavigationItem,
+  NavigationRail,
+  NavigationRailLayout,
+} from "./index";
+
+beforeEach(async () => {
+  await page.viewport(1024, 768);
+});
+
+test("navigation preserves native link names, current-page state and Tab/Enter behavior", async () => {
+  const activate = vi.fn<MouseEventHandler<HTMLAnchorElement>>((event) => event.preventDefault());
+  await page.render(
+    <NavigationRail aria-label="Primary">
+      <ExternalLinkNavigationItem
+        href="#calendar"
+        icon={<MdSymbol>calendar_month</MdSymbol>}
+        aria-current="page"
+        onClick={activate}
+      >
+        Calendar
+      </ExternalLinkNavigationItem>
+      <ExternalLinkNavigationItem href="#saved" icon={<MdSymbol>bookmarks</MdSymbol>}>
+        Saved
+      </ExternalLinkNavigationItem>
+    </NavigationRail>,
+  );
+  const calendar = page.getByRole("link", { name: "Calendar", exact: true });
+  await expect.element(page.getByRole("navigation", { name: "Primary" })).toBeVisible();
+  await expect.element(page.getByRole("list")).toBeVisible();
+  await expect.element(calendar).toHaveAttribute("aria-current", "page");
+  await expect.element(calendar).toHaveAttribute("href", "#calendar");
+  await userEvent.tab();
+  await expect.element(calendar).toHaveFocus();
+  await userEvent.keyboard("{ArrowDown} ");
+  await expect.element(calendar).toHaveFocus();
+  expect(activate).not.toHaveBeenCalled();
+  await userEvent.keyboard("{Enter}");
+  expect(activate).toHaveBeenCalledOnce();
+  await userEvent.tab();
+  await expect.element(page.getByRole("link", { name: "Saved" })).toHaveFocus();
+});
+
+test("resizing preserves the focused link and keeps the final page action reachable", async () => {
+  const ref = createRef<HTMLAnchorElement>();
+  const activate = vi.fn<() => void>();
+  await page.render(
+    <NavigationRailLayout
+      navigation={
+        <NavigationRail aria-label="Primary">
+          <ExternalLinkNavigationItem href="#calendar" icon={<MdSymbol>calendar_month</MdSymbol>}>
+            Calendar
+          </ExternalLinkNavigationItem>
+          <ExternalLinkNavigationItem ref={ref} href="#saved" icon={<MdSymbol>bookmarks</MdSymbol>}>
+            Saved
+          </ExternalLinkNavigationItem>
+        </NavigationRail>
+      }
+      contentProps={{ "aria-label": "Page content" }}
+    >
+      <h1>Calendar</h1>
+      <div style={{ minHeight: "1800px" }}>Plans for the year</div>
+      <button type="button" onClick={activate}>
+        Create plan
+      </button>
+    </NavigationRailLayout>,
+  );
+  await userEvent.tab();
+  await userEvent.tab();
+  const saved = page.getByRole("link", { name: "Saved" });
+  await expect.element(saved).toHaveFocus();
+  const original = ref.current;
+  await page.viewport(375, 667);
+  await expect.element(saved).toHaveFocus();
+  expect(ref.current).toBe(original);
+  await expect.element(page.getByRole("navigation", { name: "Primary" })).toBeVisible();
+  await page.viewport(768, 1024);
+  await expect.element(saved).toHaveFocus();
+  expect(ref.current).toBe(original);
+  await page.getByRole("button", { name: "Create plan" }).click();
+  expect(activate).toHaveBeenCalledOnce();
+  await page.viewport(1024, 768);
+  await expect.element(saved).toHaveAttribute("href", "#saved");
+});
+
+test("disabled destinations block pointer, auxiliary and keyboard activation", async () => {
+  const activate = vi.fn<MouseEventHandler<HTMLAnchorElement>>((event) => event.preventDefault());
+  await page.render(
+    <NavigationRail aria-label="Primary">
+      <ExternalLinkNavigationItem
+        href="https://example.com/calendar"
+        icon={<MdSymbol>calendar_month</MdSymbol>}
+        disabled
+        onClick={activate}
+        onAuxClick={activate}
+      >
+        Calendar
+      </ExternalLinkNavigationItem>
+      <ExternalLinkNavigationItem
+        href="https://example.com/saved"
+        icon={<MdSymbol>bookmarks</MdSymbol>}
+        aria-disabled
+        onClick={activate}
+        onAuxClick={activate}
+      >
+        Saved
+      </ExternalLinkNavigationItem>
+    </NavigationRail>,
+  );
+  const calendar = page.getByRole("link", { name: "Calendar" });
+  const saved = page.getByRole("link", { name: "Saved" });
+  await expect.element(calendar).not.toHaveAttribute("href");
+  await expect.element(saved).not.toHaveAttribute("href");
+  await userEvent.tab();
+  await expect.element(saved).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  await calendar.click({ force: true });
+  await saved.click({ button: "middle", force: true });
+  expect(activate).not.toHaveBeenCalled();
+});
+
+test("router destinations navigate and update the current page without local selection state", async () => {
+  const rootRoute = createRootRoute({
+    component: () => (
+      <NavigationRail aria-label="Primary">
+        <InternalLinkNavigationItem
+          to="/"
+          hash=""
+          activeOptions={{ includeHash: true }}
+          icon={<MdSymbol>calendar_month</MdSymbol>}
+        >
+          Calendar
+        </InternalLinkNavigationItem>
+        <InternalLinkNavigationItem
+          to="/"
+          hash="saved"
+          activeOptions={{ includeHash: true }}
+          icon={<MdSymbol>bookmarks</MdSymbol>}
+        >
+          Saved
+        </InternalLinkNavigationItem>
+      </NavigationRail>
+    ),
+  });
+  const indexRoute = createRoute({ getParentRoute: () => rootRoute, path: "/" });
+  const routeTree = rootRoute.addChildren([indexRoute]);
+  const history = createMemoryHistory({ initialEntries: ["/"] });
+  const router = createRouter({ routeTree, history });
+  await router.load();
+  await page.render(<RouterProvider router={router} />);
+  const calendar = page.getByRole("link", { name: "Calendar" });
+  const saved = page.getByRole("link", { name: "Saved" });
+  await expect.element(calendar).toHaveAttribute("aria-current", "page");
+  await saved.click();
+  await expect.poll(() => router.state.location.hash).toBe("saved");
+  await expect.element(saved).toHaveAttribute("aria-current", "page");
+  await expect.element(calendar).not.toHaveAttribute("aria-current");
+});
