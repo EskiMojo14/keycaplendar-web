@@ -9,3 +9,5 @@ verified project decisions.
   controls, and layout-independent 48x48px hit targets.
 - [Tooltips](tooltips.md): Opt-in button hints, accessibility, MD3 styling,
   browser fallbacks, and upstream provenance.
+- [Link buttons](link-buttons.md): Native external anchors, typed internal
+  navigation, current-page styling, and disabled behavior.

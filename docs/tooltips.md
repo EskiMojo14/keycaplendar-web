@@ -1,7 +1,7 @@
 # Tooltips
 
-Both `Button` and `IconButton` accept opt-in `tooltip`, `tooltipOpts`, and
-`popoverRef` props. They do not add a wrapper or change the control's layout,
+`Button`, `IconButton`, and their [link variants](link-buttons.md) accept opt-in
+`tooltip`, `tooltipOpts`, and `popoverRef` props. They do not add a wrapper or change the control's layout,
 accessible name, selection, ripple, or disabled behavior.
 
 ```tsx

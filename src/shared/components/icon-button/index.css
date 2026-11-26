@@ -24,6 +24,7 @@
   border-radius: var(--icon-button-round-corner);
   background: transparent;
   color: var(--md-sys-color-on-surface-variant);
+  text-decoration: none;
   cursor: pointer;
   transition:
     background-color var(--md-sys-motion-spring-fast-effects-duration)
@@ -72,7 +73,7 @@
     background: var(--md-sys-color-secondary-container);
     color: var(--md-sys-color-on-secondary-container);
 
-    &[aria-pressed="true"]:not(:disabled, [aria-disabled="true"]) {
+    &:is([aria-pressed="true"], [aria-current="page"]):not(:disabled, [aria-disabled="true"]) {
       background: var(--md-sys-color-secondary);
       color: var(--md-sys-color-on-secondary);
     }
@@ -81,7 +82,7 @@
   &--color-outlined {
     border-color: var(--md-sys-color-outline-variant);
 
-    &[aria-pressed="true"]:not(:disabled, [aria-disabled="true"]) {
+    &:is([aria-pressed="true"], [aria-current="page"]):not(:disabled, [aria-disabled="true"]) {
       border-color: transparent;
       background: var(--md-sys-color-inverse-surface);
       color: var(--md-sys-color-inverse-on-surface);
@@ -89,13 +90,13 @@
   }
 
   &--color-standard {
-    &[aria-pressed="true"]:not(:disabled, [aria-disabled="true"]) {
+    &:is([aria-pressed="true"], [aria-current="page"]):not(:disabled, [aria-disabled="true"]) {
       color: var(--md-sys-color-primary);
     }
   }
 
   &--shape-round {
-    &[aria-pressed="true"] {
+    &:is([aria-pressed="true"], [aria-current="page"]) {
       border-radius: var(--icon-button-square-corner);
     }
   }
@@ -103,7 +104,7 @@
   &--shape-square {
     border-radius: var(--icon-button-square-corner);
 
-    &[aria-pressed="true"] {
+    &:is([aria-pressed="true"], [aria-current="page"]) {
       border-radius: var(--icon-button-round-corner);
     }
   }
@@ -154,7 +155,7 @@
     --icon-button-space: var(--icon-button-wide-space);
   }
 
-  &[aria-pressed="true"] {
+  &:is([aria-pressed="true"], [aria-current="page"]) {
     --icon-fill: 1;
   }
 
@@ -193,7 +194,10 @@
 
   &--color-filled:is(:disabled, [aria-disabled="true"]),
   &--color-tonal:is(:disabled, [aria-disabled="true"]),
-  &--color-outlined[aria-pressed="true"]:is(:disabled, [aria-disabled="true"]) {
+  &--color-outlined:is([aria-pressed="true"], [aria-current="page"]):is(
+      :disabled,
+      [aria-disabled="true"]
+    ) {
     border-color: transparent;
     background: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent);
   }

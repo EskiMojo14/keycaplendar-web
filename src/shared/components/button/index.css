@@ -20,6 +20,7 @@
   color: var(--md-sys-color-on-primary);
   font: var(--md-sys-typescale-label-large);
   letter-spacing: var(--md-sys-typescale-label-large-letter-spacing);
+  text-decoration: none;
   cursor: pointer;
   transition:
     background-color var(--md-sys-motion-spring-fast-effects-duration)
@@ -59,7 +60,7 @@
     content: "";
   }
 
-  &[aria-pressed="true"] {
+  &:is([aria-pressed="true"], [aria-current="page"]) {
     border-radius: var(--button-selected-corner);
     font: var(--md-sys-typescale-emphasized-label-large);
     letter-spacing: var(--md-sys-typescale-emphasized-label-large-letter-spacing);
@@ -72,7 +73,7 @@
       0 1px 2px rgb(0 0 0 / 30%),
       0 1px 3px 1px rgb(0 0 0 / 15%);
 
-    &[aria-pressed="true"]:not(:disabled, [aria-disabled="true"]) {
+    &:is([aria-pressed="true"], [aria-current="page"]):not(:disabled, [aria-disabled="true"]) {
       background: var(--md-sys-color-primary);
       color: var(--md-sys-color-on-primary);
     }
@@ -92,7 +93,7 @@
     background: var(--md-sys-color-secondary-container);
     color: var(--md-sys-color-on-secondary-container);
 
-    &[aria-pressed="true"]:not(:disabled, [aria-disabled="true"]) {
+    &:is([aria-pressed="true"], [aria-current="page"]):not(:disabled, [aria-disabled="true"]) {
       background: var(--md-sys-color-secondary);
       color: var(--md-sys-color-on-secondary);
     }
@@ -107,7 +108,7 @@
       border-color: var(--md-sys-color-outline-variant);
     }
 
-    &[aria-pressed="true"]:not(:disabled, [aria-disabled="true"]) {
+    &:is([aria-pressed="true"], [aria-current="page"]):not(:disabled, [aria-disabled="true"]) {
       border-color: transparent;
       background: var(--md-sys-color-inverse-surface);
       color: var(--md-sys-color-inverse-on-surface);
@@ -140,7 +141,7 @@
     font: var(--md-sys-typescale-title-medium);
     letter-spacing: var(--md-sys-typescale-title-medium-letter-spacing);
 
-    &[aria-pressed="true"] {
+    &:is([aria-pressed="true"], [aria-current="page"]) {
       font: var(--md-sys-typescale-emphasized-title-medium);
       letter-spacing: var(--md-sys-typescale-emphasized-title-medium-letter-spacing);
     }
@@ -157,7 +158,7 @@
     font: var(--md-sys-typescale-headline-small);
     letter-spacing: var(--md-sys-typescale-headline-small-letter-spacing);
 
-    &[aria-pressed="true"] {
+    &:is([aria-pressed="true"], [aria-current="page"]) {
       font: var(--md-sys-typescale-emphasized-headline-small);
       letter-spacing: var(--md-sys-typescale-emphasized-headline-small-letter-spacing);
     }
@@ -174,7 +175,7 @@
     font: var(--md-sys-typescale-headline-large);
     letter-spacing: var(--md-sys-typescale-headline-large-letter-spacing);
 
-    &[aria-pressed="true"] {
+    &:is([aria-pressed="true"], [aria-current="page"]) {
       font: var(--md-sys-typescale-emphasized-headline-large);
       letter-spacing: var(--md-sys-typescale-emphasized-headline-large-letter-spacing);
     }

@@ -4,7 +4,7 @@ import { expect, fn, userEvent } from "storybook/test";
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
-import { IconButton } from "./index";
+import { ExternalLinkIconButton, IconButton, InternalLinkIconButton } from "./index";
 import type { IconButtonProps } from "./index";
 
 const colors = ["filled", "tonal", "outlined", "standard"] as const;
@@ -52,6 +52,38 @@ export const Default = meta.story({
 
 export const WithTooltip = Default.extend({
   args: { tooltip: "Add to favorites" },
+});
+
+export const Links = Default.extend({
+  argTypes: { selected: { control: false } },
+  render: ({ color, disabled, shape, size, width }) => (
+    <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
+      <ExternalLinkIconButton
+        href="https://m3.material.io/"
+        target="_blank"
+        rel="noreferrer"
+        aria-label="Material Design (opens in a new tab)"
+        icon={<MdSymbol>open_in_new</MdSymbol>}
+        tooltip="Material Design documentation"
+        color={color}
+        disabled={disabled}
+        shape={shape}
+        size={size}
+        width={width}
+      />
+      <InternalLinkIconButton
+        to="/"
+        aria-label="Home"
+        icon={<MdSymbol>home</MdSymbol>}
+        tooltip="Return to the calendar"
+        color={color}
+        disabled={disabled}
+        shape={shape}
+        size={size}
+        width={width}
+      />
+    </div>
+  ),
 });
 
 export const LabelledBy = Default.extend({

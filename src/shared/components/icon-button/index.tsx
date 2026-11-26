@@ -1,4 +1,6 @@
-import type { ComponentPropsWithRef, MouseEventHandler, ReactNode } from "react";
+import { createLink } from "@tanstack/react-router";
+import type { AnyRouter, LinkComponentProps, RegisteredRouter } from "@tanstack/react-router";
+import type { ComponentPropsWithRef, MouseEventHandler, ReactElement, ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { useRipple } from "#/shared/components/ripple";
@@ -21,18 +23,32 @@ type NativeIconButtonProps = Omit<
   "aria-pressed" | "children" | "color"
 >;
 
-interface IconButtonOptions extends NativeIconButtonProps {
+interface IconButtonAppearance {
   color?: IconButtonColor;
   icon: ReactNode;
-  selected?: boolean;
   shape?: IconButtonShape;
   size?: IconButtonSize;
   width?: IconButtonWidth;
 }
 
+interface IconButtonOptions extends NativeIconButtonProps, IconButtonAppearance {
+  selected?: boolean;
+}
+
 type IconButtonBaseProps = IconButtonOptions & IconButtonName;
 
 export type IconButtonProps = IconButtonBaseProps & TooltipProps;
+
+interface ExternalLinkIconButtonOptions
+  extends
+    Omit<ComponentPropsWithRef<"a">, "aria-pressed" | "children" | "color">,
+    IconButtonAppearance {
+  disabled?: boolean;
+}
+
+type ExternalLinkIconButtonBaseProps = ExternalLinkIconButtonOptions & IconButtonName;
+
+export type ExternalLinkIconButtonProps = ExternalLinkIconButtonBaseProps & TooltipProps;
 
 function IconButtonBase({
   "aria-disabled": ariaDisabled,
@@ -99,3 +115,91 @@ function IconButtonBase({
 }
 
 export const IconButton = withTooltip(IconButtonBase);
+
+function ExternalLinkIconButtonBase({
+  "aria-disabled": ariaDisabled,
+  className,
+  color = "filled",
+  disabled,
+  href,
+  icon,
+  onAuxClick,
+  onBlur,
+  onClick,
+  onKeyDown,
+  onKeyUp,
+  onPointerDown,
+  onPointerLeave,
+  role,
+  shape = "round",
+  size = "small",
+  tabIndex,
+  width = "default",
+  ...linkProps
+}: ExternalLinkIconButtonBaseProps) {
+  const isDisabled = disabled || ariaDisabled === true || ariaDisabled === "true";
+  const { handlers, ripple } = useRipple<HTMLAnchorElement>({
+    disabled: isDisabled,
+    onBlur,
+    onKeyDown,
+    onKeyUp,
+    onPointerDown,
+    onPointerLeave,
+  });
+  const handleClick: MouseEventHandler<HTMLAnchorElement> = (event) => {
+    if (isDisabled) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+
+    onClick?.(event);
+  };
+
+  return (
+    <a
+      {...linkProps}
+      {...handlers}
+      {...iconButtonBem({
+        modifiers: [`color-${color}`, `shape-${shape}`, `size-${size}`, `width-${width}`],
+        extra: className ?? "",
+      })}
+      aria-disabled={isDisabled || ariaDisabled}
+      href={isDisabled ? undefined : href}
+      onAuxClick={isDisabled ? handleClick : onAuxClick}
+      onClick={handleClick}
+      role={isDisabled ? "link" : role}
+      tabIndex={disabled ? -1 : (tabIndex ?? (isDisabled ? 0 : undefined))}
+    >
+      {ripple}
+      <span {...iconButtonBem({ element: "icon" })} aria-hidden="true">
+        {icon}
+      </span>
+    </a>
+  );
+}
+
+export const ExternalLinkIconButton = withTooltip(ExternalLinkIconButtonBase);
+
+// createLink flattens host prop unions; retain required names and tooltip constraints.
+type InternalLinkIconButtonComponent = <
+  TRouter extends AnyRouter = RegisteredRouter,
+  const TFrom extends string = string,
+  const TTo extends string | undefined = undefined,
+  const TMaskFrom extends string = TFrom,
+  const TMaskTo extends string = "",
+>(
+  props: LinkComponentProps<
+    typeof ExternalLinkIconButton,
+    TRouter,
+    TFrom,
+    TTo,
+    TMaskFrom,
+    TMaskTo
+  > &
+    IconButtonName &
+    TooltipProps,
+) => ReactElement;
+
+export const InternalLinkIconButton: InternalLinkIconButtonComponent =
+  createLink(ExternalLinkIconButton);

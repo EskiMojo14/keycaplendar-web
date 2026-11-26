@@ -4,7 +4,7 @@ import { expect, userEvent } from "storybook/test";
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
-import { Button } from "./index";
+import { Button, ExternalLinkButton, InternalLinkButton } from "./index";
 import type { ButtonProps } from "./index";
 
 const colors = ["elevated", "filled", "tonal", "outlined", "text"] as const;
@@ -95,6 +95,37 @@ export const WithIcon = meta.story({
 
 export const WithTooltip = meta.story({
   args: { children: "Save locally", tooltip: "Preferences stay in this browser" },
+});
+
+export const Links = meta.story({
+  argTypes: { selected: { control: false } },
+  render: ({ color, disabled, size }) => (
+    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 24 }}>
+      <ExternalLinkButton
+        href="https://m3.material.io/"
+        target="_blank"
+        rel="noreferrer"
+        color={color}
+        disabled={disabled}
+        size={size}
+        icon={<MdSymbol>open_in_new</MdSymbol>}
+        tooltip="Material Design documentation (opens in a new tab)"
+      >
+        Material Design
+      </ExternalLinkButton>
+      <InternalLinkButton to="/" color={color} disabled={disabled} size={size}>
+        Home
+      </InternalLinkButton>
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "ExternalLinkButton renders a native anchor with href. InternalLinkButton is createLink(ExternalLinkButton), retaining typed router props such as to, search, hash and preload. Links keep native Enter, modified-click and new-tab behavior. Current-page links use aria-current rather than aria-pressed; TanStack Router supplies it automatically.",
+      },
+    },
+  },
 });
 
 export const Selection = meta.story({
