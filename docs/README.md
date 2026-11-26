@@ -30,6 +30,8 @@ verified project decisions.
   accessibility.
 - [Empty states](empty-states.md): Required icon/title slots, optional supporting
   content/actions, responsive layout, and heading semantics.
+- [Tabs](tabs.md): Primary/secondary local tabs and native route navigation,
+  keyboard selection, scrollable overflow, and upstream provenance.
 - [Responsive navigation](navigation.md): Native-link navigation rail and mobile
   bottom bar, responsive application layout, global route transitions, focus,
   root fallbacks, and keyboard access.
