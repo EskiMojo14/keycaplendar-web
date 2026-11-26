@@ -157,14 +157,18 @@ function RootDocument({ children }: { children: React.ReactNode }) {
               <InternalLinkNavigationItem
                 icon={<MdSymbol>bookmark</MdSymbol>}
                 to="/my-sets/$tab"
-                params={({ tab }) => ({ tab: defaultTab(mySetsTabsSchema, tab, "favorites") })}
+                params={({ tab }) => ({
+                  tab: defaultTab(mySetsTabsSchema, tab, mySetsTabsSchema.options[0]),
+                })}
               >
                 My Sets
               </InternalLinkNavigationItem>
               <InternalLinkNavigationItem
                 icon={<MdSymbol>bar_chart</MdSymbol>}
                 to="/statistics/$tab"
-                params={({ tab }) => ({ tab: defaultTab(statisticsTabsSchema, tab, "summary") })}
+                params={({ tab }) => ({
+                  tab: defaultTab(statisticsTabsSchema, tab, statisticsTabsSchema.options[0]),
+                })}
               >
                 Statistics
               </InternalLinkNavigationItem>
