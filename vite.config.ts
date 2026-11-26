@@ -3,7 +3,6 @@ import { fileURLToPath } from "node:url";
 
 import netlify from "@netlify/vite-plugin-tanstack-start";
 import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
-import tailwindcss from "@tailwindcss/vite";
 import { devtools } from "@tanstack/devtools-vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
@@ -34,7 +33,7 @@ const config = defineConfig({
   resolve: {
     tsconfigPaths: true,
   },
-  plugins: lazyPlugins(() => [devtools(), netlify(), tailwindcss(), tanstackStart(), viteReact()]),
+  plugins: lazyPlugins(() => [devtools(), netlify(), tanstackStart(), viteReact()]),
   css: cssConfig,
   test: {
     projects: [

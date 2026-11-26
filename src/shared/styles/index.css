@@ -8,3 +8,9 @@
   box-sizing: border-box;
   corner-shape: bevel;
 }
+
+html,
+body,
+#app {
+  min-height: 100%;
+}

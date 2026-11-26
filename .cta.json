@@ -5,7 +5,6 @@
   "typescript": true,
   "packageManager": "pnpm",
   "includeExamples": false,
-  "tailwind": true,
   "projectPreset": "default",
   "routerOnly": false,
   "addOnOptions": {},
