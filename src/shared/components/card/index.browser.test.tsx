@@ -154,7 +154,7 @@ test("internal card links navigate using the real router", async () => {
     component: () => (
       <Card>
         <h2>
-          <InternalLinkCardAction to="/" hash="plan">
+          <InternalLinkCardAction to="/{-$tab}" hash="plan">
             Open calendar plan
           </InternalLinkCardAction>
         </h2>

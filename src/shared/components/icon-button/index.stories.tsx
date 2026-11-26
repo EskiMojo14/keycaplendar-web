@@ -86,7 +86,7 @@ export const Links = Default.extend({
         width={width}
       />
       <InternalLinkIconButton
-        to="/"
+        to="/{-$tab}"
         aria-label="Home"
         icon={<MdSymbol>home</MdSymbol>}
         tooltip="Return to the calendar"

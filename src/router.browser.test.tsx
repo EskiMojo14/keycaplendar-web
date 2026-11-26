@@ -29,11 +29,11 @@ function NavigationTestLayout({ children, showHeading }: NavigationTestLayoutPro
   return (
     <>
       <nav aria-label="Primary">
-        <Link to="/">Home</Link>
+        <Link to="/{-$tab}">Home</Link>
         <Link to="/statistics/$tab" params={{ tab: "summary" }}>
           Statistics
         </Link>
-        <Link to="/" hash="details">
+        <Link to="/{-$tab}" hash="details">
           Home details
         </Link>
       </nav>
@@ -142,7 +142,7 @@ test("rapid navigation can supersede an unfinished transition without unhandled 
 
   await router.navigate({ to: "/statistics/$tab", params: { tab: "summary" } });
   await router.navigate({ to: "/statistics/$tab", params: { tab: "timelines" } });
-  await router.navigate({ to: "/" });
+  await router.navigate({ to: "/{-$tab}" });
 
   await expect.element(page.getByText('Hello "/"!')).toBeVisible();
   await finishViewTransition(startViewTransition);

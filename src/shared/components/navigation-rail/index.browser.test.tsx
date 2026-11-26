@@ -138,7 +138,7 @@ test("router destinations navigate and update the current page without local sel
     component: () => (
       <NavigationRail aria-label="Primary">
         <InternalLinkNavigationItem
-          to="/"
+          to="/{-$tab}"
           hash=""
           activeOptions={{ includeHash: true }}
           icon={<MdSymbol>calendar_month</MdSymbol>}
@@ -146,7 +146,7 @@ test("router destinations navigate and update the current page without local sel
           Calendar
         </InternalLinkNavigationItem>
         <InternalLinkNavigationItem
-          to="/"
+          to="/{-$tab}"
           hash="saved"
           activeOptions={{ includeHash: true }}
           icon={<MdSymbol>bookmarks</MdSymbol>}

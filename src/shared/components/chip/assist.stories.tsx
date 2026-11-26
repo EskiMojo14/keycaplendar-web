@@ -50,7 +50,7 @@ export const Links = meta.story({
       >
         Material Design
       </ExternalLinkAssistChip>
-      <InternalLinkAssistChip to="/" disabled={disabled}>
+      <InternalLinkAssistChip to="/{-$tab}" disabled={disabled}>
         Home
       </InternalLinkAssistChip>
     </div>

@@ -8,11 +8,4 @@ const routeSymbols = [
   ...Object.values(statisticsTabs.tab).map(({ icon }) => icon),
 ];
 
-export default [
-  ...routeSymbols,
-  "format_bold",
-  "format_italic",
-  "format_underlined",
-  "shopping_bag",
-  "inventory_2",
-];
+export default routeSymbols;

@@ -111,19 +111,23 @@ test("internal links navigate with the real router and preserve refs, names and 
   const rootRoute = createRootRoute({
     component: () => (
       <div style={{ display: "flex", gap: 48 }}>
-        <InternalLinkButton to="/" hash="guide" ref={anchorRef}>
+        <InternalLinkButton to="/{-$tab}" hash="guide" ref={anchorRef}>
           Guide
         </InternalLinkButton>
         <InternalLinkIconButton
-          to="/"
+          to="/{-$tab}"
           hash="help"
           aria-label="Help"
           icon={<MdSymbol>help</MdSymbol>}
         />
-        <InternalLinkButton to="/" hash="disabled" disabled>
+        <InternalLinkButton to="/{-$tab}" hash="disabled" disabled>
           Unavailable
         </InternalLinkButton>
-        <InternalLinkButton to="/" hash="cancelled" onClick={(event) => event.preventDefault()}>
+        <InternalLinkButton
+          to="/{-$tab}"
+          hash="cancelled"
+          onClick={(event) => event.preventDefault()}
+        >
           Cancel navigation
         </InternalLinkButton>
       </div>

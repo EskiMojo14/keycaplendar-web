@@ -181,11 +181,11 @@ function PreparingLinks() {
   const [loading, setLoading] = useState(true);
   return (
     <div style={{ display: "flex", gap: 48 }}>
-      <InternalLinkButton to="/" hash="guide" loading={loading}>
+      <InternalLinkButton to="/{-$tab}" hash="guide" loading={loading}>
         Guide
       </InternalLinkButton>
       <InternalLinkIconButton
-        to="/"
+        to="/{-$tab}"
         hash="help"
         aria-label="Help"
         icon={<MdSymbol>help</MdSymbol>}

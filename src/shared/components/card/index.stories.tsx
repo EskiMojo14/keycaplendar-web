@@ -137,7 +137,7 @@ export const Links = meta.story({
       </Card>
       <Card {...args}>
         <h2>
-          <InternalLinkCardAction to="/">Open calendar</InternalLinkCardAction>
+          <InternalLinkCardAction to="/{-$tab}">Open calendar</InternalLinkCardAction>
         </h2>
         <p>A typed internal link using the existing TanStack Router integration.</p>
       </Card>

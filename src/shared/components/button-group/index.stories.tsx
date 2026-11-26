@@ -10,10 +10,10 @@ import type { ButtonGroupProps } from "./index";
 
 const sizes = ["extra-small", "small", "medium", "large", "extra-large"] as const;
 const views = ["Day", "Week", "Month"];
-const formats = [
-  { value: "Bold", icon: "format_bold" },
-  { value: "Italic", icon: "format_italic" },
-  { value: "Underline", icon: "format_underlined" },
+const filters = [
+  { value: "Favorites", icon: "star" },
+  { value: "Live", icon: "store" },
+  { value: "Previous", icon: "history" },
 ];
 
 function SingleSelection(props: ButtonGroupProps) {
@@ -37,8 +37,8 @@ function SingleSelection(props: ButtonGroupProps) {
 function MultipleSelection(props: ButtonGroupProps) {
   const [selected, setSelected] = useState<Array<string>>([]);
   return (
-    <ButtonGroup {...props} aria-label="Text formatting" style={{ maxInlineSize: 160 }}>
-      {formats.map(({ value, icon }) => (
+    <ButtonGroup {...props} aria-label="Set filters" style={{ maxInlineSize: 160 }}>
+      {filters.map(({ value, icon }) => (
         <IconButton
           key={value}
           aria-label={value}
@@ -128,7 +128,7 @@ export const Sizes = meta.story({
 export const DisabledAndLinks = meta.story({
   render: (args) => (
     <ButtonGroup {...args} aria-label="Calendar actions">
-      <InternalLinkButton to="/">Calendar</InternalLinkButton>
+      <InternalLinkButton to="/{-$tab}">Calendar</InternalLinkButton>
       <Button disabled color="tonal">
         Delete
       </Button>

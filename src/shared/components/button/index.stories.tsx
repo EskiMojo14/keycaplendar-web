@@ -130,7 +130,13 @@ export const Links = meta.story({
       >
         Material Design
       </ExternalLinkButton>
-      <InternalLinkButton to="/" color={color} disabled={disabled} loading={loading} size={size}>
+      <InternalLinkButton
+        to="/{-$tab}"
+        color={color}
+        disabled={disabled}
+        loading={loading}
+        size={size}
+      >
         Home
       </InternalLinkButton>
     </div>

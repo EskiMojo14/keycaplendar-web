@@ -113,7 +113,7 @@ export const Links = meta.story({
       >
         Contact details
       </ExternalLinkInputChip>
-      <InternalLinkInputChip to="/" hash="contact" disabled={disabled}>
+      <InternalLinkInputChip to="/{-$tab}" hash="contact" disabled={disabled}>
         Alex
       </InternalLinkInputChip>
     </div>

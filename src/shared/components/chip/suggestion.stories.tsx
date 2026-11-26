@@ -43,7 +43,7 @@ export const Links = meta.story({
       <ExternalLinkSuggestionChip href="https://example.com" disabled={disabled}>
         Related guide
       </ExternalLinkSuggestionChip>
-      <InternalLinkSuggestionChip to="/" hash="suggested" disabled={disabled}>
+      <InternalLinkSuggestionChip to="/{-$tab}" hash="suggested" disabled={disabled}>
         Explore suggestions
       </InternalLinkSuggestionChip>
     </div>

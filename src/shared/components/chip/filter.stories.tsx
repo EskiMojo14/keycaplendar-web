@@ -122,7 +122,7 @@ export const Links = meta.story({
       <ExternalLinkFilterChip href="#nearby" aria-current="page" disabled={disabled}>
         Nearby
       </ExternalLinkFilterChip>
-      <InternalLinkFilterChip to="/" disabled={disabled}>
+      <InternalLinkFilterChip to="/{-$tab}" disabled={disabled}>
         Home
       </InternalLinkFilterChip>
     </div>

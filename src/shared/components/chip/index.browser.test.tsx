@@ -241,16 +241,20 @@ test("internal chips navigate through the router, expose current-page state and 
   const rootRoute = createRootRoute({
     component: () => (
       <div style={{ display: "flex", gap: 32 }}>
-        <InternalLinkFilterChip ref={ref} to="/">
+        <InternalLinkFilterChip ref={ref} to="/{-$tab}">
           Home
         </InternalLinkFilterChip>
-        <InternalLinkSuggestionChip to="/" hash="suggested">
+        <InternalLinkSuggestionChip to="/{-$tab}" hash="suggested">
           Suggested
         </InternalLinkSuggestionChip>
-        <InternalLinkInputChip to="/" hash="disabled" disabled>
+        <InternalLinkInputChip to="/{-$tab}" hash="disabled" disabled>
           Unavailable
         </InternalLinkInputChip>
-        <InternalLinkAssistChip to="/" hash="cancelled" onClick={(event) => event.preventDefault()}>
+        <InternalLinkAssistChip
+          to="/{-$tab}"
+          hash="cancelled"
+          onClick={(event) => event.preventDefault()}
+        >
           Cancel
         </InternalLinkAssistChip>
       </div>

@@ -29,8 +29,8 @@ const destinations = [
     icon: "calendar_month",
     content: "Upcoming group buys and releases.",
   },
-  { value: "live", label: "Live", icon: "shopping_bag", content: "Group buys that are open now." },
-  { value: "archive", label: "Archive", icon: "inventory_2", content: "Explore past keycap sets." },
+  { value: "live", label: "Live", icon: "store", content: "Group buys that are open now." },
+  { value: "archive", label: "Archive", icon: "history", content: "Explore past keycap sets." },
 ] as const;
 
 interface TabsDemoProps extends Pick<TabsProps, "variant" | "responsive" | "onValueChange"> {
