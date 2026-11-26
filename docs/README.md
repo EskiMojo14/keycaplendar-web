@@ -7,6 +7,8 @@ verified project decisions.
   Labs M3 Expressive Web implementation references.
 - [Stylesheet loading](stylesheet-loading.md): Load shared and route-specific
   CSS without relying on application JavaScript; story- and test-only exceptions.
+- [Favicons](favicons.md): SVG-first browser icons, PNG/ICO alternatives, and
+  the iOS home-screen icon.
 - [Component density](density.md): Height scaling, nested presets, Storybook
   controls, and layout-independent 48x48px hit targets.
 - [Elevation](elevation.md): MD3's six elevation levels, shared shadow tokens,

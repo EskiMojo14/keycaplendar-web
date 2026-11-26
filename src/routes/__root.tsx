@@ -37,6 +37,35 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
     ],
     links: [
       {
+        rel: "icon",
+        href: "/favicon.ico",
+        type: "image/x-icon",
+        sizes: "16x16 32x32 48x48 64x64 128x128 256x256",
+      },
+      {
+        rel: "icon",
+        href: "/logo512.png",
+        type: "image/png",
+        sizes: "512x512",
+      },
+      {
+        rel: "icon",
+        href: "/logo192.png",
+        type: "image/png",
+        sizes: "192x192",
+      },
+      {
+        rel: "icon",
+        href: "/logo.svg",
+        type: "image/svg+xml",
+        sizes: "any",
+      },
+      {
+        rel: "apple-touch-icon",
+        href: "/logo192.png",
+        sizes: "192x192",
+      },
+      {
         rel: "preconnect",
         href: "https://fonts.googleapis.com",
       },
