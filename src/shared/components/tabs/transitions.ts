@@ -1,0 +1,78 @@
+import type { AnyRouter } from "@tanstack/react-router";
+
+interface TabNavigationTransition {
+  scope: HTMLElement;
+  types: Array<string>;
+}
+
+function getTabNavigationTransition(
+  fromHref: string | undefined,
+  toHref: string,
+): TabNavigationTransition | undefined {
+  if (!fromHref) return undefined;
+
+  const from = new URL(fromHref, document.baseURI);
+  const to = new URL(toHref, document.baseURI);
+  from.hash = "";
+  to.hash = "";
+  if (from.href === to.href) return undefined;
+
+  for (const navigation of document.querySelectorAll<HTMLElement>("nav[data-tabs-panel]")) {
+    const links = [
+      ...navigation.querySelectorAll<HTMLAnchorElement>(
+        ":scope > .tabs__list > a[href]:not([aria-disabled='true'])",
+      ),
+    ];
+    const hrefs = links.map((link) => {
+      const url = new URL(link.href);
+      url.hash = "";
+      return url.href;
+    });
+    const previousIndex = hrefs.indexOf(from.href);
+    const nextIndex = hrefs.indexOf(to.href);
+    if (previousIndex < 0 || nextIndex < 0 || previousIndex === nextIndex) continue;
+
+    const panelId = navigation.dataset.tabsPanel;
+    const panel = panelId ? document.getElementById(panelId) : null;
+    if (!panel) {
+      console.error(`Navigation tab panel "${panelId}" was not found.`);
+      return undefined;
+    }
+
+    const types = ["tabs-navigation", nextIndex > previousIndex ? "tabs-forward" : "tabs-backward"];
+    if (getComputedStyle(navigation).direction === "rtl") types.push("tabs-rtl");
+    if (links[nextIndex]?.parentElement?.dataset.orientation === "vertical") {
+      types.push("tabs-vertical");
+    }
+    return { scope: panel, types };
+  }
+  return undefined;
+}
+
+export function setupTabNavigationTransitions(router: AnyRouter) {
+  if (typeof document === "undefined") return;
+  const startGlobalTransition = router.startViewTransition;
+
+  // Adapt the router's commit callback, after loaders are ready, rather than intercepting clicks.
+  router.startViewTransition = (update) => {
+    const preference = router.shouldViewTransition ?? router.options.defaultViewTransition;
+    if (preference !== true) return startGlobalTransition.call(router, update);
+    const from = router.stores.resolvedLocation.get();
+    const transition = getTabNavigationTransition(from?.href, router.latestLocation.href);
+    if (!transition) return startGlobalTransition.call(router, update);
+
+    router.shouldViewTransition = undefined;
+    const { scope, types } = transition;
+    if (!scope.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return update();
+    }
+
+    const viewTransition = scope.startViewTransition({ types, update });
+    void viewTransition.ready.catch((error: unknown) => {
+      if (!(error instanceof DOMException && error.name === "AbortError")) {
+        console.error("Navigation tab view transition could not start.", error);
+      }
+    });
+    return viewTransition.updateCallbackDone;
+  };
+}

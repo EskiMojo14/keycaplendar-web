@@ -1,6 +1,6 @@
 # Tabs
 
-Use `Tabs`, `TabList`, `Tab`, and `TabPanel` from
+Use `Tabs`, `TabList`, `Tab`, `TabPanels`, and `TabPanel` from
 [`shared/components/tabs`](../src/shared/components/tabs/index.tsx) for
 instant, in-page content changes. Use `TabNav` with `InternalLinkTab` or
 `ExternalLinkTab` when switching URLs. Route navigation stays native navigation,
@@ -16,8 +16,10 @@ not an ARIA tab widget.
     </Tab>
     <Tab value="live">Live</Tab>
   </TabList>
-  <TabPanel value="calendar">Upcoming releases</TabPanel>
-  <TabPanel value="live">Open group buys</TabPanel>
+  <TabPanels>
+    <TabPanel value="calendar">Upcoming releases</TabPanel>
+    <TabPanel value="live">Open group buys</TabPanel>
+  </TabPanels>
 </Tabs>
 ```
 
@@ -43,10 +45,43 @@ follows focus, so use this widget for content that can switch immediately,
 not navigation or expensive side effects. Existing roving-focus handling is
 adapted from upstream rather than adding a focusgroup polyfill.
 
+## Panel transitions
+
+Wrap the group's panels in one `TabPanels` container, leaving `TabList` outside.
+`TabPanels` is the clipping and element-view-transition boundary, so the tab
+strip and other components remain interactive. Existing bare `TabPanel` usage
+still switches content immediately; add this wrapper to enable panel motion.
+For vertical layouts, position `TabPanels` beside `TabList` instead of placing
+individual panels in the outer grid.
+
+When `Element.startViewTransition` is available and reduced motion isn't
+requested:
+
+- Below 905px, the entire outgoing panel slides away while the incoming panel
+  slides in from the next tab's direction, without fading.
+- From 905px, panels slide 24px in that direction while crossfading.
+- Direction follows the tabs' DOM order, reverses for RTL, and uses the vertical
+  axis for a vertical tablist. Both movements use the shared default spatial
+  spring; crossfading uses the default effects spring.
+
+This works for uncontrolled selection, controlled callbacks, and programmatic
+controlled-value changes. `Tabs` still owns selection; `TabPanels` holds only the
+outgoing rendered value until the browser has captured it. Rapid changes cancel
+obsolete transitions, including a return to the still-visible outgoing panel,
+without losing selection callbacks or resetting mounted panel state.
+If an action inside the outgoing panel changes selection, focus returns to the
+newly selected tab instead of being lost when that panel becomes hidden.
+
+Unsupported browsers and reduced motion switch immediately. There is no
+document-wide transition fallback. Scoped transition names don't leak into
+global route transitions or other tab groups, and the panel container's own
+snapshot retains clipping. Unexpected transition failures are reported rather
+than silently hidden.
+
 ## Route navigation
 
 ```tsx
-<TabNav aria-label="Explore views">
+<TabNav aria-label="Explore views" panelId="explore-content">
   <InternalLinkTab to="/{-$tab}" params={{ tab: "calendar" }}>
     Calendar
   </InternalLinkTab>
@@ -54,6 +89,9 @@ adapted from upstream rather than adding a focusgroup polyfill.
     Live
   </InternalLinkTab>
 </TabNav>
+<TabPanels id="explore-content">
+  <Outlet />
+</TabPanels>
 ```
 
 `InternalLinkTab` uses TanStack Router's typed `createLink` integration and its
@@ -64,9 +102,39 @@ Both accept an optional decorative `icon` and disabled states consistent with
 our other link components.
 
 These are ordinary links with normal Tab/Enter, modified-click, and context-menu
-behavior, not a roving-focus tablist. Render route content in the existing
-page/main layout; no link-panel component or tab-specific global transition is
-needed. The application's global navigation transition remains authoritative.
+behavior, not a roving-focus tablist. Keep the navigation and panel wrapper in a
+persistent layout route, with only the routed content inside `TabPanels`.
+`panelId` connects the navigation to that wrapper; it doesn't introduce ARIA tab
+roles or duplicate router selection state.
+Read panel content from its committed route match with `getRouteApi(...).useParams()`
+or `useLoaderData()`. Deriving content from the latest location can replace the
+outgoing content before its snapshot is captured.
+
+The application's router detects navigation between links in the same connected
+group, including programmatic navigation and Back/Forward. It derives direction
+from link order and applies the same full-distance/24px slide and optional
+crossfade as local panels. RTL and vertical navigation are supported. Only the
+matching group participates, so multiple groups don't duplicate snapshot names.
+The tab strip and primary navigation remain visible without crossfading.
+
+Local and routed panels both use element-scoped transitions. The application's
+router installs `setupTabNavigationTransitions` from `tabs/transitions` once.
+It adapts the router's `startViewTransition` commit callback after loaders are
+ready, consuming the per-navigation preference just like the normal document
+transition path. This preserves loading, pending views, cancellation, and
+destination focus without intercepting native clicks or freezing the whole page.
+This adapter depends on the router's transition hook and pending preference;
+keep the route/navigation regressions when upgrading TanStack Router.
+Other router instances, including the Storybook demo, install the same adapter
+with `defaultViewTransition: true`.
+
+Unsupported element transitions and reduced motion switch panels immediately,
+without falling back to a document-wide transition. External document navigation
+is unchanged.
+
+Omit `panelId` to retain the application's ordinary global fade-through.
+Navigation outside a connected tab group also keeps that global transition.
+Explicit router `viewTransition` options remain authoritative.
 
 ## Appearance
 

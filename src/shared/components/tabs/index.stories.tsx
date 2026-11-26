@@ -1,13 +1,25 @@
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  getRouteApi,
+  Outlet,
+  RouterProvider,
+} from "@tanstack/react-router";
 import { useState } from "react";
 import { fn } from "storybook/test";
 
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
-import { ExternalLinkTab, Tab, TabList, TabNav, TabPanel, Tabs } from "./index";
+import { InternalLinkTab, Tab, TabList, TabNav, TabPanel, TabPanels, Tabs } from "./index";
 import type { TabListProps, TabsProps } from "./index";
+import { setupTabNavigationTransitions } from "./transitions";
 
 import "./stories.css";
+
+const exploreRouteApi = getRouteApi("/(explore)/{-$tab}");
 
 const destinations = [
   {
@@ -18,7 +30,7 @@ const destinations = [
   },
   { value: "live", label: "Live", icon: "shopping_bag", content: "Group buys that are open now." },
   { value: "archive", label: "Archive", icon: "inventory_2", content: "Explore past keycap sets." },
-];
+] as const;
 
 interface TabsDemoProps extends Pick<TabsProps, "variant" | "responsive" | "onValueChange"> {
   icons?: boolean;
@@ -59,49 +71,74 @@ function TabsDemo({
           </Tab>
         ))}
       </TabList>
-      {destinations.map((destination) => (
-        <TabPanel key={destination.value} value={destination.value}>
-          <div className="tabs-story-panel">
-            <h2>{destination.label}</h2>
-            <p>{destination.content}</p>
-          </div>
-        </TabPanel>
-      ))}
+      <TabPanels>
+        {destinations.map((destination) => (
+          <TabPanel key={destination.value} value={destination.value}>
+            <div className="tabs-story-panel">
+              <h2>{destination.label}</h2>
+              <p>{destination.content}</p>
+            </div>
+          </TabPanel>
+        ))}
+      </TabPanels>
     </Tabs>
   );
 }
 
-function NavigationDemo() {
-  const [current, setCurrent] = useState("calendar");
+function NavigationContent() {
+  const { tab } = exploreRouteApi.useParams();
+  const destination = destinations.find((item) => tab === item.value);
   return (
-    <div className="tabs-story">
-      <TabNav aria-label="Explore views">
-        {destinations.map((destination) => (
-          <ExternalLinkTab
-            key={destination.value}
-            href={`#${destination.value}`}
-            icon={<MdSymbol>{destination.icon}</MdSymbol>}
-            aria-current={current === destination.value ? "page" : undefined}
-            onClick={(event) => {
-              event.preventDefault();
-              setCurrent(destination.value);
-            }}
-          >
-            {destination.label}
-          </ExternalLinkTab>
-        ))}
-      </TabNav>
-      <div className="tabs-story-panel">
-        <h2>{destinations.find((destination) => destination.value === current)?.label}</h2>
-        <p>
-          Native links use Tab and Enter, not arrow keys. This preview intercepts navigation; use
-          InternalLinkTab for typed application routes and automatic current-page state.
-        </p>
-      </div>
+    <div className="tabs-story-panel">
+      <h2>{destination?.label}</h2>
+      <p>{destination?.content}</p>
     </div>
   );
 }
 
+function NavigationLayout() {
+  return (
+    <div className="tabs-story">
+      <TabNav aria-label="Explore views" panelId="navigation-story-content">
+        {destinations.map((destination) => (
+          <InternalLinkTab
+            key={destination.value}
+            to="/{-$tab}"
+            params={{ tab: destination.value }}
+            icon={<MdSymbol>{destination.icon}</MdSymbol>}
+          >
+            {destination.label}
+          </InternalLinkTab>
+        ))}
+      </TabNav>
+      <TabPanels id="navigation-story-content">
+        <Outlet />
+      </TabPanels>
+    </div>
+  );
+}
+
+function NavigationDemo() {
+  const [router] = useState(() => {
+    const root = createRootRoute({ component: NavigationLayout });
+    const explore = createRoute({ getParentRoute: () => root, id: "(explore)" });
+    const route = createRoute({
+      getParentRoute: () => explore,
+      path: "{-$tab}",
+      component: NavigationContent,
+    });
+    const exploreTree = explore.addChildren([route]);
+    const routeTree = root.addChildren([exploreTree]);
+    const navigationRouter = createRouter({
+      routeTree,
+      history: createMemoryHistory({ initialEntries: ["/calendar"] }),
+      defaultViewTransition: true,
+    });
+    setupTabNavigationTransitions(navigationRouter);
+    return navigationRouter;
+  });
+  return <RouterProvider router={router} />;
+}
 const meta = preview.meta({
   title: "Components/Tabs",
   component: TabsDemo,
@@ -124,7 +161,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "Primary and secondary MD3 tabs adapted from EskiMojo14/eskimojo. Tabs/TabList/Tab/TabPanel switch local content with automatic keyboard activation; TabNav with ExternalLinkTab or InternalLinkTab navigates using native links. Primary indicators follow content width; secondary indicators span the tab. Supports controlled or uncontrolled values, disabled items, horizontal/vertical orientation, RTL, scrollable overflow, and optional content-width tabs from 905px. Uses shared ripple, density, typography with tracking, spring transitions, and static indicators when CSS anchors are unavailable. Route content keeps the existing global navigation transition.",
+          "Primary and secondary MD3 tabs adapted from EskiMojo14/eskimojo. Tabs/TabList/Tab/TabPanels/TabPanel switch local content with automatic keyboard activation; TabNav with ExternalLinkTab or InternalLinkTab navigates using native links. Primary indicators follow content width; secondary indicators span the tab. Supports controlled or uncontrolled values, disabled items, horizontal/vertical orientation, RTL, scrollable overflow, and optional content-width tabs from 905px. TabPanels uses progressive element-scoped view transitions: full panel slides below 905px, short directional slides with crossfades above it. Connect TabNav.panelId to a routed TabPanels.id for the same directional motion through the router's native transitions. Uses shared ripple, density, typography with tracking, and spring tokens. Unsupported browsers and reduced motion switch panels immediately. Unrelated route changes retain the global fade-through.",
       },
     },
   },

@@ -1,7 +1,8 @@
-import { expect, test, vi } from "vite-plus/test";
+import { useState } from "react";
+import { expect, onTestFinished, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
-import { ExternalLinkTab, Tab, TabList, TabNav, TabPanel, Tabs } from "./index";
+import { ExternalLinkTab, Tab, TabList, TabNav, TabPanel, TabPanels, Tabs } from "./index";
 import type { TabsProps } from "./index";
 
 type DemoProps = Pick<TabsProps, "onValueChange"> & {
@@ -24,9 +25,11 @@ function Demo({ disabled = false, orientation = "horizontal", dir, onValueChange
         </Tab>
         <Tab value="archive">Archive</Tab>
       </TabList>
-      <TabPanel value="calendar">Upcoming releases</TabPanel>
-      <TabPanel value="live">Open group buys</TabPanel>
-      <TabPanel value="archive">Previous sets</TabPanel>
+      <TabPanels>
+        <TabPanel value="calendar">Upcoming releases</TabPanel>
+        <TabPanel value="live">Open group buys</TabPanel>
+        <TabPanel value="archive">Previous sets</TabPanel>
+      </TabPanels>
     </Tabs>
   );
 }
@@ -84,13 +87,15 @@ test("controlled selection waits for the parent and preserves mounted panel cont
           <Tab value="details">Details</Tab>
           <Tab value="notes">Notes</Tab>
         </TabList>
-        <TabPanel value="details">
-          <label>
-            Draft
-            <input defaultValue="My draft" />
-          </label>
-        </TabPanel>
-        <TabPanel value="notes">Saved notes</TabPanel>
+        <TabPanels>
+          <TabPanel value="details">
+            <label>
+              Draft
+              <input defaultValue="My draft" />
+            </label>
+          </TabPanel>
+          <TabPanel value="notes">Saved notes</TabPanel>
+        </TabPanels>
       </Tabs>
     );
   }
@@ -103,6 +108,51 @@ test("controlled selection waits for the parent and preserves mounted panel cont
   await expect.element(page.getByRole("tabpanel", { name: "Notes" })).toBeVisible();
   await screen.rerender(<Controlled value="details" />);
   await expect.element(page.getByRole("textbox", { name: "Draft" })).toHaveValue("Keep this draft");
+});
+
+test("rapid selection changes keep the latest panel and leave the tab strip usable", async () => {
+  const transitions = Element.prototype.startViewTransition
+    ? vi.spyOn(Element.prototype, "startViewTransition")
+    : undefined;
+  onTestFinished(() => transitions?.mockRestore());
+  const changed = vi.fn<NonNullable<TabsProps["onValueChange"]>>();
+  await page.render(<Demo onValueChange={changed} />);
+  await page.getByRole("tab", { name: "Calendar", exact: true }).click();
+  await userEvent.keyboard("{ArrowRight}{ArrowLeft}{End}{Home}");
+  const finished = transitions?.mock.results.map((result) => result.value.finished) ?? [];
+  await Promise.all(finished);
+  const calendar = page.getByRole("tab", { name: "Calendar", exact: true });
+  await expect.element(calendar).toHaveFocus();
+  await expect.element(calendar).toHaveAttribute("aria-selected", "true");
+  await expect.element(page.getByRole("tabpanel", { name: "Calendar" })).toBeVisible();
+  expect(changed.mock.calls).toEqual([["live"], ["calendar"], ["archive"], ["calendar"]]);
+});
+
+function PanelActionDemo() {
+  const [value, setValue] = useState("details");
+  return (
+    <Tabs value={value} onValueChange={setValue}>
+      <TabList aria-label="Set details">
+        <Tab value="details">Details</Tab>
+        <Tab value="notes">Notes</Tab>
+      </TabList>
+      <TabPanels>
+        <TabPanel value="details">
+          <button type="button" onClick={() => setValue("notes")}>
+            Read notes
+          </button>
+        </TabPanel>
+        <TabPanel value="notes">Saved notes</TabPanel>
+      </TabPanels>
+    </Tabs>
+  );
+}
+
+test("advancing from inside a panel restores focus to the selected tab", async () => {
+  await page.render(<PanelActionDemo />);
+  await page.getByRole("button", { name: "Read notes" }).click();
+  await expect.element(page.getByRole("tabpanel", { name: "Notes" })).toBeVisible();
+  await expect.element(page.getByRole("tab", { name: "Notes" })).toHaveFocus();
 });
 
 test("disabled and cancelled actions cannot change selection, including after availability changes", async () => {

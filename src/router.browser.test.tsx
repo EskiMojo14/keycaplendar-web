@@ -1,5 +1,6 @@
 import {
   createMemoryHistory,
+  getRouteApi,
   Link,
   RouterProvider,
   useLocation,
@@ -9,7 +10,11 @@ import { Fragment, type PropsWithChildren } from "react";
 import { afterEach, expect, onTestFinished, test, vi, type MockInstance } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 
+import { InternalLinkTab, TabNav, TabPanels } from "#/shared/components/tabs";
+
 import { getRouter } from "./router";
+
+const statisticsRouteApi = getRouteApi("/statistics/$tab");
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -25,7 +30,7 @@ function NavigationTestLayout({ children, showHeading }: NavigationTestLayoutPro
     <>
       <nav aria-label="Primary">
         <Link to="/">Home</Link>
-        <Link to="/statistics/$tab" params={{ tab: "overview" }}>
+        <Link to="/statistics/$tab" params={{ tab: "summary" }}>
           Statistics
         </Link>
         <Link to="/" hash="details">
@@ -41,7 +46,33 @@ function NavigationTestLayout({ children, showHeading }: NavigationTestLayoutPro
   );
 }
 
-function createNavigationRouter(showHeading = true) {
+function NavigationTabTestLayout({ children }: PropsWithChildren) {
+  const tab = statisticsRouteApi.useMatch({
+    shouldThrow: false,
+    select: (match) => match.params.tab,
+  });
+  return (
+    <main>
+      <TabNav aria-label="Statistics views" panelId="statistics-content">
+        <InternalLinkTab to="/statistics/$tab" params={{ tab: "summary" }}>
+          Summary
+        </InternalLinkTab>
+        <InternalLinkTab to="/statistics/$tab" params={{ tab: "timelines" }}>
+          Timelines
+        </InternalLinkTab>
+        <InternalLinkTab to="/statistics/$tab" params={{ tab: "vendors" }} disabled>
+          Vendors
+        </InternalLinkTab>
+      </TabNav>
+      <TabPanels id="statistics-content">
+        <h1>{tab ? `/statistics/${tab}` : "Loading statistics"}</h1>
+        {children}
+      </TabPanels>
+    </main>
+  );
+}
+
+function createNavigationRouter(showHeading = true, tabs = false) {
   const router = getRouter();
   const rootOptions: typeof router.routeTree.options & Pick<RootRouteOptions, "shellComponent"> =
     router.routeTree.options;
@@ -52,14 +83,16 @@ function createNavigationRouter(showHeading = true) {
     rootOptions.shellComponent = shellComponent;
   });
 
-  const history = createMemoryHistory({ initialEntries: ["/"] });
+  const history = createMemoryHistory({ initialEntries: [tabs ? "/statistics/summary" : "/"] });
   router.update({
     ...router.options,
     history,
     scrollRestoration: false,
-    InnerWrap: ({ children }) => (
-      <NavigationTestLayout showHeading={showHeading}>{children}</NavigationTestLayout>
-    ),
+    InnerWrap: tabs
+      ? NavigationTabTestLayout
+      : ({ children }) => (
+          <NavigationTestLayout showHeading={showHeading}>{children}</NavigationTestLayout>
+        ),
   });
   return router;
 }
@@ -81,7 +114,7 @@ test("pathname changes focus the destination heading without moving initial focu
   await finishViewTransition(startViewTransition);
 
   await page.getByRole("link", { name: "Statistics", exact: true }).click();
-  const statistics = page.getByRole("heading", { name: "/statistics/overview", exact: true });
+  const statistics = page.getByRole("heading", { name: "/statistics/summary", exact: true });
   await expect.element(page.getByText('Hello "/statistics/$tab"!')).toBeVisible();
   await expect.element(statistics).toHaveFocus();
   await finishViewTransition(startViewTransition);
@@ -107,8 +140,8 @@ test("rapid navigation can supersede an unfinished transition without unhandled 
   await expect.element(page.getByText('Hello "/"!')).toBeVisible();
   await finishViewTransition(startViewTransition);
 
-  await router.navigate({ to: "/statistics/$tab", params: { tab: "overview" } });
-  await router.navigate({ to: "/$tab", params: { tab: "keyboards" } });
+  await router.navigate({ to: "/statistics/$tab", params: { tab: "summary" } });
+  await router.navigate({ to: "/statistics/$tab", params: { tab: "timelines" } });
   await router.navigate({ to: "/" });
 
   await expect.element(page.getByText('Hello "/"!')).toBeVisible();
@@ -121,6 +154,26 @@ test("pathname changes focus main when the destination has no heading", async ()
   await page.render(<RouterProvider router={router} />);
   await expect.element(page.getByText('Hello "/"!')).toBeVisible();
 
-  await router.navigate({ to: "/statistics/$tab", params: { tab: "overview" } });
+  await router.navigate({ to: "/statistics/$tab", params: { tab: "summary" } });
   await expect.element(page.getByRole("main", { name: "Page content" })).toHaveFocus();
+});
+
+test("navigation tabs select directional panel transitions for links and browser history", async () => {
+  const transitions = vi.spyOn(document, "startViewTransition");
+  const panels = vi.spyOn(Element.prototype, "startViewTransition");
+  const router = createNavigationRouter(true, true);
+  await page.render(<RouterProvider router={router} />);
+  await expect.element(page.getByText('Hello "/statistics/$tab"!')).toBeVisible();
+  await finishViewTransition(transitions);
+  await page.getByRole("link", { name: "Timelines", exact: true }).click();
+  await expect.element(page.getByRole("heading", { name: "/statistics/timelines" })).toHaveFocus();
+  const forward = panels.mock.results.at(-1);
+  expect(forward?.value.types.has("tabs-forward")).toBe(true);
+  expect(forward?.value.types.has("tabs-navigation")).toBe(true);
+  await finishViewTransition(panels);
+  router.history.back();
+  await expect.element(page.getByRole("heading", { name: "/statistics/summary" })).toHaveFocus();
+  const backward = panels.mock.results.at(-1);
+  expect(backward?.value.types.has("tabs-backward")).toBe(true);
+  await finishViewTransition(panels);
 });

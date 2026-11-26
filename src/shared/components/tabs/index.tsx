@@ -3,7 +3,16 @@
  * Copyright (c) 2026 eskimojo. Licensed under MIT; see LICENSE.
  */
 import { createLink } from "@tanstack/react-router";
-import { createContext, useContext, useEffect, useId, useRef, useState } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import type {
   ComponentPropsWithRef,
   ComponentPropsWithoutRef,
@@ -12,6 +21,7 @@ import type {
   ReactNode,
 } from "react";
 import BEMHelper from "react-bem-helper";
+import { flushSync } from "react-dom";
 
 import { useRipple } from "#/shared/components/ripple";
 
@@ -46,12 +56,13 @@ function TabContent({ icon, children }: TabContentProps) {
 
 export type TabNavProps = ComponentPropsWithoutRef<"nav"> &
   TabsAppearance &
-  TabsLabel & { orientation?: TabsOrientation };
+  TabsLabel & { orientation?: TabsOrientation; panelId?: string };
 
 export function TabNav({
   variant = "primary",
   orientation = "horizontal",
   responsive = false,
+  panelId,
   className,
   children,
   ...props
@@ -62,6 +73,7 @@ export function TabNav({
   return (
     <nav
       {...props}
+      data-tabs-panel={panelId}
       {...tabsBem({
         modifiers: [`variant-${variant}`, ...(responsive ? ["responsive"] : [])],
         extra: className,
@@ -371,6 +383,119 @@ export function Tab({ value, icon, className, children, onClick, ...props }: Tab
       {ripple}
       <TabContent icon={icon}>{children}</TabContent>
     </button>
+  );
+}
+
+export type TabPanelsProps = ComponentPropsWithRef<"div">;
+
+export function TabPanels({ children, className, ref, ...props }: TabPanelsProps) {
+  const context = useContext(TabsContext);
+  if (context) {
+    return (
+      <LocalTabPanels {...props} className={className} ref={ref}>
+        {children}
+      </LocalTabPanels>
+    );
+  }
+  return (
+    <div {...props} {...tabsBem({ element: "panels", extra: className })} ref={ref}>
+      <div {...tabsBem({ element: "route-panel" })}>{children}</div>
+    </div>
+  );
+}
+
+function LocalTabPanels({ children, className, ref, ...props }: TabPanelsProps) {
+  const context = useTabsContext();
+  // Keep the outgoing panel rendered until the scoped transition captures it.
+  const [displayedValue, setDisplayedValue] = useState(context.value);
+  const requestedValue = useRef(context.value);
+  const scopeRef = useRef<HTMLDivElement>(null);
+  const transitionRef = useRef<ViewTransition | null>(null);
+  const generationRef = useRef(0);
+  const { value, idFor } = context;
+
+  useImperativeHandle(ref, () => {
+    if (!scopeRef.current) throw new Error("TabPanels must be mounted before accessing its ref.");
+    return scopeRef.current;
+  }, []);
+
+  useEffect(
+    () => () => {
+      generationRef.current += 1;
+      transitionRef.current?.skipTransition();
+    },
+    [],
+  );
+
+  useLayoutEffect(() => {
+    if (requestedValue.current === value) return;
+    requestedValue.current = value;
+    const generation = ++generationRef.current;
+    transitionRef.current?.skipTransition();
+    transitionRef.current = null;
+    if (displayedValue === value) return;
+
+    const scope = scopeRef.current;
+    const previousTab =
+      displayedValue === undefined
+        ? null
+        : scope?.ownerDocument.getElementById(idFor(displayedValue, "tab"));
+    const nextTab =
+      value === undefined ? null : scope?.ownerDocument.getElementById(idFor(value, "tab"));
+    const list = previousTab?.parentElement;
+
+    if (
+      !scope?.startViewTransition ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      !previousTab ||
+      !nextTab ||
+      !list ||
+      nextTab.parentElement !== list
+    ) {
+      if (scope?.contains(scope.ownerDocument.activeElement)) {
+        nextTab?.focus({ preventScroll: true });
+      }
+      setDisplayedValue(value);
+      return;
+    }
+
+    const tabs = [...list.querySelectorAll(":scope > [role='tab']")];
+    const forward = tabs.indexOf(nextTab) > tabs.indexOf(previousTab);
+    const types = [forward ? "tabs-forward" : "tabs-backward"];
+    if (list.getAttribute("aria-orientation") === "vertical") types.push("tabs-vertical");
+
+    const transition = scope.startViewTransition({
+      types,
+      update: () => {
+        if (generationRef.current !== generation) return;
+        const hadPanelFocus = scope.contains(scope.ownerDocument.activeElement);
+        flushSync(() => setDisplayedValue(value));
+        if (hadPanelFocus) nextTab.focus({ preventScroll: true });
+      },
+    });
+    transitionRef.current = transition;
+
+    void transition.ready.catch((error: unknown) => {
+      if (!(error instanceof DOMException && error.name === "AbortError")) {
+        console.error("Tab panel view transition could not start.", error);
+      }
+    });
+    const clearTransition = () => {
+      if (transitionRef.current === transition) transitionRef.current = null;
+    };
+    void Promise.all([transition.updateCallbackDone, transition.finished]).then(
+      clearTransition,
+      (error: unknown) => {
+        console.error("Tab panel view transition update failed.", error);
+        clearTransition();
+      },
+    );
+  }, [value, displayedValue, idFor]);
+
+  return (
+    <div {...props} {...tabsBem({ element: "panels", extra: className })} ref={scopeRef}>
+      <TabsContext value={{ ...context, value: displayedValue }}>{children}</TabsContext>
+    </div>
   );
 }
 

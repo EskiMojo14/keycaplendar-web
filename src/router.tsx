@@ -1,6 +1,7 @@
 import { createRouter as createTanStackRouter } from "@tanstack/react-router";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
 
+import { setupTabNavigationTransitions } from "#/shared/components/tabs/transitions";
 import { makeQueryClient } from "#/shared/lib/query";
 
 import { routeTree } from "./routeTree.gen";
@@ -19,6 +20,7 @@ export function getRouter() {
   });
 
   setupRouterSsrQueryIntegration({ router, queryClient });
+  setupTabNavigationTransitions(router);
 
   if (typeof document !== "undefined") {
     router.subscribe("onResolved", ({ fromLocation, pathChanged }) => {
