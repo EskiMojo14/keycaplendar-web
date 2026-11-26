@@ -3,10 +3,12 @@
   "private": true,
   "type": "module",
   "imports": {
-    "#/*": "./src/*"
+    "#/*": "./src/*",
+    "#storybook/*": "./.storybook/*"
   },
   "scripts": {
     "dev": "vp dev --port 3000",
+    "generate-palette": "vpx ./scripts/generate-palette.ts",
     "generate-routes": "vp build",
     "build": "vp build",
     "preview": "vp preview",

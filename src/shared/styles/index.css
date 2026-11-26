@@ -1,4 +1,6 @@
 @import "normalize.css";
+@import "./theme.css";
+@import "./typography.css";
 
 *,
 *:before,

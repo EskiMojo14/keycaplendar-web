@@ -21,6 +21,18 @@ pnpm build
 
 This project uses [Tailwind CSS](https://tailwindcss.com/) for styling.
 
+### Theme palette
+
+After updating the six theme files in `src/shared/styles/exports/`, run
+`vp run generate-palette` to regenerate `src/shared/styles/palette.gen.css`. The generated
+`%standard`, `%medium`, and `%high` placeholders pair each light and dark token
+using `light-dark()` and can be used with the project's PostCSS `@extend` plugin.
+Generation fails if the exports contain duplicate or mismatched tokens.
+Generated files use the `*.gen.*` naming convention.
+
+Storybook's Theme and Contrast toolbar menus apply to all stories. Choose System
+to follow the operating system, or select a specific color scheme and contrast.
+
 ### Removing Tailwind CSS
 
 If you prefer not to use Tailwind CSS:

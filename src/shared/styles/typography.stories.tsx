@@ -1,6 +1,5 @@
 import preview from "../../../.storybook/preview";
 
-import "./typography.css";
 import "./typography.stories.css";
 
 type TypeCategory = "display" | "headline" | "title" | "label" | "body";

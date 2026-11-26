@@ -21,12 +21,12 @@ const config = defineConfig({
     "*": "vp check --fix",
   },
   fmt: {
-    ignorePatterns: ["**/*.gen.ts"],
+    ignorePatterns: ["**/*.gen.*"],
     sortImports: true,
     sortPackageJson: true,
   },
   lint: {
-    ignorePatterns: ["**/*.gen.ts"],
+    ignorePatterns: ["**/*.gen.*"],
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
     rules: { "vite-plus/prefer-vite-plus-imports": "error" },
     options: { typeAware: true, typeCheck: true },
@@ -42,7 +42,7 @@ const config = defineConfig({
         extends: true,
         test: {
           name: "node",
-          include: ["config/**/*.node.test.ts"],
+          include: ["**/*.node.test.ts"],
         },
       },
       {

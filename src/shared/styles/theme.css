@@ -1,0 +1,35 @@
+@import "./palette.gen.css";
+
+:root {
+  color-scheme: light dark;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+:root {
+  @extend %standard;
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    @extend %high;
+  }
+}
+
+[data-contrast="standard"] {
+  @extend %standard;
+}
+
+[data-contrast="medium"] {
+  @extend %medium;
+}
+
+[data-contrast="high"] {
+  @extend %high;
+}
