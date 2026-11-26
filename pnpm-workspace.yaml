@@ -20,3 +20,9 @@ peerDependencyRules:
     - vitest
   allowedVersions:
     vitest: "*"
+permissions:
+  modern-web-guidance:
+    skills: [modern-web-guidance]
+skills:
+  dirs:
+    - .agent/skills
