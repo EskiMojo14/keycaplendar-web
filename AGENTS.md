@@ -49,6 +49,14 @@ release. Add a tool name to select part of the graph. For example, run
   [docs/README.md](docs/README.md). Leave task-specific or provisional findings
   in `/notes`.
 
+## Material Design references
+
+- Consult [design references](docs/design-references.md) for official MD3
+  guidelines and the Kyra Labs `@kyralabs/m3exp-web` implementation reference
+  when building or revising shared components.
+- Treat official MD3 guidance as the design source of truth; use Kyra Labs
+  alongside it for web implementation details while preserving project conventions.
+
 ## Stylesheet loading
 
 - Do not side-effect import CSS from application JavaScript or TypeScript.

@@ -3,6 +3,8 @@
 Long-lived technical documentation for Keycaplendar architecture and
 verified project decisions.
 
+- [Design references](design-references.md): Official MD3 guidelines and Kyra
+  Labs M3 Expressive Web implementation references.
 - [Stylesheet loading](stylesheet-loading.md): Load shared and route-specific
   CSS without relying on application JavaScript; story- and test-only exceptions.
 - [Component density](density.md): Height scaling, nested presets, Storybook
