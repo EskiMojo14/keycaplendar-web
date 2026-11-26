@@ -3,7 +3,7 @@ import { IconButton } from "#/shared/components/icon-button";
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
-const placements = ["top", "bottom", "left", "right"] as const;
+const placements = ["top", "bottom", "left", "right", "start", "end"] as const;
 
 const meta = preview.meta({
   title: "Components/Tooltip",

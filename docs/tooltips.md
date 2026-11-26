@@ -55,12 +55,16 @@ React 19 refs reach the underlying native control; `popoverRef` reaches the hint
 
 ## Behavior and appearance
 
-`tooltipOpts` supports `placement: "top" | "bottom" | "left" | "right"` and a
+`tooltipOpts` supports `placement: "top" | "bottom" | "left" | "right" | "start" | "end"` and a
 hover `delay` in milliseconds (default 500). Once a tooltip is open, hovering
 another trigger opens its tooltip immediately, regardless of its configured
 delay. The configured delay resumes when no tooltip is open. Keyboard focus opens immediately.
 Plain hints default above the trigger with a 4px gap; rich hints default below
 with an 8px gap. Choose bottom placement for controls in an app bar.
+`start` and `end` follow the trigger's text direction: left/right in LTR and
+right/left in RTL. `left` and `right` always refer to physical sides.
+Logical placements try the opposite side when space is limited, then above or
+below if neither inline side fits, keeping the trigger unobscured.
 
 Hints remain hoverable and close 1.5 seconds after leaving the trigger and
 hint. Escape and outside presses dismiss them, and opening another hint closes

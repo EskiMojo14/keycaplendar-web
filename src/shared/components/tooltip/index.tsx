@@ -18,7 +18,7 @@ export interface RichTooltipProps {
 }
 
 export interface TooltipOptions {
-  placement?: "top" | "bottom" | "left" | "right";
+  placement?: "top" | "bottom" | "left" | "right" | "start" | "end";
   /** Hover delay in milliseconds. Keyboard focus shows the tooltip immediately. */
   delay?: number;
 }
@@ -249,6 +249,7 @@ export function withTooltip<P extends TriggerProps>(
             {...tooltipBem({ modifiers: [rich ? "rich" : "plain", placement] })}
             id={tooltipId}
             ref={popoverRef}
+            dir={allProps.dir}
             popover="hint"
             role={rich ? "dialog" : "tooltip"}
             aria-label={rich && !tooltip.subhead ? "More information" : undefined}
