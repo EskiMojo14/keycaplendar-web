@@ -19,11 +19,13 @@ export function NavigationRail({ children, className, ...props }: NavigationRail
 
 export interface NavigationRailLayoutProps extends ComponentPropsWithRef<"div"> {
   navigation: ReactNode;
+  footer?: ReactNode;
   contentProps?: Omit<ComponentPropsWithRef<"main">, "children">;
 }
 
 export function NavigationRailLayout({
   navigation,
+  footer,
   children,
   className,
   contentProps,
@@ -32,13 +34,16 @@ export function NavigationRailLayout({
   return (
     <div {...props} {...layoutBem({ extra: className })}>
       {navigation}
-      <main
-        {...contentProps}
-        {...layoutBem({ element: "content", extra: contentProps?.className })}
-        tabIndex={contentProps?.tabIndex ?? 0}
-      >
-        {children}
-      </main>
+      <div {...layoutBem({ element: "content" })}>
+        <main
+          {...contentProps}
+          {...layoutBem({ element: "main", extra: contentProps?.className })}
+          tabIndex={contentProps?.tabIndex ?? 0}
+        >
+          {children}
+        </main>
+        {footer}
+      </div>
     </div>
   );
 }

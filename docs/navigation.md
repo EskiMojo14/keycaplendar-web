@@ -38,12 +38,13 @@ import { MdSymbol } from "#/shared/components/symbol";
 ```
 
 `NavigationRailLayout` owns a viewport-height grid and renders a native `main`
-for its children. The content and navigation scroll independently. The grid
+for its children. An optional `footer` follows `main` in the same scrolling
+region, outside the main landmark. The content and navigation scroll independently. The grid
 reserves navigation's actual size rather than relying on fixed positioning,
 duplicated padding, or JavaScript height measurement. Long labels, text scaling,
 safe-area padding, and the final page action therefore don't overlap.
 `contentProps` forwards main attributes/ref; its default `tabIndex={0}` makes
-the scrolling content keyboard-accessible across browsers. Use `contentProps.id`
+the content region keyboard-accessible. Use `contentProps.id`
 for a skip-link target. The outer layout forwards div attributes/ref.
 
 The shared `--phone` and `--tablet-small` media queries use bottom navigation
@@ -51,6 +52,9 @@ through 904px. From 905px, the rail occupies the leading column instead. Logical
 placement follows RTL. Navigation stays first in DOM/Tab order at both sizes,
 and resizing neither duplicates nor remounts destinations. The wrapper must
 receive `NavigationRail` directly through `navigation`.
+
+The application shell supplies `Footer`, with a native link to the project's
+GitHub repository. It follows page content and stays above the bottom navigation.
 
 Phones stack icons above labels. Small tablets (600–904px) put icons beside
 labels, with the active indicator and ripple enclosing both. Tablet destinations

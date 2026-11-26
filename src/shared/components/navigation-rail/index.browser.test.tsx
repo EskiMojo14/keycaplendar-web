@@ -9,6 +9,7 @@ import { createRef, type MouseEventHandler } from "react";
 import { beforeEach, expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
+import { Footer } from "#/shared/components/footer";
 import { MdSymbol } from "#/shared/components/symbol";
 
 import {
@@ -95,6 +96,46 @@ test("resizing preserves the focused link and keeps the final page action reacha
   expect(activate).toHaveBeenCalledOnce();
   await page.viewport(1024, 768);
   await expect.element(saved).toHaveAttribute("href", "#saved");
+});
+
+test("the footer link follows page content and stays reachable on mobile", async () => {
+  await page.viewport(375, 667);
+  await page.render(
+    <NavigationRailLayout
+      navigation={
+        <NavigationRail aria-label="Primary">
+          <ExternalLinkNavigationItem href="#calendar" icon={<MdSymbol>calendar_month</MdSymbol>}>
+            Calendar
+          </ExternalLinkNavigationItem>
+        </NavigationRail>
+      }
+      footer={<Footer />}
+    >
+      <h1>Calendar</h1>
+      <div style={{ minHeight: "1800px" }}>Plans for the year</div>
+    </NavigationRailLayout>,
+  );
+  const footer = page.getByRole("contentinfo");
+  const github = page.getByRole("link", { name: "View on GitHub" });
+  await expect.element(footer).toBeInTheDocument();
+  await expect
+    .element(github)
+    .toHaveAttribute("href", "https://github.com/EskiMojo14/keycaplendar-web");
+  await userEvent.tab();
+  await userEvent.tab();
+  await expect.element(page.getByRole("main")).toHaveFocus();
+  await userEvent.keyboard("{End}");
+  await expect
+    .poll(() => {
+      const link = github.element().getBoundingClientRect();
+      const navigation = page.getByRole("navigation", { name: "Primary" }).element();
+      return link.bottom <= navigation.getBoundingClientRect().top;
+    })
+    .toBe(true);
+  await userEvent.tab();
+  await expect.element(github).toHaveFocus();
+  await expect.element(github).toBeVisible();
+  await expect.element(page.getByRole("navigation", { name: "Primary" })).toBeVisible();
 });
 
 test("disabled destinations block pointer, auxiliary and keyboard activation", async () => {
