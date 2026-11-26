@@ -1,104 +1,116 @@
 :root {
-  --typescale-family-brand: "Merriweather", serif;
-  --typescale-family-plain: "Signika", sans-serif;
+  --md-sys-typescale-family-brand: "Merriweather", serif;
+  --md-sys-typescale-family-plain: "Signika", sans-serif;
 
   /* display - original: 400 57px/64px (-0.25px), 400 45px/52px (0px), 400 36px/44px (0px) */
-  --typescale-display-large: 400 3.5625rem/1.122807 var(--typescale-family-brand);
-  --typescale-display-large-letter-spacing: -0.015625rem;
+  --md-sys-typescale-display-large: 400 3.5625rem/1.122807 var(--md-sys-typescale-family-brand);
+  --md-sys-typescale-display-large-letter-spacing: -0.015625rem;
 
-  --typescale-display-medium: 400 2.8125rem/1.155556 var(--typescale-family-brand);
-  --typescale-display-medium-letter-spacing: 0rem;
+  --md-sys-typescale-display-medium: 400 2.8125rem/1.155556 var(--md-sys-typescale-family-brand);
+  --md-sys-typescale-display-medium-letter-spacing: 0rem;
 
-  --typescale-display-small: 400 2.25rem/1.222222 var(--typescale-family-brand);
-  --typescale-display-small-letter-spacing: 0rem;
+  --md-sys-typescale-display-small: 400 2.25rem/1.222222 var(--md-sys-typescale-family-brand);
+  --md-sys-typescale-display-small-letter-spacing: 0rem;
 
   /* headline - original: 400 32px/40px (0px), 400 28px/36px (0px), 400 24px/32px (0px) */
-  --typescale-headline-large: 400 2rem/1.25 var(--typescale-family-brand);
-  --typescale-headline-large-letter-spacing: 0rem;
+  --md-sys-typescale-headline-large: 400 2rem/1.25 var(--md-sys-typescale-family-brand);
+  --md-sys-typescale-headline-large-letter-spacing: 0rem;
 
-  --typescale-headline-medium: 400 1.75rem/1.285714 var(--typescale-family-brand);
-  --typescale-headline-medium-letter-spacing: 0rem;
+  --md-sys-typescale-headline-medium: 400 1.75rem/1.285714 var(--md-sys-typescale-family-brand);
+  --md-sys-typescale-headline-medium-letter-spacing: 0rem;
 
-  --typescale-headline-small: 400 1.5rem/1.333333 var(--typescale-family-brand);
-  --typescale-headline-small-letter-spacing: 0rem;
+  --md-sys-typescale-headline-small: 400 1.5rem/1.333333 var(--md-sys-typescale-family-brand);
+  --md-sys-typescale-headline-small-letter-spacing: 0rem;
 
   /* body - original: 400 16px/24px (0.5px), 400 14px/20px (0.25px), 400 12px/16px (0.4px) */
-  --typescale-body-large: 400 1rem/1.5 var(--typescale-family-plain);
-  --typescale-body-large-letter-spacing: 0.03125rem;
+  --md-sys-typescale-body-large: 400 1rem/1.5 var(--md-sys-typescale-family-plain);
+  --md-sys-typescale-body-large-letter-spacing: 0.03125rem;
 
-  --typescale-body-medium: 400 0.875rem/1.428571 var(--typescale-family-plain);
-  --typescale-body-medium-letter-spacing: 0.015625rem;
+  --md-sys-typescale-body-medium: 400 0.875rem/1.428571 var(--md-sys-typescale-family-plain);
+  --md-sys-typescale-body-medium-letter-spacing: 0.015625rem;
 
-  --typescale-body-small: 400 0.75rem/1.333333 var(--typescale-family-plain);
-  --typescale-body-small-letter-spacing: 0.025rem;
+  --md-sys-typescale-body-small: 400 0.75rem/1.333333 var(--md-sys-typescale-family-plain);
+  --md-sys-typescale-body-small-letter-spacing: 0.025rem;
 
   /* label - original: 500 14px/20px (0.1px), 500 12px/16px (0.5px), 500 11px/16px (0.5px) */
-  --typescale-label-large: 500 0.875rem/1.428571 var(--typescale-family-plain);
-  --typescale-label-large-letter-spacing: 0.00625rem;
+  --md-sys-typescale-label-large: 500 0.875rem/1.428571 var(--md-sys-typescale-family-plain);
+  --md-sys-typescale-label-large-letter-spacing: 0.00625rem;
 
-  --typescale-label-medium: 500 0.75rem/1.333333 var(--typescale-family-plain);
-  --typescale-label-medium-letter-spacing: 0.03125rem;
+  --md-sys-typescale-label-medium: 500 0.75rem/1.333333 var(--md-sys-typescale-family-plain);
+  --md-sys-typescale-label-medium-letter-spacing: 0.03125rem;
 
-  --typescale-label-small: 500 0.6875rem/1.454545 var(--typescale-family-plain);
-  --typescale-label-small-letter-spacing: 0.03125rem;
+  --md-sys-typescale-label-small: 500 0.6875rem/1.454545 var(--md-sys-typescale-family-plain);
+  --md-sys-typescale-label-small-letter-spacing: 0.03125rem;
 
   /* title - original: 400 22px/28px (0px), 500 16px/24px (0.15px), 500 14px/20px (0.1px) */
-  --typescale-title-large: 400 1.375rem/1.272727 var(--typescale-family-plain);
-  --typescale-title-large-letter-spacing: 0rem;
+  --md-sys-typescale-title-large: 400 1.375rem/1.272727 var(--md-sys-typescale-family-plain);
+  --md-sys-typescale-title-large-letter-spacing: 0rem;
 
-  --typescale-title-medium: 500 1rem/1.5 var(--typescale-family-plain);
-  --typescale-title-medium-letter-spacing: 0.009375rem;
+  --md-sys-typescale-title-medium: 500 1rem/1.5 var(--md-sys-typescale-family-plain);
+  --md-sys-typescale-title-medium-letter-spacing: 0.009375rem;
 
-  --typescale-title-small: 500 0.875rem/1.428571 var(--typescale-family-plain);
-  --typescale-title-small-letter-spacing: 0.00625rem;
+  --md-sys-typescale-title-small: 500 0.875rem/1.428571 var(--md-sys-typescale-family-plain);
+  --md-sys-typescale-title-small-letter-spacing: 0.00625rem;
 
   /* emphasized display - original: 500 57px/64px (0px), 500 45px/52px (0px), 500 36px/44px (0px) */
-  --typescale-display-large-emphasized: 500 3.5625rem/1.122807 var(--typescale-family-brand);
-  --typescale-display-large-emphasized-letter-spacing: 0rem;
+  --md-sys-typescale-emphasized-display-large: 500 3.5625rem/1.122807
+    var(--md-sys-typescale-family-brand);
+  --md-sys-typescale-emphasized-display-large-letter-spacing: 0rem;
 
-  --typescale-display-medium-emphasized: 500 2.8125rem/1.155556 var(--typescale-family-brand);
-  --typescale-display-medium-emphasized-letter-spacing: 0rem;
+  --md-sys-typescale-emphasized-display-medium: 500 2.8125rem/1.155556
+    var(--md-sys-typescale-family-brand);
+  --md-sys-typescale-emphasized-display-medium-letter-spacing: 0rem;
 
-  --typescale-display-small-emphasized: 500 2.25rem/1.222222 var(--typescale-family-brand);
-  --typescale-display-small-emphasized-letter-spacing: 0rem;
+  --md-sys-typescale-emphasized-display-small: 500 2.25rem/1.222222
+    var(--md-sys-typescale-family-brand);
+  --md-sys-typescale-emphasized-display-small-letter-spacing: 0rem;
 
   /* emphasized headline - original: 500 32px/40px (0px), 500 28px/36px (0px), 500 24px/32px (0px) */
-  --typescale-headline-large-emphasized: 500 2rem/1.25 var(--typescale-family-brand);
-  --typescale-headline-large-emphasized-letter-spacing: 0rem;
+  --md-sys-typescale-emphasized-headline-large: 500 2rem/1.25 var(--md-sys-typescale-family-brand);
+  --md-sys-typescale-emphasized-headline-large-letter-spacing: 0rem;
 
-  --typescale-headline-medium-emphasized: 500 1.75rem/1.285714 var(--typescale-family-brand);
-  --typescale-headline-medium-emphasized-letter-spacing: 0rem;
+  --md-sys-typescale-emphasized-headline-medium: 500 1.75rem/1.285714
+    var(--md-sys-typescale-family-brand);
+  --md-sys-typescale-emphasized-headline-medium-letter-spacing: 0rem;
 
-  --typescale-headline-small-emphasized: 500 1.5rem/1.333333 var(--typescale-family-brand);
-  --typescale-headline-small-emphasized-letter-spacing: 0rem;
+  --md-sys-typescale-emphasized-headline-small: 500 1.5rem/1.333333
+    var(--md-sys-typescale-family-brand);
+  --md-sys-typescale-emphasized-headline-small-letter-spacing: 0rem;
 
   /* emphasized body - original: 500 16px/24px (0.15px), 500 14px/20px (0.25px), 500 12px/16px (0.4px) */
-  --typescale-body-large-emphasized: 500 1rem/1.5 var(--typescale-family-plain);
-  --typescale-body-large-emphasized-letter-spacing: 0.009375rem;
+  --md-sys-typescale-emphasized-body-large: 500 1rem/1.5 var(--md-sys-typescale-family-plain);
+  --md-sys-typescale-emphasized-body-large-letter-spacing: 0.009375rem;
 
-  --typescale-body-medium-emphasized: 500 0.875rem/1.428571 var(--typescale-family-plain);
-  --typescale-body-medium-emphasized-letter-spacing: 0.015625rem;
+  --md-sys-typescale-emphasized-body-medium: 500 0.875rem/1.428571
+    var(--md-sys-typescale-family-plain);
+  --md-sys-typescale-emphasized-body-medium-letter-spacing: 0.015625rem;
 
-  --typescale-body-small-emphasized: 500 0.75rem/1.333333 var(--typescale-family-plain);
-  --typescale-body-small-emphasized-letter-spacing: 0.025rem;
+  --md-sys-typescale-emphasized-body-small: 500 0.75rem/1.333333
+    var(--md-sys-typescale-family-plain);
+  --md-sys-typescale-emphasized-body-small-letter-spacing: 0.025rem;
 
   /* emphasized label - original: 700 14px/20px (0.1px), 700 12px/16px (0.5px), 700 11px/16px (0.5px) */
-  --typescale-label-large-emphasized: 700 0.875rem/1.428571 var(--typescale-family-plain);
-  --typescale-label-large-emphasized-letter-spacing: 0.00625rem;
+  --md-sys-typescale-emphasized-label-large: 700 0.875rem/1.428571
+    var(--md-sys-typescale-family-plain);
+  --md-sys-typescale-emphasized-label-large-letter-spacing: 0.00625rem;
 
-  --typescale-label-medium-emphasized: 700 0.75rem/1.333333 var(--typescale-family-plain);
-  --typescale-label-medium-emphasized-letter-spacing: 0.03125rem;
+  --md-sys-typescale-emphasized-label-medium: 700 0.75rem/1.333333
+    var(--md-sys-typescale-family-plain);
+  --md-sys-typescale-emphasized-label-medium-letter-spacing: 0.03125rem;
 
-  --typescale-label-small-emphasized: 700 0.6875rem/1.454545 var(--typescale-family-plain);
-  --typescale-label-small-emphasized-letter-spacing: 0.03125rem;
+  --md-sys-typescale-emphasized-label-small: 700 0.6875rem/1.454545
+    var(--md-sys-typescale-family-plain);
+  --md-sys-typescale-emphasized-label-small-letter-spacing: 0.03125rem;
 
   /* emphasized title - original: 500 22px/28px (0px), 700 16px/24px (0.15px), 700 14px/20px (0.1px) */
-  --typescale-title-large-emphasized: 500 1.375rem/1.272727 var(--typescale-family-plain);
-  --typescale-title-large-emphasized-letter-spacing: 0rem;
+  --md-sys-typescale-emphasized-title-large: 500 1.375rem/1.272727
+    var(--md-sys-typescale-family-plain);
+  --md-sys-typescale-emphasized-title-large-letter-spacing: 0rem;
 
-  --typescale-title-medium-emphasized: 700 1rem/1.5 var(--typescale-family-plain);
-  --typescale-title-medium-emphasized-letter-spacing: 0.009375rem;
+  --md-sys-typescale-emphasized-title-medium: 700 1rem/1.5 var(--md-sys-typescale-family-plain);
+  --md-sys-typescale-emphasized-title-medium-letter-spacing: 0.009375rem;
 
-  --typescale-title-small-emphasized: 700 0.875rem/1.428571 var(--typescale-family-plain);
-  --typescale-title-small-emphasized-letter-spacing: 0.00625rem;
+  --md-sys-typescale-emphasized-title-small: 700 0.875rem/1.428571
+    var(--md-sys-typescale-family-plain);
+  --md-sys-typescale-emphasized-title-small-letter-spacing: 0.00625rem;
 }

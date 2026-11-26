@@ -4,8 +4,8 @@
   container-type: inline-size;
   background: var(--md-sys-color-surface);
   color: var(--md-sys-color-on-surface);
-  font: var(--typescale-label-small);
-  letter-spacing: var(--typescale-label-small-letter-spacing);
+  font: var(--md-sys-typescale-label-small);
+  letter-spacing: var(--md-sys-typescale-label-small-letter-spacing);
 }
 
 .theme-accents,
@@ -120,8 +120,8 @@
 
 .theme-token-section h2 {
   margin: 0 0 0.75rem;
-  font: var(--typescale-title-medium);
-  letter-spacing: var(--typescale-title-medium-letter-spacing);
+  font: var(--md-sys-typescale-title-medium);
+  letter-spacing: var(--md-sys-typescale-title-medium-letter-spacing);
 }
 
 .theme-other-colors,

@@ -19,8 +19,8 @@
 
 .typography-category {
   margin: 0;
-  font: var(--typescale-title-medium);
-  letter-spacing: var(--typescale-title-medium-letter-spacing);
+  font: var(--md-sys-typescale-title-medium);
+  letter-spacing: var(--md-sys-typescale-title-medium-letter-spacing);
   text-transform: capitalize;
 }
 
@@ -31,7 +31,7 @@
   justify-content: center;
   padding: 0.5rem 0.625rem;
   border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: var(--shape-small);
+  border-radius: var(--md-sys-shape-small);
   background: var(--md-sys-color-surface-container-lowest);
   color: var(--md-sys-color-on-surface);
 }
@@ -54,11 +54,11 @@
   min-width: 1rem;
   min-height: 1.0625rem;
   padding: 0 0.25rem;
-  border-radius: var(--shape-extra-small);
+  border-radius: var(--md-sys-shape-extra-small);
   background: var(--md-sys-color-secondary-container);
   color: var(--md-sys-color-on-secondary-container);
-  font: var(--typescale-label-small);
-  letter-spacing: var(--typescale-label-small-letter-spacing);
+  font: var(--md-sys-typescale-label-small);
+  letter-spacing: var(--md-sys-typescale-label-small-letter-spacing);
 }
 
 @media (prefers-reduced-motion: reduce) {

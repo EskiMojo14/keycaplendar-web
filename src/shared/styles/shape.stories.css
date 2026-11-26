@@ -8,8 +8,8 @@
 
 .shape-heading {
   margin: 0 0 1.5rem;
-  font: var(--typescale-headline-medium);
-  letter-spacing: var(--typescale-headline-medium-letter-spacing);
+  font: var(--md-sys-typescale-headline-medium);
+  letter-spacing: var(--md-sys-typescale-headline-medium-letter-spacing);
 }
 
 .shape-grid {
@@ -22,7 +22,7 @@
   min-width: 0;
   padding: 1rem;
   border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: var(--shape-medium);
+  border-radius: var(--md-sys-shape-medium);
   background: var(--md-sys-color-surface-container-lowest);
 }
 
@@ -31,14 +31,14 @@
   min-block-size: 6rem;
   margin-bottom: 1rem;
   border: 2px solid var(--md-sys-color-primary);
-  border-radius: var(--shape-demo);
+  border-radius: var(--md-sys-shape-demo);
   background: var(--md-sys-color-primary-container);
 }
 
 .shape-details {
   margin: 0;
-  font: var(--typescale-label-medium);
-  letter-spacing: var(--typescale-label-medium-letter-spacing);
+  font: var(--md-sys-typescale-label-medium);
+  letter-spacing: var(--md-sys-typescale-label-medium-letter-spacing);
 }
 
 .shape-details dt {

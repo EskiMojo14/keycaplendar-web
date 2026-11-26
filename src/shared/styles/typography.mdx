@@ -30,13 +30,13 @@ not use all of them. CSS visual roles do **not** determine HTML heading levels: 
 
 ```css
 .section-title {
-  font: var(--typescale-title-medium);
-  letter-spacing: var(--typescale-title-medium-letter-spacing);
+  font: var(--md-sys-typescale-title-medium);
+  letter-spacing: var(--md-sys-typescale-title-medium-letter-spacing);
 }
 
 .selected-item-label {
-  font: var(--typescale-label-large-emphasized);
-  letter-spacing: var(--typescale-label-large-emphasized-letter-spacing);
+  font: var(--md-sys-typescale-emphasized-label-large);
+  letter-spacing: var(--md-sys-typescale-emphasized-label-large-letter-spacing);
 }
 ```
 
@@ -51,8 +51,8 @@ require emphasis just because they are interactive.
 
 ## Project mapping and units
 
-- `--typescale-family-brand` uses Merriweather for display and headline.
-- `--typescale-family-plain` uses Signika for title, body, and label.
+- `--md-sys-typescale-family-brand` uses Merriweather for display and headline.
+- `--md-sys-typescale-family-plain` uses Signika for title, body, and label.
 - These are intentional brand customizations; Material defaults to Roboto.
 - Size and tracking are stored in `rem`; the conversion reference is **16px = 1rem**.
   For example, display large is `57 / 16 = 3.5625rem`, body medium is

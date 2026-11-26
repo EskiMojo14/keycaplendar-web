@@ -14,18 +14,18 @@ including its cut-corner customization guidance. Reviewed November 2026.
 Material uses ten steps, named for the amount of corner treatment, not a universal
 small/medium/large component-size classification.
 
-| Project token                   | Material corner value | Project CSS value                        |
-| ------------------------------- | --------------------- | ---------------------------------------- |
-| `--shape-none`                  | 0dp                   | `0`                                      |
-| `--shape-extra-small`           | 4dp                   | `4px`                                    |
-| `--shape-small`                 | 8dp                   | `8px`                                    |
-| `--shape-medium`                | 12dp                  | `12px`                                   |
-| `--shape-large`                 | 16dp                  | `16px`                                   |
-| `--shape-large-increased`       | 20dp                  | `20px`                                   |
-| `--shape-extra-large`           | 28dp                  | `28px`                                   |
-| `--shape-extra-large-increased` | 32dp                  | `32px`                                   |
-| `--shape-extra-extra-large`     | 48dp                  | `48px`                                   |
-| `--shape-full`                  | Fully treated corners | `99999px`, clamped by CSS to fit the box |
+| Project token                          | Material corner value | Project CSS value                        |
+| -------------------------------------- | --------------------- | ---------------------------------------- |
+| `--md-sys-shape-none`                  | 0dp                   | `0`                                      |
+| `--md-sys-shape-extra-small`           | 4dp                   | `4px`                                    |
+| `--md-sys-shape-small`                 | 8dp                   | `8px`                                    |
+| `--md-sys-shape-medium`                | 12dp                  | `12px`                                   |
+| `--md-sys-shape-large`                 | 16dp                  | `16px`                                   |
+| `--md-sys-shape-large-increased`       | 20dp                  | `20px`                                   |
+| `--md-sys-shape-extra-large`           | 28dp                  | `28px`                                   |
+| `--md-sys-shape-extra-large-increased` | 32dp                  | `32px`                                   |
+| `--md-sys-shape-extra-extra-large`     | 48dp                  | `48px`                                   |
+| `--md-sys-shape-full`                  | Fully treated corners | `99999px`, clamped by CSS to fit the box |
 
 These tokens represent corner **geometry**, not font size. Their existing px values
 are intentional; typography's rem conversion does not automatically apply here.
@@ -34,11 +34,11 @@ are intentional; typography's rem conversion does not automatically apply here.
 
 ```css
 .card {
-  border-radius: var(--shape-medium);
+  border-radius: var(--md-sys-shape-medium);
 }
 
 .action {
-  border-radius: var(--shape-full);
+  border-radius: var(--md-sys-shape-full);
 }
 ```
 
@@ -56,7 +56,8 @@ top-left, top-right, bottom-right, bottom-left:
 
 ```css
 .asymmetric-container {
-  border-radius: var(--shape-large) var(--shape-small) var(--shape-small) var(--shape-large);
+  border-radius: var(--md-sys-shape-large) var(--md-sys-shape-small) var(--md-sys-shape-small)
+    var(--md-sys-shape-large);
 }
 ```
 

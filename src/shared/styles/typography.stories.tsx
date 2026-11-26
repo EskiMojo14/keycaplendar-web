@@ -42,8 +42,8 @@ function TypographyScale({ emphasized }: { emphasized: boolean }) {
                 <p
                   className="typography-example"
                   style={{
-                    font: `var(--typescale-${token})`,
-                    letterSpacing: `var(--typescale-${token}-letter-spacing)`,
+                    font: `var(--md-sys-typescale-${token})`,
+                    letterSpacing: `var(--md-sys-typescale-${token}-letter-spacing)`,
                   }}
                 >
                   {category.charAt(0).toUpperCase() + category.slice(1)}

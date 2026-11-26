@@ -25,7 +25,7 @@ function ShapeScale() {
       <section className="shape-grid" aria-label="Shape tokens">
         {shapeTokens.map((token) => {
           const style: CSSProperties = {
-            "--shape-demo": `var(--shape-${token})`,
+            "--md-sys-shape-demo": `var(--md-sys-shape-${token})`,
           };
 
           return (
@@ -33,7 +33,7 @@ function ShapeScale() {
               <div className="shape-sample" style={style} aria-hidden="true" />
               <dl className="shape-details">
                 <dt>Token</dt>
-                <dd>{`--shape-${token}`}</dd>
+                <dd>{`--md-sys-shape-${token}`}</dd>
               </dl>
             </article>
           );
@@ -55,7 +55,7 @@ export const Tokens = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { name: "Shapes" })).toBeVisible();
     await expect(canvas.getByRole("region", { name: "Shape tokens" })).toBeVisible();
-    await expect(canvas.getByText("--shape-extra-large", { exact: true })).toBeVisible();
+    await expect(canvas.getByText("--md-sys-shape-extra-large", { exact: true })).toBeVisible();
     const samples = canvas
       .getByRole("region", { name: "Shape tokens" })
       .querySelectorAll<HTMLElement>(".shape-sample");
@@ -63,9 +63,11 @@ export const Tokens = meta.story({
     for (const [index, sample] of samples.entries()) {
       const token = shapeTokens[index];
       const style = getComputedStyle(sample);
-      await expect(sample.style.getPropertyValue("--shape-demo")).toBe(`var(--shape-${token})`);
+      await expect(sample.style.getPropertyValue("--md-sys-shape-demo")).toBe(
+        `var(--md-sys-shape-${token})`,
+      );
       await expect(parseFloat(style.borderTopLeftRadius)).toBe(
-        parseFloat(style.getPropertyValue(`--shape-${token}`)),
+        parseFloat(style.getPropertyValue(`--md-sys-shape-${token}`)),
       );
       if (CSS.supports("corner-shape", "bevel")) {
         await expect(["bevel", "superellipse(0)"]).toContain(
