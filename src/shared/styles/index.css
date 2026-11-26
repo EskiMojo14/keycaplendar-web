@@ -7,6 +7,10 @@
 @import "./theme.css";
 @import "./typography.css";
 
+@import "#/shared/components/button/index.css";
+@import "#/shared/components/ripple/index.css";
+@import "#/shared/components/symbol/index.css";
+
 *,
 *:before,
 *:after {

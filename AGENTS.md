@@ -48,3 +48,23 @@ release. Add a tool name to select part of the graph. For example, run
 - Add durable documentation for recurring project concepts and link it from
   [docs/README.md](docs/README.md). Leave task-specific or provisional findings
   in `/notes`.
+
+## Stylesheet loading
+
+- Do not side-effect import CSS from application JavaScript or TypeScript.
+  With TanStack Start, this can cause a flash of unstyled content (FOUC).
+- Import shared component styles into `src/shared/styles/index.css` with CSS
+  `@import`. The root route loads this stylesheet through a `?url` import and
+  a `head.links` stylesheet entry.
+- For route-specific styles, import the stylesheet URL with `?url` in the
+  owning route and include it in that route's `head.links`.
+- Styles used only by stories or tests are exempt and may be side-effect
+  imported. Do not add these styles to the application stylesheet.
+- See [Stylesheet loading](docs/stylesheet-loading.md) for examples.
+
+## Component CSS
+
+- Use `react-bem-helper` to generate BEM component classes.
+- Prefer SCSS-style nesting supported by `postcss-nested`: put `&--modifier`
+  rules before `&__element` rules inside the block. Nest element modifiers
+  inside their element rule.

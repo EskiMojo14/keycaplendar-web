@@ -1,0 +1,159 @@
+import { useState } from "react";
+import { expect, userEvent } from "storybook/test";
+
+import preview from "../../../../.storybook/preview";
+import { MdSymbol } from "../symbol";
+import { Button } from "./index";
+import type { ButtonProps } from "./index";
+
+const colors = ["elevated", "filled", "tonal", "outlined", "text"] as const;
+const sizes = ["extra-small", "small", "medium", "large", "extra-large"] as const;
+const toggleColors = ["elevated", "filled", "tonal", "outlined"] as const;
+
+type SelectionDemoProps = Pick<ButtonProps, "children" | "color" | "disabled" | "size">;
+
+function SelectionDemo({
+  children = "Pin item",
+  color = "tonal",
+  disabled,
+  size,
+}: SelectionDemoProps) {
+  const [selected, setSelected] = useState(false);
+
+  return (
+    <Button
+      color={color}
+      disabled={disabled}
+      size={size}
+      selected={selected}
+      onClick={() => setSelected(!selected)}
+    >
+      {children}
+    </Button>
+  );
+}
+
+const meta = preview.meta({
+  title: "Components/Button",
+  component: Button,
+  args: {
+    children: "Button",
+    color: "filled",
+    size: "small",
+  },
+  argTypes: {
+    color: { control: "select", options: colors },
+    selected: { control: "boolean" },
+    size: { control: "select", options: sizes },
+  },
+  parameters: {
+    docs: {
+      description: {
+        component:
+          "Native Material 3 button with five color styles and sizes from extra-small to extra-large. Pass a leading decorative icon with the icon prop, for example icon={<MdSymbol>edit</MdSymbol>}. Icon-only buttons need an accessible name such as aria-label. Use selected as a controlled toggle value; it maps to aria-pressed and keeps the button label unchanged.",
+      },
+    },
+    layout: "centered",
+  },
+});
+
+export const Variants = meta.story({});
+
+export const Sizes = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Uses the [Material 3 button size tokens](https://m3.material.io/components/buttons/specs): extra-small and small use label-large, medium uses title-medium, large uses headline-small, and extra-large uses headline-large. Every font token is paired with its matching letter-spacing token, retaining the project's typefaces. From XS through XL, horizontal padding is 12/16/24/48/64px, icon size is 20/20/24/32/40px, and icon-label gap is 4/8/8/12/16px.",
+      },
+    },
+  },
+  render: (args) => (
+    <div>
+      {sizes.map((size) => (
+        <p key={size}>
+          <Button {...args} size={size}>
+            {size}
+          </Button>
+        </p>
+      ))}
+    </div>
+  ),
+});
+
+export const SizesWithIcon = Sizes.extend({
+  args: { icon: <MdSymbol>edit</MdSymbol> },
+  argTypes: { icon: { control: false } },
+});
+
+export const WithIcon = meta.story({
+  args: { children: "Edit" },
+  argTypes: { icon: { control: false } },
+  render: (args) => <Button {...args} icon={<MdSymbol>edit</MdSymbol>} />,
+});
+
+export const Selection = meta.story({
+  args: { children: "Pin item", color: "tonal" },
+  argTypes: { selected: { control: false } },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Follows [MD3 toggle buttons](https://m3.material.io/components/buttons/specs): selection changes the color roles and resting corners (12px for XS/S, 16px for M, 28px for L/XL). Pressed corners are separate (8px, 12px, 16px). Shape uses the fast spatial spring with a finite half-height starting radius; colors use the fast effects spring. Reduced motion skips the shape animation through the shared motion tokens. Omit selected for an ordinary action button. MD3 has no text-style toggle.",
+      },
+    },
+  },
+  render: (args) => <SelectionDemo {...args} />,
+});
+
+export const ToggleColors = meta.story({
+  render: () => (
+    <div>
+      {toggleColors.map((color) => (
+        <p key={color}>
+          <SelectionDemo color={color}>{color}</SelectionDemo>
+        </p>
+      ))}
+      <p>
+        <SelectionDemo disabled>Unavailable</SelectionDemo>
+      </p>
+    </div>
+  ),
+});
+
+export const ToggleSizes = meta.story({
+  render: () => (
+    <div>
+      {sizes.map((size) => (
+        <p key={size}>
+          <SelectionDemo size={size}>{size}</SelectionDemo>
+        </p>
+      ))}
+    </div>
+  ),
+});
+
+export const IconInteractionTest = WithIcon.extend({
+  tags: ["!dev"],
+  play: async ({ canvas }) => {
+    const button = canvas.getByRole("button", { name: "Edit" });
+    await expect(button).toHaveAccessibleName("Edit");
+  },
+});
+
+export const InteractionTest = Selection.extend({
+  tags: ["!dev"],
+  play: async ({ canvas }) => {
+    const button = canvas.getByRole("button", { name: "Pin item" });
+    await expect(button).toHaveAttribute("aria-pressed", "false");
+    await userEvent.click(button);
+    await expect(button).toHaveAttribute("aria-pressed", "true");
+    await expect(button).toHaveAccessibleName("Pin item");
+    await userEvent.click(button);
+    await expect(button).toHaveAttribute("aria-pressed", "false");
+    await userEvent.keyboard("{Enter}");
+    await expect(button).toHaveAttribute("aria-pressed", "true");
+    await userEvent.keyboard(" ");
+    await expect(button).toHaveAttribute("aria-pressed", "false");
+  },
+});

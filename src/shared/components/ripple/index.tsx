@@ -4,8 +4,6 @@
  */
 import { useCallback, useEffect, useRef, type DOMAttributes } from "react";
 
-import "./index.css";
-
 type RippleHandlers<T extends HTMLElement> = Pick<
   DOMAttributes<T>,
   "onPointerDown" | "onPointerLeave" | "onKeyDown" | "onKeyUp" | "onBlur"

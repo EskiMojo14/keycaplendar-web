@@ -1,0 +1,59 @@
+# Stylesheet loading
+
+Do not use side-effect CSS imports in application JavaScript or TypeScript,
+such as `import "./index.css"`. With TanStack Start, these can cause a flash
+of unstyled content (FOUC): server-rendered markup may appear before its styles
+are loaded.
+
+## Shared styles
+
+Add reusable component styles to the
+[global stylesheet](../src/shared/styles/index.css) using CSS `@import`:
+
+```css
+@import "#/shared/components/button/index.css";
+```
+
+Keep the stylesheet beside the component, but do not import it from the
+component module. The [root route](../src/routes/__root.tsx) imports the global
+stylesheet as a URL and declares it in `head.links`, so the server-rendered
+document includes a stylesheet link.
+
+## Route-specific styles
+
+For styles needed only by one route, import the stylesheet URL in the owning
+route and add a stylesheet entry to its `head.links`:
+
+```tsx
+import { createFileRoute } from "@tanstack/react-router";
+
+import routeCss from "./index.css?url";
+
+export const Route = createFileRoute("/")({
+  head: () => ({
+    links: [{ rel: "stylesheet", href: routeCss }],
+  }),
+  component: HomePage,
+});
+
+function HomePage() {
+  return <main>Home</main>;
+}
+```
+
+Use the actual route path and stylesheet location. Preserve any existing
+metadata and links when adding the stylesheet. The root route's `HeadContent`
+renders the route's link; do not inject it from an effect.
+
+## Stories and tests
+
+Styles used only by stories or tests are exempt. They may use side-effect
+imports, including global styles loaded by Storybook's preview:
+
+```tsx
+import "./index.stories.css";
+```
+
+Keep demo and test styles out of the application stylesheet. This exception
+does not apply to a component's production styles merely because a story also
+uses the component.

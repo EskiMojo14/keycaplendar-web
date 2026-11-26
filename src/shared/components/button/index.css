@@ -1,0 +1,209 @@
+.button {
+  --button-container-height: 40px;
+  --button-icon-size: 20;
+  --button-selected-corner: var(--md-sys-shape-medium);
+  --button-pressed-corner: var(--md-sys-shape-small);
+
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-inline-size: 64px;
+  min-block-size: var(--button-container-height);
+  padding-inline: 16px;
+  border: 1px solid transparent;
+  /* A finite radius lets the shape interpolate immediately instead of from 99999px. */
+  border-radius: calc(var(--button-container-height) / 2);
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  font: var(--md-sys-typescale-label-large);
+  letter-spacing: var(--md-sys-typescale-label-large-letter-spacing);
+  cursor: pointer;
+  transition:
+    background-color var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects),
+    border-color var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects),
+    border-radius var(--md-sys-motion-spring-fast-spatial-duration)
+      var(--md-sys-motion-spring-fast-spatial),
+    box-shadow var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects),
+    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+
+  &::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
+    background: currentColor;
+    opacity: var(--button-state-layer-opacity, 0);
+    content: "";
+    pointer-events: none;
+    transition: opacity var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects);
+  }
+
+  &--color-elevated {
+    background: var(--md-sys-color-surface-container-low);
+    color: var(--md-sys-color-primary);
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 30%),
+      0 1px 3px 1px rgb(0 0 0 / 15%);
+
+    &[aria-pressed="true"]:not(:disabled, [aria-disabled="true"]) {
+      background: var(--md-sys-color-primary);
+      color: var(--md-sys-color-on-primary);
+    }
+  }
+
+  &--color-filled {
+    background: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+
+    &[aria-pressed="false"]:not(:disabled, [aria-disabled="true"]) {
+      background: var(--md-sys-color-surface-container);
+      color: var(--md-sys-color-on-surface-variant);
+    }
+  }
+
+  &--color-tonal {
+    background: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+
+    &[aria-pressed="true"]:not(:disabled, [aria-disabled="true"]) {
+      background: var(--md-sys-color-secondary);
+      color: var(--md-sys-color-on-secondary);
+    }
+  }
+
+  &--color-outlined {
+    border-color: var(--md-sys-color-outline);
+    background: transparent;
+    color: var(--md-sys-color-on-surface-variant);
+
+    &[aria-pressed="false"]:not(:disabled, [aria-disabled="true"]) {
+      border-color: var(--md-sys-color-outline-variant);
+    }
+
+    &[aria-pressed="true"]:not(:disabled, [aria-disabled="true"]) {
+      border-color: transparent;
+      background: var(--md-sys-color-inverse-surface);
+      color: var(--md-sys-color-inverse-on-surface);
+    }
+  }
+
+  &--color-text {
+    background: transparent;
+    color: var(--md-sys-color-primary);
+  }
+
+  &--size-extra-small {
+    --button-container-height: 32px;
+
+    gap: 4px;
+    padding-inline: 12px;
+  }
+
+  &--size-small {
+    padding-inline: 16px;
+  }
+
+  &--size-medium {
+    --button-container-height: 56px;
+    --button-icon-size: 24;
+    --button-selected-corner: var(--md-sys-shape-large);
+    --button-pressed-corner: var(--md-sys-shape-medium);
+
+    padding-inline: 24px;
+    font: var(--md-sys-typescale-title-medium);
+    letter-spacing: var(--md-sys-typescale-title-medium-letter-spacing);
+  }
+
+  &--size-large {
+    --button-container-height: 96px;
+    --button-icon-size: 32;
+    --button-selected-corner: var(--md-sys-shape-extra-large);
+    --button-pressed-corner: var(--md-sys-shape-large);
+
+    gap: 12px;
+    padding-inline: 48px;
+    font: var(--md-sys-typescale-headline-small);
+    letter-spacing: var(--md-sys-typescale-headline-small-letter-spacing);
+  }
+
+  &--size-extra-large {
+    --button-container-height: 136px;
+    --button-icon-size: 40;
+    --button-selected-corner: var(--md-sys-shape-extra-large);
+    --button-pressed-corner: var(--md-sys-shape-large);
+
+    gap: 16px;
+    padding-inline: 64px;
+    font: var(--md-sys-typescale-headline-large);
+    letter-spacing: var(--md-sys-typescale-headline-large-letter-spacing);
+  }
+
+  &[aria-pressed="true"] {
+    border-radius: var(--button-selected-corner);
+  }
+
+  &:has(> .ripple[data-active])::before {
+    opacity: 0;
+    transition: none;
+  }
+
+  @media (hover: hover) {
+    &:not(:disabled, [aria-disabled="true"]):hover {
+      --button-state-layer-opacity: var(--md-sys-state-hover-state-layer-opacity);
+    }
+  }
+
+  &:not(:disabled, [aria-disabled="true"]):focus-visible {
+    --button-state-layer-opacity: var(--md-sys-state-focus-state-layer-opacity);
+
+    outline: 2px solid var(--md-sys-color-primary);
+    outline-offset: 3px;
+  }
+
+  &:not(:disabled, [aria-disabled="true"]):active {
+    --button-state-layer-opacity: var(--md-sys-state-pressed-state-layer-opacity);
+
+    border-radius: var(--button-pressed-corner);
+  }
+
+  &:is(:disabled, [aria-disabled="true"]) {
+    color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  &:is(:disabled, [aria-disabled="true"])::before {
+    display: none;
+  }
+
+  &--color-elevated:is(:disabled, [aria-disabled="true"]),
+  &--color-filled:is(:disabled, [aria-disabled="true"]),
+  &--color-tonal:is(:disabled, [aria-disabled="true"]) {
+    background: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
+  }
+
+  &--color-outlined:is(:disabled, [aria-disabled="true"]) {
+    border-color: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
+  }
+
+  &--color-text:is(:disabled, [aria-disabled="true"]) {
+    background: transparent;
+  }
+
+  &__icon {
+    --icon-size: var(--button-icon-size);
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    font-size: calc(var(--button-icon-size) * 1px);
+  }
+}
