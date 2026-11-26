@@ -166,6 +166,9 @@ lists scroll rather than wrapping. Native thin scrollbars preserve an overflow
 affordance; keyboard and programmatic selection reveal the selected local tab.
 Revealing an item scrolls only its list, without moving the page or changing
 the browser's sequential-focus starting point.
+Overflowing horizontal lists reserve a 52px leading offset for the first
+scrollable tab. Lists that fit use no extra offset, and there is no trailing
+offset.
 `TabNav` also accepts `orientation="vertical"`.
 
 Styles load through the shared head-linked stylesheet. Typography always pairs

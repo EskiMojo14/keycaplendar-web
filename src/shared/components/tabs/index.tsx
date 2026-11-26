@@ -71,6 +71,23 @@ export function TabNav({
 }: TabNavProps) {
   const anchorId = useId().replaceAll(":", "");
   const listStyle: TabListStyle = { "--tabs-active-label": `--tabs-label-${anchorId}` };
+  const listRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return undefined;
+
+    synchronizeScrollability(list);
+    const resizeObserver = new ResizeObserver(() => synchronizeScrollability(list));
+    resizeObserver.observe(list);
+    const mutationObserver = new MutationObserver(() => synchronizeScrollability(list));
+    mutationObserver.observe(list, { childList: true, subtree: true });
+
+    return () => {
+      resizeObserver.disconnect();
+      mutationObserver.disconnect();
+    };
+  }, []);
 
   return (
     <nav
@@ -81,7 +98,12 @@ export function TabNav({
         extra: className,
       })}
     >
-      <div {...tabsBem({ element: "list" })} data-orientation={orientation} style={listStyle}>
+      <div
+        {...tabsBem({ element: "list" })}
+        ref={listRef}
+        data-orientation={orientation}
+        style={listStyle}
+      >
         {children}
       </div>
     </nav>
@@ -222,6 +244,14 @@ function revealTab(list: HTMLDivElement, tab: HTMLElement) {
   list.scrollBy({ left, top, behavior: "instant" });
 }
 
+function synchronizeScrollability(list: HTMLDivElement) {
+  if (list.dataset.orientation !== "horizontal") {
+    list.removeAttribute("data-scrollable");
+    return;
+  }
+  list.toggleAttribute("data-scrollable", list.scrollWidth > list.clientWidth);
+}
+
 export function TabList({
   orientation = "horizontal",
   className,
@@ -241,6 +271,7 @@ export function TabList({
     let previousSelected: HTMLElement | undefined;
 
     const synchronizeTabStops = () => {
+      synchronizeScrollability(list);
       const tabs = [...list.querySelectorAll<HTMLElement>(":scope > [role='tab']")];
 
       for (const tab of tabs) {
@@ -262,6 +293,8 @@ export function TabList({
     };
 
     synchronizeTabStops();
+    const resizeObserver = new ResizeObserver(() => synchronizeScrollability(list));
+    resizeObserver.observe(list);
     const observer = new MutationObserver(synchronizeTabStops);
     observer.observe(list, {
       childList: true,
@@ -271,6 +304,7 @@ export function TabList({
     });
 
     return () => {
+      resizeObserver.disconnect();
       observer.disconnect();
       for (const [tab, tabIndex] of originalTabIndexes) {
         if (tabIndex === null) tab.removeAttribute("tabindex");

@@ -69,6 +69,34 @@ test("arrow keys select local content, skip disabled tabs and keep one tab stop"
   expect(changed.mock.calls).toEqual([["archive"], ["calendar"], ["archive"], ["calendar"]]);
 });
 
+test("horizontal tab offset is present only when the tab strip overflows", async () => {
+  await page.viewport(360, 800);
+  await page.render(
+    <Tabs defaultValue="one">
+      <TabList aria-label="Overflowing tabs">
+        {["One", "Two", "Three", "Four", "Five", "Six"].map((label) => (
+          <Tab key={label} value={label.toLowerCase()}>
+            {label}
+          </Tab>
+        ))}
+      </TabList>
+      <TabPanels>
+        {["One", "Two", "Three", "Four", "Five", "Six"].map((label) => (
+          <TabPanel key={label} value={label.toLowerCase()}>
+            {label} content
+          </TabPanel>
+        ))}
+      </TabPanels>
+    </Tabs>,
+  );
+
+  const list = page.getByRole("tablist", { name: "Overflowing tabs" });
+  await expect.element(list).toHaveAttribute("data-scrollable");
+
+  await page.viewport(1200, 800);
+  await expect.element(list).not.toHaveAttribute("data-scrollable");
+});
+
 test("horizontal arrows follow RTL and vertical arrows follow the list orientation", async () => {
   const screen = await page.render(<Demo dir="rtl" />);
   await userEvent.tab();

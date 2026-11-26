@@ -43,6 +43,25 @@
     overscroll-behavior-inline: contain;
     scrollbar-width: thin;
 
+    &[data-orientation="horizontal"][data-scrollable] {
+      padding-inline-start: 52px;
+      scroll-padding-inline-start: 52px;
+    }
+
+    &[data-orientation="horizontal"] {
+      background: linear-gradient(
+          to right,
+          var(--md-sys-color-outline-variant),
+          var(--md-sys-color-outline-variant)
+        )
+        0 100% / 100% 1px no-repeat;
+      background-position: 0 calc(100% - 4px);
+
+      &::before {
+        content: none;
+      }
+    }
+
     &::before {
       position: absolute;
       inset-block-end: 4px;
