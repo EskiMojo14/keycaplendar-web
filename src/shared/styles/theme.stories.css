@@ -90,6 +90,20 @@
   background: var(--md-sys-color-shadow);
 }
 
+.theme-other-colors {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  max-width: 1200px;
+  margin-top: 20px;
+}
+
+.theme-background-pair {
+  display: grid;
+  grid-template-rows: 88px 40px;
+  min-width: 0;
+}
+
 .theme-token-section {
   max-width: 1200px;
   margin-top: 24px;
@@ -101,6 +115,7 @@
   letter-spacing: var(--typescale-title-medium-letter-spacing);
 }
 
+.theme-other-colors,
 .theme-fixed-grid,
 .theme-extended-grid {
   display: grid;
