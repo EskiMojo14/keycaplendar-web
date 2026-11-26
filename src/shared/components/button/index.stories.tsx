@@ -51,7 +51,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "Native Material 3 button with five color styles and sizes from extra-small to extra-large. Pass a leading decorative icon with the icon prop, for example icon={<MdSymbol>edit</MdSymbol>}. Use IconButton for icon-only actions with icon-specific sizing and a required accessible name. Use selected as a controlled toggle value; it maps to aria-pressed and keeps the button label unchanged.",
+          "Native Material 3 button with five color styles and sizes from extra-small to extra-large. Pass a leading decorative icon with the icon prop, for example icon={<MdSymbol>edit</MdSymbol>}. Use IconButton for icon-only actions with icon-specific sizing and a required accessible name. Use selected as a controlled toggle value; it maps to aria-pressed and keeps the button label unchanged. Density adjusts container height in 4px steps without changing typography, icon size, or horizontal spacing. An invisible, absolutely positioned target keeps the hit area at least 48x48px without reserving layout space; leave room around compact buttons so targets do not overlap or get clipped.",
       },
     },
     layout: "centered",
@@ -72,7 +72,7 @@ export const Sizes = meta.story({
   render: (args) => (
     <div>
       {sizes.map((size) => (
-        <p key={size}>
+        <p key={size} style={{ marginBlock: 24 }}>
           <Button {...args} size={size}>
             {size}
           </Button>
@@ -126,7 +126,7 @@ export const ToggleSizes = meta.story({
   render: () => (
     <div>
       {sizes.map((size) => (
-        <p key={size}>
+        <p key={size} style={{ marginBlock: 24 }}>
           <SelectionDemo size={size}>{size}</SelectionDemo>
         </p>
       ))}

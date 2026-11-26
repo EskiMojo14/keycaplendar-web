@@ -84,14 +84,14 @@ export const Sizes = Default.extend({
     docs: {
       description: {
         story:
-          "XS/S/M/L/XL container heights are 32/40/56/96/136px; icons are 20/24/24/32/40px. Outline widths are 1/1/1/2/3px. Every button has at least a 48x48px hit target without enlarging its visible container. Leave enough space between small buttons for these expanded targets; they do not reserve layout space.",
+          "At default density, XS/S/M/L/XL container heights are 32/40/56/96/136px; icons are 20/24/24/32/40px. Density adjusts only container height in 4px steps, leaving icons and widths unchanged. Outline widths are 1/1/1/2/3px. Every button has at least a 48x48px hit target without enlarging its visible container. Leave enough space between small buttons for these expanded targets; they do not reserve layout space and must not be clipped.",
       },
     },
   },
   render: (args) => (
     <div>
       {sizes.map((size) => (
-        <p key={size}>
+        <p key={size} style={{ marginBlock: 24 }}>
           <IconButton {...args} size={size} aria-label={`${size} action`} /> {size}
         </p>
       ))}

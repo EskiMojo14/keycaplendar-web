@@ -1,3 +1,6 @@
+import { Button } from "#/shared/components/button";
+import { IconButton } from "#/shared/components/icon-button";
+import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
 import "./density.stories.css";
@@ -12,10 +15,18 @@ function DensityScale() {
   return (
     <main className="density-sheet">
       <h1 className="density-heading">Density</h1>
-      <p>Compare the same content at each density. The rows are not interactive controls.</p>
+      <p>
+        Compare the same content and controls at each density. Text and icon sizes stay fixed;
+        controls retain at least 48x48px hit targets. The rows are not interactive controls.
+      </p>
       <div className="density-grid">
         {presets.map((preset) => (
-          <section className="density-card" data-density={preset.value} key={preset.value}>
+          <section
+            className="density-card"
+            data-density={preset.value}
+            aria-label={`${preset.name} density`}
+            key={preset.value}
+          >
             <h2>{preset.name}</h2>
             <p>
               Scale {preset.scale}; offset {preset.offset}
@@ -25,6 +36,10 @@ function DensityScale() {
               <li>Team planning</li>
               <li>Project update</li>
             </ul>
+            <div className="density-controls">
+              <Button icon={<MdSymbol>add</MdSymbol>}>Create event</Button>
+              <IconButton aria-label="Favorite" icon={<MdSymbol>favorite</MdSymbol>} />
+            </div>
           </section>
         ))}
       </div>

@@ -46,3 +46,11 @@
   padding: 0.5rem 1rem;
   border-block-end: 1px solid var(--md-sys-color-outline-variant);
 }
+
+.density-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding-block: 16px;
+}

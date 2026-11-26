@@ -1,5 +1,5 @@
 .icon-button {
-  --icon-button-height: 40px;
+  --icon-button-height: calc(40px + var(--md-density-px));
   --icon-button-icon-size: 24;
   --icon-button-square-corner: var(--md-sys-shape-medium);
   --icon-button-pressed-corner: var(--md-sys-shape-small);
@@ -109,14 +109,14 @@
   }
 
   &--size-extra-small {
-    --icon-button-height: 32px;
+    --icon-button-height: calc(32px + var(--md-density-px));
     --icon-button-icon-size: 20;
     --icon-button-default-space: 6px;
     --icon-button-wide-space: 10px;
   }
 
   &--size-medium {
-    --icon-button-height: 56px;
+    --icon-button-height: calc(56px + var(--md-density-px));
     --icon-button-square-corner: var(--md-sys-shape-large);
     --icon-button-pressed-corner: var(--md-sys-shape-medium);
     --icon-button-narrow-space: 12px;
@@ -125,7 +125,7 @@
   }
 
   &--size-large {
-    --icon-button-height: 96px;
+    --icon-button-height: calc(96px + var(--md-density-px));
     --icon-button-icon-size: 32;
     --icon-button-square-corner: var(--md-sys-shape-extra-large);
     --icon-button-pressed-corner: var(--md-sys-shape-large);
@@ -136,7 +136,7 @@
   }
 
   &--size-extra-large {
-    --icon-button-height: 136px;
+    --icon-button-height: calc(136px + var(--md-density-px));
     --icon-button-icon-size: 40;
     --icon-button-square-corner: var(--md-sys-shape-extra-large);
     --icon-button-pressed-corner: var(--md-sys-shape-large);

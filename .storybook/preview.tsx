@@ -6,32 +6,35 @@ import { themes } from "storybook/theming";
 
 import "../src/shared/styles/index.css";
 
-function ThemeGlobals({
-  theme,
-  contrast,
-  children,
-}: {
+type PreviewGlobalsProps = {
   theme: string;
   contrast: string;
+  density: string;
   children: ReactNode;
-}) {
+};
+
+function PreviewGlobals({ theme, contrast, density, children }: PreviewGlobalsProps) {
   useLayoutEffect(() => {
     const root = document.documentElement;
     const previousTheme = root.getAttribute("data-theme");
     const previousContrast = root.getAttribute("data-contrast");
+    const previousDensity = root.getAttribute("data-density");
 
     if (theme === "system") root.removeAttribute("data-theme");
     else root.setAttribute("data-theme", theme);
     if (contrast === "system") root.removeAttribute("data-contrast");
     else root.setAttribute("data-contrast", contrast);
+    root.setAttribute("data-density", density);
 
     return () => {
       if (previousTheme === null) root.removeAttribute("data-theme");
       else root.setAttribute("data-theme", previousTheme);
       if (previousContrast === null) root.removeAttribute("data-contrast");
       else root.setAttribute("data-contrast", previousContrast);
+      if (previousDensity === null) root.removeAttribute("data-density");
+      else root.setAttribute("data-density", previousDensity);
     };
-  }, [theme, contrast]);
+  }, [theme, contrast, density]);
 
   return children;
 }
@@ -66,16 +69,30 @@ export default definePreview({
         dynamicTitle: true,
       },
     },
+    density: {
+      description: "Component density",
+      toolbar: {
+        title: "Density",
+        icon: "component",
+        items: [
+          { value: "small", title: "Small (-2)" },
+          { value: "medium", title: "Medium (default)" },
+          { value: "large", title: "Large (+2)" },
+        ],
+        dynamicTitle: true,
+      },
+    },
   },
   initialGlobals: {
     theme: "system",
     contrast: "system",
+    density: "medium",
   },
   decorators: [
     (Story, { globals }) => (
-      <ThemeGlobals theme={globals.theme} contrast={globals.contrast}>
+      <PreviewGlobals theme={globals.theme} contrast={globals.contrast} density={globals.density}>
         <Story />
-      </ThemeGlobals>
+      </PreviewGlobals>
     ),
   ],
   parameters: {

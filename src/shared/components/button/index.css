@@ -1,5 +1,5 @@
 .button {
-  --button-container-height: 40px;
+  --button-container-height: calc(40px + var(--md-density-px));
   --button-icon-size: 20;
   --button-selected-corner: var(--md-sys-shape-medium);
   --button-pressed-corner: var(--md-sys-shape-small);
@@ -46,6 +46,17 @@
     pointer-events: none;
     transition: opacity var(--md-sys-motion-spring-fast-effects-duration)
       var(--md-sys-motion-spring-fast-effects);
+  }
+
+  /* Expand the hit target without changing the visible MD3 container dimensions. */
+  &::after {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    inline-size: max(100%, 48px);
+    block-size: max(100%, 48px);
+    translate: -50% -50%;
+    content: "";
   }
 
   &[aria-pressed="true"] {
@@ -109,7 +120,7 @@
   }
 
   &--size-extra-small {
-    --button-container-height: 32px;
+    --button-container-height: calc(32px + var(--md-density-px));
 
     gap: 4px;
     padding-inline: 12px;
@@ -120,7 +131,7 @@
   }
 
   &--size-medium {
-    --button-container-height: 56px;
+    --button-container-height: calc(56px + var(--md-density-px));
     --button-icon-size: 24;
     --button-selected-corner: var(--md-sys-shape-large);
     --button-pressed-corner: var(--md-sys-shape-medium);
@@ -136,7 +147,7 @@
   }
 
   &--size-large {
-    --button-container-height: 96px;
+    --button-container-height: calc(96px + var(--md-density-px));
     --button-icon-size: 32;
     --button-selected-corner: var(--md-sys-shape-extra-large);
     --button-pressed-corner: var(--md-sys-shape-large);
@@ -153,7 +164,7 @@
   }
 
   &--size-extra-large {
-    --button-container-height: 136px;
+    --button-container-height: calc(136px + var(--md-density-px));
     --button-icon-size: 40;
     --button-selected-corner: var(--md-sys-shape-extra-large);
     --button-pressed-corner: var(--md-sys-shape-large);
