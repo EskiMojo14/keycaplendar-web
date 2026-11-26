@@ -1,3 +1,5 @@
+import { expect } from "storybook/test";
+
 import preview from "../../../.storybook/preview";
 
 import "./typography.stories.css";
@@ -18,7 +20,14 @@ function TypographyScale({ emphasized }: { emphasized: boolean }) {
   return (
     <main className="typography-sheet">
       {categories.map((category) => (
-        <div className="typography-column" key={category}>
+        <section
+          className="typography-column"
+          key={category}
+          aria-labelledby={`typography-${category}-heading`}
+        >
+          <h2 id={`typography-${category}-heading`} className="typography-category">
+            {category}
+          </h2>
           {sizes.map((size) => {
             const token = `${category}-${size}${emphasized ? "-emphasized" : ""}`;
 
@@ -41,7 +50,7 @@ function TypographyScale({ emphasized }: { emphasized: boolean }) {
               </article>
             );
           })}
-        </div>
+        </section>
       ))}
     </main>
   );
@@ -61,7 +70,12 @@ const meta = preview.meta({
   },
 });
 
-export const Scale = meta.story({});
+export const Scale = meta.story({
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { name: "display" })).toBeVisible();
+    await expect(canvas.getByRole("region", { name: "body" })).toBeVisible();
+  },
+});
 
 export const EmphasizedScale = Scale.extend({
   args: {
