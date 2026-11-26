@@ -4,6 +4,7 @@ import { ReactQueryDevtoolsPanel } from "@tanstack/react-query-devtools";
 import { HeadContent, Scripts, createRootRouteWithContext } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import BEMHelper from "react-bem-helper";
+import * as v from "valibot";
 
 import NotFoundIllustration from "#/shared/assets/404.svg?react";
 import { InternalLinkButton } from "#/shared/components/button";
@@ -133,6 +134,8 @@ function RootPending() {
   );
 }
 
+const optionalExploreTab = v.optional(exploreTabsSchema);
+
 // oxlint-disable-next-line react/only-export-components
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
@@ -146,8 +149,8 @@ function RootDocument({ children }: { children: React.ReactNode }) {
             <NavigationRail>
               <InternalLinkNavigationItem
                 icon={<MdSymbol>explore</MdSymbol>}
-                to="/$tab"
-                params={({ tab }) => ({ tab: defaultTab(exploreTabsSchema, tab, "calendar") })}
+                to="/{-$tab}"
+                params={({ tab }) => ({ tab: defaultTab(optionalExploreTab, tab, undefined) })}
               >
                 Explore
               </InternalLinkNavigationItem>

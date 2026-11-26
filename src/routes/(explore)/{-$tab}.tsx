@@ -7,10 +7,10 @@ import { parseParams } from "#/utils/route";
 import { tabsSchema } from "./-constants";
 
 const paramsSchema = v.object({
-  tab: tabsSchema,
+  tab: v.optional(tabsSchema),
 });
 
-export const Route = createFileRoute("/(explore)/$tab")({
+export const Route = createFileRoute("/(explore)/{-$tab}")({
   params: {
     parse: parseParams(paramsSchema),
   },

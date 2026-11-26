@@ -11,7 +11,7 @@ export function parseParams<TSchema extends v.GenericSchema>(schema: TSchema) {
   };
 }
 
-export function defaultTab<TSchema extends v.GenericSchema<string>>(
+export function defaultTab<TSchema extends v.GenericSchema>(
   schema: TSchema,
   value: unknown,
   defaultValue: v.InferOutput<TSchema>,
