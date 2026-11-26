@@ -1,0 +1,100 @@
+import { Meta, Canvas } from "@storybook/addon-docs/blocks";
+import * as StateStories from "./state.stories";
+
+<Meta of={StateStories} />
+
+# State
+
+States communicate whether an element is available and how a person is
+interacting with it. Apply feedback consistently, and distinguish persistent
+selection from momentary interactions. This summary follows
+[Material 3 interaction states](https://m3.material.io/foundations/interaction/states/overview)
+and [state layers](https://m3.material.io/foundations/interaction/states/state-layers).
+Reviewed November 2026.
+
+## State layers
+
+A state layer is a translucent overlay, typically using the component's content
+color. Apply the opacity to the overlay, not the whole component: text and
+other content should remain legible. Use one interaction layer at a time; a
+selected component can still show a hover, focus, or press layer on top of its
+selected appearance.
+
+| Interaction | Meaning                                                   | Project opacity token                        | Value |
+| ----------- | --------------------------------------------------------- | -------------------------------------------- | ----- |
+| Hover       | A pointer is over an interactive element                  | `--md-sys-state-hover-state-layer-opacity`   | 0.08  |
+| Focus       | The element is the current keyboard or other input target | `--md-sys-state-focus-state-layer-opacity`   | 0.10  |
+| Pressed     | A person is activating the element                        | `--md-sys-state-pressed-state-layer-opacity` | 0.10  |
+| Dragged     | A person is moving an element                             | `--md-sys-state-dragged-state-layer-opacity` | 0.16  |
+
+Select the layer color from the component specification; commonly it is the
+icon or label color. Layer shape and size are component-specific and need not
+match the entire touch target.
+
+## Accessible interactions
+
+Use native controls and give keyboard focus a clearly visible indicator in
+addition to the subtle layer. Hover is not available on every device; do not
+make functionality depend on it. Pressed is temporary; selection persists and
+must be exposed through appropriate semantics such as `aria-pressed` for a
+toggle button. Communicate selection with more than color alone.
+
+Disabled controls cannot be activated and should not receive interaction
+layers. Use native `disabled` where appropriate, and explain unavailable
+actions when the reason is not otherwise clear. The project does not define a
+disabled-state opacity token here; use the relevant component guidance rather
+than treating disabled as another interaction layer.
+
+## Apply a layer
+
+Use a separate, non-interactive layer so the content itself is not faded.
+For overlapping interactions, choose one layer; this example lets pressing
+take precedence over keyboard focus, and focus over hover.
+
+```css
+.control {
+  position: relative;
+  isolation: isolate;
+  color: var(--md-sys-color-primary);
+}
+
+.control::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: var(--layer-opacity, 0);
+  content: "";
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .control:not(:disabled):hover {
+    --layer-opacity: var(--md-sys-state-hover-state-layer-opacity);
+  }
+}
+
+.control:not(:disabled):focus-visible {
+  --layer-opacity: var(--md-sys-state-focus-state-layer-opacity);
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 3px;
+}
+
+.control:not(:disabled):active {
+  --layer-opacity: var(--md-sys-state-pressed-state-layer-opacity);
+}
+```
+
+Choose a focus indicator color with sufficient contrast against the surrounding
+surface. Apply the dragged token only when an element is actually being dragged;
+support an equivalent keyboard interaction for any drag-only action.
+
+## Demo
+
+<Canvas of={StateStories.Layers} />
+
+### Sources
+
+- [Material 3: interaction states](https://m3.material.io/foundations/interaction/states/overview)
+- [Material 3: state layers](https://m3.material.io/foundations/interaction/states/state-layers)
