@@ -145,7 +145,14 @@ content width; loading indicators elsewhere keep their existing size.
 Router pending-delay and minimum-display defaults remain unchanged;
 there is no separate loading timer or duplicated state.
 
-Both fallbacks render inside the document shell, so the navigation stays mounted.
+The root `errorComponent` and router `defaultErrorComponent` use `EmptyState`
+to show a generic error and a **Try again** button. Retrying invalidates route
+data and resets the error boundary, covering loader and rendering errors without
+exposing error details to users. Caught route errors are logged to the console.
+Routes can supply their own error component when a more specific recovery is
+needed.
+
+These fallbacks render inside the document shell, so the navigation stays mounted.
 The shared stylesheet centers them within the scrolling `main` area,
 not the entire viewport, and allows tall content to scroll on short screens.
 The illustration lives in `src/shared/assets/404.svg` and is imported inline with

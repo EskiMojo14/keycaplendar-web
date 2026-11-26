@@ -14,6 +14,8 @@ export function getRouter() {
     context: { queryClient },
     scrollRestoration: true,
     defaultViewTransition: true,
+    defaultErrorComponent: routeTree.options.errorComponent || undefined,
+    defaultOnCatch: (error) => console.error("Route error:", error),
     defaultPendingComponent: routeTree.options.pendingComponent,
     defaultPreload: "intent",
     defaultPreloadStaleTime: 0,

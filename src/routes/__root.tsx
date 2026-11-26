@@ -1,13 +1,19 @@
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import type { QueryClient } from "@tanstack/react-query";
 import { ReactQueryDevtoolsPanel } from "@tanstack/react-query-devtools";
-import { HeadContent, Scripts, createRootRouteWithContext } from "@tanstack/react-router";
+import {
+  HeadContent,
+  Scripts,
+  createRootRouteWithContext,
+  useRouter,
+} from "@tanstack/react-router";
+import type { ErrorComponentProps } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import BEMHelper from "react-bem-helper";
 import * as v from "valibot";
 
 import NotFoundIllustration from "#/shared/assets/404.svg?react";
-import { InternalLinkButton } from "#/shared/components/button";
+import { Button, InternalLinkButton } from "#/shared/components/button";
 import { EmptyState } from "#/shared/components/empty-state";
 import { LoadingPlaceholder } from "#/shared/components/loading-indicator";
 import {
@@ -101,10 +107,38 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
       },
     ],
   }),
+  errorComponent: RootError,
   notFoundComponent: RootNotFound,
   pendingComponent: RootPending,
   shellComponent: RootDocument,
 });
+
+// oxlint-disable-next-line react/only-export-components
+function RootError({ reset }: ErrorComponentProps) {
+  const router = useRouter();
+
+  function retry() {
+    void router.invalidate().then(reset, (error: unknown) => {
+      console.error("Could not retry the page.", error);
+    });
+  }
+
+  return (
+    <div {...rootFallbackBem()}>
+      <EmptyState
+        icon={<MdSymbol>error</MdSymbol>}
+        title="Something went wrong"
+        headingLevel={1}
+        supporting={<span role="alert">We couldn't load this page. Please try again.</span>}
+        action={
+          <Button color="outlined" onClick={retry}>
+            Try again
+          </Button>
+        }
+      />
+    </div>
+  );
+}
 
 // oxlint-disable-next-line react/only-export-components
 function RootNotFound() {

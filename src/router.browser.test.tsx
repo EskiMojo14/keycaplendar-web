@@ -8,7 +8,7 @@ import {
 } from "@tanstack/react-router";
 import { Fragment, type PropsWithChildren } from "react";
 import { afterEach, expect, onTestFinished, test, vi, type MockInstance } from "vite-plus/test";
-import { page } from "vite-plus/test/browser";
+import { page, userEvent } from "vite-plus/test/browser";
 
 import { InternalLinkTab, TabNav, TabPanels } from "#/shared/components/tabs";
 
@@ -156,6 +156,77 @@ test("pathname changes focus main when the destination has no heading", async ()
 
   await router.navigate({ to: "/statistics/$tab", params: { tab: "summary" } });
   await expect.element(page.getByRole("main", { name: "Page content" })).toHaveFocus();
+});
+
+test("a failed route loader shows the global error and retry loads the page", async () => {
+  const router = createNavigationRouter(false, true);
+  router.update({ ...router.options, defaultViewTransition: false });
+  const route = router.routesById["/statistics/$tab"];
+  const originalLoader = route.options.loader;
+  let fail = true;
+  route.options.loader = () => {
+    if (fail) throw new Error("Private loader details");
+    return undefined;
+  };
+  onTestFinished(() => {
+    route.options.loader = originalLoader;
+  });
+
+  await page.render(<RouterProvider router={router} />);
+  await expect.element(page.getByRole("heading", { name: "Something went wrong" })).toBeVisible();
+  await expect.element(page.getByText("Private loader details")).not.toBeInTheDocument();
+
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect.element(page.getByRole("heading", { name: "Something went wrong" })).toBeVisible();
+
+  fail = false;
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect.element(page.getByText("summary", { exact: true })).toBeVisible();
+  await expect
+    .element(page.getByRole("heading", { name: "Something went wrong" }))
+    .not.toBeInTheDocument();
+});
+
+test("retry recovers from a route render error", async () => {
+  const router = createNavigationRouter(false, true);
+  router.update({ ...router.options, defaultViewTransition: false });
+  const route = router.routesById["/statistics/$tab"];
+  const originalComponent = route.options.component;
+  let fail = true;
+  route.options.component = () => {
+    if (fail) throw new Error("Render failed");
+    return <p>Page recovered</p>;
+  };
+  onTestFinished(() => {
+    route.options.component = originalComponent;
+  });
+
+  await page.render(<RouterProvider router={router} />);
+  await expect.element(page.getByRole("heading", { name: "Something went wrong" })).toBeVisible();
+  fail = false;
+  page.getByRole("button", { name: "Try again" }).element().focus();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(page.getByText("Page recovered")).toBeVisible();
+});
+
+test("the root route uses the same error view and can recover", async () => {
+  const router = createNavigationRouter(false, true);
+  router.update({ ...router.options, defaultViewTransition: false });
+  const originalLoader = router.routeTree.options.loader;
+  let fail = true;
+  router.routeTree.options.loader = () => {
+    if (fail) throw new Error("Root load failed");
+    return undefined;
+  };
+  onTestFinished(() => {
+    router.routeTree.options.loader = originalLoader;
+  });
+
+  await page.render(<RouterProvider router={router} />);
+  await expect.element(page.getByRole("heading", { name: "Something went wrong" })).toBeVisible();
+  fail = false;
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect.element(page.getByText("summary", { exact: true })).toBeVisible();
 });
 
 test("navigation tabs select directional panel transitions for links and browser history", async () => {
