@@ -134,5 +134,12 @@ export default definePreview({
       // 'off' - skip a11y checks entirely
       test: "todo",
     },
+
+    options: {
+      storySort: {
+        method: "alphabetical",
+        order: ["Foundations", "Components"],
+      },
+    },
   },
 });
