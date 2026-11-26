@@ -41,8 +41,23 @@ not use all of them. CSS visual roles do **not** determine HTML heading levels: 
 ```
 
 The `font` shorthand supplies weight, size, line height, and family. It does **not**
-include tracking: always apply the matching `-letter-spacing` token. Do not apply
-an arbitrary `font-weight: bold` on top of a token when an emphasized style exists.
+include tracking. Pair every font token with its matching `-letter-spacing` token
+wherever it is used, including inline styles and dynamically composed token names.
+Do not apply an arbitrary `font-weight: bold` on top of a token when an emphasized
+style exists.
+
+```tsx
+const token = "emphasized-title-medium";
+
+<p
+  style={{
+    font: `var(--md-sys-typescale-${token})`,
+    letterSpacing: `var(--md-sys-typescale-${token}-letter-spacing)`,
+  }}
+>
+  Selected title
+</p>;
+```
 
 Use baseline and emphasized styles together. Emphasis is for selection, unread
 content, key actions, or editorial hierarchy, not a blanket bold mode. Swap to the

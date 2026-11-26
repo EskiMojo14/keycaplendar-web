@@ -1,0 +1,30 @@
+.ripple {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  opacity: var(--md-sys-state-pressed-state-layer-opacity);
+  pointer-events: none;
+
+  &__wave {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--md-sys-shape-full);
+    corner-shape: round;
+    background-image: radial-gradient(
+      closest-side,
+      currentColor max(calc(100% - 70px), 65%),
+      transparent 100%
+    );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ripple {
+    &__wave {
+      border-radius: inherit;
+      corner-shape: inherit;
+    }
+  }
+}
