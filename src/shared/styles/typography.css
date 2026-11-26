@@ -113,4 +113,7 @@
   --md-sys-typescale-emphasized-title-small: 700 0.875rem/1.428571
     var(--md-sys-typescale-family-plain);
   --md-sys-typescale-emphasized-title-small-letter-spacing: 0.00625rem;
+
+  --md-sys-typescale-variation-settings-on-light: "GRAD" 0;
+  --md-sys-typescale-variation-settings-on-dark: "GRAD" -30;
 }
