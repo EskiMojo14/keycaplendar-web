@@ -1,9 +1,9 @@
 @import "./springs.gen.css";
 
 /*
- * Material 3 easing and duration tokens, from material-web.
- * Pair an easing with a duration, e.g.
- * `transition: opacity var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard)`.
+ * Material 3 legacy easing and duration tokens, from material-web.
+ * Prefer spring token pairs for new transitions, e.g.
+ * `transition: opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects)`.
  */
 :root {
   --md-sys-motion-easing-emphasized: cubic-bezier(0.2, 0, 0, 1);

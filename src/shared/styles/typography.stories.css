@@ -42,9 +42,13 @@
   gap: 0.5rem;
   width: fit-content;
   margin: 0;
-  transition:
-    font 200ms ease,
-    letter-spacing 200ms ease;
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      font var(--md-sys-motion-spring-fast-spatial-duration)
+        var(--md-sys-motion-spring-fast-spatial),
+      letter-spacing var(--md-sys-motion-spring-fast-spatial-duration)
+        var(--md-sys-motion-spring-fast-spatial);
+  }
 }
 
 .typography-size {
@@ -59,12 +63,6 @@
   color: var(--md-sys-color-on-secondary-container);
   font: var(--md-sys-typescale-label-small);
   letter-spacing: var(--md-sys-typescale-label-small-letter-spacing);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .typography-example {
-    transition: none;
-  }
 }
 
 @container (max-width: 33.75rem) {
