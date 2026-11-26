@@ -1,14 +1,14 @@
 import { useId } from "react";
 
-import preview from "../../../.storybook/preview";
+import preview from "#storybook/preview";
 
 import "./typography.stories.css";
 
 type TypeCategory = "display" | "headline" | "title" | "label" | "body";
 type TypeSize = "large" | "medium" | "small";
 
-const categories: TypeCategory[] = ["display", "headline", "title", "label", "body"];
-const sizes: TypeSize[] = ["large", "medium", "small"];
+const categories: Array<TypeCategory> = ["display", "headline", "title", "label", "body"];
+const sizes: Array<TypeSize> = ["large", "medium", "small"];
 
 const sizeLabels: Record<TypeSize, string> = {
   large: "L",

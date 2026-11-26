@@ -2,8 +2,8 @@ import { useState } from "react";
 import type { CSSProperties } from "react";
 import { expect, userEvent } from "storybook/test";
 
-import preview from "../../../.storybook/preview";
-import { Button } from "../components/button";
+import { Button } from "#/shared/components/button";
+import preview from "#storybook/preview";
 
 import "./state.stories.css";
 

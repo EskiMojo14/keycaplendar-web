@@ -14,6 +14,7 @@ type CodeLanguage = "css" | "esquery" | "js" | "regex" | "ts" | "tsx";
  * const code = code.ts`const foo = "bar"`;
  * const styles = code.css`body { color: red; }`;
  */
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion
 export const code = new Proxy({} as Record<CodeLanguage, typeof String.raw>, {
   get() {
     return String.raw;

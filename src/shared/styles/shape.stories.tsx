@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { expect } from "storybook/test";
 
-import preview from "../../../.storybook/preview";
+import preview from "#storybook/preview";
 
 import "./shape.stories.css";
 

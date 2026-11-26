@@ -34,6 +34,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
   shellComponent: RootDocument,
 });
 
+// oxlint-disable-next-line react/only-export-components
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">

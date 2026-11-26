@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import postcss from "postcss";
+import { parse } from "postcss";
 
 const themes = [
   { name: "standard", light: "light.css", dark: "dark.css" },
@@ -14,7 +14,7 @@ type ThemeFile = (typeof themes)[number]["light" | "dark"];
 type ThemeExports = Record<ThemeFile, string>;
 
 function readTokens(css: string, filename: string): Map<string, string> {
-  const root = postcss.parse(css, { from: filename });
+  const root = parse(css, { from: filename });
   const nodes = root.nodes.filter((node) => node.type !== "comment");
   if (nodes.length !== 1 || nodes[0]?.type !== "rule") {
     throw new Error(`${filename} must contain exactly one theme rule`);
@@ -53,7 +53,7 @@ export function generatePalette(exports: ThemeExports): string {
       }
     }
 
-    const declarations = [...lightTokens].map(([key, lightValue]) => {
+    const declarations = Array.from(lightTokens, ([key, lightValue]) => {
       const darkValue = darkTokens.get(key);
       if (darkValue === undefined) throw new Error(`${dark} is missing token ${key}`);
       return `  ${key}: light-dark(${lightValue}, ${darkValue});`;
@@ -66,6 +66,7 @@ export function generatePalette(exports: ThemeExports): string {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const stylesDir = new URL("../src/shared/styles/", import.meta.url);
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
   const files = Object.fromEntries(
     themes.flatMap(({ light, dark }) =>
       [light, dark].map((filename) => [

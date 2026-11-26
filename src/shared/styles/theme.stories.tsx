@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { expect } from "storybook/test";
 
-import preview from "../../../.storybook/preview";
+import preview from "#storybook/preview";
 
 import "./theme.stories.css";
 
@@ -35,12 +35,12 @@ const extendedColors = [
   "grey",
   "blue-grey",
 ] as const;
-const surfaces: Swatch[] = [
+const surfaces: Array<Swatch> = [
   { label: "Surface Dim", background: "surface-dim", foreground: "on-surface" },
   { label: "Surface", background: "surface", foreground: "on-surface" },
   { label: "Surface Bright", background: "surface-bright", foreground: "on-surface" },
 ];
-const containers: Swatch[] = [
+const containers: Array<Swatch> = [
   {
     label: "Surf. Container Lowest",
     background: "surface-container-lowest",
@@ -55,13 +55,13 @@ const containers: Swatch[] = [
     foreground: "on-surface",
   },
 ];
-const outlines: Swatch[] = [
+const outlines: Array<Swatch> = [
   { label: "On Surface", background: "on-surface", foreground: "surface" },
   { label: "On Surface Var.", background: "on-surface-variant", foreground: "surface-variant" },
   { label: "Outline", background: "outline", foreground: "surface" },
   { label: "Outline Variant", background: "outline-variant", foreground: "on-surface-variant" },
 ];
-const inverse: Swatch[] = [
+const inverse: Array<Swatch> = [
   { label: "Inverse Surface", background: "inverse-surface", foreground: "inverse-on-surface" },
   { label: "Inverse On Surface", background: "inverse-on-surface", foreground: "inverse-surface" },
   { label: "Inverse Primary", background: "inverse-primary", foreground: "inverse-surface" },

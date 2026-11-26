@@ -40,7 +40,7 @@ test("resolves multiple extends within one rule", async () => {
     { from: undefined },
   );
 
-  const declarations: string[] = [];
+  const declarations: Array<string> = [];
   result.root.walkRules(".title", (rule) => {
     rule.walkDecls((decl) => {
       declarations.push(`${decl.prop}: ${decl.value}`);

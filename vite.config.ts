@@ -1,9 +1,12 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import eslintPluginE18e from "@e18e/eslint-plugin";
 import netlify from "@netlify/vite-plugin-tanstack-start";
 import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import { devtools } from "@tanstack/devtools-vite";
+import eslintPluginQuery from "@tanstack/eslint-plugin-query";
+import eslintPluginRouter from "@tanstack/eslint-plugin-router";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import { defineConfig, lazyPlugins } from "vite-plus";
@@ -20,15 +23,91 @@ const config = defineConfig({
     "*": "vp check --fix",
   },
   fmt: {
-    ignorePatterns: ["**/*.gen.*"],
+    ignorePatterns: [".agents/**", "**/*.gen.*"],
     sortImports: true,
     sortPackageJson: true,
   },
   lint: {
-    ignorePatterns: ["**/*.gen.*"],
-    jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
-    rules: { "vite-plus/prefer-vite-plus-imports": "error" },
-    options: { typeAware: true, typeCheck: true },
+    ignorePatterns: [".agents/**", "**/*.gen.*"],
+    plugins: ["eslint", "typescript", "unicorn", "oxc", "react", "jsx-a11y", "import"],
+    jsPlugins: [
+      { name: "vite-plus", specifier: "vite-plus/oxlint-plugin" },
+      { name: "e18e", specifier: "@e18e/eslint-plugin" },
+      { name: "@tanstack/router", specifier: "@tanstack/eslint-plugin-router" },
+      { name: "@tanstack/query", specifier: "@tanstack/eslint-plugin-query" },
+      { name: "no-relative", specifier: "eslint-plugin-no-relative-import-paths" },
+    ],
+    settings: {
+      vitest: { typecheck: true },
+    },
+    categories: {
+      correctness: "error",
+      suspicious: "warn",
+    },
+    rules: {
+      ...eslintPluginE18e.configs.recommended.rules,
+      "vite-plus/prefer-vite-plus-imports": "error",
+      "import/first": "error",
+      "import/no-unassigned-import": "off",
+      "typescript/array-type": ["error", { default: "generic" }],
+      "typescript/consistent-type-imports": "error",
+      "typescript/no-deprecated": "error",
+      "react/react-in-jsx-scope": "off",
+      "react/rules-of-hooks": "error",
+      "jsx-a11y/label-has-associated-control": [
+        "warn",
+        { controlComponents: ["Checkbox", "Radio", "Switch"] },
+      ],
+    },
+    options: { typeAware: true, typeCheck: true, reportUnusedDisableDirectives: "error" },
+    overrides: [
+      {
+        files: ["**/*.{browser,node}.test.{ts,tsx}"],
+        plugins: ["vitest"],
+        rules: {
+          "vitest/no-standalone-expect": [
+            "error",
+            { additionalTestBlockFunctions: ["it", "test"] },
+          ],
+          "vitest/no-focused-tests": "error",
+          "vitest/no-disabled-tests": "warn",
+        },
+      },
+      {
+        files: ["**/*.{browser,node,e2e}.test.{ts,tsx}", "**/*.stories.tsx"],
+        // Keep performance micro-optimizations from obscuring test and story intent.
+        rules: {
+          "e18e/prefer-array-from-map": "off",
+          "e18e/prefer-static-regex": "off",
+        },
+      },
+      {
+        files: ["src/**/*.{ts,tsx}"],
+        rules: {
+          "import/no-unassigned-import": "error",
+          "react/only-export-components": [
+            "error",
+            {
+              allowConstantExport: true,
+              allowExportNames: ["Route"],
+              customHOCs: ["createLink", "createPrefProvider", "withTooltip"],
+            },
+          ],
+          ...eslintPluginRouter.configs.recommended.rules,
+          ...eslintPluginQuery.configs.recommended.rules,
+          "@tanstack/query/exhaustive-deps": "off",
+          "@tanstack/query/prefer-query-options": "error",
+          "no-relative/no-relative-import-paths": [
+            "error",
+            { allowSameFolder: true, rootDir: "src", prefix: "#" },
+          ],
+        },
+      },
+      {
+        files: ["src/**/*.{browser,node,e2e}.test.{ts,tsx}", "src/**/*.stories.tsx"],
+        rules: { "import/no-unassigned-import": "off" },
+      },
+    ],
   },
   resolve: {
     tsconfigPaths: true,

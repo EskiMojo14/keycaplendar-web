@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 
-import postcss from "postcss";
+import postcss, { parse } from "postcss";
 import { expect, test } from "vite-plus/test";
 
 import { cssConfig } from "../config/css.config.ts";
@@ -22,14 +22,14 @@ test("generates every token from the six exports in the matching placeholder", (
   const generated = generatePalette(exports);
   expect(readFileSync(new URL("palette.gen.css", stylesDir), "utf8")).toBe(generated);
 
-  const root = postcss.parse(generated);
+  const root = parse(generated);
   for (const [name, lightFile, darkFile] of [
     ["standard", "light.css", "dark.css"],
     ["medium", "light-mc.css", "dark-mc.css"],
     ["high", "light-hc.css", "dark-hc.css"],
   ] as const) {
-    const light = postcss.parse(exports[lightFile]);
-    const dark = postcss.parse(exports[darkFile]);
+    const light = parse(exports[lightFile]);
+    const dark = parse(exports[darkFile]);
     const darkValues = new Map<string, string>();
     dark.walkDecls((decl) => {
       darkValues.set(decl.prop, decl.value);
@@ -67,10 +67,9 @@ test("rejects mismatched and duplicate tokens", () => {
 });
 
 test("generated placeholders work with the configured PostCSS extend plugin", async () => {
-  const result = await postcss(cssConfig.postcss.plugins).process(
-    `${generatePalette(exports)}\n.theme { @extend %standard; }`,
-    { from: undefined },
-  );
+  const result = await postcss
+    .default(cssConfig.postcss.plugins)
+    .process(`${generatePalette(exports)}\n.theme { @extend %standard; }`, { from: undefined });
   expect(result.css).toContain(
     "--md-sys-color-primary: light-dark(rgb(0 106 96), rgb(130 213 200))",
   );

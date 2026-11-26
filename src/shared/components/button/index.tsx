@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes, MouseEventHandler, ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
-import { useRipple } from "../ripple";
+import { useRipple } from "#/shared/components/ripple";
 
 const buttonBem = BEMHelper("button");
 

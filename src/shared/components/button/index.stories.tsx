@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { expect, userEvent } from "storybook/test";
 
-import preview from "../../../../.storybook/preview";
-import { MdSymbol } from "../symbol";
+import { MdSymbol } from "#/shared/components/symbol";
+import preview from "#storybook/preview";
+
 import { Button } from "./index";
 import type { ButtonProps } from "./index";
 
