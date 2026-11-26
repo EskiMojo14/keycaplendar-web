@@ -1,0 +1,204 @@
+import { useId, useState } from "react";
+import { expect, fn, userEvent } from "storybook/test";
+
+import { MdSymbol } from "#/shared/components/symbol";
+import preview from "#storybook/preview";
+
+import { IconButton } from "./index";
+import type { IconButtonProps } from "./index";
+
+const colors = ["filled", "tonal", "outlined", "standard"] as const;
+const sizes = ["extra-small", "small", "medium", "large", "extra-large"] as const;
+const shapes = ["round", "square"] as const;
+const widths = ["narrow", "default", "wide"] as const;
+
+function SelectionDemo(args: IconButtonProps) {
+  const [selected, setSelected] = useState(false);
+
+  return <IconButton {...args} selected={selected} onClick={() => setSelected(!selected)} />;
+}
+
+const meta = preview.meta({
+  title: "Components/IconButton",
+  component: IconButton,
+  args: {
+    color: "filled",
+    shape: "round",
+    size: "small",
+    width: "default",
+  },
+  argTypes: {
+    color: { control: "select", options: colors },
+    icon: { control: false },
+    selected: { control: "boolean" },
+    shape: { control: "select", options: shapes },
+    size: { control: "select", options: sizes },
+    width: { control: "select", options: widths },
+  },
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Based on the [MD3 icon button specs](https://m3.material.io/components/icon-buttons/specs). Use icon={<MdSymbol>favorite</MdSymbol>} with aria-label="Favorite", or provide aria-labelledby. Defaults to filled, small, round, and default width. An independent native button with ripple feedback bounded by the current container shape, disabled handling, and spring transitions. Pointer ripples begin at the press location; keyboard ripples begin at the center. The icon is decorative; its ligature does not contribute to the accessible name. aria-label also supplies the native hover title unless title is provided. With aria-labelledby, supply title separately when needed. The project-wide bevel remains in effect.',
+      },
+    },
+    layout: "centered",
+  },
+});
+
+export const Default = meta.story({
+  args: { "aria-label": "Favorite", icon: <MdSymbol>favorite</MdSymbol> },
+});
+
+export const LabelledBy = Default.extend({
+  render: function LabelledByDemo() {
+    const labelId = useId();
+
+    return (
+      <div>
+        <span id={labelId}>Edit event</span>{" "}
+        <IconButton aria-labelledby={labelId} icon={<MdSymbol>edit</MdSymbol>} title="Edit event" />
+      </div>
+    );
+  },
+  play: async ({ canvas }) => {
+    const button = canvas.getByRole("button", { name: "Edit event" });
+    await expect(button).not.toHaveAttribute("aria-pressed");
+  },
+});
+
+export const Colors = Default.extend({
+  render: (args) => (
+    <div>
+      {colors.map((color) => (
+        <p key={color}>
+          <IconButton {...args} color={color} aria-label={`${color} action`} /> {color}
+        </p>
+      ))}
+    </div>
+  ),
+});
+
+export const Sizes = Default.extend({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "XS/S/M/L/XL container heights are 32/40/56/96/136px; icons are 20/24/24/32/40px. Outline widths are 1/1/1/2/3px. Every button has at least a 48x48px hit target without enlarging its visible container. Leave enough space between small buttons for these expanded targets; they do not reserve layout space.",
+      },
+    },
+  },
+  render: (args) => (
+    <div>
+      {sizes.map((size) => (
+        <p key={size}>
+          <IconButton {...args} size={size} aria-label={`${size} action`} /> {size}
+        </p>
+      ))}
+    </div>
+  ),
+});
+
+export const Widths = Default.extend({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Narrow/default/wide container widths (px): XS 28/32/40, S 32/40/52, M 48/56/72, L 64/96/128, XL 104/136/184.",
+      },
+    },
+  },
+  render: (args) => (
+    <div>
+      {widths.map((width) => (
+        <p key={width}>
+          <IconButton {...args} width={width} aria-label={`${width} action`} /> {width}
+        </p>
+      ))}
+    </div>
+  ),
+});
+
+export const Shapes = Default.extend({
+  render: (args) => (
+    <div>
+      {shapes.map((shape) => (
+        <p key={shape}>
+          <IconButton {...args} shape={shape} aria-label={`${shape} action`} /> {shape}
+        </p>
+      ))}
+    </div>
+  ),
+});
+
+export const Selection = Default.extend({
+  argTypes: { selected: { control: false } },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Pass selected as a controlled value; it maps to aria-pressed. Keep the accessible name stable. Selection changes color, fills an inherited MdSymbol, and swaps the resting round/square shape. Square corners are 12/12/16/28/28px for XS through XL; pressed corners are independently 8/8/12/16/16px. Shape and color use the shared fast spring tokens, including reduced-motion preferences. Omit selected for an ordinary action.",
+      },
+    },
+  },
+  render: (args) => <SelectionDemo {...args} />,
+});
+
+export const ToggleColors = Selection.extend({
+  render: (args) => (
+    <div>
+      {colors.map((color) => (
+        <p key={color}>
+          <SelectionDemo {...args} color={color} aria-label={`${color} favorite`} /> {color}
+        </p>
+      ))}
+    </div>
+  ),
+});
+
+export const Disabled = Default.extend({
+  args: { onClick: fn() },
+  render: (args) => (
+    <div>
+      <p>
+        <IconButton {...args} disabled aria-label="Disabled action" />
+      </p>
+      <p>
+        <IconButton {...args} aria-disabled="true" aria-label="Unavailable action" />
+      </p>
+    </div>
+  ),
+});
+
+export const InteractionTest = Selection.extend({
+  tags: ["!dev"],
+  play: async ({ canvas }) => {
+    const button = canvas.getByRole("button", { name: "Favorite" });
+    await expect(button).toHaveAttribute("aria-pressed", "false");
+    await userEvent.tab();
+    await expect(button).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expect(button).toHaveAttribute("aria-pressed", "true");
+    await userEvent.keyboard(" ");
+    await expect(button).toHaveAttribute("aria-pressed", "false");
+    await userEvent.click(button);
+    await expect(button).toHaveAttribute("aria-pressed", "true");
+    await expect(button).toHaveAccessibleName("Favorite");
+  },
+});
+
+export const DisabledInteractionTest = Disabled.extend({
+  tags: ["!dev"],
+  play: async ({ args, canvas }) => {
+    const disabled = canvas.getByRole("button", { name: "Disabled action" });
+    const unavailable = canvas.getByRole("button", { name: "Unavailable action" });
+    await expect(disabled).toBeDisabled();
+    await expect(unavailable).toHaveAttribute("aria-disabled", "true");
+    await userEvent.click(disabled);
+    await userEvent.click(unavailable);
+    await expect(unavailable).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await userEvent.keyboard(" ");
+    await expect(args.onClick).not.toHaveBeenCalled();
+  },
+});

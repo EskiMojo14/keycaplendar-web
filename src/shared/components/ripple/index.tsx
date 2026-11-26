@@ -136,6 +136,9 @@ export function useRipple<T extends HTMLElement>(props: RippleHandlers<T> = {}, 
         height: `${initialSize}px`,
         left: `${x - initialSize / 2}px`,
         top: `${y - initialSize / 2}px`,
+        // Clear opposing insets so RTL positioning honors the supplied left offset.
+        right: "auto",
+        bottom: "auto",
       });
     } else {
       wave.style.background = "currentColor";

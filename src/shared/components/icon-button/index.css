@@ -1,0 +1,210 @@
+.icon-button {
+  --icon-button-height: 40px;
+  --icon-button-icon-size: 24;
+  --icon-button-square-corner: var(--md-sys-shape-medium);
+  --icon-button-pressed-corner: var(--md-sys-shape-small);
+  --icon-button-space: var(--icon-button-default-space);
+  --icon-button-narrow-space: 4px;
+  --icon-button-default-space: 8px;
+  --icon-button-wide-space: 14px;
+  --icon-button-outline-width: 1px;
+  --icon-button-round-corner: calc(var(--icon-button-height) / 2);
+  --icon-fill: 0;
+
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  inline-size: calc(var(--icon-button-icon-size) * 1px + var(--icon-button-space) * 2);
+  block-size: var(--icon-button-height);
+  padding: 0;
+  border: var(--icon-button-outline-width) solid transparent;
+  border-radius: var(--icon-button-round-corner);
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
+  cursor: pointer;
+  transition:
+    background-color var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects),
+    border-color var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects),
+    border-radius var(--md-sys-motion-spring-fast-spatial-duration)
+      var(--md-sys-motion-spring-fast-spatial),
+    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+
+  &::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
+    background: currentColor;
+    opacity: var(--icon-button-state-layer-opacity, 0);
+    content: "";
+    pointer-events: none;
+    transition: opacity var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects);
+  }
+
+  /* Expand the hit target without changing the visible MD3 container dimensions. */
+  &::after {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    inline-size: max(100%, 48px);
+    block-size: max(100%, 48px);
+    translate: -50% -50%;
+    content: "";
+  }
+
+  &--color-filled {
+    background: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+
+    &[aria-pressed="false"]:not(:disabled, [aria-disabled="true"]) {
+      background: var(--md-sys-color-surface-container);
+      color: var(--md-sys-color-on-surface-variant);
+    }
+  }
+
+  &--color-tonal {
+    background: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+
+    &[aria-pressed="true"]:not(:disabled, [aria-disabled="true"]) {
+      background: var(--md-sys-color-secondary);
+      color: var(--md-sys-color-on-secondary);
+    }
+  }
+
+  &--color-outlined {
+    border-color: var(--md-sys-color-outline-variant);
+
+    &[aria-pressed="true"]:not(:disabled, [aria-disabled="true"]) {
+      border-color: transparent;
+      background: var(--md-sys-color-inverse-surface);
+      color: var(--md-sys-color-inverse-on-surface);
+    }
+  }
+
+  &--color-standard {
+    &[aria-pressed="true"]:not(:disabled, [aria-disabled="true"]) {
+      color: var(--md-sys-color-primary);
+    }
+  }
+
+  &--shape-round {
+    &[aria-pressed="true"] {
+      border-radius: var(--icon-button-square-corner);
+    }
+  }
+
+  &--shape-square {
+    border-radius: var(--icon-button-square-corner);
+
+    &[aria-pressed="true"] {
+      border-radius: var(--icon-button-round-corner);
+    }
+  }
+
+  &--size-extra-small {
+    --icon-button-height: 32px;
+    --icon-button-icon-size: 20;
+    --icon-button-default-space: 6px;
+    --icon-button-wide-space: 10px;
+  }
+
+  &--size-medium {
+    --icon-button-height: 56px;
+    --icon-button-square-corner: var(--md-sys-shape-large);
+    --icon-button-pressed-corner: var(--md-sys-shape-medium);
+    --icon-button-narrow-space: 12px;
+    --icon-button-default-space: 16px;
+    --icon-button-wide-space: 24px;
+  }
+
+  &--size-large {
+    --icon-button-height: 96px;
+    --icon-button-icon-size: 32;
+    --icon-button-square-corner: var(--md-sys-shape-extra-large);
+    --icon-button-pressed-corner: var(--md-sys-shape-large);
+    --icon-button-narrow-space: 16px;
+    --icon-button-default-space: 32px;
+    --icon-button-wide-space: 48px;
+    --icon-button-outline-width: 2px;
+  }
+
+  &--size-extra-large {
+    --icon-button-height: 136px;
+    --icon-button-icon-size: 40;
+    --icon-button-square-corner: var(--md-sys-shape-extra-large);
+    --icon-button-pressed-corner: var(--md-sys-shape-large);
+    --icon-button-narrow-space: 32px;
+    --icon-button-default-space: 48px;
+    --icon-button-wide-space: 72px;
+    --icon-button-outline-width: 3px;
+  }
+
+  &--width-narrow {
+    --icon-button-space: var(--icon-button-narrow-space);
+  }
+
+  &--width-wide {
+    --icon-button-space: var(--icon-button-wide-space);
+  }
+
+  &[aria-pressed="true"] {
+    --icon-fill: 1;
+  }
+
+  &:has(> .ripple[data-active])::before {
+    opacity: 0;
+    transition: none;
+  }
+
+  @media (hover: hover) {
+    &:not(:disabled, [aria-disabled="true"]):hover {
+      --icon-button-state-layer-opacity: var(--md-sys-state-hover-state-layer-opacity);
+    }
+  }
+
+  &:not(:disabled, [aria-disabled="true"]):focus-visible {
+    --icon-button-state-layer-opacity: var(--md-sys-state-focus-state-layer-opacity);
+
+    outline: 2px solid var(--md-sys-color-primary);
+    outline-offset: 3px;
+  }
+
+  &:not(:disabled, [aria-disabled="true"]):active {
+    --icon-button-state-layer-opacity: var(--md-sys-state-pressed-state-layer-opacity);
+
+    border-radius: var(--icon-button-pressed-corner);
+  }
+
+  &:is(:disabled, [aria-disabled="true"]) {
+    color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+    cursor: not-allowed;
+  }
+
+  &:is(:disabled, [aria-disabled="true"])::before {
+    display: none;
+  }
+
+  &--color-filled:is(:disabled, [aria-disabled="true"]),
+  &--color-tonal:is(:disabled, [aria-disabled="true"]),
+  &--color-outlined[aria-pressed="true"]:is(:disabled, [aria-disabled="true"]) {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent);
+  }
+
+  &__icon {
+    --icon-size: var(--icon-button-icon-size);
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    font-size: calc(var(--icon-button-icon-size) * 1px);
+  }
+}

@@ -51,7 +51,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "Native Material 3 button with five color styles and sizes from extra-small to extra-large. Pass a leading decorative icon with the icon prop, for example icon={<MdSymbol>edit</MdSymbol>}. Icon-only buttons need an accessible name such as aria-label. Use selected as a controlled toggle value; it maps to aria-pressed and keeps the button label unchanged.",
+          "Native Material 3 button with five color styles and sizes from extra-small to extra-large. Pass a leading decorative icon with the icon prop, for example icon={<MdSymbol>edit</MdSymbol>}. Use IconButton for icon-only actions with icon-specific sizing and a required accessible name. Use selected as a controlled toggle value; it maps to aria-pressed and keeps the button label unchanged.",
       },
     },
     layout: "centered",
