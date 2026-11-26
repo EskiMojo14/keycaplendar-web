@@ -26,3 +26,8 @@ body,
 #app {
   min-height: 100%;
 }
+
+body {
+  background-color: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+}

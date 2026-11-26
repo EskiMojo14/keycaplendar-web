@@ -1,8 +1,6 @@
 import { createRef } from "react";
 import type { ComponentPropsWithRef } from "react";
-import { createRoot } from "react-dom/client";
-import type { Root } from "react-dom/client";
-import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
+import { beforeEach, expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
 import { Button } from "#/shared/components/button";
@@ -11,29 +9,21 @@ import { MdSymbol } from "#/shared/components/symbol";
 
 import { withTooltip } from "./index";
 
-import "#/shared/styles/index.css";
-
 let container: HTMLDivElement;
-let root: Root;
 
 beforeEach(() => {
   container = document.createElement("div");
   container.style.padding = "96px";
   document.body.append(container);
-  root = createRoot(container);
-});
-
-afterEach(() => {
-  root.unmount();
-  container.remove();
 });
 
 test("keyboard focus opens a description and Escape dismisses it without activating the button", async () => {
   const onClick = vi.fn<() => void>();
-  root.render(
+  await page.render(
     <Button tooltip="Save your changes" onClick={onClick}>
       Save
     </Button>,
+    { container },
   );
   const button = page.getByRole("button", { name: "Save", exact: true });
   const hint = page.getByText("Save your changes", { exact: true });
@@ -50,13 +40,14 @@ test("keyboard focus opens a description and Escape dismisses it without activat
 });
 
 test("a hint stays hoverable and outside presses dismiss it", async () => {
-  root.render(
+  await page.render(
     <>
       <Button tooltip="Supplemental text" tooltipOpts={{ delay: 20 }}>
         Hover me
       </Button>
       <Button style={{ marginInlineStart: 64 }}>Elsewhere</Button>
     </>,
+    { container },
   );
   const button = page.getByRole("button", { name: "Hover me" });
   const hint = page.getByText("Supplemental text");
@@ -70,7 +61,7 @@ test("a hint stays hoverable and outside presses dismiss it", async () => {
 });
 
 test("the first hover waits, but switching to another hint has no hover delay", async () => {
-  root.render(
+  await page.render(
     <>
       <Button tooltip="First hint" tooltipOpts={{ delay: 1000 }}>
         First
@@ -83,6 +74,7 @@ test("the first hover waits, but switching to another hint has no hover delay", 
         Second
       </Button>
     </>,
+    { container },
   );
   const first = page.getByRole("button", { name: "First", exact: true });
   await expect.element(first).toBeVisible();
@@ -104,7 +96,7 @@ test("the first hover waits, but switching to another hint has no hover delay", 
 
 test("rich hint actions are reachable by keyboard without moving focus on open", async () => {
   const onClick = vi.fn<() => void>();
-  root.render(
+  await page.render(
     <Button
       tooltip={{
         subhead: "Storage",
@@ -118,6 +110,7 @@ test("rich hint actions are reachable by keyboard without moving focus on open",
     >
       Details
     </Button>,
+    { container },
   );
   const trigger = page.getByRole("button", { name: "Details" });
   await expect.element(trigger).toBeVisible();
@@ -137,7 +130,7 @@ test("rich hint actions are reachable by keyboard without moving focus on open",
 });
 
 test("opening another hint closes the previous hint without dismissing an enclosing popover", async () => {
-  root.render(
+  await page.render(
     <>
       <Button popoverTarget="tooltip-parent">Open parent</Button>
       <div id="tooltip-parent" popover="auto">
@@ -153,6 +146,7 @@ test("opening another hint closes the previous hint without dismissing an enclos
         </Button>
       </div>
     </>,
+    { container },
   );
   await page.getByRole("button", { name: "Open parent" }).click();
   await page.getByRole("button", { name: "First", exact: true }).hover();
@@ -166,7 +160,9 @@ test("opening another hint closes the previous hint without dismissing an enclos
 });
 
 test("icon-button labels do not create automatic tooltips", async () => {
-  root.render(<IconButton aria-label="Favorite" icon={<MdSymbol>favorite</MdSymbol>} />);
+  await page.render(<IconButton aria-label="Favorite" icon={<MdSymbol>favorite</MdSymbol>} />, {
+    container,
+  });
   const button = page.getByRole("button", { name: "Favorite", exact: true });
   await expect.element(button).toBeVisible();
   await expect.element(button).not.toHaveAttribute("interestfor");
@@ -177,7 +173,7 @@ test("icon tooltips preserve names and forwarded refs without adding a duplicate
   const ref = createRef<HTMLButtonElement>();
   const popoverRef = createRef<HTMLDivElement>();
   const onFocus = vi.fn<() => void>();
-  root.render(
+  await page.render(
     <IconButton
       ref={ref}
       popoverRef={popoverRef}
@@ -186,6 +182,7 @@ test("icon tooltips preserve names and forwarded refs without adding a duplicate
       tooltip="Favorite"
       onFocus={onFocus}
     />,
+    { container },
   );
   const button = page.getByRole("button", { name: "Favorite", exact: true });
   await expect.element(button).toBeVisible();
@@ -199,14 +196,16 @@ test("icon tooltips preserve names and forwarded refs without adding a duplicate
 });
 
 test("tooltips stay opt-in and remove their description when omitted", async () => {
-  root.render(<Button tooltip="Save your changes">Save</Button>);
+  const { rerender } = await page.render(<Button tooltip="Save your changes">Save</Button>, {
+    container,
+  });
   const button = page.getByRole("button", { name: "Save", exact: true });
   await expect.element(button).toHaveAccessibleDescription("Save your changes");
-  root.render(<Button>Save</Button>);
+  await rerender(<Button>Save</Button>);
   await expect.element(button).not.toHaveAttribute("interestfor");
   await expect.element(button).not.toHaveAttribute("aria-describedby");
   await expect.element(page.getByText("Save your changes")).not.toBeInTheDocument();
-  root.render(
+  await rerender(
     <>
       <span id="existing-description">Existing help</span>
       <Button aria-describedby="existing-description" tooltip="New hint">
@@ -221,7 +220,7 @@ test("tooltips stay opt-in and remove their description when omitted", async () 
 
 test("ARIA-disabled buttons can explain unavailability without activating", async () => {
   const onClick = vi.fn<() => void>();
-  root.render(
+  await page.render(
     <>
       <Button disabled tooltip="Not available" onClick={onClick}>
         Disabled
@@ -230,6 +229,7 @@ test("ARIA-disabled buttons can explain unavailability without activating", asyn
         Unavailable
       </Button>
     </>,
+    { container },
   );
   await expect.element(page.getByRole("button", { name: "Disabled" })).toBeVisible();
   await userEvent.tab();
@@ -247,10 +247,11 @@ function Link({ children, ...props }: ComponentPropsWithRef<"a">) {
 const TooltipLink = withTooltip(Link);
 
 test("other triggers can explicitly use a plain tooltip as their accessible name", async () => {
-  root.render(
+  await page.render(
     <TooltipLink href="#palette" tooltip="Switch palette" tooltipAsLabel>
       <MdSymbol aria-hidden="true">palette</MdSymbol>
     </TooltipLink>,
+    { container },
   );
   const link = page.getByRole("link", { name: "Switch palette" });
   await expect.element(link).toBeVisible();

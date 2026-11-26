@@ -7,9 +7,7 @@ import {
 } from "@tanstack/react-router";
 import { createRef } from "react";
 import type { MouseEventHandler } from "react";
-import { createRoot } from "react-dom/client";
-import type { Root } from "react-dom/client";
-import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
+import { beforeEach, expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
 import { ExternalLinkIconButton, InternalLinkIconButton } from "#/shared/components/icon-button";
@@ -17,21 +15,12 @@ import { MdSymbol } from "#/shared/components/symbol";
 
 import { ExternalLinkButton, InternalLinkButton } from "./index";
 
-import "#/shared/styles/index.css";
-
 let container: HTMLDivElement;
-let root: Root;
 
 beforeEach(() => {
   container = document.createElement("div");
   container.style.padding = "96px";
   document.body.append(container);
-  root = createRoot(container);
-});
-
-afterEach(() => {
-  root.unmount();
-  container.remove();
 });
 
 test("external links preserve native keyboard behavior, anchor refs and supplemental hints", async () => {
@@ -40,7 +29,7 @@ test("external links preserve native keyboard behavior, anchor refs and suppleme
   const onClick = vi.fn<MouseEventHandler<HTMLAnchorElement>>((event) => {
     event.preventDefault();
   });
-  root.render(
+  await page.render(
     <div style={{ display: "flex", gap: 48 }}>
       <ExternalLinkButton
         ref={textRef}
@@ -60,6 +49,7 @@ test("external links preserve native keyboard behavior, anchor refs and suppleme
         onClick={onClick}
       />
     </div>,
+    { container },
   );
   const guide = page.getByRole("link", { name: "Guide", exact: true });
   const help = page.getByRole("link", { name: "Help", exact: true });
@@ -83,7 +73,7 @@ test("external links preserve native keyboard behavior, anchor refs and suppleme
 
 test("disabled links cannot activate and aria-disabled links remain keyboard discoverable", async () => {
   const onClick = vi.fn<() => void>();
-  root.render(
+  await page.render(
     <div style={{ display: "flex", gap: 48 }}>
       <ExternalLinkButton href="https://example.com" disabled onClick={onClick}>
         Unavailable guide
@@ -98,6 +88,7 @@ test("disabled links cannot activate and aria-disabled links remain keyboard dis
         tooltip="Help is temporarily unavailable"
       />
     </div>,
+    { container },
   );
   const guide = page.getByRole("link", { name: "Unavailable guide" });
   const help = page.getByRole("link", { name: "Unavailable help" });
@@ -143,7 +134,7 @@ test("internal links navigate with the real router and preserve refs, names and 
   const history = createMemoryHistory({ initialEntries: ["/"] });
   const router = createRouter({ routeTree, history });
   await router.load();
-  root.render(<RouterProvider router={router} />);
+  await page.render(<RouterProvider router={router} />, { container });
 
   const guide = page.getByRole("link", { name: "Guide" });
   const help = page.getByRole("link", { name: "Help" });

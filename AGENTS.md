@@ -78,3 +78,13 @@ release. Add a tool name to select part of the graph. For example, run
   or `parameters.controls.disable` when it does not consume args at all.
 - Reserve `control: false` for applicable props that do not have a useful editor,
   such as React elements; it leaves the argument row visible.
+
+## Browser tests
+
+- The browser project loads `test/browser/setup.ts` for shared CSS and
+  `vitest-browser-react` initialization. Use awaited `page.render` calls and
+  the returned `rerender` helper, not direct renderer imports or manual React
+  roots. Cleanup runs before the next test, including custom containers
+  appended directly to `document.body`.
+- Keep runner imports on `vite-plus/test` and locators/user events on
+  `vite-plus/test/browser`. Preserve real browser interaction assertions.

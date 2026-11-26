@@ -128,6 +128,7 @@ const config = defineConfig({
         test: {
           name: "browser",
           include: ["**/*.browser.test.{ts,tsx}"],
+          setupFiles: ["./test/browser/setup.ts"],
           browser: {
             enabled: true,
             headless: true,

@@ -1,7 +1,5 @@
 import { createRef, useState } from "react";
-import { createRoot } from "react-dom/client";
-import type { Root } from "react-dom/client";
-import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
+import { beforeEach, expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
 import { Button, ExternalLinkButton } from "#/shared/components/button";
@@ -10,27 +8,18 @@ import { MdSymbol } from "#/shared/components/symbol";
 
 import { ButtonGroup } from "./index";
 
-import "#/shared/styles/index.css";
-
 let container: HTMLDivElement;
-let root: Root;
 
 beforeEach(() => {
   container = document.createElement("div");
   container.style.padding = "96px";
   document.body.append(container);
-  root = createRoot(container);
-});
-
-afterEach(() => {
-  root.unmount();
-  container.remove();
 });
 
 test("native Tab and group arrow navigation skip disabled buttons without activating controls", async () => {
   const onClick = vi.fn<() => void>();
   const ref = createRef<HTMLFieldSetElement>();
-  root.render(
+  await page.render(
     <>
       <ButtonGroup ref={ref} aria-label="Actions">
         <Button onClick={onClick}>First</Button>
@@ -39,6 +28,7 @@ test("native Tab and group arrow navigation skip disabled buttons without activa
       </ButtonGroup>
       <Button>Outside</Button>
     </>,
+    { container },
   );
   const first = page.getByRole("button", { name: "First" });
   const last = page.getByRole("button", { name: "Last", exact: true });
@@ -75,7 +65,7 @@ function SelectionDemo() {
 }
 
 test("RTL focus movement preserves caller-controlled selection and native Enter/Space activation", async () => {
-  root.render(<SelectionDemo />);
+  await page.render(<SelectionDemo />, { container });
   const day = page.getByRole("button", { name: "Day" });
   const week = page.getByRole("button", { name: "Week" });
   await expect.element(day).toHaveAttribute("aria-pressed", "true");
@@ -92,7 +82,7 @@ test("RTL focus movement preserves caller-controlled selection and native Enter/
 
 test("composition preserves anchor refs, tooltips and author-prevented keyboard events", async () => {
   const ref = createRef<HTMLAnchorElement>();
-  root.render(
+  await page.render(
     <ButtonGroup aria-label="Resources">
       <ExternalLinkButton
         href="https://example.com"
@@ -106,6 +96,7 @@ test("composition preserves anchor refs, tooltips and author-prevented keyboard 
       </ExternalLinkButton>
       <IconButton aria-label="Help" icon={<MdSymbol>help</MdSymbol>} />
     </ButtonGroup>,
+    { container },
   );
   const guide = page.getByRole("link", { name: "Guide" });
   await expect.element(guide).toHaveAccessibleDescription("Read the full guide");
@@ -117,7 +108,7 @@ test("composition preserves anchor refs, tooltips and author-prevented keyboard 
 });
 
 test("rich tooltip actions and nested groups keep their own keyboard scope", async () => {
-  root.render(
+  await page.render(
     <ButtonGroup aria-label="Outer">
       <Button
         tooltip={{
@@ -134,6 +125,7 @@ test("rich tooltip actions and nested groups keep their own keyboard scope", asy
         <Button>Inner last</Button>
       </ButtonGroup>
     </ButtonGroup>,
+    { container },
   );
   await expect.element(page.getByRole("button", { name: "Preferences" })).toBeVisible();
   await userEvent.tab();
