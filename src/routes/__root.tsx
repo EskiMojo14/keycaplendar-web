@@ -4,7 +4,7 @@ import { ReactQueryDevtoolsPanel } from "@tanstack/react-query-devtools";
 import { HeadContent, Scripts, createRootRouteWithContext } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 
-import appCss from "#shared/styles/index.css?url";
+import appCss from "#/shared/styles/index.css?url";
 
 interface MyRouterContext {
   queryClient: QueryClient;
