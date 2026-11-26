@@ -25,4 +25,4 @@ permissions:
     skills: [modern-web-guidance]
 skills:
   dirs:
-    - .agent/skills
+    - .agents/skills
