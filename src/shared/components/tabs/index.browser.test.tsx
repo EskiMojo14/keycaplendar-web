@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { act, Suspense, use, useState } from "react";
 import { expect, onTestFinished, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
@@ -13,6 +13,14 @@ type DemoProps = Pick<TabsProps, "onValueChange"> & {
 
 interface ControlledProps {
   value: string;
+}
+
+interface DeferredContentProps {
+  promise: Promise<string>;
+}
+
+function DeferredContent({ promise }: DeferredContentProps) {
+  return <p>{use(promise)}</p>;
 }
 
 function Demo({ disabled = false, orientation = "horizontal", dir, onValueChange }: DemoProps) {
@@ -213,4 +221,73 @@ test("navigation tabs retain link semantics and block disabled destinations", as
   await live.click({ force: true });
   await live.click({ button: "middle", force: true });
   expect(activate).not.toHaveBeenCalled();
+});
+
+test("suspension stays in its local panel and does not block switching tabs", async () => {
+  const { promise, resolve } = Promise.withResolvers<string>();
+  await page.render(
+    <Suspense fallback={<p>Whole screen loading</p>}>
+      <Tabs defaultValue="calendar">
+        <TabList aria-label="Explore">
+          <Tab value="calendar">Calendar</Tab>
+          <Tab value="live">Live</Tab>
+        </TabList>
+        <TabPanels>
+          <TabPanel value="calendar">Upcoming releases</TabPanel>
+          <TabPanel value="live">
+            <DeferredContent promise={promise} />
+          </TabPanel>
+        </TabPanels>
+      </Tabs>
+    </Suspense>,
+  );
+  await expect
+    .element(page.getByRole("tabpanel", { name: "Calendar" }))
+    .toHaveTextContent("Upcoming releases");
+  await expect.element(page.getByRole("progressbar")).not.toBeInTheDocument();
+  await page.getByRole("tab", { name: "Live" }).click();
+  await expect.element(page.getByRole("progressbar", { name: "Loading tab" })).toBeVisible();
+  await expect.element(page.getByText("Whole screen loading")).not.toBeInTheDocument();
+  await page.getByRole("tab", { name: "Calendar", exact: true }).click();
+  await expect.element(page.getByRole("tabpanel", { name: "Calendar" })).toBeVisible();
+  await act(async () => {
+    resolve("Open group buys");
+    await promise;
+  });
+  await page.getByRole("tab", { name: "Live" }).click();
+  await expect
+    .element(page.getByRole("tabpanel", { name: "Live" }))
+    .toHaveTextContent("Open group buys");
+  await expect.element(page.getByRole("progressbar")).not.toBeInTheDocument();
+});
+
+test("routed panel suspension keeps its navigation and surrounding controls available", async () => {
+  const { promise, resolve } = Promise.withResolvers<string>();
+  const activate = vi.fn<() => void>();
+  await page.render(
+    <Suspense fallback={<p>Whole screen loading</p>}>
+      <TabNav aria-label="Explore views" panelId="explore-content">
+        <ExternalLinkTab href="#calendar" aria-current="page">
+          Calendar
+        </ExternalLinkTab>
+      </TabNav>
+      <TabPanels id="explore-content">
+        <DeferredContent promise={promise} />
+      </TabPanels>
+      <button type="button" onClick={activate}>
+        Outside action
+      </button>
+    </Suspense>,
+  );
+  await expect.element(page.getByRole("progressbar", { name: "Loading tab" })).toBeVisible();
+  await expect.element(page.getByRole("navigation", { name: "Explore views" })).toBeVisible();
+  await expect.element(page.getByText("Whole screen loading")).not.toBeInTheDocument();
+  await page.getByRole("button", { name: "Outside action" }).click();
+  expect(activate).toHaveBeenCalledOnce();
+  await act(async () => {
+    resolve("Upcoming releases");
+    await promise;
+  });
+  await expect.element(page.getByText("Upcoming releases")).toBeVisible();
+  await expect.element(page.getByRole("progressbar")).not.toBeInTheDocument();
 });

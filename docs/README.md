@@ -16,7 +16,7 @@ verified project decisions.
 - [Progress and loading buttons](progress.md): Circular and linear MD3 progress,
   accessible values, reduced motion, and loading states for native/link buttons.
 - [Loading indicator](loading-indicator.md): MD3 Expressive's seven morphing
-  shapes, contained styling, spring motion, and short-wait guidance.
+  shapes, contained styling, shared loading placeholders, spring motion, and short-wait guidance.
 - [Tooltips](tooltips.md): Opt-in button hints, accessibility, MD3 styling,
   browser fallbacks, and upstream provenance.
 - [Link buttons](link-buttons.md): Native external anchors, typed internal
@@ -31,7 +31,8 @@ verified project decisions.
 - [Empty states](empty-states.md): Required icon/title slots, optional supporting
   content/actions, responsive layout, and heading semantics.
 - [Tabs](tabs.md): Primary/secondary local tabs and native route navigation,
-  keyboard selection, scoped panel motion, scrollable overflow, and upstream provenance.
+  keyboard selection, panel loading boundaries, scoped motion, scrollable overflow,
+  and upstream provenance.
 - [Responsive navigation](navigation.md): Native-link navigation rail and mobile
   bottom bar, responsive application layout, global route transitions, focus,
   root fallbacks, and keyboard access.

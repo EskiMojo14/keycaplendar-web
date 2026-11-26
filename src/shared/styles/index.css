@@ -42,7 +42,8 @@ body {
   color: var(--md-sys-color-on-surface);
 }
 
-.root-fallback {
+.root-fallback,
+.loading-placeholder {
   --loading-indicator-size: clamp(48px, 8cqi, 96px);
 
   container-type: inline-size;
@@ -51,10 +52,10 @@ body {
   min-inline-size: 0;
   min-block-size: 100%;
   padding: 24px;
+}
 
-  &--not-found {
-    --empty-state-icon-size: 176;
+.root-fallback--not-found {
+  --empty-state-icon-size: 176;
 
-    padding: 0;
-  }
+  padding: 0;
 }

@@ -25,6 +25,20 @@ indeterminate progressbar. Supply an operation-specific `label`; the decorative
 SVG is hidden from assistive technology and adds no keyboard stop. Announce
 completion in the owning interface without moving focus.
 
+## Centered loading placeholders
+
+`LoadingPlaceholder` from the same module wraps the indicator in a centered
+content placeholder with 24px padding and a fluid 48–96px size:
+
+```tsx
+<LoadingPlaceholder label="Loading page" />
+```
+
+The global route pending view and tab-panel Suspense boundaries share this
+component and its layout styles. The placeholder fills a supplied block area
+where one is available; otherwise it sizes to its content and padding.
+It doesn't create its own loading lifecycle or Suspense boundary.
+
 ## Appearance and motion
 
 - The default size is 48px; `--loading-indicator-size` scales the indicator and

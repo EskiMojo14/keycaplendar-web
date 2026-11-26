@@ -45,6 +45,23 @@ follows focus, so use this widget for content that can switch immediately,
 not navigation or expensive side effects. Existing roving-focus handling is
 adapted from upstream rather than adding a focusgroup polyfill.
 
+## Loading boundaries
+
+Each local `TabPanel` owns a Suspense boundary inside its labeled panel element.
+An inactive panel can suspend without replacing the selected panel, and the tab
+strip stays available while the selected panel loads. Routed `TabPanels` owns
+the equivalent boundary around its content, inside the transition scope.
+
+Both use `LoadingPlaceholder` with the accessible label **Loading tab**. It shares
+the global pending view's centering, 24px padding, and fluid 48–96px expressive
+indicator. Resolving the suspended content replaces the placeholder normally;
+no separate loading state or timer is needed.
+
+Suspending reads must happen in a component **inside** the panel. A route
+component that suspends before returning its `TabPanels` is above this boundary
+and still uses an outer fallback. Router loader/pending behavior and React's
+transition-based retention of already visible content are unchanged.
+
 ## Panel transitions
 
 Wrap the group's panels in one `TabPanels` container, leaving `TabList` outside.

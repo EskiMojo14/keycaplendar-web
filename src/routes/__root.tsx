@@ -9,7 +9,7 @@ import * as v from "valibot";
 import NotFoundIllustration from "#/shared/assets/404.svg?react";
 import { InternalLinkButton } from "#/shared/components/button";
 import { EmptyState } from "#/shared/components/empty-state";
-import { LoadingIndicator } from "#/shared/components/loading-indicator";
+import { LoadingPlaceholder } from "#/shared/components/loading-indicator";
 import {
   InternalLinkNavigationItem,
   NavigationRail,
@@ -116,7 +116,7 @@ function RootNotFound() {
         headingLevel={1}
         supporting="The page you're looking for doesn't exist or has moved."
         action={
-          <InternalLinkButton to="/" color="outlined">
+          <InternalLinkButton to="/{-$tab}" params={{ tab: undefined }} color="outlined">
             Go home
           </InternalLinkButton>
         }
@@ -127,11 +127,7 @@ function RootNotFound() {
 
 // oxlint-disable-next-line react/only-export-components
 function RootPending() {
-  return (
-    <div {...rootFallbackBem()}>
-      <LoadingIndicator label="Loading page" />
-    </div>
-  );
+  return <LoadingPlaceholder label="Loading page" />;
 }
 
 const optionalExploreTab = v.optional(exploreTabsSchema);

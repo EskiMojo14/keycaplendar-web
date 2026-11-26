@@ -5,6 +5,7 @@
 import { createLink } from "@tanstack/react-router";
 import {
   createContext,
+  Suspense,
   useContext,
   useEffect,
   useId,
@@ -23,6 +24,7 @@ import type {
 import BEMHelper from "react-bem-helper";
 import { flushSync } from "react-dom";
 
+import { LoadingPlaceholder } from "#/shared/components/loading-indicator";
 import { useRipple } from "#/shared/components/ripple";
 
 const tabsBem = BEMHelper("tabs");
@@ -399,7 +401,9 @@ export function TabPanels({ children, className, ref, ...props }: TabPanelsProps
   }
   return (
     <div {...props} {...tabsBem({ element: "panels", extra: className })} ref={ref}>
-      <div {...tabsBem({ element: "route-panel" })}>{children}</div>
+      <div {...tabsBem({ element: "route-panel" })}>
+        <Suspense fallback={<LoadingPlaceholder label="Loading tab" />}>{children}</Suspense>
+      </div>
     </div>
   );
 }
@@ -503,7 +507,7 @@ export interface TabPanelProps extends Omit<ComponentPropsWithRef<"div">, "role"
   value: string;
 }
 
-export function TabPanel({ value, className, ...props }: TabPanelProps) {
+export function TabPanel({ value, className, children, ...props }: TabPanelProps) {
   const context = useTabsContext();
   const selected = context.value === value;
 
@@ -516,6 +520,8 @@ export function TabPanel({ value, className, ...props }: TabPanelProps) {
       aria-labelledby={context.idFor(value, "tab")}
       hidden={!selected}
       tabIndex={selected ? (props.tabIndex ?? 0) : undefined}
-    />
+    >
+      <Suspense fallback={<LoadingPlaceholder label="Loading tab" />}>{children}</Suspense>
+    </div>
   );
 }

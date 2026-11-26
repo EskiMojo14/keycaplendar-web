@@ -7,9 +7,10 @@ import {
   Outlet,
   RouterProvider,
 } from "@tanstack/react-router";
-import { useState } from "react";
+import { use, useState } from "react";
 import { fn } from "storybook/test";
 
+import { Button } from "#/shared/components/button";
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
@@ -139,6 +140,43 @@ function NavigationDemo() {
   });
   return <RouterProvider router={router} />;
 }
+
+interface LoadingContentProps {
+  promise: Promise<string>;
+}
+
+function LoadingContent({ promise }: LoadingContentProps) {
+  const content = use(promise);
+  return <div className="tabs-story-panel">{content}</div>;
+}
+
+function LoadingDemo() {
+  const [resource] = useState(() => Promise.withResolvers<string>());
+  return (
+    <div className="tabs-story">
+      <Tabs defaultValue="live">
+        <TabList aria-label="Explore keycap sets">
+          <Tab value="calendar">Calendar</Tab>
+          <Tab value="live">Live</Tab>
+        </TabList>
+        <TabPanels>
+          <TabPanel value="calendar">
+            <div className="tabs-story-panel">Upcoming group buys and releases.</div>
+          </TabPanel>
+          <TabPanel value="live">
+            <LoadingContent promise={resource.promise} />
+          </TabPanel>
+        </TabPanels>
+      </Tabs>
+      <div className="tabs-story-panel">
+        <Button onClick={() => resource.resolve("Group buys that are open now.")}>
+          Finish loading
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 const meta = preview.meta({
   title: "Components/Tabs",
   component: TabsDemo,
@@ -188,4 +226,9 @@ export const Disabled = meta.story({
 export const Navigation = meta.story({
   parameters: { controls: { disable: true } },
   render: () => <NavigationDemo />,
+});
+
+export const Loading = meta.story({
+  parameters: { controls: { disable: true } },
+  render: () => <LoadingDemo />,
 });

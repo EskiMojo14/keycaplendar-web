@@ -5,6 +5,7 @@ import BEMHelper from "react-bem-helper";
 import { durationInMilliseconds } from "#/shared/styles/motion/time";
 
 const loadingBem = BEMHelper("loading-indicator");
+const placeholderBem = BEMHelper("loading-placeholder");
 const shapes = loadingIndicatorShapes(null, true, 38 / 48);
 const initialPath = shapes.pathData(0, 0, 100);
 
@@ -103,5 +104,15 @@ export function LoadingIndicator({
         </g>
       </svg>
     </span>
+  );
+}
+
+export type LoadingPlaceholderProps = Pick<LoadingIndicatorProps, "label">;
+
+export function LoadingPlaceholder({ label }: LoadingPlaceholderProps) {
+  return (
+    <div {...placeholderBem()}>
+      <LoadingIndicator label={label} />
+    </div>
   );
 }
