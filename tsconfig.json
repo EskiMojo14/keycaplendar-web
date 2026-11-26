@@ -6,6 +6,7 @@
     "module": "ESNext",
     "paths": {
       "#/*": ["./src/*"],
+      "#test/*": ["./test/*"],
       "#storybook/*": ["./.storybook/*"]
     },
     "lib": ["ESNext", "DOM", "DOM.Iterable"],

@@ -4,6 +4,7 @@
   "type": "module",
   "imports": {
     "#/*": "./src/*",
+    "#test/*": "./test/*",
     "#storybook/*": "./.storybook/*"
   },
   "scripts": {

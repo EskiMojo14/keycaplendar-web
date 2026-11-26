@@ -4,6 +4,9 @@ export function assert(condition: unknown, message?: string): asserts condition 
   }
 }
 
+export const wait = (duration: number) =>
+  new Promise<void>((resolve) => setTimeout(resolve, duration));
+
 type CodeLanguage = "css" | "esquery" | "js" | "regex" | "ts" | "tsx";
 
 /**
