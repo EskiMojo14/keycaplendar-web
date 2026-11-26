@@ -23,6 +23,12 @@ peerDependencyRules:
   allowedVersions:
     vitest: "*"
 permissions:
+  "@tanstack/devtools-vite":
+    skills: true
+  "@tanstack/react-router":
+    skills: [react-router, router-query]
+  "@tanstack/react-start":
+    skills: [react-start]
   modern-web-guidance:
     skills: [modern-web-guidance]
 skills:

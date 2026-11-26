@@ -1,3 +1,7 @@
 # pnpm
+/devtools-vite-plugin
 /modern-web-guidance
+/react-router
+/react-start
+/router-query
 # pnpm end
