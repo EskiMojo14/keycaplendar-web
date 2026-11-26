@@ -1,6 +1,6 @@
 /*
  * Adapted from EskiMojo14/eskimojo at 20f7ad2d1bebd7495eb4025840b34aaf70a2272d.
- * Copyright (c) 2026 eskimojo. Licensed under MIT; see LICENSE.
+ * Copyright (c) 2026 eskimojo. Licensed under MIT; see THIRD_PARTY_NOTICES.
  */
 import { createLink } from "@tanstack/react-router";
 import {

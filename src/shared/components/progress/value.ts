@@ -1,6 +1,6 @@
 /*
  * Adapted from EskiMojo14/eskimojo, revision 20f7ad2d1bebd7495eb4025840b34aaf70a2272d.
- * Copyright (c) 2026 eskimojo. Licensed under MIT; see LICENSE.
+ * Copyright (c) 2026 eskimojo. Licensed under MIT; see THIRD_PARTY_NOTICES.
  */
 export function getProgressValue(value: number | undefined, max: number) {
   if (!Number.isFinite(max) || max <= 0) {

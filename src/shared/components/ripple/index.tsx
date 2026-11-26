@@ -1,6 +1,6 @@
 /*
  * Adapted from https://github.com/EskiMojo14/eskimojo/tree/main/src/shared/components/ripple
- * Copyright (c) 2026 eskimojo. Licensed under MIT; see LICENSE.
+ * Copyright (c) 2026 eskimojo. Licensed under MIT; see THIRD_PARTY_NOTICES.
  */
 import { useCallback, useEffect, useRef, type DOMAttributes } from "react";
 

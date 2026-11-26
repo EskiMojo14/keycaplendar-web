@@ -14,6 +14,7 @@ import { defineConfig, lazyPlugins } from "vite-plus";
 import { playwright } from "vite-plus/test/browser-playwright";
 
 import { cssConfig } from "./config/css.config.ts";
+import materialSymbols from "./vite/symbols.ts";
 
 const dirname =
   typeof __dirname !== "undefined" ? __dirname : path.dirname(fileURLToPath(import.meta.url));
@@ -114,6 +115,9 @@ const config = defineConfig({
     tsconfigPaths: true,
   },
   plugins: lazyPlugins(() => [
+    ...materialSymbols({
+      knownSymbolsModule: fileURLToPath(new URL("./vite/known-symbols.ts", import.meta.url)),
+    }),
     devtools(),
     !process.env.STORYBOOK && netlify(),
     tanstackStart(),
