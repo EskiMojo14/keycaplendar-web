@@ -8,6 +8,8 @@
 @import "./theme.css";
 @import "./typography.css";
 
+@import "#/shared/components/progress/circular/index.css";
+@import "#/shared/components/progress/linear/index.css";
 @import "#/shared/components/button/index.css";
 @import "#/shared/components/icon-button/index.css";
 @import "#/shared/components/button-group/index.css";

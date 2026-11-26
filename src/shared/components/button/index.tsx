@@ -4,6 +4,7 @@ import type { ComponentPropsWithRef, MouseEventHandler, ReactElement, ReactNode 
 import BEMHelper from "react-bem-helper";
 
 import { useButtonGroupItem } from "#/shared/components/button-group/context";
+import { CircularProgress } from "#/shared/components/progress";
 import { useRipple } from "#/shared/components/ripple";
 import { withTooltip } from "#/shared/components/tooltip";
 import type { TooltipProps } from "#/shared/components/tooltip";
@@ -19,6 +20,7 @@ export type ButtonColor = "elevated" | "filled" | "tonal" | "outlined" | "text";
 interface ButtonAppearance {
   color?: ButtonColor;
   icon?: ReactNode;
+  loading?: boolean;
   size?: ButtonSize;
 }
 
@@ -42,6 +44,7 @@ function ButtonBase({
   color = "filled",
   disabled,
   icon,
+  loading = false,
   onBlur,
   onClick,
   onKeyDown,
@@ -55,7 +58,7 @@ function ButtonBase({
 }: ButtonOptions) {
   const { size, groupPressed } = useButtonGroupItem(sizeProp, buttonProps.id);
   const { handlers, ripple } = useRipple<HTMLButtonElement>({
-    disabled,
+    disabled: disabled || loading,
     "aria-disabled": ariaDisabled,
     onBlur,
     onKeyDown,
@@ -65,7 +68,7 @@ function ButtonBase({
   });
   const ariaDisabledState = ariaDisabled === true || ariaDisabled === "true";
   const handleClick: MouseEventHandler<HTMLButtonElement> = (event) => {
-    if (disabled || ariaDisabledState) {
+    if (disabled || ariaDisabledState || loading) {
       event.preventDefault();
       event.stopPropagation();
 
@@ -79,10 +82,16 @@ function ButtonBase({
     <button
       {...buttonProps}
       {...handlers}
-      aria-disabled={ariaDisabled}
+      aria-busy={loading || buttonProps["aria-busy"]}
+      aria-disabled={loading || ariaDisabled}
       aria-pressed={selected}
       {...buttonBem({
-        modifiers: [`color-${color}`, `size-${size}`, ...(groupPressed ? ["group-pressed"] : [])],
+        modifiers: [
+          `color-${color}`,
+          `size-${size}`,
+          ...(groupPressed ? ["group-pressed"] : []),
+          ...(loading ? ["loading"] : []),
+        ],
         extra: className ?? "",
       })}
       disabled={disabled}
@@ -95,7 +104,15 @@ function ButtonBase({
           {icon}
         </span>
       )}
-      {children}
+      <span {...buttonBem({ element: "label" })}>{children}</span>
+      {loading && (
+        <CircularProgress
+          {...buttonBem({ element: "progress" })}
+          label="Loading"
+          track={false}
+          aria-hidden="true"
+        />
+      )}
     </button>
   );
 }
@@ -110,6 +127,7 @@ function ExternalLinkButtonBase({
   disabled,
   href,
   icon,
+  loading = false,
   onAuxClick,
   onBlur,
   onClick,
@@ -123,7 +141,7 @@ function ExternalLinkButtonBase({
   ...linkProps
 }: ExternalLinkButtonOptions) {
   const { size, groupPressed } = useButtonGroupItem(sizeProp, linkProps.id);
-  const isDisabled = disabled || ariaDisabled === true || ariaDisabled === "true";
+  const isDisabled = disabled || ariaDisabled === true || ariaDisabled === "true" || loading;
   const { handlers, ripple } = useRipple<HTMLAnchorElement>({
     disabled: isDisabled,
     onBlur,
@@ -147,9 +165,15 @@ function ExternalLinkButtonBase({
       {...linkProps}
       {...handlers}
       {...buttonBem({
-        modifiers: [`color-${color}`, `size-${size}`, ...(groupPressed ? ["group-pressed"] : [])],
+        modifiers: [
+          `color-${color}`,
+          `size-${size}`,
+          ...(groupPressed ? ["group-pressed"] : []),
+          ...(loading ? ["loading"] : []),
+        ],
         extra: className ?? "",
       })}
+      aria-busy={loading || linkProps["aria-busy"]}
       aria-disabled={isDisabled || ariaDisabled}
       href={isDisabled ? undefined : href}
       onAuxClick={isDisabled ? handleClick : onAuxClick}
@@ -163,7 +187,15 @@ function ExternalLinkButtonBase({
           {icon}
         </span>
       )}
-      {children}
+      <span {...buttonBem({ element: "label" })}>{children}</span>
+      {loading && (
+        <CircularProgress
+          {...buttonBem({ element: "progress" })}
+          label="Loading"
+          track={false}
+          aria-hidden="true"
+        />
+      )}
     </a>
   );
 }

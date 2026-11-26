@@ -1,0 +1,140 @@
+/*
+ * Adapted from EskiMojo14/eskimojo, revision 20f7ad2d1bebd7495eb4025840b34aaf70a2272d.
+ * Copyright (c) 2026 eskimojo. Licensed under MIT; see ../LICENSE.
+ */
+@property --linear-progress-start {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 0%;
+}
+
+@property --linear-progress-end {
+  syntax: "<length-percentage>";
+  inherits: true;
+  initial-value: 0%;
+}
+
+.linear-progress {
+  --linear-progress-travel-duration: 1800ms;
+
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  min-inline-size: 0;
+  block-size: var(--linear-progress-thickness, 4px);
+  color: var(--md-sys-color-primary);
+
+  &--indeterminate .linear-progress__visual {
+    --linear-progress-start: 25%;
+
+    animation: linear-progress-travel var(--linear-progress-travel-duration)
+      var(--md-sys-motion-easing-legacy) infinite;
+  }
+
+  &--determinate .linear-progress__visual {
+    transition: --linear-progress-end var(--md-sys-motion-spring-default-effects-duration)
+      var(--md-sys-motion-spring-default-effects);
+  }
+
+  &__semantics {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  &__visual {
+    --linear-progress-start: 0%;
+    --linear-progress-end: clamp(4px, var(--linear-progress-value, 65%), 100%);
+
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: var(--md-sys-shape-full);
+  }
+
+  &__track,
+  &__indicator,
+  &__stop {
+    position: absolute;
+    inset-block: 0;
+    border-radius: var(--md-sys-shape-full);
+  }
+
+  &__track {
+    background-color: var(--md-sys-color-secondary-container);
+
+    &--leading {
+      inset-inline-start: 0;
+      inline-size: max(0px, calc(var(--linear-progress-start) - 4px));
+    }
+
+    &--trailing {
+      inset-inline-start: min(100%, calc(var(--linear-progress-end) + 4px));
+      inset-inline-end: 0;
+    }
+  }
+
+  &__indicator {
+    inset-inline-start: var(--linear-progress-start);
+    inline-size: max(0%, calc(var(--linear-progress-end) - var(--linear-progress-start)));
+    background-color: currentColor;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  &__stop {
+    inset-block: 50% auto;
+    inset-inline-end: 0;
+    inline-size: 4px;
+    block-size: 4px;
+    translate: 0 -50%;
+    background-color: currentColor;
+  }
+}
+
+.linear-progress:has(progress[value="0"]) .linear-progress__track--trailing {
+  inset-inline-start: 0;
+}
+
+@keyframes linear-progress-travel {
+  0% {
+    --linear-progress-start: 0%;
+    --linear-progress-end: 0%;
+  }
+
+  50% {
+    --linear-progress-start: 20%;
+    --linear-progress-end: 75%;
+  }
+
+  100% {
+    --linear-progress-start: 100%;
+    --linear-progress-end: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .linear-progress {
+    --linear-progress-travel-duration: 10s;
+
+    &--determinate .linear-progress__visual {
+      transition: none;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .linear-progress {
+    color: Highlight;
+    forced-color-adjust: none;
+
+    &__track {
+      background-color: GrayText;
+    }
+  }
+}

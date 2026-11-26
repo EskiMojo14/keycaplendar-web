@@ -29,6 +29,7 @@ const meta = preview.meta({
   },
   argTypes: {
     color: { control: "select", options: colors },
+    loading: { control: "boolean" },
     icon: { control: false },
     selected: { control: "boolean" },
     shape: { control: "select", options: shapes },
@@ -54,9 +55,21 @@ export const WithTooltip = Default.extend({
   args: { tooltip: "Add to favorites" },
 });
 
+export const Loading = Default.extend({
+  args: { loading: true },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Replaces the decorative icon visually with a centered, trackless circular indicator in the same color and icon-token size, clamped to fit compact-density containers. The accessible name, button dimensions, focus, and selection remain unchanged. Loading blocks activation and ripples without applying disabled colors.",
+      },
+    },
+  },
+});
+
 export const Links = Default.extend({
-  parameters: { controls: { include: ["color", "disabled", "shape", "size", "width"] } },
-  render: ({ color, disabled, shape, size, width }) => (
+  parameters: { controls: { include: ["color", "disabled", "loading", "shape", "size", "width"] } },
+  render: ({ color, disabled, loading, shape, size, width }) => (
     <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
       <ExternalLinkIconButton
         href="https://m3.material.io/"
@@ -67,6 +80,7 @@ export const Links = Default.extend({
         tooltip="Material Design documentation"
         color={color}
         disabled={disabled}
+        loading={loading}
         shape={shape}
         size={size}
         width={width}
@@ -78,6 +92,7 @@ export const Links = Default.extend({
         tooltip="Return to the calendar"
         color={color}
         disabled={disabled}
+        loading={loading}
         shape={shape}
         size={size}
         width={width}

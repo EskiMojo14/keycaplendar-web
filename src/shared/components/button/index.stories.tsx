@@ -44,6 +44,7 @@ const meta = preview.meta({
   },
   argTypes: {
     color: { control: "select", options: colors },
+    loading: { control: "boolean" },
     selected: { control: "boolean" },
     size: { control: "select", options: sizes },
   },
@@ -101,8 +102,20 @@ export const WithTooltip = meta.story({
   args: { children: "Save locally", tooltip: "Preferences stay in this browser" },
 });
 
+export const Loading = meta.story({
+  args: { children: "Save changes", loading: true },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A centered, trackless circular indicator inherits the label color. The label and optional icon keep their layout space and accessible name. Loading sets aria-busy and aria-disabled, suppresses activation and ripples, and preserves focus and active colors. Toggle loading in Controls to compare states.",
+      },
+    },
+  },
+});
+
 export const Links = meta.story({
-  render: ({ color, disabled, size }) => (
+  render: ({ color, disabled, loading, size }) => (
     <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 24 }}>
       <ExternalLinkButton
         href="https://m3.material.io/"
@@ -110,19 +123,20 @@ export const Links = meta.story({
         rel="noreferrer"
         color={color}
         disabled={disabled}
+        loading={loading}
         size={size}
         icon={<MdSymbol>open_in_new</MdSymbol>}
         tooltip="Material Design documentation (opens in a new tab)"
       >
         Material Design
       </ExternalLinkButton>
-      <InternalLinkButton to="/" color={color} disabled={disabled} size={size}>
+      <InternalLinkButton to="/" color={color} disabled={disabled} loading={loading} size={size}>
         Home
       </InternalLinkButton>
     </div>
   ),
   parameters: {
-    controls: { include: ["color", "disabled", "size"] },
+    controls: { include: ["color", "disabled", "loading", "size"] },
     docs: {
       description: {
         story:

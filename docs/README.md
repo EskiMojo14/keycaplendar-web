@@ -9,6 +9,8 @@ verified project decisions.
   controls, and layout-independent 48x48px hit targets.
 - [Elevation](elevation.md): MD3's six elevation levels, shared shadow tokens,
   component state mappings, and spring transitions.
+- [Progress and loading buttons](progress.md): Circular and linear MD3 progress,
+  accessible values, reduced motion, and loading states for native/link buttons.
 - [Tooltips](tooltips.md): Opt-in button hints, accessibility, MD3 styling,
   browser fallbacks, and upstream provenance.
 - [Link buttons](link-buttons.md): Native external anchors, typed internal

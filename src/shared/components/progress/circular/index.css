@@ -1,0 +1,174 @@
+/*
+ * Adapted from EskiMojo14/eskimojo, revision 20f7ad2d1bebd7495eb4025840b34aaf70a2272d.
+ * Copyright (c) 2026 eskimojo. Licensed under MIT; see ../LICENSE.
+ */
+@property --circular-progress-length {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 25;
+}
+
+.circular-progress {
+  --circular-progress-rotation-duration: 1568ms;
+  --circular-progress-sweep-duration: 1333ms;
+
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  inline-size: var(--circular-progress-size, 40px);
+  block-size: var(--circular-progress-size, 40px);
+  color: var(--md-sys-color-primary);
+  vertical-align: middle;
+
+  &--indeterminate .circular-progress__visual {
+    animation:
+      circular-progress-rotate var(--circular-progress-rotation-duration)
+        var(--md-sys-motion-easing-linear) infinite,
+      circular-progress-sweep var(--circular-progress-sweep-duration)
+        var(--md-sys-motion-easing-legacy) infinite;
+  }
+
+  &--determinate .circular-progress__visual {
+    transition: --circular-progress-length var(--md-sys-motion-spring-default-effects-duration)
+      var(--md-sys-motion-spring-default-effects);
+  }
+
+  &__semantics {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  &__visual {
+    --circular-progress-length: var(--circular-progress-value, 25);
+    /* Converts percentages to user units along the r=16 ring. */
+    --circular-progress-unit: calc(pi * 32 / 100);
+
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    direction: ltr;
+    fill: none;
+    stroke-width: 4;
+    stroke-linecap: round;
+    rotate: -90deg;
+  }
+
+  &__indicator {
+    stroke: currentColor;
+    stroke-dasharray: calc(var(--circular-progress-length) * var(--circular-progress-unit)) 200;
+  }
+
+  &__track {
+    stroke: var(--md-sys-color-secondary-container);
+    stroke-dasharray: max(
+        0,
+        calc((100 - var(--circular-progress-length) - 8) * var(--circular-progress-unit))
+      )
+      200;
+    stroke-dashoffset: calc(
+      -1 * (var(--circular-progress-length) + 4) * var(--circular-progress-unit)
+    );
+  }
+
+  &__cap {
+    display: none;
+    transform-origin: 20px 20px;
+    rotate: calc(var(--circular-progress-cap-position) * 3.6deg);
+
+    &--indicator-start {
+      --circular-progress-cap-position: 0;
+    }
+
+    &--indicator-end {
+      --circular-progress-cap-position: var(--circular-progress-length);
+    }
+
+    /* Collapse a nearly complete track to one cap instead of crossing two caps. */
+    &--track-start {
+      --circular-progress-cap-position: min(var(--circular-progress-length) + 4, 96);
+    }
+
+    &--track-end {
+      --circular-progress-cap-position: 96;
+    }
+
+    &--indicator-start,
+    &--indicator-end {
+      fill: currentColor;
+    }
+
+    &--track-start,
+    &--track-end {
+      fill: var(--md-sys-color-secondary-container);
+    }
+  }
+}
+
+.circular-progress:has(progress[value="0"]) .circular-progress__track {
+  stroke-dasharray: none;
+}
+
+@supports (corner-shape: bevel) {
+  .circular-progress {
+    &__visual {
+      stroke-linecap: butt;
+    }
+
+    &__cap {
+      display: inline;
+    }
+  }
+}
+
+@keyframes circular-progress-rotate {
+  to {
+    rotate: 270deg;
+  }
+}
+
+@keyframes circular-progress-sweep {
+  0%,
+  100% {
+    --circular-progress-length: 10;
+  }
+
+  50% {
+    --circular-progress-length: 75;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .circular-progress {
+    --circular-progress-rotation-duration: 6s;
+
+    &--indeterminate .circular-progress__visual {
+      animation: circular-progress-rotate var(--circular-progress-rotation-duration)
+        var(--md-sys-motion-easing-linear) infinite;
+    }
+
+    &--determinate .circular-progress__visual {
+      transition: none;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .circular-progress {
+    color: Highlight;
+
+    &__track {
+      stroke: GrayText;
+    }
+
+    &__cap {
+      &--track-start,
+      &--track-end {
+        fill: GrayText;
+      }
+    }
+  }
+}

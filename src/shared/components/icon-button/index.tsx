@@ -4,6 +4,7 @@ import type { ComponentPropsWithRef, MouseEventHandler, ReactElement, ReactNode 
 import BEMHelper from "react-bem-helper";
 
 import { useButtonGroupItem } from "#/shared/components/button-group/context";
+import { CircularProgress } from "#/shared/components/progress";
 import { useRipple } from "#/shared/components/ripple";
 import { withTooltip } from "#/shared/components/tooltip";
 import type { TooltipProps } from "#/shared/components/tooltip";
@@ -27,6 +28,7 @@ type NativeIconButtonProps = Omit<
 interface IconButtonAppearance {
   color?: IconButtonColor;
   icon: ReactNode;
+  loading?: boolean;
   shape?: IconButtonShape;
   size?: IconButtonSize;
   width?: IconButtonWidth;
@@ -57,6 +59,7 @@ function IconButtonBase({
   color = "filled",
   disabled,
   icon,
+  loading = false,
   onBlur,
   onClick,
   onKeyDown,
@@ -73,7 +76,7 @@ function IconButtonBase({
 }: IconButtonBaseProps) {
   const { size, groupPressed } = useButtonGroupItem(sizeProp, buttonProps.id);
   const { handlers, ripple } = useRipple<HTMLButtonElement>({
-    disabled,
+    disabled: disabled || loading,
     "aria-disabled": ariaDisabled,
     onBlur,
     onKeyDown,
@@ -83,7 +86,7 @@ function IconButtonBase({
   });
   const ariaDisabledState = ariaDisabled === true || ariaDisabled === "true";
   const handleClick: MouseEventHandler<HTMLButtonElement> = (event) => {
-    if (disabled || ariaDisabledState) {
+    if (disabled || ariaDisabledState || loading) {
       event.preventDefault();
       event.stopPropagation();
 
@@ -97,7 +100,8 @@ function IconButtonBase({
     <button
       {...buttonProps}
       {...handlers}
-      aria-disabled={ariaDisabled}
+      aria-busy={loading || buttonProps["aria-busy"]}
+      aria-disabled={loading || ariaDisabled}
       aria-pressed={selected}
       {...iconButtonBem({
         modifiers: [
@@ -106,6 +110,7 @@ function IconButtonBase({
           `size-${size}`,
           `width-${width}`,
           ...(groupPressed ? ["group-pressed"] : []),
+          ...(loading ? ["loading"] : []),
         ],
         extra: className ?? "",
       })}
@@ -118,6 +123,14 @@ function IconButtonBase({
       <span {...iconButtonBem({ element: "icon" })} aria-hidden="true">
         {icon}
       </span>
+      {loading && (
+        <CircularProgress
+          {...iconButtonBem({ element: "progress" })}
+          label="Loading"
+          track={false}
+          aria-hidden="true"
+        />
+      )}
     </button>
   );
 }
@@ -131,6 +144,7 @@ function ExternalLinkIconButtonBase({
   disabled,
   href,
   icon,
+  loading = false,
   onAuxClick,
   onBlur,
   onClick,
@@ -146,7 +160,7 @@ function ExternalLinkIconButtonBase({
   ...linkProps
 }: ExternalLinkIconButtonBaseProps) {
   const { size, groupPressed } = useButtonGroupItem(sizeProp, linkProps.id);
-  const isDisabled = disabled || ariaDisabled === true || ariaDisabled === "true";
+  const isDisabled = disabled || ariaDisabled === true || ariaDisabled === "true" || loading;
   const { handlers, ripple } = useRipple<HTMLAnchorElement>({
     disabled: isDisabled,
     onBlur,
@@ -176,9 +190,11 @@ function ExternalLinkIconButtonBase({
           `size-${size}`,
           `width-${width}`,
           ...(groupPressed ? ["group-pressed"] : []),
+          ...(loading ? ["loading"] : []),
         ],
         extra: className ?? "",
       })}
+      aria-busy={loading || linkProps["aria-busy"]}
       aria-disabled={isDisabled || ariaDisabled}
       href={isDisabled ? undefined : href}
       onAuxClick={isDisabled ? handleClick : onAuxClick}
@@ -190,6 +206,14 @@ function ExternalLinkIconButtonBase({
       <span {...iconButtonBem({ element: "icon" })} aria-hidden="true">
         {icon}
       </span>
+      {loading && (
+        <CircularProgress
+          {...iconButtonBem({ element: "progress" })}
+          label="Loading"
+          track={false}
+          aria-hidden="true"
+        />
+      )}
     </a>
   );
 }
