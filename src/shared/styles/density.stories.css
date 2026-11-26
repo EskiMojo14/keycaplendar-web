@@ -1,0 +1,48 @@
+.density-sheet {
+  min-block-size: 100vh;
+  padding: 1.5rem;
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  font: var(--md-sys-typescale-body-medium);
+  letter-spacing: var(--md-sys-typescale-body-medium-letter-spacing);
+}
+
+.density-heading {
+  margin: 0;
+  font: var(--md-sys-typescale-headline-medium);
+  letter-spacing: var(--md-sys-typescale-headline-medium-letter-spacing);
+}
+
+.density-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+}
+
+.density-card {
+  min-inline-size: 0;
+  padding: 1rem;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-medium);
+  background: var(--md-sys-color-surface-container-lowest);
+}
+
+.density-card h2 {
+  margin: 0;
+  font: var(--md-sys-typescale-title-medium);
+  letter-spacing: var(--md-sys-typescale-title-medium-letter-spacing);
+}
+
+.density-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.density-list li {
+  display: flex;
+  align-items: center;
+  min-block-size: calc(64px + var(--md-density-px));
+  padding: 0.5rem 1rem;
+  border-block-end: 1px solid var(--md-sys-color-outline-variant);
+}

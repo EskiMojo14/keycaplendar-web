@@ -1,9 +1,10 @@
 @import "normalize.css";
 
+@import "./density.css";
+@import "./motion/index.css";
 @import "./shape.css";
 @import "./theme.css";
 @import "./typography.css";
-@import "./motion/index.css";
 
 *,
 *:before,

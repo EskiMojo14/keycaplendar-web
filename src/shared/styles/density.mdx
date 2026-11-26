@@ -1,0 +1,70 @@
+import { Meta, Canvas } from "@storybook/addon-docs/blocks";
+import * as DensityStories from "./density.stories";
+
+<Meta of={DensityStories} />
+
+# Density
+
+Density changes how much content fits in a space by adjusting component spacing
+and dimensions. Use it where seeing or comparing more information helps, rather
+than making every interface smaller. This summary follows
+[Material 3 density guidance](https://m3.material.io/foundations/layout/grids-spacing/density).
+Reviewed November 2026.
+
+## Density scale
+
+Material starts at **0** for a component's default density. Negative steps
+increase density by reducing space; a step commonly reduces vertical padding or
+component height by 4dp. Component specifications can impose their own limits:
+do not assume every component can use every density level.
+
+The project exposes these presets through an inheritable numeric `--md-density`
+and an offset, `--md-density-px`:
+
+| `data-density` | Scale | Offset | Effect        |
+| -------------- | ----- | ------ | ------------- |
+| `small`        | -2    | -8px   | More compact  |
+| `medium`       | 0     | 0px    | Default       |
+| `large`        | 2     | +8px   | More spacious |
+
+The positive and named presets are this project's choices, not a claim that
+Material defines these names. The offset is an adjustment, not a complete
+component size. Setting a preset alone does not resize anything: each component
+must choose how to apply the offset and its own safe minimum.
+
+```css
+.example-row {
+  min-block-size: calc(64px + var(--md-density-px));
+}
+```
+
+```html
+<div data-density="small">...</div>
+```
+
+Presets can be nested: the nearest `data-density` boundary determines the
+offset for its descendants. When setting `--md-density` directly on a custom
+scope instead of using a preset, also redeclare
+`--md-density-px: calc(var(--md-density) * 4px)` on that scope. Custom
+properties resolve their dependencies before they are inherited.
+
+## Keep content and controls usable
+
+Material recommends targets of at least **48 by 48 CSS pixels**, including
+when the visible icon is smaller. Avoid applying density by default when it
+would shrink interaction targets below that size. Keep density controls
+themselves at least that large, and offer denser layouts as a deliberate choice
+where appropriate. The sample rows below are non-interactive; their size is not
+a prescription for buttons or other controls.
+
+Allow text to wrap and components to grow when text is enlarged. Do not reduce
+font size, clip content, or rely on fixed heights merely to achieve a denser
+layout. Test touch, keyboard access, and text resizing in the actual component.
+
+## Scale
+
+<Canvas of={DensityStories.Scale} />
+
+### Source
+
+- [Material 3: density, component scaling, and interaction targets](https://m3.material.io/foundations/layout/grids-spacing/density)

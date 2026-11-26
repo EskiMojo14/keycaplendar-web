@@ -1,0 +1,27 @@
+@property --md-density {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+:root {
+  --md-density: 0;
+}
+
+/* Resolve the offset at each density boundary, not just at the root. */
+:root,
+[data-density] {
+  --md-density-px: calc(var(--md-density) * 4px);
+}
+
+[data-density="small"] {
+  --md-density: -2;
+}
+
+[data-density="medium"] {
+  --md-density: 0;
+}
+
+[data-density="large"] {
+  --md-density: 2;
+}
