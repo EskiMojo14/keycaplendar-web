@@ -167,7 +167,8 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         </NavigationRailLayout>
         <TanStackDevtools
           config={{
-            position: "bottom-right",
+            position: "bottom-left",
+            hideUntilHover: true,
           }}
           plugins={[
             {
