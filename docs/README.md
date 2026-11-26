@@ -23,3 +23,6 @@ verified project decisions.
   caller-controlled selection, width/shape motion, and keyboard navigation.
 - [Chips](chips.md): Separate MD3 chip families, controlled selection, removal
   actions, native links, keyboard access, hit-target spacing, and API migration.
+- [Cards](cards.md): MD3 surface variants and a custom tonal fill, composable
+  content, native whole-card actions, independent controls, state elevation, and
+  accessibility.

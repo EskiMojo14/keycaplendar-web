@@ -38,9 +38,11 @@ application JavaScript.
 }
 ```
 
-Elevated buttons and chips rest at level 1. Rich tooltips and elevated chip
-hover use level 2; selected flat filter chip hover uses level 1.
-Disabled controls use level 0.
+Elevated buttons, chips, and cards rest at level 1. Rich tooltips, elevated chip
+hover, and elevated card hover use level 2; selected flat filter chip hover
+and filled/outlined card hover use level 1.
+Disabled buttons and chips use level 0. Elevated cards retain level 1 when
+their primary action is disabled, following the MD3 card tokens.
 Keep the transition on the component's base rule so disabling and re-enabling
 both animate, using the existing effects spring tokens.
 

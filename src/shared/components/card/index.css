@@ -1,0 +1,243 @@
+.card {
+  --card-container-color: var(--md-sys-color-surface-container-highest);
+  --card-disabled-container-color: color-mix(
+    in srgb,
+    var(--md-sys-color-surface-variant) 38%,
+    var(--card-container-color)
+  );
+  --card-elevation: var(--md-sys-elevation-shadow-level0);
+  --card-hover-elevation: var(--md-sys-elevation-shadow-level1);
+  --card-dragged-elevation: var(--md-sys-elevation-shadow-level3);
+  --card-outline-color: transparent;
+  --card-supporting-color: var(--md-sys-color-on-surface-variant);
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-inline-size: 0;
+  padding: 16px;
+  overflow: clip;
+  border-radius: var(--md-sys-shape-medium);
+  background-color: var(--card-container-color);
+  box-shadow: var(--card-elevation);
+  color: var(--md-sys-color-on-surface);
+  font: var(--md-sys-typescale-body-medium);
+  letter-spacing: var(--md-sys-typescale-body-medium-letter-spacing);
+  overflow-wrap: anywhere;
+  transition:
+    background-color var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects),
+    box-shadow var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects),
+    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+
+  &::before,
+  &::after {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    content: "";
+    pointer-events: none;
+  }
+
+  &::before {
+    /* Feedback must paint above opaque media. */
+    z-index: 1;
+    background-color: currentColor;
+    opacity: var(--card-state-layer-opacity, 0);
+    transition: opacity var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects);
+  }
+
+  /* An inset outline keeps every variant's content box the same size. */
+  &::after {
+    z-index: 2;
+    border: 1px solid var(--card-outline-color);
+    transition: border-color var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects);
+  }
+
+  &--elevated {
+    --card-container-color: var(--md-sys-color-surface-container-low);
+    --card-disabled-container-color: var(--md-sys-color-surface);
+    --card-elevation: var(--md-sys-elevation-shadow-level1);
+    --card-hover-elevation: var(--md-sys-elevation-shadow-level2);
+    --card-dragged-elevation: var(--md-sys-elevation-shadow-level4);
+  }
+
+  &--outlined {
+    --card-container-color: var(--md-sys-color-surface);
+    --card-disabled-container-color: var(--md-sys-color-surface);
+    --card-outline-color: var(--md-sys-color-outline-variant);
+  }
+
+  &--tonal {
+    --card-container-color: var(--md-sys-color-primary-container);
+    --card-disabled-container-color: var(--md-sys-color-surface-container-highest);
+    --card-supporting-color: var(--md-sys-color-on-primary-container);
+
+    color: var(--md-sys-color-on-primary-container);
+
+    /* Neutral feedback preserves text contrast as accent-container tones change. */
+    &::before,
+    .card__action > .ripple {
+      color: var(--md-sys-color-on-surface);
+    }
+  }
+
+  &:has(.card__action) {
+    min-inline-size: 48px;
+    min-block-size: 48px;
+  }
+
+  /* Only individual controls rise above the primary action, never whole content regions. */
+  &:has(.card__action)
+    :where(a, button, input, select, textarea, summary, [tabindex]):not(.card__action) {
+    position: relative;
+    z-index: 1;
+  }
+
+  @media (hover: hover) {
+    &:where(:has(.card__action:not(:disabled, [aria-disabled="true"]):hover)) {
+      --card-state-layer-opacity: var(--md-sys-state-hover-state-layer-opacity);
+
+      box-shadow: var(--card-hover-elevation);
+    }
+  }
+
+  &:where(:has(.card__action:not(:disabled):focus-visible)) {
+    --card-state-layer-opacity: var(--md-sys-state-focus-state-layer-opacity);
+
+    outline: 2px solid var(--md-sys-color-secondary);
+    outline-offset: 3px;
+    box-shadow: var(--card-elevation);
+  }
+
+  &--outlined:where(:has(.card__action:not(:disabled):focus-visible)) {
+    --card-outline-color: var(--md-sys-color-on-surface);
+  }
+
+  &:where(:has(.card__action:not(:disabled, [aria-disabled="true"]):active)) {
+    --card-state-layer-opacity: var(--md-sys-state-pressed-state-layer-opacity);
+
+    box-shadow: var(--card-elevation);
+  }
+
+  &:has(.card__action > .ripple[data-active])::before {
+    opacity: 0;
+    transition: none;
+  }
+
+  &--dragged {
+    --card-state-layer-opacity: var(--md-sys-state-dragged-state-layer-opacity);
+
+    box-shadow: var(--card-dragged-elevation);
+  }
+
+  &:where(:has(.card__action:is(:disabled, [aria-disabled="true"]))) {
+    --card-state-layer-opacity: 0;
+    --card-supporting-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+
+    background-color: var(--card-disabled-container-color);
+    box-shadow: var(--card-elevation);
+    color: var(--card-supporting-color);
+  }
+
+  &--outlined:where(:has(.card__action:is(:disabled, [aria-disabled="true"]))) {
+    --card-outline-color: color-mix(in srgb, var(--md-sys-color-outline) 12%, transparent);
+  }
+
+  > :where(h1, h2, h3, h4, h5, h6, hgroup, header, p, ul, dl, footer) {
+    margin: 0;
+  }
+
+  > :where(h1, h2, h3, h4, h5, h6),
+  > :where(hgroup, header) > :where(h1, h2, h3, h4, h5, h6) {
+    margin: 0;
+    font: var(--md-sys-typescale-title-large);
+    letter-spacing: var(--md-sys-typescale-title-large-letter-spacing);
+  }
+
+  > p,
+  > :where(hgroup, header) > p {
+    margin: 0;
+    color: var(--card-supporting-color);
+    transition: color var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects);
+  }
+
+  > :where(img, picture, video, svg):first-child {
+    display: block;
+    flex: none;
+    inline-size: calc(100% + 32px);
+    max-inline-size: none;
+    block-size: auto;
+    margin-block: -16px 8px;
+    margin-inline: -16px;
+  }
+
+  > picture:first-child > img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  > footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    padding-block-start: 8px;
+  }
+
+  &__action {
+    position: static;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: inherit;
+    text-decoration: none;
+    cursor: pointer;
+
+    > .ripple {
+      z-index: 1;
+    }
+
+    &::after {
+      position: absolute;
+      inset: 0;
+      content: "";
+    }
+
+    &:focus-visible {
+      outline: none;
+    }
+
+    &:is(:disabled, [aria-disabled="true"]) {
+      cursor: not-allowed;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .card {
+    --card-outline-color: CanvasText;
+
+    &:where(:has(.card__action:focus-visible)) {
+      outline-color: Highlight;
+    }
+
+    &:where(:has(.card__action:is(:disabled, [aria-disabled="true"]))) {
+      --card-outline-color: GrayText;
+      --card-supporting-color: GrayText;
+
+      color: GrayText;
+    }
+  }
+}

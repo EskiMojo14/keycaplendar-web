@@ -1,0 +1,172 @@
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  RouterProvider,
+} from "@tanstack/react-router";
+import type { MouseEventHandler, SubmitEventHandler } from "react";
+import { beforeEach, expect, test, vi } from "vite-plus/test";
+import { page, userEvent } from "vite-plus/test/browser";
+
+import { Button } from "#/shared/components/button";
+
+import { Card, CardAction, ExternalLinkCardAction, InternalLinkCardAction } from "./index";
+
+let container: HTMLDivElement;
+
+beforeEach(() => {
+  container = document.createElement("div");
+  container.style.padding = "32px";
+  document.body.append(container);
+});
+
+test("content cards preserve headings and independent controls without an extra tab stop", async () => {
+  const save = vi.fn<() => void>();
+  const dismiss = vi.fn<() => void>();
+  await page.render(
+    <Card aria-labelledby="plan-title">
+      <h2 id="plan-title">Weekend plan</h2>
+      <p>Walk by the river.</p>
+      <footer>
+        <Button onClick={dismiss}>Dismiss plan</Button>
+        <Button onClick={save}>Save plan</Button>
+      </footer>
+    </Card>,
+    { container },
+  );
+  await expect.element(page.getByRole("article", { name: "Weekend plan" })).toBeVisible();
+  await expect.element(page.getByRole("heading", { name: "Weekend plan" })).toBeVisible();
+  await userEvent.tab();
+  await expect.element(page.getByRole("button", { name: "Dismiss plan" })).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  expect(dismiss).toHaveBeenCalledOnce();
+  expect(save).not.toHaveBeenCalled();
+  await userEvent.tab();
+  await userEvent.keyboard(" ");
+  expect(save).toHaveBeenCalledOnce();
+});
+
+test("the primary action covers card content, keeps a concise name, and uses native button keys", async () => {
+  const activate = vi.fn<() => void>();
+  const submit = vi.fn<SubmitEventHandler<HTMLFormElement>>((event) => event.preventDefault());
+  await page.render(
+    <form onSubmit={submit}>
+      <Card variant="tonal">
+        <svg role="img" aria-label="River path" viewBox="0 0 320 180">
+          <path fill="currentColor" d="M0 0H320V180H0Z" />
+        </svg>
+        <h2>
+          <CardAction onClick={activate}>Open weekend plan</CardAction>
+        </h2>
+        <p>Walk by the river.</p>
+      </Card>
+    </form>,
+    { container },
+  );
+  const action = page.getByRole("button", { name: "Open weekend plan", exact: true });
+  await expect.element(page.getByRole("heading", { name: "Open weekend plan" })).toBeVisible();
+  await page.getByRole("img", { name: "River path" }).click({ force: true });
+  expect(activate).toHaveBeenCalledOnce();
+  await page.getByText("Walk by the river.").click({ force: true });
+  expect(activate).toHaveBeenCalledTimes(2);
+  await expect.element(action).toHaveFocus();
+  await userEvent.keyboard("{Enter} ");
+  expect(activate).toHaveBeenCalledTimes(4);
+  expect(submit).not.toHaveBeenCalled();
+});
+
+test("disabled primary actions block pointer and keyboard activation and can be re-enabled", async () => {
+  const activate = vi.fn<() => void>();
+  const result = await page.render(
+    <Card variant="tonal">
+      <h2>
+        <CardAction aria-disabled onClick={activate}>
+          Open plan
+        </CardAction>
+      </h2>
+      <p>Plan details.</p>
+    </Card>,
+    { container },
+  );
+  const action = page.getByRole("button", { name: "Open plan" });
+  await userEvent.tab();
+  await expect.element(action).toHaveFocus();
+  await userEvent.keyboard("{Enter} ");
+  await action.click({ force: true });
+  expect(activate).not.toHaveBeenCalled();
+  await result.rerender(
+    <Card variant="tonal">
+      <h2>
+        <CardAction onClick={activate}>Open plan</CardAction>
+      </h2>
+      <p>Plan details.</p>
+    </Card>,
+  );
+  await expect.element(action).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  expect(activate).toHaveBeenCalledOnce();
+});
+
+test("card links retain native link behavior and disabled links cannot navigate", async () => {
+  const activate = vi.fn<MouseEventHandler<HTMLAnchorElement>>((event) => event.preventDefault());
+  const result = await page.render(
+    <Card>
+      <h2>
+        <ExternalLinkCardAction href="https://example.com/plan" onClick={activate}>
+          Read plan
+        </ExternalLinkCardAction>
+      </h2>
+    </Card>,
+    { container },
+  );
+  const link = page.getByRole("link", { name: "Read plan" });
+  await expect.element(link).toHaveAttribute("href", "https://example.com/plan");
+  await userEvent.tab();
+  await userEvent.keyboard(" ");
+  expect(activate).not.toHaveBeenCalled();
+  await userEvent.keyboard("{Enter}");
+  expect(activate).toHaveBeenCalledOnce();
+  await result.rerender(
+    <Card>
+      <h2>
+        <ExternalLinkCardAction
+          href="https://example.com/plan"
+          aria-disabled
+          onClick={activate}
+          onAuxClick={activate}
+        >
+          Read plan
+        </ExternalLinkCardAction>
+      </h2>
+    </Card>,
+  );
+  await expect.element(link).not.toHaveAttribute("href");
+  await expect.element(link).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  await link.click({ force: true });
+  await link.click({ button: "middle", force: true });
+  expect(activate).toHaveBeenCalledOnce();
+});
+
+test("internal card links navigate using the real router", async () => {
+  const rootRoute = createRootRoute({
+    component: () => (
+      <Card>
+        <h2>
+          <InternalLinkCardAction to="/" hash="plan">
+            Open calendar plan
+          </InternalLinkCardAction>
+        </h2>
+      </Card>
+    ),
+  });
+  const indexRoute = createRoute({ getParentRoute: () => rootRoute, path: "/" });
+  const routeTree = rootRoute.addChildren([indexRoute]);
+  const history = createMemoryHistory({ initialEntries: ["/"] });
+  const router = createRouter({ routeTree, history });
+  await router.load();
+  await page.render(<RouterProvider router={router} />, { container });
+  await page.getByRole("link", { name: "Open calendar plan" }).click();
+  await expect.poll(() => router.state.location.hash).toBe("plan");
+});
