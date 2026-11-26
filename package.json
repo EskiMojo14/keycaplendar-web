@@ -22,6 +22,7 @@
     "prepare": "vp config"
   },
   "dependencies": {
+    "@kyralabs/m3e-shapes": "^1.8.0",
     "@oddbird/popover-polyfill": "^0.7.3",
     "@tanstack/react-devtools": "0.10.15",
     "@tanstack/react-query": "5.108.4",

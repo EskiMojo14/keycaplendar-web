@@ -18,6 +18,12 @@ or a non-positive/non-finite maximum throws a `RangeError` instead of displaying
 misleading progress. Change from indeterminate to determinate when a reliable
 completion value becomes available.
 
+For short, unknown waits of 200ms–5s, the separate
+[expressive loading indicator](loading-indicator.md) morphs through Material
+shapes. Progress indicators remain appropriate for longer tasks and for work
+that will become determinate. Don't transition the expressive loading indicator
+into determinate progress; start with indeterminate progress instead.
+
 Supply a meaningful `label`, such as the operation being tracked. The indicators
 are not focusable. Announce completion with an application-owned status message
 rather than moving focus to the indicator. For multiple related activities,

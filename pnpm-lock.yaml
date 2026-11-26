@@ -208,6 +208,9 @@ importers:
 
   .:
     dependencies:
+      '@kyralabs/m3e-shapes':
+        specifier: ^1.8.0
+        version: 1.8.0
       '@oddbird/popover-polyfill':
         specifier: ^0.7.3
         version: 0.7.3
@@ -994,6 +997,9 @@ packages:
     resolution: {integrity: sha512-jRVXr+zsVHxzDXRoh+CDeXzvCsFJ6uiHhqqNQ26Cw9ZsZ3D6nqPUBt1gGVtj2ZPmRL3a9Uk1v8D1aJ8/I12Dow==}
     peerDependencies:
       solid-js: ^1.8.8
+
+  '@kyralabs/m3e-shapes@1.8.0':
+    resolution: {integrity: sha512-4MI268JK/A1gat0ujv5BpPNV9qpEj9myJOrb+ysEBFx3uHaHcZLOTBeU+LI2UpIub9vl+E4Eh5RUWMrxzOy54g==}
 
   '@mapbox/node-pre-gyp@2.0.3':
     resolution: {integrity: sha512-uwPAhccfFJlsfCxMYTwOdVfOz3xqyj8xYL3zJj8f0pb30tLohnnFPhLuqp4/qoEz8sNxe4SESZedcBojRefIzg==}
@@ -6433,6 +6439,8 @@ snapshots:
       '@solid-primitives/refs': 1.1.4(solid-js@1.9.20)
       '@solid-primitives/utils': 6.4.1(solid-js@1.9.20)
       solid-js: 1.9.20
+
+  '@kyralabs/m3e-shapes@1.8.0': {}
 
   '@mapbox/node-pre-gyp@2.0.3(supports-color@7.2.0)':
     dependencies:

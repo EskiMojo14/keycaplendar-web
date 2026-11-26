@@ -11,6 +11,8 @@ verified project decisions.
   component state mappings, and spring transitions.
 - [Progress and loading buttons](progress.md): Circular and linear MD3 progress,
   accessible values, reduced motion, and loading states for native/link buttons.
+- [Loading indicator](loading-indicator.md): MD3 Expressive's seven morphing
+  shapes, contained styling, spring motion, and short-wait guidance.
 - [Tooltips](tooltips.md): Opt-in button hints, accessibility, MD3 styling,
   browser fallbacks, and upstream provenance.
 - [Link buttons](link-buttons.md): Native external anchors, typed internal
