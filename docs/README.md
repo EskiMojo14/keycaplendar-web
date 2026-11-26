@@ -28,6 +28,8 @@ verified project decisions.
 - [Cards](cards.md): MD3 surface variants and a custom tonal fill, composable
   content, native whole-card actions, independent controls, state elevation, and
   accessibility.
+- [Empty states](empty-states.md): Required icon/title slots, optional supporting
+  content/actions, responsive layout, and heading semantics.
 - [Responsive navigation](navigation.md): Native-link navigation rail and mobile
   bottom bar, responsive application layout, global route transitions, focus,
   and keyboard access.

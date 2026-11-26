@@ -1,0 +1,47 @@
+# Empty states
+
+`EmptyState` presents an empty collection, no-results message, or unavailable
+view. It follows the supplied centered Material layouts while using our theme
+and typography tokens. It has no background of its own.
+
+```tsx
+import { Button } from "#/shared/components/button";
+import { EmptyState } from "#/shared/components/empty-state";
+import { MdSymbol } from "#/shared/components/symbol";
+
+<EmptyState
+  icon={<MdSymbol>redeem</MdSymbol>}
+  title="Wishlist is empty"
+  supporting="Add items to keep track of your favorites."
+  action={
+    <Button color="outlined" onClick={openCatalog}>
+      Get started
+    </Button>
+  }
+/>;
+```
+
+`icon` and `title` are required React-node slots. `supporting` and `action` are
+optional; omitted or null slots do not reserve space. Titles accept inline
+content, supporting content can include paragraphs, and actions remain ordinary
+buttons or links with their own behavior. Use typed `InternalLinkButton` for
+application navigation.
+
+The icon occupies 48px and is decorative, hidden from assistive technology
+because the title conveys the state. Use `MdSymbol`, an SVG, or an image; do not
+put controls or essential information in this slot.
+
+The title is an `h2` by default. Set `headingLevel` from 1 to 6 to fit the document
+outline; do not pass another heading inside the title slot. Native div props,
+including `ref`, `className`, and `style`, apply to the root.
+
+Content grows naturally rather than using a fixed height. Supporting text is
+limited to 32ch, wraps in narrow containers, and sits 32px below the icon/title
+group, with 16px before the action. Title-large and body-medium font tokens always
+include their matching letter spacing. Theme colors inherit light, dark, and
+contrast settings.
+
+Render this only after deciding that the view is empty or unavailable, not in
+place of a loading indicator. The component does not fetch data, move focus,
+announce itself as a live region, or animate its entrance. Handle any asynchronous
+status announcements in the owning view.

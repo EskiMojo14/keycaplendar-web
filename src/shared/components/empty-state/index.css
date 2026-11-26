@@ -1,0 +1,78 @@
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: safe center;
+  gap: 32px;
+  min-inline-size: 0;
+  inline-size: 100%;
+  padding: 48px 24px;
+  color: var(--md-sys-color-on-surface);
+  font: var(--md-sys-typescale-body-medium);
+  letter-spacing: var(--md-sys-typescale-body-medium-letter-spacing);
+  text-align: center;
+  overflow-wrap: anywhere;
+
+  &__header,
+  &__body {
+    display: flex;
+    flex-direction: column;
+    align-items: safe center;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  &__icon {
+    --icon-size: 48;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    inline-size: 48px;
+    block-size: 48px;
+    color: var(--md-sys-color-on-surface-variant);
+
+    > :where(svg, img) {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: contain;
+    }
+  }
+
+  &__title {
+    max-inline-size: 100%;
+    margin: 0;
+    font: var(--md-sys-typescale-title-large);
+    letter-spacing: var(--md-sys-typescale-title-large-letter-spacing);
+  }
+
+  &__body {
+    gap: 16px;
+    inline-size: min(100%, 32ch);
+  }
+
+  &__supporting {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    color: var(--md-sys-color-on-surface-variant);
+
+    > :first-child {
+      margin-block-start: 0;
+    }
+
+    > :last-child {
+      margin-block-end: 0;
+    }
+  }
+
+  &__action {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+}
