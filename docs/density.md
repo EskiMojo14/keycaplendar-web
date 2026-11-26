@@ -14,7 +14,7 @@ Set `data-density` on the root or a container to apply an existing preset:
 
 ```html
 <section data-density="small">
-  <!-- Buttons and icon buttons use the denser container height. -->
+  <!-- Buttons, icon buttons and chips use the denser container height. -->
 </section>
 ```
 
@@ -26,10 +26,15 @@ existing roomier option.
 
 ## Hit targets
 
-Buttons and icon buttons retain at least 48x48px interactive targets at every
-preset. A centered, absolutely positioned `::after` pseudo-element expands
+Buttons, icon buttons and chips retain at least 48x48px interactive targets at every
+preset. An absolutely positioned `::after` pseudo-element expands
 the target without changing the visible container or reserving layout space.
 Ripples remain bounded to the visible container.
+
+Button and icon-button targets are centered. Chip targets are start-aligned;
+the separate close target grows outward
+instead of covering the primary action. See [Chips](chips.md) for spacing
+and the 24px minimum visible chip height.
 
 Callers must leave enough room for expanded targets so neighboring controls
 do not overlap. Avoid clipping ancestors that would cut off these targets.

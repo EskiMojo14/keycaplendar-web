@@ -13,3 +13,5 @@ verified project decisions.
   navigation, current-page styling, and disabled behavior.
 - [Button groups](button-groups.md): Standard and connected MD3 layouts,
   caller-controlled selection, width/shape motion, and keyboard navigation.
+- [Chips](chips.md): Separate MD3 chip families, controlled selection, removal
+  actions, native links, keyboard access, hit-target spacing, and API migration.

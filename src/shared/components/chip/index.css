@@ -1,0 +1,315 @@
+.chip {
+  --chip-container-height: max(24px, calc(32px + var(--md-density-px)));
+  --chip-outline-color: var(--md-sys-color-outline-variant);
+  --chip-icon-color: var(--md-sys-color-primary);
+  --chip-padding-start: 16px;
+  --chip-padding-end: 16px;
+
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  max-inline-size: 100%;
+  min-inline-size: 48px;
+  border-radius: var(--md-sys-shape-small);
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-label-large);
+  letter-spacing: var(--md-sys-typescale-label-large-letter-spacing);
+  vertical-align: middle;
+  transition:
+    background-color var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects),
+    box-shadow var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects),
+    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+
+  /* The outline must not change padding or move content when selection removes it. */
+  &::before {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    border: 1px solid var(--chip-outline-color);
+    border-radius: inherit;
+    content: "";
+    pointer-events: none;
+    transition: border-color var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects);
+  }
+
+  &--variant-assist {
+    color: var(--md-sys-color-on-surface);
+  }
+
+  &--variant-input {
+    --chip-padding-start: 12px;
+    --chip-padding-end: 12px;
+    --chip-icon-color: var(--md-sys-color-on-surface-variant);
+
+    &.chip--selected {
+      --chip-icon-color: var(--md-sys-color-primary);
+    }
+  }
+
+  &--elevated {
+    --chip-outline-color: transparent;
+
+    background: var(--md-sys-color-surface-container-low);
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 30%),
+      0 1px 3px 1px rgb(0 0 0 / 15%);
+  }
+
+  &--selected {
+    --chip-outline-color: transparent;
+    --chip-icon-color: var(--md-sys-color-on-secondary-container);
+
+    background: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+  }
+
+  &--with-icon {
+    --chip-padding-start: 8px;
+  }
+
+  &--with-avatar {
+    --chip-padding-start: 4px;
+  }
+
+  &--with-trailing-icon,
+  &--removable {
+    --chip-padding-end: 8px;
+  }
+
+  &--removable > .chip__action {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  @media (hover: hover) {
+    &:not(.chip--disabled):not(:has(> .chip__action:disabled)):has(> .chip__action:hover) {
+      &.chip--elevated {
+        box-shadow:
+          0 1px 2px rgb(0 0 0 / 30%),
+          0 2px 6px 2px rgb(0 0 0 / 15%);
+      }
+
+      &.chip--variant-filter.chip--selected:not(.chip--elevated) {
+        box-shadow:
+          0 1px 2px rgb(0 0 0 / 30%),
+          0 1px 3px 1px rgb(0 0 0 / 15%);
+      }
+    }
+  }
+
+  &:not(.chip--disabled):not(:has(> .chip__action:disabled)):has(
+      > .chip__action:is(:focus-visible, :active)
+    ) {
+    &.chip--elevated {
+      box-shadow:
+        0 1px 2px rgb(0 0 0 / 30%),
+        0 1px 3px 1px rgb(0 0 0 / 15%);
+    }
+
+    &.chip--variant-filter.chip--selected:not(.chip--elevated) {
+      box-shadow: none;
+    }
+  }
+
+  &:not(.chip--selected, .chip--elevated, .chip--disabled):not(:has(> .chip__action:disabled)):has(
+      > .chip__action:focus-visible
+    ) {
+    --chip-outline-color: var(--md-sys-color-on-surface-variant);
+
+    &.chip--variant-assist {
+      --chip-outline-color: var(--md-sys-color-on-surface);
+    }
+  }
+
+  &:is(.chip--disabled, :has(> .chip__action:disabled)) {
+    --chip-outline-color: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
+    --chip-icon-color: currentColor;
+
+    color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+    box-shadow: none;
+
+    &.chip--elevated,
+    &.chip--selected {
+      --chip-outline-color: transparent;
+
+      background: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
+    }
+
+    & .chip__avatar {
+      opacity: 0.38;
+    }
+  }
+
+  &__action,
+  &__remove {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: var(--chip-container-height);
+    padding-block: 0;
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-decoration: none;
+    cursor: pointer;
+
+    &::before {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      border-radius: inherit;
+      background: currentColor;
+      opacity: var(--chip-state-layer-opacity, 0);
+      content: "";
+      pointer-events: none;
+      transition: opacity var(--md-sys-motion-spring-fast-effects-duration)
+        var(--md-sys-motion-spring-fast-effects);
+    }
+
+    &::after {
+      position: absolute;
+      inset-block-start: 50%;
+      inset-inline-start: 0;
+      inline-size: max(100%, 48px);
+      block-size: max(100%, 48px);
+      translate: 0 -50%;
+      content: "";
+    }
+
+    &:has(> .ripple[data-active])::before {
+      opacity: 0;
+      transition: none;
+    }
+
+    @media (hover: hover) {
+      &:not(:disabled, [aria-disabled="true"]):hover {
+        --chip-state-layer-opacity: var(--md-sys-state-hover-state-layer-opacity);
+      }
+    }
+
+    &:focus-visible {
+      --chip-state-layer-opacity: var(--md-sys-state-focus-state-layer-opacity);
+
+      z-index: 3;
+      outline: 3px solid var(--md-sys-color-secondary);
+      outline-offset: 2px;
+    }
+
+    &:not(:disabled, [aria-disabled="true"]):active {
+      --chip-state-layer-opacity: var(--md-sys-state-pressed-state-layer-opacity);
+    }
+
+    &:is(:disabled, [aria-disabled="true"]) {
+      cursor: not-allowed;
+
+      &::before {
+        display: none;
+      }
+    }
+  }
+
+  &__action {
+    flex: 1 1 auto;
+    gap: 8px;
+    min-inline-size: 48px;
+    padding-inline: var(--chip-padding-start) var(--chip-padding-end);
+  }
+
+  &__remove {
+    flex: none;
+    padding-inline: 0 8px;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+
+    /* Grow outward only: a centered 48px target would cover the primary label. */
+    &::after {
+      inline-size: 48px;
+    }
+  }
+
+  &__icon {
+    --icon-size: 18;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    inline-size: 18px;
+    block-size: 18px;
+    color: var(--chip-icon-color);
+    font-size: 18px;
+
+    & > svg {
+      inline-size: 100%;
+      block-size: 100%;
+    }
+
+    &--trailing {
+      color: inherit;
+    }
+
+    &:has(> .chip__checkmark) {
+      overflow: clip;
+      transition: inline-size var(--md-sys-motion-spring-fast-spatial-duration)
+        var(--md-sys-motion-spring-fast-spatial);
+
+      .chip:not(.chip--selected) & {
+        /* The remaining 8px gap restores the 16px label-only start padding. */
+        inline-size: 0;
+      }
+    }
+  }
+
+  &__avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    inline-size: 24px;
+    block-size: 24px;
+    overflow: hidden;
+    border-radius: var(--md-sys-shape-full);
+    corner-shape: round;
+
+    & > img {
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &__label {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-align: start;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+@media (forced-colors: active) {
+  .chip {
+    --chip-outline-color: ButtonText;
+
+    &--selected {
+      --chip-outline-color: Highlight;
+
+      outline: 2px solid Highlight;
+    }
+
+    &:is(.chip--disabled, :has(> .chip__action:disabled)) {
+      --chip-outline-color: GrayText;
+
+      color: GrayText;
+    }
+  }
+}

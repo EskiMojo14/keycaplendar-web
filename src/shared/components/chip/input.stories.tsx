@@ -1,0 +1,148 @@
+import { useRef, useState } from "react";
+
+import { Button } from "#/shared/components/button";
+import preview from "#storybook/preview";
+
+import { ExternalLinkInputChip, InputChip, InternalLinkInputChip } from "./index";
+import type { InputChipProps } from "./index";
+
+import "./stories.css";
+
+type InputDemoProps = Pick<InputChipProps, "disabled">;
+
+function InputDemo({ disabled }: InputDemoProps) {
+  const [names, setNames] = useState(["Alex", "Sam", "Taylor"]);
+  const [selected, setSelected] = useState<string>();
+  const resetRef = useRef<HTMLButtonElement>(null);
+
+  return (
+    <div className="chip-story-demo">
+      <fieldset className="chip-story-set chip-story-set--removable" aria-label="Recipients">
+        {names.map((name) => (
+          <InputChip
+            key={name}
+            disabled={disabled}
+            selected={selected === name}
+            onClick={() => setSelected(selected === name ? undefined : name)}
+            avatar={<span className="chip-story-avatar">{name.charAt(0)}</span>}
+            tooltip={`${name} is invited to this event`}
+            onRemove={() => {
+              setNames(names.filter((item) => item !== name));
+              if (names.length === 1) resetRef.current?.focus();
+            }}
+            removeLabel={`Remove ${name}`}
+          >
+            {name}
+          </InputChip>
+        ))}
+      </fieldset>
+      <Button ref={resetRef} color="text" onClick={() => setNames(["Alex", "Sam", "Taylor"])}>
+        Reset recipients
+      </Button>
+    </div>
+  );
+}
+
+type LongLabelDemoProps = Pick<InputChipProps, "children" | "disabled">;
+
+function LongLabelDemo({ children, disabled }: LongLabelDemoProps) {
+  const [visible, setVisible] = useState(true);
+  const resetRef = useRef<HTMLButtonElement>(null);
+
+  return (
+    <div className="chip-story-demo chip-story-long-label">
+      {visible && (
+        <InputChip
+          disabled={disabled}
+          tooltip={typeof children === "string" ? children : undefined}
+          onRemove={() => {
+            setVisible(false);
+            resetRef.current?.focus();
+          }}
+          removeLabel="Remove long label"
+        >
+          {children}
+        </InputChip>
+      )}
+      <Button ref={resetRef} color="text" onClick={() => setVisible(true)}>
+        Reset chip
+      </Button>
+    </div>
+  );
+}
+
+const meta = preview.meta({
+  title: "Components/Chip/Input",
+  component: InputChip,
+  args: { children: "Alex" },
+  argTypes: {
+    disabled: { control: "boolean" },
+    selected: { control: "boolean" },
+    icon: { control: false },
+    avatar: { control: false },
+    onRemove: { control: false },
+    removeLabel: { control: "text" },
+  },
+  parameters: {
+    layout: "centered",
+    controls: { include: ["children", "disabled", "selected", "icon", "avatar"] },
+    docs: {
+      description: {
+        component:
+          "MD3 input chips represent entered values such as recipients. They support an icon or 24px circular avatar, controlled selection, and optional removal, but not elevation or a trailing menu indicator. The named close button is a sibling of the primary action, never nested inside it. Delete/Backspace requests removal; callers own the collection and provide fallback focus after removing the final chip.",
+      },
+    },
+  },
+});
+
+export const Playground = meta.story({});
+
+export const Inputs = meta.story({
+  parameters: { controls: { include: ["disabled"] } },
+  render: ({ disabled }) => <InputDemo disabled={disabled} />,
+});
+
+export const Links = meta.story({
+  parameters: { controls: { include: ["disabled"] } },
+  render: ({ disabled }) => (
+    <div className="chip-story-set">
+      <ExternalLinkInputChip
+        href="#contact"
+        disabled={disabled}
+        avatar={<span className="chip-story-avatar">A</span>}
+      >
+        Contact details
+      </ExternalLinkInputChip>
+      <InternalLinkInputChip to="/" hash="contact" disabled={disabled}>
+        Alex
+      </InternalLinkInputChip>
+    </div>
+  ),
+});
+
+export const Disabled = meta.story({
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <div className="chip-story-set chip-story-set--removable">
+      <InputChip disabled selected>
+        Unavailable recipient
+      </InputChip>
+      <InputChip
+        aria-disabled
+        onRemove={() => {}}
+        removeLabel="Remove unavailable recipient"
+        tooltip="This recipient is required"
+      >
+        Required recipient
+      </InputChip>
+    </div>
+  ),
+});
+
+export const LongLabel = meta.story({
+  args: {
+    children: "A long chip label that truncates instead of pushing its remove action offscreen",
+  },
+  parameters: { controls: { include: ["children", "disabled"] } },
+  render: ({ children, disabled }) => <LongLabelDemo disabled={disabled}>{children}</LongLabelDemo>,
+});

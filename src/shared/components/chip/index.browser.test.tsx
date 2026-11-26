@@ -10,7 +10,18 @@ import type { MouseEventHandler } from "react";
 import { beforeEach, expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
-import { Chip, ExternalLinkChip, InternalLinkChip } from "./index";
+import {
+  AssistChip,
+  ExternalLinkAssistChip,
+  ExternalLinkInputChip,
+  FilterChip,
+  InputChip,
+  InternalLinkAssistChip,
+  InternalLinkFilterChip,
+  InternalLinkInputChip,
+  InternalLinkSuggestionChip,
+  SuggestionChip,
+} from "./index";
 
 let container: HTMLDivElement;
 
@@ -24,16 +35,12 @@ function Filters() {
   const [selected, setSelected] = useState(false);
   return (
     <div style={{ display: "flex", gap: 32 }}>
-      <Chip variant="filter" selected={selected} onClick={() => setSelected(!selected)}>
+      <FilterChip selected={selected} onClick={() => setSelected(!selected)}>
         Unread
-      </Chip>
-      <Chip variant="filter" disabled>
-        Unavailable
-      </Chip>
-      <ExternalLinkChip>Not a destination yet</ExternalLinkChip>
-      <Chip variant="filter" selected={false}>
-        Starred
-      </Chip>
+      </FilterChip>
+      <FilterChip disabled>Unavailable</FilterChip>
+      <ExternalLinkAssistChip>Not a destination yet</ExternalLinkAssistChip>
+      <FilterChip selected={false}>Starred</FilterChip>
     </div>
   );
 }
@@ -61,9 +68,9 @@ test("filter selection uses native Enter and Space without duplicate activation"
 test("arrow navigation follows RTL and respects caller cancellation", async () => {
   await page.render(
     <div dir="rtl" style={{ display: "flex", gap: 32 }}>
-      <Chip>First</Chip>
-      <Chip onKeyDown={(event) => event.preventDefault()}>Second</Chip>
-      <Chip>Third</Chip>
+      <AssistChip>First</AssistChip>
+      <SuggestionChip onKeyDown={(event) => event.preventDefault()}>Second</SuggestionChip>
+      <InputChip>Third</InputChip>
     </div>,
     { container },
   );
@@ -87,9 +94,8 @@ function Recipients() {
     <>
       <div style={{ display: "flex", gap: 32 }}>
         {names.map((name) => (
-          <Chip
+          <InputChip
             key={name}
-            variant="input"
             onRemove={() => {
               setNames(names.filter((item) => item !== name));
               if (names.length === 1) fallbackRef.current?.focus();
@@ -97,7 +103,7 @@ function Recipients() {
             removeLabel={`Remove ${name}`}
           >
             {name}
-          </Chip>
+          </InputChip>
         ))}
       </div>
       <button ref={fallbackRef} type="button">
@@ -138,9 +144,8 @@ test("aria-disabled chips and their remove controls remain discoverable but cann
   const onRemove = vi.fn<() => void>();
   await page.render(
     <div style={{ display: "flex", gap: 32 }}>
-      <Chip disabled>Skipped</Chip>
-      <Chip
-        variant="input"
+      <AssistChip disabled>Skipped</AssistChip>
+      <InputChip
         aria-disabled
         onClick={onClick}
         onRemove={onRemove}
@@ -148,8 +153,8 @@ test("aria-disabled chips and their remove controls remain discoverable but cann
         tooltip="This recipient is required"
       >
         Required recipient
-      </Chip>
-      <Chip>Next action</Chip>
+      </InputChip>
+      <AssistChip>Next action</AssistChip>
     </div>,
     { container },
   );
@@ -176,9 +181,8 @@ test("external input links keep anchor activation separate from removal and pres
   const onClick = vi.fn<MouseEventHandler<HTMLAnchorElement>>((event) => event.preventDefault());
   const onRemove = vi.fn<() => void>();
   await page.render(
-    <ExternalLinkChip
+    <ExternalLinkInputChip
       ref={ref}
-      variant="input"
       href="https://example.com/alex"
       target="_blank"
       rel="noreferrer"
@@ -187,7 +191,7 @@ test("external input links keep anchor activation separate from removal and pres
       removeLabel="Remove Alex"
     >
       Alex
-    </ExternalLinkChip>,
+    </ExternalLinkInputChip>,
     { container },
   );
   const link = page.getByRole("link", { name: "Alex", exact: true });
@@ -208,8 +212,7 @@ test("disabled external links suppress normal, auxiliary and removal actions", a
   const onClick = vi.fn<() => void>();
   const onRemove = vi.fn<() => void>();
   await page.render(
-    <ExternalLinkChip
-      variant="input"
+    <ExternalLinkInputChip
       href="https://example.com"
       aria-disabled
       onClick={onClick}
@@ -218,7 +221,7 @@ test("disabled external links suppress normal, auxiliary and removal actions", a
       removeLabel="Remove unavailable contact"
     >
       Unavailable contact
-    </ExternalLinkChip>,
+    </ExternalLinkInputChip>,
     { container },
   );
   const link = page.getByRole("link", { name: "Unavailable contact", exact: true });
@@ -238,18 +241,18 @@ test("internal chips navigate through the router, expose current-page state and 
   const rootRoute = createRootRoute({
     component: () => (
       <div style={{ display: "flex", gap: 32 }}>
-        <InternalLinkChip ref={ref} to="/" variant="filter">
+        <InternalLinkFilterChip ref={ref} to="/">
           Home
-        </InternalLinkChip>
-        <InternalLinkChip to="/" hash="suggested" variant="suggestion">
+        </InternalLinkFilterChip>
+        <InternalLinkSuggestionChip to="/" hash="suggested">
           Suggested
-        </InternalLinkChip>
-        <InternalLinkChip to="/" hash="disabled" disabled>
+        </InternalLinkSuggestionChip>
+        <InternalLinkInputChip to="/" hash="disabled" disabled>
           Unavailable
-        </InternalLinkChip>
-        <InternalLinkChip to="/" hash="cancelled" onClick={(event) => event.preventDefault()}>
+        </InternalLinkInputChip>
+        <InternalLinkAssistChip to="/" hash="cancelled" onClick={(event) => event.preventDefault()}>
           Cancel
-        </InternalLinkChip>
+        </InternalLinkAssistChip>
       </div>
     ),
   });
