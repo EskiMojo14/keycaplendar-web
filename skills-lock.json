@@ -1,0 +1,124 @@
+{
+  "version": 2,
+  "skills": {
+    "architect-like-corbin": {
+      "source": "crutchcorn/skills",
+      "commit": "d11b90e3d8bcb84d14415d24f55bdb223c2a3924",
+      "sourceType": "github",
+      "skillPath": "architect-like-corbin/SKILL.md",
+      "computedHash": "fca78b7b4e9035ed7170ed3f1d68817b554b8e935ce0b9fccb51e3a54033ecee"
+    },
+    "choose-libraries-like-corbin": {
+      "source": "crutchcorn/skills",
+      "commit": "d11b90e3d8bcb84d14415d24f55bdb223c2a3924",
+      "sourceType": "github",
+      "skillPath": "choose-libraries-like-corbin/SKILL.md",
+      "computedHash": "7eb3e44238699f29663c7b490b692732ce7e85b82849044860592ec944bf3554"
+    },
+    "code-style-like-corbin": {
+      "source": "crutchcorn/skills",
+      "commit": "d11b90e3d8bcb84d14415d24f55bdb223c2a3924",
+      "sourceType": "github",
+      "skillPath": "code-style-like-corbin/SKILL.md",
+      "computedHash": "e1e27a80255135f0d15ec224a9999c720d57ac1e740452c779811252a3096c0f"
+    },
+    "docs-like-corbin": {
+      "source": "crutchcorn/skills",
+      "commit": "d11b90e3d8bcb84d14415d24f55bdb223c2a3924",
+      "sourceType": "github",
+      "skillPath": "docs-like-corbin/SKILL.md",
+      "computedHash": "15ae5d17c3d83a75d27c0beef2e52ef4f980ba22989b920c48b816b68e2c4bd7"
+    },
+    "fetch-data-like-corbin": {
+      "source": "crutchcorn/skills",
+      "commit": "d11b90e3d8bcb84d14415d24f55bdb223c2a3924",
+      "sourceType": "github",
+      "skillPath": "fetch-data-like-corbin/SKILL.md",
+      "computedHash": "1c2aec2d60ebce5cff65d102f992c62f88c874fe4a687643ee0a264391359a16"
+    },
+    "git-like-corbin": {
+      "source": "crutchcorn/skills",
+      "commit": "d11b90e3d8bcb84d14415d24f55bdb223c2a3924",
+      "sourceType": "github",
+      "skillPath": "git-like-corbin/SKILL.md",
+      "computedHash": "3ca37a955bfc0185de5ebc6b1c4e540ed15822ee5ac9812bdd7ae040b294397a"
+    },
+    "maintain-like-corbin": {
+      "source": "crutchcorn/skills",
+      "commit": "d11b90e3d8bcb84d14415d24f55bdb223c2a3924",
+      "sourceType": "github",
+      "skillPath": "maintain-like-corbin/SKILL.md",
+      "computedHash": "ec9b875dff09556e5781a9221ebc56ed798e74a751850c1dc5d219ac32e6ff33"
+    },
+    "make-change-descriptions-like-corbin": {
+      "source": "crutchcorn/skills",
+      "commit": "d11b90e3d8bcb84d14415d24f55bdb223c2a3924",
+      "sourceType": "github",
+      "skillPath": "make-change-descriptions-like-corbin/SKILL.md",
+      "computedHash": "264c31e2995861f3d49f74adc07061f24ccc420613fd30f46adb7f547d51564c"
+    },
+    "modularize-prs-like-corbin": {
+      "source": "crutchcorn/skills",
+      "commit": "d11b90e3d8bcb84d14415d24f55bdb223c2a3924",
+      "sourceType": "github",
+      "skillPath": "modularize-prs-like-corbin/SKILL.md",
+      "computedHash": "c74a19d5b11ed126152ab64e4d6e0d583be8dec9fc968797b920400e8429d87d"
+    },
+    "perf-like-corbin": {
+      "source": "crutchcorn/skills",
+      "commit": "d11b90e3d8bcb84d14415d24f55bdb223c2a3924",
+      "sourceType": "github",
+      "skillPath": "perf-like-corbin/SKILL.md",
+      "computedHash": "6f3c7caab4b2d8a9e488cfc2ebb7278f4fb4eb985c76b3df02d9ee126f4c5c29"
+    },
+    "rethink-code-like-corbin": {
+      "source": "crutchcorn/skills",
+      "commit": "d11b90e3d8bcb84d14415d24f55bdb223c2a3924",
+      "sourceType": "github",
+      "skillPath": "rethink-code-like-corbin/SKILL.md",
+      "computedHash": "e6bd4ebda2ae9465860b6e7db9e27557effa79f7d7189241bcd0bc761a443383"
+    },
+    "scaffold-like-corbin": {
+      "source": "crutchcorn/skills",
+      "commit": "d11b90e3d8bcb84d14415d24f55bdb223c2a3924",
+      "sourceType": "github",
+      "skillPath": "scaffold-like-corbin/SKILL.md",
+      "computedHash": "9f568ed1cc73ba53d5326e4512effb048c87056e6606741176b0586f8cb5c03f"
+    },
+    "sql-like-corbin": {
+      "source": "crutchcorn/skills",
+      "commit": "d11b90e3d8bcb84d14415d24f55bdb223c2a3924",
+      "sourceType": "github",
+      "skillPath": "sql-like-corbin/SKILL.md",
+      "computedHash": "1f20276ac642a4ec9a5f08ead9e31189347e4b323f93d8896fe5dd729a336a5d"
+    },
+    "test-like-corbin": {
+      "source": "crutchcorn/skills",
+      "commit": "d11b90e3d8bcb84d14415d24f55bdb223c2a3924",
+      "sourceType": "github",
+      "skillPath": "test-like-corbin/SKILL.md",
+      "computedHash": "1d0595b1ed9fc97208eaa2c5308a17822174da7c1af53e3cacf48f01478f4c50"
+    },
+    "ui-like-corbin": {
+      "source": "crutchcorn/skills",
+      "commit": "d11b90e3d8bcb84d14415d24f55bdb223c2a3924",
+      "sourceType": "github",
+      "skillPath": "ui-like-corbin/SKILL.md",
+      "computedHash": "88396b6e2f67e6496d077f8575abb4d5a965496aca564154ffd07aacc74b9592"
+    },
+    "web-stack-like-corbin": {
+      "source": "crutchcorn/skills",
+      "commit": "d11b90e3d8bcb84d14415d24f55bdb223c2a3924",
+      "sourceType": "github",
+      "skillPath": "web-stack-like-corbin/SKILL.md",
+      "computedHash": "fd35a06e9e196cfcdbf46f866f47ded8e6ff7cb74048cb3f02541a9b66f94b9b"
+    },
+    "write-like-corbin": {
+      "source": "crutchcorn/skills",
+      "commit": "d11b90e3d8bcb84d14415d24f55bdb223c2a3924",
+      "sourceType": "github",
+      "skillPath": "write-like-corbin/SKILL.md",
+      "computedHash": "46adf91f98b4f4cfa25f7fa80a1f3b8bd5f5997c4c7f771370e80e1e5a17618a"
+    }
+  }
+}
