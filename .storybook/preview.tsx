@@ -2,6 +2,7 @@ import addonDocs from "@storybook/addon-docs";
 import { definePreview } from "@storybook/tanstack-react";
 import { useLayoutEffect } from "react";
 import type { ReactNode } from "react";
+import { themes } from "storybook/theming";
 
 import "../src/shared/styles/index.css";
 
@@ -84,6 +85,8 @@ export default definePreview({
         date: /Date$/i,
       },
     },
+
+    docs: { theme: themes.normal },
 
     a11y: {
       // 'todo' - show a11y violations in the test UI only
