@@ -15,6 +15,11 @@ import {
   NavigationRailLayout,
 } from "#/shared/components/navigation-rail";
 import { symbolsUrl, MdSymbol } from "#/shared/components/symbol/index.tsx";
+import { defaultTab } from "#/utils/route";
+
+import { tabsSchema as exploreTabsSchema } from "./(explore)/-constants";
+import { tabsSchema as mySetsTabsSchema } from "./(signed-in)/my-sets/-constants";
+import { tabsSchema as statisticsTabsSchema } from "./statistics/-constants";
 
 import appCss from "#/shared/styles/index.css?url";
 
@@ -142,21 +147,21 @@ function RootDocument({ children }: { children: React.ReactNode }) {
               <InternalLinkNavigationItem
                 icon={<MdSymbol>explore</MdSymbol>}
                 to="/$tab"
-                params={{ tab: "calendar" }}
+                params={({ tab }) => ({ tab: defaultTab(exploreTabsSchema, tab, "calendar") })}
               >
                 Explore
               </InternalLinkNavigationItem>
               <InternalLinkNavigationItem
                 icon={<MdSymbol>bookmark</MdSymbol>}
                 to="/my-sets/$tab"
-                params={{ tab: "favorites" }}
+                params={({ tab }) => ({ tab: defaultTab(mySetsTabsSchema, tab, "favorites") })}
               >
                 My Sets
               </InternalLinkNavigationItem>
               <InternalLinkNavigationItem
                 icon={<MdSymbol>bar_chart</MdSymbol>}
                 to="/statistics/$tab"
-                params={{ tab: "overview" }}
+                params={({ tab }) => ({ tab: defaultTab(statisticsTabsSchema, tab, "summary") })}
               >
                 Statistics
               </InternalLinkNavigationItem>
