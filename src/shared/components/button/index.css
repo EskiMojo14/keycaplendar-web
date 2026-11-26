@@ -30,7 +30,10 @@
       var(--md-sys-motion-spring-fast-spatial),
     box-shadow var(--md-sys-motion-spring-fast-effects-duration)
       var(--md-sys-motion-spring-fast-effects),
-    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
+    font var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
+    letter-spacing var(--md-sys-motion-spring-fast-spatial-duration)
+      var(--md-sys-motion-spring-fast-spatial);
 
   &::before {
     position: absolute;
@@ -43,6 +46,12 @@
     pointer-events: none;
     transition: opacity var(--md-sys-motion-spring-fast-effects-duration)
       var(--md-sys-motion-spring-fast-effects);
+  }
+
+  &[aria-pressed="true"] {
+    border-radius: var(--button-selected-corner);
+    font: var(--md-sys-typescale-emphasized-label-large);
+    letter-spacing: var(--md-sys-typescale-emphasized-label-large-letter-spacing);
   }
 
   &--color-elevated {
@@ -119,6 +128,11 @@
     padding-inline: 24px;
     font: var(--md-sys-typescale-title-medium);
     letter-spacing: var(--md-sys-typescale-title-medium-letter-spacing);
+
+    &[aria-pressed="true"] {
+      font: var(--md-sys-typescale-emphasized-title-medium);
+      letter-spacing: var(--md-sys-typescale-emphasized-title-medium-letter-spacing);
+    }
   }
 
   &--size-large {
@@ -131,6 +145,11 @@
     padding-inline: 48px;
     font: var(--md-sys-typescale-headline-small);
     letter-spacing: var(--md-sys-typescale-headline-small-letter-spacing);
+
+    &[aria-pressed="true"] {
+      font: var(--md-sys-typescale-emphasized-headline-small);
+      letter-spacing: var(--md-sys-typescale-emphasized-headline-small-letter-spacing);
+    }
   }
 
   &--size-extra-large {
@@ -143,10 +162,11 @@
     padding-inline: 64px;
     font: var(--md-sys-typescale-headline-large);
     letter-spacing: var(--md-sys-typescale-headline-large-letter-spacing);
-  }
 
-  &[aria-pressed="true"] {
-    border-radius: var(--button-selected-corner);
+    &[aria-pressed="true"] {
+      font: var(--md-sys-typescale-emphasized-headline-large);
+      letter-spacing: var(--md-sys-typescale-emphasized-headline-large-letter-spacing);
+    }
   }
 
   &:has(> .ripple[data-active])::before {
