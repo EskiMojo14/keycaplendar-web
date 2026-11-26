@@ -55,7 +55,7 @@ export const WithTooltip = Default.extend({
 });
 
 export const Links = Default.extend({
-  argTypes: { selected: { control: false } },
+  parameters: { controls: { include: ["color", "disabled", "shape", "size", "width"] } },
   render: ({ color, disabled, shape, size, width }) => (
     <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
       <ExternalLinkIconButton
@@ -87,12 +87,15 @@ export const Links = Default.extend({
 });
 
 export const LabelledBy = Default.extend({
+  parameters: { controls: { disable: true } },
   render: function LabelledByDemo() {
     const labelId = useId();
 
     return (
       <div>
-        <span id={labelId}>Edit event</span>{" "}
+        <span id={labelId} hidden>
+          Edit event
+        </span>
         <IconButton aria-labelledby={labelId} icon={<MdSymbol>edit</MdSymbol>} title="Edit event" />
       </div>
     );
@@ -104,11 +107,15 @@ export const LabelledBy = Default.extend({
 });
 
 export const Colors = Default.extend({
+  argTypes: {
+    color: { table: { disable: true } },
+    "aria-label": { table: { disable: true } },
+  },
   render: (args) => (
     <div>
       {colors.map((color) => (
         <p key={color}>
-          <IconButton {...args} color={color} aria-label={`${color} action`} /> {color}
+          <IconButton {...args} color={color} aria-label={`${color} action`} />
         </p>
       ))}
     </div>
@@ -116,6 +123,10 @@ export const Colors = Default.extend({
 });
 
 export const Sizes = Default.extend({
+  argTypes: {
+    size: { table: { disable: true } },
+    "aria-label": { table: { disable: true } },
+  },
   parameters: {
     docs: {
       description: {
@@ -128,7 +139,7 @@ export const Sizes = Default.extend({
     <div>
       {sizes.map((size) => (
         <p key={size} style={{ marginBlock: 24 }}>
-          <IconButton {...args} size={size} aria-label={`${size} action`} /> {size}
+          <IconButton {...args} size={size} aria-label={`${size} action`} />
         </p>
       ))}
     </div>
@@ -136,6 +147,10 @@ export const Sizes = Default.extend({
 });
 
 export const Widths = Default.extend({
+  argTypes: {
+    width: { table: { disable: true } },
+    "aria-label": { table: { disable: true } },
+  },
   parameters: {
     docs: {
       description: {
@@ -148,7 +163,7 @@ export const Widths = Default.extend({
     <div>
       {widths.map((width) => (
         <p key={width}>
-          <IconButton {...args} width={width} aria-label={`${width} action`} /> {width}
+          <IconButton {...args} width={width} aria-label={`${width} action`} />
         </p>
       ))}
     </div>
@@ -156,11 +171,15 @@ export const Widths = Default.extend({
 });
 
 export const Shapes = Default.extend({
+  argTypes: {
+    shape: { table: { disable: true } },
+    "aria-label": { table: { disable: true } },
+  },
   render: (args) => (
     <div>
       {shapes.map((shape) => (
         <p key={shape}>
-          <IconButton {...args} shape={shape} aria-label={`${shape} action`} /> {shape}
+          <IconButton {...args} shape={shape} aria-label={`${shape} action`} />
         </p>
       ))}
     </div>
@@ -168,7 +187,10 @@ export const Shapes = Default.extend({
 });
 
 export const Selection = Default.extend({
-  argTypes: { selected: { control: false } },
+  argTypes: {
+    selected: { table: { disable: true } },
+    onClick: { table: { disable: true } },
+  },
   parameters: {
     docs: {
       description: {
@@ -181,11 +203,15 @@ export const Selection = Default.extend({
 });
 
 export const ToggleColors = Selection.extend({
+  argTypes: {
+    color: { table: { disable: true } },
+    "aria-label": { table: { disable: true } },
+  },
   render: (args) => (
     <div>
       {colors.map((color) => (
         <p key={color}>
-          <SelectionDemo {...args} color={color} aria-label={`${color} favorite`} /> {color}
+          <SelectionDemo {...args} color={color} aria-label={`${color} favorite`} />
         </p>
       ))}
     </div>
@@ -194,6 +220,11 @@ export const ToggleColors = Selection.extend({
 
 export const Disabled = Default.extend({
   args: { onClick: fn() },
+  argTypes: {
+    disabled: { table: { disable: true } },
+    "aria-disabled": { table: { disable: true } },
+    "aria-label": { table: { disable: true } },
+  },
   render: (args) => (
     <div>
       <p>

@@ -68,3 +68,13 @@ release. Add a tool name to select part of the graph. For example, run
 - Prefer SCSS-style nesting supported by `postcss-nested`: put `&--modifier`
   rules before `&__element` rules inside the block. Nest element modifiers
   inside their element rule.
+
+## Storybook controls
+
+- Show only args that affect the rendered story. Hide story-owned values with
+  `argTypes.<prop>.table.disable`, including gallery dimensions and controlled
+  selection.
+- Use `parameters.controls.include` when a story forwards only a subset of args,
+  or `parameters.controls.disable` when it does not consume args at all.
+- Reserve `control: false` for applicable props that do not have a useful editor,
+  such as React elements; it leaves the argument row visible.

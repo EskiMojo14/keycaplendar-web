@@ -20,7 +20,7 @@
   inline-size: calc(var(--icon-button-icon-size) * 1px + var(--icon-button-space) * 2);
   block-size: var(--icon-button-height);
   padding: 0;
-  border: var(--icon-button-outline-width) solid transparent;
+  border: 0;
   border-radius: var(--icon-button-round-corner);
   background: transparent;
   color: var(--md-sys-color-on-surface-variant);
@@ -80,7 +80,7 @@
   }
 
   &--color-outlined {
-    border-color: var(--md-sys-color-outline-variant);
+    border: var(--icon-button-outline-width) solid var(--md-sys-color-outline-variant);
 
     &:is([aria-pressed="true"], [aria-current="page"]):not(:disabled, [aria-disabled="true"]) {
       border-color: transparent;

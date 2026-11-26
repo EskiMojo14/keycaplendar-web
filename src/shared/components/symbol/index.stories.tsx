@@ -16,7 +16,7 @@ const meta = preview.meta({
   },
   argTypes: {
     children: {
-      control: false,
+      table: { disable: true },
       description: "Fixed per story so the production build can extract the symbol name.",
     },
     fill: { control: "boolean" },

@@ -61,6 +61,10 @@ const meta = preview.meta({
 export const Variants = meta.story({});
 
 export const Sizes = meta.story({
+  argTypes: {
+    size: { table: { disable: true } },
+    children: { table: { disable: true } },
+  },
   parameters: {
     docs: {
       description: {
@@ -89,7 +93,7 @@ export const SizesWithIcon = Sizes.extend({
 
 export const WithIcon = meta.story({
   args: { children: "Edit" },
-  argTypes: { icon: { control: false } },
+  argTypes: { icon: { table: { disable: true } } },
   render: (args) => <Button {...args} icon={<MdSymbol>edit</MdSymbol>} />,
 });
 
@@ -98,7 +102,6 @@ export const WithTooltip = meta.story({
 });
 
 export const Links = meta.story({
-  argTypes: { selected: { control: false } },
   render: ({ color, disabled, size }) => (
     <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 24 }}>
       <ExternalLinkButton
@@ -119,6 +122,7 @@ export const Links = meta.story({
     </div>
   ),
   parameters: {
+    controls: { include: ["color", "disabled", "size"] },
     docs: {
       description: {
         story:
@@ -130,8 +134,8 @@ export const Links = meta.story({
 
 export const Selection = meta.story({
   args: { children: "Pin item", color: "tonal" },
-  argTypes: { selected: { control: false } },
   parameters: {
+    controls: { include: ["children", "color", "disabled", "size"] },
     docs: {
       description: {
         story:
@@ -143,6 +147,7 @@ export const Selection = meta.story({
 });
 
 export const ToggleColors = meta.story({
+  parameters: { controls: { disable: true } },
   render: () => (
     <div>
       {toggleColors.map((color) => (
@@ -158,6 +163,7 @@ export const ToggleColors = meta.story({
 });
 
 export const ToggleSizes = meta.story({
+  parameters: { controls: { disable: true } },
   render: () => (
     <div>
       {sizes.map((size) => (

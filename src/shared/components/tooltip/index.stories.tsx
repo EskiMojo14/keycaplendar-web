@@ -44,6 +44,7 @@ export const Rich = Plain.extend({
 });
 
 export const Icon = Plain.extend({
+  parameters: { controls: { disable: true } },
   render: () => (
     <IconButton
       aria-label="Favorite"
@@ -54,6 +55,10 @@ export const Icon = Plain.extend({
 });
 
 export const Placements = Plain.extend({
+  argTypes: {
+    children: { table: { disable: true } },
+    tooltipOpts: { table: { disable: true } },
+  },
   render: (args) => (
     <div style={{ display: "flex", flexWrap: "wrap", gap: 32, padding: 48 }}>
       {placements.map((placement) => (
@@ -66,6 +71,7 @@ export const Placements = Plain.extend({
 });
 
 export const Disabled = Plain.extend({
+  parameters: { controls: { disable: true } },
   render: () => (
     <div style={{ display: "flex", flexWrap: "wrap", gap: 32 }}>
       <Button disabled tooltip="Native disabled controls cannot invoke hints">

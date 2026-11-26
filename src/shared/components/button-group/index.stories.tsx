@@ -112,6 +112,7 @@ export const MultiSelect = meta.story({
 });
 
 export const Sizes = meta.story({
+  argTypes: { size: { table: { disable: true } } },
   render: ({ variant, shape }) => (
     <div style={{ maxInlineSize: "calc(100vw - 48px)", overflowX: "auto", padding: 24 }}>
       {sizes.map((size) => (
