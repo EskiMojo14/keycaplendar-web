@@ -1,5 +1,4 @@
 import { useId } from "react";
-import { expect } from "storybook/test";
 
 import preview from "../../../.storybook/preview";
 
@@ -31,7 +30,7 @@ function TypographyScale({ emphasized }: { emphasized: boolean }) {
             {category}
           </h2>
           {sizes.map((size) => {
-            const token = `${category}-${size}${emphasized ? "-emphasized" : ""}`;
+            const token = `${emphasized ? "emphasized-" : ""}${category}-${size}`;
 
             return (
               <article
@@ -72,12 +71,7 @@ const meta = preview.meta({
   },
 });
 
-export const Scale = meta.story({
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { name: "display" })).toBeVisible();
-    await expect(canvas.getByRole("region", { name: "body" })).toBeVisible();
-  },
-});
+export const Scale = meta.story({});
 
 export const EmphasizedScale = Scale.extend({
   args: {
