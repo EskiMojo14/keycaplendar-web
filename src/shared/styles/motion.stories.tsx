@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { expect, userEvent } from "storybook/test";
 
 import preview from "../../../.storybook/preview";
+import { Button } from "../components/button";
 
 import "./motion.stories.css";
 
@@ -32,9 +33,7 @@ function MotionTokens() {
           </label>
         ))}
       </fieldset>
-      <button className="motion-button" type="button" onClick={() => setMoved(!moved)}>
-        {moved ? "Reset samples" : "Move samples"}
-      </button>
+      <Button onClick={() => setMoved(!moved)}>{moved ? "Reset samples" : "Move samples"}</Button>
       <p className="motion-preference">
         Reduced motion removes spatial animation; effects may still fade.
       </p>

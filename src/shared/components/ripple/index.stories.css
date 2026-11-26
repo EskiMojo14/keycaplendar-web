@@ -17,28 +17,3 @@
   flex-wrap: wrap;
   gap: 1rem;
 }
-
-.ripple-demo-button {
-  position: relative;
-  isolation: isolate;
-  min-block-size: 3rem;
-  padding: 0.75rem 1.5rem;
-  border: 0;
-  border-radius: var(--md-sys-shape-full);
-  background: var(--md-sys-color-primary);
-  color: var(--md-sys-color-on-primary);
-  font: var(--md-sys-typescale-label-large);
-  letter-spacing: var(--md-sys-typescale-label-large-letter-spacing);
-  cursor: pointer;
-}
-
-.ripple-demo-button:focus-visible {
-  outline: 2px solid var(--md-sys-color-primary);
-  outline-offset: 3px;
-}
-
-.ripple-demo-button:disabled {
-  background: var(--md-sys-color-surface-container-high);
-  color: var(--md-sys-color-on-surface-variant);
-  cursor: not-allowed;
-}

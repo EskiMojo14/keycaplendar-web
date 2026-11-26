@@ -1,34 +1,10 @@
 import { useState } from "react";
-import type { MouseEventHandler } from "react";
 import { expect, userEvent } from "storybook/test";
 
 import preview from "../../../../.storybook/preview";
-import { useRipple } from "./index";
+import { Button } from "../button";
 
 import "./index.stories.css";
-
-interface RippleButtonProps {
-  children: string;
-  disabled?: boolean;
-  onClick?: MouseEventHandler<HTMLButtonElement>;
-}
-
-function RippleButton({ children, disabled = false, onClick }: RippleButtonProps) {
-  const { handlers, ripple } = useRipple<HTMLButtonElement>({ disabled });
-
-  return (
-    <button
-      {...handlers}
-      className="ripple-demo-button"
-      type="button"
-      disabled={disabled}
-      onClick={onClick}
-    >
-      {ripple}
-      {children}
-    </button>
-  );
-}
 
 function RippleDemo() {
   const [activations, setActivations] = useState(0);
@@ -38,8 +14,8 @@ function RippleDemo() {
       <h1>Ripple feedback</h1>
       <p>Press and hold the enabled button, or activate it with the keyboard.</p>
       <div className="ripple-demo-actions">
-        <RippleButton onClick={() => setActivations((count) => count + 1)}>Activate</RippleButton>
-        <RippleButton disabled>Unavailable</RippleButton>
+        <Button onClick={() => setActivations((count) => count + 1)}>Activate</Button>
+        <Button disabled>Unavailable</Button>
       </div>
       <p>
         Activations: <output aria-label="Activation count">{activations}</output>

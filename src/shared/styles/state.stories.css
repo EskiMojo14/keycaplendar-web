@@ -39,8 +39,7 @@
   overflow-wrap: anywhere;
 }
 
-.state-sample,
-.state-button {
+.state-sample {
   position: relative;
   isolation: isolate;
   display: inline-flex;
@@ -61,8 +60,7 @@
   margin-block-start: 1rem;
 }
 
-.state-sample::before,
-.state-button::before {
+.state-sample::before {
   position: absolute;
   z-index: -1;
   inset: 0;
@@ -81,36 +79,4 @@
   display: flex;
   flex-wrap: wrap;
   gap: 1rem;
-}
-
-.state-button:not(:disabled) {
-  cursor: pointer;
-}
-
-.state-button[aria-pressed="true"] {
-  background: var(--md-sys-color-primary-container);
-  color: var(--md-sys-color-on-primary-container);
-}
-
-@media (hover: hover) {
-  .state-button:not(:disabled):hover {
-    --state-layer-opacity: var(--md-sys-state-hover-state-layer-opacity);
-  }
-}
-
-.state-button:not(:disabled):focus-visible {
-  --state-layer-opacity: var(--md-sys-state-focus-state-layer-opacity);
-  outline: 2px solid var(--md-sys-color-primary);
-  outline-offset: 3px;
-}
-
-.state-button:not(:disabled):active {
-  --state-layer-opacity: var(--md-sys-state-pressed-state-layer-opacity);
-}
-
-.state-button:disabled {
-  border-color: var(--md-sys-color-outline-variant);
-  background: var(--md-sys-color-surface-container-high);
-  color: var(--md-sys-color-on-surface-variant);
-  cursor: not-allowed;
 }

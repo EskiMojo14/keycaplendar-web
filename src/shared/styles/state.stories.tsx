@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { expect, userEvent } from "storybook/test";
 
 import preview from "../../../.storybook/preview";
+import { Button } from "../components/button";
 
 import "./state.stories.css";
 
@@ -42,17 +43,12 @@ function StateLayers() {
         <h2>Try an interaction</h2>
         <p>Hover, focus, or press the button. Selection remains after the press ends.</p>
         <div className="state-actions">
-          <button
-            className="state-button"
-            type="button"
-            aria-pressed={selected}
-            onClick={() => setSelected(!selected)}
-          >
-            <span>Select item</span>
-          </button>
-          <button className="state-button" type="button" disabled>
-            <span>Unavailable</span>
-          </button>
+          <Button color="outlined" selected={selected} onClick={() => setSelected(!selected)}>
+            Select item
+          </Button>
+          <Button color="outlined" disabled>
+            Unavailable
+          </Button>
         </div>
         <p>{selected ? "Selected" : "Not selected"}</p>
       </section>
