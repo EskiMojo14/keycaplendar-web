@@ -22,6 +22,7 @@
     "prepare": "vp config"
   },
   "dependencies": {
+    "@oddbird/popover-polyfill": "^0.7.3",
     "@tanstack/react-devtools": "0.10.15",
     "@tanstack/react-query": "5.108.4",
     "@tanstack/react-query-devtools": "5.108.4",
@@ -29,6 +30,7 @@
     "@tanstack/react-router-devtools": "1.167.4",
     "@tanstack/react-router-ssr-query": "1.167.3",
     "@tanstack/react-start": "1.169.7",
+    "interestfor": "^1.0.14",
     "normalize.css": "^8.0.1",
     "react": "^19.2.0",
     "react-bem-helper": "^1.4.1",

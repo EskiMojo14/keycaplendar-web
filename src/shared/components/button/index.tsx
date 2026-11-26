@@ -1,24 +1,28 @@
-import type { ButtonHTMLAttributes, MouseEventHandler, ReactNode } from "react";
+import type { ComponentPropsWithRef, MouseEventHandler, ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { useRipple } from "#/shared/components/ripple";
+import { withTooltip } from "#/shared/components/tooltip";
+import type { TooltipProps } from "#/shared/components/tooltip";
 
 const buttonBem = BEMHelper("button");
 
-type NativeButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "aria-pressed" | "color">;
+type NativeButtonProps = Omit<ComponentPropsWithRef<"button">, "aria-pressed" | "color">;
 
 export type ButtonSize = "extra-small" | "small" | "medium" | "large" | "extra-large";
 
 export type ButtonColor = "elevated" | "filled" | "tonal" | "outlined" | "text";
 
-export interface ButtonProps extends NativeButtonProps {
+interface ButtonOptions extends NativeButtonProps {
   color?: ButtonColor;
   icon?: ReactNode;
   selected?: boolean;
   size?: ButtonSize;
 }
 
-export function Button({
+export type ButtonProps = ButtonOptions & TooltipProps;
+
+function ButtonBase({
   "aria-disabled": ariaDisabled,
   children,
   className,
@@ -35,7 +39,7 @@ export function Button({
   size = "small",
   type = "button",
   ...buttonProps
-}: ButtonProps) {
+}: ButtonOptions) {
   const { handlers, ripple } = useRipple<HTMLButtonElement>({
     disabled,
     "aria-disabled": ariaDisabled,
@@ -81,3 +85,5 @@ export function Button({
     </button>
   );
 }
+
+export const Button = withTooltip(ButtonBase);

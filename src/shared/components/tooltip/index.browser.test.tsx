@@ -1,0 +1,261 @@
+import { createRef } from "react";
+import type { ComponentPropsWithRef } from "react";
+import { createRoot } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
+import { page, userEvent } from "vite-plus/test/browser";
+
+import { Button } from "#/shared/components/button";
+import { IconButton } from "#/shared/components/icon-button";
+import { MdSymbol } from "#/shared/components/symbol";
+
+import { withTooltip } from "./index";
+
+import "#/shared/styles/index.css";
+
+let container: HTMLDivElement;
+let root: Root;
+
+beforeEach(() => {
+  container = document.createElement("div");
+  container.style.padding = "96px";
+  document.body.append(container);
+  root = createRoot(container);
+});
+
+afterEach(() => {
+  root.unmount();
+  container.remove();
+});
+
+test("keyboard focus opens a description and Escape dismisses it without activating the button", async () => {
+  const onClick = vi.fn<() => void>();
+  root.render(
+    <Button tooltip="Save your changes" onClick={onClick}>
+      Save
+    </Button>,
+  );
+  const button = page.getByRole("button", { name: "Save", exact: true });
+  const hint = page.getByText("Save your changes", { exact: true });
+  await expect.element(button).toHaveAccessibleDescription("Save your changes");
+  await expect.element(hint).not.toBeVisible();
+  await userEvent.tab();
+  await expect.element(hint).toBeVisible();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(hint).not.toBeVisible();
+  await expect.element(button).toHaveFocus();
+  expect(onClick).not.toHaveBeenCalled();
+  await userEvent.keyboard("{Enter}");
+  expect(onClick).toHaveBeenCalledOnce();
+});
+
+test("a hint stays hoverable and outside presses dismiss it", async () => {
+  root.render(
+    <>
+      <Button tooltip="Supplemental text" tooltipOpts={{ delay: 20 }}>
+        Hover me
+      </Button>
+      <Button style={{ marginInlineStart: 64 }}>Elsewhere</Button>
+    </>,
+  );
+  const button = page.getByRole("button", { name: "Hover me" });
+  const hint = page.getByText("Supplemental text");
+  await expect.element(button).toBeVisible();
+  await button.hover();
+  await expect.element(hint).toBeVisible();
+  await hint.hover();
+  await expect.element(hint).toBeVisible();
+  await page.getByRole("button", { name: "Elsewhere" }).click();
+  await expect.element(hint).not.toBeVisible();
+});
+
+test("the first hover waits, but switching to another hint has no hover delay", async () => {
+  root.render(
+    <>
+      <Button tooltip="First hint" tooltipOpts={{ delay: 1000 }}>
+        First
+      </Button>
+      <Button
+        tooltip="Second hint"
+        tooltipOpts={{ delay: 10000 }}
+        style={{ marginInlineStart: 64 }}
+      >
+        Second
+      </Button>
+    </>,
+  );
+  const first = page.getByRole("button", { name: "First", exact: true });
+  await expect.element(first).toBeVisible();
+  const start = performance.now();
+  await first.hover();
+  await expect.element(page.getByText("First hint")).toBeVisible();
+  expect(performance.now() - start).toBeGreaterThanOrEqual(950);
+
+  await page.getByRole("button", { name: "Second", exact: true }).hover();
+  await expect.element(page.getByRole("tooltip")).toHaveTextContent("Second hint");
+  await expect.element(page.getByText("First hint")).not.toBeVisible();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(page.getByText("Second hint")).not.toBeVisible();
+  const restarted = performance.now();
+  await first.hover();
+  await expect.element(page.getByText("First hint")).toBeVisible();
+  expect(performance.now() - restarted).toBeGreaterThanOrEqual(950);
+});
+
+test("rich hint actions are reachable by keyboard without moving focus on open", async () => {
+  const onClick = vi.fn<() => void>();
+  root.render(
+    <Button
+      tooltip={{
+        subhead: "Storage",
+        supporting: "Preferences stay in this browser.",
+        actions: (
+          <Button color="text" onClick={onClick}>
+            Learn more
+          </Button>
+        ),
+      }}
+    >
+      Details
+    </Button>,
+  );
+  const trigger = page.getByRole("button", { name: "Details" });
+  await expect.element(trigger).toBeVisible();
+  await userEvent.tab();
+  const hint = page.getByRole("dialog", { name: "Storage" });
+  await expect.element(hint).toBeVisible();
+  await expect.element(trigger).toHaveFocus();
+  await userEvent.tab();
+  const action = page.getByRole("button", { name: "Learn more" });
+  await expect.element(action).toHaveFocus();
+  await expect.element(hint).toBeVisible();
+  await userEvent.keyboard("{Enter}");
+  expect(onClick).toHaveBeenCalledOnce();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(trigger).toHaveFocus();
+  await expect.element(page.getByText("Preferences stay in this browser.")).not.toBeVisible();
+});
+
+test("opening another hint closes the previous hint without dismissing an enclosing popover", async () => {
+  root.render(
+    <>
+      <Button popoverTarget="tooltip-parent">Open parent</Button>
+      <div id="tooltip-parent" popover="auto">
+        <Button tooltip="First description" tooltipOpts={{ delay: 20 }}>
+          First
+        </Button>
+        <Button
+          tooltip="Second description"
+          tooltipOpts={{ delay: 20 }}
+          style={{ marginInlineStart: 64 }}
+        >
+          Second
+        </Button>
+      </div>
+    </>,
+  );
+  await page.getByRole("button", { name: "Open parent" }).click();
+  await page.getByRole("button", { name: "First", exact: true }).hover();
+  await expect.element(page.getByText("First description")).toBeVisible();
+  await page.getByRole("button", { name: "Second", exact: true }).hover();
+  await expect.element(page.getByText("Second description")).toBeVisible();
+  await expect.element(page.getByText("First description")).not.toBeVisible();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(page.getByText("Second description")).not.toBeVisible();
+  await expect.element(page.getByRole("button", { name: "Second", exact: true })).toBeVisible();
+});
+
+test("icon-button labels do not create automatic tooltips", async () => {
+  root.render(<IconButton aria-label="Favorite" icon={<MdSymbol>favorite</MdSymbol>} />);
+  const button = page.getByRole("button", { name: "Favorite", exact: true });
+  await expect.element(button).toBeVisible();
+  await expect.element(button).not.toHaveAttribute("interestfor");
+  await expect.element(button).not.toHaveAttribute("title");
+});
+
+test("icon tooltips preserve names and forwarded refs without adding a duplicate description", async () => {
+  const ref = createRef<HTMLButtonElement>();
+  const popoverRef = createRef<HTMLDivElement>();
+  const onFocus = vi.fn<() => void>();
+  root.render(
+    <IconButton
+      ref={ref}
+      popoverRef={popoverRef}
+      aria-label="Favorite"
+      icon={<MdSymbol>favorite</MdSymbol>}
+      tooltip="Favorite"
+      onFocus={onFocus}
+    />,
+  );
+  const button = page.getByRole("button", { name: "Favorite", exact: true });
+  await expect.element(button).toBeVisible();
+  expect(ref.current).toBe(button.element());
+  await expect.element(button).not.toHaveAttribute("aria-describedby");
+  await expect.element(button).toHaveAttribute("title", "");
+  await userEvent.tab();
+  await expect.element(popoverRef.current).toBeVisible();
+  expect(onFocus).toHaveBeenCalledOnce();
+  await expect.element(button).toHaveAccessibleName("Favorite");
+});
+
+test("tooltips stay opt-in and remove their description when omitted", async () => {
+  root.render(<Button tooltip="Save your changes">Save</Button>);
+  const button = page.getByRole("button", { name: "Save", exact: true });
+  await expect.element(button).toHaveAccessibleDescription("Save your changes");
+  root.render(<Button>Save</Button>);
+  await expect.element(button).not.toHaveAttribute("interestfor");
+  await expect.element(button).not.toHaveAttribute("aria-describedby");
+  await expect.element(page.getByText("Save your changes")).not.toBeInTheDocument();
+  root.render(
+    <>
+      <span id="existing-description">Existing help</span>
+      <Button aria-describedby="existing-description" tooltip="New hint">
+        Save
+      </Button>
+    </>,
+  );
+  await expect
+    .element(page.getByRole("button", { name: "Save", exact: true }))
+    .toHaveAccessibleDescription("Existing help");
+});
+
+test("ARIA-disabled buttons can explain unavailability without activating", async () => {
+  const onClick = vi.fn<() => void>();
+  root.render(
+    <>
+      <Button disabled tooltip="Not available" onClick={onClick}>
+        Disabled
+      </Button>
+      <Button aria-disabled="true" tooltip="Select an event first" onClick={onClick}>
+        Unavailable
+      </Button>
+    </>,
+  );
+  await expect.element(page.getByRole("button", { name: "Disabled" })).toBeVisible();
+  await userEvent.tab();
+  await expect.element(page.getByText("Select an event first")).toBeVisible();
+  await userEvent.keyboard("{Enter}");
+  await userEvent.keyboard(" ");
+  expect(onClick).not.toHaveBeenCalled();
+  await expect.element(page.getByText("Not available", { exact: true })).not.toBeVisible();
+});
+
+function Link({ children, ...props }: ComponentPropsWithRef<"a">) {
+  return <a {...props}>{children}</a>;
+}
+
+const TooltipLink = withTooltip(Link);
+
+test("other triggers can explicitly use a plain tooltip as their accessible name", async () => {
+  root.render(
+    <TooltipLink href="#palette" tooltip="Switch palette" tooltipAsLabel>
+      <MdSymbol aria-hidden="true">palette</MdSymbol>
+    </TooltipLink>,
+  );
+  const link = page.getByRole("link", { name: "Switch palette" });
+  await expect.element(link).toBeVisible();
+  await userEvent.tab();
+  await expect.element(page.getByText("Switch palette")).toBeVisible();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(link).toHaveAccessibleName("Switch palette");
+});

@@ -1,7 +1,9 @@
-import type { ButtonHTMLAttributes, MouseEventHandler, ReactNode } from "react";
+import type { ComponentPropsWithRef, MouseEventHandler, ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { useRipple } from "#/shared/components/ripple";
+import { withTooltip } from "#/shared/components/tooltip";
+import type { TooltipProps } from "#/shared/components/tooltip";
 
 const iconButtonBem = BEMHelper("icon-button");
 
@@ -15,7 +17,7 @@ type IconButtonName =
   | { "aria-label"?: string; "aria-labelledby": string };
 
 type NativeIconButtonProps = Omit<
-  ButtonHTMLAttributes<HTMLButtonElement>,
+  ComponentPropsWithRef<"button">,
   "aria-pressed" | "children" | "color"
 >;
 
@@ -28,9 +30,11 @@ interface IconButtonOptions extends NativeIconButtonProps {
   width?: IconButtonWidth;
 }
 
-export type IconButtonProps = IconButtonOptions & IconButtonName;
+type IconButtonBaseProps = IconButtonOptions & IconButtonName;
 
-export function IconButton({
+export type IconButtonProps = IconButtonBaseProps & TooltipProps;
+
+function IconButtonBase({
   "aria-disabled": ariaDisabled,
   className,
   color = "filled",
@@ -49,7 +53,7 @@ export function IconButton({
   type = "button",
   width = "default",
   ...buttonProps
-}: IconButtonProps) {
+}: IconButtonBaseProps) {
   const { handlers, ripple } = useRipple<HTMLButtonElement>({
     disabled,
     "aria-disabled": ariaDisabled,
@@ -83,7 +87,7 @@ export function IconButton({
       })}
       disabled={disabled}
       onClick={handleClick}
-      title={title ?? buttonProps["aria-label"]}
+      title={title}
       type={type}
     >
       {ripple}
@@ -93,3 +97,5 @@ export function IconButton({
     </button>
   );
 }
+
+export const IconButton = withTooltip(IconButtonBase);

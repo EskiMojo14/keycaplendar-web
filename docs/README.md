@@ -7,3 +7,5 @@ verified project decisions.
   CSS without relying on application JavaScript; story- and test-only exceptions.
 - [Component density](density.md): Height scaling, nested presets, Storybook
   controls, and layout-independent 48x48px hit targets.
+- [Tooltips](tooltips.md): Opt-in button hints, accessibility, MD3 styling,
+  browser fallbacks, and upstream provenance.

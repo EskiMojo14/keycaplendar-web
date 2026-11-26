@@ -93,6 +93,10 @@ export const WithIcon = meta.story({
   render: (args) => <Button {...args} icon={<MdSymbol>edit</MdSymbol>} />,
 });
 
+export const WithTooltip = meta.story({
+  args: { children: "Save locally", tooltip: "Preferences stay in this browser" },
+});
+
 export const Selection = meta.story({
   args: { children: "Pin item", color: "tonal" },
   argTypes: { selected: { control: false } },
