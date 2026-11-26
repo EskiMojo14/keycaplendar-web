@@ -201,6 +201,7 @@ overrides:
   vitest@*: 5.1.1
 
 patchedDependencies:
+  modern-web-guidance: 9d246e4059d0249db45fcf26d42ce43c69e014187575a57baa8807617027cfc9
   postcss-extend-rule@4.0.0: 148ad14460f2414d6d6a65142cf7527140db870a78901a18ce10cab29dba3d61
 
 importers:
@@ -309,7 +310,7 @@ importers:
         version: 1.33.0
       modern-web-guidance:
         specifier: ^1.0.2
-        version: 1.0.2
+        version: 1.0.2(patch_hash=9d246e4059d0249db45fcf26d42ce43c69e014187575a57baa8807617027cfc9)
       playwright:
         specifier: latest
         version: 1.65.1
@@ -10137,7 +10138,7 @@ snapshots:
     dependencies:
       minipass: 7.1.3
 
-  modern-web-guidance@1.0.2: {}
+  modern-web-guidance@1.0.2(patch_hash=9d246e4059d0249db45fcf26d42ce43c69e014187575a57baa8807617027cfc9): {}
 
   module-definition@6.0.2:
     dependencies:
