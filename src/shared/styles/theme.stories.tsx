@@ -139,18 +139,6 @@ function ThemePalette() {
           </div>
         </section>
       </div>
-      <div className="theme-other-colors">
-        <ColorSwatch label="Surface Tint" background="surface-tint" foreground="on-primary" />
-        <ColorSwatch
-          label="Surface Variant"
-          background="surface-variant"
-          foreground="on-surface-variant"
-        />
-        <section className="theme-background-pair" aria-label="Background colors">
-          <ColorSwatch label="Background" background="background" foreground="on-background" />
-          <ColorSwatch label="On Background" background="on-background" foreground="background" />
-        </section>
-      </div>
       <section className="theme-token-section" aria-labelledby="theme-fixed-heading">
         <h2 id="theme-fixed-heading">Fixed colors</h2>
         <div className="theme-fixed-grid">
@@ -236,18 +224,11 @@ const meta = preview.meta({
 
 export const Colors = meta.story({
   play: async ({ canvas }) => {
-    await expect(canvas.getByText("Surface Tint", { exact: true })).toBeVisible();
-    await expect(canvas.getByText("Surface Variant", { exact: true })).toBeVisible();
-
-    const backgroundGroup = canvas.getByRole("region", { name: "Background colors" });
-    const [background, onBackground] =
-      backgroundGroup.querySelectorAll<HTMLElement>("[data-color-token]");
-    if (!background || !onBackground) throw new Error("Missing background color swatches");
-    await expect(background.dataset.colorToken).toBe("background");
-    await expect(onBackground.dataset.colorToken).toBe("on-background");
-    await expect(background.style.color).toBe("var(--md-sys-color-on-background)");
-    await expect(onBackground.style.color).toBe("var(--md-sys-color-background)");
-    await expect(background.offsetHeight).toBeGreaterThan(onBackground.offsetHeight);
+    await expect(canvas.queryByText("Surface Tint", { exact: true })).not.toBeInTheDocument();
+    await expect(canvas.queryByText("Surface Variant", { exact: true })).not.toBeInTheDocument();
+    await expect(
+      canvas.queryByRole("region", { name: "Background colors" }),
+    ).not.toBeInTheDocument();
 
     for (const accent of accents) {
       const label = accent.charAt(0).toUpperCase() + accent.slice(1);
