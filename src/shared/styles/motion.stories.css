@@ -1,0 +1,115 @@
+.motion-sheet {
+  min-block-size: 100vh;
+  padding: 1.5rem;
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  font: var(--typescale-body-medium);
+  letter-spacing: var(--typescale-body-medium-letter-spacing);
+}
+
+.motion-heading {
+  margin: 0;
+  font: var(--typescale-headline-medium);
+  letter-spacing: var(--typescale-headline-medium-letter-spacing);
+}
+
+.motion-schemes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 1rem 0;
+  padding: 0;
+  border: 0;
+}
+
+.motion-schemes label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.motion-button {
+  min-block-size: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: var(--shape-full);
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  font: var(--typescale-label-large);
+  letter-spacing: var(--typescale-label-large-letter-spacing);
+  cursor: pointer;
+}
+
+.motion-button:focus-visible,
+.motion-schemes input:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 3px;
+}
+
+.motion-preference {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.motion-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+}
+
+.motion-card {
+  min-inline-size: 0;
+  padding: 1rem;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--shape-medium);
+  background: var(--md-sys-color-surface-container-lowest);
+}
+
+.motion-card h2 {
+  margin: 0;
+  font: var(--typescale-title-medium);
+  letter-spacing: var(--typescale-title-medium-letter-spacing);
+  text-transform: capitalize;
+}
+
+.motion-card p {
+  margin: 1rem 0 0.5rem;
+}
+
+.motion-card code {
+  overflow-wrap: anywhere;
+}
+
+.motion-track {
+  min-inline-size: 9rem;
+  margin-block-end: 0.5rem;
+  padding: 0.5rem;
+  border-radius: var(--shape-small);
+  background: var(--md-sys-color-surface-container);
+}
+
+.motion-spatial,
+.motion-effects {
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: var(--shape-small);
+  background: var(--md-sys-color-primary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .motion-spatial {
+    transition: transform var(--demo-spatial-duration) var(--demo-spatial);
+  }
+}
+
+.motion-card[data-moved="true"] .motion-spatial {
+  transform: translateX(5rem);
+}
+
+.motion-effects {
+  opacity: 0.25;
+  transition: opacity var(--demo-effects-duration) var(--demo-effects);
+}
+
+.motion-card[data-moved="true"] .motion-effects {
+  opacity: 1;
+}

@@ -29,7 +29,7 @@ Generated files use the `*.gen.*` naming convention.
 Storybook's Theme and Contrast toolbar menus apply to all stories. Choose System
 to follow the operating system, or select a specific color scheme and contrast.
 
-The Foundations/Theme, Foundations/Typography, and Foundations/Shape Docs pages
+The Foundations/Theme, Foundations/Typography, Foundations/Shape, and Foundations/Motion Docs pages
 summarize Material 3 usage and this project's customizations. Read them before
 mapping tokens to new components. Run `vp run storybook` to browse them.
 

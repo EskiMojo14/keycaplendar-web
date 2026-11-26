@@ -12,6 +12,7 @@
     "test:storybook": "vp test --project=storybook",
     "test:watch": "vp test watch",
     "dev": "vp dev --port 3000",
+    "generate-motion": "vpx ./scripts/generate-motion.ts",
     "generate-palette": "vpx ./scripts/generate-palette.ts",
     "generate-routes": "vp build",
     "build": "vp build",

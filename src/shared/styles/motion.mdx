@@ -1,0 +1,84 @@
+import { Meta, Canvas } from "@storybook/addon-docs/blocks";
+import * as MotionStories from "./motion.stories";
+
+<Meta of={MotionStories} />
+
+# Motion
+
+Use motion to explain a change, maintain context, and give feedback rather than
+adding movement for its own sake. This summary follows
+[Material 3 motion guidance](https://m3.material.io/styles/motion) and maps it
+to this project's CSS tokens. Reviewed November 2026.
+
+## Choose a scheme and token
+
+Material's current motion system uses springs. The **expressive** scheme adds
+bounce to spatial changes; **standard** is more restrained. Keep a consistent
+scheme across most of the product, with deliberate exceptions for important moments.
+This project defaults to expressive. Set `data-motion="standard"` on an ancestor
+to opt a subtree into standard, or `data-motion="expressive"` to switch it back.
+
+| Type    | Use                                          | Speeds              |
+| ------- | -------------------------------------------- | ------------------- |
+| Spatial | Position, size, rotation, or shape changes   | Fast, default, slow |
+| Effects | Opacity and color changes, without overshoot | Fast, default, slow |
+
+Use **default** for most changes; fast suits small components such as buttons
+and switches, while slow suits larger changes. Consult component guidance when
+using a Material component. Spatial and effects can use different speeds in
+the same interaction.
+
+## Apply both parts of a spring
+
+Each spring has an easing token and a matching `-duration` token. Use both;
+do not mix one speed's curve with another speed's duration.
+
+```css
+.sample {
+  transition:
+    transform var(--md-sys-motion-spring-fast-spatial-duration)
+      var(--md-sys-motion-spring-fast-spatial),
+    opacity var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects);
+}
+```
+
+The generated `linear()` curves approximate Material's Compose spring parameters
+from rest, with a precomputed settling duration. They are CSS timing functions,
+not physics simulations: an interrupted or retargeted CSS transition does not
+preserve spring velocity. The generated durations are project approximations,
+not the cubic-bezier duration recommendations in Material's specs. Effects
+tokens are shared by both schemes in this project.
+
+## Reduced motion
+
+Respect `prefers-reduced-motion` and ensure the final state is still clear.
+The project changes spatial spring tokens to a near-instant linear transition
+under reduced motion, while leaving effects tokens unchanged. Choose the
+appropriate alternative for each interaction: an abrupt jump can still be
+uncomfortable, so remove or replace nonessential spatial motion when needed.
+Effects are not automatically disabled; avoid flashing and consider whether a
+fade is appropriate. Easing/duration and ripple tokens are not automatically
+reduced, so consumers must handle their own reduced-motion behavior.
+
+Prefer `transform` and `opacity` for visual animation where appropriate. Avoid
+relying on a transition-end event alone: if a transition is removed or canceled,
+the event may not fire.
+
+## Easing and duration compatibility
+
+The `--md-sys-motion-easing-*` and `--md-sys-motion-duration-*` tokens provide
+Material's older easing-and-duration system. Material retains it for transitions
+and teams not yet using the spring system; it is no longer maintained. Pair an
+easing with a duration, and account for reduced motion separately. The
+`--md-comp-ripple-*` durations are component-specific timing, not spring tokens.
+
+## Demo
+
+<Canvas of={MotionStories.Tokens} />
+
+### Sources
+
+- [Material 3: motion schemes and spring usage](https://m3.material.io/styles/motion)
+- [Material 3: motion specifications](https://m3.material.io/styles/motion/overview/specs)
+- [Material 3: easing and duration](https://m3.material.io/styles/motion/easing-and-duration)
