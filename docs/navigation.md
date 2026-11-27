@@ -219,8 +219,11 @@ Connected [navigation-tab groups](tabs.md#route-navigation) explicitly opt into
 directional panel slides instead; unrelated route changes retain this pattern.
 The primary rail or bottom bar directly inside `NavigationRailLayout` uses a
 separate `primary-navigation` snapshot. Its new image stays visible without a
-fade or geometry animation above the transitioning content. Only use one
-application-shell layout per document: transition names must be unique.
+fade or geometry animation above the transitioning content. The shell footer
+uses its own `site-footer` snapshot with the same static treatment, excluding
+it from the page fade-through. Its normal scrolling and layout remain unchanged.
+Only use one application-shell layout per document: transition names must be
+unique.
 Standalone rails in caller-owned layouts can opt into this same behavior with
 `style={{ viewTransitionName: "primary-navigation" }}`.
 

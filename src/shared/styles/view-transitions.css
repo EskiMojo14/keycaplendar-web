@@ -2,16 +2,23 @@
   view-transition-name: primary-navigation;
 }
 
-::view-transition-group(primary-navigation) {
+.navigation-rail-layout__content > .site-footer {
+  view-transition-name: site-footer;
+}
+
+::view-transition-group(primary-navigation),
+::view-transition-group(site-footer) {
   animation: none;
   z-index: 1;
 }
 
-::view-transition-new(primary-navigation) {
+::view-transition-new(primary-navigation),
+::view-transition-new(site-footer) {
   animation: none;
 }
 
-::view-transition-old(primary-navigation) {
+::view-transition-old(primary-navigation),
+::view-transition-old(site-footer) {
   display: none;
 }
 
