@@ -28,12 +28,15 @@ interface NavigationDemoProps extends NavigationRailProps {
   count?: number;
   longLabels?: boolean;
   disabled?: boolean;
+  toggleFab?: boolean;
 }
 
 function NavigationDemo({
   count = 3,
   longLabels = false,
   disabled = false,
+  toggleFab = false,
+  fab,
   logo = (
     <img
       src="/logo.svg"
@@ -46,10 +49,11 @@ function NavigationDemo({
   ...props
 }: NavigationDemoProps) {
   const [current, setCurrent] = useState("calendar");
+  const [showFab, setShowFab] = useState(true);
   return (
     <NavigationRailLayout
       navigation={
-        <NavigationRail {...props} logo={logo}>
+        <NavigationRail {...props} logo={logo} fab={showFab ? fab : null}>
           {destinations.slice(0, count).map((destination) => (
             <ExternalLinkNavigationItem
               key={destination.id}
@@ -71,6 +75,7 @@ function NavigationDemo({
     >
       <header>
         <h1>{destinations.find((destination) => destination.id === current)?.label}</h1>
+        {toggleFab && <Button onClick={() => setShowFab(!showFab)}>Toggle FAB</Button>}
         <p>
           Resize the preview: stacked phone items, horizontal tablet items, then a collapsed rail.
         </p>
@@ -113,6 +118,7 @@ export const WithFab = meta.story({
     <NavigationDemo
       {...args}
       logo={null}
+      toggleFab
       fab={<Fab aria-label="Create plan" icon={<MdSymbol>edit</MdSymbol>} onClick={fn()} />}
     />
   ),

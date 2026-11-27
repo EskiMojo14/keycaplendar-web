@@ -1,5 +1,12 @@
 import { createLink } from "@tanstack/react-router";
-import type { ComponentPropsWithRef, MouseEventHandler, ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ComponentPropsWithRef,
+  type MouseEventHandler,
+  type ReactNode,
+} from "react";
 import BEMHelper from "react-bem-helper";
 
 import { useRipple } from "#/shared/components/ripple";
@@ -13,10 +20,39 @@ export interface NavigationRailProps extends ComponentPropsWithRef<"nav"> {
 }
 
 export function NavigationRail({ children, className, logo, fab, ...props }: NavigationRailProps) {
+  const fabRef = useRef<HTMLDivElement>(null);
+  const [fabState, setFabState] = useState({ source: fab, rendered: fab });
+  const hasFab = fab != null;
+
+  // Keep the outgoing node until its visual exit finishes.
+  if (fabState.source !== fab) {
+    setFabState({ source: fab, rendered: hasFab ? fab : fabState.rendered });
+  }
+
+  useEffect(() => {
+    if (hasFab) return undefined;
+    const animations = fabRef.current?.getAnimations() ?? [];
+    let cancelled = false;
+    void Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
+      if (!cancelled) setFabState((state) => ({ ...state, rendered: null }));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [hasFab]);
+
   return (
     <nav {...props} {...navigationBem({ extra: className })}>
       {logo && <div {...navigationBem({ element: "logo" })}>{logo}</div>}
-      {fab != null && <div {...navigationBem({ element: "fab" })}>{fab}</div>}
+      <div
+        ref={fabRef}
+        {...navigationBem({ element: "fab" })}
+        data-present={hasFab || undefined}
+        inert={!hasFab}
+        aria-hidden={!hasFab}
+      >
+        <div {...navigationBem({ element: "fab-content" })}>{fabState.rendered}</div>
+      </div>
       <ul {...navigationBem({ element: "list" })}>{children}</ul>
     </nav>
   );

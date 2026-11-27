@@ -77,10 +77,38 @@
   }
 
   &__fab {
+    display: grid;
+    grid-template-rows: 0fr;
+    flex: none;
+    margin-block-end: 0;
+    opacity: 0;
+    scale: 0;
+    transform-origin: center;
+
+    &[data-present] {
+      grid-template-rows: 1fr;
+      margin-block-end: 24px;
+      opacity: 1;
+      scale: 1;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        grid-template-rows var(--md-sys-motion-spring-fast-spatial-duration)
+          var(--md-sys-motion-spring-fast-spatial),
+        margin-block-end var(--md-sys-motion-spring-fast-spatial-duration)
+          var(--md-sys-motion-spring-fast-spatial),
+        scale var(--md-sys-motion-spring-fast-spatial-duration)
+          var(--md-sys-motion-spring-fast-spatial),
+        opacity var(--md-sys-motion-spring-fast-effects-duration)
+          var(--md-sys-motion-spring-fast-effects);
+    }
+  }
+
+  &__fab-content {
     display: flex;
     justify-content: center;
-    flex: none;
-    margin-block-end: 24px;
+    min-block-size: 0;
   }
 
   &__list {
@@ -245,6 +273,15 @@
   }
 }
 
+@starting-style {
+  .navigation-rail__fab[data-present] {
+    grid-template-rows: 0fr;
+    margin-block-end: 0;
+    opacity: 0;
+    scale: 0;
+  }
+}
+
 @media (--tablet-large), (--laptop), (--desktop) {
   .navigation-rail__fab .fab {
     --md-sys-elevation-shadow-level3: var(--md-sys-elevation-shadow-level0);
@@ -263,9 +300,15 @@
 
     &__content {
       grid-column: 1;
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition: padding-block-end var(--md-sys-motion-spring-fast-spatial-duration)
+          var(--md-sys-motion-spring-fast-spatial);
+      }
     }
 
-    &:has(> .navigation-rail .navigation-rail__fab):not(:has(.root-fallback)) &__content {
+    &:has(> .navigation-rail .navigation-rail__fab[data-present]):not(:has(.root-fallback))
+      &__content {
       padding-block-end: 128px;
       scroll-padding-block-end: 128px;
     }
@@ -289,7 +332,9 @@
       z-index: 1;
       inset-block-end: calc(100% + 16px);
       inset-inline-end: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
-      margin: 0;
+      &[data-present] {
+        margin: 0;
+      }
     }
 
     &__list {

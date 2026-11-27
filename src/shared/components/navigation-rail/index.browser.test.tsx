@@ -5,7 +5,7 @@ import {
   createRouter,
   RouterProvider,
 } from "@tanstack/react-router";
-import { createRef, type MouseEventHandler } from "react";
+import { createRef, useState, type MouseEventHandler } from "react";
 import { beforeEach, expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
@@ -22,6 +22,67 @@ import {
 
 beforeEach(async () => {
   await page.viewport(1024, 768);
+});
+
+test("removing a FAB disables it immediately and finishes before a new FAB appears", async () => {
+  const ref = createRef<HTMLButtonElement>();
+  function Demo() {
+    const [visible, setVisible] = useState(true);
+    return (
+      <>
+        <NavigationRail
+          fab={
+            visible ? (
+              <Fab ref={ref} aria-label="Create plan" icon={<MdSymbol>add</MdSymbol>} />
+            ) : null
+          }
+        />
+        <button type="button" onClick={() => setVisible(!visible)}>
+          Toggle action
+        </button>
+      </>
+    );
+  }
+  await page.render(<Demo />);
+  await expect.element(page.getByRole("button", { name: "Create plan" })).toBeVisible();
+  const button = ref.current;
+  await page.getByRole("button", { name: "Toggle action" }).click();
+  await expect.element(page.getByRole("button", { name: "Create plan" })).not.toBeInTheDocument();
+  await expect.poll(() => button?.isConnected).toBe(false);
+  await page.getByRole("button", { name: "Toggle action" }).click();
+  await expect.element(page.getByRole("button", { name: "Create plan" })).toBeVisible();
+});
+
+test("a FAB returns safely when its collapse is interrupted", async () => {
+  const ref = createRef<HTMLButtonElement>();
+  function Demo() {
+    const [visible, setVisible] = useState(true);
+    return (
+      <>
+        <NavigationRail
+          fab={
+            visible ? (
+              <Fab ref={ref} aria-label="Create plan" icon={<MdSymbol>add</MdSymbol>} />
+            ) : null
+          }
+        />
+        <button type="button" onClick={() => setVisible(!visible)}>
+          Toggle action
+        </button>
+      </>
+    );
+  }
+  await page.render(<Demo />);
+  const fab = page.getByRole("button", { name: "Create plan" });
+  await expect.element(fab).toBeVisible();
+  const original = ref.current;
+  const toggle = page.getByRole("button", { name: "Toggle action" });
+  await toggle.click();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(fab).toBeVisible();
+  expect(ref.current).toBe(original);
+  await fab.click();
+  await expect.element(fab).toBeVisible();
 });
 
 test("navigation preserves native link names, current-page state and Tab/Enter behavior", async () => {

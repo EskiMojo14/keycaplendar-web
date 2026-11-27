@@ -69,6 +69,10 @@ for the largest supported FAB and keeps focused content clear of it. The
 standalone rail expects its caller to reserve equivalent content space when
 using the floating slot.
 
+When routes add or remove a FAB, it expands or collapses smoothly along with
+its space in the rail. An outgoing FAB becomes inert immediately and unmounts
+after the transition. Reduced-motion preferences disable this animation.
+
 Routes can supply a `staticData.fab` React node. The deepest matched route with
 this property takes precedence; `null` explicitly clears an inherited action.
 The shell hides it for error and not-found fallbacks.
