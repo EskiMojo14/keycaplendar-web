@@ -49,3 +49,16 @@ serialize the result when exact SSR/client agreement is needed.
 
 The dependency is pinned to 0.4.0 with an ESM import patch; see the
 [patch ledger](../patches/README.md).
+
+## Storybook demo
+
+Open **Foundations / Image Palette / Uploadable Image** to upload a local image
+and preview its palette on a card and buttons. Extraction uses a thumbnail with
+a longest edge of 128px; the card displays the original image. The image stays
+in the browser, and object URLs are released when replaced, reset, or unmounted.
+Invalid or fully transparent images produce an accessible error message.
+
+Use the variant control to compare filled, elevated, and outlined cards, and the
+theme toolbar to switch light/dark modes. The generated palette is scoped to the
+card and always uses standard contrast. **Reset image** restores the default card;
+the favorite button demonstrates a local toggle without saving anything.

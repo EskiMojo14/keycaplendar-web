@@ -1,0 +1,84 @@
+.image-palette-story {
+  display: grid;
+  gap: 24px;
+  inline-size: min(100%, 560px);
+  margin-inline: auto;
+  color: var(--md-sys-color-on-surface);
+
+  > header {
+    display: grid;
+    gap: 8px;
+
+    > h1 {
+      margin: 0;
+      font: var(--md-sys-typescale-headline-small);
+      letter-spacing: var(--md-sys-typescale-headline-small-letter-spacing);
+    }
+
+    > p {
+      margin: 0;
+      font: var(--md-sys-typescale-body-large);
+      letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
+    }
+  }
+
+  &__upload {
+    display: grid;
+    gap: 8px;
+    min-inline-size: 0;
+    font: var(--md-sys-typescale-body-medium);
+    letter-spacing: var(--md-sys-typescale-body-medium-letter-spacing);
+
+    > label {
+      font: var(--md-sys-typescale-title-medium);
+      letter-spacing: var(--md-sys-typescale-title-medium-letter-spacing);
+    }
+
+    > :is(p, output) {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+
+    > input {
+      box-sizing: border-box;
+      inline-size: 100%;
+      min-inline-size: 0;
+      min-block-size: 48px;
+      border: 1px solid var(--md-sys-color-outline);
+      border-radius: var(--md-sys-shape-small);
+      background: var(--md-sys-color-surface);
+      color: inherit;
+      font: inherit;
+      font-size: max(1rem, 1em);
+
+      &::file-selector-button {
+        min-block-size: 48px;
+        margin-inline-end: 12px;
+        padding-inline: 16px;
+        border: 0;
+        background: var(--md-sys-color-primary-container);
+        color: var(--md-sys-color-on-primary-container);
+        font: inherit;
+        cursor: pointer;
+      }
+
+      &:focus-visible {
+        outline: 3px solid var(--md-sys-color-primary);
+        outline-offset: 3px;
+      }
+    }
+  }
+
+  &__status {
+    color: var(--md-sys-color-on-surface-variant);
+
+    &--error {
+      color: var(--md-sys-color-error);
+    }
+  }
+
+  &__card > img {
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+}
