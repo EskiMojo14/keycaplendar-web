@@ -28,6 +28,11 @@
     flex: 1 0 auto;
     min-inline-size: 0;
 
+    &:has(> .tabs__panels) {
+      display: flex;
+      flex-direction: column;
+    }
+
     &:focus-visible {
       outline: 2px solid var(--md-sys-color-secondary);
       outline-offset: -3px;

@@ -71,6 +71,12 @@ still switches content immediately; add this wrapper to enable panel motion.
 For vertical layouts, position `TabPanels` beside `TabList` instead of placing
 individual panels in the outer grid.
 
+`TabPanels` and its visible panel grow to fill the available space when the
+wrapper is a flex item. The application shell does this automatically for
+route panels directly inside its main region. For local tabs, use a column flex
+layout on the surrounding `Tabs` when the panel should fill remaining height.
+Panel content can still grow beyond the available space.
+
 When `Element.startViewTransition` is available and reduced motion isn't
 requested:
 

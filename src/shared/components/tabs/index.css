@@ -280,7 +280,9 @@
     );
     --tabs-panel-y: 0px;
 
-    display: flow-root;
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
     min-inline-size: 0;
     overflow: clip;
 
@@ -364,6 +366,12 @@
     &[hidden] {
       display: none;
     }
+  }
+
+  &__panel,
+  &__route-panel {
+    flex: 1 0 auto;
+    min-inline-size: 0;
   }
 }
 

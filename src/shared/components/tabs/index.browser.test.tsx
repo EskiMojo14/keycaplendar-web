@@ -2,6 +2,8 @@ import { act, Suspense, use, useState } from "react";
 import { expect, onTestFinished, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
+import { NavigationRailLayout } from "#/shared/components/navigation-rail";
+
 import { ExternalLinkTab, Tab, TabList, TabNav, TabPanel, TabPanels, Tabs } from "./index";
 import type { TabsProps } from "./index";
 
@@ -41,6 +43,76 @@ function Demo({ disabled = false, orientation = "horizontal", dir, onValueChange
     </Tabs>
   );
 }
+
+test("routed tab content fills the page above the footer and long content remains scrollable", async () => {
+  await page.viewport(375, 667);
+  const result = await page.render(
+    <NavigationRailLayout
+      navigation={<nav aria-label="Main navigation" />}
+      header={<header>Page header</header>}
+      footer={<footer>Page footer</footer>}
+    >
+      <TabPanels>
+        <div>Route content</div>
+      </TabPanels>
+    </NavigationRailLayout>,
+  );
+  const main = page.getByRole("main").element();
+  const routePanel = page.getByText("Route content").element().parentElement;
+  expect(routePanel?.getBoundingClientRect().height).toBeCloseTo(
+    main.getBoundingClientRect().height,
+  );
+
+  await result.rerender(
+    <NavigationRailLayout
+      navigation={<nav aria-label="Main navigation" />}
+      header={<header>Page header</header>}
+      footer={<footer>Page footer</footer>}
+    >
+      <TabPanels>
+        <div style={{ blockSize: 1200 }}>Long route content</div>
+      </TabPanels>
+    </NavigationRailLayout>,
+  );
+  const footer = page.getByText("Page footer").element();
+  footer.scrollIntoView();
+  expect(footer.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight);
+  expect(page.getByText("Long route content").element().getBoundingClientRect().height).toBe(1200);
+});
+
+test("the selected local panel fills the space in a flexible tab layout", async () => {
+  await page.render(
+    <Tabs
+      defaultValue="calendar"
+      style={{ display: "flex", flexDirection: "column", blockSize: 400 }}
+    >
+      <TabList aria-label="Explore">
+        <Tab value="calendar">Calendar</Tab>
+        <Tab value="live">Live</Tab>
+      </TabList>
+      <TabPanels>
+        <TabPanel value="calendar">Upcoming releases</TabPanel>
+        <TabPanel value="live">Open group buys</TabPanel>
+      </TabPanels>
+    </Tabs>,
+  );
+  const list = page.getByRole("tablist", { name: "Explore" }).element();
+  const panel = page.getByRole("tabpanel", { name: "Calendar" }).element();
+  expect(panel.getBoundingClientRect().height).toBeGreaterThan(300);
+  expect(panel.getBoundingClientRect().bottom).toBeCloseTo(
+    list.parentElement?.getBoundingClientRect().bottom ?? 0,
+  );
+
+  await page.getByRole("tab", { name: "Live" }).click();
+  const nextPanel = page.getByRole("tabpanel", { name: "Live" }).element();
+  await expect
+    .poll(
+      () =>
+        nextPanel.getBoundingClientRect().bottom -
+        (list.parentElement?.getBoundingClientRect().bottom ?? 0),
+    )
+    .toBeCloseTo(0);
+});
 
 test("arrow keys select local content, skip disabled tabs and keep one tab stop", async () => {
   const changed = vi.fn<NonNullable<TabsProps["onValueChange"]>>();
