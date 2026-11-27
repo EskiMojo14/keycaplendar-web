@@ -43,6 +43,19 @@ export const Wishlist = meta.story({
   },
 });
 
+export const NoKeysetsFound = meta.story({
+  args: {
+    icon: <img src="/empty.svg" alt="" />,
+    title: "No keysets found",
+    supporting: "Try a different search or adjust your filters.",
+    action: undefined,
+    style: { "--empty-state-icon-size": 176 },
+  },
+  argTypes: {
+    style: { table: { disable: true } },
+  },
+});
+
 export const Offline = meta.story({
   args: {
     icon: <MdSymbol>cloud_off</MdSymbol>,
