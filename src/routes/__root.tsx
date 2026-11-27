@@ -27,6 +27,7 @@ import {
 } from "#/shared/components/navigation-rail";
 import { symbolsUrl, MdSymbol } from "#/shared/components/symbol/index.tsx";
 import { TopAppBar } from "#/shared/components/top-app-bar";
+import { loadBrowserPolyfills } from "#/shared/lib/browser-polyfills";
 import { defaultTab } from "#/utils/route";
 
 import { tabsSchema as exploreTabsSchema } from "./(explore)/-constants";
@@ -34,6 +35,8 @@ import { tabsSchema as mySetsTabsSchema } from "./(signed-in)/my-sets/-constants
 import { tabsSchema as statisticsTabsSchema } from "./statistics/-constants";
 
 import appCss from "#/shared/styles/index.css?url";
+
+await loadBrowserPolyfills();
 
 const rootFallbackBem = BEMHelper("root-fallback");
 

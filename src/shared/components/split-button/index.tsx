@@ -48,8 +48,7 @@ export function SplitButton({
   const blocked = disabled || ariaDisabled === true || ariaDisabled === "true";
 
   useEffect(() => {
-    // Browser support may still be loading when a disabled split button first mounts.
-    if (blocked) menuRef.current?.hidePopover?.();
+    if (blocked) menuRef.current?.hidePopover();
   }, [blocked]);
 
   function renderTrigger(props: MenuTriggerProps) {

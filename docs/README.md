@@ -9,6 +9,8 @@ verified project decisions.
   extraction and React-compatible light/dark style variables.
 - [Stylesheet loading](stylesheet-loading.md): Load shared and route-specific
   CSS without relying on application JavaScript; story- and test-only exceptions.
+- [Browser polyfills](browser-polyfills.md): Shared feature detection and awaited
+  initialization in the root route, browser tests and Storybook.
 - [Favicons](favicons.md): SVG-first browser icons, PNG/ICO alternatives, and
   the iOS home-screen icon.
 - [Component density](density.md): Height scaling, nested presets, Storybook

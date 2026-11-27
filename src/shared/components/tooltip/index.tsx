@@ -41,19 +41,6 @@ interface TouchPress {
   showedHint: boolean;
 }
 
-let browserSupport: Promise<void> | undefined;
-
-function loadBrowserSupport() {
-  return (browserSupport ??= (async () => {
-    if (!("popover" in HTMLElement.prototype)) {
-      await import("@oddbird/popover-polyfill");
-    }
-    if (!("interestForElement" in HTMLButtonElement.prototype)) {
-      await import("interestfor");
-    }
-  })());
-}
-
 function isOpen(hint: HTMLElement) {
   return (
     hint.classList.contains(":popover-open") ||
@@ -140,10 +127,6 @@ export function withTooltip<P extends TriggerProps>(
         }
       }
       if (!hasTooltip) return undefined;
-
-      void loadBrowserSupport().catch((error: unknown) => {
-        console.error("Unable to load tooltip browser support.", error);
-      });
 
       const hint = document.getElementById(tooltipId);
       if (!hint) return undefined;

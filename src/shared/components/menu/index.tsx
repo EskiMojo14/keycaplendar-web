@@ -105,18 +105,9 @@ export function Menu({
     const button = triggerRef.current;
     if (!menu || !button) return undefined;
 
-    let disposed = false;
-    async function loadSupport() {
-      if (!("popover" in HTMLElement.prototype)) {
-        await import("@oddbird/popover-polyfill");
-      }
-      if (button && !disposed && !("commandForElement" in HTMLButtonElement.prototype)) {
-        button.setAttribute("popovertarget", id);
-      }
+    if (!("commandForElement" in HTMLButtonElement.prototype)) {
+      button.setAttribute("popovertarget", id);
     }
-    void loadSupport().catch((error: unknown) => {
-      console.error("Unable to load menu browser support.", error);
-    });
 
     function positionFallback() {
       if (!menu || !button || !isOpen(menu) || CSS.supports("position-area: block-end")) return;
@@ -182,7 +173,6 @@ export function Menu({
     document.addEventListener("scroll", positionFallback, true);
     window.addEventListener("resize", positionFallback);
     return () => {
-      disposed = true;
       observer.disconnect();
       menu.removeEventListener("beforetoggle", beforeToggle);
       menu.removeEventListener("toggle", toggle);

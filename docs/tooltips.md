@@ -89,7 +89,9 @@ flipping. Browsers without anchor positioning retain centered popover placement
 instead of stranding the hint at the viewport origin.
 
 The `interestfor` polyfill is loaded only without native interest invokers.
-The Popover polyfill is loaded only without native Popover support. Older
+The Popover polyfill is loaded only without native Popover support.
+[Browser initialization](browser-polyfills.md) loads them before components
+mount, rather than each tooltip owning a loader. Older
 Popover implementations also get explicit single-hint and outside-dismiss
 handling. Polyfilled popovers cannot escape all clipping ancestors like the
 native top layer can.

@@ -74,7 +74,8 @@ navigation installed only in unsupported browsers. Explicit ARIA menu/item roles
 are retained because the verified Chromium 150 runtime supports focusgroup movement
 but doesn't expose its inferred menu roles in the accessibility tree. Explicit roles
 preserve native movement while making the widget accessible. Invoker commands fall back
-to `popovertarget`; the existing Popover polyfill loads only when needed.
+to `popovertarget`; [browser initialization](browser-polyfills.md) loads the
+Popover polyfill only when needed, before components mount.
 Missing source anchoring receives a per-instance named anchor.
 
 Use `MenuItem` for commands, `ExternalLinkMenuItem` for native anchors,

@@ -4,6 +4,8 @@ import { useLayoutEffect } from "react";
 import type { ReactNode } from "react";
 import { themes } from "storybook/theming";
 
+import { loadBrowserPolyfills } from "#/shared/lib/browser-polyfills";
+
 import "../src/shared/styles/index.css";
 
 type PreviewGlobalsProps = {
@@ -46,6 +48,7 @@ function PreviewGlobals({ theme, contrast, density, direction, children }: Previ
 
 export default definePreview({
   addons: [addonDocs()],
+  beforeAll: loadBrowserPolyfills,
   globalTypes: {
     theme: {
       description: "Color scheme",
