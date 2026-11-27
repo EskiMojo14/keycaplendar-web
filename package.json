@@ -33,10 +33,12 @@
     "@tanstack/react-router-ssr-query": "1.167.3",
     "@tanstack/react-start": "1.169.7",
     "interestfor": "^1.0.14",
+    "mutative": "^2.0.2",
     "normalize.css": "^8.0.1",
     "react": "^19.3.1",
     "react-bem-helper": "^1.4.1",
     "react-dom": "^19.3.1",
+    "use-local-slice": "^2.0.0",
     "valibot": "^1.5.0"
   },
   "devDependencies": {
