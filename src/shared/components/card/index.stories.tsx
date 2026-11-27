@@ -3,7 +3,13 @@ import { fn } from "storybook/test";
 import { Button } from "#/shared/components/button";
 import preview from "#storybook/preview";
 
-import { Card, CardAction, ExternalLinkCardAction, InternalLinkCardAction } from "./index";
+import {
+  Card,
+  CardAction,
+  CardPrimary,
+  ExternalLinkCardAction,
+  InternalLinkCardAction,
+} from "./index";
 
 import "./stories.css";
 
@@ -43,7 +49,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "MD3 elevated, filled, and outlined cards, plus a custom tonal variant using primary-container/on-primary-container colors. Non-interactive article containers by default, with 12px beveled corners, 16px padding, theme colors, and shared elevation/spring tokens. Use one CardAction, ExternalLinkCardAction, or InternalLinkCardAction in the heading for a whole-card native action with bounded ripple and a card-level focus ring. Following MD3 accessibility guidance, use ordinary buttons/links instead when a card has independent actions; don't combine them with a whole-card action. Direct media, heading, content, and footer children retain meaningful source order. The dragged prop is visual only, not a drag-and-drop implementation.",
+          "MD3 elevated, filled, and outlined cards, plus a custom tonal variant. Cards are non-interactive articles by default. Use one CardAction in the heading for a whole-card action, or wrap the primary content in CardPrimary to limit its hit area and feedback when the card also has independent actions. Keep those actions outside CardPrimary. The dragged prop is visual only, not drag-and-drop behavior.",
       },
     },
   },
@@ -112,6 +118,31 @@ export const Actionable = meta.story({
           <CardAction onClick={fn()}>Open weekend plan</CardAction>
         </h2>
         <p>The heading names the action. Its hit area covers the entire card.</p>
+      </Card>
+    </div>
+  ),
+});
+
+export const SeparateActions = meta.story({
+  argTypes: { children: { table: { disable: true } } },
+  render: (args) => (
+    <div className="card-story-single">
+      <Card {...args}>
+        <CardPrimary>
+          <Landscape />
+          <h2>
+            <CardAction onClick={fn()}>Open weekend plan</CardAction>
+          </h2>
+          <p>Explore the plan without activating its separate actions.</p>
+        </CardPrimary>
+        <footer>
+          <Button color="tonal" onClick={fn()}>
+            Save plan
+          </Button>
+          <Button color="filled" onClick={fn()}>
+            Edit plan
+          </Button>
+        </footer>
       </Card>
     </div>
   ),

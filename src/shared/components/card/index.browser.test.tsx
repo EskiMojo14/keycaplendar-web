@@ -11,7 +11,13 @@ import { page, userEvent } from "vite-plus/test/browser";
 
 import { Button } from "#/shared/components/button";
 
-import { Card, CardAction, ExternalLinkCardAction, InternalLinkCardAction } from "./index";
+import {
+  Card,
+  CardAction,
+  CardPrimary,
+  ExternalLinkCardAction,
+  InternalLinkCardAction,
+} from "./index";
 
 let container: HTMLDivElement;
 
@@ -74,6 +80,102 @@ test("the primary action covers card content, keeps a concise name, and uses nat
   await userEvent.keyboard("{Enter} ");
   expect(activate).toHaveBeenCalledTimes(4);
   expect(submit).not.toHaveBeenCalled();
+});
+
+test("a bounded primary action leaves the footer and its controls independent", async () => {
+  const open = vi.fn<() => void>();
+  const save = vi.fn<() => void>();
+  await page.render(
+    <Card>
+      <CardPrimary>
+        <svg role="img" aria-label="River path" viewBox="0 0 320 180">
+          <path fill="currentColor" d="M0 0H320V180H0Z" />
+        </svg>
+        <h2>
+          <CardAction onClick={open}>Open plan</CardAction>
+        </h2>
+        <p>Walk by the river.</p>
+      </CardPrimary>
+      <footer>
+        <span>Plan actions</span>
+        <Button onClick={save}>Save plan</Button>
+      </footer>
+    </Card>,
+    { container },
+  );
+  await page.getByRole("img", { name: "River path" }).click({ force: true });
+  await page.getByText("Walk by the river.").click({ force: true });
+  expect(open).toHaveBeenCalledTimes(2);
+  await page.getByText("Plan actions").click();
+  expect(open).toHaveBeenCalledTimes(2);
+  await page.getByRole("button", { name: "Save plan" }).click();
+  expect(save).toHaveBeenCalledOnce();
+  expect(open).toHaveBeenCalledTimes(2);
+  await userEvent.tab({ shift: true });
+  await expect.element(page.getByRole("button", { name: "Open plan" })).toHaveFocus();
+  await userEvent.keyboard("{Enter} ");
+  expect(open).toHaveBeenCalledTimes(4);
+  await userEvent.tab();
+  await expect.element(page.getByRole("button", { name: "Save plan" })).toHaveFocus();
+});
+
+test("a disabled bounded primary action does not disable separate actions", async () => {
+  const open = vi.fn<() => void>();
+  const save = vi.fn<() => void>();
+  await page.render(
+    <Card>
+      <CardPrimary>
+        <h2>
+          <CardAction aria-disabled onClick={open}>
+            Open plan
+          </CardAction>
+        </h2>
+        <p>Plan details.</p>
+      </CardPrimary>
+      <footer>
+        <Button onClick={save}>Save plan</Button>
+      </footer>
+    </Card>,
+    { container },
+  );
+  await userEvent.tab();
+  await expect.element(page.getByRole("button", { name: "Open plan" })).toHaveFocus();
+  await userEvent.keyboard("{Enter} ");
+  await page.getByText("Plan details.").click({ force: true });
+  expect(open).not.toHaveBeenCalled();
+  await page.getByRole("button", { name: "Save plan" }).click();
+  expect(save).toHaveBeenCalledOnce();
+});
+
+test("a bounded link retains native navigation behavior without covering footer actions", async () => {
+  const navigate = vi.fn<MouseEventHandler<HTMLAnchorElement>>((event) => event.preventDefault());
+  const save = vi.fn<() => void>();
+  await page.render(
+    <Card>
+      <CardPrimary>
+        <h2>
+          <ExternalLinkCardAction href="https://example.com/plan" onClick={navigate}>
+            Read plan
+          </ExternalLinkCardAction>
+        </h2>
+        <p>Plan details.</p>
+      </CardPrimary>
+      <footer>
+        <Button onClick={save}>Save plan</Button>
+      </footer>
+    </Card>,
+    { container },
+  );
+  await page.getByText("Plan details.").click({ force: true });
+  expect(navigate).toHaveBeenCalledOnce();
+  await page.getByRole("button", { name: "Save plan" }).click();
+  expect(save).toHaveBeenCalledOnce();
+  expect(navigate).toHaveBeenCalledOnce();
+  await userEvent.tab({ shift: true });
+  await userEvent.keyboard(" ");
+  expect(navigate).toHaveBeenCalledOnce();
+  await userEvent.keyboard("{Enter}");
+  expect(navigate).toHaveBeenCalledTimes(2);
 });
 
 test("disabled primary actions block pointer and keyboard activation and can be re-enabled", async () => {

@@ -39,6 +39,12 @@ function useCardAction() {
   }
 }
 
+export function CardPrimary({ className, ...props }: ComponentPropsWithRef<"div">) {
+  useCardAction();
+
+  return <div {...props} {...cardBem({ element: "primary", extra: className })} />;
+}
+
 export type CardActionProps = ComponentPropsWithRef<"button">;
 
 export function CardAction({

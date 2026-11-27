@@ -82,6 +82,7 @@
 
     /* Neutral feedback preserves text contrast as accent-container tones change. */
     &::before,
+    .card__primary::before,
     .card__action > .ripple {
       color: var(--md-sys-color-on-surface);
     }
@@ -100,14 +101,16 @@
   }
 
   @media (hover: hover) {
-    &:where(:has(.card__action:not(:disabled, [aria-disabled="true"]):hover)) {
+    &:where(
+      :not(:has(.card__primary)):has(.card__action:not(:disabled, [aria-disabled="true"]):hover)
+    ) {
       --card-state-layer-opacity: var(--md-sys-state-hover-state-layer-opacity);
 
       box-shadow: var(--card-hover-elevation);
     }
   }
 
-  &:where(:has(.card__action:not(:disabled):focus-visible)) {
+  &:where(:not(:has(.card__primary)):has(.card__action:not(:disabled):focus-visible)) {
     --card-state-layer-opacity: var(--md-sys-state-focus-state-layer-opacity);
 
     outline: 2px solid var(--md-sys-color-secondary);
@@ -115,11 +118,13 @@
     box-shadow: var(--card-elevation);
   }
 
-  &--outlined:where(:has(.card__action:not(:disabled):focus-visible)) {
+  &--outlined:where(:not(:has(.card__primary)):has(.card__action:not(:disabled):focus-visible)) {
     --card-outline-color: var(--md-sys-color-on-surface);
   }
 
-  &:where(:has(.card__action:not(:disabled, [aria-disabled="true"]):active)) {
+  &:where(
+    :not(:has(.card__primary)):has(.card__action:not(:disabled, [aria-disabled="true"]):active)
+  ) {
     --card-state-layer-opacity: var(--md-sys-state-pressed-state-layer-opacity);
 
     box-shadow: var(--card-elevation);
@@ -136,7 +141,7 @@
     box-shadow: var(--card-dragged-elevation);
   }
 
-  &:where(:has(.card__action:is(:disabled, [aria-disabled="true"]))) {
+  &:where(:not(:has(.card__primary)):has(.card__action:is(:disabled, [aria-disabled="true"]))) {
     --card-state-layer-opacity: 0;
     --card-supporting-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
 
@@ -145,30 +150,32 @@
     color: var(--card-supporting-color);
   }
 
-  &--outlined:where(:has(.card__action:is(:disabled, [aria-disabled="true"]))) {
+  &--outlined:where(
+    :not(:has(.card__primary)):has(.card__action:is(:disabled, [aria-disabled="true"]))
+  ) {
     --card-outline-color: color-mix(in srgb, var(--md-sys-color-outline) 12%, transparent);
   }
 
-  > :where(h1, h2, h3, h4, h5, h6, hgroup, header, p, ul, dl, footer) {
+  :is(&, &__primary) > :where(h1, h2, h3, h4, h5, h6, hgroup, header, p, ul, dl, footer) {
     margin: 0;
   }
 
-  > :where(h1, h2, h3, h4, h5, h6),
-  > :where(hgroup, header) > :where(h1, h2, h3, h4, h5, h6) {
+  :is(&, &__primary) > :where(h1, h2, h3, h4, h5, h6),
+  :is(&, &__primary) > :where(hgroup, header) > :where(h1, h2, h3, h4, h5, h6) {
     margin: 0;
     font: var(--md-sys-typescale-title-large);
     letter-spacing: var(--md-sys-typescale-title-large-letter-spacing);
   }
 
-  > p,
-  > :where(hgroup, header) > p {
+  :is(&, &__primary) > p,
+  :is(&, &__primary) > :where(hgroup, header) > p {
     margin: 0;
     color: var(--card-supporting-color);
     transition: color var(--md-sys-motion-spring-fast-effects-duration)
       var(--md-sys-motion-spring-fast-effects);
   }
 
-  > :where(img, picture, video, svg):first-child {
+  :is(&, &__primary) > :where(img, picture, video, svg):first-child {
     display: block;
     flex: none;
     inline-size: calc(100% + 32px);
@@ -178,7 +185,7 @@
     margin-inline: -16px;
   }
 
-  > picture:first-child > img {
+  :is(&, &__primary) > picture:first-child > img {
     display: block;
     inline-size: 100%;
     block-size: auto;
@@ -190,6 +197,67 @@
     justify-content: flex-end;
     gap: 8px;
     padding-block-start: 8px;
+  }
+
+  &:has(> .card__primary) > footer {
+    margin-inline: -16px;
+    padding-inline: 16px;
+    border-block-start: 1px solid var(--md-sys-color-outline-variant);
+  }
+
+  &__primary {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 8px;
+    min-inline-size: 0;
+    min-block-size: 48px;
+    margin: -16px -16px 0;
+    padding: 16px;
+    border-radius: inherit;
+
+    &::before {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      border-radius: inherit;
+      background-color: currentColor;
+      opacity: var(--card-primary-state-layer-opacity, 0);
+      pointer-events: none;
+      content: "";
+      transition: opacity var(--md-sys-motion-spring-fast-effects-duration)
+        var(--md-sys-motion-spring-fast-effects);
+    }
+
+    @media (hover: hover) {
+      &:where(:has(.card__action:not(:disabled, [aria-disabled="true"]):hover)) {
+        --card-primary-state-layer-opacity: var(--md-sys-state-hover-state-layer-opacity);
+      }
+    }
+
+    &:where(:has(.card__action:not(:disabled):focus-visible)) {
+      --card-primary-state-layer-opacity: var(--md-sys-state-focus-state-layer-opacity);
+
+      outline: 2px solid var(--md-sys-color-secondary);
+      outline-offset: -3px;
+    }
+
+    &:where(:has(.card__action:not(:disabled, [aria-disabled="true"]):active)) {
+      --card-primary-state-layer-opacity: var(--md-sys-state-pressed-state-layer-opacity);
+    }
+
+    &:has(.card__action > .ripple[data-active])::before {
+      opacity: 0;
+      transition: none;
+    }
+
+    &:where(:has(.card__action:is(:disabled, [aria-disabled="true"]))) {
+      --card-primary-state-layer-opacity: 0;
+      --card-supporting-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+
+      color: var(--card-supporting-color);
+    }
   }
 
   &__action {
@@ -229,15 +297,27 @@
   .card {
     --card-outline-color: CanvasText;
 
-    &:where(:has(.card__action:focus-visible)) {
+    &:where(:not(:has(.card__primary)):has(.card__action:focus-visible)) {
       outline-color: Highlight;
     }
 
-    &:where(:has(.card__action:is(:disabled, [aria-disabled="true"]))) {
+    &:where(:not(:has(.card__primary)):has(.card__action:is(:disabled, [aria-disabled="true"]))) {
       --card-outline-color: GrayText;
       --card-supporting-color: GrayText;
 
       color: GrayText;
+    }
+
+    &__primary {
+      &:where(:has(.card__action:focus-visible)) {
+        outline-color: Highlight;
+      }
+
+      &:where(:has(.card__action:is(:disabled, [aria-disabled="true"]))) {
+        --card-supporting-color: GrayText;
+
+        color: GrayText;
+      }
     }
   }
 }

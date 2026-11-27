@@ -63,9 +63,8 @@ import {
 ```
 
 Following MD3 accessibility guidance, don't combine a whole-card action with
-independent buttons, links, or form controls. Use the non-actionable container
-and ordinary controls instead. Don't nest controls inside a primary action or
-attach click/key handlers to the article to simulate a button.
+independent buttons, links, or form controls. Don't nest controls inside a primary
+action or attach click/key handlers to the article to simulate a button.
 
 The primary action's pseudo-element stretches to the card. Keep its intervening
 heading/content wrappers unpositioned so they don't become a different containing
@@ -79,6 +78,42 @@ navigation; `aria-disabled` blocks activation but remains keyboard-discoverable.
 Disabled links omit their destination and block auxiliary activation too.
 Disabling a primary action updates the surface appearance; disabling an ordinary
 button inside a content card does not disable the whole card.
+
+## Primary region with separate actions
+
+For a card with a large primary target and independent footer controls, wrap the
+primary content in `CardPrimary` and place exactly one card action in its heading.
+The primary hit area, ripple, hover feedback, and focus indicator are confined to
+that region; the footer remains a separate, non-actionable part of the article.
+
+```tsx
+import { Button } from "#/shared/components/button";
+import { Card, CardAction, CardPrimary } from "#/shared/components/card";
+
+<Card>
+  <CardPrimary>
+    <img src="/peach.svg" alt="" />
+    <h2>
+      <CardAction onClick={openPlan}>Weekend plan</CardAction>
+    </h2>
+    <p>A walk by the river.</p>
+  </CardPrimary>
+  <footer>
+    <Button onClick={savePlan}>Save plan</Button>
+  </footer>
+</Card>;
+```
+
+`CardPrimary` must be the first child of the card. Keep independent controls outside
+the primary region, and keep
+the heading and other wrappers inside it unpositioned so the primary action can
+stretch to the region. All three card action variants work here. A disabled primary
+action leaves the footer controls enabled.
+
+MD3 describes non-actionable cards containing actions and cautions against
+stacking actions on an actionable card. This bounded-region composition is a
+project adaptation of that principle, not a separately specified MD3 variant:
+the card itself is not a single action, and its actions have distinct hit areas.
 
 ## Appearance and state
 
@@ -126,7 +161,7 @@ The caller must supply accessible drag behavior and equivalent keyboard and
 single-pointer actions when implementing those interactions.
 
 Styles load through the shared stylesheet. Storybook's **Components / Card**
-includes all variants, media, independent actions, native button/link actions,
+includes all variants, media, independent actions, bounded and whole-card button/link actions,
 disabled states, and dragged appearance.
 
 ## References
