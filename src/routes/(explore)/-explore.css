@@ -5,9 +5,6 @@
   max-inline-size: 100%;
   vertical-align: middle;
   font-family: var(--md-sys-typescale-family-logo, "Courgette", cursive);
-  font-size: 1.75rem;
-  font-weight: normal;
-  letter-spacing: normal;
 
   > img {
     flex: none;

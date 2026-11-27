@@ -25,7 +25,7 @@ export const Route = createFileRoute("/(explore)/{-$tab}")({
       title: (
         <span className="explore-wordmark">
           <img src="/logo.svg" alt="" width={40} height={45} />
-          <span>Keycaplendar</span>
+          <span>KeycapLendar</span>
         </span>
       ),
       tabs: <ExploreTabs />,
