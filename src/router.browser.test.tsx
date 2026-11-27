@@ -10,6 +10,8 @@ import { Fragment, type PropsWithChildren } from "react";
 import { afterEach, expect, onTestFinished, test, vi, type MockInstance } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
+import { Fab } from "#/shared/components/fab";
+import { MdSymbol } from "#/shared/components/symbol";
 import { InternalLinkTab, TabNav, TabPanels } from "#/shared/components/tabs";
 
 import { getRouter } from "./router";
@@ -339,6 +341,40 @@ test("route app bar navigation and actions are interactive and change with the r
   await expect.element(action).not.toBeInTheDocument();
 });
 
+test("route FABs change with navigation and disappear on an unknown page", async () => {
+  const router = createNavigationRouter();
+  router.update({ ...router.options, InnerWrap: RootLayout, defaultViewTransition: false });
+  const explore = router.routesById["/(explore)/{-$tab}"];
+  const statistics = router.routesById["/statistics/$tab"];
+  const originalExplore = explore.options.staticData;
+  const originalStatistics = statistics.options.staticData;
+  const create = vi.fn<() => void>();
+  explore.options.staticData = {
+    ...originalExplore,
+    fab: <Fab aria-label="Create set" icon={<MdSymbol>add</MdSymbol>} onClick={create} />,
+  };
+  statistics.options.staticData = {
+    ...originalStatistics,
+    fab: <Fab aria-label="Edit statistics" icon={<MdSymbol>edit</MdSymbol>} />,
+  };
+  onTestFinished(() => {
+    explore.options.staticData = originalExplore;
+    statistics.options.staticData = originalStatistics;
+  });
+
+  await page.render(<RouterProvider router={router} />);
+  const createFab = page.getByRole("button", { name: "Create set" });
+  await createFab.click();
+  expect(create).toHaveBeenCalledOnce();
+  await router.navigate({ to: "/statistics/$tab", params: { tab: "summary" } });
+  await expect.element(createFab).not.toBeInTheDocument();
+  const editFab = page.getByRole("button", { name: "Edit statistics" });
+  await expect.element(editFab).toBeVisible();
+  router.history.push("/not/a/real/page");
+  await expect.element(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+  await expect.element(editFab).not.toBeInTheDocument();
+});
+
 test("the shell does not show a matched route's app bar for an unknown page", async () => {
   const router = createNavigationRouter();
   router.update({ ...router.options, InnerWrap: RootLayout, defaultViewTransition: false });
@@ -383,6 +419,11 @@ test("the shell gives the error fallback the page heading when a route fails to 
   router.update({ ...router.options, InnerWrap: RootLayout, defaultViewTransition: false });
   const route = router.routesById["/statistics/$tab"];
   const originalComponent = route.options.component;
+  const originalStaticData = route.options.staticData;
+  route.options.staticData = {
+    ...originalStaticData,
+    fab: <Fab aria-label="Edit statistics" icon={<MdSymbol>edit</MdSymbol>} />,
+  };
   let fail = true;
   route.options.component = () => {
     if (fail) throw new Error("Statistics failed to render");
@@ -390,6 +431,7 @@ test("the shell gives the error fallback the page heading when a route fails to 
   };
   onTestFinished(() => {
     route.options.component = originalComponent;
+    route.options.staticData = originalStaticData;
   });
 
   await page.render(<RouterProvider router={router} />);
@@ -404,7 +446,11 @@ test("the shell gives the error fallback the page heading when a route fails to 
   await expect
     .element(page.getByRole("heading", { name: "Statistics", level: 1 }))
     .not.toBeInTheDocument();
+  await expect
+    .element(page.getByRole("button", { name: "Edit statistics" }))
+    .not.toBeInTheDocument();
   fail = false;
   await page.getByRole("button", { name: "Try again" }).click();
   await expect.element(page.getByRole("heading", { name: "Statistics", level: 1 })).toBeVisible();
+  await expect.element(page.getByRole("button", { name: "Edit statistics" })).toBeVisible();
 });

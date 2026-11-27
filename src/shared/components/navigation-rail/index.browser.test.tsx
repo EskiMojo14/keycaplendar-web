@@ -9,6 +9,7 @@ import { createRef, type MouseEventHandler } from "react";
 import { beforeEach, expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
+import { Fab } from "#/shared/components/fab";
 import { Footer } from "#/shared/components/footer";
 import { MdSymbol } from "#/shared/components/symbol";
 
@@ -126,6 +127,70 @@ test("resizing preserves the focused link and keeps the final page action reacha
   expect(activate).toHaveBeenCalledOnce();
   await page.viewport(1024, 768);
   await expect.element(saved).toHaveAttribute("href", "#saved");
+});
+
+test("the same FAB stays usable in the rail and above bottom navigation", async () => {
+  const ref = createRef<HTMLButtonElement>();
+  const activate = vi.fn<() => void>();
+  await page.render(
+    <NavigationRailLayout
+      navigation={
+        <NavigationRail
+          aria-label="Primary"
+          fab={
+            <Fab
+              ref={ref}
+              aria-label="Create plan"
+              icon={<MdSymbol>add</MdSymbol>}
+              size="large"
+              onClick={activate}
+            />
+          }
+        >
+          <ExternalLinkNavigationItem href="#calendar" icon={<MdSymbol>calendar_month</MdSymbol>}>
+            Calendar
+          </ExternalLinkNavigationItem>
+        </NavigationRail>
+      }
+    >
+      <h1>Calendar</h1>
+      <div style={{ minHeight: "1800px" }}>Plans for the year</div>
+      <button type="button">Final action</button>
+    </NavigationRailLayout>,
+  );
+  const fab = page.getByRole("button", { name: "Create plan" });
+  const navigation = page.getByRole("navigation", { name: "Primary" });
+  const original = ref.current;
+  await userEvent.tab();
+  await expect.element(fab).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  expect(activate).toHaveBeenCalledOnce();
+
+  await page.viewport(375, 667);
+  await expect.element(fab).toHaveFocus();
+  expect(ref.current).toBe(original);
+  await expect
+    .poll(
+      () =>
+        fab.element().getBoundingClientRect().bottom <=
+        navigation.element().getBoundingClientRect().top,
+    )
+    .toBe(true);
+  await fab.click();
+  expect(activate).toHaveBeenCalledTimes(2);
+  const finalAction = page.getByRole("button", { name: "Final action" });
+  await finalAction.click();
+  await expect
+    .poll(
+      () =>
+        finalAction.element().getBoundingClientRect().bottom <=
+        fab.element().getBoundingClientRect().top,
+    )
+    .toBe(true);
+
+  await page.viewport(1024, 768);
+  expect(ref.current).toBe(original);
+  await expect.element(fab).toBeVisible();
 });
 
 test("the footer link follows page content and stays reachable on mobile", async () => {

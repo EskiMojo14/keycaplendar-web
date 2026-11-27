@@ -3,6 +3,7 @@ import { fn } from "storybook/test";
 
 import { Button } from "#/shared/components/button";
 import { Card } from "#/shared/components/card";
+import { Fab } from "#/shared/components/fab";
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
@@ -106,6 +107,16 @@ const meta = preview.meta({
 });
 
 export const Responsive = meta.story({});
+
+export const WithFab = meta.story({
+  render: (args) => (
+    <NavigationDemo
+      {...args}
+      logo={null}
+      fab={<Fab aria-label="Create plan" icon={<MdSymbol>edit</MdSymbol>} onClick={fn()} />}
+    />
+  ),
+});
 
 export const FiveDestinations = meta.story({
   render: (args) => <NavigationDemo {...args} count={5} />,

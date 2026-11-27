@@ -9,12 +9,14 @@ const layoutBem = BEMHelper("navigation-rail-layout");
 
 export interface NavigationRailProps extends ComponentPropsWithRef<"nav"> {
   logo?: ReactNode;
+  fab?: ReactNode;
 }
 
-export function NavigationRail({ children, className, logo, ...props }: NavigationRailProps) {
+export function NavigationRail({ children, className, logo, fab, ...props }: NavigationRailProps) {
   return (
     <nav {...props} {...navigationBem({ extra: className })}>
       {logo && <div {...navigationBem({ element: "logo" })}>{logo}</div>}
+      {fab != null && <div {...navigationBem({ element: "fab" })}>{fab}</div>}
       <ul {...navigationBem({ element: "list" })}>{children}</ul>
     </nav>
   );

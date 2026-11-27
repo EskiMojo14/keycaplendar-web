@@ -60,6 +60,23 @@ the layout switches to bottom navigation. Leave the slot empty when branding
 is not needed. The application instead displays its logo and wordmark in the
 Explore app-bar title.
 
+Pass an icon-only [FAB](fab.md) to `NavigationRail`'s optional `fab` slot. It
+appears centered above destinations in the rail, and floats at the trailing edge
+above bottom navigation on phones and small tablets. The same button remains
+mounted when resizing. The shell leaves room for the largest supported FAB and
+keeps focused content clear of it. The standalone rail expects its caller to
+reserve equivalent content space when using the floating slot.
+
+Routes can supply a `staticData.fab` React node. The deepest matched route with
+this property takes precedence; `null` explicitly clears an inherited action.
+The shell hides it for error and not-found fallbacks.
+
+```tsx
+staticData: {
+  fab: <Fab aria-label="Create set" icon={<MdSymbol>add</MdSymbol>} onClick={createSet} />,
+}
+```
+
 The application shell supplies `Footer`, with a native link to the project's
 GitHub repository. It follows page content and stays above the bottom navigation.
 
@@ -132,7 +149,7 @@ Keep at most one available destination current.
   effects springs. Reduced motion removes its expansion and reuses the ripple's
   non-expanding feedback.
 
-There is no expanded drawer, hamburger menu, FAB slot, or badge API. The
+There is no expanded drawer, hamburger menu, or badge API. The
 navigation components do not manage route-content focus themselves; the
 application router handles it as described below. Applications remain
 responsible for meaningful route titles and headings.

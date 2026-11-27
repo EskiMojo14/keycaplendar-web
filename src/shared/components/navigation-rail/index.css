@@ -36,6 +36,9 @@
 }
 
 .navigation-rail {
+  position: relative;
+  display: flex;
+  flex-direction: column;
   min-inline-size: 0;
   min-block-size: 0;
   inline-size: 96px;
@@ -44,8 +47,6 @@
   /* Safe-area insets describe physical edges, including in RTL. */
   padding-left: max(4px, env(safe-area-inset-left));
   padding-right: max(4px, env(safe-area-inset-right));
-  overflow: auto;
-  overscroll-behavior: contain;
   background-color: var(--md-sys-color-surface-container);
   color: var(--md-sys-color-on-surface-variant);
   box-shadow: var(--md-sys-elevation-shadow-level0);
@@ -60,6 +61,7 @@
   }
 
   &__logo {
+    flex: none;
     display: flex;
     align-items: safe center;
     justify-content: center;
@@ -74,12 +76,22 @@
     }
   }
 
+  &__fab {
+    display: flex;
+    justify-content: center;
+    flex: none;
+    margin-block-end: 24px;
+  }
+
   &__list {
     display: flex;
     flex-direction: column;
     gap: 4px;
+    min-block-size: 0;
     margin: 0;
     padding: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
     list-style: none;
   }
 
@@ -245,9 +257,15 @@
     &__content {
       grid-column: 1;
     }
+
+    &:has(> .navigation-rail .navigation-rail__fab):not(:has(.root-fallback)) &__content {
+      padding-block-end: 128px;
+      scroll-padding-block-end: 128px;
+    }
   }
 
   .navigation-rail {
+    z-index: 2;
     inline-size: auto;
     min-block-size: calc(64px + env(safe-area-inset-bottom));
     max-block-size: 50dvh;
@@ -257,6 +275,14 @@
 
     &__logo {
       display: none;
+    }
+
+    &__fab {
+      position: absolute;
+      z-index: 1;
+      inset-block-end: calc(100% + 16px);
+      inset-inline-end: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
+      margin: 0;
     }
 
     &__list {

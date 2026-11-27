@@ -50,6 +50,12 @@ body {
   display: none;
 }
 
+.navigation-rail-layout:has(> .navigation-rail-layout__content .root-fallback)
+  > .navigation-rail
+  > .navigation-rail__fab {
+  display: none;
+}
+
 .root-fallback,
 .loading-placeholder {
   --loading-indicator-size: clamp(48px, 8cqi, 96px);

@@ -41,15 +41,18 @@ interface MyRouterContext {
   queryClient: QueryClient;
 }
 
+interface RouteAppBarData {
+  title: ReactNode;
+  subtitle?: string;
+  navigation?: ReactNode;
+  actions?: ReactNode;
+  tabs?: ReactNode;
+}
+
 declare module "@tanstack/react-router" {
   interface StaticDataRouteOption {
-    appBar?: {
-      title: ReactNode;
-      subtitle?: string;
-      navigation?: ReactNode;
-      actions?: ReactNode;
-      tabs?: ReactNode;
-    };
+    appBar?: RouteAppBarData;
+    fab?: ReactNode;
   }
 }
 
@@ -180,21 +183,7 @@ function RootPending() {
 
 const optionalExploreTab = v.optional(exploreTabsSchema);
 
-function RouteAppBar() {
-  const appBar = useMatches({
-    select: (matches) => {
-      if (
-        matches.some((match) => {
-          // Fuzzy not-found matches can retain successful status while rendering the root fallback.
-          // oxlint-disable-next-line eslint/no-underscore-dangle
-          return match.status === "error" || match.status === "notFound" || match._notFound;
-        })
-      ) {
-        return undefined;
-      }
-      return matches.findLast((match) => match.staticData.appBar)?.staticData.appBar;
-    },
-  });
+function RouteAppBar({ appBar }: { appBar: RouteAppBarData | undefined }) {
   const barRef = useRef<HTMLElement>(null);
   const hasAppBar = !!appBar;
 
@@ -230,12 +219,30 @@ function RouteAppBar() {
 }
 
 export function RootLayout({ children }: { children: ReactNode }) {
+  const { appBar, fab } = useMatches({
+    select: (matches) => {
+      if (
+        matches.some((match) => {
+          // Fuzzy not-found matches can retain successful status while rendering the root fallback.
+          // oxlint-disable-next-line eslint/no-underscore-dangle
+          return match.status === "error" || match.status === "notFound" || match._notFound;
+        })
+      ) {
+        return { appBar: undefined, fab: undefined };
+      }
+      return {
+        appBar: matches.findLast((match) => match.staticData.appBar)?.staticData.appBar,
+        fab: matches.findLast((match) => match.staticData.fab !== undefined)?.staticData.fab,
+      };
+    },
+  });
+
   return (
     <NavigationRailLayout
-      header={<RouteAppBar />}
+      header={<RouteAppBar appBar={appBar} />}
       footer={<Footer />}
       navigation={
-        <NavigationRail>
+        <NavigationRail fab={fab}>
           <InternalLinkNavigationItem
             icon={<MdSymbol>explore</MdSymbol>}
             to="/{-$tab}"
