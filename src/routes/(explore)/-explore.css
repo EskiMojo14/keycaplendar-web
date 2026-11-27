@@ -1,0 +1,21 @@
+.explore-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  max-inline-size: 100%;
+  vertical-align: middle;
+  font-family: var(--md-sys-typescale-family-logo, "Courgette", cursive);
+  font-size: 1.75rem;
+  font-weight: normal;
+  letter-spacing: normal;
+
+  > img {
+    flex: none;
+    block-size: 40px;
+    inline-size: auto;
+  }
+
+  > span {
+    min-inline-size: 0;
+  }
+}

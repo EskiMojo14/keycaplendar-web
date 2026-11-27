@@ -257,7 +257,7 @@ test("the shell shows each route's app bar and keeps navigation tabs connected t
   router.update({ ...router.options, InnerWrap: RootLayout });
   await page.render(<RouterProvider router={router} />);
 
-  await expect.element(page.getByRole("heading", { name: "Explore", level: 1 })).toBeVisible();
+  await expect.element(page.getByRole("heading", { name: "Keycaplendar", level: 1 })).toBeVisible();
   const exploreTabs = page.getByRole("navigation", { name: "Explore views" });
   await expect
     .element(exploreTabs.getByRole("link", { name: "Calendar" }))
@@ -343,14 +343,14 @@ test("the shell does not show a matched route's app bar for an unknown page", as
   const router = createNavigationRouter();
   router.update({ ...router.options, InnerWrap: RootLayout, defaultViewTransition: false });
   await page.render(<RouterProvider router={router} />);
-  await expect.element(page.getByRole("heading", { name: "Explore", level: 1 })).toBeVisible();
+  await expect.element(page.getByRole("heading", { name: "Keycaplendar", level: 1 })).toBeVisible();
 
   router.history.push("/not/a/real/page");
   await expect
     .element(page.getByRole("heading", { name: "Page not found", level: 1 }))
     .toBeVisible();
   await expect
-    .element(page.getByRole("heading", { name: "Explore", level: 1 }))
+    .element(page.getByRole("heading", { name: "Keycaplendar", level: 1 }))
     .not.toBeInTheDocument();
 });
 
@@ -393,7 +393,7 @@ test("the shell gives the error fallback the page heading when a route fails to 
   });
 
   await page.render(<RouterProvider router={router} />);
-  await expect.element(page.getByRole("heading", { name: "Explore", level: 1 })).toBeVisible();
+  await expect.element(page.getByRole("heading", { name: "Keycaplendar", level: 1 })).toBeVisible();
   await router.navigate({ to: "/statistics/$tab", params: { tab: "summary" } });
   await expect
     .element(page.getByRole("heading", { name: "Something went wrong", level: 1 }))

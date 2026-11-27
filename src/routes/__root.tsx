@@ -44,7 +44,7 @@ interface MyRouterContext {
 declare module "@tanstack/react-router" {
   interface StaticDataRouteOption {
     appBar?: {
-      title: string;
+      title: ReactNode;
       subtitle?: string;
       navigation?: ReactNode;
       actions?: ReactNode;
@@ -112,7 +112,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
       },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Merriweather:ital,opsz,wdth,wght@0,18..144,87..112,300..900;1,18..144,87..112,300..900&family=Signika:wght,GRAD@300..700,-30..0&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Courgette&family=Merriweather:ital,opsz,wdth,wght@0,18..144,87..112,300..900;1,18..144,87..112,300..900&family=Signika:wght,GRAD@300..700,-30..0&display=swap",
       },
       {
         rel: "stylesheet",
@@ -235,17 +235,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
       header={<RouteAppBar />}
       footer={<Footer />}
       navigation={
-        <NavigationRail
-          logo={
-            <img
-              src="/logo.svg"
-              alt="Keycaplendar"
-              width={40}
-              height={45}
-              style={{ blockSize: 40, inlineSize: "auto" }}
-            />
-          }
-        >
+        <NavigationRail>
           <InternalLinkNavigationItem
             icon={<MdSymbol>explore</MdSymbol>}
             to="/{-$tab}"

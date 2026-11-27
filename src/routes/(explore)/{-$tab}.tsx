@@ -8,6 +8,8 @@ import { parseParams } from "#/utils/route";
 import { tabsSchema } from "./-constants";
 import * as copy from "./-copy";
 
+import exploreCss from "./-explore.css?url";
+
 const paramsSchema = v.object({
   tab: v.optional(tabsSchema),
 });
@@ -17,7 +19,18 @@ export const Route = createFileRoute("/(explore)/{-$tab}")({
   params: {
     parse: parseParams(paramsSchema),
   },
-  staticData: { appBar: { title: "Explore", tabs: <ExploreTabs /> } },
+  head: () => ({ links: [{ rel: "stylesheet", href: exploreCss }] }),
+  staticData: {
+    appBar: {
+      title: (
+        <span className="explore-wordmark">
+          <img src="/logo.svg" alt="" width={40} height={45} />
+          <span>Keycaplendar</span>
+        </span>
+      ),
+      tabs: <ExploreTabs />,
+    },
+  },
   component: RouteComponent,
 });
 

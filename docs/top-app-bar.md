@@ -81,8 +81,8 @@ overflow menu.
 
 The root layout renders the app bar before the main landmark, in the same
 scrolling region as the content and footer. Routes supply `staticData.appBar`
-with a `title`, optional `subtitle`, and optional `navigation`, `actions`, and
-`tabs` React nodes. Pass JSX directly or use components that can use hooks and
+with a `title` React node, optional `subtitle`, and optional `navigation`, `actions`,
+and `tabs` React nodes. Pass JSX directly or use components that can use hooks and
 render multiple controls; provide accessible names for icon-only buttons.
 The deepest matched route with app-bar data takes precedence; routes without it
 inherit from their nearest matching ancestor. If none provides data, or the
@@ -109,6 +109,7 @@ export const Route = createFileRoute("/example")({
 For route tabs, the tabs node and the route's `TabPanels` use the same
 stable `panelId` so navigation retains its directional transitions. Explore,
 My Sets, and Statistics provide their existing navigation this way.
+Explore uses the title slot for the Keycaplendar logo and wordmark.
 Existing routes that passed a component type as `tabs` should pass an element
 instead: change `tabs: ExampleTabs` to `tabs: <ExampleTabs />`.
 
