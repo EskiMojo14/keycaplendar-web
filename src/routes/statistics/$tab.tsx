@@ -17,7 +17,7 @@ export const Route = createFileRoute("/statistics/$tab")({
   params: {
     parse: parseParams(paramsSchema),
   },
-  staticData: { appBar: { title: "Statistics", tabs: StatisticsTabs } },
+  staticData: { appBar: { title: "Statistics", tabs: <StatisticsTabs /> } },
   component: RouteComponent,
 });
 

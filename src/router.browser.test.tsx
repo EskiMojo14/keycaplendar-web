@@ -293,6 +293,52 @@ test("the shell shows each route's app bar and keeps navigation tabs connected t
   await expect.element(page.getByRole("navigation", { name: "Personal set views" })).toBeVisible();
 });
 
+test("route app bar navigation and actions are interactive and change with the route", async () => {
+  const router = createNavigationRouter();
+  router.update({ ...router.options, InnerWrap: RootLayout, defaultViewTransition: false });
+  const route = router.routesById["/(explore)/{-$tab}"];
+  const originalStaticData = route.options.staticData;
+  const navigateBack = vi.fn<() => void>();
+  const openSearch = vi.fn<() => void>();
+
+  route.options.staticData = {
+    ...originalStaticData,
+    appBar: {
+      title: "Explore",
+      tabs: originalStaticData?.appBar?.tabs,
+      navigation: <button onClick={navigateBack}>Go back</button>,
+      actions: (
+        <>
+          <button onClick={openSearch}>Search</button>
+          <button>Filter</button>
+        </>
+      ),
+    },
+  };
+  onTestFinished(() => {
+    route.options.staticData = originalStaticData;
+  });
+
+  await page.render(<RouterProvider router={router} />);
+  const navigation = page.getByRole("button", { name: "Go back" });
+  const action = page.getByRole("button", { name: "Search" });
+  await expect.element(page.getByRole("navigation", { name: "Explore views" })).toBeVisible();
+  navigation.element().focus();
+  await userEvent.keyboard("{Enter}");
+  expect(navigateBack).toHaveBeenCalledOnce();
+  await userEvent.tab();
+  await expect.element(action).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  expect(openSearch).toHaveBeenCalledOnce();
+  await userEvent.tab();
+  await expect.element(page.getByRole("button", { name: "Filter" })).toHaveFocus();
+
+  await router.navigate({ to: "/statistics/$tab", params: { tab: "summary" } });
+  await expect.element(page.getByRole("heading", { name: "Statistics" })).toBeVisible();
+  await expect.element(navigation).not.toBeInTheDocument();
+  await expect.element(action).not.toBeInTheDocument();
+});
+
 test("the shell does not show a matched route's app bar for an unknown page", async () => {
   const router = createNavigationRouter();
   router.update({ ...router.options, InnerWrap: RootLayout, defaultViewTransition: false });

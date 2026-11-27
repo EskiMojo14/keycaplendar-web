@@ -17,7 +17,7 @@ export const Route = createFileRoute("/(signed-in)/my-sets/$tab")({
   params: {
     parse: parseParams(paramsSchema),
   },
-  staticData: { appBar: { title: "My Sets", tabs: MySetsTabs } },
+  staticData: { appBar: { title: "My Sets", tabs: <MySetsTabs /> } },
   component: RouteComponent,
 });
 

@@ -81,8 +81,10 @@ overflow menu.
 
 The root layout renders the app bar before the main landmark, in the same
 scrolling region as the content and footer. Routes supply `staticData.appBar`
-with a `title`, optional `subtitle`, and optional `tabs` component. The
-deepest matched route with app-bar data takes precedence; routes without it
+with a `title`, optional `subtitle`, and optional `navigation`, `actions`, and
+`tabs` React nodes. Pass JSX directly or use components that can use hooks and
+render multiple controls; provide accessible names for icon-only buttons.
+The deepest matched route with app-bar data takes precedence; routes without it
 inherit from their nearest matching ancestor. If none provides data, or the
 router reports an error or not-found match, no bar is rendered. The shell
 measures the bar as it resizes and reserves that height as scroll padding,
@@ -92,14 +94,23 @@ until the page recovers, leaving the error heading visible and focusable.
 
 ```tsx
 export const Route = createFileRoute("/example")({
-  staticData: { appBar: { title: "Example", tabs: ExampleTabs } },
+  staticData: {
+    appBar: {
+      title: "Example",
+      navigation: <ExampleNavigation />,
+      actions: <ExampleActions />,
+      tabs: <ExampleTabs />,
+    },
+  },
   component: ExamplePage,
 });
 ```
 
-For route tabs, the tabs component and the route's `TabPanels` use the same
+For route tabs, the tabs node and the route's `TabPanels` use the same
 stable `panelId` so navigation retains its directional transitions. Explore,
 My Sets, and Statistics provide their existing navigation this way.
+Existing routes that passed a component type as `tabs` should pass an element
+instead: change `tabs: ExampleTabs` to `tabs: <ExampleTabs />`.
 
 Storybook's **Components / Top app bar** shows the bar in a scrolling region,
 including title-only, long-title, and tab examples.

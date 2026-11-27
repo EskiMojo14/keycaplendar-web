@@ -11,7 +11,7 @@ import {
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { useEffect, useRef } from "react";
-import type { ComponentType, ReactNode } from "react";
+import type { ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 import * as v from "valibot";
 
@@ -46,7 +46,9 @@ declare module "@tanstack/react-router" {
     appBar?: {
       title: string;
       subtitle?: string;
-      tabs?: ComponentType;
+      navigation?: ReactNode;
+      actions?: ReactNode;
+      tabs?: ReactNode;
     };
   }
 }
@@ -215,13 +217,14 @@ function RouteAppBar() {
   }, [hasAppBar]);
 
   if (!appBar) return null;
-  const Tabs = appBar.tabs;
   return (
     <TopAppBar
       ref={barRef}
       title={appBar.title}
       subtitle={appBar.subtitle}
-      tabs={Tabs && <Tabs />}
+      navigation={appBar.navigation}
+      actions={appBar.actions}
+      tabs={appBar.tabs}
     />
   );
 }
