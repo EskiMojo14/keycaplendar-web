@@ -62,10 +62,12 @@ Explore app-bar title.
 
 Pass an icon-only [FAB](fab.md) to `NavigationRail`'s optional `fab` slot. It
 appears centered above destinations in the rail, and floats at the trailing edge
-above bottom navigation on phones and small tablets. The same button remains
-mounted when resizing. The shell leaves room for the largest supported FAB and
-keeps focused content clear of it. The standalone rail expects its caller to
-reserve equivalent content space when using the floating slot.
+above bottom navigation on phones and small tablets. The rail FAB has no
+elevation, including on hover and press; the floating FAB retains its normal
+elevation. The same button remains mounted when resizing. The shell leaves room
+for the largest supported FAB and keeps focused content clear of it. The
+standalone rail expects its caller to reserve equivalent content space when
+using the floating slot.
 
 Routes can supply a `staticData.fab` React node. The deepest matched route with
 this property takes precedence; `null` explicitly clears an inherited action.

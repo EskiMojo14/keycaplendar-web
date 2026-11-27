@@ -245,6 +245,13 @@
   }
 }
 
+@media (--tablet-large), (--laptop), (--desktop) {
+  .navigation-rail__fab .fab {
+    --md-sys-elevation-shadow-level3: var(--md-sys-elevation-shadow-level0);
+    --md-sys-elevation-shadow-level4: var(--md-sys-elevation-shadow-level0);
+  }
+}
+
 @media (--phone), (--tablet-small) {
   .navigation-rail-layout {
     grid-template-columns: minmax(0, 1fr);
