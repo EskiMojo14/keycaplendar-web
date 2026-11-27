@@ -3,7 +3,6 @@ import {
   useEffect,
   useMemo,
   useRef,
-  useState,
   type ComponentPropsWithRef,
   type MouseEventHandler,
   type ReactNode,
@@ -11,6 +10,7 @@ import {
 import BEMHelper from "react-bem-helper";
 
 import { useRipple } from "#/shared/components/ripple";
+import { useLocalSlice } from "#/shared/hooks/use-local-slice";
 import { mergeRefs } from "#/shared/lib/merge-refs";
 
 const navigationBem = BEMHelper("navigation-rail");
@@ -28,6 +28,15 @@ interface NavigationFabState {
   version: number;
 }
 
+interface FabSourceChanged {
+  source: ReactNode;
+}
+
+interface FabTransitionFinished {
+  version: number;
+  hasFab: boolean;
+}
+
 export function NavigationRail({
   children,
   className,
@@ -41,11 +50,30 @@ export function NavigationRail({
   const fabRef = useRef<HTMLDivElement>(null);
   const incomingRef = useRef<HTMLDivElement>(null);
   const outgoingRef = useRef<HTMLDivElement>(null);
-  const [fabState, setFabState] = useState<NavigationFabState>({
+  const initialFabState: NavigationFabState = {
     source: fab,
     rendered: fab,
     outgoing: null,
     version: 0,
+  };
+  const [fabState, fabActions] = useLocalSlice({
+    initialState: initialFabState,
+    reducers: {
+      sourceChanged(state, action: useLocalSlice.PayloadAction<FabSourceChanged>) {
+        const source = action.payload.source;
+        const hasFab = source != null;
+        const swapping = hasFab && state.source != null;
+        state.source = source;
+        state.outgoing = swapping ? state.rendered : null;
+        if (hasFab) state.rendered = source;
+        if (swapping) state.version += 1;
+      },
+      transitionFinished(state, action: useLocalSlice.PayloadAction<FabTransitionFinished>) {
+        if (state.version !== action.payload.version) return;
+        if (!action.payload.hasFab) state.rendered = null;
+        state.outgoing = null;
+      },
+    },
   });
   const hasFab = fab != null;
 
@@ -69,13 +97,7 @@ export function NavigationRail({
 
   // Keep the outgoing node until its visual exit finishes.
   if (fabState.source !== fab) {
-    const swapping = hasFab && fabState.source != null;
-    setFabState({
-      source: fab,
-      rendered: hasFab ? fab : fabState.rendered,
-      outgoing: swapping ? fabState.rendered : null,
-      version: fabState.version + (swapping ? 1 : 0),
-    });
+    fabActions.sourceChanged({ source: fab });
   }
 
   useEffect(() => {
@@ -87,17 +109,13 @@ export function NavigationRail({
     let cancelled = false;
     void Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
       if (!cancelled) {
-        setFabState((state) =>
-          state.version === version
-            ? { ...state, rendered: hasFab ? state.rendered : null, outgoing: null }
-            : state,
-        );
+        fabActions.transitionFinished({ version, hasFab });
       }
     });
     return () => {
       cancelled = true;
     };
-  }, [hasFab, fabState.version]);
+  }, [hasFab, fabState.version, fabActions]);
 
   return (
     <nav {...props} ref={mergedRef} {...navigationBem({ extra: className })}>

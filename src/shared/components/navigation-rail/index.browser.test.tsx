@@ -126,6 +126,24 @@ test("changing FABs keeps only the latest action accessible through rapid change
   await expect.element(latest).toBeVisible();
 });
 
+test("array-valued FAB nodes retain their identity across rerenders", async () => {
+  const ref = createRef<HTMLButtonElement>();
+  const first = [<Fab key="create" aria-label="Create plan" icon={<MdSymbol>add</MdSymbol>} />];
+  const second = [
+    <Fab key="edit" ref={ref} aria-label="Edit plan" icon={<MdSymbol>edit</MdSymbol>} />,
+  ];
+  const { rerender } = await page.render(<NavigationRail fab={first} />);
+
+  await rerender(<NavigationRail fab={second} />);
+  await expect.element(page.getByRole("button", { name: "Edit plan" })).toBeVisible();
+  const original = ref.current;
+  await rerender(<NavigationRail fab={second} />);
+  await expect.element(page.getByRole("button", { name: "Edit plan" })).toBeVisible();
+  expect(ref.current).toBe(original);
+  await rerender(<NavigationRail fab={first} />);
+  await expect.element(page.getByRole("button", { name: "Create plan" })).toBeVisible();
+});
+
 test("navigation preserves native link names, current-page state and Tab/Enter behavior", async () => {
   const activate = vi.fn<MouseEventHandler<HTMLAnchorElement>>((event) => event.preventDefault());
   await page.render(
