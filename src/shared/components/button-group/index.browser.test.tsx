@@ -51,6 +51,24 @@ test("native Tab and group arrow navigation skip disabled buttons without activa
   await expect.element(page.getByRole("button", { name: "Outside" })).toHaveFocus();
 });
 
+test("the group forwards and updates its ref without detaching it on rerender", async () => {
+  const firstRef = vi.fn<(element: HTMLFieldSetElement | null) => void>();
+  const secondRef = vi.fn<(element: HTMLFieldSetElement | null) => void>();
+  const result = await page.render(<ButtonGroup aria-label="Actions" ref={firstRef} />, {
+    container,
+  });
+  const group = page.getByRole("group", { name: "Actions" }).element();
+
+  expect(firstRef).toHaveBeenCalledExactlyOnceWith(group);
+  await result.rerender(<ButtonGroup aria-label="Updated actions" ref={firstRef} />);
+  expect(firstRef).toHaveBeenCalledOnce();
+  await result.rerender(<ButtonGroup aria-label="Updated actions" ref={secondRef} />);
+  expect(firstRef).toHaveBeenLastCalledWith(null);
+  expect(secondRef).toHaveBeenCalledExactlyOnceWith(group);
+  await result.rerender(<></>);
+  expect(secondRef).toHaveBeenLastCalledWith(null);
+});
+
 function SelectionDemo() {
   const [selected, setSelected] = useState("Day");
   return (

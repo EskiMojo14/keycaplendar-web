@@ -1,0 +1,16 @@
+.top-app-bar-story {
+  block-size: min(70dvh, 500px);
+  overflow: auto;
+  scroll-padding-block-start: 64px;
+}
+
+.top-app-bar-story--with-tabs {
+  scroll-padding-block-start: 120px;
+}
+
+.top-app-bar-story__content {
+  min-block-size: 1000px;
+  padding: 16px;
+  font: var(--md-sys-typescale-body-large);
+  letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
+}

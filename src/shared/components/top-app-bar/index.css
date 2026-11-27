@@ -1,0 +1,65 @@
+.top-app-bar {
+  position: sticky;
+  z-index: 1;
+  inset-block-start: 0;
+  min-inline-size: 0;
+  background-color: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  transition: background-color var(--md-sys-motion-spring-fast-effects-duration)
+    var(--md-sys-motion-spring-fast-effects);
+
+  &[data-scrolled] {
+    background-color: var(--md-sys-color-surface-container);
+  }
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-inline-size: 0;
+    min-block-size: 64px;
+    padding: 8px 16px;
+  }
+
+  &__tabs {
+    display: flow-root;
+    min-inline-size: 0;
+    padding-block-start: 4px;
+  }
+
+  &__navigation,
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    max-inline-size: 100%;
+  }
+
+  &__navigation
+    .icon-button--color-standard:where(
+      :not(:disabled, [aria-disabled="true"], [aria-pressed="true"], [aria-current="page"])
+    ) {
+    color: var(--md-sys-color-on-surface);
+  }
+
+  &__headline {
+    flex: 1 1 8rem;
+    min-inline-size: 0;
+  }
+
+  &__title {
+    margin: 0;
+    font: var(--md-sys-typescale-title-large);
+    letter-spacing: var(--md-sys-typescale-title-large-letter-spacing);
+    overflow-wrap: anywhere;
+  }
+
+  &__subtitle {
+    color: var(--md-sys-color-on-surface-variant);
+    font: var(--md-sys-typescale-label-medium);
+    letter-spacing: var(--md-sys-typescale-label-medium-letter-spacing);
+    overflow-wrap: anywhere;
+  }
+}

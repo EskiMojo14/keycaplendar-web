@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ComponentPropsWithRef, KeyboardEvent, PointerEvent } from "react";
 import BEMHelper from "react-bem-helper";
 
 import type { ButtonSize } from "#/shared/components/button";
+import { mergeRefs } from "#/shared/lib/merge-refs";
 import { durationInMilliseconds } from "#/shared/styles/motion/time";
 
 import { ButtonGroupContext } from "./context";
@@ -61,11 +62,7 @@ export function ButtonGroup({
   const pressRef = useRef<GroupPress | null>(null);
   const animationsRef = useRef<Array<Animation>>([]);
   const [pressedId, setPressedId] = useState<string>();
-
-  useImperativeHandle(ref, () => {
-    if (!groupRef.current) throw new Error("ButtonGroup must be mounted before accessing its ref.");
-    return groupRef.current;
-  }, []);
+  const mergedRef = useMemo(() => mergeRefs(groupRef, ref), [ref]);
 
   const cancelMotion = useCallback(() => {
     for (const animation of animationsRef.current) animation.cancel();
@@ -287,7 +284,7 @@ export function ButtonGroup({
           modifiers: [variant, `shape-${shape}`, `size-${size}`],
           extra: className ?? "",
         })}
-        ref={groupRef}
+        ref={mergedRef}
         onPointerDown={handlePointerDown}
         onKeyDown={handleKeyDown}
         onBlur={(event) => {

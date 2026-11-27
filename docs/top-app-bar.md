@@ -1,0 +1,86 @@
+# Top app bar
+
+`TopAppBar` is a small Material-style bar for a screen title and optional
+navigation and actions. It stays at the top of its nearest scrolling container.
+
+```tsx
+import { IconButton } from "#/shared/components/icon-button";
+import { MdSymbol } from "#/shared/components/symbol";
+import { TopAppBar } from "#/shared/components/top-app-bar";
+
+<TopAppBar
+  title="Calendar"
+  subtitle="Upcoming sets"
+  navigation={
+    <IconButton
+      aria-label="Go back"
+      color="standard"
+      icon={<MdSymbol>arrow_back</MdSymbol>}
+      onClick={goBack}
+    />
+  }
+  actions={
+    <IconButton
+      aria-label="Search"
+      color="standard"
+      icon={<MdSymbol>search</MdSymbol>}
+      onClick={openSearch}
+    />
+  }
+/>;
+```
+
+The required `title` accepts inline content and is an `h1` by default.
+Set `headingLevel` from 1 to 6 to fit the document outline. `navigation` and
+`actions` are optional slots for existing buttons or links; icon-only controls
+need accessible names. The optional `subtitle` appears below the title and
+uses the label-medium and on-surface-variant tokens. The header forwards native attributes, `className`, and
+`ref`. Controls retain normal Tab navigation; this page header is not a
+composite ARIA toolbar.
+
+Pass an existing horizontal `TabList` or `TabNav` to the optional `tabs` slot to
+place it beneath the title row inside the sticky bar. For local tabs, wrap the
+bar and panels in the same `Tabs` provider; keep the panels outside the bar.
+For route navigation, use `TabNav` and link tabs as described in
+[Tabs](tabs.md). The slot preserves each component's selection, keyboard,
+overflow, and accessibility behavior.
+
+```tsx
+import { Tab, TabList, TabPanel, Tabs } from "#/shared/components/tabs";
+import { TopAppBar } from "#/shared/components/top-app-bar";
+
+<Tabs defaultValue="upcoming">
+  <TopAppBar
+    title="Calendar"
+    tabs={
+      <TabList aria-label="Calendar views">
+        <Tab value="upcoming">Upcoming</Tab>
+        <Tab value="live">Live</Tab>
+      </TabList>
+    }
+  />
+  <TabPanel value="upcoming">Upcoming releases</TabPanel>
+  <TabPanel value="live">Live releases</TabPanel>
+</Tabs>;
+```
+
+The bar has a 64px minimum height and title-large typography. Its background
+transitions between surface at the top of the scroll region and
+surface-container once the region scrolls, using the fast effects spring.
+It listens to the nearest scrolling ancestor so the transition also runs when
+scrolling jumps directly to a new position.
+Long titles and controls wrap rather than being clipped. Sticky positioning
+uses the nearest scrolling ancestor and remains bounded by the containing
+block; place the bar inside the region that scrolls and ensure its parent spans
+the content. Set the scrolling container's `scroll-padding-block-start` to at
+least the bar's height so focused content is not hidden underneath it. The bar does not create its own scroll region, collapse on scroll,
+or manage an overflow menu. The application shell does not currently use it.
+
+Storybook's **Components / Top app bar** shows the bar in a scrolling region,
+including title-only, long-title, and tab examples.
+
+## References
+
+- [Material Design top app bars](https://m3.material.io/components/top-app-bar/overview)
+- [AndroidX small app bar tokens](https://github.com/androidx/androidx/blob/androidx-main/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/AppBarSmallTokens.kt)
+- [Kyra Labs top app bars](https://m3e.kyralabs.dev/components/top-app-bar/)

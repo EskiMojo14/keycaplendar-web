@@ -9,8 +9,8 @@ import {
   useContext,
   useEffect,
   useId,
-  useImperativeHandle,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -26,6 +26,7 @@ import { flushSync } from "react-dom";
 
 import { LoadingPlaceholder } from "#/shared/components/loading-indicator";
 import { useRipple } from "#/shared/components/ripple";
+import { mergeRefs } from "#/shared/lib/merge-refs";
 
 const tabsBem = BEMHelper("tabs");
 
@@ -451,11 +452,7 @@ function LocalTabPanels({ children, className, ref, ...props }: TabPanelsProps) 
   const transitionRef = useRef<ViewTransition | null>(null);
   const generationRef = useRef(0);
   const { value, idFor } = context;
-
-  useImperativeHandle(ref, () => {
-    if (!scopeRef.current) throw new Error("TabPanels must be mounted before accessing its ref.");
-    return scopeRef.current;
-  }, []);
+  const mergedRef = useMemo(() => mergeRefs(scopeRef, ref), [ref]);
 
   useEffect(
     () => () => {
@@ -531,7 +528,7 @@ function LocalTabPanels({ children, className, ref, ...props }: TabPanelsProps) 
   }, [value, displayedValue, idFor]);
 
   return (
-    <div {...props} {...tabsBem({ element: "panels", extra: className })} ref={scopeRef}>
+    <div {...props} {...tabsBem({ element: "panels", extra: className })} ref={mergedRef}>
       <TabsContext value={{ ...context, value: displayedValue }}>{children}</TabsContext>
     </div>
   );

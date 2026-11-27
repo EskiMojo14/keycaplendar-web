@@ -1,0 +1,116 @@
+import { fn } from "storybook/test";
+
+import { IconButton } from "#/shared/components/icon-button";
+import { MdSymbol } from "#/shared/components/symbol";
+import { Tab, TabList, TabPanel, Tabs } from "#/shared/components/tabs";
+import preview from "#storybook/preview";
+
+import { TopAppBar } from "./index";
+
+import "./stories.css";
+
+const meta = preview.meta({
+  title: "Components/Top app bar",
+  component: TopAppBar,
+  args: {
+    title: "Calendar",
+    subtitle: "Upcoming sets",
+    headingLevel: 1,
+    navigation: (
+      <IconButton
+        aria-label="Go back"
+        color="standard"
+        icon={<MdSymbol>arrow_back</MdSymbol>}
+        onClick={fn()}
+      />
+    ),
+    actions: (
+      <>
+        <IconButton
+          aria-label="Search"
+          color="standard"
+          icon={<MdSymbol>search</MdSymbol>}
+          onClick={fn()}
+        />
+        <IconButton
+          aria-label="More options"
+          color="standard"
+          icon={<MdSymbol>more_vert</MdSymbol>}
+          onClick={fn()}
+        />
+      </>
+    ),
+  },
+  argTypes: {
+    title: { control: "text" },
+    subtitle: { control: "text" },
+    headingLevel: { control: "select", options: [1, 2, 3, 4, 5, 6] },
+    navigation: { control: false },
+    actions: { control: false },
+    tabs: { control: false },
+  },
+  parameters: {
+    layout: "fullscreen",
+    docs: {
+      description: {
+        component:
+          "A small top app bar that stays visible in its scrolling container. Provide a title and optional navigation and action controls; choose the heading level for the surrounding page.",
+      },
+    },
+  },
+  render: (args) => (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+    <section className="top-app-bar-story" aria-label="Scrollable page" tabIndex={0}>
+      <TopAppBar {...args} />
+      <div className="top-app-bar-story__content">
+        <p>Scroll to see the app bar remain at the top.</p>
+        <p>Page content continues below.</p>
+      </div>
+    </section>
+  ),
+});
+
+export const Default = meta.story({ args: { title: "Calendar" } });
+
+export const TitleOnly = meta.story({
+  args: { title: "Calendar", subtitle: undefined, navigation: undefined, actions: undefined },
+});
+
+export const LongTitle = meta.story({
+  args: { title: "A longer page title that wraps when the available space is narrow" },
+});
+
+export const WithTabs = meta.story({
+  args: { title: "Calendar" },
+  render: (args) => (
+    <Tabs defaultValue="upcoming">
+      {/* oxlint-disable jsx-a11y/no-noninteractive-tabindex */}
+      <section
+        className="top-app-bar-story top-app-bar-story--with-tabs"
+        aria-label="Scrollable page"
+        tabIndex={0}
+      >
+        {/* oxlint-enable jsx-a11y/no-noninteractive-tabindex */}
+        <TopAppBar
+          {...args}
+          tabs={
+            <TabList aria-label="Calendar views">
+              <Tab value="upcoming">Upcoming</Tab>
+              <Tab value="live">Live</Tab>
+              <Tab value="past">Past</Tab>
+              <Tab value="collections">Collections</Tab>
+              <Tab value="archive">Archive</Tab>
+            </TabList>
+          }
+        />
+        <div className="top-app-bar-story__content">
+          <TabPanel value="upcoming">Upcoming releases</TabPanel>
+          <TabPanel value="live">Live releases</TabPanel>
+          <TabPanel value="past">Past releases</TabPanel>
+          <TabPanel value="collections">Collections</TabPanel>
+          <TabPanel value="archive">Archived releases</TabPanel>
+        </div>
+      </section>
+    </Tabs>
+  ),
+});

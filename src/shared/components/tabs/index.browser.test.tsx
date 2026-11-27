@@ -69,6 +69,38 @@ test("arrow keys select local content, skip disabled tabs and keep one tab stop"
   expect(changed.mock.calls).toEqual([["archive"], ["calendar"], ["archive"], ["calendar"]]);
 });
 
+test("local tab panels retain and update their forwarded ref", async () => {
+  const firstRef = vi.fn<(element: HTMLDivElement | null) => void>();
+  const secondRef = vi.fn<(element: HTMLDivElement | null) => void>();
+  function renderTabs(ref: typeof firstRef) {
+    return (
+      <Tabs defaultValue="calendar">
+        <TabList aria-label="Explore">
+          <Tab value="calendar">Calendar</Tab>
+          <Tab value="live">Live</Tab>
+        </TabList>
+        <TabPanels ref={ref}>
+          <TabPanel value="calendar">Upcoming releases</TabPanel>
+          <TabPanel value="live">Open group buys</TabPanel>
+        </TabPanels>
+      </Tabs>
+    );
+  }
+  const result = await page.render(renderTabs(firstRef));
+  const panels = page.getByRole("tabpanel", { name: "Calendar" }).element().parentElement;
+  expect(firstRef).toHaveBeenCalledExactlyOnceWith(panels);
+
+  await page.getByRole("tab", { name: "Live" }).click();
+  await expect.element(page.getByRole("tabpanel", { name: "Live" })).toBeVisible();
+  expect(firstRef).toHaveBeenCalledOnce();
+
+  await result.rerender(renderTabs(secondRef));
+  expect(firstRef).toHaveBeenLastCalledWith(null);
+  expect(secondRef).toHaveBeenCalledExactlyOnceWith(panels);
+  await result.rerender(<></>);
+  expect(secondRef).toHaveBeenLastCalledWith(null);
+});
+
 test("horizontal tab offset is present only when the tab strip overflows", async () => {
   await page.viewport(360, 800);
   await page.render(
