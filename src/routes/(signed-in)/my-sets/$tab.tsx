@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import * as v from "valibot";
 
+import { Fab } from "#/shared/components/fab/index.tsx";
 import { MdSymbol } from "#/shared/components/symbol/index.tsx";
 import { InternalLinkTab, TabNav, TabPanels } from "#/shared/components/tabs/index.tsx";
 import { parseParams } from "#/utils/route";
@@ -17,7 +18,18 @@ export const Route = createFileRoute("/(signed-in)/my-sets/$tab")({
   params: {
     parse: parseParams(paramsSchema),
   },
-  staticData: { appBar: { title: "My Sets", tabs: <MySetsTabs /> } },
+  staticData: {
+    appBar: { title: "My Sets", tabs: <MySetsTabs /> },
+    fab: (
+      <Fab
+        tooltip="Edit keyset"
+        tooltipOpts={{ placement: "end" }}
+        tooltipAsLabel
+        color="primary"
+        icon={<MdSymbol>edit</MdSymbol>}
+      />
+    ),
+  },
   component: RouteComponent,
 });
 
