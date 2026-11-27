@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useId } from "react";
 import * as v from "valibot";
 
 import { MdSymbol } from "#/shared/components/symbol/index.tsx";
@@ -12,33 +11,36 @@ import * as copy from "./-copy";
 const paramsSchema = v.object({
   tab: tabsSchema,
 });
+const panelId = "my-sets-tab-content";
 
 export const Route = createFileRoute("/(signed-in)/my-sets/$tab")({
   params: {
     parse: parseParams(paramsSchema),
   },
+  staticData: { appBar: { title: "My Sets", tabs: MySetsTabs } },
   component: RouteComponent,
 });
 
 // oxlint-disable-next-line react/only-export-components
+function MySetsTabs() {
+  return (
+    <TabNav aria-label={copy.tabs.label} panelId={panelId} responsive>
+      {tabsSchema.options.map((option) => (
+        <InternalLinkTab
+          key={option}
+          to="/my-sets/$tab"
+          params={{ tab: option }}
+          icon={<MdSymbol>{copy.tabs.tab[option].icon}</MdSymbol>}
+        >
+          {copy.tabs.tab[option].label}
+        </InternalLinkTab>
+      ))}
+    </TabNav>
+  );
+}
+
+// oxlint-disable-next-line react/only-export-components
 function RouteComponent() {
   const { tab } = Route.useParams();
-  const panelId = useId();
-  return (
-    <div>
-      <TabNav aria-label={copy.tabs.label} panelId={panelId} responsive>
-        {tabsSchema.options.map((option) => (
-          <InternalLinkTab
-            key={option}
-            to="/my-sets/$tab"
-            params={{ tab: option }}
-            icon={<MdSymbol>{copy.tabs.tab[option].icon}</MdSymbol>}
-          >
-            {copy.tabs.tab[option].label}
-          </InternalLinkTab>
-        ))}
-      </TabNav>
-      <TabPanels id={panelId}>{tab}</TabPanels>
-    </div>
-  );
+  return <TabPanels id={panelId}>{tab}</TabPanels>;
 }

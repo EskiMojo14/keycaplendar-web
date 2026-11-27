@@ -44,6 +44,11 @@ body {
   color: var(--md-sys-color-on-surface);
 }
 
+.navigation-rail-layout__content:has(> .navigation-rail-layout__main .root-fallback)
+  > .top-app-bar {
+  display: none;
+}
+
 .root-fallback,
 .loading-placeholder {
   --loading-indicator-size: clamp(48px, 8cqi, 96px);

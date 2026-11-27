@@ -22,12 +22,14 @@ export function NavigationRail({ children, className, logo, ...props }: Navigati
 
 export interface NavigationRailLayoutProps extends ComponentPropsWithRef<"div"> {
   navigation: ReactNode;
+  header?: ReactNode;
   footer?: ReactNode;
   contentProps?: Omit<ComponentPropsWithRef<"main">, "children">;
 }
 
 export function NavigationRailLayout({
   navigation,
+  header,
   footer,
   children,
   className,
@@ -38,6 +40,7 @@ export function NavigationRailLayout({
     <div {...props} {...layoutBem({ extra: className })}>
       {navigation}
       <div {...layoutBem({ element: "content" })}>
+        {header}
         <main
           {...contentProps}
           {...layoutBem({ element: "main", extra: contentProps?.className })}

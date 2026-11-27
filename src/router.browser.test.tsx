@@ -13,6 +13,7 @@ import { page, userEvent } from "vite-plus/test/browser";
 import { InternalLinkTab, TabNav, TabPanels } from "#/shared/components/tabs";
 
 import { getRouter } from "./router";
+import { RootLayout } from "./routes/__root";
 
 const statisticsRouteApi = getRouteApi("/statistics/$tab");
 
@@ -109,13 +110,13 @@ test("pathname changes focus the destination heading without moving initial focu
   const router = createNavigationRouter();
   await page.render(<RouterProvider router={router} />);
   const home = page.getByRole("heading", { name: "/", exact: true });
-  await expect.element(page.getByText('Hello "/"!')).toBeVisible();
+  await expect.element(page.getByText("calendar", { exact: true })).toBeVisible();
   await expect.element(home).not.toHaveFocus();
   await finishViewTransition(startViewTransition);
 
   await page.getByRole("link", { name: "Statistics", exact: true }).click();
   const statistics = page.getByRole("heading", { name: "/statistics/summary", exact: true });
-  await expect.element(page.getByText('Hello "/statistics/$tab"!')).toBeVisible();
+  await expect.element(page.getByText("summary", { exact: true })).toBeVisible();
   await expect.element(statistics).toHaveFocus();
   await finishViewTransition(startViewTransition);
 });
@@ -124,7 +125,7 @@ test("hash updates preserve the focused control", async () => {
   const startViewTransition = vi.spyOn(document, "startViewTransition");
   const router = createNavigationRouter();
   await page.render(<RouterProvider router={router} />);
-  await expect.element(page.getByText('Hello "/"!')).toBeVisible();
+  await expect.element(page.getByText("calendar", { exact: true })).toBeVisible();
   await finishViewTransition(startViewTransition);
   const details = page.getByRole("link", { name: "Home details" });
   await details.click();
@@ -137,14 +138,14 @@ test("rapid navigation can supersede an unfinished transition without unhandled 
   const startViewTransition = vi.spyOn(document, "startViewTransition");
   const router = createNavigationRouter();
   await page.render(<RouterProvider router={router} />);
-  await expect.element(page.getByText('Hello "/"!')).toBeVisible();
+  await expect.element(page.getByText("calendar", { exact: true })).toBeVisible();
   await finishViewTransition(startViewTransition);
 
   await router.navigate({ to: "/statistics/$tab", params: { tab: "summary" } });
   await router.navigate({ to: "/statistics/$tab", params: { tab: "timelines" } });
-  await router.navigate({ to: "/{-$tab}" });
+  await router.navigate({ to: "/{-$tab}", params: { tab: undefined } });
 
-  await expect.element(page.getByText('Hello "/"!')).toBeVisible();
+  await expect.element(page.getByText("calendar", { exact: true })).toBeVisible();
   await finishViewTransition(startViewTransition);
 });
 
@@ -152,7 +153,7 @@ test("pathname changes focus main when the destination has no heading", async ()
   const router = createNavigationRouter(false);
   router.update({ ...router.options, defaultViewTransition: false });
   await page.render(<RouterProvider router={router} />);
-  await expect.element(page.getByText('Hello "/"!')).toBeVisible();
+  await expect.element(page.getByText("calendar", { exact: true })).toBeVisible();
 
   await router.navigate({ to: "/statistics/$tab", params: { tab: "summary" } });
   await expect.element(page.getByRole("main", { name: "Page content" })).toHaveFocus();
@@ -234,7 +235,7 @@ test("navigation tabs select directional panel transitions for links and browser
   const panels = vi.spyOn(Element.prototype, "startViewTransition");
   const router = createNavigationRouter(true, true);
   await page.render(<RouterProvider router={router} />);
-  await expect.element(page.getByText('Hello "/statistics/$tab"!')).toBeVisible();
+  await expect.element(page.getByText("summary", { exact: true })).toBeVisible();
   await finishViewTransition(transitions);
   await page.getByRole("link", { name: "Timelines", exact: true }).click();
   await expect.element(page.getByRole("heading", { name: "/statistics/timelines" })).toHaveFocus();
@@ -247,4 +248,117 @@ test("navigation tabs select directional panel transitions for links and browser
   const backward = panels.mock.results.at(-1);
   expect(backward?.value.types.has("tabs-backward")).toBe(true);
   await finishViewTransition(panels);
+});
+
+test("the shell shows each route's app bar and keeps navigation tabs connected to their content", async () => {
+  const documentTransitions = vi.spyOn(document, "startViewTransition");
+  const transitions = vi.spyOn(Element.prototype, "startViewTransition");
+  const router = createNavigationRouter();
+  router.update({ ...router.options, InnerWrap: RootLayout });
+  await page.render(<RouterProvider router={router} />);
+
+  await expect.element(page.getByRole("heading", { name: "Explore", level: 1 })).toBeVisible();
+  const exploreTabs = page.getByRole("navigation", { name: "Explore views" });
+  await expect
+    .element(exploreTabs.getByRole("link", { name: "Calendar" }))
+    .toHaveAttribute("aria-current", "page");
+  await finishViewTransition(documentTransitions);
+  await router.navigate({ to: "/{-$tab}", params: { tab: "live" } });
+  await expect.element(page.getByText("live", { exact: true })).toBeVisible();
+  const forward = transitions.mock.results.at(-1);
+  expect(forward?.value.types.has("tabs-forward")).toBe(true);
+
+  await finishViewTransition(transitions);
+  router.history.back();
+  await expect.element(page.getByText("calendar", { exact: true })).toBeVisible();
+  const backward = transitions.mock.results.at(-1);
+  expect(backward?.value.types.has("tabs-backward")).toBe(true);
+  await finishViewTransition(transitions);
+
+  await router.navigate({
+    to: "/statistics/$tab",
+    params: { tab: "summary" },
+    viewTransition: false,
+  });
+  await expect.element(page.getByRole("heading", { name: "Statistics", level: 1 })).toBeVisible();
+  await expect.element(page.getByRole("navigation", { name: "Statistics views" })).toBeVisible();
+  await expect.element(exploreTabs).not.toBeInTheDocument();
+
+  await router.navigate({
+    to: "/my-sets/$tab",
+    params: { tab: "favorites" },
+    viewTransition: false,
+  });
+  await expect.element(page.getByRole("heading", { name: "My Sets", level: 1 })).toBeVisible();
+  await expect.element(page.getByRole("navigation", { name: "Personal set views" })).toBeVisible();
+});
+
+test("the shell does not show a matched route's app bar for an unknown page", async () => {
+  const router = createNavigationRouter();
+  router.update({ ...router.options, InnerWrap: RootLayout, defaultViewTransition: false });
+  await page.render(<RouterProvider router={router} />);
+  await expect.element(page.getByRole("heading", { name: "Explore", level: 1 })).toBeVisible();
+
+  router.history.push("/not/a/real/page");
+  await expect
+    .element(page.getByRole("heading", { name: "Page not found", level: 1 }))
+    .toBeVisible();
+  await expect
+    .element(page.getByRole("heading", { name: "Explore", level: 1 }))
+    .not.toBeInTheDocument();
+});
+
+test("the shell restores the route app bar after a loader error is retried", async () => {
+  const router = createNavigationRouter(false, true);
+  router.update({ ...router.options, InnerWrap: RootLayout, defaultViewTransition: false });
+  const route = router.routesById["/statistics/$tab"];
+  const originalLoader = route.options.loader;
+  let fail = true;
+  route.options.loader = () => {
+    if (fail) throw new Error("Statistics failed to load");
+    return undefined;
+  };
+  onTestFinished(() => {
+    route.options.loader = originalLoader;
+  });
+
+  await page.render(<RouterProvider router={router} />);
+  await expect.element(page.getByRole("heading", { name: "Something went wrong" })).toBeVisible();
+  await expect
+    .element(page.getByRole("heading", { name: "Statistics", level: 1 }))
+    .not.toBeInTheDocument();
+  fail = false;
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect.element(page.getByRole("heading", { name: "Statistics", level: 1 })).toBeVisible();
+});
+
+test("the shell gives the error fallback the page heading when a route fails to render", async () => {
+  const router = createNavigationRouter();
+  router.update({ ...router.options, InnerWrap: RootLayout, defaultViewTransition: false });
+  const route = router.routesById["/statistics/$tab"];
+  const originalComponent = route.options.component;
+  let fail = true;
+  route.options.component = () => {
+    if (fail) throw new Error("Statistics failed to render");
+    return <p>Page recovered</p>;
+  };
+  onTestFinished(() => {
+    route.options.component = originalComponent;
+  });
+
+  await page.render(<RouterProvider router={router} />);
+  await expect.element(page.getByRole("heading", { name: "Explore", level: 1 })).toBeVisible();
+  await router.navigate({ to: "/statistics/$tab", params: { tab: "summary" } });
+  await expect
+    .element(page.getByRole("heading", { name: "Something went wrong", level: 1 }))
+    .toBeVisible();
+  await expect
+    .element(page.getByRole("heading", { name: "Something went wrong", level: 1 }))
+    .toHaveFocus();
+  await expect
+    .element(page.getByRole("heading", { name: "Statistics", level: 1 }))
+    .not.toBeInTheDocument();
+  fail = false;
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect.element(page.getByRole("heading", { name: "Statistics", level: 1 })).toBeVisible();
 });

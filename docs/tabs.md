@@ -152,6 +152,9 @@ is unchanged.
 Omit `panelId` to retain the application's ordinary global fade-through.
 Navigation outside a connected tab group also keeps that global transition.
 Explicit router `viewTransition` options remain authoritative.
+When a tab can represent an additional URL, set `data-tabs-alias` on its link
+to that alternate URL so the adapter recognizes either destination as the same
+tab. Explore uses this for the default `/` calendar route.
 
 ## Appearance
 

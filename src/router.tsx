@@ -28,8 +28,10 @@ export function getRouter() {
     router.subscribe("onResolved", ({ fromLocation, pathChanged }) => {
       if (!fromLocation || !pathChanged) return;
 
+      const headings = [...document.querySelectorAll<HTMLElement>("h1")];
       const target =
-        document.querySelector<HTMLElement>("h1") ?? document.querySelector<HTMLElement>("main");
+        headings.find((heading) => heading.checkVisibility()) ??
+        document.querySelector<HTMLElement>("main");
       if (!target) return;
 
       if (!target.hasAttribute("tabindex")) target.tabIndex = -1;

@@ -38,8 +38,10 @@ import { MdSymbol } from "#/shared/components/symbol";
 ```
 
 `NavigationRailLayout` owns a viewport-height grid and renders a native `main`
-for its children. An optional `footer` follows `main` in the same scrolling
-region, outside the main landmark. The content and navigation scroll independently. The grid
+for its children. Optional `header` and `footer` slots appear before and after
+`main` in the same scrolling region, outside the main landmark. The application
+uses the header for its [route-driven top app bar](top-app-bar.md#application-shell).
+The content and navigation scroll independently. The grid
 reserves navigation's actual size rather than relying on fixed positioning,
 duplicated padding, or JavaScript height measurement. Long labels, text scaling,
 safe-area padding, and the final page action therefore don't overlap.
@@ -196,8 +198,8 @@ Standalone rails in caller-owned layouts can opt into this same behavior with
 
 Reduced motion removes snapshot animations, including the incoming delay,
 rather than relying on spatial spring overrides (which do not affect opacity).
-After a pathname change commits, the application router focuses the new `h1`,
-falling back to `main`, without scrolling. A missing `tabindex` becomes `-1`
+After a pathname change commits, the application router focuses the first
+visible `h1`, falling back to `main`, without scrolling. A missing `tabindex` becomes `-1`
 so the target can receive focus without adding a Tab stop. Initial loading and
 same-path search/hash updates leave focus alone. This also applies without
 View Transitions support and when a navigation opts out of animation.

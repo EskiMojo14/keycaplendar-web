@@ -24,12 +24,16 @@ function getTabNavigationTransition(
       ),
     ];
     const hrefs = links.map((link) => {
-      const url = new URL(link.href);
-      url.hash = "";
-      return url.href;
+      const destinations = [link.href];
+      if (link.dataset.tabsAlias) destinations.push(link.dataset.tabsAlias);
+      return destinations.map((destination) => {
+        const url = new URL(destination, document.baseURI);
+        url.hash = "";
+        return url.href;
+      });
     });
-    const previousIndex = hrefs.indexOf(from.href);
-    const nextIndex = hrefs.indexOf(to.href);
+    const previousIndex = hrefs.findIndex((destinations) => destinations.includes(from.href));
+    const nextIndex = hrefs.findIndex((destinations) => destinations.includes(to.href));
     if (previousIndex < 0 || nextIndex < 0 || previousIndex === nextIndex) continue;
 
     const panelId = navigation.dataset.tabsPanel;

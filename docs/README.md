@@ -33,8 +33,8 @@ verified project decisions.
 - [Tabs](tabs.md): Primary/secondary local tabs and native route navigation,
   keyboard selection, panel loading boundaries, scoped motion, scrollable overflow,
   and upstream provenance.
-- [Top app bar](top-app-bar.md): Sticky small app bar with a screen heading and
-  optional navigation and actions.
+- [Top app bar](top-app-bar.md): Sticky small app bar with route-driven titles,
+  optional navigation, actions, and tabs.
 - [Responsive navigation](navigation.md): Native-link navigation rail and mobile
   bottom bar, responsive application layout, global route transitions, focus,
   root fallbacks, and keyboard access.

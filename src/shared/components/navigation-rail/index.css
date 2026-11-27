@@ -21,6 +21,7 @@
     overflow: auto;
     overscroll-behavior: contain;
     scrollbar-gutter: stable;
+    scroll-padding-block-start: var(--app-bar-block-size, 0px);
   }
 
   &__main {

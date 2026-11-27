@@ -73,8 +73,33 @@ Long titles and controls wrap rather than being clipped. Sticky positioning
 uses the nearest scrolling ancestor and remains bounded by the containing
 block; place the bar inside the region that scrolls and ensure its parent spans
 the content. Set the scrolling container's `scroll-padding-block-start` to at
-least the bar's height so focused content is not hidden underneath it. The bar does not create its own scroll region, collapse on scroll,
-or manage an overflow menu. The application shell does not currently use it.
+least the bar's height so focused content is not hidden underneath it. The bar
+does not create its own scroll region, collapse on scroll, or manage an
+overflow menu.
+
+## Application shell
+
+The root layout renders the app bar before the main landmark, in the same
+scrolling region as the content and footer. Routes supply `staticData.appBar`
+with a `title`, optional `subtitle`, and optional `tabs` component. The
+deepest matched route with app-bar data takes precedence; routes without it
+inherit from their nearest matching ancestor. If none provides data, or the
+router reports an error or not-found match, no bar is rendered. The shell
+measures the bar as it resizes and reserves that height as scroll padding,
+keeping focused content visible below it.
+If a route throws during rendering, the root error fallback hides the bar
+until the page recovers, leaving the error heading visible and focusable.
+
+```tsx
+export const Route = createFileRoute("/example")({
+  staticData: { appBar: { title: "Example", tabs: ExampleTabs } },
+  component: ExamplePage,
+});
+```
+
+For route tabs, the tabs component and the route's `TabPanels` use the same
+stable `panelId` so navigation retains its directional transitions. Explore,
+My Sets, and Statistics provide their existing navigation this way.
 
 Storybook's **Components / Top app bar** shows the bar in a scrolling region,
 including title-only, long-title, and tab examples.

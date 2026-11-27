@@ -5,10 +5,13 @@ import {
   HeadContent,
   Scripts,
   createRootRouteWithContext,
+  useMatches,
   useRouter,
 } from "@tanstack/react-router";
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
+import { useEffect, useRef } from "react";
+import type { ComponentType, ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 import * as v from "valibot";
 
@@ -23,6 +26,7 @@ import {
   NavigationRailLayout,
 } from "#/shared/components/navigation-rail";
 import { symbolsUrl, MdSymbol } from "#/shared/components/symbol/index.tsx";
+import { TopAppBar } from "#/shared/components/top-app-bar";
 import { defaultTab } from "#/utils/route";
 
 import { tabsSchema as exploreTabsSchema } from "./(explore)/-constants";
@@ -35,6 +39,16 @@ const rootFallbackBem = BEMHelper("root-fallback");
 
 interface MyRouterContext {
   queryClient: QueryClient;
+}
+
+declare module "@tanstack/react-router" {
+  interface StaticDataRouteOption {
+    appBar?: {
+      title: string;
+      subtitle?: string;
+      tabs?: ComponentType;
+    };
+  }
 }
 
 export const Route = createRootRouteWithContext<MyRouterContext>()({
@@ -114,7 +128,6 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
   shellComponent: RootDocument,
 });
 
-// oxlint-disable-next-line react/only-export-components
 function RootError({ reset }: ErrorComponentProps) {
   const router = useRouter();
 
@@ -141,7 +154,6 @@ function RootError({ reset }: ErrorComponentProps) {
   );
 }
 
-// oxlint-disable-next-line react/only-export-components
 function RootNotFound() {
   return (
     <div {...rootFallbackBem({ modifiers: ["not-found"] })}>
@@ -160,65 +172,118 @@ function RootNotFound() {
   );
 }
 
-// oxlint-disable-next-line react/only-export-components
 function RootPending() {
   return <LoadingPlaceholder label="Loading page" />;
 }
 
 const optionalExploreTab = v.optional(exploreTabsSchema);
 
-// oxlint-disable-next-line react/only-export-components
-function RootDocument({ children }: { children: React.ReactNode }) {
+function RouteAppBar() {
+  const appBar = useMatches({
+    select: (matches) => {
+      if (
+        matches.some((match) => {
+          // Fuzzy not-found matches can retain successful status while rendering the root fallback.
+          // oxlint-disable-next-line eslint/no-underscore-dangle
+          return match.status === "error" || match.status === "notFound" || match._notFound;
+        })
+      ) {
+        return undefined;
+      }
+      return matches.findLast((match) => match.staticData.appBar)?.staticData.appBar;
+    },
+  });
+  const barRef = useRef<HTMLElement>(null);
+  const hasAppBar = !!appBar;
+
+  useEffect(() => {
+    if (!hasAppBar) return undefined;
+    const bar = barRef.current;
+    const scroller = bar?.parentElement;
+    if (!bar || !scroller) return undefined;
+
+    const updateSize = () => {
+      scroller.style.setProperty("--app-bar-block-size", `${bar.getBoundingClientRect().height}px`);
+    };
+    const observer = new ResizeObserver(updateSize);
+    observer.observe(bar);
+    updateSize();
+    return () => {
+      observer.disconnect();
+      scroller.style.removeProperty("--app-bar-block-size");
+    };
+  }, [hasAppBar]);
+
+  if (!appBar) return null;
+  const Tabs = appBar.tabs;
+  return (
+    <TopAppBar
+      ref={barRef}
+      title={appBar.title}
+      subtitle={appBar.subtitle}
+      tabs={Tabs && <Tabs />}
+    />
+  );
+}
+
+export function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <NavigationRailLayout
+      header={<RouteAppBar />}
+      footer={<Footer />}
+      navigation={
+        <NavigationRail
+          logo={
+            <img
+              src="/logo.svg"
+              alt="Keycaplendar"
+              width={40}
+              height={45}
+              style={{ blockSize: 40, inlineSize: "auto" }}
+            />
+          }
+        >
+          <InternalLinkNavigationItem
+            icon={<MdSymbol>explore</MdSymbol>}
+            to="/{-$tab}"
+            params={({ tab }) => ({ tab: defaultTab(optionalExploreTab, tab, undefined) })}
+          >
+            Explore
+          </InternalLinkNavigationItem>
+          <InternalLinkNavigationItem
+            icon={<MdSymbol>bookmark</MdSymbol>}
+            to="/my-sets/$tab"
+            params={({ tab }) => ({
+              tab: defaultTab(mySetsTabsSchema, tab, mySetsTabsSchema.options[0]),
+            })}
+          >
+            My Sets
+          </InternalLinkNavigationItem>
+          <InternalLinkNavigationItem
+            icon={<MdSymbol>bar_chart</MdSymbol>}
+            to="/statistics/$tab"
+            params={({ tab }) => ({
+              tab: defaultTab(statisticsTabsSchema, tab, statisticsTabsSchema.options[0]),
+            })}
+          >
+            Statistics
+          </InternalLinkNavigationItem>
+        </NavigationRail>
+      }
+    >
+      {children}
+    </NavigationRailLayout>
+  );
+}
+
+function RootDocument({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <head>
         <HeadContent />
       </head>
       <body>
-        <NavigationRailLayout
-          footer={<Footer />}
-          navigation={
-            <NavigationRail
-              logo={
-                <img
-                  src="/logo.svg"
-                  alt="Keycaplendar"
-                  width={40}
-                  height={45}
-                  style={{ blockSize: 40, inlineSize: "auto" }}
-                />
-              }
-            >
-              <InternalLinkNavigationItem
-                icon={<MdSymbol>explore</MdSymbol>}
-                to="/{-$tab}"
-                params={({ tab }) => ({ tab: defaultTab(optionalExploreTab, tab, undefined) })}
-              >
-                Explore
-              </InternalLinkNavigationItem>
-              <InternalLinkNavigationItem
-                icon={<MdSymbol>bookmark</MdSymbol>}
-                to="/my-sets/$tab"
-                params={({ tab }) => ({
-                  tab: defaultTab(mySetsTabsSchema, tab, mySetsTabsSchema.options[0]),
-                })}
-              >
-                My Sets
-              </InternalLinkNavigationItem>
-              <InternalLinkNavigationItem
-                icon={<MdSymbol>bar_chart</MdSymbol>}
-                to="/statistics/$tab"
-                params={({ tab }) => ({
-                  tab: defaultTab(statisticsTabsSchema, tab, statisticsTabsSchema.options[0]),
-                })}
-              >
-                Statistics
-              </InternalLinkNavigationItem>
-            </NavigationRail>
-          }
-        >
-          {children}
-        </NavigationRailLayout>
+        <RootLayout>{children}</RootLayout>
         <TanStackDevtools
           config={{
             position: "bottom-left",
