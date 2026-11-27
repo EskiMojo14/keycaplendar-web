@@ -1,0 +1,197 @@
+@property --split-button-inner-corner {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+.split-button {
+  --split-button-height: calc(40px + var(--md-density-px));
+  --split-button-inner-rest: var(--md-sys-shape-extra-small);
+  --split-button-inner-interactive: var(--md-sys-shape-medium);
+  --split-button-leading-start: 16px;
+  --split-button-leading-end: 12px;
+  --split-button-trailing-padding: 13px;
+  --split-button-trailing-icon-size: 22;
+  --split-button-outline-width: 1px;
+  --split-button-open-rotation: 180deg;
+
+  display: inline-flex;
+  align-items: stretch;
+  gap: 2px;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  vertical-align: middle;
+
+  &--size-extra-small {
+    --split-button-height: calc(32px + var(--md-density-px));
+    --split-button-inner-interactive: var(--md-sys-shape-small);
+    --split-button-leading-start: 12px;
+    --split-button-leading-end: 10px;
+  }
+
+  &--size-medium {
+    --split-button-height: calc(56px + var(--md-density-px));
+    --split-button-leading-start: 24px;
+    --split-button-leading-end: 24px;
+    --split-button-trailing-padding: 15px;
+    --split-button-trailing-icon-size: 26;
+  }
+
+  &--size-large {
+    --split-button-height: calc(96px + var(--md-density-px));
+    --split-button-inner-rest: var(--md-sys-shape-small);
+    --split-button-inner-interactive: var(--md-sys-shape-large-increased);
+    --split-button-leading-start: 48px;
+    --split-button-leading-end: 48px;
+    --split-button-trailing-padding: 29px;
+    --split-button-trailing-icon-size: 38;
+    --split-button-outline-width: 2px;
+  }
+
+  &--size-extra-large {
+    --split-button-height: calc(136px + var(--md-density-px));
+    --split-button-inner-rest: var(--md-sys-shape-medium);
+    --split-button-inner-interactive: var(--md-sys-shape-large-increased);
+    --split-button-leading-start: 64px;
+    --split-button-leading-end: 64px;
+    --split-button-trailing-padding: 43px;
+    --split-button-trailing-icon-size: 50;
+    --split-button-outline-width: 3px;
+  }
+
+  &--color-elevated > .split-button__trailing {
+    background: var(--md-sys-color-surface-container-low);
+    color: var(--md-sys-color-primary);
+    box-shadow: var(--md-sys-elevation-shadow-level1);
+
+    &:not(:disabled, [aria-disabled="true"]):is(:hover, :focus-visible) {
+      box-shadow: var(--md-sys-elevation-shadow-level2);
+    }
+  }
+
+  &--color-outlined > :is(.split-button__leading, .split-button__trailing) {
+    border-width: var(--split-button-outline-width);
+    border-color: var(--md-sys-color-outline-variant);
+  }
+
+  &:dir(rtl) {
+    --split-button-open-rotation: -180deg;
+  }
+
+  > :is(.split-button__leading, .split-button__trailing) {
+    --split-button-inner-corner: var(--split-button-inner-rest);
+    --split-button-outer-corner: calc(var(--split-button-height) / 2);
+
+    min-inline-size: 48px;
+    min-block-size: var(--split-button-height);
+    padding-block: 0;
+    transition:
+      --split-button-inner-corner var(--md-sys-motion-spring-fast-spatial-duration)
+        var(--md-sys-motion-spring-fast-spatial),
+      background-color var(--md-sys-motion-spring-fast-effects-duration)
+        var(--md-sys-motion-spring-fast-effects),
+      border-color var(--md-sys-motion-spring-fast-effects-duration)
+        var(--md-sys-motion-spring-fast-effects),
+      box-shadow var(--md-sys-motion-spring-fast-effects-duration)
+        var(--md-sys-motion-spring-fast-effects),
+      color var(--md-sys-motion-spring-fast-effects-duration)
+        var(--md-sys-motion-spring-fast-effects);
+
+    @media (hover: hover) {
+      &:not(:disabled, [aria-disabled="true"]):hover {
+        --split-button-inner-corner: var(--split-button-inner-interactive);
+      }
+    }
+
+    &:not(:disabled, [aria-disabled="true"]):active {
+      --split-button-inner-corner: var(--split-button-inner-interactive);
+    }
+  }
+
+  & > &__leading.button {
+    flex: 1 1 auto;
+    padding-inline: var(--split-button-leading-start) var(--split-button-leading-end);
+    border-start-start-radius: var(--split-button-outer-corner);
+    border-end-start-radius: var(--split-button-outer-corner);
+    border-start-end-radius: var(--split-button-inner-corner);
+    border-end-end-radius: var(--split-button-inner-corner);
+
+    > .button__label {
+      min-inline-size: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  & > &__trailing.icon-button {
+    --icon-button-icon-size: var(--split-button-trailing-icon-size);
+    /* Balance the unequal corners without changing the segment's width. */
+    --split-button-optical-offset: calc(
+      0.11 * (var(--split-button-inner-corner) - var(--split-button-outer-corner))
+    );
+
+    flex: none;
+    inline-size: max(
+      48px,
+      calc(var(--split-button-trailing-icon-size) * 1px + var(--split-button-trailing-padding) * 2)
+    );
+    block-size: auto;
+    padding-inline: calc(var(--split-button-trailing-padding) + var(--split-button-optical-offset))
+      calc(var(--split-button-trailing-padding) - var(--split-button-optical-offset));
+    border-start-start-radius: var(--split-button-inner-corner);
+    border-end-start-radius: var(--split-button-inner-corner);
+    border-start-end-radius: var(--split-button-outer-corner);
+    border-end-end-radius: var(--split-button-outer-corner);
+
+    &[aria-expanded="true"]:not(:disabled, [aria-disabled="true"]) {
+      --split-button-inner-corner: var(--split-button-outer-corner);
+      --icon-button-state-layer-opacity: var(--md-sys-state-pressed-state-layer-opacity);
+
+      .split-button__indicator {
+        rotate: var(--split-button-open-rotation);
+      }
+
+      &:active {
+        --split-button-inner-corner: var(--split-button-inner-interactive);
+      }
+    }
+  }
+
+  &:not(.split-button--color-outlined)
+    > .split-button__trailing:is(:disabled, [aria-disabled="true"]) {
+    background: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
+    color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+    box-shadow: var(--md-sys-elevation-shadow-level0);
+  }
+
+  &--color-outlined
+    > :is(.split-button__leading, .split-button__trailing):is(:disabled, [aria-disabled="true"]) {
+    border-color: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
+  }
+
+  &__indicator {
+    display: inline-flex;
+    rotate: 0deg;
+    transition: rotate var(--md-sys-motion-spring-fast-spatial-duration)
+      var(--md-sys-motion-spring-fast-spatial);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    > :is(.split-button__leading, .split-button__trailing),
+    .split-button__indicator {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    > :is(.split-button__leading, .split-button__trailing) {
+      border: 1px solid ButtonText;
+    }
+
+    .split-button__trailing[aria-expanded="true"] {
+      border-color: Highlight;
+    }
+  }
+}
