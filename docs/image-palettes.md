@@ -1,0 +1,51 @@
+# Image palettes
+
+Use `imageToMaterialPalette` from `src/shared/lib/image-palette.ts` to generate
+Material system colors from decoded image pixels. The same synchronous function
+runs in the browser and on the server; it doesn't load images, fetch URLs, or
+depend on canvas, `document`, or Node APIs.
+
+```tsx
+import { imageToMaterialPalette } from "#/shared/lib/image-palette";
+
+const pixels = {
+  width: 1,
+  height: 1,
+  data: new Uint8Array([255, 0, 0, 255]),
+};
+const styles = imageToMaterialPalette(pixels);
+
+// styles["--md-sys-color-primary"] === "light-dark(#904b40, #ffb4a8)"
+const preview = <section style={styles}>Image-themed content</section>;
+```
+
+In the browser, pass the `ImageData` returned by `context.getImageData(...)`
+directly. On the server, decode the image using your chosen decoder and provide
+`width`, `height`, and its RGBA `Uint8Array` or `Uint8ClampedArray` (including Node
+Buffers). Bytes must be interleaved red, green, blue, alpha in the sRGB color space,
+with exactly four bytes per pixel. Subarray offsets are preserved and the input
+isn't mutated. Convert wide-gamut or floating-point pixels to 8-bit sRGB first.
+
+Material Color Utilities quantizes and scores the opaque pixels, then builds a
+standard-contrast Tonal Spot scheme. Pixels with alpha below 255 are ignored,
+matching its image extraction API. Invalid dimensions, mismatched data lengths,
+explicit non-sRGB input, and images without any fully opaque pixels throw
+`RangeError`. For valid images whose colors don't qualify for a theme (such as
+grayscale), the library uses its documented Google Blue seed.
+
+The result is a plain, serializable object of `--md-sys-color-*` properties,
+including every system role in the existing palette and the library's additional
+dim roles. Each value is `light-dark(#rrggbb, #rrggbb)`, so it follows the inherited
+`color-scheme`, including the project's theme preference. It doesn't change the
+global theme or extended color tokens. Apply it to a container to theme that
+subtree; outside the app, ensure an ancestor has `color-scheme: light dark`.
+The generated colors use standard contrast, not the global medium/high contrast
+presets.
+
+Extraction is synchronous. Prefer a thumbnail for large images, and avoid
+recomputing the palette on every render. If you decode separately in each runtime,
+differences in decoder output can produce different palettes; generate once and
+serialize the result when exact SSR/client agreement is needed.
+
+The dependency is pinned to 0.4.0 with an ESM import patch; see the
+[patch ledger](../patches/README.md).

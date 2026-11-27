@@ -1,5 +1,14 @@
 # Dependency patches
 
+- [Material Color Utilities 0.4.0](@material__material-color-utilities@0.4.0.patch):
+  Add missing `.js` extensions to relative imports in published JavaScript and
+  declaration files. The upstream barrel import otherwise fails in strict Node
+  ESM with `ERR_MODULE_NOT_FOUND`, preventing server-side image palettes.
+  Tracked in [upstream issue #195](https://github.com/material-foundation/material-color-utilities/issues/195).
+  Remove after upgrading to a release that fixes these imports, then run the
+  image palette tests, especially the unbundled Node ESM regression, without
+  the patch.
+
 - [TanStack Router Core 1.171.39](@tanstack__router-core@1.171.39.patch):
   Handle `ViewTransition.ready` when rapid navigation supersedes a transition.
   Upstream returns only `updateCallbackDone`, so an expected cancellation can

@@ -201,6 +201,7 @@ overrides:
   vitest@*: 5.1.1
 
 patchedDependencies:
+  '@material/material-color-utilities@0.4.0': 579e9f0956d2095faaf50863957af118e451940072533d4c577ea0c136d4e7f9
   '@tanstack/router-core@1.171.39': 35701c495811db779396cd98cb709b3c0d3723050b280ea25bd36ae2e59edbf4
   modern-web-guidance: 9d246e4059d0249db45fcf26d42ce43c69e014187575a57baa8807617027cfc9
   postcss-extend-rule@4.0.0: 148ad14460f2414d6d6a65142cf7527140db870a78901a18ce10cab29dba3d61
@@ -212,6 +213,9 @@ importers:
       '@kyralabs/m3e-shapes':
         specifier: ^1.8.0
         version: 1.8.0
+      '@material/material-color-utilities':
+        specifier: 0.4.0
+        version: 0.4.0(patch_hash=579e9f0956d2095faaf50863957af118e451940072533d4c577ea0c136d4e7f9)
       '@oddbird/popover-polyfill':
         specifier: ^0.7.3
         version: 0.7.3
@@ -1171,6 +1175,9 @@ packages:
     resolution: {integrity: sha512-uwPAhccfFJlsfCxMYTwOdVfOz3xqyj8xYL3zJj8f0pb30tLohnnFPhLuqp4/qoEz8sNxe4SESZedcBojRefIzg==}
     engines: {node: '>=18'}
     hasBin: true
+
+  '@material/material-color-utilities@0.4.0':
+    resolution: {integrity: sha512-dlq6VExJReb8dhjj3a/yTigr3ncNwoFmL5Iy2ENtbDX03EmNeOEdZ+vsaGrj7RTuO+mB7L58II4LCsl4NpM8uw==}
 
   '@mdx-js/react@3.1.1':
     resolution: {integrity: sha512-f++rKLQgUVYDAtECQ6fn/is15GkEH9+nZPM3MS0RcxVqoTfawHvDlSCH7JbMhAM6uJ32v3eXLvLmLvjGu7PTQw==}
@@ -7034,6 +7041,8 @@ snapshots:
     transitivePeerDependencies:
       - encoding
       - supports-color
+
+  '@material/material-color-utilities@0.4.0(patch_hash=579e9f0956d2095faaf50863957af118e451940072533d4c577ea0c136d4e7f9)': {}
 
   '@mdx-js/react@3.1.1(@types/react@19.3.3)(react@19.3.1)':
     dependencies:

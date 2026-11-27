@@ -5,6 +5,8 @@ verified project decisions.
 
 - [Design references](design-references.md): Official MD3 guidelines and Kyra
   Labs M3 Expressive Web implementation references.
+- [Image palettes](image-palettes.md): Isomorphic RGBA-to-Material color
+  extraction and React-compatible light/dark style variables.
 - [Stylesheet loading](stylesheet-loading.md): Load shared and route-specific
   CSS without relying on application JavaScript; story- and test-only exceptions.
 - [Favicons](favicons.md): SVG-first browser icons, PNG/ICO alternatives, and
