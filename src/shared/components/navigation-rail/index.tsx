@@ -7,11 +7,14 @@ import { useRipple } from "#/shared/components/ripple";
 const navigationBem = BEMHelper("navigation-rail");
 const layoutBem = BEMHelper("navigation-rail-layout");
 
-export type NavigationRailProps = ComponentPropsWithRef<"nav">;
+export interface NavigationRailProps extends ComponentPropsWithRef<"nav"> {
+  logo?: ReactNode;
+}
 
-export function NavigationRail({ children, className, ...props }: NavigationRailProps) {
+export function NavigationRail({ children, className, logo, ...props }: NavigationRailProps) {
   return (
     <nav {...props} {...navigationBem({ extra: className })}>
+      {logo && <div {...navigationBem({ element: "logo" })}>{logo}</div>}
       <ul {...navigationBem({ element: "list" })}>{children}</ul>
     </nav>
   );

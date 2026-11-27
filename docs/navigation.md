@@ -53,6 +53,11 @@ placement follows RTL. Navigation stays first in DOM/Tab order at both sizes,
 and resizing neither duplicates nor remounts destinations. The wrapper must
 receive `NavigationRail` directly through `navigation`.
 
+The optional `logo` slot appears above the rail destinations and is hidden when
+the layout switches to bottom navigation. The application supplies the
+Keycaplendar logo with an accessible image name; leave the slot empty when
+branding is not needed.
+
 The application shell supplies `Footer`, with a native link to the project's
 GitHub repository. It follows page content and stays above the bottom navigation.
 

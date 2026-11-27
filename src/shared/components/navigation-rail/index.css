@@ -54,6 +54,25 @@
     box-shadow var(--md-sys-motion-spring-fast-effects-duration)
       var(--md-sys-motion-spring-fast-effects);
 
+  &:where(:has(> .navigation-rail__logo)) {
+    padding-block-start: env(safe-area-inset-top);
+  }
+
+  &__logo {
+    display: flex;
+    align-items: safe center;
+    justify-content: center;
+    block-size: 64px;
+    margin-block-end: 16px;
+
+    > img {
+      display: block;
+      max-inline-size: 100%;
+      max-block-size: 100%;
+      block-size: auto;
+    }
+  }
+
   &__list {
     display: flex;
     flex-direction: column;
@@ -234,6 +253,10 @@
     padding-block: 4px max(4px, env(safe-area-inset-bottom));
     background-color: var(--md-sys-color-surface-container);
     box-shadow: var(--md-sys-elevation-shadow-level2);
+
+    &__logo {
+      display: none;
+    }
 
     &__list {
       flex-direction: row;

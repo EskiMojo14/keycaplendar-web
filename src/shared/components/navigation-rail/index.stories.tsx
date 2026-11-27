@@ -33,13 +33,22 @@ function NavigationDemo({
   count = 3,
   longLabels = false,
   disabled = false,
+  logo = (
+    <img
+      src="/logo.svg"
+      alt="Keycaplendar"
+      width={40}
+      height={45}
+      style={{ blockSize: 40, inlineSize: "auto" }}
+    />
+  ),
   ...props
 }: NavigationDemoProps) {
   const [current, setCurrent] = useState("calendar");
   return (
     <NavigationRailLayout
       navigation={
-        <NavigationRail {...props}>
+        <NavigationRail {...props} logo={logo}>
           {destinations.slice(0, count).map((destination) => (
             <ExternalLinkNavigationItem
               key={destination.id}

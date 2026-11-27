@@ -178,7 +178,17 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <NavigationRailLayout
           footer={<Footer />}
           navigation={
-            <NavigationRail>
+            <NavigationRail
+              logo={
+                <img
+                  src="/logo.svg"
+                  alt="Keycaplendar"
+                  width={40}
+                  height={45}
+                  style={{ blockSize: 40, inlineSize: "auto" }}
+                />
+              }
+            >
               <InternalLinkNavigationItem
                 icon={<MdSymbol>explore</MdSymbol>}
                 to="/{-$tab}"
