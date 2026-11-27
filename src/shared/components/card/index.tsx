@@ -7,7 +7,7 @@ import { useRipple } from "#/shared/components/ripple";
 const cardBem = BEMHelper("card");
 const CardContext = createContext(false);
 
-export type CardVariant = "elevated" | "filled" | "outlined" | "tonal";
+export type CardVariant = "elevated" | "filled" | "outlined";
 
 export interface CardProps extends ComponentPropsWithRef<"article"> {
   variant?: CardVariant;

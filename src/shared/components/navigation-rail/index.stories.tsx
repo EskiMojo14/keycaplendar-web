@@ -81,7 +81,7 @@ function NavigationDemo({
       </header>
       <div className="navigation-story-cards">
         {Array.from({ length: 10 }, (_, index) => (
-          <Card key={index} variant={index === 0 ? "tonal" : "filled"}>
+          <Card key={index}>
             <h2>Weekend plan {index + 1}</h2>
             <p>A little room to explore, with navigation always within reach.</p>
           </Card>

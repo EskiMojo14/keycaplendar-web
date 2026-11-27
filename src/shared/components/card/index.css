@@ -73,21 +73,6 @@
     --card-outline-color: var(--md-sys-color-outline-variant);
   }
 
-  &--tonal {
-    --card-container-color: var(--md-sys-color-primary-container);
-    --card-disabled-container-color: var(--md-sys-color-surface-container-highest);
-    --card-supporting-color: var(--md-sys-color-on-primary-container);
-
-    color: var(--md-sys-color-on-primary-container);
-
-    /* Neutral feedback preserves text contrast as accent-container tones change. */
-    &::before,
-    .card__primary::before,
-    .card__action > .ripple {
-      color: var(--md-sys-color-on-surface);
-    }
-  }
-
   &:has(.card__action) {
     min-inline-size: 48px;
     min-block-size: 48px;

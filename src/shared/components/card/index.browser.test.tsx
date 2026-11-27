@@ -58,7 +58,7 @@ test("the primary action covers card content, keeps a concise name, and uses nat
   const submit = vi.fn<SubmitEventHandler<HTMLFormElement>>((event) => event.preventDefault());
   await page.render(
     <form onSubmit={submit}>
-      <Card variant="tonal">
+      <Card variant="filled">
         <svg role="img" aria-label="River path" viewBox="0 0 320 180">
           <path fill="currentColor" d="M0 0H320V180H0Z" />
         </svg>
@@ -181,7 +181,7 @@ test("a bounded link retains native navigation behavior without covering footer 
 test("disabled primary actions block pointer and keyboard activation and can be re-enabled", async () => {
   const activate = vi.fn<() => void>();
   const result = await page.render(
-    <Card variant="tonal">
+    <Card variant="filled">
       <h2>
         <CardAction aria-disabled onClick={activate}>
           Open plan
@@ -198,7 +198,7 @@ test("disabled primary actions block pointer and keyboard activation and can be 
   await action.click({ force: true });
   expect(activate).not.toHaveBeenCalled();
   await result.rerender(
-    <Card variant="tonal">
+    <Card variant="filled">
       <h2>
         <CardAction onClick={activate}>Open plan</CardAction>
       </h2>

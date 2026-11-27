@@ -1,8 +1,7 @@
 # Cards
 
 `Card` is an MD3 article surface for content about a single subject.
-It defaults to `variant="filled"`; `"elevated"`, `"outlined"`, and the custom
-`"tonal"` variant are also available.
+It defaults to `variant="filled"`; `"elevated"` and `"outlined"` are also available.
 The container isn't focusable or clickable by default.
 
 ```tsx
@@ -128,24 +127,6 @@ on media when a particular crop is needed. Informative media needs alternative t
 | Elevated | surface-container-low            | Level 1                           | Level 2 | Level 4 |
 | Filled   | surface-container-highest        | Level 0                           | Level 1 | Level 3 |
 | Outlined | surface with 1px outline-variant | Level 0                           | Level 1 | Level 3 |
-| Tonal    | primary-container                | Level 0                           | Level 1 | Level 3 |
-
-`variant="tonal"` is a project customization, not a standard MD3 card variant.
-It uses primary-container with on-primary-container for headings and body text,
-retaining the filled card's elevation behavior. Its neutral on-surface state
-layers and ripple preserve text contrast as accent-container tones change.
-It adapts to the current light/dark and contrast theme; it doesn't extract thumbnail colors
-or imply selection. Disabled tonal cards return to surface-container-highest
-with the standard disabled on-surface text.
-Use contained buttons for independent actions; text-only controls using unrelated
-accent roles aren't guaranteed to contrast with a tonal card's background.
-
-```tsx
-<Card variant="tonal">
-  <h2>Weekend plan</h2>
-  <p>A little more color, using the current theme's primary palette.</p>
-</Card>
-```
 
 Hover, focus, and press feedback only applies to primary actions, not static
 content cards. Disabled elevated cards use surface; disabled filled cards blend
@@ -163,6 +144,19 @@ single-pointer actions when implementing those interactions.
 Styles load through the shared stylesheet. Storybook's **Components / Card**
 includes all variants, media, independent actions, bounded and whole-card button/link actions,
 disabled states, and dragged appearance.
+
+## Migrating from tonal cards
+
+The custom `variant="tonal"` is no longer supported. Replace it with
+`variant="filled"` (or omit the prop, since filled is the default); the card
+will use the neutral filled surface instead of the primary-container color.
+Alternatively, choose `elevated` or `outlined` to suit the surrounding content.
+This change does not affect tonal buttons.
+
+```tsx
+// Before: <Card variant="tonal">...</Card>
+<Card variant="filled">...</Card>
+```
 
 ## References
 

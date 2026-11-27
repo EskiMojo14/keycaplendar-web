@@ -27,9 +27,9 @@ verified project decisions.
   caller-controlled selection, width/shape motion, and keyboard navigation.
 - [Chips](chips.md): Separate MD3 chip families, controlled selection, removal
   actions, native links, keyboard access, hit-target spacing, and API migration.
-- [Cards](cards.md): MD3 surface variants and a custom tonal fill, composable
-  content, native whole-card and bounded primary actions, independent controls, state elevation, and
-  accessibility.
+- [Cards](cards.md): MD3 surface variants, composable content, native whole-card
+  and bounded primary actions, independent controls, state elevation,
+  accessibility, and migration from the removed tonal variant.
 - [Empty states](empty-states.md): Required icon/title slots, optional supporting
   content/actions, responsive layout, and heading semantics.
 - [Tabs](tabs.md): Primary/secondary local tabs and native route navigation,

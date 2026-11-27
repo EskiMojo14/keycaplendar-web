@@ -13,7 +13,7 @@ import {
 
 import "./stories.css";
 
-const variants = ["elevated", "filled", "outlined", "tonal"] as const;
+const variants = ["elevated", "filled", "outlined"] as const;
 
 function Landscape() {
   return (
@@ -49,7 +49,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "MD3 elevated, filled, and outlined cards, plus a custom tonal variant. Cards are non-interactive articles by default. Use one CardAction in the heading for a whole-card action, or wrap the primary content in CardPrimary to limit its hit area and feedback when the card also has independent actions. Keep those actions outside CardPrimary. The dragged prop is visual only, not drag-and-drop behavior.",
+          "MD3 elevated, filled, and outlined cards. Cards are non-interactive articles by default. Use one CardAction in the heading for a whole-card action, or wrap the primary content in CardPrimary to limit its hit area and feedback when the card also has independent actions. Keep those actions outside CardPrimary. The dragged prop is visual only, not drag-and-drop behavior.",
       },
     },
   },
@@ -65,8 +65,6 @@ export const Filled = meta.story({});
 export const Elevated = meta.story({ args: { variant: "elevated" } });
 
 export const Outlined = meta.story({ args: { variant: "outlined" } });
-
-export const Tonal = meta.story({ args: { variant: "tonal" } });
 
 export const Variants = meta.story({
   argTypes: {
