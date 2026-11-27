@@ -85,6 +85,47 @@ test("a FAB returns safely when its collapse is interrupted", async () => {
   await expect.element(fab).toBeVisible();
 });
 
+test("changing FABs keeps only the latest action accessible through rapid changes", async () => {
+  const originalRef = createRef<HTMLButtonElement>();
+  const activate = vi.fn<() => void>();
+  const actions = [
+    <Fab key="create" ref={originalRef} aria-label="Create plan" icon={<MdSymbol>add</MdSymbol>} />,
+    <Fab key="edit" aria-label="Edit plan" icon={<MdSymbol>edit</MdSymbol>} />,
+    <Fab
+      key="delete"
+      aria-label="Delete plan"
+      icon={<MdSymbol>delete</MdSymbol>}
+      onClick={activate}
+    />,
+  ];
+  function Demo() {
+    const [index, setIndex] = useState(0);
+    return (
+      <>
+        <button type="button" onClick={() => setIndex((current) => (current + 1) % actions.length)}>
+          Change action
+        </button>
+        <NavigationRail fab={actions[index]} />
+      </>
+    );
+  }
+  await page.render(<Demo />);
+  await expect.element(page.getByRole("button", { name: "Create plan" })).toBeVisible();
+  const original = originalRef.current;
+  await page.getByRole("button", { name: "Change action" }).click();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(page.getByRole("button", { name: "Create plan" })).not.toBeInTheDocument();
+  await expect.element(page.getByRole("button", { name: "Edit plan" })).not.toBeInTheDocument();
+  const latest = page.getByRole("button", { name: "Delete plan" });
+  await expect.element(latest).toBeVisible();
+  await userEvent.tab();
+  await expect.element(latest).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  expect(activate).toHaveBeenCalledOnce();
+  await expect.poll(() => original?.isConnected).toBe(false);
+  await expect.element(latest).toBeVisible();
+});
+
 test("navigation preserves native link names, current-page state and Tab/Enter behavior", async () => {
   const activate = vi.fn<MouseEventHandler<HTMLAnchorElement>>((event) => event.preventDefault());
   await page.render(

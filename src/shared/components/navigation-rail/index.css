@@ -83,6 +83,7 @@
     margin-block-end: 0;
     opacity: 0;
     scale: 0;
+    rotate: -90deg;
     transform-origin: center;
 
     &[data-present] {
@@ -90,6 +91,7 @@
       margin-block-end: 24px;
       opacity: 1;
       scale: 1;
+      rotate: 0deg;
     }
 
     @media (prefers-reduced-motion: no-preference) {
@@ -100,15 +102,44 @@
           var(--md-sys-motion-spring-fast-spatial),
         scale var(--md-sys-motion-spring-fast-spatial-duration)
           var(--md-sys-motion-spring-fast-spatial),
+        rotate var(--md-sys-motion-spring-fast-spatial-duration)
+          var(--md-sys-motion-spring-fast-spatial),
         opacity var(--md-sys-motion-spring-fast-effects-duration)
           var(--md-sys-motion-spring-fast-effects);
     }
   }
 
   &__fab-content {
+    position: relative;
+    display: grid;
+    justify-content: center;
+    min-block-size: 0;
+  }
+
+  &__fab-item {
+    grid-area: 1 / 1;
     display: flex;
     justify-content: center;
     min-block-size: 0;
+
+    &[data-outgoing] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      &[data-incoming] {
+        animation: navigation-fab-in var(--md-sys-motion-spring-fast-spatial-duration)
+          var(--md-sys-motion-spring-fast-spatial) both;
+      }
+
+      &[data-outgoing] {
+        animation: navigation-fab-out var(--md-sys-motion-spring-fast-spatial-duration)
+          var(--md-sys-motion-spring-fast-spatial) both;
+      }
+    }
   }
 
   &__list {
@@ -273,12 +304,39 @@
   }
 }
 
+@keyframes navigation-fab-in {
+  from {
+    opacity: 0;
+    rotate: -90deg;
+    scale: 0.6;
+  }
+  to {
+    opacity: 1;
+    rotate: 0deg;
+    scale: 1;
+  }
+}
+
+@keyframes navigation-fab-out {
+  from {
+    opacity: 1;
+    rotate: 0deg;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    rotate: 90deg;
+    scale: 0.6;
+  }
+}
+
 @starting-style {
   .navigation-rail__fab[data-present] {
     grid-template-rows: 0fr;
     margin-block-end: 0;
     opacity: 0;
     scale: 0;
+    rotate: -90deg;
   }
 }
 

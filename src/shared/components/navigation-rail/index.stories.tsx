@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { fn } from "storybook/test";
 
 import { Button } from "#/shared/components/button";
@@ -29,6 +29,7 @@ interface NavigationDemoProps extends NavigationRailProps {
   longLabels?: boolean;
   disabled?: boolean;
   toggleFab?: boolean;
+  alternateFab?: ReactNode;
 }
 
 function NavigationDemo({
@@ -36,6 +37,7 @@ function NavigationDemo({
   longLabels = false,
   disabled = false,
   toggleFab = false,
+  alternateFab,
   fab,
   logo = (
     <img
@@ -50,10 +52,12 @@ function NavigationDemo({
 }: NavigationDemoProps) {
   const [current, setCurrent] = useState("calendar");
   const [showFab, setShowFab] = useState(true);
+  const [showAlternateFab, setShowAlternateFab] = useState(false);
+  const currentFab = showAlternateFab ? alternateFab : fab;
   return (
     <NavigationRailLayout
       navigation={
-        <NavigationRail {...props} logo={logo} fab={showFab ? fab : null}>
+        <NavigationRail {...props} logo={logo} fab={showFab ? currentFab : null}>
           {destinations.slice(0, count).map((destination) => (
             <ExternalLinkNavigationItem
               key={destination.id}
@@ -76,6 +80,9 @@ function NavigationDemo({
       <header>
         <h1>{destinations.find((destination) => destination.id === current)?.label}</h1>
         {toggleFab && <Button onClick={() => setShowFab(!showFab)}>Toggle FAB</Button>}
+        {alternateFab && (
+          <Button onClick={() => setShowAlternateFab(!showAlternateFab)}>Change FAB</Button>
+        )}
         <p>
           Resize the preview: stacked phone items, horizontal tablet items, then a collapsed rail.
         </p>
@@ -119,7 +126,15 @@ export const WithFab = meta.story({
       {...args}
       logo={null}
       toggleFab
-      fab={<Fab aria-label="Create plan" icon={<MdSymbol>edit</MdSymbol>} onClick={fn()} />}
+      fab={<Fab aria-label="Create plan" icon={<MdSymbol>add</MdSymbol>} onClick={fn()} />}
+      alternateFab={
+        <Fab
+          aria-label="Edit plan"
+          icon={<MdSymbol>edit</MdSymbol>}
+          color="primary"
+          onClick={fn()}
+        />
+      }
     />
   ),
 });

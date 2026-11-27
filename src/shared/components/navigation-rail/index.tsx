@@ -19,27 +19,56 @@ export interface NavigationRailProps extends ComponentPropsWithRef<"nav"> {
   fab?: ReactNode;
 }
 
+interface NavigationFabState {
+  source: ReactNode;
+  rendered: ReactNode;
+  outgoing: ReactNode;
+  version: number;
+}
+
 export function NavigationRail({ children, className, logo, fab, ...props }: NavigationRailProps) {
   const fabRef = useRef<HTMLDivElement>(null);
-  const [fabState, setFabState] = useState({ source: fab, rendered: fab });
+  const incomingRef = useRef<HTMLDivElement>(null);
+  const outgoingRef = useRef<HTMLDivElement>(null);
+  const [fabState, setFabState] = useState<NavigationFabState>({
+    source: fab,
+    rendered: fab,
+    outgoing: null,
+    version: 0,
+  });
   const hasFab = fab != null;
 
   // Keep the outgoing node until its visual exit finishes.
   if (fabState.source !== fab) {
-    setFabState({ source: fab, rendered: hasFab ? fab : fabState.rendered });
+    const swapping = hasFab && fabState.source != null;
+    setFabState({
+      source: fab,
+      rendered: hasFab ? fab : fabState.rendered,
+      outgoing: swapping ? fabState.rendered : null,
+      version: fabState.version + (swapping ? 1 : 0),
+    });
   }
 
   useEffect(() => {
-    if (hasFab) return undefined;
+    if (hasFab && !outgoingRef.current) return undefined;
+    const version = fabState.version;
     const animations = fabRef.current?.getAnimations() ?? [];
+    animations.push(...(incomingRef.current?.getAnimations() ?? []));
+    animations.push(...(outgoingRef.current?.getAnimations() ?? []));
     let cancelled = false;
     void Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
-      if (!cancelled) setFabState((state) => ({ ...state, rendered: null }));
+      if (!cancelled) {
+        setFabState((state) =>
+          state.version === version
+            ? { ...state, rendered: hasFab ? state.rendered : null, outgoing: null }
+            : state,
+        );
+      }
     });
     return () => {
       cancelled = true;
     };
-  }, [hasFab]);
+  }, [hasFab, fabState.version]);
 
   return (
     <nav {...props} {...navigationBem({ extra: className })}>
@@ -51,7 +80,28 @@ export function NavigationRail({ children, className, logo, fab, ...props }: Nav
         inert={!hasFab}
         aria-hidden={!hasFab}
       >
-        <div {...navigationBem({ element: "fab-content" })}>{fabState.rendered}</div>
+        <div {...navigationBem({ element: "fab-content" })}>
+          {fabState.outgoing != null && (
+            <div
+              key={fabState.version - 1}
+              ref={outgoingRef}
+              {...navigationBem({ element: "fab-item" })}
+              data-outgoing
+              inert
+              aria-hidden
+            >
+              {fabState.outgoing}
+            </div>
+          )}
+          <div
+            key={fabState.version}
+            ref={incomingRef}
+            {...navigationBem({ element: "fab-item" })}
+            data-incoming={fabState.outgoing != null || undefined}
+          >
+            {fabState.rendered}
+          </div>
+        </div>
       </div>
       <ul {...navigationBem({ element: "list" })}>{children}</ul>
     </nav>

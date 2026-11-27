@@ -69,9 +69,14 @@ for the largest supported FAB and keeps focused content clear of it. The
 standalone rail expects its caller to reserve equivalent content space when
 using the floating slot.
 
-When routes add or remove a FAB, it expands or collapses smoothly along with
-its space in the rail. An outgoing FAB becomes inert immediately and unmounts
-after the transition. Reduced-motion preferences disable this animation.
+When routes add or remove a FAB, it rotates while expanding or collapsing
+smoothly along with its space in the rail. An outgoing FAB becomes inert
+immediately and unmounts after the transition. Reduced-motion preferences disable
+this animation.
+Switching between different FAB nodes uses a short rotational crossfade without
+collapsing the rail space. Only the incoming action is interactive or exposed
+to assistive technology. Reusing the same node across routes avoids the swap
+animation; reduced motion replaces the action immediately.
 
 Routes can supply a `staticData.fab` React node. The deepest matched route with
 this property takes precedence; `null` explicitly clears an inherited action.
