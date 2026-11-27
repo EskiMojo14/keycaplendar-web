@@ -358,7 +358,9 @@
 
     &__content {
       grid-column: 1;
+    }
 
+    &__main {
       @media (prefers-reduced-motion: no-preference) {
         transition: padding-block-end var(--md-sys-motion-spring-fast-spatial-duration)
           var(--md-sys-motion-spring-fast-spatial);
@@ -366,8 +368,12 @@
     }
 
     &:has(> .navigation-rail .navigation-rail__fab[data-present]):not(:has(.root-fallback))
-      &__content {
+      &__main {
       padding-block-end: 128px;
+    }
+
+    &:has(> .navigation-rail .navigation-rail__fab[data-present]):not(:has(.root-fallback))
+      &__content {
       scroll-padding-block-end: 128px;
     }
   }
@@ -386,9 +392,9 @@
     }
 
     &__fab {
-      position: absolute;
+      position: fixed;
       z-index: 1;
-      inset-block-end: calc(100% + 16px);
+      inset-block-end: calc(var(--navigation-rail-block-size, 64px) + 16px);
       inset-inline-end: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
       &[data-present] {
         margin: 0;

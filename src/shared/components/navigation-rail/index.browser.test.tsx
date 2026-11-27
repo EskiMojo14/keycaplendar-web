@@ -280,6 +280,7 @@ test("the same FAB stays usable in the rail and above bottom navigation", async 
     .toBe(true);
   await fab.click();
   expect(activate).toHaveBeenCalledTimes(2);
+  const floatingTop = fab.element().getBoundingClientRect().top;
   const finalAction = page.getByRole("button", { name: "Final action" });
   await finalAction.click();
   await expect
@@ -289,10 +290,55 @@ test("the same FAB stays usable in the rail and above bottom navigation", async 
         fab.element().getBoundingClientRect().top,
     )
     .toBe(true);
+  await expect
+    .poll(() => Math.abs(fab.element().getBoundingClientRect().top - floatingTop))
+    .toBeLessThan(1);
 
   await page.viewport(1024, 768);
   expect(ref.current).toBe(original);
   await expect.element(fab).toBeVisible();
+});
+
+test("a mobile FAB leaves the footer beside bottom navigation instead of lifting it", async () => {
+  await page.viewport(375, 667);
+  const fab = <Fab aria-label="Create plan" icon={<MdSymbol>add</MdSymbol>} />;
+  function Demo() {
+    const [visible, setVisible] = useState(true);
+    return (
+      <NavigationRailLayout
+        navigation={
+          <NavigationRail aria-label="Primary" fab={visible ? fab : null}>
+            <ExternalLinkNavigationItem href="#calendar" icon={<MdSymbol>calendar_month</MdSymbol>}>
+              Calendar
+            </ExternalLinkNavigationItem>
+          </NavigationRail>
+        }
+        footer={<Footer />}
+      >
+        <h1>Calendar</h1>
+        <button type="button" onClick={() => setVisible(!visible)}>
+          Toggle action
+        </button>
+      </NavigationRailLayout>
+    );
+  }
+  await page.render(<Demo />);
+  const footer = page.getByRole("contentinfo");
+  const navigation = page.getByRole("navigation", { name: "Primary" });
+  await expect
+    .poll(() =>
+      Math.abs(
+        footer.element().getBoundingClientRect().bottom -
+          navigation.element().getBoundingClientRect().top,
+      ),
+    )
+    .toBeLessThan(1);
+  const originalTop = footer.element().getBoundingClientRect().top;
+  await page.getByRole("button", { name: "Toggle action" }).click();
+  await expect
+    .poll(() => Math.abs(footer.element().getBoundingClientRect().top - originalTop))
+    .toBeLessThan(1);
+  await page.getByRole("link", { name: "View on GitHub" }).click({ trial: true });
 });
 
 test("the footer link follows page content and stays reachable on mobile", async () => {

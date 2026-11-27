@@ -1,6 +1,7 @@
 import { createLink } from "@tanstack/react-router";
 import {
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ComponentPropsWithRef,
@@ -10,6 +11,7 @@ import {
 import BEMHelper from "react-bem-helper";
 
 import { useRipple } from "#/shared/components/ripple";
+import { mergeRefs } from "#/shared/lib/merge-refs";
 
 const navigationBem = BEMHelper("navigation-rail");
 const layoutBem = BEMHelper("navigation-rail-layout");
@@ -26,7 +28,16 @@ interface NavigationFabState {
   version: number;
 }
 
-export function NavigationRail({ children, className, logo, fab, ...props }: NavigationRailProps) {
+export function NavigationRail({
+  children,
+  className,
+  logo,
+  fab,
+  ref,
+  ...props
+}: NavigationRailProps) {
+  const navigationRef = useRef<HTMLElement>(null);
+  const mergedRef = useMemo(() => mergeRefs(navigationRef, ref), [ref]);
   const fabRef = useRef<HTMLDivElement>(null);
   const incomingRef = useRef<HTMLDivElement>(null);
   const outgoingRef = useRef<HTMLDivElement>(null);
@@ -37,6 +48,24 @@ export function NavigationRail({ children, className, logo, fab, ...props }: Nav
     version: 0,
   });
   const hasFab = fab != null;
+
+  useEffect(() => {
+    const navigation = navigationRef.current;
+    if (!navigation) return undefined;
+    const updateSize = () => {
+      navigation.style.setProperty(
+        "--navigation-rail-block-size",
+        `${navigation.getBoundingClientRect().height}px`,
+      );
+    };
+    const observer = new ResizeObserver(updateSize);
+    observer.observe(navigation);
+    updateSize();
+    return () => {
+      observer.disconnect();
+      navigation.style.removeProperty("--navigation-rail-block-size");
+    };
+  }, []);
 
   // Keep the outgoing node until its visual exit finishes.
   if (fabState.source !== fab) {
@@ -71,7 +100,7 @@ export function NavigationRail({ children, className, logo, fab, ...props }: Nav
   }, [hasFab, fabState.version]);
 
   return (
-    <nav {...props} {...navigationBem({ extra: className })}>
+    <nav {...props} ref={mergedRef} {...navigationBem({ extra: className })}>
       {logo && <div {...navigationBem({ element: "logo" })}>{logo}</div>}
       <div
         ref={fabRef}

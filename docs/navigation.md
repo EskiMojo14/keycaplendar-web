@@ -61,11 +61,15 @@ is not needed. The application instead displays its logo and wordmark in the
 Explore app-bar title.
 
 Pass an icon-only [FAB](fab.md) to `NavigationRail`'s optional `fab` slot. It
-appears centered above destinations in the rail, and floats at the trailing edge
-above bottom navigation on phones and small tablets. The rail FAB has no
+appears centered above destinations in the rail, and is fixed to the viewport's
+trailing edge above bottom navigation on phones and small tablets. A
+`ResizeObserver` measures navigation's actual height, including safe areas and
+wrapped labels, to position the floating FAB. The rail FAB has no
 elevation, including on hover and press; the floating FAB retains its normal
 elevation. The same button remains mounted when resizing. The shell leaves room
-for the largest supported FAB and keeps focused content clear of it. The
+for the largest supported FAB inside `main` and keeps focused content clear of
+it with scroll padding. No clearance is added below the footer, so showing a FAB
+does not lift the footer away from bottom navigation. The
 standalone rail expects its caller to reserve equivalent content space when
 using the floating slot.
 
