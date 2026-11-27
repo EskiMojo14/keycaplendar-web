@@ -1,0 +1,78 @@
+.fab {
+  --icon-button-height: 56px;
+  --icon-button-icon-size: 24;
+  --icon-button-square-corner: var(--md-sys-shape-large);
+  --fab-container: var(--md-sys-color-primary-container);
+  --fab-content: var(--md-sys-color-on-primary-container);
+
+  inline-size: var(--icon-button-height);
+  background: var(--fab-container);
+  color: var(--fab-content);
+  box-shadow: var(--md-sys-elevation-shadow-level3);
+  transition:
+    background-color var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects),
+    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
+    border-radius var(--md-sys-motion-spring-fast-spatial-duration)
+      var(--md-sys-motion-spring-fast-spatial),
+    box-shadow var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects);
+
+  &--size-medium {
+    --icon-button-height: 80px;
+    --icon-button-icon-size: 28;
+    --icon-button-square-corner: var(--md-sys-shape-large-increased);
+    --icon-button-pressed-corner: var(--md-sys-shape-medium);
+  }
+
+  &--size-large {
+    --icon-button-height: 96px;
+    --icon-button-icon-size: 36;
+    --icon-button-square-corner: var(--md-sys-shape-extra-large);
+    --icon-button-pressed-corner: var(--md-sys-shape-large);
+  }
+
+  &--color-secondary-container {
+    --fab-container: var(--md-sys-color-secondary-container);
+    --fab-content: var(--md-sys-color-on-secondary-container);
+  }
+
+  &--color-tertiary-container {
+    --fab-container: var(--md-sys-color-tertiary-container);
+    --fab-content: var(--md-sys-color-on-tertiary-container);
+  }
+
+  &--color-primary {
+    --fab-container: var(--md-sys-color-primary);
+    --fab-content: var(--md-sys-color-on-primary);
+  }
+
+  &--color-secondary {
+    --fab-container: var(--md-sys-color-secondary);
+    --fab-content: var(--md-sys-color-on-secondary);
+  }
+
+  &--color-tertiary {
+    --fab-container: var(--md-sys-color-tertiary);
+    --fab-content: var(--md-sys-color-on-tertiary);
+  }
+
+  @media (hover: hover) {
+    &:not(:disabled, [aria-disabled="true"]):hover {
+      box-shadow: var(--md-sys-elevation-shadow-level4);
+    }
+  }
+
+  &:not(:disabled, [aria-disabled="true"]):active {
+    box-shadow: var(--md-sys-elevation-shadow-level3);
+  }
+
+  &:is(:disabled, [aria-disabled="true"]):not(.icon-button--loading) {
+    background: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent);
+    box-shadow: none;
+  }
+
+  @media (forced-colors: active) {
+    border: 1px solid ButtonText;
+  }
+}

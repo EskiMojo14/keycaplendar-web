@@ -1,0 +1,23 @@
+# Floating action button
+
+`Fab` is an icon-only button for the most important action on a screen. Give it
+an accessible name with `aria-label` or `aria-labelledby`; the icon is decorative.
+
+```tsx
+import { Fab } from "#/shared/components/fab";
+import { MdSymbol } from "#/shared/components/symbol";
+
+<Fab aria-label="Create set" icon={<MdSymbol>add</MdSymbol>} onClick={createSet} />;
+```
+
+The default baseline size is 56px; `size="medium"` and `size="large"` use 80px
+and 96px containers. The default color is `primary-container`; secondary and
+tertiary containers and their solid colors are also available. FABs retain the
+project's beveled corners and use the shared icon button's ripple, optional
+tooltip, loading, disabled, ref, and native button behavior. They do not change
+size with density. The caller owns positioning and must keep the button clear of
+navigation, content, and safe areas. This component does not position itself or
+provide an extended text-label variant.
+
+See **Components / FAB** in Storybook. References: [Material Design FAB](https://m3.material.io/components/floating-action-button/overview)
+and [Kyra Labs FAB](https://m3e.kyralabs.dev/components/fab/).

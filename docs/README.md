@@ -21,6 +21,8 @@ verified project decisions.
   browser fallbacks, and upstream provenance.
 - [Link buttons](link-buttons.md): Native external anchors, typed internal
   navigation, current-page styling, and disabled behavior.
+- [Floating action button](fab.md): Icon-only primary actions, sizes, colors,
+  accessibility, and placement.
 - [Button groups](button-groups.md): Standard and connected MD3 layouts,
   caller-controlled selection, width/shape motion, and keyboard navigation.
 - [Chips](chips.md): Separate MD3 chip families, controlled selection, removal

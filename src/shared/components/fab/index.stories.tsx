@@ -1,0 +1,52 @@
+import { MdSymbol } from "#/shared/components/symbol";
+import preview from "#storybook/preview";
+
+import { Fab } from "./index";
+
+const colors = [
+  "primary-container",
+  "secondary-container",
+  "tertiary-container",
+  "primary",
+  "secondary",
+  "tertiary",
+] as const;
+const sizes = ["baseline", "medium", "large"] as const;
+
+const meta = preview.meta({
+  title: "Components/FAB",
+  component: Fab,
+  args: { "aria-label": "Create", icon: <MdSymbol>add</MdSymbol> },
+  argTypes: {
+    color: { control: "select", options: colors },
+    size: { control: "select", options: sizes },
+    icon: { control: false },
+  },
+  parameters: { layout: "centered" },
+});
+
+export const Default = meta.story({});
+
+export const Sizes = Default.extend({
+  render: (args) => (
+    <div style={{ display: "flex", alignItems: "center", gap: 24, flexWrap: "wrap" }}>
+      {sizes.map((size) => (
+        <Fab {...args} key={size} size={size} aria-label={`${size} create`} />
+      ))}
+    </div>
+  ),
+});
+
+export const Colors = Default.extend({
+  render: (args) => (
+    <div style={{ display: "flex", alignItems: "center", gap: 24, flexWrap: "wrap" }}>
+      {colors.map((color) => (
+        <Fab {...args} key={color} color={color} aria-label={`${color} create`} />
+      ))}
+    </div>
+  ),
+});
+
+export const Disabled = Default.extend({ args: { disabled: true } });
+export const Loading = Default.extend({ args: { loading: true } });
+export const WithTooltip = Default.extend({ args: { tooltip: "Create a set" } });
