@@ -41,8 +41,8 @@ function MultipleSelection(props: ButtonGroupProps) {
       {filters.map(({ value, icon }) => (
         <IconButton
           key={value}
-          aria-label={value}
           tooltip={value}
+          tooltipAsLabel
           color="tonal"
           icon={<MdSymbol>{icon}</MdSymbol>}
           selected={selected.includes(value)}

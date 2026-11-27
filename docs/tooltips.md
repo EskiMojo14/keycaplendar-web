@@ -44,8 +44,10 @@ Follow [MD3 tooltip guidance](https://m3.material.io/components/tooltips/guideli
   supplemental text without replacing author-supplied descriptions or
   repeating an identical accessible name.
 - `tooltipAsLabel` explicitly opts a non-empty plain tooltip into naming its
-  trigger. Rich hints cannot use this option. Icon buttons still require their
-  usual accessible-name prop.
+  trigger. Rich hints cannot use this option. Icon buttons, their link variants,
+  and FABs can use `tooltip="Name" tooltipAsLabel` instead of `aria-label` or
+  `aria-labelledby`. Omit duplicate labels when the tooltip supplies the name;
+  keep explicit names when a tooltip is only a supplemental description.
 - Native disabled buttons cannot invoke hints. Use `aria-disabled` when a
   focusable, non-activating control needs to explain why it is unavailable.
 

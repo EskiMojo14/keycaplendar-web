@@ -1,10 +1,42 @@
 import type { MouseEventHandler } from "react";
-import { expect, test, vi } from "vite-plus/test";
+import { expect, expectTypeOf, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
+import type {
+  InternalLinkIconButton,
+  IconButtonProps,
+  ExternalLinkIconButtonProps,
+} from "#/shared/components/icon-button";
 import { MdSymbol } from "#/shared/components/symbol";
 
-import { Fab } from "./index";
+import { Fab, type FabProps } from "./index";
+
+test("icon controls require an explicit name or a plain tooltip used as their label", () => {
+  type TooltipNamedControl = { icon: null; tooltip: string; tooltipAsLabel: true };
+  expectTypeOf<TooltipNamedControl>().toExtend<IconButtonProps>();
+  expectTypeOf<TooltipNamedControl>().toExtend<ExternalLinkIconButtonProps>();
+  expectTypeOf<TooltipNamedControl>().toExtend<Parameters<typeof InternalLinkIconButton>[0]>();
+  expectTypeOf<TooltipNamedControl>().toExtend<FabProps>();
+  expectTypeOf<{ icon: null }>().not.toExtend<IconButtonProps>();
+  expectTypeOf<{ icon: null; tooltip: string }>().not.toExtend<IconButtonProps>();
+  expectTypeOf<{ icon: null; tooltipAsLabel: true }>().not.toExtend<IconButtonProps>();
+  expectTypeOf<{
+    icon: null;
+    tooltip: { supporting: string };
+    tooltipAsLabel: true;
+  }>().not.toExtend<IconButtonProps>();
+});
+
+test("a FAB uses its tooltip as its accessible name before and after dismissal", async () => {
+  await page.render(<Fab tooltip="Create set" tooltipAsLabel icon={<MdSymbol>add</MdSymbol>} />);
+  const button = page.getByRole("button", { name: "Create set", exact: true });
+  await expect.element(button).toBeVisible();
+  await userEvent.tab();
+  await expect.element(page.getByText("Create set", { exact: true })).toBeVisible();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(page.getByText("Create set", { exact: true })).not.toBeVisible();
+  await expect.element(button).toHaveAccessibleName("Create set");
+});
 
 test("the named FAB activates with the keyboard and blocks activation while unavailable", async () => {
   const onClick = vi.fn<MouseEventHandler<HTMLButtonElement>>();

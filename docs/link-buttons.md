@@ -42,8 +42,9 @@ Router navigation and preloading remain owned by TanStack Router.
 ## Link semantics
 
 Links retain native Enter activation, Space scrolling, modified clicks, and
-context-menu/new-tab behavior. Icon-only links need `aria-label` or
-`aria-labelledby`; decorative icon text does not enter the accessible name.
+context-menu/new-tab behavior. Icon-only links need `aria-label`,
+`aria-labelledby`, or a plain `tooltip` with `tooltipAsLabel`; decorative icon
+text does not enter the accessible name.
 See [Tooltips](tooltips.md) for supplemental descriptions and rich hints.
 
 Links are not toggle buttons, so they do not accept `selected` or `aria-pressed`.

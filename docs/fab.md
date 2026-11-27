@@ -1,7 +1,8 @@
 # Floating action button
 
 `Fab` is an icon-only button for the most important action on a screen. Give it
-an accessible name with `aria-label` or `aria-labelledby`; the icon is decorative.
+an accessible name with `aria-label`, `aria-labelledby`, or a plain `tooltip`
+with `tooltipAsLabel`; the icon is decorative.
 
 ```tsx
 import { Fab } from "#/shared/components/fab";

@@ -18,7 +18,13 @@ export type IconButtonWidth = "narrow" | "default" | "wide";
 
 type IconButtonName =
   | { "aria-label": string; "aria-labelledby"?: string }
-  | { "aria-label"?: string; "aria-labelledby": string };
+  | { "aria-label"?: string; "aria-labelledby": string }
+  | {
+      tooltip: string;
+      tooltipAsLabel: true;
+      "aria-label"?: string;
+      "aria-labelledby"?: string;
+    };
 
 type NativeIconButtonProps = Omit<
   ComponentPropsWithRef<"button">,
