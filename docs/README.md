@@ -21,6 +21,8 @@ verified project decisions.
   shapes, contained styling, shared loading placeholders, spring motion, and short-wait guidance.
 - [Tooltips](tooltips.md): Opt-in button hints, accessibility, MD3 styling,
   browser fallbacks, and upstream provenance.
+- [Menus](menus.md): Native popover command menus, button/icon-button triggers,
+  anchored positioning, keyboard navigation, dismissal, and browser fallbacks.
 - [Link buttons](link-buttons.md): Native external anchors, typed internal
   navigation, current-page styling, and disabled behavior.
 - [Floating action button](fab.md): Icon-only primary actions, sizes, colors,

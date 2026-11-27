@@ -1,0 +1,179 @@
+.menu-trigger[aria-expanded="true"] {
+  --button-state-layer-opacity: var(--md-sys-state-focus-state-layer-opacity);
+  --icon-button-state-layer-opacity: var(--md-sys-state-focus-state-layer-opacity);
+}
+
+.menu {
+  position: fixed;
+  inline-size: max-content;
+  min-inline-size: min(112px, calc(100vw - 16px));
+  max-inline-size: min(280px, calc(100vw - 16px));
+  max-block-size: calc(100dvh - 16px);
+  overflow: auto;
+  padding: 8px 0;
+  border: 0;
+  border-radius: var(--md-sys-shape-extra-small);
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface);
+  box-shadow: var(--md-sys-elevation-shadow-level2);
+
+  @supports (position-area: block-end) {
+    inset: auto;
+    margin: 4px 0;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks:
+      flip-block,
+      flip-inline,
+      flip-block flip-inline;
+    max-block-size: min(100%, calc(100dvh - 16px));
+  }
+
+  @supports not (position-area: block-end) {
+    inset: auto;
+    margin: 0;
+    left: var(--menu-left, 8px);
+    top: var(--menu-top, 8px);
+  }
+
+  &--end {
+    @supports (position-area: block-end) {
+      position-area: block-end span-inline-start;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    opacity: 0;
+    transition:
+      opacity 100ms,
+      display 100ms,
+      overlay 100ms;
+    transition-behavior: allow-discrete;
+
+    &:is(:popover-open, .\:popover-open) {
+      opacity: 1;
+    }
+  }
+
+  @media (forced-colors: active) {
+    border: 1px solid CanvasText;
+  }
+
+  @supports not selector(:popover-open) {
+    &:not(.\:popover-open) {
+      display: none;
+    }
+  }
+
+  &__items {
+    &:focus-visible {
+      outline: 3px solid var(--md-sys-color-secondary);
+      outline-offset: -3px;
+    }
+  }
+
+  &__divider {
+    margin: 8px 0;
+    border: 0;
+    border-block-start: 1px solid var(--md-sys-color-outline-variant);
+  }
+}
+
+.menu-item {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  inline-size: 100%;
+  min-block-size: max(48px, calc(56px + var(--md-density-px)));
+  padding: 12px 16px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: var(--md-sys-typescale-body-large);
+  letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+
+  &[hidden] {
+    display: none;
+  }
+
+  &::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: currentColor;
+    opacity: var(--menu-item-state-opacity, 0);
+    content: "";
+    pointer-events: none;
+  }
+
+  .menu:not(:has(.menu-item__icon:not(:empty))) .menu-item__icon {
+    display: none;
+  }
+
+  &:not(:disabled, [aria-disabled="true"]) {
+    &:hover {
+      --menu-item-state-opacity: var(--md-sys-state-hover-state-layer-opacity);
+    }
+
+    &:focus-visible {
+      --menu-item-state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+
+      outline: 3px solid var(--md-sys-color-secondary);
+      outline-offset: -3px;
+    }
+
+    &:active {
+      --menu-item-state-opacity: var(--md-sys-state-pressed-state-layer-opacity);
+    }
+  }
+
+  &:is(:disabled, [aria-disabled="true"]) {
+    opacity: 0.3;
+    cursor: default;
+
+    @media (forced-colors: active) {
+      color: GrayText;
+      opacity: 1;
+
+      .menu-item__icon,
+      .menu-item__trailing {
+        color: GrayText;
+      }
+    }
+  }
+
+  &__icon {
+    --md-symbol-size: 24;
+
+    display: inline-flex;
+    flex: none;
+    inline-size: 24px;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  &__label {
+    flex: 1;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__trailing {
+    flex: none;
+    margin-inline-start: auto;
+    color: var(--md-sys-color-on-surface-variant);
+    font: var(--md-sys-typescale-label-small);
+    letter-spacing: var(--md-sys-typescale-label-small-letter-spacing);
+  }
+}
+
+@starting-style {
+  .menu:is(:popover-open, .\:popover-open) {
+    @media (prefers-reduced-motion: no-preference) {
+      opacity: 0;
+    }
+  }
+}
