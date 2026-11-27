@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { use } from "react";
 import * as v from "valibot";
 
 import { MdSymbol } from "#/shared/components/symbol/index.tsx";
 import { TabNav, TabPanels, InternalLinkTab } from "#/shared/components/tabs/index.tsx";
+import { wait } from "#/utils/index.ts";
 import { parseParams } from "#/utils/route";
 
 import { tabsSchema } from "./-constants";
@@ -13,10 +15,15 @@ const paramsSchema = v.object({
 });
 const panelId = "statistics-tab-content";
 
+const promiseCache = new Map<string, Promise<void>>();
+
 export const Route = createFileRoute("/statistics/$tab")({
   params: {
     parse: parseParams(paramsSchema),
   },
+  loader: ({ params: { tab } }) => ({
+    slowPromise: promiseCache.getOrInsertComputed(tab, () => wait(3000)),
+  }),
   staticData: { appBar: { title: "Statistics", tabs: <StatisticsTabs /> } },
   component: RouteComponent,
 });
@@ -40,7 +47,19 @@ function StatisticsTabs() {
 }
 
 // oxlint-disable-next-line react/only-export-components
+function Suspend() {
+  const { slowPromise } = Route.useLoaderData();
+  use(slowPromise);
+  return null;
+}
+
+// oxlint-disable-next-line react/only-export-components
 function RouteComponent() {
   const { tab } = Route.useParams();
-  return <TabPanels id={panelId}>{tab}</TabPanels>;
+  return (
+    <TabPanels id={panelId}>
+      <Suspend />
+      {tab}
+    </TabPanels>
+  );
 }
