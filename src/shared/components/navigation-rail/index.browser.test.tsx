@@ -177,36 +177,6 @@ test("navigation preserves native link names, current-page state and Tab/Enter b
   await expect.element(page.getByRole("link", { name: "Saved" })).toHaveFocus();
 });
 
-test("the rail logo is hidden in bottom navigation and returns on resize", async () => {
-  await page.render(
-    <NavigationRail
-      aria-label="Primary"
-      logo={
-        <img
-          src="/logo.svg"
-          alt="Keycaplendar"
-          width={40}
-          height={45}
-          style={{ blockSize: 40, inlineSize: "auto" }}
-        />
-      }
-    >
-      <ExternalLinkNavigationItem href="#calendar" icon={<MdSymbol>calendar_month</MdSymbol>}>
-        Calendar
-      </ExternalLinkNavigationItem>
-    </NavigationRail>,
-  );
-  const logo = page.getByAltText("Keycaplendar");
-  await expect.element(logo).toBeVisible();
-  await page.viewport(904, 768);
-  await expect.element(logo).not.toBeVisible();
-  await expect.element(page.getByRole("link", { name: "Calendar" })).toBeVisible();
-  await page.viewport(375, 667);
-  await expect.element(logo).not.toBeVisible();
-  await page.viewport(905, 768);
-  await expect.element(logo).toBeVisible();
-});
-
 test("resizing preserves the focused link and keeps the final page action reachable", async () => {
   const ref = createRef<HTMLAnchorElement>();
   const activate = vi.fn<() => void>();

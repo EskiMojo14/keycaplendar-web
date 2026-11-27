@@ -17,7 +17,6 @@ const navigationBem = BEMHelper("navigation-rail");
 const layoutBem = BEMHelper("navigation-rail-layout");
 
 export interface NavigationRailProps extends ComponentPropsWithRef<"nav"> {
-  logo?: ReactNode;
   fab?: ReactNode;
 }
 
@@ -37,14 +36,7 @@ interface FabTransitionFinished {
   hasFab: boolean;
 }
 
-export function NavigationRail({
-  children,
-  className,
-  logo,
-  fab,
-  ref,
-  ...props
-}: NavigationRailProps) {
+export function NavigationRail({ children, className, fab, ref, ...props }: NavigationRailProps) {
   const navigationRef = useRef<HTMLElement>(null);
   const mergedRef = useMemo(() => mergeRefs(navigationRef, ref), [ref]);
   const fabRef = useRef<HTMLDivElement>(null);
@@ -119,7 +111,6 @@ export function NavigationRail({
 
   return (
     <nav {...props} ref={mergedRef} {...navigationBem({ extra: className })}>
-      {logo && <div {...navigationBem({ element: "logo" })}>{logo}</div>}
       <div
         ref={fabRef}
         {...navigationBem({ element: "fab" })}

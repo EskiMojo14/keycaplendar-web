@@ -55,10 +55,9 @@ placement follows RTL. Navigation stays first in DOM/Tab order at both sizes,
 and resizing neither duplicates nor remounts destinations. The wrapper must
 receive `NavigationRail` directly through `navigation`.
 
-The optional `logo` slot appears above the rail destinations and is hidden when
-the layout switches to bottom navigation. Leave the slot empty when branding
-is not needed. The application instead displays its logo and wordmark in the
-Explore app-bar title.
+The application displays its logo and wordmark in the Explore app-bar title.
+If migrating from the removed `NavigationRail` `logo` prop, remove that prop and
+place any desired branding in the page header or app-bar title instead.
 
 Pass an icon-only [FAB](fab.md) to `NavigationRail`'s optional `fab` slot. It
 appears centered above destinations in the rail, and is fixed to the viewport's

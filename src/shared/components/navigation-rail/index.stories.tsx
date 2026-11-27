@@ -39,15 +39,6 @@ function NavigationDemo({
   toggleFab = false,
   alternateFab,
   fab,
-  logo = (
-    <img
-      src="/logo.svg"
-      alt="Keycaplendar"
-      width={40}
-      height={45}
-      style={{ blockSize: 40, inlineSize: "auto" }}
-    />
-  ),
   ...props
 }: NavigationDemoProps) {
   const [current, setCurrent] = useState("calendar");
@@ -57,7 +48,7 @@ function NavigationDemo({
   return (
     <NavigationRailLayout
       navigation={
-        <NavigationRail {...props} logo={logo} fab={showFab ? currentFab : null}>
+        <NavigationRail {...props} fab={showFab ? currentFab : null}>
           {destinations.slice(0, count).map((destination) => (
             <ExternalLinkNavigationItem
               key={destination.id}
@@ -124,7 +115,6 @@ export const WithFab = meta.story({
   render: (args) => (
     <NavigationDemo
       {...args}
-      logo={null}
       toggleFab
       fab={<Fab aria-label="Create plan" icon={<MdSymbol>add</MdSymbol>} onClick={fn()} />}
       alternateFab={
