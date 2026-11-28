@@ -1,6 +1,7 @@
 # Text fields
 
-`TextField` is an outlined MD3 single-line field built around a native input.
+`TextField` is an outlined MD3 field built around a native input, or a native
+textarea when `multiline` is true.
 It preserves native editing, selection, autofill, constraints and form submission.
 
 ```tsx
@@ -26,6 +27,12 @@ import { TextField } from "#/shared/components/text-field";
 - Native input props and refs reach the input, including `name`, `value`,
   `defaultValue`, `onChange`, `autoComplete`, `inputMode` and constraints.
   `className`, `style` and `dir` apply to the whole component.
+- `multiline` switches to native textarea props, events and an
+  `HTMLTextAreaElement` ref. Input-only props such as `type` are not accepted.
+  `SingleLineTextFieldProps` and `MultilineTextFieldProps` describe each mode;
+  `TextFieldProps` is their discriminated union. `SelectMenu` remains single-line.
+  Input-only wrappers should extend `SingleLineTextFieldProps`, rather than
+  trying to extend the union.
 - Types are text, email, number, password, search, tel and url. Use text with
   `inputMode="numeric"` for identifiers or codes that must retain leading zeros.
 - `supportingText` is a persistent description. A non-empty `error` string
@@ -49,24 +56,57 @@ so native form reset and programmatic value updates retain the correct label.
 
 Non-empty supplied placeholders appear whenever the input is empty, with the
 label kept floating even when unfocused. Omitted or empty placeholders allow the
-resting centered label. Keep labels brief; narrow layouts truncate visual labels
+resting, un-floated label. Keep labels brief; narrow layouts truncate visual labels
 but retain their full accessible name. Supporting/error text wraps.
+
+## Multiline fields
+
+```tsx
+<TextField
+  label="Description"
+  name="description"
+  multiline
+  defaultValue="First line\nSecond line"
+  supportingText="Explain the keyset."
+  maxLength={1000}
+/>
+```
+
+The textarea starts with room for three lines. Native CSS `field-sizing: content`
+grows and shrinks it as text changes or wraps, up to ten lines plus the existing
+vertical padding. The maximum also accounts for the viewport, reserving 96px
+for surrounding content, without going below the three-line minimum. Overflow
+scrolls vertically. Width stays fixed to the field; growing text doesn't expand it
+horizontally. The component owns line limits rather than exposing `rows` or `cols`.
+
+Labels and icons align with the first line instead of centering within the
+expanded field. Focused, populated and placeholder labels keep the same outlined
+notch. Enter inserts a newline; native constraints, form submission and reset
+continue to work. Controlled values use ordinary textarea `onChange` events.
+
+MD3 recommends fixed-height, vertically scrolling text areas on the web.
+This component deliberately adapts that guidance to the requested bounded
+auto-growing field, retaining its typography, spacing, outline and state colors.
+Manual vertical resizing remains available. Browsers without `field-sizing`
+fall back to a three-line, resizable scrolling textarea; no value-mirroring
+JavaScript or measurement observer is needed.
 
 ## Measurements and color roles
 
-| Part                               | MD3 measurement                               |
-| ---------------------------------- | --------------------------------------------- |
-| Container                          | 56px default minimum height; transparent fill |
-| Corners                            | Extra small, 4px                              |
-| Resting / focused outline          | 1px / 2px                                     |
-| Input and resting label            | Body large, 16px / 24px                       |
-| Floating label and supporting text | Body small, 12px / 16px                       |
-| Input vertical padding             | 16px each side                                |
-| Horizontal padding without icons   | 16px                                          |
-| Horizontal padding on an icon side | 12px                                          |
-| Decorative icons                   | 24px; 16px from text                          |
-| Floating-label notch padding       | 4px each side                                 |
-| Supporting text                    | 4px below the container, 16px inset           |
+| Part                               | Measurement / token                                                  |
+| ---------------------------------- | -------------------------------------------------------------------- |
+| Container                          | 56px default minimum height; transparent fill                        |
+| Multiline container                | 3-10 body-large lines plus vertical padding, constrained to viewport |
+| Corners                            | Extra small, 4px                                                     |
+| Resting / focused outline          | 1px / 2px                                                            |
+| Input and resting label            | Body large, 16px / 24px                                              |
+| Floating label and supporting text | Body small, 12px / 16px                                              |
+| Input vertical padding             | 16px each side                                                       |
+| Horizontal padding without icons   | 16px                                                                 |
+| Horizontal padding on an icon side | 12px                                                                 |
+| Decorative icons                   | 24px; 16px from text                                                 |
+| Floating-label notch padding       | 4px each side                                                        |
+| Supporting text                    | 4px below the container, 16px inset                                  |
 
 The root reserves half a body-small line above the container for the floating
 label (8px at default text size). Density changes the container to 48px/56px/64px

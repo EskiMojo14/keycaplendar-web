@@ -7,7 +7,7 @@ import type { MenuColor } from "#/shared/components/menu";
 import { useRipple } from "#/shared/components/ripple";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field";
-import type { TextFieldProps } from "#/shared/components/text-field";
+import type { SingleLineTextFieldProps } from "#/shared/components/text-field";
 import { useLocalSlice } from "#/shared/hooks/use-local-slice";
 import { mergeRefs } from "#/shared/lib/merge-refs";
 import { isPopoverOpen, positionPopover } from "#/shared/lib/popover";
@@ -22,7 +22,7 @@ export interface SelectMenuOption<TValue extends string = string> {
 }
 
 interface SelectMenuAppearance<TValue extends string> extends Omit<
-  TextFieldProps,
+  SingleLineTextFieldProps,
   | "value"
   | "color"
   | "defaultValue"
@@ -35,6 +35,7 @@ interface SelectMenuAppearance<TValue extends string> extends Omit<
   | "max"
   | "step"
   | "type"
+  | "multiline"
   | "readOnly"
   | "trailingIcon"
   | "role"

@@ -13,6 +13,7 @@
   --text-field-label-start: 16px;
   --text-field-label-end: 16px;
   --text-field-cursor: text;
+  --text-field-padding-block: max(12px, calc(16px + var(--md-density-px) / 2));
 
   display: inline-flex;
   flex-direction: column;
@@ -23,6 +24,36 @@
   font: var(--md-sys-typescale-body-small);
   letter-spacing: var(--md-sys-typescale-body-small-letter-spacing);
   vertical-align: top;
+
+  &--multiline {
+    .text-field__container {
+      align-items: flex-start;
+    }
+
+    .text-field__input {
+      field-sizing: content;
+      block-size: auto;
+      min-block-size: calc(3lh + 2 * var(--text-field-padding-block));
+      max-block-size: min(
+        calc(10lh + 2 * var(--text-field-padding-block)),
+        max(calc(3lh + 2 * var(--text-field-padding-block)), calc(100svh - 96px))
+      );
+      resize: vertical;
+    }
+
+    .text-field__label-text {
+      inset-block-start: calc(var(--text-field-padding-block) + 0.5lh);
+    }
+
+    .text-field__leading,
+    .text-field__trailing {
+      margin-block-start: var(--text-field-padding-block);
+    }
+
+    .text-field__trailing:has(> .icon-button) {
+      margin-block-start: calc(var(--text-field-padding-block) - 12px);
+    }
+  }
 
   &--with-leading-icon {
     --text-field-start-space: 12px;
@@ -166,7 +197,7 @@
     inline-size: 100%;
     min-inline-size: 0;
     min-block-size: max(48px, calc(56px + var(--md-density-px)));
-    padding: max(12px, calc(16px + var(--md-density-px) / 2)) 0;
+    padding: var(--text-field-padding-block) 0;
     border: 0;
     outline: none;
     background: transparent;

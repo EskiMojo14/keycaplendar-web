@@ -6,17 +6,29 @@ const fieldBem = BEMHelper("text-field");
 
 export type TextFieldType = "text" | "email" | "number" | "password" | "search" | "tel" | "url";
 
-export interface TextFieldProps extends Omit<
-  ComponentPropsWithRef<"input">,
-  "children" | "size" | "type"
-> {
+interface TextFieldAppearance {
   label: string;
-  type?: TextFieldType;
   supportingText?: string;
   error?: string;
   leadingIcon?: ReactNode;
   trailingIcon?: ReactNode;
 }
+
+export interface SingleLineTextFieldProps
+  extends TextFieldAppearance, Omit<ComponentPropsWithRef<"input">, "children" | "size" | "type"> {
+  multiline?: false;
+  type?: TextFieldType;
+}
+
+export interface MultilineTextFieldProps
+  extends
+    TextFieldAppearance,
+    Omit<ComponentPropsWithRef<"textarea">, "children" | "rows" | "cols"> {
+  multiline: true;
+  type?: never;
+}
+
+export type TextFieldProps = SingleLineTextFieldProps | MultilineTextFieldProps;
 
 export function TextField({
   "aria-describedby": describedBy,
@@ -35,8 +47,7 @@ export function TextField({
   style,
   supportingText,
   trailingIcon,
-  type = "text",
-  ...inputProps
+  ...fieldProps
 }: TextFieldProps) {
   const generatedId = useId();
   const id = idProp ?? generatedId;
@@ -45,13 +56,33 @@ export function TextField({
   const description = [describedBy, message ? supportingId : undefined].filter(Boolean).join(" ");
   const blocked = disabled || ariaDisabled === true || ariaDisabled === "true";
   const visiblyRequired =
-    required || inputProps["aria-required"] === true || inputProps["aria-required"] === "true";
+    required || fieldProps["aria-required"] === true || fieldProps["aria-required"] === "true";
   const notchLabel = visiblyRequired ? `${label} *` : label;
+  const controlProps = {
+    ...fieldBem({ element: "input" }),
+    "aria-describedby": description || undefined,
+    "aria-disabled": ariaDisabled,
+    "aria-invalid": error ? true : ariaInvalid,
+    disabled,
+    id,
+    placeholder: placeholder || " ",
+    readOnly: readOnly || ariaDisabled === true || ariaDisabled === "true",
+    required,
+  };
+  let control: ReactNode;
+  if (fieldProps.multiline) {
+    const { multiline: _multiline, type: _type, ...textareaProps } = fieldProps;
+    control = <textarea {...textareaProps} {...controlProps} rows={3} />;
+  } else {
+    const { multiline: _multiline, type = "text", ...inputProps } = fieldProps;
+    control = <input {...inputProps} {...controlProps} type={type} />;
+  }
 
   return (
     <div
       {...fieldBem({
         modifiers: [
+          ...(fieldProps.multiline ? ["multiline"] : []),
           ...(leadingIcon ? ["with-leading-icon"] : []),
           ...(trailingIcon ? ["with-trailing-icon"] : []),
           ...(placeholder ? ["with-placeholder"] : []),
@@ -73,19 +104,7 @@ export function TextField({
             {leadingIcon}
           </span>
         )}
-        <input
-          {...inputProps}
-          {...fieldBem({ element: "input" })}
-          aria-describedby={description || undefined}
-          aria-disabled={ariaDisabled}
-          aria-invalid={error ? true : ariaInvalid}
-          disabled={disabled}
-          id={id}
-          placeholder={placeholder || " "}
-          readOnly={readOnly || ariaDisabled === true || ariaDisabled === "true"}
-          required={required}
-          type={type}
-        />
+        {control}
         {trailingIcon && (
           <span {...fieldBem({ element: "trailing" })} inert={blocked}>
             {trailingIcon}

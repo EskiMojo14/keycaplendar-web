@@ -13,6 +13,7 @@ const meta = preview.meta({
   args: { onChange: fn() },
   argTypes: {
     label: { control: "text" },
+    multiline: { table: { disable: true } },
     type: {
       control: "select",
       options: ["text", "email", "number", "password", "search", "tel", "url"],
@@ -44,7 +45,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "Outlined MD3 native text field: 56px container, 4px corners, 1px resting / 2px focused outline, body-large input text and body-small floating labels/supporting text. Uses real labels, native constraints and CSS-driven floating/notched labels. Error messages replace supporting text and are associated with the input.",
+          "Outlined MD3 native text field: 56px single-line container, 4px corners, 1px resting / 2px focused outline, body-large input text and body-small labels/supporting text. Multiline uses a textarea that grows natively from 3 to 10 lines, bounded by the viewport. Uses real labels, native constraints and CSS-driven floating/notched labels.",
       },
     },
   },
@@ -82,6 +83,42 @@ export const Number = Default.extend({
     supportingText: "Number of kits.",
     min: 0,
   },
+});
+
+export const Multiline = Default.extend({
+  argTypes: { type: { table: { disable: true } } },
+  parameters: {
+    controls: {
+      include: [
+        "label",
+        "supportingText",
+        "error",
+        "disabled",
+        "readOnly",
+        "required",
+        "placeholder",
+        "leadingIcon",
+        "trailingIcon",
+      ],
+    },
+  },
+  args: {
+    multiline: true,
+    label: "Description",
+    supportingText: "Grows with your text, up to 10 lines.",
+  },
+});
+export const MultilinePopulated = Multiline.extend({
+  args: { defaultValue: "First line\nSecond line\nThird line\nFourth line" },
+});
+export const MultilineWithIcons = MultilinePopulated.extend({
+  args: {
+    leadingIcon: <MdSymbol>notes</MdSymbol>,
+    trailingIcon: <MdSymbol>info</MdSymbol>,
+  },
+});
+export const MultilineError = Multiline.extend({
+  args: { error: "Add a description before continuing.", required: true },
 });
 
 function PasswordExample() {
