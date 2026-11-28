@@ -122,13 +122,6 @@ export default definePreview({
     ),
   ],
   parameters: {
-    controls: {
-      matchers: {
-        color: /(background|color)$/i,
-        date: /Date$/i,
-      },
-    },
-
     docs: { theme: themes.normal },
 
     a11y: {
