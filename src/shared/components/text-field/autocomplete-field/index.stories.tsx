@@ -5,8 +5,8 @@ import { MdSymbol } from "#/shared/components/symbol";
 import { useLocalSlice } from "#/shared/hooks/use-local-slice";
 import preview from "#storybook/preview";
 
-import { SelectMenu } from "./index";
-import type { SelectMenuOption } from "./index";
+import { AutocompleteField } from "./index";
+import type { AutocompleteFieldOption } from "./index";
 
 const options = [
   { value: "cherry", label: "Cherry" },
@@ -14,13 +14,13 @@ const options = [
   { value: "sa", label: "SA" },
   { value: "dsa", label: "DSA" },
   { value: "kat", label: "KAT", disabled: true },
-] as const satisfies ReadonlyArray<SelectMenuOption>;
+] as const satisfies ReadonlyArray<AutocompleteFieldOption>;
 
 type ProfileValue = (typeof options)[number]["value"];
 
 const meta = preview.meta({
-  title: "Components/Select menu",
-  component: SelectMenu,
+  title: "Components/Text field/Autocomplete field",
+  component: AutocompleteField,
   args: {
     label: "Profile",
     color: "standard" as const,
@@ -62,7 +62,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "MD3 outlined single/multiple select with an editable filtering field, Expressive vertical-menu styling and standard or vibrant colors. Typing filters labels without changing selection; choose an option or finish an exact label to commit a typed value. Opt into allowUnknown for string-valued freeform autocomplete. The 56px TextField opens 48px inset rows. Native forms validate and submit committed values.",
+          "Outlined text field with a suggestion list, supporting single or multiple selection and standard or vibrant vertical-menu colors. Typing filters labels without changing selection; choose a suggestion or finish an exact label to commit a typed value. Opt into allowUnknown for freeform autocomplete. Native forms validate and submit committed values.",
       },
     },
   },
@@ -127,7 +127,7 @@ export const Required = meta.story({
       style={{ display: "flex", flexWrap: "wrap", gap: 16, inlineSize: "min(360px, 100%)" }}
       onSubmit={(event) => event.preventDefault()}
     >
-      <SelectMenu {...args} style={{ inlineSize: "100%" }} />
+      <AutocompleteField {...args} style={{ inlineSize: "100%" }} />
       <Button type="submit">Continue</Button>
       <Button type="reset" color="text">
         Reset
@@ -147,15 +147,18 @@ export const Responsive = Multiple.extend({
   },
   render: (args) => (
     <div style={{ inlineSize: "min(240px, 100%)" }}>
-      <SelectMenu {...args} style={{ inlineSize: "100%" }} />
+      <AutocompleteField {...args} style={{ inlineSize: "100%" }} />
     </div>
   ),
 });
 
-const longOptions: ReadonlyArray<SelectMenuOption> = Array.from({ length: 30 }, (_, index) => ({
-  value: `profile-${index}`,
-  label: `Profile ${index + 1}`,
-}));
+const longOptions: ReadonlyArray<AutocompleteFieldOption> = Array.from(
+  { length: 30 },
+  (_, index) => ({
+    value: `profile-${index}`,
+    label: `Profile ${index + 1}`,
+  }),
+);
 export const Scrollable = meta.story({ args: { options: longOptions } });
 
 interface ControlledSelection {
@@ -174,7 +177,7 @@ function ControlledExample() {
   });
   return (
     <div style={{ display: "grid", gap: 16 }}>
-      <SelectMenu
+      <AutocompleteField
         label="Profiles"
         options={options}
         multiple

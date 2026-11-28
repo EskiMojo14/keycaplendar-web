@@ -4,10 +4,10 @@ import { page, userEvent } from "vite-plus/test/browser";
 
 import { Button } from "#/shared/components/buttons/button";
 
-import { SelectMenu } from "./index";
-import type { SelectMenuOption } from "./index";
+import { AutocompleteField } from "./index";
+import type { AutocompleteFieldOption } from "./index";
 
-const options: ReadonlyArray<SelectMenuOption> = [
+const options: ReadonlyArray<AutocompleteFieldOption> = [
   { value: "cherry", label: "Cherry" },
   { value: "gmk", label: "GMK" },
   { value: "kat", label: "KAT", disabled: true },
@@ -26,7 +26,7 @@ test("the editable field retains its label while open and submits the chosen opt
         submitted(data);
       }}
     >
-      <SelectMenu
+      <AutocompleteField
         label="Profile"
         name="profile"
         options={options}
@@ -59,7 +59,12 @@ test("arrows skip disabled options without selecting, composing Enter is ignored
   const changed = vi.fn<(value: string) => void>();
   await page.render(
     <>
-      <SelectMenu label="Profile" options={options} defaultValue="gmk" onValueChange={changed} />
+      <AutocompleteField
+        label="Profile"
+        options={options}
+        defaultValue="gmk"
+        onValueChange={changed}
+      />
       <Button>Next</Button>
     </>,
   );
@@ -109,7 +114,13 @@ test("multiple selection shows comma-separated labels, toggles in place, and sub
         submitted(data);
       }}
     >
-      <SelectMenu label="Profiles" name="profiles" options={options} multiple color="vibrant" />
+      <AutocompleteField
+        label="Profiles"
+        name="profiles"
+        options={options}
+        multiple
+        color="vibrant"
+      />
       <Button type="submit">Save</Button>
     </form>,
   );
@@ -161,7 +172,7 @@ test("controlled values remain authoritative after choosing, rerendering, and na
         submitted(data);
       }}
     >
-      <SelectMenu
+      <AutocompleteField
         label="Profile"
         name="profile"
         options={options}
@@ -209,8 +220,8 @@ test("required selection blocks submission, shows feedback, and focuses the firs
         submitted(data);
       }}
     >
-      <SelectMenu label="Profile" name="profile" options={options} required />
-      <SelectMenu label="Another profile" name="other" options={options} required />
+      <AutocompleteField label="Profile" name="profile" options={options} required />
+      <AutocompleteField label="Another profile" name="other" options={options} required />
       <Button type="submit">Save</Button>
     </form>,
   );
@@ -243,7 +254,7 @@ test("external forms reset defaults repeatedly and canceled reset preserves the 
   const submitted = vi.fn<(data: FormData) => void>();
   const renderForm = (cancel: boolean) => (
     <>
-      <SelectMenu
+      <AutocompleteField
         label="Profile"
         name="profile"
         form="external"
@@ -292,7 +303,7 @@ test("disabling an open picker closes it and disabled fields are omitted from fo
         submitted(data);
       }}
     >
-      <SelectMenu
+      <AutocompleteField
         label="Profile"
         name="profile"
         options={options}
@@ -301,7 +312,7 @@ test("disabling an open picker closes it and disabled fields are omitted from fo
       />
       <fieldset disabled>
         <legend>Unavailable</legend>
-        <SelectMenu label="Other" name="other" options={options} defaultValue="cherry" />
+        <AutocompleteField label="Other" name="other" options={options} defaultValue="cherry" />
       </fieldset>
       <Button type="submit">Save</Button>
     </form>
@@ -322,7 +333,7 @@ test("disabling an open picker closes it and disabled fields are omitted from fo
 test("typing filters labels by case-insensitive and accent-insensitive substrings without selecting", async () => {
   const changed = vi.fn<(value: string) => void>();
   await page.render(
-    <SelectMenu
+    <AutocompleteField
       label="Profile"
       defaultValue="gmk"
       onValueChange={changed}
@@ -372,7 +383,7 @@ test("typing filters labels by case-insensitive and accent-insensitive substring
 });
 
 test("text editing keys preserve the field while arrows open an empty menu", async () => {
-  await page.render(<SelectMenu label="Profile" options={[]} />);
+  await page.render(<AutocompleteField label="Profile" options={[]} />);
   const input = page.getByRole("combobox", { name: "Profile" });
   await userEvent.tab();
   await userEvent.keyboard("{Home}{End}");
@@ -402,7 +413,7 @@ test("blur commits an exact enabled label once and submits its option value, not
         submitted(data);
       }}
     >
-      <SelectMenu
+      <AutocompleteField
         label="Profile"
         name="profile"
         options={options}
@@ -426,7 +437,7 @@ test("blur discards partial, unknown, disabled and ambiguous labels without chan
   const changed = vi.fn<(value: string) => void>();
   await page.render(
     <div style={{ display: "flex", alignItems: "flex-start", gap: 16 }}>
-      <SelectMenu
+      <AutocompleteField
         label="Profile"
         options={[...options, { value: "another-gmk", label: "GMK" }]}
         defaultValue="cherry"
@@ -457,7 +468,7 @@ test("multiple filtering adds exact matches on blur and clears the query after a
   const changed = vi.fn<(values: ReadonlyArray<string>) => void>();
   await page.render(
     <>
-      <SelectMenu
+      <AutocompleteField
         label="Profiles"
         options={options}
         multiple
@@ -501,7 +512,7 @@ test("freeform mode commits unknown text, resolves known labels and submits or r
         submitted(data);
       }}
     >
-      <SelectMenu
+      <AutocompleteField
         label="Profile"
         name="profile"
         options={options}
@@ -556,7 +567,7 @@ test("multiple freeform values commit on Enter or blur and submit alongside know
         submitted(data);
       }}
     >
-      <SelectMenu
+      <AutocompleteField
         label="Profiles"
         name="profiles"
         options={options}
@@ -593,7 +604,7 @@ test("option literals infer single and multiple values without widening from sel
   const typedOptions = [
     { value: "cherry", label: "Cherry" },
     { value: "gmk", label: "GMK" },
-  ] as const satisfies ReadonlyArray<SelectMenuOption>;
+  ] as const satisfies ReadonlyArray<AutocompleteFieldOption>;
   type ProfileValue = (typeof typedOptions)[number]["value"];
   const singleChanged = vi.fn<(value: ProfileValue | "") => void>();
   const multipleChanged = vi.fn<(values: ReadonlyArray<ProfileValue>) => void>();
@@ -602,17 +613,21 @@ test("option literals infer single and multiple values without widening from sel
   const unrelatedCallback = vi.fn<(value: "other") => void>();
 
   // @ts-expect-error Selection cannot add a value absent from the inferred option union.
-  void (<SelectMenu label="Invalid" options={typedOptions} value="other" />);
+  void (<AutocompleteField label="Invalid" options={typedOptions} value="other" />);
   // @ts-expect-error Defaults cannot widen the inferred option union either.
-  void (<SelectMenu label="Invalid" options={typedOptions} defaultValue="other" />);
+  void (<AutocompleteField label="Invalid" options={typedOptions} defaultValue="other" />);
   // @ts-expect-error Multiple values must belong to the inferred option union.
-  void (<SelectMenu label="Invalid" options={typedOptions} multiple value={["other"]} />);
-  // @ts-expect-error Callbacks cannot widen the option union.
-  void (<SelectMenu label="Invalid" options={typedOptions} onValueChange={unrelatedCallback} />);
+  void (<AutocompleteField label="Invalid" options={typedOptions} multiple value={["other"]} />);
+  void (
+    (
+      // @ts-expect-error Callbacks cannot widen the option union.
+      <AutocompleteField label="Invalid" options={typedOptions} onValueChange={unrelatedCallback} />
+    )
+  );
 
   await page.render(
     <>
-      <SelectMenu
+      <AutocompleteField
         label="Profile"
         options={typedOptions}
         defaultValue="cherry"
@@ -621,7 +636,7 @@ test("option literals infer single and multiple values without widening from sel
           singleChanged(value);
         }}
       />
-      <SelectMenu
+      <AutocompleteField
         label="Profiles"
         options={typedOptions}
         multiple
@@ -631,7 +646,7 @@ test("option literals infer single and multiple values without widening from sel
           multipleChanged(values);
         }}
       />
-      <SelectMenu
+      <AutocompleteField
         label="Freeform profile"
         options={typedOptions}
         allowUnknown
@@ -641,7 +656,7 @@ test("option literals infer single and multiple values without widening from sel
           freeformChanged(value);
         }}
       />
-      <SelectMenu
+      <AutocompleteField
         label="Freeform profiles"
         options={typedOptions}
         allowUnknown

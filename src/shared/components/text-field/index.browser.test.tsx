@@ -5,10 +5,9 @@ import { page, userEvent } from "vite-plus/test/browser";
 
 import { Button } from "#/shared/components/buttons/button";
 import { IconButton } from "#/shared/components/buttons/icon-button";
-import { SelectMenu } from "#/shared/components/select-menu";
 import { MdSymbol } from "#/shared/components/symbol";
 
-import { TextField } from "./index";
+import { AutocompleteField, TextField } from "./index";
 
 test("a visible label focuses the native input and descriptions retain caller context", async () => {
   const inputRef = createRef<HTMLInputElement>();
@@ -199,8 +198,8 @@ test("multiline uses a typed native textarea, preserves newlines and follows for
   void (<TextField label="Invalid" multiline type="email" />);
   // @ts-expect-error Multiline refs must target a textarea.
   void (<TextField label="Invalid" multiline ref={createRef<HTMLInputElement>()} />);
-  // @ts-expect-error SelectMenu must keep a single-line input.
-  void (<SelectMenu label="Invalid" options={[]} multiline />);
+  // @ts-expect-error AutocompleteField must keep a single-line input.
+  void (<AutocompleteField label="Invalid" options={[]} multiline />);
   await page.render(
     <form
       onSubmit={(event) => {

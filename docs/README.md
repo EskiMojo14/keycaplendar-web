@@ -35,8 +35,9 @@ verified project decisions.
   sizes and colors, optical centering, open-state motion and keyboard access.
 - [Text fields](text-fields.md): Outlined MD3 inputs and bounded auto-growing textareas,
   floating/notched labels, supporting/error text, native forms and accessible icon actions.
-- [Select menus](select-menus.md): Typed outlined single/multiple pickers, vertical-menu
-  color schemes, label filtering, freeform autocomplete, native form validation and reset.
+- [Autocomplete fields](autocomplete-fields.md): Typed outlined single/multiple
+  pickers, vertical-menu color schemes, label filtering, freeform autocomplete,
+  native form validation and reset.
 - [Chips](chips.md): Separate MD3 chip families, controlled selection, removal
   actions, native links, keyboard access, hit-target spacing, and API migration.
 - [Cards](cards.md): MD3 surface variants, composable content, native whole-card

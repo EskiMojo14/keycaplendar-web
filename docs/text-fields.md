@@ -30,7 +30,11 @@ import { TextField } from "#/shared/components/text-field";
 - `multiline` switches to native textarea props, events and an
   `HTMLTextAreaElement` ref. Input-only props such as `type` are not accepted.
   `SingleLineTextFieldProps` and `MultilineTextFieldProps` describe each mode;
-  `TextFieldProps` is their discriminated union. `SelectMenu` remains single-line.
+  `TextFieldProps` is their discriminated union. `AutocompleteField` is a
+  specialized single-line text field exported from the same module; its
+  `AutocompleteFieldProps` are based on `SingleLineTextFieldProps` while keeping
+  its suggestion and selection behavior separate. See
+  [Autocomplete fields](autocomplete-fields.md).
   Input-only wrappers should extend `SingleLineTextFieldProps`, rather than
   trying to extend the union.
 - Types are text, email, number, password, search, tel and url. Use text with

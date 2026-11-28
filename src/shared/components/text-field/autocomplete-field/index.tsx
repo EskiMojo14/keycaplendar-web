@@ -6,22 +6,22 @@ import { IconButton } from "#/shared/components/buttons/icon-button";
 import type { MenuColor } from "#/shared/components/menu";
 import { useRipple } from "#/shared/components/ripple";
 import { MdSymbol } from "#/shared/components/symbol";
-import { TextField } from "#/shared/components/text-field";
-import type { SingleLineTextFieldProps } from "#/shared/components/text-field";
+import { TextField } from "#/shared/components/text-field/text-field";
+import type { SingleLineTextFieldProps } from "#/shared/components/text-field/text-field";
 import { useLocalSlice } from "#/shared/hooks/use-local-slice";
 import { mergeRefs } from "#/shared/lib/merge-refs";
 import { isPopoverOpen, positionPopover } from "#/shared/lib/popover";
 
-const selectBem = BEMHelper("select-menu");
+const autocompleteFieldBem = BEMHelper("autocomplete-field");
 
-export interface SelectMenuOption<TValue extends string = string> {
+export interface AutocompleteFieldOption<TValue extends string = string> {
   value: TValue;
   label: string;
   disabled?: boolean;
   icon?: ReactNode;
 }
 
-interface SelectMenuAppearance<TValue extends string> extends Omit<
+interface AutocompleteFieldAppearance<TValue extends string> extends Omit<
   SingleLineTextFieldProps,
   | "value"
   | "color"
@@ -46,12 +46,12 @@ interface SelectMenuAppearance<TValue extends string> extends Omit<
   | "aria-haspopup"
   | "aria-required"
 > {
-  options: ReadonlyArray<SelectMenuOption<TValue>>;
+  options: ReadonlyArray<AutocompleteFieldOption<TValue>>;
   emptyText?: string;
   color?: MenuColor;
 }
 
-type SelectMenuSelection<TValue extends string> =
+type AutocompleteFieldSelection<TValue extends string> =
   | {
       multiple?: false;
       value?: NoInfer<TValue> | "";
@@ -65,13 +65,14 @@ type SelectMenuSelection<TValue extends string> =
       onValueChange?: (values: ReadonlyArray<NoInfer<TValue>>) => void;
     };
 
-export type SelectMenuProps<TValue extends string = string> = SelectMenuAppearance<TValue> &
-  (
-    | ({ allowUnknown?: false } & SelectMenuSelection<TValue>)
-    | ({ allowUnknown: true } & SelectMenuSelection<string>)
-  );
+export type AutocompleteFieldProps<TValue extends string = string> =
+  AutocompleteFieldAppearance<TValue> &
+    (
+      | ({ allowUnknown?: false } & AutocompleteFieldSelection<TValue>)
+      | ({ allowUnknown: true } & AutocompleteFieldSelection<string>)
+    );
 
-interface SelectMenuOptionItemProps extends Omit<
+interface AutocompleteFieldOptionItemProps extends Omit<
   ComponentPropsWithRef<"button">,
   "children" | "role" | "tabIndex" | "type"
 > {
@@ -80,7 +81,7 @@ interface SelectMenuOptionItemProps extends Omit<
   selected: boolean;
 }
 
-function SelectMenuOptionItem({
+function AutocompleteFieldOptionItem({
   label,
   icon,
   selected,
@@ -91,7 +92,7 @@ function SelectMenuOptionItem({
   onPointerDown,
   onPointerLeave,
   ...props
-}: SelectMenuOptionItemProps) {
+}: AutocompleteFieldOptionItemProps) {
   const { handlers, ripple } = useRipple<HTMLButtonElement>({
     disabled,
     releaseOnBlur: true,
@@ -105,7 +106,7 @@ function SelectMenuOptionItem({
     <button
       {...props}
       {...handlers}
-      {...selectBem({ element: "option", extra: "menu-item" })}
+      {...autocompleteFieldBem({ element: "option", extra: "menu-item" })}
       type="button"
       // Native option cannot supply pointer/disabled behavior outside a select.
       // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
@@ -116,7 +117,7 @@ function SelectMenuOptionItem({
     >
       {ripple}
       <span
-        {...selectBem({
+        {...autocompleteFieldBem({
           element: "icon",
           modifiers: { checkmark: !icon },
           extra: "menu-item__icon",
@@ -130,7 +131,7 @@ function SelectMenuOptionItem({
   );
 }
 
-interface SelectState {
+interface AutocompleteFieldState {
   open: boolean;
   keyboardNavigation: boolean;
   activeValue: string | null;
@@ -147,7 +148,9 @@ function optionText(text: string) {
     .toLocaleLowerCase();
 }
 
-export function SelectMenu<const TValue extends string = string>(props: SelectMenuProps<TValue>) {
+export function AutocompleteField<const TValue extends string = string>(
+  props: AutocompleteFieldProps<TValue>,
+) {
   const {
     "aria-describedby": describedBy,
     "aria-disabled": ariaDisabled,
@@ -196,7 +199,7 @@ export function SelectMenu<const TValue extends string = string>(props: SelectMe
           : [],
     [props.multiple, props.defaultValue],
   );
-  const initialState: SelectState = {
+  const initialState: AutocompleteFieldState = {
     open: false,
     keyboardNavigation: false,
     activeValue: null,
@@ -265,23 +268,25 @@ export function SelectMenu<const TValue extends string = string>(props: SelectMe
     if (props.multiple) return [...props.value];
     return props.value ? [props.value] : [];
   }, [props.value, props.multiple, state.values]);
-  const optionMap = new Map<string, SelectMenuOption<TValue>>();
+  const optionMap = new Map<string, AutocompleteFieldOption<TValue>>();
   const optionIds = new Map<string, string>();
   for (const [index, option] of options.entries()) {
     if (!option.value || !option.label.trim() || optionMap.has(option.value)) {
-      throw new Error("SelectMenu options require unique, non-empty values and meaningful labels.");
+      throw new Error(
+        "AutocompleteField options require unique, non-empty values and meaningful labels.",
+      );
     }
     optionMap.set(option.value, option);
     optionIds.set(option.value, `${id}-option-${index}`);
   }
   if (new Set(values).size !== values.length || values.includes("")) {
-    throw new Error("SelectMenu values must be unique and non-empty.");
+    throw new Error("AutocompleteField values must be unique and non-empty.");
   }
   const labels: Array<string> = [];
   for (const key of values) {
     const option = optionMap.get(key);
     if (!option && !allowUnknown) {
-      throw new Error("SelectMenu values must be unique and match an option.");
+      throw new Error("AutocompleteField values must be unique and match an option.");
     }
     labels.push(option ? option.label : key);
   }
@@ -328,7 +333,7 @@ export function SelectMenu<const TValue extends string = string>(props: SelectMe
     for (const key of next) {
       const option = optionMap.get(key);
       if (!option && !allowUnknown) {
-        throw new Error("SelectMenu values must be unique and match an option.");
+        throw new Error("AutocompleteField values must be unique and match an option.");
       }
       if (option) selectedValues.push(option.value);
     }
@@ -343,7 +348,7 @@ export function SelectMenu<const TValue extends string = string>(props: SelectMe
     else props.onValueChange?.(selectedValues[0] ?? "");
   }
 
-  function choose(option: SelectMenuOption<TValue>) {
+  function choose(option: AutocompleteFieldOption<TValue>) {
     if (option.disabled || !canInteract()) return;
     const next = multiple
       ? values.includes(option.value)
@@ -448,7 +453,7 @@ export function SelectMenu<const TValue extends string = string>(props: SelectMe
     const popup = popupRef.current;
     const anchor = rootRef.current;
     if (!popup || !anchor) return undefined;
-    const anchorName = `--select-${generatedId.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
+    const anchorName = `--autocomplete-field-${generatedId.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
     anchor.style.anchorName = anchorName;
     popup.style.positionAnchor = anchorName;
     const position = () => positionPopover(popup, anchor);
@@ -555,7 +560,7 @@ export function SelectMenu<const TValue extends string = string>(props: SelectMe
 
   return (
     <div
-      {...selectBem({ extra: className ?? "" })}
+      {...autocompleteFieldBem({ extra: className ?? "" })}
       ref={rootRef}
       dir={dir}
       style={style}
@@ -616,7 +621,7 @@ export function SelectMenu<const TValue extends string = string>(props: SelectMe
         onKeyDown={handleKeyDown}
         trailingIcon={
           <IconButton
-            {...selectBem({ element: "expand" })}
+            {...autocompleteFieldBem({ element: "expand" })}
             color="standard"
             aria-label={`Toggle ${label} options`}
             aria-haspopup="listbox"
@@ -635,7 +640,7 @@ export function SelectMenu<const TValue extends string = string>(props: SelectMe
         }
       />
       <div
-        {...selectBem({ element: "popup", extra: `menu menu--color-${color}` })}
+        {...autocompleteFieldBem({ element: "popup", extra: `menu menu--color-${color}` })}
         ref={popupRef}
         id={popupId}
         // The displayed field and its arrow remain part of the non-modal picker.
@@ -652,7 +657,7 @@ export function SelectMenu<const TValue extends string = string>(props: SelectMe
         onKeyDown={navigate}
       >
         {filteredOptions.map((option) => (
-          <SelectMenuOptionItem
+          <AutocompleteFieldOptionItem
             key={option.value}
             id={optionIds.get(option.value)}
             label={option.label}
@@ -666,7 +671,7 @@ export function SelectMenu<const TValue extends string = string>(props: SelectMe
           />
         ))}
         {!filteredOptions.length && (
-          <output {...selectBem({ element: "empty" })}>{emptyText}</output>
+          <output {...autocompleteFieldBem({ element: "empty" })}>{emptyText}</output>
         )}
       </div>
       <select

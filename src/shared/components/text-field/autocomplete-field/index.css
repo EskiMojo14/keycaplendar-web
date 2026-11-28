@@ -1,4 +1,4 @@
-.select-menu {
+.autocomplete-field {
   inline-size: 280px;
   min-inline-size: 0;
   max-inline-size: 100%;
@@ -31,7 +31,7 @@
         flex: none;
       }
 
-      .select-menu__option[aria-selected="true"] & {
+      .autocomplete-field__option[aria-selected="true"] & {
         inline-size: 20px;
         margin-inline-end: 0;
       }

@@ -57,11 +57,11 @@ and resizing. `dir` and the trigger's inherited direction should agree.
 
 ## Colors and grouping
 
-Both `Menu` and [SelectMenu](select-menus.md) accept
+Both `Menu` and [AutocompleteField](autocomplete-fields.md) accept
 `color="standard"` (default) or `color="vibrant"`. Standard menus use
 surface-container-low with on-surface text and on-surface-variant icons.
 Vibrant menus use tertiary-container with on-tertiary-container content.
-The color changes the popup, not its trigger or the select's outlined field.
+The color changes the popup, not its trigger or the autocomplete field's outline.
 
 Use `MenuDivider` for a line within a continuous surface. For separate surfaces
 with a 2px gap, put every action inside a `MenuGroup`. Groups share one menu's
@@ -84,7 +84,7 @@ unwrapped actions in the same menu.
 </Menu>
 ```
 
-Grouping is exclusive to command menus. `SelectMenu` deliberately keeps its
+Grouping is exclusive to command menus. `AutocompleteField` deliberately keeps its
 options in one continuous list, without gap groups or dividers.
 
 ## Interaction
@@ -111,7 +111,7 @@ preserve native movement while making the widget accessible. Invoker commands fa
 to `popovertarget`; [browser initialization](browser-polyfills.md) loads the
 Popover polyfill only when needed, before components mount.
 Missing source anchoring receives a per-instance named anchor.
-Menus and [select menus](select-menus.md) share geometry helpers for consistent
+Menus and [autocomplete fields](autocomplete-fields.md) share geometry helpers for consistent
 RTL alignment, viewport clamping and legacy-browser positioning.
 
 Use `MenuItem` for commands, `ExternalLinkMenuItem` for native anchors,

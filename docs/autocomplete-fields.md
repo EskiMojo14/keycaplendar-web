@@ -1,21 +1,21 @@
-# Select menus
+# Autocomplete fields
 
-`SelectMenu` combines our outlined text field with an MD3 selection menu.
+`AutocompleteField` is a specialized single-line text field with an MD3 suggestion list.
 Selected labels appear in the field, comma-separated for multiple selection.
 Typing directly in that field filters option labels without changing saved values.
 There is no separate search input or chip group.
 
 ```tsx
-import { SelectMenu } from "#/shared/components/select-menu";
-import type { SelectMenuOption } from "#/shared/components/select-menu";
+import { AutocompleteField } from "#/shared/components/text-field";
+import type { AutocompleteFieldOption } from "#/shared/components/text-field";
 
 const options = [
   { value: "cherry", label: "Cherry" },
   { value: "sa", label: "SA" },
   { value: "kat", label: "KAT", disabled: true },
-] as const satisfies ReadonlyArray<SelectMenuOption>;
+] as const satisfies ReadonlyArray<AutocompleteFieldOption>;
 
-<SelectMenu
+<AutocompleteField
   label="Profile"
   name="profile"
   options={options}
@@ -23,7 +23,7 @@ const options = [
   supportingText="Choose a profile."
 />;
 
-<SelectMenu
+<AutocompleteField
   label="Profiles"
   name="profiles"
   options={options}
@@ -39,13 +39,13 @@ const options = [
   selection uses a readonly string array; `[]` represents no selection.
   `onValueChange` receives the corresponding type.
 - By default, option values infer the allowed string union. Preserve literals in reusable
-  option arrays with `as const satisfies ReadonlyArray<SelectMenuOption>`, or
-  annotate them with `SelectMenuOption<YourValueUnion>`. Single callbacks receive
+  option arrays with `as const satisfies ReadonlyArray<AutocompleteFieldOption>`, or
+  annotate them with `AutocompleteFieldOption<YourValueUnion>`. Single callbacks receive
   that union plus `""`; multiple callbacks receive a readonly array of the union.
   `value` and `defaultValue` cannot widen the inferred union to accept unrelated
-  strings. You can also specify `SelectMenu<YourValueUnion>` or
-  `SelectMenuProps<YourValueUnion>` explicitly. Arrays already widened to
-  `SelectMenuOption<string>` intentionally allow any string at compile time;
+  strings. You can also specify `AutocompleteField<YourValueUnion>` or
+  `AutocompleteFieldProps<YourValueUnion>` explicitly. Arrays already widened to
+  `AutocompleteFieldOption<string>` intentionally allow any string at compile time;
   runtime membership validation still applies.
 - Provide `value` and `onValueChange` for controlled selection. Without `value`,
   the picker owns selection, initialized by `defaultValue`. Controlled values
@@ -85,7 +85,7 @@ and `onValueChange` then use `string` for single selection or
 union. The default remains `allowUnknown={false}`.
 
 ```tsx
-<SelectMenu
+<AutocompleteField
   label="Profile or custom name"
   name="profile"
   options={options}
@@ -102,7 +102,7 @@ selection; in multiple mode it adds nothing. Re-entering a saved value on blur
 does not duplicate or toggle it off.
 
 Known saved values display their option labels; unknown saved values display
-their text. The [Autocomplete stories](../src/shared/components/select-menu/index.stories.tsx)
+their text. The [Autocomplete stories](../src/shared/components/text-field/autocomplete-field/index.stories.tsx)
 demonstrate both modes. Saved unknown values have native form-bridge options so
 submission, required validation and reset still work; they are not added to the
 suggestion list. Known options submit in option order, followed by unknown values
@@ -113,7 +113,7 @@ open state, active option, uncontrolled values, a pending query, touched state
 and validation feedback. The query is separate from selection; a null query
 derives the display directly from the effective selected labels rather than
 copying controlled values into local state. Controlled values come directly from props.
-The [Controlled story](../src/shared/components/select-menu/index.stories.tsx)
+The [Controlled story](../src/shared/components/text-field/autocomplete-field/index.stories.tsx)
 shows a parent using the same hook to own multiple selection.
 
 ## Keyboard and accessibility
