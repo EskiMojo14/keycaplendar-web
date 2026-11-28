@@ -85,6 +85,57 @@ export const IconButtonTrigger = meta.story({
 
 export const Vibrant = Default.extend({ args: { color: "vibrant" } });
 
+export const TrailingIcons = IconButtonTrigger.extend({
+  args: {
+    children: (
+      <>
+        <MenuItem trailingIcon={<MdSymbol>refresh</MdSymbol>} onClick={fn()}>
+          Refresh
+        </MenuItem>
+        <MenuItem trailingIcon={<MdSymbol>settings</MdSymbol>} onClick={fn()}>
+          Settings
+        </MenuItem>
+        <MenuItem trailingIcon={<MdSymbol>help</MdSymbol>} onClick={fn()}>
+          Help
+        </MenuItem>
+        <MenuItem trailingIcon={<MdSymbol>more_vert</MdSymbol>} onClick={fn()}>
+          More
+        </MenuItem>
+      </>
+    ),
+  },
+});
+
+export const WithoutIcons = Default.extend({
+  args: {
+    children: (
+      <>
+        <MenuItem onClick={fn()}>Copy</MenuItem>
+        <MenuItem onClick={fn()}>Rename</MenuItem>
+        <MenuItem disabled>Paste</MenuItem>
+        <MenuItem onClick={fn()}>Delete</MenuItem>
+      </>
+    ),
+  },
+});
+
+export const MixedIcons = Default.extend({
+  args: {
+    children: (
+      <>
+        <MenuItem icon={<MdSymbol>content_copy</MdSymbol>} onClick={fn()}>
+          Copy
+        </MenuItem>
+        <MenuItem onClick={fn()}>Rename</MenuItem>
+        <MenuItem icon={<MdSymbol>content_paste</MdSymbol>} disabled>
+          Paste
+        </MenuItem>
+        <MenuItem onClick={fn()}>Delete</MenuItem>
+      </>
+    ),
+  },
+});
+
 export const WithGroups = Default.extend({
   args: {
     children: (
@@ -111,6 +162,28 @@ export const WithGroups = Default.extend({
   },
 });
 export const VibrantGroups = WithGroups.extend({ args: { color: "vibrant" } });
+
+export const MixedIconGroups = Default.extend({
+  args: {
+    children: (
+      <>
+        <MenuGroup label="Clipboard">
+          <MenuItem icon={<MdSymbol>content_copy</MdSymbol>} onClick={fn()}>
+            Copy
+          </MenuItem>
+          <MenuItem onClick={fn()}>Paste</MenuItem>
+        </MenuGroup>
+        <MenuGroup label="Manage">
+          <MenuItem onClick={fn()}>Rename</MenuItem>
+          <MenuDivider />
+          <MenuItem trailingText="Del" onClick={fn()}>
+            Delete
+          </MenuItem>
+        </MenuGroup>
+      </>
+    ),
+  },
+});
 
 export const ViewportEdges = Default.extend({
   parameters: { layout: "fullscreen" },

@@ -122,11 +122,16 @@ Disabled links have no `href`, can't activate, and are skipped by arrow navigati
 Internal links close before the router prevents native navigation, but only after
 the caller's click handler has had a chance to cancel the action.
 
-Items accept
-native button props, an optional decorative `icon`, and `trailingText` for a
-visual shortcut hint; it doesn't install that shortcut. This API doesn't implement
+Items accept native button props, an optional decorative leading `icon` or
+`trailingIcon`, and `trailingText` for a visual shortcut hint; it doesn't install
+that shortcut. Trailing icons and shortcut text are decorative and hidden from
+assistive technology, so the item label must convey the action. Both can appear
+together. This API doesn't implement
 nested menus or checkable selections. Link items accept native anchor props
 instead of button props; internal links also accept the router's typed route props.
+Each `MenuGroup` independently reserves a leading icon slot only when one of
+its items has an icon, aligning labels within that group. Ungrouped items share
+one slot across the continuous menu, including across dividers.
 
 ## Styling and references
 
@@ -142,7 +147,7 @@ specification and AndroidX's segmented/standard/vibrant menu tokens:
 | Row shapes         | Medium (12px) outer corners on first/last rows, extra-small (4px) inner corners                |
 | Leading slot       | 20px icon, 8px content gap                                                                     |
 | Label              | Body-large (16px/24px), `on-surface`                                                           |
-| Icon and shortcut  | `on-surface-variant` or `on-tertiary-container`; shortcut uses label-small                     |
+| Icon and shortcut  | 20px icons; `on-surface-variant` or `on-tertiary-container`; shortcut uses label-small         |
 | Disabled content   | 38% content opacity                                                                            |
 | Divider            | 1px `outline-variant`, 2px vertical / 12px horizontal spacing                                  |
 | Groups             | 2px gap; large (16px) outer / small (8px) inner container corners                              |

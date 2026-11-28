@@ -51,6 +51,7 @@ export interface MenuGroupProps extends Omit<ComponentPropsWithRef<"div">, "role
 interface MenuItemAppearance {
   children?: ReactNode;
   icon?: ReactNode;
+  trailingIcon?: ReactNode;
   trailingText?: string;
 }
 
@@ -371,16 +372,17 @@ export function Menu({
   );
 }
 
-function MenuItemContent({ children, icon, trailingText }: MenuItemAppearance) {
+function MenuItemContent({ children, icon, trailingIcon, trailingText }: MenuItemAppearance) {
   return (
     <>
       <span {...itemBem({ element: "icon" })} aria-hidden="true">
         {icon}
       </span>
       <span {...itemBem({ element: "label" })}>{children}</span>
-      {trailingText && (
+      {(trailingText || trailingIcon) && (
         <span {...itemBem({ element: "trailing" })} aria-hidden="true">
           {trailingText}
+          {trailingIcon && <span {...itemBem({ element: "trailing-icon" })}>{trailingIcon}</span>}
         </span>
       )}
     </>
@@ -391,6 +393,7 @@ export function MenuItem({
   children,
   className,
   icon,
+  trailingIcon,
   trailingText,
   disabled,
   onClick,
@@ -443,7 +446,7 @@ export function MenuItem({
       }}
     >
       {ripple}
-      <MenuItemContent icon={icon} trailingText={trailingText}>
+      <MenuItemContent icon={icon} trailingIcon={trailingIcon} trailingText={trailingText}>
         {children}
       </MenuItemContent>
     </button>
@@ -454,6 +457,7 @@ export function ExternalLinkMenuItem({
   children,
   className,
   icon,
+  trailingIcon,
   trailingText,
   disabled,
   href,
@@ -505,7 +509,7 @@ export function ExternalLinkMenuItem({
       }}
     >
       {ripple}
-      <MenuItemContent icon={icon} trailingText={trailingText}>
+      <MenuItemContent icon={icon} trailingIcon={trailingIcon} trailingText={trailingText}>
         {children}
       </MenuItemContent>
     </a>

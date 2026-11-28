@@ -22,6 +22,32 @@ import {
   MenuItem,
 } from "./index";
 
+test("trailing icons remain decorative on command and link items", async () => {
+  const refresh = vi.fn<() => void>();
+  await page.render(
+    <Menu trigger={(props) => <Button {...props}>Actions</Button>}>
+      <MenuItem trailingIcon={<MdSymbol>refresh</MdSymbol>} trailingText="Ctrl+R" onClick={refresh}>
+        Refresh
+      </MenuItem>
+      <ExternalLinkMenuItem href="#help" trailingIcon={<MdSymbol>open_in_new</MdSymbol>}>
+        Help
+      </ExternalLinkMenuItem>
+    </Menu>,
+  );
+  await userEvent.tab();
+  await userEvent.keyboard("{ArrowDown}");
+  const command = page.getByRole("menuitem", { name: "Refresh", exact: true });
+  const link = page.getByRole("menuitem", { name: "Help", exact: true });
+  await expect.element(command).toHaveFocus();
+  await expect.element(page.getByText("refresh", { exact: true })).toBeVisible();
+  expect(command.element().textContent).toContain("Ctrl+R");
+  await expect.element(page.getByText("open_in_new", { exact: true })).toBeVisible();
+  await expect.element(link).toHaveAttribute("href", "#help");
+  await userEvent.keyboard("{Enter}");
+  expect(refresh).toHaveBeenCalledOnce();
+  await expect.element(page.getByRole("button", { name: "Actions" })).toHaveFocus();
+});
+
 test("gap-separated groups and dividers preserve one keyboard navigation sequence", async () => {
   const action = vi.fn<() => void>();
   await page.render(

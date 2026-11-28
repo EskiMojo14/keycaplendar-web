@@ -244,10 +244,6 @@
     transition: none;
   }
 
-  .menu:not(:has(.menu-item__icon:not(:empty))) .menu-item__icon {
-    display: none;
-  }
-
   &:not(:disabled, [aria-disabled="true"]) {
     &:hover {
       --menu-item-state-opacity: var(--md-sys-state-hover-state-layer-opacity);
@@ -326,6 +322,12 @@
     color: var(--menu-icon-color);
     transition: color var(--md-sys-motion-spring-fast-effects-duration)
       var(--md-sys-motion-spring-fast-effects);
+
+    :is(.menu__items, .menu__group):not(:has(> .menu-item > .menu-item__icon:not(:empty)))
+      > .menu-item
+      > & {
+      display: none;
+    }
   }
 
   &__label {
@@ -335,13 +337,23 @@
   }
 
   &__trailing {
+    display: inline-flex;
+    align-items: center;
     flex: none;
+    gap: 8px;
     margin-inline-start: auto;
     color: var(--menu-icon-color);
     font: var(--md-sys-typescale-label-small);
     letter-spacing: var(--md-sys-typescale-label-small-letter-spacing);
     transition: color var(--md-sys-motion-spring-fast-effects-duration)
       var(--md-sys-motion-spring-fast-effects);
+  }
+
+  &__trailing-icon {
+    --icon-size: 20;
+
+    display: inline-flex;
+    flex: none;
   }
 
   @media (forced-colors: active) {
