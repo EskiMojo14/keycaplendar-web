@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
-import { IconButton } from "#/shared/components/icon-button";
+import { IconButton } from "#/shared/components/buttons/icon-button";
 import { MdSymbol } from "#/shared/components/symbol";
 import { Tab, TabList, TabPanel, Tabs } from "#/shared/components/tabs";
 

@@ -5,8 +5,8 @@
 attributes and its ref.
 
 ```tsx
-import { Button } from "#/shared/components/button";
-import { IconButton } from "#/shared/components/icon-button";
+import { Button } from "#/shared/components/buttons/button";
+import { IconButton } from "#/shared/components/buttons/icon-button";
 import {
   ExternalLinkMenuItem,
   InternalLinkMenuItem,

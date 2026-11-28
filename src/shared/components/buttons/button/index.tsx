@@ -3,64 +3,43 @@ import type { AnyRouter, LinkComponentProps, RegisteredRouter } from "@tanstack/
 import type { ComponentPropsWithRef, MouseEventHandler, ReactElement, ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
-import { useButtonGroupItem } from "#/shared/components/button-group/context";
+import { useButtonGroupItem } from "#/shared/components/buttons/button-group/context";
 import { CircularProgress } from "#/shared/components/progress";
 import { useRipple } from "#/shared/components/ripple";
 import { withTooltip } from "#/shared/components/tooltip";
 import type { TooltipProps } from "#/shared/components/tooltip";
 
-const iconButtonBem = BEMHelper("icon-button");
+const buttonBem = BEMHelper("button");
 
-export type IconButtonColor = "filled" | "tonal" | "outlined" | "standard";
-export type IconButtonSize = "extra-small" | "small" | "medium" | "large" | "extra-large";
-export type IconButtonShape = "round" | "square";
-export type IconButtonWidth = "narrow" | "default" | "wide";
+type NativeButtonProps = Omit<ComponentPropsWithRef<"button">, "aria-pressed" | "color">;
 
-type IconButtonName =
-  | { "aria-label": string; "aria-labelledby"?: string }
-  | { "aria-label"?: string; "aria-labelledby": string }
-  | {
-      tooltip: string;
-      tooltipAsLabel: true;
-      "aria-label"?: string;
-      "aria-labelledby"?: string;
-    };
+export type ButtonSize = "extra-small" | "small" | "medium" | "large" | "extra-large";
 
-type NativeIconButtonProps = Omit<
-  ComponentPropsWithRef<"button">,
-  "aria-pressed" | "children" | "color"
->;
+export type ButtonColor = "elevated" | "filled" | "tonal" | "outlined" | "text";
 
-interface IconButtonAppearance {
-  color?: IconButtonColor;
-  icon: ReactNode;
+interface ButtonAppearance {
+  color?: ButtonColor;
+  icon?: ReactNode;
   loading?: boolean;
-  shape?: IconButtonShape;
-  size?: IconButtonSize;
-  width?: IconButtonWidth;
+  size?: ButtonSize;
 }
 
-interface IconButtonOptions extends NativeIconButtonProps, IconButtonAppearance {
+interface ButtonOptions extends NativeButtonProps, ButtonAppearance {
   selected?: boolean;
 }
 
-type IconButtonBaseProps = IconButtonOptions & IconButtonName;
+export type ButtonProps = ButtonOptions & TooltipProps;
 
-export type IconButtonProps = IconButtonBaseProps & TooltipProps;
-
-interface ExternalLinkIconButtonOptions
-  extends
-    Omit<ComponentPropsWithRef<"a">, "aria-pressed" | "children" | "color">,
-    IconButtonAppearance {
+interface ExternalLinkButtonOptions
+  extends Omit<ComponentPropsWithRef<"a">, "aria-pressed" | "color">, ButtonAppearance {
   disabled?: boolean;
 }
 
-type ExternalLinkIconButtonBaseProps = ExternalLinkIconButtonOptions & IconButtonName;
+export type ExternalLinkButtonProps = ExternalLinkButtonOptions & TooltipProps;
 
-export type ExternalLinkIconButtonProps = ExternalLinkIconButtonBaseProps & TooltipProps;
-
-function IconButtonBase({
+function ButtonBase({
   "aria-disabled": ariaDisabled,
+  children,
   className,
   color = "filled",
   disabled,
@@ -73,13 +52,10 @@ function IconButtonBase({
   onPointerDown,
   onPointerLeave,
   selected,
-  shape = "round",
   size: sizeProp,
-  title,
   type = "button",
-  width = "default",
   ...buttonProps
-}: IconButtonBaseProps) {
+}: ButtonOptions) {
   const { size, groupPressed } = useButtonGroupItem(sizeProp, buttonProps.id);
   const { handlers, ripple } = useRipple<HTMLButtonElement>({
     disabled: disabled || loading,
@@ -109,12 +85,10 @@ function IconButtonBase({
       aria-busy={loading || buttonProps["aria-busy"]}
       aria-disabled={loading || ariaDisabled}
       aria-pressed={selected}
-      {...iconButtonBem({
+      {...buttonBem({
         modifiers: [
           `color-${color}`,
-          `shape-${shape}`,
           `size-${size}`,
-          `width-${width}`,
           ...(groupPressed ? ["group-pressed"] : []),
           ...(loading ? ["loading"] : []),
         ],
@@ -122,16 +96,18 @@ function IconButtonBase({
       })}
       disabled={disabled}
       onClick={handleClick}
-      title={title}
       type={type}
     >
       {ripple}
-      <span {...iconButtonBem({ element: "icon" })} aria-hidden="true">
-        {icon}
-      </span>
+      {icon && (
+        <span {...buttonBem({ element: "icon" })} aria-hidden="true">
+          {icon}
+        </span>
+      )}
+      <span {...buttonBem({ element: "label" })}>{children}</span>
       {loading && (
         <CircularProgress
-          {...iconButtonBem({ element: "progress" })}
+          {...buttonBem({ element: "progress" })}
           label="Loading"
           track={false}
           aria-hidden="true"
@@ -141,10 +117,11 @@ function IconButtonBase({
   );
 }
 
-export const IconButton = withTooltip(IconButtonBase);
+export const Button = withTooltip(ButtonBase);
 
-function ExternalLinkIconButtonBase({
+function ExternalLinkButtonBase({
   "aria-disabled": ariaDisabled,
+  children,
   className,
   color = "filled",
   disabled,
@@ -159,12 +136,10 @@ function ExternalLinkIconButtonBase({
   onPointerDown,
   onPointerLeave,
   role,
-  shape = "round",
   size: sizeProp,
   tabIndex,
-  width = "default",
   ...linkProps
-}: ExternalLinkIconButtonBaseProps) {
+}: ExternalLinkButtonOptions) {
   const { size, groupPressed } = useButtonGroupItem(sizeProp, linkProps.id);
   const isDisabled = disabled || ariaDisabled === true || ariaDisabled === "true" || loading;
   const { handlers, ripple } = useRipple<HTMLAnchorElement>({
@@ -189,12 +164,10 @@ function ExternalLinkIconButtonBase({
     <a
       {...linkProps}
       {...handlers}
-      {...iconButtonBem({
+      {...buttonBem({
         modifiers: [
           `color-${color}`,
-          `shape-${shape}`,
           `size-${size}`,
-          `width-${width}`,
           ...(groupPressed ? ["group-pressed"] : []),
           ...(loading ? ["loading"] : []),
         ],
@@ -209,12 +182,15 @@ function ExternalLinkIconButtonBase({
       tabIndex={disabled ? -1 : (tabIndex ?? (isDisabled ? 0 : undefined))}
     >
       {ripple}
-      <span {...iconButtonBem({ element: "icon" })} aria-hidden="true">
-        {icon}
-      </span>
+      {icon && (
+        <span {...buttonBem({ element: "icon" })} aria-hidden="true">
+          {icon}
+        </span>
+      )}
+      <span {...buttonBem({ element: "label" })}>{children}</span>
       {loading && (
         <CircularProgress
-          {...iconButtonBem({ element: "progress" })}
+          {...buttonBem({ element: "progress" })}
           label="Loading"
           track={false}
           aria-hidden="true"
@@ -224,27 +200,18 @@ function ExternalLinkIconButtonBase({
   );
 }
 
-export const ExternalLinkIconButton = withTooltip(ExternalLinkIconButtonBase);
+export const ExternalLinkButton = withTooltip(ExternalLinkButtonBase);
 
-// createLink flattens host prop unions; retain required names and tooltip constraints.
-type InternalLinkIconButtonComponent = <
+// createLink flattens host prop unions; retain the plain/rich tooltip contract.
+type InternalLinkButtonComponent = <
   TRouter extends AnyRouter = RegisteredRouter,
   const TFrom extends string = string,
   const TTo extends string | undefined = undefined,
   const TMaskFrom extends string = TFrom,
   const TMaskTo extends string = "",
 >(
-  props: LinkComponentProps<
-    typeof ExternalLinkIconButton,
-    TRouter,
-    TFrom,
-    TTo,
-    TMaskFrom,
-    TMaskTo
-  > &
-    IconButtonName &
+  props: LinkComponentProps<typeof ExternalLinkButton, TRouter, TFrom, TTo, TMaskFrom, TMaskTo> &
     TooltipProps,
 ) => ReactElement;
 
-export const InternalLinkIconButton: InternalLinkIconButtonComponent =
-  createLink(ExternalLinkIconButton);
+export const InternalLinkButton: InternalLinkButtonComponent = createLink(ExternalLinkButton);

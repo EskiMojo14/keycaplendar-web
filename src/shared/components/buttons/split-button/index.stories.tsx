@@ -7,7 +7,8 @@ import preview from "#storybook/preview";
 import { SplitButton } from "./index";
 
 const meta = preview.meta({
-  title: "Components/Split button",
+  id: "components-split-button",
+  title: "Components/Buttons/Split button",
   component: SplitButton,
   args: {
     color: "filled",

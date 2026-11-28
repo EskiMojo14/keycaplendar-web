@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react";
 
-import type { ButtonSize } from "#/shared/components/button";
+import type { ButtonSize } from "#/shared/components/buttons/button";
 
 interface ButtonGroupContextValue {
   size: ButtonSize;

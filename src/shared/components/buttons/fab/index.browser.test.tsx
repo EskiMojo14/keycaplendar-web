@@ -6,7 +6,7 @@ import type {
   InternalLinkIconButton,
   IconButtonProps,
   ExternalLinkIconButtonProps,
-} from "#/shared/components/icon-button";
+} from "#/shared/components/buttons/icon-button";
 import { MdSymbol } from "#/shared/components/symbol";
 
 import { Fab, type FabProps } from "./index";

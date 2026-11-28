@@ -10,7 +10,7 @@ import {
 import { use, useState } from "react";
 import { fn } from "storybook/test";
 
-import { Button } from "#/shared/components/button";
+import { Button } from "#/shared/components/buttons/button";
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 

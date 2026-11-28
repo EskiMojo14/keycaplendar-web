@@ -11,7 +11,7 @@ Add reusable component styles to the
 [global stylesheet](../src/shared/styles/index.css) using CSS `@import`:
 
 ```css
-@import "#/shared/components/button/index.css";
+@import "#/shared/components/buttons/button/index.css";
 ```
 
 Keep the stylesheet beside the component, but do not import it from the

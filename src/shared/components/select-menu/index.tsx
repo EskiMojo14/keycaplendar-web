@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useId, useMemo, useRef } from "react";
 import type { ComponentPropsWithRef, KeyboardEvent, KeyboardEventHandler, ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
-import { IconButton } from "#/shared/components/icon-button";
+import { IconButton } from "#/shared/components/buttons/icon-button";
 import type { MenuColor } from "#/shared/components/menu";
 import { useRipple } from "#/shared/components/ripple";
 import { MdSymbol } from "#/shared/components/symbol";

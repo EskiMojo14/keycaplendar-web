@@ -1,6 +1,6 @@
 import { fn } from "storybook/test";
 
-import { Button } from "#/shared/components/button";
+import { Button } from "#/shared/components/buttons/button";
 import { MdSymbol } from "#/shared/components/symbol";
 import { useLocalSlice } from "#/shared/hooks/use-local-slice";
 import preview from "#storybook/preview";

@@ -16,7 +16,7 @@ import BEMHelper from "react-bem-helper";
 import * as v from "valibot";
 
 import NotFoundIllustration from "#/shared/assets/404.svg?react";
-import { Button, InternalLinkButton } from "#/shared/components/button";
+import { Button, InternalLinkButton } from "#/shared/components/buttons/button";
 import { EmptyState } from "#/shared/components/empty-state";
 import { Footer } from "#/shared/components/footer";
 import { LoadingPlaceholder } from "#/shared/components/loading-indicator";

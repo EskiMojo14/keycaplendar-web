@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ComponentPropsWithRef, KeyboardEvent, PointerEvent } from "react";
 import BEMHelper from "react-bem-helper";
 
-import type { ButtonSize } from "#/shared/components/button";
+import type { ButtonSize } from "#/shared/components/buttons/button";
 import { mergeRefs } from "#/shared/lib/merge-refs";
 import { durationInMilliseconds } from "#/shared/styles/motion/time";
 

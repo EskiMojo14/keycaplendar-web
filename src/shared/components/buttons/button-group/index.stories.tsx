@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { Button, InternalLinkButton } from "#/shared/components/button";
-import { IconButton } from "#/shared/components/icon-button";
+import { Button, InternalLinkButton } from "#/shared/components/buttons/button";
+import { IconButton } from "#/shared/components/buttons/icon-button";
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
@@ -60,7 +60,8 @@ function MultipleSelection(props: ButtonGroupProps) {
 }
 
 const meta = preview.meta({
-  title: "Components/ButtonGroup",
+  id: "components-buttongroup",
+  title: "Components/Buttons/Button groups",
   component: ButtonGroup,
   args: { variant: "standard", shape: "round", size: "small" },
   argTypes: {

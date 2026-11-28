@@ -14,7 +14,8 @@ const colors = [
 const sizes = ["baseline", "medium", "large"] as const;
 
 const meta = preview.meta({
-  title: "Components/FAB",
+  id: "components-fab",
+  title: "Components/Buttons/FABs",
   component: Fab,
   args: { "aria-label": "Create", icon: <MdSymbol>add</MdSymbol> },
   argTypes: {

@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 
-import { Button } from "#/shared/components/button";
+import { Button } from "#/shared/components/buttons/button";
 import preview from "#storybook/preview";
 
 import { ExternalLinkInputChip, InputChip, InternalLinkInputChip } from "./index";

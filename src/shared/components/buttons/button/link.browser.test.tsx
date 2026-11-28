@@ -10,7 +10,10 @@ import type { MouseEventHandler } from "react";
 import { beforeEach, expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
-import { ExternalLinkIconButton, InternalLinkIconButton } from "#/shared/components/icon-button";
+import {
+  ExternalLinkIconButton,
+  InternalLinkIconButton,
+} from "#/shared/components/buttons/icon-button";
 import { MdSymbol } from "#/shared/components/symbol";
 
 import { ExternalLinkButton, InternalLinkButton } from "./index";

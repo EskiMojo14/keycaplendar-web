@@ -4,8 +4,8 @@
 `Button`, `IconButton` and `Menu`; the primary action never also opens the menu.
 
 ```tsx
+import { SplitButton } from "#/shared/components/buttons/split-button";
 import { MenuItem } from "#/shared/components/menu";
-import { SplitButton } from "#/shared/components/split-button";
 import { MdSymbol } from "#/shared/components/symbol";
 
 <SplitButton

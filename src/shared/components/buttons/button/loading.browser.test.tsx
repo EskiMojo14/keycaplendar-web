@@ -14,7 +14,7 @@ import {
   ExternalLinkIconButton,
   IconButton,
   InternalLinkIconButton,
-} from "#/shared/components/icon-button";
+} from "#/shared/components/buttons/icon-button";
 import { MdSymbol } from "#/shared/components/symbol";
 
 import { Button, ExternalLinkButton, InternalLinkButton } from "./index";

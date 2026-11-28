@@ -5,7 +5,7 @@ It defaults to `variant="filled"`; `"elevated"` and `"outlined"` are also availa
 The container isn't focusable or clickable by default.
 
 ```tsx
-import { Button } from "#/shared/components/button";
+import { Button } from "#/shared/components/buttons/button";
 import { Card } from "#/shared/components/card";
 
 <Card variant="outlined" aria-labelledby="plan-title">
@@ -86,7 +86,7 @@ The primary hit area, ripple, hover feedback, and focus indicator are confined t
 that region; the footer remains a separate, non-actionable part of the article.
 
 ```tsx
-import { Button } from "#/shared/components/button";
+import { Button } from "#/shared/components/buttons/button";
 import { Card, CardAction, CardPrimary } from "#/shared/components/card";
 
 <Card>

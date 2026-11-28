@@ -19,7 +19,8 @@ function SelectionDemo(args: IconButtonProps) {
 }
 
 const meta = preview.meta({
-  title: "Components/IconButton",
+  id: "components-iconbutton",
+  title: "Components/Buttons/Icon buttons",
   component: IconButton,
   args: {
     color: "filled",

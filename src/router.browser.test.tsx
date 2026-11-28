@@ -10,7 +10,7 @@ import { Fragment, type PropsWithChildren } from "react";
 import { afterEach, expect, onTestFinished, test, vi, type MockInstance } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
-import { Fab } from "#/shared/components/fab";
+import { Fab } from "#/shared/components/buttons/fab";
 import { MdSymbol } from "#/shared/components/symbol";
 import { InternalLinkTab, TabNav, TabPanels } from "#/shared/components/tabs";
 

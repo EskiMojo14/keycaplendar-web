@@ -35,7 +35,8 @@ function SelectionDemo({
 }
 
 const meta = preview.meta({
-  title: "Components/Button",
+  id: "components-button",
+  title: "Components/Buttons/Buttons",
   component: Button,
   args: {
     children: "Button",

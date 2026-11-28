@@ -1,9 +1,9 @@
 import { useState, type ReactNode } from "react";
 import { fn } from "storybook/test";
 
-import { Button } from "#/shared/components/button";
+import { Button } from "#/shared/components/buttons/button";
+import { Fab } from "#/shared/components/buttons/fab";
 import { Card } from "#/shared/components/card";
-import { Fab } from "#/shared/components/fab";
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 

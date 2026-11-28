@@ -1,7 +1,7 @@
 import { fn } from "storybook/test";
 
-import { Button } from "#/shared/components/button";
-import { IconButton } from "#/shared/components/icon-button";
+import { Button } from "#/shared/components/buttons/button";
+import { IconButton } from "#/shared/components/buttons/icon-button";
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 

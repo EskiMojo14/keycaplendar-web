@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import BEMHelper from "react-bem-helper";
 import { expect, userEvent, waitFor } from "storybook/test";
 
-import { Button } from "#/shared/components/button";
+import { Button } from "#/shared/components/buttons/button";
 import { Card } from "#/shared/components/card";
 import type { CardVariant } from "#/shared/components/card";
 import preview from "#storybook/preview";

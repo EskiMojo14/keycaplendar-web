@@ -1,6 +1,6 @@
 import BEMHelper from "react-bem-helper";
 
-import { ExternalLinkButton } from "#/shared/components/button";
+import { ExternalLinkButton } from "#/shared/components/buttons/button";
 
 const footerBem = BEMHelper("site-footer");
 

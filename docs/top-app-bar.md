@@ -4,7 +4,7 @@
 navigation and actions. It stays at the top of its nearest scrolling container.
 
 ```tsx
-import { IconButton } from "#/shared/components/icon-button";
+import { IconButton } from "#/shared/components/buttons/icon-button";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TopAppBar } from "#/shared/components/top-app-bar";
 

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { fn } from "storybook/test";
 
-import { IconButton } from "#/shared/components/icon-button";
+import { IconButton } from "#/shared/components/buttons/icon-button";
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 

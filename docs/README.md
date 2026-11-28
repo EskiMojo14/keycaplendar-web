@@ -25,8 +25,8 @@ verified project decisions.
   browser fallbacks, and upstream provenance.
 - [Menus](menus.md): MD3 vertical command menus, standard/vibrant colors, gap groups
   and dividers, anchored popovers, keyboard navigation, and browser fallbacks.
-- [Link buttons](link-buttons.md): Native external anchors, typed internal
-  navigation, current-page styling, and disabled behavior.
+- [Link buttons](link-buttons.md): Button-family organization, native external
+  anchors, typed internal navigation, current-page styling, and disabled behavior.
 - [Floating action button](fab.md): Icon-only primary actions, sizes, colors,
   accessibility, and placement.
 - [Button groups](button-groups.md): Standard and connected MD3 layouts,

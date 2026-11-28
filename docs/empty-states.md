@@ -5,7 +5,7 @@ view. It follows the supplied centered Material layouts while using our theme
 and typography tokens. It has no background of its own.
 
 ```tsx
-import { Button } from "#/shared/components/button";
+import { Button } from "#/shared/components/buttons/button";
 import { EmptyState } from "#/shared/components/empty-state";
 import { MdSymbol } from "#/shared/components/symbol";
 

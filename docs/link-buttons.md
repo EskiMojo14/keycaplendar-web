@@ -5,8 +5,11 @@ render real anchors while keeping the same colors, sizes, density, hit targets,
 spring motion, ripples, and opt-in tooltips.
 
 ```tsx
-import { ExternalLinkButton, InternalLinkButton } from "#/shared/components/button";
-import { ExternalLinkIconButton, InternalLinkIconButton } from "#/shared/components/icon-button";
+import { ExternalLinkButton, InternalLinkButton } from "#/shared/components/buttons/button";
+import {
+  ExternalLinkIconButton,
+  InternalLinkIconButton,
+} from "#/shared/components/buttons/icon-button";
 import { MdSymbol } from "#/shared/components/symbol";
 
 <ExternalLinkButton href="https://m3.material.io/">Material Design</ExternalLinkButton>;
@@ -38,6 +41,17 @@ Internal variants are TanStack Router's
 applied directly to the external variants. Use them inside a router provider with
 typed `to`, `params`, `search`, `hash`, `preload`, and active/inactive props.
 Router navigation and preloading remain owned by TanStack Router.
+
+## Button family organization
+
+Button-related components live together in
+[`src/shared/components/buttons/`](../src/shared/components/buttons/), with
+separate `button`, `button-group`, `fab`, `icon-button`, and `split-button`
+modules. Storybook groups them under **Components / Buttons**.
+
+Imports now use `#/shared/components/buttons/<module>`; the leaf module names
+and component APIs are unchanged. Existing Storybook story IDs remain stable,
+so saved story links still work.
 
 ## Link semantics
 

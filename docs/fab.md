@@ -5,7 +5,7 @@ an accessible name with `aria-label`, `aria-labelledby`, or a plain `tooltip`
 with `tooltipAsLabel`; the icon is decorative.
 
 ```tsx
-import { Fab } from "#/shared/components/fab";
+import { Fab } from "#/shared/components/buttons/fab";
 import { MdSymbol } from "#/shared/components/symbol";
 
 <Fab aria-label="Create set" icon={<MdSymbol>add</MdSymbol>} onClick={createSet} />;

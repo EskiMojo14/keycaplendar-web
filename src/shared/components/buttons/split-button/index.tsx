@@ -2,9 +2,9 @@ import { useEffect, useRef } from "react";
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
-import { Button } from "#/shared/components/button";
-import type { ButtonColor, ButtonSize } from "#/shared/components/button";
-import { IconButton } from "#/shared/components/icon-button";
+import { Button } from "#/shared/components/buttons/button";
+import type { ButtonColor, ButtonSize } from "#/shared/components/buttons/button";
+import { IconButton } from "#/shared/components/buttons/icon-button";
 import { Menu } from "#/shared/components/menu";
 import type { MenuProps, MenuTriggerProps } from "#/shared/components/menu";
 import { MdSymbol } from "#/shared/components/symbol";

@@ -1,7 +1,7 @@
 import BEMHelper from "react-bem-helper";
 
-import { IconButton } from "#/shared/components/icon-button";
-import type { IconButtonProps } from "#/shared/components/icon-button";
+import { IconButton } from "#/shared/components/buttons/icon-button";
+import type { IconButtonProps } from "#/shared/components/buttons/icon-button";
 
 const fabBem = BEMHelper("fab");
 
