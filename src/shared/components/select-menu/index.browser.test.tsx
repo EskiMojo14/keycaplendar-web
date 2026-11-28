@@ -14,7 +14,7 @@ const options: ReadonlyArray<SelectMenuOption> = [
   { value: "cafe", label: "Café" },
 ];
 
-test("the select-only field retains its label while open and submits the chosen option", async () => {
+test("the editable field retains its label while open and submits the chosen option", async () => {
   const inputRef = createRef<HTMLInputElement>();
   const submitted = vi.fn<(data: FormData) => void>();
   const changed = vi.fn<(value: string) => void>();
@@ -39,7 +39,8 @@ test("the select-only field retains its label while open and submits the chosen 
   );
   const input = page.getByRole("combobox", { name: "Profile" });
   expect(inputRef.current).toBe(input.element());
-  await expect.element(input).toHaveAttribute("readonly");
+  await expect.element(input).not.toHaveAttribute("readonly");
+  await expect.element(input).toHaveAttribute("aria-autocomplete", "list");
   await input.click();
   await expect.element(input).toHaveValue("Cherry");
   await expect.element(page.getByRole("option", { name: "Café" })).toBeVisible();
@@ -179,10 +180,18 @@ test("controlled values remain authoritative after choosing, rerendering, and na
   await page.getByRole("option", { name: "Cherry" }).click();
   expect(changed).toHaveBeenCalledExactlyOnceWith("cherry");
   await expect.element(input).toHaveValue("GMK");
+  await input.fill("caf");
   await rerender(renderForm("cherry"));
   expect(inputRef.current).toBe(original);
+  await expect.element(input).toHaveValue("caf");
+  await userEvent.keyboard("{Escape}");
   await expect.element(input).toHaveValue("Cherry");
+  expect(changed).toHaveBeenCalledTimes(1);
   await page.getByRole("button", { name: "Reset" }).click();
+  await expect.element(input).toHaveValue("Cherry");
+  await input.fill("cafe");
+  await userEvent.tab();
+  expect(changed).toHaveBeenLastCalledWith("cafe");
   await expect.element(input).toHaveValue("Cherry");
   await page.getByRole("button", { name: "Save" }).click();
   expect(submitted.mock.calls[0]?.[0].get("profile")).toBe("cherry");
@@ -310,7 +319,7 @@ test("disabling an open picker closes it and disabled fields are omitted from fo
   expect(submitted.mock.calls[0]?.[0].has("other")).toBe(false);
 });
 
-test("letter-jump navigation handles prefixes, repeated letters and accents without filtering or selecting", async () => {
+test("typing filters labels by case-insensitive and accent-insensitive substrings without selecting", async () => {
   const changed = vi.fn<(value: string) => void>();
   await page.render(
     <SelectMenu
@@ -328,51 +337,256 @@ test("letter-jump navigation handles prefixes, repeated letters and accents with
   const input = page.getByRole("combobox", { name: "Profile" });
   await userEvent.tab();
   await userEvent.keyboard("c");
+  await expect.element(input).toHaveValue("c");
   const cafe = page.getByRole("option", { name: "Café" });
-  await expect.element(input).toHaveAttribute("aria-activedescendant", cafe.element().id);
-  await expect.element(input).toHaveValue("GMK");
   await expect.element(page.getByRole("option", { name: "Cherry" })).toBeVisible();
-  await userEvent.keyboard("c");
+  await expect.element(page.getByRole("option", { name: "Cannon" })).toBeDisabled();
+  await expect.element(page.getByRole("option", { name: "GMK" })).not.toBeInTheDocument();
+  await userEvent.keyboard("{ArrowDown}");
   await expect
     .element(input)
     .toHaveAttribute(
       "aria-activedescendant",
       page.getByRole("option", { name: "Cherry" }).element().id,
     );
-  await userEvent.keyboard("{Escape}");
-  await userEvent.keyboard("CAFE");
+  await userEvent.keyboard("{ArrowDown}");
   await expect.element(input).toHaveAttribute("aria-activedescendant", cafe.element().id);
   expect(changed).not.toHaveBeenCalled();
-  await userEvent.keyboard("{Home}");
-  await expect
-    .element(input)
-    .toHaveAttribute(
-      "aria-activedescendant",
-      page.getByRole("option", { name: "Cherry" }).element().id,
-    );
-  await userEvent.keyboard("{End}");
+  await input.fill("AF");
+  await expect.element(cafe).toBeVisible();
+  await expect.element(page.getByRole("option", { name: "Cherry" })).not.toBeInTheDocument();
   await expect.element(input).toHaveAttribute("aria-activedescendant", cafe.element().id);
+  expect(changed).not.toHaveBeenCalled();
+  await input.fill("cafe");
   await userEvent.keyboard(" ");
+  await expect.element(input).toHaveValue("cafe ");
+  expect(changed).not.toHaveBeenCalled();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(input).toHaveValue("GMK");
+  expect(changed).not.toHaveBeenCalled();
+  await input.fill("caf");
+  await userEvent.keyboard("{Enter}");
   expect(changed).toHaveBeenCalledExactlyOnceWith("cafe");
   await expect.element(input).toHaveValue("Café");
   await expect.element(input).toHaveAttribute("aria-expanded", "false");
 });
 
-test("Home and End open an empty menu with consistent accessible state", async () => {
+test("text editing keys preserve the field while arrows open an empty menu", async () => {
   await page.render(<SelectMenu label="Profile" options={[]} />);
   const input = page.getByRole("combobox", { name: "Profile" });
   await userEvent.tab();
-  await userEvent.keyboard("{Home}");
+  await userEvent.keyboard("{Home}{End}");
+  await expect.element(input).toHaveAttribute("aria-expanded", "false");
+  await userEvent.keyboard("{ArrowDown}");
   await expect.element(input).toHaveAttribute("aria-expanded", "true");
   await expect.element(input).not.toHaveAttribute("aria-activedescendant");
   await expect.element(page.getByRole("listbox", { name: "Profile" })).toBeVisible();
-  await expect.element(page.getByText("No options available.")).toBeVisible();
-  await userEvent.keyboard("{Escape}{End}");
+  await expect.element(page.getByRole("status")).toHaveTextContent("No matching options.");
+  await userEvent.keyboard("{Escape}{ArrowUp}");
   await expect.element(input).toHaveAttribute("aria-expanded", "true");
   await expect.element(page.getByRole("listbox", { name: "Profile" })).toBeVisible();
   await userEvent.keyboard("{Escape}");
   await expect.element(input).toHaveAttribute("aria-expanded", "false");
   await expect.element(input).toHaveFocus();
+});
+
+test("blur commits an exact enabled label once and submits its option value, not the query", async () => {
+  const changed = vi.fn<(value: string) => void>();
+  const submitted = vi.fn<(data: FormData) => void>();
+  await page.render(
+    <form
+      style={{ display: "flex", alignItems: "flex-start", gap: 16 }}
+      onSubmit={(event) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        submitted(data);
+      }}
+    >
+      <SelectMenu
+        label="Profile"
+        name="profile"
+        options={options}
+        required
+        onValueChange={changed}
+      />
+      <Button type="submit">Save</Button>
+    </form>,
+  );
+  const input = page.getByRole("combobox", { name: "Profile" });
+  await input.fill("  CAFE  ");
+  expect(changed).not.toHaveBeenCalled();
+  await page.getByRole("button", { name: "Save" }).click();
+  expect(changed).toHaveBeenCalledExactlyOnceWith("cafe");
+  expect(submitted.mock.calls[0]?.[0].get("profile")).toBe("cafe");
+  await expect.element(input).toHaveValue("Café");
+  await expect.element(input).toHaveAttribute("aria-expanded", "false");
+});
+
+test("blur discards partial, unknown, disabled and ambiguous labels without changing selection", async () => {
+  const changed = vi.fn<(value: string) => void>();
+  await page.render(
+    <div style={{ display: "flex", alignItems: "flex-start", gap: 16 }}>
+      <SelectMenu
+        label="Profile"
+        options={[...options, { value: "another-gmk", label: "GMK" }]}
+        defaultValue="cherry"
+        onValueChange={changed}
+      />
+      <Button>Next</Button>
+    </div>,
+  );
+  const input = page.getByRole("combobox", { name: "Profile" });
+  await input.fill("caf");
+  await userEvent.tab();
+  await expect.element(input).toHaveValue("Cherry");
+  await input.fill("missing");
+  await expect.element(page.getByRole("status")).toHaveTextContent("No matching options.");
+  await expect.element(input).not.toHaveAttribute("aria-activedescendant");
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect.element(input).toHaveValue("Cherry");
+  await input.fill("KAT");
+  await userEvent.tab();
+  await expect.element(input).toHaveValue("Cherry");
+  await input.fill("GMK");
+  await userEvent.tab();
+  await expect.element(input).toHaveValue("Cherry");
+  expect(changed).not.toHaveBeenCalled();
+});
+
+test("multiple filtering adds exact matches on blur and clears the query after an explicit choice", async () => {
+  const changed = vi.fn<(values: ReadonlyArray<string>) => void>();
+  await page.render(
+    <>
+      <SelectMenu
+        label="Profiles"
+        options={options}
+        multiple
+        defaultValue={["cherry"]}
+        onValueChange={changed}
+      />
+      <Button>Next</Button>
+    </>,
+  );
+  const input = page.getByRole("combobox", { name: "Profiles" });
+  await input.fill("gmk");
+  expect(changed).not.toHaveBeenCalled();
+  await userEvent.tab();
+  expect(changed).toHaveBeenCalledExactlyOnceWith(["cherry", "gmk"]);
+  await expect.element(input).toHaveValue("Cherry, GMK");
+  await input.fill("GMK");
+  await userEvent.tab();
+  expect(changed).toHaveBeenCalledTimes(1);
+  await input.fill("caf");
+  await userEvent.keyboard("{ArrowDown}{Enter}");
+  expect(changed).toHaveBeenLastCalledWith(["cherry", "gmk", "cafe"]);
+  await expect.element(input).toHaveValue("Cherry, GMK, Café");
+  await expect.element(input).toHaveAttribute("aria-expanded", "true");
+  await userEvent.keyboard("gmk");
+  await expect.element(input).toHaveValue("gmk");
+  await expect.element(page.getByRole("option", { name: "Café" })).not.toBeInTheDocument();
+  await userEvent.keyboard("{Enter}");
+  expect(changed).toHaveBeenLastCalledWith(["cherry", "cafe"]);
+  await expect.element(input).toHaveValue("Cherry, Café");
+});
+
+test("freeform mode commits unknown text, resolves known labels and submits or resets saved values", async () => {
+  const changed = vi.fn<(value: string) => void>();
+  const submitted = vi.fn<(data: FormData) => void>();
+  await page.render(
+    <form
+      style={{ display: "flex", alignItems: "flex-start", gap: 16 }}
+      onSubmit={(event) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        submitted(data);
+      }}
+    >
+      <SelectMenu
+        label="Profile"
+        name="profile"
+        options={options}
+        allowUnknown
+        required
+        defaultValue="Custom"
+        onValueChange={changed}
+      />
+      <Button type="submit">Save</Button>
+      <Button type="reset">Reset</Button>
+    </form>,
+  );
+  const input = page.getByRole("combobox", { name: "Profile" });
+  await expect.element(input).toHaveValue("Custom");
+  await input.fill("Another custom");
+  expect(changed).not.toHaveBeenCalled();
+  await page.getByRole("button", { name: "Save" }).click();
+  expect(changed).toHaveBeenCalledExactlyOnceWith("Another custom");
+  expect(submitted.mock.calls[0]?.[0].get("profile")).toBe("Another custom");
+  await input.fill("KAT");
+  await userEvent.keyboard("{Enter}");
+  await expect.element(input).toHaveValue("Another custom");
+  expect(changed).toHaveBeenCalledTimes(1);
+  await input.fill("Ch");
+  await expect.element(input).not.toHaveAttribute("aria-activedescendant");
+  await userEvent.keyboard("{Enter}");
+  expect(changed).toHaveBeenLastCalledWith("Ch");
+  await expect.element(input).toHaveValue("Ch");
+  await input.fill("GMK");
+  await page.getByRole("button", { name: "Save" }).click();
+  expect(changed).toHaveBeenLastCalledWith("gmk");
+  expect(submitted.mock.calls[1]?.[0].get("profile")).toBe("gmk");
+  await input.fill("");
+  await userEvent.keyboard("{Enter}");
+  expect(changed).toHaveBeenLastCalledWith("");
+  await expect.element(input).toHaveValue("");
+  await page.getByRole("button", { name: "Reset" }).click();
+  await expect.element(input).toHaveValue("Custom");
+  await page.getByRole("button", { name: "Save" }).click();
+  expect(submitted.mock.calls[2]?.[0].get("profile")).toBe("Custom");
+});
+
+test("multiple freeform values commit on Enter or blur and submit alongside known option values", async () => {
+  const changed = vi.fn<(values: ReadonlyArray<string>) => void>();
+  const submitted = vi.fn<(data: FormData) => void>();
+  await page.render(
+    <form
+      style={{ display: "flex", alignItems: "flex-start", gap: 16 }}
+      onSubmit={(event) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        submitted(data);
+      }}
+    >
+      <SelectMenu
+        label="Profiles"
+        name="profiles"
+        options={options}
+        multiple
+        allowUnknown
+        defaultValue={["cherry", "custom"]}
+        onValueChange={changed}
+      />
+      <Button type="submit">Save</Button>
+    </form>,
+  );
+  const input = page.getByRole("combobox", { name: "Profiles" });
+  await input.fill("another");
+  expect(changed).not.toHaveBeenCalled();
+  await userEvent.keyboard("{Enter}");
+  expect(changed).toHaveBeenCalledExactlyOnceWith(["cherry", "custom", "another"]);
+  await expect.element(input).toHaveValue("Cherry, custom, another");
+  await input.fill("CAFE");
+  await page.getByRole("button", { name: "Save" }).click();
+  expect(changed).toHaveBeenLastCalledWith(["cherry", "custom", "another", "cafe"]);
+  expect(submitted.mock.calls[0]?.[0].getAll("profiles")).toEqual([
+    "cherry",
+    "cafe",
+    "custom",
+    "another",
+  ]);
+  await input.fill("custom");
+  await userEvent.tab();
+  expect(changed).toHaveBeenCalledTimes(2);
+  await expect.element(input).toHaveValue("Cherry, custom, another, Café");
 });
 
 test("option literals infer single and multiple values without widening from selection props", async () => {
@@ -383,6 +597,8 @@ test("option literals infer single and multiple values without widening from sel
   type ProfileValue = (typeof typedOptions)[number]["value"];
   const singleChanged = vi.fn<(value: ProfileValue | "") => void>();
   const multipleChanged = vi.fn<(values: ReadonlyArray<ProfileValue>) => void>();
+  const freeformChanged = vi.fn<(value: string) => void>();
+  const freeformMultipleChanged = vi.fn<(values: ReadonlyArray<string>) => void>();
   const unrelatedCallback = vi.fn<(value: "other") => void>();
 
   // @ts-expect-error Selection cannot add a value absent from the inferred option union.
@@ -415,6 +631,27 @@ test("option literals infer single and multiple values without widening from sel
           multipleChanged(values);
         }}
       />
+      <SelectMenu
+        label="Freeform profile"
+        options={typedOptions}
+        allowUnknown
+        defaultValue="custom"
+        onValueChange={(value) => {
+          expectTypeOf(value).toEqualTypeOf<string>();
+          freeformChanged(value);
+        }}
+      />
+      <SelectMenu
+        label="Freeform profiles"
+        options={typedOptions}
+        allowUnknown
+        multiple
+        defaultValue={["custom"]}
+        onValueChange={(values) => {
+          expectTypeOf(values).toEqualTypeOf<ReadonlyArray<string>>();
+          freeformMultipleChanged(values);
+        }}
+      />
     </>,
   );
   await page.getByRole("combobox", { name: "Profile", exact: true }).click();
@@ -423,4 +660,11 @@ test("option literals infer single and multiple values without widening from sel
   await page.getByRole("combobox", { name: "Profiles", exact: true }).click();
   await page.getByRole("option", { name: "GMK" }).click();
   expect(multipleChanged).toHaveBeenCalledExactlyOnceWith(["cherry", "gmk"]);
+  await userEvent.keyboard("{Escape}");
+  await page.getByRole("combobox", { name: "Freeform profile", exact: true }).fill("another");
+  await userEvent.keyboard("{Enter}");
+  expect(freeformChanged).toHaveBeenCalledExactlyOnceWith("another");
+  await page.getByRole("combobox", { name: "Freeform profiles", exact: true }).fill("another");
+  await userEvent.keyboard("{Enter}");
+  expect(freeformMultipleChanged).toHaveBeenCalledExactlyOnceWith(["custom", "another"]);
 });

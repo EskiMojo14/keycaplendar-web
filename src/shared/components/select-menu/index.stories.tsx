@@ -35,6 +35,7 @@ const meta = preview.meta({
     supportingText: { control: "text" },
     error: { control: "text" },
     disabled: { control: "boolean" },
+    allowUnknown: { table: { disable: true } },
     required: { control: "boolean" },
     placeholder: { control: "text" },
     emptyText: { control: "text" },
@@ -61,7 +62,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "MD3 outlined single/multiple select with the Expressive vertical-menu style, standard or vibrant colors, comma-separated labels and letter-jump navigation. The 56px TextField opens 48px inset rows; selection uses tertiary-container or tertiary. Native forms validate and submit values. Options remain one continuous list without groups or dividers.",
+          "MD3 outlined single/multiple select with an editable filtering field, Expressive vertical-menu styling and standard or vibrant colors. Typing filters labels without changing selection; choose an option or finish an exact label to commit a typed value. Opt into allowUnknown for string-valued freeform autocomplete. The 56px TextField opens 48px inset rows. Native forms validate and submit committed values.",
       },
     },
   },
@@ -69,8 +70,33 @@ const meta = preview.meta({
 
 export const Default = meta.story({});
 export const Selected = meta.story({ args: { defaultValue: "cherry" } });
+export const Filtering = meta.story({
+  argTypes: { options: { control: false } },
+  args: {
+    label: "Phone type",
+    defaultValue: "mobile",
+    supportingText: "Type to filter, then choose an option or finish an exact label.",
+    options: [
+      { value: "business", label: "Business", icon: <MdSymbol>business_center</MdSymbol> },
+      { value: "mobile", label: "Mobile", icon: <MdSymbol>smartphone</MdSymbol> },
+      { value: "home", label: "Home", icon: <MdSymbol>home</MdSymbol> },
+    ],
+  },
+});
+export const Autocomplete = meta.story({
+  args: {
+    allowUnknown: true,
+    defaultValue: "Custom",
+    supportingText:
+      "Choose a suggestion or type your own profile. Enter or leave the field to save.",
+    emptyText: "No suggestions. Your text is allowed.",
+  },
+});
 export const Multiple = meta.story({
   args: { label: "Profiles", multiple: true, defaultValue: ["cherry", "sa"] },
+});
+export const AutocompleteMultiple = Autocomplete.extend({
+  args: { label: "Profiles", multiple: true, defaultValue: ["cherry", "custom"] },
 });
 export const Vibrant = Selected.extend({ args: { color: "vibrant" } });
 export const VibrantMultiple = Multiple.extend({ args: { color: "vibrant" } });

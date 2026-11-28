@@ -1,9 +1,9 @@
 # Select menus
 
 `SelectMenu` combines our outlined text field with an MD3 selection menu.
-Selected labels stay visible in the field, comma-separated for multiple selection.
-There is no search input or chip group. Typeahead means **letter-jump navigation**:
-typing moves to a matching option without filtering or changing saved values.
+Selected labels appear in the field, comma-separated for multiple selection.
+Typing directly in that field filters option labels without changing saved values.
+There is no separate search input or chip group.
 
 ```tsx
 import { SelectMenu } from "#/shared/components/select-menu";
@@ -38,7 +38,7 @@ const options = [
 - Single selection uses a string; `""` represents no selection. Multiple
   selection uses a readonly string array; `[]` represents no selection.
   `onValueChange` receives the corresponding type.
-- Option values infer the allowed string union. Preserve literals in reusable
+- By default, option values infer the allowed string union. Preserve literals in reusable
   option arrays with `as const satisfies ReadonlyArray<SelectMenuOption>`, or
   annotate them with `SelectMenuOption<YourValueUnion>`. Single callbacks receive
   that union plus `""`; multiple callbacks receive a readonly array of the union.
@@ -50,48 +50,96 @@ const options = [
 - Provide `value` and `onValueChange` for controlled selection. Without `value`,
   the picker owns selection, initialized by `defaultValue`. Controlled values
   remain authoritative even if the parent doesn't accept a proposed selection.
-- Keep the selection mode and controlled/uncontrolled mode fixed after mounting.
+- Keep `allowUnknown`, selection mode and controlled/uncontrolled mode fixed after mounting.
   Use a new React `key` when changing either mode.
 - Each option has a unique, non-empty `value`, a meaningful `label`, and optional
   decorative `icon` and `disabled` state. Selected values must exist in `options`
-  and must not repeat. Invalid options or values throw explicit errors.
+  unless `allowUnknown` is true, and must not repeat. Multiple values cannot
+  include the empty string. Invalid options or values throw explicit errors.
   When removing selected options, update the selection in the same render.
-- The display is read-only. Opening the menu keeps selected labels visible;
-  multiple selections are toggled in the menu rather than removed with chips.
+- Opening the menu keeps selected labels visible and selects the display text
+  so the next edit replaces it with a query. Queries match label substrings,
+  ignoring case, accents and surrounding whitespace. Disabled matching options
+  remain visible but cannot be chosen.
+- In the default mode, `onValueChange` receives only committed option values, never raw query text.
+  Click or Enter chooses an enabled result. Blur or Tab also commits a unique,
+  exact enabled-label match; partial, unknown, disabled or ambiguous labels
+  restore the saved display without calling the callback.
+- An exact match on blur adds a missing value in multiple mode; it never toggles
+  an already selected value off. Explicit choices still toggle multiple values.
+  After a choice, the query clears and the full list and saved labels return.
+- Escape cancels the query without changing saved values. Controlled selection
+  remains authoritative even when a parent rejects a proposed value.
 - `color="standard"` (default) or `color="vibrant"` selects the popup's vertical-menu
   color scheme. The outlined field remains unchanged. Options form one continuous
   list; groups, gaps and dividers are reserved for [command menus](menus.md).
 - `placeholder` defaults to `"Select an option"` or `"Select options"`;
-  `emptyText` defaults to `"No options available."`. Non-empty placeholders
+  `emptyText` defaults to `"No matching options."`. Non-empty placeholders
   keep the label floated.
 
+## Freeform autocomplete
+
+Set `allowUnknown` to accept text outside the options. `value`, `defaultValue`
+and `onValueChange` then use `string` for single selection or
+`ReadonlyArray<string>` for multiple selection, rather than the inferred option
+union. The default remains `allowUnknown={false}`.
+
+```tsx
+<SelectMenu
+  label="Profile or custom name"
+  name="profile"
+  options={options}
+  allowUnknown
+  defaultValue="Custom"
+/>
+```
+
+Typing is still a draft, not a callback. Enter or blur commits unknown text
+verbatim; a unique exact enabled-label match commits its option value instead.
+Arrows or a click explicitly choose a suggested option. Disabled and ambiguous
+known labels are not treated as unknown values. Empty text clears single
+selection; in multiple mode it adds nothing. Re-entering a saved value on blur
+does not duplicate or toggle it off.
+
+Known saved values display their option labels; unknown saved values display
+their text. The [Autocomplete stories](../src/shared/components/select-menu/index.stories.tsx)
+demonstrate both modes. Saved unknown values have native form-bridge options so
+submission, required validation and reset still work; they are not added to the
+suggestion list. Known options submit in option order, followed by unknown values
+in their saved order.
+
 Complex interaction state belongs to the Mutative-backed `useLocalSlice`:
-open state, active option, uncontrolled values, letter-jump buffer/timing, touched
-state and validation feedback. Controlled values come directly from props.
+open state, active option, uncontrolled values, a pending query, touched state
+and validation feedback. The query is separate from selection; a null query
+derives the display directly from the effective selected labels rather than
+copying controlled values into local state. Controlled values come directly from props.
 The [Controlled story](../src/shared/components/select-menu/index.stories.tsx)
 shows a parent using the same hook to own multiple selection.
 
 ## Keyboard and accessibility
 
-The read-only native input owns the visible label and select-only `combobox` semantics.
+The editable native input owns the visible label and `combobox` semantics,
+with `aria-autocomplete="list"`.
 Its `aria-controls` points to the `listbox`; `aria-activedescendant` identifies
 the active enabled option while DOM focus stays on the input.
 Active-option outlines appear only during keyboard navigation and disappear on
-pointer interaction. The picker tracks this locally because browsers also match
-`:focus-visible` on a read-only input focused by clicking.
+pointer interaction or text editing. The picker tracks option-navigation modality
+locally, separately from the input's native focus indicator.
 
-- Click the field or its expand button to toggle the menu.
+- Click the field to open the menu; clicking within an open field keeps it open
+  for editing. Its expand button toggles the menu.
 - Arrow Down opens at the selected or first enabled option; Arrow Up opens at
   the last enabled option. While open, arrows move without changing selection,
   skip disabled options and stop at the ends.
-- Enter or Space chooses the active option, or opens a closed menu. Single selection
+- Enter chooses the active enabled option (or first enabled match), or opens a closed menu. Single selection
   closes; multiple selection toggles the option and stays open.
-- Home/End move to the first/last enabled option.
-- Letters open the menu and jump to a matching label prefix. Repeated letters
-  cycle through matches; characters entered within 500ms form a prefix.
-  Matching ignores case and accents, skips disabled options, and never filters.
-- Escape closes without changing saved values. Tab closes
-  without trapping focus. Composition and Ctrl/Meta shortcuts aren't intercepted.
+- Printable characters, including Space, edit the query and open the filtered
+  menu. Home/End, cursor movement, text selection and Ctrl/Meta shortcuts retain
+  native input editing behavior. Arrow navigation skips disabled filtered options;
+  the first Down/Up after typing targets the first/last enabled result.
+- Escape closes and restores saved labels. Tab leaves without trapping focus
+  and finalizes an exact label on blur. Composing Enter/Escape are not intercepted.
+- Empty results announce `emptyText` through a native status output.
 - Decorative leading checkmarks indicate selected options, with `aria-selected`
   exposing the same state. There are no nested interactive controls. Exiting content becomes
   inert and ARIA-hidden immediately.
@@ -108,6 +156,7 @@ viewport clamping and RTL placement when anchor positioning is unavailable.
 
 An inert, hidden native `select` owns `name`, `form`, selected values and
 `required` validation. The display text isn't submitted in place of option values.
+In freeform mode, committed unknown text is submitted as its value.
 Multiple selections produce repeated form entries, in
 option order, as a native multiple select does.
 
@@ -126,7 +175,7 @@ even when React's controlled value hasn't changed.
 `disabled` prevents focus and interaction. `aria-disabled` prevents editing and
 selection while retaining input focus. Both disable the native bridge and omit
 its values from form data; native disabled fieldsets also apply.
-Input refs and ordinary input focus/keyboard props reach the read-only display.
+Input refs and ordinary input focus/keyboard props reach the editable display.
 `className`, `style` and `dir` apply to the whole picker.
 
 ## MD3 measurements and roles
@@ -145,7 +194,7 @@ Input refs and ordinary input focus/keyboard props reach the read-only display.
 
 The field retains 48px/56px/64px density presets. Rows are 48px at compact/default
 density and 56px at large density, preserving the minimum target. Larger text grows
-fields and rows; long option labels wrap. The read-only display retains the full
+fields and rows; long option labels wrap. The display retains the full
 selected text even in narrow layouts. Forced
 colors preserve selection and focus. Shared menu motion fades/slides the popup
 and smoothly transitions option colors, state layers and corners. Reduced motion
@@ -162,6 +211,16 @@ State layers use on-surface to preserve text contrast across both schemes;
 selected focus rings use the selected foreground so medium/high contrast
 palettes keep a discernible ring.
 Project fonts, beveled corner treatment and the outlined field's existing shape are retained.
+
+## Migration from letter-jump navigation
+
+The component and selection API are unchanged; no new `SelectField` is needed.
+Callers relying on select-only keyboard behavior should account for the editable
+field: letters filter instead of jumping, Space inserts text instead of selecting,
+and Home/End edit the input instead of navigating options. Use arrows and Enter
+to choose a result. `onValueChange` also runs when an exact label is finalized
+on blur; it still receives the same inferred option-value union or readonly array.
+The default empty message is now `"No matching options."`.
 
 ## References
 

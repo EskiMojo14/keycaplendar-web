@@ -50,20 +50,24 @@ interface SelectMenuAppearance<TValue extends string> extends Omit<
   color?: MenuColor;
 }
 
+type SelectMenuSelection<TValue extends string> =
+  | {
+      multiple?: false;
+      value?: NoInfer<TValue> | "";
+      defaultValue?: NoInfer<TValue> | "";
+      onValueChange?: (value: NoInfer<TValue> | "") => void;
+    }
+  | {
+      multiple: true;
+      value?: ReadonlyArray<NoInfer<TValue>>;
+      defaultValue?: ReadonlyArray<NoInfer<TValue>>;
+      onValueChange?: (values: ReadonlyArray<NoInfer<TValue>>) => void;
+    };
+
 export type SelectMenuProps<TValue extends string = string> = SelectMenuAppearance<TValue> &
   (
-    | {
-        multiple?: false;
-        value?: NoInfer<TValue> | "";
-        defaultValue?: NoInfer<TValue> | "";
-        onValueChange?: (value: NoInfer<TValue> | "") => void;
-      }
-    | {
-        multiple: true;
-        value?: ReadonlyArray<NoInfer<TValue>>;
-        defaultValue?: ReadonlyArray<NoInfer<TValue>>;
-        onValueChange?: (values: ReadonlyArray<NoInfer<TValue>>) => void;
-      }
+    | ({ allowUnknown?: false } & SelectMenuSelection<TValue>)
+    | ({ allowUnknown: true } & SelectMenuSelection<string>)
   );
 
 interface SelectMenuOptionItemProps extends Omit<
@@ -132,14 +136,7 @@ interface SelectState {
   values: Array<string>;
   touched: boolean;
   validationMessage: string | null;
-  typeahead: string;
-  typeaheadTime: number;
-}
-
-interface TypeaheadJump {
-  text: string;
-  time: number;
-  activeValue: string | null;
+  query: string | null;
 }
 
 function optionText(text: string) {
@@ -153,12 +150,13 @@ export function SelectMenu<const TValue extends string = string>(props: SelectMe
   const {
     "aria-describedby": describedBy,
     "aria-disabled": ariaDisabled,
+    allowUnknown = false,
     className,
     color = "standard",
     defaultValue: _defaultValue,
     dir,
     disabled,
-    emptyText = "No options available.",
+    emptyText = "No matching options.",
     error,
     form,
     id: idProp,
@@ -204,8 +202,7 @@ export function SelectMenu<const TValue extends string = string>(props: SelectMe
     values: defaults,
     touched: false,
     validationMessage: null,
-    typeahead: "",
-    typeaheadTime: 0,
+    query: null,
   };
   const [state, actions] = useLocalSlice({
     initialState,
@@ -215,27 +212,30 @@ export function SelectMenu<const TValue extends string = string>(props: SelectMe
       },
       opened(draft, action: useLocalSlice.PayloadAction<string | null>) {
         draft.open = true;
-        draft.typeahead = "";
-        draft.typeaheadTime = 0;
         draft.activeValue = action.payload;
+      },
+      hidden(draft) {
+        draft.open = false;
+        draft.keyboardNavigation = false;
+        draft.activeValue = null;
       },
       closed(draft) {
         draft.open = false;
         draft.keyboardNavigation = false;
-        draft.typeahead = "";
-        draft.typeaheadTime = 0;
         draft.activeValue = null;
+        draft.query = null;
       },
-      jumped(draft, action: useLocalSlice.PayloadAction<TypeaheadJump>) {
+      filtered(draft, action: useLocalSlice.PayloadAction<string>) {
         draft.open = true;
-        draft.typeahead = action.payload.text;
-        draft.typeaheadTime = action.payload.time;
-        draft.activeValue = action.payload.activeValue;
+        draft.query = action.payload;
+        draft.activeValue = null;
+        draft.keyboardNavigation = false;
+      },
+      queryCleared(draft) {
+        draft.query = null;
       },
       activated(draft, action: useLocalSlice.PayloadAction<string>) {
         draft.activeValue = action.payload;
-        draft.typeahead = "";
-        draft.typeaheadTime = 0;
       },
       changed(draft, action: useLocalSlice.PayloadAction<Array<string>>) {
         draft.values = action.payload;
@@ -252,8 +252,7 @@ export function SelectMenu<const TValue extends string = string>(props: SelectMe
         draft.values = action.payload;
         draft.open = false;
         draft.keyboardNavigation = false;
-        draft.typeahead = "";
-        draft.typeaheadTime = 0;
+        draft.query = null;
         draft.activeValue = null;
         draft.touched = false;
         draft.validationMessage = null;
@@ -274,21 +273,28 @@ export function SelectMenu<const TValue extends string = string>(props: SelectMe
     optionMap.set(option.value, option);
     optionIds.set(option.value, `${id}-option-${index}`);
   }
-  if (new Set(values).size !== values.length) {
-    throw new Error("SelectMenu values must be unique and match an option.");
+  if (new Set(values).size !== values.length || values.includes("")) {
+    throw new Error("SelectMenu values must be unique and non-empty.");
   }
-  const selectedOptions: Array<SelectMenuOption<TValue>> = [];
+  const labels: Array<string> = [];
   for (const key of values) {
     const option = optionMap.get(key);
-    if (!option) throw new Error("SelectMenu values must be unique and match an option.");
-    selectedOptions.push(option);
+    if (!option && !allowUnknown) {
+      throw new Error("SelectMenu values must be unique and match an option.");
+    }
+    labels.push(option ? option.label : key);
   }
-  const enabled = options.filter((option) => !option.disabled);
-  const active = enabled.find((option) => option.value === state.activeValue) ?? enabled[0];
+  const query = optionText(state.query?.trim() ?? "");
+  const filteredOptions = options.filter((option) => optionText(option.label).includes(query));
+  const enabled = filteredOptions.filter((option) => !option.disabled);
+  const active =
+    enabled.find((option) => option.value === state.activeValue) ??
+    (!allowUnknown || state.query === null ? enabled[0] : undefined);
   const activeId = state.open && active ? optionIds.get(active.value) : undefined;
   const feedback =
     error || (!blocked && required && !values.length ? state.validationMessage : undefined);
-  const selectedLabels = selectedOptions.map((option) => option.label).join(", ");
+  const selectedLabels = labels.join(", ");
+  const unknownValues = values.filter((value) => !optionMap.has(value));
 
   function canInteract() {
     return !blocked && !inputRef.current?.matches(":disabled, [aria-disabled='true']");
@@ -320,11 +326,18 @@ export function SelectMenu<const TValue extends string = string>(props: SelectMe
     const selectedValues: Array<TValue> = [];
     for (const key of next) {
       const option = optionMap.get(key);
-      if (!option) throw new Error("SelectMenu values must be unique and match an option.");
-      selectedValues.push(option.value);
+      if (!option && !allowUnknown) {
+        throw new Error("SelectMenu values must be unique and match an option.");
+      }
+      if (option) selectedValues.push(option.value);
     }
     if (props.value === undefined) actions.changed(next);
     else actions.touched();
+    if (props.allowUnknown) {
+      if (props.multiple) props.onValueChange?.(next);
+      else props.onValueChange?.(next[0] ?? "");
+      return;
+    }
     if (props.multiple) props.onValueChange?.(selectedValues);
     else props.onValueChange?.(selectedValues[0] ?? "");
   }
@@ -337,9 +350,33 @@ export function SelectMenu<const TValue extends string = string>(props: SelectMe
         : [...values, option.value]
       : [option.value];
     changeSelection(next);
-    if (multiple) actions.activated(option.value);
-    else closeMenu();
+    if (multiple) {
+      actions.queryCleared();
+      actions.activated(option.value);
+    } else closeMenu();
     inputRef.current?.focus({ preventScroll: true });
+  }
+
+  function finalizeQuery() {
+    if (state.query !== null && canInteract()) {
+      const matches = enabled.filter((option) => optionText(option.label.trim()) === query);
+      const match = matches.length === 1 ? matches[0] : undefined;
+      const knownLabel = filteredOptions.some(
+        (option) => optionText(option.label.trim()) === query,
+      );
+      const freeform =
+        allowUnknown && !knownLabel && !optionMap.get(state.query)?.disabled
+          ? state.query
+          : undefined;
+      const value = match?.value ?? freeform;
+      if (value === "" && !multiple && values.length) {
+        changeSelection([]);
+      } else if (value && !values.includes(value)) {
+        const next = multiple ? [...values, value] : [value];
+        changeSelection(next);
+      }
+    }
+    closeMenu();
   }
 
   function navigate(event: KeyboardEvent<HTMLElement>) {
@@ -351,25 +388,27 @@ export function SelectMenu<const TValue extends string = string>(props: SelectMe
       !canInteract()
     )
       return;
+    const editing = event.currentTarget instanceof HTMLInputElement;
     const navigationKey =
-      ["Enter", " ", "ArrowDown", "ArrowUp", "Home", "End"].includes(event.key) ||
-      (event.key.length === 1 && !event.altKey && enabled.length > 0);
+      ["Enter", "ArrowDown", "ArrowUp"].includes(event.key) ||
+      (!editing && ["Home", "End"].includes(event.key));
     if (navigationKey) actions.focusVisibilityChanged(true);
     if (event.key === "Tab") {
-      if (state.open) closeMenu();
       return;
     }
-    if (event.key === "Escape" && state.open) {
+    if (event.key === "Escape" && (state.open || state.query !== null)) {
       event.preventDefault();
       event.stopPropagation();
       closeMenu();
       inputRef.current?.focus();
       return;
     }
-    if (event.key === "Enter" || event.key === " ") {
+    if (event.key === "Enter") {
       event.preventDefault();
-      if (state.open && active) choose(active);
+      if (allowUnknown && state.query !== null && state.activeValue === null) finalizeQuery();
+      else if (state.open && active) choose(active);
       else if (!state.open) openMenu();
+      else closeMenu();
       return;
     }
     if (["ArrowDown", "ArrowUp"].includes(event.key)) {
@@ -378,45 +417,25 @@ export function SelectMenu<const TValue extends string = string>(props: SelectMe
         openMenu(event.key === "ArrowUp");
         return;
       }
-      const index = active ? enabled.indexOf(active) : -1;
+      const index = enabled.findIndex((option) => option.value === state.activeValue);
       const step = event.key === "ArrowUp" ? -1 : 1;
-      const next = enabled[Math.max(0, Math.min(index + step, enabled.length - 1))];
+      const next =
+        index < 0
+          ? event.key === "ArrowUp"
+            ? enabled.at(-1)
+            : enabled[0]
+          : enabled[Math.max(0, Math.min(index + step, enabled.length - 1))];
       if (next) actions.activated(next.value);
       inputRef.current?.focus({ preventScroll: true });
       return;
     }
-    if (event.key === "Home" || event.key === "End") {
+    if (!editing && (event.key === "Home" || event.key === "End")) {
       event.preventDefault();
       const next = event.key === "Home" ? enabled[0] : enabled.at(-1);
       actions.opened(next?.value ?? null);
       showPopup();
       return;
     }
-    if (event.key.length !== 1 || event.altKey || !enabled.length) return;
-    event.preventDefault();
-    const time = performance.now();
-    const letter = optionText(event.key);
-    const continuing = time - state.typeaheadTime < 500 && state.typeahead !== "";
-    const text = (continuing ? state.typeahead : "") + letter;
-    const repeated = text === letter.repeat(text.length);
-    const prefix = repeated ? letter : text;
-    const current = state.open
-      ? enabled.findIndex((option) => option.value === active?.value)
-      : enabled.findIndex((option) => values.includes(option.value));
-    const start = continuing && !repeated ? 0 : 1;
-    const startIndex = (current + start + enabled.length) % enabled.length;
-    const candidates = [...enabled.slice(startIndex), ...enabled.slice(0, startIndex)];
-    let next = active?.value ?? null;
-    for (const option of candidates) {
-      const trimmedLabel = option.label.trim();
-      const labelText = optionText(trimmedLabel);
-      if (labelText.startsWith(prefix)) {
-        next = option.value;
-        break;
-      }
-    }
-    actions.jumped({ text, time, activeValue: next });
-    showPopup();
   }
 
   const handleKeyDown: KeyboardEventHandler<HTMLInputElement> = (event) => {
@@ -434,7 +453,8 @@ export function SelectMenu<const TValue extends string = string>(props: SelectMe
     const position = () => positionPopover(popup, anchor);
     const beforeToggle = (event: ToggleEvent) => {
       popup.inert = event.newState === "closed";
-      if (event.newState === "closed") actions.closed();
+      // Outside pointer dismissal precedes blur; keep its draft until blur finalizes it.
+      if (event.newState === "closed") actions.hidden();
     };
     const outsideInteraction = (event: Event) => {
       if (event.target instanceof Node && !rootRef.current?.contains(event.target)) {
@@ -451,6 +471,7 @@ export function SelectMenu<const TValue extends string = string>(props: SelectMe
         isPopoverOpen(popup)
       ) {
         popup.hidePopover();
+        actions.closed();
       }
     };
     const observer = new ResizeObserver(position);
@@ -481,8 +502,16 @@ export function SelectMenu<const TValue extends string = string>(props: SelectMe
     if (blocked) {
       const popup = popupRef.current;
       if (popup && isPopoverOpen(popup)) popup.hidePopover();
+      actions.closed();
     }
-  }, [blocked, popupRef]);
+  }, [actions, blocked, popupRef]);
+
+  useEffect(() => {
+    const input = inputRef.current;
+    if (state.query === null && input === document.activeElement) {
+      input?.setSelectionRange(0, selectedLabels.length);
+    }
+  }, [selectedLabels, state.query]);
 
   useEffect(() => {
     if (activeId) document.getElementById(activeId)?.scrollIntoView({ block: "nearest" });
@@ -536,11 +565,11 @@ export function SelectMenu<const TValue extends string = string>(props: SelectMe
           event.currentTarget.contains(event.relatedTarget)
         )
           return;
+        finalizeQuery();
         const native = nativeRef.current;
         if (state.touched && native?.willValidate && !native.validity.valid) {
           actions.invalid(native.validationMessage);
         }
-        closeMenu();
       }}
     >
       <TextField
@@ -550,10 +579,10 @@ export function SelectMenu<const TValue extends string = string>(props: SelectMe
         ref={mergedRef}
         disabled={disabled}
         aria-disabled={ariaDisabled}
-        // TextField renders the native input that displays this select-only combobox.
+        // TextField renders the editable native input for this combobox.
         // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
         role="combobox"
-        aria-autocomplete="none"
+        aria-autocomplete="list"
         aria-haspopup="listbox"
         aria-expanded={state.open}
         aria-controls={popupId}
@@ -561,17 +590,27 @@ export function SelectMenu<const TValue extends string = string>(props: SelectMe
         aria-required={required}
         aria-describedby={describedBy}
         autoComplete="off"
+        autoCorrect="off"
+        autoCapitalize="none"
+        spellCheck={false}
         placeholder={placeholder}
         error={feedback || undefined}
-        readOnly
-        value={selectedLabels}
-        onFocus={onFocus}
+        value={state.query ?? selectedLabels}
+        onChange={(event) => {
+          if (!canInteract()) return;
+          actions.filtered(event.currentTarget.value);
+          showPopup();
+        }}
+        onFocus={(event) => {
+          onFocus?.(event);
+          if (!event.defaultPrevented && state.query === null) event.currentTarget.select();
+        }}
         onBlur={onBlur}
         onClick={(event) => {
           onClick?.(event);
           if (event.defaultPrevented) return;
-          if (state.open) closeMenu();
-          else openMenu();
+          if (!state.open) openMenu();
+          if (state.query === null) event.currentTarget.select();
         }}
         onKeyDown={handleKeyDown}
         trailingIcon={
@@ -607,11 +646,11 @@ export function SelectMenu<const TValue extends string = string>(props: SelectMe
         aria-hidden={!state.open}
         aria-label={label}
         aria-multiselectable={multiple || undefined}
-        // Read-only inputs match :focus-visible on pointer focus too.
+        // Only explicit option navigation outlines the active row, not text editing.
         data-keyboard-navigation={state.keyboardNavigation || undefined}
         onKeyDown={navigate}
       >
-        {options.map((option) => (
+        {filteredOptions.map((option) => (
           <SelectMenuOptionItem
             key={option.value}
             id={optionIds.get(option.value)}
@@ -625,7 +664,9 @@ export function SelectMenu<const TValue extends string = string>(props: SelectMe
             onFocus={() => actions.activated(option.value)}
           />
         ))}
-        {!options.length && <div {...selectBem({ element: "empty" })}>{emptyText}</div>}
+        {!filteredOptions.length && (
+          <output {...selectBem({ element: "empty" })}>{emptyText}</output>
+        )}
       </div>
       <select
         ref={nativeRef}
@@ -671,6 +712,11 @@ export function SelectMenu<const TValue extends string = string>(props: SelectMe
         {options.map((option) => (
           <option key={option.value} value={option.value} disabled={option.disabled}>
             {option.label}
+          </option>
+        ))}
+        {unknownValues.map((value) => (
+          <option key={value} value={value}>
+            {value}
           </option>
         ))}
       </select>

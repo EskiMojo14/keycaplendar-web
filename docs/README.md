@@ -36,7 +36,7 @@ verified project decisions.
 - [Text fields](text-fields.md): Outlined MD3 inputs, floating/notched labels,
   supporting/error text, native form behavior and accessible icon actions.
 - [Select menus](select-menus.md): Typed outlined single/multiple pickers, vertical-menu
-  color schemes, letter-jump navigation, native form validation and reset.
+  color schemes, label filtering, freeform autocomplete, native form validation and reset.
 - [Chips](chips.md): Separate MD3 chip families, controlled selection, removal
   actions, native links, keyboard access, hit-target spacing, and API migration.
 - [Cards](cards.md): MD3 surface variants, composable content, native whole-card
