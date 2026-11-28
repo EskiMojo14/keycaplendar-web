@@ -28,16 +28,6 @@
   color: var(--md-sys-color-on-tertiary-container);
 }
 
-.chip-story-menu {
-  padding: 24px;
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: var(--md-sys-shape-medium);
-  background: var(--md-sys-color-surface-container);
-  color: var(--md-sys-color-on-surface);
-  font: var(--md-sys-typescale-body-large);
-  letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
-}
-
 .chip-story-long-label {
   inline-size: min(240px, calc(100vw - 80px));
 }

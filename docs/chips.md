@@ -93,6 +93,10 @@ primary action's `onKeyDown` event also cancels chip shortcuts.
 Use `trailingIcon` on a filter for a menu indicator, with native
 `popoverTarget` or your menu's trigger props. The indicator is decorative and
 activates the same primary action, rather than creating another button.
+The [Menu story](../src/shared/components/chip/filter.stories.tsx) composes
+[Menu](menus.md) with a filter-chip trigger, applies maximum-price commands,
+and announces the resulting filter. The trigger omits `selected` because it
+opens a menu rather than toggling the filter directly.
 
 ## Geometry, density and styling
 

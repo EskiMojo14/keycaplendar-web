@@ -1,9 +1,12 @@
 import { useState } from "react";
+import { expect, userEvent, waitFor } from "storybook/test";
 
+import { Menu as PopupMenu, MenuItem } from "#/shared/components/menu";
+import type { MenuTriggerProps } from "#/shared/components/menu";
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
-import { AssistChip, ExternalLinkFilterChip, FilterChip, InternalLinkFilterChip } from "./index";
+import { ExternalLinkFilterChip, FilterChip, InternalLinkFilterChip } from "./index";
 import type { FilterChipProps } from "./index";
 
 import "./stories.css";
@@ -33,6 +36,41 @@ function FilterDemo({ disabled }: FilterDemoProps) {
         </FilterChip>
       ))}
     </fieldset>
+  );
+}
+
+type FilterMenuDemoProps = Pick<FilterChipProps, "children" | "disabled">;
+
+function FilterMenuDemo({ children, disabled }: FilterMenuDemoProps) {
+  const [maximumPrice, setMaximumPrice] = useState("Any price");
+  const renderTrigger = (props: MenuTriggerProps) => (
+    <FilterChip
+      {...props}
+      disabled={disabled}
+      trailingIcon={
+        props["aria-expanded"] ? (
+          <MdSymbol>arrow_drop_up</MdSymbol>
+        ) : (
+          <MdSymbol>arrow_drop_down</MdSymbol>
+        )
+      }
+    >
+      {children}
+      {maximumPrice !== "Any price" && `: ${maximumPrice}`}
+    </FilterChip>
+  );
+
+  return (
+    <div className="chip-story-demo">
+      <PopupMenu aria-label="Maximum price" trigger={renderTrigger}>
+        {["Any price", "Under $50", "Under $100", "Under $200"].map((price) => (
+          <MenuItem key={price} onClick={() => setMaximumPrice(price)}>
+            {price}
+          </MenuItem>
+        ))}
+      </PopupMenu>
+      <output>Maximum price: {maximumPrice}</output>
+    </div>
   );
 }
 
@@ -86,33 +124,35 @@ export const Menu = meta.story({
   args: { children: "Price" },
   parameters: { controls: { include: ["children", "disabled"] } },
   render: ({ children, disabled }) => (
-    <FilterChip
-      disabled={disabled}
-      trailingIcon={<MdSymbol>arrow_drop_down</MdSymbol>}
-      popoverTarget="chip-price-options"
-      aria-haspopup="dialog"
-    >
-      {children}
-    </FilterChip>
+    <FilterMenuDemo disabled={disabled}>{children}</FilterMenuDemo>
   ),
-  decorators: [
-    (Story) => (
-      <>
-        <Story />
-        <dialog
-          id="chip-price-options"
-          className="chip-story-menu"
-          popover="auto"
-          aria-label="Price options"
-        >
-          <p>Choose a maximum price</p>
-          <AssistChip popoverTarget="chip-price-options" popoverTargetAction="hide">
-            Any price
-          </AssistChip>
-        </dialog>
-      </>
-    ),
-  ],
+});
+
+export const MenuInteractionTest = Menu.extend({
+  tags: ["!dev"],
+  play: async ({ canvas }) => {
+    const trigger = canvas.getByRole("button", { name: "Price" });
+    await expect(trigger).toHaveAttribute("aria-haspopup", "menu");
+    await expect(trigger).not.toHaveAttribute("aria-pressed");
+    await userEvent.click(trigger);
+    await canvas.findByRole("menu", { name: "Maximum price" });
+    await userEvent.click(canvas.getByRole("menuitem", { name: "Under $100" }));
+    await waitFor(async () => {
+      await expect(trigger).toHaveAccessibleName("Price: Under $100");
+      await expect(trigger).toHaveAttribute("aria-expanded", "false");
+      await expect(trigger).toHaveFocus();
+    });
+    await expect(canvas.getByRole("status")).toHaveTextContent("Maximum price: Under $100");
+    await userEvent.keyboard("{ArrowDown}");
+    await waitFor(async () => {
+      await expect(canvas.getByRole("menuitem", { name: "Any price" })).toHaveFocus();
+    });
+    await userEvent.keyboard("{Escape}");
+    await waitFor(async () => {
+      await expect(trigger).toHaveAttribute("aria-expanded", "false");
+      await expect(trigger).toHaveFocus();
+    });
+  },
 });
 
 export const Links = meta.story({
