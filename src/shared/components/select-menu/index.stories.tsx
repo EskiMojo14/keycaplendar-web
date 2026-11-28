@@ -23,11 +23,13 @@ const meta = preview.meta({
   component: SelectMenu,
   args: {
     label: "Profile",
+    color: "standard" as const,
     options,
     supportingText: "Choose a profile.",
     onValueChange: fn(),
   },
   argTypes: {
+    color: { control: "select", options: ["standard", "vibrant"] },
     label: { control: "text" },
     options: { control: "object" },
     supportingText: { control: "text" },
@@ -44,6 +46,7 @@ const meta = preview.meta({
   parameters: {
     controls: {
       include: [
+        "color",
         "label",
         "options",
         "supportingText",
@@ -58,7 +61,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "MD3 outlined single/multiple select with comma-separated selected labels, leading checkmarks and letter-jump navigation. Reuses the 56px outlined TextField and menu rows; selected options use secondary-container/on-secondary-container. Native forms validate and submit selected values.",
+          "MD3 outlined single/multiple select with the Expressive vertical-menu style, standard or vibrant colors, comma-separated labels and letter-jump navigation. The 56px TextField opens 48px inset rows; selection uses tertiary-container or tertiary. Native forms validate and submit values. Options remain one continuous list without groups or dividers.",
       },
     },
   },
@@ -69,6 +72,8 @@ export const Selected = meta.story({ args: { defaultValue: "cherry" } });
 export const Multiple = meta.story({
   args: { label: "Profiles", multiple: true, defaultValue: ["cherry", "sa"] },
 });
+export const Vibrant = Selected.extend({ args: { color: "vibrant" } });
+export const VibrantMultiple = Multiple.extend({ args: { color: "vibrant" } });
 export const WithIcons = meta.story({
   argTypes: { options: { control: false } },
   args: {
@@ -80,6 +85,9 @@ export const WithIcons = meta.story({
       { value: "kat", label: "KAT", disabled: true },
     ],
   },
+});
+export const MultipleWithIcons = WithIcons.extend({
+  args: { label: "Profiles", multiple: true, defaultValue: ["cherry"] },
 });
 export const Disabled = Selected.extend({ args: { disabled: true } });
 export const Error = meta.story({

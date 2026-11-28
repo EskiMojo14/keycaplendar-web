@@ -13,7 +13,49 @@ import { Button } from "#/shared/components/button";
 import { IconButton } from "#/shared/components/icon-button";
 import { MdSymbol } from "#/shared/components/symbol";
 
-import { ExternalLinkMenuItem, InternalLinkMenuItem, Menu, MenuDivider, MenuItem } from "./index";
+import {
+  ExternalLinkMenuItem,
+  InternalLinkMenuItem,
+  Menu,
+  MenuDivider,
+  MenuGroup,
+  MenuItem,
+} from "./index";
+
+test("gap-separated groups and dividers preserve one keyboard navigation sequence", async () => {
+  const action = vi.fn<() => void>();
+  await page.render(
+    <Menu color="vibrant" trigger={(props) => <Button {...props}>Actions</Button>}>
+      <MenuGroup aria-label="Clipboard">
+        <MenuItem>Copy</MenuItem>
+        <MenuItem disabled>Paste</MenuItem>
+      </MenuGroup>
+      <MenuGroup label="Manage">
+        <MenuItem>Rename</MenuItem>
+        <MenuDivider />
+        <MenuItem onClick={action}>Delete</MenuItem>
+      </MenuGroup>
+    </Menu>,
+  );
+  await userEvent.tab();
+  await userEvent.keyboard("{ArrowDown}");
+  await expect.element(page.getByRole("group", { name: "Clipboard" })).toBeVisible();
+  await expect.element(page.getByRole("group", { name: "Manage" })).toBeVisible();
+  await expect.element(page.getByRole("separator")).toBeVisible();
+  await expect.element(page.getByRole("menuitem", { name: "Copy" })).toHaveFocus();
+  await userEvent.keyboard("{ArrowDown}");
+  await expect.element(page.getByRole("menuitem", { name: "Rename" })).toHaveFocus();
+  await userEvent.keyboard("{ArrowDown}");
+  await expect.element(page.getByRole("menuitem", { name: "Delete" })).toHaveFocus();
+  await userEvent.keyboard("{Home}");
+  await expect.element(page.getByRole("menuitem", { name: "Copy" })).toHaveFocus();
+  await userEvent.keyboard("{End}{Enter}");
+  expect(action).toHaveBeenCalledOnce();
+  await expect.element(page.getByRole("button", { name: "Actions" })).toHaveFocus();
+  await expect
+    .element(page.getByRole("button", { name: "Actions" }))
+    .toHaveAttribute("aria-expanded", "false");
+});
 
 test("button menus open by keyboard, navigate enabled actions and restore focus", async () => {
   const action = vi.fn<() => void>();
@@ -138,9 +180,13 @@ test("older-browser invokers and keyboard navigation still open and operate the 
         </Button>
       )}
     >
-      <MenuItem>Copy</MenuItem>
-      <MenuItem disabled>Paste</MenuItem>
-      <MenuItem>Rename</MenuItem>
+      <MenuGroup aria-label="Clipboard">
+        <MenuItem>Copy</MenuItem>
+        <MenuItem disabled>Paste</MenuItem>
+      </MenuGroup>
+      <MenuGroup aria-label="Manage">
+        <MenuItem>Rename</MenuItem>
+      </MenuGroup>
     </Menu>,
   );
   const trigger = page.getByRole("button", { name: "Actions" });

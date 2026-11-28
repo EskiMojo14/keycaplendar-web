@@ -108,7 +108,7 @@ test("multiple selection shows comma-separated labels, toggles in place, and sub
         submitted(data);
       }}
     >
-      <SelectMenu label="Profiles" name="profiles" options={options} multiple />
+      <SelectMenu label="Profiles" name="profiles" options={options} multiple color="vibrant" />
       <Button type="submit">Save</Button>
     </form>,
   );

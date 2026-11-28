@@ -23,8 +23,8 @@ verified project decisions.
   shapes, contained styling, shared loading placeholders, spring motion, and short-wait guidance.
 - [Tooltips](tooltips.md): Opt-in button hints, accessibility, MD3 styling,
   browser fallbacks, and upstream provenance.
-- [Menus](menus.md): Native popover command menus, button/icon-button triggers,
-  anchored positioning, keyboard navigation, dismissal, and browser fallbacks.
+- [Menus](menus.md): MD3 vertical command menus, standard/vibrant colors, gap groups
+  and dividers, anchored popovers, keyboard navigation, and browser fallbacks.
 - [Link buttons](link-buttons.md): Native external anchors, typed internal
   navigation, current-page styling, and disabled behavior.
 - [Floating action button](fab.md): Icon-only primary actions, sizes, colors,
@@ -35,8 +35,8 @@ verified project decisions.
   sizes and colors, optical centering, open-state motion and keyboard access.
 - [Text fields](text-fields.md): Outlined MD3 inputs, floating/notched labels,
   supporting/error text, native form behavior and accessible icon actions.
-- [Select menus](select-menus.md): Outlined single/multiple pickers, letter-jump
-  navigation, selection summaries, native form validation and reset.
+- [Select menus](select-menus.md): Typed outlined single/multiple pickers, vertical-menu
+  color schemes, letter-jump navigation, native form validation and reset.
 - [Chips](chips.md): Separate MD3 chip families, controlled selection, removal
   actions, native links, keyboard access, hit-target spacing, and API migration.
 - [Cards](cards.md): MD3 surface variants, composable content, native whole-card

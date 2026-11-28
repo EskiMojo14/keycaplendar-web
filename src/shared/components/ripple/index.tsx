@@ -12,6 +12,8 @@ type RippleHandlers<T extends HTMLElement> = Pick<
 > & {
   disabled?: boolean;
   "aria-disabled"?: boolean | "true" | "false";
+  // Let dismissing surfaces restore focus without canceling their visible press.
+  releaseOnBlur?: boolean;
 };
 
 interface PointerPoint {
@@ -243,7 +245,8 @@ export function useRipple<T extends HTMLElement>(props: RippleHandlers<T> = {}, 
     },
     onBlur(event) {
       props.onBlur?.(event);
-      clear();
+      if (props.releaseOnBlur) release();
+      else clear();
     },
   };
 

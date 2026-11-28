@@ -5,7 +5,14 @@ import { IconButton } from "#/shared/components/icon-button";
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
-import { ExternalLinkMenuItem, InternalLinkMenuItem, Menu, MenuDivider, MenuItem } from "./index";
+import {
+  ExternalLinkMenuItem,
+  InternalLinkMenuItem,
+  Menu,
+  MenuDivider,
+  MenuGroup,
+  MenuItem,
+} from "./index";
 import type { MenuTriggerProps } from "./index";
 
 const actions = (
@@ -31,18 +38,20 @@ const meta = preview.meta({
   component: Menu,
   args: {
     align: "start",
+    color: "standard" as const,
   },
   argTypes: {
     align: { control: "select", options: ["start", "end"] },
+    color: { control: "select", options: ["standard", "vibrant"] },
     trigger: { table: { disable: true } },
     children: { table: { disable: true } },
   },
   parameters: {
-    controls: { include: ["align"] },
+    controls: { include: ["align", "color"] },
     docs: {
       description: {
         component:
-          "Native auto popover menus anchored to a Button or IconButton. Spread the trigger props onto a native button component. Arrow keys, Home/End and typeahead navigate enabled actions; Escape and Tab dismiss the menu.",
+          "MD3 Expressive vertical menus with standard or vibrant colors, 48px rows and inset item shapes. MenuGroup creates gap-separated surfaces; MenuDivider separates actions within a surface. Native popover, arrow keys, Home/End and typeahead preserve the command-menu interaction.",
       },
     },
   },
@@ -73,6 +82,35 @@ export const IconButtonTrigger = meta.story({
     ),
   },
 });
+
+export const Vibrant = Default.extend({ args: { color: "vibrant" } });
+
+export const WithGroups = Default.extend({
+  args: {
+    children: (
+      <>
+        <MenuGroup aria-label="Clipboard">
+          <MenuItem icon={<MdSymbol>content_copy</MdSymbol>} trailingText="Ctrl+C" onClick={fn()}>
+            Copy
+          </MenuItem>
+          <MenuItem icon={<MdSymbol>content_paste</MdSymbol>} disabled>
+            Paste
+          </MenuItem>
+        </MenuGroup>
+        <MenuGroup label="Manage">
+          <MenuItem icon={<MdSymbol>edit</MdSymbol>} onClick={fn()}>
+            Rename
+          </MenuItem>
+          <MenuDivider />
+          <MenuItem icon={<MdSymbol>delete</MdSymbol>} onClick={fn()}>
+            Delete
+          </MenuItem>
+        </MenuGroup>
+      </>
+    ),
+  },
+});
+export const VibrantGroups = WithGroups.extend({ args: { color: "vibrant" } });
 
 export const ViewportEdges = Default.extend({
   parameters: { layout: "fullscreen" },

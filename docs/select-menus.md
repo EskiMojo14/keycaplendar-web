@@ -58,6 +58,9 @@ const options = [
   When removing selected options, update the selection in the same render.
 - The display is read-only. Opening the menu keeps selected labels visible;
   multiple selections are toggled in the menu rather than removed with chips.
+- `color="standard"` (default) or `color="vibrant"` selects the popup's vertical-menu
+  color scheme. The outlined field remains unchanged. Options form one continuous
+  list; groups, gaps and dividers are reserved for [command menus](menus.md).
 - `placeholder` defaults to `"Select an option"` or `"Select options"`;
   `emptyText` defaults to `"No options available."`. Non-empty placeholders
   keep the label floated.
@@ -73,6 +76,9 @@ shows a parent using the same hook to own multiple selection.
 The read-only native input owns the visible label and select-only `combobox` semantics.
 Its `aria-controls` points to the `listbox`; `aria-activedescendant` identifies
 the active enabled option while DOM focus stays on the input.
+Active-option outlines appear only during keyboard navigation and disappear on
+pointer interaction. The picker tracks this locally because browsers also match
+`:focus-visible` on a read-only input focused by clicking.
 
 - Click the field or its expand button to toggle the menu.
 - Arrow Down opens at the selected or first enabled option; Arrow Up opens at
@@ -125,33 +131,42 @@ Input refs and ordinary input focus/keyboard props reach the read-only display.
 
 ## MD3 measurements and roles
 
-| Part                    | Measurement / token                                                                       |
-| ----------------------- | ----------------------------------------------------------------------------------------- |
-| Outlined field          | 56px default height, 1px resting / 2px focus outline, 4px corners                         |
-| Floating label / input  | Body-small 12px/16px / body-large 16px/24px                                               |
-| Menu                    | Surface-container, level-2 elevation, large-increased (20px) corners, 8px padding         |
-| Option row              | 56px default minimum height, 12px vertical / 16px horizontal padding                      |
-| Icons / gaps            | 24px icons, 16px label gaps                                                               |
-| Selected option         | Secondary-container / on-secondary-container, large (16px) row corners                    |
-| Unselected text / icons | On-surface / on-surface-variant                                                           |
-| Active option           | On-surface focus layer, 2px primary outline; on-secondary-container outline when selected |
-| Width                   | Matches the field, constrained to viewport width minus 16px                               |
+| Part                    | Measurement / token                                                                                          |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Outlined field          | 56px default height, 1px resting / 2px focus outline, 4px corners                                            |
+| Floating label / input  | Body-small 12px/16px / body-large 16px/24px                                                                  |
+| Menu                    | Surface-container-low or tertiary-container, level-2 elevation, large (16px) corners, 2px vertical padding   |
+| Option row              | 48px default minimum height, 12px padding, 4px horizontal inset; 4px inner / 12px outer corners              |
+| Icons / gaps            | 20px icons, 8px label gaps                                                                                   |
+| Selected option         | Standard: tertiary-container / on-tertiary-container; vibrant: tertiary / on-tertiary; medium (12px) corners |
+| Unselected text / icons | Standard: on-surface / on-surface-variant; vibrant: on-tertiary-container                                    |
+| Active option           | Scheme-specific focus layer, 3px outline; selected-content outline when selected                             |
+| Width                   | Matches the field, constrained to viewport width minus 16px                                                  |
 
-Density follows the shared field/menu presets (48px/56px/64px). Larger text grows
+The field retains 48px/56px/64px density presets. Rows are 48px at compact/default
+density and 56px at large density, preserving the minimum target. Larger text grows
 fields and rows; long option labels wrap. The read-only display retains the full
 selected text even in narrow layouts. Forced
-colors preserve selection and focus, and reduced motion removes introduced transitions.
+colors preserve selection and focus. Shared menu motion fades/slides the popup
+and smoothly transitions option colors, state layers and corners. Reduced motion
+retains fades/color feedback but removes the slide, corner interpolation and arrow rotation.
+Options without an existing icon expand/collapse the checkmark's 20px slot and
+8px spacing on the fast spatial spring. Existing icons keep their fixed-width
+slot when replaced by a checkmark; reduced motion makes slot changes immediate.
+Option presses use the shared bounded ripple without moving focus off the
+combobox. Reduced motion uses static press feedback.
 
-Container and row radius tokens follow the larger selection-menu reference rather
-than the command menu's extra-small corners. State layers retain the on-surface role
-instead of inheriting selected text color; selected focus rings use
-on-secondary-container so medium/high contrast palettes keep a discernible ring.
+The popup shares the [vertical-menu styling](menus.md#styling-and-references)
+with command menus, without sharing their interaction or grouping APIs.
+State layers use on-surface to preserve text contrast across both schemes;
+selected focus rings use the selected foreground so medium/high contrast
+palettes keep a discernible ring.
 Project fonts, beveled corner treatment and the outlined field's existing shape are retained.
 
 ## References
 
-- [Official MD3 menus](https://m3.material.io/components/menus/overview)
-- [Google menu selection tokens](https://github.com/material-components/material-web/blob/main/tokens/versions/v0_192/_md-comp-menu.scss)
+- [Official MD3 vertical menus](https://m3.material.io/components/menus/specs)
+- [Vertical-menu measurements and color mappings](menus.md#styling-and-references)
 - [WAI-ARIA combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/)
 - [WAI-ARIA listbox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/listbox/)
 - [Text-field measurements and color roles](text-fields.md)

@@ -16,42 +16,40 @@
     inline-size: var(--popover-anchor-width, 280px);
     min-inline-size: 0;
     max-inline-size: calc(100vw - 16px);
-    padding: 8px;
-    border-radius: var(--md-sys-shape-large-increased);
-  }
-
-  &__option {
-    border-radius: var(--md-sys-shape-large);
-
-    &::before {
-      background: var(--md-sys-color-on-surface);
-    }
-
-    &[aria-selected="true"] {
-      background: var(--md-sys-color-secondary-container);
-      color: var(--md-sys-color-on-secondary-container);
-
-      .menu-item__icon {
-        color: inherit;
-      }
-
-      &[data-active="true"]:not(:disabled) {
-        outline-color: var(--md-sys-color-on-secondary-container);
-      }
-    }
-
-    &[data-active="true"]:not(:disabled) {
-      --menu-item-state-opacity: var(--md-sys-state-focus-state-layer-opacity);
-
-      outline: 2px solid var(--md-sys-color-primary);
-      outline-offset: -2px;
-    }
   }
 
   &__empty {
     padding: 16px;
     font: var(--md-sys-typescale-body-large);
     letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
+  }
+
+  &__icon {
+    &--checkmark {
+      inline-size: 0;
+      /* Cancel the row gap while the checkmark slot is collapsed. */
+      margin-inline-end: -8px;
+      overflow: clip;
+
+      > .md-symbol {
+        flex: none;
+      }
+
+      .select-menu__option[aria-selected="true"] & {
+        inline-size: 20px;
+        margin-inline-end: 0;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition:
+          color var(--md-sys-motion-spring-fast-effects-duration)
+            var(--md-sys-motion-spring-fast-effects),
+          inline-size var(--md-sys-motion-spring-fast-spatial-duration)
+            var(--md-sys-motion-spring-fast-spatial),
+          margin-inline-end var(--md-sys-motion-spring-fast-spatial-duration)
+            var(--md-sys-motion-spring-fast-spatial);
+      }
+    }
   }
 
   &__expand .icon-button__icon {
@@ -69,26 +67,6 @@
   @media (prefers-reduced-motion: reduce) {
     &__expand .icon-button__icon {
       transition: none;
-    }
-  }
-
-  @media (forced-colors: active) {
-    &__option::before {
-      display: none;
-    }
-
-    &__option[aria-selected="true"] {
-      background: Highlight;
-      color: HighlightText;
-      forced-color-adjust: none;
-
-      &[data-active="true"]:not(:disabled) {
-        outline-color: HighlightText;
-      }
-    }
-
-    &__option[data-active="true"]:not(:disabled) {
-      outline-color: CanvasText;
     }
   }
 }

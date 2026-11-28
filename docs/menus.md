@@ -12,6 +12,7 @@ import {
   InternalLinkMenuItem,
   Menu,
   MenuDivider,
+  MenuGroup,
   MenuItem,
 } from "#/shared/components/menu";
 import { MdSymbol } from "#/shared/components/symbol";
@@ -29,6 +30,7 @@ import { MdSymbol } from "#/shared/components/symbol";
 
 <Menu
   align="end"
+  color="vibrant"
   trigger={(props) => (
     <IconButton
       {...props}
@@ -52,6 +54,38 @@ prevented. Don't use a link as the trigger or replace the supplied ref.
 positioning flips the menu at viewport edges; a measured, fixed-position fallback
 keeps it tethered when anchor positioning is unavailable, including on scrolling
 and resizing. `dir` and the trigger's inherited direction should agree.
+
+## Colors and grouping
+
+Both `Menu` and [SelectMenu](select-menus.md) accept
+`color="standard"` (default) or `color="vibrant"`. Standard menus use
+surface-container-low with on-surface text and on-surface-variant icons.
+Vibrant menus use tertiary-container with on-tertiary-container content.
+The color changes the popup, not its trigger or the select's outlined field.
+
+Use `MenuDivider` for a line within a continuous surface. For separate surfaces
+with a 2px gap, put every action inside a `MenuGroup`. Groups share one menu's
+keyboard sequence; they aren't separate focusgroups or submenus.
+Groups accept an optional visible `label`, or native `aria-label` /
+`aria-labelledby` when no visible label is needed. Don't mix grouped and
+unwrapped actions in the same menu.
+
+```tsx
+<Menu color="vibrant" trigger={(props) => <Button {...props}>Actions</Button>}>
+  <MenuGroup aria-label="Clipboard">
+    <MenuItem onClick={copy}>Copy</MenuItem>
+    <MenuItem disabled>Paste</MenuItem>
+  </MenuGroup>
+  <MenuGroup label="Manage">
+    <MenuItem onClick={rename}>Rename</MenuItem>
+    <MenuDivider />
+    <MenuItem onClick={remove}>Delete</MenuItem>
+  </MenuGroup>
+</Menu>
+```
+
+Grouping is exclusive to command menus. `SelectMenu` deliberately keeps its
+options in one continuous list, without gap groups or dividers.
 
 ## Interaction
 
@@ -97,33 +131,61 @@ instead of button props; internal links also accept the router's typed route pro
 ## Styling and references
 
 Shared CSS loads through the application stylesheet, not a side-effect JavaScript
-import. Measurements and colors follow Google's Material Web menu and menu-item
-token mappings:
+import. Measurements and colors follow MD3 Expressive's vertical-menu
+specification and AndroidX's segmented/standard/vibrant menu tokens:
 
-| Part               | Measurement or system token                                       |
-| ------------------ | ----------------------------------------------------------------- |
-| Surface            | `surface-container`, level-2 elevation, extra-small (4px) corners |
-| Surface spacing    | 8px above/below; 112-280px width, constrained to the viewport     |
-| One-line row       | 56px default height, 12px vertical and 16px horizontal padding    |
-| Leading slot       | 24px icon, 16px content gap                                       |
-| Label              | Body-large (16px/24px), `on-surface`                              |
-| Icon and shortcut  | `on-surface-variant`; shortcut uses label-small                   |
-| Disabled item      | 30% whole-item opacity, matching Material Web's menu-item token   |
-| Divider            | 1px `outline-variant`, 8px vertical spacing                       |
-| Interaction layers | Shared hover/focus/pressed state-opacity tokens over `on-surface` |
+| Part               | Measurement or system token                                                                    |
+| ------------------ | ---------------------------------------------------------------------------------------------- |
+| Surface            | `surface-container-low` or `tertiary-container`, level-2 elevation, large (16px) outer corners |
+| Surface spacing    | 2px above/below; 112-280px width, constrained to the viewport                                  |
+| One-line row       | 48px default height, 12px padding, 4px horizontal inset                                        |
+| Row shapes         | Medium (12px) outer corners on first/last rows, extra-small (4px) inner corners                |
+| Leading slot       | 20px icon, 8px content gap                                                                     |
+| Label              | Body-large (16px/24px), `on-surface`                                                           |
+| Icon and shortcut  | `on-surface-variant` or `on-tertiary-container`; shortcut uses label-small                     |
+| Disabled content   | 38% content opacity                                                                            |
+| Divider            | 1px `outline-variant`, 2px vertical / 12px horizontal spacing                                  |
+| Groups             | 2px gap; large (16px) outer / small (8px) inner container corners                              |
+| Group label        | 32px minimum height, body-large, 12px horizontal padding                                       |
+| Interaction layers | Shared hover/focus/pressed opacities over `on-surface`                                         |
 
-Compact density reduces the row to 48px; large density increases it to 64px.
+Rows preserve the project's 48px minimum target: compact/default density are
+48px, and large density increases them to 56px. Larger text grows rows naturally.
 Keyboard focus is visibly outlined, forced colors retain
-borders and disabled states, and reduced motion removes the opacity transition.
+borders and disabled states.
+Command items use `:focus-visible`: pointer clicks don't show keyboard outlines.
+Locally owned input modality also clears outlines when a pointer press follows
+keyboard navigation, even if the browser retains `:focus-visible`.
+Forced colors omit decorative state layers and ripples.
+Command and link items use the shared bounded ripple for press feedback.
+The ripple uses the menu's on-surface state color and replaces the ordinary
+state layer while active, avoiding stacked overlays. Reduced motion uses a
+static pressed fill instead of the expanding wave.
+Menu items opt into `useRipple`'s `releaseOnBlur`: restoring trigger focus
+releases the wave instead of canceling it, so press feedback survives the exit.
 
-This is a single-surface MD3 command menu, not the segmented Expressive selection
-menu shown in some upstream examples.
+Item backgrounds, text, icons and state-layer opacity transition on the fast
+effects spring. Corner changes use the fast spatial spring. Opening and closing
+use a 150ms fast-effects fade with a subtle 4px slide; discrete `display` and
+`overlay` transitions retain the top layer during exit, while content becomes
+inert immediately. Reduced motion removes the slide and corner interpolation,
+but retains a shorter 100ms fade and color feedback. The polyfill uses the fade without
+the slide so transforms don't create a containing block for fallback positioning.
+Browsers without discrete top-layer exit support dismiss immediately rather
+than delaying native light-dismiss, invocation or focus restoration.
+
+Gapped groups have their own backgrounds and level-2 shadows. A 4px transparent
+outer gutter leaves room for those shadows inside the viewport-bounded scroll surface.
+Vibrant focus rings use on-tertiary-container, rather than the common secondary
+focus token, to retain contrast against tertiary-container across all palettes.
+Vibrant state layers deliberately use on-surface instead of on-tertiary-container:
+the latter's focus overlay drops normal text below 4.5:1 in the medium light palette.
 Project fonts and beveled corners are retained rather than replacing them with
 Material's default font and rounded geometry.
 
-- [Official MD3 menus](https://m3.material.io/components/menus/overview)
-- [Google menu tokens](https://github.com/material-components/material-web/blob/main/tokens/versions/v0_192/_md-comp-menu.scss)
-- [Google menu-item tokens](https://github.com/material-components/material-web/blob/main/tokens/_md-comp-menu-item.scss)
-- [Google item measurements and type/color mappings](https://github.com/material-components/material-web/blob/main/tokens/versions/v0_192/_md-comp-list.scss)
+- [Official MD3 vertical-menu specifications](https://m3.material.io/components/menus/specs)
+- [AndroidX segmented menu tokens](https://github.com/androidx/androidx/blob/androidx-main/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/SegmentedMenuTokens.kt)
+- [AndroidX standard menu colors](https://github.com/androidx/androidx/blob/androidx-main/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/StandardMenuTokens.kt)
+- [AndroidX vibrant menu colors](https://github.com/androidx/androidx/blob/androidx-main/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/VibrantMenuTokens.kt)
 - [Kyra Labs menu reference](https://m3e.kyralabs.dev/components/menu/)
 - [Stylesheet loading](stylesheet-loading.md)

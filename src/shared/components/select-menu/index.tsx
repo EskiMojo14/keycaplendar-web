@@ -1,8 +1,10 @@
 import { useEffect, useEffectEvent, useId, useMemo, useRef } from "react";
-import type { KeyboardEvent, KeyboardEventHandler, ReactNode } from "react";
+import type { ComponentPropsWithRef, KeyboardEvent, KeyboardEventHandler, ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { IconButton } from "#/shared/components/icon-button";
+import type { MenuColor } from "#/shared/components/menu";
+import { useRipple } from "#/shared/components/ripple";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field";
 import type { TextFieldProps } from "#/shared/components/text-field";
@@ -22,6 +24,7 @@ export interface SelectMenuOption<TValue extends string = string> {
 interface SelectMenuAppearance<TValue extends string> extends Omit<
   TextFieldProps,
   | "value"
+  | "color"
   | "defaultValue"
   | "onChange"
   | "onInvalid"
@@ -44,6 +47,7 @@ interface SelectMenuAppearance<TValue extends string> extends Omit<
 > {
   options: ReadonlyArray<SelectMenuOption<TValue>>;
   emptyText?: string;
+  color?: MenuColor;
 }
 
 export type SelectMenuProps<TValue extends string = string> = SelectMenuAppearance<TValue> &
@@ -62,8 +66,68 @@ export type SelectMenuProps<TValue extends string = string> = SelectMenuAppearan
       }
   );
 
+interface SelectMenuOptionItemProps extends Omit<
+  ComponentPropsWithRef<"button">,
+  "children" | "role" | "tabIndex" | "type"
+> {
+  label: string;
+  icon?: ReactNode;
+  selected: boolean;
+}
+
+function SelectMenuOptionItem({
+  label,
+  icon,
+  selected,
+  disabled,
+  onBlur,
+  onKeyDown,
+  onKeyUp,
+  onPointerDown,
+  onPointerLeave,
+  ...props
+}: SelectMenuOptionItemProps) {
+  const { handlers, ripple } = useRipple<HTMLButtonElement>({
+    disabled,
+    releaseOnBlur: true,
+    onBlur,
+    onKeyDown,
+    onKeyUp,
+    onPointerDown,
+    onPointerLeave,
+  });
+  return (
+    <button
+      {...props}
+      {...handlers}
+      {...selectBem({ element: "option", extra: "menu-item" })}
+      type="button"
+      // Native option cannot supply pointer/disabled behavior outside a select.
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
+      role="option"
+      tabIndex={-1}
+      disabled={disabled}
+      aria-selected={selected}
+    >
+      {ripple}
+      <span
+        {...selectBem({
+          element: "icon",
+          modifiers: { checkmark: !icon },
+          extra: "menu-item__icon",
+        })}
+        aria-hidden="true"
+      >
+        {icon && !selected ? icon : <MdSymbol>check</MdSymbol>}
+      </span>
+      <span className="menu-item__label">{label}</span>
+    </button>
+  );
+}
+
 interface SelectState {
   open: boolean;
+  keyboardNavigation: boolean;
   activeValue: string | null;
   values: Array<string>;
   touched: boolean;
@@ -90,6 +154,7 @@ export function SelectMenu<const TValue extends string = string>(props: SelectMe
     "aria-describedby": describedBy,
     "aria-disabled": ariaDisabled,
     className,
+    color = "standard",
     defaultValue: _defaultValue,
     dir,
     disabled,
@@ -134,6 +199,7 @@ export function SelectMenu<const TValue extends string = string>(props: SelectMe
   );
   const initialState: SelectState = {
     open: false,
+    keyboardNavigation: false,
     activeValue: null,
     values: defaults,
     touched: false,
@@ -144,6 +210,9 @@ export function SelectMenu<const TValue extends string = string>(props: SelectMe
   const [state, actions] = useLocalSlice({
     initialState,
     reducers: {
+      focusVisibilityChanged(draft, action: useLocalSlice.PayloadAction<boolean>) {
+        draft.keyboardNavigation = action.payload;
+      },
       opened(draft, action: useLocalSlice.PayloadAction<string | null>) {
         draft.open = true;
         draft.typeahead = "";
@@ -152,6 +221,7 @@ export function SelectMenu<const TValue extends string = string>(props: SelectMe
       },
       closed(draft) {
         draft.open = false;
+        draft.keyboardNavigation = false;
         draft.typeahead = "";
         draft.typeaheadTime = 0;
         draft.activeValue = null;
@@ -181,6 +251,7 @@ export function SelectMenu<const TValue extends string = string>(props: SelectMe
       reset(draft, action: useLocalSlice.PayloadAction<Array<string>>) {
         draft.values = action.payload;
         draft.open = false;
+        draft.keyboardNavigation = false;
         draft.typeahead = "";
         draft.typeaheadTime = 0;
         draft.activeValue = null;
@@ -280,6 +351,10 @@ export function SelectMenu<const TValue extends string = string>(props: SelectMe
       !canInteract()
     )
       return;
+    const navigationKey =
+      ["Enter", " ", "ArrowDown", "ArrowUp", "Home", "End"].includes(event.key) ||
+      (event.key.length === 1 && !event.altKey && enabled.length > 0);
+    if (navigationKey) actions.focusVisibilityChanged(true);
     if (event.key === "Tab") {
       if (state.open) closeMenu();
       return;
@@ -454,6 +529,7 @@ export function SelectMenu<const TValue extends string = string>(props: SelectMe
       ref={rootRef}
       dir={dir}
       style={style}
+      onPointerDownCapture={() => actions.focusVisibilityChanged(false)}
       onBlur={(event) => {
         if (
           event.relatedTarget instanceof Node &&
@@ -519,7 +595,7 @@ export function SelectMenu<const TValue extends string = string>(props: SelectMe
         }
       />
       <div
-        {...selectBem({ element: "popup", extra: "menu" })}
+        {...selectBem({ element: "popup", extra: `menu menu--color-${color}` })}
         ref={popupRef}
         id={popupId}
         // The displayed field and its arrow remain part of the non-modal picker.
@@ -531,32 +607,23 @@ export function SelectMenu<const TValue extends string = string>(props: SelectMe
         aria-hidden={!state.open}
         aria-label={label}
         aria-multiselectable={multiple || undefined}
+        // Read-only inputs match :focus-visible on pointer focus too.
+        data-keyboard-navigation={state.keyboardNavigation || undefined}
         onKeyDown={navigate}
       >
         {options.map((option) => (
-          <button
-            {...selectBem({ element: "option", extra: "menu-item" })}
+          <SelectMenuOptionItem
             key={option.value}
             id={optionIds.get(option.value)}
-            type="button"
-            // Native option cannot supply pointer/disabled behavior outside a select.
-            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
-            role="option"
-            tabIndex={-1}
+            label={option.label}
+            icon={option.icon}
             disabled={option.disabled}
-            aria-selected={values.includes(option.value)}
+            selected={values.includes(option.value)}
             data-active={active?.value === option.value || undefined}
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => choose(option)}
             onFocus={() => actions.activated(option.value)}
-          >
-            {(values.includes(option.value) || option.icon) && (
-              <span className="menu-item__icon" aria-hidden="true">
-                {values.includes(option.value) ? <MdSymbol>check</MdSymbol> : option.icon}
-              </span>
-            )}
-            <span className="menu-item__label">{option.label}</span>
-          </button>
+          />
         ))}
         {!options.length && <div {...selectBem({ element: "empty" })}>{emptyText}</div>}
       </div>

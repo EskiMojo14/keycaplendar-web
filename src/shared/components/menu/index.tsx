@@ -32,10 +32,20 @@ export interface MenuTriggerProps {
   onKeyDown: KeyboardEventHandler<HTMLButtonElement>;
 }
 
-export interface MenuProps extends Omit<ComponentPropsWithRef<"div">, "children" | "role"> {
+export type MenuColor = "standard" | "vibrant";
+
+export interface MenuProps extends Omit<
+  ComponentPropsWithRef<"div">,
+  "children" | "role" | "color"
+> {
   trigger: (props: MenuTriggerProps) => ReactNode;
   children: ReactNode;
   align?: "start" | "end";
+  color?: MenuColor;
+}
+
+export interface MenuGroupProps extends Omit<ComponentPropsWithRef<"div">, "role"> {
+  label?: string;
 }
 
 interface MenuItemAppearance {
@@ -68,12 +78,15 @@ export function Menu({
   trigger,
   children,
   align = "start",
+  color = "standard",
   id: idProp,
   className,
   ref,
   onClick,
   onAuxClick,
   onKeyDown,
+  onKeyDownCapture,
+  onPointerDownCapture,
   ...props
 }: MenuProps) {
   const generatedId = useId();
@@ -85,6 +98,7 @@ export function Menu({
   const enterOnOpen = useRef<"first" | "last" | null>(null);
   const typeahead = useRef({ text: "", time: 0 });
   const [open, setOpen] = useState(false);
+  const [keyboardNavigation, setKeyboardNavigation] = useState(false);
 
   function focusBoundary(boundary: "first" | "last") {
     const menu = menuRef.current;
@@ -189,10 +203,13 @@ export function Menu({
   });
 
   const handleTriggerClick: MenuTriggerProps["onClick"] = (event) => {
-    if (!event.defaultPrevented && event.detail === 0) enterOnOpen.current ??= "first";
+    if (event.defaultPrevented) return;
+    setKeyboardNavigation(event.detail === 0);
+    if (event.detail === 0) enterOnOpen.current ??= "first";
   };
   const handleTriggerKeyDown: MenuTriggerProps["onKeyDown"] = (event) => {
     if (event.defaultPrevented) return;
+    setKeyboardNavigation(true);
     if (event.key === "Tab" && menuRef.current && isOpen(menuRef.current)) {
       enterOnOpen.current = null;
       menuRef.current.hidePopover();
@@ -319,10 +336,19 @@ export function Menu({
       {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions */}
       <div
         {...props}
-        {...menuBem({ modifiers: [align], extra: className ?? "" })}
+        {...menuBem({ modifiers: [align, `color-${color}`], extra: className ?? "" })}
         id={id}
         ref={mergeRefs(menuRef, ref)}
         popover="auto"
+        data-keyboard-navigation={keyboardNavigation}
+        onPointerDownCapture={(event) => {
+          onPointerDownCapture?.(event);
+          setKeyboardNavigation(false);
+        }}
+        onKeyDownCapture={(event) => {
+          onKeyDownCapture?.(event);
+          if (!event.defaultPrevented) setKeyboardNavigation(true);
+        }}
         onClick={handleClick}
         onAuxClick={handleAuxClick}
         onKeyDown={handleKeyDown}
@@ -381,6 +407,7 @@ export function MenuItem({
     disabled || props["aria-disabled"] === true || props["aria-disabled"] === "true";
   const { handlers, ripple } = useRipple<HTMLButtonElement>({
     disabled: isDisabled,
+    releaseOnBlur: true,
     "aria-disabled": props["aria-disabled"],
     onBlur,
     onKeyDown,
@@ -444,6 +471,7 @@ export function ExternalLinkMenuItem({
     disabled || props["aria-disabled"] === true || props["aria-disabled"] === "true";
   const { handlers, ripple } = useRipple<HTMLAnchorElement>({
     disabled: isDisabled,
+    releaseOnBlur: true,
     onBlur,
     onKeyDown,
     onKeyUp,
@@ -506,4 +534,26 @@ export function InternalLinkMenuItem<
 
 export function MenuDivider(props: ComponentPropsWithRef<"hr">) {
   return <hr {...props} {...menuBem({ element: "divider", extra: props.className ?? "" })} />;
+}
+
+export function MenuGroup({ children, className, label, ...props }: MenuGroupProps) {
+  const generatedId = useId();
+  const labelId = `${props.id ?? generatedId}-label`;
+  return (
+    <div
+      {...props}
+      {...menuBem({ element: "group", extra: className ?? "" })}
+      // Command groups share a menu focusgroup; they aren't form fieldsets.
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
+      role="group"
+      aria-labelledby={label ? labelId : props["aria-labelledby"]}
+    >
+      {label && (
+        <div {...menuBem({ element: "label" })} id={labelId}>
+          {label}
+        </div>
+      )}
+      {children}
+    </div>
+  );
 }
