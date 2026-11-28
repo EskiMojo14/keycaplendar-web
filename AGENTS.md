@@ -49,6 +49,18 @@ release. Add a tool name to select part of the graph. For example, run
   [docs/README.md](docs/README.md). Leave task-specific or provisional findings
   in `/notes`.
 
+## Environment variables
+
+- Runtime application code must access environment variables only through the
+  validated exports in [src/shared/lib/env.ts](src/shared/lib/env.ts), such as
+  `sharedEnv` or the server-only `getServerEnv()`.
+- Add new variables to the appropriate Valibot schema and parse them in
+  `src/shared/lib/env.ts`; do not read `import.meta.env` or `process.env`
+  directly elsewhere in application code. Build and tooling configuration may
+  read process environment variables when necessary.
+- Keep secrets in the server-only schema and accessor. Never expose them through
+  `sharedEnv` or a `VITE_` variable.
+
 ## Material Design references
 
 - Consult [design references](docs/design-references.md) for official MD3
