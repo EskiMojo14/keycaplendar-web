@@ -1,0 +1,287 @@
+.text-field {
+  --text-field-outline-color: var(--md-sys-color-outline);
+  --text-field-outline-width: 1px;
+  --text-field-label-color: var(--md-sys-color-on-surface-variant);
+  --text-field-input-color: var(--md-sys-color-on-surface);
+  --text-field-placeholder-color: var(--md-sys-color-on-surface-variant);
+  --text-field-leading-color: var(--md-sys-color-on-surface-variant);
+  --text-field-trailing-color: var(--md-sys-color-on-surface-variant);
+  --text-field-supporting-color: var(--md-sys-color-on-surface-variant);
+  --text-field-caret-color: var(--md-sys-color-primary);
+  --text-field-start-space: 16px;
+  --text-field-end-space: 16px;
+  --text-field-label-start: 16px;
+  --text-field-label-end: 16px;
+  --text-field-cursor: text;
+
+  display: inline-flex;
+  flex-direction: column;
+  inline-size: 280px;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding-block-start: 0.5lh;
+  font: var(--md-sys-typescale-body-small);
+  letter-spacing: var(--md-sys-typescale-body-small-letter-spacing);
+  vertical-align: top;
+
+  &--with-leading-icon {
+    --text-field-start-space: 12px;
+    --text-field-label-start: 52px;
+  }
+
+  &--with-trailing-icon {
+    --text-field-end-space: 12px;
+    --text-field-label-end: 52px;
+  }
+
+  @media (hover: hover) {
+    &:where(:hover:has(.text-field__input:not(:disabled, [aria-disabled="true"]))) {
+      --text-field-outline-color: var(--md-sys-color-on-surface);
+      --text-field-label-color: var(--md-sys-color-on-surface);
+    }
+  }
+
+  &:where(
+    :has(.text-field__input:is(:focus, :focus-visible):not(:disabled, [aria-disabled="true"]))
+  ) {
+    --text-field-outline-color: var(--md-sys-color-primary);
+    --text-field-outline-width: 2px;
+    --text-field-label-color: var(--md-sys-color-primary);
+  }
+
+  /* Equal state specificity lets disabled override error, focus and hover. */
+  &:where(:has(.text-field__input:is(:user-invalid, [aria-invalid]:not([aria-invalid="false"])))) {
+    --text-field-outline-color: var(--md-sys-color-error);
+    --text-field-label-color: var(--md-sys-color-error);
+    --text-field-trailing-color: var(--md-sys-color-error);
+    --text-field-supporting-color: var(--md-sys-color-error);
+    --text-field-caret-color: var(--md-sys-color-error);
+
+    @media (hover: hover) {
+      &:where(
+        :hover:not(:has(.text-field__input:focus)):has(
+            .text-field__input:not(:disabled, [aria-disabled="true"])
+          )
+      ) {
+        --text-field-outline-color: var(--md-sys-color-on-error-container);
+        --text-field-label-color: var(--md-sys-color-on-error-container);
+        --text-field-trailing-color: var(--md-sys-color-on-error-container);
+      }
+    }
+  }
+
+  &:where(:has(.text-field__input:is(:disabled, [aria-disabled="true"]))) {
+    --text-field-outline-color: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
+    --text-field-outline-width: 1px;
+    --text-field-label-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+    --text-field-input-color: var(--text-field-label-color);
+    --text-field-placeholder-color: var(--text-field-label-color);
+    --text-field-leading-color: var(--text-field-label-color);
+    --text-field-trailing-color: var(--text-field-label-color);
+    --text-field-supporting-color: var(--text-field-label-color);
+    --text-field-cursor: not-allowed;
+  }
+
+  &:where(:has(.text-field__input[aria-disabled="true"]:focus-visible)) .text-field__outline {
+    outline: 2px solid var(--md-sys-color-primary);
+    outline-offset: 2px;
+  }
+
+  &--with-placeholder,
+  &:has(.text-field__input:is(:focus, :not(:placeholder-shown), :autofill)) {
+    .text-field__label-text {
+      inset-block-start: 0;
+      inset-inline-start: 16px;
+      max-inline-size: calc(100% - 32px);
+      font: var(--md-sys-typescale-body-small);
+      letter-spacing: var(--md-sys-typescale-body-small-letter-spacing);
+    }
+
+    .text-field__notch {
+      max-inline-size: 100%;
+    }
+  }
+
+  &:has(.text-field__trailing > .icon-button) {
+    --text-field-end-space: 0px;
+
+    .text-field__trailing {
+      margin-inline-start: -12px;
+    }
+  }
+
+  .text-field__trailing > .icon-button--color-standard {
+    color: inherit;
+  }
+
+  &__container {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-inline-size: 0;
+    padding-inline: var(--text-field-start-space) var(--text-field-end-space);
+    cursor: var(--text-field-cursor);
+  }
+
+  &__label {
+    position: absolute;
+    inset: 0;
+    cursor: inherit;
+  }
+
+  &__label-text {
+    position: absolute;
+    z-index: 2;
+    inset-block-start: 50%;
+    inset-inline-start: var(--text-field-label-start);
+    max-inline-size: calc(100% - var(--text-field-label-start) - var(--text-field-label-end));
+    translate: 0 -50%;
+    overflow: hidden;
+    color: var(--text-field-label-color);
+    font: var(--md-sys-typescale-body-large);
+    letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    transition:
+      inset-block-start var(--md-sys-motion-spring-fast-spatial-duration)
+        var(--md-sys-motion-spring-fast-spatial),
+      inset-inline-start var(--md-sys-motion-spring-fast-spatial-duration)
+        var(--md-sys-motion-spring-fast-spatial),
+      font-size var(--md-sys-motion-spring-fast-spatial-duration)
+        var(--md-sys-motion-spring-fast-spatial),
+      line-height var(--md-sys-motion-spring-fast-spatial-duration)
+        var(--md-sys-motion-spring-fast-spatial),
+      letter-spacing var(--md-sys-motion-spring-fast-spatial-duration)
+        var(--md-sys-motion-spring-fast-spatial),
+      color var(--md-sys-motion-spring-fast-effects-duration)
+        var(--md-sys-motion-spring-fast-effects);
+  }
+
+  &__input {
+    position: relative;
+    z-index: 1;
+    flex: 1 1 0;
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: max(48px, calc(56px + var(--md-density-px)));
+    padding: max(12px, calc(16px + var(--md-density-px) / 2)) 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--text-field-input-color);
+    caret-color: var(--text-field-caret-color);
+    font: var(--md-sys-typescale-body-large);
+    letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
+    cursor: inherit;
+    appearance: none;
+
+    &::placeholder {
+      opacity: 1;
+      color: var(--text-field-placeholder-color);
+    }
+
+    &::selection {
+      background: color-mix(in srgb, var(--md-sys-color-primary) 40%, transparent);
+    }
+  }
+
+  &__leading,
+  &__trailing {
+    --icon-size: 24;
+
+    position: relative;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    color: var(--text-field-leading-color);
+  }
+
+  &__leading {
+    pointer-events: none;
+  }
+
+  &__trailing {
+    color: var(--text-field-trailing-color);
+
+    > .icon-button {
+      --icon-button-default-space: 12px;
+
+      inline-size: 48px;
+    }
+  }
+
+  &__outline {
+    position: absolute;
+    inset-block: -0.5lh 0;
+    inset-inline: 0;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0 calc(12px - var(--text-field-outline-width));
+    border: var(--text-field-outline-width) solid var(--text-field-outline-color);
+    border-radius: var(--md-sys-shape-extra-small);
+    pointer-events: none;
+    transition: border-color var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects);
+  }
+
+  &__notch {
+    display: block;
+    max-inline-size: 0;
+    block-size: 1lh;
+    padding: 0;
+    overflow: hidden;
+    visibility: hidden;
+    white-space: nowrap;
+
+    > span {
+      display: inline-block;
+      padding-inline: 4px;
+    }
+  }
+
+  &__supporting {
+    padding-inline: 16px;
+    color: var(--text-field-supporting-color);
+    overflow-wrap: anywhere;
+
+    &:has(> .text-field__supporting-text:not(:empty)) {
+      padding-block-start: 4px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__label-text,
+    &__outline {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    --text-field-outline-color: CanvasText;
+    --text-field-label-color: CanvasText;
+    --text-field-input-color: CanvasText;
+    --text-field-placeholder-color: CanvasText;
+    --text-field-leading-color: CanvasText;
+    --text-field-trailing-color: CanvasText;
+    --text-field-supporting-color: CanvasText;
+
+    &:has(.text-field__input:focus-visible) .text-field__outline {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
+
+    &:where(:has(.text-field__input:is(:disabled, [aria-disabled="true"]))) {
+      --text-field-outline-color: GrayText;
+      --text-field-label-color: GrayText;
+      --text-field-input-color: GrayText;
+      --text-field-placeholder-color: GrayText;
+      --text-field-leading-color: GrayText;
+      --text-field-trailing-color: GrayText;
+      --text-field-supporting-color: GrayText;
+    }
+  }
+}

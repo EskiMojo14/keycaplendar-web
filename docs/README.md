@@ -33,6 +33,8 @@ verified project decisions.
   caller-controlled selection, width/shape motion, and keyboard navigation.
 - [Split buttons](split-buttons.md): Independent primary/menu actions, MD3
   sizes and colors, optical centering, open-state motion and keyboard access.
+- [Text fields](text-fields.md): Outlined MD3 inputs, floating/notched labels,
+  supporting/error text, native form behavior and accessible icon actions.
 - [Chips](chips.md): Separate MD3 chip families, controlled selection, removal
   actions, native links, keyboard access, hit-target spacing, and API migration.
 - [Cards](cards.md): MD3 surface variants, composable content, native whole-card
