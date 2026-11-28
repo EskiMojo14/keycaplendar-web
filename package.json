@@ -76,6 +76,7 @@
     "postcss-value-parser": "^4.2.0",
     "remark-gfm": "^4.0.1",
     "storybook": "10.6.9",
+    "supabase": "3.4.0",
     "tsrs": "7.1.0-beta.tsrs5",
     "typescript": "^7.0.2",
     "vite": "catalog:",

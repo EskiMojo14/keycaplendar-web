@@ -11,6 +11,42 @@ pnpm dev
 
 The development server runs on port 3000.
 
+## Local Supabase
+
+The Supabase CLI is pinned as a project dev dependency. Start Docker, then run
+the local Supabase stack:
+
+```bash
+pnpm exec supabase start
+pnpm exec supabase status
+```
+
+The first start downloads the local service images. Copy the local API URL and
+publishable key shown by `supabase status` into an ignored `.env.local`, using
+[.env.example](.env.example) as a template. These values are for local
+development and are separate from the environment variables configured for
+hosted deployments. Open the local Supabase Studio at
+<http://127.0.0.1:54323>.
+
+Stop the local services when you're done:
+
+```bash
+pnpm exec supabase stop
+```
+
+Schema changes should be tracked as migrations. Create migration files with
+`pnpm exec supabase migration new <name>`, then verify the local database with
+`pnpm exec supabase db reset`. Reset recreates the local database from its
+migrations and seed file. The repository currently has no application
+migrations, so the local database does not yet include application tables. If
+the hosted project already has a schema to bring in, establish its migration
+baseline separately; pulling it requires linking the hosted project and can
+record migration metadata remotely.
+
+The Supabase secret key is only needed for server-side privileged operations.
+Keep it in the server runtime environment, never expose it with a `VITE_`
+prefix, and never commit it.
+
 ## Validation
 
 Run the project tests and checks before handing off changes:
