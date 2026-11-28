@@ -1,10 +1,13 @@
 import { createServerClient, createBrowserClient } from "@supabase/ssr";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
-import { createIsomorphicFn, createServerOnlyFn } from "@tanstack/react-start";
+import { createIsomorphicFn, createServerOnlyFn, createMiddleware } from "@tanstack/react-start";
 import { getCookies, setCookie, setResponseHeader } from "@tanstack/react-start/server";
 
 import { sharedEnv, getServerEnv } from "./env";
 
+/**
+ * Creates an isomorphic Supabase client that works both on the server and in the browser.
+ */
 export const createClient = createIsomorphicFn()
   .client(() =>
     createBrowserClient(sharedEnv.VITE_SUPABASE_URL, sharedEnv.VITE_SUPABASE_PUBLISHABLE_KEY),
@@ -27,6 +30,17 @@ export const createClient = createIsomorphicFn()
     }),
   );
 
+export const withSupabase = createMiddleware().server(({ next }) =>
+  next({
+    context: {
+      supabase: createClient(),
+    },
+  }),
+);
+
+/**
+ * Creates a Supabase admin client that should only be used on the server.
+ */
 export const createAdminClient = createServerOnlyFn(() => {
   const serverEnv = getServerEnv();
   return createSupabaseClient(sharedEnv.VITE_SUPABASE_URL, serverEnv.SUPABASE_SECRET_KEY, {
@@ -37,3 +51,11 @@ export const createAdminClient = createServerOnlyFn(() => {
     },
   });
 });
+
+export const withSupabaseAdmin = createMiddleware().server(({ next }) =>
+  next({
+    context: {
+      supabaseAdmin: createAdminClient(),
+    },
+  }),
+);
