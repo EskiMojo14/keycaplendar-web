@@ -310,8 +310,8 @@ export function AutocompleteField<const TValue extends string = string>(
     const popup = popupRef.current;
     if (!popup || !canInteract()) return;
     if (!isPopoverOpen(popup)) popup.showPopover();
-    const anchor = rootRef.current;
-    if (anchor) positionPopover(popup, anchor);
+    const fieldContainer = rootRef.current?.querySelector<HTMLElement>(".text-field__container");
+    if (fieldContainer) positionPopover(popup, fieldContainer);
   }
 
   function openMenu(last = false) {
@@ -451,12 +451,13 @@ export function AutocompleteField<const TValue extends string = string>(
 
   useEffect(() => {
     const popup = popupRef.current;
-    const anchor = rootRef.current;
-    if (!popup || !anchor) return undefined;
+    // Supporting text is outside this container, so the popup aligns with the outline.
+    const fieldContainer = rootRef.current?.querySelector<HTMLElement>(".text-field__container");
+    if (!popup || !fieldContainer) return undefined;
     const anchorName = `--autocomplete-field-${generatedId.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
-    anchor.style.anchorName = anchorName;
+    fieldContainer.style.anchorName = anchorName;
     popup.style.positionAnchor = anchorName;
-    const position = () => positionPopover(popup, anchor);
+    const position = () => positionPopover(popup, fieldContainer);
     const beforeToggle = (event: ToggleEvent) => {
       popup.inert = event.newState === "closed";
       // Outside pointer dismissal precedes blur; keep its draft until blur finalizes it.
@@ -481,7 +482,7 @@ export function AutocompleteField<const TValue extends string = string>(
       }
     };
     const observer = new ResizeObserver(position);
-    observer.observe(anchor);
+    observer.observe(fieldContainer);
     observer.observe(popup);
     popup.inert = !isPopoverOpen(popup);
     popup.addEventListener("beforetoggle", beforeToggle);
@@ -493,7 +494,7 @@ export function AutocompleteField<const TValue extends string = string>(
     window.addEventListener("resize", position);
     return () => {
       observer.disconnect();
-      anchor.style.removeProperty("anchor-name");
+      fieldContainer.style.removeProperty("anchor-name");
       popup.removeEventListener("beforetoggle", beforeToggle);
       popup.removeEventListener("toggle", position);
       document.removeEventListener("focusin", outsideInteraction);

@@ -21,8 +21,8 @@ export function positionPopover(
   if (left < 8 || left + popup.width > window.innerWidth - 8) {
     left = endAligned ? target.left : target.right - popup.width;
   }
-  let top = target.bottom + 4;
-  if (top + popup.height > window.innerHeight - 8) top = target.top - popup.height - 4;
+  let top = target.bottom;
+  if (top + popup.height > window.innerHeight - 8) top = target.top - popup.height;
   popover.style.setProperty(
     "--menu-left",
     `${Math.max(8, Math.min(left, window.innerWidth - popup.width - 8))}px`,

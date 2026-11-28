@@ -53,7 +53,8 @@ prevented. Don't use a link as the trigger or replace the supplied ref.
 `align` selects logical start/end alignment below the trigger. Native CSS anchor
 positioning flips the menu at viewport edges; a measured, fixed-position fallback
 keeps it tethered when anchor positioning is unavailable, including on scrolling
-and resizing. `dir` and the trigger's inherited direction should agree.
+and resizing. The surface meets the trigger edge without a gap.
+`dir` and the trigger's inherited direction should agree.
 
 ## Colors and grouping
 

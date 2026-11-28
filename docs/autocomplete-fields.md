@@ -148,7 +148,8 @@ The top-layer surface uses a **manual native popover**. Outside pointer/focus
 interactions and Escape dismiss it. The field and its arrow are one invoker area
 even though they sit outside the top-layer surface.
 Shared [browser initialization](browser-polyfills.md) supplies the popover fallback.
-The surface anchors below the complete field, keeping supporting text visible.
+The surface anchors to the outlined input, so supporting text does not add a gap
+between the field and the suggestion list.
 CSS anchors handle placement; the shared popover geometry helper supplies
 viewport clamping and RTL placement when anchor positioning is unavailable.
 

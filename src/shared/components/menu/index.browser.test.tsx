@@ -38,7 +38,10 @@ test("trailing icons remain decorative on command and link items", async () => {
   await userEvent.keyboard("{ArrowDown}");
   const command = page.getByRole("menuitem", { name: "Refresh", exact: true });
   const link = page.getByRole("menuitem", { name: "Help", exact: true });
+  const popup = page.getByRole("menu", { name: "Actions" }).element().parentElement;
+  if (!popup) throw new Error("Missing command menu surface.");
   await expect.element(command).toHaveFocus();
+  expect(getComputedStyle(popup).marginBlockStart).toBe("0px");
   await expect.element(page.getByText("refresh", { exact: true })).toBeVisible();
   expect(command.element().textContent).toContain("Ctrl+R");
   await expect.element(page.getByText("open_in_new", { exact: true })).toBeVisible();
@@ -172,13 +175,13 @@ test("the positioning fallback stays attached to its button while scrolling", as
     .poll(
       () => popup.getBoundingClientRect().top - trigger.element().getBoundingClientRect().bottom,
     )
-    .toBeCloseTo(4);
+    .toBeCloseTo(0);
   page.getByRole("region", { name: "Scroll area" }).element().scrollTop = 100;
   await expect
     .poll(
       () => popup.getBoundingClientRect().top - trigger.element().getBoundingClientRect().bottom,
     )
-    .toBeCloseTo(4);
+    .toBeCloseTo(0);
   await expect.element(page.getByRole("menuitem", { name: "Copy" })).toBeVisible();
 });
 
