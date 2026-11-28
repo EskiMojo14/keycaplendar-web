@@ -92,6 +92,20 @@
       "skillPath": "sql-like-corbin/SKILL.md",
       "computedHash": "afb37c5d4b2de8c47609067f50a21b3e9c857a8bb8e02d9c3831174dcd8f60c0"
     },
+    "supabase": {
+      "source": "supabase/agent-skills",
+      "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+      "sourceType": "github",
+      "skillPath": "skills/supabase/SKILL.md",
+      "computedHash": "2fbff32fd63b7d31585cacf0ed43e5bf8d05dd20d6c0c751d256cb967a00eec1"
+    },
+    "supabase-postgres-best-practices": {
+      "source": "supabase/agent-skills",
+      "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+      "sourceType": "github",
+      "skillPath": "skills/supabase-postgres-best-practices/SKILL.md",
+      "computedHash": "3eb972c2d7c818e544e35cc33ea8d7147d4d78ae08142ef40037b0fbac7a2505"
+    },
     "test-like-corbin": {
       "source": "crutchcorn/skills",
       "commit": "d11b90e3d8bcb84d14415d24f55bdb223c2a3924",
