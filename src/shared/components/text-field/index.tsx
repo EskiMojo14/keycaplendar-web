@@ -44,7 +44,9 @@ export function TextField({
   const message = error || supportingText;
   const description = [describedBy, message ? supportingId : undefined].filter(Boolean).join(" ");
   const blocked = disabled || ariaDisabled === true || ariaDisabled === "true";
-  const notchLabel = required ? `${label} *` : label;
+  const visiblyRequired =
+    required || inputProps["aria-required"] === true || inputProps["aria-required"] === "true";
+  const notchLabel = visiblyRequired ? `${label} *` : label;
 
   return (
     <div
@@ -63,7 +65,7 @@ export function TextField({
         <label {...fieldBem({ element: "label" })} htmlFor={id}>
           <span {...fieldBem({ element: "label-text" })}>
             {label}
-            {required && <span aria-hidden="true"> *</span>}
+            {visiblyRequired && <span aria-hidden="true"> *</span>}
           </span>
         </label>
         {leadingIcon && (

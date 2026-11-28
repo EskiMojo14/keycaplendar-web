@@ -1,0 +1,94 @@
+.select-menu {
+  inline-size: 280px;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+
+  > .text-field {
+    inline-size: 100%;
+  }
+
+  .text-field__input:not(:disabled, [aria-disabled="true"]) {
+    cursor: pointer;
+    caret-color: transparent;
+  }
+
+  &__popup {
+    inline-size: var(--popover-anchor-width, 280px);
+    min-inline-size: 0;
+    max-inline-size: calc(100vw - 16px);
+    padding: 8px;
+    border-radius: var(--md-sys-shape-large-increased);
+  }
+
+  &__option {
+    border-radius: var(--md-sys-shape-large);
+
+    &::before {
+      background: var(--md-sys-color-on-surface);
+    }
+
+    &[aria-selected="true"] {
+      background: var(--md-sys-color-secondary-container);
+      color: var(--md-sys-color-on-secondary-container);
+
+      .menu-item__icon {
+        color: inherit;
+      }
+
+      &[data-active="true"]:not(:disabled) {
+        outline-color: var(--md-sys-color-on-secondary-container);
+      }
+    }
+
+    &[data-active="true"]:not(:disabled) {
+      --menu-item-state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+
+      outline: 2px solid var(--md-sys-color-primary);
+      outline-offset: -2px;
+    }
+  }
+
+  &__empty {
+    padding: 16px;
+    font: var(--md-sys-typescale-body-large);
+    letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
+  }
+
+  &__expand .icon-button__icon {
+    inline-size: 24px;
+    block-size: 24px;
+    overflow: clip;
+    transition: rotate var(--md-sys-motion-spring-fast-spatial-duration)
+      var(--md-sys-motion-spring-fast-spatial);
+  }
+
+  &__expand[aria-expanded="true"] .icon-button__icon {
+    rotate: 180deg;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__expand .icon-button__icon {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    &__option::before {
+      display: none;
+    }
+
+    &__option[aria-selected="true"] {
+      background: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+
+      &[data-active="true"]:not(:disabled) {
+        outline-color: HighlightText;
+      }
+    }
+
+    &__option[data-active="true"]:not(:disabled) {
+      outline-color: CanvasText;
+    }
+  }
+}

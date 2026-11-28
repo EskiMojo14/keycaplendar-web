@@ -12,6 +12,7 @@ import BEMHelper from "react-bem-helper";
 
 import { useRipple } from "#/shared/components/ripple";
 import { mergeRefs } from "#/shared/lib/merge-refs";
+import { isPopoverOpen as isOpen, positionPopover } from "#/shared/lib/popover";
 
 const menuBem = BEMHelper("menu");
 const itemBem = BEMHelper("menu-item");
@@ -52,13 +53,6 @@ export interface ExternalLinkMenuItemProps
 }
 
 type MenuActionElement = HTMLButtonElement | HTMLAnchorElement;
-
-function isOpen(menu: HTMLElement) {
-  return (
-    menu.classList.contains(":popover-open") ||
-    (CSS.supports("selector(:popover-open)") && menu.matches(":popover-open"))
-  );
-}
 
 function enabledItems(menu: HTMLElement) {
   const items = menu.querySelectorAll<MenuActionElement>(
@@ -110,24 +104,7 @@ export function Menu({
     }
 
     function positionFallback() {
-      if (!menu || !button || !isOpen(menu) || CSS.supports("position-area: block-end")) return;
-      const anchor = button.getBoundingClientRect();
-      const popup = menu.getBoundingClientRect();
-      const endAligned = (align === "end") !== (getComputedStyle(button).direction === "rtl");
-      let left = endAligned ? anchor.right - popup.width : anchor.left;
-      if (left < 8 || left + popup.width > window.innerWidth - 8) {
-        left = endAligned ? anchor.left : anchor.right - popup.width;
-      }
-      let top = anchor.bottom + 4;
-      if (top + popup.height > window.innerHeight - 8) top = anchor.top - popup.height - 4;
-      menu.style.setProperty(
-        "--menu-left",
-        `${Math.max(8, Math.min(left, window.innerWidth - popup.width - 8))}px`,
-      );
-      menu.style.setProperty(
-        "--menu-top",
-        `${Math.max(8, Math.min(top, window.innerHeight - popup.height - 8))}px`,
-      );
+      if (menu && button) positionPopover(menu, button, align);
     }
 
     const toggle = () => {

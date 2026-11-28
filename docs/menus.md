@@ -77,6 +77,8 @@ preserve native movement while making the widget accessible. Invoker commands fa
 to `popovertarget`; [browser initialization](browser-polyfills.md) loads the
 Popover polyfill only when needed, before components mount.
 Missing source anchoring receives a per-instance named anchor.
+Menus and [select menus](select-menus.md) share geometry helpers for consistent
+RTL alignment, viewport clamping and legacy-browser positioning.
 
 Use `MenuItem` for commands, `ExternalLinkMenuItem` for native anchors,
 `InternalLinkMenuItem` for typed TanStack Router navigation, and `MenuDivider` for
