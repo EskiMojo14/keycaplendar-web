@@ -24,6 +24,7 @@ test("signed-out visitors can open sign-in from the account action", async ({
   await appBar.accountLink.click();
   await expect(page).toHaveURL((url) => signInPage.matchesUrl(url));
   await expect(signInPage.githubButton).toBeVisible();
+  await expect(signInPage.googleButton).toHaveCount(0);
 });
 
 test("an unsuccessful callback shows a retryable sign-in error", async ({ page, signInPage }) => {
