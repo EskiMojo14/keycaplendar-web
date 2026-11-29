@@ -75,6 +75,11 @@ absence of a preference, the intended defaults are system theme and contrast
 and medium density. The table alone does not implement guest storage, syncing,
 or applying preferences in the UI.
 
+The preference types and Valibot schemas in
+[`preferences.ts`](../src/shared/lib/preferences.ts) use the generated Supabase
+enums as their source of truth. The schemas validate individual non-null values,
+including values decoded from cookies; they do not supply defaults.
+
 ## Initial admin
 
 The first admin must be assigned through a trusted SQL connection after their
