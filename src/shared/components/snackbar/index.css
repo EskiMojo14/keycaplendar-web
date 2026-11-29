@@ -198,6 +198,16 @@
     --snackbar-fab-offset: calc(var(--navigation-fab-block-size, 56px) + 16px);
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    .navigation-rail-layout:has(> .navigation-rail .navigation-rail__fab[data-present]):not(
+        :has(.root-fallback)
+      )
+      .snackbar {
+      transition-duration: calc(0.5 * var(--md-sys-motion-spring-fast-spatial-duration));
+      transition-timing-function: var(--md-sys-motion-easing-standard-decelerate);
+    }
+  }
+
   .snackbar {
     --snackbar-max-block-size: calc(
       100dvh - var(--navigation-rail-block-size, 64px) - 32px - var(--snackbar-fab-offset, 0px)
@@ -210,6 +220,12 @@
     min-inline-size: 0;
     max-inline-size: none;
     margin-inline: 0;
+
+    @media (prefers-reduced-motion: no-preference) {
+      /* Clear space early and avoid spring overshoot into the fading FAB. */
+      transition: inset-block-end calc(1.5 * var(--md-sys-motion-spring-fast-spatial-duration))
+        var(--md-sys-motion-easing-standard-accelerate);
+    }
   }
 }
 

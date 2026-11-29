@@ -259,6 +259,148 @@ test.each([390, 904])("keeps the snackbar above navigation and FAB at %i px", as
     .toBeLessThan(fab.element().getBoundingClientRect().top);
 });
 
+test.each([
+  { width: 390, motion: "expressive" },
+  { width: 904, motion: "standard" },
+])(
+  "keeps clearance above a departing large FAB at $width px until its exit finishes",
+  async ({ width, motion }) => {
+    await page.viewport(width, 844);
+    onTestFinished(async () => {
+      await page.viewport(1280, 800);
+    });
+    const store = makeStore();
+    const fab = <Fab size="large" aria-label="Create plan" icon={<MdSymbol>add</MdSymbol>} />;
+    const renderLayout = (showFab: boolean) => (
+      <Provider store={store}>
+        <div data-motion={motion}>
+          <NavigationRailLayout
+            navigation={<NavigationRail aria-label="Primary" fab={showFab ? fab : null} />}
+          >
+            <SnackbarHost />
+          </NavigationRailLayout>
+        </div>
+      </Provider>
+    );
+    const { rerender } = await page.render(renderLayout(true));
+    store.dispatch(showSnackbar({ message: "Changes saved", duration: null }));
+    const close = page.getByRole("button", { name: "Dismiss notification" });
+    const navigation = page.getByRole("navigation", { name: "Primary" });
+    const button = page.getByRole("button", { name: "Create plan" });
+    await expect.element(close).toBeVisible();
+    await expect.element(button).toBeVisible();
+    const fabElement = button.element();
+    await Promise.all(
+      navigation
+        .element()
+        .getAnimations({ subtree: true })
+        .map((a) => a.finished),
+    );
+    const snackbar = close.element().closest("[popover]");
+    if (!snackbar) throw new Error("Expected an open snackbar.");
+    await Promise.all(snackbar.getAnimations().map((animation) => animation.finished));
+
+    await rerender(renderLayout(false));
+    const navigationAnimations = navigation.element().getAnimations({ subtree: true });
+    const animations = [...navigationAnimations, ...snackbar.getAnimations()];
+    expect(animations.length).toBeGreaterThan(0);
+    const duration = Math.max(
+      ...navigationAnimations.map((animation) => {
+        const time = animation.effect?.getComputedTiming().duration;
+        return typeof time === "number" ? time : 0;
+      }),
+    );
+    expect(duration).toBeGreaterThan(0);
+    const originalBottom = snackbar.getBoundingClientRect().bottom;
+    let halfwayBottom = originalBottom;
+    for (const animation of animations) animation.pause();
+    for (const progress of [0.1, 0.3, 0.5, 0.7, 0.9]) {
+      for (const animation of animations) {
+        animation.currentTime = duration * progress;
+      }
+      await new Promise(requestAnimationFrame);
+      await new Promise(requestAnimationFrame);
+      expect(fabElement.isConnected).toBe(true);
+      expect(
+        fabElement.getBoundingClientRect().top - snackbar.getBoundingClientRect().bottom,
+      ).toBeGreaterThanOrEqual(15);
+      if (progress === 0.5) halfwayBottom = snackbar.getBoundingClientRect().bottom;
+    }
+    expect(halfwayBottom).toBeGreaterThan(originalBottom + 1);
+
+    for (const animation of animations) animation.finish();
+    await expect.poll(() => fabElement.isConnected).toBe(false);
+    await expect
+      .poll(
+        () =>
+          navigation.element().getBoundingClientRect().top -
+          snackbar.getBoundingClientRect().bottom,
+      )
+      .toBeCloseTo(16, 0);
+  },
+);
+
+test.each([
+  { width: 390, motion: "expressive" },
+  { width: 904, motion: "standard" },
+])(
+  "moves a snackbar upward without overlapping an appearing FAB at $width px",
+  async ({ width, motion }) => {
+    await page.viewport(width, 844);
+    onTestFinished(async () => {
+      await page.viewport(1280, 800);
+    });
+    const store = makeStore();
+    const fab = <Fab size="large" aria-label="Create plan" icon={<MdSymbol>add</MdSymbol>} />;
+    const renderLayout = (showFab: boolean) => (
+      <Provider store={store}>
+        <div data-motion={motion}>
+          <NavigationRailLayout
+            navigation={<NavigationRail aria-label="Primary" fab={showFab ? fab : null} />}
+          >
+            <SnackbarHost />
+          </NavigationRailLayout>
+        </div>
+      </Provider>
+    );
+    const { rerender } = await page.render(renderLayout(false));
+    store.dispatch(showSnackbar({ message: "Changes saved", duration: null }));
+    const close = page.getByRole("button", { name: "Dismiss notification" });
+    await expect.element(close).toBeVisible();
+    const snackbar = close.element().closest("[popover]");
+    if (!snackbar) throw new Error("Expected an open snackbar.");
+    await Promise.all(snackbar.getAnimations().map((animation) => animation.finished));
+    const originalBottom = snackbar.getBoundingClientRect().bottom;
+
+    await rerender(renderLayout(true));
+    await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame);
+    const navigation = page.getByRole("navigation", { name: "Primary" }).element();
+    const fabElement = page.getByRole("button", { name: "Create plan" }).element();
+    const navigationAnimations = navigation.getAnimations({ subtree: true });
+    const animations = [...navigationAnimations, ...snackbar.getAnimations()];
+    const duration = Math.max(
+      ...navigationAnimations.map((animation) => {
+        const time = animation.effect?.getComputedTiming().duration;
+        return typeof time === "number" ? time : 0;
+      }),
+    );
+    expect(duration).toBeGreaterThan(0);
+    let halfwayBottom = originalBottom;
+    for (const animation of animations) animation.pause();
+    for (const progress of [0.1, 0.3, 0.5, 0.7, 0.9]) {
+      for (const animation of animations) animation.currentTime = duration * progress;
+      await new Promise(requestAnimationFrame);
+      await new Promise(requestAnimationFrame);
+      const gap = fabElement.getBoundingClientRect().top - snackbar.getBoundingClientRect().bottom;
+      expect(gap, `FAB overlap at ${progress * 100}%`).toBeGreaterThanOrEqual(0);
+      if (progress === 0.5) halfwayBottom = snackbar.getBoundingClientRect().bottom;
+    }
+    expect(halfwayBottom).toBeLessThan(originalBottom - 1);
+    for (const animation of animations) animation.finish();
+  },
+);
+
 test("keeps snackbar actions reachable when a message exceeds the available height", async () => {
   await page.viewport(390, 320);
   onTestFinished(async () => {

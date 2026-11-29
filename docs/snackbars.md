@@ -76,6 +76,8 @@ The app's beveled corners are retained. Below 905px, the snackbar appears above
 the navigation and FAB with at least 16px of space at each side. From 905px
 upward, it fits its content between 344px and 600px and aligns to the content
 start beside the navigation rail.
+On mobile, snackbars move out of the way as a FAB appears and return as it
+disappears, retaining clearance through its exit.
 It truncates content that exceeds the available height rather than scrolling;
 keep important information and actions available elsewhere.
 Snackbars reveal upward from their bottom edge as their content rises and fades
