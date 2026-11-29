@@ -107,6 +107,12 @@ async function finishViewTransition(
   if (result?.type === "return") await result.value.finished;
 }
 
+test("the router provides its Redux store through router context", () => {
+  const router = getRouter();
+
+  expect(router.options.context.store).toBeDefined();
+});
+
 test("pathname changes focus the destination heading without moving initial focus", async () => {
   const startViewTransition = vi.spyOn(document, "startViewTransition");
   const router = createNavigationRouter();

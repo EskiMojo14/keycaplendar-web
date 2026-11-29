@@ -29,6 +29,7 @@
     "@kyralabs/m3e-shapes": "^1.8.0",
     "@material/material-color-utilities": "0.4.0",
     "@oddbird/popover-polyfill": "^0.7.3",
+    "@reduxjs/toolkit": "^2.15.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.2",
     "@tanstack/react-devtools": "0.10.15",
@@ -44,6 +45,7 @@
     "react": "^19.3.1",
     "react-bem-helper": "^1.4.1",
     "react-dom": "^19.3.1",
+    "react-redux": "^9.3.1",
     "use-local-slice": "^2.0.0",
     "valibot": "^1.5.0"
   },

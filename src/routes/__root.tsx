@@ -28,6 +28,7 @@ import {
 import { symbolsUrl, MdSymbol } from "#/shared/components/symbol/index.tsx";
 import { TopAppBar } from "#/shared/components/top-app-bar";
 import { loadBrowserPolyfills } from "#/shared/lib/browser-polyfills";
+import type { AppStore } from "#/shared/store";
 import { defaultTab } from "#/utils/route";
 
 import { tabsSchema as exploreTabsSchema } from "./(explore)/-constants";
@@ -42,6 +43,7 @@ const rootFallbackBem = BEMHelper("root-fallback");
 
 interface MyRouterContext {
   queryClient: QueryClient;
+  store: AppStore;
 }
 
 interface RouteAppBarData {
