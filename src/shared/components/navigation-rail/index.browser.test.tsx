@@ -5,7 +5,7 @@ import {
   createRouter,
   RouterProvider,
 } from "@tanstack/react-router";
-import { createRef, useState, type MouseEventHandler } from "react";
+import { createRef, useLayoutEffect, useState, type MouseEventHandler } from "react";
 import { beforeEach, expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
@@ -55,11 +55,25 @@ test("removing a FAB disables it immediately and finishes before a new FAB appea
 
 test("a FAB returns safely when its collapse is interrupted", async () => {
   const ref = createRef<HTMLButtonElement>();
+  const navigationRef = createRef<HTMLElement>();
+  const collapseAnimations: Array<Animation> = [];
   function Demo() {
     const [visible, setVisible] = useState(true);
+    useLayoutEffect(() => {
+      if (visible) return;
+      // Hold the real exit while browser automation delivers the return action.
+      const animations = navigationRef.current?.getAnimations({ subtree: true }) ?? [];
+      for (const animation of animations) {
+        animation.pause();
+        const duration = animation.effect?.getComputedTiming().duration;
+        if (typeof duration === "number") animation.currentTime = duration / 2;
+        collapseAnimations.push(animation);
+      }
+    }, [visible]);
     return (
       <>
         <NavigationRail
+          ref={navigationRef}
           fab={
             visible ? (
               <Fab ref={ref} aria-label="Create plan" icon={<MdSymbol>add</MdSymbol>} />
@@ -78,6 +92,8 @@ test("a FAB returns safely when its collapse is interrupted", async () => {
   const original = ref.current;
   const toggle = page.getByRole("button", { name: "Toggle action" });
   await toggle.click();
+  expect(collapseAnimations.length).toBeGreaterThan(0);
+  expect(original?.isConnected).toBe(true);
   await userEvent.keyboard("{Enter}");
   await expect.element(fab).toBeVisible();
   expect(ref.current).toBe(original);
