@@ -120,7 +120,11 @@ const config = defineConfig({
     }),
     devtools(),
     !process.env.VITEST && !process.env.STORYBOOK && netlify(),
-    tanstackStart(),
+    tanstackStart({
+      router: {
+        routeFileIgnorePattern: "\\.(e2e|browser|node)\\.(test|model|spec)\\.[jt]sx?$",
+      },
+    }),
     svgr(),
     viteReact(),
   ]),

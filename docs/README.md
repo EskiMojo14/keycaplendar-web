@@ -13,6 +13,8 @@ verified project decisions.
   CSS without relying on application JavaScript; story- and test-only exceptions.
 - [Browser polyfills](browser-polyfills.md): Shared feature detection and awaited
   initialization in the root route, browser tests and Storybook.
+- [End-to-end testing](e2e-testing.md): Playwright Test setup, local and CI
+  commands, and conventions for full-app browser tests.
 - [Favicons](favicons.md): SVG-first browser icons, PNG/ICO alternatives, and
   the iOS home-screen icon.
 - [Component density](density.md): Height scaling, nested presets, Storybook
