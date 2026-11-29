@@ -59,6 +59,15 @@ vp test
 vp check
 ```
 
+Run Playwright end-to-end tests after installing Chromium once:
+
+```bash
+pnpm exec playwright install chromium
+pnpm test:e2e
+```
+
+See [end-to-end testing](docs/e2e-testing.md) for the Playwright setup.
+
 Run Storybook and build the application when validating the relevant surface:
 
 ```bash
