@@ -50,6 +50,26 @@ body {
   color: var(--md-sys-color-on-surface);
 }
 
+.account-menu {
+  &__identity {
+    display: grid;
+    gap: 2px;
+    padding: 8px 12px;
+    overflow-wrap: anywhere;
+  }
+
+  &__name {
+    font: var(--md-sys-typescale-body-large);
+    letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
+  }
+
+  &__email {
+    color: var(--md-sys-color-on-surface-variant);
+    font: var(--md-sys-typescale-body-medium);
+    letter-spacing: var(--md-sys-typescale-body-medium-letter-spacing);
+  }
+}
+
 .navigation-rail-layout__content:has(> .navigation-rail-layout__main .root-fallback)
   > .top-app-bar {
   display: none;

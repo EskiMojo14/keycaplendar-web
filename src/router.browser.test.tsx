@@ -84,7 +84,7 @@ function createNavigationRouter(showHeading = true, tabs = false) {
   // The browser runner already owns html/head/body.
   rootOptions.shellComponent = Fragment;
   // The browser test server does not host Start server functions.
-  rootOptions.beforeLoad = async () => ({ signedIn: false });
+  rootOptions.beforeLoad = async () => ({ account: null });
   onTestFinished(() => {
     rootOptions.shellComponent = shellComponent;
     rootOptions.beforeLoad = beforeLoad;
