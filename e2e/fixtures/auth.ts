@@ -13,55 +13,72 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { getLocalSupabase } from "./local-supabase";
 
+type TestUser = { email: string; password: string };
+type AuthFixtures = { testUser: TestUser; signedIn: void };
+
 async function deleteTestUser(admin: SupabaseClient, userId: string) {
   const { error } = await admin.auth.admin.deleteUser(userId);
   if (error) throw error;
 }
 
-export const authenticationFixtures: Fixtures<
-  { signedIn: void },
+export const testUserFixtures: Fixtures<
+  { testUser: TestUser },
   object,
   PlaywrightTestArgs & PlaywrightTestOptions,
   PlaywrightWorkerArgs & PlaywrightWorkerOptions
 > = {
+  testUser: async ({ baseURL }, provide) => {
+    if (!baseURL) throw new Error("An E2E base URL is required.");
+    const supabase = getLocalSupabase();
+    const admin = createClient(supabase.url, supabase.serviceRoleKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+    const email = `e2e-${randomUUID()}@example.com`;
+    const password = randomUUID();
+    const { data, error } = await admin.auth.admin.createUser({
+      email,
+      password,
+      email_confirm: true,
+    });
+    if (error) throw error;
+
+    try {
+      await provide({ email, password });
+    } finally {
+      await deleteTestUser(admin, data.user.id);
+    }
+  },
+};
+
+export const authenticationFixtures: Fixtures<
+  AuthFixtures,
+  object,
+  PlaywrightTestArgs & PlaywrightTestOptions,
+  PlaywrightWorkerArgs & PlaywrightWorkerOptions
+> = {
+  ...testUserFixtures,
   signedIn: [
-    async ({ page, baseURL }, provide) => {
+    async ({ page, baseURL, testUser }, provide) => {
       if (!baseURL) throw new Error("An E2E base URL is required.");
       const supabase = getLocalSupabase();
-      const admin = createClient(supabase.url, supabase.serviceRoleKey, {
-        auth: { autoRefreshToken: false, persistSession: false },
-      });
-      const email = `e2e-${randomUUID()}@example.com`;
-      const password = randomUUID();
-      const { data, error } = await admin.auth.admin.createUser({
-        email,
-        password,
-        email_confirm: true,
-      });
-      if (error) throw error;
-
-      try {
-        const cookies = new Map<string, string>();
-        const client = createServerClient(supabase.url, supabase.publishableKey, {
-          cookies: {
-            getAll: () => Array.from(cookies, ([name, value]) => ({ name, value })),
-            setAll: (updates) => {
-              for (const { name, value } of updates) cookies.set(name, value);
-            },
+      const cookies = new Map<string, string>();
+      const client = createServerClient(supabase.url, supabase.publishableKey, {
+        cookies: {
+          getAll: () => Array.from(cookies, ([name, value]) => ({ name, value })),
+          setAll: (updates) => {
+            for (const { name, value } of updates) cookies.set(name, value);
           },
-        });
-        const { error: signInError } = await client.auth.signInWithPassword({ email, password });
-        if (signInError) throw signInError;
-        const browserCookies = Array.from(cookies, ([name, value]) => ({
-          name,
-          value,
-          url: baseURL,
-        }));
-        await page.context().addCookies(browserCookies);
-        await provide();
-      } finally {
-        await deleteTestUser(admin, data.user.id);
-      }
+        },
+      });
+      const { error } = await client.auth.signInWithPassword(testUser);
+      if (error) throw error;
+      const browserCookies = Array.from(cookies, ([name, value]) => ({
+        name,
+        value,
+        url: baseURL,
+      }));
+      await page.context().addCookies(browserCookies);
+      await provide();
     },
     { auto: true },
   ],

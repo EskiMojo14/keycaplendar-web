@@ -1,9 +1,13 @@
+import { createClient } from "@supabase/supabase-js";
+import * as v from "valibot";
+
 import { ExplorePage } from "#/routes/(explore)/{-$tab}.e2e.model";
 import { SignInPage } from "#/routes/sign-in.e2e.model";
 import { StatisticsPage } from "#/routes/statistics/$tab.e2e.model";
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
 import { authenticationFixtures, createTest, expect } from "#e2e/fixtures";
+import { getLocalSupabase } from "#e2e/fixtures/local-supabase";
 
 import { MySetsPage } from "./$tab.e2e.model";
 
@@ -103,5 +107,71 @@ authenticatedTest(
     await appBar.signOut.click();
     await expect(otherPage).toHaveURL("/");
     await expect(otherAppBar.accountLink).toBeVisible();
+  },
+);
+
+authenticatedTest(
+  "sign out remains available after another tab signs back in",
+  async ({ testUser, appBar, page }) => {
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    const otherPage = await page.context().newPage();
+    await otherPage.goto("/");
+    await otherPage.waitForLoadState("networkidle");
+    const otherAppBar = new AppBar(otherPage);
+
+    await appBar.accountButton.click();
+    await appBar.signOut.click();
+    await expect(appBar.accountLink).toBeVisible();
+    await expect(otherAppBar.accountLink).toBeVisible();
+
+    await otherPage.evaluate(async (credentials) => {
+      const moduleUrl = "/src/shared/lib/supabase.ts";
+      const { createClient: createBrowserClient } = await import(/* @vite-ignore */ moduleUrl);
+      const { error } = await createBrowserClient().auth.signInWithPassword(credentials);
+      if (error) throw error;
+    }, testUser);
+
+    await expect(appBar.accountButton).toBeVisible();
+    await appBar.accountButton.click();
+    await expect(appBar.signOut).toBeEnabled();
+    await appBar.signOut.click();
+    await expect(appBar.accountLink).toBeVisible();
+  },
+);
+
+authenticatedTest(
+  "a revoked refresh token is treated as signed out on a protected route",
+  async ({ page, mySetsPage, signInPage }) => {
+    const cookies = await page.context().cookies();
+    const sessionCookie = cookies.find((cookie) => cookie.name.endsWith("-auth-token"));
+    if (!sessionCookie?.value.startsWith("base64-")) {
+      throw new Error("The test session cookie was not found.");
+    }
+    const session = v.parse(
+      v.looseObject({
+        access_token: v.string(),
+        refresh_token: v.string(),
+        expires_at: v.number(),
+      }),
+      JSON.parse(Buffer.from(sessionCookie.value.slice(7), "base64url").toString()),
+    );
+    const supabase = getLocalSupabase();
+    const admin = createClient(supabase.url, supabase.serviceRoleKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+    const { error } = await admin.auth.admin.signOut(session.access_token);
+    if (error) throw error;
+    session.expires_at = 1;
+    await page.context().addCookies([
+      {
+        ...sessionCookie,
+        value: `base64-${Buffer.from(JSON.stringify(session)).toString("base64url")}`,
+      },
+    ]);
+
+    await page.goto(mySetsPage.url);
+    await expect(page).toHaveURL((url) => signInPage.matchesUrl(url));
+    await expect(signInPage.githubButton).toBeVisible();
   },
 );

@@ -18,14 +18,22 @@ The Playwright configuration starts the app on `127.0.0.1:3000`, configured
 with the local Supabase URL and publishable key. Stop any existing app on that
 port first: the suite never reuses a server that could point at a hosted
 project. CI starts local Supabase and runs `vp run test:e2e`.
+The E2E server disables TanStack Devtools console forwarding to avoid feedback
+loops between concurrently open test tabs; server errors remain in its output.
 
 Authenticated tests create a unique local Auth user, establish a session with
 the Supabase SDK, and delete that user afterward. They exercise session and
-navigation behavior, not GitHub's OAuth authorization screen.
+navigation behavior. The GitHub sign-in test checks the actual authorization
+request and uses a local email PKCE flow with the same challenge to exercise
+the callback and session exchange without contacting GitHub. It reads and
+deletes only its disposable user's Mailpit message; GitHub's authorization
+screen and provider integration are not tested.
 
 Extend a `createTest` instance with `authenticationFixtures` for tests that
 need a signed-in user. It automatically sets up a new session for each test.
-Keep using the original `createTest` instance for signed-out scenarios.
+Use `testUserFixtures` when a test needs a disposable user but must start
+signed out. Keep using the original `createTest` instance for other signed-out
+scenarios.
 
 ```ts
 import { authenticationFixtures, createTest, expect } from "#e2e/fixtures";
