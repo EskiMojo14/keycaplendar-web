@@ -23,25 +23,25 @@ export const Route = createFileRoute("/sign-in")({
 // oxlint-disable-next-line react/only-export-components
 function SignIn() {
   const { tab, error: callbackError } = Route.useSearch();
-  const [pending, setPending] = useState<"google" | "github" | null>(null);
+  const [pending, setPending] = useState(false);
   const [error, setError] = useState(false);
 
-  async function signIn(provider: "google" | "github") {
-    setPending(provider);
+  async function signIn() {
+    setPending(true);
     setError(false);
     try {
       const callback = new URL("/auth/callback", window.location.origin);
       callback.searchParams.set("tab", tab);
       const supabase = createClient();
       const { error: signInError } = await supabase.auth.signInWithOAuth({
-        provider,
+        provider: "github",
         options: { redirectTo: callback.toString() },
       });
       if (signInError) throw signInError;
     } catch (signInError) {
       console.error("Could not start sign-in.", signInError);
       setError(true);
-      setPending(null);
+      setPending(false);
     }
   }
 
@@ -57,24 +57,9 @@ function SignIn() {
         </>
       }
       action={
-        <>
-          <Button
-            color="outlined"
-            loading={pending === "google"}
-            disabled={pending === "github"}
-            onClick={() => void signIn("google")}
-          >
-            Sign in with Google
-          </Button>
-          <Button
-            color="outlined"
-            loading={pending === "github"}
-            disabled={pending === "google"}
-            onClick={() => void signIn("github")}
-          >
-            Sign in with GitHub
-          </Button>
-        </>
+        <Button color="outlined" loading={pending} onClick={() => void signIn()}>
+          Sign in with GitHub
+        </Button>
       }
     />
   );
