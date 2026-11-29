@@ -1,12 +1,12 @@
-import { expect, test } from "@playwright/test";
+import { createTest, expect } from "#e2e/fixtures";
 
-const liveViewUrl = /\/live$/;
+import { ExplorePage, LivePage } from "./index.e2e.model";
 
-test("the explore page opens the Live view", async ({ page }) => {
-  await page.goto("/");
+const test = createTest({ explorePage: ExplorePage, livePage: LivePage });
 
-  await expect(page).toHaveTitle("Keycaplendar");
-  await expect(page.getByRole("link", { name: "Explore" })).toBeVisible();
-  await page.getByRole("link", { name: "Live" }).click();
-  await expect(page).toHaveURL(liveViewUrl);
+test("the explore page opens the Live view", async ({ page, explorePage, livePage }) => {
+  await explorePage.goto();
+  await expect(explorePage.exploreLink).toBeVisible();
+  await explorePage.openLiveView();
+  await expect(page).toHaveURL((url) => livePage.matchesUrl(url));
 });
