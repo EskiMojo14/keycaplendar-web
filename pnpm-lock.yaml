@@ -202,6 +202,7 @@ overrides:
 
 patchedDependencies:
   '@material/material-color-utilities@0.4.0': 579e9f0956d2095faaf50863957af118e451940072533d4c577ea0c136d4e7f9
+  '@netlify/edge-functions-dev@2.0.11': 2270908d5cf6176a3bf1670881f9ff23daea7706b15b19b56b0a5de0a8598134
   '@tanstack/router-core@1.171.39': 35701c495811db779396cd98cb709b3c0d3723050b280ea25bd36ae2e59edbf4
   modern-web-guidance: 9d246e4059d0249db45fcf26d42ce43c69e014187575a57baa8807617027cfc9
   postcss-extend-rule@4.0.0: 148ad14460f2414d6d6a65142cf7527140db870a78901a18ce10cab29dba3d61
@@ -7417,7 +7418,7 @@ snapshots:
       '@netlify/config': 25.7.0
       '@netlify/database-dev': 1.0.2
       '@netlify/dev-utils': 6.1.1
-      '@netlify/edge-functions-dev': 2.0.11
+      '@netlify/edge-functions-dev': 2.0.11(patch_hash=2270908d5cf6176a3bf1670881f9ff23daea7706b15b19b56b0a5de0a8598134)
       '@netlify/functions-dev': 2.0.21(bare-buffer@3.7.3)(supports-color@7.2.0)
       '@netlify/headers': 3.0.7
       '@netlify/images': 2.0.8(@types/node@26.6.11)
@@ -7457,7 +7458,7 @@ snapshots:
 
   '@netlify/edge-functions-bootstrap@2.16.0': {}
 
-  '@netlify/edge-functions-dev@2.0.11':
+  '@netlify/edge-functions-dev@2.0.11(patch_hash=2270908d5cf6176a3bf1670881f9ff23daea7706b15b19b56b0a5de0a8598134)':
     dependencies:
       '@netlify/dev-utils': 6.1.1
       '@netlify/edge-bundler': 16.2.0

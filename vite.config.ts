@@ -118,10 +118,10 @@ const config = defineConfig({
     include: ["@supabase/ssr", "@supabase/supabase-js"],
   },
   plugins: lazyPlugins(() => [
+    devtools({ consolePiping: { enabled: !process.env.E2E } }),
     ...materialSymbols({
       knownSymbolsModule: fileURLToPath(new URL("./vite/known-symbols.ts", import.meta.url)),
     }),
-    devtools(),
     !process.env.VITEST && !process.env.STORYBOOK && netlify(),
     tanstackStart({
       router: {
