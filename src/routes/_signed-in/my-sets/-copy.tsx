@@ -1,4 +1,4 @@
-import type { Tab } from "#/routes/(signed-in)/my-sets/-constants.ts";
+import type { Tab } from "#/routes/_signed-in/my-sets/-constants.ts";
 
 export const tabs = {
   label: "Personal set views",

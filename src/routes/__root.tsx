@@ -37,7 +37,7 @@ import type { AppStore } from "#/shared/store";
 import { defaultTab } from "#/utils/route";
 
 import { tabsSchema as exploreTabsSchema } from "./(explore)/-constants";
-import { tabsSchema as mySetsTabsSchema } from "./(signed-in)/my-sets/-constants";
+import { tabsSchema as mySetsTabsSchema } from "./_signed-in/my-sets/-constants";
 import { tabsSchema as statisticsTabsSchema } from "./statistics/-constants";
 
 import appCss from "#/shared/styles/index.css?url";

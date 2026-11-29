@@ -1,5 +1,5 @@
 import { tabs as exploreTabs } from "#/routes/(explore)/-copy";
-import { tabs as mySetsTabs } from "#/routes/(signed-in)/my-sets/-copy";
+import { tabs as mySetsTabs } from "#/routes/_signed-in/my-sets/-copy";
 import { tabs as statisticsTabs } from "#/routes/statistics/-copy";
 
 const routeSymbols = [

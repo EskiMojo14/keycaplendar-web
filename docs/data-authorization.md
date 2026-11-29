@@ -11,8 +11,9 @@ sign-in; after OAuth the callback exchanges the PKCE code for a cookie-backed
 session and returns to the home page. The app bar's Account action opens
 sign-in for signed-out visitors and a sign-out menu for signed-in users. My
 Sets is shown in navigation only while signed in. Signing out ends the current
-session. The route guard verifies Supabase claims on the server. It is navigation UX,
-not a substitute for checking authorization in server functions and RLS.
+session. The signed-in pathless layout verifies Supabase claims on the server
+before loading its child routes. This is navigation UX, not a substitute for
+checking authorization in server functions and RLS.
 
 Enable the GitHub provider and public signup in Supabase Auth. Configure the
 GitHub OAuth application with the Supabase Auth callback URL shown in the

@@ -1,9 +1,8 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import * as v from "valibot";
 
 import { MdSymbol } from "#/shared/components/symbol/index.tsx";
 import { InternalLinkTab, TabNav, TabPanels } from "#/shared/components/tabs/index.tsx";
-import { isSignedIn } from "#/shared/lib/auth";
 import { parseParams } from "#/utils/route";
 
 import { tabsSchema } from "./-constants";
@@ -14,14 +13,9 @@ const paramsSchema = v.object({
 });
 const panelId = "my-sets-tab-content";
 
-export const Route = createFileRoute("/(signed-in)/my-sets/$tab")({
+export const Route = createFileRoute("/_signed-in/my-sets/$tab")({
   params: {
     parse: parseParams(paramsSchema),
-  },
-  beforeLoad: async () => {
-    if (!(await isSignedIn())) {
-      throw redirect({ to: "/sign-in" });
-    }
   },
   staticData: {
     appBar: { title: "My Sets", tabs: <MySetsTabs /> },

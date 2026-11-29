@@ -266,12 +266,12 @@ test("the shell shows each route's app bar and keeps navigation tabs connected t
   const documentTransitions = vi.spyOn(document, "startViewTransition");
   const transitions = vi.spyOn(Element.prototype, "startViewTransition");
   const router = createNavigationRouter();
-  const mySetsRoute = router.routesById["/(signed-in)/my-sets/$tab"];
-  const beforeLoad = mySetsRoute.options.beforeLoad;
+  const signedInRoute = router.routesById["/_signed-in"];
+  const beforeLoad = signedInRoute.options.beforeLoad;
   // The browser test server does not host Start server functions.
-  mySetsRoute.options.beforeLoad = undefined;
+  signedInRoute.options.beforeLoad = undefined;
   onTestFinished(() => {
-    mySetsRoute.options.beforeLoad = beforeLoad;
+    signedInRoute.options.beforeLoad = beforeLoad;
   });
   router.update({ ...router.options, InnerWrap: RootLayout });
   await page.render(<RouterProvider router={router} />);
