@@ -170,7 +170,6 @@ const meta = preview.meta({
   args: { variant: "filled" },
   argTypes: { variant: { control: "select", options: ["filled", "elevated", "outlined"] } },
   parameters: {
-    layout: "padded",
     controls: { include: ["variant"] },
     docs: {
       description: {

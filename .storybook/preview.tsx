@@ -122,6 +122,8 @@ export default definePreview({
     ),
   ],
   parameters: {
+    layout: "centered",
+
     docs: { theme: themes.normal },
 
     a11y: {

@@ -11,7 +11,6 @@ const meta = preview.meta({
     max: { control: "number" },
   },
   parameters: {
-    layout: "padded",
     docs: {
       description: {
         component:

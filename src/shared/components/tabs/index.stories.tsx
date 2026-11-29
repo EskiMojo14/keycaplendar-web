@@ -195,7 +195,6 @@ const meta = preview.meta({
     onValueChange: { table: { disable: true } },
   },
   parameters: {
-    layout: "padded",
     docs: {
       description: {
         component:

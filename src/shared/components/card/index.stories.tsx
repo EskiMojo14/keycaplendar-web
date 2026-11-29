@@ -45,7 +45,6 @@ const meta = preview.meta({
     children: { control: false },
   },
   parameters: {
-    layout: "padded",
     docs: {
       description: {
         component:

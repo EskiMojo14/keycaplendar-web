@@ -12,7 +12,6 @@ const meta = preview.meta({
     track: { control: "boolean" },
   },
   parameters: {
-    layout: "padded",
     docs: {
       description: {
         component:

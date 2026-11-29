@@ -26,7 +26,6 @@ const meta = preview.meta({
     headingLevel: { control: "select", options: [1, 2, 3, 4, 5, 6] },
   },
   parameters: {
-    layout: "padded",
     docs: {
       description: {
         component:
