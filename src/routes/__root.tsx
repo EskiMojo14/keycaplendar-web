@@ -10,7 +10,7 @@ import {
 } from "@tanstack/react-router";
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 import * as v from "valibot";
@@ -21,7 +21,7 @@ import { IconButton, InternalLinkIconButton } from "#/shared/components/buttons/
 import { EmptyState } from "#/shared/components/empty-state";
 import { Footer } from "#/shared/components/footer";
 import { LoadingPlaceholder } from "#/shared/components/loading-indicator";
-import { Menu, MenuItem } from "#/shared/components/menu";
+import { Menu, MenuGroup, MenuItem } from "#/shared/components/menu";
 import {
   InternalLinkNavigationItem,
   NavigationRail,
@@ -30,7 +30,9 @@ import {
 import { SnackbarHost } from "#/shared/components/snackbar";
 import { symbolsUrl, MdSymbol } from "#/shared/components/symbol/index.tsx";
 import { TopAppBar } from "#/shared/components/top-app-bar";
-import { isSignedIn } from "#/shared/lib/auth";
+import { getAccount } from "#/shared/lib/account";
+import type { Account } from "#/shared/lib/account";
+import { getCurrentAccount } from "#/shared/lib/auth";
 import { loadBrowserPolyfills } from "#/shared/lib/browser-polyfills";
 import { showSnackbar } from "#/shared/lib/snackbar";
 import { createClient } from "#/shared/lib/supabase";
@@ -47,6 +49,7 @@ import appCss from "#/shared/styles/index.css?url";
 await loadBrowserPolyfills();
 
 const rootFallbackBem = BEMHelper("root-fallback");
+const accountMenuBem = BEMHelper("account-menu");
 
 interface MyRouterContext {
   queryClient: QueryClient;
@@ -69,7 +72,7 @@ declare module "@tanstack/react-router" {
 }
 
 export const Route = createRootRouteWithContext<MyRouterContext>()({
-  beforeLoad: async () => ({ signedIn: await isSignedIn() }),
+  beforeLoad: async () => ({ account: await getCurrentAccount() }),
   head: () => ({
     meta: [
       {
@@ -198,10 +201,10 @@ const optionalExploreTab = v.optional(exploreTabsSchema);
 
 interface RouteAppBarProps {
   appBar: RouteAppBarData | undefined;
-  signedIn: boolean;
+  account: Account | null;
 }
 
-function RouteAppBar({ appBar, signedIn }: RouteAppBarProps) {
+function RouteAppBar({ appBar, account }: RouteAppBarProps) {
   const barRef = useRef<HTMLElement>(null);
   const hasAppBar = !!appBar;
 
@@ -233,7 +236,7 @@ function RouteAppBar({ appBar, signedIn }: RouteAppBarProps) {
       actions={
         <>
           {appBar.actions}
-          <AccountAction signedIn={signedIn} />
+          <AccountAction account={account} />
         </>
       }
       tabs={appBar.tabs}
@@ -241,10 +244,11 @@ function RouteAppBar({ appBar, signedIn }: RouteAppBarProps) {
   );
 }
 
-function AccountAction({ signedIn }: { signedIn: boolean }) {
+function AccountAction({ account }: { account: Account | null }) {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const [pending, setPending] = useState(false);
+  const identityId = useId();
 
   async function signOut() {
     setPending(true);
@@ -274,7 +278,7 @@ function AccountAction({ signedIn }: { signedIn: boolean }) {
     }
   }
 
-  if (!signedIn) {
+  if (!account) {
     return (
       <InternalLinkIconButton
         to="/sign-in"
@@ -301,13 +305,19 @@ function AccountAction({ signedIn }: { signedIn: boolean }) {
           />
         )}
       >
-        <MenuItem
-          icon={<MdSymbol>logout</MdSymbol>}
-          disabled={pending}
-          onClick={() => void signOut()}
-        >
-          Sign out
-        </MenuItem>
+        <MenuGroup aria-labelledby={identityId}>
+          <div {...accountMenuBem({ element: "identity" })} id={identityId}>
+            <div {...accountMenuBem({ element: "name" })}>{account.name}</div>
+            {account.email && <div {...accountMenuBem({ element: "email" })}>{account.email}</div>}
+          </div>
+          <MenuItem
+            icon={<MdSymbol>logout</MdSymbol>}
+            disabled={pending}
+            onClick={() => void signOut()}
+          >
+            Sign out
+          </MenuItem>
+        </MenuGroup>
       </Menu>
     </>
   );
@@ -315,10 +325,10 @@ function AccountAction({ signedIn }: { signedIn: boolean }) {
 
 export function RootLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
-  const [sessionSignedIn, setSessionSignedIn] = useState<boolean | null>(null);
-  const { appBar, fab, initialSignedIn } = useMatches({
+  const [sessionAccount, setSessionAccount] = useState<Account | null | undefined>(undefined);
+  const { appBar, fab, initialAccount } = useMatches({
     select: (matches) => {
-      const signedInFromServer = matches[0]?.context.signedIn ?? false;
+      const accountFromServer = matches[0]?.context.account ?? null;
       if (
         matches.some((match) => {
           // Fuzzy not-found matches can retain successful status while rendering the root fallback.
@@ -326,20 +336,25 @@ export function RootLayout({ children }: { children: ReactNode }) {
           return match.status === "error" || match.status === "notFound" || match._notFound;
         })
       ) {
-        return { appBar: undefined, fab: undefined, initialSignedIn: signedInFromServer };
+        return { appBar: undefined, fab: undefined, initialAccount: accountFromServer };
       }
       return {
         appBar: matches.findLast((match) => match.staticData.appBar)?.staticData.appBar,
         fab: matches.findLast((match) => match.staticData.fab !== undefined)?.staticData.fab,
-        initialSignedIn: signedInFromServer,
+        initialAccount: accountFromServer,
       };
     },
   });
-  const signedIn = sessionSignedIn ?? initialSignedIn;
+  const account = sessionAccount === undefined ? initialAccount : sessionAccount;
 
   useEffect(() => {
     const { data } = createClient().auth.onAuthStateChange((event, session) => {
-      setSessionSignedIn(Boolean(session));
+      const user = session?.user;
+      setSessionAccount(
+        user
+          ? getAccount({ id: user.id, email: user.email, userMetadata: user.user_metadata })
+          : null,
+      );
       if (event === "SIGNED_OUT") {
         window.setTimeout(() => {
           if (!router.state.location.pathname.startsWith("/my-sets/")) return;
@@ -356,7 +371,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
 
   return (
     <NavigationRailLayout
-      header={<RouteAppBar appBar={appBar} signedIn={signedIn} />}
+      header={<RouteAppBar appBar={appBar} account={account} />}
       footer={<Footer />}
       navigation={
         <NavigationRail fab={fab}>
@@ -367,7 +382,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
           >
             Explore
           </InternalLinkNavigationItem>
-          {signedIn && (
+          {account && (
             <InternalLinkNavigationItem
               icon={<MdSymbol>bookmark</MdSymbol>}
               to="/my-sets/$tab"

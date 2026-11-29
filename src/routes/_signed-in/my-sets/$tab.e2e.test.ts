@@ -24,6 +24,38 @@ const test = createTest({
 const authenticatedTest = test.extend(authenticationFixtures);
 
 authenticatedTest(
+  "the account menu identifies the signed-in user and updates their display name",
+  async ({ page, appBar, testUser }) => {
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    await appBar.accountButton.focus();
+    await appBar.accountButton.press("Enter");
+    await expect(page.getByRole("group", { name: testUser.email })).toBeVisible();
+    await expect(appBar.signOut).toBeFocused();
+    await appBar.signOut.press("Escape");
+    await expect(appBar.accountButton).toBeFocused();
+
+    await page.evaluate(async () => {
+      const moduleUrl = "/src/shared/lib/supabase.ts";
+      const { createClient: createBrowserClient } = await import(/* @vite-ignore */ moduleUrl);
+      const { error } = await createBrowserClient().auth.updateUser({
+        data: { full_name: "Test User" },
+      });
+      if (error) throw error;
+    });
+
+    await appBar.accountButton.click();
+    const accountGroup = page.getByRole("group", { name: `Test User ${testUser.email}` });
+    await expect(accountGroup.getByText("Test User", { exact: true })).toBeVisible();
+    await expect(accountGroup.getByText(testUser.email, { exact: true })).toBeVisible();
+    await page.reload();
+    await page.waitForLoadState("networkidle");
+    await appBar.accountButton.click();
+    await expect(page.getByRole("group", { name: `Test User ${testUser.email}` })).toBeVisible();
+  },
+);
+
+authenticatedTest(
   "navigation keeps each page's app bar, tabs and content in sync",
   async ({ explorePage, statisticsPage, mySetsPage, navigationBar, appBar, page }) => {
     await explorePage.goto();
