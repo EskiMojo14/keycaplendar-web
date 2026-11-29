@@ -29,17 +29,23 @@ assertions. Register page objects as named fixtures with `createTest` from
 `e2e/fixtures/test.ts`:
 
 ```ts
+import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
+import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
 import { createTest, expect } from "#e2e/fixtures";
 
-import { ExplorePage, LivePage } from "./index.e2e.model";
+import { ExplorePage } from "./index.e2e.model";
 
-const test = createTest({ explorePage: ExplorePage, livePage: LivePage });
+const test = createTest({
+  explorePage: ExplorePage,
+  navigationBar: NavigationBar,
+  appBar: AppBar,
+});
 
-test("opens the Live view", async ({ page, explorePage, livePage }) => {
+test("opens the Live view", async ({ explorePage, navigationBar, appBar }) => {
   await explorePage.goto();
-  await expect(explorePage.exploreLink).toBeVisible();
-  await explorePage.openLiveView();
-  await expect(page).toHaveURL((url) => livePage.matchesUrl(url));
+  await expect(navigationBar.getLink("Explore")).toBeVisible();
+  await expect(appBar.title).toHaveText("KeycapLendar");
+  await explorePage.getTab("live").select();
 });
 ```
 
@@ -60,9 +66,18 @@ The model hierarchy in `e2e/fixtures/base.ts` provides:
   `select()` which verifies navigation, selection, and visible panel content.
   Tab locators are getters so subclass names are initialized before lookup.
 
-Use `TabObjectModel` for ARIA tabs and named tab panels. The Explore view uses
-native navigation links instead, so its models retain link-based actions.
-Register multiple models in one `createTest` map when a scenario spans pages;
+`TabObjectModel` defaults to ARIA tabs and named tab panels. Route-specific
+tab models can override its locators and `expectSelected()` for other semantics.
+The Explore view uses native navigation links: `explorePage.getTab("live")`
+constructs a tab model whose `select()` verifies the URL, `aria-current="page"`,
+and visible main content. Calendar accepts both `/` and `/calendar`.
+`NavigationBar` scopes links to the unnamed application navigation;
+`ExplorePage.tabs` scopes tab links to the named Explore navigation. `AppBar.title`
+is a heading locator: use `toHaveText` so Playwright waits for visible title
+updates rather than comparing a locator or a stale text snapshot.
+Component models live beside the components in `*.e2e.model.ts` files.
+
+Register multiple models in one `createTest` map when a scenario spans pages or components;
 each fixture is constructed with the same test-scoped Playwright page.
 
 On failure, Playwright retains a trace under `test-results/` for debugging.

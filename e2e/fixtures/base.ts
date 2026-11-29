@@ -59,11 +59,15 @@ export abstract class TabObjectModel<Parent extends TabParent> extends Component
     return this.page.getByRole("tabpanel", { name: this.tabName, includeHidden: true });
   }
 
+  protected async expectSelected() {
+    await expect(this.tabLink).toHaveAttribute("aria-selected", "true", { timeout: 15_000 });
+  }
+
   async select() {
     await test.step(`Select ${this.tabName} tab`, async () => {
       await this.tabLink.click();
       await expect(this.page).toHaveURL((url) => this.matchesUrl(url), { timeout: 15_000 });
-      await expect(this.tabLink).toHaveAttribute("aria-selected", "true", { timeout: 15_000 });
+      await this.expectSelected();
       await expect(this.tabPanel).toBeVisible({ timeout: 15_000 });
     });
   }
