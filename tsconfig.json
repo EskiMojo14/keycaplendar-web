@@ -7,6 +7,7 @@
     "paths": {
       "#/*": ["./src/*"],
       "#test/*": ["./test/*"],
+      "#types/*": ["./types/*"],
       "#storybook/*": ["./.storybook/*"]
     },
     "lib": ["ESNext", "DOM", "DOM.Iterable"],

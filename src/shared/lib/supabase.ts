@@ -3,6 +3,8 @@ import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { createIsomorphicFn, createServerOnlyFn, createMiddleware } from "@tanstack/react-start";
 import { getCookies, setCookie, setResponseHeader } from "@tanstack/react-start/server";
 
+import type { Database } from "#types/supabase.gen";
+
 import { sharedEnv, getServerEnv } from "./env";
 
 /**
@@ -10,24 +12,31 @@ import { sharedEnv, getServerEnv } from "./env";
  */
 export const createClient = createIsomorphicFn()
   .client(() =>
-    createBrowserClient(sharedEnv.VITE_SUPABASE_URL, sharedEnv.VITE_SUPABASE_PUBLISHABLE_KEY),
+    createBrowserClient<Database>(
+      sharedEnv.VITE_SUPABASE_URL,
+      sharedEnv.VITE_SUPABASE_PUBLISHABLE_KEY,
+    ),
   )
   .server(() =>
-    createServerClient(sharedEnv.VITE_SUPABASE_URL, sharedEnv.VITE_SUPABASE_PUBLISHABLE_KEY, {
-      cookies: {
-        getAll() {
-          return Object.entries(getCookies()).map(([name, value]) => ({ name, value }));
-        },
-        setAll(cookies, headers) {
-          cookies.forEach(({ name, value, options }) => {
-            setCookie(name, value, options);
-          });
-          Object.entries(headers).forEach(([name, value]) => {
-            setResponseHeader(name, value);
-          });
+    createServerClient<Database>(
+      sharedEnv.VITE_SUPABASE_URL,
+      sharedEnv.VITE_SUPABASE_PUBLISHABLE_KEY,
+      {
+        cookies: {
+          getAll() {
+            return Object.entries(getCookies()).map(([name, value]) => ({ name, value }));
+          },
+          setAll(cookies, headers) {
+            cookies.forEach(({ name, value, options }) => {
+              setCookie(name, value, options);
+            });
+            Object.entries(headers).forEach(([name, value]) => {
+              setResponseHeader(name, value);
+            });
+          },
         },
       },
-    }),
+    ),
   );
 
 export const withSupabase = createMiddleware().server(({ next }) =>
@@ -43,13 +52,17 @@ export const withSupabase = createMiddleware().server(({ next }) =>
  */
 export const createAdminClient = createServerOnlyFn(() => {
   const serverEnv = getServerEnv();
-  return createSupabaseClient(sharedEnv.VITE_SUPABASE_URL, serverEnv.SUPABASE_SECRET_KEY, {
-    auth: {
-      autoRefreshToken: false,
-      persistSession: false,
-      detectSessionInUrl: false,
+  return createSupabaseClient<Database>(
+    sharedEnv.VITE_SUPABASE_URL,
+    serverEnv.SUPABASE_SECRET_KEY,
+    {
+      auth: {
+        autoRefreshToken: false,
+        persistSession: false,
+        detectSessionInUrl: false,
+      },
     },
-  });
+  );
 });
 
 export const withSupabaseAdmin = createMiddleware().server(({ next }) =>

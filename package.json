@@ -5,6 +5,7 @@
   "imports": {
     "#/*": "./src/*",
     "#test/*": "./test/*",
+    "#types/*": "./types/*",
     "#storybook/*": "./.storybook/*"
   },
   "scripts": {
