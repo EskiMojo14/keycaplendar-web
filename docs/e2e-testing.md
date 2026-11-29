@@ -23,6 +23,23 @@ Authenticated tests create a unique local Auth user, establish a session with
 the Supabase SDK, and delete that user afterward. They exercise session and
 navigation behavior, not GitHub's OAuth authorization screen.
 
+Extend a `createTest` instance with `authenticationFixtures` for tests that
+need a signed-in user. It automatically sets up a new session for each test.
+Keep using the original `createTest` instance for signed-out scenarios.
+
+```ts
+import { authenticationFixtures, createTest, expect } from "#e2e/fixtures";
+
+import { MySetsPage } from "./$tab.e2e.model";
+
+const test = createTest({ mySetsPage: MySetsPage }).extend(authenticationFixtures);
+
+test("opens My Sets", async ({ mySetsPage, page }) => {
+  await mySetsPage.goto();
+  await expect(page).toHaveURL((url) => mySetsPage.matchesUrl(url));
+});
+```
+
 ## Organize tests
 
 Place each `*.e2e.test.ts` file beside the route or feature it covers. The
