@@ -3,6 +3,7 @@ import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query
 
 import { setupTabNavigationTransitions } from "#/shared/components/tabs/transitions";
 import { makeQueryClient } from "#/shared/lib/query";
+import { consumeSnackbarFlash } from "#/shared/lib/snackbar/flash";
 import { makeStore } from "#/shared/store";
 import { setupReduxIntegration } from "#/shared/store/router";
 
@@ -25,6 +26,14 @@ export function getRouter() {
   });
 
   setupRouterSsrQueryIntegration({ router, queryClient });
+  if (router.isServer) {
+    const originalDehydrate = router.options.dehydrate;
+    router.options.dehydrate = async () => {
+      const dehydrated = originalDehydrate ? await originalDehydrate() : {};
+      consumeSnackbarFlash(store);
+      return dehydrated;
+    };
+  }
   setupReduxIntegration({ router, store });
   setupTabNavigationTransitions(router);
 

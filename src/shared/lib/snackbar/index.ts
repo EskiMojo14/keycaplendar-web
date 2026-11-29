@@ -70,6 +70,21 @@ export const { snackbarAdded, snackbarActioned, snackbarDismissed, snackbarsClea
 export const { selectSnackbars, selectQueuedSnackbar, selectSerializeableSnackbars } =
   snackbarSlice.selectors;
 
+export function validateSnackbarOptions(options: SnackbarOptions) {
+  if (!options.message.trim()) {
+    throw new TypeError("Snackbar messages and action labels must not be empty.");
+  }
+
+  const { duration } = options;
+  if (
+    duration !== undefined &&
+    duration !== null &&
+    (!Number.isFinite(duration) || duration < 4000 || duration > 10_000)
+  ) {
+    throw new RangeError("Snackbar duration must be between 4000 and 10000 ms, or null.");
+  }
+}
+
 export const showSnackbar =
   (options: string | (SnackbarOptions & SnackbarSerialize)): AppThunk<string> =>
   (dispatch) => {
@@ -77,13 +92,10 @@ export const showSnackbar =
       typeof options === "string" ? { message: options } : options;
     const duration = input.duration === undefined ? (input.action ? null : 5000) : input.duration;
 
-    if (!input.message.trim() || (input.action && !input.action.label.trim())) {
+    if (input.action && !input.action.label.trim()) {
       throw new TypeError("Snackbar messages and action labels must not be empty.");
     }
-
-    if (duration !== null && (!Number.isFinite(duration) || duration < 4000 || duration > 10_000)) {
-      throw new RangeError("Snackbar duration must be between 4000 and 10000 ms, or null.");
-    }
+    validateSnackbarOptions(input);
 
     const id = crypto.randomUUID();
     const handler = input.action?.onClick;
