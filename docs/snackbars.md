@@ -26,6 +26,49 @@ they are discarded when the message is dismissed or cleared. Use snackbars for
 brief, noncritical feedback and keep important information and actions available
 elsewhere. Do not rely on them for messages within a modal dialog.
 
+## Server rendering and redirects
+
+For a message dispatched during server-side route loading, pass
+`serialize: true` to `showSnackbar`. It will be included in the router's
+dehydrated state and queued on the client after hydration. Serializable
+messages cannot have actions.
+
+For a full HTTP redirect, use `flashSnackbar` in server-only code before
+returning or throwing the redirect:
+
+```ts
+import { redirect } from "@tanstack/react-router";
+
+import { flashSnackbar } from "#/shared/lib/snackbar/flash";
+
+// Inside a server handler, after the operation succeeds:
+const destination = "/live";
+flashSnackbar(destination, { message: "Changes saved." });
+throw redirect({ href: destination, reloadDocument: true });
+```
+
+Use the final same-origin destination's pathname and query string. Messages for
+the same destination are queued in order; messages for other destinations remain
+pending. The destination must be loaded as a document: client-side navigation
+does not consume the cookie. When already navigating entirely on the client,
+dispatch `showSnackbar` instead. Do not set flash messages from speculative
+loads or prefetches.
+
+Flash messages use an HttpOnly, SameSite=Lax cookie, marked Secure on HTTPS,
+that expires after 60 seconds. They support the usual message, duration, and
+close-button options but not actions. The encoded queue is limited to 3800
+bytes; exceeding the limit throws instead of dropping messages. The destination
+response clears consumed messages and is marked `private, no-store`. Malformed
+cookies are logged and cleared. Do not put sensitive data in a flash message or
+use it as proof of a successful operation: cookie contents are client-controlled.
+
+The server skips known prefetch and prerender requests and requests with a
+non-navigation Fetch Metadata mode. Clients that omit those headers cannot be
+distinguished reliably from document navigation. Cookie-based consumption is
+also best-effort: concurrent requests can read the same cookie before either
+response clears it, and concurrent cookie writes can overwrite each other.
+Use durable server-side storage when strict delivery guarantees are required.
+
 The inverse-surface colors, 48px minimum height, body-medium type, action and
 optional close button follow [Material Design 3 snackbar guidance](https://m3.material.io/components/snackbar/specs)
 and the [Kyra Labs web reference](https://github.com/kyra-labs/m3exp-web/tree/main/packages/m3e-css/src/snackbar.css).
