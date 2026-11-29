@@ -50,6 +50,8 @@ verified project decisions.
 - [Cards](cards.md): MD3 surface variants, composable content, native whole-card
   and bounded primary actions, independent controls, state elevation,
   accessibility, and migration from the removed tonal variant.
+- [Dialogs](dialogs.md): Controlled native modal dialogs, dismissal policy,
+  cancelable close requests, return values, accessible content, and animation fallback.
 - [Empty states](empty-states.md): Required icon/title slots, optional supporting
   content/actions, responsive layout, and heading semantics.
 - [Tabs](tabs.md): Primary/secondary local tabs and native route navigation,

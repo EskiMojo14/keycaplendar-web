@@ -1,0 +1,192 @@
+.dialog {
+  --dialog-transition-duration: max(
+    var(--md-sys-motion-spring-default-spatial-duration),
+    var(--md-sys-motion-spring-default-effects-duration)
+  );
+
+  inline-size: min(35rem, calc(100% - 2rem));
+  min-inline-size: min(17.5rem, calc(100% - 2rem));
+  max-block-size: min(48rem, calc(100vh - 3rem));
+  max-block-size: min(48rem, calc(100dvh - 3rem));
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: var(--md-sys-shape-extra-large);
+  background: transparent;
+  color: var(--md-sys-color-on-surface);
+  opacity: 0;
+  scale: 0.95;
+  transition:
+    opacity var(--md-sys-motion-spring-default-effects-duration)
+      var(--md-sys-motion-spring-default-effects),
+    scale var(--md-sys-motion-spring-default-spatial-duration)
+      var(--md-sys-motion-spring-default-spatial),
+    display var(--dialog-transition-duration) linear,
+    overlay var(--dialog-transition-duration) linear;
+  transition-behavior: allow-discrete;
+
+  @media (prefers-reduced-motion: reduce) {
+    scale: none;
+  }
+
+  &[open]:not([data-closing]) {
+    opacity: 1;
+    scale: 1;
+
+    @media (prefers-reduced-motion: reduce) {
+      scale: none;
+    }
+  }
+
+  &:is(:focus-visible, :has(:focus-visible)) {
+    outline: 3px solid var(--md-sys-color-primary);
+    outline-offset: 4px;
+  }
+
+  &:modal {
+    overscroll-behavior: contain;
+  }
+
+  &::backdrop {
+    overflow: hidden;
+    background-color: color-mix(in srgb, var(--md-sys-color-scrim) 32%, transparent);
+    overscroll-behavior: contain;
+    opacity: 0;
+    transition:
+      opacity var(--md-sys-motion-spring-default-effects-duration)
+        var(--md-sys-motion-spring-default-effects),
+      display var(--dialog-transition-duration) linear,
+      overlay var(--dialog-transition-duration) linear;
+    transition-behavior: allow-discrete;
+  }
+
+  &[open]:not([data-closing])::backdrop {
+    opacity: 1;
+  }
+
+  @media (--phone) {
+    inline-size: calc(100% - 2rem);
+  }
+
+  &__surface {
+    display: flex;
+    block-size: 0;
+    max-block-size: inherit;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: var(--md-sys-shape-extra-large);
+    background-color: var(--md-sys-color-surface-container-high);
+    box-shadow: var(--md-sys-elevation-shadow-level3);
+    interpolate-size: allow-keywords;
+    transition: block-size var(--md-sys-motion-spring-default-spatial-duration)
+      var(--md-sys-motion-spring-default-spatial);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  &[open]:not([data-closing]) .dialog__surface {
+    block-size: auto;
+  }
+
+  &__header {
+    display: grid;
+    gap: 1rem;
+    padding: 1.5rem 1.5rem 1rem;
+  }
+
+  &__header--with-hero-icon {
+    justify-items: center;
+    text-align: center;
+
+    .dialog__description {
+      justify-self: stretch;
+      text-align: start;
+    }
+  }
+
+  &__hero-icon {
+    --icon-size: 24;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 24px;
+    block-size: 24px;
+    color: var(--md-sys-color-primary);
+
+    > :where(svg, img) {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: contain;
+    }
+  }
+
+  &__title {
+    margin: 0;
+    font: var(--md-sys-typescale-headline-small);
+    letter-spacing: var(--md-sys-typescale-headline-small-letter-spacing);
+  }
+
+  &__description {
+    color: var(--md-sys-color-on-surface-variant);
+    font: var(--md-sys-typescale-body-medium);
+    letter-spacing: var(--md-sys-typescale-body-medium-letter-spacing);
+  }
+
+  &__body {
+    min-block-size: 0;
+    overflow: auto;
+    padding: 0 1.5rem 1.5rem;
+    overscroll-behavior: contain;
+    font: var(--md-sys-typescale-body-medium);
+    letter-spacing: var(--md-sys-typescale-body-medium-letter-spacing);
+
+    &:has(+ .dialog__actions) {
+      padding-block-end: 0;
+    }
+  }
+
+  &__body--overflowing {
+    border-block: 1px solid var(--md-sys-color-outline-variant);
+  }
+
+  &__body--full-bleed {
+    padding: 0;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding: 1.5rem 1.5rem;
+  }
+}
+
+@media (forced-colors: active) {
+  .dialog:is(:focus-visible, :has(:focus-visible)) {
+    outline-color: Highlight;
+  }
+}
+
+@starting-style {
+  .dialog[open]:not([data-closing]) {
+    opacity: 0;
+    scale: 0.95;
+
+    @media (prefers-reduced-motion: reduce) {
+      scale: none;
+    }
+
+    .dialog__surface {
+      block-size: 0;
+    }
+
+    &::backdrop {
+      opacity: 0;
+    }
+  }
+}

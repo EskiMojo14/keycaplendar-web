@@ -1,0 +1,68 @@
+# Dialogs
+
+Use the controlled native `Dialog` for modal workflows. It opens through
+`showModal()`, so browsers provide modal semantics, focus containment, focus
+restoration, Escape handling, and top-layer rendering. Dialogs default to
+`closedby="any"`; choose `"closerequest"` for Escape-only dismissal or `"none"`
+when the user must take an explicit action.
+
+```tsx
+import { Button } from "#/shared/components/buttons/button";
+import { Dialog, DialogContent } from "#/shared/components/dialog";
+import { MdSymbol } from "#/shared/components/symbol";
+
+<Dialog open={open} onClose={() => setOpen(false)}>
+  {({ close, requestClose }) => (
+    <DialogContent
+      title="Discard changes?"
+      description="Your edits will be lost."
+      heroIcon={<MdSymbol size={24}>warning</MdSymbol>}
+      actions={
+        <>
+          <Button color="text" autoFocus onClick={() => close()}>
+            Keep editing
+          </Button>
+          <Button color="filled" onClick={() => requestClose("discard")}>
+            Discard
+          </Button>
+        </>
+      }
+    >
+      <p>Do you want to discard your unsaved changes?</p>
+    </DialogContent>
+  )}
+</Dialog>;
+```
+
+`close(returnValue)` closes directly. `requestClose(returnValue)` first fires
+the cancel event, allowing `onCancel` to prevent dismissal for unsaved changes.
+Use native `<form method="dialog">` buttons when the form's submit value should
+be the dialog's return value. The parent should synchronize its `open` state in
+`onClose`.
+
+The dialog and its content are separate so callers can supply arbitrary content
+and action controls while reusing the title, description, body, and action
+layout. Basic dialogs use the web alert-dialog role, have a 280–560px container,
+and should contain no more than two actions. Titles use the headline-small
+typography token; supporting text and body content use body-medium. The optional `heroIcon` is
+decorative, centered above the title at 24px, and should not repeat information already
+conveyed by the title. Dialogs with a hero icon center the title while keeping
+supporting text start-aligned; without one, the title is start-aligned. Provide
+a visible title with `DialogContent` or an explicit
+`aria-label`. When preventing a close request, show why the dialog remains
+open and associate that message with the relevant control.
+
+Set `fullBleed` on `DialogContent` for edge-to-edge content. Its slot remains
+scrollable and has no component padding; add insets inside the content itself
+when needed. The content slot scrolls when its contents exceed the available
+space, and automatically displays 1px top and bottom dividers while overflowing.
+
+Exit motion uses native discrete top-layer transitions where supported and
+waits for finite exit animations before closing elsewhere. The content surface
+also animates from and to its intrinsic height where supported. Reduced-motion
+settings remove the scale and height movement. Outside dismissal remains available in browsers
+without `closedby` support; the fallback requires both pointer press and release
+outside the dialog.
+
+The component is adapted from
+[EskiMojo14/eskimojo's dialog](https://github.com/EskiMojo14/eskimojo/tree/bb4776b4d2060e4dfebc57dc79dc37899b6cce3e/src/shared/components/dialog).

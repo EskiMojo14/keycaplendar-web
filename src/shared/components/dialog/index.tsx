@@ -1,0 +1,432 @@
+/*
+ * Adapted from EskiMojo14/eskimojo at bb4776b4d2060e4dfebc57dc79dc37899b6cce3e.
+ * Copyright (c) 2026 eskimojo. Licensed under MIT; see THIRD_PARTY_NOTICES.
+ */
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
+import BEMHelper from "react-bem-helper";
+
+import { useLocalSlice } from "#/shared/hooks/use-local-slice";
+
+const dialogBem = BEMHelper("dialog");
+
+interface DialogLabels {
+  titleId: string;
+  descriptionId?: string;
+}
+
+const DialogContentContext = createContext<((labels: DialogLabels | null) => void) | null>(null);
+
+export type DialogClose = (returnValue?: string) => void;
+
+export interface DialogControls {
+  close: DialogClose;
+  requestClose: DialogClose;
+}
+
+interface DialogChildrenProps {
+  children: DialogProps["children"];
+  controls: DialogControls;
+}
+
+function DialogChildren({ children, controls }: DialogChildrenProps) {
+  return typeof children === "function" ? children(controls) : children;
+}
+
+let topLayerExitSupported: boolean | undefined;
+let topLayerExitSupportMethod: typeof CSS.supports | undefined;
+
+function supportsTopLayerExit() {
+  const supportMethod = CSS.supports;
+
+  if (topLayerExitSupported !== undefined && topLayerExitSupportMethod === supportMethod) {
+    return topLayerExitSupported;
+  }
+
+  topLayerExitSupportMethod = supportMethod;
+
+  if (
+    !supportMethod("overlay", "auto") ||
+    !supportMethod("transition-behavior", "allow-discrete")
+  ) {
+    topLayerExitSupported = false;
+
+    return false;
+  }
+
+  // Some browsers parse allow-discrete without actually transitioning display.
+  const probe = document.createElement("div");
+  probe.style.cssText = "transition: display 1s allow-discrete !important; display: block;";
+  document.body.append(probe);
+  const initialDisplay = getComputedStyle(probe).display;
+  probe.style.display = "none";
+  topLayerExitSupported =
+    initialDisplay === "block" && getComputedStyle(probe).display === initialDisplay;
+  probe.remove();
+
+  return topLayerExitSupported;
+}
+
+export interface DialogProps {
+  open: boolean;
+  onClose?: ComponentProps<"dialog">["onClose"];
+  onCancel?: ComponentProps<"dialog">["onCancel"];
+  closedby?: ComponentProps<"dialog">["closedby"];
+  children: ReactNode | ((controls: DialogControls) => ReactNode);
+  className?: string;
+  "aria-label"?: string;
+  "aria-labelledby"?: string;
+  "aria-describedby"?: string;
+}
+
+interface DialogLifecycleState {
+  exitPhase: "idle" | "closing";
+  returnValue: string | undefined;
+}
+
+interface BackdropPress {
+  pointerId: number;
+  startedOutside: boolean;
+}
+
+const initialDialogLifecycleState: DialogLifecycleState = {
+  exitPhase: "idle",
+  returnValue: undefined,
+};
+
+const dialogLifecycleSlice = {
+  initialState: initialDialogLifecycleState,
+  reducers: {
+    exitStarted(
+      state: DialogLifecycleState,
+      action: useLocalSlice.PayloadAction<string | undefined>,
+    ) {
+      state.exitPhase = "closing";
+      state.returnValue = action.payload;
+    },
+    exitFinished(state: DialogLifecycleState) {
+      state.exitPhase = "idle";
+      state.returnValue = undefined;
+    },
+  },
+};
+
+function useDialogLifecycle({ open, closedby }: Pick<DialogProps, "open" | "closedby">) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const closeRef = useRef<DialogClose | null>(null);
+  const requestRef = useRef<{ returnValue?: string } | null>(null);
+  const [lifecycle, transition] = useLocalSlice(dialogLifecycleSlice);
+  const close = useCallback((returnValue?: string) => closeRef.current?.(returnValue), []);
+
+  const requestClose = useCallback((returnValue?: string) => {
+    const dialog = dialogRef.current;
+
+    if (!dialog?.open || dialog.hasAttribute("data-closing")) return;
+
+    requestRef.current = { returnValue };
+
+    try {
+      if (typeof dialog.requestClose === "function") {
+        dialog.requestClose(returnValue);
+      } else if (dialog.dispatchEvent(new Event("cancel", { cancelable: true }))) {
+        closeRef.current?.(returnValue);
+      }
+    } finally {
+      requestRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    let backdropPress: BackdropPress | null = null;
+
+    const closeDialog: DialogClose = (returnValue) => {
+      if (!dialog?.open || dialog.hasAttribute("data-closing")) return;
+
+      if (supportsTopLayerExit()) {
+        dialog.close(returnValue);
+
+        return;
+      }
+
+      // Mark the DOM synchronously so repeated close requests are ignored before React commits.
+      dialog.setAttribute("data-closing", "");
+      transition.exitStarted(returnValue);
+    };
+
+    const isOutsideDialog = (event: PointerEvent) => {
+      if (!dialog) return false;
+
+      const bounds = dialog.getBoundingClientRect();
+
+      return (
+        event.clientX < bounds.left ||
+        event.clientX > bounds.right ||
+        event.clientY < bounds.top ||
+        event.clientY > bounds.bottom
+      );
+    };
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (event.button !== 0 || !event.isPrimary) return;
+
+      backdropPress = {
+        pointerId: event.pointerId,
+        startedOutside: isOutsideDialog(event),
+      };
+    };
+
+    const handlePointerUp = (event: PointerEvent) => {
+      if (backdropPress?.pointerId !== event.pointerId) return;
+
+      const pressedOutside = backdropPress.startedOutside;
+      backdropPress = null;
+
+      if (
+        pressedOutside &&
+        isOutsideDialog(event) &&
+        closedby === "any" &&
+        dialog &&
+        !Reflect.has(dialog, "closedBy")
+      ) {
+        requestClose();
+      }
+    };
+
+    const handlePointerCancel = (event: PointerEvent) => {
+      if (backdropPress?.pointerId === event.pointerId) backdropPress = null;
+    };
+
+    if (dialog) {
+      closeRef.current = closeDialog;
+      dialog.addEventListener("pointerdown", handlePointerDown);
+      dialog.addEventListener("pointerup", handlePointerUp);
+      dialog.addEventListener("pointercancel", handlePointerCancel);
+
+      if (open && !dialog.open) {
+        dialog.showModal();
+      } else if (open && dialog.hasAttribute("data-closing")) {
+        dialog.removeAttribute("data-closing");
+        transition.exitFinished();
+      } else if (!open && dialog.open) {
+        closeDialog();
+      }
+    }
+
+    return () => {
+      closeRef.current = null;
+
+      if (dialog) {
+        dialog.removeEventListener("pointerdown", handlePointerDown);
+        dialog.removeEventListener("pointerup", handlePointerUp);
+        dialog.removeEventListener("pointercancel", handlePointerCancel);
+      }
+    };
+  }, [open, closedby, requestClose, transition]);
+
+  useEffect(() => {
+    if (lifecycle.exitPhase !== "closing") return undefined;
+    const dialog = dialogRef.current;
+
+    if (!dialog) return undefined;
+
+    let cancelled = false;
+    let finished = false;
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+
+    const finishClosing = () => {
+      if (cancelled || finished) return;
+      finished = true;
+      clearTimeout(timeout);
+
+      if (dialog.open) dialog.close(lifecycle.returnValue);
+      dialog.removeAttribute("data-closing");
+      transition.exitFinished();
+    };
+
+    timeout = setTimeout(finishClosing, 2000);
+    const exitAnimations = dialog
+      .getAnimations({ subtree: true })
+      .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity);
+    void Promise.allSettled(exitAnimations.map((animation) => animation.finished)).then(
+      finishClosing,
+    );
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timeout);
+    };
+  }, [lifecycle.exitPhase, lifecycle.returnValue, transition]);
+
+  return {
+    close,
+    dialogRef,
+    exitFinished: transition.exitFinished,
+    isClosing: lifecycle.exitPhase === "closing",
+    requestClose,
+    requestRef,
+  };
+}
+
+export function Dialog({
+  open,
+  onClose,
+  onCancel,
+  closedby = "any",
+  children,
+  className,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
+  "aria-describedby": ariaDescribedBy,
+}: DialogProps) {
+  const [labels, setLabels] = useState<DialogLabels | null>(null);
+
+  const { close, dialogRef, exitFinished, isClosing, requestClose, requestRef } =
+    useDialogLifecycle({ open, closedby });
+
+  return (
+    <dialog
+      {...dialogBem({ extra: className })}
+      ref={dialogRef}
+      role="alertdialog"
+      data-closing={isClosing ? "" : undefined}
+      aria-label={ariaLabel}
+      aria-labelledby={ariaLabelledBy ?? (ariaLabel ? undefined : labels?.titleId)}
+      aria-describedby={ariaDescribedBy ?? labels?.descriptionId}
+      closedby={closedby}
+      onClose={(event) => {
+        exitFinished();
+        onClose?.(event);
+      }}
+      onCancel={(event) => {
+        onCancel?.(event);
+
+        if (event.defaultPrevented) return;
+
+        if (closedby === "none" && !requestRef.current) {
+          event.preventDefault();
+        } else if (!supportsTopLayerExit()) {
+          event.preventDefault();
+          close(requestRef.current?.returnValue);
+        }
+      }}
+    >
+      <DialogContentContext value={setLabels}>
+        <DialogChildren controls={{ close, requestClose }}>{children}</DialogChildren>
+      </DialogContentContext>
+    </dialog>
+  );
+}
+
+export interface DialogContentProps {
+  title: ReactNode;
+  description?: ReactNode;
+  children: ReactNode;
+  heroIcon?: ReactNode;
+  fullBleed?: boolean;
+  actions?: ReactNode;
+  className?: string;
+}
+
+export function DialogContent({
+  title,
+  description,
+  children,
+  heroIcon,
+  fullBleed = false,
+  actions,
+  className,
+}: DialogContentProps) {
+  const titleId = useId();
+  const descriptionId = useId();
+  const setLabels = useContext(DialogContentContext);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const [isOverflowing, setIsOverflowing] = useState(false);
+  const hasDescription = description !== undefined && description !== null && description !== false;
+
+  useEffect(() => {
+    setLabels?.({ titleId, descriptionId: hasDescription ? descriptionId : undefined });
+
+    return () => setLabels?.(null);
+  }, [setLabels, titleId, descriptionId, hasDescription]);
+
+  useEffect(() => {
+    const body = bodyRef.current;
+
+    if (!body) return undefined;
+
+    const updateOverflow = () => setIsOverflowing(body.scrollHeight > body.clientHeight);
+    const resizeObserver = new ResizeObserver(updateOverflow);
+    const observeChildren = () => {
+      for (const child of body.children) {
+        resizeObserver.observe(child);
+      }
+    };
+    const mutationObserver = new MutationObserver(() => {
+      observeChildren();
+      updateOverflow();
+    });
+
+    resizeObserver.observe(body);
+    observeChildren();
+    mutationObserver.observe(body, {
+      attributes: true,
+      characterData: true,
+      childList: true,
+      subtree: true,
+    });
+    updateOverflow();
+
+    return () => {
+      mutationObserver.disconnect();
+      resizeObserver.disconnect();
+    };
+  }, []);
+
+  return (
+    <div {...dialogBem({ element: "surface", extra: className })}>
+      <header
+        {...dialogBem({
+          element: "header",
+          modifiers: heroIcon ? "with-hero-icon" : undefined,
+        })}
+      >
+        {heroIcon && (
+          <div {...dialogBem({ element: "hero-icon" })} aria-hidden="true">
+            {heroIcon}
+          </div>
+        )}
+        <h1 {...dialogBem({ element: "title" })} id={titleId}>
+          {title}
+        </h1>
+        {hasDescription && (
+          <div {...dialogBem({ element: "description" })} id={descriptionId}>
+            {description}
+          </div>
+        )}
+      </header>
+      <div
+        {...dialogBem({
+          element: "body",
+          modifiers: [
+            ...(fullBleed ? ["full-bleed"] : []),
+            ...(isOverflowing ? ["overflowing"] : []),
+          ],
+        })}
+        ref={bodyRef}
+      >
+        {children}
+      </div>
+      {actions && <footer {...dialogBem({ element: "actions" })}>{actions}</footer>}
+    </div>
+  );
+}
