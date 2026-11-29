@@ -1,6 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
 
 import type { AppThunk } from "#/shared/store";
+import { hydrated } from "#/shared/store/actions";
 import { addAppListener } from "#/shared/store/listener";
 
 export interface SnackbarAction {
@@ -11,17 +12,28 @@ export interface SnackbarActionWithHandler extends SnackbarAction {
   onClick: () => void;
 }
 
-export interface SnackbarOptions<TAction extends SnackbarAction = SnackbarAction> {
+type SnackbarSerialize =
+  | {
+      serialize?: false;
+      action?: SnackbarActionWithHandler;
+    }
+  | {
+      serialize: true;
+      action?: never;
+    };
+
+export interface SnackbarOptions {
   message: string;
   duration?: number | null;
   showCloseButton?: boolean;
-  action?: TAction;
 }
 
 export interface SnackbarMessage extends SnackbarOptions {
   id: string;
   duration: number | null;
   showCloseButton: boolean;
+  action?: SnackbarAction;
+  serialize: boolean;
 }
 
 const initialState: Array<SnackbarMessage> = [];
@@ -44,17 +56,25 @@ export const snackbarSlice = createSlice({
   selectors: {
     selectSnackbars: (state) => state,
     selectQueuedSnackbar: (state) => state[0],
+    selectSerializeableSnackbars: (state) => state.filter((message) => message.serialize),
+  },
+  extraReducers(builder) {
+    builder.addCase(hydrated, (state, { payload }) => {
+      state.push(...payload.state.snackbars);
+    });
   },
 });
 
 export const { snackbarAdded, snackbarActioned, snackbarDismissed, snackbarsCleared } =
   snackbarSlice.actions;
-export const { selectSnackbars, selectQueuedSnackbar } = snackbarSlice.selectors;
+export const { selectSnackbars, selectQueuedSnackbar, selectSerializeableSnackbars } =
+  snackbarSlice.selectors;
 
 export const showSnackbar =
-  (options: string | SnackbarOptions<SnackbarActionWithHandler>): AppThunk<string> =>
+  (options: string | (SnackbarOptions & SnackbarSerialize)): AppThunk<string> =>
   (dispatch) => {
-    const input = typeof options === "string" ? { message: options } : options;
+    const input: SnackbarOptions & SnackbarSerialize =
+      typeof options === "string" ? { message: options } : options;
     const duration = input.duration === undefined ? (input.action ? null : 5000) : input.duration;
 
     if (!input.message.trim() || (input.action && !input.action.label.trim())) {
@@ -88,6 +108,7 @@ export const showSnackbar =
       duration,
       showCloseButton: duration === null || input.showCloseButton === true,
       action: input.action ? { label: input.action.label } : undefined,
+      serialize: input.serialize === true,
     };
     dispatch(snackbarAdded(message));
     return id;

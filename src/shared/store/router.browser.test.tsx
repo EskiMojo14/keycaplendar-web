@@ -6,12 +6,17 @@ import {
   RouterProvider,
 } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { Provider } from "react-redux";
 import { expect, test, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 
+import { SnackbarHost } from "#/shared/components/snackbar";
+import { showSnackbar } from "#/shared/lib/snackbar";
+
+import { hydrated } from "./actions";
 import { useAppSelector, useAppStore } from "./hooks";
 import { makeStore } from "./index";
-import { hydrated, setupReduxIntegration, type DehydratedReduxOpts } from "./router";
+import { setupReduxIntegration, type DehydratedReduxOpts } from "./router";
 
 interface StoreStatusProps {
   expectedStore: ReturnType<typeof makeStore>;
@@ -84,12 +89,52 @@ test("client hydration waits for router hydration before dispatching Redux hydra
 
   if (!hydrate) throw new Error("Expected Redux integration to add a hydrate callback.");
 
-  const reduxOpts = { state: {} };
+  const reduxOpts = { state: { snackbars: [] } };
   await hydrate({ redux: reduxOpts });
 
   expect(events).toEqual(["router:start", "router:complete", "redux"]);
   expect(receivedReduxPayloads).toEqual([reduxOpts]);
   expect(originalHydrate).toHaveBeenCalledOnce();
+});
+
+test("displays opted-in server messages after router hydration", async () => {
+  const serverStore = makeStore();
+  const serverRouter = createRouter({ routeTree: createRootRoute(), isServer: true });
+  setupReduxIntegration({ router: serverRouter, store: serverStore });
+  serverStore.dispatch(showSnackbar("Server-only message"));
+  serverStore.dispatch(
+    showSnackbar({ message: "Saved on the server", serialize: true, duration: null }),
+  );
+  serverStore.dispatch(showSnackbar({ message: "Also saved", serialize: true, duration: null }));
+
+  const dehydrate = serverRouter.options.dehydrate;
+  if (!dehydrate) throw new Error("Expected Redux integration to add a dehydrate callback.");
+  const payload = structuredClone(await dehydrate());
+
+  const clientStore = makeStore();
+  const clientRouter = createRouter({ routeTree: createRootRoute(), isServer: false });
+  setupReduxIntegration({ router: clientRouter, store: clientStore });
+  const hydrate = clientRouter.options.hydrate;
+  if (!hydrate) throw new Error("Expected Redux integration to add a hydrate callback.");
+  await hydrate(payload);
+
+  await page.render(
+    <Provider store={clientStore}>
+      <SnackbarHost />
+    </Provider>,
+  );
+  await expect.element(page.getByText("Saved on the server", { exact: true })).toBeVisible();
+  await expect
+    .element(page.getByText("Server-only message", { exact: true }))
+    .not.toBeInTheDocument();
+  await expect.element(page.getByText("Also saved", { exact: true })).not.toBeInTheDocument();
+  await page.getByRole("button", { name: "Dismiss notification" }).click();
+  await expect
+    .element(page.getByText("Saved on the server", { exact: true }))
+    .not.toBeInTheDocument();
+  await expect.element(page.getByText("Also saved", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Dismiss notification" }).click();
+  await expect.element(page.getByText("Also saved", { exact: true })).not.toBeInTheDocument();
 });
 
 test("client hydration skips Redux dispatch when there is no Redux payload", async () => {
