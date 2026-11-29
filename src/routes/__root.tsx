@@ -263,6 +263,8 @@ function AccountAction({ signedIn }: { signedIn: boolean }) {
     } catch (navigationError) {
       console.error("Could not refresh navigation after signing out.", navigationError);
       window.location.assign("/");
+    } finally {
+      setPending(false);
     }
   }
 
