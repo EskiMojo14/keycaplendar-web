@@ -23,7 +23,8 @@
     "preview": "vp preview",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "prepare": "vp config"
+    "prepare": "vp config",
+    "supabase:gen-types": "supabase gen types typescript > types/supabase.gen.ts"
   },
   "dependencies": {
     "@kyralabs/m3e-shapes": "^1.8.0",
