@@ -9,16 +9,28 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as exploreChar123TabChar125RouteImport } from './routes/(explore)/{-$tab}'
+import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
 import { Route as StatisticsTabRouteImport } from './routes/statistics/$tab'
 import { Route as signedInMySetsTabRouteImport } from './routes/(signed-in)/my-sets/$tab'
 
+const SignInRoute = SignInRouteImport.update({
+  id: '/sign-in',
+  path: '/sign-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const exploreChar123TabChar125Route =
   exploreChar123TabChar125RouteImport.update({
     id: '/(explore)/{-$tab}',
     path: '/{-$tab}',
     getParentRoute: () => rootRouteImport,
   } as any)
+const AuthCallbackRoute = AuthCallbackRouteImport.update({
+  id: '/auth/callback',
+  path: '/auth/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StatisticsTabRoute = StatisticsTabRouteImport.update({
   id: '/statistics/$tab',
   path: '/statistics/$tab',
@@ -31,46 +43,80 @@ const signedInMySetsTabRoute = signedInMySetsTabRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
+  '/sign-in': typeof SignInRoute
   '/{-$tab}': typeof exploreChar123TabChar125Route
+  '/auth/callback': typeof AuthCallbackRoute
   '/statistics/$tab': typeof StatisticsTabRoute
   '/my-sets/$tab': typeof signedInMySetsTabRoute
 }
 export interface FileRoutesByTo {
+  '/sign-in': typeof SignInRoute
   '/{-$tab}': typeof exploreChar123TabChar125Route
+  '/auth/callback': typeof AuthCallbackRoute
   '/statistics/$tab': typeof StatisticsTabRoute
   '/my-sets/$tab': typeof signedInMySetsTabRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/sign-in': typeof SignInRoute
   '/(explore)/{-$tab}': typeof exploreChar123TabChar125Route
+  '/auth/callback': typeof AuthCallbackRoute
   '/statistics/$tab': typeof StatisticsTabRoute
   '/(signed-in)/my-sets/$tab': typeof signedInMySetsTabRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/{-$tab}' | '/statistics/$tab' | '/my-sets/$tab'
+  fullPaths:
+    | '/sign-in'
+    | '/{-$tab}'
+    | '/auth/callback'
+    | '/statistics/$tab'
+    | '/my-sets/$tab'
   fileRoutesByTo: FileRoutesByTo
-  to: '/{-$tab}' | '/statistics/$tab' | '/my-sets/$tab'
+  to:
+    | '/sign-in'
+    | '/{-$tab}'
+    | '/auth/callback'
+    | '/statistics/$tab'
+    | '/my-sets/$tab'
   id:
     | '__root__'
+    | '/sign-in'
     | '/(explore)/{-$tab}'
+    | '/auth/callback'
     | '/statistics/$tab'
     | '/(signed-in)/my-sets/$tab'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  SignInRoute: typeof SignInRoute
   exploreChar123TabChar125Route: typeof exploreChar123TabChar125Route
+  AuthCallbackRoute: typeof AuthCallbackRoute
   StatisticsTabRoute: typeof StatisticsTabRoute
   signedInMySetsTabRoute: typeof signedInMySetsTabRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/sign-in': {
+      id: '/sign-in'
+      path: '/sign-in'
+      fullPath: '/sign-in'
+      preLoaderRoute: typeof SignInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/(explore)/{-$tab}': {
       id: '/(explore)/{-$tab}'
       path: '/{-$tab}'
       fullPath: '/{-$tab}'
       preLoaderRoute: typeof exploreChar123TabChar125RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/callback': {
+      id: '/auth/callback'
+      path: '/auth/callback'
+      fullPath: '/auth/callback'
+      preLoaderRoute: typeof AuthCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/statistics/$tab': {
@@ -91,7 +137,9 @@ declare module '@tanstack/react-router' {
 }
 
 const rootRouteChildren: RootRouteChildren = {
+  SignInRoute: SignInRoute,
   exploreChar123TabChar125Route: exploreChar123TabChar125Route,
+  AuthCallbackRoute: AuthCallbackRoute,
   StatisticsTabRoute: StatisticsTabRoute,
   signedInMySetsTabRoute: signedInMySetsTabRoute,
 }

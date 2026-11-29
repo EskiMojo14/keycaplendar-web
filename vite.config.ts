@@ -114,6 +114,9 @@ const config = defineConfig({
   resolve: {
     tsconfigPaths: true,
   },
+  optimizeDeps: {
+    include: ["@supabase/ssr", "@supabase/supabase-js"],
+  },
   plugins: lazyPlugins(() => [
     ...materialSymbols({
       knownSymbolsModule: fileURLToPath(new URL("./vite/known-symbols.ts", import.meta.url)),
