@@ -3,6 +3,8 @@
 Long-lived technical documentation for Keycaplendar architecture and
 verified project decisions.
 
+- [Data authorization](data-authorization.md): Catalog roles, row-level
+  security, private designer identity links, SDK RPCs, and admin bootstrap.
 - [Design references](design-references.md): Official MD3 guidelines and Kyra
   Labs M3 Expressive Web implementation references.
 - [Image palettes](image-palettes.md): Isomorphic RGBA-to-Material color

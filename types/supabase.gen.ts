@@ -1,515 +1,378 @@
-export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
-  graphql_public: {
-    Tables: {
-      [_ in never]: never;
-    };
-    Views: {
-      [_ in never]: never;
-    };
-    Functions: {
-      graphql: {
-        Args: { extensions?: Json; operationName?: string; query?: string; variables?: Json };
-        Returns: Json;
-      };
-    };
-    Enums: {
-      [_ in never]: never;
-    };
-    CompositeTypes: {
-      [_ in never]: never;
-    };
-  };
-  public: {
-    Tables: {
-      designers: {
-        Row: {
-          created_at: string;
-          username: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          created_at?: string;
-          username: string;
-        };
-        Update: {
-          created_at?: string;
-          username?: string;
-        };
-        Relationships: [];
-      };
-      designs: {
-        Row: {
-          created_at: string;
-          designer_name: string;
-          keyset_id: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          created_at?: string;
-          designer_name: string;
-          keyset_id: string;
-        };
-        Update: {
-          created_at?: string;
-          designer_name?: string;
-          keyset_id?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: "designs_designer_name_fkey";
-            columns: ["designer_name"];
-            isOneToOne: false;
-            referencedRelation: "designers";
-            referencedColumns: ["username"];
-          },
-          {
-            foreignKeyName: "designs_keyset_id_fkey";
-            columns: ["keyset_id"];
-            isOneToOne: false;
-            referencedRelation: "keysets";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "designs_keyset_id_fkey";
-            columns: ["keyset_id"];
-            isOneToOne: false;
-            referencedRelation: "keysets_with_status";
-            referencedColumns: ["id"];
-          },
-        ];
-      };
-      keysets: {
-        Row: {
-          _eta: string | null;
-          _eta_precision: Database["public"]["Enums"]["date_precision"] | null;
-          _original_eta: string | null;
-          _original_eta_precision: Database["public"]["Enums"]["date_precision"] | null;
-          _ship_date: string | null;
-          _ship_date_precision: Database["public"]["Enums"]["date_precision"] | null;
-          colorway: string;
-          created_at: string;
-          details: string;
-          eta: string | null;
-          gb_end: string | null;
-          gb_launch: string | null;
-          ic_date: string;
-          id: string;
-          manufacturer: string | null;
-          notes: string | null;
-          original_eta: string | null;
-          profile: string;
-          revision: number | null;
-          sales_graph: string | null;
-          ship_date: string | null;
-          shipped: boolean | null;
-          status_override: Database["public"]["Enums"]["keyset_status"] | null;
-          thumbnail: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          _eta?: string | null;
-          _eta_precision?: Database["public"]["Enums"]["date_precision"] | null;
-          _original_eta?: string | null;
-          _original_eta_precision?: Database["public"]["Enums"]["date_precision"] | null;
-          _ship_date?: string | null;
-          _ship_date_precision?: Database["public"]["Enums"]["date_precision"] | null;
-          colorway: string;
-          created_at?: string;
-          details: string;
-          eta?: never;
-          gb_end?: string | null;
-          gb_launch?: string | null;
-          ic_date: string;
-          id: string;
-          manufacturer?: string | null;
-          notes?: string | null;
-          original_eta?: never;
-          profile: string;
-          revision?: number | null;
-          sales_graph?: string | null;
-          ship_date?: never;
-          shipped?: boolean | null;
-          status_override?: Database["public"]["Enums"]["keyset_status"] | null;
-          thumbnail: string;
-        };
-        Update: {
-          _eta?: string | null;
-          _eta_precision?: Database["public"]["Enums"]["date_precision"] | null;
-          _original_eta?: string | null;
-          _original_eta_precision?: Database["public"]["Enums"]["date_precision"] | null;
-          _ship_date?: string | null;
-          _ship_date_precision?: Database["public"]["Enums"]["date_precision"] | null;
-          colorway?: string;
-          created_at?: string;
-          details?: string;
-          eta?: never;
-          gb_end?: string | null;
-          gb_launch?: string | null;
-          ic_date?: string;
-          id?: string;
-          manufacturer?: string | null;
-          notes?: string | null;
-          original_eta?: never;
-          profile?: string;
-          revision?: number | null;
-          sales_graph?: string | null;
-          ship_date?: never;
-          shipped?: boolean | null;
-          status_override?: Database["public"]["Enums"]["keyset_status"] | null;
-          thumbnail?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: "keysets_manufacturer_fkey";
-            columns: ["manufacturer"];
-            isOneToOne: false;
-            referencedRelation: "manufacturers";
-            referencedColumns: ["name"];
-          },
-          {
-            foreignKeyName: "keysets_profile_fkey";
-            columns: ["profile"];
-            isOneToOne: false;
-            referencedRelation: "profiles";
-            referencedColumns: ["name"];
-          },
-        ];
-      };
-      listings: {
-        Row: {
-          created_at: string;
-          gb_end: string | null;
-          keyset_id: string;
-          listing_id: number;
-          regions: string[] | null;
-          url: string | null;
-          vendor_name: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          created_at?: string;
-          gb_end?: string | null;
-          keyset_id: string;
-          listing_id?: never;
-          regions?: string[] | null;
-          url?: string | null;
-          vendor_name: string;
-        };
-        Update: {
-          created_at?: string;
-          gb_end?: string | null;
-          keyset_id?: string;
-          listing_id?: never;
-          regions?: string[] | null;
-          url?: string | null;
-          vendor_name?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: "listings_keyset_id_fkey";
-            columns: ["keyset_id"];
-            isOneToOne: false;
-            referencedRelation: "keysets";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "listings_keyset_id_fkey";
-            columns: ["keyset_id"];
-            isOneToOne: false;
-            referencedRelation: "keysets_with_status";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "listings_vendor_name_fkey";
-            columns: ["vendor_name"];
-            isOneToOne: false;
-            referencedRelation: "vendors";
-            referencedColumns: ["name"];
-          },
-        ];
-      };
-      manufacturers: {
-        Row: {
-          created_at: string;
-          name: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          created_at?: string;
-          name: string;
-        };
-        Update: {
-          created_at?: string;
-          name?: string;
-        };
-        Relationships: [];
-      };
-      profiles: {
-        Row: {
-          created_at: string;
-          name: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          created_at?: string;
-          name: string;
-        };
-        Update: {
-          created_at?: string;
-          name?: string;
-        };
-        Relationships: [];
-      };
-      vendors: {
-        Row: {
-          country: string;
-          created_at: string;
-          name: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          country: string;
-          created_at?: string;
-          name: string;
-        };
-        Update: {
-          country?: string;
-          created_at?: string;
-          name?: string;
-        };
-        Relationships: [];
-      };
-    };
-    Views: {
-      keysets_with_status: {
-        Row: {
-          _eta: string | null;
-          _eta_precision: Database["public"]["Enums"]["date_precision"] | null;
-          _original_eta: string | null;
-          _original_eta_precision: Database["public"]["Enums"]["date_precision"] | null;
-          _ship_date: string | null;
-          _ship_date_precision: Database["public"]["Enums"]["date_precision"] | null;
-          colorway: string;
-          created_at: string;
-          details: string;
-          eta: string | null;
-          gb_end: string | null;
-          gb_launch: string | null;
-          ic_date: string;
-          id: string;
-          manufacturer: string | null;
-          notes: string | null;
-          original_eta: string | null;
-          profile: string;
-          revision: number | null;
-          sales_graph: string | null;
-          ship_date: string | null;
-          shipped: boolean | null;
-          status: Database["public"]["Enums"]["keyset_status"] | null;
-          status_override: Database["public"]["Enums"]["keyset_status"] | null;
-          thumbnail: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          _eta?: string | null;
-          _eta_precision?: Database["public"]["Enums"]["date_precision"] | null;
-          _original_eta?: string | null;
-          _original_eta_precision?: Database["public"]["Enums"]["date_precision"] | null;
-          _ship_date?: string | null;
-          _ship_date_precision?: Database["public"]["Enums"]["date_precision"] | null;
-          colorway?: string | null;
-          created_at?: string | null;
-          details?: string | null;
-          eta?: string | null;
-          gb_end?: string | null;
-          gb_launch?: string | null;
-          ic_date?: string | null;
-          id?: string | null;
-          manufacturer?: string | null;
-          notes?: string | null;
-          original_eta?: string | null;
-          profile?: string | null;
-          revision?: number | null;
-          sales_graph?: string | null;
-          ship_date?: string | null;
-          shipped?: boolean | null;
-          status?: never;
-          status_override?: Database["public"]["Enums"]["keyset_status"] | null;
-          thumbnail?: string | null;
-        };
-        Update: {
-          _eta?: string | null;
-          _eta_precision?: Database["public"]["Enums"]["date_precision"] | null;
-          _original_eta?: string | null;
-          _original_eta_precision?: Database["public"]["Enums"]["date_precision"] | null;
-          _ship_date?: string | null;
-          _ship_date_precision?: Database["public"]["Enums"]["date_precision"] | null;
-          colorway?: string | null;
-          created_at?: string | null;
-          details?: string | null;
-          eta?: string | null;
-          gb_end?: string | null;
-          gb_launch?: string | null;
-          ic_date?: string | null;
-          id?: string | null;
-          manufacturer?: string | null;
-          notes?: string | null;
-          original_eta?: string | null;
-          profile?: string | null;
-          revision?: number | null;
-          sales_graph?: string | null;
-          ship_date?: string | null;
-          shipped?: boolean | null;
-          status?: never;
-          status_override?: Database["public"]["Enums"]["keyset_status"] | null;
-          thumbnail?: string | null;
-        };
-        Relationships: [
-          {
-            foreignKeyName: "keysets_manufacturer_fkey";
-            columns: ["manufacturer"];
-            isOneToOne: false;
-            referencedRelation: "manufacturers";
-            referencedColumns: ["name"];
-          },
-          {
-            foreignKeyName: "keysets_profile_fkey";
-            columns: ["profile"];
-            isOneToOne: false;
-            referencedRelation: "profiles";
-            referencedColumns: ["name"];
-          },
-        ];
-      };
-    };
-    Functions: {
-      [_ in never]: never;
-    };
-    Enums: {
-      date_precision: "day" | "week" | "month" | "quarter" | "year";
-      keyset_status: "ic" | "future" | "ongoing" | "closed";
-    };
-    CompositeTypes: {
-      [_ in never]: never;
-    };
-  };
-};
 
-type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">;
+  "graphql_public": {
+          Tables: {
+            [_ in never]: never
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "graphql":
+{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"public": {
+          Tables: {
+            "designers": {
+                  Row: {
+                    "created_at": string,"username": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"username": string
+                  }
+                  Update: {
+                    "created_at"?: string,"username"?: string
+                  }
+                  Relationships: [
 
-type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">];
+                  ]
+                },"designs": {
+                  Row: {
+                    "created_at": string,"designer_name": string,"keyset_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"designer_name": string,"keyset_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"designer_name"?: string,"keyset_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "designs_designer_name_fkey"
+      columns: ["designer_name"]
+isOneToOne: false
+      referencedRelation: "designers"
+      referencedColumns: ["username"]
+    },{
+      foreignKeyName: "designs_keyset_id_fkey"
+      columns: ["keyset_id"]
+isOneToOne: false
+      referencedRelation: "keysets"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "designs_keyset_id_fkey"
+      columns: ["keyset_id"]
+isOneToOne: false
+      referencedRelation: "keysets_with_status"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"keysets": {
+                  Row: {
+                    "_eta": string | null,"_eta_precision": Database["public"]['Enums']["date_precision"] | null,"_original_eta": string | null,"_original_eta_precision": Database["public"]['Enums']["date_precision"] | null,"_ship_date": string | null,"_ship_date_precision": Database["public"]['Enums']["date_precision"] | null,"colorway": string,"created_at": string,"details": string,"eta": string | null,"gb_end": string | null,"gb_launch": string | null,"ic_date": string,"id": string,"manufacturer": string | null,"notes": string | null,"original_eta": string | null,"profile": string,"revision": number | null,"sales_graph": string | null,"ship_date": string | null,"shipped": boolean | null,"status_override": Database["public"]['Enums']["keyset_status"] | null,"thumbnail": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "_eta"?: string | null,"_eta_precision"?: Database["public"]['Enums']["date_precision"] | null,"_original_eta"?: string | null,"_original_eta_precision"?: Database["public"]['Enums']["date_precision"] | null,"_ship_date"?: string | null,"_ship_date_precision"?: Database["public"]['Enums']["date_precision"] | null,"colorway": string,"created_at"?: string,"details": string,"eta"?: never,"gb_end"?: string | null,"gb_launch"?: string | null,"ic_date": string,"id": string,"manufacturer"?: string | null,"notes"?: string | null,"original_eta"?: never,"profile": string,"revision"?: number | null,"sales_graph"?: string | null,"ship_date"?: never,"shipped"?: boolean | null,"status_override"?: Database["public"]['Enums']["keyset_status"] | null,"thumbnail": string
+                  }
+                  Update: {
+                    "_eta"?: string | null,"_eta_precision"?: Database["public"]['Enums']["date_precision"] | null,"_original_eta"?: string | null,"_original_eta_precision"?: Database["public"]['Enums']["date_precision"] | null,"_ship_date"?: string | null,"_ship_date_precision"?: Database["public"]['Enums']["date_precision"] | null,"colorway"?: string,"created_at"?: string,"details"?: string,"eta"?: never,"gb_end"?: string | null,"gb_launch"?: string | null,"ic_date"?: string,"id"?: string,"manufacturer"?: string | null,"notes"?: string | null,"original_eta"?: never,"profile"?: string,"revision"?: number | null,"sales_graph"?: string | null,"ship_date"?: never,"shipped"?: boolean | null,"status_override"?: Database["public"]['Enums']["keyset_status"] | null,"thumbnail"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "keysets_manufacturer_fkey"
+      columns: ["manufacturer"]
+isOneToOne: false
+      referencedRelation: "manufacturers"
+      referencedColumns: ["name"]
+    },{
+      foreignKeyName: "keysets_profile_fkey"
+      columns: ["profile"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["name"]
+    }
+                  ]
+                },"listings": {
+                  Row: {
+                    "created_at": string,"gb_end": string | null,"keyset_id": string,"listing_id": number,"regions": (string)[] | null,"url": string | null,"vendor_name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"gb_end"?: string | null,"keyset_id": string,"listing_id"?: never,"regions"?: (string)[] | null,"url"?: string | null,"vendor_name": string
+                  }
+                  Update: {
+                    "created_at"?: string,"gb_end"?: string | null,"keyset_id"?: string,"listing_id"?: never,"regions"?: (string)[] | null,"url"?: string | null,"vendor_name"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "listings_keyset_id_fkey"
+      columns: ["keyset_id"]
+isOneToOne: false
+      referencedRelation: "keysets"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "listings_keyset_id_fkey"
+      columns: ["keyset_id"]
+isOneToOne: false
+      referencedRelation: "keysets_with_status"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "listings_vendor_name_fkey"
+      columns: ["vendor_name"]
+isOneToOne: false
+      referencedRelation: "vendors"
+      referencedColumns: ["name"]
+    }
+                  ]
+                },"manufacturers": {
+                  Row: {
+                    "created_at": string,"name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"name": string
+                  }
+                  Update: {
+                    "created_at"?: string,"name"?: string
+                  }
+                  Relationships: [
+
+                  ]
+                },"profiles": {
+                  Row: {
+                    "created_at": string,"name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"name": string
+                  }
+                  Update: {
+                    "created_at"?: string,"name"?: string
+                  }
+                  Relationships: [
+
+                  ]
+                },"vendors": {
+                  Row: {
+                    "country": string,"created_at": string,"name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "country": string,"created_at"?: string,"name": string
+                  }
+                  Update: {
+                    "country"?: string,"created_at"?: string,"name"?: string
+                  }
+                  Relationships: [
+
+                  ]
+                }
+          }
+          Views: {
+            "keysets_with_status": {
+                  Row: {
+                    "_eta": string | null,"_eta_precision": Database["public"]['Enums']["date_precision"] | null,"_original_eta": string | null,"_original_eta_precision": Database["public"]['Enums']["date_precision"] | null,"_ship_date": string | null,"_ship_date_precision": Database["public"]['Enums']["date_precision"] | null,"colorway": string,"created_at": string,"details": string,"eta": string | null,"gb_end": string | null,"gb_launch": string | null,"ic_date": string,"id": string,"manufacturer": string | null,"notes": string | null,"original_eta": string | null,"profile": string,"revision": number | null,"sales_graph": string | null,"ship_date": string | null,"shipped": boolean | null,"status": Database["public"]['Enums']["keyset_status"] | null,"status_override": Database["public"]['Enums']["keyset_status"] | null,"thumbnail": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                           "_eta"?: string | null,"_eta_precision"?: Database["public"]['Enums']["date_precision"] | null,"_original_eta"?: string | null,"_original_eta_precision"?: Database["public"]['Enums']["date_precision"] | null,"_ship_date"?: string | null,"_ship_date_precision"?: Database["public"]['Enums']["date_precision"] | null,"colorway"?: string | null,"created_at"?: string | null,"details"?: string | null,"eta"?: string | null,"gb_end"?: string | null,"gb_launch"?: string | null,"ic_date"?: string | null,"id"?: string | null,"manufacturer"?: string | null,"notes"?: string | null,"original_eta"?: string | null,"profile"?: string | null,"revision"?: number | null,"sales_graph"?: string | null,"ship_date"?: string | null,"shipped"?: boolean | null,"status"?: never,"status_override"?: Database["public"]['Enums']["keyset_status"] | null,"thumbnail"?: string | null
+                         }
+                        Update: {
+                           "_eta"?: string | null,"_eta_precision"?: Database["public"]['Enums']["date_precision"] | null,"_original_eta"?: string | null,"_original_eta_precision"?: Database["public"]['Enums']["date_precision"] | null,"_ship_date"?: string | null,"_ship_date_precision"?: Database["public"]['Enums']["date_precision"] | null,"colorway"?: string | null,"created_at"?: string | null,"details"?: string | null,"eta"?: string | null,"gb_end"?: string | null,"gb_launch"?: string | null,"ic_date"?: string | null,"id"?: string | null,"manufacturer"?: string | null,"notes"?: string | null,"original_eta"?: string | null,"profile"?: string | null,"revision"?: number | null,"sales_graph"?: string | null,"ship_date"?: string | null,"shipped"?: boolean | null,"status"?: never,"status_override"?: Database["public"]['Enums']["keyset_status"] | null,"thumbnail"?: string | null
+                         }
+                        Relationships: [
+                    {
+      foreignKeyName: "keysets_manufacturer_fkey"
+      columns: ["manufacturer"]
+isOneToOne: false
+      referencedRelation: "manufacturers"
+      referencedColumns: ["name"]
+    },{
+      foreignKeyName: "keysets_profile_fkey"
+      columns: ["profile"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["name"]
+    }
+                  ]
+                }
+          }
+          Functions: {
+            "create_keyset":
+{ Args: { "p_colorway": string,"p_details": string,"p_eta"?: string,"p_eta_precision"?: Database["public"]['Enums']["date_precision"],"p_gb_end"?: string,"p_gb_launch"?: string,"p_ic_date": string,"p_id": string,"p_manufacturer"?: string,"p_notes"?: string,"p_original_eta"?: string,"p_original_eta_precision"?: Database["public"]['Enums']["date_precision"],"p_profile": string,"p_revision"?: number,"p_sales_graph"?: string,"p_ship_date"?: string,"p_ship_date_precision"?: Database["public"]['Enums']["date_precision"],"p_shipped"?: boolean,"p_status_override"?: Database["public"]['Enums']["keyset_status"],"p_thumbnail": string }; Returns: {
+              "_eta": string | null,
+"_eta_precision": Database["public"]['Enums']["date_precision"] | null,
+"_original_eta": string | null,
+"_original_eta_precision": Database["public"]['Enums']["date_precision"] | null,
+"_ship_date": string | null,
+"_ship_date_precision": Database["public"]['Enums']["date_precision"] | null,
+"colorway": string,
+"created_at": string,
+"details": string,
+"eta": string | null,
+"gb_end": string | null,
+"gb_launch": string | null,
+"ic_date": string,
+"id": string,
+"manufacturer": string | null,
+"notes": string | null,
+"original_eta": string | null,
+"profile": string,
+"revision": number | null,
+"sales_graph": string | null,
+"ship_date": string | null,
+"shipped": boolean | null,
+"status": Database["public"]['Enums']["keyset_status"] | null,
+"status_override": Database["public"]['Enums']["keyset_status"] | null,
+"thumbnail": string
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "keysets_with_status"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"current_roles":
+{ Args: Record<PropertyKey, never>; Returns: (string)[]
+                           },
+"grant_editor":
+{ Args: { "target_user_id": string }; Returns: undefined
+                           },
+"link_designer_user":
+{ Args: { "p_auth_user_id": string,"p_designer_username": string }; Returns: undefined
+                           },
+"revoke_editor":
+{ Args: { "target_user_id": string }; Returns: undefined
+                           },
+"unlink_designer_user":
+{ Args: { "p_designer_username": string }; Returns: undefined
+                           }
+          }
+          Enums: {
+            "date_precision": "day"|"week"|"month"|"quarter"|"year","keyset_status": "ic"|"future"|"ongoing"|"closed"
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        }
+}
+
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
 
 export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals;
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never) = never,
+    : never = never
 > = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
       DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
-      Row: infer R;
+      Row: infer R
     }
     ? R
     : never
   : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
-    ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
-        Row: infer R;
-      }
-      ? R
-      : never
-    : never;
+  ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : never
 
 export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals;
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never) = never,
+    : never = never
 > = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Insert: infer I;
+      Insert: infer I
     }
     ? I
     : never
   : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
-    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
-        Insert: infer I;
-      }
-      ? I
-      : never
-    : never;
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : never
 
 export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals;
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never) = never,
+    : never = never
 > = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Update: infer U;
+      Update: infer U
     }
     ? U
     : never
   : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
-    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
-        Update: infer U;
-      }
-      ? U
-      : never
-    : never;
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : never
 
 export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals;
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never) = never,
+    : never = never
 > = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
   : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
-    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
-    : never;
+  ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+  : never
 
 export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals;
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never) = never,
+    : never = never
 > = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
   : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
-    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
-    : never;
+  ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+  : never
 
 export const Constants = {
-  graphql_public: {
-    Enums: {},
-  },
-  public: {
-    Enums: {
-      date_precision: ["day", "week", "month", "quarter", "year"],
-      keyset_status: ["ic", "future", "ongoing", "closed"],
-    },
-  },
-} as const;
+  "graphql_public": {
+          Enums: {
+
+          }
+        },"public": {
+          Enums: {
+            "date_precision": ["day", "week", "month", "quarter", "year"],"keyset_status": ["ic", "future", "ongoing", "closed"]
+          }
+        }
+} as const

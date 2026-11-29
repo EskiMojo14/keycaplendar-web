@@ -1,0 +1,112 @@
+# Data authorization
+
+The catalog is publicly readable. Mutations are granted through Supabase Auth
+roles and enforced by PostgreSQL grants and row-level security, so access rules
+apply to SDK queries as well as other Data API clients.
+
+## Roles
+
+Application roles are stored in `private.user_roles`, not in user-editable
+metadata or JWT claims. Role changes therefore take effect on the next database
+request without waiting for a token refresh.
+
+- **Admin:** can perform all editor actions, grant or revoke editor access, and
+  nominate or remove Auth users as designers.
+- **Editor:** can create, update, and delete records in every public catalog
+  table. Editors cannot read or modify Auth accounts or the private links
+  between Auth users and designer records. Removing a linked designer record
+  requires an admin to unlink its Auth account first.
+- **Designer:** is derived from a private link between one Auth user and one
+  designer record. Designers can update and delete keysets that list them as a
+  designer. They create keysets through an RPC that also creates their
+  designer-keyset relationship in the same transaction.
+- **Other signed-in users:** can read public catalog data but cannot mutate it.
+
+The `public.current_roles` RPC returns the caller's current roles as a text
+array. The `private.designer_users` mapping is not exposed through the Data API,
+so public reads of designer records do not reveal Auth user IDs.
+
+## Initial admin
+
+The first admin must be assigned through a trusted SQL connection after their
+Auth account exists. Use the user's Auth UUID from the Supabase dashboard:
+
+```sql
+INSERT INTO private.user_roles (user_id, role)
+VALUES ('<auth-user-uuid>', 'admin');
+```
+
+Do not expose a client-side RPC for assigning admin access. Once bootstrapped,
+admins grant and revoke editor access through `public.grant_editor` and
+`public.revoke_editor`. Only admins can nominate or remove designers through
+`public.link_designer_user` and `public.unlink_designer_user`.
+
+## Supabase SDK
+
+The RPCs live in the already exposed `public` schema so the local Data API can
+start before migrations have created application objects. Each RPC is a
+`SECURITY DEFINER` function with a fixed empty `search_path`, explicit
+authentication or role checks, and execution revoked from `PUBLIC`, `anon`,
+and `service_role`; only `authenticated` receives execution grants. Do not
+broaden those grants.
+
+Read roles and grant editor access with the typed Supabase client:
+
+```ts
+const { data: roles, error: rolesError } = await supabase.rpc("current_roles");
+
+if (rolesError) throw rolesError;
+
+const { error: grantError } = await supabase.rpc("grant_editor", {
+  target_user_id: userId,
+});
+
+if (grantError) throw grantError;
+```
+
+Admins link or unlink designer records to Auth users with the corresponding
+RPCs:
+
+```ts
+const { error } = await supabase.rpc("link_designer_user", {
+  p_designer_username: "example-designer",
+  p_auth_user_id: userId,
+});
+
+if (error) throw error;
+
+const { error: unlinkError } = await supabase.rpc("unlink_designer_user", {
+  p_designer_username: "example-designer",
+});
+
+if (unlinkError) throw unlinkError;
+```
+
+A designer creates a keyset and its initial designer relationship atomically:
+
+```ts
+const { data, error } = await supabase.rpc("create_keyset", {
+  p_id: "example-keyset",
+  p_profile: "Example Profile",
+  p_colorway: "Example colorway",
+  p_ic_date: "2026-01-01",
+  p_thumbnail: "https://example.com/thumbnail.png",
+  p_details: "Keyset details",
+});
+
+if (error) throw error;
+```
+
+For regular reads and editor-managed table mutations, continue using the public
+schema through the Supabase SDK. Never put a Supabase secret key in browser
+code; server-side secret-key access bypasses these client RLS policies.
+
+## Verification
+
+The pgTAP tests in [`supabase/tests/`](../supabase/tests/) cover public reads,
+role discovery and changes, designer ownership, the keyset creation RPC, and
+role escalation boundaries. Run them with the local Supabase stack:
+
+```bash
+vpx supabase test db
+```

@@ -37,11 +37,14 @@ vpx supabase stop
 Schema changes should be tracked as migrations. Create migration files with
 `vpx supabase migration new <name>`, then verify the local database with
 `vpx supabase db reset`. Reset recreates the local database from its
-migrations and seed file. The repository currently has no application
-migrations, so the local database does not yet include application tables. If
-the hosted project already has a schema to bring in, establish its migration
-baseline separately; pulling it requires linking the hosted project and can
-record migration metadata remotely.
+migrations and seed file. The repository migrations create the catalog schema
+and its row-level authorization rules. Run database policy tests with
+`vpx supabase test db`; both reset and tests require the local Supabase
+containers. If applying these migrations to a hosted project that already has
+the catalog schema, establish its migration baseline separately before
+applying them; linking or pulling a hosted project can record migration
+metadata remotely. See [data authorization](docs/data-authorization.md) for
+the roles, SDK RPCs, and first-admin bootstrap.
 
 The Supabase secret key is only needed for server-side privileged operations.
 Keep it in the server runtime environment, never put it in tracked `.env` or
