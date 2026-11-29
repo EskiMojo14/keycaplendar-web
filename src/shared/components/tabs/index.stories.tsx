@@ -195,6 +195,7 @@ const meta = preview.meta({
     onValueChange: { table: { disable: true } },
   },
   parameters: {
+    layout: "fullscreen",
     docs: {
       description: {
         component:
