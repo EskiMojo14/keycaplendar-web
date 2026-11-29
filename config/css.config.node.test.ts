@@ -23,7 +23,7 @@ test("processes variables, nesting, calculations, custom media and alpha colors"
   expect(result.css).toContain(".card .icon");
   expect(result.css).toContain("rgb(from var(--color) r g b / 50%)");
   expect(result.css).toContain("@media (max-width: 599px)");
-  expect(result.css).not.toContain("--modal-sidebar");
+  expect(result.css).not.toContain("--phone");
   expect(result.css).not.toContain("$spacing");
 });
 

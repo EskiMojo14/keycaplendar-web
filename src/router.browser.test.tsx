@@ -169,7 +169,7 @@ test("a failed route loader shows the global error and retry loads the page", as
   let fail = true;
   route.options.loader = () => {
     if (fail) throw new Error("Private loader details");
-    return undefined;
+    return { slowPromise: Promise.resolve() };
   };
   onTestFinished(() => {
     route.options.loader = originalLoader;
@@ -398,7 +398,7 @@ test("the shell restores the route app bar after a loader error is retried", asy
   let fail = true;
   route.options.loader = () => {
     if (fail) throw new Error("Statistics failed to load");
-    return undefined;
+    return { slowPromise: Promise.resolve() };
   };
   onTestFinished(() => {
     route.options.loader = originalLoader;
