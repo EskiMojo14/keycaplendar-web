@@ -7,10 +7,7 @@ import { EmptyState } from "#/shared/components/empty-state";
 import { MdSymbol } from "#/shared/components/symbol";
 import { createClient } from "#/shared/lib/supabase";
 
-import { tabsSchema } from "./(signed-in)/my-sets/-constants";
-
 const searchSchema = v.object({
-  tab: v.fallback(tabsSchema, "favorites"),
   error: v.optional(v.string()),
 });
 
@@ -22,7 +19,7 @@ export const Route = createFileRoute("/sign-in")({
 
 // oxlint-disable-next-line react/only-export-components
 function SignIn() {
-  const { tab, error: callbackError } = Route.useSearch();
+  const { error: callbackError } = Route.useSearch();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(false);
 
@@ -31,7 +28,6 @@ function SignIn() {
     setError(false);
     try {
       const callback = new URL("/auth/callback", window.location.origin);
-      callback.searchParams.set("tab", tab);
       const supabase = createClient();
       const { error: signInError } = await supabase.auth.signInWithOAuth({
         provider: "github",

@@ -10,13 +10,17 @@ test("a failed OAuth callback lets the user retry with GitHub", async () => {
   const rootOptions: typeof router.routeTree.options & Pick<RootRouteOptions, "shellComponent"> =
     router.routeTree.options;
   const shellComponent = rootOptions.shellComponent;
+  const beforeLoad = rootOptions.beforeLoad;
   rootOptions.shellComponent = Fragment;
+  // The browser test server does not host Start server functions.
+  rootOptions.beforeLoad = async () => ({ signedIn: false });
   onTestFinished(() => {
     rootOptions.shellComponent = shellComponent;
+    rootOptions.beforeLoad = beforeLoad;
   });
   router.update({
     ...router.options,
-    history: createMemoryHistory({ initialEntries: ["/sign-in?tab=bought&error=callback"] }),
+    history: createMemoryHistory({ initialEntries: ["/sign-in?error=callback"] }),
     scrollRestoration: false,
   });
 
