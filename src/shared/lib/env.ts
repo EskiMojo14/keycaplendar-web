@@ -26,11 +26,14 @@ const serverEnvSchema = v.object({
 });
 export type ServerEnv = v.InferOutput<typeof serverEnvSchema>;
 
+let serverEnv: ServerEnv | undefined;
+
 // enforced server-only environment variables
-export const getServerEnv = createServerOnlyFn(() =>
-  parseEnv(serverEnvSchema, {
-    SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY,
-  }),
+export const getServerEnv = createServerOnlyFn(
+  () =>
+    (serverEnv ??= parseEnv(serverEnvSchema, {
+      SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY,
+    })),
 );
 
 export const withServerEnv = createMiddleware().server(({ next }) =>
