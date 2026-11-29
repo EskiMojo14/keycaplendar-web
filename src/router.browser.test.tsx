@@ -80,10 +80,14 @@ function createNavigationRouter(showHeading = true, tabs = false) {
   const rootOptions: typeof router.routeTree.options & Pick<RootRouteOptions, "shellComponent"> =
     router.routeTree.options;
   const shellComponent = rootOptions.shellComponent;
+  const beforeLoad = rootOptions.beforeLoad;
   // The browser runner already owns html/head/body.
   rootOptions.shellComponent = Fragment;
+  // The browser test server does not host Start server functions.
+  rootOptions.beforeLoad = async () => ({ signedIn: false });
   onTestFinished(() => {
     rootOptions.shellComponent = shellComponent;
+    rootOptions.beforeLoad = beforeLoad;
   });
 
   const history = createMemoryHistory({ initialEntries: [tabs ? "/statistics/summary" : "/"] });
@@ -338,6 +342,7 @@ test("route app bar navigation and actions are interactive and change with the r
   const navigation = page.getByRole("button", { name: "Go back" });
   const action = page.getByRole("button", { name: "Search" });
   await expect.element(page.getByRole("navigation", { name: "Explore views" })).toBeVisible();
+  await expect.element(page.getByRole("link", { name: "Account" })).toBeVisible();
   navigation.element().focus();
   await userEvent.keyboard("{Enter}");
   expect(navigateBack).toHaveBeenCalledOnce();
@@ -350,8 +355,19 @@ test("route app bar navigation and actions are interactive and change with the r
 
   await router.navigate({ to: "/statistics/$tab", params: { tab: "summary" } });
   await expect.element(page.getByRole("heading", { name: "Statistics" })).toBeVisible();
+  await expect.element(page.getByRole("link", { name: "Account" })).toBeVisible();
   await expect.element(navigation).not.toBeInTheDocument();
   await expect.element(action).not.toBeInTheDocument();
+});
+
+test("signed-out navigation hides My Sets and opens sign-in from Account", async () => {
+  const router = createNavigationRouter();
+  router.update({ ...router.options, InnerWrap: RootLayout, defaultViewTransition: false });
+  await page.render(<RouterProvider router={router} />);
+
+  await expect.element(page.getByRole("link", { name: "My Sets" })).not.toBeInTheDocument();
+  await page.getByRole("link", { name: "Account" }).click();
+  await expect.element(page.getByRole("button", { name: "Sign in with GitHub" })).toBeVisible();
 });
 
 test("route FABs change with navigation and disappear on an unknown page", async () => {

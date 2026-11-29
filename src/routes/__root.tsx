@@ -10,16 +10,18 @@ import {
 } from "@tanstack/react-router";
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 import * as v from "valibot";
 
 import NotFoundIllustration from "#/shared/assets/404.svg?react";
 import { Button, InternalLinkButton } from "#/shared/components/buttons/button";
+import { IconButton, InternalLinkIconButton } from "#/shared/components/buttons/icon-button";
 import { EmptyState } from "#/shared/components/empty-state";
 import { Footer } from "#/shared/components/footer";
 import { LoadingPlaceholder } from "#/shared/components/loading-indicator";
+import { Menu, MenuItem } from "#/shared/components/menu";
 import {
   InternalLinkNavigationItem,
   NavigationRail,
@@ -28,7 +30,9 @@ import {
 import { SnackbarHost } from "#/shared/components/snackbar";
 import { symbolsUrl, MdSymbol } from "#/shared/components/symbol/index.tsx";
 import { TopAppBar } from "#/shared/components/top-app-bar";
+import { isSignedIn } from "#/shared/lib/auth";
 import { loadBrowserPolyfills } from "#/shared/lib/browser-polyfills";
+import { createClient } from "#/shared/lib/supabase";
 import type { AppStore } from "#/shared/store";
 import { defaultTab } from "#/utils/route";
 
@@ -63,6 +67,7 @@ declare module "@tanstack/react-router" {
 }
 
 export const Route = createRootRouteWithContext<MyRouterContext>()({
+  beforeLoad: async () => ({ signedIn: await isSignedIn() }),
   head: () => ({
     meta: [
       {
@@ -189,7 +194,12 @@ function RootPending() {
 
 const optionalExploreTab = v.optional(exploreTabsSchema);
 
-function RouteAppBar({ appBar }: { appBar: RouteAppBarData | undefined }) {
+interface RouteAppBarProps {
+  appBar: RouteAppBarData | undefined;
+  signedIn: boolean;
+}
+
+function RouteAppBar({ appBar, signedIn }: RouteAppBarProps) {
   const barRef = useRef<HTMLElement>(null);
   const hasAppBar = !!appBar;
 
@@ -218,15 +228,90 @@ function RouteAppBar({ appBar }: { appBar: RouteAppBarData | undefined }) {
       title={appBar.title}
       subtitle={appBar.subtitle}
       navigation={appBar.navigation}
-      actions={appBar.actions}
+      actions={
+        <>
+          {appBar.actions}
+          <AccountAction signedIn={signedIn} />
+        </>
+      }
       tabs={appBar.tabs}
     />
   );
 }
 
+function AccountAction({ signedIn }: { signedIn: boolean }) {
+  const router = useRouter();
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState(false);
+
+  async function signOut() {
+    setPending(true);
+    setError(false);
+    try {
+      const { error: signOutError } = await createClient().auth.signOut({ scope: "local" });
+      if (signOutError) throw signOutError;
+    } catch (signOutError) {
+      console.error("Could not sign out.", signOutError);
+      setError(true);
+      setPending(false);
+      return;
+    }
+
+    try {
+      await router.navigate({ to: "/{-$tab}", params: { tab: undefined } });
+      await router.invalidate();
+    } catch (navigationError) {
+      console.error("Could not refresh navigation after signing out.", navigationError);
+      window.location.assign("/");
+    }
+  }
+
+  if (!signedIn) {
+    return (
+      <InternalLinkIconButton
+        to="/sign-in"
+        color="standard"
+        aria-label="Account"
+        icon={<MdSymbol>account_circle</MdSymbol>}
+      />
+    );
+  }
+
+  return (
+    <>
+      {error && <span role="alert">Could not sign out. Please try again.</span>}
+      <Menu
+        align="end"
+        // The trigger is a render prop, not a component type.
+        // oxlint-disable-next-line react/no-unstable-nested-components
+        trigger={(props) => (
+          <IconButton
+            {...props}
+            color="standard"
+            aria-label="Account"
+            icon={<MdSymbol>account_circle</MdSymbol>}
+            loading={pending}
+          />
+        )}
+      >
+        <MenuItem
+          icon={<MdSymbol>logout</MdSymbol>}
+          disabled={pending}
+          onClick={() => void signOut()}
+        >
+          Sign out
+        </MenuItem>
+      </Menu>
+    </>
+  );
+}
+
 export function RootLayout({ children }: { children: ReactNode }) {
-  const { appBar, fab } = useMatches({
+  const router = useRouter();
+  const [sessionSignedIn, setSessionSignedIn] = useState<boolean | null>(null);
+  const { appBar, fab, initialSignedIn } = useMatches({
     select: (matches) => {
+      const signedInFromServer = matches[0]?.context.signedIn ?? false;
       if (
         matches.some((match) => {
           // Fuzzy not-found matches can retain successful status while rendering the root fallback.
@@ -234,18 +319,37 @@ export function RootLayout({ children }: { children: ReactNode }) {
           return match.status === "error" || match.status === "notFound" || match._notFound;
         })
       ) {
-        return { appBar: undefined, fab: undefined };
+        return { appBar: undefined, fab: undefined, initialSignedIn: signedInFromServer };
       }
       return {
         appBar: matches.findLast((match) => match.staticData.appBar)?.staticData.appBar,
         fab: matches.findLast((match) => match.staticData.fab !== undefined)?.staticData.fab,
+        initialSignedIn: signedInFromServer,
       };
     },
   });
+  const signedIn = sessionSignedIn ?? initialSignedIn;
+
+  useEffect(() => {
+    const { data } = createClient().auth.onAuthStateChange((event, session) => {
+      setSessionSignedIn(Boolean(session));
+      if (event === "SIGNED_OUT") {
+        window.setTimeout(() => {
+          if (!router.state.location.pathname.startsWith("/my-sets/")) return;
+          void router
+            .navigate({ to: "/{-$tab}", params: { tab: undefined } })
+            .catch((error: unknown) => {
+              console.error("Could not leave My Sets after signing out.", error);
+            });
+        }, 0);
+      }
+    });
+    return () => data.subscription.unsubscribe();
+  }, [router]);
 
   return (
     <NavigationRailLayout
-      header={<RouteAppBar appBar={appBar} />}
+      header={<RouteAppBar appBar={appBar} signedIn={signedIn} />}
       footer={<Footer />}
       navigation={
         <NavigationRail fab={fab}>
@@ -256,15 +360,17 @@ export function RootLayout({ children }: { children: ReactNode }) {
           >
             Explore
           </InternalLinkNavigationItem>
-          <InternalLinkNavigationItem
-            icon={<MdSymbol>bookmark</MdSymbol>}
-            to="/my-sets/$tab"
-            params={({ tab }) => ({
-              tab: defaultTab(mySetsTabsSchema, tab, mySetsTabsSchema.options[0]),
-            })}
-          >
-            My Sets
-          </InternalLinkNavigationItem>
+          {signedIn && (
+            <InternalLinkNavigationItem
+              icon={<MdSymbol>bookmark</MdSymbol>}
+              to="/my-sets/$tab"
+              params={({ tab }) => ({
+                tab: defaultTab(mySetsTabsSchema, tab, mySetsTabsSchema.options[0]),
+              })}
+            >
+              My Sets
+            </InternalLinkNavigationItem>
+          )}
           <InternalLinkNavigationItem
             icon={<MdSymbol>bar_chart</MdSymbol>}
             to="/statistics/$tab"

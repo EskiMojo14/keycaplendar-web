@@ -8,18 +8,21 @@ apply to SDK queries as well as other Data API clients.
 
 Users can sign in or create an account with GitHub. My Sets requires
 sign-in; after OAuth the callback exchanges the PKCE code for a cookie-backed
-session and returns to the selected tab. Signing out ends the current session.
-The route guard verifies Supabase claims on the server. It is navigation UX,
+session and returns to the home page. The app bar's Account action opens
+sign-in for signed-out visitors and a sign-out menu for signed-in users. My
+Sets is shown in navigation only while signed in. Signing out ends the current
+session. The route guard verifies Supabase claims on the server. It is navigation UX,
 not a substitute for checking authorization in server functions and RLS.
 
 Enable the GitHub provider and public signup in Supabase Auth. Configure the
 GitHub OAuth application with the Supabase Auth callback URL shown in the
 provider settings; this is distinct from the application's `/auth/callback`.
-Add the application callback URLs with `?tab=favorites`, `?tab=bought`, and
-`?tab=hidden` to Supabase's redirect allowlist for each application origin.
+Add the application callback URL `/auth/callback` to Supabase's redirect
+allowlist for each application origin.
 Production should use HTTPS and an explicit allowlist. The local configuration
-includes these URLs for `localhost:3000` and `127.0.0.1:3000`; use the same
-origin throughout sign-in and add URLs for any other development port.
+includes these URLs for `localhost:3000`, `127.0.0.1:3000`, and
+`localhost:3001`; use the same origin throughout sign-in and add URLs for any
+other development port.
 Local provider credentials and secrets must be configured separately; never
 commit them. See Supabase's [GitHub](https://supabase.com/docs/guides/auth/social-login/auth-github) and
 [redirect URL](https://supabase.com/docs/guides/auth/redirect-urls) guides.

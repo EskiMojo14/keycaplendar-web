@@ -1,12 +1,9 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { useState } from "react";
 import * as v from "valibot";
 
-import { Button } from "#/shared/components/buttons/button";
 import { MdSymbol } from "#/shared/components/symbol/index.tsx";
 import { InternalLinkTab, TabNav, TabPanels } from "#/shared/components/tabs/index.tsx";
 import { isSignedIn } from "#/shared/lib/auth";
-import { createClient } from "#/shared/lib/supabase";
 import { parseParams } from "#/utils/route";
 
 import { tabsSchema } from "./-constants";
@@ -21,46 +18,16 @@ export const Route = createFileRoute("/(signed-in)/my-sets/$tab")({
   params: {
     parse: parseParams(paramsSchema),
   },
-  beforeLoad: async ({ params }) => {
+  beforeLoad: async () => {
     if (!(await isSignedIn())) {
-      throw redirect({ to: "/sign-in", search: { tab: v.parse(tabsSchema, params.tab) } });
+      throw redirect({ to: "/sign-in" });
     }
   },
   staticData: {
-    appBar: { title: "My Sets", tabs: <MySetsTabs />, actions: <SignOut /> },
+    appBar: { title: "My Sets", tabs: <MySetsTabs /> },
   },
   component: RouteComponent,
 });
-
-// oxlint-disable-next-line react/only-export-components
-function SignOut() {
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState(false);
-
-  async function signOut() {
-    setPending(true);
-    setError(false);
-    try {
-      const supabase = createClient();
-      const { error: signOutError } = await supabase.auth.signOut({ scope: "local" });
-      if (signOutError) throw signOutError;
-      window.location.assign("/");
-    } catch (signOutError) {
-      console.error("Could not sign out.", signOutError);
-      setError(true);
-      setPending(false);
-    }
-  }
-
-  return (
-    <>
-      {error && <span role="alert">Could not sign out. Please try again.</span>}
-      <Button color="text" loading={pending} onClick={() => void signOut()}>
-        Sign out
-      </Button>
-    </>
-  );
-}
 
 // oxlint-disable-next-line react/only-export-components
 function MySetsTabs() {
