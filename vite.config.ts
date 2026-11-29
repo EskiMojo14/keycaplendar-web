@@ -119,7 +119,7 @@ const config = defineConfig({
       knownSymbolsModule: fileURLToPath(new URL("./vite/known-symbols.ts", import.meta.url)),
     }),
     devtools(),
-    !process.env.STORYBOOK && netlify(),
+    !process.env.VITEST && !process.env.STORYBOOK && netlify(),
     tanstackStart(),
     svgr(),
     viteReact(),
