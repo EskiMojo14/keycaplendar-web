@@ -14,3 +14,4 @@ slices to `rootReducer` in
 [`src/shared/store/reducer.ts`](../src/shared/store/reducer.ts). Listener
 middleware is available through the typed helpers in
 [`src/shared/store/listener.ts`](../src/shared/store/listener.ts).
+For queued app feedback, see [Snackbars](snackbars.md).

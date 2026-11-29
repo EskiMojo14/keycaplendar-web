@@ -28,8 +28,6 @@ export function makeStore(
 
 export type AppStore = ReturnType<typeof makeStore>;
 
-// This app has no Redux slices yet, so its initial root state is intentionally empty.
-// oxlint-disable-next-line typescript/no-generated-empty-object-type
 export type RootState = ReturnType<AppStore["getState"]>;
 
 export type AppDispatch = AppStore["dispatch"];

@@ -72,18 +72,25 @@ export function NavigationRail({ children, className, fab, ref, ...props }: Navi
   useEffect(() => {
     const navigation = navigationRef.current;
     if (!navigation) return undefined;
+    const layout = navigation.parentElement;
+    const fabElement = fabRef.current;
     const updateSize = () => {
-      navigation.style.setProperty(
-        "--navigation-rail-block-size",
-        `${navigation.getBoundingClientRect().height}px`,
-      );
+      const size = `${navigation.getBoundingClientRect().height}px`;
+      navigation.style.setProperty("--navigation-rail-block-size", size);
+      layout?.style.setProperty("--navigation-rail-block-size", size);
+      if (fabElement) {
+        layout?.style.setProperty("--navigation-fab-block-size", `${fabElement.offsetHeight}px`);
+      }
     };
     const observer = new ResizeObserver(updateSize);
     observer.observe(navigation);
+    if (fabElement) observer.observe(fabElement);
     updateSize();
     return () => {
       observer.disconnect();
       navigation.style.removeProperty("--navigation-rail-block-size");
+      layout?.style.removeProperty("--navigation-rail-block-size");
+      layout?.style.removeProperty("--navigation-fab-block-size");
     };
   }, []);
 
