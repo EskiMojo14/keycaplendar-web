@@ -1,9 +1,12 @@
-import { createAction } from "@reduxjs/toolkit";
 import type { AnyRouter } from "@tanstack/react-router";
 import { Fragment } from "react";
 import { Provider } from "react-redux";
 
+import type { SnackbarMessage } from "#/shared/lib/snackbar";
+import { selectSerializeableSnackbars } from "#/shared/lib/snackbar";
+
 import type { AppStore } from ".";
+import { hydrated } from "./actions";
 
 export interface Options<TRouter extends AnyRouter> {
   router: TRouter;
@@ -11,11 +14,10 @@ export interface Options<TRouter extends AnyRouter> {
 }
 
 export interface DehydratedReduxOpts {
-  state: {};
+  state: {
+    snackbars: Array<SnackbarMessage>;
+  };
 }
-
-export const hydrated = createAction<DehydratedReduxOpts>("router/hydrated");
-
 export function setupReduxIntegration<TRouter extends AnyRouter>({
   router,
   store,
@@ -32,10 +34,14 @@ export function setupReduxIntegration<TRouter extends AnyRouter>({
     const originalDehydrate = router.options.dehydrate;
     router.options.dehydrate = async (): Promise<{ redux: DehydratedReduxOpts }> => {
       const originalDehydrated = originalDehydrate ? await originalDehydrate() : {};
-
+      const state = store.getState();
       return {
         ...originalDehydrated,
-        redux: { state: {} } satisfies DehydratedReduxOpts,
+        redux: {
+          state: {
+            snackbars: selectSerializeableSnackbars(state),
+          },
+        } satisfies DehydratedReduxOpts,
       };
     };
 
