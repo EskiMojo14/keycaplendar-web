@@ -5,7 +5,7 @@ import { page } from "vite-plus/test/browser";
 
 import { getRouter } from "./router";
 
-test("a failed OAuth callback lets the user retry either provider", async () => {
+test("a failed OAuth callback lets the user retry with GitHub", async () => {
   const router = getRouter();
   const rootOptions: typeof router.routeTree.options & Pick<RootRouteOptions, "shellComponent"> =
     router.routeTree.options;
@@ -24,6 +24,8 @@ test("a failed OAuth callback lets the user retry either provider", async () => 
   await expect
     .element(page.getByRole("alert"))
     .toHaveTextContent("Sign-in failed. Please try again.");
-  await expect.element(page.getByRole("button", { name: "Sign in with Google" })).toBeVisible();
+  await expect
+    .element(page.getByRole("button", { name: "Sign in with Google" }))
+    .not.toBeInTheDocument();
   await expect.element(page.getByRole("button", { name: "Sign in with GitHub" })).toBeVisible();
 });
