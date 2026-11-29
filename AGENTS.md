@@ -30,6 +30,11 @@ release. Add a tool name to select part of the graph. For example, run
 
 <!--VITE PLUS END-->
 
+## Generated files
+
+- Do not edit generated files directly. Regenerate them, or change their source
+  or generation process and then regenerate them when needed.
+
 ## Documentation
 
 - Read [docs/README.md](docs/README.md) for durable technical documentation,
