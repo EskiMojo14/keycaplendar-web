@@ -79,7 +79,9 @@ export function NavigationRail({ children, className, fab, ref, ...props }: Navi
       navigation.style.setProperty("--navigation-rail-block-size", size);
       layout?.style.setProperty("--navigation-rail-block-size", size);
       if (fabElement) {
-        layout?.style.setProperty("--navigation-fab-block-size", `${fabElement.offsetHeight}px`);
+        // The grid track collapses during exit while its button still paints outside it.
+        const fabSize = Math.max(fabElement.offsetHeight, fabElement.scrollHeight);
+        layout?.style.setProperty("--navigation-fab-block-size", `${fabSize}px`);
       }
     };
     const observer = new ResizeObserver(updateSize);
