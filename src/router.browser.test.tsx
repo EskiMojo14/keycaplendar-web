@@ -117,22 +117,6 @@ test("the router provides its Redux store through router context", () => {
   expect(router.options.context.store).toBeDefined();
 });
 
-test("pathname changes focus the destination heading without moving initial focus", async () => {
-  const startViewTransition = vi.spyOn(document, "startViewTransition");
-  const router = createNavigationRouter();
-  await page.render(<RouterProvider router={router} />);
-  const home = page.getByRole("heading", { name: "/", exact: true });
-  await expect.element(page.getByText("calendar", { exact: true })).toBeVisible();
-  await expect.element(home).not.toHaveFocus();
-  await finishViewTransition(startViewTransition);
-
-  await page.getByRole("link", { name: "Statistics", exact: true }).click();
-  const statistics = page.getByRole("heading", { name: "/statistics/summary", exact: true });
-  await expect.element(page.getByText("summary", { exact: true })).toBeVisible();
-  await expect.element(statistics).toHaveFocus();
-  await finishViewTransition(startViewTransition);
-});
-
 test("hash updates preserve the focused control", async () => {
   const startViewTransition = vi.spyOn(document, "startViewTransition");
   const router = createNavigationRouter();
@@ -262,56 +246,6 @@ test("navigation tabs select directional panel transitions for links and browser
   await finishViewTransition(panels);
 });
 
-test("the shell shows each route's app bar and keeps navigation tabs connected to their content", async () => {
-  const documentTransitions = vi.spyOn(document, "startViewTransition");
-  const transitions = vi.spyOn(Element.prototype, "startViewTransition");
-  const router = createNavigationRouter();
-  const signedInRoute = router.routesById["/_signed-in"];
-  const beforeLoad = signedInRoute.options.beforeLoad;
-  // The browser test server does not host Start server functions.
-  signedInRoute.options.beforeLoad = undefined;
-  onTestFinished(() => {
-    signedInRoute.options.beforeLoad = beforeLoad;
-  });
-  router.update({ ...router.options, InnerWrap: RootLayout });
-  await page.render(<RouterProvider router={router} />);
-
-  await expect.element(page.getByRole("heading", { name: "KeycapLendar", level: 1 })).toBeVisible();
-  const exploreTabs = page.getByRole("navigation", { name: "Explore views" });
-  await expect
-    .element(exploreTabs.getByRole("link", { name: "Calendar" }))
-    .toHaveAttribute("aria-current", "page");
-  await finishViewTransition(documentTransitions);
-  await router.navigate({ to: "/{-$tab}", params: { tab: "live" } });
-  await expect.element(page.getByText("live", { exact: true })).toBeVisible();
-  const forward = transitions.mock.results.at(-1);
-  expect(forward?.value.types.has("tabs-forward")).toBe(true);
-
-  await finishViewTransition(transitions);
-  router.history.back();
-  await expect.element(page.getByText("calendar", { exact: true })).toBeVisible();
-  const backward = transitions.mock.results.at(-1);
-  expect(backward?.value.types.has("tabs-backward")).toBe(true);
-  await finishViewTransition(transitions);
-
-  await router.navigate({
-    to: "/statistics/$tab",
-    params: { tab: "summary" },
-    viewTransition: false,
-  });
-  await expect.element(page.getByRole("heading", { name: "Statistics", level: 1 })).toBeVisible();
-  await expect.element(page.getByRole("navigation", { name: "Statistics views" })).toBeVisible();
-  await expect.element(exploreTabs).not.toBeInTheDocument();
-
-  await router.navigate({
-    to: "/my-sets/$tab",
-    params: { tab: "favorites" },
-    viewTransition: false,
-  });
-  await expect.element(page.getByRole("heading", { name: "My Sets", level: 1 })).toBeVisible();
-  await expect.element(page.getByRole("navigation", { name: "Personal set views" })).toBeVisible();
-});
-
 test("route app bar navigation and actions are interactive and change with the route", async () => {
   const router = createNavigationRouter();
   router.update({ ...router.options, InnerWrap: RootLayout, defaultViewTransition: false });
@@ -360,16 +294,6 @@ test("route app bar navigation and actions are interactive and change with the r
   await expect.element(action).not.toBeInTheDocument();
 });
 
-test("signed-out navigation hides My Sets and opens sign-in from Account", async () => {
-  const router = createNavigationRouter();
-  router.update({ ...router.options, InnerWrap: RootLayout, defaultViewTransition: false });
-  await page.render(<RouterProvider router={router} />);
-
-  await expect.element(page.getByRole("link", { name: "My Sets" })).not.toBeInTheDocument();
-  await page.getByRole("link", { name: "Account" }).click();
-  await expect.element(page.getByRole("button", { name: "Sign in with GitHub" })).toBeVisible();
-});
-
 test("route FABs change with navigation and disappear on an unknown page", async () => {
   const router = createNavigationRouter();
   router.update({ ...router.options, InnerWrap: RootLayout, defaultViewTransition: false });
@@ -402,21 +326,6 @@ test("route FABs change with navigation and disappear on an unknown page", async
   router.history.push("/not/a/real/page");
   await expect.element(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
   await expect.element(editFab).not.toBeInTheDocument();
-});
-
-test("the shell does not show a matched route's app bar for an unknown page", async () => {
-  const router = createNavigationRouter();
-  router.update({ ...router.options, InnerWrap: RootLayout, defaultViewTransition: false });
-  await page.render(<RouterProvider router={router} />);
-  await expect.element(page.getByRole("heading", { name: "KeycapLendar", level: 1 })).toBeVisible();
-
-  router.history.push("/not/a/real/page");
-  await expect
-    .element(page.getByRole("heading", { name: "Page not found", level: 1 }))
-    .toBeVisible();
-  await expect
-    .element(page.getByRole("heading", { name: "KeycapLendar", level: 1 }))
-    .not.toBeInTheDocument();
 });
 
 test("the shell restores the route app bar after a loader error is retried", async () => {

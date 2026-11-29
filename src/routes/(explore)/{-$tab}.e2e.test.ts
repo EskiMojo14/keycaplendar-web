@@ -25,10 +25,14 @@ test("application navigation updates the app bar title", async ({
   explorePage,
   navigationBar,
   appBar,
+  page,
 }) => {
   await explorePage.goto();
+  await page.waitForLoadState("networkidle");
+  await expect(appBar.title).not.toBeFocused();
   await navigationBar.getLink("Statistics").click();
   await expect(appBar.title).toHaveText("Statistics");
+  await expect(appBar.title).toBeFocused();
   await navigationBar.getLink("Explore").click();
   await expect(appBar.title).toHaveText("KeycapLendar");
 });
