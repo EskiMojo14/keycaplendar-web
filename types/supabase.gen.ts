@@ -235,6 +235,11 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"current_designer_username":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "designer_username": string
+            }[]
+                           },
 "current_roles":
 { Args: Record<PropertyKey, never>; Returns: (string)[]
                            },

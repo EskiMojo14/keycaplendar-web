@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(32);
+SELECT plan(35);
 
 INSERT INTO auth.users (id, email)
 VALUES
@@ -42,6 +42,12 @@ SELECT throws_ok(
   NULL,
   'anonymous users cannot execute role RPCs'
 );
+SELECT throws_ok(
+  $$SELECT public.current_designer_username()$$,
+  '42501',
+  NULL,
+  'anonymous users cannot execute the designer identity RPC'
+);
 
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee';
@@ -49,6 +55,10 @@ SELECT results_eq(
   $$SELECT unnest(public.current_roles())$$,
   ARRAY[]::text[],
   'ordinary users have no application roles'
+);
+SELECT is_empty(
+  $$SELECT designer_username FROM public.current_designer_username()$$,
+  'users cannot discover another account designer mapping'
 );
 SELECT throws_ok(
   $$SELECT public.link_designer_user('designer-two', 'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee')$$,
@@ -74,6 +84,11 @@ SELECT results_eq(
   $$SELECT unnest(public.current_roles())$$,
   ARRAY['designer']::text[],
   'linked designer accounts receive the designer role'
+);
+SELECT results_eq(
+  $$SELECT designer_username FROM public.current_designer_username()$$,
+  ARRAY['designer-one'],
+  'designers can discover only their own linked username'
 );
 SELECT results_eq(
   $$SELECT status FROM public.create_keyset(

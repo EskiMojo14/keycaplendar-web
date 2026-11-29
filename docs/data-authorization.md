@@ -25,6 +25,9 @@ request without waiting for a token refresh.
 The `public.current_roles` RPC returns the caller's current roles as a text
 array. The `private.designer_users` mapping is not exposed through the Data API,
 so public reads of designer records do not reveal Auth user IDs.
+`public.current_designer_username` returns zero or one row containing only the
+caller's linked designer username. It accepts no user ID and cannot look up
+another account's mapping.
 
 ## Initial admin
 
@@ -56,6 +59,14 @@ Read roles and grant editor access with the typed Supabase client:
 const { data: roles, error: rolesError } = await supabase.rpc("current_roles");
 
 if (rolesError) throw rolesError;
+
+const { data: designerRows, error: designerError } = await supabase.rpc(
+  "current_designer_username",
+);
+
+if (designerError) throw designerError;
+
+const designerUsername = designerRows[0]?.designer_username;
 
 const { error: grantError } = await supabase.rpc("grant_editor", {
   target_user_id: userId,
@@ -97,6 +108,10 @@ const { data, error } = await supabase.rpc("create_keyset", {
 if (error) throw error;
 ```
 
+The returned username can help the UI decide which keysets should show
+designer controls by comparing it to the keyset's public `designs` relations.
+This is only a display hint: RLS remains authoritative for every mutation.
+
 For regular reads and editor-managed table mutations, continue using the public
 schema through the Supabase SDK. Never put a Supabase secret key in browser
 code; server-side secret-key access bypasses these client RLS policies.
@@ -104,8 +119,9 @@ code; server-side secret-key access bypasses these client RLS policies.
 ## Verification
 
 The pgTAP tests in [`supabase/tests/`](../supabase/tests/) cover public reads,
-role discovery and changes, designer ownership, the keyset creation RPC, and
-role escalation boundaries. Run them with the local Supabase stack:
+role discovery and changes, the caller-scoped designer identity RPC, designer
+ownership, the keyset creation RPC, and role escalation boundaries. Run them
+with the local Supabase stack:
 
 ```bash
 vpx supabase test db
