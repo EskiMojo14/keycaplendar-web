@@ -2,7 +2,7 @@ import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.mod
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
 import { createTest, expect } from "#e2e/fixtures";
 
-import { ExplorePage } from "./index.e2e.model";
+import { ExplorePage } from "./{-$tab}.e2e.model";
 
 const test = createTest({
   explorePage: ExplorePage,

@@ -23,7 +23,9 @@ Place each `*.e2e.test.ts` file beside the route or feature it covers. The
 Playwright configuration finds these files throughout the repository and keeps
 them separate from Vitest's `*.browser.test.*` and `*.node.test.ts` suites.
 
-Put the route's page object in a matching `*.e2e.model.ts` file. Extend
+Match the route file's stem in both sidecars: `{-$tab}.tsx` has
+`{-$tab}.e2e.test.ts` and `{-$tab}.e2e.model.ts`.
+Put the route's page object in its matching `*.e2e.model.ts` file. Extend
 `PageObjectModel` from `e2e/fixtures/base.ts` to share navigation and title
 assertions. Register page objects as named fixtures with `createTest` from
 `e2e/fixtures/test.ts`:
@@ -33,7 +35,7 @@ import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.mod
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
 import { createTest, expect } from "#e2e/fixtures";
 
-import { ExplorePage } from "./index.e2e.model";
+import { ExplorePage } from "./{-$tab}.e2e.model";
 
 const test = createTest({
   explorePage: ExplorePage,
