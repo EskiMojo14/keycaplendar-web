@@ -120,3 +120,8 @@ release. Add a tool name to select part of the graph. For example, run
   appended directly to `document.body`.
 - Keep runner imports on `vite-plus/test` and locators/user events on
   `vite-plus/test/browser`. Preserve real browser interaction assertions.
+- Test user-visible behavior and accessibility, not styling. Do not assert
+  computed styles, CSS classes, or style values; verify visual appearance
+  through visual review instead.
+- Exception: temporary "probe" tests may inspect styling for one-off checks, but
+  must be deleted after checking and must not remain in the test suite.

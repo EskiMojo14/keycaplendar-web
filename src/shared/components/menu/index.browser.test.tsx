@@ -41,7 +41,6 @@ test("trailing icons remain decorative on command and link items", async () => {
   const popup = page.getByRole("menu", { name: "Actions" }).element().parentElement;
   if (!popup) throw new Error("Missing command menu surface.");
   await expect.element(command).toHaveFocus();
-  expect(getComputedStyle(popup).marginBlockStart).toBe("0px");
   await expect.element(page.getByText("refresh", { exact: true })).toBeVisible();
   expect(command.element().textContent).toContain("Ctrl+R");
   await expect.element(page.getByText("open_in_new", { exact: true })).toBeVisible();

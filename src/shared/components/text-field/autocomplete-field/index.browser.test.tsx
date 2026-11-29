@@ -68,7 +68,6 @@ test("the suggestion list anchors to the field instead of its supporting text", 
 
   const popupTop = listbox.element().getBoundingClientRect().top;
   const fieldBottom = fieldContainer.getBoundingClientRect().bottom;
-  expect(getComputedStyle(listbox.element()).marginBlockStart).toBe("0px");
   const gap = popupTop - fieldBottom;
   expect(gap).toBeGreaterThanOrEqual(-4);
   expect(gap).toBeLessThanOrEqual(1);
