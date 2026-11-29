@@ -25,6 +25,7 @@ export default defineConfig({
     url: "http://127.0.0.1:3000",
     reuseExistingServer: false,
     env: {
+      E2E: "true",
       VITE_SUPABASE_URL: supabase.url,
       VITE_SUPABASE_PUBLISHABLE_KEY: supabase.publishableKey,
     },
