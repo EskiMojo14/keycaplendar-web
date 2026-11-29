@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { argbFromHex, Contrast, lstarFromArgb } from "@material/material-color-utilities";
 import { expect, test } from "vite-plus/test";
 
-import { imageToMaterialPalette } from "./image-palette";
+import { imageToMaterialPalette, imageToMaterialPalettes } from "./image-palette";
 
 test("generates every existing system color token and readable light/dark role pairs", () => {
   const image = { width: 1, height: 1, data: new Uint8Array([255, 0, 0, 255]) };
@@ -58,6 +58,36 @@ test("ignores transparent pixels and respects typed-array offsets without mutati
   expect(buffer).toEqual(before);
 });
 
+test("generates complete standard, medium, and high contrast palettes from one image", () => {
+  const image = { width: 1, height: 1, data: new Uint8Array([255, 0, 0, 255]) };
+  const palettes = imageToMaterialPalettes(image);
+  expect(palettes.standard).toEqual(imageToMaterialPalette(image));
+  expect(palettes.medium["--md-sys-color-primary"]).toBe("light-dark(#5e241c, #ffd2cb)");
+  expect(palettes.high["--md-sys-color-primary"]).toBe("light-dark(#511a13, #ffece9)");
+
+  for (const palette of [palettes.medium, palettes.high]) {
+    expect(Object.keys(palette).toSorted()).toEqual(Object.keys(palettes.standard).toSorted());
+    for (const value of Object.values(palette)) {
+      expect(value).toMatch(/^light-dark\(#[\da-f]{6}, #[\da-f]{6}\)$/);
+    }
+  }
+
+  for (const palette of [palettes.medium, palettes.high]) {
+    const backgrounds = palette["--md-sys-color-primary"]?.match(/#[\da-f]{6}/g);
+    const foregrounds = palette["--md-sys-color-on-primary"]?.match(/#[\da-f]{6}/g);
+    expect(backgrounds).toHaveLength(2);
+    expect(foregrounds).toHaveLength(2);
+    for (const index of [0, 1]) {
+      const background = backgrounds?.[index];
+      const foreground = foregrounds?.[index];
+      if (!background || !foreground) throw new Error("Missing light/dark role pair");
+      const backgroundTone = lstarFromArgb(argbFromHex(background));
+      const foregroundTone = lstarFromArgb(argbFromHex(foreground));
+      expect(Contrast.ratioOfTones(backgroundTone, foregroundTone)).toBeGreaterThanOrEqual(7);
+    }
+  }
+});
+
 test("different source images generate different accent colors", () => {
   const red = imageToMaterialPalette({
     width: 1,
@@ -81,6 +111,7 @@ test.each([
   { width: 1, height: 1, data: new Uint8Array(4).fill(255), colorSpace: "display-p3" as const },
 ])("rejects unusable image data: %j", (image) => {
   expect(() => imageToMaterialPalette(image)).toThrow(RangeError);
+  expect(() => imageToMaterialPalettes(image)).toThrow(RangeError);
 });
 
 test("runs in strict Node ESM without DOM globals or bundler resolution", () => {
@@ -90,15 +121,15 @@ test("runs in strict Node ESM without DOM globals or bundler resolution", () => 
     [
       "--input-type=module",
       "-e",
-      `import { imageToMaterialPalette } from ${JSON.stringify(moduleUrl)};
-       const palette = imageToMaterialPalette({
+      `import { imageToMaterialPalettes } from ${JSON.stringify(moduleUrl)};
+       const palette = imageToMaterialPalettes({
          width: 1, height: 1, data: new Uint8Array([255, 0, 0, 255])
        });
        console.log(JSON.stringify(palette));`,
     ],
     { encoding: "utf8" },
   );
-  const expected = imageToMaterialPalette({
+  const expected = imageToMaterialPalettes({
     width: 1,
     height: 1,
     data: new Uint8Array([255, 0, 0, 255]),

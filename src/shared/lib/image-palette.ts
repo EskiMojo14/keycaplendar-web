@@ -16,7 +16,13 @@ export interface RgbaImage {
 
 export type MaterialPaletteStyles = CSSProperties & Record<`--md-sys-color-${string}`, string>;
 
-export function imageToMaterialPalette(image: RgbaImage): MaterialPaletteStyles {
+export interface MaterialPalettes {
+  standard: MaterialPaletteStyles;
+  medium: MaterialPaletteStyles;
+  high: MaterialPaletteStyles;
+}
+
+function sourceColorFromImage(image: RgbaImage): Hct {
   const { width, height, data, colorSpace } = image;
   if (
     !Number.isSafeInteger(width) ||
@@ -46,9 +52,12 @@ export function imageToMaterialPalette(image: RgbaImage): MaterialPaletteStyles 
 
   const bytes = new Uint8ClampedArray(data.buffer, data.byteOffset, data.byteLength);
   const sourceColor = sourceColorFromImageBytes(bytes);
-  const sourceHct = Hct.fromInt(sourceColor);
-  const light = new SchemeTonalSpot(sourceHct, false, 0);
-  const dark = new SchemeTonalSpot(sourceHct, true, 0);
+  return Hct.fromInt(sourceColor);
+}
+
+function createMaterialPalette(sourceHct: Hct, contrast: number): MaterialPaletteStyles {
+  const light = new SchemeTonalSpot(sourceHct, false, contrast);
+  const dark = new SchemeTonalSpot(sourceHct, true, contrast);
   const colors = new MaterialDynamicColors();
   // allColors omits these roles, which are used by the project's existing tokens.
   const roles = [
@@ -68,4 +77,18 @@ export function imageToMaterialPalette(image: RgbaImage): MaterialPaletteStyles 
     styles[`--md-sys-color-${token}`] = `light-dark(${lightColor}, ${darkColor})`;
   }
   return styles;
+}
+
+export function imageToMaterialPalette(image: RgbaImage): MaterialPaletteStyles {
+  const sourceHct = sourceColorFromImage(image);
+  return createMaterialPalette(sourceHct, 0);
+}
+
+export function imageToMaterialPalettes(image: RgbaImage): MaterialPalettes {
+  const sourceHct = sourceColorFromImage(image);
+  return {
+    standard: createMaterialPalette(sourceHct, 0),
+    medium: createMaterialPalette(sourceHct, 0.5),
+    high: createMaterialPalette(sourceHct, 1),
+  };
 }

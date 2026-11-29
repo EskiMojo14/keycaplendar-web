@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import BEMHelper from "react-bem-helper";
 import { expect, userEvent, waitFor } from "storybook/test";
 
@@ -7,8 +7,8 @@ import { Card } from "#/shared/components/card";
 import type { CardVariant } from "#/shared/components/card";
 import preview from "#storybook/preview";
 
-import { imageToMaterialPalette } from "./image-palette";
-import type { MaterialPaletteStyles } from "./image-palette";
+import { imageToMaterialPalettes } from "./image-palette";
+import type { MaterialPalettes } from "./image-palette";
 
 import "./image-palette.stories.css";
 
@@ -18,10 +18,21 @@ type UploadState =
   | { status: "empty" }
   | { status: "loading" }
   | { status: "error"; message: string }
-  | { status: "ready"; src: string; name: string; styles: MaterialPaletteStyles };
+  | { status: "ready"; src: string; name: string; palettes: MaterialPalettes };
 
 interface ImagePaletteDemoProps {
   variant?: CardVariant;
+  contrast: string;
+}
+
+function subscribeToContrast(callback: () => void): () => void {
+  const preference = window.matchMedia("(prefers-contrast: more)");
+  preference.addEventListener("change", callback);
+  return () => preference.removeEventListener("change", callback);
+}
+
+function prefersHighContrast(): boolean {
+  return window.matchMedia("(prefers-contrast: more)").matches;
 }
 
 function uploadMessage(upload: UploadState): string {
@@ -31,12 +42,23 @@ function uploadMessage(upload: UploadState): string {
   return "Choose an image to generate a palette.";
 }
 
-function ImagePaletteDemo({ variant }: ImagePaletteDemoProps) {
+function ImagePaletteDemo({ variant, contrast }: ImagePaletteDemoProps) {
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [upload, setUpload] = useState<UploadState>({ status: "empty" });
   const [favorite, setFavorite] = useState(false);
+  const systemHighContrast = useSyncExternalStore(
+    subscribeToContrast,
+    prefersHighContrast,
+    () => false,
+  );
+  const selectedContrast =
+    contrast === "standard" || contrast === "medium" || contrast === "high"
+      ? contrast
+      : systemHighContrast
+        ? "high"
+        : "standard";
   const isReady = upload.status === "ready";
   const isError = upload.status === "error";
 
@@ -62,8 +84,8 @@ function ImagePaletteDemo({ variant }: ImagePaletteDemoProps) {
         if (!context) throw new Error("Canvas 2D image decoding is unavailable");
         context.drawImage(image, 0, 0, canvas.width, canvas.height);
         const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
-        const styles = imageToMaterialPalette(pixels);
-        setUpload({ status: "ready", src, name, styles });
+        const palettes = imageToMaterialPalettes(pixels);
+        setUpload({ status: "ready", src, name, palettes });
       } catch (error) {
         if (!active) return;
         const reason = error instanceof Error ? error.message : String(error);
@@ -88,7 +110,8 @@ function ImagePaletteDemo({ variant }: ImagePaletteDemoProps) {
       <header>
         <h1>Colors from your image</h1>
         <p>
-          Upload an image to theme the card. Switch the Storybook theme to compare light and dark.
+          Upload an image to theme the card. Use the Storybook theme and contrast controls to
+          compare palettes.
         </p>
       </header>
       <form
@@ -129,7 +152,7 @@ function ImagePaletteDemo({ variant }: ImagePaletteDemoProps) {
       </form>
       <Card
         variant={variant}
-        style={isReady ? upload.styles : undefined}
+        style={isReady ? upload.palettes[selectedContrast] : undefined}
         aria-labelledby={`${id}-title`}
         aria-busy={upload.status === "loading"}
         {...bem({ element: "card" })}
@@ -174,11 +197,13 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "Upload a local image to generate Material system color variables with imageToMaterialPalette. A 128px thumbnail bounds extraction work; the card previews the original image. Colors are scoped to the card and follow the Storybook light/dark theme. Generated palettes use standard contrast, regardless of the contrast toolbar setting. Reset restores the default theme. No image leaves the browser.",
+          "Upload a local image to generate Material system color variables with imageToMaterialPalettes. A 128px thumbnail bounds extraction work; the card previews the original image. Colors are scoped to the card and follow the Storybook theme and contrast settings. Reset restores the default theme. No image leaves the browser.",
       },
     },
   },
-  render: ({ variant }) => <ImagePaletteDemo variant={variant} />,
+  render: ({ variant }, { globals }) => (
+    <ImagePaletteDemo variant={variant} contrast={globals.contrast} />
+  ),
 });
 
 export const UploadableImage = meta.story({});

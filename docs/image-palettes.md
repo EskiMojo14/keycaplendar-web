@@ -39,8 +39,22 @@ dim roles. Each value is `light-dark(#rrggbb, #rrggbb)`, so it follows the inher
 `color-scheme`, including the project's theme preference. It doesn't change the
 global theme or extended color tokens. Apply it to a container to theme that
 subtree; outside the app, ensure an ancestor has `color-scheme: light dark`.
-The generated colors use standard contrast, not the global medium/high contrast
-presets.
+
+To generate all three contrast levels from the same image for caching or later
+selection, use `imageToMaterialPalettes`:
+
+```tsx
+import { imageToMaterialPalettes } from "#/shared/lib/image-palette";
+
+const palettes = imageToMaterialPalettes(pixels);
+const preview = <section style={palettes.high}>High-contrast content</section>;
+```
+
+The result has `standard`, `medium`, and `high` style objects, using Material
+contrast levels 0, 0.5, and 1 respectively. The standard result is identical
+to `imageToMaterialPalette`. Applying a palette does not automatically follow
+the global contrast preference: the caller must select and update the
+appropriate object, including resolving system contrast.
 
 Extraction is synchronous. Prefer a thumbnail for large images, and avoid
 recomputing the palette on every render. If you decode separately in each runtime,
@@ -59,6 +73,7 @@ in the browser, and object URLs are released when replaced, reset, or unmounted.
 Invalid or fully transparent images produce an accessible error message.
 
 Use the variant control to compare filled, elevated, and outlined cards, and the
-theme toolbar to switch light/dark modes. The generated palette is scoped to the
-card and always uses standard contrast. **Reset image** restores the default card;
-the favorite button demonstrates a local toggle without saving anything.
+theme and contrast toolbars to compare palettes. System contrast follows
+`prefers-contrast: more`, matching the global theme. The generated palette is
+scoped to the card. **Reset image** restores the default card; the favorite
+button demonstrates a local toggle without saving anything.
