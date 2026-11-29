@@ -1,12 +1,34 @@
+import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
+import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
 import { createTest, expect } from "#e2e/fixtures";
 
-import { ExplorePage, LivePage } from "./index.e2e.model";
+import { ExplorePage } from "./index.e2e.model";
 
-const test = createTest({ explorePage: ExplorePage, livePage: LivePage });
+const test = createTest({
+  explorePage: ExplorePage,
+  navigationBar: NavigationBar,
+  appBar: AppBar,
+});
 
-test("the explore page opens the Live view", async ({ page, explorePage, livePage }) => {
+test("the explore page opens the Live view", async ({ explorePage, navigationBar, appBar }) => {
   await explorePage.goto();
-  await expect(explorePage.exploreLink).toBeVisible();
-  await explorePage.openLiveView();
-  await expect(page).toHaveURL((url) => livePage.matchesUrl(url));
+  await expect(navigationBar.getLink("Explore")).toBeVisible();
+  await expect(appBar.title).toHaveText("KeycapLendar");
+  const calendar = explorePage.getTab("calendar");
+  await expect(calendar.tabLink).toHaveAttribute("aria-current", "page");
+  await explorePage.getTab("live").select();
+  await expect(calendar.tabLink).not.toHaveAttribute("aria-current", "page");
+  await calendar.select();
+});
+
+test("application navigation updates the app bar title", async ({
+  explorePage,
+  navigationBar,
+  appBar,
+}) => {
+  await explorePage.goto();
+  await navigationBar.getLink("Statistics").click();
+  await expect(appBar.title).toHaveText("Statistics");
+  await navigationBar.getLink("Explore").click();
+  await expect(appBar.title).toHaveText("KeycapLendar");
 });
