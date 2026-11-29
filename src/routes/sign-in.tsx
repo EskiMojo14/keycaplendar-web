@@ -5,7 +5,9 @@ import * as v from "valibot";
 import { Button } from "#/shared/components/buttons/button";
 import { EmptyState } from "#/shared/components/empty-state";
 import { MdSymbol } from "#/shared/components/symbol";
+import { showSnackbar } from "#/shared/lib/snackbar";
 import { createClient } from "#/shared/lib/supabase";
+import { useAppDispatch } from "#/shared/store/hooks";
 
 const searchSchema = v.object({
   error: v.optional(v.string()),
@@ -20,12 +22,11 @@ export const Route = createFileRoute("/sign-in")({
 // oxlint-disable-next-line react/only-export-components
 function SignIn() {
   const { error: callbackError } = Route.useSearch();
+  const dispatch = useAppDispatch();
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState(false);
 
   async function signIn() {
     setPending(true);
-    setError(false);
     try {
       const callback = new URL("/auth/callback", window.location.origin);
       const supabase = createClient();
@@ -36,7 +37,12 @@ function SignIn() {
       if (signInError) throw signInError;
     } catch (signInError) {
       console.error("Could not start sign-in.", signInError);
-      setError(true);
+      dispatch(
+        showSnackbar({
+          message: "Sign-in failed. Please try again.",
+          duration: null,
+        }),
+      );
       setPending(false);
     }
   }
@@ -49,7 +55,7 @@ function SignIn() {
       supporting={
         <>
           <p>Sign in or create an account to see your sets.</p>
-          {(error || callbackError) && <p role="alert">Sign-in failed. Please try again.</p>}
+          {callbackError && <p role="alert">Sign-in failed. Please try again.</p>}
         </>
       }
       action={

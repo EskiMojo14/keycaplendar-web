@@ -5,6 +5,7 @@ import { ExplorePage } from "#/routes/(explore)/{-$tab}.e2e.model";
 import { SignInPage } from "#/routes/sign-in.e2e.model";
 import { StatisticsPage } from "#/routes/statistics/$tab.e2e.model";
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
+import { Snackbar } from "#/shared/components/snackbar/index.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
 import { authenticationFixtures, createTest, expect } from "#e2e/fixtures";
 import { getLocalSupabase } from "#e2e/fixtures/local-supabase";
@@ -18,6 +19,7 @@ const test = createTest({
   statisticsPage: StatisticsPage,
   navigationBar: NavigationBar,
   appBar: AppBar,
+  snackbar: Snackbar,
 });
 const authenticatedTest = test.extend(authenticationFixtures);
 
@@ -87,6 +89,33 @@ authenticatedTest(
     const guardPage = await page.context().newPage();
     await guardPage.goto(mySetsPage.url);
     await expect(guardPage).toHaveURL((url) => signInPage.matchesUrl(url));
+  },
+);
+
+authenticatedTest(
+  "failed remote sign-out shows a dismissible snackbar after signing out locally",
+  async ({ mySetsPage, navigationBar, appBar, snackbar, page }) => {
+    const supabase = getLocalSupabase();
+    const logoutUrl = `${supabase.url}/auth/v1/logout?scope=local`;
+    await page.route(logoutUrl, (route) =>
+      route.fulfill({
+        status: 400,
+        json: { code: "unexpected_failure", message: "The sign-out request failed." },
+      }),
+    );
+
+    await mySetsPage.goto();
+    await page.waitForLoadState("networkidle");
+    await appBar.accountButton.click();
+    await appBar.signOut.click();
+
+    await expect(snackbar.getMessage("Could not sign out. Please try again.")).toBeVisible();
+    await expect(page).toHaveURL("/");
+    await expect(appBar.accountLink).toBeVisible();
+    await expect(navigationBar.getLink("My Sets")).toBeHidden();
+    await snackbar.dismissButton.focus();
+    await snackbar.dismissButton.press("Enter");
+    await expect(snackbar.surface).toBeHidden();
   },
 );
 
