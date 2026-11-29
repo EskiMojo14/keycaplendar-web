@@ -6,6 +6,7 @@
     "module": "ESNext",
     "paths": {
       "#/*": ["./src/*"],
+      "#e2e/*": ["./e2e/*"],
       "#test/*": ["./test/*"],
       "#types/*": ["./types/*"],
       "#storybook/*": ["./.storybook/*"]
