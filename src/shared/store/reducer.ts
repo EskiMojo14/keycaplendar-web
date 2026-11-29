@@ -1,3 +1,5 @@
 import { combineSlices } from "@reduxjs/toolkit";
 
-export const rootReducer = combineSlices();
+import { snackbarSlice } from "#/shared/lib/snackbar";
+
+export const rootReducer = combineSlices(snackbarSlice);

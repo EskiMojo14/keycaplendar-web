@@ -1,10 +1,15 @@
 import { useState, type ReactNode } from "react";
+import { Provider } from "react-redux";
 import { fn } from "storybook/test";
 
 import { Button } from "#/shared/components/buttons/button";
 import { Fab } from "#/shared/components/buttons/fab";
 import { Card } from "#/shared/components/card";
+import { SnackbarHost } from "#/shared/components/snackbar";
 import { MdSymbol } from "#/shared/components/symbol";
+import { showSnackbar } from "#/shared/lib/snackbar";
+import { makeStore } from "#/shared/store";
+import { useAppDispatch } from "#/shared/store/hooks";
 import preview from "#storybook/preview";
 
 import {
@@ -32,6 +37,10 @@ interface NavigationDemoProps extends NavigationRailProps {
   alternateFab?: ReactNode;
 }
 
+interface NavigationStoryProviderProps {
+  children: ReactNode;
+}
+
 function NavigationDemo({
   count = 3,
   longLabels = false,
@@ -41,6 +50,7 @@ function NavigationDemo({
   fab,
   ...props
 }: NavigationDemoProps) {
+  const dispatch = useAppDispatch();
   const [current, setCurrent] = useState("calendar");
   const [showFab, setShowFab] = useState(true);
   const [showAlternateFab, setShowAlternateFab] = useState(false);
@@ -74,6 +84,11 @@ function NavigationDemo({
         {alternateFab && (
           <Button onClick={() => setShowAlternateFab(!showAlternateFab)}>Change FAB</Button>
         )}
+        <Button
+          onClick={() => dispatch(showSnackbar({ message: "Changes saved.", duration: null }))}
+        >
+          Show snackbar
+        </Button>
         <p>
           Resize the preview: stacked phone items, horizontal tablet items, then a collapsed rail.
         </p>
@@ -88,14 +103,27 @@ function NavigationDemo({
         ))}
       </div>
       <Button onClick={fn()}>Create a plan</Button>
+      <SnackbarHost />
     </NavigationRailLayout>
   );
+}
+
+function NavigationStoryProvider({ children }: NavigationStoryProviderProps) {
+  const [store] = useState(makeStore);
+  return <Provider store={store}>{children}</Provider>;
 }
 
 const meta = preview.meta({
   title: "Components/Navigation Rail",
   component: NavigationRail,
   args: { "aria-label": "Primary" },
+  decorators: [
+    (Story) => (
+      <NavigationStoryProvider>
+        <Story />
+      </NavigationStoryProvider>
+    ),
+  ],
   parameters: {
     layout: "fullscreen",
     controls: { include: ["aria-label"] },

@@ -140,6 +140,9 @@ const config = defineConfig({
       },
       {
         extends: true,
+        optimizeDeps: {
+          include: ["react-dom/server"],
+        },
         test: {
           name: "browser",
           include: ["**/*.browser.test.{ts,tsx}"],

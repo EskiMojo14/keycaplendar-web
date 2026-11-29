@@ -25,6 +25,7 @@ import {
   NavigationRail,
   NavigationRailLayout,
 } from "#/shared/components/navigation-rail";
+import { SnackbarHost } from "#/shared/components/snackbar";
 import { symbolsUrl, MdSymbol } from "#/shared/components/symbol/index.tsx";
 import { TopAppBar } from "#/shared/components/top-app-bar";
 import { loadBrowserPolyfills } from "#/shared/lib/browser-polyfills";
@@ -277,6 +278,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
       }
     >
       {children}
+      <SnackbarHost />
     </NavigationRailLayout>
   );
 }
