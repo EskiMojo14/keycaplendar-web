@@ -53,6 +53,12 @@ so public reads of designer records do not reveal Auth user IDs.
 caller's linked designer username. It accepts no user ID and cannot look up
 another account's mapping.
 
+## Keyset status
+
+Keyset statuses use the `public.keyset_status` enum. The status view uses
+`status_override` when it is set; otherwise, it derives status from group-buy
+dates. `canceled` is an explicit override and is not inferred from dates.
+
 ## User settings
 
 `public.user_settings` holds at most one row per Auth user. Authenticated users

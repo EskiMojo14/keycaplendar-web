@@ -1,0 +1,1 @@
+ALTER TYPE public.keyset_status ADD VALUE 'canceled';

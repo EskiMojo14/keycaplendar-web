@@ -271,7 +271,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "contrast_preference": "system"|"standard"|"medium"|"high","date_precision": "day"|"week"|"month"|"quarter"|"year","density_preference": "small"|"medium"|"large","keyset_status": "ic"|"future"|"ongoing"|"closed","theme_preference": "system"|"light"|"dark"
+            "contrast_preference": "system"|"standard"|"medium"|"high","date_precision": "day"|"week"|"month"|"quarter"|"year","density_preference": "small"|"medium"|"large","keyset_status": "ic"|"future"|"ongoing"|"closed"|"canceled","theme_preference": "system"|"light"|"dark"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -391,7 +391,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "contrast_preference": ["system", "standard", "medium", "high"],"date_precision": ["day", "week", "month", "quarter", "year"],"density_preference": ["small", "medium", "large"],"keyset_status": ["ic", "future", "ongoing", "closed"],"theme_preference": ["system", "light", "dark"]
+            "contrast_preference": ["system", "standard", "medium", "high"],"date_precision": ["day", "week", "month", "quarter", "year"],"density_preference": ["small", "medium", "large"],"keyset_status": ["ic", "future", "ongoing", "closed", "canceled"],"theme_preference": ["system", "light", "dark"]
           }
         }
 } as const

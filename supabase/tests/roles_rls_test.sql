@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(35);
+SELECT plan(36);
 
 INSERT INTO auth.users (id, email)
 VALUES
@@ -102,6 +102,19 @@ SELECT results_eq(
     )$$,
   ARRAY['closed'::public.keyset_status],
   'a designer creates a keyset and can set its status override'
+);
+SELECT results_eq(
+  $$SELECT status FROM public.create_keyset(
+      p_id => 'canceled-keyset',
+      p_profile => 'Test Profile',
+      p_colorway => 'Black',
+      p_ic_date => '2026-01-01',
+      p_thumbnail => 'thumbnail',
+      p_details => 'details',
+      p_status_override => 'canceled'
+    )$$,
+  ARRAY['canceled'::public.keyset_status],
+  'a designer can cancel a keyset with a status override'
 );
 SELECT results_eq(
   $$SELECT designer_name FROM public.designs
