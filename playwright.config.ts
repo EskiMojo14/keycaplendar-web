@@ -1,5 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
 
+import { getLocalSupabase } from "./e2e/fixtures/local-supabase";
+
+const supabase = getLocalSupabase();
+
 export default defineConfig({
   testDir: ".",
   testMatch: "**/*.e2e.test.ts",
@@ -19,7 +23,11 @@ export default defineConfig({
   webServer: {
     command: "pnpm dev --host 127.0.0.1",
     url: "http://127.0.0.1:3000",
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
+    env: {
+      VITE_SUPABASE_URL: supabase.url,
+      VITE_SUPABASE_PUBLISHABLE_KEY: supabase.publishableKey,
+    },
     timeout: 120_000,
   },
 });
