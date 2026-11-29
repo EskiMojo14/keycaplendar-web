@@ -32,8 +32,10 @@ import { symbolsUrl, MdSymbol } from "#/shared/components/symbol/index.tsx";
 import { TopAppBar } from "#/shared/components/top-app-bar";
 import { isSignedIn } from "#/shared/lib/auth";
 import { loadBrowserPolyfills } from "#/shared/lib/browser-polyfills";
+import { showSnackbar } from "#/shared/lib/snackbar";
 import { createClient } from "#/shared/lib/supabase";
 import type { AppStore } from "#/shared/store";
+import { useAppDispatch } from "#/shared/store/hooks";
 import { defaultTab } from "#/utils/route";
 
 import { tabsSchema as exploreTabsSchema } from "./(explore)/-constants";
@@ -241,18 +243,22 @@ function RouteAppBar({ appBar, signedIn }: RouteAppBarProps) {
 
 function AccountAction({ signedIn }: { signedIn: boolean }) {
   const router = useRouter();
+  const dispatch = useAppDispatch();
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState(false);
 
   async function signOut() {
     setPending(true);
-    setError(false);
     try {
       const { error: signOutError } = await createClient().auth.signOut({ scope: "local" });
       if (signOutError) throw signOutError;
     } catch (signOutError) {
       console.error("Could not sign out.", signOutError);
-      setError(true);
+      dispatch(
+        showSnackbar({
+          message: "Could not sign out. Please try again.",
+          duration: null,
+        }),
+      );
       setPending(false);
       return;
     }
@@ -281,7 +287,6 @@ function AccountAction({ signedIn }: { signedIn: boolean }) {
 
   return (
     <>
-      {error && <span role="alert">Could not sign out. Please try again.</span>}
       <Menu
         align="end"
         // The trigger is a render prop, not a component type.

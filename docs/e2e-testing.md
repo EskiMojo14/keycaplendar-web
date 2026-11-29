@@ -110,6 +110,10 @@ is a heading locator: use `toHaveText` so Playwright waits for visible title
 updates rather than comparing a locator or a stale text snapshot.
 Component models live beside the components in `*.e2e.model.ts` files.
 
+`Snackbar` scopes `getMessage(text)` to the visible notification surface, excluding
+the separate live announcement. Use `dismissButton` for keyboard or pointer
+dismissal and `surface` to assert that the notification has closed.
+
 Register multiple models in one `createTest` map when a scenario spans pages or components;
 each fixture is constructed with the same test-scoped Playwright page.
 

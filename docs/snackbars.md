@@ -26,6 +26,17 @@ they are discarded when the message is dismissed or cleared. Use snackbars for
 brief, noncritical feedback and keep important information and actions available
 elsewhere. Do not rely on them for messages within a modal dialog.
 
+## Authentication errors
+
+Failed sign-in startup and sign-out attempts show persistent, dismissible
+snackbars. The sign-in button becomes available for retry; diagnostic details
+are logged rather than exposed in the message. Sign-out preserves the Supabase
+SDK's local-session behavior: this device is signed out even if the subsequent
+server-side revocation request fails.
+Callback failures remain inline on the sign-in page, where the error and retry
+option need to stay visible after navigation. Keep field-specific validation
+errors inline rather than moving them into snackbars.
+
 ## Server rendering and redirects
 
 For a message dispatched during server-side route loading, pass
