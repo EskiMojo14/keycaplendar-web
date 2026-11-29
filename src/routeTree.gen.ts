@@ -9,12 +9,17 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SignedInRouteRouteImport } from './routes/_signed-in/route'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as exploreChar123TabChar125RouteImport } from './routes/(explore)/{-$tab}'
 import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
 import { Route as StatisticsTabRouteImport } from './routes/statistics/$tab'
-import { Route as signedInMySetsTabRouteImport } from './routes/(signed-in)/my-sets/$tab'
+import { Route as SignedInMySetsTabRouteImport } from './routes/_signed-in/my-sets/$tab'
 
+const SignedInRouteRoute = SignedInRouteRouteImport.update({
+  id: '/_signed-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SignInRoute = SignInRouteImport.update({
   id: '/sign-in',
   path: '/sign-in',
@@ -36,37 +41,41 @@ const StatisticsTabRoute = StatisticsTabRouteImport.update({
   path: '/statistics/$tab',
   getParentRoute: () => rootRouteImport,
 } as any)
-const signedInMySetsTabRoute = signedInMySetsTabRouteImport.update({
-  id: '/(signed-in)/my-sets/$tab',
+const SignedInMySetsTabRoute = SignedInMySetsTabRouteImport.update({
+  id: '/my-sets/$tab',
   path: '/my-sets/$tab',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => SignedInRouteRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
+  '/': typeof SignedInRouteRouteWithChildren
   '/sign-in': typeof SignInRoute
   '/{-$tab}': typeof exploreChar123TabChar125Route
   '/auth/callback': typeof AuthCallbackRoute
   '/statistics/$tab': typeof StatisticsTabRoute
-  '/my-sets/$tab': typeof signedInMySetsTabRoute
+  '/my-sets/$tab': typeof SignedInMySetsTabRoute
 }
 export interface FileRoutesByTo {
+  '/': typeof SignedInRouteRouteWithChildren
   '/sign-in': typeof SignInRoute
   '/{-$tab}': typeof exploreChar123TabChar125Route
   '/auth/callback': typeof AuthCallbackRoute
   '/statistics/$tab': typeof StatisticsTabRoute
-  '/my-sets/$tab': typeof signedInMySetsTabRoute
+  '/my-sets/$tab': typeof SignedInMySetsTabRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/_signed-in': typeof SignedInRouteRouteWithChildren
   '/sign-in': typeof SignInRoute
   '/(explore)/{-$tab}': typeof exploreChar123TabChar125Route
   '/auth/callback': typeof AuthCallbackRoute
   '/statistics/$tab': typeof StatisticsTabRoute
-  '/(signed-in)/my-sets/$tab': typeof signedInMySetsTabRoute
+  '/_signed-in/my-sets/$tab': typeof SignedInMySetsTabRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
+    | '/'
     | '/sign-in'
     | '/{-$tab}'
     | '/auth/callback'
@@ -74,6 +83,7 @@ export interface FileRouteTypes {
     | '/my-sets/$tab'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/'
     | '/sign-in'
     | '/{-$tab}'
     | '/auth/callback'
@@ -81,23 +91,31 @@ export interface FileRouteTypes {
     | '/my-sets/$tab'
   id:
     | '__root__'
+    | '/_signed-in'
     | '/sign-in'
     | '/(explore)/{-$tab}'
     | '/auth/callback'
     | '/statistics/$tab'
-    | '/(signed-in)/my-sets/$tab'
+    | '/_signed-in/my-sets/$tab'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  SignedInRouteRoute: typeof SignedInRouteRouteWithChildren
   SignInRoute: typeof SignInRoute
   exploreChar123TabChar125Route: typeof exploreChar123TabChar125Route
   AuthCallbackRoute: typeof AuthCallbackRoute
   StatisticsTabRoute: typeof StatisticsTabRoute
-  signedInMySetsTabRoute: typeof signedInMySetsTabRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/_signed-in': {
+      id: '/_signed-in'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof SignedInRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sign-in': {
       id: '/sign-in'
       path: '/sign-in'
@@ -126,22 +144,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StatisticsTabRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/(signed-in)/my-sets/$tab': {
-      id: '/(signed-in)/my-sets/$tab'
+    '/_signed-in/my-sets/$tab': {
+      id: '/_signed-in/my-sets/$tab'
       path: '/my-sets/$tab'
       fullPath: '/my-sets/$tab'
-      preLoaderRoute: typeof signedInMySetsTabRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof SignedInMySetsTabRouteImport
+      parentRoute: typeof SignedInRouteRoute
     }
   }
 }
 
+interface SignedInRouteRouteChildren {
+  SignedInMySetsTabRoute: typeof SignedInMySetsTabRoute
+}
+
+const SignedInRouteRouteChildren: SignedInRouteRouteChildren = {
+  SignedInMySetsTabRoute: SignedInMySetsTabRoute,
+}
+
+const SignedInRouteRouteWithChildren = SignedInRouteRoute._addFileChildren(
+  SignedInRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
+  SignedInRouteRoute: SignedInRouteRouteWithChildren,
   SignInRoute: SignInRoute,
   exploreChar123TabChar125Route: exploreChar123TabChar125Route,
   AuthCallbackRoute: AuthCallbackRoute,
   StatisticsTabRoute: StatisticsTabRoute,
-  signedInMySetsTabRoute: signedInMySetsTabRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
