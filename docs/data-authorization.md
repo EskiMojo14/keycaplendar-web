@@ -53,6 +53,22 @@ so public reads of designer records do not reveal Auth user IDs.
 caller's linked designer username. It accepts no user ID and cannot look up
 another account's mapping.
 
+## User settings
+
+`public.user_settings` holds at most one row per Auth user. Authenticated users
+can read, create, update, and delete only their own row; deleting the Auth user
+also deletes the settings. Signed-out visitors cannot access the table.
+
+PostgreSQL enums constrain the settings and expose their values in generated
+TypeScript types. Theme accepts `system`, `light`, or `dark`; contrast accepts `system`,
+`standard`, `medium`, or `high`; density accepts `small`, `medium`, or `large`.
+A missing row or a null field means that preference has not been set, distinct
+from an explicit `system` or `medium` choice. This allows a future sign-in
+flow to import guest preferences only where the account has none. In the
+absence of a preference, the intended defaults are system theme and contrast
+and medium density. The table alone does not implement guest storage, syncing,
+or applying preferences in the UI.
+
 ## Initial admin
 
 The first admin must be assigned through a trusted SQL connection after their
@@ -144,8 +160,8 @@ code; server-side secret-key access bypasses these client RLS policies.
 
 The pgTAP tests in [`supabase/tests/`](../supabase/tests/) cover public reads,
 role discovery and changes, the caller-scoped designer identity RPC, designer
-ownership, the keyset creation RPC, and role escalation boundaries. Run them
-with the local Supabase stack:
+ownership, the keyset creation RPC, role escalation boundaries, and settings
+ownership. Run them with the local Supabase stack:
 
 ```bash
 vpx supabase test db

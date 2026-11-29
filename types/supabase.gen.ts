@@ -2,7 +2,7 @@
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
-
+  
   "graphql_public": {
           Tables: {
             [_ in never]: never
@@ -35,7 +35,7 @@ export type Database = {
                     "created_at"?: string,"username"?: string
                   }
                   Relationships: [
-
+                    
                   ]
                 },"designs": {
                   Row: {
@@ -139,7 +139,7 @@ isOneToOne: false
                     "created_at"?: string,"name"?: string
                   }
                   Relationships: [
-
+                    
                   ]
                 },"profiles": {
                   Row: {
@@ -153,7 +153,21 @@ isOneToOne: false
                     "created_at"?: string,"name"?: string
                   }
                   Relationships: [
-
+                    
+                  ]
+                },"user_settings": {
+                  Row: {
+                    "contrast": Database["public"]['Enums']["contrast_preference"] | null,"density": Database["public"]['Enums']["density_preference"] | null,"theme": Database["public"]['Enums']["theme_preference"] | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "contrast"?: Database["public"]['Enums']["contrast_preference"] | null,"density"?: Database["public"]['Enums']["density_preference"] | null,"theme"?: Database["public"]['Enums']["theme_preference"] | null,"user_id"?: string
+                  }
+                  Update: {
+                    "contrast"?: Database["public"]['Enums']["contrast_preference"] | null,"density"?: Database["public"]['Enums']["density_preference"] | null,"theme"?: Database["public"]['Enums']["theme_preference"] | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    
                   ]
                 },"vendors": {
                   Row: {
@@ -167,7 +181,7 @@ isOneToOne: false
                     "country"?: string,"created_at"?: string,"name"?: string
                   }
                   Relationships: [
-
+                    
                   ]
                 }
           }
@@ -257,7 +271,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "date_precision": "day"|"week"|"month"|"quarter"|"year","keyset_status": "ic"|"future"|"ongoing"|"closed"
+            "contrast_preference": "system"|"standard"|"medium"|"high","date_precision": "day"|"week"|"month"|"quarter"|"year","density_preference": "small"|"medium"|"large","keyset_status": "ic"|"future"|"ongoing"|"closed","theme_preference": "system"|"light"|"dark"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -373,11 +387,11 @@ export type CompositeTypes<
 export const Constants = {
   "graphql_public": {
           Enums: {
-
+            
           }
         },"public": {
           Enums: {
-            "date_precision": ["day", "week", "month", "quarter", "year"],"keyset_status": ["ic", "future", "ongoing", "closed"]
+            "contrast_preference": ["system", "standard", "medium", "high"],"date_precision": ["day", "week", "month", "quarter", "year"],"density_preference": ["small", "medium", "large"],"keyset_status": ["ic", "future", "ongoing", "closed"],"theme_preference": ["system", "light", "dark"]
           }
         }
 } as const
