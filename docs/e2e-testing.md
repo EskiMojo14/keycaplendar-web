@@ -6,16 +6,22 @@ individual UI and component behavior.
 
 ## Setup and run
 
-Install Chromium once on a development machine, then run the E2E suite:
+Install Chromium once and start local Supabase before running the E2E suite:
 
 ```bash
 pnpm exec playwright install chromium
+pnpm exec supabase start
 pnpm test:e2e
 ```
 
-The Playwright configuration starts the app on `127.0.0.1:3000` and uses an
-existing local server when available. CI installs Chromium and runs
-`vp run test:e2e`.
+The Playwright configuration starts the app on `127.0.0.1:3000`, configured
+with the local Supabase URL and publishable key. Stop any existing app on that
+port first: the suite never reuses a server that could point at a hosted
+project. CI starts local Supabase and runs `vp run test:e2e`.
+
+Authenticated tests create a unique local Auth user, establish a session with
+the Supabase SDK, and delete that user afterward. They exercise session and
+navigation behavior, not GitHub's OAuth authorization screen.
 
 ## Organize tests
 

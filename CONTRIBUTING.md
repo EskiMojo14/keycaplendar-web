@@ -59,7 +59,8 @@ vp test
 vp check
 ```
 
-Run Playwright end-to-end tests after installing Chromium once:
+Start local Supabase, stop any app using port 3000, and install Chromium once
+before running Playwright end-to-end tests:
 
 ```bash
 pnpm exec playwright install chromium

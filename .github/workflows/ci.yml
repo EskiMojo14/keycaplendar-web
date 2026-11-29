@@ -50,6 +50,12 @@ jobs:
       - name: Run tests
         run: vp test
 
+      - name: Start local Supabase for end-to-end tests
+        run: vp exec supabase start > /dev/null
+        env:
+          SUPABASE_AUTH_EXTERNAL_GITHUB_CLIENT_ID: e2e-unused
+          SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET: e2e-unused
+
       - name: Run end-to-end tests
         run: vp run test:e2e
 
