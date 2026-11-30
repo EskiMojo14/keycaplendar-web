@@ -6,6 +6,8 @@ import { useEffect, useId, useRef } from "react";
 import type { ComponentType, CSSProperties, HTMLAttributes, ReactNode, Ref } from "react";
 import BEMHelper from "react-bem-helper";
 
+import * as copy from "./copy";
+
 const tooltipBem = BEMHelper("tooltip");
 const triggerBem = BEMHelper("tooltip-trigger");
 const whitespacePattern = /\s+/;
@@ -235,7 +237,7 @@ export function withTooltip<P extends TriggerProps>(
             dir={allProps.dir}
             popover="hint"
             role={rich ? "dialog" : "tooltip"}
-            aria-label={rich && !tooltip.subhead ? "More information" : undefined}
+            aria-label={rich && !tooltip.subhead ? copy.moreInformation : undefined}
             aria-labelledby={rich && tooltip.subhead ? `${tooltipId}-subhead` : undefined}
             style={{ positionAnchor: anchorName }}
           >
@@ -250,7 +252,7 @@ export function withTooltip<P extends TriggerProps>(
                 {tooltip.actions && (
                   <fieldset
                     {...tooltipBem({ element: "actions" })}
-                    aria-label={tooltip.actionsLabel ?? "Actions"}
+                    aria-label={tooltip.actionsLabel ?? copy.actions}
                   >
                     {tooltip.actions}
                   </fieldset>

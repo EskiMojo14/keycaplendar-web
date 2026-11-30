@@ -27,3 +27,8 @@ test("an unknown page hides the app bar and offers a way home", async ({
   await expect(notFoundPage.heading).toBeVisible();
   await expect(appBar.banner).toBeHidden();
 });
+
+test("an invalid statistics tab shows the not-found page", async ({ notFoundPage, page }) => {
+  await page.goto("/statistics/not-a-tab");
+  await expect(notFoundPage.heading).toBeVisible();
+});

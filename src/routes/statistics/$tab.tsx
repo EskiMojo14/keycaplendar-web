@@ -13,18 +13,20 @@ import * as copy from "./-copy";
 const paramsSchema = v.object({
   tab: tabsSchema,
 });
+const parseStatisticsParams = parseParams(paramsSchema);
 const panelId = "statistics-tab-content";
 
 const promiseCache = new Map<string, Promise<void>>();
 
 export const Route = createFileRoute("/statistics/$tab")({
   params: {
-    parse: parseParams(paramsSchema),
+    // Wrapping the parser preserves the narrowed parameter type in route inference.
+    parse: (params) => parseStatisticsParams(params),
   },
   loader: ({ params: { tab } }) => ({
     slowPromise: promiseCache.getOrInsertComputed(tab, () => wait(3000)),
   }),
-  staticData: { appBar: { title: "Statistics", tabs: <StatisticsTabs /> } },
+  staticData: { appBar: { title: copy.title, tabs: <StatisticsTabs /> } },
   component: RouteComponent,
 });
 
@@ -59,7 +61,7 @@ function RouteComponent() {
   return (
     <TabPanels id={panelId}>
       <Suspend />
-      {tab}
+      {copy.panel[tab]}
     </TabPanels>
   );
 }

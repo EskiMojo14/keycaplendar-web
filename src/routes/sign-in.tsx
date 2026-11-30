@@ -9,13 +9,15 @@ import { showSnackbar } from "#/shared/lib/snackbar";
 import { createClient } from "#/shared/lib/supabase";
 import { useAppDispatch } from "#/shared/store/hooks";
 
+import * as copy from "./-copy";
+
 const searchSchema = v.object({
   error: v.optional(v.string()),
 });
 
 export const Route = createFileRoute("/sign-in")({
   validateSearch: (search) => v.parse(searchSchema, search),
-  staticData: { appBar: { title: "Sign in" } },
+  staticData: { appBar: { title: copy.signIn.title } },
   component: SignIn,
 });
 
@@ -39,7 +41,7 @@ function SignIn() {
       console.error("Could not start sign-in.", signInError);
       dispatch(
         showSnackbar({
-          message: "Sign-in failed. Please try again.",
+          message: copy.signIn.error,
           duration: null,
         }),
       );
@@ -50,17 +52,17 @@ function SignIn() {
   return (
     <EmptyState
       icon={<MdSymbol>account_circle</MdSymbol>}
-      title="Sign in"
+      title={copy.signIn.title}
       headingLevel={2}
       supporting={
         <>
-          <p>Sign in or create an account to see your sets.</p>
-          {callbackError && <p role="alert">Sign-in failed. Please try again.</p>}
+          <p>{copy.signIn.description}</p>
+          {callbackError && <p role="alert">{copy.signIn.error}</p>}
         </>
       }
       action={
         <Button color="outlined" loading={pending} onClick={() => void signIn()}>
-          Sign in with GitHub
+          {copy.signIn.github}
         </Button>
       }
     />

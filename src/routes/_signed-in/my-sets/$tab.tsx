@@ -18,7 +18,7 @@ export const Route = createFileRoute("/_signed-in/my-sets/$tab")({
     parse: parseParams(paramsSchema),
   },
   staticData: {
-    appBar: { title: "My Sets", tabs: <MySetsTabs /> },
+    appBar: { title: copy.title, tabs: <MySetsTabs /> },
   },
   component: RouteComponent,
 });
@@ -44,5 +44,5 @@ function MySetsTabs() {
 // oxlint-disable-next-line react/only-export-components
 function RouteComponent() {
   const { tab } = Route.useParams();
-  return <TabPanels id={panelId}>{tab}</TabPanels>;
+  return <TabPanels id={panelId}>{copy.panel[tab]}</TabPanels>;
 }

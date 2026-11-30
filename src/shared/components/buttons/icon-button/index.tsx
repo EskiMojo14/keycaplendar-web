@@ -4,6 +4,7 @@ import type { ComponentPropsWithRef, MouseEventHandler, ReactElement, ReactNode 
 import BEMHelper from "react-bem-helper";
 
 import { useButtonGroupItem } from "#/shared/components/buttons/button-group/context";
+import * as copy from "#/shared/components/buttons/copy";
 import { CircularProgress } from "#/shared/components/progress";
 import { useRipple } from "#/shared/components/ripple";
 import { withTooltip } from "#/shared/components/tooltip";
@@ -132,7 +133,7 @@ function IconButtonBase({
       {loading && (
         <CircularProgress
           {...iconButtonBem({ element: "progress" })}
-          label="Loading"
+          label={copy.loading}
           track={false}
           aria-hidden="true"
         />
@@ -215,7 +216,7 @@ function ExternalLinkIconButtonBase({
       {loading && (
         <CircularProgress
           {...iconButtonBem({ element: "progress" })}
-          label="Loading"
+          label={copy.loading}
           track={false}
           aria-hidden="true"
         />

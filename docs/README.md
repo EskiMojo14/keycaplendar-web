@@ -5,6 +5,8 @@ verified project decisions.
 
 - [Data authorization](data-authorization.md): Catalog roles, row-level
   security, private designer identity links, SDK RPCs, and admin bootstrap.
+- [Production copy](production-copy.md): Where to keep user-facing text and
+  accessibility announcements.
 - [State management](state-management.md): Redux store creation, typed hooks,
   listener middleware, and TanStack Router integration.
 - [Snackbars](snackbars.md): Queued app feedback, actions, timing, and MD3 styling.

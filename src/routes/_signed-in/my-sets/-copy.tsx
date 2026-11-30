@@ -1,5 +1,13 @@
 import type { Tab } from "#/routes/_signed-in/my-sets/-constants.ts";
 
+export const title = "My Sets";
+
+export const panel = {
+  favorites: "favorites",
+  bought: "bought",
+  hidden: "hidden",
+} as const satisfies Record<Tab, string>;
+
 export const tabs = {
   label: "Personal set views",
   tab: {

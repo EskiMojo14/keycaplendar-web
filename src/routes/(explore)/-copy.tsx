@@ -1,5 +1,16 @@
 import type { Tab } from "./-constants";
 
+export const title = "KeycapLendar";
+
+export const panel = {
+  calendar: "calendar",
+  live: "live",
+  ic: "ic",
+  previous: "previous",
+  timeline: "timeline",
+  archive: "archive",
+} as const satisfies Record<Tab, string>;
+
 export const tabs = {
   label: "Explore views",
   tab: {

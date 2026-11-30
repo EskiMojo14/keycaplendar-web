@@ -81,6 +81,16 @@ release. Add a tool name to select part of the graph. For example, run
 - Keep each route's own `Route` export and the generated route-tree imports;
   they define routing rather than consume another route's API.
 
+## Production copy
+
+- Put production user-facing copy in nearby copy modules, including labels,
+  accessibility text, metadata, messages, and text with dynamic values. Follow
+  the route-local `-copy.tsx` pattern in [explore](<src/routes/(explore)/-copy.tsx>);
+  use `-copy.ts` for routes or `copy.ts` for shared code when JSX is not needed.
+- Tests and stories may keep their own example copy. Technical identifiers,
+  developer diagnostics, and user- or server-provided content are not copy.
+- See [Production copy](docs/production-copy.md).
+
 ## Stylesheet loading
 
 - Do not side-effect import CSS from application JavaScript or TypeScript.

@@ -41,6 +41,7 @@ import { useAppDispatch } from "#/shared/store/hooks";
 import { defaultTab } from "#/utils/route";
 
 import { tabsSchema as exploreTabsSchema } from "./(explore)/-constants";
+import * as copy from "./-copy";
 import { tabsSchema as mySetsTabsSchema } from "./_signed-in/my-sets/-constants";
 import { tabsSchema as statisticsTabsSchema } from "./statistics/-constants";
 
@@ -83,7 +84,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         content: "width=device-width, initial-scale=1",
       },
       {
-        title: "Keycaplendar",
+        title: copy.pageTitle,
       },
       {
         name: "text-scale",
@@ -162,12 +163,12 @@ function RootError({ reset }: ErrorComponentProps) {
     <div {...rootFallbackBem()}>
       <EmptyState
         icon={<MdSymbol>error</MdSymbol>}
-        title="Something went wrong"
+        title={copy.fallback.errorTitle}
         headingLevel={1}
-        supporting={<span role="alert">We couldn't load this page. Please try again.</span>}
+        supporting={<span role="alert">{copy.fallback.errorMessage}</span>}
         action={
           <Button color="outlined" onClick={retry}>
-            Try again
+            {copy.fallback.retry}
           </Button>
         }
       />
@@ -180,12 +181,12 @@ function RootNotFound() {
     <div {...rootFallbackBem({ modifiers: ["not-found"] })}>
       <EmptyState
         icon={<NotFoundIllustration focusable="false" />}
-        title="Page not found"
+        title={copy.fallback.notFoundTitle}
         headingLevel={1}
-        supporting="The page you're looking for doesn't exist or has moved."
+        supporting={copy.fallback.notFoundMessage}
         action={
           <InternalLinkButton to="/{-$tab}" params={{ tab: undefined }} color="outlined">
-            Go home
+            {copy.fallback.goHome}
           </InternalLinkButton>
         }
       />
@@ -194,7 +195,7 @@ function RootNotFound() {
 }
 
 function RootPending() {
-  return <LoadingPlaceholder label="Loading page" />;
+  return <LoadingPlaceholder label={copy.fallback.loading} />;
 }
 
 const optionalExploreTab = v.optional(exploreTabsSchema);
@@ -259,7 +260,7 @@ function AccountAction({ account }: { account: Account | null }) {
       console.error("Could not sign out.", signOutError);
       dispatch(
         showSnackbar({
-          message: "Could not sign out. Please try again.",
+          message: copy.account.signOutError,
           duration: null,
         }),
       );
@@ -283,7 +284,7 @@ function AccountAction({ account }: { account: Account | null }) {
       <InternalLinkIconButton
         to="/sign-in"
         color="standard"
-        aria-label="Account"
+        aria-label={copy.account.label}
         icon={<MdSymbol>account_circle</MdSymbol>}
       />
     );
@@ -299,7 +300,7 @@ function AccountAction({ account }: { account: Account | null }) {
           <IconButton
             {...props}
             color="standard"
-            aria-label="Account"
+            aria-label={copy.account.label}
             icon={<MdSymbol>account_circle</MdSymbol>}
             loading={pending}
           />
@@ -315,7 +316,7 @@ function AccountAction({ account }: { account: Account | null }) {
             disabled={pending}
             onClick={() => void signOut()}
           >
-            Sign out
+            {copy.account.signOut}
           </MenuItem>
         </MenuGroup>
       </Menu>
@@ -380,7 +381,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
             to="/{-$tab}"
             params={({ tab }) => ({ tab: defaultTab(optionalExploreTab, tab, undefined) })}
           >
-            Explore
+            {copy.navigation.explore}
           </InternalLinkNavigationItem>
           {account && (
             <InternalLinkNavigationItem
@@ -390,7 +391,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
                 tab: defaultTab(mySetsTabsSchema, tab, mySetsTabsSchema.options[0]),
               })}
             >
-              My Sets
+              {copy.navigation.mySets}
             </InternalLinkNavigationItem>
           )}
           <InternalLinkNavigationItem
@@ -400,7 +401,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
               tab: defaultTab(statisticsTabsSchema, tab, statisticsTabsSchema.options[0]),
             })}
           >
-            Statistics
+            {copy.navigation.statistics}
           </InternalLinkNavigationItem>
         </NavigationRail>
       }

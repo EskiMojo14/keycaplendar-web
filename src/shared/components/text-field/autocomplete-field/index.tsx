@@ -12,6 +12,8 @@ import { useLocalSlice } from "#/shared/hooks/use-local-slice";
 import { mergeRefs } from "#/shared/lib/merge-refs";
 import { isPopoverOpen, positionPopover } from "#/shared/lib/popover";
 
+import * as copy from "./copy";
+
 const autocompleteFieldBem = BEMHelper("autocomplete-field");
 
 export interface AutocompleteFieldOption<TValue extends string = string> {
@@ -160,7 +162,7 @@ export function AutocompleteField<const TValue extends string = string>(
     defaultValue: _defaultValue,
     dir,
     disabled,
-    emptyText = "No matching options.",
+    emptyText = copy.empty,
     error,
     form,
     id: idProp,
@@ -173,7 +175,7 @@ export function AutocompleteField<const TValue extends string = string>(
     onKeyDown,
     onValueChange: _onValueChange,
     options,
-    placeholder = multiple ? "Select options" : "Select an option",
+    placeholder = multiple ? copy.multiplePlaceholder : copy.singlePlaceholder,
     ref,
     required,
     style,
@@ -624,7 +626,7 @@ export function AutocompleteField<const TValue extends string = string>(
           <IconButton
             {...autocompleteFieldBem({ element: "expand" })}
             color="standard"
-            aria-label={`Toggle ${label} options`}
+            aria-label={copy.toggleOptions(label)}
             aria-haspopup="listbox"
             aria-expanded={state.open}
             aria-controls={popupId}

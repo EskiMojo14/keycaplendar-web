@@ -13,6 +13,8 @@ import {
 } from "#/shared/lib/snackbar";
 import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
 
+import * as copy from "./copy";
+
 const snackbarBem = BEMHelper("snackbar");
 
 interface Announcement {
@@ -65,7 +67,7 @@ function Snackbar({ message, announce, exiting, onExited }: SnackbarProps) {
         visible = canShow;
         if (visible) {
           surface.showPopover();
-          const text = `${message.message}${message.action ? " Actions available." : ""}`;
+          const text = copy.announcement(message.message, !!message.action);
           if (document.ariaNotify) document.ariaNotify(text, { priority: "normal" });
           else announce({ id: message.id, text });
         } else {
@@ -177,7 +179,7 @@ function Snackbar({ message, announce, exiting, onExited }: SnackbarProps) {
               <IconButton
                 color="standard"
                 {...snackbarBem({ element: "close" })}
-                aria-label="Dismiss notification"
+                aria-label={copy.dismiss}
                 icon={<MdSymbol>close</MdSymbol>}
                 onClick={() => dispatch(snackbarDismissed(message.id))}
               />
@@ -208,7 +210,7 @@ export function SnackbarHost() {
   }
 
   return (
-    <section aria-label="Notifications">
+    <section aria-label={copy.notifications}>
       <output {...snackbarBem({ element: "announcement" })} aria-live="polite" aria-atomic="true">
         {message && announcement?.id === message.id && (
           <span key={announcement.id}>{announcement.text}</span>

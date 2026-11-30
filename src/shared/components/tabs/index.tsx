@@ -28,6 +28,8 @@ import { LoadingPlaceholder } from "#/shared/components/loading-indicator";
 import { useRipple } from "#/shared/components/ripple";
 import { mergeRefs } from "#/shared/lib/merge-refs";
 
+import * as copy from "./copy";
+
 const tabsBem = BEMHelper("tabs");
 
 interface TabsAppearance {
@@ -437,7 +439,7 @@ export function TabPanels({ children, className, ref, ...props }: TabPanelsProps
   return (
     <div {...props} {...tabsBem({ element: "panels", extra: className })} ref={ref}>
       <div {...tabsBem({ element: "route-panel" })}>
-        <Suspense fallback={<LoadingPlaceholder label="Loading tab" />}>{children}</Suspense>
+        <Suspense fallback={<LoadingPlaceholder label={copy.loading} />}>{children}</Suspense>
       </div>
     </div>
   );
@@ -552,7 +554,7 @@ export function TabPanel({ value, className, children, ...props }: TabPanelProps
       hidden={!selected}
       tabIndex={selected ? (props.tabIndex ?? 0) : undefined}
     >
-      <Suspense fallback={<LoadingPlaceholder label="Loading tab" />}>{children}</Suspense>
+      <Suspense fallback={<LoadingPlaceholder label={copy.loading} />}>{children}</Suspense>
     </div>
   );
 }

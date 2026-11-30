@@ -25,7 +25,7 @@ export const Route = createFileRoute("/(explore)/{-$tab}")({
       title: (
         <span className="explore-wordmark">
           <img src="/logo.svg" alt="" width={40} height={45} />
-          <span>KeycapLendar</span>
+          <span>{copy.title}</span>
         </span>
       ),
       tabs: <ExploreTabs />,
@@ -59,5 +59,5 @@ function ExploreTabs() {
 // oxlint-disable-next-line react/only-export-components
 function RouteComponent() {
   const { tab = "calendar" } = Route.useParams();
-  return <TabPanels id={panelId}>{tab}</TabPanels>;
+  return <TabPanels id={panelId}>{copy.panel[tab]}</TabPanels>;
 }

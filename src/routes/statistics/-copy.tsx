@@ -1,5 +1,16 @@
 import type { Tab } from "./-constants";
 
+export const title = "Statistics";
+
+export const panel = {
+  summary: "summary",
+  timelines: "timelines",
+  status: "status",
+  shipped: "shipped",
+  duration: "duration",
+  vendors: "vendors",
+} as const satisfies Record<Tab, string>;
+
 export const tabs = {
   label: "Statistics views",
   tab: {
