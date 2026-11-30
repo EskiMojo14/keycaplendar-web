@@ -39,3 +39,11 @@ export const seedColorPreference = {
   ),
   defaultValue: null,
 } as const;
+
+export const soundPreference = {
+  name: "sound",
+  schema: v.boolean(),
+  // Cookies store strings, so the fallback is parsed separately from server-function input.
+  cookieSchema: v.pipe(v.string(), v.parseBoolean()),
+  defaultValue: true,
+} as const;

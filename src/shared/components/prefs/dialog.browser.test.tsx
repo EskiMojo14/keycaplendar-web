@@ -8,7 +8,13 @@ import type {
   ThemePreference,
 } from "#/shared/constants/preferences";
 
-import { ContrastContext, DensityContext, SeedColorContext, ThemeContext } from "./context";
+import {
+  ContrastContext,
+  DensityContext,
+  SeedColorContext,
+  SoundContext,
+  ThemeContext,
+} from "./context";
 import { PreferencesAction } from "./dialog";
 import { SeedColorPreviewProvider } from "./provider";
 
@@ -17,6 +23,7 @@ function PreferencesHarness({ onSeedSave }: { onSeedSave?: (hex: string | null) 
   const [contrast, setContrast] = useState<ContrastPreference>("system");
   const [density, setDensity] = useState<DensityPreference>("medium");
   const [seedColor, setSeed] = useState<string | null>(null);
+  const [sound, setSound] = useState(true);
   const setSeedColor = (hex: string | null) => {
     setSeed(hex);
     onSeedSave?.(hex);
@@ -28,7 +35,9 @@ function PreferencesHarness({ onSeedSave }: { onSeedSave?: (hex: string | null) 
         <ContrastContext value={{ contrast, setContrast }}>
           <DensityContext value={{ density, setDensity }}>
             <SeedColorContext value={{ seedColor, setSeedColor }}>
-              <PreferencesAction />
+              <SoundContext value={{ sound, setSound }}>
+                <PreferencesAction />
+              </SoundContext>
             </SeedColorContext>
           </DensityContext>
         </ContrastContext>
@@ -75,6 +84,26 @@ describe("Preferences dialog", () => {
     await expect.element(trigger).toHaveFocus();
     await userEvent.keyboard("{Enter}");
     await expect.element(dark).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("toggles sound and credits the sounds", async () => {
+    await page.render(<PreferencesHarness />);
+    await page.getByRole("button", { name: "Preferences" }).click();
+
+    const dialog = page.getByRole("dialog", { name: "Preferences" });
+    const sound = dialog.getByRole("switch", { name: "Sound" });
+    await expect.element(sound).toBeChecked();
+    await expect
+      .element(sound)
+      .toHaveAccessibleDescription("Sounds by Google, licensed under CC BY 4.0");
+    await expect
+      .element(dialog.getByRole("link", { name: "CC BY 4.0" }))
+      .toHaveAttribute("href", "https://creativecommons.org/licenses/by/4.0/");
+
+    await dialog.getByText("Sound", { exact: true }).click();
+    await expect.element(sound).not.toBeChecked();
+    await sound.click();
+    await expect.element(sound).toBeChecked();
   });
 
   it("saves the settled seed, retains it on reopen, and restores the default", async () => {

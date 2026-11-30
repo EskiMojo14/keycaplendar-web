@@ -45,3 +45,9 @@ export const density = {
     large: { label: "Large", icon: "density_large" },
   } as const satisfies Record<DensityPreference, PreferenceOptionCopy>,
 } as const;
+
+export const sound = {
+  label: "Sound",
+  creditPrefix: "Sounds by Google, licensed under ",
+  license: "CC BY 4.0",
+} as const;

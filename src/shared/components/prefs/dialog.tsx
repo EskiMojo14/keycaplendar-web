@@ -8,6 +8,7 @@ import { ButtonGroup } from "#/shared/components/buttons/button-group";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { ColorPicker } from "#/shared/components/color-picker";
 import { Dialog, DialogContent } from "#/shared/components/dialog";
+import { Switch } from "#/shared/components/switch";
 import { MdSymbol } from "#/shared/components/symbol";
 import { Tab, TabList, TabPanel, TabPanels, Tabs } from "#/shared/components/tabs";
 import { AutocompleteField, type AutocompleteFieldOption } from "#/shared/components/text-field";
@@ -19,7 +20,14 @@ import {
 } from "#/shared/constants/preferences";
 import { durationInMilliseconds } from "#/shared/styles/motion/time";
 
-import { useContrast, useDensity, useSeedColor, useSeedColorPreview, useTheme } from "./context";
+import {
+  useContrast,
+  useDensity,
+  useSeedColor,
+  useSeedColorPreview,
+  useSound,
+  useTheme,
+} from "./context";
 import * as copy from "./copy";
 
 const preferencesBem = BEMHelper("preferences-dialog");
@@ -37,6 +45,8 @@ function createOptions<Value extends string>(
 const themeOptions = createOptions(themePreference.schema.options, copy.theme.options);
 const contrastOptions = createOptions(contrastPreference.schema.options, copy.contrast.options);
 const densityOptions = createOptions(densityPreference.schema.options, copy.density.options);
+
+const soundLicenseUrl = "https://creativecommons.org/licenses/by/4.0/";
 
 interface PreferencePickerProps<Value extends string> {
   label: string;
@@ -87,6 +97,38 @@ function PreferencePicker<Value extends string>({
         onValueChange={select}
       />
     </>
+  );
+}
+
+function SoundSetting() {
+  const { sound, setSound } = useSound();
+  const labelId = useId();
+  const switchId = useId();
+  const creditId = useId();
+
+  return (
+    <div {...preferencesBem({ element: "setting" })}>
+      <div {...preferencesBem({ element: "setting-text" })}>
+        <label {...preferencesBem({ element: "label" })} id={labelId} htmlFor={switchId}>
+          {copy.sound.label}
+        </label>
+        <p {...preferencesBem({ element: "supporting-text" })} id={creditId}>
+          {copy.sound.creditPrefix}
+          <a {...preferencesBem({ element: "link" })} href={soundLicenseUrl}>
+            {copy.sound.license}
+          </a>
+        </p>
+      </div>
+      <Switch
+        id={switchId}
+        aria-labelledby={labelId}
+        aria-describedby={creditId}
+        checked={sound}
+        onCheckedChange={setSound}
+        selectedIcon={<MdSymbol>volume_up</MdSymbol>}
+        unselectedIcon={<MdSymbol>volume_off</MdSymbol>}
+      />
+    </div>
   );
 }
 
@@ -320,6 +362,7 @@ function PreferencesDialog({ open, onClose }: PreferencesDialogProps) {
                     value={density}
                     onChange={setDensity}
                   />
+                  <SoundSetting />
                 </div>
               </TabPanel>
               <TabPanel value="seed" tabIndex={-1}>

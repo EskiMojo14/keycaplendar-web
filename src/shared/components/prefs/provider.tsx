@@ -7,6 +7,7 @@ import {
   setContrastPreference,
   setDensityPreference,
   setSeedColorPreference,
+  setSoundPreference,
 } from "#/shared/lib/preferences";
 import { showSnackbar } from "#/shared/lib/snackbar";
 import { useAppDispatch } from "#/shared/store/hooks";
@@ -17,6 +18,7 @@ import {
   DensityContext,
   SeedColorContext,
   SeedColorPreviewContext,
+  SoundContext,
 } from "./context";
 import * as copy from "./copy";
 
@@ -29,7 +31,7 @@ interface SavePreferenceOptions<Value> {
   data: Value;
 }
 
-function createPrefProvider<Value extends string | null, ContextValue>(
+function createPrefProvider<Value extends string | boolean | null, ContextValue>(
   name: string,
   PrefContext: Context<ContextValue>,
   save: (options: SavePreferenceOptions<Value>) => Promise<void>,
@@ -94,6 +96,13 @@ export const SeedColorProvider = createPrefProvider(
   SeedColorContext,
   setSeedColorPreference,
   (seedColor, setSeedColor) => ({ seedColor, setSeedColor }),
+);
+
+export const SoundProvider = createPrefProvider(
+  "sound",
+  SoundContext,
+  setSoundPreference,
+  (sound, setSound) => ({ sound, setSound }),
 );
 
 export function SeedColorPreviewProvider({ children }: { children: ReactNode }) {

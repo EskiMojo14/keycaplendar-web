@@ -14,6 +14,7 @@ import {
   contrastPreference as contrast,
   densityPreference as density,
   seedColorPreference as seedColor,
+  soundPreference as sound,
 } from "#/shared/constants/preferences";
 import type {
   ThemePreference,
@@ -36,11 +37,13 @@ interface PreferenceValues {
   contrast: ContrastPreference;
   density: DensityPreference;
   seed_color: string | null;
+  sound: boolean;
 }
 
 interface PreferenceConfig<Name extends keyof PreferenceValues> {
   name: Name;
   schema: v.GenericSchema<unknown, PreferenceValues[Name]>;
+  cookieSchema?: v.GenericSchema<string, PreferenceValues[Name]>;
   defaultValue: PreferenceValues[Name];
 }
 
@@ -78,7 +81,8 @@ const getPreference = createServerOnlyFn(
     const cookieName = `keycaplendar-${config.name}`;
     const cookie = getCookie(cookieName);
     if (cookie !== undefined) {
-      const result = v.safeParse(config.schema, cookie);
+      const cookieSchema = config.cookieSchema ?? config.schema;
+      const result = v.safeParse(cookieSchema, cookie);
       if (result.success) return result.output;
       console.warn(`Discarding invalid ${config.name} preference cookie.`);
       const secure = new URL(getRequest().url).protocol === "https:";
@@ -106,7 +110,8 @@ const setPreference = createServerOnlyFn(
     if (value === null) {
       deleteCookie(cookieName, { ...cookieOptions, secure });
     } else {
-      setCookie(cookieName, value, { ...cookieOptions, secure });
+      const cookieValue = String(value);
+      setCookie(cookieName, cookieValue, { ...cookieOptions, secure });
     }
   },
 );
@@ -142,3 +147,11 @@ export const getSeedColorPreference = createSupabaseServerFn({ method: "GET" }).
 export const setSeedColorPreference = createSupabaseServerFn({ method: "POST" })
   .validator(seedColor.schema)
   .handler(({ context, data }) => setPreference(context.supabase, seedColor, data));
+
+export const getSoundPreference = createSupabaseServerFn({ method: "GET" }).handler(({ context }) =>
+  getPreference(context.supabase, sound),
+);
+
+export const setSoundPreference = createSupabaseServerFn({ method: "POST" })
+  .validator(sound.schema)
+  .handler(({ context, data }) => setPreference(context.supabase, sound, data));
