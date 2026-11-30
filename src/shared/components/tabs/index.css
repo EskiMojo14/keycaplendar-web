@@ -293,14 +293,10 @@
   }
 
   &__panels {
-    --tabs-panel-distance: 100%;
     --tabs-panel-direction: 1;
     --tabs-writing-direction: 1;
-    --tabs-panel-x: calc(
-      var(--tabs-panel-distance) * var(--tabs-panel-direction) * var(--tabs-writing-direction)
-    );
-    --tabs-panel-y: 0px;
 
+    container: tabs-panels / inline-size;
     display: flex;
     flex: 1 0 auto;
     flex-direction: column;
@@ -325,11 +321,6 @@
       --tabs-panel-direction: -1;
     }
 
-    &:active-view-transition-type(tabs-vertical) {
-      --tabs-panel-x: 0px;
-      --tabs-panel-y: calc(var(--tabs-panel-distance) * var(--tabs-panel-direction));
-    }
-
     &:active-view-transition > .tabs__panel:not([hidden]),
     &:active-view-transition > .tabs__route-panel {
       view-transition-name: tabs-panel;
@@ -348,6 +339,12 @@
 
     &::view-transition-old(tabs-panel),
     &::view-transition-new(tabs-panel) {
+      --tabs-panel-distance: 100%;
+      --tabs-panel-x: calc(
+        var(--tabs-panel-distance) * var(--tabs-panel-direction) * var(--tabs-writing-direction)
+      );
+      --tabs-panel-y: 0px;
+
       mix-blend-mode: normal;
       animation-duration:
         var(--md-sys-motion-spring-default-spatial-duration),
@@ -355,6 +352,12 @@
       animation-timing-function:
         var(--md-sys-motion-spring-default-spatial), var(--md-sys-motion-spring-default-effects);
       animation-fill-mode: both;
+    }
+
+    &:active-view-transition-type(tabs-vertical)::view-transition-old(tabs-panel),
+    &:active-view-transition-type(tabs-vertical)::view-transition-new(tabs-panel) {
+      --tabs-panel-x: 0px;
+      --tabs-panel-y: calc(var(--tabs-panel-distance) * var(--tabs-panel-direction));
     }
 
     &::view-transition-old(tabs-panel) {
@@ -509,8 +512,11 @@
   .tabs--responsive > .tabs__list[data-orientation="horizontal"] > .tabs__tab {
     flex-grow: 0;
   }
+}
 
-  .tabs__panels {
+@container tabs-panels (min-width: 905px) {
+  .tabs__panels::view-transition-old(tabs-panel),
+  .tabs__panels::view-transition-new(tabs-panel) {
     --tabs-panel-distance: 24px;
     --tabs-panel-exit-fade: tabs-panel-fade-out;
     --tabs-panel-enter-fade: tabs-panel-fade-in;

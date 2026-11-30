@@ -80,9 +80,9 @@ Panel content can still grow beyond the available space.
 When `Element.startViewTransition` is available and reduced motion isn't
 requested:
 
-- Below 905px, the entire outgoing panel slides away while the incoming panel
+- Below 905px panel width, the entire outgoing panel slides away while the incoming panel
   slides in from the next tab's direction, without fading.
-- From 905px, panels slide 24px in that direction while crossfading.
+- From 905px panel width, panels slide 24px in that direction while crossfading.
 - Direction follows the tabs' DOM order, reverses for RTL, and uses the vertical
   axis for a vertical tablist. Both movements use the shared default spatial
   spring; crossfading uses the default effects spring.
