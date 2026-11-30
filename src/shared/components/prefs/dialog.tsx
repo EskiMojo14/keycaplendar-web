@@ -1,5 +1,5 @@
 import { useDebouncer } from "@tanstack/react-pacer";
-import { useId, useState } from "react";
+import { startTransition, useEffect, useId, useRef, useState } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { Button } from "#/shared/components/buttons/button";
@@ -17,7 +17,7 @@ import {
   themePreference,
 } from "#/shared/constants/preferences";
 
-import { useContrast, useDensity, useSeedColor, useTheme } from "./context";
+import { useContrast, useDensity, useSeedColor, useSeedColorPreview, useTheme } from "./context";
 import * as copy from "./copy";
 
 const preferencesBem = BEMHelper("preferences-dialog");
@@ -90,13 +90,46 @@ function PreferencePicker<Value extends string>({
 
 function SeedColorEditor() {
   const { seedColor, setSeedColor } = useSeedColor();
+  const { setPreviewColor } = useSeedColorPreview();
+  const pendingFrame = useRef<number | undefined>(undefined);
   const save = useDebouncer<(hex: string) => void, { pendingColor?: string }>(
-    (hex) => setSeedColor(hex === defaultSeedColor ? null : hex),
+    (hex) => {
+      if (pendingFrame.current !== undefined) cancelAnimationFrame(pendingFrame.current);
+      startTransition(() => {
+        setSeedColor(hex === defaultSeedColor ? null : hex);
+        setPreviewColor(undefined);
+      });
+    },
     { wait: 450, onUnmount: (debouncer) => debouncer.flush() },
     (state) => ({ pendingColor: state.isPending ? state.lastArgs?.[0] : undefined }),
   );
+  useEffect(
+    () => () => {
+      if (pendingFrame.current !== undefined) cancelAnimationFrame(pendingFrame.current);
+    },
+    [],
+  );
   const selected = save.state.pendingColor ?? seedColor ?? defaultSeedColor;
   const isDefault = selected === defaultSeedColor;
+
+  function previewAndSave(hex: string) {
+    if (pendingFrame.current !== undefined) cancelAnimationFrame(pendingFrame.current);
+    pendingFrame.current = requestAnimationFrame(() => {
+      pendingFrame.current = undefined;
+      setPreviewColor(hex);
+    });
+    save.maybeExecute(hex);
+  }
+
+  function restoreDefault() {
+    save.cancel();
+    if (pendingFrame.current !== undefined) cancelAnimationFrame(pendingFrame.current);
+    pendingFrame.current = undefined;
+    startTransition(() => {
+      setPreviewColor(undefined);
+      setSeedColor(null);
+    });
+  }
 
   return (
     <div {...preferencesBem({ element: "seed" })}>
@@ -104,7 +137,7 @@ function SeedColorEditor() {
         label={copy.seedColor}
         hideLabel
         value={selected}
-        onValueChange={(hex) => save.maybeExecute(hex)}
+        onValueChange={previewAndSave}
         hexTrailingIcon={
           <IconButton
             color="standard"
@@ -112,10 +145,7 @@ function SeedColorEditor() {
             title={copy.restorePalette}
             icon={<MdSymbol>restore</MdSymbol>}
             disabled={isDefault}
-            onClick={() => {
-              save.cancel();
-              setSeedColor(null);
-            }}
+            onClick={restoreDefault}
           />
         }
       />

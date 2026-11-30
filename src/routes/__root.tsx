@@ -10,7 +10,7 @@ import {
 } from "@tanstack/react-router";
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 import * as v from "valibot";
@@ -27,13 +27,20 @@ import {
   NavigationRail,
   NavigationRailLayout,
 } from "#/shared/components/navigation-rail";
-import { useTheme, useContrast, useDensity, useSeedColor } from "#/shared/components/prefs/context";
+import {
+  useTheme,
+  useContrast,
+  useDensity,
+  useSeedColor,
+  useSeedColorPreview,
+} from "#/shared/components/prefs/context";
 import { PreferencesAction } from "#/shared/components/prefs/dialog";
 import {
   ThemeProvider,
   ContrastProvider,
   DensityProvider,
   SeedColorProvider,
+  SeedColorPreviewProvider,
 } from "#/shared/components/prefs/provider";
 import { SnackbarHost } from "#/shared/components/snackbar";
 import { symbolsUrl, MdSymbol } from "#/shared/components/symbol/index.tsx";
@@ -49,6 +56,7 @@ import type { Account } from "#/shared/lib/account";
 import { getCurrentAccount } from "#/shared/lib/auth";
 import { loadBrowserPolyfills } from "#/shared/lib/browser-polyfills";
 import { pageMetadata } from "#/shared/lib/metadata";
+import { hexToPaletteStylesheet } from "#/shared/lib/palette-stylesheet";
 import {
   getThemePreference,
   getContrastPreference,
@@ -453,15 +461,17 @@ export function RootLayout({ children }: { children: ReactNode }) {
 function RootDocument({ children }: { children: ReactNode }) {
   const preferences = Route.useLoaderData();
   return (
-    <ThemeProvider value={preferences?.theme ?? themePreference.defaultValue}>
-      <ContrastProvider value={preferences?.contrast ?? contrastPreference.defaultValue}>
-        <DensityProvider value={preferences?.density ?? densityPreference.defaultValue}>
-          <SeedColorProvider value={preferences?.seedColor ?? seedColorPreference.defaultValue}>
-            <PreferenceDocument>{children}</PreferenceDocument>
-          </SeedColorProvider>
-        </DensityProvider>
-      </ContrastProvider>
-    </ThemeProvider>
+    <SeedColorPreviewProvider>
+      <ThemeProvider value={preferences?.theme ?? themePreference.defaultValue}>
+        <ContrastProvider value={preferences?.contrast ?? contrastPreference.defaultValue}>
+          <DensityProvider value={preferences?.density ?? densityPreference.defaultValue}>
+            <SeedColorProvider value={preferences?.seedColor ?? seedColorPreference.defaultValue}>
+              <PreferenceDocument>{children}</PreferenceDocument>
+            </SeedColorProvider>
+          </DensityProvider>
+        </ContrastProvider>
+      </ThemeProvider>
+    </SeedColorPreviewProvider>
   );
 }
 
@@ -470,12 +480,19 @@ function PreferenceDocument({ children }: { children: ReactNode }) {
   const { contrast } = useContrast();
   const { density } = useDensity();
   const { seedColor } = useSeedColor();
-  const palette = seedColor?.slice(1);
+  const { previewColor } = useSeedColorPreview();
+  const savedPalette = seedColor?.slice(1);
+  const palette = previewColor === undefined ? savedPalette : previewColor.slice(1);
+  const previewStylesheet = useMemo(
+    () => (previewColor === undefined ? undefined : hexToPaletteStylesheet(previewColor.slice(1))),
+    [previewColor],
+  );
   return (
     <html lang="en" data-theme={theme} data-contrast={contrast} data-density={density}>
       <head>
         <HeadContent />
-        {palette && <link rel="stylesheet" href={`/palettes/v1/${palette}.css`} />}
+        {savedPalette && <link rel="stylesheet" href={`/palettes/v1/${savedPalette}.css`} />}
+        {previewStylesheet && <style>{previewStylesheet}</style>}
       </head>
       <body data-palette={palette}>
         <RootLayout>{children}</RootLayout>

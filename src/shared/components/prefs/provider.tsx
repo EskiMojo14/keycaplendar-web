@@ -1,5 +1,5 @@
 import { rootRouteId, useRouter } from "@tanstack/react-router";
-import { startTransition, useActionState, useOptimistic } from "react";
+import { startTransition, useActionState, useOptimistic, useState } from "react";
 import type { Context, ReactNode } from "react";
 
 import {
@@ -11,7 +11,13 @@ import {
 import { showSnackbar } from "#/shared/lib/snackbar";
 import { useAppDispatch } from "#/shared/store/hooks";
 
-import { ThemeContext, ContrastContext, DensityContext, SeedColorContext } from "./context";
+import {
+  ThemeContext,
+  ContrastContext,
+  DensityContext,
+  SeedColorContext,
+  SeedColorPreviewContext,
+} from "./context";
 import * as copy from "./copy";
 
 interface PrefProviderProps<Value> {
@@ -89,3 +95,12 @@ export const SeedColorProvider = createPrefProvider(
   setSeedColorPreference,
   (seedColor, setSeedColor) => ({ seedColor, setSeedColor }),
 );
+
+export function SeedColorPreviewProvider({ children }: { children: ReactNode }) {
+  const [previewColor, setPreviewColor] = useState<string | undefined>();
+  return (
+    <SeedColorPreviewContext value={{ previewColor, setPreviewColor }}>
+      {children}
+    </SeedColorPreviewContext>
+  );
+}

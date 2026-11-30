@@ -44,3 +44,14 @@ export const { SeedColorContext, useSeedColor } = createOptionalContext<
   seedColor: seedColorPreference.defaultValue,
   setSeedColor: missingProvider,
 }).with({ name: "seedColor" });
+
+interface SeedColorPreviewContextValue {
+  previewColor: string | undefined;
+  setPreviewColor: (value: string | undefined) => void;
+}
+
+export const { SeedColorPreviewContext, useSeedColorPreview } =
+  createOptionalContext<SeedColorPreviewContextValue>({
+    previewColor: undefined,
+    setPreviewColor: missingProvider,
+  }).with({ name: "seedColorPreview" });

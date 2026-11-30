@@ -85,6 +85,51 @@ test("invalid preference writes are rejected without changing cookies", async ({
   ).toBe("dark");
 });
 
+test("seed edits preview immediately and save only the settled color", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  const body = page.locator("body");
+  const initialPrimary = await body.evaluate((element) =>
+    getComputedStyle(element).getPropertyValue("--md-sys-color-primary"),
+  );
+  await page.getByRole("button", { name: "Preferences" }).click();
+  await expect(page.getByRole("dialog", { name: "Preferences" })).toBeVisible();
+  await page.getByRole("tab", { name: "Seed color" }).click();
+  const hex = page.getByRole("textbox", { name: "Hex color" });
+
+  await hex.fill("#cc8844");
+  await expect
+    .poll(() =>
+      body.evaluate((element) =>
+        getComputedStyle(element).getPropertyValue("--md-sys-color-primary"),
+      ),
+    )
+    .not.toBe(initialPrimary);
+  await expect(page.locator('head link[href="/palettes/v1/cc8844.css"]')).toHaveCount(0);
+  expect(
+    (await context.cookies()).find((cookie) => cookie.name === "keycaplendar-seed_color"),
+  ).toBeUndefined();
+  await expect
+    .poll(
+      async () =>
+        (await context.cookies()).find((cookie) => cookie.name === "keycaplendar-seed_color")
+          ?.value,
+      { timeout: 2_000 },
+    )
+    .toBe("%23cc8844");
+  await expect
+    .poll(() =>
+      body.evaluate((element) =>
+        getComputedStyle(element).getPropertyValue("--md-sys-color-primary"),
+      ),
+    )
+    .not.toBe(initialPrimary);
+  await expect(page.locator('head link[href="/palettes/v1/cc8844.css"]')).toHaveCount(1);
+});
+
 signedInTest(
   "account preferences take precedence and updates preserve other fields",
   async ({ page, context, testUser }) => {

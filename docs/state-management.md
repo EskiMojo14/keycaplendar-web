@@ -45,12 +45,14 @@ Both layouts use the labels and icon names in the [preference copy](../src/share
 and [the symbol registry](../vite/known-symbols.ts) reads those same names for the production font subset.
 
 The Seed color tab uses the [HCT picker](color-pickers.md). Edits update the
-picker immediately; TanStack Pacer saves the last color after 450ms of inactivity
-and flushes a pending edit when the editor closes. A custom seed themes the
-document body with a [palette stylesheet](image-palettes.md#palette-stylesheets),
-including on the initial server render. Restoring the default clears the seed
-cookie and stores `null` for signed-in users. The picker shows `#009688` and the
-app uses the shipped palette without loading another stylesheet.
+picker immediately and preview the matching palette in memory, at most once per
+animation frame; TanStack Pacer saves the last color after 450ms of inactivity.
+The preview stylesheet supports all contrast settings and does not issue a
+palette request for each edit. A settled custom seed is saved and then uses a
+[palette stylesheet](image-palettes.md#palette-stylesheets), including on the
+initial server render. Restoring the default clears the seed cookie and stores
+`null` for signed-in users. The picker shows `#009688` and the app uses the
+shipped palette without loading another stylesheet.
 
 Stories and isolated tests inject the contexts directly, without router, Redux,
 or server dependencies:

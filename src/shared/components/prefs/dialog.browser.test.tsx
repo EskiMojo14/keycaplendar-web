@@ -10,6 +10,7 @@ import type {
 
 import { ContrastContext, DensityContext, SeedColorContext, ThemeContext } from "./context";
 import { PreferencesAction } from "./dialog";
+import { SeedColorPreviewProvider } from "./provider";
 
 function PreferencesHarness({ onSeedSave }: { onSeedSave?: (hex: string | null) => void }) {
   const [theme, setTheme] = useState<ThemePreference>("system");
@@ -22,15 +23,17 @@ function PreferencesHarness({ onSeedSave }: { onSeedSave?: (hex: string | null) 
   };
 
   return (
-    <ThemeContext value={{ theme, setTheme }}>
-      <ContrastContext value={{ contrast, setContrast }}>
-        <DensityContext value={{ density, setDensity }}>
-          <SeedColorContext value={{ seedColor, setSeedColor }}>
-            <PreferencesAction />
-          </SeedColorContext>
-        </DensityContext>
-      </ContrastContext>
-    </ThemeContext>
+    <SeedColorPreviewProvider>
+      <ThemeContext value={{ theme, setTheme }}>
+        <ContrastContext value={{ contrast, setContrast }}>
+          <DensityContext value={{ density, setDensity }}>
+            <SeedColorContext value={{ seedColor, setSeedColor }}>
+              <PreferencesAction />
+            </SeedColorContext>
+          </DensityContext>
+        </ContrastContext>
+      </ThemeContext>
+    </SeedColorPreviewProvider>
   );
 }
 
