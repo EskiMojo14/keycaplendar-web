@@ -1,4 +1,5 @@
 import { useDebouncer } from "@tanstack/react-pacer";
+import { radEventListeners } from "rad-event-listeners";
 import { startTransition, useEffect, useId, useRef, useState } from "react";
 import BEMHelper from "react-bem-helper";
 
@@ -16,6 +17,7 @@ import {
   defaultSeedColor,
   themePreference,
 } from "#/shared/constants/preferences";
+import { durationInMilliseconds } from "#/shared/styles/motion/time";
 
 import { useContrast, useDensity, useSeedColor, useSeedColorPreview, useTheme } from "./context";
 import * as copy from "./copy";
@@ -158,15 +160,126 @@ interface PreferencesDialogProps {
   onClose: () => void;
 }
 
+interface PendingTabResize {
+  blockSize: number;
+  overflowing: boolean;
+}
+
+function usePreferencesTabResize(open: boolean) {
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const pendingResize = useRef<PendingTabResize | null>(null);
+  const animationRef = useRef<Animation | null>(null);
+
+  useEffect(() => {
+    const tabs = tabsRef.current;
+    if (!open || !tabs) return undefined;
+
+    const preference = matchMedia("(prefers-reduced-motion: reduce)");
+    let pendingFrame: number | undefined;
+    const cancelAnimation = () => {
+      if (pendingFrame !== undefined) cancelAnimationFrame(pendingFrame);
+      pendingFrame = undefined;
+      animationRef.current?.cancel();
+      animationRef.current = null;
+      tabs.removeAttribute("data-resizing");
+      tabs.removeAttribute("data-resizing-no-overflow");
+      pendingResize.current = null;
+    };
+    const resize = () => {
+      pendingFrame = undefined;
+      if (!pendingResize.current) return;
+      const selectedTab = tabs.querySelector<HTMLButtonElement>(
+        '[role="tab"][aria-selected="true"]',
+      );
+      const panelId = selectedTab?.getAttribute("aria-controls");
+      const panel = panelId ? tabs.ownerDocument.getElementById(panelId) : null;
+      if (!panel || panel.hidden) return;
+
+      const surface = tabs.querySelector<HTMLElement>(".dialog__surface");
+      const body = tabs.querySelector<HTMLElement>(".dialog__body");
+      if (!surface || !body) return;
+      const from = pendingResize.current;
+      pendingResize.current = null;
+      animationRef.current?.cancel();
+      animationRef.current = null;
+      tabs.removeAttribute("data-resizing");
+      tabs.removeAttribute("data-resizing-no-overflow");
+      const style = getComputedStyle(surface);
+      const to = Number.parseFloat(style.blockSize);
+      if (preference.matches || Math.abs(from.blockSize - to) < 1) return;
+
+      const duration = durationInMilliseconds(
+        style,
+        "--md-sys-motion-spring-default-spatial-duration",
+      );
+      const easing = style.getPropertyValue("--md-sys-motion-spring-default-spatial").trim();
+      tabs.setAttribute("data-resizing", "");
+      if (!from.overflowing && body.scrollHeight <= body.clientHeight) {
+        tabs.setAttribute("data-resizing-no-overflow", "");
+      }
+      const animation = surface.animate(
+        [{ blockSize: `${from.blockSize}px` }, { blockSize: `${to}px` }],
+        {
+          duration,
+          easing,
+        },
+      );
+      animationRef.current = animation;
+      const finish = () => {
+        if (animationRef.current !== animation) return;
+        animationRef.current = null;
+        tabs.removeAttribute("data-resizing");
+        tabs.removeAttribute("data-resizing-no-overflow");
+      };
+      radEventListeners(animation, { finish, cancel: finish }, { once: true });
+    };
+    const observer = new MutationObserver(() => {
+      if (!pendingResize.current || pendingFrame !== undefined) return;
+      // Scoped view transitions finish updating layout after their callback returns.
+      pendingFrame = requestAnimationFrame(resize);
+    });
+    observer.observe(tabs, { subtree: true, attributes: true, attributeFilter: ["hidden"] });
+    const listeners = new AbortController();
+    radEventListeners(window, { resize: cancelAnimation }, { signal: listeners.signal });
+    radEventListeners(preference, { change: cancelAnimation }, { signal: listeners.signal });
+    return () => {
+      observer.disconnect();
+      listeners.abort();
+      cancelAnimation();
+    };
+  }, [open]);
+
+  function prepareResize() {
+    const surface = tabsRef.current?.querySelector<HTMLElement>(".dialog__surface");
+    const body = tabsRef.current?.querySelector<HTMLElement>(".dialog__body");
+    if (surface && body) {
+      pendingResize.current = {
+        blockSize: Number.parseFloat(getComputedStyle(surface).blockSize),
+        overflowing:
+          !tabsRef.current?.hasAttribute("data-resizing-no-overflow") &&
+          body.scrollHeight > body.clientHeight,
+      };
+    }
+  }
+
+  return { tabsRef, prepareResize };
+}
+
 function PreferencesDialog({ open, onClose }: PreferencesDialogProps) {
   const { theme, setTheme } = useTheme();
   const { contrast, setContrast } = useContrast();
   const { density, setDensity } = useDensity();
+  const { tabsRef, prepareResize } = usePreferencesTabResize(open);
 
   return (
     <Dialog open={open} onClose={onClose} variant="standard">
       {({ close }) => (
-        <Tabs defaultValue="general" {...preferencesBem({ element: "tabs" })}>
+        <Tabs
+          defaultValue="general"
+          onValueChange={prepareResize}
+          ref={tabsRef}
+          {...preferencesBem({ element: "tabs" })}
+        >
           <DialogContent
             title={copy.title}
             description={copy.description}

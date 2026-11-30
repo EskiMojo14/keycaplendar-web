@@ -178,7 +178,7 @@ function useTabsContext() {
   return context;
 }
 
-export type TabsProps = Omit<ComponentPropsWithoutRef<"div">, "defaultValue" | "onChange"> &
+export type TabsProps = Omit<ComponentPropsWithRef<"div">, "defaultValue" | "onChange"> &
   TabsAppearance & {
     onValueChange?: (value: string) => void;
     children: ReactNode;

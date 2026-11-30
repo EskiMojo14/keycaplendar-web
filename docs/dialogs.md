@@ -70,5 +70,9 @@ settings remove the scale and height movement. Outside dismissal remains availab
 without `closedby` support; the fallback requires both pointer press and release
 outside the dialog.
 
+The preferences dialog also animates between the measured heights of its tab
+panels, keeping the actions visible and preserving scrolling when content
+overflows. It skips this resizing when reduced motion is requested.
+
 The component is adapted from
 [EskiMojo14/eskimojo's dialog](https://github.com/EskiMojo14/eskimojo/tree/bb4776b4d2060e4dfebc57dc79dc37899b6cce3e/src/shared/components/dialog).

@@ -101,6 +101,21 @@ describe("Preferences dialog", () => {
     await expect.element(hex).toHaveValue("#009688");
   });
 
+  it("keeps the selected panel usable after rapid keyboard tab changes", async () => {
+    await page.viewport(1280, 1000);
+    await page.render(<PreferencesHarness />);
+    const trigger = page.getByRole("button", { name: "Preferences" });
+    await trigger.click();
+    const general = page.getByRole("tab", { name: "General" });
+    await general.click();
+    await userEvent.keyboard("{ArrowRight}{ArrowLeft}{ArrowRight}");
+    const seed = page.getByRole("tab", { name: "Seed color" });
+    await expect.element(seed).toHaveAttribute("aria-selected", "true");
+    await expect.element(page.getByRole("textbox", { name: "Hex color" })).toHaveValue("#009688");
+    await page.getByRole("button", { name: "Done" }).click();
+    await expect.element(trigger).toHaveFocus();
+  });
+
   it("uses editable autocomplete fields on phones and shares selections across layouts", async () => {
     await page.viewport(320, 640);
     await page.render(<PreferencesHarness />);
