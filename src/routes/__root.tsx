@@ -282,8 +282,8 @@ function RouteAppBar({ appBar, account }: RouteAppBarProps) {
       actions={
         <>
           {appBar.actions}
-          <PreferencesAction />
           <AccountAction account={account} />
+          <PreferencesAction />
         </>
       }
       tabs={appBar.tabs}

@@ -438,6 +438,10 @@ test("route app bar navigation and actions are interactive and change with the r
   expect(openSearch).toHaveBeenCalledOnce();
   await userEvent.tab();
   await expect.element(page.getByRole("button", { name: "Filter" })).toHaveFocus();
+  await userEvent.tab();
+  await expect.element(page.getByRole("link", { name: "Account" })).toHaveFocus();
+  await userEvent.tab();
+  await expect.element(page.getByRole("button", { name: "Preferences" })).toHaveFocus();
 
   await router.navigate({ to: "/statistics/$tab", params: { tab: "summary" } });
   await expect.element(page.getByRole("heading", { name: "Statistics" })).toBeVisible();
