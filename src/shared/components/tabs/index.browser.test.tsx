@@ -1,3 +1,10 @@
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  RouterProvider,
+} from "@tanstack/react-router";
 import { act, Suspense, use, useState } from "react";
 import { expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
@@ -5,7 +12,16 @@ import { WebHaptics } from "web-haptics";
 
 import { NavigationRailLayout } from "#/shared/components/navigation-rail";
 
-import { ExternalLinkTab, Tab, TabList, TabNav, TabPanel, TabPanels, Tabs } from "./index";
+import {
+  ExternalLinkTab,
+  InternalLinkTab,
+  Tab,
+  TabList,
+  TabNav,
+  TabPanel,
+  TabPanels,
+  Tabs,
+} from "./index";
 import type { TabsProps } from "./index";
 
 type DemoProps = Pick<TabsProps, "onValueChange"> & {
@@ -331,12 +347,12 @@ test("disabled and cancelled actions cannot change selection, including after av
 });
 
 test("navigation tabs retain link semantics and block disabled destinations", async () => {
+  using triggerHaptic = vi.spyOn(WebHaptics.prototype, "trigger").mockResolvedValue();
   const activate = vi.fn<() => void>();
   await page.render(
     <TabNav aria-label="Explore views">
       <ExternalLinkTab
         href="#calendar"
-        aria-current="page"
         onClick={(event) => {
           event.preventDefault();
           activate();
@@ -351,10 +367,49 @@ test("navigation tabs retain link semantics and block disabled destinations", as
   );
   await expect.element(page.getByRole("navigation", { name: "Explore views" })).toBeVisible();
   await expect.element(page.getByRole("tablist")).not.toBeInTheDocument();
+  await page.getByRole("link", { name: "Calendar" }).click();
+  expect(activate).toHaveBeenCalledOnce();
+  expect(triggerHaptic).not.toHaveBeenCalled();
   const live = page.getByRole("link", { name: "Live" });
   await live.click({ force: true });
   await live.click({ button: "middle", force: true });
-  expect(activate).not.toHaveBeenCalled();
+  expect(activate).toHaveBeenCalledOnce();
+});
+
+test("internal navigation tabs respect caller cancellation before router interception", async () => {
+  using triggerHaptic = vi.spyOn(WebHaptics.prototype, "trigger").mockResolvedValue();
+  const rootRoute = createRootRoute({
+    component: () => (
+      <TabNav aria-label="Explore views">
+        <InternalLinkTab
+          to="/{-$tab}"
+          params={{ tab: "archive" }}
+          onClick={(event) => event.preventDefault()}
+        >
+          Cancelled
+        </InternalLinkTab>
+        <InternalLinkTab to="/{-$tab}" params={{ tab: "archive" }}>
+          Archive
+        </InternalLinkTab>
+      </TabNav>
+    ),
+  });
+  const homeRoute = createRoute({ getParentRoute: () => rootRoute, path: "/" });
+  const targetRoute = createRoute({ getParentRoute: () => rootRoute, path: "/{-$tab}" });
+  const router = createRouter({
+    routeTree: rootRoute.addChildren([homeRoute, targetRoute]),
+    history: createMemoryHistory({ initialEntries: ["/"] }),
+  });
+  await router.load();
+  await page.render(<RouterProvider router={router} />);
+
+  await page.getByRole("link", { name: "Cancelled" }).click();
+  expect(router.state.location.pathname).toBe("/");
+  expect(triggerHaptic).not.toHaveBeenCalled();
+
+  await page.getByRole("link", { name: "Archive" }).click();
+  await expect.poll(() => router.state.location.pathname).toBe("/archive");
+  expect(triggerHaptic).toHaveBeenCalledExactlyOnceWith("selection");
 });
 
 test("suspension stays in its local panel and does not block switching tabs", async () => {

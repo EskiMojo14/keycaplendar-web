@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
+import { WebHaptics } from "web-haptics";
 
 import type {
   ContrastPreference,
@@ -52,6 +53,7 @@ describe("Preferences dialog", () => {
   });
 
   it("uses connected selection controls on desktop and keeps changes when dismissed", async () => {
+    using triggerHaptic = vi.spyOn(WebHaptics.prototype, "trigger").mockResolvedValue();
     await page.viewport(1280, 800);
     await page.render(<PreferencesHarness />);
 
@@ -72,9 +74,16 @@ describe("Preferences dialog", () => {
     const small = dialog
       .getByRole("group", { name: "Density" })
       .getByRole("button", { name: "Small" });
+    await dialog
+      .getByRole("group", { name: "Theme" })
+      .getByRole("button", { name: "System" })
+      .click();
+    expect(triggerHaptic).not.toHaveBeenCalled();
     await dark.click();
+    expect(triggerHaptic).toHaveBeenCalledExactlyOnceWith("selection");
     await high.click();
     await small.click();
+    expect(triggerHaptic).toHaveBeenCalledTimes(3);
     await expect.element(dark).toHaveAttribute("aria-pressed", "true");
     await expect.element(high).toHaveAttribute("aria-pressed", "true");
     await expect.element(small).toHaveAttribute("aria-pressed", "true");

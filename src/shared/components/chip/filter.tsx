@@ -1,11 +1,14 @@
 import { createLink } from "@tanstack/react-router";
 import type { AnyRouter, LinkComponentProps, RegisteredRouter } from "@tanstack/react-router";
-import type { ReactElement, ReactNode } from "react";
+import type { MouseEvent, ReactElement, ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { MdSymbol } from "#/shared/components/symbol";
 import { withTooltip } from "#/shared/components/tooltip";
 import type { TooltipProps } from "#/shared/components/tooltip";
+import { triggerHaptic } from "#/shared/lib/haptics";
+import { isLinkNavigationClick } from "#/shared/lib/links";
+import { useSoundEffect, type PlaySoundEffect } from "#/shared/lib/sounds";
 
 import { ChipButton, ChipLink } from "./primitives";
 import type { NativeChipButtonProps, NativeChipLinkProps } from "./primitives";
@@ -36,14 +39,35 @@ export const FilterChip = withTooltip(FilterChipBase);
 type ExternalLinkFilterChipOptions = NativeChipLinkProps & FilterChipAppearance;
 export type ExternalLinkFilterChipProps = ExternalLinkFilterChipOptions & TooltipProps;
 
-function ExternalLinkFilterChipBase({ icon, ...props }: ExternalLinkFilterChipOptions) {
+function FilterChipLink({ icon, ...props }: ExternalLinkFilterChipOptions) {
   const selected = props["aria-current"] === "page";
   const leadingIcon =
     icon && !selected ? icon : <MdSymbol {...chipBem({ element: "checkmark" })}>check</MdSymbol>;
   return <ChipLink {...props} variant="filter" selected={selected} icon={leadingIcon} />;
 }
 
+function playNavigationFeedback(
+  event: MouseEvent<HTMLAnchorElement>,
+  playSoundEffect: PlaySoundEffect,
+) {
+  if (event.defaultPrevented || !isLinkNavigationClick(event)) return;
+  triggerHaptic("selection");
+  playSoundEffect("navigate");
+}
+
+function ExternalLinkFilterChipBase({ onClick, ...props }: ExternalLinkFilterChipOptions) {
+  const playSoundEffect = useSoundEffect();
+  const handleClick: ExternalLinkFilterChipOptions["onClick"] = (event) => {
+    onClick?.(event);
+    playNavigationFeedback(event, playSoundEffect);
+  };
+  return <FilterChipLink {...props} onClick={handleClick} />;
+}
+
 export const ExternalLinkFilterChip = withTooltip(ExternalLinkFilterChipBase);
+
+const RouterLinkFilterChipHost = withTooltip(FilterChipLink);
+const RouterLinkFilterChip = createLink(RouterLinkFilterChipHost);
 
 // createLink flattens host unions; retain removal-label and tooltip contracts.
 type InternalLinkFilterChipComponent = <
@@ -54,7 +78,7 @@ type InternalLinkFilterChipComponent = <
   const TMaskTo extends string = "",
 >(
   props: LinkComponentProps<
-    typeof ExternalLinkFilterChip,
+    typeof RouterLinkFilterChipHost,
     TRouter,
     TFrom,
     TTo,
@@ -65,5 +89,11 @@ type InternalLinkFilterChipComponent = <
     TooltipProps,
 ) => ReactElement;
 
-export const InternalLinkFilterChip: InternalLinkFilterChipComponent =
-  createLink(ExternalLinkFilterChip);
+export const InternalLinkFilterChip: InternalLinkFilterChipComponent = (props) => {
+  const playSoundEffect = useSoundEffect();
+  const handleClick: ExternalLinkFilterChipOptions["onClick"] = (event) => {
+    props.onClick?.(event);
+    playNavigationFeedback(event, playSoundEffect);
+  };
+  return <RouterLinkFilterChip {...props} onClick={handleClick} />;
+};

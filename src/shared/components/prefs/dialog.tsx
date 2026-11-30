@@ -82,7 +82,13 @@ function PreferencePicker<Value extends string>({
               color="tonal"
               icon={option.icon}
               selected={option.value === value}
-              onClick={() => select(option.value)}
+              onClick={(event) => {
+                if (option.value === value) {
+                  event.preventDefault();
+                  return;
+                }
+                select(option.value);
+              }}
             >
               {option.label}
             </Button>

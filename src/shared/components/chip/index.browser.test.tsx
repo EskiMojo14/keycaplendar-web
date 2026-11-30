@@ -307,6 +307,13 @@ test("internal filter links give selection feedback only when changing destinati
         <InternalLinkFilterChip to="/{-$tab}" params={{ tab: "live" }}>
           Live
         </InternalLinkFilterChip>
+        <InternalLinkFilterChip
+          to="/{-$tab}"
+          params={{ tab: "archive" }}
+          onClick={(event) => event.preventDefault()}
+        >
+          Cancelled
+        </InternalLinkFilterChip>
       </div>
     ),
   });
@@ -320,5 +327,8 @@ test("internal filter links give selection feedback only when changing destinati
   expect(triggerHaptic).not.toHaveBeenCalled();
   await page.getByRole("link", { name: "Live" }).click();
   await expect.poll(() => router.state.location.pathname).toBe("/live");
+  expect(triggerHaptic).toHaveBeenCalledExactlyOnceWith("selection");
+  await page.getByRole("link", { name: "Cancelled" }).click();
+  expect(router.state.location.pathname).toBe("/live");
   expect(triggerHaptic).toHaveBeenCalledExactlyOnceWith("selection");
 });
