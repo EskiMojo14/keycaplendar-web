@@ -172,8 +172,12 @@ function PreferencesDialog({ open, onClose }: PreferencesDialogProps) {
             description={copy.description}
             headerContent={
               <TabList aria-label={copy.title}>
-                <Tab value="general">{copy.general}</Tab>
-                <Tab value="seed">{copy.seedColor}</Tab>
+                <Tab value="general" icon={<MdSymbol>tune</MdSymbol>}>
+                  {copy.general}
+                </Tab>
+                <Tab value="seed" icon={<MdSymbol>palette</MdSymbol>}>
+                  {copy.seedColor}
+                </Tab>
               </TabList>
             }
             actions={
