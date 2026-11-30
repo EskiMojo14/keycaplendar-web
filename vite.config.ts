@@ -38,6 +38,7 @@ const config = defineConfig({
       { name: "@tanstack/router", specifier: "@tanstack/eslint-plugin-router" },
       { name: "@tanstack/query", specifier: "@tanstack/eslint-plugin-query" },
       { name: "no-relative", specifier: "eslint-plugin-no-relative-import-paths" },
+      { name: "project", specifier: "./lint/project-plugin.js" },
     ],
     settings: {
       vitest: { typecheck: true },
@@ -56,6 +57,9 @@ const config = defineConfig({
       "typescript/no-deprecated": "error",
       "react/react-in-jsx-scope": "off",
       "react/rules-of-hooks": "error",
+      "project/no-browser-style-assertions": "error",
+      "project/no-direct-runtime-env": "error",
+      "project/no-hardcoded-ui-copy": "warn",
       "jsx-a11y/label-has-associated-control": [
         "warn",
         { controlComponents: ["Checkbox", "Radio", "Switch"] },
@@ -99,6 +103,26 @@ const config = defineConfig({
           ...eslintPluginQuery.configs.recommended.rules,
           "@tanstack/query/exhaustive-deps": "off",
           "@tanstack/query/prefer-query-options": "error",
+          "no-restricted-imports": [
+            "error",
+            {
+              paths: [
+                {
+                  name: "react-redux",
+                  importNames: ["useDispatch", "useSelector", "useStore"],
+                  message: "Import typed Redux hooks from #/shared/store/hooks.",
+                },
+              ],
+              patterns: [
+                {
+                  group: ["**/routes/**"],
+                  importNames: ["Route"],
+                  allowTypeImports: true,
+                  message: "Use getRouteApi instead of importing a Route object.",
+                },
+              ],
+            },
+          ],
           "no-relative/no-relative-import-paths": [
             "error",
             { allowSameFolder: true, rootDir: "src", prefix: "#" },
@@ -107,7 +131,35 @@ const config = defineConfig({
       },
       {
         files: ["src/**/*.{browser,node,e2e}.test.{ts,tsx}", "src/**/*.stories.tsx"],
-        rules: { "import/no-unassigned-import": "off" },
+        rules: {
+          "import/no-unassigned-import": "off",
+          "no-restricted-imports": "off",
+        },
+      },
+      {
+        files: ["src/shared/store/hooks.ts"],
+        rules: { "no-restricted-imports": "off" },
+      },
+      {
+        files: ["**/*.{browser,e2e}.test.{ts,tsx}"],
+        rules: {
+          "no-restricted-imports": [
+            "error",
+            {
+              paths: [
+                {
+                  name: "vitest-browser-react",
+                  message: "Use the shared browser test setup and page.render().",
+                },
+                {
+                  name: "react-dom/client",
+                  importNames: ["createRoot"],
+                  message: "Use the shared browser test setup and page.render().",
+                },
+              ],
+            },
+          ],
+        },
       },
     ],
   },

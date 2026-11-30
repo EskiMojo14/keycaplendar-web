@@ -1,0 +1,38 @@
+# Linting conventions
+
+Vite+ configures Oxlint in [`vite.config.ts`](../vite.config.ts). Run `vp lint`
+for lint rules and `vp check` for formatting, linting, and type checking.
+
+## Import restrictions
+
+The built-in `no-restricted-imports` rule enforces these source boundaries:
+
+- Import Redux hooks from `#/shared/store/hooks`, not directly from
+  `react-redux`. The shared hooks module is exempt because it defines those
+  typed wrappers.
+- Do not import a route's `Route` object from another route module. Use
+  `getRouteApi` for route-specific APIs. Type-only imports are allowed.
+- Browser and end-to-end tests use the shared browser setup and `page.render()`;
+  do not import `vitest-browser-react` or `createRoot` from
+  `react-dom/client` directly.
+
+Test and Storybook files are exempt from the application import restrictions.
+The browser-test setup itself may import `vitest-browser-react`.
+
+## Project-specific rules
+
+Each custom Oxlint rule has its own implementation and focused rule tests under
+[`lint/rules/`](../lint/rules/). Run those tests with `vp test lint/rules`.
+Use `#lint/*` instead of parent-relative imports when importing lint modules.
+The JavaScript rules are included in TypeScript's `checkJs` project and use
+JSDoc types from Vite+'s bundled Oxlint API.
+
+- Runtime source reads environment variables through the validated exports in
+  `src/shared/lib/env.ts`. Direct `process.env` and `import.meta.env` access is
+  permitted only in that module.
+- Application-authored JSX text and literal `alt`, `aria-label`, `placeholder`,
+  and `title` values belong in nearby copy modules. This is a warning so
+  existing text can be moved deliberately. Tests, stories, copy modules, empty
+  alt text, icon names in `MdSymbol`, and `aria-hidden` text are excluded.
+- Browser and end-to-end tests assert user-visible behavior rather than
+  `toHaveClass` or `toHaveStyle`.

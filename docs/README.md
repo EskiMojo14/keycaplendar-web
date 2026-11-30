@@ -5,6 +5,8 @@ verified project decisions.
 
 - [Data authorization](data-authorization.md): Catalog roles, row-level
   security, private designer identity links, SDK RPCs, and admin bootstrap.
+- [Linting conventions](linting.md): Import boundaries and custom Oxlint rules
+  for runtime environment access, production copy, and browser assertions.
 - [Production copy](production-copy.md): Where to keep user-facing text and
   accessibility announcements.
 - [State management](state-management.md): Redux store creation, typed hooks,
