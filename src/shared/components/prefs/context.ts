@@ -5,6 +5,7 @@ import {
   contrastPreference,
   densityPreference,
   seedColorPreference,
+  soundPreference,
   type ThemePreference,
   type ContrastPreference,
   type DensityPreference,
@@ -44,6 +45,13 @@ export const { SeedColorContext, useSeedColor } = createOptionalContext<
   seedColor: seedColorPreference.defaultValue,
   setSeedColor: missingProvider,
 }).with({ name: "seedColor" });
+
+export const { SoundContext, useSound } = createOptionalContext<PrefContextValue<"sound", boolean>>(
+  {
+    sound: soundPreference.defaultValue,
+    setSound: missingProvider,
+  },
+).with({ name: "sound" });
 
 interface SeedColorPreviewContextValue {
   previewColor: string | undefined;

@@ -54,6 +54,39 @@
     letter-spacing: var(--md-sys-typescale-title-small-letter-spacing);
   }
 
+  &__setting {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  &__setting-text {
+    display: grid;
+    flex: 1 1 auto;
+    gap: 0.25rem;
+    min-inline-size: 0;
+
+    > .preferences-dialog__label {
+      cursor: pointer;
+    }
+  }
+
+  &__supporting-text {
+    margin: 0;
+    color: var(--md-sys-color-on-surface-variant);
+    font: var(--md-sys-typescale-body-small);
+    letter-spacing: var(--md-sys-typescale-body-small-letter-spacing);
+  }
+
+  &__link {
+    color: var(--md-sys-color-primary);
+
+    &:focus-visible {
+      outline: 2px solid var(--md-sys-color-primary);
+      outline-offset: 2px;
+    }
+  }
+
   &__field {
     display: none;
   }

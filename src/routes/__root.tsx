@@ -47,6 +47,7 @@ import {
   DensityProvider,
   SeedColorProvider,
   SeedColorPreviewProvider,
+  SoundProvider,
 } from "#/shared/components/prefs/provider";
 import { SnackbarHost } from "#/shared/components/snackbar";
 import { symbolsUrl, MdSymbol } from "#/shared/components/symbol/index.tsx";
@@ -56,6 +57,7 @@ import {
   contrastPreference,
   densityPreference,
   seedColorPreference,
+  soundPreference,
 } from "#/shared/constants/preferences";
 import { getAccount } from "#/shared/lib/account";
 import type { Account } from "#/shared/lib/account";
@@ -68,6 +70,7 @@ import {
   getContrastPreference,
   getDensityPreference,
   getSeedColorPreference,
+  getSoundPreference,
 } from "#/shared/lib/preferences";
 import { showSnackbar } from "#/shared/lib/snackbar";
 import { createClient } from "#/shared/lib/supabase";
@@ -117,6 +120,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
       contrast: getContrastPreference(),
       density: getDensityPreference(),
       seedColor: getSeedColorPreference(),
+      sound: getSoundPreference(),
     }),
   head: ({ loaderData }) => {
     const metadata = pageMetadata({ description: copy.pageDescription });
@@ -498,7 +502,9 @@ function RootDocument({ children }: { children: ReactNode }) {
         <ContrastProvider value={preferences?.contrast ?? contrastPreference.defaultValue}>
           <DensityProvider value={preferences?.density ?? densityPreference.defaultValue}>
             <SeedColorProvider value={preferences?.seedColor ?? seedColorPreference.defaultValue}>
-              <PreferenceDocument>{children}</PreferenceDocument>
+              <SoundProvider value={preferences?.sound ?? soundPreference.defaultValue}>
+                <PreferenceDocument>{children}</PreferenceDocument>
+              </SoundProvider>
             </SeedColorProvider>
           </DensityProvider>
         </ContrastProvider>
