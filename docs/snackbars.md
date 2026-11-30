@@ -11,6 +11,13 @@ dispatch(
     action: { label: "Undo", onClick: restoreItem },
   }),
 );
+dispatch(
+  showSnackbar({
+    message: "Couldn't save changes.",
+    showCloseButton: true,
+    sound: "error",
+  }),
+);
 ```
 
 Messages are queued and shown one at a time. Plain messages last five seconds;
@@ -20,6 +27,10 @@ button; use `showCloseButton: true` to add one to a timed message. Timers pause
 while the message is hovered or focused, the tab is hidden, or a native modal
 dialog is open. Dismiss an individual queued message with
 `snackbarDismissed(id)` or clear the queue with `snackbarsCleared()`.
+
+Each message plays a [sound](sounds.md) once, when it is first shown. `sound`
+defaults to `"notification"`; use `"error"` for failures. `flashSnackbar`
+accepts the same option.
 
 Actions are callbacks stored in per-store listener middleware, not Redux state;
 they are discarded when the message is dismissed or cleared. Use snackbars for

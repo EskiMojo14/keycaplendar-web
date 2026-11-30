@@ -46,6 +46,32 @@ test("queues messages and gives each its full duration", async () => {
   await expect.element(page.getByText("Second update", { exact: true })).not.toBeInTheDocument();
 });
 
+test("plays the configured notification or error sound when shown", async () => {
+  using fetchSound = vi.spyOn(globalThis, "fetch");
+  using start = vi.spyOn(AudioBufferSourceNode.prototype, "start");
+  const store = makeStore();
+  await page.render(
+    <Provider store={store}>
+      <SnackbarHost />
+    </Provider>,
+  );
+  const failed = store.dispatch(showSnackbar({ message: "Could not save", sound: "error" }));
+
+  await expect.element(page.getByText("Could not save", { exact: true })).toBeVisible();
+  await expect.poll(() => start.mock.calls.length).toBe(1);
+  expect(fetchSound).toHaveBeenLastCalledWith(expect.stringContaining("alert_error"));
+
+  store.dispatch(snackbarDismissed(failed));
+  store.dispatch(showSnackbar("Saved"));
+  await expect.element(page.getByText("Saved", { exact: true })).toBeVisible();
+  await expect.poll(() => start.mock.calls.length).toBe(2);
+  // The notification sound may already be cached by earlier tests, so compare the played buffers.
+  const [errorBuffer, notificationBuffer] = start.mock.contexts.map((source) =>
+    source instanceof AudioBufferSourceNode ? source.buffer : undefined,
+  );
+  expect(notificationBuffer).not.toBe(errorBuffer);
+});
+
 test("pauses on focus and hover and restores focus after dismissal", async () => {
   setupTimers();
   const store = makeStore();

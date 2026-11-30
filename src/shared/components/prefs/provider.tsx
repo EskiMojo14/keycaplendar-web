@@ -50,7 +50,9 @@ function createPrefProvider<Value extends string | boolean | null, ContextValue>
         });
       } catch (error) {
         console.error(`Unable to update ${name} preference`, error);
-        dispatch(showSnackbar({ message: copy.saveError(name), showCloseButton: true }));
+        dispatch(
+          showSnackbar({ message: copy.saveError(name), showCloseButton: true, sound: "error" }),
+        );
       }
       return null;
     }, null);

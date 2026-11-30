@@ -31,7 +31,7 @@ test("queues messages across a redirect and consumes them only at the destinatio
       const url = new URL(request.url);
       if (url.pathname === "/submit") {
         flashSnackbar("/live?view=all", "First");
-        flashSnackbar("/live?view=all", { message: "Second", duration: null });
+        flashSnackbar("/live?view=all", { message: "Second", duration: null, sound: "error" });
         flashSnackbar("/calendar", "Another destination");
         const headers = responseHeaders();
         headers.set("location", "/live?view=all");
@@ -73,8 +73,14 @@ test("queues messages across a redirect and consumes them only at the destinatio
     }),
   );
   expect(selectSnackbars(store.getState())).toMatchObject([
-    { message: "First", serialize: true },
-    { message: "Second", duration: null, showCloseButton: true, serialize: true },
+    { message: "First", sound: "notification", serialize: true },
+    {
+      message: "Second",
+      duration: null,
+      showCloseButton: true,
+      sound: "error",
+      serialize: true,
+    },
   ]);
   expect(destination.headers.get("cache-control")).toBe("private, no-store");
 

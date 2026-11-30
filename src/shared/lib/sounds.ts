@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 
+import errorSound from "#/shared/assets/sounds/alert_error-01.ogg?url";
 import removeSound from "#/shared/assets/sounds/navigation_backward-selection-minimal.ogg?url";
 import navigateSound from "#/shared/assets/sounds/navigation_forward-selection-minimal.ogg?url";
 import notifySound from "#/shared/assets/sounds/notification_simple-01.ogg?url";
@@ -13,6 +14,7 @@ const soundUrls = {
   navigate: navigateSound,
   remove: removeSound,
   notify: notifySound,
+  error: errorSound,
 };
 
 export type SoundEffect = keyof typeof soundUrls;
