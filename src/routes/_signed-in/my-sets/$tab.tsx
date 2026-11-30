@@ -19,7 +19,8 @@ export const Route = createFileRoute("/_signed-in/my-sets/$tab")({
   params: {
     parse: (params) => parseMySetsParams(params),
   },
-  head: ({ params: { tab } }) => pageMetadata({ ...copy.metadata[tab], noIndex: true }),
+  head: ({ params: { tab } }) =>
+    pageMetadata({ ...copy.metadata[tab], canonicalPath: `/my-sets/${tab}`, noIndex: true }),
   staticData: {
     appBar: { title: copy.title, tabs: <MySetsTabs /> },
   },

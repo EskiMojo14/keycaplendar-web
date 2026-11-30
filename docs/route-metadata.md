@@ -10,7 +10,8 @@ select metadata using their validated tab parameter. The explore route uses
 calendar metadata for both `/` and `/calendar`.
 
 ```ts
-head: ({ params: { tab } }) => pageMetadata(copy.metadata[tab]),
+head: ({ params: { tab } }) =>
+  pageMetadata({ ...copy.metadata[tab], canonicalPath: `/statistics/${tab}` }),
 ```
 
 The root provides fallback metadata and retains its encoding, viewport,
@@ -23,9 +24,8 @@ does not represent a separate page and inherits metadata from its child.
 The authentication callback is a server-only redirect endpoint, not an HTML
 page, so it does not generate a document head.
 
-All pages share the 512px PNG logo for Open Graph and Twitter cards. Its
-absolute URL uses the page origin, without the page path or search parameters.
-
-Canonical URLs are omitted until a verified public site origin is configured. Do not derive
-canonical URLs from arbitrary request hosts or include authentication search
-parameters in metadata.
+Canonical links, Open Graph page URLs, and the shared 512px PNG social image
+resolve against `https://keycaplendar.eskimojo.dev`, independent of the request
+host. Each page supplies its own canonical path without search parameters or
+fragments. `/calendar` uses `/` as its canonical path. The root fallback omits
+a canonical path so it doesn't add a second canonical link to child pages.

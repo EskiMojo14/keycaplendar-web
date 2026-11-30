@@ -1,30 +1,27 @@
-import { createIsomorphicFn } from "@tanstack/react-start";
-import { getRequestUrl } from "@tanstack/react-start/server";
-import { generateMetadata } from "tanstack-meta";
+import { createMetadataGenerator } from "tanstack-meta";
 
 import * as copy from "./copy";
 
-const getPageOrigin = createIsomorphicFn()
-  .server(() => getRequestUrl().origin)
-  .client(() => window.location.origin);
+const generateMetadata = createMetadataGenerator({ baseUrl: "https://keycaplendar.eskimojo.dev" });
+const image = { url: "/logo512.png", alt: copy.logoAlt };
 
 interface PageMetadata {
   title?: string;
   description: string;
+  canonicalPath?: string;
   noIndex?: boolean;
 }
 
-export function pageMetadata({ title, description, noIndex = false }: PageMetadata) {
+export function pageMetadata({ title, description, canonicalPath, noIndex = false }: PageMetadata) {
   const documentTitle = copy.pageTitle(title);
-  const origin = getPageOrigin();
-  const logo = new URL("/logo512.png", origin);
-  const image = { url: logo.href, alt: copy.logoAlt };
   return generateMetadata({
     title: documentTitle,
     description,
+    alternates: canonicalPath ? { canonical: canonicalPath } : undefined,
     robots: { index: !noIndex, follow: true },
     openGraph: {
       type: "website",
+      url: canonicalPath,
       siteName: copy.applicationName,
       images: [{ ...image, width: 512, height: 512, type: "image/png" }],
       title: documentTitle,

@@ -22,7 +22,8 @@ export const Route = createFileRoute("/(explore)/{-$tab}")({
     parse: (params) => parseExploreParams(params),
   },
   head: ({ params: { tab = "calendar" } }) => {
-    const metadata = pageMetadata(copy.metadata[tab]);
+    const canonicalPath = tab === "calendar" ? "/" : `/${tab}`;
+    const metadata = pageMetadata({ ...copy.metadata[tab], canonicalPath });
     return {
       ...metadata,
       links: [...metadata.links, { rel: "stylesheet", href: exploreCss }],

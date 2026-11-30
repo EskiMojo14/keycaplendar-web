@@ -18,7 +18,7 @@ const searchSchema = v.object({
 
 export const Route = createFileRoute("/sign-in")({
   validateSearch: (search) => v.parse(searchSchema, search),
-  head: () => pageMetadata({ ...copy.signInMetadata, noIndex: true }),
+  head: () => pageMetadata({ ...copy.signInMetadata, canonicalPath: "/sign-in", noIndex: true }),
   staticData: { appBar: { title: copy.signIn.title } },
   component: SignIn,
 });

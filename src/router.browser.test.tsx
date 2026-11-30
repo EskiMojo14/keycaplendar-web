@@ -122,7 +122,14 @@ test("page and social metadata update on navigation without duplicate tags", asy
 
   await router.navigate({ to: "/statistics/$tab", params: { tab: "vendors" } });
   await expect.poll(() => document.title).toBe("Keycap Vendor Statistics | Keycaplendar");
-  const logoUrl = new URL("/logo512.png", window.location.origin).href;
+  const canonical = document.head.querySelectorAll('link[rel="canonical"]');
+  expect(canonical).toHaveLength(1);
+  const vendorsUrl = "https://keycaplendar.eskimojo.dev/statistics/vendors";
+  expect(canonical[0]?.getAttribute("href")).toBe(vendorsUrl);
+  expect(document.head.querySelector('meta[property="og:url"]')?.getAttribute("content")).toBe(
+    vendorsUrl,
+  );
+  const logoUrl = "https://keycaplendar.eskimojo.dev/logo512.png";
   expect(document.head.querySelector('meta[property="og:image"]')?.getAttribute("content")).toBe(
     logoUrl,
   );
@@ -143,6 +150,9 @@ test("page and social metadata update on navigation without duplicate tags", asy
 
   await router.navigate({ to: "/{-$tab}", params: { tab: "calendar" } });
   await expect.poll(() => document.title).toBe("Keycap Calendar | Keycaplendar");
+  expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe(
+    "https://keycaplendar.eskimojo.dev/",
+  );
   expect(document.head.querySelector('meta[name="description"]')?.getAttribute("content")).toBe(
     "Explore the keycap calendar for upcoming group buys and release dates.",
   );
@@ -154,6 +164,9 @@ test("sign-in metadata is not indexable and public navigation restores indexing"
   await page.render(<RouterProvider router={router} />);
   await router.navigate({ to: "/sign-in", search: { error: "callback" } });
   await expect.poll(() => document.title).toBe("Sign in | Keycaplendar");
+  expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe(
+    "https://keycaplendar.eskimojo.dev/sign-in",
+  );
   expect(document.head.querySelector('meta[name="robots"]')?.getAttribute("content")).toBe(
     "noindex, follow",
   );

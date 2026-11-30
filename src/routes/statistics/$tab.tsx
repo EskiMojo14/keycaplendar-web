@@ -27,7 +27,8 @@ export const Route = createFileRoute("/statistics/$tab")({
   loader: ({ params: { tab } }) => ({
     slowPromise: promiseCache.getOrInsertComputed(tab, () => wait(3000)),
   }),
-  head: ({ params: { tab } }) => pageMetadata(copy.metadata[tab]),
+  head: ({ params: { tab } }) =>
+    pageMetadata({ ...copy.metadata[tab], canonicalPath: `/statistics/${tab}` }),
   staticData: { appBar: { title: copy.title, tabs: <StatisticsTabs /> } },
   component: RouteComponent,
 });
