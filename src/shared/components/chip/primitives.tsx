@@ -4,7 +4,6 @@ import BEMHelper from "react-bem-helper";
 import { useRipple } from "#/shared/components/ripple";
 import { MdSymbol } from "#/shared/components/symbol";
 import { triggerHaptic } from "#/shared/lib/haptics";
-import { isLinkNavigationClick } from "#/shared/lib/links";
 import { useSoundEffect, type PlaySoundEffect } from "#/shared/lib/sounds";
 
 const chipBem = BEMHelper("chip");
@@ -349,10 +348,6 @@ export function ChipLink({
       event.preventDefault();
       event.stopPropagation();
       return;
-    }
-    if (variant === "filter" && isLinkNavigationClick(event)) {
-      triggerHaptic("selection");
-      playSoundEffect("navigate");
     }
     onClick?.(event);
   };

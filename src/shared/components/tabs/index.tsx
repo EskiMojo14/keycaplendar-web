@@ -3,9 +3,11 @@
  * Copyright (c) 2026 eskimojo. Licensed under MIT; see THIRD_PARTY_NOTICES.
  */
 import { createLink } from "@tanstack/react-router";
+import type { AnyRouter, LinkComponentProps, RegisteredRouter } from "@tanstack/react-router";
 import {
   createContext,
   Suspense,
+  cloneElement,
   useContext,
   useEffect,
   useId,
@@ -19,6 +21,7 @@ import type {
   ComponentPropsWithoutRef,
   CSSProperties,
   KeyboardEvent,
+  ReactElement,
   ReactNode,
 } from "react";
 import BEMHelper from "react-bem-helper";
@@ -29,7 +32,7 @@ import { useRipple } from "#/shared/components/ripple";
 import { triggerHaptic } from "#/shared/lib/haptics";
 import { isLinkNavigationClick } from "#/shared/lib/links";
 import { mergeRefs } from "#/shared/lib/merge-refs";
-import { useSoundEffect } from "#/shared/lib/sounds";
+import { useSoundEffect, type PlaySoundEffect } from "#/shared/lib/sounds";
 
 import * as copy from "./copy";
 
@@ -121,7 +124,7 @@ export interface ExternalLinkTabProps extends ComponentPropsWithRef<"a"> {
   disabled?: boolean;
 }
 
-export function ExternalLinkTab({
+function ExternalLinkTabBase({
   "aria-disabled": ariaDisabled,
   className,
   children,
@@ -136,7 +139,6 @@ export function ExternalLinkTab({
 }: ExternalLinkTabProps) {
   const isDisabled = disabled || ariaDisabled === true || ariaDisabled === "true";
   const { handlers, ripple } = useRipple<HTMLAnchorElement>({ ...props, disabled: isDisabled });
-  const playSoundEffect = useSoundEffect();
   const handleClick: ExternalLinkTabProps["onClick"] = (event) => {
     if (isDisabled) {
       event.preventDefault();
@@ -144,10 +146,6 @@ export function ExternalLinkTab({
       return;
     }
 
-    if (isLinkNavigationClick(event)) {
-      triggerHaptic("selection");
-      playSoundEffect("navigate");
-    }
     onClick?.(event);
   };
 
@@ -169,7 +167,53 @@ export function ExternalLinkTab({
   );
 }
 
-export const InternalLinkTab = createLink(ExternalLinkTab);
+function playNavigationFeedback(
+  event: Parameters<NonNullable<ExternalLinkTabProps["onClick"]>>[0],
+  playSoundEffect: PlaySoundEffect,
+) {
+  if (event.defaultPrevented || !isLinkNavigationClick(event)) return;
+  triggerHaptic("selection");
+  playSoundEffect("navigate");
+}
+
+export function ExternalLinkTab(props: ExternalLinkTabProps) {
+  const playSoundEffect = useSoundEffect();
+  const handleClick: ExternalLinkTabProps["onClick"] = (event) => {
+    props.onClick?.(event);
+    playNavigationFeedback(event, playSoundEffect);
+  };
+  return <ExternalLinkTabBase {...props} onClick={handleClick} />;
+}
+
+const RouterLinkTab = createLink(ExternalLinkTabBase);
+
+type InternalLinkTabComponent = <
+  TRouter extends AnyRouter = RegisteredRouter,
+  const TFrom extends string = string,
+  const TTo extends string | undefined = undefined,
+  const TMaskFrom extends string = TFrom,
+  const TMaskTo extends string = "",
+>(
+  props: LinkComponentProps<typeof ExternalLinkTabBase, TRouter, TFrom, TTo, TMaskFrom, TMaskTo>,
+) => ReactElement;
+
+function InternalLinkTabImplementation<
+  TRouter extends AnyRouter = RegisteredRouter,
+  const TFrom extends string = string,
+  const TTo extends string | undefined = undefined,
+  const TMaskFrom extends string = TFrom,
+  const TMaskTo extends string = "",
+>(props: LinkComponentProps<typeof ExternalLinkTabBase, TRouter, TFrom, TTo, TMaskFrom, TMaskTo>) {
+  const playSoundEffect = useSoundEffect();
+  const handleClick: ExternalLinkTabProps["onClick"] = (event) => {
+    props.onClick?.(event);
+    playNavigationFeedback(event, playSoundEffect);
+  };
+  const link = <RouterLinkTab {...props} />;
+  return cloneElement(link, { onClick: handleClick });
+}
+
+export const InternalLinkTab: InternalLinkTabComponent = InternalLinkTabImplementation;
 
 interface TabsContextValue {
   value: string | undefined;
