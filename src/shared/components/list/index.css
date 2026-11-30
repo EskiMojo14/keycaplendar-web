@@ -240,6 +240,10 @@
 
   &__details {
     &::details-content {
+      display: flex;
+      flex-direction: column;
+      /* Keep the nested rows moving together behind the parent as they are clipped. */
+      justify-content: flex-end;
       interpolate-size: allow-keywords;
       overflow: clip;
       contain: layout;
@@ -271,6 +275,7 @@
   }
 
   &__content {
+    flex: none;
     padding-block-start: 2px;
 
     > .list > .list-item,
@@ -316,10 +321,10 @@
   @media (prefers-reduced-motion: no-preference) {
     &__details::details-content {
       transition:
-        block-size var(--md-sys-motion-spring-default-spatial-duration)
-          var(--md-sys-motion-spring-default-spatial),
-        content-visibility var(--md-sys-motion-spring-default-spatial-duration),
-        display var(--md-sys-motion-spring-default-spatial-duration);
+        block-size var(--md-sys-motion-spring-fast-spatial-duration)
+          var(--md-sys-motion-spring-fast-spatial),
+        content-visibility var(--md-sys-motion-spring-fast-spatial-duration),
+        display var(--md-sys-motion-spring-fast-spatial-duration);
       transition-behavior: allow-discrete;
     }
 

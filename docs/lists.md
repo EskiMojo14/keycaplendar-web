@@ -62,11 +62,11 @@ List - Expand tokens.
 
 Disclosures retain their own Tab stops even when the surrounding action list
 uses `keyboardNavigation`. Expanded controls are not part of the surrounding
-list's arrow-key navigation; a nested list may enable its own. Opening and
-closing animate with the spatial motion token when the browser supports
-intrinsic-size transitions, and otherwise happen instantly. Reduced motion
-disables the animation, as does keyboard activation so that expanded controls
-are immediately reachable by Tab.
+list's arrow-key navigation; a nested list may enable its own. The nested
+content slides out from behind the parent and back using the fast spatial
+spring when the browser supports intrinsic-size transitions; otherwise it opens
+and closes instantly. Reduced motion disables the animation, as does keyboard
+activation so that expanded controls are immediately reachable by Tab.
 
 ## Selection
 
