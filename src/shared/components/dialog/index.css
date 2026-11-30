@@ -68,14 +68,11 @@
     inline-size: calc(100% - 2rem);
   }
 
-  &__surface {
-    display: flex;
+  &__container {
     block-size: 0;
     max-block-size: inherit;
-    flex-direction: column;
-    overflow: hidden;
+    overflow: clip;
     border-radius: var(--md-sys-shape-extra-large);
-    background-color: var(--md-sys-color-surface-container-high);
     box-shadow: var(--md-sys-elevation-shadow-level3);
     interpolate-size: allow-keywords;
     transition: block-size var(--md-sys-motion-spring-default-spatial-duration)
@@ -86,8 +83,17 @@
     }
   }
 
-  &[open]:not([data-closing]) .dialog__surface {
+  &[open]:not([data-closing]) .dialog__container {
     block-size: auto;
+  }
+
+  &__surface {
+    display: flex;
+    max-block-size: inherit;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: var(--md-sys-shape-extra-large);
+    background-color: var(--md-sys-color-surface-container-high);
   }
 
   &__header {
@@ -181,7 +187,7 @@
       scale: none;
     }
 
-    .dialog__surface {
+    .dialog__container {
       block-size: 0;
     }
 

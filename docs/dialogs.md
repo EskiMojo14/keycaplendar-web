@@ -64,7 +64,8 @@ space, and automatically displays 1px top and bottom dividers while overflowing.
 
 Exit motion uses native discrete top-layer transitions where supported and
 waits for finite exit animations before closing elsewhere. The content surface
-also animates from and to its intrinsic height where supported. Reduced-motion
+is revealed by a separate height-animated container where supported, so the
+scrollable body keeps its final layout throughout the animation. Reduced-motion
 settings remove the scale and height movement. Outside dismissal remains available in browsers
 without `closedby` support; the fallback requires both pointer press and release
 outside the dialog.
