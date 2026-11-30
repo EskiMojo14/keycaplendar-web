@@ -32,3 +32,14 @@ test("an invalid statistics tab shows the not-found page", async ({ notFoundPage
   await page.goto("/statistics/not-a-tab");
   await expect(notFoundPage.heading).toBeVisible();
 });
+
+test("the system contrast preference follows the browser's contrast setting", async ({ page }) => {
+  await page.emulateMedia({ contrast: "more" });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-contrast", "system");
+  const primary = () =>
+    page.evaluate(() => getComputedStyle(document.body).getPropertyValue("--md-sys-color-primary"));
+  expect(await primary()).toBe("light-dark(rgb(0 51 45), rgb(175 255 242))");
+  await page.emulateMedia({ contrast: "no-preference" });
+  expect(await primary()).toBe("light-dark(rgb(0 106 96), rgb(130 213 200))");
+});

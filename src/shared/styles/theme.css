@@ -28,7 +28,8 @@
 }
 
 @media (prefers-contrast: more) {
-  :root:not([data-contrast]) {
+  :root:not([data-contrast]),
+  [data-contrast="system"] {
     @extend %high;
   }
 }
