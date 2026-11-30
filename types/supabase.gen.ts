@@ -261,6 +261,9 @@ isOneToOne: false
 "grant_editor":
 { Args: { "target_user_id": string }; Returns: undefined
                            },
+"is_last_admin":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
 "link_designer_user":
 { Args: { "p_auth_user_id": string,"p_designer_username": string }; Returns: undefined
                            },
