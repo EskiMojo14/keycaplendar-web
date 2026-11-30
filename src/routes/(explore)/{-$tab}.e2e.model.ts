@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 
+import { pageTitle } from "#/shared/lib/metadata/copy";
 import { expect } from "#e2e/fixtures";
 import { PageObjectModel, TabObjectModel } from "#e2e/fixtures/base";
 
@@ -41,7 +42,7 @@ class ExploreTab extends TabObjectModel<ExplorePage> {
 
 export class ExplorePage extends PageObjectModel {
   url = "/";
-  title = "Keycaplendar";
+  title = pageTitle(copy.metadata.calendar.title);
   tabs = this.page.getByRole("navigation", { name: copy.tabs.label, exact: true });
 
   getTab(tab: Tab) {

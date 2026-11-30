@@ -104,7 +104,9 @@ test("the selected local panel fills the space in a flexible tab layout", async 
   );
 
   await page.getByRole("tab", { name: "Live" }).click();
-  const nextPanel = page.getByRole("tabpanel", { name: "Live" }).element();
+  const nextPanelLocator = page.getByRole("tabpanel", { name: "Live" });
+  await expect.element(nextPanelLocator).toBeVisible();
+  const nextPanel = nextPanelLocator.element();
   await expect
     .poll(
       () =>
