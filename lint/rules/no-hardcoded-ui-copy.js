@@ -19,7 +19,7 @@ function isDecorativeElement(element) {
       attribute.name.type === "JSXIdentifier" &&
       attribute.name.name === "aria-hidden" &&
       (attribute.value === null ||
-        (attribute.value.type === "Literal" && attribute.value.value === "true") ||
+        jsxAttributeStringValue(attribute) === "true" ||
         (attribute.value.type === "JSXExpressionContainer" &&
           attribute.value.expression.type === "Literal" &&
           attribute.value.expression.value === true)),
@@ -63,6 +63,11 @@ export default defineRule({
         context.report({ node, messageId: "useCopyModule" });
       },
       JSXExpressionContainer(node) {
+        const parent = node.parent;
+        if (parent.type !== "JSXElement" && parent.type !== "JSXFragment") {
+          return;
+        }
+
         if (
           node.expression.type !== "Literal" ||
           typeof node.expression.value !== "string" ||
@@ -71,7 +76,6 @@ export default defineRule({
           return;
         }
 
-        const parent = node.parent;
         if (parent.type === "JSXElement" && isDecorativeElement(parent)) {
           return;
         }
