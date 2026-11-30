@@ -13,6 +13,7 @@ import {
   List,
   ListItem,
   ListItemAction,
+  ListItemLabel,
   SelectableListItem,
 } from "./index";
 
@@ -74,9 +75,11 @@ export const Actions = meta.story({
       </ListItem>
       <ListItem
         leading={<MdSymbol>bluetooth</MdSymbol>}
-        trailing={<Switch aria-label="Bluetooth" />}
+        trailing={<Switch id="list-bluetooth" aria-labelledby="list-bluetooth-label" />}
       >
-        Bluetooth
+        <ListItemLabel id="list-bluetooth-label" htmlFor="list-bluetooth">
+          Bluetooth
+        </ListItemLabel>
       </ListItem>
       <ListItem leading={<MdSymbol>battery_full</MdSymbol>} supporting="82%">
         <ListItemAction disabled>Battery</ListItemAction>

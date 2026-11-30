@@ -63,7 +63,10 @@ const config = defineConfig({
       "project/prefer-rad-event-listeners": "error",
       "jsx-a11y/label-has-associated-control": [
         "warn",
-        { controlComponents: ["Checkbox", "Radio", "Switch"] },
+        {
+          controlComponents: ["Checkbox", "Radio", "Switch"],
+          labelComponents: ["label", "ListItemLabel"],
+        },
       ],
     },
     options: { typeAware: true, typeCheck: true, reportUnusedDisableDirectives: "error" },

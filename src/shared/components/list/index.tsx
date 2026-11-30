@@ -335,6 +335,16 @@ export function ExpandableListItem({
   );
 }
 
+export type ListItemLabelProps = Omit<ComponentPropsWithRef<"label">, "htmlFor"> & {
+  htmlFor: string;
+};
+
+export function ListItemLabel({ className, htmlFor, ...props }: ListItemLabelProps) {
+  return (
+    <label {...props} {...itemBem({ element: "label", extra: className })} htmlFor={htmlFor} />
+  );
+}
+
 export type ListItemActionProps = ComponentPropsWithRef<"button">;
 
 export function ListItemAction({

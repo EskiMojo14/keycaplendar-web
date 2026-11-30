@@ -33,6 +33,23 @@ and links keep their usual keyboard behavior; disabled buttons are skipped,
 while `aria-disabled` actions remain discoverable but cannot activate. Disabled
 links omit their destination and block auxiliary activation.
 
+To make a row label a form control, give the control an `id` and use a
+`ListItemLabel` with a matching `htmlFor` in the headline:
+
+```tsx
+<ListItem trailing={<Switch id="bluetooth" aria-labelledby="bluetooth-label" />}>
+  <ListItemLabel id="bluetooth-label" htmlFor="bluetooth">
+    Bluetooth
+  </ListItemLabel>
+</ListItem>
+```
+
+Clicking the row activates the associated control, which remains the keyboard
+focus target. Other controls in the leading or trailing slots remain independent.
+Use this with a single labelable primary control, not alongside a primary row
+action. `aria-labelledby` supplies the name required by `Switch`; other native
+form controls can use the label association directly.
+
 ## Expansion
 
 Use `ExpandableListItem` to reveal nested items in a static or action list:

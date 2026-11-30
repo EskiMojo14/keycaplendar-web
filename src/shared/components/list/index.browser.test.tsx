@@ -9,6 +9,8 @@ import { useState } from "react";
 import { expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
+import { Switch } from "#/shared/components/switch";
+
 import {
   ExpandableListItem,
   ExternalLinkListItemAction,
@@ -16,6 +18,7 @@ import {
   List,
   ListItem,
   ListItemAction,
+  ListItemLabel,
   SelectableListItem,
 } from "./index";
 
@@ -184,6 +187,81 @@ test("leading and trailing controls remain independent of the primary row action
   expect(leading).toHaveBeenCalledOnce();
   expect(trailing).toHaveBeenCalledOnce();
   expect(primary).not.toHaveBeenCalled();
+});
+
+test("a labeled row toggles its switch by pointer and keyboard", async () => {
+  const onCheckedChange = vi.fn<(checked: boolean) => void>();
+  await page.render(
+    <List keyboardNavigation aria-label="Settings">
+      <ListItem
+        supporting="Connect nearby devices"
+        trailing={
+          <Switch
+            id="bluetooth"
+            aria-labelledby="bluetooth-label"
+            onCheckedChange={onCheckedChange}
+          />
+        }
+      >
+        <ListItemLabel id="bluetooth-label" htmlFor="bluetooth">
+          Bluetooth
+        </ListItemLabel>
+      </ListItem>
+    </List>,
+  );
+  const control = page.getByRole("switch", { name: "Bluetooth" });
+  await userEvent.tab();
+  await expect.element(control).toHaveFocus();
+  await page.getByRole("listitem").click();
+  await expect.element(control).toBeChecked();
+  expect(onCheckedChange).toHaveBeenCalledOnce();
+  await control.click();
+  await expect.element(control).not.toBeChecked();
+  await userEvent.keyboard(" ");
+  await expect.element(control).toBeChecked();
+  expect(onCheckedChange).toHaveBeenCalledTimes(3);
+});
+
+test("a labeled row respects disabled controls and independent actions", async () => {
+  const onCheckedChange = vi.fn<(checked: boolean) => void>();
+  const more = vi.fn<() => void>();
+  await page.render(
+    <List aria-label="Settings">
+      <ListItem
+        leading={<button onClick={more}>More details</button>}
+        trailing={
+          <Switch
+            id="disabled-bluetooth"
+            aria-labelledby="disabled-bluetooth-label"
+            disabled
+            onCheckedChange={onCheckedChange}
+          />
+        }
+      >
+        <ListItemLabel id="disabled-bluetooth-label" htmlFor="disabled-bluetooth">
+          Bluetooth
+        </ListItemLabel>
+      </ListItem>
+    </List>,
+  );
+  await page.getByRole("listitem").click();
+  await page.getByRole("button", { name: "More details" }).click();
+  await expect.element(page.getByRole("switch", { name: "Bluetooth" })).not.toBeChecked();
+  expect(onCheckedChange).not.toHaveBeenCalled();
+  expect(more).toHaveBeenCalledOnce();
+});
+
+test("a row label names and activates a native checkbox", async () => {
+  await page.render(
+    <List aria-label="Settings">
+      <ListItem trailing={<input id="notifications" type="checkbox" />}>
+        <ListItemLabel htmlFor="notifications">Notifications</ListItemLabel>
+      </ListItem>
+    </List>,
+  );
+  const control = page.getByRole("checkbox", { name: "Notifications" });
+  await page.getByText("Notifications").click();
+  await expect.element(control).toBeChecked();
 });
 
 test("keyboard navigation respects excluded controls and restores tab order when disabled", async () => {
