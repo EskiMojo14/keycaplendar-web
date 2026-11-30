@@ -122,6 +122,13 @@ test("page and social metadata update on navigation without duplicate tags", asy
 
   await router.navigate({ to: "/statistics/$tab", params: { tab: "vendors" } });
   await expect.poll(() => document.title).toBe("Keycap Vendor Statistics | Keycaplendar");
+  const logoUrl = new URL("/logo512.png", window.location.origin).href;
+  expect(document.head.querySelector('meta[property="og:image"]')?.getAttribute("content")).toBe(
+    logoUrl,
+  );
+  expect(document.head.querySelector('meta[name="twitter:image"]')?.getAttribute("content")).toBe(
+    logoUrl,
+  );
   expect(document.head.querySelectorAll('meta[name="description"]')).toHaveLength(1);
   expect(document.head.querySelector('meta[name="description"]')?.getAttribute("content")).toBe(
     "Explore keycap group buy statistics by vendor.",
