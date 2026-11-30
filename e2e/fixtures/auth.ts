@@ -18,7 +18,8 @@ type AuthFixtures = { testUser: TestUser; signedIn: void };
 
 async function deleteTestUser(admin: SupabaseClient, userId: string) {
   const { error } = await admin.auth.admin.deleteUser(userId);
-  if (error) throw error;
+  // Tests may delete their own account.
+  if (error && error.code !== "user_not_found") throw error;
 }
 
 export const testUserFixtures: Fixtures<

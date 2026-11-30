@@ -9,7 +9,8 @@ apply to SDK queries as well as other Data API clients.
 Users can sign in or create an account with GitHub. My Sets requires
 sign-in; after OAuth the callback exchanges the PKCE code for a cookie-backed
 session and returns to the home page. The app bar's Account action opens
-sign-in for signed-out visitors and a sign-out menu for signed-in users. My
+sign-in for signed-out visitors and an account menu for signed-in users, with
+sign-out and [account deletion](#account-deletion) in separate groups. My
 Sets is shown in navigation only while signed in. Signing out ends the current
 session. The signed-in pathless layout verifies Supabase claims on the server
 before loading its child routes. This is navigation UX, not a substitute for
@@ -27,6 +28,28 @@ other development port.
 Local provider credentials and secrets must be configured separately; never
 commit them. See Supabase's [GitHub](https://supabase.com/docs/guides/auth/social-login/auth-github) and
 [redirect URL](https://supabase.com/docs/guides/auth/redirect-urls) guides.
+
+## Account deletion
+
+Signed-in users can delete their own account from the account menu after
+confirming in a dialog. The `deleteCurrentAccount` server function in
+[`auth.ts`](../src/shared/lib/auth.ts) verifies the caller's claims, signs the
+user out globally so their refresh tokens are revoked and this browser's
+cookies are cleared, then deletes the Auth user with the admin client.
+Existing access tokens remain valid until they expire, but they identify a
+user that no longer exists.
+
+Foreign keys remove the user's settings, roles, and designer link with the Auth
+user. Public catalog data, including a linked designer record, stays in place.
+
+The last admin cannot be removed. A trigger on `private.user_roles` rejects
+deleting or demoting the only remaining admin row, including the cascade from
+deleting their Auth user, so the rule also holds for dashboard and admin API
+deletions. Concurrent removals are serialized so two admins cannot remove each
+other at the same time. Before deleting, the server function calls the
+caller-scoped `public.is_last_admin` RPC and returns a `last-admin` result that
+the dialog explains, instead of signing the user out first. To delete the last
+admin, first [assign another admin](#initial-admin).
 
 ## Roles
 
@@ -47,7 +70,7 @@ request without waiting for a token refresh.
 - **Other signed-in users:** can read public catalog data but cannot mutate it.
 
 The `public.current_roles` RPC returns the caller's current roles as a text
-array. The `private.designer_users` mapping is not exposed through the Data API,
+array, and `public.is_last_admin` reports whether the caller is the only admin. The `private.designer_users` mapping is not exposed through the Data API,
 so public reads of designer records do not reveal Auth user IDs.
 `public.current_designer_username` returns zero or one row containing only the
 caller's linked designer username. It accepts no user ID and cannot look up
@@ -107,6 +130,8 @@ INSERT INTO private.user_roles (user_id, role)
 VALUES ('<auth-user-uuid>', 'admin');
 ```
 
+The same trusted connection can add another admin before the current one
+leaves; the last admin row cannot be deleted or changed to another role.
 Do not expose a client-side RPC for assigning admin access. Once bootstrapped,
 admins grant and revoke editor access through `public.grant_editor` and
 `public.revoke_editor`. Only admins can nominate or remove designers through
@@ -196,8 +221,8 @@ code; server-side secret-key access bypasses these client RLS policies.
 
 The pgTAP tests in [`supabase/tests/`](../supabase/tests/) cover public reads,
 role discovery and changes, the caller-scoped designer identity RPC, designer
-ownership, the keyset creation RPC, role escalation boundaries, and settings
-ownership. Run them with the local Supabase stack:
+ownership, the keyset creation RPC, role escalation boundaries, settings
+ownership, and account deletion, including last-admin protection and cascades. Run them with the local Supabase stack:
 
 ```bash
 vpx supabase test db

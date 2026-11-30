@@ -71,6 +71,19 @@ body {
     font: var(--md-sys-typescale-body-medium);
     letter-spacing: var(--md-sys-typescale-body-medium-letter-spacing);
   }
+
+  &__delete:not(:disabled, [aria-disabled="true"]) {
+    --menu-item-content-color: var(--md-sys-color-error);
+    --menu-icon-color: var(--md-sys-color-error);
+    --menu-state-color: var(--md-sys-color-error);
+  }
+}
+
+.delete-account-dialog {
+  &__confirm {
+    background: var(--md-sys-color-error);
+    color: var(--md-sys-color-on-error);
+  }
 }
 
 .navigation-rail-layout__content:has(> .navigation-rail-layout__main .root-fallback)

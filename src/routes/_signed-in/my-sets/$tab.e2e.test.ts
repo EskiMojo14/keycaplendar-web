@@ -237,3 +237,34 @@ authenticatedTest(
     await expect(signInPage.githubButton).toBeVisible();
   },
 );
+
+authenticatedTest(
+  "deleting an account after confirmation signs out and removes the user",
+  async ({ mySetsPage, navigationBar, appBar, snackbar, testUser, page }) => {
+    await mySetsPage.goto();
+    await page.waitForLoadState("networkidle");
+    await appBar.accountButton.click();
+    await appBar.deleteAccount.click();
+    const cancelButton = appBar.deleteAccountDialog.getByRole("button", { name: "Cancel" });
+    await expect(cancelButton).toBeFocused();
+    await cancelButton.press("Enter");
+    await expect(appBar.deleteAccountDialog).toBeHidden();
+    await expect(appBar.accountButton).toBeFocused();
+
+    await appBar.accountButton.click();
+    await appBar.deleteAccount.click();
+    await appBar.deleteAccountDialog.getByRole("button", { name: "Delete account" }).click();
+
+    await expect(snackbar.getMessage("Your account has been deleted.")).toBeVisible();
+    await expect(page).toHaveURL("/");
+    await expect(appBar.accountLink).toBeVisible();
+    await expect(navigationBar.getLink("My Sets")).toBeHidden();
+
+    const supabase = getLocalSupabase();
+    const client = createClient(supabase.url, supabase.publishableKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+    const { error } = await client.auth.signInWithPassword(testUser);
+    expect(error?.code).toBe("invalid_credentials");
+  },
+);

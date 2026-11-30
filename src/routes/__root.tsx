@@ -1,4 +1,5 @@
 import { TanStackDevtools } from "@tanstack/react-devtools";
+import { useMutation } from "@tanstack/react-query";
 import type { QueryClient } from "@tanstack/react-query";
 import { ReactQueryDevtoolsPanel } from "@tanstack/react-query-devtools";
 import {
@@ -77,6 +78,7 @@ import { defaultTab } from "#/utils/route";
 
 import { tabsSchema as exploreTabsSchema } from "./(explore)/-constants";
 import * as copy from "./-copy";
+import { DeleteAccountDialog } from "./-delete-account-dialog";
 import { tabsSchema as mySetsTabsSchema } from "./_signed-in/my-sets/-constants";
 import { tabsSchema as statisticsTabsSchema } from "./statistics/-constants";
 
@@ -299,35 +301,44 @@ function RouteAppBar({ appBar, account }: RouteAppBarProps) {
 function AccountAction({ account }: { account: Account | null }) {
   const router = useRouter();
   const dispatch = useAppDispatch();
-  const [pending, setPending] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const identityId = useId();
 
-  async function signOut() {
-    setPending(true);
+  async function returnHome() {
     try {
-      const { error: signOutError } = await createClient().auth.signOut({ scope: "local" });
-      if (signOutError) throw signOutError;
-    } catch (signOutError) {
-      console.error("Could not sign out.", signOutError);
+      await router.navigate({ to: "/{-$tab}", params: { tab: undefined } });
+      await router.invalidate();
+    } catch (navigationError) {
+      console.error("Could not refresh navigation after leaving the account.", navigationError);
+      window.location.assign("/");
+    }
+  }
+
+  const signOut = useMutation({
+    mutationFn: async () => {
+      const { error } = await createClient().auth.signOut({ scope: "local" });
+      if (error) throw error;
+    },
+    onSuccess: () => returnHome(),
+    onError: (error) => {
+      console.error("Could not sign out.", error);
       dispatch(
         showSnackbar({
           message: copy.account.signOutError,
           duration: null,
         }),
       );
-      setPending(false);
-      return;
-    }
+    },
+  });
 
-    try {
-      await router.navigate({ to: "/{-$tab}", params: { tab: undefined } });
-      await router.invalidate();
-    } catch (navigationError) {
-      console.error("Could not refresh navigation after signing out.", navigationError);
-      window.location.assign("/");
-    } finally {
-      setPending(false);
-    }
+  async function finishAccountDeletion() {
+    setDeleteDialogOpen(false);
+    // The server already cleared the session cookies; this clears the browser client's
+    // in-memory session and notifies auth listeners.
+    const { error: signOutError } = await createClient().auth.signOut({ scope: "local" });
+    if (signOutError) console.warn("Could not clear the deleted account's session.", signOutError);
+    dispatch(showSnackbar({ message: copy.deleteAccount.deleted }));
+    await returnHome();
   }
 
   if (!account) {
@@ -353,7 +364,7 @@ function AccountAction({ account }: { account: Account | null }) {
             color="standard"
             aria-label={copy.account.label}
             icon={<MdSymbol>account_circle</MdSymbol>}
-            loading={pending}
+            loading={signOut.isPending}
           />
         )}
       >
@@ -364,13 +375,29 @@ function AccountAction({ account }: { account: Account | null }) {
           </div>
           <MenuItem
             icon={<MdSymbol>logout</MdSymbol>}
-            disabled={pending}
-            onClick={() => void signOut()}
+            disabled={signOut.isPending}
+            onClick={() => signOut.mutate()}
           >
             {copy.account.signOut}
           </MenuItem>
         </MenuGroup>
+        <MenuGroup aria-label={copy.account.manageGroup}>
+          <MenuItem
+            {...accountMenuBem({ element: "delete" })}
+            icon={<MdSymbol>person_remove</MdSymbol>}
+            aria-haspopup="dialog"
+            disabled={signOut.isPending}
+            onClick={() => setDeleteDialogOpen(true)}
+          >
+            {copy.account.deleteAccount}
+          </MenuItem>
+        </MenuGroup>
       </Menu>
+      <DeleteAccountDialog
+        open={deleteDialogOpen}
+        onClose={() => setDeleteDialogOpen(false)}
+        onDeleted={() => void finishAccountDeletion()}
+      />
     </>
   );
 }

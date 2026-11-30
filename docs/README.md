@@ -4,7 +4,8 @@ Long-lived technical documentation for Keycaplendar architecture and
 verified project decisions.
 
 - [Data authorization](data-authorization.md): Catalog roles, row-level
-  security, private designer identity links, SDK RPCs, and admin bootstrap.
+  security, private designer identity links, SDK RPCs, account deletion, and
+  admin bootstrap.
 - [Linting conventions](linting.md): Import boundaries and custom Oxlint rules
   for runtime environment access, production copy, browser assertions, and
   grouped event listeners.
