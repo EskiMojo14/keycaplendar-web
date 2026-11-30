@@ -141,7 +141,7 @@
     }
   }
 
-  .text-field__trailing > .icon-button--color-standard {
+  .text-field__trailing > .icon-button--color-standard:not(:disabled, [aria-disabled="true"]) {
     color: inherit;
   }
 
