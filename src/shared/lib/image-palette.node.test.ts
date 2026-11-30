@@ -4,7 +4,13 @@ import { readFileSync } from "node:fs";
 import { argbFromHex, Contrast, lstarFromArgb } from "@material/material-color-utilities";
 import { expect, test } from "vite-plus/test";
 
-import { imageToMaterialPalette, imageToMaterialPalettes } from "./image-palette";
+import {
+  imageToMaterialPalette,
+  imageToMaterialPalettes,
+  imageToSeedColor,
+  seedToMaterialPalette,
+  seedToMaterialPalettes,
+} from "./image-palette";
 
 test("generates every existing system color token and readable light/dark role pairs", () => {
   const image = { width: 1, height: 1, data: new Uint8Array([255, 0, 0, 255]) };
@@ -122,6 +128,34 @@ test("different source images generate different accent colors", () => {
   expect(blue["--md-sys-color-primary"]).not.toBe(red["--md-sys-color-primary"]);
 });
 
+test("rebuilds the image palettes at every contrast from a stored seed", () => {
+  const image = { width: 1, height: 1, data: new Uint8Array([255, 0, 0, 255]) };
+  const seedColor = imageToSeedColor(image);
+  expect(seedColor).toBe("#ff0000");
+  const palettes = imageToMaterialPalettes(image);
+  expect(seedToMaterialPalettes(seedColor)).toEqual(palettes);
+  expect(seedToMaterialPalette(seedColor)).toEqual(palettes.standard);
+  expect(seedToMaterialPalette(seedColor, "medium")).toEqual(palettes.medium);
+  expect(seedToMaterialPalette(seedColor, "high")).toEqual(palettes.high);
+});
+
+test("uses a stored seed as-is even when image scoring would fall back to blue", () => {
+  const image = { width: 1, height: 1, data: new Uint8Array([128, 128, 128, 255]) };
+  const extractedSeed = imageToSeedColor(image);
+  expect(extractedSeed).toBe("#4285f4");
+  const imagePalette = seedToMaterialPalette(extractedSeed);
+  const grayPalette = seedToMaterialPalette("#808080");
+  expect(grayPalette["--md-sys-color-primary"]).not.toBe(imagePalette["--md-sys-color-primary"]);
+});
+
+test.each(["#fff", "#ff000080", "#FF0000", "#xx0000", "#ff0000\n"])(
+  "rejects a seed that is not in the persisted color format: %j",
+  (seedColor) => {
+    expect(() => seedToMaterialPalette(seedColor)).toThrow(RangeError);
+    expect(() => seedToMaterialPalettes(seedColor)).toThrow(RangeError);
+  },
+);
+
 test.each([
   { width: 0, height: 1, data: new Uint8Array() },
   { width: 1.5, height: 1, data: new Uint8Array(6) },
@@ -130,6 +164,7 @@ test.each([
   { width: 1, height: 1, data: new Uint8Array([255, 0, 0, 254]) },
   { width: 1, height: 1, data: new Uint8Array(4).fill(255), colorSpace: "display-p3" as const },
 ])("rejects unusable image data: %j", (image) => {
+  expect(() => imageToSeedColor(image)).toThrow(RangeError);
   expect(() => imageToMaterialPalette(image)).toThrow(RangeError);
   expect(() => imageToMaterialPalettes(image)).toThrow(RangeError);
 });

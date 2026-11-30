@@ -181,6 +181,9 @@ const { data, error } = await supabase.rpc("create_keyset", {
 if (error) throw error;
 ```
 
+Pass `p_seed_color` to save a [palette seed](image-palettes.md#store-the-seed-on-the-keyset)
+alongside the thumbnail in the same operation. Omit it if there is no seed.
+
 The returned username can help the UI decide which keysets should show
 designer controls by comparing it to the keyset's public `designs` relations.
 This is only a display hint: RLS remains authoritative for every mutation.

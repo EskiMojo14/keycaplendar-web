@@ -1,19 +1,20 @@
 # Image palettes
 
-Use `imageToMaterialPalette` from `src/shared/lib/image-palette.ts` to generate
-Material system colors from decoded image pixels. The same synchronous function
-runs in the browser and on the server; it doesn't load images, fetch URLs, or
-depend on canvas, `document`, or Node APIs.
+Extract a seed color from decoded image pixels with `imageToSeedColor`, then
+generate Material system colors from that seed with `seedToMaterialPalette`.
+Both steps run synchronously in the browser and on the server; neither loads
+images, fetches URLs, or depends on canvas, `document`, or Node APIs.
 
 ```tsx
-import { imageToMaterialPalette } from "#/shared/lib/image-palette";
+import { imageToSeedColor, seedToMaterialPalette } from "#/shared/lib/image-palette";
 
 const pixels = {
   width: 1,
   height: 1,
   data: new Uint8Array([255, 0, 0, 255]),
 };
-const styles = imageToMaterialPalette(pixels);
+const seedColor = imageToSeedColor(pixels); // "#ff0000"
+const styles = seedToMaterialPalette(seedColor);
 
 // styles["--md-sys-color-primary"] === "light-dark(#904b40, #ffb4a8)"
 const preview = <section style={styles}>Image-themed content</section>;
@@ -26,14 +27,15 @@ Buffers). Bytes must be interleaved red, green, blue, alpha in the sRGB color sp
 with exactly four bytes per pixel. Subarray offsets are preserved and the input
 isn't mutated. Convert wide-gamut or floating-point pixels to 8-bit sRGB first.
 
-Material Color Utilities quantizes and scores the opaque pixels, then builds a
-standard-contrast Tonal Spot scheme. Pixels with alpha below 255 are ignored,
-matching its image extraction API. Invalid dimensions, mismatched data lengths,
-explicit non-sRGB input, and images without any fully opaque pixels throw
-`RangeError`. For valid images whose colors don't qualify for a theme (such as
-grayscale), the library uses its documented Google Blue seed.
+Extraction uses Material Color Utilities to quantize and score fully opaque
+pixels and returns a lowercase sRGB `#rrggbb` string. Invalid dimensions,
+mismatched data lengths, explicit non-sRGB input, and images without any fully
+opaque pixels throw `RangeError`. For valid images whose colors don't qualify
+for a theme (such as grayscale), extraction uses the library's Google Blue seed.
+Palette generation takes a seed in the same format (others throw `RangeError`)
+and builds a Tonal Spot scheme without quantizing or scoring again.
 
-The result is a plain, serializable object of `--md-sys-color-*` properties,
+The palette is a plain, serializable object of `--md-sys-color-*` properties,
 including every system role in the existing palette and the library's additional
 dim roles. Each colour value is `light-dark(#rrggbb, #rrggbb)`, so it follows
 the inherited `color-scheme`, including the project's theme preference. Each role also has
@@ -43,26 +45,36 @@ against the active scheme. It doesn't change the global theme or extended color
 tokens. Apply it to a container to theme that subtree; outside the app, ensure
 an ancestor has `color-scheme: light dark`.
 
-To generate all three contrast levels from the same image for caching or later
-selection, use `imageToMaterialPalettes`:
+## Store the seed on the keyset
+
+Extract a new seed when the thumbnail changes. Save it alongside the thumbnail
+as `keysets.seed_color` (or `p_seed_color` when
+[creating a keyset](data-authorization.md#supabase-sdk)). Store `null` when no seed
+is available; existing keysets can use the default theme without a seed. The seed
+is also available on `keysets_with_status`. Store only the seed, not the derived
+style objects; this avoids decoding the image again or storing palettes for
+multiple contrast levels.
 
 ```tsx
-import { imageToMaterialPalettes } from "#/shared/lib/image-palette";
-
-const palettes = imageToMaterialPalettes(pixels);
-const preview = <section style={palettes.high}>High-contrast content</section>;
+const styles =
+  keyset.seed_color === null ? undefined : seedToMaterialPalette(keyset.seed_color, "high");
+const preview = <section style={styles}>Keyset-themed content</section>;
 ```
 
-The result has `standard`, `medium`, and `high` style objects, using Material
-contrast levels 0, 0.5, and 1 respectively. The standard result is identical
-to `imageToMaterialPalette`. Applying a palette does not automatically follow
-the global contrast preference: the caller must select and update the
-appropriate object, including resolving system contrast.
+`seedToMaterialPalette` generates only the requested contrast: `standard`
+(the default), `medium`, or `high`. These use Material contrast levels 0, 0.5,
+and 1, respectively. If the caller needs all three at once,
+`seedToMaterialPalettes(seedColor)` returns an object keyed by contrast.
+Applying a palette does not automatically follow the global contrast
+preference; the caller must resolve system contrast and select the palette.
 
-Extraction is synchronous. Prefer a thumbnail for large images, and avoid
-recomputing the palette on every render. If you decode separately in each runtime,
-differences in decoder output can produce different palettes; generate once and
-serialize the result when exact SSR/client agreement is needed.
+The convenience functions `imageToMaterialPalette(pixels)` and
+`imageToMaterialPalettes(pixels)` still handle both steps, returning the
+standard palette and all three contrast palettes respectively.
+
+Prefer a thumbnail for large images, and avoid recomputing the palette on every
+render. Different image decoders can produce different pixels; use the same
+extracted seed on the server and client to get the same palette.
 
 The dependency is pinned to 0.4.0 with an ESM import patch; see the
 [patch ledger](../patches/README.md).

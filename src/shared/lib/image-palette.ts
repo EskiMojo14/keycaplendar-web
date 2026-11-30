@@ -1,4 +1,5 @@
 import {
+  argbFromHex,
   Hct,
   hexFromArgb,
   MaterialDynamicColors,
@@ -28,7 +29,14 @@ export interface MaterialPalettes {
   high: MaterialPaletteStyles;
 }
 
-function sourceColorFromImage(image: RgbaImage): Hct {
+const seedColorPattern = /^#[0-9a-f]{6}$/;
+const contrastLevels = {
+  standard: 0,
+  medium: 0.5,
+  high: 1,
+} satisfies Record<keyof MaterialPalettes, number>;
+
+export function imageToSeedColor(image: RgbaImage): string {
   const { width, height, data, colorSpace } = image;
   if (
     !Number.isSafeInteger(width) ||
@@ -58,7 +66,15 @@ function sourceColorFromImage(image: RgbaImage): Hct {
 
   const bytes = new Uint8ClampedArray(data.buffer, data.byteOffset, data.byteLength);
   const sourceColor = sourceColorFromImageBytes(bytes);
-  return Hct.fromInt(sourceColor);
+  return hexFromArgb(sourceColor);
+}
+
+function hctFromSeedColor(seedColor: string): Hct {
+  if (!seedColorPattern.test(seedColor)) {
+    throw new RangeError("Seed color must be an opaque sRGB color in lowercase #rrggbb format");
+  }
+  const argb = argbFromHex(seedColor);
+  return Hct.fromInt(argb);
 }
 
 function createMaterialPalette(sourceHct: Hct, contrast: number): MaterialPaletteStyles {
@@ -88,16 +104,29 @@ function createMaterialPalette(sourceHct: Hct, contrast: number): MaterialPalett
   return styles;
 }
 
+export function seedToMaterialPalette(
+  seedColor: string,
+  contrast: keyof MaterialPalettes = "standard",
+): MaterialPaletteStyles {
+  const sourceHct = hctFromSeedColor(seedColor);
+  return createMaterialPalette(sourceHct, contrastLevels[contrast]);
+}
+
+export function seedToMaterialPalettes(seedColor: string): MaterialPalettes {
+  const sourceHct = hctFromSeedColor(seedColor);
+  return {
+    standard: createMaterialPalette(sourceHct, contrastLevels.standard),
+    medium: createMaterialPalette(sourceHct, contrastLevels.medium),
+    high: createMaterialPalette(sourceHct, contrastLevels.high),
+  };
+}
+
 export function imageToMaterialPalette(image: RgbaImage): MaterialPaletteStyles {
-  const sourceHct = sourceColorFromImage(image);
-  return createMaterialPalette(sourceHct, 0);
+  const seedColor = imageToSeedColor(image);
+  return seedToMaterialPalette(seedColor);
 }
 
 export function imageToMaterialPalettes(image: RgbaImage): MaterialPalettes {
-  const sourceHct = sourceColorFromImage(image);
-  return {
-    standard: createMaterialPalette(sourceHct, 0),
-    medium: createMaterialPalette(sourceHct, 0.5),
-    high: createMaterialPalette(sourceHct, 1),
-  };
+  const seedColor = imageToSeedColor(image);
+  return seedToMaterialPalettes(seedColor);
 }

@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(36);
+SELECT plan(39);
 
 INSERT INTO auth.users (id, email)
 VALUES
@@ -48,6 +48,15 @@ SELECT throws_ok(
   NULL,
   'anonymous users cannot execute the designer identity RPC'
 );
+SELECT throws_ok(
+  $$SELECT public.create_keyset(
+      'anonymous-keyset', 'Test Profile', 'Black', '2026-01-01', 'thumbnail', 'details',
+      p_seed_color => '#ff0000'
+    )$$,
+  '42501',
+  'permission denied for function create_keyset',
+  'anonymous users cannot execute the keyset creation RPC'
+);
 
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee';
@@ -91,20 +100,21 @@ SELECT results_eq(
   'designers can discover only their own linked username'
 );
 SELECT results_eq(
-  $$SELECT status FROM public.create_keyset(
+  $$SELECT status, seed_color FROM public.create_keyset(
       p_id => 'designer-keyset',
       p_profile => 'Test Profile',
       p_colorway => 'Black',
       p_ic_date => '2026-01-01',
       p_thumbnail => 'thumbnail',
       p_details => 'details',
-      p_status_override => 'closed'
+      p_status_override => 'closed',
+      p_seed_color => '#ff0000'
     )$$,
-  ARRAY['closed'::public.keyset_status],
-  'a designer creates a keyset and can set its status override'
+  $$VALUES ('closed'::public.keyset_status, '#ff0000'::text)$$,
+  'a designer creates a keyset with a status override and palette seed'
 );
 SELECT results_eq(
-  $$SELECT status FROM public.create_keyset(
+  $$SELECT status, seed_color FROM public.create_keyset(
       p_id => 'canceled-keyset',
       p_profile => 'Test Profile',
       p_colorway => 'Black',
@@ -113,8 +123,8 @@ SELECT results_eq(
       p_details => 'details',
       p_status_override => 'canceled'
     )$$,
-  ARRAY['canceled'::public.keyset_status],
-  'a designer can cancel a keyset with a status override'
+  $$VALUES ('canceled'::public.keyset_status, NULL::text)$$,
+  'a designer can set a canceled status without supplying a palette seed'
 );
 SELECT results_eq(
   $$SELECT designer_name FROM public.designs
@@ -128,7 +138,21 @@ SELECT results_eq(
   ARRAY['updated by designer'],
   'a designer can update a keyset they designed'
 );
+SELECT throws_ok(
+  $$UPDATE public.keysets SET seed_color = '#ff000080' WHERE id = 'designer-keyset'$$,
+  '23514',
+  NULL,
+  'a keyset palette seed cannot include alpha'
+);
 
+SET LOCAL ROLE anon;
+SELECT results_eq(
+  $$SELECT seed_color FROM public.keysets_with_status WHERE id = 'designer-keyset'$$,
+  ARRAY['#ff0000'],
+  'anonymous catalog reads include the persisted palette seed'
+);
+
+SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'dddddddd-dddd-dddd-dddd-dddddddddddd';
 SELECT is_empty(
   $$UPDATE public.keysets SET notes = 'unauthorized update'
