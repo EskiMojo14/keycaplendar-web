@@ -15,7 +15,8 @@ pnpm test:e2e
 ```
 
 The Playwright configuration starts the app on `127.0.0.1:3000`, configured
-with the local Supabase URL and publishable key. Stop any existing app on that
+with the local Supabase URL, publishable key, and service role key as
+`SUPABASE_SECRET_KEY`, so it does not depend on `.env.local`. Stop any existing app on that
 port first: the suite never reuses a server that could point at a hosted
 project. CI starts local Supabase and runs `vp run test:e2e`.
 The E2E server disables TanStack Devtools console forwarding to avoid feedback
