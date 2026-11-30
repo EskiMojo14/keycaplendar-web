@@ -17,7 +17,8 @@
   font-variation-settings:
     "FILL" var(--icon-fill, 0),
     "wght" var(--icon-weight, 400),
-    "GRAD" clamp(-25, var(--icon-grade, var(--default-icon-grade)), 200),
+    "GRAD"
+      clamp(-25, var(--icon-grade, calc(var(--md-sys-color-foreground-is-light, 0) * -25)), 200),
     "opsz" clamp(20, var(--icon-optical-size, var(--icon-size, 24)), 48);
   transition: font-variation-settings var(--md-sys-motion-spring-fast-effects-duration)
     var(--md-sys-motion-spring-fast-effects);
@@ -26,23 +27,6 @@
 
   &:dir(rtl)[data-flip-rtl] {
     transform: scaleX(-1);
-  }
-}
-
-[data-theme="dark"] {
-  --default-icon-grade: -25;
-}
-
-:root,
-[data-theme="light"],
-[data-theme="system"] {
-  --default-icon-grade: 0;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]):not([data-theme="dark"]),
-  [data-theme="system"] {
-    --default-icon-grade: -25;
   }
 }
 

@@ -35,10 +35,13 @@ grayscale), the library uses its documented Google Blue seed.
 
 The result is a plain, serializable object of `--md-sys-color-*` properties,
 including every system role in the existing palette and the library's additional
-dim roles. Each value is `light-dark(#rrggbb, #rrggbb)`, so it follows the inherited
-`color-scheme`, including the project's theme preference. It doesn't change the
-global theme or extended color tokens. Apply it to a container to theme that
-subtree; outside the app, ensure an ancestor has `color-scheme: light dark`.
+dim roles. Each colour value is `light-dark(#rrggbb, #rrggbb)`, so it follows
+the inherited `color-scheme`, including the project's theme preference. Each role also has
+`-is-light-in-light` and `-is-light-in-dark` flags (`"0"` or `"1"`) for the
+[foreground grade](foreground-grade.md), plus a `-is-light` alias that resolves
+against the active scheme. It doesn't change the global theme or extended color
+tokens. Apply it to a container to theme that subtree; outside the app, ensure
+an ancestor has `color-scheme: light dark`.
 
 To generate all three contrast levels from the same image for caching or later
 selection, use `imageToMaterialPalettes`:

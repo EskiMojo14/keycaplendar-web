@@ -19,6 +19,8 @@ verified project decisions.
   Labs M3 Expressive Web implementation references.
 - [Image palettes](image-palettes.md): Isomorphic RGBA-to-Material color
   extraction and React-compatible light/dark style variables.
+- [Foreground grade](foreground-grade.md): Lower font and icon grade for light
+  foregrounds via generated palette lightness flags and a PostCSS plugin.
 - [Stylesheet loading](stylesheet-loading.md): Load shared and route-specific
   CSS without relying on application JavaScript; story- and test-only exceptions.
 - [Browser polyfills](browser-polyfills.md): Shared feature detection and awaited

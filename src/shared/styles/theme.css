@@ -2,28 +2,35 @@
 
 :root {
   color-scheme: light dark;
+  --md-sys-color-scheme-is-dark: 0;
+}
+
+/* Keep in sync with color-scheme; foreground grade uses it to resolve light-dark() pairs. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --md-sys-color-scheme-is-dark: 1;
+  }
 }
 
 [data-theme="light"] {
   color-scheme: light;
+  --md-sys-color-scheme-is-dark: 0;
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
+  --md-sys-color-scheme-is-dark: 1;
 }
 
-:root {
+:root,
+[data-contrast="standard"] {
   @extend %standard;
 }
 
 @media (prefers-contrast: more) {
-  :root {
+  :root:not([data-contrast]) {
     @extend %high;
   }
-}
-
-[data-contrast="standard"] {
-  @extend %standard;
 }
 
 [data-contrast="medium"] {

@@ -7,6 +7,12 @@ import {
 } from "@material/material-color-utilities";
 import type { CSSProperties } from "react";
 
+import {
+  lightnessProperty,
+  schemeLightnessTokens,
+  schemeLightnessValue,
+} from "#/shared/lib/foreground-lightness.ts";
+
 export interface RgbaImage {
   readonly width: number;
   readonly height: number;
@@ -74,7 +80,10 @@ function createMaterialPalette(sourceHct: Hct, contrast: number): MaterialPalett
     const lightColor = hexFromArgb(lightArgb);
     const darkColor = hexFromArgb(darkArgb);
     const token = role.name.replaceAll("_", "-");
-    styles[`--md-sys-color-${token}`] = `light-dark(${lightColor}, ${darkColor})`;
+    const property = `--md-sys-color-${token}` as const;
+    styles[property] = `light-dark(${lightColor}, ${darkColor})`;
+    Object.assign(styles, schemeLightnessTokens(property, lightArgb, darkArgb));
+    styles[lightnessProperty(property)] = schemeLightnessValue(property);
   }
   return styles;
 }

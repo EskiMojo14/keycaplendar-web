@@ -23,7 +23,8 @@ const meta = preview.meta({
     weight: { control: { type: "range", min: 100, max: 700, step: 1 } },
     grade: {
       control: { type: "number", min: -25, max: 200, step: 1 },
-      description: "Optional override. Leave unset to use the theme-sensitive grade.",
+      description:
+        "Optional override. Leave unset to lower the grade automatically for light icons on dark backgrounds.",
     },
     opticalSize: {
       control: { type: "number", min: 20, max: 48, step: 1 },

@@ -46,8 +46,24 @@ test("generates every token from the six exports in the matching placeholder", (
       count++;
     });
     expect(count).toBeGreaterThan(0);
-    expect(actual.size).toBe(count);
+    // Each token also gets a lightness flag per color scheme.
+    expect(actual.size).toBe(count * 3);
   }
+
+  const flags = (name: string) => {
+    const values = new Map<string, string>();
+    root.walkRules(`%${name}`, (rule) => {
+      rule.walkDecls(/-is-light-in-/, (decl) => {
+        values.set(decl.prop, decl.value);
+      });
+    });
+    return values;
+  };
+  // Container roles swap lightness at higher contrast, so the flags must follow the export.
+  expect(flags("standard").get("--md-sys-color-on-primary-container-is-light-in-light")).toBe("0");
+  expect(flags("standard").get("--md-sys-color-on-primary-container-is-light-in-dark")).toBe("1");
+  expect(flags("high").get("--md-sys-color-on-primary-container-is-light-in-light")).toBe("1");
+  expect(flags("high").get("--md-sys-color-on-primary-container-is-light-in-dark")).toBe("0");
 });
 
 test("rejects mismatched and duplicate tokens", () => {

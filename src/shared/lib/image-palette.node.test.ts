@@ -10,13 +10,25 @@ test("generates every existing system color token and readable light/dark role p
   const image = { width: 1, height: 1, data: new Uint8Array([255, 0, 0, 255]) };
   const styles = imageToMaterialPalette(image);
   const css = readFileSync(new URL("../styles/palette.gen.css", import.meta.url), "utf8");
-  const existingTokens = new Set(css.match(/--md-sys-color-[\w-]+/g));
+  const existingTokens = new Set(
+    [...css.matchAll(/^\s*(--md-sys-color-[\w-]+):/gm)].flatMap((match) =>
+      match[1] ? [match[1]] : [],
+    ),
+  );
   for (const token of existingTokens) {
     expect(styles).toHaveProperty(token);
   }
-  for (const value of Object.values(styles)) {
-    expect(value).toMatch(/^light-dark\(#[\da-f]{6}, #[\da-f]{6}\)$/);
+  for (const [property, value] of Object.entries(styles)) {
+    expect(value).toMatch(
+      property.includes("-is-light-in-")
+        ? /^[01]$/
+        : property.endsWith("-is-light")
+          ? /^calc\(var\(--[\w-]+-is-light-in-light\) \+ \(var\(--[\w-]+-is-light-in-dark\) - var\(--[\w-]+-is-light-in-light\)\) \* var\(--md-sys-color-scheme-is-dark, 0\)\)$/
+          : /^light-dark\(#[\da-f]{6}, #[\da-f]{6}\)$/,
+    );
   }
+  expect(styles["--md-sys-color-on-primary-is-light-in-light"]).toBe("1");
+  expect(styles["--md-sys-color-on-primary-is-light-in-dark"]).toBe("0");
   for (const [background, foreground] of [
     ["primary", "on-primary"],
     ["primary-container", "on-primary-container"],
@@ -67,10 +79,18 @@ test("generates complete standard, medium, and high contrast palettes from one i
 
   for (const palette of [palettes.medium, palettes.high]) {
     expect(Object.keys(palette).toSorted()).toEqual(Object.keys(palettes.standard).toSorted());
-    for (const value of Object.values(palette)) {
-      expect(value).toMatch(/^light-dark\(#[\da-f]{6}, #[\da-f]{6}\)$/);
+    for (const [property, value] of Object.entries(palette)) {
+      const pattern = property.includes("-is-light-in-")
+        ? /^[01]$/
+        : property.endsWith("-is-light")
+          ? /^calc\(.*--md-sys-color-scheme-is-dark.*\)$/
+          : /^light-dark\(#[\da-f]{6}, #[\da-f]{6}\)$/;
+      expect(value).toMatch(pattern);
     }
   }
+  // Container roles swap lightness at high contrast.
+  expect(palettes.standard["--md-sys-color-on-primary-container-is-light-in-light"]).toBe("0");
+  expect(palettes.high["--md-sys-color-on-primary-container-is-light-in-light"]).toBe("1");
 
   for (const palette of [palettes.medium, palettes.high]) {
     const backgrounds = palette["--md-sys-color-primary"]?.match(/#[\da-f]{6}/g);
