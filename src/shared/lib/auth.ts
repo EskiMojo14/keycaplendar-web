@@ -1,13 +1,11 @@
-import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
 
 import { getAccount } from "./account";
 import { signedInFromClaims } from "./auth-claims";
-import { withSupabase } from "./supabase";
+import { createSupabaseServerFn } from "./supabase";
 
-export const getCurrentAccount = createServerFn({ method: "GET" })
-  .middleware([withSupabase])
-  .handler(async ({ context }) => {
+export const getCurrentAccount = createSupabaseServerFn({ method: "GET" }).handler(
+  async ({ context }) => {
     setResponseHeader("Cache-Control", "private, no-store");
     const result = await context.supabase.auth.getClaims();
     if (!signedInFromClaims(result) || !result.data) return null;
@@ -17,4 +15,5 @@ export const getCurrentAccount = createServerFn({ method: "GET" })
       email: claims.email,
       userMetadata: claims.user_metadata,
     });
-  });
+  },
+);

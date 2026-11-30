@@ -69,16 +69,33 @@ PostgreSQL enums constrain the settings and expose their values in generated
 TypeScript types. Theme accepts `system`, `light`, or `dark`; contrast accepts `system`,
 `standard`, `medium`, or `high`; density accepts `small`, `medium`, or `large`.
 A missing row or a null field means that preference has not been set, distinct
-from an explicit `system` or `medium` choice. This allows a future sign-in
-flow to import guest preferences only where the account has none. In the
-absence of a preference, the intended defaults are system theme and contrast
-and medium density. The table alone does not implement guest storage, syncing,
-or applying preferences in the UI.
+from an explicit `system` or `medium` choice.
 
 The preference types and Valibot schemas in
 [`preferences.ts`](../src/shared/lib/preferences.ts) use the generated Supabase
 enums as their source of truth. The schemas validate individual non-null values,
-including values decoded from cookies; they do not supply defaults.
+including values decoded from cookies; they do not supply defaults. The
+preference factory pairs each schema with its database column and fallback;
+the server functions remain module-level declarations for TanStack Start.
+
+For each preference, `getThemePreference`, `getContrastPreference`, and
+`getDensityPreference` return the signed-in user's database value when set,
+then a valid browser cookie, then the default (`system`, `system`, and `medium`,
+respectively). Signed-out visitors use only cookies and defaults. Invalid cookies
+are discarded. Reads do not copy cookie values into the database or update
+cookies from the database.
+
+The corresponding `setThemePreference`, `setContrastPreference`, and
+`setDensityPreference` server functions validate their input and persist the
+individual preference in a year-long, HttpOnly, SameSite=Lax cookie. When
+signed in, they first upsert only that database field; an error is surfaced and
+the cookie is not changed. Cookies are secure on HTTPS, and preference responses
+are private and not cacheable. These functions do not apply preferences in the UI.
+
+```ts
+const theme = await getThemePreference();
+await setThemePreference({ data: "dark" });
+```
 
 ## Initial admin
 
@@ -96,6 +113,11 @@ admins grant and revoke editor access through `public.grant_editor` and
 `public.link_designer_user` and `public.unlink_designer_user`.
 
 ## Supabase SDK
+
+Use `createSupabaseServerFn` for server functions that need a request-scoped
+Supabase client. `createSupabaseAdminServerFn` supplies the server-only admin
+client when privileged access is necessary. Their underlying `withSupabase`
+and `withSupabaseAdmin` middleware remain available for server routes.
 
 The RPCs live in the already exposed `public` schema so the local Data API can
 start before migrations have created application objects. Each RPC is a

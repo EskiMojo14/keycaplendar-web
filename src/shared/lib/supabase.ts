@@ -1,6 +1,11 @@
 import { createServerClient, createBrowserClient } from "@supabase/ssr";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
-import { createIsomorphicFn, createServerOnlyFn, createMiddleware } from "@tanstack/react-start";
+import {
+  createIsomorphicFn,
+  createServerOnlyFn,
+  createMiddleware,
+  createServerFn,
+} from "@tanstack/react-start";
 import { getCookies, setCookie, setResponseHeader } from "@tanstack/react-start/server";
 
 import type { Database } from "#types/supabase.gen";
@@ -47,6 +52,8 @@ export const withSupabase = createMiddleware().server(({ next }) =>
   }),
 );
 
+export const createSupabaseServerFn = createServerFn().middleware([withSupabase]);
+
 /**
  * Creates a Supabase admin client that should only be used on the server.
  */
@@ -72,3 +79,5 @@ export const withSupabaseAdmin = createMiddleware().server(({ next }) =>
     },
   }),
 );
+
+export const createSupabaseAdminServerFn = createServerFn().middleware([withSupabaseAdmin]);
