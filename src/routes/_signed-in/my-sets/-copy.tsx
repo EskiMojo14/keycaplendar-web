@@ -2,6 +2,21 @@ import type { Tab } from "#/routes/_signed-in/my-sets/-constants.ts";
 
 export const title = "My Sets";
 
+export const metadata = {
+  favorites: {
+    title: "Favorite Keycap Sets",
+    description: "View and manage your favorite keycap sets on Keycaplendar.",
+  },
+  bought: {
+    title: "Bought Keycap Sets",
+    description: "Keep track of the keycap sets you have bought on Keycaplendar.",
+  },
+  hidden: {
+    title: "Hidden Keycap Sets",
+    description: "View and manage the keycap sets you have hidden on Keycaplendar.",
+  },
+} as const satisfies Record<Tab, { title: string; description: string }>;
+
 export const panel = {
   favorites: "favorites",
   bought: "bought",

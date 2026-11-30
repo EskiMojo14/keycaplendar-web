@@ -3,6 +3,7 @@ import * as v from "valibot";
 
 import { MdSymbol } from "#/shared/components/symbol/index.tsx";
 import { InternalLinkTab, TabNav, TabPanels } from "#/shared/components/tabs/index.tsx";
+import { pageMetadata } from "#/shared/lib/metadata";
 import { parseParams } from "#/utils/route";
 
 import { tabsSchema } from "./-constants";
@@ -13,13 +14,20 @@ import exploreCss from "./-explore.css?url";
 const paramsSchema = v.object({
   tab: v.optional(tabsSchema),
 });
+const parseExploreParams = parseParams(paramsSchema);
 const panelId = "explore-tab-content";
 
 export const Route = createFileRoute("/(explore)/{-$tab}")({
   params: {
-    parse: parseParams(paramsSchema),
+    parse: (params) => parseExploreParams(params),
   },
-  head: () => ({ links: [{ rel: "stylesheet", href: exploreCss }] }),
+  head: ({ params: { tab = "calendar" } }) => {
+    const metadata = pageMetadata(copy.metadata[tab]);
+    return {
+      ...metadata,
+      links: [...metadata.links, { rel: "stylesheet", href: exploreCss }],
+    };
+  },
   staticData: {
     appBar: {
       title: (

@@ -4,6 +4,7 @@ import * as v from "valibot";
 
 import { MdSymbol } from "#/shared/components/symbol/index.tsx";
 import { TabNav, TabPanels, InternalLinkTab } from "#/shared/components/tabs/index.tsx";
+import { pageMetadata } from "#/shared/lib/metadata";
 import { wait } from "#/utils/index.ts";
 import { parseParams } from "#/utils/route";
 
@@ -26,6 +27,7 @@ export const Route = createFileRoute("/statistics/$tab")({
   loader: ({ params: { tab } }) => ({
     slowPromise: promiseCache.getOrInsertComputed(tab, () => wait(3000)),
   }),
+  head: ({ params: { tab } }) => pageMetadata(copy.metadata[tab]),
   staticData: { appBar: { title: copy.title, tabs: <StatisticsTabs /> } },
   component: RouteComponent,
 });

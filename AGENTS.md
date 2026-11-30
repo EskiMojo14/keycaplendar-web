@@ -81,6 +81,14 @@ release. Add a tool name to select part of the graph. For example, run
 - Keep each route's own `Route` export and the generated route-tree imports;
   they define routing rather than consume another route's API.
 
+## Route metadata
+
+- Use `pageMetadata` from `src/shared/lib/metadata` in page route heads, with
+  route-local copy and validated tab parameters. Always use both generated
+  `meta` and `links`, merging them with existing head entries.
+- Mark sign-in and personal set pages as non-indexable. See
+  [Route metadata](docs/route-metadata.md).
+
 ## Production copy
 
 - Put production user-facing copy in nearby copy modules, including labels,

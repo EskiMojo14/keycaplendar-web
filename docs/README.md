@@ -10,6 +10,8 @@ verified project decisions.
   grouped event listeners.
 - [Production copy](production-copy.md): Where to keep user-facing text and
   accessibility announcements.
+- [Route metadata](route-metadata.md): Page and tab metadata, shared social
+  tags, indexing policy, and document-head inheritance.
 - [State management](state-management.md): Redux store creation, typed hooks,
   listener middleware, and TanStack Router integration.
 - [Snackbars](snackbars.md): Queued app feedback, actions, timing, and MD3 styling.

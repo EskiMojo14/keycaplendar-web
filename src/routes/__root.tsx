@@ -34,6 +34,7 @@ import { getAccount } from "#/shared/lib/account";
 import type { Account } from "#/shared/lib/account";
 import { getCurrentAccount } from "#/shared/lib/auth";
 import { loadBrowserPolyfills } from "#/shared/lib/browser-polyfills";
+import { pageMetadata } from "#/shared/lib/metadata";
 import { showSnackbar } from "#/shared/lib/snackbar";
 import { createClient } from "#/shared/lib/supabase";
 import type { AppStore } from "#/shared/store";
@@ -74,76 +75,79 @@ declare module "@tanstack/react-router" {
 
 export const Route = createRootRouteWithContext<MyRouterContext>()({
   beforeLoad: async () => ({ account: await getCurrentAccount() }),
-  head: () => ({
-    meta: [
-      {
-        charSet: "utf-8",
-      },
-      {
-        name: "viewport",
-        content: "width=device-width, initial-scale=1",
-      },
-      {
-        title: copy.pageTitle,
-      },
-      {
-        name: "text-scale",
-        content: "scale",
-      },
-    ],
-    links: [
-      {
-        rel: "icon",
-        href: "/favicon.ico",
-        type: "image/x-icon",
-        sizes: "16x16 32x32 48x48 64x64 128x128 256x256",
-      },
-      {
-        rel: "icon",
-        href: "/logo512.png",
-        type: "image/png",
-        sizes: "512x512",
-      },
-      {
-        rel: "icon",
-        href: "/logo192.png",
-        type: "image/png",
-        sizes: "192x192",
-      },
-      {
-        rel: "icon",
-        href: "/logo.svg",
-        type: "image/svg+xml",
-        sizes: "any",
-      },
-      {
-        rel: "apple-touch-icon",
-        href: "/logo192.png",
-        sizes: "192x192",
-      },
-      {
-        rel: "preconnect",
-        href: "https://fonts.googleapis.com",
-      },
-      {
-        rel: "preconnect",
-        href: "https://fonts.gstatic.com",
-        crossOrigin: "anonymous",
-      },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Courgette&family=Merriweather:ital,opsz,wdth,wght@0,18..144,87..112,300..900;1,18..144,87..112,300..900&family=Signika:wght,GRAD@300..700,-30..0&display=swap",
-      },
-      {
-        rel: "stylesheet",
-        href: symbolsUrl,
-      },
-      {
-        rel: "stylesheet",
-        href: appCss,
-      },
-    ],
-  }),
+  head: () => {
+    const metadata = pageMetadata({ description: copy.pageDescription });
+    return {
+      ...metadata,
+      meta: [
+        {
+          charSet: "utf-8",
+        },
+        {
+          name: "viewport",
+          content: "width=device-width, initial-scale=1",
+        },
+        ...metadata.meta,
+        {
+          name: "text-scale",
+          content: "scale",
+        },
+      ],
+      links: [
+        ...metadata.links,
+        {
+          rel: "icon",
+          href: "/favicon.ico",
+          type: "image/x-icon",
+          sizes: "16x16 32x32 48x48 64x64 128x128 256x256",
+        },
+        {
+          rel: "icon",
+          href: "/logo512.png",
+          type: "image/png",
+          sizes: "512x512",
+        },
+        {
+          rel: "icon",
+          href: "/logo192.png",
+          type: "image/png",
+          sizes: "192x192",
+        },
+        {
+          rel: "icon",
+          href: "/logo.svg",
+          type: "image/svg+xml",
+          sizes: "any",
+        },
+        {
+          rel: "apple-touch-icon",
+          href: "/logo192.png",
+          sizes: "192x192",
+        },
+        {
+          rel: "preconnect",
+          href: "https://fonts.googleapis.com",
+        },
+        {
+          rel: "preconnect",
+          href: "https://fonts.gstatic.com",
+          crossOrigin: "anonymous",
+        },
+        {
+          rel: "stylesheet",
+          href: "https://fonts.googleapis.com/css2?family=Courgette&family=Merriweather:ital,opsz,wdth,wght@0,18..144,87..112,300..900;1,18..144,87..112,300..900&family=Signika:wght,GRAD@300..700,-30..0&display=swap",
+        },
+        {
+          rel: "stylesheet",
+          href: symbolsUrl,
+        },
+        {
+          rel: "stylesheet",
+          href: appCss,
+        },
+      ],
+    };
+  },
   errorComponent: RootError,
   notFoundComponent: RootNotFound,
   pendingComponent: RootPending,

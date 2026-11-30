@@ -2,6 +2,34 @@ import type { Tab } from "./-constants";
 
 export const title = "Statistics";
 
+export const metadata = {
+  summary: {
+    title: "Keycap Statistics",
+    description: "Explore a summary of keycap group buy and release statistics.",
+  },
+  timelines: {
+    title: "Keycap Timeline Statistics",
+    description: "Explore keycap group buy and release trends over time.",
+  },
+  status: {
+    title: "Keycap Status Statistics",
+    description:
+      "Explore how keycap sets are distributed across group buy and production statuses.",
+  },
+  shipped: {
+    title: "Shipped Keycap Statistics",
+    description: "Explore shipping statistics for completed keycap group buys.",
+  },
+  duration: {
+    title: "Keycap Duration Statistics",
+    description: "Explore keycap group buy and production durations.",
+  },
+  vendors: {
+    title: "Keycap Vendor Statistics",
+    description: "Explore keycap group buy statistics by vendor.",
+  },
+} as const satisfies Record<Tab, { title: string; description: string }>;
+
 export const panel = {
   summary: "summary",
   timelines: "timelines",

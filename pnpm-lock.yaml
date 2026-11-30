@@ -274,6 +274,9 @@ importers:
       react-redux:
         specifier: ^9.3.1
         version: 9.3.1(@types/react@19.3.3)(react@19.3.1)(redux@5.0.1)
+      tanstack-meta:
+        specifier: ^0.6.1
+        version: 0.6.1
       use-local-slice:
         specifier: ^2.0.0
         version: 2.0.0(react@19.3.1)
@@ -6132,6 +6135,9 @@ packages:
   tagged-tag@1.0.0:
     resolution: {integrity: sha512-yEFYrVhod+hdNyx7g5Bnkkb0G6si8HJurOoOEgC8B/O0uXLHlaey/65KRv6cuWBNhBgHKAROVpc7QyYqE5gFng==}
     engines: {node: '>=20'}
+
+  tanstack-meta@0.6.1:
+    resolution: {integrity: sha512-8i2nz4frJSpcVnIPv0D/0tmnBlCL7XVaNThb01PrTmYlfxRvT/ZLzdM4XJKhaxQbhW4CUOvDgl1VIfMenJXM0w==}
 
   tar-stream@3.3.0:
     resolution: {integrity: sha512-rQZZfW2Q4YDCFJyP8KFDG+gfMzcOHaMYq0gb9jzH2gsK0P5qXVpu+UoKE1qaZcs3/R6QVkJr2228nlZoM1V5PA==}
@@ -12289,6 +12295,8 @@ snapshots:
   svg-parser@2.1.0: {}
 
   tagged-tag@1.0.0: {}
+
+  tanstack-meta@0.6.1: {}
 
   tar-stream@3.3.0(bare-buffer@3.7.3):
     dependencies:

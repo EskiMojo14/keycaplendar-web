@@ -5,6 +5,7 @@ import * as v from "valibot";
 import { Button } from "#/shared/components/buttons/button";
 import { EmptyState } from "#/shared/components/empty-state";
 import { MdSymbol } from "#/shared/components/symbol";
+import { pageMetadata } from "#/shared/lib/metadata";
 import { showSnackbar } from "#/shared/lib/snackbar";
 import { createClient } from "#/shared/lib/supabase";
 import { useAppDispatch } from "#/shared/store/hooks";
@@ -17,6 +18,7 @@ const searchSchema = v.object({
 
 export const Route = createFileRoute("/sign-in")({
   validateSearch: (search) => v.parse(searchSchema, search),
+  head: () => pageMetadata({ ...copy.signInMetadata, noIndex: true }),
   staticData: { appBar: { title: copy.signIn.title } },
   component: SignIn,
 });

@@ -3,6 +3,7 @@ import * as v from "valibot";
 
 import { MdSymbol } from "#/shared/components/symbol/index.tsx";
 import { InternalLinkTab, TabNav, TabPanels } from "#/shared/components/tabs/index.tsx";
+import { pageMetadata } from "#/shared/lib/metadata";
 import { parseParams } from "#/utils/route";
 
 import { tabsSchema } from "./-constants";
@@ -11,12 +12,14 @@ import * as copy from "./-copy";
 const paramsSchema = v.object({
   tab: tabsSchema,
 });
+const parseMySetsParams = parseParams(paramsSchema);
 const panelId = "my-sets-tab-content";
 
 export const Route = createFileRoute("/_signed-in/my-sets/$tab")({
   params: {
-    parse: parseParams(paramsSchema),
+    parse: (params) => parseMySetsParams(params),
   },
+  head: ({ params: { tab } }) => pageMetadata({ ...copy.metadata[tab], noIndex: true }),
   staticData: {
     appBar: { title: copy.title, tabs: <MySetsTabs /> },
   },

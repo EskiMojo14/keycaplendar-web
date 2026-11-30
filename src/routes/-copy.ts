@@ -1,4 +1,5 @@
-export const pageTitle = "Keycaplendar";
+export const pageDescription =
+  "Explore keycap group buys, interest checks, release timelines, and statistics with Keycaplendar.";
 
 export const fallback = {
   errorTitle: "Something went wrong",
@@ -27,4 +28,9 @@ export const signIn = {
   description: "Sign in or create an account to see your sets.",
   error: "Sign-in failed. Please try again.",
   github: "Sign in with GitHub",
+} as const;
+
+export const signInMetadata = {
+  title: signIn.title,
+  description: "Sign in to Keycaplendar to manage your favorite, bought, and hidden keycap sets.",
 } as const;

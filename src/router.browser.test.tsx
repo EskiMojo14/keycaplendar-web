@@ -1,6 +1,7 @@
 import {
   createMemoryHistory,
   getRouteApi,
+  HeadContent,
   Link,
   RouterProvider,
   useLocation,
@@ -103,6 +104,82 @@ function createNavigationRouter(showHeading = true, tabs = false) {
   });
   return router;
 }
+
+function MetadataTestLayout({ children }: PropsWithChildren) {
+  return (
+    <>
+      <HeadContent />
+      {children}
+    </>
+  );
+}
+
+test("page and social metadata update on navigation without duplicate tags", async () => {
+  const router = createNavigationRouter();
+  router.update({ ...router.options, InnerWrap: MetadataTestLayout, defaultViewTransition: false });
+  await page.render(<RouterProvider router={router} />);
+  await expect.poll(() => document.title).toBe("Keycap Calendar | Keycaplendar");
+
+  await router.navigate({ to: "/statistics/$tab", params: { tab: "vendors" } });
+  await expect.poll(() => document.title).toBe("Keycap Vendor Statistics | Keycaplendar");
+  expect(document.head.querySelectorAll('meta[name="description"]')).toHaveLength(1);
+  expect(document.head.querySelector('meta[name="description"]')?.getAttribute("content")).toBe(
+    "Explore keycap group buy statistics by vendor.",
+  );
+  expect(document.head.querySelectorAll('meta[property="og:title"]')).toHaveLength(1);
+  expect(document.head.querySelector('meta[property="og:title"]')?.getAttribute("content")).toBe(
+    document.title,
+  );
+  expect(document.head.querySelector('meta[name="twitter:title"]')?.getAttribute("content")).toBe(
+    document.title,
+  );
+
+  await router.navigate({ to: "/{-$tab}", params: { tab: "calendar" } });
+  await expect.poll(() => document.title).toBe("Keycap Calendar | Keycaplendar");
+  expect(document.head.querySelector('meta[name="description"]')?.getAttribute("content")).toBe(
+    "Explore the keycap calendar for upcoming group buys and release dates.",
+  );
+});
+
+test("sign-in metadata is not indexable and public navigation restores indexing", async () => {
+  const router = createNavigationRouter();
+  router.update({ ...router.options, InnerWrap: MetadataTestLayout, defaultViewTransition: false });
+  await page.render(<RouterProvider router={router} />);
+  await router.navigate({ to: "/sign-in", search: { error: "callback" } });
+  await expect.poll(() => document.title).toBe("Sign in | Keycaplendar");
+  expect(document.head.querySelector('meta[name="robots"]')?.getAttribute("content")).toBe(
+    "noindex, follow",
+  );
+  await router.navigate({ to: "/{-$tab}", params: { tab: "live" } });
+  await expect.poll(() => document.title).toBe("Live Keycap Group Buys | Keycaplendar");
+  expect(document.head.querySelectorAll('meta[name="robots"]')).toHaveLength(1);
+  expect(document.head.querySelector('meta[name="robots"]')?.getAttribute("content")).toBe(
+    "index, follow",
+  );
+});
+
+test("personal set views use tab-specific metadata without exposing account data", async () => {
+  const router = createNavigationRouter();
+  const signedIn = router.routesById["/_signed-in"];
+  const beforeLoad = signedIn.options.beforeLoad;
+  // The browser test server does not host the signed-in guard's server function.
+  signedIn.options.beforeLoad = async () => undefined;
+  onTestFinished(() => {
+    signedIn.options.beforeLoad = beforeLoad;
+  });
+  router.update({ ...router.options, InnerWrap: MetadataTestLayout, defaultViewTransition: false });
+  await page.render(<RouterProvider router={router} />);
+  await router.navigate({ to: "/my-sets/$tab", params: { tab: "favorites" } });
+  await expect.poll(() => document.title).toBe("Favorite Keycap Sets | Keycaplendar");
+  expect(document.head.querySelector('meta[name="robots"]')?.getAttribute("content")).toBe(
+    "noindex, follow",
+  );
+  await router.navigate({ to: "/my-sets/$tab", params: { tab: "hidden" } });
+  await expect.poll(() => document.title).toBe("Hidden Keycap Sets | Keycaplendar");
+  expect(document.head.querySelector('meta[name="description"]')?.getAttribute("content")).toBe(
+    "View and manage the keycap sets you have hidden on Keycaplendar.",
+  );
+});
 
 async function finishViewTransition(
   startViewTransition: MockInstance<Document["startViewTransition"]>,
