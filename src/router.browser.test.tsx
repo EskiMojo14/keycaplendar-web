@@ -150,6 +150,8 @@ describe("root color-scheme metadata", () => {
     });
 
     await page.render(<RouterProvider router={router} />);
+    // The initial route commit can complete after the render helper returns.
+    await expect.element(page.getByText("calendar", { exact: true })).toBeVisible();
     const { head } = document;
     const selector = 'meta[name="color-scheme"]';
     const colorScheme = () => head.querySelector(selector)?.getAttribute("content");
