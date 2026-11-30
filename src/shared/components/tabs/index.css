@@ -202,7 +202,8 @@
               var(--md-sys-motion-spring-fast-effects),
             background-color var(--md-sys-motion-spring-fast-effects-duration)
               var(--md-sys-motion-spring-fast-effects),
-            --tabs-selection-progress var(--md-sys-motion-spring-default-spatial-duration)
+            --tabs-selection-progress
+              var(--tabs-icon-duration, var(--md-sys-motion-spring-default-spatial-duration))
               var(--tabs-icon-easing, var(--md-sys-motion-spring-default-spatial));
         }
       }
@@ -457,6 +458,49 @@
       offset-path: path("M3 16 L10 9 L15 14 L21 8");
       offset-distance: calc(clamp(0, var(--tabs-selection-progress), 1) * 100%);
       opacity: clamp(0, sin(var(--tabs-selection-progress) * 180deg) * 4, 1);
+    }
+  }
+}
+
+.tabs__tab[data-icon-motion="archive"] {
+  --tabs-icon-duration: 800ms;
+  --tabs-icon-easing: ease-in-out;
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tabs__icon {
+      position: relative;
+    }
+
+    /*
+     * Material Symbols Sharp all_inclusive at optical size 24: loops of radius 4.5px
+     * centered at 5.5px and 18.5px. The trip starts and ends on the broken strand,
+     * which stops 3.02px from the crossing, so the dot is clipped there to pass
+     * behind the continuous strand without filling its clearance.
+     */
+    .tabs__icon::after {
+      --tabs-infinity-length: 60.8px;
+      --tabs-infinity-travelled: calc(
+        clamp(0, var(--tabs-selection-progress), 1) * var(--tabs-infinity-length)
+      );
+      --tabs-infinity-remaining: calc(var(--tabs-infinity-length) - var(--tabs-infinity-travelled));
+
+      position: absolute;
+      inset: 0 auto auto 0;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      corner-shape: round;
+      background: currentColor;
+      content: "";
+      offset-path: path(
+        "M12 12 L8.615 8.753 A4.5 4.5 0 1 0 8.615 15.247 L15.385 8.753 A4.5 4.5 0 1 1 15.385 15.247 L12 12"
+      );
+      offset-distance: var(--tabs-infinity-travelled);
+      /* offset-rotate aligns the inline axis with travel, so the cut stays across the strand. */
+      clip-path: inset(
+        0 clamp(0px, 5.02px - var(--tabs-infinity-remaining), 4px) 0
+          clamp(0px, 5.02px - var(--tabs-infinity-travelled), 4px)
+      );
     }
   }
 }
