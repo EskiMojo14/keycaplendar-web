@@ -12,6 +12,7 @@ import { makeStore } from "#/shared/store";
 import { useAppDispatch } from "#/shared/store/hooks";
 import preview from "#storybook/preview";
 
+import { BarChartNavigationIcon, ExploreNavigationIcon, MySetsNavigationIcon } from "./icons";
 import {
   ExternalLinkNavigationItem,
   NavigationRail,
@@ -23,9 +24,9 @@ import "./stories.css";
 
 const destinations = [
   { id: "calendar", label: "Calendar", icon: <MdSymbol>calendar_month</MdSymbol> },
-  { id: "explore", label: "Explore", icon: <MdSymbol>search</MdSymbol> },
-  { id: "saved", label: "Saved", icon: <MdSymbol>bookmarks</MdSymbol> },
-  { id: "updates", label: "Updates", icon: <MdSymbol>notifications</MdSymbol> },
+  { id: "explore", label: "Explore", icon: <ExploreNavigationIcon /> },
+  { id: "my-sets", label: "My Sets", icon: <MySetsNavigationIcon /> },
+  { id: "statistics", label: "Statistics", icon: <BarChartNavigationIcon /> },
   { id: "settings", label: "Settings", icon: <MdSymbol>settings</MdSymbol> },
 ];
 

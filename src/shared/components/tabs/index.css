@@ -1,3 +1,9 @@
+@property --tabs-selection-progress {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 .tabs {
   --tabs-indicator-size: 3px;
   --tabs-indicator-radius: var(--md-sys-shape-full) var(--md-sys-shape-full) 0 0;
@@ -186,6 +192,20 @@
       > .tabs__content {
         anchor-name: var(--tabs-active-label);
       }
+
+      &[data-icon-motion] {
+        --tabs-selection-progress: 1;
+
+        @media (prefers-reduced-motion: no-preference) {
+          transition:
+            color var(--md-sys-motion-spring-fast-effects-duration)
+              var(--md-sys-motion-spring-fast-effects),
+            background-color var(--md-sys-motion-spring-fast-effects-duration)
+              var(--md-sys-motion-spring-fast-effects),
+            --tabs-selection-progress var(--md-sys-motion-spring-default-spatial-duration)
+              var(--tabs-icon-easing, var(--md-sys-motion-spring-default-spatial));
+        }
+      }
     }
 
     &:not(:disabled, [aria-disabled="true"]) {
@@ -372,6 +392,72 @@
   &__route-panel {
     flex: 1 0 auto;
     min-inline-size: 0;
+  }
+}
+
+.tabs__tab[data-icon-motion] .tabs__icon > .md-symbol {
+  translate: 0 0;
+  rotate: 0deg;
+  scale: 1;
+}
+
+.tabs__tab[data-icon-motion="favorites"] .tabs__icon > .md-symbol {
+  scale: calc(1 + sin(var(--tabs-selection-progress) * 180deg) * 0.18);
+}
+
+.tabs__tab[data-icon-motion="shipped"] .tabs__icon > .md-symbol {
+  translate: calc(sin(var(--tabs-selection-progress) * 180deg) * 2px) 0;
+  rotate: calc(sin(var(--tabs-selection-progress) * 180deg) * -2deg);
+}
+
+.tabs__tab[data-icon-motion="previous"] .tabs__icon {
+  position: relative;
+
+  > :last-child {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Isolate the hands of the 24px history glyph without redrawing its graded outline. */
+    --tabs-clock-hands: linear-gradient(black, black) 10.25px 6.75px / 6.25px 9.75px no-repeat;
+
+    > :first-child {
+      mask: var(--tabs-clock-hands), linear-gradient(black, black);
+      mask-composite: exclude;
+    }
+
+    > .md-symbol:last-child {
+      position: absolute;
+      inset: 0;
+      display: block;
+      mask: var(--tabs-clock-hands);
+      rotate: calc(-36deg * sin(var(--tabs-selection-progress) * 180deg));
+    }
+  }
+}
+
+.tabs__tab[data-icon-motion="timeline"] {
+  --tabs-icon-easing: ease-in-out;
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tabs__icon {
+      position: relative;
+    }
+
+    .tabs__icon::after {
+      position: absolute;
+      inset: 0 auto auto 0;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      corner-shape: round;
+      background: currentColor;
+      content: "";
+      /* Node centers of Material Symbols Sharp timeline at optical size 24. */
+      offset-path: path("M3 16 L10 9 L15 14 L21 8");
+      offset-distance: calc(clamp(0, var(--tabs-selection-progress), 1) * 100%);
+      opacity: clamp(0, sin(var(--tabs-selection-progress) * 180deg) * 4, 1);
+    }
   }
 }
 

@@ -1,3 +1,10 @@
+/* Selection progress for current-destination icon motion, from 0 to 1. */
+@property --navigation-rail-selection {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 .navigation-rail-layout {
   --navigation-rail-inline-size: 96px;
 
@@ -163,7 +170,18 @@
       var(--md-sys-motion-spring-fast-effects);
 
     &[aria-current="page"] {
+      /*
+       * Transitioning only into the current state plays icon motion on selection,
+       * but not on initial render or when another destination is selected.
+       */
+      --navigation-rail-selection: 1;
+
       color: var(--md-sys-color-secondary);
+      transition:
+        color var(--md-sys-motion-spring-fast-effects-duration)
+          var(--md-sys-motion-spring-fast-effects),
+        --navigation-rail-selection var(--md-sys-motion-spring-slow-spatial-duration)
+          var(--md-sys-motion-spring-slow-spatial);
 
       .navigation-rail__icon {
         --icon-fill: 1;
@@ -288,6 +306,53 @@
 
   &__label {
     max-inline-size: 100%;
+  }
+}
+
+/* Each motion returns to rest at both 0 and 1, so selection never leaves icons displaced. */
+.navigation-icon {
+  --navigation-icon-swing: sin(var(--navigation-rail-selection) * 180deg);
+  --navigation-icon-bounce: sin(var(--navigation-rail-selection) * 360deg);
+  --navigation-icon-bounce-fast: sin(var(--navigation-rail-selection) * 540deg);
+
+  translate: 0 0;
+  rotate: 0deg;
+  scale: 1;
+
+  &--explore {
+    rotate: calc(var(--navigation-icon-swing) * 45deg);
+  }
+
+  &--my-sets {
+    transform-origin: center top;
+    scale: 1 calc(1 + var(--navigation-icon-swing) * 0.24);
+  }
+
+  &--bar-chart {
+    flex: none;
+    inline-size: calc(var(--icon-size, 24) * 1px);
+    block-size: calc(var(--icon-size, 24) * 1px);
+    overflow: visible;
+    fill: currentColor;
+    scale: calc(1 + clamp(-25, calc(var(--md-sys-color-foreground-is-light, 0) * -25), 200) * 0.001)
+      1;
+  }
+
+  &__bar {
+    transform-box: fill-box;
+    transform-origin: bottom;
+
+    &--start {
+      scale: 1 calc(1 + var(--navigation-icon-bounce) * 0.3);
+    }
+
+    &--middle {
+      scale: 1 calc(1 - var(--navigation-icon-bounce) * 0.25);
+    }
+
+    &--end {
+      scale: 1 calc(1 + var(--navigation-icon-bounce-fast) * 0.45);
+    }
   }
 }
 

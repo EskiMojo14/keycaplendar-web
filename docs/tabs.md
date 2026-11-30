@@ -184,6 +184,11 @@ Styles load through the shared head-linked stylesheet. Typography always pairs
 title-small with its tracking token. Shared density offsets preserve at least
 48px interaction targets. The existing ripple supplies press feedback; effects
 and moving horizontal indicators use spring tokens only when motion is allowed.
+When a route tab becomes current, the Favorites star pops, the Shipped truck
+rolls forward, and the Previous clock hands tick backward and settle inside
+the stationary arrow. Explore's Timeline and Statistics' Timelines use the
+same pulse along the line between nodes. Reduced motion skips these movements
+and keeps the normal selected icons and underline.
 Indicators use borders so selection remains visible in forced-colors mode.
 Without CSS anchors, a static tab underline remains; browsers without anchor
 interpolation move the anchored underline immediately.

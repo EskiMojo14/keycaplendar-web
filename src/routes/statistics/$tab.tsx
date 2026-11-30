@@ -8,7 +8,7 @@ import { pageMetadata } from "#/shared/lib/metadata";
 import { wait } from "#/utils/index.ts";
 import { parseParams } from "#/utils/route";
 
-import { tabsSchema } from "./-constants";
+import { tabsSchema, type Tab } from "./-constants";
 import * as copy from "./-copy";
 
 const paramsSchema = v.object({
@@ -16,6 +16,7 @@ const paramsSchema = v.object({
 });
 const parseStatisticsParams = parseParams(paramsSchema);
 const panelId = "statistics-tab-content";
+const iconMotion: Partial<Record<Tab, string>> = { shipped: "shipped", timelines: "timeline" };
 
 const promiseCache = new Map<string, Promise<void>>();
 
@@ -42,6 +43,7 @@ function StatisticsTabs() {
           key={option}
           to="/statistics/$tab"
           params={{ tab: option }}
+          data-icon-motion={iconMotion[option]}
           icon={<MdSymbol>{copy.tabs.tab[option].icon}</MdSymbol>}
         >
           {copy.tabs.tab[option].label}

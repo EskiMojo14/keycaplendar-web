@@ -56,7 +56,13 @@ function ExploreTabs() {
             tab: option === "calendar" && currTab === undefined ? undefined : option,
           })}
           data-tabs-alias={option === "calendar" ? "/" : undefined}
-          icon={<MdSymbol>{copy.tabs.tab[option].icon}</MdSymbol>}
+          data-icon-motion={option === "previous" || option === "timeline" ? option : undefined}
+          icon={
+            <>
+              <MdSymbol>{copy.tabs.tab[option].icon}</MdSymbol>
+              {option === "previous" && <MdSymbol>history</MdSymbol>}
+            </>
+          }
         >
           {copy.tabs.tab[option].label}
         </InternalLinkTab>

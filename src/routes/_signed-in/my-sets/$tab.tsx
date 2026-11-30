@@ -36,6 +36,7 @@ function MySetsTabs() {
           key={option}
           to="/my-sets/$tab"
           params={{ tab: option }}
+          data-icon-motion={option === "favorites" ? "favorites" : undefined}
           icon={<MdSymbol>{copy.tabs.tab[option].icon}</MdSymbol>}
         >
           {copy.tabs.tab[option].label}

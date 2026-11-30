@@ -28,6 +28,11 @@ import {
   NavigationRailLayout,
 } from "#/shared/components/navigation-rail";
 import {
+  BarChartNavigationIcon,
+  ExploreNavigationIcon,
+  MySetsNavigationIcon,
+} from "#/shared/components/navigation-rail/icons";
+import {
   useTheme,
   useContrast,
   useDensity,
@@ -423,7 +428,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
       navigation={
         <NavigationRail fab={fab}>
           <InternalLinkNavigationItem
-            icon={<MdSymbol>explore</MdSymbol>}
+            icon={<ExploreNavigationIcon />}
             to="/{-$tab}"
             params={({ tab }) => ({ tab: defaultTab(optionalExploreTab, tab, undefined) })}
           >
@@ -431,7 +436,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
           </InternalLinkNavigationItem>
           {account && (
             <InternalLinkNavigationItem
-              icon={<MdSymbol>bookmark</MdSymbol>}
+              icon={<MySetsNavigationIcon />}
               to="/my-sets/$tab"
               params={({ tab }) => ({
                 tab: defaultTab(mySetsTabsSchema, tab, mySetsTabsSchema.options[0]),
@@ -441,7 +446,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
             </InternalLinkNavigationItem>
           )}
           <InternalLinkNavigationItem
-            icon={<MdSymbol>bar_chart</MdSymbol>}
+            icon={<BarChartNavigationIcon />}
             to="/statistics/$tab"
             params={({ tab }) => ({
               tab: defaultTab(statisticsTabsSchema, tab, statisticsTabsSchema.options[0]),
