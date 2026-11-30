@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { ChangeEvent, ComponentPropsWithRef } from "react";
+import type { ChangeEvent, ComponentPropsWithRef, ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { TextField } from "#/shared/components/text-field";
@@ -46,8 +46,10 @@ export interface ColorPickerProps extends Omit<
   ComponentPropsWithRef<"fieldset">,
   "children" | "defaultValue" | "name" | "onChange"
 > {
-  /** Visible group label. */
+  /** Group label, shown as a legend unless hidden. */
   label: string;
+  hideLabel?: boolean;
+  hexTrailingIcon?: ReactNode;
   /** Any `#rgb` or `#rrggbb` color. */
   value: string;
   /** Receives a lowercase `#rrggbb` color. */
@@ -65,6 +67,8 @@ function stateFromHex(hex: string): PickerState {
 export function ColorPicker({
   className,
   label,
+  hideLabel,
+  hexTrailingIcon,
   name,
   onValueChange,
   value,
@@ -120,8 +124,12 @@ export function ColorPicker({
   const clearDraft = () => setDraft(null);
 
   return (
-    <fieldset {...pickerBem({ extra: className ?? "" })} {...fieldsetProps}>
-      <legend {...pickerBem({ element: "label" })}>{label}</legend>
+    <fieldset
+      {...pickerBem({ extra: className ?? "" })}
+      aria-label={hideLabel ? label : undefined}
+      {...fieldsetProps}
+    >
+      {!hideLabel && <legend {...pickerBem({ element: "label" })}>{label}</legend>}
       <TextField
         {...pickerBem({ element: "field", modifier: "hex" })}
         label={copy.hex}
@@ -132,6 +140,7 @@ export function ColorPicker({
         autoComplete="off"
         spellCheck={false}
         maxLength={7}
+        trailingIcon={hexTrailingIcon}
         leadingIcon={<span {...pickerBem({ element: "swatch" })} style={{ background: hex }} />}
       />
       {channels.map((channel) => {

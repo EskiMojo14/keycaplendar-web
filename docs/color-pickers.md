@@ -15,7 +15,10 @@ import { ColorPicker } from "#/shared/components/color-picker";
 - `value` accepts `#rgb` or `#rrggbb`; `onValueChange` receives lowercase
   `#rrggbb`. The picker is controlled. If the parent doesn't apply a change, the
   picker returns to `value`.
-- `label` is the visible `legend` of a native `fieldset`. `disabled` and other
+- `label` names the native `fieldset`. By default it is a visible `legend`;
+  use `hideLabel` when a surrounding title already provides the visual label.
+  `hexTrailingIcon` accepts an icon or a labelled icon button in the hex field.
+  `disabled` and other
   fieldset props apply to the whole group. `name` submits the hex field with a form.
 
 ## Behavior

@@ -332,6 +332,7 @@ export function Dialog({
 export interface DialogContentProps {
   title: ReactNode;
   description?: ReactNode;
+  headerContent?: ReactNode;
   children: ReactNode;
   heroIcon?: ReactNode;
   fullBleed?: boolean;
@@ -342,6 +343,7 @@ export interface DialogContentProps {
 export function DialogContent({
   title,
   description,
+  headerContent,
   children,
   heroIcon,
   fullBleed = false,
@@ -415,6 +417,7 @@ export function DialogContent({
             {description}
           </div>
         )}
+        {headerContent}
       </header>
       <div
         {...dialogBem({

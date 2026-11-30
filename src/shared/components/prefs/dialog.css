@@ -1,4 +1,8 @@
 .preferences-dialog {
+  &__tabs {
+    max-block-size: inherit;
+  }
+
   &__pickers {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -9,7 +13,6 @@
   &__seed {
     display: grid;
     justify-items: center;
-    gap: 1rem;
     padding-block: 1rem 0.25rem;
   }
 

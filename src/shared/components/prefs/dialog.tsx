@@ -102,19 +102,23 @@ function SeedColorEditor() {
     <div {...preferencesBem({ element: "seed" })}>
       <ColorPicker
         label={copy.seedColor}
+        hideLabel
         value={selected}
         onValueChange={(hex) => save.maybeExecute(hex)}
+        hexTrailingIcon={
+          <IconButton
+            color="standard"
+            aria-label={copy.restorePalette}
+            title={copy.restorePalette}
+            icon={<MdSymbol>restore</MdSymbol>}
+            disabled={isDefault}
+            onClick={() => {
+              save.cancel();
+              setSeedColor(null);
+            }}
+          />
+        }
       />
-      <Button
-        color="text"
-        disabled={isDefault}
-        onClick={() => {
-          save.cancel();
-          setSeedColor(null);
-        }}
-      >
-        {copy.restorePalette}
-      </Button>
     </div>
   );
 }
@@ -132,20 +136,22 @@ function PreferencesDialog({ open, onClose }: PreferencesDialogProps) {
   return (
     <Dialog open={open} onClose={onClose} variant="standard">
       {({ close }) => (
-        <DialogContent
-          title={copy.title}
-          description={copy.description}
-          actions={
-            <Button color="text" onClick={() => close()}>
-              {copy.done}
-            </Button>
-          }
-        >
-          <Tabs defaultValue="general">
-            <TabList aria-label={copy.title}>
-              <Tab value="general">{copy.general}</Tab>
-              <Tab value="seed">{copy.seedColor}</Tab>
-            </TabList>
+        <Tabs defaultValue="general" {...preferencesBem({ element: "tabs" })}>
+          <DialogContent
+            title={copy.title}
+            description={copy.description}
+            headerContent={
+              <TabList aria-label={copy.title}>
+                <Tab value="general">{copy.general}</Tab>
+                <Tab value="seed">{copy.seedColor}</Tab>
+              </TabList>
+            }
+            actions={
+              <Button color="text" onClick={() => close()}>
+                {copy.done}
+              </Button>
+            }
+          >
             <TabPanels>
               <TabPanel value="general" tabIndex={-1}>
                 <div {...preferencesBem({ element: "pickers" })}>
@@ -173,8 +179,8 @@ function PreferencesDialog({ open, onClose }: PreferencesDialogProps) {
                 {open && <SeedColorEditor />}
               </TabPanel>
             </TabPanels>
-          </Tabs>
-        </DialogContent>
+          </DialogContent>
+        </Tabs>
       )}
     </Dialog>
   );

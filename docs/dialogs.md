@@ -54,6 +54,9 @@ a visible title with `DialogContent` or an explicit
 `aria-label`. When preventing a close request, show why the dialog remains
 open and associate that message with the relevant control.
 
+Use `headerContent` for controls such as tabs that should stay visible below
+the description while the body scrolls.
+
 Set `fullBleed` on `DialogContent` for edge-to-edge content. Its slot remains
 scrollable and has no component padding; add insets inside the content itself
 when needed. The content slot scrolls when its contents exceed the available
