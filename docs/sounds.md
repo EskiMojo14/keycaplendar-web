@@ -36,16 +36,16 @@ created outside a user gesture starts suspended; it is resumed on each play.
 Sounds follow the [haptic interactions](haptics.md#where-haptics-apply), plus
 snackbar notifications.
 
-| Interaction                                                         | Effect                     |
-| ------------------------------------------------------------------- | -------------------------- |
-| Selecting a `Button`, `IconButton`, `FilterChip` or `Switch`        | `toggleOn`                 |
-| Deselecting a `Button`, `IconButton`, `FilterChip` or `Switch`      | `toggleOff`                |
-| Adding an autocomplete option                                       | `toggleOn`                 |
-| Removing a multiple-autocomplete option                             | `toggleOff`                |
-| Changing the selected local `Tab`                                   | `navigate`                 |
-| Following a link tab or filter-chip link to a different destination | `navigate`                 |
-| Removing a chip                                                     | `remove`                   |
-| Showing a snackbar message                                          | `notify`, once per message |
+| Interaction                                                         | Effect                                                       |
+| ------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Selecting a `Button`, `IconButton`, `FilterChip` or `Switch`        | `toggleOn`                                                   |
+| Deselecting a `Button`, `IconButton`, `FilterChip` or `Switch`      | `toggleOff`                                                  |
+| Adding an autocomplete option                                       | `toggleOn`                                                   |
+| Removing a multiple-autocomplete option                             | `toggleOff`                                                  |
+| Changing the selected local `Tab`                                   | `navigate`                                                   |
+| Following a link tab or filter-chip link to a different destination | `navigate`                                                   |
+| Removing a chip                                                     | `remove`                                                     |
+| Showing a snackbar message                                          | `notify`, or `error` with `sound: "error"`, once per message |
 
 Ordinary action buttons, links, menu items, and continuous controls stay silent.
 

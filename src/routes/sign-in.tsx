@@ -42,6 +42,7 @@ function SignIn() {
         showSnackbar({
           message: copy.signIn.error,
           duration: null,
+          sound: "error",
         }),
       );
     },

@@ -39,6 +39,19 @@ function SnackbarDemo() {
         }
       >
         Show long message
+      </Button>{" "}
+      <Button
+        onClick={() =>
+          dispatch(
+            showSnackbar({
+              message: "Couldn't save changes.",
+              showCloseButton: true,
+              sound: "error",
+            }),
+          )
+        }
+      >
+        Show error
       </Button>
       <SnackbarHost />
     </>
@@ -63,7 +76,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "Queued MD3 snackbars show short, noncritical updates. Action messages remain until dismissed; timed messages pause while focused, hovered, hidden, or blocked by a modal dialog.",
+          "Queued MD3 snackbars show short, noncritical updates and play a notification or error sound when shown. Action messages remain until dismissed; timed messages pause while focused, hovered, hidden, or blocked by a modal dialog.",
       },
     },
   },

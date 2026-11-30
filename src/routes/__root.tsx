@@ -330,6 +330,7 @@ function AccountAction({ account }: { account: Account | null }) {
         showSnackbar({
           message: copy.account.signOutError,
           duration: null,
+          sound: "error",
         }),
       );
     },

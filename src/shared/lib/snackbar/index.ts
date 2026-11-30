@@ -22,16 +22,21 @@ type SnackbarSerialize =
       action?: never;
     };
 
+export type SnackbarSound = "notification" | "error";
+
 export interface SnackbarOptions {
   message: string;
   duration?: number | null;
   showCloseButton?: boolean;
+  /** Sound played when the message is first shown. Defaults to `"notification"`. */
+  sound?: SnackbarSound;
 }
 
 export interface SnackbarMessage extends SnackbarOptions {
   id: string;
   duration: number | null;
   showCloseButton: boolean;
+  sound: SnackbarSound;
   action?: SnackbarAction;
   serialize: boolean;
 }
@@ -119,6 +124,7 @@ export const showSnackbar =
       message: input.message,
       duration,
       showCloseButton: duration === null || input.showCloseButton === true,
+      sound: input.sound ?? "notification",
       action: input.action ? { label: input.action.label } : undefined,
       serialize: input.serialize === true,
     };
