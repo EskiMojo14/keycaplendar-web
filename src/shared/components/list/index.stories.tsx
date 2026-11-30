@@ -1,0 +1,176 @@
+import { useState } from "react";
+import { fn } from "storybook/test";
+
+import { IconButton } from "#/shared/components/buttons/icon-button";
+import { Switch } from "#/shared/components/switch";
+import { MdSymbol } from "#/shared/components/symbol";
+import preview from "#storybook/preview";
+
+import {
+  ExternalLinkListItemAction,
+  InternalLinkListItemAction,
+  List,
+  ListItem,
+  ListItemAction,
+  SelectableListItem,
+} from "./index";
+
+const meta = preview.meta({
+  title: "Components/List",
+  component: List,
+  args: { variant: "segmented" },
+  argTypes: {
+    children: { table: { disable: true } },
+    selectionMode: { table: { disable: true } },
+    keyboardNavigation: { table: { disable: true } },
+    variant: { control: "select", options: ["standard", "segmented"] },
+  },
+  render: ({ variant }) => (
+    <List
+      variant={variant}
+      aria-label="Contacts"
+      style={{
+        width: "min(400px, 90vw)",
+        background: "var(--md-sys-color-surface-container-low)",
+        padding: 8,
+      }}
+    >
+      <ListItem leading={<MdSymbol>person</MdSymbol>} supporting="Product designer">
+        Ali Connors
+      </ListItem>
+      <ListItem leading={<MdSymbol>person</MdSymbol>} overline="Team lead" supporting="Engineering">
+        Sandra Adams
+      </ListItem>
+      <ListItem leading={<MdSymbol>group</MdSymbol>} trailing="12">
+        All contacts
+      </ListItem>
+    </List>
+  ),
+});
+
+export const Static = meta.story({});
+
+export const Actions = meta.story({
+  render: ({ variant }) => (
+    <List
+      variant={variant}
+      keyboardNavigation
+      aria-label="Settings"
+      style={{
+        width: "min(400px, 90vw)",
+        background: "var(--md-sys-color-surface-container-low)",
+        padding: 8,
+      }}
+    >
+      <ListItem
+        leading={<MdSymbol>wifi</MdSymbol>}
+        supporting="Home network"
+        trailing={
+          <IconButton aria-label="Wi-Fi details" onClick={fn()} icon={<MdSymbol>info</MdSymbol>} />
+        }
+      >
+        <ListItemAction onClick={fn()}>Wi-Fi</ListItemAction>
+      </ListItem>
+      <ListItem
+        leading={<MdSymbol>bluetooth</MdSymbol>}
+        trailing={<Switch aria-label="Bluetooth" />}
+      >
+        Bluetooth
+      </ListItem>
+      <ListItem leading={<MdSymbol>battery_full</MdSymbol>} supporting="82%">
+        <ListItemAction disabled>Battery</ListItemAction>
+      </ListItem>
+    </List>
+  ),
+});
+
+export const Links = meta.story({
+  render: ({ variant }) => (
+    <List
+      variant={variant}
+      keyboardNavigation
+      aria-label="Resources"
+      style={{
+        width: "min(400px, 90vw)",
+        background: "var(--md-sys-color-surface-container-low)",
+        padding: 8,
+      }}
+    >
+      <ListItem leading={<MdSymbol>calendar_month</MdSymbol>} supporting="Browse events">
+        <InternalLinkListItemAction to="/{-$tab}">Calendar</InternalLinkListItemAction>
+      </ListItem>
+      <ListItem leading={<MdSymbol>open_in_new</MdSymbol>} supporting="Official component guidance">
+        <ExternalLinkListItemAction href="https://m3.material.io/components/lists/specs">
+          Material Design lists
+        </ExternalLinkListItemAction>
+      </ListItem>
+      <ListItem supporting="Unavailable">
+        <ExternalLinkListItemAction href="https://example.com" disabled>
+          Archived resource
+        </ExternalLinkListItemAction>
+      </ListItem>
+    </List>
+  ),
+});
+
+function SelectionExample({
+  variant,
+  mode,
+}: {
+  variant: "standard" | "segmented";
+  mode: "single" | "multiple";
+}) {
+  const [selected, setSelected] = useState<Array<string>>(["dog"]);
+  function changeSelection(value: string, next: boolean) {
+    setSelected((previous) =>
+      mode === "single"
+        ? [value]
+        : next
+          ? [...previous, value]
+          : previous.filter((key) => key !== value),
+    );
+  }
+  return (
+    <List
+      variant={variant}
+      selectionMode={mode}
+      aria-label="Pets"
+      style={{
+        width: "min(400px, 90vw)",
+        background: "var(--md-sys-color-surface-container-low)",
+        padding: 8,
+      }}
+    >
+      <SelectableListItem
+        selected={selected.includes("cat")}
+        onSelectedChange={(next) => changeSelection("cat", next)}
+        leading={<MdSymbol>pets</MdSymbol>}
+      >
+        Cat
+      </SelectableListItem>
+      <SelectableListItem
+        selected={selected.includes("dog")}
+        onSelectedChange={(next) => changeSelection("dog", next)}
+        supporting="Friendly"
+        leading={<MdSymbol>pets</MdSymbol>}
+      >
+        Dog
+      </SelectableListItem>
+      <SelectableListItem
+        selected={selected.includes("rabbit")}
+        onSelectedChange={(next) => changeSelection("rabbit", next)}
+        disabled
+      >
+        Rabbit
+      </SelectableListItem>
+    </List>
+  );
+}
+
+export const SingleSelection = meta.story({
+  render: ({ variant }) => <SelectionExample variant={variant ?? "standard"} mode="single" />,
+});
+
+export const MultipleSelection = meta.story({
+  render: ({ variant }) => <SelectionExample variant={variant ?? "standard"} mode="multiple" />,
+});

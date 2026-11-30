@@ -1,0 +1,250 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &--segmented {
+    gap: 2px;
+
+    > .list-item:first-child {
+      border-start-start-radius: var(--md-sys-shape-large);
+      border-start-end-radius: var(--md-sys-shape-large);
+    }
+
+    > .list-item:last-child {
+      border-end-start-radius: var(--md-sys-shape-large);
+      border-end-end-radius: var(--md-sys-shape-large);
+    }
+
+    > .list-item[aria-selected="true"] {
+      border-radius: var(--md-sys-shape-large);
+    }
+  }
+}
+
+.list-item {
+  --list-item-content-color: var(--md-sys-color-on-surface);
+  --list-item-secondary-color: var(--md-sys-color-on-surface-variant);
+  --list-item-state-opacity: 0;
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-inline-size: 0;
+  min-block-size: max(48px, calc(56px + var(--md-density-px)));
+  padding-block: max(0px, calc(10px + var(--md-density-px) / 2));
+  padding-inline: 16px;
+  border-radius: var(--md-sys-shape-extra-small);
+  background-color: var(--md-sys-color-surface);
+  color: var(--list-item-content-color);
+  transition:
+    border-radius var(--md-sys-motion-spring-fast-spatial-duration)
+      var(--md-sys-motion-spring-fast-spatial),
+    background-color var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects),
+    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+
+  &::before {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    border-radius: inherit;
+    background: currentColor;
+    opacity: var(--list-item-state-opacity);
+    pointer-events: none;
+    content: "";
+    transition: opacity var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects);
+  }
+
+  &--two-line {
+    min-block-size: max(48px, calc(72px + var(--md-density-px)));
+  }
+
+  &--three-line {
+    align-items: flex-start;
+    min-block-size: max(48px, calc(88px + var(--md-density-px)));
+    padding-block: max(0px, calc(12px + var(--md-density-px) / 2));
+  }
+
+  &--option {
+    cursor: pointer;
+  }
+
+  &:is(.list-item--option, :has(.list-item__action)) {
+    min-inline-size: 48px;
+  }
+
+  &[aria-selected="true"] {
+    --list-item-content-color: var(--md-sys-color-on-secondary-container);
+    --list-item-secondary-color: var(--md-sys-color-on-secondary-container);
+
+    border-radius: var(--md-sys-shape-large);
+    background-color: var(--md-sys-color-secondary-container);
+  }
+
+  &[aria-selected="true"][aria-disabled="true"] {
+    background-color: color-mix(
+      in srgb,
+      var(--md-sys-color-on-surface) 38%,
+      var(--md-sys-color-surface)
+    );
+  }
+
+  &:is([aria-disabled="true"], :has(.list-item__action:is(:disabled, [aria-disabled="true"]))) {
+    --list-item-content-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+    --list-item-secondary-color: var(--list-item-content-color);
+
+    cursor: default;
+  }
+
+  @media (hover: hover) {
+    &:is(
+      .list-item--option:not([aria-disabled="true"]):hover,
+      :has(.list-item__action:not(:disabled, [aria-disabled="true"]):hover)
+    ) {
+      --list-item-state-opacity: var(--md-sys-state-hover-state-layer-opacity);
+
+      border-radius: var(--md-sys-shape-medium);
+    }
+  }
+
+  &[aria-selected="true"]:not([aria-disabled="true"]):hover {
+    border-radius: var(--md-sys-shape-large);
+  }
+
+  &:is(.list-item--option:focus-visible, :has(.list-item__action:focus-visible)) {
+    --list-item-state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+
+    border-radius: var(--md-sys-shape-large);
+    outline: 2px solid var(--md-sys-color-secondary);
+    outline-offset: 2px;
+  }
+
+  &:is(
+    .list-item--option:not([aria-disabled="true"]):active,
+    :has(.list-item__action:not(:disabled, [aria-disabled="true"]):active)
+  ) {
+    --list-item-state-opacity: var(--md-sys-state-pressed-state-layer-opacity);
+
+    border-radius: var(--md-sys-shape-large);
+  }
+
+  &:has(> .ripple[data-active], .list-item__action > .ripple[data-active])::before {
+    opacity: 0;
+    transition: none;
+  }
+
+  &__leading,
+  &__trailing {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 12px;
+    color: var(--list-item-secondary-color);
+  }
+
+  :is(&__leading, &__trailing):has(button, a, input, select, textarea) {
+    position: relative;
+    z-index: 2;
+  }
+
+  &__content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__headline {
+    font: var(--md-sys-typescale-body-large);
+    letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
+  }
+
+  &__overline,
+  &__trailing {
+    font: var(--md-sys-typescale-label-small);
+    letter-spacing: var(--md-sys-typescale-label-small-letter-spacing);
+  }
+
+  &__supporting {
+    font: var(--md-sys-typescale-body-medium);
+    letter-spacing: var(--md-sys-typescale-body-medium-letter-spacing);
+  }
+
+  &__overline,
+  &__supporting {
+    color: var(--list-item-secondary-color);
+  }
+
+  &__leading,
+  &__trailing,
+  &__overline,
+  &__supporting {
+    transition: color var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects);
+  }
+
+  &__action {
+    position: static;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: inherit;
+    text-decoration: none;
+    cursor: pointer;
+
+    &::after {
+      position: absolute;
+      inset: 0;
+      content: "";
+    }
+
+    &:focus-visible {
+      outline: none;
+    }
+
+    &:is(:disabled, [aria-disabled="true"]) {
+      cursor: default;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .list-item {
+    transition: none;
+
+    &::before,
+    &__leading,
+    &__trailing,
+    &__overline,
+    &__supporting {
+      transition: none;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .list-item {
+    &[aria-selected="true"] {
+      border: 2px solid Highlight;
+    }
+
+    &:is([aria-disabled="true"], :has(.list-item__action:is(:disabled, [aria-disabled="true"]))) {
+      --list-item-content-color: GrayText;
+    }
+
+    &:is(.list-item--option:focus-visible, :has(.list-item__action:focus-visible)) {
+      outline-color: Highlight;
+    }
+  }
+}

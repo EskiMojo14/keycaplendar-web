@@ -1,0 +1,100 @@
+# Expressive lists
+
+`List` supports Material's standard and segmented styles. Use `ListItem` for
+static rows and `ListItemAction`, `ExternalLinkListItemAction`, or
+`InternalLinkListItemAction` for a native primary button or link. Enable
+`keyboardNavigation` for action lists: Tab enters the list and arrow keys move
+between enabled primary and independent controls, wrapping at either end.
+Home and End move to the first and last control. Text fields, selects, and radio
+buttons retain their native arrow-key behavior.
+
+```tsx
+<List variant="segmented" keyboardNavigation aria-label="Settings">
+  <ListItem
+    leading={<MdSymbol>wifi</MdSymbol>}
+    supporting="Home network"
+    trailing={<IconButton aria-label="Wi-Fi details" icon={<MdSymbol>info</MdSymbol>} />}
+  >
+    <ListItemAction onClick={openWifi}>Wi-Fi</ListItemAction>
+  </ListItem>
+</List>
+```
+
+For navigation, put an `ExternalLinkListItemAction href="..."` or typed
+`InternalLinkListItemAction to="..."` in the headline instead of a button.
+These are real links, including normal Enter, context-menu, and open-in-new-tab
+behavior.
+
+The primary action covers the row; independently focusable controls in the
+leading or trailing slot remain separate targets. Do not put interactive controls inside
+the primary action. Give each control its own accessible name. Native buttons
+and links keep their usual keyboard behavior; disabled buttons are skipped,
+while `aria-disabled` actions remain discoverable but cannot activate. Disabled
+links omit their destination and block auxiliary activation.
+
+## Selection
+
+For single or multiple selection, provide `selectionMode` on the list and
+control each option with its own `selected` and `onSelectedChange` props:
+
+```tsx
+const [catSelected, setCatSelected] = useState(false);
+const [dogSelected, setDogSelected] = useState(true);
+
+<List variant="segmented" selectionMode="multiple" aria-label="Pets">
+  <SelectableListItem selected={catSelected} onSelectedChange={setCatSelected}>
+    Cat
+  </SelectableListItem>
+  <SelectableListItem
+    selected={dogSelected}
+    onSelectedChange={setDogSelected}
+    supporting="Friendly"
+  >
+    Dog
+  </SelectableListItem>
+</List>;
+```
+
+Selection lists use a listbox with a single tab stop. Focus enters at the
+selected option, or the first enabled option; arrows wrap, Home/End jump, and
+Space or Enter selects. Typeahead matches the headline, or the supplied
+`textValue` for a non-text headline. The selected checkmark supplements the
+container color and `aria-selected`. Options must not contain buttons, links,
+switches, or other interactive elements: use an action list for independent
+controls. Multiple selection toggles each item independently. In single mode an
+unselected item requests `true`, and the caller must clear the previously
+selected item; activating the selected item does not deselect it. The caller
+owns selection and can update items externally.
+
+## Layout and appearance
+
+Rows have leading, headline, overline, supporting, and trailing slots. One-,
+two-, and three-line minimum heights are 56, 72, and 88px. A row with an
+overline and supporting text is three-line; set `threeLine` when supporting
+text wraps onto two lines. Three-line rows top-align their slots. Content can
+grow beyond these minimums for zoom or longer text.
+The existing density presets adjust each minimum height and vertical padding by
+the density offset, without shrinking text or icons. The one-line interactive
+row retains a minimum 48px target at the small preset.
+
+The common MD3 tokens specify surface containers, 16px horizontal padding,
+12px between slots, and a 2px segmented gap. Segmented outer corners are 16px,
+inner corners 4px; selection changes all corners to 16px and uses the
+secondary-container color. The project keeps its beveled corner convention.
+Shape changes use the fast spatial spring; container, content, and state-layer
+colors use the fast effects spring. Reduced motion disables these transitions.
+Ripples, visible focus, disabled states, and forced colors are supported.
+Expansion, swipe gestures, and drag handling are not implemented by these primitives.
+
+Styles load through the shared stylesheet. Storybook's **Components / List**
+shows static, multi-action, link, and single/multiple selection examples.
+
+## References
+
+The [official MD3 list specifications](https://m3.material.io/components/lists/specs)
+are the source of truth for variants, anatomy, tokens, and measurements; see
+also [accessibility](https://m3.material.io/components/lists/accessibility).
+The [Kyra Labs list reference](https://m3e.kyralabs.dev/components/list/) and
+[AndroidX list tokens](https://github.com/androidx/androidx/blob/androidx-main/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/ListTokens.kt)
+inform implementation details. The project uses native controls for action
+rows and a listbox for selection instead of adopting Kyra's stack.

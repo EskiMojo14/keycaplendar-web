@@ -20,14 +20,16 @@ Set `data-density` on the root or a container to apply an existing preset:
 
 The density stylesheet resolves `--md-density-px` at each density boundary,
 so nested presets override the surrounding density. Component styles add this
-offset to their size-specific heights. Horizontal padding, widths, gaps,
+offset to their size-specific heights. Lists also adjust vertical padding so
+their content can fit the denser row. Horizontal padding, widths, gaps,
 typography, and icons are unchanged. The `large` preset preserves the project's
 existing roomier option.
 
 ## Hit targets
 
-Buttons, icon buttons and chips retain at least 48x48px interactive targets at every
-preset. An absolutely positioned `::after` pseudo-element expands
+Buttons, icon buttons, chips, and list row actions retain at least 48x48px
+interactive targets at every preset. For buttons and chips, an absolutely
+positioned `::after` pseudo-element expands
 the target without changing the visible container or reserving layout space.
 Ripples remain bounded to the visible container.
 
