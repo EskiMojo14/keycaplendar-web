@@ -28,13 +28,15 @@ Haptics confirm a change of state the user made, not every press.
 | Toggling a `FilterChip`                                             | `selection` |
 | Toggling a `Switch`                                                 | `selection` |
 | Changing the selected local `Tab` by pointer or keyboard            | `selection` |
+| Following a navigation rail/bar item to a different destination     | `selection` |
 | Following a link tab or filter-chip link to a different destination | `selection` |
 | Choosing an autocomplete option that changes the value              | `selection` |
 | Removing a chip                                                     | `light`     |
 
-The same interactions play [sounds](sounds.md). Ordinary action buttons, links, menu items, and continuous controls such as
-sliders stay silent. Link haptics skip the current page, modified clicks, and
-links that open in another browsing context.
+The same interactions play [sounds](sounds.md). Other ordinary action buttons,
+links, menu items, and continuous controls such as sliders stay silent. Link
+haptics skip the current page, modified clicks, and links that open in another
+browsing context.
 
 ## Testing
 

@@ -1,17 +1,24 @@
 import { createLink } from "@tanstack/react-router";
+import type { AnyRouter, LinkComponentProps, RegisteredRouter } from "@tanstack/react-router";
 import {
+  cloneElement,
   useEffect,
   useMemo,
   useRef,
   type ComponentPropsWithRef,
+  type MouseEvent,
   type MouseEventHandler,
+  type ReactElement,
   type ReactNode,
 } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { useRipple } from "#/shared/components/ripple";
 import { useLocalSlice } from "#/shared/hooks/use-local-slice";
+import { triggerHaptic } from "#/shared/lib/haptics";
+import { isLinkNavigationClick } from "#/shared/lib/links";
 import { mergeRefs } from "#/shared/lib/merge-refs";
+import { useSoundEffect, type PlaySoundEffect } from "#/shared/lib/sounds";
 
 const navigationBem = BEMHelper("navigation-rail");
 const layoutBem = BEMHelper("navigation-rail-layout");
@@ -198,7 +205,7 @@ export interface ExternalLinkNavigationItemProps extends Omit<
   disabled?: boolean;
 }
 
-export function ExternalLinkNavigationItem({
+function ExternalLinkNavigationItemBase({
   "aria-disabled": ariaDisabled,
   children,
   className,
@@ -259,4 +266,69 @@ export function ExternalLinkNavigationItem({
   );
 }
 
-export const InternalLinkNavigationItem = createLink(ExternalLinkNavigationItem);
+function playNavigationFeedback(
+  event: MouseEvent<HTMLAnchorElement>,
+  playSoundEffect: PlaySoundEffect,
+) {
+  if (event.defaultPrevented || !isLinkNavigationClick(event)) return;
+  triggerHaptic("selection");
+  playSoundEffect("navigate");
+}
+
+export function ExternalLinkNavigationItem(props: ExternalLinkNavigationItemProps) {
+  const playSoundEffect = useSoundEffect();
+  const onClick = props.onClick;
+  const handleClick: MouseEventHandler<HTMLAnchorElement> = (event) => {
+    onClick?.(event);
+    playNavigationFeedback(event, playSoundEffect);
+  };
+  return <ExternalLinkNavigationItemBase {...props} onClick={handleClick} />;
+}
+
+const RouterLinkNavigationItem = createLink(ExternalLinkNavigationItemBase);
+
+type InternalLinkNavigationItemComponent = <
+  TRouter extends AnyRouter = RegisteredRouter,
+  const TFrom extends string = string,
+  const TTo extends string | undefined = undefined,
+  const TMaskFrom extends string = TFrom,
+  const TMaskTo extends string = "",
+>(
+  props: LinkComponentProps<
+    typeof ExternalLinkNavigationItemBase,
+    TRouter,
+    TFrom,
+    TTo,
+    TMaskFrom,
+    TMaskTo
+  >,
+) => ReactElement;
+
+function InternalLinkNavigationItemImplementation<
+  TRouter extends AnyRouter = RegisteredRouter,
+  const TFrom extends string = string,
+  const TTo extends string | undefined = undefined,
+  const TMaskFrom extends string = TFrom,
+  const TMaskTo extends string = "",
+>(
+  props: LinkComponentProps<
+    typeof ExternalLinkNavigationItemBase,
+    TRouter,
+    TFrom,
+    TTo,
+    TMaskFrom,
+    TMaskTo
+  >,
+) {
+  const playSoundEffect = useSoundEffect();
+  const onClick = props.onClick;
+  const handleClick: MouseEventHandler<HTMLAnchorElement> = (event) => {
+    onClick?.(event);
+    playNavigationFeedback(event, playSoundEffect);
+  };
+  const link = <RouterLinkNavigationItem {...props} />;
+  return cloneElement(link, { onClick: handleClick });
+}
+
+export const InternalLinkNavigationItem: InternalLinkNavigationItemComponent =
+  InternalLinkNavigationItemImplementation;
