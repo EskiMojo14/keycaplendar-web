@@ -18,7 +18,8 @@
       border-start-end-radius: var(--md-sys-shape-large);
     }
 
-    > .list-expandable:first-child > .list-expandable__details:not([open]) > .list-item {
+    :where(& > .list-expandable:first-child > .list-expandable__details:not([open]))
+      > .list-item:first-child {
       border-start-start-radius: var(--md-sys-shape-large);
       border-start-end-radius: var(--md-sys-shape-large);
     }
@@ -28,7 +29,8 @@
       border-end-end-radius: var(--md-sys-shape-large);
     }
 
-    > .list-expandable:last-child > .list-expandable__details:not([open]) > .list-item {
+    :where(& > .list-expandable:last-child > .list-expandable__details:not([open]))
+      > .list-item:first-child {
       border-end-start-radius: var(--md-sys-shape-large);
       border-end-end-radius: var(--md-sys-shape-large);
     }
@@ -265,7 +267,7 @@
     &[open] > .list-item {
       border-start-start-radius: var(--md-sys-shape-large);
       border-start-end-radius: var(--md-sys-shape-large);
-      background-color: var(--md-sys-color-surface);
+      background-color: var(--md-sys-color-surface-container-high);
     }
   }
 
@@ -281,6 +283,11 @@
   &__content {
     flex: none;
 
+    > .list > .list-item:not([aria-selected="true"]),
+    > .list > .list-expandable > .list-expandable__details > .list-item {
+      background-color: var(--md-sys-color-surface-container-high);
+    }
+
     > .list > .list-item,
     > .list > .list-expandable > .list-expandable__details > .list-item {
       padding-inline-start: 48px;
@@ -294,17 +301,21 @@
       outline-offset: -2px;
     }
 
-    > .list--segmented > .list-item:first-child,
-    > .list--segmented
-      > .list-expandable:first-child
-      > .list-expandable__details:not([open])
+    /* Interaction states must override these contextual corners. */
+    > :where(.list--segmented) > .list-item:first-child,
+    > :where(.list--segmented)
+      > :where(.list-expandable:first-child)
+      > :where(.list-expandable__details:not([open]))
       > .list-item {
       border-start-start-radius: var(--md-sys-shape-extra-small);
       border-start-end-radius: var(--md-sys-shape-extra-small);
     }
 
-    > .list > .list-item:last-child,
-    > .list > .list-expandable:last-child > .list-expandable__details:not([open]) > .list-item {
+    > :where(.list) > .list-item:last-child,
+    > :where(.list)
+      > :where(.list-expandable:last-child)
+      > :where(.list-expandable__details:not([open]))
+      > .list-item {
       border-end-start-radius: var(--md-sys-shape-large);
       border-end-end-radius: var(--md-sys-shape-large);
     }

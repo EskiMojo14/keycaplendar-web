@@ -57,10 +57,11 @@ elements or headings; place actions in the expanded content instead. Nested
 lists can themselves contain expandable items. Expansion is not supported
 inside selection listboxes because options cannot contain interactive controls.
 If an item closes while focus is inside it, focus returns to its disclosure.
-The expanded parent and nested rows use the surface color. The narrow
-indicator's container uses surface-container, as specified by the official
-List - Expand tokens. The parent list's variant controls the gap before its
-expanded content: segmented lists have a 2px gap; standard lists have none.
+The expanded parent and unselected nested rows use surface-container-high, and
+the narrow indicator's container uses surface-container. These colors differ
+from the official List - Expand tokens. The parent list's variant controls the
+gap before its expanded content: segmented lists have a 2px gap; standard lists
+have none.
 
 Disclosures retain their own Tab stops even when the surrounding action list
 uses `keyboardNavigation`. Expanded controls are not part of the surrounding
