@@ -17,6 +17,7 @@ import { MdSymbol } from "#/shared/components/symbol";
 
 const listBem = BEMHelper("list");
 const itemBem = BEMHelper("list-item");
+const expandableBem = BEMHelper("list-expandable");
 
 type SelectionMode = "single" | "multiple";
 
@@ -36,7 +37,7 @@ const focusableSelector =
 function listControls(list: HTMLElement) {
   return [...list.querySelectorAll<HTMLElement>(focusableSelector)].filter(
     (element) =>
-      element.closest("[data-list-root]") === list &&
+      element.closest("[data-list-root], .list-expandable__details") === list &&
       !element.closest("[hidden], [inert]") &&
       (element.hasAttribute("data-list-roving") ||
         element.getAttribute("tabindex") !== "-1" ||
@@ -254,6 +255,82 @@ export function ListItem({ className, threeLine, overline, supporting, ...props 
       >
         {children}
       </ItemContents>
+    </li>
+  );
+}
+
+export interface ExpandableListItemProps extends Omit<
+  ComponentPropsWithRef<"details">,
+  "children"
+> {
+  headline: ReactNode;
+  children: ReactNode;
+  leading?: ReactNode;
+  overline?: ReactNode;
+  supporting?: ReactNode;
+  threeLine?: boolean;
+}
+
+export function ExpandableListItem({
+  headline,
+  children,
+  leading,
+  overline,
+  supporting,
+  threeLine,
+  className,
+  onToggle,
+  ...props
+}: ExpandableListItemProps) {
+  const selection = useContext(SelectionContext);
+  if (selection) throw new Error("ExpandableListItem cannot be used in a selection List.");
+  const { handlers, ripple } = useRipple<HTMLElement>();
+
+  return (
+    <li {...expandableBem({ extra: className })}>
+      <details
+        {...props}
+        {...expandableBem({ element: "details" })}
+        onToggle={(event) => {
+          const details = event.currentTarget;
+          if (
+            event.target === details &&
+            !details.open &&
+            details.contains(details.ownerDocument.activeElement)
+          )
+            details.querySelector<HTMLElement>(":scope > summary")?.focus();
+          onToggle?.(event);
+        }}
+      >
+        <summary
+          {...handlers}
+          {...itemBem({
+            modifiers: [
+              "expand-trigger",
+              threeLine || (overline && supporting)
+                ? "three-line"
+                : supporting || overline
+                  ? "two-line"
+                  : "",
+            ],
+          })}
+        >
+          {ripple}
+          <ItemContents
+            leading={leading}
+            overline={overline}
+            supporting={supporting}
+            trailing={
+              <span {...expandableBem({ element: "indicator" })}>
+                <MdSymbol size={20}>expand_more</MdSymbol>
+              </span>
+            }
+          >
+            {headline}
+          </ItemContents>
+        </summary>
+        <div {...expandableBem({ element: "content" })}>{children}</div>
+      </details>
     </li>
   );
 }

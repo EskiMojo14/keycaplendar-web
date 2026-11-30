@@ -70,7 +70,7 @@ verified project decisions.
   and bounded primary actions, independent controls, state elevation,
   accessibility, and migration from the removed tonal variant.
 - [Lists](lists.md): Expressive standard and segmented rows, independent actions,
-  controlled selection, keyboard behavior, and MD3 measurements.
+  controlled selection, expansion, keyboard behavior, and MD3 measurements.
 - [Dialogs](dialogs.md): Controlled native modal dialogs, dismissal policy,
   cancelable close requests, return values, accessible content, and animation fallback.
 - [Empty states](empty-states.md): Required icon/title slots, optional supporting

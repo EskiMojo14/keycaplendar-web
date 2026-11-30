@@ -32,6 +32,42 @@ and links keep their usual keyboard behavior; disabled buttons are skipped,
 while `aria-disabled` actions remain discoverable but cannot activate. Disabled
 links omit their destination and block auxiliary activation.
 
+## Expansion
+
+Use `ExpandableListItem` to reveal nested items in a static or action list:
+
+```tsx
+<List variant="segmented" aria-label="Projects">
+  <ExpandableListItem headline="Design" leading={<MdSymbol>folder</MdSymbol>}>
+    <List aria-label="Design projects">
+      <ListItem>
+        <ListItemAction onClick={openResearch}>Research</ListItemAction>
+      </ListItem>
+    </List>
+  </ExpandableListItem>
+</List>
+```
+
+The item uses native `details` and `summary`: each disclosure is independently
+operable with Enter or Space, and its expanded state is announced by the browser.
+Pass `open` for an initially open item, or `onToggle` to observe changes. The
+headline, leading, overline, and supporting slots must not contain interactive
+elements or headings; place actions in the expanded content instead. Nested
+lists can themselves contain expandable items. Expansion is not supported
+inside selection listboxes because options cannot contain interactive controls.
+If an item closes while focus is inside it, focus returns to its disclosure.
+The expanded parent and nested rows use the surface color. The narrow
+indicator's container uses surface-container, as specified by the official
+List - Expand tokens.
+
+Disclosures retain their own Tab stops even when the surrounding action list
+uses `keyboardNavigation`. Expanded controls are not part of the surrounding
+list's arrow-key navigation; a nested list may enable its own. Opening and
+closing animate with the spatial motion token when the browser supports
+intrinsic-size transitions, and otherwise happen instantly. Reduced motion
+disables the animation, as does keyboard activation so that expanded controls
+are immediately reachable by Tab.
+
 ## Selection
 
 For single or multiple selection, provide `selectionMode` on the list and
@@ -84,10 +120,10 @@ secondary-container color. The project keeps its beveled corner convention.
 Shape changes use the fast spatial spring; container, content, and state-layer
 colors use the fast effects spring. Reduced motion disables these transitions.
 Ripples, visible focus, disabled states, and forced colors are supported.
-Expansion, swipe gestures, and drag handling are not implemented by these primitives.
+Swipe gestures and drag handling are not implemented by these primitives.
 
 Styles load through the shared stylesheet. Storybook's **Components / List**
-shows static, multi-action, link, and single/multiple selection examples.
+shows static, multi-action, link, expansion, and single/multiple selection examples.
 
 ## References
 

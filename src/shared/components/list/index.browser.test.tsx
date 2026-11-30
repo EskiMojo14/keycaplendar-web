@@ -10,6 +10,7 @@ import { expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
 import {
+  ExpandableListItem,
   ExternalLinkListItemAction,
   InternalLinkListItemAction,
   List,
@@ -17,6 +18,122 @@ import {
   ListItemAction,
   SelectableListItem,
 } from "./index";
+
+test("expandable items reveal independently actionable nested rows", async () => {
+  const open = vi.fn<() => void>();
+  await page.render(
+    <List keyboardNavigation aria-label="Projects">
+      <ExpandableListItem headline="Design">
+        <List keyboardNavigation aria-label="Design projects">
+          <ListItem>
+            <ListItemAction onClick={open}>Research</ListItemAction>
+          </ListItem>
+          <ListItem>
+            <ListItemAction>Prototypes</ListItemAction>
+          </ListItem>
+        </List>
+      </ExpandableListItem>
+      <ListItem>
+        <ListItemAction>Archive</ListItemAction>
+      </ListItem>
+    </List>,
+  );
+  const disclosure = page.getByText("Design", { exact: true });
+  // Playwright does not expose native summary as a button in its role locator.
+  const details = disclosure.element().closest("details");
+  if (!details) throw new Error("Missing disclosure");
+  expect(details.open).toBe(false);
+  await expect.element(page.getByText("Research")).not.toBeVisible();
+  await userEvent.tab();
+  expect(document.activeElement).toBe(disclosure.element().closest("summary"));
+  await userEvent.keyboard("{Enter}");
+  expect(details.open).toBe(true);
+  await userEvent.tab();
+  await expect.element(page.getByRole("button", { name: "Research" })).toHaveFocus();
+  await userEvent.keyboard("{ArrowDown}");
+  await expect.element(page.getByRole("button", { name: "Prototypes" })).toHaveFocus();
+  await page.getByRole("button", { name: "Research" }).click();
+  expect(open).toHaveBeenCalledOnce();
+  expect(details.open).toBe(true);
+  await disclosure.click();
+  expect(details.open).toBe(false);
+  await expect.element(page.getByText("Research")).not.toBeVisible();
+  await userEvent.keyboard(" ");
+  expect(details.open).toBe(true);
+});
+
+test("a nested disclosure remains independent of its parent", async () => {
+  await page.render(
+    <List aria-label="Projects">
+      <ExpandableListItem headline="Design" open>
+        <List aria-label="Design projects">
+          <ExpandableListItem headline="Research">
+            <List aria-label="Research projects">
+              <ListItem>Interviews</ListItem>
+            </List>
+          </ExpandableListItem>
+        </List>
+      </ExpandableListItem>
+    </List>,
+  );
+  await page.getByText("Research", { exact: true }).click();
+  await expect.element(page.getByText("Interviews")).toBeVisible();
+  await page.getByText("Design", { exact: true }).click();
+  await expect.element(page.getByText("Interviews")).not.toBeVisible();
+  await page.getByText("Design", { exact: true }).click();
+  await expect.element(page.getByText("Interviews")).toBeVisible();
+});
+
+test("expanded controls keep their own tab order in a roving action list", async () => {
+  await page.render(
+    <List keyboardNavigation aria-label="Settings">
+      <ExpandableListItem headline="Advanced">
+        <button>First setting</button>
+        <button>Second setting</button>
+      </ExpandableListItem>
+      <ListItem>
+        <ListItemAction>Other settings</ListItemAction>
+      </ListItem>
+    </List>,
+  );
+  await userEvent.tab();
+  await userEvent.keyboard("{Enter}");
+  await userEvent.tab();
+  await expect.element(page.getByRole("button", { name: "First setting" })).toHaveFocus();
+  await userEvent.tab();
+  await expect.element(page.getByRole("button", { name: "Second setting" })).toHaveFocus();
+  await userEvent.keyboard("{ArrowDown}");
+  await expect.element(page.getByRole("button", { name: "Second setting" })).toHaveFocus();
+  await userEvent.tab();
+  await expect.element(page.getByRole("button", { name: "Other settings" })).toHaveFocus();
+});
+
+test("closing an item externally restores focus from its hidden content", async () => {
+  const contents = (
+    <List aria-label="Projects">
+      <ListItem>
+        <ListItemAction>Research</ListItemAction>
+      </ListItem>
+    </List>
+  );
+  const result = await page.render(
+    <List aria-label="Folders">
+      <ExpandableListItem headline="Design" open>
+        {contents}
+      </ExpandableListItem>
+    </List>,
+  );
+  await page.getByRole("button", { name: "Research" }).click();
+  await result.rerender(
+    <List aria-label="Folders">
+      <ExpandableListItem headline="Design" open={false}>
+        {contents}
+      </ExpandableListItem>
+    </List>,
+  );
+  const summary = page.getByText("Design", { exact: true }).element().closest("summary");
+  await expect.poll(() => document.activeElement).toBe(summary);
+});
 
 test("action lists navigate between primary and independent actions", async () => {
   const open = vi.fn<() => void>();

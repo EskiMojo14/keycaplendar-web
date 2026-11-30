@@ -7,6 +7,7 @@ import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
 import {
+  ExpandableListItem,
   ExternalLinkListItemAction,
   InternalLinkListItemAction,
   List,
@@ -108,6 +109,53 @@ export const Links = meta.story({
         <ExternalLinkListItemAction href="https://example.com" disabled>
           Archived resource
         </ExternalLinkListItemAction>
+      </ListItem>
+    </List>
+  ),
+});
+
+export const Expansion = meta.story({
+  render: ({ variant }) => (
+    <List
+      variant={variant}
+      keyboardNavigation
+      aria-label="Projects"
+      style={{
+        width: "min(400px, calc(100vw - 48px))",
+        background: "var(--md-sys-color-surface-container-low)",
+        padding: 8,
+      }}
+    >
+      <ExpandableListItem
+        headline="Design"
+        leading={<MdSymbol>folder</MdSymbol>}
+        supporting="Due Friday"
+      >
+        <List variant={variant} keyboardNavigation aria-label="Design projects">
+          <ListItem supporting="In progress">
+            <ListItemAction onClick={fn()}>Research</ListItemAction>
+          </ListItem>
+          <ListItem supporting="Not started">
+            <ListItemAction onClick={fn()}>Prototypes</ListItemAction>
+          </ListItem>
+        </List>
+      </ExpandableListItem>
+      <ExpandableListItem
+        headline="Development"
+        leading={<MdSymbol>folder</MdSymbol>}
+        supporting="Due Monday"
+      >
+        <List variant={variant} aria-label="Development projects">
+          <ListItem supporting="In progress">
+            <ListItemAction onClick={fn()}>Implementation</ListItemAction>
+          </ListItem>
+          <ListItem supporting="Not started">
+            <ListItemAction onClick={fn()}>Testing</ListItemAction>
+          </ListItem>
+        </List>
+      </ExpandableListItem>
+      <ListItem leading={<MdSymbol>archive</MdSymbol>}>
+        <ListItemAction onClick={fn()}>Archive</ListItemAction>
       </ListItem>
     </List>
   ),
