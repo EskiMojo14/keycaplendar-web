@@ -1,6 +1,20 @@
 .preferences-dialog {
   &__tabs {
     max-block-size: inherit;
+
+    .dialog__header {
+      padding-block-end: 0;
+    }
+
+    .dialog__header > .tabs__list {
+      max-inline-size: none;
+      margin-inline: -1.5rem;
+    }
+
+    /* The tab list already provides the divider above the scrolling body. */
+    .dialog__body--overflowing {
+      border-block-start: 0;
+    }
   }
 
   &__pickers {
