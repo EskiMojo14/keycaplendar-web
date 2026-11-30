@@ -88,6 +88,89 @@ export const Actions = meta.story({
   ),
 });
 
+const tracks = [
+  { title: "Morning Light", artist: "The Wayfinders", album: "Open Skies", icon: "landscape" },
+  { title: "After Hours", artist: "City Signals", album: "Night Drive", icon: "nightlight" },
+  { title: "Coastal Air", artist: "Northbound", album: "Shorelines", icon: "waves" },
+];
+
+export const MultiAction = meta.story({
+  parameters: { controls: { include: ["variant"] } },
+  render: function MultiActionStory({ variant }) {
+    const [bookmarked, setBookmarked] = useState<Array<string>>([]);
+
+    return (
+      <List
+        variant={variant}
+        keyboardNavigation
+        aria-label="Tracks"
+        style={{
+          width: "min(440px, 90vw)",
+          background: "var(--md-sys-color-surface-container-low)",
+          padding: 8,
+        }}
+      >
+        {tracks.map(({ title, artist, album, icon }) => (
+          <ListItem
+            key={title}
+            threeLine
+            leading={
+              <span
+                aria-hidden="true"
+                style={{
+                  width: 56,
+                  height: 56,
+                  display: "grid",
+                  placeItems: "center",
+                  borderRadius: "var(--md-sys-shape-extra-small)",
+                  background: "var(--md-sys-color-secondary-container)",
+                  color: "var(--md-sys-color-on-secondary-container)",
+                }}
+              >
+                <MdSymbol>{icon}</MdSymbol>
+              </span>
+            }
+            supporting={
+              <>
+                {artist}
+                <br />
+                {album}
+              </>
+            }
+            trailing={
+              <span style={{ display: "flex", gap: 16 }}>
+                <IconButton
+                  color="outlined"
+                  width="narrow"
+                  aria-label={`Bookmark ${title}`}
+                  selected={bookmarked.includes(title)}
+                  onClick={() =>
+                    setBookmarked((previous) =>
+                      previous.includes(title)
+                        ? previous.filter((item) => item !== title)
+                        : [...previous, title],
+                    )
+                  }
+                  icon={<MdSymbol>bookmark</MdSymbol>}
+                />
+                <IconButton
+                  color="standard"
+                  width="narrow"
+                  aria-label={`More options for ${title}`}
+                  onClick={fn()}
+                  icon={<MdSymbol>more_horiz</MdSymbol>}
+                />
+              </span>
+            }
+          >
+            <ListItemAction onClick={fn()}>{title}</ListItemAction>
+          </ListItem>
+        ))}
+      </List>
+    );
+  },
+});
+
 export const Links = meta.story({
   render: ({ variant }) => (
     <List
