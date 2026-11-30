@@ -108,7 +108,7 @@ describe("persisted preferences", () => {
   it("restores the server value and announces a failed save", async () => {
     const saved = Promise.withResolvers<void>();
     vi.mocked(setThemePreference).mockImplementation(() => saved.promise);
-    const diagnostic = vi.spyOn(console, "error").mockImplementation(() => {});
+    using diagnostic = vi.spyOn(console, "error").mockImplementation(() => {});
     await renderPersistedPreferences(() => "light");
     await page.getByRole("button", { name: "Use dark theme" }).click();
     await expect.element(page.getByText("Selected theme: dark")).toBeVisible();
@@ -116,6 +116,5 @@ describe("persisted preferences", () => {
     await expect.element(page.getByText("Selected theme: light")).toBeVisible();
     await expect.element(page.getByText("Couldn't save theme preference.")).toBeVisible();
     expect(diagnostic).toHaveBeenCalledWith("Unable to update theme preference", expect.any(Error));
-    diagnostic.mockRestore();
   });
 });

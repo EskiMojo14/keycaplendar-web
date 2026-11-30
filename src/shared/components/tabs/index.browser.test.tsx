@@ -1,5 +1,5 @@
 import { act, Suspense, use, useState } from "react";
-import { expect, onTestFinished, test, vi } from "vite-plus/test";
+import { expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 import { WebHaptics } from "web-haptics";
 
@@ -254,10 +254,9 @@ test("controlled selection waits for the parent and preserves mounted panel cont
 });
 
 test("rapid selection changes keep the latest panel and leave the tab strip usable", async () => {
-  const transitions = Element.prototype.startViewTransition
+  using transitions = Element.prototype.startViewTransition
     ? vi.spyOn(Element.prototype, "startViewTransition")
     : undefined;
-  onTestFinished(() => transitions?.mockRestore());
   const changed = vi.fn<NonNullable<TabsProps["onValueChange"]>>();
   await page.render(<Demo onValueChange={changed} />);
   await page.getByRole("tab", { name: "Calendar", exact: true }).click();

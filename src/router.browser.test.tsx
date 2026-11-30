@@ -270,7 +270,7 @@ test("the router provides its Redux store through router context", () => {
 });
 
 test("hash updates preserve the focused control", async () => {
-  const startViewTransition = vi.spyOn(document, "startViewTransition");
+  using startViewTransition = vi.spyOn(document, "startViewTransition");
   const router = createNavigationRouter();
   await page.render(<RouterProvider router={router} />);
   await expect.element(page.getByText("calendar", { exact: true })).toBeVisible();
@@ -283,7 +283,7 @@ test("hash updates preserve the focused control", async () => {
 });
 
 test("rapid navigation can supersede an unfinished transition without unhandled rejections", async () => {
-  const startViewTransition = vi.spyOn(document, "startViewTransition");
+  using startViewTransition = vi.spyOn(document, "startViewTransition");
   const router = createNavigationRouter();
   await page.render(<RouterProvider router={router} />);
   await expect.element(page.getByText("calendar", { exact: true })).toBeVisible();
@@ -379,8 +379,8 @@ test("the root route uses the same error view and can recover", async () => {
 });
 
 test("navigation tabs select directional panel transitions for links and browser history", async () => {
-  const transitions = vi.spyOn(document, "startViewTransition");
-  const panels = vi.spyOn(Element.prototype, "startViewTransition");
+  using transitions = vi.spyOn(document, "startViewTransition");
+  using panels = vi.spyOn(Element.prototype, "startViewTransition");
   const router = createNavigationRouter(true, true);
   await page.render(<RouterProvider router={router} />);
   await expect.element(page.getByText("summary", { exact: true })).toBeVisible();

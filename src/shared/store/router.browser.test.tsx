@@ -143,7 +143,7 @@ test("client hydration skips Redux dispatch when there is no Redux payload", asy
   if (router.isServer) throw new Error("Expected a browser router.");
 
   const store = makeStore();
-  const dispatch = vi.spyOn(store, "dispatch");
+  using dispatch = vi.spyOn(store, "dispatch");
 
   setupReduxIntegration({ router, store });
 

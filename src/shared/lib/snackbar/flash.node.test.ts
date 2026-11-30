@@ -140,68 +140,56 @@ test("rejects invalid messages, external destinations, and oversized queues", as
 });
 
 test("clears malformed external cookies without breaking the page", async () => {
-  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-  try {
-    const entry = createServerEntry({
-      fetch() {
-        consumeSnackbarFlash(makeStore());
-        return new Response(null, { headers: responseHeaders() });
-      },
-    });
-    const response = await entry.fetch(
-      requestWithCookie("https://example.test/live", "snackbar-flash=not-json"),
-    );
-    expect(response.headers.get("set-cookie")).toContain("Max-Age=0");
-    expect(warn).toHaveBeenCalledOnce();
-  } finally {
-    warn.mockRestore();
-  }
+  using warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const entry = createServerEntry({
+    fetch() {
+      consumeSnackbarFlash(makeStore());
+      return new Response(null, { headers: responseHeaders() });
+    },
+  });
+  const response = await entry.fetch(
+    requestWithCookie("https://example.test/live", "snackbar-flash=not-json"),
+  );
+  expect(response.headers.get("set-cookie")).toContain("Max-Age=0");
+  expect(warn).toHaveBeenCalledOnce();
 });
 
 test("clears cookies with invalid message options", async () => {
-  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-  try {
-    const entry = createServerEntry({
-      fetch() {
-        consumeSnackbarFlash(makeStore());
-        return new Response(null, { headers: responseHeaders() });
-      },
-    });
-    const invalid = encodeURIComponent(
-      JSON.stringify([{ destination: "/live", options: { message: "Invalid", duration: 100 } }]),
-    );
-    const response = await entry.fetch(
-      requestWithCookie("https://example.test/live", `snackbar-flash=${invalid}`),
-    );
-    expect(response.headers.get("set-cookie")).toContain("Max-Age=0");
-    expect(warn).toHaveBeenCalledOnce();
-  } finally {
-    warn.mockRestore();
-  }
+  using warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const entry = createServerEntry({
+    fetch() {
+      consumeSnackbarFlash(makeStore());
+      return new Response(null, { headers: responseHeaders() });
+    },
+  });
+  const invalid = encodeURIComponent(
+    JSON.stringify([{ destination: "/live", options: { message: "Invalid", duration: 100 } }]),
+  );
+  const response = await entry.fetch(
+    requestWithCookie("https://example.test/live", `snackbar-flash=${invalid}`),
+  );
+  expect(response.headers.get("set-cookie")).toContain("Max-Age=0");
+  expect(warn).toHaveBeenCalledOnce();
 });
 
 test("preserves a new flash when the incoming cookie is malformed", async () => {
-  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  using warn = vi.spyOn(console, "warn").mockImplementation(() => {});
   const store = makeStore();
-  try {
-    const entry = createServerEntry({
-      fetch(request) {
-        if (new URL(request.url).pathname === "/submit") {
-          flashSnackbar("/live", "Replacement");
-        }
-        consumeSnackbarFlash(store);
-        return new Response(null, { headers: responseHeaders() });
-      },
-    });
-    const response = await entry.fetch(
-      requestWithCookie("https://example.test/submit", "snackbar-flash=not-json"),
-    );
-    expect(warn).toHaveBeenCalledOnce();
-    await entry.fetch(requestWithCookie("https://example.test/live", responseCookie(response)));
-    expect(selectSnackbars(store.getState())).toMatchObject([{ message: "Replacement" }]);
-  } finally {
-    warn.mockRestore();
-  }
+  const entry = createServerEntry({
+    fetch(request) {
+      if (new URL(request.url).pathname === "/submit") {
+        flashSnackbar("/live", "Replacement");
+      }
+      consumeSnackbarFlash(store);
+      return new Response(null, { headers: responseHeaders() });
+    },
+  });
+  const response = await entry.fetch(
+    requestWithCookie("https://example.test/submit", "snackbar-flash=not-json"),
+  );
+  expect(warn).toHaveBeenCalledOnce();
+  await entry.fetch(requestWithCookie("https://example.test/live", responseCookie(response)));
+  expect(selectSnackbars(store.getState())).toMatchObject([{ message: "Replacement" }]);
 });
 
 test("flash messages cannot include action callbacks", () => {

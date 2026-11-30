@@ -144,11 +144,10 @@ test("button menus open by keyboard, navigate enabled actions and restore focus"
 test("the positioning fallback stays attached to its button while scrolling", async () => {
   await page.viewport(375, 667);
   const supports = CSS.supports.bind(CSS);
-  const supportMock = vi.spyOn(CSS, "supports").mockImplementation((property, value?: string) => {
+  using supportMock = vi.spyOn(CSS, "supports").mockImplementation((property, value?: string) => {
     if (property === "position-area: block-end") return false;
     return value === undefined ? supports(property) : supports(property, value);
   });
-  onTestFinished(() => supportMock.mockRestore());
   await page.render(
     <section aria-label="Scroll area" style={{ overflow: "auto", blockSize: 300 }}>
       <div style={{ blockSize: 150 }} />
@@ -170,6 +169,7 @@ test("the positioning fallback stays attached to its button while scrolling", as
   const trigger = page.getByRole("button", { name: "Actions" });
   await trigger.click();
   const popup = page.getByRole("menu", { name: "Actions" }).element().parentElement!;
+  expect(supportMock).toHaveBeenCalledWith("position-area: block-end");
   await expect
     .poll(
       () => popup.getBoundingClientRect().top - trigger.element().getBoundingClientRect().bottom,
