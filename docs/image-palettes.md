@@ -74,6 +74,34 @@ The convenience functions `imageToMaterialPalette(pixels)` and
 standard palette and all three contrast palettes respectively, or `null` if
 no colors qualify.
 
+## Palette stylesheets
+
+To theme server-rendered content without shipping the generator to the client,
+link `/palettes/v1/<hex>.css`, where `<hex>` is the stored seed without `#`.
+Then mark the themed container with a matching `data-palette` attribute:
+
+```tsx
+head: (() => ({
+  links: [{ rel: "stylesheet", href: `/palettes/v1/${seedColor.slice(1)}.css` }],
+}),
+  (<section data-palette={seedColor.slice(1)}>Keyset-themed content</section>));
+```
+
+The stylesheet contains all three contrast levels, scoped to
+`[data-palette="<hex>"]` and selected with the same `data-contrast` attributes as the
+global theme, including `prefers-contrast: more` for the system preference.
+Theme and contrast changes need no refetch or JavaScript. Explicit contrast
+attributes on nested elements take precedence over the system preference.
+`hexToPaletteStylesheet` in `src/shared/lib/palette-stylesheet.ts` builds the
+same CSS for other server-side uses.
+
+Only lowercase six-digit hex values are served; anything else returns 404, so
+each palette has a single cacheable URL. Responses are `immutable` for a year.
+Increment the `v1` path segment whenever the generated output changes, such as
+after upgrading Material Color Utilities or changing the role list or lightness
+flags. Otherwise, cached clients will keep using stale palettes. Don't link
+a stylesheet when the seed is `null`; the default theme applies.
+
 Prefer a thumbnail for large images, and avoid recomputing the palette on every
 render. Different image decoders can produce different pixels; use the same
 extracted seed on the server and client to get the same palette.

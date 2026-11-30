@@ -18,7 +18,8 @@ verified project decisions.
 - [Design references](design-references.md): Official MD3 guidelines and Kyra
   Labs M3 Expressive Web implementation references.
 - [Image palettes](image-palettes.md): Extract and store a keyset's seed color,
-  then generate light/dark style variables for the selected contrast.
+  then generate light/dark style variables for the selected contrast or serve
+  them as a cacheable `/palettes/v1/<hex>.css` stylesheet.
 - [Foreground grade](foreground-grade.md): Lower font and icon grade for light
   foregrounds via generated palette lightness flags and a PostCSS plugin.
 - [Stylesheet loading](stylesheet-loading.md): Load shared and route-specific
