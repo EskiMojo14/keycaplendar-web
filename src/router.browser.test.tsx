@@ -129,6 +129,9 @@ test("page and social metadata update on navigation without duplicate tags", asy
   expect(document.head.querySelector('meta[property="og:url"]')?.getAttribute("content")).toBe(
     vendorsUrl,
   );
+  expect(document.head.querySelector('meta[name="twitter:url"]')?.getAttribute("content")).toBe(
+    vendorsUrl,
+  );
   const logoUrl = "https://keycaplendar.eskimojo.dev/logo512.png";
   expect(document.head.querySelector('meta[property="og:image"]')?.getAttribute("content")).toBe(
     logoUrl,
@@ -151,6 +154,9 @@ test("page and social metadata update on navigation without duplicate tags", asy
   await router.navigate({ to: "/{-$tab}", params: { tab: "calendar" } });
   await expect.poll(() => document.title).toBe("Keycap Calendar | Keycaplendar");
   expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe(
+    "https://keycaplendar.eskimojo.dev/",
+  );
+  expect(document.head.querySelector('meta[name="twitter:url"]')?.getAttribute("content")).toBe(
     "https://keycaplendar.eskimojo.dev/",
   );
   expect(document.head.querySelector('meta[name="description"]')?.getAttribute("content")).toBe(

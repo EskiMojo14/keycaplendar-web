@@ -18,6 +18,9 @@ export function pageMetadata({ title, description, canonicalPath, noIndex = fals
     title: documentTitle,
     description,
     alternates: canonicalPath ? { canonical: canonicalPath } : undefined,
+    other: canonicalPath
+      ? { "twitter:url": `https://keycaplendar.eskimojo.dev${canonicalPath}` }
+      : undefined,
     robots: { index: !noIndex, follow: true },
     openGraph: {
       type: "website",

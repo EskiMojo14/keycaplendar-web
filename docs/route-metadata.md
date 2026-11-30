@@ -26,6 +26,7 @@ page, so it does not generate a document head.
 
 Canonical links, Open Graph page URLs, and the shared 512px PNG social image
 resolve against `https://keycaplendar.eskimojo.dev`, independent of the request
-host. Each page supplies its own canonical path without search parameters or
-fragments. `/calendar` uses `/` as its canonical path. The root fallback omits
-a canonical path so it doesn't add a second canonical link to child pages.
+host. Twitter's `twitter:url` is emitted alongside Open Graph's URL. Each page
+supplies its own canonical path without search parameters or fragments.
+`/calendar` uses `/` as its canonical path. The root fallback omits a canonical
+path so it doesn't add a second canonical link to child pages.
