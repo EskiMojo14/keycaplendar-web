@@ -3,6 +3,7 @@
   --button-icon-size: 20;
   --button-selected-corner: var(--md-sys-shape-medium);
   --button-pressed-corner: var(--md-sys-shape-small);
+  --icon-fill: 0;
 
   position: relative;
   isolation: isolate;
@@ -61,6 +62,8 @@
   }
 
   &:is([aria-pressed="true"], [aria-current="page"]) {
+    --icon-fill: 1;
+
     border-radius: var(--button-selected-corner);
     font: var(--md-sys-typescale-emphasized-label-large);
     letter-spacing: var(--md-sys-typescale-emphasized-label-large-letter-spacing);
