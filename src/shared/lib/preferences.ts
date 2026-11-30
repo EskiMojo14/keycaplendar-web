@@ -13,6 +13,7 @@ import {
   themePreference as theme,
   contrastPreference as contrast,
   densityPreference as density,
+  seedColorPreference as seedColor,
 } from "#/shared/constants/preferences";
 import type {
   ThemePreference,
@@ -34,6 +35,7 @@ interface PreferenceValues {
   theme: ThemePreference;
   contrast: ContrastPreference;
   density: DensityPreference;
+  seed_color: string | null;
 }
 
 interface PreferenceConfig<Name extends keyof PreferenceValues> {
@@ -100,7 +102,12 @@ const setPreference = createServerOnlyFn(
       if (error) throw error;
     }
     const secure = new URL(getRequest().url).protocol === "https:";
-    setCookie(`keycaplendar-${config.name}`, value, { ...cookieOptions, secure });
+    const cookieName = `keycaplendar-${config.name}`;
+    if (value === null) {
+      deleteCookie(cookieName, { ...cookieOptions, secure });
+    } else {
+      setCookie(cookieName, value, { ...cookieOptions, secure });
+    }
   },
 );
 
@@ -127,3 +134,11 @@ export const getDensityPreference = createSupabaseServerFn({ method: "GET" }).ha
 export const setDensityPreference = createSupabaseServerFn({ method: "POST" })
   .validator(density.schema)
   .handler(({ context, data }) => setPreference(context.supabase, density, data));
+
+export const getSeedColorPreference = createSupabaseServerFn({ method: "GET" }).handler(
+  ({ context }) => getPreference(context.supabase, seedColor),
+);
+
+export const setSeedColorPreference = createSupabaseServerFn({ method: "POST" })
+  .validator(seedColor.schema)
+  .handler(({ context, data }) => setPreference(context.supabase, seedColor, data));

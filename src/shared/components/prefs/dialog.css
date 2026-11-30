@@ -3,7 +3,14 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
-    padding-block: 0.25rem;
+    padding: 1rem 0.25rem 0.25rem;
+  }
+
+  &__seed {
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+    padding-block: 1rem 0.25rem;
   }
 
   &__group {

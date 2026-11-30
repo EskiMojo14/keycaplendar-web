@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { afterEach, describe, expect, it } from "vite-plus/test";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
 import type {
@@ -8,19 +8,26 @@ import type {
   ThemePreference,
 } from "#/shared/constants/preferences";
 
-import { ContrastContext, DensityContext, ThemeContext } from "./context";
+import { ContrastContext, DensityContext, SeedColorContext, ThemeContext } from "./context";
 import { PreferencesAction } from "./dialog";
 
-function PreferencesHarness() {
+function PreferencesHarness({ onSeedSave }: { onSeedSave?: (hex: string | null) => void }) {
   const [theme, setTheme] = useState<ThemePreference>("system");
   const [contrast, setContrast] = useState<ContrastPreference>("system");
   const [density, setDensity] = useState<DensityPreference>("medium");
+  const [seedColor, setSeed] = useState<string | null>(null);
+  const setSeedColor = (hex: string | null) => {
+    setSeed(hex);
+    onSeedSave?.(hex);
+  };
 
   return (
     <ThemeContext value={{ theme, setTheme }}>
       <ContrastContext value={{ contrast, setContrast }}>
         <DensityContext value={{ density, setDensity }}>
-          <PreferencesAction />
+          <SeedColorContext value={{ seedColor, setSeedColor }}>
+            <PreferencesAction />
+          </SeedColorContext>
         </DensityContext>
       </ContrastContext>
     </ThemeContext>
@@ -40,7 +47,9 @@ describe("Preferences dialog", () => {
     await trigger.click();
     const dialog = page.getByRole("dialog", { name: "Preferences" });
     await expect.element(dialog.getByText("Changes are saved automatically.")).toBeVisible();
-    await expect.element(dialog.getByRole("tablist")).not.toBeInTheDocument();
+    await expect
+      .element(dialog.getByRole("tab", { name: "General" }))
+      .toHaveAttribute("aria-selected", "true");
     await expect.element(dialog.getByRole("combobox")).not.toBeInTheDocument();
     await expect.element(dialog.getByRole("group")).toHaveLength(3);
 
@@ -63,6 +72,30 @@ describe("Preferences dialog", () => {
     await expect.element(trigger).toHaveFocus();
     await userEvent.keyboard("{Enter}");
     await expect.element(dark).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("saves the settled seed, retains it on reopen, and restores the default", async () => {
+    const saved = vi.fn<(hex: string | null) => void>();
+    await page.render(<PreferencesHarness onSeedSave={saved} />);
+    const trigger = page.getByRole("button", { name: "Preferences" });
+    await trigger.click();
+    await page.getByRole("tab", { name: "General" }).click();
+    await userEvent.keyboard("{ArrowRight}");
+    const panel = page.getByRole("tabpanel", { name: "Seed color" });
+    const hex = panel.getByRole("textbox", { name: "Hex color" });
+    await expect.element(hex).toHaveValue("#009688");
+    await hex.fill("#abcdef");
+    await hex.fill("#123456");
+    await expect.element(hex).toHaveValue("#123456");
+    await expect.poll(() => saved.mock.calls).toEqual([["#123456"]]);
+    await hex.fill("#445566");
+    await page.getByRole("button", { name: "Done" }).click();
+    await expect.poll(() => saved.mock.lastCall).toEqual(["#445566"]);
+    await trigger.click();
+    await expect.element(hex).toHaveValue("#445566");
+    await panel.getByRole("button", { name: "Use default palette" }).click();
+    expect(saved).toHaveBeenLastCalledWith(null);
+    await expect.element(hex).toHaveValue("#009688");
   });
 
   it("uses editable autocomplete fields on phones and shares selections across layouts", async () => {

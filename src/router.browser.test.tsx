@@ -102,6 +102,7 @@ function createNavigationRouter(showHeading = true, tabs = false) {
     theme: "system",
     contrast: "system",
     density: "medium",
+    seedColor: null,
   });
   onTestFinished(() => {
     rootOptions.shellComponent = shellComponent;
@@ -136,7 +137,12 @@ describe("root color-scheme metadata", () => {
   it("reflects the system default and updates when the root loader refreshes", async () => {
     const router = createNavigationRouter();
     let theme: ThemePreference = "system";
-    router.routeTree.options.loader = () => ({ theme, contrast: "system", density: "medium" });
+    router.routeTree.options.loader = () => ({
+      theme,
+      contrast: "system",
+      density: "medium",
+      seedColor: null,
+    });
     router.update({
       ...router.options,
       InnerWrap: MetadataTestLayout,

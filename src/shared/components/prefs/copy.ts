@@ -14,6 +14,9 @@ export const saveError = (name: string) => `Couldn't save ${name} preference.`;
 export const title = "Preferences";
 export const description = "Changes are saved automatically.";
 export const done = "Done";
+export const general = "General";
+export const seedColor = "Seed color";
+export const restorePalette = "Use default palette";
 
 export const theme = {
   label: "Theme",

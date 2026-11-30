@@ -1,19 +1,23 @@
+import { useDebouncer } from "@tanstack/react-pacer";
 import { useId, useState } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { Button } from "#/shared/components/buttons/button";
 import { ButtonGroup } from "#/shared/components/buttons/button-group";
 import { IconButton } from "#/shared/components/buttons/icon-button";
+import { ColorPicker } from "#/shared/components/color-picker";
 import { Dialog, DialogContent } from "#/shared/components/dialog";
 import { MdSymbol } from "#/shared/components/symbol";
+import { Tab, TabList, TabPanel, TabPanels, Tabs } from "#/shared/components/tabs";
 import { AutocompleteField, type AutocompleteFieldOption } from "#/shared/components/text-field";
 import {
   contrastPreference,
   densityPreference,
+  defaultSeedColor,
   themePreference,
 } from "#/shared/constants/preferences";
 
-import { useContrast, useDensity, useTheme } from "./context";
+import { useContrast, useDensity, useSeedColor, useTheme } from "./context";
 import * as copy from "./copy";
 
 const preferencesBem = BEMHelper("preferences-dialog");
@@ -84,6 +88,37 @@ function PreferencePicker<Value extends string>({
   );
 }
 
+function SeedColorEditor() {
+  const { seedColor, setSeedColor } = useSeedColor();
+  const save = useDebouncer<(hex: string) => void, { pendingColor?: string }>(
+    (hex) => setSeedColor(hex === defaultSeedColor ? null : hex),
+    { wait: 450, onUnmount: (debouncer) => debouncer.flush() },
+    (state) => ({ pendingColor: state.isPending ? state.lastArgs?.[0] : undefined }),
+  );
+  const selected = save.state.pendingColor ?? seedColor ?? defaultSeedColor;
+  const isDefault = selected === defaultSeedColor;
+
+  return (
+    <div {...preferencesBem({ element: "seed" })}>
+      <ColorPicker
+        label={copy.seedColor}
+        value={selected}
+        onValueChange={(hex) => save.maybeExecute(hex)}
+      />
+      <Button
+        color="text"
+        disabled={isDefault}
+        onClick={() => {
+          save.cancel();
+          setSeedColor(null);
+        }}
+      >
+        {copy.restorePalette}
+      </Button>
+    </div>
+  );
+}
+
 interface PreferencesDialogProps {
   open: boolean;
   onClose: () => void;
@@ -106,26 +141,39 @@ function PreferencesDialog({ open, onClose }: PreferencesDialogProps) {
             </Button>
           }
         >
-          <div {...preferencesBem({ element: "pickers" })}>
-            <PreferencePicker
-              label={copy.theme.label}
-              options={themeOptions}
-              value={theme}
-              onChange={setTheme}
-            />
-            <PreferencePicker
-              label={copy.contrast.label}
-              options={contrastOptions}
-              value={contrast}
-              onChange={setContrast}
-            />
-            <PreferencePicker
-              label={copy.density.label}
-              options={densityOptions}
-              value={density}
-              onChange={setDensity}
-            />
-          </div>
+          <Tabs defaultValue="general">
+            <TabList aria-label={copy.title}>
+              <Tab value="general">{copy.general}</Tab>
+              <Tab value="seed">{copy.seedColor}</Tab>
+            </TabList>
+            <TabPanels>
+              <TabPanel value="general" tabIndex={-1}>
+                <div {...preferencesBem({ element: "pickers" })}>
+                  <PreferencePicker
+                    label={copy.theme.label}
+                    options={themeOptions}
+                    value={theme}
+                    onChange={setTheme}
+                  />
+                  <PreferencePicker
+                    label={copy.contrast.label}
+                    options={contrastOptions}
+                    value={contrast}
+                    onChange={setContrast}
+                  />
+                  <PreferencePicker
+                    label={copy.density.label}
+                    options={densityOptions}
+                    value={density}
+                    onChange={setDensity}
+                  />
+                </div>
+              </TabPanel>
+              <TabPanel value="seed" tabIndex={-1}>
+                {open && <SeedColorEditor />}
+              </TabPanel>
+            </TabPanels>
+          </Tabs>
         </DialogContent>
       )}
     </Dialog>

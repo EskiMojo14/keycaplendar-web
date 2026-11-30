@@ -11,11 +11,13 @@ type PreferenceAction =
   | "getThemePreference"
   | "getContrastPreference"
   | "getDensityPreference"
+  | "getSeedColorPreference"
+  | "setSeedColorPreference"
   | "setThemePreference"
   | "setContrastPreference"
   | "setDensityPreference";
 
-async function callPreference(page: Page, action: PreferenceAction, value?: string) {
+async function callPreference(page: Page, action: PreferenceAction, value?: string | null) {
   return page.evaluate(
     async (input) => {
       const url = "/src/shared/lib/preferences.ts";
@@ -35,11 +37,21 @@ test("guests use validated cookies and defaults for each preference", async ({ p
   expect(await callPreference(page, "getThemePreference")).toBe("system");
   expect(await callPreference(page, "getContrastPreference")).toBe("system");
   expect(await callPreference(page, "getDensityPreference")).toBe("medium");
+  expect(await callPreference(page, "getSeedColorPreference")).toBeNull();
 
   await callPreference(page, "setThemePreference", "dark");
   await callPreference(page, "setContrastPreference", "high");
   await callPreference(page, "setDensityPreference", "small");
+  await callPreference(page, "setSeedColorPreference", "#CC8844");
   await page.reload();
+  await expect(page.locator("body")).toHaveAttribute("data-palette", "cc8844");
+  await expect(page.locator('head link[href="/palettes/v1/cc8844.css"]')).toHaveCount(1);
+  await callPreference(page, "setSeedColorPreference", null);
+  await page.reload();
+  await expect(page.locator("body[data-palette]")).toHaveCount(0);
+  expect(
+    (await context.cookies()).find((cookie) => cookie.name === "keycaplendar-seed_color"),
+  ).toBeUndefined();
   expect(await callPreference(page, "getThemePreference")).toBe("dark");
   expect(await callPreference(page, "getContrastPreference")).toBe("high");
   expect(await callPreference(page, "getDensityPreference")).toBe("small");
@@ -65,6 +77,8 @@ test("invalid preference writes are rejected without changing cookies", async ({
   await page.goto("/");
   await callPreference(page, "setThemePreference", "dark");
   await expect(callPreference(page, "setThemePreference", "high")).rejects.toThrow();
+  await expect(callPreference(page, "setSeedColorPreference", "#aabbccdd")).rejects.toThrow();
+  expect(await callPreference(page, "getSeedColorPreference")).toBeNull();
   expect(await callPreference(page, "getThemePreference")).toBe("dark");
   expect(
     (await context.cookies()).find((cookie) => cookie.name === "keycaplendar-theme")?.value,
@@ -92,6 +106,7 @@ signedInTest(
     await callPreference(page, "setThemePreference", "dark");
     await callPreference(page, "setContrastPreference", "standard");
     await callPreference(page, "setDensityPreference", "large");
+    await callPreference(page, "setSeedColorPreference", "#123456");
     const savedCookies = await context.cookies();
     expect(savedCookies.find((cookie) => cookie.name === "keycaplendar-theme")?.value).toBe("dark");
     expect(savedCookies.find((cookie) => cookie.name === "keycaplendar-contrast")?.value).toBe(
@@ -103,11 +118,24 @@ signedInTest(
     await expect(callPreference(page, "setDensityPreference", "dark")).rejects.toThrow();
     const { data: settings, error } = await client
       .from("user_settings")
-      .select("theme, contrast, density")
+      .select("theme, contrast, density, seed_color")
       .eq("user_id", userId)
       .single();
     if (error) throw error;
-    expect(settings).toEqual({ theme: "dark", contrast: "standard", density: "large" });
+    expect(settings).toEqual({
+      theme: "dark",
+      contrast: "standard",
+      density: "large",
+      seed_color: "#123456",
+    });
+    await callPreference(page, "setSeedColorPreference", null);
+    const reset = await client
+      .from("user_settings")
+      .select("seed_color")
+      .eq("user_id", userId)
+      .single()
+      .throwOnError();
+    expect(reset.data.seed_color).toBeNull();
     expect(
       (await context.cookies()).find((cookie) => cookie.name === "keycaplendar-density")?.value,
     ).toBe("large");

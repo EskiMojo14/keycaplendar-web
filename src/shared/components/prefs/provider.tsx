@@ -6,11 +6,12 @@ import {
   setThemePreference,
   setContrastPreference,
   setDensityPreference,
+  setSeedColorPreference,
 } from "#/shared/lib/preferences";
 import { showSnackbar } from "#/shared/lib/snackbar";
 import { useAppDispatch } from "#/shared/store/hooks";
 
-import { ThemeContext, ContrastContext, DensityContext } from "./context";
+import { ThemeContext, ContrastContext, DensityContext, SeedColorContext } from "./context";
 import * as copy from "./copy";
 
 interface PrefProviderProps<Value> {
@@ -22,7 +23,7 @@ interface SavePreferenceOptions<Value> {
   data: Value;
 }
 
-function createPrefProvider<Value extends string, ContextValue>(
+function createPrefProvider<Value extends string | null, ContextValue>(
   name: string,
   PrefContext: Context<ContextValue>,
   save: (options: SavePreferenceOptions<Value>) => Promise<void>,
@@ -80,4 +81,11 @@ export const DensityProvider = createPrefProvider(
   DensityContext,
   setDensityPreference,
   (density, setDensity) => ({ density, setDensity }),
+);
+
+export const SeedColorProvider = createPrefProvider(
+  copy.seedColor,
+  SeedColorContext,
+  setSeedColorPreference,
+  (seedColor, setSeedColor) => ({ seedColor, setSeedColor }),
 );

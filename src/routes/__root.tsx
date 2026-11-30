@@ -27,12 +27,13 @@ import {
   NavigationRail,
   NavigationRailLayout,
 } from "#/shared/components/navigation-rail";
-import { useTheme, useContrast, useDensity } from "#/shared/components/prefs/context";
+import { useTheme, useContrast, useDensity, useSeedColor } from "#/shared/components/prefs/context";
 import { PreferencesAction } from "#/shared/components/prefs/dialog";
 import {
   ThemeProvider,
   ContrastProvider,
   DensityProvider,
+  SeedColorProvider,
 } from "#/shared/components/prefs/provider";
 import { SnackbarHost } from "#/shared/components/snackbar";
 import { symbolsUrl, MdSymbol } from "#/shared/components/symbol/index.tsx";
@@ -41,6 +42,7 @@ import {
   themePreference,
   contrastPreference,
   densityPreference,
+  seedColorPreference,
 } from "#/shared/constants/preferences";
 import { getAccount } from "#/shared/lib/account";
 import type { Account } from "#/shared/lib/account";
@@ -51,6 +53,7 @@ import {
   getThemePreference,
   getContrastPreference,
   getDensityPreference,
+  getSeedColorPreference,
 } from "#/shared/lib/preferences";
 import { showSnackbar } from "#/shared/lib/snackbar";
 import { createClient } from "#/shared/lib/supabase";
@@ -98,6 +101,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
       theme: getThemePreference(),
       contrast: getContrastPreference(),
       density: getDensityPreference(),
+      seedColor: getSeedColorPreference(),
     }),
   head: ({ loaderData }) => {
     const metadata = pageMetadata({ description: copy.pageDescription });
@@ -452,7 +456,9 @@ function RootDocument({ children }: { children: ReactNode }) {
     <ThemeProvider value={preferences?.theme ?? themePreference.defaultValue}>
       <ContrastProvider value={preferences?.contrast ?? contrastPreference.defaultValue}>
         <DensityProvider value={preferences?.density ?? densityPreference.defaultValue}>
-          <PreferenceDocument>{children}</PreferenceDocument>
+          <SeedColorProvider value={preferences?.seedColor ?? seedColorPreference.defaultValue}>
+            <PreferenceDocument>{children}</PreferenceDocument>
+          </SeedColorProvider>
         </DensityProvider>
       </ContrastProvider>
     </ThemeProvider>
@@ -463,12 +469,15 @@ function PreferenceDocument({ children }: { children: ReactNode }) {
   const { theme } = useTheme();
   const { contrast } = useContrast();
   const { density } = useDensity();
+  const { seedColor } = useSeedColor();
+  const palette = seedColor?.slice(1);
   return (
     <html lang="en" data-theme={theme} data-contrast={contrast} data-density={density}>
       <head>
         <HeadContent />
+        {palette && <link rel="stylesheet" href={`/palettes/v1/${palette}.css`} />}
       </head>
-      <body>
+      <body data-palette={palette}>
         <RootLayout>{children}</RootLayout>
         <TanStackDevtools
           config={{

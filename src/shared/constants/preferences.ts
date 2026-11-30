@@ -23,3 +23,19 @@ export const densityPreference = {
   schema: v.picklist(Constants.public.Enums.density_preference),
   defaultValue: "medium",
 } as const;
+
+export const defaultSeedColor = "#009688";
+
+export const seedColorPreference = {
+  name: "seed_color",
+  schema: v.nullable(
+    v.pipe(
+      v.string(),
+      v.hexColor(),
+      v.length(7),
+      v.toLowerCase(),
+      v.transform((hex) => (hex === defaultSeedColor ? null : hex)),
+    ),
+  ),
+  defaultValue: null,
+} as const;

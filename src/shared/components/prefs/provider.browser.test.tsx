@@ -15,6 +15,7 @@ import {
   setThemePreference,
   type setContrastPreference,
   type setDensityPreference,
+  type setSeedColorPreference,
 } from "#/shared/lib/preferences";
 import { makeStore } from "#/shared/store";
 
@@ -25,6 +26,7 @@ vi.mock("#/shared/lib/preferences", () => ({
   setThemePreference: vi.fn<typeof setThemePreference>(),
   setContrastPreference: vi.fn<typeof setContrastPreference>(),
   setDensityPreference: vi.fn<typeof setDensityPreference>(),
+  setSeedColorPreference: vi.fn<typeof setSeedColorPreference>(),
 }));
 
 afterEach(() => vi.resetAllMocks());

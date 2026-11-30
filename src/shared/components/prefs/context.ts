@@ -4,6 +4,7 @@ import {
   themePreference,
   contrastPreference,
   densityPreference,
+  seedColorPreference,
   type ThemePreference,
   type ContrastPreference,
   type DensityPreference,
@@ -36,3 +37,10 @@ export const { DensityContext, useDensity } = createOptionalContext<
   density: densityPreference.defaultValue,
   setDensity: missingProvider,
 }).with({ name: "density" });
+
+export const { SeedColorContext, useSeedColor } = createOptionalContext<
+  PrefContextValue<"seedColor", string | null>
+>({
+  seedColor: seedColorPreference.defaultValue,
+  setSeedColor: missingProvider,
+}).with({ name: "seedColor" });

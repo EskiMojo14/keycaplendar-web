@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(19);
+SELECT plan(20);
 
 INSERT INTO auth.users (id, email)
 VALUES
@@ -33,15 +33,15 @@ SELECT results_eq(
   'a user can create their own settings'
 );
 SELECT results_eq(
-  $$SELECT theme::text, contrast::text, density::text FROM public.user_settings$$,
-  $$VALUES (NULL::text, NULL::text, NULL::text)$$,
+  $$SELECT theme::text, contrast::text, density::text, seed_color FROM public.user_settings$$,
+  $$VALUES (NULL::text, NULL::text, NULL::text, NULL::text)$$,
   'new preferences are unset, allowing guest preferences to be imported'
 );
 SELECT results_eq(
   $$UPDATE public.user_settings
-    SET theme = 'system', contrast = 'high', density = 'small'
-    RETURNING theme::text, contrast::text, density::text$$,
-  $$VALUES ('system'::text, 'high'::text, 'small'::text)$$,
+    SET theme = 'system', contrast = 'high', density = 'small', seed_color = '#cc8844'
+    RETURNING theme::text, contrast::text, density::text, seed_color$$,
+  $$VALUES ('system'::text, 'high'::text, 'small'::text, '#cc8844'::text)$$,
   'a user can update and read their preferences'
 );
 SELECT results_eq(
@@ -63,6 +63,10 @@ SELECT throws_ok(
 SELECT throws_ok(
   $$UPDATE public.user_settings SET density = 'invalid'$$,
   '22P02', NULL, 'invalid densities are rejected'
+);
+SELECT throws_ok(
+  $$UPDATE public.user_settings SET seed_color = 'default'$$,
+  '23514', NULL, 'seed colors must be canonical hex values'
 );
 SELECT throws_ok(
   $$UPDATE public.user_settings SET user_id = '22222222-2222-2222-2222-222222222222'$$,
