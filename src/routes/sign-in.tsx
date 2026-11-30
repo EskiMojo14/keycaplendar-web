@@ -1,5 +1,5 @@
+import { useMutation } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
 import * as v from "valibot";
 
 import { Button } from "#/shared/components/buttons/button";
@@ -27,29 +27,27 @@ export const Route = createFileRoute("/sign-in")({
 function SignIn() {
   const { error: callbackError } = Route.useSearch();
   const dispatch = useAppDispatch();
-  const [pending, setPending] = useState(false);
-
-  async function signIn() {
-    setPending(true);
-    try {
+  const signIn = useMutation({
+    mutationFn: async () => {
       const callback = new URL("/auth/callback", window.location.origin);
-      const supabase = createClient();
-      const { error: signInError } = await supabase.auth.signInWithOAuth({
+      const { error } = await createClient().auth.signInWithOAuth({
         provider: "github",
         options: { redirectTo: callback.toString() },
       });
-      if (signInError) throw signInError;
-    } catch (signInError) {
-      console.error("Could not start sign-in.", signInError);
+      if (error) throw error;
+    },
+    onError: (error) => {
+      console.error("Could not start sign-in.", error);
       dispatch(
         showSnackbar({
           message: copy.signIn.error,
           duration: null,
         }),
       );
-      setPending(false);
-    }
-  }
+    },
+  });
+  // A successful start redirects to GitHub, so stay busy until the page unloads.
+  const pending = signIn.isPending || signIn.isSuccess;
 
   return (
     <EmptyState
@@ -63,7 +61,7 @@ function SignIn() {
         </>
       }
       action={
-        <Button color="outlined" loading={pending} onClick={() => void signIn()}>
+        <Button color="outlined" loading={pending} onClick={() => signIn.mutate()}>
           {copy.signIn.github}
         </Button>
       }
