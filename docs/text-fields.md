@@ -48,7 +48,8 @@ import { TextField } from "#/shared/components/text-field";
 - `disabled` uses native disabled behavior. `readOnly` remains focusable and
   included in form data. `aria-disabled` keeps focus available but prevents edits.
   These focusable disabled fields get a separate visible keyboard outline.
-- `leadingIcon` is decorative. `trailingIcon` accepts a decorative `MdSymbol` or
+- `leadingIcon` is decorative unless `interactiveLeadingIcon` is set for a labelled control.
+  `trailingIcon` accepts a decorative `MdSymbol` or
   an accessible standard-color `IconButton`, such as a clear or password-visibility action.
   Hide other decorative SVGs with `aria-hidden`; don't hide interactive actions.
   Trailing content becomes inert when the field is disabled.

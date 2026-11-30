@@ -23,6 +23,8 @@ import { ColorPicker } from "#/shared/components/color-picker";
 
 ## Behavior
 
+- Activate the hex swatch to open the browser's native color picker. Choosing
+  a color updates the hex field and HCT channels, just like typing a valid hex.
 - The picker keeps the requested hue, chroma and tone while `value` matches the
   color it last emitted. Hue therefore survives zero chroma, and chroma above
   the sRGB gamut stays where the user put it, while the emitted hex uses the

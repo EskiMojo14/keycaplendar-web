@@ -11,6 +11,7 @@ interface TextFieldAppearance {
   supportingText?: string;
   error?: string;
   leadingIcon?: ReactNode;
+  interactiveLeadingIcon?: boolean;
   trailingIcon?: ReactNode;
 }
 
@@ -41,6 +42,7 @@ export function TextField({
   id: idProp,
   label,
   leadingIcon,
+  interactiveLeadingIcon,
   placeholder,
   readOnly,
   required,
@@ -100,7 +102,11 @@ export function TextField({
           </span>
         </label>
         {leadingIcon && (
-          <span {...fieldBem({ element: "leading" })} aria-hidden="true">
+          <span
+            {...fieldBem({ element: "leading" })}
+            aria-hidden={interactiveLeadingIcon ? undefined : true}
+            inert={interactiveLeadingIcon && blocked}
+          >
             {leadingIcon}
           </span>
         )}

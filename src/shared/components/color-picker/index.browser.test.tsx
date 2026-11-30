@@ -30,6 +30,17 @@ test("typing a hex color updates the HCT channels", async () => {
   await expect.element(page.getByRole("slider", { name: "Tone" })).toHaveValue("100");
 });
 
+test("choosing a native color updates the hex field and HCT controls", async () => {
+  const onValueChange = vi.fn<(hex: string) => void>();
+  await page.render(<PickerHarness initialValue="#abc" onValueChange={onValueChange} />);
+  const swatch = page.getByLabelText("Choose color");
+  await expect.element(swatch).toHaveValue("#aabbcc");
+  await swatch.fill("#ffffff");
+  expect(onValueChange).toHaveBeenLastCalledWith("#ffffff");
+  await expect.element(page.getByRole("textbox", { name: "Hex color" })).toHaveValue("#FFFFFF");
+  await expect.element(page.getByRole("slider", { name: "Tone" })).toHaveValue("100");
+});
+
 test("sliders change the color from the keyboard", async () => {
   const onValueChange = vi.fn<(hex: string) => void>();
   await page.render(<PickerHarness initialValue="#009bcd" onValueChange={onValueChange} />);

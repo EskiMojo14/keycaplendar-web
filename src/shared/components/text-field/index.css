@@ -231,7 +231,7 @@
     color: var(--text-field-leading-color);
   }
 
-  &__leading {
+  &__leading[aria-hidden="true"] {
     pointer-events: none;
   }
 

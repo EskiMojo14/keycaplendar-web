@@ -99,13 +99,16 @@ export function ColorPicker({
     return formatChannel(color[field]);
   };
 
-  const handleHexChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const text = event.currentTarget.value;
-    setDraft({ field: "hex", text });
-    if (!isHexColor(text)) return;
+  const commitHex = (text: string) => {
     const next = stateFromHex(text);
     setState(next);
     if (next.hex !== hex) onValueChange(next.hex);
+  };
+
+  const handleHexChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const text = event.currentTarget.value;
+    setDraft({ field: "hex", text });
+    if (isHexColor(text)) commitHex(text);
   };
 
   const handleChannelText = (channel: HctChannel, event: ChangeEvent<HTMLInputElement>) => {
@@ -141,7 +144,21 @@ export function ColorPicker({
         spellCheck={false}
         maxLength={7}
         trailingIcon={hexTrailingIcon}
-        leadingIcon={<span {...pickerBem({ element: "swatch" })} style={{ background: hex }} />}
+        interactiveLeadingIcon
+        leadingIcon={
+          <span {...pickerBem({ element: "swatch" })} style={{ background: hex }}>
+            <input
+              {...pickerBem({ element: "native-input" })}
+              type="color"
+              aria-label={copy.chooseColor}
+              value={hex}
+              onChange={(event) => {
+                clearDraft();
+                commitHex(event.currentTarget.value);
+              }}
+            />
+          </span>
+        }
       />
       {channels.map((channel) => {
         const { min, max } = channelRanges[channel];
