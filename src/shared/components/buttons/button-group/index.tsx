@@ -1,3 +1,4 @@
+import { radEventListeners } from "rad-event-listeners";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ComponentPropsWithRef, KeyboardEvent, PointerEvent } from "react";
 import BEMHelper from "react-bem-helper";
@@ -142,12 +143,15 @@ export function ButtonGroup({
       setPressedId(undefined);
     };
     const preference = matchMedia("(prefers-reduced-motion: reduce)");
-    document.addEventListener("pointerup", endPointer, true);
-    document.addEventListener("pointercancel", endPointer, true);
-    document.addEventListener("keyup", endKey, true);
-    window.addEventListener("blur", reset);
-    window.addEventListener("resize", reset);
-    preference.addEventListener("change", reset);
+    const listeners = new AbortController();
+    const { signal } = listeners;
+    radEventListeners(
+      document,
+      { pointerup: endPointer, pointercancel: endPointer, keyup: endKey },
+      { capture: true, signal },
+    );
+    radEventListeners(window, { blur: reset, resize: reset }, { signal });
+    radEventListeners(preference, { change: reset }, { signal });
     const group = groupRef.current;
     let height = group?.getBoundingClientRect().height;
     const observer = new ResizeObserver(() => {
@@ -161,12 +165,7 @@ export function ButtonGroup({
     return () => {
       attributes.disconnect();
       observer.disconnect();
-      document.removeEventListener("pointerup", endPointer, true);
-      document.removeEventListener("pointercancel", endPointer, true);
-      document.removeEventListener("keyup", endKey, true);
-      window.removeEventListener("blur", reset);
-      window.removeEventListener("resize", reset);
-      preference.removeEventListener("change", reset);
+      listeners.abort();
       cancelMotion();
     };
   }, [cancelMotion, release]);

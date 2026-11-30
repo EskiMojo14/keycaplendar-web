@@ -36,3 +36,11 @@ JSDoc types from Vite+'s bundled Oxlint API.
   alt text, icon names in `MdSymbol`, and `aria-hidden` text are excluded.
 - Browser and end-to-end tests assert user-visible behavior rather than
   `toHaveClass` or `toHaveStyle`.
+- A function that adds more than one event listener uses `radEventListeners`
+  from `rad-event-listeners` instead of separate `addEventListener` calls. When
+  listeners span several targets, share one `AbortController` by passing
+  `{ signal }` as the third argument. Calls in separate nested functions are
+  counted separately, and tests and stories are excluded. If TypeScript has no
+  `on*` property for an event, add an optional shim to
+  [`types/non-baseline.d.ts`](../types/non-baseline.d.ts) so the event type can
+  be inferred.

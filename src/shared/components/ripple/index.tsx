@@ -2,6 +2,7 @@
  * Adapted from https://github.com/EskiMojo14/eskimojo/tree/main/src/shared/components/ripple
  * Copyright (c) 2026 eskimojo. Licensed under MIT; see THIRD_PARTY_NOTICES.
  */
+import { radEventListeners } from "rad-event-listeners";
 import { useCallback, useEffect, useRef, type DOMAttributes } from "react";
 
 import { durationInMilliseconds } from "#/shared/styles/motion/time";
@@ -178,25 +179,22 @@ export function useRipple<T extends HTMLElement>(props: RippleHandlers<T> = {}, 
       active.animations.push(grow, fadeIn);
     }
 
-    const options = { signal: active.listeners.signal, capture: true };
-    motionPreference.addEventListener("change", clear, options);
-    host.ownerDocument.addEventListener(
-      "pointerup",
-      (event) => {
-        if (event.pointerId === active.pointerId) release();
+    const { signal } = active.listeners;
+    radEventListeners(motionPreference, { change: clear }, { capture: true, signal });
+    radEventListeners(
+      host.ownerDocument,
+      {
+        pointerup(event) {
+          if (event.pointerId === active.pointerId) release();
+        },
+        pointercancel(event) {
+          if (event.pointerId === active.pointerId) clear();
+        },
       },
-      options,
+      { capture: true, signal },
     );
-    host.ownerDocument.addEventListener(
-      "pointercancel",
-      (event) => {
-        if (event.pointerId === active.pointerId) clear();
-      },
-      options,
-    );
-    host.ownerDocument.defaultView?.addEventListener("blur", clear, {
-      signal: active.listeners.signal,
-    });
+    const view = host.ownerDocument.defaultView;
+    if (view) radEventListeners(view, { blur: clear }, { signal });
   }
 
   const handlers: RippleHandlers<T> = {

@@ -1,3 +1,4 @@
+import { radEventListeners } from "rad-event-listeners";
 /*
  * Adapted from EskiMojo14/eskimojo at bb4776b4d2060e4dfebc57dc79dc37899b6cce3e.
  * Copyright (c) 2026 eskimojo. Licensed under MIT; see THIRD_PARTY_NOTICES.
@@ -206,11 +207,15 @@ function useDialogLifecycle({ open, closedby }: Pick<DialogProps, "open" | "clos
       if (backdropPress?.pointerId === event.pointerId) backdropPress = null;
     };
 
+    let unsubscribeDialog: (() => void) | undefined;
+
     if (dialog) {
       closeRef.current = closeDialog;
-      dialog.addEventListener("pointerdown", handlePointerDown);
-      dialog.addEventListener("pointerup", handlePointerUp);
-      dialog.addEventListener("pointercancel", handlePointerCancel);
+      unsubscribeDialog = radEventListeners(dialog, {
+        pointerdown: handlePointerDown,
+        pointerup: handlePointerUp,
+        pointercancel: handlePointerCancel,
+      });
 
       if (open && !dialog.open) {
         dialog.showModal();
@@ -224,12 +229,7 @@ function useDialogLifecycle({ open, closedby }: Pick<DialogProps, "open" | "clos
 
     return () => {
       closeRef.current = null;
-
-      if (dialog) {
-        dialog.removeEventListener("pointerdown", handlePointerDown);
-        dialog.removeEventListener("pointerup", handlePointerUp);
-        dialog.removeEventListener("pointercancel", handlePointerCancel);
-      }
+      unsubscribeDialog?.();
     };
   }, [open, closedby, requestClose, transition]);
 

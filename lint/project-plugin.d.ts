@@ -4,6 +4,7 @@ type ProjectRules = {
   "no-browser-style-assertions": Rule;
   "no-direct-runtime-env": Rule;
   "no-hardcoded-ui-copy": Rule;
+  "prefer-rad-event-listeners": Rule;
 };
 
 declare const project: Omit<Plugin, "rules"> & { rules: ProjectRules };

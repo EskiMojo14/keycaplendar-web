@@ -1,3 +1,4 @@
+import { radEventListeners } from "rad-event-listeners";
 /*
  * Adapted from EskiMojo14/eskimojo at 20f7ad2d1bebd7495eb4025840b34aaf70a2272d.
  * Copyright (c) 2026 eskimojo. Licensed under MIT; see THIRD_PARTY_NOTICES.
@@ -184,24 +185,29 @@ export function withTooltip<P extends TriggerProps>(
         event.stopImmediatePropagation();
       };
 
-      document.addEventListener("keydown", dismiss, true);
-      document.addEventListener("pointerdown", outsidePress, true);
-      document.addEventListener("pointerup", endPress, true);
-      document.addEventListener("pointercancel", endPress, true);
-      trigger.addEventListener("pointerdown", startPress, true);
-      trigger.addEventListener("keydown", clearPress, true);
-      trigger.addEventListener("click", preventLongPressActivation, true);
-      hint.addEventListener("beforetoggle", closeOtherHints);
-      return () => {
-        document.removeEventListener("keydown", dismiss, true);
-        document.removeEventListener("pointerdown", outsidePress, true);
-        document.removeEventListener("pointerup", endPress, true);
-        document.removeEventListener("pointercancel", endPress, true);
-        trigger.removeEventListener("pointerdown", startPress, true);
-        trigger.removeEventListener("keydown", clearPress, true);
-        trigger.removeEventListener("click", preventLongPressActivation, true);
-        hint.removeEventListener("beforetoggle", closeOtherHints);
-      };
+      const listeners = new AbortController();
+      const { signal } = listeners;
+      radEventListeners(
+        document,
+        {
+          keydown: dismiss,
+          pointerdown: outsidePress,
+          pointerup: endPress,
+          pointercancel: endPress,
+        },
+        { capture: true, signal },
+      );
+      radEventListeners(
+        trigger,
+        {
+          pointerdown: startPress,
+          keydown: clearPress,
+          click: preventLongPressActivation,
+        },
+        { capture: true, signal },
+      );
+      radEventListeners(hint, { beforetoggle: closeOtherHints }, { signal });
+      return () => listeners.abort();
     }, [allProps, hasTooltip, id, labelWithTooltip, rich, tooltip, tooltipId]);
 
     const triggerStyle: TriggerStyle = { ...style };

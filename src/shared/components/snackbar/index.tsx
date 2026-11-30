@@ -1,4 +1,5 @@
 import { useHydrated } from "@tanstack/react-router";
+import { radEventListeners } from "rad-event-listeners";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import BEMHelper from "react-bem-helper";
 
@@ -106,22 +107,25 @@ function Snackbar({ message, announce, exiting, onExited }: SnackbarProps) {
       attributes: true,
       attributeFilter: ["open"],
     });
-    document.addEventListener("visibilitychange", synchronize);
-    document.addEventListener("focus", focusChanged, true);
-    surface.addEventListener("pointerenter", pointerEnter);
-    surface.addEventListener("pointerleave", pointerLeave);
-    surface.addEventListener("blur", focusLeft, true);
+    const listeners = new AbortController();
+    const { signal } = listeners;
+    radEventListeners(
+      document,
+      { visibilitychange: synchronize, focus: [focusChanged, true] },
+      { signal },
+    );
+    radEventListeners(
+      surface,
+      { pointerenter: pointerEnter, pointerleave: pointerLeave, blur: [focusLeft, true] },
+      { signal },
+    );
     synchronize();
 
     return () => {
       active = false;
       pause();
       observer.disconnect();
-      document.removeEventListener("visibilitychange", synchronize);
-      document.removeEventListener("focus", focusChanged, true);
-      surface.removeEventListener("pointerenter", pointerEnter);
-      surface.removeEventListener("pointerleave", pointerLeave);
-      surface.removeEventListener("blur", focusLeft, true);
+      listeners.abort();
       const restoreFocus = surface.contains(document.activeElement);
       if (visible) surface.hidePopover();
       const previousFocus = previousFocusRef.current;

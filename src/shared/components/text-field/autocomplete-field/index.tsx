@@ -1,3 +1,4 @@
+import { radEventListeners } from "rad-event-listeners";
 import { useEffect, useEffectEvent, useId, useMemo, useRef } from "react";
 import type { ComponentPropsWithRef, KeyboardEvent, KeyboardEventHandler, ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
@@ -487,23 +488,24 @@ export function AutocompleteField<const TValue extends string = string>(
     observer.observe(fieldContainer);
     observer.observe(popup);
     popup.inert = !isPopoverOpen(popup);
-    popup.addEventListener("beforetoggle", beforeToggle);
-    popup.addEventListener("toggle", position);
-    document.addEventListener("focusin", outsideInteraction);
-    document.addEventListener("pointerdown", outsideInteraction);
-    document.addEventListener("keydown", escape);
-    document.addEventListener("scroll", position, true);
-    window.addEventListener("resize", position);
+    const listeners = new AbortController();
+    const { signal } = listeners;
+    radEventListeners(popup, { beforetoggle: beforeToggle, toggle: position }, { signal });
+    radEventListeners(
+      document,
+      {
+        focusin: outsideInteraction,
+        pointerdown: outsideInteraction,
+        keydown: escape,
+        scroll: [position, true],
+      },
+      { signal },
+    );
+    radEventListeners(window, { resize: position }, { signal });
     return () => {
       observer.disconnect();
       fieldContainer.style.removeProperty("anchor-name");
-      popup.removeEventListener("beforetoggle", beforeToggle);
-      popup.removeEventListener("toggle", position);
-      document.removeEventListener("focusin", outsideInteraction);
-      document.removeEventListener("pointerdown", outsideInteraction);
-      document.removeEventListener("keydown", escape);
-      document.removeEventListener("scroll", position, true);
-      window.removeEventListener("resize", position);
+      listeners.abort();
     };
   }, [actions, generatedId, popupRef, rootRef]);
 

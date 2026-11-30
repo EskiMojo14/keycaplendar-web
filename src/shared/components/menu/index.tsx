@@ -1,5 +1,6 @@
 import { createLink } from "@tanstack/react-router";
 import type { AnyRouter, LinkComponentProps, RegisteredRouter } from "@tanstack/react-router";
+import { radEventListeners } from "rad-event-listeners";
 import { createContext, useContext, useEffect, useId, useRef, useState } from "react";
 import type {
   ComponentPropsWithRef,
@@ -159,18 +160,18 @@ export function Menu({
     observer.observe(menu);
     observer.observe(button);
     menu.inert = !isOpen(menu);
-    menu.addEventListener("beforetoggle", beforeToggle);
-    menu.addEventListener("toggle", toggle);
-    document.addEventListener("focusin", outsideFocus);
-    document.addEventListener("scroll", positionFallback, true);
-    window.addEventListener("resize", positionFallback);
+    const listeners = new AbortController();
+    const { signal } = listeners;
+    radEventListeners(menu, { beforetoggle: beforeToggle, toggle }, { signal });
+    radEventListeners(
+      document,
+      { focusin: outsideFocus, scroll: [positionFallback, true] },
+      { signal },
+    );
+    radEventListeners(window, { resize: positionFallback }, { signal });
     return () => {
       observer.disconnect();
-      menu.removeEventListener("beforetoggle", beforeToggle);
-      menu.removeEventListener("toggle", toggle);
-      document.removeEventListener("focusin", outsideFocus);
-      document.removeEventListener("scroll", positionFallback, true);
-      window.removeEventListener("resize", positionFallback);
+      listeners.abort();
     };
   }, [align, id, menuRef, triggerRef, groupRef]);
 

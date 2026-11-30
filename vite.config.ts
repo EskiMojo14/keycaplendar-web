@@ -60,6 +60,7 @@ const config = defineConfig({
       "project/no-browser-style-assertions": "error",
       "project/no-direct-runtime-env": "error",
       "project/no-hardcoded-ui-copy": "warn",
+      "project/prefer-rad-event-listeners": "error",
       "jsx-a11y/label-has-associated-control": [
         "warn",
         { controlComponents: ["Checkbox", "Radio", "Switch"] },
