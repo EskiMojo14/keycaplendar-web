@@ -9,6 +9,7 @@ import { CircularProgress } from "#/shared/components/progress";
 import { useRipple } from "#/shared/components/ripple";
 import { withTooltip } from "#/shared/components/tooltip";
 import type { TooltipProps } from "#/shared/components/tooltip";
+import { triggerHaptic } from "#/shared/lib/haptics";
 
 const iconButtonBem = BEMHelper("icon-button");
 
@@ -101,6 +102,7 @@ function IconButtonBase({
     }
 
     onClick?.(event);
+    if (selected !== undefined && !event.defaultPrevented) triggerHaptic("selection");
   };
 
   return (

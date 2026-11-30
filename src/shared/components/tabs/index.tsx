@@ -26,6 +26,7 @@ import { flushSync } from "react-dom";
 
 import { LoadingPlaceholder } from "#/shared/components/loading-indicator";
 import { useRipple } from "#/shared/components/ripple";
+import { triggerHaptic, triggerLinkSelectionHaptic } from "#/shared/lib/haptics";
 import { mergeRefs } from "#/shared/lib/merge-refs";
 
 import * as copy from "./copy";
@@ -140,6 +141,7 @@ export function ExternalLinkTab({
       return;
     }
 
+    triggerLinkSelectionHaptic(event);
     onClick?.(event);
   };
 
@@ -201,6 +203,7 @@ export function Tabs({
     value,
     select: (nextValue) => {
       if (nextValue === value) return;
+      triggerHaptic("selection");
       if (controlledValue === undefined) setUncontrolledValue(nextValue);
       onValueChange?.(nextValue);
     },

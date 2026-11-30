@@ -1,6 +1,7 @@
 import { act, Suspense, use, useState } from "react";
 import { expect, onTestFinished, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
+import { WebHaptics } from "web-haptics";
 
 import { NavigationRailLayout } from "#/shared/components/navigation-rail";
 
@@ -424,4 +425,16 @@ test("routed panel suspension keeps its navigation and surrounding controls avai
   });
   await expect.element(page.getByText("Upcoming releases")).toBeVisible();
   await expect.element(page.getByRole("progressbar")).not.toBeInTheDocument();
+});
+
+test("selection haptics fire only when the selected tab changes", async () => {
+  using triggerHaptic = vi.spyOn(WebHaptics.prototype, "trigger").mockResolvedValue();
+  await page.render(<Demo />);
+  const live = page.getByRole("tab", { name: "Live" });
+  await live.click();
+  await live.click();
+  expect(triggerHaptic).toHaveBeenCalledExactlyOnceWith("selection");
+  await userEvent.keyboard("{ArrowRight}");
+  await expect.element(page.getByRole("tab", { name: "Archive" })).toHaveFocus();
+  expect(triggerHaptic).toHaveBeenCalledTimes(2);
 });

@@ -45,6 +45,8 @@ verified project decisions.
   and dividers, anchored popovers, keyboard navigation, and browser fallbacks.
 - [Link buttons](link-buttons.md): Button-family organization, native external
   anchors, typed internal navigation, current-page styling, and disabled behavior.
+- [Haptics](haptics.md): Shared `web-haptics` instance, which interactions give
+  feedback, and how to test it.
 - [Floating action button](fab.md): Icon-only primary actions, sizes, colors,
   accessibility, and placement.
 - [Button groups](button-groups.md): Standard and connected MD3 layouts,

@@ -3,6 +3,7 @@ import BEMHelper from "react-bem-helper";
 
 import { useRipple } from "#/shared/components/ripple";
 import { MdSymbol } from "#/shared/components/symbol";
+import { triggerHaptic, triggerLinkSelectionHaptic } from "#/shared/lib/haptics";
 
 const chipBem = BEMHelper("chip");
 
@@ -79,6 +80,7 @@ function removeChip(control: HTMLElement, onRemove: () => void) {
   if (chip?.contains(control.ownerDocument.activeElement)) {
     (next ?? previous)?.focus();
   }
+  triggerHaptic("light");
   onRemove();
 }
 
@@ -270,6 +272,7 @@ export function ChipButton({
             return;
           }
           onClick?.(event);
+          if (selected !== undefined && !event.defaultPrevented) triggerHaptic("selection");
         }}
       >
         {ripple}
@@ -335,6 +338,7 @@ export function ChipLink({
       event.stopPropagation();
       return;
     }
+    if (variant === "filter") triggerLinkSelectionHaptic(event);
     onClick?.(event);
   };
 

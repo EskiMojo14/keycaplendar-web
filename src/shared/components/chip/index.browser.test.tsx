@@ -9,6 +9,7 @@ import { createRef, useRef, useState } from "react";
 import type { MouseEventHandler } from "react";
 import { beforeEach, expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
+import { WebHaptics } from "web-haptics";
 
 import {
   AssistChip,
@@ -275,4 +276,49 @@ test("internal chips navigate through the router, expose current-page state and 
   await page.getByRole("link", { name: "Unavailable", exact: true }).click({ force: true });
   await page.getByRole("link", { name: "Cancel", exact: true }).click();
   expect(router.state.location.hash).toBe("suggested");
+});
+
+test("filter selection and removal give haptic feedback", async () => {
+  using triggerHaptic = vi.spyOn(WebHaptics.prototype, "trigger").mockResolvedValue();
+  await page.render(
+    <>
+      <Filters />
+      <Recipients />
+    </>,
+    { container },
+  );
+  await page.getByRole("button", { name: "Unread", exact: true }).click();
+  expect(triggerHaptic).toHaveBeenLastCalledWith("selection");
+  await page.getByRole("button", { name: "Alex", exact: true }).click();
+  expect(triggerHaptic).toHaveBeenCalledTimes(1);
+  await page.getByRole("button", { name: "Remove Alex" }).click();
+  expect(triggerHaptic).toHaveBeenLastCalledWith("light");
+  expect(triggerHaptic).toHaveBeenCalledTimes(2);
+});
+
+test("internal filter links give selection feedback only when changing destination", async () => {
+  using triggerHaptic = vi.spyOn(WebHaptics.prototype, "trigger").mockResolvedValue();
+  const rootRoute = createRootRoute({
+    component: () => (
+      <div style={{ display: "flex", gap: 32 }}>
+        <InternalLinkFilterChip to="/{-$tab}" params={{ tab: undefined }}>
+          Calendar
+        </InternalLinkFilterChip>
+        <InternalLinkFilterChip to="/{-$tab}" params={{ tab: "live" }}>
+          Live
+        </InternalLinkFilterChip>
+      </div>
+    ),
+  });
+  const tabRoute = createRoute({ getParentRoute: () => rootRoute, path: "/{-$tab}" });
+  const routeTree = rootRoute.addChildren([tabRoute]);
+  const history = createMemoryHistory({ initialEntries: ["/"] });
+  const router = createRouter({ routeTree, history });
+  await router.load();
+  await page.render(<RouterProvider router={router} />, { container });
+  await page.getByRole("link", { name: "Calendar" }).click();
+  expect(triggerHaptic).not.toHaveBeenCalled();
+  await page.getByRole("link", { name: "Live" }).click();
+  await expect.poll(() => router.state.location.pathname).toBe("/live");
+  expect(triggerHaptic).toHaveBeenCalledExactlyOnceWith("selection");
 });

@@ -10,6 +10,7 @@ import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field/text-field";
 import type { SingleLineTextFieldProps } from "#/shared/components/text-field/text-field";
 import { useLocalSlice } from "#/shared/hooks/use-local-slice";
+import { triggerHaptic } from "#/shared/lib/haptics";
 import { mergeRefs } from "#/shared/lib/merge-refs";
 import { isPopoverOpen, positionPopover } from "#/shared/lib/popover";
 
@@ -358,6 +359,7 @@ export function AutocompleteField<const TValue extends string = string>(
         ? values.filter((key) => key !== option.value)
         : [...values, option.value]
       : [option.value];
+    if (multiple || !values.includes(option.value)) triggerHaptic("selection");
     changeSelection(next);
     if (multiple) {
       actions.queryCleared();
