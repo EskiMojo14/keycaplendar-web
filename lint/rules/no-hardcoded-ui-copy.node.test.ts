@@ -16,6 +16,10 @@ ruleTester.run("no-hardcoded-ui-copy", project.rules["no-hardcoded-ui-copy"], {
       code: "<span aria-hidden={true}>*</span>",
       filename: "/project/src/routes/page.tsx",
     },
+    {
+      code: '<span aria-hidden={"true"}>*</span>',
+      filename: "/project/src/routes/page.tsx",
+    },
     { code: '<img alt="" />', filename: "/project/src/routes/page.tsx" },
   ],
   invalid: [
@@ -31,6 +35,11 @@ ruleTester.run("no-hardcoded-ui-copy", project.rules["no-hardcoded-ui-copy"], {
     },
     {
       code: '<input aria-label="Search" />',
+      filename: "/project/src/shared/component.tsx",
+      errors: [{ messageId: "useCopyModule" }],
+    },
+    {
+      code: '<input aria-label={"Search"} />',
       filename: "/project/src/shared/component.tsx",
       errors: [{ messageId: "useCopyModule" }],
     },

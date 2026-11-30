@@ -16,7 +16,7 @@ export function isProjectSource(filename) {
 
 /** @param {string} filename */
 export function isTestOrStory(filename) {
-  return testOrStoryFilename.test(filename);
+  return testOrStoryFilename.test(normalizedFilename(filename));
 }
 
 /** @param {string} filename */
