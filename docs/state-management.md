@@ -47,6 +47,7 @@ the license; the switch uses that text as its accessible description.
 Sound is the only boolean preference. Its cookie stores `"true"` or `"false"`,
 so `soundPreference.cookieSchema` parses the string with `v.parseBoolean()`;
 the account column stores a nullable boolean.
+Components read it through `useSoundEffect`; see [Sounds](sounds.md).
 Both layouts use the labels and icon names in the [preference copy](../src/shared/components/prefs/copy.ts),
 and [the symbol registry](../vite/known-symbols.ts) reads those same names for the production font subset.
 

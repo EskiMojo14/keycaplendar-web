@@ -10,6 +10,7 @@ import { useRipple } from "#/shared/components/ripple";
 import { withTooltip } from "#/shared/components/tooltip";
 import type { TooltipProps } from "#/shared/components/tooltip";
 import { triggerHaptic } from "#/shared/lib/haptics";
+import { useSoundEffect } from "#/shared/lib/sounds";
 
 const iconButtonBem = BEMHelper("icon-button");
 
@@ -83,6 +84,7 @@ function IconButtonBase({
   ...buttonProps
 }: IconButtonBaseProps) {
   const { size, groupPressed } = useButtonGroupItem(sizeProp, buttonProps.id);
+  const playSoundEffect = useSoundEffect();
   const { handlers, ripple } = useRipple<HTMLButtonElement>({
     disabled: disabled || loading,
     "aria-disabled": ariaDisabled,
@@ -102,7 +104,9 @@ function IconButtonBase({
     }
 
     onClick?.(event);
-    if (selected !== undefined && !event.defaultPrevented) triggerHaptic("selection");
+    if (selected === undefined || event.defaultPrevented) return;
+    triggerHaptic("selection");
+    playSoundEffect(selected ? "toggleOff" : "toggleOn");
   };
 
   return (

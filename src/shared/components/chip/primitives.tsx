@@ -3,7 +3,9 @@ import BEMHelper from "react-bem-helper";
 
 import { useRipple } from "#/shared/components/ripple";
 import { MdSymbol } from "#/shared/components/symbol";
-import { triggerHaptic, triggerLinkSelectionHaptic } from "#/shared/lib/haptics";
+import { triggerHaptic } from "#/shared/lib/haptics";
+import { isLinkNavigationClick } from "#/shared/lib/links";
+import { useSoundEffect, type PlaySoundEffect } from "#/shared/lib/sounds";
 
 const chipBem = BEMHelper("chip");
 
@@ -68,7 +70,7 @@ function chipActions(control: HTMLElement) {
   );
 }
 
-function removeChip(control: HTMLElement, onRemove: () => void) {
+function removeChip(control: HTMLElement, onRemove: () => void, playSoundEffect: PlaySoundEffect) {
   const chip = control.closest(".chip");
   const actions = chipActions(control);
   const index = actions.indexOf(control);
@@ -81,17 +83,22 @@ function removeChip(control: HTMLElement, onRemove: () => void) {
     (next ?? previous)?.focus();
   }
   triggerHaptic("light");
+  playSoundEffect("remove");
   onRemove();
 }
 
-function handleChipKeyDown(event: KeyboardEvent<HTMLElement>, onRemove?: () => void) {
+function handleChipKeyDown(
+  event: KeyboardEvent<HTMLElement>,
+  playSoundEffect: PlaySoundEffect,
+  onRemove?: () => void,
+) {
   if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
     return;
   }
 
   if (onRemove && (event.key === "Backspace" || event.key === "Delete")) {
     event.preventDefault();
-    removeChip(event.currentTarget, onRemove);
+    removeChip(event.currentTarget, onRemove, playSoundEffect);
     return;
   }
 
@@ -120,11 +127,12 @@ interface ChipRemoveProps {
 }
 
 function ChipRemove({ disabled, ariaDisabled, onRemove, removeLabel }: ChipRemoveProps) {
+  const playSoundEffect = useSoundEffect();
   const { handlers, ripple } = useRipple<HTMLButtonElement>({
     disabled,
     "aria-disabled": ariaDisabled,
     onKeyDown: (event) => {
-      handleChipKeyDown(event, disabled || ariaDisabled ? undefined : onRemove);
+      handleChipKeyDown(event, playSoundEffect, disabled || ariaDisabled ? undefined : onRemove);
     },
   });
 
@@ -142,7 +150,7 @@ function ChipRemove({ disabled, ariaDisabled, onRemove, removeLabel }: ChipRemov
           event.stopPropagation();
           return;
         }
-        removeChip(event.currentTarget, onRemove);
+        removeChip(event.currentTarget, onRemove, playSoundEffect);
       }}
     >
       {ripple}
@@ -233,12 +241,13 @@ export function ChipButton({
   const ariaDisabledState = ariaDisabled === true || ariaDisabled === "true";
   const isDisabled = disabled || ariaDisabledState;
   const appearance = { variant, selected: selected === true, icon, avatar, trailingIcon };
+  const playSoundEffect = useSoundEffect();
   const { handlers, ripple } = useRipple<HTMLButtonElement>({
     disabled: isDisabled,
     onBlur,
     onKeyDown: (event) => {
       onKeyDown?.(event);
-      handleChipKeyDown(event, isDisabled ? undefined : onRemove);
+      handleChipKeyDown(event, playSoundEffect, isDisabled ? undefined : onRemove);
     },
     onKeyUp,
     onPointerDown,
@@ -272,7 +281,9 @@ export function ChipButton({
             return;
           }
           onClick?.(event);
-          if (selected !== undefined && !event.defaultPrevented) triggerHaptic("selection");
+          if (selected === undefined || event.defaultPrevented) return;
+          triggerHaptic("selection");
+          playSoundEffect(selected ? "toggleOff" : "toggleOn");
         }}
       >
         {ripple}
@@ -321,12 +332,13 @@ export function ChipLink({
     avatar,
     trailingIcon,
   };
+  const playSoundEffect = useSoundEffect();
   const { handlers, ripple } = useRipple<HTMLAnchorElement>({
     disabled: isDisabled,
     onBlur,
     onKeyDown: (event) => {
       onKeyDown?.(event);
-      handleChipKeyDown(event, isDisabled ? undefined : onRemove);
+      handleChipKeyDown(event, playSoundEffect, isDisabled ? undefined : onRemove);
     },
     onKeyUp,
     onPointerDown,
@@ -338,7 +350,10 @@ export function ChipLink({
       event.stopPropagation();
       return;
     }
-    if (variant === "filter") triggerLinkSelectionHaptic(event);
+    if (variant === "filter" && isLinkNavigationClick(event)) {
+      triggerHaptic("selection");
+      playSoundEffect("navigate");
+    }
     onClick?.(event);
   };
 

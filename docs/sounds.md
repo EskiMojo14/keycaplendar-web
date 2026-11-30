@@ -1,0 +1,61 @@
+# Sounds
+
+Shared components play short sound effects from Google's
+[Material sound resources](https://m2.material.io/design/sound/sound-resources.html),
+licensed under CC BY 4.0 (see `THIRD_PARTY_NOTICES`). The files live in
+[`src/shared/assets/sounds/`](../src/shared/assets/sounds/) and are imported
+with `?url`, so only the sounds in use are emitted with hashed names.
+
+## Playing sounds
+
+Call the function returned by `useSoundEffect` from
+[`src/shared/lib/sounds.ts`](../src/shared/lib/sounds.ts) with a semantic
+effect name. It does nothing while the user's sound preference is off.
+
+```tsx
+const playSoundEffect = useSoundEffect();
+
+function handleChange(checked: boolean) {
+  playSoundEffect(checked ? "toggleOn" : "toggleOff");
+}
+```
+
+`playSound` ignores the preference. Use it only when the preference itself is
+being turned on, where the hook's value is still off.
+
+All sounds share one lazily created `AudioContext`. Each file is fetched and
+decoded on first use and cached afterwards; failed loads are retried on the
+next play. Playback errors are ignored because sounds are optional feedback.
+Browsers without Ogg Vorbis decoding, including Safari before 18.4, stay silent.
+
+Play from the user's event handler, as with [haptics](haptics.md). A context
+created outside a user gesture starts suspended; it is resumed on each play.
+
+## Where sounds apply
+
+Sounds follow the [haptic interactions](haptics.md#where-haptics-apply), plus
+snackbar notifications.
+
+| Interaction                                                         | Effect                     |
+| ------------------------------------------------------------------- | -------------------------- |
+| Selecting a `Button`, `IconButton`, `FilterChip` or `Switch`        | `toggleOn`                 |
+| Deselecting a `Button`, `IconButton`, `FilterChip` or `Switch`      | `toggleOff`                |
+| Adding an autocomplete option                                       | `toggleOn`                 |
+| Removing a multiple-autocomplete option                             | `toggleOff`                |
+| Changing the selected local `Tab`                                   | `navigate`                 |
+| Following a link tab or filter-chip link to a different destination | `navigate`                 |
+| Removing a chip                                                     | `remove`                   |
+| Showing a snackbar message                                          | `notify`, once per message |
+
+Ordinary action buttons, links, menu items, and continuous controls stay silent.
+
+## Storybook and tests
+
+Storybook's Sound toolbar control injects `SoundContext`; it defaults to on.
+Browser tests can do the same, and observe playback at the Web Audio boundary:
+
+```ts
+using start = vi.spyOn(AudioBufferSourceNode.prototype, "start");
+```
+
+Playback is asynchronous, so poll for the call with `expect.poll`.
