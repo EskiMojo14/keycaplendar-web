@@ -5,6 +5,7 @@
   "imports": {
     "#/*": "./src/*",
     "#e2e/*": "./e2e/*",
+    "#lint/*": "./lint/*",
     "#test/*": "./test/*",
     "#types/*": "./types/*",
     "#storybook/*": "./.storybook/*"
