@@ -32,3 +32,18 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## Material Design sound resources
+
+Copyright (c) Google LLC
+
+The following assets are from Google's
+[Material Design sound resources](https://m2.material.io/design/sound/sound-resources.html):
+
+- `src/shared/assets/sounds/`
+
+### Creative Commons Attribution 4.0 International License
+
+These assets are licensed under the
+[Creative Commons Attribution 4.0 International License (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/legalcode).
+They are provided as-is, without warranties of any kind.
