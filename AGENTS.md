@@ -141,6 +141,11 @@ release. Add a tool name to select part of the graph. For example, run
   the returned `rerender` helper, not direct renderer imports or manual React
   roots. Cleanup runs before the next test, including custom containers
   appended directly to `document.body`.
+- Declare every Vitest spy with an explicit resource-management `using`
+  declaration, such as `using warn = vi.spyOn(console, "warn")`. Do not restore
+  spies with `onTestFinished`, `try`/`finally`, or manual `mockRestore()` calls.
+  When testing a module that calls another module internally, spy on the
+  underlying dependency boundary instead of mocking the module under test.
 - Keep runner imports on `vite-plus/test` and locators/user events on
   `vite-plus/test/browser`. Preserve real browser interaction assertions.
 - Test user-visible behavior and accessibility, not styling. Do not assert

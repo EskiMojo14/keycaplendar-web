@@ -19,6 +19,21 @@ The built-in `no-restricted-imports` rule enforces these source boundaries:
 Test and Storybook files are exempt from the application import restrictions.
 The browser-test setup itself may import `vitest-browser-react`.
 
+## Test spies
+
+Declare every Vitest spy with an explicit resource-management `using`
+declaration so it is restored automatically at the end of its scope:
+
+```ts
+using warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+```
+
+Do not restore spies through `onTestFinished`, `try`/`finally`, or manual
+`mockRestore()` calls. For calls made inside the module under test, spy on the
+underlying dependency boundary rather than mocking the module itself. For
+example, observe `WebHaptics.prototype.trigger` instead of mocking the shared
+haptics module.
+
 ## Project-specific rules
 
 Each custom Oxlint rule has its own implementation and focused rule tests under
