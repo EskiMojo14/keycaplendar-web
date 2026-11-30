@@ -7,6 +7,25 @@ export function assert(condition: unknown, message?: string): asserts condition 
 export const wait = (duration: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, duration));
 
+type AwaitedProperties<T> = {
+  [Key in keyof T]: Awaited<T[Key]>;
+};
+
+export async function promiseAllKeyed<T extends Record<PropertyKey, unknown>>(
+  keyed: T,
+): Promise<AwaitedProperties<T>> {
+  const keys = Reflect.ownKeys(keyed).filter((key) =>
+    Object.prototype.propertyIsEnumerable.call(keyed, key),
+  );
+  const pendingEntries = keys.map(async (key) => [key, await keyed[key]] as const);
+  const entries = await Promise.all(pendingEntries);
+  const result: Record<PropertyKey, unknown> = Object.fromEntries(entries);
+
+  // Each enumerable own key retains its corresponding awaited value.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+  return result as AwaitedProperties<T>;
+}
+
 type CodeLanguage = "css" | "esquery" | "js" | "regex" | "ts" | "tsx";
 
 /**

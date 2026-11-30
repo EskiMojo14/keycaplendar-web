@@ -1,0 +1,83 @@
+import { rootRouteId, useRouter } from "@tanstack/react-router";
+import { startTransition, useActionState, useOptimistic } from "react";
+import type { Context, ReactNode } from "react";
+
+import {
+  setThemePreference,
+  setContrastPreference,
+  setDensityPreference,
+} from "#/shared/lib/preferences";
+import { showSnackbar } from "#/shared/lib/snackbar";
+import { useAppDispatch } from "#/shared/store/hooks";
+
+import { ThemeContext, ContrastContext, DensityContext } from "./context";
+import * as copy from "./copy";
+
+interface PrefProviderProps<Value> {
+  value: Value;
+  children: ReactNode;
+}
+
+interface SavePreferenceOptions<Value> {
+  data: Value;
+}
+
+function createPrefProvider<Value extends string, ContextValue>(
+  name: string,
+  PrefContext: Context<ContextValue>,
+  save: (options: SavePreferenceOptions<Value>) => Promise<void>,
+  contextValue: (value: Value, setValue: (value: Value) => void) => ContextValue,
+) {
+  function PrefProvider({ value, children }: PrefProviderProps<Value>) {
+    const router = useRouter();
+    const dispatch = useAppDispatch();
+    const [optimisticValue, setOptimisticValue] = useOptimistic(value);
+    const [, savePref] = useActionState<null, Value>(async (_, data) => {
+      try {
+        await save({ data });
+        await router.invalidate({
+          filter: (match) => match.id === rootRouteId,
+          sync: true,
+        });
+      } catch (error) {
+        console.error(`Unable to update ${name} preference`, error);
+        dispatch(showSnackbar({ message: copy.saveError(name), showCloseButton: true }));
+      }
+      return null;
+    }, null);
+
+    function setPref(data: Value) {
+      startTransition(() => {
+        setOptimisticValue(data);
+        savePref(data);
+      });
+    }
+
+    const providedValue = contextValue(optimisticValue, setPref);
+    return <PrefContext value={providedValue}>{children}</PrefContext>;
+  }
+
+  PrefProvider.displayName = `${name}PreferenceProvider`;
+  return PrefProvider;
+}
+
+export const ThemeProvider = createPrefProvider(
+  "theme",
+  ThemeContext,
+  setThemePreference,
+  (theme, setTheme) => ({ theme, setTheme }),
+);
+
+export const ContrastProvider = createPrefProvider(
+  "contrast",
+  ContrastContext,
+  setContrastPreference,
+  (contrast, setContrast) => ({ contrast, setContrast }),
+);
+
+export const DensityProvider = createPrefProvider(
+  "density",
+  DensityContext,
+  setDensityPreference,
+  (density, setDensity) => ({ density, setDensity }),
+);

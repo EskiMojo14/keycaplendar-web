@@ -15,3 +15,41 @@ slices to `rootReducer` in
 middleware is available through the typed helpers in
 [`src/shared/store/listener.ts`](../src/shared/store/listener.ts).
 For queued app feedback, see [Snackbars](snackbars.md).
+
+## Preference injection
+
+Theme, contrast, and density have independent contexts and hooks in
+[`prefs/context.ts`](../src/shared/components/prefs/context.ts), using
+`required-react-context`. Each hook returns the preference and its named setter,
+such as `{ theme, setTheme }`. Reading outside a provider uses the shared default;
+attempting an update without a provider throws rather than silently doing nothing.
+
+The root loader uses the `promiseAllKeyed` ponyfill from `src/utils/index.ts` to
+load persisted preferences concurrently while preserving their names and types,
+then supplies the `value` prop to each
+provider in [`prefs/provider.tsx`](../src/shared/components/prefs/provider.tsx).
+The ponyfill awaits enumerable own string and symbol properties, propagates
+rejections, and does not modify the global `Promise` API.
+Providers apply optimistic updates, serialize saves with React action state,
+and invalidate the root loader after saving. Failed saves restore the loader value
+and show a snackbar. The document reads the contexts to render theme, contrast,
+and density attributes on the initial server response and subsequent updates.
+Pending and failed root loads use the defaults while the router shows its fallback.
+The existing account-first, cookie-fallback persistence remains unchanged.
+
+Stories and isolated tests inject the contexts directly, without router, Redux,
+or server dependencies:
+
+```tsx
+const [theme, setTheme] = useState<ThemePreference>("light");
+
+return (
+  <ThemeContext value={{ theme, setTheme }}>
+    <Preview />
+  </ThemeContext>
+);
+```
+
+Storybook injects setters that update toolbar globals. Preference schemas and
+defaults live in `src/shared/constants/preferences.ts` and are shared with the
+server persistence code; do not import persistence functions to read defaults.

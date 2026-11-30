@@ -3,17 +3,28 @@ import {
   getRouteApi,
   HeadContent,
   Link,
+  rootRouteId,
   RouterProvider,
   useLocation,
   type RootRouteOptions,
 } from "@tanstack/react-router";
 import { Fragment, type PropsWithChildren } from "react";
-import { afterEach, expect, onTestFinished, test, vi, type MockInstance } from "vite-plus/test";
+import {
+  afterEach,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+  test,
+  vi,
+  type MockInstance,
+} from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
 import { Fab } from "#/shared/components/buttons/fab";
 import { MdSymbol } from "#/shared/components/symbol";
 import { InternalLinkTab, TabNav, TabPanels } from "#/shared/components/tabs";
+import type { ThemePreference } from "#/shared/constants/preferences";
 
 import { getRouter } from "./router";
 import { RootLayout } from "./routes/__root";
@@ -82,13 +93,20 @@ function createNavigationRouter(showHeading = true, tabs = false) {
     router.routeTree.options;
   const shellComponent = rootOptions.shellComponent;
   const beforeLoad = rootOptions.beforeLoad;
+  const loader = rootOptions.loader;
   // The browser runner already owns html/head/body.
   rootOptions.shellComponent = Fragment;
   // The browser test server does not host Start server functions.
   rootOptions.beforeLoad = async () => ({ account: null });
+  rootOptions.loader = async () => ({
+    theme: "system",
+    contrast: "system",
+    density: "medium",
+  });
   onTestFinished(() => {
     rootOptions.shellComponent = shellComponent;
     rootOptions.beforeLoad = beforeLoad;
+    rootOptions.loader = loader;
   });
 
   const history = createMemoryHistory({ initialEntries: [tabs ? "/statistics/summary" : "/"] });
@@ -113,6 +131,31 @@ function MetadataTestLayout({ children }: PropsWithChildren) {
     </>
   );
 }
+
+describe("root color-scheme metadata", () => {
+  it("reflects the system default and updates when the root loader refreshes", async () => {
+    const router = createNavigationRouter();
+    let theme: ThemePreference = "system";
+    router.routeTree.options.loader = () => ({ theme, contrast: "system", density: "medium" });
+    router.update({
+      ...router.options,
+      InnerWrap: MetadataTestLayout,
+      defaultViewTransition: false,
+    });
+
+    await page.render(<RouterProvider router={router} />);
+    const { head } = document;
+    const selector = 'meta[name="color-scheme"]';
+    const colorScheme = () => head.querySelector(selector)?.getAttribute("content");
+    await expect.poll(colorScheme).toBe("light dark");
+
+    theme = "dark";
+    await router.invalidate({ filter: (match) => match.id === rootRouteId, sync: true });
+
+    await expect.poll(colorScheme).toBe("dark");
+    expect(head.querySelectorAll(selector)).toHaveLength(1);
+  });
+});
 
 test("page and social metadata update on navigation without duplicate tags", async () => {
   const router = createNavigationRouter();

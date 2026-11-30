@@ -114,6 +114,11 @@ release. Add a tool name to select part of the graph. For example, run
 
 ## Component CSS
 
+- Consume theme, contrast, and density through the hooks in
+  `src/shared/components/prefs/context.ts`. Inject those contexts directly in
+  stories and isolated tests; only application providers own persistence.
+  See [Preference injection](docs/state-management.md#preference-injection).
+
 - Use `react-bem-helper` to generate BEM component classes.
 - Prefer SCSS-style nesting supported by `postcss-nested`: put `&--modifier`
   rules before `&__element` rules inside the block. Nest element modifiers

@@ -9,12 +9,26 @@ import {
 } from "@tanstack/react-start/server";
 import * as v from "valibot";
 
+import {
+  themePreference as theme,
+  contrastPreference as contrast,
+  densityPreference as density,
+} from "#/shared/constants/preferences";
+import type {
+  ThemePreference,
+  ContrastPreference,
+  DensityPreference,
+} from "#/shared/constants/preferences";
 import type { Database, TablesInsert } from "#types/supabase.gen";
-import { Constants } from "#types/supabase.gen";
-import type { Enums } from "#types/supabase.gen";
 
 import { signedInFromClaims } from "./auth-claims";
 import { createSupabaseServerFn } from "./supabase";
+
+export type {
+  ThemePreference,
+  ContrastPreference,
+  DensityPreference,
+} from "#/shared/constants/preferences";
 
 interface PreferenceValues {
   theme: ThemePreference;
@@ -26,14 +40,6 @@ interface PreferenceConfig<Name extends keyof PreferenceValues> {
   name: Name;
   schema: v.GenericSchema<unknown, PreferenceValues[Name]>;
   defaultValue: PreferenceValues[Name];
-}
-
-function createPreference<Name extends keyof PreferenceValues>(
-  name: Name,
-  options: readonly [NoInfer<PreferenceValues[Name]>, ...Array<NoInfer<PreferenceValues[Name]>>],
-  defaultValue: NoInfer<PreferenceValues[Name]>,
-) {
-  return { name, schema: v.picklist(options), defaultValue } satisfies PreferenceConfig<Name>;
 }
 
 const cookieOptions = {
@@ -98,9 +104,6 @@ const setPreference = createServerOnlyFn(
   },
 );
 
-export type ThemePreference = Enums<"theme_preference">;
-const theme = createPreference("theme", Constants.public.Enums.theme_preference, "system");
-
 export const getThemePreference = createSupabaseServerFn({ method: "GET" }).handler(({ context }) =>
   getPreference(context.supabase, theme),
 );
@@ -109,9 +112,6 @@ export const setThemePreference = createSupabaseServerFn({ method: "POST" })
   .validator(theme.schema)
   .handler(({ context, data }) => setPreference(context.supabase, theme, data));
 
-export type ContrastPreference = Enums<"contrast_preference">;
-const contrast = createPreference("contrast", Constants.public.Enums.contrast_preference, "system");
-
 export const getContrastPreference = createSupabaseServerFn({ method: "GET" }).handler(
   ({ context }) => getPreference(context.supabase, contrast),
 );
@@ -119,9 +119,6 @@ export const getContrastPreference = createSupabaseServerFn({ method: "GET" }).h
 export const setContrastPreference = createSupabaseServerFn({ method: "POST" })
   .validator(contrast.schema)
   .handler(({ context, data }) => setPreference(context.supabase, contrast, data));
-
-export type DensityPreference = Enums<"density_preference">;
-const density = createPreference("density", Constants.public.Enums.density_preference, "medium");
 
 export const getDensityPreference = createSupabaseServerFn({ method: "GET" }).handler(
   ({ context }) => getPreference(context.supabase, density),

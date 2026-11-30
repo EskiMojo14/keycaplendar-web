@@ -2,21 +2,36 @@ import addonDocs from "@storybook/addon-docs";
 import { definePreview } from "@storybook/tanstack-react";
 import { useLayoutEffect } from "react";
 import type { ReactNode } from "react";
+import { useGlobals } from "storybook/preview-api";
 import { themes } from "storybook/theming";
+import * as v from "valibot";
 
+import {
+  ThemeContext,
+  ContrastContext,
+  DensityContext,
+  useTheme,
+  useContrast,
+  useDensity,
+} from "#/shared/components/prefs/context";
+import {
+  themePreference,
+  contrastPreference,
+  densityPreference,
+} from "#/shared/constants/preferences";
 import { loadBrowserPolyfills } from "#/shared/lib/browser-polyfills";
 
 import "../src/shared/styles/index.css";
 
 type PreviewGlobalsProps = {
-  theme: string;
-  contrast: string;
-  density: string;
   direction: string;
   children: ReactNode;
 };
 
-function PreviewGlobals({ theme, contrast, density, direction, children }: PreviewGlobalsProps) {
+function PreviewGlobals({ direction, children }: PreviewGlobalsProps) {
+  const { theme } = useTheme();
+  const { contrast } = useContrast();
+  const { density } = useDensity();
   useLayoutEffect(() => {
     const root = document.documentElement;
     const previousTheme = root.getAttribute("data-theme");
@@ -110,16 +125,27 @@ export default definePreview({
     direction: "ltr",
   },
   decorators: [
-    (Story, { globals }) => (
-      <PreviewGlobals
-        theme={globals.theme}
-        contrast={globals.contrast}
-        density={globals.density}
-        direction={globals.direction}
-      >
-        <Story />
-      </PreviewGlobals>
-    ),
+    (Story) => {
+      const [globals, updateGlobals] = useGlobals();
+      const theme = v.parse(themePreference.schema, globals.theme);
+      const contrast = v.parse(contrastPreference.schema, globals.contrast);
+      const density = v.parse(densityPreference.schema, globals.density);
+      return (
+        <ThemeContext value={{ theme, setTheme: (value) => updateGlobals({ theme: value }) }}>
+          <ContrastContext
+            value={{ contrast, setContrast: (value) => updateGlobals({ contrast: value }) }}
+          >
+            <DensityContext
+              value={{ density, setDensity: (value) => updateGlobals({ density: value }) }}
+            >
+              <PreviewGlobals direction={globals.direction}>
+                <Story />
+              </PreviewGlobals>
+            </DensityContext>
+          </ContrastContext>
+        </ThemeContext>
+      );
+    },
   ],
   parameters: {
     layout: "centered",

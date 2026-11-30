@@ -1,0 +1,38 @@
+import { createOptionalContext } from "required-react-context";
+
+import {
+  themePreference,
+  contrastPreference,
+  densityPreference,
+  type ThemePreference,
+  type ContrastPreference,
+  type DensityPreference,
+} from "#/shared/constants/preferences";
+
+export type PrefContextValue<Name extends string, Value> = Record<Name, Value> &
+  Record<`set${Capitalize<Name>}`, (value: Value) => void>;
+
+function missingProvider(): never {
+  throw new Error("Preference updates require a preference provider.");
+}
+
+export const { ThemeContext, useTheme } = createOptionalContext<
+  PrefContextValue<"theme", ThemePreference>
+>({
+  theme: themePreference.defaultValue,
+  setTheme: missingProvider,
+}).with({ name: "theme" });
+
+export const { ContrastContext, useContrast } = createOptionalContext<
+  PrefContextValue<"contrast", ContrastPreference>
+>({
+  contrast: contrastPreference.defaultValue,
+  setContrast: missingProvider,
+}).with({ name: "contrast" });
+
+export const { DensityContext, useDensity } = createOptionalContext<
+  PrefContextValue<"density", DensityPreference>
+>({
+  density: densityPreference.defaultValue,
+  setDensity: missingProvider,
+}).with({ name: "density" });

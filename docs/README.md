@@ -13,7 +13,7 @@ verified project decisions.
 - [Route metadata](route-metadata.md): Page and tab metadata, shared social
   tags, indexing policy, and document-head inheritance.
 - [State management](state-management.md): Redux store creation, typed hooks,
-  listener middleware, and TanStack Router integration.
+  listener middleware, TanStack Router integration, and preference injection.
 - [Snackbars](snackbars.md): Queued app feedback, actions, timing, and MD3 styling.
 - [Design references](design-references.md): Official MD3 guidelines and Kyra
   Labs M3 Expressive Web implementation references.

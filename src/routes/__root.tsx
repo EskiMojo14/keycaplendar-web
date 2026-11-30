@@ -27,18 +27,35 @@ import {
   NavigationRail,
   NavigationRailLayout,
 } from "#/shared/components/navigation-rail";
+import { useTheme, useContrast, useDensity } from "#/shared/components/prefs/context";
+import {
+  ThemeProvider,
+  ContrastProvider,
+  DensityProvider,
+} from "#/shared/components/prefs/provider";
 import { SnackbarHost } from "#/shared/components/snackbar";
 import { symbolsUrl, MdSymbol } from "#/shared/components/symbol/index.tsx";
 import { TopAppBar } from "#/shared/components/top-app-bar";
+import {
+  themePreference,
+  contrastPreference,
+  densityPreference,
+} from "#/shared/constants/preferences";
 import { getAccount } from "#/shared/lib/account";
 import type { Account } from "#/shared/lib/account";
 import { getCurrentAccount } from "#/shared/lib/auth";
 import { loadBrowserPolyfills } from "#/shared/lib/browser-polyfills";
 import { pageMetadata } from "#/shared/lib/metadata";
+import {
+  getThemePreference,
+  getContrastPreference,
+  getDensityPreference,
+} from "#/shared/lib/preferences";
 import { showSnackbar } from "#/shared/lib/snackbar";
 import { createClient } from "#/shared/lib/supabase";
 import type { AppStore } from "#/shared/store";
 import { useAppDispatch } from "#/shared/store/hooks";
+import { promiseAllKeyed } from "#/utils";
 import { defaultTab } from "#/utils/route";
 
 import { tabsSchema as exploreTabsSchema } from "./(explore)/-constants";
@@ -75,13 +92,24 @@ declare module "@tanstack/react-router" {
 
 export const Route = createRootRouteWithContext<MyRouterContext>()({
   beforeLoad: async () => ({ account: await getCurrentAccount() }),
-  head: () => {
+  loader: () =>
+    promiseAllKeyed({
+      theme: getThemePreference(),
+      contrast: getContrastPreference(),
+      density: getDensityPreference(),
+    }),
+  head: ({ loaderData }) => {
     const metadata = pageMetadata({ description: copy.pageDescription });
+    const theme = loaderData?.theme ?? themePreference.defaultValue;
     return {
       ...metadata,
       meta: [
         {
           charSet: "utf-8",
+        },
+        {
+          name: "color-scheme",
+          content: theme === "system" ? "light dark" : theme,
         },
         {
           name: "viewport",
@@ -417,8 +445,24 @@ export function RootLayout({ children }: { children: ReactNode }) {
 }
 
 function RootDocument({ children }: { children: ReactNode }) {
+  const preferences = Route.useLoaderData();
   return (
-    <html lang="en">
+    <ThemeProvider value={preferences?.theme ?? themePreference.defaultValue}>
+      <ContrastProvider value={preferences?.contrast ?? contrastPreference.defaultValue}>
+        <DensityProvider value={preferences?.density ?? densityPreference.defaultValue}>
+          <PreferenceDocument>{children}</PreferenceDocument>
+        </DensityProvider>
+      </ContrastProvider>
+    </ThemeProvider>
+  );
+}
+
+function PreferenceDocument({ children }: { children: ReactNode }) {
+  const { theme } = useTheme();
+  const { contrast } = useContrast();
+  const { density } = useDensity();
+  return (
+    <html lang="en" data-theme={theme} data-contrast={contrast} data-density={density}>
       <head>
         <HeadContent />
       </head>

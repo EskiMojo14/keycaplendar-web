@@ -15,9 +15,15 @@ head: ({ params: { tab } }) =>
 ```
 
 The root provides fallback metadata and retains its encoding, viewport,
-text-scaling, favicon, font, and stylesheet entries. Always return both
-generated `meta` and `links`. Routes with additional head entries must merge
-them with the generated arrays, as the root and explore routes do.
+text-scaling, favicon, font, and stylesheet entries. Its `color-scheme` meta
+tag uses the persisted theme from the root loader. The system preference and
+missing loader data both produce `light dark`; explicit themes use `light` or
+`dark`. The document's `data-theme` attribute still applies optimistic theme
+changes through CSS.
+
+Always return both generated `meta` and `links`. Routes with additional head
+entries must merge them with the generated arrays, as the root and explore
+routes do.
 
 Sign-in and all My Sets tabs set `noIndex: true`. The pathless signed-in layout
 does not represent a separate page and inherits metadata from its child.
