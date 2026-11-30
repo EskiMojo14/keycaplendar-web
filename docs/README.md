@@ -47,6 +47,8 @@ verified project decisions.
   anchors, typed internal navigation, current-page styling, and disabled behavior.
 - [Haptics](haptics.md): Shared `web-haptics` instance, which interactions give
   feedback, and how to test it.
+- [Sounds](sounds.md): Preference-gated Material sound effects, which
+  interactions play them, loading, browser support, and testing.
 - [Floating action button](fab.md): Icon-only primary actions, sizes, colors,
   accessibility, and placement.
 - [Button groups](button-groups.md): Standard and connected MD3 layouts,

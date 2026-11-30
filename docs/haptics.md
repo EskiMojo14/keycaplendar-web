@@ -7,8 +7,10 @@ native switch, which produces the system haptic.
 
 ## Shared instance
 
-Trigger haptics with `triggerHaptic` or `triggerLinkSelectionHaptic` from
-[`src/shared/lib/haptics.ts`](../src/shared/lib/haptics.ts). Do not use the
+Trigger haptics with `triggerHaptic` from
+[`src/shared/lib/haptics.ts`](../src/shared/lib/haptics.ts). For links, check
+`isLinkNavigationClick` from [`src/shared/lib/links.ts`](../src/shared/lib/links.ts)
+first. Do not use the
 library's `useWebHaptics` hook or create another `WebHaptics`: every instance
 appends its own hidden switch to `document.body`.
 
@@ -30,7 +32,7 @@ Haptics confirm a change of state the user made, not every press.
 | Choosing an autocomplete option that changes the value              | `selection` |
 | Removing a chip                                                     | `light`     |
 
-Ordinary action buttons, links, menu items, and continuous controls such as
+The same interactions play [sounds](sounds.md). Ordinary action buttons, links, menu items, and continuous controls such as
 sliders stay silent. Link haptics skip the current page, modified clicks, and
 links that open in another browsing context.
 

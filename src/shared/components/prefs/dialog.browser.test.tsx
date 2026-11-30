@@ -86,7 +86,8 @@ describe("Preferences dialog", () => {
     await expect.element(dark).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("toggles sound and credits the sounds", async () => {
+  it("toggles sound with audible confirmation and credits the sounds", async () => {
+    using start = vi.spyOn(AudioBufferSourceNode.prototype, "start");
     await page.render(<PreferencesHarness />);
     await page.getByRole("button", { name: "Preferences" }).click();
 
@@ -102,8 +103,10 @@ describe("Preferences dialog", () => {
 
     await dialog.getByText("Sound", { exact: true }).click();
     await expect.element(sound).not.toBeChecked();
+    await expect.poll(() => start.mock.calls.length).toBe(1);
     await sound.click();
     await expect.element(sound).toBeChecked();
+    await expect.poll(() => start.mock.calls.length).toBe(2);
   });
 
   it("saves the settled seed, retains it on reopen, and restores the default", async () => {

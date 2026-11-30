@@ -3,6 +3,7 @@ import BEMHelper from "react-bem-helper";
 
 import { useRipple } from "#/shared/components/ripple";
 import { triggerHaptic } from "#/shared/lib/haptics";
+import { useSoundEffect } from "#/shared/lib/sounds";
 
 const switchBem = BEMHelper("switch");
 
@@ -30,12 +31,14 @@ export function Switch({
   ...inputProps
 }: SwitchProps) {
   // The label hosts the ripple so presses anywhere in the hit target and Space on the input both register.
+  const playSoundEffect = useSoundEffect();
   const { handlers, ripple } = useRipple<HTMLLabelElement>({ disabled }, true);
 
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
     onChange?.(event);
     onCheckedChange?.(event.currentTarget.checked);
     triggerHaptic("selection");
+    playSoundEffect(event.currentTarget.checked ? "toggleOn" : "toggleOff");
   }
 
   const modifiers = unselectedIcon ? ["with-unselected-icon"] : [];

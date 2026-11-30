@@ -26,8 +26,10 @@ import { flushSync } from "react-dom";
 
 import { LoadingPlaceholder } from "#/shared/components/loading-indicator";
 import { useRipple } from "#/shared/components/ripple";
-import { triggerHaptic, triggerLinkSelectionHaptic } from "#/shared/lib/haptics";
+import { triggerHaptic } from "#/shared/lib/haptics";
+import { isLinkNavigationClick } from "#/shared/lib/links";
 import { mergeRefs } from "#/shared/lib/merge-refs";
+import { useSoundEffect } from "#/shared/lib/sounds";
 
 import * as copy from "./copy";
 
@@ -134,6 +136,7 @@ export function ExternalLinkTab({
 }: ExternalLinkTabProps) {
   const isDisabled = disabled || ariaDisabled === true || ariaDisabled === "true";
   const { handlers, ripple } = useRipple<HTMLAnchorElement>({ ...props, disabled: isDisabled });
+  const playSoundEffect = useSoundEffect();
   const handleClick: ExternalLinkTabProps["onClick"] = (event) => {
     if (isDisabled) {
       event.preventDefault();
@@ -141,7 +144,10 @@ export function ExternalLinkTab({
       return;
     }
 
-    triggerLinkSelectionHaptic(event);
+    if (isLinkNavigationClick(event)) {
+      triggerHaptic("selection");
+      playSoundEffect("navigate");
+    }
     onClick?.(event);
   };
 
@@ -197,6 +203,7 @@ export function Tabs({
   ...props
 }: TabsProps) {
   const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);
+  const playSoundEffect = useSoundEffect();
   const value = controlledValue ?? uncontrolledValue;
   const id = useId().replaceAll(":", "");
   const context: TabsContextValue = {
@@ -204,6 +211,7 @@ export function Tabs({
     select: (nextValue) => {
       if (nextValue === value) return;
       triggerHaptic("selection");
+      playSoundEffect("navigate");
       if (controlledValue === undefined) setUncontrolledValue(nextValue);
       onValueChange?.(nextValue);
     },

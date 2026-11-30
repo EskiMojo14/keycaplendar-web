@@ -1,6 +1,6 @@
 import { useHydrated } from "@tanstack/react-router";
 import { radEventListeners } from "rad-event-listeners";
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { Button } from "#/shared/components/buttons/button";
@@ -12,6 +12,7 @@ import {
   snackbarDismissed,
   type SnackbarMessage,
 } from "#/shared/lib/snackbar";
+import { useSoundEffect } from "#/shared/lib/sounds";
 import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
 
 import * as copy from "./copy";
@@ -36,6 +37,8 @@ function Snackbar({ message, announce, exiting, onExited }: SnackbarProps) {
   const previousFocusRef = useRef<Element | null>(null);
   const pauseRef = useRef<() => void>(() => {});
   const exitingRef = useRef(exiting);
+  const playSoundEffect = useSoundEffect();
+  const playNotifySound = useEffectEvent(() => playSoundEffect("notify"));
 
   useLayoutEffect(() => {
     const surface = surfaceRef.current;
@@ -47,6 +50,7 @@ function Snackbar({ message, announce, exiting, onExited }: SnackbarProps) {
     let visible = false;
     let hovered = false;
     let active = true;
+    let notified = false;
     previousFocusRef.current = document.activeElement;
 
     const pause = () => {
@@ -68,6 +72,11 @@ function Snackbar({ message, announce, exiting, onExited }: SnackbarProps) {
         visible = canShow;
         if (visible) {
           surface.showPopover();
+          // Showing again after the tab or a modal hid the message is not a new notification.
+          if (!notified) {
+            notified = true;
+            playNotifySound();
+          }
           const text = copy.announcement(message.message, !!message.action);
           if (document.ariaNotify) document.ariaNotify(text, { priority: "normal" });
           else announce({ id: message.id, text });

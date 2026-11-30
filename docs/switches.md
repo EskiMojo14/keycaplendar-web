@@ -34,7 +34,8 @@ or uncontrolled (`defaultChecked`).
 - The wrapping `<label>` hosts an unbounded ripple, so pointer presses
   anywhere in the 48px hit target and Space on the focused input both
   register. Disabled switches show no ripple.
-- Every change triggers the `selection` [haptic](haptics.md).
+- Every change triggers the `selection` [haptic](haptics.md) and the
+  `toggleOn` or `toggleOff` [sound](sounds.md).
 - Pressing grows the handle to 28px. Handle travel and resizing use the shared
   spring tokens, which already honor reduced motion. In right-to-left
   documents the handle moves in the opposite direction.

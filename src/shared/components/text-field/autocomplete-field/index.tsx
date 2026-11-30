@@ -13,6 +13,7 @@ import { useLocalSlice } from "#/shared/hooks/use-local-slice";
 import { triggerHaptic } from "#/shared/lib/haptics";
 import { mergeRefs } from "#/shared/lib/merge-refs";
 import { isPopoverOpen, positionPopover } from "#/shared/lib/popover";
+import { useSoundEffect } from "#/shared/lib/sounds";
 
 import * as copy from "./copy";
 
@@ -185,6 +186,7 @@ export function AutocompleteField<const TValue extends string = string>(
     ...fieldProps
   } = props;
   const generatedId = useId();
+  const playSoundEffect = useSoundEffect();
   const id = idProp ?? generatedId;
   const popupId = `${id}-options`;
   const rootRef = useRef<HTMLDivElement>(null);
@@ -359,7 +361,11 @@ export function AutocompleteField<const TValue extends string = string>(
         ? values.filter((key) => key !== option.value)
         : [...values, option.value]
       : [option.value];
-    if (multiple || !values.includes(option.value)) triggerHaptic("selection");
+    const deselecting = values.includes(option.value);
+    if (multiple || !deselecting) {
+      triggerHaptic("selection");
+      playSoundEffect(deselecting ? "toggleOff" : "toggleOn");
+    }
     changeSelection(next);
     if (multiple) {
       actions.queryCleared();

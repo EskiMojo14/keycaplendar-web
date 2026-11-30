@@ -18,6 +18,7 @@ import {
   defaultSeedColor,
   themePreference,
 } from "#/shared/constants/preferences";
+import { playSound } from "#/shared/lib/sounds";
 import { durationInMilliseconds } from "#/shared/styles/motion/time";
 
 import {
@@ -124,7 +125,11 @@ function SoundSetting() {
         aria-labelledby={labelId}
         aria-describedby={creditId}
         checked={sound}
-        onCheckedChange={setSound}
+        onCheckedChange={(checked) => {
+          // The switch only plays sounds while they are on, so confirm turning them back on here.
+          if (checked) playSound("toggleOn");
+          setSound(checked);
+        }}
         selectedIcon={<MdSymbol>volume_up</MdSymbol>}
         unselectedIcon={<MdSymbol>volume_off</MdSymbol>}
       />

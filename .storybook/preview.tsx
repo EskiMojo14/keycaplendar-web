@@ -10,6 +10,7 @@ import {
   ThemeContext,
   ContrastContext,
   DensityContext,
+  SoundContext,
   useTheme,
   useContrast,
   useDensity,
@@ -105,6 +106,18 @@ export default definePreview({
         dynamicTitle: true,
       },
     },
+    sound: {
+      description: "Interaction sounds",
+      toolbar: {
+        title: "Sound",
+        icon: "speaker",
+        items: [
+          { value: "on", title: "Sound on" },
+          { value: "off", title: "Sound off" },
+        ],
+        dynamicTitle: true,
+      },
+    },
     direction: {
       description: "Text direction",
       toolbar: {
@@ -122,6 +135,7 @@ export default definePreview({
     theme: "system",
     contrast: "system",
     density: "medium",
+    sound: "on",
     direction: "ltr",
   },
   decorators: [
@@ -130,6 +144,7 @@ export default definePreview({
       const theme = v.parse(themePreference.schema, globals.theme);
       const contrast = v.parse(contrastPreference.schema, globals.contrast);
       const density = v.parse(densityPreference.schema, globals.density);
+      const sound = globals.sound !== "off";
       return (
         <ThemeContext value={{ theme, setTheme: (value) => updateGlobals({ theme: value }) }}>
           <ContrastContext
@@ -138,9 +153,16 @@ export default definePreview({
             <DensityContext
               value={{ density, setDensity: (value) => updateGlobals({ density: value }) }}
             >
-              <PreviewGlobals direction={globals.direction}>
-                <Story />
-              </PreviewGlobals>
+              <SoundContext
+                value={{
+                  sound,
+                  setSound: (value) => updateGlobals({ sound: value ? "on" : "off" }),
+                }}
+              >
+                <PreviewGlobals direction={globals.direction}>
+                  <Story />
+                </PreviewGlobals>
+              </SoundContext>
             </DensityContext>
           </ContrastContext>
         </ThemeContext>
