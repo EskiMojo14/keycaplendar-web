@@ -90,6 +90,9 @@ head: (() => ({
 The stylesheet contains all three contrast levels, scoped to
 `[data-palette="<hex>"]` and selected with the same `data-contrast` attributes as the
 global theme, including `prefers-contrast: more` for the system preference.
+The per-seed CSS supplies the colours and per-scheme lightness flags. Load it
+alongside the app theme, which declares the matching `-is-light` aliases once
+on `[data-palette]`. Inline palette style objects still include their own aliases.
 Theme and contrast changes need no refetch or JavaScript. Explicit contrast
 attributes on nested elements take precedence over the system preference.
 `hexToPaletteStylesheet` in `src/shared/lib/palette-stylesheet.ts` builds the

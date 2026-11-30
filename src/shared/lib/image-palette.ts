@@ -85,26 +85,30 @@ function hctFromSeedColor(seedColor: string): Hct {
   return Hct.fromInt(argb);
 }
 
-function createMaterialPalette(sourceHct: Hct, contrast: number): MaterialPaletteStyles {
-  const light = new SchemeTonalSpot(sourceHct, false, contrast);
-  const dark = new SchemeTonalSpot(sourceHct, true, contrast);
+export function materialPaletteRoles() {
   const colors = new MaterialDynamicColors();
   // allColors omits these roles, which are used by the project's existing tokens.
-  const roles = [
+  return [
     ...colors.allColors,
     colors.surfaceVariant(),
     colors.surfaceTint(),
     colors.shadow(),
     colors.scrim(),
-  ];
+  ].map((role) => ({
+    role,
+    property: `--md-sys-color-${role.name.replaceAll("_", "-")}` as const,
+  }));
+}
+
+function createMaterialPalette(sourceHct: Hct, contrast: number): MaterialPaletteStyles {
+  const light = new SchemeTonalSpot(sourceHct, false, contrast);
+  const dark = new SchemeTonalSpot(sourceHct, true, contrast);
   const styles: MaterialPaletteStyles = {};
-  for (const role of roles) {
+  for (const { role, property } of materialPaletteRoles()) {
     const lightArgb = role.getArgb(light);
     const darkArgb = role.getArgb(dark);
     const lightColor = hexFromArgb(lightArgb);
     const darkColor = hexFromArgb(darkArgb);
-    const token = role.name.replaceAll("_", "-");
-    const property = `--md-sys-color-${token}` as const;
     styles[property] = `light-dark(${lightColor}, ${darkColor})`;
     Object.assign(styles, schemeLightnessTokens(property, lightArgb, darkArgb));
     styles[lightnessProperty(property)] = schemeLightnessValue(property);

@@ -8,6 +8,7 @@ export const isPaletteHex = (hex: string) => paletteHexPattern.test(hex);
 
 const declarationBlock = (styles: MaterialPaletteStyles) =>
   Object.entries(styles)
+    .filter(([property]) => !property.endsWith("-is-light"))
     .map(([property, value]) => `${property}:${String(value)}`)
     .join(";");
 

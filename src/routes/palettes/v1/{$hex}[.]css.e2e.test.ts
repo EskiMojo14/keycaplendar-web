@@ -15,7 +15,9 @@ test("serves an immutable palette stylesheet for canonical hex values only", asy
     "cache-control": "public, max-age=31536000, immutable",
     "x-content-type-options": "nosniff",
   });
-  expect(await response.text()).toContain(`[data-palette="${hex}"]`);
+  const css = await response.text();
+  expect(css).toContain(`[data-palette="${hex}"]`);
+  expect(css).not.toContain("-is-light:");
 
   for (const invalid of ["7A3FD1", "7a3fd", "7a3fd1a", "zzzzzz"]) {
     const missing = await request.get(`/palettes/v1/${invalid}.css`);
@@ -54,12 +56,14 @@ test("applies the palette for each theme and contrast", async ({ page }) => {
         const element = document.createElement("div");
         element.dataset.palette = input.paletteHex;
         element.style.color = "var(--md-sys-color-primary)";
+        element.style.opacity = "var(--md-sys-color-primary-dim-is-light)";
         wrapper.append(element);
         document.body.append(wrapper);
         const style = getComputedStyle(element);
         const result = {
           primary: style.getPropertyValue("--md-sys-color-primary").trim(),
           color: style.color,
+          opacity: style.opacity,
         };
         wrapper.remove();
         return result;
@@ -75,6 +79,7 @@ test("applies the palette for each theme and contrast", async ({ page }) => {
     expect(resolved, `${theme}/${contrast ?? "system"}`).toEqual({
       primary,
       color: `rgb(${rgb.join(", ")})`,
+      opacity: palettes[expected][`--md-sys-color-primary-dim-is-light-in-${theme}`],
     });
   }
 });
