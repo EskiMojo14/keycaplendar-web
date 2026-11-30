@@ -14,9 +14,9 @@ const pixels = {
   data: new Uint8Array([255, 0, 0, 255]),
 };
 const seedColor = imageToSeedColor(pixels); // "#ff0000"
-const styles = seedToMaterialPalette(seedColor);
+const styles = seedColor === null ? undefined : seedToMaterialPalette(seedColor);
 
-// styles["--md-sys-color-primary"] === "light-dark(#904b40, #ffb4a8)"
+// styles?.["--md-sys-color-primary"] === "light-dark(#904b40, #ffb4a8)"
 const preview = <section style={styles}>Image-themed content</section>;
 ```
 
@@ -30,8 +30,9 @@ isn't mutated. Convert wide-gamut or floating-point pixels to 8-bit sRGB first.
 Extraction uses Material Color Utilities to quantize and score fully opaque
 pixels and returns a lowercase sRGB `#rrggbb` string. Invalid dimensions,
 mismatched data lengths, explicit non-sRGB input, and images without any fully
-opaque pixels throw `RangeError`. For valid images whose colors don't qualify
-for a theme (such as grayscale), extraction uses the library's Google Blue seed.
+opaque pixels throw `RangeError`. If no colors qualify for a theme (as with a
+grayscale image), extraction returns `null`. Leave palette styles unset so the
+app's default theme applies.
 Palette generation takes a seed in the same format (others throw `RangeError`)
 and builds a Tonal Spot scheme without quantizing or scoring again.
 
@@ -48,9 +49,9 @@ an ancestor has `color-scheme: light dark`.
 ## Store the seed on the keyset
 
 Extract a new seed when the thumbnail changes. Save it alongside the thumbnail
-as `keysets.seed_color` (or `p_seed_color` when
-[creating a keyset](data-authorization.md#supabase-sdk)). Store `null` when no seed
-is available; existing keysets can use the default theme without a seed. The seed
+as `keysets.seed_color`, including `null` to clear a previous seed when the new
+image has no suitable colors. When [creating a keyset](data-authorization.md#supabase-sdk),
+pass a qualifying seed as `p_seed_color` or omit the argument for `null`. The seed
 is also available on `keysets_with_status`. Store only the seed, not the derived
 style objects; this avoids decoding the image again or storing palettes for
 multiple contrast levels.
@@ -70,7 +71,8 @@ preference; the caller must resolve system contrast and select the palette.
 
 The convenience functions `imageToMaterialPalette(pixels)` and
 `imageToMaterialPalettes(pixels)` still handle both steps, returning the
-standard palette and all three contrast palettes respectively.
+standard palette and all three contrast palettes respectively, or `null` if
+no colors qualify.
 
 Prefer a thumbnail for large images, and avoid recomputing the palette on every
 render. Different image decoders can produce different pixels; use the same
@@ -86,6 +88,7 @@ and preview its palette on a card and buttons. Extraction uses a thumbnail with
 a longest edge of 128px; the card displays the original image. The image stays
 in the browser, and object URLs are released when replaced, reset, or unmounted.
 Invalid or fully transparent images produce an accessible error message.
+An image with no suitable colors still appears on a card using the default theme.
 
 Use the variant control to compare filled, elevated, and outlined cards, and the
 theme and contrast toolbars to compare palettes. System contrast follows

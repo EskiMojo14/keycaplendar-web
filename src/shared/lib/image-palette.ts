@@ -1,10 +1,12 @@
 import {
   argbFromHex,
+  argbFromRgb,
   Hct,
   hexFromArgb,
   MaterialDynamicColors,
+  QuantizerCelebi,
   SchemeTonalSpot,
-  sourceColorFromImageBytes,
+  Score,
 } from "@material/material-color-utilities";
 import type { CSSProperties } from "react";
 
@@ -30,13 +32,14 @@ export interface MaterialPalettes {
 }
 
 const seedColorPattern = /^#[0-9a-f]{6}$/;
+const noSeedArgb = 0x00000000;
 const contrastLevels = {
   standard: 0,
   medium: 0.5,
   high: 1,
 } satisfies Record<keyof MaterialPalettes, number>;
 
-export function imageToSeedColor(image: RgbaImage): string {
+export function imageToSeedColor(image: RgbaImage): string | null {
   const { width, height, data, colorSpace } = image;
   if (
     !Number.isSafeInteger(width) ||
@@ -53,19 +56,24 @@ export function imageToSeedColor(image: RgbaImage): string {
     throw new RangeError("Image pixels must use the sRGB color space");
   }
 
-  // Material's image extraction ignores every pixel that isn't fully opaque.
-  let hasOpaquePixel = false;
-  for (let offset = 3; offset < data.length; offset += 4) {
-    if (data[offset] !== 255) continue;
-    hasOpaquePixel = true;
-    break;
+  const bytes = new DataView(data.buffer, data.byteOffset, data.byteLength);
+  const opaquePixels: Array<number> = [];
+  for (let offset = 0; offset < bytes.byteLength; offset += 4) {
+    if (bytes.getUint8(offset + 3) !== 255) continue;
+    const red = bytes.getUint8(offset);
+    const green = bytes.getUint8(offset + 1);
+    const blue = bytes.getUint8(offset + 2);
+    opaquePixels.push(argbFromRgb(red, green, blue));
   }
-  if (!hasOpaquePixel) {
+  if (opaquePixels.length === 0) {
     throw new RangeError("Image must contain at least one fully opaque pixel");
   }
 
-  const bytes = new Uint8ClampedArray(data.buffer, data.byteOffset, data.byteLength);
-  const sourceColor = sourceColorFromImageBytes(bytes);
+  const colorPopulations = QuantizerCelebi.quantize(opaquePixels, 128);
+  // The transparent fallback cannot match a seed chosen from opaque pixels.
+  const [sourceColor] = Score.score(colorPopulations, { fallbackColorARGB: noSeedArgb });
+  if (sourceColor === undefined) throw new Error("Color scoring returned no result");
+  if (sourceColor === noSeedArgb) return null;
   return hexFromArgb(sourceColor);
 }
 
@@ -121,12 +129,12 @@ export function seedToMaterialPalettes(seedColor: string): MaterialPalettes {
   };
 }
 
-export function imageToMaterialPalette(image: RgbaImage): MaterialPaletteStyles {
+export function imageToMaterialPalette(image: RgbaImage): MaterialPaletteStyles | null {
   const seedColor = imageToSeedColor(image);
-  return seedToMaterialPalette(seedColor);
+  return seedColor === null ? null : seedToMaterialPalette(seedColor);
 }
 
-export function imageToMaterialPalettes(image: RgbaImage): MaterialPalettes {
+export function imageToMaterialPalettes(image: RgbaImage): MaterialPalettes | null {
   const seedColor = imageToSeedColor(image);
-  return seedToMaterialPalettes(seedColor);
+  return seedColor === null ? null : seedToMaterialPalettes(seedColor);
 }

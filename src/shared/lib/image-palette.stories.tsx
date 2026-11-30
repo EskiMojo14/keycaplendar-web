@@ -18,7 +18,7 @@ type UploadState =
   | { status: "empty" }
   | { status: "loading" }
   | { status: "error"; message: string }
-  | { status: "ready"; src: string; name: string; palettes: MaterialPalettes };
+  | { status: "ready"; src: string; name: string; palettes: MaterialPalettes | null };
 
 interface ImagePaletteDemoProps {
   variant?: CardVariant;
@@ -38,7 +38,11 @@ function prefersHighContrast(): boolean {
 function uploadMessage(upload: UploadState): string {
   if (upload.status === "loading") return "Generating palette...";
   if (upload.status === "error") return upload.message;
-  if (upload.status === "ready") return `Palette generated from ${upload.name}.`;
+  if (upload.status === "ready") {
+    return upload.palettes
+      ? `Palette generated from ${upload.name}.`
+      : `No suitable palette colors in ${upload.name}. Using the default theme.`;
+  }
   return "Choose an image to generate a palette.";
 }
 
@@ -61,6 +65,7 @@ function ImagePaletteDemo({ variant, contrast }: ImagePaletteDemoProps) {
         : "standard";
   const isReady = upload.status === "ready";
   const isError = upload.status === "error";
+  const previewPalette = isReady ? upload.palettes?.[selectedContrast] : undefined;
 
   useEffect(() => {
     if (!file) return undefined;
@@ -152,7 +157,7 @@ function ImagePaletteDemo({ variant, contrast }: ImagePaletteDemoProps) {
       </form>
       <Card
         variant={variant}
-        style={isReady ? upload.palettes[selectedContrast] : undefined}
+        style={previewPalette}
         aria-labelledby={`${id}-title`}
         aria-busy={upload.status === "loading"}
         {...bem({ element: "card" })}
@@ -165,9 +170,9 @@ function ImagePaletteDemo({ variant, contrast }: ImagePaletteDemoProps) {
         />
         <h2 id={`${id}-title`}>A palette worth exploring</h2>
         <p>
-          {isReady
+          {previewPalette
             ? "The card surface, text, and buttons now use Material colors extracted from your image."
-            : "Your image will appear here, with a coordinated Material color palette."}
+            : "The card uses the default theme until an image supplies suitable colors."}
         </p>
         <footer>
           <Button selected={favorite} onClick={() => setFavorite((current) => !current)}>
@@ -197,7 +202,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "Upload a local image to generate Material system color variables with imageToMaterialPalettes. A 128px thumbnail bounds extraction work; the card previews the original image. Colors are scoped to the card and follow the Storybook theme and contrast settings. Reset restores the default theme. No image leaves the browser.",
+          "Upload a local image to generate Material system color variables with imageToMaterialPalettes. A 128px thumbnail bounds extraction work; the card previews the original image. The card follows the Storybook theme and contrast settings, and keeps the default palette if no colors qualify. No image leaves the browser.",
       },
     },
   },
@@ -239,6 +244,21 @@ export const UploadInteraction = UploadableImage.extend({
     );
     await expect(input).toHaveAttribute("aria-invalid", "false");
     await expect(canvas.getByRole("img", { name: "Uploaded image: red.png" })).toBeVisible();
+
+    const grayImage = new File(
+      [
+        '<svg xmlns="http://www.w3.org/2000/svg" width="2" height="2"><rect width="2" height="2" fill="#808080"/></svg>',
+      ],
+      "gray.svg",
+      { type: "image/svg+xml" },
+    );
+    await userEvent.upload(input, grayImage);
+    await waitFor(() =>
+      expect(canvas.getByRole("status")).toHaveTextContent("Using the default theme."),
+    );
+    await expect(input).toHaveAttribute("aria-invalid", "false");
+    await expect(canvas.getByRole("img", { name: "Uploaded image: gray.svg" })).toBeVisible();
+
     const favorite = canvas.getByRole("button", { name: "Favorite palette" });
     await userEvent.click(favorite);
     await expect(favorite).toHaveAttribute("aria-pressed", "true");

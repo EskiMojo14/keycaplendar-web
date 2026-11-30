@@ -1,3 +1,4 @@
+import { ok } from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
@@ -15,6 +16,7 @@ import {
 test("generates every existing system color token and readable light/dark role pairs", () => {
   const image = { width: 1, height: 1, data: new Uint8Array([255, 0, 0, 255]) };
   const styles = imageToMaterialPalette(image);
+  ok(styles);
   const css = readFileSync(new URL("../styles/palette.gen.css", import.meta.url), "utf8");
   const existingTokens = new Set(
     [...css.matchAll(/^\s*(--md-sys-color-[\w-]+):/gm)].flatMap((match) =>
@@ -79,6 +81,7 @@ test("ignores transparent pixels and respects typed-array offsets without mutati
 test("generates complete standard, medium, and high contrast palettes from one image", () => {
   const image = { width: 1, height: 1, data: new Uint8Array([255, 0, 0, 255]) };
   const palettes = imageToMaterialPalettes(image);
+  ok(palettes);
   expect(palettes.standard).toEqual(imageToMaterialPalette(image));
   expect(palettes.medium["--md-sys-color-primary"]).toBe("light-dark(#5e241c, #ffd2cb)");
   expect(palettes.high["--md-sys-color-primary"]).toBe("light-dark(#511a13, #ffece9)");
@@ -125,27 +128,38 @@ test("different source images generate different accent colors", () => {
     height: 1,
     data: new Uint8Array([0, 0, 255, 255]),
   });
+  ok(red && blue);
   expect(blue["--md-sys-color-primary"]).not.toBe(red["--md-sys-color-primary"]);
 });
 
 test("rebuilds the image palettes at every contrast from a stored seed", () => {
   const image = { width: 1, height: 1, data: new Uint8Array([255, 0, 0, 255]) };
   const seedColor = imageToSeedColor(image);
+  ok(seedColor);
   expect(seedColor).toBe("#ff0000");
   const palettes = imageToMaterialPalettes(image);
+  ok(palettes);
   expect(seedToMaterialPalettes(seedColor)).toEqual(palettes);
   expect(seedToMaterialPalette(seedColor)).toEqual(palettes.standard);
   expect(seedToMaterialPalette(seedColor, "medium")).toEqual(palettes.medium);
   expect(seedToMaterialPalette(seedColor, "high")).toEqual(palettes.high);
 });
 
-test("uses a stored seed as-is even when image scoring would fall back to blue", () => {
+test("returns no seed or palette for a grayscale image", () => {
   const image = { width: 1, height: 1, data: new Uint8Array([128, 128, 128, 255]) };
-  const extractedSeed = imageToSeedColor(image);
-  expect(extractedSeed).toBe("#4285f4");
-  const imagePalette = seedToMaterialPalette(extractedSeed);
+  expect(imageToSeedColor(image)).toBeNull();
+  expect(imageToMaterialPalette(image)).toBeNull();
+  expect(imageToMaterialPalettes(image)).toBeNull();
+});
+
+test("keeps Google Blue when it really is the best color in the image", () => {
+  const image = { width: 1, height: 1, data: new Uint8Array([66, 133, 244, 255]) };
+  expect(imageToSeedColor(image)).toBe("#4285f4");
+});
+
+test("can still generate a palette from an explicitly stored gray seed", () => {
   const grayPalette = seedToMaterialPalette("#808080");
-  expect(grayPalette["--md-sys-color-primary"]).not.toBe(imagePalette["--md-sys-color-primary"]);
+  expect(grayPalette["--md-sys-color-primary"]).toBe("light-dark(#006874, #82d3e0)");
 });
 
 test.each(["#fff", "#ff000080", "#FF0000", "#xx0000", "#ff0000\n"])(
