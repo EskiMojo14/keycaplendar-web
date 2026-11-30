@@ -53,6 +53,8 @@ verified project decisions.
   caller-controlled selection, width/shape motion, and keyboard navigation.
 - [Split buttons](split-buttons.md): Independent primary/menu actions, MD3
   sizes and colors, optical centering, open-state motion and keyboard access.
+- [Switches](switches.md): MD3 switch on a native checkbox, optional on/off
+  icons, required names, label-hosted ripple, haptics, and fixed sizing.
 - [Text fields](text-fields.md): Outlined MD3 inputs and bounded auto-growing textareas,
   floating/notched labels, supporting/error text, native forms and accessible icon actions.
 - [Autocomplete fields](autocomplete-fields.md): Typed outlined single/multiple

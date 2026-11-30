@@ -1,0 +1,235 @@
+/* Values follow the MD3 md.comp.switch tokens. */
+.switch {
+  --switch-track-width: 52px;
+  --switch-track-height: 32px;
+  --switch-track-outline-width: 2px;
+  --switch-handle-size: 16px;
+  --switch-icon-size: 16;
+  --switch-state-layer-size: 40px;
+  --switch-direction: 1;
+  --switch-track-color: var(--md-sys-color-surface-container-highest);
+  --switch-track-outline-color: var(--md-sys-color-outline);
+  --switch-handle-color: var(--md-sys-color-outline);
+  --switch-icon-color: var(--md-sys-color-surface-container-highest);
+  --switch-state-layer-color: var(--md-sys-color-on-surface);
+  --switch-track-opacity: 1;
+  --icon-fill: 1;
+
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  flex: none;
+  inline-size: var(--switch-track-width);
+  block-size: var(--switch-track-height);
+  vertical-align: middle;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  &:dir(rtl) {
+    --switch-direction: -1;
+  }
+
+  /* Expand the hit target without changing the visible MD3 track dimensions. */
+  &::after {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    inline-size: max(100%, 48px);
+    block-size: max(100%, 48px);
+    translate: -50% -50%;
+    content: "";
+  }
+
+  &--with-unselected-icon:has(> .switch__input:not(:checked)) {
+    --switch-handle-size: 24px;
+  }
+
+  &:has(> .switch__input:checked) {
+    --switch-track-color: var(--md-sys-color-primary);
+    --switch-track-outline-color: var(--md-sys-color-primary);
+    --switch-handle-size: 24px;
+    --switch-handle-color: var(--md-sys-color-on-primary);
+    --switch-icon-color: var(--md-sys-color-on-primary-container);
+    --switch-state-layer-color: var(--md-sys-color-primary);
+  }
+
+  /* Medium and high contrast schemes make on-primary-container match on-primary, which hides
+     MD3's selected icon. Primary contrasts with on-primary in every scheme, like the track. */
+  :root[data-contrast="medium"] &:has(> .switch__input:checked),
+  :root[data-contrast="high"] &:has(> .switch__input:checked) {
+    --switch-icon-color: var(--md-sys-color-primary);
+  }
+
+  @media (prefers-contrast: more) {
+    :root:is(:not([data-contrast]), [data-contrast="system"]) &:has(> .switch__input:checked) {
+      --switch-icon-color: var(--md-sys-color-primary);
+    }
+  }
+
+  @media (hover: hover) {
+    &:not(:has(> .switch__input:disabled)):hover {
+      --switch-state-layer-opacity: var(--md-sys-state-hover-state-layer-opacity);
+      --switch-handle-color: var(--md-sys-color-on-surface-variant);
+
+      &:has(> .switch__input:checked) {
+        --switch-handle-color: var(--md-sys-color-primary-container);
+        --switch-icon-color: var(--md-sys-color-on-primary-container);
+      }
+    }
+  }
+
+  &:has(> .switch__input:focus-visible) {
+    --switch-state-layer-opacity: var(--md-sys-state-focus-state-layer-opacity);
+    --switch-handle-color: var(--md-sys-color-on-surface-variant);
+
+    &:has(> .switch__input:checked) {
+      --switch-handle-color: var(--md-sys-color-primary-container);
+      --switch-icon-color: var(--md-sys-color-on-primary-container);
+    }
+
+    > .switch__track {
+      outline: 2px solid var(--md-sys-color-primary);
+      outline-offset: 3px;
+    }
+  }
+
+  &:not(:has(> .switch__input:disabled)):active {
+    --switch-state-layer-opacity: var(--md-sys-state-pressed-state-layer-opacity);
+    --switch-handle-color: var(--md-sys-color-on-surface-variant);
+    --switch-handle-size: 28px;
+
+    &:has(> .switch__input:checked) {
+      --switch-handle-color: var(--md-sys-color-primary-container);
+      --switch-icon-color: var(--md-sys-color-on-primary-container);
+    }
+  }
+
+  &:has(> .switch__input:disabled) {
+    --switch-track-opacity: 0.12;
+    --switch-track-outline-color: var(--md-sys-color-on-surface);
+    --switch-handle-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+    --switch-icon-color: color-mix(
+      in srgb,
+      var(--md-sys-color-surface-container-highest) 38%,
+      transparent
+    );
+
+    cursor: not-allowed;
+
+    &:has(> .switch__input:checked) {
+      --switch-track-color: var(--md-sys-color-on-surface);
+      --switch-track-outline-color: var(--md-sys-color-on-surface);
+      --switch-handle-color: var(--md-sys-color-surface);
+      --switch-icon-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+    }
+  }
+
+  &__input {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+    appearance: none;
+  }
+
+  &__track {
+    position: relative;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    border-radius: var(--md-sys-shape-full);
+
+    /* A separate layer lets disabled track opacity leave the handle unaffected. */
+    &::before {
+      position: absolute;
+      inset: 0;
+      border: var(--switch-track-outline-width) solid var(--switch-track-outline-color);
+      border-radius: inherit;
+      background: var(--switch-track-color);
+      opacity: var(--switch-track-opacity);
+      content: "";
+      transition:
+        background-color var(--md-sys-motion-spring-fast-effects-duration)
+          var(--md-sys-motion-spring-fast-effects),
+        border-color var(--md-sys-motion-spring-fast-effects-duration)
+          var(--md-sys-motion-spring-fast-effects);
+    }
+  }
+
+  &__handle-container {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--switch-track-height);
+    transition: translate var(--md-sys-motion-spring-fast-spatial-duration)
+      var(--md-sys-motion-spring-fast-spatial);
+
+    .switch__input:checked ~ .switch__track > & {
+      translate: calc(
+          (var(--switch-track-width) - var(--switch-track-height)) * var(--switch-direction)
+        )
+        0;
+    }
+  }
+
+  &__state-layer {
+    position: absolute;
+    isolation: isolate;
+    inline-size: var(--switch-state-layer-size);
+    block-size: var(--switch-state-layer-size);
+    border-radius: var(--md-sys-shape-full);
+    color: var(--switch-state-layer-color);
+
+    &::before {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: currentColor;
+      opacity: var(--switch-state-layer-opacity, 0);
+      content: "";
+      transition: opacity var(--md-sys-motion-spring-fast-effects-duration)
+        var(--md-sys-motion-spring-fast-effects);
+    }
+
+    &:has(> .ripple[data-active])::before {
+      opacity: 0;
+      transition: none;
+    }
+  }
+
+  &__handle {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--switch-handle-size);
+    block-size: var(--switch-handle-size);
+    border-radius: var(--md-sys-shape-full);
+    background: var(--switch-handle-color);
+    color: var(--switch-icon-color);
+    transition:
+      inline-size var(--md-sys-motion-spring-fast-spatial-duration)
+        var(--md-sys-motion-spring-fast-spatial),
+      block-size var(--md-sys-motion-spring-fast-spatial-duration)
+        var(--md-sys-motion-spring-fast-spatial),
+      background-color var(--md-sys-motion-spring-fast-effects-duration)
+        var(--md-sys-motion-spring-fast-effects);
+  }
+
+  &__icon {
+    --icon-size: var(--switch-icon-size);
+
+    display: inline-flex;
+    font-size: calc(var(--switch-icon-size) * 1px);
+
+    .switch__input:checked ~ .switch__track &--unselected,
+    .switch__input:not(:checked) ~ .switch__track &--selected {
+      display: none;
+    }
+  }
+}

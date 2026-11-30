@@ -24,6 +24,7 @@ Haptics confirm a change of state the user made, not every press.
 | ------------------------------------------------------------------- | ----------- |
 | Toggling a `Button` or `IconButton` with `selected`                 | `selection` |
 | Toggling a `FilterChip`                                             | `selection` |
+| Toggling a `Switch`                                                 | `selection` |
 | Changing the selected local `Tab` by pointer or keyboard            | `selection` |
 | Following a link tab or filter-chip link to a different destination | `selection` |
 | Choosing an autocomplete option that changes the value              | `selection` |
