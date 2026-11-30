@@ -8,6 +8,7 @@ import {
 import { createRef, useLayoutEffect, useState, type MouseEventHandler } from "react";
 import { beforeEach, expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
+import { WebHaptics } from "web-haptics";
 
 import { Fab } from "#/shared/components/buttons/fab";
 import { Footer } from "#/shared/components/footer";
@@ -422,6 +423,8 @@ test("disabled destinations block pointer, auxiliary and keyboard activation", a
 });
 
 test("router destinations navigate and update the current page without local selection state", async () => {
+  using triggerHaptic = vi.spyOn(WebHaptics.prototype, "trigger").mockResolvedValue();
+  using start = vi.spyOn(AudioBufferSourceNode.prototype, "start");
   const rootRoute = createRootRoute({
     component: () => (
       <NavigationRail aria-label="Primary">
@@ -441,6 +444,14 @@ test("router destinations navigate and update the current page without local sel
         >
           Saved
         </InternalLinkNavigationItem>
+        <InternalLinkNavigationItem
+          to="/{-$tab}"
+          hash="cancelled"
+          icon={<MdSymbol>archive</MdSymbol>}
+          onClick={(event) => event.preventDefault()}
+        >
+          Cancelled
+        </InternalLinkNavigationItem>
       </NavigationRail>
     ),
   });
@@ -453,8 +464,17 @@ test("router destinations navigate and update the current page without local sel
   const calendar = page.getByRole("link", { name: "Calendar" });
   const saved = page.getByRole("link", { name: "Saved" });
   await expect.element(calendar).toHaveAttribute("aria-current", "page");
-  await saved.click();
+  await calendar.click();
+  await page.getByRole("link", { name: "Cancelled" }).click();
+  expect(triggerHaptic).not.toHaveBeenCalled();
+  expect(start).not.toHaveBeenCalled();
+
+  await userEvent.tab({ shift: true });
+  await expect.element(saved).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
   await expect.poll(() => router.state.location.hash).toBe("saved");
+  await expect.poll(() => start.mock.calls.length).toBe(1);
+  expect(triggerHaptic).toHaveBeenCalledExactlyOnceWith("selection");
   await expect.element(saved).toHaveAttribute("aria-current", "page");
   await expect.element(calendar).not.toHaveAttribute("aria-current");
 });
