@@ -183,10 +183,13 @@
     flex: 1;
     flex-direction: column;
     min-inline-size: 0;
+    /* Carry the row's changing corners through to its full-row action ripple. */
+    border-radius: inherit;
     overflow-wrap: anywhere;
   }
 
   &__headline {
+    border-radius: inherit;
     font: var(--md-sys-typescale-body-large);
     letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
   }
@@ -233,6 +236,10 @@
       inset: 0;
       content: "";
     }
+  }
+
+  &__action {
+    border-radius: inherit;
   }
 
   &__action:focus-visible {
