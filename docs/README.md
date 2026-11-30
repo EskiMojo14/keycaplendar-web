@@ -57,6 +57,8 @@ verified project decisions.
   native form validation and reset.
 - [Chips](chips.md): Separate MD3 chip families, controlled selection, removal
   actions, native links, keyboard access, hit-target spacing, and API migration.
+- [Color pickers](color-pickers.md): Controlled HCT color picker with hex and
+  channel fields, gradient sliders, state layers, and unbounded ripples.
 - [Cards](cards.md): MD3 surface variants, composable content, native whole-card
   and bounded primary actions, independent controls, state elevation,
   accessibility, and migration from the removed tonal variant.

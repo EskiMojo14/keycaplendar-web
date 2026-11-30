@@ -21,6 +21,7 @@
 @import "#/shared/components/text-field/index.css";
 @import "#/shared/components/text-field/autocomplete-field/index.css";
 @import "#/shared/components/chip/index.css";
+@import "#/shared/components/color-picker/index.css";
 @import "#/shared/components/card/index.css";
 @import "#/shared/components/empty-state/index.css";
 @import "#/shared/components/footer/index.css";

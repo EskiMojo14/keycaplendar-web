@@ -1,0 +1,213 @@
+.color-picker {
+  --color-slider-state-size: 40px;
+
+  display: grid;
+  gap: 16px;
+  inline-size: calc(280px + var(--color-slider-state-size));
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  margin: 0;
+  padding-block: 0;
+  padding-inline: calc(var(--color-slider-state-size) / 2);
+  border: 0;
+
+  &__label {
+    margin-block-end: 8px;
+    padding: 0;
+    color: var(--md-sys-color-on-surface);
+    font: var(--md-sys-typescale-title-small);
+    letter-spacing: var(--md-sys-typescale-title-small-letter-spacing);
+  }
+
+  &__swatch {
+    display: block;
+    inline-size: 24px;
+    block-size: 24px;
+    border: 1px solid var(--md-sys-color-outline);
+    border-radius: var(--md-sys-shape-extra-small);
+  }
+
+  &__field {
+    inline-size: 100%;
+  }
+
+  &__channel {
+    display: grid;
+    gap: 4px;
+  }
+}
+
+.color-slider {
+  --color-slider-track-size: 24px;
+  --color-slider-thumb-size: 20px;
+  --color-slider-hit-overhang: calc(var(--color-slider-track-size) / 2);
+  --color-slider-track-direction: to right;
+
+  position: relative;
+  /* Preserve a 48px interaction area around the visual track. */
+  block-size: 48px;
+
+  &:dir(rtl) {
+    --color-slider-track-direction: to left;
+  }
+
+  /* The gradient spans the native thumb's center-to-center travel, not the hit area. */
+  &::before {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: 0;
+    block-size: var(--color-slider-track-size);
+    margin-block: auto;
+    background: linear-gradient(var(--color-slider-track-direction), var(--color-slider-track));
+    box-shadow: inset 0 0 0 1px var(--md-sys-color-outline-variant);
+    content: "";
+    pointer-events: none;
+  }
+
+  &__input {
+    appearance: none;
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(-1 * var(--color-slider-hit-overhang));
+    inline-size: calc(100% + 2 * var(--color-slider-hit-overhang));
+    block-size: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+
+    /* The decorative thumb shows focus instead. */
+    &:focus-visible {
+      outline: none;
+    }
+
+    &:disabled {
+      cursor: default;
+    }
+  }
+
+  /* A zero-size anchor at the thumb center, so it aligns in either direction. */
+  &__handle {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: calc(100% * var(--color-slider-fraction, 0));
+    inline-size: 0;
+    block-size: 0;
+    pointer-events: none;
+  }
+
+  &__state,
+  &__thumb {
+    position: absolute;
+    inline-size: var(--size);
+    block-size: var(--size);
+    top: calc(var(--size) / -2);
+    left: calc(var(--size) / -2);
+    border-radius: var(--md-sys-shape-full);
+  }
+
+  &__state {
+    --size: var(--color-slider-state-size);
+
+    isolation: isolate;
+    color: #fff;
+
+    &::before {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: currentColor;
+      opacity: var(--color-slider-state-opacity, 0);
+      content: "";
+      transition: opacity var(--md-sys-motion-spring-fast-effects-duration)
+        var(--md-sys-motion-spring-fast-effects);
+    }
+  }
+
+  &__thumb {
+    --size: var(--color-slider-thumb-size);
+
+    background: #fff;
+    box-shadow: var(--md-sys-elevation-shadow-level1);
+  }
+}
+
+@media (hover: hover) {
+  .color-slider__input:not(:disabled):hover + .color-slider__handle {
+    --color-slider-state-opacity: var(--md-sys-state-hover-state-layer-opacity);
+  }
+}
+
+.color-slider__input:focus-visible + .color-slider__handle {
+  --color-slider-state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+
+  & .color-slider__thumb {
+    outline: 3px solid var(--md-sys-color-secondary);
+    outline-offset: 2px;
+  }
+}
+
+.color-slider__input:not(:disabled):active + .color-slider__handle {
+  --color-slider-state-opacity: var(--md-sys-state-pressed-state-layer-opacity);
+}
+
+.color-picker:disabled .color-slider {
+  opacity: 0.38;
+}
+
+/* Keep WebKit and Firefox pseudo-elements in separate rules; an unknown one drops the whole rule. */
+.color-slider__input::-webkit-slider-runnable-track {
+  block-size: var(--color-slider-track-size);
+  background: transparent;
+}
+
+/* Half the native thumb extends beyond the painted track at either end. */
+.color-slider__input::-webkit-slider-thumb {
+  appearance: none;
+  inline-size: var(--color-slider-track-size);
+  block-size: var(--color-slider-track-size);
+  border: 0;
+  opacity: 0;
+}
+
+.color-slider__input::-moz-range-track {
+  block-size: var(--color-slider-track-size);
+  background: transparent;
+}
+
+.color-slider__input::-moz-range-progress {
+  background: transparent;
+}
+
+.color-slider__input::-moz-range-thumb {
+  inline-size: var(--color-slider-track-size);
+  block-size: var(--color-slider-track-size);
+  border: 0;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .color-slider__state::before {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .color-slider::before {
+    border: 1px solid CanvasText;
+  }
+
+  .color-slider__state {
+    display: none;
+  }
+
+  .color-slider__thumb {
+    border: 2px solid Canvas;
+    background: ButtonText;
+  }
+
+  .color-slider__input:focus-visible + .color-slider__handle .color-slider__thumb {
+    outline-color: Highlight;
+  }
+}
