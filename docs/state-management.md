@@ -37,6 +37,13 @@ and density attributes on the initial server response and subsequent updates.
 Pending and failed root loads use the defaults while the router shows its fallback.
 The existing account-first, cookie-fallback persistence remains unchanged.
 
+The app bar's Preferences dialog edits theme, contrast, and density through
+these hooks. Connected button groups are shown on larger screens; phone layouts
+use autocomplete fields bound to the same values. Selections save immediately;
+closing the dialog does not apply or discard changes.
+Both layouts use the labels and icon names in the [preference copy](../src/shared/components/prefs/copy.ts),
+and [the symbol registry](../vite/known-symbols.ts) reads those same names for the production font subset.
+
 Stories and isolated tests inject the contexts directly, without router, Redux,
 or server dependencies:
 

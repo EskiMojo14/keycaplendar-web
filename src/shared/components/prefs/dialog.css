@@ -1,0 +1,34 @@
+.preferences-dialog {
+  &__pickers {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    padding-block: 0.25rem;
+  }
+
+  &__group {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  &__label {
+    margin: 0;
+    font: var(--md-sys-typescale-title-small);
+    letter-spacing: var(--md-sys-typescale-title-small-letter-spacing);
+  }
+
+  &__field {
+    display: none;
+  }
+
+  @media (--phone) {
+    &__group {
+      display: none;
+    }
+
+    &__field {
+      display: block;
+      inline-size: 100%;
+    }
+  }
+}

@@ -42,9 +42,11 @@ be the dialog's return value. The parent should synchronize its `open` state in
 
 The dialog and its content are separate so callers can supply arbitrary content
 and action controls while reusing the title, description, body, and action
-layout. Basic dialogs use the web alert-dialog role, have a 280–560px container,
-and should contain no more than two actions. Titles use the headline-small
-typography token; supporting text and body content use body-medium. The optional `heroIcon` is
+layout. Dialogs have a 280–560px container and should contain no more than two actions.
+They default to the alert-dialog role. Pass `variant="standard"` for a non-alert
+workflow such as preferences; it uses the native dialog role. Titles use the
+headline-small typography token; supporting text and body content use body-medium.
+The optional `heroIcon` is
 decorative, centered above the title at 24px, and should not repeat information already
 conveyed by the title. Dialogs with a hero icon center the title while keeping
 supporting text start-aligned; without one, the title is start-aligned. Provide

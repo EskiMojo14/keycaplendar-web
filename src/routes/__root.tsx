@@ -28,6 +28,7 @@ import {
   NavigationRailLayout,
 } from "#/shared/components/navigation-rail";
 import { useTheme, useContrast, useDensity } from "#/shared/components/prefs/context";
+import { PreferencesAction } from "#/shared/components/prefs/dialog";
 import {
   ThemeProvider,
   ContrastProvider,
@@ -269,6 +270,7 @@ function RouteAppBar({ appBar, account }: RouteAppBarProps) {
       actions={
         <>
           {appBar.actions}
+          <PreferencesAction />
           <AccountAction account={account} />
         </>
       }

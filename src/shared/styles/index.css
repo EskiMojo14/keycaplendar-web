@@ -25,6 +25,7 @@
 @import "#/shared/components/empty-state/index.css";
 @import "#/shared/components/footer/index.css";
 @import "#/shared/components/dialog/index.css";
+@import "#/shared/components/prefs/dialog.css";
 @import "#/shared/components/navigation-rail/index.css";
 @import "#/shared/components/ripple/index.css";
 @import "#/shared/components/snackbar/index.css";

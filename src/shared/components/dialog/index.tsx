@@ -79,6 +79,7 @@ function supportsTopLayerExit() {
 
 export interface DialogProps {
   open: boolean;
+  variant?: "standard" | "alert";
   onClose?: ComponentProps<"dialog">["onClose"];
   onCancel?: ComponentProps<"dialog">["onCancel"];
   closedby?: ComponentProps<"dialog">["closedby"];
@@ -279,6 +280,7 @@ function useDialogLifecycle({ open, closedby }: Pick<DialogProps, "open" | "clos
 
 export function Dialog({
   open,
+  variant = "alert",
   onClose,
   onCancel,
   closedby = "any",
@@ -297,7 +299,7 @@ export function Dialog({
     <dialog
       {...dialogBem({ extra: className })}
       ref={dialogRef}
-      role="alertdialog"
+      role={variant === "alert" ? "alertdialog" : undefined}
       data-closing={isClosing ? "" : undefined}
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledBy ?? (ariaLabel ? undefined : labels?.titleId)}
