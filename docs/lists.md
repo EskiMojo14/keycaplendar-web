@@ -1,6 +1,7 @@
 # Expressive lists
 
-`List` supports Material's standard and segmented styles. Use `ListItem` for
+`List` supports Material's standard and segmented styles, defaulting to
+segmented. Use `ListItem` for
 static rows and `ListItemAction`, `ExternalLinkListItemAction`, or
 `InternalLinkListItemAction` for a native primary button or link. Enable
 `keyboardNavigation` for action lists: Tab enters the list and arrow keys move
@@ -58,7 +59,8 @@ inside selection listboxes because options cannot contain interactive controls.
 If an item closes while focus is inside it, focus returns to its disclosure.
 The expanded parent and nested rows use the surface color. The narrow
 indicator's container uses surface-container, as specified by the official
-List - Expand tokens.
+List - Expand tokens. The parent list's variant controls the gap before its
+expanded content: segmented lists have a 2px gap; standard lists have none.
 
 Disclosures retain their own Tab stops even when the surrounding action list
 uses `keyboardNavigation`. Expanded controls are not part of the surrounding
@@ -124,6 +126,12 @@ Swipe gestures and drag handling are not implemented by these primitives.
 
 Styles load through the shared stylesheet. Storybook's **Components / List**
 shows static, multi-action, link, expansion, and single/multiple selection examples.
+
+## Migrating from the standard default
+
+Lists without an explicit `variant` now use the segmented style. To retain the
+previous standard appearance, pass `variant="standard"` to each affected
+`List`, including nested lists.
 
 ## References
 

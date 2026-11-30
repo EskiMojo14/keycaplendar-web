@@ -9,6 +9,10 @@
   &--segmented {
     gap: 2px;
 
+    > .list-expandable > .list-expandable__details > .list-expandable__content {
+      padding-block-start: 2px;
+    }
+
     > .list-item:first-child {
       border-start-start-radius: var(--md-sys-shape-large);
       border-start-end-radius: var(--md-sys-shape-large);
@@ -276,7 +280,6 @@
 
   &__content {
     flex: none;
-    padding-block-start: 2px;
 
     > .list > .list-item,
     > .list > .list-expandable > .list-expandable__details > .list-item {

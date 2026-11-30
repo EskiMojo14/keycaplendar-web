@@ -54,7 +54,7 @@ function setTabStop(controls: Array<HTMLElement>, active: HTMLElement | undefine
 }
 
 export function List({
-  variant = "standard",
+  variant = "segmented",
   selectionMode,
   keyboardNavigation = false,
   className,

@@ -216,9 +216,9 @@ function SelectionExample({
 }
 
 export const SingleSelection = meta.story({
-  render: ({ variant }) => <SelectionExample variant={variant ?? "standard"} mode="single" />,
+  render: ({ variant }) => <SelectionExample variant={variant ?? "segmented"} mode="single" />,
 });
 
 export const MultipleSelection = meta.story({
-  render: ({ variant }) => <SelectionExample variant={variant ?? "standard"} mode="multiple" />,
+  render: ({ variant }) => <SelectionExample variant={variant ?? "segmented"} mode="multiple" />,
 });
