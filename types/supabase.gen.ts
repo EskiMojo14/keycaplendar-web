@@ -157,14 +157,14 @@ isOneToOne: false
                   ]
                 },"user_settings": {
                   Row: {
-                    "contrast": Database["public"]['Enums']["contrast_preference"] | null,"density": Database["public"]['Enums']["density_preference"] | null,"seed_color": string | null,"theme": Database["public"]['Enums']["theme_preference"] | null,"user_id": string
+                    "contrast": Database["public"]['Enums']["contrast_preference"] | null,"density": Database["public"]['Enums']["density_preference"] | null,"seed_color": string | null,"sound": boolean | null,"theme": Database["public"]['Enums']["theme_preference"] | null,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "contrast"?: Database["public"]['Enums']["contrast_preference"] | null,"density"?: Database["public"]['Enums']["density_preference"] | null,"seed_color"?: string | null,"theme"?: Database["public"]['Enums']["theme_preference"] | null,"user_id"?: string
+                    "contrast"?: Database["public"]['Enums']["contrast_preference"] | null,"density"?: Database["public"]['Enums']["density_preference"] | null,"seed_color"?: string | null,"sound"?: boolean | null,"theme"?: Database["public"]['Enums']["theme_preference"] | null,"user_id"?: string
                   }
                   Update: {
-                    "contrast"?: Database["public"]['Enums']["contrast_preference"] | null,"density"?: Database["public"]['Enums']["density_preference"] | null,"seed_color"?: string | null,"theme"?: Database["public"]['Enums']["theme_preference"] | null,"user_id"?: string
+                    "contrast"?: Database["public"]['Enums']["contrast_preference"] | null,"density"?: Database["public"]['Enums']["density_preference"] | null,"seed_color"?: string | null,"sound"?: boolean | null,"theme"?: Database["public"]['Enums']["theme_preference"] | null,"user_id"?: string
                   }
                   Relationships: [
                     
