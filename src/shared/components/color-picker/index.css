@@ -93,19 +93,21 @@
 
   &__preset-swatch-button {
     --preset-icon-color: var(--preset-on-color-container);
+    --icon-button-surface-color: var(--preset-color-container);
 
-    border: 1px solid var(--md-sys-color-outline-variant);
-    background: var(--preset-color-container);
     forced-color-adjust: none;
 
-    &[aria-pressed="true"] {
+    /* Match the outlined variant's selected-state specificity. */
+    &.icon-button--color-outlined[aria-pressed="true"] {
       --preset-icon-color: var(--preset-on-color);
-
-      background: var(--preset-color);
+      --icon-button-surface-color: var(--preset-color);
     }
 
     @media (forced-colors: active) {
-      border-color: CanvasText;
+      & .icon-button__surface > path {
+        fill: var(--icon-button-surface-color);
+        stroke: CanvasText;
+      }
 
       &:focus-visible {
         outline-color: Highlight;

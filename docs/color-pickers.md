@@ -31,10 +31,10 @@ import { ColorPicker } from "#/shared/components/color-picker";
   a color updates the hex field and HCT channels, just like typing a valid hex.
 - Open the preset palette to choose from Material's standard 500 seed colors.
   Its button is the hex field's trailing icon. Swatches appear in a shared
-  anchored sheet with tooltips and ripple feedback. Unselected square buttons
+  anchored sheet with tooltips and ripple feedback. Unselected SoftBurst buttons
   use extended color-container and on-color-container tokens; the selected
-  button uses the matching color and on-color tokens and changes shape while
-  exposing its pressed state. Each button shows a colorize icon.
+  button morphs to Clover4Leaf and uses the matching color and on-color tokens
+  while exposing its pressed state. Each button shows a colorize icon.
   The reset action is the final cell in the 4-by-5 grid. The palette stays open
   while trying different colors; Escape dismisses an open tooltip first, then
   the palette. Grid rows reserve enough space to keep expanded 48px hit targets

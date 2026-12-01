@@ -204,7 +204,6 @@ function SeedColorEditor() {
         resetAction={
           <IconButton
             color="outlined"
-            shape="square"
             aria-label={copy.restorePalette}
             tooltip={copy.restorePalette}
             icon={<MdSymbol>restore</MdSymbol>}

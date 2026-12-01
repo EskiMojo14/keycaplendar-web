@@ -1,3 +1,4 @@
+import { materialShape } from "@kyralabs/m3e-shapes";
 import colors from "material-colors/dist/colors.json";
 import type { ChangeEvent, ComponentPropsWithRef, ReactNode } from "react";
 import { useState } from "react";
@@ -27,6 +28,9 @@ import {
 import type { HctChannel, HctColor } from "./hct";
 
 const pickerBem = BEMHelper("color-picker");
+
+const presetShape = materialShape("SoftBurst");
+const selectedPresetShape = materialShape("Clover4Leaf");
 
 const channels = ["hue", "chroma", "tone"] as const satisfies Array<HctChannel>;
 
@@ -120,9 +124,10 @@ function PresetColorPalette({ selectedHex, onSelect, resetAction }: PresetColorP
               tooltip={colourLabels[preset]}
               tooltipAsLabel
               selected={selected}
-              shape="square"
+              shape={presetShape}
+              selectedShape={selectedPresetShape}
               size="small"
-              color="standard"
+              color="outlined"
               style={{
                 "--preset-color": `var(--md-extended-color-${preset}-color)`,
                 "--preset-on-color": `var(${onColor})`,
