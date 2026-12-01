@@ -12,7 +12,9 @@ session and returns to the home page. The app bar's Account action opens
 sign-in for signed-out visitors and an account menu for signed-in users, with
 sign-out and [account deletion](#account-deletion) in separate groups. My
 Sets is shown in navigation only while signed in. Signing out ends the current
-session. The signed-in pathless layout verifies Supabase claims on the server
+session. The signed-in account button shows the avatar URL from user metadata,
+or the first character of the display name while the image loads or if it is
+unavailable. The signed-in pathless layout verifies Supabase claims on the server
 before loading its child routes. This is navigation UX, not a substitute for
 checking authorization in server functions and RLS.
 

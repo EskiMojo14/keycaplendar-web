@@ -17,6 +17,7 @@ import BEMHelper from "react-bem-helper";
 import * as v from "valibot";
 
 import NotFoundIllustration from "#/shared/assets/404.svg?react";
+import { Avatar } from "#/shared/components/avatar";
 import { Button, InternalLinkButton } from "#/shared/components/buttons/button";
 import { IconButton, InternalLinkIconButton } from "#/shared/components/buttons/icon-button";
 import { EmptyState } from "#/shared/components/empty-state";
@@ -368,7 +369,7 @@ function AccountAction({ account }: { account: Account | null }) {
             {...props}
             color="standard"
             aria-label={copy.account.label}
-            icon={<MdSymbol>account_circle</MdSymbol>}
+            icon={<Avatar name={account.name} src={account.avatarUrl} size="small" />}
             loading={signOut.isPending}
           />
         )}
