@@ -26,6 +26,20 @@ same surface color, along with usage and transition examples.
 The module is loaded through the shared stylesheet. Do not import it from
 application JavaScript.
 
+For SVGs or other non-rectangular, transparent surfaces, use
+`--md-sys-elevation-filter-level0` through `--md-sys-elevation-filter-level5`
+with `filter` instead of `box-shadow`. These use the same colors and nominal
+offsets and blurs, but are approximations: `drop-shadow()` has no spread, its
+blur behaves differently from `box-shadow`, and chained filters also shadow
+the preceding shadow. Apply the filter to the visible surface, not a control's
+unclipped hit target.
+
+```css
+.shaped-surface {
+  filter: var(--md-sys-elevation-filter-level3);
+}
+```
+
 ```css
 .raised-surface {
   box-shadow: var(--md-sys-elevation-shadow-level1);

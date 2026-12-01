@@ -1,3 +1,4 @@
+import { materialShape, polygonToPath, toSvgPathData } from "@kyralabs/m3e-shapes";
 import type { CSSProperties } from "react";
 
 import preview from "#storybook/preview";
@@ -12,6 +13,8 @@ const elevationLevels = [
   { level: 4, distance: 8 },
   { level: 5, distance: 12 },
 ] as const;
+const flower = materialShape("Flower");
+const flowerPath = toSvgPathData(polygonToPath(flower));
 
 function ElevationScale() {
   return (
@@ -39,6 +42,35 @@ function ElevationScale() {
   );
 }
 
+function SilhouetteScale() {
+  return (
+    <main className="elevation-sheet">
+      <h1 className="elevation-heading">Silhouette elevation</h1>
+      <section className="elevation-grid" aria-label="Silhouette elevation levels">
+        {elevationLevels.map(({ level, distance }) => {
+          const token = `--md-sys-elevation-filter-level${level}`;
+          const style: CSSProperties = { "--elevation-filter": `var(${token})` };
+          return (
+            <article className="elevation-card" key={level}>
+              <h2>Level {level}</h2>
+              <svg
+                className="elevation-silhouette"
+                viewBox="0 0 1 1"
+                style={style}
+                aria-hidden="true"
+              >
+                <path d={flowerPath} />
+              </svg>
+              <p>{distance}dp</p>
+              <code dir="ltr">{token}</code>
+            </article>
+          );
+        })}
+      </section>
+    </main>
+  );
+}
+
 const meta = preview.meta({
   title: "Foundations/Elevation",
   component: ElevationScale,
@@ -49,3 +81,4 @@ const meta = preview.meta({
 });
 
 export const Levels = meta.story({});
+export const Silhouettes = meta.story({ render: () => <SilhouetteScale /> });

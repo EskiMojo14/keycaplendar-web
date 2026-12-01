@@ -23,6 +23,25 @@ Use the theme and contrast toolbar controls to inspect different schemes.
 
 <Canvas of={ElevationStories.Levels} />
 
+### Non-rectangular surfaces
+
+Use `--md-sys-elevation-filter-level0` through
+`--md-sys-elevation-filter-level5` as `filter` values for an SVG or another
+transparent, non-rectangular surface. These follow its silhouette instead of
+casting a rectangular box shadow.
+
+They approximate the corresponding box shadows using the same colors and
+nominal offsets and blurs. `drop-shadow()` cannot add spread, has a different
+blur behavior, and chaining it also shadows the preceding shadow.
+
+<Canvas of={ElevationStories.Silhouettes} />
+
+```css
+.shaped-surface {
+  filter: var(--md-sys-elevation-filter-level3);
+}
+```
+
 ## Choosing and transitioning a level
 
 Follow the component's specification rather than increasing elevation for

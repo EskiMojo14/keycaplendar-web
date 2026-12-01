@@ -48,3 +48,13 @@
   font: var(--md-sys-typescale-label-large);
   letter-spacing: var(--md-sys-typescale-label-large-letter-spacing);
 }
+
+.elevation-silhouette {
+  display: block;
+  inline-size: 96px;
+  block-size: 96px;
+  margin: 1.5rem auto;
+  overflow: visible;
+  fill: var(--md-sys-color-primary-container);
+  filter: var(--elevation-filter);
+}
