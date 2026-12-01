@@ -1,3 +1,4 @@
+import type { RoundedPolygon } from "@kyralabs/m3e-shapes";
 import BEMHelper from "react-bem-helper";
 
 import { IconButton } from "#/shared/components/buttons/icon-button";
@@ -15,26 +16,31 @@ export type FabColor =
 export type FabSize = "baseline" | "medium" | "large";
 
 type FabButtonProps<Props> = Props extends IconButtonProps
-  ? Omit<Props, "color" | "shape" | "size" | "width" | "selected">
+  ? Omit<Props, "color" | "shape" | "size" | "width" | "selected" | "selectedShape">
   : never;
 
 export type FabProps = FabButtonProps<IconButtonProps> & {
   color?: FabColor;
   size?: FabSize;
+  shape?: RoundedPolygon;
 };
 
 export function Fab({
   className,
   color = "primary-container",
+  shape,
   size = "baseline",
   ...props
 }: FabProps) {
   return (
     <IconButton
       {...props}
-      {...fabBem({ modifiers: [`color-${color}`, `size-${size}`], extra: className })}
+      {...fabBem({
+        modifiers: [`color-${color}`, `size-${size}`, ...(shape ? ["custom-shape"] : [])],
+        extra: className,
+      })}
       color="standard"
-      shape="square"
+      shape={shape ?? "square"}
       size="medium"
     />
   );

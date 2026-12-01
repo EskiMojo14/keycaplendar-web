@@ -75,4 +75,46 @@
   @media (forced-colors: active) {
     border: 1px solid ButtonText;
   }
+
+  &--custom-shape {
+    --icon-button-surface-color: var(--fab-container);
+
+    background: transparent;
+    box-shadow: none;
+
+    &:is(:disabled, [aria-disabled="true"]):not(.icon-button--loading) {
+      --fab-container: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent);
+
+      background: transparent;
+    }
+
+    &:not(:disabled, [aria-disabled="true"]):active {
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    @media (hover: hover) {
+      &:not(:disabled, [aria-disabled="true"]):hover:not(:active) {
+        box-shadow: none;
+
+        & .icon-button__surface {
+          filter: var(--md-sys-elevation-filter-level4);
+        }
+      }
+    }
+
+    &:is(:disabled, [aria-disabled="true"]):not(.icon-button--loading) .icon-button__surface {
+      filter: var(--md-sys-elevation-filter-level0);
+    }
+
+    @media (forced-colors: active) {
+      border: 0;
+    }
+  }
+
+  &--custom-shape .icon-button__surface {
+    filter: var(--md-sys-elevation-filter-level3);
+    transition: filter var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects);
+  }
 }

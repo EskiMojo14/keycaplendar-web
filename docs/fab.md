@@ -23,3 +23,26 @@ keep it clear of navigation, content, and safe areas.
 
 See **Components / FAB** in Storybook. References: [Material Design FAB](https://m3.material.io/components/floating-action-button/overview)
 and [Kyra Labs FAB](https://m3e.kyralabs.dev/components/fab/).
+
+## Custom shapes
+
+Pass a normalized `RoundedPolygon` in `shape` to replace the beveled surface.
+Optionally provide `pressedShape` to morph the surface on pointer or keyboard
+press and back on release:
+
+```tsx
+import { materialShape } from "@kyralabs/m3e-shapes";
+
+const flower = materialShape("Flower");
+const verySunny = materialShape("VerySunny");
+
+<Fab
+  aria-label="Create set"
+  icon={<MdSymbol>add</MdSymbol>}
+  shape={flower}
+  pressedShape={verySunny}
+/>;
+```
+
+FABs use the icon button's [custom shape support](link-buttons.md#custom-icon-button-shapes).
+Their [silhouette elevation](elevation.md) approximates the normal FAB shadow.

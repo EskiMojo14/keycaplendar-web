@@ -35,7 +35,7 @@ verified project decisions.
   the iOS home-screen icon.
 - [Component density](density.md): Height scaling, nested presets, Storybook
   controls, and layout-independent 48x48px hit targets.
-- [Elevation](elevation.md): MD3's six elevation levels, shared shadow tokens,
+- [Elevation](elevation.md): MD3's six elevation levels, box and silhouette shadow tokens,
   component state mappings, and spring transitions.
 - [Progress and loading buttons](progress.md): Circular and linear MD3 progress,
   accessible values, reduced motion, and loading states for native/link buttons.
@@ -46,7 +46,7 @@ verified project decisions.
 - [Menus](menus.md): MD3 vertical command menus, standard/vibrant colors, gap groups
   and dividers, anchored popovers, keyboard navigation, and browser fallbacks.
 - [Link buttons](link-buttons.md): Button-family organization, native external
-  anchors, typed internal navigation, current-page styling, and disabled behavior.
+  anchors, typed internal navigation, custom icon shapes, and disabled behavior.
 - [Haptics](haptics.md): Shared `web-haptics` instance, which interactions give
   feedback, and how to test it.
 - [Sounds](sounds.md): Preference-gated Material sound effects, which

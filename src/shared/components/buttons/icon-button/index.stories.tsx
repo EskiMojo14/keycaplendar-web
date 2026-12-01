@@ -1,3 +1,4 @@
+import { materialShape } from "@kyralabs/m3e-shapes";
 import { useId, useState } from "react";
 import { expect, fn, userEvent } from "storybook/test";
 
@@ -11,6 +12,9 @@ const colors = ["filled", "tonal", "outlined", "standard"] as const;
 const sizes = ["extra-small", "small", "medium", "large", "extra-large"] as const;
 const shapes = ["round", "square"] as const;
 const widths = ["narrow", "default", "wide"] as const;
+const flower = materialShape("Flower");
+const sunny = materialShape("Sunny");
+const verySunny = materialShape("VerySunny");
 
 function SelectionDemo(args: IconButtonProps) {
   const [selected, setSelected] = useState(false);
@@ -214,6 +218,18 @@ export const Selection = Default.extend({
           "Pass selected as a controlled value; it maps to aria-pressed. Keep the accessible name stable. Selection changes color, fills an inherited MdSymbol, and swaps the resting round/square shape. Square corners are 12/12/16/28/28px for XS through XL; pressed corners are independently 8/8/12/16/16px. Shape and color use the shared fast spring tokens, including reduced-motion preferences. Omit selected for an ordinary action.",
       },
     },
+  },
+  render: (args) => <SelectionDemo {...args} />,
+});
+
+export const CustomShapes = Default.extend({
+  args: { shape: flower, selectedShape: sunny, pressedShape: verySunny },
+  argTypes: {
+    shape: { control: false },
+    selectedShape: { control: false },
+    pressedShape: { control: false },
+    selected: { table: { disable: true } },
+    onClick: { table: { disable: true } },
   },
   render: (args) => <SelectionDemo {...args} />,
 });

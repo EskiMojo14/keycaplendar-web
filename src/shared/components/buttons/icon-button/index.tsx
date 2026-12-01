@@ -1,3 +1,4 @@
+import type { RoundedPolygon } from "@kyralabs/m3e-shapes";
 import { createLink } from "@tanstack/react-router";
 import type { AnyRouter, LinkComponentProps, RegisteredRouter } from "@tanstack/react-router";
 import type { ComponentPropsWithRef, MouseEventHandler, ReactElement, ReactNode } from "react";
@@ -12,12 +13,26 @@ import type { TooltipProps } from "#/shared/components/tooltip";
 import { triggerHaptic } from "#/shared/lib/haptics";
 import { useSoundEffect } from "#/shared/lib/sounds";
 
+import { useCustomShape } from "./custom-shape";
+
 const iconButtonBem = BEMHelper("icon-button");
 
 export type IconButtonColor = "filled" | "tonal" | "outlined" | "standard";
 export type IconButtonSize = "extra-small" | "small" | "medium" | "large" | "extra-large";
-export type IconButtonShape = "round" | "square";
+export type IconButtonShape = "round" | "square" | RoundedPolygon;
 export type IconButtonWidth = "narrow" | "default" | "wide";
+
+function getCustomShape(
+  shape: IconButtonShape,
+  pressedShape: RoundedPolygon | undefined,
+  selectedShape: RoundedPolygon | undefined,
+) {
+  if (typeof shape !== "string") return shape;
+  if (pressedShape || selectedShape) {
+    throw new Error("pressedShape and selectedShape require a custom polygon shape");
+  }
+  return undefined;
+}
 
 type IconButtonName =
   | { "aria-label": string; "aria-labelledby"?: string }
@@ -39,6 +54,8 @@ interface IconButtonAppearance {
   icon: ReactNode;
   loading?: boolean;
   shape?: IconButtonShape;
+  pressedShape?: RoundedPolygon;
+  selectedShape?: RoundedPolygon;
   size?: IconButtonSize;
   width?: IconButtonWidth;
 }
@@ -75,26 +92,40 @@ function IconButtonBase({
   onKeyUp,
   onPointerDown,
   onPointerLeave,
+  pressedShape,
   selected,
+  selectedShape,
   shape = "round",
   size: sizeProp,
   title,
   type = "button",
   width = "default",
+  style,
   ...buttonProps
 }: IconButtonBaseProps) {
   const { size, groupPressed } = useButtonGroupItem(sizeProp, buttonProps.id);
   const playSoundEffect = useSoundEffect();
+  const ariaDisabledState = ariaDisabled === true || ariaDisabled === "true";
+  const customShape = getCustomShape(shape, pressedShape, selectedShape);
+  const shaped = useCustomShape<HTMLButtonElement>(
+    customShape,
+    pressedShape,
+    selectedShape,
+    !!selected,
+    disabled || loading || ariaDisabledState,
+    {
+      onBlur,
+      onKeyDown,
+      onKeyUp,
+      onPointerDown,
+      onPointerLeave,
+    },
+  );
   const { handlers, ripple } = useRipple<HTMLButtonElement>({
     disabled: disabled || loading,
     "aria-disabled": ariaDisabled,
-    onBlur,
-    onKeyDown,
-    onKeyUp,
-    onPointerDown,
-    onPointerLeave,
+    ...shaped.handlers,
   });
-  const ariaDisabledState = ariaDisabled === true || ariaDisabled === "true";
   const handleClick: MouseEventHandler<HTMLButtonElement> = (event) => {
     if (disabled || ariaDisabledState || loading) {
       event.preventDefault();
@@ -119,7 +150,7 @@ function IconButtonBase({
       {...iconButtonBem({
         modifiers: [
           `color-${color}`,
-          `shape-${shape}`,
+          `shape-${typeof shape === "string" ? shape : "custom"}`,
           `size-${size}`,
           `width-${width}`,
           ...(groupPressed ? ["group-pressed"] : []),
@@ -128,10 +159,12 @@ function IconButtonBase({
         extra: className ?? "",
       })}
       disabled={disabled}
+      style={{ ...style, ...(customShape && { "--icon-button-shape-clip": shaped.clip }) }}
       onClick={handleClick}
       title={title}
       type={type}
     >
+      {shaped.surface}
       {ripple}
       <span {...iconButtonBem({ element: "icon" })} aria-hidden="true">
         {icon}
@@ -165,22 +198,36 @@ function ExternalLinkIconButtonBase({
   onKeyUp,
   onPointerDown,
   onPointerLeave,
+  pressedShape,
   role,
   shape = "round",
+  selectedShape,
   size: sizeProp,
   tabIndex,
   width = "default",
+  style,
   ...linkProps
 }: ExternalLinkIconButtonBaseProps) {
   const { size, groupPressed } = useButtonGroupItem(sizeProp, linkProps.id);
   const isDisabled = disabled || ariaDisabled === true || ariaDisabled === "true" || loading;
+  const customShape = getCustomShape(shape, pressedShape, selectedShape);
+  const shaped = useCustomShape<HTMLAnchorElement>(
+    customShape,
+    pressedShape,
+    selectedShape,
+    linkProps["aria-current"] === "page",
+    isDisabled,
+    {
+      onBlur,
+      onKeyDown,
+      onKeyUp,
+      onPointerDown,
+      onPointerLeave,
+    },
+  );
   const { handlers, ripple } = useRipple<HTMLAnchorElement>({
     disabled: isDisabled,
-    onBlur,
-    onKeyDown,
-    onKeyUp,
-    onPointerDown,
-    onPointerLeave,
+    ...shaped.handlers,
   });
   const handleClick: MouseEventHandler<HTMLAnchorElement> = (event) => {
     if (isDisabled) {
@@ -199,7 +246,7 @@ function ExternalLinkIconButtonBase({
       {...iconButtonBem({
         modifiers: [
           `color-${color}`,
-          `shape-${shape}`,
+          `shape-${typeof shape === "string" ? shape : "custom"}`,
           `size-${size}`,
           `width-${width}`,
           ...(groupPressed ? ["group-pressed"] : []),
@@ -210,11 +257,13 @@ function ExternalLinkIconButtonBase({
       aria-busy={loading || linkProps["aria-busy"]}
       aria-disabled={isDisabled || ariaDisabled}
       href={isDisabled ? undefined : href}
+      style={{ ...style, ...(customShape && { "--icon-button-shape-clip": shaped.clip }) }}
       onAuxClick={isDisabled ? handleClick : onAuxClick}
       onClick={handleClick}
       role={isDisabled ? "link" : role}
       tabIndex={disabled ? -1 : (tabIndex ?? (isDisabled ? 0 : undefined))}
     >
+      {shaped.surface}
       {ripple}
       <span {...iconButtonBem({ element: "icon" })} aria-hidden="true">
         {icon}

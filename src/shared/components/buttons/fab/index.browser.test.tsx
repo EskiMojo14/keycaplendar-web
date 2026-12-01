@@ -1,3 +1,4 @@
+import { materialShape } from "@kyralabs/m3e-shapes";
 import type { MouseEventHandler } from "react";
 import { expect, expectTypeOf, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
@@ -57,4 +58,41 @@ test("the named FAB activates with the keyboard and blocks activation while unav
   await userEvent.keyboard("{Enter} ");
   await button.click({ force: true });
   expect(onClick).toHaveBeenCalledTimes(2);
+});
+
+test("a custom-shaped FAB keeps its full hit target and keyboard behavior", async () => {
+  const onClick = vi.fn<MouseEventHandler<HTMLButtonElement>>();
+  const shape = materialShape("Flower");
+  const pressedShape = materialShape("VerySunny");
+  const result = await page.render(
+    <Fab
+      aria-label="Create set"
+      icon={<MdSymbol>add</MdSymbol>}
+      shape={shape}
+      pressedShape={pressedShape}
+      onClick={onClick}
+    />,
+  );
+  const button = page.getByRole("button", { name: "Create set" });
+
+  await userEvent.tab();
+  await expect.element(button).toHaveFocus();
+  await userEvent.keyboard("{Enter} ");
+  await button.click({ position: { x: 2, y: 2 } });
+  expect(onClick).toHaveBeenCalledTimes(3);
+
+  await result.rerender(
+    <Fab
+      aria-label="Create set"
+      icon={<MdSymbol>add</MdSymbol>}
+      shape={shape}
+      pressedShape={pressedShape}
+      loading
+      onClick={onClick}
+    />,
+  );
+  await expect.element(button).toHaveAttribute("aria-busy", "true");
+  await userEvent.keyboard("{Enter} ");
+  await button.click({ force: true });
+  expect(onClick).toHaveBeenCalledTimes(3);
 });

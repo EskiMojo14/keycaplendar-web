@@ -78,3 +78,39 @@ All four link variants also accept `loading`. This shows a centered, trackless
 circular indicator, preserves the accessible name and width, and temporarily
 blocks navigation without applying disabled colors. See
 [Progress and loading buttons](progress.md) for behavior and examples.
+
+## Custom icon button shapes
+
+`IconButton` and its link variants accept a normalized `RoundedPolygon` in
+`shape` instead of `"round"` or `"square"`. Optionally, `pressedShape`
+temporarily changes the shape during a pointer or keyboard press, while
+`selectedShape` applies to a selected toggle or a link with
+`aria-current="page"`. The pressed shape takes precedence while held. Both
+state shapes require a polygon `shape`, not `"round"` or `"square"`.
+
+```tsx
+import { materialShape } from "@kyralabs/m3e-shapes";
+
+const flower = materialShape("Flower");
+const sunny = materialShape("Sunny");
+const verySunny = materialShape("VerySunny");
+
+<IconButton
+  aria-label="Favorite"
+  icon={<MdSymbol>favorite</MdSymbol>}
+  selected={selected}
+  onClick={() => setSelected(!selected)}
+  shape={flower}
+  selectedShape={sunny}
+  pressedShape={verySunny}
+/>;
+```
+
+Polygons must fit the unit square and leave room around the center for the icon
+and loading indicator. Keep polygon instances stable between renders. Custom
+shapes replace the surface and outline, and clip the state layer and ripple;
+the native control, focus outline, and hit target remain unclipped. Reduced
+motion switches shapes without animation. Shape transitions interrupted by a
+third target first return to or complete the current matched pair.
+See the [shape foundations](../src/shared/styles/shape.mdx) for Material
+presets and custom polygon construction.

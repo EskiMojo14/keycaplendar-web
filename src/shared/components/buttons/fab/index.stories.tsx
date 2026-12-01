@@ -1,3 +1,5 @@
+import { materialShape } from "@kyralabs/m3e-shapes";
+
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
@@ -12,6 +14,8 @@ const colors = [
   "tertiary",
 ] as const;
 const sizes = ["baseline", "medium", "large"] as const;
+const flower = materialShape("Flower");
+const verySunny = materialShape("VerySunny");
 
 const meta = preview.meta({
   id: "components-fab",
@@ -22,11 +26,15 @@ const meta = preview.meta({
     color: { control: "select", options: colors },
     size: { control: "select", options: sizes },
     icon: { control: false },
+    shape: { control: false },
+    pressedShape: { control: false },
   },
   parameters: { layout: "centered" },
 });
 
 export const Default = meta.story({});
+
+export const Flower = Default.extend({ args: { shape: flower, pressedShape: verySunny } });
 
 export const Sizes = Default.extend({
   render: (args) => (

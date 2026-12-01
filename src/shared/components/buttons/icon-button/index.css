@@ -60,37 +60,50 @@
   }
 
   &--color-filled {
-    background: var(--md-sys-color-primary);
+    --icon-button-surface-color: var(--md-sys-color-primary);
+
+    background: var(--icon-button-surface-color);
     color: var(--md-sys-color-on-primary);
 
     &[aria-pressed="false"]:is(:not(:disabled, [aria-disabled="true"]), .icon-button--loading) {
-      background: var(--md-sys-color-surface-container);
+      --icon-button-surface-color: var(--md-sys-color-surface-container);
+
+      background: var(--icon-button-surface-color);
       color: var(--md-sys-color-on-surface-variant);
     }
   }
 
   &--color-tonal {
-    background: var(--md-sys-color-secondary-container);
+    --icon-button-surface-color: var(--md-sys-color-secondary-container);
+
+    background: var(--icon-button-surface-color);
     color: var(--md-sys-color-on-secondary-container);
 
     &:is([aria-pressed="true"], [aria-current="page"]):is(
         :not(:disabled, [aria-disabled="true"]),
         .icon-button--loading
       ) {
-      background: var(--md-sys-color-secondary);
+      --icon-button-surface-color: var(--md-sys-color-secondary);
+
+      background: var(--icon-button-surface-color);
       color: var(--md-sys-color-on-secondary);
     }
   }
 
   &--color-outlined {
-    border: var(--icon-button-outline-width) solid var(--md-sys-color-outline-variant);
+    --icon-button-surface-outline: var(--md-sys-color-outline-variant);
+
+    border: var(--icon-button-outline-width) solid var(--icon-button-surface-outline);
 
     &:is([aria-pressed="true"], [aria-current="page"]):is(
         :not(:disabled, [aria-disabled="true"]),
         .icon-button--loading
       ) {
-      border-color: transparent;
-      background: var(--md-sys-color-inverse-surface);
+      --icon-button-surface-outline: transparent;
+      --icon-button-surface-color: var(--md-sys-color-inverse-surface);
+
+      border-color: var(--icon-button-surface-outline);
+      background: var(--icon-button-surface-color);
       color: var(--md-sys-color-inverse-on-surface);
     }
   }
@@ -215,8 +228,62 @@
       :disabled,
       [aria-disabled="true"]
     ):not(.icon-button--loading) {
+    --icon-button-surface-color: color-mix(
+      in srgb,
+      var(--md-sys-color-on-surface) 10%,
+      transparent
+    );
+    --icon-button-surface-outline: transparent;
+
     border-color: transparent;
-    background: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent);
+    background: var(--icon-button-surface-color);
+  }
+
+  &--shape-custom {
+    &,
+    &:is(:active, :disabled, [aria-disabled="true"], [aria-pressed], [aria-current="page"]),
+    &:is(:disabled, [aria-disabled="true"]):not(.icon-button--loading),
+    &:is(.icon-button--color-filled, .icon-button--color-tonal, .icon-button--color-outlined):is(
+        [aria-pressed],
+        [aria-current="page"],
+        :disabled,
+        [aria-disabled="true"]
+      ):is(:not(:disabled, [aria-disabled="true"]), .icon-button--loading),
+    &:is(.icon-button--color-filled, .icon-button--color-tonal, .icon-button--color-outlined):is(
+        :disabled,
+        [aria-disabled="true"]
+      ):not(.icon-button--loading) {
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+
+    &::before,
+    & > .ripple {
+      border-radius: 0;
+      clip-path: var(--icon-button-shape-clip);
+    }
+
+    @media (forced-colors: active) {
+      & .icon-button__surface > path {
+        fill: ButtonFace;
+        stroke: ButtonText;
+        stroke-width: 1px;
+      }
+    }
+  }
+
+  &__surface {
+    position: absolute;
+    z-index: -2;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: var(--icon-button-surface-color, transparent);
+    stroke: var(--icon-button-surface-outline, transparent);
+    stroke-width: var(--icon-button-outline-width);
+    pointer-events: none;
   }
 
   &__icon {
