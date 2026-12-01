@@ -3,6 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import * as v from "valibot";
 
+import GithubIcon from "#/shared/assets/icons/github.svg?react";
 import { Button } from "#/shared/components/buttons/button";
 import { EmptyState } from "#/shared/components/empty-state";
 import { MdSymbol } from "#/shared/components/symbol";
@@ -79,7 +80,12 @@ function SignIn() {
         </>
       }
       action={
-        <Button color="outlined" loading={pending} onClick={() => signIn.mutate()}>
+        <Button
+          color="outlined"
+          loading={pending}
+          onClick={() => signIn.mutate()}
+          icon={<GithubIcon aria-hidden="true" fill="currentColor" height="1em" width="1em" />}
+        >
           {copy.signIn.github}
         </Button>
       }
