@@ -1,3 +1,4 @@
+import { materialShape } from "@kyralabs/m3e-shapes";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import { useMutation } from "@tanstack/react-query";
@@ -210,6 +211,8 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
   shellComponent: RootDocument,
 });
 
+const errorBackdrop = materialShape("SoftBurst");
+
 function RootError({ reset }: ErrorComponentProps) {
   const router = useRouter();
 
@@ -223,6 +226,8 @@ function RootError({ reset }: ErrorComponentProps) {
     <div {...rootFallbackBem()}>
       <EmptyState
         icon={<MdSymbol>error</MdSymbol>}
+        backdropColor="error-container"
+        backdrop={errorBackdrop}
         title={copy.fallback.errorTitle}
         headingLevel={1}
         supporting={<span role="alert">{copy.fallback.errorMessage}</span>}
