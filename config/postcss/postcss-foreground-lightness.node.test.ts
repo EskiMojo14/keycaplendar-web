@@ -36,6 +36,21 @@ test("pairs palette colors, including mixed ones, with a foreground lightness fl
   );
 });
 
+test("retains a source filename for generated palette aliases", async () => {
+  const filename = "/project/styles.css";
+  const result = await postcss([postcssForegroundLightness()]).process(
+    "a { color: var(--md-sys-color-on-primary); }",
+    { from: filename },
+  );
+  const sources: Array<string | undefined> = [];
+
+  result.root.walkDecls((decl) => {
+    sources.push(decl.source?.input.file);
+  });
+
+  expect(sources).toEqual([filename, filename, filename]);
+});
+
 test("follows component properties and fallbacks that feed color", async () => {
   expect(
     await process(code.css`

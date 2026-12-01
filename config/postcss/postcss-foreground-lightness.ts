@@ -146,11 +146,12 @@ export const postcssForegroundLightness: PluginCreator<void> = () => ({
     const paletteTokens = [...colorSources].filter(isPaletteColorProperty);
     if (paletteTokens.length === 0) return;
 
-    const aliases = rule({ selector: ":root, [data-theme], [data-contrast]" });
+    const aliases = rule({ selector: ":root, [data-theme], [data-contrast]", source: root.source });
     for (const token of paletteTokens) {
       aliases.append({
         prop: lightnessProperty(token),
         value: schemeLightnessValue(token),
+        source: root.source,
       });
     }
     root.append(aliases);
