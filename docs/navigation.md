@@ -145,7 +145,8 @@ Symbols marked `canFill={false}` use grade 200 instead; see
 `MySetsNavigationIcon` (the `bookmark` symbol, which stretches down and
 returns) and `BarChartNavigationIcon` (the Rounded `bar_chart` symbol, clipped
 into independently bouncing bars) for destinations that animate when they
-become current. Its copies use the same font and grade as other symbols.
+become current. Its copies use the same font and grade as other symbols, and
+the bar animation stays within the icon's bounds.
 
 `BarChartNavigationIcon` now renders a span instead of an SVG. Consumers
 passing SVG-specific attributes should use span attributes and CSS instead;

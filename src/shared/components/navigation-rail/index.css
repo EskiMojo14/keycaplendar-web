@@ -344,6 +344,7 @@
     flex: none;
     inline-size: calc(var(--icon-size, 24) * 1px);
     block-size: calc(var(--icon-size, 24) * 1px);
+    overflow: clip;
   }
 
   &__bar {
@@ -358,7 +359,8 @@
 
     &--middle {
       clip-path: inset(0 37.5% 0 37.5%);
-      scale: 1 calc(1 - var(--navigation-icon-bounce) * 0.25);
+      /* Leave room for the tallest bar's rounded end at peak stretch. */
+      scale: 1 calc(1 - var(--navigation-icon-bounce) * 0.18);
     }
 
     &--end {
