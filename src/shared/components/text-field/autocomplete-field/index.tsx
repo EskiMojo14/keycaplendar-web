@@ -653,7 +653,10 @@ export function AutocompleteField<const TValue extends string = string>(
         }
       />
       <div
-        {...autocompleteFieldBem({ element: "popup", extra: `menu menu--color-${color}` })}
+        {...autocompleteFieldBem({
+          element: "popup",
+          extra: `menu-sheet menu menu--color-${color}`,
+        })}
         ref={popupRef}
         id={popupId}
         // The displayed field and its arrow remain part of the non-modal picker.
