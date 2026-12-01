@@ -15,7 +15,7 @@ import { AutocompleteField, type AutocompleteFieldOption } from "#/shared/compon
 import {
   contrastPreference,
   densityPreference,
-  defaultSeedColor,
+  seedColorPickerFallback,
   themePreference,
 } from "#/shared/constants/preferences";
 import { playSound } from "#/shared/lib/sounds";
@@ -151,7 +151,7 @@ function SeedColorEditor() {
     (hex) => {
       if (pendingFrame.current !== undefined) cancelAnimationFrame(pendingFrame.current);
       startTransition(() => {
-        setSeedColor(hex === defaultSeedColor ? null : hex);
+        setSeedColor(hex);
         setPreviewColor(undefined);
       });
     },
@@ -164,8 +164,9 @@ function SeedColorEditor() {
     },
     [],
   );
-  const selected = save.state.pendingColor ?? seedColor ?? defaultSeedColor;
-  const isDefault = selected === defaultSeedColor;
+  const selected = save.state.pendingColor ?? seedColor ?? seedColorPickerFallback;
+  const selectedPreset = save.state.pendingColor ?? seedColor;
+  const isDefault = seedColor === null && save.state.pendingColor === undefined;
 
   function previewAndSave(hex: string) {
     if (pendingFrame.current !== undefined) cancelAnimationFrame(pendingFrame.current);
@@ -174,6 +175,11 @@ function SeedColorEditor() {
       setPreviewColor(hex);
     });
     save.maybeExecute(hex);
+  }
+
+  function handlePresetSelect(hex: string) {
+    if (hex !== selected || seedColor !== null || save.state.pendingColor !== undefined) return;
+    previewAndSave(hex);
   }
 
   function restoreDefault() {
@@ -192,13 +198,17 @@ function SeedColorEditor() {
         label={copy.seedColor}
         hideLabel
         value={selected}
+        selectedPreset={selectedPreset}
+        onPresetSelect={handlePresetSelect}
         onValueChange={previewAndSave}
-        hexTrailingIcon={
+        resetAction={
           <IconButton
-            color="standard"
+            color="outlined"
+            shape="square"
             aria-label={copy.restorePalette}
-            title={copy.restorePalette}
+            tooltip={copy.restorePalette}
             icon={<MdSymbol>restore</MdSymbol>}
+            size="small"
             disabled={isDefault}
             onClick={restoreDefault}
           />

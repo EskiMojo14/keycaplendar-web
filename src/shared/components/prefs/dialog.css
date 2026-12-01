@@ -39,6 +39,7 @@
 
   &__seed {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     justify-items: center;
     padding-block: 1rem 0.25rem;
   }

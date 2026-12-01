@@ -51,6 +51,65 @@
     display: grid;
     gap: 4px;
   }
+
+  &__preset-popover {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    inline-size: max-content;
+    max-inline-size: calc(100vw - 16px);
+    max-block-size: calc(100dvh - 16px);
+    overflow: auto;
+    min-inline-size: 0;
+    padding: 8px;
+
+    &:is(:popover-open, .\:popover-open) {
+      display: flex;
+    }
+
+    @supports not selector(:popover-open) {
+      &:not(.\:popover-open) {
+        display: none;
+      }
+    }
+
+    @media (forced-colors: active) {
+      border: 1px solid CanvasText;
+    }
+  }
+
+  &__preset-reset {
+    display: grid;
+    place-items: center;
+  }
+
+  &__preset-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 40px);
+    gap: 8px;
+  }
+
+  &__preset-swatch-button {
+    --preset-icon-color: var(--preset-on-color-container);
+
+    border: 1px solid var(--md-sys-color-outline-variant);
+    background: var(--preset-color-container);
+    forced-color-adjust: none;
+
+    &[aria-pressed="true"] {
+      --preset-icon-color: var(--preset-on-color);
+
+      background: var(--preset-color);
+    }
+
+    @media (forced-colors: active) {
+      border-color: CanvasText;
+
+      &:focus-visible {
+        outline-color: Highlight;
+      }
+    }
+  }
 }
 
 .color-slider {

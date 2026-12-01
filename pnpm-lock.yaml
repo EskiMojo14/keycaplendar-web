@@ -256,6 +256,9 @@ importers:
       interestfor:
         specifier: ^1.0.14
         version: 1.0.14
+      material-colors:
+        specifier: ^1.2.6
+        version: 1.2.6
       mutative:
         specifier: ^2.0.2
         version: 2.0.2
@@ -5003,6 +5006,9 @@ packages:
 
   markdown-table@3.1.0:
     resolution: {integrity: sha512-xpeSCdM+B+6P3ncfgaB7FoDbtJ30xAe6Z18TGT7AgXJsHqCElCICZovQqdRMm7kHgpTyYv36EupqewoFFSB8vw==}
+
+  material-colors@1.2.6:
+    resolution: {integrity: sha512-6qE4B9deFBIa9YSpOc9O0Sgc43zTeVYbgDT5veRKSlB2+ZuHNoVVxA1L/ckMUayV9Ay9y7Z/SZCLcGteW9i7bg==}
 
   math-intrinsics@1.1.0:
     resolution: {integrity: sha512-/IXtbwEk5HTPyEwyKX6hGkYXxM9nbj64B+ilVJnC/R6B0pH5G4V3b0pVbL7DBj4tkhBAppbQUlf6F6Xl9LHu1g==}
@@ -10995,6 +11001,8 @@ snapshots:
       source-map-js: 1.2.4
 
   markdown-table@3.1.0: {}
+
+  material-colors@1.2.6: {}
 
   math-intrinsics@1.1.0: {}
 

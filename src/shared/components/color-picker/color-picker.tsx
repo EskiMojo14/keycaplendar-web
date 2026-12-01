@@ -1,11 +1,19 @@
-import { useState } from "react";
+import colors from "material-colors/dist/colors.json";
 import type { ChangeEvent, ComponentPropsWithRef, ReactNode } from "react";
+import { useState } from "react";
 import BEMHelper from "react-bem-helper";
 
+import { IconButton } from "#/shared/components/buttons/icon-button";
+import { MenuSheet } from "#/shared/components/menu";
+import type { MenuSheetTriggerProps } from "#/shared/components/menu";
+import { MdSymbol } from "#/shared/components/symbol/index.tsx";
 import { TextField } from "#/shared/components/text-field";
+import { unsafeKeys } from "#/utils";
 
 import { ColorSlider } from "./color-slider";
+import { colourLabels } from "./copy";
 import * as copy from "./copy";
+import type { PresetColor } from "./copy";
 import {
   channelGradient,
   channelRanges,
@@ -49,13 +57,89 @@ export interface ColorPickerProps extends Omit<
   /** Group label, shown as a legend unless hidden. */
   label: string;
   hideLabel?: boolean;
-  hexTrailingIcon?: ReactNode;
+  /** Optional reset control shown in the preset palette. */
+  resetAction?: ReactNode;
+  /** Highlighted preset. Omit to derive from `value`; use null for no selection. */
+  selectedPreset?: string | null;
+  /** Called when a preset is activated, including when its value is unchanged. */
+  onPresetSelect?: (hex: string) => void;
   /** Any `#rgb` or `#rrggbb` color. */
   value: string;
   /** Receives a lowercase `#rrggbb` color. */
   onValueChange: (hex: string) => void;
   /** Submits the hex color with a form. */
   name?: string;
+}
+
+interface PresetColorPaletteProps {
+  selectedHex: string | null;
+  onSelect: (hex: string) => void;
+  resetAction?: ReactNode;
+}
+
+function renderPresetColorTrigger(triggerProps: MenuSheetTriggerProps) {
+  return (
+    <IconButton
+      {...triggerProps}
+      className={
+        pickerBem({
+          element: "preset-trigger",
+          extra: triggerProps.className,
+        }).className
+      }
+      aria-label={copy.presetColors}
+      color="standard"
+      icon={<MdSymbol>palette</MdSymbol>}
+    />
+  );
+}
+
+function PresetColorPalette({ selectedHex, onSelect, resetAction }: PresetColorPaletteProps) {
+  return (
+    <MenuSheet
+      align="end"
+      className={pickerBem({ element: "preset-popover" }).className}
+      triggerClassName="menu-sheet-trigger"
+      trigger={renderPresetColorTrigger}
+      // The named preset group isn't a form fieldset.
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
+      role="group"
+      aria-label={copy.presetColors}
+    >
+      <div {...pickerBem({ element: "preset-grid" })}>
+        {unsafeKeys(colourLabels).map((preset: PresetColor) => {
+          const presetHex = colors[preset][500].toLowerCase();
+          const selected = selectedHex === presetHex;
+
+          return (
+            <IconButton
+              key={preset}
+              {...pickerBem({ element: "preset-swatch-button" })}
+              tooltip={colourLabels[preset]}
+              tooltipAsLabel
+              selected={selected}
+              shape="square"
+              size="small"
+              color="standard"
+              style={{
+                "--preset-color": `var(--md-extended-color-${preset}-color)`,
+                "--preset-on-color": `var(--md-extended-color-${preset}-on-color)`,
+                "--preset-color-container": `var(--md-extended-color-${preset}-color-container)`,
+                "--preset-on-color-container": `var(--md-extended-color-${preset}-on-color-container)`,
+              }}
+              icon={<MdSymbol style={{ color: "var(--preset-icon-color)" }}>colorize</MdSymbol>}
+              onClick={(event) => {
+                // IconButton uses default prevention to skip selection feedback.
+                if (selected) event.preventDefault();
+                onSelect(presetHex);
+              }}
+            />
+          );
+        })}
+        {resetAction && <div {...pickerBem({ element: "preset-reset" })}>{resetAction}</div>}
+      </div>
+    </MenuSheet>
+  );
 }
 
 function stateFromHex(hex: string): PickerState {
@@ -68,7 +152,9 @@ export function ColorPicker({
   className,
   label,
   hideLabel,
-  hexTrailingIcon,
+  resetAction,
+  selectedPreset,
+  onPresetSelect,
   name,
   onValueChange,
   value,
@@ -103,6 +189,11 @@ export function ColorPicker({
     const next = stateFromHex(text);
     setState(next);
     if (next.hex !== hex) onValueChange(next.hex);
+  };
+
+  const handlePresetSelect = (presetHex: string) => {
+    commitHex(presetHex);
+    onPresetSelect?.(presetHex);
   };
 
   const handleHexChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -143,7 +234,13 @@ export function ColorPicker({
         autoComplete="off"
         spellCheck={false}
         maxLength={7}
-        trailingIcon={hexTrailingIcon}
+        trailingIcon={
+          <PresetColorPalette
+            selectedHex={selectedPreset === undefined ? hex : selectedPreset}
+            onSelect={handlePresetSelect}
+            resetAction={resetAction}
+          />
+        }
         interactiveLeadingIcon
         leadingIcon={
           <span {...pickerBem({ element: "swatch" })} style={{ background: hex }}>

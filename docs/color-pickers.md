@@ -17,14 +17,27 @@ import { ColorPicker } from "#/shared/components/color-picker";
   picker returns to `value`.
 - `label` names the native `fieldset`. By default it is a visible `legend`;
   use `hideLabel` when a surrounding title already provides the visual label.
-  `hexTrailingIcon` accepts an icon or a labelled icon button in the hex field.
   `disabled` and other
   fieldset props apply to the whole group. `name` submits the hex field with a form.
+  `resetAction` places an optional reset control in the final cell of the
+  preset grid. `selectedPreset` can be `null` when the displayed color is only
+  a fallback and no preset is selected; when omitted, it follows `value`.
+  `onPresetSelect` reports every preset activation, including one that matches
+  the current value.
 
 ## Behavior
 
 - Activate the hex swatch to open the browser's native color picker. Choosing
   a color updates the hex field and HCT channels, just like typing a valid hex.
+- Open the preset palette to choose from Material's standard 500 seed colors.
+  Its button is the hex field's trailing icon. Swatches appear in a shared
+  anchored sheet with tooltips and ripple feedback. Unselected square buttons
+  use extended color-container and on-color-container tokens; the selected
+  button uses the matching color and on-color tokens and changes shape while
+  exposing its pressed state. Each button shows a colorize icon.
+  The reset action is the final cell in the 4-by-5 grid. The palette stays open
+  while trying different colors; Escape dismisses it. Reactivating the selected
+  preset still reports the activation but skips sound and haptic feedback.
 - The picker keeps the requested hue, chroma and tone while `value` matches the
   color it last emitted. Hue therefore survives zero chroma, and chroma above
   the sRGB gamut stays where the user put it, while the emitted hex uses the

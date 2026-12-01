@@ -4,6 +4,9 @@ export function assert(condition: unknown, message?: string): asserts condition 
   }
 }
 
+export const unsafeKeys: <T extends Record<PropertyKey, unknown>>(obj: T) => Array<keyof T> =
+  Object.keys;
+
 export const wait = (duration: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, duration));
 

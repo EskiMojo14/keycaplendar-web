@@ -1,36 +1,30 @@
 import { createLink } from "@tanstack/react-router";
 import type { AnyRouter, LinkComponentProps, RegisteredRouter } from "@tanstack/react-router";
-import { radEventListeners } from "rad-event-listeners";
 import { createContext, useContext, useEffect, useId, useRef, useState } from "react";
 import type {
   ComponentPropsWithRef,
   KeyboardEventHandler,
   MouseEventHandler,
   ReactNode,
-  Ref,
 } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { useRipple } from "#/shared/components/ripple";
 import { mergeRefs } from "#/shared/lib/merge-refs";
-import { isPopoverOpen as isOpen, positionPopover } from "#/shared/lib/popover";
+import { isPopoverOpen as isOpen } from "#/shared/lib/popover";
+
+import { MenuSheet } from "./menu-sheet";
+import type { MenuSheetOpenChange, MenuSheetTriggerProps } from "./menu-sheet";
+
+export { MenuSheet };
+export type { MenuSheetOpenChange, MenuSheetProps, MenuSheetTriggerProps } from "./menu-sheet";
 
 const menuBem = BEMHelper("menu");
 const itemBem = BEMHelper("menu-item");
 const MenuContext = createContext<(() => void) | null>(null);
 
-export interface MenuTriggerProps {
-  id: string;
-  ref: Ref<HTMLButtonElement>;
-  className: string;
-  type: "button";
+export interface MenuTriggerProps extends MenuSheetTriggerProps {
   "aria-haspopup": "menu";
-  "aria-expanded": boolean;
-  "aria-controls": string;
-  commandfor: string;
-  command: "toggle-popover";
-  onClick: MouseEventHandler<HTMLButtonElement>;
-  onKeyDown: KeyboardEventHandler<HTMLButtonElement>;
 }
 
 export type MenuColor = "standard" | "vibrant";
@@ -99,7 +93,6 @@ export function Menu({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const enterOnOpen = useRef<"first" | "last" | null>(null);
   const typeahead = useRef({ text: "", time: 0 });
-  const [open, setOpen] = useState(false);
   const [keyboardNavigation, setKeyboardNavigation] = useState(false);
 
   function focusBoundary(boundary: "first" | "last") {
@@ -109,91 +102,6 @@ export function Menu({
     const item = boundary === "first" ? items[0] : items.at(-1);
     (item ?? groupRef.current)?.focus();
   }
-
-  useEffect(() => {
-    const menu = menuRef.current;
-    const button = triggerRef.current;
-    if (!menu || !button) return undefined;
-
-    if (!("commandForElement" in HTMLButtonElement.prototype)) {
-      button.setAttribute("popovertarget", id);
-    }
-
-    function positionFallback() {
-      if (menu && button) positionPopover(menu, button, align);
-    }
-
-    const toggle = () => {
-      const opened = isOpen(menu);
-      setOpen(opened);
-      if (!opened) {
-        enterOnOpen.current = null;
-        typeahead.current.text = "";
-        return;
-      }
-      positionFallback();
-      const boundary = enterOnOpen.current;
-      enterOnOpen.current = null;
-      if (boundary) {
-        const items = enabledItems(menu);
-        const item = boundary === "first" ? items[0] : items.at(-1);
-        (item ?? groupRef.current)?.focus();
-      } else {
-        button.focus({ preventScroll: true });
-      }
-    };
-    const beforeToggle = (event: ToggleEvent) => {
-      // Discrete exit transitions keep closed content rendered, but never interactive.
-      menu.inert = event.newState === "closed";
-    };
-    const outsideFocus = (event: FocusEvent) => {
-      if (
-        event.target instanceof Node &&
-        !menu.contains(event.target) &&
-        !button.contains(event.target) &&
-        isOpen(menu)
-      ) {
-        menu.hidePopover();
-      }
-    };
-    const observer = new ResizeObserver(positionFallback);
-    observer.observe(menu);
-    observer.observe(button);
-    menu.inert = !isOpen(menu);
-    const listeners = new AbortController();
-    const { signal } = listeners;
-    radEventListeners(menu, { beforetoggle: beforeToggle, toggle }, { signal });
-    radEventListeners(
-      document,
-      { focusin: outsideFocus, scroll: [positionFallback, true] },
-      { signal },
-    );
-    radEventListeners(window, { resize: positionFallback }, { signal });
-    return () => {
-      observer.disconnect();
-      listeners.abort();
-    };
-  }, [align, id, menuRef, triggerRef, groupRef]);
-
-  // Reapply after renders: a trigger with a tooltip also owns an anchor name.
-  useEffect(() => {
-    const button = triggerRef.current;
-    const menu = menuRef.current;
-    if (
-      !button ||
-      !menu ||
-      (typeof ToggleEvent !== "undefined" && "source" in ToggleEvent.prototype)
-    )
-      return undefined;
-    const previousAnchor = button.style.anchorName;
-    const anchor = `--menu-${generatedId.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
-    button.style.anchorName =
-      previousAnchor && previousAnchor !== "none" ? `${previousAnchor}, ${anchor}` : anchor;
-    menu.style.positionAnchor = anchor;
-    return () => {
-      button.style.anchorName = previousAnchor;
-    };
-  });
 
   useEffect(() => {
     const menu = menuRef.current;
@@ -226,6 +134,23 @@ export function Menu({
     } else {
       enterOnOpen.current = boundary;
       event.currentTarget.click();
+    }
+  };
+  const handleSheetOpenChange = ({ open, sheet, trigger: button }: MenuSheetOpenChange) => {
+    if (!open) {
+      enterOnOpen.current = null;
+      typeahead.current.text = "";
+      return;
+    }
+
+    const boundary = enterOnOpen.current;
+    enterOnOpen.current = null;
+    if (boundary) {
+      const items = enabledItems(sheet);
+      const item = boundary === "first" ? items[0] : items.at(-1);
+      (item ?? groupRef.current)?.focus();
+    } else {
+      button.focus({ preventScroll: true });
     }
   };
   const handleKeyDown: KeyboardEventHandler<HTMLDivElement> = (event) => {
@@ -321,27 +246,20 @@ export function Menu({
 
   return (
     <MenuContext.Provider value={closeMenu}>
-      {trigger({
-        id: triggerId,
-        ref: triggerRef,
-        className: "menu-trigger",
-        type: "button",
-        "aria-haspopup": "menu",
-        "aria-expanded": open,
-        "aria-controls": id,
-        commandfor: id,
-        command: "toggle-popover",
-        onClick: handleTriggerClick,
-        onKeyDown: handleTriggerKeyDown,
-      })}
-      {/* Delegated menu interaction; roles belong to the nested focusgroup. */}
-      {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions */}
-      <div
+      <MenuSheet
         {...props}
-        {...menuBem({ modifiers: [align, `color-${color}`], extra: className ?? "" })}
+        align={align}
+        closeOnEscape={false}
+        className={
+          menuBem({ modifiers: [align, `color-${color}`], extra: className ?? "" }).className
+        }
         id={id}
         ref={mergeRefs(menuRef, ref)}
-        popover="auto"
+        triggerClassName="menu-trigger menu-sheet-trigger"
+        triggerRef={triggerRef}
+        onOpenChange={handleSheetOpenChange}
+        onTriggerClick={handleTriggerClick}
+        onTriggerKeyDown={handleTriggerKeyDown}
         data-keyboard-navigation={keyboardNavigation}
         onPointerDownCapture={(event) => {
           onPointerDownCapture?.(event);
@@ -354,6 +272,7 @@ export function Menu({
         onClick={handleClick}
         onAuxClick={handleAuxClick}
         onKeyDown={handleKeyDown}
+        trigger={(triggerProps) => trigger({ ...triggerProps, "aria-haspopup": "menu" })}
       >
         <div
           {...menuBem({ element: "items" })}
@@ -368,7 +287,7 @@ export function Menu({
         >
           {children}
         </div>
-      </div>
+      </MenuSheet>
     </MenuContext.Provider>
   );
 }
