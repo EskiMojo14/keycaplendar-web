@@ -4,6 +4,7 @@ import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query
 import { setupTabNavigationTransitions } from "#/shared/components/tabs/transitions";
 import { makeQueryClient } from "#/shared/lib/query";
 import { consumeSnackbarFlash } from "#/shared/lib/snackbar/flash";
+import { createClient } from "#/shared/lib/supabase";
 import { makeStore } from "#/shared/store";
 import { setupReduxIntegration } from "#/shared/store/router";
 
@@ -12,10 +13,11 @@ import { routeTree } from "./routeTree.gen";
 export function getRouter() {
   const queryClient = makeQueryClient();
   const store = makeStore();
+  const supabase = createClient();
 
   const router = createTanStackRouter({
     routeTree,
-    context: { queryClient, store },
+    context: { queryClient, store, supabase },
     scrollRestoration: true,
     defaultViewTransition: true,
     defaultErrorComponent: routeTree.options.errorComponent || undefined,

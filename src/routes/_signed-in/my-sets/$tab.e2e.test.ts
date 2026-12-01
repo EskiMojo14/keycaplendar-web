@@ -1,3 +1,6 @@
+import { randomUUID } from "node:crypto";
+
+import type { Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import * as v from "valibot";
 
@@ -9,6 +12,7 @@ import { Snackbar } from "#/shared/components/snackbar/index.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
 import { authenticationFixtures, createTest, expect } from "#e2e/fixtures";
 import { getLocalSupabase } from "#e2e/fixtures/local-supabase";
+import type { Database } from "#types/supabase.gen";
 
 import { MySetsPage } from "./$tab.e2e.model";
 
@@ -22,6 +26,17 @@ const test = createTest({
   snackbar: Snackbar,
 });
 const authenticatedTest = test.extend(authenticationFixtures);
+
+async function readAccount(page: Page) {
+  return page.evaluate(async () => {
+    const moduleUrl = "/src/shared/lib/auth.ts";
+    // oxlint-disable-next-line typescript/consistent-type-imports
+    const { getCurrentAccount }: typeof import("#/shared/lib/auth") = await import(
+      /* @vite-ignore */ moduleUrl
+    );
+    return getCurrentAccount();
+  });
+}
 
 authenticatedTest(
   "the account menu identifies the signed-in user and updates their display name",
@@ -39,6 +54,8 @@ authenticatedTest(
 
     await page.goto("/");
     await page.waitForLoadState("networkidle");
+    const account = await readAccount(page);
+    expect(account?.metadata.avatar_color).toBeDefined();
     await expect(appBar.accountButton.getByText("E", { exact: true })).toBeVisible();
     await appBar.accountButton.focus();
     await appBar.accountButton.press("Enter");
@@ -64,9 +81,88 @@ authenticatedTest(
     await expect(appBar.accountButton.getByAltText("")).toBeVisible();
     await page.reload();
     await page.waitForLoadState("networkidle");
+    const reloadedAccount = await readAccount(page);
+    expect(reloadedAccount?.metadata.avatar_color).toBe(account?.metadata.avatar_color);
     await expect(appBar.accountButton.getByAltText("")).toBeVisible();
     await appBar.accountButton.click();
     await expect(page.getByRole("group", { name: `Test User ${testUser.email}` })).toBeVisible();
+  },
+);
+
+authenticatedTest(
+  "switching accounts loads the new account metadata",
+  async ({ page, appBar, baseURL }) => {
+    const supabase = getLocalSupabase();
+    const admin = createClient<Database>(supabase.url, supabase.serviceRoleKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+    const credentials = { email: `e2e-${randomUUID()}@example.com`, password: randomUUID() };
+    const { data, error } = await admin.auth.admin.createUser({
+      ...credentials,
+      email_confirm: true,
+      user_metadata: { full_name: "Second User" },
+    });
+    if (error) throw error;
+    const secondUser = data.user;
+
+    async function deleteSecondUser() {
+      const { error: deleteError } = await admin.auth.admin.deleteUser(secondUser.id);
+      if (deleteError) throw deleteError;
+    }
+
+    try {
+      await page.goto("/");
+      const firstAccount = await readAccount(page);
+      expect(firstAccount).not.toBeNull();
+      const browser = page.context().browser();
+      if (!browser || !baseURL) throw new Error("A browser and base URL are required.");
+      const firstContext = await browser.newContext({ baseURL });
+      try {
+        await firstContext.addCookies(await page.context().cookies());
+        const firstPage = await firstContext.newPage();
+        await firstPage.goto("/");
+
+        const secondColor = firstAccount?.metadata.avatar_color === "red" ? "blue" : "red";
+        const { error: updateError } = await admin
+          .from("user_metadata")
+          .update({ avatar_color: secondColor })
+          .eq("user_id", secondUser.id);
+        if (updateError) throw updateError;
+
+        await page.evaluate(async (newCredentials) => {
+          const moduleUrl = "/src/shared/lib/supabase.ts";
+          // oxlint-disable-next-line typescript/consistent-type-imports
+          const { createClient: createBrowserClient }: typeof import("#/shared/lib/supabase") =
+            await import(/* @vite-ignore */ moduleUrl);
+          const { error: signInError } =
+            await createBrowserClient().auth.signInWithPassword(newCredentials);
+          if (signInError) throw signInError;
+        }, credentials);
+
+        await expect(appBar.accountButton.getByText("S", { exact: true })).toBeVisible();
+        await appBar.accountButton.click();
+        await expect(
+          page.getByRole("group", { name: `Second User ${credentials.email}` }),
+        ).toBeVisible();
+        const secondAccount = await readAccount(page);
+        expect(secondAccount?.id).toBe(secondUser.id);
+        expect(secondAccount?.metadata.avatar_color).toBe(secondColor);
+        await Promise.all([firstPage.reload(), page.reload()]);
+        const [firstAfterReload, secondAfterReload] = await Promise.all([
+          readAccount(firstPage),
+          readAccount(page),
+        ]);
+        expect(firstAfterReload).toEqual(firstAccount);
+        expect(secondAfterReload).toEqual(secondAccount);
+        const firstAppBar = new AppBar(firstPage);
+        await expect(firstAppBar.accountButton.getByText("E", { exact: true })).toBeVisible();
+        await expect(appBar.accountButton.getByText("S", { exact: true })).toBeVisible();
+      } finally {
+        await firstContext.close();
+      }
+    } finally {
+      await deleteSecondUser();
+    }
   },
 );
 

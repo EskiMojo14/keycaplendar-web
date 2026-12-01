@@ -1,3 +1,4 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import { useMutation } from "@tanstack/react-query";
 import type { QueryClient } from "@tanstack/react-query";
@@ -61,7 +62,7 @@ import {
   soundPreference,
 } from "#/shared/constants/preferences";
 import { getAccount } from "#/shared/lib/account";
-import type { Account } from "#/shared/lib/account";
+import type { Account, AccountIdentity } from "#/shared/lib/account";
 import { getCurrentAccount } from "#/shared/lib/auth";
 import { loadBrowserPolyfills } from "#/shared/lib/browser-polyfills";
 import { pageMetadata } from "#/shared/lib/metadata";
@@ -74,11 +75,11 @@ import {
   getSoundPreference,
 } from "#/shared/lib/preferences";
 import { showSnackbar } from "#/shared/lib/snackbar";
-import { createClient } from "#/shared/lib/supabase";
 import type { AppStore } from "#/shared/store";
 import { useAppDispatch } from "#/shared/store/hooks";
 import { promiseAllKeyed } from "#/utils";
 import { defaultTab } from "#/utils/route";
+import type { Database } from "#types/supabase.gen";
 
 import { tabsSchema as exploreTabsSchema } from "./(explore)/-constants";
 import * as copy from "./-copy";
@@ -96,6 +97,7 @@ const accountMenuBem = BEMHelper("account-menu");
 interface MyRouterContext {
   queryClient: QueryClient;
   store: AppStore;
+  supabase: SupabaseClient<Database>;
 }
 
 interface RouteAppBarData {
@@ -260,9 +262,10 @@ const optionalExploreTab = v.optional(exploreTabsSchema);
 interface RouteAppBarProps {
   appBar: RouteAppBarData | undefined;
   account: Account | null;
+  accountLoading: boolean;
 }
 
-function RouteAppBar({ appBar, account }: RouteAppBarProps) {
+function RouteAppBar({ appBar, account, accountLoading }: RouteAppBarProps) {
   const barRef = useRef<HTMLElement>(null);
   const hasAppBar = !!appBar;
 
@@ -294,7 +297,16 @@ function RouteAppBar({ appBar, account }: RouteAppBarProps) {
       actions={
         <>
           {appBar.actions}
-          <AccountAction account={account} />
+          {accountLoading ? (
+            <IconButton
+              color="standard"
+              aria-label={copy.account.label}
+              icon={<MdSymbol>account_circle</MdSymbol>}
+              loading
+            />
+          ) : (
+            <AccountAction account={account} />
+          )}
           <PreferencesAction />
         </>
       }
@@ -305,6 +317,7 @@ function RouteAppBar({ appBar, account }: RouteAppBarProps) {
 
 function AccountAction({ account }: { account: Account | null }) {
   const router = useRouter();
+  const { supabase } = router.options.context;
   const dispatch = useAppDispatch();
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const identityId = useId();
@@ -321,7 +334,7 @@ function AccountAction({ account }: { account: Account | null }) {
 
   const signOut = useMutation({
     mutationFn: async () => {
-      const { error } = await createClient().auth.signOut({ scope: "local" });
+      const { error } = await supabase.auth.signOut({ scope: "local" });
       if (error) throw error;
     },
     onSuccess: () => returnHome(),
@@ -341,7 +354,7 @@ function AccountAction({ account }: { account: Account | null }) {
     setDeleteDialogOpen(false);
     // The server already cleared the session cookies; this clears the browser client's
     // in-memory session and notifies auth listeners.
-    const { error: signOutError } = await createClient().auth.signOut({ scope: "local" });
+    const { error: signOutError } = await supabase.auth.signOut({ scope: "local" });
     if (signOutError) console.warn("Could not clear the deleted account's session.", signOutError);
     dispatch(showSnackbar({ message: copy.deleteAccount.deleted }));
     await returnHome();
@@ -369,7 +382,14 @@ function AccountAction({ account }: { account: Account | null }) {
             {...props}
             color="standard"
             aria-label={copy.account.label}
-            icon={<Avatar name={account.name} src={account.avatarUrl} size="small" />}
+            icon={
+              <Avatar
+                name={account.name}
+                src={account.avatarUrl}
+                color={account.metadata.avatar_color}
+                size="small"
+              />
+            }
             loading={signOut.isPending}
           />
         )}
@@ -410,7 +430,10 @@ function AccountAction({ account }: { account: Account | null }) {
 
 export function RootLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
-  const [sessionAccount, setSessionAccount] = useState<Account | null | undefined>(undefined);
+  const { supabase } = router.options.context;
+  const [sessionAccount, setSessionAccount] = useState<AccountIdentity | null | undefined>(
+    undefined,
+  );
   const { appBar, fab, initialAccount } = useMatches({
     select: (matches) => {
       const accountFromServer = matches[0]?.context.account ?? null;
@@ -430,16 +453,30 @@ export function RootLayout({ children }: { children: ReactNode }) {
       };
     },
   });
-  const account = sessionAccount === undefined ? initialAccount : sessionAccount;
+  const account =
+    sessionAccount === undefined
+      ? initialAccount
+      : sessionAccount && initialAccount?.id === sessionAccount.id
+        ? { ...sessionAccount, metadata: initialAccount.metadata }
+        : null;
+  const accountLoading = Boolean(sessionAccount && sessionAccount.id !== initialAccount?.id);
 
   useEffect(() => {
-    const { data } = createClient().auth.onAuthStateChange((event, session) => {
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
       const user = session?.user;
       setSessionAccount(
         user
           ? getAccount({ id: user.id, email: user.email, userMetadata: user.user_metadata })
           : null,
       );
+      if (user && user.id !== initialAccount?.id) {
+        window.setTimeout(() => {
+          void router.invalidate().catch((error: unknown) => {
+            console.error("Could not refresh the account.", error);
+            window.location.reload();
+          });
+        }, 0);
+      }
       if (event === "SIGNED_OUT") {
         window.setTimeout(() => {
           if (!router.state.location.pathname.startsWith("/my-sets/")) return;
@@ -452,11 +489,11 @@ export function RootLayout({ children }: { children: ReactNode }) {
       }
     });
     return () => data.subscription.unsubscribe();
-  }, [router]);
+  }, [router, supabase, initialAccount?.id]);
 
   return (
     <NavigationRailLayout
-      header={<RouteAppBar appBar={appBar} account={account} />}
+      header={<RouteAppBar appBar={appBar} account={account} accountLoading={accountLoading} />}
       footer={<Footer />}
       navigation={
         <NavigationRail fab={fab}>

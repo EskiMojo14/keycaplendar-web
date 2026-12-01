@@ -7,7 +7,6 @@ import { EmptyState } from "#/shared/components/empty-state";
 import { MdSymbol } from "#/shared/components/symbol";
 import { pageMetadata } from "#/shared/lib/metadata";
 import { showSnackbar } from "#/shared/lib/snackbar";
-import { createClient } from "#/shared/lib/supabase";
 import { useAppDispatch } from "#/shared/store/hooks";
 
 import * as copy from "./-copy";
@@ -26,11 +25,12 @@ export const Route = createFileRoute("/sign-in")({
 // oxlint-disable-next-line react/only-export-components
 function SignIn() {
   const { error: callbackError } = Route.useSearch();
+  const { supabase } = Route.useRouteContext();
   const dispatch = useAppDispatch();
   const signIn = useMutation({
     mutationFn: async () => {
       const callback = new URL("/auth/callback", window.location.origin);
-      const { error } = await createClient().auth.signInWithOAuth({
+      const { error } = await supabase.auth.signInWithOAuth({
         provider: "github",
         options: { redirectTo: callback.toString() },
       });

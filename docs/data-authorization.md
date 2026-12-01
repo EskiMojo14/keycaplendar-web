@@ -18,6 +18,19 @@ unavailable. The signed-in pathless layout verifies Supabase claims on the serve
 before loading its child routes. This is navigation UX, not a substitute for
 checking authorization in server functions and RLS.
 
+The router creates a Supabase client alongside its query client and store.
+Route components use that client for browser auth operations and subscriptions.
+Server functions use `withSupabase` to create a client for their own request;
+server route handlers likewise create a request-scoped client. Do not share a
+server client between requests or use the admin client in browser code.
+
+Each account receives a randomly selected extended avatar color at creation.
+Existing accounts are assigned one by the migration. The color is stored in
+`public.user_metadata`, separate from Supabase Auth's user-editable metadata,
+and is used for the avatar's initial while its image loads or is unavailable.
+Authenticated users can read their own row; admins can read all rows. Client
+roles cannot write or delete metadata, and deleting an account removes its row.
+
 Enable the GitHub provider and public signup in Supabase Auth. Configure the
 GitHub OAuth application with the Supabase Auth callback URL shown in the
 provider settings; this is distinct from the application's `/auth/callback`.

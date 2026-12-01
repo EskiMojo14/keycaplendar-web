@@ -11,11 +11,18 @@ export const getCurrentAccount = createSupabaseServerFn({ method: "GET" }).handl
     const result = await context.supabase.auth.getClaims();
     if (!signedInFromClaims(result) || !result.data) return null;
     const { claims } = result.data;
-    return getAccount({
+    const account = getAccount({
       id: claims.sub,
       email: claims.email,
       userMetadata: claims.user_metadata,
     });
+    const { data: metadata, error } = await context.supabase
+      .from("user_metadata")
+      .select("avatar_color")
+      .eq("user_id", claims.sub)
+      .single();
+    if (error) throw error;
+    return { ...account, metadata };
   },
 );
 
