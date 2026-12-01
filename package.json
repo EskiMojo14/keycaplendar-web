@@ -43,6 +43,7 @@
     "@tanstack/react-router-ssr-query": "1.167.3",
     "@tanstack/react-start": "1.169.7",
     "interestfor": "^1.0.14",
+    "material-colors": "^1.2.6",
     "mutative": "^2.0.2",
     "normalize.css": "^8.0.1",
     "rad-event-listeners": "^1.1.0",

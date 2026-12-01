@@ -24,19 +24,12 @@ export const densityPreference = {
   defaultValue: "medium",
 } as const;
 
-export const defaultSeedColor = "#009688";
+/** The picker display value when no seed is saved; the app uses its shipped palette. */
+export const seedColorPickerFallback = "#009688";
 
 export const seedColorPreference = {
   name: "seed_color",
-  schema: v.nullable(
-    v.pipe(
-      v.string(),
-      v.hexColor(),
-      v.length(7),
-      v.toLowerCase(),
-      v.transform((hex) => (hex === defaultSeedColor ? null : hex)),
-    ),
-  ),
+  schema: v.nullable(v.pipe(v.string(), v.hexColor(), v.length(7), v.toLowerCase())),
   defaultValue: null,
 } as const;
 

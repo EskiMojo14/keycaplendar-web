@@ -1,23 +1,15 @@
-.menu-trigger[aria-expanded="true"] {
+.menu-trigger[aria-expanded="true"],
+.menu-sheet-trigger[aria-expanded="true"] {
   --button-state-layer-opacity: var(--md-sys-state-focus-state-layer-opacity);
   --icon-button-state-layer-opacity: var(--md-sys-state-focus-state-layer-opacity);
 }
 
-.menu {
+.menu-sheet {
   --menu-container-color: var(--md-sys-color-surface-container-low);
   --menu-content-color: var(--md-sys-color-on-surface);
-  --menu-icon-color: var(--md-sys-color-on-surface-variant);
-  --menu-state-color: var(--md-sys-color-on-surface);
-  --menu-focus-color: var(--md-sys-color-secondary);
-  --menu-selected-container-color: var(--md-sys-color-tertiary-container);
-  --menu-selected-content-color: var(--md-sys-color-on-tertiary-container);
-  --menu-selected-disabled-container-color: color-mix(
-    in srgb,
-    var(--md-sys-color-tertiary-container) 38%,
-    var(--md-sys-color-surface-container-low)
-  );
 
   position: fixed;
+  display: none;
   inline-size: max-content;
   min-inline-size: min(112px, calc(100vw - 16px));
   max-inline-size: min(280px, calc(100vw - 16px));
@@ -53,25 +45,6 @@
     }
   }
 
-  &--color-vibrant {
-    --menu-container-color: var(--md-sys-color-tertiary-container);
-    --menu-content-color: var(--md-sys-color-on-tertiary-container);
-    --menu-icon-color: var(--md-sys-color-on-tertiary-container);
-    /* On-tertiary-container layers reduce medium-palette text contrast below 4.5:1. */
-    --menu-state-color: var(--md-sys-color-on-surface);
-    --menu-focus-color: var(--md-sys-color-on-tertiary-container);
-    --menu-selected-container-color: var(--md-sys-color-tertiary);
-    --menu-selected-content-color: var(--md-sys-color-on-tertiary);
-    --menu-selected-disabled-container-color: var(--md-sys-color-tertiary);
-  }
-
-  &:has(> .menu__items > .menu__group) {
-    padding: 4px;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-  }
-
   opacity: 0;
   transition:
     opacity var(--md-sys-motion-spring-fast-effects-duration)
@@ -81,6 +54,7 @@
   transition-behavior: allow-discrete;
 
   &:is(:popover-open, .\:popover-open) {
+    display: block;
     opacity: 1;
   }
 
@@ -108,6 +82,38 @@
 
   @media (forced-colors: active) {
     border: 1px solid CanvasText;
+  }
+}
+
+.menu {
+  --menu-icon-color: var(--md-sys-color-on-surface-variant);
+  --menu-state-color: var(--md-sys-color-on-surface);
+  --menu-focus-color: var(--md-sys-color-secondary);
+  --menu-selected-container-color: var(--md-sys-color-tertiary-container);
+  --menu-selected-content-color: var(--md-sys-color-on-tertiary-container);
+  --menu-selected-disabled-container-color: color-mix(
+    in srgb,
+    var(--md-sys-color-tertiary-container) 38%,
+    var(--md-sys-color-surface-container-low)
+  );
+
+  &--color-vibrant {
+    --menu-container-color: var(--md-sys-color-tertiary-container);
+    --menu-content-color: var(--md-sys-color-on-tertiary-container);
+    --menu-icon-color: var(--md-sys-color-on-tertiary-container);
+    /* On-tertiary-container layers reduce medium-palette text contrast below 4.5:1. */
+    --menu-state-color: var(--md-sys-color-on-surface);
+    --menu-focus-color: var(--md-sys-color-on-tertiary-container);
+    --menu-selected-container-color: var(--md-sys-color-tertiary);
+    --menu-selected-content-color: var(--md-sys-color-on-tertiary);
+    --menu-selected-disabled-container-color: var(--md-sys-color-tertiary);
+  }
+
+  &:has(> .menu__items > .menu__group) {
+    padding: 4px;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
   }
 
   @supports not selector(:popover-open) {
@@ -382,7 +388,7 @@
 }
 
 @starting-style {
-  .menu:is(:popover-open, .\:popover-open) {
+  .menu-sheet:is(:popover-open, .\:popover-open) {
     opacity: 0;
 
     @media (prefers-reduced-motion: no-preference) {

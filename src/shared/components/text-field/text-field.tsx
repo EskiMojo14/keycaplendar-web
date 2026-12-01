@@ -112,9 +112,9 @@ export function TextField({
         )}
         {control}
         {trailingIcon && (
-          <span {...fieldBem({ element: "trailing" })} inert={blocked}>
+          <div {...fieldBem({ element: "trailing" })} inert={blocked}>
             {trailingIcon}
-          </span>
+          </div>
         )}
         <fieldset {...fieldBem({ element: "outline" })} aria-hidden="true">
           <legend {...fieldBem({ element: "notch" })}>

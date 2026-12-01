@@ -58,8 +58,11 @@ The preview stylesheet supports all contrast settings and does not issue a
 palette request for each edit. A settled custom seed is saved and then uses a
 [palette stylesheet](image-palettes.md#palette-stylesheets), including on the
 initial server render. Restoring the default clears the seed cookie and stores
-`null` for signed-in users. The picker shows `#009688` and the app uses the
-shipped palette without loading another stylesheet.
+`null` for signed-in users. With no saved seed, the picker displays `#009688`
+as a fallback without marking Teal selected, and the app uses the shipped
+palette without loading another stylesheet. Choosing Teal explicitly stores
+`#009688` and loads its generated palette, whose secondary and tertiary roles
+differ from the customized shipped defaults.
 
 Stories and isolated tests inject the contexts directly, without router, Redux,
 or server dependencies:

@@ -50,6 +50,37 @@ invocation, popup relationships, expanded state, and keyboard handlers. If you
 add your own handlers, call the supplied handlers too unless the event was
 prevented. Don't use a link as the trigger or replace the supplied ref.
 
+## Shared sheet
+
+`MenuSheet` is the lower-level anchored popover and surface used by `Menu` and
+other controls that reveal button groups. It owns invocation, positioning,
+outside-focus dismissal, Escape dismissal and focus restoration. Its `trigger`
+render prop receives the same native button attributes as `Menu`; its content
+render prop receives `close()`.
+
+`MenuSheet` does not add menu roles or arrow-key navigation. Use `Menu` for a
+command menu; use `MenuSheet` directly for a group of ordinary buttons, such as
+the seed-color presets in [Color pickers](color-pickers.md). The sheet stays
+open after clicks by default; each consumer owns its selection and dismissal
+behavior, so command menus can close after activation while the color palette
+can stay open for comparing choices.
+
+```tsx
+import { IconButton } from "#/shared/components/buttons/icon-button";
+import { MenuSheet } from "#/shared/components/menu";
+import { MdSymbol } from "#/shared/components/symbol";
+
+<MenuSheet
+  role="group"
+  aria-label="Preset colors"
+  trigger={(props) => (
+    <IconButton {...props} aria-label="Preset colors" icon={<MdSymbol>palette</MdSymbol>} />
+  )}
+>
+  <button type="button">Choose a color</button>
+</MenuSheet>;
+```
+
 `align` selects logical start/end alignment below the trigger. Native CSS anchor
 positioning flips the menu at viewport edges; a measured, fixed-position fallback
 keeps it tethered when anchor positioning is unavailable, including on scrolling

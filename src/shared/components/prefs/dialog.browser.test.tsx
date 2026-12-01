@@ -137,9 +137,35 @@ describe("Preferences dialog", () => {
     await expect.poll(() => saved.mock.lastCall).toEqual(["#445566"]);
     await trigger.click();
     await expect.element(hex).toHaveValue("#445566");
+    await panel.getByRole("button", { name: "Preset colors" }).click();
     await panel.getByRole("button", { name: "Use default palette" }).click();
     expect(saved).toHaveBeenLastCalledWith(null);
     await expect.element(hex).toHaveValue("#009688");
+  });
+
+  it("distinguishes no seed color from an explicit teal preset", async () => {
+    const saved = vi.fn<(hex: string | null) => void>();
+    await page.render(<PreferencesHarness onSeedSave={saved} />);
+    await page.getByRole("button", { name: "Preferences" }).click();
+    await page.getByRole("tab", { name: "General" }).click();
+    await userEvent.keyboard("{ArrowRight}");
+
+    await page.getByRole("button", { name: "Preset colors" }).click();
+    const palette = page.getByRole("group", { name: "Preset colors" });
+    const teal = palette.getByRole("button", { name: "Teal" });
+    const reset = palette.getByRole("button", { name: "Use default palette" });
+    await expect.element(palette.getByRole("button")).toHaveLength(20);
+    await expect.element(teal).toHaveAttribute("aria-pressed", "false");
+    await expect.element(reset).toBeDisabled();
+
+    await teal.click();
+    await expect.element(teal).toHaveAttribute("aria-pressed", "true");
+    await expect.element(reset).toBeEnabled();
+    await expect.poll(() => saved.mock.calls).toEqual([["#009688"]]);
+
+    await reset.click();
+    expect(saved).toHaveBeenLastCalledWith(null);
+    await expect.element(teal).toHaveAttribute("aria-pressed", "false");
   });
 
   it("keeps the selected panel usable after rapid keyboard tab changes", async () => {

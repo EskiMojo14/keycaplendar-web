@@ -1,21 +1,34 @@
 import { useState } from "react";
 import { expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
+import { WebHaptics } from "web-haptics";
+
+import { IconButton } from "#/shared/components/buttons/icon-button";
+import { SoundContext } from "#/shared/components/prefs/context";
+import { MdSymbol } from "#/shared/components/symbol";
 
 import { ColorPicker } from "./index";
 
 interface PickerHarnessProps {
   initialValue: string;
   onValueChange: (hex: string) => void;
+  onPresetSelect?: (hex: string) => void;
 }
 
-function PickerHarness({ initialValue, onValueChange }: PickerHarnessProps) {
+function PickerHarness({ initialValue, onValueChange, onPresetSelect }: PickerHarnessProps) {
   const [value, setValue] = useState(initialValue);
   const handleValueChange = (hex: string) => {
     setValue(hex);
     onValueChange(hex);
   };
-  return <ColorPicker label="Seed color" value={value} onValueChange={handleValueChange} />;
+  return (
+    <ColorPicker
+      label="Seed color"
+      value={value}
+      onValueChange={handleValueChange}
+      onPresetSelect={onPresetSelect}
+    />
+  );
 }
 
 test("typing a hex color updates the HCT channels", async () => {
@@ -39,6 +52,107 @@ test("choosing a native color updates the hex field and HCT controls", async () 
   expect(onValueChange).toHaveBeenLastCalledWith("#ffffff");
   await expect.element(page.getByRole("textbox", { name: "Hex color" })).toHaveValue("#FFFFFF");
   await expect.element(page.getByRole("slider", { name: "Tone" })).toHaveValue("100");
+});
+
+test("choosing a preset color keeps the palette open until dismissed", async () => {
+  const onValueChange = vi.fn<(hex: string) => void>();
+  await page.viewport(360, 800);
+  await page.render(<PickerHarness initialValue="#009bcd" onValueChange={onValueChange} />);
+  const trigger = page.getByRole("button", { name: "Preset colors" });
+
+  await userEvent.click(trigger);
+  await expect.element(trigger).toHaveAttribute("aria-expanded", "true");
+  const palette = page.getByRole("group", { name: "Preset colors" });
+  await expect.element(palette).toBeVisible();
+  const paletteRect = palette.element().getBoundingClientRect();
+  const triggerRect = trigger.element().getBoundingClientRect();
+  expect(Math.abs(paletteRect.right - triggerRect.right)).toBeLessThanOrEqual(1);
+
+  await userEvent.tab();
+  const redPreset = page.getByRole("button", { name: "Red" });
+  await expect.element(redPreset).toHaveFocus();
+  await expect.element(page.getByRole("tooltip")).toHaveTextContent("Red");
+  await userEvent.keyboard("{Enter}");
+
+  expect(onValueChange).toHaveBeenLastCalledWith("#f44336");
+  await expect.element(page.getByRole("textbox", { name: "Hex color" })).toHaveValue("#F44336");
+  await expect.element(trigger).toHaveAttribute("aria-expanded", "true");
+  await expect.element(redPreset).toHaveAttribute("aria-pressed", "true");
+  await expect.element(redPreset).toHaveFocus();
+
+  await userEvent.keyboard("{Escape}");
+  await expect.element(trigger).toHaveAttribute("aria-expanded", "false");
+  await expect.element(trigger).toHaveFocus();
+});
+
+test("does not play feedback when activating the selected preset", async () => {
+  using triggerHaptic = vi.spyOn(WebHaptics.prototype, "trigger").mockResolvedValue();
+  using startSound = vi.spyOn(AudioBufferSourceNode.prototype, "start");
+  const onPresetSelect = vi.fn<(hex: string) => void>();
+  await page.render(
+    <SoundContext value={{ sound: true, setSound: () => {} }}>
+      <PickerHarness
+        initialValue="#009bcd"
+        onValueChange={() => {}}
+        onPresetSelect={onPresetSelect}
+      />
+    </SoundContext>,
+  );
+  const trigger = page.getByRole("button", { name: "Preset colors" });
+
+  await userEvent.click(trigger);
+  const redPreset = page.getByRole("button", { name: "Red" });
+  await userEvent.click(redPreset);
+  await expect.poll(() => startSound.mock.calls.length).toBe(1);
+  expect(triggerHaptic).toHaveBeenCalledExactlyOnceWith("selection");
+  await expect.element(redPreset).toHaveAttribute("aria-pressed", "true");
+
+  triggerHaptic.mockClear();
+  startSound.mockClear();
+  await userEvent.click(redPreset);
+
+  expect(triggerHaptic).not.toHaveBeenCalled();
+  expect(startSound).not.toHaveBeenCalled();
+  expect(onPresetSelect).toHaveBeenCalledTimes(2);
+  expect(onPresetSelect).toHaveBeenLastCalledWith("#f44336");
+});
+
+test("the reset action is inside the palette and does not dismiss it", async () => {
+  const reset = vi.fn<() => void>();
+  const onValueChange = vi.fn<(hex: string) => void>();
+  await page.render(
+    <ColorPicker
+      label="Seed color"
+      value="#009bcd"
+      onValueChange={onValueChange}
+      resetAction={
+        <IconButton
+          color="outlined"
+          shape="square"
+          size="small"
+          aria-label="Use default palette"
+          tooltip="Use default palette"
+          icon={<MdSymbol>restore</MdSymbol>}
+          onClick={reset}
+        />
+      }
+    />,
+  );
+  const trigger = page.getByRole("button", { name: "Preset colors" });
+
+  await userEvent.click(trigger);
+  const resetButton = page.getByRole("button", { name: "Use default palette" });
+  await expect.element(resetButton).toBeVisible();
+  await userEvent.tab();
+  for (let index = 0; index < 19; index += 1) {
+    await userEvent.tab();
+  }
+  await expect.element(resetButton).toHaveFocus();
+  await expect.element(page.getByRole("tooltip")).toHaveTextContent("Use default palette");
+  await userEvent.keyboard("{Enter}");
+
+  expect(reset).toHaveBeenCalledOnce();
+  await expect.element(trigger).toHaveAttribute("aria-expanded", "true");
 });
 
 test("sliders change the color from the keyboard", async () => {
