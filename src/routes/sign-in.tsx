@@ -12,6 +12,8 @@ import { useAppDispatch } from "#/shared/store/hooks";
 
 import * as copy from "./-copy";
 
+import signInCss from "./-sign-in.css?url";
+
 const puffy = materialShape("Puffy");
 
 const searchSchema = v.object({
@@ -20,7 +22,17 @@ const searchSchema = v.object({
 
 export const Route = createFileRoute("/sign-in")({
   validateSearch: (search) => v.parse(searchSchema, search),
-  head: () => pageMetadata({ ...copy.signInMetadata, canonicalPath: "/sign-in", noIndex: true }),
+  head: () => {
+    const metadata = pageMetadata({
+      ...copy.signInMetadata,
+      canonicalPath: "/sign-in",
+      noIndex: true,
+    });
+    return {
+      ...metadata,
+      links: [...metadata.links, { rel: "stylesheet", href: signInCss }],
+    };
+  },
   staticData: { appBar: { title: copy.signIn.title } },
   component: SignIn,
 });
@@ -55,6 +67,7 @@ function SignIn() {
 
   return (
     <EmptyState
+      className="sign-in"
       backdrop={puffy}
       icon={<MdSymbol>account_circle</MdSymbol>}
       title={copy.signIn.title}
