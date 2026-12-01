@@ -36,7 +36,9 @@ import { ColorPicker } from "#/shared/components/color-picker";
   button uses the matching color and on-color tokens and changes shape while
   exposing its pressed state. Each button shows a colorize icon.
   The reset action is the final cell in the 4-by-5 grid. The palette stays open
-  while trying different colors; Escape dismisses it. Reactivating the selected
+  while trying different colors; Escape dismisses an open tooltip first, then
+  the palette. Grid rows reserve enough space to keep expanded 48px hit targets
+  separate at every density. Reactivating the selected
   preset still reports the activation but skips sound and haptic feedback.
 - The picker keeps the requested hue, chroma and tone while `value` matches the
   color it last emitted. Hue therefore survives zero chroma, and chroma above

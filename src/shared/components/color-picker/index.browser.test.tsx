@@ -4,7 +4,7 @@ import { page, userEvent } from "vite-plus/test/browser";
 import { WebHaptics } from "web-haptics";
 
 import { IconButton } from "#/shared/components/buttons/icon-button";
-import { SoundContext } from "#/shared/components/prefs/context";
+import { DensityContext, SoundContext } from "#/shared/components/prefs/context";
 import { MdSymbol } from "#/shared/components/symbol";
 
 import { ColorPicker } from "./index";
@@ -80,9 +80,34 @@ test("choosing a preset color keeps the palette open until dismissed", async () 
   await expect.element(redPreset).toHaveAttribute("aria-pressed", "true");
   await expect.element(redPreset).toHaveFocus();
 
+  await expect.element(page.getByRole("tooltip")).toHaveTextContent("Red");
+  await userEvent.keyboard("{Escape}");
+  await expect.element(page.getByRole("tooltip")).not.toBeInTheDocument();
+  await expect.element(trigger).toHaveAttribute("aria-expanded", "true");
+  await expect.element(redPreset).toHaveFocus();
+
   await userEvent.keyboard("{Escape}");
   await expect.element(trigger).toHaveAttribute("aria-expanded", "false");
   await expect.element(trigger).toHaveFocus();
+});
+
+test("small-density swatches keep their expanded targets separate", async () => {
+  const onValueChange = vi.fn<(hex: string) => void>();
+  await page.render(
+    <DensityContext value={{ density: "small", setDensity: () => {} }}>
+      <div data-density="small">
+        <PickerHarness initialValue="#009bcd" onValueChange={onValueChange} />
+      </div>
+    </DensityContext>,
+  );
+  await page.getByRole("button", { name: "Preset colors" }).click();
+  const redPreset = page.getByRole("button", { name: "Red" });
+
+  // Press the lower expanded target, outside the visible 32px button.
+  await redPreset.click({ position: { x: 20, y: 36 }, force: true });
+
+  expect(onValueChange).toHaveBeenLastCalledWith("#f44336");
+  await expect.element(redPreset).toHaveAttribute("aria-pressed", "true");
 });
 
 test("does not play feedback when activating the selected preset", async () => {
