@@ -17,7 +17,7 @@ test("generates every existing system color token and readable light/dark role p
   const image = { width: 1, height: 1, data: new Uint8Array([255, 0, 0, 255]) };
   const styles = imageToMaterialPalette(image);
   ok(styles);
-  const css = readFileSync(new URL("../styles/palette.gen.css", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../../styles/palette.gen.css", import.meta.url), "utf8");
   const existingTokens = new Set(
     [...css.matchAll(/^\s*(--md-sys-color-[\w-]+):/gm)].flatMap((match) =>
       match[1] ? [match[1]] : [],

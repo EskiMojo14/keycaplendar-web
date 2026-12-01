@@ -15,9 +15,8 @@ import type {
   ContrastPreference,
   DensityPreference,
 } from "#/shared/constants/preferences";
+import { withCurrentUser } from "#/shared/lib/auth/current-user";
 import type { Database, TablesInsert } from "#types/supabase.gen";
-
-import { withCurrentUser } from "./current-user";
 
 export type {
   ThemePreference,

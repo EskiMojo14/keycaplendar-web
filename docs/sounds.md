@@ -9,7 +9,7 @@ with `?url`, so only the sounds in use are emitted with hashed names.
 ## Playing sounds
 
 Call the function returned by `useSoundEffect` from
-[`src/shared/lib/sounds.ts`](../src/shared/lib/sounds.ts) with a semantic
+[`src/shared/lib/feedback/sounds.ts`](../src/shared/lib/feedback/sounds.ts) with a semantic
 effect name. It does nothing while the user's sound preference is off.
 
 ```tsx

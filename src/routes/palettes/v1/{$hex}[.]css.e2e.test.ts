@@ -1,4 +1,4 @@
-import { seedToMaterialPalettes } from "#/shared/lib/image-palette";
+import { seedToMaterialPalettes } from "#/shared/lib/palette/image-palette";
 import { createTest, expect } from "#e2e/fixtures";
 
 const test = createTest({});

@@ -9,8 +9,8 @@ import { CircularProgress } from "#/shared/components/progress";
 import { useRipple } from "#/shared/components/ripple";
 import { withTooltip } from "#/shared/components/tooltip";
 import type { TooltipProps } from "#/shared/components/tooltip";
-import { triggerHaptic } from "#/shared/lib/haptics";
-import { useSoundEffect } from "#/shared/lib/sounds";
+import { triggerHaptic } from "#/shared/lib/feedback/haptics";
+import { useSoundEffect } from "#/shared/lib/feedback/sounds";
 
 const buttonBem = BEMHelper("button");
 

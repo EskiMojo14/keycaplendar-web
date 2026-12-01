@@ -6,9 +6,9 @@ import BEMHelper from "react-bem-helper";
 import { MdSymbol } from "#/shared/components/symbol";
 import { withTooltip } from "#/shared/components/tooltip";
 import type { TooltipProps } from "#/shared/components/tooltip";
-import { triggerHaptic } from "#/shared/lib/haptics";
+import { triggerHaptic } from "#/shared/lib/feedback/haptics";
+import { useSoundEffect, type PlaySoundEffect } from "#/shared/lib/feedback/sounds";
 import { isLinkNavigationClick } from "#/shared/lib/links";
-import { useSoundEffect, type PlaySoundEffect } from "#/shared/lib/sounds";
 
 import { ChipButton, ChipLink } from "./primitives";
 import type { NativeChipButtonProps, NativeChipLinkProps } from "./primitives";

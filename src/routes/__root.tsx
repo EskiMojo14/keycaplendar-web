@@ -63,12 +63,12 @@ import {
   seedColorPreference,
   soundPreference,
 } from "#/shared/constants/preferences";
-import { getAccount } from "#/shared/lib/account";
-import type { Account, AccountIdentity } from "#/shared/lib/account";
 import { getCurrentAccount } from "#/shared/lib/auth";
+import { getAccount } from "#/shared/lib/auth/account";
+import type { Account, AccountIdentity } from "#/shared/lib/auth/account";
 import { loadBrowserPolyfills } from "#/shared/lib/browser-polyfills";
 import { pageMetadata } from "#/shared/lib/metadata";
-import { hexToPaletteStylesheet } from "#/shared/lib/palette-stylesheet";
+import { hexToPaletteStylesheet } from "#/shared/lib/palette/palette-stylesheet";
 import {
   getThemePreference,
   getContrastPreference,

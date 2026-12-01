@@ -17,7 +17,7 @@ as usual.
    contrast levels, so the flags come from the exported colours instead of the
    role names. `imageToMaterialPalette(s)` emits the same flags plus a
    scheme-resolving `--<token>-is-light` alias. Both use
-   [`foreground-lightness.ts`](../src/shared/lib/foreground-lightness.ts): a
+   [`foreground-lightness.ts`](../src/shared/lib/palette/foreground-lightness.ts): a
    colour counts as light when black text would contrast with it better than
    white text.
 2. **Scheme flag.** `theme.css` sets `--md-sys-color-scheme-is-dark` alongside

@@ -54,7 +54,7 @@ commit them. See Supabase's [GitHub](https://supabase.com/docs/guides/auth/socia
 
 Signed-in users can delete their own account from the account menu after
 confirming in a dialog. The `deleteCurrentAccount` server function in
-[`auth.ts`](../src/shared/lib/auth.ts) verifies the caller's claims, signs the
+[`auth/index.ts`](../src/shared/lib/auth/index.ts) verifies the caller's claims, signs the
 user out globally so their refresh tokens are revoked and this browser's
 cookies are cleared, then deletes the Auth user with the admin client.
 Existing access tokens remain valid until they expire, but they identify a

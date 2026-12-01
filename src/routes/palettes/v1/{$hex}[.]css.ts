@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { hexToPaletteStylesheet, isPaletteHex } from "#/shared/lib/palette-stylesheet";
+import { hexToPaletteStylesheet, isPaletteHex } from "#/shared/lib/palette/palette-stylesheet";
 
 export const Route = createFileRoute("/palettes/v1/{$hex}.css")({
   server: {

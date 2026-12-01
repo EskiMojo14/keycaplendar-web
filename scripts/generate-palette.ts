@@ -9,8 +9,8 @@ import {
   lightnessProperty,
   schemeLightnessTokens,
   schemeLightnessValue,
-} from "#/shared/lib/foreground-lightness";
-import { materialPaletteRoles } from "#/shared/lib/image-palette";
+} from "#/shared/lib/palette/foreground-lightness";
+import { materialPaletteRoles } from "#/shared/lib/palette/image-palette";
 
 const themes = [
   { name: "standard", light: "light.css", dark: "dark.css" },

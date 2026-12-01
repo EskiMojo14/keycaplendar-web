@@ -29,10 +29,10 @@ import { flushSync } from "react-dom";
 
 import { LoadingPlaceholder } from "#/shared/components/loading-indicator";
 import { useRipple } from "#/shared/components/ripple";
-import { triggerHaptic } from "#/shared/lib/haptics";
+import { triggerHaptic } from "#/shared/lib/feedback/haptics";
+import { useSoundEffect, type PlaySoundEffect } from "#/shared/lib/feedback/sounds";
 import { isLinkNavigationClick } from "#/shared/lib/links";
 import { mergeRefs } from "#/shared/lib/merge-refs";
-import { useSoundEffect, type PlaySoundEffect } from "#/shared/lib/sounds";
 
 import * as copy from "./copy";
 

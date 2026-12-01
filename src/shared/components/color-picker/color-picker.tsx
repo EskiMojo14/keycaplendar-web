@@ -9,7 +9,7 @@ import { MenuSheet } from "#/shared/components/menu";
 import type { MenuSheetTriggerProps } from "#/shared/components/menu";
 import { MdSymbol } from "#/shared/components/symbol/index.tsx";
 import { TextField } from "#/shared/components/text-field";
-import { schemeLightnessValue } from "#/shared/lib/foreground-lightness";
+import { schemeLightnessValue } from "#/shared/lib/palette/foreground-lightness";
 import { unsafeKeys } from "#/utils";
 
 import { ColorSlider } from "./color-slider";

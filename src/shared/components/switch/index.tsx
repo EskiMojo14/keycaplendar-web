@@ -2,8 +2,8 @@ import type { ChangeEvent, ComponentPropsWithRef, ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { useRipple } from "#/shared/components/ripple";
-import { triggerHaptic } from "#/shared/lib/haptics";
-import { useSoundEffect } from "#/shared/lib/sounds";
+import { triggerHaptic } from "#/shared/lib/feedback/haptics";
+import { useSoundEffect } from "#/shared/lib/feedback/sounds";
 
 const switchBem = BEMHelper("switch");
 

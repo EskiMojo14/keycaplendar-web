@@ -3,8 +3,8 @@ import BEMHelper from "react-bem-helper";
 
 import { useRipple } from "#/shared/components/ripple";
 import { MdSymbol } from "#/shared/components/symbol";
-import { triggerHaptic } from "#/shared/lib/haptics";
-import { useSoundEffect, type PlaySoundEffect } from "#/shared/lib/sounds";
+import { triggerHaptic } from "#/shared/lib/feedback/haptics";
+import { useSoundEffect, type PlaySoundEffect } from "#/shared/lib/feedback/sounds";
 
 const chipBem = BEMHelper("chip");
 

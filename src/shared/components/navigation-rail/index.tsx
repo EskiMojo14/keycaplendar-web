@@ -18,10 +18,10 @@ import BEMHelper from "react-bem-helper";
 
 import { Fab, type FabProps } from "#/shared/components/buttons/fab";
 import { useRipple } from "#/shared/components/ripple";
-import { triggerHaptic } from "#/shared/lib/haptics";
+import { triggerHaptic } from "#/shared/lib/feedback/haptics";
+import { useSoundEffect, type PlaySoundEffect } from "#/shared/lib/feedback/sounds";
 import { isLinkNavigationClick } from "#/shared/lib/links";
 import { mergeRefs } from "#/shared/lib/merge-refs";
-import { useSoundEffect, type PlaySoundEffect } from "#/shared/lib/sounds";
 
 const navigationBem = BEMHelper("navigation-rail");
 const layoutBem = BEMHelper("navigation-rail-layout");

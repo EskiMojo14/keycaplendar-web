@@ -8,7 +8,7 @@ native switch, which produces the system haptic.
 ## Shared instance
 
 Trigger haptics with `triggerHaptic` from
-[`src/shared/lib/haptics.ts`](../src/shared/lib/haptics.ts). For links, check
+[`src/shared/lib/feedback/haptics.ts`](../src/shared/lib/feedback/haptics.ts). For links, check
 `isLinkNavigationClick` from [`src/shared/lib/links.ts`](../src/shared/lib/links.ts)
 first. Do not use the
 library's `useWebHaptics` hook or create another `WebHaptics`: every instance

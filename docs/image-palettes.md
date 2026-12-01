@@ -6,7 +6,7 @@ Both steps run synchronously in the browser and on the server; neither loads
 images, fetches URLs, or depends on canvas, `document`, or Node APIs.
 
 ```tsx
-import { imageToSeedColor, seedToMaterialPalette } from "#/shared/lib/image-palette";
+import { imageToSeedColor, seedToMaterialPalette } from "#/shared/lib/palette/image-palette";
 
 const pixels = {
   width: 1,
@@ -95,7 +95,7 @@ alongside the app theme, which declares the matching `-is-light` aliases once
 on `[data-palette]`. Inline palette style objects still include their own aliases.
 Theme and contrast changes need no refetch or JavaScript. Explicit contrast
 attributes on nested elements take precedence over the system preference.
-`hexToPaletteStylesheet` in `src/shared/lib/palette-stylesheet.ts` builds the
+`hexToPaletteStylesheet` in `src/shared/lib/palette/palette-stylesheet.ts` builds the
 same CSS for other server-side uses.
 
 Only lowercase six-digit hex values are served; anything else returns 404, so

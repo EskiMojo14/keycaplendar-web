@@ -29,7 +29,7 @@ const authenticatedTest = test.extend(authenticationFixtures);
 
 async function readAccount(page: Page) {
   return page.evaluate(async () => {
-    const moduleUrl = "/src/shared/lib/auth.ts";
+    const moduleUrl = "/src/shared/lib/auth/index.ts";
     // oxlint-disable-next-line typescript/consistent-type-imports
     const { getCurrentAccount }: typeof import("#/shared/lib/auth") = await import(
       /* @vite-ignore */ moduleUrl

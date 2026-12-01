@@ -6,13 +6,13 @@ import BEMHelper from "react-bem-helper";
 import { Button } from "#/shared/components/buttons/button";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { MdSymbol } from "#/shared/components/symbol";
+import { useSoundEffect } from "#/shared/lib/feedback/sounds";
 import {
   selectQueuedSnackbar,
   snackbarActioned,
   snackbarDismissed,
   type SnackbarMessage,
 } from "#/shared/lib/snackbar";
-import { useSoundEffect } from "#/shared/lib/sounds";
 import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
 
 import * as copy from "./copy";

@@ -1,8 +1,9 @@
 import { createMiddleware } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
 
+import { withSupabase } from "#/shared/lib/supabase";
+
 import { signedInFromClaims } from "./auth-claims";
-import { withSupabase } from "./supabase";
 
 export const withCurrentUser = createMiddleware()
   .middleware([withSupabase])

@@ -14,7 +14,7 @@ import {
   lightnessProperty,
   schemeLightnessTokens,
   schemeLightnessValue,
-} from "#/shared/lib/foreground-lightness.ts";
+} from "#/shared/lib/palette/foreground-lightness.ts";
 
 export interface RgbaImage {
   readonly width: number;

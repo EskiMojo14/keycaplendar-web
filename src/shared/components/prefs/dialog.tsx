@@ -18,7 +18,7 @@ import {
   seedColorPickerFallback,
   themePreference,
 } from "#/shared/constants/preferences";
-import { playSound } from "#/shared/lib/sounds";
+import { playSound } from "#/shared/lib/feedback/sounds";
 import { durationInMilliseconds } from "#/shared/styles/motion/time";
 
 import {

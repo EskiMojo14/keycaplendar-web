@@ -1,4 +1,7 @@
-import { type MaterialPaletteStyles, seedToMaterialPalettes } from "#/shared/lib/image-palette.ts";
+import {
+  type MaterialPaletteStyles,
+  seedToMaterialPalettes,
+} from "#/shared/lib/palette/image-palette.ts";
 
 export const paletteAttribute = "data-palette";
 

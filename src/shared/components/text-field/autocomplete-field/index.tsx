@@ -10,10 +10,10 @@ import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field/text-field";
 import type { SingleLineTextFieldProps } from "#/shared/components/text-field/text-field";
 import { useLocalSlice } from "#/shared/hooks/use-local-slice";
-import { triggerHaptic } from "#/shared/lib/haptics";
+import { triggerHaptic } from "#/shared/lib/feedback/haptics";
+import { useSoundEffect } from "#/shared/lib/feedback/sounds";
 import { mergeRefs } from "#/shared/lib/merge-refs";
 import { isPopoverOpen, positionPopover } from "#/shared/lib/popover";
-import { useSoundEffect } from "#/shared/lib/sounds";
 
 import * as copy from "./copy";
 

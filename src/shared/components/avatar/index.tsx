@@ -3,7 +3,7 @@ import BEMHelper from "react-bem-helper";
 
 import type { ExtendedColor } from "#/shared/constants/colors";
 import { useLocalSlice } from "#/shared/hooks/use-local-slice";
-import { schemeLightnessValue } from "#/shared/lib/foreground-lightness";
+import { schemeLightnessValue } from "#/shared/lib/palette/foreground-lightness";
 
 const avatarBem = BEMHelper("avatar");
 const nameSegmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });

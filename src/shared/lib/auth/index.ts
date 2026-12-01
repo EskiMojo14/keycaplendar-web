@@ -1,8 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 
+import { withSupabaseAdmin } from "#/shared/lib/supabase";
+
 import { getAccount } from "./account";
 import { requireCurrentUser, withCurrentUser } from "./current-user";
-import { withSupabaseAdmin } from "./supabase";
 
 export const getCurrentAccount = createServerFn({ method: "GET" })
   .middleware([withCurrentUser])
