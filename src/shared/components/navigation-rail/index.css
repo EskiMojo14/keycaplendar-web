@@ -397,6 +397,8 @@
   .navigation-rail__fab .fab {
     --md-sys-elevation-shadow-level3: var(--md-sys-elevation-shadow-level0);
     --md-sys-elevation-shadow-level4: var(--md-sys-elevation-shadow-level0);
+    --md-sys-elevation-filter-level3: var(--md-sys-elevation-filter-level0);
+    --md-sys-elevation-filter-level4: var(--md-sys-elevation-filter-level0);
   }
 }
 
