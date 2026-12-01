@@ -86,6 +86,8 @@
   &__preset-grid {
     display: grid;
     grid-template-columns: repeat(5, 40px);
+    grid-auto-rows: minmax(40px, auto);
+    place-items: center;
     gap: 8px;
   }
 

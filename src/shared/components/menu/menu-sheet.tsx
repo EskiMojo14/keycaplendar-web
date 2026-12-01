@@ -142,8 +142,8 @@ export function MenuSheet({
     radEventListeners(sheet, { beforetoggle: beforeToggle, toggle }, { signal });
     radEventListeners(
       document,
-      { keydown: escape, focusin: outsideFocus, scroll: [position, true] },
-      { capture: true, signal },
+      { keydown: escape, focusin: [outsideFocus, true], scroll: [position, true] },
+      { signal },
     );
     radEventListeners(window, { resize: position }, { signal });
 
