@@ -29,7 +29,9 @@ authenticatedTest(
     async function updateUserMetadata(data: Record<string, string>) {
       await page.evaluate(async (metadata) => {
         const moduleUrl = "/src/shared/lib/supabase.ts";
-        const { createClient: createBrowserClient } = await import(/* @vite-ignore */ moduleUrl);
+        // oxlint-disable-next-line typescript/consistent-type-imports
+        const { createClient: createBrowserClient }: typeof import("#/shared/lib/supabase") =
+          await import(/* @vite-ignore */ moduleUrl);
         const { error } = await createBrowserClient().auth.updateUser({ data: metadata });
         if (error) throw error;
       }, data);
@@ -202,7 +204,9 @@ authenticatedTest(
 
     await otherPage.evaluate(async (credentials) => {
       const moduleUrl = "/src/shared/lib/supabase.ts";
-      const { createClient: createBrowserClient } = await import(/* @vite-ignore */ moduleUrl);
+      // oxlint-disable-next-line typescript/consistent-type-imports
+      const { createClient: createBrowserClient }: typeof import("#/shared/lib/supabase") =
+        await import(/* @vite-ignore */ moduleUrl);
       const { error } = await createBrowserClient().auth.signInWithPassword(credentials);
       if (error) throw error;
     }, testUser);
