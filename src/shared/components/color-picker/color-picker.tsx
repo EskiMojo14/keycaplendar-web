@@ -8,12 +8,12 @@ import { MenuSheet } from "#/shared/components/menu";
 import type { MenuSheetTriggerProps } from "#/shared/components/menu";
 import { MdSymbol } from "#/shared/components/symbol/index.tsx";
 import { TextField } from "#/shared/components/text-field";
+import { schemeLightnessValue } from "#/shared/lib/foreground-lightness";
 import { unsafeKeys } from "#/utils";
 
 import { ColorSlider } from "./color-slider";
 import { colourLabels } from "./copy";
 import * as copy from "./copy";
-import type { PresetColor } from "./copy";
 import {
   channelGradient,
   channelRanges,
@@ -107,9 +107,11 @@ function PresetColorPalette({ selectedHex, onSelect, resetAction }: PresetColorP
       aria-label={copy.presetColors}
     >
       <div {...pickerBem({ element: "preset-grid" })}>
-        {unsafeKeys(colourLabels).map((preset: PresetColor) => {
+        {unsafeKeys(colourLabels).map((preset) => {
           const presetHex = colors[preset][500].toLowerCase();
           const selected = selectedHex === presetHex;
+          const onColor = `--md-extended-color-${preset}-on-color`;
+          const onContainer = `--md-extended-color-${preset}-on-color-container`;
 
           return (
             <IconButton
@@ -123,11 +125,17 @@ function PresetColorPalette({ selectedHex, onSelect, resetAction }: PresetColorP
               color="standard"
               style={{
                 "--preset-color": `var(--md-extended-color-${preset}-color)`,
-                "--preset-on-color": `var(--md-extended-color-${preset}-on-color)`,
+                "--preset-on-color": `var(${onColor})`,
+                "--preset-on-color-is-light": schemeLightnessValue(onColor),
                 "--preset-color-container": `var(--md-extended-color-${preset}-color-container)`,
-                "--preset-on-color-container": `var(--md-extended-color-${preset}-on-color-container)`,
+                "--preset-on-color-container": `var(${onContainer})`,
+                "--preset-on-color-container-is-light": schemeLightnessValue(onContainer),
               }}
-              icon={<MdSymbol style={{ color: "var(--preset-icon-color)" }}>colorize</MdSymbol>}
+              icon={
+                <MdSymbol className={pickerBem({ element: "preset-icon" }).className}>
+                  colorize
+                </MdSymbol>
+              }
               onClick={(event) => {
                 // IconButton uses default prevention to skip selection feedback.
                 if (selected) event.preventDefault();

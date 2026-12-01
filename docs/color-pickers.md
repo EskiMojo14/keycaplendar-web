@@ -40,6 +40,7 @@ import { ColorPicker } from "#/shared/components/color-picker";
   the palette. Grid rows reserve enough space to keep expanded 48px hit targets
   separate at every density. Reactivating the selected
   preset still reports the activation but skips sound and haptic feedback.
+  Icon grade follows the active foreground token in both selection states.
 - The picker keeps the requested hue, chroma and tone while `value` matches the
   color it last emitted. Hue therefore survives zero chroma, and chroma above
   the sRGB gamut stays where the user put it, while the emitted hex uses the

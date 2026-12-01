@@ -112,6 +112,10 @@
       }
     }
   }
+
+  &__preset-icon {
+    color: var(--preset-icon-color);
+  }
 }
 
 .color-slider {
