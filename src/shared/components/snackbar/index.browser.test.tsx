@@ -4,7 +4,7 @@ import { Provider } from "react-redux";
 import { expect, onTestFinished, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
-import { Fab } from "#/shared/components/buttons/fab";
+import type { FabProps } from "#/shared/components/buttons/fab";
 import { NavigationRail, NavigationRailLayout } from "#/shared/components/navigation-rail";
 import { MdSymbol } from "#/shared/components/symbol";
 import {
@@ -263,7 +263,11 @@ test.each([390, 904])("keeps the snackbar above navigation and FAB at %i px", as
         navigation={
           <NavigationRail
             aria-label="Primary"
-            fab={<Fab size="large" aria-label="Create plan" icon={<MdSymbol>add</MdSymbol>} />}
+            fabProps={{
+              size: "large",
+              "aria-label": "Create plan",
+              icon: <MdSymbol>add</MdSymbol>,
+            }}
           />
         }
       >
@@ -296,12 +300,18 @@ test.each([
       await page.viewport(1280, 800);
     });
     const store = makeStore();
-    const fab = <Fab size="large" aria-label="Create plan" icon={<MdSymbol>add</MdSymbol>} />;
+    const fabProps: FabProps = {
+      size: "large",
+      "aria-label": "Create plan",
+      icon: <MdSymbol>add</MdSymbol>,
+    };
     const renderLayout = (showFab: boolean) => (
       <Provider store={store}>
         <div data-motion={motion}>
           <NavigationRailLayout
-            navigation={<NavigationRail aria-label="Primary" fab={showFab ? fab : null} />}
+            navigation={
+              <NavigationRail aria-label="Primary" fabProps={showFab ? fabProps : null} />
+            }
           >
             <SnackbarHost />
           </NavigationRailLayout>
@@ -377,12 +387,18 @@ test.each([
       await page.viewport(1280, 800);
     });
     const store = makeStore();
-    const fab = <Fab size="large" aria-label="Create plan" icon={<MdSymbol>add</MdSymbol>} />;
+    const fabProps: FabProps = {
+      size: "large",
+      "aria-label": "Create plan",
+      icon: <MdSymbol>add</MdSymbol>,
+    };
     const renderLayout = (showFab: boolean) => (
       <Provider store={store}>
         <div data-motion={motion}>
           <NavigationRailLayout
-            navigation={<NavigationRail aria-label="Primary" fab={showFab ? fab : null} />}
+            navigation={
+              <NavigationRail aria-label="Primary" fabProps={showFab ? fabProps : null} />
+            }
           >
             <SnackbarHost />
           </NavigationRailLayout>

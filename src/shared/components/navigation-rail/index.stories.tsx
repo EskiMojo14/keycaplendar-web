@@ -1,9 +1,10 @@
+import { materialShape } from "@kyralabs/m3e-shapes";
 import { useState, type ReactNode } from "react";
 import { Provider } from "react-redux";
 import { fn } from "storybook/test";
 
 import { Button } from "#/shared/components/buttons/button";
-import { Fab } from "#/shared/components/buttons/fab";
+import type { FabProps } from "#/shared/components/buttons/fab";
 import { Card } from "#/shared/components/card";
 import { SnackbarHost } from "#/shared/components/snackbar";
 import { MdSymbol } from "#/shared/components/symbol";
@@ -13,14 +14,14 @@ import { useAppDispatch } from "#/shared/store/hooks";
 import preview from "#storybook/preview";
 
 import { BarChartNavigationIcon, ExploreNavigationIcon, MySetsNavigationIcon } from "./icons";
+
+import "./stories.css";
 import {
   ExternalLinkNavigationItem,
   NavigationRail,
   NavigationRailLayout,
   type NavigationRailProps,
 } from "./index";
-
-import "./stories.css";
 
 const destinations = [
   { id: "calendar", label: "Calendar", icon: <MdSymbol>calendar_month</MdSymbol> },
@@ -35,7 +36,7 @@ interface NavigationDemoProps extends NavigationRailProps {
   longLabels?: boolean;
   disabled?: boolean;
   toggleFab?: boolean;
-  alternateFab?: ReactNode;
+  alternateFabProps?: FabProps;
 }
 
 interface NavigationStoryProviderProps {
@@ -47,19 +48,19 @@ function NavigationDemo({
   longLabels = false,
   disabled = false,
   toggleFab = false,
-  alternateFab,
-  fab,
+  alternateFabProps,
+  fabProps,
   ...props
 }: NavigationDemoProps) {
   const dispatch = useAppDispatch();
   const [current, setCurrent] = useState("calendar");
   const [showFab, setShowFab] = useState(true);
   const [showAlternateFab, setShowAlternateFab] = useState(false);
-  const currentFab = showAlternateFab ? alternateFab : fab;
+  const currentFabProps = showAlternateFab ? alternateFabProps : fabProps;
   return (
     <NavigationRailLayout
       navigation={
-        <NavigationRail {...props} fab={showFab ? currentFab : null}>
+        <NavigationRail {...props} fabProps={showFab ? currentFabProps : null}>
           {destinations.slice(0, count).map((destination) => (
             <ExternalLinkNavigationItem
               key={destination.id}
@@ -82,7 +83,7 @@ function NavigationDemo({
       <header>
         <h1>{destinations.find((destination) => destination.id === current)?.label}</h1>
         {toggleFab && <Button onClick={() => setShowFab(!showFab)}>Toggle FAB</Button>}
-        {alternateFab && (
+        {alternateFabProps && (
           <Button onClick={() => setShowAlternateFab(!showAlternateFab)}>Change FAB</Button>
         )}
         <Button
@@ -140,20 +141,28 @@ const meta = preview.meta({
 
 export const Responsive = meta.story({});
 
+const shape = materialShape("Cookie4Sided");
+const pressedShape = materialShape("Clover4Leaf");
+
 export const WithFab = meta.story({
   render: (args) => (
     <NavigationDemo
       {...args}
       toggleFab
-      fab={<Fab aria-label="Create plan" icon={<MdSymbol>add</MdSymbol>} onClick={fn()} />}
-      alternateFab={
-        <Fab
-          aria-label="Edit plan"
-          icon={<MdSymbol>edit</MdSymbol>}
-          color="primary"
-          onClick={fn()}
-        />
-      }
+      fabProps={{
+        "aria-label": "Create plan",
+        icon: <MdSymbol>add</MdSymbol>,
+        onClick: fn(),
+        shape,
+        pressedShape,
+        size: "medium",
+      }}
+      alternateFabProps={{
+        "aria-label": "Edit plan",
+        icon: <MdSymbol>edit</MdSymbol>,
+        color: "primary",
+        onClick: fn(),
+      }}
     />
   ),
 });

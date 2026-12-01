@@ -2,9 +2,12 @@ import { createLink } from "@tanstack/react-router";
 import type { AnyRouter, LinkComponentProps, RegisteredRouter } from "@tanstack/react-router";
 import {
   cloneElement,
+  useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
+  useState,
   type ComponentPropsWithRef,
   type MouseEvent,
   type MouseEventHandler,
@@ -13,8 +16,8 @@ import {
 } from "react";
 import BEMHelper from "react-bem-helper";
 
+import { Fab, type FabProps } from "#/shared/components/buttons/fab";
 import { useRipple } from "#/shared/components/ripple";
-import { useLocalSlice } from "#/shared/hooks/use-local-slice";
 import { triggerHaptic } from "#/shared/lib/haptics";
 import { isLinkNavigationClick } from "#/shared/lib/links";
 import { mergeRefs } from "#/shared/lib/merge-refs";
@@ -24,57 +27,60 @@ const navigationBem = BEMHelper("navigation-rail");
 const layoutBem = BEMHelper("navigation-rail-layout");
 
 export interface NavigationRailProps extends ComponentPropsWithRef<"nav"> {
-  fab?: ReactNode;
+  fabProps?: FabProps | null;
 }
 
 interface NavigationFabState {
-  source: ReactNode;
-  rendered: ReactNode;
-  outgoing: ReactNode;
+  source: FabProps | null | undefined;
+  rendered: FabProps | null | undefined;
+  outgoing: FabProps | null;
   version: number;
 }
 
-interface FabSourceChanged {
-  source: ReactNode;
+function updateFabSize(incoming: HTMLDivElement) {
+  const stage = incoming.parentElement;
+  if (!stage) return;
+  stage.style.blockSize = `${incoming.offsetHeight}px`;
 }
 
-interface FabTransitionFinished {
-  version: number;
-  hasFab: boolean;
-}
-
-export function NavigationRail({ children, className, fab, ref, ...props }: NavigationRailProps) {
+export function NavigationRail({
+  children,
+  className,
+  fabProps,
+  ref,
+  ...props
+}: NavigationRailProps) {
   const navigationRef = useRef<HTMLElement>(null);
   const mergedRef = useMemo(() => mergeRefs(navigationRef, ref), [ref]);
   const fabRef = useRef<HTMLDivElement>(null);
   const incomingRef = useRef<HTMLDivElement>(null);
   const outgoingRef = useRef<HTMLDivElement>(null);
-  const initialFabState: NavigationFabState = {
-    source: fab,
-    rendered: fab,
+  const observeIncoming = useCallback((incoming: HTMLDivElement | null) => {
+    incomingRef.current = incoming;
+    if (!incoming) return undefined;
+
+    const updateSize = () => {
+      if (fabRef.current?.hasAttribute("data-present")) updateFabSize(incoming);
+    };
+    const observer = new ResizeObserver(updateSize);
+    observer.observe(incoming);
+    updateSize();
+    return () => {
+      observer.disconnect();
+      incomingRef.current = null;
+    };
+  }, []);
+  const [fabState, setFabState] = useState<NavigationFabState>({
+    source: fabProps,
+    rendered: fabProps,
     outgoing: null,
     version: 0,
-  };
-  const [fabState, fabActions] = useLocalSlice({
-    initialState: initialFabState,
-    reducers: {
-      sourceChanged(state, action: useLocalSlice.PayloadAction<FabSourceChanged>) {
-        const source = action.payload.source;
-        const hasFab = source != null;
-        const swapping = hasFab && state.source != null;
-        state.source = source;
-        state.outgoing = swapping ? state.rendered : null;
-        if (hasFab) state.rendered = source;
-        if (swapping) state.version += 1;
-      },
-      transitionFinished(state, action: useLocalSlice.PayloadAction<FabTransitionFinished>) {
-        if (state.version !== action.payload.version) return;
-        if (!action.payload.hasFab) state.rendered = null;
-        state.outgoing = null;
-      },
-    },
   });
-  const hasFab = fab != null;
+  const hasFab = fabProps != null;
+
+  useLayoutEffect(() => {
+    if (hasFab && incomingRef.current) updateFabSize(incomingRef.current);
+  }, [hasFab]);
 
   useEffect(() => {
     const navigation = navigationRef.current;
@@ -104,8 +110,14 @@ export function NavigationRail({ children, className, fab, ref, ...props }: Navi
   }, []);
 
   // Keep the outgoing node until its visual exit finishes.
-  if (fabState.source !== fab) {
-    fabActions.sourceChanged({ source: fab });
+  if (fabState.source !== fabProps) {
+    const swapping = hasFab && fabState.source != null;
+    setFabState({
+      source: fabProps,
+      rendered: hasFab ? fabProps : fabState.rendered,
+      outgoing: swapping ? (fabState.rendered ?? null) : null,
+      version: swapping ? fabState.version + 1 : fabState.version,
+    });
   }
 
   useEffect(() => {
@@ -117,13 +129,16 @@ export function NavigationRail({ children, className, fab, ref, ...props }: Navi
     let cancelled = false;
     void Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
       if (!cancelled) {
-        fabActions.transitionFinished({ version, hasFab });
+        setFabState((state) => {
+          if (state.version !== version) return state;
+          return { ...state, rendered: hasFab ? state.rendered : null, outgoing: null };
+        });
       }
     });
     return () => {
       cancelled = true;
     };
-  }, [hasFab, fabState.version, fabActions]);
+  }, [hasFab, fabState.version]);
 
   return (
     <nav {...props} ref={mergedRef} {...navigationBem({ extra: className })}>
@@ -135,25 +150,27 @@ export function NavigationRail({ children, className, fab, ref, ...props }: Navi
         aria-hidden={!hasFab}
       >
         <div {...navigationBem({ element: "fab-content" })}>
-          {fabState.outgoing != null && (
+          <div {...navigationBem({ element: "fab-stage" })}>
+            {fabState.outgoing != null && (
+              <div
+                key={fabState.version - 1}
+                ref={outgoingRef}
+                {...navigationBem({ element: "fab-item" })}
+                data-outgoing
+                inert
+                aria-hidden
+              >
+                <Fab {...fabState.outgoing} />
+              </div>
+            )}
             <div
-              key={fabState.version - 1}
-              ref={outgoingRef}
+              key={fabState.version}
+              ref={observeIncoming}
               {...navigationBem({ element: "fab-item" })}
-              data-outgoing
-              inert
-              aria-hidden
+              data-incoming={fabState.outgoing != null || undefined}
             >
-              {fabState.outgoing}
+              {fabState.rendered != null && <Fab {...fabState.rendered} />}
             </div>
-          )}
-          <div
-            key={fabState.version}
-            ref={incomingRef}
-            {...navigationBem({ element: "fab-item" })}
-            data-incoming={fabState.outgoing != null || undefined}
-          >
-            {fabState.rendered}
           </div>
         </div>
       </div>

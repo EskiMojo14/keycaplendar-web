@@ -21,7 +21,6 @@ import {
 } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
-import { Fab } from "#/shared/components/buttons/fab";
 import { MdSymbol } from "#/shared/components/symbol";
 import { InternalLinkTab, TabNav, TabPanels } from "#/shared/components/tabs";
 import type { ThemePreference } from "#/shared/constants/preferences";
@@ -462,11 +461,11 @@ test("route FABs change with navigation and disappear on an unknown page", async
   const create = vi.fn<() => void>();
   explore.options.staticData = {
     ...originalExplore,
-    fab: <Fab aria-label="Create set" icon={<MdSymbol>add</MdSymbol>} onClick={create} />,
+    fabProps: { "aria-label": "Create set", icon: <MdSymbol>add</MdSymbol>, onClick: create },
   };
   statistics.options.staticData = {
     ...originalStatistics,
-    fab: <Fab aria-label="Edit statistics" icon={<MdSymbol>edit</MdSymbol>} />,
+    fabProps: { "aria-label": "Edit statistics", icon: <MdSymbol>edit</MdSymbol> },
   };
   onTestFinished(() => {
     explore.options.staticData = originalExplore;
@@ -484,6 +483,32 @@ test("route FABs change with navigation and disappear on an unknown page", async
   router.history.push("/not/a/real/page");
   await expect.element(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
   await expect.element(editFab).not.toBeInTheDocument();
+});
+
+test("a route can clear an inherited FAB", async () => {
+  const router = createNavigationRouter();
+  router.update({ ...router.options, InnerWrap: RootLayout, defaultViewTransition: false });
+  const root = router.routeTree;
+  const statistics = router.routesById["/statistics/$tab"];
+  const originalRoot = root.options.staticData;
+  const originalStatistics = statistics.options.staticData;
+  root.options.staticData = {
+    ...originalRoot,
+    fabProps: { "aria-label": "Create set", icon: <MdSymbol>add</MdSymbol> },
+  };
+  statistics.options.staticData = { ...originalStatistics, fabProps: null };
+  onTestFinished(() => {
+    root.options.staticData = originalRoot;
+    statistics.options.staticData = originalStatistics;
+  });
+
+  await page.render(<RouterProvider router={router} />);
+  const fab = page.getByRole("button", { name: "Create set" });
+  await expect.element(fab).toBeVisible();
+  await router.navigate({ to: "/statistics/$tab", params: { tab: "summary" } });
+  await expect.element(fab).not.toBeInTheDocument();
+  await router.navigate({ to: "/{-$tab}", params: { tab: undefined } });
+  await expect.element(fab).toBeVisible();
 });
 
 test("the shell restores the route app bar after a loader error is retried", async () => {
@@ -518,7 +543,7 @@ test("the shell gives the error fallback the page heading when a route fails to 
   const originalStaticData = route.options.staticData;
   route.options.staticData = {
     ...originalStaticData,
-    fab: <Fab aria-label="Edit statistics" icon={<MdSymbol>edit</MdSymbol>} />,
+    fabProps: { "aria-label": "Edit statistics", icon: <MdSymbol>edit</MdSymbol> },
   };
   let fail = true;
   route.options.component = () => {

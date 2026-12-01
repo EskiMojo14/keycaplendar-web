@@ -104,16 +104,27 @@
   }
 
   &__fab-content {
+    min-block-size: 0;
+  }
+
+  &__fab-stage {
     position: relative;
     display: grid;
     justify-content: center;
-    min-block-size: 0;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: block-size var(--md-sys-motion-spring-fast-spatial-duration)
+        var(--md-sys-motion-spring-fast-spatial);
+    }
   }
 
   &__fab-item {
     grid-area: 1 / 1;
     display: flex;
+    align-self: start;
     justify-content: center;
+    /* Measure the action independently of the stage's transitioning size. */
+    block-size: max-content;
     min-block-size: 0;
 
     &[data-outgoing] {

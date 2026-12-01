@@ -10,7 +10,7 @@ import { beforeEach, expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 import { WebHaptics } from "web-haptics";
 
-import { Fab } from "#/shared/components/buttons/fab";
+import type { FabProps } from "#/shared/components/buttons/fab";
 import { Footer } from "#/shared/components/footer";
 import { MdSymbol } from "#/shared/components/symbol";
 
@@ -32,10 +32,8 @@ test("removing a FAB disables it immediately and finishes before a new FAB appea
     return (
       <>
         <NavigationRail
-          fab={
-            visible ? (
-              <Fab ref={ref} aria-label="Create plan" icon={<MdSymbol>add</MdSymbol>} />
-            ) : null
+          fabProps={
+            visible ? { ref, "aria-label": "Create plan", icon: <MdSymbol>add</MdSymbol> } : null
           }
         />
         <button type="button" onClick={() => setVisible(!visible)}>
@@ -75,10 +73,8 @@ test("a FAB returns safely when its collapse is interrupted", async () => {
       <>
         <NavigationRail
           ref={navigationRef}
-          fab={
-            visible ? (
-              <Fab ref={ref} aria-label="Create plan" icon={<MdSymbol>add</MdSymbol>} />
-            ) : null
+          fabProps={
+            visible ? { ref, "aria-label": "Create plan", icon: <MdSymbol>add</MdSymbol> } : null
           }
         />
         <button type="button" onClick={() => setVisible(!visible)}>
@@ -105,15 +101,10 @@ test("a FAB returns safely when its collapse is interrupted", async () => {
 test("changing FABs keeps only the latest action accessible through rapid changes", async () => {
   const originalRef = createRef<HTMLButtonElement>();
   const activate = vi.fn<() => void>();
-  const actions = [
-    <Fab key="create" ref={originalRef} aria-label="Create plan" icon={<MdSymbol>add</MdSymbol>} />,
-    <Fab key="edit" aria-label="Edit plan" icon={<MdSymbol>edit</MdSymbol>} />,
-    <Fab
-      key="delete"
-      aria-label="Delete plan"
-      icon={<MdSymbol>delete</MdSymbol>}
-      onClick={activate}
-    />,
+  const actions: Array<FabProps> = [
+    { ref: originalRef, "aria-label": "Create plan", icon: <MdSymbol>add</MdSymbol> },
+    { "aria-label": "Edit plan", icon: <MdSymbol>edit</MdSymbol> },
+    { "aria-label": "Delete plan", icon: <MdSymbol>delete</MdSymbol>, onClick: activate },
   ];
   function Demo() {
     const [index, setIndex] = useState(0);
@@ -122,7 +113,7 @@ test("changing FABs keeps only the latest action accessible through rapid change
         <button type="button" onClick={() => setIndex((current) => (current + 1) % actions.length)}>
           Change action
         </button>
-        <NavigationRail fab={actions[index]} />
+        <NavigationRail fabProps={actions[index]} />
       </>
     );
   }
@@ -143,21 +134,19 @@ test("changing FABs keeps only the latest action accessible through rapid change
   await expect.element(latest).toBeVisible();
 });
 
-test("array-valued FAB nodes retain their identity across rerenders", async () => {
+test("the same FAB props retain the action across rerenders", async () => {
   const ref = createRef<HTMLButtonElement>();
-  const first = [<Fab key="create" aria-label="Create plan" icon={<MdSymbol>add</MdSymbol>} />];
-  const second = [
-    <Fab key="edit" ref={ref} aria-label="Edit plan" icon={<MdSymbol>edit</MdSymbol>} />,
-  ];
-  const { rerender } = await page.render(<NavigationRail fab={first} />);
+  const first: FabProps = { "aria-label": "Create plan", icon: <MdSymbol>add</MdSymbol> };
+  const second: FabProps = { ref, "aria-label": "Edit plan", icon: <MdSymbol>edit</MdSymbol> };
+  const { rerender } = await page.render(<NavigationRail fabProps={first} />);
 
-  await rerender(<NavigationRail fab={second} />);
+  await rerender(<NavigationRail fabProps={second} />);
   await expect.element(page.getByRole("button", { name: "Edit plan" })).toBeVisible();
   const original = ref.current;
-  await rerender(<NavigationRail fab={second} />);
+  await rerender(<NavigationRail fabProps={second} />);
   await expect.element(page.getByRole("button", { name: "Edit plan" })).toBeVisible();
   expect(ref.current).toBe(original);
-  await rerender(<NavigationRail fab={first} />);
+  await rerender(<NavigationRail fabProps={first} />);
   await expect.element(page.getByRole("button", { name: "Create plan" })).toBeVisible();
 });
 
@@ -244,15 +233,13 @@ test("the same FAB stays usable in the rail and above bottom navigation", async 
       navigation={
         <NavigationRail
           aria-label="Primary"
-          fab={
-            <Fab
-              ref={ref}
-              aria-label="Create plan"
-              icon={<MdSymbol>add</MdSymbol>}
-              size="large"
-              onClick={activate}
-            />
-          }
+          fabProps={{
+            ref,
+            "aria-label": "Create plan",
+            icon: <MdSymbol>add</MdSymbol>,
+            size: "large",
+            onClick: activate,
+          }}
         >
           <ExternalLinkNavigationItem href="#calendar" icon={<MdSymbol>calendar_month</MdSymbol>}>
             Calendar
@@ -306,13 +293,13 @@ test("the same FAB stays usable in the rail and above bottom navigation", async 
 
 test("a mobile FAB leaves the footer beside bottom navigation instead of lifting it", async () => {
   await page.viewport(375, 667);
-  const fab = <Fab aria-label="Create plan" icon={<MdSymbol>add</MdSymbol>} />;
+  const fabProps: FabProps = { "aria-label": "Create plan", icon: <MdSymbol>add</MdSymbol> };
   function Demo() {
     const [visible, setVisible] = useState(true);
     return (
       <NavigationRailLayout
         navigation={
-          <NavigationRail aria-label="Primary" fab={visible ? fab : null}>
+          <NavigationRail aria-label="Primary" fabProps={visible ? fabProps : null}>
             <ExternalLinkNavigationItem href="#calendar" icon={<MdSymbol>calendar_month</MdSymbol>}>
               Calendar
             </ExternalLinkNavigationItem>

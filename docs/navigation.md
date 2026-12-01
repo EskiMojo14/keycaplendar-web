@@ -59,7 +59,8 @@ The application displays its logo and wordmark in the Explore app-bar title.
 If migrating from the removed `NavigationRail` `logo` prop, remove that prop and
 place any desired branding in the page header or app-bar title instead.
 
-Pass an icon-only [FAB](fab.md) to `NavigationRail`'s optional `fab` slot. It
+Pass [FAB props](fab.md) to `NavigationRail`'s optional `fabProps`. The rail
+constructs the icon-only FAB, which
 appears centered above destinations in the rail, and is fixed to the viewport's
 trailing edge above bottom navigation on phones and small tablets. A
 `ResizeObserver` measures navigation's actual height, including safe areas and
@@ -70,26 +71,33 @@ for the largest supported FAB inside `main` and keeps focused content clear of
 it with scroll padding. No clearance is added below the footer, so showing a FAB
 does not lift the footer away from bottom navigation. The
 standalone rail expects its caller to reserve equivalent content space when
-using the floating slot.
+using the floating FAB.
 
 When routes add or remove a FAB, it rotates while expanding or collapsing
 smoothly along with its space in the rail. An outgoing FAB becomes inert
 immediately and unmounts after the transition. Reduced-motion preferences disable
 this animation.
-Switching between different FAB nodes uses a short rotational crossfade without
-collapsing the rail space. Only the incoming action is interactive or exposed
-to assistive technology. Reusing the same node across routes avoids the swap
-animation; reduced motion replaces the action immediately.
+Switching between different FAB props objects uses a short rotational crossfade while
+the rail space smoothly adjusts to the incoming action's size. Only the incoming
+action is interactive or exposed to assistive technology. Reusing the same props object
+across routes avoids the swap animation; reduced motion replaces the action and
+resizes the space immediately.
 
-Routes can supply a `staticData.fab` React node. The deepest matched route with
+Routes can supply `staticData.fabProps`. The deepest matched route with
 this property takes precedence; `null` explicitly clears an inherited action.
 The shell hides it for error and not-found fallbacks.
 
 ```tsx
 staticData: {
-  fab: <Fab aria-label="Create set" icon={<MdSymbol>add</MdSymbol>} onClick={createSet} />,
+  fabProps: { "aria-label": "Create set", icon: <MdSymbol>add</MdSymbol>, onClick: createSet },
 }
 ```
+
+To migrate, replace `fab={<Fab ... />}` on `NavigationRail` with
+`fabProps={{ ... }}`, and replace `staticData.fab: <Fab ... />` with
+`staticData.fabProps: { ... }`. Pass the FAB's props directly rather than
+constructing the element. Keep props objects stable across unrelated rerenders
+to avoid unnecessary swaps.
 
 The application shell supplies `Footer`, with a native link to the project's
 GitHub repository. It follows page content and stays above the bottom navigation.

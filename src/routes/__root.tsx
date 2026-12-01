@@ -20,6 +20,7 @@ import * as v from "valibot";
 import NotFoundIllustration from "#/shared/assets/404.svg?react";
 import { Avatar } from "#/shared/components/avatar";
 import { Button, InternalLinkButton } from "#/shared/components/buttons/button";
+import type { FabProps } from "#/shared/components/buttons/fab";
 import { IconButton, InternalLinkIconButton } from "#/shared/components/buttons/icon-button";
 import { EmptyState } from "#/shared/components/empty-state";
 import { Footer } from "#/shared/components/footer";
@@ -111,7 +112,7 @@ interface RouteAppBarData {
 declare module "@tanstack/react-router" {
   interface StaticDataRouteOption {
     appBar?: RouteAppBarData;
-    fab?: ReactNode;
+    fabProps?: FabProps | null;
   }
 }
 
@@ -434,7 +435,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
   const [sessionAccount, setSessionAccount] = useState<AccountIdentity | null | undefined>(
     undefined,
   );
-  const { appBar, fab, initialAccount } = useMatches({
+  const { appBar, fabProps, initialAccount } = useMatches({
     select: (matches) => {
       const accountFromServer = matches[0]?.context.account ?? null;
       if (
@@ -444,11 +445,12 @@ export function RootLayout({ children }: { children: ReactNode }) {
           return match.status === "error" || match.status === "notFound" || match._notFound;
         })
       ) {
-        return { appBar: undefined, fab: undefined, initialAccount: accountFromServer };
+        return { appBar: undefined, fabProps: undefined, initialAccount: accountFromServer };
       }
       return {
         appBar: matches.findLast((match) => match.staticData.appBar)?.staticData.appBar,
-        fab: matches.findLast((match) => match.staticData.fab !== undefined)?.staticData.fab,
+        fabProps: matches.findLast((match) => match.staticData.fabProps !== undefined)?.staticData
+          .fabProps,
         initialAccount: accountFromServer,
       };
     },
@@ -496,7 +498,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
       header={<RouteAppBar appBar={appBar} account={account} accountLoading={accountLoading} />}
       footer={<Footer />}
       navigation={
-        <NavigationRail fab={fab}>
+        <NavigationRail fabProps={fabProps}>
           <InternalLinkNavigationItem
             icon={<ExploreNavigationIcon />}
             to="/{-$tab}"
