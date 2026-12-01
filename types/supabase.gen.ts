@@ -155,6 +155,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"user_metadata": {
+                  Row: {
+                    "avatar_color": Database["public"]['Enums']["avatar_color"],"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "avatar_color": Database["public"]['Enums']["avatar_color"],"user_id": string
+                  }
+                  Update: {
+                    "avatar_color"?: Database["public"]['Enums']["avatar_color"],"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"user_settings": {
                   Row: {
                     "contrast": Database["public"]['Enums']["contrast_preference"] | null,"density": Database["public"]['Enums']["density_preference"] | null,"seed_color": string | null,"sound": boolean | null,"theme": Database["public"]['Enums']["theme_preference"] | null,"user_id": string
@@ -275,7 +289,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "contrast_preference": "system"|"standard"|"medium"|"high","date_precision": "day"|"week"|"month"|"quarter"|"year","density_preference": "small"|"medium"|"large","keyset_status": "ic"|"future"|"ongoing"|"closed"|"canceled","theme_preference": "system"|"light"|"dark"
+            "avatar_color": "red"|"pink"|"purple"|"deep-purple"|"indigo"|"blue"|"light-blue"|"cyan"|"teal"|"green"|"light-green"|"lime"|"yellow"|"amber"|"orange"|"deep-orange"|"brown"|"grey"|"blue-grey","contrast_preference": "system"|"standard"|"medium"|"high","date_precision": "day"|"week"|"month"|"quarter"|"year","density_preference": "small"|"medium"|"large","keyset_status": "ic"|"future"|"ongoing"|"closed"|"canceled","theme_preference": "system"|"light"|"dark"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -395,7 +409,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "contrast_preference": ["system", "standard", "medium", "high"],"date_precision": ["day", "week", "month", "quarter", "year"],"density_preference": ["small", "medium", "large"],"keyset_status": ["ic", "future", "ongoing", "closed", "canceled"],"theme_preference": ["system", "light", "dark"]
+            "avatar_color": ["red", "pink", "purple", "deep-purple", "indigo", "blue", "light-blue", "cyan", "teal", "green", "light-green", "lime", "yellow", "amber", "orange", "deep-orange", "brown", "grey", "blue-grey"],"contrast_preference": ["system", "standard", "medium", "high"],"date_precision": ["day", "week", "month", "quarter", "year"],"density_preference": ["small", "medium", "large"],"keyset_status": ["ic", "future", "ongoing", "closed", "canceled"],"theme_preference": ["system", "light", "dark"]
           }
         }
 } as const
