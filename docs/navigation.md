@@ -133,14 +133,19 @@ automatically for the current page when their `fill` prop is not overridden.
 `#/shared/components/navigation-rail/icons` provides `ExploreNavigationIcon`
 (the `explore` symbol, whose compass swings and returns) and
 `MySetsNavigationIcon` (the `bookmark` symbol, which stretches down and
-returns) and `BarChartNavigationIcon` (an SVG approximation of Rounded
-`bar_chart` whose bars bounce) for destinations that animate when they become
-current. The chart SVG approximates the symbol's standard grade in light themes
-and narrows slightly for the automatic grade of -25 in dark themes. Icons can
-drive their own motion from the inherited `--navigation-rail-selection` number,
-which transitions from 0 to 1 with the slow spatial spring only when a link becomes current. It
-does not animate on initial render or deselection, so motion must return to
-rest at both 0 and 1. Reduced motion skips straight to 1.
+returns) and `BarChartNavigationIcon` (the Rounded `bar_chart` symbol, clipped
+into independently bouncing bars) for destinations that animate when they
+become current. Its copies use the same font and grade as other symbols.
+
+`BarChartNavigationIcon` now renders a span instead of an SVG. Consumers
+passing SVG-specific attributes should use span attributes and CSS instead;
+refs should use `HTMLSpanElement`, and size can be set with `--icon-size`.
+
+Icons can drive their own motion from the inherited
+`--navigation-rail-selection` number, which transitions from 0 to 1 with the
+slow spatial spring only when a link becomes current. It does not animate on
+initial render or deselection, so motion must return to rest at both 0 and 1.
+Reduced motion skips straight to 1.
 
 Links retain Tab/Shift+Tab, Enter, modifier clicks, middle-click, context menus,
 and native Space scrolling. There are no menu/tab roles or custom arrow keys.

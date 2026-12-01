@@ -329,28 +329,29 @@
   }
 
   &--bar-chart {
+    display: grid;
     flex: none;
     inline-size: calc(var(--icon-size, 24) * 1px);
     block-size: calc(var(--icon-size, 24) * 1px);
-    overflow: visible;
-    fill: currentColor;
-    scale: calc(1 + clamp(-25, calc(var(--md-sys-color-foreground-is-light, 0) * -25), 200) * 0.001)
-      1;
   }
 
   &__bar {
-    transform-box: fill-box;
-    transform-origin: bottom;
+    grid-area: 1 / 1;
+    /* Each clipped copy keeps the font's real outline and grade while its bar bounces. */
+    transform-origin: center 83.3333%;
 
     &--start {
+      clip-path: inset(0 62.5% 0 0);
       scale: 1 calc(1 + var(--navigation-icon-bounce) * 0.3);
     }
 
     &--middle {
+      clip-path: inset(0 37.5% 0 37.5%);
       scale: 1 calc(1 - var(--navigation-icon-bounce) * 0.25);
     }
 
     &--end {
+      clip-path: inset(0 0 0 62.5%);
       scale: 1 calc(1 + var(--navigation-icon-bounce-fast) * 0.45);
     }
   }

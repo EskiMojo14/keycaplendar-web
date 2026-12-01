@@ -27,48 +27,15 @@ export function MySetsNavigationIcon({ className, ...props }: MySetsNavigationIc
   );
 }
 
-export type BarChartNavigationIconProps = ComponentPropsWithRef<"svg">;
+export type BarChartNavigationIconProps = ComponentPropsWithRef<"span">;
 
-/**
- * Material Symbols Rounded `bar_chart` (identical filled and outlined, weight 400,
- * grade 0, optical size 24), split into bars so they can bounce when the
- * destination becomes current.
- */
+/** The `bar_chart` symbol, whose bars bounce when its destination becomes current. */
 export function BarChartNavigationIcon({ className, ...props }: BarChartNavigationIconProps) {
   return (
-    <svg
-      {...props}
-      {...iconBem({ modifier: "bar-chart", extra: className })}
-      viewBox="0 -960 960 960"
-      width="24"
-      height="24"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <rect
-        {...iconBem({ element: "bar", modifier: "start" })}
-        x="160"
-        y="-600"
-        width="160"
-        height="440"
-        rx="40"
-      />
-      <rect
-        {...iconBem({ element: "bar", modifier: "middle" })}
-        x="400"
-        y="-800"
-        width="160"
-        height="640"
-        rx="40"
-      />
-      <rect
-        {...iconBem({ element: "bar", modifier: "end" })}
-        x="640"
-        y="-440"
-        width="160"
-        height="280"
-        rx="40"
-      />
-    </svg>
+    <span {...props} {...iconBem({ modifier: "bar-chart", extra: className })} aria-hidden="true">
+      <MdSymbol {...iconBem({ element: "bar", modifier: "start" })}>bar_chart</MdSymbol>
+      <MdSymbol {...iconBem({ element: "bar", modifier: "middle" })}>bar_chart</MdSymbol>
+      <MdSymbol {...iconBem({ element: "bar", modifier: "end" })}>bar_chart</MdSymbol>
+    </span>
   );
 }
