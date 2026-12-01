@@ -42,11 +42,11 @@ export const panel = {
 export const tabs = {
   label: "Statistics views",
   tab: {
-    summary: { label: "Summary", icon: "dashboard" },
-    timelines: { label: "Timelines", icon: "timeline" },
-    status: { label: "Status", icon: "donut_large" },
-    shipped: { label: "Shipped", icon: "local_shipping" },
-    duration: { label: "Duration", icon: "date_range" },
-    vendors: { label: "Vendors", icon: "store" },
-  } as const satisfies Record<Tab, { label: string; icon: string }>,
+    summary: { label: "Summary", icon: "dashboard", canFill: true },
+    timelines: { label: "Timelines", icon: "timeline", canFill: false },
+    status: { label: "Status", icon: "donut_large", canFill: false },
+    shipped: { label: "Shipped", icon: "local_shipping", canFill: true },
+    duration: { label: "Duration", icon: "date_range", canFill: true },
+    vendors: { label: "Vendors", icon: "store", canFill: true },
+  } as const satisfies Record<Tab, { label: string; icon: string; canFill: boolean }>,
 } as const;

@@ -41,6 +41,18 @@ as usual.
    `font` declaration. Material Symbols map the same flag to their own grade
    range. An explicit `grade` prop still overrides it.
 
+## Symbols without a fill variant
+
+Pass `canFill={false}` to `MdSymbol` when a symbol does not change along the
+`FILL` axis, such as `history`. An inherited selected-state fill or `fill`
+prop then raises its grade to `200` instead. Unselected symbols retain the
+foreground-aware grade, and an explicit `grade` prop still takes precedence.
+The existing symbol font URL already requests grades through `200`.
+
+```tsx
+<MdSymbol canFill={false}>history</MdSymbol>
+```
+
 ## Limitations
 
 - Inline `color` or `font` styles bypass PostCSS. If an inline style sets a

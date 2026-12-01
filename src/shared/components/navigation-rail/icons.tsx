@@ -33,9 +33,15 @@ export type BarChartNavigationIconProps = ComponentPropsWithRef<"span">;
 export function BarChartNavigationIcon({ className, ...props }: BarChartNavigationIconProps) {
   return (
     <span {...props} {...iconBem({ modifier: "bar-chart", extra: className })} aria-hidden="true">
-      <MdSymbol {...iconBem({ element: "bar", modifier: "start" })}>bar_chart</MdSymbol>
-      <MdSymbol {...iconBem({ element: "bar", modifier: "middle" })}>bar_chart</MdSymbol>
-      <MdSymbol {...iconBem({ element: "bar", modifier: "end" })}>bar_chart</MdSymbol>
+      <MdSymbol canFill={false} {...iconBem({ element: "bar", modifier: "start" })}>
+        bar_chart
+      </MdSymbol>
+      <MdSymbol canFill={false} {...iconBem({ element: "bar", modifier: "middle" })}>
+        bar_chart
+      </MdSymbol>
+      <MdSymbol canFill={false} {...iconBem({ element: "bar", modifier: "end" })}>
+        bar_chart
+      </MdSymbol>
     </span>
   );
 }

@@ -44,7 +44,11 @@ function StatisticsTabs() {
           to="/statistics/$tab"
           params={{ tab: option }}
           data-icon-motion={iconMotion[option]}
-          icon={<MdSymbol>{copy.tabs.tab[option].icon}</MdSymbol>}
+          icon={
+            <MdSymbol canFill={copy.tabs.tab[option].canFill}>
+              {copy.tabs.tab[option].icon}
+            </MdSymbol>
+          }
         >
           {copy.tabs.tab[option].label}
         </InternalLinkTab>

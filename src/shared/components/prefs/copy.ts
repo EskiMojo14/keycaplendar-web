@@ -7,6 +7,7 @@ import type {
 export interface PreferenceOptionCopy {
   label: string;
   icon: string;
+  canFill?: boolean;
 }
 
 export const saveError = (name: string) => `Couldn't save ${name} preference.`;
@@ -31,18 +32,18 @@ export const contrast = {
   label: "Contrast",
   options: {
     system: { label: "System", icon: "brightness_auto" },
-    standard: { label: "Standard", icon: "contrast" },
-    medium: { label: "Medium", icon: "contrast_circle" },
-    high: { label: "High", icon: "contrast_square" },
+    standard: { label: "Standard", icon: "contrast", canFill: false },
+    medium: { label: "Medium", icon: "contrast_circle", canFill: false },
+    high: { label: "High", icon: "contrast_square", canFill: false },
   } as const satisfies Record<ContrastPreference, PreferenceOptionCopy>,
 } as const;
 
 export const density = {
   label: "Density",
   options: {
-    small: { label: "Small", icon: "density_small" },
-    medium: { label: "Medium", icon: "density_medium" },
-    large: { label: "Large", icon: "density_large" },
+    small: { label: "Small", icon: "density_small", canFill: false },
+    medium: { label: "Medium", icon: "density_medium", canFill: false },
+    large: { label: "Large", icon: "density_large", canFill: false },
   } as const satisfies Record<DensityPreference, PreferenceOptionCopy>,
 } as const;
 

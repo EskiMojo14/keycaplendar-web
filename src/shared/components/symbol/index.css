@@ -15,15 +15,30 @@
   direction: ltr;
   font-feature-settings: "liga";
   font-variation-settings:
-    "FILL" var(--icon-fill, 0),
+    "FILL" var(--icon-effective-fill, var(--icon-fill, 0)),
     "wght" var(--icon-weight, 400),
     "GRAD"
-      clamp(-25, var(--icon-grade, calc(var(--md-sys-color-foreground-is-light, 0) * -25)), 200),
+      clamp(
+        -25,
+        var(
+          --icon-grade,
+          var(--icon-fallback-grade, calc(var(--md-sys-color-foreground-is-light, 0) * -25))
+        ),
+        200
+      ),
     "opsz" clamp(20, var(--icon-optical-size, var(--icon-size, 24)), 48);
   transition: font-variation-settings var(--md-sys-motion-spring-fast-effects-duration)
     var(--md-sys-motion-spring-fast-effects);
   height: 1em;
   width: 1em;
+
+  &[data-can-fill="false"] {
+    --icon-effective-fill: 0;
+    --icon-unselected-grade: calc(var(--md-sys-color-foreground-is-light, 0) * -25);
+    --icon-fallback-grade: calc(
+      var(--icon-unselected-grade) + var(--icon-fill, 0) * (200 - var(--icon-unselected-grade))
+    );
+  }
 
   &:dir(rtl)[data-flip-rtl] {
     transform: scaleX(-1);
@@ -31,7 +46,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .md-symbol {
+  .md-symbol.material-symbols-rounded {
     transition: none;
   }
 }

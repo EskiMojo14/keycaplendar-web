@@ -40,8 +40,8 @@ function createOptions<Value extends string>(
   optionCopy: Record<NoInfer<Value>, copy.PreferenceOptionCopy>,
 ): Array<AutocompleteFieldOption<Value>> {
   return values.map((value) => {
-    const { label, icon } = optionCopy[value];
-    return { value, label, icon: <MdSymbol>{icon}</MdSymbol> };
+    const { label, icon, canFill } = optionCopy[value];
+    return { value, label, icon: <MdSymbol canFill={canFill}>{icon}</MdSymbol> };
   });
 }
 
@@ -377,7 +377,7 @@ function PreferencesDialog({ open, onClose }: PreferencesDialogProps) {
             description={copy.description}
             headerContent={
               <TabList aria-label={copy.title}>
-                <Tab value="general" icon={<MdSymbol>tune</MdSymbol>}>
+                <Tab value="general" icon={<MdSymbol canFill={false}>tune</MdSymbol>}>
                   {copy.general}
                 </Tab>
                 <Tab value="seed" icon={<MdSymbol>palette</MdSymbol>}>

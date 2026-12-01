@@ -20,6 +20,7 @@ const meta = preview.meta({
       description: "Fixed per story so the production build can extract the symbol name.",
     },
     fill: { control: "boolean" },
+    canFill: { control: "boolean" },
     weight: { control: { type: "range", min: 100, max: 700, step: 1 } },
     grade: {
       control: { type: "number", min: -25, max: 200, step: 1 },
@@ -44,6 +45,11 @@ export const Default = meta.story({
 export const Filled = meta.story({
   args: { children: "favorite", fill: true, size: 48, "aria-label": "Favourite" },
   render: (args) => <MdSymbol {...args}>favorite</MdSymbol>,
+});
+
+export const NonFillable = meta.story({
+  args: { children: "history", canFill: false, fill: true, size: 48, "aria-label": "History" },
+  render: (args) => <MdSymbol {...args}>history</MdSymbol>,
 });
 
 export const RightToLeft = meta.story({

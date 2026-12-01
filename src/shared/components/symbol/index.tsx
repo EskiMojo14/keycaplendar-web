@@ -10,6 +10,7 @@ export interface MdSymbolProps extends ComponentPropsWithRef<"span"> {
   children: string;
   flipRtl?: boolean;
   fill?: boolean;
+  canFill?: boolean;
   weight?: number;
   grade?: number;
   opticalSize?: number;
@@ -23,6 +24,7 @@ export interface MdSymbolProps extends ComponentPropsWithRef<"span"> {
 export function MdSymbol({
   children,
   fill,
+  canFill = true,
   weight,
   grade,
   opticalSize,
@@ -46,6 +48,7 @@ export function MdSymbol({
       aria-labelledby={ariaLabelledBy}
       role={role ?? (labelled ? "img" : undefined)}
       data-flip-rtl={flipRtl || undefined}
+      data-can-fill={canFill ? undefined : "false"}
       style={{
         "--icon-fill": typeof fill === "boolean" ? Number(fill) : undefined,
         "--icon-weight": weight,

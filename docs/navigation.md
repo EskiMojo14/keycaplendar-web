@@ -137,6 +137,8 @@ for caller-controlled current-page appearance.
 
 Icons are decorative; the visible label names the link. Material Symbols fill
 automatically for the current page when their `fill` prop is not overridden.
+Symbols marked `canFill={false}` use grade 200 instead; see
+[Foreground grade](foreground-grade.md#symbols-without-a-fill-variant).
 
 `#/shared/components/navigation-rail/icons` provides `ExploreNavigationIcon`
 (the `explore` symbol, whose compass swings and returns) and
