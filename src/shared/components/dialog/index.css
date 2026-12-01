@@ -73,6 +73,7 @@
     max-block-size: inherit;
     overflow: clip;
     border-radius: var(--md-sys-shape-extra-large);
+    background-color: var(--md-sys-color-surface-container-high);
     box-shadow: var(--md-sys-elevation-shadow-level3);
     interpolate-size: allow-keywords;
     transition: block-size var(--md-sys-motion-spring-default-spatial-duration)
@@ -92,8 +93,7 @@
     max-block-size: inherit;
     flex-direction: column;
     overflow: hidden;
-    border-radius: var(--md-sys-shape-extra-large);
-    background-color: var(--md-sys-color-surface-container-high);
+    border-radius: inherit;
   }
 
   &__header {
