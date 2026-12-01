@@ -1,4 +1,4 @@
-import type colors from "material-colors/dist/colors.json";
+import type { ExtendedColor } from "#/shared/constants/colors";
 
 export const hex = "Hex color";
 export const chooseColor = "Choose color";
@@ -9,13 +9,7 @@ export const presetColors = "Preset colors";
 
 export const hueValueText = (degrees: number) => `${degrees} degrees`;
 
-export type PresetColor = keyof {
-  [
-    K in keyof typeof colors as (typeof colors)[K] extends { 500: string } ? K : never
-  ]: (typeof colors)[K];
-};
-
-export const colourLabels: Record<PresetColor, string> = {
+export const colourLabels: Record<ExtendedColor, string> = {
   red: "Red",
   pink: "Pink",
   purple: "Purple",

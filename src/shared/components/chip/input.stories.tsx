@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 
+import { Avatar } from "#/shared/components/avatar";
 import { Button } from "#/shared/components/buttons/button";
 import preview from "#storybook/preview";
 
@@ -24,7 +25,7 @@ function InputDemo({ disabled }: InputDemoProps) {
             disabled={disabled}
             selected={selected === name}
             onClick={() => setSelected(selected === name ? undefined : name)}
-            avatar={<span className="chip-story-avatar">{name.charAt(0)}</span>}
+            avatar={<Avatar name={name} size="small" />}
             tooltip={`${name} is invited to this event`}
             onRemove={() => {
               setNames(names.filter((item) => item !== name));
@@ -89,7 +90,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "MD3 input chips represent entered values such as recipients. They support an icon or 24px circular avatar, controlled selection, and optional removal, but not elevation or a trailing menu indicator. The named close button is a sibling of the primary action, never nested inside it. Delete/Backspace requests removal; callers own the collection and provide fallback focus after removing the final chip.",
+          "MD3 input chips represent entered values such as recipients. They support an icon or 24px avatar, controlled selection, and optional removal, but not elevation or a trailing menu indicator. The named close button is a sibling of the primary action, never nested inside it. Delete/Backspace requests removal; callers own the collection and provide fallback focus after removing the final chip.",
       },
     },
   },
@@ -109,7 +110,7 @@ export const Links = meta.story({
       <ExternalLinkInputChip
         href="#contact"
         disabled={disabled}
-        avatar={<span className="chip-story-avatar">A</span>}
+        avatar={<Avatar name="Alex" size="small" />}
       >
         Contact details
       </ExternalLinkInputChip>

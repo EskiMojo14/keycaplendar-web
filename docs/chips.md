@@ -102,7 +102,7 @@ opens a menu rather than toggling the filter directly.
 
 The default container is 32px high with the small (8px) corner token,
 label-large typography **and matching letter spacing**, 18px icons, and
-24px circular input avatars. Leading/trailing icons have 8px outer padding
+24px input avatars. Leading/trailing icons have 8px outer padding
 and 8px label gaps; avatars have 4px start padding. Label-only assist, filter
 and suggestion chips have 16px horizontal padding; input labels have 12px.
 Long labels truncate while keeping the close action visible.
@@ -112,7 +112,8 @@ Flat outlines use `outline-variant`, selected containers use
 Elevation, focus, disabled colors and state layers follow the
 [MD3 chip specification](https://m3.material.io/components/chips/specs).
 Shadows use the shared [elevation tokens](elevation.md).
-The project's global bevel treatment remains intact; avatars stay circular.
+The project's global bevel treatment remains intact. Image avatars are clipped
+to a circle; the shared [Avatar](avatars.md) keeps its beveled square shape.
 State transitions use the existing effects spring tokens and reduced-motion
 behavior. Ripples and explicit tooltips reuse the shared implementations.
 
