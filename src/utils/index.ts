@@ -10,6 +10,16 @@ export const unsafeKeys: <T extends Record<PropertyKey, unknown>>(obj: T) => Arr
 export const wait = (duration: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, duration));
 
+export const uniqBy = <T>(array: ReadonlyArray<T>, derive: (item: T) => unknown) => {
+  const seen = new Set();
+  return array.filter((item) => {
+    const key = derive(item);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+};
+
 type AwaitedProperties<T> = {
   [Key in keyof T]: Awaited<T[Key]>;
 };

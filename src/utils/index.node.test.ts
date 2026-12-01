@@ -1,6 +1,71 @@
-import { describe, expect, expectTypeOf, it } from "vite-plus/test";
+import { afterEach, describe, expect, expectTypeOf, it, vi } from "vite-plus/test";
 
-import { promiseAllKeyed } from "./index";
+import { assert, code, promiseAllKeyed, uniqBy, unsafeKeys, wait } from "./index";
+
+describe("assert", () => {
+  it("narrows type guards and throws with the expected message", () => {
+    const value: unknown = "ready";
+    assert(typeof value === "string");
+
+    expect(value.toUpperCase()).toBe("READY");
+    expect(() => assert(false, "A value is required")).toThrow("A value is required");
+    expect(() => assert(false)).toThrow("Assertion failed");
+  });
+});
+
+describe("unsafeKeys", () => {
+  it("returns enumerable own string keys", () => {
+    const symbol = Symbol("hidden key");
+    const source = { visible: true, [symbol]: "symbol value" };
+    Object.defineProperty(source, "hidden", { value: true });
+    Object.setPrototypeOf(source, { inherited: true });
+
+    const keys = unsafeKeys(source);
+
+    expect(keys).toEqual(["visible"]);
+    expectTypeOf(keys).toEqualTypeOf<Array<"visible" | typeof symbol>>();
+  });
+});
+
+describe("wait", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("resolves only after the requested duration", async () => {
+    vi.useFakeTimers();
+
+    let resolved = false;
+    const pending = wait(100).then(() => {
+      resolved = true;
+    });
+
+    await vi.advanceTimersByTimeAsync(99);
+    expect(resolved).toBe(false);
+
+    await vi.advanceTimersByTimeAsync(1);
+    await pending;
+    expect(resolved).toBe(true);
+  });
+});
+
+describe("uniqBy", () => {
+  it("keeps the first item for each derived key without changing the source", () => {
+    const first = { id: "first", label: "kept" };
+    const duplicate = { id: "first", label: "discarded" };
+    const second = { id: "second", label: "also kept" };
+    const items = [first, duplicate, second];
+
+    expect(uniqBy(items, (item) => item.id)).toEqual([first, second]);
+    expect(items).toEqual([first, duplicate, second]);
+  });
+});
+
+describe("code", () => {
+  it("preserves template escapes and interpolates values", () => {
+    const source = code.regex`const pattern = /a\d+/${"literal"};`;
+
+    expect(source).toBe(String.raw`const pattern = /a\d+/literal;`);
+  });
+});
 
 describe("promiseAllKeyed", () => {
   it("awaits heterogeneous values concurrently and retains their keys and types", async () => {
