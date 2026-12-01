@@ -92,7 +92,8 @@ function renderPresetColorTrigger(triggerProps: MenuSheetTriggerProps) {
         }).className
       }
       aria-label={copy.presetColors}
-      color="standard"
+      color="tonal"
+      shape={presetShape}
       icon={<MdSymbol>palette</MdSymbol>}
     />
   );

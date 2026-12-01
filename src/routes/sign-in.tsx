@@ -1,5 +1,7 @@
+import { materialShape, polygonToPath, toSvgPathData } from "@kyralabs/m3e-shapes";
 import { useMutation } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import BEMHelper from "react-bem-helper";
 import * as v from "valibot";
 
 import { Button } from "#/shared/components/buttons/button";
@@ -11,13 +13,26 @@ import { useAppDispatch } from "#/shared/store/hooks";
 
 import * as copy from "./-copy";
 
+import signInCss from "./-sign-in.css?url";
+
+const signInBem = BEMHelper("sign-in");
+const puffy = materialShape("Puffy");
+const illustrationPath = toSvgPathData(polygonToPath(puffy));
+
 const searchSchema = v.object({
   error: v.optional(v.string()),
 });
 
 export const Route = createFileRoute("/sign-in")({
   validateSearch: (search) => v.parse(searchSchema, search),
-  head: () => pageMetadata({ ...copy.signInMetadata, canonicalPath: "/sign-in", noIndex: true }),
+  head: () => {
+    const metadata = pageMetadata({
+      ...copy.signInMetadata,
+      canonicalPath: "/sign-in",
+      noIndex: true,
+    });
+    return { ...metadata, links: [...metadata.links, { rel: "stylesheet", href: signInCss }] };
+  },
   staticData: { appBar: { title: copy.signIn.title } },
   component: SignIn,
 });
@@ -52,7 +67,21 @@ function SignIn() {
 
   return (
     <EmptyState
-      icon={<MdSymbol>account_circle</MdSymbol>}
+      {...signInBem()}
+      style={{ "--empty-state-icon-size": 96 }}
+      icon={
+        <span {...signInBem({ element: "illustration" })}>
+          <svg
+            {...signInBem({ element: "backdrop" })}
+            viewBox="0 0 1 1"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d={illustrationPath} />
+          </svg>
+          <MdSymbol size={48}>account_circle</MdSymbol>
+        </span>
+      }
       title={copy.signIn.title}
       headingLevel={2}
       supporting={

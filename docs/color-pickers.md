@@ -30,7 +30,7 @@ import { ColorPicker } from "#/shared/components/color-picker";
 - Activate the hex swatch to open the browser's native color picker. Choosing
   a color updates the hex field and HCT channels, just like typing a valid hex.
 - Open the preset palette to choose from Material's standard 500 seed colors.
-  Its button is the hex field's trailing icon. Swatches appear in a shared
+  Its tonal SoftBurst button is the hex field's trailing icon. Swatches appear in a shared
   anchored sheet with tooltips and ripple feedback. Unselected SoftBurst buttons
   use extended color-container and on-color-container tokens; the selected
   button morphs to Clover4Leaf and uses the matching color and on-color tokens

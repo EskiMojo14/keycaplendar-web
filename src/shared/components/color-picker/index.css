@@ -52,6 +52,11 @@
     gap: 4px;
   }
 
+  & .text-field__trailing > &__preset-trigger {
+    inline-size: var(--icon-button-height);
+    margin-inline-end: 8px;
+  }
+
   &__preset-popover {
     display: none;
     flex-direction: column;
