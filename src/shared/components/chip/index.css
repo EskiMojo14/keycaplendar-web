@@ -269,7 +269,12 @@
     inline-size: 24px;
     block-size: 24px;
     overflow: hidden;
-    border-radius: var(--md-sys-shape-full);
+    border-radius: var(--md-sys-shape-extra-small);
+
+    & > .avatar {
+      border-radius: inherit;
+    }
+
     & > img {
       inline-size: 100%;
       block-size: 100%;

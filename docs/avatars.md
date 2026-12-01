@@ -16,7 +16,8 @@ The avatar exposes the full name as its image label in both states. If the name
 is already conveyed by surrounding content, pass `aria-hidden="true"` to avoid
 repeating it.
 
-Avatars use the full corner-radius token, squircle corners and theme colors. Choose
+Standalone avatars use the full corner-radius token, squircle corners and theme
+colors. [Input chips](chips.md) use a smaller radius for their avatars. Choose
 `size="extra-small"` (20px) for extra-small icon buttons, `size="small"`
 (24px) for input chips and small icon buttons, or `size="medium"` (40px,
 the default) for lists. The browser clamps the full radius to the avatar size. The

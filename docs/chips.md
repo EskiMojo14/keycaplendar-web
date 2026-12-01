@@ -113,7 +113,10 @@ Elevation, focus, disabled colors and state layers follow the
 [MD3 chip specification](https://m3.material.io/components/chips/specs).
 Shadows use the shared [elevation tokens](elevation.md).
 The project's global squircle treatment applies to chip surfaces and image
-avatars, including the shared [Avatar](avatars.md).
+avatars, including the shared [Avatar](avatars.md). Chip avatars use the
+extra-small (4px) corner token to nest within the chip's 8px corners; standalone
+avatars keep their full radius. At other densities the vertical inset changes,
+so the curves are an optical approximation rather than an exact offset.
 State transitions use the existing effects spring tokens and reduced-motion
 behavior. Ripples and explicit tooltips reuse the shared implementations.
 
