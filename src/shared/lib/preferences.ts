@@ -1,12 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { createServerOnlyFn } from "@tanstack/react-start";
-import {
-  deleteCookie,
-  getCookie,
-  getRequest,
-  setCookie,
-  setResponseHeader,
-} from "@tanstack/react-start/server";
+import { createServerFn, createServerOnlyFn } from "@tanstack/react-start";
+import { deleteCookie, getCookie, getRequest, setCookie } from "@tanstack/react-start/server";
 import * as v from "valibot";
 
 import {
@@ -23,8 +17,7 @@ import type {
 } from "#/shared/constants/preferences";
 import type { Database, TablesInsert } from "#types/supabase.gen";
 
-import { signedInFromClaims } from "./auth-claims";
-import { createSupabaseServerFn } from "./supabase";
+import { withCurrentUser } from "./current-user";
 
 export type {
   ThemePreference,
@@ -54,19 +47,14 @@ const cookieOptions = {
   maxAge: 60 * 60 * 24 * 365,
 } as const;
 
-const currentUserId = createServerOnlyFn(async (supabase: SupabaseClient<Database>) => {
-  const result = await supabase.auth.getClaims();
-  if (!signedInFromClaims(result) || !result.data) return null;
-  return result.data.claims.sub;
-});
+const createPreferenceServerFn = createServerFn().middleware([withCurrentUser]);
 
 const getPreference = createServerOnlyFn(
   async <Name extends keyof PreferenceValues>(
     supabase: SupabaseClient<Database>,
+    userId: string | null,
     config: PreferenceConfig<Name>,
   ): Promise<PreferenceValues[Name]> => {
-    setResponseHeader("Cache-Control", "private, no-store");
-    const userId = await currentUserId(supabase);
     if (userId) {
       const { data, error } = await supabase
         .from("user_settings")
@@ -95,11 +83,10 @@ const getPreference = createServerOnlyFn(
 const setPreference = createServerOnlyFn(
   async <Name extends keyof PreferenceValues>(
     supabase: SupabaseClient<Database>,
+    userId: string | null,
     config: PreferenceConfig<Name>,
     value: PreferenceValues[Name],
   ) => {
-    setResponseHeader("Cache-Control", "private, no-store");
-    const userId = await currentUserId(supabase);
     if (userId) {
       const update: TablesInsert<"user_settings"> = { user_id: userId, [config.name]: value };
       const { error } = await supabase.from("user_settings").upsert(update);
@@ -116,42 +103,52 @@ const setPreference = createServerOnlyFn(
   },
 );
 
-export const getThemePreference = createSupabaseServerFn({ method: "GET" }).handler(({ context }) =>
-  getPreference(context.supabase, theme),
+export const getThemePreference = createPreferenceServerFn({ method: "GET" }).handler(
+  ({ context }) => getPreference(context.supabase, context.currentUser?.sub ?? null, theme),
 );
 
-export const setThemePreference = createSupabaseServerFn({ method: "POST" })
+export const setThemePreference = createPreferenceServerFn({ method: "POST" })
   .validator(theme.schema)
-  .handler(({ context, data }) => setPreference(context.supabase, theme, data));
+  .handler(({ context, data }) =>
+    setPreference(context.supabase, context.currentUser?.sub ?? null, theme, data),
+  );
 
-export const getContrastPreference = createSupabaseServerFn({ method: "GET" }).handler(
-  ({ context }) => getPreference(context.supabase, contrast),
+export const getContrastPreference = createPreferenceServerFn({ method: "GET" }).handler(
+  ({ context }) => getPreference(context.supabase, context.currentUser?.sub ?? null, contrast),
 );
 
-export const setContrastPreference = createSupabaseServerFn({ method: "POST" })
+export const setContrastPreference = createPreferenceServerFn({ method: "POST" })
   .validator(contrast.schema)
-  .handler(({ context, data }) => setPreference(context.supabase, contrast, data));
+  .handler(({ context, data }) =>
+    setPreference(context.supabase, context.currentUser?.sub ?? null, contrast, data),
+  );
 
-export const getDensityPreference = createSupabaseServerFn({ method: "GET" }).handler(
-  ({ context }) => getPreference(context.supabase, density),
+export const getDensityPreference = createPreferenceServerFn({ method: "GET" }).handler(
+  ({ context }) => getPreference(context.supabase, context.currentUser?.sub ?? null, density),
 );
 
-export const setDensityPreference = createSupabaseServerFn({ method: "POST" })
+export const setDensityPreference = createPreferenceServerFn({ method: "POST" })
   .validator(density.schema)
-  .handler(({ context, data }) => setPreference(context.supabase, density, data));
+  .handler(({ context, data }) =>
+    setPreference(context.supabase, context.currentUser?.sub ?? null, density, data),
+  );
 
-export const getSeedColorPreference = createSupabaseServerFn({ method: "GET" }).handler(
-  ({ context }) => getPreference(context.supabase, seedColor),
+export const getSeedColorPreference = createPreferenceServerFn({ method: "GET" }).handler(
+  ({ context }) => getPreference(context.supabase, context.currentUser?.sub ?? null, seedColor),
 );
 
-export const setSeedColorPreference = createSupabaseServerFn({ method: "POST" })
+export const setSeedColorPreference = createPreferenceServerFn({ method: "POST" })
   .validator(seedColor.schema)
-  .handler(({ context, data }) => setPreference(context.supabase, seedColor, data));
+  .handler(({ context, data }) =>
+    setPreference(context.supabase, context.currentUser?.sub ?? null, seedColor, data),
+  );
 
-export const getSoundPreference = createSupabaseServerFn({ method: "GET" }).handler(({ context }) =>
-  getPreference(context.supabase, sound),
+export const getSoundPreference = createPreferenceServerFn({ method: "GET" }).handler(
+  ({ context }) => getPreference(context.supabase, context.currentUser?.sub ?? null, sound),
 );
 
-export const setSoundPreference = createSupabaseServerFn({ method: "POST" })
+export const setSoundPreference = createPreferenceServerFn({ method: "POST" })
   .validator(sound.schema)
-  .handler(({ context, data }) => setPreference(context.supabase, sound, data));
+  .handler(({ context, data }) =>
+    setPreference(context.supabase, context.currentUser?.sub ?? null, sound, data),
+  );

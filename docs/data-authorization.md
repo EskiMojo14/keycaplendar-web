@@ -24,6 +24,12 @@ Server functions use `withSupabase` to create a client for their own request;
 server route handlers likewise create a request-scoped client. Do not share a
 server client between requests or use the admin client in browser code.
 
+Server functions that need the current user can use `withCurrentUser`, which
+includes `withSupabase`, verifies the claims, and supplies nullable
+`context.currentUser`. `requireCurrentUser` builds on it and rejects signed-out
+requests with HTTP 401, supplying non-null claims to successful requests. Both
+mark responses private and non-cacheable; database RLS remains authoritative.
+
 Each account receives a randomly selected extended avatar color at creation.
 Existing accounts are assigned one by the migration. The color is stored in
 `public.user_metadata`, separate from Supabase Auth's user-editable metadata,
@@ -54,8 +60,9 @@ cookies are cleared, then deletes the Auth user with the admin client.
 Existing access tokens remain valid until they expire, but they identify a
 user that no longer exists.
 
-Foreign keys remove the user's settings, roles, and designer link with the Auth
-user. Public catalog data, including a linked designer record, stays in place.
+Foreign keys remove the user's settings, saved set memberships, roles, and
+designer link with the Auth user. Public catalog data, including a linked
+designer record, stays in place.
 
 The last admin cannot be removed. A trigger on `private.user_roles` rejects
 deleting or demoting the only remaining admin row, including the cascade from
@@ -134,6 +141,30 @@ are private and not cacheable. These functions do not apply preferences in the U
 const theme = await getThemePreference();
 await setThemePreference({ data: "dark" });
 ```
+
+## Saved sets
+
+`public.user_keysets` records a user's membership in the independent
+`favorites`, `bought`, and `hidden` categories, constrained by the
+`public.user_keyset_category` enum. The server function validator uses its
+generated TypeScript values. A set can belong to any combination.
+Authenticated users can read, add, and remove only their own
+memberships; signed-out visitors have no access. Deleting a user or keyset
+removes the corresponding memberships, and renaming a keyset preserves them.
+
+The request-scoped server functions in
+[`user-keysets.ts`](../src/shared/lib/user-keysets.ts) verify the caller and
+return private, non-cacheable responses.
+
+```ts
+await addUserKeyset({ data: { keysetId: "example", category: "favorites" } });
+await removeUserKeyset({ data: { keysetId: "example", category: "favorites" } });
+```
+
+Adding an existing membership and removing an absent one are idempotent.
+Callers should serialize changes to the same membership; concurrent requests
+from different clients have no guaranteed ordering. Reading saved sets, UI
+filtering, and client cache synchronization are not implemented yet.
 
 ## Initial admin
 

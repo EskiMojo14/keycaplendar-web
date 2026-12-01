@@ -1,16 +1,14 @@
 import { createServerFn } from "@tanstack/react-start";
-import { setResponseHeader } from "@tanstack/react-start/server";
 
 import { getAccount } from "./account";
-import { signedInFromClaims } from "./auth-claims";
-import { createSupabaseServerFn, withSupabase, withSupabaseAdmin } from "./supabase";
+import { requireCurrentUser, withCurrentUser } from "./current-user";
+import { withSupabaseAdmin } from "./supabase";
 
-export const getCurrentAccount = createSupabaseServerFn({ method: "GET" }).handler(
-  async ({ context }) => {
-    setResponseHeader("Cache-Control", "private, no-store");
-    const result = await context.supabase.auth.getClaims();
-    if (!signedInFromClaims(result) || !result.data) return null;
-    const { claims } = result.data;
+export const getCurrentAccount = createServerFn({ method: "GET" })
+  .middleware([withCurrentUser])
+  .handler(async ({ context }) => {
+    const claims = context.currentUser;
+    if (!claims) return null;
     const account = getAccount({
       id: claims.sub,
       email: claims.email,
@@ -23,20 +21,14 @@ export const getCurrentAccount = createSupabaseServerFn({ method: "GET" }).handl
       .single();
     if (error) throw error;
     return { ...account, metadata };
-  },
-);
+  });
 
 export type AccountDeletionResult = { status: "deleted" } | { status: "last-admin" };
 
 export const deleteCurrentAccount = createServerFn({ method: "POST" })
-  .middleware([withSupabase, withSupabaseAdmin])
+  .middleware([requireCurrentUser, withSupabaseAdmin])
   .handler(async ({ context }): Promise<AccountDeletionResult> => {
-    setResponseHeader("Cache-Control", "private, no-store");
-    const claimsResult = await context.supabase.auth.getClaims();
-    if (!signedInFromClaims(claimsResult) || !claimsResult.data) {
-      throw new Error("Cannot delete an account without a signed-in user.");
-    }
-    const userId = claimsResult.data.claims.sub;
+    const userId = context.currentUser.sub;
 
     const { data: isLastAdmin, error: lastAdminError } =
       await context.supabase.rpc("is_last_admin");
