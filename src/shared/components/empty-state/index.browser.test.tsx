@@ -1,3 +1,4 @@
+import { materialShape } from "@kyralabs/m3e-shapes";
 import { expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
@@ -16,6 +17,25 @@ test("an empty state needs only a heading and a decorative icon", async () => {
     .toBeVisible();
   await expect.element(page.getByRole("img", { name: "Gift" })).not.toBeInTheDocument();
   await expect.element(page.getByRole("button")).not.toBeInTheDocument();
+});
+
+test("a shape backdrop keeps the illustration decorative and the action accessible", async () => {
+  const start = vi.fn<() => void>();
+  await page.render(
+    <EmptyState
+      backdrop={materialShape("Puffy")}
+      icon={<MdSymbol aria-label="Gift">redeem</MdSymbol>}
+      title="Wishlist is empty"
+      action={<Button onClick={start}>Get started</Button>}
+    />,
+  );
+
+  await expect.element(page.getByRole("heading", { name: "Wishlist is empty" })).toBeVisible();
+  await expect.element(page.getByRole("img")).not.toBeInTheDocument();
+  await userEvent.tab();
+  await expect.element(page.getByRole("button", { name: "Get started" })).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  expect(start).toHaveBeenCalledOnce();
 });
 
 test("rich supporting content and a keyboard action work under the requested heading level", async () => {

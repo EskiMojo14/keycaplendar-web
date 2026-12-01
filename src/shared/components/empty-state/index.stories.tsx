@@ -1,3 +1,4 @@
+import { materialShape } from "@kyralabs/m3e-shapes";
 import { fn } from "storybook/test";
 
 import { Button } from "#/shared/components/buttons/button";
@@ -20,6 +21,7 @@ const meta = preview.meta({
   },
   argTypes: {
     icon: { control: false },
+    backdrop: { control: false },
     title: { control: "text" },
     supporting: { control: "text" },
     action: { control: false },
@@ -40,6 +42,10 @@ export const Wishlist = meta.story({
     icon: <MdSymbol>redeem</MdSymbol>,
     title: "Wishlist is empty",
   },
+});
+
+export const WithBackdrop = Wishlist.extend({
+  args: { backdrop: materialShape("Puffy") },
 });
 
 export const NoKeysetsFound = meta.story({

@@ -12,6 +12,16 @@
   text-align: center;
   overflow-wrap: anywhere;
 
+  &--with-backdrop {
+    & .empty-state__header {
+      gap: 12px;
+    }
+
+    & .empty-state__icon {
+      color: var(--md-sys-color-on-secondary-container);
+    }
+  }
+
   &__header,
   &__body {
     display: flex;
@@ -38,6 +48,29 @@
       inline-size: 100%;
       block-size: 100%;
       object-fit: contain;
+    }
+  }
+
+  &__illustration {
+    display: grid;
+    place-items: center;
+    inline-size: calc(var(--empty-state-icon-size, 48) * 2px);
+    max-inline-size: 100%;
+    aspect-ratio: 1;
+
+    > * {
+      grid-area: 1 / 1;
+    }
+  }
+
+  &__backdrop {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    fill: var(--md-sys-color-secondary-container);
+
+    @media (forced-colors: active) {
+      display: none;
     }
   }
 
