@@ -18,7 +18,7 @@
     }
 
     & .empty-state__icon {
-      color: var(--md-sys-color-on-secondary-container);
+      color: var(--empty-state-backdrop-foreground);
     }
   }
 
@@ -67,7 +67,7 @@
     display: block;
     inline-size: 100%;
     block-size: 100%;
-    fill: var(--md-sys-color-secondary-container);
+    fill: var(--empty-state-backdrop-color);
 
     @media (forced-colors: active) {
       display: none;

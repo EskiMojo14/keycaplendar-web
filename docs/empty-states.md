@@ -35,16 +35,23 @@ For larger illustrations, set `--empty-state-icon-size` to a unitless pixel size
 and SVGs fit the slot. The root not-found page uses this for its 404 artwork.
 
 Pass a Material polygon as `backdrop` to place a decorative shape behind the
-icon. It uses secondary-container colors and is twice the icon size, with a
-12px gap before the title. In forced-colors mode the shape is hidden so the
-icon remains clear. For example:
+icon. It is twice the icon size, with a 12px gap before the title. `backdropColor`
+defaults to `secondary-container` and accepts primary, secondary, or tertiary
+colors, including their `-container`, `-fixed`, and `-fixed-dim` variants. The
+icon uses the matching on-color token. In forced-colors mode the shape is hidden
+so the icon remains clear. For example:
 
 ```tsx
 import { materialShape } from "@kyralabs/m3e-shapes";
 
 const backdrop = materialShape("Puffy");
 
-<EmptyState icon={<MdSymbol>account_circle</MdSymbol>} backdrop={backdrop} title="Sign in" />;
+<EmptyState
+  icon={<MdSymbol>account_circle</MdSymbol>}
+  backdrop={backdrop}
+  backdropColor="secondary-fixed"
+  title="Sign in"
+/>;
 ```
 
 The title is an `h2` by default. Set `headingLevel` from 1 to 6 to fit the document

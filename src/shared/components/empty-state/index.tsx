@@ -4,9 +4,16 @@ import BEMHelper from "react-bem-helper";
 
 const emptyStateBem = BEMHelper("empty-state");
 
+export type EmptyStateBackdropColor =
+  | "primary"
+  | "secondary"
+  | "tertiary"
+  | `${"primary" | "secondary" | "tertiary"}-${"container" | "fixed" | "fixed-dim"}`;
+
 export interface EmptyStateProps extends Omit<ComponentPropsWithRef<"div">, "children" | "title"> {
   icon: ReactNode;
   backdrop?: RoundedPolygon;
+  backdropColor?: EmptyStateBackdropColor;
   title: ReactNode;
   supporting?: ReactNode;
   action?: ReactNode;
@@ -16,6 +23,7 @@ export interface EmptyStateProps extends Omit<ComponentPropsWithRef<"div">, "chi
 export function EmptyState({
   icon,
   backdrop,
+  backdropColor = "secondary-container",
   title,
   supporting,
   action,
@@ -30,6 +38,7 @@ export function EmptyState({
     </div>
   );
   const backdropPath = backdrop ? toSvgPathData(polygonToPath(backdrop)) : undefined;
+  const foregroundColor = backdropColor.replace("-fixed-dim", "-fixed");
 
   return (
     <div
@@ -38,7 +47,13 @@ export function EmptyState({
     >
       <div {...emptyStateBem({ element: "header" })}>
         {backdrop ? (
-          <div {...emptyStateBem({ element: "illustration" })}>
+          <div
+            {...emptyStateBem({ element: "illustration" })}
+            style={{
+              "--empty-state-backdrop-color": `var(--md-sys-color-${backdropColor})`,
+              "--empty-state-backdrop-foreground": `var(--md-sys-color-on-${foregroundColor})`,
+            }}
+          >
             <svg
               {...emptyStateBem({ element: "backdrop" })}
               viewBox="0 0 1 1"

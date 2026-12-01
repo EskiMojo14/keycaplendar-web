@@ -22,6 +22,24 @@ const meta = preview.meta({
   argTypes: {
     icon: { control: false },
     backdrop: { control: false },
+    backdropColor: {
+      control: "select",
+      if: { arg: "backdrop", truthy: true },
+      options: [
+        "primary",
+        "secondary",
+        "tertiary",
+        "primary-container",
+        "secondary-container",
+        "tertiary-container",
+        "primary-fixed",
+        "secondary-fixed",
+        "tertiary-fixed",
+        "primary-fixed-dim",
+        "secondary-fixed-dim",
+        "tertiary-fixed-dim",
+      ],
+    },
     title: { control: "text" },
     supporting: { control: "text" },
     action: { control: false },
@@ -45,7 +63,7 @@ export const Wishlist = meta.story({
 });
 
 export const WithBackdrop = Wishlist.extend({
-  args: { backdrop: materialShape("Puffy") },
+  args: { backdrop: materialShape("Puffy"), backdropColor: "secondary-fixed" },
 });
 
 export const NoKeysetsFound = meta.story({
