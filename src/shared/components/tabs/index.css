@@ -454,7 +454,6 @@
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      corner-shape: round;
       background: currentColor;
       content: "";
       /* Node centers of Material Symbols Sharp timeline at optical size 24. */
@@ -492,7 +491,6 @@
       width: 4px;
       height: 4px;
       border-radius: 50%;
-      corner-shape: round;
       background: currentColor;
       content: "";
       offset-path: path(

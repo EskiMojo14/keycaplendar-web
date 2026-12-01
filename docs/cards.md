@@ -116,7 +116,7 @@ the card itself is not a single action, and its actions have distinct hit areas.
 
 ## Appearance and state
 
-Cards use medium (12px) corners with the project-wide bevel, 16px padding,
+Cards use medium (12px) corners with the project-wide squircle treatment, 16px padding,
 on-surface content, and on-surface-variant supporting text. Direct leading images,
 pictures, videos, and SVGs bleed to the container edges and clip to its shape.
 Images keep their intrinsic ratio; set `aspect-ratio` and `object-fit: cover`
@@ -168,4 +168,4 @@ This change does not affect tonal buttons.
 - [Kyra Labs card reference](https://m3e.kyralabs.dev/components/card/) informed
   the native primary-action pattern. We use MD3 token hover elevation for outlined
   cards rather than Compose's no-elevation override, existing project springs
-  rather than its tweens, and preserve the project's beveled corners.
+  rather than its tweens, and preserve the project's squircle corners.

@@ -94,7 +94,7 @@ Use durable server-side storage when strict delivery guarantees are required.
 The inverse-surface colors, 48px minimum height, body-medium type, action and
 optional close button follow [Material Design 3 snackbar guidance](https://m3.material.io/components/snackbar/specs)
 and the [Kyra Labs web reference](https://github.com/kyra-labs/m3exp-web/tree/main/packages/m3e-css/src/snackbar.css).
-The app's beveled corners are retained. Below 905px, the snackbar appears above
+The app's squircle corners are retained. Below 905px, the snackbar appears above
 the navigation and FAB with at least 16px of space at each side. From 905px
 upward, it fits its content between 344px and 600px and aligns to the content
 start beside the navigation rail.

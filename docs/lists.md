@@ -136,7 +136,7 @@ row retains a minimum 48px target at the small preset.
 The common MD3 tokens specify surface containers, 16px horizontal padding,
 12px between slots, and a 2px segmented gap. Segmented outer corners are 16px,
 inner corners 4px; selection changes all corners to 16px and uses the
-secondary-container color. The project keeps its beveled corner convention.
+secondary-container color. The project keeps its squircle corner convention.
 Shape changes use the fast spatial spring; container, content, and state-layer
 colors use the fast effects spring. Reduced motion disables these transitions.
 Ripples, visible focus, disabled states, and forced colors are supported.

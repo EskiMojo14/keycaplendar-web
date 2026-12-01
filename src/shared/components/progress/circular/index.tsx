@@ -9,16 +9,7 @@ import { getProgressValue } from "#/shared/components/progress/value";
 
 const progressBem = BEMHelper("circular-progress");
 
-// Arcs avoid Chromium's pathLength scaling drift at the beveled caps.
 const ringPath = "M36 20A16 16 0 0 1 4 20A16 16 0 0 1 36 20";
-
-interface CapProps {
-  modifier: "indicator-start" | "indicator-end" | "track-start" | "track-end";
-}
-
-function Cap({ modifier }: CapProps) {
-  return <path {...progressBem({ element: "cap", modifier })} d="M36 18 38 20 36 22 34 20Z" />;
-}
 
 export interface CircularProgressProps extends Omit<ComponentPropsWithRef<"span">, "children"> {
   label: string;
@@ -63,25 +54,17 @@ export function CircularProgress({
         focusable="false"
       >
         {track && (
-          <g visibility={progress === max ? "hidden" : undefined}>
-            <path {...progressBem({ element: "track" })} d={ringPath} />
-            {progress !== 0 && (
-              <>
-                <Cap modifier="track-start" />
-                <Cap modifier="track-end" />
-              </>
-            )}
-          </g>
+          <path
+            {...progressBem({ element: "track" })}
+            d={ringPath}
+            visibility={progress === max ? "hidden" : undefined}
+          />
         )}
-        <g visibility={progress === 0 ? "hidden" : undefined}>
-          <path {...progressBem({ element: "indicator" })} d={ringPath} />
-          {progress !== max && (
-            <>
-              <Cap modifier="indicator-start" />
-              <Cap modifier="indicator-end" />
-            </>
-          )}
-        </g>
+        <path
+          {...progressBem({ element: "indicator" })}
+          d={ringPath}
+          visibility={progress === 0 ? "hidden" : undefined}
+        />
       </svg>
     </span>
   );

@@ -14,7 +14,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "MD3 Expressive loading for short, indeterminate waits (200ms–5s), distinct from circular progress. Seven official Material shapes morph on the default spatial spring, turn by a quarter turn, and rotate continuously. The contained variant uses primary-container/on-primary-container and proportional padding for beveled-corner clearance; the default uses primary. Size defaults to 48px; --loading-indicator-size scales the shape proportionally (MD3 recommends 24–240px). A named native progress element carries semantics. Reduced motion removes morphing and quarter turns, retaining only a slow rotation. The contained background preserves the project's beveled full-shape token.",
+          "MD3 Expressive loading for short, indeterminate waits (200ms–5s), distinct from circular progress. Seven official Material shapes morph on the default spatial spring, turn by a quarter turn, and rotate continuously. The contained variant uses primary-container/on-primary-container and proportional padding for corner clearance; the default uses primary. Size defaults to 48px; --loading-indicator-size scales the shape proportionally (MD3 recommends 24–240px). A named native progress element carries semantics. Reduced motion removes morphing and quarter turns, retaining only a slow rotation. The contained background uses the project's full-shape token with squircle corners where supported.",
       },
     },
   },

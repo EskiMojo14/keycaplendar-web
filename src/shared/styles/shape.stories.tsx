@@ -189,11 +189,6 @@ export const Tokens = meta.story({
       await expect(parseFloat(style.borderTopLeftRadius)).toBe(
         parseFloat(style.getPropertyValue(`--md-sys-shape-${token}`)),
       );
-      if (CSS.supports("corner-shape", "bevel")) {
-        await expect(["bevel", "superellipse(0)"]).toContain(
-          style.getPropertyValue("corner-shape"),
-        );
-      }
     }
   },
 });

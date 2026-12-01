@@ -270,12 +270,6 @@
     block-size: 24px;
     overflow: hidden;
     border-radius: var(--md-sys-shape-full);
-    corner-shape: round;
-
-    &:has(> .avatar) {
-      border-radius: 0;
-    }
-
     & > img {
       inline-size: 100%;
       block-size: 100%;

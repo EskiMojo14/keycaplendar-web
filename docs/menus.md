@@ -217,7 +217,7 @@ Vibrant focus rings use on-tertiary-container, rather than the common secondary
 focus token, to retain contrast against tertiary-container across all palettes.
 Vibrant state layers deliberately use on-surface instead of on-tertiary-container:
 the latter's focus overlay drops normal text below 4.5:1 in the medium light palette.
-Project fonts and beveled corners are retained rather than replacing them with
+Project fonts and squircle corners are retained rather than replacing them with
 Material's default font and rounded geometry.
 
 - [Official MD3 vertical-menu specifications](https://m3.material.io/components/menus/specs)

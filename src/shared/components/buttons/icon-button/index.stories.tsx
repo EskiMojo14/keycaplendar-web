@@ -45,7 +45,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          'Based on the [MD3 icon button specs](https://m3.material.io/components/icon-buttons/specs). Use icon={<MdSymbol>favorite</MdSymbol>} with aria-label="Favorite", or provide aria-labelledby. Defaults to filled, small, round, and default width. An independent native button with ripple feedback bounded by the current container shape, disabled handling, and spring transitions. Pointer ripples begin at the press location; keyboard ripples begin at the center. The icon is decorative; its ligature does not contribute to the accessible name. Tooltips are opt-in: pass tooltip for a styled hint or title for native hover text. A supplied tooltip suppresses the native title. The project-wide bevel remains in effect.',
+          'Based on the [MD3 icon button specs](https://m3.material.io/components/icon-buttons/specs). Use icon={<MdSymbol>favorite</MdSymbol>} with aria-label="Favorite", or provide aria-labelledby. Defaults to filled, small, round, and default width. An independent native button with ripple feedback bounded by the current container shape, disabled handling, and spring transitions. Pointer ripples begin at the press location; keyboard ripples begin at the center. The icon is decorative; its ligature does not contribute to the accessible name. Tooltips are opt-in: pass tooltip for a styled hint or title for native hover text. A supplied tooltip suppresses the native title. The project-wide squircle treatment remains in effect.',
       },
     },
     layout: "centered",

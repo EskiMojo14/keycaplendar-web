@@ -79,7 +79,7 @@ Plain hints use inverse-surface colors, body-small typography, a 24px minimum
 height, and 4px/8px padding. Rich hints use surface-container colors, body-medium
 text, title-small subheads, 12px/16px/8px top/side/bottom padding, and
 [level 2 elevation](elevation.md). Every
-font token includes its matching letter-spacing token. The project's bevel
+font token includes its matching letter-spacing token. The project's squircle
 styling is preserved. Entry uses the fast spatial and effects springs; exit
 only fades. Reduced motion disables tooltip transitions.
 

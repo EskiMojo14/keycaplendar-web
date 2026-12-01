@@ -66,7 +66,7 @@ each side for the overhang and state layer without widening the track.
 
 The transparent native range extends beyond both ends so the whole thumb
 remains draggable. A decorative handle draws the white thumb with the project's
-beveled corners, a state layer
+squircle corners, a state layer
 (hover 8%, focus 10%, pressed 10%) and an unbounded `useRipple` wave. Keyboard
 focus adds a 3px secondary outline to the thumb. Each slider keeps a 48px
 interaction area. Forced colors replace the halo with a system-colored thumb

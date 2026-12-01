@@ -70,7 +70,7 @@ shared pressed-state layer rather than adopting toggle-button colors.
 
 Reduced motion removes the introduced transitions; forced colors retain separate
 control borders and a highlighted open state. Labels can wrap in narrow layouts,
-with both segments keeping the same height. Existing project fonts and beveled
+with both segments keeping the same height. Existing project fonts and squircle
 corner rendering are retained as deliberate design-system adaptations.
 
 ## References

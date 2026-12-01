@@ -44,11 +44,11 @@ It doesn't create its own loading lifecycle or Suspense boundary.
 - The default size is 48px; `--loading-indicator-size` scales the indicator and
   its 38/48 active-shape proportion together. Contained indicators add padding
   of one sixth of their size (8px at 48px), scaling the shape into the remaining
-  space to clear the beveled corners without enlarging the container.
+  space to clear the corners without enlarging the container.
   MD3 recommends 24–240px.
 - Uncontained shapes use `primary`. Contained shapes use `on-primary-container`
   over `primary-container`. The container uses the project's full-shape token,
-  preserving beveled corners where supported instead of overriding the global
+  preserving squircle corners where supported instead of overriding the global
   shape policy to draw MD3's circular container.
 - Shapes follow MD3's sequence: soft burst, nine-sided cookie, pentagon, pill,
   sunny, four-sided cookie, oval, then back to soft burst. Matched rounded-polygon

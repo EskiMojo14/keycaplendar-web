@@ -92,7 +92,7 @@ export const WithMedia = meta.story({
       <Card {...args}>
         <Landscape />
         <h2>A little room to explore</h2>
-        <p>Media stays in source order and clips to the card's beveled corners.</p>
+        <p>Media stays in source order and clips to the card's squircle corners.</p>
         <footer>
           <Button color="filled" onClick={fn()}>
             Learn more

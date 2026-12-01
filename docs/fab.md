@@ -14,7 +14,7 @@ import { MdSymbol } from "#/shared/components/symbol";
 The default baseline size is 56px; `size="medium"` and `size="large"` use 80px
 and 96px containers. The default color is `primary-container`; secondary and
 tertiary containers and their solid colors are also available. FABs retain the
-project's beveled corners and use the shared icon button's ripple, optional
+project's squircle corners and use the shared icon button's ripple, optional
 tooltip, loading, disabled, ref, and native button behavior. They do not change
 size with density. This component does not position itself or provide an
 extended text-label variant. Use the [navigation rail FAB slot](navigation.md)
@@ -26,7 +26,7 @@ and [Kyra Labs FAB](https://m3e.kyralabs.dev/components/fab/).
 
 ## Custom shapes
 
-Pass a normalized `RoundedPolygon` in `shape` to replace the beveled surface.
+Pass a normalized `RoundedPolygon` in `shape` to replace the default surface.
 Optionally provide `pressedShape` to morph the surface on pointer or keyboard
 press and back on release:
 

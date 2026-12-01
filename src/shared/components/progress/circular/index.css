@@ -70,58 +70,13 @@
       )
       200;
     stroke-dashoffset: calc(
-      -1 * (var(--circular-progress-length) + 4) * var(--circular-progress-unit)
+      -1 * min(var(--circular-progress-length) + 4, 96) * var(--circular-progress-unit)
     );
-  }
-
-  &__cap {
-    display: none;
-    transform-origin: 20px 20px;
-    rotate: calc(var(--circular-progress-cap-position) * 3.6deg);
-
-    &--indicator-start {
-      --circular-progress-cap-position: 0;
-    }
-
-    &--indicator-end {
-      --circular-progress-cap-position: var(--circular-progress-length);
-    }
-
-    /* Collapse a nearly complete track to one cap instead of crossing two caps. */
-    &--track-start {
-      --circular-progress-cap-position: min(var(--circular-progress-length) + 4, 96);
-    }
-
-    &--track-end {
-      --circular-progress-cap-position: 96;
-    }
-
-    &--indicator-start,
-    &--indicator-end {
-      fill: currentColor;
-    }
-
-    &--track-start,
-    &--track-end {
-      fill: var(--md-sys-color-secondary-container);
-    }
   }
 }
 
 .circular-progress:has(progress[value="0"]) .circular-progress__track {
   stroke-dasharray: none;
-}
-
-@supports (corner-shape: bevel) {
-  .circular-progress {
-    &__visual {
-      stroke-linecap: butt;
-    }
-
-    &__cap {
-      display: inline;
-    }
-  }
 }
 
 @keyframes circular-progress-rotate {
@@ -162,13 +117,6 @@
 
     &__track {
       stroke: GrayText;
-    }
-
-    &__cap {
-      &--track-start,
-      &--track-end {
-        fill: GrayText;
-      }
     }
   }
 }

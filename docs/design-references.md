@@ -26,7 +26,7 @@ Document deliberate project adaptations in the affected component's documentatio
 Consult this alongside the official guidelines for web implementation details;
 it is an independent project, not the MD3 specification. Verify relevant behavior
 against MD3 and preserve our existing component APIs, tokens, accessibility,
-stylesheet-loading conventions, and beveled corners. Using it as a reference
+stylesheet-loading conventions, and squircle corners. Using it as a reference
 doesn't imply adopting its full stack or adding dependencies.
 
 Our [loading indicator](loading-indicator.md) already uses its standalone

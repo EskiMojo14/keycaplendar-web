@@ -15,7 +15,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "Flat MD3 circular progress with primary active strokes, a secondary-container track, and a gap. Omit value for indeterminate progress; otherwise value/max determines completion (max defaults to 1). Values clamp to the native progress range; invalid numbers throw. A named native progress element carries semantics; decorative SVG follows the project's beveled corners where supported and uses round ends elsewhere. Default size is 40px; set --circular-progress-size for other sizes. Reduced motion keeps a slow, fixed-length rotation and skips value transitions. Button loading centers a trackless indicator in the button's label color and icon-token size.",
+          "Flat MD3 circular progress with primary active strokes, a secondary-container track, and a gap. Omit value for indeterminate progress; otherwise value/max determines completion (max defaults to 1). Values clamp to the native progress range; invalid numbers throw. A named native progress element carries semantics; decorative SVG uses rounded stroke ends. Default size is 40px; set --circular-progress-size for other sizes. Reduced motion keeps a slow, fixed-length rotation and skips value transitions. Button loading centers a trackless indicator in the button's label color and icon-token size.",
       },
     },
   },

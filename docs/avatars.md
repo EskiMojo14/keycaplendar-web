@@ -16,10 +16,10 @@ The avatar exposes the full name as its image label in both states. If the name
 is already conveyed by surrounding content, pass `aria-hidden="true"` to avoid
 repeating it.
 
-Avatars have square surfaces with beveled corners and theme colors. Choose
+Avatars use the full corner-radius token, squircle corners and theme colors. Choose
 `size="extra-small"` (20px) for extra-small icon buttons, `size="small"`
 (24px) for input chips and small icon buttons, or `size="medium"` (40px,
-the default) for lists. The corner radius scales with the avatar size. The
+the default) for lists. The browser clamps the full radius to the avatar size. The
 initial uses label-medium, label-large, or title-medium typography respectively,
 with matching letter spacing. Set `--avatar-size` to override the dimensions
 when needed; the typography still follows the selected variant. Icon

@@ -58,5 +58,5 @@ or uncontrolled (`defaultChecked`).
   they keep `on-primary-container`.
 - The 52×32px size is fixed. Switches do not scale with
   [density](density.md), matching MD3.
-- The project-wide bevel applies to the track, handle and state layer, so the
-  handle renders as a diamond rather than a circle.
+- The project-wide squircle treatment applies to the track, handle and state
+  layer where supported.

@@ -42,8 +42,8 @@ prefer one indicator for their overall progress.
   least 40px width and 4px padding at each end. At very low measured values, the
   active indicator retains a 4px dot rather than disappearing below a pixel.
 - Linear indicators mirror with RTL; circular indicators remain clockwise.
-- The project-wide bevel is preserved, including circular stroke caps where
-  `corner-shape` is supported. Other browsers retain rounded circular caps.
+- Linear surfaces use the project-wide squircle corners where supported;
+  circular progress uses rounded SVG stroke caps.
 - Measured value changes use the default effects spring without overshooting.
   Continuous indeterminate loops retain the upstream MD3 cycle timings and
   linear/legacy easing: a perpetual loop has no spring settling endpoint.

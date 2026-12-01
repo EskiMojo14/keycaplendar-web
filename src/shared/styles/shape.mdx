@@ -6,8 +6,7 @@ import * as ShapeStories from "./shape.stories";
 # Shape
 
 Choose a corner token consistently for a component, not a new literal radius at
-each call site. This summary follows [Material 3's corner radius scale](https://m3.material.io/styles/shape/corner-radius-scale),
-including its cut-corner customization guidance. Reviewed November 2026.
+each call site. This summary follows [Material 3's corner radius scale](https://m3.material.io/styles/shape/corner-radius-scale).
 
 ## Corner scale
 
@@ -61,25 +60,24 @@ top-left, top-right, bottom-right, bottom-left:
 }
 ```
 
-## This project uses cut corners
+## This project uses squircle corners
 
-The shared stylesheet sets **`corner-shape: bevel`**. Material permits changing
-the shape family from rounded to cut, so this is an intentional customization,
-not a broken radius token. The radius still controls the extent of the cut.
+The shared stylesheet sets **`corner-shape: squircle`**. The radius token still
+controls the extent of each corner; `full` produces a squircle-like shape rather
+than a conventional circle or pill. In browsers without `corner-shape` support,
+the declaration is ignored and the same `border-radius` provides rounded corners
+as a progressive fallback.
 
-Do not override the story to `round`. In supporting browsers, `full` with bevel is
-a fully cut shape, **not** Material's default rounded pill or circle. In browsers
-without `corner-shape` support, the declaration is ignored and the same
-`border-radius` provides rounded corners as a progressive fallback.
+Ripple waves stay round; under reduced motion, their static state layer follows
+the container instead.
 
-Large cut corners consume more space than rounded corners of the same size.
-Add adequate padding and keep text or images out of the cut areas. Avoid large/full
-corners on information-dense cards. The visual token samples below are deliberately empty.
+Keep content clear of the corners and visually check components with large
+radii. The visual token samples below are deliberately empty.
 
 For nested rounded objects, Material's optical-roundness rule is
 **inner radius = outer radius - padding** (for example, 48 - 14 = 34).
-Do not blindly give both objects the same radius. Beveled nesting also needs visual
-inspection; the rounded formula is not a guarantee for cut-corner geometry.
+Do not blindly give both objects the same radius. Squircle nesting also needs
+visual inspection; the rounded formula does not guarantee matching curves.
 
 ## Scale
 
@@ -184,5 +182,5 @@ preferences and provide a stable alternative.
 
 ### Source
 
-- [Material 3: corner scale, symmetry, customization, cut corners, and optical roundness](https://m3.material.io/styles/shape/corner-radius-scale)
+- [Material 3: corner scale, symmetry, customization, and optical roundness](https://m3.material.io/styles/shape/corner-radius-scale)
 - [Kyra Labs: Material shape geometry](https://github.com/kyra-labs/m3exp-web/tree/main/packages/m3e-shapes)

@@ -159,7 +159,7 @@ Keep at most one available destination current.
 - Vertical navigation items: 24px icons, 56×32px indicators, label-medium text
   with its matching letter spacing, and secondary-container/on-secondary-container
   active colors. Current labels use secondary; inactive labels use
-  on-surface-variant. The project keeps beveled corners.
+  on-surface-variant. The project uses squircle corners.
 - Horizontal tablet items: 40px minimum indicators, 4px icon/label spacing,
   16px leading and 20px trailing padding, matching the design reference.
   Their 48px minimum link height plus bar padding gives 12px above and below

@@ -112,8 +112,8 @@ Flat outlines use `outline-variant`, selected containers use
 Elevation, focus, disabled colors and state layers follow the
 [MD3 chip specification](https://m3.material.io/components/chips/specs).
 Shadows use the shared [elevation tokens](elevation.md).
-The project's global bevel treatment remains intact. Image avatars are clipped
-to a circle; the shared [Avatar](avatars.md) keeps its beveled square shape.
+The project's global squircle treatment applies to chip surfaces and image
+avatars, including the shared [Avatar](avatars.md).
 State transitions use the existing effects spring tokens and reduced-motion
 behavior. Ripples and explicit tooltips reuse the shared implementations.
 

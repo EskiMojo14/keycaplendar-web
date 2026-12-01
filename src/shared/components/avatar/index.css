@@ -7,7 +7,7 @@
   inline-size: var(--avatar-size, var(--avatar-container-size));
   block-size: var(--avatar-size, var(--avatar-container-size));
   overflow: hidden;
-  border-radius: calc(var(--avatar-size, var(--avatar-container-size)) / 5);
+  border-radius: var(--md-sys-shape-full);
   background: var(--avatar-background, var(--md-sys-color-tertiary-container));
   color: var(--avatar-foreground, var(--md-sys-color-on-tertiary-container));
   font: var(--md-sys-typescale-title-medium);

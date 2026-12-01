@@ -211,7 +211,7 @@ with command menus, without sharing their interaction or grouping APIs.
 State layers use on-surface to preserve text contrast across both schemes;
 selected focus rings use the selected foreground so medium/high contrast
 palettes keep a discernible ring.
-Project fonts, beveled corner treatment and the outlined field's existing shape are retained.
+Project fonts, squircle corner treatment and the outlined field's existing shape are retained.
 
 ## Migration from letter-jump navigation
 

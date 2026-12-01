@@ -51,7 +51,7 @@ outer corners of the first and last controls in square groups.
 
 Shapes and width redistribution use the fast spatial spring. Color, font, and
 matching letter-spacing transitions remain owned by the existing buttons.
-Reduced-motion tokens make spatial changes immediate. Existing bevel styling
+Reduced-motion tokens make spatial changes immediate. Existing squircle styling
 is preserved.
 
 Groups remain on one line. For compact layouts, choose smaller sizes or place

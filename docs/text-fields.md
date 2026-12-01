@@ -130,7 +130,7 @@ and 16px icon-to-text spacing.
 
 Focus wins over hover; error wins over normal focus; disabled wins over error.
 The 2px focus width follows MD3's generated/Compose tokens rather than Material
-Web's web-specific 3px override. Project fonts and beveled corners are retained.
+Web's web-specific 3px override. Project fonts and squircle corners are retained.
 Reduced motion removes label/outline transitions. Forced colors provide a
 separate Highlight keyboard outline and GrayText disabled styling.
 
