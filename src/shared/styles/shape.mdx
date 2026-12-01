@@ -85,6 +85,104 @@ inspection; the rounded formula is not a guarantee for cut-corner geometry.
 
 <Canvas of={ShapeStories.Tokens} />
 
+## Expressive Material shapes
+
+The corner tokens above shape rectangular surfaces. For expressive outlines such
+as `Cookie4Sided` or `Flower`, use the existing `@kyralabs/m3e-shapes` package
+instead. Its `materialShapeNames` export lists the available presets:
+
+<Canvas of={ShapeStories.MaterialShapes} />
+
+`materialShape` returns a normalized polygon; `polygonToPath` and
+`toSvgPathData` turn it into an SVG path. The coordinates fit a `0 0 1 1`
+viewBox, so the shape can scale without regenerating the path.
+
+### Clip an image and draw an outline
+
+For an album cover, use the same path for an SVG clip and an outline. Drawing
+the outline separately matters: a CSS border would follow the rectangular box,
+not the Material shape.
+
+<Canvas of={ShapeStories.ImageOutline} />
+
+```tsx
+import { materialShape, polygonToPath, toSvgPathData } from "@kyralabs/m3e-shapes";
+import { useId } from "react";
+
+const coverPath = toSvgPathData(polygonToPath(materialShape("Cookie4Sided")));
+
+function AlbumCover() {
+  const clipId = useId();
+
+  return (
+    <svg
+      className="album-cover"
+      viewBox="-0.02 -0.02 1.04 1.04"
+      role="img"
+      aria-label="Example album cover"
+    >
+      <defs>
+        <clipPath id={clipId}>
+          <path d={coverPath} />
+        </clipPath>
+      </defs>
+      <image
+        href="/eskimojo.jpeg"
+        width="1"
+        height="1"
+        preserveAspectRatio="xMidYMid slice"
+        clipPath={`url(#${clipId})`}
+      />
+      <path d={coverPath} fill="none" stroke="currentColor" strokeWidth="0.02" />
+    </svg>
+  );
+}
+```
+
+```css
+.album-cover {
+  display: block;
+  width: min(16rem, 100%);
+  color: var(--md-sys-color-outline);
+}
+```
+
+The extra space in the viewBox keeps the centered stroke visible at the edges.
+`useId` prevents clip IDs from colliding when multiple covers appear on a page;
+replace the example image and accessible label with the actual cover and its
+description. The SVG image uses `slice` to fill the square without distortion,
+so it may crop non-square artwork. Omit the label and hide the SVG from
+assistive technology if the artwork is decorative or already described nearby.
+
+To clip an HTML element instead, define a `<clipPath>` with
+`clipPathUnits="objectBoundingBox"` and the same normalized path, then apply
+`clip-path: url(#your-unique-id)` to the element. Keep essential content and
+focus indicators away from the clipped edges. A separate SVG outline must use
+the same geometry and dimensions as the clipped element.
+
+### Morph between shapes
+
+Move the slider to interpolate from `Cookie4Sided` to `Flower`. The image clip
+and outline both use the same interpolated path, so they stay aligned.
+
+<Canvas of={ShapeStories.Morphing} />
+
+```tsx
+import { Morph, materialShape, morphToPath, toSvgPathData } from "@kyralabs/m3e-shapes";
+
+const morph = new Morph(materialShape("Cookie4Sided"), materialShape("Flower"));
+
+// progress ranges from 0 (Cookie4Sided) to 1 (Flower).
+const path = toSvgPathData(morphToPath(morph, progress));
+```
+
+Create the `Morph` once for a given pair: it matches the shapes' curves before
+interpolating them. Update the path as progress changes, and use it in both the
+clip and outline shown above. The slider drives this example directly rather
+than playing automatically. For timed animation, respect reduced-motion
+preferences and provide a stable alternative.
+
 ### Source
 
 - [Material 3: corner scale, symmetry, customization, cut corners, and optical roundness](https://m3.material.io/styles/shape/corner-radius-scale)
+- [Kyra Labs: Material shape geometry](https://github.com/kyra-labs/m3exp-web/tree/main/packages/m3e-shapes)

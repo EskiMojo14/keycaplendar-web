@@ -18,6 +18,8 @@ verified project decisions.
 - [Snackbars](snackbars.md): Queued app feedback, actions, timing, and MD3 styling.
 - [Design references](design-references.md): Official MD3 guidelines and Kyra
   Labs M3 Expressive Web implementation references.
+- [Shape foundations](../src/shared/styles/shape.mdx): Corner tokens, Material
+  shape presets, image clipping, outlines, and morphing in Storybook.
 - [Image palettes](image-palettes.md): Extract and store a keyset's seed color,
   then generate light/dark style variables for the selected contrast or serve
   them as a cacheable `/palettes/v1/<hex>.css` stylesheet.

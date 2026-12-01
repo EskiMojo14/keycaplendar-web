@@ -28,7 +28,7 @@ const meta = preview.meta({
 export const Initial = meta.story({});
 
 export const Image = meta.story({
-  args: { src: "/logo192.png" },
+  args: { src: "/eskimojo.jpeg" },
 });
 
 export const FailedImage = meta.story({
