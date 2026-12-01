@@ -406,6 +406,10 @@ export function PreferencesAction() {
         color="standard"
         aria-label={copy.title}
         aria-haspopup="dialog"
+        {...preferencesBem({
+          element: "action",
+          modifiers: { open },
+        })}
         icon={<MdSymbol>settings</MdSymbol>}
         onClick={() => setOpen(true)}
       />

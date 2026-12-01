@@ -1,4 +1,31 @@
 .preferences-dialog {
+  &__action {
+    > .icon-button__icon {
+      rotate: 0deg;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      > .icon-button__icon {
+        transition: rotate var(--md-sys-motion-spring-fast-spatial-duration)
+          var(--md-sys-motion-spring-fast-spatial);
+      }
+
+      &--open > .icon-button__icon {
+        rotate: 90deg;
+      }
+
+      @media (hover: hover) {
+        &:hover > .icon-button__icon {
+          rotate: 90deg;
+        }
+      }
+
+      &:focus-visible > .icon-button__icon {
+        rotate: 90deg;
+      }
+    }
+  }
+
   &__tabs {
     max-block-size: inherit;
 
