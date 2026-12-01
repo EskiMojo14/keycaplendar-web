@@ -456,7 +456,7 @@
       border-radius: 50%;
       background: currentColor;
       content: "";
-      /* Node centers of Material Symbols Sharp timeline at optical size 24. */
+      /* Node centers of Material Symbols Rounded timeline at optical size 24. */
       offset-path: path("M3 16 L10 9 L15 14 L21 8");
       offset-distance: calc(clamp(0, var(--tabs-selection-progress), 1) * 100%);
       opacity: clamp(0, sin(var(--tabs-selection-progress) * 180deg) * 4, 1);
@@ -474,7 +474,7 @@
     }
 
     /*
-     * Material Symbols Sharp all_inclusive at optical size 24: loops of radius 4.5px
+     * Material Symbols Rounded all_inclusive at optical size 24: loops of radius 4.5px
      * centered at 5.5px and 18.5px. The trip starts and ends on the broken strand,
      * which stops 3.02px from the crossing, so the dot is clipped there to pass
      * behind the continuous strand without filling its clearance.

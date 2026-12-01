@@ -30,7 +30,7 @@ export function MySetsNavigationIcon({ className, ...props }: MySetsNavigationIc
 export type BarChartNavigationIconProps = ComponentPropsWithRef<"svg">;
 
 /**
- * Material Symbols Sharp `bar_chart` (identical filled and outlined, weight 400,
+ * Material Symbols Rounded `bar_chart` (identical filled and outlined, weight 400,
  * grade 0, optical size 24), split into bars so they can bounce when the
  * destination becomes current.
  */
@@ -51,6 +51,7 @@ export function BarChartNavigationIcon({ className, ...props }: BarChartNavigati
         y="-600"
         width="160"
         height="440"
+        rx="40"
       />
       <rect
         {...iconBem({ element: "bar", modifier: "middle" })}
@@ -58,6 +59,7 @@ export function BarChartNavigationIcon({ className, ...props }: BarChartNavigati
         y="-800"
         width="160"
         height="640"
+        rx="40"
       />
       <rect
         {...iconBem({ element: "bar", modifier: "end" })}
@@ -65,6 +67,7 @@ export function BarChartNavigationIcon({ className, ...props }: BarChartNavigati
         y="-440"
         width="160"
         height="280"
+        rx="40"
       />
     </svg>
   );

@@ -2,7 +2,7 @@ import type { ComponentPropsWithRef } from "react";
 import BEMHelper from "react-bem-helper";
 
 export const symbolsUrl =
-  "https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200";
+  "https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200";
 
 const symbolBem = BEMHelper("md-symbol");
 
@@ -40,7 +40,7 @@ export function MdSymbol({
   return (
     <span
       {...props}
-      {...symbolBem({ extra: ["material-symbols-sharp", className ?? ""] })}
+      {...symbolBem({ extra: ["material-symbols-rounded", className ?? ""] })}
       aria-hidden={!labelled}
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledBy}

@@ -133,12 +133,12 @@ automatically for the current page when their `fill` prop is not overridden.
 `#/shared/components/navigation-rail/icons` provides `ExploreNavigationIcon`
 (the `explore` symbol, whose compass swings and returns) and
 `MySetsNavigationIcon` (the `bookmark` symbol, which stretches down and
-returns) and `BarChartNavigationIcon` (an SVG copy of Sharp `bar_chart` whose
-bars bounce) for destinations that animate when they become current. The chart
-SVG matches the symbol's standard grade in light themes and narrows slightly
-for the automatic grade of -25 in dark themes. Icons can drive their own motion
-from the inherited `--navigation-rail-selection` number, which transitions
-from 0 to 1 with the slow spatial spring only when a link becomes current. It
+returns) and `BarChartNavigationIcon` (an SVG approximation of Rounded
+`bar_chart` whose bars bounce) for destinations that animate when they become
+current. The chart SVG approximates the symbol's standard grade in light themes
+and narrows slightly for the automatic grade of -25 in dark themes. Icons can
+drive their own motion from the inherited `--navigation-rail-selection` number,
+which transitions from 0 to 1 with the slow spatial spring only when a link becomes current. It
 does not animate on initial render or deselection, so motion must return to
 rest at both 0 and 1. Reduced motion skips straight to 1.
 
