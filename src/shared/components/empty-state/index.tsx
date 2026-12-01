@@ -8,6 +8,8 @@ export type EmptyStateBackdropColor =
   | "primary"
   | "secondary"
   | "tertiary"
+  | "error"
+  | "error-container"
   | `${"primary" | "secondary" | "tertiary"}-${"container" | "fixed" | "fixed-dim"}`;
 
 export interface EmptyStateProps extends Omit<ComponentPropsWithRef<"div">, "children" | "title"> {

@@ -38,8 +38,9 @@ Pass a Material polygon as `backdrop` to place a decorative shape behind the
 icon. It is twice the icon size, with a 12px gap before the title. `backdropColor`
 defaults to `secondary-container` and accepts primary, secondary, or tertiary
 colors, including their `-container`, `-fixed`, and `-fixed-dim` variants. The
-icon uses the matching on-color token. In forced-colors mode the shape is hidden
-so the icon remains clear. For example:
+`error` and `error-container` colors are also available. The icon uses the
+matching on-color token. In forced-colors mode the shape is hidden so the icon
+remains clear. For example:
 
 ```tsx
 import { materialShape } from "@kyralabs/m3e-shapes";
