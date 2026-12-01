@@ -10,7 +10,7 @@ import { CircularProgress } from "#/shared/components/progress";
 import { useRipple } from "#/shared/components/ripple";
 import { withTooltip } from "#/shared/components/tooltip";
 import type { TooltipProps } from "#/shared/components/tooltip";
-import { triggerHaptic } from "#/shared/lib/feedback/haptics";
+import { useHapticFeedback } from "#/shared/lib/feedback/haptics";
 import { useSoundEffect } from "#/shared/lib/feedback/sounds";
 
 import { useCustomShape } from "./custom-shape";
@@ -105,6 +105,7 @@ function IconButtonBase({
 }: IconButtonBaseProps) {
   const { size, groupPressed } = useButtonGroupItem(sizeProp, buttonProps.id);
   const playSoundEffect = useSoundEffect();
+  const triggerHaptic = useHapticFeedback();
   const ariaDisabledState = ariaDisabled === true || ariaDisabled === "true";
   const customShape = getCustomShape(shape, pressedShape, selectedShape);
   const shaped = useCustomShape<HTMLButtonElement>(

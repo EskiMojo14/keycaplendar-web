@@ -6,7 +6,7 @@ import BEMHelper from "react-bem-helper";
 import { MdSymbol } from "#/shared/components/symbol";
 import { withTooltip } from "#/shared/components/tooltip";
 import type { TooltipProps } from "#/shared/components/tooltip";
-import { triggerHaptic } from "#/shared/lib/feedback/haptics";
+import { useHapticFeedback, type TriggerHaptic } from "#/shared/lib/feedback/haptics";
 import { useSoundEffect, type PlaySoundEffect } from "#/shared/lib/feedback/sounds";
 import { isLinkNavigationClick } from "#/shared/lib/links";
 
@@ -49,6 +49,7 @@ function FilterChipLink({ icon, ...props }: ExternalLinkFilterChipOptions) {
 function playNavigationFeedback(
   event: MouseEvent<HTMLAnchorElement>,
   playSoundEffect: PlaySoundEffect,
+  triggerHaptic: TriggerHaptic,
 ) {
   if (event.defaultPrevented || !isLinkNavigationClick(event)) return;
   triggerHaptic("selection");
@@ -57,9 +58,10 @@ function playNavigationFeedback(
 
 function ExternalLinkFilterChipBase({ onClick, ...props }: ExternalLinkFilterChipOptions) {
   const playSoundEffect = useSoundEffect();
+  const triggerHaptic = useHapticFeedback();
   const handleClick: ExternalLinkFilterChipOptions["onClick"] = (event) => {
     onClick?.(event);
-    playNavigationFeedback(event, playSoundEffect);
+    playNavigationFeedback(event, playSoundEffect, triggerHaptic);
   };
   return <FilterChipLink {...props} onClick={handleClick} />;
 }
@@ -91,9 +93,10 @@ type InternalLinkFilterChipComponent = <
 
 export const InternalLinkFilterChip: InternalLinkFilterChipComponent = (props) => {
   const playSoundEffect = useSoundEffect();
+  const triggerHaptic = useHapticFeedback();
   const handleClick: ExternalLinkFilterChipOptions["onClick"] = (event) => {
     props.onClick?.(event);
-    playNavigationFeedback(event, playSoundEffect);
+    playNavigationFeedback(event, playSoundEffect, triggerHaptic);
   };
   return <RouterLinkFilterChip {...props} onClick={handleClick} />;
 };

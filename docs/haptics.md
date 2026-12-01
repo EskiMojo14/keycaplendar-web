@@ -7,8 +7,11 @@ native switch, which produces the system haptic.
 
 ## Shared instance
 
-Trigger haptics with `triggerHaptic` from
-[`src/shared/lib/feedback/haptics.ts`](../src/shared/lib/feedback/haptics.ts). For links, check
+Call the function returned by `useHapticFeedback` from
+[`src/shared/lib/feedback/haptics.ts`](../src/shared/lib/feedback/haptics.ts).
+It does nothing while the user's haptics preference is off. `triggerHaptic`
+ignores the preference and is reserved for confirming that haptics were turned
+back on. For links, check
 `isLinkNavigationClick` from [`src/shared/lib/links.ts`](../src/shared/lib/links.ts)
 first. Do not use the
 library's `useWebHaptics` hook or create another `WebHaptics`: every instance
@@ -17,6 +20,10 @@ appends its own hidden switch to `document.body`.
 Trigger from the user's event handler. The iOS fallback only works while the
 browser still treats the call as part of a user gesture, so do not trigger
 after awaiting asynchronous work.
+
+The General preferences tab has a separate Haptic feedback switch, on by
+default. Turning it off does not vibrate; turning it on confirms the change.
+Storybook's Haptics toolbar control injects `HapticsContext` and defaults to on.
 
 ## Where haptics apply
 

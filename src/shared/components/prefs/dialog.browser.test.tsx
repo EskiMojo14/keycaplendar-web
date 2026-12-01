@@ -12,6 +12,7 @@ import type {
 import {
   ContrastContext,
   DensityContext,
+  HapticsContext,
   SeedColorContext,
   SoundContext,
   ThemeContext,
@@ -25,6 +26,7 @@ function PreferencesHarness({ onSeedSave }: { onSeedSave?: (hex: string | null) 
   const [density, setDensity] = useState<DensityPreference>("medium");
   const [seedColor, setSeed] = useState<string | null>(null);
   const [sound, setSound] = useState(true);
+  const [haptics, setHaptics] = useState(true);
   const setSeedColor = (hex: string | null) => {
     setSeed(hex);
     onSeedSave?.(hex);
@@ -37,7 +39,9 @@ function PreferencesHarness({ onSeedSave }: { onSeedSave?: (hex: string | null) 
           <DensityContext value={{ density, setDensity }}>
             <SeedColorContext value={{ seedColor, setSeedColor }}>
               <SoundContext value={{ sound, setSound }}>
-                <PreferencesAction />
+                <HapticsContext value={{ haptics, setHaptics }}>
+                  <PreferencesAction />
+                </HapticsContext>
               </SoundContext>
             </SeedColorContext>
           </DensityContext>
@@ -116,6 +120,40 @@ describe("Preferences dialog", () => {
     await sound.click();
     await expect.element(sound).toBeChecked();
     await expect.poll(() => start.mock.calls.length).toBe(2);
+  });
+
+  it("disables haptics without vibrating and restores them independently of sound", async () => {
+    using trigger = vi.spyOn(WebHaptics.prototype, "trigger").mockResolvedValue();
+    await page.render(<PreferencesHarness />);
+    await page.getByRole("button", { name: "Preferences" }).click();
+    const dialog = page.getByRole("dialog", { name: "Preferences" });
+    const haptics = dialog.getByRole("switch", { name: "Haptic feedback" });
+    const sound = dialog.getByRole("switch", { name: "Sound" });
+    await expect.element(haptics).toBeChecked();
+
+    await haptics.click();
+    await expect.element(haptics).not.toBeChecked();
+    expect(trigger).not.toHaveBeenCalled();
+    await dialog
+      .getByRole("group", { name: "Theme" })
+      .getByRole("button", { name: "Dark" })
+      .click();
+    expect(trigger).not.toHaveBeenCalled();
+    await expect.element(sound).toBeChecked();
+    await sound.click();
+    await expect.element(sound).not.toBeChecked();
+    await dialog.getByRole("tab", { name: "Seed color" }).click();
+    await dialog.getByRole("tab", { name: "General" }).click();
+    expect(trigger).not.toHaveBeenCalled();
+
+    await haptics.click();
+    await expect.element(haptics).toBeChecked();
+    expect(trigger).toHaveBeenCalledExactlyOnceWith("selection");
+    await dialog
+      .getByRole("group", { name: "Theme" })
+      .getByRole("button", { name: "Light" })
+      .click();
+    expect(trigger).toHaveBeenCalledTimes(2);
   });
 
   it("saves the settled seed, retains it on reopen, and restores the default", async () => {

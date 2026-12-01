@@ -28,6 +28,8 @@ or uncontrolled (`defaultChecked`).
   shows an icon only in the state that has one. The unselected handle grows
   from 16px to 24px when it has an icon; the selected handle is always 24px. Icons are decorative; the switch's name and checked state
   carry the meaning.
+- `hapticFeedback={false}` suppresses the switch's own haptic feedback, for
+  controls such as the haptics preference that manage confirmation themselves.
 
 ## Interaction
 
@@ -35,7 +37,7 @@ or uncontrolled (`defaultChecked`).
   anywhere in the 48px hit target and Space on the focused input both
   register. Disabled switches show no ripple.
 - Every change triggers the `selection` [haptic](haptics.md) and the
-  `toggleOn` or `toggleOff` [sound](sounds.md).
+  `toggleOn` or `toggleOff` [sound](sounds.md), subject to their preferences.
 - Pressing grows the handle to 28px. Handle travel and resizing use the shared
   spring tokens, which already honor reduced motion. In right-to-left
   documents the handle moves in the opposite direction.

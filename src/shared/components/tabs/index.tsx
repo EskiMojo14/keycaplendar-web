@@ -29,7 +29,7 @@ import { flushSync } from "react-dom";
 
 import { LoadingPlaceholder } from "#/shared/components/loading-indicator";
 import { useRipple } from "#/shared/components/ripple";
-import { triggerHaptic } from "#/shared/lib/feedback/haptics";
+import { useHapticFeedback, type TriggerHaptic } from "#/shared/lib/feedback/haptics";
 import { useSoundEffect, type PlaySoundEffect } from "#/shared/lib/feedback/sounds";
 import { isLinkNavigationClick } from "#/shared/lib/links";
 import { mergeRefs } from "#/shared/lib/merge-refs";
@@ -170,6 +170,7 @@ function ExternalLinkTabBase({
 function playNavigationFeedback(
   event: Parameters<NonNullable<ExternalLinkTabProps["onClick"]>>[0],
   playSoundEffect: PlaySoundEffect,
+  triggerHaptic: TriggerHaptic,
 ) {
   if (event.defaultPrevented || !isLinkNavigationClick(event)) return;
   triggerHaptic("selection");
@@ -178,9 +179,10 @@ function playNavigationFeedback(
 
 export function ExternalLinkTab(props: ExternalLinkTabProps) {
   const playSoundEffect = useSoundEffect();
+  const triggerHaptic = useHapticFeedback();
   const handleClick: ExternalLinkTabProps["onClick"] = (event) => {
     props.onClick?.(event);
-    playNavigationFeedback(event, playSoundEffect);
+    playNavigationFeedback(event, playSoundEffect, triggerHaptic);
   };
   return <ExternalLinkTabBase {...props} onClick={handleClick} />;
 }
@@ -205,9 +207,10 @@ function InternalLinkTabImplementation<
   const TMaskTo extends string = "",
 >(props: LinkComponentProps<typeof ExternalLinkTabBase, TRouter, TFrom, TTo, TMaskFrom, TMaskTo>) {
   const playSoundEffect = useSoundEffect();
+  const triggerHaptic = useHapticFeedback();
   const handleClick: ExternalLinkTabProps["onClick"] = (event) => {
     props.onClick?.(event);
-    playNavigationFeedback(event, playSoundEffect);
+    playNavigationFeedback(event, playSoundEffect, triggerHaptic);
   };
   const link = <RouterLinkTab {...props} />;
   return cloneElement(link, { onClick: handleClick });
@@ -248,6 +251,7 @@ export function Tabs({
 }: TabsProps) {
   const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);
   const playSoundEffect = useSoundEffect();
+  const triggerHaptic = useHapticFeedback();
   const value = controlledValue ?? uncontrolledValue;
   const id = useId().replaceAll(":", "");
   const context: TabsContextValue = {

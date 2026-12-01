@@ -51,3 +51,7 @@ export const sound = {
   creditPrefix: "Sounds by Google, licensed under ",
   license: "CC BY 4.0",
 } as const;
+
+export const haptics = {
+  label: "Haptic feedback",
+} as const;

@@ -52,6 +52,7 @@ import {
   SeedColorProvider,
   SeedColorPreviewProvider,
   SoundProvider,
+  HapticsProvider,
 } from "#/shared/components/prefs/provider";
 import { SnackbarHost } from "#/shared/components/snackbar";
 import { symbolsUrl, MdSymbol } from "#/shared/components/symbol/index.tsx";
@@ -62,6 +63,7 @@ import {
   densityPreference,
   seedColorPreference,
   soundPreference,
+  hapticsPreference,
 } from "#/shared/constants/preferences";
 import { getCurrentAccount } from "#/shared/lib/auth";
 import { getAccount } from "#/shared/lib/auth/account";
@@ -75,6 +77,7 @@ import {
   getDensityPreference,
   getSeedColorPreference,
   getSoundPreference,
+  getHapticsPreference,
 } from "#/shared/lib/preferences";
 import { showSnackbar } from "#/shared/lib/snackbar";
 import type { AppStore } from "#/shared/store";
@@ -126,6 +129,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
       density: getDensityPreference(),
       seedColor: getSeedColorPreference(),
       sound: getSoundPreference(),
+      haptics: getHapticsPreference(),
     }),
   head: ({ loaderData }) => {
     const metadata = pageMetadata({ description: copy.pageDescription });
@@ -549,7 +553,9 @@ function RootDocument({ children }: { children: ReactNode }) {
           <DensityProvider value={preferences?.density ?? densityPreference.defaultValue}>
             <SeedColorProvider value={preferences?.seedColor ?? seedColorPreference.defaultValue}>
               <SoundProvider value={preferences?.sound ?? soundPreference.defaultValue}>
-                <PreferenceDocument>{children}</PreferenceDocument>
+                <HapticsProvider value={preferences?.haptics ?? hapticsPreference.defaultValue}>
+                  <PreferenceDocument>{children}</PreferenceDocument>
+                </HapticsProvider>
               </SoundProvider>
             </SeedColorProvider>
           </DensityProvider>

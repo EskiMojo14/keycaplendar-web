@@ -40,3 +40,10 @@ export const soundPreference = {
   cookieSchema: v.pipe(v.string(), v.parseBoolean()),
   defaultValue: true,
 } as const;
+
+export const hapticsPreference = {
+  name: "haptics",
+  schema: v.boolean(),
+  cookieSchema: v.pipe(v.string(), v.parseBoolean()),
+  defaultValue: true,
+} as const;

@@ -18,7 +18,7 @@ import BEMHelper from "react-bem-helper";
 
 import { Fab, type FabProps } from "#/shared/components/buttons/fab";
 import { useRipple } from "#/shared/components/ripple";
-import { triggerHaptic } from "#/shared/lib/feedback/haptics";
+import { useHapticFeedback, type TriggerHaptic } from "#/shared/lib/feedback/haptics";
 import { useSoundEffect, type PlaySoundEffect } from "#/shared/lib/feedback/sounds";
 import { isLinkNavigationClick } from "#/shared/lib/links";
 import { mergeRefs } from "#/shared/lib/merge-refs";
@@ -286,6 +286,7 @@ function ExternalLinkNavigationItemBase({
 function playNavigationFeedback(
   event: MouseEvent<HTMLAnchorElement>,
   playSoundEffect: PlaySoundEffect,
+  triggerHaptic: TriggerHaptic,
 ) {
   if (event.defaultPrevented || !isLinkNavigationClick(event)) return;
   triggerHaptic("selection");
@@ -294,10 +295,11 @@ function playNavigationFeedback(
 
 export function ExternalLinkNavigationItem(props: ExternalLinkNavigationItemProps) {
   const playSoundEffect = useSoundEffect();
+  const triggerHaptic = useHapticFeedback();
   const onClick = props.onClick;
   const handleClick: MouseEventHandler<HTMLAnchorElement> = (event) => {
     onClick?.(event);
-    playNavigationFeedback(event, playSoundEffect);
+    playNavigationFeedback(event, playSoundEffect, triggerHaptic);
   };
   return <ExternalLinkNavigationItemBase {...props} onClick={handleClick} />;
 }
@@ -338,10 +340,11 @@ function InternalLinkNavigationItemImplementation<
   >,
 ) {
   const playSoundEffect = useSoundEffect();
+  const triggerHaptic = useHapticFeedback();
   const onClick = props.onClick;
   const handleClick: MouseEventHandler<HTMLAnchorElement> = (event) => {
     onClick?.(event);
-    playNavigationFeedback(event, playSoundEffect);
+    playNavigationFeedback(event, playSoundEffect, triggerHaptic);
   };
   const link = <RouterLinkNavigationItem {...props} />;
   return cloneElement(link, { onClick: handleClick });

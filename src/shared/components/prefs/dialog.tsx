@@ -18,6 +18,7 @@ import {
   seedColorPickerFallback,
   themePreference,
 } from "#/shared/constants/preferences";
+import { triggerHaptic } from "#/shared/lib/feedback/haptics";
 import { playSound } from "#/shared/lib/feedback/sounds";
 import { durationInMilliseconds } from "#/shared/styles/motion/time";
 
@@ -27,6 +28,7 @@ import {
   useSeedColor,
   useSeedColorPreview,
   useSound,
+  useHaptics,
   useTheme,
 } from "./context";
 import * as copy from "./copy";
@@ -138,6 +140,34 @@ function SoundSetting() {
         }}
         selectedIcon={<MdSymbol>volume_up</MdSymbol>}
         unselectedIcon={<MdSymbol>volume_off</MdSymbol>}
+      />
+    </div>
+  );
+}
+
+function HapticsSetting() {
+  const { haptics, setHaptics } = useHaptics();
+  const labelId = useId();
+  const switchId = useId();
+
+  return (
+    <div {...preferencesBem({ element: "setting" })}>
+      <div {...preferencesBem({ element: "setting-text" })}>
+        <label {...preferencesBem({ element: "label" })} id={labelId} htmlFor={switchId}>
+          {copy.haptics.label}
+        </label>
+      </div>
+      <Switch
+        id={switchId}
+        aria-labelledby={labelId}
+        checked={haptics}
+        hapticFeedback={false}
+        onCheckedChange={(checked) => {
+          if (checked) triggerHaptic("selection");
+          setHaptics(checked);
+        }}
+        selectedIcon={<MdSymbol>mobile_vibrate</MdSymbol>}
+        unselectedIcon={<MdSymbol>mobile</MdSymbol>}
       />
     </div>
   );
@@ -383,6 +413,7 @@ function PreferencesDialog({ open, onClose }: PreferencesDialogProps) {
                     onChange={setDensity}
                   />
                   <SoundSetting />
+                  <HapticsSetting />
                 </div>
               </TabPanel>
               <TabPanel value="seed" tabIndex={-1}>

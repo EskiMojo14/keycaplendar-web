@@ -8,6 +8,7 @@ import {
   setDensityPreference,
   setSeedColorPreference,
   setSoundPreference,
+  setHapticsPreference,
 } from "#/shared/lib/preferences";
 import { showSnackbar } from "#/shared/lib/snackbar";
 import { useAppDispatch } from "#/shared/store/hooks";
@@ -19,6 +20,7 @@ import {
   SeedColorContext,
   SeedColorPreviewContext,
   SoundContext,
+  HapticsContext,
 } from "./context";
 import * as copy from "./copy";
 
@@ -105,6 +107,13 @@ export const SoundProvider = createPrefProvider(
   SoundContext,
   setSoundPreference,
   (sound, setSound) => ({ sound, setSound }),
+);
+
+export const HapticsProvider = createPrefProvider(
+  "haptics",
+  HapticsContext,
+  setHapticsPreference,
+  (haptics, setHaptics) => ({ haptics, setHaptics }),
 );
 
 export function SeedColorPreviewProvider({ children }: { children: ReactNode }) {

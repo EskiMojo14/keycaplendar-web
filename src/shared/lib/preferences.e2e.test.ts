@@ -12,12 +12,18 @@ type PreferenceAction =
   | "getContrastPreference"
   | "getDensityPreference"
   | "getSeedColorPreference"
+  | "getHapticsPreference"
+  | "setHapticsPreference"
   | "setSeedColorPreference"
   | "setThemePreference"
   | "setContrastPreference"
   | "setDensityPreference";
 
-async function callPreference(page: Page, action: PreferenceAction, value?: string | null) {
+async function callPreference(
+  page: Page,
+  action: PreferenceAction,
+  value?: string | boolean | null,
+) {
   return page.evaluate(
     async (input) => {
       const url = "/src/shared/lib/preferences.ts";
@@ -38,12 +44,18 @@ test("guests use validated cookies and defaults for each preference", async ({ p
   expect(await callPreference(page, "getContrastPreference")).toBe("system");
   expect(await callPreference(page, "getDensityPreference")).toBe("medium");
   expect(await callPreference(page, "getSeedColorPreference")).toBeNull();
+  expect(await callPreference(page, "getHapticsPreference")).toBe(true);
 
   await callPreference(page, "setThemePreference", "dark");
   await callPreference(page, "setContrastPreference", "high");
   await callPreference(page, "setDensityPreference", "small");
   await callPreference(page, "setSeedColorPreference", "#CC8844");
+  await callPreference(page, "setHapticsPreference", false);
   await page.reload();
+  expect(await callPreference(page, "getHapticsPreference")).toBe(false);
+  await page.getByRole("button", { name: "Preferences" }).click();
+  await expect(page.getByRole("switch", { name: "Haptic feedback" })).not.toBeChecked();
+  await page.getByRole("button", { name: "Done" }).click();
   await expect(page.locator("body")).toHaveAttribute("data-palette", "cc8844");
   await expect(page.locator('head link[href="/palettes/v1/cc8844.css"]')).toHaveCount(1);
   await callPreference(page, "setSeedColorPreference", null);
@@ -68,6 +80,11 @@ test("guests use validated cookies and defaults for each preference", async ({ p
   expect((await context.cookies()).some((cookie) => cookie.name === "keycaplendar-theme")).toBe(
     false,
   );
+  await context.addCookies([{ name: "keycaplendar-haptics", value: "invalid", url: page.url() }]);
+  expect(await callPreference(page, "getHapticsPreference")).toBe(true);
+  expect((await context.cookies()).some((cookie) => cookie.name === "keycaplendar-haptics")).toBe(
+    false,
+  );
 });
 
 test("invalid preference writes are rejected without changing cookies", async ({
@@ -78,6 +95,7 @@ test("invalid preference writes are rejected without changing cookies", async ({
   await callPreference(page, "setThemePreference", "dark");
   await expect(callPreference(page, "setThemePreference", "high")).rejects.toThrow();
   await expect(callPreference(page, "setSeedColorPreference", "#aabbccdd")).rejects.toThrow();
+  await expect(callPreference(page, "setHapticsPreference", "false")).rejects.toThrow();
   expect(await callPreference(page, "getSeedColorPreference")).toBeNull();
   expect(await callPreference(page, "getThemePreference")).toBe("dark");
   expect(
@@ -132,7 +150,7 @@ test("seed edits preview immediately and save only the settled color", async ({
 
 signedInTest(
   "account preferences take precedence and updates preserve other fields",
-  async ({ page, context, testUser }) => {
+  async ({ page, context, testUser, baseURL }) => {
     const local = getLocalSupabase();
     const client = createClient<Database>(local.url, local.publishableKey);
     const { data: session, error: signInError } = await client.auth.signInWithPassword(testUser);
@@ -140,8 +158,8 @@ signedInTest(
     const userId = session.user.id;
 
     await context.addCookies([
-      { name: "keycaplendar-theme", value: "light", url: "http://127.0.0.1:3000" },
-      { name: "keycaplendar-contrast", value: "high", url: "http://127.0.0.1:3000" },
+      { name: "keycaplendar-theme", value: "light", url: baseURL },
+      { name: "keycaplendar-contrast", value: "high", url: baseURL },
     ]);
     await page.goto("/");
     expect(await callPreference(page, "getThemePreference")).toBe("light");
@@ -152,6 +170,7 @@ signedInTest(
     await callPreference(page, "setContrastPreference", "standard");
     await callPreference(page, "setDensityPreference", "large");
     await callPreference(page, "setSeedColorPreference", "#123456");
+    await callPreference(page, "setHapticsPreference", false);
     const savedCookies = await context.cookies();
     expect(savedCookies.find((cookie) => cookie.name === "keycaplendar-theme")?.value).toBe("dark");
     expect(savedCookies.find((cookie) => cookie.name === "keycaplendar-contrast")?.value).toBe(
@@ -163,7 +182,7 @@ signedInTest(
     await expect(callPreference(page, "setDensityPreference", "dark")).rejects.toThrow();
     const { data: settings, error } = await client
       .from("user_settings")
-      .select("theme, contrast, density, seed_color")
+      .select("theme, contrast, density, seed_color, haptics")
       .eq("user_id", userId)
       .single();
     if (error) throw error;
@@ -172,6 +191,7 @@ signedInTest(
       contrast: "standard",
       density: "large",
       seed_color: "#123456",
+      haptics: false,
     });
     await callPreference(page, "setSeedColorPreference", null);
     const reset = await client
@@ -189,11 +209,13 @@ signedInTest(
       { name: "keycaplendar-theme", value: "light", url: page.url() },
       { name: "keycaplendar-contrast", value: "high", url: page.url() },
       { name: "keycaplendar-density", value: "small", url: page.url() },
+      { name: "keycaplendar-haptics", value: "true", url: page.url() },
     ]);
     await page.reload();
     expect(await callPreference(page, "getThemePreference")).toBe("dark");
     expect(await callPreference(page, "getContrastPreference")).toBe("standard");
     expect(await callPreference(page, "getDensityPreference")).toBe("large");
+    expect(await callPreference(page, "getHapticsPreference")).toBe(false);
 
     const { error: clearError } = await client
       .from("user_settings")

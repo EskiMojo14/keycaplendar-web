@@ -10,7 +10,7 @@ import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field/text-field";
 import type { SingleLineTextFieldProps } from "#/shared/components/text-field/text-field";
 import { useLocalSlice } from "#/shared/hooks/use-local-slice";
-import { triggerHaptic } from "#/shared/lib/feedback/haptics";
+import { useHapticFeedback } from "#/shared/lib/feedback/haptics";
 import { useSoundEffect } from "#/shared/lib/feedback/sounds";
 import { mergeRefs } from "#/shared/lib/merge-refs";
 import { isPopoverOpen, positionPopover } from "#/shared/lib/popover";
@@ -187,6 +187,7 @@ export function AutocompleteField<const TValue extends string = string>(
   } = props;
   const generatedId = useId();
   const playSoundEffect = useSoundEffect();
+  const triggerHaptic = useHapticFeedback();
   const id = idProp ?? generatedId;
   const popupId = `${id}-options`;
   const rootRef = useRef<HTMLDivElement>(null);

@@ -9,6 +9,7 @@ import {
   densityPreference as density,
   seedColorPreference as seedColor,
   soundPreference as sound,
+  hapticsPreference as haptics,
 } from "#/shared/constants/preferences";
 import type {
   ThemePreference,
@@ -30,6 +31,7 @@ interface PreferenceValues {
   density: DensityPreference;
   seed_color: string | null;
   sound: boolean;
+  haptics: boolean;
 }
 
 interface PreferenceConfig<Name extends keyof PreferenceValues> {
@@ -150,4 +152,14 @@ export const setSoundPreference = createPreferenceServerFn({ method: "POST" })
   .validator(sound.schema)
   .handler(({ context, data }) =>
     setPreference(context.supabase, context.currentUser?.sub ?? null, sound, data),
+  );
+
+export const getHapticsPreference = createPreferenceServerFn({ method: "GET" }).handler(
+  ({ context }) => getPreference(context.supabase, context.currentUser?.sub ?? null, haptics),
+);
+
+export const setHapticsPreference = createPreferenceServerFn({ method: "POST" })
+  .validator(haptics.schema)
+  .handler(({ context, data }) =>
+    setPreference(context.supabase, context.currentUser?.sub ?? null, haptics, data),
   );

@@ -18,7 +18,7 @@ For queued app feedback, see [Snackbars](snackbars.md).
 
 ## Preference injection
 
-Theme, contrast, density, sound, and seed color have independent contexts and hooks in
+Theme, contrast, density, sound, haptics, and seed color have independent contexts and hooks in
 [`prefs/context.ts`](../src/shared/components/prefs/context.ts), using
 `required-react-context`. Each hook returns the preference and its named setter,
 such as `{ theme, setTheme }`. Reading outside a provider uses the shared default;
@@ -41,13 +41,13 @@ The General tab in the app bar's Preferences dialog edits theme, contrast, and d
 through these hooks. Connected button groups are shown on larger screens; phone layouts
 use autocomplete fields bound to the same values. Selections save immediately;
 closing the dialog does not apply or discard changes.
-The same tab ends with a sound [switch](switches.md), on by default. Its
+The same tab has sound and haptic feedback [switches](switches.md), on by default. Sound's
 supporting text credits the Google sound resources under CC BY 4.0 and links to
 the license; the switch uses that text as its accessible description.
-Sound is the only boolean preference. Its cookie stores `"true"` or `"false"`,
-so `soundPreference.cookieSchema` parses the string with `v.parseBoolean()`;
-the account column stores a nullable boolean.
-Components read it through `useSoundEffect`; see [Sounds](sounds.md).
+Both boolean preference cookies store `"true"` or `"false"`, parsed with
+`v.parseBoolean()`; their account columns store nullable booleans.
+Components read them through `useSoundEffect` and `useHapticFeedback`; see
+[Sounds](sounds.md) and [Haptics](haptics.md).
 Both layouts use the labels and icon names in the [preference copy](../src/shared/components/prefs/copy.ts),
 and [the symbol registry](../vite/known-symbols.ts) reads those same names for the production font subset.
 

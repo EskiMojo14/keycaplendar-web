@@ -11,6 +11,7 @@ import {
   ContrastContext,
   DensityContext,
   SoundContext,
+  HapticsContext,
   useTheme,
   useContrast,
   useDensity,
@@ -117,6 +118,18 @@ export default definePreview({
         ],
         dynamicTitle: true,
       },
+      haptics: {
+        description: "Interaction haptics",
+        toolbar: {
+          title: "Haptics",
+          icon: "mobile",
+          items: [
+            { value: "on", title: "Haptics on" },
+            { value: "off", title: "Haptics off" },
+          ],
+          dynamicTitle: true,
+        },
+      },
     },
     direction: {
       description: "Text direction",
@@ -136,6 +149,7 @@ export default definePreview({
     contrast: "system",
     density: "medium",
     sound: "on",
+    haptics: "on",
     direction: "ltr",
   },
   decorators: [
@@ -145,6 +159,7 @@ export default definePreview({
       const contrast = v.parse(contrastPreference.schema, globals.contrast);
       const density = v.parse(densityPreference.schema, globals.density);
       const sound = globals.sound !== "off";
+      const haptics = globals.haptics !== "off";
       return (
         <ThemeContext value={{ theme, setTheme: (value) => updateGlobals({ theme: value }) }}>
           <ContrastContext
@@ -159,9 +174,16 @@ export default definePreview({
                   setSound: (value) => updateGlobals({ sound: value ? "on" : "off" }),
                 }}
               >
-                <PreviewGlobals direction={globals.direction}>
-                  <Story />
-                </PreviewGlobals>
+                <HapticsContext
+                  value={{
+                    haptics,
+                    setHaptics: (value) => updateGlobals({ haptics: value ? "on" : "off" }),
+                  }}
+                >
+                  <PreviewGlobals direction={globals.direction}>
+                    <Story />
+                  </PreviewGlobals>
+                </HapticsContext>
               </SoundContext>
             </DensityContext>
           </ContrastContext>

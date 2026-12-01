@@ -6,6 +6,7 @@ import {
   densityPreference,
   seedColorPreference,
   soundPreference,
+  hapticsPreference,
   type ThemePreference,
   type ContrastPreference,
   type DensityPreference,
@@ -52,6 +53,13 @@ export const { SoundContext, useSound } = createOptionalContext<PrefContextValue
     setSound: missingProvider,
   },
 ).with({ name: "sound" });
+
+export const { HapticsContext, useHaptics } = createOptionalContext<
+  PrefContextValue<"haptics", boolean>
+>({
+  haptics: hapticsPreference.defaultValue,
+  setHaptics: missingProvider,
+}).with({ name: "haptics" });
 
 interface SeedColorPreviewContextValue {
   previewColor: string | undefined;
