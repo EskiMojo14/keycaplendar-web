@@ -9,7 +9,7 @@ The shared slider components follow the [Material 3 slider specifications](https
 
 Both components accept `minValue`, `maxValue`, `step`, `value` or `defaultValue`, `isDisabled`, `formatOptions`, `onValueChange`, and `onValueChangeFinished`. Without a positive `step`, the slider is continuous and keyboard input moves by one per cent of its range. A positive step adds stop indicators and snaps values to those stops.
 
-Provide a visible `label`, `aria-label`, or `aria-labelledby`. Range thumbs default to “Range start” and “Range end”; pass `thumbLabels` to provide names that suit the values, such as “Minimum price” and “Maximum price”. The `icon` slot is decorative and is shown for standard M, L, and XL sliders.
+Provide a visible `label`, `aria-label`, or `aria-labelledby`. Range thumbs default to “Range start” and “Range end”; pass `thumbLabels` to provide names that suit the values, such as “Minimum price” and “Maximum price”. The `icon` slot is decorative and is shown for standard M, L, and XL sliders. When the active track cannot fit the icon, it moves to the inactive track. An optional `minValueIcon` replaces it at the minimum value, for example to show a mute icon at zero.
 
 ## Appearance and interaction states
 
@@ -32,12 +32,24 @@ inactive tracks use on-surface at 38% and 12% opacity respectively.
 ## Usage
 
 ```tsx
+import { MdSymbol } from "#/shared/components/symbol";
+
 <Slider
   aria-label="Brightness"
   defaultValue={60}
   minValue={0}
   maxValue={100}
   step={10}
+/>
+
+<Slider
+  aria-label="Volume"
+  defaultValue={0}
+  minValue={0}
+  maxValue={1}
+  size="m"
+  icon={<MdSymbol>volume_up</MdSymbol>}
+  minValueIcon={<MdSymbol>volume_off</MdSymbol>}
 />
 
 <RangeSlider

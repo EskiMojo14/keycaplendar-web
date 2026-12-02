@@ -1,5 +1,5 @@
 import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode, RefObject } from "react";
-import { useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { AriaSliderProps } from "react-aria";
 import { mergeProps, useFocusRing, useSlider, useSliderThumb } from "react-aria";
 import BEMHelper from "react-bem-helper";
@@ -10,6 +10,7 @@ import * as copy from "./copy";
 
 const sliderBem = BEMHelper("slider");
 const SLIDER_POINTER_DRAG_THRESHOLD = 4;
+const SLIDER_TRACK_GAP = 8;
 
 export type SliderSize = "xs" | "s" | "m" | "l" | "xl";
 export type SliderVariant = "standard" | "centered";
@@ -45,6 +46,7 @@ type SliderOptions = Omit<
 export type SliderProps = SliderNameProps &
   SliderOptions & {
     icon?: ReactNode;
+    minValueIcon?: ReactNode;
     variant?: SliderVariant;
   };
 
@@ -81,6 +83,7 @@ interface SliderVisualProps {
   centered: boolean;
   disabled: boolean;
   icon?: ReactNode;
+  minValueIcon?: ReactNode;
   label?: ReactNode;
   maxValue: number;
   minValue: number;
@@ -132,6 +135,7 @@ interface SliderPointerOrigin {
 
 interface SliderDecorationStyle extends CSSProperties {
   "--slider-decoration-mask": string;
+  "--slider-icon-thumb-position": string;
 }
 
 function getTrackSegments(
@@ -253,6 +257,7 @@ function SliderVisual({
   centered,
   disabled,
   icon,
+  minValueIcon,
   label,
   maxValue,
   minValue,
@@ -269,7 +274,39 @@ function SliderVisual({
   const trackRef = useRef<HTMLDivElement>(null);
   const [pointerOrigin, setPointerOrigin] = useState<SliderPointerOrigin | null>(null);
   const [isPointerMoving, setIsPointerMoving] = useState(false);
+  const [trackWidth, setTrackWidth] = useState(0);
   const slider = useSlider(ariaProps, state, trackRef);
+  const iconToRender =
+    state.getThumbValue(0) === minValue && minValueIcon !== undefined ? minValueIcon : icon;
+  const hasInsetIcon =
+    Boolean(iconToRender) &&
+    !centered &&
+    orientation === "horizontal" &&
+    size !== "xs" &&
+    size !== "s";
+  const iconSize = size === "xl" ? 32 : 24;
+  const iconInset = size === "xl" ? 8 : 6;
+  const thumbPercent = state.getThumbPercent(0);
+
+  useLayoutEffect(() => {
+    if (!hasInsetIcon) return undefined;
+
+    const track = trackRef.current;
+    if (!track) return undefined;
+
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) setTrackWidth(entry.contentRect.width);
+    });
+    observer.observe(track);
+    setTrackWidth(track.getBoundingClientRect().width);
+
+    return () => observer.disconnect();
+  }, [hasInsetIcon]);
+
+  const iconNeedsInactiveTrack =
+    hasInsetIcon &&
+    trackWidth > 0 &&
+    thumbPercent * trackWidth < iconSize + iconInset + SLIDER_TRACK_GAP;
   const trackPointerProps = {
     onPointerDownCapture: (event: ReactPointerEvent<HTMLDivElement>) => {
       setPointerOrigin({
@@ -327,6 +364,7 @@ function SliderVisual({
   maskStops.push("#000 100%");
   const decorationStyle: SliderDecorationStyle = {
     "--slider-decoration-mask": `linear-gradient(var(--slider-mask-direction), ${maskStops.join(", ")})`,
+    "--slider-icon-thumb-position": `${thumbPercent * 100}%`,
   };
   const modifiers = [
     `size-${size}`,
@@ -334,7 +372,7 @@ function SliderVisual({
     centered && "centered",
     orientation === "vertical" && "vertical",
     disabled && "disabled",
-    Boolean(icon) && "with-icon",
+    Boolean(iconToRender) && "with-icon",
   ].filter((modifier): modifier is string => Boolean(modifier));
 
   return (
@@ -342,6 +380,9 @@ function SliderVisual({
       {...slider.groupProps}
       {...sliderBem({ modifiers, extra: className ?? "" })}
       data-pointer-moving={isPointerMoving || undefined}
+      data-icon-placement={
+        hasInsetIcon ? (iconNeedsInactiveTrack ? "inactive" : "active") : undefined
+      }
       style={style}
     >
       {label !== undefined && label !== null && (
@@ -400,9 +441,9 @@ function SliderVisual({
                 />
               );
             })}
-            {icon && (
+            {iconToRender && (
               <span {...sliderBem({ element: "icon" })} aria-hidden="true">
-                {icon}
+                {iconToRender}
               </span>
             )}
           </span>
@@ -438,6 +479,7 @@ export function Slider({
   form,
   formatOptions,
   icon,
+  minValueIcon,
   isDisabled = false,
   label,
   maxValue = 1,
@@ -495,6 +537,7 @@ export function Slider({
       centered={variant === "centered"}
       disabled={isDisabled}
       icon={icon}
+      minValueIcon={minValueIcon}
       label={label}
       maxValue={maxValue}
       minValue={minValue}
