@@ -37,7 +37,9 @@ and density attributes on the initial server response and subsequent updates.
 Pending and failed root loads use the defaults while the router shows its fallback.
 The existing account-first, cookie-fallback persistence remains unchanged.
 
-The General tab in the app bar's Preferences dialog edits theme, contrast, and density
+The app bar's Preferences button stays disabled until the page hydrates, so it
+doesn't offer an action before its click handler is ready.
+The General tab in the Preferences dialog edits theme, contrast, and density
 through these hooks. Connected button groups are shown on larger screens; phone layouts
 use autocomplete fields bound to the same values. Selections save immediately;
 closing the dialog does not apply or discard changes.
