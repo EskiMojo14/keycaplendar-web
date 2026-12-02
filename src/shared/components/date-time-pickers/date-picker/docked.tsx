@@ -96,19 +96,19 @@ export function DockedDatePicker({
   useEffect(() => {
     const root = rootRef.current;
     const popover = popoverRef.current;
-    const fieldContainer = root?.querySelector<HTMLElement>(".text-field__container");
+    const field = root?.querySelector<HTMLElement>(".text-field");
     const calendar = popover?.querySelector<HTMLElement>(".date-picker-calendar");
-    if (!root || !popover || !fieldContainer || !calendar) return undefined;
+    if (!root || !popover || !field || !calendar) return undefined;
 
-    const previousAnchor = fieldContainer.style.anchorName;
+    const previousAnchor = field.style.anchorName;
     const previousBlockSize = popover.style.blockSize;
-    fieldContainer.style.anchorName =
+    field.style.anchorName =
       previousAnchor && previousAnchor !== "none" ? `${previousAnchor}, ${anchorName}` : anchorName;
     popover.style.positionAnchor = anchorName;
 
     const position = () => {
-      positionPopover(popover, fieldContainer, "end");
-      updatePlacement(popover, fieldContainer);
+      positionPopover(popover, field, "end");
+      updatePlacement(popover, field);
     };
     const updatePopoverSize = () => {
       const blockSize = calendar.getBoundingClientRect().height;
@@ -169,7 +169,7 @@ export function DockedDatePicker({
       position();
     });
     resizeObserver.observe(root);
-    resizeObserver.observe(fieldContainer);
+    resizeObserver.observe(field);
     resizeObserver.observe(calendar);
     resizeObserver.observe(popover);
     popover.inert = !isPopoverOpen(popover);
@@ -180,7 +180,7 @@ export function DockedDatePicker({
       unsubscribePopover();
       unsubscribeDocument();
       unsubscribeWindow();
-      fieldContainer.style.anchorName = previousAnchor;
+      field.style.anchorName = previousAnchor;
       popover.style.blockSize = previousBlockSize;
     };
   }, [anchorName]);
@@ -188,14 +188,14 @@ export function DockedDatePicker({
   const openPopover = () => {
     const popover = popoverRef.current;
     const root = rootRef.current;
-    const fieldContainer = root?.querySelector<HTMLElement>(".text-field__container");
-    if (disabled || !popover || !root || !fieldContainer || isPopoverOpen(popover)) return;
+    const field = root?.querySelector<HTMLElement>(".text-field");
+    if (disabled || !popover || !root || !field || isPopoverOpen(popover)) return;
     popover.showPopover();
     const calendar = popover.querySelector<HTMLElement>(".date-picker-calendar");
     const blockSize = calendar?.getBoundingClientRect().height;
     if (blockSize) popover.style.blockSize = `${blockSize}px`;
-    positionPopover(popover, fieldContainer, "end");
-    revealPopover(popover, updatePlacement(popover, fieldContainer));
+    positionPopover(popover, field, "end");
+    revealPopover(popover, updatePlacement(popover, field));
   };
   const togglePopover = () => {
     const popover = popoverRef.current;

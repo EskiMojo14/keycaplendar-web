@@ -1,4 +1,4 @@
-import { fn } from "storybook/test";
+import { expect, fn, waitFor } from "storybook/test";
 
 import { Button } from "#/shared/components/buttons/button";
 import { MdSymbol } from "#/shared/components/symbol";
@@ -69,6 +69,22 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story({});
+export const SupportingText = meta.story({
+  args: {
+    supportingText:
+      "Choose the profile that matches your keycaps. Unavailable profiles cannot be selected.",
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    const field = canvas.getByRole("combobox", { name: "Profile" });
+    await userEvent.click(field);
+    await waitFor(() => expect(canvas.getByRole("listbox", { name: "Profile" })).toBeVisible());
+    await expect(field).toHaveAccessibleDescription(args.supportingText ?? "");
+    await expect(args.onValueChange).not.toHaveBeenCalled();
+  },
+});
+export const WithoutSupportingText = SupportingText.extend({
+  args: { supportingText: undefined },
+});
 export const Selected = meta.story({ args: { defaultValue: "cherry" } });
 export const Filtering = meta.story({
   argTypes: { options: { control: false } },
@@ -118,6 +134,13 @@ export const MultipleWithIcons = WithIcons.extend({
 export const Disabled = Selected.extend({ args: { disabled: true } });
 export const Error = meta.story({
   args: { error: "Choose a profile available for this keyset.", required: true },
+  play: async ({ args, canvas, userEvent }) => {
+    const field = canvas.getByRole("combobox", { name: "Profile" });
+    await userEvent.click(field);
+    await waitFor(() => expect(canvas.getByRole("listbox", { name: "Profile" })).toBeVisible());
+    await expect(field).toHaveAccessibleDescription(args.error);
+    await expect(args.onValueChange).not.toHaveBeenCalled();
+  },
 });
 export const Required = meta.story({
   argTypes: { style: { table: { disable: true } } },

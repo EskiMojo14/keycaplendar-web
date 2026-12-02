@@ -76,6 +76,9 @@ const options = [
 - `placeholder` defaults to `"Select an option"` or `"Select options"`;
   `emptyText` defaults to `"No matching options."`. Non-empty placeholders
   keep the label floated.
+- The suggestion list opens below the whole field, including supporting or
+  error text, so the message remains visible. It can flip above the field
+  when the viewport has insufficient room below.
 
 ## Freeform autocomplete
 

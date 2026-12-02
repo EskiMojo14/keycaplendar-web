@@ -95,6 +95,8 @@ viewport height. The surface clips overflow; only the calendar content area
 scrolls when needed, keeping the toolbar visible. That scroll area reserves a
 stable gutter to prevent width shifts. Navigation hit targets stay inside the
 surface without introducing horizontal scrolling.
+The docked calendar anchors below the whole field, including its supporting
+or error text, and can flip above the field when there is insufficient room below.
 The docked surface is a manual popover that closes on outside pointer presses,
 outside focus, and Escape. Clicking the field keeps it open rather than
 light-dismissing and replaying the reveal, and the calendar button toggles it.

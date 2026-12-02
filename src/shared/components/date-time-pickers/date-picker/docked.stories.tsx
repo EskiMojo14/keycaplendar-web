@@ -48,6 +48,20 @@ export const DockedCalendar = meta.story({
     await userEvent.click(dateField);
     await waitFor(() => expect(canvas.getByRole("table", { name: "December 2026" })).toBeVisible());
     await expect(dateField).toHaveFocus();
+    await expect(dateField).toHaveAccessibleDescription("DD/MM/YYYY");
+  },
+});
+
+export const DockedInvalidDate = meta.story({
+  play: async ({ args, canvas, userEvent }) => {
+    const dateField = canvas.getByRole("textbox", { name: "Departure date" });
+    await userEvent.clear(dateField);
+    await userEvent.type(dateField, "31/02/2026");
+    await userEvent.tab();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(canvas.getByRole("table", { name: "December 2026" })).toBeVisible());
+    await expect(dateField).toHaveAccessibleDescription("Enter a valid date in DD/MM/YYYY format.");
+    await expect(args.onValueChange).not.toHaveBeenCalled();
   },
 });
 
