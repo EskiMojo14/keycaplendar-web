@@ -509,6 +509,7 @@ export function Slider({
   ...props
 }: SliderProps) {
   const effectiveStep = getEffectiveStep(minValue, maxValue, step);
+  const initialValue = defaultValue ?? (value === undefined ? minValue : undefined);
   const numberFormatter = useMemo(
     () =>
       new Intl.NumberFormat("en-GB", {
@@ -519,7 +520,7 @@ export function Slider({
   );
   const state = useSliderState({
     ...props,
-    defaultValue,
+    defaultValue: initialValue,
     value,
     onChange: onValueChange,
     onChangeEnd: onValueChangeFinished,
@@ -588,6 +589,8 @@ export function RangeSlider({
   ...props
 }: RangeSliderProps) {
   const effectiveStep = getEffectiveStep(minValue, maxValue, step);
+  const fullRange: [number, number] = [minValue, maxValue];
+  const initialValue = defaultValue ?? (value === undefined ? fullRange : undefined);
   const numberFormatter = useMemo(
     () =>
       new Intl.NumberFormat("en-GB", {
@@ -598,7 +601,7 @@ export function RangeSlider({
   );
   const state = useSliderState({
     ...props,
-    defaultValue,
+    defaultValue: initialValue,
     value,
     onChange: onValueChange,
     onChangeEnd: onValueChangeFinished,

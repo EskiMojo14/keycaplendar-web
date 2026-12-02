@@ -25,6 +25,30 @@ test("a discrete slider exposes its accessible value and reports keyboard change
   expect(onValueChange).toHaveBeenLastCalledWith(60);
 });
 
+test("an uncontrolled single slider defaults to its minimum and reports numeric callbacks", async () => {
+  const onValueChange = vi.fn<(value: number) => void>();
+  const onValueChangeFinished = vi.fn<(value: number) => void>();
+  await page.render(
+    <Slider
+      aria-label="Brightness"
+      minValue={0}
+      maxValue={100}
+      step={10}
+      onValueChange={onValueChange}
+      onValueChangeFinished={onValueChangeFinished}
+    />,
+  );
+
+  const slider = page.getByRole("slider", { name: "Brightness" });
+  await expect.element(slider).toHaveValue("0");
+  await userEvent.tab();
+  await userEvent.keyboard("{ArrowRight}");
+
+  await expect.element(slider).toHaveValue("10");
+  expect(onValueChange).toHaveBeenLastCalledWith(10);
+  expect(onValueChangeFinished).toHaveBeenLastCalledWith(10);
+});
+
 test("range thumbs keep their accessible names and cannot cross", async () => {
   const onValueChange = vi.fn<(value: [number, number]) => void>();
   await page.render(
@@ -48,6 +72,31 @@ test("range thumbs keep their accessible names and cannot cross", async () => {
   await expect.element(minimum).toHaveValue("80");
   await expect.element(maximum).toHaveValue("80");
   expect(onValueChange).toHaveBeenLastCalledWith([80, 80]);
+});
+
+test("an uncontrolled range slider defaults to both endpoints", async () => {
+  const onValueChange = vi.fn<(value: [number, number]) => void>();
+  await page.render(
+    <RangeSlider
+      aria-label="Price"
+      thumbLabels={["Minimum price", "Maximum price"]}
+      minValue={0}
+      maxValue={100}
+      step={10}
+      onValueChange={onValueChange}
+    />,
+  );
+
+  const minimum = page.getByRole("slider", { name: /Minimum price/ });
+  const maximum = page.getByRole("slider", { name: /Maximum price/ });
+  await expect.element(minimum).toHaveValue("0");
+  await expect.element(maximum).toHaveValue("100");
+  await userEvent.tab();
+  await userEvent.keyboard("{ArrowRight}");
+
+  await expect.element(minimum).toHaveValue("10");
+  await expect.element(maximum).toHaveValue("100");
+  expect(onValueChange).toHaveBeenLastCalledWith([10, 100]);
 });
 
 test("a controlled slider reflects the value supplied by its caller", async () => {
