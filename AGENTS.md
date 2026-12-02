@@ -99,6 +99,9 @@ release. Add a tool name to select part of the graph. For example, run
   use `-copy.ts` for routes or `copy.ts` for shared code when JSX is not needed.
 - Write production copy in British English, including spelling and
   locale-sensitive formatting. Use `en-GB` for dates, times, and numbers.
+- Keep copy warm and light-hearted where appropriate, rather than formally
+  professional. Keep labels, validation, and consequential warnings clear
+  and direct.
 - Tests and stories may use their own examples, but all authored copy in them
   follows the same British English spelling and formatting. Technical
   identifiers, developer diagnostics, and user- or server-provided content are
