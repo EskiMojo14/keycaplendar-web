@@ -46,6 +46,46 @@ test("docked date picker opens, selects a day, and closes", async () => {
   await expect.element(dateField).toHaveAttribute("aria-expanded", "false");
 });
 
+test("the docked calendar button toggles the calendar", async () => {
+  await page.render(<DockedDateHarness />);
+  const button = page.getByRole("button", { name: "Choose date" });
+  const calendar = page.getByRole("dialog", { name: "Calendar" });
+
+  await userEvent.click(button);
+  await expect.element(calendar).toBeVisible();
+  await userEvent.click(button);
+  await expect.element(calendar).not.toBeInTheDocument();
+  await expect.element(button).toHaveAttribute("aria-expanded", "false");
+  await userEvent.click(button);
+  await expect.element(calendar).toBeVisible();
+
+  button.element().focus();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(calendar).not.toBeInTheDocument();
+});
+
+test("reclicking the docked date field keeps the calendar open without replaying its reveal", async () => {
+  await page.render(
+    <>
+      <button>Outside</button>
+      <DockedDateHarness />
+    </>,
+  );
+  const dateField = page.getByRole("textbox", { name: "Departure date" });
+  const calendar = page.getByRole("dialog", { name: "Calendar" });
+
+  await userEvent.click(dateField);
+  await expect.element(calendar).toBeVisible();
+  using animate = vi.spyOn(calendar.element(), "animate");
+  await userEvent.click(dateField);
+
+  await expect.element(calendar).toBeVisible();
+  expect(animate).not.toHaveBeenCalled();
+
+  await userEvent.click(page.getByRole("button", { name: "Outside" }));
+  await expect.element(calendar).not.toBeInTheDocument();
+});
+
 test("clicking the docked date field opens the calendar only after release", async () => {
   await page.render(<DockedDateHarness />);
   const dateField = page.getByRole("textbox", { name: "Departure date" });

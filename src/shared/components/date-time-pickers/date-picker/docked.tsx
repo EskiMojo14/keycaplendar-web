@@ -125,7 +125,8 @@ export function DockedDatePicker({
     const beforeToggle = (event: ToggleEvent) => {
       popover.inert = event.newState === "closed";
     };
-    const outsideFocus = (event: FocusEvent) => {
+    // The popover is manual so clicks on the field don't light-dismiss it.
+    const dismissOutside = (event: Event) => {
       if (
         event.target instanceof Node &&
         !root.contains(event.target) &&
@@ -154,7 +155,12 @@ export function DockedDatePicker({
     );
     const unsubscribeDocument = radEventListeners(
       document,
-      { focusin: [outsideFocus, true], keydown: escape, scroll: [position, true] },
+      {
+        focusin: [dismissOutside, true],
+        pointerdown: [dismissOutside, true],
+        keydown: escape,
+        scroll: [position, true],
+      },
       { signal },
     );
     const unsubscribeWindow = radEventListeners(window, { resize: position }, { signal });
@@ -190,6 +196,11 @@ export function DockedDatePicker({
     if (blockSize) popover.style.blockSize = `${blockSize}px`;
     positionPopover(popover, fieldContainer, "end");
     revealPopover(popover, updatePlacement(popover, fieldContainer));
+  };
+  const togglePopover = () => {
+    const popover = popoverRef.current;
+    if (popover && isPopoverOpen(popover)) popover.hidePopover();
+    else openPopover();
   };
   const commitInput = () => {
     const result = parseInputDate(inputValue, constraints);
@@ -237,7 +248,7 @@ export function DockedDatePicker({
             aria-expanded={open}
             aria-controls={`${generatedId}-popover`}
             disabled={disabled}
-            onClick={openPopover}
+            onClick={togglePopover}
           />
         }
         supportingText={error ?? copy.dateFormat}
@@ -268,7 +279,7 @@ export function DockedDatePicker({
         // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- A native dialog popover takes focus from the editable field when shown.
         role="dialog"
         aria-label={copy.calendar}
-        popover="auto"
+        popover="manual"
         data-density="medium"
       >
         <DateCalendar
