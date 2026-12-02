@@ -375,6 +375,17 @@ function SelectionExample({
 
 export const SingleSelection = meta.story({
   render: ({ variant }) => <SelectionExample variant={variant ?? "segmented"} mode="single" />,
+  play: async ({ canvas, userEvent }) => {
+    const dog = canvas.getByRole("option", { name: "Dog Friendly" });
+    const cat = canvas.getByRole("option", { name: "Cat" });
+    await userEvent.tab();
+    await expect(dog).toHaveFocus();
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(cat).toHaveFocus();
+    await expect(dog).toHaveAttribute("aria-selected", "true");
+    await userEvent.keyboard(" ");
+    await expect(cat).toHaveAttribute("aria-selected", "true");
+  },
 });
 
 export const MultipleSelection = meta.story({

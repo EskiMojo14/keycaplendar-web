@@ -113,10 +113,12 @@ const [dogSelected, setDogSelected] = useState(true);
 </List>;
 ```
 
-Selection lists use a listbox with a single tab stop. Focus enters at the
-selected option, or the first enabled option; arrows wrap, Home/End jump, and
-Space or Enter selects. Typeahead matches the headline, or the supplied
-`textValue` for a non-text headline. The selected checkmark supplements the
+React Aria handles focus, navigation, and selection input for selection lists
+without changing native action rows. The listbox has a single tab stop.
+Focus enters at the selected option, or the first enabled option; arrows
+wrap, Home/End jump, and Space or Enter selects. Typeahead matches a plain
+text headline; pass `textValue` for a headline rendered with JSX.
+The selected checkmark supplements the
 container color and `aria-selected`. Options must not contain buttons, links,
 switches, or other interactive elements: use an action list for independent
 controls. Multiple selection toggles each item independently. In single mode an
