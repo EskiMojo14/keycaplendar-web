@@ -99,6 +99,10 @@ The docked surface is a manual popover that closes on outside pointer presses,
 outside focus, and Escape. Clicking the field keeps it open rather than
 light-dismissing and replaying the reveal, and the calendar button toggles it.
 
+The mode switches, calendar arrows, and clock hour/minute selectors use
+[tooltips](tooltips.md) as their accessible labels. In the docked picker,
+Escape dismisses an open hint before closing the calendar.
+
 ## Time picker variants
 
 Import `TimeField` and `TimePicker` from

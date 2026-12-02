@@ -64,14 +64,21 @@ const meta = preview.meta({
 export const ModalCalendar = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("table", { name: "December 2026" })).toBeInTheDocument();
-    await expect(canvas.getByRole("button", { name: "Text input" })).toBeInTheDocument();
+    await expect(canvas.getByRole("button", { name: "Switch to text input" })).toBeInTheDocument();
   },
 });
 
 export const ModalDateInput = ModalCalendar.extend({
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Text input" }));
+    const switchMode = canvas.getByRole("button", { name: "Switch to text input" });
+    await waitFor(() => expect(switchMode).toBeVisible());
+    switchMode.focus();
+    await waitFor(() =>
+      expect(canvas.getByRole("tooltip")).toHaveTextContent("Switch to text input"),
+    );
+    await userEvent.keyboard("{Enter}");
     await waitFor(() => expect(canvas.getByRole("textbox", { name: "Date" })).toBeVisible());
+    await expect(canvas.getByRole("button", { name: "Switch to calendar" })).toBeInTheDocument();
   },
 });
 

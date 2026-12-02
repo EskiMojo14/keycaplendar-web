@@ -137,7 +137,7 @@ export function DockedDatePicker({
       }
     };
     const escape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || !isPopoverOpen(popover)) return;
+      if (event.key !== "Escape" || event.defaultPrevented || !isPopoverOpen(popover)) return;
       event.preventDefault();
       event.stopPropagation();
       inputRef.current?.focus();
@@ -263,7 +263,7 @@ export function DockedDatePicker({
         }}
         onBlur={commitInput}
         onKeyDown={(event) => {
-          if (event.key === "Escape") {
+          if (event.key === "Escape" && !event.defaultPrevented) {
             inputRef.current?.focus();
             popoverRef.current?.hidePopover();
           } else if (event.key === "Enter") {
