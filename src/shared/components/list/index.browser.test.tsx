@@ -424,9 +424,9 @@ test("single selection starts at the selected option and uses keyboard selection
   await page.render(<Selection mode="single" />);
   await userEvent.tab();
   await expect.element(page.getByRole("option", { name: "Dog Friendly" })).toHaveFocus();
-  await userEvent.keyboard("{ArrowDown}");
+  await userEvent.keyboard("{ArrowRight}");
   await expect.element(page.getByRole("option", { name: "Cat" })).toHaveFocus();
-  await userEvent.keyboard(" ");
+  await userEvent.keyboard("{Enter}");
   await expect.element(page.getByRole("option", { name: "Cat", selected: true })).toBeVisible();
   await expect
     .element(page.getByRole("option", { name: "Dog Friendly", selected: false }))
@@ -438,6 +438,23 @@ test("single selection starts at the selected option and uses keyboard selection
   await new Promise((resolve) => setTimeout(resolve, 550));
   await userEvent.keyboard("c");
   await expect.element(page.getByRole("option", { name: "Cat" })).toHaveFocus();
+});
+
+test("tabbing back to the list focuses the selected option, not the last browsed option", async () => {
+  await page.render(
+    <>
+      <Selection mode="single" />
+      <button type="button">Continue</button>
+    </>,
+  );
+  await userEvent.tab();
+  await expect.element(page.getByRole("option", { name: "Dog Friendly" })).toHaveFocus();
+  await userEvent.keyboard("{ArrowLeft}");
+  await expect.element(page.getByRole("option", { name: "Cat" })).toHaveFocus();
+  await userEvent.tab();
+  await expect.element(page.getByRole("button", { name: "Continue" })).toHaveFocus();
+  await userEvent.tab({ shift: true });
+  await expect.element(page.getByRole("option", { name: "Dog Friendly" })).toHaveFocus();
 });
 
 test("multiple selection toggles independently and disabled options cannot be selected", async () => {
