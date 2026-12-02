@@ -383,7 +383,7 @@ test("date dialog keeps confirmation actions reachable on short viewports", asyn
   expect(onValueChange).toHaveBeenLastCalledWith("2026-12-02");
 });
 
-test("range calendar starts within bounds when the entire interval is in the past", async () => {
+test("range calendar opens at the latest allowed month when all dates are in the past", async () => {
   await page.viewport(1280, 800);
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -404,9 +404,7 @@ test("range calendar starts within bounds when the entire interval is in the pas
     />,
   );
 
-  await expect
-    .element(page.getByRole("table", { name: formatMonthYear(minDate) }))
-    .toBeInTheDocument();
+  await expect.element(page.getByRole("heading", { name: formatMonthYear(maxDate) })).toBeVisible();
 });
 
 test("range calendar starts within bounds when the interval is more than a year ahead", async () => {
@@ -430,9 +428,66 @@ test("range calendar starts within bounds when the interval is more than a year 
     />,
   );
 
+  await expect.element(page.getByRole("heading", { name: formatMonthYear(minDate) })).toBeVisible();
+});
+
+test("range calendar scrolls to past and future bounds without jumping on selection", async () => {
+  await page.viewport(1280, 800);
+  const onValueChange = vi.fn<(value: DateRangeValue) => void>();
+  await page.render(
+    <DateRangePicker
+      open
+      value={{ start: "2026-12-02", end: "2026-12-08" }}
+      min="2024-01-03"
+      max="2028-04-04"
+      onOpenChange={() => {}}
+      onValueChange={onValueChange}
+    />,
+  );
+  const calendar = page.getByRole("region", { name: "Calendar" });
+  const selected = page.getByRole("button", { name: "Wednesday, 2 December 2026" });
+  await expect.element(selected).toBeVisible();
   await expect
-    .element(page.getByRole("table", { name: formatMonthYear(minDate) }))
-    .toBeInTheDocument();
+    .poll(() => selected.element().getBoundingClientRect().top)
+    .toBeGreaterThanOrEqual(calendar.element().getBoundingClientRect().top);
+
+  page.getByRole("button", { name: "Text input" }).element().focus();
+  await userEvent.tab();
+  await expect.element(calendar).toHaveFocus();
+
+  // Keyboard activation lets us compare the scroll position without the pointer driver moving it.
+  calendar.element().scrollBy({ top: 48, behavior: "instant" });
+  const visibleDay = page.getByRole("button", { name: "Friday, 4 December 2026" });
+  visibleDay.element().focus({ preventScroll: true });
+  await expect.element(visibleDay).toHaveFocus();
+  const beforeSelection = calendar.element().scrollTop;
+  await userEvent.keyboard("{Enter}");
+  await expect.element(visibleDay).toHaveAttribute("aria-pressed", "true");
+  expect(calendar.element().scrollTop).toBe(beforeSelection);
+
+  calendar.element().focus();
+  await userEvent.keyboard("{Home}");
+  const firstDay = page.getByRole("button", { name: "Wednesday, 3 January 2024" });
+  await expect.element(firstDay).toBeVisible();
+  await expect.poll(() => calendar.element().scrollTop).toBe(0);
+  await expect
+    .element(page.getByRole("button", { name: "Tuesday, 2 January 2024" }))
+    .toBeDisabled();
+  await userEvent.click(firstDay);
+  await expect.element(firstDay).toHaveFocus();
+  await expect.element(firstDay).toHaveAttribute("aria-pressed", "true");
+
+  calendar.element().focus();
+  await userEvent.keyboard("{End}");
+  const lastDay = page.getByRole("button", { name: "Tuesday, 4 April 2028" });
+  await expect.element(lastDay).toBeVisible();
+  await expect
+    .element(page.getByRole("button", { name: "Wednesday, 5 April 2028" }))
+    .toBeDisabled();
+  await userEvent.click(lastDay);
+  await expect.element(page.getByText("3 Jan 2024 – 4 Apr 2028")).toBeVisible();
+  await userEvent.click(page.getByRole("button", { name: "Save" }));
+  expect(onValueChange).toHaveBeenCalledWith({ start: "2024-01-03", end: "2028-04-04" });
 });
 
 test("range save preserves validation errors for populated invalid dates", async () => {
@@ -460,7 +515,7 @@ test("range save preserves validation errors for populated invalid dates", async
   await expect.element(startDate).toBeVisible();
 });
 
-test("range text input changes are kept when returning to the calendar", async () => {
+test("returning from range text input shows the edited month without mounting distant months", async () => {
   await page.viewport(1280, 800);
   const onValueChange = vi.fn<(value: DateRangeValue) => void>();
 
@@ -473,16 +528,43 @@ test("range text input changes are kept when returning to the calendar", async (
     />,
   );
   await userEvent.click(page.getByRole("button", { name: "Text input" }));
+  const startDate = page.getByRole("textbox", { name: "Start date" });
+  await userEvent.clear(startDate);
+  await userEvent.type(startDate, "09/02/2023");
   const endDate = page.getByRole("textbox", { name: "End date" });
   await userEvent.clear(endDate);
-  await userEvent.type(endDate, "09/12/2026");
-  await userEvent.click(page.getByRole("button", { name: "Calendar" }));
+  await userEvent.type(endDate, "10/02/2023");
 
-  await expect
-    .element(page.getByRole("button", { name: "Wednesday, 9 December 2026" }))
-    .toHaveAttribute("aria-pressed", "true");
-  await userEvent.click(page.getByRole("button", { name: "Save" }));
-  expect(onValueChange).toHaveBeenCalledWith({ start: "2026-12-02", end: "2026-12-09" });
+  const dialog = page.getByRole("dialog", { name: "Select date range" }).element();
+  let peakMonths = 0;
+  const observer = new MutationObserver(() => {
+    peakMonths = Math.max(peakMonths, dialog.getElementsByTagName("table").length);
+  });
+  observer.observe(dialog, { childList: true, subtree: true });
+
+  try {
+    await userEvent.click(page.getByRole("button", { name: "Calendar" }));
+    const selected = page.getByRole("button", { name: "Thursday, 9 February 2023" });
+    await expect.element(selected).toHaveAttribute("aria-pressed", "true");
+    await expect
+      .element(page.getByRole("button", { name: "Friday, 10 February 2023" }))
+      .toHaveAttribute("aria-pressed", "true");
+    await expect
+      .poll(() => {
+        const calendar = page.getByRole("region", { name: "Calendar" }).element();
+        const viewport = calendar.getBoundingClientRect();
+        const day = selected.element().getBoundingClientRect();
+
+        return day.top >= viewport.top && day.bottom <= viewport.bottom;
+      })
+      .toBe(true);
+    await userEvent.click(page.getByRole("button", { name: "Save" }));
+  } finally {
+    observer.disconnect();
+  }
+
+  expect(peakMonths).toBeLessThanOrEqual(8);
+  expect(onValueChange).toHaveBeenCalledWith({ start: "2023-02-09", end: "2023-02-10" });
 });
 
 test("range calendar save reports an incomplete range", async () => {

@@ -545,35 +545,25 @@
   min-inline-size: 0;
 }
 
-dialog.date-picker-dialog {
+dialog:is(.date-picker-dialog, .date-range-dialog) {
   inline-size: min(360px, calc(100% - 2rem));
   min-inline-size: 0;
   max-block-size: min(600px, calc(100dvh - 2rem));
-}
-
-dialog.date-range-dialog {
-  inline-size: min(100%, 840px);
-  min-inline-size: min(320px, calc(100% - 1rem));
-  max-block-size: calc(100dvh - 1rem);
-
-  &:has(.date-range-picker--input) {
-    inline-size: min(360px, calc(100% - 2rem));
-    min-inline-size: 0;
-    max-block-size: min(600px, calc(100dvh - 2rem));
-  }
 }
 
 .date-range-picker {
   --date-range-selection-size: 40px;
 
   display: flex;
-  max-block-size: inherit;
+  /* The mode morph lifts the dialog's cap; the virtual calendar needs its own. */
+  max-block-size: min(544px, calc(100dvh - 2rem));
   flex-direction: column;
 
   /* A 56px close/Save row, then the title and headline inset 64px to align after the close icon. */
   &__header {
     display: grid;
     min-block-size: 128px;
+    flex-shrink: 0;
     grid-template-areas:
       "close . save"
       ". heading toggle";
@@ -613,12 +603,10 @@ dialog.date-range-dialog {
   }
 
   &__headline {
-    overflow: hidden;
     color: var(--md-sys-color-on-surface-variant);
     font: var(--md-sys-typescale-title-large);
     letter-spacing: var(--md-sys-typescale-title-large-letter-spacing);
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    text-wrap: balance;
   }
 
   &__calendar-error {
@@ -671,7 +659,17 @@ dialog.date-range-dialog {
   &__months {
     min-block-size: 0;
     overflow-y: auto;
+    overflow-anchor: none;
     overscroll-behavior: contain;
+
+    &:focus-visible {
+      outline: 2px solid var(--md-sys-color-primary);
+      outline-offset: -2px;
+    }
+  }
+
+  &__month-list {
+    position: relative;
   }
 
   &__table {
@@ -691,13 +689,15 @@ dialog.date-range-dialog {
   }
 
   &__month {
+    position: absolute;
+    inset-inline: 0;
     inline-size: min(360px, 100%);
     margin-inline: auto;
-    padding-block-end: 16px;
+    padding-block: 20px 16px;
   }
 
   &__month-title {
-    margin: 20px 0 8px;
+    margin: 0 0 8px;
     padding-inline: 24px;
     color: var(--md-sys-color-on-surface-variant);
     font: var(--md-sys-typescale-title-small);
@@ -735,10 +735,6 @@ dialog.date-range-dialog {
     inline-size: 100%;
     block-size: 48px;
     place-items: center;
-
-    &--outside-month {
-      color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
-    }
 
     &--in-range {
       color: var(--md-sys-color-on-secondary-container);
@@ -871,6 +867,7 @@ dialog.date-range-dialog {
   .date-range-picker:not(.date-range-picker--input) {
     block-size: 100vh;
     block-size: 100dvh;
+    max-block-size: none;
 
     .date-range-picker__months {
       flex: 1 1 0;
@@ -898,6 +895,7 @@ dialog.date-range-dialog {
 @media (forced-colors: active) {
   .date-picker-calendar__day:focus-visible,
   .date-picker-calendar__year:focus-visible,
+  .date-range-picker__months:focus-visible,
   .date-range-picker__day:focus-visible,
   .date-picker-calendar__period-button:focus-visible {
     outline-color: Highlight;

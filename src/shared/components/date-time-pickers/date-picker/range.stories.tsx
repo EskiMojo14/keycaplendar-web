@@ -52,7 +52,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "A date range dialog with a scrollable month list and a toggle to en-GB start/end date fields. The calendar fills the screen below 600px; text input stays a basic dialog.",
+          "A date range dialog that scrolls backward and forward within the allowed dates, with a toggle to en-GB start/end date fields. The calendar matches the single-date dialog's width or fills the screen below 600px.",
       },
     },
   },
@@ -61,7 +61,9 @@ const meta = preview.meta({
 export const DateRange = meta.story({
   play: async ({ canvas, userEvent }) => {
     await expect(canvas.getByRole("dialog", { name: "Select date range" })).toBeInTheDocument();
-    await userEvent.click(canvas.getByRole("button", { name: "Wednesday, 2 December 2026" }));
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "Wednesday, 2 December 2026" }),
+    );
     await userEvent.click(canvas.getByRole("button", { name: "Tuesday, 8 December 2026" }));
     await userEvent.click(canvas.getByRole("button", { name: "Text input" }));
     await expect(await canvas.findByRole("textbox", { name: "Start date" })).toHaveValue(
@@ -75,10 +77,34 @@ export const DateRangeFullScreen = DateRange.extend({
   name: "Date Range Full Screen (Mobile)",
   globals: { viewport: { value: "mobile2", isRotated: false } },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Friday, 4 December 2026" }));
+    await userEvent.click(await canvas.findByRole("button", { name: "Friday, 4 December 2026" }));
     await userEvent.click(canvas.getByRole("button", { name: "Thursday, 10 December 2026" }));
 
     await waitFor(() => expect(canvas.getByText("4 Dec – 10 Dec")).toBeVisible());
     await expect(canvas.getByRole("button", { name: "Save" })).toBeVisible();
+  },
+});
+
+export const DateRangeAcrossYears = meta.story({
+  args: { value: { start: "2026-12-29", end: "2027-01-05" } },
+  play: async ({ canvas }) => {
+    await waitFor(() => expect(canvas.getByText("29 Dec 2026 – 5 Jan 2027")).toBeVisible());
+  },
+});
+
+export const ScrollToAnEarlierRange = meta.story({
+  args: { min: "2026-09-01", max: "2027-03-31" },
+  play: async ({ args, canvas, userEvent }) => {
+    const calendar = await canvas.findByRole("region", { name: "Calendar" });
+    await canvas.findByRole("button", { name: "Wednesday, 2 December 2026" });
+    calendar.scrollTo({ top: 0, behavior: "instant" });
+
+    await userEvent.click(await canvas.findByRole("button", { name: "Friday, 4 September 2026" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Tuesday, 8 September 2026" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await expect(args.onValueChange).toHaveBeenCalledWith({
+      start: "2026-09-04",
+      end: "2026-09-08",
+    });
   },
 });
