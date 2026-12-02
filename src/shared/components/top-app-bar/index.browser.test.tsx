@@ -118,6 +118,8 @@ test("tabs stay with the app bar while scrolling and continue to switch panels",
   await upcoming.click();
   await userEvent.keyboard("{ArrowRight}");
   await expect.element(live).toHaveFocus();
+  await expect.element(upcoming).toHaveAttribute("aria-selected", "true");
+  await userEvent.keyboard("{Enter}");
   await expect.element(live).toHaveAttribute("aria-selected", "true");
   await expect.element(page.getByText("Live releases")).toBeVisible();
 });
