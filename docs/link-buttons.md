@@ -96,7 +96,7 @@ const sunny = materialShape("Sunny");
 const verySunny = materialShape("VerySunny");
 
 <IconButton
-  aria-label="Favorite"
+  aria-label="Favourite"
   icon={<MdSymbol>favorite</MdSymbol>}
   selected={selected}
   onClick={() => setSelected(!selected)}

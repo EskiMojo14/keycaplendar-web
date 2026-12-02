@@ -115,8 +115,8 @@ test("seed edits preview immediately and save only the settled color", async ({
   );
   await page.getByRole("button", { name: "Preferences" }).click();
   await expect(page.getByRole("dialog", { name: "Preferences" })).toBeVisible();
-  await page.getByRole("tab", { name: "Seed color" }).click();
-  const hex = page.getByRole("textbox", { name: "Hex color" });
+  await page.getByRole("tab", { name: "Seed colour" }).click();
+  const hex = page.getByRole("textbox", { name: "Hex colour" });
 
   await hex.fill("#cc8844");
   await expect

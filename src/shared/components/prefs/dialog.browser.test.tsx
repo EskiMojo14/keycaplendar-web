@@ -142,7 +142,7 @@ describe("Preferences dialog", () => {
     await expect.element(sound).toBeChecked();
     await sound.click();
     await expect.element(sound).not.toBeChecked();
-    await dialog.getByRole("tab", { name: "Seed color" }).click();
+    await dialog.getByRole("tab", { name: "Seed colour" }).click();
     await dialog.getByRole("tab", { name: "General" }).click();
     expect(trigger).not.toHaveBeenCalled();
 
@@ -163,8 +163,8 @@ describe("Preferences dialog", () => {
     await trigger.click();
     await page.getByRole("tab", { name: "General" }).click();
     await userEvent.keyboard("{ArrowRight}");
-    const panel = page.getByRole("tabpanel", { name: "Seed color" });
-    const hex = panel.getByRole("textbox", { name: "Hex color" });
+    const panel = page.getByRole("tabpanel", { name: "Seed colour" });
+    const hex = panel.getByRole("textbox", { name: "Hex colour" });
     await expect.element(hex).toHaveValue("#009688");
     await hex.fill("#abcdef");
     await hex.fill("#123456");
@@ -175,7 +175,7 @@ describe("Preferences dialog", () => {
     await expect.poll(() => saved.mock.lastCall).toEqual(["#445566"]);
     await trigger.click();
     await expect.element(hex).toHaveValue("#445566");
-    await panel.getByRole("button", { name: "Preset colors" }).click();
+    await panel.getByRole("button", { name: "Preset colours" }).click();
     await panel.getByRole("button", { name: "Use default palette" }).click();
     expect(saved).toHaveBeenLastCalledWith(null);
     await expect.element(hex).toHaveValue("#009688");
@@ -188,8 +188,8 @@ describe("Preferences dialog", () => {
     await page.getByRole("tab", { name: "General" }).click();
     await userEvent.keyboard("{ArrowRight}");
 
-    await page.getByRole("button", { name: "Preset colors" }).click();
-    const palette = page.getByRole("group", { name: "Preset colors" });
+    await page.getByRole("button", { name: "Preset colours" }).click();
+    const palette = page.getByRole("group", { name: "Preset colours" });
     const teal = palette.getByRole("button", { name: "Teal" });
     const reset = palette.getByRole("button", { name: "Use default palette" });
     await expect.element(palette.getByRole("button")).toHaveLength(20);
@@ -214,9 +214,9 @@ describe("Preferences dialog", () => {
     const general = page.getByRole("tab", { name: "General" });
     await general.click();
     await userEvent.keyboard("{ArrowRight}{ArrowLeft}{ArrowRight}");
-    const seed = page.getByRole("tab", { name: "Seed color" });
+    const seed = page.getByRole("tab", { name: "Seed colour" });
     await expect.element(seed).toHaveAttribute("aria-selected", "true");
-    await expect.element(page.getByRole("textbox", { name: "Hex color" })).toHaveValue("#009688");
+    await expect.element(page.getByRole("textbox", { name: "Hex colour" })).toHaveValue("#009688");
     await page.getByRole("button", { name: "Done" }).click();
     await expect.element(trigger).toHaveFocus();
   });

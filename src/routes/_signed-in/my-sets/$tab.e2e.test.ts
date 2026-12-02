@@ -197,7 +197,7 @@ authenticatedTest(
     await expect(appBar.title).toHaveText("My Sets");
     await expect(mySetsPage.tabs).toBeVisible();
     await expect(statisticsPage.tabs).toBeHidden();
-    await expect(mySetsPage.tabs.getByRole("link", { name: "Favorites" })).toHaveAttribute(
+    await expect(mySetsPage.tabs.getByRole("link", { name: "Favourites" })).toHaveAttribute(
       "aria-current",
       "page",
     );

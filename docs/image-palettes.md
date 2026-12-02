@@ -124,5 +124,5 @@ An image with no suitable colors still appears on a card using the default theme
 Use the variant control to compare filled, elevated, and outlined cards, and the
 theme and contrast toolbars to compare palettes. System contrast follows
 `prefers-contrast: more`, matching the global theme. The generated palette is
-scoped to the card. **Reset image** restores the default card; the favorite
+scoped to the card. **Reset image** restores the default card; the favourite
 button demonstrates a local toggle without saving anything.

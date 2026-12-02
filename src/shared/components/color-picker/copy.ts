@@ -1,11 +1,11 @@
 import type { ExtendedColor } from "#/shared/constants/colors";
 
-export const hex = "Hex color";
-export const chooseColor = "Choose color";
+export const hex = "Hex colour";
+export const chooseColor = "Choose colour";
 export const hue = "Hue";
 export const chroma = "Chroma";
 export const tone = "Tone";
-export const presetColors = "Preset colors";
+export const presetColors = "Preset colours";
 
 export const hueValueText = (degrees: number) => `${degrees} degrees`;
 

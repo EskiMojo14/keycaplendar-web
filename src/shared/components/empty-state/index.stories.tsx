@@ -51,7 +51,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "A centered, surface-independent empty state with required icon and title slots, plus optional supporting and action slots. Uses a 48px decorative icon, title-large/body-medium typography with matching tracking, 32px between the heading group and details, and 16px before the action. The title is an h2 by default; set headingLevel to match the surrounding document. Pass inline content to title, non-interactive artwork to icon, and existing buttons or links to action. No automatic focus movement, live announcements, or entrance animation.",
+          "A centred, surface-independent empty state with required icon and title slots, plus optional supporting and action slots. Uses a 48px decorative icon, title-large/body-medium typography with matching tracking, 32px between the heading group and details, and 16px before the action. The title is an h2 by default; set headingLevel to match the surrounding document. Pass inline content to title, non-interactive artwork to icon, and existing buttons or links to action. No automatic focus movement, live announcements, or entrance animation.",
       },
     },
   },

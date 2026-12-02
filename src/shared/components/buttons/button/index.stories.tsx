@@ -58,7 +58,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "Native Material 3 button with five color styles and sizes from extra-small to extra-large. Pass a leading decorative icon with the icon prop, for example icon={<MdSymbol>edit</MdSymbol>}. Use IconButton for icon-only actions with icon-specific sizing and a required accessible name. Use selected as a controlled toggle value; it maps to aria-pressed and keeps the button label unchanged. Density adjusts container height in 4px steps without changing typography, icon size, or horizontal spacing. An invisible, absolutely positioned target keeps the hit area at least 48x48px without reserving layout space; leave room around compact buttons so targets do not overlap or get clipped.",
+          "Native Material 3 button with five colour styles and sizes from extra-small to extra-large. Pass a leading decorative icon with the icon prop, for example icon={<MdSymbol>edit</MdSymbol>}. Use IconButton for icon-only actions with icon-specific sizing and a required accessible name. Use selected as a controlled toggle value; it maps to aria-pressed and keeps the button label unchanged. Density adjusts container height in 4px steps without changing typography, icon size, or horizontal spacing. An invisible, absolutely positioned target keeps the hit area at least 48x48px without reserving layout space; leave room around compact buttons so targets do not overlap or get clipped.",
       },
     },
     layout: "centered",
@@ -114,7 +114,7 @@ export const Loading = meta.story({
     docs: {
       description: {
         story:
-          "A centered, trackless circular indicator inherits the label color. It defaults to flat; use loadingShape to choose the wavy variant. The label and optional icon keep their layout space and accessible name. Loading sets aria-busy and aria-disabled, suppresses activation and ripples, and preserves focus and active colors. Toggle loading in Controls to compare states.",
+          "A centred, trackless circular indicator inherits the label colour. It defaults to flat; use loadingShape to choose the wavy variant. The label and optional icon keep their layout space and accessible name. Loading sets aria-busy and aria-disabled, suppresses activation and ripples, and preserves focus and active colours. Toggle loading in Controls to compare states.",
       },
     },
   },
@@ -158,7 +158,7 @@ export const Links = meta.story({
     docs: {
       description: {
         story:
-          "ExternalLinkButton renders a native anchor with href. InternalLinkButton is createLink(ExternalLinkButton), retaining typed router props such as to, search, hash and preload. Links keep native Enter, modified-click and new-tab behavior. Current-page links use aria-current rather than aria-pressed; TanStack Router supplies it automatically.",
+          "ExternalLinkButton renders a native anchor with href. InternalLinkButton is createLink(ExternalLinkButton), retaining typed router props such as to, search, hash and preload. Links keep native Enter, modified-click and new-tab behaviour. Current-page links use aria-current rather than aria-pressed; TanStack Router supplies it automatically.",
       },
     },
   },
@@ -171,14 +171,14 @@ export const Selection = meta.story({
     docs: {
       description: {
         story:
-          "Follows [MD3 toggle buttons](https://m3.material.io/components/buttons/specs): selection changes the color roles and resting corners (12px for XS/S, 16px for M, 28px for L/XL). Selected text uses the matching emphasized typography and letter-spacing tokens: label-large for XS/S, title-medium for M, headline-small for L, and headline-large for XL. Pressed corners are separate (8px, 12px, 16px). Shape and typography (font and letter spacing) use the fast spatial spring, with a finite half-height starting radius for shape; colors use the fast effects spring. Reduced motion skips the shape and typography animations through the shared motion tokens. Omit selected for an ordinary action button. MD3 has no text-style toggle.",
+          "Follows [MD3 toggle buttons](https://m3.material.io/components/buttons/specs): selection changes the colour roles and resting corners (12px for XS/S, 16px for M, 28px for L/XL). Selected text uses the matching emphasized typography and letter-spacing tokens: label-large for XS/S, title-medium for M, headline-small for L, and headline-large for XL. Pressed corners are separate (8px, 12px, 16px). Shape and typography (font and letter spacing) use the fast spatial spring, with a finite half-height starting radius for shape; colours use the fast effects spring. Reduced motion skips the shape and typography animations through the shared motion tokens. Omit selected for an ordinary action button. MD3 has no text-style toggle.",
       },
     },
   },
   render: (args) => <SelectionDemo {...args} />,
 });
 
-export const ToggleColors = meta.story({
+export const ToggleColours = meta.story({
   parameters: { controls: { disable: true } },
   render: () => (
     <div>

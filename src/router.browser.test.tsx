@@ -246,7 +246,7 @@ test("personal set views use tab-specific metadata without exposing account data
   router.update({ ...router.options, InnerWrap: MetadataTestLayout, defaultViewTransition: false });
   await page.render(<RouterProvider router={router} />);
   await router.navigate({ to: "/my-sets/$tab", params: { tab: "favorites" } });
-  await expect.poll(() => document.title).toBe("Favorite Keycap Sets | Keycaplendar");
+  await expect.poll(() => document.title).toBe("Favourite Keycap Sets | Keycaplendar");
   expect(document.head.querySelector('meta[name="robots"]')?.getAttribute("content")).toBe(
     "noindex, follow",
   );

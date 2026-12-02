@@ -15,7 +15,7 @@ function Toggle() {
   const [selected, setSelected] = useState(false);
   return (
     <IconButton
-      aria-label="Favorite"
+      aria-label="Favourite"
       icon={<MdSymbol>favorite</MdSymbol>}
       shape={flower}
       selectedShape={sunny}
@@ -28,7 +28,7 @@ function Toggle() {
 
 test("custom-shaped toggle buttons retain keyboard selection and their full hit targets", async () => {
   await page.render(<Toggle />);
-  const button = page.getByRole("button", { name: "Favorite" });
+  const button = page.getByRole("button", { name: "Favourite" });
   await userEvent.tab();
   await expect.element(button).toHaveFocus();
   await userEvent.keyboard(" ");

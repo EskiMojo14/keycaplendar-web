@@ -11,7 +11,7 @@ import type { ButtonGroupProps } from "./index";
 const sizes = ["extra-small", "small", "medium", "large", "extra-large"] as const;
 const views = ["Day", "Week", "Month"];
 const filters = [
-  { value: "Favorites", icon: "star" },
+  { value: "Favourites", icon: "star" },
   { value: "Live", icon: "store" },
   { value: "Previous", icon: "history" },
 ];
@@ -74,7 +74,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "MD3 standard and connected groups compose Button, IconButton, and their link variants without wrapping the controls. The group supplies a common size and shape, not colors or selection state. Standard groups hug their content and redistribute width on press using the fast spatial spring. Connected groups span their container, use 2px gaps, and morph only the pressed or selected control. Tab retains native navigation; Left/Right arrows, Home and End also move focus without selecting. Arrow direction follows RTL.",
+          "MD3 standard and connected groups compose Button, IconButton, and their link variants without wrapping the controls. The group supplies a common size and shape, not colours or selection state. Standard groups hug their content and redistribute width on press using the fast spatial spring. Connected groups span their container, use 2px gaps, and morph only the pressed or selected control. Tab retains native navigation; Left/Right arrows, Home and End also move focus without selecting. Arrow direction follows RTL.",
       },
     },
   },

@@ -160,10 +160,10 @@ test("opening another hint closes the previous hint without dismissing an enclos
 });
 
 test("icon-button labels do not create automatic tooltips", async () => {
-  await page.render(<IconButton aria-label="Favorite" icon={<MdSymbol>favorite</MdSymbol>} />, {
+  await page.render(<IconButton aria-label="Favourite" icon={<MdSymbol>favorite</MdSymbol>} />, {
     container,
   });
-  const button = page.getByRole("button", { name: "Favorite", exact: true });
+  const button = page.getByRole("button", { name: "Favourite", exact: true });
   await expect.element(button).toBeVisible();
   await expect.element(button).not.toHaveAttribute("interestfor");
   await expect.element(button).not.toHaveAttribute("title");
@@ -177,14 +177,14 @@ test("icon tooltips preserve names and forwarded refs without adding a duplicate
     <IconButton
       ref={ref}
       popoverRef={popoverRef}
-      aria-label="Favorite"
+      aria-label="Favourite"
       icon={<MdSymbol>favorite</MdSymbol>}
-      tooltip="Favorite"
+      tooltip="Favourite"
       onFocus={onFocus}
     />,
     { container },
   );
-  const button = page.getByRole("button", { name: "Favorite", exact: true });
+  const button = page.getByRole("button", { name: "Favourite", exact: true });
   await expect.element(button).toBeVisible();
   expect(ref.current).toBe(button.element());
   await expect.element(button).not.toHaveAttribute("aria-describedby");
@@ -192,7 +192,7 @@ test("icon tooltips preserve names and forwarded refs without adding a duplicate
   await userEvent.tab();
   await expect.element(popoverRef.current).toBeVisible();
   expect(onFocus).toHaveBeenCalledOnce();
-  await expect.element(button).toHaveAccessibleName("Favorite");
+  await expect.element(button).toHaveAccessibleName("Favourite");
 });
 
 test("tooltips stay opt-in and remove their description when omitted", async () => {

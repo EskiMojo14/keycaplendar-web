@@ -7,7 +7,7 @@ color along that channel.
 ```tsx
 import { ColorPicker } from "#/shared/components/color-picker";
 
-<ColorPicker label="Seed color" name="seed" value={seed} onValueChange={setSeed} />;
+<ColorPicker label="Seed colour" name="seed" value={seed} onValueChange={setSeed} />;
 ```
 
 ## API

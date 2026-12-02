@@ -6,9 +6,9 @@ accessible name, selection, ripple, or disabled behavior.
 
 ```tsx
 <IconButton
-  aria-label="Favorite"
+  aria-label="Favourite"
   icon={<MdSymbol>favorite</MdSymbol>}
-  tooltip="Add to favorites"
+  tooltip="Add to favourites"
 />;
 
 <Button
@@ -29,7 +29,7 @@ native title to avoid two competing hints; `tooltip=""` disables both.
 ## Migrating icon-button hints
 
 `aria-label` no longer creates an automatic native title. To retain a visual
-hint, add `tooltip="Favorite"` for the styled tooltip or `title="Favorite"` for
+hint, add `tooltip="Favourite"` for the styled tooltip or `title="Favourite"` for
 native hover text. The accessible name remains required and unchanged.
 
 ## Content and accessibility

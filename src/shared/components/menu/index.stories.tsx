@@ -51,7 +51,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "MD3 Expressive vertical menus with standard or vibrant colors, 48px rows and inset item shapes. MenuGroup creates gap-separated surfaces; MenuDivider separates actions within a surface. Native popover, arrow keys, Home/End and typeahead preserve the command-menu interaction.",
+          "MD3 Expressive vertical menus with standard or vibrant colours, 48px rows and inset item shapes. MenuGroup creates gap-separated surfaces; MenuDivider separates actions within a surface. Native popover, arrow keys, Home/End and typeahead preserve the command-menu interaction.",
       },
     },
   },

@@ -5,10 +5,15 @@ near the route or component that uses it. This includes page titles, labels,
 placeholders, errors, and accessibility announcements. Keep functions for
 messages with dynamic values in the copy module too.
 
+Write production copy in British English, including spelling and
+locale-sensitive formatting. Use `en-GB` for dates, times, and numbers.
+
 Routes use a `-copy.ts` or `-copy.tsx` module so TanStack Router does not treat
 it as a route. Shared components use a nearby `copy.ts` or `copy.tsx` module.
 For example, the [explore copy](<../src/routes/(explore)/-copy.tsx>) groups tab
 labels with their presentation metadata.
 
-This convention does not apply to test and Storybook examples, developer
-diagnostics, technical identifiers, or content supplied by users or services.
+Tests and Storybook stories may use their own examples, but authored example
+copy follows the same British English spelling and formatting. This convention
+does not apply to developer diagnostics, technical identifiers, or content
+supplied by users or services.

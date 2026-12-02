@@ -132,7 +132,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          'A responsive MD3 collapsed navigation rail (96px) and phone/small-tablet bottom bar (64px minimum). Phones stack labels below icons; small tablets use centered horizontal items with 40px active indicators around both icon and label. NavigationRailLayout reserves their real size and provides a keyboard-scrollable main region. Below 905px, the shared phone and small-tablet breakpoints place the same native links below content without remounting. Use 3–5 destinations with always-visible labels; aria-current="page" identifies the current destination. ExternalLinkNavigationItem supports native anchors; InternalLinkNavigationItem adds typed TanStack Router navigation and automatic current-page state. No menu roles or custom arrow-key navigation.',
+          'A responsive MD3 collapsed navigation rail (96px) and phone/small-tablet bottom bar (64px minimum). Phones stack labels below icons; small tablets use centred horizontal items with 40px active indicators around both icon and label. NavigationRailLayout reserves their real size and provides a keyboard-scrollable main region. Below 905px, the shared phone and small-tablet breakpoints place the same native links below content without remounting. Use 3–5 destinations with always-visible labels; aria-current="page" identifies the current destination. ExternalLinkNavigationItem supports native anchors; InternalLinkNavigationItem adds typed TanStack Router navigation and automatic current-page state. No menu roles or custom arrow-key navigation.',
       },
     },
   },

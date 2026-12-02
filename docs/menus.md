@@ -72,12 +72,12 @@ import { MdSymbol } from "#/shared/components/symbol";
 
 <MenuSheet
   role="group"
-  aria-label="Preset colors"
+  aria-label="Preset colours"
   trigger={(props) => (
-    <IconButton {...props} aria-label="Preset colors" icon={<MdSymbol>palette</MdSymbol>} />
+    <IconButton {...props} aria-label="Preset colours" icon={<MdSymbol>palette</MdSymbol>} />
   )}
 >
-  <button type="button">Choose a color</button>
+  <button type="button">Choose a colour</button>
 </MenuSheet>;
 ```
 

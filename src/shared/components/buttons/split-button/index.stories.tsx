@@ -36,7 +36,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "MD3 split buttons combine an independent primary action and a native popover menu. They use five token-derived sizes, four color styles, 2px spacing and minimum 48px hit targets. The dropdown rotates inward and rounds its inner corners while open; Tab reaches each action independently.",
+          "MD3 split buttons combine an independent primary action and a native popover menu. They use five token-derived sizes, four colour styles, 2px spacing and minimum 48px hit targets. The dropdown rotates inward and rounds its inner corners while open; Tab reaches each action independently.",
       },
     },
   },
