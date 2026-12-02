@@ -421,9 +421,15 @@ dialog.time-picker-dialog {
   min-inline-size: 0;
   max-inline-size: calc(100% - 2rem);
   max-block-size: calc(100dvh - 2rem);
-  overflow: auto;
-  background: var(--md-sys-color-surface-container);
-  box-shadow: var(--md-sys-elevation-shadow-level3);
+
+  > .dialog__container {
+    background: var(--md-sys-color-surface-container);
+  }
+
+  .time-picker {
+    max-block-size: inherit;
+    overflow-y: auto;
+  }
 }
 
 @media (max-width: 599px) {
