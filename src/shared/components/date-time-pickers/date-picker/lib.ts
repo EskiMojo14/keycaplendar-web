@@ -10,6 +10,7 @@ import {
   max as latest,
   min as earliest,
   parse,
+  startOfDay,
   startOfMonth,
   startOfWeek,
   type Day,
@@ -221,7 +222,7 @@ export function getNavigationTarget(date: Date, navigation: DateNavigation) {
     case "Home":
       return startOfWeek(date, { weekStartsOn });
     case "End":
-      return endOfWeek(date, { weekStartsOn });
+      return startOfDay(endOfWeek(date, { weekStartsOn }));
     case "PageUp":
       return shiftKey ? addYears(date, -1) : addMonths(date, -1);
     case "PageDown":

@@ -205,7 +205,7 @@ export function DockedDatePicker({
   const commitInput = () => {
     const result = parseInputDate(inputValue, constraints);
     if (result.status === "empty") {
-      setError(undefined);
+      setError(value ? copy.required : undefined);
       return;
     }
 
@@ -225,6 +225,7 @@ export function DockedDatePicker({
     setEditedInput({ value: nextValue, text: formatInputDate(date) });
     setError(undefined);
     onValueChange(nextValue);
+    if (popoverRef.current?.contains(document.activeElement)) inputRef.current?.focus();
     popoverRef.current?.hidePopover();
   };
 
@@ -263,9 +264,10 @@ export function DockedDatePicker({
         }}
         onBlur={commitInput}
         onKeyDown={(event) => {
-          if (event.key === "Escape" && !event.defaultPrevented) {
-            inputRef.current?.focus();
-            popoverRef.current?.hidePopover();
+          const popover = popoverRef.current;
+          if (event.key === "Escape" && popover && isPopoverOpen(popover)) {
+            event.preventDefault();
+            popover.hidePopover();
           } else if (event.key === "Enter") {
             event.preventDefault();
             commitInput();

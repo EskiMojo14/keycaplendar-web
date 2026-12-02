@@ -31,6 +31,32 @@ function ExternalDateHarness() {
   );
 }
 
+function ChangingBoundsCalendar() {
+  const [min, setMin] = useState<IsoDate>("2026-12-01");
+
+  return (
+    <>
+      <button onClick={() => setMin("2027-01-01")}>Restrict to January 2027</button>
+      <DateCalendar value="2026-12-02" min={min} onValueChange={() => {}} />
+    </>
+  );
+}
+
+function ChangingAvailabilityCalendar() {
+  const [disableSelectedDate, setDisableSelectedDate] = useState(false);
+
+  return (
+    <>
+      <button onClick={() => setDisableSelectedDate(true)}>Disable 2 December</button>
+      <DateCalendar
+        value="2026-12-02"
+        isDateDisabled={(date) => disableSelectedDate && date === "2026-12-02"}
+        onValueChange={() => {}}
+      />
+    </>
+  );
+}
+
 test("docked date picker opens, selects a day, and closes", async () => {
   await page.render(<DockedDateHarness />);
   const dateField = page.getByRole("textbox", { name: "Departure date" });
@@ -60,6 +86,58 @@ test("the docked calendar leaves the supporting text unobscured", async () => {
         supportingText.element().getBoundingClientRect().bottom,
     )
     .toBeGreaterThanOrEqual(0);
+});
+
+test("clearing an existing docked date reports the required-value error on blur", async () => {
+  const onValueChange = vi.fn<(value: IsoDate) => void>();
+  await page.render(
+    <DockedDatePicker label="Departure date" value="2026-12-02" onValueChange={onValueChange} />,
+  );
+  const dateField = page.getByRole("textbox", { name: "Departure date" });
+  await userEvent.clear(dateField);
+  await userEvent.tab();
+
+  await expect.element(dateField).toHaveAttribute("aria-invalid", "true");
+  await expect.element(dateField).toHaveAccessibleDescription("A date is required.");
+  expect(onValueChange).not.toHaveBeenCalled();
+});
+
+test("selecting a docked date returns focus to the text field before closing", async () => {
+  await page.render(<DockedDateHarness />);
+  const dateField = page.getByRole("textbox", { name: "Departure date" });
+  await userEvent.click(page.getByRole("button", { name: "Choose date" }));
+  const date = page.getByRole("button", { name: "Thursday, 3 December 2026" });
+  date.element().focus();
+  await userEvent.keyboard("{Enter}");
+
+  await expect.element(page.getByRole("dialog", { name: "Calendar" })).not.toBeInTheDocument();
+  await expect.element(dateField).toHaveFocus();
+});
+
+test("Escape from the docked text field is consumed only while the calendar is open", async () => {
+  let escapeDefaultPrevented: boolean | undefined;
+  await page.render(
+    <dialog
+      open
+      aria-label="Outer dialog"
+      onKeyDown={(event) => {
+        if (event.key === "Escape") escapeDefaultPrevented = event.defaultPrevented;
+      }}
+    >
+      <DockedDateHarness />
+    </dialog>,
+  );
+  const dateField = page.getByRole("textbox", { name: "Departure date" });
+  const calendar = page.getByRole("dialog", { name: "Calendar" });
+
+  await userEvent.click(dateField);
+  await userEvent.keyboard("{Escape}");
+  await expect.element(calendar).not.toBeInTheDocument();
+  expect(escapeDefaultPrevented).toBe(true);
+
+  escapeDefaultPrevented = undefined;
+  await userEvent.keyboard("{Escape}");
+  expect(escapeDefaultPrevented).toBe(false);
 });
 
 test("the docked calendar button toggles the calendar", async () => {
@@ -283,6 +361,63 @@ test("calendar finds an enabled tab stop beyond a fully unavailable month", asyn
   await expect
     .element(page.getByRole("button", { name: formatFullDate(nextMonth) }))
     .toHaveAttribute("tabindex", "0");
+});
+
+test("calendar relocates its active date when a new bound makes it unavailable", async () => {
+  await page.render(<ChangingBoundsCalendar />);
+  await userEvent.click(page.getByRole("button", { name: "Restrict to January 2027" }));
+
+  await expect.element(page.getByRole("table", { name: "January 2027" })).toBeVisible();
+  await expect
+    .element(page.getByRole("button", { name: "Friday, 1 January 2027" }))
+    .toHaveAttribute("tabindex", "0");
+});
+
+test("calendar relocates its active date when its disabled-date predicate changes", async () => {
+  await page.render(<ChangingAvailabilityCalendar />);
+  await userEvent.click(page.getByRole("button", { name: "Disable 2 December" }));
+
+  await expect
+    .element(page.getByRole("button", { name: "Tuesday, 1 December 2026" }))
+    .toHaveAttribute("tabindex", "0");
+});
+
+test("calendar arrow navigation skips unavailable dates", async () => {
+  await page.render(
+    <DateCalendar
+      value="2026-12-04"
+      isDateDisabled={(date) => {
+        const weekday = new Date(`${date}T00:00:00`).getDay();
+        return weekday === 0 || weekday === 6;
+      }}
+      onValueChange={() => {}}
+    />,
+  );
+  const friday = page.getByRole("button", { name: "Friday, 4 December 2026" });
+  friday.element().focus();
+  await userEvent.keyboard("{ArrowRight}");
+
+  await expect.element(page.getByRole("button", { name: "Monday, 7 December 2026" })).toHaveFocus();
+});
+
+test("clicking an adjacent-month date selects it without changing the displayed month first", async () => {
+  const onValueChange = vi.fn<(value: IsoDate) => void>();
+  await page.render(<DateCalendar value="2026-12-02" onValueChange={onValueChange} />);
+  const adjacentDate = page.getByRole("button", { name: "Friday, 1 January 2027" });
+  await expect.element(page.getByRole("table", { name: "December 2026" })).toBeVisible();
+  await expect.element(adjacentDate).toBeEnabled();
+  await userEvent.click(adjacentDate);
+
+  await expect.poll(() => onValueChange.mock.lastCall?.[0]).toBe("2027-01-01");
+});
+
+test("End navigates to an allowed Sunday maximum", async () => {
+  await page.render(<DateCalendar value="2026-12-04" max="2026-12-06" onValueChange={() => {}} />);
+  const friday = page.getByRole("button", { name: "Friday, 4 December 2026" });
+  friday.element().focus();
+  await userEvent.keyboard("{End}");
+
+  await expect.element(page.getByRole("button", { name: "Sunday, 6 December 2026" })).toHaveFocus();
 });
 
 test.each([
@@ -536,10 +671,45 @@ test("range save preserves validation errors for populated invalid dates", async
   await userEvent.click(page.getByRole("button", { name: "OK" }));
 
   await expect.element(page.getByText("Enter a valid date in DD/MM/YYYY format.")).toBeVisible();
+  await expect.element(startDate).toHaveAttribute("aria-invalid", "true");
+  await expect
+    .element(startDate)
+    .toHaveAccessibleDescription("Enter a valid date in DD/MM/YYYY format.");
+  const endDate = page.getByRole("textbox", { name: "End date" });
+  await expect.element(endDate).not.toHaveAttribute("aria-invalid", "true");
+  await expect.element(endDate).toHaveAccessibleDescription("DD/MM/YYYY");
   expect(onValueChange).not.toHaveBeenCalled();
 
   await userEvent.click(page.getByRole("button", { name: "Switch to calendar" }));
   await expect.element(startDate).toBeVisible();
+});
+
+test("range-order errors are reported separately from either date field", async () => {
+  await page.viewport(1280, 800);
+  const onValueChange = vi.fn<(value: DateRangeValue) => void>();
+  await page.render(
+    <DateRangePicker
+      open
+      value={{ start: "2026-12-02", end: "2026-12-03" }}
+      onOpenChange={() => {}}
+      onValueChange={onValueChange}
+    />,
+  );
+  await userEvent.click(page.getByRole("button", { name: "Switch to text input" }));
+  const startDate = page.getByRole("textbox", { name: "Start date" });
+  const endDate = page.getByRole("textbox", { name: "End date" });
+  await userEvent.clear(startDate);
+  await userEvent.type(startDate, "10/12/2026");
+  await userEvent.clear(endDate);
+  await userEvent.type(endDate, "09/12/2026");
+  await userEvent.click(page.getByRole("button", { name: "OK" }));
+
+  await expect
+    .element(page.getByRole("alert"))
+    .toHaveTextContent("End date must be on or after start date.");
+  await expect.element(startDate).not.toHaveAttribute("aria-invalid", "true");
+  await expect.element(endDate).not.toHaveAttribute("aria-invalid", "true");
+  expect(onValueChange).not.toHaveBeenCalled();
 });
 
 test("returning from range text input shows the edited month without mounting distant months", async () => {

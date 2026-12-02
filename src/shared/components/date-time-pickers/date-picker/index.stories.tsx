@@ -47,8 +47,8 @@ const meta = preview.meta({
     value: { control: false },
     onOpenChange: { control: false },
     onValueChange: { control: false },
-    min: { control: "date" },
-    max: { control: "date" },
+    min: { control: "text" },
+    max: { control: "text" },
   },
   parameters: {
     controls: { include: ["label", "min", "max"] },

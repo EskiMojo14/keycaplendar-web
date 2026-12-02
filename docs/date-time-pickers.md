@@ -63,9 +63,14 @@ function DepartureDate() {
 and returns `true` when the date cannot be selected. They apply to both calendar
 selection and typed input. Modal and range pickers keep edits as drafts until
 the user confirms; the docked picker commits immediately when a day is chosen.
+Clearing an existing docked date reports a required-value error rather than
+leaving the field blank while retaining its previous value.
 Month and year arrows keep navigation in the requested period when it contains
 a selectable date. If it does not, they skip ahead or back to the next
 selectable date in that direction without changing the selection.
+Day-key navigation skips unavailable dates in the direction of travel. If an
+updated bound or disabled-date predicate invalidates the active day, the
+calendar moves its keyboard tab stop to the nearest available date.
 
 Typed dates use the fixed `dd/mm/yyyy` en-GB order. The calendar starts weeks on
 Monday. The modal supports a calendar view and a text-entry view; the range
@@ -148,9 +153,11 @@ implementation, as referenced by Kyra Labs, because the MD3 specs page renders
 its tables client-side.
 
 The clock face supports pointer selection, dragging, and keyboard-operated
-hour/minute controls. Cancelling a pointer gesture does not activate the
-pressed label or advance from hours to minutes. Text mode validates the
-entered hour and minute before saving.
+hour/minute controls. Arrow-key stepping moves focus with the selected value.
+Non-primary pointer presses are ignored, and cancelling a pointer gesture does
+not activate the pressed label or advance from hours to minutes. Text mode
+validates the entered hour and minute before saving and returns focus to the
+invalid field.
 
 Picker surfaces reset density to `medium`, following MD3 guidance against
 densifying focused tasks; `DateField`, `TimeField`, and the docked field follow

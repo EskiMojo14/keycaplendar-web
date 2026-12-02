@@ -33,5 +33,6 @@ export const rangeEnd = (formattedDate: string) => `End date ${formattedDate}`;
 export const rangeTo = "to";
 export const required = "A date is required.";
 export const rangeRequired = "Choose a start and end date.";
+export const rangeOrder = "End date must be on or after start date.";
 export const dateField = "Choose date";
 export const loadingCalendar = "Calendar";
