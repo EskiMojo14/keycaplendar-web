@@ -86,6 +86,9 @@ viewport height. The surface clips overflow; only the calendar content area
 scrolls when needed, keeping the toolbar visible. That scroll area reserves a
 stable gutter to prevent width shifts. Navigation hit targets stay inside the
 surface without introducing horizontal scrolling.
+The docked surface is a manual popover that closes on outside pointer presses,
+outside focus, and Escape. Clicking the field keeps it open rather than
+light-dismissing and replaying the reveal, and the calendar button toggles it.
 
 ## Time picker variants
 
