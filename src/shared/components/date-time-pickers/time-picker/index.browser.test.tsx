@@ -33,6 +33,36 @@ test("dragging between clock labels selects the destination once", async () => {
   expect(onValueChange).toHaveBeenLastCalledWith("17:30");
 });
 
+test("cancelling a dial press keeps the current hour and does not advance to minutes", async () => {
+  await page.render(
+    <TimePicker open value="14:30" onOpenChange={() => {}} onValueChange={() => {}} />,
+  );
+  const dial = page.getByRole("group", { name: "Clock face" });
+  const hour = dial.getByRole("button", { name: "Select hour 16" });
+  const label = hour.element();
+  let cancelEvent: PointerEvent | undefined;
+  label.addEventListener(
+    "pointerdown",
+    (event) => {
+      if (!(event instanceof PointerEvent)) return;
+      const { pointerId, pointerType } = event;
+      cancelEvent = new PointerEvent("pointercancel", { bubbles: true, pointerId, pointerType });
+    },
+    { once: true },
+  );
+
+  await userEvent.pointer({ target: label, keys: "[MouseLeft>]" });
+  if (!cancelEvent) throw new Error("The dial label did not receive a pointer press.");
+  label.dispatchEvent(cancelEvent);
+  await userEvent.pointer({ target: dial.element(), keys: "[/MouseLeft]" });
+
+  await expect
+    .element(dial.getByRole("button", { name: "Select hour 14" }))
+    .toHaveAttribute("aria-pressed", "true");
+  await userEvent.click(hour);
+  await expect.element(dial.getByRole("button", { name: "Select minute 30" })).toHaveFocus();
+});
+
 test("choosing an hour moves focus to the nearest minute", async () => {
   await page.render(
     <TimePicker open value="14:32" onOpenChange={() => {}} onValueChange={() => {}} />,

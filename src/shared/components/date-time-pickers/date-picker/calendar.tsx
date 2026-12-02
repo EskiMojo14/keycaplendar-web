@@ -7,7 +7,10 @@ import {
   getDaysInMonth,
   isSameDay,
   isSameMonth,
+  lastDayOfMonth,
+  lastDayOfYear,
   startOfMonth,
+  startOfYear,
 } from "date-fns";
 import { useCallback, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
@@ -73,7 +76,40 @@ function findNearestAvailableDate(date: Date, constraints: DateConstraints) {
     if (after <= max && !isDateUnavailable(after, constraints)) return after;
   }
 
-  return boundedDate;
+  return null;
+}
+
+function getActiveDate(date: Date, constraints: DateConstraints) {
+  return findNearestAvailableDate(date, constraints) ?? clampDate(date, constraints.bounds);
+}
+
+type CalendarPeriod = "month" | "year";
+
+function findAvailablePeriodDate(
+  target: Date,
+  period: CalendarPeriod,
+  step: -1 | 1,
+  constraints: DateConstraints,
+) {
+  const { min, max } = constraints.bounds;
+  const periodStart = period === "month" ? startOfMonth(target) : startOfYear(target);
+  const periodEnd = period === "month" ? lastDayOfMonth(target) : lastDayOfYear(target);
+  if (periodEnd < min || periodStart > max) return null;
+
+  const periodBounds = {
+    min: periodStart < min ? min : periodStart,
+    max: periodEnd > max ? max : periodEnd,
+  };
+  const inPeriod = findNearestAvailableDate(target, { ...constraints, bounds: periodBounds });
+  if (inPeriod) return inPeriod;
+
+  // Only an empty period can be skipped, and only in the direction of travel.
+  const edge = step === 1 ? periodBounds.max : periodBounds.min;
+  for (let date = addDays(edge, step); date >= min && date <= max; date = addDays(date, step)) {
+    if (!isDateUnavailable(date, constraints)) return date;
+  }
+
+  return null;
 }
 
 function centerSelectedYear(years: HTMLFieldSetElement | null, variant: "modal" | "docked") {
@@ -106,12 +142,12 @@ export function DateCalendar({
   const parsedValue = parseIsoDate(value);
   const parsedInitialDate = parseIsoDate(initialDate);
   const [activeDate, setActiveDate] = useState(() =>
-    findNearestAvailableDate(parsedValue ?? parsedInitialDate ?? getToday(), constraints),
+    getActiveDate(parsedValue ?? parsedInitialDate ?? getToday(), constraints),
   );
   const [previousValue, setPreviousValue] = useState(value);
   if (previousValue !== value) {
     setPreviousValue(value);
-    if (parsedValue) setActiveDate(findNearestAvailableDate(parsedValue, constraints));
+    if (parsedValue) setActiveDate(getActiveDate(parsedValue, constraints));
   }
   const [view, setView] = useState<"days" | "months" | "years">("days");
   const dayRefs = useRef(new Map<IsoDate, HTMLButtonElement>());
@@ -133,7 +169,7 @@ export function DateCalendar({
     if (isDisabled(target)) return;
 
     const update = () => {
-      setActiveDate(findNearestAvailableDate(target, constraints));
+      setActiveDate(target);
       if (view !== "days") setView("days");
       requestAnimationFrame(() => dayRefs.current.get(toIsoDate(target))?.focus());
     };
@@ -164,44 +200,20 @@ export function DateCalendar({
     event.preventDefault();
     moveFocus(target);
   };
-  const previousMonth = () => {
-    const target = addMonths(activeDate, -1);
-    if (endOfMonth(target) < bounds.min) return;
-    const availableDate = findNearestAvailableDate(target, constraints);
-    transitionDatePickerElement(
-      calendarRef.current,
-      () => setActiveDate(availableDate),
-      "previous",
-    );
-  };
-  const nextMonth = () => {
-    const target = addMonths(activeDate, 1);
-    if (startOfMonth(target) > bounds.max) return;
-    const availableDate = findNearestAvailableDate(target, constraints);
-    transitionDatePickerElement(calendarRef.current, () => setActiveDate(availableDate), "next");
-  };
-  const previousYear = () => {
-    const target = addYears(activeDate, -1);
-    if (endOfMonth(target) < bounds.min) return;
-    const availableDate = findNearestAvailableDate(target, constraints);
-    transitionDatePickerElement(
-      calendarRef.current,
-      () => setActiveDate(availableDate),
-      "previous",
-    );
-  };
-  const nextYear = () => {
-    const target = addYears(activeDate, 1);
-    if (startOfMonth(target) > bounds.max) return;
-    const availableDate = findNearestAvailableDate(target, constraints);
-    transitionDatePickerElement(calendarRef.current, () => setActiveDate(availableDate), "next");
+  const movePeriod = (period: CalendarPeriod, step: -1 | 1) => {
+    const target = period === "month" ? addMonths(activeDate, step) : addYears(activeDate, step);
+    const availableDate = findAvailablePeriodDate(target, period, step, constraints);
+    if (!availableDate) return;
+
+    const direction = step === 1 ? "next" : "previous";
+    transitionDatePickerElement(calendarRef.current, () => setActiveDate(availableDate), direction);
   };
   const chooseMonth = (month: number) => {
     const monthStart = new Date(activeDate.getFullYear(), month, 1);
     if (endOfMonth(monthStart) < bounds.min || monthStart > bounds.max) return;
     const day = Math.min(activeDate.getDate(), getDaysInMonth(monthStart));
     const target = new Date(activeDate.getFullYear(), month, day);
-    const boundedTarget = findNearestAvailableDate(target, constraints);
+    const boundedTarget = getActiveDate(target, constraints);
     transitionDatePickerElement(calendarRef.current, () => {
       setActiveDate(boundedTarget);
       setView("days");
@@ -213,7 +225,7 @@ export function DateCalendar({
     const day = Math.min(activeDate.getDate(), getDaysInMonth(monthStart));
     const target = new Date(year, activeDate.getMonth(), day);
     target.setHours(0, 0, 0, 0);
-    const boundedTarget = findNearestAvailableDate(target, constraints);
+    const boundedTarget = getActiveDate(target, constraints);
 
     // The modal's combined period button asks for a year, then a month.
     if (variant === "modal") {
@@ -271,7 +283,7 @@ export function DateCalendar({
                 icon={<MdSymbol size={24}>chevron_left</MdSymbol>}
                 aria-label={copy.previousMonth}
                 disabled={endOfMonth(addMonths(activeDate, -1)) < bounds.min}
-                onClick={previousMonth}
+                onClick={() => movePeriod("month", -1)}
               />
               <PickerButton
                 {...bem({ element: "period-button" })}
@@ -295,7 +307,7 @@ export function DateCalendar({
                 icon={<MdSymbol size={24}>chevron_right</MdSymbol>}
                 aria-label={copy.nextMonth}
                 disabled={startOfMonth(addMonths(activeDate, 1)) > bounds.max}
-                onClick={nextMonth}
+                onClick={() => movePeriod("month", 1)}
               />
             </div>
             <div {...bem({ element: "navigation-group" })}>
@@ -305,7 +317,7 @@ export function DateCalendar({
                 icon={<MdSymbol size={24}>chevron_left</MdSymbol>}
                 aria-label={copy.previousYear}
                 disabled={activeDate.getFullYear() <= firstYear}
-                onClick={previousYear}
+                onClick={() => movePeriod("year", -1)}
               />
               <PickerButton
                 {...bem({ element: "period-button" })}
@@ -329,7 +341,7 @@ export function DateCalendar({
                 icon={<MdSymbol size={24}>chevron_right</MdSymbol>}
                 aria-label={copy.nextYear}
                 disabled={activeDate.getFullYear() >= lastYear}
-                onClick={nextYear}
+                onClick={() => movePeriod("year", 1)}
               />
             </div>
           </div>
@@ -360,7 +372,7 @@ export function DateCalendar({
                 icon={<MdSymbol size={24}>chevron_left</MdSymbol>}
                 aria-label={copy.previousMonth}
                 disabled={endOfMonth(addMonths(activeDate, -1)) < bounds.min}
-                onClick={previousMonth}
+                onClick={() => movePeriod("month", -1)}
               />
               <IconButton
                 color="standard"
@@ -368,7 +380,7 @@ export function DateCalendar({
                 icon={<MdSymbol size={24}>chevron_right</MdSymbol>}
                 aria-label={copy.nextMonth}
                 disabled={startOfMonth(addMonths(activeDate, 1)) > bounds.max}
-                onClick={nextMonth}
+                onClick={() => movePeriod("month", 1)}
               />
             </div>
           </>
