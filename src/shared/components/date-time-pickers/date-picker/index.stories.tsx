@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
 
+import { Button } from "#/shared/components/buttons/button";
 import preview from "#storybook/preview";
 
 import { ModalDatePicker } from "./index";
@@ -11,19 +12,22 @@ function ControlledModalDatePicker(props: ModalDatePickerProps) {
   const [value, setValue] = useState(props.value);
 
   return (
-    <ModalDatePicker
-      {...props}
-      open={open}
-      value={value}
-      onOpenChange={(nextOpen) => {
-        setOpen(nextOpen);
-        props.onOpenChange(nextOpen);
-      }}
-      onValueChange={(nextValue) => {
-        setValue(nextValue);
-        props.onValueChange(nextValue);
-      }}
-    />
+    <>
+      <Button onClick={() => setOpen(true)}>Open date picker</Button>
+      <ModalDatePicker
+        {...props}
+        open={open}
+        value={value}
+        onOpenChange={(nextOpen) => {
+          setOpen(nextOpen);
+          props.onOpenChange(nextOpen);
+        }}
+        onValueChange={(nextValue) => {
+          setValue(nextValue);
+          props.onValueChange(nextValue);
+        }}
+      />
+    </>
   );
 }
 
@@ -84,5 +88,18 @@ export const ModalMonthYearSelection = ModalCalendar.extend({
     await waitFor(() =>
       expect(canvas.getByRole("button", { name: "Tuesday, 2 March 2027" })).toHaveFocus(),
     );
+  },
+});
+
+export const ModalFullScreen = ModalCalendar.extend({
+  name: "Modal Full Screen (Mobile)",
+  globals: { viewport: { value: "mobile2", isRotated: false } },
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.queryByRole("button", { name: "OK" })).not.toBeInTheDocument();
+
+    await userEvent.click(canvas.getByRole("button", { name: "Friday, 4 December 2026" }));
+
+    await waitFor(() => expect(canvas.getByText("Fri, 4 Dec 2026")).toBeVisible());
+    await expect(canvas.getByRole("button", { name: "Save" })).toBeVisible();
   },
 });

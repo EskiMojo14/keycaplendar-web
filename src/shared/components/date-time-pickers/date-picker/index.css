@@ -392,6 +392,17 @@
 
 .modal-date-picker {
   inline-size: min(360px, 100%);
+  max-block-size: inherit;
+  overflow-y: auto;
+
+  &--input &__content {
+    min-block-size: 0;
+  }
+
+  /* Close and Save replace Cancel and OK only in the compact full-screen layout. */
+  &__toolbar {
+    display: none;
+  }
 
   &__header {
     display: flex;
@@ -441,6 +452,10 @@
     padding: 16px 24px;
   }
 
+  &__field {
+    inline-size: 100%;
+  }
+
   &__actions {
     display: flex;
     min-block-size: 64px;
@@ -457,6 +472,24 @@
 
   &__popover {
     --date-picker-docked-max-block-size: min(456px, calc(100dvh - 16px));
+    /* Clip outside the surface by its shadow's reach, with concentric corners. */
+    --date-picker-docked-clip-outset: 24px;
+    --date-picker-docked-clip-radius: calc(
+      var(--md-sys-shape-large) + var(--date-picker-docked-clip-outset)
+    );
+    --date-picker-docked-clip-open: inset(
+      calc(-1 * var(--date-picker-docked-clip-outset)) round var(--date-picker-docked-clip-radius)
+    );
+    --date-picker-docked-clip-below: inset(
+      calc(-1 * var(--date-picker-docked-clip-outset))
+        calc(-1 * var(--date-picker-docked-clip-outset)) 100%
+        calc(-1 * var(--date-picker-docked-clip-outset)) round var(--date-picker-docked-clip-radius)
+    );
+    --date-picker-docked-clip-above: inset(
+      100% calc(-1 * var(--date-picker-docked-clip-outset))
+        calc(-1 * var(--date-picker-docked-clip-outset))
+        calc(-1 * var(--date-picker-docked-clip-outset)) round var(--date-picker-docked-clip-radius)
+    );
 
     position: fixed;
     z-index: 1;
@@ -471,18 +504,22 @@
     background: var(--md-sys-color-surface-container-high);
     color: var(--md-sys-color-on-surface);
     box-shadow: var(--md-sys-elevation-shadow-level3);
+    clip-path: var(--date-picker-docked-clip-below);
     opacity: 0;
-    scale: 0.96;
     transition:
       block-size var(--md-sys-motion-spring-default-spatial-duration)
         var(--md-sys-motion-spring-default-spatial),
+      clip-path var(--md-sys-motion-spring-default-spatial-duration)
+        var(--md-sys-motion-spring-default-spatial),
       opacity var(--md-sys-motion-spring-fast-effects-duration)
         var(--md-sys-motion-spring-fast-effects),
-      scale var(--md-sys-motion-spring-default-spatial-duration)
-        var(--md-sys-motion-spring-default-spatial),
       display var(--md-sys-motion-spring-default-spatial-duration),
       overlay var(--md-sys-motion-spring-default-spatial-duration);
     transition-behavior: allow-discrete;
+
+    &[data-placement="above"] {
+      clip-path: var(--date-picker-docked-clip-above);
+    }
 
     @supports (position-area: block-end) {
       inset: auto;
@@ -503,8 +540,8 @@
 
     &:popover-open {
       display: block;
+      clip-path: var(--date-picker-docked-clip-open);
       opacity: 1;
-      scale: 1;
     }
 
     &:popover-open:focus-visible {
@@ -517,7 +554,6 @@
 @starting-style {
   .docked-date-picker__popover:popover-open {
     opacity: 0;
-    scale: 0.96;
   }
 }
 
@@ -529,18 +565,18 @@ dialog.date-picker-dialog {
   inline-size: min(360px, calc(100% - 2rem));
   min-inline-size: 0;
   max-block-size: min(600px, calc(100dvh - 2rem));
-  overflow-y: auto;
-  background: var(--md-sys-color-surface-container-high);
-  box-shadow: var(--md-sys-elevation-shadow-level3);
 }
 
 dialog.date-range-dialog {
   inline-size: min(100%, 840px);
   min-inline-size: min(320px, calc(100% - 1rem));
   max-block-size: calc(100dvh - 1rem);
-  border-radius: var(--md-sys-shape-extra-large);
-  background: var(--md-sys-color-surface-container-high);
-  box-shadow: var(--md-sys-elevation-shadow-level3);
+
+  &:has(.date-range-picker--input) {
+    inline-size: min(360px, calc(100% - 2rem));
+    min-inline-size: 0;
+    max-block-size: min(600px, calc(100dvh - 2rem));
+  }
 }
 
 .date-range-picker {
@@ -550,33 +586,63 @@ dialog.date-range-dialog {
   max-block-size: inherit;
   flex-direction: column;
 
+  /* A 56px close/Save row, then the title and headline inset 64px to align after the close icon. */
   &__header {
     display: grid;
     min-block-size: 128px;
+    grid-template-areas:
+      "close . save"
+      ". heading toggle";
     grid-template-columns: 48px minmax(0, 1fr) auto;
+    grid-template-rows: 56px 1fr;
     align-items: center;
-    gap: 16px;
-    padding: 12px 16px;
+    column-gap: 8px;
+    padding: 0 8px 12px;
     border-block-end: 1px solid var(--md-sys-color-outline-variant);
   }
 
+  &__close {
+    grid-area: close;
+  }
+
+  &__save {
+    grid-area: save;
+  }
+
+  &__toggle {
+    grid-area: toggle;
+    align-self: end;
+    justify-self: end;
+  }
+
   &__heading {
+    grid-area: heading;
+    align-self: end;
     min-inline-size: 0;
+    padding-inline-end: 4px;
   }
 
   &__title {
-    margin-block-end: 8px;
     color: var(--md-sys-color-on-surface-variant);
-    font: var(--md-sys-typescale-title-small);
-    letter-spacing: var(--md-sys-typescale-title-small-letter-spacing);
+    font: var(--md-sys-typescale-label-large);
+    letter-spacing: var(--md-sys-typescale-label-large-letter-spacing);
   }
 
   &__headline {
     overflow: hidden;
+    color: var(--md-sys-color-on-surface-variant);
     font: var(--md-sys-typescale-title-large);
     letter-spacing: var(--md-sys-typescale-title-large-letter-spacing);
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  &__calendar-error {
+    margin: 0;
+    padding: 12px 24px 0;
+    color: var(--md-sys-color-error);
+    font: var(--md-sys-typescale-body-small);
+    letter-spacing: var(--md-sys-typescale-body-small-letter-spacing);
   }
 
   &__input {
@@ -584,6 +650,38 @@ dialog.date-range-dialog {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
     padding: 16px 24px;
+  }
+
+  &__actions {
+    display: flex;
+    min-block-size: 64px;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 8px 16px 8px 8px;
+  }
+
+  /* Input mode uses the basic modal layout on every window size. */
+  &--input {
+    max-block-size: inherit;
+    overflow-y: auto;
+
+    .date-range-picker__header {
+      display: flex;
+      min-block-size: 120px;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 16px 12px 12px 24px;
+    }
+
+    .date-range-picker__title {
+      margin-block-end: 8px;
+    }
+
+    .date-range-picker__headline {
+      font: var(--md-sys-typescale-headline-large);
+      letter-spacing: var(--md-sys-typescale-headline-large-letter-spacing);
+    }
   }
 
   &__months {
@@ -739,28 +837,66 @@ dialog.date-range-dialog {
   }
 }
 
-@media (max-width: 599px) {
-  dialog.date-range-dialog {
-    inline-size: calc(100% - 1rem);
+/* MD3 recommends full-screen calendar pickers on compact windows; input mode stays a basic dialog. */
+@media (--phone) {
+  dialog:is(.date-picker-dialog, .date-range-dialog):not(
+      :has(.modal-date-picker--input, .date-range-picker--input)
+    ) {
+    inline-size: 100%;
     min-inline-size: 0;
-    max-block-size: calc(100dvh - 1rem);
+    max-inline-size: none;
+    max-block-size: none;
+    border-radius: var(--md-sys-shape-none);
+
+    > .dialog__container {
+      border-radius: var(--md-sys-shape-none);
+      box-shadow: none;
+    }
   }
 
-  .date-range-picker {
-    &__header {
-      gap: 8px;
+  .modal-date-picker:not(.modal-date-picker--input) {
+    display: flex;
+    inline-size: 100%;
+    min-block-size: 100vh;
+    min-block-size: 100dvh;
+    flex-direction: column;
+
+    .modal-date-picker__toolbar {
+      display: flex;
+      min-block-size: 56px;
+      align-items: center;
+      justify-content: space-between;
       padding-inline: 8px;
     }
 
-    &__input {
-      padding-inline: 12px;
+    .modal-date-picker__header {
+      min-block-size: 0;
+      padding-block-start: 0;
+      padding-inline-start: 64px;
+    }
+
+    .modal-date-picker__content {
+      flex: 1 0 auto;
+    }
+
+    .modal-date-picker__actions {
+      display: none;
+    }
+  }
+
+  .date-range-picker:not(.date-range-picker--input) {
+    block-size: 100vh;
+    block-size: 100dvh;
+
+    .date-range-picker__months {
+      flex: 1 1 0;
     }
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .docked-date-picker__popover {
-    scale: none;
+    clip-path: none;
     transition:
       opacity var(--md-sys-motion-spring-fast-effects-duration)
         var(--md-sys-motion-spring-fast-effects),

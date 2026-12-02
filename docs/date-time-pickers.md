@@ -32,6 +32,16 @@ Import from `#/shared/components/date-time-pickers/date-picker`:
 - `DateRangePicker` provides the range dialog with start/end fields and
   scrollable months.
 
+Below 600px (the `--phone` breakpoint), MD3 recommends a full-screen modal on
+compact windows, so the modal and range dialogs fill the window with no corner
+radius or shadow. The modal picker replaces Cancel and OK with a close icon
+and a Save button in a 56px row, and indents its title and headline by 64px to
+align after the close icon. The range header always uses this layout: a 56px
+close/Save row and a 128px header, with a label-large title and title-large
+headline in `on-surface-variant`. Both keep the date picker container color
+(`surface-container-high`), following Compose's full-screen `DateRangePicker`
+sample instead of the generic full-screen dialog's `surface`.
+
 For example:
 
 ```tsx
@@ -63,10 +73,14 @@ current month).
 The range band shares the selected date's height and joins behind each endpoint
 at its center, so the selected date itself defines the rounded end shape.
 Calendar month and year navigation slides in the direction of travel, while
-switching calendar views or input mode cross-fades. The modal and docked picker
-use spring-based entry and exit motion. Reduced-motion preferences remove
-spatial transitions, and browsers without scoped View Transitions update
-calendar content immediately.
+switching calendar views cross-fades. Switching between calendar and input mode
+fades the content below the header through while the dialog surface morphs
+between the two sizes, including between the phone full-screen layout and the
+basic input dialog. The morph uses Web Animations rather than a scoped View
+Transition, which would hold the picker at its old size until it finished. The
+modal and docked picker use spring-based entry and exit motion. Reduced-motion
+preferences remove spatial transitions and switch modes immediately, and
+browsers without scoped View Transitions update calendar content immediately.
 The docked surface resizes smoothly to its calendar content and stays within the
 viewport height. The surface clips overflow; only the calendar content area
 scrolls when needed, keeping the toolbar visible. That scroll area reserves a

@@ -19,7 +19,7 @@ import {
   toIsoDate,
 } from "./lib";
 import type { DateConstraints, IsoDate } from "./lib";
-import { transitionDatePickerElement } from "./transition";
+import { transitionDatePickerMode } from "./transition";
 
 const bem = BEMHelper("modal-date-picker");
 
@@ -92,7 +92,7 @@ function ModalDatePickerContent({
   });
   const [mode, setMode] = useState<"calendar" | "input">("calendar");
   const [inputError, setInputError] = useState<string>();
-  const contentRef = useRef<HTMLElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const bounds = useMemo(() => getDateBounds(min, max), [max, min]);
   const constraints = useMemo<DateConstraints>(
     () => ({ bounds, isDateDisabled }),
@@ -122,7 +122,7 @@ function ModalDatePickerContent({
   };
   const toggleMode = () => {
     if (mode === "input" && !commitInput()) return;
-    transitionDatePickerElement(contentRef.current, () =>
+    transitionDatePickerMode(rootRef.current, () =>
       setMode((current) => (current === "calendar" ? "input" : "calendar")),
     );
   };
@@ -134,7 +134,19 @@ function ModalDatePickerContent({
   };
 
   return (
-    <div {...bem()}>
+    <div {...bem({ modifiers: mode === "input" ? ["input"] : [] })} ref={rootRef}>
+      <div {...bem({ element: "toolbar" })}>
+        <IconButton
+          color="standard"
+          size="small"
+          icon={<MdSymbol size={24}>close</MdSymbol>}
+          aria-label={copy.cancel}
+          onClick={() => onOpenChange(false)}
+        />
+        <Button color="text" onClick={commit}>
+          {copy.save}
+        </Button>
+      </div>
       <header {...bem({ element: "header" })}>
         <div {...bem({ element: "heading" })}>
           <div {...bem({ element: "title" })}>
@@ -150,12 +162,7 @@ function ModalDatePickerContent({
           onClick={toggleMode}
         />
       </header>
-      <div
-        {...bem({ element: "content", extra: "date-picker-transition-scope" })}
-        ref={(element) => {
-          contentRef.current = element;
-        }}
-      >
+      <div {...bem({ element: "content" })}>
         {mode === "calendar" ? (
           <DateCalendar
             value={toIsoDate(draft.date)}
@@ -171,6 +178,7 @@ function ModalDatePickerContent({
         ) : (
           <div {...bem({ element: "input" })}>
             <TextField
+              {...bem({ element: "field" })}
               label={copy.date}
               value={draft.inputValue}
               autoComplete="off"
@@ -187,7 +195,7 @@ function ModalDatePickerContent({
                 if (event.key === "Enter") {
                   event.preventDefault();
                   if (commitInput()) {
-                    transitionDatePickerElement(contentRef.current, () => setMode("calendar"));
+                    transitionDatePickerMode(rootRef.current, () => setMode("calendar"));
                   }
                 }
               }}
