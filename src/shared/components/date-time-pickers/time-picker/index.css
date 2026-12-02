@@ -1,0 +1,507 @@
+@property --time-picker-rotation {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+@property --time-picker-radius {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 101px;
+}
+
+@keyframes time-picker-face-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.time-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  color: var(--md-sys-color-on-surface);
+
+  &--horizontal {
+    gap: 24px;
+    padding-inline: 24px;
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  &--horizontal &__content {
+    flex-direction: row;
+  }
+
+  &--horizontal&--input &__content {
+    justify-content: center;
+  }
+
+  &__display {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    transition: gap var(--md-sys-motion-spring-default-spatial-duration)
+      var(--md-sys-motion-spring-default-spatial);
+
+    &--horizontal {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+
+  &--input &__display {
+    gap: 8px;
+  }
+
+  &__fields,
+  &__period,
+  &__dial {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  &__fields {
+    display: flex;
+    align-items: flex-start;
+  }
+
+  &__field-slot {
+    inline-size: 100px;
+    transition: inline-size var(--md-sys-motion-spring-default-spatial-duration)
+      var(--md-sys-motion-spring-default-spatial);
+  }
+
+  &--vertical &__field-slot--wide {
+    inline-size: 132px;
+  }
+
+  &__time-selector,
+  &__time-input {
+    inline-size: 100%;
+    block-size: 120px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--md-sys-shape-large);
+    background: var(--md-sys-color-surface-container-lowest);
+    color: var(--md-sys-color-on-surface);
+    font: var(--md-sys-typescale-display-large);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: var(--md-sys-typescale-display-large-letter-spacing);
+    text-align: center;
+    transition:
+      color var(--md-sys-motion-spring-fast-effects-duration)
+        var(--md-sys-motion-spring-fast-effects),
+      box-shadow var(--md-sys-motion-spring-fast-effects-duration)
+        var(--md-sys-motion-spring-fast-effects);
+  }
+
+  &__time-selector {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+
+    &--selected {
+      box-shadow: inset 0 0 0 2px var(--md-sys-color-primary);
+      color: var(--md-sys-color-primary);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--md-sys-color-secondary);
+      outline-offset: 2px;
+    }
+  }
+
+  &__input-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__time-input {
+    caret-color: var(--md-sys-color-primary);
+
+    &:focus {
+      outline: none;
+      box-shadow: inset 0 0 0 2px var(--md-sys-color-primary);
+      color: var(--md-sys-color-primary);
+    }
+
+    &--error,
+    &--error:focus {
+      background: var(--md-sys-color-error-container);
+      box-shadow: inset 0 0 0 2px var(--md-sys-color-error);
+      color: var(--md-sys-color-on-error-container);
+      caret-color: var(--md-sys-color-error);
+    }
+  }
+
+  &__supporting-text {
+    padding-inline: 4px;
+    color: var(--md-sys-color-error);
+    font: var(--md-sys-typescale-body-small);
+    letter-spacing: var(--md-sys-typescale-body-small-letter-spacing);
+  }
+
+  &__separator {
+    display: grid;
+    inline-size: 16px;
+    block-size: 120px;
+    place-items: center;
+    color: var(--md-sys-color-on-surface);
+    font: var(--md-sys-typescale-display-large);
+    translate: 0 -4px;
+  }
+
+  &__period {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    inline-size: 56px;
+    block-size: 120px;
+
+    &--horizontal {
+      flex-direction: row;
+      gap: 16px;
+      inline-size: auto;
+      block-size: 40px;
+    }
+  }
+
+  &__period-button {
+    --time-picker-period-radius: 28px;
+
+    position: relative;
+    isolation: isolate;
+    flex: 1;
+    min-inline-size: 48px;
+    min-block-size: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--time-picker-period-radius);
+    background: var(--md-sys-color-surface-container-lowest);
+    color: var(--md-sys-color-on-surface-variant);
+    font: var(--md-sys-typescale-title-medium);
+    letter-spacing: var(--md-sys-typescale-title-medium-letter-spacing);
+    cursor: pointer;
+    transition:
+      border-radius var(--md-sys-motion-spring-fast-spatial-duration)
+        var(--md-sys-motion-spring-fast-spatial),
+      background-color var(--md-sys-motion-spring-fast-effects-duration)
+        var(--md-sys-motion-spring-fast-effects),
+      color var(--md-sys-motion-spring-fast-effects-duration)
+        var(--md-sys-motion-spring-fast-effects);
+
+    &--selected {
+      background: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
+      font-weight: 700;
+    }
+
+    &--selected,
+    &:active {
+      --time-picker-period-radius: 12px;
+    }
+
+    &:focus-visible {
+      z-index: 1;
+      outline: 3px solid var(--md-sys-color-secondary);
+      outline-offset: 2px;
+    }
+  }
+
+  &__period--horizontal &__period-button:not(:is(.time-picker__period-button--selected, :active)) {
+    --time-picker-period-radius: 20px;
+  }
+
+  /* Collapsing the grid track resizes the dialog with the spring, as in the MD3 guidance video. */
+  &__dial-slot {
+    display: grid;
+    grid-template-rows: 1fr;
+    margin-block-start: 12px;
+    transition:
+      grid-template-rows var(--md-sys-motion-spring-default-spatial-duration)
+        var(--md-sys-motion-spring-default-spatial),
+      grid-template-columns var(--md-sys-motion-spring-default-spatial-duration)
+        var(--md-sys-motion-spring-default-spatial),
+      margin var(--md-sys-motion-spring-default-spatial-duration)
+        var(--md-sys-motion-spring-default-spatial),
+      opacity var(--md-sys-motion-spring-fast-effects-duration)
+        var(--md-sys-motion-spring-fast-effects);
+  }
+
+  &--input &__dial-slot {
+    grid-template-rows: 0fr;
+    margin-block-start: 0;
+    opacity: 0;
+  }
+
+  &--horizontal &__dial-slot {
+    grid-template-columns: 1fr;
+    margin-block-start: 0;
+    margin-inline-start: 52px;
+  }
+
+  &--horizontal&--input &__dial-slot {
+    grid-template-rows: 0fr;
+    grid-template-columns: 0fr;
+    margin-inline-start: 0;
+  }
+
+  &__dial-clip {
+    min-inline-size: 0;
+    min-block-size: 0;
+    overflow: clip;
+    /* Leaves room for the dial labels' focus rings. */
+    overflow-clip-margin: 8px;
+  }
+
+  &__dial {
+    position: relative;
+    inline-size: 256px;
+    block-size: 256px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--md-sys-color-surface-container-lowest);
+    corner-shape: round;
+    touch-action: none;
+    user-select: none;
+    transition:
+      --time-picker-rotation var(--md-sys-motion-spring-default-spatial-duration)
+        var(--md-sys-motion-spring-default-spatial),
+      --time-picker-radius var(--md-sys-motion-spring-default-spatial-duration)
+        var(--md-sys-motion-spring-default-spatial);
+  }
+
+  /* Zero-size frames at the dial centre, so turning them never adds scrollable overflow. */
+  &__hand {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    rotate: var(--time-picker-rotation);
+    pointer-events: none;
+
+    &--highlight {
+      z-index: 1;
+    }
+  }
+
+  &__track {
+    position: absolute;
+    bottom: 0;
+    left: -1px;
+    inline-size: 2px;
+    block-size: var(--time-picker-radius);
+    background: var(--md-sys-color-primary);
+  }
+
+  &__handle,
+  &__highlight {
+    position: absolute;
+    top: calc(-1 * var(--time-picker-radius) - 24px);
+    left: -24px;
+    inline-size: 48px;
+    block-size: 48px;
+    border-radius: 50%;
+    corner-shape: round;
+  }
+
+  &__handle {
+    background: var(--md-sys-color-primary);
+  }
+
+  &__highlight {
+    overflow: hidden;
+  }
+
+  &__face {
+    position: absolute;
+    inset: 0;
+  }
+
+  &__face,
+  &__highlight-face {
+    animation: time-picker-face-in var(--md-sys-motion-spring-default-effects-duration)
+      var(--md-sys-motion-spring-default-effects);
+  }
+
+  /* Places the dial-sized copy so its centre is the dial centre, then turns it back. */
+  &__highlight-face {
+    position: absolute;
+    top: calc(var(--time-picker-radius) + 24px - 128px);
+    left: -104px;
+    inline-size: 256px;
+    block-size: 256px;
+    rotate: calc(var(--time-picker-rotation) * -1);
+  }
+
+  &__dial-label,
+  &__highlight-label {
+    position: absolute;
+    display: grid;
+    inline-size: 48px;
+    block-size: 48px;
+    place-items: center;
+    font: var(--md-sys-typescale-body-large);
+    letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
+    translate: -50% -50%;
+  }
+
+  &__dial-label {
+    isolation: isolate;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--md-sys-color-on-surface);
+    corner-shape: round;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 3px solid var(--md-sys-color-secondary);
+      outline-offset: 2px;
+    }
+  }
+
+  &__highlight-label {
+    color: var(--md-sys-color-on-primary);
+  }
+
+  &__center {
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    left: 50%;
+    inline-size: 8px;
+    block-size: 8px;
+    border-radius: 50%;
+    background: var(--md-sys-color-primary);
+    corner-shape: round;
+    translate: -50% -50%;
+    pointer-events: none;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__mode-toggle {
+    margin-inline-end: auto;
+  }
+
+  &__visually-hidden {
+    position: absolute;
+    display: block;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  &__field {
+    min-inline-size: 0;
+  }
+}
+
+dialog.time-picker-dialog {
+  inline-size: fit-content;
+  min-inline-size: 0;
+  max-inline-size: calc(100% - 2rem);
+  max-block-size: calc(100dvh - 2rem);
+  overflow: auto;
+  background: var(--md-sys-color-surface-container);
+  box-shadow: var(--md-sys-elevation-shadow-level3);
+}
+
+@media (max-width: 599px) {
+  .time-picker--horizontal {
+    gap: 12px;
+    padding-inline: 12px;
+
+    .time-picker__content {
+      flex-direction: column;
+    }
+
+    .time-picker__display--horizontal {
+      flex-direction: row;
+      align-items: flex-start;
+    }
+
+    .time-picker__field-slot--wide {
+      inline-size: 132px;
+    }
+
+    .time-picker__period--horizontal {
+      flex-direction: column;
+      gap: 8px;
+      inline-size: 56px;
+      block-size: 120px;
+
+      .time-picker__period-button:not(:is(.time-picker__period-button--selected, :active)) {
+        --time-picker-period-radius: 28px;
+      }
+    }
+
+    .time-picker__dial-slot {
+      grid-template-rows: 1fr;
+      grid-template-columns: none;
+      margin-block-start: 12px;
+      margin-inline-start: 0;
+    }
+
+    &.time-picker--input .time-picker__dial-slot {
+      grid-template-rows: 0fr;
+      grid-template-columns: none;
+      margin-block-start: 0;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .time-picker__time-selector,
+  .time-picker__time-input,
+  .time-picker__period-button,
+  .time-picker__display,
+  .time-picker__field-slot,
+  .time-picker__dial-slot,
+  .time-picker__dial {
+    transition: none;
+  }
+
+  .time-picker__face,
+  .time-picker__highlight-face {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .time-picker__time-selector--selected,
+  .time-picker__time-input:focus,
+  .time-picker__period-button--selected {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .time-picker__track,
+  .time-picker__handle,
+  .time-picker__center {
+    background: Highlight;
+  }
+
+  .time-picker__highlight-label {
+    color: HighlightText;
+  }
+}

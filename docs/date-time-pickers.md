@@ -1,9 +1,10 @@
 # Date and time pickers
 
-The shared date pickers follow Material Design 3 layouts and use en-GB
-formatting. Their values remain timezone-independent strings:
+The shared date and time pickers follow Material Design 3 layouts and use
+en-GB formatting. Their values remain timezone-independent strings:
 
 - Dates use `YYYY-MM-DD`.
+- Times use 24-hour `HH:mm`.
 - Date ranges use `{ start, end }`, with each endpoint a `YYYY-MM-DD` value or
   `null` while the range is incomplete.
 
@@ -67,15 +68,65 @@ scrolls when needed, keeping the toolbar visible. That scroll area reserves a
 stable gutter to prevent width shifts. Navigation hit targets stay inside the
 surface without introducing horizontal scrolling.
 
-Calendar buttons use the shared Material press ripple, with a static
+## Time picker variants
+
+Import `TimeField` and `TimePicker` from
+`#/shared/components/date-time-pickers/time-picker`:
+
+```tsx
+import { useState } from "react";
+
+import { TimeField } from "#/shared/components/date-time-pickers/time-picker";
+import type { TimeValue } from "#/shared/components/date-time-pickers/time-picker";
+
+function StartTime() {
+  const [time, setTime] = useState<TimeValue | null>("14:30");
+
+  return <TimeField label="Start time" value={time} onValueChange={setTime} />;
+}
+```
+
+`TimePicker` implements the MD3 Expressive time picker, which Compose calls
+the vibrant variant; the scroll time picker is not implemented. It supports
+horizontal (default) and vertical layouts and both 24-hour and 12-hour clock
+displays. Below 600px the horizontal layout falls back to the vertical
+arrangement, so most callers can keep the default.
+Its value is always `HH:mm`, even when the display uses AM/PM. The default is
+the en-GB 24-hour cycle.
+
+The vibrant design has no headline. The dialog uses `surface-container`, with
+the clock/keyboard mode toggle at the start of the actions row. Hour and minute
+selectors are 100×120px (132px wide in the 24-hour vertical layout) on
+`surface-container-lowest`, with a 2px `primary` border when selected. AM/PM is a
+pair of toggle buttons whose corners morph to 12px when selected or pressed. The
+clock face springs the hand along the shortest path and cross-fades between
+hours and minutes. Labels under the handle turn `on-primary` through a clipped
+copy of the face that turns with the hand and counter-rotates by the same
+angle. Switching between dial and text mode keeps the dial mounted (inert in
+text mode) inside a grid track that collapses with the default spatial spring,
+so the dialog resizes smoothly while the dial fades; the hour input then takes
+focus. Text mode uses the same 100×120px fields and shows supporting text only
+for an invalid hour or minute. Exact sizes come from the vibrant Compose
+implementation, as referenced by Kyra Labs, because the MD3 specs page renders
+its tables client-side.
+
+The clock face supports pointer selection, dragging, and keyboard-operated
+hour/minute controls; the text mode validates the entered hour and minute
+before saving.
+
+Both field components accept native disabled state and labels. Keep values in
+the owning form or application state; these pickers do not persist values.
+Calendar and clock buttons use the shared Material press ripple, with a static
 pressed state when reduced motion is enabled.
 
 ## Stories and tests
 
 Stories cover modal calendar and input modes, modal year-then-month selection,
-docked selection, the responsive picker, and range selection. Run the date
+docked selection, the responsive picker, range selection, vertical and
+horizontal clock layouts, 12-hour display, and time input, including invalid
+input feedback. Run the
 picker browser tests with:
 
 ```sh
-vp test --project=browser src/shared/components/date-time-pickers/date-picker/index.browser.test.tsx
+vp test --project=browser src/shared/components/date-time-pickers/date-picker/index.browser.test.tsx src/shared/components/date-time-pickers/time-picker/index.browser.test.tsx
 ```

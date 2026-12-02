@@ -1,0 +1,599 @@
+import { useId, useRef, useState } from "react";
+import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
+import BEMHelper from "react-bem-helper";
+import { flushSync } from "react-dom";
+
+import { Button } from "#/shared/components/buttons/button";
+import { IconButton } from "#/shared/components/buttons/icon-button";
+import { PickerButton } from "#/shared/components/date-time-pickers/picker-button";
+import { Dialog } from "#/shared/components/dialog";
+import { MdSymbol } from "#/shared/components/symbol";
+import { TextField } from "#/shared/components/text-field";
+
+import * as copy from "./copy";
+import { formatTime, parseTime } from "./lib";
+import type { ParsedTime, TimeValue } from "./lib";
+
+const bem = BEMHelper("time-picker");
+
+export type HourCycle = "h12" | "h24";
+type Selection = "hour" | "minute";
+type TimeMode = "clock" | "input";
+
+export interface TimePickerProps {
+  open: boolean;
+  value: TimeValue | null;
+  onOpenChange: (open: boolean) => void;
+  onValueChange: (value: TimeValue) => void;
+  label?: string;
+  hourCycle?: HourCycle;
+  layout?: "vertical" | "horizontal";
+}
+
+export interface TimeFieldProps {
+  value: TimeValue | null;
+  onValueChange: (value: TimeValue) => void;
+  label?: string;
+  hourCycle?: HourCycle;
+  disabled?: boolean;
+  className?: string;
+}
+
+function getDisplayHour(hour: number, hourCycle: HourCycle) {
+  if (hourCycle === "h24") return hour;
+
+  return hour % 12 || 12;
+}
+
+function formatFieldTime(value: TimeValue | null, hourCycle: HourCycle) {
+  const time = parseTime(value);
+  if (!time) return "";
+  const date = new Date(2000, 0, 1, time.hour, time.minute);
+
+  return new Intl.DateTimeFormat(copy.enGbLocale, {
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: hourCycle === "h12" ? "h12" : "h23",
+  }).format(date);
+}
+
+function pad(value: number) {
+  return String(value).padStart(2, "0");
+}
+
+function getCurrentTime(): ParsedTime {
+  const now = new Date();
+
+  return { hour: now.getHours(), minute: now.getMinutes() };
+}
+
+const dialCenter = 128;
+const outerRadius = 101;
+const innerRadius = 69;
+
+function dialPoint(index: number, radius: number) {
+  const angle = (index / 12) * Math.PI * 2;
+
+  return {
+    left: dialCenter + Math.sin(angle) * radius,
+    top: dialCenter - Math.cos(angle) * radius,
+  };
+}
+
+/** Keeps the hand turning the short way round, e.g. from 55 to 0 minutes. */
+function useShortestRotation(angle: number) {
+  const [target, setTarget] = useState(angle);
+  const [rotation, setRotation] = useState(angle);
+
+  if (target !== angle) {
+    const delta = ((((angle - rotation) % 360) + 540) % 360) - 180;
+    setTarget(angle);
+    setRotation(rotation + delta);
+  }
+
+  return rotation;
+}
+
+interface DialLabel {
+  key: string;
+  label: string;
+  accessibleLabel: string;
+  radius: number;
+  index: number;
+  selected: boolean;
+  onSelect: () => void;
+  onStep: (direction: 1 | -1) => void;
+}
+
+interface DialProps {
+  hour: number;
+  minute: number;
+  selection: Selection;
+  hourCycle: HourCycle;
+  onHourChange: (hour: number) => void;
+  onMinuteChange: (minute: number) => void;
+  onSelectionChange: (selection: Selection) => void;
+}
+
+interface DialStyle extends CSSProperties {
+  "--time-picker-rotation": string;
+  "--time-picker-radius": string;
+}
+
+function TimeDial({
+  hour,
+  minute,
+  selection,
+  hourCycle,
+  onHourChange,
+  onMinuteChange,
+  onSelectionChange,
+}: DialProps) {
+  const dialRef = useRef<HTMLFieldSetElement>(null);
+  const dragRef = useRef<{ pointerId: number } | null>(null);
+  const is24Hour = hourCycle === "h24";
+  const selectedIndex = selection === "hour" ? hour % 12 : Math.round(minute / 5) % 12;
+  const selectedRadius = selection === "hour" && is24Hour && hour >= 12 ? innerRadius : outerRadius;
+  const rotation = useShortestRotation(selectedIndex * 30);
+
+  const setFromPointer = (event: ReactPointerEvent<HTMLFieldSetElement>) => {
+    const dial = dialRef.current;
+    if (!dial) return;
+    const bounds = dial.getBoundingClientRect();
+    const x = event.clientX - (bounds.left + bounds.width / 2);
+    const y = event.clientY - (bounds.top + bounds.height / 2);
+    const angle = (Math.atan2(x, -y) + Math.PI * 2) % (Math.PI * 2);
+    const position = Math.round((angle / (Math.PI * 2)) * 12) % 12;
+
+    if (selection === "minute") {
+      const nextMinute = (Math.round(((angle / (Math.PI * 2)) * 60) / 5) * 5) % 60;
+      onMinuteChange(nextMinute);
+      return;
+    }
+
+    if (is24Hour) {
+      const isInner = Math.hypot(x, y) < (outerRadius + innerRadius) / 2;
+      onHourChange(isInner ? position + 12 : position);
+      return;
+    }
+
+    onHourChange(position + (hour >= 12 ? 12 : 0));
+  };
+
+  const handlePointerDown = (event: ReactPointerEvent<HTMLFieldSetElement>) => {
+    if (event.target instanceof Element && event.target.closest("button")) return;
+    event.preventDefault();
+    dragRef.current = { pointerId: event.pointerId };
+    event.currentTarget.setPointerCapture(event.pointerId);
+    setFromPointer(event);
+  };
+  const handlePointerMove = (event: ReactPointerEvent<HTMLFieldSetElement>) => {
+    if (dragRef.current?.pointerId !== event.pointerId) return;
+    setFromPointer(event);
+  };
+  const handlePointerUp = (event: ReactPointerEvent<HTMLFieldSetElement>) => {
+    if (dragRef.current?.pointerId !== event.pointerId) return;
+    dragRef.current = null;
+    if (selection === "hour") onSelectionChange("minute");
+  };
+
+  const hourLabels: Array<DialLabel> = Array.from(
+    { length: is24Hour ? 24 : 12 },
+    (_, labelIndex): DialLabel => {
+      const index = labelIndex % 12;
+      const isInner = labelIndex >= 12;
+      const hourValue = is24Hour ? labelIndex : index + (hour >= 12 ? 12 : 0);
+      const label = is24Hour ? pad(hourValue) : String(index || 12);
+
+      return {
+        key: `hour-${hourValue}`,
+        label,
+        accessibleLabel: copy.selectHour(label),
+        radius: isInner ? innerRadius : outerRadius,
+        index,
+        selected: hour === hourValue,
+        onSelect: () => {
+          onHourChange(hourValue);
+          onSelectionChange("minute");
+        },
+        onStep: (direction) => {
+          const nextHour = (hour + direction + 24) % 24;
+          onHourChange(nextHour);
+        },
+      };
+    },
+  );
+  const minuteLabels = Array.from({ length: 12 }, (_, index): DialLabel => {
+    const value = index * 5;
+
+    return {
+      key: `minute-${value}`,
+      label: pad(value),
+      accessibleLabel: copy.selectMinute(pad(value)),
+      radius: outerRadius,
+      index,
+      selected: minute === value,
+      onSelect: () => onMinuteChange(value),
+      onStep: (direction) => onMinuteChange((minute + direction * 5 + 60) % 60),
+    };
+  });
+  const labels = selection === "hour" ? hourLabels : minuteLabels;
+  const dialStyle: DialStyle = {
+    "--time-picker-rotation": `${rotation}deg`,
+    "--time-picker-radius": `${selectedRadius}px`,
+  };
+
+  return (
+    <fieldset
+      {...bem({ element: "dial" })}
+      ref={dialRef}
+      style={dialStyle}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerUp}
+    >
+      <legend {...bem({ element: "visually-hidden" })}>{copy.clockFace}</legend>
+      <span {...bem({ element: "hand" })} aria-hidden="true">
+        <span {...bem({ element: "track" })} />
+        <span {...bem({ element: "handle" })} />
+      </span>
+      <div {...bem({ element: "face" })} key={selection}>
+        {labels.map((label) => {
+          const point = dialPoint(label.index, label.radius);
+
+          return (
+            <PickerButton
+              {...bem({ element: "dial-label" })}
+              key={label.key}
+              type="button"
+              style={point}
+              aria-label={label.accessibleLabel}
+              aria-pressed={label.selected}
+              onClick={label.onSelect}
+              onKeyDown={(event) => {
+                if (event.key === "ArrowRight" || event.key === "ArrowUp") {
+                  event.preventDefault();
+                  label.onStep(1);
+                } else if (event.key === "ArrowLeft" || event.key === "ArrowDown") {
+                  event.preventDefault();
+                  label.onStep(-1);
+                }
+              }}
+            >
+              {label.label}
+            </PickerButton>
+          );
+        })}
+      </div>
+      {/* Labels under the handle switch to on-primary: a copy of the face shows through a
+          handle-sized window that turns with the hand, and the copy turns back by the same angle. */}
+      <span {...bem({ element: "hand", modifiers: ["highlight"] })} aria-hidden="true">
+        <span {...bem({ element: "highlight" })}>
+          <span {...bem({ element: "highlight-face" })} key={selection}>
+            {labels.map((label) => {
+              const point = dialPoint(label.index, label.radius);
+
+              return (
+                <span {...bem({ element: "highlight-label" })} key={label.key} style={point}>
+                  {label.label}
+                </span>
+              );
+            })}
+          </span>
+        </span>
+      </span>
+      <span {...bem({ element: "center" })} aria-hidden="true" />
+    </fieldset>
+  );
+}
+
+type PeriodOrientation = "vertical" | "horizontal";
+
+interface PeriodToggleProps {
+  isPm: boolean;
+  orientation: PeriodOrientation;
+  spacing: "small" | "large";
+  onPeriodChange: (pm: boolean) => void;
+}
+
+function PeriodToggle({ isPm, orientation, spacing, onPeriodChange }: PeriodToggleProps) {
+  return (
+    <fieldset {...bem({ element: "period", modifiers: [orientation, spacing] })}>
+      <legend {...bem({ element: "visually-hidden" })}>{copy.amOrPm}</legend>
+      <PickerButton
+        {...bem({ element: "period-button", modifiers: [!isPm ? "selected" : ""] })}
+        aria-pressed={!isPm}
+        onClick={() => onPeriodChange(false)}
+      >
+        {copy.am}
+      </PickerButton>
+      <PickerButton
+        {...bem({ element: "period-button", modifiers: [isPm ? "selected" : ""] })}
+        aria-pressed={isPm}
+        onClick={() => onPeriodChange(true)}
+      >
+        {copy.pm}
+      </PickerButton>
+    </fieldset>
+  );
+}
+
+export function TimePicker({ open, ...props }: TimePickerProps) {
+  return (
+    <Dialog
+      open={open}
+      variant="standard"
+      className="time-picker-dialog"
+      aria-label={props.label ?? copy.time}
+      onClose={() => props.onOpenChange(false)}
+    >
+      {open && <TimePickerContent {...props} />}
+    </Dialog>
+  );
+}
+
+type TimePickerContentProps = Pick<
+  TimePickerProps,
+  "value" | "onOpenChange" | "onValueChange" | "hourCycle" | "layout"
+>;
+
+interface InputError {
+  field: Selection;
+  message: string;
+}
+
+function TimePickerContent({
+  value,
+  onOpenChange,
+  onValueChange,
+  hourCycle = "h24",
+  layout = "horizontal",
+}: TimePickerContentProps) {
+  const [draftTime, setDraftTime] = useState(() => parseTime(value) ?? getCurrentTime());
+  const { hour, minute } = draftTime;
+  const [selection, setSelection] = useState<Selection>("hour");
+  const [mode, setMode] = useState<TimeMode>("clock");
+  const [inputHour, setInputHour] = useState(() => pad(getDisplayHour(draftTime.hour, hourCycle)));
+  const [inputMinute, setInputMinute] = useState(() => pad(draftTime.minute));
+  const [inputError, setInputError] = useState<InputError>();
+  const hourInputRef = useRef<HTMLInputElement>(null);
+  const minuteInputRef = useRef<HTMLInputElement>(null);
+  const errorId = useId();
+  const isPm = hour >= 12;
+  const displayHour = getDisplayHour(hour, hourCycle);
+  const is12Hour = hourCycle === "h12";
+  // Applied by CSS only where the dial sits below the fields (vertical layout or narrow screens).
+  const isWideSelector = mode === "clock" && !is12Hour;
+
+  const updateHour = (nextHour: number) => {
+    setDraftTime((current) => ({ ...current, hour: nextHour }));
+    setInputHour(pad(getDisplayHour(nextHour, hourCycle)));
+  };
+  const updateMinute = (nextMinute: number) => {
+    const normalized = ((nextMinute % 60) + 60) % 60;
+    setDraftTime((current) => ({ ...current, minute: normalized }));
+    setInputMinute(pad(normalized));
+  };
+  const setPeriod = (pm: boolean) => {
+    const nextHour = pm ? (hour % 12) + 12 : hour % 12;
+    updateHour(nextHour);
+  };
+  const updateFromInputs = () => {
+    const parsedHour = Number(inputHour);
+    const parsedMinute = Number(inputMinute);
+    const maxHour = is12Hour ? 12 : 23;
+    const minHour = is12Hour ? 1 : 0;
+
+    if (
+      !inputHour ||
+      !Number.isInteger(parsedHour) ||
+      parsedHour < minHour ||
+      parsedHour > maxHour
+    ) {
+      setInputError({ field: "hour", message: copy.invalidHour });
+      return null;
+    }
+
+    if (!inputMinute || !Number.isInteger(parsedMinute) || parsedMinute > 59) {
+      setInputError({ field: "minute", message: copy.invalidMinute });
+      return null;
+    }
+
+    const nextHour = is12Hour ? (parsedHour % 12) + (isPm ? 12 : 0) : parsedHour;
+    const nextTime = { hour: nextHour, minute: parsedMinute };
+    setDraftTime(nextTime);
+    setInputError(undefined);
+
+    return nextTime;
+  };
+  const save = () => {
+    const nextTime = mode === "input" ? updateFromInputs() : { hour, minute };
+    if (!nextTime) return;
+    onValueChange(formatTime(nextTime));
+    onOpenChange(false);
+  };
+  const toggleMode = () => {
+    if (mode === "input") {
+      const nextTime = updateFromInputs();
+      if (!nextTime) return;
+      setMode("clock");
+      return;
+    }
+
+    setInputHour(pad(displayHour));
+    setInputMinute(pad(minute));
+    setInputError(undefined);
+    flushSync(() => setMode("input"));
+    hourInputRef.current?.focus();
+  };
+
+  const timeSelector = (field: Selection) => {
+    const text = field === "hour" ? pad(displayHour) : pad(minute);
+    const selected = selection === field;
+
+    return (
+      <PickerButton
+        {...bem({ element: "time-selector", modifiers: [selected ? "selected" : ""] })}
+        aria-label={field === "hour" ? copy.selectHour(text) : copy.selectMinute(text)}
+        aria-pressed={selected}
+        onClick={() => setSelection(field)}
+      >
+        {text}
+      </PickerButton>
+    );
+  };
+  const timeInput = (field: Selection) => {
+    const isHour = field === "hour";
+    const error = inputError?.field === field ? inputError : undefined;
+
+    return (
+      <div {...bem({ element: "input-field" })}>
+        <input
+          {...bem({ element: "time-input", modifiers: [error ? "error" : ""] })}
+          ref={isHour ? hourInputRef : minuteInputRef}
+          aria-label={isHour ? copy.hour : copy.minute}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : undefined}
+          value={isHour ? inputHour : inputMinute}
+          inputMode="numeric"
+          autoComplete="off"
+          maxLength={2}
+          onFocus={(event) => event.currentTarget.select()}
+          onChange={(event) => {
+            const digits = event.currentTarget.value.replace(/\D/g, "").slice(0, 2);
+            setInputError(undefined);
+
+            if (!isHour) {
+              setInputMinute(digits);
+              return;
+            }
+
+            setInputHour(digits);
+            if (digits.length === 2) minuteInputRef.current?.focus();
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") save();
+          }}
+        />
+        {error && (
+          <span {...bem({ element: "supporting-text" })} id={errorId}>
+            {error.message}
+          </span>
+        )}
+      </div>
+    );
+  };
+
+  // The slot keeps its size across the switch between selector and input, so it can animate.
+  const fieldSlot = (field: Selection) => (
+    <div {...bem({ element: "field-slot", modifiers: [isWideSelector ? "wide" : ""] })}>
+      {mode === "clock" ? timeSelector(field) : timeInput(field)}
+    </div>
+  );
+
+  const periodOrientation: PeriodOrientation =
+    mode === "clock" && layout === "horizontal" ? "horizontal" : "vertical";
+
+  return (
+    <section {...bem({ modifiers: [layout, mode] })}>
+      <div {...bem({ element: "content" })}>
+        <div {...bem({ element: "display", modifiers: [periodOrientation] })}>
+          <fieldset {...bem({ element: "fields" })}>
+            <legend {...bem({ element: "visually-hidden" })}>{copy.time}</legend>
+            {fieldSlot("hour")}
+            <span {...bem({ element: "separator" })} aria-hidden="true">
+              :
+            </span>
+            {fieldSlot("minute")}
+          </fieldset>
+          {is12Hour && (
+            <PeriodToggle
+              isPm={isPm}
+              orientation={periodOrientation}
+              spacing={mode === "input" ? "small" : "large"}
+              onPeriodChange={setPeriod}
+            />
+          )}
+        </div>
+        {/* The dial stays mounted in text mode so its slot can collapse with the dialog. */}
+        <div {...bem({ element: "dial-slot" })} inert={mode === "input"}>
+          <div {...bem({ element: "dial-clip" })}>
+            <TimeDial
+              hour={hour}
+              minute={minute}
+              selection={selection}
+              hourCycle={hourCycle}
+              onHourChange={updateHour}
+              onMinuteChange={updateMinute}
+              onSelectionChange={setSelection}
+            />
+          </div>
+        </div>
+      </div>
+      <footer {...bem({ element: "actions" })}>
+        <IconButton
+          {...bem({ element: "mode-toggle" })}
+          color="standard"
+          icon={
+            mode === "input" ? (
+              <MdSymbol size={24}>schedule</MdSymbol>
+            ) : (
+              <MdSymbol size={24}>keyboard</MdSymbol>
+            )
+          }
+          aria-label={mode === "input" ? copy.clock : copy.textInput}
+          onClick={toggleMode}
+        />
+        <Button color="text" onClick={() => onOpenChange(false)}>
+          {copy.cancel}
+        </Button>
+        <Button color="text" onClick={save}>
+          {copy.ok}
+        </Button>
+      </footer>
+    </section>
+  );
+}
+
+export function TimeField({
+  value,
+  onValueChange,
+  label = copy.time,
+  hourCycle = "h24",
+  disabled,
+  className,
+}: TimeFieldProps) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div {...bem({ element: "field", extra: className })}>
+      <TextField
+        label={label}
+        value={formatFieldTime(value, hourCycle)}
+        readOnly
+        disabled={disabled}
+        trailingIcon={
+          <IconButton
+            color="standard"
+            size="small"
+            icon={<MdSymbol size={24}>schedule</MdSymbol>}
+            aria-label={copy.timeField}
+            disabled={disabled}
+            onClick={() => setOpen(true)}
+          />
+        }
+        aria-haspopup="dialog"
+        onClick={() => setOpen(true)}
+      />
+      <TimePicker
+        open={open}
+        value={value}
+        onOpenChange={setOpen}
+        onValueChange={onValueChange}
+        label={label}
+        hourCycle={hourCycle}
+      />
+    </div>
+  );
+}
