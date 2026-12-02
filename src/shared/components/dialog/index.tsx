@@ -331,7 +331,9 @@ export function Dialog({
       }}
     >
       <DialogContentContext value={setLabels}>
-        <DialogChildren controls={{ close, requestClose }}>{children}</DialogChildren>
+        <div {...dialogBem({ element: "container" })}>
+          <DialogChildren controls={{ close, requestClose }}>{children}</DialogChildren>
+        </div>
       </DialogContentContext>
     </dialog>
   );
@@ -405,43 +407,41 @@ export function DialogContent({
   }, []);
 
   return (
-    <div {...dialogBem({ element: "container" })}>
-      <div {...dialogBem({ element: "surface", extra: className })}>
-        <header
-          {...dialogBem({
-            element: "header",
-            modifiers: heroIcon ? "with-hero-icon" : undefined,
-          })}
-        >
-          {heroIcon && (
-            <div {...dialogBem({ element: "hero-icon" })} aria-hidden="true">
-              {heroIcon}
-            </div>
-          )}
-          <h1 {...dialogBem({ element: "title" })} id={titleId}>
-            {title}
-          </h1>
-          {hasDescription && (
-            <div {...dialogBem({ element: "description" })} id={descriptionId}>
-              {description}
-            </div>
-          )}
-          {headerContent}
-        </header>
-        <div
-          {...dialogBem({
-            element: "body",
-            modifiers: [
-              ...(fullBleed ? ["full-bleed"] : []),
-              ...(isOverflowing ? ["overflowing"] : []),
-            ],
-          })}
-          ref={bodyRef}
-        >
-          {children}
-        </div>
-        {actions && <footer {...dialogBem({ element: "actions" })}>{actions}</footer>}
+    <div {...dialogBem({ element: "surface", extra: className })}>
+      <header
+        {...dialogBem({
+          element: "header",
+          modifiers: heroIcon ? "with-hero-icon" : undefined,
+        })}
+      >
+        {heroIcon && (
+          <div {...dialogBem({ element: "hero-icon" })} aria-hidden="true">
+            {heroIcon}
+          </div>
+        )}
+        <h1 {...dialogBem({ element: "title" })} id={titleId}>
+          {title}
+        </h1>
+        {hasDescription && (
+          <div {...dialogBem({ element: "description" })} id={descriptionId}>
+            {description}
+          </div>
+        )}
+        {headerContent}
+      </header>
+      <div
+        {...dialogBem({
+          element: "body",
+          modifiers: [
+            ...(fullBleed ? ["full-bleed"] : []),
+            ...(isOverflowing ? ["overflowing"] : []),
+          ],
+        })}
+        ref={bodyRef}
+      >
+        {children}
       </div>
+      {actions && <footer {...dialogBem({ element: "actions" })}>{actions}</footer>}
     </div>
   );
 }
