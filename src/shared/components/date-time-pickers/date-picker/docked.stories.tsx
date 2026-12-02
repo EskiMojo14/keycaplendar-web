@@ -1,0 +1,61 @@
+import { useState } from "react";
+import { expect, fn, waitFor } from "storybook/test";
+
+import preview from "#storybook/preview";
+
+import { DockedDatePicker } from "./index";
+import type { DockedDatePickerProps } from "./index";
+
+function ControlledDockedDatePicker(props: DockedDatePickerProps) {
+  const [value, setValue] = useState(props.value);
+
+  return (
+    <DockedDatePicker
+      {...props}
+      value={value}
+      onValueChange={(nextValue) => {
+        setValue(nextValue);
+        props.onValueChange(nextValue);
+      }}
+    />
+  );
+}
+
+const meta = preview.meta({
+  title: "Components/Date and time pickers/Date picker",
+  component: DockedDatePicker,
+  render: (args) => <ControlledDockedDatePicker {...args} />,
+  args: { label: "Departure date", value: "2026-12-02", onValueChange: fn() },
+  argTypes: {
+    value: { control: false },
+    onValueChange: { control: false },
+  },
+  parameters: {
+    layout: "padded",
+    controls: { include: ["label", "disabled"] },
+    docs: {
+      description: {
+        component:
+          "A docked date picker with an editable en-GB date field and an anchored calendar popover.",
+      },
+    },
+  },
+});
+
+export const DockedCalendar = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Choose date" }));
+    await expect(canvas.getByRole("table", { name: "December 2026" })).toBeInTheDocument();
+  },
+});
+
+export const DockedYearSelection = DockedCalendar.extend({
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Choose date" }));
+    await waitFor(() => expect(canvas.getByRole("table", { name: "December 2026" })).toBeVisible());
+    await userEvent.click(canvas.getByRole("button", { name: "Choose year" }));
+    await waitFor(() => expect(canvas.getByRole("group", { name: "Choose year" })).toBeVisible());
+    await userEvent.click(canvas.getByRole("button", { name: "2027" }));
+    await waitFor(() => expect(canvas.getByRole("table", { name: "December 2027" })).toBeVisible());
+  },
+});
