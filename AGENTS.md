@@ -103,8 +103,10 @@ release. Add a tool name to select part of the graph. For example, run
 
 ## Stylesheet loading
 
-- Do not side-effect import CSS from application JavaScript or TypeScript.
-  With TanStack Start, this can cause a flash of unstyled content (FOUC).
+- Prefer explicit stylesheet URL imports and `head.links` for application CSS.
+  This is a consistency preference, not a requirement to prevent FOUC: a
+  production test of a static side-effect import did not reproduce it. See
+  [Stylesheet loading](docs/stylesheet-loading.md) for the test scope.
 - Import shared component styles into `src/shared/styles/index.css` with CSS
   `@import`. The root route loads this stylesheet through a `?url` import and
   a `head.links` stylesheet entry.

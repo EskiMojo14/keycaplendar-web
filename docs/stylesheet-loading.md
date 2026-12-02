@@ -1,9 +1,13 @@
 # Stylesheet loading
 
-Do not use side-effect CSS imports in application JavaScript or TypeScript,
-such as `import "./index.css"`. With TanStack Start, these can cause a flash
-of unstyled content (FOUC): server-rendered markup may appear before its styles
-are loaded.
+Prefer explicit stylesheet URL imports and `head.links` for application CSS.
+This is a convention for making stylesheet dependencies explicit, not a
+requirement to prevent a flash of unstyled content (FOUC). In a production
+test, a static side-effect import in the sign-in route was emitted as a
+stylesheet link in the server-rendered head. Delaying that stylesheet by 2
+seconds delayed first paint until after its response, so the test did not
+reproduce FOUC. This result is limited to static imports in the production
+build; development and dynamically loaded CSS were not tested.
 
 ## Shared styles
 
