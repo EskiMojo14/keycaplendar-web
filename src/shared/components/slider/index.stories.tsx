@@ -13,7 +13,6 @@ const meta = preview.meta({
     defaultValue: 60,
     minValue: 0,
     maxValue: 100,
-    step: 10,
     onValueChange: fn(),
   },
   argTypes: {
@@ -67,17 +66,28 @@ export const Default = meta.story({
     await userEvent.tab();
     const slider = canvas.getByRole("slider", { name: "Brightness" });
     await userEvent.keyboard("{ArrowRight}");
+    await expect(slider).toHaveValue("61");
+    await expect(args.onValueChange).toHaveBeenCalledWith(61);
+  },
+});
+
+export const Discrete = meta.story({
+  args: { step: 10 },
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.tab();
+    const slider = canvas.getByRole("slider", { name: "Brightness" });
+    await userEvent.keyboard("{ArrowRight}");
     await expect(slider).toHaveValue("70");
     await expect(args.onValueChange).toHaveBeenCalledWith(70);
   },
 });
 
 export const Continuous = meta.story({
-  args: { defaultValue: 0.65, minValue: 0, maxValue: 1, step: undefined },
+  args: { defaultValue: 0.65, minValue: 0, maxValue: 1 },
 });
 
 export const Hovered = meta.story({
-  args: { defaultValue: 50, step: undefined },
+  args: { defaultValue: 50 },
   play: async ({ canvas, userEvent }) => {
     const slider = canvas.getByRole("slider", { name: "Brightness" });
     const thumb = slider.parentElement;
@@ -89,7 +99,7 @@ export const Hovered = meta.story({
 });
 
 export const Focused = meta.story({
-  args: { defaultValue: 50, step: undefined },
+  args: { defaultValue: 50 },
   play: async ({ canvas, userEvent }) => {
     await userEvent.tab();
     const slider = canvas.getByRole("slider", { name: "Brightness" });
@@ -99,7 +109,7 @@ export const Focused = meta.story({
 });
 
 export const Pressed = meta.story({
-  args: { defaultValue: 50, step: undefined },
+  args: { defaultValue: 50 },
   play: async ({ canvas, userEvent }) => {
     const slider = canvas.getByRole("slider", { name: "Brightness" });
     const thumb = slider.parentElement;
@@ -128,7 +138,6 @@ export const Vertical = meta.story({
     defaultValue: 0.6,
     minValue: 0,
     maxValue: 1,
-    step: undefined,
     orientation: "vertical",
     size: "l",
     style: { blockSize: 240 },
@@ -141,7 +150,6 @@ export const WithInsetIcon = meta.story({
     defaultValue: 0.4,
     minValue: 0,
     maxValue: 1,
-    step: undefined,
     size: "m",
     icon: <MdSymbol>volume_up</MdSymbol>,
   },
@@ -154,7 +162,6 @@ export const InsetIconOnInactiveTrack = meta.story({
     defaultValue: 0.05,
     minValue: 0,
     maxValue: 1,
-    step: undefined,
     size: "m",
     icon: <MdSymbol>volume_up</MdSymbol>,
   },
@@ -167,7 +174,6 @@ export const MinValueIcon = meta.story({
     defaultValue: 0,
     minValue: 0,
     maxValue: 1,
-    step: undefined,
     size: "m",
     icon: <MdSymbol>volume_up</MdSymbol>,
     minValueIcon: <MdSymbol>volume_off</MdSymbol>,
@@ -194,5 +200,5 @@ export const Sizes = meta.story({
 });
 
 export const Disabled = meta.story({
-  args: { isDisabled: true, step: undefined },
+  args: { isDisabled: true },
 });
