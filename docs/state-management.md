@@ -77,6 +77,10 @@ return (
 );
 ```
 
-Storybook injects setters that update toolbar globals. Preference schemas and
+Storybook injects setters that update toolbar globals. The Seed colour toolbar
+global offers each Material Design 2 colour's 500 shade as a preset. It
+injects `SeedColorContext` and applies the generated
+[palette](image-palettes.md#palette-stylesheets), following the contrast global
+and persisting across stories. Preference schemas and
 defaults live in `src/shared/constants/preferences.ts` and are shared with the
 server persistence code; do not import persistence functions to read defaults.
