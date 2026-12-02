@@ -35,6 +35,11 @@ const meta = preview.meta({
   argTypes: {
     color: { control: "select", options: colors },
     loading: { control: "boolean" },
+    loadingShape: {
+      control: "inline-radio",
+      options: ["flat", "wavy"],
+      if: { arg: "loading", truthy: true },
+    },
     icon: { control: false },
     selected: { control: "boolean" },
     shape: { control: "select", options: shapes },
@@ -66,15 +71,23 @@ export const Loading = Default.extend({
     docs: {
       description: {
         story:
-          "Replaces the decorative icon visually with a centered, trackless circular indicator in the same color and icon-token size, clamped to fit compact-density containers. The accessible name, button dimensions, focus, and selection remain unchanged. Loading blocks activation and ripples without applying disabled colors.",
+          "Replaces the decorative icon visually with a centered, trackless circular indicator in the same color and icon-token size, clamped to fit compact-density containers. It defaults to flat; use loadingShape to choose the wavy variant. The accessible name, button dimensions, focus, and selection remain unchanged. Loading blocks activation and ripples without applying disabled colors.",
       },
     },
   },
 });
 
+export const WavyLoading = Loading.extend({
+  args: { loadingShape: "wavy", size: "large" },
+});
+
 export const Links = Default.extend({
-  parameters: { controls: { include: ["color", "disabled", "loading", "shape", "size", "width"] } },
-  render: ({ color, disabled, loading, shape, size, width }) => (
+  parameters: {
+    controls: {
+      include: ["color", "disabled", "loading", "loadingShape", "shape", "size", "width"],
+    },
+  },
+  render: ({ color, disabled, loading, loadingShape, shape, size, width }) => (
     <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
       <ExternalLinkIconButton
         href="https://m3.material.io/"
@@ -86,6 +99,7 @@ export const Links = Default.extend({
         color={color}
         disabled={disabled}
         loading={loading}
+        loadingShape={loadingShape}
         shape={shape}
         size={size}
         width={width}
@@ -98,6 +112,7 @@ export const Links = Default.extend({
         color={color}
         disabled={disabled}
         loading={loading}
+        loadingShape={loadingShape}
         shape={shape}
         size={size}
         width={width}

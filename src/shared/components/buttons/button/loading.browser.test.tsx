@@ -40,7 +40,7 @@ test("loading preserves the button name and focus, blocks repeat activation, and
   await userEvent.keyboard("{Enter}");
   expect(onClick).toHaveBeenCalledOnce();
   await result.rerender(
-    <Button icon={<MdSymbol>save</MdSymbol>} loading onClick={onClick}>
+    <Button icon={<MdSymbol>save</MdSymbol>} loading loadingShape="wavy" onClick={onClick}>
       Save changes
     </Button>,
   );
@@ -99,6 +99,7 @@ test("a loading icon button keeps its name, selection and keyboard focus", async
       icon={<MdSymbol>favorite</MdSymbol>}
       selected
       loading
+      loadingShape="wavy"
       onClick={onClick}
     />,
   );
@@ -127,6 +128,7 @@ test("loading link buttons block all navigation and restore destinations when re
       <ExternalLinkButton
         href="https://example.com/guide"
         loading
+        loadingShape="wavy"
         onClick={onClick}
         onAuxClick={onClick}
       >
@@ -137,6 +139,7 @@ test("loading link buttons block all navigation and restore destinations when re
         aria-label="Help"
         icon={<MdSymbol>help</MdSymbol>}
         loading
+        loadingShape="wavy"
         onClick={onClick}
         onAuxClick={onClick}
       />
@@ -181,7 +184,7 @@ function PreparingLinks() {
   const [loading, setLoading] = useState(true);
   return (
     <div style={{ display: "flex", gap: 48 }}>
-      <InternalLinkButton to="/{-$tab}" hash="guide" loading={loading}>
+      <InternalLinkButton to="/{-$tab}" hash="guide" loading={loading} loadingShape="wavy">
         Guide
       </InternalLinkButton>
       <InternalLinkIconButton
@@ -190,6 +193,7 @@ function PreparingLinks() {
         aria-label="Help"
         icon={<MdSymbol>help</MdSymbol>}
         loading={loading}
+        loadingShape="wavy"
       />
       <Button onClick={() => setLoading(false)}>Finish preparation</Button>
     </div>

@@ -6,6 +6,9 @@ import type { ComponentPropsWithRef } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { getProgressValue } from "#/shared/components/progress/value";
+import { getWaveAmplitude } from "#/shared/components/progress/wave";
+
+import { WavyLinearVisual } from "./wavy";
 
 const progressBem = BEMHelper("linear-progress");
 
@@ -13,28 +16,38 @@ export interface LinearProgressProps extends Omit<ComponentPropsWithRef<"span">,
   label: string;
   value?: number;
   max?: number;
+  shape?: "flat" | "wavy";
 }
 
 export function LinearProgress({
   label,
   value,
   max = 1,
+  shape = "flat",
   className,
   style,
   ...props
 }: LinearProgressProps) {
   const progress = getProgressValue(value, max);
+  const fraction = progress === undefined ? undefined : progress / max;
+  const amplitude = getWaveAmplitude(fraction);
 
   return (
     <span
       {...props}
       {...progressBem({
-        modifier: progress === undefined ? "indeterminate" : "determinate",
+        modifier: {
+          indeterminate: progress === undefined,
+          determinate: progress !== undefined,
+          wavy: shape === "wavy",
+          "wave-flat": shape === "wavy" && amplitude === 0,
+        },
         extra: className,
       })}
       style={{
-        "--linear-progress-value":
-          progress === undefined ? undefined : `${(progress / max) * 100}%`,
+        "--linear-progress-value": fraction === undefined ? undefined : `${fraction * 100}%`,
+        "--linear-progress-fraction": fraction,
+        "--linear-progress-wave-target": amplitude,
         ...style,
       }}
     >
@@ -44,12 +57,18 @@ export function LinearProgress({
         value={progress}
         max={max}
       />
-      <span {...progressBem({ element: "visual" })} aria-hidden="true">
-        <span {...progressBem({ element: "track", modifier: "leading" })} />
-        <span {...progressBem({ element: "track", modifier: "trailing" })} />
-        <span {...progressBem({ element: "indicator" })} hidden={progress === 0} />
-        {progress !== undefined && progress < max && <span {...progressBem({ element: "stop" })} />}
-      </span>
+      {shape === "wavy" ? (
+        <WavyLinearVisual progress={fraction} />
+      ) : (
+        <span {...progressBem({ element: "visual" })} aria-hidden="true">
+          <span {...progressBem({ element: "track", modifier: "leading" })} />
+          <span {...progressBem({ element: "track", modifier: "trailing" })} />
+          <span {...progressBem({ element: "indicator" })} hidden={progress === 0} />
+          {progress !== undefined && progress < max && (
+            <span {...progressBem({ element: "stop" })} />
+          )}
+        </span>
+      )}
     </span>
   );
 }

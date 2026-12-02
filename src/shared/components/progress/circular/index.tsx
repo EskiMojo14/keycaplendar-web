@@ -6,6 +6,9 @@ import type { ComponentPropsWithRef } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { getProgressValue } from "#/shared/components/progress/value";
+import { getWaveAmplitude } from "#/shared/components/progress/wave";
+
+import { WavyCircularVisual } from "./wavy";
 
 const progressBem = BEMHelper("circular-progress");
 
@@ -16,6 +19,7 @@ export interface CircularProgressProps extends Omit<ComponentPropsWithRef<"span"
   value?: number;
   max?: number;
   track?: boolean;
+  shape?: "flat" | "wavy";
 }
 
 export function CircularProgress({
@@ -23,21 +27,31 @@ export function CircularProgress({
   value,
   max = 1,
   track = true,
+  shape = "flat",
   className,
   style,
   ...props
 }: CircularProgressProps) {
   const progress = getProgressValue(value, max);
+  const fraction = progress === undefined ? undefined : progress / max;
+  const amplitude = getWaveAmplitude(fraction);
 
   return (
     <span
       {...props}
       {...progressBem({
-        modifier: progress === undefined ? "indeterminate" : "determinate",
+        modifier: {
+          indeterminate: progress === undefined,
+          determinate: progress !== undefined,
+          wavy: shape === "wavy",
+          "wave-flat": shape === "wavy" && amplitude === 0,
+        },
         extra: className,
       })}
       style={{
-        "--circular-progress-value": progress === undefined ? undefined : (progress / max) * 100,
+        "--circular-progress-value": fraction === undefined ? undefined : fraction * 100,
+        "--circular-progress-fraction": fraction,
+        "--circular-progress-wave-target": amplitude,
         ...style,
       }}
     >
@@ -47,25 +61,29 @@ export function CircularProgress({
         value={progress}
         max={max}
       />
-      <svg
-        {...progressBem({ element: "visual" })}
-        viewBox="0 0 40 40"
-        aria-hidden="true"
-        focusable="false"
-      >
-        {track && (
+      {shape === "wavy" ? (
+        <WavyCircularVisual progress={fraction} track={track} />
+      ) : (
+        <svg
+          {...progressBem({ element: "visual" })}
+          viewBox="0 0 40 40"
+          aria-hidden="true"
+          focusable="false"
+        >
+          {track && (
+            <path
+              {...progressBem({ element: "track" })}
+              d={ringPath}
+              visibility={progress === max ? "hidden" : undefined}
+            />
+          )}
           <path
-            {...progressBem({ element: "track" })}
+            {...progressBem({ element: "indicator" })}
             d={ringPath}
-            visibility={progress === max ? "hidden" : undefined}
+            visibility={progress === 0 ? "hidden" : undefined}
           />
-        )}
-        <path
-          {...progressBem({ element: "indicator" })}
-          d={ringPath}
-          visibility={progress === 0 ? "hidden" : undefined}
-        />
-      </svg>
+        </svg>
+      )}
     </span>
   );
 }

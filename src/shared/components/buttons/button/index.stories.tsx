@@ -46,6 +46,11 @@ const meta = preview.meta({
   argTypes: {
     color: { control: "select", options: colors },
     loading: { control: "boolean" },
+    loadingShape: {
+      control: "inline-radio",
+      options: ["flat", "wavy"],
+      if: { arg: "loading", truthy: true },
+    },
     selected: { control: "boolean" },
     size: { control: "select", options: sizes },
   },
@@ -109,14 +114,18 @@ export const Loading = meta.story({
     docs: {
       description: {
         story:
-          "A centered, trackless circular indicator inherits the label color. The label and optional icon keep their layout space and accessible name. Loading sets aria-busy and aria-disabled, suppresses activation and ripples, and preserves focus and active colors. Toggle loading in Controls to compare states.",
+          "A centered, trackless circular indicator inherits the label color. It defaults to flat; use loadingShape to choose the wavy variant. The label and optional icon keep their layout space and accessible name. Loading sets aria-busy and aria-disabled, suppresses activation and ripples, and preserves focus and active colors. Toggle loading in Controls to compare states.",
       },
     },
   },
 });
 
+export const WavyLoading = Loading.extend({
+  args: { loadingShape: "wavy", size: "large" },
+});
+
 export const Links = meta.story({
-  render: ({ color, disabled, loading, size }) => (
+  render: ({ color, disabled, loading, loadingShape, size }) => (
     <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 24 }}>
       <ExternalLinkButton
         href="https://m3.material.io/"
@@ -125,6 +134,7 @@ export const Links = meta.story({
         color={color}
         disabled={disabled}
         loading={loading}
+        loadingShape={loadingShape}
         size={size}
         icon={<MdSymbol>open_in_new</MdSymbol>}
         tooltip="Material Design documentation (opens in a new tab)"
@@ -136,6 +146,7 @@ export const Links = meta.story({
         color={color}
         disabled={disabled}
         loading={loading}
+        loadingShape={loadingShape}
         size={size}
       >
         Home
@@ -143,7 +154,7 @@ export const Links = meta.story({
     </div>
   ),
   parameters: {
-    controls: { include: ["color", "disabled", "loading", "size"] },
+    controls: { include: ["color", "disabled", "loading", "loadingShape", "size"] },
     docs: {
       description: {
         story:

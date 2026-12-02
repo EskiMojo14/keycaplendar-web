@@ -14,6 +14,42 @@
   initial-value: 0%;
 }
 
+@property --linear-progress-wave-current {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --linear-progress-wave-amplitude {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --linear-progress-wave-first-head {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --linear-progress-wave-first-tail {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --linear-progress-wave-second-head {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --linear-progress-wave-second-tail {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 .linear-progress {
   --linear-progress-travel-duration: 1800ms;
 
@@ -23,6 +59,14 @@
   min-inline-size: 0;
   block-size: var(--linear-progress-thickness, 4px);
   color: var(--md-sys-color-primary);
+
+  &--wavy {
+    block-size: calc(var(--linear-progress-thickness, 4px) + 6px);
+  }
+
+  &--wave-flat .linear-progress__wave {
+    --linear-progress-wave-amplitude-easing: var(--md-sys-motion-easing-emphasized-accelerate);
+  }
 
   &--indeterminate .linear-progress__visual {
     --linear-progress-start: 25%;
@@ -34,6 +78,14 @@
   &--determinate .linear-progress__visual {
     transition: --linear-progress-end var(--md-sys-motion-spring-default-effects-duration)
       var(--md-sys-motion-spring-default-effects);
+  }
+
+  &--wavy&--indeterminate .linear-progress__wave {
+    animation:
+      linear-wave-first-head 1750ms infinite,
+      linear-wave-first-tail 1750ms infinite,
+      linear-wave-second-head 1750ms infinite,
+      linear-wave-second-tail 1750ms infinite;
   }
 
   &__semantics {
@@ -95,6 +147,43 @@
     translate: 0 -50%;
     background-color: currentColor;
   }
+
+  &__wave {
+    --linear-progress-wave-current: var(--linear-progress-fraction, 0);
+    --linear-progress-wave-amplitude: var(--linear-progress-wave-target, 1);
+    --linear-progress-wave-amplitude-easing: var(--md-sys-motion-easing-standard);
+
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    direction: ltr;
+    fill: none;
+    stroke-width: var(--linear-progress-thickness, 4px);
+    stroke-linecap: round;
+    transition:
+      --linear-progress-wave-current var(--md-sys-motion-spring-default-effects-duration)
+        var(--md-sys-motion-spring-default-effects),
+      --linear-progress-wave-amplitude var(--md-sys-motion-duration-long2)
+        var(--linear-progress-wave-amplitude-easing);
+  }
+
+  &:dir(rtl) .linear-progress__wave {
+    rotate: 180deg;
+  }
+
+  &__wave-track {
+    stroke: var(--md-sys-color-secondary-container);
+  }
+
+  &__wave-indicator {
+    stroke: currentColor;
+  }
+
+  &__wave-stop {
+    fill: currentColor;
+    stroke: none;
+  }
 }
 
 .linear-progress:has(progress[value="0"]) .linear-progress__track--trailing {
@@ -118,11 +207,69 @@
   }
 }
 
+@keyframes linear-wave-first-head {
+  0% {
+    --linear-progress-wave-first-head: 0;
+    animation-timing-function: var(--md-sys-motion-easing-emphasized-accelerate);
+  }
+
+  57.142857%,
+  100% {
+    --linear-progress-wave-first-head: 1;
+  }
+}
+
+@keyframes linear-wave-first-tail {
+  0%,
+  14.285714% {
+    --linear-progress-wave-first-tail: 0;
+    animation-timing-function: var(--md-sys-motion-easing-emphasized-accelerate);
+  }
+
+  71.428571%,
+  100% {
+    --linear-progress-wave-first-tail: 1;
+  }
+}
+
+@keyframes linear-wave-second-head {
+  0%,
+  37.142857% {
+    --linear-progress-wave-second-head: 0;
+    animation-timing-function: var(--md-sys-motion-easing-emphasized-accelerate);
+  }
+
+  85.714286%,
+  100% {
+    --linear-progress-wave-second-head: 1;
+  }
+}
+
+@keyframes linear-wave-second-tail {
+  0%,
+  51.428571% {
+    --linear-progress-wave-second-tail: 0;
+    animation-timing-function: var(--md-sys-motion-easing-emphasized-accelerate);
+  }
+
+  100% {
+    --linear-progress-wave-second-tail: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .linear-progress {
     --linear-progress-travel-duration: 10s;
 
     &--determinate .linear-progress__visual {
+      transition: none;
+    }
+
+    &--wavy&--indeterminate .linear-progress__wave {
+      animation-duration: 10s;
+    }
+
+    &__wave {
       transition: none;
     }
   }
@@ -135,6 +282,10 @@
 
     &__track {
       background-color: GrayText;
+    }
+
+    &__wave-track {
+      stroke: GrayText;
     }
   }
 }

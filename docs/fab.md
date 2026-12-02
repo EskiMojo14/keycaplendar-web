@@ -15,8 +15,9 @@ The default baseline size is 56px; `size="medium"` and `size="large"` use 80px
 and 96px containers. The default color is `primary-container`; secondary and
 tertiary containers and their solid colors are also available. FABs retain the
 project's squircle corners and use the shared icon button's ripple, optional
-tooltip, loading, disabled, ref, and native button behavior. They do not change
-size with density. This component does not position itself or provide an
+tooltip, loading, disabled, ref, and native button behavior. Set
+`loadingShape="wavy"` to opt into a wavy [loading indicator](progress.md#loading-buttons).
+FABs do not change size with density. This component does not position itself or provide an
 extended text-label variant. Use the [navigation rail FAB slot](navigation.md)
 for responsive placement in the application shell; otherwise the caller must
 keep it clear of navigation, content, and safe areas.

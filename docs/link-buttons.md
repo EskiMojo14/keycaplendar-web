@@ -74,9 +74,9 @@ prevents navigation through modified clicks, middle clicks, and context menus.
 Native interest invokers do not display a visual tooltip on anchors without a
 destination, so keep important disabled-state explanations visible.
 
-All four link variants also accept `loading`. This shows a centered, trackless
-circular indicator, preserves the accessible name and width, and temporarily
-blocks navigation without applying disabled colors. See
+All four link variants also accept `loading` and `loadingShape`. This shows a
+centered, trackless circular indicator, preserves the accessible name and width,
+and temporarily blocks navigation without applying disabled colors. See
 [Progress and loading buttons](progress.md) for behavior and examples.
 
 ## Custom icon button shapes

@@ -88,6 +88,7 @@ test("a custom-shaped FAB keeps its full hit target and keyboard behavior", asyn
       shape={shape}
       pressedShape={pressedShape}
       loading
+      loadingShape="wavy"
       onClick={onClick}
     />,
   );

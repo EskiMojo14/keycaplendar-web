@@ -6,6 +6,7 @@ import BEMHelper from "react-bem-helper";
 import { useButtonGroupItem } from "#/shared/components/buttons/button-group/context";
 import * as copy from "#/shared/components/buttons/copy";
 import { CircularProgress } from "#/shared/components/progress";
+import type { CircularProgressProps } from "#/shared/components/progress";
 import { useRipple } from "#/shared/components/ripple";
 import { withTooltip } from "#/shared/components/tooltip";
 import type { TooltipProps } from "#/shared/components/tooltip";
@@ -24,6 +25,7 @@ interface ButtonAppearance {
   color?: ButtonColor;
   icon?: ReactNode;
   loading?: boolean;
+  loadingShape?: CircularProgressProps["shape"];
   size?: ButtonSize;
 }
 
@@ -48,6 +50,7 @@ function ButtonBase({
   disabled,
   icon,
   loading = false,
+  loadingShape,
   onBlur,
   onClick,
   onKeyDown,
@@ -117,6 +120,7 @@ function ButtonBase({
         <CircularProgress
           {...buttonBem({ element: "progress" })}
           label={copy.loading}
+          shape={loadingShape}
           track={false}
           aria-hidden="true"
         />
@@ -136,6 +140,7 @@ function ExternalLinkButtonBase({
   href,
   icon,
   loading = false,
+  loadingShape,
   onAuxClick,
   onBlur,
   onClick,
@@ -200,6 +205,7 @@ function ExternalLinkButtonBase({
         <CircularProgress
           {...buttonBem({ element: "progress" })}
           label={copy.loading}
+          shape={loadingShape}
           track={false}
           aria-hidden="true"
         />

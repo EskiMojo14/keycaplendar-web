@@ -24,6 +24,12 @@ const meta = preview.meta({
   args: { "aria-label": "Create", icon: <MdSymbol>add</MdSymbol> },
   argTypes: {
     color: { control: "select", options: colors },
+    loading: { control: "boolean" },
+    loadingShape: {
+      control: "inline-radio",
+      options: ["flat", "wavy"],
+      if: { arg: "loading", truthy: true },
+    },
     size: { control: "select", options: sizes },
     icon: { control: false },
     shape: { control: false },
@@ -58,4 +64,5 @@ export const Colors = Default.extend({
 
 export const Disabled = Default.extend({ args: { disabled: true } });
 export const Loading = Default.extend({ args: { loading: true } });
+export const WavyLoading = Loading.extend({ args: { loadingShape: "wavy", size: "large" } });
 export const WithTooltip = Default.extend({ args: { tooltip: "Create a set" } });

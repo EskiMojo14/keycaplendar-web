@@ -7,6 +7,7 @@ import BEMHelper from "react-bem-helper";
 import { useButtonGroupItem } from "#/shared/components/buttons/button-group/context";
 import * as copy from "#/shared/components/buttons/copy";
 import { CircularProgress } from "#/shared/components/progress";
+import type { CircularProgressProps } from "#/shared/components/progress";
 import { useRipple } from "#/shared/components/ripple";
 import { withTooltip } from "#/shared/components/tooltip";
 import type { TooltipProps } from "#/shared/components/tooltip";
@@ -53,6 +54,7 @@ interface IconButtonAppearance {
   color?: IconButtonColor;
   icon: ReactNode;
   loading?: boolean;
+  loadingShape?: CircularProgressProps["shape"];
   shape?: IconButtonShape;
   pressedShape?: RoundedPolygon;
   selectedShape?: RoundedPolygon;
@@ -86,6 +88,7 @@ function IconButtonBase({
   disabled,
   icon,
   loading = false,
+  loadingShape,
   onBlur,
   onClick,
   onKeyDown,
@@ -174,6 +177,7 @@ function IconButtonBase({
         <CircularProgress
           {...iconButtonBem({ element: "progress" })}
           label={copy.loading}
+          shape={loadingShape}
           track={false}
           aria-hidden="true"
         />
@@ -192,6 +196,7 @@ function ExternalLinkIconButtonBase({
   href,
   icon,
   loading = false,
+  loadingShape,
   onAuxClick,
   onBlur,
   onClick,
@@ -273,6 +278,7 @@ function ExternalLinkIconButtonBase({
         <CircularProgress
           {...iconButtonBem({ element: "progress" })}
           label={copy.loading}
+          shape={loadingShape}
           track={false}
           aria-hidden="true"
         />
