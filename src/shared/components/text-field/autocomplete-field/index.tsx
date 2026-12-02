@@ -1,7 +1,16 @@
 import { radEventListeners } from "rad-event-listeners";
-import { useEffect, useEffectEvent, useId, useMemo, useRef } from "react";
-import type { ComponentPropsWithRef, KeyboardEvent, KeyboardEventHandler, ReactNode } from "react";
+import { useEffect, useEffectEvent, useId, useMemo, useRef, useState } from "react";
+import type { KeyboardEventHandler, ReactNode } from "react";
+import { mergeProps } from "react-aria/mergeProps";
+import { useButton } from "react-aria/useButton";
+import { useComboBox } from "react-aria/useComboBox";
+import { setInteractionModality, useFocusVisible } from "react-aria/useFocusVisible";
+import { useListBox, useOption } from "react-aria/useListBox";
+import { useOverlay } from "react-aria/useOverlay";
 import BEMHelper from "react-bem-helper";
+import { Item } from "react-stately/Item";
+import { useComboBoxState } from "react-stately/useComboBoxState";
+import type { ComboBoxState } from "react-stately/useComboBoxState";
 
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import type { MenuColor } from "#/shared/components/menu";
@@ -9,7 +18,6 @@ import { useRipple } from "#/shared/components/ripple";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field/text-field";
 import type { SingleLineTextFieldProps } from "#/shared/components/text-field/text-field";
-import { useLocalSlice } from "#/shared/hooks/use-local-slice";
 import { useHapticFeedback } from "#/shared/lib/feedback/haptics";
 import { useSoundEffect } from "#/shared/lib/feedback/sounds";
 import { mergeRefs } from "#/shared/lib/merge-refs";
@@ -77,73 +85,50 @@ export type AutocompleteFieldProps<TValue extends string = string> =
       | ({ allowUnknown: true } & AutocompleteFieldSelection<string>)
     );
 
-interface AutocompleteFieldOptionItemProps extends Omit<
-  ComponentPropsWithRef<"button">,
-  "children" | "role" | "tabIndex" | "type"
-> {
-  label: string;
-  icon?: ReactNode;
-  selected: boolean;
+type AutocompleteState = ComboBoxState<AutocompleteFieldOption, "single" | "multiple">;
+
+interface AutocompleteFieldOptionItemProps {
+  option: AutocompleteFieldOption;
+  state: AutocompleteState;
 }
 
-function AutocompleteFieldOptionItem({
-  label,
-  icon,
-  selected,
-  disabled,
-  onBlur,
-  onKeyDown,
-  onKeyUp,
-  onPointerDown,
-  onPointerLeave,
-  ...props
-}: AutocompleteFieldOptionItemProps) {
+function AutocompleteFieldOptionItem({ option, state }: AutocompleteFieldOptionItemProps) {
+  const ref = useRef<HTMLButtonElement>(null);
+  const { optionProps, labelProps, isSelected, isDisabled, isFocused } = useOption(
+    { key: option.value },
+    state,
+    ref,
+  );
   const { handlers, ripple } = useRipple<HTMLButtonElement>({
-    disabled,
+    disabled: isDisabled,
     releaseOnBlur: true,
-    onBlur,
-    onKeyDown,
-    onKeyUp,
-    onPointerDown,
-    onPointerLeave,
   });
+  const interactionProps = mergeProps(optionProps, handlers);
   return (
     <button
-      {...props}
-      {...handlers}
+      {...interactionProps}
       {...autocompleteFieldBem({ element: "option", extra: "menu-item" })}
+      ref={ref}
       type="button"
-      // Native option cannot supply pointer/disabled behavior outside a select.
-      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
-      role="option"
-      tabIndex={-1}
-      disabled={disabled}
-      aria-selected={selected}
+      disabled={isDisabled}
+      data-active={isFocused || undefined}
     >
       {ripple}
       <span
         {...autocompleteFieldBem({
           element: "icon",
-          modifiers: { checkmark: !icon },
+          modifiers: { checkmark: !option.icon },
           extra: "menu-item__icon",
         })}
         aria-hidden="true"
       >
-        {icon && !selected ? icon : <MdSymbol>check</MdSymbol>}
+        {option.icon && !isSelected ? option.icon : <MdSymbol>check</MdSymbol>}
       </span>
-      <span className="menu-item__label">{label}</span>
+      <span {...labelProps} className="menu-item__label">
+        {option.label}
+      </span>
     </button>
   );
-}
-
-interface AutocompleteFieldState {
-  open: boolean;
-  keyboardNavigation: boolean;
-  activeValue: string | null;
-  values: Array<string>;
-  touched: boolean;
-  validationMessage: string | null;
-  query: string | null;
 }
 
 function optionText(text: string) {
@@ -189,11 +174,12 @@ export function AutocompleteField<const TValue extends string = string>(
   const playSoundEffect = useSoundEffect();
   const triggerHaptic = useHapticFeedback();
   const id = idProp ?? generatedId;
-  const popupId = `${id}-options`;
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const popupRef = useRef<HTMLDivElement>(null);
   const nativeRef = useRef<HTMLSelectElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const resetting = useRef(false);
   const mergedRef = useMemo(() => mergeRefs(inputRef, ref), [inputRef, ref]);
   const controlled = props.value !== undefined;
   const blocked = disabled || ariaDisabled === true || ariaDisabled === "true";
@@ -206,85 +192,23 @@ export function AutocompleteField<const TValue extends string = string>(
           : [],
     [props.multiple, props.defaultValue],
   );
-  const initialState: AutocompleteFieldState = {
-    open: false,
-    keyboardNavigation: false,
-    activeValue: null,
-    values: defaults,
-    touched: false,
-    validationMessage: null,
-    query: null,
-  };
-  const [state, actions] = useLocalSlice({
-    initialState,
-    reducers: {
-      focusVisibilityChanged(draft, action: useLocalSlice.PayloadAction<boolean>) {
-        draft.keyboardNavigation = action.payload;
-      },
-      opened(draft, action: useLocalSlice.PayloadAction<string | null>) {
-        draft.open = true;
-        draft.activeValue = action.payload;
-      },
-      hidden(draft) {
-        draft.open = false;
-        draft.keyboardNavigation = false;
-        draft.activeValue = null;
-      },
-      closed(draft) {
-        draft.open = false;
-        draft.keyboardNavigation = false;
-        draft.activeValue = null;
-        draft.query = null;
-      },
-      filtered(draft, action: useLocalSlice.PayloadAction<string>) {
-        draft.open = true;
-        draft.query = action.payload;
-        draft.activeValue = null;
-        draft.keyboardNavigation = false;
-      },
-      queryCleared(draft) {
-        draft.query = null;
-      },
-      activated(draft, action: useLocalSlice.PayloadAction<string>) {
-        draft.activeValue = action.payload;
-      },
-      changed(draft, action: useLocalSlice.PayloadAction<Array<string>>) {
-        draft.values = action.payload;
-        draft.touched = true;
-      },
-      touched(draft) {
-        draft.touched = true;
-      },
-      invalid(draft, action: useLocalSlice.PayloadAction<string>) {
-        draft.validationMessage = action.payload;
-        draft.touched = true;
-      },
-      reset(draft, action: useLocalSlice.PayloadAction<Array<string>>) {
-        draft.values = action.payload;
-        draft.open = false;
-        draft.keyboardNavigation = false;
-        draft.query = null;
-        draft.activeValue = null;
-        draft.touched = false;
-        draft.validationMessage = null;
-      },
-    },
-  });
+  const [uncontrolledValues, setUncontrolledValues] = useState(defaults);
+  const [query, setQuery] = useState<string | null>(null);
+  const [validationMessage, setValidationMessage] = useState<string | null>(null);
+  const { isFocusVisible } = useFocusVisible();
   const values = useMemo(() => {
-    if (props.value === undefined) return state.values;
+    if (props.value === undefined) return uncontrolledValues;
     if (props.multiple) return [...props.value];
     return props.value ? [props.value] : [];
-  }, [props.value, props.multiple, state.values]);
+  }, [props.value, props.multiple, uncontrolledValues]);
   const optionMap = new Map<string, AutocompleteFieldOption<TValue>>();
-  const optionIds = new Map<string, string>();
-  for (const [index, option] of options.entries()) {
+  for (const option of options) {
     if (!option.value || !option.label.trim() || optionMap.has(option.value)) {
       throw new Error(
         "AutocompleteField options require unique, non-empty values and meaningful labels.",
       );
     }
     optionMap.set(option.value, option);
-    optionIds.set(option.value, `${id}-option-${index}`);
   }
   if (new Set(values).size !== values.length || values.includes("")) {
     throw new Error("AutocompleteField values must be unique and non-empty.");
@@ -297,42 +221,105 @@ export function AutocompleteField<const TValue extends string = string>(
     }
     labels.push(option ? option.label : key);
   }
-  const query = optionText(state.query?.trim() ?? "");
-  const filteredOptions = options.filter((option) => optionText(option.label).includes(query));
-  const enabled = filteredOptions.filter((option) => !option.disabled);
-  const active =
-    enabled.find((option) => option.value === state.activeValue) ??
-    (!allowUnknown || state.query === null ? enabled[0] : undefined);
-  const activeId = state.open && active ? optionIds.get(active.value) : undefined;
   const feedback =
-    error || (!blocked && required && !values.length ? state.validationMessage : undefined);
+    error || (!blocked && required && !values.length ? validationMessage : undefined);
   const selectedLabels = labels.join(", ");
   const unknownValues = values.filter((value) => !optionMap.has(value));
+  const disabledKeys = options.filter((option) => option.disabled).map((option) => option.value);
+  const firstEnabledOption = options.find((option) => !option.disabled);
+  const state = useComboBoxState<AutocompleteFieldOption, "single" | "multiple">({
+    defaultItems: options,
+    children: (option) => (
+      <Item key={option.value} textValue={option.label}>
+        {option.label}
+      </Item>
+    ),
+    disabledKeys,
+    selectionMode: multiple ? "multiple" : "single",
+    value: multiple ? values : (values[0] ?? null),
+    inputValue: query ?? selectedLabels,
+    menuTrigger: "manual",
+    onChange: (selection) => {
+      if (resetting.current) return;
+      const next = selection === null ? [] : Array.isArray(selection) ? selection : [selection];
+      const nextValues = next.map((key) => {
+        if (typeof key !== "string") throw new TypeError("Autocomplete values must be strings.");
+        return key;
+      });
+      if (nextValues.length === values.length && nextValues.every((key, i) => key === values[i]))
+        return;
+      changeSelection(nextValues);
+      setQuery(null);
+      triggerHaptic("selection");
+      playSoundEffect(nextValues.length < values.length ? "toggleOff" : "toggleOn");
+      if (!multiple) state.close();
+    },
+    onOpenChange: (open, trigger) => {
+      if (!open) setQuery(null);
+      else if (trigger === "manual") {
+        state.selectionManager.setFocusedKey(firstEnabledOption?.value ?? null);
+      }
+    },
+    defaultFilter: (text, input) =>
+      query === null || optionText(text).includes(optionText(input.trim())),
+    allowsEmptyCollection: true,
+    isDisabled: disabled,
+    isReadOnly: blocked,
+  });
+  const { inputProps, buttonProps, listBoxProps } = useComboBox(
+    {
+      id,
+      "aria-label": label,
+      "aria-describedby": describedBy,
+      inputRef,
+      buttonRef,
+      listBoxRef: popupRef,
+      popoverRef: rootRef,
+      isDisabled: disabled,
+      isReadOnly: blocked,
+      shouldFocusWrap: false,
+      onFocus,
+      onBlur: (event) => {
+        onBlur?.(event);
+        finalizeQuery();
+      },
+    },
+    state,
+  );
+  const { buttonProps: triggerProps } = useButton(buttonProps, buttonRef);
+  const { listBoxProps: popupProps } = useListBox(
+    {
+      ...listBoxProps,
+      "aria-label": label,
+      "aria-labelledby": undefined,
+      // The popover stays mounted for exit motion; opening sets MD3's initial virtual focus.
+      autoFocus: false,
+    },
+    state,
+    popupRef,
+  );
+  const { overlayProps } = useOverlay(
+    {
+      isOpen: state.isOpen,
+      isDismissable: true,
+      isKeyboardDismissDisabled: true,
+      onClose: finalizeQuery,
+    },
+    rootRef,
+  );
 
   function canInteract() {
     return !blocked && !inputRef.current?.matches(":disabled, [aria-disabled='true']");
   }
 
-  function showPopup() {
-    const popup = popupRef.current;
-    if (!popup || !canInteract()) return;
-    if (!isPopoverOpen(popup)) popup.showPopover();
-    const field = rootRef.current?.querySelector<HTMLElement>(".text-field");
-    if (field) positionPopover(popup, field);
-  }
-
-  function openMenu(last = false) {
+  function openMenu() {
     if (!canInteract()) return;
-    const selected = enabled.find((option) => values.includes(option.value));
-    const next = last ? enabled.at(-1) : (selected ?? enabled[0]);
-    actions.opened(next?.value ?? null);
-    showPopup();
+    state.open(null, "manual");
   }
 
   function closeMenu() {
-    const popup = popupRef.current;
-    if (popup && isPopoverOpen(popup)) popup.hidePopover();
-    actions.closed();
+    state.close();
+    setQuery(null);
   }
 
   function changeSelection(next: Array<string>) {
@@ -344,8 +331,7 @@ export function AutocompleteField<const TValue extends string = string>(
       }
       if (option) selectedValues.push(option.value);
     }
-    if (props.value === undefined) actions.changed(next);
-    else actions.touched();
+    if (props.value === undefined) setUncontrolledValues(next);
     if (props.allowUnknown) {
       if (props.multiple) props.onValueChange?.(next);
       else props.onValueChange?.(next[0] ?? "");
@@ -355,37 +341,18 @@ export function AutocompleteField<const TValue extends string = string>(
     else props.onValueChange?.(selectedValues[0] ?? "");
   }
 
-  function choose(option: AutocompleteFieldOption<TValue>) {
-    if (option.disabled || !canInteract()) return;
-    const next = multiple
-      ? values.includes(option.value)
-        ? values.filter((key) => key !== option.value)
-        : [...values, option.value]
-      : [option.value];
-    const deselecting = values.includes(option.value);
-    if (multiple || !deselecting) {
-      triggerHaptic("selection");
-      playSoundEffect(deselecting ? "toggleOff" : "toggleOn");
-    }
-    changeSelection(next);
-    if (multiple) {
-      actions.queryCleared();
-      actions.activated(option.value);
-    } else closeMenu();
-    inputRef.current?.focus({ preventScroll: true });
-  }
-
   function finalizeQuery() {
-    if (state.query !== null && canInteract()) {
-      const matches = enabled.filter((option) => optionText(option.label.trim()) === query);
+    if (query !== null && canInteract()) {
+      const normalizedQuery = optionText(query.trim());
+      const matches = options.filter(
+        (option) => !option.disabled && optionText(option.label.trim()) === normalizedQuery,
+      );
       const match = matches.length === 1 ? matches[0] : undefined;
-      const knownLabel = filteredOptions.some(
-        (option) => optionText(option.label.trim()) === query,
+      const knownLabel = options.some(
+        (option) => optionText(option.label.trim()) === normalizedQuery,
       );
       const freeform =
-        allowUnknown && !knownLabel && !optionMap.get(state.query)?.disabled
-          ? state.query
-          : undefined;
+        allowUnknown && !knownLabel && !optionMap.get(query)?.disabled ? query : undefined;
       const value = match?.value ?? freeform;
       if (value === "" && !multiple && values.length) {
         changeSelection([]);
@@ -397,7 +364,8 @@ export function AutocompleteField<const TValue extends string = string>(
     closeMenu();
   }
 
-  function navigate(event: KeyboardEvent<HTMLElement>) {
+  const handleKeyDown: KeyboardEventHandler<HTMLInputElement> = (event) => {
+    onKeyDown?.(event);
     if (
       event.defaultPrevented ||
       event.nativeEvent.isComposing ||
@@ -406,60 +374,47 @@ export function AutocompleteField<const TValue extends string = string>(
       !canInteract()
     )
       return;
-    const editing = event.currentTarget instanceof HTMLInputElement;
-    const navigationKey =
-      ["Enter", "ArrowDown", "ArrowUp"].includes(event.key) ||
-      (!editing && ["Home", "End"].includes(event.key));
-    if (navigationKey) actions.focusVisibilityChanged(true);
-    if (event.key === "Tab") {
-      return;
+    if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Enter"].includes(event.key)) {
+      // Text-input arrows do not enable React Aria's focus ring automatically.
+      setInteractionModality("keyboard");
     }
-    if (event.key === "Escape" && (state.open || state.query !== null)) {
+    if (event.key === "Escape" && (state.isOpen || query !== null)) {
       event.preventDefault();
       event.stopPropagation();
       closeMenu();
-      inputRef.current?.focus();
       return;
     }
-    if (event.key === "Enter") {
+    if (event.key === "Tab") {
+      finalizeQuery();
+      return;
+    }
+    if (
+      event.key === "Enter" &&
+      allowUnknown &&
+      query !== null &&
+      !state.selectionManager.focusedKey
+    ) {
       event.preventDefault();
-      if (allowUnknown && state.query !== null && state.activeValue === null) finalizeQuery();
-      else if (state.open && active) choose(active);
-      else if (!state.open) openMenu();
-      else closeMenu();
+      finalizeQuery();
       return;
     }
-    if (["ArrowDown", "ArrowUp"].includes(event.key)) {
+    if (event.key === "Enter" && !state.isOpen) {
       event.preventDefault();
-      if (!state.open) {
-        openMenu(event.key === "ArrowUp");
-        return;
-      }
-      const index = enabled.findIndex((option) => option.value === state.activeValue);
-      const step = event.key === "ArrowUp" ? -1 : 1;
-      const next =
-        index < 0
-          ? event.key === "ArrowUp"
-            ? enabled.at(-1)
-            : enabled[0]
-          : enabled[Math.max(0, Math.min(index + step, enabled.length - 1))];
-      if (next) actions.activated(next.value);
-      inputRef.current?.focus({ preventScroll: true });
+      state.open("first", "manual");
       return;
     }
-    if (!editing && (event.key === "Home" || event.key === "End")) {
-      event.preventDefault();
-      const next = event.key === "Home" ? enabled[0] : enabled.at(-1);
-      actions.opened(next?.value ?? null);
-      showPopup();
-      return;
-    }
-  }
-
-  const handleKeyDown: KeyboardEventHandler<HTMLInputElement> = (event) => {
-    onKeyDown?.(event);
-    navigate(event);
+    inputProps.onKeyDown?.(event);
   };
+
+  useEffect(() => {
+    const popup = popupRef.current;
+    if (!popup) return;
+    popup.inert = !state.isOpen;
+    if (state.isOpen && !isPopoverOpen(popup)) popup.showPopover();
+    else if (!state.isOpen && isPopoverOpen(popup)) popup.hidePopover();
+    const field = rootRef.current?.querySelector<HTMLElement>(".text-field");
+    if (field) positionPopover(popup, field);
+  }, [state.isOpen, popupRef, rootRef]);
 
   useEffect(() => {
     const popup = popupRef.current;
@@ -469,42 +424,16 @@ export function AutocompleteField<const TValue extends string = string>(
     field.style.anchorName = anchorName;
     popup.style.positionAnchor = anchorName;
     const position = () => positionPopover(popup, field);
-    const beforeToggle = (event: ToggleEvent) => {
-      popup.inert = event.newState === "closed";
-      // Outside pointer dismissal precedes blur; keep its draft until blur finalizes it.
-      if (event.newState === "closed") actions.hidden();
-    };
-    const outsideInteraction = (event: Event) => {
-      if (event.target instanceof Node && !rootRef.current?.contains(event.target)) {
-        if (isPopoverOpen(popup)) popup.hidePopover();
-      }
-    };
-    const escape = (event: globalThis.KeyboardEvent) => {
-      if (
-        event.key === "Escape" &&
-        !event.defaultPrevented &&
-        !event.isComposing &&
-        !event.ctrlKey &&
-        !event.metaKey &&
-        isPopoverOpen(popup)
-      ) {
-        popup.hidePopover();
-        actions.closed();
-      }
-    };
     const observer = new ResizeObserver(position);
     observer.observe(field);
     observer.observe(popup);
     popup.inert = !isPopoverOpen(popup);
     const listeners = new AbortController();
     const { signal } = listeners;
-    radEventListeners(popup, { beforetoggle: beforeToggle, toggle: position }, { signal });
+    radEventListeners(popup, { toggle: position }, { signal });
     radEventListeners(
       document,
       {
-        focusin: outsideInteraction,
-        pointerdown: outsideInteraction,
-        keydown: escape,
         scroll: [position, true],
       },
       { signal },
@@ -515,26 +444,16 @@ export function AutocompleteField<const TValue extends string = string>(
       field.style.removeProperty("anchor-name");
       listeners.abort();
     };
-  }, [actions, generatedId, popupRef, rootRef]);
+  }, [generatedId, popupRef, rootRef]);
 
-  useEffect(() => {
-    if (blocked) {
-      const popup = popupRef.current;
-      if (popup && isPopoverOpen(popup)) popup.hidePopover();
-      actions.closed();
-    }
-  }, [actions, blocked, popupRef]);
+  if (blocked && state.isOpen) closeMenu();
 
   useEffect(() => {
     const input = inputRef.current;
-    if (state.query === null && input === document.activeElement) {
+    if (query === null && input === document.activeElement) {
       input?.setSelectionRange(0, selectedLabels.length);
     }
-  }, [selectedLabels, state.query]);
-
-  useEffect(() => {
-    if (activeId) document.getElementById(activeId)?.scrollIntoView({ block: "nearest" });
-  }, [activeId]);
+  }, [selectedLabels, query]);
 
   const restoreAfterReset = useEffectEvent((event: Event) => {
     const native = nativeRef.current;
@@ -548,7 +467,9 @@ export function AutocompleteField<const TValue extends string = string>(
     } else {
       native.value = restored[0] ?? "";
     }
-    actions.reset(defaults);
+    if (!controlled) setUncontrolledValues(defaults);
+    closeMenu();
+    setValidationMessage(null);
   });
 
   useEffect(() => {
@@ -557,10 +478,13 @@ export function AutocompleteField<const TValue extends string = string>(
     const pending = new Set<number>();
     const reset = (event: Event) => {
       if (event.target !== nativeRef.current?.form) return;
+      // React Aria also observes reset; the native bridge owns cancelable resets here.
+      resetting.current = true;
       // Microtasks can run between listeners, before cancellation and native reset finish.
       const timer = window.setTimeout(() => {
         pending.delete(timer);
         restoreAfterReset(event);
+        resetting.current = false;
       }, 0);
       pending.add(timer);
     };
@@ -573,39 +497,21 @@ export function AutocompleteField<const TValue extends string = string>(
 
   return (
     <div
+      {...overlayProps}
       {...autocompleteFieldBem({ extra: className ?? "" })}
       ref={rootRef}
       dir={dir}
       style={style}
-      onPointerDownCapture={() => actions.focusVisibilityChanged(false)}
-      onBlur={(event) => {
-        if (
-          event.relatedTarget instanceof Node &&
-          event.currentTarget.contains(event.relatedTarget)
-        )
-          return;
-        finalizeQuery();
-        const native = nativeRef.current;
-        if (state.touched && native?.willValidate && !native.validity.valid) {
-          actions.invalid(native.validationMessage);
-        }
-      }}
     >
       <TextField
         {...fieldProps}
+        {...inputProps}
+        type="text"
         id={id}
         label={label}
         ref={mergedRef}
         disabled={disabled}
         aria-disabled={ariaDisabled}
-        // TextField renders the editable native input for this combobox.
-        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
-        role="combobox"
-        aria-autocomplete="list"
-        aria-haspopup="listbox"
-        aria-expanded={state.open}
-        aria-controls={popupId}
-        aria-activedescendant={activeId}
         aria-required={required}
         aria-describedby={describedBy}
         autoComplete="off"
@@ -614,79 +520,54 @@ export function AutocompleteField<const TValue extends string = string>(
         spellCheck={false}
         placeholder={placeholder}
         error={feedback || undefined}
-        value={state.query ?? selectedLabels}
+        value={query ?? selectedLabels}
         onChange={(event) => {
           if (!canInteract()) return;
-          actions.filtered(event.currentTarget.value);
-          showPopup();
+          setQuery(event.currentTarget.value);
+          state.open(null, "input");
         }}
         onFocus={(event) => {
-          onFocus?.(event);
-          if (!event.defaultPrevented && state.query === null) event.currentTarget.select();
+          inputProps.onFocus?.(event);
+          if (!event.defaultPrevented && query === null) event.currentTarget.select();
         }}
-        onBlur={onBlur}
         onClick={(event) => {
           onClick?.(event);
           if (event.defaultPrevented) return;
-          if (!state.open) openMenu();
-          if (state.query === null) event.currentTarget.select();
+          if (!state.isOpen) openMenu();
+          if (query === null) event.currentTarget.select();
         }}
         onKeyDown={handleKeyDown}
         trailingIcon={
           <IconButton
+            {...triggerProps}
             {...autocompleteFieldBem({ element: "expand" })}
             color="standard"
             aria-label={copy.toggleOptions(label)}
-            aria-haspopup="listbox"
-            aria-expanded={state.open}
-            aria-controls={popupId}
-            tabIndex={-1}
+            ref={buttonRef}
             disabled={blocked}
             icon={<MdSymbol>arrow_drop_down</MdSymbol>}
-            onMouseDown={(event) => event.preventDefault()}
-            onClick={() => {
-              if (state.open) closeMenu();
-              else openMenu();
-              inputRef.current?.focus();
-            }}
           />
         }
       />
       <div
+        {...popupProps}
         {...autocompleteFieldBem({
           element: "popup",
           extra: `menu-sheet menu menu--color-${color}`,
         })}
         ref={popupRef}
-        id={popupId}
         // The displayed field and its arrow remain part of the non-modal picker.
         popover="manual"
-        // Native multiple select renders a list, not an outlined dropdown across browsers.
-        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
-        role="listbox"
         tabIndex={-1}
-        aria-hidden={!state.open}
-        aria-label={label}
-        aria-multiselectable={multiple || undefined}
-        // Only explicit option navigation outlines the active row, not text editing.
-        data-keyboard-navigation={state.keyboardNavigation || undefined}
-        onKeyDown={navigate}
+        aria-hidden={!state.isOpen}
+        data-keyboard-navigation={isFocusVisible}
       >
-        {filteredOptions.map((option) => (
-          <AutocompleteFieldOptionItem
-            key={option.value}
-            id={optionIds.get(option.value)}
-            label={option.label}
-            icon={option.icon}
-            disabled={option.disabled}
-            selected={values.includes(option.value)}
-            data-active={active?.value === option.value || undefined}
-            onMouseDown={(event) => event.preventDefault()}
-            onClick={() => choose(option)}
-            onFocus={() => actions.activated(option.value)}
-          />
-        ))}
-        {!filteredOptions.length && (
+        {Array.from(state.collection, (item) =>
+          item.value ? (
+            <AutocompleteFieldOptionItem key={item.key} option={item.value} state={state} />
+          ) : null,
+        )}
+        {!state.collection.size && (
           <output {...autocompleteFieldBem({ element: "empty" })}>{emptyText}</output>
         )}
       </div>
@@ -710,7 +591,7 @@ export function AutocompleteField<const TValue extends string = string>(
         }}
         onInvalid={(event) => {
           event.preventDefault();
-          actions.invalid(event.currentTarget.validationMessage);
+          setValidationMessage(event.currentTarget.validationMessage);
           const owner = event.currentTarget.form;
           const first =
             owner &&

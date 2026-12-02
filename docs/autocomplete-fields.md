@@ -50,6 +50,8 @@ const options = [
 - Provide `value` and `onValueChange` for controlled selection. Without `value`,
   the picker owns selection, initialized by `defaultValue`. Controlled values
   remain authoritative even if the parent doesn't accept a proposed selection.
+  Changing the controlled selection closes the single-selection menu and restores
+  the new labels, discarding any pending query.
 - Keep `allowUnknown`, selection mode and controlled/uncontrolled mode fixed after mounting.
   Use a new React `key` when changing either mode.
 - Each option has a unique, non-empty `value`, a meaningful `label`, and optional
@@ -62,7 +64,9 @@ const options = [
   ignoring case, accents and surrounding whitespace. Disabled matching options
   remain visible but cannot be chosen.
 - In the default mode, `onValueChange` receives only committed option values, never raw query text.
-  Click or Enter chooses an enabled result. Blur or Tab also commits a unique,
+  Click chooses an enabled result; Enter chooses the virtually focused result.
+  Typing clears virtual focus, so use an arrow before Enter to choose a filtered
+  result. Blur or Tab also commits a unique,
   exact enabled-label match; partial, unknown, disabled or ambiguous labels
   restore the saved display without calling the callback.
 - An exact match on blur adds a missing value in multiple mode; it never toggles
@@ -111,38 +115,50 @@ submission, required validation and reset still work; they are not added to the
 suggestion list. Known options submit in option order, followed by unknown values
 in their saved order.
 
-Complex interaction state belongs to the Mutative-backed `useLocalSlice`:
-open state, active option, uncontrolled values, a pending query, touched state
-and validation feedback. The query is separate from selection; a null query
-derives the display directly from the effective selected labels rather than
-copying controlled values into local state. Controlled values come directly from props.
+React Stately's `useComboBoxState` owns the option collection, filtering,
+open state and selection manager. React Aria's `useComboBox`, `useListBox`,
+`useOption` and `useButton` supply keyboard navigation, virtual focus,
+selection interactions and accessible relationships. `useOverlay` handles
+outside dismissal. The existing native popover and MD3 styles own presentation.
+
+The adapter retains the string-valued public API, comma-separated display,
+exact-label/freeform commits, feedback and native form bridge. Its local React
+state stores uncontrolled values, a pending query and validation feedback.
+A null query derives the display directly from effective selected labels;
+controlled values come directly from props. Input changes explicitly open the
+menu, so library-internal input resets cannot reopen it or overwrite a draft.
 The [Controlled story](../src/shared/components/text-field/autocomplete-field/index.stories.tsx)
-shows a parent using the same hook to own multiple selection.
+shows a parent using `useLocalSlice` to own multiple selection.
 
 ## Keyboard and accessibility
 
 The editable native input owns the visible label and `combobox` semantics,
 with `aria-autocomplete="list"`.
 Its `aria-controls` points to the `listbox`; `aria-activedescendant` identifies
-the active enabled option while DOM focus stays on the input.
+the active option while DOM focus stays on the input.
 Active-option outlines appear only during keyboard navigation and disappear on
-pointer interaction or text editing. The picker tracks option-navigation modality
-locally, separately from the input's native focus indicator.
+pointer interaction or text editing. React Aria supplies keyboard modality,
+separately from the input's native focus indicator.
 
 - Click the field to open the menu; clicking within an open field keeps it open
   for editing. Its expand button toggles the menu.
-- Arrow Down opens at the selected or first enabled option; Arrow Up opens at
-  the last enabled option. While open, arrows move without changing selection,
-  skip disabled options and stop at the ends.
-- Enter chooses the active enabled option (or first enabled match), or opens a closed menu. Single selection
+- Opening through the field, its arrow, Arrow Down, Arrow Up or Enter starts
+  virtual focus at the first enabled option, following MD3's initial-focus
+  requirement.
+  While open, arrows move without changing selection, skip disabled options
+  and stop at the ends.
+- Enter chooses the active enabled option, or opens a closed menu. Single selection
   closes; multiple selection toggles the option and stays open.
 - Printable characters, including Space, edit the query and open the filtered
   menu. Home/End, cursor movement, text selection and Ctrl/Meta shortcuts retain
-  native input editing behavior. Arrow navigation skips disabled filtered options;
-  the first Down/Up after typing targets the first/last enabled result.
+  native input editing behavior. Typing clears virtual focus; the first Down/Up
+  after typing targets the first/last enabled result.
 - Escape closes and restores saved labels. Tab leaves without trapping focus
   and finalizes an exact label on blur. Composing Enter/Escape are not intercepted.
 - Empty results announce `emptyText` through a native status output.
+- While open, React Aria hides unrelated content from assistive technology.
+  Tab still moves to the next control and dismisses the menu; outside pointer
+  controls remain visible and clickable.
 - Decorative leading checkmarks indicate selected options, with `aria-selected`
   exposing the same state. There are no nested interactive controls. Exiting content becomes
   inert and ARIA-hidden immediately.
@@ -226,9 +242,26 @@ to choose a result. `onValueChange` also runs when an exact label is finalized
 on blur; it still receives the same inferred option-value union or readonly array.
 The default empty message is now `"No matching options."`.
 
+## Migration to React Aria
+
+The component props and form values are unchanged. MD3 appearance, filtering,
+single/multiple selection and freeform commits remain application contracts.
+Keyboard tests and callers should account for these interaction changes:
+
+- Opening starts at the first option, rather than a selected or last option.
+- Filtering clears virtual focus instead of implicitly activating a result.
+  Use arrows before Enter; exact labels still commit on Tab or blur.
+- A new controlled single value closes the menu and discards a pending query.
+
+Browser tests for outside pointer dismissal use visible text to find the
+outside control, since React Aria temporarily removes it from the accessibility
+tree while the menu is open.
+
 ## References
 
 - [Official MD3 vertical menus](https://m3.material.io/components/menus/specs)
+- [Official MD3 menu accessibility](https://m3.material.io/components/menus/accessibility)
+- [React Aria useComboBox](https://react-aria.adobe.com/ComboBox/useComboBox)
 - [Vertical-menu measurements and color mappings](menus.md#styling-and-references)
 - [WAI-ARIA combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/)
 - [WAI-ARIA listbox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/listbox/)

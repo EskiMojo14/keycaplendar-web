@@ -45,6 +45,7 @@ test("the editable field retains its label while open and submits the chosen opt
   await expect.element(input).toHaveValue("Cherry");
   await expect.element(page.getByRole("option", { name: "Café" })).toBeVisible();
   await expect.element(page.getByRole("option", { name: "Cherry" })).toBeVisible();
+  await expect.element(page.getByRole("button", { name: "Toggle Profile options" })).toBeVisible();
   await page.getByRole("option", { name: "Café" }).click();
   await expect.element(input).toHaveValue("Café");
   await expect.element(input).toHaveFocus();
@@ -92,7 +93,9 @@ test("arrows skip disabled options without selecting, composing Enter is ignored
   const input = page.getByRole("combobox", { name: "Profile" });
   await userEvent.tab();
   await expect.element(input).toHaveFocus();
-  await userEvent.keyboard("{ArrowDown}{ArrowDown}");
+  await userEvent.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}");
+  const disabled = page.getByRole("option", { name: "KAT" });
+  await expect.element(disabled).toBeDisabled();
   const cafe = page.getByRole("option", { name: "Café" });
   await expect.element(input).toHaveAttribute("aria-activedescendant", cafe.element().id);
   await expect.element(cafe).toHaveAttribute("aria-selected", "false");
@@ -123,6 +126,24 @@ test("arrows skip disabled options without selecting, composing Enter is ignored
   await userEvent.tab();
   await expect.element(page.getByRole("button", { name: "Next" })).toHaveFocus();
   await expect.element(input).toHaveAttribute("aria-expanded", "false");
+});
+
+test("opening starts on the first enabled option", async () => {
+  await page.render(
+    <AutocompleteField
+      label="Profile"
+      options={[
+        { value: "unavailable", label: "Unavailable", disabled: true },
+        { value: "available", label: "Available" },
+      ]}
+    />,
+  );
+  const input = page.getByRole("combobox", { name: "Profile" });
+  await input.click();
+  const unavailable = page.getByRole("option", { name: "Unavailable" });
+  const available = page.getByRole("option", { name: "Available" });
+  await expect.element(unavailable).toBeDisabled();
+  await expect.element(input).toHaveAttribute("aria-activedescendant", available.element().id);
 });
 
 test("multiple selection shows comma-separated labels, toggles in place, and submits repeated values", async () => {
@@ -215,7 +236,7 @@ test("controlled values remain authoritative after choosing, rerendering, and na
   await input.fill("caf");
   await rerender(renderForm("cherry"));
   expect(inputRef.current).toBe(original);
-  await expect.element(input).toHaveValue("caf");
+  await expect.element(input).toHaveValue("Cherry");
   await userEvent.keyboard("{Escape}");
   await expect.element(input).toHaveValue("Cherry");
   expect(changed).toHaveBeenCalledTimes(1);
@@ -387,7 +408,7 @@ test("typing filters labels by case-insensitive and accent-insensitive substring
   await input.fill("AF");
   await expect.element(cafe).toBeVisible();
   await expect.element(page.getByRole("option", { name: "Cherry" })).not.toBeInTheDocument();
-  await expect.element(input).toHaveAttribute("aria-activedescendant", cafe.element().id);
+  await expect.element(input).not.toHaveAttribute("aria-activedescendant");
   expect(changed).not.toHaveBeenCalled();
   await input.fill("cafe");
   await userEvent.keyboard(" ");
@@ -396,8 +417,16 @@ test("typing filters labels by case-insensitive and accent-insensitive substring
   await userEvent.keyboard("{Escape}");
   await expect.element(input).toHaveValue("GMK");
   expect(changed).not.toHaveBeenCalled();
+  await userEvent.keyboard("{ArrowDown}");
+  await expect
+    .element(input)
+    .toHaveAttribute(
+      "aria-activedescendant",
+      page.getByRole("option", { name: "Cherry" }).element().id,
+    );
+  await userEvent.keyboard("{Escape}");
   await input.fill("caf");
-  await userEvent.keyboard("{Enter}");
+  await userEvent.keyboard("{ArrowDown}{Enter}");
   expect(changed).toHaveBeenCalledExactlyOnceWith("cafe");
   await expect.element(input).toHaveValue("Café");
   await expect.element(input).toHaveAttribute("aria-expanded", "false");
@@ -447,7 +476,7 @@ test("blur commits an exact enabled label once and submits its option value, not
   const input = page.getByRole("combobox", { name: "Profile" });
   await input.fill("  CAFE  ");
   expect(changed).not.toHaveBeenCalled();
-  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByText("Save", { exact: true }).click();
   expect(changed).toHaveBeenCalledExactlyOnceWith("cafe");
   expect(submitted.mock.calls[0]?.[0].get("profile")).toBe("cafe");
   await expect.element(input).toHaveValue("Café");
@@ -474,7 +503,7 @@ test("blur discards partial, unknown, disabled and ambiguous labels without chan
   await input.fill("missing");
   await expect.element(page.getByRole("status")).toHaveTextContent("No matching options.");
   await expect.element(input).not.toHaveAttribute("aria-activedescendant");
-  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByText("Next", { exact: true }).click();
   await expect.element(input).toHaveValue("Cherry");
   await input.fill("KAT");
   await userEvent.tab();
@@ -516,7 +545,7 @@ test("multiple filtering adds exact matches on blur and clears the query after a
   await userEvent.keyboard("gmk");
   await expect.element(input).toHaveValue("gmk");
   await expect.element(page.getByRole("option", { name: "Café" })).not.toBeInTheDocument();
-  await userEvent.keyboard("{Enter}");
+  await userEvent.keyboard("{ArrowDown}{Enter}");
   expect(changed).toHaveBeenLastCalledWith(["cherry", "cafe"]);
   await expect.element(input).toHaveValue("Cherry, Café");
 });
@@ -550,7 +579,7 @@ test("freeform mode commits unknown text, resolves known labels and submits or r
   await expect.element(input).toHaveValue("Custom");
   await input.fill("Another custom");
   expect(changed).not.toHaveBeenCalled();
-  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByText("Save", { exact: true }).click();
   expect(changed).toHaveBeenCalledExactlyOnceWith("Another custom");
   expect(submitted.mock.calls[0]?.[0].get("profile")).toBe("Another custom");
   await input.fill("KAT");
@@ -563,7 +592,7 @@ test("freeform mode commits unknown text, resolves known labels and submits or r
   expect(changed).toHaveBeenLastCalledWith("Ch");
   await expect.element(input).toHaveValue("Ch");
   await input.fill("GMK");
-  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByText("Save", { exact: true }).click();
   expect(changed).toHaveBeenLastCalledWith("gmk");
   expect(submitted.mock.calls[1]?.[0].get("profile")).toBe("gmk");
   await input.fill("");
@@ -607,7 +636,7 @@ test("multiple freeform values commit on Enter or blur and submit alongside know
   expect(changed).toHaveBeenCalledExactlyOnceWith(["cherry", "custom", "another"]);
   await expect.element(input).toHaveValue("Cherry, custom, another");
   await input.fill("CAFE");
-  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByText("Save", { exact: true }).click();
   expect(changed).toHaveBeenLastCalledWith(["cherry", "custom", "another", "cafe"]);
   expect(submitted.mock.calls[0]?.[0].getAll("profiles")).toEqual([
     "cherry",

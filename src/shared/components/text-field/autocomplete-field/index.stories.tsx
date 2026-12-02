@@ -98,6 +98,20 @@ export const Filtering = meta.story({
       { value: "home", label: "Home", icon: <MdSymbol>home</MdSymbol> },
     ],
   },
+  play: async ({ args, canvas, userEvent }) => {
+    const field = canvas.getByRole("combobox", { name: "Phone type" });
+    await userEvent.click(field);
+    await userEvent.keyboard("bus");
+    await expect(canvas.getByRole("option", { name: "Business" })).toBeVisible();
+    await expect(canvas.queryByRole("option", { name: "Mobile" })).not.toBeInTheDocument();
+    await expect(args.onValueChange).not.toHaveBeenCalled();
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+    await expect(field).toHaveValue("Business");
+    await expect(field).toHaveFocus();
+    await expect(field).toHaveAttribute("aria-expanded", "false");
+    await expect(args.onValueChange).toHaveBeenCalledTimes(1);
+    await expect(args.onValueChange).toHaveBeenCalledWith("business");
+  },
 });
 export const Autocomplete = meta.story({
   args: {
@@ -110,6 +124,21 @@ export const Autocomplete = meta.story({
 });
 export const Multiple = meta.story({
   args: { label: "Profiles", multiple: true, defaultValue: ["cherry", "sa"] },
+  play: async ({ args, canvas, userEvent }) => {
+    const field = canvas.getByRole("combobox", { name: "Profiles" });
+    await userEvent.click(field);
+    await userEvent.click(canvas.getByRole("option", { name: "OEM" }));
+    await expect(field).toHaveValue("Cherry, SA, OEM");
+    await expect(field).toHaveAttribute("aria-expanded", "true");
+    await expect(canvas.getByRole("option", { name: "OEM" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(["cherry", "sa", "oem"]);
+    await userEvent.keyboard("{Escape}");
+    await expect(field).toHaveFocus();
+    await expect(field).toHaveAttribute("aria-expanded", "false");
+  },
 });
 export const AutocompleteMultiple = Autocomplete.extend({
   args: { label: "Profiles", multiple: true, defaultValue: ["cherry", "custom"] },
@@ -159,6 +188,7 @@ export const Required = meta.story({
   ),
 });
 export const Responsive = Multiple.extend({
+  play: undefined,
   argTypes: { style: { table: { disable: true } } },
   args: {
     supportingText: "The full selected labels remain available to assistive technology.",
