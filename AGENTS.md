@@ -59,6 +59,12 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
   [docs/README.md](docs/README.md). Leave task-specific or provisional findings
   in `/notes`.
 
+## Library selection
+
+- Use native features or existing dependencies when they meet the requirements.
+  Otherwise, prefer a well-established, maintained library over reimplementing
+  complex, well-understood logic. Keep project-specific behaviour in the app.
+
 ## Environment variables
 
 - Runtime application code must access environment variables only through the
