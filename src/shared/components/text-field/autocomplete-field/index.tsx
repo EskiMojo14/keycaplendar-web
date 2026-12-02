@@ -317,8 +317,8 @@ export function AutocompleteField<const TValue extends string = string>(
     const popup = popupRef.current;
     if (!popup || !canInteract()) return;
     if (!isPopoverOpen(popup)) popup.showPopover();
-    const fieldContainer = rootRef.current?.querySelector<HTMLElement>(".text-field__container");
-    if (fieldContainer) positionPopover(popup, fieldContainer);
+    const field = rootRef.current?.querySelector<HTMLElement>(".text-field");
+    if (field) positionPopover(popup, field);
   }
 
   function openMenu(last = false) {
@@ -463,13 +463,12 @@ export function AutocompleteField<const TValue extends string = string>(
 
   useEffect(() => {
     const popup = popupRef.current;
-    // Supporting text is outside this container, so the popup aligns with the outline.
-    const fieldContainer = rootRef.current?.querySelector<HTMLElement>(".text-field__container");
-    if (!popup || !fieldContainer) return undefined;
+    const field = rootRef.current?.querySelector<HTMLElement>(".text-field");
+    if (!popup || !field) return undefined;
     const anchorName = `--autocomplete-field-${generatedId.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
-    fieldContainer.style.anchorName = anchorName;
+    field.style.anchorName = anchorName;
     popup.style.positionAnchor = anchorName;
-    const position = () => positionPopover(popup, fieldContainer);
+    const position = () => positionPopover(popup, field);
     const beforeToggle = (event: ToggleEvent) => {
       popup.inert = event.newState === "closed";
       // Outside pointer dismissal precedes blur; keep its draft until blur finalizes it.
@@ -494,7 +493,7 @@ export function AutocompleteField<const TValue extends string = string>(
       }
     };
     const observer = new ResizeObserver(position);
-    observer.observe(fieldContainer);
+    observer.observe(field);
     observer.observe(popup);
     popup.inert = !isPopoverOpen(popup);
     const listeners = new AbortController();
@@ -513,7 +512,7 @@ export function AutocompleteField<const TValue extends string = string>(
     radEventListeners(window, { resize: position }, { signal });
     return () => {
       observer.disconnect();
-      fieldContainer.style.removeProperty("anchor-name");
+      field.style.removeProperty("anchor-name");
       listeners.abort();
     };
   }, [actions, generatedId, popupRef, rootRef]);

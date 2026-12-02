@@ -55,22 +55,25 @@ test("the editable field retains its label while open and submits the chosen opt
   expect(submitted.mock.calls[0]?.[0].getAll("profile")).toEqual(["cafe"]);
 });
 
-test("the suggestion list anchors to the field instead of its supporting text", async () => {
+test("the open suggestion list leaves supporting text unobscured", async () => {
   await page.render(
     <AutocompleteField label="Profile" options={options} supportingText="Choose a profile." />,
   );
   const input = page.getByRole("combobox", { name: "Profile" });
-  const fieldContainer = input.element().parentElement;
-  if (!fieldContainer) throw new Error("Missing outlined field container.");
   await input.click();
   const listbox = page.getByRole("listbox", { name: "Profile" });
   await expect.element(listbox).toBeVisible();
 
-  const popupTop = listbox.element().getBoundingClientRect().top;
-  const fieldBottom = fieldContainer.getBoundingClientRect().bottom;
-  const gap = popupTop - fieldBottom;
-  expect(gap).toBeGreaterThanOrEqual(-4);
-  expect(gap).toBeLessThanOrEqual(1);
+  const supportingText = page.getByText("Choose a profile.");
+  await expect.element(input).toHaveAccessibleDescription("Choose a profile.");
+  await expect
+    .poll(() => {
+      const popupTop = listbox.element().getBoundingClientRect().top;
+      const supportingBottom = supportingText.element().getBoundingClientRect().bottom;
+
+      return popupTop - supportingBottom;
+    })
+    .toBeGreaterThanOrEqual(0);
 });
 
 test("arrows skip disabled options without selecting, composing Enter is ignored, and Escape/Tab dismiss", async () => {
