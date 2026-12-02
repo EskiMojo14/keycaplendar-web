@@ -28,8 +28,9 @@
   "editor.codeActionsOnSave": {
     "source.fixAll.oxc": "explicit"
   },
-  "js/ts.tsdk.path": "node_modules/typescript",
   "js/ts.experimental.useTsgo": true,
+  "js/ts.tsdk.path": "./node_modules/tsrs/tsdk",
+  "js/ts.contentMappers.enabled": true,
   "json.schemaDownload.trustedDomains": {
     "https://supabase.com/schemas/": true
   }
