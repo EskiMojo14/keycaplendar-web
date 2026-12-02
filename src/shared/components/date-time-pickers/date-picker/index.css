@@ -428,6 +428,14 @@
     place-items: start center;
   }
 
+  &__calendar-error {
+    margin: 0;
+    padding: 0 24px 12px;
+    color: var(--md-sys-color-error);
+    font: var(--md-sys-typescale-body-small);
+    letter-spacing: var(--md-sys-typescale-body-small-letter-spacing);
+  }
+
   &__input {
     inline-size: 100%;
     padding: 16px 24px;
@@ -521,6 +529,7 @@ dialog.date-picker-dialog {
   inline-size: min(360px, calc(100% - 2rem));
   min-inline-size: 0;
   max-block-size: min(600px, calc(100dvh - 2rem));
+  overflow-y: auto;
   background: var(--md-sys-color-surface-container-high);
   box-shadow: var(--md-sys-elevation-shadow-level3);
 }

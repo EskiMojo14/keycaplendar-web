@@ -105,6 +105,13 @@ interface DialLabel {
   onStep: (direction: 1 | -1) => void;
 }
 
+interface DialDrag {
+  pointerId: number;
+  startedOnLabel: boolean;
+  moved: boolean;
+  label: HTMLButtonElement | null;
+}
+
 interface DialProps {
   hour: number;
   minute: number;
@@ -130,9 +137,11 @@ function TimeDial({
   onSelectionChange,
 }: DialProps) {
   const dialRef = useRef<HTMLFieldSetElement>(null);
-  const dragRef = useRef<{ pointerId: number } | null>(null);
+  const dragRef = useRef<DialDrag | null>(null);
+  const suppressClickRef = useRef(false);
+  const minuteLabelRefs = useRef(new Map<number, HTMLButtonElement>());
   const is24Hour = hourCycle === "h24";
-  const selectedIndex = selection === "hour" ? hour % 12 : Math.round(minute / 5) % 12;
+  const selectedIndex = selection === "hour" ? hour % 12 : minute / 5;
   const selectedRadius = selection === "hour" && is24Hour && hour >= 12 ? innerRadius : outerRadius;
   const rotation = useShortestRotation(selectedIndex * 30);
 
@@ -161,20 +170,35 @@ function TimeDial({
   };
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLFieldSetElement>) => {
-    if (event.target instanceof Element && event.target.closest("button")) return;
-    event.preventDefault();
-    dragRef.current = { pointerId: event.pointerId };
+    const target = event.target instanceof Element ? event.target : null;
+    const label = target?.closest<HTMLButtonElement>(".time-picker__dial-label") ?? null;
+    const startedOnLabel = Boolean(label);
+    if (target?.closest("button") && !startedOnLabel) return;
+    if (!startedOnLabel) event.preventDefault();
+    dragRef.current = { pointerId: event.pointerId, startedOnLabel, moved: false, label };
     event.currentTarget.setPointerCapture(event.pointerId);
-    setFromPointer(event);
+    if (!startedOnLabel) setFromPointer(event);
   };
   const handlePointerMove = (event: ReactPointerEvent<HTMLFieldSetElement>) => {
-    if (dragRef.current?.pointerId !== event.pointerId) return;
+    const drag = dragRef.current;
+    if (drag?.pointerId !== event.pointerId) return;
+    drag.moved = true;
     setFromPointer(event);
   };
   const handlePointerUp = (event: ReactPointerEvent<HTMLFieldSetElement>) => {
-    if (dragRef.current?.pointerId !== event.pointerId) return;
+    const drag = dragRef.current;
+    if (drag?.pointerId !== event.pointerId) return;
     dragRef.current = null;
-    if (selection === "hour") onSelectionChange("minute");
+    if (!drag.startedOnLabel || drag.moved) {
+      if (selection === "hour") onSelectionChange("minute");
+    }
+    if (drag.startedOnLabel && !drag.moved) drag.label?.click();
+    if (drag.startedOnLabel && drag.moved) {
+      suppressClickRef.current = true;
+      requestAnimationFrame(() => {
+        suppressClickRef.current = false;
+      });
+    }
   };
 
   const hourLabels: Array<DialLabel> = Array.from(
@@ -195,6 +219,8 @@ function TimeDial({
         onSelect: () => {
           onHourChange(hourValue);
           onSelectionChange("minute");
+          const nearestMinuteLabel = (Math.round(minute / 5) * 5) % 60;
+          requestAnimationFrame(() => minuteLabelRefs.current.get(nearestMinuteLabel)?.focus());
         },
         onStep: (direction) => {
           const nextHour = (hour + direction + 24) % 24;
@@ -245,12 +271,25 @@ function TimeDial({
           return (
             <PickerButton
               {...bem({ element: "dial-label" })}
+              ref={(element) => {
+                if (selection !== "minute") return;
+                if (element) minuteLabelRefs.current.set(label.index * 5, element);
+                else minuteLabelRefs.current.delete(label.index * 5);
+              }}
               key={label.key}
               type="button"
               style={point}
               aria-label={label.accessibleLabel}
               aria-pressed={label.selected}
-              onClick={label.onSelect}
+              onClick={(event) => {
+                if (suppressClickRef.current) {
+                  suppressClickRef.current = false;
+                  event.preventDefault();
+                  return;
+                }
+
+                label.onSelect();
+              }}
               onKeyDown={(event) => {
                 if (event.key === "ArrowRight" || event.key === "ArrowUp") {
                   event.preventDefault();
@@ -378,7 +417,8 @@ function TimePickerContent({
   };
   const setPeriod = (pm: boolean) => {
     const nextHour = pm ? (hour % 12) + 12 : hour % 12;
-    updateHour(nextHour);
+    setDraftTime((current) => ({ ...current, hour: nextHour }));
+    if (mode === "clock") setInputHour(pad(getDisplayHour(nextHour, hourCycle)));
   };
   const updateFromInputs = () => {
     const parsedHour = Number(inputHour);

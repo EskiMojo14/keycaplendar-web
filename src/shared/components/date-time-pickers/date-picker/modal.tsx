@@ -113,6 +113,13 @@ function ModalDatePickerContent({
     updateDate(result.date);
     return result.date;
   };
+  const validateCalendarDate = () => {
+    const result = parseInputDate(formatInputDate(draft.date), constraints);
+    if (result.status === "valid") return result.date;
+
+    setInputError(result.status === "invalid" ? result.message : copy.required);
+    return null;
+  };
   const toggleMode = () => {
     if (mode === "input" && !commitInput()) return;
     transitionDatePickerElement(contentRef.current, () =>
@@ -120,7 +127,7 @@ function ModalDatePickerContent({
     );
   };
   const commit = () => {
-    const date = mode === "input" ? commitInput() : draft.date;
+    const date = mode === "input" ? commitInput() : validateCalendarDate();
     if (!date) return;
     onValueChange(toIsoDate(date));
     onOpenChange(false);
@@ -188,6 +195,11 @@ function ModalDatePickerContent({
           </div>
         )}
       </div>
+      {mode === "calendar" && inputError && (
+        <p {...bem({ element: "calendar-error" })} role="alert">
+          {inputError}
+        </p>
+      )}
       <footer {...bem({ element: "actions" })}>
         <Button color="text" onClick={() => onOpenChange(false)}>
           {copy.cancel}
