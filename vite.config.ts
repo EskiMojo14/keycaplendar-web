@@ -171,7 +171,18 @@ const config = defineConfig({
     tsconfigPaths: true,
   },
   optimizeDeps: {
-    include: ["@supabase/ssr", "@supabase/supabase-js"],
+    include: [
+      "@supabase/ssr",
+      "@supabase/supabase-js",
+      "react-aria/mergeProps",
+      "react-aria/useButton",
+      "react-aria/useComboBox",
+      "react-aria/useFocusVisible",
+      "react-aria/useListBox",
+      "react-aria/useOverlay",
+      "react-stately/Item",
+      "react-stately/useComboBoxState",
+    ],
   },
   plugins: lazyPlugins(() => [
     devtools({ consolePiping: { enabled: !process.env.E2E } }),
