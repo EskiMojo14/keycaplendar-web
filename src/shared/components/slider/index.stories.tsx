@@ -6,7 +6,7 @@ import preview from "#storybook/preview";
 import { Slider } from "./index";
 
 const meta = preview.meta({
-  title: "Components/Slider",
+  title: "Components/Sliders/Slider",
   component: Slider,
   args: {
     "aria-label": "Brightness",
