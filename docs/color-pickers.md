@@ -37,8 +37,9 @@ import { ColorPicker } from "#/shared/components/color-picker";
   while exposing its pressed state. Each button shows a colorize icon.
   The reset action is the final cell in the 4-by-5 grid. The palette stays open
   while trying different colors; Escape dismisses an open tooltip first, then
-  the palette. Grid rows reserve enough space to keep expanded 48px hit targets
-  separate at every density. Reactivating the selected
+  the palette. The palette uses `medium` density to keep its swatches and reset
+  action consistently sized; the trigger and fields still inherit density. Grid
+  rows keep expanded 48px hit targets separate. Reactivating the selected
   preset still reports the activation but skips sound and haptic feedback.
   Icon grade follows the active foreground token in both selection states.
 - The picker keeps the requested hue, chroma and tone while `value` matches the

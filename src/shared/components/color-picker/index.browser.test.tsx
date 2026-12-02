@@ -4,7 +4,7 @@ import { page, userEvent } from "vite-plus/test/browser";
 import { WebHaptics } from "web-haptics";
 
 import { IconButton } from "#/shared/components/buttons/icon-button";
-import { DensityContext, SoundContext } from "#/shared/components/prefs/context";
+import { SoundContext, DensityContext } from "#/shared/components/prefs/context";
 import { MdSymbol } from "#/shared/components/symbol";
 
 import { ColorPicker } from "./index";

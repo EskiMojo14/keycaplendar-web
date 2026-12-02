@@ -55,6 +55,7 @@ export function DateRangePicker({ open, ...props }: DateRangePickerProps) {
     <Dialog
       open={open}
       variant="standard"
+      density="medium"
       className="date-range-dialog"
       aria-label={copy.rangeTitle}
       onClose={() => props.onOpenChange(false)}

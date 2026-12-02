@@ -174,7 +174,13 @@ function Snackbar({ message, announce, exiting, onExited }: SnackbarProps) {
   }, [exiting, onExited]);
 
   return (
-    <div {...snackbarBem()} ref={surfaceRef} popover="manual" data-exiting={exiting || undefined}>
+    <div
+      {...snackbarBem()}
+      ref={surfaceRef}
+      popover="manual"
+      data-density="medium"
+      data-exiting={exiting || undefined}
+    >
       <div {...snackbarBem({ element: "content" })}>
         <span {...snackbarBem({ element: "message" })}>
           <span {...snackbarBem({ element: "message-text" })}>{message.message}</span>
