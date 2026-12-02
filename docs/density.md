@@ -25,6 +25,24 @@ their content can fit the denser row. Horizontal padding, widths, gaps,
 typography, and icons are unchanged. The `large` preset preserves the project's
 existing roomier option.
 
+## Where density applies
+
+MD3 advises against increasing density for focused tasks and for components
+that alert people to changes. Components inherit the surrounding preset, but
+these surfaces reset to `medium` with a nested `data-density` boundary:
+
+- Date and time picker surfaces: modal, docked, range, and time pickers. The
+  fields that open them still follow density.
+- [Color picker preset palette](color-pickers.md#behavior). The trigger and
+  fields still follow density.
+- Alert dialogs. `Dialog` sets `medium` by default for `variant="alert"`;
+  standard dialogs inherit density unless they pass `density`.
+- Snackbars.
+
+Menu and autocomplete rows already keep a 48px minimum, so `small` does not
+make them denser. Forms, lists, tabs, chips, and standard dialogs such as
+preferences follow the selected preset.
+
 ## Hit targets
 
 Buttons, icon buttons, chips, and list row actions retain at least 48x48px

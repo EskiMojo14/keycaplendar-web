@@ -44,7 +44,9 @@ The dialog and its content are separate so callers can supply arbitrary content
 and action controls while reusing the title, description, body, and action
 layout. Dialogs have a 280–560px container and should contain no more than two actions.
 They default to the alert-dialog role. Pass `variant="standard"` for a non-alert
-workflow such as preferences; it uses the native dialog role. Titles use the
+workflow such as preferences; it uses the native dialog role. Alert dialogs reset density
+to `medium`; standard dialogs inherit it unless they pass `density` (see
+[Component density](density.md#where-density-applies)). Titles use the
 headline-small typography token; supporting text and body content use body-medium.
 The optional `heroIcon` is
 decorative, centered above the title at 24px, and should not repeat information already

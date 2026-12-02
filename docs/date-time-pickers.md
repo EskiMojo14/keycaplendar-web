@@ -114,6 +114,10 @@ The clock face supports pointer selection, dragging, and keyboard-operated
 hour/minute controls; the text mode validates the entered hour and minute
 before saving.
 
+Picker surfaces reset density to `medium`, following MD3 guidance against
+densifying focused tasks; `DateField`, `TimeField`, and the docked field follow
+the surrounding density. See [Component density](density.md#where-density-applies).
+
 Both field components accept native disabled state and labels. Keep values in
 the owning form or application state; these pickers do not persist values.
 Calendar and clock buttons use the shared Material press ripple, with a static

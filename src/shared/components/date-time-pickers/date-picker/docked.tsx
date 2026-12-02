@@ -231,6 +231,7 @@ export function DockedDatePicker({
         ref={popoverRef}
         aria-label={copy.calendar}
         popover="auto"
+        data-density="medium"
       >
         <DateCalendar
           variant="docked"

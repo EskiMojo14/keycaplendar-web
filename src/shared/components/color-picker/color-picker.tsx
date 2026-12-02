@@ -104,6 +104,7 @@ function PresetColorPalette({ selectedHex, onSelect, resetAction }: PresetColorP
     <MenuSheet
       align="end"
       className={pickerBem({ element: "preset-popover" }).className}
+      data-density="medium"
       triggerClassName="menu-sheet-trigger"
       trigger={renderPresetColorTrigger}
       // The named preset group isn't a form fieldset.
