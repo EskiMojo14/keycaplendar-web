@@ -171,6 +171,10 @@
     align-items: center;
     gap: 12px;
     color: var(--list-item-secondary-color);
+
+    > .selection-control {
+      --selection-layout-block-size: 32px;
+    }
   }
 
   :is(&__leading, &__trailing):has(button, a, input, select, textarea) {

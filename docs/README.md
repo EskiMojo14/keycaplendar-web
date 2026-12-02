@@ -59,6 +59,8 @@ verified project decisions.
   sizes and colors, optical centering, open-state motion and keyboard access.
 - [Switches](switches.md): MD3 switch on a native checkbox, optional on/off
   icons, required names, label-hosted ripple, haptics, and fixed sizing.
+- [Checkboxes and radio buttons](selection-controls.md): Native selection
+  controls, mixed and error states, form grouping, and MD3 measurements.
 - [Text fields](text-fields.md): Outlined MD3 inputs and bounded auto-growing textareas,
   floating/notched labels, supporting/error text, native forms and accessible icon actions.
 - [Autocomplete fields](autocomplete-fields.md): Typed outlined single/multiple

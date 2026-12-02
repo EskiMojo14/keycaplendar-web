@@ -7,7 +7,8 @@ static rows and `ListItemAction`, `ExternalLinkListItemAction`, or
 `keyboardNavigation` for action lists: Tab enters the list and arrow keys move
 between enabled primary and independent controls, wrapping at either end.
 Home and End move to the first and last control. Text fields, selects, and radio
-buttons retain their native arrow-key behavior.
+buttons retain their native arrow-key behavior. A radio group takes one list
+tab stop and receives focus at the checked option when there is one.
 
 ```tsx
 <List variant="segmented" keyboardNavigation aria-label="Settings">
@@ -47,8 +48,9 @@ To make a row label a form control, give the control an `id` and use a
 Clicking the row activates the associated control, which remains the keyboard
 focus target. Other controls in the leading or trailing slots remain independent.
 Use this with a single labelable primary control, not alongside a primary row
-action. `aria-labelledby` supplies the name required by `Switch`; other native
-form controls can use the label association directly.
+action. `aria-labelledby` supplies the name required by `Switch`, `Checkbox`,
+and `RadioButton`. For [checkbox and radio rows](selection-controls.md#in-lists),
+use the leading or trailing slot and the same label pattern.
 
 ## Expansion
 

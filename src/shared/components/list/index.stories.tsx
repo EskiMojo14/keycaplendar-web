@@ -1,7 +1,9 @@
-import { useState } from "react";
-import { fn } from "storybook/test";
+import { useId, useState } from "react";
+import { expect, fn } from "storybook/test";
 
 import { IconButton } from "#/shared/components/buttons/icon-button";
+import { Checkbox } from "#/shared/components/checkbox";
+import { RadioButton } from "#/shared/components/radio-button";
 import { Switch } from "#/shared/components/switch";
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
@@ -86,6 +88,76 @@ export const Actions = meta.story({
       </ListItem>
     </List>
   ),
+});
+
+export const SelectionControls = meta.story({
+  parameters: { layout: "padded", controls: { include: ["variant"] } },
+  render: function SelectionControlsStory({ variant }) {
+    const id = useId();
+    const delivery = `${id}-delivery`;
+    const standard = `${id}-standard`;
+    const express = `${id}-express`;
+    const tracking = `${id}-tracking`;
+
+    return (
+      <div style={{ maxInlineSize: 400, marginInline: "auto" }}>
+        <fieldset style={{ border: 0, padding: 0, margin: 0, minInlineSize: 0 }}>
+          <legend style={{ font: "var(--md-sys-typescale-title-small)" }}>Delivery speed</legend>
+          <List variant={variant} aria-label="Delivery options">
+            <ListItem
+              leading={
+                <RadioButton
+                  id={standard}
+                  name={delivery}
+                  value="standard"
+                  aria-labelledby={`${standard}-label`}
+                  defaultChecked
+                />
+              }
+            >
+              <ListItemLabel id={`${standard}-label`} htmlFor={standard}>
+                Standard delivery
+              </ListItemLabel>
+            </ListItem>
+            <ListItem
+              leading={
+                <RadioButton
+                  id={express}
+                  name={delivery}
+                  value="express"
+                  aria-labelledby={`${express}-label`}
+                />
+              }
+            >
+              <ListItemLabel id={`${express}-label`} htmlFor={express}>
+                Express delivery
+              </ListItemLabel>
+            </ListItem>
+          </List>
+        </fieldset>
+        <List
+          variant={variant}
+          aria-label="Delivery notifications"
+          style={{ marginBlockStart: 16 }}
+        >
+          <ListItem
+            supporting="Receive an email when the parcel ships"
+            trailing={<Checkbox id={tracking} aria-labelledby={`${tracking}-label`} />}
+          >
+            <ListItemLabel id={`${tracking}-label`} htmlFor={tracking}>
+              Email tracking updates
+            </ListItemLabel>
+          </ListItem>
+        </List>
+      </div>
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByText("Express delivery"));
+    await expect(canvas.getByRole("radio", { name: "Express delivery" })).toBeChecked();
+    await userEvent.click(canvas.getByText("Email tracking updates"));
+    await expect(canvas.getByRole("checkbox", { name: "Email tracking updates" })).toBeChecked();
+  },
 });
 
 const tracks = [

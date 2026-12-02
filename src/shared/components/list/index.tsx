@@ -46,10 +46,23 @@ function listControls(list: HTMLElement) {
   );
 }
 
+function isInSameRadioGroup(control: HTMLElement, other: HTMLElement | undefined) {
+  return (
+    control instanceof HTMLInputElement &&
+    control.type === "radio" &&
+    Boolean(control.name) &&
+    other instanceof HTMLInputElement &&
+    other.type === "radio" &&
+    other.name === control.name &&
+    other.form === control.form
+  );
+}
+
 function setTabStop(controls: Array<HTMLElement>, active: HTMLElement | undefined) {
   for (const control of controls) {
     control.dataset.listRoving = "";
-    control.tabIndex = control === active ? 0 : -1;
+    // Let the browser choose the checked radio when Tab enters the active group.
+    control.tabIndex = control === active || isInSameRadioGroup(control, active) ? 0 : -1;
   }
 }
 
@@ -149,8 +162,16 @@ export function List({
     }
     if (next >= 0) {
       event.preventDefault();
-      setTabStop(controls, controls[next]);
-      controls[next]?.focus();
+      const target = controls[next];
+      const checkedRadio = controls.find(
+        (control) =>
+          control instanceof HTMLInputElement &&
+          control.checked &&
+          isInSameRadioGroup(control, target),
+      );
+      const nextControl = checkedRadio ?? target;
+      setTabStop(controls, nextControl);
+      nextControl?.focus();
     }
   }
 

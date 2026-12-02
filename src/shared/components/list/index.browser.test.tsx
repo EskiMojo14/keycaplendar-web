@@ -9,6 +9,8 @@ import { useState } from "react";
 import { expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
+import { Checkbox } from "#/shared/components/checkbox";
+import { RadioButton } from "#/shared/components/radio-button";
 import { Switch } from "#/shared/components/switch";
 
 import {
@@ -251,17 +253,99 @@ test("a labeled row respects disabled controls and independent actions", async (
   expect(more).toHaveBeenCalledOnce();
 });
 
-test("a row label names and activates a native checkbox", async () => {
+test("a row label names and activates a Material checkbox", async () => {
   await page.render(
-    <List aria-label="Settings">
-      <ListItem trailing={<input id="notifications" type="checkbox" />}>
-        <ListItemLabel htmlFor="notifications">Notifications</ListItemLabel>
+    <List keyboardNavigation aria-label="Settings">
+      <ListItem trailing={<Checkbox id="notifications" aria-labelledby="notifications-label" />}>
+        <ListItemLabel id="notifications-label" htmlFor="notifications">
+          Notifications
+        </ListItemLabel>
       </ListItem>
     </List>,
   );
   const control = page.getByRole("checkbox", { name: "Notifications" });
-  await page.getByText("Notifications").click();
+  await userEvent.tab();
+  await expect.element(control).toHaveFocus();
+  await userEvent.keyboard(" ");
   await expect.element(control).toBeChecked();
+  await page.getByRole("listitem").click();
+  await expect.element(control).not.toBeChecked();
+});
+
+test("radio rows keep native Tab entry and arrow-key selection with list keyboard navigation", async () => {
+  await page.render(
+    <fieldset>
+      <legend>Delivery speed</legend>
+      <List keyboardNavigation aria-label="Delivery options">
+        <ListItem
+          leading={
+            <RadioButton
+              id="standard"
+              name="delivery"
+              value="standard"
+              aria-labelledby="standard-label"
+            />
+          }
+        >
+          <ListItemLabel id="standard-label" htmlFor="standard">
+            Standard delivery
+          </ListItemLabel>
+        </ListItem>
+        <ListItem
+          leading={
+            <RadioButton
+              id="express"
+              name="delivery"
+              value="express"
+              defaultChecked
+              aria-labelledby="express-label"
+            />
+          }
+        >
+          <ListItemLabel id="express-label" htmlFor="express">
+            Express delivery
+          </ListItemLabel>
+        </ListItem>
+      </List>
+      <button type="button">Continue</button>
+    </fieldset>,
+  );
+  const standard = page.getByRole("radio", { name: "Standard delivery" });
+  const express = page.getByRole("radio", { name: "Express delivery" });
+
+  await userEvent.tab();
+  await expect.element(express).toHaveFocus();
+  await userEvent.keyboard("{ArrowUp}");
+  await expect.element(standard).toHaveFocus();
+  await expect.element(standard).toBeChecked();
+  await page.getByText("Express delivery").click();
+  await expect.element(express).toBeChecked();
+  await userEvent.tab();
+  await expect.element(page.getByRole("button", { name: "Continue" })).toHaveFocus();
+});
+
+test("arrow navigation from another list control enters a radio group at its checked option", async () => {
+  await page.render(
+    <List keyboardNavigation aria-label="Delivery options">
+      <ListItem>
+        <ListItemAction>Preview dates</ListItemAction>
+      </ListItem>
+      <ListItem trailing={<RadioButton name="delivery" value="standard" aria-label="Standard" />}>
+        3 to 5 working days
+      </ListItem>
+      <ListItem
+        trailing={
+          <RadioButton name="delivery" value="express" aria-label="Express" defaultChecked />
+        }
+      >
+        Next working day
+      </ListItem>
+    </List>,
+  );
+  await userEvent.tab();
+  await expect.element(page.getByRole("button", { name: "Preview dates" })).toHaveFocus();
+  await userEvent.keyboard("{ArrowDown}");
+  await expect.element(page.getByRole("radio", { name: "Express" })).toHaveFocus();
 });
 
 test("keyboard navigation respects excluded controls and restores tab order when disabled", async () => {

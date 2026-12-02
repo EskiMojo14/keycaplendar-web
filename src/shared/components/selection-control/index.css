@@ -1,0 +1,246 @@
+.selection-control {
+  --selection-size: 20px;
+  --selection-corner: var(--md-sys-shape-full);
+  --selection-corner-shape: round;
+  --selection-outline: var(--md-sys-color-on-surface-variant);
+  --selection-accent: var(--md-sys-color-primary);
+  --selection-mark: var(--md-sys-color-on-primary);
+  --selection-state-color: var(--md-sys-color-on-surface);
+  --selection-pressed-color: var(--md-sys-color-primary);
+  --selection-state-opacity: 0;
+  --selection-selected: 0;
+  --selection-text-color: var(--md-sys-color-on-surface);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-inline-size: 100%;
+  vertical-align: middle;
+  color: var(--selection-text-color);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  @media (hover: hover) {
+    &:where(:hover:not(:has(.selection-control__input:disabled))) {
+      --selection-outline: var(--md-sys-color-on-surface);
+      --selection-state-opacity: var(--md-sys-state-hover-state-layer-opacity);
+    }
+  }
+
+  &:where(:has(.selection-control__input:focus-visible)) {
+    --selection-outline: var(--md-sys-color-on-surface);
+    --selection-state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+  }
+
+  &:where(:active:not(:has(.selection-control__input:disabled))) {
+    --selection-outline: var(--md-sys-color-on-surface);
+    --selection-state-opacity: var(--md-sys-state-pressed-state-layer-opacity);
+  }
+
+  &:where(
+    :has(.selection-control__input:checked),
+    .selection-control--checkbox:has(.selection-control__input:indeterminate)
+  ) {
+    --selection-outline: var(--selection-accent);
+    --selection-state-color: var(--selection-accent);
+    --selection-pressed-color: var(--md-sys-color-on-surface);
+    --selection-selected: 1;
+  }
+
+  &--checkbox {
+    --selection-size: 18px;
+    --selection-corner: 2px;
+    --selection-corner-shape: squircle;
+
+    &:where(
+      :has(.selection-control__input:is(:user-invalid, [aria-invalid]:not([aria-invalid="false"])))
+    ) {
+      --selection-accent: var(--md-sys-color-error);
+      --selection-outline: var(--selection-accent);
+      --selection-mark: var(--md-sys-color-on-error);
+      --selection-state-color: var(--selection-accent);
+      --selection-pressed-color: var(--selection-accent);
+    }
+
+    .selection-control__indicator {
+      &::before {
+        opacity: calc(1 - var(--selection-selected));
+      }
+
+      &::after {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        corner-shape: inherit;
+        background: var(--selection-accent);
+        opacity: var(--selection-selected);
+        content: "";
+        transition: opacity var(--md-sys-motion-spring-fast-effects-duration)
+          var(--md-sys-motion-spring-fast-effects);
+      }
+    }
+  }
+
+  &--radio .selection-control__indicator::after {
+    inline-size: 10px;
+    block-size: 10px;
+    border-radius: inherit;
+    corner-shape: inherit;
+    background: var(--selection-accent);
+    scale: var(--selection-selected);
+    content: "";
+    transition: scale var(--md-sys-motion-spring-fast-spatial-duration)
+      var(--md-sys-motion-spring-fast-spatial);
+  }
+
+  &:has(.selection-control__input:disabled) {
+    --selection-disabled: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+    --selection-accent: var(--selection-disabled);
+    --selection-outline: var(--selection-disabled);
+    --selection-mark: var(--md-sys-color-surface);
+    --selection-text-color: var(--selection-disabled);
+
+    cursor: not-allowed;
+  }
+
+  &__target {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 48px;
+    block-size: var(--selection-layout-block-size, 48px);
+  }
+
+  &__input {
+    position: absolute;
+    inline-size: 48px;
+    block-size: 48px;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+
+  &__state-layer {
+    position: absolute;
+    isolation: isolate;
+    inline-size: 40px;
+    block-size: 40px;
+    border-radius: var(--md-sys-shape-full);
+    corner-shape: round;
+    pointer-events: none;
+
+    &::before {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      corner-shape: inherit;
+      background: var(--selection-state-color);
+      opacity: var(--selection-state-opacity);
+      content: "";
+      transition: opacity var(--md-sys-motion-spring-fast-effects-duration)
+        var(--md-sys-motion-spring-fast-effects);
+    }
+
+    > .ripple {
+      color: var(--selection-pressed-color);
+    }
+
+    &:has(> .ripple[data-active])::before {
+      opacity: 0;
+      transition: none;
+    }
+
+    .selection-control__input:focus-visible ~ & {
+      outline: 3px solid var(--md-sys-color-secondary);
+      outline-offset: 2px;
+    }
+  }
+
+  &__indicator {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: var(--selection-size);
+    aspect-ratio: 1;
+    border-radius: var(--selection-corner);
+    corner-shape: var(--selection-corner-shape);
+    pointer-events: none;
+
+    &::before {
+      position: absolute;
+      inset: 0;
+      border: 2px solid var(--selection-outline);
+      border-radius: inherit;
+      corner-shape: inherit;
+      content: "";
+      transition: border-color var(--md-sys-motion-spring-fast-effects-duration)
+        var(--md-sys-motion-spring-fast-effects);
+    }
+  }
+
+  &__marks {
+    position: relative;
+    z-index: 1;
+    inline-size: 100%;
+    fill: none;
+    stroke: var(--selection-mark);
+    stroke-width: 2px;
+  }
+
+  &__mark {
+    opacity: 0;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition:
+      opacity var(--md-sys-motion-spring-fast-effects-duration)
+        var(--md-sys-motion-spring-fast-effects),
+      stroke-dashoffset var(--md-sys-motion-spring-fast-spatial-duration)
+        var(--md-sys-motion-spring-fast-spatial);
+
+    .selection-control__input:checked:not(:indeterminate) ~ .selection-control__indicator &--check,
+    .selection-control__input:indeterminate ~ .selection-control__indicator &--mixed {
+      opacity: 1;
+      stroke-dashoffset: 0;
+    }
+  }
+
+  &__label {
+    font: var(--md-sys-typescale-body-large);
+    letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
+    overflow-wrap: anywhere;
+  }
+
+  @media (forced-colors: active) {
+    &:has(.selection-control__input:disabled) {
+      --selection-text-color: GrayText;
+
+      forced-color-adjust: none;
+    }
+
+    &__target::before {
+      position: absolute;
+      inline-size: 48px;
+      block-size: 48px;
+      content: "";
+    }
+
+    &__input {
+      inline-size: var(--selection-size);
+      block-size: var(--selection-size);
+      opacity: 1;
+      forced-color-adjust: auto;
+
+      &:focus-visible {
+        outline: 2px solid Highlight;
+        outline-offset: 3px;
+      }
+    }
+
+    &__state-layer,
+    &__indicator {
+      display: none;
+    }
+  }
+}

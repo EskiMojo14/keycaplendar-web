@@ -64,7 +64,7 @@ const config = defineConfig({
       "jsx-a11y/label-has-associated-control": [
         "warn",
         {
-          controlComponents: ["Checkbox", "Radio", "Switch"],
+          controlComponents: ["Checkbox", "Radio", "RadioButton", "Switch"],
           labelComponents: ["label", "ListItemLabel"],
         },
       ],
