@@ -13,7 +13,6 @@ const meta = preview.meta({
     defaultValue: [100, 350],
     minValue: 0,
     maxValue: 500,
-    step: 10,
     formatOptions: {
       style: "currency",
       currency: "GBP",
@@ -52,6 +51,9 @@ export const Default = meta.story({
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.tab();
     const min = canvas.getByRole("slider", { name: /Minimum price/ });
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(min).toHaveValue("105");
+    await expect(args.onValueChange).toHaveBeenCalledWith([105, 350]);
     await userEvent.keyboard("{End}");
     await expect(min).toHaveValue("350");
     await expect(args.onValueChange).toHaveBeenCalledWith([350, 350]);
