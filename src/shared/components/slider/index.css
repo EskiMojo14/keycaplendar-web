@@ -18,6 +18,13 @@
   inline-size: 100%;
   min-inline-size: 0;
 
+  &[data-pointer-moving] {
+    .slider__thumb,
+    .slider__track-segment {
+      transition: none;
+    }
+  }
+
   &:dir(rtl):not(.slider--vertical) {
     --slider-mask-direction: to left;
   }
@@ -128,6 +135,17 @@
     );
     border-radius: 2px;
     background: var(--slider-track-inactive-color);
+    transition:
+      inset-inline-start var(--md-sys-motion-spring-fast-spatial-duration)
+        var(--md-sys-motion-spring-fast-spatial),
+      inline-size var(--md-sys-motion-spring-fast-spatial-duration)
+        var(--md-sys-motion-spring-fast-spatial),
+      inset-block-end var(--md-sys-motion-spring-fast-spatial-duration)
+        var(--md-sys-motion-spring-fast-spatial),
+      block-size var(--md-sys-motion-spring-fast-spatial-duration)
+        var(--md-sys-motion-spring-fast-spatial),
+      background-color var(--md-sys-motion-spring-fast-effects-duration)
+        var(--md-sys-motion-spring-fast-effects);
 
     &--active {
       background: var(--slider-track-active-color);
@@ -163,6 +181,8 @@
     border-radius: var(--md-sys-shape-full);
     background: var(--slider-stop-color);
     translate: -50% -50%;
+    transition: background-color var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects);
 
     &--active {
       background: var(--slider-stop-active-color);
@@ -212,6 +232,11 @@
     inline-size: 48px;
     block-size: var(--slider-thumb-target-size);
     translate: -50% -50%;
+    transition:
+      inset-inline-start var(--md-sys-motion-spring-fast-spatial-duration)
+        var(--md-sys-motion-spring-fast-spatial),
+      inset-block-end var(--md-sys-motion-spring-fast-spatial-duration)
+        var(--md-sys-motion-spring-fast-spatial);
     cursor: grab;
     -webkit-tap-highlight-color: transparent;
 
@@ -239,8 +264,7 @@
 
     &[data-focus-visible] {
       & .slider__handle {
-        outline: 3px solid var(--md-sys-color-secondary);
-        outline-offset: 3px;
+        outline-color: var(--md-sys-color-secondary);
       }
     }
   }
@@ -252,8 +276,17 @@
     block-size: var(--slider-thumb-height);
     border-radius: var(--md-sys-shape-full);
     background: var(--slider-thumb-color);
-    transition: background-color var(--md-sys-motion-spring-fast-effects-duration)
-      var(--md-sys-motion-spring-fast-effects);
+    outline: 3px solid transparent;
+    outline-offset: 3px;
+    transition:
+      inline-size var(--md-sys-motion-spring-fast-spatial-duration)
+        var(--md-sys-motion-spring-fast-spatial),
+      block-size var(--md-sys-motion-spring-fast-spatial-duration)
+        var(--md-sys-motion-spring-fast-spatial),
+      background-color var(--md-sys-motion-spring-fast-effects-duration)
+        var(--md-sys-motion-spring-fast-effects),
+      outline-color var(--md-sys-motion-spring-fast-effects-duration)
+        var(--md-sys-motion-spring-fast-effects);
 
     .slider--vertical & {
       inline-size: var(--slider-thumb-height);
@@ -262,6 +295,8 @@
   }
 
   &__value-indicator {
+    --slider-value-indicator-visibility-delay: var(--md-sys-motion-spring-fast-effects-duration);
+
     position: absolute;
     z-index: 2;
     inset-block-end: calc(50% + var(--slider-thumb-height) / 2 + 4px);
@@ -279,14 +314,24 @@
     font: var(--md-sys-typescale-label-large);
     white-space: nowrap;
     translate: -50% 0;
+    scale: 0.92;
     visibility: hidden;
     opacity: 0;
     pointer-events: none;
+    transition:
+      visibility 0s linear var(--slider-value-indicator-visibility-delay),
+      opacity var(--md-sys-motion-spring-fast-effects-duration)
+        var(--md-sys-motion-spring-fast-effects),
+      scale var(--md-sys-motion-spring-fast-spatial-duration)
+        var(--md-sys-motion-spring-fast-spatial);
 
     .slider__thumb[data-dragging] &,
     .slider__thumb[data-focus-visible] & {
+      --slider-value-indicator-visibility-delay: 0s;
+
       visibility: visible;
       opacity: 1;
+      scale: 1;
     }
 
     .slider--vertical & {
@@ -305,14 +350,6 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .slider {
-    &__handle {
-      transition: none;
-    }
   }
 }
 
