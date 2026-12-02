@@ -12,10 +12,10 @@
   --md-sys-color-on-tertiary: rgb(86 31 13);
   --md-sys-color-tertiary-container: rgb(114 53 33);
   --md-sys-color-on-tertiary-container: rgb(255 219 208);
-  --md-sys-color-error: rgb(255 179 175);
-  --md-sys-color-on-error: rgb(87 29 29);
-  --md-sys-color-error-container: rgb(115 51 50);
-  --md-sys-color-on-error-container: rgb(255 218 216);
+  --md-sys-color-error: rgb(242 184 181);
+  --md-sys-color-on-error: rgb(96 20 16);
+  --md-sys-color-error-container: rgb(140 29 24);
+  --md-sys-color-on-error-container: rgb(249 222 220);
   --md-sys-color-background: rgb(14 21 19);
   --md-sys-color-on-background: rgb(221 228 225);
   --md-sys-color-surface: rgb(15 21 19);
