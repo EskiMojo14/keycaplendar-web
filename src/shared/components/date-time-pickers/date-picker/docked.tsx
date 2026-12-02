@@ -1,0 +1,247 @@
+import { radEventListeners } from "rad-event-listeners";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import BEMHelper from "react-bem-helper";
+
+import { IconButton } from "#/shared/components/buttons/icon-button";
+import { MdSymbol } from "#/shared/components/symbol";
+import { TextField } from "#/shared/components/text-field";
+import { isPopoverOpen, positionPopover } from "#/shared/lib/popover";
+
+import { DateCalendar } from "./calendar";
+import * as copy from "./copy";
+import {
+  dateInputFormat,
+  formatInputDate,
+  getDateBounds,
+  parseInputDate,
+  parseIsoDate,
+  toIsoDate,
+} from "./lib";
+import type { DateConstraints, IsoDate } from "./lib";
+
+const bem = BEMHelper("docked-date-picker");
+
+export interface DockedDatePickerProps {
+  value: IsoDate | null;
+  onValueChange: (value: IsoDate) => void;
+  label?: string;
+  min?: IsoDate;
+  max?: IsoDate;
+  isDateDisabled?: (date: IsoDate) => boolean;
+  disabled?: boolean;
+  className?: string;
+}
+
+export function DockedDatePicker({
+  value,
+  onValueChange,
+  label = copy.date,
+  min,
+  max,
+  isDateDisabled,
+  disabled,
+  className,
+}: DockedDatePickerProps) {
+  const generatedId = useId();
+  const anchorName = `--date-picker-${generatedId.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
+  const rootRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const popoverRef = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
+  const [editedInput, setEditedInput] = useState<{
+    value: IsoDate | null;
+    text: string;
+  } | null>(null);
+  const selectedDate = parseIsoDate(value);
+  const formattedValue = selectedDate ? formatInputDate(selectedDate) : "";
+  const inputValue = editedInput?.value === value ? editedInput.text : formattedValue;
+  const [error, setError] = useState<string>();
+  const bounds = useMemo(() => getDateBounds(min, max), [max, min]);
+  const constraints = useMemo<DateConstraints>(
+    () => ({ bounds, isDateDisabled }),
+    [bounds, isDateDisabled],
+  );
+  useEffect(() => {
+    const root = rootRef.current;
+    const popover = popoverRef.current;
+    const fieldContainer = root?.querySelector<HTMLElement>(".text-field__container");
+    const calendar = popover?.querySelector<HTMLElement>(".date-picker-calendar");
+    if (!root || !popover || !fieldContainer || !calendar) return undefined;
+
+    const previousAnchor = fieldContainer.style.anchorName;
+    const previousBlockSize = popover.style.blockSize;
+    fieldContainer.style.anchorName =
+      previousAnchor && previousAnchor !== "none" ? `${previousAnchor}, ${anchorName}` : anchorName;
+    popover.style.positionAnchor = anchorName;
+
+    const position = () => positionPopover(popover, fieldContainer, "end");
+    const updatePopoverSize = () => {
+      const blockSize = calendar.getBoundingClientRect().height;
+      if (blockSize > 0) popover.style.blockSize = `${blockSize}px`;
+    };
+    const toggle = () => {
+      const isOpen = isPopoverOpen(popover);
+      setOpen(isOpen);
+      if (isOpen) {
+        updatePopoverSize();
+        position();
+      }
+    };
+    const beforeToggle = (event: ToggleEvent) => {
+      popover.inert = event.newState === "closed";
+    };
+    const outsideFocus = (event: FocusEvent) => {
+      if (
+        event.target instanceof Node &&
+        !root.contains(event.target) &&
+        !popover.contains(event.target) &&
+        isPopoverOpen(popover)
+      ) {
+        popover.hidePopover();
+      }
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || !isPopoverOpen(popover)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      popover.hidePopover();
+      inputRef.current?.focus();
+    };
+    const listeners = new AbortController();
+    const { signal } = listeners;
+    const unsubscribePopover = radEventListeners(
+      popover,
+      {
+        beforetoggle: beforeToggle,
+        toggle,
+      },
+      { signal },
+    );
+    const unsubscribeDocument = radEventListeners(
+      document,
+      { focusin: [outsideFocus, true], keydown: escape, scroll: [position, true] },
+      { signal },
+    );
+    const unsubscribeWindow = radEventListeners(window, { resize: position }, { signal });
+    const resizeObserver = new ResizeObserver((entries) => {
+      if (entries.some(({ target }) => target === calendar)) updatePopoverSize();
+      position();
+    });
+    resizeObserver.observe(root);
+    resizeObserver.observe(fieldContainer);
+    resizeObserver.observe(calendar);
+    resizeObserver.observe(popover);
+    popover.inert = !isPopoverOpen(popover);
+
+    return () => {
+      resizeObserver.disconnect();
+      listeners.abort();
+      unsubscribePopover();
+      unsubscribeDocument();
+      unsubscribeWindow();
+      fieldContainer.style.anchorName = previousAnchor;
+      popover.style.blockSize = previousBlockSize;
+    };
+  }, [anchorName]);
+
+  const openPopover = () => {
+    const popover = popoverRef.current;
+    const root = rootRef.current;
+    const fieldContainer = root?.querySelector<HTMLElement>(".text-field__container");
+    if (disabled || !popover || !root || !fieldContainer || isPopoverOpen(popover)) return;
+    popover.showPopover();
+    const calendar = popover.querySelector<HTMLElement>(".date-picker-calendar");
+    const blockSize = calendar?.getBoundingClientRect().height;
+    if (blockSize) popover.style.blockSize = `${blockSize}px`;
+    positionPopover(popover, fieldContainer, "end");
+  };
+  const commitInput = () => {
+    const result = parseInputDate(inputValue, constraints);
+    if (result.status === "empty") {
+      setError(undefined);
+      return;
+    }
+
+    if (result.status === "invalid") {
+      setError(result.message);
+      return;
+    }
+
+    setError(undefined);
+    const nextValue = toIsoDate(result.date);
+    setEditedInput({ value: nextValue, text: formatInputDate(result.date) });
+    onValueChange(nextValue);
+  };
+  const selectDate = (nextValue: IsoDate) => {
+    const date = parseIsoDate(nextValue);
+    if (!date) return;
+    setEditedInput({ value: nextValue, text: formatInputDate(date) });
+    setError(undefined);
+    onValueChange(nextValue);
+    popoverRef.current?.hidePopover();
+  };
+
+  return (
+    <div {...bem({ extra: className })} ref={rootRef}>
+      <TextField
+        ref={inputRef}
+        label={label}
+        value={inputValue}
+        disabled={disabled}
+        autoComplete="off"
+        inputMode="numeric"
+        placeholder={dateInputFormat.placeholder}
+        trailingIcon={
+          <IconButton
+            color="standard"
+            size="small"
+            icon={<MdSymbol size={24}>calendar_month</MdSymbol>}
+            aria-label={copy.dateField}
+            aria-haspopup="dialog"
+            aria-expanded={open}
+            aria-controls={`${generatedId}-popover`}
+            disabled={disabled}
+            onClick={openPopover}
+          />
+        }
+        supportingText={error ?? copy.dateFormat}
+        error={error}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-controls={`${generatedId}-popover`}
+        onFocus={openPopover}
+        onChange={(event) => {
+          setEditedInput({ value, text: event.currentTarget.value });
+          setError(undefined);
+        }}
+        onBlur={commitInput}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            popoverRef.current?.hidePopover();
+            inputRef.current?.focus();
+          } else if (event.key === "Enter") {
+            event.preventDefault();
+            commitInput();
+          }
+        }}
+      />
+      <dialog
+        {...bem({ element: "popover" })}
+        id={`${generatedId}-popover`}
+        ref={popoverRef}
+        aria-label={copy.calendar}
+        popover="auto"
+      >
+        <DateCalendar
+          variant="docked"
+          value={value}
+          onValueChange={selectDate}
+          initialDate={value ?? undefined}
+          min={min}
+          max={max}
+          isDateDisabled={isDateDisabled}
+        />
+      </dialog>
+    </div>
+  );
+}

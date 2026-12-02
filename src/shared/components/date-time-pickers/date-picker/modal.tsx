@@ -1,0 +1,200 @@
+import { useMemo, useRef, useState } from "react";
+import BEMHelper from "react-bem-helper";
+
+import { Button } from "#/shared/components/buttons/button";
+import { IconButton } from "#/shared/components/buttons/icon-button";
+import { Dialog } from "#/shared/components/dialog";
+import { MdSymbol } from "#/shared/components/symbol";
+import { TextField } from "#/shared/components/text-field";
+
+import { DateCalendar } from "./calendar";
+import * as copy from "./copy";
+import {
+  dateInputFormat,
+  formatHeadline,
+  formatInputDate,
+  getDateBounds,
+  parseInputDate,
+  parseIsoDate,
+  toIsoDate,
+} from "./lib";
+import type { DateConstraints, IsoDate } from "./lib";
+import { transitionDatePickerElement } from "./transition";
+
+const bem = BEMHelper("modal-date-picker");
+
+export interface ModalDatePickerProps {
+  open: boolean;
+  value: IsoDate | null;
+  onOpenChange: (open: boolean) => void;
+  onValueChange: (value: IsoDate) => void;
+  label?: string;
+  min?: IsoDate;
+  max?: IsoDate;
+  isDateDisabled?: (date: IsoDate) => boolean;
+}
+
+interface DateDraft {
+  date: Date;
+  inputValue: string;
+}
+
+export function ModalDatePicker({
+  open,
+  value,
+  onOpenChange,
+  onValueChange,
+  label = copy.date,
+  min,
+  max,
+  isDateDisabled,
+}: ModalDatePickerProps) {
+  return (
+    <Dialog
+      open={open}
+      variant="standard"
+      className="date-picker-dialog"
+      aria-label={label}
+      onClose={() => onOpenChange(false)}
+    >
+      {open && (
+        <ModalDatePickerContent
+          value={value}
+          onOpenChange={onOpenChange}
+          onValueChange={onValueChange}
+          min={min}
+          max={max}
+          isDateDisabled={isDateDisabled}
+        />
+      )}
+    </Dialog>
+  );
+}
+
+interface ModalDatePickerContentProps extends Pick<
+  ModalDatePickerProps,
+  "value" | "onOpenChange" | "onValueChange" | "min" | "max" | "isDateDisabled"
+> {}
+
+function ModalDatePickerContent({
+  value,
+  onOpenChange,
+  onValueChange,
+  min,
+  max,
+  isDateDisabled,
+}: ModalDatePickerContentProps) {
+  const [draft, setDraft] = useState<DateDraft>(() => {
+    const date = parseIsoDate(value) ?? new Date();
+
+    return { date, inputValue: formatInputDate(date) };
+  });
+  const [mode, setMode] = useState<"calendar" | "input">("calendar");
+  const [inputError, setInputError] = useState<string>();
+  const contentRef = useRef<HTMLElement>(null);
+  const bounds = useMemo(() => getDateBounds(min, max), [max, min]);
+  const constraints = useMemo<DateConstraints>(
+    () => ({ bounds, isDateDisabled }),
+    [bounds, isDateDisabled],
+  );
+
+  const updateDate = (date: Date) => {
+    setDraft({ date, inputValue: formatInputDate(date) });
+    setInputError(undefined);
+  };
+  const commitInput = () => {
+    const result = parseInputDate(draft.inputValue, constraints);
+    if (result.status !== "valid") {
+      setInputError(result.status === "invalid" ? result.message : copy.required);
+      return null;
+    }
+
+    updateDate(result.date);
+    return result.date;
+  };
+  const toggleMode = () => {
+    if (mode === "input" && !commitInput()) return;
+    transitionDatePickerElement(contentRef.current, () =>
+      setMode((current) => (current === "calendar" ? "input" : "calendar")),
+    );
+  };
+  const commit = () => {
+    const date = mode === "input" ? commitInput() : draft.date;
+    if (!date) return;
+    onValueChange(toIsoDate(date));
+    onOpenChange(false);
+  };
+
+  return (
+    <div {...bem()}>
+      <header {...bem({ element: "header" })}>
+        <div {...bem({ element: "heading" })}>
+          <div {...bem({ element: "title" })}>
+            {mode === "input" ? copy.inputTitle : copy.title}
+          </div>
+          <div {...bem({ element: "headline" })}>{formatHeadline(draft.date)}</div>
+        </div>
+        <IconButton
+          color="standard"
+          size="small"
+          icon={<MdSymbol size={24}>{mode === "input" ? "calendar_month" : "edit"}</MdSymbol>}
+          aria-label={mode === "input" ? copy.calendar : copy.textInput}
+          onClick={toggleMode}
+        />
+      </header>
+      <div
+        {...bem({ element: "content", extra: "date-picker-transition-scope" })}
+        ref={(element) => {
+          contentRef.current = element;
+        }}
+      >
+        {mode === "calendar" ? (
+          <DateCalendar
+            value={toIsoDate(draft.date)}
+            onValueChange={(nextValue) => {
+              const nextDate = parseIsoDate(nextValue);
+              if (nextDate) updateDate(nextDate);
+            }}
+            initialDate={value ?? undefined}
+            min={min}
+            max={max}
+            isDateDisabled={isDateDisabled}
+          />
+        ) : (
+          <div {...bem({ element: "input" })}>
+            <TextField
+              label={copy.date}
+              value={draft.inputValue}
+              autoComplete="off"
+              inputMode="numeric"
+              placeholder={dateInputFormat.placeholder}
+              supportingText={inputError ?? copy.dateFormat}
+              error={inputError}
+              onChange={(event) => {
+                const inputValue = event.currentTarget.value;
+                setDraft((current) => ({ ...current, inputValue }));
+                setInputError(undefined);
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  if (commitInput()) {
+                    transitionDatePickerElement(contentRef.current, () => setMode("calendar"));
+                  }
+                }
+              }}
+            />
+          </div>
+        )}
+      </div>
+      <footer {...bem({ element: "actions" })}>
+        <Button color="text" onClick={() => onOpenChange(false)}>
+          {copy.cancel}
+        </Button>
+        <Button color="text" onClick={commit}>
+          {copy.ok}
+        </Button>
+      </footer>
+    </div>
+  );
+}

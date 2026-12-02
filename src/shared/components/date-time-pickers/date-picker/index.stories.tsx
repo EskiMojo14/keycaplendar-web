@@ -1,0 +1,88 @@
+import { useState } from "react";
+import { expect, fn, waitFor } from "storybook/test";
+
+import preview from "#storybook/preview";
+
+import { ModalDatePicker } from "./index";
+import type { ModalDatePickerProps } from "./index";
+
+function ControlledModalDatePicker(props: ModalDatePickerProps) {
+  const [open, setOpen] = useState(props.open);
+  const [value, setValue] = useState(props.value);
+
+  return (
+    <ModalDatePicker
+      {...props}
+      open={open}
+      value={value}
+      onOpenChange={(nextOpen) => {
+        setOpen(nextOpen);
+        props.onOpenChange(nextOpen);
+      }}
+      onValueChange={(nextValue) => {
+        setValue(nextValue);
+        props.onValueChange(nextValue);
+      }}
+    />
+  );
+}
+
+const meta = preview.meta({
+  title: "Components/Date and time pickers/Date picker",
+  component: ModalDatePicker,
+  render: (args) => <ControlledModalDatePicker {...args} />,
+  args: {
+    open: true,
+    value: "2026-12-02",
+    label: "Departure date",
+    onOpenChange: fn(),
+    onValueChange: fn(),
+  },
+  argTypes: {
+    open: { control: false },
+    value: { control: false },
+    onOpenChange: { control: false },
+    onValueChange: { control: false },
+    min: { control: "date" },
+    max: { control: "date" },
+  },
+  parameters: {
+    controls: { include: ["label", "min", "max"] },
+    docs: {
+      description: {
+        component:
+          "Material Design 3 modal date picker with calendar and text input modes. Values use YYYY-MM-DD strings; typed dates use en-GB dd/mm/yyyy format.",
+      },
+    },
+  },
+});
+
+export const ModalCalendar = meta.story({
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("table", { name: "December 2026" })).toBeInTheDocument();
+    await expect(canvas.getByRole("button", { name: "Text input" })).toBeInTheDocument();
+  },
+});
+
+export const ModalDateInput = ModalCalendar.extend({
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Text input" }));
+    await waitFor(() => expect(canvas.getByRole("textbox", { name: "Date" })).toBeVisible());
+  },
+});
+
+export const ModalMonthYearSelection = ModalCalendar.extend({
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Choose month and year" }));
+    await waitFor(() => expect(canvas.getByRole("group", { name: "Choose year" })).toBeVisible());
+    await userEvent.click(canvas.getByRole("button", { name: "2027" }));
+    await waitFor(() => expect(canvas.getByRole("group", { name: "Choose month" })).toBeVisible());
+    await waitFor(() => expect(canvas.getByRole("button", { name: "December" })).toHaveFocus());
+
+    await userEvent.click(canvas.getByRole("button", { name: "March" }));
+    await expect(canvas.getByRole("table", { name: "March 2027" })).toBeVisible();
+    await waitFor(() =>
+      expect(canvas.getByRole("button", { name: "Tuesday, 2 March 2027" })).toHaveFocus(),
+    );
+  },
+});
