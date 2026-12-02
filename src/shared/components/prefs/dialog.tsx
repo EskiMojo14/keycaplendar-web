@@ -1,5 +1,4 @@
 import { useDebouncer } from "@tanstack/react-pacer";
-import { useHydrated } from "@tanstack/react-router";
 import { radEventListeners } from "rad-event-listeners";
 import { startTransition, useEffect, useId, useRef, useState } from "react";
 import BEMHelper from "react-bem-helper";
@@ -429,7 +428,6 @@ function PreferencesDialog({ open, onClose }: PreferencesDialogProps) {
 }
 
 export function PreferencesAction() {
-  const hydrated = useHydrated();
   const [open, setOpen] = useState(false);
 
   return (
@@ -438,7 +436,6 @@ export function PreferencesAction() {
         color="standard"
         aria-label={copy.title}
         aria-haspopup="dialog"
-        disabled={!hydrated}
         {...preferencesBem({
           element: "action",
           modifiers: { open },
