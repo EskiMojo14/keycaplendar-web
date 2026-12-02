@@ -24,6 +24,7 @@
 @import "#/shared/components/avatar/index.css";
 @import "#/shared/components/badge/index.css";
 @import "#/shared/components/color-picker/index.css";
+@import "#/shared/components/slider/index.css";
 @import "#/shared/components/date-time-pickers/date-picker/index.css";
 @import "#/shared/components/date-time-pickers/time-picker/index.css";
 @import "#/shared/components/card/index.css";

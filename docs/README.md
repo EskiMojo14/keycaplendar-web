@@ -93,3 +93,6 @@ verified project decisions.
 - [Responsive navigation](navigation.md): Native-link navigation rail and mobile
   bottom bar, responsive application layout, global route transitions, focus,
   root fallbacks, and keyboard access.
+- [Sliders](sliders.md): Single-value and range sliders with M3 Expressive
+  sizes, continuous and discrete values, accessible thumb labels, and keyboard
+  interaction.

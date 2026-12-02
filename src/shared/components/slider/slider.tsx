@@ -1,0 +1,541 @@
+import type { CSSProperties, ReactNode, RefObject } from "react";
+import { useMemo, useRef } from "react";
+import type { AriaSliderProps } from "react-aria";
+import { mergeProps, useFocusRing, useSlider, useSliderThumb } from "react-aria";
+import BEMHelper from "react-bem-helper";
+import { useSliderState } from "react-stately";
+import type { SliderState } from "react-stately";
+
+import * as copy from "./copy";
+
+const sliderBem = BEMHelper("slider");
+
+export type SliderSize = "xs" | "s" | "m" | "l" | "xl";
+export type SliderVariant = "standard" | "centered";
+
+type SliderNameProps =
+  | { label: ReactNode; "aria-label"?: string; "aria-labelledby"?: string }
+  | { label?: never; "aria-label": string; "aria-labelledby"?: string }
+  | { label?: never; "aria-label"?: never; "aria-labelledby": string };
+
+type SliderOptions = Omit<
+  AriaSliderProps<number>,
+  | "aria-label"
+  | "aria-labelledby"
+  | "defaultValue"
+  | "label"
+  | "name"
+  | "onChange"
+  | "onChangeEnd"
+  | "value"
+> & {
+  defaultValue?: number;
+  formatOptions?: Intl.NumberFormatOptions;
+  form?: string;
+  className?: string;
+  name?: string;
+  onValueChange?: (value: number) => void;
+  onValueChangeFinished?: (value: number) => void;
+  size?: SliderSize;
+  style?: CSSProperties;
+  value?: number;
+};
+
+export type SliderProps = SliderNameProps &
+  SliderOptions & {
+    icon?: ReactNode;
+    variant?: SliderVariant;
+  };
+
+type RangeSliderOptions = Omit<
+  AriaSliderProps<[number, number]>,
+  | "aria-label"
+  | "aria-labelledby"
+  | "defaultValue"
+  | "label"
+  | "name"
+  | "onChange"
+  | "onChangeEnd"
+  | "orientation"
+  | "value"
+> & {
+  defaultValue?: [number, number];
+  formatOptions?: Intl.NumberFormatOptions;
+  form?: string;
+  className?: string;
+  name?: string;
+  onValueChange?: (value: [number, number]) => void;
+  onValueChangeFinished?: (value: [number, number]) => void;
+  size?: SliderSize;
+  style?: CSSProperties;
+  thumbLabels?: [string, string];
+  value?: [number, number];
+};
+
+export type RangeSliderProps = SliderNameProps & RangeSliderOptions;
+
+interface SliderVisualProps {
+  ariaProps: AriaSliderProps<number | [number, number]>;
+  className?: string;
+  centered: boolean;
+  disabled: boolean;
+  icon?: ReactNode;
+  label?: ReactNode;
+  maxValue: number;
+  minValue: number;
+  name?: string;
+  orientation: "horizontal" | "vertical";
+  form?: string;
+  range: boolean;
+  size: SliderSize;
+  state: SliderState;
+  step?: number;
+  style?: CSSProperties;
+  thumbLabels: [string, string];
+}
+
+interface SliderThumbProps {
+  ariaLabel?: string;
+  form?: string;
+  index: number;
+  name?: string;
+  state: SliderState;
+  thumbLabel?: string;
+  trackRef: RefObject<HTMLDivElement | null>;
+}
+
+interface SliderStyle extends CSSProperties {
+  "--slider-segment-end-gap": string;
+  "--slider-segment-size": string;
+  "--slider-segment-start": string;
+  "--slider-segment-start-gap": string;
+}
+
+interface SliderTrackSegment {
+  active: boolean;
+  endAtThumb: boolean;
+  endPercent: number;
+  startAtThumb: boolean;
+  startPercent: number;
+}
+
+interface SliderThumbStyle extends CSSProperties {
+  "--slider-thumb-position": string;
+}
+
+interface SliderDecorationStyle extends CSSProperties {
+  "--slider-decoration-mask": string;
+}
+
+function getTrackSegments(
+  fillStart: number,
+  fillEnd: number,
+  thumbPositions: Array<number>,
+): Array<SliderTrackSegment> {
+  const positions = [0, 1, fillStart, fillEnd, ...thumbPositions].toSorted((a, b) => a - b);
+  const boundaries = positions.filter((position, index) => position !== positions[index - 1]);
+  const segments: Array<SliderTrackSegment> = [];
+
+  for (let index = 1; index < boundaries.length; index += 1) {
+    const startPercent = boundaries[index - 1];
+    const endPercent = boundaries[index];
+    if (startPercent === undefined || endPercent === undefined) continue;
+    const midpoint = (startPercent + endPercent) / 2;
+
+    segments.push({
+      active: midpoint > fillStart && midpoint < fillEnd,
+      endAtThumb: thumbPositions.includes(endPercent),
+      endPercent,
+      startAtThumb: thumbPositions.includes(startPercent),
+      startPercent,
+    });
+  }
+
+  return segments;
+}
+
+function getEffectiveStep(minValue: number, maxValue: number, step?: number) {
+  const range = maxValue - minValue;
+
+  if (!Number.isFinite(minValue) || !Number.isFinite(maxValue) || range <= 0) {
+    throw new RangeError("Slider maxValue must be greater than minValue.");
+  }
+
+  if (step !== undefined && (!Number.isFinite(step) || step < 0)) {
+    throw new RangeError("Slider step must be a non-negative finite number.");
+  }
+
+  return step || range / 100;
+}
+
+function getStopPositions(minValue: number, maxValue: number, step?: number) {
+  if (step === undefined || step <= 0) return [1];
+
+  const range = maxValue - minValue;
+  const segmentCount = Math.floor(range / step);
+  const skip = Math.max(1, Math.ceil(segmentCount / 100));
+  const stops: Array<number> = [];
+
+  for (let index = skip; index < segmentCount; index += skip) {
+    stops.push((index * step) / range);
+  }
+
+  stops.push(1);
+  return stops;
+}
+
+function SliderThumb({
+  ariaLabel,
+  form,
+  index,
+  name,
+  state,
+  thumbLabel,
+  trackRef,
+}: SliderThumbProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const { focusProps, isFocusVisible } = useFocusRing();
+  const { inputProps, isDisabled, isDragging, thumbProps } = useSliderThumb(
+    {
+      "aria-label": thumbLabel ?? ariaLabel,
+      index,
+      isDisabled: state.isDisabled,
+      inputRef,
+      form,
+      name,
+      trackRef,
+    },
+    state,
+  );
+  const percent = state.getThumbPercent(index);
+  const thumbStyle: SliderThumbStyle = {
+    "--slider-thumb-position": `${percent * 100}%`,
+  };
+  const valueLabel = state.getThumbValueLabel(index);
+
+  return (
+    <div
+      {...thumbProps}
+      {...sliderBem({
+        element: "thumb",
+        modifier: {
+          disabled: isDisabled,
+          dragging: isDragging,
+        },
+      })}
+      data-dragging={isDragging || undefined}
+      data-focus-visible={isFocusVisible || undefined}
+      style={thumbStyle}
+    >
+      <span {...sliderBem({ element: "handle" })} aria-hidden="true" />
+      <span {...sliderBem({ element: "value-indicator" })} aria-hidden="true">
+        {valueLabel}
+      </span>
+      <input
+        {...mergeProps(inputProps, focusProps)}
+        {...sliderBem({ element: "input" })}
+        ref={inputRef}
+      />
+    </div>
+  );
+}
+
+function SliderVisual({
+  ariaProps,
+  className,
+  centered,
+  disabled,
+  icon,
+  label,
+  maxValue,
+  minValue,
+  name,
+  orientation,
+  form,
+  range,
+  size,
+  state,
+  step,
+  style,
+  thumbLabels,
+}: SliderVisualProps) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const slider = useSlider(ariaProps, state, trackRef);
+  const startPercent = range
+    ? state.getThumbPercent(0)
+    : centered
+      ? Math.min(state.getValuePercent(0), state.getThumbPercent(0))
+      : 0;
+  const endPercent = range
+    ? state.getThumbPercent(1)
+    : centered
+      ? Math.max(state.getValuePercent(0), state.getThumbPercent(0))
+      : state.getThumbPercent(0);
+  const thumbPositions = range
+    ? [state.getThumbPercent(0), state.getThumbPercent(1)]
+    : [state.getThumbPercent(0)];
+  const trackSegments = getTrackSegments(startPercent, endPercent, thumbPositions);
+  const stopPositions = getStopPositions(minValue, maxValue, step);
+  if (range || centered) stopPositions.unshift(0);
+  const maskStops = ["#000 0"];
+  for (const percent of thumbPositions) {
+    const position = `${percent * 100}%`;
+    maskStops.push(
+      `#000 calc(${position} - var(--slider-track-gap))`,
+      `transparent calc(${position} - var(--slider-track-gap))`,
+      `transparent calc(${position} + var(--slider-track-gap))`,
+      `#000 calc(${position} + var(--slider-track-gap))`,
+    );
+  }
+  maskStops.push("#000 100%");
+  const decorationStyle: SliderDecorationStyle = {
+    "--slider-decoration-mask": `linear-gradient(var(--slider-mask-direction), ${maskStops.join(", ")})`,
+  };
+  const modifiers = [
+    `size-${size}`,
+    range && "range",
+    centered && "centered",
+    orientation === "vertical" && "vertical",
+    disabled && "disabled",
+    Boolean(icon) && "with-icon",
+  ].filter((modifier): modifier is string => Boolean(modifier));
+
+  return (
+    <div {...slider.groupProps} {...sliderBem({ modifiers, extra: className ?? "" })} style={style}>
+      {label !== undefined && label !== null && (
+        <label {...slider.labelProps} {...sliderBem({ element: "label" })}>
+          {label}
+        </label>
+      )}
+      <div {...slider.trackProps} {...sliderBem({ element: "track" })} ref={trackRef}>
+        <span {...sliderBem({ element: "track-surface" })} aria-hidden="true">
+          {trackSegments.map((segment) => {
+            const segmentStyle: SliderStyle = {
+              "--slider-segment-end-gap": segment.endAtThumb ? "var(--slider-track-gap)" : "0px",
+              "--slider-segment-size": `${(segment.endPercent - segment.startPercent) * 100}%`,
+              "--slider-segment-start": `${segment.startPercent * 100}%`,
+              "--slider-segment-start-gap": segment.startAtThumb
+                ? "var(--slider-track-gap)"
+                : "0px",
+            };
+
+            return (
+              <span
+                key={`${segment.startPercent}-${segment.endPercent}`}
+                {...sliderBem({
+                  element: "track-segment",
+                  modifier: { active: segment.active },
+                })}
+                style={segmentStyle}
+              />
+            );
+          })}
+          <span {...sliderBem({ element: "decorations" })} style={decorationStyle}>
+            {stopPositions.map((percent) => {
+              const position =
+                percent === 1 ? "calc(100% - 6px)" : percent === 0 ? "6px" : `${percent * 100}%`;
+
+              return (
+                <span
+                  key={percent}
+                  {...sliderBem({
+                    element: "stop",
+                    modifier: {
+                      active: percent >= startPercent && percent <= endPercent,
+                    },
+                  })}
+                  style={
+                    orientation === "vertical"
+                      ? { insetBlockEnd: `calc(${position} - 2px)` }
+                      : { insetInlineStart: position }
+                  }
+                />
+              );
+            })}
+            {icon && (
+              <span {...sliderBem({ element: "icon" })} aria-hidden="true">
+                {icon}
+              </span>
+            )}
+          </span>
+        </span>
+        <SliderThumb
+          ariaLabel={undefined}
+          form={form}
+          index={0}
+          name={name}
+          state={state}
+          thumbLabel={range ? thumbLabels[0] : undefined}
+          trackRef={trackRef}
+        />
+        {range && (
+          <SliderThumb
+            form={form}
+            index={1}
+            name={name}
+            state={state}
+            thumbLabel={thumbLabels[1]}
+            trackRef={trackRef}
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function Slider({
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
+  defaultValue,
+  form,
+  formatOptions,
+  icon,
+  isDisabled = false,
+  label,
+  maxValue = 1,
+  minValue = 0,
+  name,
+  onValueChange,
+  onValueChangeFinished,
+  orientation = "horizontal",
+  size = "xs",
+  step,
+  style,
+  className,
+  value,
+  variant = "standard",
+  ...props
+}: SliderProps) {
+  const effectiveStep = getEffectiveStep(minValue, maxValue, step);
+  const numberFormatter = useMemo(
+    () =>
+      new Intl.NumberFormat("en-GB", {
+        maximumFractionDigits: 2,
+        ...formatOptions,
+      }),
+    [formatOptions],
+  );
+  const state = useSliderState({
+    ...props,
+    defaultValue,
+    value,
+    onChange: onValueChange,
+    onChangeEnd: onValueChangeFinished,
+    isDisabled,
+    minValue,
+    maxValue,
+    orientation,
+    step: effectiveStep,
+    numberFormatter,
+  });
+  const ariaProps: AriaSliderProps<number | [number, number]> = {
+    ...props,
+    "aria-label": ariaLabel,
+    "aria-labelledby": ariaLabelledBy,
+    label,
+    isDisabled,
+    minValue,
+    maxValue,
+    orientation,
+    step: effectiveStep,
+  };
+
+  return (
+    <SliderVisual
+      ariaProps={ariaProps}
+      className={className}
+      centered={variant === "centered"}
+      disabled={isDisabled}
+      icon={icon}
+      label={label}
+      maxValue={maxValue}
+      minValue={minValue}
+      name={name}
+      orientation={orientation}
+      form={form}
+      range={false}
+      size={size}
+      state={state}
+      step={step}
+      style={style}
+      thumbLabels={[copy.rangeStart, copy.rangeEnd]}
+    />
+  );
+}
+
+export function RangeSlider({
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
+  defaultValue,
+  form,
+  formatOptions,
+  isDisabled = false,
+  label,
+  maxValue = 1,
+  minValue = 0,
+  name,
+  onValueChange,
+  onValueChangeFinished,
+  size = "xs",
+  step,
+  style,
+  className,
+  thumbLabels = [copy.rangeStart, copy.rangeEnd],
+  value,
+  ...props
+}: RangeSliderProps) {
+  const effectiveStep = getEffectiveStep(minValue, maxValue, step);
+  const numberFormatter = useMemo(
+    () =>
+      new Intl.NumberFormat("en-GB", {
+        maximumFractionDigits: 2,
+        ...formatOptions,
+      }),
+    [formatOptions],
+  );
+  const state = useSliderState({
+    ...props,
+    defaultValue,
+    value,
+    onChange: onValueChange,
+    onChangeEnd: onValueChangeFinished,
+    isDisabled,
+    minValue,
+    maxValue,
+    orientation: "horizontal",
+    step: effectiveStep,
+    numberFormatter,
+  });
+  const ariaProps: AriaSliderProps<number | [number, number]> = {
+    ...props,
+    "aria-label": ariaLabel,
+    "aria-labelledby": ariaLabelledBy,
+    label,
+    isDisabled,
+    minValue,
+    maxValue,
+    orientation: "horizontal",
+    step: effectiveStep,
+  };
+
+  return (
+    <SliderVisual
+      ariaProps={ariaProps}
+      className={className}
+      centered={false}
+      disabled={isDisabled}
+      label={label}
+      maxValue={maxValue}
+      minValue={minValue}
+      name={name}
+      orientation="horizontal"
+      form={form}
+      range
+      size={size}
+      state={state}
+      step={step}
+      style={style}
+      thumbLabels={thumbLabels}
+    />
+  );
+}

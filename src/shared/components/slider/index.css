@@ -1,0 +1,346 @@
+.slider {
+  --slider-track-size: 16px;
+  --slider-track-radius: 8px;
+  --slider-track-gap: 8px;
+  --slider-thumb-height: 44px;
+  --slider-thumb-target-size: max(var(--slider-thumb-height), 48px);
+  --slider-thumb-width: 4px;
+  --slider-mask-direction: to right;
+  --slider-track-inactive-color: var(--md-sys-color-secondary-container);
+  --slider-track-active-color: var(--md-sys-color-primary);
+  --slider-thumb-color: var(--md-sys-color-primary);
+  --slider-stop-color: var(--md-sys-color-primary);
+  --slider-stop-active-color: var(--md-sys-color-secondary-container);
+  --slider-label-color: var(--md-sys-color-on-surface);
+
+  display: grid;
+  gap: 8px;
+  inline-size: 100%;
+  min-inline-size: 0;
+
+  &:dir(rtl):not(.slider--vertical) {
+    --slider-mask-direction: to left;
+  }
+
+  &--size-s {
+    --slider-track-size: 24px;
+  }
+
+  &--size-m {
+    --slider-track-size: 40px;
+    --slider-track-radius: 12px;
+    --slider-thumb-height: 52px;
+  }
+
+  &--size-l {
+    --slider-track-size: 56px;
+    --slider-track-radius: 16px;
+    --slider-thumb-height: 68px;
+  }
+
+  &--size-xl {
+    --slider-track-size: 96px;
+    --slider-track-radius: 28px;
+    --slider-thumb-height: 108px;
+  }
+
+  &--vertical {
+    --slider-mask-direction: to top;
+
+    display: inline-grid;
+    inline-size: max-content;
+    block-size: 200px;
+    grid-template-rows: minmax(0, 1fr);
+    justify-items: center;
+
+    &:has(> .slider__label) {
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+  }
+
+  &--disabled {
+    --slider-track-inactive-color: color-mix(
+      in srgb,
+      var(--md-sys-color-on-surface) 12%,
+      transparent
+    );
+    --slider-track-active-color: color-mix(
+      in srgb,
+      var(--md-sys-color-on-surface) 38%,
+      transparent
+    );
+    --slider-thumb-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+    --slider-stop-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+    --slider-stop-active-color: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
+    --slider-label-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+  }
+
+  &__label {
+    color: var(--slider-label-color);
+    font: var(--md-sys-typescale-body-large);
+    letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
+  }
+
+  &__track {
+    position: relative;
+    display: flex;
+    align-items: center;
+    inline-size: 100%;
+    min-inline-size: 0;
+    block-size: var(--slider-thumb-target-size);
+    touch-action: none;
+    user-select: none;
+
+    .slider--vertical & {
+      inline-size: var(--slider-thumb-target-size);
+      block-size: 100%;
+    }
+  }
+
+  &__track-surface {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 50%;
+    block-size: var(--slider-track-size);
+    overflow: hidden;
+    border-radius: var(--slider-track-radius);
+    translate: 0 -50%;
+    pointer-events: none;
+
+    .slider--vertical & {
+      inset-block: 0;
+      inset-inline-start: 50%;
+      inline-size: var(--slider-track-size);
+      block-size: auto;
+      translate: -50% 0;
+    }
+  }
+
+  &__track-segment {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--slider-segment-start) + var(--slider-segment-start-gap));
+    inline-size: max(
+      0px,
+      calc(
+        var(--slider-segment-size) - var(--slider-segment-start-gap) - var(--slider-segment-end-gap)
+      )
+    );
+    border-radius: 2px;
+    background: var(--slider-track-inactive-color);
+
+    &--active {
+      background: var(--slider-track-active-color);
+    }
+
+    &__decorations {
+      position: absolute;
+      inset: 0;
+      mask-image: var(--slider-decoration-mask);
+    }
+
+    .slider--vertical & {
+      inset-block: auto 0;
+      inset-inline: 0;
+      inline-size: auto;
+      block-size: max(
+        0px,
+        calc(
+          var(--slider-segment-size) - var(--slider-segment-start-gap) -
+            var(--slider-segment-end-gap)
+        )
+      );
+      inset-block-end: calc(var(--slider-segment-start) + var(--slider-segment-start-gap));
+    }
+  }
+
+  &__stop {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: 50%;
+    inline-size: 4px;
+    block-size: 4px;
+    border-radius: var(--md-sys-shape-full);
+    background: var(--slider-stop-color);
+    translate: -50% -50%;
+
+    &--active {
+      background: var(--slider-stop-active-color);
+    }
+
+    .slider--vertical & {
+      inset-block-start: auto;
+      inset-inline-start: 50%;
+      translate: -50% 0;
+    }
+  }
+
+  &__icon {
+    --icon-size: 24;
+
+    position: absolute;
+    z-index: 2;
+    inset-inline-start: 6px;
+    inset-block-start: 50%;
+    display: inline-flex;
+    color: var(--md-sys-color-on-primary);
+    font-size: 24px;
+    translate: 0 -50%;
+    pointer-events: none;
+
+    .slider--size-xs &,
+    .slider--size-s &,
+    .slider--centered & {
+      display: none;
+    }
+
+    .slider--size-xl & {
+      --icon-size: 32;
+
+      inset-inline-start: 8px;
+      font-size: 32px;
+    }
+  }
+
+  &__thumb {
+    position: absolute;
+    z-index: 3;
+    inset-block-start: 50%;
+    inset-inline-start: var(--slider-thumb-position);
+    display: grid;
+    place-items: center;
+    inline-size: 48px;
+    block-size: var(--slider-thumb-target-size);
+    translate: -50% -50%;
+    cursor: grab;
+    -webkit-tap-highlight-color: transparent;
+
+    &--disabled {
+      cursor: not-allowed;
+    }
+
+    &[data-dragging] {
+      cursor: grabbing;
+    }
+
+    .slider--vertical & {
+      inset-block-start: auto;
+      inset-block-end: var(--slider-thumb-position);
+      inset-inline-start: 50%;
+      inline-size: var(--slider-thumb-target-size);
+      block-size: 48px;
+      translate: -50% 50%;
+    }
+
+    &:has(.slider__input:focus),
+    &--dragging {
+      --slider-thumb-width: 2px;
+    }
+
+    &[data-focus-visible] {
+      & .slider__handle {
+        outline: 3px solid var(--md-sys-color-secondary);
+        outline-offset: 3px;
+      }
+    }
+  }
+
+  &__handle {
+    position: relative;
+    z-index: 1;
+    inline-size: var(--slider-thumb-width);
+    block-size: var(--slider-thumb-height);
+    border-radius: var(--md-sys-shape-full);
+    background: var(--slider-thumb-color);
+    transition: background-color var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects);
+
+    .slider--vertical & {
+      inline-size: var(--slider-thumb-height);
+      block-size: var(--slider-thumb-width);
+    }
+  }
+
+  &__value-indicator {
+    position: absolute;
+    z-index: 2;
+    inset-block-end: calc(50% + var(--slider-thumb-height) / 2 + 4px);
+    inset-inline-start: 50%;
+    display: grid;
+    place-items: center;
+    min-inline-size: 48px;
+    max-inline-size: min(160px, calc(100vw - 32px));
+    min-block-size: 44px;
+    padding-inline: 8px;
+    overflow: hidden;
+    border-radius: var(--md-sys-shape-full);
+    background: var(--md-sys-color-inverse-surface);
+    color: var(--md-sys-color-inverse-on-surface);
+    font: var(--md-sys-typescale-label-large);
+    white-space: nowrap;
+    translate: -50% 0;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+
+    .slider__thumb[data-dragging] &,
+    .slider__thumb[data-focus-visible] & {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .slider--vertical & {
+      inset-block-end: auto;
+      inset-inline-start: auto;
+      inset-inline-end: calc(50% + var(--slider-thumb-height) / 2 + 4px);
+      inset-block-start: 50%;
+      translate: 0 -50%;
+    }
+  }
+
+  &__input {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slider {
+    &__handle {
+      transition: none;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .slider {
+    --slider-track-inactive-color: Canvas;
+    --slider-track-active-color: Highlight;
+    --slider-thumb-color: ButtonText;
+    --slider-stop-color: CanvasText;
+    --slider-stop-active-color: HighlightText;
+
+    &__track-segment {
+      border: 1px solid CanvasText;
+    }
+
+    &__handle {
+      outline: 1px solid ButtonText;
+    }
+
+    &__thumb[data-focus-visible] .slider__handle {
+      outline: 2px solid Highlight;
+      outline-offset: 3px;
+    }
+
+    &__value-indicator {
+      border: 1px solid CanvasText;
+      background: Canvas;
+      color: CanvasText;
+    }
+  }
+}
