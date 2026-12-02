@@ -20,7 +20,9 @@ Import from `#/shared/components/date-time-pickers/date-picker`:
 - `ModalDatePicker` provides the controlled modal picker. Its combined month
   and year button asks for a year, then a month.
 - `DockedDatePicker` provides an editable en-GB date field with an anchored
-  calendar popover.
+  calendar popover. Clicking the field opens the calendar without moving
+  focus out of the text input. Keyboard users can tab to the calendar button
+  to open it.
 - `ResponsiveDatePicker` accepts the same props as `DateField` and
   `DockedDatePicker`. It renders the docked picker on laptop and desktop
   windows (the `--laptop` breakpoint, 1240px and wider) and `DateField` on

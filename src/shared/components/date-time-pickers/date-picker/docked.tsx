@@ -46,7 +46,7 @@ export function DockedDatePicker({
   const anchorName = `--date-picker-${generatedId.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const popoverRef = useRef<HTMLDialogElement>(null);
+  const popoverRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [editedInput, setEditedInput] = useState<{
     value: IsoDate | null;
@@ -209,7 +209,7 @@ export function DockedDatePicker({
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={`${generatedId}-popover`}
-        onFocus={openPopover}
+        onClick={openPopover}
         onChange={(event) => {
           setEditedInput({ value, text: event.currentTarget.value });
           setError(undefined);
@@ -225,10 +225,12 @@ export function DockedDatePicker({
           }
         }}
       />
-      <dialog
+      <div
         {...bem({ element: "popover" })}
         id={`${generatedId}-popover`}
         ref={popoverRef}
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- A native dialog popover takes focus from the editable field when shown.
+        role="dialog"
         aria-label={copy.calendar}
         popover="auto"
         data-density="medium"
@@ -242,7 +244,7 @@ export function DockedDatePicker({
           max={max}
           isDateDisabled={isDateDisabled}
         />
-      </dialog>
+      </div>
     </div>
   );
 }

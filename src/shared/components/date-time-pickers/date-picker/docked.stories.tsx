@@ -44,8 +44,10 @@ const meta = preview.meta({
 
 export const DockedCalendar = meta.story({
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Choose date" }));
-    await expect(canvas.getByRole("table", { name: "December 2026" })).toBeInTheDocument();
+    const dateField = canvas.getByRole("textbox", { name: "Departure date" });
+    await userEvent.click(dateField);
+    await waitFor(() => expect(canvas.getByRole("table", { name: "December 2026" })).toBeVisible());
+    await expect(dateField).toHaveFocus();
   },
 });
 
