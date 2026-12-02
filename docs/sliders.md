@@ -9,6 +9,8 @@ The shared slider components follow the [Material 3 slider specifications](https
 
 Both components accept `minValue`, `maxValue`, `step`, `value` or `defaultValue`, `isDisabled`, `formatOptions`, `onValueChange`, and `onValueChangeFinished`. Without a positive `step`, the slider is continuous and keyboard input moves by one per cent of its range. A positive step adds stop indicators and snaps values to those stops.
 
+When uncontrolled and given neither `value` nor `defaultValue`, `Slider` starts at `minValue` and `RangeSlider` spans from `minValue` to `maxValue`.
+
 Provide a visible `label`, `aria-label`, or `aria-labelledby`. Range thumbs default to “Range start” and “Range end”; pass `thumbLabels` to provide names that suit the values, such as “Minimum price” and “Maximum price”. The `icon` slot is decorative and is shown for standard M, L, and XL sliders. When the active track cannot fit the icon, it moves to the inactive track. An optional `minValueIcon` replaces it at the minimum value, for example to show a mute icon at zero.
 
 ## Appearance and interaction states
