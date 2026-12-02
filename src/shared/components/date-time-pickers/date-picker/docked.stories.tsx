@@ -61,3 +61,22 @@ export const DockedYearSelection = DockedCalendar.extend({
     await waitFor(() => expect(canvas.getByRole("table", { name: "December 2027" })).toBeVisible());
   },
 });
+
+export const DockedUnavailableMonths = DockedCalendar.extend({
+  args: {
+    value: "2026-12-31",
+    isDateDisabled: (date) => date >= "2027-01-01" && date <= "2027-03-31",
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Choose date" }));
+    await waitFor(() => expect(canvas.getByRole("table", { name: "December 2026" })).toBeVisible());
+    const nextMonth = canvas.getByRole("button", { name: "Next month" });
+    await userEvent.tab();
+    await userEvent.tab();
+    await userEvent.tab();
+    await expect(nextMonth).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(canvas.getByRole("table", { name: "April 2027" })).toBeVisible());
+    await expect(nextMonth).toHaveFocus();
+  },
+});

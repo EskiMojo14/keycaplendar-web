@@ -217,6 +217,86 @@ test("calendar finds an enabled tab stop beyond a fully unavailable month", asyn
     .toHaveAttribute("tabindex", "0");
 });
 
+test.each([
+  {
+    button: "Next month",
+    value: "2026-12-31",
+    disabledStart: "2027-01-01",
+    disabledEnd: "2027-03-31",
+    month: "April 2027",
+    day: "Thursday, 1 April 2027",
+  },
+  {
+    button: "Previous month",
+    value: "2027-04-01",
+    disabledStart: "2027-01-01",
+    disabledEnd: "2027-03-31",
+    month: "December 2026",
+    day: "Thursday, 31 December 2026",
+  },
+  {
+    button: "Next year",
+    value: "2025-12-31",
+    disabledStart: "2026-01-01",
+    disabledEnd: "2028-12-31",
+    month: "January 2029",
+    day: "Monday, 1 January 2029",
+  },
+  {
+    button: "Previous year",
+    value: "2029-01-01",
+    disabledStart: "2026-01-01",
+    disabledEnd: "2028-12-31",
+    month: "December 2025",
+    day: "Wednesday, 31 December 2025",
+  },
+  {
+    button: "Next month",
+    value: "2026-12-31",
+    disabledStart: "2027-01-29",
+    disabledEnd: "2027-01-31",
+    month: "January 2027",
+    day: "Thursday, 28 January 2027",
+  },
+])(
+  "$button from $value reaches an enabled date in $month",
+  async ({ button, value, disabledStart, disabledEnd, month, day }) => {
+    await page.render(
+      <DateCalendar
+        variant="docked"
+        value={value}
+        isDateDisabled={(date) => date >= disabledStart && date <= disabledEnd}
+        onValueChange={() => {}}
+      />,
+    );
+    await userEvent.click(page.getByRole("button", { name: button }));
+
+    const calendar = page.getByRole("table", { name: month });
+    await expect.element(calendar).toBeVisible();
+    await expect
+      .element(calendar.getByRole("button", { name: day }))
+      .toHaveAttribute("tabindex", "0");
+  },
+);
+
+test.each([
+  ["Previous year", "2027-01-01", "June 2026"],
+  ["Next year", "2026-12-31", "June 2027"],
+])("%s reaches a partially available boundary year", async (button, value, month) => {
+  await page.render(
+    <DateCalendar
+      variant="docked"
+      value={value}
+      min="2026-06-01"
+      max="2027-06-30"
+      onValueChange={() => {}}
+    />,
+  );
+
+  await userEvent.click(page.getByRole("button", { name: button }));
+  await expect.element(page.getByRole("table", { name: month })).toBeVisible();
+});
+
 test("modal confirmation rejects an unavailable calendar date", async () => {
   const today = new Date();
   today.setHours(0, 0, 0, 0);

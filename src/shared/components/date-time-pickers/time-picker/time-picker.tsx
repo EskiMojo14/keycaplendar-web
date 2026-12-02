@@ -200,6 +200,9 @@ function TimeDial({
       });
     }
   };
+  const handlePointerCancel = (event: ReactPointerEvent<HTMLFieldSetElement>) => {
+    if (dragRef.current?.pointerId === event.pointerId) dragRef.current = null;
+  };
 
   const hourLabels: Array<DialLabel> = Array.from(
     { length: is24Hour ? 24 : 12 },
@@ -257,7 +260,7 @@ function TimeDial({
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
-      onPointerCancel={handlePointerUp}
+      onPointerCancel={handlePointerCancel}
     >
       <legend {...bem({ element: "visually-hidden" })}>{copy.clockFace}</legend>
       <span {...bem({ element: "hand" })} aria-hidden="true">
