@@ -49,7 +49,7 @@ test("rich supporting content and a keyboard action work under the requested hea
         </>
       }
       headingLevel={1}
-      supporting={<p>Add some favorites to start planning your next keyboard.</p>}
+      supporting={<p>Add some favourites to start planning your next keyboard.</p>}
       action={
         <Button color="outlined" onClick={start}>
           Get started
@@ -62,7 +62,7 @@ test("rich supporting content and a keyboard action work under the requested hea
     .element(page.getByRole("heading", { name: "Your wishlist is empty", level: 1 }))
     .toBeVisible();
   await expect
-    .element(page.getByText("Add some favorites to start planning your next keyboard."))
+    .element(page.getByText("Add some favourites to start planning your next keyboard."))
     .toBeVisible();
   await userEvent.tab();
   await expect.element(page.getByRole("button", { name: "Get started" })).toHaveFocus();

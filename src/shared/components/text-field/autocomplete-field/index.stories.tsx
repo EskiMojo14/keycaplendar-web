@@ -62,7 +62,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "Outlined text field with a suggestion list, supporting single or multiple selection and standard or vibrant vertical-menu colors. Typing filters labels without changing selection; choose a suggestion or finish an exact label to commit a typed value. Opt into allowUnknown for freeform autocomplete. Native forms validate and submit committed values.",
+          "Outlined text field with a suggestion list, supporting single or multiple selection and standard or vibrant vertical-menu colours. Typing filters labels without changing selection; choose a suggestion or finish an exact label to commit a typed value. Opt into allowUnknown for freeform autocomplete. Native forms validate and submit committed values.",
       },
     },
   },

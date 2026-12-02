@@ -24,7 +24,7 @@ export const deleteAccount = {
   description: "This permanently deletes your Keycaplendar account. You can't undo this.",
   removed:
     "Your saved preferences, any editor or admin access, and the link to your designer profile will be removed.",
-  kept: "Keysets and designer profiles in the catalog will stay published.",
+  kept: "Keysets and designer profiles in the catalogue will stay published.",
   cancel: "Cancel",
   confirm: "Delete account",
   lastAdminError: "You're the only admin. Make another user an admin before deleting your account.",
@@ -47,5 +47,5 @@ export const signIn = {
 
 export const signInMetadata = {
   title: signIn.title,
-  description: "Sign in to Keycaplendar to manage your favorite, bought, and hidden keycap sets.",
+  description: "Sign in to Keycaplendar to manage your favourite, bought, and hidden keycap sets.",
 } as const;

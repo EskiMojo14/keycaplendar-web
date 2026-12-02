@@ -34,7 +34,7 @@ test("a dense narrow icon button accepts presses beyond both visible edges", asy
   const onClick = vi.fn<() => void>();
   await page.render(
     <IconButton
-      aria-label="Favorite"
+      aria-label="Favourite"
       icon={<MdSymbol>favorite</MdSymbol>}
       size="extra-small"
       width="narrow"
@@ -43,7 +43,7 @@ test("a dense narrow icon button accepts presses beyond both visible edges", asy
     { container },
   );
 
-  const button = page.getByRole("button", { name: "Favorite" });
+  const button = page.getByRole("button", { name: "Favourite" });
   await expect.element(button).toBeVisible();
   await button.click({ position: { x: -10.5, y: -12.5 } });
 

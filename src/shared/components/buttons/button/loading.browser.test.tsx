@@ -84,18 +84,18 @@ test("a loading icon button keeps its name, selection and keyboard focus", async
   const onClick = vi.fn<MouseEventHandler<HTMLButtonElement>>();
   const result = await page.render(
     <IconButton
-      aria-label="Favorite"
+      aria-label="Favourite"
       icon={<MdSymbol>favorite</MdSymbol>}
       selected
       onClick={onClick}
     />,
     { container },
   );
-  const button = page.getByRole("button", { name: "Favorite", exact: true });
+  const button = page.getByRole("button", { name: "Favourite", exact: true });
   await userEvent.tab();
   await result.rerender(
     <IconButton
-      aria-label="Favorite"
+      aria-label="Favourite"
       icon={<MdSymbol>favorite</MdSymbol>}
       selected
       loading
@@ -111,7 +111,7 @@ test("a loading icon button keeps its name, selection and keyboard focus", async
   expect(onClick).not.toHaveBeenCalled();
   await result.rerender(
     <IconButton
-      aria-label="Favorite"
+      aria-label="Favourite"
       icon={<MdSymbol>favorite</MdSymbol>}
       selected
       onClick={onClick}

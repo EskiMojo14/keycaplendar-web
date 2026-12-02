@@ -52,7 +52,7 @@ export const Sizes = Default.extend({
   ),
 });
 
-export const Colors = Default.extend({
+export const Colours = Default.extend({
   render: (args) => (
     <div style={{ display: "flex", alignItems: "center", gap: 24, flexWrap: "wrap" }}>
       {colors.map((color) => (

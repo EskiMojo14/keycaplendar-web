@@ -83,7 +83,7 @@ function ColorSwatch({ label, background, foreground, namespace = "sys" }: Swatc
 function AccentColumn({ accent }: { accent: Accent }) {
   const label = accent.charAt(0).toUpperCase() + accent.slice(1);
   return (
-    <section className="theme-accent" aria-label={`${label} colors`}>
+    <section className="theme-accent" aria-label={`${label} colours`}>
       <ColorSwatch label={label} background={accent} foreground={`on-${accent}`} />
       <ColorSwatch label={`On ${label}`} background={`on-${accent}`} foreground={accent} />
       <ColorSwatch
@@ -112,7 +112,7 @@ function ThemePalette() {
         <AccentColumn accent="error" />
       </div>
       <div className="theme-surfaces">
-        <section className="theme-surface-group" aria-label="Surface colors">
+        <section className="theme-surface-group" aria-label="Surface colours">
           <div className="theme-surface-row">
             {surfaces.map((swatch) => (
               <ColorSwatch key={swatch.background} {...swatch} />
@@ -129,7 +129,7 @@ function ThemePalette() {
             ))}
           </div>
         </section>
-        <section className="theme-inverse-group" aria-label="Inverse and shadow colors">
+        <section className="theme-inverse-group" aria-label="Inverse and shadow colours">
           {inverse.map((swatch) => (
             <ColorSwatch key={swatch.background} {...swatch} />
           ))}
@@ -140,12 +140,12 @@ function ThemePalette() {
         </section>
       </div>
       <section className="theme-token-section" aria-labelledby="theme-fixed-heading">
-        <h2 id="theme-fixed-heading">Fixed colors</h2>
+        <h2 id="theme-fixed-heading">Fixed colours</h2>
         <div className="theme-fixed-grid">
           {accents.map((accent) => {
             const label = accent.charAt(0).toUpperCase() + accent.slice(1);
             return (
-              <section className="theme-accent" aria-label={`${label} fixed colors`} key={accent}>
+              <section className="theme-accent" aria-label={`${label} fixed colours`} key={accent}>
                 <ColorSwatch
                   label={`${label} Fixed`}
                   background={`${accent}-fixed`}
@@ -172,7 +172,7 @@ function ThemePalette() {
         </div>
       </section>
       <section className="theme-token-section" aria-labelledby="theme-extended-heading">
-        <h2 id="theme-extended-heading">Extended colors</h2>
+        <h2 id="theme-extended-heading">Extended colours</h2>
         <div className="theme-extended-grid">
           {extendedColors.map((color) => {
             const label = color
@@ -180,7 +180,7 @@ function ThemePalette() {
               .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
               .join(" ");
             return (
-              <section className="theme-accent" aria-label={`${label} colors`} key={color}>
+              <section className="theme-accent" aria-label={`${label} colours`} key={color}>
                 <ColorSwatch
                   namespace="extended"
                   label={label}
@@ -222,17 +222,17 @@ const meta = preview.meta({
   },
 });
 
-export const Colors = meta.story({
+export const Colours = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.queryByText("Surface Tint", { exact: true })).not.toBeInTheDocument();
     await expect(canvas.queryByText("Surface Variant", { exact: true })).not.toBeInTheDocument();
     await expect(
-      canvas.queryByRole("region", { name: "Background colors" }),
+      canvas.queryByRole("region", { name: "Background colours" }),
     ).not.toBeInTheDocument();
 
     for (const accent of accents) {
       const label = accent.charAt(0).toUpperCase() + accent.slice(1);
-      const group = canvas.getByRole("region", { name: `${label} fixed colors` });
+      const group = canvas.getByRole("region", { name: `${label} fixed colours` });
       const swatches = [...group.querySelectorAll<HTMLElement>("[data-color-token]")];
       await expect(swatches.map((swatch) => swatch.dataset.colorToken)).toEqual([
         `${accent}-fixed`,
@@ -242,7 +242,7 @@ export const Colors = meta.story({
       ]);
       const [fixed, onFixed, fixedDim, onFixedVariant] = swatches;
       if (!fixed || !onFixed || !fixedDim || !onFixedVariant) {
-        throw new Error(`Missing ${label} fixed color swatches`);
+        throw new Error(`Missing ${label} fixed colour swatches`);
       }
       await expect(fixed.offsetHeight).toBeGreaterThan(onFixed.offsetHeight);
       await expect(fixedDim.offsetHeight).toBeGreaterThan(onFixedVariant.offsetHeight);

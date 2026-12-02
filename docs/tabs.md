@@ -184,7 +184,7 @@ Styles load through the shared head-linked stylesheet. Typography always pairs
 title-small with its tracking token. Shared density offsets preserve at least
 48px interaction targets. The existing ripple supplies press feedback; effects
 and moving horizontal indicators use spring tokens only when motion is allowed.
-When a route tab becomes current, the Favorites star pops, the Shipped truck
+When a route tab becomes current, the Favourites star pops, the Shipped truck
 rolls forward, and the Previous clock hands tick backward and settle inside
 the stationary arrow. Explore's Timeline and Statistics' Timelines use the
 same pulse along the line between nodes. Explore's Archive sends a dot once

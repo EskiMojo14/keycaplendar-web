@@ -97,8 +97,12 @@ release. Add a tool name to select part of the graph. For example, run
   accessibility text, metadata, messages, and text with dynamic values. Follow
   the route-local `-copy.tsx` pattern in [explore](<src/routes/(explore)/-copy.tsx>);
   use `-copy.ts` for routes or `copy.ts` for shared code when JSX is not needed.
-- Tests and stories may keep their own example copy. Technical identifiers,
-  developer diagnostics, and user- or server-provided content are not copy.
+- Write production copy in British English, including spelling and
+  locale-sensitive formatting. Use `en-GB` for dates, times, and numbers.
+- Tests and stories may use their own examples, but all authored copy in them
+  follows the same British English spelling and formatting. Technical
+  identifiers, developer diagnostics, and user- or server-provided content are
+  not copy.
 - See [Production copy](docs/production-copy.md).
 
 ## Stylesheet loading

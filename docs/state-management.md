@@ -51,7 +51,7 @@ Components read them through `useSoundEffect` and `useHapticFeedback`; see
 Both layouts use the labels and icon names in the [preference copy](../src/shared/components/prefs/copy.ts),
 and [the symbol registry](../vite/known-symbols.ts) reads those same names for the production font subset.
 
-The Seed color tab uses the [HCT picker](color-pickers.md). Edits update the
+The Seed colour tab uses the [HCT picker](color-pickers.md). Edits update the
 picker immediately and preview the matching palette in memory, at most once per
 animation frame; TanStack Pacer saves the last color after 450ms of inactivity.
 The preview stylesheet supports all contrast settings and does not issue a

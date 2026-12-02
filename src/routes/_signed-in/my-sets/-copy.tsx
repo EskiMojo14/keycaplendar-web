@@ -4,8 +4,8 @@ export const title = "My Sets";
 
 export const metadata = {
   favorites: {
-    title: "Favorite Keycap Sets",
-    description: "View and manage your favorite keycap sets on Keycaplendar.",
+    title: "Favourite Keycap Sets",
+    description: "View and manage your favourite keycap sets on Keycaplendar.",
   },
   bought: {
     title: "Bought Keycap Sets",
@@ -26,7 +26,7 @@ export const panel = {
 export const tabs = {
   label: "Personal set views",
   tab: {
-    favorites: { label: "Favorites", icon: "star" },
+    favorites: { label: "Favourites", icon: "star" },
     bought: { label: "Bought", icon: "shopping_cart" },
     hidden: { label: "Hidden", icon: "visibility_off" },
   } as const satisfies Record<Tab, { label: string; icon: string }>,

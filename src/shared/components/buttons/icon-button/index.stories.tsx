@@ -50,7 +50,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          'Based on the [MD3 icon button specs](https://m3.material.io/components/icon-buttons/specs). Use icon={<MdSymbol>favorite</MdSymbol>} with aria-label="Favorite", or provide aria-labelledby. Defaults to filled, small, round, and default width. An independent native button with ripple feedback bounded by the current container shape, disabled handling, and spring transitions. Pointer ripples begin at the press location; keyboard ripples begin at the center. The icon is decorative; its ligature does not contribute to the accessible name. Tooltips are opt-in: pass tooltip for a styled hint or title for native hover text. A supplied tooltip suppresses the native title. The project-wide squircle treatment remains in effect.',
+          'Based on the [MD3 icon button specs](https://m3.material.io/components/icon-buttons/specs). Use icon={<MdSymbol>favorite</MdSymbol>} with aria-label="Favourite", or provide aria-labelledby. Defaults to filled, small, round, and default width. An independent native button with ripple feedback bounded by the current container shape, disabled handling, and spring transitions. Pointer ripples begin at the press location; keyboard ripples begin at the centre. The icon is decorative; its ligature does not contribute to the accessible name. Tooltips are opt-in: pass tooltip for a styled hint or title for native hover text. A supplied tooltip suppresses the native title. The project-wide squircle treatment remains in effect.',
       },
     },
     layout: "centered",
@@ -58,11 +58,11 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story({
-  args: { "aria-label": "Favorite", icon: <MdSymbol>favorite</MdSymbol> },
+  args: { "aria-label": "Favourite", icon: <MdSymbol>favorite</MdSymbol> },
 });
 
 export const WithTooltip = Default.extend({
-  args: { tooltip: "Add to favorites" },
+  args: { tooltip: "Add to favourites" },
 });
 
 export const Loading = Default.extend({
@@ -71,7 +71,7 @@ export const Loading = Default.extend({
     docs: {
       description: {
         story:
-          "Replaces the decorative icon visually with a centered, trackless circular indicator in the same color and icon-token size, clamped to fit compact-density containers. It defaults to flat; use loadingShape to choose the wavy variant. The accessible name, button dimensions, focus, and selection remain unchanged. Loading blocks activation and ripples without applying disabled colors.",
+          "Replaces the decorative icon visually with a centred, trackless circular indicator in the same colour and icon-token size, clamped to fit compact-density containers. It defaults to flat; use loadingShape to choose the wavy variant. The accessible name, button dimensions, focus, and selection remain unchanged. Loading blocks activation and ripples without applying disabled colours.",
       },
     },
   },
@@ -141,7 +141,7 @@ export const LabelledBy = Default.extend({
   },
 });
 
-export const Colors = Default.extend({
+export const Colours = Default.extend({
   argTypes: {
     color: { table: { disable: true } },
     "aria-label": { table: { disable: true } },
@@ -230,7 +230,7 @@ export const Selection = Default.extend({
     docs: {
       description: {
         story:
-          "Pass selected as a controlled value; it maps to aria-pressed. Keep the accessible name stable. Selection changes color, fills an inherited MdSymbol, and swaps the resting round/square shape. Square corners are 12/12/16/28/28px for XS through XL; pressed corners are independently 8/8/12/16/16px. Shape and color use the shared fast spring tokens, including reduced-motion preferences. Omit selected for an ordinary action.",
+          "Pass selected as a controlled value; it maps to aria-pressed. Keep the accessible name stable. Selection changes colour, fills an inherited MdSymbol, and swaps the resting round/square shape. Square corners are 12/12/16/28/28px for XS through XL; pressed corners are independently 8/8/12/16/16px. Shape and colour use the shared fast spring tokens, including reduced-motion preferences. Omit selected for an ordinary action.",
       },
     },
   },
@@ -249,7 +249,7 @@ export const CustomShapes = Default.extend({
   render: (args) => <SelectionDemo {...args} />,
 });
 
-export const ToggleColors = Selection.extend({
+export const ToggleColours = Selection.extend({
   argTypes: {
     color: { table: { disable: true } },
     "aria-label": { table: { disable: true } },
@@ -258,7 +258,7 @@ export const ToggleColors = Selection.extend({
     <div>
       {colors.map((color) => (
         <p key={color}>
-          <SelectionDemo {...args} color={color} aria-label={`${color} favorite`} />
+          <SelectionDemo {...args} color={color} aria-label={`${color} favourite`} />
         </p>
       ))}
     </div>
@@ -287,7 +287,7 @@ export const Disabled = Default.extend({
 export const InteractionTest = Selection.extend({
   tags: ["!dev"],
   play: async ({ canvas }) => {
-    const button = canvas.getByRole("button", { name: "Favorite" });
+    const button = canvas.getByRole("button", { name: "Favourite" });
     await expect(button).toHaveAttribute("aria-pressed", "false");
     await userEvent.tab();
     await expect(button).toHaveFocus();
@@ -297,7 +297,7 @@ export const InteractionTest = Selection.extend({
     await expect(button).toHaveAttribute("aria-pressed", "false");
     await userEvent.click(button);
     await expect(button).toHaveAttribute("aria-pressed", "true");
-    await expect(button).toHaveAccessibleName("Favorite");
+    await expect(button).toHaveAccessibleName("Favourite");
   },
 });
 

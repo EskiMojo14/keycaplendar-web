@@ -47,9 +47,9 @@ export const Icon = Plain.extend({
   parameters: { controls: { disable: true } },
   render: () => (
     <IconButton
-      aria-label="Favorite"
+      aria-label="Favourite"
       icon={<MdSymbol>favorite</MdSymbol>}
-      tooltip="Add to favorites"
+      tooltip="Add to favourites"
     />
   ),
 });

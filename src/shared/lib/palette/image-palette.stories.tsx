@@ -41,7 +41,7 @@ function uploadMessage(upload: UploadState): string {
   if (upload.status === "ready") {
     return upload.palettes
       ? `Palette generated from ${upload.name}.`
-      : `No suitable palette colors in ${upload.name}. Using the default theme.`;
+      : `No suitable palette colours in ${upload.name}. Using the default theme.`;
   }
   return "Choose an image to generate a palette.";
 }
@@ -113,7 +113,7 @@ function ImagePaletteDemo({ variant, contrast }: ImagePaletteDemoProps) {
   return (
     <div {...bem()}>
       <header>
-        <h1>Colors from your image</h1>
+        <h1>Colours from your image</h1>
         <p>
           Upload an image to theme the card. Use the Storybook theme and contrast controls to
           compare palettes.
@@ -171,12 +171,12 @@ function ImagePaletteDemo({ variant, contrast }: ImagePaletteDemoProps) {
         <h2 id={`${id}-title`}>A palette worth exploring</h2>
         <p>
           {previewPalette
-            ? "The card surface, text, and buttons now use Material colors extracted from your image."
-            : "The card uses the default theme until an image supplies suitable colors."}
+            ? "The card surface, text, and buttons now use Material colours extracted from your image."
+            : "The card uses the default theme until an image supplies suitable colours."}
         </p>
         <footer>
           <Button selected={favorite} onClick={() => setFavorite((current) => !current)}>
-            Favorite palette
+            Favourite palette
           </Button>
           <Button
             color="tonal"
@@ -202,7 +202,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "Upload a local image to generate Material system color variables with imageToMaterialPalettes. A 128px thumbnail bounds extraction work; the card previews the original image. The card follows the Storybook theme and contrast settings, and keeps the default palette if no colors qualify. No image leaves the browser.",
+          "Upload a local image to generate Material system colour variables with imageToMaterialPalettes. A 128px thumbnail bounds extraction work; the card previews the original image. The card follows the Storybook theme and contrast settings, and keeps the default palette if no colours qualify. No image leaves the browser.",
       },
     },
   },
@@ -249,7 +249,7 @@ export const UploadInteraction = UploadableImage.extend({
       [
         '<svg xmlns="http://www.w3.org/2000/svg" width="2" height="2"><rect width="2" height="2" fill="#808080"/></svg>',
       ],
-      "gray.svg",
+      "grey.svg",
       { type: "image/svg+xml" },
     );
     await userEvent.upload(input, grayImage);
@@ -257,9 +257,9 @@ export const UploadInteraction = UploadableImage.extend({
       expect(canvas.getByRole("status")).toHaveTextContent("Using the default theme."),
     );
     await expect(input).toHaveAttribute("aria-invalid", "false");
-    await expect(canvas.getByRole("img", { name: "Uploaded image: gray.svg" })).toBeVisible();
+    await expect(canvas.getByRole("img", { name: "Uploaded image: grey.svg" })).toBeVisible();
 
-    const favorite = canvas.getByRole("button", { name: "Favorite palette" });
+    const favorite = canvas.getByRole("button", { name: "Favourite palette" });
     await userEvent.click(favorite);
     await expect(favorite).toHaveAttribute("aria-pressed", "true");
     await userEvent.click(canvas.getByRole("button", { name: "Reset image" }));

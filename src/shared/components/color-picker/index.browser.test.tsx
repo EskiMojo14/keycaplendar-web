@@ -23,7 +23,7 @@ function PickerHarness({ initialValue, onValueChange, onPresetSelect }: PickerHa
   };
   return (
     <ColorPicker
-      label="Seed color"
+      label="Seed colour"
       value={value}
       onValueChange={handleValueChange}
       onPresetSelect={onPresetSelect}
@@ -34,8 +34,8 @@ function PickerHarness({ initialValue, onValueChange, onPresetSelect }: PickerHa
 test("typing a hex color updates the HCT channels", async () => {
   const onValueChange = vi.fn<(hex: string) => void>();
   await page.render(<PickerHarness initialValue="#000000" onValueChange={onValueChange} />);
-  await expect.element(page.getByRole("group", { name: "Seed color" })).toBeInTheDocument();
-  const hexField = page.getByRole("textbox", { name: "Hex color" });
+  await expect.element(page.getByRole("group", { name: "Seed colour" })).toBeInTheDocument();
+  const hexField = page.getByRole("textbox", { name: "Hex colour" });
   await userEvent.clear(hexField);
   await userEvent.type(hexField, "#ffffff");
   expect(onValueChange).toHaveBeenLastCalledWith("#ffffff");
@@ -46,11 +46,11 @@ test("typing a hex color updates the HCT channels", async () => {
 test("choosing a native color updates the hex field and HCT controls", async () => {
   const onValueChange = vi.fn<(hex: string) => void>();
   await page.render(<PickerHarness initialValue="#abc" onValueChange={onValueChange} />);
-  const swatch = page.getByLabelText("Choose color");
+  const swatch = page.getByLabelText("Choose colour");
   await expect.element(swatch).toHaveValue("#aabbcc");
   await swatch.fill("#ffffff");
   expect(onValueChange).toHaveBeenLastCalledWith("#ffffff");
-  await expect.element(page.getByRole("textbox", { name: "Hex color" })).toHaveValue("#FFFFFF");
+  await expect.element(page.getByRole("textbox", { name: "Hex colour" })).toHaveValue("#FFFFFF");
   await expect.element(page.getByRole("slider", { name: "Tone" })).toHaveValue("100");
 });
 
@@ -58,11 +58,11 @@ test("choosing a preset color keeps the palette open until dismissed", async () 
   const onValueChange = vi.fn<(hex: string) => void>();
   await page.viewport(360, 800);
   await page.render(<PickerHarness initialValue="#009bcd" onValueChange={onValueChange} />);
-  const trigger = page.getByRole("button", { name: "Preset colors" });
+  const trigger = page.getByRole("button", { name: "Preset colours" });
 
   await userEvent.click(trigger);
   await expect.element(trigger).toHaveAttribute("aria-expanded", "true");
-  const palette = page.getByRole("group", { name: "Preset colors" });
+  const palette = page.getByRole("group", { name: "Preset colours" });
   await expect.element(palette).toBeVisible();
   const paletteRect = palette.element().getBoundingClientRect();
   const triggerRect = trigger.element().getBoundingClientRect();
@@ -75,7 +75,7 @@ test("choosing a preset color keeps the palette open until dismissed", async () 
   await userEvent.keyboard("{Enter}");
 
   expect(onValueChange).toHaveBeenLastCalledWith("#f44336");
-  await expect.element(page.getByRole("textbox", { name: "Hex color" })).toHaveValue("#F44336");
+  await expect.element(page.getByRole("textbox", { name: "Hex colour" })).toHaveValue("#F44336");
   await expect.element(trigger).toHaveAttribute("aria-expanded", "true");
   await expect.element(redPreset).toHaveAttribute("aria-pressed", "true");
   await expect.element(redPreset).toHaveFocus();
@@ -123,7 +123,7 @@ test("does not play feedback when activating the selected preset", async () => {
       />
     </SoundContext>,
   );
-  const trigger = page.getByRole("button", { name: "Preset colors" });
+  const trigger = page.getByRole("button", { name: "Preset colours" });
 
   await userEvent.click(trigger);
   const redPreset = page.getByRole("button", { name: "Red" });
@@ -147,7 +147,7 @@ test("the reset action is inside the palette and does not dismiss it", async () 
   const onValueChange = vi.fn<(hex: string) => void>();
   await page.render(
     <ColorPicker
-      label="Seed color"
+      label="Seed colour"
       value="#009bcd"
       onValueChange={onValueChange}
       resetAction={
@@ -163,7 +163,7 @@ test("the reset action is inside the palette and does not dismiss it", async () 
       }
     />,
   );
-  const trigger = page.getByRole("button", { name: "Preset colors" });
+  const trigger = page.getByRole("button", { name: "Preset colours" });
 
   await userEvent.click(trigger);
   const resetButton = page.getByRole("button", { name: "Use default palette" });
@@ -195,7 +195,7 @@ test("sliders change the color from the keyboard", async () => {
   await userEvent.click(toneSlider);
   await userEvent.keyboard("{End}");
   expect(onValueChange).toHaveBeenLastCalledWith("#ffffff");
-  await expect.element(page.getByRole("textbox", { name: "Hex color" })).toHaveValue("#FFFFFF");
+  await expect.element(page.getByRole("textbox", { name: "Hex colour" })).toHaveValue("#FFFFFF");
 });
 
 test("hue is kept while chroma passes through zero", async () => {
@@ -219,10 +219,10 @@ test("hue is kept while chroma passes through zero", async () => {
 test("an outside value change replaces the edited channels", async () => {
   const onValueChange = vi.fn<(hex: string) => void>();
   const { rerender } = await page.render(
-    <ColorPicker label="Seed color" value="#009bcd" onValueChange={onValueChange} />,
+    <ColorPicker label="Seed colour" value="#009bcd" onValueChange={onValueChange} />,
   );
-  await rerender(<ColorPicker label="Seed color" value="#000" onValueChange={onValueChange} />);
-  await expect.element(page.getByRole("textbox", { name: "Hex color" })).toHaveValue("#000000");
+  await rerender(<ColorPicker label="Seed colour" value="#000" onValueChange={onValueChange} />);
+  await expect.element(page.getByRole("textbox", { name: "Hex colour" })).toHaveValue("#000000");
   await expect.element(page.getByRole("spinbutton", { name: "Tone" })).toHaveValue(0);
   expect(onValueChange).not.toHaveBeenCalled();
 });

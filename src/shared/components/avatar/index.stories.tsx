@@ -35,7 +35,7 @@ export const FailedImage = meta.story({
   args: { src: "/missing-avatar.png" },
 });
 
-export const Colors = meta.story({
+export const Colours = meta.story({
   parameters: { controls: { disable: true } },
   render: () => (
     <div style={{ display: "flex", flexWrap: "wrap", gap: 8, maxWidth: 480 }}>

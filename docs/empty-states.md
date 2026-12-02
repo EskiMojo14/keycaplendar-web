@@ -12,7 +12,7 @@ import { MdSymbol } from "#/shared/components/symbol";
 <EmptyState
   icon={<MdSymbol>redeem</MdSymbol>}
   title="Wishlist is empty"
-  supporting="Add items to keep track of your favorites."
+  supporting="Add items to keep track of your favourites."
   action={
     <Button color="outlined" onClick={openCatalog}>
       Get started
