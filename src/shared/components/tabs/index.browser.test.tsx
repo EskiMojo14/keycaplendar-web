@@ -133,7 +133,7 @@ test("the selected local panel fills the space in a flexible tab layout", async 
     .toBeCloseTo(0);
 });
 
-test("arrow keys select local content, skip disabled tabs and keep one tab stop", async () => {
+test("arrows move focus without selecting, skip disabled tabs, and keep one tab stop", async () => {
   const changed = vi.fn<NonNullable<TabsProps["onValueChange"]>>();
   await page.render(<Demo disabled onValueChange={changed} />);
   const calendar = page.getByRole("tab", { name: "Calendar", exact: true });
@@ -142,6 +142,13 @@ test("arrow keys select local content, skip disabled tabs and keep one tab stop"
   await expect.element(calendar).toHaveFocus();
   await userEvent.keyboard("{ArrowRight}");
   await expect.element(archive).toHaveFocus();
+  await expect.element(calendar).toHaveAttribute("aria-selected", "true");
+  expect(changed).not.toHaveBeenCalled();
+  await userEvent.tab();
+  await expect.element(page.getByRole("tabpanel", { name: "Calendar" })).toHaveFocus();
+  await userEvent.tab({ shift: true });
+  await expect.element(calendar).toHaveFocus();
+  await userEvent.keyboard("{ArrowRight} ");
   await expect.element(archive).toHaveAttribute("aria-selected", "true");
   await expect
     .element(page.getByRole("tabpanel", { name: "Archive" }))
@@ -153,11 +160,12 @@ test("arrow keys select local content, skip disabled tabs and keep one tab stop"
   await expect.element(archive).toHaveFocus();
   await userEvent.keyboard("{ArrowRight}");
   await expect.element(calendar).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
   await userEvent.keyboard("{End}");
   await expect.element(archive).toHaveFocus();
   await userEvent.keyboard("{Home}");
   await expect.element(calendar).toHaveFocus();
-  expect(changed.mock.calls).toEqual([["archive"], ["calendar"], ["archive"], ["calendar"]]);
+  expect(changed.mock.calls).toEqual([["archive"], ["calendar"]]);
 });
 
 test("local tab panels retain and update their forwarded ref", async () => {
@@ -230,6 +238,7 @@ test("horizontal arrows follow RTL and vertical arrows follow the list orientati
   await screen.rerender(<Demo orientation="vertical" />);
   await userEvent.keyboard("{ArrowDown}");
   await expect.element(page.getByRole("tab", { name: "Live" })).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
   await expect
     .element(page.getByRole("tabpanel", { name: "Live" }))
     .toHaveTextContent("Open group buys");
@@ -276,7 +285,7 @@ test("rapid selection changes keep the latest panel and leave the tab strip usab
   const changed = vi.fn<NonNullable<TabsProps["onValueChange"]>>();
   await page.render(<Demo onValueChange={changed} />);
   await page.getByRole("tab", { name: "Calendar", exact: true }).click();
-  await userEvent.keyboard("{ArrowRight}{ArrowLeft}{End}{Home}");
+  await userEvent.keyboard("{ArrowRight}{Enter}{ArrowLeft}{Enter}{End}{Enter}{Home}{Enter}");
   const finished = transitions?.mock.results.map((result) => result.value.finished) ?? [];
   await Promise.all(finished);
   const calendar = page.getByRole("tab", { name: "Calendar", exact: true });
@@ -343,6 +352,7 @@ test("disabled and cancelled actions cannot change selection, including after av
   await screen.rerender(<Demo />);
   await userEvent.keyboard("{ArrowRight}");
   await expect.element(page.getByRole("tab", { name: "Live" })).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
   await expect.element(page.getByRole("tabpanel", { name: "Live" })).toBeVisible();
 });
 
@@ -490,5 +500,7 @@ test("selection haptics fire only when the selected tab changes", async () => {
   expect(triggerHaptic).toHaveBeenCalledExactlyOnceWith("selection");
   await userEvent.keyboard("{ArrowRight}");
   await expect.element(page.getByRole("tab", { name: "Archive" })).toHaveFocus();
+  expect(triggerHaptic).toHaveBeenCalledTimes(1);
+  await userEvent.keyboard("{Enter}");
   expect(triggerHaptic).toHaveBeenCalledTimes(2);
 });

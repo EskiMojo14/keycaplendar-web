@@ -30,9 +30,10 @@ The component generates group-specific tab/panel IDs and accessible
 relationships. Inactive panels remain mounted but are hidden, preserving forms
 and other local state. Initial selection and hidden state render on the server.
 
-Label each list with `aria-label` or `aria-labelledby`. Arrow keys select and
-focus available tabs, wrap at either end, and respect RTL. Home/End reach the
-first/last available tab. Tab exits the list into the selected panel by default;
+Label each list with `aria-label` or `aria-labelledby`. Arrow keys move focus
+between available tabs, wrap at either end, and respect RTL. Home/End reach the
+first/last available tab. Select the focused tab with Enter or Space, or click
+a tab to select it directly. Tab exits the list into the selected panel by default;
 set `TabPanel tabIndex={-1}` when its content already starts with a focusable
 control. Disabled,
 `aria-disabled`, hidden, and inert tabs are skipped; disabled activation and
@@ -40,10 +41,10 @@ cancelled click handlers do not change selection. Consumer key handlers can
 cancel the list's keyboard behavior.
 
 `TabList orientation="vertical"` uses Up/Down instead of Left/Right. Its
-placement beside panels is the consumer's layout responsibility. Selection
-follows focus, so use this widget for content that can switch immediately,
-not navigation or expensive side effects. Existing roving-focus handling is
-adapted from upstream rather than adding a focusgroup polyfill.
+placement beside panels is the consumer's layout responsibility. Local tabs
+use React Aria's `FocusScope` to traverse the rendered tabs. Focus movement
+doesn't switch panels, and the selected tab remains the entry point when
+returning to the list. Use `TabNav` for route navigation instead.
 
 ## Loading boundaries
 

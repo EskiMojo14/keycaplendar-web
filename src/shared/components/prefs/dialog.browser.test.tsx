@@ -162,7 +162,7 @@ describe("Preferences dialog", () => {
     const trigger = page.getByRole("button", { name: "Preferences" });
     await trigger.click();
     await page.getByRole("tab", { name: "General" }).click();
-    await userEvent.keyboard("{ArrowRight}");
+    await userEvent.keyboard("{ArrowRight}{Enter}");
     const panel = page.getByRole("tabpanel", { name: "Seed colour" });
     const hex = panel.getByRole("textbox", { name: "Hex colour" });
     await expect.element(hex).toHaveValue("#009688");
@@ -186,7 +186,7 @@ describe("Preferences dialog", () => {
     await page.render(<PreferencesHarness onSeedSave={saved} />);
     await page.getByRole("button", { name: "Preferences" }).click();
     await page.getByRole("tab", { name: "General" }).click();
-    await userEvent.keyboard("{ArrowRight}");
+    await userEvent.keyboard("{ArrowRight}{Enter}");
 
     await page.getByRole("button", { name: "Preset colours" }).click();
     const palette = page.getByRole("group", { name: "Preset colours" });
@@ -213,7 +213,7 @@ describe("Preferences dialog", () => {
     await trigger.click();
     const general = page.getByRole("tab", { name: "General" });
     await general.click();
-    await userEvent.keyboard("{ArrowRight}{ArrowLeft}{ArrowRight}");
+    await userEvent.keyboard("{ArrowRight}{Enter}{ArrowLeft}{Enter}{ArrowRight}{Enter}");
     const seed = page.getByRole("tab", { name: "Seed colour" });
     await expect.element(seed).toHaveAttribute("aria-selected", "true");
     await expect.element(page.getByRole("textbox", { name: "Hex colour" })).toHaveValue("#009688");

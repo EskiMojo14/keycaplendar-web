@@ -24,6 +24,7 @@ import type {
   ReactElement,
   ReactNode,
 } from "react";
+import { FocusScope, useFocusManager } from "react-aria/FocusScope";
 import BEMHelper from "react-bem-helper";
 import { flushSync } from "react-dom";
 
@@ -284,12 +285,20 @@ export function Tabs({
 export type TabListProps = Omit<ComponentPropsWithoutRef<"div">, "role"> &
   TabsLabel & { orientation?: TabsOrientation };
 
-function availableTabs(list: HTMLDivElement) {
-  return [...list.querySelectorAll<HTMLButtonElement>(":scope > [role='tab']")].filter(
-    (tab) =>
-      !tab.matches(':disabled, [aria-disabled="true"], [hidden], [inert], [inert] *') &&
-      tab.checkVisibility({ visibilityProperty: true }),
+function isAvailableTab(tab: Element) {
+  return (
+    !tab.matches(':disabled, [aria-disabled="true"], [hidden], [inert], [inert] *') &&
+    tab.checkVisibility({ visibilityProperty: true })
   );
+}
+
+function updateTabStops(list: HTMLDivElement, focused: EventTarget | null = null) {
+  const tabs = [...list.querySelectorAll<HTMLButtonElement>(":scope > [role='tab']")];
+  const available = tabs.filter(isAvailableTab);
+  const selected = available.find((tab) => tab.getAttribute("aria-selected") === "true");
+  const tabStop = available.find((tab) => tab === focused) ?? selected ?? available[0];
+  for (const tab of tabs) tab.tabIndex = tab === tabStop ? 0 : -1;
+  return selected;
 }
 
 function revealTab(list: HTMLDivElement, tab: HTMLElement) {
@@ -314,14 +323,25 @@ function synchronizeScrollability(list: HTMLDivElement) {
   list.toggleAttribute("data-scrollable", list.scrollWidth > list.clientWidth);
 }
 
-export function TabList({
+export function TabList(props: TabListProps) {
+  return (
+    <FocusScope>
+      <LocalTabList {...props} />
+    </FocusScope>
+  );
+}
+
+function LocalTabList({
   orientation = "horizontal",
   className,
   style,
+  onFocus,
+  onBlur,
   onKeyDown,
   ...props
 }: TabListProps) {
-  const { select } = useTabsContext();
+  useTabsContext();
+  const focusManager = useFocusManager();
   const listRef = useRef<HTMLDivElement>(null);
   const anchorId = useId().replaceAll(":", "");
   const listStyle: TabListStyle = { ...style, "--tabs-active-label": `--tabs-label-${anchorId}` };
@@ -334,20 +354,12 @@ export function TabList({
 
     const synchronizeTabStops = () => {
       synchronizeScrollability(list);
-      const tabs = [...list.querySelectorAll<HTMLElement>(":scope > [role='tab']")];
-
-      for (const tab of tabs) {
+      for (const tab of list.querySelectorAll<HTMLElement>(":scope > [role='tab']")) {
         if (!originalTabIndexes.has(tab)) {
           originalTabIndexes.set(tab, tab.getAttribute("tabindex"));
         }
       }
-
-      const available = availableTabs(list);
-      const selected = available.find((tab) => tab.getAttribute("aria-selected") === "true");
-      const tabStop = selected ?? available[0];
-
-      for (const tab of tabs) tab.tabIndex = tab === tabStop ? 0 : -1;
-
+      const selected = updateTabStops(list, list.ownerDocument.activeElement);
       if (selected && selected !== previousSelected) {
         revealTab(list, selected);
       }
@@ -388,45 +400,21 @@ export function TabList({
       return;
 
     const list = event.currentTarget;
-    const current = event.target;
-    if (!(current instanceof HTMLButtonElement)) return;
-    const tabs = availableTabs(list);
-    const index = tabs.indexOf(current);
-    if (index === -1) return;
-    const rtl = getComputedStyle(list).direction === "rtl";
-    let next: HTMLButtonElement | undefined;
+    const accept = (tab: Element) =>
+      tab.parentElement === list && tab.getAttribute("role") === "tab" && isAvailableTab(tab);
+    if (!(event.target instanceof HTMLElement) || !accept(event.target) || !focusManager) return;
+    const options = { accept, wrap: true };
+    const rtl = orientation === "horizontal" && getComputedStyle(list).direction === "rtl";
+    const forward = orientation === "vertical" ? "ArrowDown" : rtl ? "ArrowLeft" : "ArrowRight";
+    const backward = orientation === "vertical" ? "ArrowUp" : rtl ? "ArrowRight" : "ArrowLeft";
+    const { key } = event;
+    if (key !== "Home" && key !== "End" && key !== forward && key !== backward) return;
 
-    switch (event.key) {
-      case "ArrowRight":
-        if (orientation === "horizontal")
-          next = tabs[(index + (rtl ? -1 : 1) + tabs.length) % tabs.length];
-        break;
-      case "ArrowLeft":
-        if (orientation === "horizontal")
-          next = tabs[(index + (rtl ? 1 : -1) + tabs.length) % tabs.length];
-        break;
-      case "ArrowDown":
-        if (orientation === "vertical") next = tabs[(index + 1) % tabs.length];
-        break;
-      case "ArrowUp":
-        if (orientation === "vertical") next = tabs[(index - 1 + tabs.length) % tabs.length];
-        break;
-      case "Home":
-        next = tabs[0];
-        break;
-      case "End":
-        next = tabs.at(-1);
-        break;
-      default:
-        return;
-    }
-
-    if (!next) return;
     event.preventDefault();
-    next.focus({ preventScroll: true });
-    const nextValue = next.dataset.value;
-    if (nextValue !== undefined) select(nextValue);
-    revealTab(list, next);
+    if (key === "Home") focusManager.focusFirst(options);
+    else if (key === "End") focusManager.focusLast(options);
+    else if (key === forward) focusManager.focusNext(options);
+    else focusManager.focusPrevious(options);
   }
 
   return (
@@ -440,6 +428,14 @@ export function TabList({
       data-orientation={orientation}
       style={listStyle}
       onKeyDown={handleKeyDown}
+      onFocus={(event) => {
+        onFocus?.(event);
+        updateTabStops(event.currentTarget, event.target);
+      }}
+      onBlur={(event) => {
+        onBlur?.(event);
+        if (!event.currentTarget.contains(event.relatedTarget)) updateTabStops(event.currentTarget);
+      }}
     />
   );
 }
@@ -464,7 +460,6 @@ export function Tab({ value, icon, className, children, onClick, ...props }: Tab
       id={context.idFor(value, "tab")}
       type="button"
       role="tab"
-      data-value={value}
       aria-selected={selected}
       aria-controls={context.idFor(value, "panel")}
       tabIndex={selected ? 0 : -1}
