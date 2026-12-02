@@ -5,7 +5,7 @@ import preview from "#storybook/preview";
 import { RangeSlider } from "./index";
 
 const meta = preview.meta({
-  title: "Components/Range Slider",
+  title: "Components/Sliders/Range Slider",
   component: RangeSlider,
   args: {
     "aria-label": "Price",
