@@ -15,7 +15,7 @@ Reviewed November 2026.
 ## State layers
 
 A state layer is a translucent overlay, typically using the component's content
-color. Apply the opacity to the overlay, not the whole component: text and
+colour. Apply the opacity to the overlay, not the whole component: text and
 other content should remain legible. Use one interaction layer at a time; a
 selected component can still show a hover, focus, or press layer on top of its
 selected appearance.
@@ -27,8 +27,8 @@ selected appearance.
 | Pressed     | A person is activating the element                        | `--md-sys-state-pressed-state-layer-opacity` | 0.10  |
 | Dragged     | A person is moving an element                             | `--md-sys-state-dragged-state-layer-opacity` | 0.16  |
 
-Select the layer color from the component specification; commonly it is the
-icon or label color. Layer shape and size are component-specific and need not
+Select the layer colour from the component specification; commonly it is the
+icon or label colour. Layer shape and size are component-specific and need not
 match the entire touch target.
 
 ## Accessible interactions
@@ -37,7 +37,7 @@ Use native controls and give keyboard focus a clearly visible indicator in
 addition to the subtle layer. Hover is not available on every device; do not
 make functionality depend on it. Pressed is temporary; selection persists and
 must be exposed through appropriate semantics such as `aria-pressed` for a
-toggle button. Communicate selection with more than color alone.
+toggle button. Communicate selection with more than colour alone.
 
 Disabled controls cannot be activated and should not receive interaction
 layers. Use native `disabled` where appropriate, and explain unavailable
@@ -86,7 +86,7 @@ take precedence over keyboard focus, and focus over hover.
 }
 ```
 
-Choose a focus indicator color with sufficient contrast against the surrounding
+Choose a focus indicator colour with sufficient contrast against the surrounding
 surface. Apply the dragged token only when an element is actually being dragged;
 support an equivalent keyboard interaction for any drag-only action.
 

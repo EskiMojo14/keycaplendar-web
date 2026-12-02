@@ -22,7 +22,7 @@ Each role has `large`, `medium`, and `small` sizes.
 | `body`     | Longer passages, explanations, and readable content                                         | Expressive display fonts at small sizes                |
 | `label`    | Concise component text, captions, navigation, timecodes; buttons commonly use `label-large` | Long paragraphs or shrinking labels to fit a rigid box |
 
-Material defines 15 baseline styles plus 15 emphasized equivalents. A product need
+Material defines 15 baseline styles plus 15 emphasised equivalents. A product need
 not use all of them. CSS visual roles do **not** determine HTML heading levels: choose
 `h1` through `h6` by document hierarchy, even when two headings share a type token.
 
@@ -43,7 +43,7 @@ not use all of them. CSS visual roles do **not** determine HTML heading levels: 
 The `font` shorthand supplies weight, size, line height, and family. It does **not**
 include tracking. Pair every font token with its matching `-letter-spacing` token
 wherever it is used, including inline styles and dynamically composed token names.
-Do not apply an arbitrary `font-weight: bold` on top of a token when an emphasized
+Do not apply an arbitrary `font-weight: bold` on top of a token when an emphasised
 style exists.
 
 ```tsx
@@ -59,16 +59,16 @@ const token = "emphasized-title-medium";
 </p>;
 ```
 
-Use baseline and emphasized styles together. Emphasis is for selection, unread
+Use baseline and emphasised styles together. Emphasis is for selection, unread
 content, key actions, or editorial hierarchy, not a blanket bold mode. Swap to the
-emphasized token of the **same role and size**. Components do not automatically
+emphasised token of the **same role and size**. Components do not automatically
 require emphasis just because they are interactive.
 
 ## Project mapping and units
 
 - `--md-sys-typescale-family-brand` uses Merriweather for display and headline.
 - `--md-sys-typescale-family-plain` uses Signika for title, body, and label.
-- These are intentional brand customizations; Material defaults to Roboto.
+- These are intentional brand customisations; Material defaults to Roboto.
 - Size and tracking are stored in `rem`; the conversion reference is **16px = 1rem**.
   For example, display large is `57 / 16 = 3.5625rem`, body medium is
   `14 / 16 = 0.875rem`, and a `0.5px` tracking value becomes `0.03125rem`.
@@ -78,7 +78,7 @@ require emphasis just because they are interactive.
   Comments retain the original values; these are references, not fixed layout constraints.
 - This project does not implement Material's automatic language-height contexts.
   Check the chosen fonts, ascenders/descenders, and translated scripts; adjust
-  line height and tracking coherently in both baseline and emphasized styles.
+  line height and tracking coherently in both baseline and emphasised styles.
 
 Preserve readable spacing and allow wrapping and content-driven heights. Test text
 resizing to 200% and reflow at 320 CSS pixels. Do not shrink the scale to hide overflow.
@@ -101,4 +101,4 @@ Use real links and buttons for interactions; a label type token is only presenta
 ### Sources
 
 - [Material 3: applying type, readability, colour, and web typesetting](https://m3.material.io/styles/typography/applying-type)
-- [Material 3: type scale, emphasis, customization, language height, and rem conversion](https://m3.material.io/styles/typography/type-scale-tokens)
+- [Material 3: type scale, emphasis, customisation, language height, and rem conversion](https://m3.material.io/styles/typography/type-scale-tokens)

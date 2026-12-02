@@ -18,10 +18,10 @@ scheme across most of the product, with deliberate exceptions for important mome
 This project defaults to expressive. Set `data-motion="standard"` on an ancestor
 to opt a subtree into standard, or `data-motion="expressive"` to switch it back.
 
-| Type    | Use                                          | Speeds              |
-| ------- | -------------------------------------------- | ------------------- |
-| Spatial | Position, size, rotation, or shape changes   | Fast, default, slow |
-| Effects | Opacity and color changes, without overshoot | Fast, default, slow |
+| Type    | Use                                           | Speeds              |
+| ------- | --------------------------------------------- | ------------------- |
+| Spatial | Position, size, rotation, or shape changes    | Fast, default, slow |
+| Effects | Opacity and colour changes, without overshoot | Fast, default, slow |
 
 Use **default** for most changes; fast suits small components such as buttons
 and switches, while slow suits larger changes. Consult component guidance when
@@ -59,7 +59,7 @@ appropriate alternative for each interaction: an abrupt jump can still be
 uncomfortable, so remove or replace nonessential spatial motion when needed.
 Effects are not automatically disabled; avoid flashing and consider whether a
 fade is appropriate. Easing/duration and ripple tokens are not automatically
-reduced, so consumers must handle their own reduced-motion behavior.
+reduced, so consumers must handle their own reduced-motion behaviour.
 
 Global router navigation uses an MD3 top-level fade-through with effects
 springs, rather than a slide or scale. The primary navigation rail or bottom bar
@@ -68,7 +68,7 @@ content transition entirely, including its delay. Individual links and
 navigations can opt out with the router's `viewTransition: false` option.
 
 Prefer `transform` and `opacity` for visual animation where appropriate. Avoid
-relying on a transition-end event alone: if a transition is removed or canceled,
+relying on a transition-end event alone: if a transition is removed or cancelled,
 the event may not fire.
 
 ## Easing and duration compatibility

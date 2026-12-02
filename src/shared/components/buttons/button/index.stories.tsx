@@ -171,7 +171,7 @@ export const Selection = meta.story({
     docs: {
       description: {
         story:
-          "Follows [MD3 toggle buttons](https://m3.material.io/components/buttons/specs): selection changes the colour roles and resting corners (12px for XS/S, 16px for M, 28px for L/XL). Selected text uses the matching emphasized typography and letter-spacing tokens: label-large for XS/S, title-medium for M, headline-small for L, and headline-large for XL. Pressed corners are separate (8px, 12px, 16px). Shape and typography (font and letter spacing) use the fast spatial spring, with a finite half-height starting radius for shape; colours use the fast effects spring. Reduced motion skips the shape and typography animations through the shared motion tokens. Omit selected for an ordinary action button. MD3 has no text-style toggle.",
+          "Follows [MD3 toggle buttons](https://m3.material.io/components/buttons/specs): selection changes the colour roles and resting corners (12px for XS/S, 16px for M, 28px for L/XL). Selected text uses the matching emphasised typography and letter-spacing tokens: label-large for XS/S, title-medium for M, headline-small for L, and headline-large for XL. Pressed corners are separate (8px, 12px, 16px). Shape and typography (font and letter spacing) use the fast spatial spring, with a finite half-height starting radius for shape; colours use the fast effects spring. Reduced motion skips the shape and typography animations through the shared motion tokens. Omit selected for an ordinary action button. MD3 has no text-style toggle.",
       },
     },
   },

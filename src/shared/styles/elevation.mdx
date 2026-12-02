@@ -8,7 +8,7 @@ import * as ElevationStories from "./elevation.stories";
 Material Design 3 has six elevation levels, from 0 to 5. Their distances are
 0, 1, 3, 6, 8 and 12dp: a level number is not itself a distance.
 Elevation describes the relationship between surfaces, not their CSS stacking
-order. It does not replace `z-index` or the surface-container color tokens.
+order. It does not replace `z-index` or the surface-container colour tokens.
 
 ## Shadow tokens
 
@@ -18,7 +18,7 @@ These shadow companions are distinct from MD3's numeric elevation tokens.
 Level 0 is `none`; the other levels combine a 30% key shadow with a 15%
 ambient shadow, both derived from `--md-sys-color-shadow`.
 
-The gallery keeps the surface color constant so only the shadow changes.
+The gallery keeps the surface colour constant so only the shadow changes.
 Use the theme and contrast toolbar controls to inspect different schemes.
 
 <Canvas of={ElevationStories.Levels} />
@@ -30,9 +30,9 @@ Use `--md-sys-elevation-filter-level0` through
 transparent, non-rectangular surface. These follow its silhouette instead of
 casting a rectangular box shadow.
 
-They approximate the corresponding box shadows using the same colors and
+They approximate the corresponding box shadows using the same colours and
 nominal offsets and blurs. `drop-shadow()` cannot add spread, has a different
-blur behavior, and chaining it also shadows the preceding shadow.
+blur behaviour, and chaining it also shadows the preceding shadow.
 
 <Canvas of={ElevationStories.Silhouettes} />
 
@@ -71,4 +71,4 @@ import the elevation stylesheet from application JavaScript.
 
 - [Material 3 elevation tokens](https://m3.material.io/styles/elevation/tokens)
 - [Material Web shadow geometry](https://github.com/material-components/material-web/blob/main/elevation/internal/_elevation.scss)
-- [Material Web shadow color token](https://github.com/material-components/material-web/blob/main/tokens/_md-comp-elevation.scss)
+- [Material Web shadow colour token](https://github.com/material-components/material-web/blob/main/tokens/_md-comp-elevation.scss)
