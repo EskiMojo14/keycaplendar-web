@@ -24,10 +24,11 @@ Keyboard focus adds an outline and value indicator; pressing also shows the
 value indicator. There is no circular state layer or hover expansion.
 
 Track segments stop 8px from each handle's centre (6px clear of the resting
-handle), regardless of size or interaction state. Stop markers are clipped
-out of these gaps, including when range handles meet. Continuous sliders keep
-an end marker; positive steps add interior markers. Disabled active and
-inactive tracks use on-surface at 38% and 12% opacity respectively.
+handle). Both ends of the handle's travel are inset 6px from the track's
+outer edges. Stop markers share that travel and are clipped out of the
+handle gaps; at maximum, the end marker sits on the handle. Discrete
+sliders show both end stops and interior steps. Disabled active and inactive
+tracks use on-surface at 38% and 12% opacity respectively.
 
 ## Usage
 
