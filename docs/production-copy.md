@@ -7,6 +7,9 @@ messages with dynamic values in the copy module too.
 
 Write production copy in British English, including spelling and
 locale-sensitive formatting. Use `en-GB` for dates, times, and numbers.
+Keep the tone warm and light-hearted where appropriate, rather than formally
+professional. Labels, validation, and consequential warnings should remain
+clear and direct.
 
 Routes use a `-copy.ts` or `-copy.tsx` module so TanStack Router does not treat
 it as a route. Shared components use a nearby `copy.ts` or `copy.tsx` module.

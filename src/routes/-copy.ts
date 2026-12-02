@@ -6,7 +6,7 @@ export const fallback = {
   errorMessage: "We couldn't load this page. Please try again.",
   retry: "Try again",
   notFoundTitle: "Page not found",
-  notFoundMessage: "The page you're looking for doesn't exist or has moved.",
+  notFoundMessage: "I could have sworn I'd left it here.",
   goHome: "Go home",
   loading: "Loading page",
 } as const;
@@ -40,7 +40,7 @@ export const navigation = {
 
 export const signIn = {
   title: "Sign in",
-  description: "Sign in or create an account to see your sets.",
+  description: "Keep track of your sets in one place. Sign in or create an account to get started.",
   error: "Sign-in failed. Please try again.",
   github: "Sign in with GitHub",
 } as const;
