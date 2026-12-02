@@ -16,6 +16,32 @@ test("clock dial selects a 24-hour time", async () => {
   expect(onValueChange).toHaveBeenLastCalledWith("16:45");
 });
 
+test("dragging between clock labels selects the destination once", async () => {
+  const onValueChange = vi.fn<(value: string) => void>();
+  await page.render(
+    <TimePicker open value="14:30" onOpenChange={() => {}} onValueChange={onValueChange} />,
+  );
+  const from = page.getByRole("button", { name: "Select hour 16" }).element();
+  const to = page.getByRole("button", { name: "Select hour 17" }).element();
+
+  await userEvent.pointer([
+    { target: from, keys: "[MouseLeft>]" },
+    { target: to, keys: "[/MouseLeft]" },
+  ]);
+  await userEvent.click(page.getByRole("button", { name: "OK" }));
+
+  expect(onValueChange).toHaveBeenLastCalledWith("17:30");
+});
+
+test("choosing an hour moves focus to the nearest minute", async () => {
+  await page.render(
+    <TimePicker open value="14:32" onOpenChange={() => {}} onValueChange={() => {}} />,
+  );
+  await userEvent.click(page.getByRole("button", { name: "Select hour 16" }));
+
+  await expect.element(page.getByRole("button", { name: "Select minute 30" })).toHaveFocus();
+});
+
 test("time input accepts 24-hour values", async () => {
   const onValueChange = vi.fn<(value: string) => void>();
 
@@ -33,6 +59,28 @@ test("time input accepts 24-hour values", async () => {
   await userEvent.click(page.getByRole("button", { name: "OK" }));
 
   expect(onValueChange).toHaveBeenLastCalledWith("08:05");
+});
+
+test("changing the period preserves an edited hour in text mode", async () => {
+  const onValueChange = vi.fn<(value: string) => void>();
+
+  await page.render(
+    <TimePicker
+      open
+      value="14:30"
+      hourCycle="h12"
+      onOpenChange={() => {}}
+      onValueChange={onValueChange}
+    />,
+  );
+  await userEvent.click(page.getByRole("button", { name: "Text input" }));
+  const hourField = page.getByRole("textbox", { name: "Hour" });
+  await userEvent.clear(hourField);
+  await userEvent.type(hourField, "08");
+  await userEvent.click(page.getByRole("button", { name: "pm" }));
+  await userEvent.click(page.getByRole("button", { name: "OK" }));
+
+  expect(onValueChange).toHaveBeenLastCalledWith("20:30");
 });
 
 test("time input only shows supporting text for an invalid value", async () => {

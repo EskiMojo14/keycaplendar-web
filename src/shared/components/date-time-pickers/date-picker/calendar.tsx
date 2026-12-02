@@ -1,13 +1,15 @@
 import {
+  addDays,
   addMonths,
   addYears,
+  differenceInCalendarDays,
   endOfMonth,
   getDaysInMonth,
   isSameDay,
   isSameMonth,
   startOfMonth,
 } from "date-fns";
-import { useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import BEMHelper from "react-bem-helper";
 
@@ -26,6 +28,7 @@ import {
   isDateUnavailable,
   formatMonthYear,
   formatYear,
+  clampDate,
   parseIsoDate,
   toIsoDate,
 } from "./lib";
@@ -52,10 +55,30 @@ function getToday() {
   return today;
 }
 
-// Kept at module scope so React only calls it when the year list mounts, not on every render.
-function centerSelectedYear(years: HTMLFieldSetElement | null) {
+function findNearestAvailableDate(date: Date, constraints: DateConstraints) {
+  const boundedDate = clampDate(date, constraints.bounds);
+  const { min, max } = constraints.bounds;
+  const maxDistance = Math.max(
+    differenceInCalendarDays(boundedDate, min),
+    differenceInCalendarDays(max, boundedDate),
+  );
+
+  for (let distance = 0; distance <= maxDistance; distance++) {
+    const before = addDays(boundedDate, -distance);
+    if (before >= min && !isDateUnavailable(before, constraints)) return before;
+
+    if (distance === 0) continue;
+
+    const after = addDays(boundedDate, distance);
+    if (after <= max && !isDateUnavailable(after, constraints)) return after;
+  }
+
+  return boundedDate;
+}
+
+function centerSelectedYear(years: HTMLFieldSetElement | null, variant: "modal" | "docked") {
   const selectedYear = years?.querySelector<HTMLElement>('[aria-pressed="true"]');
-  const scrollContainer = years?.parentElement;
+  const scrollContainer = variant === "modal" ? years : years?.parentElement;
   if (!years || !scrollContainer || !selectedYear) return;
 
   const scrollContainerRect = scrollContainer.getBoundingClientRect();
@@ -82,13 +105,22 @@ export function DateCalendar({
   );
   const parsedValue = parseIsoDate(value);
   const parsedInitialDate = parseIsoDate(initialDate);
-  const [activeDate, setActiveDate] = useState(
-    () => parsedValue ?? parsedInitialDate ?? getToday(),
+  const [activeDate, setActiveDate] = useState(() =>
+    findNearestAvailableDate(parsedValue ?? parsedInitialDate ?? getToday(), constraints),
   );
+  const [previousValue, setPreviousValue] = useState(value);
+  if (previousValue !== value) {
+    setPreviousValue(value);
+    if (parsedValue) setActiveDate(findNearestAvailableDate(parsedValue, constraints));
+  }
   const [view, setView] = useState<"days" | "months" | "years">("days");
   const dayRefs = useRef(new Map<IsoDate, HTMLButtonElement>());
   const monthsRef = useRef<HTMLFieldSetElement>(null);
   const calendarRef = useRef<HTMLElement>(null);
+  const setYearsRef = useCallback(
+    (years: HTMLFieldSetElement | null) => centerSelectedYear(years, variant),
+    [variant],
+  );
   const weekdays = useMemo(() => getWeekdayLabels(), []);
   const weeks = useMemo(() => getMonthWeeks(activeDate), [activeDate]);
   const firstYear = bounds.min.getFullYear();
@@ -101,7 +133,7 @@ export function DateCalendar({
     if (isDisabled(target)) return;
 
     const update = () => {
-      setActiveDate(target);
+      setActiveDate(findNearestAvailableDate(target, constraints));
       if (view !== "days") setView("days");
       requestAnimationFrame(() => dayRefs.current.get(toIsoDate(target))?.focus());
     };
@@ -135,29 +167,41 @@ export function DateCalendar({
   const previousMonth = () => {
     const target = addMonths(activeDate, -1);
     if (endOfMonth(target) < bounds.min) return;
-    transitionDatePickerElement(calendarRef.current, () => setActiveDate(target), "previous");
+    const availableDate = findNearestAvailableDate(target, constraints);
+    transitionDatePickerElement(
+      calendarRef.current,
+      () => setActiveDate(availableDate),
+      "previous",
+    );
   };
   const nextMonth = () => {
     const target = addMonths(activeDate, 1);
     if (startOfMonth(target) > bounds.max) return;
-    transitionDatePickerElement(calendarRef.current, () => setActiveDate(target), "next");
+    const availableDate = findNearestAvailableDate(target, constraints);
+    transitionDatePickerElement(calendarRef.current, () => setActiveDate(availableDate), "next");
   };
   const previousYear = () => {
     const target = addYears(activeDate, -1);
     if (endOfMonth(target) < bounds.min) return;
-    transitionDatePickerElement(calendarRef.current, () => setActiveDate(target), "previous");
+    const availableDate = findNearestAvailableDate(target, constraints);
+    transitionDatePickerElement(
+      calendarRef.current,
+      () => setActiveDate(availableDate),
+      "previous",
+    );
   };
   const nextYear = () => {
     const target = addYears(activeDate, 1);
     if (startOfMonth(target) > bounds.max) return;
-    transitionDatePickerElement(calendarRef.current, () => setActiveDate(target), "next");
+    const availableDate = findNearestAvailableDate(target, constraints);
+    transitionDatePickerElement(calendarRef.current, () => setActiveDate(availableDate), "next");
   };
   const chooseMonth = (month: number) => {
     const monthStart = new Date(activeDate.getFullYear(), month, 1);
     if (endOfMonth(monthStart) < bounds.min || monthStart > bounds.max) return;
     const day = Math.min(activeDate.getDate(), getDaysInMonth(monthStart));
     const target = new Date(activeDate.getFullYear(), month, day);
-    const boundedTarget = isDisabled(target) ? monthStart : target;
+    const boundedTarget = findNearestAvailableDate(target, constraints);
     transitionDatePickerElement(calendarRef.current, () => {
       setActiveDate(boundedTarget);
       setView("days");
@@ -169,7 +213,7 @@ export function DateCalendar({
     const day = Math.min(activeDate.getDate(), getDaysInMonth(monthStart));
     const target = new Date(year, activeDate.getMonth(), day);
     target.setHours(0, 0, 0, 0);
-    const boundedTarget = isDisabled(target) ? new Date(year, activeDate.getMonth(), 1) : target;
+    const boundedTarget = findNearestAvailableDate(target, constraints);
 
     // The modal's combined period button asks for a year, then a month.
     if (variant === "modal") {
@@ -402,7 +446,6 @@ export function DateCalendar({
                             ],
                           })}
                           key={isoDate}
-                          aria-selected={selected}
                         >
                           <PickerButton
                             {...bem({ element: "day" })}
@@ -411,9 +454,10 @@ export function DateCalendar({
                               else dayRefs.current.delete(isoDate);
                             }}
                             type="button"
-                            tabIndex={isSameDay(date, activeDate) ? 0 : -1}
+                            tabIndex={isSameDay(date, activeDate) && !disabled ? 0 : -1}
                             aria-label={formatFullDate(date)}
                             aria-current={isToday ? "date" : undefined}
+                            aria-pressed={selected}
                             disabled={disabled}
                             onFocus={() => setActiveDate(date)}
                             onClick={() => selectDate(date, isoDate)}
@@ -430,7 +474,7 @@ export function DateCalendar({
             </table>
           </div>
         ) : (
-          <fieldset {...bem({ element: "years" })} ref={centerSelectedYear}>
+          <fieldset {...bem({ element: "years" })} ref={setYearsRef}>
             <legend {...bem({ element: "visually-hidden" })}>{copy.chooseYear}</legend>
             {yearOptions.map((year) => {
               const selected = activeDate.getFullYear() === year;

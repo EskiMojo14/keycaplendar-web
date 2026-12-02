@@ -1,14 +1,34 @@
+import { addMonths, addYears } from "date-fns";
 import { useState } from "react";
 import { expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
-import { DockedDatePicker, ModalDatePicker, ResponsiveDatePicker } from "./index";
+import {
+  DateCalendar,
+  DateRangePicker,
+  DockedDatePicker,
+  ModalDatePicker,
+  ResponsiveDatePicker,
+  type DateRangeValue,
+} from "./index";
 import type { IsoDate } from "./lib";
+import { formatFullDate, formatMonthYear, toIsoDate } from "./lib";
 
 function DockedDateHarness() {
   const [value, setValue] = useState<IsoDate | null>("2026-12-02");
 
   return <DockedDatePicker label="Departure date" value={value} onValueChange={setValue} />;
+}
+
+function ExternalDateHarness() {
+  const [value, setValue] = useState<IsoDate | null>("2026-12-02");
+
+  return (
+    <>
+      <button onClick={() => setValue("2028-05-04")}>Set date to May 2028</button>
+      <DockedDatePicker label="Departure date" value={value} onValueChange={setValue} />
+    </>
+  );
 }
 
 test("docked date picker opens, selects a day, and closes", async () => {
@@ -17,10 +37,34 @@ test("docked date picker opens, selects a day, and closes", async () => {
 
   await userEvent.click(page.getByRole("button", { name: "Choose date" }));
   await expect.element(page.getByRole("table", { name: "December 2026" })).toBeVisible();
+  await expect
+    .element(page.getByRole("button", { name: "Wednesday, 2 December 2026" }))
+    .toHaveAttribute("aria-pressed", "true");
   await userEvent.click(page.getByRole("button", { name: "Thursday, 3 December 2026" }));
 
   await expect.element(dateField).toHaveValue("03/12/2026");
   await expect.element(dateField).toHaveAttribute("aria-expanded", "false");
+});
+
+test("docked calendar follows a new controlled value without resetting while browsing", async () => {
+  await page.render(<ExternalDateHarness />);
+  await userEvent.click(page.getByRole("button", { name: "Choose date" }));
+  await expect.element(page.getByRole("table", { name: "December 2026" })).toBeVisible();
+  await userEvent.click(page.getByRole("button", { name: "Set date to May 2028" }));
+  await userEvent.click(page.getByRole("button", { name: "Choose date" }));
+
+  await expect.element(page.getByRole("table", { name: "May 2028" })).toBeVisible();
+});
+
+test("Escape closes the docked calendar without reopening it on focus restore", async () => {
+  await page.render(<DockedDateHarness />);
+  const dateField = page.getByRole("textbox", { name: "Departure date" });
+
+  await userEvent.click(page.getByRole("button", { name: "Choose date" }));
+  await userEvent.keyboard("{Escape}");
+
+  await expect.element(dateField).toHaveAttribute("aria-expanded", "false");
+  await expect.element(dateField).toHaveFocus();
 });
 
 test("modal date input rejects invalid dates and commits en-GB dates", async () => {
@@ -94,4 +138,186 @@ test("year selection scrolls the selected year into view", async () => {
   expect(selectedRect.top).toBeGreaterThanOrEqual(contentRect.top);
   expect(selectedRect.bottom).toBeLessThanOrEqual(contentRect.bottom);
   expect(toolbarRect.bottom).toBeLessThanOrEqual(contentRect.top);
+});
+
+test("modal year selection scrolls the selected year inside its own list", async () => {
+  await page.render(
+    <ModalDatePicker open value="2026-12-02" onOpenChange={() => {}} onValueChange={() => {}} />,
+  );
+  await userEvent.click(page.getByRole("button", { name: "Choose month and year" }));
+  const yearsGroup = page.getByRole("group", { name: "Choose year" });
+  await expect.element(yearsGroup).toBeVisible();
+  const years = yearsGroup.element();
+  const selectedYear = page.getByRole("button", { name: "2026" }).element();
+  const yearsRect = years.getBoundingClientRect();
+  const selectedRect = selectedYear.getBoundingClientRect();
+
+  expect(years.scrollTop).toBeGreaterThan(0);
+  expect(selectedRect.top).toBeGreaterThanOrEqual(yearsRect.top);
+  expect(selectedRect.bottom).toBeLessThanOrEqual(yearsRect.bottom);
+});
+
+test("calendar keeps the roving tab stop on an enabled date", async () => {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const minDate = addMonths(today, 0);
+  minDate.setDate(today.getDate() + 8);
+  const min = toIsoDate(minDate);
+
+  await page.render(<DateCalendar value={null} min={min} onValueChange={() => {}} />);
+
+  await expect
+    .element(page.getByRole("button", { name: formatFullDate(minDate) }))
+    .toHaveAttribute("tabindex", "0");
+});
+
+test("calendar finds an enabled tab stop beyond a fully unavailable month", async () => {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const minDate = new Date(today.getFullYear(), today.getMonth(), 1);
+  const nextMonth = addMonths(minDate, 1);
+  const disabledMonth = toIsoDate(minDate).slice(0, 7);
+
+  await page.render(
+    <DateCalendar
+      value={null}
+      min={toIsoDate(minDate)}
+      isDateDisabled={(date) => date.startsWith(disabledMonth)}
+      onValueChange={() => {}}
+    />,
+  );
+
+  await expect
+    .element(page.getByRole("button", { name: formatFullDate(nextMonth) }))
+    .toHaveAttribute("tabindex", "0");
+});
+
+test("modal confirmation rejects an unavailable calendar date", async () => {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const currentDate = toIsoDate(today);
+  const onValueChange = vi.fn<(value: IsoDate) => void>();
+
+  await page.render(
+    <ModalDatePicker
+      open
+      value={null}
+      isDateDisabled={(date) => date === currentDate}
+      onOpenChange={() => {}}
+      onValueChange={onValueChange}
+    />,
+  );
+  await userEvent.click(page.getByRole("button", { name: "OK" }));
+
+  await expect.element(page.getByRole("alert")).toHaveTextContent("This date is unavailable.");
+  expect(onValueChange).not.toHaveBeenCalled();
+});
+
+test("date dialog keeps confirmation actions reachable on short viewports", async () => {
+  const onValueChange = vi.fn<(value: IsoDate) => void>();
+  await page.viewport(320, 400);
+  await page.render(
+    <ModalDatePicker
+      open
+      value="2026-12-02"
+      onOpenChange={() => {}}
+      onValueChange={onValueChange}
+    />,
+  );
+  const dialog = page.getByRole("dialog", { name: "Date" }).element();
+  const okButton = page.getByRole("button", { name: "OK" }).element();
+  okButton.scrollIntoView({ block: "end" });
+
+  expect(dialog.scrollTop).toBeGreaterThan(0);
+  await userEvent.click(page.getByRole("button", { name: "OK" }));
+  expect(onValueChange).toHaveBeenLastCalledWith("2026-12-02");
+});
+
+test("range calendar starts within bounds when the entire interval is in the past", async () => {
+  await page.viewport(1280, 800);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const minDate = addYears(today, -2);
+  minDate.setDate(1);
+  const maxDate = addMonths(minDate, 11);
+  maxDate.setDate(new Date(maxDate.getFullYear(), maxDate.getMonth() + 1, 0).getDate());
+  const value: DateRangeValue = { start: null, end: null };
+
+  await page.render(
+    <DateRangePicker
+      open
+      value={value}
+      min={toIsoDate(minDate)}
+      max={toIsoDate(maxDate)}
+      onOpenChange={() => {}}
+      onValueChange={() => {}}
+    />,
+  );
+
+  await expect
+    .element(page.getByRole("table", { name: formatMonthYear(minDate) }))
+    .toBeInTheDocument();
+});
+
+test("range calendar starts within bounds when the interval is more than a year ahead", async () => {
+  await page.viewport(1280, 800);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const minDate = addYears(today, 2);
+  minDate.setDate(1);
+  const maxDate = addMonths(minDate, 11);
+  maxDate.setDate(new Date(maxDate.getFullYear(), maxDate.getMonth() + 1, 0).getDate());
+  const value: DateRangeValue = { start: null, end: null };
+
+  await page.render(
+    <DateRangePicker
+      open
+      value={value}
+      min={toIsoDate(minDate)}
+      max={toIsoDate(maxDate)}
+      onOpenChange={() => {}}
+      onValueChange={() => {}}
+    />,
+  );
+
+  await expect
+    .element(page.getByRole("table", { name: formatMonthYear(minDate) }))
+    .toBeInTheDocument();
+});
+
+test("range save preserves validation errors for populated invalid dates", async () => {
+  await page.viewport(1280, 800);
+  const onValueChange = vi.fn<(value: DateRangeValue) => void>();
+
+  await page.render(
+    <DateRangePicker
+      open
+      value={{ start: "2026-12-02", end: "2026-12-03" }}
+      onOpenChange={() => {}}
+      onValueChange={onValueChange}
+    />,
+  );
+  const startDate = page.getByRole("textbox", { name: "Start date" });
+  await userEvent.clear(startDate);
+  await userEvent.type(startDate, "31/02/2026");
+  await userEvent.click(page.getByRole("button", { name: "Save" }));
+
+  await expect.element(page.getByText("Enter a valid date in DD/MM/YYYY format.")).toBeVisible();
+  expect(onValueChange).not.toHaveBeenCalled();
+});
+
+test("range start is exposed as selected before an end date is chosen", async () => {
+  await page.viewport(1280, 800);
+  await page.render(
+    <DateRangePicker
+      open
+      value={{ start: "2026-12-02", end: null }}
+      onOpenChange={() => {}}
+      onValueChange={() => {}}
+    />,
+  );
+
+  await expect
+    .element(page.getByRole("button", { name: "Wednesday, 2 December 2026" }))
+    .toHaveAttribute("aria-pressed", "true");
 });

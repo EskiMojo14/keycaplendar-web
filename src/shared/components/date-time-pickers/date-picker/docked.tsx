@@ -104,8 +104,8 @@ export function DockedDatePicker({
       if (event.key !== "Escape" || !isPopoverOpen(popover)) return;
       event.preventDefault();
       event.stopPropagation();
-      popover.hidePopover();
       inputRef.current?.focus();
+      popover.hidePopover();
     };
     const listeners = new AbortController();
     const { signal } = listeners;
@@ -217,8 +217,8 @@ export function DockedDatePicker({
         onBlur={commitInput}
         onKeyDown={(event) => {
           if (event.key === "Escape") {
-            popoverRef.current?.hidePopover();
             inputRef.current?.focus();
+            popoverRef.current?.hidePopover();
           } else if (event.key === "Enter") {
             event.preventDefault();
             commitInput();

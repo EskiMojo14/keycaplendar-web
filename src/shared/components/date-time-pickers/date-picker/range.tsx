@@ -50,6 +50,14 @@ function getToday() {
   return today;
 }
 
+function getCalendarAnchor(today: Date, bounds: DateConstraints["bounds"]) {
+  if (isBefore(today, bounds.min)) return bounds.min;
+  if (!isAfter(today, bounds.max)) return today;
+
+  const lastYearStart = addMonths(bounds.max, -11);
+  return isAfter(lastYearStart, bounds.min) ? lastYearStart : bounds.min;
+}
+
 export function DateRangePicker({ open, ...props }: DateRangePickerProps) {
   return (
     <Dialog
@@ -98,7 +106,7 @@ function DateRangePickerContent({
   );
   const startDate = parseIsoDate(draft.start);
   const endDate = parseIsoDate(draft.end);
-  const activeDate = startDate ?? today;
+  const activeDate = startDate ?? getCalendarAnchor(today, bounds);
   const firstMonth = startOfMonth(activeDate);
   const months = Array.from({ length: 12 }, (_, index) => addMonths(firstMonth, index));
   const weekdays = useMemo(() => getWeekdayLabels(), []);
@@ -158,10 +166,7 @@ function DateRangePickerContent({
   };
   const save = () => {
     const nextRange = updateFromInputs();
-    if (!nextRange?.start || !nextRange.end) {
-      setError(copy.rangeRequired);
-      return;
-    }
+    if (!nextRange) return;
 
     onValueChange(nextRange);
     onOpenChange(false);
@@ -265,13 +270,13 @@ function DateRangePickerContent({
                               ],
                             })}
                             key={isoDate}
-                            aria-selected={Boolean(inRange)}
                           >
                             <PickerButton
                               {...bem({ element: "day" })}
                               type="button"
                               aria-label={formatFullDate(date)}
                               aria-current={isSameDay(date, today) ? "date" : undefined}
+                              aria-pressed={selectedStart || selectedEnd}
                               disabled={disabled}
                               onClick={() => chooseDate(date)}
                             >
