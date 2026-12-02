@@ -170,31 +170,6 @@ const config = defineConfig({
   resolve: {
     tsconfigPaths: true,
   },
-  optimizeDeps: {
-    include: [
-      "@supabase/ssr",
-      "@supabase/supabase-js",
-      "@internationalized/date",
-      "react-aria/Collection",
-      "react-aria/CollectionBuilder",
-      "react-aria/FocusScope",
-      "react-aria/I18nProvider",
-      "react-aria/ListKeyboardDelegate",
-      "react-aria/mergeProps",
-      "react-aria/useButton",
-      "react-aria/useCalendar",
-      "react-aria/useCollator",
-      "react-aria/useComboBox",
-      "react-aria/useFilter",
-      "react-aria/useFocusVisible",
-      "react-aria/useListBox",
-      "react-aria/useOverlay",
-      "react-stately/Item",
-      "react-stately/useCalendarState",
-      "react-stately/useComboBoxState",
-      "react-stately/useListState",
-    ],
-  },
   plugins: lazyPlugins(() => [
     devtools({ consolePiping: { enabled: !process.env.E2E } }),
     ...materialSymbols({
