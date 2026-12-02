@@ -8,7 +8,7 @@ import {
   RouterProvider,
 } from "@tanstack/react-router";
 import { use, useState } from "react";
-import { fn } from "storybook/test";
+import { expect, fn } from "storybook/test";
 
 import { Button } from "#/shared/components/buttons/button";
 import { MdSymbol } from "#/shared/components/symbol";
@@ -199,13 +199,24 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "Primary and secondary MD3 tabs adapted from EskiMojo14/eskimojo. Tabs/TabList/Tab/TabPanels/TabPanel switch local content with automatic keyboard activation; TabNav with ExternalLinkTab or InternalLinkTab navigates using native links. Primary indicators follow content width; secondary indicators span the tab. Supports controlled or uncontrolled values, disabled items, horizontal/vertical orientation, RTL, scrollable overflow, and optional content-width tabs from 905px. TabPanels uses progressive element-scoped view transitions: full panel slides below 905px panel width, short directional slides with crossfades above it. Connect TabNav.panelId to a routed TabPanels.id for the same directional motion through the router's native transitions. Uses shared ripple, density, typography with tracking, and spring tokens. Unsupported browsers and reduced motion switch panels immediately. Unrelated route changes retain the global fade-through.",
+          "Primary and secondary MD3 tabs adapted from EskiMojo14/eskimojo. Arrow keys move focus; Enter, Space or click selects a local tab. TabNav with ExternalLinkTab or InternalLinkTab navigates using native links. Primary indicators follow content width; secondary indicators span the tab. Supports controlled or uncontrolled values, disabled items, horizontal/vertical orientation, RTL, scrollable overflow, and optional content-width tabs from 905px. TabPanels uses progressive element-scoped view transitions: full panel slides below 905px panel width, short directional slides with crossfades above it. Connect TabNav.panelId to a routed TabPanels.id for the same directional motion through the router's native transitions. Uses shared ripple, density, typography with tracking, and spring tokens. Unsupported browsers and reduced motion switch panels immediately. Unrelated route changes retain the global fade-through.",
       },
     },
   },
 });
 
-export const Primary = meta.story({});
+export const Primary = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    const calendar = canvas.getByRole("tab", { name: "Calendar" });
+    const live = canvas.getByRole("tab", { name: "Live" });
+    await userEvent.click(calendar);
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(live).toHaveFocus();
+    await expect(calendar).toHaveAttribute("aria-selected", "true");
+    await userEvent.keyboard("{Enter}");
+    await expect(canvas.getByRole("tabpanel", { name: "Live" })).toBeVisible();
+  },
+});
 
 export const Secondary = meta.story({
   args: { variant: "secondary", icons: false },
