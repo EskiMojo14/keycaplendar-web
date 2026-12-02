@@ -204,7 +204,6 @@ patchedDependencies:
   '@material/material-color-utilities@0.4.0': 579e9f0956d2095faaf50863957af118e451940072533d4c577ea0c136d4e7f9
   '@netlify/edge-functions-dev@2.0.11': 2270908d5cf6176a3bf1670881f9ff23daea7706b15b19b56b0a5de0a8598134
   '@tanstack/router-core@1.171.39': 35701c495811db779396cd98cb709b3c0d3723050b280ea25bd36ae2e59edbf4
-  modern-web-guidance@1.0.3: edda2d6b4c6b11765f83fe5b30896020524a3c1867bee32bcd93333bc61b8444
   postcss-extend-rule@4.0.0: 148ad14460f2414d6d6a65142cf7527140db870a78901a18ce10cab29dba3d61
 
 importers:
@@ -361,7 +360,7 @@ importers:
         version: 1.33.0
       modern-web-guidance:
         specifier: ^1.0.3
-        version: 1.0.3(patch_hash=edda2d6b4c6b11765f83fe5b30896020524a3c1867bee32bcd93333bc61b8444)
+        version: 1.0.3
       node:
         specifier: runtime:26.14.0
         version: runtime:26.14.0
@@ -11018,7 +11017,7 @@ snapshots:
     dependencies:
       minipass: 7.1.3
 
-  modern-web-guidance@1.0.3(patch_hash=edda2d6b4c6b11765f83fe5b30896020524a3c1867bee32bcd93333bc61b8444): {}
+  modern-web-guidance@1.0.3: {}
 
   module-definition@6.0.2:
     dependencies:
