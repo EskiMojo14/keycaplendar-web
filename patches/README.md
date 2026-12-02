@@ -1,5 +1,10 @@
 # Dependency patches
 
+- [Modern Web Guidance 1.0.3](modern-web-guidance@1.0.3.patch):
+  Use `pnpx` for the package's documented CLI commands when pnpm is available.
+  Regenerate after upgrading the package so the runner guidance stays aligned
+  with upstream.
+
 - [Netlify Edge Functions Dev 2.0.11](@netlify__edge-functions-dev@2.0.11.patch):
   Replace the obsolete Deno `--allow-scripts` flag with
   `--node-modules-dir=manual`, matching

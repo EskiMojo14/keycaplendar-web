@@ -8,7 +8,7 @@ patchedDependencies:
   "@material/material-color-utilities@0.4.0": patches/@material__material-color-utilities@0.4.0.patch
   "@netlify/edge-functions-dev@2.0.11": patches/@netlify__edge-functions-dev@2.0.11.patch
   "@tanstack/router-core@1.171.39": patches/@tanstack__router-core@1.171.39.patch
-  modern-web-guidance: patches/modern-web-guidance.patch
+  modern-web-guidance@1.0.3: patches/modern-web-guidance@1.0.3.patch
   postcss-extend-rule@4.0.0: patches/postcss-extend-rule@4.0.0.patch
 catalog:
   vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
