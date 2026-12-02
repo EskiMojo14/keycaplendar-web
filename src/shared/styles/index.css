@@ -19,6 +19,7 @@
 @import "#/shared/components/buttons/button-group/index.css";
 @import "#/shared/components/buttons/split-button/index.css";
 @import "#/shared/components/text-field/index.css";
+@import "#/shared/components/file-input/index.css";
 @import "#/shared/components/text-field/autocomplete-field/index.css";
 @import "#/shared/components/chip/index.css";
 @import "#/shared/components/avatar/index.css";

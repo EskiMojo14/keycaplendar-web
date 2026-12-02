@@ -20,8 +20,8 @@ Set `data-density` on the root or a container to apply an existing preset:
 
 The density stylesheet resolves `--md-density-px` at each density boundary,
 so nested presets override the surrounding density. Component styles add this
-offset to their size-specific heights. Lists also adjust vertical padding so
-their content can fit the denser row. Horizontal padding, widths, gaps,
+offset to their size-specific heights. Lists and file inputs also adjust vertical
+padding so their content can fit the denser container. Horizontal padding, widths, gaps,
 typography, and icons are unchanged. The `large` preset preserves the project's
 existing roomier option.
 
