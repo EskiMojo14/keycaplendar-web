@@ -22,6 +22,7 @@ const meta = preview.meta({
     icon: { control: false },
     isDisabled: { control: "boolean" },
     maxValue: { control: "number" },
+    minValueIcon: { control: false },
     minValue: { control: "number" },
     onValueChange: { control: false },
     onValueChangeFinished: { control: false },
@@ -143,6 +144,33 @@ export const WithInsetIcon = meta.story({
     step: undefined,
     size: "m",
     icon: <MdSymbol>volume_up</MdSymbol>,
+  },
+});
+
+export const InsetIconOnInactiveTrack = meta.story({
+  name: "Inset Icon on Inactive Track",
+  args: {
+    "aria-label": "Volume",
+    defaultValue: 0.05,
+    minValue: 0,
+    maxValue: 1,
+    step: undefined,
+    size: "m",
+    icon: <MdSymbol>volume_up</MdSymbol>,
+  },
+});
+
+export const MinValueIcon = meta.story({
+  name: "Minimum Value Icon",
+  args: {
+    "aria-label": "Volume",
+    defaultValue: 0,
+    minValue: 0,
+    maxValue: 1,
+    step: undefined,
+    size: "m",
+    icon: <MdSymbol>volume_up</MdSymbol>,
+    minValueIcon: <MdSymbol>volume_off</MdSymbol>,
   },
 });
 
