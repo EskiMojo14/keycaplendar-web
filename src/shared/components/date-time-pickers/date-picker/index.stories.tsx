@@ -80,7 +80,7 @@ export const ModalMonthYearSelection = ModalCalendar.extend({
     await waitFor(() => expect(canvas.getByRole("button", { name: "December" })).toHaveFocus());
 
     await userEvent.click(canvas.getByRole("button", { name: "March" }));
-    await expect(canvas.getByRole("table", { name: "March 2027" })).toBeVisible();
+    await waitFor(() => expect(canvas.getByRole("table", { name: "March 2027" })).toBeVisible());
     await waitFor(() =>
       expect(canvas.getByRole("button", { name: "Tuesday, 2 March 2027" })).toHaveFocus(),
     );
