@@ -46,6 +46,31 @@ test("docked date picker opens, selects a day, and closes", async () => {
   await expect.element(dateField).toHaveAttribute("aria-expanded", "false");
 });
 
+test("clicking the docked date field opens the calendar only after release", async () => {
+  await page.render(<DockedDateHarness />);
+  const dateField = page.getByRole("textbox", { name: "Departure date" });
+  const calendar = page.getByRole("dialog", { name: "Calendar" });
+
+  await userEvent.pointer({ target: dateField.element(), keys: "[MouseLeft>]" });
+  await expect.element(dateField).toHaveFocus();
+  await expect.element(calendar).not.toBeInTheDocument();
+
+  await userEvent.pointer("[/MouseLeft]");
+  await expect.element(calendar).toBeVisible();
+  await expect.element(dateField).toHaveFocus();
+
+  await userEvent.keyboard("{Escape}");
+  await expect.element(calendar).not.toBeInTheDocument();
+  await expect.element(dateField).toHaveFocus();
+
+  await userEvent.tab();
+  await expect.element(page.getByRole("button", { name: "Choose date" })).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(calendar).toBeVisible();
+  await userEvent.tab();
+  await expect.element(page.getByRole("button", { name: "Previous month" })).toHaveFocus();
+});
+
 test("docked calendar follows a new controlled value without resetting while browsing", async () => {
   await page.render(<ExternalDateHarness />);
   await userEvent.click(page.getByRole("button", { name: "Choose date" }));
