@@ -1,20 +1,17 @@
+import { createCalendar, endOfMonth, parseDate } from "@internationalized/date";
+import type { CalendarDate, DateValue } from "@internationalized/date";
 import { defaultRangeExtractor, useVirtualizer } from "@tanstack/react-virtual";
-import { addMonths, differenceInCalendarMonths, isSameDay, startOfMonth } from "date-fns";
-import { memo, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { differenceInCalendarMonths, startOfMonth } from "date-fns";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { I18nProvider } from "react-aria/I18nProvider";
+import { useCalendar, useCalendarGrid } from "react-aria/useCalendar";
 import BEMHelper from "react-bem-helper";
+import { useCalendarState } from "react-stately/useCalendarState";
+import type { CalendarState } from "react-stately/useCalendarState";
 
-import { PickerButton } from "#/shared/components/date-time-pickers/picker-button";
-
+import { CalendarDay } from "./calendar-day";
 import * as copy from "./copy";
-import {
-  clampDate,
-  formatFullDate,
-  formatMonthYear,
-  getMonthWeeks,
-  getWeekdayLabels,
-  isDateUnavailable,
-  toIsoDate,
-} from "./lib";
+import { clampDate, formatMonthYear, getWeekdayLabels, pickerLocale, toIsoDate } from "./lib";
 import type { DateConstraints, WeekdayLabel } from "./lib";
 
 const bem = BEMHelper("date-range-picker");
@@ -29,20 +26,61 @@ interface DateRangeCalendarProps {
 }
 
 export function DateRangeCalendar(props: DateRangeCalendarProps) {
+  return (
+    <I18nProvider locale={pickerLocale}>
+      <DateRangeCalendarContent {...props} />
+    </I18nProvider>
+  );
+}
+
+function DateRangeCalendarContent({
+  startDate,
+  endDate,
+  today,
+  constraints,
+  onChooseDate,
+}: DateRangeCalendarProps) {
   "use no memo";
 
-  const { startDate, today, constraints } = props;
-  const { min, max } = constraints.bounds;
-  const firstMonth = useMemo(() => startOfMonth(min), [min]);
+  const { bounds, isDateDisabled } = constraints;
+  const { min, max } = bounds;
+  const firstMonth = useMemo(() => parseDate(toIsoDate(startOfMonth(min))), [min]);
   const monthCount = Math.max(0, differenceInCalendarMonths(max, min) + 1);
-  const [initialIndex] = useState(() => {
-    const anchor = clampDate(startDate ?? today, constraints.bounds);
-
-    return differenceInCalendarMonths(anchor, min);
-  });
+  const [anchor] = useState(() => clampDate(startDate ?? today, bounds));
+  const initialIndex = differenceInCalendarMonths(anchor, min);
   const scrollRef = useRef<HTMLElement>(null);
-  const [focusedMonth, setFocusedMonth] = useState<number | null>(null);
   const weekdays = useMemo(getWeekdayLabels, []);
+  const start = startDate && toIsoDate(startDate);
+  const end = endDate && toIsoDate(endDate);
+  const todayIso = toIsoDate(today);
+  const availability = useCallback(
+    (date: DateValue) => isDateDisabled?.(date.toString()) ?? false,
+    [isDateDisabled],
+  );
+  const calendarOptions = {
+    "aria-label": copy.calendar,
+    locale: pickerLocale,
+    createCalendar,
+    firstDayOfWeek: "mon" as const,
+    minValue: parseDate(toIsoDate(min)),
+    maxValue: parseDate(toIsoDate(max)),
+    isDateUnavailable: availability,
+  };
+  // Keep the Material start-then-end draft policy independent of day activation.
+  const calendarState = useCalendarState<CalendarDate>({
+    ...calendarOptions,
+    defaultFocusedValue: parseDate(toIsoDate(anchor)),
+    value: null,
+    onChange: (date) => onChooseDate(date.toDate(calendarState.timeZone)),
+  });
+  const state = {
+    ...calendarState,
+    // The virtual list, not the keyboard focus month, determines which months are visible.
+    isCellDisabled: (date: CalendarDate) => calendarState.isInvalid(date),
+  };
+  useCalendar(calendarOptions, state);
+  const focusedMonth =
+    (state.focusedDate.year - firstMonth.year) * 12 + state.focusedDate.month - firstMonth.month;
   // oxlint-disable-next-line react/incompatible-library -- Keep the mutable virtualizer inside this non-memoized component.
   const virtualizer = useVirtualizer<HTMLElement, HTMLElement>({
     count: monthCount,
@@ -51,7 +89,7 @@ export function DateRangeCalendar(props: DateRangeCalendarProps) {
     initialOffset: initialIndex * estimatedMonthHeight,
     rangeExtractor: (range) => {
       const indexes = defaultRangeExtractor(range);
-      if (focusedMonth === null || indexes.includes(focusedMonth)) return indexes;
+      if (indexes.includes(focusedMonth)) return indexes;
 
       // Scrolling must not unmount the date that currently owns keyboard focus.
       return [...indexes, focusedMonth].toSorted((a, b) => a - b);
@@ -76,46 +114,32 @@ export function DateRangeCalendar(props: DateRangeCalendarProps) {
     return () => observer.disconnect();
   }, [initialIndex, virtualizer]);
 
-  const months = virtualizer.getVirtualItems();
-  const visibleRange = virtualizer.range;
-
   return (
-    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Track focus leaving the scrollable calendar.
     <section
       {...bem({ element: "months" })}
       ref={scrollRef}
       aria-label={copy.calendar}
       // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Let keyboard users scroll without focusing a date.
       tabIndex={0}
-      onFocus={(event) => {
-        if (event.target === event.currentTarget) setFocusedMonth(null);
-      }}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setFocusedMonth(null);
-      }}
     >
       <div {...bem({ element: "month-list" })} style={{ blockSize: virtualizer.getTotalSize() }}>
-        {months.map(({ key, index, start }) => {
-          const tabbable =
-            visibleRange !== null &&
-            index >= visibleRange.startIndex &&
-            index <= visibleRange.endIndex;
-
+        {virtualizer.getVirtualItems().map(({ key, index, start: blockStart }) => {
+          const month = firstMonth.add({ months: index });
           return (
             <section
               {...bem({ element: "month" })}
               key={key}
               data-index={index}
               ref={virtualizer.measureElement}
-              style={{ insetBlockStart: start }}
-              onFocus={() => setFocusedMonth(index)}
+              style={{ insetBlockStart: blockStart }}
             >
               <RangeMonth
-                {...props}
-                firstMonth={firstMonth}
-                monthIndex={index}
+                month={month}
+                state={state}
                 weekdays={weekdays}
-                tabbable={tabbable}
+                start={start}
+                end={end}
+                today={todayIso}
               />
             </section>
           );
@@ -125,80 +149,75 @@ export function DateRangeCalendar(props: DateRangeCalendarProps) {
   );
 }
 
-interface RangeMonthProps extends DateRangeCalendarProps {
-  firstMonth: Date;
-  monthIndex: number;
+interface RangeMonthProps {
+  month: CalendarDate;
+  state: CalendarState;
   weekdays: Array<WeekdayLabel>;
-  tabbable: boolean;
+  start: string | null;
+  end: string | null;
+  today: string;
 }
 
-const RangeMonth = memo(function RangeMonth({
-  firstMonth,
-  monthIndex,
-  weekdays,
-  tabbable,
-  startDate,
-  endDate,
-  today,
-  constraints,
-  onChooseDate,
-}: RangeMonthProps) {
-  const month = addMonths(firstMonth, monthIndex);
-  const monthLabel = formatMonthYear(month);
-  const weeks = getMonthWeeks(month);
+function RangeMonth({ month, state, weekdays, start, end, today }: RangeMonthProps) {
+  const monthLabel = formatMonthYear(month.toDate(state.timeZone));
+  const { gridProps } = useCalendarGrid({ startDate: month, endDate: endOfMonth(month) }, state);
 
   return (
     <>
       <h2 {...bem({ element: "month-title" })}>{monthLabel}</h2>
-      <table {...bem({ element: "table" })} aria-label={monthLabel}>
+      <table
+        {...gridProps}
+        {...bem({ element: "table" })}
+        aria-label={monthLabel}
+        aria-multiselectable="true"
+      >
         <thead>
           <tr {...bem({ element: "weekdays" })}>
             {weekdays.map(({ narrow, long }) => (
-              <th {...bem({ element: "weekday" })} key={long} scope="col" aria-label={long}>
+              <th
+                {...bem({ element: "weekday" })}
+                key={long}
+                scope="col"
+                aria-label={long}
+                title={long}
+              >
                 {narrow}
               </th>
             ))}
           </tr>
         </thead>
         <tbody>
-          {weeks.map((week) => (
-            <tr {...bem({ element: "week" })} key={toIsoDate(week[0] ?? month)}>
-              {week.map((date) => {
-                const isoDate = toIsoDate(date);
-                if (date.getMonth() !== month.getMonth()) {
-                  return <td {...bem({ element: "cell" })} key={isoDate} />;
+          {Array.from({ length: 6 }, (_, weekIndex) => (
+            <tr {...bem({ element: "week" })} key={weekIndex}>
+              {state.getDatesInWeek(weekIndex, month).map((date, index) => {
+                if (!date || date.month !== month.month) {
+                  return <td {...bem({ element: "cell" })} key={index} />;
                 }
 
-                const selectedStart = startDate ? isSameDay(date, startDate) : false;
-                const selectedEnd = endDate ? isSameDay(date, endDate) : false;
-                const inRange = startDate && endDate && date >= startDate && date <= endDate;
-                const disabled = isDateUnavailable(date, constraints);
+                const isoDate = date.toString();
+                const selectedStart = isoDate === start;
+                const selectedEnd = isoDate === end;
+                const inRange = start && end && isoDate >= start && isoDate <= end;
 
                 return (
-                  <td
-                    {...bem({
-                      element: "cell",
-                      modifiers: [
-                        ...(inRange ? ["in-range"] : []),
-                        ...(selectedStart ? ["range-start"] : []),
-                        ...(selectedEnd ? ["range-end"] : []),
-                      ],
-                    })}
+                  <CalendarDay
                     key={isoDate}
-                  >
-                    <PickerButton
-                      {...bem({ element: "day" })}
-                      type="button"
-                      tabIndex={tabbable ? undefined : -1}
-                      aria-label={formatFullDate(date)}
-                      aria-current={isSameDay(date, today) ? "date" : undefined}
-                      aria-pressed={selectedStart || selectedEnd}
-                      disabled={disabled}
-                      onClick={() => onChooseDate(date)}
-                    >
-                      {date.getDate()}
-                    </PickerButton>
-                  </td>
+                    date={date}
+                    state={state}
+                    today={isoDate === today}
+                    selected={selectedStart || selectedEnd}
+                    cellClassName={
+                      bem({
+                        element: "cell",
+                        modifiers: [
+                          ...(inRange ? ["in-range"] : []),
+                          ...(selectedStart ? ["range-start"] : []),
+                          ...(selectedEnd ? ["range-end"] : []),
+                        ],
+                      }).className
+                    }
+                    dayClassName={bem({ element: "day" }).className}
+                  />
                 );
               })}
             </tr>
@@ -207,4 +226,4 @@ const RangeMonth = memo(function RangeMonth({
       </table>
     </>
   );
-});
+}

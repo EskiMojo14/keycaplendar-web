@@ -44,7 +44,7 @@ const meta = preview.meta({
 export const Responsive = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Choose date" }));
-    const calendar = canvas.getByRole("table", { name: "December 2026" });
+    const calendar = canvas.getByRole("grid", { name: "December 2026" });
     await waitFor(() => expect(calendar).toBeVisible());
   },
 });

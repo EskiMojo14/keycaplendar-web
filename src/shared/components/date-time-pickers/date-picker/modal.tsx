@@ -171,6 +171,10 @@ function ModalDatePickerContent({
               const nextDate = parseIsoDate(nextValue);
               if (nextDate) updateDate(nextDate);
             }}
+            onConfirm={(nextValue) => {
+              onValueChange(nextValue);
+              onOpenChange(false);
+            }}
             initialDate={value ?? undefined}
             min={min}
             max={max}

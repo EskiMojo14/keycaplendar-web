@@ -63,8 +63,21 @@ const meta = preview.meta({
 
 export const ModalCalendar = meta.story({
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("table", { name: "December 2026" })).toBeInTheDocument();
+    await expect(canvas.getByRole("grid", { name: "December 2026" })).toBeInTheDocument();
     await expect(canvas.getByRole("button", { name: "Switch to text input" })).toBeInTheDocument();
+  },
+});
+
+export const ModalKeyboardSelection = ModalCalendar.extend({
+  play: async ({ args, canvas, userEvent }) => {
+    const date = await canvas.findByRole("button", { name: /Wednesday, 2 December 2026/ });
+    date.focus();
+    await userEvent.keyboard("{ArrowRight}{Enter}");
+    await expect(args.onValueChange).toHaveBeenCalledTimes(1);
+    await expect(args.onValueChange).toHaveBeenCalledWith("2026-12-03");
+    await waitFor(() =>
+      expect(canvas.queryByRole("dialog", { name: "Departure date" })).not.toBeInTheDocument(),
+    );
   },
 });
 
@@ -91,7 +104,7 @@ export const ModalMonthYearSelection = ModalCalendar.extend({
     await waitFor(() => expect(canvas.getByRole("button", { name: "December" })).toHaveFocus());
 
     await userEvent.click(canvas.getByRole("button", { name: "March" }));
-    await waitFor(() => expect(canvas.getByRole("table", { name: "March 2027" })).toBeVisible());
+    await waitFor(() => expect(canvas.getByRole("grid", { name: "March 2027" })).toBeVisible());
     await waitFor(() =>
       expect(canvas.getByRole("button", { name: "Tuesday, 2 March 2027" })).toHaveFocus(),
     );

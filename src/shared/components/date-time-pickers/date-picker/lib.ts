@@ -1,8 +1,5 @@
 import {
   addDays,
-  addMonths,
-  addYears,
-  endOfWeek,
   format,
   isAfter,
   isBefore,
@@ -10,8 +7,6 @@ import {
   max as latest,
   min as earliest,
   parse,
-  startOfDay,
-  startOfMonth,
   startOfWeek,
   type Day,
 } from "date-fns";
@@ -26,7 +21,7 @@ const referenceDate = new Date(2000, 0, 1);
 export const pickerLocale = copy.enGbLocale;
 export const defaultMinDate: IsoDate = "1900-01-01";
 export const defaultMaxDate: IsoDate = "2100-12-31";
-export const weekStartsOn: Day = 1;
+const weekStartsOn: Day = 1;
 
 export function parseIsoDate(value: IsoDate | null | undefined) {
   if (!value) return null;
@@ -59,24 +54,6 @@ export function clampDate(date: Date, bounds: DateBounds) {
 
 export function isOutOfBounds(date: Date, bounds: DateBounds) {
   return isBefore(date, bounds.min) || isAfter(date, bounds.max);
-}
-
-/** Six full weeks, so every month occupies the same height. */
-export function getMonthWeeks(month: Date) {
-  const firstShown = startOfWeek(startOfMonth(month), { weekStartsOn });
-  const weeks: Array<Array<Date>> = [];
-
-  for (let week = 0; week < 6; week++) {
-    const days: Array<Date> = [];
-
-    for (let day = 0; day < 7; day++) {
-      days.push(addDays(firstShown, week * 7 + day));
-    }
-
-    weeks.push(days);
-  }
-
-  return weeks;
 }
 
 export interface WeekdayLabel {
@@ -197,37 +174,4 @@ export function parseInputDate(text: string, constraints: DateConstraints): Date
   }
 
   return { status: "valid", date };
-}
-
-export interface DateNavigation {
-  key: string;
-  shiftKey: boolean;
-  rtl: boolean;
-}
-
-/** Follows the APG date picker dialog grid keyboard model. */
-export function getNavigationTarget(date: Date, navigation: DateNavigation) {
-  const { key, shiftKey, rtl } = navigation;
-  const forward = rtl ? -1 : 1;
-
-  switch (key) {
-    case "ArrowLeft":
-      return addDays(date, -forward);
-    case "ArrowRight":
-      return addDays(date, forward);
-    case "ArrowUp":
-      return addDays(date, -7);
-    case "ArrowDown":
-      return addDays(date, 7);
-    case "Home":
-      return startOfWeek(date, { weekStartsOn });
-    case "End":
-      return startOfDay(endOfWeek(date, { weekStartsOn }));
-    case "PageUp":
-      return shiftKey ? addYears(date, -1) : addMonths(date, -1);
-    case "PageDown":
-      return shiftKey ? addYears(date, 1) : addMonths(date, 1);
-    default:
-      return null;
-  }
 }
