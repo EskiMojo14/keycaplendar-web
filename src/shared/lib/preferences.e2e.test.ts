@@ -38,6 +38,24 @@ async function callPreference(
 const test = createTest({});
 const signedInTest = test.extend(authenticationFixtures);
 
+test("the Preferences button waits for client hydration", async ({ page }) => {
+  const scripts = Promise.withResolvers<void>();
+  await page.route("**/*", async (route) => {
+    if (route.request().resourceType() === "script") await scripts.promise;
+    await route.continue();
+  });
+
+  const preferences = page.getByRole("button", { name: "Preferences" });
+  try {
+    await page.goto("/", { waitUntil: "commit" });
+    await expect(preferences).toBeDisabled();
+  } finally {
+    scripts.resolve();
+  }
+  await preferences.click();
+  await expect(page.getByRole("dialog", { name: "Preferences" })).toBeVisible();
+});
+
 test("guests use validated cookies and defaults for each preference", async ({ page, context }) => {
   await page.goto("/");
   expect(await callPreference(page, "getThemePreference")).toBe("system");
