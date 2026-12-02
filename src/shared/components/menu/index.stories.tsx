@@ -1,4 +1,4 @@
-import { fn } from "storybook/test";
+import { expect, fn } from "storybook/test";
 
 import { Button } from "#/shared/components/buttons/button";
 import { IconButton } from "#/shared/components/buttons/icon-button";
@@ -57,7 +57,7 @@ const meta = preview.meta({
   },
 });
 
-export const Default = meta.story({
+const base = meta.story({
   args: {
     children: actions,
     trigger: (props: MenuTriggerProps) => (
@@ -65,6 +65,22 @@ export const Default = meta.story({
         Actions
       </Button>
     ),
+  },
+});
+
+export const Default = base.extend({
+  play: async ({ canvas, userEvent }) => {
+    const trigger = canvas.getByRole("button", { name: "Actions" });
+    await userEvent.click(trigger);
+    await expect(canvas.getByRole("menuitem", { name: "Copy" })).toHaveFocus();
+    await userEvent.keyboard("{ArrowDown}{ArrowDown}");
+    const paste = canvas.getByRole("menuitem", { name: "Paste" });
+    await expect(paste).toHaveFocus();
+    await expect(paste).toHaveAttribute("aria-disabled", "true");
+    await userEvent.keyboard("{Enter}");
+    await expect(paste).toHaveFocus();
+    await userEvent.keyboard("{Escape}");
+    await expect(trigger).toHaveFocus();
   },
 });
 
@@ -106,7 +122,7 @@ export const TrailingIcons = IconButtonTrigger.extend({
   },
 });
 
-export const WithoutIcons = Default.extend({
+export const WithoutIcons = base.extend({
   args: {
     children: (
       <>
@@ -119,7 +135,7 @@ export const WithoutIcons = Default.extend({
   },
 });
 
-export const MixedIcons = Default.extend({
+export const MixedIcons = base.extend({
   args: {
     children: (
       <>
@@ -136,7 +152,7 @@ export const MixedIcons = Default.extend({
   },
 });
 
-export const WithGroups = Default.extend({
+export const WithGroups = base.extend({
   args: {
     children: (
       <>
@@ -163,7 +179,7 @@ export const WithGroups = Default.extend({
 });
 export const VibrantGroups = WithGroups.extend({ args: { color: "vibrant" } });
 
-export const MixedIconGroups = Default.extend({
+export const MixedIconGroups = base.extend({
   args: {
     children: (
       <>
@@ -185,7 +201,7 @@ export const MixedIconGroups = Default.extend({
   },
 });
 
-export const ViewportEdges = Default.extend({
+export const ViewportEdges = base.extend({
   parameters: { layout: "fullscreen" },
   render: (args) => (
     <div
@@ -202,7 +218,7 @@ export const ViewportEdges = Default.extend({
   ),
 });
 
-export const WithLinks = Default.extend({
+export const WithLinks = base.extend({
   args: {
     children: (
       <>
