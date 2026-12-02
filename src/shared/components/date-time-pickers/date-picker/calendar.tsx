@@ -1,3 +1,5 @@
+import { createCalendar, parseDate } from "@internationalized/date";
+import type { CalendarDate, DateValue } from "@internationalized/date";
 import {
   addDays,
   addMonths,
@@ -13,19 +15,20 @@ import {
   startOfYear,
 } from "date-fns";
 import { useCallback, useMemo, useRef, useState } from "react";
-import type { KeyboardEvent } from "react";
+import { I18nProvider } from "react-aria/I18nProvider";
+import { useCalendar, useCalendarGrid } from "react-aria/useCalendar";
 import BEMHelper from "react-bem-helper";
+import { useCalendarState } from "react-stately/useCalendarState";
 
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { PickerButton } from "#/shared/components/date-time-pickers/picker-button";
 import { MdSymbol } from "#/shared/components/symbol";
+import { withTooltip } from "#/shared/components/tooltip";
 
+import { CalendarDay } from "./calendar-day";
 import * as copy from "./copy";
 import {
-  formatFullDate,
   getDateBounds,
-  getNavigationTarget,
-  getMonthWeeks,
   getWeekdayLabels,
   getMonthNames,
   isDateUnavailable,
@@ -33,16 +36,19 @@ import {
   formatYear,
   clampDate,
   parseIsoDate,
+  pickerLocale,
   toIsoDate,
 } from "./lib";
 import type { DateConstraints, IsoDate } from "./lib";
 import { transitionDatePickerElement } from "./transition";
 
 const bem = BEMHelper("date-picker-calendar");
+const PeriodButton = withTooltip(PickerButton);
 
 export interface DateCalendarProps {
   value: IsoDate | null;
   onValueChange: (value: IsoDate) => void;
+  onConfirm?: (value: IsoDate) => void;
   initialDate?: IsoDate;
   min?: IsoDate;
   max?: IsoDate;
@@ -138,9 +144,18 @@ function centerSelectedYear(years: HTMLFieldSetElement | null, variant: "modal" 
     selectedTop - (scrollContainer.clientHeight - selectedRect.height) / 2;
 }
 
-export function DateCalendar({
+export function DateCalendar(props: DateCalendarProps) {
+  return (
+    <I18nProvider locale={pickerLocale}>
+      <DateCalendarContent {...props} />
+    </I18nProvider>
+  );
+}
+
+function DateCalendarContent({
   value,
   onValueChange,
+  onConfirm,
   initialDate,
   min,
   max,
@@ -169,7 +184,7 @@ export function DateCalendar({
     if (nextActiveDate) setActiveDate(nextActiveDate);
   }
   const [view, setView] = useState<"days" | "months" | "years">("days");
-  const dayRefs = useRef(new Map<IsoDate, HTMLButtonElement>());
+  const gridRef = useRef<HTMLTableElement>(null);
   const monthsRef = useRef<HTMLFieldSetElement>(null);
   const calendarRef = useRef<HTMLElement>(null);
   const setYearsRef = useCallback(
@@ -177,52 +192,70 @@ export function DateCalendar({
     [variant],
   );
   const weekdays = useMemo(() => getWeekdayLabels(), []);
-  const weeks = useMemo(() => getMonthWeeks(activeDate), [activeDate]);
   const firstYear = bounds.min.getFullYear();
   const lastYear = bounds.max.getFullYear();
   const today = getToday();
   const monthNames = useMemo(() => getMonthNames(), []);
 
-  const isDisabled = (date: Date) => isDateUnavailable(date, constraints);
-  const moveFocus = (target: Date, direction: -1 | 1) => {
-    const availableDate = findAvailableDateInDirection(target, direction, constraints);
-    if (!availableDate) return false;
-
-    const update = () => {
-      setActiveDate(availableDate);
-      if (view !== "days") setView("days");
-      requestAnimationFrame(() => dayRefs.current.get(toIsoDate(availableDate))?.focus());
-    };
-
-    if (!isSameMonth(availableDate, activeDate)) {
-      const transitionDirection = availableDate < activeDate ? "previous" : "next";
-      transitionDatePickerElement(calendarRef.current, update, transitionDirection);
+  const updateActiveDate = (date: Date) => {
+    if (isSameDay(date, activeDate)) return;
+    if (isSameMonth(date, activeDate)) {
+      setActiveDate(date);
     } else {
-      update();
+      const direction = date < activeDate ? "previous" : "next";
+      transitionDatePickerElement(calendarRef.current, () => setActiveDate(date), direction);
     }
-
-    return true;
   };
-  const handleDayKeyDown = (event: KeyboardEvent<HTMLButtonElement>, date: Date) => {
-    if (event.key === "Escape" && view !== "days") {
-      event.preventDefault();
-      setView("days");
-      dayRefs.current.get(toIsoDate(date))?.focus();
-      return;
-    }
-
-    const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
-    const target = getNavigationTarget(date, {
-      key: event.key,
-      shiftKey: event.shiftKey,
-      rtl,
+  const availability = useCallback(
+    (date: DateValue) => isDateDisabled?.(date.toString()) ?? false,
+    [isDateDisabled],
+  );
+  const firstDay = startOfMonth(activeDate);
+  const lastDay = lastDayOfMonth(activeDate);
+  const focusMonthEdge = (direction: 1 | -1) => {
+    const monthBounds = {
+      min: firstDay > bounds.min ? firstDay : bounds.min,
+      max: lastDay < bounds.max ? lastDay : bounds.max,
+    };
+    const edge = direction === 1 ? monthBounds.min : monthBounds.max;
+    const date = findAvailableDateInDirection(edge, direction, {
+      ...constraints,
+      bounds: monthBounds,
     });
-
-    if (!target) return;
-    const direction = event.key === "Home" ? 1 : event.key === "End" ? -1 : target < date ? -1 : 1;
-    if (!moveFocus(target, direction)) return;
-    event.preventDefault();
+    if (date) setActiveDate(date);
   };
+  const calendarOptions = {
+    "aria-label": copy.calendar,
+    locale: pickerLocale,
+    createCalendar,
+    firstDayOfWeek: "mon" as const,
+    minValue: parseDate(toIsoDate(bounds.min)),
+    maxValue: parseDate(toIsoDate(bounds.max)),
+    value: parsedValue && parseDate(toIsoDate(parsedValue)),
+    focusedValue: parseDate(toIsoDate(activeDate)),
+    isDateUnavailable: availability,
+  };
+  const calendarState = useCalendarState({
+    ...calendarOptions,
+    onChange: (date) => onValueChange(date.toString()),
+    onFocusChange: (date) => {
+      const target = date.toDate(calendarState.timeZone);
+      if (isSameDay(target, activeDate)) return;
+      const direction = target < activeDate ? -1 : 1;
+      const availableDate = findAvailableDateInDirection(target, direction, constraints);
+      if (availableDate) updateActiveDate(availableDate);
+    },
+  });
+  const state = {
+    ...calendarState,
+    // The Material grid keeps its adjacent-month dates actionable.
+    isCellDisabled: (date: CalendarDate) => calendarState.isInvalid(date),
+    focusSectionStart: () => focusMonthEdge(1),
+    focusSectionEnd: () => focusMonthEdge(-1),
+  };
+  const { calendarProps } = useCalendar(calendarOptions, state);
+  const { gridProps } = useCalendarGrid(calendarOptions, state);
+  const todayIso = toIsoDate(today);
   const movePeriod = (period: CalendarPeriod, step: -1 | 1) => {
     const target = period === "month" ? addMonths(activeDate, step) : addYears(activeDate, step);
     const availableDate = findAvailablePeriodDate(target, period, step, constraints);
@@ -240,7 +273,9 @@ export function DateCalendar({
     transitionDatePickerElement(calendarRef.current, () => {
       setActiveDate(boundedTarget);
       setView("days");
-      requestAnimationFrame(() => dayRefs.current.get(toIsoDate(boundedTarget))?.focus());
+      requestAnimationFrame(() =>
+        gridRef.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus(),
+      );
     });
   };
   const chooseYear = (year: number) => {
@@ -265,22 +300,10 @@ export function DateCalendar({
     transitionDatePickerElement(calendarRef.current, () => {
       setActiveDate(boundedTarget);
       setView("days");
-      requestAnimationFrame(() => dayRefs.current.get(toIsoDate(boundedTarget))?.focus());
+      requestAnimationFrame(() =>
+        gridRef.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus(),
+      );
     });
-  };
-  const selectDate = (date: Date, isoDate: IsoDate) => {
-    const update = () => {
-      setActiveDate(date);
-      onValueChange(isoDate);
-    };
-
-    if (!isSameMonth(date, activeDate)) {
-      const direction = date < activeDate ? "previous" : "next";
-      transitionDatePickerElement(calendarRef.current, update, direction);
-      return;
-    }
-
-    update();
   };
   const yearOptions: Array<number> = [];
 
@@ -290,11 +313,11 @@ export function DateCalendar({
 
   return (
     <section
+      {...calendarProps}
       {...bem({
         modifiers: [variant],
         extra: className,
       })}
-      aria-label={copy.calendar}
     >
       <header {...bem({ element: "header" })}>
         {variant === "docked" ? (
@@ -304,15 +327,17 @@ export function DateCalendar({
                 color="standard"
                 size="small"
                 icon={<MdSymbol size={24}>chevron_left</MdSymbol>}
-                tooltip={copy.previousMonth}
-                tooltipAsLabel
+                aria-label={copy.previousMonth}
+                tooltip={copy.previousMonthHint}
                 disabled={endOfMonth(addMonths(activeDate, -1)) < bounds.min}
                 onClick={() => movePeriod("month", -1)}
               />
-              <PickerButton
+              <PeriodButton
                 {...bem({ element: "period-button" })}
                 type="button"
                 aria-label={copy.chooseMonth}
+                aria-keyshortcuts={copy.monthShortcut}
+                tooltip={copy.shortcutHint(copy.chooseMonth, copy.monthShortcut)}
                 aria-expanded={view === "months"}
                 onClick={() =>
                   transitionDatePickerElement(calendarRef.current, () =>
@@ -324,13 +349,13 @@ export function DateCalendar({
                 <MdSymbol size={18} aria-hidden="true">
                   expand_more
                 </MdSymbol>
-              </PickerButton>
+              </PeriodButton>
               <IconButton
                 color="standard"
                 size="small"
                 icon={<MdSymbol size={24}>chevron_right</MdSymbol>}
-                tooltip={copy.nextMonth}
-                tooltipAsLabel
+                aria-label={copy.nextMonth}
+                tooltip={copy.nextMonthHint}
                 disabled={startOfMonth(addMonths(activeDate, 1)) > bounds.max}
                 onClick={() => movePeriod("month", 1)}
               />
@@ -340,15 +365,17 @@ export function DateCalendar({
                 color="standard"
                 size="small"
                 icon={<MdSymbol size={24}>chevron_left</MdSymbol>}
-                tooltip={copy.previousYear}
-                tooltipAsLabel
+                aria-label={copy.previousYear}
+                tooltip={copy.previousYearHint}
                 disabled={activeDate.getFullYear() <= firstYear}
                 onClick={() => movePeriod("year", -1)}
               />
-              <PickerButton
+              <PeriodButton
                 {...bem({ element: "period-button" })}
                 type="button"
                 aria-label={copy.chooseYear}
+                aria-keyshortcuts={copy.yearShortcut}
+                tooltip={copy.shortcutHint(copy.chooseYear, copy.yearShortcut)}
                 aria-expanded={view === "years"}
                 onClick={() =>
                   transitionDatePickerElement(calendarRef.current, () =>
@@ -360,13 +387,13 @@ export function DateCalendar({
                 <MdSymbol size={18} aria-hidden="true">
                   expand_more
                 </MdSymbol>
-              </PickerButton>
+              </PeriodButton>
               <IconButton
                 color="standard"
                 size="small"
                 icon={<MdSymbol size={24}>chevron_right</MdSymbol>}
-                tooltip={copy.nextYear}
-                tooltipAsLabel
+                aria-label={copy.nextYear}
+                tooltip={copy.nextYearHint}
                 disabled={activeDate.getFullYear() >= lastYear}
                 onClick={() => movePeriod("year", 1)}
               />
@@ -375,10 +402,12 @@ export function DateCalendar({
         ) : (
           <>
             <div {...bem({ element: "period" })}>
-              <PickerButton
+              <PeriodButton
                 {...bem({ element: "period-button" })}
                 type="button"
                 aria-label={copy.chooseMonthAndYear}
+                aria-keyshortcuts={copy.monthAndYearShortcuts}
+                tooltip={copy.shortcutHint(copy.chooseMonthAndYear, copy.monthAndYearShortcuts)}
                 aria-expanded={view !== "days"}
                 onClick={() =>
                   transitionDatePickerElement(calendarRef.current, () =>
@@ -390,15 +419,15 @@ export function DateCalendar({
                 <MdSymbol size={18} aria-hidden="true">
                   expand_more
                 </MdSymbol>
-              </PickerButton>
+              </PeriodButton>
             </div>
             <div {...bem({ element: "navigation" })}>
               <IconButton
                 color="standard"
                 size="small"
                 icon={<MdSymbol size={24}>chevron_left</MdSymbol>}
-                tooltip={copy.previousMonth}
-                tooltipAsLabel
+                aria-label={copy.previousMonth}
+                tooltip={copy.previousMonthHint}
                 disabled={endOfMonth(addMonths(activeDate, -1)) < bounds.min}
                 onClick={() => movePeriod("month", -1)}
               />
@@ -406,8 +435,8 @@ export function DateCalendar({
                 color="standard"
                 size="small"
                 icon={<MdSymbol size={24}>chevron_right</MdSymbol>}
-                tooltip={copy.nextMonth}
-                tooltipAsLabel
+                aria-label={copy.nextMonth}
+                tooltip={copy.nextMonthHint}
                 disabled={startOfMonth(addMonths(activeDate, 1)) > bounds.max}
                 onClick={() => movePeriod("month", 1)}
               />
@@ -448,7 +477,38 @@ export function DateCalendar({
           </fieldset>
         ) : view === "days" ? (
           <div {...bem({ element: "grid" })}>
-            <table {...bem({ element: "table" })} aria-label={formatMonthYear(activeDate)}>
+            <table
+              {...gridProps}
+              {...bem({ element: "table" })}
+              aria-label={formatMonthYear(activeDate)}
+              ref={gridRef}
+              onKeyDownCapture={(event) => {
+                if (onConfirm && event.key === "Enter" && !event.repeat) {
+                  if (isDateUnavailable(activeDate, constraints)) return;
+                  event.preventDefault();
+                  event.stopPropagation();
+                  onConfirm(toIsoDate(activeDate));
+                  return;
+                }
+
+                const shortcut =
+                  event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey
+                    ? event.key.toLowerCase()
+                    : "";
+                if (shortcut === "m" || shortcut === "y") {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  transitionDatePickerElement(calendarRef.current, () => {
+                    setView(shortcut === "m" ? "months" : "years");
+                    requestAnimationFrame(() =>
+                      calendarRef.current
+                        ?.querySelector<HTMLElement>('[aria-pressed="true"]')
+                        ?.focus(),
+                    );
+                  });
+                }
+              }}
+            >
               <thead>
                 <tr {...bem({ element: "weekdays" })}>
                   {weekdays.map(({ narrow, long }, index) => (
@@ -457,6 +517,7 @@ export function DateCalendar({
                       key={`${long}-${index}`}
                       scope="col"
                       aria-label={long}
+                      title={long}
                     >
                       {narrow}
                     </th>
@@ -464,48 +525,37 @@ export function DateCalendar({
                 </tr>
               </thead>
               <tbody>
-                {weeks.map((week, weekIndex) => (
-                  <tr
-                    {...bem({ element: "week" })}
-                    key={`${toIsoDate(week[0] ?? activeDate)}-${weekIndex}`}
-                  >
-                    {week.map((date) => {
-                      const isoDate = toIsoDate(date);
-                      const outsideMonth = !isSameMonth(date, activeDate);
-                      const selected = parsedValue ? isSameDay(date, parsedValue) : false;
-                      const isToday = isSameDay(date, today);
-                      const disabled = isDisabled(date);
+                {Array.from({ length: 6 }, (_, weekIndex) => (
+                  <tr {...bem({ element: "week" })} key={weekIndex}>
+                    {state.getDatesInWeek(weekIndex).map((date, index) => {
+                      if (!date) return <td {...bem({ element: "cell" })} key={index} />;
+
+                      const isoDate = date.toString();
+                      const outsideMonth = date.month !== state.focusedDate.month;
+                      const selected = state.isSelected(date);
+                      const isToday = isoDate === todayIso;
+                      const disabled = state.isCellDisabled(date) || state.isCellUnavailable(date);
                       return (
-                        <td
-                          {...bem({
-                            element: "cell",
-                            modifiers: [
-                              ...(outsideMonth ? ["outside-month"] : []),
-                              ...(selected ? ["selected"] : []),
-                              ...(isToday ? ["today"] : []),
-                              ...(disabled ? ["disabled"] : []),
-                            ],
-                          })}
+                        <CalendarDay
                           key={isoDate}
-                        >
-                          <PickerButton
-                            {...bem({ element: "day" })}
-                            ref={(element) => {
-                              if (element) dayRefs.current.set(isoDate, element);
-                              else dayRefs.current.delete(isoDate);
-                            }}
-                            type="button"
-                            tabIndex={isSameDay(date, activeDate) && !disabled ? 0 : -1}
-                            aria-label={formatFullDate(date)}
-                            aria-current={isToday ? "date" : undefined}
-                            aria-pressed={selected}
-                            disabled={disabled}
-                            onClick={() => selectDate(date, isoDate)}
-                            onKeyDown={(event) => handleDayKeyDown(event, date)}
-                          >
-                            {date.getDate()}
-                          </PickerButton>
-                        </td>
+                          date={date}
+                          state={state}
+                          today={isToday}
+                          selected={selected}
+                          skipUnavailable
+                          cellClassName={
+                            bem({
+                              element: "cell",
+                              modifiers: [
+                                ...(outsideMonth ? ["outside-month"] : []),
+                                ...(selected ? ["selected"] : []),
+                                ...(isToday ? ["today"] : []),
+                                ...(disabled ? ["disabled"] : []),
+                              ],
+                            }).className
+                          }
+                          dayClassName={bem({ element: "day" }).className}
+                        />
                       );
                     })}
                   </tr>

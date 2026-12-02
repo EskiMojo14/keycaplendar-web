@@ -225,7 +225,9 @@ function DateRangePickerContent({
           <div {...bem({ element: "title" })}>
             {mode === "input" ? copy.rangeInputTitle : copy.rangeTitle}
           </div>
-          <div {...bem({ element: "headline" })}>{headline}</div>
+          <div {...bem({ element: "headline" })} aria-live="polite" aria-atomic="true">
+            {headline}
+          </div>
         </div>
         <IconButton
           {...bem({ element: "toggle" })}

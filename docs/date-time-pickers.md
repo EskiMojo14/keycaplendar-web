@@ -8,9 +8,9 @@ en-GB formatting. Their values remain timezone-independent strings:
 - Date ranges use `{ start, end }`, with each endpoint a `YYYY-MM-DD` value or
   `null` while the range is incomplete.
 
-The components parse calendar dates as local calendar values. They do not
-convert dates through UTC, so selecting a date does not shift it when the
-browser's timezone changes.
+The date grids use React Aria and React Stately with timezone-independent
+`CalendarDate` values. At the picker boundary they keep the existing ISO
+strings and en-GB input formatting.
 
 ## Date picker variants
 
@@ -61,16 +61,23 @@ function DepartureDate() {
 
 `min` and `max` are inclusive ISO dates. `isDateDisabled` receives an ISO date
 and returns `true` when the date cannot be selected. They apply to both calendar
-selection and typed input. Modal and range pickers keep edits as drafts until
-the user confirms; the docked picker commits immediately when a day is chosen.
+selection and typed input. Pointer selection updates the modal and range drafts;
+the docked picker commits immediately when a day is chosen. On the single-date
+grid, Enter saves and closes. In the modal, Space changes the draft without
+closing it. The range grid uses Enter or Space to choose either endpoint and
+the Save button to confirm the range.
 Clearing an existing docked date reports a required-value error rather than
 leaving the field blank while retaining its previous value.
 Month and year arrows keep navigation in the requested period when it contains
 a selectable date. If it does not, they skip ahead or back to the next
 selectable date in that direction without changing the selection.
-Day-key navigation skips unavailable dates in the direction of travel. If an
-updated bound or disabled-date predicate invalidates the active day, the
-calendar moves its keyboard tab stop to the nearest available date.
+The [Material calendar keyboard model](https://m3.material.io/components/date-pickers/accessibility)
+uses arrows to move between dates, Page Up/Down to move a month, and
+Shift+Page Up/Down to move a year. Home and End go to the ends of the month.
+In single-date grids, Shift+M and Shift+Y open the month and year choices.
+Single-date keyboard navigation skips unavailable dates and moves its tab stop
+to the nearest available date if the bounds or availability change. In the
+scrolling range grid, unavailable dates can receive focus but cannot be chosen.
 
 Typed dates use the fixed `dd/mm/yyyy` en-GB order. The calendar starts weeks on
 Monday. The modal supports a calendar view and a text-entry view; the range
@@ -79,8 +86,8 @@ at the selected start month or the closest allowed month to today. Scroll up
 for earlier months and down for later months, within `min` and `max` (1900 to
 2100 by default). You can also tab to the calendar and scroll with the keyboard,
 or switch to text input to jump to a distant date. Selecting a day doesn't
-reset the scroll position. The calendar uses TanStack Virtual to render only
-nearby months and keep the focused date mounted while scrolling. The month
+reset the scroll position. TanStack Virtual renders only nearby months and keeps the month
+containing the grid's keyboard focus mounted while scrolling. The month
 list stays height-constrained during the mode morph, even when the dialog's
 own size caps are temporarily lifted.
 The headline shows both years for a range that crosses a year boundary.
@@ -106,9 +113,10 @@ The docked surface is a manual popover that closes on outside pointer presses,
 outside focus, and Escape. Clicking the field keeps it open rather than
 light-dismissing and replaying the reveal, and the calendar button toggles it.
 
-The mode switches, calendar arrows, and clock hour/minute selectors use
-[tooltips](tooltips.md) as their accessible labels. In the docked picker,
-Escape dismisses an open hint before closing the calendar.
+The mode switches and clock hour/minute selectors use
+[tooltips](tooltips.md) as their accessible labels. Calendar arrows and period
+buttons have named controls with tooltips describing their grid shortcuts.
+In the docked picker, Escape dismisses an open hint before closing the calendar.
 
 ## Time picker variants
 

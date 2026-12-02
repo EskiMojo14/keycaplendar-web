@@ -62,10 +62,10 @@ test("docked date picker opens, selects a day, and closes", async () => {
   const dateField = page.getByRole("textbox", { name: "Departure date" });
 
   await userEvent.click(page.getByRole("button", { name: "Choose date" }));
-  await expect.element(page.getByRole("table", { name: "December 2026" })).toBeVisible();
+  await expect.element(page.getByRole("grid", { name: "December 2026" })).toBeVisible();
   await expect
-    .element(page.getByRole("button", { name: "Wednesday, 2 December 2026" }))
-    .toHaveAttribute("aria-pressed", "true");
+    .element(page.getByRole("gridcell", { name: /Wednesday, 2 December 2026/, selected: true }))
+    .toBeVisible();
   await userEvent.click(page.getByRole("button", { name: "Thursday, 3 December 2026" }));
 
   await expect.element(dateField).toHaveValue("03/12/2026");
@@ -208,11 +208,11 @@ test("clicking the docked date field opens the calendar only after release", asy
 test("docked calendar follows a new controlled value without resetting while browsing", async () => {
   await page.render(<ExternalDateHarness />);
   await userEvent.click(page.getByRole("button", { name: "Choose date" }));
-  await expect.element(page.getByRole("table", { name: "December 2026" })).toBeVisible();
+  await expect.element(page.getByRole("grid", { name: "December 2026" })).toBeVisible();
   await userEvent.click(page.getByRole("button", { name: "Set date to May 2028" }));
   await userEvent.click(page.getByRole("button", { name: "Choose date" }));
 
-  await expect.element(page.getByRole("table", { name: "May 2028" })).toBeVisible();
+  await expect.element(page.getByRole("grid", { name: "May 2028" })).toBeVisible();
 });
 
 test("Escape dismisses the docked navigation hint before closing the calendar", async () => {
@@ -224,7 +224,7 @@ test("Escape dismisses the docked navigation hint before closing the calendar", 
   await userEvent.click(page.getByRole("button", { name: "Choose date" }));
   await userEvent.tab();
   await expect.element(previousMonth).toHaveFocus();
-  await expect.element(hint).toHaveTextContent("Previous month");
+  await expect.element(hint).toHaveTextContent("Previous month (Page Up)");
 
   await userEvent.keyboard("{Escape}");
   await expect.element(hint).not.toBeInTheDocument();
@@ -338,7 +338,7 @@ test("calendar keeps the roving tab stop on an enabled date", async () => {
   await page.render(<DateCalendar value={null} min={min} onValueChange={() => {}} />);
 
   await expect
-    .element(page.getByRole("button", { name: formatFullDate(minDate) }))
+    .element(page.getByRole("button", { name: formatFullDate(minDate), exact: false }))
     .toHaveAttribute("tabindex", "0");
 });
 
@@ -359,7 +359,7 @@ test("calendar finds an enabled tab stop beyond a fully unavailable month", asyn
   );
 
   await expect
-    .element(page.getByRole("button", { name: formatFullDate(nextMonth) }))
+    .element(page.getByRole("button", { name: formatFullDate(nextMonth), exact: false }))
     .toHaveAttribute("tabindex", "0");
 });
 
@@ -367,9 +367,9 @@ test("calendar relocates its active date when a new bound makes it unavailable",
   await page.render(<ChangingBoundsCalendar />);
   await userEvent.click(page.getByRole("button", { name: "Restrict to January 2027" }));
 
-  await expect.element(page.getByRole("table", { name: "January 2027" })).toBeVisible();
+  await expect.element(page.getByRole("grid", { name: "January 2027" })).toBeVisible();
   await expect
-    .element(page.getByRole("button", { name: "Friday, 1 January 2027" }))
+    .element(page.getByRole("button", { name: /Friday, 1 January 2027/ }))
     .toHaveAttribute("tabindex", "0");
 });
 
@@ -393,7 +393,7 @@ test("calendar arrow navigation skips unavailable dates", async () => {
       onValueChange={() => {}}
     />,
   );
-  const friday = page.getByRole("button", { name: "Friday, 4 December 2026" });
+  const friday = page.getByRole("button", { name: /Friday, 4 December 2026/ });
   friday.element().focus();
   await userEvent.keyboard("{ArrowRight}");
 
@@ -404,20 +404,26 @@ test("clicking an adjacent-month date selects it without changing the displayed 
   const onValueChange = vi.fn<(value: IsoDate) => void>();
   await page.render(<DateCalendar value="2026-12-02" onValueChange={onValueChange} />);
   const adjacentDate = page.getByRole("button", { name: "Friday, 1 January 2027" });
-  await expect.element(page.getByRole("table", { name: "December 2026" })).toBeVisible();
+  await expect.element(page.getByRole("grid", { name: "December 2026" })).toBeVisible();
   await expect.element(adjacentDate).toBeEnabled();
   await userEvent.click(adjacentDate);
 
   await expect.poll(() => onValueChange.mock.lastCall?.[0]).toBe("2027-01-01");
 });
 
-test("End navigates to an allowed Sunday maximum", async () => {
-  await page.render(<DateCalendar value="2026-12-04" max="2026-12-06" onValueChange={() => {}} />);
-  const friday = page.getByRole("button", { name: "Friday, 4 December 2026" });
+test("Home and End move to the first and last allowed date in the month", async () => {
+  await page.render(<DateCalendar value="2026-12-04" max="2026-12-20" onValueChange={() => {}} />);
+  const friday = page.getByRole("button", { name: /Friday, 4 December 2026/ });
   friday.element().focus();
   await userEvent.keyboard("{End}");
 
-  await expect.element(page.getByRole("button", { name: "Sunday, 6 December 2026" })).toHaveFocus();
+  await expect
+    .element(page.getByRole("button", { name: /Sunday, 20 December 2026/ }))
+    .toHaveFocus();
+  await userEvent.keyboard("{Home}");
+  await expect
+    .element(page.getByRole("button", { name: /Tuesday, 1 December 2026/ }))
+    .toHaveFocus();
 });
 
 test.each([
@@ -474,7 +480,7 @@ test.each([
     );
     await userEvent.click(page.getByRole("button", { name: button }));
 
-    const calendar = page.getByRole("table", { name: month });
+    const calendar = page.getByRole("grid", { name: month });
     await expect.element(calendar).toBeVisible();
     await expect
       .element(calendar.getByRole("button", { name: day }))
@@ -497,7 +503,7 @@ test.each([
   );
 
   await userEvent.click(page.getByRole("button", { name: button }));
-  await expect.element(page.getByRole("table", { name: month })).toBeVisible();
+  await expect.element(page.getByRole("grid", { name: month })).toBeVisible();
 });
 
 test("modal confirmation rejects an unavailable calendar date", async () => {
@@ -607,7 +613,7 @@ test("range calendar scrolls to past and future bounds without jumping on select
     />,
   );
   const calendar = page.getByRole("region", { name: "Calendar" });
-  const selected = page.getByRole("button", { name: "Wednesday, 2 December 2026" });
+  const selected = page.getByRole("button", { name: /Wednesday, 2 December 2026/ });
   await expect.element(selected).toBeVisible();
   await expect
     .poll(() => selected.element().getBoundingClientRect().top)
@@ -624,12 +630,14 @@ test("range calendar scrolls to past and future bounds without jumping on select
   await expect.element(visibleDay).toHaveFocus();
   const beforeSelection = calendar.element().scrollTop;
   await userEvent.keyboard("{Enter}");
-  await expect.element(visibleDay).toHaveAttribute("aria-pressed", "true");
+  await expect
+    .element(page.getByRole("gridcell", { name: /Friday, 4 December 2026/, selected: true }))
+    .toBeVisible();
   expect(calendar.element().scrollTop).toBe(beforeSelection);
 
   calendar.element().focus();
   await userEvent.keyboard("{Home}");
-  const firstDay = page.getByRole("button", { name: "Wednesday, 3 January 2024" });
+  const firstDay = page.getByRole("button", { name: /Wednesday, 3 January 2024/ });
   await expect.element(firstDay).toBeVisible();
   await expect.poll(() => calendar.element().scrollTop).toBe(0);
   await expect
@@ -637,11 +645,13 @@ test("range calendar scrolls to past and future bounds without jumping on select
     .toBeDisabled();
   await userEvent.click(firstDay);
   await expect.element(firstDay).toHaveFocus();
-  await expect.element(firstDay).toHaveAttribute("aria-pressed", "true");
+  await expect
+    .element(page.getByRole("gridcell", { name: /Wednesday, 3 January 2024/, selected: true }))
+    .toBeVisible();
 
   calendar.element().focus();
   await userEvent.keyboard("{End}");
-  const lastDay = page.getByRole("button", { name: "Tuesday, 4 April 2028" });
+  const lastDay = page.getByRole("button", { name: /Tuesday, 4 April 2028/ });
   await expect.element(lastDay).toBeVisible();
   await expect
     .element(page.getByRole("button", { name: "Wednesday, 5 April 2028" }))
@@ -741,11 +751,14 @@ test("returning from range text input shows the edited month without mounting di
 
   try {
     await userEvent.click(page.getByRole("button", { name: "Switch to calendar" }));
-    const selected = page.getByRole("button", { name: "Thursday, 9 February 2023" });
-    await expect.element(selected).toHaveAttribute("aria-pressed", "true");
+    const selected = page.getByRole("gridcell", {
+      name: /Thursday, 9 February 2023/,
+      selected: true,
+    });
+    await expect.element(selected).toBeVisible();
     await expect
-      .element(page.getByRole("button", { name: "Friday, 10 February 2023" }))
-      .toHaveAttribute("aria-pressed", "true");
+      .element(page.getByRole("gridcell", { name: /Friday, 10 February 2023/, selected: true }))
+      .toBeVisible();
     await expect
       .poll(() => {
         const calendar = page.getByRole("region", { name: "Calendar" }).element();
@@ -794,8 +807,8 @@ test("range start is exposed as selected before an end date is chosen", async ()
   );
 
   await expect
-    .element(page.getByRole("button", { name: "Wednesday, 2 December 2026" }))
-    .toHaveAttribute("aria-pressed", "true");
+    .element(page.getByRole("gridcell", { name: /Wednesday, 2 December 2026/, selected: true }))
+    .toBeVisible();
 });
 
 test("full-screen date picker saves from the toolbar on phones", async () => {

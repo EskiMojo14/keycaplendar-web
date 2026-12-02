@@ -72,6 +72,12 @@
     letter-spacing: var(--md-sys-typescale-label-large-letter-spacing);
     cursor: pointer;
 
+    &::after {
+      position: absolute;
+      inset: -4px 0;
+      content: "";
+    }
+
     &:focus-visible {
       outline: 2px solid var(--md-sys-color-primary);
       outline-offset: 2px;
@@ -137,6 +143,7 @@
   }
 
   &__cell {
+    container-type: inline-size;
     position: relative;
     display: grid;
     min-inline-size: 0;
@@ -144,7 +151,7 @@
     place-items: center;
 
     &--outside-month {
-      color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+      color: var(--md-sys-color-on-surface-variant);
     }
 
     &--today:not(&--selected) .date-picker-calendar__day {
@@ -178,6 +185,13 @@
     font: var(--md-sys-typescale-body-large);
     letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
     cursor: pointer;
+
+    &::after {
+      position: absolute;
+      inset-block: -4px;
+      inset-inline: max(-4px, calc((100% - 100cqi) / 2));
+      content: "";
+    }
 
     &:focus-visible {
       outline: 2px solid var(--md-sys-color-primary);
@@ -730,6 +744,7 @@ dialog:is(.date-picker-dialog, .date-range-dialog) {
   }
 
   &__cell {
+    container-type: inline-size;
     position: relative;
     display: grid;
     inline-size: 100%;
@@ -769,13 +784,19 @@ dialog:is(.date-picker-dialog, .date-range-dialog) {
       background: var(--md-sys-color-primary);
       color: var(--md-sys-color-on-primary);
     }
+
+    &:not(&--range-start, &--range-end)
+      .date-range-picker__day[aria-current="date"]:not([aria-disabled="true"]) {
+      border: 1px solid var(--md-sys-color-primary);
+      color: var(--md-sys-color-primary);
+    }
   }
 
   &__day {
     position: relative;
     isolation: isolate;
     display: grid;
-    inline-size: var(--date-range-selection-size);
+    inline-size: min(var(--date-range-selection-size), 100%);
     block-size: var(--date-range-selection-size);
     place-items: center;
     padding: 0;
@@ -786,12 +807,19 @@ dialog:is(.date-picker-dialog, .date-range-dialog) {
     font: var(--md-sys-typescale-body-large);
     cursor: pointer;
 
+    &::after {
+      position: absolute;
+      inset-block: -4px;
+      inset-inline: max(-4px, calc((100% - 100cqi) / 2));
+      content: "";
+    }
+
     &:focus-visible {
       outline: 2px solid var(--md-sys-color-primary);
       outline-offset: 2px;
     }
 
-    &:disabled {
+    &:is(:disabled, [aria-disabled="true"]) {
       color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
       cursor: not-allowed;
     }
@@ -805,7 +833,7 @@ dialog:is(.date-picker-dialog, .date-range-dialog) {
       .date-picker-calendar__month,
       .date-picker-calendar__year,
       .date-range-picker__day
-    ):hover:not(:disabled, :has(> .ripple[data-active]))::before {
+    ):hover:not(:disabled, [aria-disabled="true"], :has(> .ripple[data-active]))::before {
     position: absolute;
     z-index: -1;
     inset: 0;

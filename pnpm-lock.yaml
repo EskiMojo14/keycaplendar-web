@@ -210,6 +210,9 @@ importers:
 
   .:
     dependencies:
+      '@internationalized/date':
+        specifier: ^3.12.4
+        version: 3.12.4
       '@kyralabs/m3e-shapes':
         specifier: ^1.8.0
         version: 1.8.0

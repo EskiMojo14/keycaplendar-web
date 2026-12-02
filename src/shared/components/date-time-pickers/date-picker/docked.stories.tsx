@@ -46,7 +46,7 @@ export const DockedCalendar = meta.story({
   play: async ({ canvas, userEvent }) => {
     const dateField = canvas.getByRole("textbox", { name: "Departure date" });
     await userEvent.click(dateField);
-    await waitFor(() => expect(canvas.getByRole("table", { name: "December 2026" })).toBeVisible());
+    await waitFor(() => expect(canvas.getByRole("grid", { name: "December 2026" })).toBeVisible());
     await expect(dateField).toHaveFocus();
     await expect(dateField).toHaveAccessibleDescription("DD/MM/YYYY");
   },
@@ -59,7 +59,7 @@ export const DockedInvalidDate = meta.story({
     await userEvent.type(dateField, "31/02/2026");
     await userEvent.tab();
     await userEvent.keyboard("{Enter}");
-    await waitFor(() => expect(canvas.getByRole("table", { name: "December 2026" })).toBeVisible());
+    await waitFor(() => expect(canvas.getByRole("grid", { name: "December 2026" })).toBeVisible());
     await expect(dateField).toHaveAccessibleDescription("Enter a valid date in DD/MM/YYYY format.");
     await expect(args.onValueChange).not.toHaveBeenCalled();
   },
@@ -68,11 +68,23 @@ export const DockedInvalidDate = meta.story({
 export const DockedYearSelection = DockedCalendar.extend({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Choose date" }));
-    await waitFor(() => expect(canvas.getByRole("table", { name: "December 2026" })).toBeVisible());
+    await waitFor(() => expect(canvas.getByRole("grid", { name: "December 2026" })).toBeVisible());
     await userEvent.click(canvas.getByRole("button", { name: "Choose year" }));
     await waitFor(() => expect(canvas.getByRole("group", { name: "Choose year" })).toBeVisible());
     await userEvent.click(canvas.getByRole("button", { name: "2027" }));
-    await waitFor(() => expect(canvas.getByRole("table", { name: "December 2027" })).toBeVisible());
+    await waitFor(() => expect(canvas.getByRole("grid", { name: "December 2027" })).toBeVisible());
+  },
+});
+
+export const DockedKeyboardMonthSelection = DockedCalendar.extend({
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Choose date" }));
+    const date = await canvas.findByRole("button", { name: /Wednesday, 2 December 2026/ });
+    date.focus();
+    await userEvent.keyboard("{Shift>}m{/Shift}");
+    const month = await canvas.findByRole("button", { name: "December", pressed: true });
+    await waitFor(() => expect(month).toHaveFocus());
+    await expect(canvas.getByRole("textbox", { name: "Departure date" })).toHaveValue("02/12/2026");
   },
 });
 
@@ -83,15 +95,17 @@ export const DockedUnavailableMonths = DockedCalendar.extend({
   },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Choose date" }));
-    await waitFor(() => expect(canvas.getByRole("table", { name: "December 2026" })).toBeVisible());
+    await waitFor(() => expect(canvas.getByRole("grid", { name: "December 2026" })).toBeVisible());
     const nextMonth = canvas.getByRole("button", { name: "Next month" });
     await userEvent.tab();
     await userEvent.tab();
     await userEvent.tab();
     await expect(nextMonth).toHaveFocus();
-    await waitFor(() => expect(canvas.getByRole("tooltip")).toHaveTextContent("Next month"));
+    await waitFor(() =>
+      expect(canvas.getByRole("tooltip")).toHaveTextContent("Next month (Page Down)"),
+    );
     await userEvent.keyboard("{Enter}");
-    await waitFor(() => expect(canvas.getByRole("table", { name: "April 2027" })).toBeVisible());
+    await waitFor(() => expect(canvas.getByRole("grid", { name: "April 2027" })).toBeVisible());
     await expect(nextMonth).toHaveFocus();
   },
 });

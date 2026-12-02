@@ -62,7 +62,7 @@ export const DateRange = meta.story({
   play: async ({ canvas, userEvent }) => {
     await expect(canvas.getByRole("dialog", { name: "Select date range" })).toBeInTheDocument();
     await userEvent.click(
-      await canvas.findByRole("button", { name: "Wednesday, 2 December 2026" }),
+      await canvas.findByRole("button", { name: /Wednesday, 2 December 2026/ }),
     );
     await userEvent.click(canvas.getByRole("button", { name: "Tuesday, 8 December 2026" }));
     await userEvent.click(canvas.getByRole("button", { name: "Switch to text input" }));
@@ -93,11 +93,29 @@ export const DateRangeAcrossYears = meta.story({
   },
 });
 
+export const DateRangeKeyboardSelection = meta.story({
+  args: { value: { start: "2026-12-31", end: null } },
+  play: async ({ args, canvas, userEvent }) => {
+    const start = await canvas.findByRole("button", { name: /Thursday, 31 December 2026/ });
+    start.focus();
+    await userEvent.keyboard("{ArrowRight}");
+    const end = await canvas.findByRole("button", { name: /Friday, 1 January 2027/ });
+    await waitFor(() => expect(end).toHaveFocus());
+    await userEvent.keyboard(" ");
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await expect(args.onValueChange).toHaveBeenCalledTimes(1);
+    await expect(args.onValueChange).toHaveBeenCalledWith({
+      start: "2026-12-31",
+      end: "2027-01-01",
+    });
+  },
+});
+
 export const ScrollToAnEarlierRange = meta.story({
   args: { min: "2026-09-01", max: "2027-03-31" },
   play: async ({ args, canvas, userEvent }) => {
     const calendar = await canvas.findByRole("region", { name: "Calendar" });
-    await canvas.findByRole("button", { name: "Wednesday, 2 December 2026" });
+    await canvas.findByRole("button", { name: /Wednesday, 2 December 2026/ });
     calendar.scrollTo({ top: 0, behavior: "instant" });
 
     await userEvent.click(await canvas.findByRole("button", { name: "Friday, 4 September 2026" }));
