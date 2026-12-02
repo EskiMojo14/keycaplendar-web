@@ -2,6 +2,7 @@ export const enGbLocale = "en-GB";
 export const title = "Select date";
 export const inputTitle = "Enter date";
 export const rangeTitle = "Select date range";
+export const rangeInputTitle = "Enter date range";
 export const save = "Save";
 export const cancel = "Cancel";
 export const ok = "OK";

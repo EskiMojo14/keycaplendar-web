@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
 
+import { Button } from "#/shared/components/buttons/button";
 import preview from "#storybook/preview";
 
 import { TimePicker } from "./index";
@@ -11,19 +12,22 @@ function ControlledTimePicker(props: TimePickerProps) {
   const [value, setValue] = useState(props.value);
 
   return (
-    <TimePicker
-      {...props}
-      open={open}
-      value={value}
-      onOpenChange={(nextOpen) => {
-        setOpen(nextOpen);
-        props.onOpenChange(nextOpen);
-      }}
-      onValueChange={(nextValue) => {
-        setValue(nextValue);
-        props.onValueChange(nextValue);
-      }}
-    />
+    <>
+      <Button onClick={() => setOpen(true)}>Open time picker</Button>
+      <TimePicker
+        {...props}
+        open={open}
+        value={value}
+        onOpenChange={(nextOpen) => {
+          setOpen(nextOpen);
+          props.onOpenChange(nextOpen);
+        }}
+        onValueChange={(nextValue) => {
+          setValue(nextValue);
+          props.onValueChange(nextValue);
+        }}
+      />
+    </>
   );
 }
 

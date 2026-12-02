@@ -6,6 +6,7 @@ import { IconButton } from "#/shared/components/buttons/icon-button";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field";
 import { isPopoverOpen, positionPopover } from "#/shared/lib/popover";
+import { durationInMilliseconds } from "#/shared/styles/motion/time";
 
 import { DateCalendar } from "./calendar";
 import * as copy from "./copy";
@@ -30,6 +31,37 @@ export interface DockedDatePickerProps {
   isDateDisabled?: (date: IsoDate) => boolean;
   disabled?: boolean;
   className?: string;
+}
+
+type PopoverPlacement = "above" | "below";
+
+function updatePlacement(popover: HTMLElement, anchor: HTMLElement): PopoverPlacement {
+  const placement =
+    popover.getBoundingClientRect().bottom <= anchor.getBoundingClientRect().top + 1
+      ? "above"
+      : "below";
+  popover.dataset.placement = placement;
+
+  return placement;
+}
+
+/** Reveals the surface from the edge next to the field, so it grows away from it. */
+function revealPopover(popover: HTMLElement, placement: PopoverPlacement) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const style = getComputedStyle(popover);
+  popover.animate(
+    {
+      clipPath: [
+        style.getPropertyValue(`--date-picker-docked-clip-${placement}`),
+        style.getPropertyValue("--date-picker-docked-clip-open"),
+      ],
+    },
+    {
+      duration: durationInMilliseconds(style, "--md-sys-motion-spring-default-spatial-duration"),
+      easing: style.getPropertyValue("--md-sys-motion-spring-default-spatial").trim(),
+    },
+  );
 }
 
 export function DockedDatePicker({
@@ -74,7 +106,10 @@ export function DockedDatePicker({
       previousAnchor && previousAnchor !== "none" ? `${previousAnchor}, ${anchorName}` : anchorName;
     popover.style.positionAnchor = anchorName;
 
-    const position = () => positionPopover(popover, fieldContainer, "end");
+    const position = () => {
+      positionPopover(popover, fieldContainer, "end");
+      updatePlacement(popover, fieldContainer);
+    };
     const updatePopoverSize = () => {
       const blockSize = calendar.getBoundingClientRect().height;
       if (blockSize > 0) popover.style.blockSize = `${blockSize}px`;
@@ -154,6 +189,7 @@ export function DockedDatePicker({
     const blockSize = calendar?.getBoundingClientRect().height;
     if (blockSize) popover.style.blockSize = `${blockSize}px`;
     positionPopover(popover, fieldContainer, "end");
+    revealPopover(popover, updatePlacement(popover, fieldContainer));
   };
   const commitInput = () => {
     const result = parseInputDate(inputValue, constraints);

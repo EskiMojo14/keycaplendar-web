@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { expect, fn } from "storybook/test";
+import { expect, fn, waitFor } from "storybook/test";
 
+import { Button } from "#/shared/components/buttons/button";
 import preview from "#storybook/preview";
 
 import { DateRangePicker } from "./index";
@@ -11,19 +12,22 @@ function ControlledRangePicker(props: DateRangePickerProps) {
   const [value, setValue] = useState(props.value);
 
   return (
-    <DateRangePicker
-      {...props}
-      open={open}
-      value={value}
-      onOpenChange={(nextOpen) => {
-        setOpen(nextOpen);
-        props.onOpenChange(nextOpen);
-      }}
-      onValueChange={(nextValue) => {
-        setValue(nextValue);
-        props.onValueChange(nextValue);
-      }}
-    />
+    <>
+      <Button onClick={() => setOpen(true)}>Open date range picker</Button>
+      <DateRangePicker
+        {...props}
+        open={open}
+        value={value}
+        onOpenChange={(nextOpen) => {
+          setOpen(nextOpen);
+          props.onOpenChange(nextOpen);
+        }}
+        onValueChange={(nextValue) => {
+          setValue(nextValue);
+          props.onValueChange(nextValue);
+        }}
+      />
+    </>
   );
 }
 
@@ -48,7 +52,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "A full-screen date range dialog with a scrollable month list and en-GB start/end date fields.",
+          "A date range dialog with a scrollable month list and a toggle to en-GB start/end date fields. The calendar fills the screen below 600px; text input stays a basic dialog.",
       },
     },
   },
@@ -58,8 +62,23 @@ export const DateRange = meta.story({
   play: async ({ canvas, userEvent }) => {
     await expect(canvas.getByRole("dialog", { name: "Select date range" })).toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: "Wednesday, 2 December 2026" }));
-    await expect(canvas.getByRole("textbox", { name: "End date" })).toHaveValue("");
     await userEvent.click(canvas.getByRole("button", { name: "Tuesday, 8 December 2026" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Text input" }));
+    await expect(await canvas.findByRole("textbox", { name: "Start date" })).toHaveValue(
+      "02/12/2026",
+    );
     await expect(canvas.getByRole("textbox", { name: "End date" })).toHaveValue("08/12/2026");
+  },
+});
+
+export const DateRangeFullScreen = DateRange.extend({
+  name: "Date Range Full Screen (Mobile)",
+  globals: { viewport: { value: "mobile2", isRotated: false } },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Friday, 4 December 2026" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Thursday, 10 December 2026" }));
+
+    await waitFor(() => expect(canvas.getByText("4 Dec – 10 Dec")).toBeVisible());
+    await expect(canvas.getByRole("button", { name: "Save" })).toBeVisible();
   },
 });
