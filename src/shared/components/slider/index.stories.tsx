@@ -1,4 +1,4 @@
-import { expect, fn } from "storybook/test";
+import { expect, fn, waitFor } from "storybook/test";
 
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
@@ -93,7 +93,7 @@ export const Focused = meta.story({
     await userEvent.tab();
     const slider = canvas.getByRole("slider", { name: "Brightness" });
     await expect(slider).toHaveFocus();
-    await expect(canvas.getByText("50")).toBeVisible();
+    await waitFor(() => expect(canvas.getByText("50")).toBeVisible());
   },
 });
 
@@ -105,7 +105,7 @@ export const Pressed = meta.story({
     if (!thumb) throw new Error("Slider thumb is missing.");
 
     await userEvent.pointer({ keys: "[MouseLeft>]", target: thumb });
-    await expect(canvas.getByText("50")).toBeVisible();
+    await waitFor(() => expect(canvas.getByText("50")).toBeVisible());
     await expect(slider).toHaveValue("50");
   },
 });

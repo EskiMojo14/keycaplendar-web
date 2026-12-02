@@ -1,5 +1,5 @@
-import type { CSSProperties, ReactNode, RefObject } from "react";
-import { useMemo, useRef } from "react";
+import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode, RefObject } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { AriaSliderProps } from "react-aria";
 import { mergeProps, useFocusRing, useSlider, useSliderThumb } from "react-aria";
 import BEMHelper from "react-bem-helper";
@@ -9,6 +9,7 @@ import type { SliderState } from "react-stately";
 import * as copy from "./copy";
 
 const sliderBem = BEMHelper("slider");
+const SLIDER_POINTER_DRAG_THRESHOLD = 4;
 
 export type SliderSize = "xs" | "s" | "m" | "l" | "xl";
 export type SliderVariant = "standard" | "centered";
@@ -121,6 +122,12 @@ interface SliderTrackSegment {
 
 interface SliderThumbStyle extends CSSProperties {
   "--slider-thumb-position": string;
+}
+
+interface SliderPointerOrigin {
+  pointerId: number;
+  x: number;
+  y: number;
 }
 
 interface SliderDecorationStyle extends CSSProperties {
@@ -260,7 +267,37 @@ function SliderVisual({
   thumbLabels,
 }: SliderVisualProps) {
   const trackRef = useRef<HTMLDivElement>(null);
+  const [pointerOrigin, setPointerOrigin] = useState<SliderPointerOrigin | null>(null);
+  const [isPointerMoving, setIsPointerMoving] = useState(false);
   const slider = useSlider(ariaProps, state, trackRef);
+  const trackPointerProps = {
+    onPointerDownCapture: (event: ReactPointerEvent<HTMLDivElement>) => {
+      setPointerOrigin({
+        pointerId: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+      });
+      setIsPointerMoving(false);
+    },
+    onPointerMoveCapture: (event: ReactPointerEvent<HTMLDivElement>) => {
+      if (!pointerOrigin || pointerOrigin.pointerId !== event.pointerId || isPointerMoving) return;
+
+      const distanceX = event.clientX - pointerOrigin.x;
+      const distanceY = event.clientY - pointerOrigin.y;
+      // Ignore small pointer jitter so a track click transitions instead of snapping.
+      if (distanceX ** 2 + distanceY ** 2 < SLIDER_POINTER_DRAG_THRESHOLD ** 2) return;
+
+      setIsPointerMoving(true);
+    },
+    onPointerUpCapture: () => {
+      setPointerOrigin(null);
+      setIsPointerMoving(false);
+    },
+    onPointerCancelCapture: () => {
+      setPointerOrigin(null);
+      setIsPointerMoving(false);
+    },
+  };
   const startPercent = range
     ? state.getThumbPercent(0)
     : centered
@@ -301,15 +338,25 @@ function SliderVisual({
   ].filter((modifier): modifier is string => Boolean(modifier));
 
   return (
-    <div {...slider.groupProps} {...sliderBem({ modifiers, extra: className ?? "" })} style={style}>
+    <div
+      {...slider.groupProps}
+      {...sliderBem({ modifiers, extra: className ?? "" })}
+      data-pointer-moving={isPointerMoving || undefined}
+      style={style}
+    >
       {label !== undefined && label !== null && (
         <label {...slider.labelProps} {...sliderBem({ element: "label" })}>
           {label}
         </label>
       )}
-      <div {...slider.trackProps} {...sliderBem({ element: "track" })} ref={trackRef}>
+      <div
+        {...slider.trackProps}
+        {...sliderBem({ element: "track" })}
+        {...trackPointerProps}
+        ref={trackRef}
+      >
         <span {...sliderBem({ element: "track-surface" })} aria-hidden="true">
-          {trackSegments.map((segment) => {
+          {trackSegments.map((segment, index) => {
             const segmentStyle: SliderStyle = {
               "--slider-segment-end-gap": segment.endAtThumb ? "var(--slider-track-gap)" : "0px",
               "--slider-segment-size": `${(segment.endPercent - segment.startPercent) * 100}%`,
@@ -319,9 +366,10 @@ function SliderVisual({
                 : "0px",
             };
 
+            // Stable ordered keys let each segment transition between value positions.
             return (
               <span
-                key={`${segment.startPercent}-${segment.endPercent}`}
+                key={index}
                 {...sliderBem({
                   element: "track-segment",
                   modifier: { active: segment.active },
