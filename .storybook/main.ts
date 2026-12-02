@@ -14,4 +14,5 @@ export default defineMain({
     "@storybook/addon-mcp",
   ],
   framework: "@storybook/tanstack-react",
+  storySorts: [{ method: "alphabetical", order: ["Foundations", "Components"] }],
 });

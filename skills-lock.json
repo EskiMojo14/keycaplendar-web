@@ -22,6 +22,15 @@
       "skillPath": "code-style-like-corbin/SKILL.md",
       "computedHash": "2afc89db9f01a0847e70acbb2665fa324c68f898d2bbdbbf46244f692fe250b3"
     },
+    "component-docs": {
+      "source": "storybookjs/skills",
+      "ref": "v11.0.0-rc.3",
+      "commit": "723e76c5a7d8bdb7fd6c1a25ea6a7bccd61ad4e6",
+      "sourceType": "github",
+      "skillPath": "skills/component-docs/SKILL.md",
+      "computedHash": "9023298e1534c5dfc4d807c87374645dc9da4975424ef2caac55222407cd1797",
+      "installMode": "copy"
+    },
     "docs-like-corbin": {
       "source": "crutchcorn/skills",
       "commit": "d11b90e3d8bcb84d14415d24f55bdb223c2a3924",
@@ -92,6 +101,33 @@
       "skillPath": "sql-like-corbin/SKILL.md",
       "computedHash": "afb37c5d4b2de8c47609067f50a21b3e9c857a8bb8e02d9c3831174dcd8f60c0"
     },
+    "storybook-init": {
+      "source": "storybookjs/skills",
+      "ref": "v11.0.0-rc.3",
+      "commit": "723e76c5a7d8bdb7fd6c1a25ea6a7bccd61ad4e6",
+      "sourceType": "github",
+      "skillPath": "skills/storybook-init/SKILL.md",
+      "computedHash": "5f69de886d5f079f02d3f111b8fe91f2497110d127d190c47f19ad235feaa42a",
+      "installMode": "copy"
+    },
+    "storybook-setup": {
+      "source": "storybookjs/skills",
+      "ref": "v11.0.0-rc.3",
+      "commit": "723e76c5a7d8bdb7fd6c1a25ea6a7bccd61ad4e6",
+      "sourceType": "github",
+      "skillPath": "skills/storybook-setup/SKILL.md",
+      "computedHash": "a7d19d80e3362781a5c39a2c45eca1eda5d5d0947fd18b831a79c62759a55586",
+      "installMode": "copy"
+    },
+    "storybook-upgrade": {
+      "source": "storybookjs/skills",
+      "ref": "v11.0.0-rc.3",
+      "commit": "723e76c5a7d8bdb7fd6c1a25ea6a7bccd61ad4e6",
+      "sourceType": "github",
+      "skillPath": "skills/storybook-upgrade/SKILL.md",
+      "computedHash": "3c298ea76deed14e010d2ba4b03d2ad7c8a1fad567629ef565c997ff37737a91",
+      "installMode": "copy"
+    },
     "supabase": {
       "source": "supabase/agent-skills",
       "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7",
@@ -113,12 +149,30 @@
       "skillPath": "test-like-corbin/SKILL.md",
       "computedHash": "97a4ca341bc7653cc00c91b54a1cc7952ad81b2e383d64be8bfedf426f6a890b"
     },
+    "test-stories": {
+      "source": "storybookjs/skills",
+      "ref": "v11.0.0-rc.3",
+      "commit": "723e76c5a7d8bdb7fd6c1a25ea6a7bccd61ad4e6",
+      "sourceType": "github",
+      "skillPath": "skills/test-stories/SKILL.md",
+      "computedHash": "eaef98166ba3cc644e5bc6c90a9ab0dfd2c3490c339dee992789123aa50ad203",
+      "installMode": "copy"
+    },
     "ui-like-corbin": {
       "source": "crutchcorn/skills",
       "commit": "d11b90e3d8bcb84d14415d24f55bdb223c2a3924",
       "sourceType": "github",
       "skillPath": "ui-like-corbin/SKILL.md",
       "computedHash": "c20d35bc7681451313b2408c6fa9118641b3b981d2a3909754e0dc9142610797"
+    },
+    "ui-review": {
+      "source": "storybookjs/skills",
+      "ref": "v11.0.0-rc.3",
+      "commit": "723e76c5a7d8bdb7fd6c1a25ea6a7bccd61ad4e6",
+      "sourceType": "github",
+      "skillPath": "skills/ui-review/SKILL.md",
+      "computedHash": "a591f65c32c897543f3f3514ea049df1ac88c0db98d2c2a810b713e0a1a69afd",
+      "installMode": "copy"
     },
     "web-stack-like-corbin": {
       "source": "crutchcorn/skills",
@@ -133,6 +187,15 @@
       "sourceType": "github",
       "skillPath": "write-like-corbin/SKILL.md",
       "computedHash": "2d519165464d61f5343035ab45b339f0164fd0b91d80ca35d850fc2f89411ae0"
+    },
+    "write-stories": {
+      "source": "storybookjs/skills",
+      "ref": "v11.0.0-rc.3",
+      "commit": "723e76c5a7d8bdb7fd6c1a25ea6a7bccd61ad4e6",
+      "sourceType": "github",
+      "skillPath": "skills/write-stories/SKILL.md",
+      "computedHash": "1d4296b4ca4d9c26efa1672cf150c075ef86222c913749b4843e97d1da200a90",
+      "installMode": "copy"
     }
   }
 }

@@ -118,17 +118,17 @@ export default definePreview({
         ],
         dynamicTitle: true,
       },
-      haptics: {
-        description: "Interaction haptics",
-        toolbar: {
-          title: "Haptics",
-          icon: "mobile",
-          items: [
-            { value: "on", title: "Haptics on" },
-            { value: "off", title: "Haptics off" },
-          ],
-          dynamicTitle: true,
-        },
+    },
+    haptics: {
+      description: "Interaction haptics",
+      toolbar: {
+        title: "Haptics",
+        icon: "mobile",
+        items: [
+          { value: "on", title: "Haptics on" },
+          { value: "off", title: "Haptics off" },
+        ],
+        dynamicTitle: true,
       },
     },
     direction: {
@@ -201,13 +201,6 @@ export default definePreview({
       // 'error' - fail CI on a11y violations
       // 'off' - skip a11y checks entirely
       test: "todo",
-    },
-
-    options: {
-      storySort: {
-        method: "alphabetical",
-        order: ["Foundations", "Components"],
-      },
     },
   },
 });
