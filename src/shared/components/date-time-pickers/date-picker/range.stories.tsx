@@ -65,11 +65,12 @@ export const DateRange = meta.story({
       await canvas.findByRole("button", { name: "Wednesday, 2 December 2026" }),
     );
     await userEvent.click(canvas.getByRole("button", { name: "Tuesday, 8 December 2026" }));
-    await userEvent.click(canvas.getByRole("button", { name: "Text input" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Switch to text input" }));
     await expect(await canvas.findByRole("textbox", { name: "Start date" })).toHaveValue(
       "02/12/2026",
     );
     await expect(canvas.getByRole("textbox", { name: "End date" })).toHaveValue("08/12/2026");
+    await expect(canvas.getByRole("button", { name: "Switch to calendar" })).toBeInTheDocument();
   },
 });
 

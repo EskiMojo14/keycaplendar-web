@@ -9,12 +9,14 @@ import { PickerButton } from "#/shared/components/date-time-pickers/picker-butto
 import { Dialog } from "#/shared/components/dialog";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field";
+import { withTooltip } from "#/shared/components/tooltip";
 
 import * as copy from "./copy";
 import { formatTime, parseTime } from "./lib";
 import type { ParsedTime, TimeValue } from "./lib";
 
 const bem = BEMHelper("time-picker");
+const TimeSelectorButton = withTooltip(PickerButton);
 
 export type HourCycle = "h12" | "h24";
 type Selection = "hour" | "minute";
@@ -477,14 +479,15 @@ function TimePickerContent({
     const selected = selection === field;
 
     return (
-      <PickerButton
+      <TimeSelectorButton
         {...bem({ element: "time-selector", modifiers: [selected ? "selected" : ""] })}
-        aria-label={field === "hour" ? copy.selectHour(text) : copy.selectMinute(text)}
         aria-pressed={selected}
+        tooltip={field === "hour" ? copy.editHours(text) : copy.editMinutes(text)}
+        tooltipAsLabel
         onClick={() => setSelection(field)}
       >
         {text}
-      </PickerButton>
+      </TimeSelectorButton>
     );
   };
   const timeInput = (field: Selection) => {
@@ -586,7 +589,8 @@ function TimePickerContent({
               <MdSymbol size={24}>keyboard</MdSymbol>
             )
           }
-          aria-label={mode === "input" ? copy.clock : copy.textInput}
+          tooltip={mode === "input" ? copy.switchToClock : copy.switchToTextInput}
+          tooltipAsLabel
           onClick={toggleMode}
         />
         <Button color="text" onClick={() => onOpenChange(false)}>

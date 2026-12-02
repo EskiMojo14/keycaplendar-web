@@ -78,7 +78,7 @@ test("time input accepts 24-hour values", async () => {
   await page.render(
     <TimePicker open value="14:30" onOpenChange={() => {}} onValueChange={onValueChange} />,
   );
-  await userEvent.click(page.getByRole("button", { name: "Text input" }));
+  await userEvent.click(page.getByRole("button", { name: "Switch to text input" }));
   const hourField = page.getByRole("textbox", { name: "Hour" });
   const minuteField = page.getByRole("textbox", { name: "Minute" });
 
@@ -103,7 +103,7 @@ test("changing the period preserves an edited hour in text mode", async () => {
       onValueChange={onValueChange}
     />,
   );
-  await userEvent.click(page.getByRole("button", { name: "Text input" }));
+  await userEvent.click(page.getByRole("button", { name: "Switch to text input" }));
   const hourField = page.getByRole("textbox", { name: "Hour" });
   await userEvent.clear(hourField);
   await userEvent.type(hourField, "08");
@@ -119,7 +119,7 @@ test("time input only shows supporting text for an invalid value", async () => {
   await page.render(
     <TimePicker open value="14:30" onOpenChange={() => {}} onValueChange={onValueChange} />,
   );
-  await userEvent.click(page.getByRole("button", { name: "Text input" }));
+  await userEvent.click(page.getByRole("button", { name: "Switch to text input" }));
   const hourField = page.getByRole("textbox", { name: "Hour" });
 
   await expect.element(page.getByText("Enter a valid hour.")).not.toBeInTheDocument();

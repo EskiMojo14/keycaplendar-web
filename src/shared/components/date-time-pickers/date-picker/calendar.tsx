@@ -281,7 +281,8 @@ export function DateCalendar({
                 color="standard"
                 size="small"
                 icon={<MdSymbol size={24}>chevron_left</MdSymbol>}
-                aria-label={copy.previousMonth}
+                tooltip={copy.previousMonth}
+                tooltipAsLabel
                 disabled={endOfMonth(addMonths(activeDate, -1)) < bounds.min}
                 onClick={() => movePeriod("month", -1)}
               />
@@ -305,7 +306,8 @@ export function DateCalendar({
                 color="standard"
                 size="small"
                 icon={<MdSymbol size={24}>chevron_right</MdSymbol>}
-                aria-label={copy.nextMonth}
+                tooltip={copy.nextMonth}
+                tooltipAsLabel
                 disabled={startOfMonth(addMonths(activeDate, 1)) > bounds.max}
                 onClick={() => movePeriod("month", 1)}
               />
@@ -315,7 +317,8 @@ export function DateCalendar({
                 color="standard"
                 size="small"
                 icon={<MdSymbol size={24}>chevron_left</MdSymbol>}
-                aria-label={copy.previousYear}
+                tooltip={copy.previousYear}
+                tooltipAsLabel
                 disabled={activeDate.getFullYear() <= firstYear}
                 onClick={() => movePeriod("year", -1)}
               />
@@ -339,7 +342,8 @@ export function DateCalendar({
                 color="standard"
                 size="small"
                 icon={<MdSymbol size={24}>chevron_right</MdSymbol>}
-                aria-label={copy.nextYear}
+                tooltip={copy.nextYear}
+                tooltipAsLabel
                 disabled={activeDate.getFullYear() >= lastYear}
                 onClick={() => movePeriod("year", 1)}
               />
@@ -370,7 +374,8 @@ export function DateCalendar({
                 color="standard"
                 size="small"
                 icon={<MdSymbol size={24}>chevron_left</MdSymbol>}
-                aria-label={copy.previousMonth}
+                tooltip={copy.previousMonth}
+                tooltipAsLabel
                 disabled={endOfMonth(addMonths(activeDate, -1)) < bounds.min}
                 onClick={() => movePeriod("month", -1)}
               />
@@ -378,7 +383,8 @@ export function DateCalendar({
                 color="standard"
                 size="small"
                 icon={<MdSymbol size={24}>chevron_right</MdSymbol>}
-                aria-label={copy.nextMonth}
+                tooltip={copy.nextMonth}
+                tooltipAsLabel
                 disabled={startOfMonth(addMonths(activeDate, 1)) > bounds.max}
                 onClick={() => movePeriod("month", 1)}
               />

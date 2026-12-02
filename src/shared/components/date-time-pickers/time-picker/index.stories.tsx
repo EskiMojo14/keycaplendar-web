@@ -77,8 +77,9 @@ export const TwelveHourDial = Dial.extend({
 
 export const MinuteDial = Dial.extend({
   play: async ({ canvas, userEvent }) => {
-    const minute = canvas.getByRole("button", { name: "Select minute 30" });
+    const minute = canvas.getByRole("button", { name: "Edit minutes (30)" });
     minute.focus();
+    await waitFor(() => expect(canvas.getByRole("tooltip")).toHaveTextContent("Edit minutes (30)"));
     await userEvent.keyboard(" ");
     const nextMinute = canvas.getByRole("button", { name: "Select minute 35" });
     await waitFor(() => expect(nextMinute).toBeVisible());
@@ -87,8 +88,9 @@ export const MinuteDial = Dial.extend({
 
 export const TimeInput = Dial.extend({
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Text input" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Switch to text input" }));
     await expect(canvas.getByRole("textbox", { name: "Hour" })).toBeInTheDocument();
     await expect(canvas.getByRole("textbox", { name: "Minute" })).toBeInTheDocument();
+    await expect(canvas.getByRole("button", { name: "Switch to clock" })).toBeInTheDocument();
   },
 });

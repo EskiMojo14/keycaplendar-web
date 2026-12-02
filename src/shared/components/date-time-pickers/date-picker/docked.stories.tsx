@@ -75,6 +75,7 @@ export const DockedUnavailableMonths = DockedCalendar.extend({
     await userEvent.tab();
     await userEvent.tab();
     await expect(nextMonth).toHaveFocus();
+    await waitFor(() => expect(canvas.getByRole("tooltip")).toHaveTextContent("Next month"));
     await userEvent.keyboard("{Enter}");
     await waitFor(() => expect(canvas.getByRole("table", { name: "April 2027" })).toBeVisible());
     await expect(nextMonth).toHaveFocus();

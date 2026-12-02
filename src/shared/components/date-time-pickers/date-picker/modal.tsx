@@ -158,7 +158,8 @@ function ModalDatePickerContent({
           color="standard"
           size="small"
           icon={<MdSymbol size={24}>{mode === "input" ? "calendar_month" : "edit"}</MdSymbol>}
-          aria-label={mode === "input" ? copy.calendar : copy.textInput}
+          tooltip={mode === "input" ? copy.switchToCalendar : copy.switchToTextInput}
+          tooltipAsLabel
           onClick={toggleMode}
         />
       </header>

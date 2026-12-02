@@ -121,11 +121,22 @@ test("docked calendar follows a new controlled value without resetting while bro
   await expect.element(page.getByRole("table", { name: "May 2028" })).toBeVisible();
 });
 
-test("Escape closes the docked calendar without reopening it on focus restore", async () => {
+test("Escape dismisses the docked navigation hint before closing the calendar", async () => {
   await page.render(<DockedDateHarness />);
   const dateField = page.getByRole("textbox", { name: "Departure date" });
+  const previousMonth = page.getByRole("button", { name: "Previous month" });
+  const hint = page.getByRole("tooltip");
 
   await userEvent.click(page.getByRole("button", { name: "Choose date" }));
+  await userEvent.tab();
+  await expect.element(previousMonth).toHaveFocus();
+  await expect.element(hint).toHaveTextContent("Previous month");
+
+  await userEvent.keyboard("{Escape}");
+  await expect.element(hint).not.toBeInTheDocument();
+  await expect.element(previousMonth).toHaveFocus();
+  await expect.element(dateField).toHaveAttribute("aria-expanded", "true");
+
   await userEvent.keyboard("{Escape}");
 
   await expect.element(dateField).toHaveAttribute("aria-expanded", "false");
@@ -146,7 +157,7 @@ test("modal date input rejects invalid dates and commits en-GB dates", async () 
       onValueChange={onValueChange}
     />,
   );
-  await userEvent.click(page.getByRole("button", { name: "Text input" }));
+  await userEvent.click(page.getByRole("button", { name: "Switch to text input" }));
   const dateField = page.getByRole("textbox", { name: "Date" });
 
   await userEvent.clear(dateField);
@@ -451,7 +462,7 @@ test("range calendar scrolls to past and future bounds without jumping on select
     .poll(() => selected.element().getBoundingClientRect().top)
     .toBeGreaterThanOrEqual(calendar.element().getBoundingClientRect().top);
 
-  page.getByRole("button", { name: "Text input" }).element().focus();
+  page.getByRole("button", { name: "Switch to text input" }).element().focus();
   await userEvent.tab();
   await expect.element(calendar).toHaveFocus();
 
@@ -502,7 +513,7 @@ test("range save preserves validation errors for populated invalid dates", async
       onValueChange={onValueChange}
     />,
   );
-  await userEvent.click(page.getByRole("button", { name: "Text input" }));
+  await userEvent.click(page.getByRole("button", { name: "Switch to text input" }));
   const startDate = page.getByRole("textbox", { name: "Start date" });
   await userEvent.clear(startDate);
   await userEvent.type(startDate, "31/02/2026");
@@ -511,7 +522,7 @@ test("range save preserves validation errors for populated invalid dates", async
   await expect.element(page.getByText("Enter a valid date in DD/MM/YYYY format.")).toBeVisible();
   expect(onValueChange).not.toHaveBeenCalled();
 
-  await userEvent.click(page.getByRole("button", { name: "Calendar" }));
+  await userEvent.click(page.getByRole("button", { name: "Switch to calendar" }));
   await expect.element(startDate).toBeVisible();
 });
 
@@ -527,7 +538,7 @@ test("returning from range text input shows the edited month without mounting di
       onValueChange={onValueChange}
     />,
   );
-  await userEvent.click(page.getByRole("button", { name: "Text input" }));
+  await userEvent.click(page.getByRole("button", { name: "Switch to text input" }));
   const startDate = page.getByRole("textbox", { name: "Start date" });
   await userEvent.clear(startDate);
   await userEvent.type(startDate, "09/02/2023");
@@ -543,7 +554,7 @@ test("returning from range text input shows the edited month without mounting di
   observer.observe(dialog, { childList: true, subtree: true });
 
   try {
-    await userEvent.click(page.getByRole("button", { name: "Calendar" }));
+    await userEvent.click(page.getByRole("button", { name: "Switch to calendar" }));
     const selected = page.getByRole("button", { name: "Thursday, 9 February 2023" });
     await expect.element(selected).toHaveAttribute("aria-pressed", "true");
     await expect
