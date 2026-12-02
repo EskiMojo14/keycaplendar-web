@@ -201,7 +201,7 @@ authenticatedTest(
       "aria-current",
       "page",
     );
-    await expect(mySetsPage.main).toHaveText("favorites");
+    await expect(mySetsPage.main).toHaveText("favourites");
   },
 );
 

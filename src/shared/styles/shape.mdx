@@ -45,7 +45,7 @@ Material's examples include cards and small FABs mapped to medium, and buttons
 mapped to full. Follow the relevant component specification when adopting a
 Material component; these are not universal requirements for custom components.
 
-There are two separate customization decisions:
+There are two separate customisation decisions:
 
 1. **Change a scale value** in `shape.css` to update every component mapped to it.
 2. **Remap a component** to another existing scale token to change only that component family.
@@ -91,7 +91,7 @@ instead. Its `materialShapeNames` export lists the available presets:
 
 <Canvas of={ShapeStories.MaterialShapes} />
 
-`materialShape` returns a normalized polygon; `polygonToPath` and
+`materialShape` returns a normalised polygon; `polygonToPath` and
 `toSvgPathData` turn it into an SVG path. The coordinates fit a `0 0 1 1`
 viewBox, so the shape can scale without regenerating the path.
 
@@ -145,7 +145,7 @@ function AlbumCover() {
 }
 ```
 
-The extra space in the viewBox keeps the centered stroke visible at the edges.
+The extra space in the viewBox keeps the centred stroke visible at the edges.
 `useId` prevents clip IDs from colliding when multiple covers appear on a page;
 replace the example image and accessible label with the actual cover and its
 description. The SVG image uses `slice` to fill the square without distortion,
@@ -153,7 +153,7 @@ so it may crop non-square artwork. Omit the label and hide the SVG from
 assistive technology if the artwork is decorative or already described nearby.
 
 To clip an HTML element instead, define a `<clipPath>` with
-`clipPathUnits="objectBoundingBox"` and the same normalized path, then apply
+`clipPathUnits="objectBoundingBox"` and the same normalised path, then apply
 `clip-path: url(#your-unique-id)` to the element. Keep essential content and
 focus indicators away from the clipped edges. A separate SVG outline must use
 the same geometry and dimensions as the clipped element.
@@ -182,5 +182,5 @@ preferences and provide a stable alternative.
 
 ### Source
 
-- [Material 3: corner scale, symmetry, customization, and optical roundness](https://m3.material.io/styles/shape/corner-radius-scale)
+- [Material 3: corner scale, symmetry, customisation, and optical roundness](https://m3.material.io/styles/shape/corner-radius-scale)
 - [Kyra Labs: Material shape geometry](https://github.com/kyra-labs/m3exp-web/tree/main/packages/m3e-shapes)

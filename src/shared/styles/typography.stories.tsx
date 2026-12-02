@@ -34,7 +34,7 @@ function TypographyScale({ emphasized }: { emphasized: boolean }) {
 
             return (
               <article
-                aria-label={`${category} ${sizeLabels[size]}${emphasized ? " emphasized" : ""}`}
+                aria-label={`${category} ${sizeLabels[size]}${emphasized ? " emphasised" : ""}`}
                 className="typography-sample"
                 key={`${category}-${size}`}
               >
@@ -74,6 +74,7 @@ const meta = preview.meta({
 export const Scale = meta.story({});
 
 export const EmphasizedScale = Scale.extend({
+  name: "Emphasised Scale",
   args: {
     emphasized: true,
   },
