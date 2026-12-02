@@ -146,6 +146,8 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
 
 ## Storybook controls
 
+- Give every story file an explicit title, grouping related components where
+  appropriate.
 - Show only args that affect the rendered story. Hide story-owned values with
   `argTypes.<prop>.table.disable`, including gallery dimensions and controlled
   selection.
