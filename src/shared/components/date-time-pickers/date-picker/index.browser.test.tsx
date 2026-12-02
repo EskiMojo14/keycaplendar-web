@@ -46,6 +46,22 @@ test("docked date picker opens, selects a day, and closes", async () => {
   await expect.element(dateField).toHaveAttribute("aria-expanded", "false");
 });
 
+test("the docked calendar leaves the supporting text unobscured", async () => {
+  await page.render(<DockedDateHarness />);
+  await userEvent.click(page.getByRole("button", { name: "Choose date" }));
+  const calendar = page.getByRole("dialog", { name: "Calendar" });
+  await expect.element(calendar).toBeVisible();
+
+  const supportingText = page.getByText("DD/MM/YYYY");
+  await expect
+    .poll(
+      () =>
+        calendar.element().getBoundingClientRect().top -
+        supportingText.element().getBoundingClientRect().bottom,
+    )
+    .toBeGreaterThanOrEqual(0);
+});
+
 test("the docked calendar button toggles the calendar", async () => {
   await page.render(<DockedDateHarness />);
   const button = page.getByRole("button", { name: "Choose date" });
