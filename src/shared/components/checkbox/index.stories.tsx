@@ -6,6 +6,7 @@ import preview from "#storybook/preview";
 import { Checkbox } from "./index";
 
 const meta = preview.meta({
+  title: "Components/Checkbox",
   component: Checkbox,
   args: { children: "Email me when a set launches" },
   parameters: {

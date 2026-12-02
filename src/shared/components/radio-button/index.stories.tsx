@@ -5,6 +5,7 @@ import preview from "#storybook/preview";
 import { RadioButton } from "./index";
 
 const meta = preview.meta({
+  title: "Components/Radio button",
   component: RadioButton,
   args: { name: "delivery", value: "standard", children: "Standard delivery" },
   parameters: {
