@@ -2,15 +2,17 @@
   --slider-track-size: 16px;
   --slider-track-radius: 8px;
   --slider-track-gap: 8px;
+  --slider-end-inset: 6px;
   --slider-thumb-height: 44px;
   --slider-thumb-target-size: max(var(--slider-thumb-height), 48px);
   --slider-thumb-width: 4px;
+  --slider-inline-centre: -50%;
   --slider-mask-direction: to right;
   --slider-track-inactive-color: var(--md-sys-color-secondary-container);
   --slider-track-active-color: var(--md-sys-color-primary);
   --slider-thumb-color: var(--md-sys-color-primary);
-  --slider-stop-color: var(--md-sys-color-primary);
-  --slider-stop-active-color: var(--md-sys-color-secondary-container);
+  --slider-stop-color: var(--md-sys-color-on-secondary-container);
+  --slider-stop-active-color: var(--md-sys-color-on-primary);
   --slider-label-color: var(--md-sys-color-on-surface);
 
   display: grid;
@@ -39,6 +41,7 @@
   }
 
   &:dir(rtl):not(.slider--vertical) {
+    --slider-inline-centre: 50%;
     --slider-mask-direction: to left;
   }
 
@@ -136,6 +139,17 @@
     }
   }
 
+  &__rail {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: var(--slider-end-inset);
+
+    .slider--vertical & {
+      inset-block: var(--slider-end-inset);
+      inset-inline: 0;
+    }
+  }
+
   &__track-segment {
     position: absolute;
     inset-block: 0;
@@ -164,12 +178,6 @@
       background: var(--slider-track-active-color);
     }
 
-    &__decorations {
-      position: absolute;
-      inset: 0;
-      mask-image: var(--slider-decoration-mask);
-    }
-
     .slider--vertical & {
       inset-block: auto 0;
       inset-inline: 0;
@@ -185,6 +193,12 @@
     }
   }
 
+  &__decorations {
+    position: absolute;
+    inset: 0;
+    mask-image: var(--slider-decoration-mask);
+  }
+
   &__stop {
     position: absolute;
     z-index: 1;
@@ -193,7 +207,7 @@
     block-size: 4px;
     border-radius: var(--md-sys-shape-full);
     background: var(--slider-stop-color);
-    translate: -50% -50%;
+    translate: var(--slider-inline-centre) -50%;
     transition: background-color var(--md-sys-motion-spring-fast-effects-duration)
       var(--md-sys-motion-spring-fast-effects);
 
@@ -250,7 +264,7 @@
     place-items: center;
     inline-size: 48px;
     block-size: var(--slider-thumb-target-size);
-    translate: -50% -50%;
+    translate: var(--slider-inline-centre) -50%;
     transition:
       inset-inline-start var(--md-sys-motion-spring-fast-spatial-duration)
         var(--md-sys-motion-spring-fast-spatial),
@@ -311,6 +325,17 @@
       inline-size: var(--slider-thumb-height);
       block-size: var(--slider-thumb-width);
     }
+
+    &--at-end::after {
+      position: absolute;
+      inset: 50% auto auto 50%;
+      inline-size: min(4px, 100%);
+      block-size: min(4px, 100%);
+      border-radius: var(--md-sys-shape-full);
+      background: var(--slider-stop-color);
+      translate: -50% -50%;
+      content: "";
+    }
   }
 
   &__value-indicator {
@@ -332,7 +357,7 @@
     color: var(--md-sys-color-inverse-on-surface);
     font: var(--md-sys-typescale-label-large);
     white-space: nowrap;
-    translate: -50% 0;
+    translate: var(--slider-inline-centre) 0;
     scale: 0.92;
     visibility: hidden;
     opacity: 0;

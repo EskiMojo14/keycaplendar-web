@@ -82,6 +82,22 @@ export const Discrete = meta.story({
   },
 });
 
+export const AtMaximum = meta.story({
+  args: { label: "Display size", "aria-label": undefined, defaultValue: 100, step: 10 },
+  play: async ({ canvas, userEvent, args }) => {
+    const slider = canvas.getByRole("slider", { name: "Display size" });
+    await expect(slider).toHaveValue("100");
+    await userEvent.tab();
+    await userEvent.keyboard("{PageDown}");
+    await expect(slider).toHaveValue("90");
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(90);
+    await userEvent.keyboard("{End}");
+    await expect(slider).toHaveValue("100");
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(100);
+    await userEvent.tab();
+  },
+});
+
 export const Continuous = meta.story({
   args: { defaultValue: 0.65, minValue: 0, maxValue: 1 },
 });

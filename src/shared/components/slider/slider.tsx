@@ -9,6 +9,7 @@ import type { SliderState } from "react-stately";
 import * as copy from "./copy";
 
 const sliderBem = BEMHelper("slider");
+const SLIDER_END_INSET = 6;
 const SLIDER_POINTER_DRAG_THRESHOLD = 4;
 const SLIDER_TRACK_GAP = 8;
 
@@ -195,6 +196,10 @@ function getStopPositions(minValue: number, maxValue: number, step?: number) {
   return stops;
 }
 
+function getRailPosition(percent: number) {
+  return `calc(var(--slider-end-inset) + ${percent} * (100% - 2 * var(--slider-end-inset)))`;
+}
+
 function SliderThumb({
   ariaLabel,
   form,
@@ -238,7 +243,10 @@ function SliderThumb({
       data-focus-visible={isFocusVisible || undefined}
       style={thumbStyle}
     >
-      <span {...sliderBem({ element: "handle" })} aria-hidden="true" />
+      <span
+        {...sliderBem({ element: "handle", modifier: { "at-end": percent === 1 } })}
+        aria-hidden="true"
+      />
       <span {...sliderBem({ element: "value-indicator" })} aria-hidden="true">
         {valueLabel}
       </span>
@@ -306,7 +314,7 @@ function SliderVisual({
   const iconNeedsInactiveTrack =
     hasInsetIcon &&
     trackWidth > 0 &&
-    thumbPercent * trackWidth < iconSize + iconInset + SLIDER_TRACK_GAP;
+    SLIDER_END_INSET + thumbPercent * trackWidth < iconSize + iconInset + SLIDER_TRACK_GAP;
   const trackPointerProps = {
     onPointerDownCapture: (event: ReactPointerEvent<HTMLDivElement>) => {
       setPointerOrigin({
@@ -350,10 +358,10 @@ function SliderVisual({
     : [state.getThumbPercent(0)];
   const trackSegments = getTrackSegments(startPercent, endPercent, thumbPositions);
   const stopPositions = getStopPositions(minValue, maxValue, step);
-  if (range || centered) stopPositions.unshift(0);
+  if (range || centered || (step !== undefined && step > 0)) stopPositions.unshift(0);
   const maskStops = ["#000 0"];
   for (const percent of thumbPositions) {
-    const position = `${percent * 100}%`;
+    const position = getRailPosition(percent);
     maskStops.push(
       `#000 calc(${position} - var(--slider-track-gap))`,
       `transparent calc(${position} - var(--slider-track-gap))`,
@@ -364,7 +372,7 @@ function SliderVisual({
   maskStops.push("#000 100%");
   const decorationStyle: SliderDecorationStyle = {
     "--slider-decoration-mask": `linear-gradient(var(--slider-mask-direction), ${maskStops.join(", ")})`,
-    "--slider-icon-thumb-position": `${thumbPercent * 100}%`,
+    "--slider-icon-thumb-position": getRailPosition(thumbPercent),
   };
   const modifiers = [
     `size-${size}`,
@@ -390,18 +398,25 @@ function SliderVisual({
           {label}
         </label>
       )}
-      <div
-        {...slider.trackProps}
-        {...sliderBem({ element: "track" })}
-        {...trackPointerProps}
-        ref={trackRef}
-      >
-        <span {...sliderBem({ element: "track-surface" })} aria-hidden="true">
+      <div {...slider.trackProps} {...sliderBem({ element: "track" })} {...trackPointerProps}>
+        <span
+          {...sliderBem({ element: "track-surface" })}
+          style={decorationStyle}
+          aria-hidden="true"
+        >
           {trackSegments.map((segment, index) => {
+            const start =
+              segment.startPercent === 0 && !segment.startAtThumb
+                ? "0px"
+                : getRailPosition(segment.startPercent);
+            const end =
+              segment.endPercent === 1 && !segment.endAtThumb
+                ? "100%"
+                : getRailPosition(segment.endPercent);
             const segmentStyle: SliderStyle = {
               "--slider-segment-end-gap": segment.endAtThumb ? "var(--slider-track-gap)" : "0px",
-              "--slider-segment-size": `${(segment.endPercent - segment.startPercent) * 100}%`,
-              "--slider-segment-start": `${segment.startPercent * 100}%`,
+              "--slider-segment-size": `calc(${end} - ${start})`,
+              "--slider-segment-start": start,
               "--slider-segment-start-gap": segment.startAtThumb
                 ? "var(--slider-track-gap)"
                 : "0px",
@@ -419,10 +434,9 @@ function SliderVisual({
               />
             );
           })}
-          <span {...sliderBem({ element: "decorations" })} style={decorationStyle}>
+          <span {...sliderBem({ element: "decorations" })}>
             {stopPositions.map((percent) => {
-              const position =
-                percent === 1 ? "calc(100% - 6px)" : percent === 0 ? "6px" : `${percent * 100}%`;
+              const position = getRailPosition(percent);
 
               return (
                 <span
@@ -441,32 +455,30 @@ function SliderVisual({
                 />
               );
             })}
-            {iconToRender && (
-              <span {...sliderBem({ element: "icon" })} aria-hidden="true">
-                {iconToRender}
-              </span>
-            )}
           </span>
+          {iconToRender && <span {...sliderBem({ element: "icon" })}>{iconToRender}</span>}
         </span>
-        <SliderThumb
-          ariaLabel={undefined}
-          form={form}
-          index={0}
-          name={name}
-          state={state}
-          thumbLabel={range ? thumbLabels[0] : undefined}
-          trackRef={trackRef}
-        />
-        {range && (
+        <div {...sliderBem({ element: "rail" })} ref={trackRef}>
           <SliderThumb
+            ariaLabel={undefined}
             form={form}
-            index={1}
+            index={0}
             name={name}
             state={state}
-            thumbLabel={thumbLabels[1]}
+            thumbLabel={range ? thumbLabels[0] : undefined}
             trackRef={trackRef}
           />
-        )}
+          {range && (
+            <SliderThumb
+              form={form}
+              index={1}
+              name={name}
+              state={state}
+              thumbLabel={thumbLabels[1]}
+              trackRef={trackRef}
+            />
+          )}
+        </div>
       </div>
     </div>
   );
