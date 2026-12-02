@@ -1,0 +1,17 @@
+export const enGbLocale = "en-GB";
+export const time = "Time";
+export const hour = "Hour";
+export const minute = "Minute";
+export const am = "am";
+export const pm = "pm";
+export const amOrPm = "AM or PM";
+export const cancel = "Cancel";
+export const ok = "OK";
+export const clockFace = "Clock face";
+export const textInput = "Text input";
+export const clock = "Clock";
+export const timeField = "Choose time";
+export const invalidHour = "Enter a valid hour.";
+export const invalidMinute = "Enter a valid minute.";
+export const selectHour = (hourLabel: string) => `Select hour ${hourLabel}`;
+export const selectMinute = (minuteLabel: string) => `Select minute ${minuteLabel}`;

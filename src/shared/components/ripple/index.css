@@ -4,6 +4,7 @@
   inset: 0;
   overflow: hidden;
   border-radius: inherit;
+  corner-shape: inherit;
   opacity: var(--md-sys-state-pressed-state-layer-opacity);
   pointer-events: none;
 
