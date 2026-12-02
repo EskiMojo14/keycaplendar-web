@@ -39,6 +39,11 @@ export interface DateRangePickerProps {
   isDateDisabled?: (date: IsoDate) => boolean;
 }
 
+type RangeInputError = {
+  field: "start" | "end" | "range";
+  message: string;
+};
+
 function getToday() {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -87,7 +92,7 @@ function DateRangePickerContent({
 
     return date ? formatInputDate(date) : "";
   });
-  const [error, setError] = useState<string>();
+  const [error, setError] = useState<RangeInputError>();
   const [today] = useState(getToday);
   const bounds = useMemo(() => getDateBounds(min, max), [max, min]);
   const constraints = useMemo<DateConstraints>(
@@ -131,19 +136,23 @@ function DateRangePickerContent({
     const startResult = parseInputDate(startText, constraints);
     const endResult = parseInputDate(endText, constraints);
 
+    if (startResult.status === "invalid") {
+      setError({ field: "start", message: startResult.message });
+      return null;
+    }
+
+    if (endResult.status === "invalid") {
+      setError({ field: "end", message: endResult.message });
+      return null;
+    }
+
     if (startResult.status !== "valid" || endResult.status !== "valid") {
-      setError(
-        startResult.status === "invalid"
-          ? startResult.message
-          : endResult.status === "invalid"
-            ? endResult.message
-            : copy.rangeRequired,
-      );
+      setError({ field: "range", message: copy.rangeRequired });
       return null;
     }
 
     if (isAfter(startResult.date, endResult.date)) {
-      setError(copy.rangeRequired);
+      setError({ field: "range", message: copy.rangeOrder });
       return null;
     }
 
@@ -154,17 +163,26 @@ function DateRangePickerContent({
   const syncInputs = () => {
     const startResult = parseInputDate(startText, constraints);
     const endResult = parseInputDate(endText, constraints);
-    const invalid = [startResult, endResult].find((result) => result.status === "invalid");
 
-    if (invalid?.status === "invalid") {
-      setError(invalid.message);
+    if (startResult.status === "invalid") {
+      setError({ field: "start", message: startResult.message });
+      return false;
+    }
+
+    if (endResult.status === "invalid") {
+      setError({ field: "end", message: endResult.message });
       return false;
     }
 
     const start = startResult.status === "valid" ? startResult.date : null;
     const end = endResult.status === "valid" ? endResult.date : null;
-    if ((!start && end) || (start && end && isAfter(start, end))) {
-      setError(copy.rangeRequired);
+    if ((!start && end) || (!start && !end)) {
+      setError({ field: "range", message: copy.rangeRequired });
+      return false;
+    }
+
+    if (start && end && isAfter(start, end)) {
+      setError({ field: "range", message: copy.rangeOrder });
       return false;
     }
 
@@ -221,7 +239,7 @@ function DateRangePickerContent({
       </header>
       {mode === "calendar" && error && (
         <p {...bem({ element: "calendar-error" })} role="alert">
-          {error}
+          {error.message}
         </p>
       )}
       {mode === "input" ? (
@@ -233,7 +251,8 @@ function DateRangePickerContent({
               autoComplete="off"
               inputMode="numeric"
               placeholder={dateInputFormat.placeholder}
-              supportingText={copy.dateFormat}
+              supportingText={error?.field === "start" ? error.message : copy.dateFormat}
+              error={error?.field === "start" ? error.message : undefined}
               onChange={(event) => {
                 setStartText(event.currentTarget.value);
                 setError(undefined);
@@ -245,14 +264,19 @@ function DateRangePickerContent({
               autoComplete="off"
               inputMode="numeric"
               placeholder={dateInputFormat.placeholder}
-              supportingText={error ?? copy.dateFormat}
-              error={error}
+              supportingText={error?.field === "end" ? error.message : copy.dateFormat}
+              error={error?.field === "end" ? error.message : undefined}
               onChange={(event) => {
                 setEndText(event.currentTarget.value);
                 setError(undefined);
               }}
             />
           </div>
+          {error?.field === "range" && (
+            <p {...bem({ element: "calendar-error" })} role="alert">
+              {error.message}
+            </p>
+          )}
           <footer {...bem({ element: "actions" })}>
             <Button color="text" onClick={() => onOpenChange(false)}>
               {copy.cancel}

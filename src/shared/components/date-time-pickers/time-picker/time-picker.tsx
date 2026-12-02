@@ -98,6 +98,7 @@ function useShortestRotation(angle: number) {
 
 interface DialLabel {
   key: string;
+  value: number;
   label: string;
   accessibleLabel: string;
   radius: number;
@@ -141,6 +142,7 @@ function TimeDial({
   const dialRef = useRef<HTMLFieldSetElement>(null);
   const dragRef = useRef<DialDrag | null>(null);
   const suppressClickRef = useRef(false);
+  const hourLabelRefs = useRef(new Map<number, HTMLButtonElement>());
   const minuteLabelRefs = useRef(new Map<number, HTMLButtonElement>());
   const is24Hour = hourCycle === "h24";
   const selectedIndex = selection === "hour" ? hour % 12 : minute / 5;
@@ -172,6 +174,8 @@ function TimeDial({
   };
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLFieldSetElement>) => {
+    if (!event.isPrimary || event.button !== 0) return;
+
     const target = event.target instanceof Element ? event.target : null;
     const label = target?.closest<HTMLButtonElement>(".time-picker__dial-label") ?? null;
     const startedOnLabel = Boolean(label);
@@ -215,7 +219,8 @@ function TimeDial({
       const label = is24Hour ? pad(hourValue) : String(index || 12);
 
       return {
-        key: `hour-${hourValue}`,
+        key: is24Hour ? `hour-${hourValue}` : `hour-position-${index}`,
+        value: hourValue,
         label,
         accessibleLabel: copy.selectHour(label),
         radius: isInner ? innerRadius : outerRadius,
@@ -230,6 +235,7 @@ function TimeDial({
         onStep: (direction) => {
           const nextHour = (hour + direction + 24) % 24;
           onHourChange(nextHour);
+          requestAnimationFrame(() => hourLabelRefs.current.get(nextHour)?.focus());
         },
       };
     },
@@ -239,13 +245,18 @@ function TimeDial({
 
     return {
       key: `minute-${value}`,
+      value,
       label: pad(value),
       accessibleLabel: copy.selectMinute(pad(value)),
       radius: outerRadius,
       index,
       selected: minute === value,
       onSelect: () => onMinuteChange(value),
-      onStep: (direction) => onMinuteChange((minute + direction * 5 + 60) % 60),
+      onStep: (direction) => {
+        const nextMinute = (minute + direction * 5 + 60) % 60;
+        onMinuteChange(nextMinute);
+        requestAnimationFrame(() => minuteLabelRefs.current.get(nextMinute)?.focus());
+      },
     };
   });
   const labels = selection === "hour" ? hourLabels : minuteLabels;
@@ -277,9 +288,13 @@ function TimeDial({
             <PickerButton
               {...bem({ element: "dial-label" })}
               ref={(element) => {
-                if (selection !== "minute") return;
-                if (element) minuteLabelRefs.current.set(label.index * 5, element);
-                else minuteLabelRefs.current.delete(label.index * 5);
+                if (selection === "hour") {
+                  if (element) hourLabelRefs.current.set(label.value, element);
+                  else hourLabelRefs.current.delete(label.value);
+                  return;
+                }
+                if (element) minuteLabelRefs.current.set(label.value, element);
+                else minuteLabelRefs.current.delete(label.value);
               }}
               key={label.key}
               type="button"
@@ -425,6 +440,12 @@ function TimePickerContent({
     setDraftTime((current) => ({ ...current, hour: nextHour }));
     if (mode === "clock") setInputHour(pad(getDisplayHour(nextHour, hourCycle)));
   };
+  const reportInputError = (field: Selection, message: string) => {
+    setInputError({ field, message });
+    requestAnimationFrame(() => {
+      (field === "hour" ? hourInputRef : minuteInputRef).current?.focus();
+    });
+  };
   const updateFromInputs = () => {
     const parsedHour = Number(inputHour);
     const parsedMinute = Number(inputMinute);
@@ -437,12 +458,12 @@ function TimePickerContent({
       parsedHour < minHour ||
       parsedHour > maxHour
     ) {
-      setInputError({ field: "hour", message: copy.invalidHour });
+      reportInputError("hour", copy.invalidHour);
       return null;
     }
 
     if (!inputMinute || !Number.isInteger(parsedMinute) || parsedMinute > 59) {
-      setInputError({ field: "minute", message: copy.invalidMinute });
+      reportInputError("minute", copy.invalidMinute);
       return null;
     }
 

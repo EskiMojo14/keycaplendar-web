@@ -33,6 +33,39 @@ test("dragging between clock labels selects the destination once", async () => {
   expect(onValueChange).toHaveBeenLastCalledWith("17:30");
 });
 
+test("the dial ignores secondary and non-primary pointer presses", async () => {
+  const onValueChange = vi.fn<(value: string) => void>();
+  await page.render(
+    <TimePicker open value="14:30" onOpenChange={() => {}} onValueChange={onValueChange} />,
+  );
+  const dial = page.getByRole("group", { name: "Clock face" }).element();
+  const bounds = dial.getBoundingClientRect();
+  const pointerEvents = [
+    { button: 2, isPrimary: true, pointerId: 31 },
+    { button: 0, isPrimary: false, pointerId: 32 },
+  ];
+
+  for (const { button, isPrimary, pointerId } of pointerEvents) {
+    dial.dispatchEvent(
+      new PointerEvent("pointerdown", {
+        bubbles: true,
+        button,
+        isPrimary,
+        pointerId,
+        pointerType: "mouse",
+        clientX: bounds.left + bounds.width / 2,
+        clientY: bounds.top + bounds.height / 2,
+      }),
+    );
+  }
+
+  await expect
+    .element(page.getByRole("button", { name: "Select hour 14" }))
+    .toHaveAttribute("aria-pressed", "true");
+  await userEvent.click(page.getByRole("button", { name: "OK" }));
+  expect(onValueChange).toHaveBeenLastCalledWith("14:30");
+});
+
 test("cancelling a dial press keeps the current hour and does not advance to minutes", async () => {
   await page.render(
     <TimePicker open value="14:30" onOpenChange={() => {}} onValueChange={() => {}} />,
@@ -72,6 +105,59 @@ test("choosing an hour moves focus to the nearest minute", async () => {
   await expect.element(page.getByRole("button", { name: "Select minute 30" })).toHaveFocus();
 });
 
+test("hour arrow navigation moves focus with the selected hour", async () => {
+  const onValueChange = vi.fn<(value: string) => void>();
+  await page.render(
+    <TimePicker open value="14:30" onOpenChange={() => {}} onValueChange={onValueChange} />,
+  );
+  const hour = page.getByRole("button", { name: "Select hour 14" });
+  hour.element().focus();
+  await userEvent.keyboard("{ArrowRight}");
+  const nextHour = page.getByRole("button", { name: "Select hour 15" });
+  await expect.element(nextHour).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(page.getByRole("button", { name: "Select minute 30" })).toHaveFocus();
+  await userEvent.click(page.getByRole("button", { name: "OK" }));
+
+  expect(onValueChange).toHaveBeenLastCalledWith("15:30");
+});
+
+test("minute arrow navigation moves focus with the selected minute", async () => {
+  const onValueChange = vi.fn<(value: string) => void>();
+  await page.render(
+    <TimePicker open value="14:30" onOpenChange={() => {}} onValueChange={onValueChange} />,
+  );
+  await userEvent.click(page.getByRole("button", { name: "Edit minutes (30)" }));
+  const minute = page.getByRole("button", { name: "Select minute 30" });
+  minute.element().focus();
+  await userEvent.keyboard("{ArrowRight}");
+  const nextMinute = page.getByRole("button", { name: "Select minute 35" });
+  await expect.element(nextMinute).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  await userEvent.click(page.getByRole("button", { name: "OK" }));
+
+  expect(onValueChange).toHaveBeenLastCalledWith("14:35");
+});
+
+test("12-hour keyboard stepping retains focus when crossing noon", async () => {
+  await page.render(
+    <TimePicker
+      open
+      value="11:30"
+      hourCycle="h12"
+      onOpenChange={() => {}}
+      onValueChange={() => {}}
+    />,
+  );
+  const hour = page.getByRole("button", { name: "Select hour 11" });
+  hour.element().focus();
+  await userEvent.keyboard("{ArrowUp}");
+
+  const noon = page.getByRole("button", { name: "Select hour 12" });
+  await expect.element(noon).toHaveFocus();
+  await expect.element(noon).toHaveAttribute("aria-pressed", "true");
+});
+
 test("time input accepts 24-hour values", async () => {
   const onValueChange = vi.fn<(value: string) => void>();
 
@@ -97,7 +183,7 @@ test("changing the period preserves an edited hour in text mode", async () => {
   await page.render(
     <TimePicker
       open
-      value="14:30"
+      value="02:30"
       hourCycle="h12"
       onOpenChange={() => {}}
       onValueChange={onValueChange}
@@ -128,5 +214,6 @@ test("time input only shows supporting text for an invalid value", async () => {
   await userEvent.click(page.getByRole("button", { name: "OK" }));
 
   await expect.element(hourField).toHaveAccessibleDescription("Enter a valid hour.");
+  await expect.element(hourField).toHaveFocus();
   expect(onValueChange).not.toHaveBeenCalled();
 });

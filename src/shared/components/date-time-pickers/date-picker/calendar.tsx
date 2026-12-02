@@ -79,6 +79,20 @@ function findNearestAvailableDate(date: Date, constraints: DateConstraints) {
   return null;
 }
 
+function findAvailableDateInDirection(date: Date, direction: -1 | 1, constraints: DateConstraints) {
+  const { min, max } = constraints.bounds;
+
+  for (
+    let candidate = date;
+    candidate >= min && candidate <= max;
+    candidate = addDays(candidate, direction)
+  ) {
+    if (!isDateUnavailable(candidate, constraints)) return candidate;
+  }
+
+  return null;
+}
+
 function getActiveDate(date: Date, constraints: DateConstraints) {
   return findNearestAvailableDate(date, constraints) ?? clampDate(date, constraints.bounds);
 }
@@ -145,9 +159,14 @@ export function DateCalendar({
     getActiveDate(parsedValue ?? parsedInitialDate ?? getToday(), constraints),
   );
   const [previousValue, setPreviousValue] = useState(value);
-  if (previousValue !== value) {
+  const valueChanged = previousValue !== value;
+  if (valueChanged) {
     setPreviousValue(value);
     if (parsedValue) setActiveDate(getActiveDate(parsedValue, constraints));
+  }
+  if ((!valueChanged || !parsedValue) && isDateUnavailable(activeDate, constraints)) {
+    const nextActiveDate = findNearestAvailableDate(activeDate, constraints);
+    if (nextActiveDate) setActiveDate(nextActiveDate);
   }
   const [view, setView] = useState<"days" | "months" | "years">("days");
   const dayRefs = useRef(new Map<IsoDate, HTMLButtonElement>());
@@ -165,21 +184,24 @@ export function DateCalendar({
   const monthNames = useMemo(() => getMonthNames(), []);
 
   const isDisabled = (date: Date) => isDateUnavailable(date, constraints);
-  const moveFocus = (target: Date) => {
-    if (isDisabled(target)) return;
+  const moveFocus = (target: Date, direction: -1 | 1) => {
+    const availableDate = findAvailableDateInDirection(target, direction, constraints);
+    if (!availableDate) return false;
 
     const update = () => {
-      setActiveDate(target);
+      setActiveDate(availableDate);
       if (view !== "days") setView("days");
-      requestAnimationFrame(() => dayRefs.current.get(toIsoDate(target))?.focus());
+      requestAnimationFrame(() => dayRefs.current.get(toIsoDate(availableDate))?.focus());
     };
 
-    if (!isSameMonth(target, activeDate)) {
-      const direction = target < activeDate ? "previous" : "next";
-      transitionDatePickerElement(calendarRef.current, update, direction);
+    if (!isSameMonth(availableDate, activeDate)) {
+      const transitionDirection = availableDate < activeDate ? "previous" : "next";
+      transitionDatePickerElement(calendarRef.current, update, transitionDirection);
     } else {
       update();
     }
+
+    return true;
   };
   const handleDayKeyDown = (event: KeyboardEvent<HTMLButtonElement>, date: Date) => {
     if (event.key === "Escape" && view !== "days") {
@@ -197,8 +219,9 @@ export function DateCalendar({
     });
 
     if (!target) return;
+    const direction = event.key === "Home" ? 1 : event.key === "End" ? -1 : target < date ? -1 : 1;
+    if (!moveFocus(target, direction)) return;
     event.preventDefault();
-    moveFocus(target);
   };
   const movePeriod = (period: CalendarPeriod, step: -1 | 1) => {
     const target = period === "month" ? addMonths(activeDate, step) : addYears(activeDate, step);
@@ -477,7 +500,6 @@ export function DateCalendar({
                             aria-current={isToday ? "date" : undefined}
                             aria-pressed={selected}
                             disabled={disabled}
-                            onFocus={() => setActiveDate(date)}
                             onClick={() => selectDate(date, isoDate)}
                             onKeyDown={(event) => handleDayKeyDown(event, date)}
                           >
