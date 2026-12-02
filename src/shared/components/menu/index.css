@@ -254,28 +254,21 @@
       --menu-item-state-opacity: var(--md-sys-state-hover-state-layer-opacity);
     }
 
-    &:focus-visible {
-      --menu-item-state-opacity: var(--md-sys-state-focus-state-layer-opacity);
-
-      outline: 3px solid var(--menu-focus-color);
-      outline-offset: -3px;
-    }
-
     &:active {
       --menu-item-state-opacity: var(--md-sys-state-pressed-state-layer-opacity);
     }
   }
 
-  &[data-active="true"]:not(:disabled) {
-    --menu-item-state-opacity: var(--md-sys-state-focus-state-layer-opacity);
-  }
-
-  :where(.menu[data-keyboard-navigation="true"]) &[data-active="true"]:not(:disabled) {
+  :where(.menu[data-keyboard-navigation="true"]) &:focus {
     outline: 3px solid var(--menu-focus-color);
     outline-offset: -3px;
+
+    &:not([aria-disabled="true"]) {
+      --menu-item-state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+    }
   }
 
-  .menu[data-keyboard-navigation="false"] &:focus-visible {
+  :where(.menu[data-keyboard-navigation="false"]) &:focus {
     outline: none;
   }
 
@@ -290,9 +283,7 @@
       color: inherit;
     }
 
-    &:is(:focus-visible, [data-active="true"]):not(:disabled) {
-      outline-color: var(--menu-selected-content-color);
-    }
+    --menu-focus-color: var(--menu-selected-content-color);
   }
 
   &:is(:disabled, [aria-disabled="true"]) {
@@ -372,14 +363,10 @@
       color: HighlightText;
       forced-color-adjust: none;
 
-      &:is(:focus-visible, [data-active="true"]):not(:disabled) {
-        outline-color: HighlightText;
-      }
+      --menu-focus-color: HighlightText;
     }
 
-    &:is(:focus-visible, [data-active="true"]):not(:disabled) {
-      outline-color: CanvasText;
-    }
+    --menu-focus-color: CanvasText;
 
     &:is(:disabled, [aria-disabled="true"]) {
       color: GrayText;

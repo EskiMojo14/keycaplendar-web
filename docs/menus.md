@@ -97,7 +97,7 @@ The color changes the popup, not its trigger or the autocomplete field's outline
 
 Use `MenuDivider` for a line within a continuous surface. For separate surfaces
 with a 2px gap, put every action inside a `MenuGroup`. Groups share one menu's
-keyboard sequence; they aren't separate focusgroups or submenus.
+keyboard sequence; they aren't separate menus.
 Groups accept an optional visible `label`, or native `aria-label` /
 `aria-labelledby` when no visible label is needed. Don't mix grouped and
 unwrapped actions in the same menu.
@@ -121,10 +121,10 @@ options in one continuous list, without gap groups or dividers.
 
 ## Interaction
 
-- Click toggles the menu, leaving focus on the trigger. Enter or Space opens and
-  focuses the first enabled action. Arrow Down/Up opens at the first/last action.
-- Arrow keys navigate enabled actions, Home/End reach the ends, and typing finds
-  actions by label. Disabled actions and dividers are skipped.
+- Click, Enter, Space, and Up/Down open the menu and focus the first action.
+- Up/Down wrap between actions, Home/End reach the ends, and typing finds actions
+  by label. Disabled actions can receive focus but cannot be activated. Dividers
+  and group labels never receive focus.
 - Escape closes and restores trigger focus. Tab closes and continues outside the
   menu; focus moving outside also closes it.
 - Selecting a command closes the menu and restores focus unless the action
@@ -135,12 +135,10 @@ options in one continuous list, without gap groups or dividers.
   Closed surfaces become inert immediately, so exit animations don't leave
   invisible actions in the keyboard or accessibility navigation order.
 
-Menus use native `focusgroup` where available, with arrow-key
-navigation installed only in unsupported browsers. Explicit ARIA menu/item roles
-are retained because the verified Chromium 150 runtime supports focusgroup movement
-but doesn't expose its inferred menu roles in the accessibility tree. Explicit roles
-preserve native movement while making the widget accessible. Invoker commands fall back
-to `popovertarget`; [browser initialization](browser-polyfills.md) loads the
+React Aria's `FocusScope` traverses the rendered menu items across groups.
+Native buttons and links still activate the commands, and disabled items use
+`aria-disabled` so they remain focusable. Invoker commands fall back to
+`popovertarget`; [browser initialization](browser-polyfills.md) loads the
 Popover polyfill only when needed, before components mount.
 Missing source anchoring receives a per-instance named anchor.
 Menus and [autocomplete fields](autocomplete-fields.md) share geometry helpers for consistent
@@ -190,9 +188,8 @@ Rows preserve the project's 48px minimum target: compact/default density are
 48px, and large density increases them to 56px. Larger text grows rows naturally.
 Keyboard focus is visibly outlined, forced colors retain
 borders and disabled states.
-Command items use `:focus-visible`: pointer clicks don't show keyboard outlines.
-Locally owned input modality also clears outlines when a pointer press follows
-keyboard navigation, even if the browser retains `:focus-visible`.
+Keyboard navigation shows a focus outline, including on disabled commands.
+Pointer opening and hovering can move focus without showing keyboard outlines.
 Forced colors omit decorative state layers and ripples.
 Command and link items use the shared bounded ripple for press feedback.
 The ripple uses the menu's on-surface state color and replaces the ordinary

@@ -1,12 +1,14 @@
 import { createLink } from "@tanstack/react-router";
 import type { AnyRouter, LinkComponentProps, RegisteredRouter } from "@tanstack/react-router";
-import { createContext, useContext, useEffect, useId, useRef, useState } from "react";
+import { createContext, useContext, useId, useRef, useState } from "react";
 import type {
   ComponentPropsWithRef,
   KeyboardEventHandler,
   MouseEventHandler,
   ReactNode,
 } from "react";
+import { FocusScope, useFocusManager } from "react-aria/FocusScope";
+import { useFilter } from "react-aria/useFilter";
 import BEMHelper from "react-bem-helper";
 
 import { useRipple } from "#/shared/components/ripple";
@@ -60,17 +62,20 @@ export interface ExternalLinkMenuItemProps
 
 type MenuActionElement = HTMLButtonElement | HTMLAnchorElement;
 
-function enabledItems(menu: HTMLElement) {
-  const items = menu.querySelectorAll<MenuActionElement>(
-    ".menu-item:not(:disabled, [aria-disabled='true'], [hidden], a:not([href]))",
-  );
-  return [...items].filter(
-    (item) =>
-      item.closest("[focusgroup]") === menu.firstElementChild && item.getClientRects().length,
+const blockActivation: MouseEventHandler<MenuActionElement> = (event) => {
+  event.preventDefault();
+  event.stopPropagation();
+};
+
+export function Menu(props: MenuProps) {
+  return (
+    <FocusScope>
+      <CommandMenu {...props} />
+    </FocusScope>
   );
 }
 
-export function Menu({
+function CommandMenu({
   trigger,
   children,
   align = "start",
@@ -83,6 +88,7 @@ export function Menu({
   onKeyDown,
   onKeyDownCapture,
   onPointerDownCapture,
+  onPointerMoveCapture,
   ...props
 }: MenuProps) {
   const generatedId = useId();
@@ -91,67 +97,43 @@ export function Menu({
   const menuRef = useRef<HTMLDivElement>(null);
   const groupRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const enterOnOpen = useRef<"first" | "last" | null>(null);
   const typeahead = useRef({ text: "", time: 0 });
   const [keyboardNavigation, setKeyboardNavigation] = useState(false);
+  const focusManager = useFocusManager();
+  const { startsWith } = useFilter({ sensitivity: "base" });
 
-  function focusBoundary(boundary: "first" | "last") {
-    const menu = menuRef.current;
-    if (!menu) return;
-    const items = enabledItems(menu);
-    const item = boundary === "first" ? items[0] : items.at(-1);
-    (item ?? groupRef.current)?.focus();
+  function isMenuItem(element: Element) {
+    return element.matches(".menu-item") && element.closest('[role="menu"]') === groupRef.current;
   }
-
-  useEffect(() => {
-    const menu = menuRef.current;
-    const group = menu?.firstElementChild;
-    if (!menu || !group || "focusGroup" in HTMLElement.prototype) return;
-    for (const item of menu.querySelectorAll<MenuActionElement>(".menu-item")) {
-      item.tabIndex = -1;
-    }
-  });
 
   const handleTriggerClick: MenuTriggerProps["onClick"] = (event) => {
     if (event.defaultPrevented) return;
     setKeyboardNavigation(event.detail === 0);
-    if (event.detail === 0) enterOnOpen.current ??= "first";
   };
   const handleTriggerKeyDown: MenuTriggerProps["onKeyDown"] = (event) => {
     if (event.defaultPrevented) return;
     setKeyboardNavigation(true);
     if (event.key === "Tab" && menuRef.current && isOpen(menuRef.current)) {
-      enterOnOpen.current = null;
       menuRef.current.hidePopover();
       return;
     }
     if (!["ArrowDown", "ArrowUp"].includes(event.key)) return;
     if (event.currentTarget.matches(":disabled, [aria-disabled='true']")) return;
     event.preventDefault();
-    const boundary = event.key === "ArrowUp" ? "last" : "first";
     if (menuRef.current && isOpen(menuRef.current)) {
-      focusBoundary(boundary);
+      const options = { accept: isMenuItem };
+      const item =
+        event.key === "ArrowUp"
+          ? focusManager?.focusLast(options)
+          : focusManager?.focusFirst(options);
+      if (!item) groupRef.current?.focus();
     } else {
-      enterOnOpen.current = boundary;
       event.currentTarget.click();
     }
   };
-  const handleSheetOpenChange = ({ open, sheet, trigger: button }: MenuSheetOpenChange) => {
-    if (!open) {
-      enterOnOpen.current = null;
-      typeahead.current.text = "";
-      return;
-    }
-
-    const boundary = enterOnOpen.current;
-    enterOnOpen.current = null;
-    if (boundary) {
-      const items = enabledItems(sheet);
-      const item = boundary === "first" ? items[0] : items.at(-1);
-      (item ?? groupRef.current)?.focus();
-    } else {
-      button.focus({ preventScroll: true });
-    }
+  const handleSheetOpenChange = ({ open }: MenuSheetOpenChange) => {
+    typeahead.current.text = "";
+    if (open && !focusManager?.focusFirst({ accept: isMenuItem })) groupRef.current?.focus();
   };
   const handleKeyDown: KeyboardEventHandler<HTMLDivElement> = (event) => {
     onKeyDown?.(event);
@@ -166,26 +148,17 @@ export function Menu({
       }
       return;
     }
-    const items = enabledItems(menu);
-    if (!items.length) return;
-    const current = items.findIndex((item) => item === document.activeElement);
-    if (current < 0 && ["ArrowDown", "ArrowUp"].includes(event.key)) {
+    const options = { accept: isMenuItem, wrap: true };
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
-      focusBoundary(event.key === "ArrowUp" ? "last" : "first");
+      if (event.key === "ArrowDown") focusManager?.focusNext(options);
+      else focusManager?.focusPrevious(options);
       return;
     }
-    if (
-      ["Home", "End"].includes(event.key) ||
-      (!("focusGroup" in HTMLElement.prototype) && ["ArrowDown", "ArrowUp"].includes(event.key))
-    ) {
+    if (event.key === "Home" || event.key === "End") {
       event.preventDefault();
-      const next =
-        event.key === "Home"
-          ? 0
-          : event.key === "End"
-            ? items.length - 1
-            : (current + (event.key === "ArrowUp" ? -1 : 1) + items.length) % items.length;
-      items[next]?.focus();
+      if (event.key === "Home") focusManager?.focusFirst(options);
+      else focusManager?.focusLast(options);
       return;
     }
     if (
@@ -193,28 +166,32 @@ export function Menu({
       event.key === " " ||
       event.ctrlKey ||
       event.metaKey ||
-      event.altKey
+      event.altKey ||
+      event.nativeEvent.isComposing
     )
       return;
     const now = performance.now();
     const previous = typeahead.current;
-    const text = (now - previous.time < 500 ? previous.text : "") + event.key.toLocaleLowerCase();
+    const key = event.key.toLocaleLowerCase();
+    const prefix = now - previous.time < 500 ? previous.text : "";
+    const text = prefix + key;
     typeahead.current = { text, time: now };
-    const repeated = text === event.key.toLocaleLowerCase().repeat(text.length);
-    const search = repeated ? event.key.toLocaleLowerCase() : text;
-    const start = previous.text && now - previous.time < 500 && !repeated ? 0 : 1;
-    for (let offset = start; offset < items.length + start; offset++) {
-      const item = items[(current + offset) % items.length];
+    const repeated = text === key.repeat(text.length);
+    const search = repeated ? key : text;
+    const matchesSearch = (item: Element) => {
+      if (!isMenuItem(item)) return false;
       const label =
-        item?.getAttribute("aria-label") ??
-        item?.querySelector(".menu-item__label")?.textContent ??
+        item.getAttribute("aria-label") ??
+        item.querySelector(".menu-item__label")?.textContent ??
         "";
-      if (label.trim().toLocaleLowerCase().startsWith(search)) {
-        event.preventDefault();
-        item?.focus();
-        break;
-      }
-    }
+      return startsWith(label.trim(), search);
+    };
+    const current = menu.ownerDocument.activeElement;
+    if (
+      (prefix && !repeated && current && matchesSearch(current)) ||
+      focusManager?.focusNext({ accept: matchesSearch, wrap: true })
+    )
+      event.preventDefault();
   };
   function closeMenu() {
     const menu = menuRef.current;
@@ -265,6 +242,12 @@ export function Menu({
           onPointerDownCapture?.(event);
           setKeyboardNavigation(false);
         }}
+        onPointerMoveCapture={(event) => {
+          onPointerMoveCapture?.(event);
+          if (!event.defaultPrevented && event.pointerType === "mouse") {
+            setKeyboardNavigation(false);
+          }
+        }}
         onKeyDownCapture={(event) => {
           onKeyDownCapture?.(event);
           if (!event.defaultPrevented) setKeyboardNavigation(true);
@@ -277,7 +260,6 @@ export function Menu({
         <div
           {...menuBem({ element: "items" })}
           ref={groupRef}
-          {...{ focusgroup: "menu nomemory" }}
           aria-label={props["aria-label"]}
           aria-labelledby={
             props["aria-label"] ? undefined : (props["aria-labelledby"] ?? triggerId)
@@ -317,6 +299,7 @@ export function MenuItem({
   trailingText,
   disabled,
   onClick,
+  onAuxClick,
   onBlur,
   onKeyDown,
   onKeyUp,
@@ -345,22 +328,13 @@ export function MenuItem({
       {...itemBem({ extra: className ?? "" })}
       type={type}
       role="menuitem"
-      disabled={isDisabled}
-      onClick={(event) => {
-        if (props["aria-disabled"] === true || props["aria-disabled"] === "true") {
-          event.preventDefault();
-          return;
-        }
-        onClick?.(event);
-      }}
+      aria-disabled={isDisabled || props["aria-disabled"]}
+      tabIndex={-1}
+      onClick={isDisabled ? blockActivation : onClick}
+      onAuxClick={isDisabled ? blockActivation : onAuxClick}
       onPointerMove={(event) => {
         onPointerMove?.(event);
-        if (
-          !event.defaultPrevented &&
-          event.pointerType === "mouse" &&
-          !isDisabled &&
-          !event.currentTarget.matches("[aria-disabled='true']")
-        ) {
+        if (!event.defaultPrevented && event.pointerType === "mouse") {
           event.currentTarget.focus({ preventScroll: true });
         }
       }}
@@ -402,14 +376,6 @@ export function ExternalLinkMenuItem({
     onPointerDown,
     onPointerLeave,
   });
-  const handleClick: MouseEventHandler<HTMLAnchorElement> = (event) => {
-    if (isDisabled) {
-      event.preventDefault();
-      event.stopPropagation();
-      return;
-    }
-    onClick?.(event);
-  };
   return (
     <a
       {...props}
@@ -418,12 +384,26 @@ export function ExternalLinkMenuItem({
       role="menuitem"
       aria-disabled={isDisabled || props["aria-disabled"]}
       href={isDisabled ? undefined : href}
-      tabIndex={isDisabled ? undefined : 0}
-      onClick={handleClick}
-      onAuxClick={isDisabled ? handleClick : onAuxClick}
+      tabIndex={-1}
+      onKeyDown={(event) => {
+        handlers.onKeyDown?.(event);
+        if (
+          event.defaultPrevented ||
+          event.key !== " " ||
+          event.altKey ||
+          event.ctrlKey ||
+          event.metaKey ||
+          event.nativeEvent.isComposing
+        )
+          return;
+        event.preventDefault();
+        if (!event.repeat && !isDisabled && href) event.currentTarget.click();
+      }}
+      onClick={isDisabled ? blockActivation : onClick}
+      onAuxClick={isDisabled ? blockActivation : onAuxClick}
       onPointerMove={(event) => {
         onPointerMove?.(event);
-        if (!event.defaultPrevented && event.pointerType === "mouse" && !isDisabled) {
+        if (!event.defaultPrevented && event.pointerType === "mouse") {
           event.currentTarget.focus({ preventScroll: true });
         }
       }}

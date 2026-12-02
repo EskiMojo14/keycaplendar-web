@@ -72,6 +72,8 @@ test("gap-separated groups and dividers preserve one keyboard navigation sequenc
   await expect.element(page.getByRole("separator")).toBeVisible();
   await expect.element(page.getByRole("menuitem", { name: "Copy" })).toHaveFocus();
   await userEvent.keyboard("{ArrowDown}");
+  await expect.element(page.getByRole("menuitem", { name: "Paste" })).toHaveFocus();
+  await userEvent.keyboard("{ArrowDown}");
   await expect.element(page.getByRole("menuitem", { name: "Rename" })).toHaveFocus();
   await userEvent.keyboard("{ArrowDown}");
   await expect.element(page.getByRole("menuitem", { name: "Delete" })).toHaveFocus();
@@ -85,17 +87,22 @@ test("gap-separated groups and dividers preserve one keyboard navigation sequenc
     .toHaveAttribute("aria-expanded", "false");
 });
 
-test("button menus open by keyboard, navigate enabled actions and restore focus", async () => {
+test("button menus open by keyboard, focus disabled actions without activating them, and restore focus", async () => {
   const action = vi.fn<() => void>();
+  const disabledAction = vi.fn<() => void>();
   await page.render(
     <>
       <Button>Previous control</Button>
       <Menu trigger={(props) => <Button {...props}>Actions</Button>}>
         <MenuItem onClick={action}>Copy</MenuItem>
-        <MenuItem disabled>Cut</MenuItem>
+        <MenuItem disabled onClick={disabledAction}>
+          Cut
+        </MenuItem>
         <MenuItem hidden>Hidden action</MenuItem>
         <MenuDivider />
-        <MenuItem aria-disabled="true">Paste</MenuItem>
+        <MenuItem aria-disabled="true" onClick={disabledAction}>
+          Paste
+        </MenuItem>
         <MenuItem>Rename</MenuItem>
         <MenuItem>Remove</MenuItem>
       </Menu>
@@ -112,6 +119,11 @@ test("button menus open by keyboard, navigate enabled actions and restore focus"
   await expect.element(page.getByRole("menu", { name: "Actions" })).toBeVisible();
   await expect.element(page.getByRole("menuitem", { name: "Copy" })).toHaveFocus();
   await userEvent.keyboard("{ArrowDown}");
+  await expect.element(page.getByRole("menuitem", { name: "Cut" })).toHaveFocus();
+  await userEvent.keyboard("{Enter} {ArrowDown}");
+  await expect.element(page.getByRole("menuitem", { name: "Paste" })).toHaveFocus();
+  await userEvent.keyboard("{Enter} {ArrowDown}");
+  expect(disabledAction).not.toHaveBeenCalled();
   await expect.element(page.getByRole("menuitem", { name: "Rename" })).toHaveFocus();
   await userEvent.keyboard("{End}");
   await expect.element(page.getByRole("menuitem", { name: "Remove" })).toHaveFocus();
@@ -123,8 +135,8 @@ test("button menus open by keyboard, navigate enabled actions and restore focus"
   await expect.element(trigger).toHaveFocus();
   await expect.element(trigger).toHaveAttribute("aria-expanded", "false");
   await userEvent.keyboard("{ArrowUp}");
-  await expect.element(page.getByRole("menuitem", { name: "Remove" })).toHaveFocus();
-  await userEvent.keyboard("{Home}{Enter}");
+  await expect.element(page.getByRole("menuitem", { name: "Copy" })).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
   expect(action).toHaveBeenCalledOnce();
   await expect.element(trigger).toHaveFocus();
   await expect.element(trigger).toHaveAttribute("aria-expanded", "false");
@@ -185,12 +197,9 @@ test("the positioning fallback stays attached to its button while scrolling", as
 });
 
 test("older-browser invokers and keyboard navigation still open and operate the menu", async () => {
-  const focusgroup = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "focusGroup");
   const invoker = Object.getOwnPropertyDescriptor(HTMLButtonElement.prototype, "commandForElement");
-  Reflect.deleteProperty(HTMLElement.prototype, "focusGroup");
   Reflect.deleteProperty(HTMLButtonElement.prototype, "commandForElement");
   onTestFinished(() => {
-    if (focusgroup) Object.defineProperty(HTMLElement.prototype, "focusGroup", focusgroup);
     if (invoker) Object.defineProperty(HTMLButtonElement.prototype, "commandForElement", invoker);
   });
   await page.render(
@@ -219,10 +228,9 @@ test("older-browser invokers and keyboard navigation still open and operate the 
   );
   const trigger = page.getByRole("button", { name: "Actions" });
   await trigger.click();
-  await userEvent.keyboard("{ArrowDown}");
   await expect.element(page.getByRole("menuitem", { name: "Copy" })).toHaveFocus();
   await userEvent.keyboard("{ArrowDown}");
-  await expect.element(page.getByRole("menuitem", { name: "Rename" })).toHaveFocus();
+  await expect.element(page.getByRole("menuitem", { name: "Paste" })).toHaveFocus();
   await userEvent.keyboard("{ArrowUp}");
   await expect.element(page.getByRole("menuitem", { name: "Copy" })).toHaveFocus();
   await userEvent.keyboard("{Escape}");
@@ -230,7 +238,7 @@ test("older-browser invokers and keyboard navigation still open and operate the 
   await expect.element(trigger).toHaveAttribute("aria-expanded", "false");
 });
 
-test("icon button menus toggle, light-dismiss, skip disabled actions and close after selection", async () => {
+test("pointer opening focuses the first item, even if disabled, and preserves light dismissal", async () => {
   const action = vi.fn<() => void>();
   await page.render(
     <>
@@ -239,17 +247,17 @@ test("icon button menus toggle, light-dismiss, skip disabled actions and close a
           <IconButton {...props} aria-label="More options" icon={<MdSymbol>more_vert</MdSymbol>} />
         )}
       >
-        <MenuItem onClick={action}>Edit</MenuItem>
         <MenuItem aria-disabled="true" onClick={action}>
           Delete
         </MenuItem>
+        <MenuItem onClick={action}>Edit</MenuItem>
       </Menu>
       <p>Outside the menu</p>
     </>,
   );
   const trigger = page.getByRole("button", { name: "More options" });
   await trigger.click();
-  await expect.element(trigger).toHaveFocus();
+  await expect.element(page.getByRole("menuitem", { name: "Delete" })).toHaveFocus();
   await expect.element(trigger).toHaveAttribute("aria-expanded", "true");
   await page.getByRole("menuitem", { name: "Delete" }).click({ force: true });
   expect(action).not.toHaveBeenCalled();
@@ -324,7 +332,7 @@ test("independent menus stay anchored and fit a narrow viewport near its edges",
   expect(rect.bottom).toBeLessThanOrEqual(second.element().getBoundingClientRect().top);
 });
 
-test("external link items preserve anchors, skip disabled destinations and dismiss on navigation", async () => {
+test("external link items preserve anchors, focus disabled items and dismiss on navigation", async () => {
   const anchorRef = createRef<HTMLAnchorElement>();
   const disabledClick = vi.fn<() => void>();
   const originalUrl = location.href;
@@ -357,10 +365,13 @@ test("external link items preserve anchors, skip disabled destinations and dismi
   await trigger.click();
   const unavailable = page.getByRole("menuitem", { name: "Unavailable" });
   await expect.element(unavailable).not.toHaveAttribute("href");
+  await userEvent.keyboard("{ArrowDown}");
+  await expect.element(unavailable).toHaveFocus();
+  await userEvent.keyboard("{Enter} ");
   await unavailable.click({ force: true });
   await unavailable.click({ button: "middle", force: true });
   expect(disabledClick).not.toHaveBeenCalled();
-  await userEvent.keyboard("{ArrowDown}{ArrowDown}");
+  await userEvent.keyboard("{ArrowDown}");
   const guide = page.getByRole("menuitem", { name: "Guide" });
   await expect.element(guide).toHaveFocus();
   expect(anchorRef.current).toBeInstanceOf(HTMLAnchorElement);
@@ -368,7 +379,7 @@ test("external link items preserve anchors, skip disabled destinations and dismi
   const help = page.getByRole("menuitem", { name: "Help" });
   await expect.element(help).toHaveAttribute("target", "_blank");
   await expect.element(help).toHaveAttribute("rel", "noreferrer");
-  await userEvent.keyboard("{Enter}");
+  await userEvent.keyboard(" ");
   await expect.poll(() => location.hash).toBe("#menu-guide");
   await expect.element(trigger).toHaveAttribute("aria-expanded", "false");
   await trigger.click();
