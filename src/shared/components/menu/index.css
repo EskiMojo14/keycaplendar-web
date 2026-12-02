@@ -259,7 +259,7 @@
     }
   }
 
-  :where(.menu[data-keyboard-navigation="true"]) &:focus {
+  :where(.menu[data-keyboard-navigation="true"]) &:is(:focus, [data-active="true"]) {
     outline: 3px solid var(--menu-focus-color);
     outline-offset: -3px;
 
