@@ -100,7 +100,7 @@ test("small-density swatches keep their expanded targets separate", async () => 
       </div>
     </DensityContext>,
   );
-  await page.getByRole("button", { name: "Preset colors" }).click();
+  await page.getByRole("button", { name: "Preset colours" }).click();
   const redPreset = page.getByRole("button", { name: "Red" });
 
   // Press the lower expanded target, outside the visible 32px button.
