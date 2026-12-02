@@ -41,6 +41,8 @@ close/Save row and a 128px header, with a label-large title and title-large
 headline in `on-surface-variant`. Both keep the date picker container color
 (`surface-container-high`), following Compose's full-screen `DateRangePicker`
 sample instead of the generic full-screen dialog's `surface`.
+On larger screens, the range calendar uses the same 360px dialog width as the
+single-date calendar and scrolls inside a compact surface.
 
 For example:
 
@@ -67,9 +69,16 @@ selectable date in that direction without changing the selection.
 
 Typed dates use the fixed `dd/mm/yyyy` en-GB order. The calendar starts weeks on
 Monday. The modal supports a calendar view and a text-entry view; the range
-dialog lets users select a start date and then an end date. Its scrollable
-calendar initially displays twelve months from the selected start date (or the
-current month).
+dialog lets users select a start date and then an end date. The calendar opens
+at the selected start month or the closest allowed month to today. Scroll up
+for earlier months and down for later months, within `min` and `max` (1900 to
+2100 by default). You can also tab to the calendar and scroll with the keyboard,
+or switch to text input to jump to a distant date. Selecting a day doesn't
+reset the scroll position. The calendar uses TanStack Virtual to render only
+nearby months and keep the focused date mounted while scrolling. The month
+list stays height-constrained during the mode morph, even when the dialog's
+own size caps are temporarily lifted.
+The headline shows both years for a range that crosses a year boundary.
 The range band shares the selected date's height and joins behind each endpoint
 at its center, so the selected date itself defines the rounded end shape.
 Calendar month and year navigation slides in the direction of travel, while
@@ -149,10 +158,9 @@ pressed state when reduced motion is enabled.
 ## Stories and tests
 
 Stories cover modal calendar and input modes, modal year-then-month selection,
-docked selection, the responsive picker, range selection, vertical and
-horizontal clock layouts, 12-hour display, and time input, including invalid
-input feedback. Run the
-picker browser tests with:
+docked selection, the responsive picker, range scrolling and cross-year
+selection, vertical and horizontal clock layouts, 12-hour display, and time
+input, including invalid input feedback. Run the picker browser tests with:
 
 ```sh
 vp test --project=browser src/shared/components/date-time-pickers/date-picker/index.browser.test.tsx src/shared/components/date-time-pickers/time-picker/index.browser.test.tsx

@@ -125,8 +125,12 @@ export function formatHeadline(date: Date) {
   }).format(date);
 }
 
-export function formatRangeHeadline(date: Date) {
-  return new Intl.DateTimeFormat(pickerLocale, { day: "numeric", month: "short" }).format(date);
+export function formatRangeHeadline(date: Date, includeYear = false) {
+  return new Intl.DateTimeFormat(pickerLocale, {
+    day: "numeric",
+    month: "short",
+    year: includeYear ? "numeric" : undefined,
+  }).format(date);
 }
 
 export function formatFullDate(date: Date) {

@@ -1,10 +1,9 @@
-import { addMonths, isAfter, isBefore, isSameDay, startOfMonth } from "date-fns";
+import { isAfter, isBefore, isSameYear } from "date-fns";
 import { useMemo, useRef, useState } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { Button } from "#/shared/components/buttons/button";
 import { IconButton } from "#/shared/components/buttons/icon-button";
-import { PickerButton } from "#/shared/components/date-time-pickers/picker-button";
 import { Dialog } from "#/shared/components/dialog";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field";
@@ -12,19 +11,15 @@ import { TextField } from "#/shared/components/text-field";
 import * as copy from "./copy";
 import {
   dateInputFormat,
-  formatFullDate,
   formatInputDate,
-  formatMonthYear,
   formatRangeHeadline,
   getDateBounds,
-  getMonthWeeks,
-  getWeekdayLabels,
-  isDateUnavailable,
   parseInputDate,
   parseIsoDate,
   toIsoDate,
 } from "./lib";
 import type { DateConstraints, IsoDate } from "./lib";
+import { DateRangeCalendar } from "./range-calendar";
 import { transitionDatePickerMode } from "./transition";
 
 const bem = BEMHelper("date-range-picker");
@@ -49,14 +44,6 @@ function getToday() {
   today.setHours(0, 0, 0, 0);
 
   return today;
-}
-
-function getCalendarAnchor(today: Date, bounds: DateConstraints["bounds"]) {
-  if (isBefore(today, bounds.min)) return bounds.min;
-  if (!isAfter(today, bounds.max)) return today;
-
-  const lastYearStart = addMonths(bounds.max, -11);
-  return isAfter(lastYearStart, bounds.min) ? lastYearStart : bounds.min;
 }
 
 export function DateRangePicker({ open, ...props }: DateRangePickerProps) {
@@ -109,13 +96,10 @@ function DateRangePickerContent({
   );
   const startDate = parseIsoDate(draft.start);
   const endDate = parseIsoDate(draft.end);
-  const activeDate = startDate ?? getCalendarAnchor(today, bounds);
-  const firstMonth = startOfMonth(activeDate);
-  const months = Array.from({ length: 12 }, (_, index) => addMonths(firstMonth, index));
-  const weekdays = useMemo(() => getWeekdayLabels(), []);
+  const crossesYears = startDate && endDate ? !isSameYear(startDate, endDate) : false;
   const headline =
     startDate && endDate
-      ? `${formatRangeHeadline(startDate)} – ${formatRangeHeadline(endDate)}`
+      ? `${formatRangeHeadline(startDate, crossesYears)} – ${formatRangeHeadline(endDate, crossesYears)}`
       : startDate
         ? formatRangeHeadline(startDate)
         : copy.rangeTitle;
@@ -214,6 +198,11 @@ function DateRangePickerContent({
             onClick={() => onOpenChange(false)}
           />
         )}
+        {mode === "calendar" && (
+          <Button {...bem({ element: "save" })} color="text" onClick={save}>
+            {copy.save}
+          </Button>
+        )}
         <div {...bem({ element: "heading" })}>
           <div {...bem({ element: "title" })}>
             {mode === "input" ? copy.rangeInputTitle : copy.rangeTitle}
@@ -228,11 +217,6 @@ function DateRangePickerContent({
           aria-label={mode === "input" ? copy.calendar : copy.textInput}
           onClick={toggleMode}
         />
-        {mode === "calendar" && (
-          <Button {...bem({ element: "save" })} color="text" onClick={save}>
-            {copy.save}
-          </Button>
-        )}
       </header>
       {mode === "calendar" && error && (
         <p {...bem({ element: "calendar-error" })} role="alert">
@@ -278,84 +262,14 @@ function DateRangePickerContent({
           </footer>
         </>
       ) : (
-        <div {...bem({ element: "months" })} aria-label={copy.calendar}>
-          {months.map((month) => {
-            const weeks = getMonthWeeks(month);
-            const monthLabel = formatMonthYear(month);
-
-            return (
-              <section {...bem({ element: "month" })} key={toIsoDate(month)}>
-                <h2 {...bem({ element: "month-title" })}>{monthLabel}</h2>
-                <table {...bem({ element: "table" })} aria-label={monthLabel}>
-                  <thead>
-                    <tr {...bem({ element: "weekdays" })}>
-                      {weekdays.map(({ narrow, long }, index) => (
-                        <th
-                          {...bem({ element: "weekday" })}
-                          key={`${long}-${index}`}
-                          scope="col"
-                          aria-label={long}
-                        >
-                          {narrow}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {weeks.map((week, weekIndex) => (
-                      <tr
-                        {...bem({ element: "week" })}
-                        key={`${toIsoDate(week[0] ?? month)}-${weekIndex}`}
-                      >
-                        {week.map((date) => {
-                          const isoDate = toIsoDate(date);
-                          const selectedStart = startDate ? isSameDay(date, startDate) : false;
-                          const selectedEnd = endDate ? isSameDay(date, endDate) : false;
-                          const inRange =
-                            startDate &&
-                            endDate &&
-                            (isSameDay(date, startDate) ||
-                              isSameDay(date, endDate) ||
-                              (isAfter(date, startDate) && isBefore(date, endDate)));
-                          const disabled = isDateUnavailable(date, constraints);
-
-                          return (
-                            <td
-                              {...bem({
-                                element: "cell",
-                                modifiers: [
-                                  ...(date.getMonth() !== month.getMonth()
-                                    ? ["outside-month"]
-                                    : []),
-                                  ...(inRange ? ["in-range"] : []),
-                                  ...(selectedStart ? ["range-start"] : []),
-                                  ...(selectedEnd ? ["range-end"] : []),
-                                ],
-                              })}
-                              key={isoDate}
-                            >
-                              <PickerButton
-                                {...bem({ element: "day" })}
-                                type="button"
-                                aria-label={formatFullDate(date)}
-                                aria-current={isSameDay(date, today) ? "date" : undefined}
-                                aria-pressed={selectedStart || selectedEnd}
-                                disabled={disabled}
-                                onClick={() => chooseDate(date)}
-                              >
-                                {date.getDate()}
-                              </PickerButton>
-                            </td>
-                          );
-                        })}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </section>
-            );
-          })}
-        </div>
+        <DateRangeCalendar
+          key={`${min}:${max}`}
+          startDate={startDate}
+          endDate={endDate}
+          today={today}
+          constraints={constraints}
+          onChooseDate={chooseDate}
+        />
       )}
     </div>
   );
