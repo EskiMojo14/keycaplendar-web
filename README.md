@@ -13,7 +13,7 @@ pnpm install
 pnpm dev
 ```
 
-The application is available at `http://localhost:3000`.
+The application is available at `http://localhost:3001`.
 
 Browse the Material 3 foundations and component work locally with Storybook:
 

@@ -12,7 +12,7 @@ test("a redirect displays queued flash messages once, without consuming them on 
     {
       name: "snackbar-flash",
       value: encodeURIComponent(JSON.stringify(messages)),
-      url: "http://127.0.0.1:3000",
+      url: "http://127.0.0.1:3001",
       httpOnly: true,
     },
   ]);

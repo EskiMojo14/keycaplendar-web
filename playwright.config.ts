@@ -11,7 +11,7 @@ export default defineConfig({
   reporter: "list",
   outputDir: "test-results",
   use: {
-    baseURL: "http://127.0.0.1:3000",
+    baseURL: "http://127.0.0.1:3001",
     trace: "retain-on-failure",
   },
   projects: [
@@ -22,7 +22,7 @@ export default defineConfig({
   ],
   webServer: {
     command: "pnpm dev --host 127.0.0.1",
-    url: "http://127.0.0.1:3000",
+    url: "http://127.0.0.1:3001",
     reuseExistingServer: false,
     env: {
       E2E: "true",
