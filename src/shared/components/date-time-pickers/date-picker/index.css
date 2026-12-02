@@ -472,24 +472,9 @@
 
   &__popover {
     --date-picker-docked-max-block-size: min(456px, calc(100dvh - 16px));
-    /* Clip outside the surface by its shadow's reach, with concentric corners. */
-    --date-picker-docked-clip-outset: 24px;
-    --date-picker-docked-clip-radius: calc(
-      var(--md-sys-shape-large) + var(--date-picker-docked-clip-outset)
-    );
-    --date-picker-docked-clip-open: inset(
-      calc(-1 * var(--date-picker-docked-clip-outset)) round var(--date-picker-docked-clip-radius)
-    );
-    --date-picker-docked-clip-below: inset(
-      calc(-1 * var(--date-picker-docked-clip-outset))
-        calc(-1 * var(--date-picker-docked-clip-outset)) 100%
-        calc(-1 * var(--date-picker-docked-clip-outset)) round var(--date-picker-docked-clip-radius)
-    );
-    --date-picker-docked-clip-above: inset(
-      100% calc(-1 * var(--date-picker-docked-clip-outset))
-        calc(-1 * var(--date-picker-docked-clip-outset))
-        calc(-1 * var(--date-picker-docked-clip-outset)) round var(--date-picker-docked-clip-radius)
-    );
+    --date-picker-docked-clip-open: inset(0 round var(--md-sys-shape-large));
+    --date-picker-docked-clip-below: inset(0 0 100% round var(--md-sys-shape-large));
+    --date-picker-docked-clip-above: inset(100% 0 0 round var(--md-sys-shape-large));
 
     position: fixed;
     z-index: 1;
@@ -503,7 +488,6 @@
     border-radius: var(--md-sys-shape-large);
     background: var(--md-sys-color-surface-container-high);
     color: var(--md-sys-color-on-surface);
-    box-shadow: var(--md-sys-elevation-shadow-level3);
     clip-path: var(--date-picker-docked-clip-below);
     opacity: 0;
     transition:
