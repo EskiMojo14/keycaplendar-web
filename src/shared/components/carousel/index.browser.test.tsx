@@ -1,3 +1,4 @@
+import type { MouseEventHandler } from "react";
 import { expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
@@ -222,6 +223,105 @@ test("dragging an item does not activate it", async () => {
   ]);
   expect(openLake).not.toHaveBeenCalled();
   await expect.element(page.getByRole("status")).toHaveTextContent("Coast, 2 of 3");
+});
+
+test("dragging a link scrolls the carousel without opening it", async () => {
+  const openLake = vi.fn<MouseEventHandler<HTMLAnchorElement>>((event) => event.preventDefault());
+  await page.render(
+    <div style={{ width: 320 }}>
+      <Carousel
+        label="Destinations"
+        variant="hero"
+        itemHeight={160}
+        items={[
+          {
+            id: "lake",
+            label: "Lake",
+            content: "Lake",
+            href: "https://example.com/lake",
+            onClick: openLake,
+          },
+          { id: "coast", label: "Coast", content: "Coast", onClick: () => {} },
+          { id: "forest", label: "Forest", content: "Forest", onClick: () => {} },
+        ]}
+      />
+    </div>,
+  );
+
+  await expect
+    .element(page.getByRole("button", { name: "Next item" }))
+    .toHaveAttribute("aria-disabled", "false");
+  const bounds = page.getByRole("link", { name: "Lake" }).element().getBoundingClientRect();
+  const start = { x: bounds.left + bounds.width * 0.75, y: bounds.top + 80 };
+  await userEvent.pointer([
+    { coords: start, keys: "[MouseLeft>]" },
+    { coords: { x: start.x - 4, y: start.y } },
+    { coords: { x: start.x - 10, y: start.y } },
+    { coords: { x: start.x - 120, y: start.y } },
+    { keys: "[/MouseLeft]" },
+  ]);
+  expect(openLake).not.toHaveBeenCalled();
+  await expect.element(page.getByRole("status")).toHaveTextContent("Coast, 2 of 3");
+});
+
+test("releasing outside the carousel does not start a drag on later hover", async () => {
+  await page.render(
+    <div style={{ width: 320 }}>
+      <Carousel label="Destinations" items={items} itemWidth={180} itemHeight={160} />
+    </div>,
+  );
+
+  await expect
+    .element(page.getByRole("button", { name: "Next item" }))
+    .toHaveAttribute("aria-disabled", "false");
+  const carousel = page.getByRole("region", { name: "Destinations" }).element();
+  const bounds = carousel.getBoundingClientRect();
+  const lake = page.getByRole("button", { name: "Lake" }).element();
+  const start = { x: bounds.right - 3, y: bounds.top + 80 };
+  await userEvent.pointer([
+    { coords: start, keys: "[MouseLeft>]" },
+    { coords: { x: bounds.right + 1, y: start.y } },
+    { keys: "[/MouseLeft]" },
+  ]);
+  const leftBeforeHover = lake.getBoundingClientRect().left;
+  await userEvent.pointer({ coords: { x: bounds.right - 60, y: start.y } });
+  await new Promise<void>((resolve) => {
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+  });
+  expect(lake.getBoundingClientRect().left).toBeCloseTo(leftBeforeHover, 1);
+});
+
+test.each([
+  { variant: "multi-browse", name: "multi-browse" },
+  { variant: "uncontained", name: "uncontained" },
+] as const)("$name dragging announces the item reached", async ({ variant }) => {
+  await page.render(
+    <div style={{ width: 320 }}>
+      <Carousel
+        label="Destinations"
+        variant={variant}
+        items={items}
+        itemWidth={180}
+        itemHeight={160}
+      />
+    </div>,
+  );
+
+  await expect
+    .element(page.getByRole("button", { name: "Next item" }))
+    .toHaveAttribute("aria-disabled", "false");
+  const bounds = page.getByRole("button", { name: "Lake" }).element().getBoundingClientRect();
+  const start = { x: bounds.left + bounds.width * 0.75, y: bounds.top + 80 };
+  const end = { x: start.x - 110, y: start.y };
+  await userEvent.pointer([
+    { coords: start, keys: "[MouseLeft>]" },
+    { coords: end },
+    { keys: "[/MouseLeft]" },
+  ]);
+  await expect.element(page.getByRole("status")).toHaveTextContent("Coast, 2 of 4");
+  await expect
+    .element(page.getByRole("button", { name: "Previous item" }))
+    .toHaveAttribute("aria-disabled", "false");
 });
 
 test("an item's caption remains visible while dragging resizes it", async () => {
