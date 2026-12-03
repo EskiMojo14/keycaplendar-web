@@ -65,6 +65,45 @@ test("formatting wraps selected text, returns focus and can remove its markers",
   await expect.element(field).toHaveValue("Peach");
 });
 
+test("inline formatting keeps boundary whitespace outside markers", async () => {
+  const ref = createRef<HTMLTextAreaElement>();
+  await page.render(<ControlledEditor value="Peach " ref={ref} />);
+  const field = page.getByRole("textbox", { name: "Description" });
+
+  ref.current!.setSelectionRange(0, 6);
+  await page.getByRole("button", { name: "Bold", exact: true }).click();
+  await expect.element(field).toHaveValue("**Peach** ");
+  expect(ref.current!.selectionStart).toBe(2);
+  expect(ref.current!.selectionEnd).toBe(7);
+
+  await field.fill("Peach ");
+  ref.current!.setSelectionRange(0, 6);
+  await page.getByRole("button", { name: "Italic", exact: true }).click();
+  await expect.element(field).toHaveValue("*Peach* ");
+
+  await field.fill("Peach ");
+  ref.current!.setSelectionRange(0, 6);
+  await page.getByRole("button", { name: "Strikethrough", exact: true }).click();
+  await expect.element(field).toHaveValue("~~Peach~~ ");
+
+  await field.fill("   ");
+  ref.current!.setSelectionRange(0, 3);
+  await page.getByRole("button", { name: "Bold", exact: true }).click();
+  await expect.element(field).toHaveValue("   ");
+});
+
+test("inline code preserves leading and trailing spaces", async () => {
+  const ref = createRef<HTMLTextAreaElement>();
+  await page.render(<ControlledEditor value=" Peach " ref={ref} />);
+  const field = page.getByRole("textbox", { name: "Description" });
+  ref.current!.setSelectionRange(0, 7);
+  await page.getByRole("button", { name: "Inline code", exact: true }).click();
+  await expect.element(field).toHaveValue("`  Peach  `");
+
+  await page.getByRole("tab", { name: "Preview", exact: true }).click();
+  expect(page.getByText("Peach", { exact: true }).element().textContent).toBe(" Peach ");
+});
+
 test("numbered lists format complete selected lines without consuming the next line", async () => {
   const ref = createRef<HTMLTextAreaElement>();
   await page.render(<ControlledEditor value={"Peach\nCream\nLeave this"} ref={ref} />);
@@ -74,6 +113,37 @@ test("numbered lists format complete selected lines without consuming the next l
   await expect
     .element(page.getByRole("textbox", { name: "Description" }))
     .toHaveValue("1. Peach\n2. Cream\nLeave this");
+});
+
+test("block formatting leaves only its placeholder selected", async () => {
+  const ref = createRef<HTMLTextAreaElement>();
+  await page.render(<ControlledEditor ref={ref} />);
+  const field = page.getByRole("textbox", { name: "Description" });
+
+  await page.getByRole("button", { name: "Heading", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Heading 2" }).click();
+  await userEvent.type(field, "Peach");
+  await expect.element(field).toHaveValue("## Peach");
+
+  await field.fill("");
+  await page.getByRole("button", { name: "Quote", exact: true }).click();
+  await userEvent.type(field, "Peach");
+  await expect.element(field).toHaveValue("> Peach");
+
+  await field.fill("");
+  await page.getByRole("button", { name: "Bulleted list" }).click();
+  await userEvent.type(field, "Peach");
+  await expect.element(field).toHaveValue("- Peach");
+
+  await field.fill("");
+  await page.getByRole("button", { name: "Numbered list" }).click();
+  await userEvent.type(field, "Peach");
+  await expect.element(field).toHaveValue("1. Peach");
+
+  await field.fill("");
+  await page.getByRole("button", { name: "Task list" }).click();
+  await userEvent.type(field, "Peach");
+  await expect.element(field).toHaveValue("- [ ] Peach");
 });
 
 test("links insert an editable URL and fenced code keeps embedded backticks intact", async () => {
