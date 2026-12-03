@@ -23,7 +23,41 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "designers": {
+            "color_systems": {
+                  Row: {
+                    "created_at": string,"is_generic": boolean,"name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"is_generic"?: boolean,"name": string
+                  }
+                  Update: {
+                    "created_at"?: string,"is_generic"?: boolean,"name"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"colors": {
+                  Row: {
+                    "code": string,"created_at": string,"system_name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"created_at"?: string,"system_name": string
+                  }
+                  Update: {
+                    "code"?: string,"created_at"?: string,"system_name"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "colors_system_name_fkey"
+      columns: ["system_name"]
+isOneToOne: false
+      referencedRelation: "color_systems"
+      referencedColumns: ["name"]
+    }
+                  ]
+                },"designers": {
                   Row: {
                     "created_at": string,"username": string
                   }
@@ -67,6 +101,38 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "keysets_with_status"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"keyset_colors": {
+                  Row: {
+                    "color_code": string,"created_at": string,"keyset_id": string,"system_name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "color_code": string,"created_at"?: string,"keyset_id": string,"system_name": string
+                  }
+                  Update: {
+                    "color_code"?: string,"created_at"?: string,"keyset_id"?: string,"system_name"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "keyset_colors_keyset_id_fkey"
+      columns: ["keyset_id"]
+isOneToOne: false
+      referencedRelation: "keysets"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "keyset_colors_keyset_id_fkey"
+      columns: ["keyset_id"]
+isOneToOne: false
+      referencedRelation: "keysets_with_status"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "keyset_colors_system_name_color_code_fkey"
+      columns: ["system_name","color_code"]
+isOneToOne: false
+      referencedRelation: "colors"
+      referencedColumns: ["system_name","code"]
     }
                   ]
                 },"keysets": {

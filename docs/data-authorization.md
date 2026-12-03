@@ -118,6 +118,25 @@ For example, `p_gb_launch => '2026-07-01'` with
 Vendor `country` is optional and may be null when unknown. Listing regions
 describe where a listing is available and do not establish the vendor's country.
 
+## Keyset colours
+
+`color_systems` holds editable colour systems, including the seeded `Generic`
+system marked by `is_generic`. `colors` holds a code within a system, and
+`keyset_colors` links sets to these shared records. For example, a set can
+have both `GMK` / `U9` for precise matching and `Generic` / `Red` for broad
+filtering. Generic tags are assigned independently; a precise colour does not
+automatically imply a generic tag. An empty set of links means no colours have
+been recorded, not necessarily that the set has no colours.
+
+The migration seeds the generic colours Red, Pink, Purple, Blue, Cyan, Teal,
+Green, Yellow, Orange, Brown, Grey, Black, White, and Beige. Editors and admins
+manage shared systems and codes; linked designers can assign existing colours
+only to their own sets. Everyone can read the systems, codes, and links.
+System names and codes are unique ignoring case within their scope and cannot
+have surrounding spaces. Renaming a system or code preserves its links;
+deleting one removes its dependent colours or links. These colour references
+are separate from the thumbnail-derived [palette seed](image-palettes.md).
+
 ## Keyset images
 
 The required `thumbnail` remains the main image URL. `supplemental_images` is
