@@ -99,26 +99,23 @@ export function MarkdownToolbar({ controlId, disabled, onAction }: MarkdownToolb
       aria-controls={controlId}
       onKeyDownCapture={navigate}
     >
-      {groups.map((group, index) => (
-        <div key={group.label} {...editorBem({ element: "toolbar-group" })}>
-          {index > 0 && <hr {...editorBem({ element: "separator" })} aria-orientation="vertical" />}
-          <ButtonGroup size="extra-small" aria-label={group.label}>
-            {group.actions.map(({ command, label, icon }) => (
-              <IconButton
-                key={command}
-                type="button"
-                color="tonal"
-                icon={icon}
-                aria-label={label}
-                tooltip={label}
-                aria-disabled={disabled}
-                tabIndex={nativeFocusGroup ? undefined : activeCommand === command ? 0 : -1}
-                onFocus={() => setActiveCommand(command)}
-                onClick={() => onAction(command)}
-              />
-            ))}
-          </ButtonGroup>
-        </div>
+      {groups.map((group) => (
+        <ButtonGroup key={group.label} size="extra-small" aria-label={group.label}>
+          {group.actions.map(({ command, label, icon }) => (
+            <IconButton
+              key={command}
+              type="button"
+              color="tonal"
+              icon={icon}
+              aria-label={label}
+              tooltip={label}
+              aria-disabled={disabled}
+              tabIndex={nativeFocusGroup ? undefined : activeCommand === command ? 0 : -1}
+              onFocus={() => setActiveCommand(command)}
+              onClick={() => onAction(command)}
+            />
+          ))}
+        </ButtonGroup>
       ))}
     </div>
   );
