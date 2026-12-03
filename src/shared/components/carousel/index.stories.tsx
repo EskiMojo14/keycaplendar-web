@@ -1,3 +1,13 @@
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  linkOptions,
+  RouterProvider,
+  useRouterState,
+} from "@tanstack/react-router";
+import { useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
 
 import preview from "#storybook/preview";
@@ -77,6 +87,75 @@ const mixedAspectItems: Array<CarouselItem> = items.map((item, index) => ({
   ...item,
   aspectRatio: destinations[index]?.aspectRatio,
 }));
+
+const linkItems: Array<CarouselItem> = [
+  {
+    id: "summary",
+    label: "Explore statistics",
+    ...linkOptions({ to: "/statistics/$tab", params: { tab: "summary" }, preload: "intent" }),
+    content: (
+      <>
+        <img src={lake} alt="" draggable={false} />
+        <div className="carousel-story-caption" aria-hidden="true">
+          <strong>Explore statistics</strong>
+          <span>See the bigger picture</span>
+        </div>
+      </>
+    ),
+  },
+  {
+    id: "guidance",
+    label: "Material Design guidance",
+    href: "https://m3.material.io/",
+    target: "_blank",
+    rel: "noopener noreferrer",
+    content: (
+      <>
+        <img src={coast} alt="" draggable={false} />
+        <div className="carousel-story-caption" aria-hidden="true">
+          <strong>Material Design</strong>
+          <span>Visit the design guidance</span>
+        </div>
+      </>
+    ),
+  },
+  {
+    id: "timelines",
+    label: "Statistics timelines unavailable",
+    disabled: true,
+    ...linkOptions({ to: "/statistics/$tab", params: { tab: "timelines" } }),
+    content: (
+      <>
+        <img src={forest} alt="" draggable={false} />
+        <div className="carousel-story-caption" aria-hidden="true">
+          <strong>Statistics timelines</strong>
+          <span>Coming soon</span>
+        </div>
+      </>
+    ),
+  },
+];
+
+function NavigationLayout() {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  return (
+    <div className="carousel-story">
+      <Carousel label="Places to explore" items={linkItems} itemHeight={280} />
+      <p>Current page: {pathname}</p>
+    </div>
+  );
+}
+
+function NavigationDemo() {
+  const [router] = useState(() => {
+    const root = createRootRoute({ component: NavigationLayout });
+    const statistics = createRoute({ getParentRoute: () => root, path: "statistics/$tab" });
+    const routeTree = root.addChildren([statistics]);
+    const history = createMemoryHistory({ initialEntries: ["/"] });
+    return createRouter({ routeTree, history });
+  });
+  return <RouterProvider router={router} />;
+}
 
 const meta = preview.meta({
   title: "Components/Carousel",
@@ -165,6 +244,22 @@ export const FullScreen = meta.story({
 export const DisabledItem = meta.story({
   args: {
     items: items.map((item, index) => (index === 1 ? { ...item, disabled: true } : item)),
+  },
+});
+
+export const Links = meta.story({
+  parameters: { controls: { disable: true } },
+  render: () => <NavigationDemo />,
+  play: async ({ canvas, userEvent }) => {
+    const external = canvas.getByRole("link", { name: "Material Design guidance" });
+    const disabled = canvas.getByRole("link", { name: "Statistics timelines unavailable" });
+    await expect(external).toHaveAttribute("href", "https://m3.material.io/");
+    await expect(disabled).toHaveAttribute("aria-disabled", "true");
+    await expect(disabled).not.toHaveAttribute("href");
+    await userEvent.click(canvas.getByRole("link", { name: "Explore statistics" }));
+    await waitFor(() =>
+      expect(canvas.getByText("Current page: /statistics/summary")).toBeVisible(),
+    );
   },
 });
 

@@ -1,6 +1,16 @@
-import type { MouseEventHandler } from "react";
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  linkOptions,
+  RouterProvider,
+} from "@tanstack/react-router";
+import type { MouseEventHandler, ReactNode } from "react";
 import { expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
+
+import type { Tab as StatisticsTab } from "#/routes/statistics/-constants";
 
 import { Carousel } from "./index";
 import type { CarouselItem } from "./index";
@@ -11,6 +21,289 @@ const items: Array<CarouselItem> = [
   { id: "forest", label: "Forest", content: "Forest", onClick: () => {} },
   { id: "dunes", label: "Dunes", content: "Dunes", onClick: () => {} },
 ];
+
+interface CarouselTestRouterOptions {
+  initialEntry?: string;
+  onStatisticsLoad?: () => void;
+}
+
+interface StatisticsParams {
+  tab: StatisticsTab;
+}
+
+interface SignInSearch {
+  error?: string;
+}
+
+function createCarouselTestRouter(
+  carousel: ReactNode,
+  { initialEntry = "/", onStatisticsLoad }: CarouselTestRouterOptions = {},
+) {
+  const root = createRootRoute({ component: () => carousel });
+  const statistics = createRoute({
+    getParentRoute: () => root,
+    path: "statistics/$tab",
+    loader: () => onStatisticsLoad?.(),
+  });
+  const signIn = createRoute({ getParentRoute: () => root, path: "sign-in" });
+  const routeTree = root.addChildren([statistics, signIn]);
+  const history = createMemoryHistory({ initialEntries: [initialEntry] });
+  return createRouter({ routeTree, history });
+}
+
+test("internal links navigate with their route parameters, search, hash and history options", async () => {
+  let modifiedClickPrevented: boolean | undefined;
+  let statisticsLoads = 0;
+  const router = createCarouselTestRouter(
+    <div style={{ width: 540 }}>
+      <Carousel
+        label="Explore"
+        itemWidth={180}
+        itemHeight={160}
+        onClick={(event) => {
+          if (event.metaKey) {
+            modifiedClickPrevented = event.defaultPrevented;
+            event.preventDefault();
+          }
+        }}
+        items={[
+          {
+            id: "summary",
+            label: "Statistics summary",
+            content: "Statistics summary",
+            ...linkOptions({
+              to: "/statistics/$tab",
+              params: { tab: "summary" },
+              hash: "overview",
+              preload: "intent",
+            }),
+          },
+          {
+            id: "sign-in",
+            label: "Sign in",
+            content: "Sign in",
+            ...linkOptions({
+              to: "/sign-in",
+              search: { error: "callback" },
+              hash: "account",
+              replace: true,
+            }),
+          },
+        ]}
+      />
+    </div>,
+    { onStatisticsLoad: () => statisticsLoads++ },
+  );
+  await router.load();
+  await page.render(<RouterProvider router={router} />);
+
+  const summary = page.getByRole("link", { name: "Statistics summary" });
+  await expect.element(summary).toHaveAttribute("href", "/statistics/summary#overview");
+  await summary.hover();
+  await expect.poll(() => statisticsLoads).toBe(1);
+  await userEvent.keyboard("{Meta>}");
+  await summary.click();
+  await userEvent.keyboard("{/Meta}");
+  expect(modifiedClickPrevented).toBe(false);
+  expect(router.state.location.pathname).toBe("/");
+
+  await summary.click();
+  await expect.poll(() => router.state.location.pathname).toBe("/statistics/summary");
+  expect(router.state.location.hash).toBe("overview");
+
+  await page.getByRole("link", { name: "Sign in" }).click();
+  await expect.poll(() => router.state.location.pathname).toBe("/sign-in");
+  expect(router.state.location.search).toMatchObject({ error: "callback" });
+  expect(router.state.location.hash).toBe("account");
+  router.history.back();
+  await expect.poll(() => router.state.location.pathname).toBe("/");
+});
+
+test("internal links support route-specific parameter updaters", async () => {
+  const router = createCarouselTestRouter(
+    <div style={{ width: 540 }}>
+      <Carousel
+        label="Explore"
+        itemWidth={180}
+        itemHeight={160}
+        items={[
+          {
+            id: "vendors",
+            label: "Other statistics",
+            content: "Other statistics",
+            ...linkOptions({
+              from: "/statistics/$tab",
+              to: "/statistics/$tab",
+              params: (previous: StatisticsParams) => ({
+                tab: previous.tab.toUpperCase() === "SUMMARY" ? "vendors" : "summary",
+              }),
+            }),
+          },
+        ]}
+      />
+    </div>,
+    { initialEntry: "/statistics/summary" },
+  );
+  await router.load();
+  await page.render(<RouterProvider router={router} />);
+
+  await page.getByRole("link", { name: "Other statistics" }).click();
+  await expect.poll(() => router.state.location.pathname).toBe("/statistics/vendors");
+});
+
+test("internal links support route-specific search updaters", async () => {
+  const router = createCarouselTestRouter(
+    <Carousel
+      label="Explore"
+      items={[
+        {
+          id: "sign-in",
+          label: "Update sign-in",
+          content: "Update sign-in",
+          ...linkOptions({
+            from: "/sign-in",
+            to: "/sign-in",
+            search: (previous: SignInSearch) => ({
+              error: previous.error === "callback" ? "retry" : "callback",
+            }),
+          }),
+        },
+      ]}
+    />,
+    { initialEntry: "/sign-in?error=callback" },
+  );
+  await router.load();
+  await page.render(<RouterProvider router={router} />);
+
+  await page.getByRole("link", { name: "Update sign-in" }).click();
+  await expect.poll(() => router.state.location.search).toMatchObject({ error: "retry" });
+});
+
+test("disabled router links remain focusable and do not navigate", async () => {
+  const activate = vi.fn<MouseEventHandler<HTMLAnchorElement>>();
+  const router = createCarouselTestRouter(
+    <Carousel
+      label="Explore"
+      items={[
+        {
+          id: "summary",
+          label: "Statistics summary",
+          content: "Statistics summary",
+          disabled: true,
+          onClick: activate,
+          ...linkOptions({ to: "/statistics/$tab", params: { tab: "summary" } }),
+        },
+      ]}
+    />,
+  );
+  await router.load();
+  await page.render(<RouterProvider router={router} />);
+
+  const summary = page.getByRole("link", { name: "Statistics summary" });
+  await expect.element(summary).toHaveAttribute("aria-disabled", "true");
+  await expect.element(summary).not.toHaveAttribute("href");
+  await userEvent.tab();
+  await expect.element(summary).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  await summary.click({ force: true });
+  await summary.click({ button: "middle", force: true });
+  expect(activate).not.toHaveBeenCalled();
+  expect(router.state.location.pathname).toBe("/");
+});
+
+test("dragging a router link scrolls the carousel without navigating", async () => {
+  const activate = vi.fn<MouseEventHandler<HTMLAnchorElement>>();
+  const router = createCarouselTestRouter(
+    <div style={{ width: 320 }}>
+      <Carousel
+        label="Explore"
+        variant="hero"
+        itemHeight={160}
+        items={[
+          {
+            id: "summary",
+            label: "Statistics summary",
+            content: "Statistics summary",
+            onClick: activate,
+            ...linkOptions({ to: "/statistics/$tab", params: { tab: "summary" } }),
+          },
+          { id: "coast", label: "Coast", content: "Coast", onClick: () => {} },
+          { id: "forest", label: "Forest", content: "Forest", onClick: () => {} },
+        ]}
+      />
+    </div>,
+  );
+  await router.load();
+  await page.render(<RouterProvider router={router} />);
+
+  await expect
+    .element(page.getByRole("button", { name: "Next item" }))
+    .toHaveAttribute("aria-disabled", "false");
+  const bounds = page
+    .getByRole("link", { name: "Statistics summary" })
+    .element()
+    .getBoundingClientRect();
+  const start = { x: bounds.left + bounds.width * 0.75, y: bounds.top + 80 };
+  await userEvent.pointer([
+    { coords: start, keys: "[MouseLeft>]" },
+    { coords: { x: start.x - 4, y: start.y } },
+    { coords: { x: start.x - 10, y: start.y } },
+    { coords: { x: start.x - 120, y: start.y } },
+    { keys: "[/MouseLeft]" },
+  ]);
+  expect(activate).not.toHaveBeenCalled();
+  expect(router.state.location.pathname).toBe("/");
+  await expect.element(page.getByRole("status")).toHaveTextContent("Coast, 2 of 3");
+});
+
+test("external links work without a router and retain their native destination", async () => {
+  const activate = vi.fn<MouseEventHandler<HTMLAnchorElement>>((event) => event.preventDefault());
+  const { rerender } = await page.render(
+    <Carousel
+      label="Explore"
+      items={[
+        {
+          id: "guide",
+          label: "Read the guide",
+          content: "Read the guide",
+          href: "https://example.com/guide",
+          target: "_blank",
+          rel: "noopener noreferrer",
+          onClick: activate,
+        },
+      ]}
+    />,
+  );
+
+  const guide = page.getByRole("link", { name: "Read the guide" });
+  await expect.element(guide).toHaveAttribute("href", "https://example.com/guide");
+  await expect.element(guide).toHaveAttribute("target", "_blank");
+  await expect.element(guide).toHaveAttribute("rel", "noopener noreferrer");
+  await userEvent.tab();
+  await userEvent.keyboard("{Enter}");
+  expect(activate).toHaveBeenCalledOnce();
+
+  await rerender(
+    <Carousel
+      label="Explore"
+      items={[
+        {
+          id: "guide",
+          label: "Read the guide",
+          content: "Read the guide",
+          href: "https://example.com/guide",
+          disabled: true,
+          onClick: activate,
+        },
+      ]}
+    />,
+  );
+  await expect.element(guide).not.toHaveAttribute("href");
+  await expect.element(guide).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  await guide.click({ button: "middle", force: true });
+  expect(activate).toHaveBeenCalledOnce();
+});
 
 test("navigation announces the settled item and retains focus at the end", async () => {
   await page.render(
