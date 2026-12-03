@@ -103,6 +103,21 @@ test("the toolbar is one Tab stop and arrow navigation crosses groups in both di
   await expect.element(page.getByRole("textbox", { name: "Description" })).toHaveFocus();
 });
 
+test("the heading menu sets, switches and removes heading levels", async () => {
+  await page.render(<ControlledEditor value="# Peach" />);
+  const field = page.getByRole("textbox", { name: "Description" });
+  const heading = page.getByRole("button", { name: "Heading", exact: true });
+  heading.element().focus();
+  await userEvent.keyboard("{ArrowDown}");
+  await expect.element(page.getByRole("menuitem", { name: "Heading 1" })).toHaveFocus();
+  await userEvent.keyboard("{ArrowDown}{ArrowDown}{Enter}");
+  await expect.element(field).toHaveValue("### Peach");
+  await expect.element(field).toHaveFocus();
+  await heading.click();
+  await page.getByRole("menuitem", { name: "Heading 3" }).click();
+  await expect.element(field).toHaveValue("Peach");
+});
+
 test("unavailable actions and character limits do not change the document", async () => {
   const { rerender } = await page.render(<ControlledEditor value="Peach" readOnly />);
   const bold = page.getByRole("button", { name: "Bold", exact: true });

@@ -1,13 +1,16 @@
 import { useHydrated } from "@tanstack/react-router";
-import { useState } from "react";
-import type { KeyboardEvent } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { ButtonGroup } from "#/shared/components/buttons/button-group";
 import { IconButton } from "#/shared/components/buttons/icon-button";
+import { Menu, MenuItem } from "#/shared/components/menu";
+import type { MenuTriggerProps } from "#/shared/components/menu";
 import { MdSymbol } from "#/shared/components/symbol";
 
 import * as copy from "./copy";
+import { headingLevels } from "./formatting";
 import type { MarkdownCommand } from "./formatting";
 
 const editorBem = BEMHelper("markdown-editor");
@@ -28,7 +31,7 @@ const groups = [
   {
     label: copy.blocks,
     actions: [
-      { command: "heading", label: copy.heading, icon: <MdSymbol>format_h2</MdSymbol> },
+      { menu: "heading", label: copy.heading, icon: <MdSymbol>title</MdSymbol> },
       { command: "quote", label: copy.quote, icon: <MdSymbol>format_quote</MdSymbol> },
       { command: "codeBlock", label: copy.codeBlock, icon: <MdSymbol>data_object</MdSymbol> },
     ],
@@ -58,6 +61,9 @@ const groups = [
   },
 ] as const;
 
+type ToolbarAction = (typeof groups)[number]["actions"][number];
+type ToolbarControl = MarkdownCommand | "heading";
+
 interface MarkdownToolbarProps {
   controlId: string;
   disabled: boolean;
@@ -67,16 +73,25 @@ interface MarkdownToolbarProps {
 export function MarkdownToolbar({ controlId, disabled, onAction }: MarkdownToolbarProps) {
   const hydrated = useHydrated();
   const nativeFocusGroup = hydrated && "focusGroup" in HTMLElement.prototype;
-  const [activeCommand, setActiveCommand] = useState<MarkdownCommand>("bold");
+  const [activeControl, setActiveControl] = useState<ToolbarControl>("bold");
+  const headingMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (disabled) headingMenuRef.current?.hidePopover();
+  }, [disabled]);
 
   function navigate(event: KeyboardEvent<HTMLDivElement>) {
     if (event.altKey || event.ctrlKey || event.metaKey || event.nativeEvent.isComposing) return;
     if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    // The heading menu's popover lives inside the toolbar but owns its own keys.
+    if (event.target instanceof Element && event.target.closest('[role="menu"]')) return;
     // The toolbar, rather than each ButtonGroup, owns cross-group navigation.
     event.stopPropagation();
     if (nativeFocusGroup) return;
     if (!(event.target instanceof HTMLButtonElement)) return;
-    const controls = [...event.currentTarget.querySelectorAll<HTMLButtonElement>("button")];
+    const controls = [
+      ...event.currentTarget.querySelectorAll<HTMLButtonElement>("button:not([role='menuitem'])"),
+    ];
     const index = controls.indexOf(event.target);
     if (index < 0) return;
     const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
@@ -90,6 +105,54 @@ export function MarkdownToolbar({ controlId, disabled, onAction }: MarkdownToolb
     controls[next]?.focus();
   }
 
+  function renderButton(
+    control: ToolbarControl,
+    label: string,
+    icon: ReactNode,
+    buttonProps: MenuTriggerProps | { onClick: () => void },
+  ) {
+    return (
+      <IconButton
+        key={control}
+        type="button"
+        color="tonal"
+        icon={icon}
+        aria-label={label}
+        tooltip={label}
+        aria-disabled={disabled}
+        tabIndex={nativeFocusGroup ? undefined : activeControl === control ? 0 : -1}
+        onFocus={() => setActiveControl(control)}
+        {...buttonProps}
+      />
+    );
+  }
+
+  function renderAction(action: ToolbarAction) {
+    if ("command" in action) {
+      return renderButton(action.command, action.label, action.icon, {
+        onClick: () => onAction(action.command),
+      });
+    }
+    return (
+      <Menu
+        key={action.menu}
+        ref={headingMenuRef}
+        {...{ focusgroup: "none" }}
+        trigger={(props) => renderButton(action.menu, action.label, action.icon, props)}
+      >
+        {headingLevels.map((level) => (
+          <MenuItem
+            key={level}
+            icon={<MdSymbol>{`format_h${level}`}</MdSymbol>}
+            onClick={() => onAction(`heading${level}`)}
+          >
+            {copy.headingLevel(level)}
+          </MenuItem>
+        ))}
+      </Menu>
+    );
+  }
+
   return (
     <div
       {...editorBem({ element: "toolbar" })}
@@ -101,20 +164,7 @@ export function MarkdownToolbar({ controlId, disabled, onAction }: MarkdownToolb
     >
       {groups.map((group) => (
         <ButtonGroup key={group.label} size="extra-small" aria-label={group.label}>
-          {group.actions.map(({ command, label, icon }) => (
-            <IconButton
-              key={command}
-              type="button"
-              color="tonal"
-              icon={icon}
-              aria-label={label}
-              tooltip={label}
-              aria-disabled={disabled}
-              tabIndex={nativeFocusGroup ? undefined : activeCommand === command ? 0 : -1}
-              onFocus={() => setActiveCommand(command)}
-              onClick={() => onAction(command)}
-            />
-          ))}
+          {group.actions.map(renderAction)}
         </ButtonGroup>
       ))}
     </div>

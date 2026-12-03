@@ -55,7 +55,10 @@ transition; reduced-motion preferences disable the animation.
 
 The Edit panel composes standard `ButtonGroup`s with tonal `IconButton`s for
 bold, italic, strikethrough, inline code, headings, quotes, fenced code blocks,
-bulleted/numbered/task lists, links and images. These are insertion actions,
+bulleted/numbered/task lists, links and images. The heading button opens a
+`Menu` of levels 1–6; choosing a level replaces any existing heading level on
+the selected lines, and choosing the current level removes it. These are
+insertion actions,
 not persistent rich-text toggles; no formatting mode is left switched on.
 Bold, italic, strikethrough and line prefixes can remove matching formatting.
 
@@ -68,7 +71,9 @@ controlled update. A format that would exceed `maxLength` is rejected with a
 visible explanation instead of being truncated.
 
 The labelled toolbar is one Tab stop. Left/Right moves across all groups and
-wraps, respecting RTL; Home/End reach the first/last action. Native `focusgroup`
+wraps, respecting RTL; Home/End reach the first/last action. The heading menu
+keeps its own Up/Down navigation and is excluded from toolbar navigation.
+Native `focusgroup`
 handles this where supported, with a roving-tabindex fallback elsewhere.
 Disabled and read-only editors expose the commands as unavailable. Groups wrap
 as complete units on narrow screens rather than scrolling or splitting their

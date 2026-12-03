@@ -89,9 +89,12 @@ export const FormattingToolbar = meta.story({
     await userEvent.keyboard("Peach");
     await expect(field).toHaveValue("**Peach**");
     await expect(args.onValueChange).toHaveBeenLastCalledWith("**Peach**");
+    await userEvent.click(canvas.getByRole("button", { name: "Heading" }));
+    await userEvent.click(await canvas.findByRole("menuitem", { name: "Heading 2" }));
+    await expect(field).toHaveValue("## **Peach**");
     await userEvent.click(canvas.getByRole("tab", { name: "Preview" }));
     await canvas.findByRole("tabpanel", { name: "Preview" });
-    await expect(canvas.getByText("Peach", { exact: true })).toBeVisible();
+    await expect(canvas.getByRole("heading", { level: 2, name: "Peach" })).toBeVisible();
   },
 });
 
