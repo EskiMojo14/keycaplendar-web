@@ -140,6 +140,7 @@ function CarouselLink({ item }: CarouselLinkProps) {
       {...carouselBem({ element: "action", extra: "m3e-carousel__action" })}
       aria-disabled={item.disabled || undefined}
       aria-label={item.label}
+      draggable={false}
       href={item.disabled ? undefined : item.href}
       onAuxClick={item.disabled ? handleClick : undefined}
       onClick={handleClick}
@@ -401,6 +402,10 @@ export function Carousel({
   function handlePointerMove(event: PointerEvent<HTMLDivElement>) {
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
+    if ((event.buttons & 1) === 0) {
+      finishPointerDrag(event, true);
+      return;
+    }
     const vertical = variant === "full-screen";
     const delta = vertical ? event.clientY - drag.startY : event.clientX - drag.startX;
     if (!drag.dragging && Math.abs(delta) < 6) return;
@@ -408,6 +413,7 @@ export function Carousel({
     const viewport = event.currentTarget;
     if (!drag.dragging) {
       drag.dragging = true;
+      targetIndexRef.current = null;
       rootRef.current?.setAttribute("data-dragging", "");
       viewport.setPointerCapture(event.pointerId);
       if (rootRef.current?.hasAttribute("data-scrolling")) {
