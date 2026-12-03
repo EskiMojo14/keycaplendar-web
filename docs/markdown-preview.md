@@ -1,0 +1,45 @@
+# Markdown preview
+
+Use `MarkdownPreview` to display Markdown consistently throughout the UI.
+`MarkdownEditor` uses the same component in its Preview tab.
+
+```tsx
+import { MarkdownPreview } from "#/shared/components/markdown/preview";
+
+<MarkdownPreview value={description} />;
+```
+
+`value` is the Markdown string. Standard div props, including `className`,
+`style`, `dir`, accessibility attributes and `ref`, apply to the wrapper.
+The component owns rendering; it does not accept children, plugins or raw HTML
+overrides. Empty content renders no message; callers own any empty state.
+
+## Rendering and safety
+
+[react-markdown](https://github.com/remarkjs/react-markdown) renders Markdown as
+React elements using unified, remark and rehype, without `dangerouslySetInnerHTML`.
+It supports CommonMark;
+[remark-gfm](https://github.com/remarkjs/remark-gfm) adds tables, task lists,
+strikethrough, autolinks and footnotes.
+
+The renderer was chosen for its standards-based parser, React integration,
+safe defaults and maintained unified ecosystem. Its repository was not archived
+and showed upstream activity in October 2026 when selected. The tradeoff is
+a parser dependency graph rather than a tiny handwritten formatter.
+
+Raw HTML is omitted (`skipHtml`); the renderer's default safe URL transformation
+is retained. No raw-HTML plugins or custom URL bypasses are enabled. Markdown
+images can still request remote URLs; this is not a network-isolation boundary.
+Code blocks are plain text, without syntax-highlighting dependencies.
+
+## Presentation
+
+The wrapper uses body-large typography with matching letter spacing, inherits
+text colour, wraps long text and scrolls wide content horizontally. Generated
+headings, links, tables, code and images otherwise retain their browser styles.
+These shared defaults live with the component and load through the shared
+stylesheet.
+
+The component adds no surface, padding, minimum height or vertical height cap.
+Callers own those layout decisions. The editor retains its panel padding,
+minimum height, vertical scrolling and editor-specific empty state.

@@ -65,6 +65,8 @@ verified project decisions.
   floating/notched labels, supporting/error text, native forms and accessible icon actions.
 - [Markdown editor](markdown-editor.md): Controlled Markdown editing with separate
   Edit/Preview tabs, safe GFM rendering and shared MD3 components.
+- [Markdown preview](markdown-preview.md): Shared Markdown display, safe GFM
+  rendering, typography and overflow containment inside and outside the editor.
 - [File inputs](file-inputs.md): Native file selection with a styled drop zone,
   form submission, validation feedback, and disabled behaviour.
 - [Autocomplete fields](autocomplete-fields.md): Typed outlined single/multiple

@@ -33,7 +33,7 @@ Read the [Markdown guide](https://www.markdownguide.org/).
 `;
 
 const meta = preview.meta({
-  title: "Components/Markdown editor",
+  title: "Components/Markdown/Editor",
   component: MarkdownEditor,
   args: {
     label: "Description",

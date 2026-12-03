@@ -2,10 +2,9 @@ import { radEventListeners } from "rad-event-listeners";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import BEMHelper from "react-bem-helper";
 import { flushSync } from "react-dom";
-import Markdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 
 import { EmptyState } from "#/shared/components/empty-state";
+import { MarkdownPreview } from "#/shared/components/markdown/preview";
 import { MdSymbol } from "#/shared/components/symbol";
 import { Tabs, TabList, Tab, TabPanels, TabPanel } from "#/shared/components/tabs";
 import { TextField } from "#/shared/components/text-field";
@@ -19,7 +18,6 @@ import type { MarkdownCommand } from "./formatting";
 import { MarkdownToolbar } from "./toolbar";
 
 const editorBem = BEMHelper("markdown-editor");
-const remarkPlugins = [remarkGfm];
 
 function useMarkdownEditorTabResize() {
   const panelsRef = useRef<HTMLDivElement>(null);
@@ -206,19 +204,17 @@ export function MarkdownEditor({
             </div>
           </TabPanel>
           <TabPanel {...editorBem({ element: "preview-panel" })} value="preview">
-            <div {...editorBem({ element: "preview" })}>
-              {value.trim() ? (
-                <Markdown remarkPlugins={remarkPlugins} skipHtml>
-                  {value}
-                </Markdown>
-              ) : (
+            {value.trim() ? (
+              <MarkdownPreview {...editorBem({ element: "preview" })} value={value} />
+            ) : (
+              <div {...editorBem({ element: "preview" })}>
                 <EmptyState
                   icon={<MdSymbol>edit_note</MdSymbol>}
                   title={copy.emptyPreviewTitle}
                   supporting={copy.emptyPreviewSupporting}
                 />
-              )}
-            </div>
+              </div>
+            )}
           </TabPanel>
         </TabPanels>
       </Tabs>
