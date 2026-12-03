@@ -54,6 +54,11 @@
       scroll-padding-inline-start: 52px;
     }
 
+    /* The spring indicator overshoots the last tab; only scroll when tabs overflow. */
+    &[data-orientation="horizontal"]:not([data-scrollable]) {
+      overflow-x: hidden;
+    }
+
     &[data-orientation="horizontal"] {
       background: linear-gradient(
           to right,
