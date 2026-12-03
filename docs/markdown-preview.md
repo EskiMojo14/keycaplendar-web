@@ -36,11 +36,12 @@ Code blocks are plain text, without syntax-highlighting dependencies.
 
 The preview uses the project's MD3 Expressive typography, semantic colours and
 shape tokens. Headings use the emphasized headline and title roles; paragraphs
-and lists use body-large; links use the primary colour and retain visible
-keyboard focus. Quotes and separators use outline-variant, while code and table
-headers use surface-container. Tables, task lists, images and code blocks are
-styled for readable, responsive display, including horizontal overflow for wide
-content.
+and lists use body-large. Project-wide anchor styles provide link colour,
+underlines and visible keyboard focus. Quotes and separators use
+outline-variant, while code and table headers use surface-container. GFM task
+markers use the shared disabled `Checkbox` component. Tables, task lists, images
+and code blocks are styled for readable, responsive display, including
+horizontal overflow for wide content.
 
 The component adds no surface, padding, minimum height or vertical height cap.
 Callers own those layout decisions. The editor retains its panel padding,
