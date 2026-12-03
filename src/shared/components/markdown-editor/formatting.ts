@@ -4,17 +4,21 @@ const leadingStars = /^\*+/;
 const trailingStars = /\*+$/;
 const bulletPrefix = /^- /;
 const headingPrefix = /^#{1,6} /;
+const headingCommand = /^heading([1-6])$/;
 const quotePrefix = /^> /;
 const numberedPrefix = /^\d+\. /;
 const taskPrefix = /^- \[[ xX]\] /;
 const backtickRuns = /`+/g;
+
+export const headingLevels = [1, 2, 3, 4, 5, 6] as const;
+export type HeadingLevel = (typeof headingLevels)[number];
 
 export type MarkdownCommand =
   | "bold"
   | "italic"
   | "strikethrough"
   | "inlineCode"
-  | "heading"
+  | `heading${HeadingLevel}`
   | "quote"
   | "bulletList"
   | "numberedList"
@@ -94,9 +98,10 @@ function prefixLines(selection: MarkdownSelection, command: MarkdownCommand): Ma
   const lines = value.slice(lineStart, lineEnd).split("\n");
   let marker = "- ";
   let pattern = bulletPrefix;
-  if (command === "heading") {
-    marker = "## ";
-    pattern = headingPrefix;
+  const headingLevel = Number(headingCommand.exec(command)?.[1] ?? 0);
+  if (headingLevel) {
+    marker = "#".repeat(headingLevel) + " ";
+    pattern = new RegExp(`^${marker}`);
   } else if (command === "quote") {
     marker = "> ";
     pattern = quotePrefix;
@@ -111,7 +116,9 @@ function prefixLines(selection: MarkdownSelection, command: MarkdownCommand): Ma
   const formatted = lines.map((line, index) => {
     if (remove) return line.replace(pattern, "");
     const prefix = command === "numberedList" ? `${index + 1}. ` : marker;
-    return prefix + (line || copy.textPlaceholder);
+    // Switching heading levels replaces the existing level rather than nesting markers.
+    const text = headingLevel ? line.replace(headingPrefix, "") : line;
+    return prefix + (text || copy.textPlaceholder);
   });
   const replacement = formatted.join("\n");
   const expandedSelection = { value, start: lineStart, end: lineEnd };

@@ -14,6 +14,7 @@ export const italic = "Italic";
 export const strikethrough = "Strikethrough";
 export const inlineCode = "Inline code";
 export const heading = "Heading";
+export const headingLevel = (level: number) => `Heading ${level}`;
 export const quote = "Quote";
 export const bulletList = "Bulleted list";
 export const numberedList = "Numbered list";
