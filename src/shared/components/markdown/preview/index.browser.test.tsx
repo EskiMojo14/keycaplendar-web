@@ -13,6 +13,7 @@ test("renders GFM without enabling embedded HTML or unsafe links", async () => {
 | Base | Peach |
 
 - [x] Chosen
+- [ ] Not chosen
 
 [Unsafe](javascript:alert%281%29)
 
@@ -23,8 +24,16 @@ test("renders GFM without enabling embedded HTML or unsafe links", async () => {
   );
   await expect.element(page.getByRole("heading", { name: "Safe preview" })).toBeVisible();
   await expect.element(page.getByRole("cell", { name: "Peach" })).toBeVisible();
-  await expect.element(page.getByRole("checkbox")).toBeChecked();
-  await expect.element(page.getByRole("checkbox")).toBeDisabled();
+  const completedTask = page.getByRole("checkbox", {
+    name: "Task completion",
+    checked: true,
+  });
+  const pendingTask = page.getByRole("checkbox", {
+    name: "Task completion",
+    checked: false,
+  });
+  await expect.element(completedTask).toBeDisabled();
+  await expect.element(pendingTask).toBeDisabled();
   await expect
     .element(page.getByRole("link", { name: "Unsafe" }))
     .not.toHaveAttribute("href", /^javascript:/i);
