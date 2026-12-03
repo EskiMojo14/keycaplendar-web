@@ -1,0 +1,77 @@
+.markdown-editor {
+  min-inline-size: 0;
+  inline-size: 100%;
+  padding: 8px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-large);
+  background: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-on-surface);
+  font: var(--md-sys-typescale-body-large);
+  letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
+
+  &--error {
+    border-color: var(--md-sys-color-error);
+
+    .markdown-editor__message {
+      color: var(--md-sys-color-error);
+    }
+  }
+
+  &__body {
+    padding: 16px 8px 0;
+
+    > .text-field {
+      inline-size: 100%;
+    }
+  }
+
+  &__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    max-inline-size: 100%;
+    padding: 4px;
+    margin-block-end: 12px;
+  }
+
+  &__toolbar-group {
+    display: flex;
+    flex: none;
+    gap: 16px;
+  }
+
+  &__separator {
+    align-self: stretch;
+    flex: none;
+    margin: 0;
+    border: 0;
+    border-inline-start: 1px solid var(--md-sys-color-outline-variant);
+  }
+
+  &__preview {
+    min-inline-size: 0;
+    min-block-size: 160px;
+    padding: 16px;
+    overflow: auto;
+    overflow-wrap: anywhere;
+  }
+
+  &__empty {
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  &__message {
+    padding: 4px 16px 8px;
+    color: var(--md-sys-color-on-surface-variant);
+    font: var(--md-sys-typescale-body-small);
+    letter-spacing: var(--md-sys-typescale-body-small-letter-spacing);
+    overflow-wrap: anywhere;
+  }
+
+  @media (forced-colors: active) {
+    &--error {
+      border-color: CanvasText;
+    }
+  }
+}
