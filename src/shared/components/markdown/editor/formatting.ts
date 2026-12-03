@@ -2,6 +2,8 @@ import * as copy from "./copy";
 
 const leadingStars = /^\*+/;
 const trailingStars = /\*+$/;
+const leadingWhitespace = /^\s*/;
+const trailingWhitespace = /\s*$/;
 const bulletPrefix = /^- /;
 const headingPrefix = /^#{1,6} /;
 const headingCommand = /^heading([1-6])$/;
@@ -57,35 +59,51 @@ function replaceSelection(
 function wrap(selection: MarkdownSelection, marker: string): MarkdownEdit {
   const { value, start, end } = selection;
   const selected = value.slice(start, end);
-  const selectedStars = selected.match(leadingStars)?.[0].length ?? 0;
-  const precedingStars = value.slice(0, start).match(trailingStars)?.[0].length ?? 0;
+  const leading = selected.match(leadingWhitespace)?.[0] ?? "";
+  const trailing = selected.match(trailingWhitespace)?.[0] ?? "";
+  const selectedText = selected.slice(leading.length, selected.length - trailing.length);
+  if (selected.length > 0 && !selectedText) {
+    return { value, selectionStart: start, selectionEnd: end };
+  }
+  const text = selectedText || copy.textPlaceholder;
+
+  const contentStart = start + leading.length;
+  const contentEnd = end - trailing.length;
+  const selectedStars = text.match(leadingStars)?.[0].length ?? 0;
+  const precedingStars = value.slice(0, contentStart).match(trailingStars)?.[0].length ?? 0;
 
   if (
-    selected.length >= marker.length * 2 &&
-    selected.startsWith(marker) &&
-    selected.endsWith(marker) &&
+    text.length >= marker.length * 2 &&
+    text.startsWith(marker) &&
+    text.endsWith(marker) &&
     (marker !== "*" || selectedStars % 2 === 1)
   ) {
-    const unwrapped = selected.slice(marker.length, -marker.length);
-    return replaceSelection(selection, unwrapped, 0, unwrapped.length);
+    const unwrapped = text.slice(marker.length, -marker.length);
+    const replacement = leading + unwrapped + trailing;
+    return replaceSelection(
+      selection,
+      replacement,
+      leading.length,
+      leading.length + unwrapped.length,
+    );
   }
   if (
-    start >= marker.length &&
-    value.slice(start - marker.length, start) === marker &&
-    value.slice(end, end + marker.length) === marker &&
+    contentStart >= marker.length &&
+    value.slice(contentStart - marker.length, contentStart) === marker &&
+    value.slice(contentEnd, contentEnd + marker.length) === marker &&
     (marker !== "*" || precedingStars % 2 === 1)
   ) {
-    const expandedSelection = { value, start: start - marker.length, end: end + marker.length };
-    return replaceSelection(expandedSelection, selected, 0, selected.length);
+    const expandedSelection = {
+      value,
+      start: contentStart - marker.length,
+      end: contentEnd + marker.length,
+    };
+    return replaceSelection(expandedSelection, text, 0, text.length);
   }
 
-  const text = selected || copy.textPlaceholder;
-  return replaceSelection(
-    selection,
-    marker + text + marker,
-    marker.length,
-    marker.length + text.length,
-  );
+  const replacement = leading + marker + text + marker + trailing;
+  const selectedStart = leading.length + marker.length;
+  return replaceSelection(selection, replacement, selectedStart, selectedStart + text.length);
 }
 
 function prefixLines(selection: MarkdownSelection, command: MarkdownCommand): MarkdownEdit {
@@ -121,6 +139,10 @@ function prefixLines(selection: MarkdownSelection, command: MarkdownCommand): Ma
   });
   const replacement = formatted.join("\n");
   const expandedSelection = { value, start: lineStart, end: lineEnd };
+  if (!remove && lines.length === 1 && lines[0] === "") {
+    const placeholderStart = replacement.length - copy.textPlaceholder.length;
+    return replaceSelection(expandedSelection, replacement, placeholderStart, replacement.length);
+  }
   return replaceSelection(expandedSelection, replacement, 0, replacement.length);
 }
 
@@ -136,7 +158,10 @@ export function formatMarkdown(
     const runs = selected.match(backtickRuns) ?? [];
     const length = Math.max(0, ...runs.map((run) => run.length)) + 1;
     const marker = "`".repeat(length);
-    const paddedMarker = selected.startsWith("`") || selected.endsWith("`") ? marker + " " : marker;
+    const hasBoundaryBackticks = selected.startsWith("`") || selected.endsWith("`");
+    const preservesBoundarySpaces =
+      selected.startsWith(" ") && selected.endsWith(" ") && selected.trim() !== "";
+    const paddedMarker = hasBoundaryBackticks || preservesBoundarySpaces ? marker + " " : marker;
     const closingMarker = paddedMarker.endsWith(" ") ? " " + marker : marker;
     const text = selected || copy.codePlaceholder;
     return replaceSelection(
