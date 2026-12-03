@@ -55,6 +55,16 @@
     }
   }
 
+  &--multiline:not(.text-field--with-trailing-icon) {
+    .text-field__container {
+      padding-inline-end: 0;
+    }
+
+    .text-field__input {
+      padding-inline-end: var(--text-field-end-space);
+    }
+  }
+
   &--with-leading-icon {
     --text-field-start-space: 12px;
     --text-field-label-start: 52px;
