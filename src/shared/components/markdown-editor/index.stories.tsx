@@ -100,6 +100,9 @@ export const Preview = meta.story({
     await userEvent.click(canvas.getByRole("tab", { name: "Preview" }));
     const heading = await canvas.findByRole("heading", { name: "A little colour for your desk" });
     await expect(heading).toBeVisible();
+    await expect(
+      canvas.getByText("Markdown supported: **bold**, *italic*, lists, links and tables."),
+    ).not.toBeVisible();
     await expect(canvas.getByRole("table")).toBeVisible();
     await expect(canvas.getByRole("link", { name: "Markdown guide" })).toBeVisible();
   },
@@ -110,9 +113,8 @@ export const Empty = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("tab", { name: "Preview" }));
     await canvas.findByRole("tabpanel", { name: "Preview" });
-    await expect(
-      canvas.getByText("Nothing to preview yet. Add a little something in Edit."),
-    ).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "Nothing to preview yet" })).toBeVisible();
+    await expect(canvas.getByText("Add a little something in Edit.")).toBeVisible();
   },
 });
 
@@ -149,7 +151,11 @@ export const ErrorState = meta.story({
     await expect(canvas.getByRole("textbox", { name: "Description" })).toBeInvalid();
     await userEvent.click(canvas.getByRole("tab", { name: "Preview" }));
     await canvas.findByRole("tabpanel", { name: "Preview" });
-    await expect(canvas.getByText("Add a description before continuing.")).toBeVisible();
+    const error = canvas.getByText("Add a description before continuing.");
+    await expect(error).not.toBeVisible();
+    await userEvent.click(canvas.getByRole("tab", { name: "Edit" }));
+    await canvas.findByRole("tabpanel", { name: "Edit" });
+    await expect(error).toBeVisible();
   },
 });
 
@@ -161,4 +167,24 @@ export const Narrow = Preview.extend({
       </div>
     ),
   ],
+});
+
+export const ConstrainedHeight = meta.story({
+  decorators: [
+    (Story) => (
+      <div style={{ blockSize: 320 }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(canvas.getByRole("tab", { name: "Preview" }));
+    const panel = await canvas.findByRole("tabpanel", { name: "Preview" });
+    const container = canvasElement.querySelector(".markdown-editor")?.parentElement;
+    await expect(panel.scrollHeight).toBeGreaterThan(panel.clientHeight);
+    await expect(panel.scrollWidth).toBeLessThanOrEqual(panel.clientWidth);
+    await expect(panel.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      container?.getBoundingClientRect().bottom ?? 0,
+    );
+  },
 });

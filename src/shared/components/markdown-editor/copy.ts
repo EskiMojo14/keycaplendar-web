@@ -1,7 +1,8 @@
 export const edit = "Edit";
 export const preview = "Preview";
 export const hint = "Markdown supported: **bold**, *italic*, lists, links and tables.";
-export const emptyPreview = "Nothing to preview yet. Add a little something in Edit.";
+export const emptyPreviewTitle = "Nothing to preview yet";
+export const emptyPreviewSupporting = "Add a little something in Edit.";
 export const tabListLabel = (label: string) => `${label} editor`;
 export const formatting = "Markdown formatting";
 export const textStyles = "Text styles";

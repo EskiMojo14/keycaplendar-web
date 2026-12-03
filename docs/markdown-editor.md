@@ -33,12 +33,23 @@ The component doesn't save, fetch or upload content.
 textarea. `className`, `style` and `dir` apply to the editor wrapper. A named,
 enabled textarea remains in form data while Preview is selected. Reset the
 caller's value when resetting a controlled form.
+The wrapper has a 400px minimum inline size, capped to the viewport width minus
+32px on narrow screens. The tab row spans the wrapper's full inline size.
+While Preview is selected, the editor is capped to its container's block size
+and the Preview panel scrolls vertically when its content does not fit. The
+panels extend to the wrapper's border, so the scrollbar meets its edge. Wide
+content, such as tables or code, scrolls horizontally inside the preview rather
+than adding a horizontal scrollbar to the panel. Edit always keeps
+its full height so the toolbar and field are never clipped.
 
 `disabled` prevents editing and excludes the field from form data; `readOnly`
 retains focus and form submission. Both allow Preview. Callers own validation
-and supply `error`; its message remains visible in either panel and describes
-the invalid textarea. `supportingText` replaces the default Markdown hint.
-Caller-provided `aria-describedby` IDs are preserved.
+and supply `error`; the shared `TextField` renders it with the textarea in Edit.
+`supportingText` replaces the default Markdown hint, and caller-provided
+`aria-describedby` IDs are preserved. Help, validation and formatting-limit
+messages are hidden while Preview is selected and return with the field in Edit.
+Switching panels smoothly resizes the container alongside the shared tab
+transition; reduced-motion preferences disable the animation.
 
 ## Formatting toolbar
 
@@ -86,9 +97,10 @@ Code blocks are plain text, without syntax-highlighting dependencies.
 
 Preview currently leaves generated Markdown elements unstyled; typography,
 links, tables, code and image presentation will be handled separately. Only
-the containing panel has spacing and overflow containment. Empty content gets a
-friendly placeholder. Tabs retain the shared keyboard, focus, density, contrast and
-reduced-motion behaviour: arrow keys move focus and Enter/Space selects.
+the containing panel has spacing and overflow containment. Empty content uses
+the shared `EmptyState` component. Tabs retain the shared keyboard, focus,
+density, contrast and reduced-motion behaviour: arrow keys move focus and
+Enter/Space selects.
 
 There is no standalone MD3 Markdown-editor specification. This composition
 uses the existing [tabs](tabs.md) and [text fields](text-fields.md), following

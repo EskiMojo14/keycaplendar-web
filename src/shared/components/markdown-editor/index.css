@@ -1,5 +1,7 @@
 .markdown-editor {
-  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  min-inline-size: min(400px, calc(100vw - 32px));
   inline-size: 100%;
   padding: 8px;
   border: 1px solid var(--md-sys-color-outline-variant);
@@ -9,16 +11,48 @@
   font: var(--md-sys-typescale-body-large);
   letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
 
-  &--error {
-    border-color: var(--md-sys-color-error);
+  /* Let Preview shrink to fit a constrained container; Edit keeps its full height. */
+  &:has(.markdown-editor__preview-panel:not([hidden])) {
+    max-block-size: 100%;
 
-    .markdown-editor__message {
-      color: var(--md-sys-color-error);
+    .markdown-editor__tabs,
+    .markdown-editor__panels {
+      min-block-size: 0;
     }
   }
 
+  &--error {
+    border-color: var(--md-sys-color-error);
+  }
+
+  &__tabs {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+  }
+
+  &__tab-list.tabs__list {
+    flex: none;
+    max-inline-size: calc(100% + 16px);
+    margin-inline: -8px;
+  }
+
+  &__panels.tabs__panels {
+    flex: 1 1 auto;
+    margin: 0 -8px -8px;
+    /* Clip the Preview scrollbar to the editor's rounded corners. */
+    border-end-start-radius: calc(var(--md-sys-shape-large) - 1px);
+    border-end-end-radius: calc(var(--md-sys-shape-large) - 1px);
+  }
+
+  &__preview-panel.tabs__panel {
+    flex: 1 1 auto;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+  }
+
   &__body {
-    padding: 16px 8px 0;
+    padding: 16px 16px 8px;
 
     > .text-field {
       inline-size: 100%;
@@ -42,20 +76,8 @@
   &__preview {
     min-inline-size: 0;
     min-block-size: 160px;
-    padding: 16px;
-    overflow: auto;
-    overflow-wrap: anywhere;
-  }
-
-  &__empty {
-    color: var(--md-sys-color-on-surface-variant);
-  }
-
-  &__message {
-    padding: 4px 16px 8px;
-    color: var(--md-sys-color-on-surface-variant);
-    font: var(--md-sys-typescale-body-small);
-    letter-spacing: var(--md-sys-typescale-body-small-letter-spacing);
+    padding: 16px 24px 24px;
+    overflow-x: auto;
     overflow-wrap: anywhere;
   }
 
