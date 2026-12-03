@@ -213,6 +213,9 @@ importers:
       '@internationalized/date':
         specifier: ^3.12.4
         version: 3.12.4
+      '@kyralabs/m3e-elements':
+        specifier: ^1.8.0
+        version: 1.8.0
       '@kyralabs/m3e-shapes':
         specifier: ^1.8.0
         version: 1.8.0
@@ -1215,6 +1218,9 @@ packages:
     resolution: {integrity: sha512-1YVpNSmfdlnMXEumsiKmkdsWDounMQLaY+L7pfMZ+bOGNLV1hSRNQsMJyl6ygARwt/eRgb2OdwtxzkNBHbeMBQ==}
     peerDependencies:
       solid-js: ^1.9.8
+
+  '@kyralabs/m3e-elements@1.8.0':
+    resolution: {integrity: sha512-Y7OUJ1qp1CR6gt12mvRwoPB7CEXllaVom15DL7poKr8DrhRu+QzqHb30GNI4sFza59bKNmsE6mjxxgxfKA/ahA==}
 
   '@kyralabs/m3e-shapes@1.8.0':
     resolution: {integrity: sha512-4MI268JK/A1gat0ujv5BpPNV9qpEj9myJOrb+ysEBFx3uHaHcZLOTBeU+LI2UpIub9vl+E4Eh5RUWMrxzOy54g==}
@@ -7176,6 +7182,8 @@ snapshots:
       '@solid-primitives/refs': 1.1.6(solid-js@1.9.20)
       '@solid-primitives/utils': 6.4.3(solid-js@1.9.20)
       solid-js: 1.9.20
+
+  '@kyralabs/m3e-elements@1.8.0': {}
 
   '@kyralabs/m3e-shapes@1.8.0': {}
 

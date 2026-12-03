@@ -29,6 +29,7 @@
   },
   "dependencies": {
     "@internationalized/date": "^3.12.4",
+    "@kyralabs/m3e-elements": "^1.8.0",
     "@kyralabs/m3e-shapes": "^1.8.0",
     "@material/material-color-utilities": "0.4.0",
     "@oddbird/popover-polyfill": "^0.7.3",

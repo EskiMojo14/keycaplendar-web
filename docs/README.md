@@ -81,6 +81,8 @@ verified project decisions.
 - [Cards](cards.md): MD3 surface variants, composable content, native whole-card
   and bounded primary actions, independent controls, state elevation,
   accessibility, and migration from the removed tonal variant.
+- [Carousels](carousels.md): MD3 Expressive layouts, item actions, navigation,
+  spring motion, reduced-motion behaviour, and usage.
 - [Lists](lists.md): Expressive standard and segmented rows, independent actions,
   controlled selection, expansion, keyboard behavior, and MD3 measurements.
 - [Dialogs](dialogs.md): Controlled native modal dialogs, dismissal policy,

@@ -1,0 +1,275 @@
+.carousel {
+  --carousel-fallback-item-width: 240px;
+  --carousel-item-height: 240px;
+  --carousel-item-shape: var(--md-sys-shape-extra-large);
+  --m3e-comp-carousel-item-spacing: 8px;
+  --m3e-comp-carousel-content-padding-start: 16px;
+  --m3e-comp-carousel-content-padding-end: 16px;
+  --m3e-comp-carousel-min-small-item-width: 40px;
+  --m3e-comp-carousel-max-small-item-width: 56px;
+  --m3e-comp-carousel-scroll-duration: 238ms;
+  --m3e-comp-carousel-scroll-damping-ratio: 1;
+  --m3e-comp-carousel-scroll-stiffness: 1500;
+
+  min-inline-size: 0;
+
+  &--uncontained,
+  &--uncontained-multi-aspect {
+    --m3e-comp-carousel-content-padding-end: 0px;
+  }
+
+  &--uncontained-multi-aspect &__item {
+    inline-size: auto;
+    aspect-ratio: 1;
+  }
+
+  &:is(&--hero, &--centered-hero) {
+    --carousel-fallback-item-width: calc(100% - 56px);
+  }
+
+  &--full-screen {
+    --carousel-item-height: 100dvh;
+    --carousel-item-shape: var(--md-sys-shape-none);
+
+    & > .carousel__viewport {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 16px;
+      block-size: var(--carousel-item-height);
+      padding: 0;
+      overflow: hidden auto;
+      scroll-padding: 0;
+      scroll-snap-type: y mandatory;
+    }
+
+    & .carousel__item {
+      flex-basis: 100%;
+      inline-size: 100%;
+      block-size: 100%;
+      scroll-margin: 0;
+      scroll-snap-stop: always;
+    }
+  }
+
+  &__viewport {
+    display: flex;
+    align-items: center;
+    gap: var(--m3e-comp-carousel-item-spacing);
+    min-inline-size: 0;
+    padding-block: 8px;
+    padding-inline: var(--m3e-comp-carousel-content-padding-start)
+      var(--m3e-comp-carousel-content-padding-end);
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: var(--m3e-comp-carousel-content-padding-start)
+      var(--m3e-comp-carousel-content-padding-end);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  &[data-keylines] > &__viewport {
+    padding-inline: 0;
+    scroll-padding-inline: 0;
+  }
+
+  &:is(&--uncontained, &--uncontained-multi-aspect, [data-scrolling], [data-dragging])
+    > &__viewport {
+    scroll-snap-type: none;
+  }
+
+  &[data-dragging] > &__viewport {
+    cursor: grabbing;
+    user-select: none;
+  }
+
+  &__item {
+    position: relative;
+    z-index: var(--_m3e-carousel-z, auto);
+    flex: none;
+    inline-size: var(--_m3e-carousel-item-size, var(--carousel-fallback-item-width));
+    block-size: var(--carousel-item-height);
+    outline: none;
+    scroll-margin-inline-start: var(--_m3e-carousel-snap, 0px);
+    scroll-snap-align: start;
+
+    &::after {
+      position: absolute;
+      z-index: 2;
+      inset-block: 0;
+      inset-inline: var(--_m3e-carousel-inset, 0px);
+      border-radius: var(--carousel-item-shape);
+      outline: 3px solid transparent;
+      outline-offset: -3px;
+      pointer-events: none;
+      translate: var(--_m3e-carousel-translate, 0px) 0;
+      content: "";
+    }
+
+    &:is(:focus-visible, :has(> .carousel__action:focus-visible))::after {
+      outline-color: var(--md-sys-color-secondary);
+      box-shadow: inset 0 0 0 5px var(--md-sys-color-surface);
+    }
+
+    &:has(> .carousel__action:active:not([aria-disabled="true"])) {
+      --carousel-item-shape: var(--md-sys-shape-large);
+    }
+  }
+
+  &:is(&--hero, &--centered-hero) &__item {
+    scroll-snap-stop: always;
+  }
+
+  &__mask {
+    position: relative;
+    container-type: inline-size;
+    inline-size: calc(100% - 2 * var(--_m3e-carousel-inset, 0px));
+    block-size: 100%;
+    margin-inline: var(--_m3e-carousel-inset, 0px);
+    overflow: clip;
+    border-radius: var(--carousel-item-shape);
+    background: var(--md-sys-color-surface-container-highest);
+    translate: var(--_m3e-carousel-translate, 0px) 0;
+    transition: border-radius var(--md-sys-motion-spring-fast-spatial-duration)
+      var(--md-sys-motion-spring-fast-spatial);
+  }
+
+  &__content {
+    position: absolute;
+    inset: 0;
+    container-type: inline-size;
+    isolation: isolate;
+    overflow-wrap: anywhere;
+
+    > :where(img, video, picture, svg) {
+      position: absolute;
+      z-index: -1;
+      inset-block: 0;
+      left: 50%;
+      display: block;
+      inline-size: var(--_m3e-carousel-item-size, 100%);
+      block-size: 100%;
+      object-fit: cover;
+      translate: -50% 0;
+    }
+
+    > picture > img {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &__action {
+    position: absolute;
+    z-index: 1;
+    inset-block: 0;
+    inset-inline: var(--_m3e-carousel-inset, 0px);
+    padding: 0;
+    overflow: clip;
+    border: 0;
+    border-radius: var(--carousel-item-shape);
+    outline: none;
+    background: transparent;
+    color: var(--md-sys-color-on-surface);
+    cursor: pointer;
+    translate: var(--_m3e-carousel-translate, 0px) 0;
+    transition: border-radius var(--md-sys-motion-spring-fast-spatial-duration)
+      var(--md-sys-motion-spring-fast-spatial);
+
+    &::before {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: currentColor;
+      opacity: var(--carousel-state-opacity, 0);
+      pointer-events: none;
+      content: "";
+      transition: opacity var(--md-sys-motion-spring-fast-effects-duration)
+        var(--md-sys-motion-spring-fast-effects);
+    }
+
+    > .ripple {
+      z-index: 1;
+    }
+
+    &:focus-visible {
+      --carousel-state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+    }
+
+    &:active:not([aria-disabled="true"]) {
+      --carousel-state-opacity: var(--md-sys-state-pressed-state-layer-opacity);
+    }
+
+    &:has(> .ripple[data-active])::before {
+      opacity: 0;
+    }
+
+    &[aria-disabled="true"] {
+      cursor: not-allowed;
+    }
+
+    @media (hover: hover) {
+      &:hover:not([aria-disabled="true"]) {
+        --carousel-state-opacity: var(--md-sys-state-hover-state-layer-opacity);
+      }
+    }
+  }
+
+  &__controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: 48px;
+    padding-inline: 16px;
+  }
+
+  &__buttons {
+    display: flex;
+    gap: 8px;
+  }
+
+  &__position {
+    color: var(--md-sys-color-on-surface-variant);
+    font: var(--md-sys-typescale-label-large);
+    letter-spacing: var(--md-sys-typescale-label-large-letter-spacing);
+  }
+
+  &__status {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  &__empty {
+    margin: 0;
+    padding: 16px 0;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carousel {
+    --m3e-comp-carousel-scroll-duration: 0ms;
+
+    &__action,
+    &__mask {
+      transition: none;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .carousel__item:focus-visible::after,
+  .carousel__item:has(> .carousel__action:focus-visible)::after {
+    outline-color: Highlight;
+    box-shadow: none;
+  }
+}

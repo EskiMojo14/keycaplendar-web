@@ -1,0 +1,555 @@
+import { CarouselLayout } from "@kyralabs/m3e-elements/carousel-layout.js";
+import { radEventListeners } from "rad-event-listeners";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import type {
+  ComponentPropsWithRef,
+  CSSProperties,
+  FocusEvent,
+  MouseEventHandler,
+  PointerEvent,
+  ReactNode,
+} from "react";
+import BEMHelper from "react-bem-helper";
+
+import { IconButton } from "#/shared/components/buttons/icon-button";
+import { useRipple } from "#/shared/components/ripple";
+import { MdSymbol } from "#/shared/components/symbol";
+import { mergeRefs } from "#/shared/lib/merge-refs";
+
+import * as copy from "./copy";
+
+const carouselBem = BEMHelper("carousel");
+
+export type CarouselVariant =
+  | "multi-browse"
+  | "uncontained"
+  | "uncontained-multi-aspect"
+  | "hero"
+  | "centered-hero"
+  | "full-screen";
+
+interface CarouselItemContent {
+  id: string;
+  label: string;
+  content: ReactNode;
+  /** Width divided by height, for an uncontained multi-aspect carousel. */
+  aspectRatio?: number;
+}
+
+interface CarouselButtonItem extends CarouselItemContent {
+  href?: never;
+  onClick: MouseEventHandler<HTMLButtonElement>;
+  disabled?: boolean;
+}
+
+interface CarouselLinkItem extends CarouselItemContent {
+  href: string;
+  target?: string;
+  rel?: string;
+  onClick?: MouseEventHandler<HTMLAnchorElement>;
+  disabled?: boolean;
+}
+
+interface CarouselStaticItem extends CarouselItemContent {
+  href?: never;
+  onClick?: never;
+  disabled?: never;
+}
+
+export type CarouselItem = CarouselButtonItem | CarouselLinkItem | CarouselStaticItem;
+
+export interface CarouselProps extends Omit<
+  ComponentPropsWithRef<"section">,
+  "aria-label" | "children"
+> {
+  label: string;
+  items: ReadonlyArray<CarouselItem>;
+  variant?: CarouselVariant;
+  /** Preferred large item width in pixels; hero layouts fill the available space by default. */
+  itemWidth?: number;
+  /** Item height, or the viewport height for the full-screen layout. */
+  itemHeight?: CSSProperties["height"];
+}
+
+interface CarouselStyle extends CSSProperties {
+  "--carousel-fallback-item-width"?: string;
+  "--carousel-item-height"?: string;
+  "--m3e-comp-carousel-item-width"?: string;
+}
+
+interface DragState {
+  pointerId: number;
+  startX: number;
+  startY: number;
+  scrollLeft: number;
+  scrollTop: number;
+  index: number;
+  dragging: boolean;
+}
+
+interface CarouselSlideProps {
+  item: CarouselItem;
+  index: number;
+  count: number;
+}
+
+interface CarouselButtonProps {
+  item: CarouselButtonItem;
+}
+
+interface CarouselLinkProps {
+  item: CarouselLinkItem;
+}
+
+function CarouselButton({ item }: CarouselButtonProps) {
+  const { handlers, ripple } = useRipple<HTMLButtonElement>({ disabled: item.disabled });
+
+  return (
+    <button
+      {...handlers}
+      {...carouselBem({ element: "action", extra: "m3e-carousel__action" })}
+      aria-disabled={item.disabled || undefined}
+      aria-label={item.label}
+      type="button"
+      onClick={(event) => {
+        if (item.disabled) {
+          event.preventDefault();
+          return;
+        }
+        item.onClick(event);
+      }}
+    >
+      {ripple}
+    </button>
+  );
+}
+
+function CarouselLink({ item }: CarouselLinkProps) {
+  const { handlers, ripple } = useRipple<HTMLAnchorElement>({ disabled: item.disabled });
+  const handleClick: MouseEventHandler<HTMLAnchorElement> = (event) => {
+    if (item.disabled) {
+      event.preventDefault();
+      return;
+    }
+    item.onClick?.(event);
+  };
+
+  return (
+    <a
+      {...handlers}
+      {...carouselBem({ element: "action", extra: "m3e-carousel__action" })}
+      aria-disabled={item.disabled || undefined}
+      aria-label={item.label}
+      href={item.disabled ? undefined : item.href}
+      onAuxClick={item.disabled ? handleClick : undefined}
+      onClick={handleClick}
+      rel={item.rel}
+      role={item.disabled ? "link" : undefined}
+      tabIndex={item.disabled ? 0 : undefined}
+      target={item.target}
+    >
+      {ripple}
+    </a>
+  );
+}
+
+function CarouselSlide({ item, index, count }: CarouselSlideProps) {
+  const interactive = item.href !== undefined || item.onClick !== undefined;
+
+  return (
+    <div
+      {...carouselBem({ element: "item", extra: "m3e-carousel__item" })}
+      aria-label={copy.itemPosition(item.label, index, count)}
+      aria-roledescription={copy.itemRole}
+      // A carousel slide is an ARIA group, not a form fieldset.
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
+      role="group"
+      style={{ aspectRatio: item.aspectRatio }}
+      tabIndex={interactive ? undefined : 0}
+    >
+      <div {...carouselBem({ element: "mask" })}>
+        <div {...carouselBem({ element: "content" })}>{item.content}</div>
+      </div>
+      {item.href !== undefined ? (
+        <CarouselLink item={item} />
+      ) : item.onClick !== undefined ? (
+        <CarouselButton item={item} />
+      ) : null}
+    </div>
+  );
+}
+
+export function Carousel({
+  className,
+  itemHeight,
+  items,
+  itemWidth,
+  label,
+  ref,
+  style,
+  variant = "multi-browse",
+  ...props
+}: CarouselProps) {
+  if (itemWidth !== undefined && (!Number.isFinite(itemWidth) || itemWidth <= 0)) {
+    throw new RangeError("Carousel itemWidth must be a positive number.");
+  }
+  if (typeof itemHeight === "number" && (!Number.isFinite(itemHeight) || itemHeight <= 0)) {
+    throw new RangeError("Carousel itemHeight must be a positive number.");
+  }
+  if (
+    variant === "uncontained-multi-aspect" &&
+    items.some(
+      (item) =>
+        item.aspectRatio !== undefined &&
+        (!Number.isFinite(item.aspectRatio) ||
+          item.aspectRatio < 9 / 16 ||
+          item.aspectRatio > 16 / 9),
+    )
+  ) {
+    throw new RangeError("Carousel aspect ratios must be between 9:16 and 16:9.");
+  }
+
+  const rootRef = useRef<HTMLElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const layoutRef = useRef<CarouselLayout | null>(null);
+  const measureRef = useRef<(() => void) | null>(null);
+  const settleAfterAnimationRef = useRef<(() => void) | null>(null);
+  const dragRef = useRef<DragState | null>(null);
+  const suppressClickRef = useRef(false);
+  const clickResetRef = useRef<number | undefined>(undefined);
+  const targetIndexRef = useRef<number | null>(null);
+  const interactedRef = useRef(false);
+  const lastAnnouncedRef = useRef(0);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [announcedIndex, setAnnouncedIndex] = useState<number | null>(null);
+  const [hasOverflow, setHasOverflow] = useState(false);
+  const mergedRef = useMemo(() => mergeRefs(rootRef, ref), [ref]);
+
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    const viewport = viewportRef.current;
+    if (!root || !viewport) return undefined;
+    const carouselElement = root;
+    const scrollElement = viewport;
+
+    const layout = new CarouselLayout(carouselElement);
+    layoutRef.current = layout;
+    const listeners = new AbortController();
+    const supportsScrollEnd = "onscrollend" in scrollElement;
+    let scrollFrame = 0;
+    let measureFrame = 0;
+    let settleFrame = 0;
+    let settleTimer = 0;
+
+    function measureOverflow() {
+      cancelAnimationFrame(measureFrame);
+      measureFrame = requestAnimationFrame(() => {
+        const vertical = layout.layout === "full-screen";
+        const overflow = vertical
+          ? scrollElement.scrollHeight - scrollElement.clientHeight
+          : scrollElement.scrollWidth - scrollElement.clientWidth;
+        setHasOverflow(overflow > 1);
+      });
+    }
+
+    function settle() {
+      if (
+        carouselElement.hasAttribute("data-dragging") ||
+        carouselElement.hasAttribute("data-scrolling")
+      )
+        return;
+      const index = Math.min(
+        targetIndexRef.current ?? layout.currentItem,
+        Math.max(layout.items.length - 1, 0),
+      );
+      setCurrentIndex(index);
+      if (interactedRef.current && index !== lastAnnouncedRef.current) {
+        lastAnnouncedRef.current = index;
+        setAnnouncedIndex(index);
+      }
+    }
+
+    function settleAfterAnimation() {
+      cancelAnimationFrame(settleFrame);
+      function waitForAnimation() {
+        if (carouselElement.hasAttribute("data-scrolling")) {
+          settleFrame = requestAnimationFrame(waitForAnimation);
+        } else {
+          settle();
+        }
+      }
+      settleFrame = requestAnimationFrame(waitForAnimation);
+    }
+
+    function handleScroll() {
+      if (scrollFrame === 0) {
+        scrollFrame = requestAnimationFrame(() => {
+          scrollFrame = 0;
+          if (targetIndexRef.current === null) setCurrentIndex(layout.currentItem);
+        });
+      }
+      if (!supportsScrollEnd) {
+        window.clearTimeout(settleTimer);
+        settleTimer = window.setTimeout(settle, 150);
+      }
+    }
+
+    if (supportsScrollEnd) {
+      radEventListeners(
+        scrollElement,
+        { scroll: handleScroll, scrollend: settle },
+        { passive: true, signal: listeners.signal },
+      );
+    } else {
+      radEventListeners(
+        scrollElement,
+        { scroll: handleScroll },
+        { passive: true, signal: listeners.signal },
+      );
+    }
+
+    const resizeObserver = new ResizeObserver(measureOverflow);
+    resizeObserver.observe(scrollElement);
+    const mutationObserver = new MutationObserver(() => {
+      targetIndexRef.current = null;
+      interactedRef.current = false;
+      layout.update();
+      const index = layout.currentItem;
+      lastAnnouncedRef.current = index;
+      setCurrentIndex(index);
+      setAnnouncedIndex(null);
+      measureOverflow();
+    });
+    mutationObserver.observe(scrollElement, { childList: true });
+    measureRef.current = measureOverflow;
+    settleAfterAnimationRef.current = settleAfterAnimation;
+    measureOverflow();
+
+    return () => {
+      listeners.abort();
+      resizeObserver.disconnect();
+      mutationObserver.disconnect();
+      cancelAnimationFrame(scrollFrame);
+      cancelAnimationFrame(measureFrame);
+      cancelAnimationFrame(settleFrame);
+      window.clearTimeout(settleTimer);
+      window.clearTimeout(clickResetRef.current);
+      layout.destroy();
+      layoutRef.current = null;
+      measureRef.current = null;
+      settleAfterAnimationRef.current = null;
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    layoutRef.current?.update();
+    measureRef.current?.();
+  });
+
+  function moveTo(index: number) {
+    const layout = layoutRef.current;
+    if (!layout || items.length === 0) return;
+    const target = Math.max(0, Math.min(index, items.length - 1));
+    interactedRef.current = true;
+    targetIndexRef.current = target;
+    setCurrentIndex(target);
+    layout.scrollToItem(target);
+    settleAfterAnimationRef.current?.();
+  }
+
+  function navigate(offset: number) {
+    const current = Math.min(targetIndexRef.current ?? currentIndex, items.length - 1);
+    moveTo(current + offset);
+  }
+
+  function handleItemFocus(event: FocusEvent<HTMLDivElement>) {
+    const layout = layoutRef.current;
+    if (!layout) return;
+    const index = layout.items.findIndex((item) => item.contains(event.target));
+    if (index < 0) return;
+    interactedRef.current = true;
+    targetIndexRef.current = index;
+    setCurrentIndex(index);
+    settleAfterAnimationRef.current?.();
+  }
+
+  function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
+    if (!event.isPrimary) return;
+    interactedRef.current = true;
+    if (targetIndexRef.current !== null) {
+      targetIndexRef.current = null;
+      setCurrentIndex(layoutRef.current?.currentItem ?? 0);
+    }
+    if (event.pointerType !== "mouse" || event.button !== 0) return;
+    if (
+      event.target instanceof Element &&
+      event.target.closest("input, select, textarea, [contenteditable='true']")
+    ) {
+      return;
+    }
+    dragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      scrollLeft: event.currentTarget.scrollLeft,
+      scrollTop: event.currentTarget.scrollTop,
+      index: layoutRef.current?.currentItem ?? 0,
+      dragging: false,
+    };
+  }
+
+  function handlePointerMove(event: PointerEvent<HTMLDivElement>) {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    const vertical = variant === "full-screen";
+    const delta = vertical ? event.clientY - drag.startY : event.clientX - drag.startX;
+    if (!drag.dragging && Math.abs(delta) < 6) return;
+
+    const viewport = event.currentTarget;
+    if (!drag.dragging) {
+      drag.dragging = true;
+      rootRef.current?.setAttribute("data-dragging", "");
+      viewport.setPointerCapture(event.pointerId);
+      if (rootRef.current?.hasAttribute("data-scrolling")) {
+        const { scrollLeft, scrollTop } = viewport;
+        const layout = layoutRef.current;
+        layout?.scrollToItem(layout.currentItem, false);
+        viewport.scrollLeft = scrollLeft;
+        viewport.scrollTop = scrollTop;
+      }
+    }
+    event.preventDefault();
+    if (vertical) viewport.scrollTop = drag.scrollTop - delta;
+    else viewport.scrollLeft = drag.scrollLeft - delta;
+  }
+
+  function finishPointerDrag(event: PointerEvent<HTMLDivElement>, cancelled = false) {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    dragRef.current = null;
+    if (!drag.dragging) return;
+
+    suppressClickRef.current = true;
+    window.clearTimeout(clickResetRef.current);
+    clickResetRef.current = window.setTimeout(() => {
+      suppressClickRef.current = false;
+    }, 0);
+    if (
+      !cancelled &&
+      (variant === "hero" || variant === "centered-hero" || variant === "full-screen")
+    ) {
+      const viewport = event.currentTarget;
+      const vertical = variant === "full-screen";
+      const difference = vertical
+        ? viewport.scrollTop - drag.scrollTop
+        : viewport.scrollLeft - drag.scrollLeft;
+      const rtl = !vertical && getComputedStyle(viewport).direction === "rtl";
+      const direction = Math.sign(rtl ? -difference : difference);
+      if (direction !== 0) moveTo(drag.index + direction);
+    }
+    rootRef.current?.removeAttribute("data-dragging");
+    settleAfterAnimationRef.current?.();
+  }
+
+  const engineVariant = variant === "uncontained-multi-aspect" ? "uncontained" : variant;
+  const preferredWidth =
+    variant === "uncontained-multi-aspect"
+      ? undefined
+      : (itemWidth ?? (variant === "multi-browse" || variant === "uncontained" ? 240 : undefined));
+  const carouselStyle: CarouselStyle = {
+    ...style,
+    "--carousel-fallback-item-width":
+      preferredWidth === undefined ? undefined : `${preferredWidth}px`,
+    "--carousel-item-height":
+      typeof itemHeight === "number" ? `${itemHeight}px` : itemHeight?.toString(),
+    "--m3e-comp-carousel-item-width": preferredWidth === undefined ? "auto" : `${preferredWidth}px`,
+  };
+  const visibleIndex = Math.min(currentIndex, Math.max(items.length - 1, 0));
+  const announcedItem = announcedIndex === null ? undefined : items[announcedIndex];
+  const vertical = variant === "full-screen";
+
+  return (
+    <section
+      {...props}
+      {...carouselBem({
+        modifiers: variant,
+        extra: `m3e-carousel m3e-carousel--${engineVariant} ${className ?? ""}`,
+      })}
+      aria-label={label}
+      aria-roledescription={copy.carouselRole}
+      ref={mergedRef}
+      style={carouselStyle}
+    >
+      <div
+        {...carouselBem({ element: "viewport", extra: "m3e-carousel__viewport" })}
+        ref={viewportRef}
+        onClickCapture={(event) => {
+          if (!suppressClickRef.current) return;
+          event.preventDefault();
+          event.stopPropagation();
+          suppressClickRef.current = false;
+        }}
+        onDragStart={(event) => {
+          if (event.target instanceof HTMLImageElement) event.preventDefault();
+        }}
+        onFocusCapture={handleItemFocus}
+        onPointerCancel={(event) => finishPointerDrag(event, true)}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={finishPointerDrag}
+        onWheel={() => {
+          interactedRef.current = true;
+          targetIndexRef.current = null;
+        }}
+      >
+        {items.length === 0 ? (
+          <p {...carouselBem({ element: "empty" })}>{copy.empty}</p>
+        ) : (
+          items.map((item, index) => (
+            <CarouselSlide key={item.id} item={item} index={index} count={items.length} />
+          ))
+        )}
+      </div>
+      {items.length > 1 && (
+        <div {...carouselBem({ element: "controls" })}>
+          <span {...carouselBem({ element: "position" })} aria-hidden="true">
+            {copy.position(visibleIndex, items.length)}
+          </span>
+          <div {...carouselBem({ element: "buttons" })}>
+            <IconButton
+              aria-disabled={!hasOverflow || visibleIndex === 0}
+              aria-label={copy.previous}
+              color="standard"
+              icon={
+                vertical ? (
+                  <MdSymbol>arrow_upward</MdSymbol>
+                ) : (
+                  <MdSymbol flipRtl>arrow_back</MdSymbol>
+                )
+              }
+              onClick={() => navigate(-1)}
+            />
+            <IconButton
+              aria-disabled={!hasOverflow || visibleIndex === items.length - 1}
+              aria-label={copy.next}
+              color="standard"
+              icon={
+                vertical ? (
+                  <MdSymbol>arrow_downward</MdSymbol>
+                ) : (
+                  <MdSymbol flipRtl>arrow_forward</MdSymbol>
+                )
+              }
+              onClick={() => navigate(1)}
+            />
+          </div>
+        </div>
+      )}
+      <output {...carouselBem({ element: "status" })} aria-live="polite">
+        {announcedItem && announcedIndex !== null
+          ? copy.itemPosition(announcedItem.label, announcedIndex, items.length)
+          : ""}
+      </output>
+    </section>
+  );
+}

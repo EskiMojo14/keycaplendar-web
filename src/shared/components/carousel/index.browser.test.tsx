@@ -1,0 +1,257 @@
+import { expect, test, vi } from "vite-plus/test";
+import { page, userEvent } from "vite-plus/test/browser";
+
+import { Carousel } from "./index";
+import type { CarouselItem } from "./index";
+
+const items: Array<CarouselItem> = [
+  { id: "lake", label: "Lake", content: "Lake", onClick: () => {} },
+  { id: "coast", label: "Coast", content: "Coast", onClick: () => {} },
+  { id: "forest", label: "Forest", content: "Forest", onClick: () => {} },
+  { id: "dunes", label: "Dunes", content: "Dunes", onClick: () => {} },
+];
+
+test("navigation announces the settled item and retains focus at the end", async () => {
+  await page.render(
+    <div style={{ width: 320 }}>
+      <Carousel label="Destinations" items={items} itemWidth={180} itemHeight={160} />
+    </div>,
+  );
+
+  const next = page.getByRole("button", { name: "Next item" });
+  const previous = page.getByRole("button", { name: "Previous item" });
+  await expect.element(previous).toHaveAttribute("aria-disabled", "true");
+  await expect.element(next).toHaveAttribute("aria-disabled", "false");
+
+  await userEvent.click(next);
+  await expect.element(page.getByRole("status")).toHaveTextContent("Coast, 2 of 4");
+  await userEvent.click(next);
+  await userEvent.click(next);
+  await expect.element(page.getByRole("status")).toHaveTextContent("Dunes, 4 of 4");
+  await expect.element(next).toHaveAttribute("aria-disabled", "true");
+  await expect.element(next).toHaveFocus();
+  await expect.element(previous).toHaveAttribute("aria-disabled", "false");
+});
+
+test("arrow keys move between items without activating a disabled action", async () => {
+  const openLake = vi.fn<() => void>();
+  const openCoast = vi.fn<() => void>();
+  const openForest = vi.fn<() => void>();
+  await page.render(
+    <div style={{ width: 320 }}>
+      <Carousel
+        label="Destinations"
+        itemWidth={180}
+        itemHeight={160}
+        items={[
+          { id: "lake", label: "Lake", content: "Lake", onClick: openLake },
+          { id: "coast", label: "Coast", content: "Coast", onClick: openCoast, disabled: true },
+          { id: "forest", label: "Forest", content: "Forest", onClick: openForest },
+        ]}
+      />
+    </div>,
+  );
+
+  await userEvent.tab();
+  await expect.element(page.getByRole("button", { name: "Lake" })).toHaveFocus();
+  await userEvent.keyboard("{ArrowRight}");
+  await expect.element(page.getByRole("button", { name: "Coast" })).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  expect(openLake).not.toHaveBeenCalled();
+  expect(openCoast).not.toHaveBeenCalled();
+
+  await userEvent.keyboard("{ArrowRight}");
+  await expect.element(page.getByRole("button", { name: "Forest" })).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  expect(openForest).toHaveBeenCalledOnce();
+});
+
+test("arrow navigation follows right-to-left reading order", async () => {
+  await page.render(
+    <div dir="rtl" style={{ width: 320 }}>
+      <Carousel label="Destinations" items={items} itemWidth={180} itemHeight={160} />
+    </div>,
+  );
+
+  await userEvent.tab();
+  await userEvent.keyboard("{ArrowLeft}");
+  await expect.element(page.getByRole("button", { name: "Coast" })).toHaveFocus();
+});
+
+test("a full-screen carousel uses vertical keyboard navigation", async () => {
+  await page.render(
+    <div style={{ width: 320 }}>
+      <Carousel label="Destinations" items={items} variant="full-screen" itemHeight={160} />
+    </div>,
+  );
+
+  await userEvent.tab();
+  await userEvent.keyboard("{ArrowDown}");
+  await expect.element(page.getByRole("button", { name: "Coast" })).toHaveFocus();
+  await expect.element(page.getByRole("status")).toHaveTextContent("Coast, 2 of 4");
+});
+
+test("full-screen browsing lets the page scroll past the last item", async () => {
+  await page.render(
+    <div>
+      <Carousel
+        label="Destinations"
+        items={items}
+        variant="full-screen"
+        itemHeight={window.innerHeight - 80}
+      />
+      <p style={{ height: 800 }}>More destinations</p>
+    </div>,
+  );
+
+  const next = page.getByRole("button", { name: "Next item" });
+  await expect.element(next).toHaveAttribute("aria-disabled", "false");
+  await userEvent.click(next);
+  await userEvent.click(next);
+  await userEvent.click(next);
+  await expect.element(page.getByRole("status")).toHaveTextContent("Dunes, 4 of 4");
+  window.scrollTo(0, 0);
+
+  await userEvent.wheel(page.getByRole("button", { name: "Dunes" }), { delta: { y: 500 } });
+  await expect.poll(() => window.scrollY).toBeGreaterThan(0);
+});
+
+test("controls update when items change without resizing the carousel", async () => {
+  const { rerender } = await page.render(
+    <div style={{ width: 320 }}>
+      <Carousel label="Destinations" items={items.slice(0, 1)} itemWidth={180} itemHeight={160} />
+    </div>,
+  );
+
+  await rerender(
+    <div style={{ width: 320 }}>
+      <Carousel label="Destinations" items={items} itemWidth={180} itemHeight={160} />
+    </div>,
+  );
+  const next = page.getByRole("button", { name: "Next item" });
+  await expect.element(next).toHaveAttribute("aria-disabled", "false");
+  await userEvent.click(next);
+  await expect.element(page.getByRole("status")).toHaveTextContent("Coast, 2 of 4");
+
+  await rerender(
+    <div style={{ width: 320 }}>
+      <Carousel label="Destinations" items={[]} itemWidth={180} itemHeight={160} />
+    </div>,
+  );
+  await expect.element(page.getByText("There are no items to show.")).toBeVisible();
+  await expect.element(page.getByRole("button", { name: "Next item" })).not.toBeInTheDocument();
+
+  await rerender(
+    <div style={{ width: 320 }}>
+      <Carousel label="Destinations" items={items} itemWidth={180} itemHeight={160} />
+    </div>,
+  );
+  await expect
+    .element(page.getByRole("button", { name: "Next item" }))
+    .toHaveAttribute("aria-disabled", "false");
+  await expect
+    .element(page.getByRole("button", { name: "Previous item" }))
+    .toHaveAttribute("aria-disabled", "true");
+  await expect.element(page.getByRole("status")).toHaveTextContent("");
+});
+
+test.each([
+  { variant: "uncontained", name: "uncontained" },
+  { variant: "uncontained-multi-aspect", name: "mixed-aspect" },
+] as const)(
+  "$name navigation reaches items that share the final scroll position",
+  async ({ variant }) => {
+    await page.render(
+      <div style={{ width: 540 }}>
+        <Carousel
+          label="Destinations"
+          variant={variant}
+          itemWidth={180}
+          itemHeight={160}
+          items={items.map((item, index) => ({
+            ...item,
+            aspectRatio: index === 0 ? 16 / 9 : 1,
+          }))}
+        />
+      </div>,
+    );
+
+    const next = page.getByRole("button", { name: "Next item" });
+    await expect.element(next).toHaveAttribute("aria-disabled", "false");
+    await userEvent.click(next);
+    await expect.element(page.getByRole("status")).toHaveTextContent("Coast, 2 of 4");
+    await userEvent.click(next);
+    await expect.element(page.getByRole("status")).toHaveTextContent("Forest, 3 of 4");
+    await userEvent.click(next);
+    await expect.element(page.getByRole("status")).toHaveTextContent("Dunes, 4 of 4");
+    await expect.element(next).toHaveAttribute("aria-disabled", "true");
+
+    await userEvent.click(page.getByRole("button", { name: "Previous item" }));
+    await expect.element(page.getByRole("status")).toHaveTextContent("Forest, 3 of 4");
+  },
+);
+
+test("dragging an item does not activate it", async () => {
+  const openLake = vi.fn<() => void>();
+  await page.render(
+    <div style={{ width: 320 }}>
+      <Carousel
+        label="Destinations"
+        variant="hero"
+        itemHeight={160}
+        items={[
+          { id: "lake", label: "Lake", content: "Lake", onClick: openLake },
+          { id: "coast", label: "Coast", content: "Coast", onClick: () => {} },
+          { id: "forest", label: "Forest", content: "Forest", onClick: () => {} },
+        ]}
+      />
+    </div>,
+  );
+
+  await expect
+    .element(page.getByRole("button", { name: "Next item" }))
+    .toHaveAttribute("aria-disabled", "false");
+  const lake = page.getByRole("button", { name: "Lake" }).element();
+  const bounds = lake.getBoundingClientRect();
+  const start = { x: bounds.left + bounds.width * 0.75, y: bounds.top + 80 };
+  const end = { x: start.x - 100, y: start.y };
+  await userEvent.pointer([
+    { coords: start, keys: "[MouseLeft>]" },
+    { coords: end },
+    { keys: "[/MouseLeft]" },
+  ]);
+  expect(openLake).not.toHaveBeenCalled();
+  await expect.element(page.getByRole("status")).toHaveTextContent("Coast, 2 of 3");
+});
+
+test("an item's caption remains visible while dragging resizes it", async () => {
+  await page.render(
+    <div style={{ width: 320 }}>
+      <Carousel
+        label="Destinations"
+        itemWidth={180}
+        itemHeight={160}
+        items={[
+          { id: "lake", label: "Lake", content: <span>Lake caption</span>, onClick: () => {} },
+          { id: "coast", label: "Coast", content: "Coast", onClick: () => {} },
+          { id: "forest", label: "Forest", content: "Forest", onClick: () => {} },
+        ]}
+      />
+    </div>,
+  );
+
+  await expect
+    .element(page.getByRole("button", { name: "Next item" }))
+    .toHaveAttribute("aria-disabled", "false");
+  const lake = page.getByRole("button", { name: "Lake" }).element();
+  const bounds = lake.getBoundingClientRect();
+  const start = { x: bounds.left + bounds.width * 0.75, y: bounds.top + 80 };
+  const end = { x: start.x - 40, y: start.y };
+  await userEvent.pointer({ coords: start, keys: "[MouseLeft>]" });
+  await userEvent.pointer({ coords: end });
+  await new Promise<void>((resolve) => {
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+  });
+  await expect.element(page.getByText("Lake caption")).toBeVisible();
+  await userEvent.pointer("[/MouseLeft]");
+});
