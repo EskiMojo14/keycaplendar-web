@@ -60,7 +60,7 @@ transition; reduced-motion preferences disable the animation.
 
 The Edit panel composes standard `ButtonGroup`s with tonal `IconButton`s for
 bold, italic, strikethrough, inline code, headings, quotes, fenced code blocks,
-bulleted/numbered/task lists, links and images. The heading button opens a
+bulleted/numbered/task lists and links. The heading button opens a
 `Menu` of levels 1–6; choosing a level replaces any existing heading level on
 the selected lines, and choosing the current level removes it. These are
 insertion actions,
@@ -68,8 +68,8 @@ not persistent rich-text toggles; no formatting mode is left switched on.
 Bold, italic, strikethrough and line prefixes can remove matching formatting.
 
 Inline actions wrap the selection, and block actions affect complete selected
-lines. Empty selections insert editable placeholders. Link and image actions
-select the URL for replacement; image insertion writes Markdown, not an upload.
+lines. Empty selections insert editable placeholders. The link action selects
+the URL for replacement. Manually entered Markdown images still render in Preview.
 Fenced code chooses a fence longer than backticks in the selection.
 Actions return focus and the relevant selection to the textarea after the
 controlled update. A format that would exceed `maxLength` is rejected with a

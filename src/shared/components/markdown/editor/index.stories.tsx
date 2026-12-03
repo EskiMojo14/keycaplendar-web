@@ -83,6 +83,7 @@ export const Default = meta.story({
 export const FormattingToolbar = meta.story({
   args: { value: "" },
   play: async ({ canvas, userEvent, args }) => {
+    await expect(canvas.queryByRole("button", { name: "Insert image" })).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: "Bold" }));
     const field = canvas.getByRole("textbox", { name: "Description" });
     await expect(field).toHaveFocus();

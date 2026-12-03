@@ -54,10 +54,7 @@ const groups = [
   },
   {
     label: copy.insert,
-    actions: [
-      { command: "link", label: copy.link, icon: <MdSymbol>link</MdSymbol> },
-      { command: "image", label: copy.image, icon: <MdSymbol>image</MdSymbol> },
-    ],
+    actions: [{ command: "link", label: copy.link, icon: <MdSymbol>link</MdSymbol> }],
   },
 ] as const;
 
