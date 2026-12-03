@@ -1,0 +1,115 @@
+BEGIN;
+
+SELECT plan(17);
+
+INSERT INTO public.profiles (name) VALUES ('Precision Test Profile');
+INSERT INTO public.vendors (name) VALUES ('Country Unknown');
+INSERT INTO auth.users (id, email)
+VALUES ('cccccccc-cccc-cccc-cccc-cccccccccccc', 'precision-designer@example.com');
+INSERT INTO public.designers (username) VALUES ('precision-designer');
+INSERT INTO private.designer_users (designer_username, auth_user_id)
+VALUES ('precision-designer', 'cccccccc-cccc-cccc-cccc-cccccccccccc');
+
+INSERT INTO public.keysets (
+  id, profile, colorway, ic_date, thumbnail, details, gb_launch, gb_launch_precision
+)
+VALUES
+  ('no-launch', 'Precision Test Profile', 'Black', '2026-01-01', 'thumbnail', 'details', NULL, 'day'),
+  ('today', 'Precision Test Profile', 'Black', '2026-01-01', 'thumbnail', 'details', CURRENT_DATE, 'day'),
+  ('tomorrow', 'Precision Test Profile', 'Black', '2026-01-01', 'thumbnail', 'details', CURRENT_DATE + 1, 'day'),
+  ('week', 'Precision Test Profile', 'Black', '2026-01-01', 'thumbnail', 'details', date_trunc('week', CURRENT_DATE)::date, 'week'),
+  ('month', 'Precision Test Profile', 'Black', '2026-01-01', 'thumbnail', 'details', date_trunc('month', CURRENT_DATE)::date, 'month'),
+  ('past-month', 'Precision Test Profile', 'Black', '2026-01-01', 'thumbnail', 'details', (date_trunc('month', CURRENT_DATE) - interval '1 month')::date, 'month'),
+  ('quarter', 'Precision Test Profile', 'Black', '2026-01-01', 'thumbnail', 'details', date_trunc('quarter', CURRENT_DATE)::date, 'quarter'),
+  ('year', 'Precision Test Profile', 'Black', '2026-01-01', 'thumbnail', 'details', date_trunc('year', CURRENT_DATE)::date, 'year');
+
+SELECT is(
+  (SELECT country FROM public.vendors WHERE name = 'Country Unknown'),
+  NULL::text,
+  'vendors can be created without a country'
+);
+SELECT is((SELECT status FROM public.keysets_with_status WHERE id = 'no-launch'), 'ic'::public.keyset_status, 'an unknown launch remains in IC');
+SELECT is((SELECT status FROM public.keysets_with_status WHERE id = 'today'), 'ongoing'::public.keyset_status, 'an exact launch starts on that day');
+SELECT is((SELECT status FROM public.keysets_with_status WHERE id = 'tomorrow'), 'future'::public.keyset_status, 'an exact launch tomorrow remains future');
+SELECT is(
+  (SELECT status FROM public.keysets_with_status WHERE id = 'week'),
+  CASE WHEN CURRENT_DATE = (date_trunc('week', CURRENT_DATE) + interval '6 days')::date THEN 'ongoing' ELSE 'future' END::public.keyset_status,
+  'a weekly launch becomes ongoing on the final day of the week'
+);
+SELECT is(
+  (SELECT status FROM public.keysets_with_status WHERE id = 'month'),
+  CASE WHEN CURRENT_DATE = (date_trunc('month', CURRENT_DATE) + interval '1 month - 1 day')::date THEN 'ongoing' ELSE 'future' END::public.keyset_status,
+  'a monthly launch becomes ongoing on the final day of the month'
+);
+SELECT is(
+  (SELECT status FROM public.keysets_with_status WHERE id = 'past-month'),
+  'ongoing'::public.keyset_status,
+  'a launch after its imprecise period is ongoing'
+);
+SELECT is(
+  (SELECT status FROM public.keysets_with_status WHERE id = 'quarter'),
+  CASE WHEN CURRENT_DATE = (date_trunc('quarter', CURRENT_DATE) + interval '3 months - 1 day')::date THEN 'ongoing' ELSE 'future' END::public.keyset_status,
+  'a quarterly launch becomes ongoing on the final day of the quarter'
+);
+SELECT is(
+  (SELECT status FROM public.keysets_with_status WHERE id = 'year'),
+  CASE WHEN CURRENT_DATE = (date_trunc('year', CURRENT_DATE) + interval '1 year - 1 day')::date THEN 'ongoing' ELSE 'future' END::public.keyset_status,
+  'a yearly launch becomes ongoing on the final day of the year'
+);
+SELECT throws_ok(
+  $$UPDATE public.keysets SET gb_launch = date_trunc('month', CURRENT_DATE)::date + 1 WHERE id = 'month'$$,
+  '23514',
+  NULL,
+  'an imprecise launch must use the first day of its period'
+);
+SELECT throws_ok(
+  $$UPDATE public.keysets SET gb_launch_precision = NULL WHERE id = 'month'$$,
+  '23502',
+  NULL,
+  'launch precision cannot be null'
+);
+UPDATE public.keysets SET status_override = 'canceled' WHERE id = 'month';
+SELECT is((SELECT status FROM public.keysets_with_status WHERE id = 'month'), 'canceled'::public.keyset_status, 'a status override takes precedence over precision');
+UPDATE public.keysets SET gb_end = CURRENT_DATE - 1 WHERE id = 'no-launch';
+SELECT is((SELECT status FROM public.keysets_with_status WHERE id = 'no-launch'), 'closed'::public.keyset_status, 'a past end date still closes a set');
+
+SET LOCAL ROLE authenticated;
+SET LOCAL request.jwt.claim.sub = 'cccccccc-cccc-cccc-cccc-cccccccccccc';
+SELECT results_eq(
+  $$SELECT gb_launch, gb_launch_precision FROM public.create_keyset(
+    p_id => 'rpc-month', p_profile => 'Precision Test Profile', p_colorway => 'Blue',
+    p_ic_date => '2026-01-01', p_thumbnail => 'thumbnail', p_details => 'details',
+    p_gb_launch => '2026-07-01', p_gb_launch_precision => 'quarter'
+  )$$,
+  $$VALUES ('2026-07-01'::date, 'quarter'::public.date_precision)$$,
+  'designers can create a keyset with an imprecise launch'
+);
+SELECT results_eq(
+  $$SELECT gb_launch, gb_launch_precision FROM public.create_keyset(
+    p_id => 'rpc-day', p_profile => 'Precision Test Profile', p_colorway => 'Blue',
+    p_ic_date => '2026-01-01', p_thumbnail => 'thumbnail', p_details => 'details',
+    p_gb_launch => '2026-07-02'
+  )$$,
+  $$VALUES ('2026-07-02'::date, 'day'::public.date_precision)$$,
+  'existing keyset creation calls default to day precision'
+);
+SELECT throws_ok(
+  $$SELECT public.create_keyset(
+    p_id => 'rpc-invalid', p_profile => 'Precision Test Profile', p_colorway => 'Blue',
+    p_ic_date => '2026-01-01', p_thumbnail => 'thumbnail', p_details => 'details',
+    p_gb_launch => '2026-07-02', p_gb_launch_precision => 'quarter'
+  )$$,
+  '23514',
+  NULL,
+  'the creation RPC rejects launch dates inconsistent with their precision'
+);
+
+SET LOCAL ROLE anon;
+SELECT results_eq(
+  $$SELECT gb_launch, gb_launch_precision FROM public.keysets_with_status WHERE id = 'rpc-month'$$,
+  $$VALUES ('2026-07-01'::date, 'quarter'::public.date_precision)$$,
+  'public catalog reads include launch precision'
+);
+
+SELECT * FROM finish();
+ROLLBACK;

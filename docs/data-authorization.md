@@ -103,6 +103,20 @@ another account's mapping.
 Keyset statuses use the `public.keyset_status` enum. The status view uses
 `status_override` when it is set; otherwise, it derives status from group-buy
 dates. `canceled` is an explicit override and is not inferred from dates.
+An end date in the past takes precedence over the launch date. For an
+imprecise launch, the set stays `future` until the last day of the indicated
+period, when it becomes `ongoing`.
+
+`gb_launch_precision` uses the existing `date_precision` enum (`day`, `week`,
+`month`, `quarter`, or `year`) and defaults to `day`, including for existing
+rows and callers. An imprecise `gb_launch` must be the first day of its period;
+weeks start on Monday. The precision has no meaning when `gb_launch` is null.
+The `create_keyset` RPC accepts the optional `p_gb_launch_precision` parameter.
+For example, `p_gb_launch => '2026-07-01'` with
+`p_gb_launch_precision => 'quarter'` represents the third quarter of 2026.
+
+Vendor `country` is optional and may be null when unknown. Listing regions
+describe where a listing is available and do not establish the vendor's country.
 
 ## Keyset images
 
