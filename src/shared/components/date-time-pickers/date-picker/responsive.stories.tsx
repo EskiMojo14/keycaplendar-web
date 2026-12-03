@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
 
+import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
 import { ResponsiveDatePicker } from "./index";
@@ -29,6 +30,7 @@ const meta = preview.meta({
   argTypes: {
     value: { control: false },
     onValueChange: { control: false },
+    leadingIcon: { control: false },
   },
   parameters: {
     controls: { include: ["label", "disabled"] },
@@ -47,4 +49,8 @@ export const Responsive = meta.story({
     const calendar = canvas.getByRole("grid", { name: "December 2026" });
     await waitFor(() => expect(calendar).toBeVisible());
   },
+});
+
+export const ResponsiveWithLeadingIcon = Responsive.extend({
+  args: { leadingIcon: <MdSymbol>calendar_month</MdSymbol> },
 });

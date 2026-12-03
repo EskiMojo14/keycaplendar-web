@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Ref } from "react";
+import type { ReactNode, Ref } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { IconButton } from "#/shared/components/buttons/icon-button";
@@ -26,6 +26,7 @@ export interface DateFieldProps {
   error?: string;
   ref?: Ref<HTMLInputElement>;
   label?: string;
+  leadingIcon?: ReactNode;
   min?: IsoDate;
   max?: IsoDate;
   isDateDisabled?: (date: IsoDate) => boolean;
@@ -43,6 +44,7 @@ export function DateField({
   error,
   ref,
   label = copy.date,
+  leadingIcon,
   min,
   max,
   isDateDisabled,
@@ -84,6 +86,7 @@ export function DateField({
         ref={mergedRef}
         form={form}
         label={label}
+        leadingIcon={leadingIcon}
         value={formattedValue}
         readOnly
         disabled={disabled}
@@ -132,6 +135,7 @@ export function DateField({
         }}
         label={label}
         min={min}
+        leadingIcon={leadingIcon}
         max={max}
         isDateDisabled={isDateDisabled}
       />

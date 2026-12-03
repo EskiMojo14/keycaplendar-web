@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { Button } from "#/shared/components/buttons/button";
@@ -30,6 +31,7 @@ export interface ModalDatePickerProps {
   onOpenChange: (open: boolean) => void;
   onValueChange: (value: IsoDate) => void;
   label?: string;
+  leadingIcon?: ReactNode;
   min?: IsoDate;
   max?: IsoDate;
   isDateDisabled?: (date: IsoDate) => boolean;
@@ -46,6 +48,7 @@ export function ModalDatePicker({
   onOpenChange,
   onValueChange,
   label = copy.date,
+  leadingIcon,
   min,
   max,
   isDateDisabled,
@@ -64,6 +67,7 @@ export function ModalDatePicker({
           value={value}
           onOpenChange={onOpenChange}
           onValueChange={onValueChange}
+          leadingIcon={leadingIcon}
           min={min}
           max={max}
           isDateDisabled={isDateDisabled}
@@ -75,13 +79,14 @@ export function ModalDatePicker({
 
 interface ModalDatePickerContentProps extends Pick<
   ModalDatePickerProps,
-  "value" | "onOpenChange" | "onValueChange" | "min" | "max" | "isDateDisabled"
+  "value" | "onOpenChange" | "onValueChange" | "leadingIcon" | "min" | "max" | "isDateDisabled"
 > {}
 
 function ModalDatePickerContent({
   value,
   onOpenChange,
   onValueChange,
+  leadingIcon,
   min,
   max,
   isDateDisabled,
@@ -189,6 +194,7 @@ function ModalDatePickerContent({
             <TextField
               {...bem({ element: "field" })}
               label={copy.date}
+              leadingIcon={leadingIcon}
               value={draft.inputValue}
               autoComplete="off"
               inputMode="numeric"

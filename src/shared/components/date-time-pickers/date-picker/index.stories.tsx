@@ -2,6 +2,7 @@ import { useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
 
 import { Button } from "#/shared/components/buttons/button";
+import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
 import { ModalDatePicker } from "./index";
@@ -47,6 +48,7 @@ const meta = preview.meta({
     value: { control: false },
     onOpenChange: { control: false },
     onValueChange: { control: false },
+    leadingIcon: { control: false },
     min: { control: "text" },
     max: { control: "text" },
   },
@@ -93,6 +95,10 @@ export const ModalDateInput = ModalCalendar.extend({
     await waitFor(() => expect(canvas.getByRole("textbox", { name: "Date" })).toBeVisible());
     await expect(canvas.getByRole("button", { name: "Switch to calendar" })).toBeInTheDocument();
   },
+});
+
+export const ModalInputWithLeadingIcon = ModalDateInput.extend({
+  args: { leadingIcon: <MdSymbol>calendar_month</MdSymbol> },
 });
 
 export const ModalMonthYearSelection = ModalCalendar.extend({

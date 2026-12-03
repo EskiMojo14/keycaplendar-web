@@ -2,6 +2,7 @@ import { useState } from "react";
 import { expect, fn } from "storybook/test";
 
 import { Button } from "#/shared/components/buttons/button";
+import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
 import { ImpreciseDatePicker } from "./index";
@@ -63,6 +64,7 @@ const meta = preview.meta({
     value: { table: { disable: true } },
     defaultValue: { table: { disable: true } },
     onValueChange: { table: { disable: true } },
+    leadingIcon: { control: false },
     precision: { control: "select", options: ["month", "quarter", "year"] },
   },
   parameters: {
@@ -73,6 +75,8 @@ const meta = preview.meta({
 export const Month = meta.story({
   play: async ({ args, canvas, userEvent }) => {
     const field = canvas.getByRole("combobox", { name: "Month" });
+    await expect(field).toHaveAccessibleDescription("January to December");
+    await expect(canvas.getByRole("textbox", { name: "Year" })).toHaveAccessibleDescription("YYYY");
     await userEvent.click(field);
     await userEvent.keyboard("Nov{ArrowDown}{Enter}");
     await expect(field).toHaveValue("November");
@@ -83,6 +87,9 @@ export const Month = meta.story({
 export const Quarter = meta.story({
   args: { precision: "quarter", value: "2024-01-01" },
   play: async ({ args, canvas, userEvent }) => {
+    await expect(canvas.getByRole("combobox", { name: "Quarter" })).toHaveAccessibleDescription(
+      "Q1 to Q4",
+    );
     await userEvent.click(canvas.getByRole("combobox", { name: "Quarter" }));
     await userEvent.click(canvas.getByRole("option", { name: "Q2" }));
     await expect(args.onValueChange).toHaveBeenLastCalledWith("2024-04-01");
@@ -93,11 +100,22 @@ export const Year = meta.story({
   args: { precision: "year", value: "2024-01-01" },
   play: async ({ args, canvas, userEvent }) => {
     const year = canvas.getByRole("textbox", { name: "Year" });
+    await expect(year).toHaveAccessibleDescription("YYYY");
     await userEvent.clear(year);
     await userEvent.type(year, "2028");
     await expect(year).toHaveValue("2028");
     await expect(args.onValueChange).toHaveBeenLastCalledWith("2028-01-01");
   },
+});
+
+export const MonthWithLeadingIcon = Month.extend({
+  args: { leadingIcon: <MdSymbol>calendar_month</MdSymbol> },
+});
+export const QuarterWithLeadingIcon = Quarter.extend({
+  args: { leadingIcon: <MdSymbol>calendar_month</MdSymbol> },
+});
+export const YearWithLeadingIcon = Year.extend({
+  args: { leadingIcon: <MdSymbol>calendar_month</MdSymbol> },
 });
 
 export const Empty = meta.story({ args: { value: null } });

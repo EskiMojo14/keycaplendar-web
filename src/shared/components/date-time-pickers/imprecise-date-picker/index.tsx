@@ -1,5 +1,6 @@
 import { parseDate } from "@internationalized/date";
 import { useId, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { getMonthNames } from "#/shared/components/date-time-pickers/date-picker/lib";
@@ -22,6 +23,7 @@ export interface ImpreciseDatePickerProps {
   defaultValue?: IsoDate | null;
   onValueChange?: (value: IsoDate | null) => void;
   label?: string;
+  leadingIcon?: ReactNode;
   name?: string;
   form?: string;
   disabled?: boolean;
@@ -60,6 +62,7 @@ export function ImpreciseDatePicker({
   defaultValue = null,
   onValueChange,
   label = copy.date,
+  leadingIcon,
   name,
   form,
   disabled,
@@ -116,6 +119,8 @@ export function ImpreciseDatePicker({
           key={precision}
           label={precision === "month" ? copy.month : copy.quarter}
           placeholder={precision === "month" ? copy.chooseMonth : copy.chooseQuarter}
+          supportingText={precision === "month" ? copy.monthFormat : copy.quarterFormat}
+          leadingIcon={leadingIcon}
           options={precision === "month" ? months : copy.quarters}
           value={parts.period}
           onValueChange={(period) => updateParts({ ...parts, period })}
@@ -127,6 +132,8 @@ export function ImpreciseDatePicker({
       <TextField
         {...bem({ element: "year" })}
         label={copy.year}
+        leadingIcon={precision === "year" ? leadingIcon : undefined}
+        supportingText={message ? undefined : copy.yearFormat}
         value={parts.year}
         ref={yearRef}
         form={form}

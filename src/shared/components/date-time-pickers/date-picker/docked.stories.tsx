@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
 
+import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
 import { DockedDatePicker } from "./index";
@@ -29,6 +30,7 @@ const meta = preview.meta({
   argTypes: {
     value: { control: false },
     onValueChange: { control: false },
+    leadingIcon: { control: false },
   },
   parameters: {
     layout: "padded",
@@ -63,6 +65,10 @@ export const DockedInvalidDate = meta.story({
     await expect(dateField).toHaveAccessibleDescription("Enter a valid date in DD/MM/YYYY format.");
     await expect(args.onValueChange).not.toHaveBeenCalled();
   },
+});
+
+export const DockedWithLeadingIcon = DockedCalendar.extend({
+  args: { leadingIcon: <MdSymbol>calendar_month</MdSymbol> },
 });
 
 export const DockedYearSelection = DockedCalendar.extend({

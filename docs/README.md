@@ -82,7 +82,7 @@ verified project decisions.
 - [Color pickers](color-pickers.md): Form-compatible HCT color picker with hex and
   channel fields, Material seed presets, gradient sliders, and unbounded ripples.
 - [Date and time pickers](date-time-pickers.md): MD3 modal, docked, and range
-  date pickers; month/quarter/year imprecise dates; clock-dial and text-input
+  date pickers; selectable day/month/quarter/year precision and imprecise dates; clock-dial and text-input
   time pickers; en-GB formatting and timezone-independent string values.
 - [Cards](cards.md): MD3 surface variants, composable content, native whole-card
   and bounded primary actions, independent controls, state elevation,

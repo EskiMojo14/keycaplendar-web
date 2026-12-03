@@ -54,10 +54,12 @@ matching letter-spacing transitions remain owned by the existing buttons.
 Reduced-motion tokens make spatial changes immediate. Existing squircle styling
 is preserved.
 
-Groups remain on one line. For compact layouts, choose smaller sizes or place
-an oversized group in a padded horizontal scroller that leaves room for focus
-rings and expanded hit targets. Do not clip the invisible targets or overlap
-adjacent groups.
+Groups remain on one line. Never wrap connected groups: outer corner radii
+depend on first/last child order, not visual row position. For compact layouts,
+abbreviate visible labels while preserving full accessible names, choose smaller
+sizes, or place an oversized group in a padded horizontal scroller that leaves
+room for focus rings and expanded hit targets. Do not clip the invisible targets
+or overlap adjacent groups.
 
 ## Keyboard and accessibility
 

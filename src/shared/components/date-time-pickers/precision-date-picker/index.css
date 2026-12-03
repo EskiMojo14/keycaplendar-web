@@ -1,0 +1,44 @@
+.precision-date-picker {
+  container: precision-date-picker / inline-size;
+  display: grid;
+  gap: 12px;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  &__label {
+    margin-block-end: 12px;
+    padding: 0;
+    font: var(--md-sys-typescale-label-large);
+    letter-spacing: var(--md-sys-typescale-label-large-letter-spacing);
+  }
+
+  &__precision {
+    flex-wrap: nowrap;
+
+    > .button {
+      flex: 1 0 auto;
+      white-space: nowrap;
+    }
+  }
+
+  &__precision-initial {
+    display: none;
+  }
+
+  &__day > .text-field {
+    inline-size: 100%;
+  }
+}
+
+@container precision-date-picker (inline-size < 16rem) {
+  .precision-date-picker__precision-label {
+    display: none;
+  }
+
+  .precision-date-picker__precision-initial {
+    display: inline;
+  }
+}

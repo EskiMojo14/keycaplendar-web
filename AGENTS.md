@@ -140,6 +140,9 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
   See [Preference injection](docs/state-management.md#preference-injection).
 
 - Use `react-bem-helper` to generate BEM component classes.
+- Never wrap connected button groups. Their outer corner radii depend on
+  first/last child order, not visual row position. Adapt labels or use a
+  horizontal scroller instead. See [Button groups](docs/button-groups.md).
 - Prefer SCSS-style nesting supported by `postcss-nested`: put `&--modifier`
   rules before `&__element` rules inside the block. Nest element modifiers
   inside their element rule.

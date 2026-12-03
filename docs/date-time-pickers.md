@@ -39,6 +39,11 @@ Import from `#/shared/components/date-time-pickers/date-picker`:
 - `DateRangePicker` provides the range dialog with start/end fields and
   scrollable months.
 
+`DateField`, `DockedDatePicker` and `ResponsiveDatePicker` accept a decorative
+`leadingIcon` React node. The calendar action remains at the trailing edge.
+`ModalDatePicker` and `DateRangePicker` also accept it for their text-entry
+fields; the range picker applies it to both start and end dates.
+
 Below 600px (the `--phone` breakpoint), MD3 recommends a full-screen modal on
 compact windows, so the modal and range dialogs fill the window with no corner
 radius or shadow. The modal picker replaces Cancel and OK with a close icon
@@ -158,6 +163,12 @@ it fills the picker instead. Validation messages span the group below the
 fields and wrap without increasing the picker's width. The surrounding `label`
 names the accessible group.
 
+Each field has supporting text: the month or quarter choices and the four-digit
+year format. These hints are associated with their inputs for assistive
+technology. Year validation feedback replaces its format hint.
+An optional decorative `leadingIcon` appears on the month/quarter autocomplete,
+or on the year field when year precision is used.
+
 ```tsx
 const [arrival, setArrival] = useState<string | null>(null);
 
@@ -211,6 +222,63 @@ mode fixed after mounting.
 Use `form="form-id"` to associate all parts with a form elsewhere in the DOM.
 `disabled` and disabled ancestor fieldsets prevent validation and omit the ISO
 value from submission. `error` and `className` remain available.
+
+## Precision date picker
+
+`PrecisionDatePicker` from
+`#/shared/components/date-time-pickers/precision-date-picker` combines the
+shared button group with `ResponsiveDatePicker` for `"day"` and
+`ImpreciseDatePicker` for `"month"`, `"quarter"` and `"year"`.
+It starts empty at day precision unless defaults are supplied.
+One visible legend labels the whole control above its precision buttons and
+date fields. The day field fills the control's width. Each precision keeps its
+own field label (Day, Month, Quarter or Year) and format hint, so switching
+precision preserves the field spacing.
+Precision buttons stay on one row without shrinking. In narrow containers,
+their visible labels become D/M/Q/Y; their accessible names remain
+Day/Month/Quarter/Year.
+
+`leadingIcon` is forwarded to the active picker, so the same decorative icon
+follows precision changes.
+
+```tsx
+<form action="/save-arrival" method="post">
+  <PrecisionDatePicker
+    name="arrival"
+    defaultPrecision="quarter"
+    defaultValue="2026-04-01"
+    label="Estimated arrival"
+    required
+  />
+  <button type="submit">Save arrival</button>
+  <button type="reset">Reset</button>
+</form>
+```
+
+The form submits `arrival="2026-04-01"` and `arrival_precision="quarter"`.
+Use `precisionName` to override the default `${name}_precision`. Without
+`name`, no date or automatic precision entry is submitted; an explicit
+`precisionName` can still submit precision independently.
+Both entries respect `form`, `disabled` and disabled ancestor fieldsets.
+Validation belongs to the active picker; precision buttons never submit.
+
+Changing precision normalises the current date to the first day of its new
+period. For example, 18 March 2026 becomes 1 March at month precision, then
+1 January at quarter precision. Switching back to a finer precision keeps
+that normalised date; discarded detail is not recovered. Date props and
+defaults are also normalised for display and submission, without emitting
+callbacks on render. Partial drafts are discarded when precision changes.
+
+Date and precision can each be controlled independently with `value` /
+`onValueChange` and `precision` / `onPrecisionChange`. A precision action
+calls `onPrecisionChange`, plus `onValueChange` if normalisation changes the
+underlying value. Controlled callers should accept both callbacks to retain
+the requested change. Re-selecting the active precision does nothing.
+
+Native reset restores `defaultValue` and `defaultPrecision` (default `"day"`),
+clears partial drafts and validation, and emits neither callback. Controlled
+props remain authoritative; cancelled resets preserve edits. The day picker
+retains its selection across responsive layout changes.
 
 ## Time picker variants
 

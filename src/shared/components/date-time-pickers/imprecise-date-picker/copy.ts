@@ -5,6 +5,8 @@ export const year = "Year";
 export const chooseMonth = "Choose a month";
 export const chooseQuarter = "Choose a quarter";
 export const yearFormat = "YYYY";
+export const monthFormat = "January to December";
+export const quarterFormat = "Q1 to Q4";
 export const invalidYear = "Enter a four-digit year from 0001 to 9999.";
 export const quarters = [
   { value: "1", label: "Q1" },

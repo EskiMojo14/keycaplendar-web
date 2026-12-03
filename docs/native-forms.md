@@ -15,6 +15,7 @@ and controls inside a disabled fieldset are omitted.
 | Autocomplete                                        | Selected option value; repeated entries for multiple selection |
 | DateField / DockedDatePicker / ResponsiveDatePicker | `YYYY-MM-DD`                                                   |
 | ImpreciseDatePicker                                 | First day of the selected month, quarter or year               |
+| PrecisionDatePicker                                 | ISO date under `name`, precision under `${name}_precision`     |
 | TimeField                                           | 24-hour `HH:mm`, regardless of its display cycle               |
 | ColorPicker                                         | One lowercase `#rrggbb` value                                  |
 | Slider / RangeSlider                                | One numeric string, or two ordered entries with the same name  |
@@ -24,6 +25,11 @@ and controls inside a disabled fieldset are omitted.
 Use `FormData.getAll(name)` for multi-value controls. `FormData` construction
 does not validate; native submission or `requestSubmit()` does. Server-side
 validation is still required.
+
+`PrecisionDatePicker` accepts `precisionName` to override its precision entry's
+name. It resets both uncontrolled values to `defaultValue` and
+`defaultPrecision`, without change callbacks. See
+[Precision date picker](date-time-pickers.md#precision-date-picker).
 
 Calendar grids, `ModalDatePicker`, `DateRangePicker` and `TimePicker` are
 controlled editing surfaces, not independently submitted fields. Their callers

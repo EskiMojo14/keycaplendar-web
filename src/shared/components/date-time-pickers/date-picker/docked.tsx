@@ -69,6 +69,7 @@ export function DockedDatePicker({
   error: suppliedError,
   ref,
   label = copy.date,
+  leadingIcon,
   min,
   max,
   isDateDisabled,
@@ -265,6 +266,7 @@ export function DockedDatePicker({
         form={form}
         required={required}
         label={label}
+        leadingIcon={leadingIcon}
         value={inputValue}
         disabled={disabled}
         autoComplete="off"

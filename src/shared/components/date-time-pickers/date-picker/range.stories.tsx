@@ -2,6 +2,7 @@ import { useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
 
 import { Button } from "#/shared/components/buttons/button";
+import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
 import { DateRangePicker } from "./index";
@@ -46,6 +47,7 @@ const meta = preview.meta({
     value: { control: false },
     onOpenChange: { control: false },
     onValueChange: { control: false },
+    leadingIcon: { control: false },
   },
   parameters: {
     controls: { disable: true },
@@ -84,6 +86,10 @@ export const DateRangeFullScreen = DateRange.extend({
     await waitFor(() => expect(canvas.getByText("4 Dec – 10 Dec")).toBeVisible());
     await expect(canvas.getByRole("button", { name: "Save" })).toBeVisible();
   },
+});
+
+export const DateRangeWithLeadingIcon = DateRange.extend({
+  args: { leadingIcon: <MdSymbol>calendar_month</MdSymbol> },
 });
 
 export const DateRangeAcrossYears = meta.story({

@@ -1,5 +1,6 @@
 import { isAfter, isBefore, isSameYear } from "date-fns";
 import { useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { Button } from "#/shared/components/buttons/button";
@@ -35,6 +36,7 @@ export interface DateRangePickerProps {
   value: DateRangeValue;
   onOpenChange: (open: boolean) => void;
   onValueChange: (value: DateRangeValue) => void;
+  leadingIcon?: ReactNode;
   min?: IsoDate;
   max?: IsoDate;
   isDateDisabled?: (date: IsoDate) => boolean;
@@ -69,13 +71,14 @@ export function DateRangePicker({ open, ...props }: DateRangePickerProps) {
 
 type DateRangePickerContentProps = Pick<
   DateRangePickerProps,
-  "value" | "onOpenChange" | "onValueChange" | "min" | "max" | "isDateDisabled"
+  "value" | "onOpenChange" | "onValueChange" | "leadingIcon" | "min" | "max" | "isDateDisabled"
 >;
 
 function DateRangePickerContent({
   value,
   onOpenChange,
   onValueChange,
+  leadingIcon,
   min,
   max,
   isDateDisabled,
@@ -252,6 +255,7 @@ function DateRangePickerContent({
           <div {...bem({ element: "input" })}>
             <TextField
               label={copy.startDate}
+              leadingIcon={leadingIcon}
               value={startText}
               autoComplete="off"
               inputMode="numeric"
@@ -265,6 +269,7 @@ function DateRangePickerContent({
             />
             <TextField
               label={copy.endDate}
+              leadingIcon={leadingIcon}
               value={endText}
               autoComplete="off"
               inputMode="numeric"
