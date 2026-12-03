@@ -152,7 +152,7 @@ test("preview renders GFM without enabling embedded HTML or unsafe links", async
   await expect.element(page.getByRole("img")).not.toBeInTheDocument();
 });
 
-test("validation descriptions remain visible in Preview and keep caller context", async () => {
+test("TextField messages stay with Edit and retain caller description context", async () => {
   await page.render(
     <>
       <p id="context">Visible to everyone.</p>
@@ -171,5 +171,8 @@ test("validation descriptions remain visible in Preview and keep caller context"
     .toHaveAccessibleDescription("Visible to everyone. Add a description.");
   await expect.element(field).toBeInvalid();
   await page.getByRole("tab", { name: "Preview", exact: true }).click();
-  await expect.element(page.getByText("Add a description.", { exact: true })).toBeVisible();
+  const error = page.getByText("Add a description.", { exact: true });
+  await expect.element(error).not.toBeVisible();
+  await page.getByRole("tab", { name: "Edit", exact: true }).click();
+  await expect.element(error).toBeVisible();
 });
