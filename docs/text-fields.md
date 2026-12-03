@@ -84,6 +84,10 @@ for surrounding content, without going below the three-line minimum. Overflow
 scrolls vertically. Width stays fixed to the field; growing text doesn't expand it
 horizontally. The component owns line limits rather than exposing `rows` or `cols`.
 
+Without a trailing icon, the textarea owns the inline-end text padding so its
+native scrollbar and resize handle sit at the outline rather than 16px inside it.
+Fields with a trailing icon retain the separate icon slot.
+
 Labels and icons align with the first line instead of centering within the
 expanded field. Focused, populated and placeholder labels keep the same outlined
 notch. Enter inserts a newline; native constraints, form submission and reset

@@ -111,6 +111,14 @@ export const Multiline = Default.extend({
 export const MultilinePopulated = Multiline.extend({
   args: { defaultValue: "First line\nSecond line\nThird line\nFourth line" },
 });
+export const MultilineOverflow = Multiline.extend({
+  args: {
+    defaultValue: Array.from(
+      { length: 14 },
+      (_, index) => `Colour sample ${index + 1}: peach and cream.`,
+    ).join("\n"),
+  },
+});
 export const MultilineWithIcons = MultilinePopulated.extend({
   args: {
     leadingIcon: <MdSymbol>notes</MdSymbol>,
