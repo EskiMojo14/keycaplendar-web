@@ -24,7 +24,6 @@ export type MarkdownCommand =
   | "numberedList"
   | "taskList"
   | "link"
-  | "image"
   | "codeBlock";
 
 export interface MarkdownEdit {
@@ -147,10 +146,10 @@ export function formatMarkdown(
       paddedMarker.length + text.length,
     );
   }
-  if (command === "link" || command === "image") {
+  if (command === "link") {
     const selected = selection.value.slice(selection.start, selection.end);
-    const text = selected || (command === "image" ? copy.imagePlaceholder : copy.linkPlaceholder);
-    const prefix = command === "image" ? "![" : "[";
+    const text = selected || copy.linkPlaceholder;
+    const prefix = "[";
     const replacement = `${prefix}${text}](${copy.urlPlaceholder})`;
     const urlStart = prefix.length + text.length + 2;
     return replaceSelection(

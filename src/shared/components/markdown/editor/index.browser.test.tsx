@@ -93,14 +93,24 @@ test("the toolbar is one Tab stop and arrow navigation crosses groups in both di
   await userEvent.tab();
   await userEvent.tab();
   await expect.element(page.getByRole("button", { name: "Bold", exact: true })).toHaveFocus();
+  await expect.element(page.getByRole("button", { name: "Insert image" })).not.toBeInTheDocument();
   await userEvent.keyboard("{End}");
-  await expect.element(page.getByRole("button", { name: "Insert image" })).toHaveFocus();
+  await expect.element(page.getByRole("button", { name: "Insert link" })).toHaveFocus();
   await userEvent.keyboard("{ArrowRight}");
   await expect.element(page.getByRole("button", { name: "Bold", exact: true })).toHaveFocus();
   await userEvent.keyboard("{ArrowLeft}");
-  await expect.element(page.getByRole("button", { name: "Insert image" })).toHaveFocus();
+  await expect.element(page.getByRole("button", { name: "Insert link" })).toHaveFocus();
   await userEvent.tab();
   await expect.element(page.getByRole("textbox", { name: "Description" })).toHaveFocus();
+});
+
+test("manually entered Markdown images remain visible in preview", async () => {
+  await page.render(<ControlledEditor value="![Keycap](/empty.svg)" />);
+  await page.getByRole("tab", { name: "Preview", exact: true }).click();
+  await expect.element(page.getByRole("img", { name: "Keycap" })).toBeVisible();
+  await expect
+    .element(page.getByRole("img", { name: "Keycap" }))
+    .toHaveAttribute("src", "/empty.svg");
 });
 
 test("the heading menu sets, switches and removes heading levels", async () => {
