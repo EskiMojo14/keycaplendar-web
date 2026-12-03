@@ -66,7 +66,9 @@ test("docked date picker opens, selects a day, and closes", async () => {
   await expect
     .element(page.getByRole("gridcell", { name: /Wednesday, 2 December 2026/, selected: true }))
     .toBeVisible();
-  await userEvent.click(page.getByRole("button", { name: "Thursday, 3 December 2026" }));
+  await userEvent.click(
+    page.getByRole("button", { name: "Thursday, 3 December 2026", exact: false }),
+  );
 
   await expect.element(dateField).toHaveValue("03/12/2026");
   await expect.element(dateField).toHaveAttribute("aria-expanded", "false");
@@ -106,7 +108,7 @@ test("selecting a docked date returns focus to the text field before closing", a
   await page.render(<DockedDateHarness />);
   const dateField = page.getByRole("textbox", { name: "Departure date" });
   await userEvent.click(page.getByRole("button", { name: "Choose date" }));
-  const date = page.getByRole("button", { name: "Thursday, 3 December 2026" });
+  const date = page.getByRole("button", { name: "Thursday, 3 December 2026", exact: false });
   date.element().focus();
   await userEvent.keyboard("{Enter}");
 
