@@ -47,3 +47,19 @@ The following assets are from Google's
 These assets are licensed under the
 [Creative Commons Attribution 4.0 International License (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/legalcode).
 They are provided as-is, without warranties of any kind.
+
+## Unsplash photographs
+
+The carousel stories use the following photographs, cropped and converted to
+WebP, under the [Unsplash licence](https://unsplash.com/license):
+
+- `src/shared/components/carousel/examples/lake.webp` —
+  [Owen Roth](https://unsplash.com/photos/mountain-landscape-with-a-turquoise-lake-and-cloudy-sky-F-LgsXOU9ho)
+- `src/shared/components/carousel/examples/coast.webp` —
+  [Simon PALLARD](https://unsplash.com/photos/an-aerial-view-of-a-beach-and-cliffs-4m8ntjc1yoM)
+- `src/shared/components/carousel/examples/forest.webp` —
+  [Alin Gavriliuc](https://unsplash.com/photos/forest-path-with-sunlight-filtering-through-green-trees-8-aL-G5n6-Y)
+- `src/shared/components/carousel/examples/dunes.webp` —
+  [NIR HIMI](https://unsplash.com/photos/dark-desert-dunes-under-a-hazy-sky-gY-EB9J1UPU)
+- `src/shared/components/carousel/examples/waterfall.webp` —
+  [Katherina Lipatnikova](https://unsplash.com/photos/waterfall-cascading-into-deep-canyon-wJADN6ToHYs)
