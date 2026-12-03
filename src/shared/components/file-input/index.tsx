@@ -1,8 +1,9 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import type { ComponentPropsWithRef, DragEvent } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { MdSymbol } from "#/shared/components/symbol";
+import { useNativeFormReset } from "#/shared/hooks/use-native-form-value";
 import { mergeRefs } from "#/shared/lib/merge-refs";
 
 import * as copy from "./copy";
@@ -52,17 +53,10 @@ export function FileInput({
     .filter(Boolean)
     .join(" ");
 
-  useEffect(() => {
-    function reset(event: Event) {
-      if (event.target === inputRef.current?.form && !event.defaultPrevented) {
-        setDropError("");
-        setDragging(false);
-      }
-    }
-
-    document.addEventListener("reset", reset);
-    return () => document.removeEventListener("reset", reset);
-  }, []);
+  useNativeFormReset(inputRef, () => {
+    setDropError("");
+    setDragging(false);
+  });
 
   function handleDragOver(event: DragEvent<HTMLDivElement>) {
     if (!event.dataTransfer.types.includes("Files")) return;

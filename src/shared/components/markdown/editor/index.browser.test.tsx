@@ -10,6 +10,57 @@ function ControlledEditor(props: Partial<MarkdownEditorProps>) {
   return <MarkdownEditor label="Description" {...props} value={value} onValueChange={setValue} />;
 }
 
+test("uncontrolled Markdown submits from Preview, respects cancelled resets and validates in Edit", async () => {
+  const submitted = vi.fn<(values: Array<FormDataEntryValue>) => void>();
+  const changed = vi.fn<(value: string) => void>();
+  let cancelReset = true;
+  await page.render(
+    <>
+      <form
+        id="description-form"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const data = new FormData(event.currentTarget);
+          submitted(data.getAll("description"));
+        }}
+        onReset={(event) => {
+          if (cancelReset) event.preventDefault();
+        }}
+      >
+        <button type="submit">Save</button>
+        <button type="reset">Reset</button>
+      </form>
+      <MarkdownEditor
+        label="Description"
+        name="description"
+        form="description-form"
+        defaultValue="Original"
+        onValueChange={changed}
+        required
+      />
+    </>,
+  );
+  const field = page.getByRole("textbox", { name: "Description" });
+  await field.fill("## New colours");
+  await page.getByRole("tab", { name: "Preview", exact: true }).click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  expect(submitted).toHaveBeenLastCalledWith(["## New colours"]);
+  changed.mockClear();
+  await page.getByRole("button", { name: "Reset", exact: true }).click();
+  await expect.element(page.getByRole("heading", { name: "New colours" })).toBeVisible();
+  cancelReset = false;
+  await page.getByRole("button", { name: "Reset", exact: true }).click();
+  await expect.element(field).toBeVisible();
+  await expect.element(field).toHaveValue("Original");
+  expect(changed).not.toHaveBeenCalled();
+  await field.fill("");
+  await page.getByRole("tab", { name: "Preview", exact: true }).click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  expect(submitted).toHaveBeenCalledTimes(1);
+  await expect.element(field).toBeVisible();
+  await expect.element(field).toHaveFocus();
+});
+
 test("keyboard tab selection previews controlled updates and retains the native form field", async () => {
   const ref = createRef<HTMLTextAreaElement>();
   const onValueChange = vi.fn<(value: string) => void>();

@@ -15,7 +15,7 @@ function ControlledDockedDatePicker(props: DockedDatePickerProps) {
       value={value}
       onValueChange={(nextValue) => {
         setValue(nextValue);
-        props.onValueChange(nextValue);
+        props.onValueChange?.(nextValue);
       }}
     />
   );

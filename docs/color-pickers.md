@@ -13,12 +13,15 @@ import { ColorPicker } from "#/shared/components/color-picker";
 ## API
 
 - `value` accepts `#rgb` or `#rrggbb`; `onValueChange` receives lowercase
-  `#rrggbb`. The picker is controlled. If the parent doesn't apply a change, the
-  picker returns to `value`.
+  `#rrggbb`. Both props are optional. Omit `value` for uncontrolled use with
+  `defaultValue` (black when omitted). In controlled mode, if the parent doesn't
+  apply a change, the picker returns to `value`.
 - `label` names the native `fieldset`. By default it is a visible `legend`;
   use `hideLabel` when a surrounding title already provides the visual label.
   `disabled` and other
-  fieldset props apply to the whole group. `name` submits the hex field with a form.
+  fieldset props apply to the whole group. `name` submits one canonical lowercase
+  `#rrggbb` value through the native colour input, independently of display text.
+  `form` associates all validating/submitted inputs with an external form.
   `resetAction` places an optional reset control in the final cell of the
   preset grid. `selectedPreset` can be `null` when the displayed color is only
   a fallback and no preset is selected; when omitted, it follows `value`.
@@ -26,6 +29,12 @@ import { ColorPicker } from "#/shared/components/color-picker";
   the current value.
 
 ## Behavior
+
+- Native reset restores the default colour and channels without firing
+  `onValueChange`, and clears drafts and validation feedback. Controlled values
+  remain authoritative; cancelled resets preserve edits. See
+  [Native forms](native-forms.md). Form consumers that compared the old uppercase
+  display-field submission should now expect canonical lowercase hex.
 
 - Activate the hex swatch to open the browser's native color picker. Choosing
   a color updates the hex field and HCT channels, just like typing a valid hex.
@@ -45,7 +54,9 @@ import { ColorPicker } from "#/shared/components/color-picker";
 - The picker keeps the requested hue, chroma and tone while `value` matches the
   color it last emitted. Hue therefore survives zero chroma, and chroma above
   the sRGB gamut stays where the user put it, while the emitted hex uses the
-  solver's clamped color. A different outside `value` replaces those channels.
+  solver's clamped color. A different outside `value` replaces those channels
+  and discards the previous field draft. The local slice keeps draft validation
+  attached to that draft, so resetting or replacing it also clears its feedback.
 - Text fields keep the user's in-progress text until blur. Valid hex colors and
   finite numbers apply immediately; numbers are clamped to the channel range.
   Invalid text reverts on blur.

@@ -10,7 +10,7 @@ function ControlledColorPicker({ value: initialValue, onValueChange, ...props }:
   const [value, setValue] = useState(initialValue);
   const handleValueChange = (hex: string) => {
     setValue(hex);
-    onValueChange(hex);
+    onValueChange?.(hex);
   };
   return <ColorPicker {...props} value={value} onValueChange={handleValueChange} />;
 }

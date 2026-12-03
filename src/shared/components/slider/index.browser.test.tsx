@@ -3,6 +3,121 @@ import { page, userEvent } from "vite-plus/test/browser";
 
 import { RangeSlider, Slider } from "./index";
 
+type FormEntries = Array<[string, FormDataEntryValue]>;
+
+test("native forms submit range endpoints and restore both defaults without change callbacks", async () => {
+  const submitted = vi.fn<(entries: FormEntries) => void>();
+  const changed = vi.fn<(value: number | [number, number]) => void>();
+  let cancelReset = true;
+  await page.render(
+    <>
+      <form
+        id="slider-form"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const data = new FormData(event.currentTarget);
+          submitted([...data]);
+        }}
+        onReset={(event) => {
+          if (cancelReset) event.preventDefault();
+        }}
+      >
+        <button type="submit">Save</button>
+        <button type="reset">Reset</button>
+      </form>
+      <Slider
+        label="Brightness"
+        name="brightness"
+        form="slider-form"
+        defaultValue={50}
+        maxValue={100}
+        onValueChange={changed}
+      />
+      <RangeSlider
+        label="Price"
+        thumbLabels={["Minimum price", "Maximum price"]}
+        name="price"
+        form="slider-form"
+        defaultValue={[20, 80]}
+        maxValue={100}
+        onValueChange={changed}
+      />
+      <fieldset disabled>
+        <Slider
+          label="Disabled"
+          name="disabled"
+          form="slider-form"
+          defaultValue={50}
+          maxValue={100}
+          onValueChange={changed}
+        />
+      </fieldset>
+    </>,
+  );
+  const brightness = page.getByRole("slider", { name: "Brightness" });
+  const minimum = page.getByRole("slider", { name: /Minimum price/ });
+  const maximum = page.getByRole("slider", { name: /Maximum price/ });
+  const disabled = page.getByRole("group", { name: "Disabled", exact: true });
+  const bounds = disabled.element().getBoundingClientRect();
+  await disabled.click({ position: { x: bounds.width * 0.75, y: bounds.height * 0.75 } });
+  expect(changed).not.toHaveBeenCalled();
+  await expect
+    .element(page.getByRole("slider", { name: "Disabled", exact: true }))
+    .toHaveValue("50");
+  brightness.element().focus();
+  await userEvent.keyboard("{End}");
+  maximum.element().focus();
+  await userEvent.keyboard("{Home}");
+  minimum.element().focus();
+  await userEvent.keyboard("{Home}");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  expect(submitted).toHaveBeenLastCalledWith([
+    ["brightness", "100"],
+    ["price", "0"],
+    ["price", "20"],
+  ]);
+  changed.mockClear();
+  await page.getByRole("button", { name: "Reset", exact: true }).click();
+  await expect.element(brightness).toHaveValue("100");
+  await expect.element(minimum).toHaveValue("0");
+  await expect.element(maximum).toHaveValue("20");
+  cancelReset = false;
+  await page.getByRole("button", { name: "Reset", exact: true }).click();
+  await expect.element(brightness).toHaveValue("50");
+  await expect.element(minimum).toHaveValue("20");
+  await expect.element(maximum).toHaveValue("80");
+  expect(changed).not.toHaveBeenCalled();
+});
+
+test("controlled sliders retain their authoritative values on native reset", async () => {
+  const changed = vi.fn<(value: number | [number, number]) => void>();
+  await page.render(
+    <form>
+      <Slider
+        label="Brightness"
+        name="brightness"
+        value={70}
+        defaultValue={20}
+        maxValue={100}
+        onValueChange={changed}
+      />
+      <RangeSlider
+        label="Price"
+        value={[40, 60]}
+        defaultValue={[10, 90]}
+        maxValue={100}
+        onValueChange={changed}
+      />
+      <button type="reset">Reset</button>
+    </form>,
+  );
+  await page.getByRole("button", { name: "Reset", exact: true }).click();
+  await expect.element(page.getByRole("slider", { name: "Brightness" })).toHaveValue("70");
+  await expect.element(page.getByRole("slider", { name: /Range start/ })).toHaveValue("40");
+  await expect.element(page.getByRole("slider", { name: /Range end/ })).toHaveValue("60");
+  expect(changed).not.toHaveBeenCalled();
+});
+
 test("a discrete slider exposes its accessible value and reports keyboard changes", async () => {
   const onValueChange = vi.fn<(value: number) => void>();
   await page.render(

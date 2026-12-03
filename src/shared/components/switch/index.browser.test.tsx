@@ -7,6 +7,49 @@ import { MdSymbol } from "#/shared/components/symbol";
 
 import { Switch } from "./index";
 
+test("switches validate, submit and reset through their native checkbox in an external form", async () => {
+  const submitted = vi.fn<(data: FormData) => void>();
+  const changed = vi.fn<(checked: boolean) => void>();
+  await page.render(
+    <>
+      <form
+        id="switch-form"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const data = new FormData(event.currentTarget);
+          submitted(data);
+        }}
+      >
+        <button type="submit">Save</button>
+        <button type="reset">Reset</button>
+      </form>
+      <Switch
+        aria-label="Publish"
+        name="publish"
+        value="yes"
+        form="switch-form"
+        required
+        onCheckedChange={changed}
+      />
+      <fieldset disabled>
+        <Switch aria-label="Disabled" name="disabled" form="switch-form" defaultChecked />
+      </fieldset>
+    </>,
+  );
+  const control = page.getByRole("switch", { name: "Publish" });
+  await page.getByRole("button", { name: "Save" }).click();
+  expect(submitted).not.toHaveBeenCalled();
+  await expect.element(control).toHaveFocus();
+  await control.click();
+  await page.getByRole("button", { name: "Save" }).click();
+  expect(submitted.mock.lastCall?.[0].get("publish")).toBe("yes");
+  expect(submitted.mock.lastCall?.[0].has("disabled")).toBe(false);
+  changed.mockClear();
+  await page.getByRole("button", { name: "Reset" }).click();
+  await expect.element(control).not.toBeChecked();
+  expect(changed).not.toHaveBeenCalled();
+});
+
 function LabelledSwitch({ disabled }: { disabled?: boolean }) {
   const [checked, setChecked] = useState(false);
 

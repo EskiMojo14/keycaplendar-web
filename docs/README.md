@@ -63,7 +63,9 @@ verified project decisions.
   controls, mixed and error states, form grouping, and MD3 measurements.
 - [Text fields](text-fields.md): Outlined MD3 inputs and bounded auto-growing textareas,
   floating/notched labels, supporting/error text, native forms and accessible icon actions.
-- [Markdown editor](markdown-editor.md): Controlled Markdown editing with separate
+- [Native forms](native-forms.md): Shared input submission values, validation,
+  controlled/uncontrolled state, external forms and cancellable reset.
+- [Markdown editor](markdown-editor.md): Markdown editing with native form support and separate
   Edit/Preview tabs, safe GFM rendering and shared MD3 components.
 - [Markdown preview](markdown-preview.md): Shared Markdown display, safe GFM
   rendering, typography and overflow containment inside and outside the editor.
@@ -77,7 +79,7 @@ verified project decisions.
 - [Avatars](avatars.md): Named profile images, initial fallback, and sizing.
 - [Badges](badges.md): Notification dots, counts, short labels, icon placement,
   and accessible descriptions.
-- [Color pickers](color-pickers.md): Controlled HCT color picker with hex and
+- [Color pickers](color-pickers.md): Form-compatible HCT color picker with hex and
   channel fields, Material seed presets, gradient sliders, and unbounded ripples.
 - [Date and time pickers](date-time-pickers.md): MD3 modal, docked, and range
   date pickers; month/quarter/year imprecise dates; clock-dial and text-input

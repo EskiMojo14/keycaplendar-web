@@ -30,3 +30,4 @@ export const colourLabels: Record<ExtendedColor, string> = {
   grey: "Grey",
   "blue-grey": "Blue Grey",
 };
+export const invalidHex = "Enter a valid hex colour, such as #009bcd.";

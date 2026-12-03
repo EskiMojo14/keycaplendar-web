@@ -144,6 +144,14 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
   rules before `&__element` rules inside the block. Nest element modifiers
   inside their element rule.
 
+## Native forms
+
+- Preserve native submission, validation, disabled fieldsets, external `form`
+  association and cancellable reset when changing inputs and pickers.
+- Use the shared native-form hooks for composite state/reset handling; native
+  inputs that already own their value do not need an adapter. See
+  [Native forms](docs/native-forms.md).
+
 ## Storybook controls
 
 - Give every story file an explicit title, grouping related components where

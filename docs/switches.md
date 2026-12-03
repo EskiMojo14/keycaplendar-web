@@ -33,6 +33,11 @@ or uncontrolled (`defaultChecked`).
 
 ## Interaction
 
+- Native `name`, `value`, `required` and `form` props support validation,
+  submission and external forms. An unchecked or disabled switch is omitted;
+  disabled ancestor fieldsets also exclude it. Reset restores `defaultChecked`
+  without firing change callbacks; cancelling reset preserves the selection.
+  See [Native forms](native-forms.md).
 - The wrapping `<label>` hosts an unbounded ripple, so pointer presses
   anywhere in the 48px hit target and Space on the focused input both
   register. Disabled switches show no ripple.

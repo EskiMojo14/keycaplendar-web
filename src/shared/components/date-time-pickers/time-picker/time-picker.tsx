@@ -1,5 +1,5 @@
-import { useId, useRef, useState } from "react";
-import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
+import { useId, useMemo, useRef, useState } from "react";
+import type { CSSProperties, PointerEvent as ReactPointerEvent, Ref } from "react";
 import BEMHelper from "react-bem-helper";
 import { flushSync } from "react-dom";
 
@@ -10,6 +10,9 @@ import { Dialog } from "#/shared/components/dialog";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field";
 import { withTooltip } from "#/shared/components/tooltip";
+import { useNativeFormValue } from "#/shared/hooks/use-native-form-value";
+import { focusFirstInvalid } from "#/shared/lib/forms";
+import { mergeRefs } from "#/shared/lib/merge-refs";
 
 import * as copy from "./copy";
 import { formatTime, parseTime } from "./lib";
@@ -33,8 +36,14 @@ export interface TimePickerProps {
 }
 
 export interface TimeFieldProps {
-  value: TimeValue | null;
-  onValueChange: (value: TimeValue) => void;
+  value?: TimeValue | null;
+  defaultValue?: TimeValue | null;
+  onValueChange?: (value: TimeValue | null) => void;
+  name?: string;
+  form?: string;
+  required?: boolean;
+  error?: string;
+  ref?: Ref<HTMLInputElement>;
   label?: string;
   hourCycle?: HourCycle;
   disabled?: boolean;
@@ -626,22 +635,49 @@ function TimePickerContent({
 }
 
 export function TimeField({
-  value,
+  value: valueProp,
+  defaultValue = null,
   onValueChange,
+  name,
+  form,
+  required,
+  error,
+  ref,
   label = copy.time,
   hourCycle = "h24",
   disabled,
   className,
 }: TimeFieldProps) {
   const [open, setOpen] = useState(false);
+  const [validationError, setValidationError] = useState("");
+  const nativeRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const mergedRef = useMemo(() => mergeRefs(inputRef, ref), [ref]);
+  const { value, setValue } = useNativeFormValue({
+    ref: nativeRef,
+    value: valueProp,
+    defaultValue,
+    onValueChange,
+    onReset: (restored) => {
+      setOpen(false);
+      setValidationError("");
+      if (inputRef.current) inputRef.current.value = formatFieldTime(restored, hourCycle);
+    },
+  });
+  if (value !== null && !parseTime(value))
+    throw new Error("TimeField requires a valid HH:mm time.");
 
   return (
     <div {...bem({ element: "field", extra: className })}>
       <TextField
+        ref={mergedRef}
+        form={form}
         label={label}
         value={formatFieldTime(value, hourCycle)}
         readOnly
         disabled={disabled}
+        aria-required={required}
+        error={error || validationError}
         trailingIcon={
           <IconButton
             color="standard"
@@ -655,11 +691,31 @@ export function TimeField({
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
       />
+      <input
+        type="time"
+        ref={nativeRef}
+        name={name}
+        form={form}
+        value={value ?? ""}
+        required={required}
+        disabled={disabled}
+        hidden
+        inert
+        onChange={(event) => setValue(event.currentTarget.value || null)}
+        onInvalid={(event) => {
+          event.preventDefault();
+          setValidationError(event.currentTarget.validationMessage);
+          focusFirstInvalid(event.currentTarget, inputRef.current);
+        }}
+      />
       <TimePicker
         open={open}
         value={value}
         onOpenChange={setOpen}
-        onValueChange={onValueChange}
+        onValueChange={(next) => {
+          setValidationError("");
+          setValue(next);
+        }}
         label={label}
         hourCycle={hourCycle}
       />

@@ -15,7 +15,7 @@ function ControlledResponsiveDatePicker(props: ResponsiveDatePickerProps) {
       value={value}
       onValueChange={(nextValue) => {
         setValue(nextValue);
-        props.onValueChange(nextValue);
+        props.onValueChange?.(nextValue);
       }}
     />
   );

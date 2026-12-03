@@ -1,3 +1,4 @@
+import { radEventListeners } from "rad-event-listeners";
 import { createRef } from "react";
 import type { ChangeEventHandler } from "react";
 import { expect, test, vi } from "vite-plus/test";
@@ -69,7 +70,9 @@ test("dropping files updates the native input and form data", async () => {
   ]);
 });
 
-test("a single-file field rejects multiple dropped files without replacing its selection", async () => {
+test("a single-file field preserves its selection and feedback through a late-cancelled reset", async ({
+  onTestFinished,
+}) => {
   const onChange = vi.fn<ChangeEventHandler<HTMLInputElement>>();
   const inputRef = createRef<HTMLInputElement>();
   await page.render(
@@ -91,6 +94,15 @@ test("a single-file field rejects multiple dropped files without replacing its s
   await expect.element(input).toHaveAttribute("aria-invalid", "true");
   expect(inputRef.current?.files?.[0]?.name).toBe("old.png");
   expect(onChange).toHaveBeenCalledOnce();
+  const unsubscribe = radEventListeners(
+    document,
+    { reset: (event) => event.preventDefault() },
+    { once: true },
+  );
+  onTestFinished(unsubscribe);
+  await page.getByRole("button", { name: "Reset" }).click();
+  await expect.element(page.getByText("Choose one file at a time.")).toBeVisible();
+  expect(inputRef.current?.files?.[0]?.name).toBe("old.png");
   await page.getByRole("button", { name: "Reset" }).click();
   await expect.element(page.getByText("Choose one file at a time.")).not.toBeInTheDocument();
 });

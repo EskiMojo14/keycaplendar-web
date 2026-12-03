@@ -66,8 +66,8 @@ the docked picker commits immediately when a day is chosen. On the single-date
 grid, Enter saves and closes. In the modal, Space changes the draft without
 closing it. The range grid uses Enter or Space to choose either endpoint and
 the Save button to confirm the range.
-Clearing an existing docked date reports a required-value error rather than
-leaving the field blank while retaining its previous value.
+Clearing an optional docked date commits `null` and submits an empty string.
+A `required` docked date instead reports a required-value error.
 Month and year arrows keep navigation in the requested period when it contains
 a selectable date. If it does not, they skip ahead or back to the next
 selectable date in that direction without changing the selection.
@@ -117,6 +117,28 @@ The mode switches and clock hour/minute selectors use
 [tooltips](tooltips.md) as their accessible labels. Calendar arrows and period
 buttons have named controls with tooltips describing their grid shortcuts.
 In the docked picker, Escape dismisses an open hint before closing the calendar.
+
+### Date fields in native forms
+
+`DateField`, `DockedDatePicker` and `ResponsiveDatePicker` accept `name`, `form`,
+`required`, `defaultValue`, `error` and a visible-input `ref`. Omit `value` for
+uncontrolled use; `onValueChange` is optional and receives `YYYY-MM-DD | null`.
+Each field submits one ISO value, not its en-GB display text. Invalid typed
+dates, bounds and unavailable dates block native submission. Enter commits a
+valid typed docked date without blocking implicit form submission.
+
+Native reset restores defaults, closes the picker and clears draft/validation
+state without emitting change callbacks. Cancelled resets preserve edits.
+Controlled values remain authoritative. The responsive field keeps an
+uncontrolled selection when switching between modal and docked variants.
+See [Native forms](native-forms.md) for shared semantics and an example.
+
+#### Migration
+
+Date-field callbacks previously accepted only `string`; allow `null` for empty
+values. Code that relied on clearing a docked field producing a required-value
+error must now pass `required`. Controlled callers should keep an empty date as
+`null`, not `undefined`, which selects uncontrolled mode.
 
 ## Imprecise dates
 
@@ -236,8 +258,11 @@ Picker surfaces reset density to `medium`, following MD3 guidance against
 densifying focused tasks; `DateField`, `TimeField`, and the docked field follow
 the surrounding density. See [Component density](density.md#where-density-applies).
 
-Both field components accept native disabled state and labels. Keep values in
-the owning form or application state; these pickers do not persist values.
+`TimeField` accepts `name`, `form`, `required`, `defaultValue`, `error` and a
+visible-input `ref`, following the date fields' native-form/reset contract.
+Its optional callback accepts `HH:mm | null`; controlled empty values use `null`.
+The 12-hour display still submits 24-hour `HH:mm`. Both field components accept
+native disabled state and labels. These pickers do not persist values.
 Calendar and clock buttons use the shared Material press ripple, with a static
 pressed state when reduced motion is enabled.
 

@@ -16,6 +16,22 @@ middleware is available through the typed helpers in
 [`src/shared/store/listener.ts`](../src/shared/store/listener.ts).
 For queued app feedback, see [Snackbars](snackbars.md).
 
+## Local UI transitions
+
+The shared [`useLocalSlice`](../src/shared/hooks/use-local-slice.ts) configures
+`use-local-slice` with Mutative. Import this wrapper rather than the package's
+Immer-backed default.
+
+Use slices for values that change together through named events. The Markdown
+editor groups its Edit, Preview and invalid-field reveal phases with feedback;
+the colour picker groups its requested colour and field draft, with validation
+belonging to that draft. Reset is one transition instead of several independent
+setters. Keep native form value ownership separate from these editing states.
+
+A single independent value does not need a slice. Native checkbox, radio and
+switch selection remains browser-owned when uncontrolled. Keep DOM handles,
+timers and pending browser work in refs/effects rather than reducer state.
+
 ## Preference injection
 
 Theme, contrast, density, sound, haptics, and seed color have independent contexts and hooks in

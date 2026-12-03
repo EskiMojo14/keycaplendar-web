@@ -11,6 +11,13 @@ Both components accept `minValue`, `maxValue`, `step`, `value` or `defaultValue`
 
 When uncontrolled and given neither `value` nor `defaultValue`, `Slider` starts at `minValue` and `RangeSlider` spans from `minValue` to `maxValue`.
 
+Both accept `name` and `form` for native submission, including external forms.
+A range submits two ordered entries with the same name; read them with
+`FormData.getAll(name)`. Native reset restores the complete default range
+without firing change callbacks. Controlled values stay authoritative and
+cancelled resets preserve edits. Disabled ancestor fieldsets prevent track
+interaction and omit the native inputs. See [Native forms](native-forms.md).
+
 Provide a visible `label`, `aria-label`, or `aria-labelledby`. Range thumbs default to “Range start” and “Range end”; pass `thumbLabels` to provide names that suit the values, such as “Minimum price” and “Maximum price”. The `icon` slot is decorative and is shown for standard M, L, and XL sliders. When the active track cannot fit the icon, it moves to the inactive track. An optional `minValueIcon` replaces it at the minimum value, for example to show a mute icon at zero.
 
 ## Appearance and interaction states

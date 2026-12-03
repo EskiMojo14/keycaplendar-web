@@ -15,7 +15,7 @@ function ControlledTimeField(props: TimeFieldProps) {
       value={value}
       onValueChange={(nextValue) => {
         setValue(nextValue);
-        props.onValueChange(nextValue);
+        props.onValueChange?.(nextValue);
       }}
     />
   );

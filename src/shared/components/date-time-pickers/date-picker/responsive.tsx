@@ -1,7 +1,9 @@
-import { useSyncExternalStore } from "react";
+import { useCallback, useRef, useSyncExternalStore } from "react";
+
+import { useNativeFormValue } from "#/shared/hooks/use-native-form-value";
+import { mergeRefs } from "#/shared/lib/merge-refs";
 
 import { DockedDatePicker } from "./docked";
-import type { DockedDatePickerProps } from "./docked";
 import { DateField } from "./field";
 import type { DateFieldProps } from "./field";
 
@@ -24,14 +26,29 @@ function getServerDockedMediaMatch() {
   return false;
 }
 
-export type ResponsiveDatePickerProps = DateFieldProps & DockedDatePickerProps;
+export type ResponsiveDatePickerProps = DateFieldProps;
 
-export function ResponsiveDatePicker(props: ResponsiveDatePickerProps) {
+export function ResponsiveDatePicker({ ref, ...props }: ResponsiveDatePickerProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const mergedRef = useCallback(
+    (element: HTMLInputElement | null) => {
+      const setRefs = mergeRefs(inputRef, ref);
+      return setRefs(element);
+    },
+    [ref],
+  );
+  const { value, setValue } = useNativeFormValue({
+    ref: inputRef,
+    value: props.value,
+    defaultValue: props.defaultValue ?? null,
+    onValueChange: props.onValueChange,
+  });
   const docked = useSyncExternalStore(
     subscribeToDockedMedia,
     getDockedMediaMatch,
     getServerDockedMediaMatch,
   );
 
-  return docked ? <DockedDatePicker {...props} /> : <DateField {...props} />;
+  const fieldProps = { ...props, ref: mergedRef, value, onValueChange: setValue };
+  return docked ? <DockedDatePicker {...fieldProps} /> : <DateField {...fieldProps} />;
 }

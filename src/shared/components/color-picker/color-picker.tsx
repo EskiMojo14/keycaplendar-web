@@ -1,7 +1,7 @@
 import { materialShape } from "@kyralabs/m3e-shapes";
 import colors from "material-colors/dist/colors.json";
 import type { ChangeEvent, ComponentPropsWithRef, ReactNode } from "react";
-import { useState } from "react";
+import { useRef } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { IconButton } from "#/shared/components/buttons/icon-button";
@@ -9,6 +9,8 @@ import { MenuSheet } from "#/shared/components/menu";
 import type { MenuSheetTriggerProps } from "#/shared/components/menu";
 import { MdSymbol } from "#/shared/components/symbol/index.tsx";
 import { TextField } from "#/shared/components/text-field";
+import { useLocalSlice } from "#/shared/hooks/use-local-slice";
+import { useNativeFormValue } from "#/shared/hooks/use-native-form-value";
 import { schemeLightnessValue } from "#/shared/lib/palette/foreground-lightness";
 import { unsafeKeys } from "#/utils";
 
@@ -42,10 +44,9 @@ const channelLabels = {
 
 type PickerField = "hex" | HctChannel;
 
-interface FieldDraft {
-  field: PickerField;
-  text: string;
-}
+type FieldDraft =
+  | { field: "hex"; text: string; status: "editing" | "invalid" }
+  | { field: HctChannel; text: string };
 
 interface PickerState {
   /** The normalized hex last received or emitted, used to detect outside changes. */
@@ -53,6 +54,35 @@ interface PickerState {
   /** The requested HCT values, which may exceed what the hex color can represent. */
   color: HctColor;
 }
+
+interface PickerEditingState {
+  selection: PickerState;
+  draft: FieldDraft | null;
+}
+
+function initialPickerState(hex: string): PickerEditingState {
+  const selection = stateFromHex(hex);
+  return { selection, draft: null };
+}
+
+const pickerReducers = {
+  colourChanged(state: PickerEditingState, action: useLocalSlice.PayloadAction<PickerState>) {
+    state.selection = action.payload;
+  },
+  valueReplaced(state: PickerEditingState, action: useLocalSlice.PayloadAction<PickerState>) {
+    state.selection = action.payload;
+    state.draft = null;
+  },
+  fieldEdited(state: PickerEditingState, action: useLocalSlice.PayloadAction<FieldDraft>) {
+    state.draft = action.payload;
+  },
+  draftCleared(state: PickerEditingState) {
+    state.draft = null;
+  },
+  validationFailed(state: PickerEditingState) {
+    if (state.draft?.field === "hex") state.draft.status = "invalid";
+  },
+};
 
 export interface ColorPickerProps extends Omit<
   ComponentPropsWithRef<"fieldset">,
@@ -68,9 +98,10 @@ export interface ColorPickerProps extends Omit<
   /** Called when a preset is activated, including when its value is unchanged. */
   onPresetSelect?: (hex: string) => void;
   /** Any `#rgb` or `#rrggbb` color. */
-  value: string;
+  value?: string;
+  defaultValue?: string;
   /** Receives a lowercase `#rrggbb` color. */
-  onValueChange: (hex: string) => void;
+  onValueChange?: (hex: string) => void;
   /** Submits the hex color with a form. */
   name?: string;
 }
@@ -158,6 +189,7 @@ function PresetColorPalette({ selectedHex, onSelect, resetAction }: PresetColorP
 }
 
 function stateFromHex(hex: string): PickerState {
+  if (!isHexColor(hex)) throw new Error("ColorPicker requires a valid hex colour.");
   const normalized = normalizeHex(hex);
   const color = hctFromHex(normalized);
   return { hex: normalized, color };
@@ -171,39 +203,55 @@ export function ColorPicker({
   selectedPreset,
   onPresetSelect,
   name,
+  form,
   onValueChange,
-  value,
+  value: valueProp,
+  defaultValue = "#000000",
   ...fieldsetProps
 }: ColorPickerProps) {
-  const [state, setState] = useState(() => stateFromHex(value));
-  const [draft, setDraft] = useState<FieldDraft | null>(null);
+  const nativeRef = useRef<HTMLInputElement>(null);
+  const [picker, pickerActions] = useLocalSlice({
+    initialArg: valueProp ?? defaultValue,
+    init: initialPickerState,
+    reducers: pickerReducers,
+  });
+  const { value, setValue } = useNativeFormValue({
+    ref: nativeRef,
+    value: valueProp,
+    defaultValue,
+    onValueChange,
+    onReset: (restored) => {
+      const restoredSelection = stateFromHex(restored);
+      pickerActions.valueReplaced(restoredSelection);
+    },
+  });
 
   // Keep the requested HCT values while the value matches, so hue survives zero
   // chroma and sliders don't snap to the gamut-clamped color.
   const normalizedValue = normalizeHex(value);
-  let current = state;
-  if (normalizedValue !== state.hex) {
+  let current = picker.selection;
+  if (normalizedValue !== picker.selection.hex) {
     current = stateFromHex(normalizedValue);
-    setState(current);
+    pickerActions.valueReplaced(current);
   }
   const { color, hex } = current;
 
   const commitColor = (nextColor: HctColor) => {
     const nextHex = hexFromHct(nextColor);
-    setState({ hex: nextHex, color: nextColor });
-    if (nextHex !== hex) onValueChange(nextHex);
+    pickerActions.colourChanged({ hex: nextHex, color: nextColor });
+    if (nextHex !== hex) setValue(nextHex);
   };
 
   const fieldText = (field: PickerField) => {
-    if (draft?.field === field) return draft.text;
+    if (picker.draft?.field === field) return picker.draft.text;
     if (field === "hex") return hex.toUpperCase();
     return formatChannel(color[field]);
   };
 
   const commitHex = (text: string) => {
     const next = stateFromHex(text);
-    setState(next);
-    if (next.hex !== hex) onValueChange(next.hex);
+    pickerActions.colourChanged(next);
+    if (next.hex !== hex) setValue(next.hex);
   };
 
   const handlePresetSelect = (presetHex: string) => {
@@ -213,13 +261,13 @@ export function ColorPicker({
 
   const handleHexChange = (event: ChangeEvent<HTMLInputElement>) => {
     const text = event.currentTarget.value;
-    setDraft({ field: "hex", text });
+    pickerActions.fieldEdited({ field: "hex", text, status: "editing" });
     if (isHexColor(text)) commitHex(text);
   };
 
   const handleChannelText = (channel: HctChannel, event: ChangeEvent<HTMLInputElement>) => {
     const text = event.currentTarget.value;
-    setDraft({ field: channel, text });
+    pickerActions.fieldEdited({ field: channel, text });
     const parsed = event.currentTarget.valueAsNumber;
     if (!Number.isFinite(parsed)) return;
     const channelValue = clampChannel(channel, parsed);
@@ -230,25 +278,31 @@ export function ColorPicker({
     commitColor({ ...color, [channel]: channelValue });
   };
 
-  const clearDraft = () => setDraft(null);
+  const validationError =
+    picker.draft?.field === "hex" && picker.draft.status === "invalid" ? copy.invalidHex : "";
 
   return (
     <fieldset
       {...pickerBem({ extra: className ?? "" })}
       aria-label={hideLabel ? label : undefined}
+      form={form}
       {...fieldsetProps}
     >
       {!hideLabel && <legend {...pickerBem({ element: "label" })}>{label}</legend>}
       <TextField
         {...pickerBem({ element: "field", modifier: "hex" })}
         label={copy.hex}
-        name={name}
+        form={form}
         value={fieldText("hex")}
         onChange={handleHexChange}
-        onBlur={clearDraft}
+        onBlur={pickerActions.draftCleared}
         autoComplete="off"
         spellCheck={false}
         maxLength={7}
+        required
+        pattern="#?[a-fA-F0-9]{3}([a-fA-F0-9]{3})?"
+        error={validationError}
+        onInvalid={pickerActions.validationFailed}
         trailingIcon={
           <PresetColorPalette
             selectedHex={selectedPreset === undefined ? hex : selectedPreset}
@@ -262,10 +316,13 @@ export function ColorPicker({
             <input
               {...pickerBem({ element: "native-input" })}
               type="color"
+              ref={nativeRef}
+              name={name}
+              form={form}
               aria-label={copy.chooseColor}
               value={hex}
               onChange={(event) => {
-                clearDraft();
+                pickerActions.draftCleared();
                 commitHex(event.currentTarget.value);
               }}
             />
@@ -284,13 +341,14 @@ export function ColorPicker({
               {...pickerBem({ element: "field" })}
               label={channelLabel}
               type="number"
+              form={form}
               inputMode="decimal"
               min={min}
               max={max}
               step="any"
               value={fieldText(channel)}
               onChange={(event) => handleChannelText(channel, event)}
-              onBlur={clearDraft}
+              onBlur={pickerActions.draftCleared}
             />
             <ColorSlider
               label={channelLabel}

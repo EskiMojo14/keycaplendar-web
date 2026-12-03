@@ -1,5 +1,5 @@
 import { radEventListeners } from "rad-event-listeners";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef } from "react";
 import BEMHelper from "react-bem-helper";
 import { flushSync } from "react-dom";
 
@@ -9,6 +9,9 @@ import { MdSymbol } from "#/shared/components/symbol";
 import { Tabs, TabList, Tab, TabPanels, TabPanel } from "#/shared/components/tabs";
 import { TextField } from "#/shared/components/text-field";
 import type { MultilineTextFieldProps } from "#/shared/components/text-field";
+import { useLocalSlice } from "#/shared/hooks/use-local-slice";
+import { useNativeFormValue } from "#/shared/hooks/use-native-form-value";
+import { focusFirstInvalid } from "#/shared/lib/forms";
 import { mergeRefs } from "#/shared/lib/merge-refs";
 import { durationInMilliseconds } from "#/shared/styles/motion/time";
 
@@ -18,6 +21,44 @@ import type { MarkdownCommand } from "./formatting";
 import { MarkdownToolbar } from "./toolbar";
 
 const editorBem = BEMHelper("markdown-editor");
+
+interface EditorFeedback {
+  kind: "formatting" | "validation";
+  message: string;
+}
+
+interface EditorState {
+  phase: "editing" | "previewing" | "revealing-invalid";
+  feedback: EditorFeedback | null;
+}
+
+const initialEditorState: EditorState = { phase: "editing", feedback: null };
+const editorSlice = {
+  initialState: initialEditorState,
+  reducers: {
+    edited(state: EditorState) {
+      state.phase = "editing";
+      state.feedback = null;
+    },
+    tabSelected(state: EditorState, action: useLocalSlice.PayloadAction<string>) {
+      state.phase = action.payload === "preview" ? "previewing" : "editing";
+    },
+    formattingRejected(state: EditorState) {
+      state.feedback = { kind: "formatting", message: copy.formattingLimit };
+    },
+    validationFailed(state: EditorState, action: useLocalSlice.PayloadAction<string>) {
+      state.feedback = { kind: "validation", message: action.payload };
+      if (state.phase === "previewing") state.phase = "revealing-invalid";
+    },
+    invalidFieldFocused(state: EditorState) {
+      if (state.phase === "revealing-invalid") state.phase = "editing";
+    },
+    reset(state: EditorState) {
+      state.phase = "editing";
+      state.feedback = null;
+    },
+  },
+};
 
 function useMarkdownEditorTabResize() {
   const panelsRef = useRef<HTMLDivElement>(null);
@@ -102,14 +143,18 @@ export interface MarkdownEditorProps extends Pick<
   | "readOnly"
   | "placeholder"
   | "maxLength"
+  | "minLength"
+  | "required"
+  | "form"
   | "onBlur"
   | "className"
   | "style"
   | "dir"
   | "aria-describedby"
 > {
-  value: string;
-  onValueChange: (value: string) => void;
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
   supportingText?: string;
   error?: string;
 }
@@ -125,7 +170,8 @@ export function MarkdownEditor({
   id: suppliedId,
   style,
   supportingText = copy.hint,
-  value,
+  value: valueProp,
+  defaultValue = "",
   ...props
 }: MarkdownEditorProps) {
   const generatedId = useId();
@@ -133,7 +179,36 @@ export function MarkdownEditor({
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const mergedRef = useMemo(() => mergeRefs(inputRef, ref), [ref]);
   const { panelsRef, prepareResize } = useMarkdownEditorTabResize();
-  const [formattingError, setFormattingError] = useState("");
+  const [editor, editorActions] = useLocalSlice(editorSlice);
+  const tab = editor.phase === "previewing" ? "preview" : "edit";
+  const { value, setValue } = useNativeFormValue({
+    ref: inputRef,
+    value: valueProp,
+    defaultValue,
+    onValueChange,
+    onReset: (restored) => {
+      editorActions.reset();
+      if (inputRef.current) inputRef.current.value = restored;
+    },
+  });
+  useEffect(() => {
+    const input = inputRef.current;
+    const panels = panelsRef.current;
+    if (editor.phase !== "revealing-invalid" || !input || !panels) return undefined;
+    const focus = () => {
+      // Tab panels can reveal their contents asynchronously through a view transition.
+      if (input.closest("[hidden]")) return;
+      focusFirstInvalid(input, input);
+      editorActions.invalidFieldFocused();
+    };
+    const observer = new MutationObserver(focus);
+    observer.observe(panels, { attributes: true, subtree: true, attributeFilter: ["hidden"] });
+    focus();
+    return () => observer.disconnect();
+  }, [editor.phase, editorActions, panelsRef]);
+  const formattingError = editor.feedback?.kind === "formatting" ? editor.feedback.message : "";
+  const validationError = editor.feedback?.kind === "validation" ? editor.feedback.message : "";
+  const fieldError = error || validationError;
 
   function applyFormatting(command: MarkdownCommand) {
     const input = inputRef.current;
@@ -145,13 +220,13 @@ export function MarkdownEditor({
       props.maxLength >= 0 &&
       edit.value.length > props.maxLength
     ) {
-      setFormattingError(copy.formattingLimit);
+      editorActions.formattingRejected();
       input.focus();
       return;
     }
     flushSync(() => {
-      setFormattingError("");
-      onValueChange(edit.value);
+      editorActions.edited();
+      setValue(edit.value);
     });
     input.focus();
     if (input.value === edit.value) {
@@ -162,7 +237,7 @@ export function MarkdownEditor({
   return (
     <div
       {...editorBem({
-        modifiers: error ? ["error"] : [],
+        modifiers: fieldError ? ["error"] : [],
         extra: className,
       })}
       dir={dir}
@@ -170,8 +245,11 @@ export function MarkdownEditor({
     >
       <Tabs
         {...editorBem({ element: "tabs" })}
-        defaultValue="edit"
-        onValueChange={prepareResize}
+        value={tab}
+        onValueChange={(next) => {
+          prepareResize();
+          editorActions.tabSelected(next);
+        }}
         variant="secondary"
       >
         <TabList {...editorBem({ element: "tab-list" })} aria-label={copy.tabListLabel(label)}>
@@ -194,11 +272,15 @@ export function MarkdownEditor({
                 label={label}
                 value={value}
                 supportingText={formattingError || supportingText}
-                error={error}
+                error={fieldError}
                 aria-describedby={describedBy}
                 onChange={(event) => {
-                  setFormattingError("");
-                  onValueChange(event.currentTarget.value);
+                  editorActions.edited();
+                  setValue(event.currentTarget.value);
+                }}
+                onInvalid={(event) => {
+                  if (editor.phase !== "editing") event.preventDefault();
+                  editorActions.validationFailed(event.currentTarget.validationMessage);
                 }}
               />
             </div>

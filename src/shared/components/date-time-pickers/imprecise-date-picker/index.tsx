@@ -1,11 +1,11 @@
 import { parseDate } from "@internationalized/date";
-import { radEventListeners } from "rad-event-listeners";
-import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { getMonthNames } from "#/shared/components/date-time-pickers/date-picker/lib";
 import type { IsoDate } from "#/shared/components/date-time-pickers/date-picker/lib";
 import { AutocompleteField, TextField } from "#/shared/components/text-field";
+import { useNativeFormValue } from "#/shared/hooks/use-native-form-value";
 
 import * as copy from "./copy";
 
@@ -69,11 +69,20 @@ export function ImpreciseDatePicker({
 }: ImpreciseDatePickerProps) {
   const messageId = useId();
   const yearRef = useRef<HTMLInputElement>(null);
-  const controlled = value !== undefined;
-  const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);
-  const selectedValue = controlled ? value : uncontrolledValue;
   const [draft, setDraft] = useState<DateDraft | null>(null);
   const [yearBlurred, setYearBlurred] = useState(false);
+  const { value: selectedValue, setValue } = useNativeFormValue({
+    ref: yearRef,
+    value,
+    defaultValue,
+    onValueChange,
+    onReset: (restored) => {
+      const restoredParts = getParts(restored, precision);
+      setDraft(null);
+      setYearBlurred(false);
+      if (yearRef.current) yearRef.current.value = restoredParts.year;
+    },
+  });
   if (draft && (draft.value !== selectedValue || draft.precision !== precision)) {
     setDraft(null);
     setYearBlurred(false);
@@ -91,48 +100,12 @@ export function ImpreciseDatePicker({
   const message = error || yearError;
   const formValue = getValue(parts, precision);
 
-  const restoreAfterReset = useEffectEvent((event: Event) => {
-    const input = yearRef.current;
-    if (event.defaultPrevented || !input || event.target !== input.form) return;
-    const restored = controlled ? selectedValue : defaultValue;
-    const restoredParts = getParts(restored, precision);
-    if (!controlled) setUncontrolledValue(restored);
-    setDraft(null);
-    setYearBlurred(false);
-    input.value = restoredParts.year;
-  });
-
-  useEffect(() => {
-    const eventRoot = yearRef.current?.getRootNode();
-    if (!eventRoot) return undefined;
-    const pending = new Set<number>();
-    const unsubscribe = radEventListeners(eventRoot, {
-      reset: [
-        (event) => {
-          if (event.target !== yearRef.current?.form) return;
-          // Wait for cancellation and the browser's native reset before restoring React state.
-          const timer = window.setTimeout(() => {
-            pending.delete(timer);
-            restoreAfterReset(event);
-          }, 0);
-          pending.add(timer);
-        },
-        true,
-      ],
-    });
-    return () => {
-      unsubscribe();
-      for (const timer of pending) window.clearTimeout(timer);
-    };
-  }, []);
-
   function updateParts(next: DateParts) {
     const nextValue = getValue(next, precision);
 
     // Keep partial entries when the parent echoes null for an incomplete date.
-    if (!controlled) setUncontrolledValue(nextValue);
     setDraft({ ...next, value: nextValue, precision });
-    onValueChange?.(nextValue);
+    setValue(nextValue);
   }
 
   return (

@@ -33,6 +33,14 @@ Use `checked` with `onChange` for controlled inputs, or `defaultChecked` when
 the browser should own selection. The ref points to the native input;
 `className` applies to the wrapping label.
 
+`name`, `value`, `required` and `form` reach the native input. Use `form` to
+associate controls outside their form; radio exclusivity still follows the
+shared form and name. Multiple checked checkboxes with one name submit repeated
+entries (`FormData.getAll(name)`). Unchecked and disabled controls, including
+those inside disabled fieldsets, are omitted. Reset restores `defaultChecked`
+without change events; cancelling reset preserves selections. See
+[Native forms](native-forms.md).
+
 - Set `indeterminate` on a parent checkbox when some, but not all, child
   options are checked. The caller owns the mixed state; update it in response
   to `onChange`. The dash does not change validation or submission: those

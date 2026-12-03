@@ -58,7 +58,7 @@ const meta = preview.meta({
         value={value}
         onValueChange={(nextValue) => {
           setValue(nextValue);
-          args.onValueChange(nextValue);
+          args.onValueChange?.(nextValue);
         }}
       />
     );

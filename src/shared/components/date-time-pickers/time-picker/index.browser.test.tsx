@@ -1,7 +1,69 @@
 import { expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
-import { TimePicker } from "./index";
+import { TimeField, TimePicker } from "./index";
+
+type FormEntries = Array<[string, FormDataEntryValue]>;
+
+test("time fields participate in external forms and restore their uncontrolled defaults", async () => {
+  const submitted = vi.fn<(entries: FormEntries) => void>();
+  const changed = vi.fn<(time: string | null) => void>();
+  let cancelReset = true;
+  await page.render(
+    <>
+      <form
+        id="time-booking"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const data = new FormData(event.currentTarget);
+          submitted([...data]);
+        }}
+        onReset={(event) => {
+          if (cancelReset) event.preventDefault();
+        }}
+      >
+        <button type="submit">Save</button>
+        <button type="reset">Reset</button>
+      </form>
+      <TimeField
+        label="Arrival"
+        name="arrival"
+        form="time-booking"
+        defaultValue="14:30"
+        onValueChange={changed}
+      />
+      <TimeField label="Departure" name="departure" form="time-booking" required />
+      <fieldset disabled>
+        <TimeField label="Disabled" name="disabled" form="time-booking" defaultValue="09:00" />
+      </fieldset>
+    </>,
+  );
+  const arrival = page.getByRole("textbox", { name: "Arrival" });
+  const departure = page.getByRole("textbox", { name: "Departure" });
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  expect(submitted).not.toHaveBeenCalled();
+  await expect.element(departure).toHaveFocus();
+  await departure.click();
+  await page.getByRole("button", { name: "Select hour 16" }).click();
+  await page.getByRole("button", { name: "Select minute 45" }).click();
+  await page.getByRole("button", { name: "OK", exact: true }).click();
+  await arrival.click();
+  await page.getByRole("button", { name: "Select hour 17" }).click();
+  await page.getByRole("button", { name: "OK", exact: true }).click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  expect(submitted).toHaveBeenLastCalledWith([
+    ["arrival", "17:30"],
+    ["departure", "16:45"],
+  ]);
+  changed.mockClear();
+  await page.getByRole("button", { name: "Reset", exact: true }).click();
+  await expect.element(arrival).toHaveValue("17:30");
+  cancelReset = false;
+  await page.getByRole("button", { name: "Reset", exact: true }).click();
+  await expect.element(arrival).toHaveValue("14:30");
+  await expect.element(departure).toHaveValue("");
+  expect(changed).not.toHaveBeenCalled();
+});
 
 test("clock dial selects a 24-hour time", async () => {
   const onValueChange = vi.fn<(value: string) => void>();

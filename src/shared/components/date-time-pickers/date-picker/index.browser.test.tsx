@@ -5,6 +5,7 @@ import { page, userEvent } from "vite-plus/test/browser";
 
 import {
   DateCalendar,
+  DateField,
   DateRangePicker,
   DockedDatePicker,
   ModalDatePicker,
@@ -13,6 +14,119 @@ import {
 } from "./index";
 import type { IsoDate } from "./lib";
 import { formatFullDate, formatMonthYear, toIsoDate } from "./lib";
+
+test("an uncontrolled docked field submits ISO dates on Enter, clears optional values and resets", async () => {
+  const submitted = vi.fn<(dates: Array<FormDataEntryValue>) => void>();
+  await page.render(
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        submitted(data.getAll("departure"));
+      }}
+    >
+      <DockedDatePicker label="Departure" name="departure" defaultValue="2026-12-02" />
+      <button type="submit">Save</button>
+      <button type="reset">Reset</button>
+    </form>,
+  );
+  const field = page.getByRole("textbox", { name: "Departure" });
+  await field.fill("06/12/2026");
+  await userEvent.keyboard("{Enter}");
+  expect(submitted).toHaveBeenLastCalledWith(["2026-12-06"]);
+
+  await field.fill("31/02/2026");
+  await userEvent.keyboard("{Enter}");
+  expect(submitted).toHaveBeenCalledTimes(1);
+  await expect.element(field).toHaveFocus();
+  await expect
+    .element(field)
+    .toHaveAccessibleDescription("Enter a valid date in DD/MM/YYYY format.");
+
+  await field.fill("");
+  await userEvent.keyboard("{Enter}");
+  expect(submitted).toHaveBeenLastCalledWith([""]);
+  await userEvent.keyboard("{Escape}");
+  await page.getByRole("button", { name: "Reset", exact: true }).click();
+  await expect.element(field).toHaveValue("02/12/2026");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  expect(submitted).toHaveBeenLastCalledWith(["2026-12-02"]);
+});
+
+test("modal date fields validate, submit and reset through an external form", async () => {
+  const submitted = vi.fn<(dates: Array<FormDataEntryValue>) => void>();
+  const changed = vi.fn<(date: IsoDate | null) => void>();
+  let cancelReset = true;
+  await page.render(
+    <>
+      <form
+        id="date-booking"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const data = new FormData(event.currentTarget);
+          submitted(data.getAll("departure"));
+        }}
+        onReset={(event) => {
+          if (cancelReset) event.preventDefault();
+        }}
+      >
+        <button type="submit">Save</button>
+        <button type="reset">Reset</button>
+      </form>
+      <DateField
+        label="Departure"
+        name="departure"
+        form="date-booking"
+        required
+        onValueChange={changed}
+      />
+      <fieldset disabled>
+        <DateField name="omitted" form="date-booking" defaultValue="2026-12-01" />
+      </fieldset>
+    </>,
+  );
+  const field = page.getByRole("textbox", { name: "Departure" });
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  expect(submitted).not.toHaveBeenCalled();
+  await expect.element(field).toHaveFocus();
+  await expect.element(field).toHaveAttribute("aria-invalid", "true");
+  await field.click();
+  await page.getByRole("button", { name: /, 15 / }).click();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(field).not.toHaveValue("");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  expect(submitted).toHaveBeenCalledTimes(1);
+  const selected = changed.mock.lastCall?.[0];
+  expect(submitted).toHaveBeenLastCalledWith([selected]);
+  changed.mockClear();
+
+  await page.getByRole("button", { name: "Reset", exact: true }).click();
+  await expect.element(field).not.toHaveValue("");
+  cancelReset = false;
+  await page.getByRole("button", { name: "Reset", exact: true }).click();
+  await expect.element(field).toHaveValue("");
+  expect(changed).not.toHaveBeenCalled();
+});
+
+test("responsive date fields preserve uncontrolled selections across variants and native reset", async () => {
+  await page.viewport(1280, 900);
+  await page.render(
+    <form>
+      <ResponsiveDatePicker label="Departure" defaultValue="2026-12-02" />
+      <button type="reset">Reset</button>
+    </form>,
+  );
+  const field = page.getByRole("textbox", { name: "Departure" });
+  await field.fill("06/12/2026");
+  await userEvent.tab();
+  await userEvent.keyboard("{Escape}");
+  await page.viewport(800, 900);
+  await expect.element(field).toHaveValue("06/12/2026");
+  await page.getByRole("button", { name: "Reset", exact: true }).click();
+  await expect.element(field).toHaveValue("02/12/2026");
+  await page.viewport(1280, 900);
+  await expect.element(field).toHaveValue("02/12/2026");
+});
 
 function DockedDateHarness() {
   const [value, setValue] = useState<IsoDate | null>("2026-12-02");
@@ -90,10 +204,15 @@ test("the docked calendar leaves the supporting text unobscured", async () => {
     .toBeGreaterThanOrEqual(0);
 });
 
-test("clearing an existing docked date reports the required-value error on blur", async () => {
-  const onValueChange = vi.fn<(value: IsoDate) => void>();
+test("clearing a required docked date reports the required-value error on blur", async () => {
+  const onValueChange = vi.fn<(value: IsoDate | null) => void>();
   await page.render(
-    <DockedDatePicker label="Departure date" value="2026-12-02" onValueChange={onValueChange} />,
+    <DockedDatePicker
+      label="Departure date"
+      value="2026-12-02"
+      onValueChange={onValueChange}
+      required
+    />,
   );
   const dateField = page.getByRole("textbox", { name: "Departure date" });
   await userEvent.clear(dateField);
