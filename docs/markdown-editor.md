@@ -61,7 +61,10 @@ wraps, respecting RTL; Home/End reach the first/last action. Native `focusgroup`
 handles this where supported, with a roving-tabindex fallback elsewhere.
 Disabled and read-only editors expose the commands as unavailable. Groups wrap
 as complete units on narrow screens rather than scrolling or splitting their
-buttons, preserving full touch targets and focus outlines.
+buttons, preserving full touch targets and focus outlines. CSS `gap` separates
+groups without leading separators or row-start padding. Native
+`flex-wrap: balance` evens out the rows where supported, falling back to ordinary
+wrapping in other browsers.
 
 ## Preview
 

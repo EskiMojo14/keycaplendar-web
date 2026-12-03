@@ -28,25 +28,15 @@
   &__toolbar {
     display: flex;
     flex-wrap: wrap;
+    flex-wrap: balance;
     align-items: center;
     gap: 16px;
     max-inline-size: 100%;
-    padding: 4px;
     margin-block-end: 12px;
-  }
 
-  &__toolbar-group {
-    display: flex;
-    flex: none;
-    gap: 16px;
-  }
-
-  &__separator {
-    align-self: stretch;
-    flex: none;
-    margin: 0;
-    border: 0;
-    border-inline-start: 1px solid var(--md-sys-color-outline-variant);
+    > .button-group {
+      flex: none;
+    }
   }
 
   &__preview {
