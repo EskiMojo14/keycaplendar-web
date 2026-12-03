@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(37);
+SELECT plan(44);
 
 INSERT INTO auth.users (id, email)
 VALUES
@@ -86,6 +86,29 @@ SELECT lives_ok(
   $$INSERT INTO public.colors (system_name, code) VALUES ('GMK', 'U9')$$,
   'editors can create colour references'
 );
+SELECT is(
+  (SELECT hex FROM public.colors WHERE system_name = 'GMK' AND code = 'U9'),
+  NULL::text,
+  'colour references can omit the hex value'
+);
+SELECT results_eq(
+  $$UPDATE public.colors SET hex = '#a1b2c3' WHERE system_name = 'GMK' AND code = 'U9'
+    RETURNING hex$$,
+  ARRAY['#a1b2c3'],
+  'editors can set an opaque lowercase hex value'
+);
+SELECT throws_ok(
+  $$UPDATE public.colors SET hex = '#A1B2C3' WHERE system_name = 'GMK' AND code = 'U9'$$,
+  '23514', NULL, 'uppercase hex values are rejected'
+);
+SELECT throws_ok(
+  $$UPDATE public.colors SET hex = '#abc' WHERE system_name = 'GMK' AND code = 'U9'$$,
+  '23514', NULL, 'short hex values are rejected'
+);
+SELECT throws_ok(
+  $$UPDATE public.colors SET hex = '#a1b2c380' WHERE system_name = 'GMK' AND code = 'U9'$$,
+  '23514', NULL, 'hex values cannot include an alpha channel'
+);
 SELECT throws_ok(
   $$INSERT INTO public.color_systems (name) VALUES ('gmk')$$,
   '23505', NULL, 'system names cannot differ only by case'
@@ -163,6 +186,11 @@ SELECT results_eq(
 );
 
 SET LOCAL ROLE anon;
+SELECT is(
+  (SELECT hex FROM public.colors WHERE system_name = 'GMK' AND code = 'U9'),
+  '#a1b2c3',
+  'public readers can see the hex value'
+);
 SELECT results_eq(
   $$SELECT keyset_id FROM public.keyset_colors
     WHERE system_name = 'GMK' AND color_code = 'U9' ORDER BY keyset_id$$,
@@ -177,6 +205,12 @@ SELECT is_empty(
 
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
+SELECT results_eq(
+  $$UPDATE public.colors SET hex = NULL WHERE system_name = 'GMK' AND code = 'U9'
+    RETURNING hex$$,
+  $$VALUES (NULL::text)$$,
+  'editors can clear the hex value'
+);
 SELECT lives_ok(
   $$INSERT INTO public.keyset_colors (keyset_id, system_name, color_code)
     VALUES ('color-owned', 'Generic', 'Red'), ('color-other', 'Generic', 'Red')$$,

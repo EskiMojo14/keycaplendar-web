@@ -39,14 +39,14 @@ export type Database = {
                   ]
                 },"colors": {
                   Row: {
-                    "code": string,"created_at": string,"system_name": string
+                    "code": string,"created_at": string,"hex": string | null,"system_name": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "code": string,"created_at"?: string,"system_name": string
+                    "code": string,"created_at"?: string,"hex"?: string | null,"system_name": string
                   }
                   Update: {
-                    "code"?: string,"created_at"?: string,"system_name"?: string
+                    "code"?: string,"created_at"?: string,"hex"?: string | null,"system_name"?: string
                   }
                   Relationships: [
                     {
