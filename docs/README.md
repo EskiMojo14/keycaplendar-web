@@ -63,6 +63,8 @@ verified project decisions.
   controls, mixed and error states, form grouping, and MD3 measurements.
 - [Text fields](text-fields.md): Outlined MD3 inputs and bounded auto-growing textareas,
   floating/notched labels, supporting/error text, native forms and accessible icon actions.
+- [Markdown editor](markdown-editor.md): Controlled Markdown editing with separate
+  Edit/Preview tabs, safe GFM rendering and shared MD3 components.
 - [File inputs](file-inputs.md): Native file selection with a styled drop zone,
   form submission, validation feedback, and disabled behaviour.
 - [Autocomplete fields](autocomplete-fields.md): Typed outlined single/multiple
