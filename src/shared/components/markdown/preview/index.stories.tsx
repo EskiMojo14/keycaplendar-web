@@ -10,7 +10,7 @@ const meta = preview.meta({
   args: {
     value: `# A little colour for your desk
 
-Meet **Peach**, a soft pastel keyset with *plenty of personality*.
+Meet **Peach**, a soft pastel keyset with the \`#peach\` accent and *plenty of personality*.
 
 ## In the box
 
