@@ -5,16 +5,18 @@ collection of related items. Give the carousel and every item a meaningful
 label, and use stable, unique item IDs.
 
 ```tsx
+import { linkOptions } from "@tanstack/react-router";
+
 <Carousel
-  label="Featured keycap sets"
+  label="Discover keycap sets"
   variant="multi-browse"
   itemHeight={280}
   items={[
     {
-      id: "forest",
-      label: "Forest keycap set",
-      href: "/sets/forest",
-      content: <img src="/images/forest.webp" alt="" />,
+      id: "statistics",
+      label: "Keycap statistics",
+      ...linkOptions({ to: "/statistics/$tab", params: { tab: "summary" } }),
+      content: <p>Explore statistics</p>,
     },
     {
       id: "ocean",
@@ -22,12 +24,24 @@ label, and use stable, unique item IDs.
       onClick: () => openPreview("ocean"),
       content: <img src="/images/ocean.webp" alt="" />,
     },
+    {
+      id: "material",
+      label: "Material Design guidance",
+      href: "https://m3.material.io/",
+      content: <p>Visit Material Design</p>,
+    },
   ]}
-/>
+/>;
 ```
 
-`content` is presentational: use a button action (`onClick`), a native link
-(`href`, optionally with `target` and `rel`), or neither for a static item.
+`content` is presentational: use a button action (`onClick`), an internal
+TanStack Router link (`...linkOptions(...)`), an external native link (`href`,
+optionally with `target` and `rel`), or neither for a static item. Internal
+links need a router provider. Use `linkOptions` to type-check each destination
+and its route options, such as `params`, `search`, `hash` and `preload`, before
+combining links for different routes in one carousel. Other items work without
+a router.
+
 Do not nest interactive controls inside the content. The label names the
 whole-item action; mark decorative imagery with empty alt text. Actionable
 items can be `disabled` while remaining discoverable to keyboard users.

@@ -1,4 +1,6 @@
 import { CarouselLayout } from "@kyralabs/m3e-elements/carousel-layout.js";
+import { createLink } from "@tanstack/react-router";
+import type { ActiveLinkOptions, AnyRouter } from "@tanstack/react-router";
 import { radEventListeners } from "rad-event-listeners";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type {
@@ -38,25 +40,44 @@ interface CarouselItemContent {
 
 interface CarouselButtonItem extends CarouselItemContent {
   href?: never;
+  to?: never;
   onClick: MouseEventHandler<HTMLButtonElement>;
   disabled?: boolean;
 }
 
 interface CarouselLinkItem extends CarouselItemContent {
   href: string;
+  to?: never;
   target?: string;
   rel?: string;
   onClick?: MouseEventHandler<HTMLAnchorElement>;
   disabled?: boolean;
 }
 
+// Each item can have a different route and updater type; callers validate it with linkOptions.
+type RouterLinkOptions = ActiveLinkOptions<"a", AnyRouter, string, string, string, string>;
+
+type CarouselRouterLinkItem = CarouselItemContent &
+  Omit<RouterLinkOptions, "href" | "to"> & {
+    href?: never;
+    to: NonNullable<RouterLinkOptions["to"]>;
+    rel?: string;
+    onClick?: MouseEventHandler<HTMLAnchorElement>;
+    disabled?: boolean;
+  };
+
 interface CarouselStaticItem extends CarouselItemContent {
   href?: never;
+  to?: never;
   onClick?: never;
   disabled?: never;
 }
 
-export type CarouselItem = CarouselButtonItem | CarouselLinkItem | CarouselStaticItem;
+export type CarouselItem =
+  | CarouselButtonItem
+  | CarouselLinkItem
+  | CarouselRouterLinkItem
+  | CarouselStaticItem;
 
 export interface CarouselProps extends Omit<
   ComponentPropsWithRef<"section">,
@@ -97,8 +118,13 @@ interface CarouselButtonProps {
   item: CarouselButtonItem;
 }
 
-interface CarouselLinkProps {
-  item: CarouselLinkItem;
+interface CarouselLinkProps extends Omit<ComponentPropsWithRef<"a">, "aria-label" | "children"> {
+  label: string;
+  disabled?: boolean;
+}
+
+interface CarouselRouterLinkProps {
+  item: CarouselRouterLinkItem;
 }
 
 function CarouselButton({ item }: CarouselButtonProps) {
@@ -124,38 +150,74 @@ function CarouselButton({ item }: CarouselButtonProps) {
   );
 }
 
-function CarouselLink({ item }: CarouselLinkProps) {
-  const { handlers, ripple } = useRipple<HTMLAnchorElement>({ disabled: item.disabled });
+function CarouselLink({
+  "aria-disabled": ariaDisabled,
+  className,
+  disabled,
+  href,
+  label,
+  onAuxClick,
+  onBlur,
+  onClick,
+  onKeyDown,
+  onKeyUp,
+  onPointerDown,
+  onPointerLeave,
+  role,
+  tabIndex,
+  ...props
+}: CarouselLinkProps) {
+  const isDisabled = disabled || ariaDisabled === true || ariaDisabled === "true";
+  const { handlers, ripple } = useRipple<HTMLAnchorElement>({
+    disabled: isDisabled,
+    onBlur,
+    onKeyDown,
+    onKeyUp,
+    onPointerDown,
+    onPointerLeave,
+  });
   const handleClick: MouseEventHandler<HTMLAnchorElement> = (event) => {
-    if (item.disabled) {
+    if (isDisabled) {
       event.preventDefault();
       return;
     }
-    item.onClick?.(event);
+    onClick?.(event);
   };
 
   return (
     <a
+      {...props}
       {...handlers}
-      {...carouselBem({ element: "action", extra: "m3e-carousel__action" })}
-      aria-disabled={item.disabled || undefined}
-      aria-label={item.label}
+      {...carouselBem({
+        element: "action",
+        extra: `m3e-carousel__action ${className ?? ""}`,
+      })}
+      aria-disabled={isDisabled || undefined}
+      aria-label={label}
       draggable={false}
-      href={item.disabled ? undefined : item.href}
-      onAuxClick={item.disabled ? handleClick : undefined}
+      href={isDisabled ? undefined : href}
+      onAuxClick={isDisabled ? handleClick : onAuxClick}
       onClick={handleClick}
-      rel={item.rel}
-      role={item.disabled ? "link" : undefined}
-      tabIndex={item.disabled ? 0 : undefined}
-      target={item.target}
+      role={isDisabled ? "link" : role}
+      tabIndex={isDisabled ? 0 : tabIndex}
     >
       {ripple}
     </a>
   );
 }
 
+const RouterCarouselLink = createLink(CarouselLink);
+
+function CarouselRouterLink({ item }: CarouselRouterLinkProps) {
+  const { id: _id, label, content: _content, aspectRatio: _aspectRatio, ...options } = item;
+  return (
+    <RouterCarouselLink<AnyRouter, string, string, string, string> {...options} label={label} />
+  );
+}
+
 function CarouselSlide({ item, index, count }: CarouselSlideProps) {
-  const interactive = item.href !== undefined || item.onClick !== undefined;
+  const interactive =
+    item.to !== undefined || item.href !== undefined || item.onClick !== undefined;
 
   return (
     <div
@@ -171,8 +233,17 @@ function CarouselSlide({ item, index, count }: CarouselSlideProps) {
       <div {...carouselBem({ element: "mask" })}>
         <div {...carouselBem({ element: "content" })}>{item.content}</div>
       </div>
-      {item.href !== undefined ? (
-        <CarouselLink item={item} />
+      {item.to !== undefined ? (
+        <CarouselRouterLink item={item} />
+      ) : item.href !== undefined ? (
+        <CarouselLink
+          label={item.label}
+          disabled={item.disabled}
+          href={item.href}
+          onClick={item.onClick}
+          rel={item.rel}
+          target={item.target}
+        />
       ) : item.onClick !== undefined ? (
         <CarouselButton item={item} />
       ) : null}
