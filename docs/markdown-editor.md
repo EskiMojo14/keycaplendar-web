@@ -4,10 +4,15 @@
 inside an Expressive rounded surface. Edit and Preview are separate panels;
 switching tabs preserves the native textarea and its selection.
 
+The Markdown components live together under `shared/components/markdown` and
+appear under `Components/Markdown` in Storybook. Existing editor consumers
+should replace the old `#/shared/components/markdown-editor` import with
+`#/shared/components/markdown/editor`; the editor props are unchanged.
+
 ```tsx
 import { useState } from "react";
 
-import { MarkdownEditor } from "#/shared/components/markdown-editor";
+import { MarkdownEditor } from "#/shared/components/markdown/editor";
 
 function DescriptionEditor() {
   const [description, setDescription] = useState("");
@@ -84,26 +89,14 @@ wrapping in other browsers.
 
 ## Preview
 
-[react-markdown](https://github.com/remarkjs/react-markdown) renders Markdown as
-React elements using unified, remark and rehype, without `dangerouslySetInnerHTML`.
-It supports CommonMark; the existing
-[remark-gfm](https://github.com/remarkjs/remark-gfm) dependency adds tables,
-task lists, strikethrough, autolinks and footnotes.
+The Preview tab uses the shared [MarkdownPreview](markdown-preview.md) component
+for safe GFM rendering, body typography and horizontal overflow containment.
+Use that component anywhere else the UI displays Markdown so rendering stays
+consistent with the editor. Generated Markdown elements otherwise retain their
+browser styles.
 
-The renderer was chosen for its standards-based parser, React integration,
-safe defaults and maintained unified ecosystem. Its repository is not archived
-and showed upstream activity in October 2026 when selected. The tradeoff is
-a parser dependency graph rather than a tiny handwritten formatter.
-
-Raw HTML is omitted (`skipHtml`); the renderer's default safe URL transformation
-is retained. No raw-HTML plugins or custom URL bypasses are enabled. Markdown
-images can still request remote URLs; this is not a network-isolation boundary.
-Code blocks are plain text, without syntax-highlighting dependencies.
-
-Preview currently leaves generated Markdown elements unstyled; typography,
-links, tables, code and image presentation will be handled separately. Only
-the containing panel has spacing and overflow containment. Empty content uses
-the shared `EmptyState` component. Tabs retain the shared keyboard, focus,
+The editor owns panel spacing, minimum height and vertical scrolling. Empty
+content uses the shared `EmptyState` component. Tabs retain the shared keyboard, focus,
 density, contrast and reduced-motion behaviour: arrow keys move focus and
 Enter/Space selects.
 

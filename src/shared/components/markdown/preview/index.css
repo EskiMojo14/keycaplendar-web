@@ -1,0 +1,7 @@
+.markdown-preview {
+  min-inline-size: 0;
+  overflow-x: auto;
+  overflow-wrap: anywhere;
+  font: var(--md-sys-typescale-body-large);
+  letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
+}
