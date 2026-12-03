@@ -118,6 +118,71 @@ The mode switches and clock hour/minute selectors use
 buttons have named controls with tooltips describing their grid shortcuts.
 In the docked picker, Escape dismisses an open hint before closing the calendar.
 
+## Imprecise dates
+
+`ImpreciseDatePicker` from
+`#/shared/components/date-time-pickers/imprecise-date-picker` accepts
+`precision="month"`, `"quarter"` or `"year"`. Month and quarter precision show
+an autocomplete followed by a year field; year precision shows only the year.
+Beside a month or quarter, the year field fits four digits. With year precision,
+it fills the picker instead. Validation messages span the group below the
+fields and wrap without increasing the picker's width. The surrounding `label`
+names the accessible group.
+
+```tsx
+const [arrival, setArrival] = useState<string | null>(null);
+
+<ImpreciseDatePicker
+  label="Estimated arrival"
+  precision="quarter"
+  value={arrival}
+  onValueChange={setArrival}
+/>;
+```
+
+The value and optional callback use a valid `YYYY-MM-DD` string, or `null`
+while incomplete. Unknown parts use the first day of the period: March 2026 is
+`2026-03-01`, Q2 2024 is `2024-04-01`, and year 2024 is `2024-01-01`.
+Store the precision alongside the date; the string alone cannot distinguish
+these meanings. No timezone or timestamp conversion is involved.
+
+Years must contain four digits, from `0001` to `9999`. Invalid years return
+`null` and show feedback after blur. Partial entries remain editable when the
+parent echoes `null`; changing the controlled value or precision replaces the
+draft. To explicitly reset an already-null draft, remount with a new React key.
+Invalid non-null date props throw rather than silently displaying an empty date.
+
+### Native forms
+
+Omit `value` to use the picker without React state. `defaultValue` sets its
+initial ISO date; omitting it starts empty. `name` submits one ISO value, not
+separate month/quarter/year entries:
+
+```tsx
+<form action="/save-arrival" method="post">
+  <ImpreciseDatePicker name="arrival" precision="month" defaultValue="2026-03-01" required />
+  <button type="submit">Save arrival</button>
+  <button type="reset">Reset</button>
+</form>
+```
+
+`new FormData(form).get("arrival")` returns e.g. `"2026-03-01"`. Optional empty
+dates submit `""`. `required` blocks empty submissions, and entering only one
+part of an optional month/quarter date also blocks submission. Native validation
+focuses the missing or invalid field and exposes feedback. A malformed year
+cannot be submitted as a valid date. As with other controls, `FormData` itself
+does not validate; validate again on the server.
+
+Native reset restores `defaultValue`, discards partial entries and clears
+generated feedback. Cancelled resets preserve the current entries. With a
+controlled `value`, reset discards drafts but leaves that value authoritative;
+the parent may update it in its own reset handler. Keep controlled/uncontrolled
+mode fixed after mounting.
+
+Use `form="form-id"` to associate all parts with a form elsewhere in the DOM.
+`disabled` and disabled ancestor fieldsets prevent validation and omit the ISO
+value from submission. `error` and `className` remain available.
+
 ## Time picker variants
 
 Import `TimeField` and `TimePicker` from
