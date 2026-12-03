@@ -10,7 +10,6 @@ import * as copy from "./copy";
 
 const previewBem = BEMHelper("markdown-preview");
 const remarkPlugins = [remarkGfm];
-const taskCheckboxClassName = previewBem({ element: "task-checkbox" }).className;
 const markdownComponents: Components = {
   input({ type, checked, disabled }) {
     if (type !== "checkbox") {
@@ -19,9 +18,9 @@ const markdownComponents: Components = {
 
     return (
       <Checkbox
+        {...previewBem({ element: "task-checkbox" })}
         aria-label={copy.taskCompletion}
         checked={checked}
-        className={taskCheckboxClassName}
         disabled={disabled}
       />
     );
