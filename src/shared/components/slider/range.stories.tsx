@@ -63,3 +63,14 @@ export const Default = meta.story({
 export const Disabled = meta.story({
   args: { isDisabled: true },
 });
+
+export const Discrete = meta.story({
+  args: { step: 50 },
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.tab();
+    const minimum = canvas.getByRole("slider", { name: /Minimum price/ });
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(minimum).toHaveValue("150");
+    await expect(args.onValueChange).toHaveBeenCalledWith([150, 350]);
+  },
+});

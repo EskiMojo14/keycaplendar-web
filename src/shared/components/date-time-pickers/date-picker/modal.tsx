@@ -6,6 +6,7 @@ import { IconButton } from "#/shared/components/buttons/icon-button";
 import { Dialog } from "#/shared/components/dialog";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field";
+import { useHapticFeedback } from "#/shared/lib/feedback/haptics";
 
 import { DateCalendar } from "./calendar";
 import * as copy from "./copy";
@@ -85,6 +86,7 @@ function ModalDatePickerContent({
   max,
   isDateDisabled,
 }: ModalDatePickerContentProps) {
+  const triggerHaptic = useHapticFeedback();
   const [draft, setDraft] = useState<DateDraft>(() => {
     const date = parseIsoDate(value) ?? new Date();
 
@@ -126,11 +128,16 @@ function ModalDatePickerContent({
       setMode((current) => (current === "calendar" ? "input" : "calendar")),
     );
   };
+  const confirmDate = (nextValue: IsoDate) => {
+    if (nextValue !== value) triggerHaptic("light");
+    onValueChange(nextValue);
+    onOpenChange(false);
+  };
   const commit = () => {
     const date = mode === "input" ? commitInput() : validateCalendarDate();
     if (!date) return;
-    onValueChange(toIsoDate(date));
-    onOpenChange(false);
+    const nextValue = toIsoDate(date);
+    confirmDate(nextValue);
   };
 
   return (
@@ -171,10 +178,7 @@ function ModalDatePickerContent({
               const nextDate = parseIsoDate(nextValue);
               if (nextDate) updateDate(nextDate);
             }}
-            onConfirm={(nextValue) => {
-              onValueChange(nextValue);
-              onOpenChange(false);
-            }}
+            onConfirm={confirmDate}
             initialDate={value ?? undefined}
             min={min}
             max={max}

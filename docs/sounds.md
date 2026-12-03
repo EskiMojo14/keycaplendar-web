@@ -33,13 +33,16 @@ created outside a user gesture starts suspended; it is resumed on each play.
 
 ## Where sounds apply
 
-Sounds follow the [haptic interactions](haptics.md#where-haptics-apply), plus
-snackbar notifications.
+Sounds follow the discrete selection and navigation interactions below, plus
+snackbar notifications. Slider steps and date/time confirmations provide
+[haptics only](haptics.md#where-haptics-apply).
 
 | Interaction                                                                                    | Effect                                                       |
 | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | Selecting a `Button`, `IconButton`, `FilterChip` or `Switch`                                   | `toggleOn`                                                   |
 | Deselecting a `Button`, `IconButton`, `FilterChip` or `Switch`                                 | `toggleOff`                                                  |
+| Checking a `Checkbox` or choosing a different `RadioButton`                                    | `toggleOn`                                                   |
+| Unchecking a `Checkbox`                                                                        | `toggleOff`                                                  |
 | Adding an autocomplete option                                                                  | `toggleOn`                                                   |
 | Removing a multiple-autocomplete option                                                        | `toggleOff`                                                  |
 | Changing the selected local `Tab`                                                              | `navigate`                                                   |
@@ -47,7 +50,9 @@ snackbar notifications.
 | Removing a chip                                                                                | `remove`                                                     |
 | Showing a snackbar message                                                                     | `notify`, or `error` with `sound: "error"`, once per message |
 
-Other ordinary action buttons, links, menu items, and continuous controls stay silent.
+Other ordinary action buttons, links, menu items, sliders, and date/time
+confirmations stay silent. Unchanged selections, programmatic updates,
+disabled controls and native form resets do not play sounds.
 
 ## Storybook and tests
 

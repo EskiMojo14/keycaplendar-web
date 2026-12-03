@@ -11,6 +11,7 @@ import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field";
 import { withTooltip } from "#/shared/components/tooltip";
 import { useNativeFormValue } from "#/shared/hooks/use-native-form-value";
+import { useHapticFeedback } from "#/shared/lib/feedback/haptics";
 import { focusFirstInvalid } from "#/shared/lib/forms";
 import { mergeRefs } from "#/shared/lib/merge-refs";
 
@@ -419,6 +420,7 @@ function TimePickerContent({
   hourCycle = "h24",
   layout = "horizontal",
 }: TimePickerContentProps) {
+  const triggerHaptic = useHapticFeedback();
   const [draftTime, setDraftTime] = useState(() => parseTime(value) ?? getCurrentTime());
   const { hour, minute } = draftTime;
   const [selection, setSelection] = useState<Selection>("hour");
@@ -486,7 +488,9 @@ function TimePickerContent({
   const save = () => {
     const nextTime = mode === "input" ? updateFromInputs() : { hour, minute };
     if (!nextTime) return;
-    onValueChange(formatTime(nextTime));
+    const nextValue = formatTime(nextTime);
+    if (nextValue !== value) triggerHaptic("light");
+    onValueChange(nextValue);
     onOpenChange(false);
   };
   const toggleMode = () => {

@@ -33,6 +33,12 @@ Use `checked` with `onChange` for controlled inputs, or `defaultChecked` when
 the browser should own selection. The ref points to the native input;
 `className` applies to the wrapping label.
 
+Pointer, label and keyboard changes give preference-gated selection haptics.
+Checking a checkbox or choosing a different radio plays `toggleOn`; unchecking
+plays `toggleOff`. Re-selecting a checked radio, programmatic updates, disabled
+controls and form resets stay silent. Sound and haptics preferences apply
+independently. See [Haptics](haptics.md) and [Sounds](sounds.md).
+
 `name`, `value`, `required` and `form` reach the native input. Use `form` to
 associate controls outside their form; radio exclusivity still follows the
 shared form and name. Multiple checked checkboxes with one name submit repeated

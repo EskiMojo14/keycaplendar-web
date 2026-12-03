@@ -7,6 +7,7 @@ import { useSliderState } from "react-stately";
 import type { SliderState } from "react-stately";
 
 import { useNativeFormValue } from "#/shared/hooks/use-native-form-value";
+import { useHapticFeedback } from "#/shared/lib/feedback/haptics";
 
 import * as copy from "./copy";
 
@@ -14,6 +15,21 @@ const sliderBem = BEMHelper("slider");
 const SLIDER_END_INSET = 6;
 const SLIDER_POINTER_DRAG_THRESHOLD = 4;
 const SLIDER_TRACK_GAP = 8;
+const SLIDER_HAPTIC_INTERVAL = 50;
+
+function useSliderHaptics(step?: number) {
+  const triggerHaptic = useHapticFeedback();
+  const lastFeedback = useRef(-Infinity);
+
+  return () => {
+    if (step === undefined || step <= 0) return;
+    const now = performance.now();
+    // Drop rapid ticks rather than deferring haptics beyond the browser's user gesture.
+    if (now - lastFeedback.current < SLIDER_HAPTIC_INTERVAL) return;
+    lastFeedback.current = now;
+    triggerHaptic("selection");
+  };
+}
 
 export type SliderSize = "xs" | "s" | "m" | "l" | "xl";
 export type SliderVariant = "standard" | "centered";
@@ -522,11 +538,15 @@ export function Slider({
   ...props
 }: SliderProps) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const giveStepFeedback = useSliderHaptics(step);
   const { value: selectedValue, setValue } = useNativeFormValue({
     ref: inputRef,
     value,
     defaultValue: defaultValue ?? minValue,
-    onValueChange,
+    onValueChange: (next) => {
+      if (next !== selectedValue) giveStepFeedback();
+      onValueChange?.(next);
+    },
     onReset: (restored) => {
       if (inputRef.current) inputRef.current.value = String(restored);
     },
@@ -617,13 +637,17 @@ export function RangeSlider({
   ...props
 }: RangeSliderProps) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const giveStepFeedback = useSliderHaptics(step);
   const effectiveStep = getEffectiveStep(minValue, maxValue, step);
   const fullRange: [number, number] = [minValue, maxValue];
   const { value: selectedValue, setValue } = useNativeFormValue({
     ref: inputRef,
     value,
     defaultValue: defaultValue ?? fullRange,
-    onValueChange,
+    onValueChange: (next) => {
+      if (next[0] !== selectedValue[0] || next[1] !== selectedValue[1]) giveStepFeedback();
+      onValueChange?.(next);
+    },
     onReset: (restored) => {
       if (inputRef.current) inputRef.current.value = String(restored[0]);
     },

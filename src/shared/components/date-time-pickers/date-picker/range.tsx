@@ -7,6 +7,7 @@ import { IconButton } from "#/shared/components/buttons/icon-button";
 import { Dialog } from "#/shared/components/dialog";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field";
+import { useHapticFeedback } from "#/shared/lib/feedback/haptics";
 
 import * as copy from "./copy";
 import {
@@ -79,6 +80,7 @@ function DateRangePickerContent({
   max,
   isDateDisabled,
 }: DateRangePickerContentProps) {
+  const triggerHaptic = useHapticFeedback();
   const [draft, setDraft] = useState(value);
   const [mode, setMode] = useState<"calendar" | "input">("calendar");
   const rootRef = useRef<HTMLDivElement>(null);
@@ -199,6 +201,7 @@ function DateRangePickerContent({
     const nextRange = updateFromInputs();
     if (!nextRange) return;
 
+    if (nextRange.start !== value.start || nextRange.end !== value.end) triggerHaptic("light");
     onValueChange(nextRange);
     onOpenChange(false);
   };

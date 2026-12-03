@@ -11,6 +11,12 @@ Both components accept `minValue`, `maxValue`, `step`, `value` or `defaultValue`
 
 When uncontrolled and given neither `value` nor `defaultValue`, `Slider` starts at `minValue` and `RangeSlider` spans from `minValue` to `maxValue`.
 
+Explicitly discrete sliders give preference-gated selection haptics on changed
+values, with rapid ticks limited to one every 50ms. Continuous sliders stay
+quiet, and neither variant plays sounds. Programmatic updates, unchanged
+endpoints, disabled controls and native resets give no feedback.
+See [Haptics](haptics.md).
+
 Both accept `name` and `form` for native submission, including external forms.
 A range submits two ordered entries with the same name; read them with
 `FormData.getAll(name)`. Native reset restores the complete default range

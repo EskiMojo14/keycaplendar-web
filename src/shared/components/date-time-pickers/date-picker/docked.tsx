@@ -6,6 +6,7 @@ import { IconButton } from "#/shared/components/buttons/icon-button";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field";
 import { useNativeFormValue } from "#/shared/hooks/use-native-form-value";
+import { useHapticFeedback } from "#/shared/lib/feedback/haptics";
 import { mergeRefs } from "#/shared/lib/merge-refs";
 import { isPopoverOpen, positionPopover } from "#/shared/lib/popover";
 import { durationInMilliseconds } from "#/shared/styles/motion/time";
@@ -74,6 +75,7 @@ export function DockedDatePicker({
   disabled,
   className,
 }: DockedDatePickerProps) {
+  const triggerHaptic = useHapticFeedback();
   const generatedId = useId();
   const anchorName = `--date-picker-${generatedId.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
   const rootRef = useRef<HTMLDivElement>(null);
@@ -245,10 +247,12 @@ export function DockedDatePicker({
     setValue(nextValue);
   };
   const selectDate = (nextValue: IsoDate) => {
+    if (inputRef.current?.matches(":disabled")) return;
     const date = parseIsoDate(nextValue);
     if (!date) return;
     setEditedInput({ value: nextValue, text: formatInputDate(date) });
     setError(undefined);
+    if (nextValue !== value) triggerHaptic("light");
     setValue(nextValue);
     if (popoverRef.current?.contains(document.activeElement)) inputRef.current?.focus();
     popoverRef.current?.hidePopover();

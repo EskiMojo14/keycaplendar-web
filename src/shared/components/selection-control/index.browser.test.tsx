@@ -1,9 +1,97 @@
 import { useState } from "react";
 import { expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
+import { WebHaptics } from "web-haptics";
 
 import { Checkbox } from "#/shared/components/checkbox";
+import { HapticsContext, SoundContext } from "#/shared/components/prefs/context";
 import { RadioButton } from "#/shared/components/radio-button";
+
+test("selection feedback follows changes, not repeated radio clicks or native resets", async () => {
+  using trigger = vi.spyOn(WebHaptics.prototype, "trigger").mockResolvedValue();
+  using start = vi.spyOn(AudioBufferSourceNode.prototype, "start");
+  await page.render(<DeliveryForm />);
+  expect(trigger).not.toHaveBeenCalled();
+  expect(start).not.toHaveBeenCalled();
+
+  const confirm = page.getByRole("checkbox", { name: "Confirm delivery details" });
+  await confirm.click();
+  await expect.element(confirm).toBeChecked();
+  await expect.poll(() => start.mock.calls.length).toBe(1);
+  await userEvent.keyboard(" ");
+  await expect.element(confirm).not.toBeChecked();
+  await expect.poll(() => start.mock.calls.length).toBe(2);
+  const express = page.getByRole("radio", { name: "Express" });
+  await express.click();
+  await expect.poll(() => start.mock.calls.length).toBe(3);
+  await express.click();
+  expect(trigger).toHaveBeenCalledTimes(3);
+  await userEvent.keyboard("{ArrowLeft}");
+  await expect.element(page.getByRole("radio", { name: "Standard", exact: true })).toBeChecked();
+  await expect.poll(() => start.mock.calls.length).toBe(4);
+  expect(trigger).toHaveBeenCalledTimes(4);
+  expect(trigger).toHaveBeenLastCalledWith("selection");
+
+  await page.getByRole("button", { name: "Reset" }).click();
+  await expect
+    .element(page.getByRole("radio", { name: "Standard", exact: true }))
+    .not.toBeChecked();
+  expect(trigger).toHaveBeenCalledTimes(4);
+  expect(start).toHaveBeenCalledTimes(4);
+});
+
+test.each([
+  { sound: false, haptics: false },
+  { sound: false, haptics: true },
+  { sound: true, haptics: false },
+])("selection feedback honours independent preferences: %o", async ({ sound, haptics }) => {
+  using trigger = vi.spyOn(WebHaptics.prototype, "trigger").mockResolvedValue();
+  using start = vi.spyOn(AudioBufferSourceNode.prototype, "start");
+  await page.render(
+    <SoundContext value={{ sound, setSound: () => {} }}>
+      <HapticsContext value={{ haptics, setHaptics: () => {} }}>
+        <Checkbox>Gift wrap</Checkbox>
+        <RadioButton name="delivery" value="express">
+          Express
+        </RadioButton>
+      </HapticsContext>
+    </SoundContext>,
+  );
+  await page.getByRole("checkbox", { name: "Gift wrap" }).click();
+  await page.getByRole("radio", { name: "Express" }).click();
+  expect(trigger).toHaveBeenCalledTimes(haptics ? 2 : 0);
+  await expect.poll(() => start.mock.calls.length).toBe(sound ? 2 : 0);
+});
+
+test("controlled selection updates and disabled controls stay silent", async () => {
+  using trigger = vi.spyOn(WebHaptics.prototype, "trigger").mockResolvedValue();
+  using start = vi.spyOn(AudioBufferSourceNode.prototype, "start");
+  const changed = vi.fn<() => void>();
+  let disabled = false;
+  const renderControls = (checked: boolean) => (
+    <fieldset disabled={disabled}>
+      <Checkbox checked={checked} onChange={changed}>
+        Gift wrap
+      </Checkbox>
+      <RadioButton name="delivery" value="express" checked={checked} onChange={changed}>
+        Express
+      </RadioButton>
+    </fieldset>
+  );
+  const { rerender } = await page.render(renderControls(false));
+  await rerender(renderControls(true));
+  await expect.element(page.getByRole("checkbox", { name: "Gift wrap" })).toBeChecked();
+  await expect.element(page.getByRole("radio", { name: "Express" })).toBeChecked();
+  expect(trigger).not.toHaveBeenCalled();
+  expect(start).not.toHaveBeenCalled();
+  disabled = true;
+  await rerender(renderControls(true));
+  await page.getByRole("checkbox", { name: "Gift wrap" }).click({ force: true });
+  await page.getByRole("radio", { name: "Express" }).click({ force: true });
+  expect(trigger).not.toHaveBeenCalled();
+  expect(start).not.toHaveBeenCalled();
+  expect(changed).not.toHaveBeenCalled();
+});
 
 function DeliveryForm() {
   const [result, setResult] = useState("Not submitted");

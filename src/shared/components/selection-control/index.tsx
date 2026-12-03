@@ -2,6 +2,8 @@ import type { ComponentPropsWithRef, ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { useRipple } from "#/shared/components/ripple";
+import { useHapticFeedback } from "#/shared/lib/feedback/haptics";
+import { useSoundEffect } from "#/shared/lib/feedback/sounds";
 
 const selectionControlBem = BEMHelper("selection-control");
 
@@ -23,10 +25,13 @@ export function SelectionControl({
   children,
   className,
   disabled,
+  onChange,
   type,
   ...inputProps
 }: SelectionControlFrameProps) {
   const { handlers, ripple } = useRipple<HTMLLabelElement>({ disabled }, true);
+  const triggerHaptic = useHapticFeedback();
+  const playSoundEffect = useSoundEffect();
 
   return (
     <label {...handlers} {...selectionControlBem({ modifiers: type, extra: className ?? "" })}>
@@ -36,6 +41,13 @@ export function SelectionControl({
           {...selectionControlBem({ element: "input" })}
           type={type}
           disabled={disabled}
+          onChange={(event) => {
+            const checked = event.currentTarget.checked;
+            onChange?.(event);
+            if (event.defaultPrevented || (type === "radio" && !checked)) return;
+            triggerHaptic("selection");
+            playSoundEffect(checked ? "toggleOn" : "toggleOff");
+          }}
         />
         <span {...selectionControlBem({ element: "state-layer" })} aria-hidden="true">
           {ripple}

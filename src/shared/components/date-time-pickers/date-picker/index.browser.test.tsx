@@ -2,6 +2,9 @@ import { addMonths, addYears } from "date-fns";
 import { useState } from "react";
 import { expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
+import { WebHaptics } from "web-haptics";
+
+import { HapticsContext } from "#/shared/components/prefs/context";
 
 import {
   DateCalendar,
@@ -16,6 +19,7 @@ import type { IsoDate } from "./lib";
 import { formatFullDate, formatMonthYear, toIsoDate } from "./lib";
 
 test("an uncontrolled docked field submits ISO dates on Enter, clears optional values and resets", async () => {
+  using trigger = vi.spyOn(WebHaptics.prototype, "trigger").mockResolvedValue();
   const submitted = vi.fn<(dates: Array<FormDataEntryValue>) => void>();
   await page.render(
     <form
@@ -51,9 +55,11 @@ test("an uncontrolled docked field submits ISO dates on Enter, clears optional v
   await expect.element(field).toHaveValue("02/12/2026");
   await page.getByRole("button", { name: "Save", exact: true }).click();
   expect(submitted).toHaveBeenLastCalledWith(["2026-12-02"]);
+  expect(trigger).not.toHaveBeenCalled();
 });
 
 test("modal date fields validate, submit and reset through an external form", async () => {
+  using trigger = vi.spyOn(WebHaptics.prototype, "trigger").mockResolvedValue();
   const submitted = vi.fn<(dates: Array<FormDataEntryValue>) => void>();
   const changed = vi.fn<(date: IsoDate | null) => void>();
   let cancelReset = true;
@@ -98,7 +104,9 @@ test("modal date fields validate, submit and reset through an external form", as
   expect(submitted).toHaveBeenCalledTimes(1);
   const selected = changed.mock.lastCall?.[0];
   expect(submitted).toHaveBeenLastCalledWith([selected]);
+  expect(trigger).toHaveBeenCalledExactlyOnceWith("light");
   changed.mockClear();
+  trigger.mockClear();
 
   await page.getByRole("button", { name: "Reset", exact: true }).click();
   await expect.element(field).not.toHaveValue("");
@@ -106,6 +114,7 @@ test("modal date fields validate, submit and reset through an external form", as
   await page.getByRole("button", { name: "Reset", exact: true }).click();
   await expect.element(field).toHaveValue("");
   expect(changed).not.toHaveBeenCalled();
+  expect(trigger).not.toHaveBeenCalled();
 });
 
 test("responsive date fields preserve uncontrolled selections across variants and native reset", async () => {
@@ -172,6 +181,7 @@ function ChangingAvailabilityCalendar() {
 }
 
 test("docked date picker opens, selects a day, and closes", async () => {
+  using trigger = vi.spyOn(WebHaptics.prototype, "trigger").mockResolvedValue();
   await page.render(<DockedDateHarness />);
   const dateField = page.getByRole("textbox", { name: "Departure date" });
 
@@ -180,12 +190,17 @@ test("docked date picker opens, selects a day, and closes", async () => {
   await expect
     .element(page.getByRole("gridcell", { name: /Wednesday, 2 December 2026/, selected: true }))
     .toBeVisible();
+  expect(trigger).not.toHaveBeenCalled();
   await userEvent.click(
     page.getByRole("button", { name: "Thursday, 3 December 2026", exact: false }),
   );
 
   await expect.element(dateField).toHaveValue("03/12/2026");
   await expect.element(dateField).toHaveAttribute("aria-expanded", "false");
+  expect(trigger).toHaveBeenCalledExactlyOnceWith("light");
+  await page.getByRole("button", { name: "Choose date" }).click();
+  await page.getByRole("button", { name: "Thursday, 3 December 2026", exact: false }).click();
+  expect(trigger).toHaveBeenCalledTimes(1);
 });
 
 test("the docked calendar leaves the supporting text unobscured", async () => {
@@ -359,6 +374,7 @@ test("Escape dismisses the docked navigation hint before closing the calendar", 
 });
 
 test("modal date input rejects invalid dates and commits en-GB dates", async () => {
+  using trigger = vi.spyOn(WebHaptics.prototype, "trigger").mockResolvedValue();
   const onValueChange = vi.fn<(value: IsoDate) => void>();
   const onOpenChange = vi.fn<(open: boolean) => void>();
   await page.viewport(1280, 800);
@@ -380,12 +396,15 @@ test("modal date input rejects invalid dates and commits en-GB dates", async () 
   await userEvent.click(page.getByRole("button", { name: "OK" }));
   await expect.element(page.getByText("Enter a valid date in DD/MM/YYYY format.")).toBeVisible();
   expect(onValueChange).not.toHaveBeenCalled();
+  expect(trigger).not.toHaveBeenCalled();
 
   await userEvent.clear(dateField);
   await userEvent.type(dateField, "15/12/2026");
+  expect(trigger).not.toHaveBeenCalled();
   await userEvent.click(page.getByRole("button", { name: "OK" }));
   expect(onValueChange).toHaveBeenLastCalledWith("2026-12-15");
   expect(onOpenChange).toHaveBeenLastCalledWith(false);
+  expect(trigger).toHaveBeenCalledExactlyOnceWith("light");
 });
 
 function ResponsiveDateHarness() {
@@ -932,25 +951,34 @@ test("range start is exposed as selected before an end date is chosen", async ()
     .toBeVisible();
 });
 
-test("full-screen date picker saves from the toolbar on phones", async () => {
-  await page.viewport(390, 844);
-  const onDateChange = vi.fn<(value: IsoDate) => void>();
+test.each([true, false])(
+  "full-screen date picker saves on phones (haptics: %s)",
+  async (haptics) => {
+    using trigger = vi.spyOn(WebHaptics.prototype, "trigger").mockResolvedValue();
+    await page.viewport(390, 844);
+    const onDateChange = vi.fn<(value: IsoDate) => void>();
 
-  await page.render(
-    <ModalDatePicker
-      open
-      value="2026-12-02"
-      onOpenChange={() => {}}
-      onValueChange={onDateChange}
-    />,
-  );
-  await expect.element(page.getByRole("button", { name: "OK" })).not.toBeInTheDocument();
-  await userEvent.click(page.getByRole("button", { name: "Friday, 4 December 2026" }));
-  await userEvent.click(page.getByRole("button", { name: "Save" }));
-  expect(onDateChange).toHaveBeenCalledWith("2026-12-04");
-});
+    await page.render(
+      <HapticsContext value={{ haptics, setHaptics: () => {} }}>
+        <ModalDatePicker
+          open
+          value="2026-12-02"
+          onOpenChange={() => {}}
+          onValueChange={onDateChange}
+        />
+      </HapticsContext>,
+    );
+    await expect.element(page.getByRole("button", { name: "OK" })).not.toBeInTheDocument();
+    await userEvent.click(page.getByRole("button", { name: "Friday, 4 December 2026" }));
+    expect(trigger).not.toHaveBeenCalled();
+    await userEvent.click(page.getByRole("button", { name: "Save" }));
+    expect(onDateChange).toHaveBeenCalledWith("2026-12-04");
+    expect(trigger).toHaveBeenCalledTimes(haptics ? 1 : 0);
+  },
+);
 
 test("full-screen range picker saves from the toolbar on phones", async () => {
+  using trigger = vi.spyOn(WebHaptics.prototype, "trigger").mockResolvedValue();
   await page.viewport(390, 844);
   const onRangeChange = vi.fn<(value: DateRangeValue) => void>();
 
@@ -962,8 +990,31 @@ test("full-screen range picker saves from the toolbar on phones", async () => {
       onValueChange={onRangeChange}
     />,
   );
+  await page.getByRole("button", { name: "Save" }).click();
+  expect(trigger).not.toHaveBeenCalled();
   await userEvent.click(page.getByRole("button", { name: "Friday, 4 December 2026" }));
   await userEvent.click(page.getByRole("button", { name: "Thursday, 10 December 2026" }));
+  expect(trigger).not.toHaveBeenCalled();
   await userEvent.click(page.getByRole("button", { name: "Save" }));
   expect(onRangeChange).toHaveBeenCalledWith({ start: "2026-12-04", end: "2026-12-10" });
+  expect(trigger).toHaveBeenCalledExactlyOnceWith("light");
+});
+
+test("unchanged confirmation, cancelled drafts and controlled date updates stay silent", async () => {
+  using trigger = vi.spyOn(WebHaptics.prototype, "trigger").mockResolvedValue();
+  using start = vi.spyOn(AudioBufferSourceNode.prototype, "start");
+  await page.viewport(1280, 900);
+  const changed = vi.fn<(value: IsoDate) => void>();
+  const renderPicker = (value: IsoDate) => (
+    <ModalDatePicker open value={value} onOpenChange={() => {}} onValueChange={changed} />
+  );
+  const { rerender } = await page.render(renderPicker("2026-12-02"));
+  await page.getByRole("button", { name: "OK", exact: true }).click();
+  await page.getByRole("button", { name: "Thursday, 3 December 2026", exact: false }).click();
+  await page.getByRole("button", { name: "Next month" }).click();
+  await page.getByRole("button", { name: "Cancel", exact: true }).last().click();
+  await rerender(renderPicker("2027-01-02"));
+  expect(trigger).not.toHaveBeenCalled();
+  expect(start).not.toHaveBeenCalled();
+  expect(changed).toHaveBeenCalledExactlyOnceWith("2026-12-02");
 });

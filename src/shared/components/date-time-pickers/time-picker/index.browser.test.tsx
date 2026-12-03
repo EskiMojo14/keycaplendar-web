@@ -1,11 +1,15 @@
 import { expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
+import { WebHaptics } from "web-haptics";
+
+import { HapticsContext } from "#/shared/components/prefs/context";
 
 import { TimeField, TimePicker } from "./index";
 
 type FormEntries = Array<[string, FormDataEntryValue]>;
 
 test("time fields participate in external forms and restore their uncontrolled defaults", async () => {
+  using trigger = vi.spyOn(WebHaptics.prototype, "trigger").mockResolvedValue();
   const submitted = vi.fn<(entries: FormEntries) => void>();
   const changed = vi.fn<(time: string | null) => void>();
   let cancelReset = true;
@@ -56,6 +60,7 @@ test("time fields participate in external forms and restore their uncontrolled d
     ["departure", "16:45"],
   ]);
   changed.mockClear();
+  trigger.mockClear();
   await page.getByRole("button", { name: "Reset", exact: true }).click();
   await expect.element(arrival).toHaveValue("17:30");
   cancelReset = false;
@@ -63,19 +68,31 @@ test("time fields participate in external forms and restore their uncontrolled d
   await expect.element(arrival).toHaveValue("14:30");
   await expect.element(departure).toHaveValue("");
   expect(changed).not.toHaveBeenCalled();
+  expect(trigger).not.toHaveBeenCalled();
 });
 
-test("clock dial selects a 24-hour time", async () => {
+test.each([true, false])("clock dial confirms a 24-hour time (haptics: %s)", async (haptics) => {
+  using trigger = vi.spyOn(WebHaptics.prototype, "trigger").mockResolvedValue();
+  using start = vi.spyOn(AudioBufferSourceNode.prototype, "start");
   const onValueChange = vi.fn<(value: string) => void>();
 
   await page.render(
-    <TimePicker open value="14:30" onOpenChange={() => {}} onValueChange={onValueChange} />,
+    <HapticsContext value={{ haptics, setHaptics: () => {} }}>
+      <TimePicker open value="14:30" onOpenChange={() => {}} onValueChange={onValueChange} />
+    </HapticsContext>,
   );
+  await page.getByRole("button", { name: "OK", exact: true }).click();
+  expect(trigger).not.toHaveBeenCalled();
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  expect(trigger).not.toHaveBeenCalled();
   await userEvent.click(page.getByRole("button", { name: "Select hour 16" }));
   await userEvent.click(page.getByRole("button", { name: "Select minute 45" }));
+  expect(trigger).not.toHaveBeenCalled();
   await userEvent.click(page.getByRole("button", { name: "OK" }));
 
   expect(onValueChange).toHaveBeenLastCalledWith("16:45");
+  expect(trigger).toHaveBeenCalledTimes(haptics ? 1 : 0);
+  expect(start).not.toHaveBeenCalled();
 });
 
 test("dragging between clock labels selects the destination once", async () => {
@@ -262,6 +279,7 @@ test("changing the period preserves an edited hour in text mode", async () => {
 });
 
 test("time input only shows supporting text for an invalid value", async () => {
+  using trigger = vi.spyOn(WebHaptics.prototype, "trigger").mockResolvedValue();
   const onValueChange = vi.fn<(value: string) => void>();
 
   await page.render(
@@ -278,4 +296,5 @@ test("time input only shows supporting text for an invalid value", async () => {
   await expect.element(hourField).toHaveAccessibleDescription("Enter a valid hour.");
   await expect.element(hourField).toHaveFocus();
   expect(onValueChange).not.toHaveBeenCalled();
+  expect(trigger).not.toHaveBeenCalled();
 });

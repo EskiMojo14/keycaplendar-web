@@ -12,6 +12,13 @@ The date grids use React Aria and React Stately with timezone-independent
 `CalendarDate` values. At the picker boundary they keep the existing ISO
 strings and en-GB input formatting.
 
+Committing a changed date, complete range or time gives a preference-gated
+`light` haptic, without sound. Calendar navigation, draft edits, clock
+movements, typing, cancellation and unchanged confirmation stay quiet.
+Docked calendars confirm when a day is chosen; modal pickers confirm on
+Save/OK or the date grid's Enter action. Native resets and controlled updates
+never trigger feedback. See [Haptics](haptics.md).
+
 ## Date picker variants
 
 Import from `#/shared/components/date-time-pickers/date-picker`:
