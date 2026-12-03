@@ -50,6 +50,21 @@ The Supabase secret key is only needed for server-side privileged operations.
 Keep it in the server runtime environment, never put it in tracked `.env` or
 expose it with a `VITE_` prefix, and never commit it.
 
+## Legacy Firebase access
+
+The Firebase Admin SDK is a development dependency for local migration tooling.
+Import `legacyFirebase` from `scripts/legacy-firebase.ts` when accessing the
+legacy project; it is not part of the application runtime. The SDK uses
+[Application Default Credentials](https://cloud.google.com/docs/authentication/set-up-adc-local-dev-environment).
+For local development, sign in with `gcloud auth application-default login` or
+use service account impersonation as described in the Google Cloud guide.
+
+Use an identity with only the permissions needed for the migration, preferably
+read-only access to the legacy data. Admin SDK access bypasses Firestore
+security rules and is governed by IAM. Keep credentials and exported user data
+out of the repository and never expose them to the browser. The legacy API key
+and secret do not authenticate the Admin SDK.
+
 ## Validation
 
 Run the project tests and checks before handing off changes:

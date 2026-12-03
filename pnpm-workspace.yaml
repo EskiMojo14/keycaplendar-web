@@ -1,6 +1,8 @@
 allowBuilds:
+  "@firebase/util": false
   esbuild: true
   lightningcss: true
+  protobufjs: false
   sharp: true
 packages:
   - .
