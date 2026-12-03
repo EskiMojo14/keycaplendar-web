@@ -34,11 +34,13 @@ Code blocks are plain text, without syntax-highlighting dependencies.
 
 ## Presentation
 
-The wrapper uses body-large typography with matching letter spacing, inherits
-text colour, wraps long text and scrolls wide content horizontally. Generated
-headings, links, tables, code and images otherwise retain their browser styles.
-These shared defaults live with the component and load through the shared
-stylesheet.
+The preview uses the project's MD3 Expressive typography, semantic colours and
+shape tokens. Headings use the emphasized headline and title roles; paragraphs
+and lists use body-large; links use the primary colour and retain visible
+keyboard focus. Quotes and separators use outline-variant, while code and table
+headers use surface-container. Tables, task lists, images and code blocks are
+styled for readable, responsive display, including horizontal overflow for wide
+content.
 
 The component adds no surface, padding, minimum height or vertical height cap.
 Callers own those layout decisions. The editor retains its panel padding,
