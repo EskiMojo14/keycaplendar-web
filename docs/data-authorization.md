@@ -115,8 +115,12 @@ The `create_keyset` RPC accepts the optional `p_gb_launch_precision` parameter.
 For example, `p_gb_launch => '2026-07-01'` with
 `p_gb_launch_precision => 'quarter'` represents the third quarter of 2026.
 
-Vendor `country` is optional and may be null when unknown. Listing regions
-describe where a listing is available and do not establish the vendor's country.
+Vendor `country` is optional and may be null when unknown. When provided, it
+must use the two-uppercase-ASCII-letter ISO 3166-1 alpha-2 format, such as `GB`.
+The database checks the format, not whether the code is assigned. Listing
+regions describe where a listing is available and do not establish the vendor's
+country. Existing non-null country names must be converted to codes, or cleared
+to null if unknown, before applying this constraint.
 
 ## Keyset colours
 

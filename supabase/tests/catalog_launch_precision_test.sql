@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(17);
+SELECT plan(24);
 
 INSERT INTO public.profiles (name) VALUES ('Precision Test Profile');
 INSERT INTO public.vendors (name) VALUES ('Country Unknown');
@@ -27,6 +27,34 @@ SELECT is(
   (SELECT country FROM public.vendors WHERE name = 'Country Unknown'),
   NULL::text,
   'vendors can be created without a country'
+);
+SELECT lives_ok(
+  $$INSERT INTO public.vendors (name, country) VALUES ('Country GB', 'GB')$$,
+  'vendors can use an uppercase two-letter country code'
+);
+SELECT lives_ok(
+  $$INSERT INTO public.vendors (name, country) VALUES ('Country Unverified', 'ZZ')$$,
+  'country format checking does not validate membership in the ISO list'
+);
+SELECT throws_ok(
+  $$INSERT INTO public.vendors (name, country) VALUES ('Country Lowercase', 'gb')$$,
+  '23514', NULL, 'lowercase country codes are rejected'
+);
+SELECT throws_ok(
+  $$INSERT INTO public.vendors (name, country) VALUES ('Country Long', 'GBR')$$,
+  '23514', NULL, 'country codes longer than two letters are rejected'
+);
+SELECT throws_ok(
+  $$INSERT INTO public.vendors (name, country) VALUES ('Country Digits', 'G1')$$,
+  '23514', NULL, 'country codes must contain only ASCII letters'
+);
+SELECT throws_ok(
+  $$INSERT INTO public.vendors (name, country) VALUES ('Country Empty', '')$$,
+  '23514', NULL, 'empty country codes are rejected'
+);
+SELECT throws_ok(
+  $$UPDATE public.vendors SET country = 'United Kingdom' WHERE name = 'Country GB'$$,
+  '23514', NULL, 'country format is enforced on updates'
 );
 SELECT is((SELECT status FROM public.keysets_with_status WHERE id = 'no-launch'), 'ic'::public.keyset_status, 'an unknown launch remains in IC');
 SELECT is((SELECT status FROM public.keysets_with_status WHERE id = 'today'), 'ongoing'::public.keyset_status, 'an exact launch starts on that day');
