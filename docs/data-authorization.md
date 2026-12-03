@@ -104,6 +104,16 @@ Keyset statuses use the `public.keyset_status` enum. The status view uses
 `status_override` when it is set; otherwise, it derives status from group-buy
 dates. `canceled` is an explicit override and is not inferred from dates.
 
+## Keyset images
+
+The required `thumbnail` remains the main image URL. `supplemental_images` is
+an ordered, non-null array of additional image URLs, empty by default and
+without null entries. Both fields are publicly readable through `keysets` and
+`keysets_with_status`. Editors and admins can update either field on any
+keyset; linked designers can update their own keysets. Creating a keyset
+through `create_keyset` starts with an empty supplemental list, which can be
+updated afterwards. These fields store URLs; they do not upload image files.
+
 ## User settings
 
 `public.user_settings` holds at most one row per Auth user. Authenticated users
