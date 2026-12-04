@@ -2,6 +2,7 @@ import { useState, useSyncExternalStore } from "react";
 import BEMHelper from "react-bem-helper";
 import { expect } from "storybook/test";
 
+import { FilterChip } from "#/shared/components/chip";
 import { ColorPicker } from "#/shared/components/color-picker";
 import { useContrast } from "#/shared/components/prefs/context";
 import preview from "#storybook/preview";
@@ -24,6 +25,7 @@ function prefersHighContrast(): boolean {
 
 function ExtendedColorDemo() {
   const [hex, setHex] = useState("#f44336");
+  const [selected, setSelected] = useState(false);
   const { contrast } = useContrast();
   const systemHighContrast = useSyncExternalStore(
     subscribeToContrast,
@@ -66,6 +68,25 @@ function ExtendedColorDemo() {
           </div>
         ))}
       </section>
+      <section {...bem({ element: "preview" })}>
+        <h2>Colour chip preview</h2>
+        <FilterChip
+          {...bem({ element: "chip" })}
+          selected={selected}
+          onClick={() => setSelected(!selected)}
+          style={{
+            backgroundColor: selected ? tokens.color : tokens.colorContainer,
+            color: selected ? tokens.onColor : tokens.onColorContainer,
+          }}
+        >
+          <span
+            {...bem({ element: "chip-swatch" })}
+            style={{ backgroundColor: hex }}
+            aria-hidden="true"
+          />
+          Colour code
+        </FilterChip>
+      </section>
       <ColorPicker label="Source colour" value={hex} onValueChange={setHex} />
     </div>
   );
@@ -100,5 +121,11 @@ export const ColourInteraction = ColourTokens.extend({
     await expect(field).toHaveValue("#336699");
     await expect(swatches).not.toHaveTextContent(original);
     await expect(canvas.getByText("onColorContainer")).toBeVisible();
+    const chip = canvas.getByRole("button", { name: "Colour code" });
+    await expect(chip).toHaveAttribute("aria-pressed", "false");
+    await userEvent.click(chip);
+    await expect(chip).toHaveAttribute("aria-pressed", "true");
+    await userEvent.keyboard(" ");
+    await expect(chip).toHaveAttribute("aria-pressed", "false");
   },
 });

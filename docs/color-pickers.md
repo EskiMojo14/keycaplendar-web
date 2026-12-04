@@ -36,7 +36,7 @@ import { ColorPicker } from "#/shared/components/color-picker";
   [Native forms](native-forms.md). Form consumers that compared the old uppercase
   display-field submission should now expect canonical lowercase hex.
 
-- Activate the hex swatch to open the browser's native color picker. Choosing
+- Activate the outlined squircle hex swatch to open the browser's native color picker. Choosing
   a color updates the hex field and HCT channels, just like typing a valid hex.
 - Open the preset palette to choose from Material's standard 500 seed colors.
   Its tonal SoftBurst button is the hex field's trailing icon. Swatches appear in a shared

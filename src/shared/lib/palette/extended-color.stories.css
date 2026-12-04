@@ -1,7 +1,9 @@
 .extended-color-story {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 24px;
   inline-size: min(100%, 560px);
+  min-inline-size: 0;
   margin-inline: auto;
   color: var(--md-sys-color-on-surface);
 
@@ -45,6 +47,38 @@
 
     > code {
       font: inherit;
+    }
+  }
+
+  &__preview {
+    display: grid;
+    justify-items: start;
+    gap: 12px;
+
+    > h2 {
+      margin: 0;
+      font: var(--md-sys-typescale-title-medium);
+      letter-spacing: var(--md-sys-typescale-title-medium-letter-spacing);
+    }
+  }
+
+  &__chip {
+    --chip-icon-color: currentColor;
+  }
+
+  &__chip-swatch {
+    display: inline-block;
+    box-sizing: border-box;
+    inline-size: 18px;
+    block-size: 18px;
+    margin-inline-end: 8px;
+    border: 1px solid var(--md-sys-color-outline);
+    border-radius: var(--md-sys-shape-full);
+    forced-color-adjust: none;
+    vertical-align: middle;
+
+    @media (forced-colors: active) {
+      border-color: ButtonText;
     }
   }
 }

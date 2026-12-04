@@ -63,4 +63,6 @@ export const GreyPreset = PresetPalette.extend({
   },
 });
 export const Neutral = Default.extend({ args: { value: "#808080" } });
+export const Black = Default.extend({ args: { value: "#000000" } });
+export const White = Default.extend({ args: { value: "#ffffff" } });
 export const Disabled = Default.extend({ args: { disabled: true } });
