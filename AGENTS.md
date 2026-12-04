@@ -170,6 +170,13 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
 - Reserve `control: false` for applicable props that do not have a useful editor,
   such as React elements; it leaves the argument row visible.
 
+## Test boundaries
+
+- Choose end-to-end tests when the behaviour depends on the real application
+  and browser working together, such as route navigation, browser history, or
+  server rendering. Use browser integration tests for isolated UI behaviour
+  that does not require those boundaries. See [End-to-end testing](docs/e2e-testing.md).
+
 ## Browser tests
 
 - The browser project loads `test/browser/setup.ts` for shared CSS and
