@@ -123,6 +123,12 @@ declare module "@tanstack/react-router" {
   }
 }
 
+// oxlint-disable-next-line project/no-direct-runtime-env
+if (import.meta.env.DEV) {
+  const { enableMsw } = await import("#test/common/msw");
+  await enableMsw();
+}
+
 export const Route = createRootRouteWithContext<MyRouterContext>()({
   beforeLoad: async () => ({ account: await getCurrentAccount() }),
   loader: () =>

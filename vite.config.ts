@@ -9,6 +9,7 @@ import eslintPluginQuery from "@tanstack/eslint-plugin-query";
 import eslintPluginRouter from "@tanstack/eslint-plugin-router";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
+import { msw } from "msw/vite";
 import svgr from "vite-plugin-svgr";
 import { defineConfig, lazyPlugins } from "vite-plus";
 import { playwright } from "vite-plus/test/browser-playwright";
@@ -172,6 +173,7 @@ const config = defineConfig({
   },
   plugins: lazyPlugins(() => [
     devtools({ consolePiping: { enabled: !process.env.E2E } }),
+    msw(),
     ...materialSymbols({
       knownSymbolsModule: fileURLToPath(new URL("./vite/known-symbols.ts", import.meta.url)),
     }),
@@ -192,6 +194,7 @@ const config = defineConfig({
         test: {
           name: "node",
           include: ["**/*.node.test.ts"],
+          setupFiles: ["./test/node/setup.ts"],
         },
       },
       {

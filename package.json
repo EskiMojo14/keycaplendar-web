@@ -91,6 +91,7 @@
     "firebase-admin": "^14.5.1",
     "lightningcss": "^1.33.0",
     "modern-web-guidance": "^1.0.3",
+    "msw": "^3.0.8",
     "pg": "^8.23.1",
     "playwright": "1.65.2",
     "postcss": "^8.5.34",
