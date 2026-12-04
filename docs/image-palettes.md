@@ -137,6 +137,10 @@ ancestor must provide the appropriate `color-scheme`. The generated roles are
 display colours, not a guarantee of a physical colour match. Do not rely on
 colour alone to convey meaning.
 
+Open **Foundations / Extended Colour / Colour Tokens** in Storybook to choose
+a source colour and compare the four roles with the theme and contrast
+toolbars. The displayed values include both light and dark colours.
+
 ## Storybook demo
 
 Open **Foundations / Image Palette / Uploadable Image** to upload a local image
