@@ -181,8 +181,8 @@ function PresetColorPalette({ selectedHex, onSelect, resetAction }: PresetColorP
             />
           );
         })}
-        {resetAction && <div {...pickerBem({ element: "preset-reset" })}>{resetAction}</div>}
       </div>
+      {resetAction && <div {...pickerBem({ element: "preset-reset" })}>{resetAction}</div>}
     </MenuSheet>
   );
 }

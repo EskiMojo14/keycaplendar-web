@@ -85,7 +85,6 @@
 
   &__preset-reset {
     display: grid;
-    place-items: center;
   }
 
   &__preset-grid {

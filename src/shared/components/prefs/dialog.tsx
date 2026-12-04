@@ -232,15 +232,15 @@ function SeedColorEditor() {
         onPresetSelect={handlePresetSelect}
         onValueChange={previewAndSave}
         resetAction={
-          <IconButton
+          <Button
             color="outlined"
-            aria-label={copy.restorePalette}
-            tooltip={copy.restorePalette}
             icon={<MdSymbol>restore</MdSymbol>}
             size="small"
             disabled={isDefault}
             onClick={restoreDefault}
-          />
+          >
+            {copy.restorePalette}
+          </Button>
         }
       />
     </div>

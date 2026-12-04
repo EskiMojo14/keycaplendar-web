@@ -3,7 +3,7 @@ import { expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 import { WebHaptics } from "web-haptics";
 
-import { IconButton } from "#/shared/components/buttons/icon-button";
+import { Button } from "#/shared/components/buttons/button";
 import { SoundContext, DensityContext } from "#/shared/components/prefs/context";
 import { MdSymbol } from "#/shared/components/symbol";
 
@@ -211,15 +211,9 @@ test("the reset action is inside the palette and does not dismiss it", async () 
       value="#009bcd"
       onValueChange={onValueChange}
       resetAction={
-        <IconButton
-          color="outlined"
-          shape="square"
-          size="small"
-          aria-label="Use default palette"
-          tooltip="Use default palette"
-          icon={<MdSymbol>restore</MdSymbol>}
-          onClick={reset}
-        />
+        <Button color="outlined" size="small" icon={<MdSymbol>restore</MdSymbol>} onClick={reset}>
+          Use default palette
+        </Button>
       }
     />,
   );
@@ -233,7 +227,7 @@ test("the reset action is inside the palette and does not dismiss it", async () 
     await userEvent.tab();
   }
   await expect.element(resetButton).toHaveFocus();
-  await expect.element(page.getByRole("tooltip")).toHaveTextContent("Use default palette");
+  await expect.element(page.getByText("Use default palette")).toBeVisible();
   await userEvent.keyboard("{Enter}");
 
   expect(reset).toHaveBeenCalledOnce();

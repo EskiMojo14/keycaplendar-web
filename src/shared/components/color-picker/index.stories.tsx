@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
 
+import { Button } from "#/shared/components/buttons/button";
+import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
 import { ColorPicker } from "./index";
@@ -71,6 +73,42 @@ export const BeigePreset = PresetPalette.extend({
       "true",
     );
     await expect(canvas.getByRole("textbox", { name: "Hex colour" })).toHaveValue("#D6C3A3");
+  },
+});
+const resetPalette = fn();
+export const ResetAction = PresetPalette.extend({
+  args: {
+    resetAction: (
+      <Button
+        color="outlined"
+        size="small"
+        icon={<MdSymbol>restore</MdSymbol>}
+        onClick={resetPalette}
+      >
+        Use default palette
+      </Button>
+    ),
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Preset colours" }));
+    const reset = canvas.getByRole("button", { name: "Use default palette" });
+    await waitFor(() => expect(reset).toBeVisible());
+    await userEvent.click(reset);
+    await expect(resetPalette).toHaveBeenCalledOnce();
+    await expect(canvas.getByRole("group", { name: "Preset colours" })).toBeVisible();
+  },
+});
+export const DisabledResetAction = PresetPalette.extend({
+  args: {
+    resetAction: (
+      <Button color="outlined" size="small" icon={<MdSymbol>restore</MdSymbol>} disabled>
+        Use default palette
+      </Button>
+    ),
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Preset colours" }));
+    await expect(canvas.getByRole("button", { name: "Use default palette" })).toBeDisabled();
   },
 });
 export const Neutral = Default.extend({ args: { value: "#808080" } });

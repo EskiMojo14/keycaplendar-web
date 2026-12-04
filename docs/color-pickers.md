@@ -22,7 +22,7 @@ import { ColorPicker } from "#/shared/components/color-picker";
   fieldset props apply to the whole group. `name` submits one canonical lowercase
   `#rrggbb` value through the native colour input, independently of display text.
   `form` associates all validating/submitted inputs with an external form.
-  `resetAction` places an optional reset control in the final cell of the
+  `resetAction` places an optional reset control in a full-width row below the
   preset grid. `selectedPreset` can be `null` when the displayed color is only
   a fallback and no preset is selected; when omitted, it follows `value`.
   `onPresetSelect` reports every preset activation, including one that matches
@@ -45,7 +45,8 @@ import { ColorPicker } from "#/shared/components/color-picker";
   use chroma-preserving extended color-container and on-color-container tokens; the selected
   button morphs to Clover4Leaf and uses the matching color and on-color tokens
   while exposing its pressed state. Each button shows a colorize icon.
-  The reset action follows the presets in the five-column grid. The palette stays open
+  An optional reset action fills a row below the five-column preset grid.
+  The palette stays open
   while trying different colors; Escape dismisses an open tooltip first, then
   the palette. The palette uses `medium` density to keep its swatches and reset
   action consistently sized; the trigger and fields still inherit density. Grid
