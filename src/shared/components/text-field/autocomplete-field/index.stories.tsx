@@ -185,20 +185,7 @@ function ProfileFilterDemo() {
       style={{ inlineSize: "min(280px, calc(100vw - 16px))", padding: 12 }}
       // MenuSheet calls this render prop; it is not a nested React component.
       // oxlint-disable-next-line react/no-unstable-nested-components
-      trigger={(props) => (
-        <FilterChip
-          {...props}
-          trailingIcon={
-            props["aria-expanded"] ? (
-              <MdSymbol>arrow_drop_up</MdSymbol>
-            ) : (
-              <MdSymbol>arrow_drop_down</MdSymbol>
-            )
-          }
-        >
-          Profile: {summary}
-        </FilterChip>
-      )}
+      trigger={(props) => <FilterChip {...props}>Profile: {summary}</FilterChip>}
     >
       <AutocompleteField
         label="Profiles"

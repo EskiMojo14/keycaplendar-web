@@ -44,17 +44,7 @@ type FilterMenuDemoProps = Pick<FilterChipProps, "children" | "disabled">;
 function FilterMenuDemo({ children, disabled }: FilterMenuDemoProps) {
   const [maximumPrice, setMaximumPrice] = useState("Any price");
   const renderTrigger = (props: MenuTriggerProps) => (
-    <FilterChip
-      {...props}
-      disabled={disabled}
-      trailingIcon={
-        props["aria-expanded"] ? (
-          <MdSymbol>arrow_drop_up</MdSymbol>
-        ) : (
-          <MdSymbol>arrow_drop_down</MdSymbol>
-        )
-      }
-    >
+    <FilterChip {...props} disabled={disabled}>
       {children}
       {maximumPrice !== "Any price" && `: ${maximumPrice}`}
     </FilterChip>
@@ -93,7 +83,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "MD3 filter chips narrow a collection or open filtering options. Selection is controlled; its checkmark replaces the leading icon. Use a decorative trailingIcon for a menu indicator, or onRemove with removeLabel for a separate remove action, not both. Link versions derive selection from aria-current rather than exposing selected.",
+          "MD3 filter chips narrow a collection or open filtering options. Selection is controlled; its checkmark replaces the leading icon. aria-expanded adds a decorative dropdown indicator unless a trailingIcon is supplied. Use onRemove with removeLabel for a separate remove action. Link versions derive selection from aria-current rather than exposing selected.",
       },
     },
   },
@@ -116,6 +106,23 @@ export const Elevated = meta.story({
       <FilterChip elevated disabled={disabled} selected>
         Open now
       </FilterChip>
+    </div>
+  ),
+});
+
+export const DropdownIndicators = meta.story({
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <div className="chip-story-set">
+      <FilterChip aria-expanded={false}>Closed</FilterChip>
+      <FilterChip aria-expanded>Open</FilterChip>
+      <FilterChip>No menu</FilterChip>
+      <FilterChip aria-expanded={false} trailingIcon={<MdSymbol>tune</MdSymbol>}>
+        Custom indicator
+      </FilterChip>
+      <ExternalLinkFilterChip href="#filters" aria-expanded="false">
+        Link
+      </ExternalLinkFilterChip>
     </div>
   ),
 });

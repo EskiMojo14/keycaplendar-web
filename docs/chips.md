@@ -90,9 +90,14 @@ You must provide a fallback focus target when removing the final chip, and
 handle focus for removals initiated outside these controls. Canceling the
 primary action's `onKeyDown` event also cancels chip shortcuts.
 
-Use `trailingIcon` on a filter for a menu indicator, with native
-`popoverTarget` or your menu's trigger props. The indicator is decorative and
-activates the same primary action, rather than creating another button.
+Pass `aria-expanded` to a filter chip for a decorative dropdown indicator:
+it points down when collapsed and up when expanded. This also applies to filter
+links. The indicator rotates smoothly between states unless reduced motion is
+preferred. An explicit `trailingIcon` overrides the automatic indicator. With
+native `popoverTarget` or your menu's trigger props, keep `aria-expanded` in
+sync with the open state. The indicator activates the same primary action,
+rather than creating another button. A removable filter with `aria-expanded`
+shows both the indicator and its separate remove action.
 The [Menu story](../src/shared/components/chip/filter.stories.tsx) composes
 [Menu](menus.md) with a filter-chip trigger, applies maximum-price commands,
 and announces the resulting filter. The trigger omits `selected` because it

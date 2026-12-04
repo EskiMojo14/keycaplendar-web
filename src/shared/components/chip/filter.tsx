@@ -28,10 +28,27 @@ type FilterChipAppearance = FilterChipAdornment & {
 type FilterChipOptions = NativeChipButtonProps & FilterChipAppearance & { selected?: boolean };
 export type FilterChipProps = FilterChipOptions & TooltipProps;
 
-function FilterChipBase({ icon, selected, ...props }: FilterChipOptions) {
+function DropdownIndicator() {
+  return (
+    <span {...chipBem({ element: "dropdown-indicator" })}>
+      <MdSymbol>arrow_drop_down</MdSymbol>
+    </span>
+  );
+}
+
+function FilterChipBase({ icon, selected, trailingIcon, ...props }: FilterChipOptions) {
   const leadingIcon =
     icon && !selected ? icon : <MdSymbol {...chipBem({ element: "checkmark" })}>check</MdSymbol>;
-  return <ChipButton {...props} variant="filter" selected={selected} icon={leadingIcon} />;
+  const endIcon = trailingIcon ?? (props["aria-expanded"] !== undefined && <DropdownIndicator />);
+  return (
+    <ChipButton
+      {...props}
+      variant="filter"
+      selected={selected}
+      icon={leadingIcon}
+      trailingIcon={endIcon}
+    />
+  );
 }
 
 export const FilterChip = withTooltip(FilterChipBase);
@@ -39,11 +56,20 @@ export const FilterChip = withTooltip(FilterChipBase);
 type ExternalLinkFilterChipOptions = NativeChipLinkProps & FilterChipAppearance;
 export type ExternalLinkFilterChipProps = ExternalLinkFilterChipOptions & TooltipProps;
 
-function FilterChipLink({ icon, ...props }: ExternalLinkFilterChipOptions) {
+function FilterChipLink({ icon, trailingIcon, ...props }: ExternalLinkFilterChipOptions) {
   const selected = props["aria-current"] === "page";
   const leadingIcon =
     icon && !selected ? icon : <MdSymbol {...chipBem({ element: "checkmark" })}>check</MdSymbol>;
-  return <ChipLink {...props} variant="filter" selected={selected} icon={leadingIcon} />;
+  const endIcon = trailingIcon ?? (props["aria-expanded"] !== undefined && <DropdownIndicator />);
+  return (
+    <ChipLink
+      {...props}
+      variant="filter"
+      selected={selected}
+      icon={leadingIcon}
+      trailingIcon={endIcon}
+    />
+  );
 }
 
 function playNavigationFeedback(
