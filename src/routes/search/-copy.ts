@@ -1,4 +1,5 @@
 export const searchLabel = "Search keysets";
+export const sortLabel = "Sort";
 
 export const metadata = {
   title: "Search Keycap Sets",

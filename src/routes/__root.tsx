@@ -316,6 +316,8 @@ function RouteAppBar({ appBar, account, accountLoading }: RouteAppBarProps) {
             <IconButton
               color="standard"
               aria-label={copy.account.label}
+              tooltip={copy.account.label}
+              tooltipOpts={{ placement: "bottom" }}
               icon={<MdSymbol>account_circle</MdSymbol>}
               loading
             />
@@ -380,6 +382,8 @@ function AccountAction({ account }: { account: Account | null }) {
         to="/sign-in"
         color="standard"
         aria-label={copy.account.label}
+        tooltip={copy.account.label}
+        tooltipOpts={{ placement: "bottom" }}
         icon={<MdSymbol>account_circle</MdSymbol>}
       />
     );
@@ -396,6 +400,8 @@ function AccountAction({ account }: { account: Account | null }) {
             {...props}
             color="standard"
             aria-label={copy.account.label}
+            tooltip={copy.account.label}
+            tooltipOpts={{ placement: "bottom" }}
             icon={
               <Avatar
                 name={account.name}

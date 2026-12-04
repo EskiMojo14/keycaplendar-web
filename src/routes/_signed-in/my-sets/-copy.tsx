@@ -1,6 +1,7 @@
 import type { Tab } from "#/routes/_signed-in/my-sets/-constants.ts";
 
 export const title = "My Sets";
+export const sortLabel = "Sort";
 
 export const metadata = {
   favorites: {

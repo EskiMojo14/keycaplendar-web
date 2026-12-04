@@ -499,6 +499,38 @@ test("route app bar navigation and actions are interactive and change with the r
   await expect.element(action).not.toBeInTheDocument();
 });
 
+test("set routes show a placeholder sort action with app bar tooltips", async () => {
+  const router = createNavigationRouter();
+  router.update({ ...router.options, InnerWrap: RootLayout, defaultViewTransition: false });
+  const signedIn = router.routesById["/_signed-in"];
+  const beforeLoad = signedIn.options.beforeLoad;
+  signedIn.options.beforeLoad = async () => {};
+  onTestFinished(() => {
+    signedIn.options.beforeLoad = beforeLoad;
+  });
+  await page.render(<RouterProvider router={router} />);
+  const sort = page.getByRole("banner").getByRole("button", { name: "Sort", exact: true });
+  await expect.element(sort).toBeVisible();
+  await sort.click();
+  await expect.element(page.getByRole("menu")).not.toBeInTheDocument();
+
+  await userEvent.tab();
+  await expect.element(page.getByRole("button", { name: "Preferences" })).toHaveFocus();
+  await expect.element(page.getByRole("tooltip", { name: "Preferences" })).toBeVisible();
+  await userEvent.tab();
+  await expect.element(page.getByRole("link", { name: "Account" })).toHaveFocus();
+  await expect.element(page.getByRole("tooltip", { name: "Account" })).toBeVisible();
+
+  await router.navigate({ to: "/my-sets/$tab", params: { tab: "favorites" } });
+  await expect.element(sort).toBeVisible();
+  await sort.click();
+  await expect.element(page.getByRole("tooltip", { name: "Sort" })).toBeVisible();
+  await expect.element(page.getByRole("menu")).not.toBeInTheDocument();
+
+  await router.navigate({ to: "/statistics/$tab", params: { tab: "summary" } });
+  await expect.element(sort).not.toBeInTheDocument();
+});
+
 test("the search route shows an editable search bar in place of its app bar title", async () => {
   const router = createNavigationRouter();
   router.update({ ...router.options, InnerWrap: RootLayout, defaultViewTransition: false });
@@ -516,6 +548,8 @@ test("the search route shows an editable search bar in place of its app bar titl
   await expect.element(search).toHaveValue("Peach");
   await userEvent.tab();
   await expect.element(page.getByRole("button", { name: "Clear search" })).toHaveFocus();
+  await userEvent.tab();
+  await expect.element(page.getByRole("button", { name: "Sort", exact: true })).toHaveFocus();
   await userEvent.tab();
   await expect.element(page.getByRole("button", { name: "Preferences" })).toHaveFocus();
 

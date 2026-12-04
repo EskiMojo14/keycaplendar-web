@@ -1,6 +1,7 @@
 import type { Tab } from "./-constants";
 
 export const title = "KeycapLendar";
+export const sortLabel = "Sort";
 
 export const metadata = {
   calendar: {

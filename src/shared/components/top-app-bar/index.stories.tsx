@@ -1,6 +1,7 @@
 import { expect, fn } from "storybook/test";
 
 import { IconButton } from "#/shared/components/buttons/icon-button";
+import { PreferencesAction } from "#/shared/components/prefs/dialog";
 import { SearchBar } from "#/shared/components/search-bar";
 import { MdSymbol } from "#/shared/components/symbol";
 import { Tab, TabList, TabPanel, Tabs } from "#/shared/components/tabs";
@@ -91,12 +92,17 @@ export const WithSearch = meta.story({
     actions: (
       <>
         <IconButton
-          aria-label="Preferences"
+          aria-label="Sort"
+          tooltip="Sort"
+          tooltipOpts={{ placement: "bottom" }}
           color="standard"
-          icon={<MdSymbol>settings</MdSymbol>}
+          icon={<MdSymbol>sort</MdSymbol>}
         />
+        <PreferencesAction />
         <IconButton
           aria-label="Account"
+          tooltip="Account"
+          tooltipOpts={{ placement: "bottom" }}
           color="standard"
           icon={<MdSymbol>account_circle</MdSymbol>}
         />

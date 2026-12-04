@@ -1,6 +1,7 @@
 import { materialShape } from "@kyralabs/m3e-shapes";
 import { createFileRoute } from "@tanstack/react-router";
 
+import { IconButton } from "#/shared/components/buttons/icon-button";
 import { EmptyState } from "#/shared/components/empty-state";
 import { SearchBar } from "#/shared/components/search-bar";
 import { MdSymbol } from "#/shared/components/symbol";
@@ -13,6 +14,16 @@ export const Route = createFileRoute("/search/")({
   staticData: {
     appBar: {
       search: <SearchBar label={copy.searchLabel} />,
+      actions: (
+        <IconButton
+          type="button"
+          aria-label={copy.sortLabel}
+          tooltip={copy.sortLabel}
+          tooltipOpts={{ placement: "bottom" }}
+          color="standard"
+          icon={<MdSymbol>sort</MdSymbol>}
+        />
+      ),
     },
   },
   component: SearchPage,

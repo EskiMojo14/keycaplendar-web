@@ -2,6 +2,7 @@ import { materialShape } from "@kyralabs/m3e-shapes";
 import { createFileRoute } from "@tanstack/react-router";
 import * as v from "valibot";
 
+import { IconButton } from "#/shared/components/buttons/icon-button";
 import { EmptyState } from "#/shared/components/empty-state";
 import { MdSymbol } from "#/shared/components/symbol/index.tsx";
 import { InternalLinkTab, TabNav, TabPanels } from "#/shared/components/tabs/index.tsx";
@@ -39,6 +40,16 @@ export const Route = createFileRoute("/(explore)/{-$tab}")({
           <img src="/logo.svg" alt="" width={40} height={45} />
           <span>{copy.title}</span>
         </span>
+      ),
+      actions: (
+        <IconButton
+          type="button"
+          aria-label={copy.sortLabel}
+          tooltip={copy.sortLabel}
+          tooltipOpts={{ placement: "bottom" }}
+          color="standard"
+          icon={<MdSymbol>sort</MdSymbol>}
+        />
       ),
       tabs: <ExploreTabs />,
     },
