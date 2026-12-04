@@ -5,12 +5,17 @@ view. It follows the supplied centered Material layouts while using our theme
 and typography tokens. It has no background of its own.
 
 ```tsx
+import { materialShape } from "@kyralabs/m3e-shapes";
+
 import { Button } from "#/shared/components/buttons/button";
 import { EmptyState } from "#/shared/components/empty-state";
 import { MdSymbol } from "#/shared/components/symbol";
 
+const backdrop = materialShape("Puffy");
+
 <EmptyState
   icon={<MdSymbol>redeem</MdSymbol>}
+  backdrop={backdrop}
   title="Wishlist is empty"
   supporting="Add items to keep track of your favourites."
   action={
@@ -34,8 +39,11 @@ For larger illustrations, set `--empty-state-icon-size` to a unitless pixel size
 (for example, `176`). The slot and Material Symbols scale together, while images
 and SVGs fit the slot. The root not-found page uses this for its 404 artwork.
 
-Pass a Material polygon as `backdrop` to place a decorative shape behind the
-icon. It is twice the icon size, with a 12px gap before the title. `backdropColor`
+Always give a symbol a backdrop shape. Pass a Material polygon as `backdrop`
+to place the decorative shape behind it. Do not use a backdrop for a custom
+illustration, such as the 404 artwork or `empty.svg`.
+
+The backdrop is twice the icon size, with a 12px gap before the title. `backdropColor`
 defaults to `secondary-container` and accepts primary, secondary, or tertiary
 colors, including their `-container`, `-fixed`, and `-fixed-dim` variants. The
 `error` and `error-container` colors are also available. The icon uses the
