@@ -7,9 +7,8 @@ import {
   schemeLightnessValue,
 } from "#/shared/lib/palette/foreground-lightness";
 import { seedToMaterialPalette } from "#/shared/lib/palette/image-palette";
-import { createTest, expect } from "#e2e/fixtures";
+import { expect, test } from "#e2e/fixtures";
 
-const test = createTest({});
 const hex = "f44336";
 
 test("serves scoped extended colours at each contrast for canonical hex values", async ({

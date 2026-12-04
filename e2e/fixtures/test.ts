@@ -1,6 +1,18 @@
 import type { Page, PlaywrightTestArgs, TestFixture } from "@playwright/test";
 import { test as playwrightTest } from "@playwright/test";
 
+interface GlobalFixtures {
+  testStack: AsyncDisposableStack;
+}
+
+export const test = playwrightTest.extend<GlobalFixtures>({
+  // oxlint-disable-next-line no-empty-pattern
+  testStack: async ({}, provide) => {
+    await using stack = new AsyncDisposableStack();
+    await provide(stack);
+  },
+});
+
 type PageModelConstructor<Model> = new (page: Page) => Model;
 type PageModelMap<Instances extends object> = {
   [K in keyof Instances]: PageModelConstructor<Instances[K]>;
@@ -20,7 +32,7 @@ export function createTest<Instances extends object>(pageModels: PageModelMap<In
 
   // Object.fromEntries erases the mapped fixture names and instance types.
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-  return playwrightTest.extend<Instances>(fixtures as never);
+  return test.extend<Instances>(fixtures as never);
 }
 
 export { expect } from "@playwright/test";

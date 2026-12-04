@@ -35,6 +35,13 @@ publishable key; the latter uses the service role and bypasses RLS. Both use
 the verified local instance, without session persistence or automatic token
 refresh. Tests remain responsible for cleaning up records they create.
 
+Use `testStack` to register test-specific cleanup with `defer`, `adopt`, or
+`use`. It disposes resources after the test in reverse registration order,
+including when the test fails. For uniquely named test data, register cleanup
+before operations that may partially create it; never register deletion of
+pre-existing data. Order dependent cleanup so child records are removed before
+their parents. Cleanup errors fail the test.
+
 The Playwright configuration starts the app on `127.0.0.1:3001`, configured
 with the local Supabase URL, publishable key, and service role key as
 `SUPABASE_SECRET_KEY`, so it does not depend on `.env.local`. Stop any existing app on that
@@ -51,7 +58,7 @@ the callback and session exchange without contacting GitHub. It reads and
 deletes only its disposable user's Mailpit message; GitHub's authorization
 screen and provider integration are not tested.
 
-Extend a `createTest` instance with `authenticationFixtures` for tests that
+Extend `test` or a `createTest` instance with `authenticationFixtures` for tests that
 need a signed-in user. It automatically sets up a new session for each test.
 Use `testUserFixtures` when a test needs a disposable user but must start
 signed out. Keep using the original `createTest` instance for other signed-out
@@ -80,7 +87,8 @@ Match the route file's stem in both sidecars: `{-$tab}.tsx` has
 `{-$tab}.e2e.test.ts` and `{-$tab}.e2e.model.ts`.
 Put the route's page object in its matching `*.e2e.model.ts` file. Extend
 `PageObjectModel` from `e2e/fixtures/base.ts` to share navigation and title
-assertions. Register page objects as named fixtures with `createTest` from
+assertions. Import `test` from `#e2e/fixtures` when no page models are needed.
+Register page objects as named fixtures with `createTest` from
 `e2e/fixtures/test.ts`:
 
 ```ts

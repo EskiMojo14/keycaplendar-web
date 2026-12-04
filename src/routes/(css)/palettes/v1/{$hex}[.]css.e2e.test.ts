@@ -1,7 +1,6 @@
 import { seedToMaterialPalettes } from "#/shared/lib/palette/image-palette";
-import { createTest, expect } from "#e2e/fixtures";
+import { expect, test } from "#e2e/fixtures";
 
-const test = createTest({});
 const hex = "7a3fd1";
 const palettes = seedToMaterialPalettes(`#${hex}`);
 

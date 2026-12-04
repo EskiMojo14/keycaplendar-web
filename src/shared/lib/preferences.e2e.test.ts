@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 
-import { authenticationFixtures, createTest, expect, supabaseFixtures } from "#e2e/fixtures";
+import { authenticationFixtures, expect, supabaseFixtures, test } from "#e2e/fixtures";
 
 import type * as PreferencesModule from "./preferences";
 
@@ -41,7 +41,6 @@ async function openPreferences(page: Page) {
   }).toPass();
 }
 
-const test = createTest({});
 const signedInTest = test.extend(authenticationFixtures).extend(supabaseFixtures);
 
 test("guests use validated cookies and defaults for each preference", async ({ page, context }) => {
