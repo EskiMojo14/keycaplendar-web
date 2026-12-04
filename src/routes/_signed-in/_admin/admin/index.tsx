@@ -1,3 +1,4 @@
+import { materialShape } from "@kyralabs/m3e-shapes";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { EmptyState } from "#/shared/components/empty-state";
@@ -12,7 +13,15 @@ export const Route = createFileRoute("/_signed-in/_admin/admin/")({
   component: AdminPage,
 });
 
+const adminBackdrop = materialShape("Clover4Leaf");
+
 // oxlint-disable-next-line react/only-export-components
 function AdminPage() {
-  return <EmptyState icon={<MdSymbol>admin_panel_settings</MdSymbol>} title={copy.comingSoon} />;
+  return (
+    <EmptyState
+      backdrop={adminBackdrop}
+      icon={<MdSymbol>admin_panel_settings</MdSymbol>}
+      title={copy.comingSoon}
+    />
+  );
 }

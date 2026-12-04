@@ -1,3 +1,4 @@
+import { materialShape } from "@kyralabs/m3e-shapes";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { EmptyState } from "#/shared/components/empty-state";
@@ -12,7 +13,15 @@ export const Route = createFileRoute("/search/")({
   component: SearchPage,
 });
 
+const searchBackdrop = materialShape("Cookie4Sided");
+
 // oxlint-disable-next-line react/only-export-components
 function SearchPage() {
-  return <EmptyState icon={<MdSymbol>search</MdSymbol>} title={copy.comingSoon} />;
+  return (
+    <EmptyState
+      backdrop={searchBackdrop}
+      icon={<MdSymbol>search</MdSymbol>}
+      title={copy.comingSoon}
+    />
+  );
 }

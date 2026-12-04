@@ -1,3 +1,4 @@
+import { materialShape } from "@kyralabs/m3e-shapes";
 import { radEventListeners } from "rad-event-listeners";
 import { useEffect, useId, useMemo, useRef } from "react";
 import BEMHelper from "react-bem-helper";
@@ -21,6 +22,7 @@ import type { MarkdownCommand } from "./formatting";
 import { MarkdownToolbar } from "./toolbar";
 
 const editorBem = BEMHelper("markdown-editor");
+const emptyPreviewBackdrop = materialShape("Puffy");
 
 interface EditorFeedback {
   kind: "formatting" | "validation";
@@ -291,6 +293,7 @@ export function MarkdownEditor({
             ) : (
               <div {...editorBem({ element: "preview" })}>
                 <EmptyState
+                  backdrop={emptyPreviewBackdrop}
                   icon={<MdSymbol>edit_note</MdSymbol>}
                   title={copy.emptyPreviewTitle}
                   supporting={copy.emptyPreviewSupporting}
