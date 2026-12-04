@@ -105,6 +105,22 @@ so public reads of designer records do not reveal Auth user IDs.
 caller's linked designer username. It accepts no user ID and cannot look up
 another account's mapping.
 
+## Keyset update times
+
+`keysets.updated_at`, also exposed through `keysets_with_status`, records the
+latest change to a set or its designer assignments, listings, and colour
+assignments. Moving a relationship updates both sets. No-op edits do not count.
+Changes to shared catalogue records, including cascaded renames or removals,
+and personal saved-set activity do not update affected sets. A date-derived
+status changing as time passes does not count as an edit either.
+
+Existing sets use `created_at` as their baseline because their historical edit
+times are unavailable. New sets start with the current time. These timestamps
+are not an edit history and should not be interpreted as one. Database triggers
+maintain them transactionally; the direct-edit trigger compares stored inputs
+rather than generated date columns, so its comparison must include any new
+editable keyset columns.
+
 ## Keyset status
 
 Keyset statuses use the `public.keyset_status` enum. The status view uses
