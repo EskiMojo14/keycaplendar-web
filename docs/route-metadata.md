@@ -29,7 +29,7 @@ Sign-in and all My Sets tabs set `noIndex: true`. The pathless signed-in layout
 does not represent a separate page and inherits metadata from its child.
 The authentication callback is a server-only redirect endpoint, not an HTML
 page, so it does not generate a document head. Likewise, palette stylesheets
-under `/palettes/v1/` are server-only CSS responses.
+under `/palettes/v1/` and `/extended-colors/v1/` are server-only CSS responses.
 
 Canonical links, Open Graph page URLs, and the shared 512px PNG social image
 resolve against `https://keycaplendar.eskimojo.dev`, independent of the request

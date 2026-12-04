@@ -137,6 +137,31 @@ ancestor must provide the appropriate `color-scheme`. The generated roles are
 display colours, not a guarantee of a physical colour match. Do not rely on
 colour alone to convey meaning.
 
+For server-rendered content, link `/extended-colors/v1/<hex>.css` using the
+lowercase hex without `#`, and add `data-extended-color="<hex>"` to the element
+using the colours:
+
+```tsx
+<link rel="stylesheet" href="/extended-colors/v1/ff0000.css" />
+<span data-extended-color="ff0000">Red</span>
+```
+
+```css
+[data-extended-color] {
+  background: var(--md-extended-color-color-container);
+  color: var(--md-extended-color-on-color-container);
+}
+```
+
+The stylesheet supplies `--md-extended-color-color`, `--md-extended-color-on-color`,
+`--md-extended-color-color-container`, and `--md-extended-color-on-color-container`.
+It also supplies each role's lightness flags and alias for foreground grade.
+Like palette stylesheets, it follows the inherited `color-scheme` and the
+project's contrast selectors, rejects non-canonical hex values, and is cached
+immutably for one year. Increment its `v1` URL when its generated output
+changes. Link each needed colour stylesheet once; different colours can be used
+on the same page without changing the global theme.
+
 Open **Foundations / Extended Colour / Colour Tokens** in Storybook to choose
 a source colour and compare the four roles with the theme and contrast
 toolbars. The displayed values include both light and dark colours.

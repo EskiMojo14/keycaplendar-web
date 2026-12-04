@@ -15,7 +15,8 @@ import { Route as exploreChar123TabChar125RouteImport } from './routes/(explore)
 import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
 import { Route as StatisticsTabRouteImport } from './routes/statistics/$tab'
 import { Route as SignedInMySetsTabRouteImport } from './routes/_signed-in/my-sets/$tab'
-import { Route as PalettesV1Char123hexChar125DotcssRouteImport } from './routes/palettes/v1/{$hex}[.]css'
+import { Route as cssExtendedColorsV1Char123hexChar125DotcssRouteImport } from './routes/(css)/extended-colors/v1/{$hex}[.]css'
+import { Route as cssPalettesV1Char123hexChar125DotcssRouteImport } from './routes/(css)/palettes/v1/{$hex}[.]css'
 
 const SignedInRouteRoute = SignedInRouteRouteImport.update({
   id: '/_signed-in',
@@ -47,9 +48,15 @@ const SignedInMySetsTabRoute = SignedInMySetsTabRouteImport.update({
   path: '/my-sets/$tab',
   getParentRoute: () => SignedInRouteRoute,
 } as any)
-const PalettesV1Char123hexChar125DotcssRoute =
-  PalettesV1Char123hexChar125DotcssRouteImport.update({
-    id: '/palettes/v1/{$hex}.css',
+const cssExtendedColorsV1Char123hexChar125DotcssRoute =
+  cssExtendedColorsV1Char123hexChar125DotcssRouteImport.update({
+    id: '/(css)/extended-colors/v1/{$hex}.css',
+    path: '/extended-colors/v1/{$hex}.css',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const cssPalettesV1Char123hexChar125DotcssRoute =
+  cssPalettesV1Char123hexChar125DotcssRouteImport.update({
+    id: '/(css)/palettes/v1/{$hex}.css',
     path: '/palettes/v1/{$hex}.css',
     getParentRoute: () => rootRouteImport,
   } as any)
@@ -61,7 +68,8 @@ export interface FileRoutesByFullPath {
   '/auth/callback': typeof AuthCallbackRoute
   '/statistics/$tab': typeof StatisticsTabRoute
   '/my-sets/$tab': typeof SignedInMySetsTabRoute
-  '/palettes/v1/{$hex}.css': typeof PalettesV1Char123hexChar125DotcssRoute
+  '/extended-colors/v1/{$hex}.css': typeof cssExtendedColorsV1Char123hexChar125DotcssRoute
+  '/palettes/v1/{$hex}.css': typeof cssPalettesV1Char123hexChar125DotcssRoute
 }
 export interface FileRoutesByTo {
   '/': typeof SignedInRouteRouteWithChildren
@@ -70,7 +78,8 @@ export interface FileRoutesByTo {
   '/auth/callback': typeof AuthCallbackRoute
   '/statistics/$tab': typeof StatisticsTabRoute
   '/my-sets/$tab': typeof SignedInMySetsTabRoute
-  '/palettes/v1/{$hex}.css': typeof PalettesV1Char123hexChar125DotcssRoute
+  '/extended-colors/v1/{$hex}.css': typeof cssExtendedColorsV1Char123hexChar125DotcssRoute
+  '/palettes/v1/{$hex}.css': typeof cssPalettesV1Char123hexChar125DotcssRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -80,7 +89,8 @@ export interface FileRoutesById {
   '/auth/callback': typeof AuthCallbackRoute
   '/statistics/$tab': typeof StatisticsTabRoute
   '/_signed-in/my-sets/$tab': typeof SignedInMySetsTabRoute
-  '/palettes/v1/{$hex}.css': typeof PalettesV1Char123hexChar125DotcssRoute
+  '/(css)/extended-colors/v1/{$hex}.css': typeof cssExtendedColorsV1Char123hexChar125DotcssRoute
+  '/(css)/palettes/v1/{$hex}.css': typeof cssPalettesV1Char123hexChar125DotcssRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -91,6 +101,7 @@ export interface FileRouteTypes {
     | '/auth/callback'
     | '/statistics/$tab'
     | '/my-sets/$tab'
+    | '/extended-colors/v1/{$hex}.css'
     | '/palettes/v1/{$hex}.css'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -100,6 +111,7 @@ export interface FileRouteTypes {
     | '/auth/callback'
     | '/statistics/$tab'
     | '/my-sets/$tab'
+    | '/extended-colors/v1/{$hex}.css'
     | '/palettes/v1/{$hex}.css'
   id:
     | '__root__'
@@ -109,7 +121,8 @@ export interface FileRouteTypes {
     | '/auth/callback'
     | '/statistics/$tab'
     | '/_signed-in/my-sets/$tab'
-    | '/palettes/v1/{$hex}.css'
+    | '/(css)/extended-colors/v1/{$hex}.css'
+    | '/(css)/palettes/v1/{$hex}.css'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -118,7 +131,8 @@ export interface RootRouteChildren {
   exploreChar123TabChar125Route: typeof exploreChar123TabChar125Route
   AuthCallbackRoute: typeof AuthCallbackRoute
   StatisticsTabRoute: typeof StatisticsTabRoute
-  PalettesV1Char123hexChar125DotcssRoute: typeof PalettesV1Char123hexChar125DotcssRoute
+  cssExtendedColorsV1Char123hexChar125DotcssRoute: typeof cssExtendedColorsV1Char123hexChar125DotcssRoute
+  cssPalettesV1Char123hexChar125DotcssRoute: typeof cssPalettesV1Char123hexChar125DotcssRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -165,11 +179,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignedInMySetsTabRouteImport
       parentRoute: typeof SignedInRouteRoute
     }
-    '/palettes/v1/{$hex}.css': {
-      id: '/palettes/v1/{$hex}.css'
+    '/(css)/extended-colors/v1/{$hex}.css': {
+      id: '/(css)/extended-colors/v1/{$hex}.css'
+      path: '/extended-colors/v1/{$hex}.css'
+      fullPath: '/extended-colors/v1/{$hex}.css'
+      preLoaderRoute: typeof cssExtendedColorsV1Char123hexChar125DotcssRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/(css)/palettes/v1/{$hex}.css': {
+      id: '/(css)/palettes/v1/{$hex}.css'
       path: '/palettes/v1/{$hex}.css'
       fullPath: '/palettes/v1/{$hex}.css'
-      preLoaderRoute: typeof PalettesV1Char123hexChar125DotcssRouteImport
+      preLoaderRoute: typeof cssPalettesV1Char123hexChar125DotcssRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -193,8 +214,10 @@ const rootRouteChildren: RootRouteChildren = {
   exploreChar123TabChar125Route: exploreChar123TabChar125Route,
   AuthCallbackRoute: AuthCallbackRoute,
   StatisticsTabRoute: StatisticsTabRoute,
-  PalettesV1Char123hexChar125DotcssRoute:
-    PalettesV1Char123hexChar125DotcssRoute,
+  cssExtendedColorsV1Char123hexChar125DotcssRoute:
+    cssExtendedColorsV1Char123hexChar125DotcssRoute,
+  cssPalettesV1Char123hexChar125DotcssRoute:
+    cssPalettesV1Char123hexChar125DotcssRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
