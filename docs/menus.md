@@ -81,7 +81,9 @@ import { MdSymbol } from "#/shared/components/symbol";
 </MenuSheet>;
 ```
 
-`align` selects logical start/end alignment below the trigger. Native CSS anchor
+`align` selects logical start/end alignment below the trigger. `Menu` and
+`MenuSheet` default to `end`; pass `align="start"` to retain the previous
+start-aligned behaviour. Native CSS anchor
 positioning flips the menu at viewport edges; a measured, fixed-position fallback
 keeps it tethered when anchor positioning is unavailable, including on scrolling
 and resizing. The surface meets the trigger edge without a gap.

@@ -78,7 +78,7 @@ export function Menu(props: MenuProps) {
 function CommandMenu({
   trigger,
   children,
-  align = "start",
+  align = "end",
   color = "standard",
   id: idProp,
   className,

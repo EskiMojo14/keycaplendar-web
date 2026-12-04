@@ -51,7 +51,7 @@ export interface MenuSheetProps extends Omit<
 }
 
 export function MenuSheet({
-  align = "start",
+  align = "end",
   children,
   className,
   closeOnEscape = true,

@@ -37,7 +37,6 @@ const meta = preview.meta({
   title: "Components/Menu",
   component: Menu,
   args: {
-    align: "start",
     color: "standard" as const,
   },
   argTypes: {
@@ -83,6 +82,8 @@ export const Default = base.extend({
     await expect(trigger).toHaveFocus();
   },
 });
+
+export const StartAligned = base.extend({ args: { align: "start" } });
 
 export const IconButtonTrigger = meta.story({
   args: {
