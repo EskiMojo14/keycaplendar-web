@@ -7,6 +7,9 @@
   }
 
   &__panel {
+    --menu-container-color: var(--md-sys-color-surface-container-high);
+    --menu-icon-color: var(--md-sys-color-on-surface-variant);
+
     inline-size: var(--popover-anchor-width, 312px);
     min-inline-size: 0;
     max-inline-size: calc(100vw - 16px);
@@ -15,6 +18,23 @@
 
     & .list-item {
       background: transparent;
+    }
+
+    &:not(.search-suggestions__panel--grouped) > .menu__group {
+      padding: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    &--grouped {
+      padding: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+
+      > .menu__group + .menu__group {
+        margin-block-start: 2px;
+      }
     }
   }
 

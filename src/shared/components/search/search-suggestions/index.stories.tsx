@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
 
+import { Avatar } from "#/shared/components/avatar";
+import { Button } from "#/shared/components/buttons/button";
+import { MenuGroup } from "#/shared/components/menu";
 import {
   ExternalLinkNavigationItem,
   NavigationRail,
@@ -8,6 +11,7 @@ import {
 } from "#/shared/components/navigation-rail";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TopAppBar } from "#/shared/components/top-app-bar";
+import { normalizeSearchText } from "#/shared/lib/search-text";
 import preview from "#storybook/preview";
 
 import { SearchSuggestions } from "./index";
@@ -75,6 +79,7 @@ const meta = preview.meta({
   },
   argTypes: {
     suggestions: { control: false },
+    children: { control: false },
     onSelect: { control: false },
     onRemove: { control: false },
   },
@@ -88,6 +93,45 @@ const meta = preview.meta({
 export const Default = meta.story({});
 
 export const Empty = meta.story({ args: { suggestions: [] } });
+
+export const GroupedWithExtraContent = meta.story({
+  args: {
+    suggestions: [
+      { value: "Peach", icon: <MdSymbol>history</MdSymbol> },
+      { value: "Cherry profile", icon: <MdSymbol>search</MdSymbol> },
+    ],
+    children: (query) => {
+      const contacts = ["Alex", "Charlie", "Sam"].filter((name) =>
+        normalizeSearchText(name).includes(normalizeSearchText(query.trim())),
+      );
+      if (!contacts.length) return null;
+      return (
+        <MenuGroup label="Contacts">
+          <div style={{ display: "flex", gap: 8, overflowX: "auto", padding: 8 }}>
+            {contacts.map((name) => (
+              <Button key={name} color="text" size="small" icon={<Avatar name={name} />}>
+                {name}
+              </Button>
+            ))}
+          </div>
+        </MenuGroup>
+      );
+    },
+  },
+  play: async ({ canvas, userEvent }) => {
+    const input = canvas.getByRole("searchbox", { name: "Search keycap sets" });
+    await userEvent.click(input);
+    await waitFor(() =>
+      expect(canvas.getByRole("list", { name: "Search suggestions" })).toBeVisible(),
+    );
+    await expect(canvas.getByRole("group", { name: "Contacts" })).toBeVisible();
+    await userEvent.type(input, "char");
+    await expect(canvas.getByRole("button", { name: "Charlie" })).toBeVisible();
+    await expect(
+      canvas.queryByRole("list", { name: "Search suggestions" }),
+    ).not.toBeInTheDocument();
+  },
+});
 
 export const Interaction = meta.story({
   tags: ["!dev"],

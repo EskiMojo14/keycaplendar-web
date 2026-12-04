@@ -2,6 +2,8 @@ import { useState } from "react";
 import { expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
+import { MenuGroup } from "#/shared/components/menu";
+
 import { SearchSuggestions } from "./index";
 import type { SearchSuggestion } from "./index";
 
@@ -177,6 +179,47 @@ test("filtering follows controlled value changes", async () => {
   await expect
     .element(page.getByRole("button", { name: "Peach", exact: true }))
     .not.toBeInTheDocument();
+});
+
+test("extra content receives the input and remains accessible without matching suggestions", async () => {
+  const rendered = await page.render(
+    <SearchSuggestions
+      label="Search keysets"
+      suggestions={[{ value: "Peach" }]}
+      onSelect={() => {}}
+      onRemove={() => {}}
+    >
+      {(query) =>
+        "Botanical".toLowerCase().includes(query.toLowerCase()) ? (
+          <MenuGroup label="Designers">
+            <a href="#botanical">Botanical designer</a>
+          </MenuGroup>
+        ) : null
+      }
+    </SearchSuggestions>,
+  );
+  const input = page.getByRole("searchbox", { name: "Search keysets" });
+  await input.click();
+  await expect.element(page.getByRole("group", { name: "Search suggestions" })).toBeVisible();
+  await expect.element(page.getByRole("group", { name: "Designers" })).toBeVisible();
+  await input.fill("bot");
+  await expect.element(page.getByRole("link", { name: "Botanical designer" })).toBeVisible();
+  await expect.element(page.getByRole("status")).not.toBeInTheDocument();
+  await userEvent.keyboard("{ArrowDown}");
+  await expect.element(page.getByRole("link", { name: "Botanical designer" })).toHaveFocus();
+  await input.fill("nothing");
+  await expect.element(page.getByRole("status")).toHaveTextContent("No suggestions");
+  await rendered.rerender(
+    <SearchSuggestions
+      label="Search keysets"
+      suggestions={[]}
+      onSelect={() => {}}
+      onRemove={() => {}}
+    >
+      <button type="button">Browse designers</button>
+    </SearchSuggestions>,
+  );
+  await expect.element(page.getByRole("button", { name: "Browse designers" })).toBeVisible();
 });
 
 test("an empty suggestion list is announced and read-only search does not open it", async () => {

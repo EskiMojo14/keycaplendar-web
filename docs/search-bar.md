@@ -66,6 +66,31 @@ Suggestions have unique `value` strings and may include a decorative `icon`.
 Each suggestion has an independent remove action. `onRemove` requests removal;
 the caller updates the suggestions. Focus returns to the input and the panel
 stays open.
+Optional children appear after the suggestions. They can be nodes or a function
+receiving the current input text, allowing callers to filter their own content:
+
+```tsx
+import { MenuGroup } from "#/shared/components/menu";
+import { SearchSuggestions } from "#/shared/components/search/search-suggestions";
+
+<SearchSuggestions
+  label="Search keycap sets"
+  suggestions={recentSearches}
+  onSelect={(suggestion) => search(suggestion.value)}
+  onRemove={(suggestion) => removeSuggestion(suggestion.value)}
+>
+  {(query) => (
+    <MenuGroup label="Designers">
+      <MatchingDesigners query={query} />
+    </MenuGroup>
+  )}
+</SearchSuggestions>;
+```
+
+The built-in suggestions form one `MenuGroup`; children can use `MenuGroup`
+to create further gap-separated groups, or supply other content. Children own
+their presentation and interactions. If there are no matching suggestions and
+the children are absent or return `null`, the empty message is shown.
 The input accepts `SearchBar` props, including controlled values and native form
 attributes; a controlled owner must apply the `onChange` value. An empty list
 announces that there are no suggestions. Disabled and read-only inputs do not
