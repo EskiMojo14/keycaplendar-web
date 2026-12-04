@@ -57,8 +57,14 @@ export const Route = createFileRoute("/search/")({
       ),
     },
   },
-  component: SearchEmptyState,
+  component: SearchPage,
 });
+
+// oxlint-disable-next-line react/only-export-components
+function SearchPage() {
+  const { query } = Route.useSearch();
+  return <SearchEmptyState query={query} />;
+}
 
 // oxlint-disable-next-line react/only-export-components
 function SearchAppBar() {

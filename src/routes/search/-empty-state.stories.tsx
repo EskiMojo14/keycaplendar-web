@@ -43,10 +43,22 @@ const meta = preview.meta({
 
 export const Default = meta.story({});
 
+export const NoResults = meta.story({
+  args: { query: "Peach" },
+});
+
 export const InTabPanel = meta.story({
   render: () => (
     <TabPanels>
       <SearchEmptyState />
+    </TabPanels>
+  ),
+});
+
+export const NoResultsInTabPanel = meta.story({
+  render: () => (
+    <TabPanels>
+      <SearchEmptyState query="Peach" />
     </TabPanels>
   ),
 });

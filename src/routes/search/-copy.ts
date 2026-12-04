@@ -11,3 +11,8 @@ export const emptyState = {
   title: "Find your next favourite keyset",
   supporting: "Enter a keyset name in the search bar above.",
 } as const;
+
+export const noResults = {
+  title: "No keysets found",
+  supporting: "Try a different search.",
+} as const;

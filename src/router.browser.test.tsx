@@ -713,6 +713,33 @@ test("the search route shows an editable search bar in place of its app bar titl
   await expect.element(search).not.toBeInTheDocument();
 });
 
+test("the search route shows a no-results state for a query and restores the prompt when cleared", async () => {
+  const router = createNavigationRouter();
+  router.update({
+    ...router.options,
+    history: createMemoryHistory({ initialEntries: ["/search?query=Peach"] }),
+    InnerWrap: RootLayout,
+    defaultViewTransition: false,
+  });
+  await page.render(<RouterProvider router={router} />);
+
+  const search = page.getByRole("searchbox", { name: "Search keysets" });
+  await expect.element(search).toHaveValue("Peach");
+  await expect.element(page.getByRole("heading", { name: "No keysets found" })).toBeVisible();
+  await expect.element(page.getByText("Try a different search.")).toBeVisible();
+
+  await userEvent.fill(search, "   ");
+  await expect
+    .element(page.getByRole("heading", { name: "Find your next favourite keyset" }))
+    .toBeVisible();
+  await userEvent.fill(search, "Cherry");
+  await expect.element(page.getByRole("heading", { name: "No keysets found" })).toBeVisible();
+  await page.getByRole("button", { name: "Clear search" }).click();
+  await expect
+    .element(page.getByRole("heading", { name: "Find your next favourite keyset" }))
+    .toBeVisible();
+});
+
 test("route FABs change with navigation and disappear on an unknown page", async () => {
   const router = createNavigationRouter();
   router.update({ ...router.options, InnerWrap: RootLayout, defaultViewTransition: false });

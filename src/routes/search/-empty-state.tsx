@@ -7,7 +7,23 @@ import * as copy from "./-copy";
 
 const searchBackdrop = materialShape("Bun");
 
-export function SearchEmptyState() {
+interface SearchEmptyStateProps {
+  query?: string;
+}
+
+export function SearchEmptyState({ query }: SearchEmptyStateProps) {
+  if (query?.trim()) {
+    return (
+      <EmptyState
+        icon={<img src="/empty.svg" alt="" width={176} height={176} />}
+        title={copy.noResults.title}
+        supporting={copy.noResults.supporting}
+        headingLevel={1}
+        style={{ "--empty-state-icon-size": 176 }}
+      />
+    );
+  }
+
   return (
     <EmptyState
       backdrop={searchBackdrop}
