@@ -105,6 +105,18 @@ so public reads of designer records do not reveal Auth user IDs.
 caller's linked designer username. It accepts no user ID and cannot look up
 another account's mapping.
 
+## Keyset identifiers
+
+`keysets.id` remains the internal text primary key used by relationships.
+`short_id` is a separate, non-null, unique public identifier, also exposed by
+`keysets_with_status` and the `create_keyset` RPC. New rows receive a
+16-character random hexadecimal value by default; changing a set's name does
+not change it. Inserts can supply an existing legacy alias instead. Empty or
+space-only values and duplicates are rejected, including a generated collision,
+which the caller must retry. Changing a short ID explicitly can break existing
+links. Existing rows receive generated identifiers when the migration runs.
+Legacy aliases have not yet been imported or checked for collisions.
+
 ## Keyset update times
 
 `keysets.updated_at`, also exposed through `keysets_with_status`, records the
