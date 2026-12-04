@@ -17,6 +17,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 import * as v from "valibot";
+import { network } from "virtual:msw";
 
 import NotFoundIllustration from "#/shared/assets/404.svg?react";
 import { Avatar } from "#/shared/components/avatar";
@@ -86,6 +87,7 @@ import type { AppStore } from "#/shared/store";
 import { useAppDispatch } from "#/shared/store/hooks";
 import { promiseAllKeyed } from "#/utils";
 import { defaultTab } from "#/utils/route";
+import { bypassLocalRequests, devAppUrls } from "#test/common/msw";
 import type { Database } from "#types/supabase.gen";
 
 import { tabsSchema as exploreTabsSchema } from "./(explore)/-constants";
@@ -126,6 +128,13 @@ declare module "@tanstack/react-router" {
 // oxlint-disable-next-line project/no-direct-runtime-env
 if (import.meta.env.DEV) {
   const { enableMsw } = await import("#test/common/msw");
+  const appUrls =
+    typeof window === "undefined" ? devAppUrls : [...devAppUrls, window.location.href];
+
+  network.configure({
+    onUnhandledFrame: bypassLocalRequests(appUrls),
+  });
+
   await enableMsw();
 }
 
