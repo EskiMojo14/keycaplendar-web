@@ -108,9 +108,10 @@ interface MyRouterContext {
 }
 
 interface RouteAppBarData {
-  title: ReactNode;
+  title?: ReactNode;
   subtitle?: string;
   navigation?: ReactNode;
+  search?: ReactNode;
   actions?: ReactNode;
   tabs?: ReactNode;
 }
@@ -306,6 +307,7 @@ function RouteAppBar({ appBar, account, accountLoading }: RouteAppBarProps) {
       title={appBar.title}
       subtitle={appBar.subtitle}
       navigation={appBar.navigation}
+      search={appBar.search}
       actions={
         <>
           {appBar.actions}

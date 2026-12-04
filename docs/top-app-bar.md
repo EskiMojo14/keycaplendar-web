@@ -30,8 +30,13 @@ import { TopAppBar } from "#/shared/components/top-app-bar";
 />;
 ```
 
-The required `title` accepts inline content and is an `h1` by default.
-Set `headingLevel` from 1 to 6 to fit the document outline. `navigation` and
+The optional `title` accepts inline content and is an `h1` by default.
+Set `headingLevel` from 1 to 6 to fit the document outline. A `search` slot
+accepts a search control in the title row, after navigation and any title and
+before actions. Without a title, the search slot is centred across the bar
+when space permits; on narrower bars it uses the space available beside the
+controls. When omitting the title, provide an appropriate page heading
+elsewhere. `navigation` and
 `actions` are optional slots for existing buttons or links; icon-only controls
 need accessible names. The optional `subtitle` appears below the title and
 uses the label-medium and on-surface-variant tokens. The header forwards native attributes, `className`, and
@@ -81,8 +86,8 @@ overflow menu.
 
 The root layout renders the app bar before the main landmark, in the same
 scrolling region as the content and footer. Routes supply `staticData.appBar`
-with a `title` React node, optional `subtitle`, and optional `navigation`, `actions`,
-and `tabs` React nodes. Pass JSX directly or use components that can use hooks and
+with optional `title`, `navigation`, `search`, `actions`, and `tabs` React nodes
+and an optional `subtitle`. Pass JSX directly or use components that can use hooks and
 render multiple controls; provide accessible names for icon-only buttons.
 The shell places Preferences and then Account after the route's actions, with
 Account at the trailing edge.
@@ -115,8 +120,11 @@ Explore uses the title slot for the Keycaplendar logo and wordmark.
 Existing routes that passed a component type as `tabs` should pass an element
 instead: change `tabs: ExampleTabs` to `tabs: <ExampleTabs />`.
 
+The search route places an unconnected `SearchBar` in the search slot; the
+coming-soon message supplies the page heading.
+
 Storybook's **Components / Top app bar** shows the bar in a scrolling region,
-including title-only, long-title, and tab examples.
+including title-only, long-title, search, and tab examples.
 
 ## References
 

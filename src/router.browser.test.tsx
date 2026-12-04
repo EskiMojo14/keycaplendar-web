@@ -499,6 +499,29 @@ test("route app bar navigation and actions are interactive and change with the r
   await expect.element(action).not.toBeInTheDocument();
 });
 
+test("the search route shows an editable search bar in place of its app bar title", async () => {
+  const router = createNavigationRouter();
+  router.update({ ...router.options, InnerWrap: RootLayout, defaultViewTransition: false });
+  await page.render(<RouterProvider router={router} />);
+
+  await router.navigate({ to: "/search" });
+  const banner = page.getByRole("banner");
+  const search = banner.getByRole("searchbox", { name: "Search keysets" });
+  await expect.element(search).toBeVisible();
+  await expect.element(banner.getByRole("heading")).not.toBeInTheDocument();
+  await expect
+    .element(page.getByRole("heading", { name: "Search is coming soon", level: 1 }))
+    .toBeVisible();
+  await search.fill("Peach");
+  await expect.element(search).toHaveValue("Peach");
+  await userEvent.tab();
+  await expect.element(page.getByRole("button", { name: "Preferences" })).toHaveFocus();
+
+  await router.navigate({ to: "/statistics/$tab", params: { tab: "summary" } });
+  await expect.element(page.getByRole("heading", { name: "Statistics" })).toBeVisible();
+  await expect.element(search).not.toBeInTheDocument();
+});
+
 test("route FABs change with navigation and disappear on an unknown page", async () => {
   const router = createNavigationRouter();
   router.update({ ...router.options, InnerWrap: RootLayout, defaultViewTransition: false });

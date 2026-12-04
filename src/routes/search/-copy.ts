@@ -1,4 +1,4 @@
-export const title = "Search";
+export const searchLabel = "Search keysets";
 
 export const metadata = {
   title: "Search Keycap Sets",

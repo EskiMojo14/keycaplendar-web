@@ -10,9 +10,10 @@ export interface TopAppBarProps extends Omit<
   ComponentPropsWithRef<"header">,
   "children" | "title"
 > {
-  title: ReactNode;
+  title?: ReactNode;
   subtitle?: ReactNode;
   navigation?: ReactNode;
+  search?: ReactNode;
   actions?: ReactNode;
   tabs?: ReactNode;
   headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
@@ -22,6 +23,7 @@ export function TopAppBar({
   title,
   subtitle,
   navigation,
+  search,
   actions,
   tabs,
   headingLevel = 1,
@@ -79,10 +81,13 @@ export function TopAppBar({
     >
       <div {...topAppBarBem({ element: "row" })}>
         {navigation != null && <div {...topAppBarBem({ element: "navigation" })}>{navigation}</div>}
-        <div {...topAppBarBem({ element: "headline" })}>
-          <Heading {...topAppBarBem({ element: "title" })}>{title}</Heading>
-          {subtitle != null && <div {...topAppBarBem({ element: "subtitle" })}>{subtitle}</div>}
-        </div>
+        {title != null && (
+          <div {...topAppBarBem({ element: "headline" })}>
+            <Heading {...topAppBarBem({ element: "title" })}>{title}</Heading>
+            {subtitle != null && <div {...topAppBarBem({ element: "subtitle" })}>{subtitle}</div>}
+          </div>
+        )}
+        {search != null && <div {...topAppBarBem({ element: "search" })}>{search}</div>}
         {actions != null && <div {...topAppBarBem({ element: "actions" })}>{actions}</div>}
       </div>
       {tabs != null && <div {...topAppBarBem({ element: "tabs" })}>{tabs}</div>}

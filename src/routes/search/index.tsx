@@ -2,6 +2,7 @@ import { materialShape } from "@kyralabs/m3e-shapes";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { EmptyState } from "#/shared/components/empty-state";
+import { SearchBar } from "#/shared/components/search-bar";
 import { MdSymbol } from "#/shared/components/symbol";
 import { pageMetadata } from "#/shared/lib/metadata";
 
@@ -9,7 +10,11 @@ import * as copy from "./-copy";
 
 export const Route = createFileRoute("/search/")({
   head: () => pageMetadata({ ...copy.metadata, canonicalPath: "/search" }),
-  staticData: { appBar: { title: copy.title } },
+  staticData: {
+    appBar: {
+      search: <SearchBar label={copy.searchLabel} />,
+    },
+  },
   component: SearchPage,
 });
 
@@ -22,6 +27,7 @@ function SearchPage() {
       backdrop={searchBackdrop}
       icon={<MdSymbol>search</MdSymbol>}
       title={copy.comingSoon}
+      headingLevel={1}
     />
   );
 }

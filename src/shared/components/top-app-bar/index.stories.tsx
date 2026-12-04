@@ -1,6 +1,7 @@
-import { fn } from "storybook/test";
+import { expect, fn } from "storybook/test";
 
 import { IconButton } from "#/shared/components/buttons/icon-button";
+import { SearchBar } from "#/shared/components/search-bar";
 import { MdSymbol } from "#/shared/components/symbol";
 import { Tab, TabList, TabPanel, Tabs } from "#/shared/components/tabs";
 import preview from "#storybook/preview";
@@ -46,6 +47,7 @@ const meta = preview.meta({
     subtitle: { control: "text" },
     headingLevel: { control: "select", options: [1, 2, 3, 4, 5, 6] },
     navigation: { control: false },
+    search: { control: false },
     actions: { control: false },
     tabs: { control: false },
   },
@@ -54,7 +56,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "A small top app bar that stays visible in its scrolling container. Provide a title and optional navigation and action controls; choose the heading level for the surrounding page.",
+          "A small top app bar that stays visible in its scrolling container. Provide a title or search control and optional navigation and actions; choose the heading level for the surrounding page.",
       },
     },
   },
@@ -78,6 +80,34 @@ export const TitleOnly = meta.story({
 
 export const LongTitle = meta.story({
   args: { title: "A longer page title that wraps when the available space is narrow" },
+});
+
+export const WithSearch = meta.story({
+  args: {
+    title: undefined,
+    subtitle: undefined,
+    navigation: undefined,
+    search: <SearchBar label="Search keysets" />,
+    actions: (
+      <>
+        <IconButton
+          aria-label="Preferences"
+          color="standard"
+          icon={<MdSymbol>settings</MdSymbol>}
+        />
+        <IconButton
+          aria-label="Account"
+          color="standard"
+          icon={<MdSymbol>account_circle</MdSymbol>}
+        />
+      </>
+    ),
+  },
+  play: async ({ canvas, userEvent }) => {
+    const input = canvas.getByRole("searchbox", { name: "Search keysets" });
+    await userEvent.type(input, "Peach");
+    await expect(input).toHaveValue("Peach");
+  },
 });
 
 export const WithTabs = meta.story({

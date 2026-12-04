@@ -101,7 +101,7 @@ verified project decisions.
   keyboard selection, panel loading boundaries, scoped motion, scrollable overflow,
   and upstream provenance.
 - [Top app bar](top-app-bar.md): Sticky small app bar with route-driven titles,
-  optional navigation, actions, and tabs.
+  optional navigation, search, actions, and tabs.
 - [Responsive navigation](navigation.md): Native-link navigation rail and mobile
   bottom bar, responsive application layout, global route transitions, focus,
   root fallbacks, and keyboard access.
