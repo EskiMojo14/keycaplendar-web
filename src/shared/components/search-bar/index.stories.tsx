@@ -41,7 +41,17 @@ export const Default = meta.story({
   },
 });
 
-export const Populated = meta.story({ args: { defaultValue: "Peach" } });
+export const Populated = meta.story({
+  args: { defaultValue: "Peach" },
+  play: async ({ canvas, userEvent, args }) => {
+    const input = canvas.getByRole("searchbox", { name: "Search keycap sets" });
+    await userEvent.click(canvas.getByRole("button", { name: "Clear search" }));
+    await expect(input).toHaveValue("");
+    await expect(input).toHaveFocus();
+    await expect(args.onChange).toHaveBeenCalledOnce();
+    await expect(canvas.queryByRole("button", { name: "Clear search" })).not.toBeInTheDocument();
+  },
+});
 export const Disabled = meta.story({ args: { disabled: true, defaultValue: "Peach" } });
 export const ReadOnly = meta.story({ args: { readOnly: true, defaultValue: "Peach" } });
 export const RaisedAppBarColour = meta.story({

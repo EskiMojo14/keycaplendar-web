@@ -515,6 +515,8 @@ test("the search route shows an editable search bar in place of its app bar titl
   await search.fill("Peach");
   await expect.element(search).toHaveValue("Peach");
   await userEvent.tab();
+  await expect.element(page.getByRole("button", { name: "Clear search" })).toHaveFocus();
+  await userEvent.tab();
   await expect.element(page.getByRole("button", { name: "Preferences" })).toHaveFocus();
 
   await router.navigate({ to: "/statistics/$tab", params: { tab: "summary" } });

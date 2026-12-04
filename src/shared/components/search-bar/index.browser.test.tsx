@@ -27,6 +27,14 @@ test("the search bar participates in an external form and native reset", async (
   expect(onSubmit).toHaveBeenCalledWith("Cream");
   await page.getByRole("button", { name: "Reset" }).click();
   await expect.element(input).toHaveValue("Peach");
+  await page.getByRole("button", { name: "Clear search" }).click();
+  await expect.element(input).toHaveValue("");
+  await expect.element(input).toHaveFocus();
+  expect(onSubmit).toHaveBeenCalledOnce();
+  await expect.element(page.getByRole("button", { name: "Clear search" })).not.toBeInTheDocument();
+  await page.getByRole("button", { name: "Reset" }).click();
+  await expect.element(input).toHaveValue("Peach");
+  await expect.element(page.getByRole("button", { name: "Clear search" })).toBeVisible();
 });
 
 function ControlledSearch() {
@@ -45,6 +53,37 @@ test("controlled search text updates and remains authoritative", async () => {
   const input = page.getByRole("searchbox", { name: "Search keycap sets" });
   await input.fill("Peach");
   await expect.element(input).toHaveValue("Peach");
+  await userEvent.tab();
+  await expect.element(page.getByRole("button", { name: "Clear search" })).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(input).toHaveValue("");
+  await expect.element(input).toHaveFocus();
+});
+
+test("clearing respects a controlled value when its owner rejects the change", async () => {
+  const onChange = vi.fn<() => void>();
+  await page.render(<SearchBar label="Search keysets" value="Peach" onChange={onChange} />);
+  await page.getByRole("button", { name: "Clear search" }).click();
+  expect(onChange).toHaveBeenCalledOnce();
+  await expect.element(page.getByRole("searchbox")).toHaveValue("Peach");
+  await expect.element(page.getByRole("button", { name: "Clear search" })).toBeVisible();
+});
+
+test("read-only inputs have no clear action and cancelled resets keep it in sync", async () => {
+  const result = await page.render(
+    <SearchBar label="Search keysets" defaultValue="Peach" readOnly />,
+  );
+  await expect.element(page.getByRole("button", { name: "Clear search" })).not.toBeInTheDocument();
+  await result.rerender(
+    <form onReset={(event) => event.preventDefault()}>
+      <SearchBar label="Search keysets" defaultValue="" />
+      <button type="reset">Reset</button>
+    </form>,
+  );
+  await page.getByRole("searchbox").fill("Peach");
+  await page.getByRole("button", { name: "Reset" }).click();
+  await expect.element(page.getByRole("searchbox")).toHaveValue("Peach");
+  await expect.element(page.getByRole("button", { name: "Clear search" })).toBeVisible();
 });
 
 test("disabled fieldsets disable search and omit it from submission", async () => {
@@ -63,6 +102,7 @@ test("disabled fieldsets disable search and omit it from submission", async () =
     </form>,
   );
   await expect.element(page.getByRole("searchbox", { name: "Search keycap sets" })).toBeDisabled();
+  await expect.element(page.getByRole("button", { name: "Clear search" })).toBeDisabled();
   await page.getByRole("button", { name: "Search" }).click();
   expect(onSubmit).toHaveBeenCalledWith(null);
 });

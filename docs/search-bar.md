@@ -28,7 +28,13 @@ and follows the requested app-bar sizing: it fills available widths below
 312px, then remains 312px wide until half the available width is larger.
 Placement and surrounding margins belong to the caller.
 Keyboard focus has a visible outline, including in forced-colours mode.
-Browser-provided search clearing remains available where supported.
+Browser-provided clearing is hidden in favour of a labelled clear icon button.
+It appears for non-empty, editable inputs, emits the normal input change event,
+and returns focus to the input without submitting or resetting other fields.
+Disabled fields (including disabled fieldsets) cannot be cleared.
+The custom clear action fades, scales and resizes in and out using the fast motion springs,
+without animation when reduced motion is requested. Browsers without
+`@starting-style` skip the entry animation on initial render.
 Hover and disabled colour changes use the fast effects spring; reduced motion
 removes the transition.
 

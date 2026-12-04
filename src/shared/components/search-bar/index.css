@@ -74,6 +74,10 @@
         var(--md-sys-motion-spring-fast-effects);
     }
 
+    &::-webkit-search-cancel-button {
+      display: none;
+    }
+
     &:disabled {
       color: inherit;
       cursor: not-allowed;
@@ -88,13 +92,58 @@
     display: flex;
     flex: none;
     align-items: center;
-    gap: 4px;
-    margin-inline-end: -12px;
+    gap: 0;
+    margin-inline-end: -4px;
+    transition:
+      margin-inline-end var(--md-sys-motion-spring-fast-effects-duration)
+        var(--md-sys-motion-spring-fast-effects),
+      gap var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+
+    &[data-has-actions] {
+      margin-inline-end: -12px;
+    }
+
+    &:has(> .search-bar__clear[data-visible]) {
+      gap: 8px;
+    }
+  }
+
+  &__clear {
+    display: flex;
+    flex: none;
+    inline-size: 0;
+    opacity: 0;
+    scale: 0.8;
+    pointer-events: none;
+    transition:
+      inline-size var(--md-sys-motion-spring-fast-effects-duration)
+        var(--md-sys-motion-spring-fast-effects),
+      opacity var(--md-sys-motion-spring-fast-effects-duration)
+        var(--md-sys-motion-spring-fast-effects),
+      scale var(--md-sys-motion-spring-fast-spatial-duration)
+        var(--md-sys-motion-spring-fast-spatial);
+
+    &[data-visible] {
+      inline-size: 40px;
+      opacity: 1;
+      scale: 1;
+      pointer-events: auto;
+    }
+  }
+}
+
+@starting-style {
+  .search-bar__clear[data-visible] {
+    inline-size: 0;
+    opacity: 0;
+    scale: 0.8;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .search-bar,
+  .search-bar__trailing,
+  .search-bar__clear,
   .search-bar__input,
   .search-bar__input::placeholder {
     transition: none;
