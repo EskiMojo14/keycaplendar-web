@@ -8,19 +8,21 @@ import {
   schemeLightnessTokens,
   schemeLightnessValue,
 } from "./foreground-lightness";
+import { seedToMaterialPalette } from "./image-palette";
+import type { MaterialPalettes } from "./image-palette";
 import { isPaletteHex } from "./palette-stylesheet";
 
 export const extendedColorAttribute = "data-extended-color";
 
 const hexColorPattern = /#[0-9a-f]{6}/g;
 
-function declarationBlock(tokens: ExtendedColorTokens): string {
+function declarationBlock(tokens: ExtendedColorTokens, prefix = "--md-extended-color"): string {
   const declarations: Array<string> = [];
   const roles = [
-    ["--md-extended-color-color", tokens.color],
-    ["--md-extended-color-on-color", tokens.onColor],
-    ["--md-extended-color-color-container", tokens.colorContainer],
-    ["--md-extended-color-on-color-container", tokens.onColorContainer],
+    [`${prefix}-color`, tokens.color],
+    [`${prefix}-on-color`, tokens.onColor],
+    [`${prefix}-color-container`, tokens.colorContainer],
+    [`${prefix}-on-color-container`, tokens.onColorContainer],
   ] as const;
   for (const [property, value] of roles) {
     const [light, dark] = value.match(hexColorPattern) ?? [];
@@ -39,9 +41,29 @@ export function hexToExtendedColorStylesheet(hex: string): string {
   }
   const color = `#${hex}`;
   const selector = `[${extendedColorAttribute}="${hex}"]`;
+  function declarations(contrast: keyof MaterialPalettes): string {
+    const palette = seedToMaterialPalette(color, contrast);
+    const tonalColor = palette["--md-sys-color-primary"];
+    const tonalOnColor = palette["--md-sys-color-on-primary"];
+    const tonalContainer = palette["--md-sys-color-primary-container"];
+    const tonalOnContainer = palette["--md-sys-color-on-primary-container"];
+    if (!tonalColor || !tonalOnColor || !tonalContainer || !tonalOnContainer) {
+      throw new Error("Missing tonal extended colour roles");
+    }
+    const tonal: ExtendedColorTokens = {
+      color: tonalColor,
+      onColor: tonalOnColor,
+      colorContainer: tonalContainer,
+      onColorContainer: tonalOnContainer,
+    };
+    return [
+      declarationBlock(extendedColorTokens(color, contrast)),
+      declarationBlock(tonal, "--md-extended-color-tonal"),
+    ].join(";");
+  }
   return contrastStylesheet(selector, {
-    standard: declarationBlock(extendedColorTokens(color, "standard")),
-    medium: declarationBlock(extendedColorTokens(color, "medium")),
-    high: declarationBlock(extendedColorTokens(color, "high")),
+    standard: declarations("standard"),
+    medium: declarations("medium"),
+    high: declarations("high"),
   });
 }
