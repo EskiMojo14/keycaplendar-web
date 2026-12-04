@@ -94,43 +94,22 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
 
 ## Route metadata
 
-- Use `pageMetadata` from `src/shared/lib/metadata` in page route heads, with
-  route-local copy and validated tab parameters. Always use both generated
-  `meta` and `links`, merging them with existing head entries.
-- Mark sign-in and personal set pages as non-indexable. See
-  [Route metadata](docs/route-metadata.md).
+- Use `pageMetadata` in page route heads, merging both `meta` and `links`.
+  Mark sign-in and personal set pages non-indexable. Follow
+  [Route metadata](docs/route-metadata.md) for details.
 
 ## Production copy
 
-- Put production user-facing copy in nearby copy modules, including labels,
-  accessibility text, metadata, messages, and text with dynamic values. Follow
-  the route-local `-copy.tsx` pattern in [explore](<src/routes/(explore)/-copy.tsx>);
-  use `-copy.ts` for routes or `copy.ts` for shared code when JSX is not needed.
-- Write production copy in British English, including spelling and
-  locale-sensitive formatting. Use `en-GB` for dates, times, and numbers.
-- Keep copy warm and light-hearted where appropriate, rather than formally
-  professional. Keep labels, validation, and consequential warnings clear
-  and direct.
-- Tests and stories may use their own examples, but all authored copy in them
-  follows the same British English spelling and formatting. Technical
-  identifiers, developer diagnostics, and user- or server-provided content are
-  not copy.
-- See [Production copy](docs/production-copy.md).
+- Put application-authored user-facing text in nearby copy modules. Use British
+  English for production copy and authored test and story examples, and `en-GB`
+  for dates, times and numbers. Follow
+  [Production copy](docs/production-copy.md) for placement, tone and formatting.
 
 ## Stylesheet loading
 
 - Prefer explicit stylesheet URL imports and `head.links` for application CSS.
-  This is a consistency preference, not a requirement to prevent FOUC: a
-  production test of a static side-effect import did not reproduce it. See
-  [Stylesheet loading](docs/stylesheet-loading.md) for the test scope.
-- Import shared component styles into `src/shared/styles/index.css` with CSS
-  `@import`. The root route loads this stylesheet through a `?url` import and
-  a `head.links` stylesheet entry.
-- For route-specific styles, import the stylesheet URL with `?url` in the
-  owning route and include it in that route's `head.links`.
-- Styles used only by stories or tests are exempt and may be side-effect
-  imported. Do not add these styles to the application stylesheet.
-- See [Stylesheet loading](docs/stylesheet-loading.md) for examples.
+  Follow [Stylesheet loading](docs/stylesheet-loading.md) for shared and
+  route-specific styles and the story/test exception.
 
 ## Component CSS
 
@@ -160,15 +139,9 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
 
 ## Storybook controls
 
-- Give every story file an explicit title, grouping related components where
-  appropriate.
-- Show only args that affect the rendered story. Hide story-owned values with
-  `argTypes.<prop>.table.disable`, including gallery dimensions and controlled
-  selection.
-- Use `parameters.controls.include` when a story forwards only a subset of args,
-  or `parameters.controls.disable` when it does not consume args at all.
-- Reserve `control: false` for applicable props that do not have a useful editor,
-  such as React elements; it leaves the argument row visible.
+- Give every story file an explicit title and show only args that affect the
+  rendered story. Follow [Storybook controls](docs/storybook-controls.md) for
+  grouping and control configuration.
 
 ## Test boundaries
 
@@ -179,23 +152,9 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
 
 ## Browser tests
 
-- The browser project loads `test/browser/setup.ts` for shared CSS and
-  `vitest-browser-react` initialization. Use awaited `page.render` calls and
-  the returned `rerender` helper, not direct renderer imports or manual React
-  roots. Cleanup runs before the next test, including custom containers
-  appended directly to `document.body`.
-- Declare every Vitest spy with an explicit resource-management `using`
-  declaration, such as `using warn = vi.spyOn(console, "warn")`. Do not restore
-  spies with `onTestFinished`, `try`/`finally`, or manual `mockRestore()` calls.
-  When testing a module that calls another module internally, spy on the
-  underlying dependency boundary instead of mocking the module under test.
-- Keep runner imports on `vite-plus/test` and locators/user events on
-  `vite-plus/test/browser`. Preserve real browser interaction assertions.
-- Test user-visible behavior and accessibility, not styling. Do not assert
-  computed styles, CSS classes, or style values; verify visual appearance
-  through visual review instead.
-- Exception: temporary "probe" tests may inspect styling for one-off checks, but
-  must be deleted after checking and must not remain in the test suite.
+- Declare Vitest spies with `using`. Follow [Browser testing](docs/browser-testing.md)
+  for rendering, imports and user-visible assertions. Verify appearance
+  visually rather than asserting styles.
 
 <!-- BEGIN:storybook-skills -->
 <!-- Storybook updates this section on upgrade. Remove both markers to keep your own edits. -->

@@ -12,8 +12,8 @@ The built-in `no-restricted-imports` rule enforces these source boundaries:
   typed wrappers.
 - Do not import a route's `Route` object from another route module. Use
   `getRouteApi` for route-specific APIs. Type-only imports are allowed.
-- Browser and end-to-end tests use the shared browser setup and `page.render()`;
-  do not import `vitest-browser-react` or `createRoot` from
+- Browser tests use the shared browser setup and `page.render()`; browser and
+  end-to-end tests must not import `vitest-browser-react` or `createRoot` from
   `react-dom/client` directly.
 
 Test and Storybook files are exempt from the application import restrictions.

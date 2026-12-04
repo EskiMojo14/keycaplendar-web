@@ -1,0 +1,28 @@
+# Browser testing
+
+The Vitest browser project tests isolated UI behaviour in a real browser. For
+behaviour requiring the real application and browser together, such as route
+navigation, browser history or server rendering, use
+[end-to-end tests](e2e-testing.md).
+
+## Rendering and imports
+
+The browser project loads `test/browser/setup.ts` for shared CSS and
+`vitest-browser-react` initialisation. Use awaited `page.render` calls and the
+returned `rerender` helper, not direct renderer imports or manual React roots.
+Cleanup runs before the next test, including custom containers appended directly
+to `document.body`.
+
+Import the runner from `vite-plus/test` and locators and user events from
+`vite-plus/test/browser`. Preserve real browser interaction assertions.
+
+## Spies and assertions
+
+Declare every Vitest spy with an explicit resource-management `using`
+declaration. Follow [Linting conventions](linting.md#test-spies) for restoration
+and dependency-boundary examples.
+
+Test user-visible behaviour and accessibility, not styling. Do not assert
+computed styles, CSS classes or style values; verify visual appearance through
+visual review instead. Temporary probe tests may inspect styling for one-off
+checks, but must be deleted afterwards and must not remain in the test suite.
