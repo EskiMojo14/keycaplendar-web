@@ -171,45 +171,58 @@ function ThemePalette() {
           })}
         </div>
       </section>
-      <section className="theme-token-section" aria-labelledby="theme-extended-heading">
-        <h2 id="theme-extended-heading">Extended colours</h2>
-        <div className="theme-extended-grid">
-          {extendedColors.map((color) => {
-            const label = color
-              .split("-")
-              .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-              .join(" ");
-            return (
-              <section className="theme-accent" aria-label={`${label} colours`} key={color}>
-                <ColorSwatch
-                  namespace="extended"
-                  label={label}
-                  background={`${color}-color`}
-                  foreground={`${color}-on-color`}
-                />
-                <ColorSwatch
-                  namespace="extended"
-                  label={`On ${label}`}
-                  background={`${color}-on-color`}
-                  foreground={`${color}-color`}
-                />
-                <ColorSwatch
-                  namespace="extended"
-                  label={`${label} Container`}
-                  background={`${color}-color-container`}
-                  foreground={`${color}-on-color-container`}
-                />
-                <ColorSwatch
-                  namespace="extended"
-                  label={`On ${label} Container`}
-                  background={`${color}-on-color-container`}
-                  foreground={`${color}-color-container`}
-                />
-              </section>
-            );
-          })}
-        </div>
-      </section>
+      {(["chroma-preserving", "tonal"] as const).map((variant) => (
+        <section
+          className="theme-token-section"
+          aria-labelledby={`theme-extended-${variant}`}
+          key={variant}
+        >
+          <h2 id={`theme-extended-${variant}`}>
+            {variant === "tonal" ? "Tonal extended colours" : "Chroma-preserving extended colours"}
+          </h2>
+          <div className="theme-extended-grid">
+            {extendedColors.map((color) => {
+              const label = color
+                .split("-")
+                .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+                .join(" ");
+              const token = variant === "tonal" ? `${color}-tonal` : color;
+              return (
+                <section
+                  className="theme-accent"
+                  aria-label={`${label} ${variant} colours`}
+                  key={color}
+                >
+                  <ColorSwatch
+                    namespace="extended"
+                    label={label}
+                    background={`${token}-color`}
+                    foreground={`${token}-on-color`}
+                  />
+                  <ColorSwatch
+                    namespace="extended"
+                    label={`On ${label}`}
+                    background={`${token}-on-color`}
+                    foreground={`${token}-color`}
+                  />
+                  <ColorSwatch
+                    namespace="extended"
+                    label={`${label} Container`}
+                    background={`${token}-color-container`}
+                    foreground={`${token}-on-color-container`}
+                  />
+                  <ColorSwatch
+                    namespace="extended"
+                    label={`On ${label} Container`}
+                    background={`${token}-on-color-container`}
+                    foreground={`${token}-color-container`}
+                  />
+                </section>
+              );
+            })}
+          </div>
+        </section>
+      ))}
     </main>
   );
 }

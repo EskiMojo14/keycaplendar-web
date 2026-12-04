@@ -2,15 +2,17 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { argbFromRgb } from "@material/material-color-utilities";
+import { argbFromHex, argbFromRgb } from "@material/material-color-utilities";
+import colors from "material-colors/dist/colors.json";
 import { parse } from "postcss";
 
+import { extendedColorTokens } from "#/shared/lib/palette/extended-color";
 import {
   lightnessProperty,
   schemeLightnessTokens,
   schemeLightnessValue,
 } from "#/shared/lib/palette/foreground-lightness";
-import { materialPaletteRoles } from "#/shared/lib/palette/image-palette";
+import { materialPaletteRoles, seedToMaterialPalette } from "#/shared/lib/palette/image-palette";
 
 const themes = [
   { name: "standard", light: "light.css", dark: "dark.css" },
@@ -34,6 +36,9 @@ function readTokens(css: string, filename: string): Map<string, string> {
     if (node.type !== "decl" || !node.prop.startsWith("--") || node.important || !node.value) {
       throw node.error("Expected a non-empty custom property without !important");
     }
+    if (node.prop.startsWith("--md-extended-color-")) {
+      throw node.error("Extended colours are generated from Material 500 seeds, not Figma exports");
+    }
     if (tokens.has(node.prop)) throw node.error(`Duplicate token ${node.prop}`);
     tokens.set(node.prop, node.value);
   }
@@ -42,6 +47,9 @@ function readTokens(css: string, filename: string): Map<string, string> {
 }
 
 const rgbValuePattern = /^rgb\((\d+) (\d+) (\d+)\)$/;
+const colorSeeds = Object.entries(colors).flatMap(([name, shades]) =>
+  typeof shades === "object" && "500" in shades ? [[name, shades[500].toLowerCase()] as const] : [],
+);
 
 function argbFromRgbValue(value: string, filename: string, key: string): number {
   const match = rgbValuePattern.exec(value);
@@ -72,17 +80,48 @@ export function generatePalette(exports: ThemeExports): string {
 
     const declarations: Array<string> = [];
     const lightnessDeclarations: Array<string> = [];
+    function addToken(property: string, value: string, lightArgb: number, darkArgb: number) {
+      declarations.push(`  ${property}: ${value};`);
+      const flags = schemeLightnessTokens(property, lightArgb, darkArgb);
+      for (const [flag, flagValue] of Object.entries(flags)) {
+        lightnessDeclarations.push(`  ${flag}: ${flagValue};`);
+      }
+    }
+
     for (const [key, lightValue] of lightTokens) {
       const darkValue = darkTokens.get(key);
       if (darkValue === undefined) throw new Error(`${dark} is missing token ${key}`);
-      declarations.push(`  ${key}: light-dark(${lightValue}, ${darkValue});`);
-      const flags = schemeLightnessTokens(
+      addToken(
         key,
+        `light-dark(${lightValue}, ${darkValue})`,
         argbFromRgbValue(lightValue, light, key),
         argbFromRgbValue(darkValue, dark, key),
       );
-      for (const [flag, value] of Object.entries(flags)) {
-        lightnessDeclarations.push(`  ${flag}: ${value};`);
+    }
+
+    for (const [color, seed] of colorSeeds) {
+      const tokens = extendedColorTokens(seed, name);
+      const tonal = seedToMaterialPalette(seed, name);
+      for (const [role, value, tonalValue] of [
+        ["color", tokens.color, tonal["--md-sys-color-primary"]],
+        ["on-color", tokens.onColor, tonal["--md-sys-color-on-primary"]],
+        ["color-container", tokens.colorContainer, tonal["--md-sys-color-primary-container"]],
+        [
+          "on-color-container",
+          tokens.onColorContainer,
+          tonal["--md-sys-color-on-primary-container"],
+        ],
+      ] as const) {
+        for (const [variant, variantValue] of [
+          ["", value],
+          ["-tonal", tonalValue],
+        ] as const) {
+          const property = `--md-extended-color-${color}${variant}-${role}`;
+          if (!variantValue) throw new Error(`Missing value for ${property}`);
+          const [lightHex, darkHex] = variantValue.match(/#[0-9a-f]{6}/g) ?? [];
+          if (!lightHex || !darkHex) throw new Error(`Missing light/dark colours for ${property}`);
+          addToken(property, variantValue, argbFromHex(lightHex), argbFromHex(darkHex));
+        }
       }
     }
     return `%${name} {\n${[...declarations, "", ...lightnessDeclarations].join("\n")}\n}`;

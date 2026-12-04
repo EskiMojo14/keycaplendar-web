@@ -41,7 +41,7 @@ import { ColorPicker } from "#/shared/components/color-picker";
 - Open the preset palette to choose from Material's standard 500 seed colors.
   Its tonal SoftBurst button is the hex field's trailing icon. Swatches appear in a shared
   anchored sheet with tooltips and ripple feedback. Unselected SoftBurst buttons
-  use extended color-container and on-color-container tokens; the selected
+  use chroma-preserving extended color-container and on-color-container tokens; the selected
   button morphs to Clover4Leaf and uses the matching color and on-color tokens
   while exposing its pressed state. Each button shows a colorize icon.
   The reset action is the final cell in the 4-by-5 grid. The palette stays open

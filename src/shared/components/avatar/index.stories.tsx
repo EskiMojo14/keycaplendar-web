@@ -19,7 +19,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "A named avatar with an optional image. When the image is missing or fails to load, it shows the first character of the name.",
+          "A named avatar with an optional image and decorative tonal colours. When the image is missing or fails to load, it shows the first character of the name.",
       },
     },
   },

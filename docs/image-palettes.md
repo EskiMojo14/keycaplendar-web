@@ -114,6 +114,15 @@ The dependency is pinned to 0.4.0 with an ESM import patch; see the
 
 ## Extended colours
 
+The global palette includes named extended colours generated from Material 500
+seeds. The original names, such as `--md-extended-color-red-color-container`,
+preserve the seed's hue and chroma for colour-representing swatches. Names with
+`-tonal` before the role, such as `--md-extended-color-red-tonal-color-container`,
+use Tonal Spot for decorative uses such as avatars. Each has matching `on-*`
+roles and lightness flags for all supported contrast levels. The Figma exports
+contain only system colours; run `vp run generate-palette` after changing those
+exports or the generator.
+
 Use `extendedColorTokens` for a stored colour code's optional hex value. It
 returns the four matching `color`, `onColor`, `colorContainer`, and
 `onColorContainer` roles as `light-dark()` values, using the supplied colour's

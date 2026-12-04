@@ -1,7 +1,13 @@
 import { readFileSync } from "node:fs";
 
+import { argbFromHex } from "@material/material-color-utilities";
+import colors from "material-colors/dist/colors.json";
 import postcss, { parse } from "postcss";
 import { expect, test } from "vite-plus/test";
+
+import { extendedColorTokens } from "#/shared/lib/palette/extended-color";
+import { schemeLightnessTokens } from "#/shared/lib/palette/foreground-lightness";
+import { seedToMaterialPalette } from "#/shared/lib/palette/image-palette";
 
 import { cssConfig } from "../config/css.config.ts";
 import { generatePalette } from "./generate-palette.ts";
@@ -18,7 +24,7 @@ const exports = {
   "dark-hc.css": readExport("dark-hc.css"),
 };
 
-test("generates every token from the six exports in the matching placeholder", () => {
+test("generates system and extended colours for each scheme", () => {
   const generated = generatePalette(exports);
   expect(readFileSync(new URL("palette.gen.css", stylesDir), "utf8")).toBe(generated);
 
@@ -46,8 +52,45 @@ test("generates every token from the six exports in the matching placeholder", (
       count++;
     });
     expect(count).toBeGreaterThan(0);
-    // Each token also gets a lightness flag per color scheme.
-    expect(actual.size).toBe(count * 3);
+
+    let extendedCount = 0;
+    for (const [color, shades] of Object.entries(colors)) {
+      if (typeof shades !== "object" || !("500" in shades)) continue;
+      const seed = shades[500].toLowerCase();
+      const tokens = extendedColorTokens(seed, name);
+      const tonal = seedToMaterialPalette(seed, name);
+      for (const [role, value, tonalValue] of [
+        ["color", tokens.color, tonal["--md-sys-color-primary"]],
+        ["on-color", tokens.onColor, tonal["--md-sys-color-on-primary"]],
+        ["color-container", tokens.colorContainer, tonal["--md-sys-color-primary-container"]],
+        [
+          "on-color-container",
+          tokens.onColorContainer,
+          tonal["--md-sys-color-on-primary-container"],
+        ],
+      ] as const) {
+        for (const [variant, expectedValue] of [
+          ["", value],
+          ["-tonal", tonalValue],
+        ] as const) {
+          const property = `--md-extended-color-${color}${variant}-${role}`;
+          expect(actual.get(property)).toBe(expectedValue);
+          const [lightHex, darkHex] = expectedValue?.match(/#[0-9a-f]{6}/g) ?? [];
+          if (!lightHex || !darkHex) throw new Error(`Missing colours for ${property}`);
+          const flags = schemeLightnessTokens(
+            property,
+            argbFromHex(lightHex),
+            argbFromHex(darkHex),
+          );
+          for (const [flag, expected] of Object.entries(flags)) {
+            expect(actual.get(flag)).toBe(expected);
+          }
+          extendedCount++;
+        }
+      }
+    }
+    // Both families have a lightness flag for each color scheme.
+    expect(actual.size).toBe((count + extendedCount) * 3);
   }
 
   const flags = (name: string) => {
@@ -66,6 +109,20 @@ test("generates every token from the six exports in the matching placeholder", (
   expect(flags("high").get("--md-sys-color-on-primary-container-is-light-in-dark")).toBe("0");
 });
 
+test("keeps tonal colours matching the original Figma exports while preserving grey's chroma", () => {
+  const generated = readFileSync(new URL("palette.gen.css", stylesDir), "utf8");
+  const root = parse(generated);
+  const values = new Map<string, string>();
+  root.walkRules("%standard", (rule) => {
+    rule.walkDecls((decl) => {
+      values.set(decl.prop, decl.value);
+    });
+  });
+  expect(values.get("--md-extended-color-grey-color")).toBe("light-dark(#5e5e5f, #c7c6c6)");
+  expect(values.get("--md-extended-color-grey-tonal-color")).toBe("light-dark(#006874, #82d3e0)");
+  expect(values.get("--md-extended-color-red-tonal-color")).toBe("light-dark(#904a42, #ffb4a9)");
+});
+
 test("rejects mismatched and duplicate tokens", () => {
   expect(() =>
     generatePalette({
@@ -80,6 +137,16 @@ test("rejects mismatched and duplicate tokens", () => {
       "light.css": ".light { --color: red; --color: blue; }",
     }),
   ).toThrow(/Duplicate token --color/);
+
+  expect(() =>
+    generatePalette({
+      ...exports,
+      "light.css": exports["light.css"].replace(
+        ".light {",
+        ".light { --md-extended-color-red-color: rgb(0 0 0);",
+      ),
+    }),
+  ).toThrow(/Extended colours are generated from Material 500 seeds/);
 });
 
 test("generated placeholders work with the configured PostCSS extend plugin", async () => {
