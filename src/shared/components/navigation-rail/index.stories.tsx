@@ -14,6 +14,7 @@ import { useAppDispatch } from "#/shared/store/hooks";
 import preview from "#storybook/preview";
 
 import {
+  AdminNavigationIcon,
   BarChartNavigationIcon,
   ExploreNavigationIcon,
   MySetsNavigationIcon,
@@ -34,6 +35,7 @@ const destinations = [
   { id: "search", label: "Search", icon: <SearchNavigationIcon /> },
   { id: "my-sets", label: "My Sets", icon: <MySetsNavigationIcon /> },
   { id: "statistics", label: "Statistics", icon: <BarChartNavigationIcon /> },
+  { id: "admin", label: "Admin", icon: <AdminNavigationIcon /> },
   { id: "settings", label: "Settings", icon: <MdSymbol>settings</MdSymbol> },
 ];
 
@@ -43,6 +45,7 @@ interface NavigationDemoProps extends NavigationRailProps {
   disabled?: boolean;
   toggleFab?: boolean;
   alternateFabProps?: FabProps;
+  adminNavigation?: boolean;
 }
 
 interface NavigationStoryProviderProps {
@@ -55,11 +58,12 @@ function NavigationDemo({
   disabled = false,
   toggleFab = false,
   alternateFabProps,
+  adminNavigation = false,
   fabProps,
   ...props
 }: NavigationDemoProps) {
   const dispatch = useAppDispatch();
-  const [current, setCurrent] = useState("calendar");
+  const [current, setCurrent] = useState(adminNavigation ? "explore" : "calendar");
   const [showFab, setShowFab] = useState(true);
   const [showAlternateFab, setShowAlternateFab] = useState(false);
   const currentFabProps = showAlternateFab ? alternateFabProps : fabProps;
@@ -67,21 +71,23 @@ function NavigationDemo({
     <NavigationRailLayout
       navigation={
         <NavigationRail {...props} fabProps={showFab ? currentFabProps : null}>
-          {destinations.slice(0, count).map((destination) => (
-            <ExternalLinkNavigationItem
-              key={destination.id}
-              href={`#${destination.id}`}
-              icon={destination.icon}
-              aria-current={current === destination.id ? "page" : undefined}
-              disabled={disabled && destination.id === "saved"}
-              onClick={(event) => {
-                event.preventDefault();
-                setCurrent(destination.id);
-              }}
-            >
-              {longLabels ? `${destination.label} collections` : destination.label}
-            </ExternalLinkNavigationItem>
-          ))}
+          {(adminNavigation ? destinations.slice(1, 6) : destinations.slice(0, count)).map(
+            (destination) => (
+              <ExternalLinkNavigationItem
+                key={destination.id}
+                href={`#${destination.id}`}
+                icon={destination.icon}
+                aria-current={current === destination.id ? "page" : undefined}
+                disabled={disabled && destination.id === "saved"}
+                onClick={(event) => {
+                  event.preventDefault();
+                  setCurrent(destination.id);
+                }}
+              >
+                {longLabels ? `${destination.label} collections` : destination.label}
+              </ExternalLinkNavigationItem>
+            ),
+          )}
         </NavigationRail>
       }
       contentProps={{ className: "navigation-story-content", "aria-label": "Page content" }}
@@ -152,6 +158,15 @@ export const SearchSelection = meta.story({
     const search = canvas.getByRole("link", { name: "Search" });
     await userEvent.click(search);
     await expect(search).toHaveAttribute("aria-current", "page");
+  },
+});
+
+export const AdminNavigation = meta.story({
+  render: (args) => <NavigationDemo {...args} adminNavigation />,
+  play: async ({ canvas, userEvent }) => {
+    const admin = canvas.getByRole("link", { name: "Admin" });
+    await userEvent.click(admin);
+    await expect(admin).toHaveAttribute("aria-current", "page");
   },
 });
 

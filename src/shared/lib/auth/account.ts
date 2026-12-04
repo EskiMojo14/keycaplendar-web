@@ -15,6 +15,7 @@ export interface AccountIdentity {
 
 export interface Account extends AccountIdentity {
   metadata: Pick<Tables<"user_metadata">, "avatar_color">;
+  roles: Array<string>;
 }
 
 export function getAccount({ id, email, userMetadata }: AccountSource): AccountIdentity {

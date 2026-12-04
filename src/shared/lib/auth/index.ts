@@ -21,7 +21,9 @@ export const getCurrentAccount = createServerFn({ method: "GET" })
       .eq("user_id", claims.sub)
       .single();
     if (error) throw error;
-    return { ...account, metadata };
+    const { data: roles, error: rolesError } = await context.supabase.rpc("current_roles");
+    if (rolesError) throw rolesError;
+    return { ...account, metadata, roles };
   });
 
 export type AccountDeletionResult = { status: "deleted" } | { status: "last-admin" };

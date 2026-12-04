@@ -11,8 +11,23 @@ Install Chromium once and start local Supabase before running the E2E suite:
 ```bash
 pnpm exec playwright install chromium
 pnpm exec supabase start
+pnpm exec supabase db query --file supabase/seed.sql
 pnpm test:e2e
 ```
+
+The local seed creates a non-sign-in placeholder admin. This lets disposable
+test admins be removed without bypassing last-admin protection. Run the seed
+command after starting an existing local stack as well; it is idempotent.
+The placeholder counts as an admin locally, so real local accounts will not
+be considered the last admin. Never apply this development seed to a hosted
+database.
+Admin tests use a parameterised PostgreSQL connection to the verified local
+database for role setup and cleanup; role assignment is not exposed as an
+application API. Extend an authenticated test with `databaseFixtures` and then
+`adminFixtures` to grant its disposable user the admin role; `adminRole.revoke()`
+removes it early when testing revocation, and the fixture cleans it up afterward.
+`databaseFixtures` also supplies `localDatabase` for other tests that need a
+direct local PostgreSQL connection.
 
 The Playwright configuration starts the app on `127.0.0.1:3001`, configured
 with the local Supabase URL, publishable key, and service role key as

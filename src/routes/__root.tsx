@@ -33,6 +33,7 @@ import {
   NavigationRailLayout,
 } from "#/shared/components/navigation-rail";
 import {
+  AdminNavigationIcon,
   BarChartNavigationIcon,
   ExploreNavigationIcon,
   MySetsNavigationIcon,
@@ -469,7 +470,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
     sessionAccount === undefined
       ? initialAccount
       : sessionAccount && initialAccount?.id === sessionAccount.id
-        ? { ...sessionAccount, metadata: initialAccount.metadata }
+        ? { ...sessionAccount, metadata: initialAccount.metadata, roles: initialAccount.roles }
         : null;
   const accountLoading = Boolean(sessionAccount && sessionAccount.id !== initialAccount?.id);
 
@@ -491,11 +492,13 @@ export function RootLayout({ children }: { children: ReactNode }) {
       }
       if (event === "SIGNED_OUT") {
         window.setTimeout(() => {
-          if (!router.state.location.pathname.startsWith("/my-sets/")) return;
+          const path = router.state.location.pathname;
+          if (!path.startsWith("/my-sets/") && path !== "/admin" && !path.startsWith("/admin/"))
+            return;
           void router
             .navigate({ to: "/{-$tab}", params: { tab: undefined } })
             .catch((error: unknown) => {
-              console.error("Could not leave My Sets after signing out.", error);
+              console.error("Could not leave the protected page after signing out.", error);
             });
         }, 0);
       }
@@ -539,6 +542,11 @@ export function RootLayout({ children }: { children: ReactNode }) {
           >
             {copy.navigation.statistics}
           </InternalLinkNavigationItem>
+          {account?.roles.includes("admin") && (
+            <InternalLinkNavigationItem to="/admin" icon={<AdminNavigationIcon />}>
+              {copy.navigation.admin}
+            </InternalLinkNavigationItem>
+          )}
         </NavigationRail>
       }
     >

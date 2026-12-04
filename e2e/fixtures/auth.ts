@@ -13,7 +13,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { getLocalSupabase } from "./local-supabase";
 
-type TestUser = { email: string; password: string };
+export type TestUser = { id: string; email: string; password: string };
 type AuthFixtures = { testUser: TestUser; signedIn: void };
 
 async function deleteTestUser(admin: SupabaseClient, userId: string) {
@@ -44,7 +44,7 @@ export const testUserFixtures: Fixtures<
     if (error) throw error;
 
     try {
-      await provide({ email, password });
+      await provide({ id: data.user.id, email, password });
     } finally {
       await deleteTestUser(admin, data.user.id);
     }

@@ -7,6 +7,7 @@ const statusSchema = v.object({
   ANON_KEY: v.pipe(v.string(), v.minLength(1)),
   SERVICE_ROLE_KEY: v.pipe(v.string(), v.minLength(1)),
   MAILPIT_URL: v.pipe(v.string(), v.url()),
+  DB_URL: v.pipe(v.string(), v.url()),
 });
 
 export function getLocalSupabase() {
@@ -17,12 +18,15 @@ export function getLocalSupabase() {
   const status = v.parse(statusSchema, JSON.parse(statusOutput));
   const url = new URL(status.API_URL);
   const mailpitUrl = new URL(status.MAILPIT_URL);
+  const databaseUrl = new URL(status.DB_URL);
   if (
     [url, mailpitUrl].some(
       (address) =>
         address.protocol !== "http:" ||
         !["127.0.0.1", "localhost", "[::1]"].includes(address.hostname),
-    )
+    ) ||
+    !["postgres:", "postgresql:"].includes(databaseUrl.protocol) ||
+    !["127.0.0.1", "localhost", "[::1]"].includes(databaseUrl.hostname)
   ) {
     throw new Error("End-to-end tests require a local Supabase instance.");
   }
@@ -31,5 +35,6 @@ export function getLocalSupabase() {
     publishableKey: status.ANON_KEY,
     serviceRoleKey: status.SERVICE_ROLE_KEY,
     mailpitUrl: mailpitUrl.origin,
+    databaseUrl: databaseUrl.href,
   };
 }

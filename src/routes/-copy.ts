@@ -37,6 +37,7 @@ export const navigation = {
   search: "Search",
   mySets: "My Sets",
   statistics: "Statistics",
+  admin: "Admin",
 } as const;
 
 export const signIn = {

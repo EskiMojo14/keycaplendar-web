@@ -27,6 +27,17 @@ export function SearchNavigationIcon({ className, ...props }: SearchNavigationIc
   );
 }
 
+export type AdminNavigationIconProps = Omit<MdSymbolProps, "children">;
+
+/** The admin shield briefly tilts and settles when its destination becomes current. */
+export function AdminNavigationIcon({ className, ...props }: AdminNavigationIconProps) {
+  return (
+    <MdSymbol {...props} {...iconBem({ modifier: "admin", extra: className })}>
+      admin_panel_settings
+    </MdSymbol>
+  );
+}
+
 export type MySetsNavigationIconProps = Omit<MdSymbolProps, "children">;
 
 /** The `bookmark` symbol, which briefly stretches downward when its destination becomes current. */

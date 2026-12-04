@@ -18,6 +18,12 @@ unavailable. The signed-in pathless layout verifies Supabase claims on the serve
 before loading its child routes. This is navigation UX, not a substitute for
 checking authorization in server functions and RLS.
 
+The Admin destination is shown only when the current account has the admin
+role. Its pathless layout checks `current_roles` again on each route load;
+signed-out visitors are sent to sign-in and other users to the home page.
+Navigation visibility and route guards do not authorise server operations:
+those must still enforce permissions independently.
+
 The router creates a Supabase client alongside its query client and store.
 Route components use that client for browser auth operations and subscriptions.
 Server functions use `withSupabase` to create a client for their own request;
