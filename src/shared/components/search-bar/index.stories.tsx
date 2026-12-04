@@ -1,0 +1,86 @@
+import { expect, fn } from "storybook/test";
+
+import { IconButton } from "#/shared/components/buttons/icon-button";
+import { MdSymbol } from "#/shared/components/symbol";
+import preview from "#storybook/preview";
+
+import { SearchBar } from "./index";
+
+const meta = preview.meta({
+  title: "Components/Search bar",
+  component: SearchBar,
+  args: { label: "Search keycap sets", onChange: fn() },
+  argTypes: { trailing: { control: false } },
+  decorators: [
+    (Story) => (
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          minHeight: "calc(100vh - 2rem)",
+          width: "100%",
+        }}
+      >
+        <Story />
+      </div>
+    ),
+  ],
+  parameters: {
+    layout: "padded",
+    controls: { include: ["label", "placeholder", "disabled", "readOnly", "trailing"] },
+  },
+});
+
+export const Default = meta.story({
+  play: async ({ canvas, userEvent, args }) => {
+    const input = canvas.getByRole("searchbox", { name: "Search keycap sets" });
+    await userEvent.type(input, "Peach");
+    await expect(input).toHaveValue("Peach");
+    await expect(args.onChange).toHaveBeenCalled();
+  },
+});
+
+export const Populated = meta.story({ args: { defaultValue: "Peach" } });
+export const Disabled = meta.story({ args: { disabled: true, defaultValue: "Peach" } });
+export const ReadOnly = meta.story({ args: { readOnly: true, defaultValue: "Peach" } });
+export const RaisedAppBarColour = meta.story({
+  render: (args) => (
+    <div
+      style={{
+        display: "flex",
+        justifyContent: "center",
+        width: "100%",
+        padding: "24px 16px",
+        backgroundColor: "var(--md-sys-color-surface-container)",
+      }}
+    >
+      <SearchBar {...args} />
+    </div>
+  ),
+  play: async ({ canvas, userEvent, args }) => {
+    const input = canvas.getByRole("searchbox", { name: "Search keycap sets" });
+    await userEvent.type(input, "Peach");
+    await expect(input).toHaveValue("Peach");
+    await expect(args.onChange).toHaveBeenCalled();
+  },
+});
+
+const onOptions = fn();
+
+export const WithTrailingAction = meta.story({
+  args: {
+    trailing: (
+      <IconButton
+        color="standard"
+        aria-label="Search options"
+        icon={<MdSymbol>tune</MdSymbol>}
+        onClick={onOptions}
+      />
+    ),
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Search options" }));
+    await expect(onOptions).toHaveBeenCalled();
+  },
+});

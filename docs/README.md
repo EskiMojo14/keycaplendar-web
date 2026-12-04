@@ -64,6 +64,7 @@ verified project decisions.
   controls, mixed and error states, form grouping, and MD3 measurements.
 - [Text fields](text-fields.md): Outlined MD3 inputs and bounded auto-growing textareas,
   floating/notched labels, supporting/error text, native forms and accessible icon actions.
+- [Search bar](search-bar.md): Standalone expressive search input, native forms and trailing actions.
 - [Native forms](native-forms.md): Shared input submission values, validation,
   controlled/uncontrolled state, external forms and cancellable reset.
 - [Markdown editor](markdown-editor.md): Markdown editing with native form support and separate

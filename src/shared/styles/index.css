@@ -19,6 +19,7 @@
 @import "#/shared/components/buttons/button-group/index.css";
 @import "#/shared/components/buttons/split-button/index.css";
 @import "#/shared/components/text-field/index.css";
+@import "#/shared/components/search-bar/index.css";
 @import "#/shared/components/markdown/editor/index.css";
 @import "#/shared/components/markdown/preview/index.css";
 @import "#/shared/components/file-input/index.css";
