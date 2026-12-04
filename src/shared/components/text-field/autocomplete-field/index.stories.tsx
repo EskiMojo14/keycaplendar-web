@@ -2,6 +2,7 @@ import { useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
 
 import { Button } from "#/shared/components/buttons/button";
+import { ButtonGroup } from "#/shared/components/buttons/button-group";
 import { FilterChip } from "#/shared/components/chip";
 import { MenuSheet } from "#/shared/components/menu";
 import { MdSymbol } from "#/shared/components/symbol";
@@ -212,6 +213,43 @@ function ProfileFilterDemo() {
           return `${labels.join(", ")}${remaining > 0 ? `, +${remaining} more` : ""}`;
         }}
       />
+      <ButtonGroup
+        variant="connected"
+        size="small"
+        aria-label="Profile selection actions"
+        style={{ marginBlockStart: 12 }}
+      >
+        <Button
+          color="tonal"
+          type="button"
+          aria-label="Select all profiles"
+          onClick={() => setValues(availableProfiles.map((option) => option.value))}
+        >
+          All
+        </Button>
+        <Button
+          color="tonal"
+          type="button"
+          aria-label="Select no profiles"
+          onClick={() => setValues([])}
+        >
+          None
+        </Button>
+        <Button
+          color="tonal"
+          type="button"
+          aria-label="Invert profile selection"
+          onClick={() =>
+            setValues((current) =>
+              availableProfiles
+                .filter((option) => !current.includes(option.value))
+                .map((option) => option.value),
+            )
+          }
+        >
+          Invert
+        </Button>
+      </ButtonGroup>
     </MenuSheet>
   );
 }
@@ -242,6 +280,21 @@ export const FilterChipMenu = meta.story({
     await expect(updatedTrigger).toHaveFocus();
     await userEvent.click(updatedTrigger);
     await waitFor(() => expect(field).toBeVisible());
+    await userEvent.click(canvas.getByRole("button", { name: "Select no profiles" }));
+    await expect(field).toHaveValue("None selected");
+    await expect(canvas.getByRole("button", { name: "Profile: None" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Invert profile selection" }));
+    await expect(field).toHaveValue("Cherry, OEM, +2 more");
+    await userEvent.click(field);
+    await userEvent.keyboard("OEM");
+    await userEvent.click(canvas.getByRole("option", { name: "OEM" }));
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(canvas.getByRole("button", { name: "Invert profile selection" }));
+    await expect(field).toHaveValue("OEM");
+    await expect(canvas.getByRole("button", { name: "Profile: 1 selected" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Select all profiles" }));
+    await expect(field).toHaveValue("Cherry, OEM, +2 more");
+    await expect(canvas.getByRole("button", { name: "Profile: All" })).toBeVisible();
   },
 });
 
