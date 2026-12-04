@@ -6,4 +6,7 @@ export const metadata = {
   description: "Search the Keycaplendar catalogue of keycap sets.",
 } as const;
 
-export const comingSoon = "Search is coming soon";
+export const emptyState = {
+  title: "Find your next favourite keyset",
+  supporting: "Enter a keyset name in the search bar above.",
+} as const;

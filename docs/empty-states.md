@@ -73,6 +73,13 @@ group, with 16px before the action. Title-large and body-medium font tokens alwa
 include their matching letter spacing. Theme colors inherit light, dark, and
 contrast settings.
 
+Page-level empty states are centred horizontally and vertically within the
+available main content area, excluding the app bar, route tabs, footer and
+navigation. The navigation layout and tab panels provide this alignment for
+direct empty-state children, including root error and not-found wrappers.
+Content still grows and scrolls on short screens or with enlarged text; embedded
+empty states keep their natural height.
+
 Render this only after deciding that the view is empty or unavailable, not in
 place of a loading indicator. The component does not fetch data, move focus,
 announce itself as a live region, or animate its entrance. Handle any asynchronous

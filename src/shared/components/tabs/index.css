@@ -401,6 +401,11 @@
   &__route-panel {
     flex: 1 0 auto;
     min-inline-size: 0;
+
+    &:has(> .empty-state) {
+      display: grid;
+      align-items: safe center;
+    }
   }
 }
 

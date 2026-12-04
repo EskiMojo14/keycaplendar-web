@@ -542,7 +542,10 @@ test("the search route shows an editable search bar in place of its app bar titl
   await expect.element(search).toBeVisible();
   await expect.element(banner.getByRole("heading")).not.toBeInTheDocument();
   await expect
-    .element(page.getByRole("heading", { name: "Search is coming soon", level: 1 }))
+    .element(page.getByRole("heading", { name: "Find your next favourite keyset", level: 1 }))
+    .toBeVisible();
+  await expect
+    .element(page.getByText("Enter a keyset name in the search bar above."))
     .toBeVisible();
   await search.fill("Peach");
   await expect.element(search).toHaveValue("Peach");

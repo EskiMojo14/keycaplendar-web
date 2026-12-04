@@ -37,6 +37,12 @@
     flex: 1 0 auto;
     min-inline-size: 0;
 
+    &:has(> .empty-state, > .root-fallback) {
+      display: flex;
+      flex-direction: column;
+      justify-content: safe center;
+    }
+
     &:has(> .tabs__panels) {
       display: flex;
       flex-direction: column;

@@ -126,7 +126,7 @@ Existing routes that passed a component type as `tabs` should pass an element
 instead: change `tabs: ExampleTabs` to `tabs: <ExampleTabs />`.
 
 The search route places an unconnected `SearchBar` in the search slot; the
-coming-soon message supplies the page heading.
+introductory empty state supplies the page heading and prompts users to enter a keyset name.
 
 Storybook's **Components / Top app bar** shows the bar in a scrolling region,
 including title-only, long-title, search with and without navigation, and tab examples.
