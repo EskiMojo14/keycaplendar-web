@@ -380,6 +380,45 @@ isOneToOne: false
 "revoke_editor":
 { Args: { "target_user_id": string }; Returns: undefined
                            },
+"search_keysets":
+{ Args: { "p_query": string }; Returns: {
+              "_eta": string | null,
+"_eta_precision": Database["public"]['Enums']["date_precision"] | null,
+"_original_eta": string | null,
+"_original_eta_precision": Database["public"]['Enums']["date_precision"] | null,
+"_ship_date": string | null,
+"_ship_date_precision": Database["public"]['Enums']["date_precision"] | null,
+"colorway": string,
+"created_at": string,
+"details": string,
+"eta": string | null,
+"gb_end": string | null,
+"gb_launch": string | null,
+"gb_launch_precision": Database["public"]['Enums']["date_precision"],
+"ic_date": string,
+"id": string,
+"manufacturer": string | null,
+"notes": string | null,
+"original_eta": string | null,
+"profile": string,
+"revision": number | null,
+"sales_graph": string | null,
+"seed_color": string | null,
+"ship_date": string | null,
+"shipped": boolean | null,
+"short_id": string,
+"status": Database["public"]['Enums']["keyset_status"] | null,
+"status_override": Database["public"]['Enums']["keyset_status"] | null,
+"supplemental_images": (string)[],
+"thumbnail": string,
+"updated_at": string
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "keysets_with_status"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
 "unlink_designer_user":
 { Args: { "p_designer_username": string }; Returns: undefined
                            }

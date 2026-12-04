@@ -296,10 +296,11 @@ Supabase client. `createSupabaseAdminServerFn` supplies the server-only admin
 client when privileged access is necessary. Their underlying `withSupabase`
 and `withSupabaseAdmin` middleware remain available for server routes.
 
-The RPCs live in the already exposed `public` schema so the local Data API can
-start before migrations have created application objects. Each RPC is a
-`SECURITY DEFINER` function with a fixed empty `search_path`, explicit
-authentication or role checks, and execution revoked from `PUBLIC`, `anon`,
+The authorization and mutation RPCs live in the already exposed `public`
+schema so the local Data API can start before migrations have created
+application objects. These RPCs are `SECURITY DEFINER` functions with a fixed
+empty `search_path`, explicit authentication or role checks, and execution
+revoked from `PUBLIC`, `anon`,
 and `service_role`; only `authenticated` receives execution grants. Do not
 broaden those grants.
 
@@ -368,6 +369,24 @@ This is only a display hint: RLS remains authoritative for every mutation.
 For regular reads and editor-managed table mutations, continue using the public
 schema through the Supabase SDK. Never put a Supabase secret key in browser
 code; server-side secret-key access bypasses these client RLS policies.
+
+## Keyset search
+
+The public `search_keysets` RPC returns a chainable Supabase query. It matches
+case-insensitive literal substrings in IDs,
+profile, colourway, manufacturer, designer names and colour codes. A combined
+name can match portions of the profile followed by portions of the colourway.
+Blank searches return no rows.
+
+Results rank exact names first, then name prefixes, name substrings, and other
+matches. Full names, profiles and colourways can match exactly; ties are ordered
+by full name and ID. Ranking happens before a caller's limit. The RPC runs as
+the caller, respecting catalogue grants and RLS.
+
+```ts
+const { data, error } = await supabase.rpc("search_keysets", { p_query: query }).limit(10);
+if (error) throw error;
+```
 
 ## Verification
 
