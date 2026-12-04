@@ -1,0 +1,219 @@
+import { radEventListeners } from "rad-event-listeners";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
+import { useFocusWithin } from "react-aria/useFocusWithin";
+import { useInteractOutside } from "react-aria/useInteractOutside";
+import BEMHelper from "react-bem-helper";
+
+import { IconButton } from "#/shared/components/buttons/icon-button";
+import { List, ListItem, ListItemAction } from "#/shared/components/list";
+import { SearchBar } from "#/shared/components/search/search-bar";
+import type { SearchBarProps } from "#/shared/components/search/search-bar";
+import { MdSymbol } from "#/shared/components/symbol";
+import { useNativeFormReset } from "#/shared/hooks/use-native-form-value";
+import { mergeRefs } from "#/shared/lib/merge-refs";
+import { isPopoverOpen, positionPopover } from "#/shared/lib/popover";
+import { normalizeSearchText } from "#/shared/lib/search-text";
+
+import * as copy from "./copy";
+
+const bem = BEMHelper("search-suggestions");
+
+export interface SearchSuggestion {
+  value: string;
+  icon?: ReactNode;
+}
+
+export interface SearchSuggestionsProps extends Omit<SearchBarProps, "onSelect"> {
+  suggestions: ReadonlyArray<SearchSuggestion>;
+  onSelect: (suggestion: SearchSuggestion) => void;
+  onRemove: (suggestion: SearchSuggestion) => void;
+}
+
+export function SearchSuggestions({
+  suggestions,
+  onSelect,
+  onRemove,
+  onFocus,
+  onClick,
+  onChange,
+  ref,
+  disabled,
+  readOnly,
+  value,
+  defaultValue,
+  ...searchProps
+}: SearchSuggestionsProps) {
+  const id = useId();
+  const anchorName = `--search-suggestions-${id.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
+  const rootRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const suppressOpen = useRef(false);
+  const inputRefs = useMemo(() => mergeRefs(inputRef, ref), [inputRef, ref]);
+  const [open, setOpen] = useState(false);
+  const [uncontrolledValue, setUncontrolledValue] = useState(String(defaultValue ?? ""));
+  const query = normalizeSearchText(String(value ?? uncontrolledValue).trim());
+  const matches = suggestions.filter((suggestion) =>
+    normalizeSearchText(suggestion.value).includes(query),
+  );
+  useNativeFormReset(inputRef, () => {
+    if (value === undefined) setUncontrolledValue(inputRef.current?.value ?? "");
+  });
+  if (open && (disabled || readOnly)) setOpen(false);
+
+  const { focusWithinProps } = useFocusWithin({
+    onBlurWithin: (event) => {
+      if (event.relatedTarget) setOpen(false);
+    },
+  });
+  useInteractOutside({
+    ref: rootRef,
+    isDisabled: !open,
+    onInteractOutsideStart: () => setOpen(false),
+    onInteractOutside: () => setOpen(false),
+  });
+
+  function focusInput() {
+    suppressOpen.current = true;
+    inputRef.current?.focus();
+    suppressOpen.current = false;
+  }
+
+  function selectSuggestion(suggestion: SearchSuggestion) {
+    const input = inputRef.current;
+    if (!input || input.matches(":disabled") || input.readOnly) return;
+    const valueDescriptor = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+    if (!valueDescriptor?.set) throw new Error("The native input value setter is unavailable.");
+    valueDescriptor.set.call(input, suggestion.value);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    setOpen(false);
+    focusInput();
+    onSelect(suggestion);
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (!open || event.defaultPrevented) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      setOpen(false);
+      focusInput();
+    } else if (event.key === "ArrowDown" && event.target === inputRef.current) {
+      const firstAction =
+        panelRef.current?.querySelector<HTMLButtonElement>("button:not(:disabled)");
+      if (firstAction) {
+        event.preventDefault();
+        firstAction.focus();
+      }
+    }
+  }
+
+  useEffect(() => {
+    const root = rootRef.current;
+    const panel = panelRef.current;
+    if (!open || !root || !panel) return undefined;
+
+    if (!isPopoverOpen(panel)) panel.showPopover();
+
+    const header = root.closest("header");
+    const layout = root.closest(".navigation-rail-layout");
+    const navigation = layout?.querySelector<HTMLElement>(":scope > nav");
+    const position = () => {
+      positionPopover(panel, root, "start");
+      const top = header?.getBoundingClientRect().bottom ?? root.getBoundingClientRect().bottom;
+      const bottom = navigation ? window.innerHeight - navigation.getBoundingClientRect().top : 0;
+      panel.style.setProperty("--search-suggestions-top", `${Math.max(0, top)}px`);
+      panel.style.setProperty("--search-suggestions-bottom", `${Math.max(0, bottom)}px`);
+    };
+    const observer = new ResizeObserver(position);
+    observer.observe(root);
+    if (header) observer.observe(header);
+    if (navigation) observer.observe(navigation);
+    const listeners = new AbortController();
+    const { signal } = listeners;
+    radEventListeners(document, { scroll: [position, true] }, { signal });
+    radEventListeners(window, { resize: position }, { signal });
+    position();
+
+    return () => {
+      listeners.abort();
+      observer.disconnect();
+      if (isPopoverOpen(panel)) panel.hidePopover();
+    };
+  }, [open, panelRef, rootRef]);
+
+  return (
+    // The wrapper handles keyboard events from its native search input and list actions.
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions
+    <div
+      {...bem()}
+      {...focusWithinProps}
+      ref={rootRef}
+      style={{ anchorName }}
+      onKeyDown={handleKeyDown}
+    >
+      <SearchBar
+        {...searchProps}
+        ref={inputRefs}
+        disabled={disabled}
+        readOnly={readOnly}
+        value={value}
+        defaultValue={defaultValue}
+        aria-controls={open ? `${id}-suggestions` : undefined}
+        onFocus={(event) => {
+          onFocus?.(event);
+          if (!suppressOpen.current && !event.currentTarget.matches(":disabled") && !readOnly)
+            setOpen(true);
+        }}
+        onClick={(event) => {
+          onClick?.(event);
+          if (!event.defaultPrevented && !event.currentTarget.matches(":disabled") && !readOnly)
+            setOpen(true);
+        }}
+        onChange={(event) => {
+          setUncontrolledValue(event.currentTarget.value);
+          onChange?.(event);
+          if (!event.currentTarget.matches(":disabled") && !readOnly) setOpen(true);
+        }}
+      />
+      <div
+        {...bem({ element: "panel", extra: "menu-sheet" })}
+        id={`${id}-suggestions`}
+        ref={panelRef}
+        style={{ positionAnchor: anchorName }}
+        popover="manual"
+        inert={!open}
+      >
+        {matches.length ? (
+          <List variant="standard" keyboardNavigation aria-label={copy.suggestions}>
+            {matches.map((suggestion) => (
+              <ListItem
+                key={suggestion.value}
+                leading={suggestion.icon && <span aria-hidden="true">{suggestion.icon}</span>}
+                trailing={
+                  <IconButton
+                    color="standard"
+                    size="small"
+                    aria-label={copy.removeSuggestion(suggestion.value)}
+                    icon={<MdSymbol>close</MdSymbol>}
+                    onClick={() => {
+                      focusInput();
+                      onRemove(suggestion);
+                    }}
+                  />
+                }
+              >
+                <ListItemAction onClick={() => selectSuggestion(suggestion)}>
+                  {suggestion.value}
+                </ListItemAction>
+              </ListItem>
+            ))}
+          </List>
+        ) : (
+          <output {...bem({ element: "empty" })}>{copy.empty}</output>
+        )}
+      </div>
+    </div>
+  );
+}

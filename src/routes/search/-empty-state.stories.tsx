@@ -3,7 +3,7 @@ import {
   NavigationRail,
   NavigationRailLayout,
 } from "#/shared/components/navigation-rail";
-import { SearchBar } from "#/shared/components/search-bar";
+import { SearchBar } from "#/shared/components/search/search-bar";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TabPanels } from "#/shared/components/tabs";
 import { TopAppBar } from "#/shared/components/top-app-bar";

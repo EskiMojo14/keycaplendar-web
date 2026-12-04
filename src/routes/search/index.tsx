@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { IconButton } from "#/shared/components/buttons/icon-button";
-import { SearchBar } from "#/shared/components/search-bar";
+import { SearchBar } from "#/shared/components/search/search-bar";
 import { MdSymbol } from "#/shared/components/symbol";
 import { pageMetadata } from "#/shared/lib/metadata";
 

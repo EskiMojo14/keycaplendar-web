@@ -2,7 +2,7 @@ import { expect, fn } from "storybook/test";
 
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { PreferencesAction } from "#/shared/components/prefs/dialog";
-import { SearchBar } from "#/shared/components/search-bar";
+import { SearchBar } from "#/shared/components/search/search-bar";
 import { MdSymbol } from "#/shared/components/symbol";
 import { Tab, TabList, TabPanel, Tabs } from "#/shared/components/tabs";
 import preview from "#storybook/preview";

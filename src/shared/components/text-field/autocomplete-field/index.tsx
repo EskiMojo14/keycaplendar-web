@@ -22,6 +22,7 @@ import { useHapticFeedback } from "#/shared/lib/feedback/haptics";
 import { useSoundEffect } from "#/shared/lib/feedback/sounds";
 import { mergeRefs } from "#/shared/lib/merge-refs";
 import { isPopoverOpen, positionPopover } from "#/shared/lib/popover";
+import { normalizeSearchText } from "#/shared/lib/search-text";
 
 import * as copy from "./copy";
 
@@ -138,13 +139,6 @@ function AutocompleteFieldOptionItem({ option, state }: AutocompleteFieldOptionI
       </span>
     </button>
   );
-}
-
-function optionText(text: string) {
-  return text
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLocaleLowerCase();
 }
 
 export function AutocompleteField<const TValue extends string = string>(
@@ -281,7 +275,7 @@ export function AutocompleteField<const TValue extends string = string>(
       }
     },
     defaultFilter: (text, input) =>
-      query === null || optionText(text).includes(optionText(input.trim())),
+      query === null || normalizeSearchText(text).includes(normalizeSearchText(input.trim())),
     allowsEmptyCollection: true,
     isDisabled: disabled,
     isReadOnly: blocked,
@@ -363,13 +357,14 @@ export function AutocompleteField<const TValue extends string = string>(
 
   function finalizeQuery() {
     if (query !== null && canInteract()) {
-      const normalizedQuery = optionText(query.trim());
+      const normalizedQuery = normalizeSearchText(query.trim());
       const matches = options.filter(
-        (option) => !option.disabled && optionText(option.label.trim()) === normalizedQuery,
+        (option) =>
+          !option.disabled && normalizeSearchText(option.label.trim()) === normalizedQuery,
       );
       const match = matches.length === 1 ? matches[0] : undefined;
       const knownLabel = options.some(
-        (option) => optionText(option.label.trim()) === normalizedQuery,
+        (option) => normalizeSearchText(option.label.trim()) === normalizedQuery,
       );
       const freeform =
         allowUnknown && !knownLabel && !optionMap.get(query)?.disabled ? query : undefined;

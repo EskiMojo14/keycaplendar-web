@@ -7,7 +7,7 @@ import preview from "#storybook/preview";
 import { SearchBar } from "./index";
 
 const meta = preview.meta({
-  title: "Components/Search bar",
+  title: "Components/Search/Search bar",
   component: SearchBar,
   args: { label: "Search keycap sets", onChange: fn() },
   argTypes: { trailing: { control: false } },

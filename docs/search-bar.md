@@ -4,7 +4,7 @@
 not open a search view, provide suggestions or perform searches.
 
 ```tsx
-import { SearchBar } from "#/shared/components/search-bar";
+import { SearchBar } from "#/shared/components/search/search-bar";
 
 <search>
   <form action="/search" method="get">
@@ -40,8 +40,47 @@ removes the transition.
 
 Storybook includes an example against the raised app bar's surface colour.
 
-The responsive expanded search view and its focus, suggestions and results
-behaviour are intentionally outside this component's current scope.
+## Search suggestions
+
+`SearchSuggestions` combines the search bar with caller-provided suggestions.
+It opens on focus, shows an ordinary action list, and closes on selection,
+Escape, or focus/pointer interaction outside. Arrow Down moves from the input
+to the list; its actions support arrow keys, Home and End. Selection updates the
+input, invokes its `onChange`, restores input focus and calls `onSelect`.
+Suggestions are filtered by a case-insensitive, accent-insensitive substring
+of the input, ignoring surrounding whitespace, as in `AutocompleteField`.
+The caller owns submission and any history persistence.
+
+```tsx
+import { SearchSuggestions } from "#/shared/components/search/search-suggestions";
+
+<SearchSuggestions
+  label="Search keycap sets"
+  suggestions={[{ value: "Peach" }, { value: "Botanical" }]}
+  onSelect={(suggestion) => search(suggestion.value)}
+  onRemove={(suggestion) => removeSuggestion(suggestion.value)}
+/>;
+```
+
+Suggestions have unique `value` strings and may include a decorative `icon`.
+Each suggestion has an independent remove action. `onRemove` requests removal;
+the caller updates the suggestions. Focus returns to the input and the panel
+stays open.
+The input accepts `SearchBar` props, including controlled values and native form
+attributes; a controlled owner must apply the `onChange` value. An empty list
+announces that there are no suggestions. Disabled and read-only inputs do not
+open the panel.
+
+The panel docks beneath the bar on larger screens, using the shared anchored
+popover positioning and fallback. At widths up to 904px it fills the viewport
+between the nearest app-bar `header` and the bottom navigation in
+`NavigationRailLayout`; without those containers it fills from the bar to the
+bottom of the viewport. It tracks resizing and scrolling. Keep the search
+control inside the app bar and the layout when those boundaries are needed.
+
+The search components live under `src/shared/components/search`. Replace imports
+from `#/shared/components/search-bar` with
+`#/shared/components/search/search-bar` after the move.
 
 ## References
 
