@@ -110,6 +110,29 @@ export const WithSearch = meta.story({
   },
 });
 
+export const WithSearchAndNavigation = meta.story({
+  args: {
+    title: undefined,
+    subtitle: undefined,
+    search: <SearchBar label="Search keysets" />,
+    actions: (
+      <IconButton
+        aria-label="Account"
+        color="standard"
+        icon={<MdSymbol>account_circle</MdSymbol>}
+      />
+    ),
+  },
+  play: async ({ canvas, userEvent }) => {
+    const navigation = canvas.getByRole("button", { name: "Go back" });
+    await userEvent.click(navigation);
+    await expect(navigation).toHaveFocus();
+    const input = canvas.getByRole("searchbox", { name: "Search keysets" });
+    await userEvent.type(input, "Peach");
+    await expect(input).toHaveValue("Peach");
+  },
+});
+
 export const WithTabs = meta.story({
   args: { title: "Calendar" },
   render: (args) => (

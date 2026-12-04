@@ -35,8 +35,10 @@ Set `headingLevel` from 1 to 6 to fit the document outline. A `search` slot
 accepts a search control in the title row, after navigation and any title and
 before actions. Without a title, the search slot is centred across the bar
 when space permits; on narrower bars it uses the space available beside the
-controls. When omitting the title, provide an appropriate page heading
-elsewhere. `navigation` and
+controls. The search row uses 4px outer padding, at least 8px between the
+search control and adjacent actions, and space for 48px icon-button targets.
+Its default height is 64px; larger density settings may increase it. When
+omitting the title, provide an appropriate page heading elsewhere. `navigation` and
 `actions` are optional slots for existing buttons or links; icon-only controls
 need accessible names. The optional `subtitle` appears below the title and
 uses the label-medium and on-surface-variant tokens. The header forwards native attributes, `className`, and
@@ -124,7 +126,7 @@ The search route places an unconnected `SearchBar` in the search slot; the
 coming-soon message supplies the page heading.
 
 Storybook's **Components / Top app bar** shows the bar in a scrolling region,
-including title-only, long-title, search, and tab examples.
+including title-only, long-title, search with and without navigation, and tab examples.
 
 ## References
 

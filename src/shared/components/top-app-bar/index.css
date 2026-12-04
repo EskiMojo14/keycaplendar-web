@@ -25,6 +25,11 @@
   &__row:has(> .top-app-bar__search):not(:has(> .top-app-bar__headline)) {
     display: grid;
     grid-template-columns: minmax(auto, 1fr) minmax(0, max(312px, 50%)) minmax(auto, 1fr);
+    padding: 4px;
+
+    & > :is(.top-app-bar__navigation, .top-app-bar__actions) {
+      padding-inline: 4px;
+    }
 
     & > .top-app-bar__navigation {
       grid-column: 1;
