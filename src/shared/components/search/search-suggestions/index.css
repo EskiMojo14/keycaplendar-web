@@ -37,12 +37,6 @@
       }
     }
   }
-
-  &__empty {
-    margin: 0;
-    padding: 16px;
-    font: var(--md-sys-typescale-body-large);
-  }
 }
 
 @media (--phone), (--tablet-small) {

@@ -51,6 +51,12 @@ Suggestions are filtered by a case-insensitive, accent-insensitive substring
 of the input, ignoring surrounding whitespace, as in `AutocompleteField`.
 The caller owns submission and any history persistence.
 
+The search route keeps its query in `?query=` and stores up to eight recent,
+non-empty searches in browser local storage. Enter, selecting a suggestion, or
+pausing for two seconds saves a search; matching entries are moved to the
+front. History stays on the device and can be removed from the suggestions.
+Direct links and browser navigation restore the query without saving it.
+
 ```tsx
 import { SearchSuggestions } from "#/shared/components/search/search-suggestions";
 
@@ -90,11 +96,10 @@ import { SearchSuggestions } from "#/shared/components/search/search-suggestions
 The built-in suggestions form one `MenuGroup`; children can use `MenuGroup`
 to create further gap-separated groups, or supply other content. Children own
 their presentation and interactions. If there are no matching suggestions and
-the children are absent or return `null`, the empty message is shown.
+the children are absent or return `null`, the panel stays closed.
 The input accepts `SearchBar` props, including controlled values and native form
-attributes; a controlled owner must apply the `onChange` value. An empty list
-announces that there are no suggestions. Disabled and read-only inputs do not
-open the panel.
+attributes; a controlled owner must apply the `onChange` value. Disabled and
+read-only inputs do not open the panel.
 
 The panel docks beneath the bar on larger screens, using the shared anchored
 popover positioning and fallback. At widths up to 904px it fills the viewport

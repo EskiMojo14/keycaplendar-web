@@ -499,6 +499,158 @@ test("route app bar navigation and actions are interactive and change with the r
   await expect.element(action).not.toBeInTheDocument();
 });
 
+test("search route saves committed queries and offers removable history", async () => {
+  const historyKey = "keycaplendar.search-history";
+  localStorage.removeItem(historyKey);
+  onTestFinished(() => localStorage.removeItem(historyKey));
+  const router = createNavigationRouter();
+  router.update({
+    ...router.options,
+    history: createMemoryHistory({ initialEntries: ["/search?query=123"] }),
+    InnerWrap: RootLayout,
+    defaultViewTransition: false,
+  });
+  await page.render(<RouterProvider router={router} />);
+  const input = page.getByRole("searchbox", { name: "Search keysets" });
+  await expect.element(input).toHaveValue("123");
+  await userEvent.fill(input, "Botanical");
+  await expect.poll(() => router.state.location.search.query).toBe("Botanical");
+  expect(localStorage.getItem(historyKey)).toBeNull();
+  await userEvent.keyboard("{Enter}");
+  expect(JSON.parse(localStorage.getItem(historyKey) ?? "null")).toEqual(["Botanical"]);
+
+  await userEvent.fill(input, "botanical");
+  await userEvent.keyboard("{Enter}");
+  expect(JSON.parse(localStorage.getItem(historyKey) ?? "null")).toEqual(["botanical"]);
+  await userEvent.fill(input, "Peach");
+  await expect
+    .poll(() => localStorage.getItem(historyKey), { timeout: 4000 })
+    .toBe(JSON.stringify(["Peach", "botanical"]));
+
+  await router.navigate({ to: "/{-$tab}", params: { tab: undefined } });
+  await router.navigate({ to: "/search", search: { query: undefined } });
+  await userEvent.click(input);
+  await expect.element(page.getByRole("button", { name: "Peach", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Remove Peach from suggestions" }).click();
+  expect(JSON.parse(localStorage.getItem(historyKey) ?? "null")).toEqual(["botanical"]);
+  await page.getByRole("button", { name: "botanical", exact: true }).click();
+  await expect.element(input).toHaveValue("botanical");
+  await expect.poll(() => router.state.location.search.query).toBe("botanical");
+});
+
+test("search route does not save an IME confirmation as a search", async () => {
+  const historyKey = "keycaplendar.search-history";
+  localStorage.removeItem(historyKey);
+  onTestFinished(() => localStorage.removeItem(historyKey));
+  const router = createNavigationRouter();
+  router.update({
+    ...router.options,
+    history: createMemoryHistory({ initialEntries: ["/search"] }),
+    InnerWrap: RootLayout,
+    defaultViewTransition: false,
+  });
+  await page.render(<RouterProvider router={router} />);
+  const input = page.getByRole("searchbox", { name: "Search keysets" });
+  await userEvent.type(input, "Peach");
+  await expect.element(input).toHaveValue("Peach");
+  await expect.poll(() => router.state.location.search.query).toBe("Peach");
+  input
+    .element()
+    .dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Enter", isComposing: true, bubbles: true }),
+    );
+  input
+    .element()
+    // Safari can report 229 for the composition-confirming Enter key.
+    // oxlint-disable-next-line typescript/no-deprecated
+    .dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", keyCode: 229, bubbles: true }));
+  expect(localStorage.getItem(historyKey)).toBeNull();
+  await userEvent.keyboard("{Enter}");
+  expect(JSON.parse(localStorage.getItem(historyKey) ?? "null")).toEqual(["Peach"]);
+});
+
+test("search route keeps only the eight most recent saved searches", async () => {
+  const historyKey = "keycaplendar.search-history";
+  localStorage.setItem(
+    historyKey,
+    JSON.stringify(["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"]),
+  );
+  onTestFinished(() => localStorage.removeItem(historyKey));
+  const router = createNavigationRouter();
+  router.update({
+    ...router.options,
+    history: createMemoryHistory({ initialEntries: ["/search"] }),
+    InnerWrap: RootLayout,
+    defaultViewTransition: false,
+  });
+  await page.render(<RouterProvider router={router} />);
+  const input = page.getByRole("searchbox", { name: "Search keysets" });
+  await input.click();
+  await expect.element(page.getByRole("button", { name: "Eight", exact: true })).toBeVisible();
+  await expect
+    .element(page.getByRole("button", { name: "Nine", exact: true }))
+    .not.toBeInTheDocument();
+  expect(JSON.parse(localStorage.getItem(historyKey) ?? "null")).toHaveLength(8);
+  await userEvent.fill(input, "New search");
+  await userEvent.keyboard("{Enter}");
+  expect(JSON.parse(localStorage.getItem(historyKey) ?? "null")).toEqual([
+    "New search",
+    "One",
+    "Two",
+    "Three",
+    "Four",
+    "Five",
+    "Six",
+    "Seven",
+  ]);
+});
+
+test("search route restores browser navigation without saving the abandoned draft", async () => {
+  const historyKey = "keycaplendar.search-history";
+  localStorage.removeItem(historyKey);
+  onTestFinished(() => localStorage.removeItem(historyKey));
+  const router = createNavigationRouter();
+  router.update({
+    ...router.options,
+    history: createMemoryHistory({
+      initialEntries: ["/search?query=Peach", "/search?query=Cherry"],
+    }),
+    InnerWrap: RootLayout,
+    defaultViewTransition: false,
+  });
+  await page.render(<RouterProvider router={router} />);
+  const input = page.getByRole("searchbox", { name: "Search keysets" });
+  await expect.element(input).toHaveValue("Cherry");
+  await userEvent.fill(input, "Unfinished");
+  router.history.back();
+  await expect.element(input).toHaveValue("Peach");
+  await new Promise((resolve) => setTimeout(resolve, 2200));
+  expect(localStorage.getItem(historyKey)).toBeNull();
+});
+
+test("search route reports when history cannot be saved", async () => {
+  using storage = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+    throw new Error("Storage is unavailable");
+  });
+  using error = vi.spyOn(console, "error").mockImplementation(() => {});
+  const router = createNavigationRouter();
+  router.update({
+    ...router.options,
+    history: createMemoryHistory({ initialEntries: ["/search"] }),
+    InnerWrap: RootLayout,
+    defaultViewTransition: false,
+  });
+  await page.render(<RouterProvider router={router} />);
+  const input = page.getByRole("searchbox", { name: "Search keysets" });
+  await userEvent.fill(input, "Peach");
+  await userEvent.keyboard("{Enter}");
+  await expect
+    .element(page.getByText("Search history could not be saved or loaded on this device."))
+    .toBeVisible();
+  expect(storage).toHaveBeenCalled();
+  expect(error).toHaveBeenCalled();
+});
+
 test("set routes show a placeholder sort action with app bar tooltips", async () => {
   const router = createNavigationRouter();
   router.update({ ...router.options, InnerWrap: RootLayout, defaultViewTransition: false });

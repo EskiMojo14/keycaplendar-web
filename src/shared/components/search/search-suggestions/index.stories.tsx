@@ -92,7 +92,17 @@ const meta = preview.meta({
 
 export const Default = meta.story({});
 
-export const Empty = meta.story({ args: { suggestions: [] } });
+export const Empty = meta.story({
+  args: { suggestions: [] },
+  play: async ({ canvas, userEvent }) => {
+    const input = canvas.getByRole("searchbox", { name: "Search keycap sets" });
+    await userEvent.click(input);
+    await expect(input).not.toHaveAttribute("aria-controls");
+    await expect(
+      canvas.queryByRole("list", { name: "Search suggestions" }),
+    ).not.toBeInTheDocument();
+  },
+});
 
 export const GroupedWithExtraContent = meta.story({
   args: {

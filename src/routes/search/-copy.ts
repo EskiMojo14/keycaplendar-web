@@ -1,5 +1,6 @@
 export const searchLabel = "Search keysets";
 export const sortLabel = "Sort";
+export const historyError = "Search history could not be saved or loaded on this device.";
 
 export const metadata = {
   title: "Search Keycap Sets",

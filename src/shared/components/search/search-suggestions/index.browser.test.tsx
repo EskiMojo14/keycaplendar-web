@@ -107,7 +107,9 @@ test("remove actions request removal without selecting and keep search open", as
   expect(onRemove).toHaveBeenCalledWith({ value: "Botanical" });
   expect(onSelect).not.toHaveBeenCalled();
   await expect.element(input).toHaveFocus();
-  await expect.element(page.getByRole("status")).toHaveTextContent("No suggestions");
+  await expect
+    .element(page.getByRole("list", { name: "Search suggestions" }))
+    .not.toBeInTheDocument();
 });
 
 test("filtering follows the uncontrolled input, clearing and external form reset", async () => {
@@ -138,7 +140,9 @@ test("filtering follows the uncontrolled input, clearing and external form reset
     .element(page.getByRole("button", { name: "Café", exact: true }))
     .not.toBeInTheDocument();
   await input.fill("nothing");
-  await expect.element(page.getByRole("status")).toHaveTextContent("No suggestions");
+  await expect
+    .element(page.getByRole("list", { name: "Search suggestions" }))
+    .not.toBeInTheDocument();
   await page.getByRole("button", { name: "Clear search" }).click();
   await expect.element(page.getByRole("button", { name: "Café", exact: true })).toBeVisible();
   await expect.element(page.getByRole("button", { name: "Peach", exact: true })).toBeVisible();
@@ -204,11 +208,10 @@ test("extra content receives the input and remains accessible without matching s
   await expect.element(page.getByRole("group", { name: "Designers" })).toBeVisible();
   await input.fill("bot");
   await expect.element(page.getByRole("link", { name: "Botanical designer" })).toBeVisible();
-  await expect.element(page.getByRole("status")).not.toBeInTheDocument();
   await userEvent.keyboard("{ArrowDown}");
   await expect.element(page.getByRole("link", { name: "Botanical designer" })).toHaveFocus();
   await input.fill("nothing");
-  await expect.element(page.getByRole("status")).toHaveTextContent("No suggestions");
+  await expect.element(page.getByRole("group", { name: "Designers" })).not.toBeInTheDocument();
   await rendered.rerender(
     <SearchSuggestions
       label="Search keysets"
@@ -222,7 +225,7 @@ test("extra content receives the input and remains accessible without matching s
   await expect.element(page.getByRole("button", { name: "Browse designers" })).toBeVisible();
 });
 
-test("an empty suggestion list is announced and read-only search does not open it", async () => {
+test("an empty suggestion list stays closed and read-only search does not open it", async () => {
   const rendered = await page.render(
     <SearchSuggestions
       label="Search keysets"
@@ -231,8 +234,9 @@ test("an empty suggestion list is announced and read-only search does not open i
       onRemove={() => {}}
     />,
   );
-  await page.getByRole("searchbox").click();
-  await expect.element(page.getByRole("status")).toHaveTextContent("No suggestions");
+  const input = page.getByRole("searchbox");
+  await input.click();
+  await expect.element(input).not.toHaveAttribute("aria-controls");
   await rendered.rerender(
     <SearchSuggestions
       label="Search keysets"

@@ -1,18 +1,50 @@
+import { useDebouncer } from "@tanstack/react-pacer";
 import { createFileRoute } from "@tanstack/react-router";
+import { useCallback, useEffect, useRef, useState } from "react";
+import * as v from "valibot";
 
 import { IconButton } from "#/shared/components/buttons/icon-button";
-import { SearchBar } from "#/shared/components/search/search-bar";
+import { SearchSuggestions } from "#/shared/components/search/search-suggestions";
 import { MdSymbol } from "#/shared/components/symbol";
 import { pageMetadata } from "#/shared/lib/metadata";
+import { normalizeSearchText } from "#/shared/lib/search-text";
+import { showSnackbar } from "#/shared/lib/snackbar";
+import { useAppDispatch } from "#/shared/store/hooks";
 
 import * as copy from "./-copy";
 import { SearchEmptyState } from "./-empty-state";
 
+const historyKey = "keycaplendar.search-history";
+const historyLimit = 8;
+const searchSchema = v.looseObject({
+  query: v.optional(
+    v.fallback(
+      v.pipe(
+        v.nullish(v.union([v.string(), v.number(), v.boolean()])),
+        v.transform((value) => (value === undefined ? undefined : String(value))),
+      ),
+      undefined,
+    ),
+  ),
+});
+const historySchema = v.array(v.string());
+
+function readHistory() {
+  const stored = window.localStorage.getItem(historyKey);
+  if (stored === null) return [];
+  const history = v.parse(historySchema, JSON.parse(stored));
+  if (history.length <= historyLimit) return history;
+  const trimmed = history.slice(0, historyLimit);
+  window.localStorage.setItem(historyKey, JSON.stringify(trimmed));
+  return trimmed;
+}
+
 export const Route = createFileRoute("/search/")({
+  validateSearch: searchSchema,
   head: () => pageMetadata({ ...copy.metadata, canonicalPath: "/search" }),
   staticData: {
     appBar: {
-      search: <SearchBar label={copy.searchLabel} />,
+      search: <SearchAppBar />,
       actions: (
         <IconButton
           type="button"
@@ -27,3 +59,124 @@ export const Route = createFileRoute("/search/")({
   },
   component: SearchEmptyState,
 });
+
+// oxlint-disable-next-line react/only-export-components
+function SearchAppBar() {
+  const { query = "" } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const dispatch = useAppDispatch();
+  const [history, setHistory] = useState<Array<string>>([]);
+  const [draft, setDraft] = useState(query);
+  const lastWrittenQuery = useRef<string | undefined>(undefined);
+  const composing = useRef(false);
+
+  const reportStorageError = useCallback(
+    (error: unknown) => {
+      console.error("Could not access search history.", error);
+      dispatch(showSnackbar({ message: copy.historyError, sound: "error" }));
+    },
+    [dispatch],
+  );
+
+  function updateHistory(update: (previous: Array<string>) => Array<string>) {
+    try {
+      const next = update(readHistory());
+      window.localStorage.setItem(historyKey, JSON.stringify(next));
+      setHistory(next);
+    } catch (error) {
+      reportStorageError(error);
+    }
+  }
+
+  function saveQuery(value: string) {
+    const trimmed = value.trim();
+    if (!trimmed) return;
+    const normalized = normalizeSearchText(trimmed);
+    updateHistory((previous) =>
+      [trimmed, ...previous.filter((item) => normalizeSearchText(item) !== normalized)].slice(
+        0,
+        historyLimit,
+      ),
+    );
+  }
+
+  const save = useDebouncer(saveQuery, { wait: 2000 });
+
+  useEffect(() => {
+    try {
+      // Storage is browser-only; read it after hydration to keep SSR output consistent.
+      // oxlint-disable-next-line react/set-state-in-effect
+      setHistory(readHistory());
+    } catch (error) {
+      reportStorageError(error);
+    }
+    function handleStorage(event: StorageEvent) {
+      if (event.key !== historyKey && event.key !== null) return;
+      try {
+        setHistory(readHistory());
+      } catch (error) {
+        reportStorageError(error);
+      }
+    }
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
+  }, [reportStorageError]);
+
+  useEffect(() => {
+    if (query === lastWrittenQuery.current) {
+      lastWrittenQuery.current = undefined;
+      return;
+    }
+    save.cancel();
+    setDraft(query);
+  }, [query, save]);
+
+  function changeQuery(value: string) {
+    setDraft(value);
+    lastWrittenQuery.current = value;
+    void navigate({
+      search: (previous) => ({ ...previous, query: value || undefined }),
+      replace: true,
+      resetScroll: false,
+      viewTransition: false,
+    }).catch((error: unknown) => {
+      console.error("Could not update the search query.", error);
+    });
+    if (composing.current || !value.trim()) save.cancel();
+    else save.maybeExecute(value);
+  }
+
+  return (
+    <SearchSuggestions
+      label={copy.searchLabel}
+      name="query"
+      value={draft}
+      suggestions={history.map((value) => ({ value, icon: <MdSymbol>history</MdSymbol> }))}
+      onChange={(event) => changeQuery(event.currentTarget.value)}
+      onCompositionStart={() => {
+        composing.current = true;
+        save.cancel();
+      }}
+      onCompositionEnd={(event) => {
+        composing.current = false;
+        if (event.currentTarget.value.trim()) save.maybeExecute(event.currentTarget.value);
+      }}
+      onKeyDown={(event) => {
+        // Safari may dispatch the confirming key after compositionend with keyCode 229.
+        // oxlint-disable-next-line typescript/no-deprecated
+        if (event.key !== "Enter" || event.nativeEvent.isComposing || event.keyCode === 229) return;
+        event.preventDefault();
+        save.cancel();
+        saveQuery(event.currentTarget.value);
+      }}
+      onSelect={(suggestion) => {
+        save.cancel();
+        saveQuery(suggestion.value);
+      }}
+      onRemove={(suggestion) => {
+        save.cancel();
+        updateHistory((previous) => previous.filter((item) => item !== suggestion.value));
+      }}
+    />
+  );
+}

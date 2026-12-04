@@ -63,6 +63,7 @@ export function SearchSuggestions({
   const matches = suggestions.filter(matchesQuery);
   const extraContent = typeof children === "function" ? children(query) : children;
   const hasExtraContent = Children.toArray(extraContent).length > 0;
+  const showPanel = open && (matches.length > 0 || hasExtraContent);
   useNativeFormReset(inputRef, () => {
     if (value === undefined) setUncontrolledValue(inputRef.current?.value ?? "");
   });
@@ -105,7 +106,7 @@ export function SearchSuggestions({
       event.stopPropagation();
       setOpen(false);
       focusInput();
-    } else if (event.key === "ArrowDown" && event.target === inputRef.current) {
+    } else if (showPanel && event.key === "ArrowDown" && event.target === inputRef.current) {
       const firstAction = panelRef.current?.querySelector<HTMLElement>(
         'button:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])',
       );
@@ -148,7 +149,7 @@ export function SearchSuggestions({
   useEffect(() => {
     const root = rootRef.current;
     const panel = panelRef.current;
-    if (!open || !root || !panel) return undefined;
+    if (!showPanel || !root || !panel) return undefined;
 
     if (!isPopoverOpen(panel)) panel.showPopover();
 
@@ -177,7 +178,7 @@ export function SearchSuggestions({
       observer.disconnect();
       if (isPopoverOpen(panel)) panel.hidePopover();
     };
-  }, [open, panelRef, rootRef]);
+  }, [showPanel, panelRef, rootRef]);
 
   return (
     // The wrapper handles keyboard events from its native search input and list actions.
@@ -196,7 +197,7 @@ export function SearchSuggestions({
         readOnly={readOnly}
         value={value}
         defaultValue={defaultValue}
-        aria-controls={open ? `${id}-suggestions` : undefined}
+        aria-controls={showPanel ? `${id}-suggestions` : undefined}
         onFocus={(event) => {
           onFocus?.(event);
           if (!suppressOpen.current && !event.currentTarget.matches(":disabled") && !readOnly)
@@ -223,13 +224,10 @@ export function SearchSuggestions({
         ref={panelRef}
         style={{ positionAnchor: anchorName }}
         popover="manual"
-        inert={!open}
+        inert={!showPanel}
       >
         {matches.length > 0 && (
           <MenuGroup aria-label={copy.suggestions}>{renderSuggestions()}</MenuGroup>
-        )}
-        {!matches.length && !hasExtraContent && (
-          <output {...bem({ element: "empty" })}>{copy.empty}</output>
         )}
         {extraContent}
       </div>
