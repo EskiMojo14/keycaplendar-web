@@ -1,10 +1,12 @@
-import { useState, useSyncExternalStore } from "react";
+import { argbFromHex, lstarFromArgb, lstarFromY } from "@material/material-color-utilities";
+import { useState, useSyncExternalStore, type CSSProperties } from "react";
 import BEMHelper from "react-bem-helper";
 import { expect } from "storybook/test";
 
 import { FilterChip } from "#/shared/components/chip";
 import { ColorPicker } from "#/shared/components/color-picker";
 import { useContrast } from "#/shared/components/prefs/context";
+import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
 import { extendedColorTokens } from "./extended-color";
@@ -12,6 +14,7 @@ import { extendedColorTokens } from "./extended-color";
 import "./extended-color.stories.css";
 
 const bem = BEMHelper("extended-color-story");
+const equalContrastLuminance = 17.913;
 
 function subscribeToContrast(callback: () => void): () => void {
   const preference = window.matchMedia("(prefers-contrast: more)");
@@ -35,6 +38,14 @@ function ExtendedColorDemo() {
   const selectedContrast =
     contrast === "system" ? (systemHighContrast ? "high" : "standard") : contrast;
   const tokens = extendedColorTokens(hex, selectedContrast);
+  const swatchStyle: CSSProperties & {
+    "--swatch-color": string;
+    "--swatch-contrast-fallback": string;
+  } = {
+    "--swatch-color": hex,
+    "--swatch-contrast-fallback":
+      lstarFromArgb(argbFromHex(hex)) > lstarFromY(equalContrastLuminance) ? "black" : "white",
+  };
   const swatches = [
     { name: "color", background: tokens.color, foreground: tokens.onColor },
     { name: "onColor", background: tokens.onColor, foreground: tokens.color },
@@ -79,11 +90,9 @@ function ExtendedColorDemo() {
             color: selected ? tokens.onColor : tokens.onColorContainer,
           }}
         >
-          <span
-            {...bem({ element: "chip-swatch" })}
-            style={{ backgroundColor: hex }}
-            aria-hidden="true"
-          />
+          <span {...bem({ element: "chip-swatch" })} style={swatchStyle} aria-hidden="true">
+            {selected && <MdSymbol size={16}>check</MdSymbol>}
+          </span>
           Colour code
         </FilterChip>
       </section>

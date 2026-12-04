@@ -63,17 +63,23 @@
   }
 
   &__chip {
-    --chip-icon-color: currentColor;
+    > .chip__icon {
+      display: none;
+    }
   }
 
   &__chip-swatch {
-    display: inline-block;
+    display: inline-grid;
+    place-items: center;
     box-sizing: border-box;
     inline-size: 18px;
     block-size: 18px;
     margin-inline-end: 8px;
     border: 1px solid var(--md-sys-color-outline);
     border-radius: var(--md-sys-shape-full);
+    background-color: var(--swatch-color);
+    color: var(--swatch-contrast-fallback);
+    color: contrast-color(var(--swatch-color));
     forced-color-adjust: none;
     vertical-align: middle;
 
