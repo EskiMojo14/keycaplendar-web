@@ -18,9 +18,9 @@ export const metadata = {
 } as const satisfies Record<Tab, { title: string; description: string }>;
 
 export const panel = {
-  favorites: "favourites",
-  bought: "bought",
-  hidden: "hidden",
+  favorites: "Favourite sets are coming soon",
+  bought: "Bought sets are coming soon",
+  hidden: "Hidden sets are coming soon",
 } as const satisfies Record<Tab, string>;
 
 export const tabs = {

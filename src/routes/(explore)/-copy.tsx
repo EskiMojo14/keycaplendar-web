@@ -30,12 +30,12 @@ export const metadata = {
 } as const satisfies Record<Tab, { title: string; description: string }>;
 
 export const panel = {
-  calendar: "calendar",
-  live: "live",
-  ic: "ic",
-  previous: "previous",
-  timeline: "timeline",
-  archive: "archive",
+  calendar: "Calendar is coming soon",
+  live: "Live sets are coming soon",
+  ic: "Interest checks are coming soon",
+  previous: "Previous sets are coming soon",
+  timeline: "Timeline is coming soon",
+  archive: "Archive is coming soon",
 } as const satisfies Record<Tab, string>;
 
 export const tabs = {

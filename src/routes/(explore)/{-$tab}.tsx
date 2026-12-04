@@ -1,6 +1,8 @@
+import { materialShape } from "@kyralabs/m3e-shapes";
 import { createFileRoute } from "@tanstack/react-router";
 import * as v from "valibot";
 
+import { EmptyState } from "#/shared/components/empty-state";
 import { MdSymbol } from "#/shared/components/symbol/index.tsx";
 import { InternalLinkTab, TabNav, TabPanels } from "#/shared/components/tabs/index.tsx";
 import { pageMetadata } from "#/shared/lib/metadata";
@@ -16,6 +18,7 @@ const paramsSchema = v.object({
 });
 const parseExploreParams = parseParams(paramsSchema);
 const panelId = "explore-tab-content";
+const backdrop = materialShape("Cookie4Sided");
 
 export const Route = createFileRoute("/(explore)/{-$tab}")({
   params: {
@@ -80,5 +83,13 @@ function ExploreTabs() {
 // oxlint-disable-next-line react/only-export-components
 function RouteComponent() {
   const { tab = "calendar" } = Route.useParams();
-  return <TabPanels id={panelId}>{copy.panel[tab]}</TabPanels>;
+  return (
+    <TabPanels id={panelId}>
+      <EmptyState
+        backdrop={backdrop}
+        icon={<MdSymbol canFill={copy.tabs.tab[tab].canFill}>{copy.tabs.tab[tab].icon}</MdSymbol>}
+        title={copy.panel[tab]}
+      />
+    </TabPanels>
+  );
 }

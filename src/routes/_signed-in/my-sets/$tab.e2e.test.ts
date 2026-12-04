@@ -174,12 +174,18 @@ authenticatedTest(
     await expect(appBar.title).toHaveText("KeycapLendar");
     const calendar = explorePage.getTab("calendar");
     await expect(calendar.tabLink).toHaveAttribute("aria-current", "page");
-    await expect(explorePage.main).toHaveText("calendar");
+    await expect(
+      explorePage.main.getByRole("heading", { name: "Calendar is coming soon" }),
+    ).toBeVisible();
     await explorePage.getTab("live").select();
-    await expect(explorePage.main).toHaveText("live");
+    await expect(
+      explorePage.main.getByRole("heading", { name: "Live sets are coming soon" }),
+    ).toBeVisible();
     await page.goBack();
     await expect(calendar.tabLink).toHaveAttribute("aria-current", "page");
-    await expect(explorePage.main).toHaveText("calendar");
+    await expect(
+      explorePage.main.getByRole("heading", { name: "Calendar is coming soon" }),
+    ).toBeVisible();
 
     await navigationBar.getLink("Statistics").click();
     await expect(page).toHaveURL(statisticsPage.url);
@@ -190,7 +196,9 @@ authenticatedTest(
       "aria-current",
       "page",
     );
-    await expect(statisticsPage.main).toHaveText("summary", { timeout: 15_000 });
+    await expect(
+      statisticsPage.main.getByRole("heading", { name: "Statistics summary is coming soon" }),
+    ).toBeVisible({ timeout: 15_000 });
 
     await navigationBar.getLink("My Sets").click();
     await expect(page).toHaveURL(mySetsPage.url);
@@ -201,7 +209,17 @@ authenticatedTest(
       "aria-current",
       "page",
     );
-    await expect(mySetsPage.main).toHaveText("favourites");
+    await expect(
+      mySetsPage.main.getByRole("heading", { name: "Favourite sets are coming soon" }),
+    ).toBeVisible();
+    await mySetsPage.tabs.getByRole("link", { name: "Bought" }).click();
+    await expect(
+      mySetsPage.main.getByRole("heading", { name: "Bought sets are coming soon" }),
+    ).toBeVisible();
+    await mySetsPage.tabs.getByRole("link", { name: "Hidden" }).click();
+    await expect(
+      mySetsPage.main.getByRole("heading", { name: "Hidden sets are coming soon" }),
+    ).toBeVisible();
   },
 );
 

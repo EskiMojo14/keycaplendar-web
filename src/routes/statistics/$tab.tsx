@@ -1,7 +1,9 @@
+import { materialShape } from "@kyralabs/m3e-shapes";
 import { createFileRoute } from "@tanstack/react-router";
 import { use } from "react";
 import * as v from "valibot";
 
+import { EmptyState } from "#/shared/components/empty-state";
 import { MdSymbol } from "#/shared/components/symbol/index.tsx";
 import { TabNav, TabPanels, InternalLinkTab } from "#/shared/components/tabs/index.tsx";
 import { pageMetadata } from "#/shared/lib/metadata";
@@ -16,6 +18,7 @@ const paramsSchema = v.object({
 });
 const parseStatisticsParams = parseParams(paramsSchema);
 const panelId = "statistics-tab-content";
+const backdrop = materialShape("Clover4Leaf");
 const iconMotion: Partial<Record<Tab, string>> = { shipped: "shipped", timelines: "timeline" };
 
 const promiseCache = new Map<string, Promise<void>>();
@@ -70,7 +73,11 @@ function RouteComponent() {
   return (
     <TabPanels id={panelId}>
       <Suspend />
-      {copy.panel[tab]}
+      <EmptyState
+        backdrop={backdrop}
+        icon={<MdSymbol canFill={copy.tabs.tab[tab].canFill}>{copy.tabs.tab[tab].icon}</MdSymbol>}
+        title={copy.panel[tab]}
+      />
     </TabPanels>
   );
 }
