@@ -8,7 +8,14 @@ apply to SDK queries as well as other Data API clients.
 
 Users can sign in or create an account with GitHub. My Sets requires
 sign-in; after OAuth the callback exchanges the PKCE code for a cookie-backed
-session and returns to the home page. The app bar's Account action opens
+session and returns to the requested path, query and fragment, or the home page
+when sign-in was opened directly. The destination is kept in a short-lived,
+same-site cookie scoped to the callback, so the Supabase redirect URL remains
+fixed. The callback reconstructs the destination on the app's origin and
+avoids redirecting back to sign-in or the callback; route guards still apply.
+On an initial server redirect the fragment is recovered from the browser's
+sign-in URL, since it is not included in HTTP requests.
+The app bar's Account action opens
 sign-in for signed-out visitors and an account menu for signed-in users, with
 sign-out and [account deletion](#account-deletion) in separate groups. My
 Sets is shown in navigation only while signed in. Signing out ends the current

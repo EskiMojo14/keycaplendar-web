@@ -1,6 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { setResponseHeader } from "@tanstack/react-start/server";
+import { deleteCookie, getCookie, setResponseHeader } from "@tanstack/react-start/server";
 
+import {
+  getReturnDestination,
+  returnDestinationCookie,
+} from "#/shared/lib/auth/return-destination";
 import { createClient } from "#/shared/lib/supabase";
 
 export const Route = createFileRoute("/auth/callback")({
@@ -9,15 +13,21 @@ export const Route = createFileRoute("/auth/callback")({
       GET: async ({ request }) => {
         setResponseHeader("Cache-Control", "private, no-store");
         const url = new URL(request.url);
+        const destination = getCookie(returnDestinationCookie);
+        deleteCookie(returnDestinationCookie, { path: "/auth/callback" });
+        const target = getReturnDestination(destination, url);
         const code = url.searchParams.get("code");
         if (code && !url.searchParams.has("error")) {
           const supabase = createClient();
           const { error } = await supabase.auth.exchangeCodeForSession(code);
-          if (!error) return Response.redirect(new URL("/", url));
+          if (!error) return Response.redirect(target);
           console.error("Could not complete sign-in.", error);
         }
         const signIn = new URL("/sign-in", url);
         signIn.searchParams.set("error", "callback");
+        if (destination) {
+          signIn.searchParams.set("redirect", `${target.pathname}${target.search}${target.hash}`);
+        }
         return Response.redirect(signIn);
       },
     },

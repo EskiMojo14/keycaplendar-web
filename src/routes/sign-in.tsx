@@ -7,6 +7,7 @@ import GithubIcon from "#/shared/assets/icons/github.svg?react";
 import { Button } from "#/shared/components/buttons/button";
 import { EmptyState } from "#/shared/components/empty-state";
 import { MdSymbol } from "#/shared/components/symbol";
+import { returnDestinationCookie } from "#/shared/lib/auth/return-destination";
 import { pageMetadata } from "#/shared/lib/metadata";
 import { showSnackbar } from "#/shared/lib/snackbar";
 import { useAppDispatch } from "#/shared/store/hooks";
@@ -19,6 +20,7 @@ const puffy = materialShape("Puffy");
 
 const searchSchema = v.object({
   error: v.optional(v.string()),
+  redirect: v.optional(v.string()),
 });
 
 export const Route = createFileRoute("/sign-in")({
@@ -40,12 +42,22 @@ export const Route = createFileRoute("/sign-in")({
 
 // oxlint-disable-next-line react/only-export-components
 function SignIn() {
-  const { error: callbackError } = Route.useSearch();
+  const { error: callbackError, redirect: destination } = Route.useSearch();
   const { supabase } = Route.useRouteContext();
   const dispatch = useAppDispatch();
   const signIn = useMutation({
     mutationFn: async () => {
       const callback = new URL("/auth/callback", window.location.origin);
+      const secure = window.location.protocol === "https:" ? "; Secure" : "";
+      // An HTTP redirect cannot see the original fragment, but the browser retains it on sign-in.
+      const returnTo =
+        destination && !destination.includes("#")
+          ? `${destination}${window.location.hash}`
+          : destination;
+      const value = returnTo ? encodeURIComponent(returnTo) : "";
+      if (value.length > 3800) throw new Error("The sign-in return destination is too long.");
+      const maxAge = destination ? 600 : 0;
+      document.cookie = `${returnDestinationCookie}=${value}; Path=/auth/callback; Max-Age=${maxAge}; SameSite=Lax${secure}`;
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "github",
         options: { redirectTo: callback.toString() },
