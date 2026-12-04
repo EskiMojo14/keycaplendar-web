@@ -1,6 +1,9 @@
+import { useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
 
 import { Button } from "#/shared/components/buttons/button";
+import { FilterChip } from "#/shared/components/chip";
+import { MenuSheet } from "#/shared/components/menu";
 import { MdSymbol } from "#/shared/components/symbol";
 import { useLocalSlice } from "#/shared/hooks/use-local-slice";
 import preview from "#storybook/preview";
@@ -159,6 +162,89 @@ export const FormattedSelection = meta.story({
     await expect(args.onValueChange).toHaveBeenLastCalledWith(["cherry", "sa", "oem"]);
   },
 });
+
+function ProfileFilterDemo() {
+  const availableProfiles = options.filter((option) => !("disabled" in option && option.disabled));
+  const [values, setValues] = useState<ReadonlyArray<ProfileValue>>(
+    availableProfiles.map((option) => option.value),
+  );
+  const summary =
+    values.length === availableProfiles.length
+      ? "All"
+      : values.length === 0
+        ? "None"
+        : `${values.length} selected`;
+
+  return (
+    <MenuSheet
+      // The named filter group is not a form fieldset.
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
+      role="group"
+      aria-label="Profile filters"
+      style={{ inlineSize: "min(280px, calc(100vw - 16px))", padding: 12 }}
+      // MenuSheet calls this render prop; it is not a nested React component.
+      // oxlint-disable-next-line react/no-unstable-nested-components
+      trigger={(props) => (
+        <FilterChip
+          {...props}
+          trailingIcon={
+            props["aria-expanded"] ? (
+              <MdSymbol>arrow_drop_up</MdSymbol>
+            ) : (
+              <MdSymbol>arrow_drop_down</MdSymbol>
+            )
+          }
+        >
+          Profile: {summary}
+        </FilterChip>
+      )}
+    >
+      <AutocompleteField
+        label="Profiles"
+        options={options}
+        multiple
+        value={values}
+        onValueChange={setValues}
+        formatSelection={(selected) => {
+          if (selected.length === 0) return "None selected";
+          const labels = selected.slice(0, 2).map((option) => option.label);
+          const remaining = selected.length - labels.length;
+          return `${labels.join(", ")}${remaining > 0 ? `, +${remaining} more` : ""}`;
+        }}
+      />
+    </MenuSheet>
+  );
+}
+
+export const FilterChipMenu = meta.story({
+  parameters: { controls: { disable: true } },
+  render: () => <ProfileFilterDemo />,
+  play: async ({ canvas, userEvent }) => {
+    const trigger = canvas.getByRole("button", { name: "Profile: All" });
+    await userEvent.click(trigger);
+    const field = canvas.getByRole("combobox", { name: "Profiles" });
+    await waitFor(() => expect(field).toBeVisible());
+    await expect(field).toHaveValue("Cherry, OEM, +2 more");
+    await userEvent.click(field);
+    await userEvent.keyboard("OEM");
+    const option = canvas.getByRole("option", { name: "OEM" });
+    await waitFor(() => expect(option).toBeVisible());
+    await expect(option).toHaveAttribute("aria-selected", "true");
+    await userEvent.click(option);
+    await expect(field).toHaveValue("Cherry, SA, +1 more");
+    await expect(option).toHaveAttribute("aria-selected", "false");
+    await userEvent.keyboard("{Escape}");
+    await expect(field).toHaveAttribute("aria-expanded", "false");
+    await expect(field).toBeVisible();
+    await userEvent.keyboard("{Escape}");
+    const updatedTrigger = canvas.getByRole("button", { name: "Profile: 3 selected" });
+    await waitFor(() => expect(updatedTrigger).toHaveAttribute("aria-expanded", "false"));
+    await expect(updatedTrigger).toHaveFocus();
+    await userEvent.click(updatedTrigger);
+    await waitFor(() => expect(field).toBeVisible());
+  },
+});
+
 export const AutocompleteMultiple = Autocomplete.extend({
   args: { label: "Profiles", multiple: true, defaultValue: ["cherry", "custom"] },
 });
