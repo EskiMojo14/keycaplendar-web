@@ -202,6 +202,118 @@ test("multiple selection shows comma-separated labels, toggles in place, and sub
   expect(submitted.mock.calls[1]?.[0].getAll("profiles")).toEqual([]);
 });
 
+test("a custom selection summary preserves searching, selection, and form values", async () => {
+  const submitted = vi.fn<(data: FormData) => void>();
+  const changed = vi.fn<(values: ReadonlyArray<string>) => void>();
+  await page.render(
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        submitted(new FormData(event.currentTarget));
+      }}
+    >
+      <AutocompleteField
+        label="Profiles"
+        name="profiles"
+        options={options}
+        multiple
+        defaultValue={["cherry", "gmk"]}
+        formatSelection={(selected) =>
+          selected.length === 0
+            ? "No profiles selected"
+            : selected.length === 1
+              ? selected.map((option) => option.label).join("")
+              : `${selected.length} profiles selected`
+        }
+        onValueChange={changed}
+      />
+      <Button type="submit">Save</Button>
+      <Button type="reset">Reset</Button>
+    </form>,
+  );
+  const input = page.getByRole("combobox", { name: "Profiles" });
+  await expect.element(input).toHaveValue("2 profiles selected");
+  await input.click();
+  await userEvent.keyboard("caf");
+  await expect.element(page.getByRole("option", { name: "Café" })).toBeVisible();
+  await expect.element(page.getByRole("option", { name: "Cherry" })).not.toBeInTheDocument();
+  expect(changed).not.toHaveBeenCalled();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(input).toHaveValue("2 profiles selected");
+  await input.click();
+  await userEvent.keyboard("{Backspace}");
+  await expect.element(input).toHaveValue("");
+  await userEvent.keyboard("{Escape}");
+  await input.click();
+  await userEvent.keyboard("caf");
+  await page.getByRole("option", { name: "Café" }).click();
+  await expect.element(input).toHaveValue("3 profiles selected");
+  await expect.element(input).toHaveAttribute("aria-expanded", "true");
+  expect(changed).toHaveBeenLastCalledWith(["cherry", "gmk", "cafe"]);
+  await page.getByRole("option", { name: "GMK" }).click();
+  await page.getByRole("option", { name: "Café" }).click();
+  await expect.element(input).toHaveValue("Cherry");
+  await page.getByRole("option", { name: "Cherry" }).click();
+  await expect.element(input).toHaveValue("No profiles selected");
+  await userEvent.keyboard("caf");
+  await expect.element(input).toHaveValue("caf");
+  await userEvent.keyboard("{Escape}");
+  await page.getByRole("button", { name: "Reset" }).click();
+  await expect.element(input).toHaveValue("2 profiles selected");
+  await input.click();
+  await userEvent.keyboard("Café{Tab}");
+  await expect.element(input).toHaveValue("3 profiles selected");
+  await page.getByRole("button", { name: "Save" }).click();
+  expect(submitted.mock.calls[0]?.[0].getAll("profiles")).toEqual(["cherry", "gmk", "cafe"]);
+});
+
+test("custom summaries include saved freeform values and their labels", async () => {
+  await page.render(
+    <AutocompleteField
+      label="Profiles"
+      options={options}
+      multiple
+      allowUnknown
+      defaultValue={["cherry", "custom"]}
+      formatSelection={(selected) =>
+        selected.map((option) => `${option.label} (${option.value})`).join(" / ")
+      }
+    />,
+  );
+  const input = page.getByRole("combobox", { name: "Profiles" });
+  await expect.element(input).toHaveValue("Cherry (cherry) / custom (custom)");
+  await input.click();
+  await userEvent.keyboard("another{Enter}");
+  await expect.element(input).toHaveValue("Cherry (cherry) / custom (custom) / another (another)");
+});
+
+test("pasting a search replaces the custom selection summary", async () => {
+  await page.render(
+    <>
+      <input
+        aria-label="Search text"
+        defaultValue="caf"
+        onFocus={(event) => event.currentTarget.select()}
+      />
+      <AutocompleteField
+        label="Profiles"
+        options={options}
+        multiple
+        defaultValue={["cherry", "gmk"]}
+        formatSelection={(selected) => `${selected.length} profiles selected`}
+      />
+    </>,
+  );
+  await page.getByRole("textbox", { name: "Search text" }).click();
+  await userEvent.copy();
+  const input = page.getByRole("combobox", { name: "Profiles" });
+  await input.click();
+  await input.click();
+  await userEvent.paste();
+  await expect.element(input).toHaveValue("caf");
+  await expect.element(page.getByRole("option", { name: "Café" })).toBeVisible();
+});
+
 test("controlled values remain authoritative after choosing, rerendering, and native reset", async () => {
   const changed = vi.fn<(value: string) => void>();
   const submitted = vi.fn<(data: FormData) => void>();
@@ -691,6 +803,12 @@ test("option literals infer single and multiple values without widening from sel
         options={typedOptions}
         multiple
         defaultValue={["cherry"]}
+        formatSelection={(selected) => {
+          expectTypeOf(selected).toEqualTypeOf<
+            ReadonlyArray<{ value: ProfileValue; label: string }>
+          >();
+          return selected.map((option) => option.label).join(", ");
+        }}
         onValueChange={(values) => {
           expectTypeOf(values).toEqualTypeOf<ReadonlyArray<ProfileValue>>();
           multipleChanged(values);
@@ -712,6 +830,10 @@ test("option literals infer single and multiple values without widening from sel
         allowUnknown
         multiple
         defaultValue={["custom"]}
+        formatSelection={(selected) => {
+          expectTypeOf(selected).toEqualTypeOf<ReadonlyArray<{ value: string; label: string }>>();
+          return selected.map((option) => option.label).join(", ");
+        }}
         onValueChange={(values) => {
           expectTypeOf(values).toEqualTypeOf<ReadonlyArray<string>>();
           freeformMultipleChanged(values);

@@ -41,6 +41,7 @@ const meta = preview.meta({
     emptyText: { control: "text" },
     leadingIcon: { control: false },
     multiple: { table: { disable: true } },
+    formatSelection: { control: false },
     value: { table: { disable: true } },
     defaultValue: { table: { disable: true } },
   },
@@ -138,6 +139,24 @@ export const Multiple = meta.story({
     await userEvent.keyboard("{Escape}");
     await expect(field).toHaveFocus();
     await expect(field).toHaveAttribute("aria-expanded", "false");
+  },
+});
+export const FormattedSelection = meta.story({
+  args: {
+    label: "Profiles",
+    multiple: true,
+    defaultValue: ["cherry", "sa"],
+    formatSelection: (selected) => `${selected.length} profiles selected`,
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    const field = canvas.getByRole("combobox", { name: "Profiles" });
+    await expect(field).toHaveValue("2 profiles selected");
+    await userEvent.click(field);
+    await userEvent.keyboard("OEM");
+    await waitFor(() => expect(canvas.getByRole("option", { name: "OEM" })).toBeVisible());
+    await userEvent.click(canvas.getByRole("option", { name: "OEM" }));
+    await expect(field).toHaveValue("3 profiles selected");
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(["cherry", "sa", "oem"]);
   },
 });
 export const AutocompleteMultiple = Autocomplete.extend({

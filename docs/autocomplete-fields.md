@@ -1,7 +1,7 @@
 # Autocomplete fields
 
 `AutocompleteField` is a specialized single-line text field with an MD3 suggestion list.
-Selected labels appear in the field, comma-separated for multiple selection.
+Selected labels appear in the field, comma-separated by default for multiple selection.
 Typing directly in that field filters option labels without changing saved values.
 There is no separate search input or chip group.
 
@@ -29,6 +29,7 @@ const options = [
   options={options}
   multiple
   defaultValue={["cherry", "sa"]}
+  formatSelection={(selected) => `${selected.length} profiles selected`}
   required
 />;
 ```
@@ -63,6 +64,13 @@ const options = [
   so the next edit replaces it with a query. Queries match label substrings,
   ignoring case, accents and surrounding whitespace. Disabled matching options
   remain visible but cannot be chosen.
+- In multiple mode, `formatSelection={(selected) => ...}` can replace the
+  selected labels with a plain-text summary. It receives `{ value, label }`
+  pairs in selection order, including unknown values when allowed. It also
+  receives an empty array when nothing is selected; return `""` to show the
+  placeholder. Search still matches option labels, and the summary is
+  selected for replacement when editing begins. Choose a summary that makes
+  the selection understandable without relying on colour.
 - In the default mode, `onValueChange` receives only committed option values, never raw query text.
   Click chooses an enabled result; Enter chooses the virtually focused result.
   Typing clears virtual focus, so use an arrow before Enter to choose a filtered
@@ -121,7 +129,7 @@ open state and selection manager. React Aria's `useComboBox`, `useListBox`,
 selection interactions and accessible relationships. `useOverlay` handles
 outside dismissal. The existing native popover and MD3 styles own presentation.
 
-The adapter retains the string-valued public API, comma-separated display,
+The adapter retains the string-valued public API, default comma-separated display,
 exact-label/freeform commits, feedback and native form bridge. Its local React
 state stores uncontrolled values, a pending query and validation feedback.
 A null query derives the display directly from effective selected labels;

@@ -34,6 +34,11 @@ export interface AutocompleteFieldOption<TValue extends string = string> {
   icon?: ReactNode;
 }
 
+export type AutocompleteFieldSelectedOption<TValue extends string = string> = Pick<
+  AutocompleteFieldOption<TValue>,
+  "value" | "label"
+>;
+
 interface AutocompleteFieldAppearance<TValue extends string> extends Omit<
   SingleLineTextFieldProps,
   | "value"
@@ -70,12 +75,16 @@ type AutocompleteFieldSelection<TValue extends string> =
       value?: NoInfer<TValue> | "";
       defaultValue?: NoInfer<TValue> | "";
       onValueChange?: (value: NoInfer<TValue> | "") => void;
+      formatSelection?: never;
     }
   | {
       multiple: true;
       value?: ReadonlyArray<NoInfer<TValue>>;
       defaultValue?: ReadonlyArray<NoInfer<TValue>>;
       onValueChange?: (values: ReadonlyArray<NoInfer<TValue>>) => void;
+      formatSelection?: (
+        selected: ReadonlyArray<AutocompleteFieldSelectedOption<NoInfer<TValue>>>,
+      ) => string;
     };
 
 export type AutocompleteFieldProps<TValue extends string = string> =
@@ -152,6 +161,7 @@ export function AutocompleteField<const TValue extends string = string>(
     disabled,
     emptyText = copy.empty,
     error,
+    formatSelection: _formatSelection,
     form,
     id: idProp,
     label,
@@ -214,16 +224,26 @@ export function AutocompleteField<const TValue extends string = string>(
     throw new Error("AutocompleteField values must be unique and non-empty.");
   }
   const labels: Array<string> = [];
+  const selectedOptions: Array<AutocompleteFieldSelectedOption> = [];
+  const knownSelected: Array<AutocompleteFieldSelectedOption<TValue>> = [];
   for (const key of values) {
     const option = optionMap.get(key);
     if (!option && !allowUnknown) {
       throw new Error("AutocompleteField values must be unique and match an option.");
     }
-    labels.push(option ? option.label : key);
+    const optionLabel = option ? option.label : key;
+    labels.push(optionLabel);
+    selectedOptions.push({ value: key, label: optionLabel });
+    if (option) knownSelected.push({ value: option.value, label: optionLabel });
   }
   const feedback =
     error || (!blocked && required && !values.length ? validationMessage : undefined);
-  const selectedLabels = labels.join(", ");
+  let selectedLabels = labels.join(", ");
+  if (props.multiple && props.formatSelection) {
+    selectedLabels = props.allowUnknown
+      ? props.formatSelection(selectedOptions)
+      : props.formatSelection(knownSelected);
+  }
   const unknownValues = values.filter((value) => !optionMap.has(value));
   const disabledKeys = options.filter((option) => option.disabled).map((option) => option.value);
   const firstEnabledOption = options.find((option) => !option.disabled);
@@ -374,6 +394,15 @@ export function AutocompleteField<const TValue extends string = string>(
       !canInteract()
     )
       return;
+    if (
+      props.multiple &&
+      props.formatSelection &&
+      query === null &&
+      selectedLabels &&
+      (event.key === "Backspace" || event.key === "Delete")
+    ) {
+      event.currentTarget.select();
+    }
     if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Enter"].includes(event.key)) {
       // Text-input arrows do not enable React Aria's focus ring automatically.
       setInteractionModality("keyboard");
@@ -529,6 +558,19 @@ export function AutocompleteField<const TValue extends string = string>(
         onFocus={(event) => {
           inputProps.onFocus?.(event);
           if (!event.defaultPrevented && query === null) event.currentTarget.select();
+        }}
+        onBeforeInput={(event) => {
+          fieldProps.onBeforeInput?.(event);
+          if (
+            !event.defaultPrevented &&
+            props.multiple &&
+            props.formatSelection &&
+            query === null &&
+            selectedLabels
+          ) {
+            // A summary is not a search query, even if a click moved the caret into it.
+            event.currentTarget.select();
+          }
         }}
         onClick={(event) => {
           onClick?.(event);
