@@ -29,6 +29,12 @@ removes it early when testing revocation, and the fixture cleans it up afterward
 `databaseFixtures` also supplies `localDatabase` for other tests that need a
 direct local PostgreSQL connection.
 
+Extend a test with `supabaseFixtures` for test-scoped `supabase` and
+`supabaseAdmin` SDK clients. The former starts signed out and uses the
+publishable key; the latter uses the service role and bypasses RLS. Both use
+the verified local instance, without session persistence or automatic token
+refresh. Tests remain responsible for cleaning up records they create.
+
 The Playwright configuration starts the app on `127.0.0.1:3001`, configured
 with the local Supabase URL, publishable key, and service role key as
 `SUPABASE_SECRET_KEY`, so it does not depend on `.env.local`. Stop any existing app on that

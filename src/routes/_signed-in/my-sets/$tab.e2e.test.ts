@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 
 import type { Page } from "@playwright/test";
-import { createClient } from "@supabase/supabase-js";
 import * as v from "valibot";
 
 import { ExplorePage } from "#/routes/(explore)/{-$tab}.e2e.model";
@@ -10,9 +9,8 @@ import { StatisticsPage } from "#/routes/statistics/$tab.e2e.model";
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
 import { Snackbar } from "#/shared/components/snackbar/index.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
-import { authenticationFixtures, createTest, expect } from "#e2e/fixtures";
+import { authenticationFixtures, createTest, expect, supabaseFixtures } from "#e2e/fixtures";
 import { getLocalSupabase } from "#e2e/fixtures/local-supabase";
-import type { Database } from "#types/supabase.gen";
 
 import { MySetsPage } from "./$tab.e2e.model";
 
@@ -25,7 +23,7 @@ const test = createTest({
   appBar: AppBar,
   snackbar: Snackbar,
 });
-const authenticatedTest = test.extend(authenticationFixtures);
+const authenticatedTest = test.extend(authenticationFixtures).extend(supabaseFixtures);
 
 async function readAccount(page: Page) {
   return page.evaluate(async () => {
@@ -91,11 +89,7 @@ authenticatedTest(
 
 authenticatedTest(
   "switching accounts loads the new account metadata",
-  async ({ page, appBar, baseURL }) => {
-    const supabase = getLocalSupabase();
-    const admin = createClient<Database>(supabase.url, supabase.serviceRoleKey, {
-      auth: { autoRefreshToken: false, persistSession: false },
-    });
+  async ({ page, appBar, baseURL, supabaseAdmin: admin }) => {
     const credentials = { email: `e2e-${randomUUID()}@example.com`, password: randomUUID() };
     const { data, error } = await admin.auth.admin.createUser({
       ...credentials,
@@ -335,7 +329,7 @@ authenticatedTest(
 
 authenticatedTest(
   "a revoked refresh token is treated as signed out on a protected route",
-  async ({ page, mySetsPage, signInPage }) => {
+  async ({ page, mySetsPage, signInPage, supabaseAdmin: admin }) => {
     const cookies = await page.context().cookies();
     const sessionCookie = cookies.find((cookie) => cookie.name.endsWith("-auth-token"));
     if (!sessionCookie?.value.startsWith("base64-")) {
@@ -349,10 +343,6 @@ authenticatedTest(
       }),
       JSON.parse(Buffer.from(sessionCookie.value.slice(7), "base64url").toString()),
     );
-    const supabase = getLocalSupabase();
-    const admin = createClient(supabase.url, supabase.serviceRoleKey, {
-      auth: { autoRefreshToken: false, persistSession: false },
-    });
     const { error } = await admin.auth.admin.signOut(session.access_token);
     if (error) throw error;
     session.expires_at = 1;
@@ -371,7 +361,7 @@ authenticatedTest(
 
 authenticatedTest(
   "deleting an account after confirmation signs out and removes the user",
-  async ({ mySetsPage, navigationBar, appBar, snackbar, testUser, page }) => {
+  async ({ mySetsPage, navigationBar, appBar, snackbar, testUser, page, supabase: client }) => {
     await mySetsPage.goto();
     await page.waitForLoadState("networkidle");
     await appBar.accountButton.click();
@@ -391,10 +381,6 @@ authenticatedTest(
     await expect(appBar.accountLink).toBeVisible();
     await expect(navigationBar.getLink("My Sets")).toBeHidden();
 
-    const supabase = getLocalSupabase();
-    const client = createClient(supabase.url, supabase.publishableKey, {
-      auth: { autoRefreshToken: false, persistSession: false },
-    });
     const { error } = await client.auth.signInWithPassword(testUser);
     expect(error?.code).toBe("invalid_credentials");
   },

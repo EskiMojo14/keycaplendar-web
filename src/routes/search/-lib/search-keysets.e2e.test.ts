@@ -1,14 +1,13 @@
 import { randomUUID } from "node:crypto";
 
-import { createClient } from "@supabase/supabase-js";
+import { createTest, expect, supabaseFixtures } from "#e2e/fixtures";
 
-import { createTest, expect } from "#e2e/fixtures";
-import { getLocalSupabase } from "#e2e/fixtures/local-supabase";
-import type { Database } from "#types/supabase.gen";
+const test = createTest({}).extend(supabaseFixtures);
 
-const test = createTest({});
-
-test("searches keysets and related designers and colours through the Data API", async () => {
+test("searches keysets and related designers and colours through the Data API", async ({
+  supabase,
+  supabaseAdmin: admin,
+}) => {
   const suffix = randomUUID();
   const firstId = `search-first-${suffix}`;
   const secondId = `search-second-${suffix}`;
@@ -18,10 +17,6 @@ test("searches keysets and related designers and colours through the Data API", 
   const colorSystem = `Search system ${suffix}`;
   const colorCode = `Search colour (*) ${suffix}`;
   const colorway = `Peach%_*,")\\${suffix}`;
-  const local = getLocalSupabase();
-  const supabase = createClient<Database>(local.url, local.publishableKey);
-  const admin = createClient<Database>(local.url, local.serviceRoleKey);
-
   try {
     await admin.from("profiles").insert({ name: profile }).throwOnError();
     await admin.from("manufacturers").insert({ name: manufacturer }).throwOnError();
@@ -98,7 +93,10 @@ test("searches keysets and related designers and colours through the Data API", 
   }
 });
 
-test("ranks name matches ahead of related matches before limiting results", async () => {
+test("ranks name matches ahead of related matches before limiting results", async ({
+  supabase,
+  supabaseAdmin: admin,
+}) => {
   const suffix = randomUUID();
   const search = `rank-${suffix}`;
   const profile = `Ranking profile ${suffix}`;
@@ -109,10 +107,6 @@ test("ranks name matches ahead of related matches before limiting results", asyn
     substring: `substring-${suffix}`,
     related: `related-${suffix}`,
   };
-  const local = getLocalSupabase();
-  const supabase = createClient<Database>(local.url, local.publishableKey);
-  const admin = createClient<Database>(local.url, local.serviceRoleKey);
-
   try {
     await admin.from("profiles").insert({ name: profile }).throwOnError();
     await admin.from("designers").insert({ username: designer }).throwOnError();

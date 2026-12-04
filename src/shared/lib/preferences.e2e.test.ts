@@ -1,9 +1,6 @@
 import type { Page } from "@playwright/test";
-import { createClient } from "@supabase/supabase-js";
 
-import { authenticationFixtures, createTest, expect } from "#e2e/fixtures";
-import { getLocalSupabase } from "#e2e/fixtures/local-supabase";
-import type { Database } from "#types/supabase.gen";
+import { authenticationFixtures, createTest, expect, supabaseFixtures } from "#e2e/fixtures";
 
 import type * as PreferencesModule from "./preferences";
 
@@ -45,7 +42,7 @@ async function openPreferences(page: Page) {
 }
 
 const test = createTest({});
-const signedInTest = test.extend(authenticationFixtures);
+const signedInTest = test.extend(authenticationFixtures).extend(supabaseFixtures);
 
 test("guests use validated cookies and defaults for each preference", async ({ page, context }) => {
   await page.goto("/");
@@ -158,9 +155,7 @@ test("seed edits preview immediately and save only the settled color", async ({
 
 signedInTest(
   "account preferences take precedence and updates preserve other fields",
-  async ({ page, context, testUser, baseURL }) => {
-    const local = getLocalSupabase();
-    const client = createClient<Database>(local.url, local.publishableKey);
+  async ({ page, context, testUser, baseURL, supabase: client }) => {
     const { data: session, error: signInError } = await client.auth.signInWithPassword(testUser);
     if (signInError) throw signInError;
     const userId = session.user.id;
