@@ -22,7 +22,8 @@ verified project decisions.
   shape presets, image clipping, outlines, and morphing in Storybook.
 - [Image palettes](image-palettes.md): Extract and store a keyset's seed color,
   then generate light/dark style variables for the selected contrast or serve
-  them as a cacheable `/palettes/v1/<hex>.css` stylesheet.
+  them as a cacheable `/palettes/v1/<hex>.css` stylesheet; generate extended
+  colour roles from a stored hex value.
 - [Foreground grade](foreground-grade.md): Lower font and icon grade for light
   foregrounds via generated palette lightness flags and a PostCSS plugin.
 - [Stylesheet loading](stylesheet-loading.md): Load shared and route-specific

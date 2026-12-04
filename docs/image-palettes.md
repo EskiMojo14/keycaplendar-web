@@ -112,6 +112,31 @@ extracted seed on the server and client to get the same palette.
 The dependency is pinned to 0.4.0 with an ESM import patch; see the
 [patch ledger](../patches/README.md).
 
+## Extended colours
+
+Use `extendedColorTokens` for a stored colour code's optional hex value. It
+returns the four matching `color`, `onColor`, `colorContainer`, and
+`onColorContainer` roles as `light-dark()` values, using the supplied colour's
+own hue and chroma without harmonising it to the image palette. It accepts the
+same lowercase opaque `#rrggbb` format and throws `RangeError` for invalid input.
+
+```tsx
+import { extendedColorTokens } from "#/shared/lib/palette/extended-color";
+
+const tokens = extendedColorTokens("#ff0000", "high");
+const swatch = (
+  <span style={{ backgroundColor: tokens.colorContainer, color: tokens.onColorContainer }}>
+    Red
+  </span>
+);
+```
+
+As with image palettes, the optional contrast argument is `standard` (the
+default), `medium`, or `high`. The caller selects the active contrast; an
+ancestor must provide the appropriate `color-scheme`. The generated roles are
+display colours, not a guarantee of a physical colour match. Do not rely on
+colour alone to convey meaning.
+
 ## Storybook demo
 
 Open **Foundations / Image Palette / Uploadable Image** to upload a local image
