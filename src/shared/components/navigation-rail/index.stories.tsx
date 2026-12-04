@@ -1,7 +1,7 @@
 import { materialShape } from "@kyralabs/m3e-shapes";
 import { useState, type ReactNode } from "react";
 import { Provider } from "react-redux";
-import { fn } from "storybook/test";
+import { expect, fn } from "storybook/test";
 
 import { Button } from "#/shared/components/buttons/button";
 import type { FabProps } from "#/shared/components/buttons/fab";
@@ -13,7 +13,12 @@ import { makeStore } from "#/shared/store";
 import { useAppDispatch } from "#/shared/store/hooks";
 import preview from "#storybook/preview";
 
-import { BarChartNavigationIcon, ExploreNavigationIcon, MySetsNavigationIcon } from "./icons";
+import {
+  BarChartNavigationIcon,
+  ExploreNavigationIcon,
+  MySetsNavigationIcon,
+  SearchNavigationIcon,
+} from "./icons";
 
 import "./stories.css";
 import {
@@ -26,6 +31,7 @@ import {
 const destinations = [
   { id: "calendar", label: "Calendar", icon: <MdSymbol>calendar_month</MdSymbol> },
   { id: "explore", label: "Explore", icon: <ExploreNavigationIcon /> },
+  { id: "search", label: "Search", icon: <SearchNavigationIcon /> },
   { id: "my-sets", label: "My Sets", icon: <MySetsNavigationIcon /> },
   { id: "statistics", label: "Statistics", icon: <BarChartNavigationIcon /> },
   { id: "settings", label: "Settings", icon: <MdSymbol>settings</MdSymbol> },
@@ -140,6 +146,14 @@ const meta = preview.meta({
 });
 
 export const Responsive = meta.story({});
+
+export const SearchSelection = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    const search = canvas.getByRole("link", { name: "Search" });
+    await userEvent.click(search);
+    await expect(search).toHaveAttribute("aria-current", "page");
+  },
+});
 
 const shape = materialShape("Cookie4Sided");
 const pressedShape = materialShape("Clover4Leaf");

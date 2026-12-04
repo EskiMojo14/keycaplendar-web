@@ -13,6 +13,7 @@ import { Route as SignedInRouteRouteImport } from './routes/_signed-in/route'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as exploreChar123TabChar125RouteImport } from './routes/(explore)/{-$tab}'
 import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
+import { Route as SearchIndexRouteImport } from './routes/search/index'
 import { Route as StatisticsTabRouteImport } from './routes/statistics/$tab'
 import { Route as SignedInMySetsTabRouteImport } from './routes/_signed-in/my-sets/$tab'
 import { Route as cssExtendedColorsV1Char123hexChar125DotcssRouteImport } from './routes/(css)/extended-colors/v1/{$hex}[.]css'
@@ -36,6 +37,11 @@ const exploreChar123TabChar125Route =
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
   id: '/auth/callback',
   path: '/auth/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SearchIndexRoute = SearchIndexRouteImport.update({
+  id: '/search/',
+  path: '/search/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StatisticsTabRoute = StatisticsTabRouteImport.update({
@@ -67,6 +73,7 @@ export interface FileRoutesByFullPath {
   '/{-$tab}': typeof exploreChar123TabChar125Route
   '/auth/callback': typeof AuthCallbackRoute
   '/statistics/$tab': typeof StatisticsTabRoute
+  '/search/': typeof SearchIndexRoute
   '/my-sets/$tab': typeof SignedInMySetsTabRoute
   '/extended-colors/v1/{$hex}.css': typeof cssExtendedColorsV1Char123hexChar125DotcssRoute
   '/palettes/v1/{$hex}.css': typeof cssPalettesV1Char123hexChar125DotcssRoute
@@ -77,6 +84,7 @@ export interface FileRoutesByTo {
   '/{-$tab}': typeof exploreChar123TabChar125Route
   '/auth/callback': typeof AuthCallbackRoute
   '/statistics/$tab': typeof StatisticsTabRoute
+  '/search': typeof SearchIndexRoute
   '/my-sets/$tab': typeof SignedInMySetsTabRoute
   '/extended-colors/v1/{$hex}.css': typeof cssExtendedColorsV1Char123hexChar125DotcssRoute
   '/palettes/v1/{$hex}.css': typeof cssPalettesV1Char123hexChar125DotcssRoute
@@ -88,6 +96,7 @@ export interface FileRoutesById {
   '/(explore)/{-$tab}': typeof exploreChar123TabChar125Route
   '/auth/callback': typeof AuthCallbackRoute
   '/statistics/$tab': typeof StatisticsTabRoute
+  '/search/': typeof SearchIndexRoute
   '/_signed-in/my-sets/$tab': typeof SignedInMySetsTabRoute
   '/(css)/extended-colors/v1/{$hex}.css': typeof cssExtendedColorsV1Char123hexChar125DotcssRoute
   '/(css)/palettes/v1/{$hex}.css': typeof cssPalettesV1Char123hexChar125DotcssRoute
@@ -100,6 +109,7 @@ export interface FileRouteTypes {
     | '/{-$tab}'
     | '/auth/callback'
     | '/statistics/$tab'
+    | '/search/'
     | '/my-sets/$tab'
     | '/extended-colors/v1/{$hex}.css'
     | '/palettes/v1/{$hex}.css'
@@ -110,6 +120,7 @@ export interface FileRouteTypes {
     | '/{-$tab}'
     | '/auth/callback'
     | '/statistics/$tab'
+    | '/search'
     | '/my-sets/$tab'
     | '/extended-colors/v1/{$hex}.css'
     | '/palettes/v1/{$hex}.css'
@@ -120,6 +131,7 @@ export interface FileRouteTypes {
     | '/(explore)/{-$tab}'
     | '/auth/callback'
     | '/statistics/$tab'
+    | '/search/'
     | '/_signed-in/my-sets/$tab'
     | '/(css)/extended-colors/v1/{$hex}.css'
     | '/(css)/palettes/v1/{$hex}.css'
@@ -131,6 +143,7 @@ export interface RootRouteChildren {
   exploreChar123TabChar125Route: typeof exploreChar123TabChar125Route
   AuthCallbackRoute: typeof AuthCallbackRoute
   StatisticsTabRoute: typeof StatisticsTabRoute
+  SearchIndexRoute: typeof SearchIndexRoute
   cssExtendedColorsV1Char123hexChar125DotcssRoute: typeof cssExtendedColorsV1Char123hexChar125DotcssRoute
   cssPalettesV1Char123hexChar125DotcssRoute: typeof cssPalettesV1Char123hexChar125DotcssRoute
 }
@@ -163,6 +176,13 @@ declare module '@tanstack/react-router' {
       path: '/auth/callback'
       fullPath: '/auth/callback'
       preLoaderRoute: typeof AuthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/search/': {
+      id: '/search/'
+      path: '/search'
+      fullPath: '/search/'
+      preLoaderRoute: typeof SearchIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/statistics/$tab': {
@@ -214,6 +234,7 @@ const rootRouteChildren: RootRouteChildren = {
   exploreChar123TabChar125Route: exploreChar123TabChar125Route,
   AuthCallbackRoute: AuthCallbackRoute,
   StatisticsTabRoute: StatisticsTabRoute,
+  SearchIndexRoute: SearchIndexRoute,
   cssExtendedColorsV1Char123hexChar125DotcssRoute:
     cssExtendedColorsV1Char123hexChar125DotcssRoute,
   cssPalettesV1Char123hexChar125DotcssRoute:

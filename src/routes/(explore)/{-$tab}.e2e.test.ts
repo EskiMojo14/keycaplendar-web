@@ -36,3 +36,21 @@ test("application navigation updates the app bar title", async ({
   await navigationBar.getLink("Explore").click();
   await expect(appBar.title).toHaveText("KeycapLendar");
 });
+
+test("search is available from the navigation and by direct link", async ({
+  explorePage,
+  navigationBar,
+  appBar,
+  page,
+}) => {
+  await explorePage.goto();
+  await navigationBar.getLink("Search").click();
+  await expect(page).toHaveURL(/\/search\/?$/);
+  await expect(navigationBar.getLink("Search")).toHaveAttribute("aria-current", "page");
+  await expect(navigationBar.getLink("Explore")).not.toHaveAttribute("aria-current", "page");
+  await expect(appBar.title).toHaveText("Search");
+  await expect(page.getByRole("heading", { name: "Search is coming soon" })).toBeVisible();
+  await page.reload();
+  await expect(appBar.title).toHaveText("Search");
+  await expect(navigationBar.getLink("Search")).toHaveAttribute("aria-current", "page");
+});

@@ -141,7 +141,8 @@ Symbols marked `canFill={false}` use grade 200 instead; see
 [Foreground grade](foreground-grade.md#symbols-without-a-fill-variant).
 
 `#/shared/components/navigation-rail/icons` provides `ExploreNavigationIcon`
-(the `explore` symbol, whose compass swings and returns) and
+(the `explore` symbol, whose compass swings and returns),
+`SearchNavigationIcon` (the `search` symbol, which scans, tilts and briefly enlarges),
 `MySetsNavigationIcon` (the `bookmark` symbol, which stretches down and
 returns) and `BarChartNavigationIcon` (the Rounded `bar_chart` symbol, clipped
 into independently bouncing bars) for destinations that animate when they

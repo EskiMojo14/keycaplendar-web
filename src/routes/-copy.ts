@@ -34,6 +34,7 @@ export const deleteAccount = {
 
 export const navigation = {
   explore: "Explore",
+  search: "Search",
   mySets: "My Sets",
   statistics: "Statistics",
 } as const;

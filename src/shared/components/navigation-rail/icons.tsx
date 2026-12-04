@@ -16,6 +16,17 @@ export function ExploreNavigationIcon({ className, ...props }: ExploreNavigation
   );
 }
 
+export type SearchNavigationIconProps = Omit<MdSymbolProps, "children">;
+
+/** The `search` symbol, which briefly scans, tilts and enlarges when selected. */
+export function SearchNavigationIcon({ className, ...props }: SearchNavigationIconProps) {
+  return (
+    <MdSymbol {...props} canFill={false} {...iconBem({ modifier: "search", extra: className })}>
+      search
+    </MdSymbol>
+  );
+}
+
 export type MySetsNavigationIconProps = Omit<MdSymbolProps, "children">;
 
 /** The `bookmark` symbol, which briefly stretches downward when its destination becomes current. */

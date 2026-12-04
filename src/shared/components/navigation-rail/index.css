@@ -334,6 +334,12 @@
     rotate: calc(var(--navigation-icon-swing) * 45deg);
   }
 
+  &--search {
+    translate: calc(var(--navigation-icon-bounce) * 2px) 0;
+    rotate: calc(var(--navigation-icon-bounce) * 12deg);
+    scale: calc(1 + var(--navigation-icon-swing) * 0.12);
+  }
+
   &--my-sets {
     transform-origin: center top;
     scale: 1 calc(1 + var(--navigation-icon-swing) * 0.24);

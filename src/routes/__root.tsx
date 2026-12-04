@@ -36,6 +36,7 @@ import {
   BarChartNavigationIcon,
   ExploreNavigationIcon,
   MySetsNavigationIcon,
+  SearchNavigationIcon,
 } from "#/shared/components/navigation-rail/icons";
 import {
   useTheme,
@@ -514,6 +515,9 @@ export function RootLayout({ children }: { children: ReactNode }) {
             params={({ tab }) => ({ tab: defaultTab(optionalExploreTab, tab, undefined) })}
           >
             {copy.navigation.explore}
+          </InternalLinkNavigationItem>
+          <InternalLinkNavigationItem to="/search" icon={<SearchNavigationIcon />}>
+            {copy.navigation.search}
           </InternalLinkNavigationItem>
           {account && (
             <InternalLinkNavigationItem
