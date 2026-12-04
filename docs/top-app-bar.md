@@ -84,6 +84,8 @@ scrolling region as the content and footer. Routes supply `staticData.appBar`
 with a `title` React node, optional `subtitle`, and optional `navigation`, `actions`,
 and `tabs` React nodes. Pass JSX directly or use components that can use hooks and
 render multiple controls; provide accessible names for icon-only buttons.
+The shell places Preferences and then Account after the route's actions, with
+Account at the trailing edge.
 The deepest matched route with app-bar data takes precedence; routes without it
 inherit from their nearest matching ancestor. If none provides data, or the
 router reports an error or not-found match, no bar is rendered. The shell

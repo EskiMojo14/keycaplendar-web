@@ -309,6 +309,7 @@ function RouteAppBar({ appBar, account, accountLoading }: RouteAppBarProps) {
       actions={
         <>
           {appBar.actions}
+          <PreferencesAction />
           {accountLoading ? (
             <IconButton
               color="standard"
@@ -319,7 +320,6 @@ function RouteAppBar({ appBar, account, accountLoading }: RouteAppBarProps) {
           ) : (
             <AccountAction account={account} />
           )}
-          <PreferencesAction />
         </>
       }
       tabs={appBar.tabs}
