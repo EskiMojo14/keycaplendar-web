@@ -7,13 +7,13 @@ import { pageMetadata } from "#/shared/lib/metadata";
 
 import * as copy from "./-copy";
 
-export const Route = createFileRoute("/_signed-in/_admin/admin/")({
+export const Route = createFileRoute("/_signed-in/admin/")({
   head: () => pageMetadata({ ...copy.metadata, canonicalPath: "/admin", noIndex: true }),
   staticData: { appBar: { title: copy.title } },
   component: AdminPage,
 });
 
-const adminBackdrop = materialShape("Clover4Leaf");
+const adminBackdrop = materialShape("Pentagon");
 
 // oxlint-disable-next-line react/only-export-components
 function AdminPage() {

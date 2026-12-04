@@ -13,7 +13,7 @@ export const Route = createFileRoute("/search/")({
   component: SearchPage,
 });
 
-const searchBackdrop = materialShape("Cookie4Sided");
+const searchBackdrop = materialShape("Bun");
 
 // oxlint-disable-next-line react/only-export-components
 function SearchPage() {

@@ -2,7 +2,7 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 
 import { getCurrentAccount } from "#/shared/lib/auth";
 
-export const Route = createFileRoute("/_signed-in/_admin")({
+export const Route = createFileRoute("/_signed-in/admin")({
   beforeLoad: async () => {
     const account = await getCurrentAccount();
     if (!account?.roles.includes("admin")) {
