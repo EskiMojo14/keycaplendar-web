@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(44);
+SELECT plan(45);
 
 INSERT INTO auth.users (id, email)
 VALUES
@@ -31,6 +31,15 @@ SELECT results_eq(
   $$VALUES ('Beige'::text), ('Black'), ('Blue'), ('Brown'), ('Cyan'), ('Green'),
     ('Grey'), ('Orange'), ('Pink'), ('Purple'), ('Red'), ('Teal'), ('White'), ('Yellow')$$,
   'anonymous users can read the fourteen initial generic colours'
+);
+SELECT results_eq(
+  $$SELECT code, hex FROM public.colors WHERE system_name = 'Generic' ORDER BY code$$,
+  $$VALUES ('Beige'::text, '#d6c3a3'::text), ('Black', '#000000'),
+    ('Blue', '#2196f3'), ('Brown', '#795548'), ('Cyan', '#00bcd4'),
+    ('Green', '#4caf50'), ('Grey', '#9e9e9e'), ('Orange', '#ff9800'),
+    ('Pink', '#e91e63'), ('Purple', '#9c27b0'), ('Red', '#f44336'),
+    ('Teal', '#009688'), ('White', '#ffffff'), ('Yellow', '#ffeb3b')$$,
+  'anonymous users can read the generic colour hex values'
 );
 SELECT is(
   (SELECT is_generic FROM public.color_systems WHERE name = 'Generic'),

@@ -136,9 +136,14 @@ an optional opaque sRGB `hex` value in lowercase `#rrggbb` format; null means
 no hex value has been recorded.
 
 The migration seeds the generic colours Red, Pink, Purple, Blue, Cyan, Teal,
-Green, Yellow, Orange, Brown, Grey, Black, White, and Beige. Editors and admins
-manage shared systems and codes; linked designers can assign existing colours
-only to their own sets. Everyone can read the systems, codes, and links.
+Green, Yellow, Orange, Brown, Grey, Black, White, and Beige. Their initial hex
+values use the Material 500 presets, except for Black
+(`#000000`), White (`#ffffff`) and Beige (`#d6c3a3`). They are representative
+display colours, not exact physical colour matches. The migration fills missing
+hex values without replacing values already set by an editor.
+Editors and admins manage shared systems and codes; linked designers can assign
+existing colours only to their own sets. Everyone can read the systems, codes,
+and links.
 System names and codes are unique ignoring case within their scope and cannot
 have surrounding spaces. Renaming a system or code preserves its links;
 deleting one removes its dependent colours or links. These colour references
