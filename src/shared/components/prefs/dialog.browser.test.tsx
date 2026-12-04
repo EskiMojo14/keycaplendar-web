@@ -192,7 +192,7 @@ describe("Preferences dialog", () => {
     const palette = page.getByRole("group", { name: "Preset colours" });
     const teal = palette.getByRole("button", { name: "Teal" });
     const reset = palette.getByRole("button", { name: "Use default palette" });
-    await expect.element(palette.getByRole("button")).toHaveLength(20);
+    await expect.element(palette.getByRole("button")).toHaveLength(21);
     await expect.element(teal).toHaveAttribute("aria-pressed", "false");
     await expect.element(reset).toBeDisabled();
 

@@ -54,7 +54,10 @@ test("generates system and extended colours for each scheme", () => {
     expect(count).toBeGreaterThan(0);
 
     let extendedCount = 0;
-    for (const [color, shades] of Object.entries(colors)) {
+    for (const [color, shades] of Object.entries({
+      ...colors,
+      beige: { 500: "#d6c3a3" },
+    })) {
       if (typeof shades !== "object" || !("500" in shades)) continue;
       const seed = shades[500].toLowerCase();
       const tokens = extendedColorTokens(seed, name);
@@ -121,6 +124,7 @@ test("keeps tonal colours matching the original Figma exports while preserving g
   expect(values.get("--md-extended-color-grey-color")).toBe("light-dark(#5e5e5f, #c7c6c6)");
   expect(values.get("--md-extended-color-grey-tonal-color")).toBe("light-dark(#006874, #82d3e0)");
   expect(values.get("--md-extended-color-red-tonal-color")).toBe("light-dark(#904a42, #ffb4a9)");
+  expect(values.get("--md-extended-color-beige-color")).toBe("light-dark(#6b5d42, #d7c4a4)");
 });
 
 test("rejects mismatched and duplicate tokens", () => {
@@ -146,7 +150,7 @@ test("rejects mismatched and duplicate tokens", () => {
         ".light { --md-extended-color-red-color: rgb(0 0 0);",
       ),
     }),
-  ).toThrow(/Extended colours are generated from Material 500 seeds/);
+  ).toThrow(/Extended colours are generated from seeds/);
 });
 
 test("generated placeholders work with the configured PostCSS extend plugin", async () => {

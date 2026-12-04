@@ -1,0 +1,1 @@
+ALTER TYPE public.avatar_color ADD VALUE 'beige';

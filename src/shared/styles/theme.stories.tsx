@@ -32,6 +32,7 @@ const extendedColors = [
   "orange",
   "deep-orange",
   "brown",
+  "beige",
   "grey",
   "blue-grey",
 ] as const;

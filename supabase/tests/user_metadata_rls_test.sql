@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(12);
+SELECT plan(13);
 
 SELECT is_empty(
   $$SELECT u.id FROM auth.users u
@@ -31,6 +31,17 @@ SELECT is(
    )),
   4::bigint,
   'creating accounts assigns each one a color'
+);
+
+-- This seed selects the last colour in the current enum on PostgreSQL 17.
+DO $$ BEGIN PERFORM pg_catalog.setseed(0.5); END $$;
+INSERT INTO auth.users (id, email)
+VALUES ('55555555-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'metadata-beige@example.com');
+SELECT is(
+  (SELECT avatar_color::text FROM public.user_metadata
+   WHERE user_id = '55555555-aaaa-aaaa-aaaa-aaaaaaaaaaaa'),
+  'beige',
+  'new accounts can be assigned beige'
 );
 
 CREATE TEMP TABLE saved_avatar_color AS

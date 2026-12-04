@@ -140,6 +140,17 @@ test("choosing a preset color keeps the palette open until dismissed", async () 
   await expect.element(trigger).toHaveFocus();
 });
 
+test("choosing beige emits its seed and selects the swatch", async () => {
+  const onValueChange = vi.fn<(hex: string) => void>();
+  await page.render(<PickerHarness initialValue="#009bcd" onValueChange={onValueChange} />);
+  await userEvent.click(page.getByRole("button", { name: "Preset colours" }));
+  const beige = page.getByRole("button", { name: "Beige" });
+  await userEvent.click(beige);
+  expect(onValueChange).toHaveBeenLastCalledWith("#d6c3a3");
+  await expect.element(beige).toHaveAttribute("aria-pressed", "true");
+  await expect.element(page.getByRole("textbox", { name: "Hex colour" })).toHaveValue("#D6C3A3");
+});
+
 test("small-density swatches keep their expanded targets separate", async () => {
   const onValueChange = vi.fn<(hex: string) => void>();
   await page.render(
@@ -218,7 +229,7 @@ test("the reset action is inside the palette and does not dismiss it", async () 
   const resetButton = page.getByRole("button", { name: "Use default palette" });
   await expect.element(resetButton).toBeVisible();
   await userEvent.tab();
-  for (let index = 0; index < 19; index += 1) {
+  for (let index = 0; index < 20; index += 1) {
     await userEvent.tab();
   }
   await expect.element(resetButton).toHaveFocus();

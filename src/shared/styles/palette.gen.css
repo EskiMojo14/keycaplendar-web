@@ -202,6 +202,14 @@
   --md-extended-color-blue-grey-tonal-color-container: light-dark(#bde9ff, #004d64);
   --md-extended-color-blue-grey-on-color-container: light-dark(#2e4b57, #c9e7f7);
   --md-extended-color-blue-grey-tonal-on-color-container: light-dark(#004d64, #bde9ff);
+  --md-extended-color-beige-color: light-dark(#6b5d42, #d7c4a4);
+  --md-extended-color-beige-tonal-color: light-dark(#79590c, #ebc16c);
+  --md-extended-color-beige-on-color: light-dark(#ffffff, #3a2f18);
+  --md-extended-color-beige-tonal-on-color: light-dark(#ffffff, #402d00);
+  --md-extended-color-beige-color-container: light-dark(#f4e0bf, #52452d);
+  --md-extended-color-beige-tonal-color-container: light-dark(#ffdea2, #5c4200);
+  --md-extended-color-beige-on-color-container: light-dark(#52452d, #f4e0bf);
+  --md-extended-color-beige-tonal-on-color-container: light-dark(#5c4200, #ffdea2);
 
   --md-sys-color-primary-is-light-in-light: 0;
   --md-sys-color-primary-is-light-in-dark: 1;
@@ -605,6 +613,22 @@
   --md-extended-color-blue-grey-on-color-container-is-light-in-dark: 1;
   --md-extended-color-blue-grey-tonal-on-color-container-is-light-in-light: 0;
   --md-extended-color-blue-grey-tonal-on-color-container-is-light-in-dark: 1;
+  --md-extended-color-beige-color-is-light-in-light: 0;
+  --md-extended-color-beige-color-is-light-in-dark: 1;
+  --md-extended-color-beige-tonal-color-is-light-in-light: 0;
+  --md-extended-color-beige-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-beige-on-color-is-light-in-light: 1;
+  --md-extended-color-beige-on-color-is-light-in-dark: 0;
+  --md-extended-color-beige-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-beige-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-beige-color-container-is-light-in-light: 1;
+  --md-extended-color-beige-color-container-is-light-in-dark: 0;
+  --md-extended-color-beige-tonal-color-container-is-light-in-light: 1;
+  --md-extended-color-beige-tonal-color-container-is-light-in-dark: 0;
+  --md-extended-color-beige-on-color-container-is-light-in-light: 0;
+  --md-extended-color-beige-on-color-container-is-light-in-dark: 1;
+  --md-extended-color-beige-tonal-on-color-container-is-light-in-light: 0;
+  --md-extended-color-beige-tonal-on-color-container-is-light-in-dark: 1;
 }
 
 %medium {
@@ -809,6 +833,14 @@
   --md-extended-color-blue-grey-tonal-color-container: light-dark(#297591, #5399b7);
   --md-extended-color-blue-grey-on-color-container: light-dark(#ffffff, #000000);
   --md-extended-color-blue-grey-tonal-on-color-container: light-dark(#ffffff, #000000);
+  --md-extended-color-beige-color: light-dark(#40351d, #eedab9);
+  --md-extended-color-beige-tonal-color: light-dark(#483300, #ffd78a);
+  --md-extended-color-beige-on-color: light-dark(#ffffff, #2f240e);
+  --md-extended-color-beige-tonal-on-color: light-dark(#ffffff, #332300);
+  --md-extended-color-beige-color-container: light-dark(#7a6b50, #9f8f71);
+  --md-extended-color-beige-tonal-color-container: light-dark(#89681c, #b08b3d);
+  --md-extended-color-beige-on-color-container: light-dark(#ffffff, #000000);
+  --md-extended-color-beige-tonal-on-color-container: light-dark(#ffffff, #000000);
 
   --md-sys-color-primary-is-light-in-light: 0;
   --md-sys-color-primary-is-light-in-dark: 1;
@@ -1212,6 +1244,22 @@
   --md-extended-color-blue-grey-on-color-container-is-light-in-dark: 0;
   --md-extended-color-blue-grey-tonal-on-color-container-is-light-in-light: 1;
   --md-extended-color-blue-grey-tonal-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-beige-color-is-light-in-light: 0;
+  --md-extended-color-beige-color-is-light-in-dark: 1;
+  --md-extended-color-beige-tonal-color-is-light-in-light: 0;
+  --md-extended-color-beige-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-beige-on-color-is-light-in-light: 1;
+  --md-extended-color-beige-on-color-is-light-in-dark: 0;
+  --md-extended-color-beige-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-beige-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-beige-color-container-is-light-in-light: 0;
+  --md-extended-color-beige-color-container-is-light-in-dark: 1;
+  --md-extended-color-beige-tonal-color-container-is-light-in-light: 0;
+  --md-extended-color-beige-tonal-color-container-is-light-in-dark: 1;
+  --md-extended-color-beige-on-color-container-is-light-in-light: 1;
+  --md-extended-color-beige-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-beige-tonal-on-color-container-is-light-in-light: 1;
+  --md-extended-color-beige-tonal-on-color-container-is-light-in-dark: 0;
 }
 
 %high {
@@ -1416,6 +1464,14 @@
   --md-extended-color-blue-grey-tonal-color-container: light-dark(#005067, #87cceb);
   --md-extended-color-blue-grey-on-color-container: light-dark(#ffffff, #000d14);
   --md-extended-color-blue-grey-tonal-on-color-container: light-dark(#ffffff, #000d14);
+  --md-extended-color-beige-color: light-dark(#362b14, #ffeed3);
+  --md-extended-color-beige-tonal-color: light-dark(#3b2900, #ffeed3);
+  --md-extended-color-beige-on-color: light-dark(#ffffff, #000000);
+  --md-extended-color-beige-tonal-on-color: light-dark(#ffffff, #000000);
+  --md-extended-color-beige-color-container: light-dark(#54472f, #d3c0a0);
+  --md-extended-color-beige-tonal-color-container: light-dark(#5f4500, #e7bd69);
+  --md-extended-color-beige-on-color-container: light-dark(#ffffff, #120a00);
+  --md-extended-color-beige-tonal-on-color-container: light-dark(#ffffff, #120a00);
 
   --md-sys-color-primary-is-light-in-light: 0;
   --md-sys-color-primary-is-light-in-dark: 1;
@@ -1819,6 +1875,22 @@
   --md-extended-color-blue-grey-on-color-container-is-light-in-dark: 0;
   --md-extended-color-blue-grey-tonal-on-color-container-is-light-in-light: 1;
   --md-extended-color-blue-grey-tonal-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-beige-color-is-light-in-light: 0;
+  --md-extended-color-beige-color-is-light-in-dark: 1;
+  --md-extended-color-beige-tonal-color-is-light-in-light: 0;
+  --md-extended-color-beige-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-beige-on-color-is-light-in-light: 1;
+  --md-extended-color-beige-on-color-is-light-in-dark: 0;
+  --md-extended-color-beige-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-beige-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-beige-color-container-is-light-in-light: 0;
+  --md-extended-color-beige-color-container-is-light-in-dark: 1;
+  --md-extended-color-beige-tonal-color-container-is-light-in-light: 0;
+  --md-extended-color-beige-tonal-color-container-is-light-in-dark: 1;
+  --md-extended-color-beige-on-color-container-is-light-in-light: 1;
+  --md-extended-color-beige-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-beige-tonal-on-color-container-is-light-in-light: 1;
+  --md-extended-color-beige-tonal-on-color-container-is-light-in-dark: 0;
 }
 
 [data-palette] {

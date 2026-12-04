@@ -62,6 +62,17 @@ export const GreyPreset = PresetPalette.extend({
     await expect(canvas.getByRole("textbox", { name: "Hex colour" })).toHaveValue("#9E9E9E");
   },
 });
+export const BeigePreset = PresetPalette.extend({
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Preset colours" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Beige" }));
+    await expect(canvas.getByRole("button", { name: "Beige" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(canvas.getByRole("textbox", { name: "Hex colour" })).toHaveValue("#D6C3A3");
+  },
+});
 export const Neutral = Default.extend({ args: { value: "#808080" } });
 export const Black = Default.extend({ args: { value: "#000000" } });
 export const White = Default.extend({ args: { value: "#ffffff" } });

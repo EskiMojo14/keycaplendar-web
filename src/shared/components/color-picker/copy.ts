@@ -27,6 +27,7 @@ export const colourLabels: Record<ExtendedColor, string> = {
   orange: "Orange",
   "deep-orange": "Deep Orange",
   brown: "Brown",
+  beige: "Beige",
   grey: "Grey",
   "blue-grey": "Blue Grey",
 };

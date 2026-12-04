@@ -30,7 +30,8 @@ includes `withSupabase`, verifies the claims, and supplies nullable
 requests with HTTP 401, supplying non-null claims to successful requests. Both
 mark responses private and non-cacheable; database RLS remains authoritative.
 
-Each account receives a randomly selected extended avatar color at creation.
+Each account receives a randomly selected extended avatar color at creation,
+including beige. Adding a color to the enum affects new accounts only.
 Existing accounts are assigned one by the migration. The color is stored in
 `public.user_metadata`, separate from Supabase Auth's user-editable metadata,
 and is used for the avatar's initial while its image loads or is unavailable.

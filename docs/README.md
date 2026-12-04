@@ -81,7 +81,7 @@ verified project decisions.
 - [Badges](badges.md): Notification dots, counts, short labels, icon placement,
   and accessible descriptions.
 - [Color pickers](color-pickers.md): Form-compatible HCT color picker with hex and
-  channel fields, Material seed presets, gradient sliders, and unbounded ripples.
+  channel fields, seed presets, gradient sliders, and unbounded ripples.
 - [Date and time pickers](date-time-pickers.md): MD3 modal, docked, and range
   date pickers; selectable day/month/quarter/year precision and imprecise dates; clock-dial and text-input
   time pickers; en-GB formatting and timezone-independent string values.

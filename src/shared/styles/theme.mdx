@@ -81,7 +81,7 @@ small-text use. Check light/dark and standard/medium/high contrast, not only the
   project palette extensions, not extra Material emphasis levels. Use their matching
   `-on-color` and `-on-color-container` tokens. For semantic uses such as categories,
   define the meaning consistently and do not rely on colour alone. The unsuffixed names
-  preserve the hue and chroma of the Material 500 seed and suit colour-representing
+  preserve the hue and chroma of the seed and suit colour-representing
   swatches. The `{name}-tonal` names use Tonal Spot and suit
   decorative uses such as avatars. Grey in particular can look teal in Tonal Spot.
 
@@ -93,7 +93,8 @@ same tokens. "System" follows OS preferences; this is **not** a wallpaper-based
 dynamic colour generator.
 
 The Figma exports contain system colours only. The generator produces both extended
-colour families from Material 500 seeds. Change source exports or the generator and run
+colour families from Material 500 seeds and the project-specific beige seed (`#d6c3a3`).
+Change source exports, shared seeds or the generator and run
 `vp run generate-palette`; do not edit `palette.gen.css` or add extended colours to the exports.
 The generator also emits per-scheme lightness flags used by the
 [foreground grade](../../../docs/foreground-grade.md).

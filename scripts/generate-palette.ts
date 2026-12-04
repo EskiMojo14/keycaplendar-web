@@ -6,6 +6,7 @@ import { argbFromHex, argbFromRgb } from "@material/material-color-utilities";
 import colors from "material-colors/dist/colors.json";
 import { parse } from "postcss";
 
+import { customExtendedColorSeeds } from "#/shared/constants/colors";
 import { extendedColorTokens } from "#/shared/lib/palette/extended-color";
 import {
   lightnessProperty,
@@ -37,7 +38,7 @@ function readTokens(css: string, filename: string): Map<string, string> {
       throw node.error("Expected a non-empty custom property without !important");
     }
     if (node.prop.startsWith("--md-extended-color-")) {
-      throw node.error("Extended colours are generated from Material 500 seeds, not Figma exports");
+      throw node.error("Extended colours are generated from seeds, not Figma exports");
     }
     if (tokens.has(node.prop)) throw node.error(`Duplicate token ${node.prop}`);
     tokens.set(node.prop, node.value);
@@ -47,9 +48,14 @@ function readTokens(css: string, filename: string): Map<string, string> {
 }
 
 const rgbValuePattern = /^rgb\((\d+) (\d+) (\d+)\)$/;
-const colorSeeds = Object.entries(colors).flatMap(([name, shades]) =>
-  typeof shades === "object" && "500" in shades ? [[name, shades[500].toLowerCase()] as const] : [],
-);
+const colorSeeds = [
+  ...Object.entries(colors).flatMap(([name, shades]) =>
+    typeof shades === "object" && "500" in shades
+      ? [[name, shades[500].toLowerCase()] as const]
+      : [],
+  ),
+  ...Object.entries(customExtendedColorSeeds),
+];
 
 function argbFromRgbValue(value: string, filename: string, key: string): number {
   const match = rgbValuePattern.exec(value);

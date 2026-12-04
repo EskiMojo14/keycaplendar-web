@@ -1,6 +1,5 @@
 import addonDocs from "@storybook/addon-docs";
 import { definePreview } from "@storybook/tanstack-react";
-import colors from "material-colors/dist/colors.json";
 import { useLayoutEffect } from "react";
 import type { ReactNode } from "react";
 import { useGlobals } from "storybook/preview-api";
@@ -20,6 +19,7 @@ import {
   useDensity,
   useSeedColor,
 } from "#/shared/components/prefs/context";
+import { extendedColorSeed } from "#/shared/constants/colors";
 import {
   themePreference,
   contrastPreference,
@@ -167,7 +167,7 @@ export default definePreview({
         items: [
           { type: "reset", title: "Default palette" },
           ...unsafeKeys(colourLabels).map((colour) => {
-            const hex = colors[colour][500].toLowerCase();
+            const hex = extendedColorSeed(colour);
             return { value: hex, title: colourLabels[colour], right: hex };
           }),
         ],
