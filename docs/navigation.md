@@ -239,6 +239,8 @@ The application router enables TanStack Router's `defaultViewTransition`.
 Internal links, programmatic navigation, and browser Back/Forward use the
 native same-document View Transitions API when available. External document
 navigations are unchanged; unsupported browsers navigate immediately.
+Navigating to the current URL reloads the route without a view transition.
+Changes to the path, search, or hash remain eligible for transitions.
 Individual links or navigations can opt out with `viewTransition={false}` or
 `navigate({ ..., viewTransition: false })`.
 

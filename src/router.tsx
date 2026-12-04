@@ -40,6 +40,16 @@ export function getRouter() {
   setupTabNavigationTransitions(router);
 
   if (typeof document !== "undefined") {
+    const startViewTransition = router.startViewTransition;
+    router.startViewTransition = (update) => {
+      const from = router.stores.resolvedLocation.get();
+      if (from && from.href === router.latestLocation.href) {
+        router.shouldViewTransition = undefined;
+        return update();
+      }
+      return startViewTransition(update);
+    };
+
     router.subscribe("onResolved", ({ fromLocation, pathChanged }) => {
       if (!fromLocation || !pathChanged) return;
 

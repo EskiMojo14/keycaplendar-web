@@ -270,6 +270,41 @@ test("the router provides its Redux store through router context", () => {
   expect(router.options.context.store).toBeDefined();
 });
 
+test("clicking the current link does not start a view transition", async () => {
+  using transitions = vi.spyOn(document, "startViewTransition");
+  const router = createNavigationRouter();
+  await page.render(<RouterProvider router={router} />);
+  await expect
+    .element(page.getByRole("heading", { name: "Calendar is coming soon" }))
+    .toBeVisible();
+  await finishViewTransition(transitions);
+  transitions.mockClear();
+
+  const resolved = new Promise<void>((resolve) => {
+    const unsubscribe = router.subscribe("onResolved", () => {
+      unsubscribe();
+      resolve();
+    });
+  });
+  const home = page.getByRole("link", { name: "Home", exact: true });
+  await home.click();
+  await resolved;
+
+  expect(transitions).not.toHaveBeenCalled();
+  await expect.element(home).toHaveFocus();
+
+  await page.getByRole("link", { name: "Home details" }).click();
+  await expect.poll(() => router.state.location.hash).toBe("details");
+  expect(transitions).toHaveBeenCalledOnce();
+  await finishViewTransition(transitions);
+  transitions.mockClear();
+
+  await page.getByRole("link", { name: "Statistics", exact: true }).click();
+  await expect.element(page.getByRole("heading", { name: "/statistics/summary" })).toHaveFocus();
+  expect(transitions).toHaveBeenCalledOnce();
+  await finishViewTransition(transitions);
+});
+
 test("hash updates preserve the focused control", async () => {
   using startViewTransition = vi.spyOn(document, "startViewTransition");
   const router = createNavigationRouter();
@@ -384,8 +419,21 @@ test("navigation tabs select directional panel transitions for links and browser
   using panels = vi.spyOn(Element.prototype, "startViewTransition");
   const router = createNavigationRouter(true, true);
   await page.render(<RouterProvider router={router} />);
-  await expect.element(page.getByText("summary", { exact: true })).toBeVisible();
+  await expect.element(page.getByRole("heading", { name: "/statistics/summary" })).toBeVisible();
   await finishViewTransition(transitions);
+  transitions.mockClear();
+  panels.mockClear();
+  const resolved = new Promise<void>((resolve) => {
+    const unsubscribe = router.subscribe("onResolved", () => {
+      unsubscribe();
+      resolve();
+    });
+  });
+  await page.getByRole("link", { name: "Summary", exact: true }).click();
+  await resolved;
+  expect(transitions).not.toHaveBeenCalled();
+  expect(panels).not.toHaveBeenCalled();
+
   await page.getByRole("link", { name: "Timelines", exact: true }).click();
   await expect.element(page.getByRole("heading", { name: "/statistics/timelines" })).toHaveFocus();
   const forward = panels.mock.results.at(-1);
