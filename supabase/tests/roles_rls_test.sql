@@ -50,7 +50,8 @@ SELECT throws_ok(
 );
 SELECT throws_ok(
   $$SELECT public.create_keyset(
-      'anonymous-keyset', 'Test Profile', 'Black', '2026-01-01', 'thumbnail', 'details',
+      p_id => 'anonymous-keyset', p_profile => 'Test Profile', p_colorway => 'Black',
+      p_ic_date => '2026-01-01', p_thumbnail => 'thumbnail', p_details => 'details',
       p_seed_color => '#ff0000'
     )$$,
   '42501',

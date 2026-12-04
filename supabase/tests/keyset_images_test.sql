@@ -76,7 +76,9 @@ SELECT results_eq(
 );
 SELECT results_eq(
   $$SELECT supplemental_images FROM public.create_keyset(
-    'created-image-set', 'Image Test Profile', 'Blue', '2026-01-01', 'thumbnail', 'details'
+    p_id => 'created-image-set', p_profile => 'Image Test Profile',
+    p_colorway => 'Blue', p_ic_date => '2026-01-01',
+    p_thumbnail => 'thumbnail', p_details => 'details'
   )$$,
   $$VALUES (ARRAY[]::text[])$$,
   'keyset creation continues to return an empty image list by default'

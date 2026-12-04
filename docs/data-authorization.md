@@ -107,7 +107,17 @@ another account's mapping.
 
 ## Keyset identifiers
 
-`keysets.id` remains the internal text primary key used by relationships.
+`keysets.id` remains the internal text primary key used by relationships. New
+rows default to a 20-character random alphanumeric ID, matching the format of
+Firestore automatic document IDs. An explicit ID can still be supplied for
+legacy imports. A primary-key collision is rejected and the caller must retry.
+
+The `create_keyset` RPC generates an ID when `p_id` is omitted or null, and
+returns the generated ID with the new set. Existing named RPC arguments remain
+compatible. For direct SQL calls using positional arguments, `p_id` has moved
+from the first argument to the last; switch to named arguments such as
+`p_profile => ...` and `p_id => ...` to preserve explicit IDs.
+
 `short_id` is a separate, non-null, unique public identifier, also exposed by
 `keysets_with_status` and the `create_keyset` RPC. New rows receive a
 16-character random hexadecimal value by default; changing a set's name does

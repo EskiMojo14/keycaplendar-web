@@ -66,7 +66,8 @@ SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
 SELECT matches(
   (SELECT short_id FROM public.create_keyset(
-    'short-id-rpc', 'Short ID Profile', 'RPC', '2026-01-01', 'thumbnail', 'details'
+    p_id => 'short-id-rpc', p_profile => 'Short ID Profile', p_colorway => 'RPC',
+    p_ic_date => '2026-01-01', p_thumbnail => 'thumbnail', p_details => 'details'
   )),
   '^[0-9a-f]{16}$',
   'designer-created keysets return their generated short ID'
