@@ -45,26 +45,26 @@ test("queues messages across a redirect and consumes them only at the destinatio
   });
 
   const redirect = await entry.fetch(new Request("https://example.test/submit"));
-  expect(redirect.status).toBe(303);
-  expect(redirect.headers.get("cache-control")).toBe("private, no-store");
-  expect(redirect.headers.get("set-cookie")).toContain("HttpOnly");
-  expect(redirect.headers.get("set-cookie")).toContain("Secure");
+  expect(redirect).toHaveStatus(303);
+  expect(redirect).toHaveHeader("cache-control", "private, no-store");
+  expect(redirect).toHaveHeader("set-cookie", expect.stringContaining("HttpOnly"));
+  expect(redirect).toHaveHeader("set-cookie", expect.stringContaining("Secure"));
   const cookie = responseCookie(redirect);
 
   const prefetch = await entry.fetch(
     requestWithCookie("https://example.test/live?view=all", cookie, { purpose: "prefetch" }),
   );
-  expect(prefetch.headers.get("set-cookie")).toBeNull();
+  expect(prefetch).not.toHaveHeader("set-cookie");
   const speculative = await entry.fetch(
     requestWithCookie("https://example.test/live?view=all", cookie, { "sec-purpose": "prerender" }),
   );
-  expect(speculative.headers.get("set-cookie")).toBeNull();
+  expect(speculative).not.toHaveHeader("set-cookie");
   const fetchRequest = await entry.fetch(
     requestWithCookie("https://example.test/live?view=all", cookie, { "sec-fetch-mode": "cors" }),
   );
-  expect(fetchRequest.headers.get("set-cookie")).toBeNull();
+  expect(fetchRequest).not.toHaveHeader("set-cookie");
   const otherPage = await entry.fetch(requestWithCookie("https://example.test/live", cookie));
-  expect(otherPage.headers.get("set-cookie")).toBeNull();
+  expect(otherPage).not.toHaveHeader("set-cookie");
   expect(selectSnackbars(store.getState())).toEqual([]);
 
   const destination = await entry.fetch(
@@ -82,13 +82,13 @@ test("queues messages across a redirect and consumes them only at the destinatio
       serialize: true,
     },
   ]);
-  expect(destination.headers.get("cache-control")).toBe("private, no-store");
+  expect(destination).toHaveHeader("cache-control", "private, no-store");
 
   const remainingCookie = responseCookie(destination);
   const repeat = await entry.fetch(
     requestWithCookie("https://example.test/live?view=all", remainingCookie),
   );
-  expect(repeat.headers.get("set-cookie")).toBeNull();
+  expect(repeat).not.toHaveHeader("set-cookie");
   const otherDestination = await entry.fetch(
     requestWithCookie("https://example.test/calendar", remainingCookie),
   );
@@ -142,7 +142,7 @@ test("rejects invalid messages, external destinations, and oversized queues", as
     },
   });
   const response = await entry.fetch(new Request("https://example.test/submit"));
-  expect(response.status).toBe(200);
+  expect(response).toHaveStatus(200);
 });
 
 test("clears malformed external cookies without breaking the page", async () => {

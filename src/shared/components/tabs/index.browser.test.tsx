@@ -165,7 +165,7 @@ test("arrows move focus without selecting, skip disabled tabs, and keep one tab 
   await expect.element(archive).toHaveFocus();
   await userEvent.keyboard("{Home}");
   await expect.element(calendar).toHaveFocus();
-  expect(changed.mock.calls).toEqual([["archive"], ["calendar"]]);
+  expect(changed.mock.calls).toEqualSequence(["archive"], ["calendar"]);
 });
 
 test("local tab panels retain and update their forwarded ref", async () => {
@@ -292,7 +292,7 @@ test("rapid selection changes keep the latest panel and leave the tab strip usab
   await expect.element(calendar).toHaveFocus();
   await expect.element(calendar).toHaveAttribute("aria-selected", "true");
   await expect.element(page.getByRole("tabpanel", { name: "Calendar" })).toBeVisible();
-  expect(changed.mock.calls).toEqual([["live"], ["calendar"], ["archive"], ["calendar"]]);
+  expect(changed.mock.calls).toEqualSequence(["live"], ["calendar"], ["archive"], ["calendar"]);
 });
 
 function PanelActionDemo() {

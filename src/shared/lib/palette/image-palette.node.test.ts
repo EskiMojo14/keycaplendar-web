@@ -3,6 +3,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
 import { argbFromHex, Contrast, lstarFromArgb } from "@material/material-color-utilities";
+import { every } from "mix-n-matchers/utilities";
 import { expect, test } from "vite-plus/test";
 
 import {
@@ -23,9 +24,9 @@ test("generates every existing system color token and readable light/dark role p
       match[1] ? [match[1]] : [],
     ),
   );
-  for (const token of existingTokens) {
+  every(existingTokens, (token) => {
     expect(styles).toHaveProperty(token);
-  }
+  });
   for (const [property, value] of Object.entries(styles)) {
     expect(value).toMatch(
       property.includes("-is-light-in-")

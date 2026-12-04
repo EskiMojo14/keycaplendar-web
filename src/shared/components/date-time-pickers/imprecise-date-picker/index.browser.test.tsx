@@ -112,7 +112,9 @@ test("native forms submit one ISO value without controlled state and reset to th
   await userEvent.click(page.getByRole("option", { name: "Q2" }));
   await userEvent.fill(page.getByRole("textbox", { name: "Year" }), "2026");
   await userEvent.click(page.getByRole("button", { name: "Save arrival" }));
-  expect([...submitted.mock.calls[0]![0]]).toEqual([["arrival", "2026-04-01"]]);
+  const expectedFormData = new FormData();
+  expectedFormData.append("arrival", "2026-04-01");
+  expect(submitted.mock.calls[0]![0]).toEqual(expectedFormData);
 
   await userEvent.click(page.getByRole("button", { name: "Reset arrival" }));
   await expect.element(page.getByRole("combobox", { name: "Quarter" })).toHaveValue("Q1");
@@ -221,7 +223,7 @@ test("external forms respect cancelled resets and disabled fieldsets", async () 
   await rerender(renderForm(false, true));
   await expect.element(year).toBeDisabled();
   await userEvent.click(page.getByRole("button", { name: "Save arrival" }));
-  expect([...submitted.mock.calls[2]![0]]).toEqual([]);
+  expect(submitted.mock.calls[2]![0]).toEqual(new FormData());
 });
 
 test("controlled values remain authoritative when their form resets", async () => {

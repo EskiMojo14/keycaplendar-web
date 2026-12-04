@@ -1,3 +1,4 @@
+import "#test/common/setup";
 import { network } from "virtual:msw";
 import { beforeAll, afterEach, afterAll } from "vite-plus/test";
 

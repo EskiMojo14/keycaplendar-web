@@ -92,7 +92,7 @@ test("client hydration waits for router hydration before dispatching Redux hydra
   const reduxOpts = { state: { snackbars: [] } };
   await hydrate({ redux: reduxOpts });
 
-  expect(events).toEqual(["router:start", "router:complete", "redux"]);
+  expect(events).toEqualSequence("router:start", "router:complete", "redux");
   expect(receivedReduxPayloads).toEqual([reduxOpts]);
   expect(originalHydrate).toHaveBeenCalledOnce();
 });
