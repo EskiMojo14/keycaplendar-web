@@ -194,12 +194,15 @@ test("multiline uses a typed native textarea, preserves newlines and follows for
   const textareaRef = createRef<HTMLTextAreaElement>();
   const submitted = vi.fn<(data: FormData) => void>();
   const changed = vi.fn<(value: string) => void>();
-  // @ts-expect-error Multiline fields do not have an input type.
-  void (<TextField label="Invalid" multiline type="email" />);
-  // @ts-expect-error Multiline refs must target a textarea.
-  void (<TextField label="Invalid" multiline ref={createRef<HTMLInputElement>()} />);
-  // @ts-expect-error AutocompleteField must keep a single-line input.
-  void (<AutocompleteField label="Invalid" options={[]} multiline />);
+  const invalidProps = [
+    // @ts-expect-error Multiline fields do not have an input type.
+    <TextField key="type" label="Invalid" multiline type="email" />,
+    // @ts-expect-error Multiline refs must target a textarea.
+    <TextField key="ref" label="Invalid" multiline ref={createRef<HTMLInputElement>()} />,
+    // @ts-expect-error AutocompleteField must keep a single-line input.
+    <AutocompleteField key="autocomplete" label="Invalid" options={[]} multiline />,
+  ];
+  expect(invalidProps).toHaveLength(3);
   await page.render(
     <form
       onSubmit={(event) => {

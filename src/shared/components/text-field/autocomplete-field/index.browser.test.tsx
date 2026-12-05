@@ -774,18 +774,28 @@ test("option literals infer single and multiple values without widening from sel
   const freeformMultipleChanged = vi.fn<(values: ReadonlyArray<string>) => void>();
   const unrelatedCallback = vi.fn<(value: "other") => void>();
 
-  // @ts-expect-error Selection cannot add a value absent from the inferred option union.
-  void (<AutocompleteField label="Invalid" options={typedOptions} value="other" />);
-  // @ts-expect-error Defaults cannot widen the inferred option union either.
-  void (<AutocompleteField label="Invalid" options={typedOptions} defaultValue="other" />);
-  // @ts-expect-error Multiple values must belong to the inferred option union.
-  void (<AutocompleteField label="Invalid" options={typedOptions} multiple value={["other"]} />);
-  void (
-    (
+  const invalidProps = [
+    // @ts-expect-error Selection cannot add a value absent from the inferred option union.
+    <AutocompleteField key="value" label="Invalid" options={typedOptions} value="other" />,
+    // @ts-expect-error Defaults cannot widen the inferred option union either.
+    <AutocompleteField key="default" label="Invalid" options={typedOptions} defaultValue="other" />,
+    // @ts-expect-error Multiple values must belong to the inferred option union.
+    <AutocompleteField
+      key="multiple"
+      label="Invalid"
+      options={typedOptions}
+      multiple
+      value={["other"]}
+    />,
+    <AutocompleteField
+      key="callback"
+      label="Invalid"
+      options={typedOptions}
       // @ts-expect-error Callbacks cannot widen the option union.
-      <AutocompleteField label="Invalid" options={typedOptions} onValueChange={unrelatedCallback} />
-    )
-  );
+      onValueChange={unrelatedCallback}
+    />,
+  ];
+  expect(invalidProps).toHaveLength(4);
 
   await page.render(
     <>

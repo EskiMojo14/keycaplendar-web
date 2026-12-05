@@ -143,9 +143,11 @@ export default function materialSymbols({
             typeof position === "number" ? code.slice(0, position).split("\n") : undefined;
           const generatedLine = (precedingLines?.length ?? 1) - 1;
           const generatedColumn = precedingLines?.at(-1)?.length ?? 0;
+          const combinedSourcemap = this.getCombinedSourcemap();
           const original = new SourceMap({
             sourceRoot: "",
-            ...this.getCombinedSourcemap(),
+            ...combinedSourcemap,
+            sources: combinedSourcemap.sources.map((source) => source ?? ""),
           }).findEntry(generatedLine, generatedColumn);
           const location =
             "originalLine" in original
