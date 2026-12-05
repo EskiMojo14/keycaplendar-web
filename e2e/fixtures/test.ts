@@ -1,8 +1,11 @@
+import { defineNetworkFixture } from "@msw/playwright";
+import type { NetworkFixture } from "@msw/playwright";
 import type { Page, PlaywrightTestArgs, TestFixture } from "@playwright/test";
 import { test as playwrightTest } from "@playwright/test";
 
 interface GlobalFixtures {
   testStack: AsyncDisposableStack;
+  network: NetworkFixture;
 }
 
 export const test = playwrightTest.extend<GlobalFixtures>({
@@ -10,6 +13,12 @@ export const test = playwrightTest.extend<GlobalFixtures>({
   testStack: async ({}, provide) => {
     await using stack = new AsyncDisposableStack();
     await provide(stack);
+  },
+  network: async ({ context }, provide) => {
+    const network = defineNetworkFixture({ context });
+    await network.enable();
+    await provide(network);
+    await network.disable();
   },
 });
 

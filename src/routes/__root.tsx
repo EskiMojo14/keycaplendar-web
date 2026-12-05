@@ -72,6 +72,7 @@ import { getCurrentAccount } from "#/shared/lib/auth";
 import { getAccount } from "#/shared/lib/auth/account";
 import type { Account, AccountIdentity } from "#/shared/lib/auth/account";
 import { loadBrowserPolyfills } from "#/shared/lib/browser-polyfills";
+import { sharedEnv } from "#/shared/lib/env";
 import { pageMetadata } from "#/shared/lib/metadata";
 import { hexToPaletteStylesheet } from "#/shared/lib/palette/palette-stylesheet";
 import {
@@ -126,7 +127,7 @@ declare module "@tanstack/react-router" {
 }
 
 // oxlint-disable-next-line project/no-direct-runtime-env
-if (import.meta.env.DEV) {
+if (import.meta.env.DEV && !sharedEnv.VITE_E2E) {
   const { enableMsw } = await import("#test/common/msw");
   const appUrls =
     typeof window === "undefined" ? devAppUrls : [...devAppUrls, window.location.href];

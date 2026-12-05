@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 
+import { http, HttpResponse } from "msw";
+
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
 import { createTest, expect, supabaseFixtures } from "#e2e/fixtures";
@@ -8,6 +10,35 @@ import { SearchPage } from "./index.e2e.model";
 
 const test = createTest({ searchPage: SearchPage, navigationBar: NavigationBar, appBar: AppBar });
 const catalogueTest = test.extend(supabaseFixtures);
+
+test("keeps recent searches available and retries after a catalogue error", async ({
+  network,
+  searchPage,
+  page,
+}) => {
+  let unavailable = true;
+  network.use(
+    http.post("*/rest/v1/rpc/search_keysets", () =>
+      unavailable
+        ? HttpResponse.json({ message: "Unavailable" }, { status: 503 })
+        : HttpResponse.json([{ profile: "Cherry", colorway: "Peach" }]),
+    ),
+  );
+  await page.addInitScript(() =>
+    localStorage.setItem("keycaplendar.search-history", JSON.stringify(["Peach history"])),
+  );
+  await searchPage.goto();
+  await page.waitForLoadState("networkidle");
+  await searchPage.search.fill("Peach");
+  await expect(page.getByRole("button", { name: "Peach history", exact: true })).toBeVisible();
+  await expect(page.getByText("Keyset suggestions could not be loaded.")).toBeVisible();
+
+  unavailable = false;
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(searchPage.search).toBeFocused();
+  await expect(page.getByText("Keyset suggestions could not be loaded.")).not.toBeVisible();
+  await expect(page.getByRole("button", { name: "Cherry Peach", exact: true })).toBeVisible();
+});
 
 catalogueTest(
   "suggests matching catalogue names alongside removable history",

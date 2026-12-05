@@ -26,6 +26,7 @@ export default defineConfig({
     reuseExistingServer: false,
     env: {
       E2E: "true",
+      VITE_E2E: "true",
       VITE_SUPABASE_URL: supabase.url,
       VITE_SUPABASE_PUBLISHABLE_KEY: supabase.publishableKey,
       SUPABASE_SECRET_KEY: supabase.serviceRoleKey,

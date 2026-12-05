@@ -49,6 +49,29 @@ port first: the suite never reuses a server that could point at a hosted
 project. CI starts local Supabase and runs `vp run test:e2e`.
 The E2E server disables TanStack Devtools console forwarding to avoid feedback
 loops between concurrently open test tabs; server errors remain in its output.
+It also disables the application's development MSW interception using
+`VITE_E2E=true`, so Playwright can intercept browser requests itself.
+
+Tests can request the `network` fixture from `test` or `createTest` to register
+MSW handlers with `network.use()`. It uses the official `@msw/playwright`
+integration and passes unhandled requests through; handlers and interception
+are scoped to the test's browser context. Tests that do not request the fixture
+continue to use the real local services.
+
+```ts
+import { http, HttpResponse } from "msw";
+
+import { test } from "#e2e/fixtures";
+
+test("handles a service failure", async ({ network, page }) => {
+  network.use(
+    http.get("https://example.test/api/items", () =>
+      HttpResponse.json({ message: "Unavailable" }, { status: 503 }),
+    ),
+  );
+  await page.goto("/");
+});
+```
 
 Authenticated tests create a unique local Auth user, establish a session with
 the Supabase SDK, and delete that user afterward. They exercise session and
