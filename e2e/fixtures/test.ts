@@ -1,7 +1,47 @@
 import { defineNetworkFixture } from "@msw/playwright";
 import type { NetworkFixture } from "@msw/playwright";
-import type { Page, PlaywrightTestArgs, TestFixture } from "@playwright/test";
-import { test as playwrightTest } from "@playwright/test";
+import type { BrowserContext, Page, PlaywrightTestArgs, TestFixture } from "@playwright/test";
+import { expect as baseExpect, test as playwrightTest } from "@playwright/test";
+
+interface CookieAssertionOptions {
+  timeout?: number;
+}
+
+export const expect = baseExpect.extend({
+  async toHaveCookie(
+    context: BrowserContext,
+    name: string,
+    value?: string,
+    options?: CookieAssertionOptions,
+  ) {
+    let actual: Array<string> = [];
+    let matched = false;
+    try {
+      const assertion = baseExpect.poll(
+        async () => {
+          actual = (await context.cookies())
+            .filter((cookie) => cookie.name === name)
+            .map((cookie) => cookie.value);
+          return value === undefined ? actual.length > 0 : actual.includes(value);
+        },
+        { timeout: options?.timeout },
+      );
+      await (this.isNot ? assertion.not : assertion).toBe(true);
+      matched = true;
+    } catch (error) {
+      if (!(error instanceof Error) || !("matcherResult" in error)) throw error;
+    }
+    const pass = this.isNot ? !matched : matched;
+    return {
+      pass,
+      message: () =>
+        `${this.utils.matcherHint("toHaveCookie", undefined, undefined, { isNot: this.isNot })}\n\n` +
+        `Cookie: ${this.utils.printExpected(name)}\n` +
+        (value === undefined ? "" : `Expected value: ${this.utils.printExpected(value)}\n`) +
+        `Received values: ${this.utils.printReceived(actual)}`,
+    };
+  },
+});
 
 interface GlobalFixtures {
   testStack: AsyncDisposableStack;
@@ -43,5 +83,3 @@ export function createTest<Instances extends object>(pageModels: PageModelMap<In
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion
   return test.extend<Instances>(fixtures as never);
 }
-
-export { expect } from "@playwright/test";
