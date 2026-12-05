@@ -150,7 +150,9 @@ describe("root color-scheme metadata", () => {
 
     await page.render(<RouterProvider router={router} />);
     // The initial route commit can complete after the render helper returns.
-    await expect.element(page.getByText("calendar", { exact: true })).toBeVisible();
+    await expect
+      .element(page.getByRole("heading", { name: "Calendar is coming soon" }))
+      .toBeVisible();
     const { head } = document;
     const selector = 'meta[name="color-scheme"]';
     const colorScheme = () => head.querySelector(selector)?.getAttribute("content");
@@ -309,7 +311,9 @@ test("hash updates preserve the focused control", async () => {
   using startViewTransition = vi.spyOn(document, "startViewTransition");
   const router = createNavigationRouter();
   await page.render(<RouterProvider router={router} />);
-  await expect.element(page.getByText("calendar", { exact: true })).toBeVisible();
+  await expect
+    .element(page.getByRole("heading", { name: "Calendar is coming soon" }))
+    .toBeVisible();
   await finishViewTransition(startViewTransition);
   const details = page.getByRole("link", { name: "Home details" });
   await details.click();
@@ -322,14 +326,18 @@ test("rapid navigation can supersede an unfinished transition without unhandled 
   using startViewTransition = vi.spyOn(document, "startViewTransition");
   const router = createNavigationRouter();
   await page.render(<RouterProvider router={router} />);
-  await expect.element(page.getByText("calendar", { exact: true })).toBeVisible();
+  await expect
+    .element(page.getByRole("heading", { name: "Calendar is coming soon" }))
+    .toBeVisible();
   await finishViewTransition(startViewTransition);
 
   await router.navigate({ to: "/statistics/$tab", params: { tab: "summary" } });
   await router.navigate({ to: "/statistics/$tab", params: { tab: "timelines" } });
   await router.navigate({ to: "/{-$tab}", params: { tab: undefined } });
 
-  await expect.element(page.getByText("calendar", { exact: true })).toBeVisible();
+  await expect
+    .element(page.getByRole("heading", { name: "Calendar is coming soon" }))
+    .toBeVisible();
   await finishViewTransition(startViewTransition);
 });
 
@@ -337,7 +345,9 @@ test("pathname changes focus main when the destination has no heading", async ()
   const router = createNavigationRouter(false);
   router.update({ ...router.options, defaultViewTransition: false });
   await page.render(<RouterProvider router={router} />);
-  await expect.element(page.getByText("calendar", { exact: true })).toBeVisible();
+  await expect
+    .element(page.getByRole("heading", { name: "Calendar is coming soon" }))
+    .toBeVisible();
 
   await router.navigate({ to: "/statistics/$tab", params: { tab: "summary" } });
   await expect.element(page.getByRole("main", { name: "Page content" })).toHaveFocus();
@@ -366,7 +376,9 @@ test("a failed route loader shows the global error and retry loads the page", as
 
   fail = false;
   await page.getByRole("button", { name: "Try again" }).click();
-  await expect.element(page.getByText("summary", { exact: true })).toBeVisible();
+  await expect
+    .element(page.getByRole("heading", { name: "Statistics summary is coming soon" }))
+    .toBeVisible();
   await expect
     .element(page.getByRole("heading", { name: "Something went wrong" }))
     .not.toBeInTheDocument();
@@ -411,7 +423,9 @@ test("the root route uses the same error view and can recover", async () => {
   await expect.element(page.getByRole("heading", { name: "Something went wrong" })).toBeVisible();
   fail = false;
   await page.getByRole("button", { name: "Try again" }).click();
-  await expect.element(page.getByText("summary", { exact: true })).toBeVisible();
+  await expect
+    .element(page.getByRole("heading", { name: "Statistics summary is coming soon" }))
+    .toBeVisible();
 });
 
 test("navigation tabs select directional panel transitions for links and browser history", async () => {
