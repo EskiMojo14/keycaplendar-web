@@ -3,6 +3,7 @@ import {
   createContext,
   useContext,
   Fragment,
+  useId,
   useLayoutEffect,
   useRef,
   type ComponentPropsWithRef,
@@ -44,7 +45,8 @@ const focusableSelector =
 function listControls(list: HTMLElement) {
   return [...list.querySelectorAll<HTMLElement>(focusableSelector)].filter(
     (element) =>
-      element.closest("[data-list-root], .list-expandable__details") === list &&
+      element.closest("[data-list-root], .list-expandable__details, .list-expandable__content") ===
+        list &&
       !element.closest("[hidden], [inert]") &&
       (element.hasAttribute("data-list-roving") || element.getAttribute("tabindex") !== "-1") &&
       element.getClientRects().length > 0,
@@ -266,6 +268,7 @@ export interface ExpandableListItemProps extends Omit<
   overline?: ReactNode;
   supporting?: ReactNode;
   threeLine?: boolean;
+  trailingAction?: ReactNode;
 }
 
 export function ExpandableListItem({
@@ -275,6 +278,7 @@ export function ExpandableListItem({
   overline,
   supporting,
   threeLine,
+  trailingAction,
   className,
   onToggle,
   ...props
@@ -282,9 +286,15 @@ export function ExpandableListItem({
   const selection = useContext(SelectionContext);
   if (selection) throw new Error("ExpandableListItem cannot be used in a selection List.");
   const { handlers, ripple } = useRipple<HTMLElement>();
+  const contentId = useId();
+  const content = (
+    <div id={trailingAction ? contentId : undefined} {...expandableBem({ element: "content" })}>
+      {children}
+    </div>
+  );
 
   return (
-    <li {...expandableBem({ extra: className })}>
+    <li {...expandableBem({ modifiers: trailingAction ? "with-action" : "", extra: className })}>
       <details
         {...props}
         {...expandableBem({ element: "details" })}
@@ -293,7 +303,10 @@ export function ExpandableListItem({
           if (
             event.target === details &&
             !details.open &&
-            details.contains(details.ownerDocument.activeElement)
+            (details.contains(details.ownerDocument.activeElement) ||
+              details.ownerDocument
+                .getElementById(contentId)
+                ?.contains(details.ownerDocument.activeElement))
           )
             details.querySelector<HTMLElement>(":scope > summary")?.focus();
           onToggle?.(event);
@@ -301,6 +314,7 @@ export function ExpandableListItem({
       >
         <summary
           {...handlers}
+          aria-controls={trailingAction ? contentId : undefined}
           {...itemBem({
             modifiers: [
               "expand-trigger",
@@ -318,16 +332,25 @@ export function ExpandableListItem({
             overline={overline}
             supporting={supporting}
             trailing={
-              <span {...expandableBem({ element: "indicator" })}>
-                <MdSymbol size={20}>expand_more</MdSymbol>
-              </span>
+              <>
+                {trailingAction && <span {...expandableBem({ element: "action-space" })} />}
+                <span {...expandableBem({ element: "indicator" })}>
+                  <MdSymbol size={20}>expand_more</MdSymbol>
+                </span>
+              </>
             }
           >
             {headline}
           </ItemContents>
         </summary>
-        <div {...expandableBem({ element: "content" })}>{children}</div>
+        {!trailingAction && content}
       </details>
+      {trailingAction && (
+        <>
+          <div {...expandableBem({ element: "action" })}>{trailingAction}</div>
+          {content}
+        </>
+      )}
     </li>
   );
 }

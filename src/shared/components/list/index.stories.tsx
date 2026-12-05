@@ -388,6 +388,36 @@ export const Expansion = meta.story({
   ),
 });
 
+export const ExpansionWithAction = meta.story({
+  render: ({ variant }) => (
+    <List variant={variant} aria-label="Projects" style={{ width: "min(400px, 90vw)" }}>
+      <ExpandableListItem
+        headline="Design"
+        supporting="Due Friday"
+        leading={<MdSymbol>folder</MdSymbol>}
+        trailingAction={
+          <IconButton
+            width="narrow"
+            aria-label="Project details"
+            icon={<MdSymbol>info</MdSymbol>}
+            onClick={fn()}
+          />
+        }
+      >
+        <List aria-label="Design projects">
+          <ListItem>Research</ListItem>
+        </List>
+      </ExpandableListItem>
+    </List>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Project details" }));
+    await expect(canvas.getByText("Research")).not.toBeVisible();
+    await userEvent.click(canvas.getByText("Design"));
+    await expect(canvas.getByText("Research")).toBeVisible();
+  },
+});
+
 function SelectionExample({
   variant,
   mode,

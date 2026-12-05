@@ -13,6 +13,10 @@
       padding-block-start: 2px;
     }
 
+    > .list-expandable > .list-expandable__content {
+      padding-block-start: 2px;
+    }
+
     > .list-item:first-child {
       border-start-start-radius: var(--md-sys-shape-large);
       border-start-end-radius: var(--md-sys-shape-large);
@@ -262,6 +266,55 @@
 .list-expandable {
   min-inline-size: 0;
 
+  &--with-action {
+    position: relative;
+  }
+
+  &__action-space {
+    flex: none;
+    inline-size: 48px;
+    block-size: 40px;
+  }
+
+  &__action {
+    position: absolute;
+    z-index: 2;
+    inset-block-start: 0;
+    inset-inline-end: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 48px;
+    min-block-size: max(48px, calc(56px + var(--md-density-px)));
+  }
+
+  &:has(> .list-expandable__details > .list-item--two-line) > &__action {
+    min-block-size: max(48px, calc(72px + var(--md-density-px)));
+  }
+
+  &:has(> .list-expandable__details > .list-item--three-line) > &__action {
+    align-items: flex-start;
+    padding-block-start: max(0px, calc(12px + var(--md-density-px) / 2));
+  }
+
+  &__details:not([open]) ~ &__content {
+    block-size: 0;
+    display: none;
+  }
+
+  &--with-action > &__content {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    contain: layout;
+
+    > * {
+      flex: none;
+    }
+  }
+
   &__details {
     &::details-content {
       display: flex;
@@ -351,6 +404,22 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
+    &--with-action > &__content {
+      transition:
+        block-size var(--md-sys-motion-spring-fast-spatial-duration)
+          var(--md-sys-motion-spring-fast-spatial),
+        display var(--md-sys-motion-spring-fast-spatial-duration);
+      transition-behavior: allow-discrete;
+
+      @starting-style {
+        block-size: 0;
+      }
+    }
+
+    &__details:has(> summary:focus-visible) ~ &__content {
+      transition: none;
+    }
+
     &__details::details-content {
       transition:
         block-size var(--md-sys-motion-spring-fast-spatial-duration)

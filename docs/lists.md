@@ -73,7 +73,11 @@ The item uses native `details` and `summary`: each disclosure is independently
 operable with Enter or Space, and its expanded state is announced by the browser.
 Pass `open` for an initially open item, or `onToggle` to observe changes. The
 headline, leading, overline, and supporting slots must not contain interactive
-elements or headings; place actions in the expanded content instead. Nested
+elements or headings. For an independent 48px action beside the disclosure
+indicator, use `trailingAction` and give the control an accessible name. The
+action does not expand or collapse the row. When present, expanded content is
+associated with the disclosure and remains after the action in keyboard order.
+Place other actions in the expanded content. Nested
 lists can themselves contain expandable items. Expansion is not supported
 inside selection listboxes because options cannot contain interactive controls.
 If an item closes while focus is inside it, focus returns to its disclosure.

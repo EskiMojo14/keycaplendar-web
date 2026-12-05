@@ -89,6 +89,52 @@ test("a nested disclosure remains independent of its parent", async () => {
   await expect.element(page.getByText("Interviews")).toBeVisible();
 });
 
+test("an expandable row's trailing action is independent and precedes its content in tab order", async () => {
+  const action = vi.fn<() => void>();
+  await page.render(
+    <List keyboardNavigation aria-label="Projects">
+      <ExpandableListItem
+        headline="Design"
+        supporting="Due Friday"
+        trailingAction={<button onClick={action}>Details</button>}
+      >
+        <button>Research</button>
+      </ExpandableListItem>
+    </List>,
+  );
+  await page.getByRole("button", { name: "Details" }).click();
+  expect(action).toHaveBeenCalledOnce();
+  await expect.element(page.getByText("Research")).not.toBeVisible();
+  await page.getByText("Design", { exact: true }).click();
+  await expect.element(page.getByText("Research")).toBeVisible();
+  await userEvent.tab();
+  await expect.element(page.getByRole("button", { name: "Details" })).toHaveFocus();
+  await userEvent.tab();
+  await expect.element(page.getByRole("button", { name: "Research" })).toHaveFocus();
+  await userEvent.keyboard("{ArrowDown}");
+  await expect.element(page.getByRole("button", { name: "Research" })).toHaveFocus();
+});
+
+test("closing an expandable row with a trailing action restores focus from its content", async () => {
+  const result = await page.render(
+    <List aria-label="Projects">
+      <ExpandableListItem headline="Design" open trailingAction={<button>Details</button>}>
+        <button>Research</button>
+      </ExpandableListItem>
+    </List>,
+  );
+  await page.getByRole("button", { name: "Research" }).click();
+  await result.rerender(
+    <List aria-label="Projects">
+      <ExpandableListItem headline="Design" open={false} trailingAction={<button>Details</button>}>
+        <button>Research</button>
+      </ExpandableListItem>
+    </List>,
+  );
+  const summary = page.getByText("Design", { exact: true }).element().closest("summary");
+  await expect.poll(() => document.activeElement).toBe(summary);
+});
+
 test("expanded controls keep their own tab order in a roving action list", async () => {
   await page.render(
     <List keyboardNavigation aria-label="Settings">
