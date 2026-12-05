@@ -1,3 +1,4 @@
+import { CancelledError, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   createMemoryHistory,
   createRootRoute,
@@ -12,7 +13,12 @@ import { page } from "vite-plus/test/browser";
 
 import { SnackbarHost } from "#/shared/components/snackbar";
 import type { ThemePreference } from "#/shared/constants/preferences";
-import { setThemePreference } from "#/shared/lib/preferences";
+import {
+  getPreferences,
+  getPreferencesFn,
+  setThemePreference,
+  setThemePreferenceFn,
+} from "#/shared/lib/preferences";
 import { makeStore } from "#/shared/store";
 import { mockServerFn } from "#test/browser/msw";
 
@@ -48,7 +54,7 @@ describe("preference injection", () => {
   it("shares updates without a router or persistence", async () => {
     let saves = 0;
     network.use(
-      mockServerFn(setThemePreference, () => {
+      mockServerFn(setThemePreferenceFn, () => {
         saves += 1;
       }),
     );
@@ -75,21 +81,58 @@ function renderPersistedPreferences(load: () => ThemePreference) {
   const history = createMemoryHistory({ initialEntries: ["/"] });
   const router = createRouter({ routeTree: root, history });
   const store = makeStore();
+  const queryClient = new QueryClient();
   return page.render(
     <Provider store={store}>
-      <RouterProvider router={router} />
+      <QueryClientProvider client={queryClient}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>
     </Provider>,
   );
 }
 
 describe("persisted preferences", () => {
+  it("does not let an older read overwrite a successful save", async () => {
+    const oldRead = Promise.withResolvers<void>();
+    onTestFinished(() => oldRead.resolve());
+    let reads = 0;
+    let theme: ThemePreference = "light";
+    network.use(
+      mockServerFn(getPreferencesFn, async () => {
+        reads++;
+        const snapshot = theme;
+        if (reads === 1) await oldRead.promise;
+        return {
+          theme: snapshot,
+          contrast: "system",
+          density: "medium",
+          seedColor: null,
+          sound: true,
+          haptics: true,
+        };
+      }),
+      mockServerFn(setThemePreferenceFn, (value) => {
+        theme = value;
+      }),
+    );
+    const client = new QueryClient();
+    const options = getPreferences(null);
+    const firstRead = client.query(options).catch((error: unknown) => error);
+    await expect.poll(() => reads).toBe(1);
+    await client.getMutationCache().build(client, setThemePreference()).execute("dark");
+    expect(await firstRead).toBeInstanceOf(CancelledError);
+    expect((await client.query(options)).theme).toBe("dark");
+    oldRead.resolve();
+    expect(client.getQueryData(options.queryKey)?.theme).toBe("dark");
+  });
+
   it("saves optimistically and keeps the refreshed server preference", async () => {
     let savedTheme: ThemePreference = "light";
     const saved = Promise.withResolvers<void>();
     onTestFinished(() => saved.resolve());
     const requests: Array<ThemePreference> = [];
     network.use(
-      mockServerFn(setThemePreference, async (theme) => {
+      mockServerFn(setThemePreferenceFn, async (theme) => {
         requests.push(theme);
         await saved.promise;
         savedTheme = theme;
@@ -111,7 +154,7 @@ describe("persisted preferences", () => {
     onTestFinished(() => saved.resolve());
     let saves = 0;
     network.use(
-      mockServerFn(setThemePreference, async () => {
+      mockServerFn(setThemePreferenceFn, async () => {
         saves += 1;
         await saved.promise;
         throw new Error("Save unavailable");

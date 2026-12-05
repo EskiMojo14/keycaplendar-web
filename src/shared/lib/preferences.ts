@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { mutationOptions, queryOptions } from "@tanstack/react-query";
 import { createServerFn, createServerOnlyFn } from "@tanstack/react-start";
 import { deleteCookie, getCookie, getRequest, setCookie } from "@tanstack/react-start/server";
 import * as v from "valibot";
@@ -17,7 +18,7 @@ import type {
   DensityPreference,
 } from "#/shared/constants/preferences";
 import { withCurrentUser } from "#/shared/lib/auth/current-user";
-import type { Database, TablesInsert } from "#types/supabase.gen";
+import type { Database, Tables, TablesInsert } from "#types/supabase.gen";
 
 export type {
   ThemePreference,
@@ -51,21 +52,12 @@ const cookieOptions = {
 const createPreferenceServerFn = createServerFn().middleware([withCurrentUser]);
 
 const getPreference = createServerOnlyFn(
-  async <Name extends keyof PreferenceValues>(
-    supabase: SupabaseClient<Database>,
-    userId: string | null,
+  <Name extends keyof PreferenceValues>(
+    settings: Tables<"user_settings"> | null,
     config: PreferenceConfig<Name>,
-  ): Promise<PreferenceValues[Name]> => {
-    if (userId) {
-      const { data, error } = await supabase
-        .from("user_settings")
-        .select("*")
-        .eq("user_id", userId)
-        .maybeSingle();
-      if (error) throw error;
-      const value = data?.[config.name];
-      if (value != null) return v.parse(config.schema, value);
-    }
+  ): PreferenceValues[Name] => {
+    const value = settings?.[config.name];
+    if (value != null) return v.parse(config.schema, value);
 
     const cookieName = `keycaplendar-${config.name}`;
     const cookie = getCookie(cookieName);
@@ -104,62 +96,84 @@ const setPreference = createServerOnlyFn(
   },
 );
 
-export const getThemePreference = createPreferenceServerFn({ method: "GET" }).handler(
-  ({ context }) => getPreference(context.supabase, context.currentUser?.sub ?? null, theme),
+export const getPreferencesFn = createPreferenceServerFn({ method: "GET" }).handler(
+  async ({ context }) => {
+    let settings: Tables<"user_settings"> | null = null;
+    if (context.currentUser) {
+      const { data, error } = await context.supabase
+        .from("user_settings")
+        .select("*")
+        .eq("user_id", context.currentUser.sub)
+        .maybeSingle();
+      if (error) throw error;
+      settings = data;
+    }
+    return {
+      theme: getPreference(settings, theme),
+      contrast: getPreference(settings, contrast),
+      density: getPreference(settings, density),
+      seedColor: getPreference(settings, seedColor),
+      sound: getPreference(settings, sound),
+      haptics: getPreference(settings, haptics),
+    };
+  },
 );
 
-export const setThemePreference = createPreferenceServerFn({ method: "POST" })
+export const getPreferences = (userId: string | null) =>
+  queryOptions({
+    queryKey: ["preferences", userId],
+    queryFn: ({ signal }) => getPreferencesFn({ signal }),
+  });
+
+export const setThemePreferenceFn = createPreferenceServerFn({ method: "POST" })
   .validator(theme.schema)
   .handler(({ context, data }) =>
     setPreference(context.supabase, context.currentUser?.sub ?? null, theme, data),
   );
 
-export const getContrastPreference = createPreferenceServerFn({ method: "GET" }).handler(
-  ({ context }) => getPreference(context.supabase, context.currentUser?.sub ?? null, contrast),
-);
-
-export const setContrastPreference = createPreferenceServerFn({ method: "POST" })
+export const setContrastPreferenceFn = createPreferenceServerFn({ method: "POST" })
   .validator(contrast.schema)
   .handler(({ context, data }) =>
     setPreference(context.supabase, context.currentUser?.sub ?? null, contrast, data),
   );
 
-export const getDensityPreference = createPreferenceServerFn({ method: "GET" }).handler(
-  ({ context }) => getPreference(context.supabase, context.currentUser?.sub ?? null, density),
-);
-
-export const setDensityPreference = createPreferenceServerFn({ method: "POST" })
+export const setDensityPreferenceFn = createPreferenceServerFn({ method: "POST" })
   .validator(density.schema)
   .handler(({ context, data }) =>
     setPreference(context.supabase, context.currentUser?.sub ?? null, density, data),
   );
 
-export const getSeedColorPreference = createPreferenceServerFn({ method: "GET" }).handler(
-  ({ context }) => getPreference(context.supabase, context.currentUser?.sub ?? null, seedColor),
-);
-
-export const setSeedColorPreference = createPreferenceServerFn({ method: "POST" })
+export const setSeedColorPreferenceFn = createPreferenceServerFn({ method: "POST" })
   .validator(seedColor.schema)
   .handler(({ context, data }) =>
     setPreference(context.supabase, context.currentUser?.sub ?? null, seedColor, data),
   );
 
-export const getSoundPreference = createPreferenceServerFn({ method: "GET" }).handler(
-  ({ context }) => getPreference(context.supabase, context.currentUser?.sub ?? null, sound),
-);
-
-export const setSoundPreference = createPreferenceServerFn({ method: "POST" })
+export const setSoundPreferenceFn = createPreferenceServerFn({ method: "POST" })
   .validator(sound.schema)
   .handler(({ context, data }) =>
     setPreference(context.supabase, context.currentUser?.sub ?? null, sound, data),
   );
 
-export const getHapticsPreference = createPreferenceServerFn({ method: "GET" }).handler(
-  ({ context }) => getPreference(context.supabase, context.currentUser?.sub ?? null, haptics),
-);
-
-export const setHapticsPreference = createPreferenceServerFn({ method: "POST" })
+export const setHapticsPreferenceFn = createPreferenceServerFn({ method: "POST" })
   .validator(haptics.schema)
   .handler(({ context, data }) =>
     setPreference(context.supabase, context.currentUser?.sub ?? null, haptics, data),
   );
+
+function preferenceMutation<Value>(save: (options: { data: Value }) => Promise<void>) {
+  return mutationOptions({
+    mutationFn: (value: Value) => save({ data: value }),
+    onSuccess: async (_result, _value, _onMutateResult, { client }) => {
+      await client.cancelQueries({ queryKey: ["preferences"] });
+      await client.invalidateQueries({ queryKey: ["preferences"], refetchType: "none" });
+    },
+  });
+}
+
+export const setThemePreference = () => preferenceMutation(setThemePreferenceFn);
+export const setContrastPreference = () => preferenceMutation(setContrastPreferenceFn);
+export const setDensityPreference = () => preferenceMutation(setDensityPreferenceFn);
+export const setSeedColorPreference = () => preferenceMutation(setSeedColorPreferenceFn);
+export const setSoundPreference = () => preferenceMutation(setSoundPreferenceFn);
+export const setHapticsPreference = () => preferenceMutation(setHapticsPreferenceFn);

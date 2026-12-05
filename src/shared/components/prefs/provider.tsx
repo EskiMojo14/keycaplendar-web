@@ -1,3 +1,5 @@
+import { useMutation } from "@tanstack/react-query";
+import type { UseMutationOptions } from "@tanstack/react-query";
 import { rootRouteId, useRouter } from "@tanstack/react-router";
 import { startTransition, useActionState, useOptimistic, useState } from "react";
 import type { Context, ReactNode } from "react";
@@ -29,23 +31,20 @@ interface PrefProviderProps<Value> {
   children: ReactNode;
 }
 
-interface SavePreferenceOptions<Value> {
-  data: Value;
-}
-
 function createPrefProvider<Value extends string | boolean | null, ContextValue>(
   name: string,
   PrefContext: Context<ContextValue>,
-  save: (options: SavePreferenceOptions<Value>) => Promise<void>,
+  save: () => UseMutationOptions<void, Error, Value>,
   contextValue: (value: Value, setValue: (value: Value) => void) => ContextValue,
 ) {
   function PrefProvider({ value, children }: PrefProviderProps<Value>) {
     const router = useRouter();
     const dispatch = useAppDispatch();
+    const mutation = useMutation(save());
     const [optimisticValue, setOptimisticValue] = useOptimistic(value);
     const [, savePref] = useActionState<null, Value>(async (_, data) => {
       try {
-        await save({ data });
+        await mutation.mutateAsync(data);
         await router.invalidate({
           filter: (match) => match.id === rootRouteId,
           sync: true,

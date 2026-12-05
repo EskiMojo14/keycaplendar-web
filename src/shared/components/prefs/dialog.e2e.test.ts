@@ -1,12 +1,123 @@
+import { randomUUID } from "node:crypto";
+
+import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
 import { Snackbar } from "#/shared/components/snackbar/index.e2e.model";
+import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
 import { authenticationFixtures, createTest, expect, supabaseFixtures } from "#e2e/fixtures";
+import { signInWithLocalOAuth } from "#e2e/fixtures/local-sign-in";
 import { mockServerFn } from "#e2e/fixtures/msw";
 import { serverFns } from "#e2e/fixtures/server-fns.gen";
 
 import { PreferencesDialog } from "./dialog.e2e.model";
 
-const test = createTest({ preferences: PreferencesDialog, snackbar: Snackbar });
+const test = createTest({
+  preferences: PreferencesDialog,
+  snackbar: Snackbar,
+  navigationBar: NavigationBar,
+  appBar: AppBar,
+});
 const signedInTest = test.extend(authenticationFixtures).extend(supabaseFixtures);
+
+test("navigation reuses preferences and a save refreshes the cache", async ({
+  page,
+  preferences,
+  navigationBar,
+  context,
+}) => {
+  let reads = 0;
+  page.on("request", (request) => {
+    if (
+      new URL(request.url()).pathname ===
+      serverFns["src/shared/lib/preferences.ts"].getPreferencesFn.url.slice(1)
+    ) {
+      reads++;
+    }
+  });
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  const initialReads = reads;
+  await navigationBar.getLink("Statistics").click();
+  await expect(page).toHaveURL("/statistics/summary");
+  await page.waitForLoadState("networkidle");
+  expect(reads).toBe(initialReads);
+
+  await preferences.open();
+  await preferences.option("Theme", "Dark").click();
+  await expect(context).toHaveCookie("keycaplendar-theme", "dark");
+  await expect.poll(() => reads).toBeGreaterThan(initialReads);
+  await page.waitForLoadState("networkidle");
+  const readsAfterSave = reads;
+  await preferences.done.click();
+  await navigationBar.getLink("Explore").click();
+  await expect(page).toHaveURL("/");
+  await page.waitForLoadState("networkidle");
+  expect(reads).toBe(readsAfterSave);
+  await preferences.open();
+  await expect(preferences.option("Theme", "Dark")).toHaveAttribute("aria-pressed", "true");
+});
+
+signedInTest(
+  "switching accounts refreshes preferences in another tab",
+  async ({ page, context, preferences, testUser, supabaseAdmin, testStack }) => {
+    const email = `e2e-${randomUUID()}@example.com`;
+    const { data, error } = await supabaseAdmin.auth.admin.createUser({
+      email,
+      password: randomUUID(),
+      email_confirm: true,
+    });
+    if (error) throw error;
+    testStack.defer(async () => {
+      const { error: deleteError } = await supabaseAdmin.auth.admin.deleteUser(data.user.id);
+      if (deleteError) throw deleteError;
+    });
+    const { error: settingsError } = await supabaseAdmin.from("user_settings").upsert([
+      { user_id: testUser.id, theme: "dark" },
+      { user_id: data.user.id, theme: "light" },
+    ]);
+    if (settingsError) throw settingsError;
+
+    await page.goto("/");
+    await preferences.open();
+    await expect(preferences.option("Theme", "Dark")).toHaveAttribute("aria-pressed", "true");
+    await preferences.done.click();
+    const otherPage = await context.newPage();
+    await otherPage.goto("/");
+    await otherPage.waitForLoadState("networkidle");
+    await signInWithLocalOAuth(page, email);
+    const otherPreferences = new PreferencesDialog(otherPage);
+    await otherPreferences.open();
+    await expect(otherPreferences.option("Theme", "Light")).toHaveAttribute("aria-pressed", "true");
+    await otherPage.close();
+  },
+);
+
+signedInTest(
+  "signing out in another tab replaces account preferences with guest cookies",
+  async ({ page, context, preferences, appBar, testUser, supabase: client, baseURL }) => {
+    const { error: signInError } = await client.auth.signInWithPassword(testUser);
+    if (signInError) throw signInError;
+    const { error } = await client.from("user_settings").upsert({
+      user_id: testUser.id,
+      theme: "dark",
+    });
+    if (error) throw error;
+    await context.addCookies([{ name: "keycaplendar-theme", value: "light", url: baseURL }]);
+    await page.goto("/");
+    await preferences.open();
+    await expect(preferences.option("Theme", "Dark")).toHaveAttribute("aria-pressed", "true");
+    await preferences.done.click();
+
+    const otherPage = await context.newPage();
+    await otherPage.goto("/");
+    await otherPage.waitForLoadState("networkidle");
+    await appBar.accountButton.click();
+    await appBar.signOut.click();
+    const otherPreferences = new PreferencesDialog(otherPage);
+    await otherPreferences.open();
+    await expect(otherPreferences.option("Theme", "Light")).toHaveAttribute("aria-pressed", "true");
+    await otherPage.close();
+  },
+);
 
 test("a failed preference save restores the selection and shows an error", async ({
   page,
@@ -17,7 +128,7 @@ test("a failed preference save restores the selection and shows an error", async
 }) => {
   const savedValues: Array<string> = [];
   network.use(
-    mockServerFn(serverFns["src/shared/lib/preferences.ts"].setThemePreference, (value) => {
+    mockServerFn(serverFns["src/shared/lib/preferences.ts"].setThemePreferenceFn, (value) => {
       savedValues.push(value);
       throw new Error("Preference unavailable");
     }),

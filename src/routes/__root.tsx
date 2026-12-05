@@ -76,18 +76,10 @@ import { loadBrowserPolyfills } from "#/shared/lib/browser-polyfills";
 import { sharedEnv } from "#/shared/lib/env";
 import { pageMetadata } from "#/shared/lib/metadata";
 import { hexToPaletteStylesheet } from "#/shared/lib/palette/palette-stylesheet";
-import {
-  getThemePreference,
-  getContrastPreference,
-  getDensityPreference,
-  getSeedColorPreference,
-  getSoundPreference,
-  getHapticsPreference,
-} from "#/shared/lib/preferences";
+import { getPreferences } from "#/shared/lib/preferences";
 import { showSnackbar } from "#/shared/lib/snackbar";
 import type { AppStore } from "#/shared/store";
 import { useAppDispatch } from "#/shared/store/hooks";
-import { promiseAllKeyed } from "#/utils";
 import { defaultTab } from "#/utils/route";
 import { bypassLocalRequests, devAppUrls } from "#test/common/msw";
 import type { Database } from "#types/supabase.gen";
@@ -144,15 +136,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
   beforeLoad: async ({ context: { queryClient } }) => ({
     account: await queryClient.query(getCurrentAccount()),
   }),
-  loader: () =>
-    promiseAllKeyed({
-      theme: getThemePreference(),
-      contrast: getContrastPreference(),
-      density: getDensityPreference(),
-      seedColor: getSeedColorPreference(),
-      sound: getSoundPreference(),
-      haptics: getHapticsPreference(),
-    }),
+  loader: ({ context }) => context.queryClient.query(getPreferences(context.account?.id ?? null)),
   head: ({ loaderData }) => {
     const metadata = pageMetadata({ description: copy.pageDescription });
     const theme = loaderData?.theme ?? themePreference.defaultValue;
@@ -360,6 +344,7 @@ function AccountAction({ account }: { account: Account | null }) {
   async function returnHome() {
     try {
       queryClient.removeQueries({ queryKey: getCurrentAccount().queryKey });
+      queryClient.removeQueries({ queryKey: ["preferences"] });
       await router.navigate({ to: "/{-$tab}", params: { tab: undefined } });
       await router.invalidate();
     } catch (navigationError) {
@@ -529,6 +514,9 @@ export function RootLayout({ children }: { children: ReactNode }) {
 
       // Removing a query also cancels its in-flight read before another identity can use it.
       queryClient.removeQueries({ queryKey: getCurrentAccount().queryKey });
+      if (sessionChanged || event === "SIGNED_OUT") {
+        queryClient.removeQueries({ queryKey: ["preferences"] });
+      }
       window.clearTimeout(refreshTimer);
       async function refreshAccount() {
         const path = router.state.location.pathname;
