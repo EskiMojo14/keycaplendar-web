@@ -1,14 +1,18 @@
-import { useDebouncer } from "@tanstack/react-pacer";
+import { useDebouncedValue, useDebouncer } from "@tanstack/react-pacer";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import * as v from "valibot";
 
 import { IconButton } from "#/shared/components/buttons/icon-button";
+import { List, ListItem, ListItemAction } from "#/shared/components/list";
+import { MenuGroup } from "#/shared/components/menu";
 import { SearchSuggestions } from "#/shared/components/search/search-suggestions";
 import { MdSymbol } from "#/shared/components/symbol";
 import { pageMetadata } from "#/shared/lib/metadata";
 import { normalizeSearchText } from "#/shared/lib/search-text";
 import { showSnackbar } from "#/shared/lib/snackbar";
+import type { createClient } from "#/shared/lib/supabase";
 import { useAppDispatch } from "#/shared/store/hooks";
 
 import * as copy from "./-copy";
@@ -16,6 +20,7 @@ import { SearchEmptyState } from "./-empty-state";
 
 const historyKey = "keycaplendar.search-history";
 const historyLimit = 8;
+const suggestionLimit = 8;
 const searchSchema = v.looseObject({
   query: v.optional(
     v.fallback(
@@ -28,6 +33,22 @@ const searchSchema = v.looseObject({
   ),
 });
 const historySchema = v.array(v.string());
+
+function keysetSuggestionOptions(supabase: ReturnType<typeof createClient>, searchTerm: string) {
+  return queryOptions({
+    queryKey: ["keyset-suggestions", searchTerm],
+    retry: 1,
+    queryFn: async ({ signal }) => {
+      const { data, error } = await supabase
+        .rpc("search_keysets", { p_query: searchTerm })
+        .select("profile,colorway")
+        .limit(suggestionLimit)
+        .abortSignal(signal);
+      if (error) throw error;
+      return data;
+    },
+  });
+}
 
 function readHistory() {
   const stored = window.localStorage.getItem(historyKey);
@@ -70,11 +91,35 @@ function SearchPage() {
 function SearchAppBar() {
   const { query = "" } = Route.useSearch();
   const navigate = Route.useNavigate();
+  const { supabase } = Route.useRouteContext();
   const dispatch = useAppDispatch();
   const [history, setHistory] = useState<Array<string>>([]);
   const [draft, setDraft] = useState(query);
+  const searchRef = useRef<HTMLInputElement>(null);
   const lastWrittenQuery = useRef<string | undefined>(undefined);
   const composing = useRef(false);
+  const searchTerm = draft.trim();
+  const [debouncedTerm] = useDebouncedValue(searchTerm, { wait: 300 });
+  const isCurrentTerm = Boolean(searchTerm) && searchTerm === debouncedTerm;
+  const suggestionsQuery = useQuery({
+    ...keysetSuggestionOptions(supabase, searchTerm),
+    enabled: isCurrentTerm,
+  });
+  const historySuggestions = history.map((value) => ({
+    value,
+    icon: <MdSymbol>history</MdSymbol>,
+  }));
+  const seen = new Set(history.map(normalizeSearchText));
+  const catalogueSuggestions = [];
+  if (isCurrentTerm) {
+    for (const keyset of suggestionsQuery.data ?? []) {
+      const value = `${keyset.profile} ${keyset.colorway}`;
+      const normalized = normalizeSearchText(value);
+      if (seen.has(normalized) || !normalized.includes(normalizeSearchText(searchTerm))) continue;
+      seen.add(normalized);
+      catalogueSuggestions.push({ value, icon: <MdSymbol>search</MdSymbol>, removable: false });
+    }
+  }
 
   const reportStorageError = useCallback(
     (error: unknown) => {
@@ -154,10 +199,13 @@ function SearchAppBar() {
 
   return (
     <SearchSuggestions
+      ref={searchRef}
       label={copy.searchLabel}
       name="query"
       value={draft}
-      suggestions={history.map((value) => ({ value, icon: <MdSymbol>history</MdSymbol> }))}
+      suggestions={historySuggestions}
+      suggestionsLabel={copy.recentSearches}
+      suggestionGroups={[{ label: copy.keysetSuggestions, suggestions: catalogueSuggestions }]}
       onChange={(event) => changeQuery(event.currentTarget.value)}
       onCompositionStart={() => {
         composing.current = true;
@@ -183,6 +231,26 @@ function SearchAppBar() {
         save.cancel();
         updateHistory((previous) => previous.filter((item) => item !== suggestion.value));
       }}
-    />
+    >
+      {isCurrentTerm && (suggestionsQuery.isLoading || suggestionsQuery.isError) ? (
+        <MenuGroup aria-label={copy.searchLabel}>
+          <List variant="standard" aria-label={copy.searchLabel}>
+            {suggestionsQuery.isLoading && <ListItem>{copy.loadingSuggestions}</ListItem>}
+            {suggestionsQuery.isError && (
+              <ListItem supporting={<output>{copy.suggestionsError}</output>}>
+                <ListItemAction
+                  onClick={() => {
+                    searchRef.current?.focus();
+                    void suggestionsQuery.refetch();
+                  }}
+                >
+                  {copy.retrySuggestions}
+                </ListItemAction>
+              </ListItem>
+            )}
+          </List>
+        </MenuGroup>
+      ) : null}
+    </SearchSuggestions>
   );
 }

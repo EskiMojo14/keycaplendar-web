@@ -23,10 +23,18 @@ const bem = BEMHelper("search-suggestions");
 export interface SearchSuggestion {
   value: string;
   icon?: ReactNode;
+  removable?: boolean;
+}
+
+export interface SearchSuggestionGroup {
+  label: string;
+  suggestions: ReadonlyArray<SearchSuggestion>;
 }
 
 export interface SearchSuggestionsProps extends Omit<SearchBarProps, "onSelect" | "children"> {
   suggestions: ReadonlyArray<SearchSuggestion>;
+  suggestionsLabel?: string;
+  suggestionGroups?: ReadonlyArray<SearchSuggestionGroup>;
   onSelect: (suggestion: SearchSuggestion) => void;
   onRemove: (suggestion: SearchSuggestion) => void;
   children?: ReactNode | ((query: string) => ReactNode);
@@ -34,6 +42,8 @@ export interface SearchSuggestionsProps extends Omit<SearchBarProps, "onSelect" 
 
 export function SearchSuggestions({
   suggestions,
+  suggestionsLabel,
+  suggestionGroups = [],
   onSelect,
   onRemove,
   children,
@@ -60,10 +70,12 @@ export function SearchSuggestions({
   const normalizedQuery = normalizeSearchText(query.trim());
   const matchesQuery = (suggestion: SearchSuggestion) =>
     normalizeSearchText(suggestion.value).includes(normalizedQuery);
-  const matches = suggestions.filter(matchesQuery);
+  const groups = [{ label: suggestionsLabel, suggestions }, ...suggestionGroups]
+    .map((group) => ({ ...group, suggestions: group.suggestions.filter(matchesQuery) }))
+    .filter((group) => group.suggestions.length > 0);
   const extraContent = typeof children === "function" ? children(query) : children;
   const hasExtraContent = Children.toArray(extraContent).length > 0;
-  const showPanel = open && (matches.length > 0 || hasExtraContent);
+  const showPanel = open && (groups.length > 0 || hasExtraContent);
   useNativeFormReset(inputRef, () => {
     if (value === undefined) setUncontrolledValue(inputRef.current?.value ?? "");
   });
@@ -117,24 +129,48 @@ export function SearchSuggestions({
     }
   }
 
-  function renderSuggestions() {
+  function handleGroupNavigation(event: KeyboardEvent<HTMLDivElement>) {
+    if (groups.length < 2 || !panelRef.current || !(event.target instanceof HTMLElement)) return;
+    const keys = ["ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft", "Home", "End"];
+    if (!keys.includes(event.key)) return;
+    const controls = [
+      ...panelRef.current.querySelectorAll<HTMLElement>(
+        "[data-list-root] button:not(:disabled), [data-list-root] a[href]",
+      ),
+    ].filter((control) => control.getClientRects().length > 0);
+    const index = controls.indexOf(event.target);
+    if (index < 0) return;
+    let next = index;
+    if (event.key === "ArrowDown" || event.key === "ArrowRight")
+      next = (index + 1) % controls.length;
+    if (event.key === "ArrowUp" || event.key === "ArrowLeft")
+      next = (index - 1 + controls.length) % controls.length;
+    if (event.key === "Home") next = 0;
+    if (event.key === "End") next = controls.length - 1;
+    event.preventDefault();
+    controls[next]?.focus();
+  }
+
+  function renderSuggestions(group: SearchSuggestionGroup) {
     return (
-      <List variant="standard" keyboardNavigation aria-label={copy.suggestions}>
-        {matches.map((suggestion) => (
+      <List variant="standard" keyboardNavigation aria-label={group.label}>
+        {group.suggestions.map((suggestion) => (
           <ListItem
             key={suggestion.value}
             leading={suggestion.icon && <span aria-hidden="true">{suggestion.icon}</span>}
             trailing={
-              <IconButton
-                color="standard"
-                size="small"
-                aria-label={copy.removeSuggestion(suggestion.value)}
-                icon={<MdSymbol>close</MdSymbol>}
-                onClick={() => {
-                  focusInput();
-                  onRemove(suggestion);
-                }}
-              />
+              suggestion.removable !== false && (
+                <IconButton
+                  color="standard"
+                  size="small"
+                  aria-label={copy.removeSuggestion(suggestion.value)}
+                  icon={<MdSymbol>close</MdSymbol>}
+                  onClick={() => {
+                    focusInput();
+                    onRemove(suggestion);
+                  }}
+                />
+              )
             }
           >
             <ListItemAction onClick={() => selectSuggestion(suggestion)}>
@@ -188,6 +224,7 @@ export function SearchSuggestions({
       {...focusWithinProps}
       ref={rootRef}
       style={{ anchorName }}
+      onKeyDownCapture={handleGroupNavigation}
       onKeyDown={handleKeyDown}
     >
       <SearchBar
@@ -217,7 +254,7 @@ export function SearchSuggestions({
       <div
         {...bem({
           element: "panel",
-          modifiers: hasExtraContent ? "grouped" : undefined,
+          modifiers: hasExtraContent || groups.length > 1 ? "grouped" : undefined,
           extra: "menu-sheet",
         })}
         id={`${id}-suggestions`}
@@ -226,9 +263,14 @@ export function SearchSuggestions({
         popover="manual"
         inert={!showPanel}
       >
-        {matches.length > 0 && (
-          <MenuGroup aria-label={copy.suggestions}>{renderSuggestions()}</MenuGroup>
-        )}
+        {groups.map((group) => {
+          const label = group.label ?? copy.suggestions;
+          return (
+            <MenuGroup key={label} label={group.label} aria-label={label}>
+              {renderSuggestions({ ...group, label })}
+            </MenuGroup>
+          );
+        })}
         {extraContent}
       </div>
     </div>

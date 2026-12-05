@@ -56,6 +56,12 @@ non-empty searches in browser local storage. Enter, selecting a suggestion, or
 pausing for two seconds saves a search; matching entries are moved to the
 front. History stays on the device and can be removed from the suggestions.
 Direct links and browser navigation restore the query without saving it.
+While a non-empty query is being typed, the route also requests up to eight
+matching keyset names from the public catalogue, after a short debounce.
+Catalogue suggestions cannot be removed; choosing one searches for its full
+profile and colourway. Recent searches remain available if the request fails.
+Recent searches and catalogue suggestions appear in separately labelled groups.
+The results page is currently a placeholder, even when a suggestion matches.
 
 ```tsx
 import { SearchSuggestions } from "#/shared/components/search/search-suggestions";
@@ -69,9 +75,12 @@ import { SearchSuggestions } from "#/shared/components/search/search-suggestions
 ```
 
 Suggestions have unique `value` strings and may include a decorative `icon`.
-Each suggestion has an independent remove action. `onRemove` requests removal;
-the caller updates the suggestions. Focus returns to the input and the panel
+Each suggestion has an independent remove action unless `removable` is `false`.
+`onRemove` requests removal; the caller updates the suggestions. Focus returns to the input and the panel
 stays open.
+Set `suggestionsLabel` to label the first group and supply additional
+`suggestionGroups` with distinct labels when needed. Empty groups are hidden
+and arrow keys move between their actions.
 Optional children appear after the suggestions. They can be nodes or a function
 receiving the current input text, allowing callers to filter their own content:
 

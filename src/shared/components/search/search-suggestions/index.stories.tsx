@@ -92,6 +92,38 @@ const meta = preview.meta({
 
 export const Default = meta.story({});
 
+export const CatalogueSuggestions = meta.story({
+  args: {
+    suggestions: [{ value: "Peach", icon: <MdSymbol>history</MdSymbol> }],
+    suggestionsLabel: "Recent searches",
+    suggestionGroups: [
+      {
+        label: "Keyset suggestions",
+        suggestions: [
+          { value: "Cherry Peach", icon: <MdSymbol>search</MdSymbol>, removable: false },
+        ],
+      },
+    ],
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    const input = canvas.getByRole("searchbox", { name: "Search keycap sets" });
+    await userEvent.click(input);
+    await userEvent.type(input, "Peach");
+    await expect(canvas.getByRole("group", { name: "Recent searches" })).toBeVisible();
+    await expect(canvas.getByRole("group", { name: "Keyset suggestions" })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Cherry Peach" })).toBeVisible();
+    await expect(
+      canvas.queryByRole("button", { name: "Remove Cherry Peach from suggestions" }),
+    ).not.toBeInTheDocument();
+    await userEvent.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}{Enter}");
+    await expect(input).toHaveValue("Cherry Peach");
+    await expect(args.onSelect).toHaveBeenCalledWith(
+      expect.objectContaining({ value: "Cherry Peach" }),
+    );
+    await expect(args.onRemove).not.toHaveBeenCalled();
+  },
+});
+
 export const Empty = meta.story({
   args: { suggestions: [] },
   play: async ({ canvas, userEvent }) => {

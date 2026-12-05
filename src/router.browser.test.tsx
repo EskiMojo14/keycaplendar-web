@@ -8,7 +8,9 @@ import {
   useLocation,
   type RootRouteOptions,
 } from "@tanstack/react-router";
+import { http, HttpResponse } from "msw";
 import { Fragment, type PropsWithChildren } from "react";
+import { network } from "virtual:msw";
 import {
   afterEach,
   describe,
@@ -497,6 +499,38 @@ test("route app bar navigation and actions are interactive and change with the r
   await expect.element(page.getByRole("link", { name: "Account" })).toBeVisible();
   await expect.element(navigation).not.toBeInTheDocument();
   await expect.element(action).not.toBeInTheDocument();
+});
+
+test("search suggestions keep history available and retry after a catalogue error", async () => {
+  const historyKey = "keycaplendar.search-history";
+  localStorage.setItem(historyKey, JSON.stringify(["Peach history"]));
+  onTestFinished(() => localStorage.removeItem(historyKey));
+  let unavailable = true;
+  network.use(
+    http.post("*/rest/v1/rpc/search_keysets", () =>
+      unavailable
+        ? HttpResponse.json({ message: "Unavailable" }, { status: 503 })
+        : HttpResponse.json([]),
+    ),
+  );
+  const router = createNavigationRouter();
+  router.update({
+    ...router.options,
+    history: createMemoryHistory({ initialEntries: ["/search"] }),
+    InnerWrap: RootLayout,
+    defaultViewTransition: false,
+  });
+  await page.render(<RouterProvider router={router} />);
+  const input = page.getByRole("searchbox", { name: "Search keysets" });
+  await userEvent.fill(input, "Peach");
+  await expect.element(page.getByRole("button", { name: "Peach history" })).toBeVisible();
+  await expect.element(page.getByText("Keyset suggestions could not be loaded.")).toBeVisible();
+  unavailable = false;
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect.element(input).toHaveFocus();
+  await expect
+    .element(page.getByText("Keyset suggestions could not be loaded."))
+    .not.toBeInTheDocument();
 });
 
 test("search route saves committed queries and offers removable history", async () => {

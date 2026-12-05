@@ -1,10 +1,68 @@
+import { randomUUID } from "node:crypto";
+
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
-import { createTest, expect } from "#e2e/fixtures";
+import { createTest, expect, supabaseFixtures } from "#e2e/fixtures";
 
 import { SearchPage } from "./index.e2e.model";
 
 const test = createTest({ searchPage: SearchPage, navigationBar: NavigationBar, appBar: AppBar });
+const catalogueTest = test.extend(supabaseFixtures);
+
+catalogueTest(
+  "suggests matching catalogue names alongside removable history",
+  async ({ searchPage, supabaseAdmin: admin, testStack, page }) => {
+    const suffix = randomUUID();
+    const profile = `Suggestion profile ${suffix}`;
+    const colorway = `Peach ${suffix}`;
+    const id = `suggestion-${suffix}`;
+    const fullName = `${profile} ${colorway}`;
+    testStack.defer(async () => {
+      await admin.from("profiles").delete().eq("name", profile).throwOnError();
+    });
+    testStack.defer(async () => {
+      await admin.from("keysets").delete().eq("id", id).throwOnError();
+    });
+    await admin.from("profiles").insert({ name: profile }).throwOnError();
+    await admin
+      .from("keysets")
+      .insert({ id, profile, colorway, ic_date: "2026-01-01", thumbnail: "", details: "" })
+      .throwOnError();
+
+    await searchPage.goto();
+    await page.evaluate(() =>
+      localStorage.setItem("keycaplendar.search-history", JSON.stringify(["Peach history"])),
+    );
+    await page.reload();
+    await page.waitForLoadState("networkidle");
+    await searchPage.search.fill(colorway);
+    const suggestion = page.getByRole("button", { name: fullName, exact: true });
+    await expect(suggestion).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: `Remove ${fullName} from suggestions` }),
+    ).toHaveCount(0);
+
+    await searchPage.search.fill("Peach");
+    await expect(page.getByRole("button", { name: "Peach history", exact: true })).toBeVisible();
+    await expect(suggestion).toBeVisible();
+    await expect(page.getByRole("group", { name: "Recent searches" })).toBeVisible();
+    await expect(page.getByRole("group", { name: "Keyset suggestions" })).toBeVisible();
+    await page.keyboard.press("ArrowDown");
+    await expect(page.getByRole("button", { name: "Peach history", exact: true })).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowDown");
+    await expect(suggestion).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(searchPage.search).toHaveValue(fullName);
+    await expect(searchPage.search).toBeFocused();
+    await expect(page).toHaveURL(new RegExp(`query=.*${suffix}`));
+    await expect
+      .poll(() =>
+        page.evaluate(() => JSON.parse(localStorage.getItem("keycaplendar.search-history")!)),
+      )
+      .toContain(fullName);
+  },
+);
 
 test("the search page shows an editable search bar in place of its app bar title", async ({
   searchPage,
