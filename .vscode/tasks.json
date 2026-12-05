@@ -1,0 +1,44 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Start app",
+      "type": "process",
+      "command": "vpr",
+      "args": ["dev"],
+      "problemMatcher": [],
+      "presentation": {
+        "group": "development-services",
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "Start Storybook",
+      "type": "process",
+      "command": "vpr",
+      "args": ["storybook"],
+      "problemMatcher": [],
+      "presentation": {
+        "group": "development-services",
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "Start Supabase",
+      "type": "process",
+      "command": "vpx",
+      "args": ["supabase", "start"],
+      "problemMatcher": [],
+      "presentation": {
+        "group": "development-services",
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "Start app, Storybook, and Supabase",
+      "dependsOn": ["Start app", "Start Storybook", "Start Supabase"],
+      "dependsOrder": "parallel",
+      "problemMatcher": []
+    }
+  ]
+}
