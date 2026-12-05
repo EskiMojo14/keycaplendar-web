@@ -44,6 +44,7 @@ adminTest("Admin opens the Users page by default", async ({ page, navigationBar,
   const adminTabs = page.getByRole("navigation", { name: "Admin sections" });
   const usersTab = adminTabs.getByRole("link", { name: "Users" });
   await expect(usersTab).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("button", { name: "Sort users" })).toBeVisible();
   await expect(page.getByText("User management is coming soon")).toBeVisible();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   await page.reload();
