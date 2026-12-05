@@ -202,7 +202,7 @@ export function AdminUserItem({
         <li {...userItemBem({ element: "designer" })}>
           <AutocompleteField
             label={copy.userItem.designer.label}
-            leadingIcon={<MdSymbol>palette</MdSymbol>}
+            leadingIcon={<MdSymbol>brush</MdSymbol>}
             supportingText={copy.userItem.designer.description}
             options={designerOptions}
             value={draft.designerUsername ?? noDesignerValue}

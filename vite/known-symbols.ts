@@ -1,15 +1,17 @@
 import { tabs as exploreTabs } from "#/routes/(explore)/-copy";
+import { roleFilters } from "#/routes/_signed-in/admin/users/-copy";
 import { tabs as mySetsTabs } from "#/routes/_signed-in/my-sets/-copy";
 import { tabs as statisticsTabs } from "#/routes/statistics/-copy";
 import { contrast, density, theme } from "#/shared/components/prefs/copy";
 
 const knownSymbols = [
-  ...Object.values(exploreTabs.tab).map(({ icon }) => icon),
-  ...Object.values(mySetsTabs.tab).map(({ icon }) => icon),
-  ...Object.values(statisticsTabs.tab).map(({ icon }) => icon),
-  ...Object.values(theme.options).map(({ icon }) => icon),
-  ...Object.values(contrast.options).map(({ icon }) => icon),
-  ...Object.values(density.options).map(({ icon }) => icon),
-];
+  exploreTabs.tab,
+  mySetsTabs.tab,
+  statisticsTabs.tab,
+  theme.options,
+  contrast.options,
+  density.options,
+  roleFilters.roles,
+].flatMap((items) => Object.values(items).map(({ icon }) => icon));
 
 export default knownSymbols;
