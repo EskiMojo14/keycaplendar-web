@@ -13,7 +13,7 @@ import {
 } from "@tanstack/react-router";
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 import * as v from "valibot";
@@ -116,6 +116,7 @@ declare module "@tanstack/react-router" {
   interface StaticDataRouteOption {
     appBar?: RouteAppBarData;
     fabProps?: FabProps | null;
+    Wrap?: (props: { children: ReactNode }) => ReactNode;
   }
 }
 
@@ -459,7 +460,12 @@ export function RootLayout({ children }: { children: ReactNode }) {
   const [sessionAccount, setSessionAccount] = useState<AccountIdentity | null | undefined>(
     undefined,
   );
-  const { appBar, fabProps, initialAccount } = useMatches({
+  const {
+    appBar,
+    fabProps,
+    initialAccount,
+    Wrap = Fragment,
+  } = useMatches({
     select: (matches) => {
       const accountFromServer = matches[0]?.context.account ?? null;
       if (
@@ -476,11 +482,14 @@ export function RootLayout({ children }: { children: ReactNode }) {
         if (!next) return previous;
         return { ...previous, ...next };
       }, undefined);
+      const routeWrap = matches.findLast((match) => match.staticData.Wrap !== undefined)?.staticData
+        .Wrap;
       return {
         appBar: mergedAppBar,
         fabProps: matches.findLast((match) => match.staticData.fabProps !== undefined)?.staticData
           .fabProps,
         initialAccount: accountFromServer,
+        Wrap: routeWrap,
       };
     },
   });
@@ -542,52 +551,54 @@ export function RootLayout({ children }: { children: ReactNode }) {
   }, [router, supabase, queryClient, initialAccount?.id]);
 
   return (
-    <NavigationRailLayout
-      header={<RouteAppBar appBar={appBar} account={account} accountLoading={accountLoading} />}
-      footer={<Footer />}
-      navigation={
-        <NavigationRail fabProps={fabProps}>
-          <InternalLinkNavigationItem
-            icon={<ExploreNavigationIcon />}
-            to="/{-$tab}"
-            params={({ tab }) => ({ tab: defaultTab(optionalExploreTab, tab, undefined) })}
-          >
-            {copy.navigation.explore}
-          </InternalLinkNavigationItem>
-          <InternalLinkNavigationItem to="/search" icon={<SearchNavigationIcon />}>
-            {copy.navigation.search}
-          </InternalLinkNavigationItem>
-          {account && (
+    <Wrap>
+      <NavigationRailLayout
+        header={<RouteAppBar appBar={appBar} account={account} accountLoading={accountLoading} />}
+        footer={<Footer />}
+        navigation={
+          <NavigationRail fabProps={fabProps}>
             <InternalLinkNavigationItem
-              icon={<MySetsNavigationIcon />}
-              to="/my-sets/$tab"
+              icon={<ExploreNavigationIcon />}
+              to="/{-$tab}"
+              params={({ tab }) => ({ tab: defaultTab(optionalExploreTab, tab, undefined) })}
+            >
+              {copy.navigation.explore}
+            </InternalLinkNavigationItem>
+            <InternalLinkNavigationItem to="/search" icon={<SearchNavigationIcon />}>
+              {copy.navigation.search}
+            </InternalLinkNavigationItem>
+            {account && (
+              <InternalLinkNavigationItem
+                icon={<MySetsNavigationIcon />}
+                to="/my-sets/$tab"
+                params={({ tab }) => ({
+                  tab: defaultTab(mySetsTabsSchema, tab, mySetsTabsSchema.options[0]),
+                })}
+              >
+                {copy.navigation.mySets}
+              </InternalLinkNavigationItem>
+            )}
+            <InternalLinkNavigationItem
+              icon={<BarChartNavigationIcon />}
+              to="/statistics/$tab"
               params={({ tab }) => ({
-                tab: defaultTab(mySetsTabsSchema, tab, mySetsTabsSchema.options[0]),
+                tab: defaultTab(statisticsTabsSchema, tab, statisticsTabsSchema.options[0]),
               })}
             >
-              {copy.navigation.mySets}
+              {copy.navigation.statistics}
             </InternalLinkNavigationItem>
-          )}
-          <InternalLinkNavigationItem
-            icon={<BarChartNavigationIcon />}
-            to="/statistics/$tab"
-            params={({ tab }) => ({
-              tab: defaultTab(statisticsTabsSchema, tab, statisticsTabsSchema.options[0]),
-            })}
-          >
-            {copy.navigation.statistics}
-          </InternalLinkNavigationItem>
-          {account?.roles.includes("admin") && (
-            <InternalLinkNavigationItem to="/admin" icon={<AdminNavigationIcon />}>
-              {copy.navigation.admin}
-            </InternalLinkNavigationItem>
-          )}
-        </NavigationRail>
-      }
-    >
-      {children}
-      <SnackbarHost />
-    </NavigationRailLayout>
+            {account?.roles.includes("admin") && (
+              <InternalLinkNavigationItem to="/admin" icon={<AdminNavigationIcon />}>
+                {copy.navigation.admin}
+              </InternalLinkNavigationItem>
+            )}
+          </NavigationRail>
+        }
+      >
+        {children}
+        <SnackbarHost />
+      </NavigationRailLayout>
+    </Wrap>
   );
 }
 
