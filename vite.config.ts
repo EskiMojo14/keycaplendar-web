@@ -121,7 +121,8 @@ const config = defineConfig({
               ],
               patterns: [
                 {
-                  group: ["**/routes/**"],
+                  // TanStack sidecar files and folders use a leading dash, not route exports.
+                  group: ["**/routes/**", "!**/routes/**/-*", "!**/routes/**/-*/**"],
                   importNames: ["Route"],
                   allowTypeImports: true,
                   message: "Use getRouteApi instead of importing a Route object.",
