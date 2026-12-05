@@ -54,6 +54,53 @@ const meta = preview.meta({
 
 export const Static = meta.story({});
 
+const longHeadline = "A headline long enough to end with an ellipsis";
+const longLabel = "Email notifications for every workspace update";
+const longSupporting = "A supporting description that should stay on one line";
+const longTrailing = "Updated yesterday by the design team";
+const onLongContentAction = fn();
+
+export const LongContent = meta.story({
+  render: ({ variant }) => (
+    <List
+      variant={variant}
+      aria-label="Long content"
+      style={{
+        width: "min(360px, calc(100vw - 48px))",
+        background: "var(--md-sys-color-surface-container-low)",
+        padding: 8,
+      }}
+    >
+      <ListItem
+        leading={<MdSymbol>person</MdSymbol>}
+        overline="A role name that exceeds the available list width"
+        supporting={longSupporting}
+        trailing={longTrailing}
+      >
+        <ListItemAction onClick={onLongContentAction}>{longHeadline}</ListItemAction>
+      </ListItem>
+      <ListItem
+        overline="A second overline that also needs truncation"
+        supporting={longSupporting}
+        trailing={<Switch id="long-content-switch" aria-labelledby="long-content-label" />}
+      >
+        <ListItemLabel id="long-content-label" htmlFor="long-content-switch">
+          {longLabel}
+        </ListItemLabel>
+      </ListItem>
+    </List>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const action = canvas.getByRole("button", { name: longHeadline });
+    await expect(action).toBeVisible();
+    await userEvent.click(action);
+    await expect(onLongContentAction).toHaveBeenCalled();
+    const notificationSwitch = canvas.getByRole("switch", { name: longLabel });
+    await userEvent.click(canvas.getByText(longLabel));
+    await expect(notificationSwitch).toBeChecked();
+  },
+});
+
 export const Actions = meta.story({
   render: ({ variant }) => (
     <List

@@ -215,6 +215,8 @@ interface ItemContent {
 }
 
 function ItemContents({ children, leading, trailing, overline, supporting }: ItemContent) {
+  const trailingText = typeof trailing === "string" || typeof trailing === "number";
+
   return (
     <>
       {leading && <span {...itemBem({ element: "leading" })}>{leading}</span>}
@@ -223,7 +225,11 @@ function ItemContents({ children, leading, trailing, overline, supporting }: Ite
         <span {...itemBem({ element: "headline" })}>{children}</span>
         {supporting && <span {...itemBem({ element: "supporting" })}>{supporting}</span>}
       </span>
-      {trailing && <span {...itemBem({ element: "trailing" })}>{trailing}</span>}
+      {trailing && (
+        <span {...itemBem({ element: "trailing" })}>
+          {trailingText ? <span {...itemBem({ element: "text" })}>{trailing}</span> : trailing}
+        </span>
+      )}
     </>
   );
 }
@@ -359,9 +365,11 @@ export type ListItemLabelProps = Omit<ComponentPropsWithRef<"label">, "htmlFor">
   htmlFor: string;
 };
 
-export function ListItemLabel({ className, htmlFor, ...props }: ListItemLabelProps) {
+export function ListItemLabel({ children, className, htmlFor, ...props }: ListItemLabelProps) {
   return (
-    <label {...props} {...itemBem({ element: "label", extra: className })} htmlFor={htmlFor} />
+    <label {...props} {...itemBem({ element: "label", extra: className })} htmlFor={htmlFor}>
+      <span {...itemBem({ element: "text" })}>{children}</span>
+    </label>
   );
 }
 
@@ -408,7 +416,7 @@ export function ListItemAction({
       }}
     >
       {ripple}
-      {children}
+      <span {...itemBem({ element: "text" })}>{children}</span>
     </button>
   );
 }
@@ -465,7 +473,7 @@ export function ExternalLinkListItemAction({
       onClick={handleClick}
     >
       {ripple}
-      {children}
+      <span {...itemBem({ element: "text" })}>{children}</span>
     </a>
   );
 }

@@ -181,6 +181,12 @@
     }
   }
 
+  &__trailing:has(> .list-item__text) {
+    flex: 0 1 auto;
+    min-inline-size: 0;
+    max-inline-size: 40%;
+  }
+
   :is(&__leading, &__trailing):has(button, a, input, select, textarea) {
     position: relative;
     z-index: 2;
@@ -193,13 +199,37 @@
     min-inline-size: 0;
     /* Carry the row's changing corners through to its full-row action ripple. */
     border-radius: inherit;
-    overflow-wrap: anywhere;
   }
 
   &__headline {
+    min-inline-size: 0;
     border-radius: inherit;
     font: var(--md-sys-typescale-body-large);
     letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
+  }
+
+  &__overline,
+  &__headline,
+  &__supporting,
+  &__text {
+    min-inline-size: 0;
+    white-space: nowrap;
+  }
+
+  &__text {
+    display: block;
+  }
+
+  &__overline,
+  &__supporting,
+  &__text,
+  &__headline:not(:has(.list-item__action, .list-item__label)) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__headline:has(.list-item__action, .list-item__label) {
+    overflow: visible;
   }
 
   &__overline,
@@ -228,6 +258,9 @@
 
   &__action,
   &__label {
+    display: block;
+    inline-size: 100%;
+    min-inline-size: 0;
     position: static;
     padding: 0;
     border: 0;
@@ -244,6 +277,11 @@
       inset: 0;
       content: "";
     }
+  }
+
+  &__label > &__text {
+    position: relative;
+    z-index: 1;
   }
 
   &__action {
