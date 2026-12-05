@@ -1,3 +1,5 @@
+import type { Role } from "#/routes/_signed-in/admin/users/-constants.ts";
+
 export const title = "Users";
 export const comingSoon = "User management is coming soon";
 
@@ -8,6 +10,15 @@ export const metadata = {
 
 export const sortLabel = "Sort users";
 export const searchLabel = "Search users";
+
+export const roleFilters = {
+  label: "Filter users by role",
+  roles: {
+    designer: { label: "Designer", icon: "brush" },
+    editor: { label: "Editor", icon: "person_edit" },
+    admin: { label: "Admin", icon: "person_shield" },
+  } as const satisfies Record<Role, { label: string; icon: string }>,
+};
 
 export const userItem = {
   noEmail: "No email",

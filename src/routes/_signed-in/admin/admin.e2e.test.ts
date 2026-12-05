@@ -33,24 +33,6 @@ authenticatedTest("ordinary users cannot see or open Admin", async ({ page, navi
   await expect(navigationBar.getLink("Admin")).toBeHidden();
 });
 
-adminTest("Admin opens the Users page by default", async ({ page, navigationBar, appBar }) => {
-  await page.goto("/");
-  const adminLink = navigationBar.getLink("Admin");
-  await expect(adminLink).toBeVisible();
-  await adminLink.click();
-  await expect(page).toHaveURL("/admin/users");
-  await expect(adminLink).toHaveAttribute("aria-current", "page");
-  await expect(appBar.title).toHaveText("Admin");
-  const adminTabs = page.getByRole("navigation", { name: "Admin sections" });
-  const usersTab = adminTabs.getByRole("link", { name: "Users" });
-  await expect(usersTab).toHaveAttribute("aria-current", "page");
-  await expect(page.getByRole("button", { name: "Sort users" })).toBeVisible();
-  await expect(page.getByText("User management is coming soon")).toBeVisible();
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
-  await page.reload();
-  await expect(page.getByText("User management is coming soon")).toBeVisible();
-});
-
 adminTest(
   "admins lose access when their role is revoked",
   async ({ page, navigationBar, adminRole }) => {

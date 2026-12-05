@@ -1,0 +1,6 @@
+@import "./-components/filter/index.css";
+
+/* List updates can animate named items without crossfading the page. */
+:root:active-view-transition-type(admin-users-list) {
+  view-transition-name: none;
+}
