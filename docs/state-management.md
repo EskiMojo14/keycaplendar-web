@@ -40,14 +40,13 @@ Theme, contrast, density, sound, haptics, and seed color have independent contex
 such as `{ theme, setTheme }`. Reading outside a provider uses the shared default;
 attempting an update without a provider throws rather than silently doing nothing.
 
-The root loader uses the `promiseAllKeyed` ponyfill from `src/utils/index.ts` to
-load persisted preferences concurrently while preserving their names and types,
-then supplies the `value` prop to each
+The root loader reads all preferences with one server function and one
+`user_settings` lookup, cached by account identity in TanStack Query, then supplies the `value` prop to each
 provider in [`prefs/provider.tsx`](../src/shared/components/prefs/provider.tsx).
-The ponyfill awaits enumerable own string and symbol properties, propagates
-rejections, and does not modify the global `Promise` API.
 Providers apply optimistic updates, serialize saves with React action state,
-and invalidate the root loader after saving. Failed saves restore the loader value
+and use mutation options to invalidate the preferences query before refreshing the
+root loader after saving. Auth identity changes remove cached preferences and
+cancel in-flight reads. Failed saves restore the loader value
 and show a snackbar. The document reads the contexts to render theme, contrast,
 and density attributes on the initial server response and subsequent updates.
 Pending and failed root loads use the defaults while the router shows its fallback.
