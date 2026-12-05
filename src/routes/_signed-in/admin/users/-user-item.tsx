@@ -21,7 +21,7 @@ const dateFormatter = new Intl.DateTimeFormat("en-GB", {
 
 export interface AdminUser {
   id: string;
-  name: string;
+  name?: string | null;
   email: string | null;
   avatarUrl?: string;
   avatarColor?: ExtendedColor;
@@ -64,6 +64,14 @@ export function AdminUserItem({
   const editorTooltipRef = useRef<HTMLDivElement>(null);
   const editorConfirmation = useRef<EditorConfirmation | null>(null);
   const latest = useRef({ user, draft, saving, onChange });
+  const name = user.name?.trim() || undefined;
+  const email = user.email?.trim() || undefined;
+  let displayName = email ?? copy.userItem.noEmail;
+  let supporting: string | undefined;
+  if (name && name !== email) {
+    displayName = name;
+    supporting = email ?? copy.userItem.noEmail;
+  }
 
   useLayoutEffect(() => {
     latest.current = { user, draft, saving, onChange };
@@ -89,8 +97,8 @@ export function AdminUserItem({
     const confirmed = await confirm({
       heroIcon: grant ? <MdSymbol>edit</MdSymbol> : <MdSymbol>edit_off</MdSymbol>,
       title: grant
-        ? copy.userItem.editorAccess.grant.title(user.name)
-        : copy.userItem.editorAccess.remove.title(user.name),
+        ? copy.userItem.editorAccess.grant.title(displayName)
+        : copy.userItem.editorAccess.remove.title(displayName),
       description: grant
         ? copy.userItem.editorAccess.grant.description
         : copy.userItem.editorAccess.remove.description,
@@ -125,16 +133,21 @@ export function AdminUserItem({
       {...userItemBem()}
       open={open}
       leading={
-        <Avatar name={user.name} src={user.avatarUrl} color={user.avatarColor} aria-hidden="true" />
+        <Avatar
+          name={displayName}
+          src={user.avatarUrl}
+          color={user.avatarColor}
+          aria-hidden="true"
+        />
       }
-      headline={user.name}
-      supporting={user.email ?? copy.userItem.noEmail}
+      headline={displayName}
+      supporting={supporting}
       trailingAction={
         !user.isAdmin && (
           <IconButton
             width="narrow"
             color="outlined"
-            aria-label={copy.userItem.editorAccess.label(user.name)}
+            aria-label={copy.userItem.editorAccess.label(displayName)}
             tooltip={
               draft.isEditor
                 ? copy.userItem.editorAccess.remove.label
@@ -149,7 +162,7 @@ export function AdminUserItem({
         )
       }
     >
-      <List aria-label={copy.userItem.detailsLabel(user.name)}>
+      <List aria-label={copy.userItem.detailsLabel(displayName)}>
         <ListItem
           leading={<MdSymbol>calendar_today</MdSymbol>}
           supporting={
