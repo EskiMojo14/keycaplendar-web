@@ -19,7 +19,7 @@ const legacyVendorSchema = v.looseObject({
   endDate: v.optional(dateSchema),
 });
 
-export const legacyKeysetSchema = v.object({
+export const legacyKeysetSchema = v.looseObject({
   id: nonEmptyStringSchema,
   alias: nonEmptyStringSchema,
   colorway: nonEmptyStringSchema,
@@ -32,7 +32,7 @@ export const legacyKeysetSchema = v.object({
   image: urlSchema,
   notes: v.string(),
   profile: nonEmptyStringSchema,
-  sales: v.object({
+  sales: v.looseObject({
     img: optionalUrlSchema,
     thirdParty: v.boolean(),
   }),
