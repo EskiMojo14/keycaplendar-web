@@ -59,6 +59,8 @@ elsewhere. On large tablets it is centred within a 56.5rem maximum width,
 including 2rem horizontal padding. Laptops use 12.5rem side margins; desktops
 centre the content at a maximum width of 1024px. These widths and margins are
 relative to the space remaining beside the navigation rail.
+When `TabPanels` is a direct child of `main`, its transition boundary fills
+that space and its individual panels receive the margins and width instead.
 
 The shared `--phone` and `--tablet-small` media queries use bottom navigation
 through 904px. From 905px, the rail occupies the leading column instead. Logical grid

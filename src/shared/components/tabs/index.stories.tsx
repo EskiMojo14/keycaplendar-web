@@ -8,9 +8,14 @@ import {
   RouterProvider,
 } from "@tanstack/react-router";
 import { use, useState } from "react";
-import { expect, fn } from "storybook/test";
+import { expect, fn, waitFor } from "storybook/test";
 
 import { Button } from "#/shared/components/buttons/button";
+import {
+  ExternalLinkNavigationItem,
+  NavigationRail,
+  NavigationRailLayout,
+} from "#/shared/components/navigation-rail";
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
@@ -38,6 +43,10 @@ interface TabsDemoProps extends Pick<TabsProps, "variant" | "responsive" | "onVa
   disabled?: boolean;
   longLabels?: boolean;
   orientation?: TabListProps["orientation"];
+}
+
+interface NavigationDemoProps {
+  shell?: boolean;
 }
 
 function TabsDemo({
@@ -97,21 +106,27 @@ function NavigationContent() {
   );
 }
 
+function NavigationTabs() {
+  return (
+    <TabNav aria-label="Explore views" panelId="navigation-story-content">
+      {destinations.map((destination) => (
+        <InternalLinkTab
+          key={destination.value}
+          to="/{-$tab}"
+          params={{ tab: destination.value }}
+          icon={<MdSymbol>{destination.icon}</MdSymbol>}
+        >
+          {destination.label}
+        </InternalLinkTab>
+      ))}
+    </TabNav>
+  );
+}
+
 function NavigationLayout() {
   return (
     <div className="tabs-story">
-      <TabNav aria-label="Explore views" panelId="navigation-story-content">
-        {destinations.map((destination) => (
-          <InternalLinkTab
-            key={destination.value}
-            to="/{-$tab}"
-            params={{ tab: destination.value }}
-            icon={<MdSymbol>{destination.icon}</MdSymbol>}
-          >
-            {destination.label}
-          </InternalLinkTab>
-        ))}
-      </TabNav>
+      <NavigationTabs />
       <TabPanels id="navigation-story-content">
         <Outlet />
       </TabPanels>
@@ -119,9 +134,34 @@ function NavigationLayout() {
   );
 }
 
-function NavigationDemo() {
+function ShellNavigationLayout() {
+  return (
+    <NavigationRailLayout
+      navigation={
+        <NavigationRail aria-label="Primary">
+          <ExternalLinkNavigationItem href="#explore" icon={<MdSymbol>explore</MdSymbol>}>
+            Explore
+          </ExternalLinkNavigationItem>
+          <ExternalLinkNavigationItem href="#search" icon={<MdSymbol>search</MdSymbol>}>
+            Search
+          </ExternalLinkNavigationItem>
+          <ExternalLinkNavigationItem href="#statistics" icon={<MdSymbol>bar_chart</MdSymbol>}>
+            Statistics
+          </ExternalLinkNavigationItem>
+        </NavigationRail>
+      }
+      header={<NavigationTabs />}
+    >
+      <TabPanels id="navigation-story-content">
+        <Outlet />
+      </TabPanels>
+    </NavigationRailLayout>
+  );
+}
+
+function NavigationDemo({ shell = false }: NavigationDemoProps) {
   const [router] = useState(() => {
-    const root = createRootRoute({ component: NavigationLayout });
+    const root = createRootRoute({ component: shell ? ShellNavigationLayout : NavigationLayout });
     const explore = createRoute({ getParentRoute: () => root, id: "(explore)" });
     const route = createRoute({
       getParentRoute: () => explore,
@@ -237,6 +277,15 @@ export const Disabled = meta.story({
 export const Navigation = meta.story({
   parameters: { controls: { disable: true } },
   render: () => <NavigationDemo />,
+});
+
+export const NavigationInShell = meta.story({
+  parameters: { controls: { disable: true } },
+  render: () => <NavigationDemo shell />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole("link", { name: "Live" }));
+    await waitFor(() => expect(canvas.getByRole("heading", { name: "Live" })).toBeVisible());
+  },
 });
 
 export const Loading = meta.story({

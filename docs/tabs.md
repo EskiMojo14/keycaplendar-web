@@ -79,7 +79,9 @@ individual panels in the outer grid.
 
 `TabPanels` and its visible panel grow to fill the available space when the
 wrapper is a flex item. The application shell does this automatically for
-route panels directly inside its main region. For local tabs, use a column flex
+route panels directly inside its main region. There the transition scope spans
+the available page width, while the responsive content margins and maximum
+width apply to each panel. For local tabs, use a column flex
 layout on the surrounding `Tabs` when the panel should fill remaining height.
 Panel content can still grow beyond the available space.
 

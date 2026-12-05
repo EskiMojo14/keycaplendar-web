@@ -41,28 +41,9 @@
     flex-direction: column;
     gap: var(--main-margin);
     min-inline-size: 0;
-    margin-inline: var(--main-margin);
-    padding-block: var(--main-margin);
 
     @media (--phone) {
       --main-margin: 1rem;
-    }
-
-    @media (--tablet-large) {
-      inline-size: 100%;
-      max-inline-size: 56.5rem;
-      margin-inline: auto;
-      padding: 2rem;
-    }
-
-    @media (--laptop) {
-      margin-inline: 12.5rem;
-    }
-
-    @media (--desktop) {
-      inline-size: 100%;
-      max-inline-size: 1024px;
-      margin-inline: auto;
     }
 
     &:has(> .empty-state, > .root-fallback) {
@@ -73,6 +54,43 @@
       outline: 2px solid var(--md-sys-color-secondary);
       outline-offset: -3px;
     }
+  }
+}
+
+.navigation-rail-layout__main:not(:has(> .tabs__panels)),
+.navigation-rail-layout__main > .tabs__panels > :is(.tabs__panel, .tabs__route-panel) {
+  margin-inline: var(--main-margin);
+  padding-block: var(--main-margin);
+
+  @media (--tablet-large) {
+    inline-size: 100%;
+    max-inline-size: 56.5rem;
+    margin-inline: auto;
+    padding: 2rem;
+  }
+
+  @media (--laptop) {
+    margin-inline: 12.5rem;
+  }
+
+  @media (--desktop) {
+    inline-size: 100%;
+    max-inline-size: 1024px;
+    margin-inline: auto;
+  }
+}
+
+@media (--phone), (--tablet-small) {
+  /* Include the panel's edge margin so it clears the full-width transition scope. */
+  .navigation-rail-layout__main
+    > .tabs__panels:not(
+      :active-view-transition-type(tabs-vertical)
+    )::view-transition-old(tabs-panel),
+  .navigation-rail-layout__main
+    > .tabs__panels:not(
+      :active-view-transition-type(tabs-vertical)
+    )::view-transition-new(tabs-panel) {
+    --tabs-panel-distance: calc(100% + var(--main-margin));
   }
 }
 
