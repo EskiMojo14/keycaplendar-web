@@ -1,9 +1,10 @@
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createRequiredContext } from "required-react-context";
 
 export interface ConfirmOptions {
   title: string;
   description: string;
+  heroIcon?: ReactNode;
   confirmLabel: string;
   cancelLabel?: string;
   signal?: AbortSignal;

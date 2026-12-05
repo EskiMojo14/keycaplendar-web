@@ -12,6 +12,7 @@ interface ConfirmPrompt {
   id: number;
   title: string;
   description: string;
+  heroIcon?: ReactNode;
   confirmLabel: string;
   cancelLabel?: string;
 }
@@ -137,6 +138,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
           id,
           title: options.title,
           description: options.description,
+          heroIcon: options.heroIcon,
           confirmLabel: options.confirmLabel,
           cancelLabel: options.cancelLabel,
         });
@@ -191,6 +193,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
             <DialogContent
               title={active.title}
               description={active.description}
+              heroIcon={active.heroIcon}
               actions={
                 <>
                   <Button
