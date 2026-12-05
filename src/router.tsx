@@ -1,5 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query";
-import { createRouter as createTanStackRouter } from "@tanstack/react-router";
+import { createRouter as createTanStackRouter, stringifySearchWith } from "@tanstack/react-router";
 import type { RouterHistory } from "@tanstack/react-router";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
 
@@ -19,6 +19,14 @@ interface RouterDependencies {
   history?: RouterHistory;
 }
 
+function stringifySearchValue(value: unknown): string {
+  const serialized = JSON.stringify(value, (_key, nestedValue) =>
+    nestedValue instanceof Set ? [...nestedValue] : nestedValue,
+  );
+  if (serialized === undefined) throw new TypeError("Search parameters must be JSON serializable.");
+  return serialized;
+}
+
 export function getRouter({
   queryClient = makeQueryClient(),
   store = makeStore(),
@@ -30,6 +38,7 @@ export function getRouter({
     routeTree,
     context: { queryClient, store, supabase },
     history,
+    stringifySearch: stringifySearchWith(stringifySearchValue, JSON.parse),
     scrollRestoration: true,
     defaultViewTransition: true,
     defaultErrorComponent: routeTree.options.errorComponent || undefined,
