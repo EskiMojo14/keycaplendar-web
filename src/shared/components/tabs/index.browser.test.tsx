@@ -76,8 +76,11 @@ test("routed tab content fills the page above the footer and long content remain
   );
   const main = page.getByRole("main").element();
   const routePanel = page.getByText("Route content").element().parentElement;
-  expect(routePanel?.getBoundingClientRect().height).toBeCloseTo(
-    main.getBoundingClientRect().height,
+  if (!routePanel) throw new Error("Route content has no panel.");
+  const mainBounds = main.getBoundingClientRect();
+  const panelBounds = routePanel.getBoundingClientRect();
+  expect(panelBounds.height).toBeCloseTo(
+    mainBounds.height - 2 * (panelBounds.top - mainBounds.top),
   );
 
   await result.rerender(

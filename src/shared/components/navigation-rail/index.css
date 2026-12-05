@@ -34,18 +34,39 @@
   }
 
   &__main {
-    flex: 1 0 auto;
-    min-inline-size: 0;
+    --main-margin: 2rem;
 
-    &:has(> .empty-state, > .root-fallback) {
-      display: flex;
-      flex-direction: column;
-      justify-content: safe center;
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    gap: var(--main-margin);
+    min-inline-size: 0;
+    margin-inline: var(--main-margin);
+    padding-block: var(--main-margin);
+
+    @media (--phone) {
+      --main-margin: 1rem;
     }
 
-    &:has(> .tabs__panels) {
-      display: flex;
-      flex-direction: column;
+    @media (--tablet-large) {
+      inline-size: 100%;
+      max-inline-size: 56.5rem;
+      margin-inline: auto;
+      padding: 2rem;
+    }
+
+    @media (--laptop) {
+      margin-inline: 12.5rem;
+    }
+
+    @media (--desktop) {
+      inline-size: 100%;
+      max-inline-size: 1024px;
+      margin-inline: auto;
+    }
+
+    &:has(> .empty-state, > .root-fallback) {
+      justify-content: safe center;
     }
 
     &:focus-visible {

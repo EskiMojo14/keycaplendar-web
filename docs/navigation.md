@@ -54,6 +54,12 @@ safe-area padding, and the final page action therefore don't overlap.
 the content region keyboard-accessible. Use `contentProps.id`
 for a skip-link target. The outer layout forwards div attributes/ref.
 
+Main content has 1rem margins, vertical padding and gaps on phones, and 2rem
+elsewhere. On large tablets it is centred within a 56.5rem maximum width,
+including 2rem horizontal padding. Laptops use 12.5rem side margins; desktops
+centre the content at a maximum width of 1024px. These widths and margins are
+relative to the space remaining beside the navigation rail.
+
 The shared `--phone` and `--tablet-small` media queries use bottom navigation
 through 904px. From 905px, the rail occupies the leading column instead. Logical grid
 placement follows RTL. Navigation stays first in DOM/Tab order at both sizes,

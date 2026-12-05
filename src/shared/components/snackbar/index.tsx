@@ -231,7 +231,7 @@ export function SnackbarHost() {
   }
 
   return (
-    <section aria-label={copy.notifications}>
+    <section className="snackbar-host" aria-label={copy.notifications}>
       <output {...snackbarBem({ element: "announcement" })} aria-live="polite" aria-atomic="true">
         {message && announcement?.id === message.id && (
           <span key={announcement.id}>{announcement.text}</span>
