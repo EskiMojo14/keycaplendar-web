@@ -141,7 +141,9 @@ if (import.meta.env.DEV && !sharedEnv.VITE_E2E) {
 }
 
 export const Route = createRootRouteWithContext<MyRouterContext>()({
-  beforeLoad: async () => ({ account: await getCurrentAccount() }),
+  beforeLoad: async ({ context: { queryClient } }) => ({
+    account: await queryClient.query(getCurrentAccount()),
+  }),
   loader: () =>
     promiseAllKeyed({
       theme: getThemePreference(),
@@ -350,13 +352,14 @@ function RouteAppBar({ appBar, account, accountLoading }: RouteAppBarProps) {
 
 function AccountAction({ account }: { account: Account | null }) {
   const router = useRouter();
-  const { supabase } = router.options.context;
+  const { supabase, queryClient } = router.options.context;
   const dispatch = useAppDispatch();
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const identityId = useId();
 
   async function returnHome() {
     try {
+      queryClient.removeQueries({ queryKey: getCurrentAccount().queryKey });
       await router.navigate({ to: "/{-$tab}", params: { tab: undefined } });
       await router.invalidate();
     } catch (navigationError) {
@@ -467,7 +470,7 @@ function AccountAction({ account }: { account: Account | null }) {
 
 export function RootLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
-  const { supabase } = router.options.context;
+  const { supabase, queryClient } = router.options.context;
   const [sessionAccount, setSessionAccount] = useState<AccountIdentity | null | undefined>(
     undefined,
   );
@@ -505,36 +508,50 @@ export function RootLayout({ children }: { children: ReactNode }) {
   const accountLoading = Boolean(sessionAccount && sessionAccount.id !== initialAccount?.id);
 
   useEffect(() => {
+    let currentUserId = initialAccount?.id;
+    let refreshTimer: number | undefined;
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       const user = session?.user;
+      const sessionChanged = user?.id !== currentUserId;
+      currentUserId = user?.id;
       setSessionAccount(
         user
           ? getAccount({ id: user.id, email: user.email, userMetadata: user.user_metadata })
           : null,
       );
-      if (user && user.id !== initialAccount?.id) {
-        window.setTimeout(() => {
-          void router.invalidate().catch((error: unknown) => {
-            console.error("Could not refresh the account.", error);
-            window.location.reload();
-          });
-        }, 0);
+      if (
+        !sessionChanged &&
+        event !== "SIGNED_OUT" &&
+        event !== "USER_UPDATED" &&
+        event !== "TOKEN_REFRESHED"
+      )
+        return;
+
+      // Removing a query also cancels its in-flight read before another identity can use it.
+      queryClient.removeQueries({ queryKey: getCurrentAccount().queryKey });
+      window.clearTimeout(refreshTimer);
+      async function refreshAccount() {
+        const path = router.state.location.pathname;
+        if (
+          !user &&
+          (path.startsWith("/my-sets/") || path === "/admin" || path.startsWith("/admin/"))
+        ) {
+          await router.navigate({ to: "/{-$tab}", params: { tab: undefined } });
+        }
+        await router.invalidate();
       }
-      if (event === "SIGNED_OUT") {
-        window.setTimeout(() => {
-          const path = router.state.location.pathname;
-          if (!path.startsWith("/my-sets/") && path !== "/admin" && !path.startsWith("/admin/"))
-            return;
-          void router
-            .navigate({ to: "/{-$tab}", params: { tab: undefined } })
-            .catch((error: unknown) => {
-              console.error("Could not leave the protected page after signing out.", error);
-            });
-        }, 0);
-      }
+      refreshTimer = window.setTimeout(() => {
+        void refreshAccount().catch((error: unknown) => {
+          console.error("Could not refresh the account.", error);
+          window.location.reload();
+        });
+      }, 0);
     });
-    return () => data.subscription.unsubscribe();
-  }, [router, supabase, initialAccount?.id]);
+    return () => {
+      window.clearTimeout(refreshTimer);
+      data.subscription.unsubscribe();
+    };
+  }, [router, supabase, queryClient, initialAccount?.id]);
 
   return (
     <NavigationRailLayout

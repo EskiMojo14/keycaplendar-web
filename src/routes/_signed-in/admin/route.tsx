@@ -1,7 +1,6 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 
 import { TabPanels } from "#/shared/components/tabs";
-import { getCurrentAccount } from "#/shared/lib/auth";
 
 import * as copy from "./-copy";
 import { AdminTabs } from "./-tabs";
@@ -9,9 +8,8 @@ import { AdminTabs } from "./-tabs";
 const panelId = "admin-tab-content";
 
 export const Route = createFileRoute("/_signed-in/admin")({
-  beforeLoad: async () => {
-    const account = await getCurrentAccount();
-    if (!account?.roles.includes("admin")) {
+  beforeLoad: ({ context }) => {
+    if (!context.account?.roles.includes("admin")) {
       throw redirect({ to: "/{-$tab}", params: { tab: undefined } });
     }
   },

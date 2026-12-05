@@ -3,8 +3,8 @@ import { serverFnRef } from "#e2e/fixtures/msw";
 
 export const serverFns = {
   "src/shared/lib/auth/index.ts": {
-    "deleteCurrentAccount": serverFnRef<typeof import("#/shared/lib/auth/index.ts")["deleteCurrentAccount"]>("*/_serverFn/1c3dfa12c9a6d138be7e13131fa8e883aa23707d90041493246cb0c93d844151"),
-    "getCurrentAccount": serverFnRef<typeof import("#/shared/lib/auth/index.ts")["getCurrentAccount"]>("*/_serverFn/688bc096a8452fa34114fd15f2f87acfe450b27e306165e7948b12bd79acdf7a"),
+    "deleteCurrentAccountFn": serverFnRef<typeof import("#/shared/lib/auth/index.ts")["deleteCurrentAccountFn"]>("*/_serverFn/0bb013cfcd6bde01af0c551120926bfe2185d72e0f6eb7ffce5d73a3bc3ae4fb"),
+    "getCurrentAccountFn": serverFnRef<typeof import("#/shared/lib/auth/index.ts")["getCurrentAccountFn"]>("*/_serverFn/efbc4379079c6dfb94c7da120da4cd10b4abec693c23b0d3cd281603f0d76560"),
   },
   "src/shared/lib/preferences.ts": {
     "getContrastPreference": serverFnRef<typeof import("#/shared/lib/preferences.ts")["getContrastPreference"]>("*/_serverFn/27e4fcb1b60c8c172f867d83abbd961306fd078d9f537bfd630a170adddf1a1a"),

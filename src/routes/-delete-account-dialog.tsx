@@ -20,9 +20,11 @@ interface DeleteAccountDialogProps {
 export function DeleteAccountDialog({ open, onClose, onDeleted }: DeleteAccountDialogProps) {
   const cancelRef = useRef<HTMLButtonElement>(null);
   const errorId = useId();
+  const deletionOptions = deleteCurrentAccount();
   const deletion = useMutation({
-    mutationFn: () => deleteCurrentAccount(),
-    onSuccess: (result) => {
+    ...deletionOptions,
+    onSuccess: async (result, variables, onMutateResult, mutationContext) => {
+      await deletionOptions.onSuccess?.(result, variables, onMutateResult, mutationContext);
       if (result.status === "deleted") onDeleted();
     },
     onError: (error) => {
