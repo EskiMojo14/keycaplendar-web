@@ -154,7 +154,10 @@
     overflow-wrap: anywhere;
   }
 
-  &__action .button__label {
+  /* Keep the measurement grid intact and clamp both measured and visible text. */
+  &__action .will-emphasize__text,
+  &__action .will-emphasize__measure::before,
+  &__action .will-emphasize__measure::after {
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;

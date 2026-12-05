@@ -101,8 +101,9 @@ upward, it fits its content between 344px and 600px and aligns to the content
 start beside the navigation rail.
 On mobile, snackbars move out of the way as a FAB appears and return as it
 disappears, retaining clearance through its exit.
-It truncates content that exceeds the available height rather than scrolling;
-keep important information and actions available elsewhere.
+It truncates messages that exceed the available height rather than scrolling.
+Action labels are limited to two lines; keep them concise and make important
+information and actions available elsewhere.
 Snackbars reveal upward from their bottom edge as their content rises and fades
 in, then fade out on dismissal. Reduced-motion preferences remove the animations.
 The next queued message appears after the previous exit finishes.
