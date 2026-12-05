@@ -6,6 +6,9 @@ export const metadata = {
   description: "Manage Keycaplendar user access.",
 } as const;
 
+export const sortLabel = "Sort users";
+export const searchLabel = "Search users";
+
 export const userItem = {
   noEmail: "No email",
   detailsLabel: (name: string) => `Details and access for ${name}`,
