@@ -94,6 +94,11 @@ export const Playground = meta.story({});
 export const Filters = meta.story({
   parameters: { controls: { include: ["disabled"] } },
   render: ({ disabled }) => <FilterDemo disabled={disabled} />,
+  play: async ({ canvas, userEvent: storyUserEvent }) => {
+    const starred = canvas.getByRole("button", { name: "Starred" });
+    await storyUserEvent.click(starred);
+    await expect(starred).toHaveAttribute("aria-pressed", "true");
+  },
 });
 
 export const Elevated = meta.story({

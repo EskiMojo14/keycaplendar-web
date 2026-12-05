@@ -30,6 +30,7 @@ import { flushSync } from "react-dom";
 
 import { LoadingPlaceholder } from "#/shared/components/loading-indicator";
 import { useRipple } from "#/shared/components/ripple";
+import { WillEmphasize } from "#/shared/components/will-emphasize";
 import { useHapticFeedback, type TriggerHaptic } from "#/shared/lib/feedback/haptics";
 import { useSoundEffect, type PlaySoundEffect } from "#/shared/lib/feedback/sounds";
 import { isLinkNavigationClick } from "#/shared/lib/links";
@@ -61,7 +62,7 @@ function TabContent({ icon, children }: TabContentProps) {
           {icon}
         </span>
       )}
-      <span {...tabsBem({ element: "label" })}>{children}</span>
+      <WillEmphasize>{children}</WillEmphasize>
     </span>
   );
 }

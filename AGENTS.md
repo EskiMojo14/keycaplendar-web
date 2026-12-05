@@ -122,6 +122,13 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
   See [Preference injection](docs/state-management.md#preference-injection).
 
 - Use `react-bem-helper` to generate BEM component classes.
+- Use emphasized typography tokens for selected text states. Always wrap labels
+  switching between regular and emphasized typography in `WillEmphasize`; it
+  reserves both widths and owns smooth, reduced-motion-aware typography
+  transitions. Consumers own selection and font variables. See
+  [Selection typography](docs/selection-typography.md).
+- When defining regular/selected font variables, use them for the visible font
+  and letter-spacing declarations too, so measurement and rendering cannot drift.
 - Never wrap connected button groups. Their outer corner radii depend on
   first/last child order, not visual row position. Adapt labels or use a
   horizontal scroller instead. See [Button groups](docs/button-groups.md).

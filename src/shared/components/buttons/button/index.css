@@ -1,4 +1,8 @@
 .button {
+  --unselected-font: var(--md-sys-typescale-label-large);
+  --unselected-font-letter-spacing: var(--md-sys-typescale-label-large-letter-spacing);
+  --selected-font: var(--md-sys-typescale-emphasized-label-large);
+  --selected-font-letter-spacing: var(--md-sys-typescale-emphasized-label-large-letter-spacing);
   --button-container-height: calc(40px + var(--md-density-px));
   --button-icon-size: 20;
   --button-selected-corner: var(--md-sys-shape-medium);
@@ -19,8 +23,8 @@
   border-radius: calc(var(--button-container-height) / 2);
   background: var(--md-sys-color-primary);
   color: var(--md-sys-color-on-primary);
-  font: var(--md-sys-typescale-label-large);
-  letter-spacing: var(--md-sys-typescale-label-large-letter-spacing);
+  font: var(--unselected-font);
+  letter-spacing: var(--unselected-font-letter-spacing);
   text-decoration: none;
   cursor: pointer;
   transition:
@@ -28,14 +32,23 @@
       var(--md-sys-motion-spring-fast-effects),
     border-color var(--md-sys-motion-spring-fast-effects-duration)
       var(--md-sys-motion-spring-fast-effects),
-    border-radius var(--md-sys-motion-spring-fast-spatial-duration)
-      var(--md-sys-motion-spring-fast-spatial),
     box-shadow var(--md-sys-motion-spring-fast-effects-duration)
       var(--md-sys-motion-spring-fast-effects),
-    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
-    font var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial),
-    letter-spacing var(--md-sys-motion-spring-fast-spatial-duration)
-      var(--md-sys-motion-spring-fast-spatial);
+    color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      background-color var(--md-sys-motion-spring-fast-effects-duration)
+        var(--md-sys-motion-spring-fast-effects),
+      border-color var(--md-sys-motion-spring-fast-effects-duration)
+        var(--md-sys-motion-spring-fast-effects),
+      border-radius var(--md-sys-motion-spring-fast-spatial-duration)
+        var(--md-sys-motion-spring-fast-spatial),
+      box-shadow var(--md-sys-motion-spring-fast-effects-duration)
+        var(--md-sys-motion-spring-fast-effects),
+      color var(--md-sys-motion-spring-fast-effects-duration)
+        var(--md-sys-motion-spring-fast-effects);
+  }
 
   &::before {
     position: absolute;
@@ -65,8 +78,8 @@
     --icon-fill: 1;
 
     border-radius: var(--button-selected-corner);
-    font: var(--md-sys-typescale-emphasized-label-large);
-    letter-spacing: var(--md-sys-typescale-emphasized-label-large-letter-spacing);
+    font: var(--selected-font);
+    letter-spacing: var(--selected-font-letter-spacing);
   }
 
   &--color-elevated {
@@ -142,22 +155,25 @@
   }
 
   &--size-medium {
+    --unselected-font: var(--md-sys-typescale-title-medium);
+    --unselected-font-letter-spacing: var(--md-sys-typescale-title-medium-letter-spacing);
+    --selected-font: var(--md-sys-typescale-emphasized-title-medium);
+    --selected-font-letter-spacing: var(--md-sys-typescale-emphasized-title-medium-letter-spacing);
     --button-container-height: calc(56px + var(--md-density-px));
     --button-icon-size: 24;
     --button-selected-corner: var(--md-sys-shape-large);
     --button-pressed-corner: var(--md-sys-shape-medium);
 
     padding-inline: 24px;
-    font: var(--md-sys-typescale-title-medium);
-    letter-spacing: var(--md-sys-typescale-title-medium-letter-spacing);
-
-    &:is([aria-pressed="true"], [aria-current="page"]) {
-      font: var(--md-sys-typescale-emphasized-title-medium);
-      letter-spacing: var(--md-sys-typescale-emphasized-title-medium-letter-spacing);
-    }
   }
 
   &--size-large {
+    --unselected-font: var(--md-sys-typescale-headline-small);
+    --unselected-font-letter-spacing: var(--md-sys-typescale-headline-small-letter-spacing);
+    --selected-font: var(--md-sys-typescale-emphasized-headline-small);
+    --selected-font-letter-spacing: var(
+      --md-sys-typescale-emphasized-headline-small-letter-spacing
+    );
     --button-container-height: calc(96px + var(--md-density-px));
     --button-icon-size: 32;
     --button-selected-corner: var(--md-sys-shape-extra-large);
@@ -165,16 +181,15 @@
 
     gap: 12px;
     padding-inline: 48px;
-    font: var(--md-sys-typescale-headline-small);
-    letter-spacing: var(--md-sys-typescale-headline-small-letter-spacing);
-
-    &:is([aria-pressed="true"], [aria-current="page"]) {
-      font: var(--md-sys-typescale-emphasized-headline-small);
-      letter-spacing: var(--md-sys-typescale-emphasized-headline-small-letter-spacing);
-    }
   }
 
   &--size-extra-large {
+    --unselected-font: var(--md-sys-typescale-headline-large);
+    --unselected-font-letter-spacing: var(--md-sys-typescale-headline-large-letter-spacing);
+    --selected-font: var(--md-sys-typescale-emphasized-headline-large);
+    --selected-font-letter-spacing: var(
+      --md-sys-typescale-emphasized-headline-large-letter-spacing
+    );
     --button-container-height: calc(136px + var(--md-density-px));
     --button-icon-size: 40;
     --button-selected-corner: var(--md-sys-shape-extra-large);
@@ -182,13 +197,6 @@
 
     gap: 16px;
     padding-inline: 64px;
-    font: var(--md-sys-typescale-headline-large);
-    letter-spacing: var(--md-sys-typescale-headline-large-letter-spacing);
-
-    &:is([aria-pressed="true"], [aria-current="page"]) {
-      font: var(--md-sys-typescale-emphasized-headline-large);
-      letter-spacing: var(--md-sys-typescale-emphasized-headline-large-letter-spacing);
-    }
   }
 
   &--loading {

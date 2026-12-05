@@ -94,6 +94,9 @@ function PreviewGlobals({ direction, children }: PreviewGlobalsProps) {
 export default definePreview({
   addons: [addonDocs()],
   beforeAll: loadBrowserPolyfills,
+  beforeEach: async () => {
+    await document.fonts.ready;
+  },
   globalTypes: {
     theme: {
       description: "Color scheme",

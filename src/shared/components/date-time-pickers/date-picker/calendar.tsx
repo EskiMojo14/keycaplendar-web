@@ -24,6 +24,7 @@ import { IconButton } from "#/shared/components/buttons/icon-button";
 import { PickerButton } from "#/shared/components/date-time-pickers/picker-button";
 import { MdSymbol } from "#/shared/components/symbol";
 import { withTooltip } from "#/shared/components/tooltip";
+import { WillEmphasize } from "#/shared/components/will-emphasize";
 
 import { CalendarDay } from "./calendar-day";
 import * as copy from "./copy";
@@ -479,7 +480,7 @@ function DateCalendarContent({
                   disabled={disabled}
                   onClick={() => chooseMonth(month)}
                 >
-                  {name}
+                  <WillEmphasize>{name}</WillEmphasize>
                 </PickerButton>
               );
             })}
@@ -594,7 +595,7 @@ function DateCalendarContent({
                   aria-current={currentYear ? "date" : undefined}
                   onClick={() => chooseYear(year)}
                 >
-                  {formatYear(year)}
+                  <WillEmphasize>{formatYear(year)}</WillEmphasize>
                 </PickerButton>
               );
             })}

@@ -52,6 +52,11 @@ You own selection state. `selected` maps to `aria-pressed` on filter and input
 buttons; omit it for a non-toggle action, including a filter that opens a menu.
 Selected filters show a checkmark instead of their leading icon. Input chips
 retain their avatar or icon.
+Selected chip labels use emphasized label-large typography. Their shared label
+uses `WillEmphasize` to reserve both font widths; see
+[Selection typography](selection-typography.md) when applying this pattern to
+other selection states. `WillEmphasize` owns smooth weight transitions and
+switches immediately when reduced motion is requested.
 Filters without a leading icon expand and shrink smoothly as the checkmark
 appears or disappears, using the fast spatial spring and existing
 reduced-motion tokens.

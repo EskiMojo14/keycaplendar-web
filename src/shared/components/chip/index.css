@@ -1,4 +1,8 @@
 .chip {
+  --unselected-font: var(--md-sys-typescale-label-large);
+  --unselected-font-letter-spacing: var(--md-sys-typescale-label-large-letter-spacing);
+  --selected-font: var(--md-sys-typescale-emphasized-label-large);
+  --selected-font-letter-spacing: var(--md-sys-typescale-emphasized-label-large-letter-spacing);
   --chip-container-height: max(24px, calc(32px + var(--md-density-px)));
   --chip-outline-color: var(--md-sys-color-outline-variant);
   --chip-icon-color: var(--md-sys-color-primary);
@@ -13,8 +17,8 @@
   border-radius: var(--md-sys-shape-small);
   background: transparent;
   color: var(--md-sys-color-on-surface-variant);
-  font: var(--md-sys-typescale-label-large);
-  letter-spacing: var(--md-sys-typescale-label-large-letter-spacing);
+  font: var(--unselected-font);
+  letter-spacing: var(--unselected-font-letter-spacing);
   vertical-align: middle;
   transition:
     background-color var(--md-sys-motion-spring-fast-effects-duration)
@@ -63,6 +67,8 @@
 
     background: var(--md-sys-color-secondary-container);
     color: var(--md-sys-color-on-secondary-container);
+    font: var(--selected-font);
+    letter-spacing: var(--selected-font-letter-spacing);
   }
 
   &--with-icon {

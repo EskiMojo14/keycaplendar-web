@@ -162,6 +162,8 @@
     &--selected .date-picker-calendar__day {
       background: var(--md-sys-color-primary);
       color: var(--md-sys-color-on-primary);
+      font: var(--selected-font);
+      letter-spacing: var(--selected-font-letter-spacing);
     }
 
     &--disabled .date-picker-calendar__day {
@@ -171,6 +173,11 @@
   }
 
   &__day {
+    --unselected-font: var(--md-sys-typescale-body-large);
+    --unselected-font-letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
+    --selected-font: var(--md-sys-typescale-emphasized-body-large);
+    --selected-font-letter-spacing: var(--md-sys-typescale-emphasized-body-large-letter-spacing);
+
     position: relative;
     isolation: isolate;
     display: grid;
@@ -182,8 +189,8 @@
     border-radius: var(--md-sys-shape-full);
     background: transparent;
     color: inherit;
-    font: var(--md-sys-typescale-body-large);
-    letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
+    font: var(--unselected-font);
+    letter-spacing: var(--unselected-font-letter-spacing);
     cursor: pointer;
 
     &::after {
@@ -228,6 +235,11 @@
   }
 
   &__month {
+    --unselected-font: var(--md-sys-typescale-body-large);
+    --unselected-font-letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
+    --selected-font: var(--md-sys-typescale-emphasized-body-large);
+    --selected-font-letter-spacing: var(--md-sys-typescale-emphasized-body-large-letter-spacing);
+
     position: relative;
     isolation: isolate;
     display: flex;
@@ -240,13 +252,15 @@
     border-radius: var(--md-sys-shape-full);
     background: transparent;
     color: var(--md-sys-color-on-surface-variant);
-    font: var(--md-sys-typescale-body-large);
-    letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
+    font: var(--unselected-font);
+    letter-spacing: var(--unselected-font-letter-spacing);
     cursor: pointer;
 
     &--selected {
       background: var(--md-sys-color-primary);
       color: var(--md-sys-color-on-primary);
+      font: var(--selected-font);
+      letter-spacing: var(--selected-font-letter-spacing);
     }
 
     &:disabled {
@@ -261,6 +275,11 @@
   }
 
   &__year {
+    --unselected-font: var(--md-sys-typescale-body-large);
+    --unselected-font-letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
+    --selected-font: var(--md-sys-typescale-emphasized-body-large);
+    --selected-font-letter-spacing: var(--md-sys-typescale-emphasized-body-large-letter-spacing);
+
     position: relative;
     isolation: isolate;
     min-inline-size: 72px;
@@ -269,13 +288,15 @@
     border-radius: var(--md-sys-shape-full);
     background: transparent;
     color: var(--md-sys-color-on-surface-variant);
-    font: var(--md-sys-typescale-body-large);
-    letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
+    font: var(--unselected-font);
+    letter-spacing: var(--unselected-font-letter-spacing);
     cursor: pointer;
 
     &--selected {
       background: var(--md-sys-color-primary);
       color: var(--md-sys-color-on-primary);
+      font: var(--selected-font);
+      letter-spacing: var(--selected-font-letter-spacing);
     }
 
     &--current:not(&--selected) {
@@ -754,6 +775,11 @@ dialog:is(.date-picker-dialog, .date-range-dialog) {
     &--in-range {
       color: var(--md-sys-color-on-secondary-container);
 
+      .date-range-picker__day {
+        font: var(--selected-font);
+        letter-spacing: var(--selected-font-letter-spacing);
+      }
+
       &::before {
         position: absolute;
         inset-block-start: 50%;
@@ -783,6 +809,8 @@ dialog:is(.date-picker-dialog, .date-range-dialog) {
     &--range-end .date-range-picker__day {
       background: var(--md-sys-color-primary);
       color: var(--md-sys-color-on-primary);
+      font: var(--selected-font);
+      letter-spacing: var(--selected-font-letter-spacing);
     }
 
     &:not(&--range-start, &--range-end)
@@ -793,6 +821,11 @@ dialog:is(.date-picker-dialog, .date-range-dialog) {
   }
 
   &__day {
+    --unselected-font: var(--md-sys-typescale-body-large);
+    --unselected-font-letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
+    --selected-font: var(--md-sys-typescale-emphasized-body-large);
+    --selected-font-letter-spacing: var(--md-sys-typescale-emphasized-body-large-letter-spacing);
+
     position: relative;
     isolation: isolate;
     display: grid;
@@ -804,7 +837,8 @@ dialog:is(.date-picker-dialog, .date-range-dialog) {
     border-radius: var(--md-sys-shape-full);
     background: transparent;
     color: inherit;
-    font: var(--md-sys-typescale-body-large);
+    font: var(--unselected-font);
+    letter-spacing: var(--unselected-font-letter-spacing);
     cursor: pointer;
 
     &::after {

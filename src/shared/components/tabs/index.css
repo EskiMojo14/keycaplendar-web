@@ -144,6 +144,10 @@
   }
 
   &__tab {
+    --unselected-font: var(--md-sys-typescale-title-small);
+    --unselected-font-letter-spacing: var(--md-sys-typescale-title-small-letter-spacing);
+    --selected-font: var(--md-sys-typescale-emphasized-title-small);
+    --selected-font-letter-spacing: var(--md-sys-typescale-emphasized-title-small-letter-spacing);
     --tabs-tab-min-size: max(24px, calc(48px + var(--md-density-px)));
 
     position: relative;
@@ -158,12 +162,20 @@
     border: 0;
     background: transparent;
     color: var(--md-sys-color-on-surface-variant);
-    font: var(--md-sys-typescale-title-small);
-    letter-spacing: var(--md-sys-typescale-title-small-letter-spacing);
+    font: var(--unselected-font);
+    letter-spacing: var(--unselected-font-letter-spacing);
     text-align: center;
     text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        color var(--md-sys-motion-spring-fast-effects-duration)
+          var(--md-sys-motion-spring-fast-effects),
+        background-color var(--md-sys-motion-spring-fast-effects-duration)
+          var(--md-sys-motion-spring-fast-effects);
+    }
 
     &::before {
       position: absolute;
@@ -189,6 +201,8 @@
       --icon-fill: 1;
 
       color: var(--md-sys-color-primary);
+      font: var(--selected-font);
+      letter-spacing: var(--selected-font-letter-spacing);
 
       &::after {
         content: "";

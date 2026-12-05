@@ -175,6 +175,10 @@
 }
 
 .menu-item {
+  --unselected-font: var(--md-sys-typescale-body-large);
+  --unselected-font-letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
+  --selected-font: var(--md-sys-typescale-emphasized-body-large);
+  --selected-font-letter-spacing: var(--md-sys-typescale-emphasized-body-large-letter-spacing);
   --menu-item-content-color: var(--menu-content-color);
 
   position: relative;
@@ -190,8 +194,8 @@
   border-radius: var(--md-sys-shape-extra-small);
   background: transparent;
   color: var(--menu-item-content-color);
-  font: var(--md-sys-typescale-body-large);
-  letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
+  font: var(--unselected-font);
+  letter-spacing: var(--unselected-font-letter-spacing);
   text-align: start;
   text-decoration: none;
   cursor: pointer;
@@ -277,6 +281,8 @@
 
     border-radius: var(--md-sys-shape-medium);
     background: var(--menu-selected-container-color);
+    font: var(--selected-font);
+    letter-spacing: var(--selected-font-letter-spacing);
 
     .menu-item__icon,
     .menu-item__trailing {

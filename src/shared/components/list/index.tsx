@@ -23,6 +23,7 @@ import { useListState, type ListState } from "react-stately/useListState";
 
 import { useRipple } from "#/shared/components/ripple";
 import { MdSymbol } from "#/shared/components/symbol";
+import { WillEmphasize } from "#/shared/components/will-emphasize";
 import { mergeRefs } from "#/shared/lib/merge-refs";
 
 const listBem = BEMHelper("list");
@@ -222,7 +223,7 @@ function ItemContents({ children, leading, trailing, overline, supporting }: Ite
       {leading && <span {...itemBem({ element: "leading" })}>{leading}</span>}
       <span {...itemBem({ element: "content" })}>
         {overline && <span {...itemBem({ element: "overline" })}>{overline}</span>}
-        <span {...itemBem({ element: "headline" })}>{children}</span>
+        <WillEmphasize {...itemBem({ element: "headline" })}>{children}</WillEmphasize>
         {supporting && <span {...itemBem({ element: "supporting" })}>{supporting}</span>}
       </span>
       {trailing && (

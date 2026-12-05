@@ -170,6 +170,11 @@
   }
 
   &__link {
+    --unselected-font: var(--md-sys-typescale-label-medium);
+    --unselected-font-letter-spacing: var(--md-sys-typescale-label-medium-letter-spacing);
+    --selected-font: var(--md-sys-typescale-emphasized-label-medium);
+    --selected-font-letter-spacing: var(--md-sys-typescale-emphasized-label-medium-letter-spacing);
+
     display: flex;
     align-items: center;
     justify-content: center;
@@ -178,8 +183,8 @@
     padding: 4px 2px;
     border-radius: var(--md-sys-shape-medium);
     color: var(--md-sys-color-on-surface-variant);
-    font: var(--md-sys-typescale-label-medium);
-    letter-spacing: var(--md-sys-typescale-label-medium-letter-spacing);
+    font: var(--unselected-font);
+    letter-spacing: var(--unselected-font-letter-spacing);
     text-align: center;
     text-decoration: none;
     overflow-wrap: anywhere;
@@ -194,6 +199,8 @@
       --navigation-rail-selection: 1;
 
       color: var(--md-sys-color-secondary);
+      font: var(--selected-font);
+      letter-spacing: var(--selected-font-letter-spacing);
       transition:
         color var(--md-sys-motion-spring-fast-effects-duration)
           var(--md-sys-motion-spring-fast-effects),

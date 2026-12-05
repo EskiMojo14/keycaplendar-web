@@ -6,6 +6,11 @@ destinations so the same set works in both layouts. Labels are always visible;
 keep them short and meaningful. This is page navigation, not a tab list or
 application-command menu.
 
+Current destination labels use emphasized label-medium typography and
+`WillEmphasize` to reserve both label widths and own smooth weight transitions,
+which are disabled for reduced motion. See
+[Selection typography](selection-typography.md).
+
 ## Layout and links
 
 ```tsx

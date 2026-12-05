@@ -4,6 +4,7 @@ import { useCalendarCell } from "react-aria/useCalendar";
 import type { CalendarState } from "react-stately/useCalendarState";
 
 import { PickerButton } from "#/shared/components/date-time-pickers/picker-button";
+import { WillEmphasize } from "#/shared/components/will-emphasize";
 
 interface CalendarDayProps {
   date: CalendarDate;
@@ -40,7 +41,7 @@ export function CalendarDay({
         aria-current={today ? "date" : undefined}
         disabled={isDisabled || (skipUnavailable && isUnavailable)}
       >
-        {formattedDate}
+        <WillEmphasize>{formattedDate}</WillEmphasize>
       </PickerButton>
     </td>
   );

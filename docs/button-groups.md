@@ -49,8 +49,9 @@ Round groups retain round outer ends; square groups use the inner corner size.
 Selected connected controls become round on all four corners, including the
 outer corners of the first and last controls in square groups.
 
-Shapes and width redistribution use the fast spatial spring. Color, font, and
-matching letter-spacing transitions remain owned by the existing buttons.
+Shapes and width redistribution use the fast spatial spring. Color transitions
+remain owned by the existing buttons; `WillEmphasize` owns label font-weight and
+letter-spacing transitions and disables them for reduced motion.
 Reduced-motion tokens make spatial changes immediate. Existing squircle styling
 is preserved.
 

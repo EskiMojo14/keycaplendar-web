@@ -18,6 +18,7 @@ import { useRipple } from "#/shared/components/ripple";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field/text-field";
 import type { SingleLineTextFieldProps } from "#/shared/components/text-field/text-field";
+import { WillEmphasize } from "#/shared/components/will-emphasize";
 import { useHapticFeedback } from "#/shared/lib/feedback/haptics";
 import { useSoundEffect } from "#/shared/lib/feedback/sounds";
 import { mergeRefs } from "#/shared/lib/merge-refs";
@@ -134,9 +135,9 @@ function AutocompleteFieldOptionItem({ option, state }: AutocompleteFieldOptionI
       >
         {option.icon && !isSelected ? option.icon : <MdSymbol>check</MdSymbol>}
       </span>
-      <span {...labelProps} className="menu-item__label">
+      <WillEmphasize {...labelProps} className="menu-item__label">
         {option.label}
-      </span>
+      </WillEmphasize>
     </button>
   );
 }

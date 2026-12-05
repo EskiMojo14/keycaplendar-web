@@ -18,6 +18,7 @@ import BEMHelper from "react-bem-helper";
 
 import { Fab, type FabProps } from "#/shared/components/buttons/fab";
 import { useRipple } from "#/shared/components/ripple";
+import { WillEmphasize } from "#/shared/components/will-emphasize";
 import { useHapticFeedback, type TriggerHaptic } from "#/shared/lib/feedback/haptics";
 import { useSoundEffect, type PlaySoundEffect } from "#/shared/lib/feedback/sounds";
 import { isLinkNavigationClick } from "#/shared/lib/links";
@@ -276,7 +277,7 @@ function ExternalLinkNavigationItemBase({
           <span {...navigationBem({ element: "icon" })} aria-hidden="true">
             {icon}
           </span>
-          <span {...navigationBem({ element: "label" })}>{children}</span>
+          <WillEmphasize {...navigationBem({ element: "label" })}>{children}</WillEmphasize>
         </span>
       </a>
     </li>

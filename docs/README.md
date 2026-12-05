@@ -66,6 +66,8 @@ verified project decisions.
   icons, required names, label-hosted ripple, haptics, and fixed sizing.
 - [Checkboxes and radio buttons](selection-controls.md): Native selection
   controls, mixed and error states, form grouping, and MD3 measurements.
+- [Selection typography](selection-typography.md): Emphasized text tokens for
+  selected states and layout-stable labels with `WillEmphasize`.
 - [Text fields](text-fields.md): Outlined MD3 inputs and bounded auto-growing textareas,
   floating/notched labels, supporting/error text, native forms and accessible icon actions.
 - [Search bar](search-bar.md): Search input and adaptive suggestions, native forms and trailing actions.

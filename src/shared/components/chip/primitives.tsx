@@ -3,6 +3,7 @@ import BEMHelper from "react-bem-helper";
 
 import { useRipple } from "#/shared/components/ripple";
 import { MdSymbol } from "#/shared/components/symbol";
+import { WillEmphasize } from "#/shared/components/will-emphasize";
 import { useHapticFeedback, type TriggerHaptic } from "#/shared/lib/feedback/haptics";
 import { useSoundEffect, type PlaySoundEffect } from "#/shared/lib/feedback/sounds";
 
@@ -42,7 +43,7 @@ function ChipContent({ children, icon, avatar, trailingIcon }: ChipContentProps)
           </span>
         )
       )}
-      <span {...chipBem({ element: "label" })}>{children}</span>
+      <WillEmphasize {...chipBem({ element: "label" })}>{children}</WillEmphasize>
       {trailingIcon && (
         <span {...chipBem({ element: "icon", modifiers: "trailing" })} aria-hidden="true">
           {trailingIcon}

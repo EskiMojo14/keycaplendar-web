@@ -1,0 +1,48 @@
+.will-emphasize {
+  display: grid;
+  min-inline-size: 0;
+
+  &__measure,
+  &__text {
+    grid-area: 1 / 1;
+  }
+
+  &__measure {
+    display: grid;
+    min-inline-size: 0;
+    visibility: hidden;
+    pointer-events: none;
+    white-space: inherit;
+
+    &::before,
+    &::after {
+      grid-area: 1 / 1;
+      content: attr(data-label);
+    }
+
+    &::before {
+      font: var(--unselected-font, inherit);
+      letter-spacing: var(--unselected-font-letter-spacing, inherit);
+    }
+
+    &::after {
+      font: var(--selected-font, inherit);
+      letter-spacing: var(--selected-font-letter-spacing, inherit);
+    }
+  }
+
+  &__text {
+    min-inline-size: 0;
+    overflow: inherit;
+    text-overflow: inherit;
+    white-space: inherit;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        font-weight var(--md-sys-motion-spring-fast-effects-duration)
+          var(--md-sys-motion-spring-fast-effects),
+        letter-spacing var(--md-sys-motion-spring-fast-effects-duration)
+          var(--md-sys-motion-spring-fast-effects);
+    }
+  }
+}

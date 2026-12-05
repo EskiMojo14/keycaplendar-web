@@ -12,6 +12,7 @@ import { useFilter } from "react-aria/useFilter";
 import BEMHelper from "react-bem-helper";
 
 import { useRipple } from "#/shared/components/ripple";
+import { WillEmphasize } from "#/shared/components/will-emphasize";
 import { mergeRefs } from "#/shared/lib/merge-refs";
 import { isPopoverOpen as isOpen } from "#/shared/lib/popover";
 
@@ -280,7 +281,7 @@ function MenuItemContent({ children, icon, trailingIcon, trailingText }: MenuIte
       <span {...itemBem({ element: "icon" })} aria-hidden="true">
         {icon}
       </span>
-      <span {...itemBem({ element: "label" })}>{children}</span>
+      <WillEmphasize {...itemBem({ element: "label" })}>{children}</WillEmphasize>
       {(trailingText || trailingIcon) && (
         <span {...itemBem({ element: "trailing" })} aria-hidden="true">
           {trailingText}

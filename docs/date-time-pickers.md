@@ -12,6 +12,13 @@ The date grids use React Aria and React Stately with timezone-independent
 `CalendarDate` values. At the picker boundary they keep the existing ISO
 strings and en-GB input formatting.
 
+Selected calendar days, months, years and range dates use emphasized body-large
+typography; selected AM/PM buttons use emphasized title-medium. All these labels
+use `WillEmphasize`, which reserves both widths and owns smooth typography
+transitions unless reduced motion is requested. Their fixed-size controls and
+grid tracks retain the existing picker layout. See
+[Selection typography](selection-typography.md).
+
 Committing a changed date, complete range or time gives a preference-gated
 `light` haptic, without sound. Calendar navigation, draft edits, clock
 movements, typing, cancellation and unchanged confirmation stay quiet.

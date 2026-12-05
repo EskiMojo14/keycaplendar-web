@@ -65,6 +65,11 @@ Links are not toggle buttons, so they do not accept `selected` or `aria-pressed`
 Use `aria-current="page"` for the current page; internal links receive it from
 the router automatically. It applies the corresponding selected visual styles,
 including emphasized typography and matching letter spacing for text links.
+Text buttons and their link variants reserve plain-text label widths with
+`WillEmphasize` at every size. The regular and selected font variables drive both
+measurement and visible typography. `WillEmphasize` owns weight transitions,
+using the fast effects spring and switching immediately for reduced motion.
+See [Selection typography](selection-typography.md).
 
 `disabled` removes the destination and takes the link out of sequential keyboard
 navigation. `aria-disabled` also removes the destination and blocks activation,

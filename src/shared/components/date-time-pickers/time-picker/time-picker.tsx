@@ -10,6 +10,7 @@ import { Dialog } from "#/shared/components/dialog";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field";
 import { withTooltip } from "#/shared/components/tooltip";
+import { WillEmphasize } from "#/shared/components/will-emphasize";
 import { useNativeFormValue } from "#/shared/hooks/use-native-form-value";
 import { useHapticFeedback } from "#/shared/lib/feedback/haptics";
 import { focusFirstInvalid } from "#/shared/lib/forms";
@@ -375,14 +376,14 @@ function PeriodToggle({ isPm, orientation, spacing, onPeriodChange }: PeriodTogg
         aria-pressed={!isPm}
         onClick={() => onPeriodChange(false)}
       >
-        {copy.am}
+        <WillEmphasize>{copy.am}</WillEmphasize>
       </PickerButton>
       <PickerButton
         {...bem({ element: "period-button", modifiers: [isPm ? "selected" : ""] })}
         aria-pressed={isPm}
         onClick={() => onPeriodChange(true)}
       >
-        {copy.pm}
+        <WillEmphasize>{copy.pm}</WillEmphasize>
       </PickerButton>
     </fieldset>
   );

@@ -97,6 +97,12 @@ activation so that expanded controls are immediately reachable by Tab.
 
 ## Selection
 
+Selected option headlines use emphasized body-large typography, preserving the
+regular headline's size and line height. Headlines use `WillEmphasize` for width
+reservation and smooth typography transitions, disabled for reduced motion.
+Rich headline content remains supported. See
+[Selection typography](selection-typography.md).
+
 For single or multiple selection, provide `selectionMode` on the list and
 control each option with its own `selected` and `onSelectedChange` props:
 

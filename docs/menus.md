@@ -4,6 +4,13 @@
 `Button`, `IconButton`, or another component that forwards native button
 attributes and its ref.
 
+Shared menu-item styling gives selected options, such as autocomplete choices,
+emphasized body-large typography. Plain-text labels reserve both widths with
+`WillEmphasize`, which also owns typography transitions and disables them for
+reduced motion. This
+styling does not add selection semantics to command menu items; each picker owns
+its option state. See [Selection typography](selection-typography.md).
+
 ```tsx
 import { Button } from "#/shared/components/buttons/button";
 import { IconButton } from "#/shared/components/buttons/icon-button";

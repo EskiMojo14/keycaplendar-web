@@ -10,6 +10,7 @@ import type { CircularProgressProps } from "#/shared/components/progress";
 import { useRipple } from "#/shared/components/ripple";
 import { withTooltip } from "#/shared/components/tooltip";
 import type { TooltipProps } from "#/shared/components/tooltip";
+import { WillEmphasize } from "#/shared/components/will-emphasize";
 import { useHapticFeedback } from "#/shared/lib/feedback/haptics";
 import { useSoundEffect } from "#/shared/lib/feedback/sounds";
 
@@ -115,7 +116,7 @@ function ButtonBase({
           {icon}
         </span>
       )}
-      <span {...buttonBem({ element: "label" })}>{children}</span>
+      <WillEmphasize {...buttonBem({ element: "label" })}>{children}</WillEmphasize>
       {loading && (
         <CircularProgress
           {...buttonBem({ element: "progress" })}
@@ -200,7 +201,7 @@ function ExternalLinkButtonBase({
           {icon}
         </span>
       )}
-      <span {...buttonBem({ element: "label" })}>{children}</span>
+      <WillEmphasize {...buttonBem({ element: "label" })}>{children}</WillEmphasize>
       {loading && (
         <CircularProgress
           {...buttonBem({ element: "progress" })}

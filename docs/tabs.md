@@ -40,6 +40,11 @@ control. Disabled,
 cancelled click handlers do not change selection. Consumer key handlers can
 cancel the list's keyboard behavior.
 
+Selected tab labels use emphasized title-small typography. The tab component
+uses `WillEmphasize` to reserve both label widths so changing weight does not
+move adjacent tabs. See [Selection typography](selection-typography.md) when
+applying the pattern to other components.
+
 `TabList orientation="vertical"` uses Up/Down instead of Left/Right. Its
 placement beside panels is the consumer's layout responsibility. Local tabs
 use React Aria's `FocusScope` to traverse the rendered tabs. Focus movement

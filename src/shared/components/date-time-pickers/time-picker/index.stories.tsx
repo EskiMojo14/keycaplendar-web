@@ -73,6 +73,14 @@ export const VerticalDial = Dial.extend({
 
 export const TwelveHourDial = Dial.extend({
   args: { hourCycle: "h12" },
+  play: async ({ canvas, userEvent }) => {
+    const am = canvas.getByRole("button", { name: "am" });
+    const pm = canvas.getByRole("button", { name: "pm" });
+    await expect(pm).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(am);
+    await expect(am).toHaveAttribute("aria-pressed", "true");
+    await expect(pm).toHaveAttribute("aria-pressed", "false");
+  },
 });
 
 export const MinuteDial = Dial.extend({
