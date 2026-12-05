@@ -483,8 +483,13 @@ export function RootLayout({ children }: { children: ReactNode }) {
       ) {
         return { appBar: undefined, fabProps: undefined, initialAccount: accountFromServer };
       }
+      const mergedAppBar = matches.reduce<RouteAppBarData | undefined>((previous, match) => {
+        const next = match.staticData.appBar;
+        if (!next) return previous;
+        return { ...previous, ...next };
+      }, undefined);
       return {
-        appBar: matches.findLast((match) => match.staticData.appBar)?.staticData.appBar,
+        appBar: mergedAppBar,
         fabProps: matches.findLast((match) => match.staticData.fabProps !== undefined)?.staticData
           .fabProps,
         initialAccount: accountFromServer,
