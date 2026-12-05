@@ -1,0 +1,21 @@
+.admin-user-item {
+  min-inline-size: min(400px, 100%);
+
+  & > .list-expandable__details > .list-expandable__content > .list > .list-item,
+  & > .list-expandable__content > .list > .list-item {
+    padding-inline-start: 16px;
+  }
+
+  &__designer {
+    min-inline-size: 0;
+    padding-block: 16px;
+    padding-inline: 16px;
+    border-radius: var(--md-sys-shape-extra-small) var(--md-sys-shape-extra-small)
+      var(--md-sys-shape-large) var(--md-sys-shape-large);
+    background-color: var(--md-sys-color-surface-container-high);
+
+    > .autocomplete-field {
+      inline-size: 100%;
+    }
+  }
+}
