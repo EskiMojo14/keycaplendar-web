@@ -69,6 +69,22 @@ const meta = preview.meta({
 
 export const User = meta.story({});
 
+export const EmailOnly = meta.story({
+  args: {
+    user: {
+      ...account,
+      name: null,
+    },
+  },
+  play: async ({ canvas, userEvent }) => {
+    const email = "alex@example.com";
+    await expect(canvas.getAllByText(email)).toHaveLength(1);
+    await expect(canvas.queryByText("No email")).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByText(email));
+    await expect(canvas.getByText("Account created")).toBeVisible();
+  },
+});
+
 export const Editing = meta.story({
   play: async ({ canvas, userEvent, args }) => {
     await expect(canvas.queryByText(/Last sign-in:/)).not.toBeInTheDocument();
