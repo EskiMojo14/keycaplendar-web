@@ -20,6 +20,7 @@ import { Route as SignedInAdminIndexRouteImport } from './routes/_signed-in/admi
 import { Route as SignedInMySetsTabRouteImport } from './routes/_signed-in/my-sets/$tab'
 import { Route as cssExtendedColorsV1Char123hexChar125DotcssRouteImport } from './routes/(css)/extended-colors/v1/{$hex}[.]css'
 import { Route as cssPalettesV1Char123hexChar125DotcssRouteImport } from './routes/(css)/palettes/v1/{$hex}[.]css'
+import { Route as SignedInAdminUsersIndexRouteImport } from './routes/_signed-in/admin/users/index'
 
 const SignedInRouteRoute = SignedInRouteRouteImport.update({
   id: '/_signed-in',
@@ -78,6 +79,11 @@ const cssPalettesV1Char123hexChar125DotcssRoute =
     path: '/palettes/v1/{$hex}.css',
     getParentRoute: () => rootRouteImport,
   } as any)
+const SignedInAdminUsersIndexRoute = SignedInAdminUsersIndexRouteImport.update({
+  id: '/users/',
+  path: '/users/',
+  getParentRoute: () => SignedInAdminRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof SignedInRouteRouteWithChildren
@@ -91,6 +97,7 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof SignedInAdminIndexRoute
   '/extended-colors/v1/{$hex}.css': typeof cssExtendedColorsV1Char123hexChar125DotcssRoute
   '/palettes/v1/{$hex}.css': typeof cssPalettesV1Char123hexChar125DotcssRoute
+  '/admin/users/': typeof SignedInAdminUsersIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof SignedInRouteRouteWithChildren
@@ -103,6 +110,7 @@ export interface FileRoutesByTo {
   '/admin': typeof SignedInAdminIndexRoute
   '/extended-colors/v1/{$hex}.css': typeof cssExtendedColorsV1Char123hexChar125DotcssRoute
   '/palettes/v1/{$hex}.css': typeof cssPalettesV1Char123hexChar125DotcssRoute
+  '/admin/users': typeof SignedInAdminUsersIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -117,6 +125,7 @@ export interface FileRoutesById {
   '/_signed-in/admin/': typeof SignedInAdminIndexRoute
   '/(css)/extended-colors/v1/{$hex}.css': typeof cssExtendedColorsV1Char123hexChar125DotcssRoute
   '/(css)/palettes/v1/{$hex}.css': typeof cssPalettesV1Char123hexChar125DotcssRoute
+  '/_signed-in/admin/users/': typeof SignedInAdminUsersIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -132,6 +141,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/extended-colors/v1/{$hex}.css'
     | '/palettes/v1/{$hex}.css'
+    | '/admin/users/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -144,6 +154,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/extended-colors/v1/{$hex}.css'
     | '/palettes/v1/{$hex}.css'
+    | '/admin/users'
   id:
     | '__root__'
     | '/_signed-in'
@@ -157,6 +168,7 @@ export interface FileRouteTypes {
     | '/_signed-in/admin/'
     | '/(css)/extended-colors/v1/{$hex}.css'
     | '/(css)/palettes/v1/{$hex}.css'
+    | '/_signed-in/admin/users/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -249,15 +261,24 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof cssPalettesV1Char123hexChar125DotcssRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_signed-in/admin/users/': {
+      id: '/_signed-in/admin/users/'
+      path: '/users'
+      fullPath: '/admin/users/'
+      preLoaderRoute: typeof SignedInAdminUsersIndexRouteImport
+      parentRoute: typeof SignedInAdminRouteRoute
+    }
   }
 }
 
 interface SignedInAdminRouteRouteChildren {
   SignedInAdminIndexRoute: typeof SignedInAdminIndexRoute
+  SignedInAdminUsersIndexRoute: typeof SignedInAdminUsersIndexRoute
 }
 
 const SignedInAdminRouteRouteChildren: SignedInAdminRouteRouteChildren = {
   SignedInAdminIndexRoute: SignedInAdminIndexRoute,
+  SignedInAdminUsersIndexRoute: SignedInAdminUsersIndexRoute,
 }
 
 const SignedInAdminRouteRouteWithChildren =

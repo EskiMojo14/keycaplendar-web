@@ -1,8 +1,6 @@
 export const title = "Admin";
 
-export const metadata = {
-  title: "Admin",
-  description: "Manage Keycaplendar.",
+export const tabs = {
+  label: "Admin sections",
+  users: "Users",
 } as const;
-
-export const comingSoon = "Admin tools are coming soon";
