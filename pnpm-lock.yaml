@@ -436,6 +436,9 @@ importers:
       react-docgen:
         specifier: ^8.0.4
         version: 8.0.4(supports-color@7.2.0)
+      seroval:
+        specifier: 1.8.3
+        version: 1.8.3
       storybook:
         specifier: 11.0.1
         version: 11.0.1(@types/react@19.3.3)(prettier@3.10.1)(react@19.3.1)

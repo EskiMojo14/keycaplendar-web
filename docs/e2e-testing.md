@@ -1,8 +1,11 @@
 # End-to-end testing
 
-Playwright Test exercises the application through a real browser and the
-development server. It complements the Vitest browser project, which focuses on
+Playwright Test exercises the production build through a real browser and the
+preview server. It complements the Vitest browser project, which focuses on
 individual UI and component behavior.
+Exercise application behaviour through the UI rather than calling server
+functions directly. Use an integration test for behaviour that cannot be
+exercised through the UI.
 
 ## Setup and run
 
@@ -42,7 +45,8 @@ before operations that may partially create it; never register deletion of
 pre-existing data. Order dependent cleanup so child records are removed before
 their parents. Cleanup errors fail the test.
 
-The Playwright configuration starts the app on `127.0.0.1:3001`, configured
+The E2E command builds the app with local Supabase settings, then the Playwright
+configuration starts the preview on `127.0.0.1:3001`, configured
 with the local Supabase URL, publishable key, and service role key as
 `SUPABASE_SECRET_KEY`, so it does not depend on `.env.local`. Stop any existing app on that
 port first: the suite never reuses a server that could point at a hosted
@@ -71,6 +75,30 @@ test("handles a service failure", async ({ network, page }) => {
   );
   await page.goto("/");
 });
+```
+
+### Server-function requests
+
+Use `mockServerFn` from `e2e/fixtures/msw` with a typed entry from the generated
+`e2e/fixtures/server-fns.gen.ts` registry. Playwright does not compile server
+functions, so importing a server function directly does not provide its client
+URL. The callback receives the decoded input and can return a result or throw;
+these handlers intercept browser requests, not server-side calls. Multipart
+requests need a custom handler.
+
+The production build discovers exported server functions from TanStack's
+provider output. `vp run test:e2e` builds before Playwright; when running
+Playwright directly, run `vpx ./e2e/build.ts` first. Regenerate after changing
+server functions or upgrading TanStack Start. This integration relies on
+compiler output rather than a public TanStack manifest API.
+
+```ts
+import { mockServerFn } from "#e2e/fixtures/msw";
+import { serverFns } from "#e2e/fixtures/server-fns.gen";
+
+network.use(
+  mockServerFn(serverFns["src/shared/lib/preferences.ts"].getThemePreference, () => "dark"),
+);
 ```
 
 Authenticated tests create a unique local Auth user, establish a session with
@@ -162,6 +190,8 @@ and visible main content. Calendar accepts both `/` and `/calendar`.
 is a heading locator: use `toHaveText` so Playwright waits for visible title
 updates rather than comparing a locator or a stale text snapshot.
 Component models live beside the components in `*.e2e.model.ts` files.
+`PreferencesDialog` exposes its preference controls and opens the dialog after
+hydration; use it for preference scenarios rather than repeating locators.
 
 `Snackbar` scopes `getMessage(text)` to the visible notification surface, excluding
 the separate live announcement. Use `dismissButton` for keyboard or pointer
@@ -171,3 +201,5 @@ Register multiple models in one `createTest` map when a scenario spans pages or 
 each fixture is constructed with the same test-scoped Playwright page.
 
 On failure, Playwright retains a trace under `test-results/` for debugging.
+The shared `expect` also provides `await expect(context).toHaveCookie(name,
+value)` and `.not.toHaveCookie(name)`; both retry until the assertion passes.

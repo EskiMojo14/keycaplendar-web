@@ -39,7 +39,11 @@ test("the system contrast preference follows the browser's contrast setting", as
   await expect(page.locator("html")).toHaveAttribute("data-contrast", "system");
   const primary = () =>
     page.evaluate(() => getComputedStyle(document.body).getPropertyValue("--md-sys-color-primary"));
-  expect(await primary()).toBe("light-dark(rgb(0 51 45), rgb(175 255 242))");
+  expect(await primary()).toMatch(
+    /^(?:light-dark\(rgb\(0 51 45\), rgb\(175 255 242\)\)|light-dark\(#00332d,#affff2\))$/,
+  );
   await page.emulateMedia({ contrast: "no-preference" });
-  expect(await primary()).toBe("light-dark(rgb(0 106 96), rgb(130 213 200))");
+  expect(await primary()).toMatch(
+    /^(?:light-dark\(rgb\(0 106 96\), rgb\(130 213 200\)\)|light-dark\(#006a60,#82d5c8\))$/,
+  );
 });

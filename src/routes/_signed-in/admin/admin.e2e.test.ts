@@ -1,7 +1,5 @@
 import { randomUUID } from "node:crypto";
 
-import type { Page } from "@playwright/test";
-
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
 import {
@@ -12,6 +10,7 @@ import {
   expect,
   supabaseFixtures,
 } from "#e2e/fixtures";
+import { signInWithLocalOAuth } from "#e2e/fixtures/local-sign-in";
 
 const test = createTest({ navigationBar: NavigationBar, appBar: AppBar });
 const authenticatedTest = test.extend(authenticationFixtures);
@@ -19,22 +18,6 @@ const adminTest = authenticatedTest
   .extend(databaseFixtures)
   .extend(adminFixtures)
   .extend(supabaseFixtures);
-
-interface Credentials {
-  email: string;
-  password: string;
-}
-
-async function signInAs(page: Page, credentials: Credentials) {
-  await page.evaluate(async (nextCredentials) => {
-    const moduleUrl = "/src/shared/lib/supabase.ts";
-    // oxlint-disable-next-line typescript/consistent-type-imports
-    const { createClient: createBrowserClient }: typeof import("#/shared/lib/supabase") =
-      await import(/* @vite-ignore */ moduleUrl);
-    const { error } = await createBrowserClient().auth.signInWithPassword(nextCredentials);
-    if (error) throw error;
-  }, credentials);
-}
 
 test("signed-out visitors cannot open Admin", async ({ page, navigationBar }) => {
   await page.goto("/admin/users");
@@ -96,11 +79,11 @@ adminTest(
 
     await page.goto("/admin");
     await expect(navigationBar.getLink("Admin")).toBeVisible();
-    await signInAs(page, credentials);
+    await signInWithLocalOAuth(page, credentials.email);
     await expect(page).toHaveURL("/");
     await expect(navigationBar.getLink("Admin")).toBeHidden();
 
-    await signInAs(page, testUser);
+    await signInWithLocalOAuth(page, testUser.email);
     await expect(navigationBar.getLink("Admin")).toBeVisible();
     await navigationBar.getLink("Admin").click();
     await expect(page).toHaveURL("/admin/users");

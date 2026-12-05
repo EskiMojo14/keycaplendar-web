@@ -6,30 +6,18 @@ import {
 } from "@tanstack/react-router";
 import { useState } from "react";
 import { Provider } from "react-redux";
-import { describe, expect, it, vi, afterEach } from "vite-plus/test";
+import { network } from "virtual:msw";
+import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 
 import { SnackbarHost } from "#/shared/components/snackbar";
 import type { ThemePreference } from "#/shared/constants/preferences";
-import {
-  setThemePreference,
-  type setContrastPreference,
-  type setDensityPreference,
-  type setSeedColorPreference,
-} from "#/shared/lib/preferences";
+import { setThemePreference } from "#/shared/lib/preferences";
 import { makeStore } from "#/shared/store";
+import { mockServerFn } from "#test/browser/msw";
 
 import { ThemeContext, useTheme } from "./context";
 import { ThemeProvider } from "./provider";
-
-vi.mock("#/shared/lib/preferences", () => ({
-  setThemePreference: vi.fn<typeof setThemePreference>(),
-  setContrastPreference: vi.fn<typeof setContrastPreference>(),
-  setDensityPreference: vi.fn<typeof setDensityPreference>(),
-  setSeedColorPreference: vi.fn<typeof setSeedColorPreference>(),
-}));
-
-afterEach(() => vi.resetAllMocks());
 
 function ThemeControls() {
   const { theme, setTheme } = useTheme();
@@ -58,11 +46,17 @@ function InjectedPreferences() {
 
 describe("preference injection", () => {
   it("shares updates without a router or persistence", async () => {
+    let saves = 0;
+    network.use(
+      mockServerFn(setThemePreference, () => {
+        saves += 1;
+      }),
+    );
     await page.render(<InjectedPreferences />);
     await page.getByRole("button", { name: "Use dark theme" }).click();
     await expect.element(page.getByText("Selected theme: dark")).toBeVisible();
     await expect.element(page.getByText("Preview theme: dark")).toBeVisible();
-    expect(setThemePreference).not.toHaveBeenCalled();
+    expect(saves).toBe(0);
   });
 });
 
@@ -92,14 +86,21 @@ describe("persisted preferences", () => {
   it("saves optimistically and keeps the refreshed server preference", async () => {
     let savedTheme: ThemePreference = "light";
     const saved = Promise.withResolvers<void>();
-    vi.mocked(setThemePreference).mockImplementation(async ({ data }) => {
-      await saved.promise;
-      savedTheme = data;
-    });
+    onTestFinished(() => saved.resolve());
+    const requests: Array<ThemePreference> = [];
+    network.use(
+      mockServerFn(setThemePreference, async (theme) => {
+        requests.push(theme);
+        await saved.promise;
+        savedTheme = theme;
+      }),
+    );
     await renderPersistedPreferences(() => savedTheme);
     await page.getByRole("button", { name: "Use dark theme" }).click();
     await expect.element(page.getByText("Selected theme: dark")).toBeVisible();
     await expect.element(page.getByText("Preview theme: dark")).toBeVisible();
+    await expect.poll(() => requests).toEqual(["dark"]);
+    await expect.element(page.getByText("Saved theme: light")).toBeVisible();
     saved.resolve();
     await expect.element(page.getByText("Saved theme: dark")).toBeVisible();
     await expect.element(page.getByText("Selected theme: dark")).toBeVisible();
@@ -107,12 +108,21 @@ describe("persisted preferences", () => {
 
   it("restores the server value and announces a failed save", async () => {
     const saved = Promise.withResolvers<void>();
-    vi.mocked(setThemePreference).mockImplementation(() => saved.promise);
+    onTestFinished(() => saved.resolve());
+    let saves = 0;
+    network.use(
+      mockServerFn(setThemePreference, async () => {
+        saves += 1;
+        await saved.promise;
+        throw new Error("Save unavailable");
+      }),
+    );
     using diagnostic = vi.spyOn(console, "error").mockImplementation(() => {});
     await renderPersistedPreferences(() => "light");
     await page.getByRole("button", { name: "Use dark theme" }).click();
     await expect.element(page.getByText("Selected theme: dark")).toBeVisible();
-    saved.reject(new Error("Save unavailable"));
+    await expect.poll(() => saves).toBe(1);
+    saved.resolve();
     await expect.element(page.getByText("Selected theme: light")).toBeVisible();
     await expect.element(page.getByText("Couldn't save theme preference.")).toBeVisible();
     expect(diagnostic).toHaveBeenCalledWith("Unable to update theme preference", expect.any(Error));

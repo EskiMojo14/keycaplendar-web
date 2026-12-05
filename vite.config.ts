@@ -15,6 +15,7 @@ import { defineConfig, lazyPlugins } from "vite-plus";
 import { playwright } from "vite-plus/test/browser-playwright";
 
 import { cssConfig } from "./config/css.config.ts";
+import serverFnRegistry from "./vite/server-fn-registry.ts";
 import materialSymbols from "./vite/symbols.ts";
 
 const dirname =
@@ -183,6 +184,7 @@ const config = defineConfig({
         routeFileIgnorePattern: "\\.(e2e|browser|node)\\.(test|model|spec)\\.[jt]sx?$",
       },
     }),
+    serverFnRegistry(new URL("./e2e/fixtures/server-fns.gen.ts", import.meta.url)),
     svgr(),
     viteReact(),
   ]),

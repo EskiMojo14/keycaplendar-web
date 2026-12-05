@@ -28,6 +28,12 @@ the providers themselves.
 Import the runner from `vite-plus/test` and locators and user events from
 `vite-plus/test/browser`. Preserve real browser interaction assertions.
 
+For server-function requests, use `mockServerFn` from `test/browser/msw`
+with MSW's `network.use`. It decodes the request and serializes responses in
+TanStack Start's format; the callback receives the typed input and may throw to
+simulate a failed request. These handlers do not intercept server-side calls.
+Use the [E2E helper](e2e-testing.md#server-function-requests) for Playwright.
+
 ## Spies and assertions
 
 Declare every Vitest spy with an explicit resource-management `using`

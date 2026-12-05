@@ -12,6 +12,7 @@ The following project code is adapted from EskiMojo14/eskimojo:
 - `src/shared/components/tabs/` — [source at revision `20f7ad2d1bebd7495eb4025840b34aaf70a2272d`](https://github.com/EskiMojo14/eskimojo/tree/20f7ad2d1bebd7495eb4025840b34aaf70a2272d/src/shared/components/tabs)
 - `src/shared/components/tooltip/` — [source at revision `20f7ad2d1bebd7495eb4025840b34aaf70a2272d`](https://github.com/EskiMojo14/eskimojo/tree/20f7ad2d1bebd7495eb4025840b34aaf70a2272d/src/shared/components/tooltip)
 - `vite/symbols.ts` — [source](https://github.com/EskiMojo14/eskimojo/blob/main/vite/symbols.ts)
+- `vite/server-fn-registry.ts` — [source](https://github.com/EskiMojo14/eskimojo/blob/main/vite/server-fn-registry.ts)
 
 ### MIT License
 
