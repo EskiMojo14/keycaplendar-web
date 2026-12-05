@@ -3,8 +3,8 @@ import { page, userEvent } from "vite-plus/test/browser";
 
 import { List } from "#/shared/components/list";
 
-import { AdminUserItem } from "./-user-item";
-import type { AdminUser, AdminUserDraft } from "./-user-item";
+import { AdminUserItem } from "./index";
+import type { AdminUser, AdminUserDraft } from "./index";
 
 const account: AdminUser = {
   id: "alex",
