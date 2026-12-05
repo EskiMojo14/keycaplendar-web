@@ -344,7 +344,7 @@ function AccountAction({ account }: { account: Account | null }) {
   async function returnHome() {
     try {
       queryClient.removeQueries({ queryKey: getCurrentAccount().queryKey });
-      queryClient.removeQueries({ queryKey: ["preferences"] });
+      queryClient.removeQueries({ queryKey: getPreferences().queryKey });
       await router.navigate({ to: "/{-$tab}", params: { tab: undefined } });
       await router.invalidate();
     } catch (navigationError) {
@@ -515,7 +515,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
       // Removing a query also cancels its in-flight read before another identity can use it.
       queryClient.removeQueries({ queryKey: getCurrentAccount().queryKey });
       if (sessionChanged || event === "SIGNED_OUT") {
-        queryClient.removeQueries({ queryKey: ["preferences"] });
+        queryClient.removeQueries({ queryKey: getPreferences().queryKey });
       }
       window.clearTimeout(refreshTimer);
       async function refreshAccount() {

@@ -119,9 +119,10 @@ export const getPreferencesFn = createPreferenceServerFn({ method: "GET" }).hand
   },
 );
 
-export const getPreferences = (userId: string | null) =>
+export const getPreferences = (userId?: string | null) =>
   queryOptions({
-    queryKey: ["preferences", userId],
+    // Omit the identity to match every preferences query; null identifies a guest.
+    queryKey: userId === undefined ? ["preferences"] : ["preferences", userId],
     queryFn: ({ signal }) => getPreferencesFn({ signal }),
   });
 
@@ -165,8 +166,8 @@ function preferenceMutation<Value>(save: (options: { data: Value }) => Promise<v
   return mutationOptions({
     mutationFn: (value: Value) => save({ data: value }),
     onSuccess: async (_result, _value, _onMutateResult, { client }) => {
-      await client.cancelQueries({ queryKey: ["preferences"] });
-      await client.invalidateQueries({ queryKey: ["preferences"], refetchType: "none" });
+      await client.cancelQueries({ queryKey: getPreferences().queryKey });
+      await client.invalidateQueries({ queryKey: getPreferences().queryKey, refetchType: "none" });
     },
   });
 }
