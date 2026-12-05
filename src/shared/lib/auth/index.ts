@@ -1,3 +1,4 @@
+import { mutationOptions, queryOptions } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 
 import { withSupabaseAdmin } from "#/shared/lib/supabase";
@@ -5,7 +6,7 @@ import { withSupabaseAdmin } from "#/shared/lib/supabase";
 import { getAccount } from "./account";
 import { requireCurrentUser, withCurrentUser } from "./current-user";
 
-export const getCurrentAccount = createServerFn({ method: "GET" })
+export const getCurrentAccountFn = createServerFn({ method: "GET" })
   .middleware([withCurrentUser])
   .handler(async ({ context }) => {
     const claims = context.currentUser;
@@ -26,9 +27,16 @@ export const getCurrentAccount = createServerFn({ method: "GET" })
     return { ...account, metadata, roles };
   });
 
+export const getCurrentAccount = () =>
+  queryOptions({
+    queryKey: ["currentAccount"],
+    queryFn: ({ signal }) => getCurrentAccountFn({ signal }),
+    staleTime: 60 * 1000, // 60 seconds
+  });
+
 export type AccountDeletionResult = { status: "deleted" } | { status: "last-admin" };
 
-export const deleteCurrentAccount = createServerFn({ method: "POST" })
+export const deleteCurrentAccountFn = createServerFn({ method: "POST" })
   .middleware([requireCurrentUser, withSupabaseAdmin])
   .handler(async ({ context }): Promise<AccountDeletionResult> => {
     const userId = context.currentUser.sub;
@@ -46,4 +54,14 @@ export const deleteCurrentAccount = createServerFn({ method: "POST" })
     const { error: deleteError } = await context.supabaseAdmin.auth.admin.deleteUser(userId);
     if (deleteError) throw deleteError;
     return { status: "deleted" };
+  });
+
+export const deleteCurrentAccount = () =>
+  mutationOptions({
+    mutationFn: deleteCurrentAccountFn,
+    onSuccess: (result, _variables, _onMutateResult, { client }) => {
+      if (result.status === "deleted") {
+        client.removeQueries({ queryKey: getCurrentAccount().queryKey });
+      }
+    },
   });

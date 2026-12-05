@@ -107,7 +107,6 @@ const config = defineConfig({
           ],
           ...eslintPluginRouter.configs.recommended.rules,
           ...eslintPluginQuery.configs.recommended.rules,
-          "@tanstack/query/exhaustive-deps": "off",
           "@tanstack/query/prefer-query-options": "error",
           "no-restricted-imports": [
             "error",

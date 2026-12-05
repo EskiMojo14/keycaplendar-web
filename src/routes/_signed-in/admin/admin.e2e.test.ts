@@ -11,6 +11,7 @@ import {
   supabaseFixtures,
 } from "#e2e/fixtures";
 import { signInWithLocalOAuth } from "#e2e/fixtures/local-sign-in";
+import { serverFns } from "#e2e/fixtures/server-fns.gen";
 
 const test = createTest({ navigationBar: NavigationBar, appBar: AppBar });
 const authenticatedTest = test.extend(authenticationFixtures);
@@ -18,6 +19,27 @@ const adminTest = authenticatedTest
   .extend(databaseFixtures)
   .extend(adminFixtures)
   .extend(supabaseFixtures);
+
+adminTest("protected navigation reuses the cached account", async ({ page, navigationBar }) => {
+  let accountReads = 0;
+  await page.route(serverFns["src/shared/lib/auth/index.ts"].getCurrentAccountFn.url, (route) => {
+    accountReads++;
+    return route.continue();
+  });
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  const initialReads = accountReads;
+
+  await navigationBar.getLink("My Sets").click();
+  await expect(page).toHaveURL("/my-sets/favorites");
+  await navigationBar.getLink("Admin").click();
+  await expect(page).toHaveURL("/admin/users");
+  await page.getByRole("button", { name: "Designer", exact: true }).click();
+  await expect(page).toHaveURL(/filter=/);
+  await page.waitForLoadState("networkidle");
+
+  expect(accountReads).toBe(initialReads);
+});
 
 test("signed-out visitors cannot open Admin", async ({ page, navigationBar }) => {
   await page.goto("/admin/users");
@@ -62,16 +84,21 @@ adminTest(
 
     await page.goto("/admin");
     await expect(navigationBar.getLink("Admin")).toBeVisible();
+    const otherPage = await page.context().newPage();
+    await otherPage.goto("/admin");
+    await otherPage.waitForLoadState("networkidle");
     await signInWithLocalOAuth(page, credentials.email);
     await expect(page).toHaveURL("/");
     await expect(navigationBar.getLink("Admin")).toBeHidden();
+    await expect(otherPage).toHaveURL("/");
+    const otherNavigation = new NavigationBar(otherPage);
+    await expect(otherNavigation.getLink("Admin")).toBeHidden();
 
     await signInWithLocalOAuth(page, testUser.email);
     await expect(navigationBar.getLink("Admin")).toBeVisible();
     await navigationBar.getLink("Admin").click();
     await expect(page).toHaveURL("/admin/users");
 
-    const otherPage = await page.context().newPage();
     await otherPage.goto("/admin");
     await otherPage.waitForLoadState("networkidle");
     await page.waitForLoadState("networkidle");

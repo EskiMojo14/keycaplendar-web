@@ -200,6 +200,13 @@ authenticatedTest(
     await expect(page).toHaveURL("/");
     await expect(navigationBar.getLink("My Sets")).toBeHidden();
     await expect(appBar.accountLink).toBeVisible();
+    await navigationBar.getLink("Statistics").click();
+    await expect(page).toHaveURL("/statistics/summary");
+    await expect(appBar.accountLink).toBeVisible();
+    await page.goBack();
+    await expect(page).toHaveURL("/");
+    await page.goBack();
+    await expect(page).toHaveURL((url) => signInPage.matchesUrl(url));
     const guardPage = await page.context().newPage();
     await guardPage.goto(mySetsPage.url);
     await expect(guardPage).toHaveURL((url) => signInPage.matchesUrl(url));
