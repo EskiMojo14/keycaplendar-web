@@ -160,6 +160,75 @@ export const SelectionControls = meta.story({
   },
 });
 
+export const DisabledSelectionControls = meta.story({
+  parameters: { layout: "padded", controls: { include: ["variant"] } },
+  render: function DisabledSelectionControlsStory({ variant }) {
+    const id = useId();
+    const wifi = `${id}-wifi`;
+    const bluetooth = `${id}-bluetooth`;
+    const notifications = `${id}-notifications`;
+    const delivery = `${id}-delivery`;
+
+    return (
+      <div style={{ maxInlineSize: 400, marginInline: "auto" }}>
+        <List variant={variant} aria-label="Settings">
+          <ListItem trailing={<Switch id={wifi} aria-labelledby={`${wifi}-label`} />}>
+            <ListItemLabel id={`${wifi}-label`} htmlFor={wifi}>
+              Wi-Fi
+            </ListItemLabel>
+          </ListItem>
+          <ListItem
+            leading={<IconButton aria-label="Bluetooth details" icon={<MdSymbol>info</MdSymbol>} />}
+            trailing={<Switch id={bluetooth} aria-labelledby={`${bluetooth}-label`} disabled />}
+          >
+            <ListItemLabel id={`${bluetooth}-label`} htmlFor={bluetooth}>
+              Bluetooth
+            </ListItemLabel>
+          </ListItem>
+          <ListItem
+            trailing={
+              <Checkbox id={notifications} aria-labelledby={`${notifications}-label`} disabled />
+            }
+          >
+            <ListItemLabel id={`${notifications}-label`} htmlFor={notifications}>
+              Email notifications
+            </ListItemLabel>
+          </ListItem>
+        </List>
+        <fieldset disabled style={{ border: 0, padding: 0, margin: "16px 0 0", minInlineSize: 0 }}>
+          <legend style={{ font: "var(--md-sys-typescale-title-small)" }}>
+            Delivery speed after checkout
+          </legend>
+          <List variant={variant} aria-label="Delivery options">
+            <ListItem
+              leading={
+                <RadioButton
+                  id={delivery}
+                  name={`${id}-delivery-speed`}
+                  value="express"
+                  aria-labelledby={`${delivery}-label`}
+                />
+              }
+            >
+              <ListItemLabel id={`${delivery}-label`} htmlFor={delivery}>
+                Express delivery
+              </ListItemLabel>
+            </ListItem>
+          </List>
+        </fieldset>
+      </div>
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByText("Wi-Fi"));
+    await expect(canvas.getByRole("switch", { name: "Wi-Fi" })).toBeChecked();
+    await expect(canvas.getByRole("switch", { name: "Bluetooth" })).toBeDisabled();
+    await expect(canvas.getByRole("checkbox", { name: "Email notifications" })).toBeDisabled();
+    await expect(canvas.getByRole("radio", { name: "Express delivery" })).toBeDisabled();
+    await expect(canvas.getByRole("button", { name: "Bluetooth details" })).toBeEnabled();
+  },
+});
+
 const tracks = [
   { title: "Morning Light", artist: "The Wayfinders", album: "Open Skies", icon: "landscape" },
   { title: "After Hours", artist: "City Signals", album: "Night Drive", icon: "nightlight" },

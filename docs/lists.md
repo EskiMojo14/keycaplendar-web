@@ -50,7 +50,8 @@ focus target. Other controls in the leading or trailing slots remain independent
 Use this with a single labelable primary control, not alongside a primary row
 action. `aria-labelledby` supplies the name required by `Switch`, `Checkbox`,
 and `RadioButton`. For [checkbox and radio rows](selection-controls.md#in-lists),
-use the leading or trailing slot and the same label pattern.
+use the leading or trailing slot and the same label pattern. A row containing a
+disabled selection control does not show hover or press states for its label.
 
 ## Expansion
 
