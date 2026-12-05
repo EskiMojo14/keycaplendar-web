@@ -116,7 +116,7 @@ describe("persisted preferences", () => {
       }),
     );
     const client = new QueryClient();
-    const options = getPreferences(null);
+    const options = getPreferences("account-id");
     const firstRead = client.query(options).catch((error: unknown) => error);
     await expect.poll(() => reads).toBe(1);
     await client.getMutationCache().build(client, setThemePreference()).execute("dark");
