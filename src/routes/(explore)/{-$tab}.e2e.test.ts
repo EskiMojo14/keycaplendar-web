@@ -21,6 +21,61 @@ test("the explore page opens the Live view", async ({ explorePage, navigationBar
   await calendar.select();
 });
 
+test("filters remain available alongside the explore views", async ({
+  explorePage,
+  appBar,
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await explorePage.goto();
+  const filters = appBar.banner.getByRole("button", { name: "Sort and filter" });
+  await expect(appBar.banner.getByRole("button", { name: "Sort", exact: true })).toHaveCount(0);
+  await filters.click();
+  const sheet = page.getByRole("dialog", { name: "Sort and filter" });
+  await expect(sheet.getByRole("heading", { name: "Sort", exact: true })).toBeVisible();
+  await expect(sheet.getByText("Sorting is coming soon.")).toBeVisible();
+  await expect(sheet.getByRole("heading", { name: "Filters" })).toBeVisible();
+  await expect(sheet.getByText("Filters are coming soon.")).toBeVisible();
+  await explorePage.getTab("live").select();
+  await expect(sheet).toBeVisible();
+  await filters.click();
+  await expect(sheet).toBeHidden();
+  await filters.click();
+  await expect(sheet).toBeVisible();
+  await sheet.getByRole("button", { name: "Close" }).click();
+  await expect(sheet).toBeHidden();
+});
+
+test("the filters sheet closes with Escape on smaller screens", async ({
+  explorePage,
+  appBar,
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await explorePage.goto();
+  const filters = appBar.banner.getByRole("button", { name: "Sort and filter" });
+  await filters.click();
+  const sheet = page.getByRole("dialog", { name: "Sort and filter" });
+  await expect(sheet.getByText("Filters are coming soon.")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+  await expect(filters).toBeFocused();
+});
+
+test("leaving Explore closes the filters sheet", async ({ explorePage, navigationBar, page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await explorePage.goto();
+  await page.getByRole("button", { name: "Sort and filter" }).click();
+  await expect(page.getByRole("dialog", { name: "Sort and filter" })).toBeVisible();
+  await navigationBar.getLink("Search").click();
+  await navigationBar.getLink("Explore").click();
+  await expect(page.getByRole("dialog", { name: "Sort and filter" })).toBeHidden();
+  await expect(page.getByRole("button", { name: "Sort and filter" })).toHaveAttribute(
+    "aria-expanded",
+    "false",
+  );
+});
+
 test("application navigation updates the app bar title", async ({
   explorePage,
   navigationBar,

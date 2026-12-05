@@ -1,7 +1,17 @@
 import type { Tab } from "./-constants";
 
 export const title = "KeycapLendar";
-export const sortLabel = "Sort";
+export const filters = {
+  label: "Sort and filter",
+  sort: {
+    heading: "Sort",
+    placeholder: "Sorting is coming soon.",
+  },
+  filter: {
+    heading: "Filters",
+    placeholder: "Filters are coming soon.",
+  },
+};
 
 export const metadata: Record<Tab, { title: string; description: string }> = {
   calendar: {
