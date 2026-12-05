@@ -87,6 +87,7 @@ export function AdminUserItem({
     editorConfirmation.current = pending;
     const grant = !pending.isEditor;
     const confirmed = await confirm({
+      heroIcon: grant ? <MdSymbol>edit</MdSymbol> : <MdSymbol>edit_off</MdSymbol>,
       title: grant
         ? copy.userItem.editorAccess.grant.title(user.name)
         : copy.userItem.editorAccess.remove.title(user.name),
