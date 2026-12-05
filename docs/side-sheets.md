@@ -22,6 +22,8 @@ The backdrop fallback requires both pointer press and release outside.
 The sheet's body scrolls independently; optional `actions` stay below it.
 Pass `onBack` to display a back button for nested content. The close button
 and native dismissal call `onOpenChange(false)`; actions own their behaviour.
+Set `detached` to inset the modal sheet 16px from the top, bottom and trailing
+edge, with rounded corners. It has no effect on the standard sheet.
 
 Styling follows the supplied MD3 side-sheet specifications, using surface and
 outline-variant for standard sheets and surface-container-low with a scrim for

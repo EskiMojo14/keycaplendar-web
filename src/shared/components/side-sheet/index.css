@@ -9,7 +9,7 @@
   min-block-size: 0;
   margin: 0;
   padding: 0;
-  overflow: hidden;
+  overflow: clip;
   border: 0;
   border-inline-start: 1px solid var(--md-sys-color-outline-variant);
   background: var(--md-sys-color-surface);
@@ -45,6 +45,7 @@
     inset-inline: auto 0;
     inline-size: min(400px, max(0px, 100% - 56px));
     block-size: 100dvh;
+    overflow: hidden;
     border: 0;
     border-start-start-radius: var(--md-sys-shape-large);
     border-end-start-radius: var(--md-sys-shape-large);
@@ -54,6 +55,18 @@
 
     &[open] {
       inline-size: min(400px, max(0px, 100% - 56px));
+    }
+
+    &--detached {
+      inset-block: 16px;
+      inset-inline-end: 16px;
+      inline-size: min(400px, max(0px, 100% - 72px));
+      block-size: max(0px, 100dvh - 32px);
+      border-radius: var(--md-sys-shape-large);
+
+      &[open] {
+        inline-size: min(400px, max(0px, 100% - 72px));
+      }
     }
 
     @media (prefers-reduced-motion: no-preference) {
@@ -150,12 +163,13 @@
 @starting-style {
   .side-sheet[open] {
     flex-basis: 0px;
-    inline-size: 0;
     opacity: 0;
 
-    @media (max-width: 1239px) {
-      inline-size: min(400px, max(0px, 100% - 56px));
+    @media (min-width: 1240px) {
+      inline-size: 0;
+    }
 
+    @media (max-width: 1239px) {
       @media (prefers-reduced-motion: no-preference) {
         translate: 100% 0;
 

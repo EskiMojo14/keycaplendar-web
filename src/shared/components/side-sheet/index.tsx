@@ -48,6 +48,7 @@ export interface SideSheetProps {
   children: ReactNode;
   actions?: ReactNode;
   onBack?: () => void;
+  detached?: boolean;
 }
 
 export function SideSheet({
@@ -57,6 +58,7 @@ export function SideSheet({
   children,
   actions,
   onBack,
+  detached = false,
 }: SideSheetProps) {
   const titleId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -86,7 +88,7 @@ export function SideSheet({
 
   return (
     <dialog
-      {...bem()}
+      {...bem({ modifiers: detached ? "detached" : undefined })}
       ref={dialogRef}
       aria-labelledby={titleId}
       closedby={standard ? "none" : "any"}

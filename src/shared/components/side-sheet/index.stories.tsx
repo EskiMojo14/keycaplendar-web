@@ -11,9 +11,14 @@ import "./stories.css";
 interface SideSheetDemoProps {
   withBack?: boolean;
   longContent?: boolean;
+  detached?: boolean;
 }
 
-function SideSheetDemo({ withBack = false, longContent = false }: SideSheetDemoProps) {
+function SideSheetDemo({
+  withBack = false,
+  longContent = false,
+  detached = false,
+}: SideSheetDemoProps) {
   const [open, setOpen] = useState(false);
   const [page, setPage] = useState("Details");
 
@@ -28,6 +33,7 @@ function SideSheetDemo({ withBack = false, longContent = false }: SideSheetDemoP
         open={open}
         onOpenChange={setOpen}
         title={page}
+        detached={detached}
         onBack={withBack ? () => setPage("Details") : undefined}
         actions={
           <>
@@ -54,10 +60,10 @@ function SideSheetDemo({ withBack = false, longContent = false }: SideSheetDemoP
 const meta = preview.meta({
   title: "Components/Side Sheet",
   component: SideSheetDemo,
-  args: { withBack: false, longContent: false },
+  args: { withBack: false, longContent: false, detached: false },
   parameters: {
     layout: "fullscreen",
-    controls: { include: ["withBack", "longContent"] },
+    controls: { include: ["withBack", "longContent", "detached"] },
   },
 });
 
@@ -74,3 +80,14 @@ export const Responsive = meta.story({
 
 export const WithBack = meta.story({ args: { withBack: true } });
 export const Overflowing = meta.story({ args: { longContent: true } });
+export const Detached = meta.story({
+  args: { detached: true },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Show details" }));
+    await waitFor(() => expect(canvas.getByRole("dialog", { name: "Details" })).toBeVisible());
+    await userEvent.click(canvas.getByRole("button", { name: "Close" }));
+    await waitFor(() =>
+      expect(canvas.queryByRole("dialog", { name: "Details" })).not.toBeInTheDocument(),
+    );
+  },
+});
