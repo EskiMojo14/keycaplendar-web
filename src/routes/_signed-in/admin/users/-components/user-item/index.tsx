@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import BEMHelper from "react-bem-helper";
 
+import * as copy from "#/routes/_signed-in/admin/users/-copy";
 import { Avatar } from "#/shared/components/avatar";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { useConfirm } from "#/shared/components/confirm/context";
@@ -9,8 +10,6 @@ import { MdSymbol } from "#/shared/components/symbol";
 import { AutocompleteField } from "#/shared/components/text-field/autocomplete-field";
 import type { AutocompleteFieldOption } from "#/shared/components/text-field/autocomplete-field";
 import type { ExtendedColor } from "#/shared/constants/colors";
-
-import * as copy from "./-copy";
 
 const userItemBem = BEMHelper("admin-user-item");
 const dateFormatter = new Intl.DateTimeFormat("en-GB", {

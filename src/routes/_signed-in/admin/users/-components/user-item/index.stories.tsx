@@ -6,10 +6,10 @@ import { List } from "#/shared/components/list";
 import type { AutocompleteFieldOption } from "#/shared/components/text-field/autocomplete-field";
 import preview from "#storybook/preview";
 
-import { AdminUserItem } from "./-user-item";
-import type { AdminUser, AdminUserDraft } from "./-user-item";
+import { AdminUserItem } from "./index";
+import type { AdminUser, AdminUserDraft } from "./index";
 
-import "./-user-item.css";
+import "./index.css";
 
 const designers: ReadonlyArray<AutocompleteFieldOption> = [
   { value: "helen", label: "Helen Roberts" },
