@@ -1,4 +1,8 @@
 .users-filter {
   border: none;
   align-self: start;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  gap: 0.5rem;
 }
