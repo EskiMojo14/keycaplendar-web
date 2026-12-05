@@ -13,7 +13,7 @@ import * as copy from "./-copy";
 import { SearchEmptyState } from "./-empty-state";
 
 const meta = preview.meta({
-  title: "Pages/Search/Empty state",
+  title: "Features/Search/Empty state",
   component: SearchEmptyState,
   parameters: {
     layout: "fullscreen",
