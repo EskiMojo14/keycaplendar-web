@@ -1,16 +1,14 @@
-import { materialShape } from "@kyralabs/m3e-shapes";
 import { createFileRoute } from "@tanstack/react-router";
 import * as v from "valibot";
 
-import { IconButton } from "#/shared/components/buttons/icon-button";
-import { EmptyState } from "#/shared/components/empty-state";
 import { MdSymbol } from "#/shared/components/symbol/index.tsx";
-import { InternalLinkTab, TabNav, TabPanels } from "#/shared/components/tabs/index.tsx";
+import { InternalLinkTab, TabNav } from "#/shared/components/tabs/index.tsx";
 import { pageMetadata } from "#/shared/lib/metadata";
 import { parseParams } from "#/utils/route";
 
-import { tabsSchema } from "./-constants";
+import { panelId, tabsSchema } from "./-constants";
 import * as copy from "./-copy";
+import { ExploreContent, ExploreFiltersAction, ExploreFiltersProvider } from "./-explore-content";
 
 import exploreCss from "./-explore.css?url";
 
@@ -18,8 +16,6 @@ const paramsSchema = v.object({
   tab: v.optional(tabsSchema),
 });
 const parseExploreParams = parseParams(paramsSchema);
-const panelId = "explore-tab-content";
-const backdrop = materialShape("Cookie4Sided");
 
 export const Route = createFileRoute("/(explore)/{-$tab}")({
   params: {
@@ -34,6 +30,7 @@ export const Route = createFileRoute("/(explore)/{-$tab}")({
     };
   },
   staticData: {
+    Wrap: ExploreFiltersProvider,
     appBar: {
       title: (
         <span className="explore-wordmark">
@@ -41,16 +38,7 @@ export const Route = createFileRoute("/(explore)/{-$tab}")({
           <span>{copy.title}</span>
         </span>
       ),
-      actions: (
-        <IconButton
-          type="button"
-          aria-label={copy.sortLabel}
-          tooltip={copy.sortLabel}
-          tooltipOpts={{ placement: "bottom" }}
-          color="standard"
-          icon={<MdSymbol>sort</MdSymbol>}
-        />
-      ),
+      actions: <ExploreFiltersAction />,
       tabs: <ExploreTabs />,
     },
   },
@@ -94,13 +82,5 @@ function ExploreTabs() {
 // oxlint-disable-next-line react/only-export-components
 function RouteComponent() {
   const { tab = "calendar" } = Route.useParams();
-  return (
-    <TabPanels id={panelId}>
-      <EmptyState
-        backdrop={backdrop}
-        icon={<MdSymbol canFill={copy.tabs.tab[tab].canFill}>{copy.tabs.tab[tab].icon}</MdSymbol>}
-        title={copy.panel[tab]}
-      />
-    </TabPanels>
-  );
+  return <ExploreContent tab={tab} />;
 }
