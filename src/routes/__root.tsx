@@ -252,12 +252,12 @@ function RootError({ reset }: ErrorComponentProps) {
         icon={<MdSymbol>error</MdSymbol>}
         backdropColor="error-container"
         backdrop={errorBackdrop}
-        title={copy.fallback.errorTitle}
+        title={copy.fallback.error.title}
         headingLevel={1}
-        supporting={<span role="alert">{copy.fallback.errorMessage}</span>}
+        supporting={<span role="alert">{copy.fallback.error.message}</span>}
         action={
           <Button color="outlined" onClick={retry}>
-            {copy.fallback.retry}
+            {copy.fallback.error.retry}
           </Button>
         }
       />
@@ -270,12 +270,12 @@ function RootNotFound() {
     <div {...rootFallbackBem({ modifiers: ["not-found"] })}>
       <EmptyState
         icon={<NotFoundIllustration focusable="false" />}
-        title={copy.fallback.notFoundTitle}
+        title={copy.fallback.notFound.title}
         headingLevel={1}
-        supporting={copy.fallback.notFoundMessage}
+        supporting={copy.fallback.notFound.message}
         action={
           <InternalLinkButton to="/{-$tab}" params={{ tab: undefined }} color="outlined">
-            {copy.fallback.goHome}
+            {copy.fallback.notFound.goHome}
           </InternalLinkButton>
         }
       />

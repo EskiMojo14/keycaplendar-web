@@ -76,7 +76,7 @@ export function DateField({
   const formattedValue = date ? formatInputDate(date) : "";
   useEffect(() => {
     nativeRef.current?.setCustomValidity(
-      value && isDateDisabled?.(value) ? copy.dateNotAllowed : "",
+      value && isDateDisabled?.(value) ? copy.validation.dateNotAllowed : "",
     );
   }, [value, isDateDisabled]);
 
@@ -90,7 +90,7 @@ export function DateField({
         value={formattedValue}
         readOnly
         disabled={disabled}
-        supportingText={copy.dateFormat}
+        supportingText={copy.input.format}
         error={error || validationError}
         aria-required={required}
         trailingIcon={

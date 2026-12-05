@@ -9,38 +9,53 @@ export const ok = "OK";
 export const calendar = "Calendar";
 export const switchToCalendar = "Switch to calendar";
 export const switchToTextInput = "Switch to text input";
-export const previousMonth = "Previous month";
-export const nextMonth = "Next month";
-export const previousYear = "Previous year";
-export const nextYear = "Next year";
-export const previousMonthHint = `${previousMonth} (Page Up)`;
-export const nextMonthHint = `${nextMonth} (Page Down)`;
-export const previousYearHint = `${previousYear} (Shift+Page Up)`;
-export const nextYearHint = `${nextYear} (Shift+Page Down)`;
-export const chooseYear = "Choose year";
-export const chooseMonth = "Choose month";
-export const chooseMonthAndYear = "Choose month and year";
-export const monthShortcut = "Shift+M";
-export const yearShortcut = "Shift+Y";
-export const monthAndYearShortcuts = "Shift+M Shift+Y";
-export const shortcutHint = (label: string, shortcut: string) => `${label} (${shortcut})`;
-export const monthPlaceholder = "mm";
-export const dayPlaceholder = "dd";
-export const yearPlaceholder = "yyyy";
-export const startDate = "Start date";
-export const endDate = "End date";
+const previousMonth = "Previous month";
+const nextMonth = "Next month";
+const previousYear = "Previous year";
+const nextYear = "Next year";
+
+export const navigation = {
+  previousMonth,
+  nextMonth,
+  previousYear,
+  nextYear,
+  previousMonthHint: `${previousMonth} (Page Up)`,
+  nextMonthHint: `${nextMonth} (Page Down)`,
+  previousYearHint: `${previousYear} (Shift+Page Up)`,
+  nextYearHint: `${nextYear} (Shift+Page Down)`,
+  chooseYear: "Choose year",
+  chooseMonth: "Choose month",
+  chooseMonthAndYear: "Choose month and year",
+  monthShortcut: "Shift+M",
+  yearShortcut: "Shift+Y",
+  monthAndYearShortcuts: "Shift+M Shift+Y",
+  shortcutHint: (label: string, shortcut: string) => `${label} (${shortcut})`,
+} as const;
+
+export const input = {
+  monthPlaceholder: "mm",
+  dayPlaceholder: "dd",
+  yearPlaceholder: "yyyy",
+  format: "DD/MM/YYYY",
+} as const;
+
+export const range = {
+  startDate: "Start date",
+  endDate: "End date",
+  start: (formattedDate: string) => `Start date ${formattedDate}`,
+  end: (formattedDate: string) => `End date ${formattedDate}`,
+  to: "to",
+} as const;
+
 export const date = "Date";
 export const dateRange = "Date range";
-export const dateFormat = "DD/MM/YYYY";
-export const invalidDate = (format: string) => `Enter a valid date in ${format} format.`;
-export const dateOutOfRange = (min: string, max: string) =>
-  `Enter a date between ${min} and ${max}.`;
-export const dateNotAllowed = "This date is unavailable.";
-export const rangeStart = (formattedDate: string) => `Start date ${formattedDate}`;
-export const rangeEnd = (formattedDate: string) => `End date ${formattedDate}`;
-export const rangeTo = "to";
-export const required = "A date is required.";
-export const rangeRequired = "Choose a start and end date.";
-export const rangeOrder = "End date must be on or after start date.";
+export const validation = {
+  invalidDate: (format: string) => `Enter a valid date in ${format} format.`,
+  dateOutOfRange: (min: string, max: string) => `Enter a date between ${min} and ${max}.`,
+  dateNotAllowed: "This date is unavailable.",
+  required: "A date is required.",
+  rangeRequired: "Choose a start and end date.",
+  rangeOrder: "End date must be on or after start date.",
+} as const;
 export const dateField = "Choose date";
 export const loadingCalendar = "Calendar";

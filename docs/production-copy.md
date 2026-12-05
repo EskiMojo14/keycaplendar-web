@@ -4,6 +4,8 @@ Keep application-authored text shown or announced to users in a copy module
 near the route or component that uses it. This includes page titles, labels,
 placeholders, errors, and accessibility announcements. Keep functions for
 messages with dynamic values in the copy module too.
+Group related copy in nested objects where that makes the relationship clear,
+such as labels, descriptions, and confirmation messages for an action.
 
 Write production copy in British English, including spelling and
 locale-sensitive formatting. Use `en-GB` for dates, times, and numbers.

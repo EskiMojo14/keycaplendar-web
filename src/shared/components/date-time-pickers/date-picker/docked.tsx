@@ -229,7 +229,7 @@ export function DockedDatePicker({
   const commitInput = () => {
     const result = parseInputDate(inputValue, constraints);
     if (result.status === "empty") {
-      setError(required ? copy.required : undefined);
+      setError(required ? copy.validation.required : undefined);
       if (!required) {
         setEditedInput({ value: null, text: "" });
         setValue(null);
@@ -285,7 +285,7 @@ export function DockedDatePicker({
             onClick={togglePopover}
           />
         }
-        supportingText={error ?? copy.dateFormat}
+        supportingText={error ?? copy.input.format}
         error={suppliedError || error}
         aria-haspopup="dialog"
         aria-expanded={open}

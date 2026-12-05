@@ -152,12 +152,12 @@ function DateRangePickerContent({
     }
 
     if (startResult.status !== "valid" || endResult.status !== "valid") {
-      setError({ field: "range", message: copy.rangeRequired });
+      setError({ field: "range", message: copy.validation.rangeRequired });
       return null;
     }
 
     if (isAfter(startResult.date, endResult.date)) {
-      setError({ field: "range", message: copy.rangeOrder });
+      setError({ field: "range", message: copy.validation.rangeOrder });
       return null;
     }
 
@@ -182,12 +182,12 @@ function DateRangePickerContent({
     const start = startResult.status === "valid" ? startResult.date : null;
     const end = endResult.status === "valid" ? endResult.date : null;
     if ((!start && end) || (!start && !end)) {
-      setError({ field: "range", message: copy.rangeRequired });
+      setError({ field: "range", message: copy.validation.rangeRequired });
       return false;
     }
 
     if (start && end && isAfter(start, end)) {
-      setError({ field: "range", message: copy.rangeOrder });
+      setError({ field: "range", message: copy.validation.rangeOrder });
       return false;
     }
 
@@ -254,13 +254,13 @@ function DateRangePickerContent({
         <>
           <div {...bem({ element: "input" })}>
             <TextField
-              label={copy.startDate}
+              label={copy.range.startDate}
               leadingIcon={leadingIcon}
               value={startText}
               autoComplete="off"
               inputMode="numeric"
               placeholder={dateInputFormat.placeholder}
-              supportingText={error?.field === "start" ? error.message : copy.dateFormat}
+              supportingText={error?.field === "start" ? error.message : copy.input.format}
               error={error?.field === "start" ? error.message : undefined}
               onChange={(event) => {
                 setStartText(event.currentTarget.value);
@@ -268,13 +268,13 @@ function DateRangePickerContent({
               }}
             />
             <TextField
-              label={copy.endDate}
+              label={copy.range.endDate}
               leadingIcon={leadingIcon}
               value={endText}
               autoComplete="off"
               inputMode="numeric"
               placeholder={dateInputFormat.placeholder}
-              supportingText={error?.field === "end" ? error.message : copy.dateFormat}
+              supportingText={error?.field === "end" ? error.message : copy.input.format}
               error={error?.field === "end" ? error.message : undefined}
               onChange={(event) => {
                 setEndText(event.currentTarget.value);

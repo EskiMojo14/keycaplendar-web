@@ -16,45 +16,71 @@ import type { MarkdownCommand } from "./formatting";
 const editorBem = BEMHelper("markdown-editor");
 const groups = [
   {
-    label: copy.textStyles,
+    label: copy.formatting.textStyles.label,
     actions: [
-      { command: "bold", label: copy.bold, icon: <MdSymbol>format_bold</MdSymbol> },
-      { command: "italic", label: copy.italic, icon: <MdSymbol>format_italic</MdSymbol> },
+      {
+        command: "bold",
+        label: copy.formatting.textStyles.bold,
+        icon: <MdSymbol>format_bold</MdSymbol>,
+      },
+      {
+        command: "italic",
+        label: copy.formatting.textStyles.italic,
+        icon: <MdSymbol>format_italic</MdSymbol>,
+      },
       {
         command: "strikethrough",
-        label: copy.strikethrough,
+        label: copy.formatting.textStyles.strikethrough,
         icon: <MdSymbol>strikethrough_s</MdSymbol>,
       },
-      { command: "inlineCode", label: copy.inlineCode, icon: <MdSymbol>code</MdSymbol> },
+      {
+        command: "inlineCode",
+        label: copy.formatting.textStyles.inlineCode,
+        icon: <MdSymbol>code</MdSymbol>,
+      },
     ],
   },
   {
-    label: copy.blocks,
+    label: copy.formatting.blocks.label,
     actions: [
-      { menu: "heading", label: copy.heading, icon: <MdSymbol>title</MdSymbol> },
-      { command: "quote", label: copy.quote, icon: <MdSymbol>format_quote</MdSymbol> },
-      { command: "codeBlock", label: copy.codeBlock, icon: <MdSymbol>data_object</MdSymbol> },
+      { menu: "heading", label: copy.formatting.blocks.heading, icon: <MdSymbol>title</MdSymbol> },
+      {
+        command: "quote",
+        label: copy.formatting.blocks.quote,
+        icon: <MdSymbol>format_quote</MdSymbol>,
+      },
+      {
+        command: "codeBlock",
+        label: copy.formatting.blocks.codeBlock,
+        icon: <MdSymbol>data_object</MdSymbol>,
+      },
     ],
   },
   {
-    label: copy.lists,
+    label: copy.formatting.lists.label,
     actions: [
       {
         command: "bulletList",
-        label: copy.bulletList,
+        label: copy.formatting.lists.bullet,
         icon: <MdSymbol>format_list_bulleted</MdSymbol>,
       },
       {
         command: "numberedList",
-        label: copy.numberedList,
+        label: copy.formatting.lists.numbered,
         icon: <MdSymbol>format_list_numbered</MdSymbol>,
       },
-      { command: "taskList", label: copy.taskList, icon: <MdSymbol>checklist</MdSymbol> },
+      {
+        command: "taskList",
+        label: copy.formatting.lists.task,
+        icon: <MdSymbol>checklist</MdSymbol>,
+      },
     ],
   },
   {
-    label: copy.insert,
-    actions: [{ command: "link", label: copy.link, icon: <MdSymbol>link</MdSymbol> }],
+    label: copy.formatting.insert.label,
+    actions: [
+      { command: "link", label: copy.formatting.insert.link, icon: <MdSymbol>link</MdSymbol> },
+    ],
   },
 ] as const;
 
@@ -143,7 +169,7 @@ export function MarkdownToolbar({ controlId, disabled, onAction }: MarkdownToolb
             icon={<MdSymbol>{`format_h${level}`}</MdSymbol>}
             onClick={() => onAction(`heading${level}`)}
           >
-            {copy.headingLevel(level)}
+            {copy.formatting.blocks.headingLevel(level)}
           </MenuItem>
         ))}
       </Menu>
@@ -155,7 +181,7 @@ export function MarkdownToolbar({ controlId, disabled, onAction }: MarkdownToolb
       {...editorBem({ element: "toolbar" })}
       {...{ focusgroup: "toolbar wrap" }}
       role="toolbar"
-      aria-label={copy.formatting}
+      aria-label={copy.formatting.label}
       aria-controls={controlId}
       onKeyDownCapture={navigate}
     >

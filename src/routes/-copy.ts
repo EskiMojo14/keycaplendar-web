@@ -2,12 +2,16 @@ export const pageDescription =
   "Explore keycap group buys, interest checks, release timelines, and statistics with Keycaplendar.";
 
 export const fallback = {
-  errorTitle: "Something went wrong",
-  errorMessage: "We couldn't load this page. Please try again.",
-  retry: "Try again",
-  notFoundTitle: "Page not found",
-  notFoundMessage: "I could have sworn I'd left it here.",
-  goHome: "Go home",
+  error: {
+    title: "Something went wrong",
+    message: "We couldn't load this page. Please try again.",
+    retry: "Try again",
+  },
+  notFound: {
+    title: "Page not found",
+    message: "I could have sworn I'd left it here.",
+    goHome: "Go home",
+  },
   loading: "Loading page",
 } as const;
 

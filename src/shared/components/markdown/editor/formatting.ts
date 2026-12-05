@@ -65,7 +65,7 @@ function wrap(selection: MarkdownSelection, marker: string): MarkdownEdit {
   if (selected.length > 0 && !selectedText) {
     return { value, selectionStart: start, selectionEnd: end };
   }
-  const text = selectedText || copy.textPlaceholder;
+  const text = selectedText || copy.placeholder.text;
 
   const contentStart = start + leading.length;
   const contentEnd = end - trailing.length;
@@ -135,12 +135,12 @@ function prefixLines(selection: MarkdownSelection, command: MarkdownCommand): Ma
     const prefix = command === "numberedList" ? `${index + 1}. ` : marker;
     // Switching heading levels replaces the existing level rather than nesting markers.
     const text = headingLevel ? line.replace(headingPrefix, "") : line;
-    return prefix + (text || copy.textPlaceholder);
+    return prefix + (text || copy.placeholder.text);
   });
   const replacement = formatted.join("\n");
   const expandedSelection = { value, start: lineStart, end: lineEnd };
   if (!remove && lines.length === 1 && lines[0] === "") {
-    const placeholderStart = replacement.length - copy.textPlaceholder.length;
+    const placeholderStart = replacement.length - copy.placeholder.text.length;
     return replaceSelection(expandedSelection, replacement, placeholderStart, replacement.length);
   }
   return replaceSelection(expandedSelection, replacement, 0, replacement.length);
@@ -163,7 +163,7 @@ export function formatMarkdown(
       selected.startsWith(" ") && selected.endsWith(" ") && selected.trim() !== "";
     const paddedMarker = hasBoundaryBackticks || preservesBoundarySpaces ? marker + " " : marker;
     const closingMarker = paddedMarker.endsWith(" ") ? " " + marker : marker;
-    const text = selected || copy.codePlaceholder;
+    const text = selected || copy.placeholder.code;
     return replaceSelection(
       selection,
       paddedMarker + text + closingMarker,
@@ -173,20 +173,20 @@ export function formatMarkdown(
   }
   if (command === "link") {
     const selected = selection.value.slice(selection.start, selection.end);
-    const text = selected || copy.linkPlaceholder;
+    const text = selected || copy.placeholder.link;
     const prefix = "[";
-    const replacement = `${prefix}${text}](${copy.urlPlaceholder})`;
+    const replacement = `${prefix}${text}](${copy.placeholder.url})`;
     const urlStart = prefix.length + text.length + 2;
     return replaceSelection(
       selection,
       replacement,
       urlStart,
-      urlStart + copy.urlPlaceholder.length,
+      urlStart + copy.placeholder.url.length,
     );
   }
   if (command === "codeBlock") {
     const { value, start, end } = selection;
-    const selected = value.slice(start, end) || copy.codePlaceholder;
+    const selected = value.slice(start, end) || copy.placeholder.code;
     const runs = selected.match(backtickRuns) ?? [];
     const fenceLength = Math.max(2, ...runs.map((run) => run.length)) + 1;
     const fence = "`".repeat(fenceLength);

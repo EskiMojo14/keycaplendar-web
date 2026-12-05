@@ -1,28 +1,42 @@
 export const edit = "Edit";
 export const preview = "Preview";
 export const hint = "Markdown supported: **bold**, *italic*, lists, links and tables.";
-export const emptyPreviewTitle = "Nothing to preview yet";
-export const emptyPreviewSupporting = "Add a little something in Edit.";
+export const emptyPreview = {
+  title: "Nothing to preview yet",
+  supporting: "Add a little something in Edit.",
+} as const;
 export const tabListLabel = (label: string) => `${label} editor`;
-export const formatting = "Markdown formatting";
-export const textStyles = "Text styles";
-export const blocks = "Text blocks";
-export const lists = "Lists";
-export const insert = "Insert";
-export const bold = "Bold";
-export const italic = "Italic";
-export const strikethrough = "Strikethrough";
-export const inlineCode = "Inline code";
-export const heading = "Heading";
-export const headingLevel = (level: number) => `Heading ${level}`;
-export const quote = "Quote";
-export const bulletList = "Bulleted list";
-export const numberedList = "Numbered list";
-export const taskList = "Task list";
-export const link = "Insert link";
-export const codeBlock = "Code block";
-export const textPlaceholder = "Your text";
-export const codePlaceholder = "Your code";
-export const linkPlaceholder = "Link text";
-export const urlPlaceholder = "https://";
-export const formattingLimit = "That formatting would exceed the character limit.";
+export const formatting = {
+  label: "Markdown formatting",
+  limit: "That formatting would exceed the character limit.",
+  textStyles: {
+    label: "Text styles",
+    bold: "Bold",
+    italic: "Italic",
+    strikethrough: "Strikethrough",
+    inlineCode: "Inline code",
+  },
+  blocks: {
+    label: "Text blocks",
+    heading: "Heading",
+    headingLevel: (level: number) => `Heading ${level}`,
+    quote: "Quote",
+    codeBlock: "Code block",
+  },
+  lists: {
+    label: "Lists",
+    bullet: "Bulleted list",
+    numbered: "Numbered list",
+    task: "Task list",
+  },
+  insert: {
+    label: "Insert",
+    link: "Insert link",
+  },
+} as const;
+export const placeholder = {
+  text: "Your text",
+  code: "Your code",
+  link: "Link text",
+  url: "https://",
+} as const;

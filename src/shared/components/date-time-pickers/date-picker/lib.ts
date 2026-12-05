@@ -157,7 +157,7 @@ export function parseInputDate(text: string, constraints: DateConstraints): Date
   const date = parse(trimmed, dateInputFormat.pattern, referenceDate);
 
   if (!isValid(date) || date.getFullYear() < 1000) {
-    return { status: "invalid", message: copy.invalidDate(copy.dateFormat) };
+    return { status: "invalid", message: copy.validation.invalidDate(copy.input.format) };
   }
 
   const { bounds } = constraints;
@@ -166,11 +166,11 @@ export function parseInputDate(text: string, constraints: DateConstraints): Date
     const min = formatInputDate(bounds.min);
     const max = formatInputDate(bounds.max);
 
-    return { status: "invalid", message: copy.dateOutOfRange(min, max) };
+    return { status: "invalid", message: copy.validation.dateOutOfRange(min, max) };
   }
 
   if (isDateUnavailable(date, constraints)) {
-    return { status: "invalid", message: copy.dateNotAllowed };
+    return { status: "invalid", message: copy.validation.dateNotAllowed };
   }
 
   return { status: "valid", date };

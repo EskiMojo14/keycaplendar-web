@@ -205,7 +205,7 @@ function SearchAppBar() {
       value={draft}
       suggestions={historySuggestions}
       suggestionsLabel={copy.recentSearches}
-      suggestionGroups={[{ label: copy.keysetSuggestions, suggestions: catalogueSuggestions }]}
+      suggestionGroups={[{ label: copy.suggestions.label, suggestions: catalogueSuggestions }]}
       onChange={(event) => changeQuery(event.currentTarget.value)}
       onCompositionStart={() => {
         composing.current = true;
@@ -235,16 +235,16 @@ function SearchAppBar() {
       {isCurrentTerm && (suggestionsQuery.isLoading || suggestionsQuery.isError) ? (
         <MenuGroup aria-label={copy.searchLabel}>
           <List variant="standard" aria-label={copy.searchLabel}>
-            {suggestionsQuery.isLoading && <ListItem>{copy.loadingSuggestions}</ListItem>}
+            {suggestionsQuery.isLoading && <ListItem>{copy.suggestions.loading}</ListItem>}
             {suggestionsQuery.isError && (
-              <ListItem supporting={<output>{copy.suggestionsError}</output>}>
+              <ListItem supporting={<output>{copy.suggestions.error}</output>}>
                 <ListItemAction
                   onClick={() => {
                     searchRef.current?.focus();
                     void suggestionsQuery.refetch();
                   }}
                 >
-                  {copy.retrySuggestions}
+                  {copy.suggestions.retry}
                 </ListItemAction>
               </ListItem>
             )}

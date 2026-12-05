@@ -232,7 +232,7 @@ function TimeDial({
         key: is24Hour ? `hour-${hourValue}` : `hour-position-${index}`,
         value: hourValue,
         label,
-        accessibleLabel: copy.selectHour(label),
+        accessibleLabel: copy.hour.select(label),
         radius: isInner ? innerRadius : outerRadius,
         index,
         selected: hour === hourValue,
@@ -257,7 +257,7 @@ function TimeDial({
       key: `minute-${value}`,
       value,
       label: pad(value),
-      accessibleLabel: copy.selectMinute(pad(value)),
+      accessibleLabel: copy.minute.select(pad(value)),
       radius: outerRadius,
       index,
       selected: minute === value,
@@ -469,12 +469,12 @@ function TimePickerContent({
       parsedHour < minHour ||
       parsedHour > maxHour
     ) {
-      reportInputError("hour", copy.invalidHour);
+      reportInputError("hour", copy.hour.invalid);
       return null;
     }
 
     if (!inputMinute || !Number.isInteger(parsedMinute) || parsedMinute > 59) {
-      reportInputError("minute", copy.invalidMinute);
+      reportInputError("minute", copy.minute.invalid);
       return null;
     }
 
@@ -516,7 +516,7 @@ function TimePickerContent({
       <TimeSelectorButton
         {...bem({ element: "time-selector", modifiers: [selected ? "selected" : ""] })}
         aria-pressed={selected}
-        tooltip={field === "hour" ? copy.editHours(text) : copy.editMinutes(text)}
+        tooltip={field === "hour" ? copy.hour.edit(text) : copy.minute.edit(text)}
         tooltipAsLabel
         onClick={() => setSelection(field)}
       >
@@ -533,7 +533,7 @@ function TimePickerContent({
         <input
           {...bem({ element: "time-input", modifiers: [error ? "error" : ""] })}
           ref={isHour ? hourInputRef : minuteInputRef}
-          aria-label={isHour ? copy.hour : copy.minute}
+          aria-label={isHour ? copy.hour.label : copy.minute.label}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
           value={isHour ? inputHour : inputMinute}

@@ -46,7 +46,7 @@ const editorSlice = {
       state.phase = action.payload === "preview" ? "previewing" : "editing";
     },
     formattingRejected(state: EditorState) {
-      state.feedback = { kind: "formatting", message: copy.formattingLimit };
+      state.feedback = { kind: "formatting", message: copy.formatting.limit };
     },
     validationFailed(state: EditorState, action: useLocalSlice.PayloadAction<string>) {
       state.feedback = { kind: "validation", message: action.payload };
@@ -295,8 +295,8 @@ export function MarkdownEditor({
                 <EmptyState
                   backdrop={emptyPreviewBackdrop}
                   icon={<MdSymbol>edit_note</MdSymbol>}
-                  title={copy.emptyPreviewTitle}
-                  supporting={copy.emptyPreviewSupporting}
+                  title={copy.emptyPreview.title}
+                  supporting={copy.emptyPreview.supporting}
                 />
               </div>
             )}

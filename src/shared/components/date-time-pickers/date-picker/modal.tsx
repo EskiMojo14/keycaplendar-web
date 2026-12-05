@@ -113,7 +113,7 @@ function ModalDatePickerContent({
   const commitInput = () => {
     const result = parseInputDate(draft.inputValue, constraints);
     if (result.status !== "valid") {
-      setInputError(result.status === "invalid" ? result.message : copy.required);
+      setInputError(result.status === "invalid" ? result.message : copy.validation.required);
       return null;
     }
 
@@ -124,7 +124,7 @@ function ModalDatePickerContent({
     const result = parseInputDate(formatInputDate(draft.date), constraints);
     if (result.status === "valid") return result.date;
 
-    setInputError(result.status === "invalid" ? result.message : copy.required);
+    setInputError(result.status === "invalid" ? result.message : copy.validation.required);
     return null;
   };
   const toggleMode = () => {
@@ -199,7 +199,7 @@ function ModalDatePickerContent({
               autoComplete="off"
               inputMode="numeric"
               placeholder={dateInputFormat.placeholder}
-              supportingText={inputError ?? copy.dateFormat}
+              supportingText={inputError ?? copy.input.format}
               error={inputError}
               onChange={(event) => {
                 const inputValue = event.currentTarget.value;

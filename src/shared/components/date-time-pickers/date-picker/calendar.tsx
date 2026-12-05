@@ -327,17 +327,20 @@ function DateCalendarContent({
                 color="standard"
                 size="small"
                 icon={<MdSymbol size={24}>chevron_left</MdSymbol>}
-                aria-label={copy.previousMonth}
-                tooltip={copy.previousMonthHint}
+                aria-label={copy.navigation.previousMonth}
+                tooltip={copy.navigation.previousMonthHint}
                 disabled={endOfMonth(addMonths(activeDate, -1)) < bounds.min}
                 onClick={() => movePeriod("month", -1)}
               />
               <PeriodButton
                 {...bem({ element: "period-button" })}
                 type="button"
-                aria-label={copy.chooseMonth}
-                aria-keyshortcuts={copy.monthShortcut}
-                tooltip={copy.shortcutHint(copy.chooseMonth, copy.monthShortcut)}
+                aria-label={copy.navigation.chooseMonth}
+                aria-keyshortcuts={copy.navigation.monthShortcut}
+                tooltip={copy.navigation.shortcutHint(
+                  copy.navigation.chooseMonth,
+                  copy.navigation.monthShortcut,
+                )}
                 aria-expanded={view === "months"}
                 onClick={() =>
                   transitionDatePickerElement(calendarRef.current, () =>
@@ -354,8 +357,8 @@ function DateCalendarContent({
                 color="standard"
                 size="small"
                 icon={<MdSymbol size={24}>chevron_right</MdSymbol>}
-                aria-label={copy.nextMonth}
-                tooltip={copy.nextMonthHint}
+                aria-label={copy.navigation.nextMonth}
+                tooltip={copy.navigation.nextMonthHint}
                 disabled={startOfMonth(addMonths(activeDate, 1)) > bounds.max}
                 onClick={() => movePeriod("month", 1)}
               />
@@ -365,17 +368,20 @@ function DateCalendarContent({
                 color="standard"
                 size="small"
                 icon={<MdSymbol size={24}>chevron_left</MdSymbol>}
-                aria-label={copy.previousYear}
-                tooltip={copy.previousYearHint}
+                aria-label={copy.navigation.previousYear}
+                tooltip={copy.navigation.previousYearHint}
                 disabled={activeDate.getFullYear() <= firstYear}
                 onClick={() => movePeriod("year", -1)}
               />
               <PeriodButton
                 {...bem({ element: "period-button" })}
                 type="button"
-                aria-label={copy.chooseYear}
-                aria-keyshortcuts={copy.yearShortcut}
-                tooltip={copy.shortcutHint(copy.chooseYear, copy.yearShortcut)}
+                aria-label={copy.navigation.chooseYear}
+                aria-keyshortcuts={copy.navigation.yearShortcut}
+                tooltip={copy.navigation.shortcutHint(
+                  copy.navigation.chooseYear,
+                  copy.navigation.yearShortcut,
+                )}
                 aria-expanded={view === "years"}
                 onClick={() =>
                   transitionDatePickerElement(calendarRef.current, () =>
@@ -392,8 +398,8 @@ function DateCalendarContent({
                 color="standard"
                 size="small"
                 icon={<MdSymbol size={24}>chevron_right</MdSymbol>}
-                aria-label={copy.nextYear}
-                tooltip={copy.nextYearHint}
+                aria-label={copy.navigation.nextYear}
+                tooltip={copy.navigation.nextYearHint}
                 disabled={activeDate.getFullYear() >= lastYear}
                 onClick={() => movePeriod("year", 1)}
               />
@@ -405,9 +411,12 @@ function DateCalendarContent({
               <PeriodButton
                 {...bem({ element: "period-button" })}
                 type="button"
-                aria-label={copy.chooseMonthAndYear}
-                aria-keyshortcuts={copy.monthAndYearShortcuts}
-                tooltip={copy.shortcutHint(copy.chooseMonthAndYear, copy.monthAndYearShortcuts)}
+                aria-label={copy.navigation.chooseMonthAndYear}
+                aria-keyshortcuts={copy.navigation.monthAndYearShortcuts}
+                tooltip={copy.navigation.shortcutHint(
+                  copy.navigation.chooseMonthAndYear,
+                  copy.navigation.monthAndYearShortcuts,
+                )}
                 aria-expanded={view !== "days"}
                 onClick={() =>
                   transitionDatePickerElement(calendarRef.current, () =>
@@ -426,8 +435,8 @@ function DateCalendarContent({
                 color="standard"
                 size="small"
                 icon={<MdSymbol size={24}>chevron_left</MdSymbol>}
-                aria-label={copy.previousMonth}
-                tooltip={copy.previousMonthHint}
+                aria-label={copy.navigation.previousMonth}
+                tooltip={copy.navigation.previousMonthHint}
                 disabled={endOfMonth(addMonths(activeDate, -1)) < bounds.min}
                 onClick={() => movePeriod("month", -1)}
               />
@@ -435,8 +444,8 @@ function DateCalendarContent({
                 color="standard"
                 size="small"
                 icon={<MdSymbol size={24}>chevron_right</MdSymbol>}
-                aria-label={copy.nextMonth}
-                tooltip={copy.nextMonthHint}
+                aria-label={copy.navigation.nextMonth}
+                tooltip={copy.navigation.nextMonthHint}
                 disabled={startOfMonth(addMonths(activeDate, 1)) > bounds.max}
                 onClick={() => movePeriod("month", 1)}
               />
@@ -452,7 +461,7 @@ function DateCalendarContent({
       >
         {view === "months" ? (
           <fieldset {...bem({ element: "months" })} ref={monthsRef}>
-            <legend {...bem({ element: "visually-hidden" })}>{copy.chooseMonth}</legend>
+            <legend {...bem({ element: "visually-hidden" })}>{copy.navigation.chooseMonth}</legend>
             {monthNames.map((name, month) => {
               const monthStart = new Date(activeDate.getFullYear(), month, 1);
               const selected = month === activeDate.getMonth();
@@ -565,7 +574,7 @@ function DateCalendarContent({
           </div>
         ) : (
           <fieldset {...bem({ element: "years" })} ref={setYearsRef}>
-            <legend {...bem({ element: "visually-hidden" })}>{copy.chooseYear}</legend>
+            <legend {...bem({ element: "visually-hidden" })}>{copy.navigation.chooseYear}</legend>
             {yearOptions.map((year) => {
               const selected = activeDate.getFullYear() === year;
               const currentYear = today.getFullYear() === year;
