@@ -1,0 +1,34 @@
+diff --git a/dist/esm/vite/dev-server-plugin/plugin.js b/dist/esm/vite/dev-server-plugin/plugin.js
+index 7b5556dc7923cef26449f782c0afcd048fdddd8e..d88b231fcb7372d63004d130f0ee419028f7e454 100644
+--- a/dist/esm/vite/dev-server-plugin/plugin.js
++++ b/dist/esm/vite/dev-server-plugin/plugin.js
+@@ -1,9 +1,11 @@
+ import { ENTRY_POINTS, VITE_ENVIRONMENT_NAMES } from "../../constants.js";
+ import { ensureLatestClientBuild } from "../bundled-dev.js";
+ import { captureBundledDevStyles, collectBundledDevStyles, collectDevStyles, fetchCssFromModule } from "./dev-styles.js";
+-import { isRunnableDevEnvironment } from "vite";
+ import { NodeRequest, sendNodeResponse } from "srvx/node";
+ // src/vite/dev-server-plugin/plugin.ts
++function supportsRunnerImport(environment) {
++	return typeof environment?.runner?.import === "function";
++}
+ function devServerPlugin({ getConfig: _getConfig, devSsrStylesEnabled, installDevServerMiddleware }) {
+ 	let bundledDev = false;
+ 	let bundledStyles;
+@@ -72,13 +74,14 @@ function devServerPlugin({ getConfig: _getConfig, devSsrStylesEnabled, installDe
+ 			return () => {
+ 				const serverEnv = viteDevServer.environments[VITE_ENVIRONMENT_NAMES.server];
+ 				if (!serverEnv) throw new Error(`Server environment ${VITE_ENVIRONMENT_NAMES.server} not found`);
++				const hasRunnerImport = supportsRunnerImport(serverEnv);
+ 				const installMiddleware = installDevServerMiddleware;
+ 				if (installMiddleware === false) return;
+ 				if (installMiddleware == void 0) {
+ 					if (viteDevServer.config.server.middlewareMode) return;
+-					if (!isRunnableDevEnvironment(serverEnv) || "dispatchFetch" in serverEnv) return;
++					if (!hasRunnerImport) return;
+ 				}
+-				if (!isRunnableDevEnvironment(serverEnv)) throw new Error("cannot install vite dev server middleware for TanStack Start since the SSR environment is not a RunnableDevEnvironment");
++				if (!hasRunnerImport) throw new Error("cannot install vite dev server middleware for TanStack Start since the SSR environment does not expose runner.import()");
+ 				viteDevServer.middlewares.use(async (req, res) => {
+ 					if (req.originalUrl) req.url = req.originalUrl;
+ 					const webReq = new NodeRequest({

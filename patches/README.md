@@ -27,6 +27,17 @@
   Source, ESM, and CommonJS entry points carry the same change.
   Remove after upgrading to a release that handles readiness rejections, then
   run the rapid-navigation browser regression without this patch.
+
+- [TanStack Start Plugin Core 1.173.0](@tanstack__start-plugin-core@1.173.0.patch):
+  Detect the dev SSR middleware by the `runner.import()` capability it uses,
+  rather than `RunnableDevEnvironment` identity or the presence of
+  `dispatchFetch`. On Vite 8, the latter is present even when the environment
+  supports `runner.import()`, so the middleware is silently skipped and routes
+  return `Cannot GET /`. Forcing installation also failed when Vite+ loaded a
+  second Vite core instance. See [upstream issue #7614](https://github.com/TanStack/router/issues/7614).
+  Remove after upgrading to a release with capability-based middleware
+  detection and verifying SSR routes render under Vite 8 without the patch.
+
 - [PostCSS Extend Rule 4.0.0](postcss-extend-rule@4.0.0.patch):
   Resolve multiple `@extend` directives under one rule or conditional block
   before replacing the shared ancestor. The upstream implementation replaces
