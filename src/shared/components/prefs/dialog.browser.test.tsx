@@ -59,7 +59,7 @@ describe("Preferences dialog", () => {
   it("uses connected selection controls on desktop and keeps changes when dismissed", async () => {
     using triggerHaptic = vi.spyOn(WebHaptics.prototype, "trigger").mockResolvedValue();
     await page.viewport(1280, 800);
-    await page.render(<PreferencesHarness />);
+    await page.renderWithProviders(<PreferencesAction />);
 
     const trigger = page.getByRole("button", { name: "Preferences" });
     await trigger.click();
@@ -101,7 +101,7 @@ describe("Preferences dialog", () => {
 
   it("toggles sound with audible confirmation and credits the sounds", async () => {
     using start = vi.spyOn(AudioBufferSourceNode.prototype, "start");
-    await page.render(<PreferencesHarness />);
+    await page.renderWithProviders(<PreferencesAction />);
     await page.getByRole("button", { name: "Preferences" }).click();
 
     const dialog = page.getByRole("dialog", { name: "Preferences" });
@@ -124,7 +124,7 @@ describe("Preferences dialog", () => {
 
   it("disables haptics without vibrating and restores them independently of sound", async () => {
     using trigger = vi.spyOn(WebHaptics.prototype, "trigger").mockResolvedValue();
-    await page.render(<PreferencesHarness />);
+    await page.renderWithProviders(<PreferencesAction />);
     await page.getByRole("button", { name: "Preferences" }).click();
     const dialog = page.getByRole("dialog", { name: "Preferences" });
     const haptics = dialog.getByRole("switch", { name: "Haptic feedback" });
@@ -208,7 +208,7 @@ describe("Preferences dialog", () => {
 
   it("keeps the selected panel usable after rapid keyboard tab changes", async () => {
     await page.viewport(1280, 1000);
-    await page.render(<PreferencesHarness />);
+    await page.renderWithProviders(<PreferencesAction />);
     const trigger = page.getByRole("button", { name: "Preferences" });
     await trigger.click();
     const general = page.getByRole("tab", { name: "General" });
@@ -223,7 +223,7 @@ describe("Preferences dialog", () => {
 
   it("uses editable autocomplete fields on phones and shares selections across layouts", async () => {
     await page.viewport(320, 640);
-    await page.render(<PreferencesHarness />);
+    await page.renderWithProviders(<PreferencesAction />);
     await page.getByRole("button", { name: "Preferences" }).click();
 
     const dialog = page.getByRole("dialog", { name: "Preferences" });

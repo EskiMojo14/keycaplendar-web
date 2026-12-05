@@ -13,6 +13,18 @@ returned `rerender` helper, not direct renderer imports or manual React roots.
 Cleanup runs before the next test, including custom containers appended directly
 to `document.body`.
 
+Use `page.renderWithProviders` when a component needs application contexts. It
+creates an isolated Redux store, query client and memory router, supplies the
+confirmation flow and writable in-memory preferences, and returns the store,
+client, router and history alongside the usual render result. Pass `store`,
+`preloadedState`, `queryClient`, `history`, `historyOpts`, or `router` when a
+test needs control over those dependencies. A supplied router must already use
+the supplied dependencies. Set `preferences: false` to supply preference
+providers yourself, or pass initial preference values and
+`syncPreferencesToDocument: true` when the document attributes matter.
+Use `page.render` for tests that do not need these providers or that exercise
+the providers themselves.
+
 Import the runner from `vite-plus/test` and locators and user events from
 `vite-plus/test/browser`. Preserve real browser interaction assertions.
 
