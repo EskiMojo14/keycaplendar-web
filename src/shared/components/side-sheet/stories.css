@@ -1,0 +1,11 @@
+.side-sheet-story {
+  container-type: inline-size;
+  display: flex;
+  block-size: 100dvh;
+
+  &__main {
+    flex: 1;
+    min-inline-size: 0;
+    padding: 24px;
+  }
+}

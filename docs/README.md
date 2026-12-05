@@ -101,6 +101,8 @@ verified project decisions.
   controlled selection, expansion, keyboard behavior, and MD3 measurements.
 - [Dialogs](dialogs.md): Controlled native modal dialogs, queued confirmations, dismissal policy,
   cancelable close requests, return values, accessible content, and animation fallback.
+- [Side sheets](side-sheets.md): Responsive standard and modal supplementary content,
+  layout, dismissal and focus behaviour.
 - [Empty states](empty-states.md): Required icon/title slots, optional supporting
   content/actions, responsive layout, and heading semantics.
 - [Tabs](tabs.md): Primary/secondary local tabs and native route navigation,
