@@ -1,0 +1,247 @@
+import { useState } from "react";
+import { expect, fn, waitFor } from "storybook/test";
+
+import { ConfirmProvider } from "#/shared/components/confirm";
+import { List } from "#/shared/components/list";
+import type { AutocompleteFieldOption } from "#/shared/components/text-field/autocomplete-field";
+import preview from "#storybook/preview";
+
+import { AdminUserItem } from "./-user-item";
+import type { AdminUser, AdminUserDraft } from "./-user-item";
+
+import "./-user-item.css";
+
+const designers: ReadonlyArray<AutocompleteFieldOption> = [
+  { value: "helen", label: "Helen Roberts" },
+  { value: "sam", label: "Sam Taylor" },
+];
+
+const account: AdminUser = {
+  id: "alex",
+  name: "Alex Morgan",
+  email: "alex@example.com",
+  avatarColor: "blue",
+  createdAt: "2025-03-10T12:30:00Z",
+  lastSignInAt: "2026-04-15T10:15:00Z",
+  isAdmin: false,
+  isEditor: false,
+  designerUsername: null,
+};
+
+interface UserItemStoryProps {
+  user: AdminUser;
+  onChange: (draft: AdminUserDraft) => void;
+  saving?: boolean;
+  open?: boolean;
+}
+
+function UserItemStory({ user, onChange, saving, open }: UserItemStoryProps) {
+  const [draft, setDraft] = useState<AdminUserDraft>({
+    isEditor: user.isEditor,
+    designerUsername: user.designerUsername,
+  });
+
+  return (
+    <ConfirmProvider>
+      <List aria-label="Users" style={{ inlineSize: "min(400px, calc(100vw - 48px))" }}>
+        <AdminUserItem
+          user={user}
+          draft={draft}
+          designers={designers}
+          onChange={(nextDraft) => {
+            setDraft(nextDraft);
+            onChange(nextDraft);
+          }}
+          saving={saving}
+          open={open}
+        />
+      </List>
+    </ConfirmProvider>
+  );
+}
+
+const meta = preview.meta({
+  title: "Features/Admin/User item",
+  component: UserItemStory,
+  args: { user: account, onChange: fn() },
+  parameters: { controls: { disable: true } },
+});
+
+export const User = meta.story({});
+
+export const Editing = meta.story({
+  play: async ({ canvas, userEvent, args }) => {
+    await expect(canvas.queryByText(/Last sign-in:/)).not.toBeInTheDocument();
+    const editorToggle = canvas.getByRole("button", { name: "Editor access for Alex Morgan" });
+    await expect(editorToggle).toHaveAttribute("aria-pressed", "false");
+    await userEvent.tab();
+    await userEvent.tab();
+    await expect(await canvas.findByRole("tooltip")).toHaveTextContent("Grant editor access");
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(editorToggle);
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("alertdialog", { name: "Grant editor access to Alex Morgan?" }),
+      ).toBeVisible(),
+    );
+    await expect(args.onChange).not.toHaveBeenCalled();
+    await expect(editorToggle).toHaveAttribute("aria-pressed", "false");
+    await userEvent.click(canvas.getByRole("button", { name: "Grant editor access" }));
+    await expect(editorToggle).toHaveAttribute("aria-pressed", "true");
+    await expect(editorToggle).toHaveAccessibleDescription("Remove editor access");
+    await expect(canvas.getByText("Last sign-in")).not.toBeVisible();
+    await expect(args.onChange).toHaveBeenLastCalledWith({
+      isEditor: true,
+      designerUsername: null,
+    });
+    await userEvent.click(canvas.getByText("Alex Morgan"));
+    await expect(canvas.getByText("Last sign-in")).toBeVisible();
+    await userEvent.click(canvas.getByRole("combobox", { name: "Designer record" }));
+    await userEvent.click(canvas.getByRole("option", { name: "Helen Roberts" }));
+    await expect(args.onChange).toHaveBeenLastCalledWith({
+      isEditor: true,
+      designerUsername: "helen",
+    });
+    await userEvent.click(editorToggle);
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("alertdialog", { name: "Remove editor access from Alex Morgan?" }),
+      ).toBeVisible(),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Remove editor access" }));
+    await expect(editorToggle).toHaveAttribute("aria-pressed", "false");
+    await expect(args.onChange).toHaveBeenLastCalledWith({
+      isEditor: false,
+      designerUsername: "helen",
+    });
+    await userEvent.click(canvas.getByRole("combobox", { name: "Designer record" }));
+    await userEvent.click(canvas.getByRole("option", { name: "N/A" }));
+    await expect(args.onChange).toHaveBeenLastCalledWith({
+      isEditor: false,
+      designerUsername: null,
+    });
+  },
+});
+
+export const GrantEditorConfirmation = meta.story({
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Editor access for Alex Morgan" }));
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("alertdialog", { name: "Grant editor access to Alex Morgan?" }),
+      ).toBeVisible(),
+    );
+    await expect(
+      canvas.getByText("They will be able to create, edit and delete all catalogue entries."),
+    ).toBeVisible();
+    await expect(args.onChange).not.toHaveBeenCalled();
+  },
+});
+
+export const RemoveEditorConfirmation = meta.story({
+  args: {
+    user: {
+      ...account,
+      id: "helen",
+      name: "Helen Roberts",
+      isEditor: true,
+      designerUsername: "helen",
+    },
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Editor access for Helen Roberts" }));
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("alertdialog", { name: "Remove editor access from Helen Roberts?" }),
+      ).toBeVisible(),
+    );
+    await expect(
+      canvas.getByText(
+        "They will lose editor permissions to create, edit and delete catalogue entries. Any designer access will remain.",
+      ),
+    ).toBeVisible();
+    await expect(args.onChange).not.toHaveBeenCalled();
+  },
+});
+
+export const CancelEditorConfirmation = meta.story({
+  play: async ({ canvas, userEvent, args }) => {
+    const editorToggle = canvas.getByRole("button", { name: "Editor access for Alex Morgan" });
+    await userEvent.click(editorToggle);
+    await expect(canvas.getByRole("button", { name: "Cancel" })).toHaveFocus();
+    await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(editorToggle).toHaveFocus());
+    await expect(args.onChange).not.toHaveBeenCalled();
+    await expect(editorToggle).toHaveAttribute("aria-pressed", "false");
+  },
+});
+
+export const EditorAndDesigner = meta.story({
+  args: {
+    user: {
+      ...account,
+      id: "helen",
+      name: "Helen Roberts",
+      email: "helen@example.com",
+      isEditor: true,
+      designerUsername: "helen",
+    },
+    open: true,
+  },
+});
+
+export const RemovingDesigner = meta.story({
+  args: {
+    user: {
+      ...account,
+      id: "helen",
+      name: "Helen Roberts",
+      email: "helen@example.com",
+      isEditor: true,
+      designerUsername: "helen",
+    },
+    open: true,
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole("combobox", { name: "Designer record" }));
+    await userEvent.click(canvas.getByRole("option", { name: "N/A" }));
+    await expect(args.onChange).toHaveBeenCalledWith({
+      isEditor: true,
+      designerUsername: null,
+    });
+  },
+});
+
+export const Admin = meta.story({
+  args: {
+    user: {
+      ...account,
+      id: "sam",
+      name: "Sam Taylor",
+      isAdmin: true,
+      email: null,
+      lastSignInAt: null,
+    },
+    open: true,
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("Admins can manage users and catalogue entries.")).toBeVisible();
+    await expect(
+      canvas.queryByRole("button", { name: "Editor access for Sam Taylor" }),
+    ).not.toBeInTheDocument();
+  },
+});
+
+export const Saving = meta.story({
+  args: { saving: true, open: true },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("button", { name: "Editor access for Alex Morgan" }),
+    ).toBeDisabled();
+    await expect(canvas.getByRole("combobox", { name: "Designer record" })).toBeDisabled();
+  },
+});
+
+export const MissingDates = meta.story({
+  args: { user: { ...account, createdAt: null, lastSignInAt: null }, open: true },
+});
