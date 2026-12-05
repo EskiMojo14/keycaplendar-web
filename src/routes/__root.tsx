@@ -24,6 +24,7 @@ import { Avatar } from "#/shared/components/avatar";
 import { Button, InternalLinkButton } from "#/shared/components/buttons/button";
 import type { FabProps } from "#/shared/components/buttons/fab";
 import { IconButton, InternalLinkIconButton } from "#/shared/components/buttons/icon-button";
+import { ConfirmProvider } from "#/shared/components/confirm";
 import { EmptyState } from "#/shared/components/empty-state";
 import { Footer } from "#/shared/components/footer";
 import { LoadingPlaceholder } from "#/shared/components/loading-indicator";
@@ -621,7 +622,9 @@ function PreferenceDocument({ children }: { children: ReactNode }) {
         {previewStylesheet && <style>{previewStylesheet}</style>}
       </head>
       <body data-palette={palette}>
-        <RootLayout>{children}</RootLayout>
+        <ConfirmProvider>
+          <RootLayout>{children}</RootLayout>
+        </ConfirmProvider>
         <TanStackDevtools
           config={{
             position: "bottom-left",

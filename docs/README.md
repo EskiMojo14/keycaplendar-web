@@ -97,7 +97,7 @@ verified project decisions.
   spring motion, reduced-motion behaviour, and usage.
 - [Lists](lists.md): Expressive standard and segmented rows, independent actions,
   controlled selection, expansion, keyboard behavior, and MD3 measurements.
-- [Dialogs](dialogs.md): Controlled native modal dialogs, dismissal policy,
+- [Dialogs](dialogs.md): Controlled native modal dialogs, queued confirmations, dismissal policy,
   cancelable close requests, return values, accessible content, and animation fallback.
 - [Empty states](empty-states.md): Required icon/title slots, optional supporting
   content/actions, responsive layout, and heading semantics.

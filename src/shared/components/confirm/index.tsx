@@ -1,0 +1,226 @@
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
+
+import { Button } from "#/shared/components/buttons/button";
+import { Dialog, DialogContent } from "#/shared/components/dialog";
+import { useLocalSlice } from "#/shared/hooks/use-local-slice";
+
+import { ConfirmContext } from "./context";
+import type { ConfirmOptions } from "./context";
+import * as copy from "./copy";
+
+interface ConfirmPrompt {
+  id: number;
+  title: string;
+  description: string;
+  confirmLabel: string;
+  cancelLabel?: string;
+}
+
+interface ConfirmState {
+  phase: "idle" | "open" | "closing";
+  queue: Array<ConfirmPrompt>;
+}
+
+interface CancelledRequest {
+  id: number;
+  waitForClose: boolean;
+}
+
+const initialState: ConfirmState = { phase: "idle", queue: [] };
+const confirmSlice = {
+  initialState,
+  reducers: {
+    requested(state: ConfirmState, action: useLocalSlice.PayloadAction<ConfirmPrompt>) {
+      state.queue.push(action.payload);
+      if (state.phase === "idle") state.phase = "open";
+    },
+    cancelled(state: ConfirmState, action: useLocalSlice.PayloadAction<CancelledRequest>) {
+      const { id, waitForClose } = action.payload;
+      if (state.queue[0]?.id === id && waitForClose) {
+        state.phase = "closing";
+        return;
+      }
+      state.queue = state.queue.filter((prompt) => prompt.id !== id);
+      if (state.phase === "open" && state.queue.length === 0) state.phase = "idle";
+    },
+    closingStarted(state: ConfirmState, action: useLocalSlice.PayloadAction<number>) {
+      if (state.queue[0]?.id === action.payload) state.phase = "closing";
+    },
+    exitFinished(state: ConfirmState, action: useLocalSlice.PayloadAction<number>) {
+      if (state.queue[0]?.id !== action.payload) return;
+      state.queue.shift();
+      state.phase = state.queue.length > 0 ? "open" : "idle";
+    },
+  },
+};
+
+interface PendingRequest {
+  owner: symbol;
+  resolve: (confirmed: boolean) => void;
+  removeAbort: () => void;
+}
+
+export function ConfirmProvider({ children }: { children: ReactNode }) {
+  const [state, transition] = useLocalSlice(confirmSlice);
+  const pendingRef = useRef(new Map<number, PendingRequest>());
+  const nextIdRef = useRef(0);
+  const activeIdRef = useRef<number | null>(null);
+  const shownIdRef = useRef<number | null>(null);
+  const closingIdRef = useRef<number | null>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const mountedRef = useRef(false);
+  const active = state.queue[0];
+
+  useLayoutEffect(() => {
+    activeIdRef.current = active?.id ?? null;
+    shownIdRef.current = null;
+    closingIdRef.current = null;
+  }, [active?.id]);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    const pending = pendingRef.current;
+    return () => {
+      mountedRef.current = false;
+      for (const request of pending.values()) {
+        request.removeAbort();
+        request.resolve(false);
+      }
+      pending.clear();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (active && state.phase === "open" && dialogRef.current?.open) {
+      shownIdRef.current = active.id;
+      cancelRef.current?.focus();
+    }
+  }, [active, state.phase]);
+
+  const settle = useCallback((id: number, confirmed: boolean) => {
+    const request = pendingRef.current.get(id);
+    if (!request) return;
+    pendingRef.current.delete(id);
+    request.removeAbort();
+    request.resolve(confirmed);
+  }, []);
+
+  const cancelRequest = useCallback(
+    (id: number) => {
+      if (!pendingRef.current.has(id)) return;
+      settle(id, false);
+      const waitForClose =
+        activeIdRef.current === id &&
+        (dialogRef.current?.open || shownIdRef.current === id || closingIdRef.current === id);
+      transition.cancelled({ id, waitForClose });
+    },
+    [settle, transition],
+  );
+
+  const request = useCallback(
+    (owner: symbol, options: ConfirmOptions) =>
+      new Promise<boolean>((resolve) => {
+        if (options.signal?.aborted) {
+          resolve(false);
+          return;
+        }
+        const id = nextIdRef.current++;
+        const abort = () => cancelRequest(id);
+        options.signal?.addEventListener("abort", abort, { once: true });
+        pendingRef.current.set(id, {
+          owner,
+          resolve,
+          removeAbort: () => options.signal?.removeEventListener("abort", abort),
+        });
+        transition.requested({
+          id,
+          title: options.title,
+          description: options.description,
+          confirmLabel: options.confirmLabel,
+          cancelLabel: options.cancelLabel,
+        });
+      }),
+    [cancelRequest, transition],
+  );
+
+  const cancelOwner = useCallback(
+    (owner: symbol) => {
+      for (const [id, pending] of pendingRef.current) {
+        if (pending.owner === owner) cancelRequest(id);
+      }
+    },
+    [cancelRequest],
+  );
+  const context = useMemo(() => ({ request, cancelOwner }), [request, cancelOwner]);
+
+  function handleClose(dialog: HTMLDialogElement, id: number) {
+    closingIdRef.current = id;
+    transition.closingStarted(id);
+    const confirmed = dialog.returnValue === "confirmed";
+    dialog.returnValue = "";
+    settle(id, confirmed);
+    const animations = dialog
+      .getAnimations({ subtree: true })
+      .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity);
+    let timeout: ReturnType<typeof setTimeout>;
+    const deadline = new Promise<void>((resolve) => {
+      timeout = setTimeout(resolve, 2000);
+    });
+    void Promise.race([
+      Promise.allSettled(animations.map((animation) => animation.finished)),
+      deadline,
+    ]).then(() => {
+      clearTimeout(timeout);
+      if (mountedRef.current) transition.exitFinished(id);
+    });
+  }
+
+  return (
+    <ConfirmContext value={context}>
+      {children}
+      {active && (
+        <Dialog
+          key={active.id}
+          ref={dialogRef}
+          open={state.phase === "open"}
+          closedby="closerequest"
+          onClose={(event) => handleClose(event.currentTarget, active.id)}
+        >
+          {({ close }) => (
+            <DialogContent
+              title={active.title}
+              description={active.description}
+              actions={
+                <>
+                  <Button
+                    ref={cancelRef}
+                    color="text"
+                    onClick={() => {
+                      closingIdRef.current = active.id;
+                      transition.closingStarted(active.id);
+                      close();
+                    }}
+                  >
+                    {active.cancelLabel ?? copy.cancel}
+                  </Button>
+                  <Button
+                    onClick={() => {
+                      closingIdRef.current = active.id;
+                      transition.closingStarted(active.id);
+                      close("confirmed");
+                    }}
+                  >
+                    {active.confirmLabel}
+                  </Button>
+                </>
+              }
+            >
+              {null}
+            </DialogContent>
+          )}
+        </Dialog>
+      )}
+    </ConfirmContext>
+  );
+}

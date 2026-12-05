@@ -13,11 +13,13 @@ import {
   useState,
   type ComponentProps,
   type ReactNode,
+  type Ref,
 } from "react";
 import BEMHelper from "react-bem-helper";
 
 import type { DensityPreference } from "#/shared/constants/preferences";
 import { useLocalSlice } from "#/shared/hooks/use-local-slice";
+import { mergeRefs } from "#/shared/lib/merge-refs";
 
 const dialogBem = BEMHelper("dialog");
 
@@ -80,6 +82,7 @@ function supportsTopLayerExit() {
 
 export interface DialogProps {
   open: boolean;
+  ref?: Ref<HTMLDialogElement>;
   variant?: "standard" | "alert";
   /**
    * Overrides the surrounding density. Alert dialogs default to `medium`, because
@@ -286,6 +289,7 @@ function useDialogLifecycle({ open, closedby }: Pick<DialogProps, "open" | "clos
 
 export function Dialog({
   open,
+  ref,
   variant = "alert",
   density = variant === "alert" ? "medium" : undefined,
   onClose,
@@ -305,7 +309,7 @@ export function Dialog({
   return (
     <dialog
       {...dialogBem({ extra: className })}
-      ref={dialogRef}
+      ref={mergeRefs(dialogRef, ref)}
       role={variant === "alert" ? "alertdialog" : undefined}
       data-density={density}
       data-closing={isClosing ? "" : undefined}

@@ -78,3 +78,37 @@ overflows. It skips this resizing when reduced motion is requested.
 
 The component is adapted from
 [EskiMojo14/eskimojo's dialog](https://github.com/EskiMojo14/eskimojo/tree/bb4776b4d2060e4dfebc57dc79dc37899b6cce3e/src/shared/components/dialog).
+
+## Simple confirmations
+
+The app shell provides `ConfirmProvider` for simple yes/no decisions. Call
+`useConfirm` in a component beneath it:
+
+```tsx
+import { useConfirm } from "#/shared/components/confirm/context";
+
+const confirm = useConfirm();
+
+async function removeItem() {
+  const confirmed = await confirm({
+    title: "Remove this item?",
+    description: "The item will no longer appear in the catalogue.",
+    confirmLabel: "Remove item",
+  });
+  if (!confirmed) return;
+  // Check that the item is still current, then perform the removal.
+}
+```
+
+Confirmation resolves to `true`; Cancel, Escape, caller unmount, provider
+unmount, or an aborted optional `signal` resolve to `false`. Clicking the
+backdrop does not dismiss a confirmation. Concurrent requests are queued in
+order, and the next opens after the previous dialog's exit. A hook outside the
+provider throws. The safe action receives initial focus and the browser restores
+focus when the dialog closes.
+
+The caller owns the action and its success or error feedback. After awaiting,
+check that the target and relevant data are still current. Pass an
+`AbortSignal` when a pending request becomes invalid before its caller
+unmounts. For forms or mutations needing progress and inline errors inside the
+dialog, use `Dialog` directly instead.
