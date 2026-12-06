@@ -40,6 +40,12 @@ Declare every Vitest spy with an explicit resource-management `using`
 declaration. Follow [Linting conventions](linting.md#test-spies) for restoration
 and dependency-boundary examples.
 
+For controlled timers, `using timers = useFakeTimers()` from
+`#test/common/fake-timers` restores real timers when the scope exits, including
+on failure. Its timer methods have the same names as Vitest's; pass Vitest
+fake-timer options when only specific APIs should be replaced. Do not nest
+fake-timer scopes.
+
 Test user-visible behaviour and accessibility, not styling. Do not assert
 computed styles, CSS classes or style values; verify visual appearance through
 visual review instead. Temporary probe tests may inspect styling for one-off
