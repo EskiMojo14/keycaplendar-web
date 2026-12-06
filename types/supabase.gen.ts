@@ -352,6 +352,9 @@ isOneToOne: false
               "auth_user_id": string,"username": string
             }[]
                            },
+"admin_set_user_admin":
+{ Args: { "p_is_admin": boolean,"p_user_id": string }; Returns: undefined
+                           },
 "admin_set_user_designer":
 { Args: { "p_designer_username"?: string,"p_user_id": string }; Returns: undefined
                            },
