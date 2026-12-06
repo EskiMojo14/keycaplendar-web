@@ -31,7 +31,11 @@ application API. Extend an authenticated test with `databaseFixtures` and then
 `adminFixtures` to grant its disposable user the admin role; `adminRole.revoke()`
 removes it early when testing revocation, and the fixture cleans it up afterward.
 `databaseFixtures` also supplies `localDatabase` for other tests that need a
-direct local PostgreSQL connection.
+direct local PostgreSQL connection. For additional connections, use
+`await using client = await makeDbClient()` from `#e2e/fixtures`. Register
+transaction cleanup in a local `AsyncDisposableStack` declared after the
+clients, so it runs before they close. Release locks before awaiting queries
+that depend on them.
 
 Extend a test with `supabaseFixtures` for test-scoped `supabase` and
 `supabaseAdmin` SDK clients. The former starts signed out and uses the
