@@ -160,6 +160,7 @@ test("browser back restores the search without saving an abandoned draft", async
   await page.goto("/search?query=Peach");
   await page.waitForLoadState("networkidle");
   await expect(searchPage.search).toHaveValue("Peach");
+  await page.clock.pauseAt(new Date());
   // Editing the search replaces the current entry, so create a second same-page entry.
   await page.evaluate(() => history.pushState(null, "", "/search?query=Cherry"));
   await expect(searchPage.search).toHaveValue("Cherry");
@@ -167,7 +168,7 @@ test("browser back restores the search without saving an abandoned draft", async
   await searchPage.search.fill("Unfinished");
   await page.goBack();
   await expect(searchPage.search).toHaveValue("Peach");
-  await page.waitForTimeout(2200);
+  await page.clock.fastForward(2001);
   await expect(page).toHaveURL("/search?query=Peach");
   await expect
     .poll(() => page.evaluate(() => localStorage.getItem("keycaplendar.search-history")))
