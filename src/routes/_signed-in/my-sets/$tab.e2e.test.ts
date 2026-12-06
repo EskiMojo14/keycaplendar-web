@@ -37,11 +37,14 @@ authenticatedTest(
     }
 
     await page.goto("/");
-    await page.waitForLoadState("networkidle");
     await expect(appBar.accountButton.getByText("E", { exact: true })).toBeVisible();
-    await appBar.accountButton.focus();
-    await appBar.accountButton.press("Enter");
-    await expect(page.getByRole("group", { name: testUser.email })).toBeVisible();
+    const accountGroup = page.getByRole("group", { name: testUser.email });
+    await expect(async () => {
+      if (await accountGroup.isVisible()) return;
+      await appBar.accountButton.focus();
+      await appBar.accountButton.press("Enter");
+      await expect(accountGroup).toBeVisible({ timeout: 1000 });
+    }).toPass();
     await expect(appBar.signOut).toBeFocused();
     await appBar.signOut.press("Escape");
     await expect(appBar.accountButton).toBeFocused();
@@ -50,9 +53,9 @@ authenticatedTest(
 
     await expect(appBar.accountButton.getByText("T", { exact: true })).toBeVisible();
     await appBar.accountButton.click();
-    const accountGroup = page.getByRole("group", { name: `Test User ${testUser.email}` });
-    await expect(accountGroup.getByText("Test User", { exact: true })).toBeVisible();
-    await expect(accountGroup.getByText(testUser.email, { exact: true })).toBeVisible();
+    const updatedAccountGroup = page.getByRole("group", { name: `Test User ${testUser.email}` });
+    await expect(updatedAccountGroup.getByText("Test User", { exact: true })).toBeVisible();
+    await expect(updatedAccountGroup.getByText(testUser.email, { exact: true })).toBeVisible();
     await appBar.accountButton.click();
     await updateUserMetadata({ avatar_url: "/logo192.png" });
 
@@ -62,7 +65,6 @@ authenticatedTest(
     await updateUserMetadata({ avatar_url: "/logo192.png" });
     await expect(appBar.accountButton.getByAltText("")).toBeVisible();
     await page.reload();
-    await page.waitForLoadState("networkidle");
     await expect(appBar.accountButton.getByAltText("")).toBeVisible();
     await appBar.accountButton.click();
     await expect(page.getByRole("group", { name: `Test User ${testUser.email}` })).toBeVisible();
