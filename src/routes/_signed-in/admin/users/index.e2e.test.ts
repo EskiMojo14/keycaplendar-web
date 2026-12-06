@@ -196,6 +196,79 @@ adminTest(
 );
 
 adminTest(
+  "granting admin access does not deadlock with deletion of the caller",
+  async ({ localDatabase, testStack, testUser }) => {
+    const target = randomUUID();
+    await localDatabase.query("INSERT INTO auth.users (id, email) VALUES ($1, $2)", [
+      target,
+      `grant-locks-${target}@example.com`,
+    ]);
+    testStack.defer(async () => {
+      await localDatabase.query("DELETE FROM auth.users WHERE id = $1", [target]);
+    });
+
+    const connectionString = getLocalSupabase().databaseUrl;
+    const deletion = new Client({ connectionString });
+    const grant = new Client({ connectionString });
+    await deletion.connect();
+    await grant.connect();
+    let granting: Promise<unknown> | undefined;
+    let grantFinished = false;
+    let grantError: unknown;
+    try {
+      await deletion.query("BEGIN");
+      await deletion.query("SET LOCAL statement_timeout = '5s'");
+      await deletion.query("SELECT 1 FROM auth.users WHERE id = $1 FOR UPDATE", [testUser.id]);
+      await grant.query("BEGIN");
+      await grant.query("SET LOCAL statement_timeout = '10s'");
+      await grant.query("SELECT set_config('request.jwt.claim.sub', $1, true)", [testUser.id]);
+      const { rows } = await grant.query<{ pid: number }>("SELECT pg_backend_pid() AS pid");
+      const pid = rows[0]?.pid;
+      if (!pid) throw new Error("Missing database backend ID.");
+      granting = grant.query("SELECT public.admin_set_user_admin($1, true)", [target]).then(
+        () => {
+          grantFinished = true;
+          return null;
+        },
+        (error: unknown) => {
+          grantFinished = true;
+          grantError = error;
+          return error;
+        },
+      );
+      await expect
+        .poll(async () => {
+          if (grantFinished) {
+            throw grantError ?? new Error("The grant completed without waiting.");
+          }
+          const result = await localDatabase.query<{ waiting: boolean }>(
+            "SELECT wait_event_type = 'Lock' AS waiting FROM pg_stat_activity WHERE pid = $1",
+            [pid],
+          );
+          return result.rows[0]?.waiting;
+        })
+        .toBe(true);
+
+      await deletion.query("DELETE FROM auth.users WHERE id = $1", [testUser.id]);
+      await deletion.query("COMMIT");
+      expect(await granting).toMatchObject({ code: "42501" });
+      await grant.query("ROLLBACK");
+      const result = await localDatabase.query(
+        "SELECT 1 FROM private.user_roles WHERE user_id = $1 AND role = 'admin'",
+        [target],
+      );
+      expect(result.rowCount).toBe(0);
+    } finally {
+      await deletion.query("ROLLBACK");
+      if (granting) await granting;
+      await grant.query("ROLLBACK");
+      await deletion.end();
+      await grant.end();
+    }
+  },
+);
+
+adminTest(
   "confirmed role toggles play selection sounds only after successful changes",
   async ({ page, localDatabase, testStack, testUser, network }) => {
     const email = `sound-${randomUUID()}@example.com`;
