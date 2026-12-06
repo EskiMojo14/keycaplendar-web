@@ -46,6 +46,18 @@ applying them; linking or pulling a hosted project can record migration
 metadata remotely. See [data authorization](docs/data-authorization.md) for
 the roles, SDK RPCs, and first-admin bootstrap.
 
+To grant admin access to your own local Auth account, sign in through the local
+app and run:
+
+```bash
+vpr supabase:promote-local-admin --email <local-auth-email>
+```
+
+The command connects only to the loopback database reported by the local
+Supabase CLI and is safe to repeat. It fails if the account does not exist in
+local Auth. A database reset removes local Auth accounts, so sign in locally
+and run the command again after resetting.
+
 The Supabase secret key is only needed for server-side privileged operations.
 Keep it in the server runtime environment, never put it in tracked `.env` or
 expose it with a `VITE_` prefix, and never commit it.
