@@ -42,6 +42,7 @@ import {
   adminDesignersKey,
   adminUsersKey,
   adminUsersOptions,
+  normalizeUserListFilters,
 } from "./queries";
 import type { AdminUsersPage } from "./queries";
 
@@ -52,11 +53,13 @@ const usersBackdrop = materialShape("Pentagon");
 const routeApi = getRouteApi("/_signed-in/admin/users/");
 
 export function UserList() {
-  const { sortBy, sortDir, query = "", filter } = routeApi.useSearch();
+  const search = routeApi.useSearch();
   const { supabase, account } = routeApi.useRouteContext();
-  const roles = [...(filter ?? [])].toSorted();
   if (!account) throw new Error("An account is required to list users.");
-  const filters = { accountId: account.id, query, roles, sortBy, sortDir };
+  const filters = {
+    accountId: account.id,
+    ...normalizeUserListFilters(search),
+  };
   const resetKey = JSON.stringify(filters);
   return (
     <QueryErrorResetBoundary>

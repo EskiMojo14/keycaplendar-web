@@ -8,6 +8,7 @@ import { UserList } from "#/routes/_signed-in/admin/users/-components/list/index
 import {
   adminDesignerOptions,
   adminUsersOptions,
+  normalizeUserListFilters,
 } from "#/routes/_signed-in/admin/users/-components/list/queries";
 import { SearchBar } from "#/shared/components/search/search-bar/index.tsx";
 import { pageMetadata } from "#/shared/lib/metadata";
@@ -35,12 +36,7 @@ export const Route = createFileRoute("/_signed-in/admin/users/")({
   search: {
     middlewares: [stripSearchParams(v.getDefaults(searchSchema))],
   },
-  loaderDeps: ({ search: { query = "", filter, sortBy, sortDir } }) => ({
-    query,
-    roles: [...(filter ?? [])].toSorted(),
-    sortBy,
-    sortDir,
-  }),
+  loaderDeps: ({ search }) => normalizeUserListFilters(search),
   loader: async ({ context: { account, queryClient, supabase }, deps }) => {
     if (!account?.roles.includes("admin")) return;
     await Promise.all([

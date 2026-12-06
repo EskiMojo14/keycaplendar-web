@@ -16,6 +16,22 @@ interface UserListFilters {
   sortDir: SortDir;
 }
 
+interface UserListFilterInput {
+  query?: string;
+  filter?: ReadonlySet<Role>;
+  sortBy: SortBy;
+  sortDir: SortDir;
+}
+
+export function normalizeUserListFilters({
+  query = "",
+  filter,
+  sortBy,
+  sortDir,
+}: UserListFilterInput) {
+  return { query, roles: [...(filter ?? [])].toSorted(), sortBy, sortDir };
+}
+
 interface UserCursor {
   id: string;
   value: string | null;
