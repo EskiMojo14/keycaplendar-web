@@ -31,7 +31,8 @@
       "problemMatcher": [],
       "presentation": {
         "group": "development-services",
-        "panel": "dedicated"
+        "panel": "dedicated",
+        "close": true
       }
     },
     {
