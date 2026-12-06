@@ -73,6 +73,7 @@ export function SortModal<Value extends string>({
         label={sortByLabel}
         options={options}
         value={sortBy}
+        leadingIcon={selectedOption.icon}
         onValueChange={(nextSortBy) => {
           if (!nextSortBy || nextSortBy === sortBy) return;
           const nextOption = options.find((option) => option.value === nextSortBy);
