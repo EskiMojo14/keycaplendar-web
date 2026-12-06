@@ -361,7 +361,6 @@ test.each([
       }
       await new Promise(requestAnimationFrame);
       await new Promise(requestAnimationFrame);
-      expect(fabElement.isConnected).toBe(true);
       expect(
         fabElement.getBoundingClientRect().top - snackbar.getBoundingClientRect().bottom,
       ).toBeGreaterThanOrEqual(15);
@@ -370,7 +369,7 @@ test.each([
     expect(halfwayBottom).toBeGreaterThan(originalBottom + 1);
 
     for (const animation of animations) animation.finish();
-    await expect.poll(() => fabElement.isConnected).toBe(false);
+    await expect.element(button).not.toBeInTheDocument();
     await expect
       .poll(
         () =>

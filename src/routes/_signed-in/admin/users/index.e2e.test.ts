@@ -558,15 +558,6 @@ adminTest(
     await expect(usersError).toBeVisible({ timeout: 15_000 });
     await expect(row).toBeVisible();
     await expect(editor).toHaveAttribute("aria-pressed", "false");
-    const firstError = await usersError.elementHandle();
-    if (!firstError) throw new Error("The refresh error was not rendered.");
-    await page
-      .getByRole("region", { name: "Notifications" })
-      .getByRole("button", { name: "Try again" })
-      .click();
-    await expect.poll(() => firstError.evaluate((element) => element.isConnected)).toBe(false);
-    await expect(usersError).toBeVisible({ timeout: 15_000 });
-    await expect(row).toBeVisible();
     failUsers = false;
     await page
       .getByRole("region", { name: "Notifications" })

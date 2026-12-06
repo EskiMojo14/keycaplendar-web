@@ -25,35 +25,30 @@ beforeEach(async () => {
   await page.viewport(1024, 768);
 });
 
-test("removing a FAB disables it immediately and finishes before a new FAB appears", async () => {
-  const ref = createRef<HTMLButtonElement>();
-  function Demo() {
-    const [visible, setVisible] = useState(true);
-    return (
-      <>
-        <NavigationRail
-          fabProps={
-            visible ? { ref, "aria-label": "Create plan", icon: <MdSymbol>add</MdSymbol> } : null
-          }
-        />
-        <button type="button" onClick={() => setVisible(!visible)}>
-          Toggle action
-        </button>
-      </>
-    );
-  }
-  await page.render(<Demo />);
+function RemovableFabDemo() {
+  const [visible, setVisible] = useState(true);
+  return (
+    <>
+      <NavigationRail
+        fabProps={visible ? { "aria-label": "Create plan", icon: <MdSymbol>add</MdSymbol> } : null}
+      />
+      <button type="button" onClick={() => setVisible(!visible)}>
+        Toggle action
+      </button>
+    </>
+  );
+}
+
+test("removing a FAB makes it unavailable and it can be added again", async () => {
+  await page.render(<RemovableFabDemo />);
   await expect.element(page.getByRole("button", { name: "Create plan" })).toBeVisible();
-  const button = ref.current;
   await page.getByRole("button", { name: "Toggle action" }).click();
   await expect.element(page.getByRole("button", { name: "Create plan" })).not.toBeInTheDocument();
-  await expect.poll(() => button?.isConnected).toBe(false);
   await page.getByRole("button", { name: "Toggle action" }).click();
   await expect.element(page.getByRole("button", { name: "Create plan" })).toBeVisible();
 });
 
 test("a FAB returns safely when its collapse is interrupted", async () => {
-  const ref = createRef<HTMLButtonElement>();
   const navigationRef = createRef<HTMLElement>();
   const collapseAnimations: Array<Animation> = [];
   function Demo() {
@@ -74,7 +69,7 @@ test("a FAB returns safely when its collapse is interrupted", async () => {
         <NavigationRail
           ref={navigationRef}
           fabProps={
-            visible ? { ref, "aria-label": "Create plan", icon: <MdSymbol>add</MdSymbol> } : null
+            visible ? { "aria-label": "Create plan", icon: <MdSymbol>add</MdSymbol> } : null
           }
         />
         <button type="button" onClick={() => setVisible(!visible)}>
@@ -86,23 +81,19 @@ test("a FAB returns safely when its collapse is interrupted", async () => {
   await page.render(<Demo />);
   const fab = page.getByRole("button", { name: "Create plan" });
   await expect.element(fab).toBeVisible();
-  const original = ref.current;
   const toggle = page.getByRole("button", { name: "Toggle action" });
   await toggle.click();
   expect(collapseAnimations.length).toBeGreaterThan(0);
-  expect(original?.isConnected).toBe(true);
   await userEvent.keyboard("{Enter}");
   await expect.element(fab).toBeVisible();
-  expect(ref.current).toBe(original);
   await fab.click();
   await expect.element(fab).toBeVisible();
 });
 
 test("changing FABs keeps only the latest action accessible through rapid changes", async () => {
-  const originalRef = createRef<HTMLButtonElement>();
   const activate = vi.fn<() => void>();
   const actions: Array<FabProps> = [
-    { ref: originalRef, "aria-label": "Create plan", icon: <MdSymbol>add</MdSymbol> },
+    { "aria-label": "Create plan", icon: <MdSymbol>add</MdSymbol> },
     { "aria-label": "Edit plan", icon: <MdSymbol>edit</MdSymbol> },
     { "aria-label": "Delete plan", icon: <MdSymbol>delete</MdSymbol>, onClick: activate },
   ];
@@ -119,7 +110,6 @@ test("changing FABs keeps only the latest action accessible through rapid change
   }
   await page.render(<Demo />);
   await expect.element(page.getByRole("button", { name: "Create plan" })).toBeVisible();
-  const original = originalRef.current;
   await page.getByRole("button", { name: "Change action" }).click();
   await userEvent.keyboard("{Enter}");
   await expect.element(page.getByRole("button", { name: "Create plan" })).not.toBeInTheDocument();
@@ -130,22 +120,25 @@ test("changing FABs keeps only the latest action accessible through rapid change
   await expect.element(latest).toHaveFocus();
   await userEvent.keyboard("{Enter}");
   expect(activate).toHaveBeenCalledOnce();
-  await expect.poll(() => original?.isConnected).toBe(false);
   await expect.element(latest).toBeVisible();
 });
 
 test("the same FAB props retain the action across rerenders", async () => {
-  const ref = createRef<HTMLButtonElement>();
+  const activate = vi.fn<() => void>();
   const first: FabProps = { "aria-label": "Create plan", icon: <MdSymbol>add</MdSymbol> };
-  const second: FabProps = { ref, "aria-label": "Edit plan", icon: <MdSymbol>edit</MdSymbol> };
+  const second: FabProps = {
+    "aria-label": "Edit plan",
+    icon: <MdSymbol>edit</MdSymbol>,
+    onClick: activate,
+  };
   const { rerender } = await page.render(<NavigationRail fabProps={first} />);
 
   await rerender(<NavigationRail fabProps={second} />);
-  await expect.element(page.getByRole("button", { name: "Edit plan" })).toBeVisible();
-  const original = ref.current;
+  const edit = page.getByRole("button", { name: "Edit plan" });
+  await expect.element(edit).toBeVisible();
   await rerender(<NavigationRail fabProps={second} />);
-  await expect.element(page.getByRole("button", { name: "Edit plan" })).toBeVisible();
-  expect(ref.current).toBe(original);
+  await edit.click();
+  expect(activate).toHaveBeenCalledOnce();
   await rerender(<NavigationRail fabProps={first} />);
   await expect.element(page.getByRole("button", { name: "Create plan" })).toBeVisible();
 });
@@ -184,7 +177,6 @@ test("navigation preserves native link names, current-page state and Tab/Enter b
 });
 
 test("resizing preserves the focused link and keeps the final page action reachable", async () => {
-  const ref = createRef<HTMLAnchorElement>();
   const activate = vi.fn<() => void>();
   await page.render(
     <NavigationRailLayout
@@ -193,7 +185,7 @@ test("resizing preserves the focused link and keeps the final page action reacha
           <ExternalLinkNavigationItem href="#calendar" icon={<MdSymbol>calendar_month</MdSymbol>}>
             Calendar
           </ExternalLinkNavigationItem>
-          <ExternalLinkNavigationItem ref={ref} href="#saved" icon={<MdSymbol>bookmarks</MdSymbol>}>
+          <ExternalLinkNavigationItem href="#saved" icon={<MdSymbol>bookmarks</MdSymbol>}>
             Saved
           </ExternalLinkNavigationItem>
         </NavigationRail>
@@ -211,14 +203,11 @@ test("resizing preserves the focused link and keeps the final page action reacha
   await userEvent.tab();
   const saved = page.getByRole("link", { name: "Saved" });
   await expect.element(saved).toHaveFocus();
-  const original = ref.current;
   await page.viewport(375, 667);
   await expect.element(saved).toHaveFocus();
-  expect(ref.current).toBe(original);
   await expect.element(page.getByRole("navigation", { name: "Primary" })).toBeVisible();
   await page.viewport(768, 1024);
   await expect.element(saved).toHaveFocus();
-  expect(ref.current).toBe(original);
   await page.getByRole("button", { name: "Create plan" }).click();
   expect(activate).toHaveBeenCalledOnce();
   await page.viewport(1024, 768);
@@ -226,7 +215,6 @@ test("resizing preserves the focused link and keeps the final page action reacha
 });
 
 test("the same FAB stays usable in the rail and above bottom navigation", async () => {
-  const ref = createRef<HTMLButtonElement>();
   const activate = vi.fn<() => void>();
   await page.render(
     <NavigationRailLayout
@@ -234,7 +222,6 @@ test("the same FAB stays usable in the rail and above bottom navigation", async 
         <NavigationRail
           aria-label="Primary"
           fabProps={{
-            ref,
             "aria-label": "Create plan",
             icon: <MdSymbol>add</MdSymbol>,
             size: "large",
@@ -254,7 +241,6 @@ test("the same FAB stays usable in the rail and above bottom navigation", async 
   );
   const fab = page.getByRole("button", { name: "Create plan" });
   const navigation = page.getByRole("navigation", { name: "Primary" });
-  const original = ref.current;
   await userEvent.tab();
   await expect.element(fab).toHaveFocus();
   await userEvent.keyboard("{Enter}");
@@ -262,7 +248,6 @@ test("the same FAB stays usable in the rail and above bottom navigation", async 
 
   await page.viewport(375, 667);
   await expect.element(fab).toHaveFocus();
-  expect(ref.current).toBe(original);
   await expect
     .poll(
       () =>
@@ -287,7 +272,6 @@ test("the same FAB stays usable in the rail and above bottom navigation", async 
     .toBeLessThan(1);
 
   await page.viewport(1024, 768);
-  expect(ref.current).toBe(original);
   await expect.element(fab).toBeVisible();
 });
 

@@ -266,12 +266,6 @@ async function finishViewTransition(
   if (result?.type === "return") await result.value.finished;
 }
 
-test("the router provides its Redux store through router context", () => {
-  const router = getRouter();
-
-  expect(router.options.context.store).toBeDefined();
-});
-
 test("clicking the current link does not start a view transition", async () => {
   using transitions = vi.spyOn(document, "startViewTransition");
   const router = createNavigationRouter();

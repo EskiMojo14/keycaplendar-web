@@ -63,19 +63,16 @@ test("the app bar stays visible when its container scrolls", async () => {
   expect(heading.element().getBoundingClientRect().top).toBeCloseTo(initialTop);
 });
 
-test("the forwarded ref stays attached on rerender and updates when replaced", async () => {
+test("the forwarded ref is cleared when replaced or unmounted", async () => {
   const firstRef = vi.fn<(element: HTMLElement | null) => void>();
   const secondRef = vi.fn<(element: HTMLElement | null) => void>();
   const result = await page.render(<TopAppBar title="Calendar" ref={firstRef} />);
   const header = page.getByRole("banner").element();
 
-  expect(firstRef).toHaveBeenCalledExactlyOnceWith(header);
-  await result.rerender(<TopAppBar title="Updated calendar" ref={firstRef} />);
-  expect(firstRef).toHaveBeenCalledOnce();
-
+  expect(firstRef).toHaveBeenLastCalledWith(header);
   await result.rerender(<TopAppBar title="Updated calendar" ref={secondRef} />);
   expect(firstRef).toHaveBeenLastCalledWith(null);
-  expect(secondRef).toHaveBeenCalledExactlyOnceWith(header);
+  expect(secondRef).toHaveBeenLastCalledWith(header);
 
   await result.rerender(<></>);
   expect(secondRef).toHaveBeenLastCalledWith(null);

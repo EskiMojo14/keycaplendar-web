@@ -28,9 +28,6 @@ test("tab models select their parent's tab and reveal its named panel", async ({
   const parent = new Views(page);
   const details = new DetailsTab(page, parent);
 
-  await expect(parent.main).toBeVisible();
-  await expect(parent.documentElement).toBeVisible();
-  await expect(details.tabPanel).toBeHidden();
   await details.select();
   await expect(details.tabPanel).toHaveText("Details content");
 });

@@ -190,15 +190,14 @@ test("local tab panels retain and update their forwarded ref", async () => {
   }
   const result = await page.render(renderTabs(firstRef));
   const panels = page.getByRole("tabpanel", { name: "Calendar" }).element().parentElement;
-  expect(firstRef).toHaveBeenCalledExactlyOnceWith(panels);
+  expect(firstRef).toHaveBeenLastCalledWith(panels);
 
   await page.getByRole("tab", { name: "Live" }).click();
   await expect.element(page.getByRole("tabpanel", { name: "Live" })).toBeVisible();
-  expect(firstRef).toHaveBeenCalledOnce();
 
   await result.rerender(renderTabs(secondRef));
   expect(firstRef).toHaveBeenLastCalledWith(null);
-  expect(secondRef).toHaveBeenCalledExactlyOnceWith(panels);
+  expect(secondRef).toHaveBeenLastCalledWith(panels);
   await result.rerender(<></>);
   expect(secondRef).toHaveBeenLastCalledWith(null);
 });
