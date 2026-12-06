@@ -1,0 +1,6 @@
+.confirm {
+  &__action--destructive:not(:disabled, [aria-disabled="true"]) {
+    background-color: var(--md-sys-color-error);
+    color: var(--md-sys-color-on-error);
+  }
+}
