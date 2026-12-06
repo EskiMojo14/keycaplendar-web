@@ -528,6 +528,7 @@ adminTest(
   "failed background refreshes retain users and offer snackbar retries",
   async ({ page, network, localDatabase, testStack }) => {
     test.setTimeout(60_000);
+    await page.clock.install();
     const email = `refresh-${randomUUID()}@example.com`;
     const userId = randomUUID();
     await localDatabase.sql`INSERT INTO auth.users (id, email) VALUES (${userId}, ${email})`;
@@ -541,21 +542,30 @@ adminTest(
     await expect(row).toBeVisible();
     let failUsers = true;
     let failDesigners = false;
+    let usersFailures = 0;
+    let designersFailures = 0;
     network.use(
-      http.post("*/rest/v1/rpc/admin_users", () =>
-        failUsers ? HttpResponse.json({ message: "Unavailable" }, { status: 503 }) : passthrough(),
-      ),
-      http.post("*/rest/v1/rpc/admin_designer_options", () =>
-        failDesigners
-          ? HttpResponse.json({ message: "Unavailable" }, { status: 503 })
-          : passthrough(),
-      ),
+      http.post("*/rest/v1/rpc/admin_users", () => {
+        if (!failUsers) return passthrough();
+        usersFailures++;
+        return HttpResponse.json({ message: "Unavailable" }, { status: 503 });
+      }),
+      http.post("*/rest/v1/rpc/admin_designer_options", () => {
+        if (!failDesigners) return passthrough();
+        designersFailures++;
+        return HttpResponse.json({ message: "Unavailable" }, { status: 503 });
+      }),
     );
     const editor = page.getByRole("button", { name: `Editor access for ${email}` });
     await editor.click();
     await page.getByRole("button", { name: "Grant editor access", exact: true }).click();
     const usersError = page.getByText("Could not refresh users. The list may be out of date.");
-    await expect(usersError).toBeVisible({ timeout: 15_000 });
+    // Let each network response schedule its next retry before advancing again.
+    await expect(async () => {
+      await page.clock.fastForward(1000);
+      await expect(usersError).toBeVisible({ timeout: 200 });
+    }).toPass({ intervals: [100], timeout: 15_000 });
+    expect(usersFailures).toBeGreaterThan(1);
     await expect(row).toBeVisible();
     await expect(editor).toHaveAttribute("aria-pressed", "false");
     failUsers = false;
@@ -573,7 +583,11 @@ adminTest(
     const designersError = page.getByText(
       "Could not refresh designer options. They may be out of date.",
     );
-    await expect(designersError).toBeVisible({ timeout: 15_000 });
+    await expect(async () => {
+      await page.clock.fastForward(1000);
+      await expect(designersError).toBeVisible({ timeout: 200 });
+    }).toPass({ intervals: [100], timeout: 15_000 });
+    expect(designersFailures).toBeGreaterThan(1);
     await expect(row).toBeVisible();
     await expect(editor).toHaveAttribute("aria-pressed", "false");
     failDesigners = false;
@@ -587,64 +601,71 @@ adminTest(
   },
 );
 
-adminTest("search remains editable while results load", async ({ page, network }) => {
-  await page.goto("/admin/users");
-  await expect(page.getByRole("list", { name: "Users" })).toBeVisible();
-  let firstSearchStarted = false;
-  network.use(
-    http.post<Record<string, string>, { p_query: string }>(
-      "*/rest/v1/rpc/admin_users",
-      async ({ request }) => {
-        const body = await request.json();
-        if (body.p_query === "no-such-list-us") {
-          firstSearchStarted = true;
-          await new Promise((resolve) => setTimeout(resolve, 800));
-        }
-        return passthrough();
-      },
-    ),
-  );
-  const search = page.getByRole("searchbox", { name: "Search users" });
-  await search.fill("no-such-list-us");
-  await expect.poll(() => firstSearchStarted).toBe(true);
-  await search.pressSequentially("er");
-  await expect(search).toHaveValue("no-such-list-user");
-  await expect(page).toHaveURL(/query=no-such-list-user/);
-  await expect(page.getByRole("heading", { name: "No users found" })).toBeVisible();
-  await expect(search).toHaveValue("no-such-list-user");
-});
+adminTest.describe("independent search scenarios", () => {
+  adminTest.describe.configure({ mode: "parallel" });
 
-adminTest(
-  "search waits for typing to settle before requesting users",
-  async ({ page, network }) => {
+  adminTest("search remains editable while results load", async ({ page, network }) => {
     await page.goto("/admin/users");
     await expect(page.getByRole("list", { name: "Users" })).toBeVisible();
-    const queries: Array<string> = [];
+    let firstSearchStarted = false;
     network.use(
       http.post<Record<string, string>, { p_query: string }>(
         "*/rest/v1/rpc/admin_users",
         async ({ request }) => {
           const body = await request.json();
-          queries.push(body.p_query);
+          if (body.p_query === "no-such-list-us") {
+            firstSearchStarted = true;
+            await new Promise((resolve) => setTimeout(resolve, 800));
+          }
           return passthrough();
         },
       ),
     );
     const search = page.getByRole("searchbox", { name: "Search users" });
-    await search.pressSequentially("no-such-list-user", { delay: 30 });
+    await search.fill("no-such-list-us");
+    await expect.poll(() => firstSearchStarted).toBe(true);
+    await search.pressSequentially("er");
     await expect(search).toHaveValue("no-such-list-user");
+    await expect(page).toHaveURL(/query=no-such-list-user/);
     await expect(page.getByRole("heading", { name: "No users found" })).toBeVisible();
-    expect(queries).toEqual(["no-such-list-user"]);
-  },
-);
+    await expect(search).toHaveValue("no-such-list-user");
+  });
 
-adminTest("the local test admin is hidden from the user list", async ({ page, localDatabase }) => {
-  const result =
-    await localDatabase.sql`SELECT id FROM auth.users WHERE id = ${"b6288c4c-f49d-4c54-8666-290b8451a3e2"} AND email = ${"e2e-admin@example.invalid"}`;
-  expect(result.rowCount).toBe(1);
-  await page.goto("/admin/users");
-  await page.getByRole("searchbox", { name: "Search users" }).fill("e2e-admin@example.invalid");
-  await expect(page.getByRole("heading", { name: "No users found" })).toBeVisible();
+  adminTest(
+    "search waits for typing to settle before requesting users",
+    async ({ page, network }) => {
+      await page.goto("/admin/users");
+      await expect(page.getByRole("list", { name: "Users" })).toBeVisible();
+      const queries: Array<string> = [];
+      network.use(
+        http.post<Record<string, string>, { p_query: string }>(
+          "*/rest/v1/rpc/admin_users",
+          async ({ request }) => {
+            const body = await request.json();
+            queries.push(body.p_query);
+            return passthrough();
+          },
+        ),
+      );
+      const search = page.getByRole("searchbox", { name: "Search users" });
+      await search.pressSequentially("no-such-list-user", { delay: 30 });
+      await expect(search).toHaveValue("no-such-list-user");
+      await expect(page.getByRole("heading", { name: "No users found" })).toBeVisible();
+      expect(queries).toEqual(["no-such-list-user"]);
+    },
+  );
+
+  adminTest(
+    "the local test admin is hidden from the user list",
+    async ({ page, localDatabase }) => {
+      const result =
+        await localDatabase.sql`SELECT id FROM auth.users WHERE id = ${"b6288c4c-f49d-4c54-8666-290b8451a3e2"} AND email = ${"e2e-admin@example.invalid"}`;
+      expect(result.rowCount).toBe(1);
+      await page.goto("/admin/users");
+      await page.getByRole("searchbox", { name: "Search users" }).fill("e2e-admin@example.invalid");
+      await expect(page.getByRole("heading", { name: "No users found" })).toBeVisible();
+    },
+  );
 });
 
 adminTest(
