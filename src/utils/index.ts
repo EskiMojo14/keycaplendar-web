@@ -34,7 +34,6 @@ export async function promiseAllKeyed<T extends Record<PropertyKey, unknown>>(
   const entries = await Promise.all(pendingEntries);
   const result: Record<PropertyKey, unknown> = Object.fromEntries(entries);
 
-  // Each enumerable own key retains its corresponding awaited value.
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion
   return result as AwaitedProperties<T>;
 }
