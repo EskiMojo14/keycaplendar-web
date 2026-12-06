@@ -281,7 +281,7 @@ export function AdminUserItem({
             supportingText={copy.userItem.designer.description}
             options={designerOptions}
             value={draft.designerUsername ?? noDesignerValue}
-            disabled={saving}
+            aria-disabled={saving}
             onValueChange={(designerUsername) =>
               onChange({
                 ...draft,
