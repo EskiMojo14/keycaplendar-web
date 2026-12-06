@@ -1,0 +1,99 @@
+import { useState } from "react";
+import { expect, fn, waitFor } from "storybook/test";
+
+import { MdSymbol } from "#/shared/components/symbol";
+import preview from "#storybook/preview";
+
+import { SortModal } from "./index";
+import type { SortModalProps, SortOption } from "./index";
+
+type SortField = "name" | "created";
+
+const options: ReadonlyArray<SortOption<SortField>> = [
+  {
+    value: "name",
+    label: "Name",
+    defaultOrder: "asc",
+    icon: <MdSymbol>badge</MdSymbol>,
+    order: {
+      asc: { label: "A-Z", icon: <MdSymbol canFill={false}>sort_by_alpha</MdSymbol> },
+      desc: { label: "Z-A", icon: <MdSymbol canFill={false}>sort_by_alpha</MdSymbol> },
+    },
+  },
+  {
+    value: "created",
+    label: "Created",
+    defaultOrder: "desc",
+    icon: <MdSymbol canFill={false}>person_add</MdSymbol>,
+    order: {
+      asc: { label: "Oldest", icon: <MdSymbol canFill={false}>history</MdSymbol> },
+      desc: { label: "Newest", icon: <MdSymbol canFill={false}>update</MdSymbol> },
+    },
+  },
+];
+
+function SortStory(args: SortModalProps<SortField>) {
+  const [selection, setSelection] = useState({ sortBy: args.sortBy, sortDir: args.sortDir });
+  return (
+    <SortModal
+      {...args}
+      {...selection}
+      onChange={(nextSelection) => {
+        setSelection(nextSelection);
+        args.onChange(nextSelection);
+      }}
+    />
+  );
+}
+
+const meta = preview.meta({
+  title: "Components/Sort modal",
+  component: SortStory,
+  args: {
+    label: "Sort items",
+    sortByLabel: "Sort by",
+    orderLabel: "Sort order",
+    options,
+    sortBy: "created",
+    sortDir: "desc",
+    onChange: fn(),
+  },
+  parameters: { controls: { disable: true } },
+});
+
+export const SortItems = meta.story({
+  play: async ({ canvas, userEvent, args }) => {
+    const trigger = canvas.getByRole("button", { name: "Sort items" });
+    await userEvent.click(trigger);
+    const field = canvas.getByRole("combobox", { name: "Sort by" });
+    await waitFor(() => expect(field).toBeVisible());
+    await expect(field).toHaveValue("Created");
+    await expect(canvas.getByRole("button", { name: "Newest" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await userEvent.click(field);
+    await userEvent.click(canvas.getByRole("option", { name: "Name" }));
+    await expect(field).toHaveValue("Name");
+    await expect(canvas.getByRole("button", { name: "A-Z" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(args.onChange).toHaveBeenLastCalledWith({ sortBy: "name", sortDir: "asc" });
+    await userEvent.click(canvas.getByRole("button", { name: "Z-A" }));
+    await expect(canvas.getByRole("button", { name: "Z-A" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(args.onChange).toHaveBeenLastCalledWith({ sortBy: "name", sortDir: "desc" });
+    await userEvent.click(field);
+    await userEvent.click(canvas.getByRole("option", { name: "Created" }));
+    await expect(canvas.getByRole("button", { name: "Newest" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(args.onChange).toHaveBeenLastCalledWith({ sortBy: "created", sortDir: "desc" });
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(trigger).toHaveFocus());
+  },
+});

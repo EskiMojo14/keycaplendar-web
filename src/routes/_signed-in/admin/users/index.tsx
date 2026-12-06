@@ -1,16 +1,17 @@
 import { materialShape } from "@kyralabs/m3e-shapes";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import * as v from "valibot";
 
-import { IconButton } from "#/shared/components/buttons/icon-button/index.tsx";
 import { EmptyState } from "#/shared/components/empty-state";
 import { SearchBar } from "#/shared/components/search/search-bar/index.tsx";
 import { MdSymbol } from "#/shared/components/symbol";
 import { pageMetadata } from "#/shared/lib/metadata";
+import { sortParamsEntries } from "#/shared/lib/sort.ts";
 import { ensureSetSchema } from "#/shared/lib/valibot";
 
 import { UsersFilter } from "./-components/filter/index.tsx";
-import { roleSchema } from "./-constants";
+import { UsersSort } from "./-components/sort/index.tsx";
+import { roleSchema, sortBySchema, sortOrderDefaults } from "./-constants";
 import * as copy from "./-copy";
 
 import userStyles from "./index.css?url";
@@ -20,24 +21,22 @@ const usersBackdrop = materialShape("Pentagon");
 const searchSchema = v.object({
   query: v.optional(v.string()),
   filter: v.optional(ensureSetSchema(roleSchema)),
+  ...sortParamsEntries(
+    v.optional(sortBySchema, "last_sign_in_at"),
+    sortOrderDefaults["last_sign_in_at"],
+  ),
 });
 
 export const Route = createFileRoute("/_signed-in/admin/users/")({
   validateSearch: searchSchema,
+  search: {
+    middlewares: [stripSearchParams(v.getDefaults(searchSchema))],
+  },
   staticData: {
     appBar: {
       title: null,
       search: <UsersSearchBar />,
-      actions: (
-        <IconButton
-          type="button"
-          aria-label={copy.sortLabel}
-          tooltip={copy.sortLabel}
-          tooltipOpts={{ placement: "bottom" }}
-          color="standard"
-          icon={<MdSymbol>sort</MdSymbol>}
-        />
-      ),
+      actions: <UsersSort />,
     },
   },
   head: () => {
