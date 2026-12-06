@@ -1,9 +1,12 @@
+import { useState } from "react";
+import { Provider } from "react-redux";
 import { expect, waitFor } from "storybook/test";
 
 import { TopAppBar } from "#/shared/components/top-app-bar";
+import { makeStore } from "#/shared/store";
 import preview from "#storybook/preview";
 
-import { ExploreContent, ExploreFiltersAction, ExploreFiltersProvider } from "./-explore-content";
+import { ExploreContent, ExploreFiltersAction } from "./-explore-content";
 
 import "./-explore.css";
 
@@ -16,14 +19,17 @@ const meta = preview.meta({
     controls: { include: ["tab"] },
   },
   decorators: [
-    (Story) => (
-      <ExploreFiltersProvider>
-        <div style={{ display: "flex", flexDirection: "column", minHeight: "100dvh" }}>
-          <TopAppBar title="KeycapLendar" actions={<ExploreFiltersAction />} />
-          <Story />
-        </div>
-      </ExploreFiltersProvider>
-    ),
+    (Story) => {
+      const [store] = useState(makeStore);
+      return (
+        <Provider store={store}>
+          <div style={{ display: "flex", flexDirection: "column", minHeight: "100dvh" }}>
+            <TopAppBar title="KeycapLendar" actions={<ExploreFiltersAction />} />
+            <Story />
+          </div>
+        </Provider>
+      );
+    },
   ],
 });
 

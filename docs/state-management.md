@@ -16,6 +16,11 @@ middleware is available through the typed helpers in
 [`src/shared/store/listener.ts`](../src/shared/store/listener.ts).
 For queued app feedback, see [Snackbars](snackbars.md).
 
+The `ui` slice holds transient state shared across the application shell and
+route content. Explore resets its filter sheet when its content unmounts, so
+the sheet stays open across Explore tabs but closes when leaving the route.
+This state is not persisted or included in server hydration.
+
 ## Local UI transitions
 
 The shared [`useLocalSlice`](../src/shared/hooks/use-local-slice.ts) configures
