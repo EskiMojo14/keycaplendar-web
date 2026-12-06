@@ -37,6 +37,15 @@ transaction cleanup in a local `AsyncDisposableStack` declared after the
 clients, so it runs before they close. Release locks before awaiting queries
 that depend on them.
 
+The shared database clients expose a tagged `sql` method for all queries,
+including transaction statements. It uses `sql-template-strings` to pass
+interpolated values as PostgreSQL parameters; use them for values, not SQL
+identifiers or keywords. Never construct SQL from untrusted text.
+
+```ts
+await localDatabase.sql`DELETE FROM auth.users WHERE id = ${userId}`;
+```
+
 Extend a test with `supabaseFixtures` for test-scoped `supabase` and
 `supabaseAdmin` SDK clients. The former starts signed out and uses the
 publishable key; the latter uses the service role and bypasses RLS. Both use

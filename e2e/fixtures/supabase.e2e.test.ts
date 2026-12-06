@@ -11,34 +11,32 @@ test("disposable database clients roll back and close after a failure", async ({
   testStack,
 }) => {
   const userId = randomUUID();
+  const email = `disposable-'${userId}@example.com`;
   testStack.defer(async () => {
-    await localDatabase.query("DELETE FROM auth.users WHERE id = $1", [userId]);
+    await localDatabase.sql`DELETE FROM auth.users WHERE id = ${userId}`;
   });
   let backendId = 0;
   await expect(
     (async () => {
       await using client = await makeDbClient();
       await using cleanup = new AsyncDisposableStack();
-      await client.query("BEGIN");
+      await client.sql`BEGIN`;
       cleanup.defer(async () => {
-        await client.query("ROLLBACK");
+        await client.sql`ROLLBACK`;
       });
-      const { rows } = await client.query<{ pid: number }>("SELECT pg_backend_pid() AS pid");
+      const { rows } = await client.sql<{ pid: number }>`SELECT pg_backend_pid() AS pid`;
       backendId = rows[0]?.pid ?? 0;
       if (!backendId) throw new Error("Missing database backend ID.");
-      await client.query("INSERT INTO auth.users (id, email) VALUES ($1, $2)", [
-        userId,
-        `disposable-${userId}@example.com`,
-      ]);
+      await client.sql`INSERT INTO auth.users (id, email) VALUES (${userId}, ${email})`;
+      const inserted = await client.sql`SELECT 1 FROM auth.users WHERE email = ${email}`;
+      expect(inserted.rowCount).toBe(1);
       throw new Error("Test failure");
     })(),
   ).rejects.toThrow("Test failure");
 
-  const users = await localDatabase.query("SELECT 1 FROM auth.users WHERE id = $1", [userId]);
+  const users = await localDatabase.sql`SELECT 1 FROM auth.users WHERE id = ${userId}`;
   expect(users.rowCount).toBe(0);
-  const sessions = await localDatabase.query("SELECT 1 FROM pg_stat_activity WHERE pid = $1", [
-    backendId,
-  ]);
+  const sessions = await localDatabase.sql`SELECT 1 FROM pg_stat_activity WHERE pid = ${backendId}`;
   expect(sessions.rowCount).toBe(0);
 });
 

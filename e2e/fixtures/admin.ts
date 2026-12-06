@@ -20,15 +20,9 @@ export const adminFixtures: Fixtures<
 > = {
   adminRole: [
     async ({ testUser, localDatabase }, provide) => {
-      await localDatabase.query(
-        "INSERT INTO private.user_roles (user_id, role) VALUES ($1, 'admin') ON CONFLICT DO NOTHING",
-        [testUser.id],
-      );
+      await localDatabase.sql`INSERT INTO private.user_roles (user_id, role) VALUES (${testUser.id}, 'admin') ON CONFLICT DO NOTHING`;
       async function revoke() {
-        await localDatabase.query(
-          "DELETE FROM private.user_roles WHERE user_id = $1 AND role = 'admin'",
-          [testUser.id],
-        );
+        await localDatabase.sql`DELETE FROM private.user_roles WHERE user_id = ${testUser.id} AND role = 'admin'`;
       }
       try {
         await provide({ revoke });

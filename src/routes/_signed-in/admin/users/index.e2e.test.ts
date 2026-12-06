@@ -49,21 +49,20 @@ adminTest(
   async ({ page, localDatabase, testStack }) => {
     const prefix = `list-${randomUUID()}`;
     const designer = `${prefix}-designer`;
+    const emailPattern = `${prefix}-%@example.com`;
     testStack.defer(async () => {
-      await localDatabase.query("DELETE FROM auth.users WHERE email LIKE $1", [
-        `${prefix}-%@example.com`,
-      ]);
-      await localDatabase.query("DELETE FROM public.designers WHERE username = $1", [designer]);
+      await localDatabase.sql`DELETE FROM auth.users WHERE email LIKE ${emailPattern}`;
+      await localDatabase.sql`DELETE FROM public.designers WHERE username = ${designer}`;
     });
-    const inserted = await localDatabase.query<{ id: string; email: string }>(
-      `INSERT INTO auth.users (id, email, raw_user_meta_data)
-     SELECT gen_random_uuid(), $1 || '-' || lpad(n::text, 2, '0') || '@example.com',
+    const inserted = await localDatabase.sql<{
+      id: string;
+      email: string;
+    }>`INSERT INTO auth.users (id, email, raw_user_meta_data)
+     SELECT gen_random_uuid(), ${prefix} || '-' || lpad(n::text, 2, '0') || '@example.com',
        jsonb_build_object('name', 'List user ' || lpad(n::text, 2, '0'))
      FROM generate_series(1, 52) AS n
-     RETURNING id, email`,
-      [prefix],
-    );
-    await localDatabase.query("INSERT INTO public.designers (username) VALUES ($1)", [designer]);
+     RETURNING id, email`;
+    await localDatabase.sql`INSERT INTO public.designers (username) VALUES (${designer})`;
     const target = inserted.rows.find((row) => row.email === `${prefix}-01@example.com`);
     if (!target) throw new Error("Missing test user.");
 
@@ -90,10 +89,9 @@ adminTest(
     await page.getByRole("option", { name: designer, exact: true }).click();
     await expect
       .poll(async () => {
-        const result = await localDatabase.query<{ designer_username: string }>(
-          "SELECT designer_username FROM private.designer_users WHERE auth_user_id = $1",
-          [target.id],
-        );
+        const result = await localDatabase.sql<{
+          designer_username: string;
+        }>`SELECT designer_username FROM private.designer_users WHERE auth_user_id = ${target.id}`;
         return result.rows[0]?.designer_username;
       })
       .toBe(designer);
@@ -134,17 +132,12 @@ adminTest(
   "admin access changes do not deadlock with deletion of the same account",
   async ({ localDatabase, testStack, testUser }) => {
     const target = randomUUID();
-    await localDatabase.query("INSERT INTO auth.users (id, email) VALUES ($1, $2)", [
-      target,
-      `locks-${target}@example.com`,
-    ]);
+    const email = `locks-${target}@example.com`;
+    await localDatabase.sql`INSERT INTO auth.users (id, email) VALUES (${target}, ${email})`;
     testStack.defer(async () => {
-      await localDatabase.query("DELETE FROM auth.users WHERE id = $1", [target]);
+      await localDatabase.sql`DELETE FROM auth.users WHERE id = ${target}`;
     });
-    await localDatabase.query(
-      "INSERT INTO private.user_roles (user_id, role) VALUES ($1, 'admin')",
-      [target],
-    );
+    await localDatabase.sql`INSERT INTO private.user_roles (user_id, role) VALUES (${target}, 'admin')`;
 
     await using deletion = await makeDbClient();
     await using change = await makeDbClient();
@@ -153,42 +146,38 @@ adminTest(
     // LIFO cleanup releases the deletion lock before waiting for the change.
     cleanup.defer(async () => {
       if (changing) await changing;
-      await change.query("ROLLBACK");
+      await change.sql`ROLLBACK`;
     });
     cleanup.defer(async () => {
-      await deletion.query("ROLLBACK");
+      await deletion.sql`ROLLBACK`;
     });
-    await deletion.query("BEGIN");
-    await deletion.query("SET LOCAL statement_timeout = '5s'");
-    await deletion.query("SELECT 1 FROM auth.users WHERE id = $1 FOR UPDATE", [target]);
-    await deletion.query(
-      "SELECT 1 FROM private.user_roles WHERE user_id = $1 AND role = 'admin' FOR UPDATE",
-      [target],
-    );
-    await change.query("BEGIN");
-    await change.query("SET LOCAL statement_timeout = '5s'");
-    await change.query("SELECT set_config('request.jwt.claim.sub', $1, true)", [testUser.id]);
-    const { rows } = await change.query<{ pid: number }>("SELECT pg_backend_pid() AS pid");
+    await deletion.sql`BEGIN`;
+    await deletion.sql`SET LOCAL statement_timeout = '5s'`;
+    await deletion.sql`SELECT 1 FROM auth.users WHERE id = ${target} FOR UPDATE`;
+    await deletion.sql`SELECT 1 FROM private.user_roles WHERE user_id = ${target} AND role = 'admin' FOR UPDATE`;
+    await change.sql`BEGIN`;
+    await change.sql`SET LOCAL statement_timeout = '5s'`;
+    await change.sql`SELECT set_config('request.jwt.claim.sub', ${testUser.id}, true)`;
+    const { rows } = await change.sql<{ pid: number }>`SELECT pg_backend_pid() AS pid`;
     const pid = rows[0]?.pid;
     if (!pid) throw new Error("Missing database backend ID.");
-    changing = change.query("SELECT public.admin_set_user_admin($1, false)", [target]).then(
+    changing = change.sql`SELECT public.admin_set_user_admin(${target}, false)`.then(
       () => null,
       (error: unknown) => error,
     );
     await expect
       .poll(async () => {
-        const result = await localDatabase.query<{ waiting: boolean }>(
-          "SELECT wait_event_type = 'Lock' AS waiting FROM pg_stat_activity WHERE pid = $1",
-          [pid],
-        );
+        const result = await localDatabase.sql<{
+          waiting: boolean;
+        }>`SELECT wait_event_type = 'Lock' AS waiting FROM pg_stat_activity WHERE pid = ${pid}`;
         return result.rows[0]?.waiting;
       })
       .toBe(true);
 
-    await deletion.query("DELETE FROM auth.users WHERE id = $1", [target]);
-    await deletion.query("COMMIT");
+    await deletion.sql`DELETE FROM auth.users WHERE id = ${target}`;
+    await deletion.sql`COMMIT`;
     expect(await changing).toBeNull();
-    await change.query("COMMIT");
+    await change.sql`COMMIT`;
   },
 );
 
@@ -196,12 +185,10 @@ adminTest(
   "granting admin access does not deadlock with deletion of the caller",
   async ({ localDatabase, testStack, testUser }) => {
     const target = randomUUID();
-    await localDatabase.query("INSERT INTO auth.users (id, email) VALUES ($1, $2)", [
-      target,
-      `grant-locks-${target}@example.com`,
-    ]);
+    const email = `grant-locks-${target}@example.com`;
+    await localDatabase.sql`INSERT INTO auth.users (id, email) VALUES (${target}, ${email})`;
     testStack.defer(async () => {
-      await localDatabase.query("DELETE FROM auth.users WHERE id = $1", [target]);
+      await localDatabase.sql`DELETE FROM auth.users WHERE id = ${target}`;
     });
 
     await using deletion = await makeDbClient();
@@ -213,21 +200,21 @@ adminTest(
     // LIFO cleanup releases the deletion lock before waiting for the grant.
     cleanup.defer(async () => {
       if (granting) await granting;
-      await grant.query("ROLLBACK");
+      await grant.sql`ROLLBACK`;
     });
     cleanup.defer(async () => {
-      await deletion.query("ROLLBACK");
+      await deletion.sql`ROLLBACK`;
     });
-    await deletion.query("BEGIN");
-    await deletion.query("SET LOCAL statement_timeout = '5s'");
-    await deletion.query("SELECT 1 FROM auth.users WHERE id = $1 FOR UPDATE", [testUser.id]);
-    await grant.query("BEGIN");
-    await grant.query("SET LOCAL statement_timeout = '10s'");
-    await grant.query("SELECT set_config('request.jwt.claim.sub', $1, true)", [testUser.id]);
-    const { rows } = await grant.query<{ pid: number }>("SELECT pg_backend_pid() AS pid");
+    await deletion.sql`BEGIN`;
+    await deletion.sql`SET LOCAL statement_timeout = '5s'`;
+    await deletion.sql`SELECT 1 FROM auth.users WHERE id = ${testUser.id} FOR UPDATE`;
+    await grant.sql`BEGIN`;
+    await grant.sql`SET LOCAL statement_timeout = '10s'`;
+    await grant.sql`SELECT set_config('request.jwt.claim.sub', ${testUser.id}, true)`;
+    const { rows } = await grant.sql<{ pid: number }>`SELECT pg_backend_pid() AS pid`;
     const pid = rows[0]?.pid;
     if (!pid) throw new Error("Missing database backend ID.");
-    granting = grant.query("SELECT public.admin_set_user_admin($1, true)", [target]).then(
+    granting = grant.sql`SELECT public.admin_set_user_admin(${target}, true)`.then(
       () => {
         grantFinished = true;
         return null;
@@ -243,22 +230,19 @@ adminTest(
         if (grantFinished) {
           throw grantError ?? new Error("The grant completed without waiting.");
         }
-        const result = await localDatabase.query<{ waiting: boolean }>(
-          "SELECT wait_event_type = 'Lock' AS waiting FROM pg_stat_activity WHERE pid = $1",
-          [pid],
-        );
+        const result = await localDatabase.sql<{
+          waiting: boolean;
+        }>`SELECT wait_event_type = 'Lock' AS waiting FROM pg_stat_activity WHERE pid = ${pid}`;
         return result.rows[0]?.waiting;
       })
       .toBe(true);
 
-    await deletion.query("DELETE FROM auth.users WHERE id = $1", [testUser.id]);
-    await deletion.query("COMMIT");
+    await deletion.sql`DELETE FROM auth.users WHERE id = ${testUser.id}`;
+    await deletion.sql`COMMIT`;
     expect(await granting).toMatchObject({ code: "42501" });
-    await grant.query("ROLLBACK");
-    const result = await localDatabase.query(
-      "SELECT 1 FROM private.user_roles WHERE user_id = $1 AND role = 'admin'",
-      [target],
-    );
+    await grant.sql`ROLLBACK`;
+    const result =
+      await localDatabase.sql`SELECT 1 FROM private.user_roles WHERE user_id = ${target} AND role = 'admin'`;
     expect(result.rowCount).toBe(0);
   },
 );
@@ -267,19 +251,15 @@ adminTest(
   "confirmed role toggles play selection sounds only after successful changes",
   async ({ page, localDatabase, testStack, testUser, network }) => {
     const email = `sound-${randomUUID()}@example.com`;
-    const inserted = await localDatabase.query<{ id: string }>(
-      "INSERT INTO auth.users (id, email) VALUES (gen_random_uuid(), $1) RETURNING id",
-      [email],
-    );
+    const inserted = await localDatabase.sql<{
+      id: string;
+    }>`INSERT INTO auth.users (id, email) VALUES (gen_random_uuid(), ${email}) RETURNING id`;
     const target = inserted.rows[0];
     if (!target) throw new Error("Missing test user.");
     testStack.defer(async () => {
-      await localDatabase.query("DELETE FROM auth.users WHERE id = $1", [target.id]);
+      await localDatabase.sql`DELETE FROM auth.users WHERE id = ${target.id}`;
     });
-    await localDatabase.query(
-      "INSERT INTO public.user_settings (user_id, sound) VALUES ($1, true) ON CONFLICT (user_id) DO UPDATE SET sound = true",
-      [testUser.id],
-    );
+    await localDatabase.sql`INSERT INTO public.user_settings (user_id, sound) VALUES (${testUser.id}, true) ON CONFLICT (user_id) DO UPDATE SET sound = true`;
     await page.addInitScript(() => {
       const buffers: Array<AudioBuffer | null> = [];
       Reflect.set(window, "__testSoundBuffers", buffers);
@@ -373,9 +353,7 @@ adminTest(
       }),
     ).toBe(true);
 
-    await localDatabase.query("UPDATE public.user_settings SET sound = false WHERE user_id = $1", [
-      testUser.id,
-    ]);
+    await localDatabase.sql`UPDATE public.user_settings SET sound = false WHERE user_id = ${testUser.id}`;
     await page.reload();
     await editor.click();
     await page.getByRole("button", { name: "Grant editor access", exact: true }).click();
@@ -415,12 +393,9 @@ adminTest(
     test.setTimeout(60_000);
     const email = `refresh-${randomUUID()}@example.com`;
     const userId = randomUUID();
-    await localDatabase.query("INSERT INTO auth.users (id, email) VALUES ($1, $2)", [
-      userId,
-      email,
-    ]);
+    await localDatabase.sql`INSERT INTO auth.users (id, email) VALUES (${userId}, ${email})`;
     testStack.defer(async () => {
-      await localDatabase.query("DELETE FROM auth.users WHERE id = $1", [userId]);
+      await localDatabase.sql`DELETE FROM auth.users WHERE id = ${userId}`;
     });
     await page.goto("/admin/users");
     await page.getByRole("searchbox", { name: "Search users" }).fill(email);
@@ -536,10 +511,8 @@ adminTest(
 );
 
 adminTest("the local test admin is hidden from the user list", async ({ page, localDatabase }) => {
-  const result = await localDatabase.query(
-    "SELECT id FROM auth.users WHERE id = $1 AND email = $2",
-    ["b6288c4c-f49d-4c54-8666-290b8451a3e2", "e2e-admin@example.invalid"],
-  );
+  const result =
+    await localDatabase.sql`SELECT id FROM auth.users WHERE id = ${"b6288c4c-f49d-4c54-8666-290b8451a3e2"} AND email = ${"e2e-admin@example.invalid"}`;
   expect(result.rowCount).toBe(1);
   await page.goto("/admin/users");
   await page.getByRole("searchbox", { name: "Search users" }).fill("e2e-admin@example.invalid");
@@ -558,7 +531,7 @@ adminTest(
     if (error) throw error;
     const userId = data.user.id;
     testStack.defer(async () => {
-      const result = await localDatabase.query("SELECT id FROM auth.users WHERE id = $1", [userId]);
+      const result = await localDatabase.sql`SELECT id FROM auth.users WHERE id = ${userId}`;
       if (result.rowCount) {
         const { error: deleteError } = await supabaseAdmin.auth.admin.deleteUser(userId);
         if (deleteError) throw deleteError;
@@ -579,7 +552,7 @@ adminTest(
     await deleteButton.click();
     await dialog.getByRole("button", { name: "Delete user", exact: true }).click();
     await expect(page.getByRole("heading", { name: "No users found" })).toBeVisible();
-    const result = await localDatabase.query("SELECT id FROM auth.users WHERE id = $1", [userId]);
+    const result = await localDatabase.sql`SELECT id FROM auth.users WHERE id = ${userId}`;
     expect(result.rowCount).toBe(0);
   },
 );
@@ -590,16 +563,10 @@ adminTest(
     const userId = randomUUID();
     const email = `seeded-${randomUUID()}@example.invalid`;
     testStack.defer(async () => {
-      await localDatabase.query("DELETE FROM auth.users WHERE id = $1", [userId]);
+      await localDatabase.sql`DELETE FROM auth.users WHERE id = ${userId}`;
     });
-    await localDatabase.query(
-      "INSERT INTO auth.users (id, email, banned_until) VALUES ($1, $2, '9999-12-31 23:59:59+00')",
-      [userId, email],
-    );
-    await localDatabase.query(
-      "INSERT INTO private.user_roles (user_id, role) VALUES ($1, 'admin')",
-      [userId],
-    );
+    await localDatabase.sql`INSERT INTO auth.users (id, email, banned_until) VALUES (${userId}, ${email}, '9999-12-31 23:59:59+00')`;
+    await localDatabase.sql`INSERT INTO private.user_roles (user_id, role) VALUES (${userId}, 'admin')`;
     await page.goto("/admin/users");
     await page.getByRole("searchbox", { name: "Search users" }).fill(email);
     await page.getByRole("list", { name: "Users" }).getByText(email, { exact: true }).click();
@@ -609,7 +576,7 @@ adminTest(
       .getByRole("button", { name: "Delete user", exact: true })
       .click();
     await expect(page.getByText("Could not delete the user. Please try again.")).toBeVisible();
-    const result = await localDatabase.query("SELECT id FROM auth.users WHERE id = $1", [userId]);
+    const result = await localDatabase.sql`SELECT id FROM auth.users WHERE id = ${userId}`;
     expect(result.rowCount).toBe(1);
     await page.reload();
     await expect(page.getByRole("list", { name: "Users" }).getByText(email)).toBeVisible();
@@ -649,7 +616,7 @@ adminTest(
     await dialog.getByRole("button", { name: "Delete user", exact: true }).click();
     expect((await deletionResponse).status()).toBe(403);
     await expect(page.getByText("Could not delete the user. Please try again.")).toBeVisible();
-    const result = await localDatabase.query("SELECT id FROM auth.users WHERE id = $1", [userId]);
+    const result = await localDatabase.sql`SELECT id FROM auth.users WHERE id = ${userId}`;
     expect(result.rowCount).toBe(1);
   },
 );
@@ -683,7 +650,7 @@ adminTest(
       },
     );
     expect(response.status(), await response.text()).toBe(401);
-    const result = await localDatabase.query("SELECT id FROM auth.users WHERE id = $1", [userId]);
+    const result = await localDatabase.sql`SELECT id FROM auth.users WHERE id = ${userId}`;
     expect(result.rowCount).toBe(1);
   },
 );
@@ -702,9 +669,7 @@ adminTest(
     await dialog.getByRole("button", { name: "Delete user", exact: true }).click();
     await expect(page).toHaveURL("/");
     await expect(page.getByRole("link", { name: "Admin" })).toBeHidden();
-    const result = await localDatabase.query("SELECT id FROM auth.users WHERE id = $1", [
-      testUser.id,
-    ]);
+    const result = await localDatabase.sql`SELECT id FROM auth.users WHERE id = ${testUser.id}`;
     expect(result.rowCount).toBe(0);
   },
 );
