@@ -378,15 +378,18 @@
       block-size: 0;
     }
 
-    &[open] > .list-item .list-expandable__indicator {
-      background-color: var(--md-sys-color-surface-container);
-      rotate: 180deg;
-    }
-
     &[open] > .list-item {
       border-start-start-radius: var(--md-sys-shape-large);
       border-start-end-radius: var(--md-sys-shape-large);
       background-color: var(--md-sys-color-surface-container-high);
+
+      .list-expandable__indicator {
+        background-color: var(--md-sys-color-surface-container);
+
+        > .md-symbol {
+          rotate: 180deg;
+        }
+      }
     }
   }
 
@@ -449,6 +452,10 @@
     border-radius: var(--md-sys-shape-full);
     background-color: var(--md-sys-color-surface);
     color: var(--md-sys-color-on-surface);
+
+    > .md-symbol {
+      rotate: 0deg;
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -482,11 +489,13 @@
     }
 
     &__indicator {
-      transition:
-        rotate var(--md-sys-motion-spring-fast-spatial-duration)
-          var(--md-sys-motion-spring-fast-spatial),
-        background-color var(--md-sys-motion-spring-fast-effects-duration)
-          var(--md-sys-motion-spring-fast-effects);
+      transition: background-color var(--md-sys-motion-spring-fast-effects-duration)
+        var(--md-sys-motion-spring-fast-effects);
+    }
+
+    &__indicator > .md-symbol {
+      transition: rotate var(--md-sys-motion-spring-fast-spatial-duration)
+        var(--md-sys-motion-spring-fast-spatial);
     }
   }
 }

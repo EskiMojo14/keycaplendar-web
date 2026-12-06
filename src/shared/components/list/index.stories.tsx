@@ -433,6 +433,13 @@ export const Expansion = meta.story({
       </ListItem>
     </List>
   ),
+  play: async ({ canvas, userEvent }) => {
+    const design = canvas.getByText("Design");
+    await userEvent.click(design);
+    await expect(canvas.getByText("Research")).toBeVisible();
+    await userEvent.click(design);
+    await expect(canvas.getByText("Research")).not.toBeVisible();
+  },
 });
 
 export const ExpansionWithAction = meta.story({
