@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 
 import { http, HttpResponse, passthrough } from "msw";
-import { Client } from "pg";
 import { toJSONAsync } from "seroval";
 
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
@@ -12,9 +11,9 @@ import {
   createTest,
   databaseFixtures,
   expect,
+  makeDbClient,
   supabaseFixtures,
 } from "#e2e/fixtures";
-import { getLocalSupabase } from "#e2e/fixtures/local-supabase";
 import { serverFns } from "#e2e/fixtures/server-fns.gen";
 
 const test = createTest({ navigationBar: NavigationBar, appBar: AppBar });
@@ -147,51 +146,49 @@ adminTest(
       [target],
     );
 
-    const connectionString = getLocalSupabase().databaseUrl;
-    const deletion = new Client({ connectionString });
-    const change = new Client({ connectionString });
-    await deletion.connect();
-    await change.connect();
+    await using deletion = await makeDbClient();
+    await using change = await makeDbClient();
+    await using cleanup = new AsyncDisposableStack();
     let changing: Promise<unknown> | undefined;
-    try {
-      await deletion.query("BEGIN");
-      await deletion.query("SET LOCAL statement_timeout = '5s'");
-      await deletion.query("SELECT 1 FROM auth.users WHERE id = $1 FOR UPDATE", [target]);
-      await deletion.query(
-        "SELECT 1 FROM private.user_roles WHERE user_id = $1 AND role = 'admin' FOR UPDATE",
-        [target],
-      );
-      await change.query("BEGIN");
-      await change.query("SET LOCAL statement_timeout = '5s'");
-      await change.query("SELECT set_config('request.jwt.claim.sub', $1, true)", [testUser.id]);
-      const { rows } = await change.query<{ pid: number }>("SELECT pg_backend_pid() AS pid");
-      const pid = rows[0]?.pid;
-      if (!pid) throw new Error("Missing database backend ID.");
-      changing = change.query("SELECT public.admin_set_user_admin($1, false)", [target]).then(
-        () => null,
-        (error: unknown) => error,
-      );
-      await expect
-        .poll(async () => {
-          const result = await localDatabase.query<{ waiting: boolean }>(
-            "SELECT wait_event_type = 'Lock' AS waiting FROM pg_stat_activity WHERE pid = $1",
-            [pid],
-          );
-          return result.rows[0]?.waiting;
-        })
-        .toBe(true);
-
-      await deletion.query("DELETE FROM auth.users WHERE id = $1", [target]);
-      await deletion.query("COMMIT");
-      expect(await changing).toBeNull();
-      await change.query("COMMIT");
-    } finally {
-      await deletion.query("ROLLBACK");
+    // LIFO cleanup releases the deletion lock before waiting for the change.
+    cleanup.defer(async () => {
       if (changing) await changing;
       await change.query("ROLLBACK");
-      await deletion.end();
-      await change.end();
-    }
+    });
+    cleanup.defer(async () => {
+      await deletion.query("ROLLBACK");
+    });
+    await deletion.query("BEGIN");
+    await deletion.query("SET LOCAL statement_timeout = '5s'");
+    await deletion.query("SELECT 1 FROM auth.users WHERE id = $1 FOR UPDATE", [target]);
+    await deletion.query(
+      "SELECT 1 FROM private.user_roles WHERE user_id = $1 AND role = 'admin' FOR UPDATE",
+      [target],
+    );
+    await change.query("BEGIN");
+    await change.query("SET LOCAL statement_timeout = '5s'");
+    await change.query("SELECT set_config('request.jwt.claim.sub', $1, true)", [testUser.id]);
+    const { rows } = await change.query<{ pid: number }>("SELECT pg_backend_pid() AS pid");
+    const pid = rows[0]?.pid;
+    if (!pid) throw new Error("Missing database backend ID.");
+    changing = change.query("SELECT public.admin_set_user_admin($1, false)", [target]).then(
+      () => null,
+      (error: unknown) => error,
+    );
+    await expect
+      .poll(async () => {
+        const result = await localDatabase.query<{ waiting: boolean }>(
+          "SELECT wait_event_type = 'Lock' AS waiting FROM pg_stat_activity WHERE pid = $1",
+          [pid],
+        );
+        return result.rows[0]?.waiting;
+      })
+      .toBe(true);
+
+    await deletion.query("DELETE FROM auth.users WHERE id = $1", [target]);
+    await deletion.query("COMMIT");
+    expect(await changing).toBeNull();
+    await change.query("COMMIT");
   },
 );
 
@@ -207,64 +204,62 @@ adminTest(
       await localDatabase.query("DELETE FROM auth.users WHERE id = $1", [target]);
     });
 
-    const connectionString = getLocalSupabase().databaseUrl;
-    const deletion = new Client({ connectionString });
-    const grant = new Client({ connectionString });
-    await deletion.connect();
-    await grant.connect();
+    await using deletion = await makeDbClient();
+    await using grant = await makeDbClient();
+    await using cleanup = new AsyncDisposableStack();
     let granting: Promise<unknown> | undefined;
     let grantFinished = false;
     let grantError: unknown;
-    try {
-      await deletion.query("BEGIN");
-      await deletion.query("SET LOCAL statement_timeout = '5s'");
-      await deletion.query("SELECT 1 FROM auth.users WHERE id = $1 FOR UPDATE", [testUser.id]);
-      await grant.query("BEGIN");
-      await grant.query("SET LOCAL statement_timeout = '10s'");
-      await grant.query("SELECT set_config('request.jwt.claim.sub', $1, true)", [testUser.id]);
-      const { rows } = await grant.query<{ pid: number }>("SELECT pg_backend_pid() AS pid");
-      const pid = rows[0]?.pid;
-      if (!pid) throw new Error("Missing database backend ID.");
-      granting = grant.query("SELECT public.admin_set_user_admin($1, true)", [target]).then(
-        () => {
-          grantFinished = true;
-          return null;
-        },
-        (error: unknown) => {
-          grantFinished = true;
-          grantError = error;
-          return error;
-        },
-      );
-      await expect
-        .poll(async () => {
-          if (grantFinished) {
-            throw grantError ?? new Error("The grant completed without waiting.");
-          }
-          const result = await localDatabase.query<{ waiting: boolean }>(
-            "SELECT wait_event_type = 'Lock' AS waiting FROM pg_stat_activity WHERE pid = $1",
-            [pid],
-          );
-          return result.rows[0]?.waiting;
-        })
-        .toBe(true);
-
-      await deletion.query("DELETE FROM auth.users WHERE id = $1", [testUser.id]);
-      await deletion.query("COMMIT");
-      expect(await granting).toMatchObject({ code: "42501" });
-      await grant.query("ROLLBACK");
-      const result = await localDatabase.query(
-        "SELECT 1 FROM private.user_roles WHERE user_id = $1 AND role = 'admin'",
-        [target],
-      );
-      expect(result.rowCount).toBe(0);
-    } finally {
-      await deletion.query("ROLLBACK");
+    // LIFO cleanup releases the deletion lock before waiting for the grant.
+    cleanup.defer(async () => {
       if (granting) await granting;
       await grant.query("ROLLBACK");
-      await deletion.end();
-      await grant.end();
-    }
+    });
+    cleanup.defer(async () => {
+      await deletion.query("ROLLBACK");
+    });
+    await deletion.query("BEGIN");
+    await deletion.query("SET LOCAL statement_timeout = '5s'");
+    await deletion.query("SELECT 1 FROM auth.users WHERE id = $1 FOR UPDATE", [testUser.id]);
+    await grant.query("BEGIN");
+    await grant.query("SET LOCAL statement_timeout = '10s'");
+    await grant.query("SELECT set_config('request.jwt.claim.sub', $1, true)", [testUser.id]);
+    const { rows } = await grant.query<{ pid: number }>("SELECT pg_backend_pid() AS pid");
+    const pid = rows[0]?.pid;
+    if (!pid) throw new Error("Missing database backend ID.");
+    granting = grant.query("SELECT public.admin_set_user_admin($1, true)", [target]).then(
+      () => {
+        grantFinished = true;
+        return null;
+      },
+      (error: unknown) => {
+        grantFinished = true;
+        grantError = error;
+        return error;
+      },
+    );
+    await expect
+      .poll(async () => {
+        if (grantFinished) {
+          throw grantError ?? new Error("The grant completed without waiting.");
+        }
+        const result = await localDatabase.query<{ waiting: boolean }>(
+          "SELECT wait_event_type = 'Lock' AS waiting FROM pg_stat_activity WHERE pid = $1",
+          [pid],
+        );
+        return result.rows[0]?.waiting;
+      })
+      .toBe(true);
+
+    await deletion.query("DELETE FROM auth.users WHERE id = $1", [testUser.id]);
+    await deletion.query("COMMIT");
+    expect(await granting).toMatchObject({ code: "42501" });
+    await grant.query("ROLLBACK");
+    const result = await localDatabase.query(
+      "SELECT 1 FROM private.user_roles WHERE user_id = $1 AND role = 'admin'",
+      [target],
+    );
+    expect(result.rowCount).toBe(0);
   },
 );
 

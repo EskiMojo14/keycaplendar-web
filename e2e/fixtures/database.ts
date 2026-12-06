@@ -11,6 +11,19 @@ import { getLocalSupabase } from "./local-supabase";
 
 export type DatabaseFixtures = { localDatabase: Client };
 
+class DisposableClient extends Client implements AsyncDisposable {
+  async [Symbol.asyncDispose]() {
+    await this.end();
+  }
+}
+
+export async function makeDbClient() {
+  const { databaseUrl } = getLocalSupabase();
+  const client = new DisposableClient({ connectionString: databaseUrl });
+  await client.connect();
+  return client;
+}
+
 export const databaseFixtures: Fixtures<
   DatabaseFixtures,
   object,
@@ -19,13 +32,7 @@ export const databaseFixtures: Fixtures<
 > = {
   localDatabase: async ({ baseURL }, provide) => {
     if (!baseURL) throw new Error("An E2E base URL is required.");
-    const supabase = getLocalSupabase();
-    const client = new Client({ connectionString: supabase.databaseUrl });
-    await client.connect();
-    try {
-      await provide(client);
-    } finally {
-      await client.end();
-    }
+    await using client = await makeDbClient();
+    await provide(client);
   },
 };
