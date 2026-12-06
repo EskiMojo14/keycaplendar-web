@@ -347,7 +347,20 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "create_keyset":
+            "admin_designer_options":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "auth_user_id": string,"username": string
+            }[]
+                           },
+"admin_set_user_designer":
+{ Args: { "p_designer_username"?: string,"p_user_id": string }; Returns: undefined
+                           },
+"admin_users":
+{ Args: { "p_after_id"?: string,"p_after_null"?: boolean,"p_after_value"?: string,"p_query"?: string,"p_roles"?: (string)[],"p_sort_by"?: string,"p_sort_dir"?: string }; Returns: {
+              "avatar_color": Database["public"]['Enums']["avatar_color"],"avatar_url": string,"created_at": string,"designer_username": string,"email": string,"id": string,"is_admin": boolean,"is_editor": boolean,"last_sign_in_at": string,"name": string,"sort_value": string
+            }[]
+                           },
+"create_keyset":
 { Args: { "p_colorway": string,"p_details": string,"p_eta"?: string,"p_eta_precision"?: Database["public"]['Enums']["date_precision"],"p_gb_end"?: string,"p_gb_launch"?: string,"p_gb_launch_precision"?: Database["public"]['Enums']["date_precision"],"p_ic_date": string,"p_id"?: string,"p_manufacturer"?: string,"p_notes"?: string,"p_original_eta"?: string,"p_original_eta_precision"?: Database["public"]['Enums']["date_precision"],"p_profile": string,"p_revision"?: number,"p_sales_graph"?: string,"p_seed_color"?: string,"p_ship_date"?: string,"p_ship_date_precision"?: Database["public"]['Enums']["date_precision"],"p_shipped"?: boolean,"p_status_override"?: Database["public"]['Enums']["keyset_status"],"p_thumbnail": string }; Returns: {
               "_eta": string | null,
 "_eta_precision": Database["public"]['Enums']["date_precision"] | null,

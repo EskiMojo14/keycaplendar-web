@@ -128,6 +128,18 @@ so public reads of designer records do not reveal Auth user IDs.
 caller's linked designer username. It accepts no user ID and cannot look up
 another account's mapping.
 
+Admins can search and filter Auth accounts, sort them, and load additional
+pages in the Users screen. `admin_users` and `admin_designer_options` check the
+caller's current admin role before returning account details or designer links;
+anonymous callers cannot execute them. The list uses a stable sort-value and
+user-ID cursor, with missing sort values last. Selected role filters match any
+of those roles.
+
+Editor access changes use `grant_editor` and `revoke_editor`. Designer links
+are changed through `admin_set_user_designer`, which checks admin access and
+replaces the link in one transaction. A designer already linked to another user
+cannot be taken over, and a failed replacement leaves the original link intact.
+
 ## Keyset identifiers
 
 `keysets.id` remains the internal text primary key used by relationships. New
