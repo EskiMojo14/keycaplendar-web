@@ -27,7 +27,7 @@
   flex-direction: column;
   min-inline-size: 0;
   gap: 16px;
-  padding: 16px;
+  padding-block: 16px;
 
   > .button {
     align-self: center;
