@@ -3,7 +3,7 @@ import type { Tab } from "./-constants";
 export const title = "KeycapLendar";
 export const sortLabel = "Sort";
 
-export const metadata = {
+export const metadata: Record<Tab, { title: string; description: string }> = {
   calendar: {
     title: "Keycap Calendar",
     description: "Explore the keycap calendar for upcoming group buys and release dates.",
@@ -28,25 +28,27 @@ export const metadata = {
     title: "Keycap Archive",
     description: "Explore the archive of keycap sets and their group buy history.",
   },
-} as const satisfies Record<Tab, { title: string; description: string }>;
+};
 
-export const panel = {
+export const panel: Record<Tab, string> = {
   calendar: "Calendar is coming soon",
   live: "Live sets are coming soon",
   ic: "Interest checks are coming soon",
   previous: "Previous sets are coming soon",
   timeline: "Timeline is coming soon",
   archive: "Archive is coming soon",
-} as const satisfies Record<Tab, string>;
+};
+
+const tab: Record<Tab, { label: string; icon: string; canFill: boolean }> = {
+  calendar: { label: "Calendar", icon: "calendar_month", canFill: true },
+  live: { label: "Live", icon: "store", canFill: true },
+  ic: { label: "IC", icon: "forum", canFill: true },
+  previous: { label: "Previous", icon: "history", canFill: false },
+  timeline: { label: "Timeline", icon: "timeline", canFill: false },
+  archive: { label: "Archive", icon: "all_inclusive", canFill: false },
+};
 
 export const tabs = {
   label: "Explore views",
-  tab: {
-    calendar: { label: "Calendar", icon: "calendar_month", canFill: true },
-    live: { label: "Live", icon: "store", canFill: true },
-    ic: { label: "IC", icon: "forum", canFill: true },
-    previous: { label: "Previous", icon: "history", canFill: false },
-    timeline: { label: "Timeline", icon: "timeline", canFill: false },
-    archive: { label: "Archive", icon: "all_inclusive", canFill: false },
-  } as const satisfies Record<Tab, { label: string; icon: string; canFill: boolean }>,
+  tab,
 } as const;

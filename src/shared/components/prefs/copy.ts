@@ -19,33 +19,28 @@ export const general = "General";
 export const seedColor = "Seed colour";
 export const restorePalette = "Use default palette";
 
-export const theme = {
-  label: "Theme",
-  options: {
-    system: { label: "System", icon: "routine" },
-    light: { label: "Light", icon: "light_mode" },
-    dark: { label: "Dark", icon: "dark_mode" },
-  } as const satisfies Record<ThemePreference, PreferenceOptionCopy>,
-} as const;
+const themeOptions: Record<ThemePreference, PreferenceOptionCopy> = {
+  system: { label: "System", icon: "routine" },
+  light: { label: "Light", icon: "light_mode" },
+  dark: { label: "Dark", icon: "dark_mode" },
+};
 
-export const contrast = {
-  label: "Contrast",
-  options: {
-    system: { label: "System", icon: "brightness_auto" },
-    standard: { label: "Standard", icon: "contrast", canFill: false },
-    medium: { label: "Medium", icon: "contrast_circle", canFill: false },
-    high: { label: "High", icon: "contrast_square", canFill: false },
-  } as const satisfies Record<ContrastPreference, PreferenceOptionCopy>,
-} as const;
+const contrastOptions: Record<ContrastPreference, PreferenceOptionCopy> = {
+  system: { label: "System", icon: "brightness_auto" },
+  standard: { label: "Standard", icon: "contrast", canFill: false },
+  medium: { label: "Medium", icon: "contrast_circle", canFill: false },
+  high: { label: "High", icon: "contrast_square", canFill: false },
+};
 
-export const density = {
-  label: "Density",
-  options: {
-    small: { label: "Small", icon: "density_small", canFill: false },
-    medium: { label: "Medium", icon: "density_medium", canFill: false },
-    large: { label: "Large", icon: "density_large", canFill: false },
-  } as const satisfies Record<DensityPreference, PreferenceOptionCopy>,
-} as const;
+const densityOptions: Record<DensityPreference, PreferenceOptionCopy> = {
+  small: { label: "Small", icon: "density_small", canFill: false },
+  medium: { label: "Medium", icon: "density_medium", canFill: false },
+  large: { label: "Large", icon: "density_large", canFill: false },
+};
+
+export const theme = { label: "Theme", options: themeOptions } as const;
+export const contrast = { label: "Contrast", options: contrastOptions } as const;
+export const density = { label: "Density", options: densityOptions } as const;
 
 export const sound = {
   label: "Sound",
