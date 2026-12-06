@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { expect, fn } from "storybook/test";
+import { expect, fn, waitFor } from "storybook/test";
 
 import preview from "#storybook/preview";
 
@@ -184,11 +184,16 @@ export const ConstrainedHeight = meta.story({
   play: async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.click(canvas.getByRole("tab", { name: "Preview" }));
     const panel = await canvas.findByRole("tabpanel", { name: "Preview" });
+    await canvas.findByRole("heading", { name: "A little colour for your desk" });
     const container = canvasElement.querySelector(".markdown-editor")?.parentElement;
-    await expect(panel.scrollHeight).toBeGreaterThan(panel.clientHeight);
-    await expect(panel.scrollWidth).toBeLessThanOrEqual(panel.clientWidth);
-    await expect(panel.getBoundingClientRect().bottom).toBeLessThanOrEqual(
-      container?.getBoundingClientRect().bottom ?? 0,
-    );
+    await waitFor(async () => {
+      await expect(panel.scrollHeight).toBeGreaterThan(panel.clientHeight);
+      await expect(panel.scrollWidth).toBeLessThanOrEqual(panel.clientWidth);
+      await expect(panel.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+        container?.getBoundingClientRect().bottom ?? 0,
+      );
+    });
+    panel.scrollTop = panel.scrollHeight;
+    await expect(panel.scrollTop).toBeGreaterThan(0);
   },
 });
