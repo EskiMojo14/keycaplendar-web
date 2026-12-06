@@ -13,6 +13,8 @@ export const list = {
   errorTitle: "Could not load users",
   errorDescription: "Try again to load the user list.",
   moreError: "Could not load more users.",
+  refreshUsersError: "Could not refresh users. The list may be out of date.",
+  refreshDesignersError: "Could not refresh designer options. They may be out of date.",
   retry: "Try again",
   loadMore: "Load more",
   saveError: "Could not update user access. Please try again.",
