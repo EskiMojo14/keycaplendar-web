@@ -116,7 +116,6 @@ declare module "@tanstack/react-router" {
   interface StaticDataRouteOption {
     appBar?: RouteAppBarData;
     fabProps?: FabProps | null;
-    Wrap?: (props: { children: ReactNode }) => ReactNode;
   }
 }
 
@@ -460,7 +459,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
   const [sessionAccount, setSessionAccount] = useState<AccountIdentity | null | undefined>(
     undefined,
   );
-  const { appBar, fabProps, initialAccount, Wrap } = useMatches({
+  const { appBar, fabProps, initialAccount } = useMatches({
     select: (matches) => {
       const accountFromServer = matches[0]?.context.account ?? null;
       if (
@@ -470,21 +469,22 @@ export function RootLayout({ children }: { children: ReactNode }) {
           return match.status === "error" || match.status === "notFound" || match._notFound;
         })
       ) {
-        return { appBar: undefined, fabProps: undefined, initialAccount: accountFromServer };
+        return {
+          appBar: undefined,
+          fabProps: undefined,
+          initialAccount: accountFromServer,
+        };
       }
       const mergedAppBar = matches.reduce<RouteAppBarData | undefined>((previous, match) => {
         const next = match.staticData.appBar;
         if (!next) return previous;
         return { ...previous, ...next };
       }, undefined);
-      const routeWrap = matches.findLast((match) => match.staticData.Wrap !== undefined)?.staticData
-        .Wrap;
       return {
         appBar: mergedAppBar,
         fabProps: matches.findLast((match) => match.staticData.fabProps !== undefined)?.staticData
           .fabProps,
         initialAccount: accountFromServer,
-        Wrap: routeWrap,
       };
     },
   });
@@ -545,7 +545,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
     };
   }, [router, supabase, queryClient, initialAccount?.id]);
 
-  const layout = (
+  return (
     <NavigationRailLayout
       header={<RouteAppBar appBar={appBar} account={account} accountLoading={accountLoading} />}
       footer={<Footer />}
@@ -593,9 +593,6 @@ export function RootLayout({ children }: { children: ReactNode }) {
       <SnackbarHost />
     </NavigationRailLayout>
   );
-
-  // Devtools injects source attributes into dynamic wrappers, which Fragment cannot accept.
-  return Wrap ? <Wrap>{layout}</Wrap> : layout;
 }
 
 function RootDocument({ children }: { children: ReactNode }) {

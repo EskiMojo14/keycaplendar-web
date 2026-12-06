@@ -26,7 +26,6 @@ import { InternalLinkTab, TabNav, TabPanels } from "#/shared/components/tabs";
 import type { ThemePreference } from "#/shared/constants/preferences";
 
 import { getRouter } from "./router";
-import { ExploreFiltersProvider } from "./routes/(explore)/-explore-content";
 import { RootLayout } from "./routes/__root";
 
 const statisticsRouteApi = getRouteApi("/statistics/$tab");
@@ -42,7 +41,7 @@ interface NavigationTestLayoutProps extends PropsWithChildren {
 function NavigationTestLayout({ children, showHeading }: NavigationTestLayoutProps) {
   const pathname = useLocation({ select: (location) => location.pathname });
   return (
-    <ExploreFiltersProvider>
+    <>
       <nav aria-label="Primary">
         <Link to="/{-$tab}">Home</Link>
         <Link to="/statistics/$tab" params={{ tab: "summary" }}>
@@ -57,7 +56,7 @@ function NavigationTestLayout({ children, showHeading }: NavigationTestLayoutPro
         {children}
         <p id="details">Upcoming plans</p>
       </main>
-    </ExploreFiltersProvider>
+    </>
   );
 }
 
@@ -126,10 +125,10 @@ function createNavigationRouter(showHeading = true, tabs = false) {
 
 function MetadataTestLayout({ children }: PropsWithChildren) {
   return (
-    <ExploreFiltersProvider>
+    <>
       <HeadContent />
       {children}
-    </ExploreFiltersProvider>
+    </>
   );
 }
 

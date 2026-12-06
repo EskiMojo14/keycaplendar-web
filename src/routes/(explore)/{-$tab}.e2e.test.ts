@@ -109,6 +109,36 @@ test("leaving Explore closes the filters sheet", async ({ explorePage, navigatio
   );
 });
 
+test("a snackbar remains mounted when navigating between Search and Explore", async ({
+  navigationBar,
+  page,
+}) => {
+  await page.addInitScript(() => {
+    // The original receiver is retained below.
+    // oxlint-disable-next-line typescript/unbound-method
+    const setItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === "keycaplendar.search-history") throw new Error("Storage is unavailable");
+      return setItem.call(this, key, value);
+    };
+  });
+  await page.goto("/search");
+  const search = page.getByRole("searchbox", { name: "Search keysets" });
+  await search.fill("Peach");
+  await search.press("Enter");
+  await expect(page).toHaveURL((url) => url.searchParams.get("query") === "Peach");
+  const message = page.getByText("Search history could not be saved or loaded on this device.");
+  await expect(message).toBeVisible();
+  const original = await message.elementHandle();
+  if (!original) throw new Error("The snackbar was not rendered.");
+  await navigationBar.getLink("Explore").click();
+  await expect(page.getByRole("heading", { name: "Calendar is coming soon" })).toBeVisible();
+  expect(await original.evaluate((element) => element.isConnected)).toBe(true);
+  await expect(message).toBeVisible();
+  await navigationBar.getLink("Search").click();
+  expect(await original.evaluate((element) => element.isConnected)).toBe(true);
+});
+
 test("application navigation updates the app bar title", async ({
   explorePage,
   navigationBar,

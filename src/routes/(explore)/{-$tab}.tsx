@@ -8,7 +8,7 @@ import { parseParams } from "#/utils/route";
 
 import { panelId, tabsSchema } from "./-constants";
 import * as copy from "./-copy";
-import { ExploreContent, ExploreFiltersAction, ExploreFiltersProvider } from "./-explore-content";
+import { ExploreContent, ExploreFiltersAction } from "./-explore-content";
 
 import exploreCss from "./-explore.css?url";
 
@@ -30,7 +30,6 @@ export const Route = createFileRoute("/(explore)/{-$tab}")({
     };
   },
   staticData: {
-    Wrap: ExploreFiltersProvider,
     appBar: {
       title: (
         <span className="explore-wordmark">
