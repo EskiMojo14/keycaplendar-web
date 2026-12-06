@@ -424,16 +424,21 @@ adminTest(
     });
     await page.goto("/admin/users");
     await page.getByRole("searchbox", { name: "Search users" }).fill(email);
+    await expect(page).toHaveURL((url) => url.searchParams.get("query") === email);
+    await expect(page.getByRole("list", { name: "Users" }).getByText(email)).toBeVisible();
     await page.getByText("Alex Morgan", { exact: true }).click();
-    await adminRole.revoke();
     await page.getByRole("button", { name: "Delete user Alex Morgan" }).click();
-    await page
-      .getByRole("alertdialog", { name: "Delete Alex Morgan?" })
-      .getByRole("button", {
-        name: "Delete user",
-        exact: true,
-      })
-      .click();
+    const dialog = page.getByRole("alertdialog", { name: "Delete Alex Morgan?" });
+    await expect(dialog).toBeVisible();
+    await adminRole.revoke();
+    const deletionResponse = page.waitForResponse(
+      (response) =>
+        response.request().method() === "POST" &&
+        new URL(response.url()).pathname ===
+          serverFns["src/shared/lib/auth/index.ts"].deleteUserFn.url.slice(1),
+    );
+    await dialog.getByRole("button", { name: "Delete user", exact: true }).click();
+    expect((await deletionResponse).status()).toBe(403);
     await expect(page.getByText("Could not delete the user. Please try again.")).toBeVisible();
     const result = await localDatabase.query("SELECT id FROM auth.users WHERE id = $1", [userId]);
     expect(result.rowCount).toBe(1);
