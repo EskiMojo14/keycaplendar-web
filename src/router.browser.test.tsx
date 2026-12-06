@@ -461,6 +461,30 @@ test("navigation tabs select directional panel transitions for links and browser
   await finishViewTransition(panels);
 });
 
+test("tab transitions ignore search-only navigation and links on another origin", async () => {
+  using transitions = vi.spyOn(document, "startViewTransition");
+  using panels = vi.spyOn(Element.prototype, "startViewTransition");
+  const router = createNavigationRouter(true, true);
+  await page.render(<RouterProvider router={router} />);
+  await expect.element(page.getByRole("heading", { name: "/statistics/summary" })).toBeVisible();
+  await finishViewTransition(transitions);
+  panels.mockClear();
+
+  router.history.push("/statistics/summary?view=filtered");
+  await vi.waitFor(() => {
+    expect(router.stores.resolvedLocation.get()?.href).toContain("?view=filtered");
+  });
+  expect(panels).not.toHaveBeenCalled();
+  await finishViewTransition(transitions);
+
+  const timelines = page.getByRole("link", { name: "Timelines", exact: true }).element();
+  timelines.setAttribute("href", "https://example.com/statistics/timelines");
+  router.history.push("/statistics/timelines?view=filtered");
+  await expect.element(page.getByRole("heading", { name: "/statistics/timelines" })).toBeVisible();
+  expect(panels).not.toHaveBeenCalled();
+  await finishViewTransition(transitions);
+});
+
 test("route app bar navigation and actions are interactive and change with the route", async () => {
   const router = createNavigationRouter();
   router.update({ ...router.options, InnerWrap: RootLayout, defaultViewTransition: false });

@@ -21,6 +21,39 @@ test("the explore page opens the Live view", async ({ explorePage, navigationBar
   await calendar.select();
 });
 
+test("tab transitions work when the current URL has search parameters", async ({
+  page,
+  explorePage,
+}) => {
+  const transitions: Array<Array<string>> = [];
+  page.on("console", (message) => {
+    if (message.type() !== "debug" || !message.text().startsWith("tab-transition:")) return;
+    transitions.push(message.text().slice("tab-transition:".length).split(","));
+  });
+  await page.addInitScript(() => {
+    const startViewTransition = Element.prototype.startViewTransition;
+    if (!startViewTransition) throw new Error("Element view transitions are not supported.");
+    Element.prototype.startViewTransition = new Proxy(startViewTransition, {
+      apply(target, thisArg, args) {
+        const transition: ViewTransition = Reflect.apply(target, thisArg, args);
+        console.debug(`tab-transition:${[...transition.types].join(",")}`);
+        return transition;
+      },
+    });
+  });
+  await page.goto("/?view=filtered");
+  await expect(page).toHaveURL(/\?view=filtered/);
+  await explorePage.getTab("live").select();
+  await expect
+    .poll(() => transitions)
+    .toContainEqual(expect.arrayContaining(["tabs-navigation", "tabs-forward"]));
+  await page.goBack();
+  await expect(page).toHaveURL(/\?view=filtered/);
+  await expect
+    .poll(() => transitions)
+    .toContainEqual(expect.arrayContaining(["tabs-navigation", "tabs-backward"]));
+});
+
 test("filters remain available alongside the explore views", async ({
   explorePage,
   appBar,

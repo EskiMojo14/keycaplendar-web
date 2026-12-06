@@ -147,6 +147,9 @@ from link order and applies the same full-distance/24px slide and optional
 crossfade as local panels. RTL and vertical navigation are supported. Only the
 matching group participates, so multiple groups don't duplicate snapshot names.
 The tab strip and primary navigation remain visible without crossfading.
+Tab destinations and aliases match by origin and pathname, ignoring search
+parameters and fragments. Navigation within the same pathname does not start
+a directional tab transition.
 
 Local and routed panels both use element-scoped transitions. The application's
 router installs `setupTabNavigationTransitions` from `tabs/transitions` once.
