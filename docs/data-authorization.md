@@ -57,9 +57,10 @@ provider settings; this is distinct from the application's `/auth/callback`.
 Add the application callback URL `/auth/callback` to Supabase's redirect
 allowlist for each application origin.
 Production should use HTTPS and an explicit allowlist. The local configuration
-includes these URLs for `localhost:3001`, `localhost:5173`, `127.0.0.1:3001`,
-and `localhost:3000`; use the same origin throughout sign-in and add URLs for
-any other development port.
+includes these URLs for `localhost:3000`, `localhost:3001`, `localhost:3002`,
+`localhost:5173`, `127.0.0.1:3001`, and `127.0.0.1:3002`. Use the same origin
+throughout sign-in and add URLs for any other development port. Restart local
+Supabase after changing the allowlist.
 Local provider credentials and secrets must be configured separately; never
 commit them. See Supabase's [GitHub](https://supabase.com/docs/guides/auth/social-login/auth-github) and
 [redirect URL](https://supabase.com/docs/guides/auth/redirect-urls) guides.

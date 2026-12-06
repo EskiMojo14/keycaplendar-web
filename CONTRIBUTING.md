@@ -74,7 +74,7 @@ vp test
 vp check
 ```
 
-Start local Supabase, stop any app using port 3001, and install Chromium once
+Start local Supabase, free port 3002, and install Chromium once
 before running Playwright end-to-end tests:
 
 ```bash

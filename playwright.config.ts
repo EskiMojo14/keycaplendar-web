@@ -3,6 +3,8 @@ import { defineConfig, devices } from "@playwright/test";
 import { getLocalSupabase } from "./e2e/fixtures/local-supabase";
 
 const supabase = getLocalSupabase();
+const port = 3002;
+const baseURL = `http://127.0.0.1:${port}`;
 
 export default defineConfig({
   testDir: ".",
@@ -11,7 +13,7 @@ export default defineConfig({
   reporter: "list",
   outputDir: "test-results",
   use: {
-    baseURL: "http://127.0.0.1:3001",
+    baseURL,
     trace: "retain-on-failure",
   },
   projects: [
@@ -21,8 +23,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "vp preview --host 127.0.0.1 --port 3001 --strictPort",
-    url: "http://127.0.0.1:3001",
+    command: `vp preview --host 127.0.0.1 --port ${port} --strictPort`,
+    url: baseURL,
     reuseExistingServer: false,
     env: {
       E2E: "true",

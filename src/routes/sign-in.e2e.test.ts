@@ -50,12 +50,14 @@ test("a failed callback keeps the destination for a retry", async ({
   page,
   context,
   signInPage,
+  baseURL,
 }) => {
+  if (!baseURL) throw new Error("The E2E base URL is required.");
   await context.addCookies([
     {
       name: "sign-in-redirect",
       value: encodeURIComponent("/my-sets/favorites?sort=recent#top"),
-      url: "http://127.0.0.1:3001/auth/callback",
+      url: new URL("/auth/callback", baseURL).toString(),
     },
   ]);
   await page.goto("/auth/callback?error=access_denied");

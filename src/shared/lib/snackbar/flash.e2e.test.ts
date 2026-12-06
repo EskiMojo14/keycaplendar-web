@@ -3,7 +3,9 @@ import { expect, test } from "@playwright/test";
 test("a redirect displays queued flash messages once, without consuming them on prefetch", async ({
   page,
   context,
+  baseURL,
 }) => {
+  if (!baseURL) throw new Error("The E2E base URL is required.");
   const messages = [
     { destination: "/live", options: { message: "First flash", duration: null } },
     { destination: "/live", options: { message: "Second flash", duration: null } },
@@ -12,7 +14,7 @@ test("a redirect displays queued flash messages once, without consuming them on 
     {
       name: "snackbar-flash",
       value: encodeURIComponent(JSON.stringify(messages)),
-      url: "http://127.0.0.1:3001",
+      url: baseURL,
       httpOnly: true,
     },
   ]);

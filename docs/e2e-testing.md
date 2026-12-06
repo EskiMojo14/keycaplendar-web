@@ -46,11 +46,13 @@ pre-existing data. Order dependent cleanup so child records are removed before
 their parents. Cleanup errors fail the test.
 
 The E2E command builds the app with local Supabase settings, then the Playwright
-configuration starts the preview on `127.0.0.1:3001`, configured
+configuration starts the preview on `127.0.0.1:3002`, configured
 with the local Supabase URL, publishable key, and service role key as
-`SUPABASE_SECRET_KEY`, so it does not depend on `.env.local`. Stop any existing app on that
-port first: the suite never reuses a server that could point at a hosted
-project. CI starts local Supabase and runs `vp run test:e2e`.
+`SUPABASE_SECRET_KEY`, so it does not depend on `.env.local`. The development
+server can remain on port 3001; free port 3002 before testing because the suite
+never reuses a server that could point at a hosted project. Restart local
+Supabase after updating its redirect allowlist. CI starts local Supabase and
+runs `vp run test:e2e`.
 The E2E server disables TanStack Devtools console forwarding to avoid feedback
 loops between concurrently open test tabs; server errors remain in its output.
 It also disables the application's development MSW interception using
