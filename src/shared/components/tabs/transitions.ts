@@ -5,6 +5,10 @@ interface TabNavigationTransition {
   types: Array<string>;
 }
 
+function matchesTabLocation(destination: URL, location: URL) {
+  return destination.origin === location.origin && destination.pathname === location.pathname;
+}
+
 function getTabNavigationTransition(
   fromHref: string | undefined,
   toHref: string,
@@ -13,9 +17,7 @@ function getTabNavigationTransition(
 
   const from = new URL(fromHref, document.baseURI);
   const to = new URL(toHref, document.baseURI);
-  from.hash = "";
-  to.hash = "";
-  if (from.href === to.href) return undefined;
+  if (matchesTabLocation(from, to)) return undefined;
 
   for (const navigation of document.querySelectorAll<HTMLElement>("nav[data-tabs-panel]")) {
     const links = [
@@ -26,14 +28,14 @@ function getTabNavigationTransition(
     const hrefs = links.map((link) => {
       const destinations = [link.href];
       if (link.dataset.tabsAlias) destinations.push(link.dataset.tabsAlias);
-      return destinations.map((destination) => {
-        const url = new URL(destination, document.baseURI);
-        url.hash = "";
-        return url.href;
-      });
+      return destinations.map((destination) => new URL(destination, document.baseURI));
     });
-    const previousIndex = hrefs.findIndex((destinations) => destinations.includes(from.href));
-    const nextIndex = hrefs.findIndex((destinations) => destinations.includes(to.href));
+    const previousIndex = hrefs.findIndex((destinations) =>
+      destinations.some((destination) => matchesTabLocation(destination, from)),
+    );
+    const nextIndex = hrefs.findIndex((destinations) =>
+      destinations.some((destination) => matchesTabLocation(destination, to)),
+    );
     if (previousIndex < 0 || nextIndex < 0 || previousIndex === nextIndex) continue;
 
     const panelId = navigation.dataset.tabsPanel;
