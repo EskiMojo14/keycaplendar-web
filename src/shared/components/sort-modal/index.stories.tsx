@@ -73,6 +73,8 @@ export const SortItems = meta.story({
       "aria-pressed",
       "true",
     );
+    await userEvent.click(canvas.getByRole("button", { name: "Newest" }));
+    await expect(args.onChange).not.toHaveBeenCalled();
     await userEvent.click(field);
     await userEvent.click(canvas.getByRole("option", { name: "Name" }));
     await expect(field).toHaveValue("Name");

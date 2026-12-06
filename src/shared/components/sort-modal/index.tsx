@@ -92,7 +92,13 @@ export function SortModal<Value extends string>({
                 color="tonal"
                 selected={sortDir === direction}
                 icon={option.icon}
-                onClick={() => onChange({ sortBy, sortDir: direction })}
+                onClick={(event) => {
+                  if (sortDir === direction) {
+                    event.preventDefault();
+                    return;
+                  }
+                  onChange({ sortBy, sortDir: direction });
+                }}
               >
                 {option.label}
               </Button>
