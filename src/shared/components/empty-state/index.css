@@ -1,7 +1,9 @@
 .empty-state {
   display: flex;
   flex-direction: column;
+  justify-content: safe center;
   align-items: safe center;
+  flex: 1 0 auto;
   gap: 32px;
   min-inline-size: 0;
   inline-size: 100%;

@@ -1,10 +1,14 @@
-import { materialShape } from "@kyralabs/m3e-shapes";
+import { noop } from "@tanstack/react-query";
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
+import { useRef, useState } from "react";
 import * as v from "valibot";
 
-import { EmptyState } from "#/shared/components/empty-state";
+import { UserList } from "#/routes/_signed-in/admin/users/-components/list/index.tsx";
+import {
+  adminDesignerOptions,
+  adminUsersOptions,
+} from "#/routes/_signed-in/admin/users/-components/list/queries";
 import { SearchBar } from "#/shared/components/search/search-bar/index.tsx";
-import { MdSymbol } from "#/shared/components/symbol";
 import { pageMetadata } from "#/shared/lib/metadata";
 import { sortParamsEntries } from "#/shared/lib/sort.ts";
 import { ensureSetSchema } from "#/shared/lib/valibot";
@@ -15,8 +19,6 @@ import { roleSchema, sortBySchema, sortOrderDefaults } from "./-constants";
 import * as copy from "./-copy";
 
 import userStyles from "./index.css?url";
-
-const usersBackdrop = materialShape("Pentagon");
 
 const searchSchema = v.object({
   query: v.optional(v.string()),
@@ -31,6 +33,26 @@ export const Route = createFileRoute("/_signed-in/admin/users/")({
   validateSearch: searchSchema,
   search: {
     middlewares: [stripSearchParams(v.getDefaults(searchSchema))],
+  },
+  loaderDeps: ({ search: { query = "", filter, sortBy, sortDir } }) => ({
+    query,
+    roles: [...(filter ?? [])].toSorted(),
+    sortBy,
+    sortDir,
+  }),
+  loader: async ({ context: { account, queryClient, supabase }, deps }) => {
+    if (!account?.roles.includes("admin")) return;
+    await Promise.all([
+      queryClient
+        .infiniteQuery({
+          ...adminUsersOptions(supabase, { ...deps, accountId: account.id }),
+          staleTime: "static",
+        })
+        .catch(noop),
+      queryClient
+        .query({ ...adminDesignerOptions(supabase, account.id), staleTime: "static" })
+        .catch(noop),
+    ]);
   },
   staticData: {
     appBar: {
@@ -57,23 +79,32 @@ export const Route = createFileRoute("/_signed-in/admin/users/")({
 function UsersSearchBar() {
   const { query = "" } = Route.useSearch();
   const navigate = Route.useNavigate();
+  const [pendingQuery, setPendingQuery] = useState<string | null>(null);
+  const searchRequest = useRef(0);
   return (
     <SearchBar
       label={copy.searchLabel}
-      value={query}
-      onChange={(event) =>
+      value={pendingQuery ?? query}
+      onChange={(event) => {
+        const nextQuery = event.currentTarget.value;
+        const request = ++searchRequest.current;
+        setPendingQuery(nextQuery);
         void navigate({
           search: (previous) => ({
             ...previous,
-            query: event.target.value || undefined,
+            query: nextQuery || undefined,
           }),
           replace: true,
           resetScroll: false,
           viewTransition: { types: ["admin-users-list"] },
-        }).catch((error: unknown) => {
-          console.error("Could not update the search query.", error);
         })
-      }
+          .catch((error: unknown) => {
+            console.error("Could not update the search query.", error);
+          })
+          .finally(() => {
+            if (request === searchRequest.current) setPendingQuery(null);
+          });
+      }}
     />
   );
 }
@@ -83,12 +114,7 @@ function UsersPage() {
   return (
     <>
       <UsersFilter />
-      <EmptyState
-        backdrop={usersBackdrop}
-        icon={<MdSymbol>group_off</MdSymbol>}
-        title={copy.emptyState.title}
-        supporting={copy.emptyState.description}
-      />
+      <UserList />
     </>
   );
 }
