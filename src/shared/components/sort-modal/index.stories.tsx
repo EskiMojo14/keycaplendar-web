@@ -68,6 +68,7 @@ export const SortItems = meta.story({
     const field = canvas.getByRole("combobox", { name: "Sort by" });
     await waitFor(() => expect(field).toBeVisible());
     await expect(field).toHaveValue("Created");
+    await expect(canvas.getByText("person_add", { exact: true })).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Newest" })).toHaveAttribute(
       "aria-pressed",
       "true",
@@ -75,6 +76,7 @@ export const SortItems = meta.story({
     await userEvent.click(field);
     await userEvent.click(canvas.getByRole("option", { name: "Name" }));
     await expect(field).toHaveValue("Name");
+    await expect(canvas.getByText("badge", { exact: true })).toBeVisible();
     await expect(canvas.getByRole("button", { name: "A-Z" })).toHaveAttribute(
       "aria-pressed",
       "true",
@@ -88,6 +90,7 @@ export const SortItems = meta.story({
     await expect(args.onChange).toHaveBeenLastCalledWith({ sortBy: "name", sortDir: "desc" });
     await userEvent.click(field);
     await userEvent.click(canvas.getByRole("option", { name: "Created" }));
+    await expect(canvas.getByText("person_add", { exact: true })).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Newest" })).toHaveAttribute(
       "aria-pressed",
       "true",
@@ -95,5 +98,27 @@ export const SortItems = meta.story({
     await expect(args.onChange).toHaveBeenLastCalledWith({ sortBy: "created", sortDir: "desc" });
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(trigger).toHaveFocus());
+  },
+});
+
+export const WithoutFieldIcons = SortItems.extend({
+  args: {
+    options: options.map(({ value, label, defaultOrder, order }) => ({
+      value,
+      label,
+      defaultOrder,
+      order,
+    })),
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Sort items" }));
+    const field = canvas.getByRole("combobox", { name: "Sort by" });
+    await userEvent.click(field);
+    await userEvent.click(canvas.getByRole("option", { name: "Name" }));
+    await expect(field).toHaveValue("Name");
+    await expect(canvas.getByRole("button", { name: "A-Z" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
   },
 });
