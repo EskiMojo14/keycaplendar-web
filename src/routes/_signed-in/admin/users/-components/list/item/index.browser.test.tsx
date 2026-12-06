@@ -21,9 +21,11 @@ interface ItemProps {
   user: AdminUser;
   draft: AdminUserDraft;
   onChange: (draft: AdminUserDraft) => void;
+  isCurrentUser?: boolean;
+  onAdminChange?: (isAdmin: boolean) => void;
 }
 
-function Item({ user, draft, onChange }: ItemProps) {
+function Item({ user, draft, onChange, isCurrentUser, onAdminChange = () => {} }: ItemProps) {
   return (
     <List aria-label="Users">
       <AdminUserItem
@@ -31,6 +33,8 @@ function Item({ user, draft, onChange }: ItemProps) {
         draft={draft}
         designers={[{ value: "helen", label: "Helen Roberts" }]}
         onChange={onChange}
+        onAdminChange={onAdminChange}
+        isCurrentUser={isCurrentUser}
         onDelete={() => {}}
       />
     </List>
@@ -57,6 +61,49 @@ test("Escape dismisses editor confirmation opened from the keyboard without chan
   await expect.element(dialog).not.toBeVisible();
   await expect.element(editorToggle).toHaveFocus();
   expect(onChange).not.toHaveBeenCalled();
+});
+
+test("a pending admin confirmation is cancelled when the item becomes the current user", async () => {
+  const onAdminChange = vi.fn<(isAdmin: boolean) => void>();
+  const draft = { isEditor: false, designerUsername: null };
+  const onChange = vi.fn<(draft: AdminUserDraft) => void>();
+  const result = await page.renderWithProviders(
+    <Item user={account} draft={draft} onChange={onChange} onAdminChange={onAdminChange} />,
+  );
+  await page.getByText("Alex Morgan", { exact: true }).click();
+  await page.getByRole("button", { name: "Admin access for Alex Morgan" }).click();
+  const dialog = page
+    .getByRole("alertdialog", { name: "Grant admin access to Alex Morgan?" })
+    .element();
+  await expect.element(dialog).toBeVisible();
+  await result.rerender(
+    <Item
+      user={account}
+      draft={draft}
+      onChange={onChange}
+      onAdminChange={onAdminChange}
+      isCurrentUser
+    />,
+  );
+  await expect.element(dialog).not.toBeVisible();
+  await expect
+    .element(page.getByRole("button", { name: "Admin access for Alex Morgan" }))
+    .toBeDisabled();
+  expect(onAdminChange).not.toHaveBeenCalled();
+});
+
+test("expanded controls keep focus when admin access changes", async () => {
+  const draft = { isEditor: false, designerUsername: null };
+  const onChange = vi.fn<(draft: AdminUserDraft) => void>();
+  const result = await page.renderWithProviders(
+    <Item user={{ ...account, isAdmin: true }} draft={draft} onChange={onChange} />,
+  );
+  await page.getByText("Alex Morgan", { exact: true }).click();
+  const designer = page.getByRole("combobox", { name: "Designer record" });
+  await designer.click();
+  await expect.element(designer).toHaveFocus();
+  await result.rerender(<Item user={account} draft={draft} onChange={onChange} />);
+  await expect.element(page.getByRole("combobox", { name: "Designer record" })).toHaveFocus();
 });
 
 test("confirmation preserves designer changes made while it is open", async () => {

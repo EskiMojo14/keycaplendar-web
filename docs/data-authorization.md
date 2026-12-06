@@ -327,10 +327,13 @@ INSERT INTO private.user_roles (user_id, role)
 VALUES ('<auth-user-uuid>', 'admin');
 ```
 
-The same trusted connection can add another admin before the current one
-leaves; the last admin row cannot be deleted or changed to another role.
-Do not expose a client-side RPC for assigning admin access. Once bootstrapped,
-admins grant and revoke editor access through `public.grant_editor` and
+Once bootstrapped, admins can grant and revoke admin access from the users
+page through `public.admin_set_user_admin`. The RPC checks the caller's
+current role and serialises changes against last-admin removal; the last admin
+row cannot be deleted or changed to another role. Revoking admin access does
+not remove separately assigned editor access or designer links. The users
+page keeps the admin toggle visible but disabled for the current user.
+Admins grant and revoke editor access through `public.grant_editor` and
 `public.revoke_editor`. Only admins can nominate or remove designers through
 `public.link_designer_user` and `public.unlink_designer_user`.
 

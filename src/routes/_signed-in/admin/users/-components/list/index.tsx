@@ -243,13 +243,41 @@ function UserRow({ user, designers, supabase, accountId }: UserRowProps) {
       dispatch(showSnackbar({ message: copy.list.deleteError, sound: "error" }));
     },
   });
+  const adminAccess = useMutation({
+    mutationFn: async (isAdmin: boolean) => {
+      const { error } = await supabase.rpc("admin_set_user_admin", {
+        p_user_id: user.id,
+        p_is_admin: isAdmin,
+      });
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      dispatch(showSnackbar({ message: copy.list.adminAccessUpdated }));
+      await queryClient.invalidateQueries({ queryKey: adminUsersKey });
+    },
+    onError: (error) => {
+      console.error("Could not update admin access.", error);
+      const lastAdmin =
+        "code" in error &&
+        error.code === "23001" &&
+        error.message === "The last admin cannot be removed";
+      dispatch(
+        showSnackbar({
+          message: lastAdmin ? copy.list.lastAdminAccessError : copy.list.saveError,
+          sound: "error",
+        }),
+      );
+    },
+  });
   return (
     <AdminUserItem
       user={user}
+      isCurrentUser={user.id === accountId}
       draft={{ isEditor: user.isEditor, designerUsername: user.designerUsername }}
       designers={designers}
-      saving={mutation.isPending || deletion.isPending}
+      saving={mutation.isPending || deletion.isPending || adminAccess.isPending}
       onChange={(draft) => mutation.mutate(draft)}
+      onAdminChange={(isAdmin) => adminAccess.mutate(isAdmin)}
       onDelete={() => deletion.mutate()}
     />
   );

@@ -18,6 +18,8 @@ export const list = {
   saveError: "Could not update user access. Please try again.",
   deleteError: "Could not delete the user. Please try again.",
   lastAdminError: "The last admin cannot be deleted. Make another user an admin first.",
+  lastAdminAccessError: "The last admin cannot be removed. Make another user an admin first.",
+  adminAccessUpdated: "Admin access updated.",
   deleted: "User deleted.",
 } as const;
 
@@ -119,7 +121,18 @@ export const userItem = {
   },
   adminAccess: {
     label: "Admin access",
-    description: "Admins can manage users and catalogue entries.",
+    accessibleLabel: (name: string) => `Admin access for ${name}`,
+    grant: {
+      label: "Grant admin access",
+      title: (name: string) => `Grant admin access to ${name}?`,
+      description: "They will be able to manage users and all catalogue entries.",
+    },
+    remove: {
+      label: "Remove admin access",
+      title: (name: string) => `Remove admin access from ${name}?`,
+      description:
+        "They will lose admin permissions. Any separately assigned editor or designer access will remain.",
+    },
   },
   designer: {
     label: "Designer record",
