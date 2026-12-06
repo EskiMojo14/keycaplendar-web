@@ -2,7 +2,11 @@ import type { Role, SortBy } from "#/routes/_signed-in/admin/users/-constants.ts
 import type { SortDir } from "#/shared/lib/sort.ts";
 
 export const title = "Users";
-export const comingSoon = "User management is coming soon";
+
+export const emptyState = {
+  title: "No users found",
+  description: "Adjust your search or filters to find users.",
+} as const;
 
 export const metadata = {
   title,

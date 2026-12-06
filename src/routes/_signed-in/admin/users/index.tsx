@@ -85,9 +85,9 @@ function UsersPage() {
       <UsersFilter />
       <EmptyState
         backdrop={usersBackdrop}
-        icon={<MdSymbol>group</MdSymbol>}
-        title={copy.title}
-        supporting={copy.comingSoon}
+        icon={<MdSymbol>group_off</MdSymbol>}
+        title={copy.emptyState.title}
+        supporting={copy.emptyState.description}
       />
     </>
   );
