@@ -138,6 +138,21 @@ test("a query shows the no-results state until it is cleared", async ({ searchPa
   await expect(searchPage.prompt).toBeVisible();
 });
 
+test("the search URL updates after typing settles", async ({ searchPage, page }) => {
+  await page.goto("/search?query=Peach");
+  await page.waitForLoadState("networkidle");
+  await page.clock.pauseAt(new Date());
+
+  await searchPage.search.fill("Cherry");
+  await page.clock.fastForward(200);
+  await searchPage.search.fill("Plum");
+  await expect(searchPage.search).toHaveValue("Plum");
+  await page.clock.fastForward(299);
+  await expect(page).toHaveURL("/search?query=Peach");
+  await page.clock.fastForward(1);
+  await expect(page).toHaveURL("/search?query=Plum");
+});
+
 test("browser back restores the search without saving an abandoned draft", async ({
   searchPage,
   page,
@@ -150,10 +165,10 @@ test("browser back restores the search without saving an abandoned draft", async
   await expect(searchPage.search).toHaveValue("Cherry");
 
   await searchPage.search.fill("Unfinished");
-  await expect(page).toHaveURL(/query=Unfinished/);
   await page.goBack();
   await expect(searchPage.search).toHaveValue("Peach");
   await page.waitForTimeout(2200);
+  await expect(page).toHaveURL("/search?query=Peach");
   await expect
     .poll(() => page.evaluate(() => localStorage.getItem("keycaplendar.search-history")))
     .toBeNull();

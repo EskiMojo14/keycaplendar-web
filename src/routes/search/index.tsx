@@ -152,6 +152,21 @@ function SearchAppBar() {
   }
 
   const save = useDebouncer(saveQuery, { wait: 2000 });
+  const updateQuery = useDebouncer(
+    (value: string) => {
+      lastWrittenQuery.current = value;
+      void navigate({
+        search: (previous) => ({ ...previous, query: value || undefined }),
+        replace: true,
+        resetScroll: false,
+        viewTransition: false,
+      }).catch((error: unknown) => {
+        if (lastWrittenQuery.current === value) lastWrittenQuery.current = undefined;
+        console.error("Could not update the search query.", error);
+      });
+    },
+    { wait: 300 },
+  );
 
   useEffect(() => {
     try {
@@ -179,20 +194,13 @@ function SearchAppBar() {
       return;
     }
     save.cancel();
+    updateQuery.cancel();
     setDraft(query);
-  }, [query, save]);
+  }, [query, save, updateQuery]);
 
   function changeQuery(value: string) {
     setDraft(value);
-    lastWrittenQuery.current = value;
-    void navigate({
-      search: (previous) => ({ ...previous, query: value || undefined }),
-      replace: true,
-      resetScroll: false,
-      viewTransition: false,
-    }).catch((error: unknown) => {
-      console.error("Could not update the search query.", error);
-    });
+    updateQuery.maybeExecute(value);
     if (composing.current || !value.trim()) save.cancel();
     else save.maybeExecute(value);
   }
