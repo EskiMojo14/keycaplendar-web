@@ -22,7 +22,7 @@ type SnackbarSerialize =
       action?: never;
     };
 
-export type SnackbarSound = "notification" | "error";
+export type SnackbarSound = "notification" | "error" | "none";
 
 export interface SnackbarOptions {
   message: string;

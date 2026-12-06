@@ -31,6 +31,7 @@ import { LoadingPlaceholder } from "#/shared/components/loading-indicator";
 import { MdSymbol } from "#/shared/components/symbol";
 import type { AutocompleteFieldOption } from "#/shared/components/text-field/autocomplete-field";
 import { deleteUserFn, getCurrentAccount } from "#/shared/lib/auth";
+import { useSoundEffect } from "#/shared/lib/feedback/sounds";
 import { getPreferences } from "#/shared/lib/preferences";
 import { showSnackbar } from "#/shared/lib/snackbar";
 import type { createClient } from "#/shared/lib/supabase";
@@ -172,12 +173,14 @@ function UserRow({ user, designers, supabase, accountId }: UserRowProps) {
   const router = useRouter();
   const deleteUser = useServerFn(deleteUserFn);
   const dispatch = useAppDispatch();
+  const playSoundEffect = useSoundEffect();
   const mutation = useMutation({
     mutationFn: async (draft: AdminUserDraft) => {
       if (draft.isEditor !== user.isEditor) {
         const action = draft.isEditor ? "grant_editor" : "revoke_editor";
         const { error } = await supabase.rpc(action, { target_user_id: user.id });
         if (error) throw error;
+        return draft.isEditor ? "toggleOn" : "toggleOff";
       } else if (draft.designerUsername !== user.designerUsername) {
         const { error } = await supabase.rpc("admin_set_user_designer", {
           p_user_id: user.id,
@@ -185,6 +188,10 @@ function UserRow({ user, designers, supabase, accountId }: UserRowProps) {
         });
         if (error) throw error;
       }
+      return null;
+    },
+    onSuccess: (sound) => {
+      if (sound) playSoundEffect(sound);
     },
     onError: (error) => {
       console.error("Could not update user access.", error);
@@ -251,8 +258,9 @@ function UserRow({ user, designers, supabase, accountId }: UserRowProps) {
       });
       if (error) throw error;
     },
-    onSuccess: async () => {
-      dispatch(showSnackbar({ message: copy.list.adminAccessUpdated }));
+    onSuccess: async (_result, isAdmin) => {
+      playSoundEffect(isAdmin ? "toggleOn" : "toggleOff");
+      dispatch(showSnackbar({ message: copy.list.adminAccessUpdated, sound: "none" }));
       await queryClient.invalidateQueries({ queryKey: adminUsersKey });
     },
     onError: (error) => {

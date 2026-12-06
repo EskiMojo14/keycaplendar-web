@@ -38,9 +38,9 @@ function Snackbar({ message, announce, exiting, onExited }: SnackbarProps) {
   const pauseRef = useRef<() => void>(() => {});
   const exitingRef = useRef(exiting);
   const playSoundEffect = useSoundEffect();
-  const playNotifySound = useEffectEvent(() =>
-    playSoundEffect(message.sound === "error" ? "error" : "notify"),
-  );
+  const playNotifySound = useEffectEvent(() => {
+    if (message.sound !== "none") playSoundEffect(message.sound === "error" ? "error" : "notify");
+  });
 
   useLayoutEffect(() => {
     const surface = surfaceRef.current;

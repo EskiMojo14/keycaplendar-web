@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { expect, test, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
+import { WebHaptics } from "web-haptics";
 
-import { SoundContext } from "#/shared/components/prefs/context";
+import { Button } from "#/shared/components/buttons/button";
+import { IconButton } from "#/shared/components/buttons/icon-button";
+import { HapticsContext, SoundContext } from "#/shared/components/prefs/context";
 import { Switch } from "#/shared/components/switch";
 
 function SoundSwitch({ sound }: { sound: boolean }) {
@@ -35,4 +38,22 @@ test("stays silent while the preference is off", async () => {
 
   expect(fetchSound).not.toHaveBeenCalled();
   expect(start).not.toHaveBeenCalled();
+});
+
+test("suppressing a toggle sound leaves selection haptics and ordinary toggle sounds intact", async () => {
+  using start = vi.spyOn(AudioBufferSourceNode.prototype, "start");
+  using haptic = vi.spyOn(WebHaptics.prototype, "trigger").mockResolvedValue();
+  await page.render(
+    <SoundContext value={{ sound: true, setSound: () => {} }}>
+      <HapticsContext value={{ haptics: true, setHaptics: () => {} }}>
+        <Button selected={false}>Normal</Button>
+        <IconButton aria-label="Confirmed" icon="Edit" selected={false} selectionSound={false} />
+      </HapticsContext>
+    </SoundContext>,
+  );
+  await page.getByRole("button", { name: "Normal" }).click();
+  await expect.poll(() => start.mock.calls.length).toBe(1);
+  await page.getByRole("button", { name: "Confirmed" }).click();
+  expect(start).toHaveBeenCalledOnce();
+  expect(haptic).toHaveBeenCalledTimes(2);
 });

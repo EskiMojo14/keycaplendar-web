@@ -32,6 +32,7 @@ interface ButtonAppearance {
 
 interface ButtonOptions extends NativeButtonProps, ButtonAppearance {
   selected?: boolean;
+  selectionSound?: boolean;
 }
 
 export type ButtonProps = ButtonOptions & TooltipProps;
@@ -59,6 +60,7 @@ function ButtonBase({
   onPointerDown,
   onPointerLeave,
   selected,
+  selectionSound = true,
   size: sizeProp,
   type = "button",
   ...buttonProps
@@ -87,7 +89,7 @@ function ButtonBase({
     onClick?.(event);
     if (selected === undefined || event.defaultPrevented) return;
     triggerHaptic("selection");
-    playSoundEffect(selected ? "toggleOff" : "toggleOn");
+    if (selectionSound) playSoundEffect(selected ? "toggleOff" : "toggleOn");
   };
 
   return (

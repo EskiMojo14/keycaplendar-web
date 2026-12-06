@@ -67,6 +67,16 @@ test("plays the configured notification or error sound when shown", async () => 
   expect(notificationBuffer).not.toBe(errorBuffer);
 });
 
+test("a silent notification does not play an additional sound", async () => {
+  using start = vi.spyOn(AudioBufferSourceNode.prototype, "start");
+  const { store } = await page.renderWithProviders(<SnackbarHost />, {
+    preferences: { sound: true },
+  });
+  store.dispatch(showSnackbar({ message: "Access updated", sound: "none" }));
+  await expect.element(page.getByText("Access updated", { exact: true })).toBeVisible();
+  expect(start).not.toHaveBeenCalled();
+});
+
 test("pauses on focus and hover and restores focus after dismissal", async () => {
   setupTimers();
   const store = makeStore();
