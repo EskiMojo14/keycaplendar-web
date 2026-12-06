@@ -1,8 +1,10 @@
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 
 import type { Role, SortBy } from "#/routes/_signed-in/admin/users/-constants";
+import { sharedEnv } from "#/shared/lib/env";
 import type { SortDir } from "#/shared/lib/sort";
 import type { createClient } from "#/shared/lib/supabase";
+import type { Database } from "#types/supabase.gen";
 
 type Supabase = ReturnType<typeof createClient>;
 
@@ -19,7 +21,17 @@ interface UserCursor {
   value: string | null;
 }
 
+export interface AdminUsersPage {
+  users: Database["public"]["Functions"]["admin_users"]["Returns"];
+  next: UserCursor | null;
+}
+
 const pageSize = 50;
+// This local-only account keeps disposable test admins from being the last admin.
+const localTestAdminId = "b6288c4c-f49d-4c54-8666-290b8451a3e2";
+const localSupabase = ["localhost", "127.0.0.1", "[::1]"].includes(
+  new URL(sharedEnv.VITE_SUPABASE_URL).hostname,
+);
 export const adminUsersKey = ["admin-users"] as const;
 export const adminDesignersKey = ["admin-designer-options"] as const;
 
@@ -48,7 +60,7 @@ export function adminUsersOptions(supabase: Supabase, filters: UserListFilters) 
       const users = data.slice(0, pageSize);
       const last = users.at(-1);
       return {
-        users,
+        users: localSupabase ? users.filter((user) => user.id !== localTestAdminId) : users,
         next:
           data.length > pageSize && last ? { id: last.id, value: last.sort_value ?? null } : null,
       };

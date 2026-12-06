@@ -10,12 +10,23 @@
     min-inline-size: 0;
     padding-block: 16px;
     padding-inline: 16px;
-    border-radius: var(--md-sys-shape-extra-small) var(--md-sys-shape-extra-small)
-      var(--md-sys-shape-large) var(--md-sys-shape-large);
+    border-radius: var(--md-sys-shape-extra-small);
     background-color: var(--md-sys-color-surface-container-high);
 
     > .autocomplete-field {
       inline-size: 100%;
+    }
+  }
+
+  &__delete {
+    padding: 16px;
+    border-radius: var(--md-sys-shape-extra-small) var(--md-sys-shape-extra-small)
+      var(--md-sys-shape-large) var(--md-sys-shape-large);
+    background-color: var(--md-sys-color-surface-container-high);
+
+    > .button:not(:disabled) {
+      border-color: var(--md-sys-color-error);
+      color: var(--md-sys-color-error);
     }
   }
 }

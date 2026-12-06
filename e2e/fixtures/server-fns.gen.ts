@@ -4,6 +4,7 @@ import { serverFnRef } from "#e2e/fixtures/msw";
 export const serverFns = {
   "src/shared/lib/auth/index.ts": {
     "deleteCurrentAccountFn": serverFnRef<typeof import("#/shared/lib/auth/index.ts")["deleteCurrentAccountFn"]>("*/_serverFn/0bb013cfcd6bde01af0c551120926bfe2185d72e0f6eb7ffce5d73a3bc3ae4fb"),
+    "deleteUserFn": serverFnRef<typeof import("#/shared/lib/auth/index.ts")["deleteUserFn"]>("*/_serverFn/72ffb8def6153e86b06fd086cb184b443fa42463ba5ee307617322e7ec42399f"),
     "getCurrentAccountFn": serverFnRef<typeof import("#/shared/lib/auth/index.ts")["getCurrentAccountFn"]>("*/_serverFn/efbc4379079c6dfb94c7da120da4cd10b4abec693c23b0d3cd281603f0d76560"),
   },
   "src/shared/lib/preferences.ts": {

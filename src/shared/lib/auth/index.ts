@@ -1,5 +1,6 @@
 import { mutationOptions, queryOptions } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
+import * as v from "valibot";
 
 import { withSupabaseAdmin } from "#/shared/lib/supabase";
 
@@ -64,4 +65,27 @@ export const deleteCurrentAccount = () =>
         client.removeQueries({ queryKey: getCurrentAccount().queryKey });
       }
     },
+  });
+
+export const deleteUserFn = createServerFn({ method: "POST" })
+  .middleware([requireCurrentUser, withSupabaseAdmin])
+  .validator(v.object({ userId: v.pipe(v.string(), v.uuid()) }))
+  .handler(async ({ context, data }): Promise<AccountDeletionResult> => {
+    const { data: roles, error: rolesError } = await context.supabase.rpc("current_roles");
+    if (rolesError) throw rolesError;
+    if (!roles.includes("admin")) throw new Response("Admin access required", { status: 403 });
+
+    if (data.userId === context.currentUser.sub) {
+      const { data: isLastAdmin, error: lastAdminError } =
+        await context.supabase.rpc("is_last_admin");
+      if (lastAdminError) throw lastAdminError;
+      if (isLastAdmin) return { status: "last-admin" };
+
+      const { error: signOutError } = await context.supabase.auth.signOut({ scope: "global" });
+      if (signOutError) throw signOutError;
+    }
+
+    const { error } = await context.supabaseAdmin.auth.admin.deleteUser(data.userId);
+    if (error) throw error;
+    return { status: "deleted" };
   });

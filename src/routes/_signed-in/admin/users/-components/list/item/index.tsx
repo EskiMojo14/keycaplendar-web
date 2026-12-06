@@ -3,6 +3,7 @@ import BEMHelper from "react-bem-helper";
 
 import * as copy from "#/routes/_signed-in/admin/users/-copy";
 import { Avatar } from "#/shared/components/avatar";
+import { Button } from "#/shared/components/buttons/button";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { useConfirm } from "#/shared/components/confirm/context";
 import { ExpandableListItem, List, ListItem } from "#/shared/components/list";
@@ -41,6 +42,7 @@ interface AdminUserItemProps {
   draft: AdminUserDraft;
   designers: ReadonlyArray<AutocompleteFieldOption>;
   onChange: (draft: AdminUserDraft) => void;
+  onDelete: () => void;
   saving?: boolean;
   open?: boolean;
 }
@@ -56,13 +58,15 @@ export function AdminUserItem({
   draft,
   designers,
   onChange,
+  onDelete,
   saving = false,
   open,
 }: AdminUserItemProps) {
   const confirm = useConfirm();
   const editorTooltipRef = useRef<HTMLDivElement>(null);
   const editorConfirmation = useRef<EditorConfirmation | null>(null);
-  const latest = useRef({ user, draft, saving, onChange });
+  const deleteConfirmation = useRef<{ userId: string; controller: AbortController } | null>(null);
+  const latest = useRef({ user, draft, saving, onChange, onDelete });
   const name = user.name?.trim() || undefined;
   const email = user.email?.trim() || undefined;
   let displayName = email ?? copy.userItem.noEmail;
@@ -73,7 +77,7 @@ export function AdminUserItem({
   }
 
   useLayoutEffect(() => {
-    latest.current = { user, draft, saving, onChange };
+    latest.current = { user, draft, saving, onChange, onDelete };
     const pending = editorConfirmation.current;
     if (
       pending &&
@@ -81,7 +85,35 @@ export function AdminUserItem({
     ) {
       pending.controller.abort();
     }
-  }, [user, draft, saving, onChange]);
+    const pendingDelete = deleteConfirmation.current;
+    if (pendingDelete && (pendingDelete.userId !== user.id || saving)) {
+      pendingDelete.controller.abort();
+    }
+  }, [user, draft, saving, onChange, onDelete]);
+
+  async function confirmDeletion() {
+    if (deleteConfirmation.current) return;
+    const pending = { userId: user.id, controller: new AbortController() };
+    deleteConfirmation.current = pending;
+    const confirmed = await confirm({
+      heroIcon: <MdSymbol>person_remove</MdSymbol>,
+      title: copy.userItem.delete.title(displayName),
+      description: copy.userItem.delete.description(email !== displayName ? email : undefined),
+      confirmLabel: copy.userItem.delete.label,
+      destructive: true,
+      signal: pending.controller.signal,
+    });
+    if (deleteConfirmation.current === pending) deleteConfirmation.current = null;
+    const current = latest.current;
+    if (
+      confirmed &&
+      !pending.controller.signal.aborted &&
+      current.user.id === pending.userId &&
+      !current.saving
+    ) {
+      current.onDelete();
+    }
+  }
 
   async function confirmEditorChange() {
     if (editorConfirmation.current) return;
@@ -218,6 +250,17 @@ export function AdminUserItem({
               })
             }
           />
+        </li>
+        <li {...userItemBem({ element: "delete" })}>
+          <Button
+            color="outlined"
+            aria-label={copy.userItem.delete.accessibleLabel(displayName)}
+            disabled={saving}
+            onClick={() => void confirmDeletion()}
+            icon={<MdSymbol>person_remove</MdSymbol>}
+          >
+            {copy.userItem.delete.label}
+          </Button>
         </li>
       </List>
     </ExpandableListItem>

@@ -31,6 +31,7 @@ function Item({ user, draft, onChange }: ItemProps) {
         draft={draft}
         designers={[{ value: "helen", label: "Helen Roberts" }]}
         onChange={onChange}
+        onDelete={() => {}}
       />
     </List>
   );

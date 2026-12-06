@@ -16,6 +16,9 @@ export const list = {
   retry: "Try again",
   loadMore: "Load more",
   saveError: "Could not update user access. Please try again.",
+  deleteError: "Could not delete the user. Please try again.",
+  lastAdminError: "The last admin cannot be deleted. Make another user an admin first.",
+  deleted: "User deleted.",
 } as const;
 
 export const metadata = {
@@ -122,5 +125,12 @@ export const userItem = {
     label: "Designer record",
     description: "Link a designer record to grant access to their keysets.",
     none: "N/A",
+  },
+  delete: {
+    label: "Delete user",
+    accessibleLabel: (name: string) => `Delete user ${name}`,
+    title: (name: string) => `Delete ${name}?`,
+    description: (email?: string) =>
+      `This permanently deletes ${email ? `the account for ${email}` : "the account"}, including saved sets, preferences, roles and designer link. Catalogue entries and designer records remain. This cannot be undone.`,
   },
 } as const;
