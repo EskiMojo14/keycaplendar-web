@@ -107,7 +107,7 @@ export const Filtering = meta.story({
     const field = canvas.getByRole("combobox", { name: "Phone type" });
     await userEvent.click(field);
     await userEvent.keyboard("bus");
-    await expect(canvas.getByRole("option", { name: "Business" })).toBeVisible();
+    await waitFor(() => expect(canvas.getByRole("option", { name: "Business" })).toBeVisible());
     await expect(canvas.queryByRole("option", { name: "Mobile" })).not.toBeInTheDocument();
     await expect(args.onValueChange).not.toHaveBeenCalled();
     await userEvent.keyboard("{ArrowDown}{Enter}");
