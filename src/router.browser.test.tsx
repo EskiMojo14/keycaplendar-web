@@ -26,6 +26,7 @@ import { InternalLinkTab, TabNav, TabPanels } from "#/shared/components/tabs";
 import type { ThemePreference } from "#/shared/constants/preferences";
 
 import { getRouter } from "./router";
+import { ExploreFiltersProvider } from "./routes/(explore)/-explore-content";
 import { RootLayout } from "./routes/__root";
 
 const statisticsRouteApi = getRouteApi("/statistics/$tab");
@@ -41,7 +42,7 @@ interface NavigationTestLayoutProps extends PropsWithChildren {
 function NavigationTestLayout({ children, showHeading }: NavigationTestLayoutProps) {
   const pathname = useLocation({ select: (location) => location.pathname });
   return (
-    <>
+    <ExploreFiltersProvider>
       <nav aria-label="Primary">
         <Link to="/{-$tab}">Home</Link>
         <Link to="/statistics/$tab" params={{ tab: "summary" }}>
@@ -56,7 +57,7 @@ function NavigationTestLayout({ children, showHeading }: NavigationTestLayoutPro
         {children}
         <p id="details">Upcoming plans</p>
       </main>
-    </>
+    </ExploreFiltersProvider>
   );
 }
 
@@ -125,10 +126,10 @@ function createNavigationRouter(showHeading = true, tabs = false) {
 
 function MetadataTestLayout({ children }: PropsWithChildren) {
   return (
-    <>
+    <ExploreFiltersProvider>
       <HeadContent />
       {children}
-    </>
+    </ExploreFiltersProvider>
   );
 }
 
@@ -666,7 +667,7 @@ test("search route reports when history cannot be saved", async () => {
   expect(error).toHaveBeenCalled();
 });
 
-test("set routes show a placeholder sort action with app bar tooltips", async () => {
+test("personal set routes show a placeholder sort action with app bar tooltips", async () => {
   const router = createNavigationRouter();
   router.update({ ...router.options, InnerWrap: RootLayout, defaultViewTransition: false });
   const signedIn = router.routesById["/_signed-in"];
@@ -676,9 +677,11 @@ test("set routes show a placeholder sort action with app bar tooltips", async ()
     signedIn.options.beforeLoad = beforeLoad;
   });
   await page.render(<RouterProvider router={router} />);
+  await router.navigate({ to: "/my-sets/$tab", params: { tab: "favorites" } });
   const sort = page.getByRole("banner").getByRole("button", { name: "Sort", exact: true });
   await expect.element(sort).toBeVisible();
   await sort.click();
+  await expect.element(page.getByRole("tooltip", { name: "Sort" })).toBeVisible();
   await expect.element(page.getByRole("menu")).not.toBeInTheDocument();
 
   await userEvent.tab();
@@ -687,12 +690,6 @@ test("set routes show a placeholder sort action with app bar tooltips", async ()
   await userEvent.tab();
   await expect.element(page.getByRole("link", { name: "Account" })).toHaveFocus();
   await expect.element(page.getByRole("tooltip", { name: "Account" })).toBeVisible();
-
-  await router.navigate({ to: "/my-sets/$tab", params: { tab: "favorites" } });
-  await expect.element(sort).toBeVisible();
-  await sort.click();
-  await expect.element(page.getByRole("tooltip", { name: "Sort" })).toBeVisible();
-  await expect.element(page.getByRole("menu")).not.toBeInTheDocument();
 
   await router.navigate({ to: "/statistics/$tab", params: { tab: "summary" } });
   await expect.element(sort).not.toBeInTheDocument();
