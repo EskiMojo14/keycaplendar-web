@@ -22,8 +22,9 @@ The local seed creates a non-sign-in placeholder admin. This lets disposable
 test admins be removed without bypassing last-admin protection. Run the seed
 command after starting an existing local stack as well; it is idempotent.
 The placeholder counts as an admin locally, so real local accounts will not
-be considered the last admin. Never apply this development seed to a hosted
-database.
+be considered the last admin. It is hidden from the local admin user list, but
+still counts for the last-admin safeguard. Never apply this development seed to
+a hosted database.
 Admin tests use a parameterised PostgreSQL connection to the verified local
 database for role setup and cleanup; role assignment is not exposed as an
 application API. Extend an authenticated test with `databaseFixtures` and then

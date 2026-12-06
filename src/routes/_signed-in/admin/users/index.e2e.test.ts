@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 import { http, HttpResponse, passthrough } from "msw";
+import { toJSONAsync } from "seroval";
 
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
@@ -12,6 +13,7 @@ import {
   expect,
   supabaseFixtures,
 } from "#e2e/fixtures";
+import { serverFns } from "#e2e/fixtures/server-fns.gen";
 
 const test = createTest({ navigationBar: NavigationBar, appBar: AppBar });
 const adminTest = test
@@ -140,6 +142,175 @@ adminTest("search remains editable while results load", async ({ page, network }
   await expect(search).toHaveValue("Alex");
   await expect(page).toHaveURL(/query=Alex/);
 });
+
+adminTest("the local test admin is hidden from the user list", async ({ page, localDatabase }) => {
+  const result = await localDatabase.query(
+    "SELECT id FROM auth.users WHERE id = $1 AND email = $2",
+    ["b6288c4c-f49d-4c54-8666-290b8451a3e2", "e2e-admin@example.invalid"],
+  );
+  expect(result.rowCount).toBe(1);
+  await page.goto("/admin/users");
+  await page.getByRole("searchbox", { name: "Search users" }).fill("e2e-admin@example.invalid");
+  await expect(page.getByRole("heading", { name: "No users found" })).toBeVisible();
+});
+
+adminTest(
+  "an admin can confirm or cancel deleting a user",
+  async ({ page, supabaseAdmin, localDatabase, testStack }) => {
+    const email = `delete-${randomUUID()}@example.com`;
+    const { data, error } = await supabaseAdmin.auth.admin.createUser({
+      email,
+      email_confirm: true,
+      user_metadata: { name: "Alex Morgan" },
+    });
+    if (error) throw error;
+    const userId = data.user.id;
+    testStack.defer(async () => {
+      const result = await localDatabase.query("SELECT id FROM auth.users WHERE id = $1", [userId]);
+      if (result.rowCount) {
+        const { error: deleteError } = await supabaseAdmin.auth.admin.deleteUser(userId);
+        if (deleteError) throw deleteError;
+      }
+    });
+
+    await page.goto("/admin/users");
+    await page.getByRole("searchbox", { name: "Search users" }).fill(email);
+    await page.getByText("Alex Morgan", { exact: true }).click();
+    const deleteButton = page.getByRole("button", { name: "Delete user Alex Morgan" });
+    await deleteButton.click();
+    const dialog = page.getByRole("alertdialog", { name: "Delete Alex Morgan?" });
+    await expect(dialog.getByText(new RegExp(email))).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Cancel" })).toBeFocused();
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(page.getByText("Alex Morgan", { exact: true })).toBeVisible();
+
+    await deleteButton.click();
+    await dialog.getByRole("button", { name: "Delete user", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "No users found" })).toBeVisible();
+    const result = await localDatabase.query("SELECT id FROM auth.users WHERE id = $1", [userId]);
+    expect(result.rowCount).toBe(0);
+  },
+);
+
+adminTest(
+  "an Auth deletion failure does not report success or remove the user",
+  async ({ page, localDatabase, testStack }) => {
+    const userId = randomUUID();
+    const email = `seeded-${randomUUID()}@example.invalid`;
+    testStack.defer(async () => {
+      await localDatabase.query("DELETE FROM auth.users WHERE id = $1", [userId]);
+    });
+    await localDatabase.query(
+      "INSERT INTO auth.users (id, email, banned_until) VALUES ($1, $2, '9999-12-31 23:59:59+00')",
+      [userId, email],
+    );
+    await localDatabase.query(
+      "INSERT INTO private.user_roles (user_id, role) VALUES ($1, 'admin')",
+      [userId],
+    );
+    await page.goto("/admin/users");
+    await page.getByRole("searchbox", { name: "Search users" }).fill(email);
+    await page.getByRole("list", { name: "Users" }).getByText(email, { exact: true }).click();
+    await page.getByRole("button", { name: `Delete user ${email}` }).click();
+    await page
+      .getByRole("alertdialog", { name: `Delete ${email}?` })
+      .getByRole("button", { name: "Delete user", exact: true })
+      .click();
+    await expect(page.getByText("Could not delete the user. Please try again.")).toBeVisible();
+    const result = await localDatabase.query("SELECT id FROM auth.users WHERE id = $1", [userId]);
+    expect(result.rowCount).toBe(1);
+    await page.reload();
+    await expect(page.getByRole("list", { name: "Users" }).getByText(email)).toBeVisible();
+  },
+);
+
+adminTest(
+  "a revoked admin cannot delete a user",
+  async ({ page, adminRole, supabaseAdmin, localDatabase, testStack }) => {
+    const email = `delete-${randomUUID()}@example.com`;
+    const { data, error } = await supabaseAdmin.auth.admin.createUser({
+      email,
+      email_confirm: true,
+      user_metadata: { name: "Alex Morgan" },
+    });
+    if (error) throw error;
+    const userId = data.user.id;
+    testStack.defer(async () => {
+      const { error: deleteError } = await supabaseAdmin.auth.admin.deleteUser(userId);
+      if (deleteError) throw deleteError;
+    });
+    await page.goto("/admin/users");
+    await page.getByRole("searchbox", { name: "Search users" }).fill(email);
+    await page.getByText("Alex Morgan", { exact: true }).click();
+    await adminRole.revoke();
+    await page.getByRole("button", { name: "Delete user Alex Morgan" }).click();
+    await page
+      .getByRole("alertdialog", { name: "Delete Alex Morgan?" })
+      .getByRole("button", {
+        name: "Delete user",
+        exact: true,
+      })
+      .click();
+    await expect(page.getByText("Could not delete the user. Please try again.")).toBeVisible();
+    const result = await localDatabase.query("SELECT id FROM auth.users WHERE id = $1", [userId]);
+    expect(result.rowCount).toBe(1);
+  },
+);
+
+adminTest(
+  "an anonymous caller cannot delete a user",
+  async ({ playwright, baseURL, supabaseAdmin, localDatabase, testStack }) => {
+    if (!baseURL) throw new Error("An E2E base URL is required.");
+    const email = `delete-${randomUUID()}@example.com`;
+    const { data, error } = await supabaseAdmin.auth.admin.createUser({
+      email,
+      email_confirm: true,
+    });
+    if (error) throw error;
+    const userId = data.user.id;
+    testStack.defer(async () => {
+      const { error: deleteError } = await supabaseAdmin.auth.admin.deleteUser(userId);
+      if (deleteError) throw deleteError;
+    });
+    const request = await playwright.request.newContext({ baseURL });
+    testStack.defer(() => request.dispose());
+    const response = await request.post(
+      serverFns["src/shared/lib/auth/index.ts"].deleteUserFn.url.slice(1),
+      {
+        data: await toJSONAsync({ data: { userId } }),
+        headers: {
+          "content-type": "application/json",
+          "x-tsr-serverfn": "true",
+          origin: new URL(baseURL).origin,
+        },
+      },
+    );
+    expect(response.status(), await response.text()).toBe(401);
+    const result = await localDatabase.query("SELECT id FROM auth.users WHERE id = $1", [userId]);
+    expect(result.rowCount).toBe(1);
+  },
+);
+
+adminTest(
+  "an admin can delete their own account and is signed out",
+  async ({ page, testUser, localDatabase }) => {
+    await page.goto("/admin/users");
+    await page.getByRole("searchbox", { name: "Search users" }).fill(testUser.email);
+    await page
+      .getByRole("list", { name: "Users" })
+      .getByText(testUser.email, { exact: true })
+      .click();
+    await page.getByRole("button", { name: `Delete user ${testUser.email}` }).click();
+    const dialog = page.getByRole("alertdialog", { name: `Delete ${testUser.email}?` });
+    await dialog.getByRole("button", { name: "Delete user", exact: true }).click();
+    await expect(page).toHaveURL("/");
+    await expect(page.getByRole("link", { name: "Admin" })).toBeHidden();
+    const result = await localDatabase.query("SELECT id FROM auth.users WHERE id = $1", [
+      testUser.id,
+    ]);
+    expect(result.rowCount).toBe(0);
+  },
+);
 
 adminTest("role filters survive refresh and are removed when cleared", async ({ page }) => {
   await page.goto("/admin/users");

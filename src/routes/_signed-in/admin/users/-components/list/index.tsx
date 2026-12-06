@@ -6,8 +6,15 @@ import {
   useQueryErrorResetBoundary,
   useSuspenseInfiniteQuery,
   useSuspenseQuery,
+  type InfiniteData,
 } from "@tanstack/react-query";
-import { CatchBoundary, getRouteApi, type ErrorComponentProps } from "@tanstack/react-router";
+import {
+  CatchBoundary,
+  getRouteApi,
+  useRouter,
+  type ErrorComponentProps,
+} from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { Suspense } from "react";
 import bem from "react-bem-helper";
 
@@ -23,6 +30,8 @@ import { List } from "#/shared/components/list";
 import { LoadingPlaceholder } from "#/shared/components/loading-indicator";
 import { MdSymbol } from "#/shared/components/symbol";
 import type { AutocompleteFieldOption } from "#/shared/components/text-field/autocomplete-field";
+import { deleteUserFn, getCurrentAccount } from "#/shared/lib/auth";
+import { getPreferences } from "#/shared/lib/preferences";
 import { showSnackbar } from "#/shared/lib/snackbar";
 import type { createClient } from "#/shared/lib/supabase";
 import { useAppDispatch } from "#/shared/store/hooks";
@@ -33,6 +42,7 @@ import {
   adminUsersKey,
   adminUsersOptions,
 } from "./queries";
+import type { AdminUsersPage } from "./queries";
 
 const listBem = bem("users-list");
 
@@ -124,7 +134,15 @@ function UserListResults({ supabase, filters }: UserListResultsProps) {
             const designers = designersQuery.data
               .filter((designer) => !designer.auth_user_id || designer.auth_user_id === user.id)
               .map((designer) => ({ value: designer.username, label: designer.username }));
-            return <UserRow key={item.id} user={item} designers={designers} supabase={supabase} />;
+            return (
+              <UserRow
+                key={item.id}
+                user={item}
+                designers={designers}
+                supabase={supabase}
+                accountId={filters.accountId}
+              />
+            );
           })}
         </List>
       )}
@@ -146,10 +164,13 @@ interface UserRowProps {
   user: AdminUser;
   designers: ReadonlyArray<AutocompleteFieldOption>;
   supabase: ReturnType<typeof createClient>;
+  accountId: string;
 }
 
-function UserRow({ user, designers, supabase }: UserRowProps) {
+function UserRow({ user, designers, supabase, accountId }: UserRowProps) {
   const queryClient = useQueryClient();
+  const router = useRouter();
+  const deleteUser = useServerFn(deleteUserFn);
   const dispatch = useAppDispatch();
   const mutation = useMutation({
     mutationFn: async (draft: AdminUserDraft) => {
@@ -176,13 +197,60 @@ function UserRow({ user, designers, supabase }: UserRowProps) {
       ]);
     },
   });
+  const deletion = useMutation({
+    mutationFn: () => deleteUser({ data: { userId: user.id } }),
+    onSuccess: async (result) => {
+      if (result.status === "last-admin") {
+        dispatch(showSnackbar({ message: copy.list.lastAdminError, sound: "error" }));
+        return;
+      }
+      if (user.id === accountId) {
+        const { error: signOutError } = await supabase.auth.signOut({ scope: "local" });
+        if (signOutError)
+          console.warn("Could not clear the deleted account's session.", signOutError);
+        queryClient.removeQueries({ queryKey: getCurrentAccount().queryKey });
+        queryClient.removeQueries({ queryKey: getPreferences().queryKey });
+        dispatch(showSnackbar({ message: copy.list.deleted }));
+        try {
+          await router.navigate({ to: "/{-$tab}", params: { tab: undefined } });
+          await router.invalidate();
+        } catch (error) {
+          console.error("Could not refresh navigation after deleting the account.", error);
+          window.location.assign("/");
+        }
+        return;
+      }
+      await queryClient.cancelQueries({ queryKey: adminUsersKey });
+      queryClient.setQueriesData<InfiniteData<AdminUsersPage>>(
+        { queryKey: adminUsersKey },
+        (data) =>
+          data && {
+            ...data,
+            pages: data.pages.map((page) => ({
+              ...page,
+              users: page.users.filter((item) => item.id !== user.id),
+            })),
+          },
+      );
+      dispatch(showSnackbar({ message: copy.list.deleted }));
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: adminUsersKey }),
+        queryClient.invalidateQueries({ queryKey: adminDesignersKey }),
+      ]);
+    },
+    onError: (error) => {
+      console.error("Could not delete the user.", error);
+      dispatch(showSnackbar({ message: copy.list.deleteError, sound: "error" }));
+    },
+  });
   return (
     <AdminUserItem
       user={user}
       draft={{ isEditor: user.isEditor, designerUsername: user.designerUsername }}
       designers={designers}
-      saving={mutation.isPending}
+      saving={mutation.isPending || deletion.isPending}
       onChange={(draft) => mutation.mutate(draft)}
+      onDelete={() => deletion.mutate()}
     />
   );
 }

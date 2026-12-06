@@ -103,6 +103,13 @@ caller-scoped `public.is_last_admin` RPC and returns a `last-admin` result that
 the dialog explains, instead of signing the user out first. To delete the last
 admin, first [assign another admin](#initial-admin).
 
+Admins can also delete users from the expanded user item after confirmation.
+The server verifies the caller's current admin role before using the Auth
+admin API; the same last-admin trigger applies. Deleting their own account
+first signs the caller out globally and clears the local session. Deleting
+another account removes its sessions through the Auth deletion cascade;
+existing access tokens remain valid until expiry.
+
 ## Roles
 
 Application roles are stored in `private.user_roles`, not in user-editable

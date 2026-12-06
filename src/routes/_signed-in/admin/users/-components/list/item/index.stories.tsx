@@ -31,11 +31,12 @@ const account: AdminUser = {
 interface UserItemStoryProps {
   user: AdminUser;
   onChange: (draft: AdminUserDraft) => void;
+  onDelete: () => void;
   saving?: boolean;
   open?: boolean;
 }
 
-function UserItemStory({ user, onChange, saving, open }: UserItemStoryProps) {
+function UserItemStory({ user, onChange, onDelete, saving, open }: UserItemStoryProps) {
   const [draft, setDraft] = useState<AdminUserDraft>({
     isEditor: user.isEditor,
     designerUsername: user.designerUsername,
@@ -53,6 +54,7 @@ function UserItemStory({ user, onChange, saving, open }: UserItemStoryProps) {
             onChange(nextDraft);
           }}
           saving={saving}
+          onDelete={onDelete}
           open={open}
         />
       </List>
@@ -63,7 +65,7 @@ function UserItemStory({ user, onChange, saving, open }: UserItemStoryProps) {
 const meta = preview.meta({
   title: "Features/Admin/User/List/Item",
   component: UserItemStory,
-  args: { user: account, onChange: fn() },
+  args: { user: account, onChange: fn(), onDelete: fn() },
   parameters: { controls: { disable: true } },
 });
 
@@ -255,6 +257,41 @@ export const Saving = meta.story({
       canvas.getByRole("button", { name: "Editor access for Alex Morgan" }),
     ).toBeDisabled();
     await expect(canvas.getByRole("combobox", { name: "Designer record" })).toBeDisabled();
+    await expect(canvas.getByRole("button", { name: "Delete user Alex Morgan" })).toBeDisabled();
+  },
+});
+
+export const DeleteConfirmation = meta.story({
+  args: { open: true },
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Delete user Alex Morgan" }));
+    await waitFor(() =>
+      expect(canvas.getByRole("alertdialog", { name: "Delete Alex Morgan?" })).toBeVisible(),
+    );
+    await expect(
+      canvas.getByText(/permanently deletes the account for alex@example.com/),
+    ).toBeVisible();
+    await expect(args.onDelete).not.toHaveBeenCalled();
+  },
+});
+
+export const DeleteWithoutEmail = meta.story({
+  args: { user: { ...account, email: null }, open: true },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Delete user Alex Morgan" }));
+    await waitFor(() =>
+      expect(canvas.getByRole("alertdialog", { name: "Delete Alex Morgan?" })).toBeVisible(),
+    );
+    await expect(canvas.getByText(/permanently deletes the account, including/)).toBeVisible();
+  },
+});
+
+export const DeleteUser = meta.story({
+  args: { open: true },
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Delete user Alex Morgan" }));
+    await userEvent.click(canvas.getByRole("button", { name: /^Delete user$/ }));
+    await expect(args.onDelete).toHaveBeenCalledOnce();
   },
 });
 
