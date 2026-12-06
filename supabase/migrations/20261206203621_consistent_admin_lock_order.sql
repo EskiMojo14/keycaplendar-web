@@ -1,0 +1,39 @@
+CREATE OR REPLACE FUNCTION public.admin_set_user_admin (
+  p_user_id uuid,
+  p_is_admin boolean
+)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+BEGIN
+  IF (SELECT auth.uid()) IS NULL
+     OR NOT private.has_any_role(ARRAY['admin']::private.app_role[]) THEN
+    RAISE EXCEPTION 'Only admins can change admin access' USING ERRCODE = '42501';
+  END IF;
+  IF p_user_id IS NULL OR p_is_admin IS NULL THEN
+    RAISE EXCEPTION 'User and admin access are required' USING ERRCODE = '22023';
+  END IF;
+
+  -- Match Auth deletion: lock the Auth user, then its role row, then the
+  -- advisory lock used by the last-admin trigger. This also protects inserts.
+  PERFORM 1 FROM auth.users WHERE id = p_user_id FOR KEY SHARE;
+  PERFORM 1 FROM private.user_roles
+    WHERE user_id = p_user_id AND role = 'admin' FOR UPDATE;
+  PERFORM pg_advisory_xact_lock(hashtext('private.user_roles.admin'));
+
+  -- The caller may have lost admin access while waiting for the locks.
+  IF NOT private.has_any_role(ARRAY['admin']::private.app_role[]) THEN
+    RAISE EXCEPTION 'Only admins can change admin access' USING ERRCODE = '42501';
+  END IF;
+
+  IF p_is_admin THEN
+    INSERT INTO private.user_roles (user_id, role, assigned_by)
+    VALUES (p_user_id, 'admin', (SELECT auth.uid()))
+    ON CONFLICT (user_id, role) DO NOTHING;
+  ELSE
+    DELETE FROM private.user_roles WHERE user_id = p_user_id AND role = 'admin';
+  END IF;
+END;
+$$;
