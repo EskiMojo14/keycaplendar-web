@@ -127,6 +127,128 @@ adminTest("admins cannot change their own admin access", async ({ page, testUser
 });
 
 adminTest(
+  "confirmed role toggles play selection sounds only after successful changes",
+  async ({ page, localDatabase, testStack, testUser, network }) => {
+    const email = `sound-${randomUUID()}@example.com`;
+    const inserted = await localDatabase.query<{ id: string }>(
+      "INSERT INTO auth.users (id, email) VALUES (gen_random_uuid(), $1) RETURNING id",
+      [email],
+    );
+    const target = inserted.rows[0];
+    if (!target) throw new Error("Missing test user.");
+    testStack.defer(async () => {
+      await localDatabase.query("DELETE FROM auth.users WHERE id = $1", [target.id]);
+    });
+    await localDatabase.query(
+      "INSERT INTO public.user_settings (user_id, sound) VALUES ($1, true) ON CONFLICT (user_id) DO UPDATE SET sound = true",
+      [testUser.id],
+    );
+    await page.addInitScript(() => {
+      const buffers: Array<AudioBuffer | null> = [];
+      Reflect.set(window, "__testSoundBuffers", buffers);
+      // oxlint-disable-next-line typescript/unbound-method -- The original receiver is retained below.
+      const start = AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start = function (...args) {
+        buffers.push(this.buffer);
+        return start.apply(this, args);
+      };
+    });
+    const soundCount = () =>
+      page.evaluate(() => {
+        const buffers: Array<AudioBuffer | null> = Reflect.get(window, "__testSoundBuffers");
+        return buffers.length;
+      });
+
+    await page.goto("/admin/users");
+    await page.getByRole("searchbox", { name: "Search users" }).fill(email);
+    const editor = page.getByRole("button", { name: `Editor access for ${email}` });
+    await editor.click();
+    await page.getByRole("button", { name: "Cancel" }).click();
+    await expect(editor).toBeFocused();
+    await page.waitForTimeout(500);
+    expect(await soundCount()).toBe(0);
+
+    network.use(
+      http.post("*/rest/v1/rpc/grant_editor", async () => {
+        await new Promise((resolve) => setTimeout(resolve, 750));
+        return passthrough();
+      }),
+    );
+    await editor.click();
+    await page.getByRole("button", { name: "Grant editor access", exact: true }).click();
+    expect(await soundCount()).toBe(0);
+    await expect(editor).toHaveAttribute("aria-pressed", "true");
+    await expect.poll(soundCount).toBe(1);
+
+    await page.getByText(email, { exact: true }).click();
+    const admin = page.getByRole("button", { name: `Admin access for ${email}` });
+    await admin.click();
+    await page.getByRole("button", { name: "Cancel" }).click();
+    await expect(admin).toBeFocused();
+    expect(await soundCount()).toBe(1);
+
+    let fail = true;
+    network.use(
+      http.post("*/rest/v1/rpc/admin_set_user_admin", () =>
+        fail ? HttpResponse.json({ message: "Unavailable" }, { status: 500 }) : passthrough(),
+      ),
+    );
+    await admin.click();
+    await page.getByRole("button", { name: "Grant admin access", exact: true }).click();
+    await expect(page.getByText("Could not update user access. Please try again.")).toBeVisible();
+    await expect.poll(soundCount).toBe(2);
+    expect(
+      await page.evaluate(() => {
+        const buffers: Array<AudioBuffer | null> = Reflect.get(window, "__testSoundBuffers");
+        return buffers[0] !== buffers[1];
+      }),
+    ).toBe(true);
+
+    fail = false;
+    await admin.click();
+    await page.getByRole("button", { name: "Grant admin access", exact: true }).click();
+    await expect(admin).toHaveAttribute("aria-pressed", "true");
+    await expect.poll(soundCount).toBe(3);
+    expect(
+      await page.evaluate(() => {
+        const buffers: Array<AudioBuffer | null> = Reflect.get(window, "__testSoundBuffers");
+        return buffers[0] === buffers[2];
+      }),
+    ).toBe(true);
+    await admin.click();
+    await page.getByRole("button", { name: "Remove admin access", exact: true }).click();
+    await expect(admin).toHaveAttribute("aria-pressed", "false");
+    await expect.poll(soundCount).toBe(4);
+    expect(
+      await page.evaluate(() => {
+        const buffers: Array<AudioBuffer | null> = Reflect.get(window, "__testSoundBuffers");
+        return buffers[0] !== buffers[3] && buffers[1] !== buffers[3];
+      }),
+    ).toBe(true);
+    await editor.click();
+    await page.getByRole("button", { name: "Remove editor access", exact: true }).click();
+    await expect(editor).toHaveAttribute("aria-pressed", "false");
+    await expect.poll(soundCount).toBe(5);
+    expect(
+      await page.evaluate(() => {
+        const buffers: Array<AudioBuffer | null> = Reflect.get(window, "__testSoundBuffers");
+        return buffers[3] === buffers[4];
+      }),
+    ).toBe(true);
+
+    await localDatabase.query("UPDATE public.user_settings SET sound = false WHERE user_id = $1", [
+      testUser.id,
+    ]);
+    await page.reload();
+    await editor.click();
+    await page.getByRole("button", { name: "Grant editor access", exact: true }).click();
+    await expect(editor).toHaveAttribute("aria-pressed", "true");
+    await page.waitForTimeout(500);
+    expect(await soundCount()).toBe(0);
+  },
+);
+
+adminTest(
   "failed searches show an error and can be retried",
   async ({ page, network, testUser }) => {
     await page.goto("/admin/users");

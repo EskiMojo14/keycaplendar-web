@@ -64,6 +64,7 @@ interface IconButtonAppearance {
 
 interface IconButtonOptions extends NativeIconButtonProps, IconButtonAppearance {
   selected?: boolean;
+  selectionSound?: boolean;
 }
 
 type IconButtonBaseProps = IconButtonOptions & IconButtonName;
@@ -97,6 +98,7 @@ function IconButtonBase({
   onPointerLeave,
   pressedShape,
   selected,
+  selectionSound = true,
   selectedShape,
   shape = "round",
   size: sizeProp,
@@ -141,7 +143,7 @@ function IconButtonBase({
     onClick?.(event);
     if (selected === undefined || event.defaultPrevented) return;
     triggerHaptic("selection");
-    playSoundEffect(selected ? "toggleOff" : "toggleOn");
+    if (selectionSound) playSoundEffect(selected ? "toggleOff" : "toggleOn");
   };
 
   return (

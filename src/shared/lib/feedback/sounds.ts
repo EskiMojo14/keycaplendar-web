@@ -54,6 +54,19 @@ async function startSound(effect: SoundEffect) {
   source.start();
 }
 
+async function prepareAudioContext() {
+  const context = getAudioContext();
+  if (context.state === "suspended") await context.resume();
+}
+
+/** Prepares audio during a user gesture for feedback after an asynchronous action. */
+export function usePrepareSoundEffect() {
+  const { sound } = useSound();
+  return useCallback(() => {
+    if (sound) void prepareAudioContext().catch(() => {});
+  }, [sound]);
+}
+
 /** Plays a sound regardless of the user's sound preference. Prefer `useSoundEffect`. */
 export function playSound(effect: SoundEffect) {
   // Sounds are optional feedback; unsupported formats (e.g. Vorbis before Safari 18.4) stay silent.

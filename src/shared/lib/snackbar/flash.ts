@@ -25,7 +25,7 @@ const flashSchema = v.array(
       message: v.string(),
       duration: v.optional(v.nullable(v.number())),
       showCloseButton: v.optional(v.boolean()),
-      sound: v.optional(v.picklist(["notification", "error"])),
+      sound: v.optional(v.picklist(["notification", "error", "none"])),
     }),
   }),
 );

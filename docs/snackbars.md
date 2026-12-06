@@ -29,7 +29,8 @@ dialog is open. Dismiss an individual queued message with
 `snackbarDismissed(id)` or clear the queue with `snackbarsCleared()`.
 
 Each message plays a [sound](sounds.md) once, when it is first shown. `sound`
-defaults to `"notification"`; use `"error"` for failures. `flashSnackbar`
+defaults to `"notification"`; use `"error"` for failures or `"none"` when
+another sound already provides feedback. `flashSnackbar`
 accepts the same option.
 
 Actions are callbacks stored in per-store listener middleware, not Redux state;

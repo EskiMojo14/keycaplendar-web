@@ -11,6 +11,7 @@ import { MdSymbol } from "#/shared/components/symbol";
 import { AutocompleteField } from "#/shared/components/text-field/autocomplete-field";
 import type { AutocompleteFieldOption } from "#/shared/components/text-field/autocomplete-field";
 import type { ExtendedColor } from "#/shared/constants/colors";
+import { usePrepareSoundEffect } from "#/shared/lib/feedback/sounds";
 
 const userItemBem = BEMHelper("admin-user-item");
 const dateFormatter = new Intl.DateTimeFormat("en-GB", {
@@ -67,6 +68,7 @@ export function AdminUserItem({
   open,
 }: AdminUserItemProps) {
   const confirm = useConfirm();
+  const prepareSoundEffect = usePrepareSoundEffect();
   const editorTooltipRef = useRef<HTMLDivElement>(null);
   const editorConfirmation = useRef<EditorConfirmation | null>(null);
   const adminConfirmation = useRef<{
@@ -112,6 +114,7 @@ export function AdminUserItem({
 
   async function confirmAdminChange() {
     if (adminConfirmation.current) return;
+    prepareSoundEffect();
     const pending = { userId: user.id, isAdmin: user.isAdmin, controller: new AbortController() };
     adminConfirmation.current = pending;
     const grant = !pending.isAdmin;
@@ -164,6 +167,7 @@ export function AdminUserItem({
 
   async function confirmEditorChange() {
     if (editorConfirmation.current) return;
+    prepareSoundEffect();
     editorTooltipRef.current?.hidePopover();
     const pending = {
       userId: user.id,
@@ -237,6 +241,7 @@ export function AdminUserItem({
               }
               popoverRef={editorTooltipRef}
               selected={draft.isEditor}
+              selectionSound={false}
               disabled={saving}
               onClick={() => void confirmEditorChange()}
               icon={draft.isEditor ? <MdSymbol>edit</MdSymbol> : <MdSymbol>edit_off</MdSymbol>}
@@ -298,6 +303,7 @@ export function AdminUserItem({
             color="tonal"
             aria-label={copy.userItem.adminAccess.accessibleLabel(displayName)}
             selected={user.isAdmin}
+            selectionSound={false}
             disabled={saving || isCurrentUser}
             onClick={() => void confirmAdminChange()}
             icon={<MdSymbol>admin_panel_settings</MdSymbol>}

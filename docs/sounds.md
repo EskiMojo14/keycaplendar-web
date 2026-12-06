@@ -28,8 +28,12 @@ decoded on first use and cached afterwards; failed loads are retried on the
 next play. Playback errors are ignored because sounds are optional feedback.
 Browsers without Ogg Vorbis decoding, including Safari before 18.4, stay silent.
 
-Play from the user's event handler, as with [haptics](haptics.md). A context
-created outside a user gesture starts suspended; it is resumed on each play.
+Play from the user's event handler, as with [haptics](haptics.md). For a
+confirmed async toggle, call `usePrepareSoundEffect` from the initiating user
+gesture, set `selectionSound={false}` on the toggle button, and play the
+appropriate effect only after the change succeeds. Preparation is silent and
+respects the sound preference. A context created outside a user gesture starts
+suspended; it is resumed on each play.
 
 ## Where sounds apply
 
@@ -37,20 +41,22 @@ Sounds follow the discrete selection and navigation interactions below, plus
 snackbar notifications. Slider steps and date/time confirmations provide
 [haptics only](haptics.md#where-haptics-apply).
 
-| Interaction                                                                                    | Effect                                                       |
-| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| Selecting a `Button`, `IconButton`, `FilterChip` or `Switch`                                   | `toggleOn`                                                   |
-| Deselecting a `Button`, `IconButton`, `FilterChip` or `Switch`                                 | `toggleOff`                                                  |
-| Checking a `Checkbox` or choosing a different `RadioButton`                                    | `toggleOn`                                                   |
-| Unchecking a `Checkbox`                                                                        | `toggleOff`                                                  |
-| Adding an autocomplete option                                                                  | `toggleOn`                                                   |
-| Removing a multiple-autocomplete option                                                        | `toggleOff`                                                  |
-| Changing the selected local `Tab`                                                              | `navigate`                                                   |
-| Following a navigation rail/bar item, link tab, or filter-chip link to a different destination | `navigate`                                                   |
-| Removing a chip                                                                                | `remove`                                                     |
-| Showing a snackbar message                                                                     | `notify`, or `error` with `sound: "error"`, once per message |
+| Interaction                                                                                    | Effect                                                                                  |
+| ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Selecting a `Button`, `IconButton`, `FilterChip` or `Switch`                                   | `toggleOn`                                                                              |
+| Deselecting a `Button`, `IconButton`, `FilterChip` or `Switch`                                 | `toggleOff`                                                                             |
+| Checking a `Checkbox` or choosing a different `RadioButton`                                    | `toggleOn`                                                                              |
+| Unchecking a `Checkbox`                                                                        | `toggleOff`                                                                             |
+| Adding an autocomplete option                                                                  | `toggleOn`                                                                              |
+| Removing a multiple-autocomplete option                                                        | `toggleOff`                                                                             |
+| Changing the selected local `Tab`                                                              | `navigate`                                                                              |
+| Following a navigation rail/bar item, link tab, or filter-chip link to a different destination | `navigate`                                                                              |
+| Removing a chip                                                                                | `remove`                                                                                |
+| Showing a snackbar message                                                                     | `notify`, or `error` with `sound: "error"`, once per message; `sound: "none"` is silent |
 
-Other ordinary action buttons, links, menu items, sliders, and date/time
+Confirmed toggles stay silent when opening or cancelling confirmation, and
+play the selection sound only after a successful change. Failed changes use
+their normal error feedback instead. Other ordinary action buttons, links, menu items, sliders, and date/time
 confirmations stay silent. Unchanged selections, programmatic updates,
 disabled controls and native form resets do not play sounds.
 
