@@ -440,6 +440,9 @@ importers:
       seroval:
         specifier: 1.8.5
         version: 1.8.5
+      sql-template-strings:
+        specifier: ^2.2.2
+        version: 2.2.2
       storybook:
         specifier: 11.0.2
         version: 11.0.2(@types/react@19.3.3)(prettier@3.10.2)(react@19.3.1)
@@ -6504,6 +6507,10 @@ packages:
 
   sqids@0.3.0:
     resolution: {integrity: sha512-lOQK1ucVg+W6n3FhRwwSeUijxe93b51Bfz5PMRMihVf1iVkl82ePQG7V5vwrhzB11v0NtsR25PSZRGiSomJaJw==}
+
+  sql-template-strings@2.2.2:
+    resolution: {integrity: sha512-UXhXR2869FQaD+GMly8jAMCRZ94nU5KcrFetZfWEMd+LVVG6y0ExgHAhatEcKZ/wk8YcKPdi+hiD2wm75lq3/Q==}
+    engines: {node: '>=4.0.0'}
 
   srvx@1.0.8:
     resolution: {integrity: sha512-ngFS/J6St4PJfHRHGjr78xkPPtbyXtdMOLNE4x/XZunEK3OhV7aGUWMHf9WTUEy6wm1U0W4okkd82ZFFWRVQTw==}
@@ -13302,6 +13309,8 @@ snapshots:
   split2@4.2.0: {}
 
   sqids@0.3.0: {}
+
+  sql-template-strings@2.2.2: {}
 
   srvx@1.0.8: {}
 
