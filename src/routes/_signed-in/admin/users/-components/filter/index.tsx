@@ -20,6 +20,28 @@ function toggleFilter(filter: Set<Role> = new Set(), role: Role) {
   return new Set([...filter, role]);
 }
 
+interface RoleFilterChipsProps {
+  selected?: ReadonlySet<Role>;
+  onToggle: (role: Role) => void;
+}
+
+export function RoleFilterChips({ selected, onToggle }: RoleFilterChipsProps) {
+  return (
+    <fieldset aria-label={copy.roleFilters.label} {...filterBem()}>
+      {roleSchema.options.map((role) => (
+        <FilterChip
+          key={role}
+          icon={<MdSymbol>{copy.roleFilters.roles[role].icon}</MdSymbol>}
+          selected={selected?.has(role) ?? false}
+          onClick={() => onToggle(role)}
+        >
+          {copy.roleFilters.roles[role].label}
+        </FilterChip>
+      ))}
+    </fieldset>
+  );
+}
+
 export function UsersFilter() {
   const { filter } = routeApi.useSearch();
   const navigate = routeApi.useNavigate();
@@ -28,34 +50,26 @@ export function UsersFilter() {
     toggleFilter(state, role),
   );
   return (
-    <fieldset aria-label={copy.roleFilters.label} {...filterBem()}>
-      {roleSchema.options.map((role) => (
-        <FilterChip
-          key={role}
-          icon={<MdSymbol>{copy.roleFilters.roles[role].icon}</MdSymbol>}
-          selected={optimisticFilter?.has(role) ?? false}
-          onClick={() =>
-            startTransition(async () => {
-              toggleOptimisticFilter(role);
-              try {
-                await navigate({
-                  search: ({ filter: currentFilter, ...previous }) => ({
-                    ...previous,
-                    filter: toggleFilter(currentFilter, role),
-                  }),
-                  replace: true,
-                  resetScroll: false,
-                  viewTransition: { types: ["admin-users-list"] },
-                });
-              } catch (error) {
-                console.error("Could not update the filter.", error);
-              }
-            })
+    <RoleFilterChips
+      selected={optimisticFilter}
+      onToggle={(role) =>
+        startTransition(async () => {
+          toggleOptimisticFilter(role);
+          try {
+            await navigate({
+              search: ({ filter: currentFilter, ...previous }) => ({
+                ...previous,
+                filter: toggleFilter(currentFilter, role),
+              }),
+              replace: true,
+              resetScroll: false,
+              viewTransition: { types: ["admin-users-list"] },
+            });
+          } catch (error) {
+            console.error("Could not update the filter.", error);
           }
-        >
-          {copy.roleFilters.roles[role].label}
-        </FilterChip>
-      ))}
-    </fieldset>
+        })
+      }
+    />
   );
 }

@@ -15,7 +15,7 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Suspense } from "react";
+import { Suspense, useEffect } from "react";
 import bem from "react-bem-helper";
 
 import { AdminUserItem } from "#/routes/_signed-in/admin/users/-components/list/item";
@@ -33,7 +33,7 @@ import type { AutocompleteFieldOption } from "#/shared/components/text-field/aut
 import { deleteUserFn, getCurrentAccount } from "#/shared/lib/auth";
 import { useSoundEffect } from "#/shared/lib/feedback/sounds";
 import { getPreferences } from "#/shared/lib/preferences";
-import { showSnackbar } from "#/shared/lib/snackbar";
+import { showSnackbar, snackbarDismissed } from "#/shared/lib/snackbar";
 import type { createClient } from "#/shared/lib/supabase";
 import { useAppDispatch } from "#/shared/store/hooks";
 
@@ -108,6 +108,25 @@ function UserListResults({ supabase, filters }: UserListResultsProps) {
   const designersQuery = useSuspenseQuery(adminDesignerOptions(supabase, filters.accountId));
   const users = usersQuery.data.pages.flatMap((page) => page.users);
 
+  useQueryErrorSnackbar(
+    usersQuery.isRefetchError,
+    usersQuery.errorUpdatedAt,
+    copy.list.refreshUsersError,
+    usersQuery.refetch,
+  );
+  useQueryErrorSnackbar(
+    designersQuery.isRefetchError,
+    designersQuery.errorUpdatedAt,
+    copy.list.refreshDesignersError,
+    designersQuery.refetch,
+  );
+  useQueryErrorSnackbar(
+    usersQuery.isFetchNextPageError,
+    usersQuery.errorUpdatedAt,
+    copy.list.moreError,
+    usersQuery.fetchNextPage,
+  );
+
   return (
     <div {...listBem()}>
       {!users.length ? (
@@ -147,7 +166,6 @@ function UserListResults({ supabase, filters }: UserListResultsProps) {
           })}
         </List>
       )}
-      {usersQuery.isFetchNextPageError && <p role="alert">{copy.list.moreError}</p>}
       {usersQuery.hasNextPage && (
         <Button
           color="outlined"
@@ -159,6 +177,30 @@ function UserListResults({ supabase, filters }: UserListResultsProps) {
       )}
     </div>
   );
+}
+
+function useQueryErrorSnackbar(
+  failed: boolean,
+  errorUpdatedAt: number,
+  message: string,
+  retry: () => Promise<unknown>,
+) {
+  const dispatch = useAppDispatch();
+  useEffect(() => {
+    if (!failed) return undefined;
+    const id = dispatch(
+      showSnackbar({
+        message,
+        sound: "error",
+        action: { label: copy.list.retry, onClick: () => void retry() },
+      }),
+    );
+    return () => {
+      dispatch(snackbarDismissed(id));
+    };
+    // A failed retry needs a fresh notification even if the query stays in error.
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies
+  }, [dispatch, failed, errorUpdatedAt, message, retry]);
 }
 
 interface UserRowProps {

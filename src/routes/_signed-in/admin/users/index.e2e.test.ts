@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 import { http, HttpResponse, passthrough } from "msw";
+import { Client } from "pg";
 import { toJSONAsync } from "seroval";
 
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
@@ -13,6 +14,7 @@ import {
   expect,
   supabaseFixtures,
 } from "#e2e/fixtures";
+import { getLocalSupabase } from "#e2e/fixtures/local-supabase";
 import { serverFns } from "#e2e/fixtures/server-fns.gen";
 
 const test = createTest({ navigationBar: NavigationBar, appBar: AppBar });
@@ -128,6 +130,70 @@ adminTest("admins cannot change their own admin access", async ({ page, testUser
   await expect(toggle).toBeDisabled();
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
 });
+
+adminTest(
+  "admin access changes do not deadlock with deletion of the same account",
+  async ({ localDatabase, testStack, testUser }) => {
+    const target = randomUUID();
+    await localDatabase.query("INSERT INTO auth.users (id, email) VALUES ($1, $2)", [
+      target,
+      `locks-${target}@example.com`,
+    ]);
+    testStack.defer(async () => {
+      await localDatabase.query("DELETE FROM auth.users WHERE id = $1", [target]);
+    });
+    await localDatabase.query(
+      "INSERT INTO private.user_roles (user_id, role) VALUES ($1, 'admin')",
+      [target],
+    );
+
+    const connectionString = getLocalSupabase().databaseUrl;
+    const deletion = new Client({ connectionString });
+    const change = new Client({ connectionString });
+    await deletion.connect();
+    await change.connect();
+    let changing: Promise<unknown> | undefined;
+    try {
+      await deletion.query("BEGIN");
+      await deletion.query("SET LOCAL statement_timeout = '5s'");
+      await deletion.query("SELECT 1 FROM auth.users WHERE id = $1 FOR UPDATE", [target]);
+      await deletion.query(
+        "SELECT 1 FROM private.user_roles WHERE user_id = $1 AND role = 'admin' FOR UPDATE",
+        [target],
+      );
+      await change.query("BEGIN");
+      await change.query("SET LOCAL statement_timeout = '5s'");
+      await change.query("SELECT set_config('request.jwt.claim.sub', $1, true)", [testUser.id]);
+      const { rows } = await change.query<{ pid: number }>("SELECT pg_backend_pid() AS pid");
+      const pid = rows[0]?.pid;
+      if (!pid) throw new Error("Missing database backend ID.");
+      changing = change.query("SELECT public.admin_set_user_admin($1, false)", [target]).then(
+        () => null,
+        (error: unknown) => error,
+      );
+      await expect
+        .poll(async () => {
+          const result = await localDatabase.query<{ waiting: boolean }>(
+            "SELECT wait_event_type = 'Lock' AS waiting FROM pg_stat_activity WHERE pid = $1",
+            [pid],
+          );
+          return result.rows[0]?.waiting;
+        })
+        .toBe(true);
+
+      await deletion.query("DELETE FROM auth.users WHERE id = $1", [target]);
+      await deletion.query("COMMIT");
+      expect(await changing).toBeNull();
+      await change.query("COMMIT");
+    } finally {
+      await deletion.query("ROLLBACK");
+      if (changing) await changing;
+      await change.query("ROLLBACK");
+      await deletion.end();
+      await change.end();
+    }
+  },
+);
 
 adminTest(
   "confirmed role toggles play selection sounds only after successful changes",
@@ -272,6 +338,81 @@ adminTest(
     unavailable = false;
     await page.getByRole("button", { name: "Try again" }).click();
     await expect(page.getByRole("heading", { name: "No users found" })).toBeVisible();
+  },
+);
+
+adminTest(
+  "failed background refreshes retain users and offer snackbar retries",
+  async ({ page, network, localDatabase, testStack }) => {
+    test.setTimeout(60_000);
+    const email = `refresh-${randomUUID()}@example.com`;
+    const userId = randomUUID();
+    await localDatabase.query("INSERT INTO auth.users (id, email) VALUES ($1, $2)", [
+      userId,
+      email,
+    ]);
+    testStack.defer(async () => {
+      await localDatabase.query("DELETE FROM auth.users WHERE id = $1", [userId]);
+    });
+    await page.goto("/admin/users");
+    await page.getByRole("searchbox", { name: "Search users" }).fill(email);
+    await expect(page).toHaveURL((url) => url.searchParams.get("query") === email);
+    const row = page.getByRole("list", { name: "Users" }).getByText(email, { exact: true });
+    await expect(row).toBeVisible();
+    let failUsers = true;
+    let failDesigners = false;
+    network.use(
+      http.post("*/rest/v1/rpc/admin_users", () =>
+        failUsers ? HttpResponse.json({ message: "Unavailable" }, { status: 503 }) : passthrough(),
+      ),
+      http.post("*/rest/v1/rpc/admin_designer_options", () =>
+        failDesigners
+          ? HttpResponse.json({ message: "Unavailable" }, { status: 503 })
+          : passthrough(),
+      ),
+    );
+    const editor = page.getByRole("button", { name: `Editor access for ${email}` });
+    await editor.click();
+    await page.getByRole("button", { name: "Grant editor access", exact: true }).click();
+    const usersError = page.getByText("Could not refresh users. The list may be out of date.");
+    await expect(usersError).toBeVisible({ timeout: 15_000 });
+    await expect(row).toBeVisible();
+    await expect(editor).toHaveAttribute("aria-pressed", "false");
+    const firstError = await usersError.elementHandle();
+    if (!firstError) throw new Error("The refresh error was not rendered.");
+    await page
+      .getByRole("region", { name: "Notifications" })
+      .getByRole("button", { name: "Try again" })
+      .click();
+    await expect.poll(() => firstError.evaluate((element) => element.isConnected)).toBe(false);
+    await expect(usersError).toBeVisible({ timeout: 15_000 });
+    await expect(row).toBeVisible();
+    failUsers = false;
+    await page
+      .getByRole("region", { name: "Notifications" })
+      .getByRole("button", {
+        name: "Try again",
+      })
+      .click();
+    await expect(editor).toHaveAttribute("aria-pressed", "true");
+
+    failDesigners = true;
+    await editor.click();
+    await page.getByRole("button", { name: "Remove editor access", exact: true }).click();
+    const designersError = page.getByText(
+      "Could not refresh designer options. They may be out of date.",
+    );
+    await expect(designersError).toBeVisible({ timeout: 15_000 });
+    await expect(row).toBeVisible();
+    await expect(editor).toHaveAttribute("aria-pressed", "false");
+    failDesigners = false;
+    await page
+      .getByRole("region", { name: "Notifications" })
+      .getByRole("button", {
+        name: "Try again",
+      })
+      .click();
+    await expect(designersError).not.toBeVisible();
   },
 );
 

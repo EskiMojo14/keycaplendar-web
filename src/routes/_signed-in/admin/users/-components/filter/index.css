@@ -4,5 +4,8 @@
   padding: 0;
   margin: 0;
   display: flex;
+  flex-wrap: wrap;
+  min-inline-size: 0;
+  max-inline-size: 100%;
   gap: 0.5rem;
 }
