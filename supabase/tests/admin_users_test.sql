@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(16);
+SELECT plan(26);
 
 INSERT INTO auth.users (id, email, raw_user_meta_data, last_sign_in_at)
 VALUES
@@ -94,6 +94,60 @@ SELECT lives_ok(
 SELECT results_eq(
   $$SELECT username FROM public.admin_designer_options() WHERE auth_user_id = 'a0000000-0000-0000-0000-000000000003'$$,
   ARRAY['list-designer-one'], 'the original designer link remains unchanged'
+);
+
+SET LOCAL ROLE anon;
+SELECT throws_ok(
+  $$SELECT public.admin_set_user_admin('a0000000-0000-0000-0000-000000000002', true)$$,
+  '42501', NULL, 'anonymous callers cannot change admin access'
+);
+SET LOCAL ROLE authenticated;
+SET LOCAL request.jwt.claim.sub = 'a0000000-0000-0000-0000-000000000002';
+SELECT throws_ok(
+  $$SELECT public.admin_set_user_admin('a0000000-0000-0000-0000-000000000002', true)$$,
+  '42501', NULL, 'editors cannot grant admin access'
+);
+SET LOCAL request.jwt.claim.sub = 'a0000000-0000-0000-0000-000000000001';
+SELECT throws_ok(
+  $$SELECT public.admin_set_user_admin(NULL, true)$$,
+  '22023', NULL, 'admin changes require a user'
+);
+SELECT throws_ok(
+  $$SELECT public.admin_set_user_admin('a0000000-0000-0000-0000-000000000002', NULL)$$,
+  '22023', NULL, 'admin changes require a state'
+);
+DO $$
+BEGIN
+  PERFORM public.admin_set_user_designer('a0000000-0000-0000-0000-000000000002', 'list-designer-two');
+END;
+$$;
+SELECT lives_ok(
+  $$SELECT public.admin_set_user_admin('a0000000-0000-0000-0000-000000000002', true)$$,
+  'admins can grant admin access'
+);
+SELECT results_eq(
+  $$SELECT email FROM public.admin_users(p_query => 'list-editor', p_roles => ARRAY['admin'])$$,
+  ARRAY['list-editor@example.com'], 'the granted admin is listed'
+);
+SELECT lives_ok(
+  $$SELECT public.admin_set_user_admin('a0000000-0000-0000-0000-000000000002', false)$$,
+  'admins can revoke admin access'
+);
+SELECT results_eq(
+  $$SELECT email FROM public.admin_users(p_query => 'list-editor', p_roles => ARRAY['editor'])$$,
+  ARRAY['list-editor@example.com'], 'revoking admin preserves the editor role'
+);
+SELECT results_eq(
+  $$SELECT username FROM public.admin_designer_options() WHERE auth_user_id = 'a0000000-0000-0000-0000-000000000002'$$,
+  ARRAY['list-designer-two'], 'admin role changes leave designer links unchanged'
+);
+RESET ROLE;
+DELETE FROM private.user_roles
+WHERE role = 'admin' AND user_id <> 'a0000000-0000-0000-0000-000000000001';
+SET LOCAL ROLE authenticated;
+SELECT throws_ok(
+  $$SELECT public.admin_set_user_admin('a0000000-0000-0000-0000-000000000001', false)$$,
+  '23001', 'The last admin cannot be removed', 'the last admin cannot revoke their own access'
 );
 
 SELECT * FROM finish();
