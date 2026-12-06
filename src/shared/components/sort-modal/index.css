@@ -1,0 +1,10 @@
+.sort-modal {
+  inline-size: min(320px, calc(100vw - 16px));
+  padding: 12px;
+
+  &__order {
+    overflow-x: auto;
+    padding: 4px;
+    margin: 8px -4px -4px;
+  }
+}

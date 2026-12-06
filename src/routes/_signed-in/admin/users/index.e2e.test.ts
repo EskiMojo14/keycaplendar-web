@@ -49,3 +49,37 @@ adminTest("role filters survive refresh and are removed when cleared", async ({ 
   await expect(page).not.toHaveURL(/filter=/);
   await expect(designerFilter).toHaveAttribute("aria-pressed", "false");
 });
+
+adminTest("sort choices persist and preserve the search and role filters", async ({ page }) => {
+  await page.goto("/admin/users");
+  await page.getByRole("searchbox", { name: "Search users" }).fill("Alex");
+  await page.getByRole("button", { name: "Designer", exact: true }).click();
+  await page.getByRole("button", { name: "Sort users" }).click();
+  const sortBy = page.getByRole("combobox", { name: "Sort by" });
+  await expect(sortBy).toHaveValue("Last sign-in");
+  await expect(page.getByRole("button", { name: "Newest" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await sortBy.click();
+  await page.getByRole("option", { name: "Name", exact: true }).click();
+  await expect(page.getByRole("button", { name: "A-Z" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Z-A" }).click();
+  await expect(page).toHaveURL(/sortBy=name/);
+  await expect(page.getByRole("button", { name: "Z-A" })).toHaveAttribute("aria-pressed", "true");
+  await page.reload();
+  await expect(page.getByRole("searchbox", { name: "Search users" })).toHaveValue("Alex");
+  await expect(page.getByRole("button", { name: "Designer", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.getByRole("button", { name: "Sort users" }).click();
+  await expect(sortBy).toHaveValue("Name");
+  await expect(page.getByRole("button", { name: "Z-A" })).toHaveAttribute("aria-pressed", "true");
+  await sortBy.click();
+  await page.getByRole("option", { name: "Created at" }).click();
+  await expect(page.getByRole("button", { name: "Newest" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+});

@@ -25,6 +25,7 @@
 @import "#/shared/components/markdown/preview/index.css";
 @import "#/shared/components/file-input/index.css";
 @import "#/shared/components/text-field/autocomplete-field/index.css";
+@import "#/shared/components/sort-modal/index.css";
 @import "#/shared/components/will-emphasize/index.css";
 @import "#/shared/components/chip/index.css";
 @import "#/shared/components/avatar/index.css";

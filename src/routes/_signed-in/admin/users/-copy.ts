@@ -1,4 +1,5 @@
-import type { Role } from "#/routes/_signed-in/admin/users/-constants.ts";
+import type { Role, SortBy } from "#/routes/_signed-in/admin/users/-constants.ts";
+import type { SortDir } from "#/shared/lib/sort.ts";
 
 export const title = "Users";
 export const comingSoon = "User management is coming soon";
@@ -11,14 +12,67 @@ export const metadata = {
 export const sortLabel = "Sort users";
 export const searchLabel = "Search users";
 
+const roles: Record<Role, { label: string; icon: string }> = {
+  designer: { label: "Designer", icon: "brush" },
+  editor: { label: "Editor", icon: "person_edit" },
+  admin: { label: "Admin", icon: "person_shield" },
+};
+
 export const roleFilters = {
   label: "Filter users by role",
-  roles: {
-    designer: { label: "Designer", icon: "brush" },
-    editor: { label: "Editor", icon: "person_edit" },
-    admin: { label: "Admin", icon: "person_shield" },
-  } as const satisfies Record<Role, { label: string; icon: string }>,
+  roles,
 };
+
+interface SortLabel {
+  label: string;
+  icon: string;
+  canFill?: boolean;
+}
+
+interface SortFieldLabel extends SortLabel {
+  order: Record<SortDir, SortLabel>;
+}
+
+const alphaSort: Record<SortDir, SortLabel> = {
+  asc: { label: "A-Z", icon: "sort_by_alpha", canFill: false },
+  desc: { label: "Z-A", icon: "sort_by_alpha", canFill: false },
+};
+const timeSort: Record<SortDir, SortLabel> = {
+  asc: { label: "Oldest", icon: "history", canFill: false },
+  desc: { label: "Newest", icon: "update", canFill: false },
+};
+
+const sortFields: Record<SortBy, SortFieldLabel> = {
+  name: {
+    label: "Name",
+    icon: "badge",
+    order: alphaSort,
+  },
+  email: {
+    label: "Email",
+    icon: "alternate_email",
+    canFill: false,
+    order: alphaSort,
+  },
+  last_sign_in_at: {
+    label: "Last sign-in",
+    icon: "login",
+    canFill: false,
+    order: timeSort,
+  },
+  created_at: {
+    label: "Created at",
+    icon: "person_add",
+    canFill: false,
+    order: timeSort,
+  },
+};
+
+export const sortOptions = {
+  sortBy: "Sort by",
+  order: "Sort order",
+  options: sortFields,
+} as const;
 
 export const userItem = {
   noEmail: "No email",

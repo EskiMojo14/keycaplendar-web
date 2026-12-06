@@ -50,6 +50,8 @@ verified project decisions.
   browser fallbacks, and upstream provenance.
 - [Menus](menus.md): MD3 vertical command menus, standard/vibrant colors, gap groups
   and dividers, anchored popovers, keyboard navigation, and browser fallbacks.
+- [Sorting controls](sorting.md): Controlled sort popovers, field-specific
+  order labels and defaults, and consumer-owned state.
 - [Link buttons](link-buttons.md): Button-family organization, native external
   anchors, typed internal navigation, custom icon shapes, and disabled behavior.
 - [Haptics](haptics.md): Shared `web-haptics` instance, which interactions give
