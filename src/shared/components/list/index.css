@@ -320,7 +320,8 @@
 
   &__action-space {
     flex: none;
-    inline-size: 48px;
+    /* Reserve the narrow icon button's visible width, not its expanded hit target. */
+    inline-size: 32px;
     block-size: 40px;
   }
 
@@ -328,7 +329,7 @@
     position: absolute;
     z-index: 2;
     inset-block-start: 0;
-    inset-inline-end: 60px;
+    inset-inline-end: 52px;
     display: flex;
     align-items: center;
     justify-content: center;
