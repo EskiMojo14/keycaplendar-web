@@ -13,7 +13,7 @@ import {
 } from "@tanstack/react-router";
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
-import { Fragment, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 import * as v from "valibot";
@@ -460,12 +460,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
   const [sessionAccount, setSessionAccount] = useState<AccountIdentity | null | undefined>(
     undefined,
   );
-  const {
-    appBar,
-    fabProps,
-    initialAccount,
-    Wrap = Fragment,
-  } = useMatches({
+  const { appBar, fabProps, initialAccount, Wrap } = useMatches({
     select: (matches) => {
       const accountFromServer = matches[0]?.context.account ?? null;
       if (
@@ -550,56 +545,57 @@ export function RootLayout({ children }: { children: ReactNode }) {
     };
   }, [router, supabase, queryClient, initialAccount?.id]);
 
-  return (
-    <Wrap>
-      <NavigationRailLayout
-        header={<RouteAppBar appBar={appBar} account={account} accountLoading={accountLoading} />}
-        footer={<Footer />}
-        navigation={
-          <NavigationRail fabProps={fabProps}>
+  const layout = (
+    <NavigationRailLayout
+      header={<RouteAppBar appBar={appBar} account={account} accountLoading={accountLoading} />}
+      footer={<Footer />}
+      navigation={
+        <NavigationRail fabProps={fabProps}>
+          <InternalLinkNavigationItem
+            icon={<ExploreNavigationIcon />}
+            to="/{-$tab}"
+            params={({ tab }) => ({ tab: defaultTab(optionalExploreTab, tab, undefined) })}
+          >
+            {copy.navigation.explore}
+          </InternalLinkNavigationItem>
+          <InternalLinkNavigationItem to="/search" icon={<SearchNavigationIcon />}>
+            {copy.navigation.search}
+          </InternalLinkNavigationItem>
+          {account && (
             <InternalLinkNavigationItem
-              icon={<ExploreNavigationIcon />}
-              to="/{-$tab}"
-              params={({ tab }) => ({ tab: defaultTab(optionalExploreTab, tab, undefined) })}
-            >
-              {copy.navigation.explore}
-            </InternalLinkNavigationItem>
-            <InternalLinkNavigationItem to="/search" icon={<SearchNavigationIcon />}>
-              {copy.navigation.search}
-            </InternalLinkNavigationItem>
-            {account && (
-              <InternalLinkNavigationItem
-                icon={<MySetsNavigationIcon />}
-                to="/my-sets/$tab"
-                params={({ tab }) => ({
-                  tab: defaultTab(mySetsTabsSchema, tab, mySetsTabsSchema.options[0]),
-                })}
-              >
-                {copy.navigation.mySets}
-              </InternalLinkNavigationItem>
-            )}
-            <InternalLinkNavigationItem
-              icon={<BarChartNavigationIcon />}
-              to="/statistics/$tab"
+              icon={<MySetsNavigationIcon />}
+              to="/my-sets/$tab"
               params={({ tab }) => ({
-                tab: defaultTab(statisticsTabsSchema, tab, statisticsTabsSchema.options[0]),
+                tab: defaultTab(mySetsTabsSchema, tab, mySetsTabsSchema.options[0]),
               })}
             >
-              {copy.navigation.statistics}
+              {copy.navigation.mySets}
             </InternalLinkNavigationItem>
-            {account?.roles.includes("admin") && (
-              <InternalLinkNavigationItem to="/admin" icon={<AdminNavigationIcon />}>
-                {copy.navigation.admin}
-              </InternalLinkNavigationItem>
-            )}
-          </NavigationRail>
-        }
-      >
-        {children}
-        <SnackbarHost />
-      </NavigationRailLayout>
-    </Wrap>
+          )}
+          <InternalLinkNavigationItem
+            icon={<BarChartNavigationIcon />}
+            to="/statistics/$tab"
+            params={({ tab }) => ({
+              tab: defaultTab(statisticsTabsSchema, tab, statisticsTabsSchema.options[0]),
+            })}
+          >
+            {copy.navigation.statistics}
+          </InternalLinkNavigationItem>
+          {account?.roles.includes("admin") && (
+            <InternalLinkNavigationItem to="/admin" icon={<AdminNavigationIcon />}>
+              {copy.navigation.admin}
+            </InternalLinkNavigationItem>
+          )}
+        </NavigationRail>
+      }
+    >
+      {children}
+      <SnackbarHost />
+    </NavigationRailLayout>
   );
+
+  // Devtools injects source attributes into dynamic wrappers, which Fragment cannot accept.
+  return Wrap ? <Wrap>{layout}</Wrap> : layout;
 }
 
 function RootDocument({ children }: { children: ReactNode }) {

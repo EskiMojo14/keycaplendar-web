@@ -1,5 +1,4 @@
 import type { AnyRouter } from "@tanstack/react-router";
-import { Fragment } from "react";
 import { Provider } from "react-redux";
 
 import type { SnackbarMessage } from "#/shared/lib/snackbar";
@@ -22,13 +21,13 @@ export function setupReduxIntegration<TRouter extends AnyRouter>({
   router,
   store,
 }: Options<TRouter>) {
-  const OriginalWrap = router.options.Wrap || Fragment;
+  const OriginalWrap = router.options.Wrap;
 
-  router.options.Wrap = ({ children }) => (
-    <OriginalWrap>
-      <Provider store={store}>{children}</Provider>
-    </OriginalWrap>
-  );
+  router.options.Wrap = ({ children }) => {
+    const content = <Provider store={store}>{children}</Provider>;
+    // Devtools injects source attributes into dynamic wrappers, which Fragment cannot accept.
+    return OriginalWrap ? <OriginalWrap>{content}</OriginalWrap> : content;
+  };
 
   if (router.isServer) {
     const originalDehydrate = router.options.dehydrate;
