@@ -227,27 +227,22 @@ export function AdminUserItem({
       headline={displayName}
       supporting={supporting}
       trailingAction={
-        // Keep the action slot mounted so expanded content retains its state when roles change.
-        <>
-          {!user.isAdmin && (
-            <IconButton
-              width="narrow"
-              color="outlined"
-              aria-label={copy.userItem.editorAccess.label(displayName)}
-              tooltip={
-                draft.isEditor
-                  ? copy.userItem.editorAccess.remove.label
-                  : copy.userItem.editorAccess.grant.label
-              }
-              popoverRef={editorTooltipRef}
-              selected={draft.isEditor}
-              selectionSound={false}
-              disabled={saving}
-              onClick={() => void confirmEditorChange()}
-              icon={draft.isEditor ? <MdSymbol>edit</MdSymbol> : <MdSymbol>edit_off</MdSymbol>}
-            />
-          )}
-        </>
+        <IconButton
+          width="narrow"
+          color="outlined"
+          aria-label={copy.userItem.editorAccess.label(displayName)}
+          tooltip={
+            draft.isEditor
+              ? copy.userItem.editorAccess.remove.label
+              : copy.userItem.editorAccess.grant.label
+          }
+          popoverRef={editorTooltipRef}
+          selected={draft.isEditor}
+          selectionSound={false}
+          disabled={saving || user.isAdmin}
+          onClick={() => void confirmEditorChange()}
+          icon={draft.isEditor ? <MdSymbol>edit</MdSymbol> : <MdSymbol>edit_off</MdSymbol>}
+        />
       }
     >
       <List aria-label={copy.userItem.detailsLabel(displayName)}>

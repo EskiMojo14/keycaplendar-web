@@ -98,12 +98,18 @@ test("expanded controls keep focus when admin access changes", async () => {
   const result = await page.renderWithProviders(
     <Item user={{ ...account, isAdmin: true }} draft={draft} onChange={onChange} />,
   );
+  const editorToggle = page.getByRole("button", { name: "Editor access for Alex Morgan" });
+  await expect.element(editorToggle).toBeVisible();
+  await expect.element(editorToggle).toBeDisabled();
+  await expect.element(editorToggle).toHaveAttribute("aria-pressed", "false");
   await page.getByText("Alex Morgan", { exact: true }).click();
   const designer = page.getByRole("combobox", { name: "Designer record" });
   await designer.click();
   await expect.element(designer).toHaveFocus();
   await result.rerender(<Item user={account} draft={draft} onChange={onChange} />);
   await expect.element(page.getByRole("combobox", { name: "Designer record" })).toHaveFocus();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(editorToggle).toBeEnabled();
 });
 
 test("confirmation preserves designer changes made while it is open", async () => {
