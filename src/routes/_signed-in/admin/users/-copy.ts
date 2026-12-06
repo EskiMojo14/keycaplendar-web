@@ -8,6 +8,16 @@ export const emptyState = {
   description: "Adjust your search or filters to find users.",
 } as const;
 
+export const list = {
+  loading: "Loading users",
+  errorTitle: "Could not load users",
+  errorDescription: "Try again to load the user list.",
+  moreError: "Could not load more users.",
+  retry: "Try again",
+  loadMore: "Load more",
+  saveError: "Could not update user access. Please try again.",
+} as const;
+
 export const metadata = {
   title,
   description: "Manage Keycaplendar user access.",

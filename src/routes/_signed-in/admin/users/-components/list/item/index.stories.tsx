@@ -61,7 +61,7 @@ function UserItemStory({ user, onChange, saving, open }: UserItemStoryProps) {
 }
 
 const meta = preview.meta({
-  title: "Features/Admin/User item",
+  title: "Features/Admin/User/List/Item",
   component: UserItemStory,
   args: { user: account, onChange: fn() },
   parameters: { controls: { disable: true } },

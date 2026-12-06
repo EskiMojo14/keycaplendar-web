@@ -127,9 +127,11 @@ export function AdminUserItem({
     { value: noDesignerValue, label: copy.userItem.designer.none },
     ...designers,
   ];
+  const containerStyle = { "--user-transition-name": `user-${user.id}` };
   return (
     <ExpandableListItem
       {...userItemBem()}
+      containerStyle={containerStyle}
       open={open}
       leading={
         <Avatar

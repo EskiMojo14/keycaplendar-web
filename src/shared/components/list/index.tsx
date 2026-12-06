@@ -7,6 +7,7 @@ import {
   useLayoutEffect,
   useRef,
   type ComponentPropsWithRef,
+  type CSSProperties,
   type HTMLAttributes,
   type KeyboardEvent,
   type ReactNode,
@@ -276,6 +277,7 @@ export interface ExpandableListItemProps extends Omit<
   supporting?: ReactNode;
   threeLine?: boolean;
   trailingAction?: ReactNode;
+  containerStyle?: CSSProperties;
 }
 
 export function ExpandableListItem({
@@ -286,6 +288,7 @@ export function ExpandableListItem({
   supporting,
   threeLine,
   trailingAction,
+  containerStyle,
   className,
   onToggle,
   ...props
@@ -301,7 +304,10 @@ export function ExpandableListItem({
   );
 
   return (
-    <li {...expandableBem({ modifiers: trailingAction ? "with-action" : "", extra: className })}>
+    <li
+      {...expandableBem({ modifiers: trailingAction ? "with-action" : "", extra: className })}
+      style={containerStyle}
+    >
       <details
         {...props}
         {...expandableBem({ element: "details" })}

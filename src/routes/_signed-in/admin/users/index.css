@@ -1,6 +1,35 @@
 @import "./-components/filter/index.css";
+@import "./-components/list/item/index.css";
 
 /* List updates can animate named items without crossfading the page. */
 :root:active-view-transition-type(admin-users-list) {
   view-transition-name: none;
+
+  /* The tab scope otherwise hides its descendants from the document transition. */
+  & .tabs__panels:has(.users-list) {
+    view-transition-scope: none;
+  }
+
+  & .admin-user-item {
+    view-transition-name: var(--user-transition-name);
+    view-transition-class: admin-user-item;
+  }
+
+  &::view-transition-group(.admin-user-item) {
+    animation-duration: var(--md-sys-motion-spring-default-spatial-duration);
+    animation-timing-function: var(--md-sys-motion-spring-default-spatial);
+  }
+}
+
+.users-list {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  gap: 16px;
+  padding: 16px;
+
+  > .button {
+    align-self: center;
+  }
 }
