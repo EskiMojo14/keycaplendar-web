@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
+import BEMHelper from "react-bem-helper";
 
 import { Button } from "#/shared/components/buttons/button";
 import { Dialog, DialogContent } from "#/shared/components/dialog";
@@ -8,6 +9,8 @@ import { ConfirmContext } from "./context";
 import type { ConfirmOptions } from "./context";
 import * as copy from "./copy";
 
+const confirmBem = BEMHelper("confirm");
+
 interface ConfirmPrompt {
   id: number;
   title: string;
@@ -15,6 +18,7 @@ interface ConfirmPrompt {
   heroIcon?: ReactNode;
   confirmLabel: string;
   cancelLabel?: string;
+  destructive?: boolean;
 }
 
 interface ConfirmState {
@@ -141,6 +145,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
           heroIcon: options.heroIcon,
           confirmLabel: options.confirmLabel,
           cancelLabel: options.cancelLabel,
+          destructive: options.destructive,
         });
       }),
     [cancelRequest, transition],
@@ -208,6 +213,10 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
                     {active.cancelLabel ?? copy.cancel}
                   </Button>
                   <Button
+                    {...confirmBem({
+                      element: "action",
+                      modifiers: active.destructive ? ["destructive"] : [],
+                    })}
                     onClick={() => {
                       closingIdRef.current = active.id;
                       transition.closingStarted(active.id);

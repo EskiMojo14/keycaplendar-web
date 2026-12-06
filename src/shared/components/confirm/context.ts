@@ -7,6 +7,7 @@ export interface ConfirmOptions {
   heroIcon?: ReactNode;
   confirmLabel: string;
   cancelLabel?: string;
+  destructive?: boolean;
   signal?: AbortSignal;
 }
 

@@ -11,9 +11,10 @@ import { ConfirmProvider } from "./index";
 interface ConfirmDemoProps {
   onResult: (confirmed: boolean) => void;
   heroIcon?: boolean;
+  destructive?: boolean;
 }
 
-function ConfirmDemo({ onResult, heroIcon = false }: ConfirmDemoProps) {
+function ConfirmDemo({ onResult, heroIcon = false, destructive = false }: ConfirmDemoProps) {
   const confirm = useConfirm();
   const [result, setResult] = useState<string>();
 
@@ -23,6 +24,7 @@ function ConfirmDemo({ onResult, heroIcon = false }: ConfirmDemoProps) {
       description: "The item will no longer appear in the catalogue.",
       heroIcon: heroIcon ? <MdSymbol size={24}>delete</MdSymbol> : undefined,
       confirmLabel: "Remove item",
+      destructive,
     });
     setResult(confirmed ? "Item removed" : "Item kept");
     onResult(confirmed);
@@ -66,6 +68,16 @@ export const Confirmation = meta.story({
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Open confirmation" }));
     await waitFor(() => expect(canvas.getByRole("alertdialog")).toBeVisible());
+    await expect(args.onResult).not.toHaveBeenCalled();
+  },
+});
+
+export const DestructiveConfirmation = meta.story({
+  args: { destructive: true },
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Open confirmation" }));
+    await waitFor(() => expect(canvas.getByRole("alertdialog")).toBeVisible());
+    await expect(canvas.getByRole("button", { name: "Cancel" })).toHaveFocus();
     await expect(args.onResult).not.toHaveBeenCalled();
   },
 });

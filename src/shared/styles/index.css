@@ -42,6 +42,7 @@
 @import "#/shared/components/empty-state/index.css";
 @import "#/shared/components/footer/index.css";
 @import "#/shared/components/dialog/index.css";
+@import "#/shared/components/confirm/index.css";
 @import "#/shared/components/side-sheet/index.css";
 @import "#/shared/components/prefs/dialog.css";
 @import "#/shared/components/navigation-rail/index.css";
