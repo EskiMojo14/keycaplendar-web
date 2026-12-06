@@ -131,17 +131,54 @@ adminTest(
 
 adminTest("search remains editable while results load", async ({ page, network }) => {
   await page.goto("/admin/users");
+  await expect(page.getByRole("list", { name: "Users" })).toBeVisible();
+  let firstSearchStarted = false;
   network.use(
-    http.post("*/rest/v1/rpc/admin_users", async () => {
-      await new Promise((resolve) => setTimeout(resolve, 300));
-      return passthrough();
-    }),
+    http.post<Record<string, string>, { p_query: string }>(
+      "*/rest/v1/rpc/admin_users",
+      async ({ request }) => {
+        const body = await request.json();
+        if (body.p_query === "no-such-list-us") {
+          firstSearchStarted = true;
+          await new Promise((resolve) => setTimeout(resolve, 800));
+        }
+        return passthrough();
+      },
+    ),
   );
   const search = page.getByRole("searchbox", { name: "Search users" });
-  await search.pressSequentially("Alex");
-  await expect(search).toHaveValue("Alex");
-  await expect(page).toHaveURL(/query=Alex/);
+  await search.fill("no-such-list-us");
+  await expect.poll(() => firstSearchStarted).toBe(true);
+  await search.pressSequentially("er");
+  await expect(search).toHaveValue("no-such-list-user");
+  await expect(page).toHaveURL(/query=no-such-list-user/);
+  await expect(page.getByRole("heading", { name: "No users found" })).toBeVisible();
+  await expect(search).toHaveValue("no-such-list-user");
 });
+
+adminTest(
+  "search waits for typing to settle before requesting users",
+  async ({ page, network }) => {
+    await page.goto("/admin/users");
+    await expect(page.getByRole("list", { name: "Users" })).toBeVisible();
+    const queries: Array<string> = [];
+    network.use(
+      http.post<Record<string, string>, { p_query: string }>(
+        "*/rest/v1/rpc/admin_users",
+        async ({ request }) => {
+          const body = await request.json();
+          queries.push(body.p_query);
+          return passthrough();
+        },
+      ),
+    );
+    const search = page.getByRole("searchbox", { name: "Search users" });
+    await search.pressSequentially("no-such-list-user", { delay: 30 });
+    await expect(search).toHaveValue("no-such-list-user");
+    await expect(page.getByRole("heading", { name: "No users found" })).toBeVisible();
+    expect(queries).toEqual(["no-such-list-user"]);
+  },
+);
 
 adminTest("the local test admin is hidden from the user list", async ({ page, localDatabase }) => {
   const result = await localDatabase.query(

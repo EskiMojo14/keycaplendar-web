@@ -1,6 +1,7 @@
+import { useDebouncer } from "@tanstack/react-pacer";
 import { noop } from "@tanstack/react-query";
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as v from "valibot";
 
 import { UserList } from "#/routes/_signed-in/admin/users/-components/list/index.tsx";
@@ -81,6 +82,40 @@ function UsersSearchBar() {
   const navigate = Route.useNavigate();
   const [pendingQuery, setPendingQuery] = useState<string | null>(null);
   const searchRequest = useRef(0);
+  const lastWrittenQuery = useRef<string | null>(null);
+  const search = useDebouncer(
+    (nextQuery: string, request: number) => {
+      lastWrittenQuery.current = nextQuery;
+      void navigate({
+        search: (previous) => ({
+          ...previous,
+          query: nextQuery || undefined,
+        }),
+        replace: true,
+        resetScroll: false,
+        viewTransition: { types: ["admin-users-list"] },
+      })
+        .catch((error: unknown) => {
+          if (lastWrittenQuery.current === nextQuery) lastWrittenQuery.current = null;
+          console.error("Could not update the search query.", error);
+        })
+        .finally(() => {
+          if (request === searchRequest.current) setPendingQuery(null);
+        });
+    },
+    { wait: 300 },
+  );
+
+  useEffect(() => {
+    if (query === lastWrittenQuery.current) {
+      lastWrittenQuery.current = null;
+      return;
+    }
+    search.cancel();
+    searchRequest.current++;
+    setPendingQuery(null);
+  }, [query, search]);
+
   return (
     <SearchBar
       label={copy.searchLabel}
@@ -89,21 +124,7 @@ function UsersSearchBar() {
         const nextQuery = event.currentTarget.value;
         const request = ++searchRequest.current;
         setPendingQuery(nextQuery);
-        void navigate({
-          search: (previous) => ({
-            ...previous,
-            query: nextQuery || undefined,
-          }),
-          replace: true,
-          resetScroll: false,
-          viewTransition: { types: ["admin-users-list"] },
-        })
-          .catch((error: unknown) => {
-            console.error("Could not update the search query.", error);
-          })
-          .finally(() => {
-            if (request === searchRequest.current) setPendingQuery(null);
-          });
+        search.maybeExecute(nextQuery, request);
       }}
     />
   );
