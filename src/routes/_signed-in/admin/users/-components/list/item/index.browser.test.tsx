@@ -23,9 +23,17 @@ interface ItemProps {
   onChange: (draft: AdminUserDraft) => void;
   isCurrentUser?: boolean;
   onAdminChange?: (isAdmin: boolean) => void;
+  saving?: boolean;
 }
 
-function Item({ user, draft, onChange, isCurrentUser, onAdminChange = () => {} }: ItemProps) {
+function Item({
+  user,
+  draft,
+  onChange,
+  isCurrentUser,
+  onAdminChange = () => {},
+  saving,
+}: ItemProps) {
   return (
     <List aria-label="Users">
       <AdminUserItem
@@ -35,11 +43,37 @@ function Item({ user, draft, onChange, isCurrentUser, onAdminChange = () => {} }
         onChange={onChange}
         onAdminChange={onAdminChange}
         isCurrentUser={isCurrentUser}
+        saving={saving}
         onDelete={() => {}}
       />
     </List>
   );
 }
+
+test("designer selection keeps focus and blocks changes while saving", async () => {
+  const onChange = vi.fn<(draft: AdminUserDraft) => void>();
+  const draft = { isEditor: false, designerUsername: null };
+  const result = await page.renderWithProviders(
+    <Item user={account} draft={draft} onChange={onChange} />,
+  );
+  await page.getByText("Alex Morgan", { exact: true }).click();
+  const designer = page.getByRole("combobox", { name: "Designer record" });
+  await designer.click();
+  await page.getByRole("option", { name: "Helen Roberts" }).click();
+  expect(onChange).toHaveBeenCalledOnce();
+  await result.rerender(
+    <Item
+      user={account}
+      draft={{ ...draft, designerUsername: "helen" }}
+      onChange={onChange}
+      saving
+    />,
+  );
+  await expect.element(designer).toHaveFocus();
+  await expect.element(designer).toHaveAttribute("aria-disabled", "true");
+  await userEvent.keyboard("{ArrowDown}{Enter}");
+  expect(onChange).toHaveBeenCalledOnce();
+});
 
 test("Escape dismisses editor confirmation opened from the keyboard without changing access", async () => {
   const onChange = vi.fn<(draft: AdminUserDraft) => void>();

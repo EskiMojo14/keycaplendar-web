@@ -298,7 +298,10 @@ export const Saving = meta.story({
     await expect(
       canvas.getByRole("button", { name: "Editor access for Alex Morgan" }),
     ).toBeDisabled();
-    await expect(canvas.getByRole("combobox", { name: "Designer record" })).toBeDisabled();
+    await expect(canvas.getByRole("combobox", { name: "Designer record" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
     await expect(
       canvas.getByRole("button", { name: "Admin access for Alex Morgan" }),
     ).toBeDisabled();
