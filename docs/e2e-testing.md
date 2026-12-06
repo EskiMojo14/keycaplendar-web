@@ -65,8 +65,10 @@ with the local Supabase URL, publishable key, and service role key as
 `SUPABASE_SECRET_KEY`, so it does not depend on `.env.local`. The development
 server can remain on port 3001; free port 3002 before testing because the suite
 never reuses a server that could point at a hosted project. Restart local
-Supabase after updating its redirect allowlist. CI starts local Supabase and
-runs `vp run test:e2e`.
+Supabase after updating its redirect allowlist. CI runs E2E in a separate job
+alongside the other tests, starts local Supabase, and runs `vp run test:e2e`.
+The E2E and browser-test jobs use the same Playwright browser cache key; each
+still installs the required system dependencies on its own runner.
 The E2E server disables TanStack Devtools console forwarding to avoid feedback
 loops between concurrently open test tabs; server errors remain in its output.
 It also disables the application's development MSW interception using
