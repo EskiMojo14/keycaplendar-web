@@ -330,12 +330,14 @@ VALUES ('<auth-user-uuid>', 'admin');
 Once bootstrapped, admins can grant and revoke admin access from the users
 page through `public.admin_set_user_admin`. The RPC checks the caller's
 current role and serialises changes against last-admin removal; the last admin
-row cannot be deleted or changed to another role. The RPC locks the target
-Auth user and admin role before taking the last-admin advisory lock, matching
-account deletion's lock order. It rechecks the caller's role after waiting.
+row cannot be deleted or changed to another role. The RPC locks the caller and
+target Auth users in ID order, then the target admin role, before taking the
+last-admin advisory lock. This matches account deletion's lock order for both
+role ownership and the `assigned_by` reference. It rechecks the caller's role
+after waiting.
 Revoking admin access does not remove separately assigned editor access or
-designer links. The users
-page keeps the admin toggle visible but disabled for the current user.
+designer links. The users page keeps the admin toggle visible but disabled for
+the current user.
 Admins grant and revoke editor access through `public.grant_editor` and
 `public.revoke_editor`. The editor toggle is visible but disabled for admins;
 it shows their separately assigned editor role, not the editor permissions
