@@ -42,7 +42,9 @@ interface AdminUserItemProps {
   draft: AdminUserDraft;
   designers: ReadonlyArray<AutocompleteFieldOption>;
   onChange: (draft: AdminUserDraft) => void;
+  onAdminChange: (isAdmin: boolean) => void;
   onDelete: () => void;
+  isCurrentUser?: boolean;
   saving?: boolean;
   open?: boolean;
 }
@@ -58,15 +60,22 @@ export function AdminUserItem({
   draft,
   designers,
   onChange,
+  onAdminChange,
   onDelete,
+  isCurrentUser = false,
   saving = false,
   open,
 }: AdminUserItemProps) {
   const confirm = useConfirm();
   const editorTooltipRef = useRef<HTMLDivElement>(null);
   const editorConfirmation = useRef<EditorConfirmation | null>(null);
+  const adminConfirmation = useRef<{
+    userId: string;
+    isAdmin: boolean;
+    controller: AbortController;
+  } | null>(null);
   const deleteConfirmation = useRef<{ userId: string; controller: AbortController } | null>(null);
-  const latest = useRef({ user, draft, saving, onChange, onDelete });
+  const latest = useRef({ user, draft, saving, isCurrentUser, onChange, onAdminChange, onDelete });
   const name = user.name?.trim() || undefined;
   const email = user.email?.trim() || undefined;
   let displayName = email ?? copy.userItem.noEmail;
@@ -77,7 +86,7 @@ export function AdminUserItem({
   }
 
   useLayoutEffect(() => {
-    latest.current = { user, draft, saving, onChange, onDelete };
+    latest.current = { user, draft, saving, isCurrentUser, onChange, onAdminChange, onDelete };
     const pending = editorConfirmation.current;
     if (
       pending &&
@@ -89,7 +98,45 @@ export function AdminUserItem({
     if (pendingDelete && (pendingDelete.userId !== user.id || saving)) {
       pendingDelete.controller.abort();
     }
-  }, [user, draft, saving, onChange, onDelete]);
+    const pendingAdmin = adminConfirmation.current;
+    if (
+      pendingAdmin &&
+      (pendingAdmin.userId !== user.id ||
+        pendingAdmin.isAdmin !== user.isAdmin ||
+        saving ||
+        isCurrentUser)
+    ) {
+      pendingAdmin.controller.abort();
+    }
+  }, [user, draft, saving, isCurrentUser, onChange, onAdminChange, onDelete]);
+
+  async function confirmAdminChange() {
+    if (adminConfirmation.current) return;
+    const pending = { userId: user.id, isAdmin: user.isAdmin, controller: new AbortController() };
+    adminConfirmation.current = pending;
+    const grant = !pending.isAdmin;
+    const action = grant ? copy.userItem.adminAccess.grant : copy.userItem.adminAccess.remove;
+    const confirmed = await confirm({
+      heroIcon: <MdSymbol>admin_panel_settings</MdSymbol>,
+      title: action.title(displayName),
+      description: action.description,
+      confirmLabel: action.label,
+      destructive: !grant,
+      signal: pending.controller.signal,
+    });
+    if (adminConfirmation.current === pending) adminConfirmation.current = null;
+    const current = latest.current;
+    if (
+      confirmed &&
+      !pending.controller.signal.aborted &&
+      current.user.id === pending.userId &&
+      current.user.isAdmin === pending.isAdmin &&
+      !current.isCurrentUser &&
+      !current.saving
+    ) {
+      current.onAdminChange(grant);
+    }
+  }
 
   async function confirmDeletion() {
     if (deleteConfirmation.current) return;
@@ -176,23 +223,26 @@ export function AdminUserItem({
       headline={displayName}
       supporting={supporting}
       trailingAction={
-        !user.isAdmin && (
-          <IconButton
-            width="narrow"
-            color="outlined"
-            aria-label={copy.userItem.editorAccess.label(displayName)}
-            tooltip={
-              draft.isEditor
-                ? copy.userItem.editorAccess.remove.label
-                : copy.userItem.editorAccess.grant.label
-            }
-            popoverRef={editorTooltipRef}
-            selected={draft.isEditor}
-            disabled={saving}
-            onClick={() => void confirmEditorChange()}
-            icon={draft.isEditor ? <MdSymbol>edit</MdSymbol> : <MdSymbol>edit_off</MdSymbol>}
-          />
-        )
+        // Keep the action slot mounted so expanded content retains its state when roles change.
+        <>
+          {!user.isAdmin && (
+            <IconButton
+              width="narrow"
+              color="outlined"
+              aria-label={copy.userItem.editorAccess.label(displayName)}
+              tooltip={
+                draft.isEditor
+                  ? copy.userItem.editorAccess.remove.label
+                  : copy.userItem.editorAccess.grant.label
+              }
+              popoverRef={editorTooltipRef}
+              selected={draft.isEditor}
+              disabled={saving}
+              onClick={() => void confirmEditorChange()}
+              icon={draft.isEditor ? <MdSymbol>edit</MdSymbol> : <MdSymbol>edit_off</MdSymbol>}
+            />
+          )}
+        </>
       }
     >
       <List aria-label={copy.userItem.detailsLabel(displayName)}>
@@ -224,14 +274,6 @@ export function AdminUserItem({
         >
           {copy.userItem.lastSignIn.label}
         </ListItem>
-        {user.isAdmin && (
-          <ListItem
-            leading={<MdSymbol>admin_panel_settings</MdSymbol>}
-            supporting={copy.userItem.adminAccess.description}
-          >
-            {copy.userItem.adminAccess.label}
-          </ListItem>
-        )}
         <li {...userItemBem({ element: "designer" })}>
           <AutocompleteField
             label={copy.userItem.designer.label}
@@ -251,8 +293,19 @@ export function AdminUserItem({
             }
           />
         </li>
-        <li {...userItemBem({ element: "delete" })}>
+        <li {...userItemBem({ element: "actions" })}>
           <Button
+            color="tonal"
+            aria-label={copy.userItem.adminAccess.accessibleLabel(displayName)}
+            selected={user.isAdmin}
+            disabled={saving || isCurrentUser}
+            onClick={() => void confirmAdminChange()}
+            icon={<MdSymbol>admin_panel_settings</MdSymbol>}
+          >
+            {copy.userItem.adminAccess.label}
+          </Button>
+          <Button
+            {...userItemBem({ element: "delete" })}
             color="outlined"
             aria-label={copy.userItem.delete.accessibleLabel(displayName)}
             disabled={saving}

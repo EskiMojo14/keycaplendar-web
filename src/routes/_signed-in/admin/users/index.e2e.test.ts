@@ -102,8 +102,29 @@ adminTest(
     ).toHaveAttribute("aria-pressed", "true");
     await page.getByText("List user 01", { exact: true }).click();
     await expect(page.getByRole("combobox", { name: "Designer record" })).toHaveValue(designer);
+    const adminToggle = page.getByRole("button", { name: "Admin access for List user 01" });
+    await expect(adminToggle).toHaveAttribute("aria-pressed", "false");
+    await adminToggle.click();
+    await page.getByRole("button", { name: "Grant admin access", exact: true }).click();
+    await expect(adminToggle).toHaveAttribute("aria-pressed", "true");
+    await adminToggle.click();
+    await page.getByRole("button", { name: "Remove admin access", exact: true }).click();
+    await expect(adminToggle).toHaveAttribute("aria-pressed", "false");
+    await expect(
+      page.getByRole("button", { name: "Editor access for List user 01" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("combobox", { name: "Designer record" })).toHaveValue(designer);
   },
 );
+
+adminTest("admins cannot change their own admin access", async ({ page, testUser }) => {
+  await page.goto("/admin/users");
+  await page.getByRole("list", { name: "Users" }).getByText(testUser.email).click();
+  const toggle = page.getByRole("button", { name: `Admin access for ${testUser.email}` });
+  await expect(toggle).toBeVisible();
+  await expect(toggle).toBeDisabled();
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+});
 
 adminTest(
   "failed searches show an error and can be retried",

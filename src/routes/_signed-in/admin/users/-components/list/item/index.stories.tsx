@@ -31,12 +31,23 @@ const account: AdminUser = {
 interface UserItemStoryProps {
   user: AdminUser;
   onChange: (draft: AdminUserDraft) => void;
+  onAdminChange: (isAdmin: boolean) => void;
   onDelete: () => void;
+  isCurrentUser?: boolean;
   saving?: boolean;
   open?: boolean;
 }
 
-function UserItemStory({ user, onChange, onDelete, saving, open }: UserItemStoryProps) {
+function UserItemStory({
+  user,
+  onChange,
+  onAdminChange,
+  onDelete,
+  isCurrentUser,
+  saving,
+  open,
+}: UserItemStoryProps) {
+  const [isAdmin, setIsAdmin] = useState(user.isAdmin);
   const [draft, setDraft] = useState<AdminUserDraft>({
     isEditor: user.isEditor,
     designerUsername: user.designerUsername,
@@ -46,12 +57,17 @@ function UserItemStory({ user, onChange, onDelete, saving, open }: UserItemStory
     <ConfirmProvider>
       <List aria-label="Users" style={{ inlineSize: "min(400px, calc(100vw - 48px))" }}>
         <AdminUserItem
-          user={user}
+          user={{ ...user, isAdmin }}
+          isCurrentUser={isCurrentUser}
           draft={draft}
           designers={designers}
           onChange={(nextDraft) => {
             setDraft(nextDraft);
             onChange(nextDraft);
+          }}
+          onAdminChange={(nextIsAdmin) => {
+            setIsAdmin(nextIsAdmin);
+            onAdminChange(nextIsAdmin);
           }}
           saving={saving}
           onDelete={onDelete}
@@ -65,7 +81,7 @@ function UserItemStory({ user, onChange, onDelete, saving, open }: UserItemStory
 const meta = preview.meta({
   title: "Features/Admin/User/List/Item",
   component: UserItemStory,
-  args: { user: account, onChange: fn(), onDelete: fn() },
+  args: { user: account, onChange: fn(), onAdminChange: fn(), onDelete: fn() },
   parameters: { controls: { disable: true } },
 });
 
@@ -243,10 +259,22 @@ export const Admin = meta.story({
     open: true,
   },
   play: async ({ canvas }) => {
-    await expect(canvas.getByText("Admins can manage users and catalogue entries.")).toBeVisible();
+    await expect(
+      canvas.getByRole("button", { name: "Admin access for Sam Taylor" }),
+    ).toHaveAttribute("aria-pressed", "true");
     await expect(
       canvas.queryByRole("button", { name: "Editor access for Sam Taylor" }),
     ).not.toBeInTheDocument();
+  },
+});
+
+export const CurrentUser = meta.story({
+  args: { user: { ...account, isAdmin: true }, isCurrentUser: true, open: true },
+  play: async ({ canvas }) => {
+    const toggle = canvas.getByRole("button", { name: "Admin access for Alex Morgan" });
+    await expect(toggle).toBeVisible();
+    await expect(toggle).toBeDisabled();
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
   },
 });
 
@@ -257,7 +285,63 @@ export const Saving = meta.story({
       canvas.getByRole("button", { name: "Editor access for Alex Morgan" }),
     ).toBeDisabled();
     await expect(canvas.getByRole("combobox", { name: "Designer record" })).toBeDisabled();
+    await expect(
+      canvas.getByRole("button", { name: "Admin access for Alex Morgan" }),
+    ).toBeDisabled();
     await expect(canvas.getByRole("button", { name: "Delete user Alex Morgan" })).toBeDisabled();
+  },
+});
+
+export const AdminAccess = meta.story({
+  args: { open: true },
+  play: async ({ canvas, userEvent, args }) => {
+    const toggle = canvas.getByRole("button", { name: "Admin access for Alex Morgan" });
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
+    await userEvent.click(toggle);
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("alertdialog", { name: "Grant admin access to Alex Morgan?" }),
+      ).toBeVisible(),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(toggle).toHaveFocus());
+    await waitFor(
+      () => expect(canvas.queryByRole("alertdialog", { hidden: true })).not.toBeInTheDocument(),
+      { timeout: 3000 },
+    );
+    await expect(args.onAdminChange).not.toHaveBeenCalled();
+    await userEvent.click(toggle);
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("alertdialog", { name: "Grant admin access to Alex Morgan?" }),
+      ).toBeVisible(),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Grant admin access" }));
+    await waitFor(() => expect(args.onAdminChange).toHaveBeenLastCalledWith(true));
+    await waitFor(() =>
+      expect(canvas.getByRole("button", { name: "Admin access for Alex Morgan" })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      ),
+    );
+    await waitFor(
+      () => expect(canvas.queryByRole("alertdialog", { hidden: true })).not.toBeInTheDocument(),
+      { timeout: 3000 },
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Admin access for Alex Morgan" }));
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("alertdialog", { name: "Remove admin access from Alex Morgan?" }),
+      ).toBeVisible(),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Remove admin access" }));
+    await waitFor(() => expect(args.onAdminChange).toHaveBeenLastCalledWith(false));
+    await waitFor(() =>
+      expect(canvas.getByRole("button", { name: "Admin access for Alex Morgan" })).toHaveAttribute(
+        "aria-pressed",
+        "false",
+      ),
+    );
   },
 });
 

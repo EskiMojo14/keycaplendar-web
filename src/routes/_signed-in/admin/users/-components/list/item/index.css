@@ -1,6 +1,13 @@
 .admin-user-item {
   min-inline-size: min(400px, 100%);
 
+  &:has(> .list-expandable__action:empty) {
+    > .list-expandable__action,
+    .list-expandable__action-space {
+      display: none;
+    }
+  }
+
   & > .list-expandable__details > .list-expandable__content > .list > .list-item,
   & > .list-expandable__content > .list > .list-item {
     padding-inline-start: 16px;
@@ -18,14 +25,16 @@
     }
   }
 
-  &__delete {
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 12px;
     padding: 16px;
     border-radius: var(--md-sys-shape-extra-small) var(--md-sys-shape-extra-small)
       var(--md-sys-shape-large) var(--md-sys-shape-large);
     background-color: var(--md-sys-color-surface-container-high);
-    text-align: end;
-
-    > .button:not(:disabled) {
+    > .admin-user-item__delete:not(:disabled) {
       border-color: var(--md-sys-color-error);
       color: var(--md-sys-color-error);
     }
