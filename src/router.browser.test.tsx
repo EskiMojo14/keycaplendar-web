@@ -8,7 +8,9 @@ import {
   useLocation,
   type RootRouteOptions,
 } from "@tanstack/react-router";
+import { http, HttpResponse } from "msw";
 import { Fragment, type PropsWithChildren } from "react";
+import { network } from "virtual:msw";
 import {
   afterEach,
   describe,
@@ -24,6 +26,7 @@ import { page, userEvent } from "vite-plus/test/browser";
 import { MdSymbol } from "#/shared/components/symbol";
 import { InternalLinkTab, TabNav, TabPanels } from "#/shared/components/tabs";
 import type { ThemePreference } from "#/shared/constants/preferences";
+import { useFakeTimers } from "#test/common/fake-timers";
 
 import { getRouter } from "./router";
 import { RootLayout } from "./routes/__root";
@@ -532,6 +535,7 @@ test("route app bar navigation and actions are interactive and change with the r
 });
 
 test("search route saves committed queries and offers removable history", async () => {
+  network.use(http.post("*/rest/v1/rpc/search_keysets", () => HttpResponse.json([])));
   const historyKey = "keycaplendar.search-history";
   localStorage.removeItem(historyKey);
   onTestFinished(() => localStorage.removeItem(historyKey));
@@ -554,10 +558,14 @@ test("search route saves committed queries and offers removable history", async 
   await userEvent.fill(input, "botanical");
   await userEvent.keyboard("{Enter}");
   expect(JSON.parse(localStorage.getItem(historyKey) ?? "null")).toEqual(["botanical"]);
-  await userEvent.fill(input, "Peach");
-  await expect
-    .poll(() => localStorage.getItem(historyKey), { timeout: 4000 })
-    .toBe(JSON.stringify(["Peach", "botanical"]));
+  {
+    using fakeTimers = useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
+    await userEvent.fill(input, "Peach");
+    await fakeTimers.advanceTimersByTimeAsync(1999);
+    expect(JSON.parse(localStorage.getItem(historyKey) ?? "null")).toEqual(["botanical"]);
+    await fakeTimers.advanceTimersByTimeAsync(1);
+    expect(JSON.parse(localStorage.getItem(historyKey) ?? "null")).toEqual(["Peach", "botanical"]);
+  }
 
   await router.navigate({ to: "/{-$tab}", params: { tab: undefined } });
   await router.navigate({ to: "/search", search: { query: undefined } });
