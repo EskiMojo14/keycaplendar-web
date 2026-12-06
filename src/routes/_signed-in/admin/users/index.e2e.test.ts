@@ -248,6 +248,143 @@ adminTest(
 );
 
 adminTest(
+  "admin access changes do not deadlock with deletion of the existing assigner",
+  async ({ localDatabase, testStack, testUser }) => {
+    const assigner = randomUUID();
+    const target = randomUUID();
+    const assignerEmail = `assigner-${assigner}@example.com`;
+    const targetEmail = `assigned-${target}@example.com`;
+    testStack.defer(async () => {
+      await localDatabase.sql`DELETE FROM auth.users WHERE id IN (${assigner}, ${target})`;
+    });
+    await localDatabase.sql`INSERT INTO auth.users (id, email) VALUES (${assigner}, ${assignerEmail}), (${target}, ${targetEmail})`;
+    await localDatabase.sql`INSERT INTO private.user_roles (user_id, role, assigned_by) VALUES (${assigner}, 'admin', ${testUser.id}), (${target}, 'admin', ${assigner})`;
+
+    await using deletion = await makeDbClient();
+    await using change = await makeDbClient();
+    await using cleanup = new AsyncDisposableStack();
+    let changing: Promise<unknown> | undefined;
+    cleanup.defer(async () => {
+      if (changing) await changing;
+      await change.sql`ROLLBACK`;
+    });
+    cleanup.defer(async () => {
+      await deletion.sql`ROLLBACK`;
+    });
+    await deletion.sql`BEGIN`;
+    await deletion.sql`SET LOCAL statement_timeout = '10s'`;
+    await deletion.sql`SELECT 1 FROM auth.users WHERE id = ${assigner} FOR UPDATE`;
+    await deletion.sql`SELECT pg_advisory_xact_lock(hashtext('private.user_roles.admin'))`;
+    await change.sql`BEGIN`;
+    await change.sql`SET LOCAL statement_timeout = '10s'`;
+    await change.sql`SELECT set_config('request.jwt.claim.sub', ${testUser.id}, true)`;
+    const { rows } = await change.sql<{ pid: number }>`SELECT pg_backend_pid() AS pid`;
+    const pid = rows[0]?.pid;
+    if (!pid) throw new Error("Missing database backend ID.");
+    changing = change.sql`SELECT public.admin_set_user_admin(${target}, false)`.then(
+      () => null,
+      (error: unknown) => error,
+    );
+    await expect
+      .poll(async () => {
+        const result = await localDatabase.sql<{
+          waiting: boolean;
+        }>`SELECT wait_event_type = 'Lock' AS waiting FROM pg_stat_activity WHERE pid = ${pid}`;
+        return result.rows[0]?.waiting;
+      })
+      .toBe(true);
+
+    await deletion.sql`DELETE FROM auth.users WHERE id = ${assigner}`;
+    await deletion.sql`COMMIT`;
+    expect(await changing).toBeNull();
+    await change.sql`COMMIT`;
+    const roles =
+      await localDatabase.sql`SELECT 1 FROM private.user_roles WHERE user_id = ${target} AND role = 'admin'`;
+    expect(roles.rowCount).toBe(0);
+  },
+);
+
+adminTest(
+  "admin access changes retry when the existing assigner changes",
+  async ({ localDatabase, testStack, testUser }) => {
+    const oldAssigner = randomUUID();
+    const newAssigner = randomUUID();
+    const target = randomUUID();
+    const oldEmail = `old-assigner-${oldAssigner}@example.com`;
+    const newEmail = `new-assigner-${newAssigner}@example.com`;
+    const targetEmail = `reassigned-${target}@example.com`;
+    testStack.defer(async () => {
+      await localDatabase.sql`DELETE FROM auth.users WHERE id IN (${oldAssigner}, ${newAssigner}, ${target})`;
+    });
+    await localDatabase.sql`INSERT INTO auth.users (id, email) VALUES (${oldAssigner}, ${oldEmail}), (${newAssigner}, ${newEmail}), (${target}, ${targetEmail})`;
+    await localDatabase.sql`INSERT INTO private.user_roles (user_id, role, assigned_by) VALUES (${target}, 'admin', ${oldAssigner})`;
+
+    await using blocker = await makeDbClient();
+    await using deletion = await makeDbClient();
+    await using change = await makeDbClient();
+    await using cleanup = new AsyncDisposableStack();
+    let changing: Promise<unknown> | undefined;
+    cleanup.defer(async () => {
+      if (changing) await changing;
+      await change.sql`ROLLBACK`;
+    });
+    cleanup.defer(async () => {
+      await deletion.sql`ROLLBACK`;
+    });
+    cleanup.defer(async () => {
+      await blocker.sql`ROLLBACK`;
+    });
+    await blocker.sql`BEGIN`;
+    await blocker.sql`SELECT 1 FROM auth.users WHERE id = ${oldAssigner} FOR UPDATE`;
+    await change.sql`BEGIN`;
+    await change.sql`SET LOCAL statement_timeout = '10s'`;
+    await change.sql`SELECT set_config('request.jwt.claim.sub', ${testUser.id}, true)`;
+    const changePidResult = await change.sql<{ pid: number }>`SELECT pg_backend_pid() AS pid`;
+    const changePid = changePidResult.rows[0]?.pid;
+    const blockerPidResult = await blocker.sql<{ pid: number }>`SELECT pg_backend_pid() AS pid`;
+    const blockerPid = blockerPidResult.rows[0]?.pid;
+    if (!changePid || !blockerPid) throw new Error("Missing database backend ID.");
+    changing = change.sql`SELECT public.admin_set_user_admin(${target}, false)`.then(
+      () => null,
+      (error: unknown) => error,
+    );
+    await expect
+      .poll(async () => {
+        const result = await localDatabase.sql<{
+          blocked: boolean;
+        }>`SELECT ${blockerPid} = ANY(pg_blocking_pids(${changePid})) AS blocked`;
+        return result.rows[0]?.blocked;
+      })
+      .toBe(true);
+
+    await localDatabase.sql`UPDATE private.user_roles SET assigned_by = ${newAssigner} WHERE user_id = ${target} AND role = 'admin'`;
+    await deletion.sql`BEGIN`;
+    await deletion.sql`SET LOCAL statement_timeout = '10s'`;
+    await deletion.sql`SELECT 1 FROM auth.users WHERE id = ${newAssigner} FOR UPDATE`;
+    await deletion.sql`SELECT pg_advisory_xact_lock(hashtext('private.user_roles.admin'))`;
+    const deletionPidResult = await deletion.sql<{ pid: number }>`SELECT pg_backend_pid() AS pid`;
+    const deletionPid = deletionPidResult.rows[0]?.pid;
+    if (!deletionPid) throw new Error("Missing database backend ID.");
+    await blocker.sql`COMMIT`;
+    await expect
+      .poll(async () => {
+        const result = await localDatabase.sql<{
+          blocked: boolean;
+        }>`SELECT ${deletionPid} = ANY(pg_blocking_pids(${changePid})) AS blocked`;
+        return result.rows[0]?.blocked;
+      })
+      .toBe(true);
+    await deletion.sql`DELETE FROM auth.users WHERE id = ${newAssigner}`;
+    await deletion.sql`COMMIT`;
+    expect(await changing).toBeNull();
+    await change.sql`COMMIT`;
+    const roles =
+      await localDatabase.sql`SELECT 1 FROM private.user_roles WHERE user_id = ${target} AND role = 'admin'`;
+    expect(roles.rowCount).toBe(0);
+  },
+);
+
+adminTest(
   "confirmed role toggles play selection sounds only after successful changes",
   async ({ page, localDatabase, testStack, testUser, network }) => {
     const email = `sound-${randomUUID()}@example.com`;
