@@ -201,6 +201,16 @@ have surrounding spaces. Renaming a system or code preserves its links;
 deleting one removes its dependent colours or links. These colour references
 are separate from the thumbnail-derived [palette seed](image-palettes.md).
 
+## Keyset materials
+
+`public.materials` is the shared material catalogue, keyed by its name and
+seeded with `ABS` and `PBT`. `keysets.material` is optional and references a
+catalogue name; a null value means no material has been recorded. The field is
+available through both `keysets` and `keysets_with_status`. Renaming a material
+updates linked keysets, and a material cannot be deleted while keysets refer to
+it. Everyone can read the catalogue; editors and admins manage its entries,
+while linked designers can set the material on their own keysets.
+
 ## Keyset images
 
 The required `thumbnail` remains the main image URL. `supplemental_images` is
