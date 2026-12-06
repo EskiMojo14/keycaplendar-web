@@ -1,13 +1,6 @@
 .admin-user-item {
   min-inline-size: min(400px, 100%);
 
-  &:has(> .list-expandable__action:empty) {
-    > .list-expandable__action,
-    .list-expandable__action-space {
-      display: none;
-    }
-  }
-
   & > .list-expandable__details > .list-expandable__content > .list > .list-item,
   & > .list-expandable__content > .list > .list-item {
     padding-inline-start: 16px;

@@ -262,9 +262,23 @@ export const Admin = meta.story({
     await expect(
       canvas.getByRole("button", { name: "Admin access for Sam Taylor" }),
     ).toHaveAttribute("aria-pressed", "true");
-    await expect(
-      canvas.queryByRole("button", { name: "Editor access for Sam Taylor" }),
-    ).not.toBeInTheDocument();
+    const editorToggle = canvas.getByRole("button", { name: "Editor access for Sam Taylor" });
+    await expect(editorToggle).toBeVisible();
+    await expect(editorToggle).toBeDisabled();
+    await expect(editorToggle).toHaveAttribute("aria-pressed", "false");
+  },
+});
+
+export const AdminAndEditor = meta.story({
+  args: {
+    user: { ...account, isAdmin: true, isEditor: true },
+    open: true,
+  },
+  play: async ({ canvas }) => {
+    const editorToggle = canvas.getByRole("button", { name: "Editor access for Alex Morgan" });
+    await expect(editorToggle).toBeVisible();
+    await expect(editorToggle).toBeDisabled();
+    await expect(editorToggle).toHaveAttribute("aria-pressed", "true");
   },
 });
 

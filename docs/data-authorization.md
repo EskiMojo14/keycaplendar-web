@@ -334,7 +334,9 @@ row cannot be deleted or changed to another role. Revoking admin access does
 not remove separately assigned editor access or designer links. The users
 page keeps the admin toggle visible but disabled for the current user.
 Admins grant and revoke editor access through `public.grant_editor` and
-`public.revoke_editor`. Only admins can nominate or remove designers through
+`public.revoke_editor`. The editor toggle is visible but disabled for admins;
+it shows their separately assigned editor role, not the editor permissions
+inherent in their admin role. Only admins can nominate or remove designers through
 `public.link_designer_user` and `public.unlink_designer_user`.
 
 ## Supabase SDK

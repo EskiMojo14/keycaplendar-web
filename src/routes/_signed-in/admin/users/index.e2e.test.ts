@@ -107,12 +107,15 @@ adminTest(
     await adminToggle.click();
     await page.getByRole("button", { name: "Grant admin access", exact: true }).click();
     await expect(adminToggle).toHaveAttribute("aria-pressed", "true");
+    const editorToggle = page.getByRole("button", { name: "Editor access for List user 01" });
+    await expect(editorToggle).toBeVisible();
+    await expect(editorToggle).toBeDisabled();
+    await expect(editorToggle).toHaveAttribute("aria-pressed", "true");
     await adminToggle.click();
     await page.getByRole("button", { name: "Remove admin access", exact: true }).click();
     await expect(adminToggle).toHaveAttribute("aria-pressed", "false");
-    await expect(
-      page.getByRole("button", { name: "Editor access for List user 01" }),
-    ).toHaveAttribute("aria-pressed", "true");
+    await expect(editorToggle).toBeEnabled();
+    await expect(editorToggle).toHaveAttribute("aria-pressed", "true");
     await expect(page.getByRole("combobox", { name: "Designer record" })).toHaveValue(designer);
   },
 );
