@@ -4,8 +4,8 @@ import { expect, userEvent } from "storybook/test";
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
-import { Switch } from "./index";
-import type { SwitchProps } from "./index";
+import { Switch } from ".";
+import type { SwitchProps } from ".";
 
 function ControlledSwitch(args: SwitchProps) {
   const [checked, setChecked] = useState(false);

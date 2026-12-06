@@ -3,7 +3,7 @@ import { expect, fn, waitFor } from "storybook/test";
 
 import preview from "#storybook/preview";
 
-import { MarkdownEditor } from "./index";
+import { MarkdownEditor } from ".";
 
 const sample = `# A little colour for your desk
 

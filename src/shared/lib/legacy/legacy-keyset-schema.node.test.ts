@@ -1,7 +1,7 @@
 import * as v from "valibot";
 import { expect, test } from "vite-plus/test";
 
-import { legacyKeysetSchema, legacyKeysetsSchema } from "./legacy-keyset-schema.ts";
+import { legacyKeysetSchema, legacyKeysetsSchema } from "./legacy-keyset-schema";
 
 const legacyKeyset = {
   id: "example",

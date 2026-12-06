@@ -14,20 +14,20 @@ import { useAppDispatch } from "#/shared/store/hooks";
 import preview from "#storybook/preview";
 
 import {
+  ExternalLinkNavigationItem,
+  NavigationRail,
+  NavigationRailLayout,
+  type NavigationRailProps,
+} from ".";
+
+import "./stories.css";
+import {
   AdminNavigationIcon,
   BarChartNavigationIcon,
   ExploreNavigationIcon,
   MySetsNavigationIcon,
   SearchNavigationIcon,
 } from "./icons";
-
-import "./stories.css";
-import {
-  ExternalLinkNavigationItem,
-  NavigationRail,
-  NavigationRailLayout,
-  type NavigationRailProps,
-} from "./index";
 
 const destinations = [
   { id: "calendar", label: "Calendar", icon: <MdSymbol>calendar_month</MdSymbol> },

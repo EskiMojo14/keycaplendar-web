@@ -12,13 +12,13 @@ import { expect, fn, waitFor } from "storybook/test";
 
 import preview from "#storybook/preview";
 
+import { Carousel } from ".";
+import type { CarouselItem } from ".";
 import coast from "./examples/coast.webp";
 import dunes from "./examples/dunes.webp";
 import forest from "./examples/forest.webp";
 import lake from "./examples/lake.webp";
 import waterfall from "./examples/waterfall.webp";
-import { Carousel } from "./index";
-import type { CarouselItem } from "./index";
 
 import "./stories.css";
 

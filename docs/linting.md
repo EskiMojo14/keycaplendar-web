@@ -59,3 +59,12 @@ JSDoc types from Vite+'s bundled Oxlint API.
   `on*` property for an event, add an optional shim to
   [`types/non-baseline.d.ts`](../types/non-baseline.d.ts) so the event type can
   be inferred.
+- Local JavaScript and TypeScript imports omit file extensions and import
+  directories instead of their `index` modules. The custom rule autofixes
+  import, re-export, and dynamic-import specifiers. The JavaScript Oxlint plugin
+  modules under `lint/` are excluded because native Node ESM requires explicit
+  file extensions and does not resolve directory imports. The workspace asks
+  VS Code to prefer non-relative aliases and minimal import endings in
+  [`.vscode/settings.json`](../.vscode/settings.json); the lint rule remains the
+  source of truth if TypeScript still emits a suffix. Here, “non-relative”
+  means configured project aliases, not filesystem-absolute paths.

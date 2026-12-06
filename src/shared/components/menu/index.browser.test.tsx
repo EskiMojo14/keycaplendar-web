@@ -20,7 +20,7 @@ import {
   MenuDivider,
   MenuGroup,
   MenuItem,
-} from "./index";
+} from ".";
 
 test("trailing icons remain decorative on command and link items", async () => {
   const refresh = vi.fn<() => void>();

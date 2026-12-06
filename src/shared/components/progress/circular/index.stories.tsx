@@ -1,6 +1,6 @@
 import preview from "#storybook/preview";
 
-import { CircularProgress } from "./index";
+import { CircularProgress } from ".";
 
 const meta = preview.meta({
   title: "Components/Progress/Circular",

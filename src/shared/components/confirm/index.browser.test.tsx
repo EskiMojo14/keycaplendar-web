@@ -1,8 +1,8 @@
 import { expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
+import { ConfirmProvider } from ".";
 import { useConfirm } from "./context";
-import { ConfirmProvider } from "./index";
 
 interface CallerProps {
   onResult: (confirmed: boolean) => void;

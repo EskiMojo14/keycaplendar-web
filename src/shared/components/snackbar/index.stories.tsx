@@ -14,7 +14,7 @@ import { makeStore } from "#/shared/store";
 import { useAppDispatch } from "#/shared/store/hooks";
 import preview from "#storybook/preview";
 
-import { SnackbarHost } from "./index";
+import { SnackbarHost } from ".";
 
 function SnackbarDemo() {
   const dispatch = useAppDispatch();

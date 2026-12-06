@@ -4,10 +4,10 @@ import { use } from "react";
 import * as v from "valibot";
 
 import { EmptyState } from "#/shared/components/empty-state";
-import { MdSymbol } from "#/shared/components/symbol/index.tsx";
-import { TabNav, TabPanels, InternalLinkTab } from "#/shared/components/tabs/index.tsx";
+import { MdSymbol } from "#/shared/components/symbol";
+import { TabNav, TabPanels, InternalLinkTab } from "#/shared/components/tabs";
 import { pageMetadata } from "#/shared/lib/metadata";
-import { wait } from "#/utils/index.ts";
+import { wait } from "#/utils";
 import { parseParams } from "#/utils/route";
 
 import { tabsSchema, type Tab } from "./-constants";

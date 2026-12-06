@@ -5,8 +5,8 @@ import { expect, fn, userEvent } from "storybook/test";
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
-import { ExternalLinkIconButton, IconButton, InternalLinkIconButton } from "./index";
-import type { IconButtonProps } from "./index";
+import { ExternalLinkIconButton, IconButton, InternalLinkIconButton } from ".";
+import type { IconButtonProps } from ".";
 
 const colors = ["filled", "tonal", "outlined", "standard"] as const;
 const sizes = ["extra-small", "small", "medium", "large", "extra-large"] as const;

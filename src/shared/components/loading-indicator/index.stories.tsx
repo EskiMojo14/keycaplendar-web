@@ -1,6 +1,6 @@
 import preview from "#storybook/preview";
 
-import { LoadingIndicator } from "./index";
+import { LoadingIndicator } from ".";
 
 const meta = preview.meta({
   title: "Components/Loading indicator",

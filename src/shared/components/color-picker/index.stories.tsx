@@ -5,8 +5,8 @@ import { Button } from "#/shared/components/buttons/button";
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
-import { ColorPicker } from "./index";
-import type { ColorPickerProps } from "./index";
+import { ColorPicker } from ".";
+import type { ColorPickerProps } from ".";
 
 function ControlledColorPicker({ value: initialValue, onValueChange, ...props }: ColorPickerProps) {
   const [value, setValue] = useState(initialValue);

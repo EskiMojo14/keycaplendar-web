@@ -1,5 +1,5 @@
-import type { Role, SortBy } from "#/routes/_signed-in/admin/users/-constants.ts";
-import type { SortDir } from "#/shared/lib/sort.ts";
+import type { Role, SortBy } from "#/routes/_signed-in/admin/users/-constants";
+import type { SortDir } from "#/shared/lib/sort";
 
 export const title = "Users";
 

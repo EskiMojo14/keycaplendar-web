@@ -9,8 +9,8 @@ import { extendedColorTokens } from "#/shared/lib/palette/extended-color";
 import { schemeLightnessTokens } from "#/shared/lib/palette/foreground-lightness";
 import { seedToMaterialPalette } from "#/shared/lib/palette/image-palette";
 
-import { cssConfig } from "../config/css.config.ts";
-import { generatePalette } from "./generate-palette.ts";
+import { cssConfig } from "../config/css.config";
+import { generatePalette } from "./generate-palette";
 
 const stylesDir = new URL("../src/shared/styles/", import.meta.url);
 const readExport = (name: string) => readFileSync(new URL(`exports/${name}`, stylesDir), "utf8");

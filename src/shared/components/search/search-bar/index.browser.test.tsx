@@ -2,7 +2,7 @@ import { useState } from "react";
 import { expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
-import { SearchBar } from "./index";
+import { SearchBar } from ".";
 
 test("the search bar participates in an external form and native reset", async () => {
   const onSubmit = vi.fn<(query: FormDataEntryValue | null) => void>();

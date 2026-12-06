@@ -14,8 +14,8 @@ import { TopAppBar } from "#/shared/components/top-app-bar";
 import { normalizeSearchText } from "#/shared/lib/search-text";
 import preview from "#storybook/preview";
 
-import { SearchSuggestions } from "./index";
-import type { SearchSuggestionsProps } from "./index";
+import { SearchSuggestions } from ".";
+import type { SearchSuggestionsProps } from ".";
 
 function SearchDemo({ suggestions, onSelect, onRemove, ...props }: SearchSuggestionsProps) {
   const [query, setQuery] = useState("");

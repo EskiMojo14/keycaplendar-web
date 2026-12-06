@@ -4,7 +4,7 @@ import { page, userEvent } from "vite-plus/test/browser";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { MdSymbol } from "#/shared/components/symbol";
 
-import { Badge, BadgedBox } from "./index";
+import { Badge, BadgedBox } from ".";
 
 test("displays the exact count through 999, then switches to 999+", async () => {
   const result = await page.render(<Badge>{999}</Badge>);

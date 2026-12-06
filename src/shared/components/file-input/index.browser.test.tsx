@@ -4,7 +4,7 @@ import type { ChangeEventHandler } from "react";
 import { expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
-import { FileInput } from "./index";
+import { FileInput } from ".";
 
 test("the native picker supports required form submission and reset", async () => {
   const submitted = vi.fn<(data: FormData) => void>();

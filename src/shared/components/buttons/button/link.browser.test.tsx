@@ -16,7 +16,7 @@ import {
 } from "#/shared/components/buttons/icon-button";
 import { MdSymbol } from "#/shared/components/symbol";
 
-import { ExternalLinkButton, InternalLinkButton } from "./index";
+import { ExternalLinkButton, InternalLinkButton } from ".";
 
 let container: HTMLDivElement;
 

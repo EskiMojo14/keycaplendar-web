@@ -7,7 +7,7 @@ import { Button } from "#/shared/components/buttons/button";
 import { SoundContext, DensityContext } from "#/shared/components/prefs/context";
 import { MdSymbol } from "#/shared/components/symbol";
 
-import { ColorPicker } from "./index";
+import { ColorPicker } from ".";
 
 type FormEntries = Array<[string, FormDataEntryValue]>;
 

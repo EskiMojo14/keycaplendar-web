@@ -2,7 +2,7 @@ import { expect, fn } from "storybook/test";
 
 import preview from "#storybook/preview";
 
-import { RangeSlider } from "./index";
+import { RangeSlider } from ".";
 
 const meta = preview.meta({
   title: "Components/Sliders/Range Slider",

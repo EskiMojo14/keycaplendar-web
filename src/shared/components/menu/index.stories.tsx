@@ -12,8 +12,8 @@ import {
   MenuDivider,
   MenuGroup,
   MenuItem,
-} from "./index";
-import type { MenuTriggerProps } from "./index";
+} from ".";
+import type { MenuTriggerProps } from ".";
 
 const actions = (
   <>

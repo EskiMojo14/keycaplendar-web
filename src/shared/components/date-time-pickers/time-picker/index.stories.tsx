@@ -4,8 +4,8 @@ import { expect, fn, waitFor } from "storybook/test";
 import { Button } from "#/shared/components/buttons/button";
 import preview from "#storybook/preview";
 
-import { TimePicker } from "./index";
-import type { TimePickerProps } from "./index";
+import { TimePicker } from ".";
+import type { TimePickerProps } from ".";
 
 function ControlledTimePicker(props: TimePickerProps) {
   const [open, setOpen] = useState(props.open);

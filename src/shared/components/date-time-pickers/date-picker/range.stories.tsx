@@ -5,8 +5,8 @@ import { Button } from "#/shared/components/buttons/button";
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
-import { DateRangePicker } from "./index";
-import type { DateRangePickerProps } from "./index";
+import { DateRangePicker } from ".";
+import type { DateRangePickerProps } from ".";
 
 function ControlledRangePicker(props: DateRangePickerProps) {
   const [open, setOpen] = useState(props.open);

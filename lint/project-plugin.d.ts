@@ -5,6 +5,7 @@ type ProjectRules = {
   "no-direct-runtime-env": Rule;
   "no-hardcoded-ui-copy": Rule;
   "prefer-rad-event-listeners": Rule;
+  "prefer-directory-imports": Rule;
 };
 
 declare const project: Omit<Plugin, "rules"> & { rules: ProjectRules };

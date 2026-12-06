@@ -4,7 +4,7 @@ import { MenuItem } from "#/shared/components/menu";
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
-import { SplitButton } from "./index";
+import { SplitButton } from ".";
 
 const meta = preview.meta({
   id: "components-split-button",

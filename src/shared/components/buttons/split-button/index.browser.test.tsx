@@ -4,8 +4,8 @@ import { page, userEvent } from "vite-plus/test/browser";
 
 import { MenuItem } from "#/shared/components/menu";
 
-import { SplitButton } from "./index";
-import type { SplitButtonProps } from "./index";
+import { SplitButton } from ".";
+import type { SplitButtonProps } from ".";
 
 test("the leading action and dropdown remain independent and keyboard accessible", async () => {
   const send = vi.fn<() => void>();

@@ -17,7 +17,7 @@ import {
   ListItemAction,
   ListItemLabel,
   SelectableListItem,
-} from "./index";
+} from ".";
 
 const meta = preview.meta({
   title: "Components/List",

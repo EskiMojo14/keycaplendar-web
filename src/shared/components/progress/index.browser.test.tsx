@@ -1,7 +1,7 @@
 import { expect, test } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 
-import { CircularProgress, LinearProgress } from "./index";
+import { CircularProgress, LinearProgress } from ".";
 
 test("circular progress switches between unknown and measured completion with a stable name", async () => {
   const result = await page.render(<CircularProgress label="Uploading calendar" />);

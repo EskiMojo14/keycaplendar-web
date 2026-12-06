@@ -21,8 +21,8 @@ import {
   TabPanel,
   TabPanels,
   Tabs,
-} from "./index";
-import type { TabsProps } from "./index";
+} from ".";
+import type { TabsProps } from ".";
 
 type DemoProps = Pick<TabsProps, "onValueChange"> & {
   disabled?: boolean;

@@ -5,8 +5,8 @@ import { Button } from "#/shared/components/buttons/button";
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
-import { ImpreciseDatePicker } from "./index";
-import type { ImpreciseDatePickerProps } from "./index";
+import { ImpreciseDatePicker } from ".";
+import type { ImpreciseDatePickerProps } from ".";
 
 function ControlledPicker(props: ImpreciseDatePickerProps) {
   const [value, setValue] = useState(props.value);

@@ -7,7 +7,7 @@ import { Button } from "#/shared/components/buttons/button";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { MdSymbol } from "#/shared/components/symbol";
 
-import { AutocompleteField, TextField } from "./index";
+import { AutocompleteField, TextField } from ".";
 
 test("a visible label focuses the native input and descriptions retain caller context", async () => {
   const inputRef = createRef<HTMLInputElement>();

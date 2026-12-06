@@ -7,7 +7,7 @@ import { Button } from "#/shared/components/buttons/button";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { MdSymbol } from "#/shared/components/symbol";
 
-import { withTooltip } from "./index";
+import { withTooltip } from ".";
 
 let container: HTMLDivElement;
 

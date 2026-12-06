@@ -14,7 +14,7 @@ import {
   ModalDatePicker,
   ResponsiveDatePicker,
   type DateRangeValue,
-} from "./index";
+} from ".";
 import type { IsoDate } from "./lib";
 import { formatFullDate, formatMonthYear, toIsoDate } from "./lib";
 

@@ -5,8 +5,8 @@ import { Button } from "#/shared/components/buttons/button";
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
-import { PrecisionDatePicker } from "./index";
-import type { PrecisionDatePickerProps } from "./index";
+import { PrecisionDatePicker } from ".";
+import type { PrecisionDatePickerProps } from ".";
 
 function NativeFormDemo(props: PrecisionDatePickerProps) {
   const [submitted, setSubmitted] = useState("");

@@ -5,7 +5,7 @@ import { IconButton } from "#/shared/components/buttons/icon-button";
 import { MdSymbol } from "#/shared/components/symbol";
 import { Tab, TabList, TabPanel, Tabs } from "#/shared/components/tabs";
 
-import { TopAppBar } from "./index";
+import { TopAppBar } from ".";
 
 test("the title and optional controls retain native heading and keyboard behavior", async () => {
   const goBack = vi.fn<() => void>();

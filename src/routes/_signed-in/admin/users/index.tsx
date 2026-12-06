@@ -4,19 +4,19 @@ import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import * as v from "valibot";
 
-import { UserList } from "#/routes/_signed-in/admin/users/-components/list/index.tsx";
+import { UserList } from "#/routes/_signed-in/admin/users/-components/list";
 import {
   adminDesignerOptions,
   adminUsersOptions,
   normalizeUserListFilters,
 } from "#/routes/_signed-in/admin/users/-components/list/queries";
-import { SearchBar } from "#/shared/components/search/search-bar/index.tsx";
+import { SearchBar } from "#/shared/components/search/search-bar";
 import { pageMetadata } from "#/shared/lib/metadata";
-import { sortParamsEntries } from "#/shared/lib/sort.ts";
+import { sortParamsEntries } from "#/shared/lib/sort";
 import { ensureSetSchema } from "#/shared/lib/valibot";
 
-import { UsersFilter } from "./-components/filter/index.tsx";
-import { UsersSort } from "./-components/sort/index.tsx";
+import { UsersFilter } from "./-components/filter";
+import { UsersSort } from "./-components/sort";
 import { roleSchema, sortBySchema, sortOrderDefaults } from "./-constants";
 import * as copy from "./-copy";
 

@@ -4,7 +4,7 @@ import { IconButton } from "#/shared/components/buttons/icon-button";
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
-import { SearchBar } from "./index";
+import { SearchBar } from ".";
 
 const meta = preview.meta({
   title: "Components/Search/Search bar",

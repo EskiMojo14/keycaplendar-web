@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import * as v from "valibot";
 
-import { MdSymbol } from "#/shared/components/symbol/index.tsx";
-import { InternalLinkTab, TabNav } from "#/shared/components/tabs/index.tsx";
+import { MdSymbol } from "#/shared/components/symbol";
+import { InternalLinkTab, TabNav } from "#/shared/components/tabs";
 import { pageMetadata } from "#/shared/lib/metadata";
 import { parseParams } from "#/utils/route";
 

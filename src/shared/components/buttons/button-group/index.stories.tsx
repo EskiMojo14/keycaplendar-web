@@ -5,8 +5,8 @@ import { IconButton } from "#/shared/components/buttons/icon-button";
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
-import { ButtonGroup } from "./index";
-import type { ButtonGroupProps } from "./index";
+import { ButtonGroup } from ".";
+import type { ButtonGroupProps } from ".";
 
 const sizes = ["extra-small", "small", "medium", "large", "extra-large"] as const;
 const views = ["Day", "Week", "Month"];

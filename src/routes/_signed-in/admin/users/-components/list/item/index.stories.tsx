@@ -6,8 +6,8 @@ import { List } from "#/shared/components/list";
 import type { AutocompleteFieldOption } from "#/shared/components/text-field/autocomplete-field";
 import preview from "#storybook/preview";
 
-import { AdminUserItem } from "./index";
-import type { AdminUser, AdminUserDraft } from "./index";
+import { AdminUserItem } from ".";
+import type { AdminUser, AdminUserDraft } from ".";
 
 import "./index.css";
 

@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
-import { Dialog, DialogContent, type DialogProps } from "./index";
+import { Dialog, DialogContent, type DialogProps } from ".";
 
 test("waits for exit animations before closing when top-layer exit is unsupported", async () => {
   using supports = vi.spyOn(CSS, "supports").mockReturnValue(false);

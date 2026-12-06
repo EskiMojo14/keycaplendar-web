@@ -6,7 +6,7 @@ import BEMHelper from "react-bem-helper";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { MenuSheet } from "#/shared/components/menu";
 import type { MenuSheetTriggerProps } from "#/shared/components/menu";
-import { MdSymbol } from "#/shared/components/symbol/index.tsx";
+import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field";
 import { extendedColorSeed } from "#/shared/constants/colors";
 import { useLocalSlice } from "#/shared/hooks/use-local-slice";

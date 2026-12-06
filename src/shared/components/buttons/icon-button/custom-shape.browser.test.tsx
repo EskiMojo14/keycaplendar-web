@@ -5,7 +5,7 @@ import { page, userEvent } from "vite-plus/test/browser";
 
 import { MdSymbol } from "#/shared/components/symbol";
 
-import { ExternalLinkIconButton, IconButton } from "./index";
+import { ExternalLinkIconButton, IconButton } from ".";
 
 const flower = materialShape("Flower");
 const sunny = materialShape("Sunny");

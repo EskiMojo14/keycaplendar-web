@@ -14,9 +14,9 @@ import svgr from "vite-plugin-svgr";
 import { defineConfig, lazyPlugins } from "vite-plus";
 import { playwright } from "vite-plus/test/browser-playwright";
 
-import { cssConfig } from "./config/css.config.ts";
-import serverFnRegistry from "./vite/server-fn-registry.ts";
-import materialSymbols from "./vite/symbols.ts";
+import { cssConfig } from "./config/css.config";
+import serverFnRegistry from "./vite/server-fn-registry";
+import materialSymbols from "./vite/symbols";
 
 const dirname =
   typeof __dirname !== "undefined" ? __dirname : path.dirname(fileURLToPath(import.meta.url));
@@ -62,6 +62,7 @@ const config = defineConfig({
       "project/no-browser-style-assertions": "error",
       "project/no-direct-runtime-env": "error",
       "project/no-hardcoded-ui-copy": "warn",
+      "project/prefer-directory-imports": "error",
       "project/prefer-rad-event-listeners": "error",
       "jsx-a11y/label-has-associated-control": [
         "warn",
@@ -166,6 +167,10 @@ const config = defineConfig({
             },
           ],
         },
+      },
+      {
+        files: ["lint/**/*.js"],
+        rules: { "project/prefer-directory-imports": "off" },
       },
     ],
   },

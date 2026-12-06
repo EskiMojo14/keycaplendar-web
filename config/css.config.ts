@@ -9,8 +9,8 @@ import postcssExtendRule from "postcss-extend-rule";
 import postcssNested from "postcss-nested";
 import type { CSSOptions } from "vite-plus";
 
-import { postcssAlphaToRgb } from "./postcss/postcss-alpha-to-rgb.ts";
-import { postcssForegroundLightness } from "./postcss/postcss-foreground-lightness.ts";
+import { postcssAlphaToRgb } from "./postcss/postcss-alpha-to-rgb";
+import { postcssForegroundLightness } from "./postcss/postcss-foreground-lightness";
 
 export const cssConfig = {
   postcss: {

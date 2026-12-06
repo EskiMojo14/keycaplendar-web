@@ -3,8 +3,8 @@ import { expect, fn } from "storybook/test";
 
 import preview from "#storybook/preview";
 
-import { TimeField } from "./index";
-import type { TimeFieldProps } from "./index";
+import { TimeField } from ".";
+import type { TimeFieldProps } from ".";
 
 function ControlledTimeField(props: TimeFieldProps) {
   const [value, setValue] = useState(props.value);

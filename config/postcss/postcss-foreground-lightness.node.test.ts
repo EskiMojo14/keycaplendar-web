@@ -3,7 +3,7 @@ import { expect, test } from "vite-plus/test";
 
 import { code } from "#/utils";
 
-import { postcssForegroundLightness } from "./postcss-foreground-lightness.ts";
+import { postcssForegroundLightness } from "./postcss-foreground-lightness";
 
 const normalize = (css: string) => css.replaceAll(/\s+/g, " ").trim();
 

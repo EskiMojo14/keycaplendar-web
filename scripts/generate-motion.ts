@@ -9,7 +9,7 @@ import * as fs from "fs/promises";
  * analytically (mass 1, starting at rest), its duration is the time it takes to stay
  * within `settleThreshold` of the target, and the curve is sampled and simplified.
  */
-import { assert } from "#/utils/index.ts";
+import { assert } from "#/utils";
 
 type Spring = { damping: number; stiffness: number };
 

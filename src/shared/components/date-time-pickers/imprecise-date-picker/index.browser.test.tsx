@@ -2,8 +2,8 @@ import { useState } from "react";
 import { expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
-import { ImpreciseDatePicker } from "./index";
-import type { ImpreciseDatePickerProps } from "./index";
+import { ImpreciseDatePicker } from ".";
+import type { ImpreciseDatePickerProps } from ".";
 
 function PickerHarness(props: ImpreciseDatePickerProps) {
   const [value, setValue] = useState(props.value);

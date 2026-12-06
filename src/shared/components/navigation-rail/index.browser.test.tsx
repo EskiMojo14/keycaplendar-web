@@ -19,7 +19,7 @@ import {
   InternalLinkNavigationItem,
   NavigationRail,
   NavigationRailLayout,
-} from "./index";
+} from ".";
 
 beforeEach(async () => {
   await page.viewport(1024, 768);

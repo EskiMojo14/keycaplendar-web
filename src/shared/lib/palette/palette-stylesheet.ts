@@ -1,7 +1,7 @@
 import {
   type MaterialPaletteStyles,
   seedToMaterialPalettes,
-} from "#/shared/lib/palette/image-palette.ts";
+} from "#/shared/lib/palette/image-palette";
 
 import { contrastStylesheet } from "./contrast-stylesheet";
 

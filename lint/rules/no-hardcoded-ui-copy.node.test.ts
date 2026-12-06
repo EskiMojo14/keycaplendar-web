@@ -1,5 +1,5 @@
-import project from "#lint/project-plugin.js";
-import { ruleTester } from "#lint/rule-tester.ts";
+import project from "#lint/project-plugin";
+import { ruleTester } from "#lint/rule-tester";
 
 ruleTester.run("no-hardcoded-ui-copy", project.rules["no-hardcoded-ui-copy"], {
   valid: [

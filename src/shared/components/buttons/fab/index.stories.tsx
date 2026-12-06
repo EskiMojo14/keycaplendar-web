@@ -3,7 +3,7 @@ import { materialShape } from "@kyralabs/m3e-shapes";
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
-import { Fab } from "./index";
+import { Fab } from ".";
 
 const colors = [
   "primary-container",

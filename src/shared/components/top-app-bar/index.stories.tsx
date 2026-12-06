@@ -7,7 +7,7 @@ import { MdSymbol } from "#/shared/components/symbol";
 import { Tab, TabList, TabPanel, Tabs } from "#/shared/components/tabs";
 import preview from "#storybook/preview";
 
-import { TopAppBar } from "./index";
+import { TopAppBar } from ".";
 
 import "./stories.css";
 

@@ -1,7 +1,7 @@
 import { expect, test } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 
-import { WillEmphasize } from "./index";
+import { WillEmphasize } from ".";
 
 test("measuring text does not duplicate string or number labels in accessible names", async () => {
   await page.render(

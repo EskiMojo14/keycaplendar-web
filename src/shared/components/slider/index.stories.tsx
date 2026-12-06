@@ -3,7 +3,7 @@ import { expect, fn, waitFor } from "storybook/test";
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
-import { Slider } from "./index";
+import { Slider } from ".";
 
 const meta = preview.meta({
   title: "Components/Sliders/Slider",

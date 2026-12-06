@@ -59,7 +59,7 @@ import {
   HapticsProvider,
 } from "#/shared/components/prefs/provider";
 import { SnackbarHost } from "#/shared/components/snackbar";
-import { symbolsUrl, MdSymbol } from "#/shared/components/symbol/index.tsx";
+import { symbolsUrl, MdSymbol } from "#/shared/components/symbol";
 import { TopAppBar } from "#/shared/components/top-app-bar";
 import {
   themePreference,

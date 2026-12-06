@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, expectTypeOf, it, vi } from "vite-plus/test";
 
-import { assert, code, promiseAllKeyed, uniqBy, unsafeKeys, wait } from "./index";
+import { assert, code, promiseAllKeyed, uniqBy, unsafeKeys, wait } from ".";
 
 describe("assert", () => {
   it("narrows type guards and throws with the expected message", () => {

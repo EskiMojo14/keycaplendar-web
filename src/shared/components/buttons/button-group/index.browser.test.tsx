@@ -6,7 +6,7 @@ import { Button, ExternalLinkButton } from "#/shared/components/buttons/button";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { MdSymbol } from "#/shared/components/symbol";
 
-import { ButtonGroup } from "./index";
+import { ButtonGroup } from ".";
 
 let container: HTMLDivElement;
 

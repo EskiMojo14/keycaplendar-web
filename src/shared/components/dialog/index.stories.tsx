@@ -5,8 +5,8 @@ import { Button } from "#/shared/components/buttons/button";
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
-import { Dialog, DialogContent } from "./index";
-import type { DialogProps } from "./index";
+import { Dialog, DialogContent } from ".";
+import type { DialogProps } from ".";
 
 type DialogDemoProps = Pick<DialogProps, "closedby" | "variant"> & {
   fullBleed?: boolean;

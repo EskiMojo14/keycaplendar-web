@@ -1,4 +1,4 @@
-import type { Tab } from "#/routes/_signed-in/my-sets/-constants.ts";
+import type { Tab } from "#/routes/_signed-in/my-sets/-constants";
 
 export const title = "My Sets";
 export const sortLabel = "Sort";

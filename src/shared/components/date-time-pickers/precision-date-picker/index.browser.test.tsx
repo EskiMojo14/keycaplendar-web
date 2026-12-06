@@ -2,8 +2,8 @@ import { expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 import { WebHaptics } from "web-haptics";
 
-import { PrecisionDatePicker } from "./index";
-import type { DatePrecision, PrecisionDatePickerProps } from "./index";
+import { PrecisionDatePicker } from ".";
+import type { DatePrecision, PrecisionDatePickerProps } from ".";
 
 interface PickerFormProps extends PrecisionDatePickerProps {
   onSubmit: (data: FormData) => void;

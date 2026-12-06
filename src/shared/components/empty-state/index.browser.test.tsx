@@ -5,7 +5,7 @@ import { page, userEvent } from "vite-plus/test/browser";
 import { Button } from "#/shared/components/buttons/button";
 import { MdSymbol } from "#/shared/components/symbol";
 
-import { EmptyState } from "./index";
+import { EmptyState } from ".";
 
 test("an empty state needs only a heading and a decorative icon", async () => {
   await page.render(

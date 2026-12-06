@@ -10,7 +10,7 @@ import type {
 } from "#/shared/components/buttons/icon-button";
 import { MdSymbol } from "#/shared/components/symbol";
 
-import { Fab, type FabProps } from "./index";
+import { Fab, type FabProps } from ".";
 
 test("icon controls require an explicit name or a plain tooltip used as their label", () => {
   type TooltipNamedControl = { icon: null; tooltip: string; tooltipAsLabel: true };

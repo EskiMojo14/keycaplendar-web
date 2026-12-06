@@ -4,7 +4,7 @@ import { WebHaptics } from "web-haptics";
 
 import { HapticsContext } from "#/shared/components/prefs/context";
 
-import { RangeSlider, Slider } from "./index";
+import { RangeSlider, Slider } from ".";
 
 type FormEntries = Array<[string, FormDataEntryValue]>;
 

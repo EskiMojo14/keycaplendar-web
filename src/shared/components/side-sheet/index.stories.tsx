@@ -4,7 +4,7 @@ import { expect, waitFor } from "storybook/test";
 import { Button } from "#/shared/components/buttons/button";
 import preview from "#storybook/preview";
 
-import { SideSheet } from "./index";
+import { SideSheet } from ".";
 
 import "./stories.css";
 

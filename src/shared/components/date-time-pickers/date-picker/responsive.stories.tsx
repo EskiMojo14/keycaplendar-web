@@ -4,8 +4,8 @@ import { expect, fn, waitFor } from "storybook/test";
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
-import { ResponsiveDatePicker } from "./index";
-import type { ResponsiveDatePickerProps } from "./index";
+import { ResponsiveDatePicker } from ".";
+import type { ResponsiveDatePickerProps } from ".";
 
 function ControlledResponsiveDatePicker(props: ResponsiveDatePickerProps) {
   const [value, setValue] = useState(props.value);

@@ -13,9 +13,9 @@ import { page } from "vite-plus/test/browser";
 import { SnackbarHost } from "#/shared/components/snackbar";
 import { showSnackbar } from "#/shared/lib/snackbar";
 
+import { makeStore } from ".";
 import { hydrated } from "./actions";
 import { useAppSelector, useAppStore } from "./hooks";
-import { makeStore } from "./index";
 import { setupReduxIntegration, type DehydratedReduxOpts } from "./router";
 
 interface StoreStatusProps {

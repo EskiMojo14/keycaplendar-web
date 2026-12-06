@@ -10,7 +10,7 @@ import {
   lightnessProperty,
   schemeLightnessValue,
   schemeLightnessProperties,
-} from "#/shared/lib/palette/foreground-lightness.ts";
+} from "#/shared/lib/palette/foreground-lightness";
 
 type ValueNode = valueParser.Node;
 type FunctionNode = valueParser.FunctionNode;

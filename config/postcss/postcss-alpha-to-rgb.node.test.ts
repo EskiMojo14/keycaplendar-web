@@ -3,7 +3,7 @@ import { expect, test } from "vite-plus/test";
 
 import { code } from "#/utils";
 
-import { postcssAlphaToRgb } from "./postcss-alpha-to-rgb.ts";
+import { postcssAlphaToRgb } from "./postcss-alpha-to-rgb";
 
 const normalize = (css: string) => css.replaceAll(/\s+/g, " ").trim();
 

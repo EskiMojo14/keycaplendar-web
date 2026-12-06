@@ -10,8 +10,8 @@ import * as v from "valibot";
 
 import type { AppStore } from "#/shared/store";
 
-import type { SnackbarOptions } from "./index";
-import { showSnackbar, validateSnackbarOptions } from "./index";
+import type { SnackbarOptions } from ".";
+import { showSnackbar, validateSnackbarOptions } from ".";
 
 const cookieName = "snackbar-flash";
 const maxCookieValueLength = 3800;

@@ -5,8 +5,8 @@ import { Button } from "#/shared/components/buttons/button";
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
+import { ConfirmProvider } from ".";
 import { useConfirm } from "./context";
-import { ConfirmProvider } from "./index";
 
 interface ConfirmDemoProps {
   onResult: (confirmed: boolean) => void;

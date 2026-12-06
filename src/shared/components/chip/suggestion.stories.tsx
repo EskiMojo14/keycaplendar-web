@@ -1,7 +1,7 @@
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
-import { ExternalLinkSuggestionChip, InternalLinkSuggestionChip, SuggestionChip } from "./index";
+import { ExternalLinkSuggestionChip, InternalLinkSuggestionChip, SuggestionChip } from ".";
 
 import "./stories.css";
 

@@ -1,7 +1,7 @@
 import { expect, test } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 
-import { MarkdownPreview } from "./index";
+import { MarkdownPreview } from ".";
 
 test("renders GFM without enabling embedded HTML or unsafe links", async () => {
   await page.render(

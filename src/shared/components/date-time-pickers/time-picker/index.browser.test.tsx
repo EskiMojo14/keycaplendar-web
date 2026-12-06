@@ -4,7 +4,7 @@ import { WebHaptics } from "web-haptics";
 
 import { HapticsContext } from "#/shared/components/prefs/context";
 
-import { TimeField, TimePicker } from "./index";
+import { TimeField, TimePicker } from ".";
 
 type FormEntries = Array<[string, FormDataEntryValue]>;
 

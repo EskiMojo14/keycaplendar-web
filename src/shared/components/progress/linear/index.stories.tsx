@@ -3,7 +3,7 @@ import { useState } from "react";
 import { CircularProgress } from "#/shared/components/progress/circular";
 import preview from "#storybook/preview";
 
-import { LinearProgress } from "./index";
+import { LinearProgress } from ".";
 
 const meta = preview.meta({
   title: "Components/Progress/Linear",

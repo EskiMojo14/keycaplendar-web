@@ -12,8 +12,8 @@ import { page, userEvent } from "vite-plus/test/browser";
 
 import type { Tab as StatisticsTab } from "#/routes/statistics/-constants";
 
-import { Carousel } from "./index";
-import type { CarouselItem } from "./index";
+import { Carousel } from ".";
+import type { CarouselItem } from ".";
 
 const items: Array<CarouselItem> = [
   { id: "lake", label: "Lake", content: "Lake", onClick: () => {} },

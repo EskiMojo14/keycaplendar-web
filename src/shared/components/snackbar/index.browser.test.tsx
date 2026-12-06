@@ -15,7 +15,7 @@ import {
 } from "#/shared/lib/snackbar";
 import { makeStore } from "#/shared/store";
 
-import { SnackbarHost } from "./index";
+import { SnackbarHost } from ".";
 
 function setupTimers() {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });

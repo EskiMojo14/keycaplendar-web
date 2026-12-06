@@ -1,7 +1,7 @@
 import { expect, test } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
-import { LoadingIndicator } from "./index";
+import { LoadingIndicator } from ".";
 
 test("loading exposes a named indeterminate progressbar in both configurations", async () => {
   const result = await page.render(<LoadingIndicator label="Loading events" />);

@@ -5,6 +5,7 @@ import { definePlugin } from "vite-plus/lint/plugins";
 import noBrowserStyleAssertions from "./rules/no-browser-style-assertions.js";
 import noDirectRuntimeEnv from "./rules/no-direct-runtime-env.js";
 import noHardcodedUiCopy from "./rules/no-hardcoded-ui-copy.js";
+import preferDirectoryImports from "./rules/prefer-directory-imports.js";
 import preferRadEventListeners from "./rules/prefer-rad-event-listeners.js";
 
 export default definePlugin({
@@ -13,6 +14,7 @@ export default definePlugin({
     "no-browser-style-assertions": noBrowserStyleAssertions,
     "no-direct-runtime-env": noDirectRuntimeEnv,
     "no-hardcoded-ui-copy": noHardcodedUiCopy,
+    "prefer-directory-imports": preferDirectoryImports,
     "prefer-rad-event-listeners": preferRadEventListeners,
   },
 });

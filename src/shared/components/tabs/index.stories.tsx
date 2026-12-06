@@ -19,8 +19,8 @@ import {
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
-import { InternalLinkTab, Tab, TabList, TabNav, TabPanel, TabPanels, Tabs } from "./index";
-import type { TabListProps, TabsProps } from "./index";
+import { InternalLinkTab, Tab, TabList, TabNav, TabPanel, TabPanels, Tabs } from ".";
+import type { TabListProps, TabsProps } from ".";
 import { setupTabNavigationTransitions } from "./transitions";
 
 import "./stories.css";

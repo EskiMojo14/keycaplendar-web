@@ -3,7 +3,7 @@ import { expect, test } from "vite-plus/test";
 
 import { code } from "#/utils";
 
-import { cssConfig } from "./css.config.ts";
+import { cssConfig } from "./css.config";
 
 test("processes variables, nesting, calculations, custom media and alpha colors", async () => {
   const result = await postcss(cssConfig.postcss.plugins).process(

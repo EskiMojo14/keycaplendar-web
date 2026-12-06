@@ -5,7 +5,7 @@ import { List, ListItem } from "#/shared/components/list";
 import { unsafeKeys } from "#/utils";
 import preview from "#storybook/preview";
 
-import { Avatar } from "./index";
+import { Avatar } from ".";
 
 const meta = preview.meta({
   title: "Components/Avatar",

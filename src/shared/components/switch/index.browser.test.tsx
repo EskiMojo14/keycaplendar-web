@@ -5,7 +5,7 @@ import { WebHaptics } from "web-haptics";
 
 import { MdSymbol } from "#/shared/components/symbol";
 
-import { Switch } from "./index";
+import { Switch } from ".";
 
 test("switches validate, submit and reset through their native checkbox in an external form", async () => {
   const submitted = vi.fn<(data: FormData) => void>();

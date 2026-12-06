@@ -3,7 +3,7 @@ import { expect, expectTypeOf, test, vi } from "vite-plus/test";
 
 import { showSnackbar } from "#/shared/lib/snackbar";
 
-import { makeStore } from "./index";
+import { makeStore } from ".";
 import { setupReduxIntegration } from "./router";
 
 test("server dehydration preserves router data and adds Redux data", async () => {

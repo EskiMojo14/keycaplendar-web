@@ -1,5 +1,5 @@
-import project from "#lint/project-plugin.js";
-import { ruleTester } from "#lint/rule-tester.ts";
+import project from "#lint/project-plugin";
+import { ruleTester } from "#lint/rule-tester";
 
 ruleTester.run("prefer-rad-event-listeners", project.rules["prefer-rad-event-listeners"], {
   valid: [

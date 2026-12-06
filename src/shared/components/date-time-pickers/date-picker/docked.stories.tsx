@@ -4,8 +4,8 @@ import { expect, fn, waitFor } from "storybook/test";
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
-import { DockedDatePicker } from "./index";
-import type { DockedDatePickerProps } from "./index";
+import { DockedDatePicker } from ".";
+import type { DockedDatePickerProps } from ".";
 
 function ControlledDockedDatePicker(props: DockedDatePickerProps) {
   const [value, setValue] = useState(props.value);

@@ -22,7 +22,7 @@ import {
   ListItemAction,
   ListItemLabel,
   SelectableListItem,
-} from "./index";
+} from ".";
 
 test("expandable items reveal independently actionable nested rows", async () => {
   const open = vi.fn<() => void>();

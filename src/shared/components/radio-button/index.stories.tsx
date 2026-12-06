@@ -2,7 +2,7 @@ import { expect } from "storybook/test";
 
 import preview from "#storybook/preview";
 
-import { RadioButton } from "./index";
+import { RadioButton } from ".";
 
 const meta = preview.meta({
   title: "Components/Radio button",

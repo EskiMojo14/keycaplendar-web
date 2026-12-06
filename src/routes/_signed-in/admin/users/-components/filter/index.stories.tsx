@@ -4,7 +4,7 @@ import { expect, fn } from "storybook/test";
 import type { Role } from "#/routes/_signed-in/admin/users/-constants";
 import preview from "#storybook/preview";
 
-import { RoleFilterChips } from "./index";
+import { RoleFilterChips } from ".";
 
 import "./index.css";
 

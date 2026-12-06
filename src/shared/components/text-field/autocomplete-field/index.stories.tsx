@@ -9,8 +9,8 @@ import { MdSymbol } from "#/shared/components/symbol";
 import { useLocalSlice } from "#/shared/hooks/use-local-slice";
 import preview from "#storybook/preview";
 
-import { AutocompleteField } from "./index";
-import type { AutocompleteFieldOption } from "./index";
+import { AutocompleteField } from ".";
+import type { AutocompleteFieldOption } from ".";
 
 const options = [
   { value: "cherry", label: "Cherry" },

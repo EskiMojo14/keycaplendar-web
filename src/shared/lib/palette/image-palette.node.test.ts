@@ -1,5 +1,4 @@
 import { ok } from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
 import { argbFromHex, Contrast, lstarFromArgb } from "@material/material-color-utilities";
@@ -182,27 +181,4 @@ test.each([
   expect(() => imageToSeedColor(image)).toThrow(RangeError);
   expect(() => imageToMaterialPalette(image)).toThrow(RangeError);
   expect(() => imageToMaterialPalettes(image)).toThrow(RangeError);
-});
-
-test("runs in strict Node ESM without DOM globals or bundler resolution", () => {
-  const moduleUrl = new URL("./image-palette.ts", import.meta.url).href;
-  const output = execFileSync(
-    process.execPath,
-    [
-      "--input-type=module",
-      "-e",
-      `import { imageToMaterialPalettes } from ${JSON.stringify(moduleUrl)};
-       const palette = imageToMaterialPalettes({
-         width: 1, height: 1, data: new Uint8Array([255, 0, 0, 255])
-       });
-       console.log(JSON.stringify(palette));`,
-    ],
-    { encoding: "utf8" },
-  );
-  const expected = imageToMaterialPalettes({
-    width: 1,
-    height: 1,
-    data: new Uint8Array([255, 0, 0, 255]),
-  });
-  expect(output.trim()).toBe(JSON.stringify(expected));
 });

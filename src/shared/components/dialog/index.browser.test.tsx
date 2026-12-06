@@ -4,7 +4,7 @@ import { page, userEvent } from "vite-plus/test/browser";
 
 import { Button } from "#/shared/components/buttons/button";
 
-import { Dialog, DialogContent, type DialogProps } from "./index";
+import { Dialog, DialogContent, type DialogProps } from ".";
 
 function DialogHarness() {
   const [open, setOpen] = useState(false);

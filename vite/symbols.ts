@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 import { runnerImport, type Plugin } from "vite-plus";
 
-import { symbolsUrl } from "../src/shared/components/symbol/index.tsx";
+import { symbolsUrl } from "../src/shared/components/symbol";
 
 const jsxCallNamePattern = /^(?:_?jsx(?:s|DEV)?\d*|createElement)$/;
 

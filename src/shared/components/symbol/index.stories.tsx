@@ -1,6 +1,6 @@
 import preview from "#storybook/preview";
 
-import { MdSymbol } from "./index";
+import { MdSymbol } from ".";
 
 const meta = preview.meta({
   parameters: { layout: "centered" },

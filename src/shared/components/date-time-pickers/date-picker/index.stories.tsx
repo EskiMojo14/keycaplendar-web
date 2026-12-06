@@ -5,8 +5,8 @@ import { Button } from "#/shared/components/buttons/button";
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
-import { ModalDatePicker } from "./index";
-import type { ModalDatePickerProps } from "./index";
+import { ModalDatePicker } from ".";
+import type { ModalDatePickerProps } from ".";
 
 function ControlledModalDatePicker(props: ModalDatePickerProps) {
   const [open, setOpen] = useState(props.open);

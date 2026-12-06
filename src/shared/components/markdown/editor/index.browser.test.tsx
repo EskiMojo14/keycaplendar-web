@@ -2,8 +2,8 @@ import { createRef, useState } from "react";
 import { expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
-import { MarkdownEditor } from "./index";
-import type { MarkdownEditorProps } from "./index";
+import { MarkdownEditor } from ".";
+import type { MarkdownEditorProps } from ".";
 
 function ControlledEditor(props: Partial<MarkdownEditorProps>) {
   const [value, setValue] = useState(props.value ?? "");

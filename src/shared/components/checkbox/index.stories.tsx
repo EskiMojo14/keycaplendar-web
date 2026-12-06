@@ -3,7 +3,7 @@ import { expect } from "storybook/test";
 
 import preview from "#storybook/preview";
 
-import { Checkbox } from "./index";
+import { Checkbox } from ".";
 
 const meta = preview.meta({
   title: "Components/Checkbox",

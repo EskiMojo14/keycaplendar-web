@@ -4,8 +4,8 @@ import { expect, fn, waitFor } from "storybook/test";
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
-import { SortModal } from "./index";
-import type { SortModalProps, SortOption } from "./index";
+import { SortModal } from ".";
+import type { SortModalProps, SortOption } from ".";
 
 type SortField = "name" | "created";
 

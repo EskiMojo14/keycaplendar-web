@@ -4,8 +4,8 @@ import { Avatar } from "#/shared/components/avatar";
 import { Button } from "#/shared/components/buttons/button";
 import preview from "#storybook/preview";
 
-import { ExternalLinkInputChip, InputChip, InternalLinkInputChip } from "./index";
-import type { InputChipProps } from "./index";
+import { ExternalLinkInputChip, InputChip, InternalLinkInputChip } from ".";
+import type { InputChipProps } from ".";
 
 import "./stories.css";
 

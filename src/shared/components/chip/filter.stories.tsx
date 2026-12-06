@@ -6,8 +6,8 @@ import type { MenuTriggerProps } from "#/shared/components/menu";
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
-import { ExternalLinkFilterChip, FilterChip, InternalLinkFilterChip } from "./index";
-import type { FilterChipProps } from "./index";
+import { ExternalLinkFilterChip, FilterChip, InternalLinkFilterChip } from ".";
+import type { FilterChipProps } from ".";
 
 import "./stories.css";
 

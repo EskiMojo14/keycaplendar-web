@@ -2,7 +2,7 @@ import { renderToString } from "react-dom/server";
 import { expect, test } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 
-import { Avatar } from "./index";
+import { Avatar } from ".";
 
 test("shows the initial instead of the image before hydration", async () => {
   const markup = renderToString(<Avatar name="Alex Morgan" src="/logo192.png" />);

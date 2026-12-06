@@ -1,7 +1,7 @@
 import * as v from "valibot";
 import { expect, test } from "vite-plus/test";
 
-import { legacyUserSchema } from "./legacy-user-schema.ts";
+import { legacyUserSchema } from "./legacy-user-schema";
 
 test("keeps the optional keyset lists and discards unrelated user data", () => {
   const result = v.parse(legacyUserSchema, {

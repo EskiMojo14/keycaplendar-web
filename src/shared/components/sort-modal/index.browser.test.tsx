@@ -4,8 +4,8 @@ import { WebHaptics } from "web-haptics";
 
 import { HapticsContext, SoundContext } from "#/shared/components/prefs/context";
 
-import { SortModal } from "./index";
-import type { SortOption, SortSelection } from "./index";
+import { SortModal } from ".";
+import type { SortOption, SortSelection } from ".";
 
 const options: ReadonlyArray<SortOption<"name">> = [
   {

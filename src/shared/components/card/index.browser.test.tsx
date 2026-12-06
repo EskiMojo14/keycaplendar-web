@@ -11,13 +11,7 @@ import { page, userEvent } from "vite-plus/test/browser";
 
 import { Button } from "#/shared/components/buttons/button";
 
-import {
-  Card,
-  CardAction,
-  CardPrimary,
-  ExternalLinkCardAction,
-  InternalLinkCardAction,
-} from "./index";
+import { Card, CardAction, CardPrimary, ExternalLinkCardAction, InternalLinkCardAction } from ".";
 
 let container: HTMLDivElement;
 

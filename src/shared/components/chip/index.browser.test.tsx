@@ -22,7 +22,7 @@ import {
   InternalLinkInputChip,
   InternalLinkSuggestionChip,
   SuggestionChip,
-} from "./index";
+} from ".";
 
 let container: HTMLDivElement;
 

@@ -1,6 +1,6 @@
 import * as v from "valibot";
 
-import type { SortDir } from "#/shared/lib/sort.ts";
+import type { SortDir } from "#/shared/lib/sort";
 
 export const roleSchema = v.picklist(["designer", "editor", "admin"]);
 

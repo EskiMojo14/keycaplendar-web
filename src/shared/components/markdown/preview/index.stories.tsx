@@ -2,7 +2,7 @@ import { expect } from "storybook/test";
 
 import preview from "#storybook/preview";
 
-import { MarkdownPreview } from "./index";
+import { MarkdownPreview } from ".";
 
 const meta = preview.meta({
   title: "Components/Markdown/Preview",

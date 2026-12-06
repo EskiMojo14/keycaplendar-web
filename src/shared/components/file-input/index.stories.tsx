@@ -2,7 +2,7 @@ import { expect, fn } from "storybook/test";
 
 import preview from "#storybook/preview";
 
-import { FileInput } from "./index";
+import { FileInput } from ".";
 
 const meta = preview.meta({
   title: "Components/File input",

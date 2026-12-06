@@ -5,7 +5,7 @@ import { Button } from "#/shared/components/buttons/button";
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
-import { EmptyState } from "./index";
+import { EmptyState } from ".";
 
 const meta = preview.meta({
   title: "Components/Empty state",

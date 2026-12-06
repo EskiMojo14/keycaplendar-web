@@ -4,8 +4,8 @@ import { page, userEvent } from "vite-plus/test/browser";
 
 import { MenuGroup } from "#/shared/components/menu";
 
-import { SearchSuggestions } from "./index";
-import type { SearchSuggestion } from "./index";
+import { SearchSuggestions } from ".";
+import type { SearchSuggestion } from ".";
 
 const suggestions = [{ value: "Peach" }, { value: "Botanical" }];
 

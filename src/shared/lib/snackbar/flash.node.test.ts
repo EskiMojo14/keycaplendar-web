@@ -3,8 +3,8 @@ import { expect, expectTypeOf, test, vi } from "vite-plus/test";
 
 import { makeStore } from "#/shared/store";
 
+import { selectSnackbars } from ".";
 import { consumeSnackbarFlash, flashSnackbar } from "./flash";
-import { selectSnackbars } from "./index";
 
 function requestWithCookie(url: string, cookie: string, headers?: HeadersInit) {
   const requestHeaders = new Headers(headers);

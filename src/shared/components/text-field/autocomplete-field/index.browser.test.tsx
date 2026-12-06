@@ -4,8 +4,8 @@ import { page, userEvent } from "vite-plus/test/browser";
 
 import { Button } from "#/shared/components/buttons/button";
 
-import { AutocompleteField } from "./index";
-import type { AutocompleteFieldOption } from "./index";
+import { AutocompleteField } from ".";
+import type { AutocompleteFieldOption } from ".";
 
 const options: ReadonlyArray<AutocompleteFieldOption> = [
   { value: "cherry", label: "Cherry" },

@@ -25,7 +25,7 @@ import type {
 } from "#/routes/_signed-in/admin/users/-components/list/item";
 import * as copy from "#/routes/_signed-in/admin/users/-copy";
 import { Button } from "#/shared/components/buttons/button";
-import { EmptyState } from "#/shared/components/empty-state/index.tsx";
+import { EmptyState } from "#/shared/components/empty-state";
 import { List } from "#/shared/components/list";
 import { LoadingPlaceholder } from "#/shared/components/loading-indicator";
 import { MdSymbol } from "#/shared/components/symbol";
