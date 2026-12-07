@@ -21,10 +21,9 @@ const endpoint = "https://search.storybook.test/rest/v1/rpc/search_keysets";
 const supabase = createClient<Database>("https://search.storybook.test", "storybook-public-key", {
   auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
 });
-const keysets = [
-  { ...katLich, thumbnail: katLichThumbnail, seed_color: "#6750a4" },
-  { ...wsMizu, thumbnail: wsMizuThumbnail, seed_color: "#006a6a" },
-];
+const lichResult = { ...katLich, thumbnail: katLichThumbnail, seed_color: "#6750a4" };
+const mizuResult = { ...wsMizu, thumbnail: wsMizuThumbnail, seed_color: "#006a6a" };
+const keysets = [lichResult, mizuResult];
 
 type RefreshableResultsProps = ComponentProps<typeof SearchResults>;
 
@@ -67,6 +66,41 @@ export const Default = meta.story({
     await expect(heading).toBeVisible();
     await expect(canvas.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
     await expect(canvas.getByText("Top 2 matches")).toBeVisible();
+  },
+});
+
+export const VariedContent = meta.story({
+  beforeEach({ msw }) {
+    msw.use(
+      http.post(endpoint, () =>
+        HttpResponse.json([
+          lichResult,
+          {
+            ...mizuResult,
+            colorway: "Mizu with a beautifully long colourway name",
+            designers: ["Rensuya", "A designer with a longer name"],
+          },
+          {
+            ...lichResult,
+            id: "without-designer",
+            designers: [],
+          },
+          {
+            ...mizuResult,
+            id: "without-period",
+            gb_launch: null,
+            gb_end: null,
+          },
+        ]),
+      ),
+    );
+  },
+  play: async ({ canvas }) => {
+    const heading = await canvas.findByRole("heading", {
+      name: "WS Mizu with a beautifully long colourway name",
+    });
+    await expect(heading).toBeVisible();
+    await expect(canvas.getByText("Top 4 matches")).toBeVisible();
   },
 });
 
