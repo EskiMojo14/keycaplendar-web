@@ -36,6 +36,23 @@ TanStack Start's format; the callback receives the typed input and may throw to
 simulate a failed request. These handlers do not intercept server-side calls.
 Use the [E2E helper](e2e-testing.md#server-function-requests) for Playwright.
 
+## Shared data fixtures
+
+Tests and stories can import `KatLich` from
+`#test/common/fixtures/kat-lich`. It is a complete, typed
+`keysets_with_status` row based on the local KAT Lich seed, including its
+legacy identifiers and working `thumbs` image URL. Timestamps are fixed for
+deterministic examples rather than copied from a particular database reset.
+
+Treat the shared fixture as read-only. Use a spread for scenario-specific
+overrides, and replace arrays rather than mutating the fixture's arrays:
+
+```ts
+import { KatLich } from "#test/common/fixtures/kat-lich";
+
+const withoutSalesGraph = { ...KatLich, sales_graph: null };
+```
+
 ## Spies and assertions
 
 Declare every Vitest spy with an explicit resource-management `using`
