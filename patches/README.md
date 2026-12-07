@@ -16,7 +16,7 @@
   image palette tests, especially the unbundled Node ESM regression, without
   the patch.
 
-- [TanStack Router Core 1.171.39](@tanstack__router-core@1.171.39.patch):
+- [TanStack Router Core 1.172.0](@tanstack__router-core@1.172.0.patch):
   Handle `ViewTransition.ready` when rapid navigation supersedes a transition.
   Upstream returns only `updateCallbackDone`, so an expected cancellation can
   become an unhandled `AbortError` even though navigation succeeds.
@@ -28,7 +28,7 @@
   Remove after upgrading to a release that handles readiness rejections, then
   run the rapid-navigation browser regression without this patch.
 
-- [TanStack Start Plugin Core 1.173.0](@tanstack__start-plugin-core@1.173.0.patch):
+- [TanStack Start Plugin Core 1.173.1](@tanstack__start-plugin-core@1.173.1.patch):
   Detect the dev SSR middleware by the `runner.import()` capability it uses,
   rather than `RunnableDevEnvironment` identity or the presence of
   `dispatchFetch`. On Vite 8, the latter is present even when the environment
