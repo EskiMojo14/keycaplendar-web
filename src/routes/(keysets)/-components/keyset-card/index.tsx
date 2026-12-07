@@ -1,7 +1,12 @@
 import { useId, useState, type ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
-import { Card, CardAction, CardPrimary, type CardProps } from "#/shared/components/card";
+import {
+  Card,
+  CardPrimary,
+  InternalLinkCardAction,
+  type CardProps,
+} from "#/shared/components/card";
 import { MdSymbol } from "#/shared/components/symbol";
 import type { Keyset } from "#/shared/lib/keysets";
 import { useImagePaletteSeed } from "#/shared/lib/palette/image-seed";
@@ -17,6 +22,7 @@ const designerNameFormatter = new Intl.ListFormat("en-GB", {
 
 export type KeysetCardData = Pick<
   Keyset,
+  | "id"
   | "profile"
   | "colorway"
   | "thumbnail"
@@ -30,14 +36,12 @@ export type KeysetCardData = Pick<
 export interface KeysetCardProps extends Omit<CardProps, "children" | "variant"> {
   keyset: KeysetCardData;
   headingLevel?: 2 | 3 | 4 | 5 | 6;
-  onOpen?: () => void;
   actions?: ReactNode;
 }
 
 export function KeysetCard({
   keyset,
   headingLevel = 2,
-  onOpen,
   actions,
   className,
   ...props
@@ -89,7 +93,9 @@ export function KeysetCard({
       )}
       {designers && <p {...bem("designer")}>{designers}</p>}
       <Heading id={titleId} {...bem("name")}>
-        {onOpen ? <CardAction onClick={onOpen}>{name}</CardAction> : name}
+        <InternalLinkCardAction to="/keysets/$id" params={{ id: keyset.id }}>
+          {name}
+        </InternalLinkCardAction>
       </Heading>
       {period && <p {...bem("period")}>{period}</p>}
     </>
@@ -106,7 +112,7 @@ export function KeysetCard({
       {palette && (
         <link rel="stylesheet" href={`/palettes/v1/${palette}.css`} precedence="palette" />
       )}
-      {onOpen && actions ? <CardPrimary>{content}</CardPrimary> : content}
+      {actions ? <CardPrimary>{content}</CardPrimary> : content}
       {actions && <footer>{actions}</footer>}
     </Card>
   );

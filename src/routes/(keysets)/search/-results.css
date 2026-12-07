@@ -43,6 +43,12 @@
         display: grid;
         grid-row: span var(--search-card-rows);
         grid-template-rows: subgrid [media] [designer] [name] [period] [actions];
+
+        > .card__primary {
+          display: grid;
+          grid-row: media / actions;
+          grid-template-rows: subgrid;
+        }
       }
     }
   }

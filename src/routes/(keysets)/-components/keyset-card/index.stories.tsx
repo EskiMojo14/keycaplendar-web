@@ -33,7 +33,6 @@ const meta = preview.meta({
     fixture: { control: "select", options: ["katLich", "wsMizu"] },
     keysetOverrides: { table: { disable: true } },
     headingLevel: { control: "select", options: [2, 3, 4, 5, 6] },
-    onOpen: { control: false },
     actions: { control: false },
     dragged: { table: { disable: true } },
   },
@@ -47,6 +46,10 @@ const meta = preview.meta({
 export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { name: "KAT Lich" })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "KAT Lich" })).toHaveAttribute(
+      "href",
+      `/keysets/${katLich.id}`,
+    );
     await expect(canvas.getByText("eskimojo")).toBeVisible();
     await expect(canvas.queryByText("Closed")).not.toBeInTheDocument();
     await expect(canvas.queryByText("Shipped")).not.toBeInTheDocument();
@@ -121,44 +124,23 @@ export const LongName = meta.story({
   },
 });
 
-export const Openable = meta.story({
-  args: { onOpen: fn() },
-  play: async ({ args, canvas, userEvent }) => {
-    const { profile, colorway } = fixtures[args.fixture];
-    const open = canvas.getByRole("button", { name: `${profile} ${colorway}` });
-    await userEvent.tab();
-    await expect(open).toHaveFocus();
-    await userEvent.keyboard("{Enter}");
-    await expect(args.onOpen).toHaveBeenCalledOnce();
-  },
-});
-
 const addToFavourites = fn();
-
-export const FooterActions = meta.story({
-  args: {
-    actions: <Button color="tonal">Add to favourites</Button>,
-  },
-});
 
 export const SeparateActions = meta.story({
   args: {
-    onOpen: fn(),
     actions: (
       <Button color="tonal" onClick={addToFavourites}>
         Add to favourites
       </Button>
     ),
   },
-  play: async ({ args, canvas, userEvent }) => {
+  play: async ({ canvas, userEvent }) => {
     await userEvent.tab();
-    await userEvent.keyboard("{Enter}");
-    await expect(args.onOpen).toHaveBeenCalledOnce();
+    await expect(canvas.getByRole("link", { name: "KAT Lich" })).toHaveFocus();
     await userEvent.tab();
     const favourite = canvas.getByRole("button", { name: "Add to favourites" });
     await expect(favourite).toHaveFocus();
     await userEvent.keyboard(" ");
     await expect(addToFavourites).toHaveBeenCalledOnce();
-    await expect(args.onOpen).toHaveBeenCalledOnce();
   },
 });
