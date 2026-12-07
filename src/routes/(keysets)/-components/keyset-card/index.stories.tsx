@@ -90,6 +90,10 @@ export const WithoutDesigner = meta.story({
   },
 });
 
+export const WithoutSeedColour = meta.story({
+  args: { keysetOverrides: { seed_color: null } },
+});
+
 export const ImpreciseLaunchPeriod = meta.story({
   args: {
     keysetOverrides: {

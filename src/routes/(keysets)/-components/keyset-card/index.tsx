@@ -9,7 +9,6 @@ import {
 } from "#/shared/components/card";
 import { MdSymbol } from "#/shared/components/symbol";
 import type { Keyset } from "#/shared/lib/keysets";
-import { useImagePaletteSeed } from "#/shared/lib/palette/image-seed";
 
 import * as copy from "./copy";
 import { formatKeysetPeriod } from "./period";
@@ -30,8 +29,8 @@ export type KeysetCardData = Pick<
   | "gb_launch_precision"
   | "gb_end"
   | "designers"
-> &
-  Partial<Pick<Keyset, "seed_color">>;
+  | "seed_color"
+>;
 
 export interface KeysetCardProps extends Omit<CardProps, "children" | "variant"> {
   keyset: KeysetCardData;
@@ -48,17 +47,10 @@ export function KeysetCard({
 }: KeysetCardProps) {
   const titleId = useId();
   const [failedThumbnail, setFailedThumbnail] = useState<string | null>(null);
-  const [loadedThumbnail, setLoadedThumbnail] = useState<string | null>(null);
   const name = `${keyset.profile} ${keyset.colorway}`;
   const Heading = `h${headingLevel}` as const;
   const imageUnavailable = !keyset.thumbnail || failedThumbnail === keyset.thumbnail;
-  const thumbnailForPalette =
-    !keyset.seed_color && !imageUnavailable && loadedThumbnail === keyset.thumbnail
-      ? keyset.thumbnail
-      : undefined;
-  const imageSeed = useImagePaletteSeed(thumbnailForPalette);
-  const seed = keyset.seed_color ?? imageSeed;
-  const palette = seed?.slice(1);
+  const palette = keyset.seed_color?.slice(1);
   const designers = keyset.designers.length ? designerNameFormatter.format(keyset.designers) : null;
   const period = formatKeysetPeriod({
     start: keyset.gb_launch,
@@ -83,11 +75,8 @@ export function KeysetCard({
           ref={(image) => {
             if (image?.complete && image.naturalWidth === 0) {
               setFailedThumbnail(keyset.thumbnail);
-            } else if (image?.complete) {
-              setLoadedThumbnail(keyset.thumbnail);
             }
           }}
-          onLoad={() => setLoadedThumbnail(keyset.thumbnail)}
           onError={() => setFailedThumbnail(keyset.thumbnail)}
         />
       )}

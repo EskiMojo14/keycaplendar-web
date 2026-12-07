@@ -24,8 +24,8 @@ const endpoint = "https://search.storybook.test/rest/v1/rpc/search_keysets";
 const supabase = createClient<Database>("https://search.storybook.test", "storybook-public-key", {
   auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
 });
-const lichResult = { ...katLich, thumbnail: katLichThumbnail, seed_color: "#6750a4" };
-const mizuResult = { ...wsMizu, thumbnail: wsMizuThumbnail, seed_color: "#006a6a" };
+const lichResult = { ...katLich, thumbnail: katLichThumbnail };
+const mizuResult = { ...wsMizu, thumbnail: wsMizuThumbnail };
 const keysets = [lichResult, mizuResult];
 const variedKeysets = [
   lichResult,
