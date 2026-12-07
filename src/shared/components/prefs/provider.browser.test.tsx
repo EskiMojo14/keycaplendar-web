@@ -8,7 +8,7 @@ import {
 import { useState } from "react";
 import { Provider } from "react-redux";
 import { network } from "virtual:msw";
-import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 
 import { SnackbarHost } from "#/shared/components/snackbar";
@@ -21,6 +21,7 @@ import {
 } from "#/shared/lib/preferences";
 import { makeStore } from "#/shared/store";
 import { mockServerFn } from "#test/browser/msw";
+import { createDisposablePromise } from "#test/common/disposable-promise";
 
 import { ThemeContext, useTheme } from "./context";
 import { ThemeProvider } from "./provider";
@@ -93,8 +94,7 @@ function renderPersistedPreferences(load: () => ThemePreference) {
 
 describe("persisted preferences", () => {
   it("does not let an older read overwrite a successful save", async () => {
-    const oldRead = Promise.withResolvers<void>();
-    onTestFinished(() => oldRead.resolve());
+    using oldRead = createDisposablePromise();
     let reads = 0;
     let theme: ThemePreference = "light";
     network.use(
@@ -128,8 +128,7 @@ describe("persisted preferences", () => {
 
   it("saves optimistically and keeps the refreshed server preference", async () => {
     let savedTheme: ThemePreference = "light";
-    const saved = Promise.withResolvers<void>();
-    onTestFinished(() => saved.resolve());
+    using saved = createDisposablePromise();
     const requests: Array<ThemePreference> = [];
     network.use(
       mockServerFn(setThemePreferenceFn, async (theme) => {
@@ -150,8 +149,7 @@ describe("persisted preferences", () => {
   });
 
   it("restores the server value and announces a failed save", async () => {
-    const saved = Promise.withResolvers<void>();
-    onTestFinished(() => saved.resolve());
+    using saved = createDisposablePromise();
     let saves = 0;
     network.use(
       mockServerFn(setThemePreferenceFn, async () => {
