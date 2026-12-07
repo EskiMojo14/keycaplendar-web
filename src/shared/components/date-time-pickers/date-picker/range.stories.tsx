@@ -33,7 +33,7 @@ function ControlledRangePicker(props: DateRangePickerProps) {
 }
 
 const meta = preview.meta({
-  title: "Components/Date and time pickers/Date picker",
+  title: "Components/Date and time pickers/Date picker/Range",
   component: DateRangePicker,
   render: (args) => <ControlledRangePicker {...args} />,
   args: {

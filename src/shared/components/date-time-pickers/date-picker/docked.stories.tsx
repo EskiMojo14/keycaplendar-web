@@ -23,7 +23,7 @@ function ControlledDockedDatePicker(props: DockedDatePickerProps) {
 }
 
 const meta = preview.meta({
-  title: "Components/Date and time pickers/Date picker",
+  title: "Components/Date and time pickers/Date picker/Docked",
   component: DockedDatePicker,
   render: (args) => <ControlledDockedDatePicker {...args} />,
   args: { label: "Departure date", value: "2026-12-02", onValueChange: fn() },

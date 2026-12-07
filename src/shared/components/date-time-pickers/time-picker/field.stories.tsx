@@ -22,7 +22,7 @@ function ControlledTimeField(props: TimeFieldProps) {
 }
 
 const meta = preview.meta({
-  title: "Components/Date and time pickers/Time picker",
+  title: "Components/Date and time pickers/Time picker/Field",
   component: TimeField,
   render: (args) => <ControlledTimeField {...args} />,
   args: { value: "14:30", label: "Start time", onValueChange: fn() },

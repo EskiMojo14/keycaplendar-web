@@ -32,7 +32,7 @@ function ControlledTimePicker(props: TimePickerProps) {
 }
 
 const meta = preview.meta({
-  title: "Components/Date and time pickers/Time picker",
+  title: "Components/Date and time pickers/Time picker/Dial",
   component: TimePicker,
   render: (args) => <ControlledTimePicker {...args} />,
   args: {

@@ -33,7 +33,7 @@ function ControlledModalDatePicker(props: ModalDatePickerProps) {
 }
 
 const meta = preview.meta({
-  title: "Components/Date and time pickers/Date picker",
+  title: "Components/Date and time pickers/Date picker/Modal",
   component: ModalDatePicker,
   render: (args) => <ControlledModalDatePicker {...args} />,
   args: {

@@ -23,7 +23,7 @@ function ControlledResponsiveDatePicker(props: ResponsiveDatePickerProps) {
 }
 
 const meta = preview.meta({
-  title: "Components/Date and time pickers/Date picker",
+  title: "Components/Date and time pickers/Date picker/Responsive",
   component: ResponsiveDatePicker,
   render: (args) => <ControlledResponsiveDatePicker {...args} />,
   args: { label: "Departure date", value: "2026-12-02", onValueChange: fn() },
