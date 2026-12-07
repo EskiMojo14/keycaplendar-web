@@ -169,9 +169,9 @@ leave `types/supabase.gen.ts` generated.
 `Keyset` is inferred from the catalogue query with Supabase's `QueryData`,
 rather than maintaining a separate relationship type. Apply filters, limits and
 abort signals to these builders; do not replace their select with one that omits
-designers. Search suggestions use the same joined shape.
+designers.
 
-The Search page preloads the top ten ranked matches through its route loader,
+The Search page preloads the top 24 ranked matches through its route loader,
 then renders them as cards in a responsive grid. Nested row subgrids align the
 media, designer, name and period across each row of cards, reserving their
 positions when optional details are absent. The loader supplies each

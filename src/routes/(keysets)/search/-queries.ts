@@ -3,7 +3,7 @@ import { queryOptions, skipToken } from "@tanstack/react-query";
 import { searchKeysetsQuery } from "#/shared/lib/keysets";
 import type { createClient } from "#/shared/lib/supabase";
 
-export const searchResultLimit = 10;
+export const searchResultLimit = 24;
 
 export function keysetSearchOptions(
   supabase: ReturnType<typeof createClient>,

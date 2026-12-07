@@ -56,12 +56,8 @@ non-empty searches in browser local storage. Enter, selecting a suggestion, or
 pausing for two seconds saves a search; matching entries are moved to the
 front. History stays on the device and can be removed from the suggestions.
 Direct links and browser navigation restore the query without saving it.
-While a non-empty query is being typed, the route also requests up to eight
-matching keyset names from the public catalogue, after a short debounce.
-Catalogue suggestions cannot be removed; choosing one searches for its full
-profile and colourway. Recent searches remain available if the request fails.
-Recent searches and catalogue suggestions appear in separately labelled groups.
-The results page is currently a placeholder, even when a suggestion matches.
+The results page searches the catalogue as the query changes; the suggestion
+panel contains recent searches only.
 
 ```tsx
 import { SearchSuggestions } from "#/shared/components/search/search-suggestions";

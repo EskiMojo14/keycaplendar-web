@@ -448,9 +448,13 @@ name can match portions of the profile followed by portions of the colourway.
 Blank searches return no rows.
 
 Results rank exact names first, then name prefixes, name substrings, and other
-matches. Full names, profiles and colourways can match exactly; ties are ordered
-by full name and ID. Ranking happens before a caller's limit. The RPC runs as
-the caller, respecting catalogue grants and RLS.
+literal matches. For queries of at least four characters, trigram similarity
+also finds misspelled colourways, single-word profiles and profile-plus-colourway
+names. Queries containing punctuation other than hyphens or a UUID are matched
+literally only. Fuzzy matches follow literal matches and are ordered by similarity.
+Full names, profiles and colourways can match exactly; ties are ordered by full
+name and ID. Ranking happens before a caller's limit. The RPC runs as the
+caller, respecting catalogue grants and RLS.
 
 ```ts
 const { data, error } = await supabase.rpc("search_keysets", { p_query: query }).limit(10);
