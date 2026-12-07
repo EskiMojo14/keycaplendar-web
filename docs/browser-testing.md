@@ -15,6 +15,11 @@ to `document.body`, so the rendered UI remains available for inspection after a
 test. MSW handlers are also reset before the next test, after renderer cleanup,
 so pending work can still use the current test's handlers.
 
+The browser setup loads the application's Material Symbols stylesheet and waits
+for the icon font before tests run. Tests therefore require access to Google
+Fonts; a failed font or stylesheet load fails setup rather than using fallback
+text that can overlap controls.
+
 Use `page.renderWithProviders` when a component needs application contexts. It
 creates an isolated Redux store, query client and memory router, supplies the
 confirmation flow and writable in-memory preferences, and returns the store,
