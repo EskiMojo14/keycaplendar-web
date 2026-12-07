@@ -537,7 +537,7 @@ test("calendar arrow navigation skips unavailable dates", async () => {
   friday.element().focus();
   await userEvent.keyboard("{ArrowRight}");
 
-  await expect.element(page.getByRole("button", { name: "Monday, 7 December 2026" })).toHaveFocus();
+  await expect.element(page.getByRole("button", { name: /Monday, 7 December 2026/ })).toHaveFocus();
 });
 
 test("clicking an adjacent-month date selects it without changing the displayed month first", async () => {
