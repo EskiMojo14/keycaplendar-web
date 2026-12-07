@@ -24,7 +24,7 @@ const meta = preview.meta({
     dragged: { table: { disable: true } },
   },
   render: (args) => (
-    <div style={{ inlineSize: "min(100%, 360px)" }}>
+    <div style={{ inlineSize: "min(360px, calc(100vw - 32px))", maxInlineSize: "100%" }}>
       <KeysetCard {...args} />
     </div>
   ),
