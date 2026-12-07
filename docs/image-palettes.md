@@ -195,19 +195,23 @@ on the same page without changing the global theme.
 
 Open **Foundations / Extended Colour / Colour Tokens** in Storybook to choose
 a source colour and compare the four roles with the theme and contrast
-toolbars. The displayed values include both light and dark colours.
+toolbars. The demo loads the extended-colour stylesheet endpoint, applies its
+variables to the swatches and chip, and reads those variables for the value
+labels. The displayed values include both light and dark colours.
 
 ## Storybook demo
 
 Open **Foundations / Image Palette / Uploadable Image** to upload a local image
 and preview its palette on a card and buttons. Extraction uses a thumbnail with
-a longest edge of 128px; the card displays the original image. The image stays
-in the browser, and object URLs are released when replaced, reset, or unmounted.
+a longest edge of 128px; the card displays the original image and loads the
+palette stylesheet for the extracted seed. The image stays in the browser, and
+object URLs are released when replaced, reset, or unmounted.
 Invalid or fully transparent images produce an accessible error message.
 An image with no suitable colors still appears on a card using the default theme.
 
 Use the variant control to compare filled, elevated, and outlined cards, and the
 theme and contrast toolbars to compare palettes. System contrast follows
 `prefers-contrast: more`, matching the global theme. The generated palette is
-scoped to the card. **Reset image** restores the default card; the favourite
-button demonstrates a local toggle without saving anything.
+scoped to the card, and CSS handles theme and contrast changes. **Reset image**
+restores the default card; the favourite button demonstrates a local toggle
+without saving anything.

@@ -1,7 +1,15 @@
 import { argbFromHex, lstarFromArgb, lstarFromY } from "@material/material-color-utilities";
-import { useState, useSyncExternalStore, type CSSProperties } from "react";
+import { radEventListeners } from "rad-event-listeners";
+import {
+  useDeferredValue,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+} from "react";
 import BEMHelper from "react-bem-helper";
-import { expect } from "storybook/test";
+import { expect, waitFor } from "storybook/test";
 
 import { FilterChip } from "#/shared/components/chip";
 import { ColorPicker } from "#/shared/components/color-picker";
@@ -9,12 +17,33 @@ import { useContrast } from "#/shared/components/prefs/context";
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
-import { extendedColorTokens } from "./extended-color";
-
 import "./extended-color.stories.css";
 
 const bem = BEMHelper("extended-color-story");
 const equalContrastLuminance = 17.913;
+
+const colourSwatches = [
+  {
+    name: "color",
+    backgroundProperty: "--md-extended-color-color",
+    foregroundProperty: "--md-extended-color-on-color",
+  },
+  {
+    name: "onColor",
+    backgroundProperty: "--md-extended-color-on-color",
+    foregroundProperty: "--md-extended-color-color",
+  },
+  {
+    name: "colorContainer",
+    backgroundProperty: "--md-extended-color-color-container",
+    foregroundProperty: "--md-extended-color-on-color-container",
+  },
+  {
+    name: "onColorContainer",
+    backgroundProperty: "--md-extended-color-on-color-container",
+    foregroundProperty: "--md-extended-color-color-container",
+  },
+];
 
 function subscribeToContrast(callback: () => void): () => void {
   const preference = window.matchMedia("(prefers-contrast: more)");
@@ -28,6 +57,11 @@ function prefersHighContrast(): boolean {
 
 function ExtendedColorDemo() {
   const [hex, setHex] = useState("#f44336");
+  const deferredHex = useDeferredValue(hex);
+  const paletteHex = deferredHex.slice(1);
+  const stylesheetUrl = `/extended-colors/v1/${paletteHex}.css`;
+  const previewRef = useRef<HTMLDivElement>(null);
+  const [tokenValues, setTokenValues] = useState<Record<string, string>>({});
   const [selected, setSelected] = useState(false);
   const { contrast } = useContrast();
   const systemHighContrast = useSyncExternalStore(
@@ -35,9 +69,38 @@ function ExtendedColorDemo() {
     prefersHighContrast,
     () => false,
   );
-  const selectedContrast =
-    contrast === "system" ? (systemHighContrast ? "high" : "standard") : contrast;
-  const tokens = extendedColorTokens(hex, selectedContrast);
+  useEffect(() => {
+    const element = previewRef.current;
+    if (!element) return undefined;
+    const stylesheet = document.querySelector<HTMLLinkElement>(
+      `link[rel="stylesheet"][href="${stylesheetUrl}"]`,
+    );
+    if (!stylesheet) throw new Error("Missing the extended-colour stylesheet link");
+
+    const updateTokenValues = () => {
+      const styles = getComputedStyle(element);
+      const values = Object.fromEntries(
+        colourSwatches.map(({ backgroundProperty }) => [
+          backgroundProperty,
+          styles.getPropertyValue(backgroundProperty).trim(),
+        ]),
+      );
+      setTokenValues(values);
+    };
+
+    updateTokenValues();
+    return radEventListeners(
+      stylesheet,
+      {
+        load: updateTokenValues,
+        error: () => console.warn("Could not load the extended-colour stylesheet.", stylesheetUrl),
+      },
+      { once: true },
+    );
+    // Inherited contrast changes invalidate these DOM-derived values.
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies
+  }, [stylesheetUrl, contrast, systemHighContrast]);
+
   const swatchStyle: CSSProperties & {
     "--swatch-color": string;
     "--swatch-contrast-fallback": string;
@@ -46,36 +109,25 @@ function ExtendedColorDemo() {
     "--swatch-contrast-fallback":
       lstarFromArgb(argbFromHex(hex)) > lstarFromY(equalContrastLuminance) ? "black" : "white",
   };
-  const swatches = [
-    { name: "color", background: tokens.color, foreground: tokens.onColor },
-    { name: "onColor", background: tokens.onColor, foreground: tokens.color },
-    {
-      name: "colorContainer",
-      background: tokens.colorContainer,
-      foreground: tokens.onColorContainer,
-    },
-    {
-      name: "onColorContainer",
-      background: tokens.onColorContainer,
-      foreground: tokens.colorContainer,
-    },
-  ];
-
   return (
-    <div {...bem()}>
+    <div {...bem()} ref={previewRef} data-extended-color={paletteHex}>
+      <link rel="stylesheet" href={stylesheetUrl} precedence="extended-color" />
       <header>
         <h1>Extended colour tokens</h1>
         <p>Choose a colour and use the theme and contrast controls to compare its roles.</p>
       </header>
       <section aria-label="Generated colour tokens" {...bem({ element: "swatches" })}>
-        {swatches.map(({ name, background, foreground }) => (
+        {colourSwatches.map(({ name, backgroundProperty, foregroundProperty }) => (
           <div
             key={name}
             {...bem({ element: "swatch" })}
-            style={{ backgroundColor: background, color: foreground }}
+            style={{
+              backgroundColor: `var(${backgroundProperty})`,
+              color: `var(${foregroundProperty})`,
+            }}
           >
             <span>{name}</span>
-            <code>{background}</code>
+            <code>{tokenValues[backgroundProperty]}</code>
           </div>
         ))}
       </section>
@@ -86,8 +138,12 @@ function ExtendedColorDemo() {
           selected={selected}
           onClick={() => setSelected(!selected)}
           style={{
-            backgroundColor: selected ? tokens.color : tokens.colorContainer,
-            color: selected ? tokens.onColor : tokens.onColorContainer,
+            backgroundColor: selected
+              ? "var(--md-extended-color-color)"
+              : "var(--md-extended-color-color-container)",
+            color: selected
+              ? "var(--md-extended-color-on-color)"
+              : "var(--md-extended-color-on-color-container)",
           }}
         >
           <span {...bem({ element: "chip-swatch" })} style={swatchStyle} aria-hidden="true">
@@ -109,7 +165,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "Generate four Material extended colour roles from a hex colour. Use the theme and contrast controls to compare the resulting tokens.",
+          "Load four Material extended colour roles from the extended-colour stylesheet endpoint. Use the theme and contrast controls to compare the resulting tokens.",
       },
     },
   },
@@ -121,6 +177,7 @@ export const ColourInteraction = ColourTokens.extend({
   tags: ["!dev"],
   play: async ({ canvas, userEvent }) => {
     const swatches = canvas.getByRole("region", { name: "Generated colour tokens" });
+    await waitFor(() => expect(swatches).toHaveTextContent("light-dark("));
     const original = swatches.textContent;
     if (!original) throw new Error("Missing generated colour tokens");
     const field = canvas.getByRole("textbox", { name: "Hex colour" });
@@ -128,7 +185,7 @@ export const ColourInteraction = ColourTokens.extend({
     await userEvent.type(field, "#336699");
     await userEvent.tab();
     await expect(field).toHaveValue("#336699");
-    await expect(swatches).not.toHaveTextContent(original);
+    await waitFor(() => expect(swatches).not.toHaveTextContent(original));
     await expect(canvas.getByText("onColorContainer")).toBeVisible();
     const chip = canvas.getByRole("button", { name: "Colour code" });
     await expect(chip).toHaveAttribute("aria-pressed", "false");

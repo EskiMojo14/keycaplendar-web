@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { startTransition, useEffect, useId, useRef, useState } from "react";
 import BEMHelper from "react-bem-helper";
 import { expect, userEvent, waitFor } from "storybook/test";
 
@@ -8,8 +8,7 @@ import type { CardVariant } from "#/shared/components/card";
 import { code } from "#/utils";
 import preview from "#storybook/preview";
 
-import { imageToMaterialPalettes } from "./image-palette";
-import type { MaterialPalettes } from "./image-palette";
+import { imageToSeedColor } from "./image-palette";
 
 import "./image-palette.stories.css";
 
@@ -19,54 +18,33 @@ type UploadState =
   | { status: "empty" }
   | { status: "loading" }
   | { status: "error"; message: string }
-  | { status: "ready"; src: string; name: string; palettes: MaterialPalettes | null };
+  | { status: "ready"; src: string; name: string; seedColor: string | null };
 
 interface ImagePaletteDemoProps {
   variant?: CardVariant;
-  contrast: string;
-}
-
-function subscribeToContrast(callback: () => void): () => void {
-  const preference = window.matchMedia("(prefers-contrast: more)");
-  preference.addEventListener("change", callback);
-  return () => preference.removeEventListener("change", callback);
-}
-
-function prefersHighContrast(): boolean {
-  return window.matchMedia("(prefers-contrast: more)").matches;
 }
 
 function uploadMessage(upload: UploadState): string {
   if (upload.status === "loading") return "Generating palette...";
   if (upload.status === "error") return upload.message;
   if (upload.status === "ready") {
-    return upload.palettes
+    return upload.seedColor
       ? `Palette generated from ${upload.name}.`
       : `No suitable palette colours in ${upload.name}. Using the default theme.`;
   }
   return "Choose an image to generate a palette.";
 }
 
-function ImagePaletteDemo({ variant, contrast }: ImagePaletteDemoProps) {
+function ImagePaletteDemo({ variant }: ImagePaletteDemoProps) {
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [upload, setUpload] = useState<UploadState>({ status: "empty" });
   const [favorite, setFavorite] = useState(false);
-  const systemHighContrast = useSyncExternalStore(
-    subscribeToContrast,
-    prefersHighContrast,
-    () => false,
-  );
-  const selectedContrast =
-    contrast === "standard" || contrast === "medium" || contrast === "high"
-      ? contrast
-      : systemHighContrast
-        ? "high"
-        : "standard";
   const isReady = upload.status === "ready";
   const isError = upload.status === "error";
-  const previewPalette = isReady ? upload.palettes?.[selectedContrast] : undefined;
+  const previewSeedColor = isReady ? upload.seedColor : null;
+  const previewHex = previewSeedColor?.slice(1);
 
   useEffect(() => {
     if (!file) return undefined;
@@ -90,8 +68,8 @@ function ImagePaletteDemo({ variant, contrast }: ImagePaletteDemoProps) {
         if (!context) throw new Error("Canvas 2D image decoding is unavailable");
         context.drawImage(image, 0, 0, canvas.width, canvas.height);
         const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
-        const palettes = imageToMaterialPalettes(pixels);
-        setUpload({ status: "ready", src, name, palettes });
+        const seedColor = imageToSeedColor(pixels);
+        startTransition(() => setUpload({ status: "ready", src, name, seedColor }));
       } catch (error) {
         if (!active) return;
         const reason = error instanceof Error ? error.message : String(error);
@@ -158,11 +136,14 @@ function ImagePaletteDemo({ variant, contrast }: ImagePaletteDemoProps) {
       </form>
       <Card
         variant={variant}
-        style={previewPalette}
+        data-palette={previewHex}
         aria-labelledby={`${id}-title`}
         aria-busy={upload.status === "loading"}
         {...bem({ element: "card" })}
       >
+        {previewHex && (
+          <link rel="stylesheet" href={`/palettes/v1/${previewHex}.css`} precedence="palette" />
+        )}
         <img
           src={isReady ? upload.src : "/peach.svg"}
           alt={isReady ? `Uploaded image: ${upload.name}` : "Peach illustration"}
@@ -171,7 +152,7 @@ function ImagePaletteDemo({ variant, contrast }: ImagePaletteDemoProps) {
         />
         <h2 id={`${id}-title`}>A palette worth exploring</h2>
         <p>
-          {previewPalette
+          {previewSeedColor
             ? "The card surface, text, and buttons now use Material colours extracted from your image."
             : "The card uses the default theme until an image supplies suitable colours."}
         </p>
@@ -203,13 +184,11 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "Upload a local image to generate Material system colour variables with imageToMaterialPalettes. A 128px thumbnail bounds extraction work; the card previews the original image. The card follows the Storybook theme and contrast settings, and keeps the default palette if no colours qualify. No image leaves the browser.",
+          "Upload a local image to extract a seed colour with imageToSeedColor and load its Material palette stylesheet. A 128px thumbnail bounds extraction work; the card previews the original image. The card follows the Storybook theme and contrast settings, and keeps the default palette if no colours qualify. No image leaves the browser.",
       },
     },
   },
-  render: ({ variant }, { globals }) => (
-    <ImagePaletteDemo variant={variant} contrast={globals.contrast} />
-  ),
+  render: ({ variant }) => <ImagePaletteDemo variant={variant} />,
 });
 
 export const UploadableImage = meta.story({});
@@ -245,6 +224,7 @@ export const UploadInteraction = UploadableImage.extend({
     );
     await expect(input).toHaveAttribute("aria-invalid", "false");
     await expect(canvas.getByRole("img", { name: "Uploaded image: red.png" })).toBeVisible();
+    await expect(input).toHaveFocus();
 
     const grayImage = new File(
       [
