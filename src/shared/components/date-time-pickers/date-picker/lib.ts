@@ -1,13 +1,4 @@
-import {
-  addDays,
-  format,
-  isValid,
-  max as latest,
-  min as earliest,
-  parse,
-  startOfWeek,
-  type Day,
-} from "date-fns";
+import { addDays, format, isValid, parse, startOfWeek, type Day } from "date-fns";
 
 import * as copy from "./copy";
 
@@ -57,9 +48,10 @@ export function getDateBounds(min: IsoDate | undefined, max: IsoDate | undefined
 }
 
 export function clampDate(date: Date, bounds: DateBounds) {
-  const capped = earliest([date, bounds.max]);
-
-  return latest([bounds.min, capped]);
+  const value = toIsoDate(date);
+  if (value < toIsoDate(bounds.min)) return bounds.min;
+  if (value > toIsoDate(bounds.max)) return bounds.max;
+  return date;
 }
 
 export function isOutOfBounds(date: Date, bounds: DateBounds) {
@@ -98,11 +90,17 @@ export function getMonthNames() {
 }
 
 export function formatMonthYear(date: Date) {
-  return new Intl.DateTimeFormat(pickerLocale, { month: "long", year: "numeric" }).format(date);
+  return new Intl.DateTimeFormat(pickerLocale, {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(toUtcCalendarDate(date));
 }
 
 export function formatYear(year: number) {
-  return new Intl.DateTimeFormat(pickerLocale, { year: "numeric" }).format(new Date(year, 0, 1));
+  const date = new Date(0);
+  date.setUTCFullYear(year, 0, 1);
+  return new Intl.DateTimeFormat(pickerLocale, { year: "numeric", timeZone: "UTC" }).format(date);
 }
 
 export function formatHeadline(date: Date) {
@@ -111,7 +109,8 @@ export function formatHeadline(date: Date) {
     day: "numeric",
     month: "short",
     year: "numeric",
-  }).format(date);
+    timeZone: "UTC",
+  }).format(toUtcCalendarDate(date));
 }
 
 export function formatRangeHeadline(date: Date, includeYear = false) {
@@ -119,11 +118,22 @@ export function formatRangeHeadline(date: Date, includeYear = false) {
     day: "numeric",
     month: "short",
     year: includeYear ? "numeric" : undefined,
-  }).format(date);
+    timeZone: "UTC",
+  }).format(toUtcCalendarDate(date));
 }
 
 export function formatFullDate(date: Date) {
-  return new Intl.DateTimeFormat(pickerLocale, { dateStyle: "full" }).format(date);
+  return new Intl.DateTimeFormat(pickerLocale, { dateStyle: "full", timeZone: "UTC" }).format(
+    toUtcCalendarDate(date),
+  );
+}
+
+function toUtcCalendarDate(date: Date) {
+  const [year, month, day] = toIsoDate(date).split("-").map(Number);
+  const utcDate = new Date(0);
+  utcDate.setUTCFullYear(year!, month! - 1, day);
+  utcDate.setUTCHours(0, 0, 0, 0);
+  return utcDate;
 }
 
 export interface DateInputFormat {

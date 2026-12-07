@@ -1,4 +1,3 @@
-import { isAfter, isBefore, isSameYear } from "date-fns";
 import { useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
@@ -106,7 +105,8 @@ function DateRangePickerContent({
   );
   const startDate = parseIsoDate(draft.start);
   const endDate = parseIsoDate(draft.end);
-  const crossesYears = startDate && endDate ? !isSameYear(startDate, endDate) : false;
+  const crossesYears =
+    draft.start && draft.end ? draft.start.slice(0, 4) !== draft.end.slice(0, 4) : false;
   const headline =
     startDate && endDate
       ? `${formatRangeHeadline(startDate, crossesYears)} – ${formatRangeHeadline(endDate, crossesYears)}`
@@ -122,15 +122,13 @@ function DateRangePickerContent({
     setEndText(nextEndDate ? formatInputDate(nextEndDate) : "");
     setError(undefined);
   };
-  const chooseDate = (date: Date) => {
-    const isoDate = toIsoDate(date);
-
+  const chooseDate = (isoDate: IsoDate) => {
     if (!startDate || endDate) {
       updateDraft({ start: isoDate, end: null });
       return;
     }
 
-    if (isBefore(date, startDate)) {
+    if (draft.start && isoDate < draft.start) {
       updateDraft({ start: isoDate, end: null });
       return;
     }
@@ -156,14 +154,16 @@ function DateRangePickerContent({
       return null;
     }
 
-    if (isAfter(startResult.date, endResult.date)) {
+    const start = toIsoDate(startResult.date);
+    const end = toIsoDate(endResult.date);
+    if (start > end) {
       setError({ field: "range", message: copy.validation.rangeOrder });
       return null;
     }
 
-    setDraft({ start: toIsoDate(startResult.date), end: toIsoDate(endResult.date) });
+    setDraft({ start, end });
     setError(undefined);
-    return { start: toIsoDate(startResult.date), end: toIsoDate(endResult.date) };
+    return { start, end };
   };
   const syncInputs = () => {
     const startResult = parseInputDate(startText, constraints);
@@ -186,7 +186,7 @@ function DateRangePickerContent({
       return false;
     }
 
-    if (start && end && isAfter(start, end)) {
+    if (start && end && toIsoDate(start) > toIsoDate(end)) {
       setError({ field: "range", message: copy.validation.rangeOrder });
       return false;
     }

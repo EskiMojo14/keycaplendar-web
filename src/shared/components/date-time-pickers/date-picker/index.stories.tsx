@@ -83,6 +83,17 @@ export const ModalKeyboardSelection = ModalCalendar.extend({
   },
 });
 
+export const HistoricalCalendarDate = ModalCalendar.extend({
+  args: { value: "2011-12-30", min: "2011-12-01", max: "2012-01-31" },
+  play: async ({ args, canvas, userEvent }) => {
+    await waitFor(() => expect(canvas.getByText("Fri, 30 Dec 2011")).toBeVisible());
+    const date = await canvas.findByRole("button", { name: /Friday, 30 December 2011/ });
+    date.focus();
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onValueChange).toHaveBeenCalledWith("2011-12-30");
+  },
+});
+
 export const ModalDateInput = ModalCalendar.extend({
   play: async ({ canvas, userEvent }) => {
     const switchMode = canvas.getByRole("button", { name: "Switch to text input" });

@@ -6,6 +6,8 @@ import type { CalendarState } from "react-stately/useCalendarState";
 import { PickerButton } from "#/shared/components/date-time-pickers/picker-button";
 import { WillEmphasize } from "#/shared/components/will-emphasize";
 
+import { formatFullDate, parseIsoDate, pickerLocale, toIsoDate } from "./lib";
+
 interface CalendarDayProps {
   date: CalendarDate;
   state: CalendarState;
@@ -31,6 +33,13 @@ export function CalendarDay({
     state,
     ref,
   );
+  const nativeDate = date.toDate(state.timeZone);
+  const canonicalDate = parseIsoDate(date.toString());
+  const shifted = canonicalDate && toIsoDate(nativeDate) !== date.toString();
+  const label =
+    shifted && buttonProps["aria-label"]
+      ? buttonProps["aria-label"].replace(formatFullDate(nativeDate), formatFullDate(canonicalDate))
+      : buttonProps["aria-label"];
 
   return (
     <td {...cellProps} className={cellClassName} aria-selected={selected}>
@@ -38,10 +47,13 @@ export function CalendarDay({
         {...buttonProps}
         ref={ref}
         className={dayClassName}
+        aria-label={label}
         aria-current={today ? "date" : undefined}
         disabled={isDisabled || (skipUnavailable && isUnavailable)}
       >
-        <WillEmphasize>{formattedDate}</WillEmphasize>
+        <WillEmphasize>
+          {shifted ? date.day.toLocaleString(pickerLocale) : formattedDate}
+        </WillEmphasize>
       </PickerButton>
     </td>
   );
