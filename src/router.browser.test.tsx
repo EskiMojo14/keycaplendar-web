@@ -560,10 +560,19 @@ test("search route saves committed queries and offers removable history", async 
   expect(JSON.parse(localStorage.getItem(historyKey) ?? "null")).toEqual(["botanical"]);
   {
     using fakeTimers = useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
+    let inputTime: number | undefined;
+    input
+      .element()
+      .addEventListener("input", () => (inputTime = performance.now()), { once: true });
     await userEvent.fill(input, "Peach");
-    await fakeTimers.advanceTimersByTimeAsync(1999);
+    if (inputTime === undefined) throw new Error("The search input event did not fire.");
+    const elapsed = performance.now() - inputTime;
+    expect(elapsed).toBeLessThan(2000);
+    // Polling can advance the fake clock while the interaction is in flight, so account for
+    // elapsed time and check the boundary without yielding to other asynchronous work.
+    fakeTimers.advanceTimersByTime(1999 - elapsed);
     expect(JSON.parse(localStorage.getItem(historyKey) ?? "null")).toEqual(["botanical"]);
-    await fakeTimers.advanceTimersByTimeAsync(1);
+    fakeTimers.advanceTimersByTime(1);
     expect(JSON.parse(localStorage.getItem(historyKey) ?? "null")).toEqual(["Peach", "botanical"]);
   }
 
