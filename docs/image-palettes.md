@@ -128,6 +128,18 @@ native stylesheet links and static Storybook deployments with the emitted MSW
 service worker; no application endpoint or proxy is needed for those previews.
 Production continues to serve palettes through the application endpoint.
 
+Keyset cards use the same browser extraction helper,
+`useImagePaletteSeed` from `#/shared/lib/palette/image-seed`. They prefer a
+stored `seed_color` and otherwise extract only after the lazy thumbnail loads,
+so palette extraction does not eagerly fetch off-screen card images.
+The helper ignores stale results when its source changes and logs decoding
+or CORS failures. `imageUrlToSeedColor` exposes the same 128px extraction for
+other browser consumers that do not need the hook. Neither generates palette
+styles in the browser; consumers link the stylesheet endpoint. Extraction is
+wrapped in `createClientOnlyFn` to keep browser-only decoding out of server
+execution. Seed updates are transitions so stylesheet loading does not hide
+already-visible content or interrupt keyboard focus.
+
 The dependency is pinned to 0.4.0 with an ESM import patch; see the
 [patch ledger](../patches/README.md).
 

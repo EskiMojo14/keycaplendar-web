@@ -145,6 +145,55 @@ Styles load through the shared stylesheet. Storybook's **Components / Card**
 includes all variants, media, independent actions, bounded and whole-card button/link actions,
 disabled states, and dragged appearance.
 
+## Keyset cards
+
+`KeysetCard` from `#/shared/components/keyset-card` composes the shared card
+surface for Explore, Search and My Sets. It accepts a `keyset` with `profile`,
+`colorway`, `thumbnail`, `status` and `shipped`, including a complete
+`keysets_with_status` row. It does not fetch catalogue data or own navigation and
+collection membership.
+
+```tsx
+import { KeysetCard } from "#/shared/components/keyset-card";
+
+<KeysetCard keyset={keyset} showStatus onOpen={() => openKeyset(keyset)} />;
+```
+
+The default is a non-interactive card with an `h2` heading. Set `headingLevel`
+to match the surrounding hierarchy. `onOpen` adds a native primary button;
+omit it for static content. An optional `actions` slot renders independent
+footer controls. When both are supplied, the primary hit area is bounded by
+`CardPrimary`, so footer actions cannot open the keyset accidentally.
+Use this callback for an action such as opening a detail dialog, not as a
+substitute for a native navigation link.
+
+Thumbnail media is lazy-loaded with a fixed 16:9 crop. Missing or failed images
+show a labelled `broken_image` placeholder without hiding the title or actions. Unknown
+status is omitted. Status chips, including “Shipped”, are hidden by default;
+set `showStatus={true}` to display them. The shipped chip additionally requires
+`keyset.shipped === true`.
+Status labels use non-interactive `StatusChip` components with named extended
+colours: interest check blue, upcoming purple, live teal, closed blue-grey,
+cancelled red and shipped green. Each has a distinct decorative icon: forum,
+upcoming event, shopping cart, lock, cancel and shipping respectively.
+Text conveys the status independently of colour and icons, and the global
+extended-colour tokens follow theme and contrast.
+The shared surface owns colours, focus, ripple and reduced-motion behaviour.
+An optional `keyset.seed_color` applies the stored thumbnail palette without
+decoding the image again. Otherwise, once the lazy thumbnail has loaded,
+the shared `useImagePaletteSeed` helper extracts a seed from a 128px copy.
+The card links the cacheable `/palettes/v1/<hex>.css` stylesheet and scopes it
+with `data-palette`, following theme and contrast without client-side palette
+generation. Status chips keep their independent extended colours.
+Without a stored seed, missing, undecodable, CORS-blocked or neutral images
+leave the inherited theme in place; extraction failures are logged.
+Changing the thumbnail discards pending results for the old URL.
+Callers must update or clear `seed_color`
+when changing its thumbnail.
+Storybook's **Features / Keyset Card** uses the shared `KatLich` fixture and
+covers status, image failure, long names and independent actions. Its thumbnail
+is a local copy so examples do not depend on Firebase availability.
+
 ## Migrating from tonal cards
 
 The custom `variant="tonal"` is no longer supported. Replace it with

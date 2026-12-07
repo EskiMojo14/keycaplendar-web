@@ -2,10 +2,10 @@ import { expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
 import { List } from "#/shared/components/list";
+import { imageUrlToSeedColor } from "#/shared/lib/palette/image-seed";
 
 import { AdminUserItem } from ".";
 import type { AdminUser, AdminUserDraft } from ".";
-import { avatarImageSeed } from "./avatar-palette";
 
 const account: AdminUser = {
   id: "alex",
@@ -28,7 +28,7 @@ test("derives an avatar seed from decoded image pixels", async () => {
   context.fillRect(0, 0, 2, 2);
   const image = canvas.toDataURL();
 
-  await expect(avatarImageSeed(image)).resolves.toBe("#ff0000");
+  await expect(imageUrlToSeedColor(image)).resolves.toBe("#ff0000");
 });
 
 test("an avatar without a suitable image colour has no image seed", async () => {
@@ -41,7 +41,7 @@ test("an avatar without a suitable image colour has no image seed", async () => 
   context.fillRect(0, 0, 2, 2);
   const image = canvas.toDataURL();
 
-  await expect(avatarImageSeed(image)).resolves.toBeNull();
+  await expect(imageUrlToSeedColor(image)).resolves.toBeNull();
 });
 
 interface ItemProps {
