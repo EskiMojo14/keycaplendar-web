@@ -1,4 +1,4 @@
-import type { Tables } from "#types/supabase.gen";
+import type { Tables } from "#types/supabase";
 
 interface AccountSource {
   id: string;

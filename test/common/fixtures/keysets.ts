@@ -1,6 +1,7 @@
-import type { Tables } from "#types/supabase.gen";
+import type { Keyset } from "#/shared/lib/keysets";
 
-export const katLich: Tables<"keysets_with_status"> = {
+export const katLich: Keyset = {
+  designers: ["eskimojo"],
   id: "4RISZuuZy4k9O6467FHm",
   short_id: "z1hjp97X8L",
   profile: "KAT",
@@ -35,7 +36,8 @@ export const katLich: Tables<"keysets_with_status"> = {
   updated_at: "2021-04-01T00:00:00.000Z",
 };
 
-export const wsMizu: Tables<"keysets_with_status"> = {
+export const wsMizu: Keyset = {
+  designers: ["Rensuya"],
   id: "GsZcIrsGIh6hHNtPQszm",
   short_id: "5JT0-qKbHv",
   profile: "WS",

@@ -44,8 +44,9 @@ Use the [E2E helper](e2e-testing.md#server-function-requests) for Playwright.
 ## Shared data fixtures
 
 Tests and stories can import `katLich` and `wsMizu` from
-`#test/common/fixtures/keysets`. Both are complete, typed
-`keysets_with_status` rows based on the local seeds, including their legacy
+`#test/common/fixtures/keysets`. Both use the query-inferred `Keyset` type from
+`src/shared/lib/keysets.ts`, including embedded designers: eskimojo for KAT Lich
+and Rensuya for WS Mizu. They are based on the local seeds, including their legacy
 identifiers and `thumbs` image URLs. Timestamps are fixed for deterministic
 examples rather than copied from a particular database reset. Local thumbnail
 copies are available alongside the fixtures for offline stories.

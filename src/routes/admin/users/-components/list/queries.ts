@@ -4,7 +4,7 @@ import type { Role, SortBy } from "#/routes/admin/users/-constants";
 import { sharedEnv } from "#/shared/lib/env";
 import type { SortDir } from "#/shared/lib/sort";
 import type { createClient } from "#/shared/lib/supabase";
-import type { Database } from "#types/supabase.gen";
+import type { Database } from "#types/supabase";
 
 type Supabase = ReturnType<typeof createClient>;
 

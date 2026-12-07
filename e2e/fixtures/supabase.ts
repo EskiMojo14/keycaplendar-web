@@ -8,7 +8,7 @@ import type {
 import { createClient } from "@supabase/supabase-js";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import type { Database } from "#types/supabase.gen";
+import type { Database } from "#types/supabase";
 
 import { getLocalSupabase } from "./local-supabase";
 

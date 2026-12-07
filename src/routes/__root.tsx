@@ -82,7 +82,7 @@ import type { AppStore } from "#/shared/store";
 import { useAppDispatch } from "#/shared/store/hooks";
 import { defaultTab } from "#/utils/route";
 import { bypassLocalRequests, devAppUrls } from "#test/common/msw";
-import type { Database } from "#types/supabase.gen";
+import type { Database } from "#types/supabase";
 
 import { tabsSchema as exploreTabsSchema } from "./(keysets)/(explore)/-constants";
 import { tabsSchema as mySetsTabsSchema } from "./(keysets)/_signed-in/my-sets/-constants";
