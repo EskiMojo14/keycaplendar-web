@@ -38,7 +38,7 @@ export async function promiseAllKeyed<T extends Record<PropertyKey, unknown>>(
   return result as AwaitedProperties<T>;
 }
 
-type CodeLanguage = "css" | "esquery" | "js" | "regex" | "ts" | "tsx";
+type CodeLanguage = "css" | "esquery" | "html" | "js" | "regex" | "ts" | "tsx";
 
 /**
  * A utility object for generating code strings, particularly for regular expressions.
