@@ -84,10 +84,10 @@ import { defaultTab } from "#/utils/route";
 import { bypassLocalRequests, devAppUrls } from "#test/common/msw";
 import type { Database } from "#types/supabase.gen";
 
-import { tabsSchema as exploreTabsSchema } from "./(explore)/-constants";
+import { tabsSchema as exploreTabsSchema } from "./(keysets)/(explore)/-constants";
+import { tabsSchema as mySetsTabsSchema } from "./(keysets)/_signed-in/my-sets/-constants";
 import * as copy from "./-copy";
 import { DeleteAccountDialog } from "./-delete-account-dialog";
-import { tabsSchema as mySetsTabsSchema } from "./_signed-in/my-sets/-constants";
 import { tabsSchema as statisticsTabsSchema } from "./statistics/-constants";
 
 import appCss from "#/shared/styles/index.css?url";

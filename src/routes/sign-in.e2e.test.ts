@@ -1,4 +1,4 @@
-import { ExplorePage } from "#/routes/(explore)/{-$tab}.e2e.model";
+import { ExplorePage } from "#/routes/(keysets)/(explore)/{-$tab}.e2e.model";
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
 import { createTest, expect, testUserFixtures } from "#e2e/fixtures";

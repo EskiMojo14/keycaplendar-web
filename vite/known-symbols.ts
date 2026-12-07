@@ -1,8 +1,8 @@
-import { tabs as exploreTabs } from "#/routes/(explore)/-copy";
-import { roleFilters, sortOptions } from "#/routes/_signed-in/admin/users/-copy";
-import { tabs as mySetsTabs } from "#/routes/_signed-in/my-sets/-copy";
+import { tabs as exploreTabs } from "#/routes/(keysets)/(explore)/-copy";
+import { statusAppearance as keysetStatuses } from "#/routes/(keysets)/-components/keyset-card/constants";
+import { tabs as mySetsTabs } from "#/routes/(keysets)/_signed-in/my-sets/-copy";
+import { roleFilters, sortOptions } from "#/routes/admin/users/-copy";
 import { tabs as statisticsTabs } from "#/routes/statistics/-copy";
-import { statusAppearance as keysetStatuses } from "#/shared/components/keyset-card/constants";
 import { contrast, density, theme } from "#/shared/components/prefs/copy";
 
 const knownSymbols = [

@@ -25,14 +25,18 @@ session. The signed-in account button shows the avatar URL from user metadata,
 or the first character of the display name while the image loads or if it is
 unavailable. The root route reads the current account through the request/router's
 TanStack Query client, caching it in memory for one minute. The signed-in pathless
-layout reuses that root context before loading child routes. This is navigation
+layout inside `(keysets)` reuses that root context before loading child routes. This is navigation
 UX, not a substitute for checking authorization in server functions and RLS.
 
 The Admin destination is shown only when the current account has the admin
-role. Its pathless layout checks the cached root account's roles on each route load;
+role. Its `/admin` layout checks the cached root account's roles on each route load;
 signed-out visitors are sent to sign-in and other users to the home page.
 Navigation visibility and route guards do not authorise server operations:
 those must still enforce permissions independently.
+
+Both guards return `{ account }` from `beforeLoad` after their checks.
+TanStack merges this return value directly into route context, giving
+descendant loaders and components a non-null account without repeated guards.
 
 Auth subscriptions remove the cached account when signing out, switching users,
 receiving updated user metadata, or refreshing a token. Removal cancels in-flight

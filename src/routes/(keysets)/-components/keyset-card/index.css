@@ -1,0 +1,36 @@
+.keyset-card {
+  &__thumbnail {
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    background-color: var(--md-sys-color-surface-container);
+  }
+
+  &__image-placeholder {
+    display: grid;
+    flex: none;
+    place-items: center;
+    align-content: center;
+    inline-size: calc(100% + 32px);
+    aspect-ratio: 16 / 9;
+    margin-block: -16px 8px;
+    margin-inline: -16px;
+    padding: 16px;
+    background-color: var(--md-sys-color-surface-container);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  &__image-symbol {
+    --icon-size: 48;
+  }
+
+  &__status {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0;
+    list-style: none;
+    color: var(--card-supporting-color);
+    font: var(--md-sys-typescale-label-large);
+    letter-spacing: var(--md-sys-typescale-label-large-letter-spacing);
+  }
+}

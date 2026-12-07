@@ -25,7 +25,7 @@ import { setupTabNavigationTransitions } from "./transitions";
 
 import "./stories.css";
 
-const exploreRouteApi = getRouteApi("/(explore)/{-$tab}");
+const exploreRouteApi = getRouteApi("/(keysets)/(explore)/{-$tab}");
 
 const destinations = [
   {
@@ -162,7 +162,7 @@ function ShellNavigationLayout() {
 function NavigationDemo({ shell = false }: NavigationDemoProps) {
   const [router] = useState(() => {
     const root = createRootRoute({ component: shell ? ShellNavigationLayout : NavigationLayout });
-    const explore = createRoute({ getParentRoute: () => root, id: "(explore)" });
+    const explore = createRoute({ getParentRoute: () => root, id: "(keysets)/(explore)" });
     const route = createRoute({
       getParentRoute: () => explore,
       path: "{-$tab}",
