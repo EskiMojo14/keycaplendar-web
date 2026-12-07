@@ -104,6 +104,13 @@ catalogueTest("finds a keyset from a misspelled name", async ({ searchPage, page
   await expect(page.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
 });
 
+catalogueTest("finds short profiles with a typing mistake", async ({ page }) => {
+  await page.goto("/search?query=gnk");
+  await expect(page.getByRole("heading", { name: "GMK Bingsu" })).toBeVisible();
+  await page.goto("/search?query=hmk");
+  await expect(page.getByRole("heading", { name: "GMK Bingsu" })).toBeVisible();
+});
+
 test("the search page shows an editable search bar in place of its app bar title", async ({
   searchPage,
   navigationBar,

@@ -217,7 +217,7 @@ test("ranks name matches ahead of related matches before limiting results", asyn
   expect(fullName.map((keyset) => keyset.id)).toEqual([ids.exact, ids.prefix, ids.substring]);
 });
 
-test("finds misspelled names after literal matches without broadening short searches", async ({
+test("finds misspelled names after literal matches", async ({
   supabase,
   supabaseAdmin: admin,
   testStack,
