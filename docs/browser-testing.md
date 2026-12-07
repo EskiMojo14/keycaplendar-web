@@ -11,7 +11,9 @@ The browser project loads `test/browser/setup.ts` for shared CSS and
 `vitest-browser-react` initialisation. Use awaited `page.render` calls and the
 returned `rerender` helper, not direct renderer imports or manual React roots.
 Cleanup runs before the next test, including custom containers appended directly
-to `document.body`.
+to `document.body`, so the rendered UI remains available for inspection after a
+test. MSW handlers are also reset before the next test, after renderer cleanup,
+so pending work can still use the current test's handlers.
 
 Use `page.renderWithProviders` when a component needs application contexts. It
 creates an isolated Redux store, query client and memory router, supplies the

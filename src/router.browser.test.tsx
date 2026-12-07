@@ -546,7 +546,7 @@ test("search route saves committed queries and offers removable history", async 
     InnerWrap: RootLayout,
     defaultViewTransition: false,
   });
-  const { unmount } = await page.render(<RouterProvider router={router} />);
+  await page.render(<RouterProvider router={router} />);
   const input = page.getByRole("searchbox", { name: "Search keysets" });
   await expect.element(input).toHaveValue("123");
   await userEvent.fill(input, "Botanical");
@@ -585,7 +585,6 @@ test("search route saves committed queries and offers removable history", async 
   await page.getByRole("button", { name: "botanical", exact: true }).click();
   await expect.element(input).toHaveValue("botanical");
   await expect.poll(() => router.state.location.search.query).toBe("botanical");
-  await unmount();
 });
 
 test("search route does not save an IME confirmation as a search", async () => {

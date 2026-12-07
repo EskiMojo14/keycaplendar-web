@@ -1,6 +1,6 @@
 import "#test/common/setup";
 import { network } from "virtual:msw";
-import { beforeAll, afterEach, afterAll } from "vite-plus/test";
+import { beforeAll, beforeEach, afterAll } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 
 import { loadBrowserPolyfills } from "#/shared/lib/browser-polyfills";
@@ -26,5 +26,6 @@ network.configure({
 });
 
 beforeAll(() => enableMsw());
-afterEach(() => network.resetHandlers());
+// Renderer cleanup is registered first, so its effects still have this test's handlers.
+beforeEach(() => network.resetHandlers());
 afterAll(() => network.disable());
