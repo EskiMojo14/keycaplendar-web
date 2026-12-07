@@ -1,5 +1,5 @@
 import { useDebouncedValue, useDebouncer } from "@tanstack/react-pacer";
-import { queryOptions, useQuery } from "@tanstack/react-query";
+import { noop, useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import * as v from "valibot";
@@ -9,15 +9,16 @@ import { List, ListItem, ListItemAction } from "#/shared/components/list";
 import { MenuGroup } from "#/shared/components/menu";
 import { SearchSuggestions } from "#/shared/components/search/search-suggestions";
 import { MdSymbol } from "#/shared/components/symbol";
-import { searchKeysetsQuery } from "#/shared/lib/keysets";
 import { pageMetadata } from "#/shared/lib/metadata";
 import { normalizeSearchText } from "#/shared/lib/search-text";
 import { showSnackbar } from "#/shared/lib/snackbar";
-import type { createClient } from "#/shared/lib/supabase";
 import { useAppDispatch } from "#/shared/store/hooks";
 
 import * as copy from "./-copy";
-import { SearchEmptyState } from "./-empty-state";
+import { keysetSearchOptions, searchResultLimit } from "./-queries";
+import { SearchResults } from "./-results";
+
+import resultsStyles from "./-results.css?url";
 
 const historyKey = "keycaplendar.search-history";
 const historyLimit = 8;
@@ -35,22 +36,6 @@ const searchSchema = v.looseObject({
 });
 const historySchema = v.array(v.string());
 
-function keysetSuggestionOptions(supabase: ReturnType<typeof createClient>, searchTerm: string) {
-  // The public catalogue cache depends on the search text, not the transport client.
-  // oxlint-disable-next-line @tanstack/query/exhaustive-deps
-  return queryOptions({
-    queryKey: ["keyset-suggestions", searchTerm],
-    retry: 1,
-    queryFn: async ({ signal }) => {
-      const { data, error } = await searchKeysetsQuery(supabase, searchTerm)
-        .limit(suggestionLimit)
-        .abortSignal(signal);
-      if (error) throw error;
-      return data;
-    },
-  });
-}
-
 function readHistory() {
   const stored = window.localStorage.getItem(historyKey);
   if (stored === null) return [];
@@ -63,7 +48,33 @@ function readHistory() {
 
 export const Route = createFileRoute("/(keysets)/search/")({
   validateSearch: searchSchema,
-  head: () => pageMetadata({ ...copy.metadata, canonicalPath: "/search" }),
+  loaderDeps: ({ search }) => ({ query: search.query?.trim() ?? "" }),
+  loader: async ({ context: { queryClient, supabase }, deps: { query } }) => {
+    if (!query) return { palettes: [] };
+    // Query state owns errors so the page keeps its search bar and inline retry.
+    const keysets = await queryClient
+      .query({ ...keysetSearchOptions(supabase, query, searchResultLimit), staleTime: "static" })
+      .catch(noop);
+    const palettes = new Set(
+      keysets?.flatMap(({ seed_color }) => (seed_color ? [seed_color.slice(1)] : [])),
+    );
+    return { palettes: [...palettes] };
+  },
+  head: ({ loaderData }) => {
+    const metadata = pageMetadata({ ...copy.metadata, canonicalPath: "/search" });
+    return {
+      ...metadata,
+      links: [
+        ...metadata.links,
+        { rel: "stylesheet", href: resultsStyles },
+        ...(loaderData?.palettes.map((palette) => ({
+          rel: "stylesheet",
+          href: `/palettes/v1/${palette}.css`,
+          precedence: "palette",
+        })) ?? []),
+      ],
+    };
+  },
   staticData: {
     appBar: {
       search: <SearchAppBar />,
@@ -85,7 +96,8 @@ export const Route = createFileRoute("/(keysets)/search/")({
 // oxlint-disable-next-line react/only-export-components
 function SearchPage() {
   const { query } = Route.useSearch();
-  return <SearchEmptyState query={query} />;
+  const { supabase } = Route.useRouteContext();
+  return <SearchResults query={query ?? ""} supabase={supabase} />;
 }
 
 // oxlint-disable-next-line react/only-export-components
@@ -103,7 +115,7 @@ function SearchAppBar() {
   const [debouncedTerm] = useDebouncedValue(searchTerm, { wait: 300 });
   const isCurrentTerm = Boolean(searchTerm) && searchTerm === debouncedTerm;
   const suggestionsQuery = useQuery({
-    ...keysetSuggestionOptions(supabase, searchTerm),
+    ...keysetSearchOptions(supabase, searchTerm, suggestionLimit),
     enabled: isCurrentTerm,
   });
   const historySuggestions = history.map((value) => ({

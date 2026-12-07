@@ -6,6 +6,7 @@ import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.mod
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
 import { code } from "#/utils";
 import { createTest, expect, supabaseFixtures } from "#e2e/fixtures";
+import { katLich } from "#test/common/fixtures/keysets";
 
 import { SearchPage } from "./index.e2e.model";
 
@@ -22,7 +23,7 @@ test("keeps recent searches available and retries after a catalogue error", asyn
     http.post("*/rest/v1/rpc/search_keysets", () =>
       unavailable
         ? HttpResponse.json({ message: "Unavailable" }, { status: 503 })
-        : HttpResponse.json([{ profile: "Cherry", colorway: "Peach" }]),
+        : HttpResponse.json([{ ...katLich, profile: "Cherry", colorway: "Peach", thumbnail: "" }]),
     ),
   );
   await page.addInitScript(() =>
@@ -109,8 +110,9 @@ test("the search page shows an editable search bar in place of its app bar title
   await expect(searchPage.prompt).toBeVisible();
   await expect(page.getByText("Enter a keyset name in the search bar above.")).toBeVisible();
 
-  await searchPage.search.fill("Peach");
-  await expect(searchPage.search).toHaveValue("Peach");
+  const unmatchedQuery = `Missing keyset ${randomUUID()}`;
+  await searchPage.search.fill(unmatchedQuery);
+  await expect(searchPage.search).toHaveValue(unmatchedQuery);
   await expect(searchPage.noResults).toBeVisible();
   await page.keyboard.press("Tab");
   await expect(searchPage.clear).toBeFocused();
@@ -124,20 +126,88 @@ test("the search page shows an editable search bar in place of its app bar title
   await expect(searchPage.search).toHaveCount(0);
 });
 
-test("a query shows the no-results state until it is cleared", async ({ searchPage, page }) => {
-  await page.goto("/search?query=Peach");
+test("an unmatched query shows the no-results state until it is cleared", async ({
+  searchPage,
+  page,
+}) => {
+  const unmatchedQuery = `Missing keyset ${randomUUID()}`;
+  await page.goto(`/search?query=${encodeURIComponent(unmatchedQuery)}`);
   await page.waitForLoadState("networkidle");
-  await expect(searchPage.search).toHaveValue("Peach");
+  await expect(searchPage.search).toHaveValue(unmatchedQuery);
   await expect(searchPage.noResults).toBeVisible();
   await expect(page.getByText("Try a different search.")).toBeVisible();
 
   await searchPage.search.fill("   ");
   await expect(searchPage.prompt).toBeVisible();
-  await searchPage.search.fill("Cherry");
+  await searchPage.search.fill(`${unmatchedQuery} again`);
   await expect(searchPage.noResults).toBeVisible();
   await searchPage.clear.click();
   await expect(searchPage.prompt).toBeVisible();
 });
+
+catalogueTest(
+  "renders only the top ten ranked cards and preloads their palette stylesheets",
+  async ({ searchPage, supabaseAdmin: admin, testStack, page }) => {
+    const suffix = randomUUID();
+    const profile = `Card results ${suffix}`;
+    const designer = `Card designer ${suffix}`;
+    const keysets = Array.from({ length: 12 }, (_, index) => ({
+      id: `card-result-${suffix}-${index}`,
+      profile,
+      colorway: `Match ${String(index + 1).padStart(2, "0")}`,
+      ic_date: "2026-01-01",
+      thumbnail: "",
+      details: "",
+      seed_color: index < 10 ? "#6750a4" : "#ff0000",
+    }));
+    testStack.defer(async () => {
+      await admin.from("profiles").delete().eq("name", profile).throwOnError();
+    });
+    testStack.defer(async () => {
+      await admin.from("designers").delete().eq("username", designer).throwOnError();
+    });
+    testStack.defer(async () => {
+      await admin
+        .from("keysets")
+        .delete()
+        .in(
+          "id",
+          keysets.map(({ id }) => id),
+        )
+        .throwOnError();
+    });
+    await admin.from("profiles").insert({ name: profile }).throwOnError();
+    await admin.from("designers").insert({ username: designer }).throwOnError();
+    await admin.from("keysets").insert(keysets).throwOnError();
+    const firstKeyset = keysets[0];
+    if (!firstKeyset) throw new Error("First search fixture unavailable.");
+    await admin
+      .from("designs")
+      .insert({ keyset_id: firstKeyset.id, designer_name: designer })
+      .throwOnError();
+
+    const response = await page.goto(`/search?query=${encodeURIComponent(profile)}`);
+    if (!response) throw new Error("Search document response unavailable.");
+    const html = await response.text();
+    const head = html.slice(0, html.indexOf("</head>"));
+    expect(head.match(/href="\/palettes\/v1\/6750a4\.css"/g)).toHaveLength(1);
+    expect(head).not.toContain('href="/palettes/v1/ff0000.css"');
+    const results = page.getByRole("region", { name: "Search results", exact: true });
+    await expect(results.getByRole("article")).toHaveCount(10);
+    const expectedNames = keysets.slice(0, 10).map(({ colorway }) => `${profile} ${colorway}`);
+    await expect(results.getByRole("heading", { level: 2 })).toHaveText(expectedNames);
+    await expect(results.getByText(designer, { exact: true })).toBeVisible();
+    await expect(results.getByRole("status")).toHaveText("Top 10 matches");
+
+    const lastName = `${profile} Match 12`;
+    await searchPage.search.fill(lastName);
+    await expect(results.getByRole("article")).toHaveCount(1);
+    await expect(results.getByRole("heading", { level: 2 })).toHaveText(lastName);
+    await searchPage.clear.click();
+    await expect(searchPage.prompt).toBeVisible();
+    await expect(page.getByRole("article")).toHaveCount(0);
+  },
+);
 
 test("the search URL updates after typing settles", async ({ searchPage, page }) => {
   await page.goto("/search?query=Peach");
