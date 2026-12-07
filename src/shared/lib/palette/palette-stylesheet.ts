@@ -2,6 +2,7 @@ import {
   type MaterialPaletteStyles,
   seedToMaterialPalettes,
 } from "#/shared/lib/palette/image-palette";
+import { code } from "#/utils";
 
 import { contrastStylesheet } from "./contrast-stylesheet";
 
@@ -14,7 +15,7 @@ export const isPaletteHex = (hex: string) => paletteHexPattern.test(hex);
 const declarationBlock = (styles: MaterialPaletteStyles) =>
   Object.entries(styles)
     .filter(([property]) => !property.endsWith("-is-light"))
-    .map(([property, value]) => `${property}:${String(value)}`)
+    .map(([property, value]) => code.css`${property}:${String(value)}`)
     .join(";");
 
 export function hexToPaletteStylesheet(hex: string): string {

@@ -5,6 +5,7 @@ import { expect, userEvent, waitFor } from "storybook/test";
 import { Button } from "#/shared/components/buttons/button";
 import { Card } from "#/shared/components/card";
 import type { CardVariant } from "#/shared/components/card";
+import { code } from "#/utils";
 import preview from "#storybook/preview";
 
 import { imageToMaterialPalettes } from "./image-palette";
@@ -247,7 +248,7 @@ export const UploadInteraction = UploadableImage.extend({
 
     const grayImage = new File(
       [
-        '<svg xmlns="http://www.w3.org/2000/svg" width="2" height="2"><rect width="2" height="2" fill="#808080"/></svg>',
+        code.html`<svg xmlns="http://www.w3.org/2000/svg" width="2" height="2"><rect width="2" height="2" fill="#808080"/></svg>`,
       ],
       "grey.svg",
       { type: "image/svg+xml" },

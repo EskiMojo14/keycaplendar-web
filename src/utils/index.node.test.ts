@@ -65,6 +65,34 @@ describe("code", () => {
 
     expect(source).toBe(String.raw`const pattern = /a\d+/literal;`);
   });
+
+  it("dedents snippets while preserving nested and interpolated formatting", () => {
+    const declarations = code.css`
+      color: red;
+      background: blue;
+    `;
+    const source = code.css`
+      .card {
+        ${declarations}
+      }
+    `;
+
+    expect(source).toBe(".card {\n  color: red;\n  background: blue;\n}");
+  });
+
+  it("preserves regular-expression escapes that dedent would otherwise unescape", () => {
+    const pattern = code.regex`\bword\b\d+\n`;
+
+    expect(pattern).toBe("\\bword\\b\\d+\\n");
+  });
+
+  it("configures snippets without changing the default tags or inherited options", () => {
+    const untrimmed = code.withOptions({ trimWhitespace: false });
+    const pattern = untrimmed.withOptions().regex`\bheading[ ] `;
+
+    expect(pattern).toBe("\\bheading[ ] ");
+    expect(code.regex`\bheading[ ] `).toBe("\\bheading[ ]");
+  });
 });
 
 describe("promiseAllKeyed", () => {

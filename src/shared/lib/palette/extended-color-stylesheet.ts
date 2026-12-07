@@ -1,5 +1,7 @@
 import { argbFromHex } from "@material/material-color-utilities";
 
+import { code } from "#/utils";
+
 import { contrastStylesheet } from "./contrast-stylesheet";
 import { extendedColorTokens } from "./extended-color";
 import type { ExtendedColorTokens } from "./extended-color";
@@ -28,9 +30,9 @@ function declarationBlock(tokens: ExtendedColorTokens, prefix = "--md-extended-c
     const [light, dark] = value.match(hexColorPattern) ?? [];
     if (!light || !dark) throw new Error(`Missing light/dark colours for ${property}`);
     const flags = schemeLightnessTokens(property, argbFromHex(light), argbFromHex(dark));
-    declarations.push(`${property}:${value}`);
-    for (const [name, flag] of Object.entries(flags)) declarations.push(`${name}:${flag}`);
-    declarations.push(`${lightnessProperty(property)}:${schemeLightnessValue(property)}`);
+    declarations.push(code.css`${property}:${value}`);
+    for (const [name, flag] of Object.entries(flags)) declarations.push(code.css`${name}:${flag}`);
+    declarations.push(code.css`${lightnessProperty(property)}:${schemeLightnessValue(property)}`);
   }
   return declarations.join(";");
 }

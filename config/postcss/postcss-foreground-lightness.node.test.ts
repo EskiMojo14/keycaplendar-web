@@ -39,7 +39,7 @@ test("pairs palette colors, including mixed ones, with a foreground lightness fl
 test("retains a source filename for generated palette aliases", async () => {
   const filename = "/project/styles.css";
   const result = await postcss([postcssForegroundLightness()]).process(
-    "a { color: var(--md-sys-color-on-primary); }",
+    code.css`a { color: var(--md-sys-color-on-primary); }`,
     { from: filename },
   );
   const sources: Array<string | undefined> = [];
