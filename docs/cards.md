@@ -171,6 +171,13 @@ rather than maintaining a separate relationship type. Apply filters, limits and
 abort signals to these builders; do not replace their select with one that omits
 designers. Search suggestions use the same joined shape.
 
+The Search page preloads the top ten ranked matches through its route loader,
+then renders them as cards in a responsive grid. The loader supplies each
+distinct stored seed's palette stylesheet to the route head, alongside the
+results layout stylesheet. Blank searches skip catalogue reads. The query cache
+keeps results for each search separate; errors offer a retry, and failed
+background refreshes leave the last loaded cards visible.
+
 The `(keysets)` route group colocates Explore, Search and My Sets without
 adding a URL segment. My Sets remains under the group's `_signed-in` layout.
 The shared feature components live in `-components`, which is excluded from

@@ -9,6 +9,20 @@ export const suggestions = {
   retry: "Try again",
 } as const;
 
+export const results = {
+  title: "Search results",
+  loading: "Loading keysets…",
+  updating: "Updating keysets…",
+  errorTitle: "Search results could not be loaded",
+  errorDescription: "Check your connection and try again.",
+  refreshError: "Search results could not be updated. Showing the last loaded results.",
+  retry: "Retry search",
+  summary(count: number) {
+    const formattedCount = count.toLocaleString("en-GB");
+    return `Top ${formattedCount} ${count === 1 ? "match" : "matches"}`;
+  },
+} as const;
+
 export const metadata = {
   title: "Search Keycap Sets",
   description: "Search the Keycaplendar catalogue of keycap sets.",
