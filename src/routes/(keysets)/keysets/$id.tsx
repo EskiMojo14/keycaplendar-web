@@ -1,6 +1,8 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useCanGoBack, useRouter } from "@tanstack/react-router";
 
+import { IconButton } from "#/shared/components/buttons/icon-button";
+import { MdSymbol } from "#/shared/components/symbol";
 import { pageMetadata } from "#/shared/lib/metadata";
 
 import { KeysetDetail } from "./-detail";
@@ -10,6 +12,12 @@ import { keysetDetailOptions } from "./-detail-query";
 import detailStyles from "./-detail.css?url";
 
 export const Route = createFileRoute("/(keysets)/keysets/$id")({
+  staticData: {
+    appBar: {
+      title: <DetailTitle />,
+      navigation: <DetailBack />,
+    },
+  },
   loader: ({ context: { queryClient, supabase }, params: { id } }) =>
     queryClient.query({ ...keysetDetailOptions(supabase, id), staleTime: "static" }),
   head: ({ loaderData, params }) => {
@@ -34,10 +42,43 @@ export const Route = createFileRoute("/(keysets)/keysets/$id")({
   component: RouteComponent,
 });
 
-// oxlint-disable-next-line react/only-export-components
-function RouteComponent() {
+function useKeyset() {
   const { id } = Route.useParams();
   const { supabase } = Route.useRouteContext();
   const { data: keyset } = useSuspenseQuery(keysetDetailOptions(supabase, id));
+  return keyset;
+}
+
+// oxlint-disable-next-line react/only-export-components
+function DetailTitle() {
+  const keyset = useKeyset();
+  return `${keyset.profile} ${keyset.colorway}`;
+}
+
+// oxlint-disable-next-line react/only-export-components
+function DetailBack() {
+  const router = useRouter();
+  const canGoBack = useCanGoBack();
+  return (
+    <IconButton
+      color="standard"
+      aria-label={copy.back}
+      tooltip={copy.back}
+      tooltipOpts={{ placement: "bottom" }}
+      icon={<MdSymbol flipRtl>arrow_back</MdSymbol>}
+      onClick={() => {
+        if (canGoBack) {
+          router.history.back();
+        } else {
+          void router.navigate({ to: "/{-$tab}", params: { tab: undefined } });
+        }
+      }}
+    />
+  );
+}
+
+// oxlint-disable-next-line react/only-export-components
+function RouteComponent() {
+  const keyset = useKeyset();
   return <KeysetDetail keyset={keyset} />;
 }
