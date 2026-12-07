@@ -76,6 +76,10 @@ on failure. Its timer methods have the same names as Vitest's; pass Vitest
 fake-timer options when only specific APIs should be replaced. Do not nest
 fake-timer scopes.
 
+For pending void-valued work, `using gate = createDisposablePromise()` from
+`#test/common/disposable-promise` provides a promise and its resolvers, and
+resolves it on scope exit so waiting work is released even after a failure.
+
 Test user-visible behaviour and accessibility, not styling. Do not assert
 computed styles, CSS classes or style values; verify visual appearance through
 visual review instead. Temporary probe tests may inspect styling for one-off
