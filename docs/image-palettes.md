@@ -1,9 +1,15 @@
 # Image palettes
 
-Extract a seed color from decoded image pixels with `imageToSeedColor`, then
-generate Material system colors from that seed with `seedToMaterialPalette`.
-Both steps run synchronously in the browser and on the server; neither loads
-images, fetches URLs, or depends on canvas, `document`, or Node APIs.
+For rendered content, prefer the cacheable [palette stylesheet](#palette-stylesheets)
+and [extended-colour stylesheet](#extended-colours) endpoints over calling
+palette generators in consumers. They avoid repeated generation and follow
+theme and contrast preferences without additional JavaScript.
+
+Extract a seed colour from decoded image pixels with `imageToSeedColor`.
+Use `seedToMaterialPalette` directly when a stylesheet cannot meet the need,
+such as when JavaScript needs the generated values. Both functions run
+synchronously in the browser and on the server; neither loads images, fetches
+URLs, or depends on canvas, `document`, or Node APIs.
 
 ```tsx
 import { imageToSeedColor, seedToMaterialPalette } from "#/shared/lib/palette/image-palette";
@@ -56,11 +62,8 @@ is also available on `keysets_with_status`. Store only the seed, not the derived
 style objects; this avoids decoding the image again or storing palettes for
 multiple contrast levels.
 
-```tsx
-const styles =
-  keyset.seed_color === null ? undefined : seedToMaterialPalette(keyset.seed_color, "high");
-const preview = <section style={styles}>Keyset-themed content</section>;
-```
+Use the stored seed with the [palette stylesheet](#palette-stylesheets) when
+rendering the keyset.
 
 `seedToMaterialPalette` generates only the requested contrast: `standard`
 (the default), `medium`, or `high`. These use Material contrast levels 0, 0.5,
@@ -76,7 +79,7 @@ no colors qualify.
 
 ## Palette stylesheets
 
-To theme server-rendered content without shipping the generator to the client,
+To theme content without shipping the generator to the client,
 link `/palettes/v1/<hex>.css`, where `<hex>` is the stored seed without `#`.
 Then mark the themed container with a matching `data-palette` attribute:
 
@@ -134,7 +137,8 @@ roles and lightness flags for all supported contrast levels. The Figma exports
 contain only system colours; run `vp run generate-palette` after changing those
 exports, the shared seeds or the generator.
 
-Use `extendedColorTokens` for a stored colour code's optional hex value. It
+When JavaScript needs the generated values, use `extendedColorTokens` for a
+stored colour code's optional hex value. It
 returns the four matching `color`, `onColor`, `colorContainer`, and
 `onColorContainer` roles as `light-dark()` values, using the supplied colour's
 own hue and chroma without harmonising it to the image palette. It accepts the
@@ -157,7 +161,7 @@ ancestor must provide the appropriate `color-scheme`. The generated roles are
 display colours, not a guarantee of a physical colour match. Do not rely on
 colour alone to convey meaning.
 
-For server-rendered content, link `/extended-colors/v1/<hex>.css` using the
+For rendered content, prefer linking `/extended-colors/v1/<hex>.css` using the
 lowercase hex without `#`, and add `data-extended-color="<hex>"` to the element
 using the colours:
 

@@ -111,6 +111,14 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
   Follow [Stylesheet loading](docs/stylesheet-loading.md) for shared and
   route-specific styles and the story/test exception.
 
+## Dynamic colours
+
+- Prefer the cacheable palette and extended-colour stylesheet endpoints when
+  applying dynamic colours, rather than calling palette generators in
+  consumers. Extract image seeds as needed, and call generators directly when
+  a stylesheet cannot meet the need, such as obtaining colour values in
+  JavaScript. Follow [Image palettes](docs/image-palettes.md).
+
 ## Component CSS
 
 - Always give a symbol in an empty state a backdrop shape. Do not add a
