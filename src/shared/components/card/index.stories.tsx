@@ -11,7 +11,7 @@ const variants = ["elevated", "filled", "outlined"] as const;
 
 function Landscape() {
   return (
-    <svg viewBox="0 0 640 360" aria-hidden="true" focusable="false">
+    <svg className="card-story-media" viewBox="0 0 640 360" aria-hidden="true" focusable="false">
       <path fill="var(--md-sys-color-primary-container)" d="M0 0H640V360H0Z" />
       <circle fill="var(--md-sys-color-tertiary)" cx="475" cy="96" r="44" />
       <path fill="var(--md-sys-color-primary)" d="M0 290 210 80 490 360H0Z" />

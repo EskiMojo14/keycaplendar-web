@@ -1,4 +1,25 @@
 .keyset-card {
+  & &__name {
+    font: var(--md-sys-typescale-headline-small);
+    letter-spacing: var(--md-sys-typescale-headline-small-letter-spacing);
+  }
+
+  & &__designer {
+    color: var(--md-sys-color-on-surface);
+    font: var(--md-sys-typescale-title-small);
+    letter-spacing: var(--md-sys-typescale-title-small-letter-spacing);
+  }
+
+  &__period {
+    font: var(--md-sys-typescale-body-medium);
+    letter-spacing: var(--md-sys-typescale-body-medium-letter-spacing);
+  }
+
+  &__thumbnail,
+  &__image-placeholder {
+    border-radius: var(--md-sys-shape-medium);
+  }
+
   &__thumbnail {
     aspect-ratio: 16 / 9;
     object-fit: cover;
@@ -21,16 +42,5 @@
 
   &__image-symbol {
     --icon-size: 48;
-  }
-
-  &__status {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    padding: 0;
-    list-style: none;
-    color: var(--card-supporting-color);
-    font: var(--md-sys-typescale-label-large);
-    letter-spacing: var(--md-sys-typescale-label-large-letter-spacing);
   }
 }
