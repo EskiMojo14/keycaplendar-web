@@ -196,9 +196,9 @@ leave the inherited theme in place; extraction failures are logged.
 Changing the thumbnail discards pending results for the old URL.
 Callers must update or clear `seed_color`
 when changing its thumbnail.
-Storybook's **Features / Keyset Card** uses the shared `KatLich` fixture and
-covers status, image failure, long names and independent actions. Its thumbnail
-is a local copy so examples do not depend on Firebase availability.
+Storybook's **Features / Keyset Card** offers the shared `katLich` and `wsMizu`
+fixtures and covers status, image failure, long names and independent actions.
+Their thumbnails are local copies so examples do not depend on Firebase availability.
 
 ## Migrating from tonal cards
 

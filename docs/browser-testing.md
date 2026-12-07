@@ -43,19 +43,20 @@ Use the [E2E helper](e2e-testing.md#server-function-requests) for Playwright.
 
 ## Shared data fixtures
 
-Tests and stories can import `KatLich` from
-`#test/common/fixtures/kat-lich`. It is a complete, typed
-`keysets_with_status` row based on the local KAT Lich seed, including its
-legacy identifiers and working `thumbs` image URL. Timestamps are fixed for
-deterministic examples rather than copied from a particular database reset.
+Tests and stories can import `katLich` and `wsMizu` from
+`#test/common/fixtures/keysets`. Both are complete, typed
+`keysets_with_status` rows based on the local seeds, including their legacy
+identifiers and `thumbs` image URLs. Timestamps are fixed for deterministic
+examples rather than copied from a particular database reset. Local thumbnail
+copies are available alongside the fixtures for offline stories.
 
 Treat the shared fixture as read-only. Use a spread for scenario-specific
 overrides, and replace arrays rather than mutating the fixture's arrays:
 
 ```ts
-import { KatLich } from "#test/common/fixtures/kat-lich";
+import { katLich } from "#test/common/fixtures/keysets";
 
-const withoutSalesGraph = { ...KatLich, sales_graph: null };
+const withoutSalesGraph = { ...katLich, sales_graph: null };
 ```
 
 ## Spies and assertions

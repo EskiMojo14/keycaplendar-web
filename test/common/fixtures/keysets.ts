@@ -1,6 +1,6 @@
 import type { Tables } from "#types/supabase.gen";
 
-export const KatLich: Tables<"keysets_with_status"> = {
+export const katLich: Tables<"keysets_with_status"> = {
   id: "4RISZuuZy4k9O6467FHm",
   short_id: "z1hjp97X8L",
   profile: "KAT",
@@ -33,4 +33,39 @@ export const KatLich: Tables<"keysets_with_status"> = {
   ship_date: null,
   created_at: "2019-10-31T00:00:00.000Z",
   updated_at: "2021-04-01T00:00:00.000Z",
+};
+
+export const wsMizu: Tables<"keysets_with_status"> = {
+  id: "GsZcIrsGIh6hHNtPQszm",
+  short_id: "5JT0-qKbHv",
+  profile: "WS",
+  colorway: "Mizu",
+  ic_date: "2024-07-10",
+  gb_launch: "2024-07-18",
+  gb_launch_precision: "day",
+  gb_end: "2024-08-13",
+  status: "closed",
+  status_override: null,
+  thumbnail:
+    "https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FwsMizuT20240716212545.png?alt=media&token=25668832-196f-47f2-96b1-e59fcf4c5084",
+  details: "https://geekhack.org/index.php?topic=123291.0",
+  sales_graph: null,
+  notes: "Shipped January 2025",
+  shipped: true,
+  manufacturer: null,
+  material: null,
+  revision: null,
+  seed_color: null,
+  supplemental_images: [],
+  _eta: null,
+  _eta_precision: null,
+  eta: null,
+  _original_eta: null,
+  _original_eta_precision: null,
+  original_eta: null,
+  _ship_date: null,
+  _ship_date_precision: null,
+  ship_date: null,
+  created_at: "2024-07-10T00:00:00.000Z",
+  updated_at: "2025-01-01T00:00:00.000Z",
 };

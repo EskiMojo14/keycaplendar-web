@@ -5,7 +5,7 @@ import { expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
 import { Button } from "#/shared/components/buttons/button";
-import { KatLich } from "#test/common/fixtures/kat-lich";
+import { katLich } from "#test/common/fixtures/keysets";
 
 import { KeysetCard } from ".";
 
@@ -34,7 +34,7 @@ test("palette stylesheet loading keeps card actions visible and keyboard-accessi
     await page.render(
       <Suspense fallback={<p>Loading keyset</p>}>
         <KeysetCard
-          keyset={{ ...KatLich, thumbnail }}
+          keyset={{ ...katLich, thumbnail }}
           onOpen={open}
           actions={<Button onClick={save}>Add to favourites</Button>}
         />
