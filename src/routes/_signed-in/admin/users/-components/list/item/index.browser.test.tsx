@@ -5,6 +5,7 @@ import { List } from "#/shared/components/list";
 
 import { AdminUserItem } from ".";
 import type { AdminUser, AdminUserDraft } from ".";
+import { avatarImageSeed } from "./avatar-palette";
 
 const account: AdminUser = {
   id: "alex",
@@ -16,6 +17,32 @@ const account: AdminUser = {
   isEditor: false,
   designerUsername: null,
 };
+
+test("derives an avatar seed from decoded image pixels", async () => {
+  const canvas = document.createElement("canvas");
+  canvas.width = 2;
+  canvas.height = 2;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Canvas 2D context is unavailable");
+  context.fillStyle = "#ff0000";
+  context.fillRect(0, 0, 2, 2);
+  const image = canvas.toDataURL();
+
+  await expect(avatarImageSeed(image)).resolves.toBe("#ff0000");
+});
+
+test("an avatar without a suitable image colour has no image seed", async () => {
+  const canvas = document.createElement("canvas");
+  canvas.width = 2;
+  canvas.height = 2;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Canvas 2D context is unavailable");
+  context.fillStyle = "#808080";
+  context.fillRect(0, 0, 2, 2);
+  const image = canvas.toDataURL();
+
+  await expect(avatarImageSeed(image)).resolves.toBeNull();
+});
 
 interface ItemProps {
   user: AdminUser;

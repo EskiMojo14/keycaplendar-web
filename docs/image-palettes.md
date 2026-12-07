@@ -109,6 +109,17 @@ Prefer a thumbnail for large images, and avoid recomputing the palette on every
 render. Different image decoders can produce different pixels; use the same
 extracted seed on the server and client to get the same palette.
 
+Admin user list items derive a local palette from a 128px avatar thumbnail in
+the browser. While the image loads, or if it cannot be decoded, read through
+CORS, or scored, the item's avatar colour supplies its Material 500 seed
+(beige uses its custom seed). If neither provides a seed, the inherited theme
+remains in use. Each seed loads the cacheable palette stylesheet described above,
+and themes the entire item. Palettes follow the current theme and contrast
+preference; changing an avatar cannot apply an older image's result to the item.
+Storybook's development and test servers serve these stylesheets with the same
+generator. A static Storybook deployment needs the palette endpoint or a proxy
+to the application to display these themed items.
+
 The dependency is pinned to 0.4.0 with an ESM import patch; see the
 [patch ledger](../patches/README.md).
 

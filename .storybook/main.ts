@@ -1,6 +1,10 @@
 import { defineMain } from "@storybook/tanstack-react/node";
 import remarkGfm from "remark-gfm";
 
+// Storybook loads its configuration with Node's native TypeScript support.
+// oxlint-disable-next-line project/prefer-directory-imports
+import { paletteStylesheetPlugin } from "./palette-plugin.ts";
+
 export default defineMain({
   stories: ["../src/**/*.mdx", "../src/**/*.stories.@(js|jsx|mjs|ts|tsx)"],
   addons: [
@@ -15,4 +19,9 @@ export default defineMain({
   ],
   framework: "@storybook/tanstack-react",
   storySorts: [{ method: "alphabetical", order: ["Foundations", "Components"] }],
+  viteFinal(config) {
+    config.plugins ??= [];
+    config.plugins.push(paletteStylesheetPlugin());
+    return config;
+  },
 });

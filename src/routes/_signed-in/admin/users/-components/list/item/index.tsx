@@ -13,6 +13,8 @@ import type { AutocompleteFieldOption } from "#/shared/components/text-field/aut
 import type { ExtendedColor } from "#/shared/constants/colors";
 import { usePrepareSoundEffect } from "#/shared/lib/feedback/sounds";
 
+import { useAvatarPaletteSeed } from "./avatar-palette";
+
 const userItemBem = BEMHelper("admin-user-item");
 const dateFormatter = new Intl.DateTimeFormat("en-GB", {
   dateStyle: "medium",
@@ -69,6 +71,7 @@ export function AdminUserItem({
 }: AdminUserItemProps) {
   const confirm = useConfirm();
   const prepareSoundEffect = usePrepareSoundEffect();
+  const seed = useAvatarPaletteSeed(user.avatarUrl, user.avatarColor);
   const editorTooltipRef = useRef<HTMLDivElement>(null);
   const editorConfirmation = useRef<EditorConfirmation | null>(null);
   const adminConfirmation = useRef<{
@@ -210,11 +213,15 @@ export function AdminUserItem({
     { value: noDesignerValue, label: copy.userItem.designer.none },
     ...designers,
   ];
-  const containerStyle = { "--user-transition-name": `user-${user.id}` };
+  const palette = seed?.slice(1);
+  const containerProps = {
+    "data-palette": palette,
+    style: { "--user-transition-name": `user-${user.id}` },
+  };
   return (
     <ExpandableListItem
       {...userItemBem()}
-      containerStyle={containerStyle}
+      containerProps={containerProps}
       open={open}
       leading={
         <Avatar
@@ -245,6 +252,9 @@ export function AdminUserItem({
         />
       }
     >
+      {palette && (
+        <link rel="stylesheet" href={`/palettes/v1/${palette}.css`} precedence="palette" />
+      )}
       <List aria-label={copy.userItem.detailsLabel(displayName)}>
         <ListItem
           leading={<MdSymbol>calendar_today</MdSymbol>}

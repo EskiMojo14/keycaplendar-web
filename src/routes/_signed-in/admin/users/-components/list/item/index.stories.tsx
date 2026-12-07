@@ -87,6 +87,18 @@ const meta = preview.meta({
 
 export const User = meta.story({});
 
+export const AvatarImage = meta.story({
+  args: { user: { ...account, avatarUrl: "/eskimojo.jpeg" }, open: true },
+});
+
+export const AvatarColour = meta.story({
+  args: { user: { ...account, avatarColor: "deep-orange" }, open: true },
+});
+
+export const DefaultPalette = meta.story({
+  args: { user: { ...account, avatarColor: undefined }, open: true },
+});
+
 export const EmailOnly = meta.story({
   args: {
     user: {

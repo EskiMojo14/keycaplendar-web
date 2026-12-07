@@ -278,6 +278,7 @@ export interface ExpandableListItemProps extends Omit<
   threeLine?: boolean;
   trailingAction?: ReactNode;
   containerStyle?: CSSProperties;
+  containerProps?: ComponentPropsWithRef<"li">;
 }
 
 export function ExpandableListItem({
@@ -289,6 +290,7 @@ export function ExpandableListItem({
   threeLine,
   trailingAction,
   containerStyle,
+  containerProps,
   className,
   onToggle,
   ...props
@@ -305,8 +307,12 @@ export function ExpandableListItem({
 
   return (
     <li
-      {...expandableBem({ modifiers: trailingAction ? "with-action" : "", extra: className })}
-      style={containerStyle}
+      {...containerProps}
+      {...expandableBem({
+        modifiers: trailingAction ? "with-action" : "",
+        extra: [className, containerProps?.className].filter(Boolean).join(" "),
+      })}
+      style={{ ...containerProps?.style, ...containerStyle }}
     >
       <details
         {...props}

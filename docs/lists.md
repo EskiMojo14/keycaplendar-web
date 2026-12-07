@@ -87,6 +87,10 @@ from the official List - Expand tokens. The parent list's variant controls the
 gap before its expanded content: segmented lists have a 2px gap; standard lists
 have none.
 
+Use `containerProps` for attributes on the outer list item when they must also
+apply to the independent trailing action and expanded content. `containerStyle`
+is merged over any style in `containerProps`.
+
 Disclosures retain their own Tab stops even when the surrounding action list
 uses `keyboardNavigation`. Expanded controls are not part of the surrounding
 list's arrow-key navigation; a nested list may enable its own. The nested
