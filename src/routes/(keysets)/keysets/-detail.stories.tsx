@@ -10,7 +10,7 @@ import "./-detail.css";
 const meta = preview.meta({
   title: "Features/Keysets/Detail",
   component: KeysetDetail,
-  args: { keyset: { ...katLich, seed_color: "#6750a4" } },
+  args: { keyset: katLich },
 });
 
 export const WithSeedColour = meta.story({
@@ -20,7 +20,7 @@ export const WithSeedColour = meta.story({
 });
 
 export const WithoutSeedColour = meta.story({
-  args: { keyset: wsMizu },
+  args: { keyset: { ...wsMizu, seed_color: null } },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
   },

@@ -128,21 +128,20 @@ native stylesheet links and static Storybook deployments with the emitted MSW
 service worker; no application endpoint or proxy is needed for those previews.
 Production continues to serve palettes through the application endpoint.
 
-Keyset cards use the same browser extraction helper,
-`useImagePaletteSeed` from `#/shared/lib/palette/image-seed`. They prefer a
-stored `seed_color` and otherwise extract only after the lazy thumbnail loads,
-so palette extraction does not eagerly fetch off-screen card images.
-The helper ignores stale results when its source changes and logs decoding
-or CORS failures. `imageUrlToSeedColor` exposes the same 128px extraction for
-other browser consumers that do not need the hook. Neither generates palette
-styles in the browser; consumers link the stylesheet endpoint. Extraction is
-wrapped in `createClientOnlyFn` to keep browser-only decoding out of server
-execution. Seed updates are transitions so stylesheet loading does not hide
-already-visible content or interrupt keyboard focus.
+Keyset cards and detail content use the stored `seed_color` and do not extract
+colours from thumbnails while rendering. Search and detail routes preload
+the palette stylesheets on the server. If no seed is stored, the content
+inherits the user's theme. The detail palette is scoped to its content rather
+than the navigation or footer. The local catalogue seeds contain colours
+extracted from their thumbnails with the same 128px browser helper.
 
-Keyset detail content uses the stored seed, preloading its palette stylesheet
-on the server. If no seed is stored, it inherits the user's theme. Its palette
-is scoped to the detail content rather than the navigation or footer.
+The shared `useImagePaletteSeed` helper ignores stale results when its source
+changes and logs decoding or CORS failures. `imageUrlToSeedColor` exposes the
+same extraction for other browser consumers that do not need the hook.
+Neither generates palette styles in the browser; consumers link the stylesheet
+endpoint. Extraction is wrapped in `createClientOnlyFn` to keep browser-only
+decoding out of server execution. Seed updates are transitions so stylesheet
+loading does not hide already-visible content or interrupt keyboard focus.
 
 The dependency is pinned to 0.4.0 with an ESM import patch; see the
 [patch ledger](../patches/README.md).

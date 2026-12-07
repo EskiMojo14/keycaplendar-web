@@ -87,7 +87,8 @@ INSERT INTO public.keysets (
   notes,
   shipped,
   short_id,
-  gb_launch_precision
+  gb_launch_precision,
+  seed_color
 )
 VALUES
   (
@@ -104,7 +105,8 @@ VALUES
     'Designed by the creator of this site! :) Shipped April 2021',
     true,
     'z1hjp97X8L',
-    'day'
+    'day',
+    '#493c59'
   ),
   (
     '0207tialbFK21qYCkra3',
@@ -120,7 +122,8 @@ VALUES
     'Shipped February 2020; GMK colours WS1 & CR',
     true,
     'NkQGMcK_id',
-    'day'
+    'day',
+    '#5c4d29'
   ),
   (
     '04DHyIn28RdoheV2RwR0',
@@ -136,7 +139,8 @@ VALUES
     'Desk[H]ero shipped January 2022',
     true,
     '28OFlPp5Td',
-    'day'
+    'day',
+    '#2a241d'
   ),
   (
     'GjlCFpAtBX4BuO3VueoL',
@@ -152,7 +156,8 @@ VALUES
     NULL,
     true,
     'q_akY56NnK',
-    'day'
+    'day',
+    '#4b2738'
   ),
   (
     '04XVzmk6rQn58ihcVXF1',
@@ -168,7 +173,8 @@ VALUES
     'Signature Plastics; shipped May 2020',
     true,
     'Ko5ndf0VQO',
-    'day'
+    'day',
+    '#290478'
   ),
   (
     'VWjhVhoCysX3gxC9Itql',
@@ -184,7 +190,8 @@ VALUES
     NULL,
     true,
     'ayVam6wYYd',
-    'day'
+    'day',
+    '#585e61'
   ),
   (
     '2b3vGjQX3YH12errxxd2',
@@ -200,7 +207,8 @@ VALUES
     'Shipped December 2020',
     true,
     'y-s4Huer_7',
-    'day'
+    'day',
+    '#d3e2e1'
   ),
   (
     '0NnUd5J5t3NNWBvAi9bX',
@@ -216,7 +224,8 @@ VALUES
     NULL,
     true,
     'sUOjmYMijt',
-    'day'
+    'day',
+    '#6daa4c'
   ),
   (
     '3a6K2UshbawytOcj3fwd',
@@ -232,7 +241,8 @@ VALUES
     NULL,
     false,
     '507vD6dII_',
-    'quarter'
+    'quarter',
+    '#64251f'
   ),
   (
     '69o8VLk5bbnlrrfwcdta',
@@ -248,7 +258,8 @@ VALUES
     'First group buy canceled',
     false,
     'AYOSJHRFpa',
-    'day'
+    'day',
+    '#afb1b5'
   ),
   (
     'GsZcIrsGIh6hHNtPQszm',
@@ -264,7 +275,8 @@ VALUES
     'Shipped January 2025',
     true,
     '5JT0-qKbHv',
-    'day'
+    'day',
+    '#2e516b'
   ),
   (
     '2knyuDLFPgNx6RL1HSEe',
@@ -280,7 +292,8 @@ VALUES
     'Shipped September 2026',
     true,
     'DcTNV911St',
-    'day'
+    'day',
+    '#110e1b'
   )
 ON CONFLICT (id) DO NOTHING;
 
