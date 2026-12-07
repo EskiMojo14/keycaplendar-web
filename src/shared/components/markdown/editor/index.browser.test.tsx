@@ -155,15 +155,20 @@ test("inline code preserves leading and trailing spaces", async () => {
   expect(page.getByText("Peach", { exact: true }).element().textContent).toBe(" Peach ");
 });
 
-test("numbered lists format complete selected lines without consuming the next line", async () => {
+test("numbered formatting selects complete lines without consuming the next line", async () => {
   const ref = createRef<HTMLTextAreaElement>();
+  const formattedLines = "1. Peach\n2. Cream";
   await page.render(<ControlledEditor value={"Peach\nCream\nLeave this"} ref={ref} />);
+  const field = page.getByRole("textbox", { name: "Description" });
   ref.current!.focus();
   ref.current!.setSelectionRange(2, 12);
   await page.getByRole("button", { name: "Numbered list" }).click();
-  await expect
-    .element(page.getByRole("textbox", { name: "Description" }))
-    .toHaveValue("1. Peach\n2. Cream\nLeave this");
+  await expect.element(field).toHaveValue(`${formattedLines}\nLeave this`);
+  expect(ref.current!.selectionStart).toBe(0);
+  expect(ref.current!.selectionEnd).toBe(formattedLines.length);
+
+  await userEvent.type(field, "Fruit");
+  await expect.element(field).toHaveValue("Fruit\nLeave this");
 });
 
 test("block formatting leaves only its placeholder selected", async () => {
