@@ -1,7 +1,15 @@
 # pnpm
+/adopt-rtk-query
+/build-slices-and-selectors
+/debug-redux-toolkit-apps
+/design-state-ownership
 /devtools-vite-plugin
+/handle-side-effects
+/migrate-to-modern-redux
+/modern-redux
 /modern-web-guidance
 /react-router
 /react-start
+/redux-dataflow
 /router-query
 # pnpm end
