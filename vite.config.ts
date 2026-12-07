@@ -27,6 +27,26 @@ export const nodeTestConfig = {
   setupFiles: ["./test/node/setup.ts"],
 };
 
+const supabaseImportRestrictions = {
+  patterns: [
+    {
+      group: ["**/supabase.gen", "**/supabase.gen.*"],
+      message: "Import Supabase types from #types/supabase instead of the generated module.",
+    },
+  ],
+};
+
+const sharedImportRestrictions = {
+  ...supabaseImportRestrictions,
+  paths: [
+    {
+      name: "react-redux",
+      importNames: ["useDispatch", "useSelector", "useStore"],
+      message: "Import typed Redux hooks from #/shared/store/hooks.",
+    },
+  ],
+};
+
 // More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
 const config = defineConfig({
   staged: {
@@ -63,6 +83,8 @@ const config = defineConfig({
       "typescript/array-type": ["error", { default: "generic" }],
       "typescript/consistent-type-imports": "error",
       "typescript/no-deprecated": "error",
+      "no-duplicate-imports": ["error", { allowSeparateTypeImports: true }],
+      "no-restricted-imports": ["error", sharedImportRestrictions],
       "react/react-in-jsx-scope": "off",
       "react/rules-of-hooks": "error",
       "project/no-browser-style-assertions": "error",
@@ -118,14 +140,9 @@ const config = defineConfig({
           "no-restricted-imports": [
             "error",
             {
-              paths: [
-                {
-                  name: "react-redux",
-                  importNames: ["useDispatch", "useSelector", "useStore"],
-                  message: "Import typed Redux hooks from #/shared/store/hooks.",
-                },
-              ],
+              paths: sharedImportRestrictions.paths,
               patterns: [
+                ...supabaseImportRestrictions.patterns,
                 {
                   // TanStack sidecar files and folders use a leading dash, not route exports.
                   group: ["**/routes/**", "!**/routes/**/-*", "!**/routes/**/-*/**"],
@@ -146,12 +163,12 @@ const config = defineConfig({
         files: ["src/**/*.{browser,node,e2e}.test.{ts,tsx}", "src/**/*.stories.tsx"],
         rules: {
           "import/no-unassigned-import": "off",
-          "no-restricted-imports": "off",
+          "no-restricted-imports": ["error", sharedImportRestrictions],
         },
       },
       {
         files: ["src/shared/store/hooks.ts"],
-        rules: { "no-restricted-imports": "off" },
+        rules: { "no-restricted-imports": ["error", supabaseImportRestrictions] },
       },
       {
         files: ["**/*.{browser,e2e}.test.{ts,tsx}"],
@@ -159,7 +176,9 @@ const config = defineConfig({
           "no-restricted-imports": [
             "error",
             {
+              ...supabaseImportRestrictions,
               paths: [
+                ...sharedImportRestrictions.paths,
                 {
                   name: "vitest-browser-react",
                   message: "Use the shared browser test setup and page.render().",
@@ -173,6 +192,10 @@ const config = defineConfig({
             },
           ],
         },
+      },
+      {
+        files: ["types/supabase.ts"],
+        rules: { "no-restricted-imports": "off" },
       },
       {
         files: ["lint/**/*.js"],

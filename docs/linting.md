@@ -5,18 +5,28 @@ for lint rules and `vp check` for formatting, linting, and type checking.
 
 ## Import restrictions
 
+The built-in `no-duplicate-imports` rule rejects duplicate imports from the same
+module. A separate type-only import alongside a runtime import is allowed.
+
 The built-in `no-restricted-imports` rule enforces these source boundaries:
 
+- Import Supabase types from `#types/supabase`, never directly from
+  `supabase.gen` (including relative paths and explicit extensions). Only
+  `types/supabase.ts` may import or re-export the generated module, so clients
+  retain its PostgREST version metadata.
 - Import Redux hooks from `#/shared/store/hooks`, not directly from
-  `react-redux`. The shared hooks module is exempt because it defines those
-  typed wrappers.
+  `react-redux`, including in tests and Storybook stories. The shared hooks
+  module is exempt because it defines those typed wrappers. Tests and stories
+  using a different state or store shape may use direct Redux hooks with a
+  local `no-restricted-imports` suppression explaining the incompatible shape.
 - Do not import a route's `Route` object from another route module. Use
   `getRouteApi` for route-specific APIs. Type-only imports are allowed.
 - Browser tests use the shared browser setup and `page.render()`; browser and
   end-to-end tests must not import `vitest-browser-react` or `createRoot` from
   `react-dom/client` directly.
 
-Test and Storybook files are exempt from the application import restrictions.
+Test and Storybook files are exempt from the route import restriction, but must
+still use the Supabase wrapper and typed Redux hooks for the application store.
 The browser-test setup itself may import `vitest-browser-react`.
 
 ## Test spies
