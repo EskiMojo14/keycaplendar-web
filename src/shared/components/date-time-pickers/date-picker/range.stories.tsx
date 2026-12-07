@@ -99,6 +99,23 @@ export const DateRangeAcrossYears = meta.story({
   },
 });
 
+export const HistoricalDateRange = meta.story({
+  args: {
+    value: { start: "2011-12-29", end: null },
+    min: "2011-12-01",
+    max: "2012-01-31",
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole("button", { name: "Friday, 30 December 2011" }));
+    await expect(canvas.getByText("29 Dec – 30 Dec")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await expect(args.onValueChange).toHaveBeenCalledWith({
+      start: "2011-12-29",
+      end: "2011-12-30",
+    });
+  },
+});
+
 export const DateRangeKeyboardSelection = meta.story({
   args: { value: { start: "2026-12-31", end: null } },
   play: async ({ args, canvas, userEvent }) => {

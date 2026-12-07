@@ -6,6 +6,7 @@ import { expect, test } from "vite-plus/test";
 
 import {
   formatInputDate,
+  formatYear,
   getDateBounds,
   isDateUnavailable,
   parseInputDate,
@@ -59,6 +60,11 @@ test("formatting reflects an explicit change to a parsed date", () => {
 
   expect(toIsoDate(date)).toBe("2026-02-02");
   expect(formatInputDate(date)).toBe("02/02/2026");
+});
+
+test("formats early years without interpreting them as twentieth-century dates", () => {
+  expect(formatYear(1)).toBe("1");
+  expect(formatYear(99)).toBe("99");
 });
 
 test.each(["1/2/2026", "01/2/2026", "1/02/2026", "01/02/2026", " \t1/2/2026 "])(

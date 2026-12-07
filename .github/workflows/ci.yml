@@ -56,6 +56,11 @@ jobs:
       - name: Run tests
         run: vp test
 
+      - name: Test date pickers in skipped-day time zones
+        run: |
+          TZ=Pacific/Apia vp test --project=browser src/shared/components/date-time-pickers/date-picker/index.browser.test.tsx -t 'timezone transition'
+          TZ=Pacific/Kiritimati vp test --project=browser src/shared/components/date-time-pickers/date-picker/index.browser.test.tsx -t 'timezone transition'
+
   e2e:
     name: End-to-end tests
     runs-on: ubuntu-latest

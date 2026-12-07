@@ -16,7 +16,9 @@ zones that skipped that day; a date value is not a timestamp.
 
 The date grids use React Aria and React Stately with timezone-independent
 `CalendarDate` values. At the picker boundary they keep the existing ISO
-strings and en-GB input formatting.
+strings and en-GB input formatting. Calendar navigation, headings, selection
+and range ordering use the civil day even when a local time zone skipped it.
+CI exercises these paths in Pacific/Apia and Pacific/Kiritimati.
 
 Selected calendar days, months, years and range dates use emphasized body-large
 typography; selected AM/PM buttons use emphasized title-medium. All these labels
