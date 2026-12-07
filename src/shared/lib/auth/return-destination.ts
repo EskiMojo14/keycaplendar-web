@@ -1,6 +1,7 @@
 export const returnDestinationCookie = "sign-in-redirect";
 
 const trailingSlashes = /\/+$/;
+const repeatedSlashes = /\/{2,}/g;
 
 export function getReturnDestination(destination: string | undefined, requestUrl: URL): URL {
   const target = new URL("/", requestUrl);
@@ -15,7 +16,10 @@ export function getReturnDestination(destination: string | undefined, requestUrl
   }
   const normalized = new URL("/", requestUrl);
   normalized.pathname = pathname.replaceAll("\\", "/");
-  const route = normalized.pathname.replace(trailingSlashes, "");
+  const route = normalized.pathname
+    .replace(repeatedSlashes, "/")
+    .replace(trailingSlashes, "")
+    .toLowerCase();
   if (route === "/sign-in" || route === "/auth/callback") return target;
 
   target.pathname = parsed.pathname;

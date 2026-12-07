@@ -12,7 +12,9 @@ session and returns to the requested path, query and fragment, or the home page
 when sign-in was opened directly. The destination is kept in a short-lived,
 same-site cookie scoped to the callback, so the Supabase redirect URL remains
 fixed. The callback reconstructs the destination on the app's origin and
-avoids redirecting back to sign-in or the callback; route guards still apply.
+avoids redirecting back to sign-in or the callback, regardless of path casing
+or repeated slashes; route guards still apply. A failed callback keeps the
+destination for a retry, including paths that begin with multiple slashes.
 On an initial server redirect the fragment is recovered from the browser's
 sign-in URL, since it is not included in HTTP requests.
 The app bar's Account action opens
