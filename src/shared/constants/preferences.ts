@@ -1,6 +1,6 @@
 import * as v from "valibot";
 
-import { Constants, type Enums } from "#types/supabase.gen";
+import { Constants, type Enums } from "#types/supabase";
 
 export type ThemePreference = Enums<"theme_preference">;
 export type ContrastPreference = Enums<"contrast_preference">;

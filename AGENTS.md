@@ -39,6 +39,9 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
 
 - Do not edit generated files directly. Regenerate them, or change their source
   or generation process and then regenerate them when needed.
+- Import Supabase types from `#types/supabase`, not `#types/supabase.gen`.
+  Only `types/supabase.ts` may access the generated module directly; the wrapper
+  supplies PostgREST version metadata needed for query inference.
 
 ## Documentation
 

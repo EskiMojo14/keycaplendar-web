@@ -8,7 +8,7 @@ import {
 } from "@tanstack/react-start";
 import { getCookies, setCookie, setResponseHeader } from "@tanstack/react-start/server";
 
-import type { Database } from "#types/supabase.gen";
+import type { Database } from "#types/supabase";
 
 import { sharedEnv, getServerEnv } from "./env";
 

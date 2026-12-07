@@ -9,6 +9,7 @@ import { List, ListItem, ListItemAction } from "#/shared/components/list";
 import { MenuGroup } from "#/shared/components/menu";
 import { SearchSuggestions } from "#/shared/components/search/search-suggestions";
 import { MdSymbol } from "#/shared/components/symbol";
+import { searchKeysetsQuery } from "#/shared/lib/keysets";
 import { pageMetadata } from "#/shared/lib/metadata";
 import { normalizeSearchText } from "#/shared/lib/search-text";
 import { showSnackbar } from "#/shared/lib/snackbar";
@@ -35,13 +36,13 @@ const searchSchema = v.looseObject({
 const historySchema = v.array(v.string());
 
 function keysetSuggestionOptions(supabase: ReturnType<typeof createClient>, searchTerm: string) {
+  // The public catalogue cache depends on the search text, not the transport client.
+  // oxlint-disable-next-line @tanstack/query/exhaustive-deps
   return queryOptions({
     queryKey: ["keyset-suggestions", searchTerm],
     retry: 1,
     queryFn: async ({ signal }) => {
-      const { data, error } = await supabase
-        .rpc("search_keysets", { p_query: searchTerm })
-        .select("profile,colorway")
+      const { data, error } = await searchKeysetsQuery(supabase, searchTerm)
         .limit(suggestionLimit)
         .abortSignal(signal);
       if (error) throw error;

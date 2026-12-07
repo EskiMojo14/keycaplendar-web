@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 
+import { keysetsQuery, searchKeysetsQuery, type Keyset } from "#/shared/lib/keysets";
 import { expect, supabaseFixtures, test as base } from "#e2e/fixtures";
 
 const test = base.extend(supabaseFixtures);
@@ -14,6 +15,7 @@ test("searches keysets and related designers and colours through the Data API", 
   const secondId = `search-second-${suffix}`;
   const profile = `Search profile ${suffix}`;
   const designer = `Search designer (*) ${suffix}`;
+  const collaborator = `Collaborator ${suffix}`;
   const manufacturer = `Search manufacturer ${suffix}`;
   const colorSystem = `Search system ${suffix}`;
   const colorCode = `Search colour (*) ${suffix}`;
@@ -25,7 +27,7 @@ test("searches keysets and related designers and colours through the Data API", 
     await admin.from("manufacturers").delete().eq("name", manufacturer).throwOnError();
   });
   testStack.defer(async () => {
-    await admin.from("designers").delete().eq("username", designer).throwOnError();
+    await admin.from("designers").delete().in("username", [designer, collaborator]).throwOnError();
   });
   testStack.defer(async () => {
     await admin.from("color_systems").delete().eq("name", colorSystem).throwOnError();
@@ -35,7 +37,10 @@ test("searches keysets and related designers and colours through the Data API", 
   });
   await admin.from("profiles").insert({ name: profile }).throwOnError();
   await admin.from("manufacturers").insert({ name: manufacturer }).throwOnError();
-  await admin.from("designers").insert({ username: designer }).throwOnError();
+  await admin
+    .from("designers")
+    .insert([{ username: designer }, { username: collaborator }])
+    .throwOnError();
   await admin.from("color_systems").insert({ name: colorSystem }).throwOnError();
   await admin.from("colors").insert({ system_name: colorSystem, code: colorCode }).throwOnError();
   await admin
@@ -62,7 +67,10 @@ test("searches keysets and related designers and colours through the Data API", 
     .throwOnError();
   await admin
     .from("designs")
-    .insert({ designer_name: designer, keyset_id: firstId })
+    .insert([
+      { designer_name: designer, keyset_id: firstId },
+      { designer_name: collaborator, keyset_id: firstId },
+    ])
     .throwOnError();
   await admin
     .from("keyset_colors")
@@ -70,11 +78,25 @@ test("searches keysets and related designers and colours through the Data API", 
     .throwOnError();
 
   async function matchingIds(query: string) {
-    const { data, error } = await supabase
-      .rpc("search_keysets", { p_query: query })
-      .in("id", [firstId, secondId]);
+    const { data, error } = await searchKeysetsQuery(supabase, query).in("id", [firstId, secondId]);
     if (error) throw error;
     return data.map((keyset) => keyset.id).toSorted();
+  }
+
+  const { data: catalogue } = await keysetsQuery(supabase)
+    .in("id", [firstId, secondId])
+    .throwOnError();
+  const { data: searchResults } = await searchKeysetsQuery(supabase, profile)
+    .in("id", [firstId, secondId])
+    .throwOnError();
+  const resultSets: Array<Array<Keyset>> = [catalogue, searchResults];
+  for (const keysets of resultSets) {
+    expect(keysets).toHaveLength(2);
+    expect(keysets.find(({ id }) => id === firstId)?.designers).toEqual(
+      expect.arrayContaining([designer, collaborator]),
+    );
+    expect(keysets.find(({ id }) => id === firstId)?.designers).toHaveLength(2);
+    expect(keysets.find(({ id }) => id === secondId)?.designers).toEqual([]);
   }
 
   expect(await matchingIds(profile.toLowerCase())).toEqual([firstId, secondId]);
@@ -89,9 +111,7 @@ test("searches keysets and related designers and colours through the Data API", 
   expect.soft(await matchingIds(`\\${suffix}`)).toEqual([firstId]);
   expect.soft(await matchingIds(colorway)).toEqual([firstId]);
   expect(await matchingIds(" ")).toEqual([]);
-  const { data: emptySearch, error } = await supabase
-    .rpc("search_keysets", { p_query: " " })
-    .limit(10);
+  const { data: emptySearch, error } = await searchKeysetsQuery(supabase, " ").limit(10);
   if (error) throw error;
   expect(emptySearch).toEqual([]);
   const { data: emptyRpcSearch, error: emptyRpcError } = await supabase.rpc("search_keysets", {
@@ -169,16 +189,16 @@ test("ranks name matches ahead of related matches before limiting results", asyn
     .insert({ designer_name: designer, keyset_id: ids.related })
     .throwOnError();
 
-  const { data, error } = await supabase
-    .rpc("search_keysets", { p_query: search.toUpperCase() })
+  const { data, error } = await searchKeysetsQuery(supabase, search.toUpperCase())
     .in("id", Object.values(ids))
     .limit(3);
   if (error) throw error;
   expect(data.map((keyset) => keyset.id)).toEqual([ids.exact, ids.prefix, ids.substring]);
 
-  const { data: allMatches, error: allMatchesError } = await supabase
-    .rpc("search_keysets", { p_query: search })
-    .in("id", Object.values(ids));
+  const { data: allMatches, error: allMatchesError } = await searchKeysetsQuery(
+    supabase,
+    search,
+  ).in("id", Object.values(ids));
   if (allMatchesError) throw allMatchesError;
   expect(allMatches.map((keyset) => keyset.id)).toEqual([
     ids.exact,
@@ -186,10 +206,12 @@ test("ranks name matches ahead of related matches before limiting results", asyn
     ids.substring,
     ids.related,
   ]);
+  expect(allMatches.find(({ id }) => id === ids.related)?.designers).toEqual([designer]);
 
-  const { data: fullName, error: fullNameError } = await supabase
-    .rpc("search_keysets", { p_query: `${profile} ${search}` })
-    .in("id", Object.values(ids));
+  const { data: fullName, error: fullNameError } = await searchKeysetsQuery(
+    supabase,
+    `${profile} ${search}`,
+  ).in("id", Object.values(ids));
   if (fullNameError) throw fullNameError;
   expect(fullName.map((keyset) => keyset.id)).toEqual([ids.exact, ids.prefix, ids.substring]);
 });

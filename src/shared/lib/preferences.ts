@@ -18,7 +18,7 @@ import type {
   DensityPreference,
 } from "#/shared/constants/preferences";
 import { withCurrentUser } from "#/shared/lib/auth/current-user";
-import type { Database, Tables, TablesInsert } from "#types/supabase.gen";
+import type { Database, Tables, TablesInsert } from "#types/supabase";
 
 export type {
   ThemePreference,

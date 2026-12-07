@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import * as v from "valibot";
 
 import { requireCurrentUser } from "#/shared/lib/auth/current-user";
-import { Constants, type Enums } from "#types/supabase.gen";
+import { Constants, type Enums } from "#types/supabase";
 
 const categorySchema = v.picklist(Constants.public.Enums.user_keyset_category);
 const membershipSchema = v.object({
