@@ -26,7 +26,9 @@ export const Route = createFileRoute("/auth/callback")({
         const signIn = new URL("/sign-in", url);
         signIn.searchParams.set("error", "callback");
         if (destination) {
-          signIn.searchParams.set("redirect", `${target.pathname}${target.search}${target.hash}`);
+          // A path starting with // would otherwise be parsed as a host on retry.
+          const path = target.pathname.startsWith("//") ? `/.${target.pathname}` : target.pathname;
+          signIn.searchParams.set("redirect", `${path}${target.search}${target.hash}`);
         }
         return Response.redirect(signIn);
       },

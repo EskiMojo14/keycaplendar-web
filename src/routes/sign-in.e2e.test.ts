@@ -70,6 +70,38 @@ test("a failed callback keeps the destination for a retry", async ({
   await expect(signInPage.error).toBeVisible();
 });
 
+userTest(
+  "a retry preserves repeated leading slashes through the successful callback",
+  async ({ page, testUser, signInPage, baseURL }) => {
+    if (!baseURL) throw new Error("The E2E base URL is required.");
+    const destination = `${baseURL}//my-sets/favorites?sort=recent#top`;
+    const signIn = new URL("/sign-in", baseURL);
+    signIn.searchParams.set("redirect", destination);
+    await withLocalOAuth(
+      page,
+      testUser.email,
+      async () => {
+        await page.goto(signIn.toString());
+        await page.waitForLoadState("networkidle");
+        await signInPage.githubButton.click();
+        await expect(signInPage.error).toBeVisible();
+        await page.waitForLoadState("networkidle");
+
+        const callback = page.waitForResponse((response) => {
+          const url = new URL(response.url());
+          return url.pathname === "/auth/callback" && url.searchParams.has("code");
+        });
+        await signInPage.githubButton.click();
+        const response = await callback;
+        expect(response.status()).toBe(302);
+        expect(response.headers().location).toBe(destination);
+        await expect(page).toHaveURL(`${baseURL}/my-sets/favorites?sort=recent#top`);
+      },
+      { failFirst: true },
+    );
+  },
+);
+
 for (const { destination, retry } of [
   { destination: undefined, retry: false },
   { destination: "/my-sets/favorites?sort=recent#top", retry: false },

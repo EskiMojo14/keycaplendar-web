@@ -21,8 +21,13 @@ describe("sign-in return destinations", () => {
     ["/%invalid", "https://app.example/"],
     ["/sign-in?redirect=/my-sets", "https://app.example/"],
     ["/%73ign-in/", "https://app.example/"],
+    ["/SIGN-IN?redirect=/my-sets", "https://app.example/"],
+    ["/Sign-In/", "https://app.example/"],
+    ["https://app.example///SIGN-IN", "https://app.example/"],
     ["/auth%2fcallback", "https://app.example/"],
     ["/auth/callback", "https://app.example/"],
+    ["/AUTH/CALLBACK", "https://app.example/"],
+    ["/auth//callback", "https://app.example/"],
   ])("keeps %s on the app origin without a sign-in loop", (destination, expected) => {
     expect(getReturnDestination(destination, callback).href).toBe(expected);
   });
