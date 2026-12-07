@@ -10,3 +10,5 @@ export {
   InternalLinkSuggestionChip,
 } from "./suggestion";
 export type { SuggestionChipProps, ExternalLinkSuggestionChipProps } from "./suggestion";
+export { StatusChip } from "./status";
+export type { StatusChipProps } from "./status";
