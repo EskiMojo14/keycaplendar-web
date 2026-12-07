@@ -139,6 +139,7 @@ test("ranks name matches ahead of related matches before limiting results", asyn
   testStack.defer(async () => {
     await admin.from("profiles").delete().eq("name", profile).throwOnError();
   });
+
   testStack.defer(async () => {
     await admin.from("designers").delete().eq("username", designer).throwOnError();
   });
@@ -214,4 +215,73 @@ test("ranks name matches ahead of related matches before limiting results", asyn
   ).in("id", Object.values(ids));
   if (fullNameError) throw fullNameError;
   expect(fullName.map((keyset) => keyset.id)).toEqual([ids.exact, ids.prefix, ids.substring]);
+});
+
+test("finds misspelled names after literal matches without broadening short searches", async ({
+  supabase,
+  supabaseAdmin: admin,
+  testStack,
+}) => {
+  const suffix = randomUUID();
+  const profile = `Fuzzy ${suffix.slice(0, 8)}`;
+  const exactId = `fuzzy-exact-${suffix}`;
+  const typoId = `fuzzy-typo-${suffix}`;
+  const unrelatedId = `fuzzy-unrelated-${suffix}`;
+  const ids = [exactId, typoId, unrelatedId];
+  testStack.defer(async () => {
+    await admin.from("profiles").delete().eq("name", profile).throwOnError();
+  });
+  testStack.defer(async () => {
+    await admin.from("keysets").delete().in("id", ids).throwOnError();
+  });
+  await admin.from("profiles").insert({ name: profile }).throwOnError();
+  await admin
+    .from("keysets")
+    .insert([
+      {
+        id: exactId,
+        profile,
+        colorway: "Botancal",
+        ic_date: "2026-01-01",
+        thumbnail: "",
+        details: "",
+      },
+      {
+        id: typoId,
+        profile,
+        colorway: "Botanical",
+        ic_date: "2026-01-01",
+        thumbnail: "",
+        details: "",
+      },
+      {
+        id: unrelatedId,
+        profile,
+        colorway: "Sunflower",
+        ic_date: "2026-01-01",
+        thumbnail: "",
+        details: "",
+      },
+    ])
+    .throwOnError();
+
+  const { data: matches, error } = await searchKeysetsQuery(supabase, "Botancal")
+    .in("id", ids)
+    .limit(2);
+  if (error) throw error;
+  expect(matches.map(({ id }) => id)).toEqual([exactId, typoId]);
+
+  const { data: fullNameMatches, error: fullNameError } = await searchKeysetsQuery(
+    supabase,
+    `${profile} Botancal`,
+  ).in("id", ids);
+  if (fullNameError) throw fullNameError;
+  expect(fullNameMatches.map(({ id }) => id)).toEqual([exactId, typoId]);
+
+  const { data: shortMatches, error: shortError } = await searchKeysetsQuery(supabase, "sun").in(
+    "id",
+    ids,
+  );
+  if (shortError) throw shortError;
+  expect(shortMatches.map(({ id }) => id)).toEqual([unrelatedId]);
 });

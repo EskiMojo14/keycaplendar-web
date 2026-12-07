@@ -1,49 +1,16 @@
 import { randomUUID } from "node:crypto";
 
-import { http, HttpResponse } from "msw";
-
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
-import { code } from "#/utils";
 import { createTest, expect, supabaseFixtures } from "#e2e/fixtures";
-import { katLich } from "#test/common/fixtures/keysets";
 
 import { SearchPage } from "./index.e2e.model";
 
 const test = createTest({ searchPage: SearchPage, navigationBar: NavigationBar, appBar: AppBar });
 const catalogueTest = test.extend(supabaseFixtures);
 
-test("keeps recent searches available and retries after a catalogue error", async ({
-  network,
-  searchPage,
-  page,
-}) => {
-  let unavailable = true;
-  network.use(
-    http.post("*/rest/v1/rpc/search_keysets", () =>
-      unavailable
-        ? HttpResponse.json({ message: "Unavailable" }, { status: 503 })
-        : HttpResponse.json([{ ...katLich, profile: "Cherry", colorway: "Peach", thumbnail: "" }]),
-    ),
-  );
-  await page.addInitScript(() =>
-    localStorage.setItem("keycaplendar.search-history", JSON.stringify(["Peach history"])),
-  );
-  await searchPage.goto();
-  await page.waitForLoadState("networkidle");
-  await searchPage.search.fill("Peach");
-  await expect(page.getByRole("button", { name: "Peach history", exact: true })).toBeVisible();
-  await expect(page.getByText("Keyset suggestions could not be loaded.")).toBeVisible();
-
-  unavailable = false;
-  await page.getByRole("button", { name: "Try again" }).click();
-  await expect(searchPage.search).toBeFocused();
-  await expect(page.getByText("Keyset suggestions could not be loaded.")).not.toBeVisible();
-  await expect(page.getByRole("button", { name: "Cherry Peach", exact: true })).toBeVisible();
-});
-
 catalogueTest(
-  "suggests matching catalogue names alongside removable history",
+  "shows catalogue results without suggestions and keeps recent searches",
   async ({ searchPage, supabaseAdmin: admin, testStack, page }) => {
     const suffix = randomUUID();
     const profile = `Suggestion profile ${suffix}`;
@@ -68,34 +35,25 @@ catalogueTest(
     );
     await page.reload();
     await page.waitForLoadState("networkidle");
-    await searchPage.search.fill(colorway);
-    const suggestion = page.getByRole("button", { name: fullName, exact: true });
-    await expect(suggestion).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: `Remove ${fullName} from suggestions` }),
-    ).toHaveCount(0);
-
     await searchPage.search.fill("Peach");
     await expect(page.getByRole("button", { name: "Peach history", exact: true })).toBeVisible();
-    await expect(suggestion).toBeVisible();
+    await expect(page.getByRole("heading", { name: fullName })).toBeVisible();
     await expect(page.getByRole("group", { name: "Recent searches" })).toBeVisible();
-    await expect(page.getByRole("group", { name: "Keyset suggestions" })).toBeVisible();
+    await expect(page.getByRole("group", { name: "Keyset suggestions" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: fullName, exact: true })).toHaveCount(0);
     await page.keyboard.press("ArrowDown");
     await expect(page.getByRole("button", { name: "Peach history", exact: true })).toBeFocused();
-    await page.keyboard.press("ArrowDown");
-    await page.keyboard.press("ArrowDown");
-    await expect(suggestion).toBeFocused();
     await page.keyboard.press("Enter");
-    await expect(searchPage.search).toHaveValue(fullName);
+    await expect(searchPage.search).toHaveValue("Peach history");
     await expect(searchPage.search).toBeFocused();
-    await expect(page).toHaveURL(new RegExp(code.regex`query=.*${suffix}`));
-    await expect
-      .poll(() =>
-        page.evaluate(() => JSON.parse(localStorage.getItem("keycaplendar.search-history")!)),
-      )
-      .toContain(fullName);
   },
 );
+
+catalogueTest("finds a keyset from a misspelled name", async ({ searchPage, page }) => {
+  await searchPage.goto();
+  await searchPage.search.fill("Mizuu");
+  await expect(page.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
+});
 
 test("the search page shows an editable search bar in place of its app bar title", async ({
   searchPage,
@@ -146,19 +104,19 @@ test("an unmatched query shows the no-results state until it is cleared", async 
 });
 
 catalogueTest(
-  "renders only the top ten ranked cards and preloads their palette stylesheets",
+  "renders only the top 24 ranked cards and preloads their palette stylesheets",
   async ({ searchPage, supabaseAdmin: admin, testStack, page }) => {
     const suffix = randomUUID();
     const profile = `Card results ${suffix}`;
     const designer = `Card designer ${suffix}`;
-    const keysets = Array.from({ length: 12 }, (_, index) => ({
+    const keysets = Array.from({ length: 26 }, (_, index) => ({
       id: `card-result-${suffix}-${index}`,
       profile,
       colorway: `Match ${String(index + 1).padStart(2, "0")}`,
       ic_date: "2026-01-01",
       thumbnail: "",
       details: "",
-      seed_color: index < 10 ? "#6750a4" : "#ff0000",
+      seed_color: index < 24 ? "#6750a4" : "#ff0000",
     }));
     testStack.defer(async () => {
       await admin.from("profiles").delete().eq("name", profile).throwOnError();
@@ -193,13 +151,13 @@ catalogueTest(
     expect(head.match(/href="\/palettes\/v1\/6750a4\.css"/g)).toHaveLength(1);
     expect(head).not.toContain('href="/palettes/v1/ff0000.css"');
     const results = page.getByRole("region", { name: "Search results", exact: true });
-    await expect(results.getByRole("article")).toHaveCount(10);
-    const expectedNames = keysets.slice(0, 10).map(({ colorway }) => `${profile} ${colorway}`);
+    await expect(results.getByRole("article")).toHaveCount(24);
+    const expectedNames = keysets.slice(0, 24).map(({ colorway }) => `${profile} ${colorway}`);
     await expect(results.getByRole("heading", { level: 2 })).toHaveText(expectedNames);
     await expect(results.getByText(designer, { exact: true })).toBeVisible();
-    await expect(results.getByRole("status")).toHaveText("Top 10 matches");
+    await expect(results.getByRole("status")).toHaveText("Top 24 matches");
 
-    const lastName = `${profile} Match 12`;
+    const lastName = `${profile} Match 26`;
     await searchPage.search.fill(lastName);
     await expect(results.getByRole("article")).toHaveCount(1);
     await expect(results.getByRole("heading", { level: 2 })).toHaveText(lastName);

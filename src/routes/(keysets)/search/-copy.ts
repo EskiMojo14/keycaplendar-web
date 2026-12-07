@@ -2,13 +2,6 @@ export const searchLabel = "Search keysets";
 export const sortLabel = "Sort";
 export const historyError = "Search history could not be saved or loaded on this device.";
 export const recentSearches = "Recent searches";
-export const suggestions = {
-  label: "Keyset suggestions",
-  loading: "Loading keyset suggestions…",
-  error: "Keyset suggestions could not be loaded.",
-  retry: "Try again",
-} as const;
-
 export const results = {
   title: "Search results",
   loading: "Loading keysets…",

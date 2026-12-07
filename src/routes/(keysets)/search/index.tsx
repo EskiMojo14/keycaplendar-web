@@ -1,12 +1,10 @@
-import { useDebouncedValue, useDebouncer } from "@tanstack/react-pacer";
-import { noop, useQuery } from "@tanstack/react-query";
+import { useDebouncer } from "@tanstack/react-pacer";
+import { noop } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import * as v from "valibot";
 
 import { IconButton } from "#/shared/components/buttons/icon-button";
-import { List, ListItem, ListItemAction } from "#/shared/components/list";
-import { MenuGroup } from "#/shared/components/menu";
 import { SearchSuggestions } from "#/shared/components/search/search-suggestions";
 import { MdSymbol } from "#/shared/components/symbol";
 import { pageMetadata } from "#/shared/lib/metadata";
@@ -22,7 +20,6 @@ import resultsStyles from "./-results.css?url";
 
 const historyKey = "keycaplendar.search-history";
 const historyLimit = 8;
-const suggestionLimit = 8;
 const searchSchema = v.looseObject({
   query: v.optional(
     v.fallback(
@@ -104,35 +101,15 @@ function SearchPage() {
 function SearchAppBar() {
   const { query = "" } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const { supabase } = Route.useRouteContext();
   const dispatch = useAppDispatch();
   const [history, setHistory] = useState<Array<string>>([]);
   const [draft, setDraft] = useState(query);
-  const searchRef = useRef<HTMLInputElement>(null);
   const lastWrittenQuery = useRef<string | undefined>(undefined);
   const composing = useRef(false);
-  const searchTerm = draft.trim();
-  const [debouncedTerm] = useDebouncedValue(searchTerm, { wait: 300 });
-  const isCurrentTerm = Boolean(searchTerm) && searchTerm === debouncedTerm;
-  const suggestionsQuery = useQuery({
-    ...keysetSearchOptions(supabase, searchTerm, suggestionLimit),
-    enabled: isCurrentTerm,
-  });
   const historySuggestions = history.map((value) => ({
     value,
     icon: <MdSymbol>history</MdSymbol>,
   }));
-  const seen = new Set(history.map(normalizeSearchText));
-  const catalogueSuggestions = [];
-  if (isCurrentTerm) {
-    for (const keyset of suggestionsQuery.data ?? []) {
-      const value = `${keyset.profile} ${keyset.colorway}`;
-      const normalized = normalizeSearchText(value);
-      if (seen.has(normalized) || !normalized.includes(normalizeSearchText(searchTerm))) continue;
-      seen.add(normalized);
-      catalogueSuggestions.push({ value, icon: <MdSymbol>search</MdSymbol>, removable: false });
-    }
-  }
 
   const reportStorageError = useCallback(
     (error: unknown) => {
@@ -220,13 +197,11 @@ function SearchAppBar() {
 
   return (
     <SearchSuggestions
-      ref={searchRef}
       label={copy.searchLabel}
       name="query"
       value={draft}
       suggestions={historySuggestions}
       suggestionsLabel={copy.recentSearches}
-      suggestionGroups={[{ label: copy.suggestions.label, suggestions: catalogueSuggestions }]}
       onChange={(event) => changeQuery(event.currentTarget.value)}
       onCompositionStart={() => {
         composing.current = true;
@@ -252,26 +227,6 @@ function SearchAppBar() {
         save.cancel();
         updateHistory((previous) => previous.filter((item) => item !== suggestion.value));
       }}
-    >
-      {isCurrentTerm && (suggestionsQuery.isLoading || suggestionsQuery.isError) ? (
-        <MenuGroup aria-label={copy.searchLabel}>
-          <List variant="standard" aria-label={copy.searchLabel}>
-            {suggestionsQuery.isLoading && <ListItem>{copy.suggestions.loading}</ListItem>}
-            {suggestionsQuery.isError && (
-              <ListItem supporting={<output>{copy.suggestions.error}</output>}>
-                <ListItemAction
-                  onClick={() => {
-                    searchRef.current?.focus();
-                    void suggestionsQuery.refetch();
-                  }}
-                >
-                  {copy.suggestions.retry}
-                </ListItemAction>
-              </ListItem>
-            )}
-          </List>
-        </MenuGroup>
-      ) : null}
-    </SearchSuggestions>
+    />
   );
 }
