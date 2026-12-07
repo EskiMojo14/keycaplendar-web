@@ -8,6 +8,7 @@ import type {
   DensityPreference,
   ThemePreference,
 } from "#/shared/constants/preferences";
+import { useFakeTimers } from "#test/common/fake-timers";
 
 import {
   ContrastContext,
@@ -166,10 +167,20 @@ describe("Preferences dialog", () => {
     const panel = page.getByRole("tabpanel", { name: "Seed colour" });
     const hex = panel.getByRole("textbox", { name: "Hex colour" });
     await expect.element(hex).toHaveValue("#009688");
-    await hex.fill("#abcdef");
-    await hex.fill("#123456");
-    await expect.element(hex).toHaveValue("#123456");
-    await expect.poll(() => saved.mock.calls).toEqual([["#123456"]]);
+    {
+      using fakeTimers = useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
+      await hex.fill("#abcdef");
+      await hex.fill("#123456");
+      const input = hex.element();
+      if (!(input instanceof HTMLInputElement))
+        throw new Error("The colour field is not an input.");
+      expect(input.value).toBe("#123456");
+      expect(saved).not.toHaveBeenCalled();
+      await fakeTimers.advanceTimersByTimeAsync(449);
+      expect(saved).not.toHaveBeenCalled();
+      await fakeTimers.advanceTimersByTimeAsync(1);
+      expect(saved.mock.calls).toEqual([["#123456"]]);
+    }
     await hex.fill("#445566");
     await page.getByRole("button", { name: "Done" }).click();
     await expect.poll(() => saved.mock.lastCall).toEqual(["#445566"]);
