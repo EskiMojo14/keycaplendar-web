@@ -1,11 +1,36 @@
-import { isCommonAssetRequest } from "msw";
+import { http, HttpResponse, isCommonAssetRequest } from "msw";
 import {
   HttpNetworkFrame,
+  NetworkReadyState,
   WebSocketNetworkFrame,
   type DefineNetworkOptions,
 } from "msw/experimental";
 import { network } from "virtual:msw";
+
+import { hexToExtendedColorStylesheet } from "#/shared/lib/palette/extended-color-stylesheet";
+import { hexToPaletteStylesheet, isPaletteHex } from "#/shared/lib/palette/palette-stylesheet";
+
 type UnhandledFrameCallback = NonNullable<DefineNetworkOptions<[]>["onUnhandledFrame"]>;
+
+const paletteStylesheetHandler = http.get("/palettes/v1/:hex.css", ({ params }) => {
+  const { hex } = params;
+  if (typeof hex !== "string" || !isPaletteHex(hex)) return new HttpResponse(null, { status: 404 });
+
+  const stylesheet = hexToPaletteStylesheet(hex);
+  return new HttpResponse(stylesheet, {
+    headers: { "Content-Type": "text/css; charset=utf-8" },
+  });
+});
+
+const extendedColorStylesheetHandler = http.get("/extended-colors/v1/:hex.css", ({ params }) => {
+  const { hex } = params;
+  if (typeof hex !== "string" || !isPaletteHex(hex)) return new HttpResponse(null, { status: 404 });
+
+  const stylesheet = hexToExtendedColorStylesheet(hex);
+  return new HttpResponse(stylesheet, {
+    headers: { "Content-Type": "text/css; charset=utf-8" },
+  });
+});
 
 export const devAppUrls = [
   "http://localhost:3000",
@@ -45,7 +70,9 @@ export function bypassLocalRequests(appUrls: ReadonlyArray<string>): UnhandledFr
     defaults.warn();
   };
 }
-// a reusable util so we can later add global handlers if we need
+
 export function enableMsw() {
+  if (network.readyState === NetworkReadyState.DISABLED)
+    network.configure({ handlers: [paletteStylesheetHandler, extendedColorStylesheetHandler] });
   return network.enable();
 }

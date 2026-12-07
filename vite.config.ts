@@ -14,7 +14,6 @@ import svgr from "vite-plugin-svgr";
 import { defineConfig, lazyPlugins } from "vite-plus";
 import { playwright } from "vite-plus/test/browser-playwright";
 
-import { paletteStylesheetPlugin } from "./.storybook/palette-plugin";
 import { cssConfig } from "./config/css.config";
 import serverFnRegistry from "./vite/server-fn-registry";
 import materialSymbols from "./vite/symbols";
@@ -233,7 +232,6 @@ const config = defineConfig({
       {
         extends: true,
         plugins: [
-          paletteStylesheetPlugin(),
           // The plugin will run tests for the stories defined in your Storybook config
           // See options at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon#storybooktest
           storybookTest({

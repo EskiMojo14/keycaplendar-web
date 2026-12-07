@@ -119,9 +119,14 @@ CORS, or scored, the item's avatar colour supplies its Material 500 seed
 remains in use. Each seed loads the cacheable palette stylesheet described above,
 and themes the entire item. Palettes follow the current theme and contrast
 preference; changing an avatar cannot apply an older image's result to the item.
-Storybook's development and test servers serve these stylesheets with the same
-generator. A static Storybook deployment needs the palette endpoint or a proxy
-to the application to display these themed items.
+Storybook and browser tests intercept both palette and extended-colour stylesheet
+requests with shared MSW handlers in `test/common/msw.ts`, using the same
+generators. `enableMsw` registers them as initial handlers before enabling the
+network, so resetting story or test handlers preserves stylesheet loading.
+The handlers also support
+native stylesheet links and static Storybook deployments with the emitted MSW
+service worker; no application endpoint or proxy is needed for those previews.
+Production continues to serve palettes through the application endpoint.
 
 The dependency is pinned to 0.4.0 with an ESM import patch; see the
 [patch ledger](../patches/README.md).

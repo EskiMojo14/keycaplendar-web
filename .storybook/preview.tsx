@@ -1,10 +1,12 @@
 import addonDocs from "@storybook/addon-docs";
 import { definePreview } from "@storybook/tanstack-react";
+import addonMsw from "msw-storybook-addon";
 import { useLayoutEffect } from "react";
 import type { ReactNode } from "react";
 import { useGlobals } from "storybook/preview-api";
 import { themes } from "storybook/theming";
 import * as v from "valibot";
+import { network } from "virtual:msw";
 
 import { colourLabels } from "#/shared/components/color-picker/copy";
 import {
@@ -29,6 +31,7 @@ import {
 import { loadBrowserPolyfills } from "#/shared/lib/browser-polyfills";
 import { hexToPaletteStylesheet, paletteAttribute } from "#/shared/lib/palette/palette-stylesheet";
 import { unsafeKeys } from "#/utils";
+import { enableMsw } from "#test/common/msw";
 
 import "../src/shared/styles/index.css";
 
@@ -92,7 +95,13 @@ function PreviewGlobals({ direction, children }: PreviewGlobalsProps) {
 }
 
 export default definePreview({
-  addons: [addonDocs()],
+  addons: [
+    addonMsw(async () => {
+      await enableMsw();
+      return network;
+    }),
+    addonDocs(),
+  ],
   beforeAll: loadBrowserPolyfills,
   beforeEach: async () => {
     await document.fonts.ready;
