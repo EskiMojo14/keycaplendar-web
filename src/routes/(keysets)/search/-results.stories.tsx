@@ -27,6 +27,16 @@ const supabase = createClient<Database>("https://search.storybook.test", "storyb
 const lichResult = { ...katLich, thumbnail: katLichThumbnail, seed_color: "#6750a4" };
 const mizuResult = { ...wsMizu, thumbnail: wsMizuThumbnail, seed_color: "#006a6a" };
 const keysets = [lichResult, mizuResult];
+const variedKeysets = [
+  lichResult,
+  {
+    ...mizuResult,
+    colorway: "Mizu with a beautifully long colourway name",
+    designers: ["Rensuya", "A designer with a longer name"],
+  },
+  { ...lichResult, id: "without-designer", designers: [] },
+  { ...mizuResult, id: "without-period", gb_launch: null, gb_end: null },
+];
 
 type RefreshableResultsProps = ComponentProps<typeof SearchResults>;
 
@@ -122,35 +132,29 @@ export const FavouritesError = meta.story({
 
 export const VariedContent = meta.story({
   beforeEach({ msw }) {
-    msw.use(
-      http.post(endpoint, () =>
-        HttpResponse.json([
-          lichResult,
-          {
-            ...mizuResult,
-            colorway: "Mizu with a beautifully long colourway name",
-            designers: ["Rensuya", "A designer with a longer name"],
-          },
-          {
-            ...lichResult,
-            id: "without-designer",
-            designers: [],
-          },
-          {
-            ...mizuResult,
-            id: "without-period",
-            gb_launch: null,
-            gb_end: null,
-          },
-        ]),
-      ),
-    );
+    msw.use(http.post(endpoint, () => HttpResponse.json(variedKeysets)));
   },
   play: async ({ canvas }) => {
     const heading = await canvas.findByRole("heading", {
       name: "WS Mizu with a beautifully long colourway name",
     });
     await expect(heading).toBeVisible();
+    await expect(canvas.getByText("Top 4 matches")).toBeVisible();
+  },
+});
+
+export const SignedInVariedContent = meta.story({
+  args: { accountId: "example-account" },
+  beforeEach({ msw }) {
+    msw.use(
+      http.post(endpoint, () => HttpResponse.json(variedKeysets)),
+      http.get("https://search.storybook.test/rest/v1/user_keysets", () => HttpResponse.json([])),
+    );
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.findByRole("link", { name: "WS Mizu with a beautifully long colourway name" }),
+    ).resolves.toBeVisible();
     await expect(canvas.getByText("Top 4 matches")).toBeVisible();
   },
 });

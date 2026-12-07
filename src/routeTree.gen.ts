@@ -16,6 +16,7 @@ import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
 import { Route as StatisticsTabRouteImport } from './routes/statistics/$tab'
 import { Route as keysetsexploreChar123TabChar125RouteImport } from './routes/(keysets)/(explore)/{-$tab}'
+import { Route as keysetsKeysetsIdRouteImport } from './routes/(keysets)/keysets/$id'
 import { Route as keysetsSearchIndexRouteImport } from './routes/(keysets)/search/index'
 import { Route as AdminUsersIndexRouteImport } from './routes/admin/users/index'
 import { Route as cssExtendedColorsV1Char123hexChar125DotcssRouteImport } from './routes/(css)/extended-colors/v1/{$hex}[.]css'
@@ -57,6 +58,11 @@ const keysetsexploreChar123TabChar125Route =
     path: '/{-$tab}',
     getParentRoute: () => rootRouteImport,
   } as any)
+const keysetsKeysetsIdRoute = keysetsKeysetsIdRouteImport.update({
+  id: '/(keysets)/keysets/$id',
+  path: '/keysets/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const keysetsSearchIndexRoute = keysetsSearchIndexRouteImport.update({
   id: '/(keysets)/search/',
   path: '/search/',
@@ -94,6 +100,7 @@ export interface FileRoutesByFullPath {
   '/statistics/$tab': typeof StatisticsTabRoute
   '/admin/': typeof AdminIndexRoute
   '/{-$tab}': typeof keysetsexploreChar123TabChar125Route
+  '/keysets/$id': typeof keysetsKeysetsIdRoute
   '/search/': typeof keysetsSearchIndexRoute
   '/admin/users/': typeof AdminUsersIndexRoute
   '/extended-colors/v1/{$hex}.css': typeof cssExtendedColorsV1Char123hexChar125DotcssRoute
@@ -107,6 +114,7 @@ export interface FileRoutesByTo {
   '/statistics/$tab': typeof StatisticsTabRoute
   '/admin': typeof AdminIndexRoute
   '/{-$tab}': typeof keysetsexploreChar123TabChar125Route
+  '/keysets/$id': typeof keysetsKeysetsIdRoute
   '/search': typeof keysetsSearchIndexRoute
   '/admin/users': typeof AdminUsersIndexRoute
   '/extended-colors/v1/{$hex}.css': typeof cssExtendedColorsV1Char123hexChar125DotcssRoute
@@ -122,6 +130,7 @@ export interface FileRoutesById {
   '/statistics/$tab': typeof StatisticsTabRoute
   '/admin/': typeof AdminIndexRoute
   '/(keysets)/(explore)/{-$tab}': typeof keysetsexploreChar123TabChar125Route
+  '/(keysets)/keysets/$id': typeof keysetsKeysetsIdRoute
   '/(keysets)/search/': typeof keysetsSearchIndexRoute
   '/admin/users/': typeof AdminUsersIndexRoute
   '/(css)/extended-colors/v1/{$hex}.css': typeof cssExtendedColorsV1Char123hexChar125DotcssRoute
@@ -138,6 +147,7 @@ export interface FileRouteTypes {
     | '/statistics/$tab'
     | '/admin/'
     | '/{-$tab}'
+    | '/keysets/$id'
     | '/search/'
     | '/admin/users/'
     | '/extended-colors/v1/{$hex}.css'
@@ -151,6 +161,7 @@ export interface FileRouteTypes {
     | '/statistics/$tab'
     | '/admin'
     | '/{-$tab}'
+    | '/keysets/$id'
     | '/search'
     | '/admin/users'
     | '/extended-colors/v1/{$hex}.css'
@@ -165,6 +176,7 @@ export interface FileRouteTypes {
     | '/statistics/$tab'
     | '/admin/'
     | '/(keysets)/(explore)/{-$tab}'
+    | '/(keysets)/keysets/$id'
     | '/(keysets)/search/'
     | '/admin/users/'
     | '/(css)/extended-colors/v1/{$hex}.css'
@@ -179,6 +191,7 @@ export interface RootRouteChildren {
   AuthCallbackRoute: typeof AuthCallbackRoute
   StatisticsTabRoute: typeof StatisticsTabRoute
   keysetsexploreChar123TabChar125Route: typeof keysetsexploreChar123TabChar125Route
+  keysetsKeysetsIdRoute: typeof keysetsKeysetsIdRoute
   keysetsSearchIndexRoute: typeof keysetsSearchIndexRoute
   cssExtendedColorsV1Char123hexChar125DotcssRoute: typeof cssExtendedColorsV1Char123hexChar125DotcssRoute
   cssPalettesV1Char123hexChar125DotcssRoute: typeof cssPalettesV1Char123hexChar125DotcssRoute
@@ -233,6 +246,13 @@ declare module '@tanstack/react-router' {
       path: '/{-$tab}'
       fullPath: '/{-$tab}'
       preLoaderRoute: typeof keysetsexploreChar123TabChar125RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/(keysets)/keysets/$id': {
+      id: '/(keysets)/keysets/$id'
+      path: '/keysets/$id'
+      fullPath: '/keysets/$id'
+      preLoaderRoute: typeof keysetsKeysetsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/(keysets)/search/': {
@@ -305,6 +325,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthCallbackRoute: AuthCallbackRoute,
   StatisticsTabRoute: StatisticsTabRoute,
   keysetsexploreChar123TabChar125Route: keysetsexploreChar123TabChar125Route,
+  keysetsKeysetsIdRoute: keysetsKeysetsIdRoute,
   keysetsSearchIndexRoute: keysetsSearchIndexRoute,
   cssExtendedColorsV1Char123hexChar125DotcssRoute:
     cssExtendedColorsV1Char123hexChar125DotcssRoute,

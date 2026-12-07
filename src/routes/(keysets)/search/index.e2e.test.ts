@@ -5,6 +5,7 @@ import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
 import { authenticationFixtures, createTest, expect, supabaseFixtures } from "#e2e/fixtures";
 import { mockServerFn } from "#e2e/fixtures/msw";
 import { serverFns } from "#e2e/fixtures/server-fns.gen";
+import { wsMizu } from "#test/common/fixtures/keysets";
 
 import { SearchPage } from "./index.e2e.model";
 
@@ -18,6 +19,18 @@ catalogueTest("signed-out search results do not offer favourites", async ({ page
   await expect(page.getByRole("button", { name: "Favourite WS Mizu" })).toHaveCount(0);
 });
 
+catalogueTest("a card opens its keyset using pointer and keyboard", async ({ page }) => {
+  await page.goto("/search?query=Mizu");
+  const card = page.getByRole("article", { name: "WS Mizu" });
+  await card.click({ position: { x: 40, y: 40 } });
+  await expect(page).toHaveURL(`/keysets/${wsMizu.id}`);
+  await page.goBack();
+  const link = page.getByRole("link", { name: "WS Mizu" });
+  await link.focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(`/keysets/${wsMizu.id}`);
+});
+
 authenticatedTest("favourites can be added and removed from search results", async ({ page }) => {
   await page.goto("/search?query=Mizu");
   const favourite = page.getByRole("button", { name: "Favourite WS Mizu" });
@@ -25,6 +38,7 @@ authenticatedTest("favourites can be added and removed from search results", asy
   await favourite.focus();
   await page.keyboard.press("Space");
   await expect(favourite).toHaveAttribute("aria-pressed", "true");
+  await expect(page).toHaveURL("/search?query=Mizu");
   await page.reload();
   await expect(favourite).toHaveAttribute("aria-pressed", "true");
   await favourite.click();
