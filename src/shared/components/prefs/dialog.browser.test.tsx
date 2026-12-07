@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { act, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 import { WebHaptics } from "web-haptics";
@@ -167,18 +167,30 @@ describe("Preferences dialog", () => {
     const panel = page.getByRole("tabpanel", { name: "Seed colour" });
     const hex = panel.getByRole("textbox", { name: "Hex colour" });
     await expect.element(hex).toHaveValue("#009688");
+    const input = hex.element();
+    if (!(input instanceof HTMLInputElement)) throw new Error("The colour field is not an input.");
     {
       using fakeTimers = useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
-      await hex.fill("#abcdef");
-      await hex.fill("#123456");
-      const input = hex.element();
-      if (!(input instanceof HTMLInputElement))
-        throw new Error("The colour field is not an input.");
+      // Locator actions can advance fake time while awaiting Playwright.
+      const replaceColour = (value: string) => {
+        input.setRangeText(value, 0, input.value.length, "end");
+        input.dispatchEvent(
+          new InputEvent("input", {
+            bubbles: true,
+            data: value,
+            inputType: "insertReplacementText",
+          }),
+        );
+      };
+      act(() => replaceColour("#abcdef"));
+      act(() => replaceColour("#123456"));
       expect(input.value).toBe("#123456");
       expect(saved).not.toHaveBeenCalled();
-      await fakeTimers.advanceTimersByTimeAsync(449);
+      fakeTimers.advanceTimersByTime(449);
       expect(saved).not.toHaveBeenCalled();
-      await fakeTimers.advanceTimersByTimeAsync(1);
+      act(() => {
+        fakeTimers.advanceTimersByTime(1);
+      });
       expect(saved.mock.calls).toEqual([["#123456"]]);
     }
     await hex.fill("#445566");
