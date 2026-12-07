@@ -172,7 +172,9 @@ abort signals to these builders; do not replace their select with one that omits
 designers. Search suggestions use the same joined shape.
 
 The Search page preloads the top ten ranked matches through its route loader,
-then renders them as cards in a responsive grid. The loader supplies each
+then renders them as cards in a responsive grid. Nested row subgrids align the
+media, designer, name and period across each row of cards, reserving their
+positions when optional details are absent. The loader supplies each
 distinct stored seed's palette stylesheet to the route head, alongside the
 results layout stylesheet. Blank searches skip catalogue reads. The query cache
 keeps results for each search separate; errors offer a retry, and failed
