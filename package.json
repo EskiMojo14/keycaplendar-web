@@ -81,6 +81,7 @@
     "@tanstack/devtools-vite": "0.8.7",
     "@tanstack/eslint-plugin-query": "^5.108.5",
     "@tanstack/eslint-plugin-router": "^1.163.0",
+    "@tanstack/oracles": "^0.0.1",
     "@types/node": "^26.6.11",
     "@types/pg": "^8.23.1",
     "@types/postcss-advanced-variables": "^3.0.0",
