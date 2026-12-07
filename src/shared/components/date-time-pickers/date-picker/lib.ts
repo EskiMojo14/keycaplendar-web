@@ -1,8 +1,6 @@
 import {
   addDays,
   format,
-  isAfter,
-  isBefore,
   isValid,
   max as latest,
   min as earliest,
@@ -17,20 +15,32 @@ import * as copy from "./copy";
 export type IsoDate = string;
 
 const isoPattern = "yyyy-MM-dd";
+const strictIsoDatePattern = /^\d{4}-\d{2}-\d{2}$/;
+const strictInputDatePattern = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/;
 const referenceDate = new Date(2000, 0, 1);
+// Preserve the civil value when a time zone normalises a skipped calendar day.
+const parsedIsoDates = new WeakMap<Date, { timestamp: number; value: IsoDate }>();
 export const pickerLocale = copy.enGbLocale;
 export const defaultMinDate: IsoDate = "1900-01-01";
 export const defaultMaxDate: IsoDate = "2100-12-31";
 const weekStartsOn: Day = 1;
 
 export function parseIsoDate(value: IsoDate | null | undefined) {
-  if (!value) return null;
-  const date = parse(value, isoPattern, referenceDate);
+  if (!value || !strictIsoDatePattern.test(value)) return null;
 
-  return isValid(date) ? date : null;
+  if (Number(value.slice(0, 4)) < 1) return null;
+
+  const date = parse(value, isoPattern, referenceDate);
+  if (!isValid(date)) return null;
+
+  parsedIsoDates.set(date, { timestamp: date.getTime(), value });
+  return date;
 }
 
 export function toIsoDate(date: Date): IsoDate {
+  const parsedValue = parsedIsoDates.get(date);
+  if (parsedValue?.timestamp === date.getTime()) return parsedValue.value;
+
   return format(date, isoPattern);
 }
 
@@ -53,7 +63,8 @@ export function clampDate(date: Date, bounds: DateBounds) {
 }
 
 export function isOutOfBounds(date: Date, bounds: DateBounds) {
-  return isBefore(date, bounds.min) || isAfter(date, bounds.max);
+  const value = toIsoDate(date);
+  return value < toIsoDate(bounds.min) || value > toIsoDate(bounds.max);
 }
 
 export interface WeekdayLabel {
@@ -128,7 +139,8 @@ export const dateInputFormat: DateInputFormat = {
 };
 
 export function formatInputDate(date: Date) {
-  return format(date, dateInputFormat.pattern);
+  const [year, month, day] = toIsoDate(date).split("-");
+  return `${day}/${month}/${year}`;
 }
 
 export type DateInputResult =
@@ -154,11 +166,19 @@ export function parseInputDate(text: string, constraints: DateConstraints): Date
 
   if (!trimmed) return { status: "empty" };
 
+  const inputParts = strictInputDatePattern.exec(trimmed);
+  if (!inputParts) {
+    return { status: "invalid", message: copy.validation.invalidDate(copy.input.format) };
+  }
+
   const date = parse(trimmed, dateInputFormat.pattern, referenceDate);
 
   if (!isValid(date) || date.getFullYear() < 1000) {
     return { status: "invalid", message: copy.validation.invalidDate(copy.input.format) };
   }
+
+  const value = `${inputParts[3]}-${inputParts[2]!.padStart(2, "0")}-${inputParts[1]!.padStart(2, "0")}`;
+  parsedIsoDates.set(date, { timestamp: date.getTime(), value });
 
   const { bounds } = constraints;
 

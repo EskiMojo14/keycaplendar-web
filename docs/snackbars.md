@@ -34,9 +34,19 @@ another sound already provides feedback. `flashSnackbar`
 accepts the same option.
 
 Actions are callbacks stored in per-store listener middleware, not Redux state;
-they are discarded when the message is dismissed or cleared. Use snackbars for
-brief, noncritical feedback and keep important information and actions available
-elsewhere. Do not rely on them for messages within a modal dialog.
+actioning a message removes only that message and invokes its callback once.
+Callbacks are discarded when their message is dismissed or the queue is
+cleared. Actioning a dismissed action message leaves the remaining queue and
+its callbacks unchanged.
+
+Empty or whitespace-only messages and action labels throw `TypeError`.
+Non-finite durations or values outside the inclusive 4000–10000 millisecond
+range throw `RangeError`. Rejected additions leave existing messages and
+their callbacks unchanged.
+
+Use snackbars for brief, noncritical feedback and keep important information
+and actions available elsewhere. Do not rely on them for messages within a
+modal dialog.
 
 ## Authentication errors
 

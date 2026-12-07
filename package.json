@@ -92,6 +92,7 @@
     "@vitest/browser-playwright": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "eslint-plugin-no-relative-import-paths": "^1.7.3",
+    "fast-check": "^4.11.0",
     "firebase-admin": "^14.5.1",
     "lightningcss": "^1.33.0",
     "mix-n-matchers": "^3.0.0",

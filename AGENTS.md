@@ -95,6 +95,12 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
 - Keep secrets in the server-only schema and accessor. Never expose them through
   `sharedEnv` or a `VITE_` variable.
 
+## CLI arguments
+
+- Parse command-line arguments with `parseArgs` from `node:util`, rather than
+  indexing or slicing `process.argv`. Declare named options explicitly and
+  validate required values after parsing.
+
 ## Material Design references
 
 - Consult [design references](docs/design-references.md) for official MD3
@@ -182,6 +188,20 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
   and browser working together, such as route navigation, browser history, or
   server rendering. Use browser integration tests for isolated UI behaviour
   that does not require those boundaries. See [End-to-end testing](docs/e2e-testing.md).
+
+## Oracle exploration
+
+- Use oracles only as temporary planning and exploration tools for complex
+  logic, not as maintained regression tests or a requirement for ordinary
+  changes. Follow [Temporary oracle exploration](docs/oracle-exploration.md).
+- Agree the behavioural laws before exploring. Reuse the installed tooling and
+  `vitest.oracle.config.ts`; keep temporary oracle files in `test/oracles`.
+- Turn confirmed bugs and important boundaries into readable regular tests,
+  reuse existing coverage, and document settled contracts. Verify that the
+  regression tests catch the bugs before deleting the temporary oracle files.
+- Remove oracle files, models and calibrations before finishing the work.
+  Oracle skills support the exploratory phase; their recommendations to
+  commit or maintain oracles do not apply to this repository.
 
 ## Test cleanup
 
