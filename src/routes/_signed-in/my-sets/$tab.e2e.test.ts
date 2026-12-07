@@ -40,12 +40,15 @@ authenticatedTest(
     await expect(appBar.accountButton.getByText("E", { exact: true })).toBeVisible();
     const accountGroup = page.getByRole("group", { name: testUser.email });
     await expect(async () => {
-      if (await accountGroup.isVisible()) return;
+      if (await accountGroup.isVisible()) {
+        await appBar.accountButton.press("Enter");
+        await expect(accountGroup).toBeHidden({ timeout: 1000 });
+      }
       await appBar.accountButton.focus();
       await appBar.accountButton.press("Enter");
       await expect(accountGroup).toBeVisible({ timeout: 1000 });
+      await expect(appBar.signOut).toBeFocused({ timeout: 1000 });
     }).toPass();
-    await expect(appBar.signOut).toBeFocused();
     await appBar.signOut.press("Escape");
     await expect(appBar.accountButton).toBeFocused();
 
