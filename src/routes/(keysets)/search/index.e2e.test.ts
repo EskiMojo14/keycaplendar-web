@@ -24,12 +24,64 @@ catalogueTest("a card opens its keyset using pointer and keyboard", async ({ pag
   const card = page.getByRole("article", { name: "WS Mizu" });
   await card.click({ position: { x: 40, y: 40 } });
   await expect(page).toHaveURL(`/keysets/${wsMizu.id}`);
+  await expect(page.getByRole("heading", { name: "WS Mizu", level: 1 })).toBeVisible();
   await page.goBack();
   const link = page.getByRole("link", { name: "WS Mizu" });
   await link.focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(`/keysets/${wsMizu.id}`);
+  await expect(page.getByRole("heading", { name: "WS Mizu", level: 1 })).toBeVisible();
 });
+
+catalogueTest(
+  "keyset detail loads its name and stored palette",
+  async ({ page, supabaseAdmin: admin, testStack }) => {
+    const suffix = randomUUID();
+    const profile = `Detail profile ${suffix}`;
+    const colouredId = `detail-coloured-${suffix}`;
+    const plainId = `detail-plain-${suffix}`;
+    testStack.defer(async () => {
+      await admin.from("profiles").delete().eq("name", profile).throwOnError();
+    });
+    testStack.defer(async () => {
+      await admin.from("keysets").delete().in("id", [colouredId, plainId]).throwOnError();
+    });
+    await admin.from("profiles").insert({ name: profile }).throwOnError();
+    await admin
+      .from("keysets")
+      .insert([
+        {
+          id: colouredId,
+          profile,
+          colorway: "Colour",
+          ic_date: "2026-01-01",
+          thumbnail: "",
+          details: "",
+          seed_color: "#6750a4",
+        },
+        {
+          id: plainId,
+          profile,
+          colorway: "Plain",
+          ic_date: "2026-01-01",
+          thumbnail: "",
+          details: "",
+        },
+      ])
+      .throwOnError();
+
+    const response = await page.goto(`/keysets/${colouredId}`);
+    if (!response) throw new Error("Keyset document response unavailable.");
+    const html = await response.text();
+    expect(html.slice(0, html.indexOf("</head>"))).toContain("/palettes/v1/6750a4.css");
+    await expect(page.getByRole("heading", { name: `${profile} Colour`, level: 1 })).toBeVisible();
+
+    await page.goto(`/keysets/${plainId}`);
+    await expect(page.getByRole("heading", { name: `${profile} Plain`, level: 1 })).toBeVisible();
+    await page.goto(`/keysets/missing-${suffix}`);
+    await expect(page.getByRole("heading", { name: "Page not found", level: 1 })).toBeVisible();
+  },
+);
 
 authenticatedTest("favourites can be added and removed from search results", async ({ page }) => {
   await page.goto("/search?query=Mizu");

@@ -140,6 +140,10 @@ wrapped in `createClientOnlyFn` to keep browser-only decoding out of server
 execution. Seed updates are transitions so stylesheet loading does not hide
 already-visible content or interrupt keyboard focus.
 
+Keyset detail content uses the stored seed, preloading its palette stylesheet
+on the server. If no seed is stored, it inherits the user's theme. Its palette
+is scoped to the detail content rather than the navigation or footer.
+
 The dependency is pinned to 0.4.0 with an ESM import patch; see the
 [patch ledger](../patches/README.md).
 
