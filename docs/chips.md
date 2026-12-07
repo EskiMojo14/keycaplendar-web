@@ -46,6 +46,27 @@ Each component has `ExternalLink` and `InternalLink` prefixes:
 <InternalLinkFilterChip to="/">Home</InternalLinkFilterChip>
 ```
 
+## Non-interactive status labels
+
+Use `StatusChip` for information that has no action, such as a keyset's
+shipping status. This is a project extension to the four MD3 action-chip
+families: it reuses their geometry and typography without pretending the
+label is a disabled button.
+
+```tsx
+<StatusChip color="green">Shipped</StatusChip>
+```
+
+It renders a plain `span`, accepts a string label, an optional decorative
+leading `icon` and a named `ExtendedColor` (blue-grey by default).
+It has no extra tab stop, ripple,
+selection or automatic live-region announcement. Long labels wrap instead
+of hiding status information. The global extended-colour container and
+on-container roles follow theme and contrast; forced colours preserve a
+visible boundary. Always convey meaning through the text, not colour alone.
+Keep interactive content out of status labels and use an action-chip family
+when the user can act on the label.
+
 ## Selection and navigation
 
 You own selection state. `selected` maps to `aria-pressed` on filter and input

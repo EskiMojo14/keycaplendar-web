@@ -44,6 +44,25 @@
     color: var(--md-sys-color-on-surface);
   }
 
+  &--status {
+    --chip-outline-color: transparent;
+    --chip-icon-color: currentColor;
+
+    align-items: center;
+    gap: 8px;
+    min-block-size: var(--chip-container-height);
+    padding: 4px var(--chip-padding-end) 4px var(--chip-padding-start);
+    background: var(--chip-status-background);
+    color: var(--chip-status-foreground);
+    white-space: normal;
+    overflow-wrap: anywhere;
+
+    > .chip__label {
+      overflow: visible;
+      white-space: normal;
+    }
+  }
+
   &--variant-input {
     --chip-padding-start: 12px;
     --chip-padding-end: 12px;
@@ -314,6 +333,13 @@
 @media (forced-colors: active) {
   .chip {
     --chip-outline-color: ButtonText;
+
+    &--status {
+      --chip-outline-color: CanvasText;
+
+      background: Canvas;
+      color: CanvasText;
+    }
 
     &--selected {
       --chip-outline-color: Highlight;
