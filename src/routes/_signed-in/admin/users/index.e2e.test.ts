@@ -119,6 +119,67 @@ adminTest(
   },
 );
 
+adminTest(
+  "search ignores surrounding whitespace without changing the input",
+  async ({ page, testUser }) => {
+    await page.goto("/admin/users");
+    const search = page.getByRole("searchbox", { name: "Search users" });
+    const user = page.getByRole("list", { name: "Users" }).getByText(testUser.email);
+    await expect(user).toBeVisible();
+    await search.fill(`missing-${testUser.email}`);
+    await expect(page.getByRole("heading", { name: "No users found" })).toBeVisible();
+
+    const paddedQuery = `\t${testUser.email}\u00a0`;
+    await search.fill(paddedQuery);
+    await expect(user).toBeVisible();
+    await expect(search).toHaveValue(paddedQuery);
+  },
+);
+
+adminTest(
+  "loading all pages preserves users with tied and missing sign-in dates",
+  async ({ page, localDatabase, testStack }) => {
+    const prefix = `paged-${randomUUID()}`;
+    const userIds = Array.from({ length: 102 }, () => randomUUID());
+    const emailPattern = `${prefix}-%@example.invalid`;
+    testStack.defer(async () => {
+      await localDatabase.sql`
+        DELETE FROM auth.users WHERE id = ANY(${userIds}::uuid[]) AND email LIKE ${emailPattern}
+      `;
+    });
+    const inserted = await localDatabase.sql<{
+      id: string;
+      name: string;
+      signed_in: boolean;
+    }>`
+      INSERT INTO auth.users (id, email, raw_user_meta_data, last_sign_in_at)
+      SELECT id, ${prefix} || '-' || lpad(n::text, 3, '0') || '@example.invalid',
+        jsonb_build_object('name', 'Pagination user ' || lpad(n::text, 3, '0')),
+        CASE WHEN n <= 50 THEN '2026-01-03 00:00:00+00'::timestamptz END
+      FROM unnest(${userIds}::uuid[]) WITH ORDINALITY AS users(id, n)
+      RETURNING id, raw_user_meta_data->>'name' AS name, last_sign_in_at IS NOT NULL AS signed_in
+    `;
+    const expectedNames = inserted.rows
+      .toSorted((left, right) => {
+        if (left.signed_in !== right.signed_in) return left.signed_in ? -1 : 1;
+        return left.id < right.id ? -1 : left.id > right.id ? 1 : 0;
+      })
+      .map(({ name }) => name);
+
+    await page.goto("/admin/users");
+    await page.getByRole("searchbox", { name: "Search users" }).fill(prefix);
+    const users = page.getByRole("list", { name: "Users" });
+    const names = users.getByText(/^Pagination user \d{3}$/);
+    const loadMore = page.getByRole("button", { name: "Load more" });
+    await expect(names).toHaveText(expectedNames.slice(0, 50));
+    await loadMore.click();
+    await expect(names).toHaveText(expectedNames.slice(0, 100));
+    await loadMore.click();
+    await expect(names).toHaveText(expectedNames);
+    await expect(loadMore).toHaveCount(0);
+  },
+);
+
 adminTest("admins cannot change their own admin access", async ({ page, testUser }) => {
   await page.goto("/admin/users");
   await page.getByRole("list", { name: "Users" }).getByText(testUser.email).click();

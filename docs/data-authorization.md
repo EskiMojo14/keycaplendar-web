@@ -141,8 +141,15 @@ Admins can search and filter Auth accounts, sort them, and load additional
 pages in the Users screen. `admin_users` and `admin_designer_options` check the
 caller's current admin role before returning account details or designer links;
 anonymous callers cannot execute them. The list uses a stable sort-value and
-user-ID cursor, with missing sort values last. Selected role filters match any
-of those roles.
+user-ID cursor, with missing sort values last and ties ordered by user ID.
+The Users screen removes surrounding whitespace before searching; direct RPC
+calls trim ordinary spaces only. Search ignores case, and selected role filters
+match any of those roles. For unchanged accounts, loading all pages returns
+every matching visible user once, in order, with up to 50 users per page.
+
+The cursor does not freeze a snapshot. If accounts change while pages are being
+loaded, users can move across the cursor and be missed or repeated; reloading
+the list starts again with current data.
 
 Editor access changes use `grant_editor` and `revoke_editor`. Designer links
 are changed through `admin_set_user_designer`, which checks admin access and
