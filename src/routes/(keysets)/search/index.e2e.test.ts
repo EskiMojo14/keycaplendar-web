@@ -2,12 +2,61 @@ import { randomUUID } from "node:crypto";
 
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
-import { createTest, expect, supabaseFixtures } from "#e2e/fixtures";
+import { authenticationFixtures, createTest, expect, supabaseFixtures } from "#e2e/fixtures";
+import { mockServerFn } from "#e2e/fixtures/msw";
+import { serverFns } from "#e2e/fixtures/server-fns.gen";
 
 import { SearchPage } from "./index.e2e.model";
 
 const test = createTest({ searchPage: SearchPage, navigationBar: NavigationBar, appBar: AppBar });
 const catalogueTest = test.extend(supabaseFixtures);
+const authenticatedTest = test.extend(authenticationFixtures).extend(supabaseFixtures);
+
+catalogueTest("signed-out search results do not offer favourites", async ({ page }) => {
+  await page.goto("/search?query=Mizu");
+  await expect(page.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Favourite WS Mizu" })).toHaveCount(0);
+});
+
+authenticatedTest("favourites can be added and removed from search results", async ({ page }) => {
+  await page.goto("/search?query=Mizu");
+  const favourite = page.getByRole("button", { name: "Favourite WS Mizu" });
+  await expect(favourite).toHaveAttribute("aria-pressed", "false");
+  await favourite.focus();
+  await page.keyboard.press("Space");
+  await expect(favourite).toHaveAttribute("aria-pressed", "true");
+  await page.reload();
+  await expect(favourite).toHaveAttribute("aria-pressed", "true");
+  await favourite.click();
+  await expect(favourite).toHaveAttribute("aria-pressed", "false");
+  await page.reload();
+  await expect(favourite).toHaveAttribute("aria-pressed", "false");
+});
+
+authenticatedTest(
+  "a failed favourite save rolls back its optimistic state",
+  async ({ page, network, testStack }) => {
+    const response = Promise.withResolvers<void>();
+    testStack.defer(() => response.resolve());
+    network.use(
+      mockServerFn(serverFns["src/shared/lib/user-keysets.ts"].addUserKeyset, async () => {
+        await response.promise;
+        throw new Error("Save unavailable");
+      }),
+    );
+    await page.goto("/search?query=Mizu");
+    const favourite = page.getByRole("button", { name: "Favourite WS Mizu" });
+    await expect(favourite).toHaveAttribute("aria-pressed", "false");
+    await favourite.click();
+    await expect(favourite).toHaveAttribute("aria-pressed", "true");
+    await expect(favourite).toHaveAttribute("aria-disabled", "true");
+    response.resolve();
+    await expect(favourite).toHaveAttribute("aria-pressed", "false");
+    await expect(
+      page.getByText("Could not update this favourite. Please try again."),
+    ).toBeVisible();
+  },
+);
 
 catalogueTest(
   "shows catalogue results without suggestions and keeps recent searches",

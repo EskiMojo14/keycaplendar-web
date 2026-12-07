@@ -19,24 +19,30 @@
   }
 
   &__grid {
+    --search-card-rows: 4;
+
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr));
     gap: 24px;
     margin: 0;
     padding: 0;
     list-style: none;
 
+    &:has(> li > .keyset-card > footer) {
+      --search-card-rows: 5;
+    }
+
     > li {
       display: grid;
-      grid-row: span 4;
+      grid-row: span var(--search-card-rows);
       grid-template-rows: subgrid;
       row-gap: 8px;
       min-inline-size: 0;
 
       > .keyset-card {
         display: grid;
-        grid-row: span 4;
-        grid-template-rows: subgrid [media] [designer] [name] [period];
+        grid-row: span var(--search-card-rows);
+        grid-template-rows: subgrid [media] [designer] [name] [period] [actions];
       }
     }
   }
@@ -46,14 +52,5 @@
     flex: 1;
     place-items: center;
     padding: 48px 24px;
-  }
-
-  &__error {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 16px;
-    margin-block-end: 24px;
-    color: var(--md-sys-color-error);
   }
 }

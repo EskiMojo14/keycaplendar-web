@@ -93,8 +93,8 @@ export const Route = createFileRoute("/(keysets)/search/")({
 // oxlint-disable-next-line react/only-export-components
 function SearchPage() {
   const { query } = Route.useSearch();
-  const { supabase } = Route.useRouteContext();
-  return <SearchResults query={query ?? ""} supabase={supabase} />;
+  const { supabase, account } = Route.useRouteContext();
+  return <SearchResults query={query ?? ""} supabase={supabase} accountId={account?.id ?? null} />;
 }
 
 // oxlint-disable-next-line react/only-export-components

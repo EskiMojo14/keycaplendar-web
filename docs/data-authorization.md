@@ -327,8 +327,11 @@ await removeUserKeyset({ data: { keysetId: "example", category: "favorites" } })
 
 Adding an existing membership and removing an absent one are idempotent.
 Callers should serialize changes to the same membership; concurrent requests
-from different clients have no guaranteed ordering. Reading saved sets, UI
-filtering, and client cache synchronization are not implemented yet.
+from different clients have no guaranteed ordering. Search reads favourites
+for the displayed results in one account-scoped query and invalidates that
+account's favourite queries after a change. Other saved-set views and filtering
+are not implemented yet. A pending toggle displays its optimistic state; a
+failed write restores the last loaded state and shows an error.
 
 ## Initial admin
 

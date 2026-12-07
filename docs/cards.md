@@ -177,8 +177,10 @@ media, designer, name and period across each row of cards, reserving their
 positions when optional details are absent. The loader supplies each
 distinct stored seed's palette stylesheet to the route head, alongside the
 results layout stylesheet. Blank searches skip catalogue reads. The query cache
-keeps results for each search separate; errors offer a retry, and failed
-background refreshes leave the last loaded cards visible.
+keeps results for each search separate; initial errors offer a retry, and
+failed background refreshes leave the last loaded cards visible with a snackbar.
+Signed-in users can toggle favourites in a separated footer on each result.
+The results grid reserves a shared footer row when actions are present.
 
 The `(keysets)` route group colocates Explore, Search and My Sets without
 adding a URL segment. My Sets remains under the group's `_signed-in` layout.

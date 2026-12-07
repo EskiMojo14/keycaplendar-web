@@ -135,6 +135,12 @@ export const Openable = meta.story({
 
 const addToFavourites = fn();
 
+export const FooterActions = meta.story({
+  args: {
+    actions: <Button color="tonal">Add to favourites</Button>,
+  },
+});
+
 export const SeparateActions = meta.story({
   args: {
     onOpen: fn(),

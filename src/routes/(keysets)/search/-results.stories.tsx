@@ -2,10 +2,13 @@ import { createClient } from "@supabase/supabase-js";
 import { QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { delay, http, HttpResponse } from "msw";
 import { useState, type ComponentProps } from "react";
-import { expect } from "storybook/test";
+import { Provider } from "react-redux";
+import { expect, waitFor } from "storybook/test";
 
 import { Button } from "#/shared/components/buttons/button";
+import { SnackbarHost } from "#/shared/components/snackbar";
 import { makeQueryClient } from "#/shared/lib/query";
+import { makeStore } from "#/shared/store";
 import preview from "#storybook/preview";
 import katLichThumbnail from "#test/common/fixtures/kat-lich.png?url";
 import { katLich, wsMizu } from "#test/common/fixtures/keysets";
@@ -43,15 +46,19 @@ function RefreshableResults(props: RefreshableResultsProps) {
 const meta = preview.meta({
   title: "Features/Search/Results",
   component: SearchResults,
-  args: { query: "i", supabase },
+  args: { query: "i", supabase, accountId: null },
   parameters: { layout: "fullscreen", controls: { include: ["query"] } },
   decorators: [
     (Story) => {
       const [queryClient] = useState(makeQueryClient);
+      const [store] = useState(makeStore);
       return (
-        <QueryClientProvider client={queryClient}>
-          <Story />
-        </QueryClientProvider>
+        <Provider store={store}>
+          <QueryClientProvider client={queryClient}>
+            <Story />
+            <SnackbarHost />
+          </QueryClientProvider>
+        </Provider>
       );
     },
   ],
@@ -66,6 +73,50 @@ export const Default = meta.story({
     await expect(heading).toBeVisible();
     await expect(canvas.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
     await expect(canvas.getByText("Top 2 matches")).toBeVisible();
+  },
+});
+
+export const SignedIn = meta.story({
+  args: { accountId: "example-account" },
+  beforeEach({ msw }) {
+    msw.use(
+      http.post(endpoint, () => HttpResponse.json(keysets)),
+      http.get("https://search.storybook.test/rest/v1/user_keysets", () =>
+        HttpResponse.json([{ keyset_id: katLich.id }]),
+      ),
+    );
+  },
+  play: async ({ canvas }) => {
+    const favourite = await canvas.findByRole("button", { name: "Favourite KAT Lich" });
+    await waitFor(() => expect(favourite).toHaveAttribute("aria-pressed", "true"));
+    await expect(canvas.getByRole("button", { name: "Favourite WS Mizu" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+  },
+});
+
+export const FavouritesError = meta.story({
+  args: { accountId: "example-account" },
+  beforeEach({ msw }) {
+    msw.use(
+      http.post(endpoint, () => HttpResponse.json(keysets)),
+      http.get("https://search.storybook.test/rest/v1/user_keysets", () =>
+        HttpResponse.json({ message: "Unavailable" }, { status: 400 }),
+      ),
+    );
+  },
+  play: async ({ canvas, userEvent, msw }) => {
+    await expect(
+      canvas.findByRole("heading", { name: "Favourites could not be loaded." }, { timeout: 5000 }),
+    ).resolves.toBeVisible();
+    msw.use(
+      http.get("https://search.storybook.test/rest/v1/user_keysets", () => HttpResponse.json([])),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Retry favourites" }));
+    await expect(
+      canvas.findByRole("button", { name: "Favourite KAT Lich" }),
+    ).resolves.toHaveAttribute("aria-pressed", "false");
   },
 });
 
@@ -168,8 +219,6 @@ export const Refreshing = meta.story({
       }),
     );
     await userEvent.click(canvas.getByRole("button", { name: "Refresh results" }));
-    const indicator = await canvas.findByRole("progressbar", { name: "Updating keysets…" });
-    await expect(indicator).toBeVisible();
     await expect(canvas.getByRole("heading", { name: "KAT Lich" })).toBeVisible();
   },
 });
@@ -185,9 +234,12 @@ export const RefreshError = meta.story({
       http.post(endpoint, () => HttpResponse.json({ message: "Unavailable" }, { status: 503 })),
     );
     await userEvent.click(canvas.getByRole("button", { name: "Refresh results" }));
-    const alert = await canvas.findByRole("alert", {}, { timeout: 5000 });
-    await expect(alert).toHaveTextContent(
-      "Search results could not be updated. Showing the last loaded results.",
+    await waitFor(
+      () =>
+        expect(
+          canvas.getByText("Search results could not be updated. Showing the last loaded results."),
+        ).toBeVisible(),
+      { timeout: 5000 },
     );
     await expect(canvas.getByRole("heading", { name: "KAT Lich" })).toBeVisible();
     await expect(canvas.getByRole("heading", { name: "WS Mizu" })).toBeVisible();

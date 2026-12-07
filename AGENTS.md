@@ -112,6 +112,11 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
 - Treat official MD3 guidance as the design source of truth; use Kyra Labs
   alongside it for web implementation details while preserving project conventions.
 
+## Server data
+
+- Use TanStack Query Suspense hooks rather than `useQuery`, with Suspense and
+  error boundaries for loading and initial failures.
+
 ## Route APIs
 
 - Do not import `Route` objects from other route modules. Use TanStack Router's
