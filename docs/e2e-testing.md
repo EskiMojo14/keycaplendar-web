@@ -7,6 +7,11 @@ Exercise application behaviour through the UI rather than calling server
 functions directly. Use an integration test for behaviour that cannot be
 exercised through the UI.
 
+For object-model tests with static HTML fixtures, fulfil the page's document
+request with the fixture before navigating. Do not load the application and
+then replace its HTML with `page.setContent`: application hydration and pending
+work can overwrite the fixture.
+
 ## Setup and run
 
 Install Chromium once and start local Supabase before running the E2E suite:

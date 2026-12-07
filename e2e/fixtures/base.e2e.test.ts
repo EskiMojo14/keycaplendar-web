@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { code } from "#/utils";
+
 import { ComponentObjectModel, TabObjectModel } from "./base";
 
 class Views extends ComponentObjectModel {
@@ -12,8 +14,7 @@ class DetailsTab extends TabObjectModel<Views> {
 }
 
 test("tab models select their parent's tab and reveal its named panel", async ({ page }) => {
-  await page.goto("/");
-  await page.setContent(`
+  const fixture = code.html`
     <main>
       <div role="tablist" aria-label="Views">
         <button role="tab" aria-selected="false" aria-controls="details" id="details-tab"
@@ -23,7 +24,10 @@ test("tab models select their parent's tab and reveal its named panel", async ({
       </div>
       <section role="tabpanel" aria-labelledby="details-tab" id="details" hidden>Details content</section>
     </main>
-  `);
+  `;
+  // Serve the fixture without starting application hydration against its document.
+  await page.route("/", (route) => route.fulfill({ contentType: "text/html", body: fixture }));
+  await page.goto("/");
 
   const parent = new Views(page);
   const details = new DetailsTab(page, parent);
