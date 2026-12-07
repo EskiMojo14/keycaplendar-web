@@ -26,12 +26,20 @@ import { page, userEvent } from "vite-plus/test/browser";
 import { MdSymbol } from "#/shared/components/symbol";
 import { InternalLinkTab, TabNav, TabPanels } from "#/shared/components/tabs";
 import type { ThemePreference } from "#/shared/constants/preferences";
+import type { Account } from "#/shared/lib/auth/account";
 import { useFakeTimers } from "#test/common/fake-timers";
 
 import { getRouter } from "./router";
 import { RootLayout } from "./routes/__root";
 
 const statisticsRouteApi = getRouteApi("/statistics/$tab");
+
+const authenticatedAccount = {
+  id: "alex",
+  name: "Alex",
+  metadata: { avatar_color: "blue-grey" },
+  roles: [],
+} satisfies Account;
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -241,10 +249,10 @@ test("sign-in metadata is not indexable and public navigation restores indexing"
 
 test("personal set views use tab-specific metadata without exposing account data", async () => {
   const router = createNavigationRouter();
-  const signedIn = router.routesById["/_signed-in"];
+  const signedIn = router.routesById["/(keysets)/_signed-in"];
   const beforeLoad = signedIn.options.beforeLoad;
-  // The browser test server does not host the signed-in guard's server function.
-  signedIn.options.beforeLoad = async () => undefined;
+  // Authentication is covered by E2E tests; preserve the narrowed context here.
+  signedIn.options.beforeLoad = () => ({ account: authenticatedAccount });
   onTestFinished(() => {
     signedIn.options.beforeLoad = beforeLoad;
   });
@@ -485,7 +493,7 @@ test("tab transitions ignore search-only navigation and links on another origin"
 test("route app bar navigation and actions are interactive and change with the route", async () => {
   const router = createNavigationRouter();
   router.update({ ...router.options, InnerWrap: RootLayout, defaultViewTransition: false });
-  const route = router.routesById["/(explore)/{-$tab}"];
+  const route = router.routesById["/(keysets)/(explore)/{-$tab}"];
   const originalStaticData = route.options.staticData;
   const navigateBack = vi.fn<() => void>();
   const openSearch = vi.fn<() => void>();
@@ -680,9 +688,9 @@ test("search route reports when history cannot be saved", async () => {
 test("personal set routes show a placeholder sort action with app bar tooltips", async () => {
   const router = createNavigationRouter();
   router.update({ ...router.options, InnerWrap: RootLayout, defaultViewTransition: false });
-  const signedIn = router.routesById["/_signed-in"];
+  const signedIn = router.routesById["/(keysets)/_signed-in"];
   const beforeLoad = signedIn.options.beforeLoad;
-  signedIn.options.beforeLoad = async () => {};
+  signedIn.options.beforeLoad = () => ({ account: authenticatedAccount });
   onTestFinished(() => {
     signedIn.options.beforeLoad = beforeLoad;
   });
@@ -708,7 +716,7 @@ test("personal set routes show a placeholder sort action with app bar tooltips",
 test("route FABs change with navigation and disappear on an unknown page", async () => {
   const router = createNavigationRouter();
   router.update({ ...router.options, InnerWrap: RootLayout, defaultViewTransition: false });
-  const explore = router.routesById["/(explore)/{-$tab}"];
+  const explore = router.routesById["/(keysets)/(explore)/{-$tab}"];
   const statistics = router.routesById["/statistics/$tab"];
   const originalExplore = explore.options.staticData;
   const originalStatistics = statistics.options.staticData;

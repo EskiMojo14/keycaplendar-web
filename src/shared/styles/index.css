@@ -37,7 +37,7 @@
 @import "#/shared/components/date-time-pickers/imprecise-date-picker/index.css";
 @import "#/shared/components/date-time-pickers/precision-date-picker/index.css";
 @import "#/shared/components/card/index.css";
-@import "#/shared/components/keyset-card/index.css";
+@import "#/routes/(keysets)/-components/keyset-card/index.css";
 @import "#/shared/components/carousel/index.css";
 @import "#/shared/components/list/index.css";
 @import "#/shared/components/empty-state/index.css";

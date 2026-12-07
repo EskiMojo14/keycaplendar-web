@@ -15,7 +15,7 @@ clear and direct.
 
 Routes use a `-copy.ts` or `-copy.tsx` module so TanStack Router does not treat
 it as a route. Shared components use a nearby `copy.ts` or `copy.tsx` module.
-For example, the [explore copy](<../src/routes/(explore)/-copy.tsx>) groups tab
+For example, the [explore copy](<../src/routes/(keysets)/(explore)/-copy.tsx>) groups tab
 labels with their presentation metadata.
 
 Tests and Storybook stories may use their own examples, but authored example

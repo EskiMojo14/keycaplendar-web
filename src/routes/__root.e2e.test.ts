@@ -1,4 +1,4 @@
-import { ExplorePage } from "#/routes/(explore)/{-$tab}.e2e.model";
+import { ExplorePage } from "#/routes/(keysets)/(explore)/{-$tab}.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
 import { createTest, expect } from "#e2e/fixtures";
 

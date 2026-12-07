@@ -147,14 +147,19 @@ disabled states, and dragged appearance.
 
 ## Keyset cards
 
-`KeysetCard` from `#/shared/components/keyset-card` composes the shared card
+`KeysetCard` from `#/routes/(keysets)/-components/keyset-card` composes the shared card
 surface for Explore, Search and My Sets. It accepts a `keyset` with `profile`,
 `colorway`, `thumbnail`, `status` and `shipped`, including a complete
 `keysets_with_status` row. It does not fetch catalogue data or own navigation and
 collection membership.
 
+The `(keysets)` route group colocates Explore, Search and My Sets without
+adding a URL segment. My Sets remains under the group's `_signed-in` layout.
+The shared feature components live in `-components`, which is excluded from
+route generation.
+
 ```tsx
-import { KeysetCard } from "#/shared/components/keyset-card";
+import { KeysetCard } from "#/routes/(keysets)/-components/keyset-card";
 
 <KeysetCard keyset={keyset} showStatus onOpen={() => openKeyset(keyset)} />;
 ```
@@ -168,7 +173,8 @@ Use this callback for an action such as opening a detail dialog, not as a
 substitute for a native navigation link.
 
 Thumbnail media is lazy-loaded with a fixed 16:9 crop. Missing or failed images
-show a labelled `broken_image` placeholder without hiding the title or actions. Unknown
+show only a `broken_image` symbol, labelled for assistive technology, without
+hiding the title or actions. Unknown
 status is omitted. Status chips, including “Shipped”, are hidden by default;
 set `showStatus={true}` to display them. The shipped chip additionally requires
 `keyset.shipped === true`.
