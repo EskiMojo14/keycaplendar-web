@@ -24,13 +24,22 @@ catalogueTest("a card opens its keyset using pointer and keyboard", async ({ pag
   const card = page.getByRole("article", { name: "WS Mizu" });
   await card.click({ position: { x: 40, y: 40 } });
   await expect(page).toHaveURL(`/keysets/${wsMizu.id}`);
-  await expect(page.getByRole("heading", { name: "WS Mizu", level: 1 })).toBeVisible();
-  await page.goBack();
+  await expect(page.getByRole("banner").getByRole("heading", { name: "WS Mizu" })).toBeVisible();
+  await page.getByRole("button", { name: "Go back" }).click();
+  await expect(page).toHaveURL("/search?query=Mizu");
   const link = page.getByRole("link", { name: "WS Mizu" });
   await link.focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(`/keysets/${wsMizu.id}`);
   await expect(page.getByRole("heading", { name: "WS Mizu", level: 1 })).toBeVisible();
+});
+
+catalogueTest("a directly opened keyset goes back to Explore", async ({ page }) => {
+  await page.goto(`/keysets/${wsMizu.id}`);
+  const back = page.getByRole("button", { name: "Go back" });
+  await back.focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL("/");
 });
 
 catalogueTest(

@@ -16,9 +16,9 @@ export function KeysetDetail({ keyset }: KeysetDetailProps) {
         <link rel="stylesheet" href={`/palettes/v1/${palette}.css`} precedence="palette" />
       )}
       <div {...bem("content")}>
-        <h1>
+        <h2>
           {keyset.profile} {keyset.colorway}
-        </h1>
+        </h2>
       </div>
     </div>
   );

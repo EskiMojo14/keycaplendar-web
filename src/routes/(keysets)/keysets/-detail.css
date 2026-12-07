@@ -30,5 +30,10 @@
       max-inline-size: 1024px;
       margin-inline: auto;
     }
+
+    & > h2 {
+      margin-block: 0.67em;
+      font-size: 2em;
+    }
   }
 }

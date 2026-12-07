@@ -122,6 +122,8 @@ For route tabs, the tabs node and the route's `TabPanels` use the same
 stable `panelId` so navigation retains its directional transitions. Explore,
 My Sets, and Statistics provide their existing navigation this way.
 Explore uses the title slot for the Keycaplendar logo and wordmark.
+Keyset details show the keyset name and a back control that returns through
+app history, or goes to Explore when opened directly.
 Existing routes that passed a component type as `tabs` should pass an element
 instead: change `tabs: ExampleTabs` to `tabs: <ExampleTabs />`.
 

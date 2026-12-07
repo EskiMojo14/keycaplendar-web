@@ -15,13 +15,13 @@ const meta = preview.meta({
 
 export const WithSeedColour = meta.story({
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { name: "KAT Lich" })).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "KAT Lich", level: 2 })).toBeVisible();
   },
 });
 
 export const WithoutSeedColour = meta.story({
   args: { keyset: { ...wsMizu, seed_color: null } },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "WS Mizu", level: 2 })).toBeVisible();
   },
 });
