@@ -29,7 +29,7 @@ export function normalizeUserListFilters({
   sortBy,
   sortDir,
 }: UserListFilterInput) {
-  return { query, roles: [...(filter ?? [])].toSorted(), sortBy, sortDir };
+  return { query: query.trim(), roles: [...(filter ?? [])].toSorted(), sortBy, sortDir };
 }
 
 interface UserCursor {
