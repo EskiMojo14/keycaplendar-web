@@ -55,6 +55,10 @@ const withoutSalesGraph = { ...KatLich, sales_graph: null };
 
 ## Spies and assertions
 
+Strongly prefer explicit resource management with `using` or `await using` for
+test cleanup, creating reusable disposable wrappers when useful. If that is
+not possible, use `onTestFinished`; reserve `try`/`finally` for a last resort.
+
 Declare every Vitest spy with an explicit resource-management `using`
 declaration. Follow [Linting conventions](linting.md#test-spies) for restoration
 and dependency-boundary examples.

@@ -57,12 +57,15 @@ publishable key; the latter uses the service role and bypasses RLS. Both use
 the verified local instance, without session persistence or automatic token
 refresh. Tests remain responsible for cleaning up records they create.
 
-Use `testStack` to register test-specific cleanup with `defer`, `adopt`, or
-`use`. It disposes resources after the test in reverse registration order,
+Strongly prefer `using` or `await using` for test cleanup, including reusable
+disposable wrappers when useful. When that is not possible, register
+test-specific cleanup with `testStack.defer`. The stack also supports `adopt`
+and `use`; it disposes resources after the test in reverse registration order,
 including when the test fails. For uniquely named test data, register cleanup
 before operations that may partially create it; never register deletion of
 pre-existing data. Order dependent cleanup so child records are removed before
-their parents. Cleanup errors fail the test.
+their parents. Cleanup errors fail the test. Use `try`/`finally` only as a last
+resort.
 
 The E2E command builds the app with local Supabase settings, then the Playwright
 configuration starts the preview on `127.0.0.1:3002`, configured

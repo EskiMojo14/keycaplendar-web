@@ -183,6 +183,14 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
   server rendering. Use browser integration tests for isolated UI behaviour
   that does not require those boundaries. See [End-to-end testing](docs/e2e-testing.md).
 
+## Test cleanup
+
+- Strongly prefer explicit resource management with `using` or `await using`
+  for test cleanup. Create reusable disposable wrappers when useful, so cleanup
+  runs even if a test fails.
+- When that is not possible, use `onTestFinished` in Vitest or `testStack.defer`
+  in Playwright. Use `try`/`finally` only as a last resort.
+
 ## Browser tests
 
 - Declare Vitest spies with `using`. Follow [Browser testing](docs/browser-testing.md)
