@@ -184,10 +184,15 @@
     padding-block-start: 8px;
   }
 
-  &:has(> .card__primary) > footer {
-    margin-inline: -16px;
-    padding-inline: 16px;
-    border-block-start: 1px solid var(--md-sys-color-outline-variant);
+  &:has(> .card__primary) {
+    row-gap: 0;
+
+    > footer {
+      margin-inline: -16px;
+      padding-block-start: 16px;
+      padding-inline: 16px;
+      border-block-start: 1px solid var(--md-sys-color-outline-variant);
+    }
   }
 
   &__primary {
@@ -202,6 +207,8 @@
     padding: 16px;
     overflow: clip;
     border-radius: inherit;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
 
     &::before {
       position: absolute;

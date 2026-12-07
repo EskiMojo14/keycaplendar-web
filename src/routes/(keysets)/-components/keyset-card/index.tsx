@@ -2,25 +2,33 @@ import { useId, useState, type ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { Card, CardAction, CardPrimary, type CardProps } from "#/shared/components/card";
-import { StatusChip } from "#/shared/components/chip";
 import { MdSymbol } from "#/shared/components/symbol";
+import type { Keyset } from "#/shared/lib/keysets";
 import { useImagePaletteSeed } from "#/shared/lib/palette/image-seed";
-import type { Tables } from "#types/supabase.gen";
 
-import { statusAppearance } from "./constants";
 import * as copy from "./copy";
+import { formatKeysetPeriod } from "./period";
 
 const bem = BEMHelper("keyset-card");
+const designerNameFormatter = new Intl.ListFormat("en-GB", {
+  type: "conjunction",
+  style: "short",
+});
 
 export type KeysetCardData = Pick<
-  Tables<"keysets_with_status">,
-  "profile" | "colorway" | "thumbnail" | "status" | "shipped"
+  Keyset,
+  | "profile"
+  | "colorway"
+  | "thumbnail"
+  | "gb_launch"
+  | "gb_launch_precision"
+  | "gb_end"
+  | "designers"
 > &
-  Partial<Pick<Tables<"keysets_with_status">, "seed_color">>;
+  Partial<Pick<Keyset, "seed_color">>;
 
-export interface KeysetCardProps extends Omit<CardProps, "children"> {
+export interface KeysetCardProps extends Omit<CardProps, "children" | "variant"> {
   keyset: KeysetCardData;
-  showStatus?: boolean;
   headingLevel?: 2 | 3 | 4 | 5 | 6;
   onOpen?: () => void;
   actions?: ReactNode;
@@ -28,7 +36,6 @@ export interface KeysetCardProps extends Omit<CardProps, "children"> {
 
 export function KeysetCard({
   keyset,
-  showStatus = false,
   headingLevel = 2,
   onOpen,
   actions,
@@ -48,7 +55,12 @@ export function KeysetCard({
   const imageSeed = useImagePaletteSeed(thumbnailForPalette);
   const seed = keyset.seed_color ?? imageSeed;
   const palette = seed?.slice(1);
-  const hasStatus = showStatus && (keyset.status !== null || keyset.shipped === true);
+  const designers = keyset.designers.length ? designerNameFormatter.format(keyset.designers) : null;
+  const period = formatKeysetPeriod({
+    start: keyset.gb_launch,
+    startPrecision: keyset.gb_launch_precision,
+    end: keyset.gb_end,
+  });
   const content = (
     <>
       {imageUnavailable ? (
@@ -75,30 +87,11 @@ export function KeysetCard({
           onError={() => setFailedThumbnail(keyset.thumbnail)}
         />
       )}
-      <Heading id={titleId}>
+      {designers && <p {...bem("designer")}>{designers}</p>}
+      <Heading id={titleId} {...bem("name")}>
         {onOpen ? <CardAction onClick={onOpen}>{name}</CardAction> : name}
       </Heading>
-      {hasStatus && (
-        <ul {...bem("status")}>
-          {keyset.status !== null && (
-            <li>
-              <StatusChip
-                color={statusAppearance[keyset.status].color}
-                icon={<MdSymbol>{statusAppearance[keyset.status].icon}</MdSymbol>}
-              >
-                {copy.statusLabels[keyset.status]}
-              </StatusChip>
-            </li>
-          )}
-          {keyset.shipped === true && (
-            <li>
-              <StatusChip color="green" icon={<MdSymbol>local_shipping</MdSymbol>}>
-                {copy.shipped}
-              </StatusChip>
-            </li>
-          )}
-        </ul>
-      )}
+      {period && <p {...bem("period")}>{period}</p>}
     </>
   );
 
@@ -106,6 +99,7 @@ export function KeysetCard({
     <Card
       aria-labelledby={titleId}
       {...props}
+      variant="elevated"
       {...bem({ extra: className })}
       data-palette={palette}
     >

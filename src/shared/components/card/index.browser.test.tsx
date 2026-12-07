@@ -113,6 +113,41 @@ test("a bounded primary action leaves the footer and its controls independent", 
   await expect.element(page.getByRole("button", { name: "Save plan" })).toHaveFocus();
 });
 
+test("the primary hit area reaches the footer divider across the full card width", async () => {
+  const open = vi.fn<() => void>();
+  const save = vi.fn<() => void>();
+  await page.render(
+    <Card aria-label="Weekend plan">
+      <CardPrimary>
+        <h2>
+          <CardAction onClick={open}>Open plan</CardAction>
+        </h2>
+        <p>Walk by the river.</p>
+      </CardPrimary>
+      <footer>
+        <Button onClick={save}>Save plan</Button>
+      </footer>
+    </Card>,
+    { container },
+  );
+  const card = page.getByRole("article", { name: "Weekend plan" });
+  const footer = card.element().querySelector("footer");
+  if (!footer) throw new Error("Card footer unavailable");
+  const cardBounds = card.element().getBoundingClientRect();
+  const dividerY = footer.getBoundingClientRect().top - cardBounds.top;
+
+  await card.click({ position: { x: 1, y: dividerY - 2 } });
+  await card.click({ position: { x: cardBounds.width / 2, y: dividerY - 2 } });
+  await card.click({ position: { x: cardBounds.width - 1, y: dividerY - 2 } });
+  expect(open).toHaveBeenCalledTimes(3);
+
+  await card.click({ position: { x: 1, y: dividerY + 2 } });
+  expect(open).toHaveBeenCalledTimes(3);
+  await page.getByRole("button", { name: "Save plan" }).click();
+  expect(save).toHaveBeenCalledOnce();
+  expect(open).toHaveBeenCalledTimes(3);
+});
+
 test("a disabled bounded primary action does not disable separate actions", async () => {
   const open = vi.fn<() => void>();
   const save = vi.fn<() => void>();

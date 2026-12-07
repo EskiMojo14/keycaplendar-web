@@ -83,7 +83,9 @@ button inside a content card does not disable the whole card.
 For a card with a large primary target and independent footer controls, wrap the
 primary content in `CardPrimary` and place exactly one card action in its heading.
 The primary hit area, ripple, hover feedback, and focus indicator are confined to
-that region; the footer remains a separate, non-actionable part of the article.
+that region, spanning its full width up to the footer divider with square lower
+corners and no inactive gap. The footer remains a separate, non-actionable part
+of the article.
 
 ```tsx
 import { Button } from "#/shared/components/buttons/button";
@@ -149,9 +151,25 @@ disabled states, and dragged appearance.
 
 `KeysetCard` from `#/routes/(keysets)/-components/keyset-card` composes the shared card
 surface for Explore, Search and My Sets. It accepts a `keyset` with `profile`,
-`colorway`, `thumbnail`, `status` and `shipped`, including a complete
-`keysets_with_status` row. It does not fetch catalogue data or own navigation and
-collection membership.
+`colorway`, `thumbnail`, and group-buy dates and precision, including a complete
+`Keyset` from `src/shared/lib/keysets.ts`. Its required `designers` array contains
+designer names as strings; keysets without a designer use an empty
+array. It does not fetch catalogue data or own navigation and collection membership.
+
+Use `keysetsQuery(supabase)` for catalogue reads and
+`searchKeysetsQuery(supabase, searchTerm)` for ranked search. Both select the
+status-aware keyset with its designers through the `designs` relationship in
+one Data API request. PostgREST's to-many spread
+(`...designers(designers:username)`) returns the names as a flat string array.
+Their left join preserves keysets with no designers.
+To-many spreads require PostgREST 13 or later. The application `Database` type
+in `types/supabase.ts` supplies that minimum version for SDK inference because
+the current generated schema omits it; keep client types on that wrapper and
+leave `types/supabase.gen.ts` generated.
+`Keyset` is inferred from the catalogue query with Supabase's `QueryData`,
+rather than maintaining a separate relationship type. Apply filters, limits and
+abort signals to these builders; do not replace their select with one that omits
+designers. Search suggestions use the same joined shape.
 
 The `(keysets)` route group colocates Explore, Search and My Sets without
 adding a URL segment. My Sets remains under the group's `_signed-in` layout.
@@ -161,9 +179,10 @@ route generation.
 ```tsx
 import { KeysetCard } from "#/routes/(keysets)/-components/keyset-card";
 
-<KeysetCard keyset={keyset} showStatus onOpen={() => openKeyset(keyset)} />;
+<KeysetCard keyset={keyset} onOpen={() => openKeyset(keyset)} />;
 ```
 
+Keyset cards are always elevated and do not expose a `variant` prop.
 The default is a non-interactive card with an `h2` heading. Set `headingLevel`
 to match the surrounding hierarchy. `onOpen` adds a native primary button;
 omit it for static content. An optional `actions` slot renders independent
@@ -172,33 +191,32 @@ footer controls. When both are supplied, the primary hit area is bounded by
 Use this callback for an action such as opening a detail dialog, not as a
 substitute for a native navigation link.
 
-Thumbnail media is lazy-loaded with a fixed 16:9 crop. Missing or failed images
-show only a `broken_image` symbol, labelled for assistive technology, without
-hiding the title or actions. Unknown
-status is omitted. Status chips, including “Shipped”, are hidden by default;
-set `showStatus={true}` to display them. The shipped chip additionally requires
-`keyset.shipped === true`.
-Status labels use non-interactive `StatusChip` components with named extended
-colours: interest check blue, upcoming purple, live teal, closed blue-grey,
-cancelled red and shipped green. Each has a distinct decorative icon: forum,
-upcoming event, shopping cart, lock, cancel and shipping respectively.
-Text conveys the status independently of colour and icons, and the global
-extended-colour tokens follow theme and contrast.
+Thumbnail media is lazy-loaded with a fixed 16:9 crop; it and its placeholder
+use the card's corner radius. Missing or failed images show only a
+`broken_image` symbol, labelled for assistive technology, without hiding the
+title or actions.
+The heading keeps the profile and colourway together in headline-small typography.
+Designer names use title-medium subhead typography in on-surface colour.
+The group-buy period uses body-medium supporting text in on-surface-variant;
+launch dates respect their stored precision.
+Status and shipping information are not shown on `KeysetCard`; use the reusable
+`StatusChip` component in views that need those indicators.
 The shared surface owns colours, focus, ripple and reduced-motion behaviour.
 An optional `keyset.seed_color` applies the stored thumbnail palette without
 decoding the image again. Otherwise, once the lazy thumbnail has loaded,
 the shared `useImagePaletteSeed` helper extracts a seed from a 128px copy.
 The card links the cacheable `/palettes/v1/<hex>.css` stylesheet and scopes it
 with `data-palette`, following theme and contrast without client-side palette
-generation. Status chips keep their independent extended colours.
+generation.
 Without a stored seed, missing, undecodable, CORS-blocked or neutral images
 leave the inherited theme in place; extraction failures are logged.
 Changing the thumbnail discards pending results for the old URL.
 Callers must update or clear `seed_color`
 when changing its thumbnail.
 Storybook's **Features / Keyset Card** offers the shared `katLich` and `wsMizu`
-fixtures and covers status, image failure, long names and independent actions.
-Their thumbnails are local copies so examples do not depend on Firebase availability.
+fixtures and covers designer and period details, image failure, long names and
+independent actions. Their thumbnails are local copies so examples do not
+depend on Firebase availability.
 
 ## Migrating from tonal cards
 

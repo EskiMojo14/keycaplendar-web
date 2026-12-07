@@ -1,14 +1,17 @@
-import type { Enums } from "#types/supabase.gen";
+export function groupBuyPeriod(start: string | null, end: string | null) {
+  if (start && end) return `${start} until ${end}`;
+  if (start) return `From ${start}`;
+  if (end) return `Until ${end}`;
+  return null;
+}
 
-export const statusLabels: Record<Enums<"keyset_status">, string> = {
-  ic: "Interest check",
-  future: "Coming soon",
-  ongoing: "Live",
-  closed: "Closed",
-  canceled: "Cancelled",
-};
+export function weekCommencing(date: string) {
+  return `week commencing ${date}`;
+}
 
-export const shipped = "Shipped";
+export function quarterPeriod(quarter: number, year: number) {
+  return `Q${quarter} ${year}`;
+}
 
 export function thumbnailAlt(name: string) {
   return `${name} keycaps`;
