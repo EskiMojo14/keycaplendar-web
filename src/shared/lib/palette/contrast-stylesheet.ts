@@ -1,3 +1,5 @@
+import { code } from "#/utils";
+
 interface ContrastDeclarations {
   standard: string;
   medium: string;
@@ -8,9 +10,9 @@ interface ContrastDeclarations {
 export function contrastStylesheet(selector: string, declarations: ContrastDeclarations): string {
   const { standard, medium, high } = declarations;
   return [
-    `${selector},[data-contrast="standard"] ${selector}{${standard}}`,
-    `@media (prefers-contrast:more){:where(:root:not([data-contrast]),[data-contrast="system"]) ${selector}{${high}}}`,
-    `[data-contrast="medium"] ${selector}{${medium}}`,
-    `[data-contrast="high"] ${selector}{${high}}`,
+    code.css`${selector},[data-contrast="standard"] ${selector}{${standard}}`,
+    code.css`@media (prefers-contrast:more){:where(:root:not([data-contrast]),[data-contrast="system"]) ${selector}{${high}}}`,
+    code.css`[data-contrast="medium"] ${selector}{${medium}}`,
+    code.css`[data-contrast="high"] ${selector}{${high}}`,
   ].join("\n");
 }

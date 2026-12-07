@@ -65,6 +65,24 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
   Otherwise, prefer a well-established, maintained library over reimplementing
   complex, well-understood logic. Keep project-specific behaviour in the app.
 
+## Inline code
+
+- Use the `code` helper from `#/utils` for authored code strings, including
+  test fixtures, lint-rule examples and generated stylesheet snippets. Choose
+  the matching tag, such as `code.ts`, `code.tsx`, `code.html`, `code.css` or
+  `code.regex`. See [Inline code snippets](docs/code-snippets.md).
+- Execute SQL through the database client's parameterised `client.sql` tag,
+  not string interpolation or the `code` helper.
+- Keep ordinary data, selectors, native regular-expression literals and
+  individual structured style values as they are. This is agent guidance,
+  not a custom lint rule.
+- The helper uses `dedent`, aligns multiline interpolations and preserves raw
+  backslashes. Indent snippets naturally; relative indentation is retained,
+  while outer indentation and leading/trailing whitespace are removed. Use
+  actual newlines, not `\n` escapes, and append deliberate file-ending newlines
+  outside the tag. Put options before the language tag, such as
+  `code.withOptions({ trimWhitespace: false }).regex`, to keep highlighting.
+
 ## Environment variables
 
 - Runtime application code must access environment variables only through the

@@ -1,3 +1,6 @@
+import dedent from "dedent";
+import type { Dedent, DedentOptions } from "dedent";
+
 export function assert(condition: unknown, message?: string): asserts condition {
   if (!condition) {
     throw new Error(message ?? "Assertion failed");
@@ -39,18 +42,35 @@ export async function promiseAllKeyed<T extends Record<PropertyKey, unknown>>(
 }
 
 type CodeLanguage = "css" | "esquery" | "html" | "js" | "regex" | "ts" | "tsx";
+type CodeTag = (strings: TemplateStringsArray, ...values: Array<unknown>) => string;
+
+interface Code extends Record<CodeLanguage, CodeTag> {
+  withOptions(options?: DedentOptions): Code;
+}
+
+function createCode(tag: Dedent): Code {
+  return {
+    css: tag,
+    esquery: tag,
+    html: tag,
+    js: tag,
+    regex: tag,
+    ts: tag,
+    tsx: tag,
+    withOptions(options = {}) {
+      const configuredTag = tag.withOptions(options);
+      return createCode(configuredTag);
+    },
+  };
+}
+
+const dedentCode = dedent.withOptions({ alignValues: true, escapeSpecialCharacters: false });
 
 /**
- * A utility object for generating code strings, particularly for regular expressions.
- * Accessing a supported language key on this object returns `String.raw`.
- * The main benefit is IDEs will use the key to achieve syntax highlighting and autocompletion for the code strings.
+ * Dedents code snippets, preserving relative indentation and raw backslashes.
+ * Language tags enable IDE syntax highlighting and autocompletion.
  * @example
- * const code = code.ts`const foo = "bar"`;
+ * const source = code.ts`const foo = "bar"`;
  * const styles = code.css`body { color: red; }`;
  */
-// oxlint-disable-next-line typescript/no-unsafe-type-assertion
-export const code = new Proxy({} as Record<CodeLanguage, typeof String.raw>, {
-  get() {
-    return String.raw;
-  },
-});
+export const code = createCode(dedentCode);

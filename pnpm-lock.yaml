@@ -265,6 +265,9 @@ importers:
       date-fns:
         specifier: ^4.4.0
         version: 4.4.0
+      dedent:
+        specifier: ^1.7.2
+        version: 1.7.2
       interestfor:
         specifier: ^1.0.14
         version: 1.0.14

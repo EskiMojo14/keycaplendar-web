@@ -4,6 +4,7 @@ import { http, HttpResponse } from "msw";
 
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
+import { code } from "#/utils";
 import { createTest, expect, supabaseFixtures } from "#e2e/fixtures";
 
 import { SearchPage } from "./index.e2e.model";
@@ -86,7 +87,7 @@ catalogueTest(
     await page.keyboard.press("Enter");
     await expect(searchPage.search).toHaveValue(fullName);
     await expect(searchPage.search).toBeFocused();
-    await expect(page).toHaveURL(new RegExp(`query=.*${suffix}`));
+    await expect(page).toHaveURL(new RegExp(code.regex`query=.*${suffix}`));
     await expect
       .poll(() =>
         page.evaluate(() => JSON.parse(localStorage.getItem("keycaplendar.search-history")!)),

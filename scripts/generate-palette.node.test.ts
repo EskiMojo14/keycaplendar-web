@@ -8,6 +8,7 @@ import { expect, test } from "vite-plus/test";
 import { extendedColorTokens } from "#/shared/lib/palette/extended-color";
 import { schemeLightnessTokens } from "#/shared/lib/palette/foreground-lightness";
 import { seedToMaterialPalette } from "#/shared/lib/palette/image-palette";
+import { code } from "#/utils";
 
 import { cssConfig } from "../config/css.config";
 import { generatePalette } from "./generate-palette";
@@ -131,14 +132,14 @@ test("rejects mismatched and duplicate tokens", () => {
   expect(() =>
     generatePalette({
       ...exports,
-      "dark.css": ".dark { --different: red; }",
+      "dark.css": code.css`.dark { --different: red; }`,
     }),
   ).toThrow(/dark\.css has mismatched tokens/);
 
   expect(() =>
     generatePalette({
       ...exports,
-      "light.css": ".light { --color: red; --color: blue; }",
+      "light.css": code.css`.light { --color: red; --color: blue; }`,
     }),
   ).toThrow(/Duplicate token --color/);
 
@@ -146,19 +147,23 @@ test("rejects mismatched and duplicate tokens", () => {
     generatePalette({
       ...exports,
       "light.css": exports["light.css"].replace(
-        ".light {",
-        ".light { --md-extended-color-red-color: rgb(0 0 0);",
+        code.css`.light {`,
+        code.css`.light { --md-extended-color-red-color: rgb(0 0 0);`,
       ),
     }),
   ).toThrow(/Extended colours are generated from seeds/);
 });
 
 test("generated placeholders work with the configured PostCSS extend plugin", async () => {
-  const result = await postcss
-    .default(cssConfig.postcss.plugins)
-    .process(`${generatePalette(exports)}\n.theme { @extend %standard; }`, { from: undefined });
+  const result = await postcss.default(cssConfig.postcss.plugins).process(
+    code.css`
+      ${generatePalette(exports)}
+      .theme { @extend %standard; }
+    `,
+    { from: undefined },
+  );
   expect(result.css).toContain(
-    "--md-sys-color-primary: light-dark(rgb(0 106 96), rgb(130 213 200))",
+    code.css`--md-sys-color-primary: light-dark(rgb(0 106 96), rgb(130 213 200))`,
   );
   expect(result.css).not.toContain("%standard");
 });

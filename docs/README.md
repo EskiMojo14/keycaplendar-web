@@ -3,6 +3,8 @@
 Long-lived technical documentation for Keycaplendar architecture and
 verified project decisions.
 
+- [Inline code snippets](code-snippets.md): Language-tagged, dedented code
+  strings and parameterised SQL.
 - [Data authorization](data-authorization.md): Catalog roles, row-level
   security, private designer identity links, SDK RPCs, account deletion, and
   admin bootstrap.

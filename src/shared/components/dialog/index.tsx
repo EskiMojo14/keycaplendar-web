@@ -20,6 +20,7 @@ import BEMHelper from "react-bem-helper";
 import type { DensityPreference } from "#/shared/constants/preferences";
 import { useLocalSlice } from "#/shared/hooks/use-local-slice";
 import { mergeRefs } from "#/shared/lib/merge-refs";
+import { code } from "#/utils";
 
 const dialogBem = BEMHelper("dialog");
 
@@ -69,7 +70,7 @@ function supportsTopLayerExit() {
 
   // Some browsers parse allow-discrete without actually transitioning display.
   const probe = document.createElement("div");
-  probe.style.cssText = "transition: display 1s allow-discrete !important; display: block;";
+  probe.style.cssText = code.css`transition: display 1s allow-discrete !important; display: block;`;
   document.body.append(probe);
   const initialDisplay = getComputedStyle(probe).display;
   probe.style.display = "none";

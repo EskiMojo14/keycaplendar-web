@@ -19,10 +19,10 @@ test("processes variables, nesting, calculations, custom media and alpha colors"
     { from: undefined },
   );
 
-  expect(result.css).toContain("padding: calc(16px)");
+  expect(result.css).toContain(code.css`padding: calc(16px)`);
   expect(result.css).toContain(".card .icon");
   expect(result.css).toContain("rgb(from var(--color) r g b / 50%)");
-  expect(result.css).toContain("@media (max-width: 599px)");
+  expect(result.css).toContain(code.css`@media (max-width: 599px)`);
   expect(result.css).not.toContain("--phone");
   expect(result.css).not.toContain("$spacing");
 });
@@ -43,11 +43,11 @@ test("resolves multiple extends within one rule", async () => {
   const declarations: Array<string> = [];
   result.root.walkRules(".title", (rule) => {
     rule.walkDecls((decl) => {
-      declarations.push(`${decl.prop}: ${decl.value}`);
+      declarations.push(code.css`${decl.prop}: ${decl.value}`);
     });
   });
-  expect(declarations).toContain("font-weight: 700");
-  expect(declarations).toContain("margin: 0");
+  expect(declarations).toContain(code.css`font-weight: 700`);
+  expect(declarations).toContain(code.css`margin: 0`);
   expect(result.css).not.toContain("@extend");
 });
 

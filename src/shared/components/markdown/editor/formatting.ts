@@ -1,3 +1,5 @@
+import { code } from "#/utils";
+
 import * as copy from "./copy";
 
 const leadingStars = /^\*+/;
@@ -118,7 +120,8 @@ function prefixLines(selection: MarkdownSelection, command: MarkdownCommand): Ma
   const headingLevel = Number(headingCommand.exec(command)?.[1] ?? 0);
   if (headingLevel) {
     marker = "#".repeat(headingLevel) + " ";
-    pattern = new RegExp(`^${marker}`);
+    const headingPattern = code.withOptions({ trimWhitespace: false }).regex`^${marker}`;
+    pattern = new RegExp(headingPattern);
   } else if (command === "quote") {
     marker = "> ";
     pattern = quotePrefix;

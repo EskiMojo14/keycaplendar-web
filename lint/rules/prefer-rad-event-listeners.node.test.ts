@@ -1,21 +1,22 @@
+import { code } from "#/utils";
 import project from "#lint/project-plugin";
 import { ruleTester } from "#lint/rule-tester";
 
 ruleTester.run("prefer-rad-event-listeners", project.rules["prefer-rad-event-listeners"], {
   valid: [
     {
-      code: "useEffect(() => { window.addEventListener('resize', update); });",
+      code: code.ts`useEffect(() => { window.addEventListener('resize', update); });`,
       filename: "/project/src/shared/components/bar.tsx",
     },
     {
-      code: `
+      code: code.ts`
         function first() { window.addEventListener("resize", update); }
         function second() { document.addEventListener("scroll", update); }
       `,
       filename: "/project/src/shared/components/bar.tsx",
     },
     {
-      code: `
+      code: code.ts`
         window.addEventListener("resize", update);
         document.addEventListener("scroll", update);
       `,
@@ -24,7 +25,7 @@ ruleTester.run("prefer-rad-event-listeners", project.rules["prefer-rad-event-lis
   ],
   invalid: [
     {
-      code: `
+      code: code.ts`
         useEffect(() => {
           window.addEventListener("resize", update);
           document.addEventListener("scroll", update, true);
@@ -34,7 +35,7 @@ ruleTester.run("prefer-rad-event-listeners", project.rules["prefer-rad-event-lis
       errors: [{ messageId: "groupListeners" }, { messageId: "groupListeners" }],
     },
     {
-      code: `
+      code: code.ts`
         window.addEventListener("resize", update);
         window.defaultView?.addEventListener("blur", update);
       `,
