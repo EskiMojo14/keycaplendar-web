@@ -77,7 +77,11 @@ not persistent rich-text toggles; no formatting mode is left switched on.
 Bold, italic, strikethrough and line prefixes can remove matching formatting.
 
 Inline actions wrap the selection, and block actions affect complete selected
-lines. Empty selections insert editable placeholders. The link action selects
+lines. If every selected line already matches the block format, applying it
+removes the prefix; otherwise, matching lines remain unchanged and only the
+other lines are formatted. Mixed numbered lists restart at 1, and existing
+task items keep their checked state. Empty selections insert editable
+placeholders. The link action selects
 the URL for replacement. Manually entered Markdown images still render in Preview.
 Fenced code chooses a fence longer than backticks in the selection.
 Actions return focus and the relevant selection to the textarea after the

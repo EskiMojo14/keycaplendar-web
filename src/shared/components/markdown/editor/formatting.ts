@@ -135,9 +135,16 @@ function prefixLines(selection: MarkdownSelection, command: MarkdownCommand): Ma
   const remove = lines.every((line) => pattern.test(line));
   const formatted = lines.map((line, index) => {
     if (remove) return line.replace(pattern, "");
+    if (!headingLevel && command !== "numberedList" && pattern.test(line)) return line;
+
     const prefix = command === "numberedList" ? `${index + 1}. ` : marker;
-    // Switching heading levels replaces the existing level rather than nesting markers.
-    const text = headingLevel ? line.replace(headingPrefix, "") : line;
+    let text = line;
+    if (headingLevel) {
+      // Switching heading levels replaces the existing level rather than nesting markers.
+      text = line.replace(headingPrefix, "");
+    } else if (command === "numberedList") {
+      text = line.replace(numberedPrefix, "");
+    }
     return prefix + (text || copy.placeholder.text);
   });
   const replacement = formatted.join("\n");
