@@ -395,6 +395,9 @@ importers:
       eslint-plugin-no-relative-import-paths:
         specifier: ^1.7.3
         version: 1.7.3
+      fast-check:
+        specifier: ^4.11.0
+        version: 4.11.0
       firebase-admin:
         specifier: ^14.5.1
         version: 14.5.1(supports-color@7.2.0)

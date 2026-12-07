@@ -32,6 +32,9 @@ verified project decisions.
   initialization in the root route, browser tests and Storybook.
 - [Browser testing](browser-testing.md): Rendering, imports, spies and
   user-visible assertions for isolated browser integration tests.
+- [Temporary oracle exploration](oracle-exploration.md): Plan and explore
+  complex behaviour, then transfer findings into readable tests and remove
+  the temporary oracles.
 - [End-to-end testing](e2e-testing.md): Playwright Test setup, local and CI
   commands, and conventions for full-app browser tests.
 - [Storybook controls](storybook-controls.md): Story titles, grouping and

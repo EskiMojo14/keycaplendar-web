@@ -21,6 +21,12 @@ import materialSymbols from "./vite/symbols";
 const dirname =
   typeof __dirname !== "undefined" ? __dirname : path.dirname(fileURLToPath(import.meta.url));
 
+export const nodeTestConfig = {
+  name: "node",
+  include: ["**/*.node.test.ts"],
+  setupFiles: ["./test/node/setup.ts"],
+};
+
 // More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
 const config = defineConfig({
   staged: {
@@ -199,9 +205,7 @@ const config = defineConfig({
       {
         extends: true,
         test: {
-          name: "node",
-          include: ["**/*.node.test.ts"],
-          setupFiles: ["./test/node/setup.ts"],
+          ...nodeTestConfig,
         },
       },
       {

@@ -8,6 +8,12 @@ en-GB formatting. Their values remain timezone-independent strings:
 - Date ranges use `{ start, end }`, with each endpoint a `YYYY-MM-DD` value or
   `null` while the range is incomplete.
 
+Stored dates must be real Gregorian calendar dates in exactly `YYYY-MM-DD`
+form, with years from 0001 to 9999 and zero-padded month and day.
+`parseIsoDate` rejects alternate formats, surrounding whitespace and impossible
+dates. Parsing and formatting preserve the original calendar day even in time
+zones that skipped that day; a date value is not a timestamp.
+
 The date grids use React Aria and React Stately with timezone-independent
 `CalendarDate` values. At the picker boundary they keep the existing ISO
 strings and en-GB input formatting.
@@ -98,11 +104,15 @@ Single-date keyboard navigation skips unavailable dates and moves its tab stop
 to the nearest available date if the bounds or availability change. In the
 scrolling range grid, unavailable dates can receive focus but cannot be chosen.
 
-Typed dates use the fixed `dd/mm/yyyy` en-GB order. The calendar starts weeks on
-Monday. The modal supports a calendar view and a text-entry view; the range
-dialog lets users select a start date and then an end date. The calendar opens
-at the selected start month or the closest allowed month to today. Scroll up
-for earlier months and down for later months, within `min` and `max` (1900 to
+Typed dates use the fixed `dd/mm/yyyy` en-GB order, with optional day and month
+padding and surrounding whitespace. The shared parser accepts four-digit
+years from 1000 to 9999 before applying the picker bounds. It treats empty or
+whitespace-only typed input as an empty result, not invalid-date feedback.
+The calendar starts weeks on Monday. The modal supports a calendar
+view and a text-entry view. The range dialog lets users select a start date and
+then an end date. The calendar opens at the selected start month or the closest
+allowed month to today. Scroll up for earlier months and down for later
+months, within `min` and `max` (1900 to
 2100 by default). You can also tab to the calendar and scroll with the keyboard,
 or switch to text input to jump to a distant date. Selecting a day doesn't
 reset the scroll position. TanStack Virtual renders only nearby months and keeps the month
