@@ -118,6 +118,7 @@ declare module "@tanstack/react-router" {
   interface StaticDataRouteOption {
     appBar?: RouteAppBarData;
     fabProps?: FabProps | null;
+    footer?: ReactNode;
   }
 }
 
@@ -458,7 +459,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
   const [sessionAccount, setSessionAccount] = useState<AccountIdentity | null | undefined>(
     undefined,
   );
-  const { appBar, fabProps, initialAccount } = useMatches({
+  const { appBar, fabProps, footer, initialAccount } = useMatches({
     select: (matches) => {
       const accountFromServer = matches[0]?.context.account ?? null;
       if (
@@ -471,6 +472,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
         return {
           appBar: undefined,
           fabProps: undefined,
+          footer: undefined,
           initialAccount: accountFromServer,
         };
       }
@@ -483,6 +485,8 @@ export function RootLayout({ children }: { children: ReactNode }) {
         appBar: mergedAppBar,
         fabProps: matches.findLast((match) => match.staticData.fabProps !== undefined)?.staticData
           .fabProps,
+        footer: matches.findLast((match) => match.staticData.footer !== undefined)?.staticData
+          .footer,
         initialAccount: accountFromServer,
       };
     },
@@ -547,7 +551,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
   return (
     <NavigationRailLayout
       header={<RouteAppBar appBar={appBar} account={account} accountLoading={accountLoading} />}
-      footer={<Footer />}
+      footer={footer ?? <Footer />}
       navigation={
         <NavigationRail fabProps={fabProps}>
           <InternalLinkNavigationItem

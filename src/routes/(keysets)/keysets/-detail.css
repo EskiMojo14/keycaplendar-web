@@ -5,6 +5,11 @@
   padding: 0;
 }
 
+.keyset-detail-footer[data-palette] {
+  background-color: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+}
+
 .keyset-detail {
   flex: 1;
   background-color: var(--md-sys-color-surface);

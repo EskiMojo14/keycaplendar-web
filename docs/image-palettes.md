@@ -128,11 +128,11 @@ native stylesheet links and static Storybook deployments with the emitted MSW
 service worker; no application endpoint or proxy is needed for those previews.
 Production continues to serve palettes through the application endpoint.
 
-Keyset cards, detail content and the detail app bar use the stored `seed_color`
+Keyset cards, detail content, app bar and footer use the stored `seed_color`
 and do not extract colours from thumbnails while rendering. Search and detail
 routes preload the palette stylesheets on the server. If no seed is stored,
 the content inherits the user's theme. The detail palette is scoped to its
-content and app bar, not the navigation, footer or preferences dialog. The
+content, app bar and footer, not the navigation or preferences dialog. The
 local catalogue seeds contain colours extracted from their thumbnails with the
 same 128px browser helper.
 
