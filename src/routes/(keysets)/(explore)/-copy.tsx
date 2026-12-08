@@ -1,6 +1,5 @@
 import type { Tab } from "./-constants";
 
-export const title = "KeycapLendar";
 export const filters = {
   label: "Sort and filter",
   sort: {

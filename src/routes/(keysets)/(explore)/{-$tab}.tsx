@@ -3,6 +3,7 @@ import * as v from "valibot";
 
 import { MdSymbol } from "#/shared/components/symbol";
 import { InternalLinkTab, TabNav } from "#/shared/components/tabs";
+import { Wordmark } from "#/shared/components/wordmark";
 import { pageMetadata } from "#/shared/lib/metadata";
 import { parseParams } from "#/utils/route";
 
@@ -31,12 +32,7 @@ export const Route = createFileRoute("/(keysets)/(explore)/{-$tab}")({
   },
   staticData: {
     appBar: {
-      title: (
-        <span className="explore-wordmark">
-          <img src="/logo.svg" alt="" width={40} height={45} />
-          <span>{copy.title}</span>
-        </span>
-      ),
+      title: <Wordmark />,
       actions: <ExploreFiltersAction />,
       tabs: <ExploreTabs />,
     },
