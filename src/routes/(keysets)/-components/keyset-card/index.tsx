@@ -36,6 +36,7 @@ export interface KeysetCardProps extends Omit<CardProps, "children" | "variant">
   headingLevel?: 2 | 3 | 4 | 5 | 6;
   actions?: ReactNode;
   suspendPalette?: boolean;
+  transitionEnabled?: boolean;
 }
 
 export function KeysetCard({
@@ -43,6 +44,7 @@ export function KeysetCard({
   headingLevel = 2,
   actions,
   suspendPalette = true,
+  transitionEnabled = true,
   className,
   ...props
 }: KeysetCardProps) {
@@ -54,6 +56,10 @@ export function KeysetCard({
   const palette = keyset.seed_color?.slice(1);
   const designers = formatKeysetDesigners(keyset.designers);
   const transitionName = keysetTransitionName(keyset.id);
+  const mediaTransition = transitionEnabled ? `${transitionName}-media` : "none";
+  const designerTransition = transitionEnabled ? `${transitionName}-designer` : "none";
+  const nameTransition = transitionEnabled ? `${transitionName}-name` : "none";
+  const periodTransition = transitionEnabled ? `${transitionName}-period` : "none";
   const period = formatKeysetSupportingDate({
     icDate: keyset.ic_date,
     start: keyset.gb_launch,
@@ -65,7 +71,7 @@ export function KeysetCard({
       {imageUnavailable ? (
         <div
           {...bem("image-placeholder")}
-          style={{ "--keyset-detail-transition": `${transitionName}-media` }}
+          style={{ "--keyset-detail-transition": mediaTransition }}
         >
           <MdSymbol {...bem("image-symbol")} aria-label={copy.unavailableThumbnail(name)}>
             broken_image
@@ -74,7 +80,7 @@ export function KeysetCard({
       ) : (
         <img
           {...bem("thumbnail")}
-          style={{ "--keyset-detail-transition": `${transitionName}-media` }}
+          style={{ "--keyset-detail-transition": mediaTransition }}
           src={keyset.thumbnail}
           alt={copy.thumbnailAlt(name)}
           loading="lazy"
@@ -88,24 +94,21 @@ export function KeysetCard({
         />
       )}
       {designers && (
-        <p
-          {...bem("designer")}
-          style={{ "--keyset-detail-transition": `${transitionName}-designer` }}
-        >
+        <p {...bem("designer")} style={{ "--keyset-detail-transition": designerTransition }}>
           {designers}
         </p>
       )}
       <Heading
         id={titleId}
         {...bem("name")}
-        style={{ "--keyset-detail-transition": `${transitionName}-name` }}
+        style={{ "--keyset-detail-transition": nameTransition }}
       >
         <InternalLinkCardAction to="/keysets/$id" params={{ id: keyset.id }}>
           {name}
         </InternalLinkCardAction>
       </Heading>
       {period && (
-        <p {...bem("period")} style={{ "--keyset-detail-transition": `${transitionName}-period` }}>
+        <p {...bem("period")} style={{ "--keyset-detail-transition": periodTransition }}>
           {period}
         </p>
       )}

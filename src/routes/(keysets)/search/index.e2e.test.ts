@@ -4,7 +4,13 @@ import { http, HttpResponse } from "msw";
 
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
-import { authenticationFixtures, createTest, expect, supabaseFixtures } from "#e2e/fixtures";
+import {
+  authenticationFixtures,
+  createTest,
+  expect,
+  seedKeysets,
+  supabaseFixtures,
+} from "#e2e/fixtures";
 import { mockServerFn } from "#e2e/fixtures/msw";
 import { serverFns } from "#e2e/fixtures/server-fns.gen";
 import { katLich, wsMizu } from "#test/common/fixtures/keysets";
@@ -362,28 +368,27 @@ catalogueTest(
       await admin.from("keysets").delete().in("id", [colouredId, plainId]).throwOnError();
     });
     await admin.from("profiles").insert({ name: profile }).throwOnError();
-    await admin
-      .from("keysets")
-      .insert([
-        {
-          id: colouredId,
-          profile,
-          colorway: "Colour",
-          ic_date: "2026-01-01",
-          thumbnail: "",
-          details: "",
-          seed_color: "#6750a4",
-        },
-        {
-          id: plainId,
-          profile,
-          colorway: "Plain",
-          ic_date: "2026-01-01",
-          thumbnail: "",
-          details: "",
-        },
-      ])
-      .throwOnError();
+    await seedKeysets([
+      {
+        id: colouredId,
+        profile,
+        colorway: "Colour",
+        ic_date: "2026-01-01",
+        thumbnail: "",
+        details: "",
+        seed_color: "#6750a4",
+        designers: katLich.designers,
+      },
+      {
+        id: plainId,
+        profile,
+        colorway: "Plain",
+        ic_date: "2026-01-01",
+        thumbnail: "",
+        details: "",
+        designers: katLich.designers,
+      },
+    ]);
 
     const response = await page.goto(`/keysets/${colouredId}`);
     if (!response) throw new Error("Keyset document response unavailable.");
@@ -480,10 +485,17 @@ catalogueTest(
       await admin.from("keysets").delete().eq("id", id).throwOnError();
     });
     await admin.from("profiles").insert({ name: profile }).throwOnError();
-    await admin
-      .from("keysets")
-      .insert({ id, profile, colorway, ic_date: "2026-01-01", thumbnail: "", details: "" })
-      .throwOnError();
+    await seedKeysets([
+      {
+        id,
+        profile,
+        colorway,
+        ic_date: "2026-01-01",
+        thumbnail: "",
+        details: "",
+        designers: katLich.designers,
+      },
+    ]);
 
     await searchPage.goto();
     await page.evaluate(() =>
@@ -535,6 +547,7 @@ catalogueTest(
       ic_date: "2019-10-31",
       thumbnail: "",
       details: "",
+      designers: katLich.designers,
     }));
     testStack.defer(async () => {
       await supabaseAdmin.from("profiles").delete().eq("name", profile).throwOnError();
@@ -544,7 +557,7 @@ catalogueTest(
       await supabaseAdmin.from("keysets").delete().in("id", ids).throwOnError();
     });
     await supabaseAdmin.from("profiles").insert({ name: profile }).throwOnError();
-    await supabaseAdmin.from("keysets").insert(keysets).throwOnError();
+    await seedKeysets(keysets);
     let requests = 0;
     page.on("request", (request) => {
       if (request.url().includes("/rpc/search_keysets")) requests += 1;
@@ -600,6 +613,115 @@ catalogueTest(
 );
 
 catalogueTest(
+  "designer grouping repeats collaborations without breaking grid or detail transitions",
+  async ({ page, supabaseAdmin: admin, testStack }) => {
+    const suffix = randomUUID();
+    const profile = `Designer grouping ${suffix}`;
+    const designer = `Designer ${suffix}`;
+    const collaborator = `Collaborator ${suffix}`;
+    const alphaId = `designer-alpha-${suffix}`;
+    const betaId = `designer-beta-${suffix}`;
+    testStack.defer(async () => {
+      await admin.from("profiles").delete().eq("name", profile).throwOnError();
+      await admin
+        .from("designers")
+        .delete()
+        .in("username", [designer, collaborator])
+        .throwOnError();
+    });
+    testStack.defer(async () => {
+      await admin.from("keysets").delete().in("id", [alphaId, betaId]).throwOnError();
+    });
+    await admin.from("profiles").insert({ name: profile }).throwOnError();
+    await admin
+      .from("designers")
+      .insert([{ username: designer }, { username: collaborator }])
+      .throwOnError();
+    await seedKeysets([
+      {
+        id: alphaId,
+        profile,
+        colorway: "Alpha",
+        ic_date: "2026-01-01",
+        thumbnail: "",
+        details: "",
+        designers: [designer, collaborator],
+      },
+      {
+        id: betaId,
+        profile,
+        colorway: "Beta",
+        ic_date: "2026-01-01",
+        thumbnail: "",
+        details: "",
+        designers: [collaborator],
+      },
+    ]);
+
+    const transitions: Array<string> = [];
+    page.on("console", (message) => {
+      if (message.text().startsWith("designer-transition:")) transitions.push(message.text());
+    });
+    await page.addInitScript(() => {
+      // This helper must be serialised with the browser init script.
+      // oxlint-disable-next-line unicorn/consistent-function-scoping
+      function observe(transition: ViewTransition, scope: string) {
+        void transition.ready.then(
+          () => console.debug(`designer-transition:${scope}:ready`),
+          (error: unknown) => console.error("Designer transition failed.", error),
+        );
+      }
+      const elementTransition = Element.prototype.startViewTransition;
+      if (!elementTransition) throw new Error("Scoped view transitions are unavailable.");
+      Element.prototype.startViewTransition = new Proxy(elementTransition, {
+        apply(target, receiver: Element, args) {
+          const transition: ViewTransition = Reflect.apply(target, receiver, args);
+          observe(transition, "grid");
+          return transition;
+        },
+      });
+      // oxlint-disable-next-line typescript/unbound-method
+      document.startViewTransition = new Proxy(document.startViewTransition, {
+        apply(target, receiver: Document, args) {
+          const transition: ViewTransition = Reflect.apply(target, receiver, args);
+          observe(transition, "document");
+          return transition;
+        },
+      });
+    });
+    const query = encodeURIComponent(profile);
+    await page.goto(`/search?query=${query}&sortBy=name`);
+    await expect(page.getByRole("article")).toHaveCount(2);
+    await page.getByRole("button", { name: "Sort", exact: true }).click();
+    const grouping = page.getByRole("combobox", { name: "Group by" });
+    await grouping.click();
+    await page.getByRole("option", { name: "Designer", exact: true }).click();
+    await expect(page).toHaveURL(/groupBy=designer/);
+    await expect(page.getByRole("article", { name: `${profile} Alpha` })).toHaveCount(2);
+    await expect(page.getByRole("article", { name: `${profile} Beta` })).toHaveCount(1);
+    await expect(
+      page.getByRole("region", { name: "Search results", exact: true }).getByRole("status"),
+    ).toContainText("Top 2 matches");
+    await expect.poll(() => transitions).toContain("designer-transition:grid:ready");
+    await page.reload();
+    await expect(page.getByRole("article")).toHaveCount(3);
+    await page
+      .getByRole("link", { name: `${profile} Alpha` })
+      .last()
+      .click();
+    await expect(page.getByRole("heading", { name: `${profile} Alpha`, level: 1 })).toBeVisible();
+    await expect.poll(() => transitions).toContain("designer-transition:document:ready");
+    await page.goBack();
+    await expect(page.getByRole("article", { name: `${profile} Alpha` })).toHaveCount(2);
+    await expect
+      .poll(
+        () => transitions.filter((event) => event === "designer-transition:document:ready").length,
+      )
+      .toBe(2);
+  },
+);
+
+catalogueTest(
   "sorts all search matches before limiting results",
   async ({ page, supabaseAdmin, testStack }) => {
     const suffix = randomUUID();
@@ -613,20 +735,18 @@ catalogueTest(
       await supabaseAdmin.from("keysets").delete().in("id", ids).throwOnError();
     });
     await supabaseAdmin.from("profiles").insert({ name: profile }).throwOnError();
-    await supabaseAdmin
-      .from("keysets")
-      .insert(
-        ids.map((id, index) => ({
-          id,
-          profile,
-          colorway: `Set ${String(index).padStart(2, "0")}`,
-          ic_date: `2026-01-${String(index + 1).padStart(2, "0")}`,
-          gb_launch: index < 23 ? `2026-02-${String(index + 1).padStart(2, "0")}` : null,
-          thumbnail: "",
-          details: "",
-        })),
-      )
-      .throwOnError();
+    await seedKeysets(
+      ids.map((id, index) => ({
+        id,
+        profile,
+        colorway: `Set ${String(index).padStart(2, "0")}`,
+        ic_date: `2026-01-${String(index + 1).padStart(2, "0")}`,
+        gb_launch: index < 23 ? `2026-02-${String(index + 1).padStart(2, "0")}` : null,
+        thumbnail: "",
+        details: "",
+        designers: katLich.designers,
+      })),
+    );
 
     await page.goto(`/search?query=${encodeURIComponent(profile)}`);
     const headings = page.getByRole("article").getByRole("heading");
@@ -739,6 +859,7 @@ catalogueTest(
       thumbnail: "",
       details: "",
       seed_color: index < 24 ? "#6750a4" : "#ff0000",
+      designers: index === 0 ? [designer] : katLich.designers,
     }));
     testStack.defer(async () => {
       await admin.from("profiles").delete().eq("name", profile).throwOnError();
@@ -758,13 +879,7 @@ catalogueTest(
     });
     await admin.from("profiles").insert({ name: profile }).throwOnError();
     await admin.from("designers").insert({ username: designer }).throwOnError();
-    await admin.from("keysets").insert(keysets).throwOnError();
-    const firstKeyset = keysets[0];
-    if (!firstKeyset) throw new Error("First search fixture unavailable.");
-    await admin
-      .from("designs")
-      .insert({ keyset_id: firstKeyset.id, designer_name: designer })
-      .throwOnError();
+    await seedKeysets(keysets);
 
     const response = await page.goto(`/search?query=${encodeURIComponent(profile)}`);
     if (!response) throw new Error("Search document response unavailable.");

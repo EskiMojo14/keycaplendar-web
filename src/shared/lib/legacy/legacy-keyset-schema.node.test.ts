@@ -43,21 +43,27 @@ test("preserves additional legacy fields instead of discarding migration data", 
   expect(v.parse(legacyKeysetSchema, extended)).toEqual(extended);
 });
 
+test("requires at least one designer and accepts collaborations", () => {
+  expect({ ...legacyKeyset, designer: [] }).not.toEqual(expect.schemaMatching(legacyKeysetSchema));
+  const collaboration = { ...legacyKeyset, designer: ["Designer", "Collaborator"] };
+  expect(collaboration).toEqual(expect.schemaMatching(legacyKeysetSchema));
+});
+
 test("rejects malformed keysets and vendor fields", () => {
-  expect(v.safeParse(legacyKeysetSchema, { ...legacyKeyset, gbMonth: "yes" }).success).toBe(false);
-  expect(v.safeParse(legacyKeysetSchema, { ...legacyKeyset, icDate: "not a date" }).success).toBe(
-    false,
+  expect({ ...legacyKeyset, gbMonth: "yes" }).not.toEqual(
+    expect.schemaMatching(legacyKeysetSchema),
   );
-  expect(v.safeParse(legacyKeysetSchema, { ...legacyKeyset, gbLaunch: "Q5 2027" }).success).toBe(
-    false,
+  expect({ ...legacyKeyset, icDate: "not a date" }).not.toEqual(
+    expect.schemaMatching(legacyKeysetSchema),
   );
-  expect(v.safeParse(legacyKeysetSchema, { ...legacyKeyset, details: "not a URL" }).success).toBe(
-    false,
+  expect({ ...legacyKeyset, gbLaunch: "Q5 2027" }).not.toEqual(
+    expect.schemaMatching(legacyKeysetSchema),
   );
-  expect(
-    v.safeParse(legacyKeysetSchema, {
-      ...legacyKeyset,
-      vendors: [{ name: "Example", region: "UK", storeLink: 123 }],
-    }).success,
-  ).toBe(false);
+  expect({ ...legacyKeyset, details: "not a URL" }).not.toEqual(
+    expect.schemaMatching(legacyKeysetSchema),
+  );
+  expect({
+    ...legacyKeyset,
+    vendors: [{ name: "Example", region: "UK", storeLink: 123 }],
+  }).not.toEqual(expect.schemaMatching(legacyKeysetSchema));
 });

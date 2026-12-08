@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 
 import { keysetsQuery, searchKeysetsQuery, type Keyset } from "#/shared/lib/keysets";
-import { expect, supabaseFixtures, test as base } from "#e2e/fixtures";
+import { expect, seedKeysets, supabaseFixtures, test as base } from "#e2e/fixtures";
+import { katLich } from "#test/common/fixtures/keysets";
 
 const test = base.extend(supabaseFixtures);
 
@@ -43,35 +44,27 @@ test("searches keysets and related designers and colours through the Data API", 
     .throwOnError();
   await admin.from("color_systems").insert({ name: colorSystem }).throwOnError();
   await admin.from("colors").insert({ system_name: colorSystem, code: colorCode }).throwOnError();
-  await admin
-    .from("keysets")
-    .insert([
-      {
-        id: firstId,
-        profile,
-        colorway,
-        manufacturer,
-        ic_date: "2026-01-01",
-        thumbnail: "thumbnail",
-        details: "",
-      },
-      {
-        id: secondId,
-        profile,
-        colorway: `PeachXYZ${suffix}`,
-        ic_date: "2026-01-01",
-        thumbnail: "thumbnail",
-        details: "",
-      },
-    ])
-    .throwOnError();
-  await admin
-    .from("designs")
-    .insert([
-      { designer_name: designer, keyset_id: firstId },
-      { designer_name: collaborator, keyset_id: firstId },
-    ])
-    .throwOnError();
+  await seedKeysets([
+    {
+      id: firstId,
+      profile,
+      colorway,
+      manufacturer,
+      ic_date: "2026-01-01",
+      thumbnail: "thumbnail",
+      details: "",
+      designers: [designer, collaborator],
+    },
+    {
+      id: secondId,
+      profile,
+      colorway: `PeachXYZ${suffix}`,
+      ic_date: "2026-01-01",
+      thumbnail: "thumbnail",
+      details: "",
+      designers: katLich.designers,
+    },
+  ]);
   await admin
     .from("keyset_colors")
     .insert({ system_name: colorSystem, color_code: colorCode, keyset_id: firstId })
@@ -96,7 +89,7 @@ test("searches keysets and related designers and colours through the Data API", 
       expect.arrayContaining([designer, collaborator]),
     );
     expect(keysets.find(({ id }) => id === firstId)?.designers).toHaveLength(2);
-    expect(keysets.find(({ id }) => id === secondId)?.designers).toEqual([]);
+    expect(keysets.find(({ id }) => id === secondId)?.designers).toEqual(katLich.designers);
   }
 
   expect(await matchingIds(profile.toLowerCase())).toEqual([firstId, secondId]);
@@ -148,47 +141,44 @@ test("ranks name matches ahead of related matches before limiting results", asyn
   });
   await admin.from("profiles").insert({ name: profile }).throwOnError();
   await admin.from("designers").insert({ username: designer }).throwOnError();
-  await admin
-    .from("keysets")
-    .insert([
-      {
-        id: ids.related,
-        profile,
-        colorway: "Other",
-        ic_date: "2026-01-01",
-        thumbnail: "",
-        details: "",
-      },
-      {
-        id: ids.substring,
-        profile,
-        colorway: `Before ${search}`,
-        ic_date: "2026-01-01",
-        thumbnail: "",
-        details: "",
-      },
-      {
-        id: ids.prefix,
-        profile,
-        colorway: `${search} after`,
-        ic_date: "2026-01-01",
-        thumbnail: "",
-        details: "",
-      },
-      {
-        id: ids.exact,
-        profile,
-        colorway: search,
-        ic_date: "2026-01-01",
-        thumbnail: "",
-        details: "",
-      },
-    ])
-    .throwOnError();
-  await admin
-    .from("designs")
-    .insert({ designer_name: designer, keyset_id: ids.related })
-    .throwOnError();
+  await seedKeysets([
+    {
+      id: ids.related,
+      profile,
+      colorway: "Other",
+      ic_date: "2026-01-01",
+      thumbnail: "",
+      details: "",
+      designers: [designer],
+    },
+    {
+      id: ids.substring,
+      profile,
+      colorway: `Before ${search}`,
+      ic_date: "2026-01-01",
+      thumbnail: "",
+      details: "",
+      designers: katLich.designers,
+    },
+    {
+      id: ids.prefix,
+      profile,
+      colorway: `${search} after`,
+      ic_date: "2026-01-01",
+      thumbnail: "",
+      details: "",
+      designers: katLich.designers,
+    },
+    {
+      id: ids.exact,
+      profile,
+      colorway: search,
+      ic_date: "2026-01-01",
+      thumbnail: "",
+      details: "",
+      designers: katLich.designers,
+    },
+  ]);
 
   const { data, error } = await searchKeysetsQuery(supabase, search.toUpperCase())
     .in("id", Object.values(ids))
@@ -235,35 +225,35 @@ test("finds misspelled names after literal matches", async ({
     await admin.from("keysets").delete().in("id", ids).throwOnError();
   });
   await admin.from("profiles").insert({ name: profile }).throwOnError();
-  await admin
-    .from("keysets")
-    .insert([
-      {
-        id: exactId,
-        profile,
-        colorway: "Botancal",
-        ic_date: "2026-01-01",
-        thumbnail: "",
-        details: "",
-      },
-      {
-        id: typoId,
-        profile,
-        colorway: "Botanical",
-        ic_date: "2026-01-01",
-        thumbnail: "",
-        details: "",
-      },
-      {
-        id: unrelatedId,
-        profile,
-        colorway: "Sunflower",
-        ic_date: "2026-01-01",
-        thumbnail: "",
-        details: "",
-      },
-    ])
-    .throwOnError();
+  await seedKeysets([
+    {
+      id: exactId,
+      profile,
+      colorway: "Botancal",
+      ic_date: "2026-01-01",
+      thumbnail: "",
+      details: "",
+      designers: katLich.designers,
+    },
+    {
+      id: typoId,
+      profile,
+      colorway: "Botanical",
+      ic_date: "2026-01-01",
+      thumbnail: "",
+      details: "",
+      designers: katLich.designers,
+    },
+    {
+      id: unrelatedId,
+      profile,
+      colorway: "Sunflower",
+      ic_date: "2026-01-01",
+      thumbnail: "",
+      details: "",
+      designers: katLich.designers,
+    },
+  ]);
 
   const { data: matches, error } = await searchKeysetsQuery(supabase, "Botancal")
     .in("id", ids)

@@ -82,12 +82,8 @@ export const DesignerAndPeriod = meta.story({
   },
 });
 
-export const WithoutDesigner = meta.story({
-  args: { keysetOverrides: { designers: [] } },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { name: "KAT Lich" })).toBeVisible();
-    await expect(canvas.queryByText("eskimojo")).not.toBeInTheDocument();
-  },
+export const WithoutTransitions = meta.story({
+  args: { transitionEnabled: false },
 });
 
 export const WithoutSeedColour = meta.story({

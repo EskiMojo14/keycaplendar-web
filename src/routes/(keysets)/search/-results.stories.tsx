@@ -34,7 +34,7 @@ const variedKeysets = [
     colorway: "Mizu with a beautifully long colourway name",
     designers: ["Rensuya", "A designer with a longer name"],
   },
-  { ...lichResult, id: "without-designer", designers: [] },
+  { ...lichResult, id: "another-designer", designers: ["Collaborator"] },
   { ...mizuResult, id: "without-period", gb_launch: null, gb_end: null },
 ];
 
