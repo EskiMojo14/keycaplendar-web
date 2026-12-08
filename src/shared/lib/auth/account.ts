@@ -18,6 +18,10 @@ export interface Account extends AccountIdentity {
   roles: Array<string>;
 }
 
+export function canEditKeysets(account: Account | null): boolean {
+  return account?.roles.some((role) => role === "editor" || role === "admin") ?? false;
+}
+
 export function getAccount({ id, email, userMetadata }: AccountSource): AccountIdentity {
   const avatarValue = userMetadata?.avatar_url;
   const avatarUrl = typeof avatarValue === "string" ? avatarValue.trim() || undefined : undefined;

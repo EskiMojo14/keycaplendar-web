@@ -29,6 +29,7 @@ export const navigation = {
   mySets: "My Sets",
   statistics: "Statistics",
   admin: "Admin",
+  addKeyset: "Add keyset",
 } as const;
 
 export const signIn = {

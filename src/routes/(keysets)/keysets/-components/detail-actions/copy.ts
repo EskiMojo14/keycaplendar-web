@@ -10,3 +10,5 @@ export const savedSets = {
   seedColor: "Seed colour",
   seedColorUnavailable: "This keyset has no seed colour.",
 } as const;
+
+export const editKeyset = "Edit keyset";

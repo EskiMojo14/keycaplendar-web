@@ -38,12 +38,17 @@ export const Phone = meta.story({
   globals: { viewport: { value: "mobile2", isRotated: false } },
 });
 
-function InteractiveSavedSets() {
+interface InteractiveSavedSetsProps {
+  canEdit?: boolean;
+}
+
+function InteractiveSavedSets({ canEdit }: InteractiveSavedSetsProps) {
   const [selected, setSelected] = useState<Array<UserKeysetCategory>>(["bought"]);
   return (
     <SavedSetButtons
       selected={selected}
       seedColor={katLich.seed_color}
+      canEdit={canEdit}
       onToggle={({ category, selected: wasSelected }) =>
         setSelected((previous) =>
           wasSelected ? previous.filter((item) => item !== category) : [...previous, category],
@@ -82,6 +87,35 @@ export const SavedSetsOnPhone = meta.story({
     await expect(favourite).toHaveAttribute("aria-pressed", "true");
     await userEvent.keyboard("{ArrowRight}");
     await expect(canvas.getByRole("button", { name: "Bought" })).toHaveFocus();
+  },
+});
+
+export const EditorActions = meta.story({
+  args: { actions: <InteractiveSavedSets canEdit /> },
+  play: async ({ canvas, userEvent }) => {
+    const edit = canvas.getByRole("button", { name: "Edit keyset" });
+    await expect(edit).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Favourite" }));
+    await userEvent.keyboard("{End}");
+    await expect(edit).toHaveFocus();
+  },
+});
+
+export const EditorActionsOnPhone = EditorActions.extend({
+  globals: { viewport: { value: "mobile2", isRotated: false } },
+});
+
+export const EditorActionsLoading = meta.story({
+  args: {
+    actions: (
+      <SavedSetsStatus seedColor={katLich.seed_color} canEdit>
+        <LoadingIndicator label={copy.savedSets.loading} />
+      </SavedSetsStatus>
+    ),
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: "Edit keyset" })).toBeVisible();
+    await expect(canvas.getByRole("progressbar")).toHaveAccessibleName(copy.savedSets.loading);
   },
 });
 

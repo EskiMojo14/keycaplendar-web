@@ -1,6 +1,7 @@
 import { ExplorePage } from "#/routes/(keysets)/(explore)/{-$tab}.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
-import { createTest, expect } from "#e2e/fixtures";
+import { authenticationFixtures, createTest, databaseFixtures, expect } from "#e2e/fixtures";
+import { katLich } from "#test/common/fixtures/keysets";
 
 import { NotFoundPage } from "./__root.e2e.model";
 
@@ -9,6 +10,60 @@ const test = createTest({
   explorePage: ExplorePage,
   appBar: AppBar,
 });
+const authenticatedTest = test.extend(authenticationFixtures);
+const roleTest = authenticatedTest.extend(databaseFixtures);
+
+test("catalogue FABs are hidden when signed out", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Add keyset", exact: true })).toBeHidden();
+  await page.goto(`/keysets/${katLich.id}`);
+  await expect(page.getByRole("heading", { name: "KAT Lich", level: 1 })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Edit keyset" })).toBeHidden();
+});
+
+authenticatedTest("catalogue FABs are hidden for ordinary accounts", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Add keyset", exact: true })).toBeHidden();
+  await page.goto(`/keysets/${katLich.id}`);
+  await expect(page.getByRole("button", { name: "Favourite", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Edit keyset" })).toBeHidden();
+});
+
+for (const role of ["editor", "admin"] as const) {
+  roleTest(
+    `catalogue FABs follow the ${role} role and responsive layout`,
+    async ({ page, localDatabase, testUser }) => {
+      async function revoke() {
+        await localDatabase.sql`DELETE FROM private.user_roles WHERE user_id = ${testUser.id} AND role = ${role}`;
+      }
+      await using cleanup = new AsyncDisposableStack();
+      cleanup.defer(revoke);
+      await localDatabase.sql`INSERT INTO private.user_roles (user_id, role) VALUES (${testUser.id}, ${role})`;
+      const add = page.getByRole("button", { name: "Add keyset", exact: true });
+      const edit = page.getByRole("button", { name: "Edit keyset" });
+
+      await page.goto("/");
+      await expect(add).toBeVisible();
+      await page.goto("/not-a-page");
+      await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+      await expect(add).toBeHidden();
+      await page.goto(`/keysets/${katLich.id}`);
+      await expect(page.getByRole("button", { name: "Favourite", exact: true })).toBeVisible();
+      await expect(add).toBeVisible();
+      await expect(edit).toBeVisible();
+
+      await page.setViewportSize({ width: 390, height: 844 });
+      await expect(add).toBeHidden();
+      await expect(edit).toBeVisible();
+      await revoke();
+      await page.reload();
+      await expect(page.getByRole("button", { name: "Favourite", exact: true })).toBeVisible();
+      await expect(edit).toBeHidden();
+      await page.goto("/");
+      await expect(add).toBeHidden();
+    },
+  );
+}
 
 test("an unknown page hides the app bar and offers a way home", async ({
   notFoundPage,

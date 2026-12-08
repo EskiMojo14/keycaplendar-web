@@ -70,7 +70,7 @@ import {
   hapticsPreference,
 } from "#/shared/constants/preferences";
 import { getCurrentAccount } from "#/shared/lib/auth";
-import { getAccount } from "#/shared/lib/auth/account";
+import { canEditKeysets, getAccount } from "#/shared/lib/auth/account";
 import type { Account, AccountIdentity } from "#/shared/lib/auth/account";
 import { loadBrowserPolyfills } from "#/shared/lib/browser-polyfills";
 import { sharedEnv } from "#/shared/lib/env";
@@ -97,6 +97,11 @@ await loadBrowserPolyfills();
 
 const rootFallbackBem = BEMHelper("root-fallback");
 const accountMenuBem = BEMHelper("account-menu");
+const addKeysetFab: FabProps = {
+  "aria-label": copy.navigation.addKeyset,
+  tooltip: copy.navigation.addKeyset,
+  icon: <MdSymbol>add</MdSymbol>,
+};
 
 interface MyRouterContext {
   queryClient: QueryClient;
@@ -474,7 +479,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
         ) {
           return {
             appBar: undefined,
-            fabProps: undefined,
+            fabProps: null,
             palette: undefined,
             initialAccount: accountFromServer,
             hideMobileNavigationWhenSignedIn: false,
@@ -574,7 +579,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
       footer={<Footer data-palette={palette} />}
       navigation={
         <NavigationRail
-          fabProps={fabProps}
+          fabProps={fabProps === undefined && canEditKeysets(account) ? addKeysetFab : fabProps}
           hideOnMobile={Boolean(account && hideMobileNavigationWhenSignedIn)}
         >
           <InternalLinkNavigationItem

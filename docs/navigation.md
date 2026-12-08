@@ -111,8 +111,14 @@ action is interactive or exposed to assistive technology. Reusing the same props
 across routes avoids the swap animation; reduced motion replaces the action and
 resizes the space immediately.
 
+Editors and admins receive an **Add keyset** FAB by default. Keyset detail
+toolbars also show an **Edit keyset** FAB for these roles, including while
+saved-set status loads or fails. Both FABs are placeholders with no click action
+until catalogue forms are implemented. The mobile detail toolbar replaces the
+bottom navigation and its Add action; desktop details retain both actions.
+
 Routes can supply `staticData.fabProps`. The deepest matched route with
-this property takes precedence; `null` explicitly clears an inherited action.
+this property takes precedence over the default; `null` explicitly clears an inherited action.
 The shell hides it for error and not-found fallbacks.
 
 ```tsx

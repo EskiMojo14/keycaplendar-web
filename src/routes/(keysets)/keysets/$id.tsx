@@ -2,6 +2,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { Wordmark } from "#/shared/components/wordmark";
+import { canEditKeysets } from "#/shared/lib/auth/account";
 import { pageMetadata } from "#/shared/lib/metadata";
 import { savedSetMembershipOptions } from "#/shared/lib/user-keyset-queries";
 import { promiseAllKeyed } from "#/utils";
@@ -76,6 +77,7 @@ function RouteComponent() {
       accountId={account.id}
       seedColor={keyset.seed_color}
       supabase={supabase}
+      canEdit={canEditKeysets(account)}
     />
   ) : undefined;
   return <KeysetDetail keyset={keyset} actions={actions} />;
