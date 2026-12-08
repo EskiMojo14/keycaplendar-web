@@ -266,7 +266,7 @@ catalogueTest("a card opens its keyset using pointer and keyboard", async ({ pag
   if (!appBar || !footer || !preferences) throw new Error("Application shell unavailable.");
   const card = page.getByRole("article", { name: "WS Mizu" });
   await card.click({ position: { x: 40, y: 40 } });
-  await expect(page).toHaveURL(`/keysets/${wsMizu.id}`);
+  await expect(page).toHaveURL(`/keysets/${wsMizu.id}/WS%20Mizu`);
   await expect(page.getByRole("banner").getByRole("heading", { name: "WS Mizu" })).toBeVisible();
   expect(await appBar.evaluate((element) => element.isConnected)).toBe(true);
   expect(await footer.evaluate((element) => element.isConnected)).toBe(true);
@@ -280,7 +280,7 @@ catalogueTest("a card opens its keyset using pointer and keyboard", async ({ pag
   const link = page.getByRole("link", { name: "WS Mizu" });
   await link.focus();
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(`/keysets/${wsMizu.id}`);
+  await expect(page).toHaveURL(`/keysets/${wsMizu.id}/WS%20Mizu`);
   await expect(page.getByRole("heading", { name: "WS Mizu", level: 1 })).toBeVisible();
   await page.goBack();
   await expect(page.getByRole("link", { name: "WS Mizu" })).toBeVisible();
@@ -293,6 +293,72 @@ catalogueTest("a directly opened keyset goes back to Explore", async ({ page }) 
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL("/");
 });
+
+catalogueTest("detail URLs add the current name without using it for lookup", async ({ page }) => {
+  await page.goto(`/keysets/${wsMizu.id}?ref=shared#keyset`);
+  await expect(page).toHaveURL(`/keysets/${wsMizu.id}/WS%20Mizu?ref=shared#keyset`);
+  await expect(page.getByRole("heading", { name: "WS Mizu", level: 1 })).toBeVisible();
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    `https://keycaplendar.eskimojo.dev/keysets/${wsMizu.id}/WS%20Mizu`,
+  );
+  await page.goto(`/keysets/${wsMizu.id}/KAT%20Lich`);
+  await expect(page).toHaveURL(`/keysets/${wsMizu.id}/WS%20Mizu`);
+  await expect(page.getByRole("heading", { name: "WS Mizu", level: 1 })).toBeVisible();
+  await page.goto("/keysets/not-a-real-keyset/WS%20Mizu");
+  await expect(page.getByRole("heading", { name: "Page not found", exact: true })).toBeVisible();
+});
+
+catalogueTest(
+  "renamed keysets replace stale encoded detail names without adding a Back entry",
+  async ({ page, supabaseAdmin: admin, testStack }) => {
+    const suffix = randomUUID();
+    const id = `renamed-${suffix}`;
+    const colorway = `Original / 50% + #? café ${suffix}`;
+    const latestColorway = `Renamed / 50% + #? café ${suffix}`;
+    const name = `${wsMizu.profile} ${colorway}`;
+    const latestName = `${wsMizu.profile} ${latestColorway}`;
+    const searchUrl = `/search?query=${suffix}`;
+    testStack.defer(async () => {
+      await admin.from("keysets").delete().eq("id", id).throwOnError();
+    });
+    await seedKeysets([
+      {
+        id,
+        profile: wsMizu.profile,
+        colorway,
+        ic_date: "2026-01-01",
+        thumbnail: "",
+        details: "",
+        designers: wsMizu.designers,
+      },
+    ]);
+    await page.goto(searchUrl);
+    const link = page.getByRole("link", { name, exact: true });
+    await expect(link).toHaveAttribute("href", `/keysets/${id}/${encodeURIComponent(name)}`);
+    await link.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
+    await page.goBack();
+    await expect(page).toHaveURL(searchUrl);
+    await admin
+      .from("keysets")
+      .update({ colorway: latestColorway })
+      .eq("id", id)
+      .select("id")
+      .single()
+      .throwOnError();
+    await link.focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(`/keysets/${id}/${encodeURIComponent(latestName)}`);
+    await expect(page.getByRole("heading", { name: latestName, level: 1 })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole("heading", { name: latestName, level: 1 })).toBeVisible();
+    await page.goBack();
+    await expect(page).toHaveURL(searchUrl);
+    await expect(page.getByRole("main")).toBeFocused();
+  },
+);
 
 catalogueTest("signed-out detail does not offer saved-set actions", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });

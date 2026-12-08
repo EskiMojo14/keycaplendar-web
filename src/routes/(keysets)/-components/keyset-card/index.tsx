@@ -106,8 +106,8 @@ export function KeysetCard({
         style={{ "--keyset-detail-transition": nameTransition }}
       >
         <InternalLinkCardAction
-          to="/keysets/$id"
-          params={{ id: keyset.id }}
+          to="/keysets/$id/{-$displayName}"
+          params={{ id: keyset.id, displayName: name }}
           state={
             transitionOccurrence
               ? ({ __TSR_key: locationKey }) => ({

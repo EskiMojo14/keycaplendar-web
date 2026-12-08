@@ -1,5 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
 import { Wordmark } from "#/shared/components/wordmark";
 import { canEditKeysets } from "#/shared/lib/auth/account";
@@ -15,7 +15,7 @@ import { keysetDetailOptions } from "./-detail-query";
 
 import detailStyles from "./-components/keyset-detail/index.css?url";
 
-export const Route = createFileRoute("/(keysets)/keysets/$id")({
+export const Route = createFileRoute("/(keysets)/keysets/$id/{-$displayName}")({
   staticData: {
     hideMobileNavigationWhenSignedIn: true,
     appBar: {
@@ -23,8 +23,9 @@ export const Route = createFileRoute("/(keysets)/keysets/$id")({
       navigation: <DetailBack />,
     },
   },
-  loader: async ({ context: { queryClient, supabase, account }, params: { id } }) => {
-    const keyset = queryClient.query({ ...keysetDetailOptions(supabase, id), staleTime: "static" });
+  loader: async ({ context: { queryClient, supabase, account }, params: { id, displayName } }) => {
+    // Revalidate on entry so cached details cannot preserve an outdated URL name.
+    const keyset = queryClient.query({ ...keysetDetailOptions(supabase, id), staleTime: 0 });
     const memberships = account
       ? queryClient
           .query({
@@ -36,6 +37,17 @@ export const Route = createFileRoute("/(keysets)/keysets/$id")({
           })
       : undefined;
     const { detail } = await promiseAllKeyed({ detail: keyset, memberships });
+    const latestDisplayName = `${detail.profile} ${detail.colorway}`;
+    if (displayName !== latestDisplayName) {
+      throw redirect({
+        to: "/keysets/$id/{-$displayName}",
+        params: { id, displayName: latestDisplayName },
+        search: true,
+        hash: true,
+        state: true,
+        replace: true,
+      });
+    }
     return detail;
   },
   head: ({ loaderData, params }) => {
@@ -43,7 +55,9 @@ export const Route = createFileRoute("/(keysets)/keysets/$id")({
     const metadata = pageMetadata({
       title,
       description: copy.description,
-      canonicalPath: `/keysets/${encodeURIComponent(params.id)}`,
+      canonicalPath: title
+        ? `/keysets/${encodeURIComponent(params.id)}/${encodeURIComponent(title)}`
+        : undefined,
     });
     const palette = loaderData?.seed_color?.slice(1);
     return {
