@@ -68,13 +68,16 @@ placement follows RTL. Navigation stays first in DOM/Tab order at both sizes,
 and resizing neither duplicates nor remounts destinations. The wrapper must
 receive `NavigationRail` directly through `navigation`.
 
+Rail destinations are centred vertically independently of the FAB. On short
+screens, the destination list scrolls rather than overlapping the FAB.
+
 The application displays its logo and wordmark in the Explore app-bar title.
 If migrating from the removed `NavigationRail` `logo` prop, remove that prop and
 place any desired branding in the page header or app-bar title instead.
 
 Pass [FAB props](fab.md) to `NavigationRail`'s optional `fabProps`. The rail
 constructs the icon-only FAB, which
-appears centered above destinations in the rail, and is fixed to the viewport's
+appears centred at the top of the rail, and is fixed to the viewport's
 trailing edge above bottom navigation on phones and small tablets. A
 `ResizeObserver` measures navigation's actual height, including safe areas and
 wrapped labels, to position the floating FAB. The rail FAB has no

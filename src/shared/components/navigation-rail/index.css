@@ -96,13 +96,15 @@
 
 .navigation-rail {
   position: relative;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-rows: minmax(min-content, 1fr) minmax(0, auto) minmax(
+      max(8px, env(safe-area-inset-bottom)),
+      1fr
+    );
   min-inline-size: 0;
   min-block-size: 0;
   inline-size: var(--navigation-rail-inline-size, 96px);
   max-inline-size: 100%;
-  padding-block: max(44px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-bottom));
   /* Safe-area insets describe physical edges, including in RTL. */
   padding-left: max(4px, env(safe-area-inset-left));
   padding-right: max(4px, env(safe-area-inset-right));
@@ -118,7 +120,9 @@
   &__fab {
     display: grid;
     grid-template-rows: 0fr;
+    align-self: start;
     flex: none;
+    margin-block-start: max(44px, env(safe-area-inset-top));
     margin-block-end: 0;
     opacity: 0;
     scale: 0;
@@ -513,6 +517,8 @@
 
   .navigation-rail {
     z-index: 2;
+    display: flex;
+    flex-direction: column;
     inline-size: auto;
     min-block-size: calc(64px + env(safe-area-inset-bottom));
     max-block-size: 50dvh;
