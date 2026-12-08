@@ -189,6 +189,48 @@ test("Explore validates deep-linked sort and grouping selections", async ({ page
   );
 });
 
+test("Explore marks changed sort settings and resets to the current tab's defaults", async ({
+  explorePage,
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/previous?view=filtered&sortDir=desc&groupBy=gb_launch");
+  const filter = page.getByRole("button", { name: "Sort and filter" });
+  await expect(filter).toHaveAccessibleDescription("");
+  await filter.click();
+  const sheet = page.getByRole("dialog", { name: "Sort and filter" });
+  const sort = sheet.getByRole("combobox", { name: "Sort by" });
+  const grouping = sheet.getByRole("combobox", { name: "Group by" });
+  const reset = sheet.getByRole("button", { name: "Reset", exact: true });
+  await expect(reset).toBeDisabled();
+  await sort.click();
+  await page.getByRole("option", { name: "Name", exact: true }).click();
+  await expect(filter).toHaveAccessibleDescription("Sort settings changed");
+  await expect(reset).toBeEnabled();
+  await reset.click();
+  await expect(page).toHaveURL("/previous?view=filtered");
+  await expect(sheet).toBeVisible();
+  await expect(sort).toHaveValue("Group-buy launch");
+  await expect(grouping).toHaveValue("Group-buy month");
+  await expect(sheet.getByRole("button", { name: "Newest" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(filter).toHaveAccessibleDescription("");
+  await expect(reset).toBeDisabled();
+  await grouping.click();
+  await page.getByRole("option", { name: "None", exact: true }).click();
+  await expect(filter).toHaveAccessibleDescription("Sort settings changed");
+  await reset.click();
+  await expect(grouping).toHaveValue("Group-buy month");
+  await expect(filter).toHaveAccessibleDescription("");
+  await sheet.getByRole("button", { name: "Oldest" }).click();
+  await expect(filter).toHaveAccessibleDescription("Sort settings changed");
+  await explorePage.getTab("live").select();
+  await expect(filter).toHaveAccessibleDescription("");
+  await expect(reset).toBeDisabled();
+});
+
 test("the filters sheet closes with Escape on smaller screens", async ({
   explorePage,
   appBar,
