@@ -19,7 +19,32 @@ export const WithSeedColour = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { name: "KAT Lich", level: 2 })).toBeVisible();
     await expect(canvas.getByText("eskimojo")).toBeVisible();
+    await expect(canvas.getByText("7 Jan until 31 Jan 2020")).toBeVisible();
     await expect(canvas.getByRole("img", { name: "KAT Lich keycaps" })).toBeVisible();
+  },
+});
+
+export const ImpreciseLaunchPeriod = meta.story({
+  args: {
+    keyset: {
+      ...katLich,
+      thumbnail: katLichThumbnail,
+      gb_launch: "2026-07-01",
+      gb_launch_precision: "quarter",
+      gb_end: null,
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("From Q3 2026")).toBeVisible();
+  },
+});
+
+export const WithoutPeriod = meta.story({
+  args: {
+    keyset: { ...katLich, thumbnail: katLichThumbnail, gb_launch: null, gb_end: null },
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByText("7 Jan until 31 Jan 2020")).not.toBeInTheDocument();
   },
 });
 

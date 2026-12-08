@@ -12,6 +12,7 @@
 
   &__content {
     display: flex;
+    justify-content: space-between;
     flex-wrap: wrap;
     align-items: center;
     gap: 2rem;
@@ -44,13 +45,12 @@
   &__media {
     position: relative;
     display: grid;
-    flex: 0 1 min(16rem, var(--thumbnail-size, 16rem));
+    flex: 0 1 min(16rem, 270px);
     place-items: center;
     inline-size: 100%;
     min-inline-size: 0;
-    max-inline-size: min(16rem, var(--thumbnail-size, 16rem));
+    max-inline-size: min(16rem, 270px);
     aspect-ratio: 1;
-    margin-inline-start: auto;
     background-color: var(--md-sys-color-surface-container);
     color: var(--md-sys-color-on-surface-variant);
   }
@@ -61,6 +61,7 @@
     display: block;
     inline-size: 100%;
     block-size: 100%;
+    object-fit: cover;
   }
 
   &__image-symbol {
@@ -89,5 +90,15 @@
       font: var(--md-sys-typescale-display-large);
       letter-spacing: var(--md-sys-typescale-display-large-letter-spacing);
     }
+  }
+
+  &__period {
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    margin: 16px 0 0;
+    color: var(--md-sys-color-on-surface-variant);
+    font: var(--md-sys-typescale-body-large);
+    letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
+    overflow-wrap: anywhere;
   }
 }

@@ -2,6 +2,7 @@ import { materialShape, polygonToPath, toSvgPathData } from "@kyralabs/m3e-shape
 import { useId, useState } from "react";
 import BEMHelper from "react-bem-helper";
 
+import { formatKeysetPeriod } from "#/routes/(keysets)/-components/keyset-card/period";
 import { formatKeysetDesigners } from "#/routes/(keysets)/-keyset-designers";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
 import { MdSymbol } from "#/shared/components/symbol";
@@ -13,35 +14,33 @@ const bem = BEMHelper("keyset-detail");
 const thumbnailShape = toSvgPathData(polygonToPath(materialShape("Cookie4Sided")));
 
 interface KeysetDetailProps {
-  keyset: Pick<Keyset, "id" | "profile" | "colorway" | "seed_color" | "designers" | "thumbnail">;
-}
-
-interface LoadedThumbnail {
-  src: string;
-  size: number;
+  keyset: Pick<
+    Keyset,
+    | "id"
+    | "profile"
+    | "colorway"
+    | "seed_color"
+    | "designers"
+    | "thumbnail"
+    | "gb_launch"
+    | "gb_launch_precision"
+    | "gb_end"
+  >;
 }
 
 export function KeysetDetail({ keyset }: KeysetDetailProps) {
   const clipId = useId();
   const [failedThumbnail, setFailedThumbnail] = useState<string | null>(null);
-  const [loadedThumbnail, setLoadedThumbnail] = useState<LoadedThumbnail | null>(null);
   const palette = keyset.seed_color?.slice(1);
   const designers = formatKeysetDesigners(keyset.designers);
   const transitionName = keysetTransitionName(keyset.id);
   const name = `${keyset.profile} ${keyset.colorway}`;
   const imageUnavailable = !keyset.thumbnail || failedThumbnail === keyset.thumbnail;
-  const thumbnailSize =
-    loadedThumbnail?.src === keyset.thumbnail ? `${loadedThumbnail.size}px` : undefined;
-
-  function recordThumbnailSize(image: HTMLImageElement) {
-    const src = keyset.thumbnail;
-    if (!src) return;
-    const size = Math.min(image.naturalWidth, image.naturalHeight);
-    setLoadedThumbnail((previous) =>
-      previous?.src === src && previous.size === size ? previous : { src, size },
-    );
-  }
-
+  const period = formatKeysetPeriod({
+    start: keyset.gb_launch,
+    startPrecision: keyset.gb_launch_precision,
+    end: keyset.gb_end,
+  });
   return (
     <div {...bem()} data-palette={palette}>
       {palette && (
@@ -71,10 +70,21 @@ export function KeysetDetail({ keyset }: KeysetDetailProps) {
           <h2 {...bem("name")} style={{ "--keyset-detail-transition": `${transitionName}-name` }}>
             {name}
           </h2>
+          {period && (
+            <p
+              {...bem("period")}
+              style={{ "--keyset-detail-transition": `${transitionName}-period` }}
+            >
+              {period}
+            </p>
+          )}
         </div>
         <div
           {...bem("media")}
-          style={{ clipPath: `url(#${clipId})`, "--thumbnail-size": thumbnailSize }}
+          style={{
+            clipPath: `url(#${clipId})`,
+            "--keyset-detail-transition": `${transitionName}-media`,
+          }}
         >
           {imageUnavailable ? (
             <MdSymbol {...bem("image-symbol")} aria-label={copy.unavailableThumbnail(name)}>
@@ -85,17 +95,13 @@ export function KeysetDetail({ keyset }: KeysetDetailProps) {
               {...bem("thumbnail")}
               src={keyset.thumbnail}
               alt={copy.thumbnailAlt(name)}
-              style={{ objectFit: thumbnailSize ? "cover" : "scale-down" }}
               fetchPriority="high"
               decoding="async"
               ref={(image) => {
                 if (image?.complete && image.naturalWidth === 0) {
                   setFailedThumbnail(keyset.thumbnail);
-                } else if (image?.complete) {
-                  recordThumbnailSize(image);
                 }
               }}
-              onLoad={(event) => recordThumbnailSize(event.currentTarget)}
               onError={() => setFailedThumbnail(keyset.thumbnail)}
             />
           )}

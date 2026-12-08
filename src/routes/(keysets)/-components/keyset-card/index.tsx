@@ -59,7 +59,10 @@ export function KeysetCard({
   const content = (
     <>
       {imageUnavailable ? (
-        <div {...bem("image-placeholder")}>
+        <div
+          {...bem("image-placeholder")}
+          style={{ "--keyset-detail-transition": `${transitionName}-media` }}
+        >
           <MdSymbol {...bem("image-symbol")} aria-label={copy.unavailableThumbnail(name)}>
             broken_image
           </MdSymbol>
@@ -67,6 +70,7 @@ export function KeysetCard({
       ) : (
         <img
           {...bem("thumbnail")}
+          style={{ "--keyset-detail-transition": `${transitionName}-media` }}
           src={keyset.thumbnail}
           alt={copy.thumbnailAlt(name)}
           loading="lazy"
@@ -96,7 +100,11 @@ export function KeysetCard({
           {name}
         </InternalLinkCardAction>
       </Heading>
-      {period && <p {...bem("period")}>{period}</p>}
+      {period && (
+        <p {...bem("period")} style={{ "--keyset-detail-transition": `${transitionName}-period` }}>
+          {period}
+        </p>
+      )}
     </>
   );
 
