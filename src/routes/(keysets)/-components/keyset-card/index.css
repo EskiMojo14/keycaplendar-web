@@ -26,6 +26,8 @@
 
   &__period {
     grid-row: period;
+    inline-size: fit-content;
+    max-inline-size: 100%;
     font: var(--md-sys-typescale-body-medium);
     letter-spacing: var(--md-sys-typescale-body-medium-letter-spacing);
   }

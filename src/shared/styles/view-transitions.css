@@ -13,17 +13,33 @@
 
   & .keyset-card__name,
   & .keyset-card__designer,
+  & .keyset-card__period,
   & .keyset-detail__name,
-  & .keyset-detail__designer {
+  & .keyset-detail__designer,
+  & .keyset-detail__period {
     view-transition-name: var(--keyset-detail-transition);
     view-transition-class: keyset-detail-text;
   }
+
+  & .keyset-card__thumbnail,
+  & .keyset-card__image-placeholder,
+  & .keyset-detail__media {
+    view-transition-name: var(--keyset-detail-transition);
+    view-transition-class: keyset-detail-media;
+  }
 }
 
-::view-transition-group(.keyset-detail-text) {
+::view-transition-group(.keyset-detail-text),
+::view-transition-group(.keyset-detail-media) {
   z-index: 2;
   animation-duration: var(--md-sys-motion-spring-default-spatial-duration);
   animation-timing-function: var(--md-sys-motion-spring-default-spatial);
+}
+
+::view-transition-old(.keyset-detail-media),
+::view-transition-new(.keyset-detail-media) {
+  block-size: 100%;
+  object-fit: cover;
 }
 
 ::view-transition-group(primary-navigation),
