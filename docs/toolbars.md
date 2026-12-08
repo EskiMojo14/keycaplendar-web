@@ -58,8 +58,9 @@ See [Responsive navigation](navigation.md).
 The Seed colour action saves the keyset's stored seed as the user's global
 preference. It remains available while saved-set status loads or fails. When
 the keyset has no seed, the action is unavailable with an accessible explanation.
-On route transitions the toolbar expands and collapses along its orientation;
-the mobile bar also extends its background below the viewport during motion.
+On route transitions the toolbar slides in from and out towards the nearest
+viewport edge: the bottom on smaller screens and the end edge on larger screens.
+The mobile navigation bar also extends its background below the viewport during motion.
 Reduced motion removes these animations. Browsers without view transitions
 still animate toolbar entry but remove it immediately on exit.
 
