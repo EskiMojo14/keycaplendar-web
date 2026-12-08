@@ -29,9 +29,11 @@ squircle corner convention applies.
 
 Use standard icon buttons for ordinary actions, filled buttons for a single
 emphasised action, and tonal icon buttons with `selected` for toggles. Toolbar
-colours adapt standard and selected tonal icons to the chosen surface. To make
-the selected tonal icon round as in the specification, use `shape="square"`.
-State and actions remain owned by the caller.
+colours adapt standard and selected tonal icons to the chosen surface.
+Floating toolbar buttons keep full radii in selected, unselected and pressed
+states, regardless of their regular round or square shape. Explicit custom
+polygon shapes are preserved. Docked toolbar buttons retain their own shape
+behaviour. State and actions remain owned by the caller.
 
 Pass a `Fab` via `fab` to place it 8px after the floating surface; use
 `secondary-container` for standard and `tertiary-container` for vibrant.

@@ -49,6 +49,12 @@
     box-shadow: var(--md-sys-elevation-shadow-level3);
   }
 
+  &.toolbar--floating
+    &__surface
+    :is(.button, .icon-button--shape-round, .icon-button--shape-square) {
+    border-radius: var(--md-sys-shape-full);
+  }
+
   &--floating > .fab {
     --md-sys-elevation-shadow-level3: var(--md-sys-elevation-shadow-level1);
     --md-sys-elevation-shadow-level4: var(--md-sys-elevation-shadow-level2);
