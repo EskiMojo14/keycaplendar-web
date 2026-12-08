@@ -314,6 +314,7 @@ function RouteAppBar({ appBar, account, accountLoading, palette }: RouteAppBarPr
           <PreferencesAction />
           {accountLoading ? (
             <IconButton
+              {...accountMenuBem({ element: "action" })}
               color="standard"
               aria-label={copy.account.label}
               tooltip={copy.account.label}
@@ -381,6 +382,7 @@ function AccountAction({ account }: { account: Account | null }) {
   if (!account) {
     return (
       <InternalLinkIconButton
+        {...accountMenuBem({ element: "action" })}
         to="/sign-in"
         color="standard"
         aria-label={copy.account.label}
@@ -400,6 +402,7 @@ function AccountAction({ account }: { account: Account | null }) {
         trigger={(props) => (
           <IconButton
             {...props}
+            {...accountMenuBem({ element: "action", extra: props.className })}
             color="standard"
             aria-label={copy.account.label}
             tooltip={copy.account.label}

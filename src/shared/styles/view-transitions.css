@@ -6,6 +6,14 @@
   view-transition-name: site-footer;
 }
 
+.navigation-rail-layout__content > .top-app-bar .preferences-dialog__action {
+  view-transition-name: app-bar-preferences;
+}
+
+.navigation-rail-layout__content > .top-app-bar .account-menu__action {
+  view-transition-name: app-bar-account;
+}
+
 :root:active-view-transition {
   & .search-results__grid {
     view-transition-scope: none;
@@ -43,18 +51,24 @@
 }
 
 ::view-transition-group(primary-navigation),
-::view-transition-group(site-footer) {
+::view-transition-group(site-footer),
+::view-transition-group(app-bar-preferences),
+::view-transition-group(app-bar-account) {
   animation: none;
   z-index: 1;
 }
 
 ::view-transition-new(primary-navigation),
-::view-transition-new(site-footer) {
+::view-transition-new(site-footer),
+::view-transition-new(app-bar-preferences),
+::view-transition-new(app-bar-account) {
   animation: none;
 }
 
 ::view-transition-old(primary-navigation),
-::view-transition-old(site-footer) {
+::view-transition-old(site-footer),
+::view-transition-old(app-bar-preferences),
+::view-transition-old(app-bar-account) {
   display: none;
 }
 
