@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 
+import { QueryClient } from "@tanstack/react-query";
 import * as v from "valibot";
 
 import { ExplorePage } from "#/routes/(keysets)/(explore)/{-$tab}.e2e.model";
@@ -13,6 +14,7 @@ import { signInWithLocalOAuth } from "#e2e/fixtures/local-sign-in";
 import { getLocalSupabase } from "#e2e/fixtures/local-supabase";
 
 import { MySetsPage } from "./$tab.e2e.model";
+import { savedSetsOptions } from "./-queries";
 
 const test = createTest({
   mySetsPage: MySetsPage,
@@ -167,16 +169,177 @@ authenticatedTest(
       "page",
     );
     await expect(
-      mySetsPage.main.getByRole("heading", { name: "Favourite sets are coming soon" }),
+      mySetsPage.main.getByRole("heading", { name: "No favourite sets yet" }),
     ).toBeVisible();
     await mySetsPage.tabs.getByRole("link", { name: "Bought" }).click();
     await expect(
-      mySetsPage.main.getByRole("heading", { name: "Bought sets are coming soon" }),
+      mySetsPage.main.getByRole("heading", { name: "No bought sets yet" }),
     ).toBeVisible();
     await mySetsPage.tabs.getByRole("link", { name: "Hidden" }).click();
     await expect(
-      mySetsPage.main.getByRole("heading", { name: "Hidden sets are coming soon" }),
+      mySetsPage.main.getByRole("heading", { name: "No hidden sets yet" }),
     ).toBeVisible();
+  },
+);
+
+authenticatedTest(
+  "saved sets are isolated by tab, sorted and updated after changing a membership",
+  async ({ page, mySetsPage, supabaseAdmin: admin, testUser, testStack }) => {
+    const suffix = randomUUID();
+    const profile = `Saved ${suffix}`;
+    const ids = [`saved-a-${suffix}`, `saved-b-${suffix}`, `saved-c-${suffix}`] as const;
+    testStack.defer(async () => {
+      await admin.from("profiles").delete().eq("name", profile).throwOnError();
+    });
+    testStack.defer(async () => {
+      await admin
+        .from("keysets")
+        .delete()
+        .in("id", [...ids])
+        .throwOnError();
+    });
+    await admin.from("profiles").insert({ name: profile }).throwOnError();
+    await admin
+      .from("keysets")
+      .insert([
+        {
+          id: ids[0],
+          profile,
+          colorway: "Alpha",
+          ic_date: "2020-01-01",
+          gb_launch: "2021-01-01",
+          thumbnail: "",
+          details: "",
+        },
+        {
+          id: ids[1],
+          profile,
+          colorway: "Beta",
+          ic_date: "2022-01-01",
+          gb_launch: null,
+          thumbnail: "",
+          details: "",
+        },
+        {
+          id: ids[2],
+          profile,
+          colorway: "Gamma",
+          ic_date: "2023-01-01",
+          gb_launch: "2023-01-01",
+          thumbnail: "",
+          details: "",
+        },
+      ])
+      .throwOnError();
+    await admin
+      .from("user_keysets")
+      .insert([
+        { user_id: testUser.id, keyset_id: ids[0], category: "favorites" },
+        { user_id: testUser.id, keyset_id: ids[1], category: "favorites" },
+        { user_id: testUser.id, keyset_id: ids[2], category: "bought" },
+        { user_id: testUser.id, keyset_id: ids[1], category: "hidden" },
+      ])
+      .throwOnError();
+    const { data: otherAccount, error: accountError } = await admin.auth.admin.createUser({
+      email: `e2e-${randomUUID()}@example.com`,
+      password: randomUUID(),
+      email_confirm: true,
+    });
+    if (accountError) throw accountError;
+    testStack.defer(async () => {
+      const { error } = await admin.auth.admin.deleteUser(otherAccount.user.id);
+      if (error) throw error;
+    });
+    await admin
+      .from("user_keysets")
+      .insert({ user_id: otherAccount.user.id, keyset_id: ids[2], category: "favorites" })
+      .throwOnError();
+
+    await mySetsPage.goto();
+    const cards = page.getByRole("article");
+    await expect(cards).toHaveCount(2);
+    await expect(cards.nth(0)).toHaveAccessibleName(`${profile} Alpha`);
+    await expect(cards.nth(1)).toHaveAccessibleName(`${profile} Beta`);
+    await page.getByRole("button", { name: "Sort", exact: true }).click();
+    await page.getByRole("combobox", { name: "Sort by" }).click();
+    await expect(page.getByRole("option", { name: "Best match" })).toHaveCount(0);
+    await page.getByRole("option", { name: "Group-buy launch" }).click();
+    await expect(page).toHaveURL(/sortBy=gb_launch/);
+    await expect(cards.nth(0)).toHaveAccessibleName(`${profile} Alpha`);
+    await expect(cards.nth(1)).toHaveAccessibleName(`${profile} Beta`);
+    await page.getByRole("combobox", { name: "Sort by" }).click();
+    await page.getByRole("option", { name: "IC date" }).click();
+    await expect(cards.nth(0)).toHaveAccessibleName(`${profile} Beta`);
+    await page.reload();
+    await expect(cards.nth(0)).toHaveAccessibleName(`${profile} Beta`);
+    await mySetsPage.tabs.getByRole("link", { name: "Bought" }).click();
+    await expect(cards).toHaveCount(1);
+    await expect(cards.nth(0)).toHaveAccessibleName(`${profile} Gamma`);
+    await expect(page).toHaveURL(/sortBy=ic_date/);
+    await mySetsPage.tabs.getByRole("link", { name: "Hidden" }).click();
+    await expect(cards).toHaveCount(1);
+    await expect(cards.nth(0)).toHaveAccessibleName(`${profile} Beta`);
+    await page.getByRole("link", { name: `${profile} Beta` }).click();
+    const hidden = page.getByRole("button", { name: "Hidden", exact: true });
+    await expect(hidden).toHaveAttribute("aria-pressed", "true");
+    await hidden.click();
+    await expect(hidden).toHaveAttribute("aria-disabled", "false");
+    await expect(hidden).toHaveAttribute("aria-pressed", "false");
+    await page.goBack();
+    await expect(page.getByRole("heading", { name: "No hidden sets yet" })).toBeVisible();
+    await mySetsPage.tabs.getByRole("link", { name: "Favourites" }).click();
+    await expect(cards).toHaveCount(2);
+    await page.getByRole("link", { name: "Search", exact: true }).click();
+    await page.getByRole("searchbox", { name: "Search keysets" }).fill(`${profile} Beta`);
+    const favourite = page.getByRole("button", { name: `Favourite ${profile} Beta` });
+    await expect(favourite).toHaveAttribute("aria-pressed", "true");
+    await favourite.click();
+    await expect(favourite).toHaveAttribute("aria-disabled", "false");
+    await expect(favourite).toHaveAttribute("aria-pressed", "false");
+    await page.goBack();
+    await expect(cards).toHaveCount(1);
+    await expect(cards.nth(0)).toHaveAccessibleName(`${profile} Alpha`);
+  },
+);
+
+authenticatedTest(
+  "saved-set queries retrieve results beyond the API page limit",
+  async ({ supabase, supabaseAdmin: admin, testUser, testStack }) => {
+    const suffix = randomUUID();
+    const profile = `Pagination ${suffix}`;
+    const ids = Array.from({ length: 1001 }, (_, index) => `pagination-${suffix}-${index}`);
+    testStack.defer(async () => {
+      await admin.from("profiles").delete().eq("name", profile).throwOnError();
+    });
+    testStack.defer(async () => {
+      await admin.from("keysets").delete().eq("profile", profile).throwOnError();
+    });
+    await admin.from("profiles").insert({ name: profile }).throwOnError();
+    await admin
+      .from("keysets")
+      .insert(
+        ids.map((id) => ({
+          id,
+          profile,
+          colorway: id,
+          ic_date: "2020-01-01",
+          thumbnail: "",
+          details: "",
+        })),
+      )
+      .throwOnError();
+    await admin
+      .from("user_keysets")
+      .insert(ids.map((keyset_id) => ({ user_id: testUser.id, keyset_id, category: "favorites" })))
+      .throwOnError();
+    const { error } = await supabase.auth.signInWithPassword(testUser);
+    if (error) throw error;
+    const client = new QueryClient();
+    const results = await client.query(
+      savedSetsOptions(supabase, testUser.id, "favorites", { sortBy: "name", sortDir: "asc" }),
+    );
+    expect(results).toHaveLength(1001);
+    expect(new Set(results.map(({ id }) => id))).toEqual(new Set(ids));
   },
 );
 

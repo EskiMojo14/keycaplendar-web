@@ -24,7 +24,11 @@ import { MdSymbol } from "#/shared/components/symbol";
 import type { Keyset } from "#/shared/lib/keysets";
 import { showSnackbar, snackbarDismissed } from "#/shared/lib/snackbar";
 import type { createClient } from "#/shared/lib/supabase";
-import { savedSetMembershipKey, savedSetMutationKey } from "#/shared/lib/user-keyset-queries";
+import {
+  savedSetMembershipKey,
+  savedSetMutationKey,
+  savedSetsAccountKey,
+} from "#/shared/lib/user-keyset-queries";
 import {
   addUserKeyset,
   removeUserKeyset,
@@ -362,6 +366,7 @@ function FavouriteAction({ keyset, accountId, selected }: FavouriteActionProps) 
       await queryClient.cancelQueries({
         queryKey: savedSetMembershipKey(accountId, keyset.id),
       });
+      await queryClient.cancelQueries({ queryKey: savedSetsAccountKey(accountId) });
     },
     onSuccess: async (_result, wasSelected) => {
       const accountOptions = favouriteKeysetsAccountOptions(accountId);
@@ -386,6 +391,7 @@ function FavouriteAction({ keyset, accountId, selected }: FavouriteActionProps) 
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: accountOptions.queryKey }),
         queryClient.invalidateQueries({ queryKey: membershipKey }),
+        queryClient.invalidateQueries({ queryKey: savedSetsAccountKey(accountId) }),
       ]);
     },
     onError: (error) => {

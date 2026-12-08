@@ -1,43 +1,57 @@
-import { materialShape } from "@kyralabs/m3e-shapes";
-import { createFileRoute } from "@tanstack/react-router";
+import { noop } from "@tanstack/react-query";
+import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
+import { useOptimistic, useTransition } from "react";
 import * as v from "valibot";
 
-import { IconButton } from "#/shared/components/buttons/icon-button";
-import { EmptyState } from "#/shared/components/empty-state";
+import { keysetSortBySchema, keysetSortOptions } from "#/routes/(keysets)/-components/keyset-sort";
+import * as sortCopy from "#/routes/(keysets)/-components/keyset-sort-copy";
+import { SortModal } from "#/shared/components/sort-modal";
 import { MdSymbol } from "#/shared/components/symbol";
 import { InternalLinkTab, TabNav, TabPanels } from "#/shared/components/tabs";
 import { pageMetadata } from "#/shared/lib/metadata";
+import { sortParamsEntries } from "#/shared/lib/sort";
 import { parseParams } from "#/utils/route";
 
 import { tabsSchema } from "./-constants";
 import * as copy from "./-copy";
+import { savedSetsOptions } from "./-queries";
+import { MySetsResults } from "./-results";
+
+import resultsStyles from "#/routes/(keysets)/search/-results.css?url";
 
 const paramsSchema = v.object({
   tab: tabsSchema,
 });
 const parseMySetsParams = parseParams(paramsSchema);
 const panelId = "my-sets-tab-content";
-const backdrop = materialShape("Puffy");
+const searchSchema = v.looseObject({
+  ...sortParamsEntries(v.optional(v.fallback(keysetSortBySchema, "name"), "name")),
+});
 
 export const Route = createFileRoute("/(keysets)/_signed-in/my-sets/$tab")({
   params: {
     parse: (params) => parseMySetsParams(params),
   },
-  head: ({ params: { tab } }) =>
-    pageMetadata({ ...copy.metadata[tab], canonicalPath: `/my-sets/${tab}`, noIndex: true }),
+  validateSearch: searchSchema,
+  search: { middlewares: [stripSearchParams(v.getDefaults(searchSchema))] },
+  loaderDeps: ({ search }) => ({ sortBy: search.sortBy, sortDir: search.sortDir }),
+  loader: async ({ context: { queryClient, supabase, account }, params: { tab }, deps }) => {
+    await queryClient
+      .query({ ...savedSetsOptions(supabase, account.id, tab, deps), staleTime: "static" })
+      .catch(noop);
+  },
+  head: ({ params: { tab } }) => {
+    const metadata = pageMetadata({
+      ...copy.metadata[tab],
+      canonicalPath: `/my-sets/${tab}`,
+      noIndex: true,
+    });
+    return { ...metadata, links: [...metadata.links, { rel: "stylesheet", href: resultsStyles }] };
+  },
   staticData: {
     appBar: {
       title: copy.title,
-      actions: (
-        <IconButton
-          type="button"
-          aria-label={copy.sortLabel}
-          tooltip={copy.sortLabel}
-          tooltipOpts={{ placement: "bottom" }}
-          color="standard"
-          icon={<MdSymbol>sort</MdSymbol>}
-        />
-      ),
+      actions: <MySetsSort />,
       tabs: <MySetsTabs />,
     },
   },
@@ -46,6 +60,7 @@ export const Route = createFileRoute("/(keysets)/_signed-in/my-sets/$tab")({
 
 // oxlint-disable-next-line react/only-export-components
 function MySetsTabs() {
+  const search = Route.useSearch();
   return (
     <TabNav aria-label={copy.tabs.label} panelId={panelId} responsive>
       {tabsSchema.options.map((option) => (
@@ -53,6 +68,7 @@ function MySetsTabs() {
           key={option}
           to="/my-sets/$tab"
           params={{ tab: option }}
+          search={search}
           data-icon-motion={option === "favorites" ? "favorites" : undefined}
           icon={<MdSymbol>{copy.tabs.tab[option].icon}</MdSymbol>}
         >
@@ -64,14 +80,49 @@ function MySetsTabs() {
 }
 
 // oxlint-disable-next-line react/only-export-components
+function MySetsSort() {
+  const { sortBy, sortDir } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const [, startTransition] = useTransition();
+  const [selection, setSelection] = useOptimistic({ sortBy, sortDir });
+  return (
+    <SortModal
+      {...selection}
+      label={sortCopy.sortLabel}
+      sortByLabel={sortCopy.sort.sortBy}
+      orderLabel={sortCopy.sort.order}
+      options={keysetSortOptions}
+      onChange={(next) =>
+        startTransition(async () => {
+          setSelection(next);
+          try {
+            await navigate({
+              search: (previous) => ({ ...previous, ...next }),
+              replace: true,
+              resetScroll: false,
+              viewTransition: false,
+            });
+          } catch (error) {
+            console.error("Could not update the sort order.", error);
+          }
+        })
+      }
+    />
+  );
+}
+
+// oxlint-disable-next-line react/only-export-components
 function RouteComponent() {
   const { tab } = Route.useParams();
+  const { sortBy, sortDir } = Route.useSearch();
+  const { account, supabase } = Route.useRouteContext();
   return (
     <TabPanels id={panelId}>
-      <EmptyState
-        backdrop={backdrop}
-        icon={<MdSymbol>{copy.tabs.tab[tab].icon}</MdSymbol>}
-        title={copy.panel[tab]}
+      <MySetsResults
+        tab={tab}
+        accountId={account.id}
+        supabase={supabase}
+        sort={{ sortBy, sortDir }}
       />
     </TabPanels>
   );

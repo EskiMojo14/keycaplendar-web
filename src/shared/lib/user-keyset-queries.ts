@@ -10,6 +10,10 @@ export function savedSetMutationKey(accountId: string, keysetId: string) {
   return ["update-keyset-membership", accountId, keysetId] as const;
 }
 
+export function savedSetsAccountKey(accountId: string) {
+  return ["saved-sets", accountId] as const;
+}
+
 export function savedSetMembershipOptions(
   supabase: ReturnType<typeof createClient>,
   accountId: string,

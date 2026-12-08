@@ -17,7 +17,11 @@ import { LoadingIndicator } from "#/shared/components/loading-indicator";
 import { MdSymbol } from "#/shared/components/symbol";
 import { showSnackbar } from "#/shared/lib/snackbar";
 import type { createClient } from "#/shared/lib/supabase";
-import { savedSetMembershipOptions, savedSetMutationKey } from "#/shared/lib/user-keyset-queries";
+import {
+  savedSetMembershipOptions,
+  savedSetMutationKey,
+  savedSetsAccountKey,
+} from "#/shared/lib/user-keyset-queries";
 import {
   addUserKeyset,
   removeUserKeyset,
@@ -134,6 +138,7 @@ function SavedSetsData({ supabase, accountId, keysetId }: DetailActionsProps) {
       await Promise.all([
         queryClient.cancelQueries({ queryKey: options.queryKey }),
         queryClient.cancelQueries({ queryKey: favouriteKeysetsAccountOptions(accountId).queryKey }),
+        queryClient.cancelQueries({ queryKey: savedSetsAccountKey(accountId) }),
       ]);
     },
     onSuccess: async (_result, { category, selected }) => {
@@ -158,6 +163,7 @@ function SavedSetsData({ supabase, accountId, keysetId }: DetailActionsProps) {
       }
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: options.queryKey }),
+        queryClient.invalidateQueries({ queryKey: savedSetsAccountKey(accountId) }),
         ...(category === "favorites"
           ? [queryClient.invalidateQueries({ queryKey: favourites.queryKey })]
           : []),
