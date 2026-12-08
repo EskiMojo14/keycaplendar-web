@@ -57,7 +57,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "A small top app bar that stays visible in its scrolling container. Provide a title or search control and optional navigation and actions; choose the heading level for the surrounding page.",
+          "A small top app bar that stays visible in its scrolling container. Provide a title, search control, navigation or actions as needed; choose the heading level for the surrounding page.",
       },
     },
   },
@@ -77,6 +77,16 @@ export const Default = meta.story({ args: { title: "Calendar" } });
 
 export const TitleOnly = meta.story({
   args: { title: "Calendar", subtitle: undefined, navigation: undefined, actions: undefined },
+});
+
+export const WithoutTitleOrSearch = meta.story({
+  args: { title: undefined, subtitle: undefined },
+  play: async ({ canvas, userEvent }) => {
+    const navigation = canvas.getByRole("button", { name: "Go back" });
+    await userEvent.click(navigation);
+    await expect(navigation).toHaveFocus();
+    await expect(canvas.getByRole("button", { name: "More options" })).toBeVisible();
+  },
 });
 
 export const LongTitle = meta.story({

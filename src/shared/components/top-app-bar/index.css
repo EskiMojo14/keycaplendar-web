@@ -65,6 +65,10 @@
     }
   }
 
+  &__row:not(:has(> .top-app-bar__headline, > .top-app-bar__search)) > .top-app-bar__actions {
+    margin-inline-start: auto;
+  }
+
   &__tabs {
     display: flow-root;
     min-inline-size: 0;
