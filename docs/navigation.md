@@ -291,9 +291,11 @@ Standalone rails in caller-owned layouts can opt into this same behavior with
 
 Reduced motion removes snapshot animations, including the incoming delay,
 rather than relying on spatial spring overrides (which do not affect opacity).
-After a pathname change commits, the application router focuses the first
-visible `h1`, falling back to `main`, without scrolling. A missing `tabindex` becomes `-1`
-so the target can receive focus without adding a Tab stop. Initial loading and
+After a pathname change commits, the application router focuses a visible, enabled
+`data-route-focus` target, the first visible `h1`, or `main`, in that order, without
+scrolling. Search uses its search input as the preferred target. A non-focusable
+target without `tabindex` receives `-1` so it can be focused without adding a
+Tab stop. Initial loading and
 same-path search/hash updates leave focus alone. This also applies without
 View Transitions support and when a navigation opts out of animation.
 
