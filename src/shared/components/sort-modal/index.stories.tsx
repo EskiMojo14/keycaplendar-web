@@ -7,9 +7,10 @@ import preview from "#storybook/preview";
 import { SortModal } from ".";
 import type { SortModalProps, SortOption } from ".";
 
-type SortField = "name" | "created";
+type SortField = "name" | "created" | "relevance";
 
 const options: ReadonlyArray<SortOption<SortField>> = [
+  { value: "relevance", label: "Best match", defaultOrder: "asc" },
   {
     value: "name",
     label: "Name",
@@ -122,5 +123,22 @@ export const WithoutFieldIcons = SortItems.extend({
       "aria-pressed",
       "true",
     );
+  },
+});
+
+export const FixedOrder = meta.story({
+  args: { sortBy: "relevance", sortDir: "asc" },
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Sort items" }));
+    const field = canvas.getByRole("combobox", { name: "Sort by" });
+    await expect(field).toHaveValue("Best match");
+    await expect(canvas.queryByRole("group", { name: "Sort order" })).not.toBeInTheDocument();
+    await userEvent.click(field);
+    await userEvent.click(canvas.getByRole("option", { name: "Name" }));
+    await expect(canvas.getByRole("button", { name: "A-Z" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(args.onChange).toHaveBeenLastCalledWith({ sortBy: "name", sortDir: "asc" });
   },
 });

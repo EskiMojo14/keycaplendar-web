@@ -1,5 +1,17 @@
 export const searchLabel = "Search keysets";
 export const sortLabel = "Sort";
+export const sort = {
+  sortBy: "Sort by",
+  order: "Sort order",
+  bestMatch: "Best match",
+  name: "Name",
+  groupBuy: "Group-buy launch",
+  interestCheck: "IC date",
+  ascending: "A-Z",
+  descending: "Z-A",
+  oldest: "Oldest",
+  newest: "Newest",
+} as const;
 export const historyError = "Search history could not be saved or loaded on this device.";
 export const recentSearches = "Recent searches";
 export const favourites = {
@@ -18,6 +30,9 @@ export const results = {
   summary(count: number) {
     const formattedCount = count.toLocaleString("en-GB");
     return `Top ${formattedCount} ${count === 1 ? "match" : "matches"}`;
+  },
+  sorted(summary: string, field: string, order: string) {
+    return `${summary} · Sorted by ${field}, ${order}`;
   },
 } as const;
 

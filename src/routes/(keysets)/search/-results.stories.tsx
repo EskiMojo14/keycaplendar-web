@@ -42,7 +42,7 @@ type RefreshableResultsProps = ComponentProps<typeof SearchResults>;
 
 function RefreshableResults(props: RefreshableResultsProps) {
   const queryClient = useQueryClient();
-  const options = keysetSearchOptions(props.supabase, props.query, searchResultLimit);
+  const options = keysetSearchOptions(props.supabase, props.query, searchResultLimit, props.sort);
   return (
     <>
       <Button onClick={() => void queryClient.invalidateQueries({ queryKey: options.queryKey })}>
@@ -56,7 +56,7 @@ function RefreshableResults(props: RefreshableResultsProps) {
 const meta = preview.meta({
   title: "Features/Search/Results",
   component: SearchResults,
-  args: { query: "i", supabase, accountId: null },
+  args: { query: "i", supabase, accountId: null, sort: { sortBy: "relevance", sortDir: "asc" } },
   parameters: { layout: "fullscreen", controls: { include: ["query"] } },
   decorators: [
     (Story) => {
