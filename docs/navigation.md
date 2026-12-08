@@ -268,9 +268,10 @@ normal blending replaces the browser's default overlapping crossfade.
 There is no slide, scale, or inferred route hierarchy for ordinary navigation.
 When opening a keyset card, its title and designer names use shared-element
 transitions into the detail page. Returning to search pairs them with the
-matching card, when it is present. Only that card is named, avoiding collisions
-when several cards are visible; browsers without typed view transitions retain
-the ordinary navigation transition.
+matching card, when it is present. Their transition names are derived from the
+keyset ID, so each keyset must appear only once in the document during a
+navigation transition. The results grid releases its scoped boundary during
+document transitions so its card text can participate.
 Search result updates use a scoped view transition to move cards by keyset ID
 when their order changes. The search field remains interactive, and unsupported
 browsers or reduced-motion preferences update the results immediately.
