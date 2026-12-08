@@ -1,19 +1,18 @@
-import type { ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
 import type { Keyset } from "#/shared/lib/keysets";
 
 import { KeysetCard } from "./keyset-card";
-import { keysetGroup } from "./keyset-group";
-import type { KeysetSortBy } from "./keyset-sort";
+import { keysetGroup, type KeysetGroupBy } from "./keyset-group";
 import { useKeysetGridTransition } from "./use-keyset-grid-transition";
 
 const bem = BEMHelper("search-results");
 
 interface KeysetGridProps {
   keysets: Array<Keyset>;
-  groupBy?: KeysetSortBy;
+  groupBy?: KeysetGroupBy;
   suspendPalette?: boolean;
   renderActions?: (keyset: Keyset) => ReactNode;
   renderSummary?: (displayedCount: number) => ReactNode;
@@ -26,7 +25,21 @@ export function KeysetGrid({
   renderActions,
   renderSummary,
 }: KeysetGridProps) {
-  const { displayedKeysets, displayedGroupBy, gridRef } = useKeysetGridTransition(keysets, groupBy);
+  const groupedKeysets = useMemo(() => {
+    if (!groupBy) return keysets;
+    const groups = new Map<string, Array<Keyset>>();
+    for (const keyset of keysets) {
+      const group = keysetGroup(keyset, groupBy);
+      const members = groups.get(group);
+      if (members) members.push(keyset);
+      else groups.set(group, [keyset]);
+    }
+    return [...groups.values()].flat();
+  }, [keysets, groupBy]);
+  const { displayedKeysets, displayedGroupBy, gridRef } = useKeysetGridTransition(
+    groupedKeysets,
+    groupBy,
+  );
 
   return (
     <>

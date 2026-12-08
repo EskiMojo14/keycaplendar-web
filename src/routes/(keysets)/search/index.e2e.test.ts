@@ -493,6 +493,87 @@ catalogueTest("finds short profiles with a typing mistake", async ({ page }) => 
 });
 
 catalogueTest(
+  "groups search matches independently of their sort and preserves grouping on reload",
+  async ({ page, supabaseAdmin, testStack }) => {
+    const suffix = randomUUID();
+    const profile = `Grouping ${suffix}`;
+    const keysets = [
+      { colorway: "Alpha", gb_launch: "2024-07-01" },
+      { colorway: "Beta", gb_launch: "2020-01-01" },
+      { colorway: "Delta", gb_launch: null },
+      { colorway: "Gamma", gb_launch: "2024-07-18" },
+    ].map((keyset) => ({
+      ...keyset,
+      id: `grouping-${suffix}-${keyset.colorway}`,
+      profile,
+      ic_date: "2019-10-31",
+      thumbnail: "",
+      details: "",
+    }));
+    testStack.defer(async () => {
+      await supabaseAdmin.from("profiles").delete().eq("name", profile).throwOnError();
+    });
+    testStack.defer(async () => {
+      const ids = keysets.map(({ id }) => id);
+      await supabaseAdmin.from("keysets").delete().in("id", ids).throwOnError();
+    });
+    await supabaseAdmin.from("profiles").insert({ name: profile }).throwOnError();
+    await supabaseAdmin.from("keysets").insert(keysets).throwOnError();
+    let requests = 0;
+    page.on("request", (request) => {
+      if (request.url().includes("/rpc/search_keysets")) requests += 1;
+    });
+    const query = encodeURIComponent(profile);
+    await page.goto(`/search?query=${query}&sortBy=name`);
+    await expect(page.getByRole("article")).toHaveCount(4);
+    const initialRequests = requests;
+    await page.getByRole("button", { name: "Sort", exact: true }).click();
+    const grouping = page.getByRole("combobox", { name: "Group by" });
+    await grouping.click();
+    await page.getByRole("option", { name: "Group-buy month" }).click();
+    await expect(page).toHaveURL(/groupBy=gb_launch/);
+    const headings = page.getByRole("main").getByRole("heading");
+    await expect(headings).toHaveText([
+      "Search results",
+      "July 2024",
+      `${profile} Alpha`,
+      `${profile} Gamma`,
+      "January 2020",
+      `${profile} Beta`,
+      "No date",
+      `${profile} Delta`,
+    ]);
+    expect(requests).toBe(initialRequests);
+    await expect(page.getByRole("combobox", { name: "Sort by" })).toHaveValue("Name");
+    await page.getByRole("button", { name: "Z-A" }).click();
+    await expect(grouping).toHaveValue("Group-buy month");
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "July 2024" })).toBeVisible();
+    await page.getByRole("button", { name: "Sort", exact: true }).click();
+    await expect(grouping).toHaveValue("Group-buy month");
+    await page.getByRole("combobox", { name: "Sort by" }).click();
+    await page.getByRole("option", { name: "Best match" }).click();
+    await expect(grouping).toHaveValue("None");
+    await expect(page.getByRole("heading", { name: "July 2024" })).toHaveCount(0);
+    await grouping.click();
+    await expect(page.getByRole("option", { name: "Default", exact: true })).toHaveCount(0);
+    await page.getByRole("option", { name: "IC month" }).click();
+    await expect(page.getByRole("heading", { name: "October 2019" })).toBeVisible();
+    await page.getByRole("combobox", { name: "Sort by" }).click();
+    await page.getByRole("option", { name: "Name", exact: true }).click();
+    await expect(grouping).toHaveValue("Profile");
+    await grouping.click();
+    await page.getByRole("option", { name: "None", exact: true }).click();
+    await expect(page.getByRole("article").getByRole("heading", { level: 2 })).toHaveCount(4);
+    await expect(page.getByRole("heading", { name: "July 2024" })).toHaveCount(0);
+    await page.goto(`/search?query=${query}&sortBy=name&grouped=false`);
+    await expect(page.getByRole("article").getByRole("heading", { level: 2 })).toHaveCount(4);
+    await page.getByRole("button", { name: "Sort", exact: true }).click();
+    await expect(grouping).toHaveValue("None");
+  },
+);
+
+catalogueTest(
   "sorts all search matches before limiting results",
   async ({ page, supabaseAdmin, testStack }) => {
     const suffix = randomUUID();
@@ -528,15 +609,17 @@ catalogueTest(
     await sort.click();
     const field = page.getByRole("combobox", { name: "Sort by" });
     await expect(field).toHaveValue("Best match");
-    const grouping = page.getByRole("switch", { name: "Grouped" });
-    await expect(grouping).toBeDisabled();
+    const grouping = page.getByRole("combobox", { name: "Group by" });
+    await expect(grouping).toHaveValue("None");
     await field.click();
     await page.getByRole("option", { name: "Name", exact: true }).click();
-    await expect(grouping).toBeChecked();
+    await expect(grouping).toHaveValue("Profile");
     await expect(page.getByRole("heading", { name: profile, exact: true })).toBeVisible();
-    await page.getByText("Grouped", { exact: true }).click();
+    await grouping.click();
+    await page.getByRole("option", { name: "None", exact: true }).click();
     await expect(page.getByRole("heading", { name: profile, exact: true })).toHaveCount(0);
-    await page.getByText("Grouped", { exact: true }).click();
+    await grouping.click();
+    await page.getByRole("option", { name: "Profile", exact: true }).click();
     await page.getByRole("button", { name: "Z-A" }).click();
     await expect(headings.first()).toHaveText(name(25));
     await expect(headings.last()).toHaveText(name(2));
@@ -563,7 +646,7 @@ catalogueTest(
     await page.getByRole("combobox", { name: "Sort by" }).click();
     await page.getByRole("option", { name: "Best match" }).click();
     await expect(page.getByRole("group", { name: "Sort order" })).toHaveCount(0);
-    await expect(grouping).toBeDisabled();
+    await expect(grouping).toHaveValue("None");
     await expect(headings.first()).toHaveText(name(0));
   },
 );

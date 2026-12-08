@@ -1,4 +1,10 @@
+import {
+  defaultKeysetGrouping,
+  keysetGroupingOptions,
+  type KeysetGrouping,
+} from "#/routes/(keysets)/-components/keyset-group";
 import { keysetSortOptions } from "#/routes/(keysets)/-components/keyset-sort";
+import * as sortCopy from "#/routes/(keysets)/-components/keyset-sort-copy";
 import { SortModal, type SortOption, type SortSelection } from "#/shared/components/sort-modal";
 import { MdSymbol } from "#/shared/components/symbol";
 
@@ -17,11 +23,11 @@ const options: ReadonlyArray<SortOption<SearchSortBy>> = [
 
 interface SearchSortProps extends SortSelection<SearchSortBy> {
   onChange: (selection: SortSelection<SearchSortBy>) => void;
-  grouped: boolean;
-  onGroupedChange: (grouped: boolean) => void;
+  groupBy: KeysetGrouping;
+  onGroupByChange: (groupBy: KeysetGrouping) => void;
 }
 
-export function SearchSort({ onChange, grouped, onGroupedChange, ...selection }: SearchSortProps) {
+export function SearchSort({ onChange, groupBy, onGroupByChange, ...selection }: SearchSortProps) {
   return (
     <SortModal
       {...selection}
@@ -29,13 +35,17 @@ export function SearchSort({ onChange, grouped, onGroupedChange, ...selection }:
       sortByLabel={copy.sort.sortBy}
       orderLabel={copy.sort.order}
       options={options}
-      modified={selection.sortBy !== "relevance" || selection.sortDir !== "asc"}
+      modified={
+        selection.sortBy !== "relevance" ||
+        selection.sortDir !== "asc" ||
+        groupBy !== defaultKeysetGrouping(selection.sortBy)
+      }
       onChange={onChange}
       grouping={{
-        label: copy.sort.grouped,
-        checked: selection.sortBy !== "relevance" && grouped,
-        disabled: selection.sortBy === "relevance",
-        onChange: onGroupedChange,
+        label: sortCopy.grouping.label,
+        value: groupBy,
+        options: keysetGroupingOptions,
+        onChange: onGroupByChange,
       }}
     />
   );

@@ -10,10 +10,9 @@ import { KeysetGrid } from "./keyset-grid";
 
 import "#/routes/(keysets)/search/-results.css";
 
-const keysets = [
-  { ...katLich, thumbnail: katLichThumbnail },
-  { ...wsMizu, thumbnail: wsMizuThumbnail },
-];
+const lichResult = { ...katLich, thumbnail: katLichThumbnail };
+const mizuResult = { ...wsMizu, thumbnail: wsMizuThumbnail };
+const keysets = [lichResult, mizuResult];
 
 const meta = preview.meta({
   title: "Features/Keyset/Grid",
@@ -30,7 +29,7 @@ export const Ungrouped = meta.story({
 });
 
 export const GroupedByProfile = meta.story({
-  args: { groupBy: "name" },
+  args: { groupBy: "profile" },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { name: "KAT", level: 2 })).toBeVisible();
     await expect(canvas.getByRole("heading", { name: "WS", level: 2 })).toBeVisible();
@@ -43,6 +42,30 @@ export const GroupedByMonth = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { name: "January 2020", level: 2 })).toBeVisible();
     await expect(canvas.getByRole("heading", { name: "July 2024", level: 2 })).toBeVisible();
+  },
+});
+
+export const InterleavedGroups = meta.story({
+  args: {
+    groupBy: "gb_launch",
+    keysets: [
+      { ...lichResult, colorway: "Alpha", gb_launch: "2024-07-01" },
+      { ...mizuResult, colorway: "Beta", gb_launch: "2020-01-01" },
+      { ...lichResult, id: "gamma", colorway: "Gamma", gb_launch: "2024-07-18" },
+      { ...mizuResult, id: "delta", colorway: "Delta", gb_launch: null },
+    ],
+  },
+  play: async ({ canvas }) => {
+    const headings = canvas.getAllByRole("heading");
+    await expect(headings.map((heading) => heading.textContent)).toEqual([
+      "July 2024",
+      "KAT Alpha",
+      "KAT Gamma",
+      "January 2020",
+      "WS Beta",
+      "No date",
+      "WS Delta",
+    ]);
   },
 });
 

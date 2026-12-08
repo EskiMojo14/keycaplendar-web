@@ -1,9 +1,35 @@
 import { parseDate } from "@internationalized/date";
+import * as v from "valibot";
 
+import type { AutocompleteFieldOption } from "#/shared/components/text-field/autocomplete-field";
 import type { Keyset } from "#/shared/lib/keysets";
 
 import type { KeysetSortBy } from "./keyset-sort";
 import * as copy from "./keyset-sort-copy";
+
+export const keysetGroupingSchema = v.picklist(["none", "profile", "gb_launch", "ic_date"]);
+export type KeysetGrouping = v.InferOutput<typeof keysetGroupingSchema>;
+export type KeysetGroupBy = Exclude<KeysetGrouping, "none">;
+
+export const keysetGroupingOptions: ReadonlyArray<AutocompleteFieldOption<KeysetGrouping>> = [
+  { value: "none", label: copy.grouping.none },
+  { value: "profile", label: copy.grouping.profile },
+  { value: "gb_launch", label: copy.grouping.groupBuy },
+  { value: "ic_date", label: copy.grouping.interestCheck },
+];
+
+export function migrateKeysetGrouping(search: Record<string, unknown>) {
+  const { grouped, ...rest } = search;
+  return {
+    ...rest,
+    groupBy: search.groupBy === undefined && grouped === false ? "none" : search.groupBy,
+  };
+}
+
+export function defaultKeysetGrouping(sortBy: KeysetSortBy | "relevance"): KeysetGrouping {
+  if (sortBy === "relevance") return "none";
+  return sortBy === "name" ? "profile" : sortBy;
+}
 
 const monthFormatter = new Intl.DateTimeFormat("en-GB", {
   month: "long",
@@ -11,15 +37,15 @@ const monthFormatter = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC",
 });
 
-export function keysetGroup(keyset: Keyset, sortBy: KeysetSortBy) {
-  if (sortBy === "name") return keyset.profile;
-  const date = keyset[sortBy];
+export function keysetGroup(keyset: Keyset, groupBy: KeysetGroupBy) {
+  if (groupBy === "profile") return keyset.profile;
+  const date = keyset[groupBy];
   if (!date) return copy.sort.noDate;
   const parsed = parseDate(date);
-  if (sortBy === "gb_launch" && keyset.gb_launch_precision === "year") {
+  if (groupBy === "gb_launch" && keyset.gb_launch_precision === "year") {
     return String(parsed.year);
   }
-  if (sortBy === "gb_launch" && keyset.gb_launch_precision === "quarter") {
+  if (groupBy === "gb_launch" && keyset.gb_launch_precision === "quarter") {
     return copy.sort.quarter(Math.ceil(parsed.month / 3), parsed.year);
   }
   return monthFormatter.format(parsed.toDate("UTC"));

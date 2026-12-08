@@ -190,6 +190,9 @@ adding a URL segment. My Sets remains under the group's `_signed-in` layout.
 Search and My Sets share `KeysetGrid` for grouping, card rendering and
 transitions; each page owns its data and result feedback. The shared feature
 components live in `-components`, which is excluded from route generation.
+Cards have 8px gaps, group titles sit 8px above their cards, and subsequent
+groups have 16px separation. Grouping can follow sorting or be overridden;
+see [Sorting controls](sorting.md#independent-grouping).
 
 ```tsx
 import { KeysetCard } from "#/routes/(keysets)/-components/keyset-card";

@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import bem from "react-bem-helper";
 
 import { Badge, BadgedBox } from "#/shared/components/badge";
@@ -6,9 +6,11 @@ import { Button } from "#/shared/components/buttons/button";
 import { ButtonGroup } from "#/shared/components/buttons/button-group";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { MenuSheet } from "#/shared/components/menu";
-import { Switch } from "#/shared/components/switch";
 import { MdSymbol } from "#/shared/components/symbol";
-import { AutocompleteField } from "#/shared/components/text-field/autocomplete-field";
+import {
+  AutocompleteField,
+  type AutocompleteFieldOption,
+} from "#/shared/components/text-field/autocomplete-field";
 import { sortDirSchema, type SortDir } from "#/shared/lib/sort";
 
 import * as copy from "./copy";
@@ -33,22 +35,27 @@ export interface SortSelection<Value extends string> {
   sortDir: SortDir;
 }
 
-export interface SortModalProps<Value extends string> extends SortSelection<Value> {
+export interface SortGrouping<Value extends string> {
+  label: string;
+  value: Value;
+  options: ReadonlyArray<AutocompleteFieldOption<Value>>;
+  onChange: (value: Value) => void;
+}
+
+export interface SortModalProps<
+  Value extends string,
+  GroupValue extends string = string,
+> extends SortSelection<Value> {
   label: string;
   sortByLabel: string;
   orderLabel: string;
   options: ReadonlyArray<SortOption<Value>>;
   onChange: (selection: SortSelection<Value>) => void;
   modified?: boolean;
-  grouping?: {
-    label: string;
-    checked: boolean;
-    disabled?: boolean;
-    onChange: (checked: boolean) => void;
-  };
+  grouping?: SortGrouping<GroupValue>;
 }
 
-export function SortModal<Value extends string>({
+export function SortModal<Value extends string, GroupValue extends string = string>({
   label,
   sortByLabel,
   orderLabel,
@@ -58,9 +65,7 @@ export function SortModal<Value extends string>({
   onChange,
   modified = false,
   grouping,
-}: SortModalProps<Value>) {
-  const groupingId = useId();
-  const groupingLabelId = useId();
+}: SortModalProps<Value, GroupValue>) {
   const selectedOption = options.find((option) => option.value === sortBy);
   if (!selectedOption) throw new Error(`Unknown sort option: ${sortBy}`);
 
@@ -131,17 +136,14 @@ export function SortModal<Value extends string>({
       )}
       {grouping && (
         <div {...sortBem({ element: "grouping" })}>
-          <label htmlFor={groupingId} id={groupingLabelId}>
-            {grouping.label}
-          </label>
-          <Switch
-            id={groupingId}
-            aria-labelledby={groupingLabelId}
-            checked={grouping.checked}
-            disabled={grouping.disabled}
-            onCheckedChange={grouping.onChange}
-            selectedIcon={<MdSymbol>group_work</MdSymbol>}
-            unselectedIcon={<MdSymbol>group_work</MdSymbol>}
+          <AutocompleteField
+            label={grouping.label}
+            value={grouping.value}
+            options={grouping.options}
+            leadingIcon={<MdSymbol>group_work</MdSymbol>}
+            onValueChange={(value) => {
+              if (value && value !== grouping.value) grouping.onChange(value);
+            }}
           />
         </div>
       )}

@@ -1,28 +1,33 @@
 import { useState } from "react";
 import { expect, fn } from "storybook/test";
 
+import {
+  defaultKeysetGrouping,
+  type KeysetGrouping,
+} from "#/routes/(keysets)/-components/keyset-group";
 import type { SortSelection } from "#/shared/components/sort-modal";
 import preview from "#storybook/preview";
 
 import { SearchSort } from "./-sort";
 import type { SearchSortBy } from "./-sort-constants";
 
-function SearchSortStory({
-  onChange,
-}: {
+interface SearchSortStoryProps {
   onChange: (selection: SortSelection<SearchSortBy>) => void;
-}) {
+}
+
+function SearchSortStory({ onChange }: SearchSortStoryProps) {
   const [selection, setSelection] = useState<SortSelection<SearchSortBy>>({
     sortBy: "relevance",
     sortDir: "asc",
   });
-  const [grouped, setGrouped] = useState(true);
+  const [groupBy, setGroupBy] = useState<KeysetGrouping>("none");
   return (
     <SearchSort
       {...selection}
-      grouped={grouped}
-      onGroupedChange={setGrouped}
+      groupBy={groupBy}
+      onGroupByChange={setGroupBy}
       onChange={(next) => {
+        if (next.sortBy !== selection.sortBy) setGroupBy(defaultKeysetGrouping(next.sortBy));
         setSelection(next);
         onChange(next);
       }}
@@ -43,20 +48,30 @@ export const Default = meta.story({
     await userEvent.click(trigger);
     const field = canvas.getByRole("combobox", { name: "Sort by" });
     await expect(field).toHaveValue("Best match");
-    const grouping = canvas.getByRole("switch", { name: "Grouped" });
-    await expect(grouping).toBeDisabled();
+    const grouping = canvas.getByRole("combobox", { name: "Group by" });
+    await expect(grouping).toHaveValue("None");
+    await userEvent.click(grouping);
+    await expect(canvas.queryByRole("option", { name: "Default" })).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("option", { name: "Group-buy month" }));
+    await expect(grouping).toHaveValue("Group-buy month");
+    await expect(trigger).toHaveAccessibleDescription("Sort settings changed");
     await expect(canvas.queryByRole("group", { name: "Sort order" })).not.toBeInTheDocument();
     await userEvent.click(field);
     await userEvent.click(canvas.getByRole("option", { name: "Group-buy launch" }));
     await expect(trigger).toHaveAccessibleDescription("Sort settings changed");
-    await expect(grouping).toBeChecked();
-    await userEvent.click(canvas.getByText("Grouped", { exact: true }));
-    await expect(grouping).not.toBeChecked();
+    await expect(grouping).toHaveValue("Group-buy month");
+    await userEvent.click(grouping);
+    await userEvent.click(canvas.getByRole("option", { name: "None" }));
+    await expect(grouping).toHaveValue("None");
     await expect(canvas.getByRole("button", { name: "Newest" })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
     await userEvent.click(canvas.getByRole("button", { name: "Oldest" }));
+    await expect(grouping).toHaveValue("None");
     await expect(args.onChange).toHaveBeenLastCalledWith({ sortBy: "gb_launch", sortDir: "asc" });
+    await userEvent.click(field);
+    await userEvent.click(canvas.getByRole("option", { name: "Name" }));
+    await expect(grouping).toHaveValue("Profile");
   },
 });

@@ -3,6 +3,12 @@ import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import { useOptimistic, useTransition } from "react";
 import * as v from "valibot";
 
+import {
+  defaultKeysetGrouping,
+  keysetGroupingOptions,
+  keysetGroupingSchema,
+  migrateKeysetGrouping,
+} from "#/routes/(keysets)/-components/keyset-group";
 import { keysetSortBySchema, keysetSortOptions } from "#/routes/(keysets)/-components/keyset-sort";
 import * as sortCopy from "#/routes/(keysets)/-components/keyset-sort-copy";
 import { SortModal } from "#/shared/components/sort-modal";
@@ -27,14 +33,14 @@ const parseMySetsParams = parseParams(paramsSchema);
 const panelId = "my-sets-tab-content";
 const searchSchema = v.looseObject({
   ...sortParamsEntries(v.optional(v.fallback(keysetSortBySchema, "name"), "name")),
-  grouped: v.optional(v.fallback(v.boolean(), true), true),
+  groupBy: v.fallback(v.optional(keysetGroupingSchema), undefined),
 });
 
 export const Route = createFileRoute("/(keysets)/_signed-in/my-sets/$tab")({
   params: {
     parse: (params) => parseMySetsParams(params),
   },
-  validateSearch: searchSchema,
+  validateSearch: v.pipe(v.looseObject({}), v.transform(migrateKeysetGrouping), searchSchema),
   search: { middlewares: [stripSearchParams(v.getDefaults(searchSchema))] },
   loaderDeps: ({ search }) => ({ sortBy: search.sortBy, sortDir: search.sortDir }),
   loader: async ({ context: { queryClient, supabase, account }, params: { tab }, deps }) => {
@@ -99,10 +105,10 @@ function MySetsTabs() {
 
 // oxlint-disable-next-line react/only-export-components
 function MySetsSort() {
-  const { sortBy, sortDir, grouped } = Route.useSearch();
+  const { sortBy, sortDir, groupBy = defaultKeysetGrouping(sortBy) } = Route.useSearch();
   const navigate = Route.useNavigate();
   const [, startTransition] = useTransition();
-  const [selection, setSelection] = useOptimistic({ sortBy, sortDir });
+  const [selection, setSelection] = useOptimistic({ sortBy, sortDir, groupBy });
   return (
     <SortModal
       {...selection}
@@ -110,13 +116,18 @@ function MySetsSort() {
       sortByLabel={sortCopy.sort.sortBy}
       orderLabel={sortCopy.sort.order}
       options={keysetSortOptions}
-      modified={selection.sortBy !== "name" || selection.sortDir !== "asc" || !grouped}
+      modified={
+        selection.sortBy !== "name" ||
+        selection.sortDir !== "asc" ||
+        selection.groupBy !== "profile"
+      }
       grouping={{
-        label: sortCopy.sort.grouped,
-        checked: grouped,
+        label: sortCopy.grouping.label,
+        value: selection.groupBy,
+        options: keysetGroupingOptions,
         onChange: (next) => {
           void navigate({
-            search: (previous) => ({ ...previous, grouped: next }),
+            search: (previous) => ({ ...previous, groupBy: next }),
             replace: true,
             resetScroll: false,
             viewTransition: false,
@@ -125,10 +136,17 @@ function MySetsSort() {
       }}
       onChange={(next) =>
         startTransition(async () => {
-          setSelection(next);
+          setSelection({
+            ...next,
+            groupBy: sortBy === next.sortBy ? groupBy : defaultKeysetGrouping(next.sortBy),
+          });
           try {
             await navigate({
-              search: (previous) => ({ ...previous, ...next }),
+              search: (previous) => ({
+                ...previous,
+                ...next,
+                groupBy: previous.sortBy === next.sortBy ? previous.groupBy : undefined,
+              }),
               replace: true,
               resetScroll: false,
               viewTransition: false,
@@ -145,7 +163,7 @@ function MySetsSort() {
 // oxlint-disable-next-line react/only-export-components
 function RouteComponent() {
   const { tab } = Route.useParams();
-  const { sortBy, sortDir, grouped } = Route.useSearch();
+  const { sortBy, sortDir, groupBy = defaultKeysetGrouping(sortBy) } = Route.useSearch();
   const { account, supabase } = Route.useRouteContext();
   return (
     <TabPanels id={panelId} className="my-sets-panels">
@@ -154,7 +172,7 @@ function RouteComponent() {
         accountId={account.id}
         supabase={supabase}
         sort={{ sortBy, sortDir }}
-        grouped={grouped}
+        groupBy={groupBy}
       />
     </TabPanels>
   );

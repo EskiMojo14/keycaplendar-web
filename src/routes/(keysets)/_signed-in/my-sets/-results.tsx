@@ -8,6 +8,7 @@ import { CatchBoundary, type ErrorComponentProps } from "@tanstack/react-router"
 import { Suspense } from "react";
 
 import { KeysetGrid } from "#/routes/(keysets)/-components/keyset-grid";
+import type { KeysetGrouping } from "#/routes/(keysets)/-components/keyset-group";
 import type { KeysetSortBy } from "#/routes/(keysets)/-components/keyset-sort";
 import * as sortCopy from "#/routes/(keysets)/-components/keyset-sort-copy";
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
@@ -29,7 +30,7 @@ interface MySetsResultsProps {
   accountId: string;
   supabase: ReturnType<typeof createClient>;
   sort: SortSelection<KeysetSortBy>;
-  grouped: boolean;
+  groupBy: KeysetGrouping;
 }
 
 export function MySetsResults(props: MySetsResultsProps) {
@@ -79,7 +80,7 @@ function ResultsError({ reset }: ErrorComponentProps) {
   );
 }
 
-function ResultsData({ tab, accountId, supabase, sort, grouped }: MySetsResultsProps) {
+function ResultsData({ tab, accountId, supabase, sort, groupBy }: MySetsResultsProps) {
   const results = useSuspenseQuery(savedSetsOptions(supabase, accountId, tab, sort));
   useFetchErrorSnackbar(
     results.isRefetchError,
@@ -121,7 +122,7 @@ function ResultsData({ tab, accountId, supabase, sort, grouped }: MySetsResultsP
         <KeysetGrid
           key={JSON.stringify([accountId, tab])}
           keysets={results.data}
-          groupBy={grouped ? sort.sortBy : undefined}
+          groupBy={groupBy === "none" ? undefined : groupBy}
           suspendPalette={false}
         />
       </section>
