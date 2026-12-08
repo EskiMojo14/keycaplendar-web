@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { expect, fn } from "storybook/test";
 
+import { Button } from "#/shared/components/buttons/button";
 import { Fab } from "#/shared/components/buttons/fab";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { MdSymbol } from "#/shared/components/symbol";
@@ -48,6 +49,40 @@ export const Floating = meta.story({
 });
 
 export const FloatingVibrant = meta.story({ args: { color: "vibrant" } });
+export const RoundButtons = meta.story({
+  args: { variant: "floating", color: "vibrant" },
+  render: (args) => (
+    <Toolbar {...args}>
+      <IconButton
+        aria-label="Draw"
+        color="tonal"
+        shape="square"
+        selected={false}
+        icon={<MdSymbol>brush</MdSymbol>}
+      />
+      <IconButton
+        aria-label="Record"
+        color="tonal"
+        shape="round"
+        width="wide"
+        selected
+        icon={<MdSymbol>mic</MdSymbol>}
+      />
+      <Button color="tonal" selected={false}>
+        Unselected
+      </Button>
+      <Button color="tonal" selected>
+        Selected
+      </Button>
+    </Toolbar>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.tab();
+    await expect(canvas.getByRole("button", { name: "Draw" })).toHaveFocus();
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(canvas.getByRole("button", { name: "Record" })).toHaveFocus();
+  },
+});
 export const Vertical = meta.story({ args: { orientation: "vertical" } });
 export const VerticalVibrant = meta.story({ args: { orientation: "vertical", color: "vibrant" } });
 export const Docked = meta.story({
