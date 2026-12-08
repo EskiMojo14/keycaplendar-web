@@ -11,16 +11,8 @@
   color: var(--md-sys-color-on-surface);
 
   &__content {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 2rem;
     margin-inline: var(--main-margin);
     padding-block: var(--main-margin);
-
-    @media (--phone) {
-      flex-direction: column;
-    }
 
     @media (--tablet-large) {
       inline-size: 100%;
@@ -37,6 +29,32 @@
       inline-size: 100%;
       max-inline-size: 1024px;
       margin-inline: auto;
+    }
+  }
+
+  &__hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 2rem;
+
+    @media (--phone) {
+      flex-direction: column;
+    }
+  }
+
+  &__actions {
+    margin-block-start: 2rem;
+    margin-inline: -4px;
+    padding: 4px;
+    overflow-x: auto;
+
+    > .button-group {
+      inline-size: max-content;
+
+      > .button {
+        flex: 0 0 auto;
+      }
     }
   }
 

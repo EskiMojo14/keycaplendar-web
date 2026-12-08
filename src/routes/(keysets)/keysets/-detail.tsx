@@ -1,5 +1,6 @@
 import { materialShape, polygonToPath, toSvgPathData } from "@kyralabs/m3e-shapes";
 import { useId, useState } from "react";
+import type { ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { formatKeysetPeriod } from "#/routes/(keysets)/-components/keyset-card/period";
@@ -26,9 +27,10 @@ interface KeysetDetailProps {
     | "gb_launch_precision"
     | "gb_end"
   >;
+  actions?: ReactNode;
 }
 
-export function KeysetDetail({ keyset }: KeysetDetailProps) {
+export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
   const clipId = useId();
   const [failedThumbnail, setFailedThumbnail] = useState<string | null>(null);
   const palette = keyset.seed_color?.slice(1);
@@ -58,54 +60,57 @@ export function KeysetDetail({ keyset }: KeysetDetailProps) {
         </clipPath>
       </svg>
       <div {...bem("content")}>
-        <div {...bem("heading")}>
-          {designers && (
-            <p
-              {...bem("designer")}
-              style={{ "--keyset-detail-transition": `${transitionName}-designer` }}
-            >
-              {designers}
-            </p>
-          )}
-          <h1 {...bem("name")} style={{ "--keyset-detail-transition": `${transitionName}-name` }}>
-            {name}
-          </h1>
-          {period && (
-            <p
-              {...bem("period")}
-              style={{ "--keyset-detail-transition": `${transitionName}-period` }}
-            >
-              {period}
-            </p>
-          )}
+        <div {...bem("hero")}>
+          <div {...bem("heading")}>
+            {designers && (
+              <p
+                {...bem("designer")}
+                style={{ "--keyset-detail-transition": `${transitionName}-designer` }}
+              >
+                {designers}
+              </p>
+            )}
+            <h1 {...bem("name")} style={{ "--keyset-detail-transition": `${transitionName}-name` }}>
+              {name}
+            </h1>
+            {period && (
+              <p
+                {...bem("period")}
+                style={{ "--keyset-detail-transition": `${transitionName}-period` }}
+              >
+                {period}
+              </p>
+            )}
+          </div>
+          <div
+            {...bem("media")}
+            style={{
+              clipPath: `url(#${clipId})`,
+              "--keyset-detail-transition": `${transitionName}-media`,
+            }}
+          >
+            {imageUnavailable ? (
+              <MdSymbol {...bem("image-symbol")} aria-label={copy.unavailableThumbnail(name)}>
+                broken_image
+              </MdSymbol>
+            ) : (
+              <img
+                {...bem("thumbnail")}
+                src={keyset.thumbnail}
+                alt={copy.thumbnailAlt(name)}
+                fetchPriority="high"
+                decoding="async"
+                ref={(image) => {
+                  if (image?.complete && image.naturalWidth === 0) {
+                    setFailedThumbnail(keyset.thumbnail);
+                  }
+                }}
+                onError={() => setFailedThumbnail(keyset.thumbnail)}
+              />
+            )}
+          </div>
         </div>
-        <div
-          {...bem("media")}
-          style={{
-            clipPath: `url(#${clipId})`,
-            "--keyset-detail-transition": `${transitionName}-media`,
-          }}
-        >
-          {imageUnavailable ? (
-            <MdSymbol {...bem("image-symbol")} aria-label={copy.unavailableThumbnail(name)}>
-              broken_image
-            </MdSymbol>
-          ) : (
-            <img
-              {...bem("thumbnail")}
-              src={keyset.thumbnail}
-              alt={copy.thumbnailAlt(name)}
-              fetchPriority="high"
-              decoding="async"
-              ref={(image) => {
-                if (image?.complete && image.naturalWidth === 0) {
-                  setFailedThumbnail(keyset.thumbnail);
-                }
-              }}
-              onError={() => setFailedThumbnail(keyset.thumbnail)}
-            />
-          )}
-        </div>
+        {actions && <div {...bem("actions")}>{actions}</div>}
       </div>
     </div>
   );

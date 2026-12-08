@@ -6,6 +6,7 @@ import { MdSymbol } from "#/shared/components/symbol";
 import { pageMetadata } from "#/shared/lib/metadata";
 
 import { KeysetDetail } from "./-detail";
+import { DetailActions } from "./-detail-actions";
 import * as copy from "./-detail-copy";
 import { keysetDetailOptions } from "./-detail-query";
 
@@ -73,5 +74,9 @@ function DetailBack() {
 // oxlint-disable-next-line react/only-export-components
 function RouteComponent() {
   const keyset = useKeyset();
-  return <KeysetDetail keyset={keyset} />;
+  const { supabase, account } = Route.useRouteContext();
+  const actions = account ? (
+    <DetailActions keysetId={keyset.id} accountId={account.id} supabase={supabase} />
+  ) : undefined;
+  return <KeysetDetail keyset={keyset} actions={actions} />;
 }

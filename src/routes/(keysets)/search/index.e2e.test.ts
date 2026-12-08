@@ -55,6 +55,68 @@ catalogueTest("a directly opened keyset goes back to Explore", async ({ page }) 
   await expect(page).toHaveURL("/");
 });
 
+catalogueTest("signed-out detail does not offer saved-set actions", async ({ page }) => {
+  await page.goto(`/keysets/${wsMizu.id}`);
+  await expect(page.getByRole("heading", { name: "WS Mizu", level: 1 })).toBeVisible();
+  await expect(page.getByRole("group", { name: "Save this keyset" })).toHaveCount(0);
+});
+
+authenticatedTest("detail saved sets persist independently and update search", async ({ page }) => {
+  await page.goto("/search?query=Mizu");
+  const searchFavourite = page.getByRole("button", { name: "Favourite WS Mizu" });
+  await expect(searchFavourite).toHaveAttribute("aria-pressed", "false");
+  await page.getByRole("link", { name: "WS Mizu" }).click();
+  const favourite = page.getByRole("button", { name: "Favourite", exact: true });
+  const bought = page.getByRole("button", { name: "Bought", exact: true });
+  const hidden = page.getByRole("button", { name: "Hidden", exact: true });
+  await expect(favourite).toHaveAttribute("aria-pressed", "false");
+  await favourite.focus();
+  await page.keyboard.press("Space");
+  await expect(favourite).toHaveAttribute("aria-disabled", "false");
+  await expect(favourite).toHaveAttribute("aria-pressed", "true");
+  await bought.click();
+  await expect(bought).toHaveAttribute("aria-disabled", "false");
+  await expect(bought).toHaveAttribute("aria-pressed", "true");
+  await expect(hidden).toHaveAttribute("aria-pressed", "false");
+  await page.goBack();
+  await expect(searchFavourite).toHaveAttribute("aria-pressed", "true");
+  await searchFavourite.click();
+  await expect(searchFavourite).toHaveAttribute("aria-disabled", "false");
+  await expect(searchFavourite).toHaveAttribute("aria-pressed", "false");
+  await page.getByRole("link", { name: "WS Mizu" }).click();
+  await expect(favourite).toHaveAttribute("aria-pressed", "false");
+  await expect(bought).toHaveAttribute("aria-pressed", "true");
+  await favourite.click();
+  await expect(favourite).toHaveAttribute("aria-disabled", "false");
+  await page.reload();
+  await expect(favourite).toHaveAttribute("aria-pressed", "true");
+  await expect(bought).toHaveAttribute("aria-pressed", "true");
+  await expect(hidden).toHaveAttribute("aria-pressed", "false");
+});
+
+authenticatedTest(
+  "failed detail toggle restores its selection",
+  async ({ page, network, testStack }) => {
+    const response = Promise.withResolvers<void>();
+    testStack.defer(() => response.resolve());
+    network.use(
+      mockServerFn(serverFns["src/shared/lib/user-keysets.ts"].addUserKeyset, async () => {
+        await response.promise;
+        throw new Error("Save unavailable");
+      }),
+    );
+    await page.goto(`/keysets/${wsMizu.id}`);
+    const hidden = page.getByRole("button", { name: "Hidden", exact: true });
+    await expect(hidden).toHaveAttribute("aria-pressed", "false");
+    await hidden.click();
+    await expect(hidden).toHaveAttribute("aria-pressed", "true");
+    await expect(hidden).toHaveAttribute("aria-disabled", "true");
+    response.resolve();
+    await expect(hidden).toHaveAttribute("aria-pressed", "false");
+    await expect(page.getByText("Could not update this keyset. Please try again.")).toBeVisible();
+  },
+);
+
 catalogueTest(
   "keyset detail loads its name and stored palette",
   async ({ page, supabaseAdmin: admin, testStack }) => {

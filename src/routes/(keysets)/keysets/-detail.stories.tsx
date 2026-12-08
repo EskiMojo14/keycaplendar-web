@@ -1,11 +1,14 @@
+import { useState } from "react";
 import { expect } from "storybook/test";
 
+import type { UserKeysetCategory } from "#/shared/lib/user-keysets";
 import preview from "#storybook/preview";
 import katLichThumbnail from "#test/common/fixtures/kat-lich.png?url";
 import { katLich, wsMizu } from "#test/common/fixtures/keysets";
 import wsMizuThumbnail from "#test/common/fixtures/ws-mizu.jpg?url";
 
 import { KeysetDetail } from "./-detail";
+import { SavedSetButtons } from "./-detail-actions";
 
 import "./-detail.css";
 
@@ -13,6 +16,7 @@ const meta = preview.meta({
   title: "Features/Keysets/Detail",
   component: KeysetDetail,
   args: { keyset: { ...katLich, thumbnail: katLichThumbnail } },
+  parameters: { layout: "fullscreen" },
 });
 
 export const WithSeedColour = meta.story({
@@ -25,6 +29,39 @@ export const WithSeedColour = meta.story({
 });
 
 export const Phone = meta.story({
+  globals: { viewport: { value: "mobile2", isRotated: false } },
+});
+
+function InteractiveSavedSets() {
+  const [selected, setSelected] = useState<Array<UserKeysetCategory>>(["bought"]);
+  return (
+    <SavedSetButtons
+      selected={selected}
+      onToggle={({ category, selected: wasSelected }) =>
+        setSelected((previous) =>
+          wasSelected ? previous.filter((item) => item !== category) : [...previous, category],
+        )
+      }
+    />
+  );
+}
+
+export const SavedSets = meta.story({
+  args: { actions: <InteractiveSavedSets /> },
+  play: async ({ canvas, userEvent }) => {
+    const favourite = canvas.getByRole("button", { name: "Favourite" });
+    const bought = canvas.getByRole("button", { name: "Bought" });
+    const hidden = canvas.getByRole("button", { name: "Hidden" });
+    await expect(bought).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(favourite);
+    await expect(favourite).toHaveAttribute("aria-pressed", "true");
+    await expect(bought).toHaveAttribute("aria-pressed", "true");
+    await expect(hidden).toHaveAttribute("aria-pressed", "false");
+  },
+});
+
+export const SavedSetsOnPhone = meta.story({
+  args: { actions: <InteractiveSavedSets /> },
   globals: { viewport: { value: "mobile2", isRotated: false } },
 });
 
