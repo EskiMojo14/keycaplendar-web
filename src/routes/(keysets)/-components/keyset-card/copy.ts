@@ -5,6 +5,10 @@ export function groupBuyPeriod(start: string | null, end: string | null) {
   return null;
 }
 
+export function interestCheckPosted(date: string) {
+  return `IC posted ${date}`;
+}
+
 export function weekCommencing(date: string) {
   return `week commencing ${date}`;
 }

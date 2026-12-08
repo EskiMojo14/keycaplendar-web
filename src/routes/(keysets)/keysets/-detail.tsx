@@ -3,7 +3,7 @@ import { useId, useState } from "react";
 import type { ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
-import { formatKeysetPeriod } from "#/routes/(keysets)/-components/keyset-card/period";
+import { formatKeysetSupportingDate } from "#/routes/(keysets)/-components/keyset-card/period";
 import { formatKeysetDesigners } from "#/routes/(keysets)/-keyset-designers";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
 import { MdSymbol } from "#/shared/components/symbol";
@@ -23,6 +23,7 @@ interface KeysetDetailProps {
     | "seed_color"
     | "designers"
     | "thumbnail"
+    | "ic_date"
     | "gb_launch"
     | "gb_launch_precision"
     | "gb_end"
@@ -38,7 +39,8 @@ export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
   const transitionName = keysetTransitionName(keyset.id);
   const name = `${keyset.profile} ${keyset.colorway}`;
   const imageUnavailable = !keyset.thumbnail || failedThumbnail === keyset.thumbnail;
-  const period = formatKeysetPeriod({
+  const period = formatKeysetSupportingDate({
+    icDate: keyset.ic_date,
     start: keyset.gb_launch,
     startPrecision: keyset.gb_launch_precision,
     end: keyset.gb_end,

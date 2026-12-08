@@ -31,6 +31,17 @@ export interface KeysetPeriodInput {
   end: string | null;
 }
 
+export interface KeysetSupportingDateInput extends KeysetPeriodInput {
+  icDate: string;
+}
+
+export function formatKeysetSupportingDate({ icDate, ...period }: KeysetSupportingDateInput) {
+  const groupBuyPeriod = formatKeysetPeriod(period);
+  if (groupBuyPeriod) return groupBuyPeriod;
+  const date = parseDate(icDate);
+  return copy.interestCheckPosted(fullDateFormatter.format(date.toDate("UTC")));
+}
+
 export function formatKeysetPeriod({ start, startPrecision, end }: KeysetPeriodInput) {
   const startDate = start ? parseDate(start) : null;
   const endDate = end ? parseDate(end) : null;

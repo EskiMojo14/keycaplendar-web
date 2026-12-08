@@ -13,7 +13,7 @@ import { MdSymbol } from "#/shared/components/symbol";
 import type { Keyset } from "#/shared/lib/keysets";
 
 import * as copy from "./copy";
-import { formatKeysetPeriod } from "./period";
+import { formatKeysetSupportingDate } from "./period";
 
 const bem = BEMHelper("keyset-card");
 
@@ -23,6 +23,7 @@ export type KeysetCardData = Pick<
   | "profile"
   | "colorway"
   | "thumbnail"
+  | "ic_date"
   | "gb_launch"
   | "gb_launch_precision"
   | "gb_end"
@@ -51,7 +52,8 @@ export function KeysetCard({
   const palette = keyset.seed_color?.slice(1);
   const designers = formatKeysetDesigners(keyset.designers);
   const transitionName = keysetTransitionName(keyset.id);
-  const period = formatKeysetPeriod({
+  const period = formatKeysetSupportingDate({
+    icDate: keyset.ic_date,
     start: keyset.gb_launch,
     startPrecision: keyset.gb_launch_precision,
     end: keyset.gb_end,

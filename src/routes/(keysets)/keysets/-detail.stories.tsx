@@ -80,12 +80,12 @@ export const ImpreciseLaunchPeriod = meta.story({
   },
 });
 
-export const WithoutPeriod = meta.story({
+export const InterestCheckDate = meta.story({
   args: {
     keyset: { ...katLich, thumbnail: katLichThumbnail, gb_launch: null, gb_end: null },
   },
   play: async ({ canvas }) => {
-    await expect(canvas.queryByText("7 Jan until 31 Jan 2020")).not.toBeInTheDocument();
+    await expect(canvas.getByText("IC posted 31 Oct 2019")).toBeVisible();
   },
 });
 
