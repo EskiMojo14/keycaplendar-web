@@ -35,6 +35,7 @@ const meta = preview.meta({
     headingLevel: { control: "select", options: [2, 3, 4, 5, 6] },
     actions: { control: false },
     dragged: { table: { disable: true } },
+    transitionOccurrence: { table: { disable: true } },
   },
   render: ({ fixture, keysetOverrides, keyset: _keyset, ...args }: KeysetCardStoryArgs) => (
     <div style={{ inlineSize: "min(360px, calc(100vw - 32px))", maxInlineSize: "100%" }}>
@@ -83,7 +84,10 @@ export const DesignerAndPeriod = meta.story({
 });
 
 export const WithoutTransitions = meta.story({
-  args: { transitionEnabled: false },
+  args: {
+    transitionEnabled: false,
+    transitionOccurrence: JSON.stringify(["Collaborator", katLich.id]),
+  },
 });
 
 export const WithoutSeedColour = meta.story({

@@ -78,8 +78,9 @@ use **No date**. Search groups only its returned top matches; grouping does not
 change the query, limit or selected matches.
 
 Designer grouping repeats a collaborative keyset in each of its designers'
-groups. The first displayed occurrence alone owns its card and detail-transition
-names; later occurrences have no named transition. Summary counts still count
+groups. The first displayed occurrence alone owns its whole-card sort and tab
+transition name. Detail navigation instead uses the activated occurrence, including
+keyboard activation, and Back returns to that copy. Summary counts still count
 distinct keysets, not repeated cards. Every keyset must have at least one designer;
 see [Designer membership](data-authorization.md#designer-membership).
 

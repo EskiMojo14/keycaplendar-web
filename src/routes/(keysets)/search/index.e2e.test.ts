@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { http, HttpResponse } from "msw";
 
+import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
 import {
@@ -621,6 +622,10 @@ catalogueTest(
     const collaborator = `Collaborator ${suffix}`;
     const alphaId = `designer-alpha-${suffix}`;
     const betaId = `designer-beta-${suffix}`;
+    const thumbnail = "https://keyset-transition.test/thumbnail.png";
+    await page.route(thumbnail, (route) =>
+      route.fulfill({ path: "test/common/fixtures/kat-lich.png", contentType: "image/png" }),
+    );
     testStack.defer(async () => {
       await admin.from("profiles").delete().eq("name", profile).throwOnError();
       await admin
@@ -643,7 +648,7 @@ catalogueTest(
         profile,
         colorway: "Alpha",
         ic_date: "2026-01-01",
-        thumbnail: "",
+        thumbnail,
         details: "",
         designers: [designer, collaborator],
       },
@@ -652,43 +657,82 @@ catalogueTest(
         profile,
         colorway: "Beta",
         ic_date: "2026-01-01",
-        thumbnail: "",
+        thumbnail,
         details: "",
         designers: [collaborator],
       },
     ]);
 
     const transitions: Array<string> = [];
+    interface TransitionPoint {
+      x: number;
+      y: number;
+    }
+    interface MediaTransition {
+      from: TransitionPoint;
+      to: TransitionPoint;
+    }
+    const mediaTransitions: Array<MediaTransition> = [];
     page.on("console", (message) => {
       if (message.text().startsWith("designer-transition:")) transitions.push(message.text());
-    });
-    await page.addInitScript(() => {
-      // This helper must be serialised with the browser init script.
-      // oxlint-disable-next-line unicorn/consistent-function-scoping
-      function observe(transition: ViewTransition, scope: string) {
-        void transition.ready.then(
-          () => console.debug(`designer-transition:${scope}:ready`),
-          (error: unknown) => console.error("Designer transition failed.", error),
-        );
+      if (message.text().startsWith("designer-media:")) {
+        mediaTransitions.push(JSON.parse(message.text().slice("designer-media:".length)));
       }
-      const elementTransition = Element.prototype.startViewTransition;
-      if (!elementTransition) throw new Error("Scoped view transitions are unavailable.");
-      Element.prototype.startViewTransition = new Proxy(elementTransition, {
-        apply(target, receiver: Element, args) {
-          const transition: ViewTransition = Reflect.apply(target, receiver, args);
-          observe(transition, "grid");
-          return transition;
-        },
-      });
-      // oxlint-disable-next-line typescript/unbound-method
-      document.startViewTransition = new Proxy(document.startViewTransition, {
-        apply(target, receiver: Document, args) {
-          const transition: ViewTransition = Reflect.apply(target, receiver, args);
-          observe(transition, "document");
-          return transition;
-        },
-      });
     });
+    await page.addInitScript(
+      ({ mediaName }) => {
+        // This helper must be serialised with the browser init script.
+        function observe(transition: ViewTransition, scope: string) {
+          void transition.ready.then(
+            () => {
+              console.debug(`designer-transition:${scope}:ready`);
+              if (scope !== "document") return;
+              const mediaEffect = document
+                .getAnimations()
+                .map((animation) => animation.effect)
+                .find(
+                  (effect): effect is KeyframeEffect =>
+                    effect instanceof KeyframeEffect &&
+                    effect.pseudoElement === `::view-transition-group(${mediaName})`,
+                );
+              const frames = mediaEffect?.getKeyframes();
+              const first = frames?.[0]?.transform;
+              const last = frames?.at(-1)?.transform;
+              if (typeof first !== "string" || typeof last !== "string") {
+                throw new Error("Missing shared media transition keyframes.");
+              }
+              const from = new DOMMatrix(first);
+              const to = new DOMMatrix(last);
+              console.debug(
+                `designer-media:${JSON.stringify({
+                  from: { x: from.m41, y: from.m42 },
+                  to: { x: to.m41, y: to.m42 },
+                })}`,
+              );
+            },
+            (error: unknown) => console.error("Designer transition failed.", error),
+          );
+        }
+        const elementTransition = Element.prototype.startViewTransition;
+        if (!elementTransition) throw new Error("Scoped view transitions are unavailable.");
+        Element.prototype.startViewTransition = new Proxy(elementTransition, {
+          apply(target, receiver: Element, args) {
+            const transition: ViewTransition = Reflect.apply(target, receiver, args);
+            observe(transition, "grid");
+            return transition;
+          },
+        });
+        // oxlint-disable-next-line typescript/unbound-method
+        document.startViewTransition = new Proxy(document.startViewTransition, {
+          apply(target, receiver: Document, args) {
+            const transition: ViewTransition = Reflect.apply(target, receiver, args);
+            observe(transition, "document");
+            return transition;
+          },
+        });
+      },
+      { mediaName: `${keysetTransitionName(alphaId)}-media` },
+    );
     const query = encodeURIComponent(profile);
     await page.goto(`/search?query=${query}&sortBy=name`);
     await expect(page.getByRole("article")).toHaveCount(2);
@@ -705,19 +749,66 @@ catalogueTest(
     await expect.poll(() => transitions).toContain("designer-transition:grid:ready");
     await page.reload();
     await expect(page.getByRole("article")).toHaveCount(3);
-    await page
-      .getByRole("link", { name: `${profile} Alpha` })
-      .last()
-      .click();
+    const copies = page.getByRole("article", { name: `${profile} Alpha` });
+    const lastLink = copies.last().getByRole("link", { name: `${profile} Alpha` });
+    await lastLink.scrollIntoViewIfNeeded();
+    const clickedImage = await copies.last().getByRole("img").boundingBox();
+    if (!clickedImage) throw new Error("Clicked card image unavailable.");
+    await lastLink.click();
     await expect(page.getByRole("heading", { name: `${profile} Alpha`, level: 1 })).toBeVisible();
     await expect.poll(() => transitions).toContain("designer-transition:document:ready");
+    await expect.poll(() => mediaTransitions.length).toBe(1);
+    expect(mediaTransitions[0]?.from.x).toBeCloseTo(clickedImage.x, 0);
+    expect(mediaTransitions[0]?.from.y).toBeCloseTo(clickedImage.y, 0);
+    await page.reload();
+    await expect(page.getByRole("heading", { name: `${profile} Alpha`, level: 1 })).toBeVisible();
     await page.goBack();
-    await expect(page.getByRole("article", { name: `${profile} Alpha` })).toHaveCount(2);
+    await expect(copies).toHaveCount(2);
+    await expect.poll(() => mediaTransitions.length).toBe(2);
+    const returnedImage = await copies.last().getByRole("img").boundingBox();
+    if (!returnedImage) throw new Error("Returned card image unavailable.");
+    expect(mediaTransitions[1]?.to.x).toBeCloseTo(returnedImage.x, 0);
+    expect(mediaTransitions[1]?.to.y).toBeCloseTo(returnedImage.y, 0);
+    await page.goForward();
+    await expect(page.getByRole("heading", { name: `${profile} Alpha`, level: 1 })).toBeVisible();
+    await expect.poll(() => mediaTransitions.length).toBe(3);
+    expect(mediaTransitions[2]?.from.x).toBeCloseTo(returnedImage.x, 0);
+    expect(mediaTransitions[2]?.from.y).toBeCloseTo(returnedImage.y, 0);
+    await page.goBack();
+    await expect(copies).toHaveCount(2);
+    await expect.poll(() => mediaTransitions.length).toBe(4);
+    const firstLink = copies.first().getByRole("link", { name: `${profile} Alpha` });
+    const firstDesigner = await page.getByRole("heading", { level: 2 }).first().innerText();
+    await firstLink.scrollIntoViewIfNeeded();
+    const firstImage = await copies.first().getByRole("img").boundingBox();
+    if (!firstImage) throw new Error("First card image unavailable.");
+    await firstLink.focus();
+    await firstLink.press("Enter");
+    await expect(page.getByRole("heading", { name: `${profile} Alpha`, level: 1 })).toBeVisible();
+    await expect.poll(() => mediaTransitions.length).toBe(5);
+    expect(mediaTransitions[4]?.from.x).toBeCloseTo(firstImage.x, 0);
+    expect(mediaTransitions[4]?.from.y).toBeCloseTo(firstImage.y, 0);
     await expect
       .poll(
         () => transitions.filter((event) => event === "designer-transition:document:ready").length,
       )
-      .toBe(2);
+      .toBe(5);
+
+    await admin
+      .from("designs")
+      .delete()
+      .eq("keyset_id", alphaId)
+      .eq("designer_name", firstDesigner)
+      .throwOnError();
+    await page.reload();
+    await expect(page.getByRole("heading", { name: `${profile} Alpha`, level: 1 })).toBeVisible();
+    await page.goBack();
+    await expect(copies).toHaveCount(1);
+    await expect.poll(() => mediaTransitions.length).toBe(6);
+    const remainingImage = await copies.getByRole("img").boundingBox();
+    if (!remainingImage) throw new Error("Remaining card image unavailable.");
+    expect(mediaTransitions[5]?.to.x).toBeCloseTo(remainingImage.x, 0);
+    expect(mediaTransitions[5]?.to.y).toBeCloseTo(remainingImage.y, 0);
   },
 );
 

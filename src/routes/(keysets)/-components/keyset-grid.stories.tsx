@@ -1,6 +1,10 @@
+import { useState } from "react";
+import { Provider } from "react-redux";
 import { expect, fn } from "storybook/test";
 
 import { Button } from "#/shared/components/buttons/button";
+import { makeStore } from "#/shared/store";
+import { keysetDetailTransitionSourceChanged } from "#/shared/store/ui";
 import preview from "#storybook/preview";
 import katLichThumbnail from "#test/common/fixtures/kat-lich.png?url";
 import { katLich, wsMizu } from "#test/common/fixtures/keysets";
@@ -19,6 +23,16 @@ const meta = preview.meta({
   component: KeysetGrid,
   args: { keysets },
   parameters: { controls: { include: ["groupBy"] } },
+  decorators: [
+    (Story) => {
+      const [store] = useState(makeStore);
+      return (
+        <Provider store={store}>
+          <Story />
+        </Provider>
+      );
+    },
+  ],
 });
 
 export const Ungrouped = meta.story({
@@ -89,6 +103,32 @@ export const GroupedByDesigner = meta.story({
       "WS Mizu",
     ]);
   },
+});
+
+export const SelectedDesignerOccurrence = meta.story({
+  args: {
+    groupBy: "designer",
+    keysets: [{ ...lichResult, designers: ["Example designer", "Collaborator"] }],
+  },
+  decorators: [
+    (Story) => {
+      const [store] = useState(() => {
+        const selectedStore = makeStore();
+        selectedStore.dispatch(
+          keysetDetailTransitionSourceChanged({
+            occurrence: JSON.stringify(["Collaborator", katLich.id]),
+            locationKey: "storybook",
+          }),
+        );
+        return selectedStore;
+      });
+      return (
+        <Provider store={store}>
+          <Story />
+        </Provider>
+      );
+    },
+  ],
 });
 
 const addToFavourites = fn();

@@ -20,6 +20,11 @@ The `ui` slice holds transient state shared across the application shell and
 route content. Explore resets its filter sheet when its content unmounts, so
 the sheet stays open across Explore tabs but closes when leaving the route.
 This state is not persisted or included in server hydration.
+It also holds the active keyset detail-transition source. The router sets it
+synchronously before taking a navigation snapshot, so both a departing grid and
+a grid remounted by Back render the same selected occurrence. The detail history
+entry stores the originating list entry's key and occurrence identity; navigation
+between unrelated history entries clears the transient selection.
 
 ## Local UI transitions
 
