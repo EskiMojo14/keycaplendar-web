@@ -1,0 +1,135 @@
+import { createClient } from "@supabase/supabase-js";
+import { QueryClientProvider, useQueryClient } from "@tanstack/react-query";
+import { delay, http, HttpResponse } from "msw";
+import { useState, type ComponentProps } from "react";
+import { expect } from "storybook/test";
+
+import { Button } from "#/shared/components/buttons/button";
+import { makeQueryClient } from "#/shared/lib/query";
+import preview from "#storybook/preview";
+import katLichThumbnail from "#test/common/fixtures/kat-lich.png?url";
+import { katLich, wsMizu } from "#test/common/fixtures/keysets";
+import wsMizuThumbnail from "#test/common/fixtures/ws-mizu.jpg?url";
+import type { Database } from "#types/supabase";
+
+import { savedSetsOptions } from "./-queries";
+import { MySetsResults } from "./-results";
+
+import "#/routes/(keysets)/search/-results.css";
+
+const endpoint = "https://my-sets.storybook.test/rest/v1/keysets_with_status";
+const supabase = createClient<Database>("https://my-sets.storybook.test", "storybook-public-key", {
+  auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+});
+const keysets = [
+  { ...katLich, thumbnail: katLichThumbnail },
+  { ...wsMizu, thumbnail: wsMizuThumbnail },
+];
+const resultsResponse = (rows: typeof keysets) =>
+  HttpResponse.json(rows, { headers: { "Content-Range": `0-${rows.length - 1}/${rows.length}` } });
+
+function RefreshableResults(props: ComponentProps<typeof MySetsResults>) {
+  const queryClient = useQueryClient();
+  const options = savedSetsOptions(props.supabase, props.accountId, props.tab, props.sort);
+  return (
+    <>
+      <Button onClick={() => void queryClient.invalidateQueries({ queryKey: options.queryKey })}>
+        Refresh results
+      </Button>
+      <MySetsResults {...props} />
+    </>
+  );
+}
+
+const meta = preview.meta({
+  title: "Features/My Sets/Results",
+  component: MySetsResults,
+  args: {
+    tab: "favorites",
+    accountId: "example-account",
+    supabase,
+    sort: { sortBy: "name", sortDir: "asc" },
+  },
+  parameters: { layout: "fullscreen", controls: { include: ["tab"] } },
+  decorators: [
+    (Story) => {
+      const [queryClient] = useState(makeQueryClient);
+      return (
+        <QueryClientProvider client={queryClient}>
+          <Story />
+        </QueryClientProvider>
+      );
+    },
+  ],
+});
+
+export const Populated = meta.story({
+  beforeEach({ msw }) {
+    msw.use(http.get(endpoint, () => resultsResponse(keysets)));
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.findByRole("heading", { name: "KAT Lich" })).resolves.toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
+  },
+});
+
+export const Empty = meta.story({
+  beforeEach({ msw }) {
+    msw.use(http.get(endpoint, () => resultsResponse([])));
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.findByRole("heading", { name: "No favourite sets yet" }),
+    ).resolves.toBeVisible();
+  },
+});
+
+export const Loading = meta.story({
+  beforeEach({ msw }) {
+    msw.use(
+      http.get(endpoint, async () => {
+        await delay("infinite");
+        return resultsResponse(keysets);
+      }),
+    );
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("progressbar", { name: "Loading saved sets…" })).toBeVisible();
+  },
+});
+
+export const ErrorState = meta.story({
+  beforeEach({ msw }) {
+    msw.use(
+      http.get(endpoint, () => HttpResponse.json({ message: "Unavailable" }, { status: 400 })),
+    );
+  },
+  play: async ({ canvas, userEvent, msw }) => {
+    await expect(
+      canvas.findByRole("heading", { name: "Saved sets could not be loaded" }, { timeout: 5000 }),
+    ).resolves.toBeVisible();
+    msw.use(http.get(endpoint, () => resultsResponse(keysets)));
+    await userEvent.click(canvas.getByRole("button", { name: "Retry" }));
+    await expect(canvas.findByRole("heading", { name: "KAT Lich" })).resolves.toBeVisible();
+  },
+});
+
+export const EmptyRefreshError = meta.story({
+  render: (args) => <RefreshableResults {...args} />,
+  beforeEach({ msw }) {
+    msw.use(http.get(endpoint, () => resultsResponse([])));
+  },
+  play: async ({ canvas, userEvent, msw }) => {
+    await expect(
+      canvas.findByRole("heading", { name: "No favourite sets yet" }),
+    ).resolves.toBeVisible();
+    msw.use(
+      http.get(endpoint, () => HttpResponse.json({ message: "Unavailable" }, { status: 400 })),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Refresh results" }));
+    await expect(canvas.findByRole("alert", {}, { timeout: 5000 })).resolves.toHaveTextContent(
+      "Saved sets could not be updated. Showing the last loaded sets.",
+    );
+    await expect(canvas.getByRole("heading", { name: "No favourite sets yet" })).toBeVisible();
+  },
+});

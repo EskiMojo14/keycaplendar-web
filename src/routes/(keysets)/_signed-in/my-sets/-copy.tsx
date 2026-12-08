@@ -1,7 +1,6 @@
 import type { Tab } from "#/routes/(keysets)/_signed-in/my-sets/-constants";
 
 export const title = "My Sets";
-export const sortLabel = "Sort";
 
 export const metadata: Record<Tab, { title: string; description: string }> = {
   favorites: {
@@ -18,11 +17,22 @@ export const metadata: Record<Tab, { title: string; description: string }> = {
   },
 };
 
-export const panel: Record<Tab, string> = {
-  favorites: "Favourite sets are coming soon",
-  bought: "Bought sets are coming soon",
-  hidden: "Hidden sets are coming soon",
+export const panel: Record<Tab, { title: string; empty: string }> = {
+  favorites: { title: "Favourite sets", empty: "No favourite sets yet" },
+  bought: { title: "Bought sets", empty: "No bought sets yet" },
+  hidden: { title: "Hidden sets", empty: "No hidden sets yet" },
 };
+
+export const results = {
+  loading: "Loading saved sets…",
+  error: "Saved sets could not be loaded",
+  refreshError: "Saved sets could not be updated. Showing the last loaded sets.",
+  retry: "Retry",
+  summary(count: number, field: string, order: string) {
+    const formattedCount = count.toLocaleString("en-GB");
+    return `${formattedCount} ${count === 1 ? "set" : "sets"} · Sorted by ${field}, ${order}`;
+  },
+} as const;
 
 const tab: Record<Tab, { label: string; icon: string }> = {
   favorites: { label: "Favourites", icon: "star" },

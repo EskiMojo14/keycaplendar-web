@@ -330,8 +330,13 @@ Callers should serialize changes to the same membership; concurrent requests
 from different clients have no guaranteed ordering. Search reads favourites
 for the displayed results in one account-scoped query and invalidates that
 account's favourite queries after a change. The keyset detail page reads all
-three memberships for the current account and synchronises favourite changes
-with search. Other saved-set views and filtering are not implemented yet.
+three memberships for the current account and synchronises changes with search
+and My Sets. My Sets joins each category's memberships to the public catalogue,
+using the current account and RLS, and retrieves all pages in a stable order.
+The default sort is name A–Z; name, group-buy launch and IC date are available
+in both directions, with missing dates last. Sort choices remain in the URL
+and follow the user between tabs. Pagination is not a snapshot: concurrent
+catalogue or membership changes can affect results across requests.
 A pending toggle displays its optimistic state; a failed write restores the
 last loaded state and shows an error.
 

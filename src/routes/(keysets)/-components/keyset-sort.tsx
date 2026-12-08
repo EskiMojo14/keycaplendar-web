@@ -1,0 +1,44 @@
+import * as v from "valibot";
+
+import type { SortOption } from "#/shared/components/sort-modal";
+import { MdSymbol } from "#/shared/components/symbol";
+
+import * as copy from "./keyset-sort-copy";
+
+export const keysetSortBySchema = v.picklist(["name", "gb_launch", "ic_date"]);
+export type KeysetSortBy = v.InferOutput<typeof keysetSortBySchema>;
+
+const dateOrder = {
+  asc: { label: copy.sort.oldest, icon: <MdSymbol canFill={false}>history</MdSymbol> },
+  desc: { label: copy.sort.newest, icon: <MdSymbol canFill={false}>update</MdSymbol> },
+};
+
+export const keysetSortOptions: ReadonlyArray<SortOption<KeysetSortBy>> = [
+  {
+    value: "name",
+    label: copy.sort.name,
+    defaultOrder: "asc",
+    icon: <MdSymbol canFill={false}>sort_by_alpha</MdSymbol>,
+    order: {
+      asc: { label: copy.sort.ascending, icon: <MdSymbol canFill={false}>sort_by_alpha</MdSymbol> },
+      desc: {
+        label: copy.sort.descending,
+        icon: <MdSymbol canFill={false}>sort_by_alpha</MdSymbol>,
+      },
+    },
+  },
+  {
+    value: "gb_launch",
+    label: copy.sort.groupBuy,
+    defaultOrder: "desc",
+    icon: <MdSymbol>event</MdSymbol>,
+    order: dateOrder,
+  },
+  {
+    value: "ic_date",
+    label: copy.sort.interestCheck,
+    defaultOrder: "desc",
+    icon: <MdSymbol>campaign</MdSymbol>,
+    order: dateOrder,
+  },
+];
