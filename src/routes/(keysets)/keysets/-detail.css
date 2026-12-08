@@ -11,6 +11,10 @@
   color: var(--md-sys-color-on-surface);
 
   &__content {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2rem;
     margin-inline: var(--main-margin);
     padding-block: var(--main-margin);
 
@@ -30,6 +34,37 @@
       max-inline-size: 1024px;
       margin-inline: auto;
     }
+  }
+
+  &__heading {
+    flex: 1 1 20rem;
+    min-inline-size: 0;
+  }
+
+  &__media {
+    position: relative;
+    display: grid;
+    flex: 0 1 min(16rem, var(--thumbnail-size, 16rem));
+    place-items: center;
+    inline-size: 100%;
+    min-inline-size: 0;
+    max-inline-size: min(16rem, var(--thumbnail-size, 16rem));
+    aspect-ratio: 1;
+    margin-inline-start: auto;
+    background-color: var(--md-sys-color-surface-container);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  &__thumbnail {
+    position: absolute;
+    inset: 0;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  &__image-symbol {
+    --icon-size: 48;
   }
 
   &__designer {
