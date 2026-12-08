@@ -3,7 +3,7 @@ import { materialShape } from "@kyralabs/m3e-shapes";
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
-import { Fab } from ".";
+import { ExternalLinkFab, Fab, InternalLinkFab } from ".";
 
 const colors = [
   "primary-container",
@@ -39,6 +39,32 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story({});
+
+export const Links = meta.story({
+  parameters: { controls: { include: ["color", "size", "disabled", "loading"] } },
+  render: ({ color, size, disabled, loading }) => (
+    <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
+      <InternalLinkFab
+        to="/create"
+        aria-label="Add keyset"
+        icon={<MdSymbol>add</MdSymbol>}
+        color={color}
+        size={size}
+        disabled={disabled}
+        loading={loading}
+      />
+      <ExternalLinkFab
+        href="https://m3.material.io/"
+        aria-label="Material Design"
+        icon={<MdSymbol>open_in_new</MdSymbol>}
+        color={color}
+        size={size}
+        disabled={disabled}
+        loading={loading}
+      />
+    </div>
+  ),
+});
 
 export const Flower = Default.extend({ args: { shape: flower, pressedShape: verySunny } });
 

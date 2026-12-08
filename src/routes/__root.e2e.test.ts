@@ -15,18 +15,36 @@ const roleTest = authenticatedTest.extend(databaseFixtures);
 
 test("catalogue FABs are hidden when signed out", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("button", { name: "Add keyset", exact: true })).toBeHidden();
+  await expect(page.getByRole("link", { name: "Add keyset", exact: true })).toBeHidden();
   await page.goto(`/keysets/${katLich.id}`);
   await expect(page.getByRole("heading", { name: "KAT Lich", level: 1 })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Edit keyset" })).toBeHidden();
+  await expect(page.getByRole("link", { name: "Edit keyset" })).toBeHidden();
 });
 
 authenticatedTest("catalogue FABs are hidden for ordinary accounts", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("button", { name: "Add keyset", exact: true })).toBeHidden();
+  await expect(page.getByRole("link", { name: "Add keyset", exact: true })).toBeHidden();
   await page.goto(`/keysets/${katLich.id}`);
   await expect(page.getByRole("button", { name: "Favourite", exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Edit keyset" })).toBeHidden();
+  await expect(page.getByRole("link", { name: "Edit keyset" })).toBeHidden();
+});
+
+test("editor routes require sign-in and preserve the requested destination", async ({ page }) => {
+  for (const path of ["/create", `/edit/${katLich.id}`]) {
+    await page.goto(path);
+    await expect(page).toHaveURL(
+      (url) => url.pathname === "/sign-in" && url.searchParams.get("redirect") === path,
+    );
+    await expect(page.getByRole("heading", { name: "Coming soon", exact: true })).toBeHidden();
+  }
+});
+
+authenticatedTest("editor routes redirect ordinary accounts to Explore", async ({ page }) => {
+  for (const path of ["/create", `/edit/${katLich.id}`]) {
+    await page.goto(path);
+    await expect(page).toHaveURL("/");
+    await expect(page.getByRole("heading", { name: "Coming soon", exact: true })).toBeHidden();
+  }
 });
 
 for (const role of ["editor", "admin"] as const) {
@@ -39,11 +57,26 @@ for (const role of ["editor", "admin"] as const) {
       await using cleanup = new AsyncDisposableStack();
       cleanup.defer(revoke);
       await localDatabase.sql`INSERT INTO private.user_roles (user_id, role) VALUES (${testUser.id}, ${role})`;
-      const add = page.getByRole("button", { name: "Add keyset", exact: true });
-      const edit = page.getByRole("button", { name: "Edit keyset" });
+      const add = page.getByRole("link", { name: "Add keyset", exact: true });
+      const edit = page.getByRole("link", { name: "Edit keyset" });
 
       await page.goto("/");
       await expect(add).toBeVisible();
+      await using originalAdd = await add.elementHandle();
+      await page.getByRole("link", { name: "Search", exact: true }).click();
+      await expect(add).toBeVisible();
+      expect(await add.evaluate((element, original) => element === original, originalAdd)).toBe(
+        true,
+      );
+      await expect(add).toHaveAttribute("href", "/create");
+      await add.focus();
+      await page.keyboard.press("Enter");
+      await expect(page).toHaveURL("/create");
+      await expect(page.getByRole("heading", { name: "Coming soon", exact: true })).toBeVisible();
+      await expect(add).toBeHidden();
+      await page.reload();
+      await expect(page.getByRole("heading", { name: "Coming soon", exact: true })).toBeVisible();
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
       await page.goto("/not-a-page");
       await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
       await expect(add).toBeHidden();
@@ -51,13 +84,19 @@ for (const role of ["editor", "admin"] as const) {
       await expect(page.getByRole("button", { name: "Favourite", exact: true })).toBeVisible();
       await expect(add).toBeVisible();
       await expect(edit).toBeVisible();
+      await expect(edit).toHaveAttribute("href", `/edit/${katLich.id}`);
 
       await page.setViewportSize({ width: 390, height: 844 });
       await expect(add).toBeHidden();
       await expect(edit).toBeVisible();
+      await edit.click();
+      await expect(page).toHaveURL(`/edit/${katLich.id}`);
+      await expect(page.getByRole("heading", { name: "Coming soon", exact: true })).toBeVisible();
+      await page.reload();
+      await expect(page.getByRole("heading", { name: "Coming soon", exact: true })).toBeVisible();
       await revoke();
       await page.reload();
-      await expect(page.getByRole("button", { name: "Favourite", exact: true })).toBeVisible();
+      await expect(page).toHaveURL("/");
       await expect(edit).toBeHidden();
       await page.goto("/");
       await expect(add).toBeHidden();

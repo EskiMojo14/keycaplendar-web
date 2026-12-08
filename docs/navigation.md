@@ -77,7 +77,10 @@ available on larger screens, when signed out, and on route error or not-found
 fallbacks. The bottom bar translates out and back in; outgoing links become
 inert immediately, and reduced motion removes the translation. Its layout space
 is retained for the floating actions and snackbar clearance. During exit, the
-bar stays above the incoming toolbar and shared-element snapshots.
+bar stays above the incoming toolbar and shared-element snapshots. Its floating
+FAB fades and shrinks with the existing FAB exit transition rather than lingering
+above the departing bar. Showing navigation restores the same FAB element;
+reduced motion hides and restores it without animation.
 
 The detail page's palette applies to the application shell, including that
 reserved space. Preferences remain in the global palette because the dialog is
@@ -87,8 +90,8 @@ The application displays its logo and wordmark in the Explore app-bar title.
 If migrating from the removed `NavigationRail` `logo` prop, remove that prop and
 place any desired branding in the page header or app-bar title instead.
 
-Pass [FAB props](fab.md) to `NavigationRail`'s optional `fabProps`. The rail
-constructs the icon-only FAB, which
+Pass a [FAB element](fab.md) to `NavigationRail`'s optional `fab` slot. Use
+`InternalLinkFab` for application navigation and `Fab` for commands. The element
 appears centred at the top of the rail, and is fixed to the viewport's
 trailing edge above bottom navigation on phones and small tablets. A
 `ResizeObserver` measures navigation's actual height, including safe areas and
@@ -105,33 +108,36 @@ When routes add or remove a FAB, it rotates while expanding or collapsing
 smoothly along with its space in the rail. An outgoing FAB becomes inert
 immediately and unmounts after the transition. Reduced-motion preferences disable
 this animation.
-Switching between different FAB props objects uses a short rotational crossfade while
+Switching between different FAB elements uses a short rotational crossfade while
 the rail space smoothly adjusts to the incoming action's size. Only the incoming
-action is interactive or exposed to assistive technology. Reusing the same props object
+action is interactive or exposed to assistive technology. Reusing the same element
 across routes avoids the swap animation; reduced motion replaces the action and
 resizes the space immediately.
 
 Editors and admins receive an **Add keyset** FAB by default. Keyset detail
 toolbars also show an **Edit keyset** FAB for these roles, including while
-saved-set status loads or fails. Both FABs are placeholders with no click action
-until catalogue forms are implemented. The mobile detail toolbar replaces the
+saved-set status loads or fails. These are native internal links to `/create`
+and `/edit/$id`, which currently show placeholders behind the editor/admin
+route guard. The editor layout clears the rail FAB. The mobile detail toolbar replaces the
 bottom navigation and its Add action; desktop details retain both actions.
 
-Routes can supply `staticData.fabProps`. The deepest matched route with
+Routes can supply `staticData.fab`. The deepest matched route with
 this property takes precedence over the default; `null` explicitly clears an inherited action.
 The shell hides it for error and not-found fallbacks.
 
 ```tsx
 staticData: {
-  fabProps: { "aria-label": "Create set", icon: <MdSymbol>add</MdSymbol>, onClick: createSet },
+  fab: <Fab aria-label="Create set" icon={<MdSymbol>add</MdSymbol>} onClick={createSet} />,
 }
 ```
 
-To migrate, replace `fab={<Fab ... />}` on `NavigationRail` with
-`fabProps={{ ... }}`, and replace `staticData.fab: <Fab ... />` with
-`staticData.fabProps: { ... }`. Pass the FAB's props directly rather than
-constructing the element. Keep props objects stable across unrelated rerenders
-to avoid unnecessary swaps.
+To migrate, replace `fabProps={{ ... }}` on `NavigationRail` with
+`fab={<Fab ... />}`, and replace `staticData.fabProps: { ... }` with
+`staticData.fab: <Fab ... />`. Keep shared elements at module scope, or memoise
+them when they depend on changing data. A fresh JSX element on each render
+would trigger unnecessary swaps even when its component type and props match.
+The shell's default Add keyset element is shared across routes, so ordinary
+navigation preserves its DOM identity.
 
 The application shell supplies `Footer`, with a native link to the project's
 GitHub repository. It follows page content and stays above the bottom navigation.

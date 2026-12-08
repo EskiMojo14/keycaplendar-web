@@ -1,10 +1,10 @@
 import { materialShape } from "@kyralabs/m3e-shapes";
-import { useState, type ReactNode } from "react";
+import { useState, type ReactElement, type ReactNode } from "react";
 import { Provider } from "react-redux";
-import { expect, fn } from "storybook/test";
+import { expect, fn, waitFor } from "storybook/test";
 
 import { Button } from "#/shared/components/buttons/button";
-import type { FabProps } from "#/shared/components/buttons/fab";
+import { Fab, InternalLinkFab } from "#/shared/components/buttons/fab";
 import { Card } from "#/shared/components/card";
 import { SnackbarHost } from "#/shared/components/snackbar";
 import { MdSymbol } from "#/shared/components/symbol";
@@ -45,7 +45,7 @@ interface NavigationDemoProps extends NavigationRailProps {
   disabled?: boolean;
   toggleFab?: boolean;
   toggleNavigation?: boolean;
-  alternateFabProps?: FabProps;
+  alternateFab?: ReactElement;
   adminNavigation?: boolean;
 }
 
@@ -59,9 +59,9 @@ function NavigationDemo({
   disabled = false,
   toggleFab = false,
   toggleNavigation = false,
-  alternateFabProps,
+  alternateFab,
   adminNavigation = false,
-  fabProps,
+  fab,
   ...props
 }: NavigationDemoProps) {
   const dispatch = useAppDispatch();
@@ -69,13 +69,13 @@ function NavigationDemo({
   const [showFab, setShowFab] = useState(true);
   const [hideNavigation, setHideNavigation] = useState(false);
   const [showAlternateFab, setShowAlternateFab] = useState(false);
-  const currentFabProps = showAlternateFab ? alternateFabProps : fabProps;
+  const currentFab = showAlternateFab ? alternateFab : fab;
   return (
     <NavigationRailLayout
       navigation={
         <NavigationRail
           {...props}
-          fabProps={showFab ? currentFabProps : null}
+          fab={showFab ? currentFab : null}
           hideOnMobile={hideNavigation || props.hideOnMobile}
         >
           {(adminNavigation ? destinations.slice(1, 6) : destinations.slice(0, count)).map(
@@ -105,7 +105,7 @@ function NavigationDemo({
         {toggleNavigation && (
           <Button onClick={() => setHideNavigation(!hideNavigation)}>Toggle navigation</Button>
         )}
-        {alternateFabProps && (
+        {alternateFab && (
           <Button onClick={() => setShowAlternateFab(!showAlternateFab)}>Change FAB</Button>
         )}
         <Button
@@ -161,21 +161,30 @@ const meta = preview.meta({
   render: (args) => <NavigationDemo {...args} />,
 });
 
+const addKeysetFab = (
+  <InternalLinkFab to="/create" aria-label="Add keyset" icon={<MdSymbol>add</MdSymbol>} />
+);
+
 export const Responsive = meta.story({});
 
 export const MobileNavigationTransition = meta.story({
+  args: { fab: addKeysetFab },
   globals: { viewport: { value: "mobile2", isRotated: false } },
   render: (args) => <NavigationDemo {...args} toggleNavigation />,
   play: async ({ canvas, userEvent }) => {
     const navigation = canvas.getByRole("navigation", { name: "Primary" });
+    const add = canvas.getByRole("link", { name: "Add keyset" });
+    await waitFor(() => expect(add).toBeVisible());
     await userEvent.click(canvas.getByRole("button", { name: "Toggle navigation" }));
     if (window.matchMedia("(max-width: 904px)").matches) {
       await expect(navigation).toHaveAttribute("inert");
+      await waitFor(() => expect(add).not.toBeVisible());
     } else {
       await expect(canvas.getByRole("link", { name: "Calendar" })).toBeVisible();
     }
     await userEvent.click(canvas.getByRole("button", { name: "Toggle navigation" }));
     await expect(navigation).not.toHaveAttribute("inert");
+    await waitFor(() => expect(add).toBeVisible());
     await expect(canvas.getByRole("link", { name: "Calendar" })).toBeVisible();
   },
 });
@@ -205,22 +214,36 @@ export const WithFab = meta.story({
     <NavigationDemo
       {...args}
       toggleFab
-      fabProps={{
-        "aria-label": "Create plan",
-        icon: <MdSymbol>add</MdSymbol>,
-        onClick: fn(),
-        shape,
-        pressedShape,
-        size: "medium",
-      }}
-      alternateFabProps={{
-        "aria-label": "Edit plan",
-        icon: <MdSymbol>edit</MdSymbol>,
-        color: "primary",
-        onClick: fn(),
-      }}
+      fab={
+        <Fab
+          aria-label="Create plan"
+          icon={<MdSymbol>add</MdSymbol>}
+          onClick={fn()}
+          shape={shape}
+          pressedShape={pressedShape}
+          size="medium"
+        />
+      }
+      alternateFab={
+        <Fab
+          aria-label="Edit plan"
+          icon={<MdSymbol>edit</MdSymbol>}
+          color="primary"
+          onClick={fn()}
+        />
+      }
     />
   ),
+});
+
+export const WithLinkFab = meta.story({
+  args: { fab: addKeysetFab },
+  play: async ({ canvas, userEvent }) => {
+    const add = canvas.getByRole("link", { name: "Add keyset" });
+    await expect(add).toHaveAttribute("href", "/create");
+    await userEvent.tab();
+    await expect(add).toHaveFocus();
+  },
 });
 
 export const FiveDestinations = meta.story({

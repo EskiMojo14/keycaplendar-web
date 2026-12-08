@@ -12,7 +12,8 @@ and its initial designers, or replacing all its designers, must be atomic.
 Create designer records separately before assigning them; the existing foreign
 key rejects assignments to unknown designers.
 The existing `create_keyset` RPC already inserts the caller's linked designer
-in the same transaction. There are no catalogue create/edit screens yet;
+in the same transaction. Catalogue create/edit routes are placeholders rather
+than working forms;
 direct editor, admin and service-role writes must also preserve this invariant.
 When using separate Data API requests for a replacement, add the new assignment
 before removing the old one.
@@ -61,7 +62,13 @@ signed-out visitors are sent to sign-in and other users to the home page.
 Navigation visibility and route guards do not authorise server operations:
 those must still enforce permissions independently.
 
-Both guards return `{ account }` from `beforeLoad` after their checks.
+The `_signed-in/_editor` pathless layout inside `(keysets)` adds an editor-or-admin
+check to the signed-in guard. Its `/create` and `/edit/$id` pages are non-indexable
+placeholders. Other signed-in users are redirected to Explore; signed-out users
+inherit the sign-in redirect and return destination from `_signed-in`. The Add
+and Edit FABs use the same role check, but direct route access is guarded too.
+
+These guards return `{ account }` from `beforeLoad` after their checks.
 TanStack merges this return value directly into route context, giving
 descendant loaders and components a non-null account without repeated guards.
 

@@ -35,7 +35,7 @@ function getCustomShape(
   return undefined;
 }
 
-type IconButtonName =
+export type IconButtonName =
   | { "aria-label": string; "aria-labelledby"?: string }
   | { "aria-label"?: string; "aria-labelledby": string }
   | {
