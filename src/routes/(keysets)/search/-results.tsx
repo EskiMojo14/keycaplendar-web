@@ -13,6 +13,7 @@ import BEMHelper from "react-bem-helper";
 import { flushSync } from "react-dom";
 
 import { KeysetCard } from "#/routes/(keysets)/-components/keyset-card";
+import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
 import { Button } from "#/shared/components/buttons/button";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { EmptyState } from "#/shared/components/empty-state";
@@ -203,14 +204,6 @@ interface ResultsGridProps {
   keysets: Array<Keyset>;
   accountId?: string;
   favourites?: Array<string>;
-}
-
-function keysetTransitionName(id: string) {
-  const encoded = id
-    .split("")
-    .map((character) => character.charCodeAt(0).toString(16))
-    .join("-");
-  return `keyset-${encoded}`;
 }
 
 function ResultsGrid({ keysets, accountId, favourites }: ResultsGridProps) {

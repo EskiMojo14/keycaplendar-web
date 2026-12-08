@@ -3,7 +3,6 @@ import { createRouter as createTanStackRouter, stringifySearchWith } from "@tans
 import type { RouterHistory } from "@tanstack/react-router";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
 
-import { setupKeysetDetailTransitions } from "#/routes/(keysets)/-detail-transition";
 import { setupTabNavigationTransitions } from "#/shared/components/tabs/transitions";
 import { makeQueryClient } from "#/shared/lib/query";
 import { consumeSnackbarFlash } from "#/shared/lib/snackbar/flash";
@@ -60,7 +59,6 @@ export function getRouter({
   }
   setupReduxIntegration({ router, store });
   setupTabNavigationTransitions(router);
-  setupKeysetDetailTransitions(router);
 
   if (typeof document !== "undefined") {
     const startViewTransition = router.startViewTransition;
