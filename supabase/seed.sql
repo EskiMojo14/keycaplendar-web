@@ -317,7 +317,7 @@ Colors WA, GTL, RA, VCJ, BFK, YDB',
     false,
     '-LlXjbVMbd',
     'day',
-    NULL
+    '#637289'
   )
 ON CONFLICT (id) DO NOTHING;
 
