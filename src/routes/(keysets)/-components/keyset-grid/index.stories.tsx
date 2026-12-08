@@ -22,7 +22,7 @@ const meta = preview.meta({
   title: "Features/Keyset/Grid",
   component: KeysetGrid,
   args: { keysets },
-  parameters: { controls: { include: ["groupBy"] } },
+  parameters: { controls: { include: ["groupBy", "designerOrder"] } },
   decorators: [
     (Story) => {
       const [store] = useState(makeStore);
@@ -100,6 +100,27 @@ export const GroupedByDesigner = meta.story({
       "KAT Lich",
       "Collaborator",
       "KAT Lich",
+      "WS Mizu",
+    ]);
+  },
+});
+
+export const SortedByDesigner = meta.story({
+  args: {
+    groupBy: "designer",
+    designerOrder: "desc",
+    keysets: [
+      { ...mizuResult, designers: ["Zoe", "Alice"] },
+      { ...lichResult, designers: ["Zoe"] },
+    ],
+  },
+  play: async ({ canvas }) => {
+    const headings = canvas.getAllByRole("heading");
+    await expect(headings.map((heading) => heading.textContent)).toEqual([
+      "Zoe",
+      "KAT Lich",
+      "WS Mizu",
+      "Alice",
       "WS Mizu",
     ]);
   },

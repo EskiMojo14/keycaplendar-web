@@ -5,7 +5,7 @@ import { MdSymbol } from "#/shared/components/symbol";
 
 import * as copy from "./keyset-sort-copy";
 
-export const keysetSortBySchema = v.picklist(["name", "gb_launch", "ic_date"]);
+export const keysetSortBySchema = v.picklist(["name", "designer", "gb_launch", "ic_date"]);
 export type KeysetSortBy = v.InferOutput<typeof keysetSortBySchema>;
 
 const dateOrder = {
@@ -19,6 +19,19 @@ export const keysetSortOptions: ReadonlyArray<SortOption<KeysetSortBy>> = [
     label: copy.sort.name,
     defaultOrder: "asc",
     icon: <MdSymbol canFill={false}>sort_by_alpha</MdSymbol>,
+    order: {
+      asc: { label: copy.sort.ascending, icon: <MdSymbol canFill={false}>sort_by_alpha</MdSymbol> },
+      desc: {
+        label: copy.sort.descending,
+        icon: <MdSymbol canFill={false}>sort_by_alpha</MdSymbol>,
+      },
+    },
+  },
+  {
+    value: "designer",
+    label: copy.sort.designer,
+    defaultOrder: "asc",
+    icon: <MdSymbol>person</MdSymbol>,
     order: {
       asc: { label: copy.sort.ascending, icon: <MdSymbol canFill={false}>sort_by_alpha</MdSymbol> },
       desc: {

@@ -58,6 +58,11 @@ export function keysetSearchOptions(
       const ascending = sort.sortDir === "asc";
       if (sort.sortBy === "name") {
         query = query.order("profile", { ascending }).order("colorway", { ascending });
+      } else if (sort.sortBy === "designer") {
+        query = query
+          .order("sort_designer", { ascending, nullsFirst: false })
+          .order("profile")
+          .order("colorway");
       } else if (sort.sortBy !== "relevance") {
         query = query.order(sort.sortBy, { ascending, nullsFirst: false });
       }

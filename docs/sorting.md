@@ -66,7 +66,8 @@ such as the admin user list, omit the prop.
 
 Search and My Sets offer **None**, **Profile**, **Designer**, **Group-buy month** and
 **IC month**. Picking a different sort field resets grouping to its default:
-Profile for Name, the matching month for a date field, and None for Best match.
+Profile for Name, Designer for Designer, the matching month for a date field,
+and None for Best match.
 After that, grouping can be overridden independently, including when sorting by
 Best match. Changing only sort direction preserves the grouping selection.
 
@@ -83,6 +84,13 @@ transition name. Detail navigation instead uses the activated occurrence, includ
 keyboard activation, and Back returns to that copy. Summary counts still count
 distinct keysets, not repeated cards. Every keyset must have at least one designer;
 see [Designer membership](data-authorization.md#designer-membership).
+
+Sorting by Designer orders sets by their alphabetically first designer,
+case-insensitively, with set name and ID as tie-breakers. Search applies this
+order before its result limit. When also grouped by Designer, headings are
+alphabetical in the chosen direction and each group orders its sets by name,
+including collaborations whose first designer is in another group. Other
+groupings preserve the selected sort order within each group.
 
 Both routes persist grouping in `groupBy`, with values `none`, `profile`,
 `designer`, `gb_launch` and `ic_date`. When absent, it uses the current sort's default.

@@ -78,5 +78,15 @@ export const Default = meta.story({
     await expect(grouping).toHaveValue("Designer");
     await userEvent.click(canvas.getByRole("button", { name: "Z-A" }));
     await expect(grouping).toHaveValue("Designer");
+    await userEvent.click(field);
+    await userEvent.click(canvas.getByRole("option", { name: /^Designer$/ }));
+    await expect(grouping).toHaveValue("Designer");
+    await expect(canvas.getByRole("button", { name: "A-Z" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(args.onChange).toHaveBeenLastCalledWith({ sortBy: "designer", sortDir: "asc" });
+    await userEvent.click(canvas.getByRole("button", { name: "Z-A" }));
+    await expect(args.onChange).toHaveBeenLastCalledWith({ sortBy: "designer", sortDir: "desc" });
   },
 });

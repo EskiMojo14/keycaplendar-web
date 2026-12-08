@@ -110,6 +110,26 @@ export const GroupedByProfile = meta.story({
   },
 });
 
+export const SortedByDesigner = meta.story({
+  args: { sort: { sortBy: "designer", sortDir: "desc" }, groupBy: "designer" },
+  beforeEach({ msw }) {
+    msw.use(
+      http.post(endpoint, () =>
+        HttpResponse.json([
+          { ...mizuResult, designers: ["Zoe", "Alice"] },
+          { ...lichResult, designers: ["Zoe"] },
+        ]),
+      ),
+    );
+  },
+  play: async ({ canvas }) => {
+    await canvas.findByRole("heading", { name: "Zoe", level: 2 });
+    const headings = canvas.getAllByRole("heading", { level: 2 });
+    await expect(headings.map((heading) => heading.textContent)).toEqual(["Zoe", "Alice"]);
+    await expect(canvas.getByText(/Sorted by Designer, Z-A/)).toBeInTheDocument();
+  },
+});
+
 export const MonthGroupingWithNameSort = meta.story({
   args: { sort: { sortBy: "name", sortDir: "asc" }, groupBy: "gb_launch" },
   beforeEach({ msw }) {
