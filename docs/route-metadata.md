@@ -50,3 +50,9 @@ and replaces a missing or outdated name with the loaded name.
 The replacement preserves search parameters, fragments
 and navigation state without adding a Back entry. Canonical and social page URLs
 include the loaded name, never an unverified name supplied in the URL.
+
+The detail toolbar shares this canonical URL without search parameters or
+fragments. It shows **Share** when native sharing is supported, otherwise
+**Copy link**, with a snackbar confirming a successful clipboard write.
+Cancelling native sharing is not an error; failed sharing or copying produces
+an error snackbar, and the action remains available to retry.

@@ -46,12 +46,31 @@ Router navigation and preloading remain owned by TanStack Router.
 
 Button-related components live together in
 [`src/shared/components/buttons/`](../src/shared/components/buttons/), with
-separate `button`, `button-group`, `fab`, `icon-button`, and `split-button`
+separate `button`, `button-group`, `fab`, `icon-button`, `share-button`, and `split-button`
 modules. Storybook groups them under **Components / Buttons**.
 
 Imports now use `#/shared/components/buttons/<module>`; the leaf module names
 and component APIs are unchanged. Existing Storybook story IDs remain stable,
 so saved story links still work.
+
+## Sharing links
+
+Use `ShareButton` for sharing an absolute URL. It accepts icon-button appearance,
+tooltip placement and native button props; it owns its action, icon and accessible
+name. Native sharing shows **Share**; unsupported sharing shows **Copy link** and
+confirms a successful clipboard write in a snackbar. Cancellation is quiet,
+but sharing and clipboard failures are logged and shown in an error snackbar.
+The button uses the application's Redux snackbar provider.
+
+```tsx
+import { ShareButton } from "#/shared/components/buttons/share-button";
+
+<ShareButton url="https://example.com/catalogue/lich" color="standard" />;
+```
+
+Consumers choose the URL. Keyset details supply their canonical descriptive URL
+without search parameters or fragments; the shared button has no catalogue or
+account dependencies.
 
 ## Link semantics
 

@@ -125,7 +125,7 @@ declare module "@tanstack/react-router" {
   interface StaticDataRouteOption {
     appBar?: RouteAppBarData;
     fab?: ReactElement | null;
-    hideMobileNavigationWhenSignedIn?: boolean;
+    hideMobileNavigation?: boolean;
   }
 }
 
@@ -469,7 +469,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
   const [sessionAccount, setSessionAccount] = useState<AccountIdentity | null | undefined>(
     undefined,
   );
-  const { appBar, fab, palette, initialAccount, hideMobileNavigationWhenSignedIn } = useMatches({
+  const { appBar, fab, palette, initialAccount, hideMobileNavigation } = useMatches({
     select: (matches) => {
       const accountFromServer = matches[0]?.context.account ?? null;
       if (
@@ -484,7 +484,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
           fab: null,
           palette: undefined,
           initialAccount: accountFromServer,
-          hideMobileNavigationWhenSignedIn: false,
+          hideMobileNavigation: false,
         };
       }
       const mergedAppBar = matches.reduce<RouteAppBarData | undefined>((previous, match) => {
@@ -502,9 +502,8 @@ export function RootLayout({ children }: { children: ReactNode }) {
         fab: matches.findLast((match) => match.staticData.fab !== undefined)?.staticData.fab,
         palette: routePalette,
         initialAccount: accountFromServer,
-        hideMobileNavigationWhenSignedIn: matches.some(
-          (match) =>
-            match.status === "success" && match.staticData.hideMobileNavigationWhenSignedIn,
+        hideMobileNavigation: matches.some(
+          (match) => match.status === "success" && match.staticData.hideMobileNavigation,
         ),
       };
     },
@@ -581,7 +580,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
       navigation={
         <NavigationRail
           fab={fab === undefined && canEditKeysets(account) ? addKeysetFab : fab}
-          hideOnMobile={Boolean(account && hideMobileNavigationWhenSignedIn)}
+          hideOnMobile={hideMobileNavigation}
         >
           <InternalLinkNavigationItem
             icon={<ExploreNavigationIcon />}

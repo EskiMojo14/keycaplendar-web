@@ -2,7 +2,9 @@ import { createMetadataGenerator } from "tanstack-meta";
 
 import * as copy from "./copy";
 
-const generateMetadata = createMetadataGenerator({ baseUrl: "https://keycaplendar.eskimojo.dev" });
+export const applicationOrigin = "https://keycaplendar.eskimojo.dev";
+
+const generateMetadata = createMetadataGenerator({ baseUrl: applicationOrigin });
 const image = { url: "/logo512.png", alt: copy.logoAlt };
 
 interface PageMetadata {
@@ -18,9 +20,7 @@ export function pageMetadata({ title, description, canonicalPath, noIndex = fals
     title: documentTitle,
     description,
     alternates: canonicalPath ? { canonical: canonicalPath } : undefined,
-    other: canonicalPath
-      ? { "twitter:url": `https://keycaplendar.eskimojo.dev${canonicalPath}` }
-      : undefined,
+    other: canonicalPath ? { "twitter:url": `${applicationOrigin}${canonicalPath}` } : undefined,
     robots: { index: !noIndex, follow: true },
     openGraph: {
       type: "website",
