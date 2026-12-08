@@ -225,11 +225,12 @@ function ResultsGrid({ keysets, accountId, favourites, sort, groupBy }: ResultsG
   const resolvedGroupBy = groupBy === "none" ? undefined : groupBy;
   const sortFields = {
     name: copy.sort.name,
+    designer: copy.sort.designer,
     gb_launch: copy.sort.groupBuy,
     ic_date: copy.sort.interestCheck,
   };
   const sortOrder =
-    sort.sortBy === "name"
+    sort.sortBy === "name" || sort.sortBy === "designer"
       ? sort.sortDir === "asc"
         ? copy.sort.ascending
         : copy.sort.descending
@@ -248,6 +249,7 @@ function ResultsGrid({ keysets, accountId, favourites, sort, groupBy }: ResultsG
         <KeysetGrid
           keysets={keysets}
           groupBy={resolvedGroupBy}
+          designerOrder={sort.sortBy === "designer" ? sort.sortDir : undefined}
           renderSummary={(displayedCount) => (
             <output {...bem("summary")}>
               <span>{copy.results.summary(displayedCount)}</span>

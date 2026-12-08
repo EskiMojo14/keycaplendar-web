@@ -18,6 +18,7 @@ const bem = BEMHelper("search-results");
 interface KeysetGridProps {
   keysets: Array<Keyset>;
   groupBy?: KeysetGroupBy;
+  designerOrder?: "asc" | "desc";
   suspendPalette?: boolean;
   renderActions?: (keyset: Keyset) => ReactNode;
   renderSummary?: (displayedCount: number) => ReactNode;
@@ -26,6 +27,7 @@ interface KeysetGridProps {
 export function KeysetGrid({
   keysets,
   groupBy,
+  designerOrder,
   suspendPalette,
   renderActions,
   renderSummary,
@@ -41,10 +43,24 @@ export function KeysetGrid({
         else groups.set(group, [keyset]);
       }
     }
-    return [...groups].flatMap(([group, members]): Array<KeysetGridEntry> =>
+    const grouped = [...groups];
+    if (groupBy === "designer" && designerOrder) {
+      const collator = new Intl.Collator("en-GB", { sensitivity: "base" });
+      const direction = designerOrder === "asc" ? 1 : -1;
+      grouped.sort(([a], [b]) => direction * collator.compare(a ?? "", b ?? ""));
+      for (const [, members] of grouped) {
+        members.sort(
+          (a, b) =>
+            collator.compare(a.profile, b.profile) ||
+            collator.compare(a.colorway, b.colorway) ||
+            collator.compare(a.id, b.id),
+        );
+      }
+    }
+    return grouped.flatMap(([group, members]): Array<KeysetGridEntry> =>
       members.map((keyset) => ({ keyset, group })),
     );
-  }, [keysets, groupBy]);
+  }, [keysets, groupBy, designerOrder]);
   const { displayedEntries, displayedGroupBy, gridRef } = useKeysetGridTransition(entries, groupBy);
   const selectedEntry = displayedEntries.find(
     ({ group, keyset }) => JSON.stringify([group, keyset.id]) === detailSource?.occurrence,

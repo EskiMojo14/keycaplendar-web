@@ -5,6 +5,7 @@ import * as v from "valibot";
 
 import { ExplorePage } from "#/routes/(keysets)/(explore)/{-$tab}.e2e.model";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
+import { keysetSearchOptions } from "#/routes/(keysets)/search/-queries";
 import { SignInPage } from "#/routes/sign-in.e2e.model";
 import { StatisticsPage } from "#/routes/statistics/$tab.e2e.model";
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
@@ -510,6 +511,89 @@ authenticatedTest(
     await expect(cards.nth(0)).toHaveAccessibleName("KAT Lich");
     await expect(ascending).toBeFocused();
     expect(transitions.filter(({ scope }) => scope === "grid")).toHaveLength(gridTransitionCount);
+  },
+);
+
+authenticatedTest(
+  "designer sorting uses the first collaborator before limiting search results",
+  async ({ supabase, supabaseAdmin: admin, testUser, testStack }) => {
+    const suffix = randomUUID();
+    const profile = `Designer sorting ${suffix}`;
+    const alpha = `Alpha ${suffix}`;
+    const middle = `Middle ${suffix}`;
+    const zulu = `Zulu ${suffix}`;
+    const designers = [alpha, middle, zulu];
+    const collaborationId = `collaboration-${suffix}`;
+    const middleId = `middle-${suffix}`;
+    const lastId = `last-${suffix}`;
+    const ids = [collaborationId, middleId, lastId];
+    testStack.defer(async () => {
+      await admin.from("profiles").delete().eq("name", profile).throwOnError();
+      await admin.from("designers").delete().in("username", designers).throwOnError();
+    });
+    testStack.defer(async () => {
+      await admin.from("keysets").delete().in("id", ids).throwOnError();
+    });
+    await admin.from("profiles").insert({ name: profile }).throwOnError();
+    await admin
+      .from("designers")
+      .insert(designers.map((username) => ({ username })))
+      .throwOnError();
+    await seedKeysets([
+      {
+        id: collaborationId,
+        profile,
+        colorway: "Collaboration",
+        ic_date: "2026-01-01",
+        thumbnail: "",
+        details: "",
+        designers: [zulu, alpha],
+      },
+      {
+        id: middleId,
+        profile,
+        colorway: "Middle",
+        ic_date: "2026-01-01",
+        thumbnail: "",
+        details: "",
+        designers: [middle],
+      },
+      {
+        id: lastId,
+        profile,
+        colorway: "Last",
+        ic_date: "2026-01-01",
+        thumbnail: "",
+        details: "",
+        designers: [zulu],
+      },
+    ]);
+    await admin
+      .from("user_keysets")
+      .insert(ids.map((keyset_id) => ({ user_id: testUser.id, keyset_id, category: "favorites" })))
+      .throwOnError();
+    const { error } = await supabase.auth.signInWithPassword(testUser);
+    if (error) throw error;
+
+    const client = new QueryClient();
+    const ascending = { sortBy: "designer", sortDir: "asc" } as const;
+    const descending = { sortBy: "designer", sortDir: "desc" } as const;
+    const searchAsc = await client.query(
+      keysetSearchOptions(supabase, null, profile, 2, ascending),
+    );
+    const searchDesc = await client.query(
+      keysetSearchOptions(supabase, null, profile, 2, descending),
+    );
+    const savedAsc = await client.query(
+      savedSetsOptions(supabase, testUser.id, "favorites", ascending),
+    );
+    const savedDesc = await client.query(
+      savedSetsOptions(supabase, testUser.id, "favorites", descending),
+    );
+    expect(searchAsc.map(({ id }) => id)).toEqual(ids.slice(0, 2));
+    expect(searchDesc.map(({ id }) => id)).toEqual([lastId, middleId]);
+    expect(savedAsc.map(({ id }) => id)).toEqual(ids);
+    expect(savedDesc.map(({ id }) => id)).toEqual(ids.toReversed());
   },
 );
 

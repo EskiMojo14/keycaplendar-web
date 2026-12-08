@@ -314,9 +314,9 @@ isOneToOne: false
           Views: {
             "keysets_with_status": {
                   Row: {
-                    "_eta": string | null,"_eta_precision": Database["public"]['Enums']["date_precision"] | null,"_original_eta": string | null,"_original_eta_precision": Database["public"]['Enums']["date_precision"] | null,"_ship_date": string | null,"_ship_date_precision": Database["public"]['Enums']["date_precision"] | null,"colorway": string,"created_at": string,"details": string,"eta": string | null,"gb_end": string | null,"gb_launch": string | null,"gb_launch_precision": Database["public"]['Enums']["date_precision"],"ic_date": string,"id": string,"manufacturer": string | null,"material": string | null,"notes": string | null,"original_eta": string | null,"profile": string,"revision": number | null,"sales_graph": string | null,"seed_color": string | null,"ship_date": string | null,"shipped": boolean | null,"short_id": string,"status": Database["public"]['Enums']["keyset_status"] | null,"status_override": Database["public"]['Enums']["keyset_status"] | null,"supplemental_images": (string)[],"thumbnail": string,"updated_at": string
+                    "_eta": string | null,"_eta_precision": Database["public"]['Enums']["date_precision"] | null,"_original_eta": string | null,"_original_eta_precision": Database["public"]['Enums']["date_precision"] | null,"_ship_date": string | null,"_ship_date_precision": Database["public"]['Enums']["date_precision"] | null,"colorway": string,"created_at": string,"details": string,"eta": string | null,"gb_end": string | null,"gb_launch": string | null,"gb_launch_precision": Database["public"]['Enums']["date_precision"],"ic_date": string,"id": string,"manufacturer": string | null,"material": string | null,"notes": string | null,"original_eta": string | null,"profile": string,"revision": number | null,"sales_graph": string | null,"seed_color": string | null,"ship_date": string | null,"shipped": boolean | null,"short_id": string,"status": Database["public"]['Enums']["keyset_status"] | null,"status_override": Database["public"]['Enums']["keyset_status"] | null,"supplemental_images": (string)[],"thumbnail": string,"updated_at": string,"sort_designer": string | null
                   }
-                  ComputedFields: never
+                  ComputedFields: "sort_designer"
                   Insert: {
                            "_eta"?: string | null,"_eta_precision"?: Database["public"]['Enums']["date_precision"] | null,"_original_eta"?: string | null,"_original_eta_precision"?: Database["public"]['Enums']["date_precision"] | null,"_ship_date"?: string | null,"_ship_date_precision"?: Database["public"]['Enums']["date_precision"] | null,"colorway"?: string | null,"created_at"?: string | null,"details"?: string | null,"eta"?: string | null,"gb_end"?: string | null,"gb_launch"?: string | null,"gb_launch_precision"?: Database["public"]['Enums']["date_precision"] | null,"ic_date"?: string | null,"id"?: string | null,"manufacturer"?: string | null,"material"?: string | null,"notes"?: string | null,"original_eta"?: string | null,"profile"?: string | null,"revision"?: number | null,"sales_graph"?: string | null,"seed_color"?: string | null,"ship_date"?: string | null,"shipped"?: boolean | null,"short_id"?: string | null,"status"?: never,"status_override"?: Database["public"]['Enums']["keyset_status"] | null,"supplemental_images"?: (string)[] | null,"thumbnail"?: string | null,"updated_at"?: string | null
                          }
@@ -463,6 +463,9 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"sort_designer":
+{ Args: { "": Database["public"]['Views']["keysets_with_status"]['Row'] }; Returns: { error: true } & "the function public.sort_designer with parameter or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache"
+                           },
 "unlink_designer_user":
 { Args: { "p_designer_username": string }; Returns: undefined
                            }

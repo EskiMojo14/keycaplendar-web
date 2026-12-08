@@ -107,6 +107,26 @@ export const GroupedByMonth = meta.story({
   },
 });
 
+export const SortedByDesigner = meta.story({
+  args: { sort: { sortBy: "designer", sortDir: "asc" }, groupBy: "designer" },
+  beforeEach({ msw }) {
+    msw.use(
+      http.get(endpoint, () =>
+        resultsResponse([
+          { ...katLich, thumbnail: katLichThumbnail, designers: ["Zoe", "Alice"] },
+          { ...wsMizu, thumbnail: wsMizuThumbnail, designers: ["Zoe"] },
+        ]),
+      ),
+    );
+  },
+  play: async ({ canvas }) => {
+    await canvas.findByRole("heading", { name: "Alice", level: 2 });
+    const headings = canvas.getAllByRole("heading", { level: 2 });
+    await expect(headings.map((heading) => heading.textContent)).toEqual(["Alice", "Zoe"]);
+    await expect(canvas.getByText(/Designer, A-Z/)).toBeInTheDocument();
+  },
+});
+
 export const MonthGroupingWithNameSort = GroupedByMonth.extend({
   args: { sort: { sortBy: "name", sortDir: "asc" }, groupBy: "gb_launch" },
 });

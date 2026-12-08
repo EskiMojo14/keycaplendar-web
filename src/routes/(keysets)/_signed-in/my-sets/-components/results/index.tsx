@@ -90,11 +90,12 @@ function ResultsData({ tab, accountId, supabase, sort, groupBy }: MySetsResultsP
   );
   const fields = {
     name: sortCopy.sort.name,
+    designer: sortCopy.sort.designer,
     gb_launch: sortCopy.sort.groupBuy,
     ic_date: sortCopy.sort.interestCheck,
   };
   const order =
-    sort.sortBy === "name"
+    sort.sortBy === "name" || sort.sortBy === "designer"
       ? sort.sortDir === "asc"
         ? sortCopy.sort.ascending
         : sortCopy.sort.descending
@@ -122,6 +123,7 @@ function ResultsData({ tab, accountId, supabase, sort, groupBy }: MySetsResultsP
           key={JSON.stringify([accountId, tab])}
           keysets={results.data}
           groupBy={groupBy === "none" ? undefined : groupBy}
+          designerOrder={sort.sortBy === "designer" ? sort.sortDir : undefined}
           suspendPalette={false}
         />
       </section>

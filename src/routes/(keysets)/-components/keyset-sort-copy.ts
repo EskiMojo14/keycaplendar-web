@@ -6,6 +6,7 @@ export const sort = {
   quarter: (quarter: number, year: number) => `Q${quarter} ${year}`,
   bestMatch: "Best match",
   name: "Name",
+  designer: "Designer",
   groupBuy: "Group-buy launch",
   interestCheck: "IC date",
   ascending: "A-Z",
