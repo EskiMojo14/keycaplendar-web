@@ -10,11 +10,11 @@ import { MdSymbol } from "#/shared/components/symbol";
 import { InternalLinkTab, TabNav } from "#/shared/components/tabs";
 import { Wordmark } from "#/shared/components/wordmark";
 import { pageMetadata } from "#/shared/lib/metadata";
-import { sortParamsEntries } from "#/shared/lib/sort";
+import { sortDirSchema } from "#/shared/lib/sort";
 import { parseParams } from "#/utils/route";
 
 import { ExploreContent, ExploreFiltersAction } from "./-components/explore-content";
-import { panelId, tabsSchema } from "./-constants";
+import { defaultExploreSortDir, exploreSortDefaults, panelId, tabsSchema } from "./-constants";
 import * as copy from "./-copy";
 
 import exploreCss from "./-components/explore-content/index.css?url";
@@ -24,7 +24,8 @@ const paramsSchema = v.object({
 });
 const parseExploreParams = parseParams(paramsSchema);
 const searchSchema = v.looseObject({
-  ...sortParamsEntries(v.optional(v.fallback(keysetSortBySchema, "name"), "name")),
+  sortBy: v.fallback(v.optional(keysetSortBySchema), undefined),
+  sortDir: v.optional(sortDirSchema),
   groupBy: v.fallback(v.optional(keysetGroupingSchema), undefined),
 });
 
@@ -91,7 +92,11 @@ function ExploreTabs() {
 // oxlint-disable-next-line react/only-export-components
 function RouteComponent() {
   const { tab = "calendar" } = Route.useParams();
-  const { sortBy, sortDir, groupBy = defaultKeysetGrouping(sortBy) } = Route.useSearch();
+  const defaults = exploreSortDefaults[tab];
+  const search = Route.useSearch();
+  const sortBy = search.sortBy ?? defaults.sortBy;
+  const defaultSortDir = defaultExploreSortDir(tab, sortBy);
+  const { sortDir = defaultSortDir, groupBy = defaultKeysetGrouping(sortBy) } = search;
   const navigate = Route.useNavigate();
 
   return (
@@ -101,11 +106,14 @@ function RouteComponent() {
       sortDir={sortDir}
       groupBy={groupBy}
       onSortChange={(next) => {
+        const nextDefaultSortDir = defaultExploreSortDir(tab, next.sortBy);
         void navigate({
           search: (previous) => ({
             ...previous,
-            ...next,
-            groupBy: previous.sortBy === next.sortBy ? previous.groupBy : undefined,
+            sortBy: next.sortBy === defaults.sortBy ? undefined : next.sortBy,
+            sortDir: next.sortDir === nextDefaultSortDir ? undefined : next.sortDir,
+            groupBy:
+              (previous.sortBy ?? defaults.sortBy) === next.sortBy ? previous.groupBy : undefined,
           }),
           replace: true,
           resetScroll: false,

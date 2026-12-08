@@ -2,7 +2,7 @@ import { materialShape } from "@kyralabs/m3e-shapes";
 import { useEffect } from "react";
 import BEMHelper from "react-bem-helper";
 
-import { panelId, type Tab } from "#/routes/(keysets)/(explore)/-constants";
+import { exploreSortDefaults, panelId, type Tab } from "#/routes/(keysets)/(explore)/-constants";
 import * as copy from "#/routes/(keysets)/(explore)/-copy";
 import {
   keysetGroupingOptions,
@@ -69,6 +69,10 @@ export function ExploreContent({
     },
     [dispatch],
   );
+  const defaults = exploreSortDefaults[tab];
+  const sortOptions = keysetSortOptions.map((option) =>
+    option.value === defaults.sortBy ? { ...option, defaultOrder: defaults.sortDir } : option,
+  );
 
   return (
     <div {...bem()}>
@@ -95,7 +99,7 @@ export function ExploreContent({
             sortDir={sortDir}
             sortByLabel={sortCopy.sort.sortBy}
             orderLabel={sortCopy.sort.order}
-            options={keysetSortOptions}
+            options={sortOptions}
             onChange={onSortChange}
             grouping={{
               label: sortCopy.grouping.label,
