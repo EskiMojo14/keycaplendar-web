@@ -1,28 +1,52 @@
-import { useState } from "react";
-import { expect, fn } from "storybook/test";
+import { useState, type PropsWithChildren } from "react";
+import { Provider } from "react-redux";
+import { expect, fn, waitFor } from "storybook/test";
 
 import {
+  PublicDetailActions,
   SavedSetButtons,
+  SavedSetsError,
   SavedSetsStatus,
 } from "#/routes/(keysets)/keysets/-components/detail-actions";
 import * as copy from "#/routes/(keysets)/keysets/-components/detail-actions/copy";
-import { Button } from "#/shared/components/buttons/button";
 import { LoadingIndicator } from "#/shared/components/loading-indicator";
+import { SnackbarHost } from "#/shared/components/snackbar";
 import type { UserKeysetCategory } from "#/shared/lib/user-keysets";
+import { makeStore } from "#/shared/store";
 import preview from "#storybook/preview";
 import katLichThumbnail from "#test/common/fixtures/kat-lich.png?url";
 import { katLich, wsMizu } from "#test/common/fixtures/keysets";
 import wsMizuThumbnail from "#test/common/fixtures/ws-mizu.jpg?url";
+import { mockShareSupport } from "#test/common/share-support";
 
 import { KeysetDetail } from ".";
 
 import "./index.css";
+
+const shareUrl = `https://keycaplendar.eskimojo.dev/keysets/${katLich.id}/KAT%20Lich`;
+
+function DetailStoryProvider({ children }: PropsWithChildren) {
+  const [store] = useState(makeStore);
+  return (
+    <Provider store={store}>
+      {children}
+      <SnackbarHost />
+    </Provider>
+  );
+}
 
 const meta = preview.meta({
   title: "Features/Keyset/Detail",
   component: KeysetDetail,
   args: { keyset: { ...katLich, thumbnail: katLichThumbnail } },
   parameters: { layout: "fullscreen" },
+  decorators: [
+    (Story) => (
+      <DetailStoryProvider>
+        <Story />
+      </DetailStoryProvider>
+    ),
+  ],
 });
 
 export const WithSeedColour = meta.story({
@@ -38,6 +62,43 @@ export const Phone = meta.story({
   globals: { viewport: { value: "mobile2", isRotated: false } },
 });
 
+export const SignedOut = meta.story({
+  args: { actions: <PublicDetailActions shareUrl={shareUrl} seedColor={katLich.seed_color} /> },
+  beforeEach() {
+    const cleanup = mockShareSupport(undefined, undefined);
+    return () => cleanup.dispose();
+  },
+  play: async ({ canvas, userEvent }) => {
+    const copyLink = canvas.getByRole("button", { name: "Copy link" });
+    const seed = canvas.getByRole("button", { name: "Seed colour" });
+    await expect(copyLink).toBeVisible();
+    await expect(seed).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: "Favourite" })).not.toBeInTheDocument();
+    await userEvent.tab();
+    await expect(copyLink).toHaveFocus();
+    await userEvent.keyboard("{End}");
+    await expect(seed).toHaveFocus();
+  },
+});
+
+export const SignedOutOnPhone = SignedOut.extend({
+  globals: { viewport: { value: "mobile2", isRotated: false } },
+});
+
+const shareKeyset = fn(async (_data: ShareData) => {});
+
+export const NativeSharing = SignedOut.extend({
+  beforeEach() {
+    const cleanup = mockShareSupport(shareKeyset, () => true);
+    return () => cleanup.dispose();
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Share" }));
+    await expect(shareKeyset).toHaveBeenCalledWith({ url: shareUrl });
+    await expect(canvas.getByRole("button", { name: "Seed colour" })).toBeVisible();
+  },
+});
+
 interface InteractiveSavedSetsProps {
   canEdit?: boolean;
 }
@@ -47,6 +108,7 @@ function InteractiveSavedSets({ canEdit }: InteractiveSavedSetsProps) {
   return (
     <SavedSetButtons
       keysetId={katLich.id}
+      shareUrl={shareUrl}
       selected={selected}
       seedColor={katLich.seed_color}
       canEdit={canEdit}
@@ -110,7 +172,12 @@ export const EditorActionsOnPhone = EditorActions.extend({
 export const EditorActionsLoading = meta.story({
   args: {
     actions: (
-      <SavedSetsStatus keysetId={katLich.id} seedColor={katLich.seed_color} canEdit>
+      <SavedSetsStatus
+        keysetId={katLich.id}
+        shareUrl={shareUrl}
+        seedColor={katLich.seed_color}
+        canEdit
+      >
         <LoadingIndicator label={copy.savedSets.loading} />
       </SavedSetsStatus>
     ),
@@ -125,7 +192,13 @@ export const SavedSetsWithoutSeedColour = meta.story({
   args: {
     keyset: { ...katLich, thumbnail: katLichThumbnail, seed_color: null },
     actions: (
-      <SavedSetButtons keysetId={katLich.id} selected={[]} seedColor={null} onToggle={fn()} />
+      <SavedSetButtons
+        keysetId={katLich.id}
+        shareUrl={shareUrl}
+        selected={[]}
+        seedColor={null}
+        onToggle={fn()}
+      />
     ),
   },
   play: async ({ canvas }) => {
@@ -139,7 +212,7 @@ export const SavedSetsWithoutSeedColour = meta.story({
 export const SavedSetsLoadingOnPhone = meta.story({
   args: {
     actions: (
-      <SavedSetsStatus keysetId={katLich.id} seedColor={katLich.seed_color}>
+      <SavedSetsStatus keysetId={katLich.id} shareUrl={shareUrl} seedColor={katLich.seed_color}>
         <LoadingIndicator label={copy.savedSets.loading} />
       </SavedSetsStatus>
     ),
@@ -152,19 +225,20 @@ const retrySavedSets = fn();
 export const SavedSetsErrorOnPhone = meta.story({
   args: {
     actions: (
-      <SavedSetsStatus keysetId={katLich.id} seedColor={katLich.seed_color}>
-        <div role="alert">
-          {copy.savedSets.loadError}{" "}
-          <Button color="text" onClick={retrySavedSets}>
-            {copy.savedSets.retry}
-          </Button>
-        </div>
-      </SavedSetsStatus>
+      <SavedSetsError
+        keysetId={katLich.id}
+        shareUrl={shareUrl}
+        seedColor={katLich.seed_color}
+        reset={retrySavedSets}
+      />
     ),
   },
   globals: { viewport: { value: "mobile2", isRotated: false } },
   play: async ({ canvas, userEvent }) => {
-    await expect(canvas.getByRole("alert")).toBeVisible();
+    await waitFor(() =>
+      expect(canvas.getByText(copy.savedSets.loadError, { exact: true })).toBeVisible(),
+    );
+    await expect(canvas.queryByRole("alert")).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: "Retry" }));
     await expect(retrySavedSets).toHaveBeenCalledOnce();
   },

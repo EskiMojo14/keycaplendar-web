@@ -71,9 +71,10 @@ receive `NavigationRail` directly through `navigation`.
 Rail destinations are centred vertically independently of the FAB. On short
 screens, the destination list scrolls rather than overlapping the FAB.
 
-On signed-in keyset detail pages, `staticData.hideMobileNavigationWhenSignedIn`
-replaces bottom navigation with the saved-set toolbar. Navigation remains
-available on larger screens, when signed out, and on route error or not-found
+On keyset detail pages, `staticData.hideMobileNavigation`
+replaces bottom navigation with the detail toolbar. Signed-out users get only
+sharing and seed-colour actions; signed-in users also get saved-set controls.
+Navigation remains available on larger screens and on route error or not-found
 fallbacks. The bottom bar translates out and back in; outgoing links become
 inert immediately, and reduced motion removes the translation. Its layout space
 is retained for the floating actions and snackbar clearance. During exit, the

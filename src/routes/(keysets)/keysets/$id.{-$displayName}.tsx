@@ -3,11 +3,11 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 
 import { Wordmark } from "#/shared/components/wordmark";
 import { canEditKeysets } from "#/shared/lib/auth/account";
-import { pageMetadata } from "#/shared/lib/metadata";
+import { applicationOrigin, pageMetadata } from "#/shared/lib/metadata";
 import { savedSetMembershipOptions } from "#/shared/lib/user-keyset-queries";
 import { promiseAllKeyed } from "#/utils";
 
-import { DetailActions } from "./-components/detail-actions";
+import { DetailActions, PublicDetailActions } from "./-components/detail-actions";
 import { DetailBack } from "./-components/detail-back";
 import { KeysetDetail } from "./-components/keyset-detail";
 import * as copy from "./-detail-copy";
@@ -17,7 +17,7 @@ import detailStyles from "./-components/keyset-detail/index.css?url";
 
 export const Route = createFileRoute("/(keysets)/keysets/$id/{-$displayName}")({
   staticData: {
-    hideMobileNavigationWhenSignedIn: true,
+    hideMobileNavigation: true,
     appBar: {
       title: <Wordmark />,
       navigation: <DetailBack />,
@@ -85,14 +85,20 @@ function useKeyset() {
 function RouteComponent() {
   const keyset = useKeyset();
   const { supabase, account } = Route.useRouteContext();
+  const displayName = `${keyset.profile} ${keyset.colorway}`;
+  const sharePath = `/keysets/${encodeURIComponent(keyset.id)}/${encodeURIComponent(displayName)}`;
+  const shareUrl = new URL(sharePath, applicationOrigin).href;
   const actions = account ? (
     <DetailActions
       keysetId={keyset.id}
+      shareUrl={shareUrl}
       accountId={account.id}
       seedColor={keyset.seed_color}
       supabase={supabase}
       canEdit={canEditKeysets(account)}
     />
-  ) : undefined;
+  ) : (
+    <PublicDetailActions shareUrl={shareUrl} seedColor={keyset.seed_color} />
+  );
   return <KeysetDetail keyset={keyset} actions={actions} />;
 }

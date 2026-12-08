@@ -360,11 +360,36 @@ catalogueTest(
   },
 );
 
-catalogueTest("signed-out detail does not offer saved-set actions", async ({ page }) => {
+catalogueTest("signed-out detail offers only copying and seed-colour actions", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, "share", { configurable: true, value: undefined });
+  });
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.setViewportSize({ width: 390, height: 800 });
-  await page.goto(`/keysets/${wsMizu.id}`);
+  await page.goto(`/keysets/${wsMizu.id}?ref=shared#keyset`);
   await expect(page.getByRole("heading", { name: "WS Mizu", level: 1 })).toBeVisible();
-  await expect(page.getByRole("toolbar", { name: "Keyset actions" })).toHaveCount(0);
+  const toolbar = page.getByRole("toolbar", { name: "Keyset actions" });
+  await expect(toolbar).toBeVisible();
+  await expect(toolbar.getByRole("button")).toHaveCount(2);
+  await expect(toolbar.getByRole("button", { name: "Seed colour" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Favourite", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Bought", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Hidden", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Edit keyset" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Search", exact: true })).toHaveCount(0);
+  await toolbar.getByRole("button", { name: "Copy link" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Link copied to clipboard.", { exact: true })).toBeVisible();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toBe(`https://keycaplendar.eskimojo.dev/keysets/${wsMizu.id}/WS%20Mizu`);
+  await toolbar.getByRole("button", { name: "Seed colour" }).click();
+  await page.getByRole("button", { name: "Preferences" }).click();
+  await page.getByRole("tab", { name: "Seed colour" }).click();
+  await expect(page.getByRole("textbox", { name: "Hex colour" })).toHaveValue("#2E516B");
+  await page.getByRole("button", { name: "Done" }).click();
+  await page.setViewportSize({ width: 905, height: 800 });
+  await expect(toolbar).toBeVisible();
+  await expect(toolbar.getByRole("button")).toHaveCount(2);
   await expect(page.getByRole("link", { name: "Search", exact: true })).toBeVisible();
 });
 
@@ -439,14 +464,21 @@ authenticatedTest(
     );
     await page.getByRole("link", { name: "WS Mizu" }).click();
     response.resolve();
-    await expect(page.getByRole("alert")).toContainText("Could not load saved-set status.", {
-      timeout: 15_000,
-    });
+    await expect(
+      page
+        .getByRole("region", { name: "Notifications" })
+        .getByText("Could not load saved-set status.", { exact: true }),
+    ).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole("alert")).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Seed colour" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Search", exact: true })).toHaveCount(0);
     failing = false;
-    await page.getByRole("button", { name: "Retry" }).click();
+    await page.getByRole("button", { name: "Retry" }).focus();
+    await page.keyboard.press("Enter");
     await expect(page.getByRole("button", { name: "Favourite", exact: true })).toBeVisible();
+    await expect(page.getByText("Could not load saved-set status.", { exact: true })).toHaveCount(
+      0,
+    );
   },
 );
 

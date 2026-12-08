@@ -58,7 +58,8 @@ verified project decisions.
 - [Sorting controls](sorting.md): Controlled sort popovers, field-specific
   order labels and defaults, and consumer-owned state.
 - [Link buttons](link-buttons.md): Button-family organization, native external
-  anchors, typed internal navigation, custom icon shapes, and disabled behavior.
+  anchors, typed internal navigation, reusable sharing with clipboard fallback,
+  custom icon shapes, and disabled behavior.
 - [Haptics](haptics.md): Shared `web-haptics` instance, which interactions give
   feedback, and how to test it.
 - [Sounds](sounds.md): Preference-gated Material sound effects, which

@@ -59,9 +59,13 @@ when the error clears or its owner unmounts, and report a subsequent failed
 retry again. Initial loading and initial errors still use their usual loading
 and error boundaries.
 
-Search and My Sets share
+Search, My Sets and keyset details share
 [`useFetchErrorSnackbar`](<../src/routes/(keysets)/-components/use-fetch-error-snackbar.ts>)
 for this lifecycle.
+
+Saved-set status on keyset details also uses a retryable snackbar for initial
+failures, keeping sharing and seed-colour actions available while saved-set
+controls cannot be loaded.
 
 ## Authentication errors
 

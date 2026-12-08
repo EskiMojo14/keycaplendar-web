@@ -47,13 +47,18 @@ overflow discoverable and keep the FAB and toolbar within the available area.
 There is no automatic overflow menu, scroll-triggered collapse or page
 positioning.
 
-Signed-in keyset details use a vibrant floating toolbar for saved-set toggles.
+Keyset details use a vibrant floating toolbar for sharing and seed-colour actions,
+with saved-set toggles for signed-in users. Share/Copy link is a standard action
+without a persistent background, not a tonal selection toggle.
 It is horizontal and centred 16px above the safe-area bottom on phones and
 small tablets, replacing bottom navigation; from 905px it becomes vertical,
 centred at the viewport's end edge with 24px clearance. The detail route
 preloads saved-set status alongside the keyset, so the complete toolbar enters
-without resizing. Retryable errors and subsequent loading occupy the mobile
-toolbar's place, and the shell reserves space for the toolbar and snackbars.
+without resizing. Subsequent loading occupies the mobile toolbar's place.
+Initial and background saved-set failures use persistent, dismissible snackbars
+with a Retry action, rather than inline errors. Sharing and seed-colour actions
+stay available, and cached saved-set controls remain visible after a failed
+refetch. The shell reserves space for the toolbar and snackbars.
 See [Responsive navigation](navigation.md).
 Saved-set toggles remain interactive while changes save. Their latest selection
 is shown immediately; changes to each button are debounced for 400ms, and
