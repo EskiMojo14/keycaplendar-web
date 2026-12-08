@@ -71,6 +71,18 @@ receive `NavigationRail` directly through `navigation`.
 Rail destinations are centred vertically independently of the FAB. On short
 screens, the destination list scrolls rather than overlapping the FAB.
 
+On signed-in keyset detail pages, `staticData.hideMobileNavigationWhenSignedIn`
+replaces bottom navigation with the saved-set toolbar. Navigation remains
+available on larger screens, when signed out, and on route error or not-found
+fallbacks. The bottom bar translates out and back in; outgoing links become
+inert immediately, and reduced motion removes the translation. Its layout space
+is retained for the floating actions and snackbar clearance. During exit, the
+bar stays above the incoming toolbar and shared-element snapshots.
+
+The detail page's palette applies to the application shell, including that
+reserved space. Preferences remain in the global palette because the dialog is
+portaled to the document body, outside the route-coloured shell.
+
 The application displays its logo and wordmark in the Explore app-bar title.
 If migrating from the removed `NavigationRail` `logo` prop, remove that prop and
 place any desired branding in the page header or app-bar title instead.
@@ -301,7 +313,8 @@ After a pathname change commits, the application router focuses a visible, enabl
 `data-route-focus` target, the first visible `h1`, or `main`, in that order, without
 scrolling. Search uses its search input as the preferred target. A non-focusable
 target without `tabindex` receives `-1` so it can be focused without adding a
-Tab stop. Initial loading and
+Tab stop. Returning from a keyset detail to Search focuses `main` instead of
+the search field, so the mobile keyboard does not open. Initial loading and
 same-path search/hash updates leave focus alone. This also applies without
 View Transitions support and when a navigation opts out of animation.
 

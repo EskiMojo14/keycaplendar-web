@@ -44,7 +44,7 @@ catalogueTest(
     await page.getByRole("link", { name: "WS Mizu" }).click();
     await expect(page.getByRole("heading", { name: "WS Mizu", level: 1 })).toBeFocused();
     await page.goBack();
-    await expect(search).toBeFocused();
+    await expect(page.getByRole("main")).toBeFocused();
     await page.getByRole("link", { name: "Statistics", exact: true }).click();
     await page.getByRole("link", { name: "Search", exact: true }).click();
     await expect(search).toBeFocused();
@@ -294,10 +294,69 @@ catalogueTest("a directly opened keyset goes back to Explore", async ({ page }) 
 });
 
 catalogueTest("signed-out detail does not offer saved-set actions", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
   await page.goto(`/keysets/${wsMizu.id}`);
   await expect(page.getByRole("heading", { name: "WS Mizu", level: 1 })).toBeVisible();
-  await expect(page.getByRole("group", { name: "Save this keyset" })).toHaveCount(0);
+  await expect(page.getByRole("toolbar", { name: "Keyset actions" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Search", exact: true })).toBeVisible();
 });
+
+authenticatedTest("mobile detail replaces navigation until the user returns", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/search?query=Mizu");
+  await expect(page.getByRole("link", { name: "Search", exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "WS Mizu" }).click();
+  await expect(page.getByRole("toolbar", { name: "Keyset actions" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Search", exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Seed colour" }).click();
+  await expect(page.context()).toHaveCookie("keycaplendar-seed_color", "%232e516b");
+  await page.getByRole("button", { name: "Preferences" }).click();
+  await page.getByRole("tab", { name: "Seed colour" }).click();
+  await expect(page.getByRole("textbox", { name: "Hex colour" })).toHaveValue("#2E516B");
+  await page.getByRole("button", { name: "Done" }).click();
+  await page.setViewportSize({ width: 905, height: 800 });
+  await expect(page.getByRole("link", { name: "Search", exact: true })).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 800 });
+  await expect(page.getByRole("link", { name: "Search", exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Go back" }).click();
+  await expect(page.getByRole("link", { name: "Search", exact: true })).toBeVisible();
+  await expect(page.getByRole("main")).toBeFocused();
+  await page.goto("/keysets/not-a-real-keyset");
+  await expect(page.getByRole("link", { name: "Search", exact: true })).toBeVisible();
+});
+
+authenticatedTest(
+  "mobile detail keeps the seed action available while saved-set status fails and retries",
+  async ({ page, network, testStack }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    const response = Promise.withResolvers<void>();
+    testStack.defer(() => response.resolve());
+    let failing = true;
+    await page.goto("/search?query=Mizu");
+    network.use(
+      http.get("*/rest/v1/user_keysets", async () => {
+        await response.promise;
+        return failing
+          ? HttpResponse.json({ message: "Unavailable" }, { status: 400 })
+          : HttpResponse.json([]);
+      }),
+    );
+    await page.getByRole("link", { name: "WS Mizu" }).click();
+    await expect(
+      page.getByRole("progressbar", { name: "Loading saved-set status…" }),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Seed colour" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Search", exact: true })).toHaveCount(0);
+    response.resolve();
+    await expect(page.getByRole("alert")).toContainText("Could not load saved-set status.", {
+      timeout: 15_000,
+    });
+    await expect(page.getByRole("button", { name: "Seed colour" })).toBeVisible();
+    failing = false;
+    await page.getByRole("button", { name: "Retry" }).click();
+    await expect(page.getByRole("button", { name: "Favourite", exact: true })).toBeVisible();
+  },
+);
 
 authenticatedTest("detail saved sets persist independently and update search", async ({ page }) => {
   await page.goto("/search?query=Mizu");

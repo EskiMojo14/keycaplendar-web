@@ -133,11 +133,11 @@ and do not extract colours from thumbnails while rendering. Search and detail
 routes and My Sets preload the palette stylesheets on the server. My Sets cards
 use non-suspending stylesheet links so a newly encountered palette does not
 replace the incoming tab with a loading fallback during its view transition.
-If no seed is stored,
-the content inherits the user's theme. The detail palette is scoped to its
-content, app bar and footer, not the navigation or preferences dialog. The
-shell keeps its app bar and footer mounted across navigation and uses the
-deepest matched loader's `seed_color` for their palette. This is the loader's
+If no seed is stored, the content inherits the user's theme. The detail palette
+applies to the page shell, including navigation. The preferences dialog is
+portaled outside the shell and retains the user's global palette. The shell
+keeps its app bar and footer mounted across navigation and uses the deepest
+matched loader's `seed_color` for its palette. This is the loader's
 snapshot; a background query refresh alone does not update the shell until the
 loader runs again. The local catalogue seeds contain colours extracted from
 their thumbnails with the same 128px browser helper.

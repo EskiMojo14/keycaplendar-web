@@ -25,6 +25,40 @@ beforeEach(async () => {
   await page.viewport(1024, 768);
 });
 
+test("hiding mobile navigation removes its links from keyboard access and restores them", async () => {
+  await page.viewport(390, 800);
+  const { rerender } = await page.render(
+    <NavigationRail aria-label="Primary">
+      <ExternalLinkNavigationItem href="#calendar" icon={<MdSymbol>calendar_month</MdSymbol>}>
+        Calendar
+      </ExternalLinkNavigationItem>
+    </NavigationRail>,
+  );
+  await expect.element(page.getByRole("link", { name: "Calendar" })).toBeVisible();
+  await rerender(
+    <NavigationRail aria-label="Primary" hideOnMobile>
+      <ExternalLinkNavigationItem href="#calendar" icon={<MdSymbol>calendar_month</MdSymbol>}>
+        Calendar
+      </ExternalLinkNavigationItem>
+    </NavigationRail>,
+  );
+  await expect.element(page.getByRole("link", { name: "Calendar" })).not.toBeInTheDocument();
+  await page.viewport(905, 800);
+  await expect.element(page.getByRole("link", { name: "Calendar" })).toBeVisible();
+  await page.viewport(390, 800);
+  await expect.element(page.getByRole("link", { name: "Calendar" })).not.toBeInTheDocument();
+  await rerender(
+    <NavigationRail aria-label="Primary">
+      <ExternalLinkNavigationItem href="#calendar" icon={<MdSymbol>calendar_month</MdSymbol>}>
+        Calendar
+      </ExternalLinkNavigationItem>
+    </NavigationRail>,
+  );
+  await expect.element(page.getByRole("link", { name: "Calendar" })).toBeVisible();
+  await userEvent.tab();
+  await expect.element(page.getByRole("link", { name: "Calendar" })).toHaveFocus();
+});
+
 function RemovableFabDemo() {
   const [visible, setVisible] = useState(true);
   return (

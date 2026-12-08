@@ -47,6 +47,20 @@ overflow discoverable and keep the FAB and toolbar within the available area.
 There is no automatic overflow menu, scroll-triggered collapse or page
 positioning.
 
+Signed-in keyset details use a vibrant floating toolbar for saved-set toggles.
+It is horizontal and centred 16px above the safe-area bottom on phones and
+small tablets, replacing bottom navigation; from 905px it becomes vertical,
+centred at the viewport's end edge with 24px clearance. Initial loading and
+retryable errors occupy the mobile toolbar's place, and the shell reserves
+space for the toolbar and snackbars. See [Responsive navigation](navigation.md).
+The Seed colour action saves the keyset's stored seed as the user's global
+preference. It remains available while saved-set status loads or fails. When
+the keyset has no seed, the action is unavailable with an accessible explanation.
+On route transitions the toolbar expands and collapses along its orientation;
+the mobile bar also extends its background below the viewport during motion.
+Reduced motion removes these animations. Browsers without view transitions
+still animate toolbar entry but remove it immediately on exit.
+
 The container exposes `role="toolbar"` and its orientation. Tab visits each
 control, as in the MD3 accessibility guidance. Arrow keys move between enabled
 actions, following the orientation and RTL, and Home/End reach either end.

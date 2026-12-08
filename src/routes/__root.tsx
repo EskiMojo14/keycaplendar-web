@@ -116,6 +116,7 @@ declare module "@tanstack/react-router" {
   interface StaticDataRouteOption {
     appBar?: RouteAppBarData;
     fabProps?: FabProps | null;
+    hideMobileNavigationWhenSignedIn?: boolean;
   }
 }
 
@@ -459,42 +460,48 @@ export function RootLayout({ children }: { children: ReactNode }) {
   const [sessionAccount, setSessionAccount] = useState<AccountIdentity | null | undefined>(
     undefined,
   );
-  const { appBar, fabProps, palette, initialAccount } = useMatches({
-    select: (matches) => {
-      const accountFromServer = matches[0]?.context.account ?? null;
-      if (
-        matches.some((match) => {
-          // Fuzzy not-found matches can retain successful status while rendering the root fallback.
-          // oxlint-disable-next-line eslint/no-underscore-dangle
-          return match.status === "error" || match.status === "notFound" || match._notFound;
-        })
-      ) {
+  const { appBar, fabProps, palette, initialAccount, hideMobileNavigationWhenSignedIn } =
+    useMatches({
+      select: (matches) => {
+        const accountFromServer = matches[0]?.context.account ?? null;
+        if (
+          matches.some((match) => {
+            // Fuzzy not-found matches can retain successful status while rendering the root fallback.
+            // oxlint-disable-next-line eslint/no-underscore-dangle
+            return match.status === "error" || match.status === "notFound" || match._notFound;
+          })
+        ) {
+          return {
+            appBar: undefined,
+            fabProps: undefined,
+            palette: undefined,
+            initialAccount: accountFromServer,
+            hideMobileNavigationWhenSignedIn: false,
+          };
+        }
+        const mergedAppBar = matches.reduce<RouteAppBarData | undefined>((previous, match) => {
+          const next = match.staticData.appBar;
+          if (!next) return previous;
+          return { ...previous, ...next };
+        }, undefined);
+        const routePalette = matches.reduce<string | undefined>((previous, match) => {
+          const data = match.loaderData;
+          if (!data || typeof data !== "object" || !("seed_color" in data)) return previous;
+          return typeof data.seed_color === "string" ? data.seed_color.slice(1) : undefined;
+        }, undefined);
         return {
-          appBar: undefined,
-          fabProps: undefined,
-          palette: undefined,
+          appBar: mergedAppBar,
+          fabProps: matches.findLast((match) => match.staticData.fabProps !== undefined)?.staticData
+            .fabProps,
+          palette: routePalette,
           initialAccount: accountFromServer,
+          hideMobileNavigationWhenSignedIn: matches.some(
+            (match) =>
+              match.status === "success" && match.staticData.hideMobileNavigationWhenSignedIn,
+          ),
         };
-      }
-      const mergedAppBar = matches.reduce<RouteAppBarData | undefined>((previous, match) => {
-        const next = match.staticData.appBar;
-        if (!next) return previous;
-        return { ...previous, ...next };
-      }, undefined);
-      const routePalette = matches.reduce<string | undefined>((previous, match) => {
-        const data = match.loaderData;
-        if (!data || typeof data !== "object" || !("seed_color" in data)) return previous;
-        return typeof data.seed_color === "string" ? data.seed_color.slice(1) : undefined;
-      }, undefined);
-      return {
-        appBar: mergedAppBar,
-        fabProps: matches.findLast((match) => match.staticData.fabProps !== undefined)?.staticData
-          .fabProps,
-        palette: routePalette,
-        initialAccount: accountFromServer,
-      };
-    },
-  });
+      },
+    });
   const account =
     sessionAccount === undefined
       ? initialAccount
@@ -554,6 +561,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
 
   return (
     <NavigationRailLayout
+      data-palette={palette}
       header={
         <RouteAppBar
           appBar={appBar}
@@ -564,7 +572,10 @@ export function RootLayout({ children }: { children: ReactNode }) {
       }
       footer={<Footer data-palette={palette} />}
       navigation={
-        <NavigationRail fabProps={fabProps}>
+        <NavigationRail
+          fabProps={fabProps}
+          hideOnMobile={Boolean(account && hideMobileNavigationWhenSignedIn)}
+        >
           <InternalLinkNavigationItem
             icon={<ExploreNavigationIcon />}
             to="/{-$tab}"
