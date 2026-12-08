@@ -64,6 +64,8 @@ export const SavedSets = meta.story({
     await expect(favourite).toHaveAttribute("aria-pressed", "true");
     await expect(bought).toHaveAttribute("aria-pressed", "true");
     await expect(hidden).toHaveAttribute("aria-pressed", "false");
+    await userEvent.click(favourite);
+    await expect(favourite).toHaveAttribute("aria-pressed", "false");
     const toolbar = canvas.getByRole("toolbar", { name: "Keyset actions" });
     await expect(toolbar).toHaveAttribute("aria-orientation", "vertical");
     await userEvent.keyboard("{ArrowDown}");

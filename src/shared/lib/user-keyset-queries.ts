@@ -1,6 +1,12 @@
 import { queryOptions } from "@tanstack/react-query";
 
 import type { createClient } from "#/shared/lib/supabase";
+import type { UserKeysetCategory } from "#/shared/lib/user-keysets";
+
+export interface SavedSetToggle {
+  category: UserKeysetCategory;
+  selected: boolean;
+}
 
 export function savedSetMembershipKey(accountId: string, keysetId: string) {
   return ["keyset-memberships", accountId, keysetId] as const;
@@ -8,6 +14,21 @@ export function savedSetMembershipKey(accountId: string, keysetId: string) {
 
 export function savedSetMutationKey(accountId: string, keysetId: string) {
   return ["update-keyset-membership", accountId, keysetId] as const;
+}
+
+export function savedSetMutationScope(accountId: string, keysetId: string) {
+  return { id: JSON.stringify(savedSetMutationKey(accountId, keysetId)) };
+}
+
+export function isSavedSetToggle(value: unknown): value is SavedSetToggle {
+  if (typeof value !== "object" || value === null) return false;
+  if (!("category" in value) || !("selected" in value)) return false;
+  return (
+    (value.category === "favorites" ||
+      value.category === "bought" ||
+      value.category === "hidden") &&
+    typeof value.selected === "boolean"
+  );
 }
 
 export function savedSetsAccountKey(accountId: string) {

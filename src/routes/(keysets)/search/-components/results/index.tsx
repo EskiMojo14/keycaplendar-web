@@ -20,6 +20,7 @@ import * as copy from "#/routes/(keysets)/search/-copy";
 import {
   favouriteKeysetsAccountOptions,
   favouriteKeysetsOptions,
+  keysetSearchAccountKey,
   keysetSearchOptions,
   searchResultLimit,
 } from "#/routes/(keysets)/search/-queries";
@@ -36,7 +37,9 @@ import type { createClient } from "#/shared/lib/supabase";
 import {
   savedSetMembershipKey,
   savedSetMutationKey,
+  savedSetMutationScope,
   savedSetsAccountKey,
+  type SavedSetToggle,
 } from "#/shared/lib/user-keyset-queries";
 import {
   addUserKeyset,
@@ -44,6 +47,7 @@ import {
   type UserKeysetCategory,
 } from "#/shared/lib/user-keysets";
 import { useAppDispatch } from "#/shared/store/hooks";
+import { promiseAllKeyed } from "#/utils";
 
 const bem = BEMHelper("search-results");
 const errorBackdrop = materialShape("Bun");
@@ -282,18 +286,25 @@ function FavouriteAction({ keyset, accountId, selected }: FavouriteActionProps) 
   const isMutating = useIsMutating({ mutationKey }) > 0;
   const mutation = useMutation({
     mutationKey,
-    mutationFn: async (wasSelected: boolean) => {
+    scope: savedSetMutationScope(accountId, keyset.id),
+    mutationFn: async ({ selected: wasSelected }: SavedSetToggle) => {
       const data = { keysetId: keyset.id, category: "favorites" as const };
       if (wasSelected) await remove({ data });
       else await add({ data });
     },
     onMutate: async () => {
-      await queryClient.cancelQueries({
-        queryKey: savedSetMembershipKey(accountId, keyset.id),
+      await promiseAllKeyed({
+        memberships: queryClient.cancelQueries({
+          queryKey: savedSetMembershipKey(accountId, keyset.id),
+        }),
+        savedSets: queryClient.cancelQueries({ queryKey: savedSetsAccountKey(accountId) }),
+        favourites: queryClient.cancelQueries({
+          queryKey: favouriteKeysetsAccountOptions(accountId).queryKey,
+        }),
+        search: queryClient.cancelQueries({ queryKey: keysetSearchAccountKey(accountId) }),
       });
-      await queryClient.cancelQueries({ queryKey: savedSetsAccountKey(accountId) });
     },
-    onSuccess: async (_result, wasSelected) => {
+    onSuccess: (_result, { selected: wasSelected }) => {
       const accountOptions = favouriteKeysetsAccountOptions(accountId);
       const membershipKey = savedSetMembershipKey(accountId, keyset.id);
       queryClient.setQueryData<Array<UserKeysetCategory>>(membershipKey, (previous) => {
@@ -313,11 +324,19 @@ function FavouriteAction({ keyset, accountId, selected }: FavouriteActionProps) 
           return previous.includes(keyset.id) ? previous : [...previous, keyset.id];
         },
       );
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: accountOptions.queryKey }),
-        queryClient.invalidateQueries({ queryKey: membershipKey }),
-        queryClient.invalidateQueries({ queryKey: savedSetsAccountKey(accountId) }),
-      ]);
+    },
+    onSettled: async () => {
+      if (queryClient.isMutating({ mutationKey, exact: true }) !== 1) return;
+      await promiseAllKeyed({
+        favourites: queryClient.invalidateQueries({
+          queryKey: favouriteKeysetsAccountOptions(accountId).queryKey,
+        }),
+        memberships: queryClient.invalidateQueries({
+          queryKey: savedSetMembershipKey(accountId, keyset.id),
+        }),
+        savedSets: queryClient.invalidateQueries({ queryKey: savedSetsAccountKey(accountId) }),
+        search: queryClient.invalidateQueries({ queryKey: keysetSearchAccountKey(accountId) }),
+      });
     },
     onError: (error) => {
       console.error("Could not update favourite.", error);
@@ -325,7 +344,7 @@ function FavouriteAction({ keyset, accountId, selected }: FavouriteActionProps) 
     },
   });
   const name = `${keyset.profile} ${keyset.colorway}`;
-  const displayedSelection = mutation.isPending ? !mutation.variables : selected;
+  const displayedSelection = mutation.isPending ? !mutation.variables.selected : selected;
   return (
     <IconButton
       color="standard"
@@ -334,7 +353,7 @@ function FavouriteAction({ keyset, accountId, selected }: FavouriteActionProps) 
       aria-disabled={selected === undefined || isMutating}
       icon={<MdSymbol fill={displayedSelection}>favorite</MdSymbol>}
       onClick={() => {
-        if (selected !== undefined) mutation.mutate(selected);
+        if (selected !== undefined) mutation.mutate({ category: "favorites", selected });
       }}
     />
   );
