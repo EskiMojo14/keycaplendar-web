@@ -17,9 +17,11 @@ const options: ReadonlyArray<SortOption<SearchSortBy>> = [
 
 interface SearchSortProps extends SortSelection<SearchSortBy> {
   onChange: (selection: SortSelection<SearchSortBy>) => void;
+  grouped: boolean;
+  onGroupedChange: (grouped: boolean) => void;
 }
 
-export function SearchSort({ onChange, ...selection }: SearchSortProps) {
+export function SearchSort({ onChange, grouped, onGroupedChange, ...selection }: SearchSortProps) {
   return (
     <SortModal
       {...selection}
@@ -27,7 +29,14 @@ export function SearchSort({ onChange, ...selection }: SearchSortProps) {
       sortByLabel={copy.sort.sortBy}
       orderLabel={copy.sort.order}
       options={options}
+      modified={selection.sortBy !== "relevance" || selection.sortDir !== "asc"}
       onChange={onChange}
+      grouping={{
+        label: copy.sort.grouped,
+        checked: selection.sortBy !== "relevance" && grouped,
+        disabled: selection.sortBy === "relevance",
+        onChange: onGroupedChange,
+      }}
     />
   );
 }

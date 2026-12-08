@@ -41,6 +41,7 @@ export function UsersSort() {
       sortByLabel={copy.sortOptions.sortBy}
       orderLabel={copy.sortOptions.order}
       options={options}
+      modified={selection.sortBy !== "last_sign_in_at" || selection.sortDir !== "desc"}
       onChange={(nextSelection) =>
         startTransition(async () => {
           setOptimisticSelection(nextSelection);

@@ -16,9 +16,12 @@ function SearchSortStory({
     sortBy: "relevance",
     sortDir: "asc",
   });
+  const [grouped, setGrouped] = useState(true);
   return (
     <SearchSort
       {...selection}
+      grouped={grouped}
+      onGroupedChange={setGrouped}
       onChange={(next) => {
         setSelection(next);
         onChange(next);
@@ -35,12 +38,20 @@ const meta = preview.meta({
 
 export const Default = meta.story({
   play: async ({ canvas, userEvent, args }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Sort" }));
+    const trigger = canvas.getByRole("button", { name: "Sort" });
+    await expect(trigger).not.toHaveAccessibleDescription("Sort settings changed");
+    await userEvent.click(trigger);
     const field = canvas.getByRole("combobox", { name: "Sort by" });
     await expect(field).toHaveValue("Best match");
+    const grouping = canvas.getByRole("switch", { name: "Grouped" });
+    await expect(grouping).toBeDisabled();
     await expect(canvas.queryByRole("group", { name: "Sort order" })).not.toBeInTheDocument();
     await userEvent.click(field);
     await userEvent.click(canvas.getByRole("option", { name: "Group-buy launch" }));
+    await expect(trigger).toHaveAccessibleDescription("Sort settings changed");
+    await expect(grouping).toBeChecked();
+    await userEvent.click(canvas.getByText("Grouped", { exact: true }));
+    await expect(grouping).not.toBeChecked();
     await expect(canvas.getByRole("button", { name: "Newest" })).toHaveAttribute(
       "aria-pressed",
       "true",

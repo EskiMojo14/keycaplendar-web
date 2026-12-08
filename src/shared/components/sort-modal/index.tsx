@@ -1,13 +1,17 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import bem from "react-bem-helper";
 
+import { Badge, BadgedBox } from "#/shared/components/badge";
 import { Button } from "#/shared/components/buttons/button";
 import { ButtonGroup } from "#/shared/components/buttons/button-group";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { MenuSheet } from "#/shared/components/menu";
+import { Switch } from "#/shared/components/switch";
 import { MdSymbol } from "#/shared/components/symbol";
 import { AutocompleteField } from "#/shared/components/text-field/autocomplete-field";
 import { sortDirSchema, type SortDir } from "#/shared/lib/sort";
+
+import * as copy from "./copy";
 
 const sortBem = bem("sort-modal");
 
@@ -35,6 +39,13 @@ export interface SortModalProps<Value extends string> extends SortSelection<Valu
   orderLabel: string;
   options: ReadonlyArray<SortOption<Value>>;
   onChange: (selection: SortSelection<Value>) => void;
+  modified?: boolean;
+  grouping?: {
+    label: string;
+    checked: boolean;
+    disabled?: boolean;
+    onChange: (checked: boolean) => void;
+  };
 }
 
 export function SortModal<Value extends string>({
@@ -45,7 +56,11 @@ export function SortModal<Value extends string>({
   sortBy,
   sortDir,
   onChange,
+  modified = false,
+  grouping,
 }: SortModalProps<Value>) {
+  const groupingId = useId();
+  const groupingLabelId = useId();
   const selectedOption = options.find((option) => option.value === sortBy);
   if (!selectedOption) throw new Error(`Unknown sort option: ${sortBy}`);
 
@@ -62,10 +77,15 @@ export function SortModal<Value extends string>({
         <IconButton
           {...props}
           aria-label={label}
+          aria-description={modified ? copy.modified : undefined}
           tooltip={label}
           tooltipOpts={{ placement: "bottom" }}
           color="standard"
-          icon={<MdSymbol>sort</MdSymbol>}
+          icon={
+            <BadgedBox badge={modified && <Badge />}>
+              <MdSymbol>sort</MdSymbol>
+            </BadgedBox>
+          }
         />
       )}
     >
@@ -107,6 +127,22 @@ export function SortModal<Value extends string>({
               );
             })}
           </ButtonGroup>
+        </div>
+      )}
+      {grouping && (
+        <div {...sortBem({ element: "grouping" })}>
+          <label htmlFor={groupingId} id={groupingLabelId}>
+            {grouping.label}
+          </label>
+          <Switch
+            id={groupingId}
+            aria-labelledby={groupingLabelId}
+            checked={grouping.checked}
+            disabled={grouping.disabled}
+            onCheckedChange={grouping.onChange}
+            selectedIcon={<MdSymbol>group_work</MdSymbol>}
+            unselectedIcon={<MdSymbol>group_work</MdSymbol>}
+          />
         </div>
       )}
     </MenuSheet>

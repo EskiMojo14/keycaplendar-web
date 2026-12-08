@@ -35,10 +35,21 @@ const options: ReadonlyArray<SortOption<SortField>> = [
 
 function SortStory(args: SortModalProps<SortField>) {
   const [selection, setSelection] = useState({ sortBy: args.sortBy, sortDir: args.sortDir });
+  const [grouped, setGrouped] = useState(args.grouping?.checked ?? false);
   return (
     <SortModal
       {...args}
       {...selection}
+      grouping={
+        args.grouping && {
+          ...args.grouping,
+          checked: grouped,
+          onChange: (checked) => {
+            setGrouped(checked);
+            args.grouping?.onChange(checked);
+          },
+        }
+      }
       onChange={(nextSelection) => {
         setSelection(nextSelection);
         args.onChange(nextSelection);
@@ -60,6 +71,27 @@ const meta = preview.meta({
     onChange: fn(),
   },
   parameters: { controls: { disable: true } },
+});
+
+export const Grouping = meta.story({
+  args: { grouping: { label: "Grouped", checked: true, onChange: fn() } },
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Sort items" }));
+    const grouping = canvas.getByRole("switch", { name: "Grouped" });
+    await expect(grouping).toBeChecked();
+    await userEvent.click(canvas.getByText("Grouped", { exact: true }));
+    await expect(grouping).not.toBeChecked();
+    await expect(args.grouping?.onChange).toHaveBeenCalledWith(false);
+  },
+});
+
+export const Modified = meta.story({
+  args: { modified: true },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: "Sort items" })).toHaveAccessibleDescription(
+      "Sort settings changed",
+    );
+  },
 });
 
 export const SortItems = meta.story({

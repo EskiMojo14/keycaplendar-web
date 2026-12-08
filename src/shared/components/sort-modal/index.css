@@ -7,4 +7,19 @@
     padding: 4px;
     margin: 8px -4px -4px;
   }
+
+  &__grouping {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-block-start: 16px;
+
+    > label {
+      color: var(--md-sys-color-on-surface);
+      font: var(--md-sys-typescale-body-large);
+      letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
+      cursor: pointer;
+    }
+  }
 }

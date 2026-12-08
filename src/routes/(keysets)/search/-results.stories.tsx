@@ -56,7 +56,13 @@ function RefreshableResults(props: RefreshableResultsProps) {
 const meta = preview.meta({
   title: "Features/Search/Results",
   component: SearchResults,
-  args: { query: "i", supabase, accountId: null, sort: { sortBy: "relevance", sortDir: "asc" } },
+  args: {
+    query: "i",
+    supabase,
+    accountId: null,
+    sort: { sortBy: "relevance", sortDir: "asc" },
+    grouped: true,
+  },
   parameters: { layout: "fullscreen", controls: { include: ["query"] } },
   decorators: [
     (Story) => {
@@ -83,6 +89,18 @@ export const Default = meta.story({
     await expect(heading).toBeVisible();
     await expect(canvas.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
     await expect(canvas.getByText("Top 2 matches")).toBeVisible();
+  },
+});
+
+export const GroupedByProfile = meta.story({
+  args: { sort: { sortBy: "name", sortDir: "asc" } },
+  beforeEach({ msw }) {
+    msw.use(http.post(endpoint, () => HttpResponse.json(keysets)));
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.findByRole("heading", { name: "KAT", level: 2 })).resolves.toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "WS", level: 2 })).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "KAT Lich", level: 3 })).toBeVisible();
   },
 });
 

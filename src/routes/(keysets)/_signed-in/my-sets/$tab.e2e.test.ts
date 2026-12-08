@@ -4,6 +4,7 @@ import { QueryClient } from "@tanstack/react-query";
 import * as v from "valibot";
 
 import { ExplorePage } from "#/routes/(keysets)/(explore)/{-$tab}.e2e.model";
+import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
 import { SignInPage } from "#/routes/sign-in.e2e.model";
 import { StatisticsPage } from "#/routes/statistics/$tab.e2e.model";
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
@@ -12,6 +13,7 @@ import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
 import { authenticationFixtures, createTest, expect, supabaseFixtures } from "#e2e/fixtures";
 import { signInWithLocalOAuth } from "#e2e/fixtures/local-sign-in";
 import { getLocalSupabase } from "#e2e/fixtures/local-supabase";
+import { katLich, wsMizu } from "#test/common/fixtures/keysets";
 
 import { MySetsPage } from "./$tab.e2e.model";
 import { savedSetsOptions } from "./-queries";
@@ -261,10 +263,23 @@ authenticatedTest(
     await expect(cards.nth(0)).toHaveAccessibleName(`${profile} Alpha`);
     await expect(cards.nth(1)).toHaveAccessibleName(`${profile} Beta`);
     await page.getByRole("button", { name: "Sort", exact: true }).click();
+    const grouping = page.getByRole("switch", { name: "Grouped" });
+    await expect(grouping).toBeChecked();
+    await expect(page.getByRole("heading", { name: profile, exact: true })).toBeVisible();
+    await page.getByText("Grouped", { exact: true }).click();
+    await expect(grouping).not.toBeChecked();
+    await expect(page.getByRole("heading", { name: profile, exact: true })).toHaveCount(0);
+    await page.reload();
+    await page.getByRole("button", { name: "Sort", exact: true }).click();
+    await expect(grouping).not.toBeChecked();
+    await page.getByText("Grouped", { exact: true }).click();
+    await expect(grouping).toBeChecked();
     await page.getByRole("combobox", { name: "Sort by" }).click();
     await expect(page.getByRole("option", { name: "Best match" })).toHaveCount(0);
     await page.getByRole("option", { name: "Group-buy launch" }).click();
     await expect(page).toHaveURL(/sortBy=gb_launch/);
+    await expect(page.getByRole("heading", { name: "January 2021" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "No date" })).toBeVisible();
     await expect(cards.nth(0)).toHaveAccessibleName(`${profile} Alpha`);
     await expect(cards.nth(1)).toHaveAccessibleName(`${profile} Beta`);
     await page.getByRole("combobox", { name: "Sort by" }).click();
@@ -299,6 +314,184 @@ authenticatedTest(
     await page.goBack();
     await expect(cards).toHaveCount(1);
     await expect(cards.nth(0)).toHaveAccessibleName(`${profile} Alpha`);
+  },
+);
+
+authenticatedTest(
+  "sorting, tab changes and opening a saved set animate the matching cards",
+  async ({ page, mySetsPage, supabaseAdmin: admin, testUser }) => {
+    const transitions: Array<{
+      scope: string;
+      animations: Array<string>;
+      motions?: Array<string>;
+    }> = [];
+    page.on("console", (message) => {
+      if (!message.text().startsWith("keyset-transition:")) return;
+      transitions.push(JSON.parse(message.text().slice("keyset-transition:".length)));
+    });
+    await page.addInitScript(() => {
+      const elementTransition = Element.prototype.startViewTransition;
+      // The proxy retains the original receiver.
+      // oxlint-disable-next-line typescript/unbound-method
+      const documentTransition = document.startViewTransition;
+      if (!elementTransition || !documentTransition) {
+        throw new Error("View transitions are not supported.");
+      }
+      Element.prototype.startViewTransition = new Proxy(elementTransition, {
+        apply(target, receiver: Element, args) {
+          const transition: ViewTransition = Reflect.apply(target, receiver, args);
+          if (transition.types.has("keyset-results") || transition.types.has("tabs-navigation")) {
+            void transition.ready.then(
+              () => {
+                const activeAnimations = receiver.getAnimations({ subtree: true });
+                const animations = activeAnimations
+                  .map((animation) => {
+                    const effect = animation.effect;
+                    return effect instanceof KeyframeEffect ? effect.pseudoElement : null;
+                  })
+                  .filter((name): name is string => name !== null);
+                const motions = activeAnimations.flatMap((animation) => {
+                  const effect = animation.effect;
+                  if (!(animation instanceof CSSAnimation) || !(effect instanceof KeyframeEffect)) {
+                    return [];
+                  }
+                  return [`${effect.pseudoElement}:${animation.animationName}`];
+                });
+                const scope = transition.types.has("keyset-results") ? "grid" : "tabs";
+                console.debug(
+                  `keyset-transition:${JSON.stringify({ scope, animations, motions })}`,
+                );
+              },
+              () => {},
+            );
+          }
+          return transition;
+        },
+      });
+      document.startViewTransition = new Proxy(documentTransition, {
+        apply(target, receiver: Document, args) {
+          const transition: ViewTransition = Reflect.apply(target, receiver, args);
+          void transition.ready.then(
+            () => {
+              const animations = receiver
+                .getAnimations()
+                .map((animation) => {
+                  const effect = animation.effect;
+                  return effect instanceof KeyframeEffect ? effect.pseudoElement : null;
+                })
+                .filter((name): name is string => name !== null);
+              console.debug(
+                `keyset-transition:${JSON.stringify({ scope: "document", animations })}`,
+              );
+            },
+            () => {},
+          );
+          return transition;
+        },
+      });
+    });
+    const { data: otherKeyset, error: otherKeysetError } = await admin
+      .from("keysets")
+      .select("id")
+      .neq("id", katLich.id)
+      .neq("id", wsMizu.id)
+      .limit(1)
+      .single();
+    if (otherKeysetError) throw otherKeysetError;
+    await admin
+      .from("user_keysets")
+      .insert([
+        { user_id: testUser.id, keyset_id: katLich.id, category: "favorites" },
+        { user_id: testUser.id, keyset_id: wsMizu.id, category: "favorites" },
+        { user_id: testUser.id, keyset_id: katLich.id, category: "bought" },
+        { user_id: testUser.id, keyset_id: otherKeyset.id, category: "bought" },
+      ])
+      .throwOnError();
+    await mySetsPage.goto();
+    await expect(page.getByRole("link", { name: "KAT Lich" })).toBeVisible();
+    await page.getByRole("button", { name: "Sort", exact: true }).click();
+    await page.getByRole("button", { name: "Z-A" }).click();
+    const cards = page.getByRole("article");
+    await expect(cards.nth(0)).toHaveAccessibleName("WS Mizu");
+    const lichName = keysetTransitionName(katLich.id);
+    await expect
+      .poll(() =>
+        transitions.some(
+          ({ scope, animations }) =>
+            scope === "grid" && animations.includes(`::view-transition-group(${lichName})`),
+        ),
+      )
+      .toBe(true);
+    await page.keyboard.press("Escape");
+    await page.getByRole("link", { name: "KAT Lich" }).click();
+    await expect(page.getByRole("heading", { name: "KAT Lich", level: 1 })).toBeVisible();
+    const textGroup = `::view-transition-group(${lichName}-name)`;
+    const oldText = `::view-transition-old(${lichName}-name)`;
+    const newText = `::view-transition-new(${lichName}-name)`;
+    await expect
+      .poll(
+        () =>
+          transitions.filter(
+            ({ scope, animations }) =>
+              scope === "document" &&
+              animations.includes(textGroup) &&
+              animations.includes(oldText) &&
+              animations.includes(newText),
+          ).length,
+      )
+      .toBe(1);
+    await page.goBack();
+    await expect(page.getByRole("link", { name: "KAT Lich" })).toBeVisible();
+    await expect
+      .poll(
+        () =>
+          transitions.filter(
+            ({ scope, animations }) =>
+              scope === "document" &&
+              animations.includes(textGroup) &&
+              animations.includes(oldText) &&
+              animations.includes(newText),
+          ).length,
+      )
+      .toBe(2);
+    await mySetsPage.tabs.getByRole("link", { name: "Bought" }).click();
+    await expect(cards).toHaveCount(2);
+    const mizuName = keysetTransitionName(wsMizu.id);
+    const otherName = keysetTransitionName(otherKeyset.id);
+    await expect
+      .poll(() => transitions.find(({ scope }) => scope === "tabs"))
+      .toMatchObject({
+        animations: expect.arrayContaining([
+          `::view-transition-old(${lichName})`,
+          `::view-transition-new(${lichName})`,
+        ]),
+        motions: expect.arrayContaining([
+          `::view-transition-old(${mizuName}):tabs-panel-slide-out`,
+          `::view-transition-new(${otherName}):tabs-panel-slide-in`,
+        ]),
+      });
+    await mySetsPage.tabs.getByRole("link", { name: "Favourites" }).click();
+    await expect(cards.nth(0)).toHaveAccessibleName("WS Mizu");
+    await expect
+      .poll(() => transitions.filter(({ scope }) => scope === "tabs")[1])
+      .toMatchObject({
+        animations: expect.arrayContaining([
+          `::view-transition-old(${lichName})`,
+          `::view-transition-new(${lichName})`,
+        ]),
+        motions: expect.arrayContaining([
+          `::view-transition-old(${otherName}):tabs-panel-slide-out`,
+          `::view-transition-new(${mizuName}):tabs-panel-slide-in`,
+        ]),
+      });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const gridTransitionCount = transitions.filter(({ scope }) => scope === "grid").length;
+    await page.getByRole("button", { name: "Sort", exact: true }).click();
+    const ascending = page.getByRole("button", { name: "A-Z" });
+    await ascending.click();
+    await expect(cards.nth(0)).toHaveAccessibleName("KAT Lich");
+    await expect(ascending).toBeFocused();
+    expect(transitions.filter(({ scope }) => scope === "grid")).toHaveLength(gridTransitionCount);
   },
 );
 

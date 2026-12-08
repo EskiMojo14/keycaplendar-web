@@ -33,6 +33,7 @@ const searchSchema = v.looseObject({
     ),
   ),
   ...sortParamsEntries(v.optional(v.fallback(searchSortBySchema, "relevance"), "relevance")),
+  grouped: v.optional(v.fallback(v.boolean(), true), true),
 });
 const historySchema = v.array(v.string());
 
@@ -94,7 +95,7 @@ export const Route = createFileRoute("/(keysets)/search/")({
 
 // oxlint-disable-next-line react/only-export-components
 function SearchPage() {
-  const { query, sortBy, sortDir } = Route.useSearch();
+  const { query, sortBy, sortDir, grouped } = Route.useSearch();
   const { supabase, account } = Route.useRouteContext();
   return (
     <SearchResults
@@ -102,13 +103,14 @@ function SearchPage() {
       supabase={supabase}
       accountId={account?.id ?? null}
       sort={{ sortBy, sortDir }}
+      grouped={grouped}
     />
   );
 }
 
 // oxlint-disable-next-line react/only-export-components
 function SearchSortAction() {
-  const { sortBy, sortDir } = Route.useSearch();
+  const { sortBy, sortDir, grouped } = Route.useSearch();
   const navigate = Route.useNavigate();
   const [, startTransition] = useTransition();
   const [selection, setOptimisticSelection] = useOptimistic({ sortBy, sortDir });
@@ -116,6 +118,15 @@ function SearchSortAction() {
   return (
     <SearchSort
       {...selection}
+      grouped={grouped}
+      onGroupedChange={(next) => {
+        void navigate({
+          search: (previous) => ({ ...previous, grouped: next }),
+          replace: true,
+          resetScroll: false,
+          viewTransition: false,
+        }).catch((error: unknown) => console.error("Could not update grouping.", error));
+      }}
       onChange={(nextSelection) =>
         startTransition(async () => {
           setOptimisticSelection(nextSelection);
