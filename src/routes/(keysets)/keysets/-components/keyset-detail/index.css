@@ -22,17 +22,17 @@
 @media (prefers-reduced-motion: no-preference) {
   .keyset-detail__mobile-toolbar.toolbar,
   .keyset-detail__toolbar.toolbar {
-    transition: scale var(--md-sys-motion-spring-fast-spatial-duration)
+    transition: translate var(--md-sys-motion-spring-fast-spatial-duration)
       var(--md-sys-motion-spring-fast-spatial);
   }
 
   @starting-style {
     :root:not(:active-view-transition) .keyset-detail__mobile-toolbar.toolbar {
-      scale: 0.3 1;
+      translate: 0 calc(100% + 32px + env(safe-area-inset-bottom));
     }
 
     :root:not(:active-view-transition) .keyset-detail__toolbar.toolbar {
-      scale: 1 0.3;
+      translate: var(--detail-toolbar-offscreen-inline) 0;
     }
   }
 }

@@ -1,3 +1,11 @@
+:root {
+  --detail-toolbar-offscreen-inline: calc(100% + 48px);
+}
+
+:root[dir="rtl"] {
+  --detail-toolbar-offscreen-inline: calc(-100% - 48px);
+}
+
 .navigation-rail-layout > .navigation-rail {
   view-transition-name: primary-navigation;
 }
@@ -78,6 +86,11 @@
     var(--md-sys-motion-spring-fast-spatial) both;
 }
 
+:root[dir="rtl"]::view-transition-old(detail-toolbar),
+:root[dir="rtl"]::view-transition-new(detail-toolbar) {
+  --detail-toolbar-offscreen-inline: calc(-100% - 48px);
+}
+
 @media (--tablet-large), (--laptop), (--desktop) {
   ::view-transition-old(detail-toolbar) {
     animation-name: detail-toolbar-exit-vertical;
@@ -90,29 +103,25 @@
 
 @keyframes detail-toolbar-enter-horizontal {
   from {
-    opacity: 0;
-    transform: scaleX(0.3);
+    transform: translateY(calc(100% + 32px + env(safe-area-inset-bottom)));
   }
 }
 
 @keyframes detail-toolbar-exit-horizontal {
   to {
-    opacity: 0;
-    transform: scaleX(0.3);
+    transform: translateY(calc(100% + 32px + env(safe-area-inset-bottom)));
   }
 }
 
 @keyframes detail-toolbar-enter-vertical {
   from {
-    opacity: 0;
-    transform: scaleY(0.3);
+    transform: translateX(var(--detail-toolbar-offscreen-inline));
   }
 }
 
 @keyframes detail-toolbar-exit-vertical {
   to {
-    opacity: 0;
-    transform: scaleY(0.3);
+    transform: translateX(var(--detail-toolbar-offscreen-inline));
   }
 }
 
