@@ -5,16 +5,20 @@ import {
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import { CatchBoundary, type ErrorComponentProps } from "@tanstack/react-router";
-import { Suspense, useId } from "react";
+import { Suspense } from "react";
 
 import { KeysetCard } from "#/routes/(keysets)/-components/keyset-card";
+import { keysetGroup } from "#/routes/(keysets)/-components/keyset-group";
 import type { KeysetSortBy } from "#/routes/(keysets)/-components/keyset-sort";
 import * as sortCopy from "#/routes/(keysets)/-components/keyset-sort-copy";
+import { useKeysetGridTransition } from "#/routes/(keysets)/-components/use-keyset-grid-transition";
+import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
 import { Button } from "#/shared/components/buttons/button";
 import { EmptyState } from "#/shared/components/empty-state";
 import { LoadingIndicator } from "#/shared/components/loading-indicator";
 import type { SortSelection } from "#/shared/components/sort-modal";
 import { MdSymbol } from "#/shared/components/symbol";
+import type { Keyset } from "#/shared/lib/keysets";
 import type { createClient } from "#/shared/lib/supabase";
 
 import type { Tab } from "./-constants";
@@ -28,6 +32,7 @@ interface MySetsResultsProps {
   accountId: string;
   supabase: ReturnType<typeof createClient>;
   sort: SortSelection<KeysetSortBy>;
+  grouped: boolean;
 }
 
 export function MySetsResults(props: MySetsResultsProps) {
@@ -77,8 +82,7 @@ function ResultsError({ reset }: ErrorComponentProps) {
   );
 }
 
-function ResultsData({ tab, accountId, supabase, sort }: MySetsResultsProps) {
-  const headingId = useId();
+function ResultsData({ tab, accountId, supabase, sort, grouped }: MySetsResultsProps) {
   const results = useSuspenseQuery(savedSetsOptions(supabase, accountId, tab, sort));
   const fields = {
     name: sortCopy.sort.name,
@@ -122,23 +126,67 @@ function ResultsData({ tab, accountId, supabase, sort }: MySetsResultsProps) {
   }
   return (
     <div className="search-results">
-      <section aria-labelledby={headingId}>
-        <h1 id={headingId} className="search-results__heading">
-          {copy.panel[tab].title}
-        </h1>
-        <output className="search-results__summary">
+      <section aria-label={copy.panel[tab].title}>
+        <output className="search-results__announcement">
           {copy.results.summary(results.data.length, fields[sort.sortBy], order)}
         </output>
         {refreshError}
         {refreshing}
-        <ol className="search-results__grid">
-          {results.data.map((keyset) => (
-            <li key={keyset.id}>
-              <KeysetCard keyset={keyset} />
-            </li>
-          ))}
-        </ol>
+        <ResultsGrid
+          key={JSON.stringify([accountId, tab])}
+          keysets={results.data}
+          sortBy={sort.sortBy}
+          grouped={grouped}
+        />
       </section>
     </div>
+  );
+}
+
+interface ResultsGridProps {
+  keysets: Array<Keyset>;
+  sortBy: KeysetSortBy;
+  grouped: boolean;
+}
+
+function ResultsGrid({ keysets, sortBy, grouped }: ResultsGridProps) {
+  const { displayedKeysets, displayedGroupBy, gridRef } = useKeysetGridTransition(
+    keysets,
+    grouped ? sortBy : undefined,
+  );
+  return (
+    <ol className="search-results__grid" ref={gridRef}>
+      {displayedKeysets.flatMap((keyset, index) => {
+        const group = displayedGroupBy ? keysetGroup(keyset, displayedGroupBy) : undefined;
+        const previous = displayedKeysets[index - 1];
+        const previousGroup =
+          displayedGroupBy && previous ? keysetGroup(previous, displayedGroupBy) : undefined;
+        const heading = group !== undefined && group !== previousGroup;
+        return [
+          ...(heading
+            ? [
+                <li
+                  key={`heading-${keyset.id}`}
+                  className="search-results__group-heading"
+                  role="presentation"
+                >
+                  <h2>{group}</h2>
+                </li>,
+              ]
+            : []),
+          <li
+            key={keyset.id}
+            data-keyset=""
+            style={{ "--keyset-transition-name": keysetTransitionName(keyset.id) }}
+          >
+            <KeysetCard
+              keyset={keyset}
+              headingLevel={displayedGroupBy ? 3 : 2}
+              suspendPalette={false}
+            />
+          </li>,
+        ];
+      })}
+    </ol>
   );
 }

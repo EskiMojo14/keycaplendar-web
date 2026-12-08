@@ -18,6 +18,7 @@ import { savedSetsOptions } from "./-queries";
 import { MySetsResults } from "./-results";
 
 import resultsStyles from "#/routes/(keysets)/search/-results.css?url";
+import tabTransitionStyles from "./-tab-transitions.css?url";
 
 const paramsSchema = v.object({
   tab: tabsSchema,
@@ -26,6 +27,7 @@ const parseMySetsParams = parseParams(paramsSchema);
 const panelId = "my-sets-tab-content";
 const searchSchema = v.looseObject({
   ...sortParamsEntries(v.optional(v.fallback(keysetSortBySchema, "name"), "name")),
+  grouped: v.optional(v.fallback(v.boolean(), true), true),
 });
 
 export const Route = createFileRoute("/(keysets)/_signed-in/my-sets/$tab")({
@@ -36,17 +38,33 @@ export const Route = createFileRoute("/(keysets)/_signed-in/my-sets/$tab")({
   search: { middlewares: [stripSearchParams(v.getDefaults(searchSchema))] },
   loaderDeps: ({ search }) => ({ sortBy: search.sortBy, sortDir: search.sortDir }),
   loader: async ({ context: { queryClient, supabase, account }, params: { tab }, deps }) => {
-    await queryClient
+    const keysets = await queryClient
       .query({ ...savedSetsOptions(supabase, account.id, tab, deps), staleTime: "static" })
       .catch(noop);
+    const palettes = new Set(
+      keysets?.flatMap(({ seed_color }) => (seed_color ? [seed_color.slice(1)] : [])),
+    );
+    return { palettes: [...palettes] };
   },
-  head: ({ params: { tab } }) => {
+  head: ({ params: { tab }, loaderData }) => {
     const metadata = pageMetadata({
       ...copy.metadata[tab],
       canonicalPath: `/my-sets/${tab}`,
       noIndex: true,
     });
-    return { ...metadata, links: [...metadata.links, { rel: "stylesheet", href: resultsStyles }] };
+    return {
+      ...metadata,
+      links: [
+        ...metadata.links,
+        { rel: "stylesheet", href: resultsStyles },
+        { rel: "stylesheet", href: tabTransitionStyles },
+        ...(loaderData?.palettes.map((palette) => ({
+          rel: "stylesheet",
+          href: `/palettes/v1/${palette}.css`,
+          precedence: "palette",
+        })) ?? []),
+      ],
+    };
   },
   staticData: {
     appBar: {
@@ -81,7 +99,7 @@ function MySetsTabs() {
 
 // oxlint-disable-next-line react/only-export-components
 function MySetsSort() {
-  const { sortBy, sortDir } = Route.useSearch();
+  const { sortBy, sortDir, grouped } = Route.useSearch();
   const navigate = Route.useNavigate();
   const [, startTransition] = useTransition();
   const [selection, setSelection] = useOptimistic({ sortBy, sortDir });
@@ -92,6 +110,19 @@ function MySetsSort() {
       sortByLabel={sortCopy.sort.sortBy}
       orderLabel={sortCopy.sort.order}
       options={keysetSortOptions}
+      modified={selection.sortBy !== "name" || selection.sortDir !== "asc" || !grouped}
+      grouping={{
+        label: sortCopy.sort.grouped,
+        checked: grouped,
+        onChange: (next) => {
+          void navigate({
+            search: (previous) => ({ ...previous, grouped: next }),
+            replace: true,
+            resetScroll: false,
+            viewTransition: false,
+          }).catch((error: unknown) => console.error("Could not update grouping.", error));
+        },
+      }}
       onChange={(next) =>
         startTransition(async () => {
           setSelection(next);
@@ -114,15 +145,16 @@ function MySetsSort() {
 // oxlint-disable-next-line react/only-export-components
 function RouteComponent() {
   const { tab } = Route.useParams();
-  const { sortBy, sortDir } = Route.useSearch();
+  const { sortBy, sortDir, grouped } = Route.useSearch();
   const { account, supabase } = Route.useRouteContext();
   return (
-    <TabPanels id={panelId}>
+    <TabPanels id={panelId} className="my-sets-panels">
       <MySetsResults
         tab={tab}
         accountId={account.id}
         supabase={supabase}
         sort={{ sortBy, sortDir }}
+        grouped={grouped}
       />
     </TabPanels>
   );

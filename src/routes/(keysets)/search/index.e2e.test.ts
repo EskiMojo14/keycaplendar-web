@@ -320,23 +320,35 @@ catalogueTest(
       .throwOnError();
 
     await page.goto(`/search?query=${encodeURIComponent(profile)}`);
-    const headings = page.getByRole("heading", { level: 2 });
+    const headings = page.getByRole("article").getByRole("heading");
     await expect(headings).toHaveCount(24);
     const sort = page.getByRole("button", { name: "Sort", exact: true });
     await sort.click();
     const field = page.getByRole("combobox", { name: "Sort by" });
     await expect(field).toHaveValue("Best match");
+    const grouping = page.getByRole("switch", { name: "Grouped" });
+    await expect(grouping).toBeDisabled();
     await field.click();
     await page.getByRole("option", { name: "Name", exact: true }).click();
+    await expect(grouping).toBeChecked();
+    await expect(page.getByRole("heading", { name: profile, exact: true })).toBeVisible();
+    await page.getByText("Grouped", { exact: true }).click();
+    await expect(page.getByRole("heading", { name: profile, exact: true })).toHaveCount(0);
+    await page.getByText("Grouped", { exact: true }).click();
     await page.getByRole("button", { name: "Z-A" }).click();
     await expect(headings.first()).toHaveText(name(25));
     await expect(headings.last()).toHaveText(name(2));
-    await expect(page.getByText("Top 24 matches · Sorted by Name, Z-A")).toBeVisible();
+    await expect(page.getByText("Top 24 matches", { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Sort", exact: true }),
+    ).toHaveAccessibleDescription("Sort settings changed");
     await page.reload();
     await expect(headings.first()).toHaveText(name(25));
     await page.getByRole("button", { name: "Sort", exact: true }).click();
     await page.getByRole("combobox", { name: "Sort by" }).click();
     await page.getByRole("option", { name: "Group-buy launch" }).click();
+    await expect(page.getByRole("heading", { name: "February 2026" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "No date" })).toBeVisible();
     await expect(headings.first()).toHaveText(name(22));
     await expect(headings.last()).toHaveText(name(23));
     await page.getByRole("button", { name: "Oldest" }).click();
@@ -349,6 +361,7 @@ catalogueTest(
     await page.getByRole("combobox", { name: "Sort by" }).click();
     await page.getByRole("option", { name: "Best match" }).click();
     await expect(page.getByRole("group", { name: "Sort order" })).toHaveCount(0);
+    await expect(grouping).toBeDisabled();
     await expect(headings.first()).toHaveText(name(0));
   },
 );

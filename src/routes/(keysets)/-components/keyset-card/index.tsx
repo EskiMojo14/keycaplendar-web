@@ -35,12 +35,14 @@ export interface KeysetCardProps extends Omit<CardProps, "children" | "variant">
   keyset: KeysetCardData;
   headingLevel?: 2 | 3 | 4 | 5 | 6;
   actions?: ReactNode;
+  suspendPalette?: boolean;
 }
 
 export function KeysetCard({
   keyset,
   headingLevel = 2,
   actions,
+  suspendPalette = true,
   className,
   ...props
 }: KeysetCardProps) {
@@ -110,19 +112,26 @@ export function KeysetCard({
     </>
   );
 
+  // Keep the optional non-suspending stylesheet outside the card so its media stays first.
   return (
-    <Card
-      aria-labelledby={titleId}
-      {...props}
-      variant="elevated"
-      {...bem({ extra: className })}
-      data-palette={palette}
-    >
+    <>
       {palette && (
-        <link rel="stylesheet" href={`/palettes/v1/${palette}.css`} precedence="palette" />
+        <link
+          rel="stylesheet"
+          href={`/palettes/v1/${palette}.css`}
+          precedence={suspendPalette ? "palette" : undefined}
+        />
       )}
-      {actions ? <CardPrimary>{content}</CardPrimary> : content}
-      {actions && <footer>{actions}</footer>}
-    </Card>
+      <Card
+        aria-labelledby={titleId}
+        {...props}
+        variant="elevated"
+        {...bem({ extra: className })}
+        data-palette={palette}
+      >
+        {actions ? <CardPrimary>{content}</CardPrimary> : content}
+        {actions && <footer>{actions}</footer>}
+      </Card>
+    </>
   );
 }

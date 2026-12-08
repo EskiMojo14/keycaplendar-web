@@ -1,8 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
 import { QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { delay, http, HttpResponse } from "msw";
-import { useState, type ComponentProps } from "react";
-import { expect } from "storybook/test";
+import { useState, useTransition, type ComponentProps } from "react";
+import { expect, waitFor } from "storybook/test";
 
 import { Button } from "#/shared/components/buttons/button";
 import { makeQueryClient } from "#/shared/lib/query";
@@ -41,6 +41,19 @@ function RefreshableResults(props: ComponentProps<typeof MySetsResults>) {
   );
 }
 
+function SortableResults(props: ComponentProps<typeof MySetsResults>) {
+  const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
+  const [, startTransition] = useTransition();
+  return (
+    <>
+      <Button onClick={() => startTransition(() => setSortDir(sortDir === "asc" ? "desc" : "asc"))}>
+        Reverse order
+      </Button>
+      <MySetsResults {...props} sort={{ sortBy: "name", sortDir }} />
+    </>
+  );
+}
+
 const meta = preview.meta({
   title: "Features/My Sets/Results",
   component: MySetsResults,
@@ -49,6 +62,7 @@ const meta = preview.meta({
     accountId: "example-account",
     supabase,
     sort: { sortBy: "name", sortDir: "asc" },
+    grouped: true,
   },
   parameters: { layout: "fullscreen", controls: { include: ["tab"] } },
   decorators: [
@@ -70,6 +84,19 @@ export const Populated = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.findByRole("heading", { name: "KAT Lich" })).resolves.toBeVisible();
     await expect(canvas.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "KAT", level: 2 })).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "WS", level: 2 })).toBeVisible();
+  },
+});
+
+export const GroupedByMonth = meta.story({
+  args: { sort: { sortBy: "gb_launch", sortDir: "asc" } },
+  beforeEach({ msw }) {
+    msw.use(http.get(endpoint, () => resultsResponse(keysets)));
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.findByRole("heading", { name: "January 2020" })).resolves.toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "July 2024" })).toBeVisible();
   },
 });
 
@@ -81,6 +108,28 @@ export const Empty = meta.story({
     await expect(
       canvas.findByRole("heading", { name: "No favourite sets yet" }),
     ).resolves.toBeVisible();
+  },
+});
+
+export const Reordered = meta.story({
+  render: (args) => <SortableResults {...args} />,
+  beforeEach({ msw }) {
+    msw.use(
+      http.get(endpoint, ({ request }) => {
+        const order = new URL(request.url).searchParams.get("order");
+        return resultsResponse(order?.startsWith("profile.desc") ? keysets.toReversed() : keysets);
+      }),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    await canvas.findByRole("heading", { name: "KAT Lich" });
+    const reverse = canvas.getByRole("button", { name: "Reverse order" });
+    await userEvent.click(reverse);
+    await waitFor(async () => {
+      const headings = canvas.getAllByRole("heading", { level: 3 });
+      await expect(headings.map((heading) => heading.textContent)).toEqual(["WS Mizu", "KAT Lich"]);
+    });
+    await expect(reverse).toHaveFocus();
   },
 });
 

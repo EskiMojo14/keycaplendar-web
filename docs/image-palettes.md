@@ -130,7 +130,10 @@ Production continues to serve palettes through the application endpoint.
 
 Keyset cards, detail content, app bar and footer use the stored `seed_color`
 and do not extract colours from thumbnails while rendering. Search and detail
-routes preload the palette stylesheets on the server. If no seed is stored,
+routes and My Sets preload the palette stylesheets on the server. My Sets cards
+use non-suspending stylesheet links so a newly encountered palette does not
+replace the incoming tab with a loading fallback during its view transition.
+If no seed is stored,
 the content inherits the user's theme. The detail palette is scoped to its
 content, app bar and footer, not the navigation or preferences dialog. The
 shell keeps its app bar and footer mounted across navigation and uses the

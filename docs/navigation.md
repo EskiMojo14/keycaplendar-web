@@ -267,14 +267,20 @@ tokens. The incoming snapshot stays transparent during the outgoing phase;
 normal blending replaces the browser's default overlapping crossfade.
 There is no slide, scale, or inferred route hierarchy for ordinary navigation.
 When opening a keyset card, its title and designer names use shared-element
-transitions into the detail page. Returning to search pairs them with the
-matching card, when it is present. Their transition names are derived from the
+transitions into the detail page. Returning to search or My Sets pairs them
+with the matching card, when it is present. Their transition names are derived from the
 keyset ID, so each keyset must appear only once in the document during a
-navigation transition. The results grid releases its scoped boundary during
-document transitions so its card text can participate.
-Search result updates use a scoped view transition to move cards by keyset ID
-when their order changes. The search field remains interactive, and unsupported
+navigation transition. The results grid and its enclosing tab panel release
+their scoped boundaries during document transitions so the card can participate.
+Search and My Sets result updates use a scoped view transition to move cards by
+keyset ID when their order changes. Controls remain interactive, and unsupported
 browsers or reduced-motion preferences update the results immediately.
+Search and My Sets group results by default: name sorts use the keyset profile,
+and date sorts use the month and year. Missing group-buy dates appear under
+**No date**; year- and quarter-precision launches retain that precision in their
+headings. The sort sheet can turn grouping off, and the URL retains the choice.
+Best match remains ungrouped without changing the saved grouping choice. My Sets
+tab changes pair cards present in both tabs while other content slides normally.
 Connected [navigation-tab groups](tabs.md#route-navigation) explicitly opt into
 directional panel slides instead; unrelated route changes retain this pattern.
 The primary rail or bottom bar directly inside `NavigationRailLayout` uses a

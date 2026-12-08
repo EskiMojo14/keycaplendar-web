@@ -15,6 +15,7 @@
 }
 
 :root:active-view-transition {
+  & .tabs__panels:has(.search-results__grid),
   & .search-results__grid {
     view-transition-scope: none;
   }

@@ -9,11 +9,12 @@ import {
 } from "@tanstack/react-query";
 import { CatchBoundary, type ErrorComponentProps } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Suspense, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useId } from "react";
 import BEMHelper from "react-bem-helper";
-import { flushSync } from "react-dom";
 
 import { KeysetCard } from "#/routes/(keysets)/-components/keyset-card";
+import { keysetGroup } from "#/routes/(keysets)/-components/keyset-group";
+import { useKeysetGridTransition } from "#/routes/(keysets)/-components/use-keyset-grid-transition";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
 import { Button } from "#/shared/components/buttons/button";
 import { IconButton } from "#/shared/components/buttons/icon-button";
@@ -79,9 +80,10 @@ interface SearchResultsProps {
   supabase: ReturnType<typeof createClient>;
   accountId: string | null;
   sort: SortSelection<SearchSortBy>;
+  grouped: boolean;
 }
 
-export function SearchResults({ query, supabase, accountId, sort }: SearchResultsProps) {
+export function SearchResults({ query, supabase, accountId, sort, grouped }: SearchResultsProps) {
   const searchTerm = query.trim();
   if (!searchTerm) return <SearchEmptyState />;
 
@@ -99,6 +101,7 @@ export function SearchResults({ query, supabase, accountId, sort }: SearchResult
               supabase={supabase}
               accountId={accountId}
               sort={sort}
+              grouped={grouped}
             />
           </Suspense>
         </CatchBoundary>
@@ -139,7 +142,7 @@ function SearchResultsError({ reset }: ErrorComponentProps) {
   );
 }
 
-function SearchResultsData({ query, supabase, accountId, sort }: SearchResultsProps) {
+function SearchResultsData({ query, supabase, accountId, sort, grouped }: SearchResultsProps) {
   const results = useSuspenseQuery(keysetSearchOptions(supabase, query, searchResultLimit, sort));
   useFetchErrorSnackbar(
     results.isRefetchError,
@@ -167,6 +170,7 @@ function SearchResultsData({ query, supabase, accountId, sort }: SearchResultsPr
                 accountId={accountId}
                 keysets={results.data}
                 sort={sort}
+                grouped={grouped}
               />
             </Suspense>
           </CatchBoundary>
@@ -174,7 +178,7 @@ function SearchResultsData({ query, supabase, accountId, sort }: SearchResultsPr
       </QueryErrorResetBoundary>
     );
   }
-  return <ResultsGrid keysets={results.data} sort={sort} />;
+  return <ResultsGrid keysets={results.data} sort={sort} grouped={grouped} />;
 }
 
 function FavouritesError({ reset }: ErrorComponentProps) {
@@ -205,9 +209,10 @@ interface FavouriteResultsProps {
   accountId: string;
   keysets: Array<Keyset>;
   sort: SortSelection<SearchSortBy>;
+  grouped: boolean;
 }
 
-function FavouriteResults({ supabase, accountId, keysets, sort }: FavouriteResultsProps) {
+function FavouriteResults({ supabase, accountId, keysets, sort, grouped }: FavouriteResultsProps) {
   const keysetIds = keysets.map(({ id }) => id);
   const favourites = useSuspenseQuery(favouriteKeysetsOptions(supabase, accountId, keysetIds));
   useFetchErrorSnackbar(
@@ -218,7 +223,13 @@ function FavouriteResults({ supabase, accountId, keysets, sort }: FavouriteResul
     favourites.refetch,
   );
   return (
-    <ResultsGrid keysets={keysets} accountId={accountId} favourites={favourites.data} sort={sort} />
+    <ResultsGrid
+      keysets={keysets}
+      accountId={accountId}
+      favourites={favourites.data}
+      sort={sort}
+      grouped={grouped}
+    />
   );
 }
 
@@ -227,15 +238,13 @@ interface ResultsGridProps {
   accountId?: string;
   favourites?: Array<string>;
   sort: SortSelection<SearchSortBy>;
+  grouped: boolean;
 }
 
-function ResultsGrid({ keysets, accountId, favourites, sort }: ResultsGridProps) {
+function ResultsGrid({ keysets, accountId, favourites, sort, grouped }: ResultsGridProps) {
   const headingId = useId();
-  const [displayedKeysets, setDisplayedKeysets] = useState(keysets);
-  const requestedKeysets = useRef(keysets);
-  const gridRef = useRef<HTMLOListElement>(null);
-  const transitionRef = useRef<ViewTransition | null>(null);
-  const generationRef = useRef(0);
+  const groupBy = grouped && sort.sortBy !== "relevance" ? sort.sortBy : undefined;
+  const { displayedKeysets, displayedGroupBy, gridRef } = useKeysetGridTransition(keysets, groupBy);
   const summary = copy.results.summary(displayedKeysets.length);
   const sortFields = {
     name: copy.sort.name,
@@ -250,64 +259,8 @@ function ResultsGrid({ keysets, accountId, favourites, sort }: ResultsGridProps)
       : sort.sortDir === "asc"
         ? copy.sort.oldest
         : copy.sort.newest;
-  const sortedSummary =
-    sort.sortBy === "relevance"
-      ? summary
-      : copy.results.sorted(summary, sortFields[sort.sortBy], sortOrder);
-
-  useEffect(
-    () => () => {
-      generationRef.current += 1;
-      transitionRef.current?.skipTransition();
-    },
-    [],
-  );
-
-  useLayoutEffect(() => {
-    if (requestedKeysets.current === keysets) return;
-    requestedKeysets.current = keysets;
-    const generation = ++generationRef.current;
-    transitionRef.current?.skipTransition();
-    transitionRef.current = null;
-    if (displayedKeysets === keysets) return;
-
-    const sameOrder =
-      displayedKeysets.length === keysets.length &&
-      displayedKeysets.every((keyset, index) => keyset.id === keysets[index]?.id);
-    const grid = gridRef.current;
-    if (
-      sameOrder ||
-      !grid?.startViewTransition ||
-      matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      setDisplayedKeysets(keysets);
-      return;
-    }
-
-    const transition = grid.startViewTransition({
-      types: ["keyset-results"],
-      update: () => {
-        if (generationRef.current !== generation) return;
-        flushSync(() => setDisplayedKeysets(keysets));
-      },
-    });
-    transitionRef.current = transition;
-    void transition.ready.catch((error: unknown) => {
-      if (!(error instanceof DOMException && error.name === "AbortError")) {
-        console.error("Keyset results view transition could not start.", error);
-      }
-    });
-    const clearTransition = () => {
-      if (transitionRef.current === transition) transitionRef.current = null;
-    };
-    void Promise.all([transition.updateCallbackDone, transition.finished]).then(
-      clearTransition,
-      (error: unknown) => {
-        console.error("Keyset results view transition update failed.", error);
-        clearTransition();
-      },
-    );
-  }, [displayedKeysets, keysets]);
+  const sortDescription =
+    sort.sortBy === "relevance" ? "" : copy.results.sorted("", sortFields[sort.sortBy], sortOrder);
 
   return (
     <div {...bem()}>
@@ -315,27 +268,50 @@ function ResultsGrid({ keysets, accountId, favourites, sort }: ResultsGridProps)
         <h1 id={headingId} {...bem("heading")}>
           {copy.results.title}
         </h1>
-        <output {...bem("summary")}>{sortedSummary}</output>
+        <output {...bem("summary")}>
+          <span>{summary}</span>
+          <span {...bem("announcement")}>{sortDescription}</span>
+        </output>
         <ol {...bem("grid")} ref={gridRef}>
-          {displayedKeysets.map((keyset) => (
-            <li
-              key={keyset.id}
-              style={{ "--keyset-transition-name": keysetTransitionName(keyset.id) }}
-            >
-              <KeysetCard
-                keyset={keyset}
-                actions={
-                  accountId ? (
-                    <FavouriteAction
-                      keyset={keyset}
-                      accountId={accountId}
-                      selected={favourites?.includes(keyset.id)}
-                    />
-                  ) : undefined
-                }
-              />
-            </li>
-          ))}
+          {displayedKeysets.flatMap((keyset, index) => {
+            const group = displayedGroupBy ? keysetGroup(keyset, displayedGroupBy) : undefined;
+            const previous = displayedKeysets[index - 1];
+            const previousGroup =
+              displayedGroupBy && previous ? keysetGroup(previous, displayedGroupBy) : undefined;
+            const heading = group !== undefined && group !== previousGroup;
+            return [
+              ...(heading
+                ? [
+                    <li
+                      key={`heading-${keyset.id}`}
+                      className="search-results__group-heading"
+                      role="presentation"
+                    >
+                      <h2>{group}</h2>
+                    </li>,
+                  ]
+                : []),
+              <li
+                key={keyset.id}
+                data-keyset=""
+                style={{ "--keyset-transition-name": keysetTransitionName(keyset.id) }}
+              >
+                <KeysetCard
+                  keyset={keyset}
+                  headingLevel={displayedGroupBy ? 3 : 2}
+                  actions={
+                    accountId ? (
+                      <FavouriteAction
+                        keyset={keyset}
+                        accountId={accountId}
+                        selected={favourites?.includes(keyset.id)}
+                      />
+                    ) : undefined
+                  }
+                />
+              </li>,
+            ];
+          })}
         </ol>
       </section>
     </div>
