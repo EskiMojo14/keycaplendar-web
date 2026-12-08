@@ -567,6 +567,121 @@ authenticatedTest(
 );
 
 authenticatedTest(
+  "debounces rapid detail toggles before sending a save",
+  async ({ page, network, supabaseAdmin, testUser }) => {
+    let saves = 0;
+    network.use(
+      http.post(serverFns["src/shared/lib/user-keysets.ts"].addUserKeyset.url, () => {
+        saves += 1;
+        return passthrough();
+      }),
+      http.post(serverFns["src/shared/lib/user-keysets.ts"].removeUserKeyset.url, () => {
+        saves += 1;
+        return passthrough();
+      }),
+    );
+    await page.goto(`/keysets/${wsMizu.id}`);
+    const favourite = page.getByRole("button", { name: "Favourite", exact: true });
+    await expect(favourite).toHaveAttribute("aria-pressed", "false");
+    await page.clock.pauseAt(new Date());
+    await favourite.click();
+    await expect(favourite).toHaveAttribute("aria-pressed", "true");
+    await page.clock.runFor(200);
+    await favourite.click();
+    await expect(favourite).toHaveAttribute("aria-pressed", "false");
+    await page.clock.runFor(200);
+    await favourite.click();
+    await expect(favourite).toHaveAttribute("aria-pressed", "true");
+    await page.clock.runFor(399);
+    expect(saves).toBe(0);
+    await page.clock.runFor(1);
+    await expect
+      .poll(async () => {
+        const { data, error } = await supabaseAdmin
+          .from("user_keysets")
+          .select("category")
+          .eq("user_id", testUser.id)
+          .eq("keyset_id", wsMizu.id)
+          .eq("category", "favorites");
+        if (error) throw error;
+        return data.length;
+      })
+      .toBe(1);
+    expect(saves).toBe(1);
+  },
+);
+
+authenticatedTest(
+  "debounced categories save independently and skip reverted changes",
+  async ({ page, network, supabaseAdmin, testUser }) => {
+    let saves = 0;
+    network.use(
+      http.post(serverFns["src/shared/lib/user-keysets.ts"].addUserKeyset.url, () => {
+        saves += 1;
+        return passthrough();
+      }),
+      http.post(serverFns["src/shared/lib/user-keysets.ts"].removeUserKeyset.url, () => {
+        saves += 1;
+        return passthrough();
+      }),
+    );
+    await page.goto(`/keysets/${wsMizu.id}`);
+    const favourite = page.getByRole("button", { name: "Favourite", exact: true });
+    const bought = page.getByRole("button", { name: "Bought", exact: true });
+    await page.clock.pauseAt(new Date());
+    await favourite.click();
+    await bought.click();
+    await favourite.click();
+    await expect(favourite).toHaveAttribute("aria-pressed", "false");
+    await expect(bought).toHaveAttribute("aria-pressed", "true");
+    await page.clock.runFor(500);
+    await expect
+      .poll(async () => {
+        const { data, error } = await supabaseAdmin
+          .from("user_keysets")
+          .select("category")
+          .eq("user_id", testUser.id)
+          .eq("keyset_id", wsMizu.id);
+        if (error) throw error;
+        return data.map(({ category }) => category);
+      })
+      .toEqual(["bought"]);
+    expect(saves).toBe(1);
+  },
+);
+
+authenticatedTest(
+  "leaving detail submits a debounced change",
+  async ({ page, network, supabaseAdmin, testUser }) => {
+    const started = Promise.withResolvers<void>();
+    network.use(
+      http.post(serverFns["src/shared/lib/user-keysets.ts"].addUserKeyset.url, () => {
+        started.resolve();
+        return passthrough();
+      }),
+    );
+    await page.goto("/search?query=Mizu");
+    await page.getByRole("link", { name: "WS Mizu" }).click();
+    await page.clock.pauseAt(new Date());
+    await page.getByRole("button", { name: "Favourite", exact: true }).click();
+    await page.goBack();
+    await started.promise;
+    await expect
+      .poll(async () => {
+        const { data, error } = await supabaseAdmin
+          .from("user_keysets")
+          .select("category")
+          .eq("user_id", testUser.id)
+          .eq("keyset_id", wsMizu.id)
+          .eq("category", "favorites");
+        if (error) throw error;
+        return data.length;
+      })
+      .toBe(1);
+  },
+);
+
+authenticatedTest(
   "detail toggles stay responsive and coalesce rapid changes",
   async ({ page, network, supabaseAdmin, testUser }) => {
     const started = Promise.withResolvers<void>();

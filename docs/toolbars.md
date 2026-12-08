@@ -56,9 +56,11 @@ without resizing. Retryable errors and subsequent loading occupy the mobile
 toolbar's place, and the shell reserves space for the toolbar and snackbars.
 See [Responsive navigation](navigation.md).
 Saved-set toggles remain interactive while changes save. Their latest selection
-is shown immediately; the first change is sent straight away, and further changes
-for a button are coalesced while saves for that keyset are in flight. Saves are
-ordered with changes started from Search. A failed save restores the last
+is shown immediately; changes to each button are debounced for 400ms, and
+intermediate changes are coalesced while saves are in flight. Pending changes
+are submitted when leaving the detail route. Saves are ordered with changes
+started from Search. Closing or reloading the browser during the debounce can
+interrupt an unsent change. A failed save restores the last
 confirmed state unless a newer change is still pending, and reports the failure
 in a snackbar.
 The Seed colour action saves the keyset's stored seed as the user's global
