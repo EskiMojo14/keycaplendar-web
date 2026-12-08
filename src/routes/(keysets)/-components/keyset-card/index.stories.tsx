@@ -20,7 +20,7 @@ type KeysetCardStoryArgs = KeysetCardProps & {
 };
 
 const meta = preview.meta({
-  title: "Features/Keyset Card",
+  title: "Features/Keyset/Card",
   component: KeysetCard,
   args: {
     keyset: fixtures.katLich,
