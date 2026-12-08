@@ -17,7 +17,7 @@ const meta = preview.meta({
 
 export const WithSeedColour = meta.story({
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { name: "KAT Lich", level: 2 })).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "KAT Lich", level: 1 })).toBeVisible();
     await expect(canvas.getByText("eskimojo")).toBeVisible();
     await expect(canvas.getByText("7 Jan until 31 Jan 2020")).toBeVisible();
     await expect(canvas.getByRole("img", { name: "KAT Lich keycaps" })).toBeVisible();
@@ -64,7 +64,7 @@ export const MultipleDesigners = meta.story({
 export const WithoutDesigners = meta.story({
   args: { keyset: { ...katLich, thumbnail: katLichThumbnail, designers: [] } },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { name: "KAT Lich", level: 2 })).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "KAT Lich", level: 1 })).toBeVisible();
     await expect(canvas.queryByText("eskimojo")).not.toBeInTheDocument();
   },
 });
@@ -83,7 +83,7 @@ export const LongNames = meta.story({
 export const WithoutSeedColour = meta.story({
   args: { keyset: { ...wsMizu, thumbnail: wsMizuThumbnail, seed_color: null } },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { name: "WS Mizu", level: 2 })).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "WS Mizu", level: 1 })).toBeVisible();
   },
 });
 
