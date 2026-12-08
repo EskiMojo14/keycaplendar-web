@@ -60,9 +60,10 @@ front. History stays on the device and can be removed from the suggestions.
 Direct links and browser navigation restore the query without saving it.
 The results page searches the catalogue as the query changes; the suggestion
 panel contains recent searches only. The search icon shows progress while the
-current catalogue results or their favourites are being fetched, and stays visible
-for at least 500 ms to avoid a distracting flash. Results update as soon as they
-are ready.
+current catalogue results are being fetched or their favourites are loading for
+the first time, and stays visible for at least 500 ms to avoid a distracting
+flash. Refreshing existing favourites after saving does not show search progress.
+Results update as soon as they are ready.
 
 ```tsx
 import { SearchSuggestions } from "#/shared/components/search/search-suggestions";

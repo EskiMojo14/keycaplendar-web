@@ -248,9 +248,12 @@ function SearchAppBar() {
   });
   const fetchingResults = useIsFetching({ queryKey: options.queryKey, exact: true });
   const favourites = favouriteKeysetsAccountOptions(account?.id ?? null);
-  const fetchingFavourites = useIsFetching({ queryKey: favourites.queryKey });
+  const loadingFavourites = useIsFetching({
+    queryKey: favourites.queryKey,
+    predicate: ({ state }) => state.status === "pending",
+  });
   const searching = useSearchProgress(
-    !!query.trim() && (fetchingResults > 0 || fetchingFavourites > 0),
+    !!query.trim() && (fetchingResults > 0 || loadingFavourites > 0),
   );
   const navigate = Route.useNavigate();
   const dispatch = useAppDispatch();
