@@ -1,4 +1,5 @@
 import { materialShape } from "@kyralabs/m3e-shapes";
+import { useDebouncer } from "@tanstack/react-pacer";
 import {
   QueryErrorResetBoundary,
   useMutation,
@@ -65,6 +66,18 @@ interface SavedSetsStatusProps {
 interface SeedColorButtonProps {
   seedColor: string | null;
   vertical?: boolean;
+}
+
+interface DebouncedToggleState {
+  pending?: SavedSetToggle;
+}
+
+function useSavedSetDebouncer(save: (request: SavedSetToggle) => void) {
+  return useDebouncer<(request: SavedSetToggle) => void, DebouncedToggleState>(
+    save,
+    { wait: 400, onUnmount: (debouncer) => debouncer.flush() },
+    (state) => ({ pending: state.isPending ? state.lastArgs?.[0] : undefined }),
+  );
 }
 
 function SeedColorButton({ seedColor, vertical = false }: SeedColorButtonProps) {
@@ -236,10 +249,6 @@ function SavedSetsData({ supabase, accountId, keysetId, seedColor }: DetailActio
     filters: { mutationKey, exact: true, status: "pending" },
     select: (entry) => entry.state.variables,
   }).filter(isSavedSetToggle);
-  const displayedSelection = pending.reduce((categories, request) => {
-    if (request.selected) return categories.filter((category) => category !== request.category);
-    return categories.includes(request.category) ? categories : [...categories, request.category];
-  }, memberships.data);
   const mutation = useMutation({
     mutationKey,
     scope: savedSetMutationScope(accountId, keysetId),
@@ -324,12 +333,38 @@ function SavedSetsData({ supabase, accountId, keysetId, seedColor }: DetailActio
     },
   });
 
+  function save(request: SavedSetToggle) {
+    const confirmed = queryClient.getQueryData<Array<UserKeysetCategory>>(options.queryKey);
+    const categoryPending = queryClient
+      .getMutationCache()
+      .findAll({ mutationKey, exact: true, status: "pending" })
+      .some((entry) => {
+        const variables = entry.state.variables;
+        return isSavedSetToggle(variables) && variables.category === request.category;
+      });
+    if (!categoryPending && confirmed && confirmed.includes(request.category) === !request.selected)
+      return;
+    mutation.mutate(request);
+  }
+
+  const favourites = useSavedSetDebouncer(save);
+  const bought = useSavedSetDebouncer(save);
+  const hidden = useSavedSetDebouncer(save);
+  const debouncers = { favorites: favourites, bought, hidden };
+  const scheduled = [favourites.state.pending, bought.state.pending, hidden.state.pending].filter(
+    (request): request is SavedSetToggle => request !== undefined,
+  );
+  const displayedSelection = [...pending, ...scheduled].reduce((categories, request) => {
+    if (request.selected) return categories.filter((category) => category !== request.category);
+    return categories.includes(request.category) ? categories : [...categories, request.category];
+  }, memberships.data);
+
   return (
     <>
       <SavedSetButtons
         selected={displayedSelection}
         seedColor={seedColor}
-        onToggle={(request) => mutation.mutate(request)}
+        onToggle={(request) => debouncers[request.category].maybeExecute(request)}
       />
       {memberships.isRefetchError && (
         <div role="alert">
