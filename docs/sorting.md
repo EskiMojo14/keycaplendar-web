@@ -118,7 +118,17 @@ their normal direction default when `sortDir` is absent, so a Name or Designer
 override remains A–Z across tabs. Changing the sort field
 resets grouping to the field's default; changing direction preserves an explicit
 grouping choice. Changes replace the current history entry without scrolling
-or closing the drawer. The Explore view panels remain placeholders; these
+or closing the drawer.
+
+The filter button shows a dot badge, with an accessible description, when
+the resolved sort field, direction or grouping differs from the current tab's
+defaults. Explicit URL values equal to those defaults do not show a badge.
+**Reset** beside the Sort heading clears all three overrides, preserving unrelated query parameters
+and leaving the drawer open. It is disabled while the selection is at its defaults.
+The route-specific `ExploreFilterDrawer` component owns the drawer content,
+open-state wiring and cleanup; the route owns URL state and reset navigation.
+
+The Explore view panels remain placeholders; these
 controls currently configure URL state rather than a keyset query.
 
 ### Migrating the grouping API

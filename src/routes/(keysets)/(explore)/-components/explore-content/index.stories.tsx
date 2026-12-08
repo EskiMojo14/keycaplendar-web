@@ -3,15 +3,20 @@ import type { ComponentProps } from "react";
 import { Provider } from "react-redux";
 import { expect, fn, waitFor } from "storybook/test";
 
+import {
+  ExploreFilterDrawer,
+  ExploreFiltersAction,
+} from "#/routes/(keysets)/(explore)/-components/explore-filter-drawer";
 import { exploreSortDefaults } from "#/routes/(keysets)/(explore)/-constants";
 import { defaultKeysetGrouping } from "#/routes/(keysets)/-components/keyset-group";
 import { TopAppBar } from "#/shared/components/top-app-bar";
 import { makeStore } from "#/shared/store";
 import preview from "#storybook/preview";
 
-import { ExploreContent, ExploreFiltersAction } from ".";
+import { ExploreContent } from ".";
 
 import "./index.css";
+import "#/routes/(keysets)/(explore)/-components/explore-filter-drawer/index.css";
 
 type ExploreStoryProps = ComponentProps<typeof ExploreContent>;
 
@@ -21,35 +26,53 @@ function ExploreStory(args: ExploreStoryProps) {
     sortDir: args.sortDir,
     groupBy: args.groupBy,
   });
+  const defaults = exploreSortDefaults[args.tab];
+  const modified =
+    selection.sortBy !== defaults.sortBy ||
+    selection.sortDir !== defaults.sortDir ||
+    selection.groupBy !== defaultKeysetGrouping(defaults.sortBy);
   return (
-    <ExploreContent
-      {...args}
-      {...selection}
-      onSortChange={(next) => {
-        setSelection((previous) => ({
-          ...next,
-          groupBy:
-            previous.sortBy === next.sortBy ? previous.groupBy : defaultKeysetGrouping(next.sortBy),
-        }));
-        args.onSortChange(next);
-      }}
-      onGroupByChange={(groupBy) => {
-        setSelection((previous) => ({ ...previous, groupBy }));
-        args.onGroupByChange(groupBy);
-      }}
-    />
+    <>
+      <TopAppBar title="KeycapLendar" actions={<ExploreFiltersAction modified={modified} />} />
+      <ExploreContent
+        {...args}
+        {...selection}
+        modified={modified}
+        onSortChange={(next) => {
+          setSelection((previous) => ({
+            ...next,
+            groupBy:
+              previous.sortBy === next.sortBy
+                ? previous.groupBy
+                : defaultKeysetGrouping(next.sortBy),
+          }));
+          args.onSortChange(next);
+        }}
+        onGroupByChange={(groupBy) => {
+          setSelection((previous) => ({ ...previous, groupBy }));
+          args.onGroupByChange(groupBy);
+        }}
+        onResetSort={() => {
+          setSelection({ ...defaults, groupBy: defaultKeysetGrouping(defaults.sortBy) });
+          args.onResetSort();
+        }}
+      />
+    </>
   );
 }
 
 const meta = preview.meta({
   title: "Features/Explore",
   component: ExploreContent,
+  subcomponents: { ExploreFilterDrawer, ExploreFiltersAction },
   args: {
     tab: "calendar",
     ...exploreSortDefaults.calendar,
     groupBy: "gb_launch",
+    modified: false,
     onSortChange: fn(),
     onGroupByChange: fn(),
+    onResetSort: fn(),
   },
   render: (args) => <ExploreStory {...args} />,
   parameters: {
@@ -62,7 +85,6 @@ const meta = preview.meta({
       return (
         <Provider store={store}>
           <div style={{ display: "flex", flexDirection: "column", minHeight: "100dvh" }}>
-            <TopAppBar title="KeycapLendar" actions={<ExploreFiltersAction />} />
             <Story />
           </div>
         </Provider>
@@ -73,13 +95,17 @@ const meta = preview.meta({
 
 export const Filters = meta.story({
   play: async ({ canvas, userEvent, args }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Sort and filter" }));
+    const filter = canvas.getByRole("button", { name: "Sort and filter" });
+    await expect(filter).not.toHaveAccessibleDescription();
+    await userEvent.click(filter);
     await waitFor(() =>
       expect(canvas.getByRole("dialog", { name: "Sort and filter" })).toBeVisible(),
     );
     await expect(canvas.getByRole("heading", { name: /^Sort$/ })).toBeVisible();
     const sort = canvas.getByRole("combobox", { name: "Sort by" });
     const grouping = canvas.getByRole("combobox", { name: "Group by" });
+    const reset = canvas.getByRole("button", { name: /^Reset$/ });
+    await expect(reset).toBeDisabled();
     await expect(sort).toHaveValue("Group-buy launch");
     await expect(grouping).toHaveValue("Group-buy month");
     await expect(canvas.getByRole("button", { name: "Oldest" })).toHaveAttribute(
@@ -94,6 +120,8 @@ export const Filters = meta.story({
       sortBy: "designer",
       sortDir: "asc",
     });
+    await expect(filter).toHaveAccessibleDescription("Sort settings changed");
+    await expect(reset).toBeEnabled();
     await userEvent.click(grouping);
     await userEvent.click(canvas.getByRole("option", { name: /^None$/ }));
     await expect(grouping).toHaveValue("None");
@@ -104,6 +132,16 @@ export const Filters = meta.story({
       sortBy: "designer",
       sortDir: "desc",
     });
+    await userEvent.click(reset);
+    await expect(sort).toHaveValue("Group-buy launch");
+    await expect(grouping).toHaveValue("Group-buy month");
+    await expect(canvas.getByRole("button", { name: "Oldest" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(args.onResetSort).toHaveBeenCalledOnce();
+    await expect(filter).not.toHaveAccessibleDescription();
+    await expect(reset).toBeDisabled();
     await expect(canvas.getByRole("heading", { name: "Filters" })).toBeVisible();
     await expect(canvas.getByText("Filters are coming soon.")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Close" }));

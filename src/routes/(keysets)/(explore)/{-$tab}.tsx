@@ -13,11 +13,13 @@ import { pageMetadata } from "#/shared/lib/metadata";
 import { sortDirSchema } from "#/shared/lib/sort";
 import { parseParams } from "#/utils/route";
 
-import { ExploreContent, ExploreFiltersAction } from "./-components/explore-content";
+import { ExploreContent } from "./-components/explore-content";
+import { ExploreFiltersAction } from "./-components/explore-filter-drawer";
 import { defaultExploreSortDir, exploreSortDefaults, panelId, tabsSchema } from "./-constants";
 import * as copy from "./-copy";
 
 import exploreCss from "./-components/explore-content/index.css?url";
+import exploreFiltersCss from "./-components/explore-filter-drawer/index.css?url";
 
 const paramsSchema = v.object({
   tab: v.optional(tabsSchema),
@@ -40,13 +42,17 @@ export const Route = createFileRoute("/(keysets)/(explore)/{-$tab}")({
     const metadata = pageMetadata({ ...copy.metadata[tab], canonicalPath });
     return {
       ...metadata,
-      links: [...metadata.links, { rel: "stylesheet", href: exploreCss }],
+      links: [
+        ...metadata.links,
+        { rel: "stylesheet", href: exploreCss },
+        { rel: "stylesheet", href: exploreFiltersCss },
+      ],
     };
   },
   staticData: {
     appBar: {
       title: <Wordmark />,
-      actions: <ExploreFiltersAction />,
+      actions: <ExploreFilters />,
       tabs: <ExploreTabs />,
     },
   },
@@ -89,24 +95,37 @@ function ExploreTabs() {
   );
 }
 
-// oxlint-disable-next-line react/only-export-components
-function RouteComponent() {
+function useExploreSort() {
   const { tab = "calendar" } = Route.useParams();
   const defaults = exploreSortDefaults[tab];
   const search = Route.useSearch();
   const sortBy = search.sortBy ?? defaults.sortBy;
   const defaultSortDir = defaultExploreSortDir(tab, sortBy);
   const { sortDir = defaultSortDir, groupBy = defaultKeysetGrouping(sortBy) } = search;
+  const modified =
+    sortBy !== defaults.sortBy ||
+    sortDir !== defaults.sortDir ||
+    groupBy !== defaultKeysetGrouping(defaults.sortBy);
+
+  return { tab, defaults, sortBy, sortDir, groupBy, modified };
+}
+
+// oxlint-disable-next-line react/only-export-components
+function ExploreFilters() {
+  const { modified } = useExploreSort();
+  return <ExploreFiltersAction modified={modified} />;
+}
+
+// oxlint-disable-next-line react/only-export-components
+function RouteComponent() {
+  const { defaults, ...selection } = useExploreSort();
   const navigate = Route.useNavigate();
 
   return (
     <ExploreContent
-      tab={tab}
-      sortBy={sortBy}
-      sortDir={sortDir}
-      groupBy={groupBy}
+      {...selection}
       onSortChange={(next) => {
-        const nextDefaultSortDir = defaultExploreSortDir(tab, next.sortBy);
+        const nextDefaultSortDir = defaultExploreSortDir(selection.tab, next.sortBy);
         void navigate({
           search: (previous) => ({
             ...previous,
@@ -127,6 +146,19 @@ function RouteComponent() {
           resetScroll: false,
           viewTransition: false,
         }).catch((error: unknown) => console.error("Could not update grouping.", error));
+      }}
+      onResetSort={() => {
+        void navigate({
+          search: (previous) => ({
+            ...previous,
+            sortBy: undefined,
+            sortDir: undefined,
+            groupBy: undefined,
+          }),
+          replace: true,
+          resetScroll: false,
+          viewTransition: false,
+        }).catch((error: unknown) => console.error("Could not reset the sort order.", error));
       }}
     />
   );

@@ -4,6 +4,8 @@ export const filters = {
   label: "Sort and filter",
   sort: {
     heading: "Sort",
+    modified: "Sort settings changed",
+    reset: "Reset",
   },
   filter: {
     heading: "Filters",

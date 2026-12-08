@@ -1,0 +1,29 @@
+.explore-filter-drawer {
+  &__section {
+    & + & {
+      margin-block-start: 24px;
+    }
+
+    h2 {
+      margin: 0 0 8px;
+      font: var(--md-sys-typescale-title-medium);
+      letter-spacing: var(--md-sys-typescale-title-medium-letter-spacing);
+    }
+
+    > p {
+      margin: 0;
+    }
+  }
+
+  &__heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-block-end: 8px;
+
+    > h2 {
+      margin: 0;
+    }
+  }
+}
