@@ -19,7 +19,8 @@ verified project decisions.
   and their sidecar files.
 - [State management](state-management.md): Redux store creation, typed hooks,
   listener middleware, TanStack Router integration, and preference injection.
-- [Snackbars](snackbars.md): Queued app feedback, actions, timing, and MD3 styling.
+- [Snackbars](snackbars.md): Choosing snackbars versus inline feedback, queued
+  messages, actions, timing, and MD3 styling.
 - [Design references](design-references.md): Official MD3 guidelines and Kyra
   Labs M3 Expressive Web implementation references.
 - [Shape foundations](../src/shared/styles/shape.mdx): Corner tokens, Material

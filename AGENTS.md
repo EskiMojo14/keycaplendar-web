@@ -126,6 +126,18 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
   in a retryable snackbar rather than inline.
   See [Snackbars](docs/snackbars.md#background-refetches).
 
+## Feedback
+
+- Use snackbars for action outcomes and optional or background loading failures.
+  Use inline feedback for field validation, essential-content failures, ongoing
+  conditions and messages that belong inside a modal.
+- Keep Retry and Undo snackbars persistent and dismissible. Clear error
+  notifications when resolved or their owner unmounts; report failed retries again.
+- Preserve cached content and unsaved edits. Do not duplicate feedback, notify
+  normal cancellation or add a snackbar when the result is already obvious.
+- Follow [Snackbars](docs/snackbars.md#choosing-snackbars-or-inline-feedback)
+  for the full decision rules and accessibility requirements.
+
 ## Route APIs
 
 - Do not import `Route` objects from other route modules. Use TanStack Router's
