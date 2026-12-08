@@ -1,7 +1,16 @@
 import { useDebouncer } from "@tanstack/react-pacer";
-import { noop } from "@tanstack/react-query";
+import { noop, useIsFetching } from "@tanstack/react-query";
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
-import { useCallback, useEffect, useOptimistic, useRef, useState, useTransition } from "react";
+import {
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useOptimistic,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import * as v from "valibot";
 
 import { SearchSuggestions } from "#/shared/components/search/search-suggestions";
@@ -13,7 +22,7 @@ import { sortParamsEntries } from "#/shared/lib/sort";
 import { useAppDispatch } from "#/shared/store/hooks";
 
 import * as copy from "./-copy";
-import { keysetSearchOptions, searchResultLimit } from "./-queries";
+import { favouriteKeysetsAccountOptions, keysetSearchOptions, searchResultLimit } from "./-queries";
 import { SearchResults } from "./-results";
 import { SearchSort } from "./-sort";
 import { searchSortBySchema } from "./-sort-constants";
@@ -22,6 +31,7 @@ import resultsStyles from "./-results.css?url";
 
 const historyKey = "keycaplendar.search-history";
 const historyLimit = 8;
+const minimumSearchProgressDuration = 500;
 const searchSchema = v.looseObject({
   query: v.optional(
     v.fallback(
@@ -55,15 +65,18 @@ export const Route = createFileRoute("/(keysets)/search/")({
     sortBy: search.sortBy,
     sortDir: search.sortDir,
   }),
-  loader: async ({ context: { queryClient, supabase }, deps: { query, sortBy, sortDir } }) => {
+  loader: async ({
+    context: { queryClient, supabase },
+    deps: { query, sortBy, sortDir },
+    cause,
+  }) => {
     if (!query) return { palettes: [] };
-    // Query state owns errors so the page keeps its search bar and inline retry.
-    const keysets = await queryClient
-      .query({
-        ...keysetSearchOptions(supabase, query, searchResultLimit, { sortBy, sortDir }),
-        staleTime: "static",
-      })
-      .catch(noop);
+    const options = keysetSearchOptions(supabase, query, searchResultLimit, { sortBy, sortDir });
+    // Let deferred rendering own subsequent reads; waiting here replaces the page with router pending UI.
+    const keysets =
+      typeof window !== "undefined" && cause === "stay"
+        ? queryClient.getQueryData(options.queryKey)
+        : await queryClient.query({ ...options, staleTime: "static" }).catch(noop);
     const palettes = new Set(
       keysets?.flatMap(({ seed_color }) => (seed_color ? [seed_color.slice(1)] : [])),
     );
@@ -97,12 +110,46 @@ export const Route = createFileRoute("/(keysets)/search/")({
 function SearchPage() {
   const { query, sortBy, sortDir, grouped } = Route.useSearch();
   const { supabase, account } = Route.useRouteContext();
+  // The first non-empty search needs its own loading boundary.
   return (
-    <SearchResults
+    <DeferredSearchResults
+      key={query?.trim() ? "search" : "empty"}
       query={query ?? ""}
+      sortBy={sortBy}
+      sortDir={sortDir}
+      grouped={grouped}
       supabase={supabase}
       accountId={account?.id ?? null}
-      sort={{ sortBy, sortDir }}
+    />
+  );
+}
+
+interface DeferredSearchResultsProps {
+  query: string;
+  sortBy: ReturnType<typeof Route.useSearch>["sortBy"];
+  sortDir: ReturnType<typeof Route.useSearch>["sortDir"];
+  grouped: boolean;
+  supabase: ReturnType<typeof Route.useRouteContext>["supabase"];
+  accountId: string | null;
+}
+
+// oxlint-disable-next-line react/only-export-components
+function DeferredSearchResults({
+  query,
+  sortBy,
+  sortDir,
+  grouped,
+  supabase,
+  accountId,
+}: DeferredSearchResultsProps) {
+  const search = useMemo(() => ({ query, sortBy, sortDir }), [query, sortBy, sortDir]);
+  const deferredSearch = useDeferredValue(search);
+  return (
+    <SearchResults
+      query={deferredSearch.query}
+      supabase={supabase}
+      accountId={accountId}
+      sort={{ sortBy: deferredSearch.sortBy, sortDir: deferredSearch.sortDir }}
       grouped={grouped}
     />
   );
@@ -146,9 +193,47 @@ function SearchSortAction() {
   );
 }
 
+function useSearchProgress(fetching: boolean) {
+  const [visible, setVisible] = useState(fetching);
+  const startedAt = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (fetching) {
+      startedAt.current ??= performance.now();
+      // oxlint-disable-next-line react/set-state-in-effect
+      setVisible(true);
+      return undefined;
+    }
+
+    if (startedAt.current === null) return undefined;
+    const remaining = Math.max(
+      0,
+      minimumSearchProgressDuration - (performance.now() - startedAt.current),
+    );
+    const timer = window.setTimeout(() => {
+      startedAt.current = null;
+      setVisible(false);
+    }, remaining);
+    return () => window.clearTimeout(timer);
+  }, [fetching]);
+
+  return fetching || visible;
+}
+
 // oxlint-disable-next-line react/only-export-components
 function SearchAppBar() {
-  const { query = "" } = Route.useSearch();
+  const { query = "", sortBy, sortDir } = Route.useSearch();
+  const { supabase, account } = Route.useRouteContext();
+  const options = keysetSearchOptions(supabase, query.trim(), searchResultLimit, {
+    sortBy,
+    sortDir,
+  });
+  const fetchingResults = useIsFetching({ queryKey: options.queryKey, exact: true });
+  const favourites = favouriteKeysetsAccountOptions(account?.id ?? null);
+  const fetchingFavourites = useIsFetching({ queryKey: favourites.queryKey });
+  const searching = useSearchProgress(
+    !!query.trim() && (fetchingResults > 0 || fetchingFavourites > 0),
+  );
   const navigate = Route.useNavigate();
   const dispatch = useAppDispatch();
   const [history, setHistory] = useState<Array<string>>([]);
@@ -247,6 +332,7 @@ function SearchAppBar() {
   return (
     <SearchSuggestions
       label={copy.searchLabel}
+      loading={searching}
       data-route-focus=""
       name="query"
       value={draft}

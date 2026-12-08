@@ -28,7 +28,7 @@ const meta = preview.meta({
   ],
   parameters: {
     layout: "padded",
-    controls: { include: ["label", "placeholder", "disabled", "readOnly", "trailing"] },
+    controls: { include: ["label", "placeholder", "disabled", "readOnly", "loading", "trailing"] },
   },
 });
 
@@ -54,6 +54,15 @@ export const Populated = meta.story({
 });
 export const Disabled = meta.story({ args: { disabled: true, defaultValue: "Peach" } });
 export const ReadOnly = meta.story({ args: { readOnly: true, defaultValue: "Peach" } });
+export const Loading = meta.story({
+  args: { loading: true, defaultValue: "Peach" },
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.getByRole("progressbar", { name: "Searching…" })).toBeInTheDocument();
+    const input = canvas.getByRole("searchbox", { name: "Search keycap sets" });
+    await userEvent.click(input);
+    await expect(input).toHaveFocus();
+  },
+});
 export const RaisedAppBarColour = meta.story({
   render: (args) => (
     <div

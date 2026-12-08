@@ -117,7 +117,8 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
 - Use TanStack Query Suspense hooks rather than `useQuery`, with Suspense and
   error boundaries for loading and initial failures.
 - Keep cached content visible during background refetches without a reloading
-  indicator. Show refetch failures in a retryable snackbar rather than inline.
+  indicator, except for Search's compact input indicator. Show refetch failures
+  in a retryable snackbar rather than inline.
   See [Snackbars](docs/snackbars.md#background-refetches).
 
 ## Route APIs

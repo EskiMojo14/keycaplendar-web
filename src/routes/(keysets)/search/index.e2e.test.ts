@@ -1,11 +1,13 @@
 import { randomUUID } from "node:crypto";
 
+import { http, HttpResponse } from "msw";
+
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
 import { authenticationFixtures, createTest, expect, supabaseFixtures } from "#e2e/fixtures";
 import { mockServerFn } from "#e2e/fixtures/msw";
 import { serverFns } from "#e2e/fixtures/server-fns.gen";
-import { wsMizu } from "#test/common/fixtures/keysets";
+import { katLich, wsMizu } from "#test/common/fixtures/keysets";
 
 import { SearchPage } from "./index.e2e.model";
 
@@ -47,6 +49,206 @@ catalogueTest("signed-out search results do not offer favourites", async ({ page
   await expect(page.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Favourite WS Mizu" })).toHaveCount(0);
 });
+
+test("shows initial loading before the first search results", async ({
+  page,
+  network,
+  testStack,
+}) => {
+  await page.goto("/search");
+  const requestStarted = Promise.withResolvers<void>();
+  const response = Promise.withResolvers<void>();
+  testStack.defer(() => response.resolve());
+  network.use(
+    http.post("*/rest/v1/rpc/search_keysets", async () => {
+      requestStarted.resolve();
+      await response.promise;
+      return HttpResponse.json([{ ...katLich, thumbnail: "", seed_color: null }]);
+    }),
+  );
+  await page.clock.install();
+  await page.getByRole("searchbox", { name: "Search keysets" }).fill("Lich");
+  await page.clock.fastForward(300);
+  await requestStarted.promise;
+  await expect(page.getByRole("progressbar", { name: "Loading keysets…" })).toBeVisible();
+  response.resolve();
+  await expect(page.getByRole("heading", { name: "KAT Lich" })).toBeVisible();
+  await page.clock.fastForward(500);
+  await expect(page.getByRole("progressbar")).toHaveCount(0);
+});
+
+catalogueTest(
+  "keeps search progress visible briefly after a fast search",
+  async ({ page, network, testStack }) => {
+    await page.goto("/search?query=Mizu");
+    await expect(page.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
+    const requestStarted = Promise.withResolvers<void>();
+    const response = Promise.withResolvers<void>();
+    testStack.defer(() => response.resolve());
+    network.use(
+      http.post("*/rest/v1/rpc/search_keysets", async () => {
+        requestStarted.resolve();
+        await response.promise;
+        return HttpResponse.json([{ ...katLich, thumbnail: "", seed_color: null }]);
+      }),
+    );
+    await page.clock.pauseAt(new Date());
+    await page.getByRole("searchbox", { name: "Search keysets" }).fill("Lich");
+    await page.clock.fastForward(300);
+    await requestStarted.promise;
+    await page.clock.runFor(1);
+    const progress = page.getByRole("progressbar", { name: "Searching…" });
+    await expect(progress).toHaveCount(1);
+    response.resolve();
+    await expect(page.getByRole("heading", { name: "KAT Lich" })).toBeVisible();
+    await page.clock.fastForward(498);
+    await expect(progress).toHaveCount(1);
+    await page.clock.fastForward(2);
+    await expect(progress).toHaveCount(0);
+  },
+);
+
+catalogueTest(
+  "keeps previous search results visible while the next search loads",
+  async ({ page, network, testStack }) => {
+    await page.goto("/search?query=Mizu");
+    await expect(page.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
+    const requestStarted = Promise.withResolvers<void>();
+    const response = Promise.withResolvers<void>();
+    testStack.defer(() => response.resolve());
+    network.use(
+      http.post("*/rest/v1/rpc/search_keysets", async () => {
+        requestStarted.resolve();
+        await response.promise;
+        return HttpResponse.json([{ ...katLich, thumbnail: "", seed_color: null }]);
+      }),
+    );
+    await page.clock.install();
+    await page.getByRole("searchbox", { name: "Search keysets" }).fill("Lich");
+    await page.clock.fastForward(300);
+    await requestStarted.promise;
+    await page.clock.fastForward(2000);
+    await expect(page.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
+    await expect(page.getByRole("progressbar", { name: "Loading page" })).toHaveCount(0);
+    await expect(page.getByRole("progressbar", { name: "Loading keysets…" })).toHaveCount(0);
+    await expect(page.getByRole("progressbar", { name: "Searching…" })).toHaveCount(1);
+    response.resolve();
+    await expect(page.getByRole("heading", { name: "KAT Lich" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "WS Mizu" })).toHaveCount(0);
+    await expect(page.getByRole("progressbar", { name: "Searching…" })).toHaveCount(0);
+  },
+);
+
+catalogueTest(
+  "keeps search results visible while a new sort order loads",
+  async ({ page, network, testStack }) => {
+    await page.goto("/search?query=Mizu");
+    await expect(page.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
+    const requestStarted = Promise.withResolvers<void>();
+    const response = Promise.withResolvers<void>();
+    testStack.defer(() => response.resolve());
+    network.use(
+      http.post("*/rest/v1/rpc/search_keysets", async () => {
+        requestStarted.resolve();
+        await response.promise;
+        return HttpResponse.json([{ ...katLich, thumbnail: "", seed_color: null }]);
+      }),
+    );
+    await page.clock.install();
+    await page.getByRole("button", { name: "Sort", exact: true }).click();
+    await page.getByRole("combobox", { name: "Sort by" }).click();
+    await page.getByRole("option", { name: "Name", exact: true }).click();
+    await requestStarted.promise;
+    await page.clock.fastForward(2000);
+    await expect(page.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
+    await expect(page.getByRole("progressbar", { name: "Loading page" })).toHaveCount(0);
+    await expect(page.getByRole("progressbar", { name: "Loading keysets…" })).toHaveCount(0);
+    await expect(page.getByRole("progressbar", { name: "Searching…" })).toHaveCount(1);
+    response.resolve();
+    await expect(page.getByRole("heading", { name: "KAT Lich" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "WS Mizu" })).toHaveCount(0);
+    await expect(page.getByRole("progressbar", { name: "Searching…" })).toHaveCount(0);
+  },
+);
+
+catalogueTest("reports an error if the next search fails", async ({ page, network }) => {
+  await page.goto("/search?query=Mizu");
+  await expect(page.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
+  network.use(
+    http.post("*/rest/v1/rpc/search_keysets", () =>
+      HttpResponse.json({ message: "Unavailable" }, { status: 503 }),
+    ),
+  );
+  await page.getByRole("searchbox", { name: "Search keysets" }).fill("Lich");
+  await expect(
+    page.getByRole("heading", { name: "Search results could not be loaded" }),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Retry search" })).toBeVisible();
+});
+
+catalogueTest(
+  "clearing a pending search does not restore its results",
+  async ({ page, network, testStack }) => {
+    await page.goto("/search?query=Mizu");
+    await expect(page.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
+    const requestStarted = Promise.withResolvers<void>();
+    const response = Promise.withResolvers<void>();
+    const responseSent = Promise.withResolvers<void>();
+    testStack.defer(() => response.resolve());
+    network.use(
+      http.post("*/rest/v1/rpc/search_keysets", async () => {
+        requestStarted.resolve();
+        await response.promise;
+        responseSent.resolve();
+        return HttpResponse.json([{ ...katLich, thumbnail: "", seed_color: null }]);
+      }),
+    );
+    await page.clock.install();
+    await page.getByRole("searchbox", { name: "Search keysets" }).fill("Lich");
+    await page.clock.fastForward(300);
+    await requestStarted.promise;
+    await page.getByRole("button", { name: "Clear search" }).click();
+    await page.clock.fastForward(300);
+    await expect(
+      page.getByRole("heading", { name: "Find your next favourite keyset" }),
+    ).toBeVisible();
+    response.resolve();
+    await responseSent.promise;
+    await expect(page.getByRole("heading", { name: "KAT Lich" })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "WS Mizu" })).toHaveCount(0);
+  },
+);
+
+authenticatedTest(
+  "keeps search results visible while new favourites load",
+  async ({ page, network, testStack }) => {
+    await page.goto("/search?query=Mizu");
+    await expect(page.getByRole("button", { name: "Favourite WS Mizu" })).toBeVisible();
+    const requestStarted = Promise.withResolvers<void>();
+    const response = Promise.withResolvers<void>();
+    testStack.defer(() => response.resolve());
+    network.use(
+      http.post("*/rest/v1/rpc/search_keysets", () =>
+        HttpResponse.json([{ ...katLich, thumbnail: "", seed_color: null }]),
+      ),
+      http.get("*/rest/v1/user_keysets", async () => {
+        requestStarted.resolve();
+        await response.promise;
+        return HttpResponse.json([]);
+      }),
+    );
+    await page.clock.install();
+    await page.getByRole("searchbox", { name: "Search keysets" }).fill("Lich");
+    await page.clock.fastForward(300);
+    await requestStarted.promise;
+    await page.clock.fastForward(2000);
+    await expect(page.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
+    await expect(page.getByRole("progressbar", { name: "Loading keysets…" })).toHaveCount(0);
+    await expect(page.getByRole("progressbar", { name: "Searching…" })).toHaveCount(1);
+    response.resolve();
+    await expect(page.getByRole("button", { name: "Favourite KAT Lich" })).toBeVisible();
+  },
+);
 
 catalogueTest("a card opens its keyset using pointer and keyboard", async ({ page }) => {
   await page.goto("/search?query=Mizu");
