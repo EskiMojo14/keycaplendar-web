@@ -598,7 +598,7 @@ export function AutocompleteField<const TValue extends string = string>(
         popover="manual"
         tabIndex={-1}
         aria-hidden={!state.isOpen}
-        data-keyboard-navigation={isFocusVisible}
+        data-keyboard-navigation={state.isOpen ? isFocusVisible : undefined}
       >
         {Array.from(state.collection, (item) =>
           item.value ? (
