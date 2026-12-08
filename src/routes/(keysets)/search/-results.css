@@ -27,6 +27,38 @@
     margin: 0;
     padding: 0;
     list-style: none;
+    view-transition-scope: all;
+
+    &:active-view-transition-type(keyset-results) > li {
+      view-transition-name: var(--keyset-transition-name);
+      view-transition-class: keyset-result;
+    }
+
+    &::view-transition {
+      pointer-events: none;
+    }
+
+    &::view-transition-group(root),
+    &::view-transition-new(root) {
+      animation: none;
+    }
+
+    &::view-transition-old(root) {
+      display: none;
+    }
+
+    &::view-transition-group(.keyset-result) {
+      animation-duration: var(--md-sys-motion-spring-default-spatial-duration);
+      animation-timing-function: var(--md-sys-motion-spring-default-spatial);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &::view-transition-group(*),
+      &::view-transition-old(*),
+      &::view-transition-new(*) {
+        animation: none !important;
+      }
+    }
 
     &:has(> li > .keyset-card > footer) {
       --search-card-rows: 5;

@@ -1,6 +1,8 @@
-import { useId, useState, type ReactNode } from "react";
+import { useId, useState, type MouseEvent, type ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
+import { markKeysetTransitionCard } from "#/routes/(keysets)/-detail-transition";
+import { formatKeysetDesigners } from "#/routes/(keysets)/-keyset-designers";
 import {
   Card,
   CardPrimary,
@@ -14,10 +16,22 @@ import * as copy from "./copy";
 import { formatKeysetPeriod } from "./period";
 
 const bem = BEMHelper("keyset-card");
-const designerNameFormatter = new Intl.ListFormat("en-GB", {
-  type: "conjunction",
-  style: "short",
-});
+
+function selectTransitionCard(event: MouseEvent<HTMLAnchorElement>) {
+  if (
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey
+  ) {
+    return;
+  }
+  const card = event.currentTarget.closest(".keyset-card");
+  if (!card) throw new Error("Keyset card action must be inside its card.");
+  markKeysetTransitionCard(card);
+}
 
 export type KeysetCardData = Pick<
   Keyset,
@@ -51,7 +65,7 @@ export function KeysetCard({
   const Heading = `h${headingLevel}` as const;
   const imageUnavailable = !keyset.thumbnail || failedThumbnail === keyset.thumbnail;
   const palette = keyset.seed_color?.slice(1);
-  const designers = keyset.designers.length ? designerNameFormatter.format(keyset.designers) : null;
+  const designers = formatKeysetDesigners(keyset.designers);
   const period = formatKeysetPeriod({
     start: keyset.gb_launch,
     startPrecision: keyset.gb_launch_precision,
@@ -82,7 +96,12 @@ export function KeysetCard({
       )}
       {designers && <p {...bem("designer")}>{designers}</p>}
       <Heading id={titleId} {...bem("name")}>
-        <InternalLinkCardAction to="/keysets/$id" params={{ id: keyset.id }}>
+        <InternalLinkCardAction
+          to="/keysets/$id"
+          params={{ id: keyset.id }}
+          viewTransition={{ types: ["keyset-detail"] }}
+          onClick={selectTransitionCard}
+        >
           {name}
         </InternalLinkCardAction>
       </Heading>
