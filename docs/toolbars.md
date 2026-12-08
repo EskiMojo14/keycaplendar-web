@@ -56,7 +56,9 @@ without resizing. Retryable errors and subsequent loading occupy the mobile
 toolbar's place, and the shell reserves space for the toolbar and snackbars.
 See [Responsive navigation](navigation.md).
 The Seed colour action saves the keyset's stored seed as the user's global
-preference. It remains available while saved-set status loads or fails. When
+preference. Its SoftBurst shape matches the preset-colour control in
+Preferences; it is an action, not a selection toggle. It remains available
+while saved-set status loads or fails. When
 the keyset has no seed, the action is unavailable with an accessible explanation.
 On route transitions the toolbar slides in from and out towards the nearest
 viewport edge: the bottom on smaller screens and the end edge on larger screens.

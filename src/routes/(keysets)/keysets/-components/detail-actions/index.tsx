@@ -1,3 +1,4 @@
+import { materialShape } from "@kyralabs/m3e-shapes";
 import {
   QueryErrorResetBoundary,
   useIsMutating,
@@ -38,6 +39,8 @@ import { promiseAllKeyed } from "#/utils";
 
 import * as copy from "./copy";
 
+const seedColorShape = materialShape("SoftBurst");
+
 interface DetailActionsProps {
   accountId: string;
   keysetId: string;
@@ -77,7 +80,8 @@ function SeedColorButton({ seedColor, vertical = false }: SeedColorButtonProps) 
       aria-disabled={!seedColor}
       tooltip={seedColor ? copy.savedSets.seedColor : copy.savedSets.seedColorUnavailable}
       tooltipOpts={vertical ? { placement: "start" } : undefined}
-      color="standard"
+      color="filled"
+      shape={seedColorShape}
       icon={<MdSymbol>palette</MdSymbol>}
       onClick={() => {
         if (seedColor) setSeedColor(seedColor);
