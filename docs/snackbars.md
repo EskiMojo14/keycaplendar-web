@@ -48,6 +48,20 @@ Use snackbars for brief, noncritical feedback and keep important information
 and actions available elsewhere. Do not rely on them for messages within a
 modal dialog.
 
+## Background refetches
+
+Keep the last loaded content, including an empty result, visible while a
+background refetch runs. Do not show a reloading indicator. If the refetch
+fails, show a persistent, dismissible error snackbar with a retry action rather
+than replacing the content or adding an inline error. Dismiss the notification
+when the error clears or its owner unmounts, and report a subsequent failed
+retry again. Initial loading and initial errors still use their usual loading
+and error boundaries.
+
+Search and My Sets share
+[`useFetchErrorSnackbar`](<../src/routes/(keysets)/-components/use-fetch-error-snackbar.ts>)
+for this lifecycle.
+
 ## Authentication errors
 
 Failed sign-in startup and sign-out attempts show persistent, dismissible

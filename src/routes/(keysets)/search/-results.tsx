@@ -9,13 +9,11 @@ import {
 } from "@tanstack/react-query";
 import { CatchBoundary, type ErrorComponentProps } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Suspense, useEffect, useId } from "react";
+import { Suspense, useId } from "react";
 import BEMHelper from "react-bem-helper";
 
-import { KeysetCard } from "#/routes/(keysets)/-components/keyset-card";
-import { keysetGroup } from "#/routes/(keysets)/-components/keyset-group";
-import { useKeysetGridTransition } from "#/routes/(keysets)/-components/use-keyset-grid-transition";
-import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
+import { KeysetGrid } from "#/routes/(keysets)/-components/keyset-grid";
+import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
 import { Button } from "#/shared/components/buttons/button";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { EmptyState } from "#/shared/components/empty-state";
@@ -23,7 +21,7 @@ import { LoadingIndicator } from "#/shared/components/loading-indicator";
 import type { SortSelection } from "#/shared/components/sort-modal";
 import { MdSymbol } from "#/shared/components/symbol";
 import type { Keyset } from "#/shared/lib/keysets";
-import { showSnackbar, snackbarDismissed } from "#/shared/lib/snackbar";
+import { showSnackbar } from "#/shared/lib/snackbar";
 import type { createClient } from "#/shared/lib/supabase";
 import {
   savedSetMembershipKey,
@@ -49,31 +47,6 @@ import type { SearchSortBy } from "./-sort-constants";
 
 const bem = BEMHelper("search-results");
 const errorBackdrop = materialShape("Bun");
-
-function useFetchErrorSnackbar(
-  failed: boolean,
-  errorUpdatedAt: number,
-  message: string,
-  retryLabel: string,
-  retry: () => Promise<unknown>,
-) {
-  const dispatch = useAppDispatch();
-  useEffect(() => {
-    if (!failed) return undefined;
-    const id = dispatch(
-      showSnackbar({
-        message,
-        sound: "error",
-        action: { label: retryLabel, onClick: () => void retry() },
-      }),
-    );
-    return () => {
-      dispatch(snackbarDismissed(id));
-    };
-    // A failed retry needs another notification even while the query remains in error.
-    // oxlint-disable-next-line react/exhaustive-effect-dependencies
-  }, [dispatch, failed, errorUpdatedAt, message, retryLabel, retry]);
-}
 
 interface SearchResultsProps {
   query: string;
@@ -244,8 +217,6 @@ interface ResultsGridProps {
 function ResultsGrid({ keysets, accountId, favourites, sort, grouped }: ResultsGridProps) {
   const headingId = useId();
   const groupBy = grouped && sort.sortBy !== "relevance" ? sort.sortBy : undefined;
-  const { displayedKeysets, displayedGroupBy, gridRef } = useKeysetGridTransition(keysets, groupBy);
-  const summary = copy.results.summary(displayedKeysets.length);
   const sortFields = {
     name: copy.sort.name,
     gb_launch: copy.sort.groupBuy,
@@ -268,51 +239,27 @@ function ResultsGrid({ keysets, accountId, favourites, sort, grouped }: ResultsG
         <h1 id={headingId} {...bem("heading")}>
           {copy.results.title}
         </h1>
-        <output {...bem("summary")}>
-          <span>{summary}</span>
-          <span {...bem("announcement")}>{sortDescription}</span>
-        </output>
-        <ol {...bem("grid")} ref={gridRef}>
-          {displayedKeysets.flatMap((keyset, index) => {
-            const group = displayedGroupBy ? keysetGroup(keyset, displayedGroupBy) : undefined;
-            const previous = displayedKeysets[index - 1];
-            const previousGroup =
-              displayedGroupBy && previous ? keysetGroup(previous, displayedGroupBy) : undefined;
-            const heading = group !== undefined && group !== previousGroup;
-            return [
-              ...(heading
-                ? [
-                    <li
-                      key={`heading-${keyset.id}`}
-                      className="search-results__group-heading"
-                      role="presentation"
-                    >
-                      <h2>{group}</h2>
-                    </li>,
-                  ]
-                : []),
-              <li
-                key={keyset.id}
-                data-keyset=""
-                style={{ "--keyset-transition-name": keysetTransitionName(keyset.id) }}
-              >
-                <KeysetCard
-                  keyset={keyset}
-                  headingLevel={displayedGroupBy ? 3 : 2}
-                  actions={
-                    accountId ? (
-                      <FavouriteAction
-                        keyset={keyset}
-                        accountId={accountId}
-                        selected={favourites?.includes(keyset.id)}
-                      />
-                    ) : undefined
-                  }
-                />
-              </li>,
-            ];
-          })}
-        </ol>
+        <KeysetGrid
+          keysets={keysets}
+          groupBy={groupBy}
+          renderSummary={(displayedCount) => (
+            <output {...bem("summary")}>
+              <span>{copy.results.summary(displayedCount)}</span>
+              <span {...bem("announcement")}>{sortDescription}</span>
+            </output>
+          )}
+          renderActions={
+            accountId
+              ? (keyset) => (
+                  <FavouriteAction
+                    keyset={keyset}
+                    accountId={accountId}
+                    selected={favourites?.includes(keyset.id)}
+                  />
+                )
+              : undefined
+          }
+        />
       </section>
     </div>
   );
