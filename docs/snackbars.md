@@ -1,5 +1,47 @@
 # Snackbars
 
+## Choosing snackbars or inline feedback
+
+**Use snackbars for action outcomes. Use inline feedback when the information
+is needed to understand or complete the current task.**
+
+### Use snackbars when
+
+- An action needs confirmation but has no obvious visible result: copying a
+  link, for example.
+- An action fails while the page remains usable: sharing, saving a favourite
+  or signing out.
+- A background refetch fails. Keep cached content visible rather than replacing
+  it with an error.
+- Optional controls fail to load while the main content remains useful, such
+  as saved-set controls on keyset details.
+
+### Use inline feedback when
+
+- A field needs correction. Place the error beside the field; use a form-level
+  summary when appropriate.
+- Essential content cannot load. Show an error state with a recovery action
+  rather than an unexplained blank page.
+- The message explains an ongoing condition: unavailable functionality,
+  missing permissions or an empty state.
+- Feedback belongs to a modal. Keep it inside the modal, where it remains
+  accessible.
+
+### Shared rules
+
+- Don't add a snackbar when the result is already clear from the interface.
+- Don't report normal cancellation as an error.
+- Avoid announcing the same failure both inline and in a snackbar.
+- Make snackbars containing **Retry** or **Undo** persistent and dismissible.
+  Clear error notifications when the problem resolves or their owner unmounts;
+  report failed retries again.
+- Preserve cached content and unsaved edits, but don't invent successful or
+  empty data after a failure.
+- Use clear, actionable copy; log unexpected technical failures separately.
+- Announce feedback accessibly without moving focus into a snackbar.
+
+## Using snackbars
+
 The application shell mounts `SnackbarHost` once. Dispatch `showSnackbar` from
 the router's Redux store or a component's `useAppDispatch`:
 
@@ -44,10 +86,6 @@ Non-finite durations or values outside the inclusive 4000–10000 millisecond
 range throw `RangeError`. Rejected additions leave existing messages and
 their callbacks unchanged.
 
-Use snackbars for brief, noncritical feedback and keep important information
-and actions available elsewhere. Do not rely on them for messages within a
-modal dialog.
-
 ## Background refetches
 
 Keep the last loaded content, including an empty result, visible while a
@@ -56,8 +94,8 @@ compact indicator in the search input. If the refetch fails, show a persistent,
 dismissible error snackbar with a retry action rather
 than replacing the content or adding an inline error. Dismiss the notification
 when the error clears or its owner unmounts, and report a subsequent failed
-retry again. Initial loading and initial errors still use their usual loading
-and error boundaries.
+retry again. Initial loading and failures of essential content still use their
+usual loading and error boundaries.
 
 Search, My Sets and keyset details share
 [`useFetchErrorSnackbar`](<../src/routes/(keysets)/-components/use-fetch-error-snackbar.ts>)
