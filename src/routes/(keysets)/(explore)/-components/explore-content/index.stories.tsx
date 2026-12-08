@@ -6,9 +6,9 @@ import { TopAppBar } from "#/shared/components/top-app-bar";
 import { makeStore } from "#/shared/store";
 import preview from "#storybook/preview";
 
-import { ExploreContent, ExploreFiltersAction } from "./-explore-content";
+import { ExploreContent, ExploreFiltersAction } from ".";
 
-import "./-explore.css";
+import "./index.css";
 
 const meta = preview.meta({
   title: "Features/Explore",

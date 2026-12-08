@@ -5,6 +5,7 @@ import { useState, useTransition, type ComponentProps } from "react";
 import { Provider } from "react-redux";
 import { expect, waitFor } from "storybook/test";
 
+import { savedSetsOptions } from "#/routes/(keysets)/_signed-in/my-sets/-queries";
 import { Button } from "#/shared/components/buttons/button";
 import { SnackbarHost } from "#/shared/components/snackbar";
 import { makeQueryClient } from "#/shared/lib/query";
@@ -15,10 +16,9 @@ import { katLich, wsMizu } from "#test/common/fixtures/keysets";
 import wsMizuThumbnail from "#test/common/fixtures/ws-mizu.jpg?url";
 import type { Database } from "#types/supabase";
 
-import { savedSetsOptions } from "./-queries";
-import { MySetsResults } from "./-results";
+import { MySetsResults } from ".";
 
-import "#/routes/(keysets)/search/-results.css";
+import "#/routes/(keysets)/search/-components/results/index.css";
 
 const endpoint = "https://my-sets.storybook.test/rest/v1/keysets_with_status";
 const supabase = createClient<Database>("https://my-sets.storybook.test", "storybook-public-key", {

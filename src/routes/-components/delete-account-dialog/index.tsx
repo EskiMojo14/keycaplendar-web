@@ -7,7 +7,7 @@ import { Dialog, DialogContent } from "#/shared/components/dialog";
 import { MdSymbol } from "#/shared/components/symbol";
 import { deleteCurrentAccount } from "#/shared/lib/auth";
 
-import * as copy from "./-copy";
+import * as copy from "./copy";
 
 const deleteAccountBem = BEMHelper("delete-account-dialog");
 

@@ -5,11 +5,10 @@ import {
 } from "#/routes/(keysets)/-components/keyset-group";
 import { keysetSortOptions } from "#/routes/(keysets)/-components/keyset-sort";
 import * as sortCopy from "#/routes/(keysets)/-components/keyset-sort-copy";
+import * as copy from "#/routes/(keysets)/search/-copy";
+import type { SearchSortBy } from "#/routes/(keysets)/search/-sort-constants";
 import { SortModal, type SortOption, type SortSelection } from "#/shared/components/sort-modal";
 import { MdSymbol } from "#/shared/components/symbol";
-
-import * as copy from "./-copy";
-import type { SearchSortBy } from "./-sort-constants";
 
 const options: ReadonlyArray<SortOption<SearchSortBy>> = [
   {

@@ -15,6 +15,15 @@ import BEMHelper from "react-bem-helper";
 import { KeysetGrid } from "#/routes/(keysets)/-components/keyset-grid";
 import type { KeysetGrouping } from "#/routes/(keysets)/-components/keyset-group";
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
+import { SearchEmptyState } from "#/routes/(keysets)/search/-components/empty-state";
+import * as copy from "#/routes/(keysets)/search/-copy";
+import {
+  favouriteKeysetsAccountOptions,
+  favouriteKeysetsOptions,
+  keysetSearchOptions,
+  searchResultLimit,
+} from "#/routes/(keysets)/search/-queries";
+import type { SearchSortBy } from "#/routes/(keysets)/search/-sort-constants";
 import { Button } from "#/shared/components/buttons/button";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { EmptyState } from "#/shared/components/empty-state";
@@ -35,16 +44,6 @@ import {
   type UserKeysetCategory,
 } from "#/shared/lib/user-keysets";
 import { useAppDispatch } from "#/shared/store/hooks";
-
-import * as copy from "./-copy";
-import { SearchEmptyState } from "./-empty-state";
-import {
-  favouriteKeysetsAccountOptions,
-  favouriteKeysetsOptions,
-  keysetSearchOptions,
-  searchResultLimit,
-} from "./-queries";
-import type { SearchSortBy } from "./-sort-constants";
 
 const bem = BEMHelper("search-results");
 const errorBackdrop = materialShape("Bun");

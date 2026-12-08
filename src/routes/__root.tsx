@@ -86,8 +86,9 @@ import type { Database } from "#types/supabase";
 
 import { tabsSchema as exploreTabsSchema } from "./(keysets)/(explore)/-constants";
 import { tabsSchema as mySetsTabsSchema } from "./(keysets)/_signed-in/my-sets/-constants";
+import { DeleteAccountDialog } from "./-components/delete-account-dialog";
+import * as deleteAccountCopy from "./-components/delete-account-dialog/copy";
 import * as copy from "./-copy";
-import { DeleteAccountDialog } from "./-delete-account-dialog";
 import { tabsSchema as statisticsTabsSchema } from "./statistics/-constants";
 
 import appCss from "#/shared/styles/index.css?url";
@@ -376,7 +377,7 @@ function AccountAction({ account }: { account: Account | null }) {
     // in-memory session and notifies auth listeners.
     const { error: signOutError } = await supabase.auth.signOut({ scope: "local" });
     if (signOutError) console.warn("Could not clear the deleted account's session.", signOutError);
-    dispatch(showSnackbar({ message: copy.deleteAccount.deleted }));
+    dispatch(showSnackbar({ message: deleteAccountCopy.deleteAccount.deleted }));
     await returnHome();
   }
 

@@ -1,7 +1,7 @@
 import { MdSymbol } from "#/shared/components/symbol";
 import { InternalLinkTab, TabNav } from "#/shared/components/tabs";
 
-import * as copy from "./-copy";
+import * as copy from "./copy";
 
 interface AdminTabsProps {
   panelId: string;

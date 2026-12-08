@@ -12,16 +12,15 @@ import type { KeysetGrouping } from "#/routes/(keysets)/-components/keyset-group
 import type { KeysetSortBy } from "#/routes/(keysets)/-components/keyset-sort";
 import * as sortCopy from "#/routes/(keysets)/-components/keyset-sort-copy";
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
+import type { Tab } from "#/routes/(keysets)/_signed-in/my-sets/-constants";
+import * as copy from "#/routes/(keysets)/_signed-in/my-sets/-copy";
+import { savedSetsOptions } from "#/routes/(keysets)/_signed-in/my-sets/-queries";
 import { Button } from "#/shared/components/buttons/button";
 import { EmptyState } from "#/shared/components/empty-state";
 import { LoadingIndicator } from "#/shared/components/loading-indicator";
 import type { SortSelection } from "#/shared/components/sort-modal";
 import { MdSymbol } from "#/shared/components/symbol";
 import type { createClient } from "#/shared/lib/supabase";
-
-import type { Tab } from "./-constants";
-import * as copy from "./-copy";
-import { savedSetsOptions } from "./-queries";
 
 const backdrop = materialShape("Puffy");
 

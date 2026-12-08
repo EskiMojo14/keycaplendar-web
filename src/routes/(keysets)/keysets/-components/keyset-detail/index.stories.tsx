@@ -1,6 +1,11 @@
 import { useState } from "react";
 import { expect, fn } from "storybook/test";
 
+import {
+  SavedSetButtons,
+  SavedSetsStatus,
+} from "#/routes/(keysets)/keysets/-components/detail-actions";
+import * as copy from "#/routes/(keysets)/keysets/-components/detail-actions/copy";
 import { Button } from "#/shared/components/buttons/button";
 import { LoadingIndicator } from "#/shared/components/loading-indicator";
 import type { UserKeysetCategory } from "#/shared/lib/user-keysets";
@@ -9,11 +14,9 @@ import katLichThumbnail from "#test/common/fixtures/kat-lich.png?url";
 import { katLich, wsMizu } from "#test/common/fixtures/keysets";
 import wsMizuThumbnail from "#test/common/fixtures/ws-mizu.jpg?url";
 
-import { KeysetDetail } from "./-detail";
-import { SavedSetButtons, SavedSetsStatus } from "./-detail-actions";
-import * as copy from "./-detail-copy";
+import { KeysetDetail } from ".";
 
-import "./-detail.css";
+import "./index.css";
 
 const meta = preview.meta({
   title: "Features/Keyset/Detail",

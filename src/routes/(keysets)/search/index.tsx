@@ -27,13 +27,13 @@ import { showSnackbar } from "#/shared/lib/snackbar";
 import { sortParamsEntries } from "#/shared/lib/sort";
 import { useAppDispatch } from "#/shared/store/hooks";
 
+import { SearchResults } from "./-components/results";
+import { SearchSort } from "./-components/sort";
 import * as copy from "./-copy";
 import { favouriteKeysetsAccountOptions, keysetSearchOptions, searchResultLimit } from "./-queries";
-import { SearchResults } from "./-results";
-import { SearchSort } from "./-sort";
 import { searchSortBySchema } from "./-sort-constants";
 
-import resultsStyles from "./-results.css?url";
+import resultsStyles from "./-components/results/index.css?url";
 
 const historyKey = "keycaplendar.search-history";
 const historyLimit = 8;
