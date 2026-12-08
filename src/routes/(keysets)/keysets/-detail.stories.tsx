@@ -1,7 +1,9 @@
 import { expect } from "storybook/test";
 
 import preview from "#storybook/preview";
+import katLichThumbnail from "#test/common/fixtures/kat-lich.png?url";
 import { katLich, wsMizu } from "#test/common/fixtures/keysets";
+import wsMizuThumbnail from "#test/common/fixtures/ws-mizu.jpg?url";
 
 import { KeysetDetail } from "./-detail";
 
@@ -10,25 +12,32 @@ import "./-detail.css";
 const meta = preview.meta({
   title: "Features/Keysets/Detail",
   component: KeysetDetail,
-  args: { keyset: katLich },
+  args: { keyset: { ...katLich, thumbnail: katLichThumbnail } },
 });
 
 export const WithSeedColour = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { name: "KAT Lich", level: 2 })).toBeVisible();
     await expect(canvas.getByText("eskimojo")).toBeVisible();
+    await expect(canvas.getByRole("img", { name: "KAT Lich keycaps" })).toBeVisible();
   },
 });
 
 export const MultipleDesigners = meta.story({
-  args: { keyset: { ...katLich, designers: ["Example designer", "Collaborator"] } },
+  args: {
+    keyset: {
+      ...katLich,
+      thumbnail: katLichThumbnail,
+      designers: ["Example designer", "Collaborator"],
+    },
+  },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Example designer and Collaborator")).toBeVisible();
   },
 });
 
 export const WithoutDesigners = meta.story({
-  args: { keyset: { ...katLich, designers: [] } },
+  args: { keyset: { ...katLich, thumbnail: katLichThumbnail, designers: [] } },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { name: "KAT Lich", level: 2 })).toBeVisible();
     await expect(canvas.queryByText("eskimojo")).not.toBeInTheDocument();
@@ -39,6 +48,7 @@ export const LongNames = meta.story({
   args: {
     keyset: {
       ...katLich,
+      thumbnail: katLichThumbnail,
       colorway: "Lich with international, novelty and alternative modifier kits",
       designers: ["Example designer", "A designer with a longer name"],
     },
@@ -46,8 +56,24 @@ export const LongNames = meta.story({
 });
 
 export const WithoutSeedColour = meta.story({
-  args: { keyset: { ...wsMizu, seed_color: null } },
+  args: { keyset: { ...wsMizu, thumbnail: wsMizuThumbnail, seed_color: null } },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { name: "WS Mizu", level: 2 })).toBeVisible();
+  },
+});
+
+export const WithoutThumbnail = meta.story({
+  args: { keyset: { ...katLich, thumbnail: "" } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("img", { name: "KAT Lich: image unavailable" })).toBeVisible();
+  },
+});
+
+export const ImageUnavailable = meta.story({
+  args: { keyset: { ...katLich, thumbnail: "data:image/png;base64,invalid" } },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.findByRole("img", { name: "KAT Lich: image unavailable" }),
+    ).resolves.toBeVisible();
   },
 });
