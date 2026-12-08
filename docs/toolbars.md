@@ -50,9 +50,11 @@ positioning.
 Signed-in keyset details use a vibrant floating toolbar for saved-set toggles.
 It is horizontal and centred 16px above the safe-area bottom on phones and
 small tablets, replacing bottom navigation; from 905px it becomes vertical,
-centred at the viewport's end edge with 24px clearance. Initial loading and
-retryable errors occupy the mobile toolbar's place, and the shell reserves
-space for the toolbar and snackbars. See [Responsive navigation](navigation.md).
+centred at the viewport's end edge with 24px clearance. The detail route
+preloads saved-set status alongside the keyset, so the complete toolbar enters
+without resizing. Retryable errors and subsequent loading occupy the mobile
+toolbar's place, and the shell reserves space for the toolbar and snackbars.
+See [Responsive navigation](navigation.md).
 The Seed colour action saves the keyset's stored seed as the user's global
 preference. It remains available while saved-set status loads or fails. When
 the keyset has no seed, the action is unavailable with an accessible explanation.
