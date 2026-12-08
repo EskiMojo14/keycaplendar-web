@@ -8,6 +8,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type ComponentPropsWithRef,
   type MouseEvent,
   type MouseEventHandler,
@@ -26,9 +27,26 @@ import { mergeRefs } from "#/shared/lib/merge-refs";
 
 const navigationBem = BEMHelper("navigation-rail");
 const layoutBem = BEMHelper("navigation-rail-layout");
+// Matches the phone and small-tablet breakpoints in shared/styles/breakpoints.css.
+const mobileQuery = "(max-width: 904px)";
+
+function subscribeToMobile(onChange: () => void) {
+  const media = matchMedia(mobileQuery);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+
+function isMobile() {
+  return matchMedia(mobileQuery).matches;
+}
+
+function serverIsMobile() {
+  return false;
+}
 
 export interface NavigationRailProps extends ComponentPropsWithRef<"nav"> {
   fabProps?: FabProps | null;
+  hideOnMobile?: boolean;
 }
 
 interface NavigationFabState {
@@ -48,9 +66,12 @@ export function NavigationRail({
   children,
   className,
   fabProps,
+  hideOnMobile = false,
+  inert,
   ref,
   ...props
 }: NavigationRailProps) {
+  const mobile = useSyncExternalStore(subscribeToMobile, isMobile, serverIsMobile);
   const navigationRef = useRef<HTMLElement>(null);
   const mergedRef = useMemo(() => mergeRefs(navigationRef, ref), [ref]);
   const fabRef = useRef<HTMLDivElement>(null);
@@ -142,7 +163,13 @@ export function NavigationRail({
   }, [hasFab, fabState.version]);
 
   return (
-    <nav {...props} ref={mergedRef} {...navigationBem({ extra: className })}>
+    <nav
+      {...props}
+      ref={mergedRef}
+      {...navigationBem({ extra: className })}
+      data-hidden-mobile={hideOnMobile || undefined}
+      inert={inert || (hideOnMobile && mobile)}
+    >
       <div
         ref={fabRef}
         {...navigationBem({ element: "fab" })}

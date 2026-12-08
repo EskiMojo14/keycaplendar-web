@@ -44,6 +44,7 @@ interface NavigationDemoProps extends NavigationRailProps {
   longLabels?: boolean;
   disabled?: boolean;
   toggleFab?: boolean;
+  toggleNavigation?: boolean;
   alternateFabProps?: FabProps;
   adminNavigation?: boolean;
 }
@@ -57,6 +58,7 @@ function NavigationDemo({
   longLabels = false,
   disabled = false,
   toggleFab = false,
+  toggleNavigation = false,
   alternateFabProps,
   adminNavigation = false,
   fabProps,
@@ -65,12 +67,17 @@ function NavigationDemo({
   const dispatch = useAppDispatch();
   const [current, setCurrent] = useState(adminNavigation ? "explore" : "calendar");
   const [showFab, setShowFab] = useState(true);
+  const [hideNavigation, setHideNavigation] = useState(false);
   const [showAlternateFab, setShowAlternateFab] = useState(false);
   const currentFabProps = showAlternateFab ? alternateFabProps : fabProps;
   return (
     <NavigationRailLayout
       navigation={
-        <NavigationRail {...props} fabProps={showFab ? currentFabProps : null}>
+        <NavigationRail
+          {...props}
+          fabProps={showFab ? currentFabProps : null}
+          hideOnMobile={hideNavigation || props.hideOnMobile}
+        >
           {(adminNavigation ? destinations.slice(1, 6) : destinations.slice(0, count)).map(
             (destination) => (
               <ExternalLinkNavigationItem
@@ -95,6 +102,9 @@ function NavigationDemo({
       <header>
         <h1>{destinations.find((destination) => destination.id === current)?.label}</h1>
         {toggleFab && <Button onClick={() => setShowFab(!showFab)}>Toggle FAB</Button>}
+        {toggleNavigation && (
+          <Button onClick={() => setHideNavigation(!hideNavigation)}>Toggle navigation</Button>
+        )}
         {alternateFabProps && (
           <Button onClick={() => setShowAlternateFab(!showAlternateFab)}>Change FAB</Button>
         )}
@@ -152,6 +162,23 @@ const meta = preview.meta({
 });
 
 export const Responsive = meta.story({});
+
+export const MobileNavigationTransition = meta.story({
+  globals: { viewport: { value: "mobile2", isRotated: false } },
+  render: (args) => <NavigationDemo {...args} toggleNavigation />,
+  play: async ({ canvas, userEvent }) => {
+    const navigation = canvas.getByRole("navigation", { name: "Primary" });
+    await userEvent.click(canvas.getByRole("button", { name: "Toggle navigation" }));
+    if (window.matchMedia("(max-width: 904px)").matches) {
+      await expect(navigation).toHaveAttribute("inert");
+    } else {
+      await expect(canvas.getByRole("link", { name: "Calendar" })).toBeVisible();
+    }
+    await userEvent.click(canvas.getByRole("button", { name: "Toggle navigation" }));
+    await expect(navigation).not.toHaveAttribute("inert");
+    await expect(canvas.getByRole("link", { name: "Calendar" })).toBeVisible();
+  },
+});
 
 export const SearchSelection = meta.story({
   play: async ({ canvas, userEvent }) => {

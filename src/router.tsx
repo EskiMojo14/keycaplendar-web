@@ -20,6 +20,8 @@ interface RouterDependencies {
   history?: RouterHistory;
 }
 
+const keysetDetailPath = /^\/keysets\/[^/]+\/?$/;
+
 function stringifySearchValue(value: unknown): string {
   const serialized = JSON.stringify(value, (_key, nestedValue) =>
     nestedValue instanceof Set ? [...nestedValue] : nestedValue,
@@ -73,17 +75,20 @@ export function getRouter({
       return startViewTransition(update);
     };
 
-    router.subscribe("onResolved", ({ fromLocation, pathChanged }) => {
+    router.subscribe("onResolved", ({ fromLocation, toLocation, pathChanged }) => {
       if (!fromLocation || !pathChanged) return;
 
+      const returningToSearch =
+        keysetDetailPath.test(fromLocation.pathname) && toLocation.pathname === "/search";
       const preferredTargets = [...document.querySelectorAll<HTMLElement>("[data-route-focus]")];
       const headings = [...document.querySelectorAll<HTMLElement>("h1")];
-      const target =
-        preferredTargets.find(
-          (element) => element.checkVisibility() && !element.matches(":disabled"),
-        ) ??
-        headings.find((heading) => heading.checkVisibility()) ??
-        document.querySelector<HTMLElement>("main");
+      const target = returningToSearch
+        ? document.querySelector<HTMLElement>("main")
+        : (preferredTargets.find(
+            (element) => element.checkVisibility() && !element.matches(":disabled"),
+          ) ??
+          headings.find((heading) => heading.checkVisibility()) ??
+          document.querySelector<HTMLElement>("main"));
       if (!target) return;
 
       if (target.tabIndex < 0 && !target.hasAttribute("tabindex")) target.tabIndex = -1;

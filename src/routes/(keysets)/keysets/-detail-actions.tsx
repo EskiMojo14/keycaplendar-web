@@ -8,13 +8,15 @@ import {
 } from "@tanstack/react-query";
 import { CatchBoundary, type ErrorComponentProps } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Suspense } from "react";
+import { Suspense, useCallback, type ReactNode } from "react";
 
 import { favouriteKeysetsAccountOptions } from "#/routes/(keysets)/search/-queries";
 import { Button } from "#/shared/components/buttons/button";
-import { ButtonGroup } from "#/shared/components/buttons/button-group";
+import { IconButton } from "#/shared/components/buttons/icon-button";
 import { LoadingIndicator } from "#/shared/components/loading-indicator";
+import { useSeedColor } from "#/shared/components/prefs/context";
 import { MdSymbol } from "#/shared/components/symbol";
+import { Toolbar } from "#/shared/components/toolbar";
 import { showSnackbar } from "#/shared/lib/snackbar";
 import type { createClient } from "#/shared/lib/supabase";
 import {
@@ -34,6 +36,7 @@ import * as copy from "./-detail-copy";
 interface DetailActionsProps {
   accountId: string;
   keysetId: string;
+  seedColor: string | null;
   supabase: ReturnType<typeof createClient>;
 }
 
@@ -44,12 +47,47 @@ interface ToggleRequest {
 
 interface SavedSetButtonsProps {
   selected: Array<UserKeysetCategory>;
+  seedColor: string | null;
   pending?: ToggleRequest;
   disabled?: boolean;
   onToggle: (request: ToggleRequest) => void;
 }
 
-export function SavedSetButtons({ selected, pending, disabled, onToggle }: SavedSetButtonsProps) {
+interface SavedSetsStatusProps {
+  children: ReactNode;
+  seedColor: string | null;
+}
+
+interface SeedColorButtonProps {
+  seedColor: string | null;
+  vertical?: boolean;
+}
+
+function SeedColorButton({ seedColor, vertical = false }: SeedColorButtonProps) {
+  const { setSeedColor } = useSeedColor();
+  return (
+    <IconButton
+      aria-label={copy.savedSets.seedColor}
+      aria-description={seedColor ? undefined : copy.savedSets.seedColorUnavailable}
+      aria-disabled={!seedColor}
+      tooltip={seedColor ? copy.savedSets.seedColor : copy.savedSets.seedColorUnavailable}
+      tooltipOpts={vertical ? { placement: "start" } : undefined}
+      color="standard"
+      icon={<MdSymbol>palette</MdSymbol>}
+      onClick={() => {
+        if (seedColor) setSeedColor(seedColor);
+      }}
+    />
+  );
+}
+
+export function SavedSetButtons({
+  selected,
+  seedColor,
+  pending,
+  disabled,
+  onToggle,
+}: SavedSetButtonsProps) {
   const categories = [
     {
       category: "favorites",
@@ -59,39 +97,104 @@ export function SavedSetButtons({ selected, pending, disabled, onToggle }: Saved
     { category: "bought", label: copy.savedSets.bought, icon: <MdSymbol>shopping_cart</MdSymbol> },
     { category: "hidden", label: copy.savedSets.hidden, icon: <MdSymbol>visibility_off</MdSymbol> },
   ] as const;
+  const actions = categories.map((item) => ({
+    ...item,
+    isSelected:
+      pending?.category === item.category ? !pending.selected : selected.includes(item.category),
+  }));
 
   return (
-    <ButtonGroup variant="connected" aria-label={copy.savedSets.label}>
-      {categories.map(({ category, label, icon }) => {
-        const isSelected =
-          pending?.category === category ? !pending.selected : selected.includes(category);
-        return (
-          <Button
+    <>
+      <Toolbar
+        className="keyset-detail__mobile-toolbar"
+        aria-label={copy.savedSets.label}
+        color="vibrant"
+      >
+        {actions.map(({ category, label, icon, isSelected }) => (
+          <IconButton
             key={category}
+            aria-label={label}
+            tooltip={label}
             color="tonal"
+            shape="square"
             selected={isSelected}
             aria-disabled={disabled || Boolean(pending)}
             icon={icon}
             onClick={() => onToggle({ category, selected: isSelected })}
-          >
-            {label}
-          </Button>
-        );
-      })}
-    </ButtonGroup>
+          />
+        ))}
+        <SeedColorButton seedColor={seedColor} />
+      </Toolbar>
+      <Toolbar
+        className="keyset-detail__toolbar"
+        aria-label={copy.savedSets.label}
+        color="vibrant"
+        orientation="vertical"
+      >
+        {actions.map(({ category, label, icon, isSelected }) => (
+          <IconButton
+            key={category}
+            aria-label={label}
+            tooltip={label}
+            tooltipOpts={{ placement: "start" }}
+            color="tonal"
+            shape="square"
+            selected={isSelected}
+            aria-disabled={disabled || Boolean(pending)}
+            icon={icon}
+            onClick={() => onToggle({ category, selected: isSelected })}
+          />
+        ))}
+        <SeedColorButton seedColor={seedColor} vertical />
+      </Toolbar>
+    </>
+  );
+}
+
+export function SavedSetsStatus({ children, seedColor }: SavedSetsStatusProps) {
+  return (
+    <>
+      <div className="keyset-detail__status">{children}</div>
+      <Toolbar
+        className="keyset-detail__toolbar"
+        aria-label={copy.savedSets.label}
+        color="vibrant"
+        orientation="vertical"
+      >
+        <SeedColorButton seedColor={seedColor} vertical />
+      </Toolbar>
+      <Toolbar
+        className="keyset-detail__mobile-toolbar"
+        aria-label={copy.savedSets.label}
+        color="vibrant"
+      >
+        {children}
+        <SeedColorButton seedColor={seedColor} />
+      </Toolbar>
+    </>
   );
 }
 
 export function DetailActions(props: DetailActionsProps) {
+  const errorComponent = useCallback(
+    (error: ErrorComponentProps) => <SavedSetsError {...error} seedColor={props.seedColor} />,
+    [props.seedColor],
+  );
   return (
     <QueryErrorResetBoundary>
       {() => (
         <CatchBoundary
           getResetKey={() => JSON.stringify([props.accountId, props.keysetId])}
-          errorComponent={SavedSetsError}
+          errorComponent={errorComponent}
           onCatch={(error) => console.error("Could not load saved-set status.", error)}
         >
-          <Suspense fallback={<LoadingIndicator label={copy.savedSets.loading} />}>
+          <Suspense
+            fallback={
+              <SavedSetsStatus seedColor={props.seedColor}>
+                <LoadingIndicator label={copy.savedSets.loading} />
+              </SavedSetsStatus>
+            }
+          >
             <SavedSetsData key={props.accountId} {...props} />
           </Suspense>
         </CatchBoundary>
@@ -100,25 +203,30 @@ export function DetailActions(props: DetailActionsProps) {
   );
 }
 
-function SavedSetsError({ reset }: ErrorComponentProps) {
+function SavedSetsError({
+  reset,
+  seedColor,
+}: ErrorComponentProps & Pick<DetailActionsProps, "seedColor">) {
   const queryReset = useQueryErrorResetBoundary();
   return (
-    <div role="alert">
-      {copy.savedSets.loadError}{" "}
-      <Button
-        color="text"
-        onClick={() => {
-          queryReset.reset();
-          reset();
-        }}
-      >
-        {copy.savedSets.retry}
-      </Button>
-    </div>
+    <SavedSetsStatus seedColor={seedColor}>
+      <div role="alert">
+        {copy.savedSets.loadError}{" "}
+        <Button
+          color="text"
+          onClick={() => {
+            queryReset.reset();
+            reset();
+          }}
+        >
+          {copy.savedSets.retry}
+        </Button>
+      </div>
+    </SavedSetsStatus>
   );
 }
 
-function SavedSetsData({ supabase, accountId, keysetId }: DetailActionsProps) {
+function SavedSetsData({ supabase, accountId, keysetId, seedColor }: DetailActionsProps) {
   const queryClient = useQueryClient();
   const dispatch = useAppDispatch();
   const add = useServerFn(addUserKeyset);
@@ -179,6 +287,7 @@ function SavedSetsData({ supabase, accountId, keysetId }: DetailActionsProps) {
     <>
       <SavedSetButtons
         selected={memberships.data}
+        seedColor={seedColor}
         pending={mutation.isPending ? mutation.variables : undefined}
         disabled={isMutating}
         onToggle={(request) => mutation.mutate(request)}

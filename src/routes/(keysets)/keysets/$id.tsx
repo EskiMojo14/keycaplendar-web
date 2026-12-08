@@ -14,6 +14,7 @@ import detailStyles from "./-detail.css?url";
 
 export const Route = createFileRoute("/(keysets)/keysets/$id")({
   staticData: {
+    hideMobileNavigationWhenSignedIn: true,
     appBar: {
       navigation: <DetailBack />,
     },
@@ -76,7 +77,12 @@ function RouteComponent() {
   const keyset = useKeyset();
   const { supabase, account } = Route.useRouteContext();
   const actions = account ? (
-    <DetailActions keysetId={keyset.id} accountId={account.id} supabase={supabase} />
+    <DetailActions
+      keysetId={keyset.id}
+      accountId={account.id}
+      seedColor={keyset.seed_color}
+      supabase={supabase}
+    />
   ) : undefined;
   return <KeysetDetail keyset={keyset} actions={actions} />;
 }
