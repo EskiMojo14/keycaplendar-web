@@ -52,6 +52,11 @@ export const Default = meta.story({
       `/keysets/${katLich.id}/KAT%20Lich`,
     );
     await expect(canvas.getByText("eskimojo")).toBeVisible();
+    const openPage = canvas.getByRole("link", { name: "Open page" });
+    await expect(openPage).toBeVisible();
+    await expect(openPage).toHaveAttribute("href", katLich.details);
+    await expect(openPage).toHaveAttribute("target", "_blank");
+    await expect(openPage).toHaveAttribute("rel", "noopener noreferrer");
     await expect(canvas.queryByText("Closed")).not.toBeInTheDocument();
     await expect(canvas.queryByText("Shipped")).not.toBeInTheDocument();
   },
@@ -148,6 +153,8 @@ export const SeparateActions = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.tab();
     await expect(canvas.getByRole("link", { name: "KAT Lich" })).toHaveFocus();
+    await userEvent.tab();
+    await expect(canvas.getByRole("link", { name: "Open page" })).toHaveFocus();
     await userEvent.tab();
     const favourite = canvas.getByRole("button", { name: "Add to favourites" });
     await expect(favourite).toHaveFocus();

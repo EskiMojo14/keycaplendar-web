@@ -55,6 +55,11 @@ export const WithSeedColour = meta.story({
     await expect(canvas.getByText("eskimojo")).toBeVisible();
     await expect(canvas.getByText("7 Jan until 31 Jan 2020")).toBeVisible();
     await expect(canvas.getByRole("img", { name: "KAT Lich keycaps" })).toBeVisible();
+    const openPage = canvas.getByRole("link", { name: "Open page" });
+    await expect(openPage).toBeVisible();
+    await expect(openPage).toHaveAttribute("href", katLich.details);
+    await expect(openPage).toHaveAttribute("target", "_blank");
+    await expect(openPage).toHaveAttribute("rel", "noopener noreferrer");
   },
 });
 
@@ -74,6 +79,8 @@ export const SignedOut = meta.story({
     await expect(copyLink).toBeVisible();
     await expect(seed).toBeVisible();
     await expect(canvas.queryByRole("button", { name: "Favourite" })).not.toBeInTheDocument();
+    await userEvent.tab();
+    await expect(canvas.getByRole("link", { name: "Open page" })).toHaveFocus();
     await userEvent.tab();
     await expect(copyLink).toHaveFocus();
     await userEvent.keyboard("{End}");

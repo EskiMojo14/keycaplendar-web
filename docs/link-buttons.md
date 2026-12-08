@@ -42,6 +42,13 @@ applied directly to the external variants. Use them inside a router provider wit
 typed `to`, `params`, `search`, `hash`, `preload`, and active/inactive props.
 Router navigation and preloading remain owned by TanStack Router.
 
+Keyset cards and detail headings use an outlined **Open page** external link to
+the keyset's stored `details` URL, with `target="_blank"` and
+`rel="noopener noreferrer"`. This is separate from the card's primary internal
+detail link and from sharing the application's canonical URL. The two Open page
+buttons participate in the existing card-to-detail position transition; see
+[Keyset cards](cards.md#keyset-cards).
+
 ## Button family organization
 
 Button-related components live together in

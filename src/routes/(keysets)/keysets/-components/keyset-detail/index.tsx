@@ -6,6 +6,7 @@ import BEMHelper from "react-bem-helper";
 import { formatKeysetSupportingDate } from "#/routes/(keysets)/-components/keyset-card/period";
 import { formatKeysetDesigners } from "#/routes/(keysets)/-keyset-designers";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
+import { ExternalLinkButton } from "#/shared/components/buttons/button";
 import { MdSymbol } from "#/shared/components/symbol";
 import type { Keyset } from "#/shared/lib/keysets";
 
@@ -27,6 +28,7 @@ interface KeysetDetailProps {
     | "gb_launch"
     | "gb_launch_precision"
     | "gb_end"
+    | "details"
   >;
   actions?: ReactNode;
 }
@@ -83,6 +85,17 @@ export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
                 {period}
               </p>
             )}
+            <ExternalLinkButton
+              {...bem("details")}
+              style={{ "--keyset-detail-transition": `${transitionName}-details` }}
+              color="outlined"
+              href={keyset.details}
+              target="_blank"
+              rel="noopener noreferrer"
+              icon={<MdSymbol>open_in_new</MdSymbol>}
+            >
+              {copy.openPage}
+            </ExternalLinkButton>
           </div>
           <div
             {...bem("media")}

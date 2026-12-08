@@ -31,9 +31,11 @@
   & .keyset-card__name,
   & .keyset-card__designer,
   & .keyset-card__period,
+  & .keyset-card__details,
   & .keyset-detail__name,
   & .keyset-detail__designer,
-  & .keyset-detail__period {
+  & .keyset-detail__period,
+  & .keyset-detail__details {
     view-transition-name: var(--keyset-detail-transition);
     view-transition-class: keyset-detail-text;
   }
