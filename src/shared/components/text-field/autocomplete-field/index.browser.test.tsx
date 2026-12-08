@@ -1,5 +1,7 @@
 import { createRef } from "react";
-import { expect, expectTypeOf, test, vi } from "vite-plus/test";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
+import { expect, expectTypeOf, onTestFinished, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
 import { Button } from "#/shared/components/buttons/button";
@@ -13,6 +15,23 @@ const options: ReadonlyArray<AutocompleteFieldOption> = [
   { value: "kat", label: "KAT", disabled: true },
   { value: "cafe", label: "Café" },
 ];
+
+test("hydrates without a mismatch after pointer interaction and supports keyboard navigation", async () => {
+  const container = document.createElement("div");
+  document.body.append(container);
+  onTestFinished(() => container.remove());
+  const field = <AutocompleteField label="Profile" options={options} />;
+  container.innerHTML = renderToString(field);
+  document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+  using consoleError = vi.spyOn(console, "error");
+  const root = hydrateRoot(container, field);
+  onTestFinished(() => root.unmount());
+  const input = page.getByRole("combobox", { name: "Profile" });
+  await input.click();
+  await userEvent.keyboard("{ArrowDown}{Enter}");
+  await expect.element(input).toHaveValue("GMK");
+  expect(consoleError).not.toHaveBeenCalled();
+});
 
 test("the editable field retains its label while open and submits the chosen option", async () => {
   const inputRef = createRef<HTMLInputElement>();
