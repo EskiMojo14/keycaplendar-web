@@ -10,13 +10,17 @@ import { CatchBoundary, type ErrorComponentProps } from "@tanstack/react-router"
 import { useServerFn } from "@tanstack/react-start";
 import { Suspense, useCallback, type ReactNode } from "react";
 
-import { favouriteKeysetsAccountOptions } from "#/routes/(keysets)/search/-queries";
+import {
+  favouriteKeysetsAccountOptions,
+  keysetSearchAccountKey,
+} from "#/routes/(keysets)/search/-queries";
 import { Button } from "#/shared/components/buttons/button";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { LoadingIndicator } from "#/shared/components/loading-indicator";
 import { useSeedColor } from "#/shared/components/prefs/context";
 import { MdSymbol } from "#/shared/components/symbol";
 import { Toolbar } from "#/shared/components/toolbar";
+import type { Keyset } from "#/shared/lib/keysets";
 import { showSnackbar } from "#/shared/lib/snackbar";
 import type { createClient } from "#/shared/lib/supabase";
 import {
@@ -30,6 +34,7 @@ import {
   type UserKeysetCategory,
 } from "#/shared/lib/user-keysets";
 import { useAppDispatch } from "#/shared/store/hooks";
+import { promiseAllKeyed } from "#/utils";
 
 import * as copy from "./-detail-copy";
 
@@ -242,12 +247,18 @@ function SavedSetsData({ supabase, accountId, keysetId, seedColor }: DetailActio
       if (selected) await remove({ data });
       else await add({ data });
     },
-    onMutate: async () => {
-      await Promise.all([
-        queryClient.cancelQueries({ queryKey: options.queryKey }),
-        queryClient.cancelQueries({ queryKey: favouriteKeysetsAccountOptions(accountId).queryKey }),
-        queryClient.cancelQueries({ queryKey: savedSetsAccountKey(accountId) }),
-      ]);
+    onMutate: async ({ category }) => {
+      await promiseAllKeyed({
+        memberships: queryClient.cancelQueries({ queryKey: options.queryKey }),
+        favourites: queryClient.cancelQueries({
+          queryKey: favouriteKeysetsAccountOptions(accountId).queryKey,
+        }),
+        savedSets: queryClient.cancelQueries({ queryKey: savedSetsAccountKey(accountId) }),
+        search:
+          category === "hidden"
+            ? queryClient.cancelQueries({ queryKey: keysetSearchAccountKey(accountId) })
+            : undefined,
+      });
     },
     onSuccess: async (_result, { category, selected }) => {
       queryClient.setQueryData<Array<UserKeysetCategory>>(options.queryKey, (previous) => {
@@ -269,13 +280,24 @@ function SavedSetsData({ supabase, accountId, keysetId, seedColor }: DetailActio
           },
         );
       }
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: options.queryKey }),
-        queryClient.invalidateQueries({ queryKey: savedSetsAccountKey(accountId) }),
-        ...(category === "favorites"
-          ? [queryClient.invalidateQueries({ queryKey: favourites.queryKey })]
-          : []),
-      ]);
+      if (category === "hidden" && !selected) {
+        queryClient.setQueriesData<Array<Keyset>>(
+          { queryKey: keysetSearchAccountKey(accountId) },
+          (previous) => previous?.filter((keyset) => keyset.id !== keysetId),
+        );
+      }
+      await promiseAllKeyed({
+        memberships: queryClient.invalidateQueries({ queryKey: options.queryKey }),
+        savedSets: queryClient.invalidateQueries({ queryKey: savedSetsAccountKey(accountId) }),
+        favourites:
+          category === "favorites"
+            ? queryClient.invalidateQueries({ queryKey: favourites.queryKey })
+            : undefined,
+        search:
+          category === "hidden"
+            ? queryClient.invalidateQueries({ queryKey: keysetSearchAccountKey(accountId) })
+            : undefined,
+      });
     },
     onError: (error) => {
       console.error("Could not update saved-set status.", error);

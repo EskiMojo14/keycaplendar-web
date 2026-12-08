@@ -42,7 +42,13 @@ type RefreshableResultsProps = ComponentProps<typeof SearchResults>;
 
 function RefreshableResults(props: RefreshableResultsProps) {
   const queryClient = useQueryClient();
-  const options = keysetSearchOptions(props.supabase, props.query, searchResultLimit, props.sort);
+  const options = keysetSearchOptions(
+    props.supabase,
+    props.accountId,
+    props.query,
+    searchResultLimit,
+    props.sort,
+  );
   return (
     <>
       <Button onClick={() => void queryClient.invalidateQueries({ queryKey: options.queryKey })}>
