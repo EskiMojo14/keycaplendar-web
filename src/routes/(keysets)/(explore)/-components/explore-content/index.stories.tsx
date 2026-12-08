@@ -1,7 +1,9 @@
 import { useState } from "react";
+import type { ComponentProps } from "react";
 import { Provider } from "react-redux";
-import { expect, waitFor } from "storybook/test";
+import { expect, fn, waitFor } from "storybook/test";
 
+import { defaultKeysetGrouping } from "#/routes/(keysets)/-components/keyset-group";
 import { TopAppBar } from "#/shared/components/top-app-bar";
 import { makeStore } from "#/shared/store";
 import preview from "#storybook/preview";
@@ -10,10 +12,46 @@ import { ExploreContent, ExploreFiltersAction } from ".";
 
 import "./index.css";
 
+type ExploreStoryProps = ComponentProps<typeof ExploreContent>;
+
+function ExploreStory(args: ExploreStoryProps) {
+  const [selection, setSelection] = useState({
+    sortBy: args.sortBy,
+    sortDir: args.sortDir,
+    groupBy: args.groupBy,
+  });
+  return (
+    <ExploreContent
+      {...args}
+      {...selection}
+      onSortChange={(next) => {
+        setSelection((previous) => ({
+          ...next,
+          groupBy:
+            previous.sortBy === next.sortBy ? previous.groupBy : defaultKeysetGrouping(next.sortBy),
+        }));
+        args.onSortChange(next);
+      }}
+      onGroupByChange={(groupBy) => {
+        setSelection((previous) => ({ ...previous, groupBy }));
+        args.onGroupByChange(groupBy);
+      }}
+    />
+  );
+}
+
 const meta = preview.meta({
   title: "Features/Explore",
   component: ExploreContent,
-  args: { tab: "calendar" },
+  args: {
+    tab: "calendar",
+    sortBy: "name",
+    sortDir: "asc",
+    groupBy: "profile",
+    onSortChange: fn(),
+    onGroupByChange: fn(),
+  },
+  render: (args) => <ExploreStory {...args} />,
   parameters: {
     layout: "fullscreen",
     controls: { include: ["tab"] },
@@ -34,18 +72,57 @@ const meta = preview.meta({
 });
 
 export const Filters = meta.story({
-  play: async ({ canvas, userEvent }) => {
+  play: async ({ canvas, userEvent, args }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Sort and filter" }));
     await waitFor(() =>
       expect(canvas.getByRole("dialog", { name: "Sort and filter" })).toBeVisible(),
     );
     await expect(canvas.getByRole("heading", { name: /^Sort$/ })).toBeVisible();
-    await expect(canvas.getByText("Sorting is coming soon.")).toBeVisible();
+    const sort = canvas.getByRole("combobox", { name: "Sort by" });
+    const grouping = canvas.getByRole("combobox", { name: "Group by" });
+    await expect(sort).toHaveValue("Name");
+    await expect(grouping).toHaveValue("Profile");
+    await userEvent.click(sort);
+    await userEvent.click(canvas.getByRole("option", { name: /^Designer$/ }));
+    await expect(sort).toHaveValue("Designer");
+    await expect(grouping).toHaveValue("Designer");
+    await expect(args.onSortChange).toHaveBeenLastCalledWith({
+      sortBy: "designer",
+      sortDir: "asc",
+    });
+    await userEvent.click(grouping);
+    await userEvent.click(canvas.getByRole("option", { name: /^None$/ }));
+    await expect(grouping).toHaveValue("None");
+    await expect(args.onGroupByChange).toHaveBeenLastCalledWith("none");
+    await userEvent.click(canvas.getByRole("button", { name: "Z-A" }));
+    await expect(grouping).toHaveValue("None");
+    await expect(args.onSortChange).toHaveBeenLastCalledWith({
+      sortBy: "designer",
+      sortDir: "desc",
+    });
     await expect(canvas.getByRole("heading", { name: "Filters" })).toBeVisible();
     await expect(canvas.getByText("Filters are coming soon.")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Close" }));
     await waitFor(() =>
       expect(canvas.queryByRole("dialog", { name: "Sort and filter" })).not.toBeInTheDocument(),
     );
+  },
+});
+
+export const DateSort = meta.story({
+  args: { sortBy: "gb_launch", sortDir: "desc", groupBy: "none" },
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Sort and filter" }));
+    await expect(canvas.getByRole("combobox", { name: "Sort by" })).toHaveValue("Group-buy launch");
+    await expect(canvas.getByRole("combobox", { name: "Group by" })).toHaveValue("None");
+    await expect(canvas.getByRole("button", { name: "Newest" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Oldest" }));
+    await expect(args.onSortChange).toHaveBeenLastCalledWith({
+      sortBy: "gb_launch",
+      sortDir: "asc",
+    });
   },
 });

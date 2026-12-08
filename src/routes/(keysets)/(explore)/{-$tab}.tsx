@@ -1,10 +1,16 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import * as v from "valibot";
 
+import {
+  defaultKeysetGrouping,
+  keysetGroupingSchema,
+} from "#/routes/(keysets)/-components/keyset-group";
+import { keysetSortBySchema } from "#/routes/(keysets)/-components/keyset-sort";
 import { MdSymbol } from "#/shared/components/symbol";
 import { InternalLinkTab, TabNav } from "#/shared/components/tabs";
 import { Wordmark } from "#/shared/components/wordmark";
 import { pageMetadata } from "#/shared/lib/metadata";
+import { sortParamsEntries } from "#/shared/lib/sort";
 import { parseParams } from "#/utils/route";
 
 import { ExploreContent, ExploreFiltersAction } from "./-components/explore-content";
@@ -17,11 +23,17 @@ const paramsSchema = v.object({
   tab: v.optional(tabsSchema),
 });
 const parseExploreParams = parseParams(paramsSchema);
+const searchSchema = v.looseObject({
+  ...sortParamsEntries(v.optional(v.fallback(keysetSortBySchema, "name"), "name")),
+  groupBy: v.fallback(v.optional(keysetGroupingSchema), undefined),
+});
 
 export const Route = createFileRoute("/(keysets)/(explore)/{-$tab}")({
   params: {
     parse: (params) => parseExploreParams(params),
   },
+  validateSearch: searchSchema,
+  search: { middlewares: [stripSearchParams(v.getDefaults(searchSchema))] },
   head: ({ params: { tab = "calendar" } }) => {
     const canonicalPath = tab === "calendar" ? "/" : `/${tab}`;
     const metadata = pageMetadata({ ...copy.metadata[tab], canonicalPath });
@@ -42,6 +54,7 @@ export const Route = createFileRoute("/(keysets)/(explore)/{-$tab}")({
 
 // oxlint-disable-next-line react/only-export-components
 function ExploreTabs() {
+  const search = Route.useSearch();
   return (
     <TabNav aria-label={copy.tabs.label} panelId={panelId} responsive>
       {tabsSchema.options.map((option) => (
@@ -49,6 +62,7 @@ function ExploreTabs() {
           key={option}
           to="/{-$tab}"
           from="/{-$tab}"
+          search={search}
           params={({ tab: currTab }) => ({
             tab: option === "calendar" && currTab === undefined ? undefined : option,
           })}
@@ -77,5 +91,35 @@ function ExploreTabs() {
 // oxlint-disable-next-line react/only-export-components
 function RouteComponent() {
   const { tab = "calendar" } = Route.useParams();
-  return <ExploreContent tab={tab} />;
+  const { sortBy, sortDir, groupBy = defaultKeysetGrouping(sortBy) } = Route.useSearch();
+  const navigate = Route.useNavigate();
+
+  return (
+    <ExploreContent
+      tab={tab}
+      sortBy={sortBy}
+      sortDir={sortDir}
+      groupBy={groupBy}
+      onSortChange={(next) => {
+        void navigate({
+          search: (previous) => ({
+            ...previous,
+            ...next,
+            groupBy: previous.sortBy === next.sortBy ? previous.groupBy : undefined,
+          }),
+          replace: true,
+          resetScroll: false,
+          viewTransition: false,
+        }).catch((error: unknown) => console.error("Could not update the sort order.", error));
+      }}
+      onGroupByChange={(next) => {
+        void navigate({
+          search: (previous) => ({ ...previous, groupBy: next }),
+          replace: true,
+          resetScroll: false,
+          viewTransition: false,
+        }).catch((error: unknown) => console.error("Could not update grouping.", error));
+      }}
+    />
+  );
 }

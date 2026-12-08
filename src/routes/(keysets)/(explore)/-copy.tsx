@@ -4,7 +4,6 @@ export const filters = {
   label: "Sort and filter",
   sort: {
     heading: "Sort",
-    placeholder: "Sorting is coming soon.",
   },
   filter: {
     heading: "Filters",

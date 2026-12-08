@@ -1,6 +1,12 @@
 .sort-modal {
   inline-size: min(320px, calc(100vw - 16px));
   padding: 12px;
+}
+
+.sort-controls {
+  .autocomplete-field {
+    inline-size: 100%;
+  }
 
   &__order {
     overflow-x: auto;

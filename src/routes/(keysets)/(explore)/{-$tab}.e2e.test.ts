@@ -66,7 +66,8 @@ test("filters remain available alongside the explore views", async ({
   await filters.click();
   const sheet = page.getByRole("dialog", { name: "Sort and filter" });
   await expect(sheet.getByRole("heading", { name: "Sort", exact: true })).toBeVisible();
-  await expect(sheet.getByText("Sorting is coming soon.")).toBeVisible();
+  await expect(sheet.getByRole("combobox", { name: "Sort by" })).toHaveValue("Name");
+  await expect(sheet.getByRole("combobox", { name: "Group by" })).toHaveValue("Profile");
   await expect(sheet.getByRole("heading", { name: "Filters" })).toBeVisible();
   await expect(sheet.getByText("Filters are coming soon.")).toBeVisible();
   await explorePage.getTab("live").select();
@@ -77,6 +78,64 @@ test("filters remain available alongside the explore views", async ({
   await expect(sheet).toBeVisible();
   await sheet.getByRole("button", { name: "Close" }).click();
   await expect(sheet).toBeHidden();
+});
+
+test("Explore sorting and grouping persist in the URL across tabs and reloads", async ({
+  explorePage,
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/?view=filtered");
+  await page.getByRole("button", { name: "Sort and filter" }).click();
+  const sheet = page.getByRole("dialog", { name: "Sort and filter" });
+  const sort = sheet.getByRole("combobox", { name: "Sort by" });
+  const grouping = sheet.getByRole("combobox", { name: "Group by" });
+  await sort.click();
+  await page.getByRole("option", { name: "Designer", exact: true }).click();
+  await expect(page).toHaveURL("/?view=filtered&sortBy=designer");
+  await expect(grouping).toHaveValue("Designer");
+  await grouping.click();
+  await page.getByRole("option", { name: "None", exact: true }).click();
+  await expect(page).toHaveURL("/?view=filtered&sortBy=designer&groupBy=none");
+  await sheet.getByRole("button", { name: "Z-A" }).click();
+  await expect(page).toHaveURL("/?view=filtered&sortBy=designer&groupBy=none&sortDir=desc");
+  await expect(grouping).toHaveValue("None");
+  await explorePage.getTab("live").select();
+  await expect(page).toHaveURL("/live?view=filtered&sortBy=designer&groupBy=none&sortDir=desc");
+  await expect(sheet).toBeVisible();
+  await page.reload();
+  await page.getByRole("button", { name: "Sort and filter" }).click();
+  await expect(sort).toHaveValue("Designer");
+  await expect(grouping).toHaveValue("None");
+  await expect(sheet.getByRole("button", { name: "Z-A" })).toHaveAttribute("aria-pressed", "true");
+  await page.goBack();
+  await expect(page).toHaveURL("/?view=filtered&sortBy=designer&groupBy=none&sortDir=desc");
+  await expect(sort).toHaveValue("Designer");
+  await sort.click();
+  await page.getByRole("option", { name: "Group-buy launch", exact: true }).click();
+  await expect(page).toHaveURL("/?view=filtered&sortBy=gb_launch&sortDir=desc");
+  await expect(grouping).toHaveValue("Group-buy month");
+  await sort.click();
+  await page.getByRole("option", { name: "Name", exact: true }).click();
+  await expect(page).toHaveURL("/?view=filtered");
+  await expect(grouping).toHaveValue("Profile");
+});
+
+test("Explore validates deep-linked sort and grouping selections", async ({ page }) => {
+  await page.goto("/ic?sortBy=ic_date&sortDir=desc&groupBy=profile");
+  await page.getByRole("button", { name: "Sort and filter" }).click();
+  const sheet = page.getByRole("dialog", { name: "Sort and filter" });
+  await expect(sheet.getByRole("combobox", { name: "Sort by" })).toHaveValue("IC date");
+  await expect(sheet.getByRole("combobox", { name: "Group by" })).toHaveValue("Profile");
+  await expect(sheet.getByRole("button", { name: "Newest" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.goto("/live?sortBy=unknown&groupBy=unknown");
+  await page.getByRole("button", { name: "Sort and filter" }).click();
+  await expect(sheet.getByRole("combobox", { name: "Sort by" })).toHaveValue("Name");
+  await expect(sheet.getByRole("combobox", { name: "Group by" })).toHaveValue("Profile");
+  await expect(sheet.getByRole("button", { name: "A-Z" })).toHaveAttribute("aria-pressed", "true");
 });
 
 test("the filters sheet closes with Escape on smaller screens", async ({

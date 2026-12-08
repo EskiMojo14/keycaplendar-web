@@ -4,9 +4,16 @@ import BEMHelper from "react-bem-helper";
 
 import { panelId, type Tab } from "#/routes/(keysets)/(explore)/-constants";
 import * as copy from "#/routes/(keysets)/(explore)/-copy";
+import {
+  keysetGroupingOptions,
+  type KeysetGrouping,
+} from "#/routes/(keysets)/-components/keyset-group";
+import { keysetSortOptions, type KeysetSortBy } from "#/routes/(keysets)/-components/keyset-sort";
+import * as sortCopy from "#/routes/(keysets)/-components/keyset-sort-copy";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { EmptyState } from "#/shared/components/empty-state";
 import { SideSheet } from "#/shared/components/side-sheet";
+import { SortControls, type SortSelection } from "#/shared/components/sort-modal";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TabPanels } from "#/shared/components/tabs";
 import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
@@ -19,8 +26,11 @@ import {
 const bem = BEMHelper("explore-page");
 const backdrop = materialShape("Cookie4Sided");
 
-interface ExploreContentProps {
+interface ExploreContentProps extends SortSelection<KeysetSortBy> {
   tab: Tab;
+  groupBy: KeysetGrouping;
+  onSortChange: (selection: SortSelection<KeysetSortBy>) => void;
+  onGroupByChange: (groupBy: KeysetGrouping) => void;
 }
 
 export function ExploreFiltersAction() {
@@ -42,7 +52,14 @@ export function ExploreFiltersAction() {
   );
 }
 
-export function ExploreContent({ tab }: ExploreContentProps) {
+export function ExploreContent({
+  tab,
+  sortBy,
+  sortDir,
+  groupBy,
+  onSortChange,
+  onGroupByChange,
+}: ExploreContentProps) {
   const filtersOpen = useAppSelector(selectExploreFiltersOpen);
   const dispatch = useAppDispatch();
 
@@ -73,7 +90,20 @@ export function ExploreContent({ tab }: ExploreContentProps) {
       >
         <section {...bem({ element: "filter-section" })}>
           <h2>{copy.filters.sort.heading}</h2>
-          <p>{copy.filters.sort.placeholder}</p>
+          <SortControls
+            sortBy={sortBy}
+            sortDir={sortDir}
+            sortByLabel={sortCopy.sort.sortBy}
+            orderLabel={sortCopy.sort.order}
+            options={keysetSortOptions}
+            onChange={onSortChange}
+            grouping={{
+              label: sortCopy.grouping.label,
+              value: groupBy,
+              options: keysetGroupingOptions,
+              onChange: onGroupByChange,
+            }}
+          />
         </section>
         <section {...bem({ element: "filter-section" })}>
           <h2>{copy.filters.filter.heading}</h2>

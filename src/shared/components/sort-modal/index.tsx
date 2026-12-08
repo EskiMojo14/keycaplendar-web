@@ -16,6 +16,7 @@ import { sortDirSchema, type SortDir } from "#/shared/lib/sort";
 import * as copy from "./copy";
 
 const sortBem = bem("sort-modal");
+const controlsBem = bem("sort-controls");
 
 export interface SortOrderOption {
   label: string;
@@ -42,58 +43,39 @@ export interface SortGrouping<Value extends string> {
   onChange: (value: Value) => void;
 }
 
-export interface SortModalProps<
+export interface SortControlsProps<
   Value extends string,
   GroupValue extends string = string,
 > extends SortSelection<Value> {
-  label: string;
   sortByLabel: string;
   orderLabel: string;
   options: ReadonlyArray<SortOption<Value>>;
   onChange: (selection: SortSelection<Value>) => void;
-  modified?: boolean;
   grouping?: SortGrouping<GroupValue>;
 }
 
-export function SortModal<Value extends string, GroupValue extends string = string>({
-  label,
+export interface SortModalProps<
+  Value extends string,
+  GroupValue extends string = string,
+> extends SortControlsProps<Value, GroupValue> {
+  label: string;
+  modified?: boolean;
+}
+
+export function SortControls<Value extends string, GroupValue extends string = string>({
   sortByLabel,
   orderLabel,
   options,
   sortBy,
   sortDir,
   onChange,
-  modified = false,
   grouping,
-}: SortModalProps<Value, GroupValue>) {
+}: SortControlsProps<Value, GroupValue>) {
   const selectedOption = options.find((option) => option.value === sortBy);
   if (!selectedOption) throw new Error(`Unknown sort option: ${sortBy}`);
 
   return (
-    <MenuSheet
-      {...sortBem()}
-      // The sheet contains ordinary controls rather than a menu.
-      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
-      role="group"
-      aria-label={label}
-      // MenuSheet calls this render prop; it is not a nested React component.
-      // oxlint-disable-next-line react/no-unstable-nested-components
-      trigger={(props) => (
-        <IconButton
-          {...props}
-          aria-label={label}
-          aria-description={modified ? copy.modified : undefined}
-          tooltip={label}
-          tooltipOpts={{ placement: "bottom" }}
-          color="standard"
-          icon={
-            <BadgedBox badge={modified && <Badge />}>
-              <MdSymbol>sort</MdSymbol>
-            </BadgedBox>
-          }
-        />
-      )}
-    >
+    <div {...controlsBem()}>
       <AutocompleteField
         label={sortByLabel}
         options={options}
@@ -107,7 +89,7 @@ export function SortModal<Value extends string, GroupValue extends string = stri
         }}
       />
       {selectedOption.order && (
-        <div {...sortBem({ element: "order" })}>
+        <div {...controlsBem({ element: "order" })}>
           <ButtonGroup variant="connected" size="small" aria-label={orderLabel}>
             {sortDirSchema.options.map((direction) => {
               const option = selectedOption.order?.[direction];
@@ -135,7 +117,7 @@ export function SortModal<Value extends string, GroupValue extends string = stri
         </div>
       )}
       {grouping && (
-        <div {...sortBem({ element: "grouping" })}>
+        <div {...controlsBem({ element: "grouping" })}>
           <AutocompleteField
             label={grouping.label}
             value={grouping.value}
@@ -147,6 +129,41 @@ export function SortModal<Value extends string, GroupValue extends string = stri
           />
         </div>
       )}
+    </div>
+  );
+}
+
+export function SortModal<Value extends string, GroupValue extends string = string>({
+  label,
+  modified = false,
+  ...controls
+}: SortModalProps<Value, GroupValue>) {
+  return (
+    <MenuSheet
+      {...sortBem()}
+      // The sheet contains ordinary controls rather than a menu.
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
+      role="group"
+      aria-label={label}
+      // MenuSheet calls this render prop; it is not a nested React component.
+      // oxlint-disable-next-line react/no-unstable-nested-components
+      trigger={(props) => (
+        <IconButton
+          {...props}
+          aria-label={label}
+          aria-description={modified ? copy.modified : undefined}
+          tooltip={label}
+          tooltipOpts={{ placement: "bottom" }}
+          color="standard"
+          icon={
+            <BadgedBox badge={modified && <Badge />}>
+              <MdSymbol>sort</MdSymbol>
+            </BadgedBox>
+          }
+        />
+      )}
+    >
+      <SortControls {...controls} />
     </MenuSheet>
   );
 }
