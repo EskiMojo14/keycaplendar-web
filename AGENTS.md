@@ -68,6 +68,11 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
   Otherwise, prefer a well-established, maintained library over reimplementing
   complex, well-understood logic. Keep project-specific behaviour in the app.
 
+## Concurrent promises
+
+- Prefer `promiseAllKeyed` from `#/utils` over `Promise.all` unless result order
+  is important.
+
 ## Inline code
 
 - Use the `code` helper from `#/utils` for authored code strings, including
