@@ -7,13 +7,25 @@ import type { Keyset } from "#/shared/lib/keysets";
 import type { KeysetSortBy } from "./keyset-sort";
 import * as copy from "./keyset-sort-copy";
 
-export const keysetGroupingSchema = v.picklist(["none", "profile", "gb_launch", "ic_date"]);
+export const keysetGroupingSchema = v.picklist([
+  "none",
+  "profile",
+  "designer",
+  "gb_launch",
+  "ic_date",
+]);
 export type KeysetGrouping = v.InferOutput<typeof keysetGroupingSchema>;
 export type KeysetGroupBy = Exclude<KeysetGrouping, "none">;
+
+export interface KeysetGridEntry {
+  keyset: Keyset;
+  group: string | undefined;
+}
 
 export const keysetGroupingOptions: ReadonlyArray<AutocompleteFieldOption<KeysetGrouping>> = [
   { value: "none", label: copy.grouping.none },
   { value: "profile", label: copy.grouping.profile },
+  { value: "designer", label: copy.grouping.designer },
   { value: "gb_launch", label: copy.grouping.groupBuy },
   { value: "ic_date", label: copy.grouping.interestCheck },
 ];
@@ -37,16 +49,22 @@ const monthFormatter = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC",
 });
 
-export function keysetGroup(keyset: Keyset, groupBy: KeysetGroupBy) {
-  if (groupBy === "profile") return keyset.profile;
+export function keysetGroups(keyset: Keyset, groupBy: KeysetGroupBy): Array<string> {
+  if (groupBy === "designer") {
+    if (!keyset.designers.length) {
+      throw new Error(`Keyset ${keyset.id} must have at least one designer.`);
+    }
+    return [...new Set(keyset.designers)];
+  }
+  if (groupBy === "profile") return [keyset.profile];
   const date = keyset[groupBy];
-  if (!date) return copy.sort.noDate;
+  if (!date) return [copy.sort.noDate];
   const parsed = parseDate(date);
   if (groupBy === "gb_launch" && keyset.gb_launch_precision === "year") {
-    return String(parsed.year);
+    return [String(parsed.year)];
   }
   if (groupBy === "gb_launch" && keyset.gb_launch_precision === "quarter") {
-    return copy.sort.quarter(Math.ceil(parsed.month / 3), parsed.year);
+    return [copy.sort.quarter(Math.ceil(parsed.month / 3), parsed.year)];
   }
-  return monthFormatter.format(parsed.toDate("UTC"));
+  return [monthFormatter.format(parsed.toDate("UTC"))];
 }

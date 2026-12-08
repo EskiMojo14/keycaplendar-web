@@ -4,6 +4,33 @@ The catalog is publicly readable. Mutations are granted through Supabase Auth
 roles and enforced by PostgreSQL grants and row-level security, so access rules
 apply to SDK queries as well as other Data API clients.
 
+## Designer membership
+
+Every keyset must have at least one `public.designs` relationship. Deferred
+constraint triggers check this at the transaction boundary, so creating a keyset
+and its initial designers, or replacing all its designers, must be atomic.
+Create designer records separately before assigning them; the existing foreign
+key rejects assignments to unknown designers.
+The existing `create_keyset` RPC already inserts the caller's linked designer
+in the same transaction. There are no catalogue create/edit screens yet;
+direct editor, admin and service-role writes must also preserve this invariant.
+When using separate Data API requests for a replacement, add the new assignment
+before removing the old one.
+
+Removing or moving the last assignment, including through a designer deletion
+cascade, fails with `23514`. Deleting the keyset itself remains valid. Checks
+lock and write affected keyset rows in ID order, preserving their timestamps,
+so concurrent removals cannot both pass even under repeatable-read isolation.
+The private, non-callable trigger function runs as its owner so role changes
+before commit cannot hide rows from the check. Table grants and RLS still govern
+the original mutation. The service role cannot truncate `designs`.
+
+The migration refuses to install over keysets without a designer. Assign their
+real designers first; do not create placeholder assignments or drop those sets.
+The legacy import schema also requires a non-empty designer array.
+Test fixtures use `seedKeysets` to insert keysets and assignments to existing
+designers in one transaction.
+
 ## Sign-in
 
 Users can sign in or create an account with GitHub. My Sets requires

@@ -69,6 +69,28 @@ export const InterleavedGroups = meta.story({
   },
 });
 
+export const GroupedByDesigner = meta.story({
+  args: {
+    groupBy: "designer",
+    keysets: [
+      { ...lichResult, designers: ["Example designer", "Collaborator"] },
+      { ...mizuResult, designers: ["Collaborator"] },
+    ],
+    renderSummary: (count) => <output>{count} matching sets</output>,
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("status")).toHaveTextContent("2 matching sets");
+    const headings = canvas.getAllByRole("heading");
+    await expect(headings.map((heading) => heading.textContent)).toEqual([
+      "Example designer",
+      "KAT Lich",
+      "Collaborator",
+      "KAT Lich",
+      "WS Mizu",
+    ]);
+  },
+});
+
 const addToFavourites = fn();
 
 export const WithActions = meta.story({

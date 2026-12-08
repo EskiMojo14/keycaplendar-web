@@ -102,14 +102,6 @@ export const MultipleDesigners = meta.story({
   },
 });
 
-export const WithoutDesigners = meta.story({
-  args: { keyset: { ...katLich, thumbnail: katLichThumbnail, designers: [] } },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { name: "KAT Lich", level: 1 })).toBeVisible();
-    await expect(canvas.queryByText("eskimojo")).not.toBeInTheDocument();
-  },
-});
-
 export const LongNames = meta.story({
   args: {
     keyset: {

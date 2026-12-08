@@ -73,5 +73,10 @@ export const Default = meta.story({
     await userEvent.click(field);
     await userEvent.click(canvas.getByRole("option", { name: "Name" }));
     await expect(grouping).toHaveValue("Profile");
+    await userEvent.click(grouping);
+    await userEvent.click(canvas.getByRole("option", { name: "Designer" }));
+    await expect(grouping).toHaveValue("Designer");
+    await userEvent.click(canvas.getByRole("button", { name: "Z-A" }));
+    await expect(grouping).toHaveValue("Designer");
   },
 });

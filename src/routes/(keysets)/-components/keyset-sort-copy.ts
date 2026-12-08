@@ -18,6 +18,7 @@ export const grouping = {
   label: "Group by",
   none: "None",
   profile: "Profile",
+  designer: "Designer",
   groupBuy: "Group-buy month",
   interestCheck: "IC month",
 } as const;

@@ -1,3 +1,5 @@
+BEGIN;
+
 -- Local-only anchor for tests that create and remove disposable admins.
 DO $seed$
 DECLARE
@@ -58,7 +60,9 @@ VALUES
   ('Jr.Mars'),
   ('Latenpow'),
   ('Rensuya'),
-  ('Patty')
+  ('Patty'),
+  ('BOWL'),
+  ('NoNumbers')
 ON CONFLICT (username) DO NOTHING;
 
 INSERT INTO public.vendors (name)
@@ -70,7 +74,9 @@ VALUES
   ('KBDfans'),
   ('Swagkeys'),
   ('Wuque Studio'),
-  ('BowlKeyboards')
+  ('BowlKeyboards'),
+  ('GEONWORKS'),
+  ('pantheonkeys')
 ON CONFLICT (name) DO NOTHING;
 
 INSERT INTO public.keysets (
@@ -294,6 +300,24 @@ VALUES
     'DcTNV911St',
     'day',
     '#110e1b'
+  ),
+  (
+    '0DUMr7B0I7PmPddsM3w8',
+    'DCS',
+    'HHKBlanks',
+    '2025-07-23',
+    '2025-07-25',
+    '2025-08-10',
+    NULL,
+    'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FdcsHhkblanksT20250725234419.png?alt=media&token=58d31300-4e58-4999-8656-bf7de97ee5dd',
+    'https://bowlkeyboards.com/collections/group-buy-preorder/products/gb-dcs-bowlblanks-downpayment',
+    'https://i.postimg.cc/8k1JmGTt/DCShhk-Blanks-Progress250810fin-YNext.png',
+    'ETA Q4 2025
+Colors WA, GTL, RA, VCJ, BFK, YDB',
+    false,
+    '-LlXjbVMbd',
+    'day',
+    NULL
   )
 ON CONFLICT (id) DO NOTHING;
 
@@ -310,7 +334,9 @@ VALUES
   ('Jr.Mars', '3a6K2UshbawytOcj3fwd'),
   ('Latenpow', '69o8VLk5bbnlrrfwcdta'),
   ('Rensuya', 'GsZcIrsGIh6hHNtPQszm'),
-  ('Patty', '2knyuDLFPgNx6RL1HSEe')
+  ('Patty', '2knyuDLFPgNx6RL1HSEe'),
+  ('BOWL', '0DUMr7B0I7PmPddsM3w8'),
+  ('NoNumbers', '0DUMr7B0I7PmPddsM3w8')
 ON CONFLICT (designer_name, keyset_id) DO NOTHING;
 
 INSERT INTO public.listings (keyset_id, vendor_name, url, regions, gb_end)
@@ -328,7 +354,10 @@ FROM (
     ('3a6K2UshbawytOcj3fwd', 'Swagkeys', 'https://swagkeys.notion.site/SWG-Retro-Red-Light-55af75d536018261850b810e6c95503c', ARRAY['South Korea']::text[], NULL::date),
     ('69o8VLk5bbnlrrfwcdta', 'Drop', 'https://drop.com/buy/latenpow-pbt-doubleshot-keycap-set/details?mode=guest_open', ARRAY['Global']::text[], NULL::date),
     ('GsZcIrsGIh6hHNtPQszm', 'Wuque Studio', 'https://shop.wuquestudio.com/products/ws-pbt-mizu-keycaps', ARRAY['Global']::text[], '2024-08-13'::date),
-    ('2knyuDLFPgNx6RL1HSEe', 'BowlKeyboards', 'https://bowlkeyboards.com/pages/dcs-solar-green-landing-page', ARRAY['America']::text[], '2026-03-23'::date)
+    ('2knyuDLFPgNx6RL1HSEe', 'BowlKeyboards', 'https://bowlkeyboards.com/pages/dcs-solar-green-landing-page', ARRAY['America']::text[], '2026-03-23'::date),
+    ('0DUMr7B0I7PmPddsM3w8', 'BowlKeyboards', 'https://bowlkeyboards.com/collections/group-buy-preorder/products/gb-dcs-bowlblanks-downpayment', ARRAY['Global']::text[], '2025-08-10'::date),
+    ('0DUMr7B0I7PmPddsM3w8', 'GEONWORKS', NULL, ARRAY['South Korea']::text[], '2025-08-10'::date),
+    ('0DUMr7B0I7PmPddsM3w8', 'pantheonkeys', 'https://pantheonkeys.com/products/gb-dcs-bowl-blanks-singleshot-abs-keycaps', ARRAY['South East Asia']::text[], '2025-08-10'::date)
 ) AS seed (keyset_id, vendor_name, url, regions, gb_end)
 WHERE NOT EXISTS (
   SELECT 1
@@ -336,3 +365,5 @@ WHERE NOT EXISTS (
   WHERE listings.keyset_id = seed.keyset_id
     AND listings.vendor_name = seed.vendor_name
 );
+
+COMMIT;

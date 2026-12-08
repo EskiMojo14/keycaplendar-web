@@ -64,7 +64,7 @@ The optional `grouping` prop adds a **Group by** picker with its own `label`,
 Changing grouping never calls the sorting callback. Consumers without grouping,
 such as the admin user list, omit the prop.
 
-Search and My Sets offer **None**, **Profile**, **Group-buy month** and
+Search and My Sets offer **None**, **Profile**, **Designer**, **Group-buy month** and
 **IC month**. Picking a different sort field resets grouping to its default:
 Profile for Name, the matching month for a date field, and None for Best match.
 After that, grouping can be overridden independently, including when sorting by
@@ -77,8 +77,14 @@ year or quarter precision retain those less-specific headings, and missing dates
 use **No date**. Search groups only its returned top matches; grouping does not
 change the query, limit or selected matches.
 
+Designer grouping repeats a collaborative keyset in each of its designers'
+groups. The first displayed occurrence alone owns its card and detail-transition
+names; later occurrences have no named transition. Summary counts still count
+distinct keysets, not repeated cards. Every keyset must have at least one designer;
+see [Designer membership](data-authorization.md#designer-membership).
+
 Both routes persist grouping in `groupBy`, with values `none`, `profile`,
-`gb_launch` and `ic_date`. When absent, it uses the current sort's default.
+`designer`, `gb_launch` and `ic_date`. When absent, it uses the current sort's default.
 Existing `grouped=false` links are read as `groupBy=none`, while `grouped=true`
 retains the default. An explicit `groupBy` takes precedence.
 

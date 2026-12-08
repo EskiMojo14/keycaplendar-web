@@ -153,15 +153,15 @@ disabled states, and dragged appearance.
 surface for Explore, Search and My Sets. It accepts a `keyset` with `profile`,
 `colorway`, `thumbnail`, and group-buy dates and precision, including a complete
 `Keyset` from `src/shared/lib/keysets.ts`. Its required `designers` array contains
-designer names as strings; keysets without a designer use an empty
-array. It does not fetch catalogue data or own navigation and collection membership.
+at least one designer name as a string. It does not fetch catalogue data or own
+navigation and collection membership.
 
 Use `keysetsQuery(supabase)` for catalogue reads and
 `searchKeysetsQuery(supabase, searchTerm)` for ranked search. Both select the
 status-aware keyset with its designers through the `designs` relationship in
 one Data API request. PostgREST's to-many spread
 (`...designers(designers:username)`) returns the names as a flat string array.
-Their left join preserves keysets with no designers.
+Designer membership is required by the database at the transaction boundary.
 To-many spreads require PostgREST 13 or later. The application `Database` type
 in `types/supabase.ts` supplies that minimum version for SDK inference because
 the current generated schema omits it; keep client types on that wrapper and
@@ -193,6 +193,9 @@ components live in `-components`, which is excluded from route generation.
 Cards have 8px gaps, group titles sit 8px above their cards, and subsequent
 groups have 16px separation. Grouping can follow sorting or be overridden;
 see [Sorting controls](sorting.md#independent-grouping).
+When repeating a card, set `transitionEnabled={false}` on all but its first
+displayed occurrence to avoid duplicate detail-transition names. `KeysetGrid`
+does this automatically for designer grouping, including its whole-card transitions.
 
 ```tsx
 import { KeysetCard } from "#/routes/(keysets)/-components/keyset-card";

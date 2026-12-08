@@ -23,7 +23,7 @@ export const legacyKeysetSchema = v.looseObject({
   id: nonEmptyStringSchema,
   alias: nonEmptyStringSchema,
   colorway: nonEmptyStringSchema,
-  designer: v.array(nonEmptyStringSchema),
+  designer: v.pipe(v.array(nonEmptyStringSchema), v.minLength(1)),
   details: urlSchema,
   gbEnd: optionalDateSchema,
   gbLaunch: launchDateSchema,

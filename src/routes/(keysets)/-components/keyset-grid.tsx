@@ -5,7 +5,7 @@ import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name
 import type { Keyset } from "#/shared/lib/keysets";
 
 import { KeysetCard } from "./keyset-card";
-import { keysetGroup, type KeysetGroupBy } from "./keyset-group";
+import { keysetGroups, type KeysetGridEntry, type KeysetGroupBy } from "./keyset-group";
 import { useKeysetGridTransition } from "./use-keyset-grid-transition";
 
 const bem = BEMHelper("search-results");
@@ -25,49 +25,55 @@ export function KeysetGrid({
   renderActions,
   renderSummary,
 }: KeysetGridProps) {
-  const groupedKeysets = useMemo(() => {
-    if (!groupBy) return keysets;
-    const groups = new Map<string, Array<Keyset>>();
+  const entries = useMemo(() => {
+    const groups = new Map<string | undefined, Array<Keyset>>();
     for (const keyset of keysets) {
-      const group = keysetGroup(keyset, groupBy);
-      const members = groups.get(group);
-      if (members) members.push(keyset);
-      else groups.set(group, [keyset]);
+      const headings = groupBy ? keysetGroups(keyset, groupBy) : [undefined];
+      for (const group of headings) {
+        const members = groups.get(group);
+        if (members) members.push(keyset);
+        else groups.set(group, [keyset]);
+      }
     }
-    return [...groups.values()].flat();
+    return [...groups].flatMap(([group, members]): Array<KeysetGridEntry> =>
+      members.map((keyset) => ({ keyset, group })),
+    );
   }, [keysets, groupBy]);
-  const { displayedKeysets, displayedGroupBy, gridRef } = useKeysetGridTransition(
-    groupedKeysets,
-    groupBy,
-  );
+  const { displayedEntries, displayedGroupBy, gridRef } = useKeysetGridTransition(entries, groupBy);
+  const displayedIds = new Set(displayedEntries.map(({ keyset }) => keyset.id));
+  const renderedIds = new Set<string>();
 
   return (
     <>
-      {renderSummary?.(displayedKeysets.length)}
+      {renderSummary?.(displayedIds.size)}
       <ol {...bem("grid")} ref={gridRef}>
-        {displayedKeysets.flatMap((keyset, index) => {
-          const group = displayedGroupBy ? keysetGroup(keyset, displayedGroupBy) : undefined;
-          const previous = displayedKeysets[index - 1];
-          const previousGroup =
-            displayedGroupBy && previous ? keysetGroup(previous, displayedGroupBy) : undefined;
+        {displayedEntries.flatMap(({ keyset, group }, index) => {
+          const previousGroup = displayedEntries[index - 1]?.group;
           const heading = group !== undefined && group !== previousGroup;
+          const firstInstance = !renderedIds.has(keyset.id);
+          renderedIds.add(keyset.id);
           return [
             ...(heading
               ? [
-                  <li key={`heading-${keyset.id}`} {...bem("group-heading")} role="presentation">
+                  <li key={`heading-${group}`} {...bem("group-heading")} role="presentation">
                     <h2>{group}</h2>
                   </li>,
                 ]
               : []),
             <li
-              key={keyset.id}
+              key={JSON.stringify([group, keyset.id])}
               data-keyset=""
-              style={{ "--keyset-transition-name": keysetTransitionName(keyset.id) }}
+              style={{
+                "--keyset-transition-name": firstInstance
+                  ? keysetTransitionName(keyset.id)
+                  : "none",
+              }}
             >
               <KeysetCard
                 keyset={keyset}
                 headingLevel={displayedGroupBy ? 3 : 2}
                 suspendPalette={suspendPalette}
+                transitionEnabled={firstInstance}
                 actions={renderActions?.(keyset)}
               />
             </li>,

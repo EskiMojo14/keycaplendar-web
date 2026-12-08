@@ -1,18 +1,16 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
-import type { Keyset } from "#/shared/lib/keysets";
-
-import type { KeysetGroupBy } from "./keyset-group";
+import type { KeysetGridEntry, KeysetGroupBy } from "./keyset-group";
 
 interface GridContents {
-  keysets: Array<Keyset>;
+  entries: Array<KeysetGridEntry>;
   groupBy: KeysetGroupBy | undefined;
 }
 
-export function useKeysetGridTransition(keysets: Array<Keyset>, groupBy?: KeysetGroupBy) {
-  const [displayed, setDisplayed] = useState<GridContents>({ keysets, groupBy });
-  const requested = useRef<GridContents>({ keysets, groupBy });
+export function useKeysetGridTransition(entries: Array<KeysetGridEntry>, groupBy?: KeysetGroupBy) {
+  const [displayed, setDisplayed] = useState<GridContents>({ entries, groupBy });
+  const requested = useRef<GridContents>({ entries, groupBy });
   const gridRef = useRef<HTMLOListElement>(null);
   const transitionRef = useRef<ViewTransition | null>(null);
   const generationRef = useRef(0);
@@ -26,24 +24,27 @@ export function useKeysetGridTransition(keysets: Array<Keyset>, groupBy?: Keyset
   );
 
   useLayoutEffect(() => {
-    if (requested.current.keysets === keysets && requested.current.groupBy === groupBy) return;
-    requested.current = { keysets, groupBy };
+    if (requested.current.entries === entries && requested.current.groupBy === groupBy) return;
+    requested.current = { entries, groupBy };
     const generation = ++generationRef.current;
     transitionRef.current?.skipTransition();
     transitionRef.current = null;
-    if (displayed.keysets === keysets && displayed.groupBy === groupBy) return;
+    if (displayed.entries === entries && displayed.groupBy === groupBy) return;
 
     const sameOrder =
       displayed.groupBy === groupBy &&
-      displayed.keysets.length === keysets.length &&
-      displayed.keysets.every((keyset, index) => keyset.id === keysets[index]?.id);
+      displayed.entries.length === entries.length &&
+      displayed.entries.every(
+        ({ keyset, group }, index) =>
+          keyset.id === entries[index]?.keyset.id && group === entries[index]?.group,
+      );
     const grid = gridRef.current;
     if (
       sameOrder ||
       !grid?.startViewTransition ||
       matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
-      setDisplayed({ keysets, groupBy });
+      setDisplayed({ entries, groupBy });
       return;
     }
 
@@ -51,7 +52,7 @@ export function useKeysetGridTransition(keysets: Array<Keyset>, groupBy?: Keyset
       types: ["keyset-results"],
       update: () => {
         if (generationRef.current !== generation) return;
-        flushSync(() => setDisplayed({ keysets, groupBy }));
+        flushSync(() => setDisplayed({ entries, groupBy }));
       },
     });
     transitionRef.current = transition;
@@ -70,7 +71,7 @@ export function useKeysetGridTransition(keysets: Array<Keyset>, groupBy?: Keyset
         clearTransition();
       },
     );
-  }, [displayed, keysets, groupBy]);
+  }, [displayed, entries, groupBy]);
 
-  return { displayedKeysets: displayed.keysets, displayedGroupBy: displayed.groupBy, gridRef };
+  return { displayedEntries: displayed.entries, displayedGroupBy: displayed.groupBy, gridRef };
 }

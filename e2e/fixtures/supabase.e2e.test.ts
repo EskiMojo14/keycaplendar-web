@@ -1,10 +1,63 @@
 import { randomUUID } from "node:crypto";
 
 import { databaseFixtures, makeDbClient } from "./database";
+import { seedKeysets } from "./keysets";
 import { supabaseFixtures } from "./supabase";
 import { expect, test as base } from "./test";
 
 const test = base.extend(supabaseFixtures).extend(databaseFixtures);
+
+test("concurrent designer deletions cannot leave a keyset without designers", async ({
+  localDatabase,
+  testStack,
+}) => {
+  const suffix = randomUUID();
+  const profile = `Required profile ${suffix}`;
+  const keysetId = `required-${suffix}`;
+  const firstDesigner = `First designer ${suffix}`;
+  const secondDesigner = `Second designer ${suffix}`;
+  testStack.defer(async () => {
+    await localDatabase.sql`DELETE FROM public.keysets WHERE id = ${keysetId}`;
+    await localDatabase.sql`DELETE FROM public.profiles WHERE name = ${profile}`;
+    await localDatabase.sql`
+      DELETE FROM public.designers WHERE username IN (${firstDesigner}, ${secondDesigner})
+    `;
+  });
+  await localDatabase.sql`INSERT INTO public.profiles (name) VALUES (${profile})`;
+  await localDatabase.sql`
+    INSERT INTO public.designers (username) VALUES (${firstDesigner}), (${secondDesigner})
+  `;
+  await seedKeysets([
+    {
+      id: keysetId,
+      profile,
+      colorway: "Collaboration",
+      ic_date: "2026-01-01",
+      thumbnail: "",
+      details: "",
+      designers: [firstDesigner, secondDesigner],
+    },
+  ]);
+
+  await using first = await makeDbClient();
+  await using second = await makeDbClient();
+  await using cleanup = new AsyncDisposableStack();
+  cleanup.defer(async () => {
+    await first.sql`ROLLBACK`;
+    await second.sql`ROLLBACK`;
+  });
+  await first.sql`BEGIN ISOLATION LEVEL REPEATABLE READ`;
+  await second.sql`BEGIN ISOLATION LEVEL REPEATABLE READ`;
+  await first.sql`DELETE FROM public.designers WHERE username = ${firstDesigner}`;
+  await second.sql`DELETE FROM public.designers WHERE username = ${secondDesigner}`;
+  await first.sql`COMMIT`;
+  await expect(second.sql`COMMIT`).rejects.toMatchObject({ code: "40001" });
+  await second.sql`ROLLBACK`;
+  const { rows } = await localDatabase.sql<{ designer_name: string }>`
+    SELECT designer_name FROM public.designs WHERE keyset_id = ${keysetId}
+  `;
+  expect(rows).toEqual([{ designer_name: secondDesigner }]);
+});
 
 test("disposable database clients roll back and close after a failure", async ({
   localDatabase,

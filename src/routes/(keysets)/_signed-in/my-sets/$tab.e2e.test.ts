@@ -10,7 +10,13 @@ import { StatisticsPage } from "#/routes/statistics/$tab.e2e.model";
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
 import { Snackbar } from "#/shared/components/snackbar/index.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
-import { authenticationFixtures, createTest, expect, supabaseFixtures } from "#e2e/fixtures";
+import {
+  authenticationFixtures,
+  createTest,
+  expect,
+  seedKeysets,
+  supabaseFixtures,
+} from "#e2e/fixtures";
 import { signInWithLocalOAuth } from "#e2e/fixtures/local-sign-in";
 import { getLocalSupabase } from "#e2e/fixtures/local-supabase";
 import { katLich, wsMizu } from "#test/common/fixtures/keysets";
@@ -201,38 +207,38 @@ authenticatedTest(
         .throwOnError();
     });
     await admin.from("profiles").insert({ name: profile }).throwOnError();
-    await admin
-      .from("keysets")
-      .insert([
-        {
-          id: ids[0],
-          profile,
-          colorway: "Alpha",
-          ic_date: "2020-01-01",
-          gb_launch: "2021-01-01",
-          thumbnail: "",
-          details: "",
-        },
-        {
-          id: ids[1],
-          profile,
-          colorway: "Beta",
-          ic_date: "2022-01-01",
-          gb_launch: null,
-          thumbnail: "",
-          details: "",
-        },
-        {
-          id: ids[2],
-          profile,
-          colorway: "Gamma",
-          ic_date: "2023-01-01",
-          gb_launch: "2023-01-01",
-          thumbnail: "",
-          details: "",
-        },
-      ])
-      .throwOnError();
+    await seedKeysets([
+      {
+        id: ids[0],
+        profile,
+        colorway: "Alpha",
+        ic_date: "2020-01-01",
+        gb_launch: "2021-01-01",
+        thumbnail: "",
+        details: "",
+        designers: katLich.designers,
+      },
+      {
+        id: ids[1],
+        profile,
+        colorway: "Beta",
+        ic_date: "2022-01-01",
+        gb_launch: null,
+        thumbnail: "",
+        details: "",
+        designers: katLich.designers,
+      },
+      {
+        id: ids[2],
+        profile,
+        colorway: "Gamma",
+        ic_date: "2023-01-01",
+        gb_launch: "2023-01-01",
+        thumbnail: "",
+        details: "",
+        designers: katLich.designers,
+      },
+    ]);
     await admin
       .from("user_keysets")
       .insert([
@@ -407,9 +413,7 @@ authenticatedTest(
     const { data: otherKeyset, error: otherKeysetError } = await admin
       .from("keysets")
       .select("id")
-      .neq("id", katLich.id)
-      .neq("id", wsMizu.id)
-      .limit(1)
+      .eq("id", "0DUMr7B0I7PmPddsM3w8")
       .single();
     if (otherKeysetError) throw otherKeysetError;
     await admin
@@ -522,19 +526,17 @@ authenticatedTest(
       await admin.from("keysets").delete().eq("profile", profile).throwOnError();
     });
     await admin.from("profiles").insert({ name: profile }).throwOnError();
-    await admin
-      .from("keysets")
-      .insert(
-        ids.map((id) => ({
-          id,
-          profile,
-          colorway: id,
-          ic_date: "2020-01-01",
-          thumbnail: "",
-          details: "",
-        })),
-      )
-      .throwOnError();
+    await seedKeysets(
+      ids.map((id) => ({
+        id,
+        profile,
+        colorway: id,
+        ic_date: "2020-01-01",
+        thumbnail: "",
+        details: "",
+        designers: katLich.designers,
+      })),
+    );
     await admin
       .from("user_keysets")
       .insert(ids.map((keyset_id) => ({ user_id: testUser.id, keyset_id, category: "favorites" })))
