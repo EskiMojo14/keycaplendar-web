@@ -398,21 +398,47 @@ catalogueTest(
   },
 );
 
-authenticatedTest("favourites can be added and removed from search results", async ({ page }) => {
-  await page.goto("/search?query=Mizu");
-  const favourite = page.getByRole("button", { name: "Favourite WS Mizu" });
-  await expect(favourite).toHaveAttribute("aria-pressed", "false");
-  await favourite.focus();
-  await page.keyboard.press("Space");
-  await expect(favourite).toHaveAttribute("aria-pressed", "true");
-  await expect(page).toHaveURL("/search?query=Mizu");
-  await page.reload();
-  await expect(favourite).toHaveAttribute("aria-pressed", "true");
-  await favourite.click();
-  await expect(favourite).toHaveAttribute("aria-pressed", "false");
-  await page.reload();
-  await expect(favourite).toHaveAttribute("aria-pressed", "false");
-});
+authenticatedTest(
+  "favourites can be added and removed from search results",
+  async ({ page, network, testStack }) => {
+    await page.goto("/search?query=Mizu");
+    const favourite = page.getByRole("button", { name: "Favourite WS Mizu" });
+    await expect(favourite).toHaveAttribute("aria-pressed", "false");
+    const progress = page.getByRole("progressbar", { name: "Searching…" });
+    await expect(progress).toHaveCount(0);
+    const requestStarted = Promise.withResolvers<void>();
+    const response = Promise.withResolvers<void>();
+    testStack.defer(() => response.resolve());
+    network.use(
+      http.get(
+        "*/rest/v1/user_keysets",
+        async () => {
+          requestStarted.resolve();
+          await response.promise;
+          return HttpResponse.json([{ keyset_id: wsMizu.id }]);
+        },
+        { once: true },
+      ),
+    );
+    await page.clock.install();
+    await favourite.focus();
+    await page.keyboard.press("Space");
+    await requestStarted.promise;
+    await page.clock.fastForward(500);
+    await expect(favourite).toHaveAttribute("aria-pressed", "true");
+    await expect(progress).toHaveCount(0);
+    response.resolve();
+    await expect(favourite).toHaveAttribute("aria-disabled", "false");
+    await expect(progress).toHaveCount(0);
+    await expect(page).toHaveURL("/search?query=Mizu");
+    await page.reload();
+    await expect(favourite).toHaveAttribute("aria-pressed", "true");
+    await favourite.click();
+    await expect(favourite).toHaveAttribute("aria-pressed", "false");
+    await page.reload();
+    await expect(favourite).toHaveAttribute("aria-pressed", "false");
+  },
+);
 
 authenticatedTest(
   "a failed favourite save rolls back its optimistic state",
