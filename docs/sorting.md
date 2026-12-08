@@ -56,6 +56,9 @@ function ItemSort({ selection, onChange }: ItemSortProps) {
 The popover uses `MenuSheet`, including its positioning and dismissal
 fallbacks. It stays open as selections change. Route consumers can use
 `sortParamsEntries` and own their navigation and defaults independently.
+`SortControls` exposes the same field, order and optional grouping controls
+without a trigger or popover. It takes the same props except `label` and
+`modified`; use it inside an existing surface such as Explore's filter drawer.
 
 ## Independent grouping
 
@@ -64,7 +67,7 @@ The optional `grouping` prop adds a **Group by** picker with its own `label`,
 Changing grouping never calls the sorting callback. Consumers without grouping,
 such as the admin user list, omit the prop.
 
-Search and My Sets offer **None**, **Profile**, **Designer**, **Group-buy month** and
+Explore, Search and My Sets offer **None**, **Profile**, **Designer**, **Group-buy month** and
 **IC month**. Picking a different sort field resets grouping to its default:
 Profile for Name, Designer for Designer, the matching month for a date field,
 and None for Best match.
@@ -92,10 +95,18 @@ alphabetical in the chosen direction and each group orders its sets by name,
 including collaborations whose first designer is in another group. Other
 groupings preserve the selected sort order within each group.
 
-Both routes persist grouping in `groupBy`, with values `none`, `profile`,
+All three routes persist grouping in `groupBy`, with values `none`, `profile`,
 `designer`, `gb_launch` and `ic_date`. When absent, it uses the current sort's default.
-Existing `grouped=false` links are read as `groupBy=none`, while `grouped=true`
+Search and My Sets' existing `grouped=false` links are read as `groupBy=none`, while `grouped=true`
 retains the default. An explicit `groupBy` takes precedence.
+
+Explore stores `sortBy`, `sortDir` and `groupBy` directly in the URL and
+preserves them across its view tabs. Its defaults are Name, A–Z and Profile;
+default sort values are omitted from generated URLs. Changing the sort field
+resets grouping to the field's default; changing direction preserves an explicit
+grouping choice. Changes replace the current history entry without scrolling
+or closing the drawer. The Explore view panels remain placeholders; these
+controls currently configure URL state rather than a keyset query.
 
 ### Migrating the grouping API
 

@@ -4,7 +4,7 @@ import { expect, fn, waitFor } from "storybook/test";
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
-import { SortModal } from ".";
+import { SortControls, SortModal } from ".";
 import type { SortModalProps, SortOption } from ".";
 
 type SortField = "name" | "created" | "relevance";
@@ -33,11 +33,16 @@ const options: ReadonlyArray<SortOption<SortField>> = [
   },
 ];
 
-function SortStory(args: SortModalProps<SortField>) {
+interface SortStoryProps extends SortModalProps<SortField> {
+  inline?: boolean;
+}
+
+function SortStory({ inline = false, ...args }: SortStoryProps) {
   const [selection, setSelection] = useState({ sortBy: args.sortBy, sortDir: args.sortDir });
   const [groupBy, setGroupBy] = useState(args.grouping?.value ?? "none");
+  const Controls = inline ? SortControls : SortModal;
   return (
-    <SortModal
+    <Controls
       {...args}
       {...selection}
       grouping={
@@ -71,6 +76,20 @@ const meta = preview.meta({
     onChange: fn(),
   },
   parameters: { controls: { disable: true } },
+});
+
+export const Inline = meta.story({
+  args: { inline: true },
+  play: async ({ canvas, userEvent, args }) => {
+    await expect(canvas.queryByRole("button", { name: "Sort items" })).not.toBeInTheDocument();
+    await expect(canvas.getByRole("combobox", { name: "Sort by" })).toHaveValue("Created");
+    await userEvent.click(canvas.getByRole("button", { name: "Oldest" }));
+    await expect(canvas.getByRole("button", { name: "Oldest" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(args.onChange).toHaveBeenLastCalledWith({ sortBy: "created", sortDir: "asc" });
+  },
 });
 
 export const Grouping = meta.story({
