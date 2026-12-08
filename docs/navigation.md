@@ -265,7 +265,15 @@ screen fades out using the fast effects spring, then the new screen fades in
 using the default effects spring. Both phases use matching duration/easing
 tokens. The incoming snapshot stays transparent during the outgoing phase;
 normal blending replaces the browser's default overlapping crossfade.
-There is no slide, scale, shared-element morph, or inferred route hierarchy.
+There is no slide, scale, or inferred route hierarchy for ordinary navigation.
+When opening a keyset card, its title and designer names use shared-element
+transitions into the detail page. Returning to search pairs them with the
+matching card, when it is present. Only that card is named, avoiding collisions
+when several cards are visible; browsers without typed view transitions retain
+the ordinary navigation transition.
+Search result updates use a scoped view transition to move cards by keyset ID
+when their order changes. The search field remains interactive, and unsupported
+browsers or reduced-motion preferences update the results immediately.
 Connected [navigation-tab groups](tabs.md#route-navigation) explicitly opt into
 directional panel slides instead; unrelated route changes retain this pattern.
 The primary rail or bottom bar directly inside `NavigationRailLayout` uses a

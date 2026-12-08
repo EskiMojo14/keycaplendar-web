@@ -35,10 +35,29 @@
       max-inline-size: 1024px;
       margin-inline: auto;
     }
+  }
 
-    & > h2 {
-      margin-block: 0.67em;
-      font-size: 2em;
+  &__designer {
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    margin: 0 0 8px;
+    color: var(--md-sys-color-on-surface-variant);
+    font: var(--md-sys-typescale-title-large);
+    letter-spacing: var(--md-sys-typescale-title-large-letter-spacing);
+    overflow-wrap: anywhere;
+  }
+
+  &__name {
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    margin: 0;
+    font: var(--md-sys-typescale-display-medium);
+    letter-spacing: var(--md-sys-typescale-display-medium-letter-spacing);
+    overflow-wrap: anywhere;
+
+    @media (--tablet-large) {
+      font: var(--md-sys-typescale-display-large);
+      letter-spacing: var(--md-sys-typescale-display-large-letter-spacing);
     }
   }
 }

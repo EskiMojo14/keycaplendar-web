@@ -16,6 +16,32 @@ const meta = preview.meta({
 export const WithSeedColour = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { name: "KAT Lich", level: 2 })).toBeVisible();
+    await expect(canvas.getByText("eskimojo")).toBeVisible();
+  },
+});
+
+export const MultipleDesigners = meta.story({
+  args: { keyset: { ...katLich, designers: ["Example designer", "Collaborator"] } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("Example designer and Collaborator")).toBeVisible();
+  },
+});
+
+export const WithoutDesigners = meta.story({
+  args: { keyset: { ...katLich, designers: [] } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { name: "KAT Lich", level: 2 })).toBeVisible();
+    await expect(canvas.queryByText("eskimojo")).not.toBeInTheDocument();
+  },
+});
+
+export const LongNames = meta.story({
+  args: {
+    keyset: {
+      ...katLich,
+      colorway: "Lich with international, novelty and alternative modifier kits",
+      designers: ["Example designer", "A designer with a longer name"],
+    },
   },
 });
 

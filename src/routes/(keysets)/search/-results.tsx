@@ -8,8 +8,9 @@ import {
 } from "@tanstack/react-query";
 import { CatchBoundary, type ErrorComponentProps } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Suspense, useEffect, useId } from "react";
+import { Suspense, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import BEMHelper from "react-bem-helper";
+import { flushSync } from "react-dom";
 
 import { KeysetCard } from "#/routes/(keysets)/-components/keyset-card";
 import { Button } from "#/shared/components/buttons/button";
@@ -204,18 +205,89 @@ interface ResultsGridProps {
   favourites?: Array<string>;
 }
 
+function keysetTransitionName(id: string) {
+  const encoded = id
+    .split("")
+    .map((character) => character.charCodeAt(0).toString(16))
+    .join("-");
+  return `keyset-${encoded}`;
+}
+
 function ResultsGrid({ keysets, accountId, favourites }: ResultsGridProps) {
   const headingId = useId();
+  const [displayedKeysets, setDisplayedKeysets] = useState(keysets);
+  const requestedKeysets = useRef(keysets);
+  const gridRef = useRef<HTMLOListElement>(null);
+  const transitionRef = useRef<ViewTransition | null>(null);
+  const generationRef = useRef(0);
+
+  useEffect(
+    () => () => {
+      generationRef.current += 1;
+      transitionRef.current?.skipTransition();
+    },
+    [],
+  );
+
+  useLayoutEffect(() => {
+    if (requestedKeysets.current === keysets) return;
+    requestedKeysets.current = keysets;
+    const generation = ++generationRef.current;
+    transitionRef.current?.skipTransition();
+    transitionRef.current = null;
+    if (displayedKeysets === keysets) return;
+
+    const sameOrder =
+      displayedKeysets.length === keysets.length &&
+      displayedKeysets.every((keyset, index) => keyset.id === keysets[index]?.id);
+    const grid = gridRef.current;
+    if (
+      sameOrder ||
+      !grid?.startViewTransition ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      setDisplayedKeysets(keysets);
+      return;
+    }
+
+    const transition = grid.startViewTransition({
+      types: ["keyset-results"],
+      update: () => {
+        if (generationRef.current !== generation) return;
+        flushSync(() => setDisplayedKeysets(keysets));
+      },
+    });
+    transitionRef.current = transition;
+    void transition.ready.catch((error: unknown) => {
+      if (!(error instanceof DOMException && error.name === "AbortError")) {
+        console.error("Keyset results view transition could not start.", error);
+      }
+    });
+    const clearTransition = () => {
+      if (transitionRef.current === transition) transitionRef.current = null;
+    };
+    void Promise.all([transition.updateCallbackDone, transition.finished]).then(
+      clearTransition,
+      (error: unknown) => {
+        console.error("Keyset results view transition update failed.", error);
+        clearTransition();
+      },
+    );
+  }, [displayedKeysets, keysets]);
+
   return (
     <div {...bem()}>
       <section aria-labelledby={headingId}>
         <h1 id={headingId} {...bem("heading")}>
           {copy.results.title}
         </h1>
-        <output {...bem("summary")}>{copy.results.summary(keysets.length)}</output>
-        <ol {...bem("grid")}>
-          {keysets.map((keyset) => (
-            <li key={keyset.id}>
+        <output {...bem("summary")}>{copy.results.summary(displayedKeysets.length)}</output>
+        <ol {...bem("grid")} ref={gridRef}>
+          {displayedKeysets.map((keyset) => (
+            <li
+              key={keyset.id}
+              style={{ "--keyset-transition-name": keysetTransitionName(keyset.id) }}
+            >
               <KeysetCard
                 keyset={keyset}
                 actions={

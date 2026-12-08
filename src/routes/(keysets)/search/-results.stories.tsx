@@ -227,6 +227,37 @@ export const Refreshing = meta.story({
   },
 });
 
+export const Reordered = meta.story({
+  args: { accountId: "example-account" },
+  render: (args) => <RefreshableResults {...args} />,
+  beforeEach({ msw }) {
+    msw.use(
+      http.post(endpoint, () => HttpResponse.json(keysets)),
+      http.get("https://search.storybook.test/rest/v1/user_keysets", () =>
+        HttpResponse.json([{ keyset_id: katLich.id }]),
+      ),
+    );
+  },
+  play: async ({ canvas, userEvent, msw }) => {
+    const lichFavourite = await canvas.findByRole("button", { name: "Favourite KAT Lich" });
+    await expect(lichFavourite).toHaveAttribute("aria-pressed", "true");
+    msw.use(http.post(endpoint, () => HttpResponse.json([mizuResult, lichResult])));
+    await userEvent.click(canvas.getByRole("button", { name: "Refresh results" }));
+    await waitFor(async () => {
+      const headings = canvas.getAllByRole("heading", { level: 2 });
+      await expect(headings.map((heading) => heading.textContent)).toEqual(["WS Mizu", "KAT Lich"]);
+    });
+    await expect(canvas.getByRole("button", { name: "Favourite KAT Lich" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(canvas.getByRole("button", { name: "Favourite WS Mizu" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+  },
+});
+
 export const RefreshError = meta.story({
   render: (args) => <RefreshableResults {...args} />,
   beforeEach({ msw }) {
