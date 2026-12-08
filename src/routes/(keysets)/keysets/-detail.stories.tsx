@@ -24,6 +24,10 @@ export const WithSeedColour = meta.story({
   },
 });
 
+export const Phone = meta.story({
+  globals: { viewport: { value: "mobile2", isRotated: false } },
+});
+
 export const ImpreciseLaunchPeriod = meta.story({
   args: {
     keyset: {

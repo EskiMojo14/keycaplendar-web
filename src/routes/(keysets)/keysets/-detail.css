@@ -13,11 +13,14 @@
   &__content {
     display: flex;
     justify-content: space-between;
-    flex-wrap: wrap;
     align-items: center;
     gap: 2rem;
     margin-inline: var(--main-margin);
     padding-block: var(--main-margin);
+
+    @media (--phone) {
+      flex-direction: column;
+    }
 
     @media (--tablet-large) {
       inline-size: 100%;
@@ -40,12 +43,17 @@
   &__heading {
     flex: 1 1 20rem;
     min-inline-size: 0;
+
+    @media (--phone) {
+      flex: none;
+      align-self: stretch;
+    }
   }
 
   &__media {
     position: relative;
     display: grid;
-    flex: 0 1 min(16rem, 270px);
+    flex: 0 0 min(16rem, 270px);
     place-items: center;
     inline-size: 100%;
     min-inline-size: 0;
@@ -53,6 +61,10 @@
     aspect-ratio: 1;
     background-color: var(--md-sys-color-surface-container);
     color: var(--md-sys-color-on-surface-variant);
+
+    @media (--phone) {
+      flex: none;
+    }
   }
 
   &__thumbnail {
