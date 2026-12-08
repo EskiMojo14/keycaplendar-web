@@ -1,3 +1,4 @@
+import type { ComponentPropsWithRef } from "react";
 import BEMHelper from "react-bem-helper";
 
 import GithubIcon from "#/shared/assets/icons/github.svg?react";
@@ -7,9 +8,9 @@ import * as copy from "./copy";
 
 const footerBem = BEMHelper("site-footer");
 
-export function Footer() {
+export function Footer({ className, ...props }: ComponentPropsWithRef<"footer">) {
   return (
-    <footer {...footerBem()}>
+    <footer {...props} {...footerBem({ extra: className })}>
       <ExternalLinkButton
         href="https://github.com/EskiMojo14/keycaplendar-web"
         color="text"

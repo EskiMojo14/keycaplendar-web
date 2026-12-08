@@ -14,7 +14,7 @@ import {
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { useCallback, useEffect, useId, useMemo, useState } from "react";
-import type { ComponentType, ReactNode } from "react";
+import type { ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 import * as v from "valibot";
 import { network } from "virtual:msw";
@@ -61,7 +61,6 @@ import {
 import { SnackbarHost } from "#/shared/components/snackbar";
 import { symbolsUrl, MdSymbol } from "#/shared/components/symbol";
 import { TopAppBar } from "#/shared/components/top-app-bar";
-import type { TopAppBarProps } from "#/shared/components/top-app-bar";
 import {
   themePreference,
   contrastPreference,
@@ -105,7 +104,6 @@ interface MyRouterContext {
 }
 
 interface RouteAppBarData {
-  component?: ComponentType<TopAppBarProps>;
   title?: ReactNode;
   subtitle?: string;
   navigation?: ReactNode;
@@ -118,7 +116,6 @@ declare module "@tanstack/react-router" {
   interface StaticDataRouteOption {
     appBar?: RouteAppBarData;
     fabProps?: FabProps | null;
-    footer?: ReactNode;
   }
 }
 
@@ -282,11 +279,10 @@ interface RouteAppBarProps {
   appBar: RouteAppBarData | undefined;
   account: Account | null;
   accountLoading: boolean;
+  palette: string | undefined;
 }
 
-function RouteAppBar({ appBar, account, accountLoading }: RouteAppBarProps) {
-  const AppBar = appBar?.component ?? TopAppBar;
-
+function RouteAppBar({ appBar, account, accountLoading, palette }: RouteAppBarProps) {
   const barRef = useCallback((bar: HTMLElement | null) => {
     const scroller = bar?.parentElement;
     if (!bar || !scroller) return undefined;
@@ -305,8 +301,9 @@ function RouteAppBar({ appBar, account, accountLoading }: RouteAppBarProps) {
 
   if (!appBar) return null;
   return (
-    <AppBar
+    <TopAppBar
       ref={barRef}
+      data-palette={palette}
       title={appBar.title}
       subtitle={appBar.subtitle}
       navigation={appBar.navigation}
@@ -459,7 +456,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
   const [sessionAccount, setSessionAccount] = useState<AccountIdentity | null | undefined>(
     undefined,
   );
-  const { appBar, fabProps, footer, initialAccount } = useMatches({
+  const { appBar, fabProps, palette, initialAccount } = useMatches({
     select: (matches) => {
       const accountFromServer = matches[0]?.context.account ?? null;
       if (
@@ -472,7 +469,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
         return {
           appBar: undefined,
           fabProps: undefined,
-          footer: undefined,
+          palette: undefined,
           initialAccount: accountFromServer,
         };
       }
@@ -481,12 +478,16 @@ export function RootLayout({ children }: { children: ReactNode }) {
         if (!next) return previous;
         return { ...previous, ...next };
       }, undefined);
+      const routePalette = matches.reduce<string | undefined>((previous, match) => {
+        const data = match.loaderData;
+        if (!data || typeof data !== "object" || !("seed_color" in data)) return previous;
+        return typeof data.seed_color === "string" ? data.seed_color.slice(1) : undefined;
+      }, undefined);
       return {
         appBar: mergedAppBar,
         fabProps: matches.findLast((match) => match.staticData.fabProps !== undefined)?.staticData
           .fabProps,
-        footer: matches.findLast((match) => match.staticData.footer !== undefined)?.staticData
-          .footer,
+        palette: routePalette,
         initialAccount: accountFromServer,
       };
     },
@@ -550,8 +551,15 @@ export function RootLayout({ children }: { children: ReactNode }) {
 
   return (
     <NavigationRailLayout
-      header={<RouteAppBar appBar={appBar} account={account} accountLoading={accountLoading} />}
-      footer={footer ?? <Footer />}
+      header={
+        <RouteAppBar
+          appBar={appBar}
+          account={account}
+          accountLoading={accountLoading}
+          palette={palette}
+        />
+      }
+      footer={<Footer data-palette={palette} />}
       navigation={
         <NavigationRail fabProps={fabProps}>
           <InternalLinkNavigationItem

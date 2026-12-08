@@ -1,33 +1,31 @@
 import { expect, screen, waitFor } from "storybook/test";
 
 import { PreferencesAction } from "#/shared/components/prefs/dialog";
+import { TopAppBar } from "#/shared/components/top-app-bar";
+import type { TopAppBarProps } from "#/shared/components/top-app-bar";
 import preview from "#storybook/preview";
 import { katLich, wsMizu } from "#test/common/fixtures/keysets";
 
-import { KeysetDetailAppBar } from "./-detail-app-bar";
+type PaletteAppBarStoryArgs = TopAppBarProps & { palette?: string };
 
 const meta = preview.meta({
   title: "Features/Keysets/Detail app bar",
-  component: KeysetDetailAppBar,
+  component: TopAppBar,
   args: {
-    keyset: katLich,
+    palette: katLich.seed_color?.slice(1),
     title: "KAT Lich",
     actions: <PreferencesAction />,
   },
   argTypes: {
-    keyset: { control: false },
+    palette: { control: false },
     actions: { control: false },
   },
-  render: (args) => (
+  render: ({ palette, ...args }: PaletteAppBarStoryArgs) => (
     <>
-      {args.keyset.seed_color && (
-        <link
-          rel="stylesheet"
-          href={`/palettes/v1/${args.keyset.seed_color.slice(1)}.css`}
-          precedence="palette"
-        />
+      {palette && (
+        <link rel="stylesheet" href={`/palettes/v1/${palette}.css`} precedence="palette" />
       )}
-      <KeysetDetailAppBar {...args} />
+      <TopAppBar {...args} data-palette={palette} />
     </>
   ),
 });
@@ -43,5 +41,5 @@ export const WithSeedColour = meta.story({
 });
 
 export const WithoutSeedColour = meta.story({
-  args: { keyset: { ...wsMizu, seed_color: null }, title: "WS Mizu" },
+  args: { palette: undefined, title: `${wsMizu.profile} ${wsMizu.colorway}` },
 });

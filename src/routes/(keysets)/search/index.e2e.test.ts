@@ -21,13 +21,23 @@ catalogueTest("signed-out search results do not offer favourites", async ({ page
 
 catalogueTest("a card opens its keyset using pointer and keyboard", async ({ page }) => {
   await page.goto("/search?query=Mizu");
+  const appBar = await page.getByRole("banner").elementHandle();
+  const footer = await page.getByRole("contentinfo").elementHandle();
+  const preferences = await page.getByRole("button", { name: "Preferences" }).elementHandle();
+  if (!appBar || !footer || !preferences) throw new Error("Application shell unavailable.");
   const card = page.getByRole("article", { name: "WS Mizu" });
   await card.click({ position: { x: 40, y: 40 } });
   await expect(page).toHaveURL(`/keysets/${wsMizu.id}`);
   await expect(page.getByRole("banner").getByRole("heading", { name: "WS Mizu" })).toBeVisible();
+  expect(await appBar.evaluate((element) => element.isConnected)).toBe(true);
+  expect(await footer.evaluate((element) => element.isConnected)).toBe(true);
+  expect(await preferences.evaluate((element) => element.isConnected)).toBe(true);
   await expect(page.getByText("Rensuya", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Go back" }).click();
   await expect(page).toHaveURL("/search?query=Mizu");
+  expect(await appBar.evaluate((element) => element.isConnected)).toBe(true);
+  expect(await footer.evaluate((element) => element.isConnected)).toBe(true);
+  expect(await preferences.evaluate((element) => element.isConnected)).toBe(true);
   const link = page.getByRole("link", { name: "WS Mizu" });
   await link.focus();
   await page.keyboard.press("Enter");
