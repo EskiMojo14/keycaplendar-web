@@ -13,6 +13,12 @@ import {
 } from "react";
 import * as v from "valibot";
 
+import {
+  defaultKeysetGrouping,
+  keysetGroupingSchema,
+  migrateKeysetGrouping,
+  type KeysetGrouping,
+} from "#/routes/(keysets)/-components/keyset-group";
 import { SearchSuggestions } from "#/shared/components/search/search-suggestions";
 import { MdSymbol } from "#/shared/components/symbol";
 import { pageMetadata } from "#/shared/lib/metadata";
@@ -43,7 +49,7 @@ const searchSchema = v.looseObject({
     ),
   ),
   ...sortParamsEntries(v.optional(v.fallback(searchSortBySchema, "relevance"), "relevance")),
-  grouped: v.optional(v.fallback(v.boolean(), true), true),
+  groupBy: v.fallback(v.optional(keysetGroupingSchema), undefined),
 });
 const historySchema = v.array(v.string());
 
@@ -58,7 +64,7 @@ function readHistory() {
 }
 
 export const Route = createFileRoute("/(keysets)/search/")({
-  validateSearch: searchSchema,
+  validateSearch: v.pipe(v.looseObject({}), v.transform(migrateKeysetGrouping), searchSchema),
   search: { middlewares: [stripSearchParams(v.getDefaults(searchSchema))] },
   loaderDeps: ({ search }) => ({
     query: search.query?.trim() ?? "",
@@ -108,7 +114,7 @@ export const Route = createFileRoute("/(keysets)/search/")({
 
 // oxlint-disable-next-line react/only-export-components
 function SearchPage() {
-  const { query, sortBy, sortDir, grouped } = Route.useSearch();
+  const { query, sortBy, sortDir, groupBy = defaultKeysetGrouping(sortBy) } = Route.useSearch();
   const { supabase, account } = Route.useRouteContext();
   // The first non-empty search needs its own loading boundary.
   return (
@@ -117,7 +123,7 @@ function SearchPage() {
       query={query ?? ""}
       sortBy={sortBy}
       sortDir={sortDir}
-      grouped={grouped}
+      groupBy={groupBy}
       supabase={supabase}
       accountId={account?.id ?? null}
     />
@@ -128,7 +134,7 @@ interface DeferredSearchResultsProps {
   query: string;
   sortBy: ReturnType<typeof Route.useSearch>["sortBy"];
   sortDir: ReturnType<typeof Route.useSearch>["sortDir"];
-  grouped: boolean;
+  groupBy: KeysetGrouping;
   supabase: ReturnType<typeof Route.useRouteContext>["supabase"];
   accountId: string | null;
 }
@@ -138,11 +144,14 @@ function DeferredSearchResults({
   query,
   sortBy,
   sortDir,
-  grouped,
+  groupBy,
   supabase,
   accountId,
 }: DeferredSearchResultsProps) {
-  const search = useMemo(() => ({ query, sortBy, sortDir }), [query, sortBy, sortDir]);
+  const search = useMemo(
+    () => ({ query, sortBy, sortDir, groupBy }),
+    [query, sortBy, sortDir, groupBy],
+  );
   const deferredSearch = useDeferredValue(search);
   return (
     <SearchResults
@@ -150,25 +159,24 @@ function DeferredSearchResults({
       supabase={supabase}
       accountId={accountId}
       sort={{ sortBy: deferredSearch.sortBy, sortDir: deferredSearch.sortDir }}
-      grouped={grouped}
+      groupBy={deferredSearch.groupBy}
     />
   );
 }
 
 // oxlint-disable-next-line react/only-export-components
 function SearchSortAction() {
-  const { sortBy, sortDir, grouped } = Route.useSearch();
+  const { sortBy, sortDir, groupBy = defaultKeysetGrouping(sortBy) } = Route.useSearch();
   const navigate = Route.useNavigate();
   const [, startTransition] = useTransition();
-  const [selection, setOptimisticSelection] = useOptimistic({ sortBy, sortDir });
+  const [selection, setOptimisticSelection] = useOptimistic({ sortBy, sortDir, groupBy });
 
   return (
     <SearchSort
       {...selection}
-      grouped={grouped}
-      onGroupedChange={(next) => {
+      onGroupByChange={(next) => {
         void navigate({
-          search: (previous) => ({ ...previous, grouped: next }),
+          search: (previous) => ({ ...previous, groupBy: next }),
           replace: true,
           resetScroll: false,
           viewTransition: false,
@@ -176,10 +184,20 @@ function SearchSortAction() {
       }}
       onChange={(nextSelection) =>
         startTransition(async () => {
-          setOptimisticSelection(nextSelection);
+          setOptimisticSelection({
+            ...nextSelection,
+            groupBy:
+              sortBy === nextSelection.sortBy
+                ? groupBy
+                : defaultKeysetGrouping(nextSelection.sortBy),
+          });
           try {
             await navigate({
-              search: (previous) => ({ ...previous, ...nextSelection }),
+              search: (previous) => ({
+                ...previous,
+                ...nextSelection,
+                groupBy: previous.sortBy === nextSelection.sortBy ? previous.groupBy : undefined,
+              }),
               replace: true,
               resetScroll: false,
               viewTransition: false,

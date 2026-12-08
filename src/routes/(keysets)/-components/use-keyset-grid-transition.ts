@@ -3,14 +3,14 @@ import { flushSync } from "react-dom";
 
 import type { Keyset } from "#/shared/lib/keysets";
 
-import type { KeysetSortBy } from "./keyset-sort";
+import type { KeysetGroupBy } from "./keyset-group";
 
 interface GridContents {
   keysets: Array<Keyset>;
-  groupBy: KeysetSortBy | undefined;
+  groupBy: KeysetGroupBy | undefined;
 }
 
-export function useKeysetGridTransition(keysets: Array<Keyset>, groupBy?: KeysetSortBy) {
+export function useKeysetGridTransition(keysets: Array<Keyset>, groupBy?: KeysetGroupBy) {
   const [displayed, setDisplayed] = useState<GridContents>({ keysets, groupBy });
   const requested = useRef<GridContents>({ keysets, groupBy });
   const gridRef = useRef<HTMLOListElement>(null);

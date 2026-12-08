@@ -65,7 +65,7 @@ const meta = preview.meta({
     accountId: "example-account",
     supabase,
     sort: { sortBy: "name", sortDir: "asc" },
-    grouped: true,
+    groupBy: "profile",
   },
   parameters: { layout: "fullscreen", controls: { include: ["tab"] } },
   decorators: [
@@ -97,7 +97,7 @@ export const Populated = meta.story({
 });
 
 export const GroupedByMonth = meta.story({
-  args: { sort: { sortBy: "gb_launch", sortDir: "asc" } },
+  args: { sort: { sortBy: "gb_launch", sortDir: "asc" }, groupBy: "gb_launch" },
   beforeEach({ msw }) {
     msw.use(http.get(endpoint, () => resultsResponse(keysets)));
   },
@@ -105,6 +105,10 @@ export const GroupedByMonth = meta.story({
     await expect(canvas.findByRole("heading", { name: "January 2020" })).resolves.toBeVisible();
     await expect(canvas.getByRole("heading", { name: "July 2024" })).toBeVisible();
   },
+});
+
+export const MonthGroupingWithNameSort = GroupedByMonth.extend({
+  args: { sort: { sortBy: "name", sortDir: "asc" }, groupBy: "gb_launch" },
 });
 
 export const Empty = meta.story({

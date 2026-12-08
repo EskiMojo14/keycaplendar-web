@@ -32,7 +32,7 @@
 
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr));
-    gap: 24px;
+    gap: 8px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -96,7 +96,10 @@
 
   &__group-heading {
     grid-column: 1 / -1;
-    margin-block-start: 8px;
+
+    &:not(:first-child) {
+      margin-block-start: 8px;
+    }
 
     > h2 {
       margin: 0;

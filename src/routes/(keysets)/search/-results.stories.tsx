@@ -61,7 +61,7 @@ const meta = preview.meta({
     supabase,
     accountId: null,
     sort: { sortBy: "relevance", sortDir: "asc" },
-    grouped: true,
+    groupBy: "none",
   },
   parameters: { layout: "fullscreen", controls: { include: ["query"] } },
   decorators: [
@@ -93,13 +93,27 @@ export const Default = meta.story({
 });
 
 export const GroupedByProfile = meta.story({
-  args: { sort: { sortBy: "name", sortDir: "asc" } },
+  args: { sort: { sortBy: "name", sortDir: "asc" }, groupBy: "profile" },
   beforeEach({ msw }) {
     msw.use(http.post(endpoint, () => HttpResponse.json(keysets)));
   },
   play: async ({ canvas }) => {
     await expect(canvas.findByRole("heading", { name: "KAT", level: 2 })).resolves.toBeVisible();
     await expect(canvas.getByRole("heading", { name: "WS", level: 2 })).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "KAT Lich", level: 3 })).toBeVisible();
+  },
+});
+
+export const MonthGroupingWithNameSort = meta.story({
+  args: { sort: { sortBy: "name", sortDir: "asc" }, groupBy: "gb_launch" },
+  beforeEach({ msw }) {
+    msw.use(http.post(endpoint, () => HttpResponse.json(keysets)));
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.findByRole("heading", { name: "January 2020", level: 2 }),
+    ).resolves.toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "July 2024", level: 2 })).toBeVisible();
     await expect(canvas.getByRole("heading", { name: "KAT Lich", level: 3 })).toBeVisible();
   },
 });

@@ -13,6 +13,7 @@ import { Suspense, useId } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { KeysetGrid } from "#/routes/(keysets)/-components/keyset-grid";
+import type { KeysetGrouping } from "#/routes/(keysets)/-components/keyset-group";
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
 import { Button } from "#/shared/components/buttons/button";
 import { IconButton } from "#/shared/components/buttons/icon-button";
@@ -53,10 +54,10 @@ interface SearchResultsProps {
   supabase: ReturnType<typeof createClient>;
   accountId: string | null;
   sort: SortSelection<SearchSortBy>;
-  grouped: boolean;
+  groupBy: KeysetGrouping;
 }
 
-export function SearchResults({ query, supabase, accountId, sort, grouped }: SearchResultsProps) {
+export function SearchResults({ query, supabase, accountId, sort, groupBy }: SearchResultsProps) {
   const searchTerm = query.trim();
   if (!searchTerm) return <SearchEmptyState />;
 
@@ -74,7 +75,7 @@ export function SearchResults({ query, supabase, accountId, sort, grouped }: Sea
               supabase={supabase}
               accountId={accountId}
               sort={sort}
-              grouped={grouped}
+              groupBy={groupBy}
             />
           </Suspense>
         </CatchBoundary>
@@ -115,7 +116,7 @@ function SearchResultsError({ reset }: ErrorComponentProps) {
   );
 }
 
-function SearchResultsData({ query, supabase, accountId, sort, grouped }: SearchResultsProps) {
+function SearchResultsData({ query, supabase, accountId, sort, groupBy }: SearchResultsProps) {
   const results = useSuspenseQuery(keysetSearchOptions(supabase, query, searchResultLimit, sort));
   useFetchErrorSnackbar(
     results.isRefetchError,
@@ -143,7 +144,7 @@ function SearchResultsData({ query, supabase, accountId, sort, grouped }: Search
                 accountId={accountId}
                 keysets={results.data}
                 sort={sort}
-                grouped={grouped}
+                groupBy={groupBy}
               />
             </Suspense>
           </CatchBoundary>
@@ -151,7 +152,7 @@ function SearchResultsData({ query, supabase, accountId, sort, grouped }: Search
       </QueryErrorResetBoundary>
     );
   }
-  return <ResultsGrid keysets={results.data} sort={sort} grouped={grouped} />;
+  return <ResultsGrid keysets={results.data} sort={sort} groupBy={groupBy} />;
 }
 
 function FavouritesError({ reset }: ErrorComponentProps) {
@@ -182,10 +183,10 @@ interface FavouriteResultsProps {
   accountId: string;
   keysets: Array<Keyset>;
   sort: SortSelection<SearchSortBy>;
-  grouped: boolean;
+  groupBy: KeysetGrouping;
 }
 
-function FavouriteResults({ supabase, accountId, keysets, sort, grouped }: FavouriteResultsProps) {
+function FavouriteResults({ supabase, accountId, keysets, sort, groupBy }: FavouriteResultsProps) {
   const keysetIds = keysets.map(({ id }) => id);
   const favourites = useSuspenseQuery(favouriteKeysetsOptions(supabase, accountId, keysetIds));
   useFetchErrorSnackbar(
@@ -201,7 +202,7 @@ function FavouriteResults({ supabase, accountId, keysets, sort, grouped }: Favou
       accountId={accountId}
       favourites={favourites.data}
       sort={sort}
-      grouped={grouped}
+      groupBy={groupBy}
     />
   );
 }
@@ -211,12 +212,12 @@ interface ResultsGridProps {
   accountId?: string;
   favourites?: Array<string>;
   sort: SortSelection<SearchSortBy>;
-  grouped: boolean;
+  groupBy: KeysetGrouping;
 }
 
-function ResultsGrid({ keysets, accountId, favourites, sort, grouped }: ResultsGridProps) {
+function ResultsGrid({ keysets, accountId, favourites, sort, groupBy }: ResultsGridProps) {
   const headingId = useId();
-  const groupBy = grouped && sort.sortBy !== "relevance" ? sort.sortBy : undefined;
+  const resolvedGroupBy = groupBy === "none" ? undefined : groupBy;
   const sortFields = {
     name: copy.sort.name,
     gb_launch: copy.sort.groupBuy,
@@ -241,7 +242,7 @@ function ResultsGrid({ keysets, accountId, favourites, sort, grouped }: ResultsG
         </h1>
         <KeysetGrid
           keysets={keysets}
-          groupBy={groupBy}
+          groupBy={resolvedGroupBy}
           renderSummary={(displayedCount) => (
             <output {...bem("summary")}>
               <span>{copy.results.summary(displayedCount)}</span>

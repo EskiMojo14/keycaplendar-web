@@ -2,7 +2,6 @@ export const sortLabel = "Sort";
 export const sort = {
   sortBy: "Sort by",
   order: "Sort order",
-  grouped: "Grouped",
   noDate: "No date",
   quarter: (quarter: number, year: number) => `Q${quarter} ${year}`,
   bestMatch: "Best match",
@@ -13,4 +12,12 @@ export const sort = {
   descending: "Z-A",
   oldest: "Oldest",
   newest: "Newest",
+} as const;
+
+export const grouping = {
+  label: "Group by",
+  none: "None",
+  profile: "Profile",
+  groupBuy: "Group-buy month",
+  interestCheck: "IC month",
 } as const;

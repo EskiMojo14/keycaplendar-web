@@ -35,7 +35,7 @@ const options: ReadonlyArray<SortOption<SortField>> = [
 
 function SortStory(args: SortModalProps<SortField>) {
   const [selection, setSelection] = useState({ sortBy: args.sortBy, sortDir: args.sortDir });
-  const [grouped, setGrouped] = useState(args.grouping?.checked ?? false);
+  const [groupBy, setGroupBy] = useState(args.grouping?.value ?? "none");
   return (
     <SortModal
       {...args}
@@ -43,10 +43,10 @@ function SortStory(args: SortModalProps<SortField>) {
       grouping={
         args.grouping && {
           ...args.grouping,
-          checked: grouped,
-          onChange: (checked) => {
-            setGrouped(checked);
-            args.grouping?.onChange(checked);
+          value: groupBy,
+          onChange: (value) => {
+            setGroupBy(value);
+            args.grouping?.onChange(value);
           },
         }
       }
@@ -74,14 +74,30 @@ const meta = preview.meta({
 });
 
 export const Grouping = meta.story({
-  args: { grouping: { label: "Grouped", checked: true, onChange: fn() } },
+  args: {
+    grouping: {
+      label: "Group by",
+      value: "none",
+      options: [
+        { value: "none", label: "None" },
+        { value: "created", label: "Created month" },
+      ],
+      onChange: fn(),
+    },
+  },
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Sort items" }));
-    const grouping = canvas.getByRole("switch", { name: "Grouped" });
-    await expect(grouping).toBeChecked();
-    await userEvent.click(canvas.getByText("Grouped", { exact: true }));
-    await expect(grouping).not.toBeChecked();
-    await expect(args.grouping?.onChange).toHaveBeenCalledWith(false);
+    const grouping = canvas.getByRole("combobox", { name: "Group by" });
+    await expect(grouping).toHaveValue("None");
+    await userEvent.click(grouping);
+    await userEvent.click(canvas.getByRole("option", { name: "Created month" }));
+    await expect(grouping).toHaveValue("Created month");
+    await expect(args.grouping?.onChange).toHaveBeenLastCalledWith("created");
+    await expect(args.onChange).not.toHaveBeenCalled();
+    await userEvent.click(grouping);
+    await userEvent.click(canvas.getByRole("option", { name: "None" }));
+    await expect(grouping).toHaveValue("None");
+    await expect(args.grouping?.onChange).toHaveBeenLastCalledWith("none");
   },
 });
 
