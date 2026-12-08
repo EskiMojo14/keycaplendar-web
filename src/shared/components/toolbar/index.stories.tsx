@@ -1,0 +1,109 @@
+import { useState } from "react";
+import { expect, fn } from "storybook/test";
+
+import { Fab } from "#/shared/components/buttons/fab";
+import { IconButton } from "#/shared/components/buttons/icon-button";
+import { MdSymbol } from "#/shared/components/symbol";
+import preview from "#storybook/preview";
+
+import { Toolbar, type ToolbarProps } from ".";
+
+import "./stories.css";
+
+function ToolbarDemo(props: ToolbarProps) {
+  const [selected, setSelected] = useState(false);
+  return (
+    <Toolbar {...props}>
+      <IconButton aria-label="Select" color="standard" icon={<MdSymbol>check_box</MdSymbol>} />
+      <IconButton
+        aria-label="Draw"
+        color="tonal"
+        icon={<MdSymbol>brush</MdSymbol>}
+        shape="square"
+        selected={selected}
+        onClick={() => setSelected(!selected)}
+      />
+      <IconButton aria-label="Record" color="standard" icon={<MdSymbol>mic</MdSymbol>} />
+      <IconButton aria-label="Add image" color="standard" icon={<MdSymbol>image</MdSymbol>} />
+    </Toolbar>
+  );
+}
+
+const meta = preview.meta({
+  title: "Components/Toolbar",
+  component: Toolbar,
+  args: { "aria-label": "Editing actions" },
+  parameters: { controls: { include: ["variant", "color", "orientation", "alignment"] } },
+  render: (args) => <ToolbarDemo {...args} />,
+});
+
+export const Floating = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    const draw = canvas.getByRole("button", { name: "Draw" });
+    await userEvent.click(draw);
+    await expect(draw).toHaveAttribute("aria-pressed", "true");
+  },
+});
+
+export const FloatingVibrant = meta.story({ args: { color: "vibrant" } });
+export const Vertical = meta.story({ args: { orientation: "vertical" } });
+export const VerticalVibrant = meta.story({ args: { orientation: "vertical", color: "vibrant" } });
+export const Docked = meta.story({
+  args: { variant: "docked" },
+  parameters: { layout: "fullscreen" },
+});
+export const DockedVibrant = meta.story({
+  args: { variant: "docked", color: "vibrant" },
+  parameters: { layout: "fullscreen" },
+});
+
+export const WithFab = meta.story({
+  args: {
+    fab: (
+      <Fab
+        aria-label="Create"
+        color="secondary-container"
+        icon={<MdSymbol>add</MdSymbol>}
+        onClick={fn()}
+      />
+    ),
+  },
+});
+
+export const VerticalWithFab = meta.story({
+  args: {
+    orientation: "vertical",
+    color: "vibrant",
+    fab: (
+      <Fab
+        aria-label="Create"
+        color="tertiary-container"
+        icon={<MdSymbol>add</MdSymbol>}
+        onClick={fn()}
+      />
+    ),
+  },
+});
+
+export const Constrained = meta.story({
+  render: (args) => (
+    <div className="toolbar-story-constrained">
+      <ToolbarDemo {...args} />
+    </div>
+  ),
+});
+
+export const DisabledAction = meta.story({
+  render: (args) => (
+    <Toolbar {...args}>
+      <IconButton aria-label="Draw" color="standard" icon={<MdSymbol>brush</MdSymbol>} />
+      <IconButton
+        aria-label="Record"
+        color="standard"
+        icon={<MdSymbol>mic</MdSymbol>}
+        aria-disabled
+      />
+      <IconButton aria-label="Add image" color="standard" icon={<MdSymbol>image</MdSymbol>} />
+    </Toolbar>
+  ),
+});

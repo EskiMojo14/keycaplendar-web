@@ -115,6 +115,8 @@ verified project decisions.
   and upstream provenance.
 - [Top app bar](top-app-bar.md): Sticky small app bar with route-driven titles,
   optional navigation, search, actions, and tabs.
+- [Toolbars](toolbars.md): Docked and floating action surfaces, orientation,
+  colours, FABs and keyboard access.
 - [Responsive navigation](navigation.md): Native-link navigation rail and mobile
   bottom bar, responsive application layout, global route transitions, focus,
   root fallbacks, and keyboard access.
