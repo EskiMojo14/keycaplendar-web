@@ -1,3 +1,8 @@
+body.sb-main-centered .toolbar-story-docked {
+  inline-size: calc(100vw - 32px);
+  max-inline-size: 100%;
+}
+
 .toolbar-story-constrained {
   inline-size: 180px;
 }

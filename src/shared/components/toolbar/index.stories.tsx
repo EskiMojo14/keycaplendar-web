@@ -13,19 +13,21 @@ import "./stories.css";
 function ToolbarDemo(props: ToolbarProps) {
   const [selected, setSelected] = useState(false);
   return (
-    <Toolbar {...props}>
-      <IconButton aria-label="Select" color="standard" icon={<MdSymbol>check_box</MdSymbol>} />
-      <IconButton
-        aria-label="Draw"
-        color="tonal"
-        icon={<MdSymbol>brush</MdSymbol>}
-        shape="square"
-        selected={selected}
-        onClick={() => setSelected(!selected)}
-      />
-      <IconButton aria-label="Record" color="standard" icon={<MdSymbol>mic</MdSymbol>} />
-      <IconButton aria-label="Add image" color="standard" icon={<MdSymbol>image</MdSymbol>} />
-    </Toolbar>
+    <div className={props.variant === "docked" ? "toolbar-story-docked" : undefined}>
+      <Toolbar {...props}>
+        <IconButton aria-label="Select" color="standard" icon={<MdSymbol>check_box</MdSymbol>} />
+        <IconButton
+          aria-label="Draw"
+          color="tonal"
+          icon={<MdSymbol>brush</MdSymbol>}
+          shape="square"
+          selected={selected}
+          onClick={() => setSelected(!selected)}
+        />
+        <IconButton aria-label="Record" color="standard" icon={<MdSymbol>mic</MdSymbol>} />
+        <IconButton aria-label="Add image" color="standard" icon={<MdSymbol>image</MdSymbol>} />
+      </Toolbar>
+    </div>
   );
 }
 
