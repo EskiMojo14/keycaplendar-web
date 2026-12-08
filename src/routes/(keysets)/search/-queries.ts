@@ -8,6 +8,10 @@ import type { SearchSortBy } from "./-sort-constants";
 
 export const searchResultLimit = 24;
 
+export function keysetSearchAccountKey(accountId: string | null) {
+  return ["keyset-search", accountId] as const;
+}
+
 export function favouriteKeysetsAccountOptions(accountId: string | null) {
   return queryOptions({ queryKey: ["keyset-favourites", accountId] });
 }
@@ -39,17 +43,18 @@ export function favouriteKeysetsOptions(
 
 export function keysetSearchOptions(
   supabase: ReturnType<typeof createClient>,
+  accountId: string | null,
   searchTerm: string,
   limit: number,
   sort: SortSelection<SearchSortBy>,
 ) {
-  // The public catalogue cache depends on the query and limit, not the transport client.
+  // The search cache depends on the account, query and limit, not the transport client.
   // oxlint-disable-next-line @tanstack/query/exhaustive-deps
   return queryOptions({
-    queryKey: ["keyset-search", searchTerm, limit, sort.sortBy, sort.sortDir],
+    queryKey: [...keysetSearchAccountKey(accountId), searchTerm, limit, sort.sortBy, sort.sortDir],
     retry: 1,
     queryFn: async ({ signal }) => {
-      let query = searchKeysetsQuery(supabase, searchTerm);
+      let query = searchKeysetsQuery(supabase, searchTerm, accountId);
       const ascending = sort.sortDir === "asc";
       if (sort.sortBy === "name") {
         query = query.order("profile", { ascending }).order("colorway", { ascending });

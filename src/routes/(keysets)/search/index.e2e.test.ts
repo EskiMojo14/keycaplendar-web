@@ -422,6 +422,102 @@ authenticatedTest("detail saved sets persist independently and update search", a
 });
 
 authenticatedTest(
+  "hidden sets disappear from search and return when unhidden",
+  async ({ page }) => {
+    await page.goto("/search?query=Mizu");
+    await page.getByRole("link", { name: "WS Mizu" }).click();
+    const hidden = page.getByRole("button", { name: "Hidden", exact: true });
+    await hidden.click();
+    await expect(hidden).toHaveAttribute("aria-pressed", "true");
+    await expect(hidden).toHaveAttribute("aria-disabled", "false");
+
+    await page.goBack();
+    await expect(page.getByRole("heading", { name: "No keysets found" })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "No keysets found" })).toBeVisible();
+    await page.getByRole("link", { name: "My Sets", exact: true }).click();
+    await page.getByRole("link", { name: "Hidden", exact: true }).click();
+    await page.getByRole("link", { name: "WS Mizu" }).click();
+    await hidden.click();
+    await expect(hidden).toHaveAttribute("aria-pressed", "false");
+    await expect(hidden).toHaveAttribute("aria-disabled", "false");
+    await page.goBack();
+    await page.goBack();
+    await page.goBack();
+    await expect(page.getByRole("link", { name: "WS Mizu" })).toBeVisible();
+  },
+);
+
+authenticatedTest(
+  "excludes only the current account's hidden sets before limiting search results",
+  async ({ page, browser, supabaseAdmin: admin, testUser, testStack }) => {
+    const suffix = randomUUID();
+    const profile = `Hidden search ${suffix}`;
+    const ids = [
+      `hidden-${suffix}-0`,
+      `hidden-${suffix}-1`,
+      ...Array.from({ length: 24 }, (_, index) => `hidden-${suffix}-${index + 2}`),
+    ] as const;
+    const name = (index: number) => `${profile} Set ${String(index).padStart(2, "0")}`;
+    testStack.defer(async () => {
+      await admin.from("profiles").delete().eq("name", profile).throwOnError();
+    });
+    testStack.defer(async () => {
+      await admin
+        .from("keysets")
+        .delete()
+        .in("id", [...ids])
+        .throwOnError();
+    });
+    await admin.from("profiles").insert({ name: profile }).throwOnError();
+    await seedKeysets(
+      ids.map((id, index) => ({
+        id,
+        profile,
+        colorway: `Set ${String(index).padStart(2, "0")}`,
+        ic_date: "2026-01-01",
+        thumbnail: "",
+        details: "",
+        designers: katLich.designers,
+      })),
+    );
+    const { data: other, error } = await admin.auth.admin.createUser({
+      email: `e2e-${randomUUID()}@example.com`,
+      password: randomUUID(),
+      email_confirm: true,
+    });
+    if (error) throw error;
+    testStack.defer(async () => {
+      const { error: deleteError } = await admin.auth.admin.deleteUser(other.user.id);
+      if (deleteError) throw deleteError;
+    });
+    await admin
+      .from("user_keysets")
+      .insert([
+        { user_id: testUser.id, keyset_id: ids[0], category: "hidden" },
+        { user_id: other.user.id, keyset_id: ids[1], category: "hidden" },
+      ])
+      .throwOnError();
+
+    const url = `/search?query=${encodeURIComponent(profile)}&sortBy=name&sortDir=asc&groupBy=none`;
+    await page.goto(url);
+    const headings = page.getByRole("article").getByRole("heading");
+    await expect(headings).toHaveCount(24);
+    await expect(headings.first()).toHaveText(name(1));
+    await expect(headings.last()).toHaveText(name(24));
+
+    const guest = await browser.newContext();
+    testStack.defer(() => guest.close());
+    const guestPage = await guest.newPage();
+    await guestPage.goto(url);
+    const guestHeadings = guestPage.getByRole("article").getByRole("heading");
+    await expect(guestHeadings).toHaveCount(24);
+    await expect(guestHeadings.first()).toHaveText(name(0));
+    await expect(guestHeadings.last()).toHaveText(name(23));
+  },
+);
+
+authenticatedTest(
   "failed detail toggle restores its selection",
   async ({ page, network, testStack }) => {
     const response = Promise.withResolvers<void>();

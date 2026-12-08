@@ -72,12 +72,15 @@ export const Route = createFileRoute("/(keysets)/search/")({
     sortDir: search.sortDir,
   }),
   loader: async ({
-    context: { queryClient, supabase },
+    context: { queryClient, supabase, account },
     deps: { query, sortBy, sortDir },
     cause,
   }) => {
     if (!query) return { palettes: [] };
-    const options = keysetSearchOptions(supabase, query, searchResultLimit, { sortBy, sortDir });
+    const options = keysetSearchOptions(supabase, account?.id ?? null, query, searchResultLimit, {
+      sortBy,
+      sortDir,
+    });
     // Let deferred rendering own subsequent reads; waiting here replaces the page with router pending UI.
     const keysets =
       typeof window !== "undefined" && cause === "stay"
@@ -242,10 +245,16 @@ function useSearchProgress(fetching: boolean) {
 function SearchAppBar() {
   const { query = "", sortBy, sortDir } = Route.useSearch();
   const { supabase, account } = Route.useRouteContext();
-  const options = keysetSearchOptions(supabase, query.trim(), searchResultLimit, {
-    sortBy,
-    sortDir,
-  });
+  const options = keysetSearchOptions(
+    supabase,
+    account?.id ?? null,
+    query.trim(),
+    searchResultLimit,
+    {
+      sortBy,
+      sortDir,
+    },
+  );
   const fetchingResults = useIsFetching({ queryKey: options.queryKey, exact: true });
   const favourites = favouriteKeysetsAccountOptions(account?.id ?? null);
   const loadingFavourites = useIsFetching({

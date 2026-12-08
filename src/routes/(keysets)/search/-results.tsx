@@ -65,7 +65,7 @@ export function SearchResults({ query, supabase, accountId, sort, groupBy }: Sea
     <QueryErrorResetBoundary>
       {() => (
         <CatchBoundary
-          getResetKey={() => JSON.stringify([searchTerm, sort.sortBy, sort.sortDir])}
+          getResetKey={() => JSON.stringify([accountId, searchTerm, sort.sortBy, sort.sortDir])}
           errorComponent={SearchResultsError}
           onCatch={(error) => console.error("Could not load search results.", error)}
         >
@@ -117,7 +117,9 @@ function SearchResultsError({ reset }: ErrorComponentProps) {
 }
 
 function SearchResultsData({ query, supabase, accountId, sort, groupBy }: SearchResultsProps) {
-  const results = useSuspenseQuery(keysetSearchOptions(supabase, query, searchResultLimit, sort));
+  const results = useSuspenseQuery(
+    keysetSearchOptions(supabase, accountId, query, searchResultLimit, sort),
+  );
   useFetchErrorSnackbar(
     results.isRefetchError,
     results.errorUpdatedAt,
