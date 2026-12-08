@@ -23,6 +23,7 @@ import {
 } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
+import { Fab } from "#/shared/components/buttons/fab";
 import { MdSymbol } from "#/shared/components/symbol";
 import { InternalLinkTab, TabNav, TabPanels } from "#/shared/components/tabs";
 import type { ThemePreference } from "#/shared/constants/preferences";
@@ -723,11 +724,11 @@ test("route FABs change with navigation and disappear on an unknown page", async
   const create = vi.fn<() => void>();
   explore.options.staticData = {
     ...originalExplore,
-    fabProps: { "aria-label": "Create set", icon: <MdSymbol>add</MdSymbol>, onClick: create },
+    fab: <Fab aria-label="Create set" icon={<MdSymbol>add</MdSymbol>} onClick={create} />,
   };
   statistics.options.staticData = {
     ...originalStatistics,
-    fabProps: { "aria-label": "Edit statistics", icon: <MdSymbol>edit</MdSymbol> },
+    fab: <Fab aria-label="Edit statistics" icon={<MdSymbol>edit</MdSymbol>} />,
   };
   onTestFinished(() => {
     explore.options.staticData = originalExplore;
@@ -756,9 +757,9 @@ test("a route can clear an inherited FAB", async () => {
   const originalStatistics = statistics.options.staticData;
   root.options.staticData = {
     ...originalRoot,
-    fabProps: { "aria-label": "Create set", icon: <MdSymbol>add</MdSymbol> },
+    fab: <Fab aria-label="Create set" icon={<MdSymbol>add</MdSymbol>} />,
   };
-  statistics.options.staticData = { ...originalStatistics, fabProps: null };
+  statistics.options.staticData = { ...originalStatistics, fab: null };
   onTestFinished(() => {
     root.options.staticData = originalRoot;
     statistics.options.staticData = originalStatistics;
@@ -805,7 +806,7 @@ test("the shell gives the error fallback the page heading when a route fails to 
   const originalStaticData = route.options.staticData;
   route.options.staticData = {
     ...originalStaticData,
-    fabProps: { "aria-label": "Edit statistics", icon: <MdSymbol>edit</MdSymbol> },
+    fab: <Fab aria-label="Edit statistics" icon={<MdSymbol>edit</MdSymbol>} />,
   };
   let fail = true;
   route.options.component = () => {

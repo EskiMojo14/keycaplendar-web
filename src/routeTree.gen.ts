@@ -16,12 +16,15 @@ import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
 import { Route as StatisticsTabRouteImport } from './routes/statistics/$tab'
 import { Route as keysetsexploreChar123TabChar125RouteImport } from './routes/(keysets)/(explore)/{-$tab}'
+import { Route as keysetsSignedInEditorRouteRouteImport } from './routes/(keysets)/_signed-in/_editor/route'
 import { Route as keysetsKeysetsIdRouteImport } from './routes/(keysets)/keysets/$id'
 import { Route as keysetsSearchIndexRouteImport } from './routes/(keysets)/search/index'
 import { Route as AdminUsersIndexRouteImport } from './routes/admin/users/index'
 import { Route as cssExtendedColorsV1Char123hexChar125DotcssRouteImport } from './routes/(css)/extended-colors/v1/{$hex}[.]css'
 import { Route as cssPalettesV1Char123hexChar125DotcssRouteImport } from './routes/(css)/palettes/v1/{$hex}[.]css'
+import { Route as keysetsSignedInEditorCreateRouteImport } from './routes/(keysets)/_signed-in/_editor/create'
 import { Route as keysetsSignedInMySetsTabRouteImport } from './routes/(keysets)/_signed-in/my-sets/$tab'
+import { Route as keysetsSignedInEditorEditIdRouteImport } from './routes/(keysets)/_signed-in/_editor/edit/$id'
 
 const AdminRouteRoute = AdminRouteRouteImport.update({
   id: '/admin',
@@ -58,6 +61,11 @@ const keysetsexploreChar123TabChar125Route =
     path: '/{-$tab}',
     getParentRoute: () => rootRouteImport,
   } as any)
+const keysetsSignedInEditorRouteRoute =
+  keysetsSignedInEditorRouteRouteImport.update({
+    id: '/_editor',
+    getParentRoute: () => keysetsSignedInRouteRoute,
+  } as any)
 const keysetsKeysetsIdRoute = keysetsKeysetsIdRouteImport.update({
   id: '/(keysets)/keysets/$id',
   path: '/keysets/$id',
@@ -85,17 +93,29 @@ const cssPalettesV1Char123hexChar125DotcssRoute =
     path: '/palettes/v1/{$hex}.css',
     getParentRoute: () => rootRouteImport,
   } as any)
+const keysetsSignedInEditorCreateRoute =
+  keysetsSignedInEditorCreateRouteImport.update({
+    id: '/create',
+    path: '/create',
+    getParentRoute: () => keysetsSignedInEditorRouteRoute,
+  } as any)
 const keysetsSignedInMySetsTabRoute =
   keysetsSignedInMySetsTabRouteImport.update({
     id: '/my-sets/$tab',
     path: '/my-sets/$tab',
     getParentRoute: () => keysetsSignedInRouteRoute,
   } as any)
+const keysetsSignedInEditorEditIdRoute =
+  keysetsSignedInEditorEditIdRouteImport.update({
+    id: '/edit/$id',
+    path: '/edit/$id',
+    getParentRoute: () => keysetsSignedInEditorRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteRouteWithChildren
   '/sign-in': typeof SignInRoute
-  '/': typeof keysetsSignedInRouteRouteWithChildren
+  '/': typeof keysetsSignedInEditorRouteRouteWithChildren
   '/auth/callback': typeof AuthCallbackRoute
   '/statistics/$tab': typeof StatisticsTabRoute
   '/admin/': typeof AdminIndexRoute
@@ -105,11 +125,13 @@ export interface FileRoutesByFullPath {
   '/admin/users/': typeof AdminUsersIndexRoute
   '/extended-colors/v1/{$hex}.css': typeof cssExtendedColorsV1Char123hexChar125DotcssRoute
   '/palettes/v1/{$hex}.css': typeof cssPalettesV1Char123hexChar125DotcssRoute
+  '/create': typeof keysetsSignedInEditorCreateRoute
   '/my-sets/$tab': typeof keysetsSignedInMySetsTabRoute
+  '/edit/$id': typeof keysetsSignedInEditorEditIdRoute
 }
 export interface FileRoutesByTo {
   '/sign-in': typeof SignInRoute
-  '/': typeof keysetsSignedInRouteRouteWithChildren
+  '/': typeof keysetsSignedInEditorRouteRouteWithChildren
   '/auth/callback': typeof AuthCallbackRoute
   '/statistics/$tab': typeof StatisticsTabRoute
   '/admin': typeof AdminIndexRoute
@@ -119,7 +141,9 @@ export interface FileRoutesByTo {
   '/admin/users': typeof AdminUsersIndexRoute
   '/extended-colors/v1/{$hex}.css': typeof cssExtendedColorsV1Char123hexChar125DotcssRoute
   '/palettes/v1/{$hex}.css': typeof cssPalettesV1Char123hexChar125DotcssRoute
+  '/create': typeof keysetsSignedInEditorCreateRoute
   '/my-sets/$tab': typeof keysetsSignedInMySetsTabRoute
+  '/edit/$id': typeof keysetsSignedInEditorEditIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -129,13 +153,16 @@ export interface FileRoutesById {
   '/auth/callback': typeof AuthCallbackRoute
   '/statistics/$tab': typeof StatisticsTabRoute
   '/admin/': typeof AdminIndexRoute
+  '/(keysets)/_signed-in/_editor': typeof keysetsSignedInEditorRouteRouteWithChildren
   '/(keysets)/(explore)/{-$tab}': typeof keysetsexploreChar123TabChar125Route
   '/(keysets)/keysets/$id': typeof keysetsKeysetsIdRoute
   '/(keysets)/search/': typeof keysetsSearchIndexRoute
   '/admin/users/': typeof AdminUsersIndexRoute
   '/(css)/extended-colors/v1/{$hex}.css': typeof cssExtendedColorsV1Char123hexChar125DotcssRoute
   '/(css)/palettes/v1/{$hex}.css': typeof cssPalettesV1Char123hexChar125DotcssRoute
+  '/(keysets)/_signed-in/_editor/create': typeof keysetsSignedInEditorCreateRoute
   '/(keysets)/_signed-in/my-sets/$tab': typeof keysetsSignedInMySetsTabRoute
+  '/(keysets)/_signed-in/_editor/edit/$id': typeof keysetsSignedInEditorEditIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -152,7 +179,9 @@ export interface FileRouteTypes {
     | '/admin/users/'
     | '/extended-colors/v1/{$hex}.css'
     | '/palettes/v1/{$hex}.css'
+    | '/create'
     | '/my-sets/$tab'
+    | '/edit/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/sign-in'
@@ -166,7 +195,9 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/extended-colors/v1/{$hex}.css'
     | '/palettes/v1/{$hex}.css'
+    | '/create'
     | '/my-sets/$tab'
+    | '/edit/$id'
   id:
     | '__root__'
     | '/admin'
@@ -175,13 +206,16 @@ export interface FileRouteTypes {
     | '/auth/callback'
     | '/statistics/$tab'
     | '/admin/'
+    | '/(keysets)/_signed-in/_editor'
     | '/(keysets)/(explore)/{-$tab}'
     | '/(keysets)/keysets/$id'
     | '/(keysets)/search/'
     | '/admin/users/'
     | '/(css)/extended-colors/v1/{$hex}.css'
     | '/(css)/palettes/v1/{$hex}.css'
+    | '/(keysets)/_signed-in/_editor/create'
     | '/(keysets)/_signed-in/my-sets/$tab'
+    | '/(keysets)/_signed-in/_editor/edit/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -248,6 +282,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof keysetsexploreChar123TabChar125RouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/(keysets)/_signed-in/_editor': {
+      id: '/(keysets)/_signed-in/_editor'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof keysetsSignedInEditorRouteRouteImport
+      parentRoute: typeof keysetsSignedInRouteRoute
+    }
     '/(keysets)/keysets/$id': {
       id: '/(keysets)/keysets/$id'
       path: '/keysets/$id'
@@ -283,12 +324,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof cssPalettesV1Char123hexChar125DotcssRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/(keysets)/_signed-in/_editor/create': {
+      id: '/(keysets)/_signed-in/_editor/create'
+      path: '/create'
+      fullPath: '/create'
+      preLoaderRoute: typeof keysetsSignedInEditorCreateRouteImport
+      parentRoute: typeof keysetsSignedInEditorRouteRoute
+    }
     '/(keysets)/_signed-in/my-sets/$tab': {
       id: '/(keysets)/_signed-in/my-sets/$tab'
       path: '/my-sets/$tab'
       fullPath: '/my-sets/$tab'
       preLoaderRoute: typeof keysetsSignedInMySetsTabRouteImport
       parentRoute: typeof keysetsSignedInRouteRoute
+    }
+    '/(keysets)/_signed-in/_editor/edit/$id': {
+      id: '/(keysets)/_signed-in/_editor/edit/$id'
+      path: '/edit/$id'
+      fullPath: '/edit/$id'
+      preLoaderRoute: typeof keysetsSignedInEditorEditIdRouteImport
+      parentRoute: typeof keysetsSignedInEditorRouteRoute
     }
   }
 }
@@ -307,11 +362,29 @@ const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(
   AdminRouteRouteChildren,
 )
 
+interface keysetsSignedInEditorRouteRouteChildren {
+  keysetsSignedInEditorCreateRoute: typeof keysetsSignedInEditorCreateRoute
+  keysetsSignedInEditorEditIdRoute: typeof keysetsSignedInEditorEditIdRoute
+}
+
+const keysetsSignedInEditorRouteRouteChildren: keysetsSignedInEditorRouteRouteChildren =
+  {
+    keysetsSignedInEditorCreateRoute: keysetsSignedInEditorCreateRoute,
+    keysetsSignedInEditorEditIdRoute: keysetsSignedInEditorEditIdRoute,
+  }
+
+const keysetsSignedInEditorRouteRouteWithChildren =
+  keysetsSignedInEditorRouteRoute._addFileChildren(
+    keysetsSignedInEditorRouteRouteChildren,
+  )
+
 interface keysetsSignedInRouteRouteChildren {
+  keysetsSignedInEditorRouteRoute: typeof keysetsSignedInEditorRouteRouteWithChildren
   keysetsSignedInMySetsTabRoute: typeof keysetsSignedInMySetsTabRoute
 }
 
 const keysetsSignedInRouteRouteChildren: keysetsSignedInRouteRouteChildren = {
+  keysetsSignedInEditorRouteRoute: keysetsSignedInEditorRouteRouteWithChildren,
   keysetsSignedInMySetsTabRoute: keysetsSignedInMySetsTabRoute,
 }
 

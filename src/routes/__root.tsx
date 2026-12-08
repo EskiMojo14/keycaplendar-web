@@ -14,7 +14,7 @@ import {
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { useCallback, useEffect, useId, useMemo, useState } from "react";
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 import * as v from "valibot";
 import { network } from "virtual:msw";
@@ -22,7 +22,7 @@ import { network } from "virtual:msw";
 import NotFoundIllustration from "#/shared/assets/404.svg?react";
 import { Avatar } from "#/shared/components/avatar";
 import { Button, InternalLinkButton } from "#/shared/components/buttons/button";
-import type { FabProps } from "#/shared/components/buttons/fab";
+import { InternalLinkFab } from "#/shared/components/buttons/fab";
 import { IconButton, InternalLinkIconButton } from "#/shared/components/buttons/icon-button";
 import { ConfirmProvider } from "#/shared/components/confirm";
 import { EmptyState } from "#/shared/components/empty-state";
@@ -97,11 +97,14 @@ await loadBrowserPolyfills();
 
 const rootFallbackBem = BEMHelper("root-fallback");
 const accountMenuBem = BEMHelper("account-menu");
-const addKeysetFab: FabProps = {
-  "aria-label": copy.navigation.addKeyset,
-  tooltip: copy.navigation.addKeyset,
-  icon: <MdSymbol>add</MdSymbol>,
-};
+const addKeysetFab = (
+  <InternalLinkFab
+    to="/create"
+    aria-label={copy.navigation.addKeyset}
+    tooltip={copy.navigation.addKeyset}
+    icon={<MdSymbol>add</MdSymbol>}
+  />
+);
 
 interface MyRouterContext {
   queryClient: QueryClient;
@@ -121,7 +124,7 @@ interface RouteAppBarData {
 declare module "@tanstack/react-router" {
   interface StaticDataRouteOption {
     appBar?: RouteAppBarData;
-    fabProps?: FabProps | null;
+    fab?: ReactElement | null;
     hideMobileNavigationWhenSignedIn?: boolean;
   }
 }
@@ -466,48 +469,46 @@ export function RootLayout({ children }: { children: ReactNode }) {
   const [sessionAccount, setSessionAccount] = useState<AccountIdentity | null | undefined>(
     undefined,
   );
-  const { appBar, fabProps, palette, initialAccount, hideMobileNavigationWhenSignedIn } =
-    useMatches({
-      select: (matches) => {
-        const accountFromServer = matches[0]?.context.account ?? null;
-        if (
-          matches.some((match) => {
-            // Fuzzy not-found matches can retain successful status while rendering the root fallback.
-            // oxlint-disable-next-line eslint/no-underscore-dangle
-            return match.status === "error" || match.status === "notFound" || match._notFound;
-          })
-        ) {
-          return {
-            appBar: undefined,
-            fabProps: null,
-            palette: undefined,
-            initialAccount: accountFromServer,
-            hideMobileNavigationWhenSignedIn: false,
-          };
-        }
-        const mergedAppBar = matches.reduce<RouteAppBarData | undefined>((previous, match) => {
-          const next = match.staticData.appBar;
-          if (!next) return previous;
-          return { ...previous, ...next };
-        }, undefined);
-        const routePalette = matches.reduce<string | undefined>((previous, match) => {
-          const data = match.loaderData;
-          if (!data || typeof data !== "object" || !("seed_color" in data)) return previous;
-          return typeof data.seed_color === "string" ? data.seed_color.slice(1) : undefined;
-        }, undefined);
+  const { appBar, fab, palette, initialAccount, hideMobileNavigationWhenSignedIn } = useMatches({
+    select: (matches) => {
+      const accountFromServer = matches[0]?.context.account ?? null;
+      if (
+        matches.some((match) => {
+          // Fuzzy not-found matches can retain successful status while rendering the root fallback.
+          // oxlint-disable-next-line eslint/no-underscore-dangle
+          return match.status === "error" || match.status === "notFound" || match._notFound;
+        })
+      ) {
         return {
-          appBar: mergedAppBar,
-          fabProps: matches.findLast((match) => match.staticData.fabProps !== undefined)?.staticData
-            .fabProps,
-          palette: routePalette,
+          appBar: undefined,
+          fab: null,
+          palette: undefined,
           initialAccount: accountFromServer,
-          hideMobileNavigationWhenSignedIn: matches.some(
-            (match) =>
-              match.status === "success" && match.staticData.hideMobileNavigationWhenSignedIn,
-          ),
+          hideMobileNavigationWhenSignedIn: false,
         };
-      },
-    });
+      }
+      const mergedAppBar = matches.reduce<RouteAppBarData | undefined>((previous, match) => {
+        const next = match.staticData.appBar;
+        if (!next) return previous;
+        return { ...previous, ...next };
+      }, undefined);
+      const routePalette = matches.reduce<string | undefined>((previous, match) => {
+        const data = match.loaderData;
+        if (!data || typeof data !== "object" || !("seed_color" in data)) return previous;
+        return typeof data.seed_color === "string" ? data.seed_color.slice(1) : undefined;
+      }, undefined);
+      return {
+        appBar: mergedAppBar,
+        fab: matches.findLast((match) => match.staticData.fab !== undefined)?.staticData.fab,
+        palette: routePalette,
+        initialAccount: accountFromServer,
+        hideMobileNavigationWhenSignedIn: matches.some(
+          (match) =>
+            match.status === "success" && match.staticData.hideMobileNavigationWhenSignedIn,
+        ),
+      };
+    },
+  });
   const account =
     sessionAccount === undefined
       ? initialAccount
@@ -579,7 +580,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
       footer={<Footer data-palette={palette} />}
       navigation={
         <NavigationRail
-          fabProps={fabProps === undefined && canEditKeysets(account) ? addKeysetFab : fabProps}
+          fab={fab === undefined && canEditKeysets(account) ? addKeysetFab : fab}
           hideOnMobile={Boolean(account && hideMobileNavigationWhenSignedIn)}
         >
           <InternalLinkNavigationItem

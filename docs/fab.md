@@ -22,6 +22,21 @@ extended text-label variant. Use the [navigation rail FAB slot](navigation.md)
 for responsive placement in the application shell; otherwise the caller must
 keep it clear of navigation, content, and safe areas.
 
+## Links
+
+Use `InternalLinkFab` for typed application destinations and `ExternalLinkFab`
+for ordinary anchor links. Both reuse the shared link icon button, preserving
+anchor refs, modifier clicks, opening in a new tab, loading and disabled
+behaviour. Their appearance props match `Fab`.
+
+```tsx
+import { InternalLinkFab } from "#/shared/components/buttons/fab";
+
+<InternalLinkFab to="/create" aria-label="Add keyset" icon={<MdSymbol>add</MdSymbol>} />;
+```
+
+Use links rather than a button calling `navigate` when the action is navigation.
+
 See **Components / FAB** in Storybook. References: [Material Design FAB](https://m3.material.io/components/floating-action-button/overview)
 and [Kyra Labs FAB](https://m3e.kyralabs.dev/components/fab/).
 

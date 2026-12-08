@@ -570,6 +570,13 @@
       z-index: 1;
       inset-block-end: calc(var(--navigation-rail-block-size, 64px) + 16px);
       inset-inline-end: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
+
+      .navigation-rail[data-hidden-mobile] & {
+        opacity: 0;
+        scale: 0;
+        rotate: -90deg;
+      }
+
       &[data-present] {
         margin: 0;
       }

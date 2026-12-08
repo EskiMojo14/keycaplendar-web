@@ -46,6 +46,7 @@ function InteractiveSavedSets({ canEdit }: InteractiveSavedSetsProps) {
   const [selected, setSelected] = useState<Array<UserKeysetCategory>>(["bought"]);
   return (
     <SavedSetButtons
+      keysetId={katLich.id}
       selected={selected}
       seedColor={katLich.seed_color}
       canEdit={canEdit}
@@ -93,8 +94,9 @@ export const SavedSetsOnPhone = meta.story({
 export const EditorActions = meta.story({
   args: { actions: <InteractiveSavedSets canEdit /> },
   play: async ({ canvas, userEvent }) => {
-    const edit = canvas.getByRole("button", { name: "Edit keyset" });
+    const edit = canvas.getByRole("link", { name: "Edit keyset" });
     await expect(edit).toBeVisible();
+    await expect(edit).toHaveAttribute("href", `/edit/${katLich.id}`);
     await userEvent.click(canvas.getByRole("button", { name: "Favourite" }));
     await userEvent.keyboard("{End}");
     await expect(edit).toHaveFocus();
@@ -108,13 +110,13 @@ export const EditorActionsOnPhone = EditorActions.extend({
 export const EditorActionsLoading = meta.story({
   args: {
     actions: (
-      <SavedSetsStatus seedColor={katLich.seed_color} canEdit>
+      <SavedSetsStatus keysetId={katLich.id} seedColor={katLich.seed_color} canEdit>
         <LoadingIndicator label={copy.savedSets.loading} />
       </SavedSetsStatus>
     ),
   },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("button", { name: "Edit keyset" })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Edit keyset" })).toBeVisible();
     await expect(canvas.getByRole("progressbar")).toHaveAccessibleName(copy.savedSets.loading);
   },
 });
@@ -122,7 +124,9 @@ export const EditorActionsLoading = meta.story({
 export const SavedSetsWithoutSeedColour = meta.story({
   args: {
     keyset: { ...katLich, thumbnail: katLichThumbnail, seed_color: null },
-    actions: <SavedSetButtons selected={[]} seedColor={null} onToggle={fn()} />,
+    actions: (
+      <SavedSetButtons keysetId={katLich.id} selected={[]} seedColor={null} onToggle={fn()} />
+    ),
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("button", { name: "Seed colour" })).toHaveAttribute(
@@ -135,7 +139,7 @@ export const SavedSetsWithoutSeedColour = meta.story({
 export const SavedSetsLoadingOnPhone = meta.story({
   args: {
     actions: (
-      <SavedSetsStatus seedColor={katLich.seed_color}>
+      <SavedSetsStatus keysetId={katLich.id} seedColor={katLich.seed_color}>
         <LoadingIndicator label={copy.savedSets.loading} />
       </SavedSetsStatus>
     ),
@@ -148,7 +152,7 @@ const retrySavedSets = fn();
 export const SavedSetsErrorOnPhone = meta.story({
   args: {
     actions: (
-      <SavedSetsStatus seedColor={katLich.seed_color}>
+      <SavedSetsStatus keysetId={katLich.id} seedColor={katLich.seed_color}>
         <div role="alert">
           {copy.savedSets.loadError}{" "}
           <Button color="text" onClick={retrySavedSets}>

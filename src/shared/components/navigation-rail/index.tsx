@@ -17,7 +17,6 @@ import {
 } from "react";
 import BEMHelper from "react-bem-helper";
 
-import { Fab, type FabProps } from "#/shared/components/buttons/fab";
 import { useRipple } from "#/shared/components/ripple";
 import { WillEmphasize } from "#/shared/components/will-emphasize";
 import { useHapticFeedback, type TriggerHaptic } from "#/shared/lib/feedback/haptics";
@@ -45,14 +44,14 @@ function serverIsMobile() {
 }
 
 export interface NavigationRailProps extends ComponentPropsWithRef<"nav"> {
-  fabProps?: FabProps | null;
+  fab?: ReactElement | null;
   hideOnMobile?: boolean;
 }
 
 interface NavigationFabState {
-  source: FabProps | null | undefined;
-  rendered: FabProps | null | undefined;
-  outgoing: FabProps | null;
+  source: ReactElement | null | undefined;
+  rendered: ReactElement | null | undefined;
+  outgoing: ReactElement | null;
   version: number;
 }
 
@@ -65,7 +64,7 @@ function updateFabSize(incoming: HTMLDivElement) {
 export function NavigationRail({
   children,
   className,
-  fabProps,
+  fab,
   hideOnMobile = false,
   inert,
   ref,
@@ -93,12 +92,12 @@ export function NavigationRail({
     };
   }, []);
   const [fabState, setFabState] = useState<NavigationFabState>({
-    source: fabProps,
-    rendered: fabProps,
+    source: fab,
+    rendered: fab,
     outgoing: null,
     version: 0,
   });
-  const hasFab = fabProps != null;
+  const hasFab = fab != null;
 
   useLayoutEffect(() => {
     if (hasFab && incomingRef.current) updateFabSize(incomingRef.current);
@@ -132,11 +131,11 @@ export function NavigationRail({
   }, []);
 
   // Keep the outgoing node until its visual exit finishes.
-  if (fabState.source !== fabProps) {
+  if (fabState.source !== fab) {
     const swapping = hasFab && fabState.source != null;
     setFabState({
-      source: fabProps,
-      rendered: hasFab ? fabProps : fabState.rendered,
+      source: fab,
+      rendered: hasFab ? fab : fabState.rendered,
       outgoing: swapping ? (fabState.rendered ?? null) : null,
       version: swapping ? fabState.version + 1 : fabState.version,
     });
@@ -188,7 +187,7 @@ export function NavigationRail({
                 inert
                 aria-hidden
               >
-                <Fab {...fabState.outgoing} />
+                {fabState.outgoing}
               </div>
             )}
             <div
@@ -197,7 +196,7 @@ export function NavigationRail({
               {...navigationBem({ element: "fab-item" })}
               data-incoming={fabState.outgoing != null || undefined}
             >
-              {fabState.rendered != null && <Fab {...fabState.rendered} />}
+              {fabState.rendered}
             </div>
           </div>
         </div>

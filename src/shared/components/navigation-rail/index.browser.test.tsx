@@ -5,12 +5,18 @@ import {
   createRouter,
   RouterProvider,
 } from "@tanstack/react-router";
-import { createRef, useLayoutEffect, useState, type MouseEventHandler } from "react";
+import {
+  createRef,
+  useLayoutEffect,
+  useState,
+  type MouseEventHandler,
+  type ReactElement,
+} from "react";
 import { beforeEach, expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 import { WebHaptics } from "web-haptics";
 
-import type { FabProps } from "#/shared/components/buttons/fab";
+import { Fab } from "#/shared/components/buttons/fab";
 import { Footer } from "#/shared/components/footer";
 import { MdSymbol } from "#/shared/components/symbol";
 
@@ -27,8 +33,9 @@ beforeEach(async () => {
 
 test("hiding mobile navigation removes its links from keyboard access and restores them", async () => {
   await page.viewport(390, 800);
+  const fab = <Fab aria-label="Create plan" icon={<MdSymbol>add</MdSymbol>} />;
   const { rerender } = await page.render(
-    <NavigationRail aria-label="Primary">
+    <NavigationRail aria-label="Primary" fab={fab}>
       <ExternalLinkNavigationItem href="#calendar" icon={<MdSymbol>calendar_month</MdSymbol>}>
         Calendar
       </ExternalLinkNavigationItem>
@@ -36,25 +43,29 @@ test("hiding mobile navigation removes its links from keyboard access and restor
   );
   await expect.element(page.getByRole("link", { name: "Calendar" })).toBeVisible();
   await rerender(
-    <NavigationRail aria-label="Primary" hideOnMobile>
+    <NavigationRail aria-label="Primary" hideOnMobile fab={fab}>
       <ExternalLinkNavigationItem href="#calendar" icon={<MdSymbol>calendar_month</MdSymbol>}>
         Calendar
       </ExternalLinkNavigationItem>
     </NavigationRail>,
   );
   await expect.element(page.getByRole("link", { name: "Calendar" })).not.toBeInTheDocument();
+  await expect.element(page.getByRole("button", { name: "Create plan" })).not.toBeInTheDocument();
   await page.viewport(905, 800);
   await expect.element(page.getByRole("link", { name: "Calendar" })).toBeVisible();
+  await expect.element(page.getByRole("button", { name: "Create plan" })).toBeVisible();
   await page.viewport(390, 800);
   await expect.element(page.getByRole("link", { name: "Calendar" })).not.toBeInTheDocument();
   await rerender(
-    <NavigationRail aria-label="Primary">
+    <NavigationRail aria-label="Primary" fab={fab}>
       <ExternalLinkNavigationItem href="#calendar" icon={<MdSymbol>calendar_month</MdSymbol>}>
         Calendar
       </ExternalLinkNavigationItem>
     </NavigationRail>,
   );
   await expect.element(page.getByRole("link", { name: "Calendar" })).toBeVisible();
+  await userEvent.tab();
+  await expect.element(page.getByRole("button", { name: "Create plan" })).toHaveFocus();
   await userEvent.tab();
   await expect.element(page.getByRole("link", { name: "Calendar" })).toHaveFocus();
 });
@@ -64,7 +75,7 @@ function RemovableFabDemo() {
   return (
     <>
       <NavigationRail
-        fabProps={visible ? { "aria-label": "Create plan", icon: <MdSymbol>add</MdSymbol> } : null}
+        fab={visible ? <Fab aria-label="Create plan" icon={<MdSymbol>add</MdSymbol>} /> : null}
       />
       <button type="button" onClick={() => setVisible(!visible)}>
         Toggle action
@@ -102,9 +113,7 @@ test("a FAB returns safely when its collapse is interrupted", async () => {
       <>
         <NavigationRail
           ref={navigationRef}
-          fabProps={
-            visible ? { "aria-label": "Create plan", icon: <MdSymbol>add</MdSymbol> } : null
-          }
+          fab={visible ? <Fab aria-label="Create plan" icon={<MdSymbol>add</MdSymbol>} /> : null}
         />
         <button type="button" onClick={() => setVisible(!visible)}>
           Toggle action
@@ -126,10 +135,15 @@ test("a FAB returns safely when its collapse is interrupted", async () => {
 
 test("changing FABs keeps only the latest action accessible through rapid changes", async () => {
   const activate = vi.fn<() => void>();
-  const actions: Array<FabProps> = [
-    { "aria-label": "Create plan", icon: <MdSymbol>add</MdSymbol> },
-    { "aria-label": "Edit plan", icon: <MdSymbol>edit</MdSymbol> },
-    { "aria-label": "Delete plan", icon: <MdSymbol>delete</MdSymbol>, onClick: activate },
+  const actions: Array<ReactElement> = [
+    <Fab key="create" aria-label="Create plan" icon={<MdSymbol>add</MdSymbol>} />,
+    <Fab key="edit" aria-label="Edit plan" icon={<MdSymbol>edit</MdSymbol>} />,
+    <Fab
+      key="delete"
+      aria-label="Delete plan"
+      icon={<MdSymbol>delete</MdSymbol>}
+      onClick={activate}
+    />,
   ];
   function Demo() {
     const [index, setIndex] = useState(0);
@@ -138,7 +152,7 @@ test("changing FABs keeps only the latest action accessible through rapid change
         <button type="button" onClick={() => setIndex((current) => (current + 1) % actions.length)}>
           Change action
         </button>
-        <NavigationRail fabProps={actions[index]} />
+        <NavigationRail fab={actions[index]} />
       </>
     );
   }
@@ -157,23 +171,20 @@ test("changing FABs keeps only the latest action accessible through rapid change
   await expect.element(latest).toBeVisible();
 });
 
-test("the same FAB props retain the action across rerenders", async () => {
+test("the same FAB element retains the action and focus across rerenders", async () => {
   const activate = vi.fn<() => void>();
-  const first: FabProps = { "aria-label": "Create plan", icon: <MdSymbol>add</MdSymbol> };
-  const second: FabProps = {
-    "aria-label": "Edit plan",
-    icon: <MdSymbol>edit</MdSymbol>,
-    onClick: activate,
-  };
-  const { rerender } = await page.render(<NavigationRail fabProps={first} />);
+  const first = <Fab aria-label="Create plan" icon={<MdSymbol>add</MdSymbol>} />;
+  const second = <Fab aria-label="Edit plan" icon={<MdSymbol>edit</MdSymbol>} onClick={activate} />;
+  const { rerender } = await page.render(<NavigationRail fab={first} />);
 
-  await rerender(<NavigationRail fabProps={second} />);
+  await rerender(<NavigationRail fab={second} />);
   const edit = page.getByRole("button", { name: "Edit plan" });
   await expect.element(edit).toBeVisible();
-  await rerender(<NavigationRail fabProps={second} />);
   await edit.click();
   expect(activate).toHaveBeenCalledOnce();
-  await rerender(<NavigationRail fabProps={first} />);
+  await rerender(<NavigationRail fab={second} />);
+  await expect.element(edit).toHaveFocus();
+  await rerender(<NavigationRail fab={first} />);
   await expect.element(page.getByRole("button", { name: "Create plan" })).toBeVisible();
 });
 
@@ -255,12 +266,14 @@ test("the same FAB stays usable in the rail and above bottom navigation", async 
       navigation={
         <NavigationRail
           aria-label="Primary"
-          fabProps={{
-            "aria-label": "Create plan",
-            icon: <MdSymbol>add</MdSymbol>,
-            size: "large",
-            onClick: activate,
-          }}
+          fab={
+            <Fab
+              aria-label="Create plan"
+              icon={<MdSymbol>add</MdSymbol>}
+              size="large"
+              onClick={activate}
+            />
+          }
         >
           <ExternalLinkNavigationItem href="#calendar" icon={<MdSymbol>calendar_month</MdSymbol>}>
             Calendar
@@ -311,13 +324,13 @@ test("the same FAB stays usable in the rail and above bottom navigation", async 
 
 test("a mobile FAB leaves the footer beside bottom navigation instead of lifting it", async () => {
   await page.viewport(375, 667);
-  const fabProps: FabProps = { "aria-label": "Create plan", icon: <MdSymbol>add</MdSymbol> };
+  const fab = <Fab aria-label="Create plan" icon={<MdSymbol>add</MdSymbol>} />;
   function Demo() {
     const [visible, setVisible] = useState(true);
     return (
       <NavigationRailLayout
         navigation={
-          <NavigationRail aria-label="Primary" fabProps={visible ? fabProps : null}>
+          <NavigationRail aria-label="Primary" fab={visible ? fab : null}>
             <ExternalLinkNavigationItem href="#calendar" icon={<MdSymbol>calendar_month</MdSymbol>}>
               Calendar
             </ExternalLinkNavigationItem>

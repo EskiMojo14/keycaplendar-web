@@ -18,6 +18,7 @@ function SavedSetsExample() {
       keyset={{ ...katLich, thumbnail: "", seed_color: null }}
       actions={
         <SavedSetButtons
+          keysetId={katLich.id}
           selected={selected}
           seedColor={katLich.seed_color}
           onToggle={({ category, selected: wasSelected }) =>
@@ -80,7 +81,7 @@ test("the seed-colour action updates the preference shown in the dialog", async 
 test("a keyset without a seed colour cannot change the preference", async () => {
   await page.renderWithProviders(
     <>
-      <SavedSetButtons selected={[]} seedColor={null} onToggle={() => {}} />
+      <SavedSetButtons keysetId={katLich.id} selected={[]} seedColor={null} onToggle={() => {}} />
       <PreferencesAction />
     </>,
   );
