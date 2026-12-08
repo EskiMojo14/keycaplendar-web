@@ -91,6 +91,8 @@ scrolling region as the content and footer. Routes supply `staticData.appBar`
 with optional `title`, `navigation`, `search`, `actions`, and `tabs` React nodes
 and an optional `subtitle`. Pass JSX directly or use components that can use hooks and
 render multiple controls; provide accessible names for icon-only buttons.
+An optional `component` can render the supplied `TopAppBarProps` through
+`TopAppBar` to apply route-specific attributes; it must forward the supplied ref.
 The shell places Preferences and then Account after the route's actions, with
 Account at the trailing edge.
 Application app-bar icon actions use labelled tooltips placed below the bar.
@@ -123,7 +125,8 @@ stable `panelId` so navigation retains its directional transitions. Explore,
 My Sets, and Statistics provide their existing navigation this way.
 Explore uses the title slot for the Keycaplendar logo and wordmark.
 Keyset details show the keyset name and a back control that returns through
-app history, or goes to Explore when opened directly.
+app history, or goes to Explore when opened directly. Their app bar uses the
+keyset palette; the preferences dialog keeps the user's palette.
 Existing routes that passed a component type as `tabs` should pass an element
 instead: change `tabs: ExampleTabs` to `tabs: <ExampleTabs />`.
 
