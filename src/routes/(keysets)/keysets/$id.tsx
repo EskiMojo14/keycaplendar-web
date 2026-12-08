@@ -14,7 +14,6 @@ import detailStyles from "./-detail.css?url";
 export const Route = createFileRoute("/(keysets)/keysets/$id")({
   staticData: {
     appBar: {
-      title: <DetailTitle />,
       navigation: <DetailBack />,
     },
   },
@@ -47,12 +46,6 @@ function useKeyset() {
   const { supabase } = Route.useRouteContext();
   const { data: keyset } = useSuspenseQuery(keysetDetailOptions(supabase, id));
   return keyset;
-}
-
-// oxlint-disable-next-line react/only-export-components
-function DetailTitle() {
-  const keyset = useKeyset();
-  return `${keyset.profile} ${keyset.colorway}`;
 }
 
 // oxlint-disable-next-line react/only-export-components

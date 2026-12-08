@@ -67,9 +67,9 @@ export function KeysetDetail({ keyset }: KeysetDetailProps) {
               {designers}
             </p>
           )}
-          <h2 {...bem("name")} style={{ "--keyset-detail-transition": `${transitionName}-name` }}>
+          <h1 {...bem("name")} style={{ "--keyset-detail-transition": `${transitionName}-name` }}>
             {name}
-          </h2>
+          </h1>
           {period && (
             <p
               {...bem("period")}
