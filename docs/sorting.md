@@ -101,8 +101,21 @@ Search and My Sets' existing `grouped=false` links are read as `groupBy=none`, w
 retains the default. An explicit `groupBy` takes precedence.
 
 Explore stores `sortBy`, `sortDir` and `groupBy` directly in the URL and
-preserves them across its view tabs. Its defaults are Name, A–Z and Profile;
-default sort values are omitted from generated URLs. Changing the sort field
+preserves explicit values across its view tabs. Missing sort values use the
+current tab's defaults:
+
+| Tabs                     | Sort             | Direction    | Grouping        |
+| ------------------------ | ---------------- | ------------ | --------------- |
+| Calendar, Live, Timeline | Group-buy launch | Oldest first | Group-buy month |
+| Previous                 | Group-buy launch | Newest first | Group-buy month |
+| IC                       | IC date          | Newest first | IC month        |
+| Archive                  | Name             | A–Z          | Profile         |
+
+Values matching the current tab's sort defaults are omitted when changing
+the sort. Tabs without explicit overrides adopt their own defaults. Selecting
+the tab's default sort field also uses its default direction. Other fields use
+their normal direction default when `sortDir` is absent, so a Name or Designer
+override remains A–Z across tabs. Changing the sort field
 resets grouping to the field's default; changing direction preserves an explicit
 grouping choice. Changes replace the current history entry without scrolling
 or closing the drawer. The Explore view panels remain placeholders; these

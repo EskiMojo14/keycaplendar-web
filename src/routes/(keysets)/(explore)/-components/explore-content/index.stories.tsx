@@ -3,6 +3,7 @@ import type { ComponentProps } from "react";
 import { Provider } from "react-redux";
 import { expect, fn, waitFor } from "storybook/test";
 
+import { exploreSortDefaults } from "#/routes/(keysets)/(explore)/-constants";
 import { defaultKeysetGrouping } from "#/routes/(keysets)/-components/keyset-group";
 import { TopAppBar } from "#/shared/components/top-app-bar";
 import { makeStore } from "#/shared/store";
@@ -45,9 +46,8 @@ const meta = preview.meta({
   component: ExploreContent,
   args: {
     tab: "calendar",
-    sortBy: "name",
-    sortDir: "asc",
-    groupBy: "profile",
+    ...exploreSortDefaults.calendar,
+    groupBy: "gb_launch",
     onSortChange: fn(),
     onGroupByChange: fn(),
   },
@@ -80,8 +80,12 @@ export const Filters = meta.story({
     await expect(canvas.getByRole("heading", { name: /^Sort$/ })).toBeVisible();
     const sort = canvas.getByRole("combobox", { name: "Sort by" });
     const grouping = canvas.getByRole("combobox", { name: "Group by" });
-    await expect(sort).toHaveValue("Name");
-    await expect(grouping).toHaveValue("Profile");
+    await expect(sort).toHaveValue("Group-buy launch");
+    await expect(grouping).toHaveValue("Group-buy month");
+    await expect(canvas.getByRole("button", { name: "Oldest" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
     await userEvent.click(sort);
     await userEvent.click(canvas.getByRole("option", { name: /^Designer$/ }));
     await expect(sort).toHaveValue("Designer");
@@ -125,4 +129,16 @@ export const DateSort = meta.story({
       sortDir: "asc",
     });
   },
+});
+
+export const InterestChecks = meta.story({
+  args: { tab: "ic", ...exploreSortDefaults.ic, groupBy: "ic_date" },
+});
+
+export const Previous = meta.story({
+  args: { tab: "previous", ...exploreSortDefaults.previous, groupBy: "gb_launch" },
+});
+
+export const Archive = meta.story({
+  args: { tab: "archive", ...exploreSortDefaults.archive, groupBy: "profile" },
 });

@@ -66,8 +66,8 @@ test("filters remain available alongside the explore views", async ({
   await filters.click();
   const sheet = page.getByRole("dialog", { name: "Sort and filter" });
   await expect(sheet.getByRole("heading", { name: "Sort", exact: true })).toBeVisible();
-  await expect(sheet.getByRole("combobox", { name: "Sort by" })).toHaveValue("Name");
-  await expect(sheet.getByRole("combobox", { name: "Group by" })).toHaveValue("Profile");
+  await expect(sheet.getByRole("combobox", { name: "Sort by" })).toHaveValue("Group-buy launch");
+  await expect(sheet.getByRole("combobox", { name: "Group by" })).toHaveValue("Group-buy month");
   await expect(sheet.getByRole("heading", { name: "Filters" })).toBeVisible();
   await expect(sheet.getByText("Filters are coming soon.")).toBeVisible();
   await explorePage.getTab("live").select();
@@ -80,6 +80,42 @@ test("filters remain available alongside the explore views", async ({
   await expect(sheet).toBeHidden();
 });
 
+test("Explore uses each tab's defaults when the URL has no sort overrides", async ({
+  explorePage,
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await explorePage.goto();
+  await page.getByRole("button", { name: "Sort and filter" }).click();
+  const sheet = page.getByRole("dialog", { name: "Sort and filter" });
+  const cases = [
+    { tab: "calendar", sort: "Group-buy launch", group: "Group-buy month", order: "Oldest" },
+    { tab: "live", sort: "Group-buy launch", group: "Group-buy month", order: "Oldest" },
+    { tab: "timeline", sort: "Group-buy launch", group: "Group-buy month", order: "Oldest" },
+    { tab: "previous", sort: "Group-buy launch", group: "Group-buy month", order: "Newest" },
+    { tab: "ic", sort: "IC date", group: "IC month", order: "Newest" },
+    { tab: "archive", sort: "Name", group: "Profile", order: "A-Z" },
+  ] as const;
+  for (const { tab, sort, group, order } of cases) {
+    await test.step(tab, async () => {
+      await explorePage.getTab(tab).select();
+      await expect(sheet.getByRole("combobox", { name: "Sort by" })).toHaveValue(sort);
+      await expect(sheet.getByRole("combobox", { name: "Group by" })).toHaveValue(group);
+      await expect(sheet.getByRole("button", { name: order })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+      await expect(page).toHaveURL((url) => url.search === "");
+    });
+  }
+  await page.goBack();
+  await expect(sheet.getByRole("combobox", { name: "Sort by" })).toHaveValue("IC date");
+  await page.reload();
+  await page.getByRole("button", { name: "Sort and filter" }).click();
+  await expect(sheet.getByRole("combobox", { name: "Sort by" })).toHaveValue("IC date");
+  await expect(sheet.getByRole("combobox", { name: "Group by" })).toHaveValue("IC month");
+});
+
 test("Explore sorting and grouping persist in the URL across tabs and reloads", async ({
   explorePage,
   page,
@@ -90,6 +126,11 @@ test("Explore sorting and grouping persist in the URL across tabs and reloads", 
   const sheet = page.getByRole("dialog", { name: "Sort and filter" });
   const sort = sheet.getByRole("combobox", { name: "Sort by" });
   const grouping = sheet.getByRole("combobox", { name: "Group by" });
+  await grouping.click();
+  await page.getByRole("option", { name: "None", exact: true }).click();
+  await sheet.getByRole("button", { name: "Newest" }).click();
+  await expect(page).toHaveURL("/?view=filtered&groupBy=none&sortDir=desc");
+  await expect(grouping).toHaveValue("None");
   await sort.click();
   await page.getByRole("option", { name: "Designer", exact: true }).click();
   await expect(page).toHaveURL("/?view=filtered&sortBy=designer");
@@ -113,12 +154,19 @@ test("Explore sorting and grouping persist in the URL across tabs and reloads", 
   await expect(sort).toHaveValue("Designer");
   await sort.click();
   await page.getByRole("option", { name: "Group-buy launch", exact: true }).click();
-  await expect(page).toHaveURL("/?view=filtered&sortBy=gb_launch&sortDir=desc");
+  await expect(page).toHaveURL("/?view=filtered");
   await expect(grouping).toHaveValue("Group-buy month");
+  await expect(sheet.getByRole("button", { name: "Oldest" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await sort.click();
   await page.getByRole("option", { name: "Name", exact: true }).click();
-  await expect(page).toHaveURL("/?view=filtered");
+  await expect(page).toHaveURL("/?view=filtered&sortBy=name");
   await expect(grouping).toHaveValue("Profile");
+  await explorePage.getTab("previous").select();
+  await expect(sort).toHaveValue("Name");
+  await expect(sheet.getByRole("button", { name: "A-Z" })).toHaveAttribute("aria-pressed", "true");
 });
 
 test("Explore validates deep-linked sort and grouping selections", async ({ page }) => {
@@ -133,9 +181,12 @@ test("Explore validates deep-linked sort and grouping selections", async ({ page
   );
   await page.goto("/live?sortBy=unknown&groupBy=unknown");
   await page.getByRole("button", { name: "Sort and filter" }).click();
-  await expect(sheet.getByRole("combobox", { name: "Sort by" })).toHaveValue("Name");
-  await expect(sheet.getByRole("combobox", { name: "Group by" })).toHaveValue("Profile");
-  await expect(sheet.getByRole("button", { name: "A-Z" })).toHaveAttribute("aria-pressed", "true");
+  await expect(sheet.getByRole("combobox", { name: "Sort by" })).toHaveValue("Group-buy launch");
+  await expect(sheet.getByRole("combobox", { name: "Group by" })).toHaveValue("Group-buy month");
+  await expect(sheet.getByRole("button", { name: "Oldest" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
 });
 
 test("the filters sheet closes with Escape on smaller screens", async ({
