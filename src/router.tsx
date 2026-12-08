@@ -74,13 +74,17 @@ export function getRouter({
     router.subscribe("onResolved", ({ fromLocation, pathChanged }) => {
       if (!fromLocation || !pathChanged) return;
 
+      const preferredTargets = [...document.querySelectorAll<HTMLElement>("[data-route-focus]")];
       const headings = [...document.querySelectorAll<HTMLElement>("h1")];
       const target =
+        preferredTargets.find(
+          (element) => element.checkVisibility() && !element.matches(":disabled"),
+        ) ??
         headings.find((heading) => heading.checkVisibility()) ??
         document.querySelector<HTMLElement>("main");
       if (!target) return;
 
-      if (!target.hasAttribute("tabindex")) target.tabIndex = -1;
+      if (target.tabIndex < 0 && !target.hasAttribute("tabindex")) target.tabIndex = -1;
       target.focus({ preventScroll: true });
     });
   }

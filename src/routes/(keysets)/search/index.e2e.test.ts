@@ -13,6 +13,35 @@ const test = createTest({ searchPage: SearchPage, navigationBar: NavigationBar, 
 const catalogueTest = test.extend(supabaseFixtures);
 const authenticatedTest = test.extend(authenticationFixtures).extend(supabaseFixtures);
 
+catalogueTest(
+  "entering search focuses its input without stealing focus on sort changes",
+  async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: "Search", exact: true }).click();
+    const search = page.getByRole("searchbox", { name: "Search keysets" });
+    await expect(search).toBeFocused();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Shift+Tab");
+    await expect(search).toBeFocused();
+    await search.fill("Mizu");
+    await expect(page.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
+    const sort = page.getByRole("button", { name: "Sort", exact: true });
+    await sort.click();
+    const sortBy = page.getByRole("combobox", { name: "Sort by" });
+    await sortBy.click();
+    await page.getByRole("option", { name: "Name", exact: true }).click();
+    await expect(page).toHaveURL(/sortBy=name/);
+    await expect(search).not.toBeFocused();
+    await page.getByRole("link", { name: "WS Mizu" }).click();
+    await expect(page.getByRole("heading", { name: "WS Mizu", level: 1 })).toBeFocused();
+    await page.goBack();
+    await expect(search).toBeFocused();
+    await page.getByRole("link", { name: "Statistics", exact: true }).click();
+    await page.getByRole("link", { name: "Search", exact: true }).click();
+    await expect(search).toBeFocused();
+  },
+);
+
 catalogueTest("signed-out search results do not offer favourites", async ({ page }) => {
   await page.goto("/search?query=Mizu");
   await expect(page.getByRole("heading", { name: "WS Mizu" })).toBeVisible();

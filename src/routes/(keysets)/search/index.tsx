@@ -236,6 +236,7 @@ function SearchAppBar() {
   return (
     <SearchSuggestions
       label={copy.searchLabel}
+      data-route-focus=""
       name="query"
       value={draft}
       suggestions={historySuggestions}
