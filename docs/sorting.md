@@ -5,7 +5,9 @@ and an order button group. It is controlled: the consumer owns the current
 selection, applies the sort, and decides whether and how to persist it.
 
 Each option has a unique, non-empty `value`, a label, an optional icon, a
-`defaultOrder`, and labels and optional icons for both `asc` and `desc`. The
+`defaultOrder`, and optionally labels and icons for both `asc` and `desc`.
+Omit `order` for a fixed ordering such as search relevance; no direction
+buttons are shown. The
 selected option's icon is also shown in the field when supplied.
 Changing the field calls `onChange` with its default order; changing the order
 keeps the field. The supplied `sortBy` must match an option. The labels for

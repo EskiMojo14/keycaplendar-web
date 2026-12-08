@@ -462,6 +462,9 @@ UUID are matched literally only. Levenshtein matching is limited to strings of
 at most 255 characters; longer searches still support literal and trigram
 matching. Ties are ordered by full name and ID. Ranking happens before a
 caller's limit. The RPC runs as the caller, respecting catalogue grants and RLS.
+The search page can instead order matches by profile and colourway, group-buy
+launch date, or IC date before applying its result limit. Missing launch dates
+sort last in either direction, and IDs break ties.
 
 ```ts
 const { data, error } = await supabase.rpc("search_keysets", { p_query: query }).limit(10);

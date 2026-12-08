@@ -261,6 +261,69 @@ catalogueTest("finds short profiles with a typing mistake", async ({ page }) => 
   await expect(page.getByRole("heading", { name: "GMK Bingsu" })).toBeVisible();
 });
 
+catalogueTest(
+  "sorts all search matches before limiting results",
+  async ({ page, supabaseAdmin, testStack }) => {
+    const suffix = randomUUID();
+    const profile = `Sort test ${suffix}`;
+    const ids = Array.from({ length: 26 }, (_, index) => `sort-${suffix}-${index}`);
+    const name = (index: number) => `${profile} Set ${String(index).padStart(2, "0")}`;
+    testStack.defer(async () => {
+      await supabaseAdmin.from("profiles").delete().eq("name", profile).throwOnError();
+    });
+    testStack.defer(async () => {
+      await supabaseAdmin.from("keysets").delete().in("id", ids).throwOnError();
+    });
+    await supabaseAdmin.from("profiles").insert({ name: profile }).throwOnError();
+    await supabaseAdmin
+      .from("keysets")
+      .insert(
+        ids.map((id, index) => ({
+          id,
+          profile,
+          colorway: `Set ${String(index).padStart(2, "0")}`,
+          ic_date: `2026-01-${String(index + 1).padStart(2, "0")}`,
+          gb_launch: index < 23 ? `2026-02-${String(index + 1).padStart(2, "0")}` : null,
+          thumbnail: "",
+          details: "",
+        })),
+      )
+      .throwOnError();
+
+    await page.goto(`/search?query=${encodeURIComponent(profile)}`);
+    const headings = page.getByRole("heading", { level: 2 });
+    await expect(headings).toHaveCount(24);
+    const sort = page.getByRole("button", { name: "Sort", exact: true });
+    await sort.click();
+    const field = page.getByRole("combobox", { name: "Sort by" });
+    await expect(field).toHaveValue("Best match");
+    await field.click();
+    await page.getByRole("option", { name: "Name", exact: true }).click();
+    await page.getByRole("button", { name: "Z-A" }).click();
+    await expect(headings.first()).toHaveText(name(25));
+    await expect(headings.last()).toHaveText(name(2));
+    await expect(page.getByText("Top 24 matches · Sorted by Name, Z-A")).toBeVisible();
+    await page.reload();
+    await expect(headings.first()).toHaveText(name(25));
+    await page.getByRole("button", { name: "Sort", exact: true }).click();
+    await page.getByRole("combobox", { name: "Sort by" }).click();
+    await page.getByRole("option", { name: "Group-buy launch" }).click();
+    await expect(headings.first()).toHaveText(name(22));
+    await expect(headings.last()).toHaveText(name(23));
+    await page.getByRole("button", { name: "Oldest" }).click();
+    await expect(headings.first()).toHaveText(name(0));
+    await expect(headings.last()).toHaveText(name(23));
+    await page.getByRole("combobox", { name: "Sort by" }).click();
+    await page.getByRole("option", { name: "IC date" }).click();
+    await expect(headings.first()).toHaveText(name(25));
+    await expect(headings.last()).toHaveText(name(2));
+    await page.getByRole("combobox", { name: "Sort by" }).click();
+    await page.getByRole("option", { name: "Best match" }).click();
+    await expect(page.getByRole("group", { name: "Sort order" })).toHaveCount(0);
+    await expect(headings.first()).toHaveText(name(0));
+  },
+);
+
 test("the search page shows an editable search bar in place of its app bar title", async ({
   searchPage,
   navigationBar,

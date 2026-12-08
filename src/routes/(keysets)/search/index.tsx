@@ -1,20 +1,22 @@
 import { useDebouncer } from "@tanstack/react-pacer";
 import { noop } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
+import { useCallback, useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 import * as v from "valibot";
 
-import { IconButton } from "#/shared/components/buttons/icon-button";
 import { SearchSuggestions } from "#/shared/components/search/search-suggestions";
 import { MdSymbol } from "#/shared/components/symbol";
 import { pageMetadata } from "#/shared/lib/metadata";
 import { normalizeSearchText } from "#/shared/lib/search-text";
 import { showSnackbar } from "#/shared/lib/snackbar";
+import { sortParamsEntries } from "#/shared/lib/sort";
 import { useAppDispatch } from "#/shared/store/hooks";
 
 import * as copy from "./-copy";
 import { keysetSearchOptions, searchResultLimit } from "./-queries";
 import { SearchResults } from "./-results";
+import { SearchSort } from "./-sort";
+import { searchSortBySchema } from "./-sort-constants";
 
 import resultsStyles from "./-results.css?url";
 
@@ -30,6 +32,7 @@ const searchSchema = v.looseObject({
       undefined,
     ),
   ),
+  ...sortParamsEntries(v.optional(v.fallback(searchSortBySchema, "relevance"), "relevance")),
 });
 const historySchema = v.array(v.string());
 
@@ -45,12 +48,20 @@ function readHistory() {
 
 export const Route = createFileRoute("/(keysets)/search/")({
   validateSearch: searchSchema,
-  loaderDeps: ({ search }) => ({ query: search.query?.trim() ?? "" }),
-  loader: async ({ context: { queryClient, supabase }, deps: { query } }) => {
+  search: { middlewares: [stripSearchParams(v.getDefaults(searchSchema))] },
+  loaderDeps: ({ search }) => ({
+    query: search.query?.trim() ?? "",
+    sortBy: search.sortBy,
+    sortDir: search.sortDir,
+  }),
+  loader: async ({ context: { queryClient, supabase }, deps: { query, sortBy, sortDir } }) => {
     if (!query) return { palettes: [] };
     // Query state owns errors so the page keeps its search bar and inline retry.
     const keysets = await queryClient
-      .query({ ...keysetSearchOptions(supabase, query, searchResultLimit), staleTime: "static" })
+      .query({
+        ...keysetSearchOptions(supabase, query, searchResultLimit, { sortBy, sortDir }),
+        staleTime: "static",
+      })
       .catch(noop);
     const palettes = new Set(
       keysets?.flatMap(({ seed_color }) => (seed_color ? [seed_color.slice(1)] : [])),
@@ -75,16 +86,7 @@ export const Route = createFileRoute("/(keysets)/search/")({
   staticData: {
     appBar: {
       search: <SearchAppBar />,
-      actions: (
-        <IconButton
-          type="button"
-          aria-label={copy.sortLabel}
-          tooltip={copy.sortLabel}
-          tooltipOpts={{ placement: "bottom" }}
-          color="standard"
-          icon={<MdSymbol>sort</MdSymbol>}
-        />
-      ),
+      actions: <SearchSortAction />,
     },
   },
   component: SearchPage,
@@ -92,9 +94,45 @@ export const Route = createFileRoute("/(keysets)/search/")({
 
 // oxlint-disable-next-line react/only-export-components
 function SearchPage() {
-  const { query } = Route.useSearch();
+  const { query, sortBy, sortDir } = Route.useSearch();
   const { supabase, account } = Route.useRouteContext();
-  return <SearchResults query={query ?? ""} supabase={supabase} accountId={account?.id ?? null} />;
+  return (
+    <SearchResults
+      query={query ?? ""}
+      supabase={supabase}
+      accountId={account?.id ?? null}
+      sort={{ sortBy, sortDir }}
+    />
+  );
+}
+
+// oxlint-disable-next-line react/only-export-components
+function SearchSortAction() {
+  const { sortBy, sortDir } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const [, startTransition] = useTransition();
+  const [selection, setOptimisticSelection] = useOptimistic({ sortBy, sortDir });
+
+  return (
+    <SearchSort
+      {...selection}
+      onChange={(nextSelection) =>
+        startTransition(async () => {
+          setOptimisticSelection(nextSelection);
+          try {
+            await navigate({
+              search: (previous) => ({ ...previous, ...nextSelection }),
+              replace: true,
+              resetScroll: false,
+              viewTransition: false,
+            });
+          } catch (error) {
+            console.error("Could not update the sort order.", error);
+          }
+        })
+      }
+    />
+  );
 }
 
 // oxlint-disable-next-line react/only-export-components

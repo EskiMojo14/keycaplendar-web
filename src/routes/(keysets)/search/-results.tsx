@@ -19,6 +19,7 @@ import { Button } from "#/shared/components/buttons/button";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { EmptyState } from "#/shared/components/empty-state";
 import { LoadingIndicator } from "#/shared/components/loading-indicator";
+import type { SortSelection } from "#/shared/components/sort-modal";
 import { MdSymbol } from "#/shared/components/symbol";
 import type { Keyset } from "#/shared/lib/keysets";
 import { showSnackbar, snackbarDismissed } from "#/shared/lib/snackbar";
@@ -39,6 +40,7 @@ import {
   keysetSearchOptions,
   searchResultLimit,
 } from "./-queries";
+import type { SearchSortBy } from "./-sort-constants";
 
 const bem = BEMHelper("search-results");
 const errorBackdrop = materialShape("Bun");
@@ -72,9 +74,10 @@ interface SearchResultsProps {
   query: string;
   supabase: ReturnType<typeof createClient>;
   accountId: string | null;
+  sort: SortSelection<SearchSortBy>;
 }
 
-export function SearchResults({ query, supabase, accountId }: SearchResultsProps) {
+export function SearchResults({ query, supabase, accountId, sort }: SearchResultsProps) {
   const searchTerm = query.trim();
   if (!searchTerm) return <SearchEmptyState />;
 
@@ -82,12 +85,17 @@ export function SearchResults({ query, supabase, accountId }: SearchResultsProps
     <QueryErrorResetBoundary>
       {() => (
         <CatchBoundary
-          getResetKey={() => searchTerm}
+          getResetKey={() => JSON.stringify([searchTerm, sort.sortBy, sort.sortDir])}
           errorComponent={SearchResultsError}
           onCatch={(error) => console.error("Could not load search results.", error)}
         >
           <Suspense fallback={<ResultsLoading />}>
-            <SearchResultsData query={searchTerm} supabase={supabase} accountId={accountId} />
+            <SearchResultsData
+              query={searchTerm}
+              supabase={supabase}
+              accountId={accountId}
+              sort={sort}
+            />
           </Suspense>
         </CatchBoundary>
       )}
@@ -127,8 +135,8 @@ function SearchResultsError({ reset }: ErrorComponentProps) {
   );
 }
 
-function SearchResultsData({ query, supabase, accountId }: SearchResultsProps) {
-  const results = useSuspenseQuery(keysetSearchOptions(supabase, query, searchResultLimit));
+function SearchResultsData({ query, supabase, accountId, sort }: SearchResultsProps) {
+  const results = useSuspenseQuery(keysetSearchOptions(supabase, query, searchResultLimit, sort));
   useFetchErrorSnackbar(
     results.isRefetchError,
     results.errorUpdatedAt,
@@ -154,6 +162,7 @@ function SearchResultsData({ query, supabase, accountId }: SearchResultsProps) {
                 supabase={supabase}
                 accountId={accountId}
                 keysets={results.data}
+                sort={sort}
               />
             </Suspense>
           </CatchBoundary>
@@ -161,7 +170,7 @@ function SearchResultsData({ query, supabase, accountId }: SearchResultsProps) {
       </QueryErrorResetBoundary>
     );
   }
-  return <ResultsGrid keysets={results.data} />;
+  return <ResultsGrid keysets={results.data} sort={sort} />;
 }
 
 function FavouritesError({ reset }: ErrorComponentProps) {
@@ -191,9 +200,10 @@ interface FavouriteResultsProps {
   supabase: ReturnType<typeof createClient>;
   accountId: string;
   keysets: Array<Keyset>;
+  sort: SortSelection<SearchSortBy>;
 }
 
-function FavouriteResults({ supabase, accountId, keysets }: FavouriteResultsProps) {
+function FavouriteResults({ supabase, accountId, keysets, sort }: FavouriteResultsProps) {
   const keysetIds = keysets.map(({ id }) => id);
   const favourites = useSuspenseQuery(favouriteKeysetsOptions(supabase, accountId, keysetIds));
   useFetchErrorSnackbar(
@@ -203,22 +213,43 @@ function FavouriteResults({ supabase, accountId, keysets }: FavouriteResultsProp
     copy.favourites.retry,
     favourites.refetch,
   );
-  return <ResultsGrid keysets={keysets} accountId={accountId} favourites={favourites.data} />;
+  return (
+    <ResultsGrid keysets={keysets} accountId={accountId} favourites={favourites.data} sort={sort} />
+  );
 }
 
 interface ResultsGridProps {
   keysets: Array<Keyset>;
   accountId?: string;
   favourites?: Array<string>;
+  sort: SortSelection<SearchSortBy>;
 }
 
-function ResultsGrid({ keysets, accountId, favourites }: ResultsGridProps) {
+function ResultsGrid({ keysets, accountId, favourites, sort }: ResultsGridProps) {
   const headingId = useId();
   const [displayedKeysets, setDisplayedKeysets] = useState(keysets);
   const requestedKeysets = useRef(keysets);
   const gridRef = useRef<HTMLOListElement>(null);
   const transitionRef = useRef<ViewTransition | null>(null);
   const generationRef = useRef(0);
+  const summary = copy.results.summary(displayedKeysets.length);
+  const sortFields = {
+    name: copy.sort.name,
+    gb_launch: copy.sort.groupBuy,
+    ic_date: copy.sort.interestCheck,
+  };
+  const sortOrder =
+    sort.sortBy === "name"
+      ? sort.sortDir === "asc"
+        ? copy.sort.ascending
+        : copy.sort.descending
+      : sort.sortDir === "asc"
+        ? copy.sort.oldest
+        : copy.sort.newest;
+  const sortedSummary =
+    sort.sortBy === "relevance"
+      ? summary
+      : copy.results.sorted(summary, sortFields[sort.sortBy], sortOrder);
 
   useEffect(
     () => () => {
@@ -280,7 +311,7 @@ function ResultsGrid({ keysets, accountId, favourites }: ResultsGridProps) {
         <h1 id={headingId} {...bem("heading")}>
           {copy.results.title}
         </h1>
-        <output {...bem("summary")}>{copy.results.summary(displayedKeysets.length)}</output>
+        <output {...bem("summary")}>{sortedSummary}</output>
         <ol {...bem("grid")} ref={gridRef}>
           {displayedKeysets.map((keyset) => (
             <li

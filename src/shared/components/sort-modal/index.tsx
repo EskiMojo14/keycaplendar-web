@@ -21,7 +21,7 @@ export interface SortOption<Value extends string> {
   label: string;
   icon?: ReactNode;
   defaultOrder: SortDir;
-  order: Record<SortDir, SortOrderOption>;
+  order?: Record<SortDir, SortOrderOption>;
 }
 
 export interface SortSelection<Value extends string> {
@@ -81,31 +81,34 @@ export function SortModal<Value extends string>({
           onChange({ sortBy: nextSortBy, sortDir: nextOption.defaultOrder });
         }}
       />
-      <div {...sortBem({ element: "order" })}>
-        <ButtonGroup variant="connected" size="small" aria-label={orderLabel}>
-          {sortDirSchema.options.map((direction) => {
-            const option = selectedOption.order[direction];
-            return (
-              <Button
-                key={direction}
-                type="button"
-                color="tonal"
-                selected={sortDir === direction}
-                icon={option.icon}
-                onClick={(event) => {
-                  if (sortDir === direction) {
-                    event.preventDefault();
-                    return;
-                  }
-                  onChange({ sortBy, sortDir: direction });
-                }}
-              >
-                {option.label}
-              </Button>
-            );
-          })}
-        </ButtonGroup>
-      </div>
+      {selectedOption.order && (
+        <div {...sortBem({ element: "order" })}>
+          <ButtonGroup variant="connected" size="small" aria-label={orderLabel}>
+            {sortDirSchema.options.map((direction) => {
+              const option = selectedOption.order?.[direction];
+              if (!option) return null;
+              return (
+                <Button
+                  key={direction}
+                  type="button"
+                  color="tonal"
+                  selected={sortDir === direction}
+                  icon={option.icon}
+                  onClick={(event) => {
+                    if (sortDir === direction) {
+                      event.preventDefault();
+                      return;
+                    }
+                    onChange({ sortBy, sortDir: direction });
+                  }}
+                >
+                  {option.label}
+                </Button>
+              );
+            })}
+          </ButtonGroup>
+        </div>
+      )}
     </MenuSheet>
   );
 }
