@@ -51,8 +51,9 @@ modal dialog.
 ## Background refetches
 
 Keep the last loaded content, including an empty result, visible while a
-background refetch runs. Do not show a reloading indicator. If the refetch
-fails, show a persistent, dismissible error snackbar with a retry action rather
+background refetch runs. Do not show a reloading indicator, except for Search's
+compact indicator in the search input. If the refetch fails, show a persistent,
+dismissible error snackbar with a retry action rather
 than replacing the content or adding an inline error. Dismiss the notification
 when the error clears or its owner unmounts, and report a subsequent failed
 retry again. Initial loading and initial errors still use their usual loading

@@ -5,7 +5,7 @@ short, indeterminate waits. Use it for loading or refreshing content that
 typically takes 200ms–5s. It is separate from the circular and linear
 [progress indicators](progress.md), which suit longer waits or measurable
 completion. Work below 200ms generally needs no indicator.
-Do not show it for background refetches of cached content; see
+Do not show this indicator for background refetches of cached content; see
 [Background refetches](snackbars.md#background-refetches).
 
 ```tsx

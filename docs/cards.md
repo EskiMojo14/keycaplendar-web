@@ -171,14 +171,17 @@ rather than maintaining a separate relationship type. Apply filters, limits and
 abort signals to these builders; do not replace their select with one that omits
 designers.
 
-The Search page preloads the top 24 ranked matches through its route loader,
-then renders them as cards in a responsive grid. Nested row subgrids align the
-media, designer, name and period across each row of cards, reserving their
+The Search page preloads the top 24 ranked matches through its route loader on
+initial navigation, then renders them as cards in a responsive grid. Nested row
+subgrids align the media, designer, name and period across each row of cards, reserving their
 positions when optional details are absent. The loader supplies each
 distinct stored seed's palette stylesheet to the route head, alongside the
-results layout stylesheet. Blank searches skip catalogue reads. The query cache
-keeps results for each search separate; initial errors offer a retry, and
-failed background refreshes leave the last loaded cards visible with a snackbar.
+results layout stylesheet. On subsequent query or sort changes, the previous
+results stay visible until the new results are ready, with compact progress in
+the search input; new cards load their own palette stylesheets. Blank searches skip
+catalogue reads. The query cache keeps results for each search separate;
+initial errors offer a retry, and failed background refreshes leave the last
+loaded cards visible with a snackbar.
 Signed-in users can toggle favourites in a separated footer on each result.
 The results grid reserves a shared footer row when actions are present.
 

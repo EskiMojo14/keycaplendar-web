@@ -3,6 +3,7 @@ import type { ComponentPropsWithRef, ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { IconButton } from "#/shared/components/buttons/icon-button";
+import { CircularProgress } from "#/shared/components/progress/circular";
 import { MdSymbol } from "#/shared/components/symbol";
 import { useNativeFormReset } from "#/shared/hooks/use-native-form-value";
 import { mergeRefs } from "#/shared/lib/merge-refs";
@@ -13,11 +14,13 @@ const bem = BEMHelper("search-bar");
 
 export interface SearchBarProps extends Omit<ComponentPropsWithRef<"input">, "type" | "size"> {
   label: string;
+  loading?: boolean;
   trailing?: ReactNode;
 }
 
 export function SearchBar({
   label,
+  loading = false,
   trailing,
   id,
   className,
@@ -57,7 +60,15 @@ export function SearchBar({
     <div {...bem({ extra: className })}>
       <label {...bem("leading")} htmlFor={inputId}>
         <span {...bem("label")}>{label}</span>
-        <MdSymbol aria-hidden="true">search</MdSymbol>
+        {loading ? (
+          <CircularProgress
+            label={copy.searching}
+            track={false}
+            style={{ "--circular-progress-size": "24px" }}
+          />
+        ) : (
+          <MdSymbol aria-hidden="true">search</MdSymbol>
+        )}
       </label>
       <input
         {...inputProps}
