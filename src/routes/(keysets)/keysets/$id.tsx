@@ -3,9 +3,11 @@ import { createFileRoute, useCanGoBack, useRouter } from "@tanstack/react-router
 
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { MdSymbol } from "#/shared/components/symbol";
+import type { TopAppBarProps } from "#/shared/components/top-app-bar";
 import { pageMetadata } from "#/shared/lib/metadata";
 
 import { KeysetDetail } from "./-detail";
+import { KeysetDetailAppBar } from "./-detail-app-bar";
 import * as copy from "./-detail-copy";
 import { keysetDetailOptions } from "./-detail-query";
 
@@ -14,6 +16,7 @@ import detailStyles from "./-detail.css?url";
 export const Route = createFileRoute("/(keysets)/keysets/$id")({
   staticData: {
     appBar: {
+      component: DetailAppBar,
       title: <DetailTitle />,
       navigation: <DetailBack />,
     },
@@ -47,6 +50,12 @@ function useKeyset() {
   const { supabase } = Route.useRouteContext();
   const { data: keyset } = useSuspenseQuery(keysetDetailOptions(supabase, id));
   return keyset;
+}
+
+// oxlint-disable-next-line react/only-export-components
+function DetailAppBar(props: TopAppBarProps) {
+  const keyset = useKeyset();
+  return <KeysetDetailAppBar {...props} keyset={keyset} />;
 }
 
 // oxlint-disable-next-line react/only-export-components

@@ -2,6 +2,7 @@ import { useDebouncer } from "@tanstack/react-pacer";
 import { radEventListeners } from "rad-event-listeners";
 import { startTransition, useEffect, useId, useRef, useState } from "react";
 import BEMHelper from "react-bem-helper";
+import { createPortal } from "react-dom";
 
 import { Button } from "#/shared/components/buttons/button";
 import { ButtonGroup } from "#/shared/components/buttons/button-group";
@@ -429,6 +430,7 @@ function PreferencesDialog({ open, onClose }: PreferencesDialogProps) {
 
 export function PreferencesAction() {
   const [open, setOpen] = useState(false);
+  const [dialogContainer, setDialogContainer] = useState<HTMLElement | null>(null);
 
   return (
     <>
@@ -443,9 +445,16 @@ export function PreferencesAction() {
           modifiers: { open },
         })}
         icon={<MdSymbol>settings</MdSymbol>}
-        onClick={() => setOpen(true)}
+        onClick={(event) => {
+          setDialogContainer(event.currentTarget.ownerDocument.body);
+          setOpen(true);
+        }}
       />
-      <PreferencesDialog open={open} onClose={() => setOpen(false)} />
+      {dialogContainer &&
+        createPortal(
+          <PreferencesDialog open={open} onClose={() => setOpen(false)} />,
+          dialogContainer,
+        )}
     </>
   );
 }

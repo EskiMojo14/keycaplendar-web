@@ -13,8 +13,8 @@ import {
 } from "@tanstack/react-router";
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
-import type { ReactNode } from "react";
+import { useCallback, useEffect, useId, useMemo, useState } from "react";
+import type { ComponentType, ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 import * as v from "valibot";
 import { network } from "virtual:msw";
@@ -61,6 +61,7 @@ import {
 import { SnackbarHost } from "#/shared/components/snackbar";
 import { symbolsUrl, MdSymbol } from "#/shared/components/symbol";
 import { TopAppBar } from "#/shared/components/top-app-bar";
+import type { TopAppBarProps } from "#/shared/components/top-app-bar";
 import {
   themePreference,
   contrastPreference,
@@ -104,6 +105,7 @@ interface MyRouterContext {
 }
 
 interface RouteAppBarData {
+  component?: ComponentType<TopAppBarProps>;
   title?: ReactNode;
   subtitle?: string;
   navigation?: ReactNode;
@@ -282,12 +284,9 @@ interface RouteAppBarProps {
 }
 
 function RouteAppBar({ appBar, account, accountLoading }: RouteAppBarProps) {
-  const barRef = useRef<HTMLElement>(null);
-  const hasAppBar = !!appBar;
+  const AppBar = appBar?.component ?? TopAppBar;
 
-  useEffect(() => {
-    if (!hasAppBar) return undefined;
-    const bar = barRef.current;
+  const barRef = useCallback((bar: HTMLElement | null) => {
     const scroller = bar?.parentElement;
     if (!bar || !scroller) return undefined;
 
@@ -301,11 +300,11 @@ function RouteAppBar({ appBar, account, accountLoading }: RouteAppBarProps) {
       observer.disconnect();
       scroller.style.removeProperty("--app-bar-block-size");
     };
-  }, [hasAppBar]);
+  }, []);
 
   if (!appBar) return null;
   return (
-    <TopAppBar
+    <AppBar
       ref={barRef}
       title={appBar.title}
       subtitle={appBar.subtitle}
