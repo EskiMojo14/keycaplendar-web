@@ -55,6 +55,12 @@ preloads saved-set status alongside the keyset, so the complete toolbar enters
 without resizing. Retryable errors and subsequent loading occupy the mobile
 toolbar's place, and the shell reserves space for the toolbar and snackbars.
 See [Responsive navigation](navigation.md).
+Saved-set toggles remain interactive while changes save. Their latest selection
+is shown immediately; the first change is sent straight away, and further changes
+for a button are coalesced while saves for that keyset are in flight. Saves are
+ordered with changes started from Search. A failed save restores the last
+confirmed state unless a newer change is still pending, and reports the failure
+in a snackbar.
 The Seed colour action saves the keyset's stored seed as the user's global
 preference. Its SoftBurst shape matches the preset-colour control in
 Preferences; it is an action, not a selection toggle. It remains available

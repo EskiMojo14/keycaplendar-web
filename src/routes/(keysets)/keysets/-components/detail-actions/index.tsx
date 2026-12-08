@@ -1,8 +1,8 @@
 import { materialShape } from "@kyralabs/m3e-shapes";
 import {
   QueryErrorResetBoundary,
-  useIsMutating,
   useMutation,
+  useMutationState,
   useQueryClient,
   useQueryErrorResetBoundary,
   useSuspenseQuery,
@@ -26,8 +26,11 @@ import { showSnackbar } from "#/shared/lib/snackbar";
 import type { createClient } from "#/shared/lib/supabase";
 import {
   savedSetMembershipOptions,
+  isSavedSetToggle,
   savedSetMutationKey,
+  savedSetMutationScope,
   savedSetsAccountKey,
+  type SavedSetToggle,
 } from "#/shared/lib/user-keyset-queries";
 import {
   addUserKeyset,
@@ -48,17 +51,10 @@ interface DetailActionsProps {
   supabase: ReturnType<typeof createClient>;
 }
 
-interface ToggleRequest {
-  category: UserKeysetCategory;
-  selected: boolean;
-}
-
 interface SavedSetButtonsProps {
   selected: Array<UserKeysetCategory>;
   seedColor: string | null;
-  pending?: ToggleRequest;
-  disabled?: boolean;
-  onToggle: (request: ToggleRequest) => void;
+  onToggle: (request: SavedSetToggle) => void;
 }
 
 interface SavedSetsStatusProps {
@@ -90,13 +86,7 @@ function SeedColorButton({ seedColor, vertical = false }: SeedColorButtonProps) 
   );
 }
 
-export function SavedSetButtons({
-  selected,
-  seedColor,
-  pending,
-  disabled,
-  onToggle,
-}: SavedSetButtonsProps) {
+export function SavedSetButtons({ selected, seedColor, onToggle }: SavedSetButtonsProps) {
   const categories = [
     {
       category: "favorites",
@@ -108,8 +98,7 @@ export function SavedSetButtons({
   ] as const;
   const actions = categories.map((item) => ({
     ...item,
-    isSelected:
-      pending?.category === item.category ? !pending.selected : selected.includes(item.category),
+    isSelected: selected.includes(item.category),
   }));
 
   return (
@@ -127,7 +116,7 @@ export function SavedSetButtons({
             color="tonal"
             shape="square"
             selected={isSelected}
-            aria-disabled={disabled || Boolean(pending)}
+            aria-disabled={false}
             icon={icon}
             onClick={() => onToggle({ category, selected: isSelected })}
           />
@@ -149,7 +138,7 @@ export function SavedSetButtons({
             color="tonal"
             shape="square"
             selected={isSelected}
-            aria-disabled={disabled || Boolean(pending)}
+            aria-disabled={false}
             icon={icon}
             onClick={() => onToggle({ category, selected: isSelected })}
           />
@@ -204,7 +193,7 @@ export function DetailActions(props: DetailActionsProps) {
               </SavedSetsStatus>
             }
           >
-            <SavedSetsData key={props.accountId} {...props} />
+            <SavedSetsData key={JSON.stringify([props.accountId, props.keysetId])} {...props} />
           </Suspense>
         </CatchBoundary>
       )}
@@ -243,13 +232,38 @@ function SavedSetsData({ supabase, accountId, keysetId, seedColor }: DetailActio
   const options = savedSetMembershipOptions(supabase, accountId, keysetId);
   const memberships = useSuspenseQuery(options);
   const mutationKey = savedSetMutationKey(accountId, keysetId);
-  const isMutating = useIsMutating({ mutationKey }) > 0;
+  const pending = useMutationState({
+    filters: { mutationKey, exact: true, status: "pending" },
+    select: (entry) => entry.state.variables,
+  }).filter(isSavedSetToggle);
+  const displayedSelection = pending.reduce((categories, request) => {
+    if (request.selected) return categories.filter((category) => category !== request.category);
+    return categories.includes(request.category) ? categories : [...categories, request.category];
+  }, memberships.data);
   const mutation = useMutation({
     mutationKey,
-    mutationFn: async ({ category, selected }: ToggleRequest) => {
+    scope: savedSetMutationScope(accountId, keysetId),
+    mutationFn: async (request: SavedSetToggle) => {
+      const { category, selected } = request;
+      // Scoped mutations wait their turn; only the latest queued intent needs a request.
+      const queued = queryClient.getMutationCache().findAll({
+        mutationKey,
+        exact: true,
+        status: "pending",
+      });
+      const currentIndex = queued.findIndex((entry) => entry.state.variables === request);
+      if (currentIndex === -1) throw new Error("Saved-set mutation is missing from the queue.");
+      const superseded = queued.slice(currentIndex + 1).some((entry) => {
+        const next = entry.state.variables;
+        return isSavedSetToggle(next) && next.category === category;
+      });
+      const confirmed = queryClient.getQueryData<Array<UserKeysetCategory>>(options.queryKey);
+      if (superseded || (confirmed && confirmed.includes(category) === !selected)) return false;
+
       const data = { keysetId, category };
       if (selected) await remove({ data });
       else await add({ data });
+      return true;
     },
     onMutate: async ({ category }) => {
       await promiseAllKeyed({
@@ -264,10 +278,12 @@ function SavedSetsData({ supabase, accountId, keysetId, seedColor }: DetailActio
             : undefined,
       });
     },
-    onSuccess: async (_result, { category, selected }) => {
+    onSuccess: (saved, { category, selected }) => {
+      if (!saved) return;
       queryClient.setQueryData<Array<UserKeysetCategory>>(options.queryKey, (previous) => {
         if (!previous) return previous;
-        return selected ? previous.filter((item) => item !== category) : [...previous, category];
+        if (selected) return previous.filter((item) => item !== category);
+        return previous.includes(category) ? previous : [...previous, category];
       });
       const favourites = favouriteKeysetsAccountOptions(accountId);
       if (category === "favorites") {
@@ -290,17 +306,16 @@ function SavedSetsData({ supabase, accountId, keysetId, seedColor }: DetailActio
           (previous) => previous?.filter((keyset) => keyset.id !== keysetId),
         );
       }
+    },
+    onSettled: async () => {
+      if (queryClient.isMutating({ mutationKey, exact: true }) !== 1) return;
       await promiseAllKeyed({
         memberships: queryClient.invalidateQueries({ queryKey: options.queryKey }),
         savedSets: queryClient.invalidateQueries({ queryKey: savedSetsAccountKey(accountId) }),
-        favourites:
-          category === "favorites"
-            ? queryClient.invalidateQueries({ queryKey: favourites.queryKey })
-            : undefined,
-        search:
-          category === "hidden"
-            ? queryClient.invalidateQueries({ queryKey: keysetSearchAccountKey(accountId) })
-            : undefined,
+        favourites: queryClient.invalidateQueries({
+          queryKey: favouriteKeysetsAccountOptions(accountId).queryKey,
+        }),
+        search: queryClient.invalidateQueries({ queryKey: keysetSearchAccountKey(accountId) }),
       });
     },
     onError: (error) => {
@@ -312,10 +327,8 @@ function SavedSetsData({ supabase, accountId, keysetId, seedColor }: DetailActio
   return (
     <>
       <SavedSetButtons
-        selected={memberships.data}
+        selected={displayedSelection}
         seedColor={seedColor}
-        pending={mutation.isPending ? mutation.variables : undefined}
-        disabled={isMutating}
         onToggle={(request) => mutation.mutate(request)}
       />
       {memberships.isRefetchError && (
