@@ -1,6 +1,7 @@
 import { materialShape } from "@kyralabs/m3e-shapes";
 import {
   QueryErrorResetBoundary,
+  useIsMutating,
   useMutation,
   useQueryClient,
   useQueryErrorResetBoundary,
@@ -22,7 +23,12 @@ import { MdSymbol } from "#/shared/components/symbol";
 import type { Keyset } from "#/shared/lib/keysets";
 import { showSnackbar, snackbarDismissed } from "#/shared/lib/snackbar";
 import type { createClient } from "#/shared/lib/supabase";
-import { addUserKeyset, removeUserKeyset } from "#/shared/lib/user-keysets";
+import { savedSetMembershipKey, savedSetMutationKey } from "#/shared/lib/user-keyset-queries";
+import {
+  addUserKeyset,
+  removeUserKeyset,
+  type UserKeysetCategory,
+} from "#/shared/lib/user-keysets";
 import { useAppDispatch } from "#/shared/store/hooks";
 
 import * as copy from "./-copy";
@@ -312,14 +318,28 @@ function FavouriteAction({ keyset, accountId, selected }: FavouriteActionProps) 
   const dispatch = useAppDispatch();
   const add = useServerFn(addUserKeyset);
   const remove = useServerFn(removeUserKeyset);
+  const mutationKey = savedSetMutationKey(accountId, keyset.id);
+  const isMutating = useIsMutating({ mutationKey }) > 0;
   const mutation = useMutation({
+    mutationKey,
     mutationFn: async (wasSelected: boolean) => {
       const data = { keysetId: keyset.id, category: "favorites" as const };
       if (wasSelected) await remove({ data });
       else await add({ data });
     },
+    onMutate: async () => {
+      await queryClient.cancelQueries({
+        queryKey: savedSetMembershipKey(accountId, keyset.id),
+      });
+    },
     onSuccess: async (_result, wasSelected) => {
       const accountOptions = favouriteKeysetsAccountOptions(accountId);
+      const membershipKey = savedSetMembershipKey(accountId, keyset.id);
+      queryClient.setQueryData<Array<UserKeysetCategory>>(membershipKey, (previous) => {
+        if (!previous) return previous;
+        if (wasSelected) return previous.filter((category) => category !== "favorites");
+        return previous.includes("favorites") ? previous : [...previous, "favorites"];
+      });
       queryClient.setQueriesData<Array<string>>(
         {
           queryKey: accountOptions.queryKey,
@@ -332,9 +352,10 @@ function FavouriteAction({ keyset, accountId, selected }: FavouriteActionProps) 
           return previous.includes(keyset.id) ? previous : [...previous, keyset.id];
         },
       );
-      await queryClient.invalidateQueries({
-        queryKey: accountOptions.queryKey,
-      });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: accountOptions.queryKey }),
+        queryClient.invalidateQueries({ queryKey: membershipKey }),
+      ]);
     },
     onError: (error) => {
       console.error("Could not update favourite.", error);
@@ -348,7 +369,7 @@ function FavouriteAction({ keyset, accountId, selected }: FavouriteActionProps) 
       color="standard"
       aria-label={copy.favourites.label(name)}
       selected={displayedSelection}
-      aria-disabled={selected === undefined || mutation.isPending}
+      aria-disabled={selected === undefined || isMutating}
       icon={<MdSymbol fill={displayedSelection}>favorite</MdSymbol>}
       onClick={() => {
         if (selected !== undefined) mutation.mutate(selected);
