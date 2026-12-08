@@ -4,6 +4,8 @@ import { createFileRoute, useCanGoBack, useRouter } from "@tanstack/react-router
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { MdSymbol } from "#/shared/components/symbol";
 import { pageMetadata } from "#/shared/lib/metadata";
+import { savedSetMembershipOptions } from "#/shared/lib/user-keyset-queries";
+import { promiseAllKeyed } from "#/utils";
 
 import { KeysetDetail } from "./-detail";
 import { DetailActions } from "./-detail-actions";
@@ -19,8 +21,21 @@ export const Route = createFileRoute("/(keysets)/keysets/$id")({
       navigation: <DetailBack />,
     },
   },
-  loader: ({ context: { queryClient, supabase }, params: { id } }) =>
-    queryClient.query({ ...keysetDetailOptions(supabase, id), staleTime: "static" }),
+  loader: async ({ context: { queryClient, supabase, account }, params: { id } }) => {
+    const keyset = queryClient.query({ ...keysetDetailOptions(supabase, id), staleTime: "static" });
+    const memberships = account
+      ? queryClient
+          .query({
+            ...savedSetMembershipOptions(supabase, account.id, id),
+            staleTime: "static",
+          })
+          .catch((error: unknown) => {
+            console.error("Could not preload saved-set status.", error);
+          })
+      : undefined;
+    const { detail } = await promiseAllKeyed({ detail: keyset, memberships });
+    return detail;
+  },
   head: ({ loaderData, params }) => {
     const title = loaderData ? `${loaderData.profile} ${loaderData.colorway}` : undefined;
     const metadata = pageMetadata({

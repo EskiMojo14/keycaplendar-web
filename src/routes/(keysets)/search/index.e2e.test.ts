@@ -14,6 +14,7 @@ import {
 } from "#e2e/fixtures";
 import { mockServerFn } from "#e2e/fixtures/msw";
 import { serverFns } from "#e2e/fixtures/server-fns.gen";
+import { createDisposablePromise } from "#test/common/disposable-promise";
 import { katLich, wsMizu } from "#test/common/fixtures/keysets";
 
 import { SearchPage } from "./index.e2e.model";
@@ -326,11 +327,40 @@ authenticatedTest("mobile detail replaces navigation until the user returns", as
 });
 
 authenticatedTest(
-  "mobile detail keeps the seed action available while saved-set status fails and retries",
-  async ({ page, network, testStack }) => {
+  "preloads saved-set status before showing the detail toolbar",
+  async ({ page, network }) => {
     await page.setViewportSize({ width: 390, height: 800 });
-    const response = Promise.withResolvers<void>();
-    testStack.defer(() => response.resolve());
+    await page.goto("/search?query=Mizu");
+    const requestStarted = Promise.withResolvers<void>();
+    using response = createDisposablePromise();
+    network.use(
+      http.get("*/rest/v1/user_keysets", async () => {
+        requestStarted.resolve();
+        await response.promise;
+        return HttpResponse.json([{ category: "bought" }]);
+      }),
+    );
+
+    await page.getByRole("link", { name: "WS Mizu" }).click();
+    await requestStarted.promise;
+    await expect(page.getByRole("toolbar", { name: "Keyset actions" })).toHaveCount(0);
+    response.resolve();
+    await expect(page.getByRole("toolbar", { name: "Keyset actions" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Bought" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(page.getByRole("button", { name: "Favourite" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Hidden" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Seed colour" })).toBeVisible();
+  },
+);
+
+authenticatedTest(
+  "mobile detail keeps the seed action available while saved-set status fails and retries",
+  async ({ page, network }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    using response = createDisposablePromise();
     let failing = true;
     await page.goto("/search?query=Mizu");
     network.use(
@@ -342,16 +372,12 @@ authenticatedTest(
       }),
     );
     await page.getByRole("link", { name: "WS Mizu" }).click();
-    await expect(
-      page.getByRole("progressbar", { name: "Loading saved-set status…" }),
-    ).toBeVisible();
-    await expect(page.getByRole("button", { name: "Seed colour" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Search", exact: true })).toHaveCount(0);
     response.resolve();
     await expect(page.getByRole("alert")).toContainText("Could not load saved-set status.", {
       timeout: 15_000,
     });
     await expect(page.getByRole("button", { name: "Seed colour" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Search", exact: true })).toHaveCount(0);
     failing = false;
     await page.getByRole("button", { name: "Retry" }).click();
     await expect(page.getByRole("button", { name: "Favourite", exact: true })).toBeVisible();
@@ -373,6 +399,10 @@ authenticatedTest("detail saved sets persist independently and update search", a
   await expect(favourite).toHaveAttribute("aria-pressed", "true");
   await bought.click();
   await expect(bought).toHaveAttribute("aria-disabled", "false");
+  await expect(bought).toHaveAttribute("aria-pressed", "true");
+  await expect(hidden).toHaveAttribute("aria-pressed", "false");
+  await page.reload();
+  await expect(favourite).toHaveAttribute("aria-pressed", "true");
   await expect(bought).toHaveAttribute("aria-pressed", "true");
   await expect(hidden).toHaveAttribute("aria-pressed", "false");
   await page.goBack();
