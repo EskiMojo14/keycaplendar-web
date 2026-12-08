@@ -1,18 +1,17 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, useCanGoBack, useRouter } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 
-import { IconButton } from "#/shared/components/buttons/icon-button";
-import { MdSymbol } from "#/shared/components/symbol";
 import { pageMetadata } from "#/shared/lib/metadata";
 import { savedSetMembershipOptions } from "#/shared/lib/user-keyset-queries";
 import { promiseAllKeyed } from "#/utils";
 
-import { KeysetDetail } from "./-detail";
-import { DetailActions } from "./-detail-actions";
+import { DetailActions } from "./-components/detail-actions";
+import { DetailBack } from "./-components/detail-back";
+import { KeysetDetail } from "./-components/keyset-detail";
 import * as copy from "./-detail-copy";
 import { keysetDetailOptions } from "./-detail-query";
 
-import detailStyles from "./-detail.css?url";
+import detailStyles from "./-components/keyset-detail/index.css?url";
 
 export const Route = createFileRoute("/(keysets)/keysets/$id")({
   staticData: {
@@ -63,28 +62,6 @@ function useKeyset() {
   const { supabase } = Route.useRouteContext();
   const { data: keyset } = useSuspenseQuery(keysetDetailOptions(supabase, id));
   return keyset;
-}
-
-// oxlint-disable-next-line react/only-export-components
-function DetailBack() {
-  const router = useRouter();
-  const canGoBack = useCanGoBack();
-  return (
-    <IconButton
-      color="standard"
-      aria-label={copy.back}
-      tooltip={copy.back}
-      tooltipOpts={{ placement: "bottom" }}
-      icon={<MdSymbol flipRtl>arrow_back</MdSymbol>}
-      onClick={() => {
-        if (canGoBack) {
-          router.history.back();
-        } else {
-          void router.navigate({ to: "/{-$tab}", params: { tab: undefined } });
-        }
-      }}
-    />
-  );
 }
 
 // oxlint-disable-next-line react/only-export-components

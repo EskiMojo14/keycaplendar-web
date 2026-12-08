@@ -5,11 +5,11 @@ import {
   defaultKeysetGrouping,
   type KeysetGrouping,
 } from "#/routes/(keysets)/-components/keyset-group";
+import type { SearchSortBy } from "#/routes/(keysets)/search/-sort-constants";
 import type { SortSelection } from "#/shared/components/sort-modal";
 import preview from "#storybook/preview";
 
-import { SearchSort } from "./-sort";
-import type { SearchSortBy } from "./-sort-constants";
+import { SearchSort } from ".";
 
 interface SearchSortStoryProps {
   onChange: (selection: SortSelection<SearchSortBy>) => void;

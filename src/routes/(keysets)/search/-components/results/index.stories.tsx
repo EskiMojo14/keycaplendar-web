@@ -5,6 +5,7 @@ import { useState, type ComponentProps } from "react";
 import { Provider } from "react-redux";
 import { expect, waitFor } from "storybook/test";
 
+import { keysetSearchOptions, searchResultLimit } from "#/routes/(keysets)/search/-queries";
 import { Button } from "#/shared/components/buttons/button";
 import { SnackbarHost } from "#/shared/components/snackbar";
 import { makeQueryClient } from "#/shared/lib/query";
@@ -15,10 +16,9 @@ import { katLich, wsMizu } from "#test/common/fixtures/keysets";
 import wsMizuThumbnail from "#test/common/fixtures/ws-mizu.jpg?url";
 import type { Database } from "#types/supabase";
 
-import { keysetSearchOptions, searchResultLimit } from "./-queries";
-import { SearchResults } from "./-results";
+import { SearchResults } from ".";
 
-import "./-results.css";
+import "./index.css";
 
 const endpoint = "https://search.storybook.test/rest/v1/rpc/search_keysets";
 const supabase = createClient<Database>("https://search.storybook.test", "storybook-public-key", {

@@ -1,14 +1,17 @@
 import { useMemo, type ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
+import { KeysetCard } from "#/routes/(keysets)/-components/keyset-card";
+import {
+  keysetGroups,
+  type KeysetGridEntry,
+  type KeysetGroupBy,
+} from "#/routes/(keysets)/-components/keyset-group";
+import { useKeysetGridTransition } from "#/routes/(keysets)/-components/use-keyset-grid-transition";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
 import type { Keyset } from "#/shared/lib/keysets";
 import { useAppSelector } from "#/shared/store/hooks";
 import { selectKeysetDetailTransitionSource } from "#/shared/store/ui";
-
-import { KeysetCard } from "./keyset-card";
-import { keysetGroups, type KeysetGridEntry, type KeysetGroupBy } from "./keyset-group";
-import { useKeysetGridTransition } from "./use-keyset-grid-transition";
 
 const bem = BEMHelper("search-results");
 

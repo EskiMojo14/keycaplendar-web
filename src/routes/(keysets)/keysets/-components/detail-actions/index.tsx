@@ -36,7 +36,7 @@ import {
 import { useAppDispatch } from "#/shared/store/hooks";
 import { promiseAllKeyed } from "#/utils";
 
-import * as copy from "./-detail-copy";
+import * as copy from "./copy";
 
 interface DetailActionsProps {
   accountId: string;

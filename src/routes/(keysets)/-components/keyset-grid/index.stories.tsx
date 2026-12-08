@@ -10,9 +10,9 @@ import katLichThumbnail from "#test/common/fixtures/kat-lich.png?url";
 import { katLich, wsMizu } from "#test/common/fixtures/keysets";
 import wsMizuThumbnail from "#test/common/fixtures/ws-mizu.jpg?url";
 
-import { KeysetGrid } from "./keyset-grid";
+import { KeysetGrid } from ".";
 
-import "#/routes/(keysets)/search/-results.css";
+import "#/routes/(keysets)/search/-components/results/index.css";
 
 const lichResult = { ...katLich, thumbnail: katLichThumbnail };
 const mizuResult = { ...wsMizu, thumbnail: wsMizuThumbnail };

@@ -2,8 +2,8 @@ import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 
 import { TabPanels } from "#/shared/components/tabs";
 
+import { AdminTabs } from "./-components/tabs";
 import * as copy from "./-copy";
-import { AdminTabs } from "./-tabs";
 
 const panelId = "admin-tab-content";
 

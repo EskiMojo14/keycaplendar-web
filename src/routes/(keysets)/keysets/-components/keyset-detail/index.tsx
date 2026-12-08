@@ -9,7 +9,7 @@ import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name
 import { MdSymbol } from "#/shared/components/symbol";
 import type { Keyset } from "#/shared/lib/keysets";
 
-import * as copy from "./-detail-copy";
+import * as copy from "./copy";
 
 const bem = BEMHelper("keyset-detail");
 const thumbnailShape = toSvgPathData(polygonToPath(materialShape("Cookie4Sided")));

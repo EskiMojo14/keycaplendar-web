@@ -14,7 +14,8 @@ professional. Labels, validation, and consequential warnings should remain
 clear and direct.
 
 Routes use a `-copy.ts` or `-copy.tsx` module so TanStack Router does not treat
-it as a route. Shared components use a nearby `copy.ts` or `copy.tsx` module.
+it as a route. Components use a nearby `copy.ts` or `copy.tsx` module, including
+components in a route's `-components/` directory.
 For example, the [explore copy](<../src/routes/(keysets)/(explore)/-copy.tsx>) groups tab
 labels with their presentation metadata.
 

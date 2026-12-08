@@ -6,11 +6,11 @@ import { InternalLinkTab, TabNav } from "#/shared/components/tabs";
 import { pageMetadata } from "#/shared/lib/metadata";
 import { parseParams } from "#/utils/route";
 
+import { ExploreContent, ExploreFiltersAction } from "./-components/explore-content";
 import { panelId, tabsSchema } from "./-constants";
 import * as copy from "./-copy";
-import { ExploreContent, ExploreFiltersAction } from "./-explore-content";
 
-import exploreCss from "./-explore.css?url";
+import exploreCss from "./-components/explore-content/index.css?url";
 
 const paramsSchema = v.object({
   tab: v.optional(tabsSchema),

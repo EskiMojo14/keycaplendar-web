@@ -18,12 +18,12 @@ import { pageMetadata } from "#/shared/lib/metadata";
 import { sortParamsEntries } from "#/shared/lib/sort";
 import { parseParams } from "#/utils/route";
 
+import { MySetsResults } from "./-components/results";
 import { tabsSchema } from "./-constants";
 import * as copy from "./-copy";
 import { savedSetsOptions } from "./-queries";
-import { MySetsResults } from "./-results";
 
-import resultsStyles from "#/routes/(keysets)/search/-results.css?url";
+import resultsStyles from "#/routes/(keysets)/search/-components/results/index.css?url";
 import tabTransitionStyles from "./-tab-transitions.css?url";
 
 const paramsSchema = v.object({

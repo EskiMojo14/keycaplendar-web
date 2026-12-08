@@ -15,6 +15,8 @@ verified project decisions.
   accessibility announcements.
 - [Route metadata](route-metadata.md): Page and tab metadata, shared social
   tags, indexing policy, and document-head inheritance.
+- [Route components](route-components.md): Placement of route-specific components
+  and their sidecar files.
 - [State management](state-management.md): Redux store creation, typed hooks,
   listener middleware, TanStack Router integration, and preference injection.
 - [Snackbars](snackbars.md): Queued app feedback, actions, timing, and MD3 styling.

@@ -1,9 +1,8 @@
 import { materialShape } from "@kyralabs/m3e-shapes";
 
+import * as copy from "#/routes/(keysets)/search/-copy";
 import { EmptyState } from "#/shared/components/empty-state";
 import { MdSymbol } from "#/shared/components/symbol";
-
-import * as copy from "./-copy";
 
 const searchBackdrop = materialShape("Bun");
 

@@ -2,6 +2,8 @@ import { materialShape } from "@kyralabs/m3e-shapes";
 import { useEffect } from "react";
 import BEMHelper from "react-bem-helper";
 
+import { panelId, type Tab } from "#/routes/(keysets)/(explore)/-constants";
+import * as copy from "#/routes/(keysets)/(explore)/-copy";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { EmptyState } from "#/shared/components/empty-state";
 import { SideSheet } from "#/shared/components/side-sheet";
@@ -13,9 +15,6 @@ import {
   exploreFiltersToggled,
   selectExploreFiltersOpen,
 } from "#/shared/store/ui";
-
-import { panelId, type Tab } from "./-constants";
-import * as copy from "./-copy";
 
 const bem = BEMHelper("explore-page");
 const backdrop = materialShape("Cookie4Sided");

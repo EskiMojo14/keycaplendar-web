@@ -2,14 +2,14 @@ import { useState } from "react";
 import { expect, onTestFinished, test } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
+import { SavedSetButtons } from "#/routes/(keysets)/keysets/-components/detail-actions";
 import { PreferencesAction } from "#/shared/components/prefs/dialog";
 import type { UserKeysetCategory } from "#/shared/lib/user-keysets";
 import { katLich } from "#test/common/fixtures/keysets";
 
-import { KeysetDetail } from "./-detail";
-import { SavedSetButtons } from "./-detail-actions";
+import { KeysetDetail } from ".";
 
-import "./-detail.css";
+import "./index.css";
 
 function SavedSetsExample() {
   const [selected, setSelected] = useState<Array<UserKeysetCategory>>([]);

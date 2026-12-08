@@ -132,6 +132,9 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
   `getRouteApi` for route-specific hooks and data access instead.
 - Keep each route's own `Route` export and the generated route-tree imports;
   they define routing rather than consume another route's API.
+- Place route-specific components and their sidecars in
+  `-components/<component-name>/`, never as individual files beside a route.
+  See [Route components](docs/route-components.md).
 
 ## Route metadata
 

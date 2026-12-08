@@ -1,3 +1,4 @@
+import * as copy from "#/routes/(keysets)/search/-copy";
 import {
   ExternalLinkNavigationItem,
   NavigationRail,
@@ -9,8 +10,7 @@ import { TabPanels } from "#/shared/components/tabs";
 import { TopAppBar } from "#/shared/components/top-app-bar";
 import preview from "#storybook/preview";
 
-import * as copy from "./-copy";
-import { SearchEmptyState } from "./-empty-state";
+import { SearchEmptyState } from ".";
 
 const meta = preview.meta({
   title: "Features/Search/Empty state",
