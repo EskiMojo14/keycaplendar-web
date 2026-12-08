@@ -193,9 +193,13 @@ components live in `-components`, which is excluded from route generation.
 Cards have 8px gaps, group titles sit 8px above their cards, and subsequent
 groups have 16px separation. Grouping can follow sorting or be overridden;
 see [Sorting controls](sorting.md#independent-grouping).
-When repeating a card, set `transitionEnabled={false}` on all but its first
-displayed occurrence to avoid duplicate detail-transition names. `KeysetGrid`
-does this automatically for designer grouping, including its whole-card transitions.
+When repeating a card, enable detail transitions on only one occurrence at a time
+with `transitionEnabled`. `KeysetGrid` defaults to the first occurrence and supplies
+a stable `transitionOccurrence` identity to each card's link. The router selects
+the activated copy before capturing a detail transition; its origin is kept in
+the detail entry's history state, so Back, Forward and detail reloads preserve it.
+If that occurrence no longer exists, the grid falls back to the first copy.
+Whole-card sorting and tab transitions independently remain on the first occurrence.
 
 ```tsx
 import { KeysetCard } from "#/routes/(keysets)/-components/keyset-card";

@@ -37,6 +37,7 @@ export interface KeysetCardProps extends Omit<CardProps, "children" | "variant">
   actions?: ReactNode;
   suspendPalette?: boolean;
   transitionEnabled?: boolean;
+  transitionOccurrence?: string;
 }
 
 export function KeysetCard({
@@ -45,6 +46,7 @@ export function KeysetCard({
   actions,
   suspendPalette = true,
   transitionEnabled = true,
+  transitionOccurrence,
   className,
   ...props
 }: KeysetCardProps) {
@@ -103,7 +105,20 @@ export function KeysetCard({
         {...bem("name")}
         style={{ "--keyset-detail-transition": nameTransition }}
       >
-        <InternalLinkCardAction to="/keysets/$id" params={{ id: keyset.id }}>
+        <InternalLinkCardAction
+          to="/keysets/$id"
+          params={{ id: keyset.id }}
+          state={
+            transitionOccurrence
+              ? ({ __TSR_key: locationKey }) => ({
+                  keysetDetailOrigin: {
+                    occurrence: transitionOccurrence,
+                    locationKey,
+                  },
+                })
+              : undefined
+          }
+        >
           {name}
         </InternalLinkCardAction>
       </Heading>
