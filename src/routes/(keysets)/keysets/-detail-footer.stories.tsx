@@ -1,27 +1,25 @@
+import type { ComponentProps } from "react";
 import { expect } from "storybook/test";
 
+import { Footer } from "#/shared/components/footer";
 import preview from "#storybook/preview";
-import { katLich, wsMizu } from "#test/common/fixtures/keysets";
+import { katLich } from "#test/common/fixtures/keysets";
 
-import { KeysetDetailFooter } from "./-detail-footer";
-
-import "./-detail.css";
+interface PaletteFooterStoryArgs extends ComponentProps<typeof Footer> {
+  palette?: string;
+}
 
 const meta = preview.meta({
   title: "Features/Keysets/Detail footer",
-  component: KeysetDetailFooter,
-  args: { keyset: katLich },
-  argTypes: { keyset: { control: false } },
-  render: (args) => (
+  component: Footer,
+  args: { palette: katLich.seed_color?.slice(1) },
+  argTypes: { palette: { control: false } },
+  render: ({ palette, ...args }: PaletteFooterStoryArgs) => (
     <>
-      {args.keyset.seed_color && (
-        <link
-          rel="stylesheet"
-          href={`/palettes/v1/${args.keyset.seed_color.slice(1)}.css`}
-          precedence="palette"
-        />
+      {palette && (
+        <link rel="stylesheet" href={`/palettes/v1/${palette}.css`} precedence="palette" />
       )}
-      <KeysetDetailFooter {...args} />
+      <Footer {...args} data-palette={palette} />
     </>
   ),
 });
@@ -36,5 +34,5 @@ export const WithSeedColour = meta.story({
 });
 
 export const WithoutSeedColour = meta.story({
-  args: { keyset: { ...wsMizu, seed_color: null } },
+  args: { palette: undefined },
 });

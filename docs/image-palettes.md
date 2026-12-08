@@ -133,8 +133,11 @@ and do not extract colours from thumbnails while rendering. Search and detail
 routes preload the palette stylesheets on the server. If no seed is stored,
 the content inherits the user's theme. The detail palette is scoped to its
 content, app bar and footer, not the navigation or preferences dialog. The
-local catalogue seeds contain colours extracted from their thumbnails with the
-same 128px browser helper.
+shell keeps its app bar and footer mounted across navigation and uses the
+deepest matched loader's `seed_color` for their palette. This is the loader's
+snapshot; a background query refresh alone does not update the shell until the
+loader runs again. The local catalogue seeds contain colours extracted from
+their thumbnails with the same 128px browser helper.
 
 The shared `useImagePaletteSeed` helper ignores stale results when its source
 changes and logs decoding or CORS failures. `imageUrlToSeedColor` exposes the
