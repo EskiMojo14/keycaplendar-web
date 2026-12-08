@@ -51,6 +51,10 @@ The replacement preserves search parameters, fragments
 and navigation state without adding a Back entry. Canonical and social page URLs
 include the loaded name, never an unverified name supplied in the URL.
 
+The **Open page** links on cards and detail headings instead use the keyset's
+stored external `details` URL. They open a new tab and do not change the
+application's detail route or canonical URL.
+
 The detail toolbar shares this canonical URL without search parameters or
 fragments. It shows **Share** when native sharing is supported, otherwise
 **Copy link**, with a snackbar confirming a successful clipboard write.

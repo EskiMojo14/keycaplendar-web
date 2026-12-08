@@ -151,10 +151,23 @@ disabled states, and dragged appearance.
 
 `KeysetCard` from `#/routes/(keysets)/-components/keyset-card` composes the shared card
 surface for Explore, Search and My Sets. It accepts a `keyset` with `profile`,
-`colorway`, `thumbnail`, and group-buy dates and precision, including a complete
+`colorway`, `thumbnail`, `details`, and group-buy dates and precision, including a complete
 `Keyset` from `src/shared/lib/keysets.ts`. Its required `designers` array contains
 at least one designer name as a string. It does not fetch catalogue data or own
 navigation and collection membership.
+
+The primary region links to the keyset's internal detail page. Every card has a
+separate footer with an outlined **Open page** link to its stored `details` URL,
+including for signed-out users. It opens a new tab with `noopener noreferrer`;
+optional collection actions follow it in keyboard order and occupy the other end
+of the footer. The primary region never covers these independent controls.
+
+The detail heading contains the same **Open page** link. During card-to-detail
+navigation, the button shares an ID-derived transition name with its counterpart
+and moves alongside the media, designer, name and period. It respects the card's
+`transitionEnabled` setting and the grid's selected-occurrence handling for
+duplicated cards. Back and Forward retain the same pairing. Reduced motion
+disables animation, and unsupported browsers navigate normally.
 
 Use `keysetsQuery(supabase)` for catalogue reads and
 `searchKeysetsQuery(supabase, searchTerm)` for ranked search. Both select the
@@ -182,8 +195,8 @@ the search input; new cards load their own palette stylesheets. Blank searches s
 catalogue reads. The query cache keeps results for each search separate;
 initial errors offer a retry, and failed background refreshes leave the last
 loaded cards visible with a snackbar.
-Signed-in users can toggle favourites in a separated footer on each result.
-The results grid reserves a shared footer row when actions are present.
+Signed-in users can toggle favourites alongside Open page in each result's footer.
+The results grid reserves a shared footer row for these independent controls.
 
 The `(keysets)` route group colocates Explore, Search and My Sets without
 adding a URL segment. My Sets remains under the group's `_signed-in` layout.
@@ -204,17 +217,15 @@ Whole-card sorting and tab transitions independently remain on the first occurre
 ```tsx
 import { KeysetCard } from "#/routes/(keysets)/-components/keyset-card";
 
-<KeysetCard keyset={keyset} onOpen={() => openKeyset(keyset)} />;
+<KeysetCard keyset={keyset} />;
 ```
 
 Keyset cards are always elevated and do not expose a `variant` prop.
-The default is a non-interactive card with an `h2` heading. Set `headingLevel`
-to match the surrounding hierarchy. `onOpen` adds a native primary button;
-omit it for static content. An optional `actions` slot renders independent
-footer controls. When both are supplied, the primary hit area is bounded by
-`CardPrimary`, so footer actions cannot open the keyset accidentally.
-Use this callback for an action such as opening a detail dialog, not as a
-substitute for a native navigation link.
+The heading defaults to `h2`; set `headingLevel` to match the surrounding hierarchy.
+Its native internal link uses `/keysets/$id/{-$displayName}`, with the ID as the
+lookup key and the current name as a descriptive segment. `CardPrimary` always
+bounds the internal navigation target, keeping Open page and any optional
+`actions` slot controls independent. There is no `onOpen` callback.
 
 Thumbnail media is lazy-loaded with a fixed 16:9 crop; it and its placeholder
 use the card's corner radius. Missing or failed images show only a

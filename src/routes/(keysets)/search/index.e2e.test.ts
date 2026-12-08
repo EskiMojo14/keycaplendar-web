@@ -5,6 +5,7 @@ import { http, HttpResponse, passthrough } from "msw";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
+import { code } from "#/utils";
 import {
   authenticationFixtures,
   createTest,
@@ -57,6 +58,54 @@ catalogueTest("signed-out search results do not offer favourites", async ({ page
   await expect(page.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Favourite WS Mizu" })).toHaveCount(0);
 });
+
+catalogueTest(
+  "card and detail Open page links open the stored website without leaving the application",
+  async ({ page }) => {
+    await page.context().route(wsMizu.details, (route) =>
+      route.fulfill({
+        contentType: "text/html",
+        body: code.html`
+          <!doctype html>
+          <title>Keyset website</title>
+        `,
+      }),
+    );
+    await page.goto("/search?query=Mizu");
+    const card = page.getByRole("article", { name: "WS Mizu" });
+    const cardLink = card.getByRole("link", { name: "Open page" });
+    const searchUrl = page.url();
+    const cardPopup = page.waitForEvent("popup");
+    await cardLink.focus();
+    await cardLink.press("Enter");
+    const cardWebsite = await cardPopup;
+    await expect(cardWebsite).toHaveURL(wsMizu.details);
+    await expect(cardWebsite).toHaveTitle("Keyset website");
+    const cardWebsiteContext = await cardWebsite.evaluate(() => ({
+      hasOpener: window.opener !== null,
+      referrer: document.referrer,
+    }));
+    expect(cardWebsiteContext).toEqual({ hasOpener: false, referrer: "" });
+    await cardWebsite.close();
+    await expect(page).toHaveURL(searchUrl);
+
+    await card.getByRole("link", { name: "WS Mizu", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "WS Mizu", level: 1 })).toBeVisible();
+    const detailUrl = page.url();
+    const detailPopup = page.waitForEvent("popup");
+    await page.getByRole("link", { name: "Open page" }).click();
+    const detailWebsite = await detailPopup;
+    await expect(detailWebsite).toHaveURL(wsMizu.details);
+    await expect(detailWebsite).toHaveTitle("Keyset website");
+    const detailWebsiteContext = await detailWebsite.evaluate(() => ({
+      hasOpener: window.opener !== null,
+      referrer: document.referrer,
+    }));
+    expect(detailWebsiteContext).toEqual({ hasOpener: false, referrer: "" });
+    await detailWebsite.close();
+    await expect(page).toHaveURL(detailUrl);
+  },
+);
 
 test("shows initial loading before the first search results", async ({
   page,
@@ -1287,47 +1336,56 @@ catalogueTest(
       x: number;
       y: number;
     }
-    interface MediaTransition {
+    interface SharedElementTransition {
       from: TransitionPoint;
       to: TransitionPoint;
     }
-    const mediaTransitions: Array<MediaTransition> = [];
+    const mediaTransitions: Array<SharedElementTransition> = [];
+    const detailsTransitions: Array<SharedElementTransition> = [];
     page.on("console", (message) => {
       if (message.text().startsWith("designer-transition:")) transitions.push(message.text());
       if (message.text().startsWith("designer-media:")) {
         mediaTransitions.push(JSON.parse(message.text().slice("designer-media:".length)));
       }
+      if (message.text().startsWith("designer-details:")) {
+        detailsTransitions.push(JSON.parse(message.text().slice("designer-details:".length)));
+      }
     });
     await page.addInitScript(
-      ({ mediaName }) => {
+      ({ mediaName, detailsName }) => {
         // This helper must be serialised with the browser init script.
         function observe(transition: ViewTransition, scope: string) {
           void transition.ready.then(
             () => {
               console.debug(`designer-transition:${scope}:ready`);
               if (scope !== "document") return;
-              const mediaEffect = document
-                .getAnimations()
-                .map((animation) => animation.effect)
-                .find(
-                  (effect): effect is KeyframeEffect =>
-                    effect instanceof KeyframeEffect &&
-                    effect.pseudoElement === `::view-transition-group(${mediaName})`,
+              for (const { name, event } of [
+                { name: mediaName, event: "designer-media" },
+                { name: detailsName, event: "designer-details" },
+              ]) {
+                const groupEffect = document
+                  .getAnimations()
+                  .map((animation) => animation.effect)
+                  .find(
+                    (effect): effect is KeyframeEffect =>
+                      effect instanceof KeyframeEffect &&
+                      effect.pseudoElement === `::view-transition-group(${name})`,
+                  );
+                const frames = groupEffect?.getKeyframes();
+                const first = frames?.[0]?.transform;
+                const last = frames?.at(-1)?.transform;
+                if (typeof first !== "string" || typeof last !== "string") {
+                  throw new Error(`Missing shared transition keyframes for ${name}.`);
+                }
+                const from = new DOMMatrix(first);
+                const to = new DOMMatrix(last);
+                console.debug(
+                  `${event}:${JSON.stringify({
+                    from: { x: from.m41, y: from.m42 },
+                    to: { x: to.m41, y: to.m42 },
+                  })}`,
                 );
-              const frames = mediaEffect?.getKeyframes();
-              const first = frames?.[0]?.transform;
-              const last = frames?.at(-1)?.transform;
-              if (typeof first !== "string" || typeof last !== "string") {
-                throw new Error("Missing shared media transition keyframes.");
               }
-              const from = new DOMMatrix(first);
-              const to = new DOMMatrix(last);
-              console.debug(
-                `designer-media:${JSON.stringify({
-                  from: { x: from.m41, y: from.m42 },
-                  to: { x: to.m41, y: to.m42 },
-                })}`,
-              );
             },
             (error: unknown) => console.error("Designer transition failed.", error),
           );
@@ -1350,7 +1408,10 @@ catalogueTest(
           },
         });
       },
-      { mediaName: `${keysetTransitionName(alphaId)}-media` },
+      {
+        mediaName: `${keysetTransitionName(alphaId)}-media`,
+        detailsName: `${keysetTransitionName(alphaId)}-details`,
+      },
     );
     const query = encodeURIComponent(profile);
     await page.goto(`/search?query=${query}&sortBy=name`);
@@ -1373,12 +1434,29 @@ catalogueTest(
     await lastLink.scrollIntoViewIfNeeded();
     const clickedImage = await copies.last().getByRole("img").boundingBox();
     if (!clickedImage) throw new Error("Clicked card image unavailable.");
+    const clickedDetails = await copies
+      .last()
+      .getByRole("link", { name: "Open page" })
+      .boundingBox();
+    if (!clickedDetails) throw new Error("Clicked card Open page link unavailable.");
     await lastLink.click();
     await expect(page.getByRole("heading", { name: `${profile} Alpha`, level: 1 })).toBeVisible();
     await expect.poll(() => transitions).toContain("designer-transition:document:ready");
     await expect.poll(() => mediaTransitions.length).toBe(1);
     expect(mediaTransitions[0]?.from.x).toBeCloseTo(clickedImage.x, 0);
     expect(mediaTransitions[0]?.from.y).toBeCloseTo(clickedImage.y, 0);
+    await expect.poll(() => detailsTransitions.length).toBe(1);
+    const detailButton = await page.getByRole("link", { name: "Open page" }).boundingBox();
+    if (!detailButton) throw new Error("Detail Open page link unavailable.");
+    expect(detailsTransitions[0]?.from.x).toBeCloseTo(clickedDetails.x, 0);
+    expect(detailsTransitions[0]?.from.y).toBeCloseTo(clickedDetails.y, 0);
+    expect(detailsTransitions[0]?.to.x).toBeCloseTo(detailButton.x, 0);
+    expect(detailsTransitions[0]?.to.y).toBeCloseTo(detailButton.y, 0);
+    const buttonMovement = Math.hypot(
+      clickedDetails.x - detailButton.x,
+      clickedDetails.y - detailButton.y,
+    );
+    expect(buttonMovement).toBeGreaterThan(16);
     await page.reload();
     await expect(page.getByRole("heading", { name: `${profile} Alpha`, level: 1 })).toBeVisible();
     await page.goBack();
@@ -1388,11 +1466,22 @@ catalogueTest(
     if (!returnedImage) throw new Error("Returned card image unavailable.");
     expect(mediaTransitions[1]?.to.x).toBeCloseTo(returnedImage.x, 0);
     expect(mediaTransitions[1]?.to.y).toBeCloseTo(returnedImage.y, 0);
+    await expect.poll(() => detailsTransitions.length).toBe(2);
+    const returnedDetails = await copies
+      .last()
+      .getByRole("link", { name: "Open page" })
+      .boundingBox();
+    if (!returnedDetails) throw new Error("Returned card Open page link unavailable.");
+    expect(detailsTransitions[1]?.to.x).toBeCloseTo(returnedDetails.x, 0);
+    expect(detailsTransitions[1]?.to.y).toBeCloseTo(returnedDetails.y, 0);
     await page.goForward();
     await expect(page.getByRole("heading", { name: `${profile} Alpha`, level: 1 })).toBeVisible();
     await expect.poll(() => mediaTransitions.length).toBe(3);
     expect(mediaTransitions[2]?.from.x).toBeCloseTo(returnedImage.x, 0);
     expect(mediaTransitions[2]?.from.y).toBeCloseTo(returnedImage.y, 0);
+    await expect.poll(() => detailsTransitions.length).toBe(3);
+    expect(detailsTransitions[2]?.from.x).toBeCloseTo(returnedDetails.x, 0);
+    expect(detailsTransitions[2]?.from.y).toBeCloseTo(returnedDetails.y, 0);
     await page.goBack();
     await expect(copies).toHaveCount(2);
     await expect.poll(() => mediaTransitions.length).toBe(4);
@@ -1401,12 +1490,20 @@ catalogueTest(
     await firstLink.scrollIntoViewIfNeeded();
     const firstImage = await copies.first().getByRole("img").boundingBox();
     if (!firstImage) throw new Error("First card image unavailable.");
+    const firstDetails = await copies
+      .first()
+      .getByRole("link", { name: "Open page" })
+      .boundingBox();
+    if (!firstDetails) throw new Error("First card Open page link unavailable.");
     await firstLink.focus();
     await firstLink.press("Enter");
     await expect(page.getByRole("heading", { name: `${profile} Alpha`, level: 1 })).toBeVisible();
     await expect.poll(() => mediaTransitions.length).toBe(5);
     expect(mediaTransitions[4]?.from.x).toBeCloseTo(firstImage.x, 0);
     expect(mediaTransitions[4]?.from.y).toBeCloseTo(firstImage.y, 0);
+    await expect.poll(() => detailsTransitions.length).toBe(5);
+    expect(detailsTransitions[4]?.from.x).toBeCloseTo(firstDetails.x, 0);
+    expect(detailsTransitions[4]?.from.y).toBeCloseTo(firstDetails.y, 0);
     await expect
       .poll(
         () => transitions.filter((event) => event === "designer-transition:document:ready").length,
@@ -1428,6 +1525,11 @@ catalogueTest(
     if (!remainingImage) throw new Error("Remaining card image unavailable.");
     expect(mediaTransitions[5]?.to.x).toBeCloseTo(remainingImage.x, 0);
     expect(mediaTransitions[5]?.to.y).toBeCloseTo(remainingImage.y, 0);
+    await expect.poll(() => detailsTransitions.length).toBe(6);
+    const remainingDetails = await copies.getByRole("link", { name: "Open page" }).boundingBox();
+    if (!remainingDetails) throw new Error("Remaining card Open page link unavailable.");
+    expect(detailsTransitions[5]?.to.x).toBeCloseTo(remainingDetails.x, 0);
+    expect(detailsTransitions[5]?.to.y).toBeCloseTo(remainingDetails.y, 0);
   },
 );
 

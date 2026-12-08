@@ -3,6 +3,7 @@ import BEMHelper from "react-bem-helper";
 
 import { formatKeysetDesigners } from "#/routes/(keysets)/-keyset-designers";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
+import { ExternalLinkButton } from "#/shared/components/buttons/button";
 import {
   Card,
   CardPrimary,
@@ -29,6 +30,7 @@ export type KeysetCardData = Pick<
   | "gb_end"
   | "designers"
   | "seed_color"
+  | "details"
 >;
 
 export interface KeysetCardProps extends Omit<CardProps, "children" | "variant"> {
@@ -62,6 +64,7 @@ export function KeysetCard({
   const designerTransition = transitionEnabled ? `${transitionName}-designer` : "none";
   const nameTransition = transitionEnabled ? `${transitionName}-name` : "none";
   const periodTransition = transitionEnabled ? `${transitionName}-period` : "none";
+  const detailsTransition = transitionEnabled ? `${transitionName}-details` : "none";
   const period = formatKeysetSupportingDate({
     icDate: keyset.ic_date,
     start: keyset.gb_launch,
@@ -147,8 +150,21 @@ export function KeysetCard({
         {...bem({ extra: className })}
         data-palette={palette}
       >
-        {actions ? <CardPrimary>{content}</CardPrimary> : content}
-        {actions && <footer>{actions}</footer>}
+        <CardPrimary>{content}</CardPrimary>
+        <footer>
+          <ExternalLinkButton
+            {...bem("details")}
+            style={{ "--keyset-detail-transition": detailsTransition }}
+            color="outlined"
+            href={keyset.details}
+            target="_blank"
+            rel="noopener noreferrer"
+            icon={<MdSymbol>open_in_new</MdSymbol>}
+          >
+            {copy.openPage}
+          </ExternalLinkButton>
+          {actions && <div {...bem("actions")}>{actions}</div>}
+        </footer>
       </Card>
     </>
   );

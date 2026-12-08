@@ -201,4 +201,10 @@
     letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
     overflow-wrap: anywhere;
   }
+
+  &__details {
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    margin: 16px 0 0;
+  }
 }

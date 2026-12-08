@@ -5,6 +5,7 @@
     padding-block-start: 16px;
     padding-inline: 16px;
     border-block-start: 1px solid var(--md-sys-color-outline-variant);
+    justify-content: space-between;
   }
 
   & &__name {
