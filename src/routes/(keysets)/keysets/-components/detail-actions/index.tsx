@@ -17,6 +17,7 @@ import {
   keysetSearchAccountKey,
 } from "#/routes/(keysets)/search/-queries";
 import { Button } from "#/shared/components/buttons/button";
+import { Fab } from "#/shared/components/buttons/fab";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { LoadingIndicator } from "#/shared/components/loading-indicator";
 import { useSeedColor } from "#/shared/components/prefs/context";
@@ -50,17 +51,24 @@ interface DetailActionsProps {
   keysetId: string;
   seedColor: string | null;
   supabase: ReturnType<typeof createClient>;
+  canEdit?: boolean;
 }
 
 interface SavedSetButtonsProps {
   selected: Array<UserKeysetCategory>;
   seedColor: string | null;
   onToggle: (request: SavedSetToggle) => void;
+  canEdit?: boolean;
 }
 
 interface SavedSetsStatusProps {
   children: ReactNode;
   seedColor: string | null;
+  canEdit?: boolean;
+}
+
+interface EditKeysetFabProps {
+  vertical?: boolean;
 }
 
 interface SeedColorButtonProps {
@@ -99,7 +107,19 @@ function SeedColorButton({ seedColor, vertical = false }: SeedColorButtonProps) 
   );
 }
 
-export function SavedSetButtons({ selected, seedColor, onToggle }: SavedSetButtonsProps) {
+function EditKeysetFab({ vertical = false }: EditKeysetFabProps) {
+  return (
+    <Fab
+      aria-label={copy.editKeyset}
+      color="tertiary-container"
+      tooltip={copy.editKeyset}
+      tooltipOpts={vertical ? { placement: "start" } : undefined}
+      icon={<MdSymbol>edit</MdSymbol>}
+    />
+  );
+}
+
+export function SavedSetButtons({ selected, seedColor, onToggle, canEdit }: SavedSetButtonsProps) {
   const categories = [
     {
       category: "favorites",
@@ -120,6 +140,7 @@ export function SavedSetButtons({ selected, seedColor, onToggle }: SavedSetButto
         className="keyset-detail__mobile-toolbar"
         aria-label={copy.savedSets.label}
         color="vibrant"
+        fab={canEdit && <EditKeysetFab />}
       >
         {actions.map(({ category, label, icon, isSelected }) => (
           <IconButton
@@ -141,6 +162,7 @@ export function SavedSetButtons({ selected, seedColor, onToggle }: SavedSetButto
         aria-label={copy.savedSets.label}
         color="vibrant"
         orientation="vertical"
+        fab={canEdit && <EditKeysetFab vertical />}
       >
         {actions.map(({ category, label, icon, isSelected }) => (
           <IconButton
@@ -162,7 +184,7 @@ export function SavedSetButtons({ selected, seedColor, onToggle }: SavedSetButto
   );
 }
 
-export function SavedSetsStatus({ children, seedColor }: SavedSetsStatusProps) {
+export function SavedSetsStatus({ children, seedColor, canEdit }: SavedSetsStatusProps) {
   return (
     <>
       <div className="keyset-detail__status">{children}</div>
@@ -171,6 +193,7 @@ export function SavedSetsStatus({ children, seedColor }: SavedSetsStatusProps) {
         aria-label={copy.savedSets.label}
         color="vibrant"
         orientation="vertical"
+        fab={canEdit && <EditKeysetFab vertical />}
       >
         <SeedColorButton seedColor={seedColor} vertical />
       </Toolbar>
@@ -178,6 +201,7 @@ export function SavedSetsStatus({ children, seedColor }: SavedSetsStatusProps) {
         className="keyset-detail__mobile-toolbar"
         aria-label={copy.savedSets.label}
         color="vibrant"
+        fab={canEdit && <EditKeysetFab />}
       >
         {children}
         <SeedColorButton seedColor={seedColor} />
@@ -188,8 +212,10 @@ export function SavedSetsStatus({ children, seedColor }: SavedSetsStatusProps) {
 
 export function DetailActions(props: DetailActionsProps) {
   const errorComponent = useCallback(
-    (error: ErrorComponentProps) => <SavedSetsError {...error} seedColor={props.seedColor} />,
-    [props.seedColor],
+    (error: ErrorComponentProps) => (
+      <SavedSetsError {...error} seedColor={props.seedColor} canEdit={props.canEdit} />
+    ),
+    [props.seedColor, props.canEdit],
   );
   return (
     <QueryErrorResetBoundary>
@@ -201,7 +227,7 @@ export function DetailActions(props: DetailActionsProps) {
         >
           <Suspense
             fallback={
-              <SavedSetsStatus seedColor={props.seedColor}>
+              <SavedSetsStatus seedColor={props.seedColor} canEdit={props.canEdit}>
                 <LoadingIndicator label={copy.savedSets.loading} />
               </SavedSetsStatus>
             }
@@ -217,10 +243,11 @@ export function DetailActions(props: DetailActionsProps) {
 function SavedSetsError({
   reset,
   seedColor,
-}: ErrorComponentProps & Pick<DetailActionsProps, "seedColor">) {
+  canEdit,
+}: ErrorComponentProps & Pick<DetailActionsProps, "seedColor" | "canEdit">) {
   const queryReset = useQueryErrorResetBoundary();
   return (
-    <SavedSetsStatus seedColor={seedColor}>
+    <SavedSetsStatus seedColor={seedColor} canEdit={canEdit}>
       <div role="alert">
         {copy.savedSets.loadError}{" "}
         <Button
@@ -237,7 +264,7 @@ function SavedSetsError({
   );
 }
 
-function SavedSetsData({ supabase, accountId, keysetId, seedColor }: DetailActionsProps) {
+function SavedSetsData({ supabase, accountId, keysetId, seedColor, canEdit }: DetailActionsProps) {
   const queryClient = useQueryClient();
   const dispatch = useAppDispatch();
   const add = useServerFn(addUserKeyset);
@@ -364,6 +391,7 @@ function SavedSetsData({ supabase, accountId, keysetId, seedColor }: DetailActio
       <SavedSetButtons
         selected={displayedSelection}
         seedColor={seedColor}
+        canEdit={canEdit}
         onToggle={(request) => debouncers[request.category].maybeExecute(request)}
       />
       {memberships.isRefetchError && (
