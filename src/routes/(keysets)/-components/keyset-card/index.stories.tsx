@@ -107,6 +107,13 @@ export const ImpreciseLaunchPeriod = meta.story({
   },
 });
 
+export const InterestCheckDate = meta.story({
+  args: { keysetOverrides: { gb_launch: null, gb_end: null } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("IC posted 31 Oct 2019")).toBeVisible();
+  },
+});
+
 export const ImageUnavailable = meta.story({
   args: { keysetOverrides: { thumbnail: "/missing-keyset-thumbnail.png" } },
   play: async ({ args, canvas }) => {

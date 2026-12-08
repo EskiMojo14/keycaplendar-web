@@ -1,6 +1,6 @@
 import { expect, test } from "vite-plus/test";
 
-import { formatKeysetPeriod, type KeysetPeriodInput } from "./period";
+import { formatKeysetPeriod, formatKeysetSupportingDate, type KeysetPeriodInput } from "./period";
 
 interface PeriodCase {
   name: string;
@@ -53,4 +53,11 @@ const periodCases: Array<PeriodCase> = [
 
 test.each(periodCases)("$name", ({ input, expected }) => {
   expect(formatKeysetPeriod(input)).toBe(expected);
+});
+
+test("shows the interest-check date only when both group-buy dates are missing", () => {
+  const dates = { icDate: "2019-10-31", start: null, startPrecision: "day", end: null } as const;
+  expect(formatKeysetSupportingDate(dates)).toBe("IC posted 31 Oct 2019");
+  expect(formatKeysetSupportingDate({ ...dates, start: "2020-01-07" })).toBe("From 7 Jan 2020");
+  expect(formatKeysetSupportingDate({ ...dates, end: "2020-01-31" })).toBe("Until 31 Jan 2020");
 });
