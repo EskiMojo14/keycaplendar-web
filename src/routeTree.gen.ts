@@ -17,13 +17,13 @@ import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
 import { Route as StatisticsTabRouteImport } from './routes/statistics/$tab'
 import { Route as keysetsexploreChar123TabChar125RouteImport } from './routes/(keysets)/(explore)/{-$tab}'
 import { Route as keysetsSignedInEditorRouteRouteImport } from './routes/(keysets)/_signed-in/_editor/route'
-import { Route as keysetsKeysetsIdRouteImport } from './routes/(keysets)/keysets/$id'
 import { Route as keysetsSearchIndexRouteImport } from './routes/(keysets)/search/index'
 import { Route as AdminUsersIndexRouteImport } from './routes/admin/users/index'
 import { Route as cssExtendedColorsV1Char123hexChar125DotcssRouteImport } from './routes/(css)/extended-colors/v1/{$hex}[.]css'
 import { Route as cssPalettesV1Char123hexChar125DotcssRouteImport } from './routes/(css)/palettes/v1/{$hex}[.]css'
 import { Route as keysetsSignedInEditorCreateRouteImport } from './routes/(keysets)/_signed-in/_editor/create'
 import { Route as keysetsSignedInMySetsTabRouteImport } from './routes/(keysets)/_signed-in/my-sets/$tab'
+import { Route as keysetsKeysetsIdChar123DisplayNameChar125RouteImport } from './routes/(keysets)/keysets/$id.{-$displayName}'
 import { Route as keysetsSignedInEditorEditIdRouteImport } from './routes/(keysets)/_signed-in/_editor/edit/$id'
 
 const AdminRouteRoute = AdminRouteRouteImport.update({
@@ -66,11 +66,6 @@ const keysetsSignedInEditorRouteRoute =
     id: '/_editor',
     getParentRoute: () => keysetsSignedInRouteRoute,
   } as any)
-const keysetsKeysetsIdRoute = keysetsKeysetsIdRouteImport.update({
-  id: '/(keysets)/keysets/$id',
-  path: '/keysets/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const keysetsSearchIndexRoute = keysetsSearchIndexRouteImport.update({
   id: '/(keysets)/search/',
   path: '/search/',
@@ -105,6 +100,12 @@ const keysetsSignedInMySetsTabRoute =
     path: '/my-sets/$tab',
     getParentRoute: () => keysetsSignedInRouteRoute,
   } as any)
+const keysetsKeysetsIdChar123DisplayNameChar125Route =
+  keysetsKeysetsIdChar123DisplayNameChar125RouteImport.update({
+    id: '/(keysets)/keysets/$id/{-$displayName}',
+    path: '/keysets/$id/{-$displayName}',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const keysetsSignedInEditorEditIdRoute =
   keysetsSignedInEditorEditIdRouteImport.update({
     id: '/edit/$id',
@@ -120,13 +121,13 @@ export interface FileRoutesByFullPath {
   '/statistics/$tab': typeof StatisticsTabRoute
   '/admin/': typeof AdminIndexRoute
   '/{-$tab}': typeof keysetsexploreChar123TabChar125Route
-  '/keysets/$id': typeof keysetsKeysetsIdRoute
   '/search/': typeof keysetsSearchIndexRoute
   '/admin/users/': typeof AdminUsersIndexRoute
   '/extended-colors/v1/{$hex}.css': typeof cssExtendedColorsV1Char123hexChar125DotcssRoute
   '/palettes/v1/{$hex}.css': typeof cssPalettesV1Char123hexChar125DotcssRoute
   '/create': typeof keysetsSignedInEditorCreateRoute
   '/my-sets/$tab': typeof keysetsSignedInMySetsTabRoute
+  '/keysets/$id/{-$displayName}': typeof keysetsKeysetsIdChar123DisplayNameChar125Route
   '/edit/$id': typeof keysetsSignedInEditorEditIdRoute
 }
 export interface FileRoutesByTo {
@@ -136,13 +137,13 @@ export interface FileRoutesByTo {
   '/statistics/$tab': typeof StatisticsTabRoute
   '/admin': typeof AdminIndexRoute
   '/{-$tab}': typeof keysetsexploreChar123TabChar125Route
-  '/keysets/$id': typeof keysetsKeysetsIdRoute
   '/search': typeof keysetsSearchIndexRoute
   '/admin/users': typeof AdminUsersIndexRoute
   '/extended-colors/v1/{$hex}.css': typeof cssExtendedColorsV1Char123hexChar125DotcssRoute
   '/palettes/v1/{$hex}.css': typeof cssPalettesV1Char123hexChar125DotcssRoute
   '/create': typeof keysetsSignedInEditorCreateRoute
   '/my-sets/$tab': typeof keysetsSignedInMySetsTabRoute
+  '/keysets/$id/{-$displayName}': typeof keysetsKeysetsIdChar123DisplayNameChar125Route
   '/edit/$id': typeof keysetsSignedInEditorEditIdRoute
 }
 export interface FileRoutesById {
@@ -155,13 +156,13 @@ export interface FileRoutesById {
   '/admin/': typeof AdminIndexRoute
   '/(keysets)/_signed-in/_editor': typeof keysetsSignedInEditorRouteRouteWithChildren
   '/(keysets)/(explore)/{-$tab}': typeof keysetsexploreChar123TabChar125Route
-  '/(keysets)/keysets/$id': typeof keysetsKeysetsIdRoute
   '/(keysets)/search/': typeof keysetsSearchIndexRoute
   '/admin/users/': typeof AdminUsersIndexRoute
   '/(css)/extended-colors/v1/{$hex}.css': typeof cssExtendedColorsV1Char123hexChar125DotcssRoute
   '/(css)/palettes/v1/{$hex}.css': typeof cssPalettesV1Char123hexChar125DotcssRoute
   '/(keysets)/_signed-in/_editor/create': typeof keysetsSignedInEditorCreateRoute
   '/(keysets)/_signed-in/my-sets/$tab': typeof keysetsSignedInMySetsTabRoute
+  '/(keysets)/keysets/$id/{-$displayName}': typeof keysetsKeysetsIdChar123DisplayNameChar125Route
   '/(keysets)/_signed-in/_editor/edit/$id': typeof keysetsSignedInEditorEditIdRoute
 }
 export interface FileRouteTypes {
@@ -174,13 +175,13 @@ export interface FileRouteTypes {
     | '/statistics/$tab'
     | '/admin/'
     | '/{-$tab}'
-    | '/keysets/$id'
     | '/search/'
     | '/admin/users/'
     | '/extended-colors/v1/{$hex}.css'
     | '/palettes/v1/{$hex}.css'
     | '/create'
     | '/my-sets/$tab'
+    | '/keysets/$id/{-$displayName}'
     | '/edit/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -190,13 +191,13 @@ export interface FileRouteTypes {
     | '/statistics/$tab'
     | '/admin'
     | '/{-$tab}'
-    | '/keysets/$id'
     | '/search'
     | '/admin/users'
     | '/extended-colors/v1/{$hex}.css'
     | '/palettes/v1/{$hex}.css'
     | '/create'
     | '/my-sets/$tab'
+    | '/keysets/$id/{-$displayName}'
     | '/edit/$id'
   id:
     | '__root__'
@@ -208,13 +209,13 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/(keysets)/_signed-in/_editor'
     | '/(keysets)/(explore)/{-$tab}'
-    | '/(keysets)/keysets/$id'
     | '/(keysets)/search/'
     | '/admin/users/'
     | '/(css)/extended-colors/v1/{$hex}.css'
     | '/(css)/palettes/v1/{$hex}.css'
     | '/(keysets)/_signed-in/_editor/create'
     | '/(keysets)/_signed-in/my-sets/$tab'
+    | '/(keysets)/keysets/$id/{-$displayName}'
     | '/(keysets)/_signed-in/_editor/edit/$id'
   fileRoutesById: FileRoutesById
 }
@@ -225,10 +226,10 @@ export interface RootRouteChildren {
   AuthCallbackRoute: typeof AuthCallbackRoute
   StatisticsTabRoute: typeof StatisticsTabRoute
   keysetsexploreChar123TabChar125Route: typeof keysetsexploreChar123TabChar125Route
-  keysetsKeysetsIdRoute: typeof keysetsKeysetsIdRoute
   keysetsSearchIndexRoute: typeof keysetsSearchIndexRoute
   cssExtendedColorsV1Char123hexChar125DotcssRoute: typeof cssExtendedColorsV1Char123hexChar125DotcssRoute
   cssPalettesV1Char123hexChar125DotcssRoute: typeof cssPalettesV1Char123hexChar125DotcssRoute
+  keysetsKeysetsIdChar123DisplayNameChar125Route: typeof keysetsKeysetsIdChar123DisplayNameChar125Route
 }
 
 declare module '@tanstack/react-router' {
@@ -289,13 +290,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof keysetsSignedInEditorRouteRouteImport
       parentRoute: typeof keysetsSignedInRouteRoute
     }
-    '/(keysets)/keysets/$id': {
-      id: '/(keysets)/keysets/$id'
-      path: '/keysets/$id'
-      fullPath: '/keysets/$id'
-      preLoaderRoute: typeof keysetsKeysetsIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/(keysets)/search/': {
       id: '/(keysets)/search/'
       path: '/search'
@@ -337,6 +331,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/my-sets/$tab'
       preLoaderRoute: typeof keysetsSignedInMySetsTabRouteImport
       parentRoute: typeof keysetsSignedInRouteRoute
+    }
+    '/(keysets)/keysets/$id/{-$displayName}': {
+      id: '/(keysets)/keysets/$id/{-$displayName}'
+      path: '/keysets/$id/{-$displayName}'
+      fullPath: '/keysets/$id/{-$displayName}'
+      preLoaderRoute: typeof keysetsKeysetsIdChar123DisplayNameChar125RouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/(keysets)/_signed-in/_editor/edit/$id': {
       id: '/(keysets)/_signed-in/_editor/edit/$id'
@@ -398,12 +399,13 @@ const rootRouteChildren: RootRouteChildren = {
   AuthCallbackRoute: AuthCallbackRoute,
   StatisticsTabRoute: StatisticsTabRoute,
   keysetsexploreChar123TabChar125Route: keysetsexploreChar123TabChar125Route,
-  keysetsKeysetsIdRoute: keysetsKeysetsIdRoute,
   keysetsSearchIndexRoute: keysetsSearchIndexRoute,
   cssExtendedColorsV1Char123hexChar125DotcssRoute:
     cssExtendedColorsV1Char123hexChar125DotcssRoute,
   cssPalettesV1Char123hexChar125DotcssRoute:
     cssPalettesV1Char123hexChar125DotcssRoute,
+  keysetsKeysetsIdChar123DisplayNameChar125Route:
+    keysetsKeysetsIdChar123DisplayNameChar125Route,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

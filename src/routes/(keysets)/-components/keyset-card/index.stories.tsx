@@ -49,7 +49,7 @@ export const Default = meta.story({
     await expect(canvas.getByRole("heading", { name: "KAT Lich" })).toBeVisible();
     await expect(canvas.getByRole("link", { name: "KAT Lich" })).toHaveAttribute(
       "href",
-      `/keysets/${katLich.id}`,
+      `/keysets/${katLich.id}/KAT%20Lich`,
     );
     await expect(canvas.getByText("eskimojo")).toBeVisible();
     await expect(canvas.queryByText("Closed")).not.toBeInTheDocument();

@@ -38,3 +38,15 @@ host. Twitter's `twitter:url` is emitted alongside Open Graph's URL. Each page
 supplies its own canonical path without search parameters or fragments.
 `/calendar` uses `/` as its canonical path. The root fallback omits a canonical
 path so it doesn't add a second canonical link to child pages.
+
+Keyset detail URLs use `/keysets/$id/{-$displayName}`. The optional final segment
+is the human-readable profile and colourway, encoded as a single path parameter.
+It never participates in catalogue queries or identifies a different keyset:
+the ID remains the sole lookup and query-cache key. Cards include their current
+name in links; legacy ID-only links remain valid.
+
+Each load revalidates details by ID, including when revisiting a cached keyset,
+and replaces a missing or outdated name with the loaded name.
+The replacement preserves search parameters, fragments
+and navigation state without adding a Back entry. Canonical and social page URLs
+include the loaded name, never an unverified name supplied in the URL.

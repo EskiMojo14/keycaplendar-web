@@ -20,7 +20,7 @@ interface RouterDependencies {
   history?: RouterHistory;
 }
 
-const keysetDetailPath = /^\/keysets\/[^/]+\/?$/;
+const keysetDetailPath = /^\/keysets\/[^/]+(?:\/[^/]+)?\/?$/;
 
 function stringifySearchValue(value: unknown): string {
   const serialized = JSON.stringify(value, (_key, nestedValue) =>
