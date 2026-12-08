@@ -13,7 +13,7 @@ import { SavedSetButtons } from "./-detail-actions";
 import "./-detail.css";
 
 const meta = preview.meta({
-  title: "Features/Keysets/Detail",
+  title: "Features/Keyset/Detail",
   component: KeysetDetail,
   args: { keyset: { ...katLich, thumbnail: katLichThumbnail } },
   parameters: { layout: "fullscreen" },
