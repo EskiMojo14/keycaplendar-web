@@ -2,10 +2,13 @@ import { createClient } from "@supabase/supabase-js";
 import { QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { delay, http, HttpResponse } from "msw";
 import { useState, useTransition, type ComponentProps } from "react";
+import { Provider } from "react-redux";
 import { expect, waitFor } from "storybook/test";
 
 import { Button } from "#/shared/components/buttons/button";
+import { SnackbarHost } from "#/shared/components/snackbar";
 import { makeQueryClient } from "#/shared/lib/query";
+import { makeStore } from "#/shared/store";
 import preview from "#storybook/preview";
 import katLichThumbnail from "#test/common/fixtures/kat-lich.png?url";
 import { katLich, wsMizu } from "#test/common/fixtures/keysets";
@@ -68,10 +71,14 @@ const meta = preview.meta({
   decorators: [
     (Story) => {
       const [queryClient] = useState(makeQueryClient);
+      const [store] = useState(makeStore);
       return (
-        <QueryClientProvider client={queryClient}>
-          <Story />
-        </QueryClientProvider>
+        <Provider store={store}>
+          <QueryClientProvider client={queryClient}>
+            <Story />
+            <SnackbarHost />
+          </QueryClientProvider>
+        </Provider>
       );
     },
   ],
@@ -176,9 +183,65 @@ export const EmptyRefreshError = meta.story({
       http.get(endpoint, () => HttpResponse.json({ message: "Unavailable" }, { status: 400 })),
     );
     await userEvent.click(canvas.getByRole("button", { name: "Refresh results" }));
-    await expect(canvas.findByRole("alert", {}, { timeout: 5000 })).resolves.toHaveTextContent(
-      "Saved sets could not be updated. Showing the last loaded sets.",
+    await waitFor(
+      () =>
+        expect(
+          canvas.getByText("Saved sets could not be updated. Showing the last loaded sets."),
+        ).toBeVisible(),
+      { timeout: 5000 },
     );
     await expect(canvas.getByRole("heading", { name: "No favourite sets yet" })).toBeVisible();
+    msw.use(http.get(endpoint, () => resultsResponse(keysets)));
+    await userEvent.click(canvas.getByRole("button", { name: "Retry" }));
+    await expect(canvas.findByRole("heading", { name: "KAT Lich" })).resolves.toBeVisible();
+  },
+});
+
+export const Refreshing = meta.story({
+  render: (args) => <RefreshableResults {...args} />,
+  beforeEach({ msw }) {
+    msw.use(http.get(endpoint, () => resultsResponse(keysets)));
+  },
+  play: async ({ canvas, userEvent, msw }) => {
+    await canvas.findByRole("heading", { name: "KAT Lich" });
+    msw.use(
+      http.get(endpoint, async () => {
+        await delay("infinite");
+        return resultsResponse(keysets);
+      }),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Refresh results" }));
+    await expect(canvas.getByRole("heading", { name: "KAT Lich" })).toBeVisible();
+    await expect(
+      canvas.queryByRole("progressbar", { name: "Loading saved sets…" }),
+    ).not.toBeInTheDocument();
+  },
+});
+
+export const RefreshError = meta.story({
+  render: (args) => <RefreshableResults {...args} />,
+  beforeEach({ msw }) {
+    msw.use(http.get(endpoint, () => resultsResponse(keysets)));
+  },
+  play: async ({ canvas, userEvent, msw }) => {
+    await canvas.findByRole("heading", { name: "KAT Lich" });
+    msw.use(
+      http.get(endpoint, () => HttpResponse.json({ message: "Unavailable" }, { status: 400 })),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Refresh results" }));
+    await waitFor(
+      () =>
+        expect(
+          canvas.getByText("Saved sets could not be updated. Showing the last loaded sets."),
+        ).toBeVisible(),
+      { timeout: 5000 },
+    );
+    await expect(canvas.getByRole("heading", { name: "KAT Lich" })).toBeVisible();
+    msw.use(http.get(endpoint, () => resultsResponse(keysets.slice(1))));
+    await userEvent.click(canvas.getByRole("button", { name: "Retry" }));
+    await expect(canvas.findByRole("heading", { name: "WS Mizu" })).resolves.toBeVisible();
+    await waitFor(() =>
+      expect(canvas.queryByRole("heading", { name: "KAT Lich" })).not.toBeInTheDocument(),
+    );
   },
 });

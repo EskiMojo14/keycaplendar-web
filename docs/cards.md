@@ -184,8 +184,9 @@ The results grid reserves a shared footer row when actions are present.
 
 The `(keysets)` route group colocates Explore, Search and My Sets without
 adding a URL segment. My Sets remains under the group's `_signed-in` layout.
-The shared feature components live in `-components`, which is excluded from
-route generation.
+Search and My Sets share `KeysetGrid` for grouping, card rendering and
+transitions; each page owns its data and result feedback. The shared feature
+components live in `-components`, which is excluded from route generation.
 
 ```tsx
 import { KeysetCard } from "#/routes/(keysets)/-components/keyset-card";
