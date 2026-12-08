@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 
+import { Wordmark } from "#/shared/components/wordmark";
 import { pageMetadata } from "#/shared/lib/metadata";
 import { savedSetMembershipOptions } from "#/shared/lib/user-keyset-queries";
 import { promiseAllKeyed } from "#/utils";
@@ -17,6 +18,7 @@ export const Route = createFileRoute("/(keysets)/keysets/$id")({
   staticData: {
     hideMobileNavigationWhenSignedIn: true,
     appBar: {
+      title: <Wordmark />,
       navigation: <DetailBack />,
     },
   },
