@@ -17,10 +17,12 @@ export function exploreKeysetsOptions(
   tab: Tab,
   sort: SortSelection<KeysetSortBy>,
   groupBy: KeysetGrouping,
+  profiles?: ReadonlyArray<string>,
 ) {
   return keysetResultsOptions(supabase, exploreKeysetsAccountKey(accountId), {
     tab,
     sort,
     groupBy,
+    profiles,
   });
 }

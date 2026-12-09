@@ -28,6 +28,7 @@ import { ExploreContent } from ".";
 import "./index.css";
 import "#/routes/(keysets)/(explore)/-components/explore-filter-drawer/index.css";
 import "#/routes/(keysets)/search/-components/results/index.css";
+import "#/shared/components/filter-controls/index.css";
 
 const supabase = createClient<Database>("https://explore.storybook.test", "storybook-public-key", {
   auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
@@ -41,6 +42,7 @@ const examples = [
 type ExploreStoryProps = ComponentProps<typeof ExploreContent>;
 interface ResultRequest {
   p_group_by: string;
+  p_profiles?: Array<string>;
 }
 type ResultExample = (typeof examples)[number] & { group_value: string | null };
 
@@ -49,6 +51,7 @@ function ExploreStory(args: ExploreStoryProps) {
     sortBy: args.sortBy,
     sortDir: args.sortDir,
     groupBy: args.groupBy,
+    profiles: args.profiles,
   });
   const defaults = exploreSortDefaults[args.tab];
   const modified =
@@ -57,13 +60,22 @@ function ExploreStory(args: ExploreStoryProps) {
     selection.groupBy !== defaultKeysetGrouping(defaults.sortBy);
   return (
     <>
-      <TopAppBar title="KeycapLendar" actions={<ExploreFiltersAction modified={modified} />} />
+      <TopAppBar
+        title="KeycapLendar"
+        actions={
+          <ExploreFiltersAction
+            modified={modified}
+            filtersModified={selection.profiles !== undefined}
+          />
+        }
+      />
       <ExploreContent
         {...args}
         {...selection}
         modified={modified}
         onSortChange={(next) => {
           setSelection((previous) => ({
+            ...previous,
             ...next,
             groupBy:
               previous.sortBy === next.sortBy
@@ -77,8 +89,16 @@ function ExploreStory(args: ExploreStoryProps) {
           args.onGroupByChange(groupBy);
         }}
         onResetSort={() => {
-          setSelection({ ...defaults, groupBy: defaultKeysetGrouping(defaults.sortBy) });
+          setSelection((previous) => ({
+            ...previous,
+            ...defaults,
+            groupBy: defaultKeysetGrouping(defaults.sortBy),
+          }));
           args.onResetSort();
+        }}
+        onProfilesChange={(profiles) => {
+          setSelection((previous) => ({ ...previous, profiles }));
+          args.onProfilesChange(profiles);
         }}
       />
     </>
@@ -97,6 +117,7 @@ const meta = preview.meta({
     onSortChange: fn(),
     onGroupByChange: fn(),
     onResetSort: fn(),
+    onProfilesChange: fn(),
   },
   render: (args) => <ExploreStory {...args} />,
   parameters: {
@@ -123,14 +144,21 @@ const meta = preview.meta({
   beforeEach({ msw }) {
     msw.use(
       http.post<never, ResultRequest>(endpoint, async ({ request }) => {
-        const { p_group_by: groupBy } = await request.json();
-        const entries = examples.flatMap((keyset): Array<ResultExample> =>
+        const { p_group_by: groupBy, p_profiles: profiles } = await request.json();
+        const matching =
+          profiles === undefined
+            ? examples
+            : examples.filter((item) => profiles.includes(item.profile));
+        const entries = matching.flatMap((keyset): Array<ResultExample> =>
           groupBy === "designer"
             ? keyset.designers.map((designer) => ({ ...keyset, group_value: designer }))
             : [{ ...keyset, group_value: null }],
         );
         return HttpResponse.json(entries);
       }),
+      http.get("https://explore.storybook.test/rest/v1/profiles", () =>
+        HttpResponse.json([{ name: "KAT" }, { name: "WS" }]),
+      ),
     );
   },
 });
@@ -186,11 +214,30 @@ export const Filters = meta.story({
     await expect(filter).not.toHaveAccessibleDescription();
     await expect(reset).toBeDisabled();
     await expect(canvas.getByRole("heading", { name: "Filters" })).toBeVisible();
-    await expect(canvas.getByText("Filters are coming soon.")).toBeVisible();
+    await expect(canvas.getByRole("combobox", { name: "Profiles" })).toHaveValue("All selected");
     await userEvent.click(canvas.getByRole("button", { name: "Close" }));
     await waitFor(() =>
       expect(canvas.queryByRole("dialog", { name: "Sort and filter" })).not.toBeInTheDocument(),
     );
+  },
+});
+
+export const ProfileFiltering = meta.story({
+  play: async ({ canvas, userEvent, args }) => {
+    await expect(canvas.findByRole("heading", { name: "KAT Lich" })).resolves.toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Sort and filter" }));
+    await expect(canvas.findByRole("combobox", { name: "Profiles" })).resolves.toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Select no Profiles" }));
+    await expect(canvas.findByRole("heading", { name: "No matching sets" })).resolves.toBeVisible();
+    await userEvent.click(canvas.getByRole("combobox", { name: "Profiles" }));
+    await userEvent.click(canvas.getByRole("option", { name: "KAT" }));
+    await userEvent.keyboard("{Escape}");
+    await expect(canvas.findByRole("heading", { name: "KAT Lich" })).resolves.toBeVisible();
+    await expect(canvas.queryByRole("heading", { name: "WS Mizu" })).not.toBeInTheDocument();
+    await expect(args.onProfilesChange).toHaveBeenLastCalledWith(["KAT"]);
+    await expect(
+      canvas.getByRole("button", { name: "Sort and filter" }),
+    ).toHaveAccessibleDescription("Filters changed");
   },
 });
 

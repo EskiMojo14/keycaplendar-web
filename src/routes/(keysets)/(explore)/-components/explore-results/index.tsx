@@ -33,6 +33,7 @@ export interface ExploreResultsProps {
   tab: Tab;
   sort: SortSelection<KeysetSortBy>;
   groupBy: KeysetGrouping;
+  profiles?: ReadonlyArray<string>;
 }
 
 export function ExploreResults(props: ExploreResultsProps) {
@@ -41,7 +42,9 @@ export function ExploreResults(props: ExploreResultsProps) {
     <QueryErrorResetBoundary>
       {() => (
         <CatchBoundary
-          getResetKey={() => JSON.stringify([account?.id, props.tab, props.sort, props.groupBy])}
+          getResetKey={() =>
+            JSON.stringify([account?.id, props.tab, props.sort, props.groupBy, props.profiles])
+          }
           errorComponent={ResultsError}
           onCatch={(error) => console.error("Could not load Explore sets.", error)}
         >
@@ -83,11 +86,11 @@ function ResultsError({ reset }: ErrorComponentProps) {
   );
 }
 
-function ResultsData({ tab, sort, groupBy }: ExploreResultsProps) {
+function ResultsData({ tab, sort, groupBy, profiles }: ExploreResultsProps) {
   const { supabase, account } = rootRouteApi.useRouteContext();
   const accountId = account?.id ?? null;
   const results = useSuspenseInfiniteQuery(
-    exploreKeysetsOptions(supabase, accountId, tab, sort, groupBy),
+    exploreKeysetsOptions(supabase, accountId, tab, sort, groupBy, profiles),
   );
   const favourites = useFavourites(supabase, accountId, results.data.pages);
   const entries = useMemo(
@@ -111,7 +114,7 @@ function ResultsData({ tab, sort, groupBy }: ExploreResultsProps) {
       <EmptyState
         backdrop={backdrop}
         icon={<MdSymbol>{copy.tabs.tab[tab].icon}</MdSymbol>}
-        title={copy.panel[tab]}
+        title={profiles === undefined ? copy.panel[tab] : copy.filters.filter.noMatches}
         headingLevel={1}
       />
     );

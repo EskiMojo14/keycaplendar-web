@@ -1,0 +1,86 @@
+import BEMHelper from "react-bem-helper";
+
+import { Button } from "#/shared/components/buttons/button";
+import { ButtonGroup } from "#/shared/components/buttons/button-group";
+import {
+  AutocompleteField,
+  type AutocompleteFieldOption,
+} from "#/shared/components/text-field/autocomplete-field";
+
+import * as copy from "./copy";
+
+const bem = BEMHelper("filter-controls");
+
+export interface FilterControlsProps<Value extends string> {
+  label: string;
+  options: ReadonlyArray<AutocompleteFieldOption<Value>>;
+  value: ReadonlyArray<Value> | undefined;
+  onChange: (value: ReadonlyArray<Value> | undefined) => void;
+}
+
+export function FilterControls<Value extends string>({
+  label,
+  options,
+  value,
+  onChange,
+}: FilterControlsProps<Value>) {
+  const available = options.filter((option) => !option.disabled).map((option) => option.value);
+  const selected = value ?? available;
+  return (
+    <div {...bem()}>
+      <AutocompleteField
+        label={label}
+        options={options}
+        multiple
+        value={selected}
+        onValueChange={(next) => {
+          const allSelected =
+            available.length > 0 &&
+            next.length === available.length &&
+            available.every((item) => next.includes(item));
+          onChange(allSelected ? undefined : next);
+        }}
+        formatSelection={(items) => {
+          if (value === undefined) return copy.allSelected;
+          if (items.length === 0) return copy.noneSelected;
+          const labels = items.slice(0, 2).map((item) => item.label);
+          const remaining = items.length - labels.length;
+          return `${labels.join(", ")}${remaining > 0 ? `, ${copy.more(remaining)}` : ""}`;
+        }}
+      />
+      <div {...bem({ element: "actions" })}>
+        <ButtonGroup variant="connected" size="small" aria-label={copy.selectionActions(label)}>
+          <Button
+            type="button"
+            color="tonal"
+            aria-label={copy.selectAll(label)}
+            onClick={() => onChange(undefined)}
+          >
+            {copy.all}
+          </Button>
+          <Button
+            type="button"
+            color="tonal"
+            aria-label={copy.selectNone(label)}
+            onClick={() => onChange([])}
+          >
+            {copy.none}
+          </Button>
+          <Button
+            type="button"
+            color="tonal"
+            aria-label={copy.invertSelection(label)}
+            onClick={() => {
+              const inverted = available.filter((item) => !selected.includes(item));
+              onChange(
+                inverted.length === available.length && available.length > 0 ? undefined : inverted,
+              );
+            }}
+          >
+            {copy.invert}
+          </Button>
+        </ButtonGroup>
+      </div>
+    </div>
+  );
+}

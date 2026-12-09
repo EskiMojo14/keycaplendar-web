@@ -125,14 +125,15 @@ or closing the drawer.
 
 The filter button shows a dot badge, with an accessible description, when
 the resolved sort field, direction or grouping differs from the current tab's
-defaults. Explicit URL values equal to those defaults do not show a badge.
+defaults, or a profile filter is active. Explicit URL sort values equal to
+those defaults do not show a badge.
 **Reset** beside the Sort heading clears all three overrides, preserving unrelated query parameters
 and leaving the drawer open. It is disabled while the selection is at its defaults.
 The route-specific `ExploreFilterDrawer` component owns the drawer content,
 open-state wiring and cleanup; the route owns URL state and reset navigation.
 
-The Explore view panels remain placeholders; these
-controls currently configure URL state rather than a keyset query.
+Explore applies sorting and grouping to the paginated catalogue query. Its
+profile filter is independent of the sort reset and survives tab changes.
 
 ### Migrating the grouping API
 

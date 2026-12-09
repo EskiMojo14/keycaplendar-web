@@ -69,7 +69,7 @@ test("filters remain available alongside the explore views", async ({
   await expect(sheet.getByRole("combobox", { name: "Sort by" })).toHaveValue("Group-buy launch");
   await expect(sheet.getByRole("combobox", { name: "Group by" })).toHaveValue("Group-buy month");
   await expect(sheet.getByRole("heading", { name: "Filters" })).toBeVisible();
-  await expect(sheet.getByText("Filters are coming soon.")).toBeVisible();
+  await expect(sheet.getByRole("combobox", { name: "Profiles" })).toHaveValue("All selected");
   await explorePage.getTab("live").select();
   await expect(sheet).toBeVisible();
   await filters.click();
@@ -78,6 +78,23 @@ test("filters remain available alongside the explore views", async ({
   await expect(sheet).toBeVisible();
   await sheet.getByRole("button", { name: "Close" }).click();
   await expect(sheet).toBeHidden();
+});
+
+test("profile filters persist across tabs and reloads", async ({ explorePage, page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await explorePage.goto();
+  await page.getByRole("button", { name: "Sort and filter" }).click();
+  const sheet = page.getByRole("dialog", { name: "Sort and filter" });
+  await page.getByRole("button", { name: "Select no Profiles" }).click();
+  await expect(page.getByRole("heading", { name: "No matching sets" })).toBeVisible();
+  await expect(page).toHaveURL((url) => url.searchParams.has("profiles"));
+  await explorePage.getTab("archive").select();
+  await page.reload();
+  await page.getByRole("button", { name: "Sort and filter" }).click();
+  await expect(sheet.getByRole("combobox", { name: "Profiles" })).toHaveValue("None selected");
+  await expect(page.getByRole("heading", { name: "No matching sets" })).toBeVisible();
+  await page.getByRole("button", { name: "Select all Profiles" }).click();
+  await expect(page).toHaveURL((url) => !url.searchParams.has("profiles"));
 });
 
 test("Explore uses each tab's defaults when the URL has no sort overrides", async ({

@@ -1,4 +1,11 @@
-import { useEffect } from "react";
+import {
+  QueryErrorResetBoundary,
+  queryOptions,
+  useQueryErrorResetBoundary,
+  useSuspenseQuery,
+} from "@tanstack/react-query";
+import { CatchBoundary, getRouteApi, type ErrorComponentProps } from "@tanstack/react-router";
+import { Suspense, useEffect } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { exploreSortDefaults, type Tab } from "#/routes/(keysets)/(explore)/-constants";
@@ -9,12 +16,15 @@ import {
 } from "#/routes/(keysets)/-components/keyset-group";
 import { keysetSortOptions, type KeysetSortBy } from "#/routes/(keysets)/-components/keyset-sort";
 import * as sortCopy from "#/routes/(keysets)/-components/keyset-sort-copy";
+import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
 import { Badge, BadgedBox } from "#/shared/components/badge";
 import { Button } from "#/shared/components/buttons/button";
 import { IconButton } from "#/shared/components/buttons/icon-button";
+import { FilterControls } from "#/shared/components/filter-controls";
 import { SideSheet } from "#/shared/components/side-sheet";
 import { SortControls, type SortSelection } from "#/shared/components/sort-modal";
 import { MdSymbol } from "#/shared/components/symbol";
+import type { createClient } from "#/shared/lib/supabase";
 import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
 import {
   exploreFiltersOpenChanged,
@@ -23,6 +33,7 @@ import {
 } from "#/shared/store/ui";
 
 const bem = BEMHelper("explore-filter-drawer");
+const rootRouteApi = getRouteApi("__root__");
 
 export interface ExploreFilterDrawerProps extends SortSelection<KeysetSortBy> {
   tab: Tab;
@@ -31,13 +42,19 @@ export interface ExploreFilterDrawerProps extends SortSelection<KeysetSortBy> {
   onSortChange: (selection: SortSelection<KeysetSortBy>) => void;
   onGroupByChange: (groupBy: KeysetGrouping) => void;
   onResetSort: () => void;
+  profiles?: ReadonlyArray<string>;
+  onProfilesChange: (profiles: ReadonlyArray<string> | undefined) => void;
 }
 
 interface ExploreFiltersActionProps {
   modified?: boolean;
+  filtersModified?: boolean;
 }
 
-export function ExploreFiltersAction({ modified = false }: ExploreFiltersActionProps) {
+export function ExploreFiltersAction({
+  modified = false,
+  filtersModified = false,
+}: ExploreFiltersActionProps) {
   const filtersOpen = useAppSelector(selectExploreFiltersOpen);
   const dispatch = useAppDispatch();
 
@@ -46,13 +63,21 @@ export function ExploreFiltersAction({ modified = false }: ExploreFiltersActionP
       type="button"
       color="standard"
       aria-label={copy.filters.label}
-      aria-description={modified ? copy.filters.sort.modified : undefined}
+      aria-description={
+        modified && filtersModified
+          ? copy.filters.filter.sortAndFilterModified
+          : modified
+            ? copy.filters.sort.modified
+            : filtersModified
+              ? copy.filters.filter.modified
+              : undefined
+      }
       aria-haspopup="dialog"
       aria-expanded={filtersOpen}
       tooltip={copy.filters.label}
       tooltipOpts={{ placement: "bottom" }}
       icon={
-        <BadgedBox badge={modified && <Badge />}>
+        <BadgedBox badge={(modified || filtersModified) && <Badge />}>
           <MdSymbol>filter_list</MdSymbol>
         </BadgedBox>
       }
@@ -70,6 +95,8 @@ export function ExploreFilterDrawer({
   onSortChange,
   onGroupByChange,
   onResetSort,
+  profiles,
+  onProfilesChange,
 }: ExploreFilterDrawerProps) {
   const filtersOpen = useAppSelector(selectExploreFiltersOpen);
   const dispatch = useAppDispatch();
@@ -121,8 +148,87 @@ export function ExploreFilterDrawer({
       </section>
       <section {...bem({ element: "section" })}>
         <h2>{copy.filters.filter.heading}</h2>
-        <p>{copy.filters.filter.placeholder}</p>
+        {filtersOpen && <ProfileFilter profiles={profiles} onProfilesChange={onProfilesChange} />}
       </section>
     </SideSheet>
+  );
+}
+
+interface ProfileFilterProps {
+  profiles?: ReadonlyArray<string>;
+  onProfilesChange: (profiles: ReadonlyArray<string> | undefined) => void;
+}
+
+function profilesOptions(supabase: ReturnType<typeof createClient>) {
+  return queryOptions({
+    queryKey: ["profiles"],
+    queryFn: async ({ signal }) => {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("name")
+        .order("name")
+        .abortSignal(signal);
+      if (error) {
+        if (!signal.aborted) console.error("Could not load profiles.", error);
+        throw error;
+      }
+      return data.map(({ name }) => ({ value: name, label: name }));
+    },
+  });
+}
+
+function ProfileFilter(props: ProfileFilterProps) {
+  return (
+    <QueryErrorResetBoundary>
+      {() => (
+        <CatchBoundary
+          getResetKey={() => "profiles"}
+          errorComponent={ProfilesError}
+          onCatch={(error) => console.error("Could not load profile filters.", error)}
+        >
+          <Suspense fallback={<p>{copy.filters.filter.loading}</p>}>
+            <ProfileFilterData {...props} />
+          </Suspense>
+        </CatchBoundary>
+      )}
+    </QueryErrorResetBoundary>
+  );
+}
+
+function ProfilesError({ reset }: ErrorComponentProps) {
+  const queryReset = useQueryErrorResetBoundary();
+  return (
+    <div>
+      <p>{copy.filters.filter.error}</p>
+      <Button
+        color="text"
+        onClick={() => {
+          queryReset.reset();
+          reset();
+        }}
+      >
+        {copy.filters.filter.retry}
+      </Button>
+    </div>
+  );
+}
+
+function ProfileFilterData({ profiles, onProfilesChange }: ProfileFilterProps) {
+  const { supabase } = rootRouteApi.useRouteContext();
+  const result = useSuspenseQuery(profilesOptions(supabase));
+  useFetchErrorSnackbar(
+    result.isRefetchError,
+    result.errorUpdatedAt,
+    copy.filters.filter.refreshError,
+    copy.filters.filter.retry,
+    result.refetch,
+  );
+  return (
+    <FilterControls
+      label={copy.filters.filter.profiles}
+      options={result.data}
+      value={profiles}
+      onChange={onProfilesChange}
+    />
   );
 }
