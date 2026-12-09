@@ -8,10 +8,13 @@ interface GridContents {
   groupBy: KeysetGroupBy | undefined;
 }
 
-export function useKeysetGridTransition(entries: Array<KeysetGridEntry>, groupBy?: KeysetGroupBy) {
+export function useKeysetGridTransition<ElementType extends HTMLElement = HTMLOListElement>(
+  entries: Array<KeysetGridEntry>,
+  groupBy?: KeysetGroupBy,
+) {
   const [displayed, setDisplayed] = useState<GridContents>({ entries, groupBy });
   const requested = useRef<GridContents>({ entries, groupBy });
-  const gridRef = useRef<HTMLOListElement>(null);
+  const gridRef = useRef<ElementType>(null);
   const transitionRef = useRef<ViewTransition | null>(null);
   const generationRef = useRef(0);
 

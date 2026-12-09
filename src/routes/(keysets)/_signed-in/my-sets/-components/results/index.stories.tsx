@@ -7,6 +7,7 @@ import { expect, waitFor } from "storybook/test";
 
 import { savedSetsOptions } from "#/routes/(keysets)/_signed-in/my-sets/-queries";
 import { Button } from "#/shared/components/buttons/button";
+import { ViewContext } from "#/shared/components/prefs/context";
 import { SnackbarHost } from "#/shared/components/snackbar";
 import { makeQueryClient } from "#/shared/lib/query";
 import { makeStore } from "#/shared/store";
@@ -93,6 +94,76 @@ export const Populated = meta.story({
     await expect(canvas.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
     await expect(canvas.getByRole("heading", { name: "KAT", level: 2 })).toBeVisible();
     await expect(canvas.getByRole("heading", { name: "WS", level: 2 })).toBeVisible();
+  },
+});
+
+export const ListPreference = meta.story({
+  decorators: [
+    (Story) => (
+      <ViewContext value={{ view: "list", setView: () => {} }}>
+        <Story />
+      </ViewContext>
+    ),
+  ],
+  beforeEach({ msw }) {
+    msw.use(
+      http.get(endpoint, () => resultsResponse(keysets)),
+      http.get("https://my-sets.storybook.test/rest/v1/user_keysets", () =>
+        HttpResponse.json([{ keyset_id: katLich.id }]),
+      ),
+    );
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.findByRole("link", { name: "KAT Lich" })).resolves.toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "KAT", level: 2 })).toBeVisible();
+    await waitFor(() =>
+      expect(canvas.getByRole("button", { name: "Favourite KAT Lich" })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      ),
+    );
+    await expect(canvas.getByRole("button", { name: "Favourite WS Mizu" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+  },
+});
+
+export const ListFavouritesUnavailable = meta.story({
+  decorators: [
+    (Story) => (
+      <ViewContext value={{ view: "list", setView: () => {} }}>
+        <Story />
+      </ViewContext>
+    ),
+  ],
+  beforeEach({ msw }) {
+    msw.use(
+      http.get(endpoint, () => resultsResponse(keysets)),
+      http.get("https://my-sets.storybook.test/rest/v1/user_keysets", () =>
+        HttpResponse.json({ message: "Unavailable" }, { status: 500 }),
+      ),
+    );
+  },
+  play: async ({ canvas, userEvent, msw }) => {
+    await expect(canvas.findByRole("link", { name: "KAT Lich" })).resolves.toBeVisible();
+    await waitFor(() => expect(canvas.getByText("Favourites could not be loaded.")).toBeVisible(), {
+      timeout: 5000,
+    });
+    const favourite = canvas.getByRole("button", { name: "Favourite KAT Lich" });
+    await expect(favourite).toHaveAttribute("aria-disabled", "true");
+    msw.use(
+      http.get("https://my-sets.storybook.test/rest/v1/user_keysets", () =>
+        HttpResponse.json([{ keyset_id: katLich.id }]),
+      ),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Retry favourites" }));
+    await waitFor(() =>
+      expect(canvas.getByRole("button", { name: "Favourite KAT Lich" })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      ),
+    );
   },
 });
 

@@ -15,6 +15,7 @@ export const serverFns = {
     "setSeedColorPreferenceFn": serverFnRef<typeof import("#/shared/lib/preferences.ts")["setSeedColorPreferenceFn"]>("*/_serverFn/f7605944ac7e7bf2bead03636965f78feda1227d4d8161e9752b3d55c0517686"),
     "setSoundPreferenceFn": serverFnRef<typeof import("#/shared/lib/preferences.ts")["setSoundPreferenceFn"]>("*/_serverFn/3231ce1875559e2613904f73dab4f07cd3c4efa45c36a0000474912e720c714b"),
     "setThemePreferenceFn": serverFnRef<typeof import("#/shared/lib/preferences.ts")["setThemePreferenceFn"]>("*/_serverFn/37710a89a2dd3896d9a666a7e23fd79c148575f84ae8fe49babc90eeb80d71c7"),
+    "setViewPreferenceFn": serverFnRef<typeof import("#/shared/lib/preferences.ts")["setViewPreferenceFn"]>("*/_serverFn/412f8b66aedaa15adfe40322b2c74cf6a30a5a8652bd35e15474c0d01c394395"),
   },
   "src/shared/lib/user-keysets.ts": {
     "addUserKeyset": serverFnRef<typeof import("#/shared/lib/user-keysets.ts")["addUserKeyset"]>("*/_serverFn/79471d1ee5c3b5d9690d45bc47e91fba2b6ce3d5065d1748ef46d6e73263c19a"),

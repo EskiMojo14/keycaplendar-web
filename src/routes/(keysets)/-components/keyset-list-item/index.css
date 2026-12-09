@@ -1,4 +1,11 @@
 .keyset-list-item {
+  &__name,
+  &__designer,
+  &__period {
+    display: inline-block;
+    max-inline-size: 100%;
+  }
+
   .list-item__overline,
   .list-item__supporting,
   .list-item__action > .list-item__text {

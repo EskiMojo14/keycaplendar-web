@@ -60,6 +60,22 @@ catalogueTest("signed-out search results do not offer favourites", async ({ page
 });
 
 catalogueTest(
+  "search honours list view and returns to the grouped list",
+  async ({ page, context, baseURL }) => {
+    await context.addCookies([{ name: "keycaplendar-view", value: "list", url: baseURL }]);
+    await page.goto("/search?query=Mizu&sortBy=name&groupBy=profile");
+    const group = page.getByRole("list", { name: "WS" });
+    const link = group.getByRole("link", { name: "WS Mizu", exact: true });
+    await expect(link).toBeVisible();
+    await expect(group.getByRole("button", { name: "Favourite WS Mizu" })).toHaveCount(0);
+    await link.click();
+    await expect(page.getByRole("heading", { name: "WS Mizu", level: 1 })).toBeVisible();
+    await page.goBack();
+    await expect(page.getByRole("list", { name: "WS" })).toBeVisible();
+  },
+);
+
+catalogueTest(
   "card and detail Open page links open the stored website without leaving the application",
   async ({ page }) => {
     await page.context().route(wsMizu.details, (route) =>

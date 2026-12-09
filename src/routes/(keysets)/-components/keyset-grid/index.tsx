@@ -1,13 +1,10 @@
-import { useMemo, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { KeysetCard } from "#/routes/(keysets)/-components/keyset-card";
-import {
-  keysetGroups,
-  type KeysetGridEntry,
-  type KeysetGroupBy,
-} from "#/routes/(keysets)/-components/keyset-group";
+import type { KeysetGroupBy } from "#/routes/(keysets)/-components/keyset-group";
 import { useKeysetGridTransition } from "#/routes/(keysets)/-components/use-keyset-grid-transition";
+import { useKeysetResultEntries } from "#/routes/(keysets)/-components/use-keyset-result-entries";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
 import type { Keyset } from "#/shared/lib/keysets";
 import { useAppSelector } from "#/shared/store/hooks";
@@ -15,7 +12,7 @@ import { selectKeysetDetailTransitionSource } from "#/shared/store/ui";
 
 const bem = BEMHelper("search-results");
 
-interface KeysetGridProps {
+export interface KeysetGridProps {
   keysets: Array<Keyset>;
   groupBy?: KeysetGroupBy;
   designerOrder?: "asc" | "desc";
@@ -33,34 +30,7 @@ export function KeysetGrid({
   renderSummary,
 }: KeysetGridProps) {
   const detailSource = useAppSelector(selectKeysetDetailTransitionSource);
-  const entries = useMemo(() => {
-    const groups = new Map<string | undefined, Array<Keyset>>();
-    for (const keyset of keysets) {
-      const headings = groupBy ? keysetGroups(keyset, groupBy) : [undefined];
-      for (const group of headings) {
-        const members = groups.get(group);
-        if (members) members.push(keyset);
-        else groups.set(group, [keyset]);
-      }
-    }
-    const grouped = [...groups];
-    if (groupBy === "designer" && designerOrder) {
-      const collator = new Intl.Collator("en-GB", { sensitivity: "base" });
-      const direction = designerOrder === "asc" ? 1 : -1;
-      grouped.sort(([a], [b]) => direction * collator.compare(a ?? "", b ?? ""));
-      for (const [, members] of grouped) {
-        members.sort(
-          (a, b) =>
-            collator.compare(a.profile, b.profile) ||
-            collator.compare(a.colorway, b.colorway) ||
-            collator.compare(a.id, b.id),
-        );
-      }
-    }
-    return grouped.flatMap(([group, members]): Array<KeysetGridEntry> =>
-      members.map((keyset) => ({ keyset, group })),
-    );
-  }, [keysets, groupBy, designerOrder]);
+  const entries = useKeysetResultEntries(keysets, groupBy, designerOrder);
   const { displayedEntries, displayedGroupBy, gridRef } = useKeysetGridTransition(entries, groupBy);
   const selectedEntry = displayedEntries.find(
     ({ group, keyset }) => JSON.stringify([group, keyset.id]) === detailSource?.occurrence,

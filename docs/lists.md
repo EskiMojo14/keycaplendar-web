@@ -173,6 +173,18 @@ actions. The list owner supplies `favourite` only for a signed-in user and owns
 its selected state, save operation and error feedback. Text wraps when space is
 limited so the item can grow beyond the three-line minimum.
 
+Search and My Sets render `KeysetList` when the saved view preference is
+`list`. Each group has a separately labelled list and subheading; lists flow
+into two columns when the results container is wide enough. It shares
+grouping and sorting with the card grid, including repeated
+entries for sets with multiple designers. Scoped view transitions animate
+result changes, and the selected row's thumbnail and text transition to and
+from the detail page. Unsupported transitions and reduced motion update
+immediately. Signed-in lists use the same favourite mutation and feedback as
+Search.
+Columns follow list and keyboard order from top to bottom; each column has
+rounded outer corners, including when its last row is unpaired.
+
 ## Migrating from the standard default
 
 Lists without an explicit `variant` now use the segmented style. To retain the

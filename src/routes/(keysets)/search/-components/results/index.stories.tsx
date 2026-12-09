@@ -7,6 +7,7 @@ import { expect, waitFor } from "storybook/test";
 
 import { keysetSearchOptions, searchResultLimit } from "#/routes/(keysets)/search/-queries";
 import { Button } from "#/shared/components/buttons/button";
+import { ViewContext } from "#/shared/components/prefs/context";
 import { SnackbarHost } from "#/shared/components/snackbar";
 import { makeQueryClient } from "#/shared/lib/query";
 import { makeStore } from "#/shared/store";
@@ -95,6 +96,29 @@ export const Default = meta.story({
     await expect(heading).toBeVisible();
     await expect(canvas.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
     await expect(canvas.getByText("Top 2 matches")).toBeVisible();
+  },
+});
+
+export const ListPreference = meta.story({
+  beforeEach({ msw }) {
+    msw.use(http.post(endpoint, () => HttpResponse.json(keysets)));
+  },
+  decorators: [
+    (Story) => {
+      const [view, setView] = useState<"card" | "list">("card");
+      return (
+        <ViewContext value={{ view, setView }}>
+          <Button onClick={() => setView("list")}>Use list view</Button>
+          <Story />
+        </ViewContext>
+      );
+    },
+  ],
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.findByRole("heading", { name: "KAT Lich" })).resolves.toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Use list view" }));
+    await expect(canvas.getByRole("link", { name: "KAT Lich" })).toBeVisible();
+    await expect(canvas.queryByRole("heading", { name: "KAT Lich" })).not.toBeInTheDocument();
   },
 });
 
