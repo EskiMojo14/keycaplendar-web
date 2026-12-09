@@ -47,3 +47,23 @@ export const DetailAppBar = meta.story({
     await expect(canvas.getByRole("button", { name: "Account" })).toBeVisible();
   },
 });
+
+export const NarrowAppBar = DetailAppBar.extend({
+  decorators: [
+    (Story) => (
+      <div style={{ inlineSize: 280, maxInlineSize: "100%" }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.getByRole("heading", { name: "KeycapLendar" })).toBeVisible();
+    await expect(canvas.getByRole("img", { name: "KeycapLendar" })).toBeVisible();
+    await expect(canvas.getByText("KeycapLendar", { exact: true })).not.toBeVisible();
+    const back = canvas.getByRole("button", { name: "Go back" });
+    await userEvent.click(back);
+    await expect(back).toHaveFocus();
+    await expect(canvas.getByRole("button", { name: "Preferences" })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Account" })).toBeVisible();
+  },
+});
