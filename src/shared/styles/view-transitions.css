@@ -205,8 +205,8 @@
   }
 
   &::view-transition-new(root) {
-    animation: seed-colour-reveal var(--md-sys-motion-spring-slow-spatial-duration)
-      var(--md-sys-motion-spring-slow-spatial) both;
+    animation: seed-colour-reveal var(--md-sys-motion-spring-default-spatial-duration)
+      var(--md-sys-motion-spring-default-spatial) both;
     z-index: 1;
   }
 }

@@ -27,6 +27,4 @@ export function unavailableThumbnail(name: string) {
 
 export const openPage = "Open page";
 
-export function applyColours(name: string) {
-  return `Use ${name} colours`;
-}
+export const applyColours = "Apply seed colour";
