@@ -53,6 +53,19 @@ The existing symbol font URL already requests grades through `200`.
 <MdSymbol canFill={false}>history</MdSymbol>
 ```
 
+`ShippingOffSymbol` composes the shipping font glyph with a rounded strike, so
+its fill, optical size and foreground-aware grade follow `MdSymbol`. It accepts
+the same `fill`, `size`, `weight`, `grade` and `opticalSize` controls. The
+standalone `local_shipping_off.svg` is a 24px, grade-zero fallback; it can
+animate its fill but cannot follow the font's grade, weight or optical size.
+The strike and its clearance approximate the rounded off-symbol geometry.
+
+```tsx
+import { ShippingOffSymbol } from "#/shared/components/symbol/shipping-off";
+
+<ShippingOffSymbol fill aria-label="Not shipped" />;
+```
+
 ## Limitations
 
 - Inline `color` or `font` styles bypass PostCSS. If an inline style sets a

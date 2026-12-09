@@ -50,3 +50,50 @@
     transition: none;
   }
 }
+
+.shipping-off-symbol {
+  --shipping-off-optical-size: clamp(20, var(--icon-optical-size, var(--icon-size, 24)), 48);
+  --shipping-off-grade: clamp(
+    -25,
+    var(--icon-grade, calc(var(--md-sys-color-foreground-is-light, 0) * -25)),
+    200
+  );
+  --shipping-off-weight: clamp(100, var(--icon-weight, 400), 700);
+  /* Approximate the rounded off-symbol stroke and clearance across font axes. */
+  --shipping-off-strike-width: max(
+    0.1px,
+    calc(
+      2px - max(0, var(--shipping-off-optical-size) - 24) / 24 * 0.46px +
+        var(--shipping-off-grade) * 0.0052px + min(0, var(--shipping-off-weight) - 400) *
+        0.00424px + max(0, var(--shipping-off-weight) - 400) * 0.0013px
+    )
+  );
+  --shipping-off-clearance: calc(
+    2px + var(--shipping-off-grade) * 0.0052px + max(0, var(--shipping-off-weight) - 400) *
+      0.00043px
+  );
+
+  width: calc(var(--icon-size, 24) * 1px);
+  height: calc(var(--icon-size, 24) * 1px);
+
+  &__cutout,
+  &__strike {
+    transition: stroke-width var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects);
+  }
+
+  &__cutout {
+    stroke-width: calc(var(--shipping-off-strike-width) + 2 * var(--shipping-off-clearance));
+  }
+
+  &__strike {
+    stroke-width: var(--shipping-off-strike-width);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shipping-off-symbol__cutout,
+  .shipping-off-symbol__strike {
+    transition: none;
+  }
+}

@@ -1,4 +1,3 @@
-import LocalShippingOff from "#/shared/assets/icons/local_shipping_off.svg?react";
 import preview from "#storybook/preview";
 
 import { MdSymbol } from ".";
@@ -57,17 +56,4 @@ export const RightToLeft = meta.story({
   globals: { direction: "rtl" },
   args: { children: "arrow_back", flipRtl: true, "aria-label": "Back" },
   render: (args) => <MdSymbol {...args}>arrow_back</MdSymbol>,
-});
-
-export const ShippingOff = meta.story({
-  args: { children: "local_shipping", size: 48, "aria-label": "Shipped" },
-  render: (args) => (
-    <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-      <MdSymbol {...args}>local_shipping</MdSymbol>
-      <LocalShippingOff
-        aria-label="Not shipped"
-        style={{ width: args.size, height: args.size, "--icon-fill": Number(args.fill) }}
-      />
-    </div>
-  ),
 });

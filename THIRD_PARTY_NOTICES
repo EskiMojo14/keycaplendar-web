@@ -34,6 +34,16 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
+## Material Symbols
+
+Copyright (c) Google LLC
+
+`src/shared/assets/icons/local_shipping_off.svg` adapts the rounded
+`local_shipping` symbol with a strike and animated fill. The original symbols
+are available from [Google Material Symbols](https://fonts.google.com/icons).
+They are licensed under the Apache License, Version 2.0; a copy is in
+`src/shared/assets/icons/LICENSE.material-symbols`.
+
 ## Material Design sound resources
 
 Copyright (c) Google LLC
