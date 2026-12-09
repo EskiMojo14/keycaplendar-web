@@ -32,6 +32,8 @@ const searchSchema = v.looseObject({
   sortDir: v.optional(sortDirSchema),
   groupBy: v.fallback(v.optional(keysetGroupingSchema), undefined),
   profiles: v.fallback(v.optional(v.array(v.string())), undefined),
+  regions: v.fallback(v.optional(v.array(v.string())), undefined),
+  vendors: v.fallback(v.optional(v.array(v.string())), undefined),
 });
 
 export const Route = createFileRoute("/(keysets)/(explore)/{-$tab}")({
@@ -118,20 +120,23 @@ function useExploreSort() {
 // oxlint-disable-next-line react/only-export-components
 function ExploreFilters() {
   const { modified } = useExploreSort();
-  const { profiles } = Route.useSearch();
-  return <ExploreFiltersAction modified={modified} filtersModified={profiles !== undefined} />;
+  const { profiles, regions, vendors } = Route.useSearch();
+  const filtersModified = profiles !== undefined || regions !== undefined || vendors !== undefined;
+  return <ExploreFiltersAction modified={modified} filtersModified={filtersModified} />;
 }
 
 // oxlint-disable-next-line react/only-export-components
 function RouteComponent() {
   const { defaults, ...selection } = useExploreSort();
   const navigate = Route.useNavigate();
-  const { profiles } = Route.useSearch();
+  const { profiles, regions, vendors } = Route.useSearch();
 
   return (
     <ExploreContent
       {...selection}
       profiles={profiles}
+      regions={regions}
+      vendors={vendors}
       onProfilesChange={(next) => {
         void navigate({
           search: (previous) => ({ ...previous, profiles: next ? [...next] : undefined }),
@@ -139,6 +144,22 @@ function RouteComponent() {
           resetScroll: false,
           viewTransition: false,
         }).catch((error: unknown) => console.error("Could not update profile filters.", error));
+      }}
+      onRegionsChange={(next) => {
+        void navigate({
+          search: (previous) => ({ ...previous, regions: next ? [...next] : undefined }),
+          replace: true,
+          resetScroll: false,
+          viewTransition: false,
+        }).catch((error: unknown) => console.error("Could not update region filters.", error));
+      }}
+      onVendorsChange={(next) => {
+        void navigate({
+          search: (previous) => ({ ...previous, vendors: next ? [...next] : undefined }),
+          replace: true,
+          resetScroll: false,
+          viewTransition: false,
+        }).catch((error: unknown) => console.error("Could not update vendor filters.", error));
       }}
       onSortChange={(next) => {
         const nextDefaultSortDir = defaultExploreSortDir(selection.tab, next.sortBy);

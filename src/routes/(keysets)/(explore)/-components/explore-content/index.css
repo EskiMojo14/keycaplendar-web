@@ -13,8 +13,10 @@
   min-block-size: 0;
 
   > .side-sheet:not(:modal) {
-    align-self: stretch;
-    block-size: auto;
+    position: sticky;
+    inset-block-start: var(--app-bar-block-size, 0px);
+    align-self: flex-start;
+    block-size: max(0px, 100dvh - var(--app-bar-block-size, 0px));
   }
 
   &__content {

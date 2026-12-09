@@ -34,6 +34,8 @@ export interface ExploreResultsProps {
   sort: SortSelection<KeysetSortBy>;
   groupBy: KeysetGrouping;
   profiles?: ReadonlyArray<string>;
+  regions?: ReadonlyArray<string>;
+  vendors?: ReadonlyArray<string>;
 }
 
 export function ExploreResults(props: ExploreResultsProps) {
@@ -43,7 +45,15 @@ export function ExploreResults(props: ExploreResultsProps) {
       {() => (
         <CatchBoundary
           getResetKey={() =>
-            JSON.stringify([account?.id, props.tab, props.sort, props.groupBy, props.profiles])
+            JSON.stringify([
+              account?.id,
+              props.tab,
+              props.sort,
+              props.groupBy,
+              props.profiles,
+              props.regions,
+              props.vendors,
+            ])
           }
           errorComponent={ResultsError}
           onCatch={(error) => console.error("Could not load Explore sets.", error)}
@@ -86,11 +96,11 @@ function ResultsError({ reset }: ErrorComponentProps) {
   );
 }
 
-function ResultsData({ tab, sort, groupBy, profiles }: ExploreResultsProps) {
+function ResultsData({ tab, sort, groupBy, profiles, regions, vendors }: ExploreResultsProps) {
   const { supabase, account } = rootRouteApi.useRouteContext();
   const accountId = account?.id ?? null;
   const results = useSuspenseInfiniteQuery(
-    exploreKeysetsOptions(supabase, accountId, tab, sort, groupBy, profiles),
+    exploreKeysetsOptions(supabase, accountId, tab, sort, groupBy, profiles, regions, vendors),
   );
   const favourites = useFavourites(supabase, accountId, results.data.pages);
   const entries = useMemo(
@@ -114,7 +124,11 @@ function ResultsData({ tab, sort, groupBy, profiles }: ExploreResultsProps) {
       <EmptyState
         backdrop={backdrop}
         icon={<MdSymbol>{copy.tabs.tab[tab].icon}</MdSymbol>}
-        title={profiles === undefined ? copy.panel[tab] : copy.filters.filter.noMatches}
+        title={
+          profiles === undefined && regions === undefined && vendors === undefined
+            ? copy.panel[tab]
+            : copy.filters.filter.noMatches
+        }
         headingLevel={1}
       />
     );

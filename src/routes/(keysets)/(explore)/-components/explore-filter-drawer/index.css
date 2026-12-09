@@ -26,4 +26,16 @@
       margin: 0;
     }
   }
+
+  &__filters {
+    display: grid;
+    gap: 16px;
+
+    > hr {
+      margin: 0;
+      margin-inline-start: 16px;
+      border: 0;
+      border-block-start: 1px solid var(--md-sys-color-outline-variant);
+    }
+  }
 }

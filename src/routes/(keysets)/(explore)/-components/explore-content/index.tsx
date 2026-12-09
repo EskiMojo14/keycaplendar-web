@@ -20,6 +20,8 @@ export function ExploreContent({ tab, ...filters }: ExploreFilterDrawerProps) {
             sort={{ sortBy: filters.sortBy, sortDir: filters.sortDir }}
             groupBy={filters.groupBy}
             profiles={filters.profiles}
+            regions={filters.regions}
+            vendors={filters.vendors}
           />
         </TabPanels>
       </div>

@@ -44,6 +44,10 @@ export interface ExploreFilterDrawerProps extends SortSelection<KeysetSortBy> {
   onResetSort: () => void;
   profiles?: ReadonlyArray<string>;
   onProfilesChange: (profiles: ReadonlyArray<string> | undefined) => void;
+  regions?: ReadonlyArray<string>;
+  onRegionsChange: (regions: ReadonlyArray<string> | undefined) => void;
+  vendors?: ReadonlyArray<string>;
+  onVendorsChange: (vendors: ReadonlyArray<string> | undefined) => void;
 }
 
 interface ExploreFiltersActionProps {
@@ -97,6 +101,10 @@ export function ExploreFilterDrawer({
   onResetSort,
   profiles,
   onProfilesChange,
+  regions,
+  onRegionsChange,
+  vendors,
+  onVendorsChange,
 }: ExploreFilterDrawerProps) {
   const filtersOpen = useAppSelector(selectExploreFiltersOpen);
   const dispatch = useAppDispatch();
@@ -148,46 +156,74 @@ export function ExploreFilterDrawer({
       </section>
       <section {...bem({ element: "section" })}>
         <h2>{copy.filters.filter.heading}</h2>
-        {filtersOpen && <ProfileFilter profiles={profiles} onProfilesChange={onProfilesChange} />}
+        {filtersOpen && (
+          <div {...bem({ element: "filters" })}>
+            <CatalogueFilter kind="profiles" value={profiles} onChange={onProfilesChange} />
+            <hr aria-hidden="true" />
+            <CatalogueFilter kind="regions" value={regions} onChange={onRegionsChange} />
+            <hr aria-hidden="true" />
+            <CatalogueFilter kind="vendors" value={vendors} onChange={onVendorsChange} />
+          </div>
+        )}
       </section>
     </SideSheet>
   );
 }
 
-interface ProfileFilterProps {
-  profiles?: ReadonlyArray<string>;
-  onProfilesChange: (profiles: ReadonlyArray<string> | undefined) => void;
+type FilterKind = "profiles" | "regions" | "vendors";
+
+const filterErrors = {
+  profiles: ProfilesError,
+  regions: RegionsError,
+  vendors: VendorsError,
+};
+
+interface CatalogueFilterProps {
+  kind: FilterKind;
+  value?: ReadonlyArray<string>;
+  onChange: (value: ReadonlyArray<string> | undefined) => void;
 }
 
-function profilesOptions(supabase: ReturnType<typeof createClient>) {
+function filterOptions(supabase: ReturnType<typeof createClient>, kind: FilterKind) {
   return queryOptions({
-    queryKey: ["profiles"],
+    queryKey: ["explore-filter-options", kind],
     queryFn: async ({ signal }) => {
+      if (kind === "profiles") {
+        const { data, error } = await supabase
+          .from("profiles")
+          .select("name")
+          .order("name")
+          .abortSignal(signal);
+        if (error) {
+          if (!signal.aborted) console.error("Could not load profiles.", error);
+          throw error;
+        }
+        return data.map(({ name }) => ({ value: name, label: name }));
+      }
       const { data, error } = await supabase
-        .from("profiles")
-        .select("name")
-        .order("name")
+        .rpc(kind === "regions" ? "listing_regions" : "listing_vendors")
         .abortSignal(signal);
       if (error) {
-        if (!signal.aborted) console.error("Could not load profiles.", error);
+        if (!signal.aborted) console.error(`Could not load ${kind}.`, error);
         throw error;
       }
-      return data.map(({ name }) => ({ value: name, label: name }));
+      return data.map((name) => ({ value: name, label: name }));
     },
   });
 }
 
-function ProfileFilter(props: ProfileFilterProps) {
+function CatalogueFilter(props: CatalogueFilterProps) {
+  const label = copy.filters.filter[props.kind];
   return (
     <QueryErrorResetBoundary>
       {() => (
         <CatchBoundary
-          getResetKey={() => "profiles"}
-          errorComponent={ProfilesError}
-          onCatch={(error) => console.error("Could not load profile filters.", error)}
+          getResetKey={() => props.kind}
+          errorComponent={filterErrors[props.kind]}
+          onCatch={(error) => console.error(`Could not load ${props.kind} filters.`, error)}
         >
-          <Suspense fallback={<p>{copy.filters.filter.loading}</p>}>
-            <ProfileFilterData {...props} />
+          <Suspense fallback={<p>{copy.filters.filter.loading(label)}</p>}>
+            <CatalogueFilterData {...props} />
           </Suspense>
         </CatchBoundary>
       )}
@@ -196,10 +232,27 @@ function ProfileFilter(props: ProfileFilterProps) {
 }
 
 function ProfilesError({ reset }: ErrorComponentProps) {
+  return <FilterError reset={reset} label={copy.filters.filter.profiles} />;
+}
+
+function RegionsError({ reset }: ErrorComponentProps) {
+  return <FilterError reset={reset} label={copy.filters.filter.regions} />;
+}
+
+function VendorsError({ reset }: ErrorComponentProps) {
+  return <FilterError reset={reset} label={copy.filters.filter.vendors} />;
+}
+
+interface FilterErrorProps {
+  reset: () => void;
+  label: string;
+}
+
+function FilterError({ reset, label }: FilterErrorProps) {
   const queryReset = useQueryErrorResetBoundary();
   return (
     <div>
-      <p>{copy.filters.filter.error}</p>
+      <p>{copy.filters.filter.error(label)}</p>
       <Button
         color="text"
         onClick={() => {
@@ -213,22 +266,16 @@ function ProfilesError({ reset }: ErrorComponentProps) {
   );
 }
 
-function ProfileFilterData({ profiles, onProfilesChange }: ProfileFilterProps) {
+function CatalogueFilterData({ kind, value, onChange }: CatalogueFilterProps) {
   const { supabase } = rootRouteApi.useRouteContext();
-  const result = useSuspenseQuery(profilesOptions(supabase));
+  const label = copy.filters.filter[kind];
+  const result = useSuspenseQuery(filterOptions(supabase, kind));
   useFetchErrorSnackbar(
     result.isRefetchError,
     result.errorUpdatedAt,
-    copy.filters.filter.refreshError,
+    copy.filters.filter.refreshError(label),
     copy.filters.filter.retry,
     result.refetch,
   );
-  return (
-    <FilterControls
-      label={copy.filters.filter.profiles}
-      options={result.data}
-      value={profiles}
-      onChange={onProfilesChange}
-    />
-  );
+  return <FilterControls label={label} options={result.data} value={value} onChange={onChange} />;
 }
