@@ -87,7 +87,6 @@ export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
             )}
             <ExternalLinkButton
               {...bem("details")}
-              style={{ "--keyset-detail-transition": `${transitionName}-details` }}
               color="outlined"
               href={keyset.details}
               target="_blank"

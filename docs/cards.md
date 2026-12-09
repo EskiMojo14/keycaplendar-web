@@ -162,11 +162,11 @@ including for signed-out users. It opens a new tab with `noopener noreferrer`;
 optional collection actions follow it in keyboard order and occupy the other end
 of the footer. The primary region never covers these independent controls.
 
-The detail heading contains the same **Open page** link. During card-to-detail
-navigation, the button shares an ID-derived transition name with its counterpart
-and moves alongside the media, designer, name and period. It respects the card's
-`transitionEnabled` setting and the grid's selected-occurrence handling for
-duplicated cards. Back and Forward retain the same pairing. Reduced motion
+The detail heading contains the same **Open page** link. It does not participate
+in the shared-element transition between catalogue results and details; only
+the media, designer, name and period are paired. Their transitions respect the
+card's `transitionEnabled` setting and the grid's selected-occurrence handling
+for duplicated cards. Back and Forward retain the same pairing. Reduced motion
 disables animation, and unsupported browsers navigate normally.
 
 Use `keysetsQuery(supabase)` for catalogue reads and

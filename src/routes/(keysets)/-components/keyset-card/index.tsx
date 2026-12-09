@@ -69,7 +69,6 @@ export function KeysetCard({
   const designerTransition = transitionEnabled ? `${transitionName}-designer` : "none";
   const nameTransition = transitionEnabled ? `${transitionName}-name` : "none";
   const periodTransition = transitionEnabled ? `${transitionName}-period` : "none";
-  const detailsTransition = transitionEnabled ? `${transitionName}-details` : "none";
   const period = formatKeysetSupportingDate({
     icDate: keyset.ic_date,
     start: keyset.gb_launch,
@@ -176,7 +175,6 @@ export function KeysetCard({
         <footer>
           <ExternalLinkIconButton
             {...bem("details")}
-            style={{ "--keyset-detail-transition": detailsTransition }}
             color="standard"
             href={keyset.details}
             target="_blank"
