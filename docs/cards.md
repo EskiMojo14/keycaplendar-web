@@ -227,13 +227,19 @@ lookup key and the current name as a descriptive segment. `CardPrimary` always
 bounds the internal navigation target, keeping Open page and any optional
 `actions` slot controls independent. There is no `onOpen` callback.
 
-Thumbnail media is lazy-loaded with a fixed 16:9 crop; it and its placeholder
-use the card's corner radius. Missing or failed images show only a
+Thumbnail media is lazy-loaded. In stacked cards, it has a fixed 16:9 crop;
+it and its placeholder use the card's corner radius. Missing or failed images show only a
 `broken_image` symbol, labelled for assistive technology, without hiding the
 title or actions.
-Single-column results between 240px and 387px wide use an inset leading thumbnail
-beside the designer, name and date. The action footer remains a separate full-width
-region below. Wider result containers keep their multi-column grid of stacked cards;
+Single-column results between 240px and 387px wide use a square leading
+thumbnail, cropped with `object-fit: cover` and clipped to the `Cookie6Sided`
+Material shape. Its square bounds sit flush with the main
+region's leading edge, centred vertically beside the designer, name and date.
+Each card owns a unique SVG clip ID, including repeated keysets in different groups.
+The image stays strictly square: it fills the main region's height when the text
+fits, while the region grows around it when longer text needs more space.
+The action footer remains a separate full-width region below.
+Wider result containers keep their multi-column grid of stacked cards;
 388px is the point at which two 190px columns and their 8px gap fit.
 The results grid supplies the `keyset-cards` size container; standalone previews
 supply the same container around a card. Do not put size containment on the card

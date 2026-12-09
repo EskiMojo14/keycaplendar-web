@@ -1,12 +1,13 @@
 .keyset-card {
   @container keyset-cards (240px <= width < 388px) {
     > .card__primary {
-      --keyset-card-primary-rows: [designer] auto [name] auto [period] auto;
+      --keyset-card-primary-rows: [designer] 1fr [name] auto [period] 1fr;
 
       display: grid;
-      grid-template-columns: clamp(80px, 30cqi, 180px) minmax(0, 1fr);
+      grid-template-columns: clamp(96px, 42cqi, 160px) minmax(0, 1fr);
       grid-template-rows: var(--keyset-card-primary-rows);
       column-gap: 16px;
+      padding-inline-start: 0;
     }
 
     & &__designer,
@@ -15,13 +16,25 @@
       grid-column: 2;
     }
 
+    & &__designer {
+      align-self: end;
+    }
+
+    &__period {
+      align-self: start;
+    }
+
     & &__thumbnail,
     & &__image-placeholder {
       grid-area: 1 / 1 / -1;
       align-self: center;
       inline-size: 100%;
       max-inline-size: 100%;
-      margin: 0;
+      block-size: auto;
+      aspect-ratio: 1;
+      margin: -16px 0;
+      border-radius: 0;
+      clip-path: var(--keyset-thumbnail-clip);
     }
 
     & &__image-placeholder {

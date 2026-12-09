@@ -1,3 +1,4 @@
+import { materialShape, polygonToPath, toSvgPathData } from "@kyralabs/m3e-shapes";
 import { useId, useState, type ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
@@ -17,6 +18,9 @@ import * as copy from "./copy";
 import { formatKeysetSupportingDate } from "./period";
 
 const bem = BEMHelper("keyset-card");
+const thumbnailShape = materialShape("Cookie6Sided");
+const thumbnailPath = polygonToPath(thumbnailShape);
+const thumbnailPathData = toSvgPathData(thumbnailPath);
 
 export type KeysetCardData = Pick<
   Keyset,
@@ -53,6 +57,7 @@ export function KeysetCard({
   ...props
 }: KeysetCardProps) {
   const titleId = useId();
+  const clipId = `${titleId}-thumbnail`;
   const [failedThumbnail, setFailedThumbnail] = useState<string | null>(null);
   const name = `${keyset.profile} ${keyset.colorway}`;
   const Heading = `h${headingLevel}` as const;
@@ -76,7 +81,10 @@ export function KeysetCard({
       {imageUnavailable ? (
         <div
           {...bem("image-placeholder")}
-          style={{ "--keyset-detail-transition": mediaTransition }}
+          style={{
+            "--keyset-detail-transition": mediaTransition,
+            "--keyset-thumbnail-clip": `url(#${clipId})`,
+          }}
         >
           <MdSymbol {...bem("image-symbol")} aria-label={copy.unavailableThumbnail(name)}>
             broken_image
@@ -85,7 +93,10 @@ export function KeysetCard({
       ) : (
         <img
           {...bem("thumbnail")}
-          style={{ "--keyset-detail-transition": mediaTransition }}
+          style={{
+            "--keyset-detail-transition": mediaTransition,
+            "--keyset-thumbnail-clip": `url(#${clipId})`,
+          }}
           src={keyset.thumbnail}
           alt={copy.thumbnailAlt(name)}
           loading="lazy"
@@ -143,6 +154,17 @@ export function KeysetCard({
           precedence={suspendPalette ? "palette" : undefined}
         />
       )}
+      <svg
+        width="0"
+        height="0"
+        aria-hidden="true"
+        focusable="false"
+        style={{ position: "absolute" }}
+      >
+        <clipPath id={clipId} clipPathUnits="objectBoundingBox">
+          <path d={thumbnailPathData} />
+        </clipPath>
+      </svg>
       <Card
         aria-labelledby={titleId}
         {...props}
