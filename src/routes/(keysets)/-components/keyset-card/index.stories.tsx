@@ -153,7 +153,7 @@ export const WithoutSeedColour = meta.story({
   args: { keysetOverrides: { seed_color: null } },
   play: async ({ canvas }) => {
     await expect(
-      canvas.queryByRole("button", { name: "Use KAT Lich colours" }),
+      canvas.queryByRole("button", { name: "Apply seed colour" }),
     ).not.toBeInTheDocument();
   },
 });
@@ -168,7 +168,7 @@ export const ApplySeedColour = meta.story({
   ],
   play: async ({ canvas, userEvent }) => {
     if (!katLich.seed_color) throw new Error("The colour story requires a stored seed.");
-    const colour = canvas.getByRole("button", { name: "Use KAT Lich colours" });
+    const colour = canvas.getByRole("button", { name: "Apply seed colour" });
     await userEvent.tab();
     await userEvent.tab();
     await userEvent.tab();
@@ -237,7 +237,7 @@ export const SeparateActions = meta.story({
     await userEvent.tab();
     await expect(canvas.getByRole("link", { name: "Open page" })).toHaveFocus();
     await userEvent.tab();
-    await expect(canvas.getByRole("button", { name: "Use KAT Lich colours" })).toHaveFocus();
+    await expect(canvas.getByRole("button", { name: "Apply seed colour" })).toHaveFocus();
     await userEvent.tab();
     const favourite = canvas.getByRole("button", { name: "Add to favourites" });
     await expect(favourite).toHaveFocus();
