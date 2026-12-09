@@ -6,7 +6,6 @@ import type {
   PlaywrightWorkerOptions,
 } from "@playwright/test";
 import { Client, type QueryResult, type QueryResultRow } from "pg";
-import sql from "sql-template-strings";
 
 import { getLocalSupabase } from "./local-supabase";
 
@@ -19,8 +18,8 @@ class DisposableClient extends Client implements AsyncDisposable {
     strings: TemplateStringsArray,
     ...values: Array<unknown>
   ): Promise<QueryResult<Row>> {
-    const statement = sql(strings, ...values);
-    return this.query<Row>(statement);
+    const text = strings.reduce((prev, curr, i) => prev + "$" + i + curr);
+    return this.query<Row>({ text, values });
   }
 
   async [Symbol.asyncDispose]() {

@@ -110,7 +110,6 @@
     "postcss-value-parser": "^4.2.0",
     "react-docgen": "^8.0.4",
     "seroval": "1.8.5",
-    "sql-template-strings": "^2.2.2",
     "storybook": "11.0.2",
     "supabase": "3.5.0",
     "tsrs": "7.1.0-rc.1",
