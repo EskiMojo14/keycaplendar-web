@@ -16,6 +16,11 @@ match the active listing filters, and group totals reflect those occurrences.
 Region and vendor options are read through invoker-security RPCs returning
 complete arrays, avoiding Data API row limits; regions come from listings and
 vendors from the vendor catalogue.
+The profile filter's Any Cherry action uses the live `profiles.cherry` tag
+inside the results RPC, rather than saving a snapshot of profile names. It
+survives tab changes and reloads; editing the profile selection replaces the
+dynamic mode with an explicit selection. Selecting it again returns to all
+profiles.
 Shipping chips select either shipped sets or unshipped sets (including unknown
 shipping status); neither selected leaves shipping unrestricted. The selection
 is URL-backed and combines with the other filters before counts and pagination.

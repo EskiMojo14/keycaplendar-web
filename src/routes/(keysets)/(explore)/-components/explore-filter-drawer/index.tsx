@@ -46,6 +46,8 @@ export interface ExploreFilterDrawerProps extends SortSelection<KeysetSortBy> {
   onResetSort: () => void;
   profiles?: ReadonlyArray<string>;
   onProfilesChange: (profiles: ReadonlyArray<string> | undefined) => void;
+  cherry?: boolean;
+  onCherryChange: (cherry: boolean) => void;
   regions?: ReadonlyArray<string>;
   onRegionsChange: (regions: ReadonlyArray<string> | undefined) => void;
   vendors?: ReadonlyArray<string>;
@@ -105,6 +107,8 @@ export function ExploreFilterDrawer({
   onResetSort,
   profiles,
   onProfilesChange,
+  cherry,
+  onCherryChange,
   regions,
   onRegionsChange,
   vendors,
@@ -186,7 +190,13 @@ export function ExploreFilterDrawer({
               </div>
             </fieldset>
             <hr aria-hidden="true" />
-            <CatalogueFilter kind="profiles" value={profiles} onChange={onProfilesChange} />
+            <CatalogueFilter
+              kind="profiles"
+              value={profiles}
+              onChange={onProfilesChange}
+              cherry={cherry}
+              onCherryChange={onCherryChange}
+            />
             <hr aria-hidden="true" />
             <CatalogueFilter kind="regions" value={regions} onChange={onRegionsChange} />
             <hr aria-hidden="true" />
@@ -210,6 +220,8 @@ interface CatalogueFilterProps {
   kind: FilterKind;
   value?: ReadonlyArray<string>;
   onChange: (value: ReadonlyArray<string> | undefined) => void;
+  cherry?: boolean;
+  onCherryChange?: (cherry: boolean) => void;
 }
 
 function filterOptions(supabase: ReturnType<typeof createClient>, kind: FilterKind) {
@@ -219,14 +231,14 @@ function filterOptions(supabase: ReturnType<typeof createClient>, kind: FilterKi
       if (kind === "profiles") {
         const { data, error } = await supabase
           .from("profiles")
-          .select("name")
+          .select("name, cherry")
           .order("name")
           .abortSignal(signal);
         if (error) {
           if (!signal.aborted) console.error("Could not load profiles.", error);
           throw error;
         }
-        return data.map(({ name }) => ({ value: name, label: name }));
+        return data.map(({ name, cherry }) => ({ value: name, label: name, cherry }));
       }
       const { data, error } = await supabase
         .rpc(kind === "regions" ? "listing_regions" : "listing_vendors")
@@ -294,7 +306,13 @@ function FilterError({ reset, label }: FilterErrorProps) {
   );
 }
 
-function CatalogueFilterData({ kind, value, onChange }: CatalogueFilterProps) {
+function CatalogueFilterData({
+  kind,
+  value,
+  onChange,
+  cherry,
+  onCherryChange,
+}: CatalogueFilterProps) {
   const { supabase } = rootRouteApi.useRouteContext();
   const label = copy.filters.filter[kind];
   const result = useSuspenseQuery(filterOptions(supabase, kind));
@@ -305,5 +323,30 @@ function CatalogueFilterData({ kind, value, onChange }: CatalogueFilterProps) {
     copy.filters.filter.retry,
     result.refetch,
   );
-  return <FilterControls label={label} options={result.data} value={value} onChange={onChange} />;
+  const selected = cherry
+    ? result.data
+        .filter(
+          (option) =>
+            "cherry" in option &&
+            option.cherry &&
+            (value === undefined || value.includes(option.value)),
+        )
+        .map((option) => option.value)
+    : value;
+  return (
+    <>
+      <FilterControls label={label} options={result.data} value={selected} onChange={onChange} />
+      {kind === "profiles" && onCherryChange && (
+        <Button
+          type="button"
+          size="small"
+          color="tonal"
+          selected={Boolean(cherry)}
+          onClick={() => onCherryChange(!cherry)}
+        >
+          {copy.filters.filter.anyCherry}
+        </Button>
+      )}
+    </>
+  );
 }

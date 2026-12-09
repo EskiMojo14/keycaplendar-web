@@ -21,6 +21,7 @@ export function exploreKeysetsOptions(
   regions?: ReadonlyArray<string>,
   vendors?: ReadonlyArray<string>,
   shipped?: boolean,
+  cherry?: boolean,
 ) {
   return keysetResultsOptions(supabase, exploreKeysetsAccountKey(accountId), {
     tab,
@@ -30,5 +31,6 @@ export function exploreKeysetsOptions(
     regions,
     vendors,
     shipped,
+    cherry,
   });
 }

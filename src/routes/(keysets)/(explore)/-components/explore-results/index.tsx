@@ -34,6 +34,7 @@ export interface ExploreResultsProps {
   sort: SortSelection<KeysetSortBy>;
   groupBy: KeysetGrouping;
   profiles?: ReadonlyArray<string>;
+  cherry?: boolean;
   regions?: ReadonlyArray<string>;
   vendors?: ReadonlyArray<string>;
   shipped?: boolean;
@@ -52,6 +53,7 @@ export function ExploreResults(props: ExploreResultsProps) {
               props.sort,
               props.groupBy,
               props.profiles,
+              props.cherry,
               props.regions,
               props.vendors,
               props.shipped,
@@ -103,6 +105,7 @@ function ResultsData({
   sort,
   groupBy,
   profiles,
+  cherry,
   regions,
   vendors,
   shipped,
@@ -120,6 +123,7 @@ function ResultsData({
       regions,
       vendors,
       shipped,
+      cherry,
     ),
   );
   const favourites = useFavourites(supabase, accountId, results.data.pages);
@@ -146,6 +150,7 @@ function ResultsData({
         icon={<MdSymbol>{copy.tabs.tab[tab].icon}</MdSymbol>}
         title={
           profiles === undefined &&
+          !cherry &&
           regions === undefined &&
           vendors === undefined &&
           shipped === undefined

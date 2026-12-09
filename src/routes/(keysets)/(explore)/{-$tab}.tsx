@@ -32,6 +32,7 @@ const searchSchema = v.looseObject({
   sortDir: v.optional(sortDirSchema),
   groupBy: v.fallback(v.optional(keysetGroupingSchema), undefined),
   profiles: v.fallback(v.optional(v.array(v.string())), undefined),
+  cherry: v.fallback(v.optional(v.literal(true)), undefined),
   regions: v.fallback(v.optional(v.array(v.string())), undefined),
   vendors: v.fallback(v.optional(v.array(v.string())), undefined),
   shipped: v.fallback(v.optional(v.boolean()), undefined),
@@ -121,9 +122,10 @@ function useExploreSort() {
 // oxlint-disable-next-line react/only-export-components
 function ExploreFilters() {
   const { modified } = useExploreSort();
-  const { profiles, regions, vendors, shipped } = Route.useSearch();
+  const { profiles, cherry, regions, vendors, shipped } = Route.useSearch();
   const filtersModified =
     profiles !== undefined ||
+    cherry !== undefined ||
     regions !== undefined ||
     vendors !== undefined ||
     shipped !== undefined;
@@ -134,12 +136,13 @@ function ExploreFilters() {
 function RouteComponent() {
   const { defaults, ...selection } = useExploreSort();
   const navigate = Route.useNavigate();
-  const { profiles, regions, vendors, shipped } = Route.useSearch();
+  const { profiles, cherry, regions, vendors, shipped } = Route.useSearch();
 
   return (
     <ExploreContent
       {...selection}
       profiles={profiles}
+      cherry={cherry}
       regions={regions}
       vendors={vendors}
       shipped={shipped}
@@ -153,11 +156,29 @@ function RouteComponent() {
       }}
       onProfilesChange={(next) => {
         void navigate({
-          search: (previous) => ({ ...previous, profiles: next ? [...next] : undefined }),
+          search: (previous) => ({
+            ...previous,
+            profiles: next ? [...next] : undefined,
+            cherry: undefined,
+          }),
           replace: true,
           resetScroll: false,
           viewTransition: false,
         }).catch((error: unknown) => console.error("Could not update profile filters.", error));
+      }}
+      onCherryChange={(next) => {
+        void navigate({
+          search: (previous) => ({
+            ...previous,
+            cherry: next ? true : undefined,
+            profiles: undefined,
+          }),
+          replace: true,
+          resetScroll: false,
+          viewTransition: false,
+        }).catch((error: unknown) =>
+          console.error("Could not update Cherry profile filter.", error),
+        );
       }}
       onRegionsChange={(next) => {
         void navigate({

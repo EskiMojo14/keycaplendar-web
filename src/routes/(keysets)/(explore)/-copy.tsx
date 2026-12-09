@@ -13,6 +13,7 @@ export const filters = {
     shipped: "Shipped",
     unshipped: "Unshipped",
     profiles: "Profiles",
+    anyCherry: "Any Cherry",
     regions: "Regions",
     vendors: "Vendors",
     loading: (label: string) => `Loading ${label.toLowerCase()}`,

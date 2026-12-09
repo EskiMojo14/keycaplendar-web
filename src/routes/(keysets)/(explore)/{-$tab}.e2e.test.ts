@@ -97,6 +97,30 @@ test("profile filters persist across tabs and reloads", async ({ explorePage, pa
   await expect(page).toHaveURL((url) => !url.searchParams.has("profiles"));
 });
 
+test("Any Cherry persists across tabs and reloads and can be replaced by a profile selection", async ({
+  explorePage,
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await explorePage.goto();
+  await page.getByRole("button", { name: "Sort and filter" }).click();
+  const sheet = page.getByRole("dialog", { name: "Sort and filter" });
+  await sheet.getByRole("button", { name: "Any Cherry" }).click();
+  await expect(page).toHaveURL((url) => url.searchParams.get("cherry") === "true");
+  await explorePage.getTab("archive").select();
+  await page.reload();
+  await page.getByRole("button", { name: "Sort and filter" }).click();
+  await expect(sheet.getByRole("button", { name: "Any Cherry" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await sheet.getByRole("button", { name: "Select no Profiles" }).click();
+  await expect(page).toHaveURL(
+    (url) => !url.searchParams.has("cherry") && url.searchParams.has("profiles"),
+  );
+  await expect(page.getByRole("heading", { name: "No matching sets" })).toBeVisible();
+});
+
 test("listing filters persist across tabs and reloads", async ({ explorePage, page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await explorePage.goto();
