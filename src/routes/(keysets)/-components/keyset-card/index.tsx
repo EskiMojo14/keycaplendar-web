@@ -4,13 +4,14 @@ import BEMHelper from "react-bem-helper";
 
 import { formatKeysetDesigners } from "#/routes/(keysets)/-keyset-designers";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
-import { ExternalLinkIconButton } from "#/shared/components/buttons/icon-button";
+import { ExternalLinkIconButton, IconButton } from "#/shared/components/buttons/icon-button";
 import {
   Card,
   CardPrimary,
   InternalLinkCardAction,
   type CardProps,
 } from "#/shared/components/card";
+import { useSeedColorTransition } from "#/shared/components/prefs/use-seed-color-transition";
 import { MdSymbol } from "#/shared/components/symbol";
 import type { Keyset } from "#/shared/lib/keysets";
 
@@ -57,12 +58,14 @@ export function KeysetCard({
   ...props
 }: KeysetCardProps) {
   const titleId = useId();
+  const { loadingColour, applyColour } = useSeedColorTransition();
   const clipId = `${titleId}-thumbnail`;
   const [failedThumbnail, setFailedThumbnail] = useState<string | null>(null);
   const name = `${keyset.profile} ${keyset.colorway}`;
   const Heading = `h${headingLevel}` as const;
   const imageUnavailable = !keyset.thumbnail || failedThumbnail === keyset.thumbnail;
-  const palette = keyset.seed_color?.slice(1);
+  const seedColor = keyset.seed_color;
+  const palette = seedColor?.slice(1);
   const designers = formatKeysetDesigners(keyset.designers);
   const transitionName = keysetTransitionName(keyset.id);
   const mediaTransition = transitionEnabled ? `${transitionName}-media` : "none";
@@ -75,6 +78,7 @@ export function KeysetCard({
     startPrecision: keyset.gb_launch_precision,
     end: keyset.gb_end,
   });
+
   const content = (
     <>
       {imageUnavailable ? (
@@ -183,6 +187,16 @@ export function KeysetCard({
             tooltipAsLabel
             icon={<MdSymbol>open_in_new</MdSymbol>}
           />
+          {seedColor && (
+            <IconButton
+              color="standard"
+              tooltip={copy.applyColours(name)}
+              tooltipAsLabel
+              loading={loadingColour}
+              icon={<MdSymbol>palette</MdSymbol>}
+              onClick={(event) => void applyColour(seedColor, event.currentTarget)}
+            />
+          )}
           {actions}
         </footer>
       </Card>

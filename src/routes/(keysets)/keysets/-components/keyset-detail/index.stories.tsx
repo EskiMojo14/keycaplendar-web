@@ -10,6 +10,7 @@ import {
 } from "#/routes/(keysets)/keysets/-components/detail-actions";
 import * as copy from "#/routes/(keysets)/keysets/-components/detail-actions/copy";
 import { LoadingIndicator } from "#/shared/components/loading-indicator";
+import { SeedColorContext } from "#/shared/components/prefs/context";
 import { SnackbarHost } from "#/shared/components/snackbar";
 import type { UserKeysetCategory } from "#/shared/lib/user-keysets";
 import { makeStore } from "#/shared/store";
@@ -89,6 +90,29 @@ export const SignedOut = meta.story({
 });
 
 export const SignedOutOnPhone = SignedOut.extend({
+  globals: { viewport: { value: "mobile2", isRotated: false } },
+});
+
+const applySeedColour = fn();
+
+export const ApplySeedColour = SignedOut.extend({
+  decorators: [
+    (Story) => (
+      <SeedColorContext value={{ seedColor: null, setSeedColor: applySeedColour }}>
+        <Story />
+      </SeedColorContext>
+    ),
+  ],
+  play: async ({ canvas, userEvent }) => {
+    const seed = canvas.getByRole("button", { name: "Seed colour" });
+    await userEvent.click(seed);
+    await waitFor(() => expect(applySeedColour).toHaveBeenCalledWith(katLich.seed_color));
+    await expect(seed).toHaveFocus();
+    await expect(canvas.getByRole("heading", { name: "KAT Lich", level: 1 })).toBeVisible();
+  },
+});
+
+export const ApplySeedColourOnPhone = ApplySeedColour.extend({
   globals: { viewport: { value: "mobile2", isRotated: false } },
 });
 
