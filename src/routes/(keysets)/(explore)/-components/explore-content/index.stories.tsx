@@ -12,6 +12,7 @@ import {
 } from "#/routes/(keysets)/(explore)/-components/explore-filter-drawer";
 import { exploreSortDefaults } from "#/routes/(keysets)/(explore)/-constants";
 import { defaultKeysetGrouping } from "#/routes/(keysets)/-components/keyset-group";
+import { SnackbarHost } from "#/shared/components/snackbar";
 import { TopAppBar } from "#/shared/components/top-app-bar";
 import { makeQueryClient } from "#/shared/lib/query";
 import { makeStore } from "#/shared/store";
@@ -113,6 +114,7 @@ const meta = preview.meta({
             <div style={{ display: "flex", flexDirection: "column", minHeight: "100dvh" }}>
               <Story />
             </div>
+            <SnackbarHost />
           </QueryClientProvider>
         </Provider>
       );
@@ -263,10 +265,12 @@ export const PaginatedFavourites = meta.story({
     });
     await waitFor(() => expect(firstFavourite).toHaveAttribute("aria-disabled", "false"));
     using gate = createDisposablePromise();
+    const requestedIds: Array<string | null> = [];
     msw.use(
-      http.get(favouritesEndpoint, async () => {
+      http.get(favouritesEndpoint, async ({ request }) => {
+        requestedIds.push(new URL(request.url).searchParams.get("keyset_id"));
         await gate.promise;
-        return HttpResponse.json([{ keyset_id: "pagination-0" }, { keyset_id: "pagination-48" }]);
+        return HttpResponse.json({ message: "Unavailable" }, { status: 400 });
       }),
     );
     await userEvent.click(canvas.getByRole("button", { name: "Load more sets" }));
@@ -278,8 +282,23 @@ export const PaginatedFavourites = meta.story({
     });
     await expect(nextFavourite).toHaveAttribute("aria-disabled", "true");
     gate.resolve();
+    await waitFor(() => expect(canvas.getByText("Favourites could not be loaded.")).toBeVisible(), {
+      timeout: 5000,
+    });
+    await expect(canvas.getByRole("link", { name: "KAT Colourway 1" })).toBe(firstLink);
+    await expect(firstFavourite).toHaveAttribute("aria-disabled", "false");
+    await expect(firstFavourite).toHaveAttribute("aria-pressed", "true");
+    await expect(requestedIds).toEqual(["in.(pagination-48)", "in.(pagination-48)"]);
+    msw.use(
+      http.get(favouritesEndpoint, () => HttpResponse.json([{ keyset_id: "pagination-48" }])),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Retry favourites" }));
     await waitFor(() => expect(nextFavourite).toHaveAttribute("aria-disabled", "false"));
     await expect(nextFavourite).toHaveAttribute("aria-pressed", "true");
+    await expect(firstFavourite).toHaveAttribute("aria-pressed", "true");
+    await waitFor(() =>
+      expect(canvas.queryByText("Favourites could not be loaded.")).not.toBeInTheDocument(),
+    );
   },
 });
 

@@ -9,6 +9,7 @@ import { promiseAllKeyed } from "#/utils";
 import type { SearchSortBy } from "./-sort-constants";
 
 export const searchResultLimit = 24;
+export const favouriteKeysetsBatchSize = 100;
 
 export function keysetSearchAccountKey(accountId: string | null) {
   return ["keyset-search", accountId] as const;
@@ -30,8 +31,8 @@ export function favouriteKeysetsOptions(
     queryFn: async ({ signal }) => {
       const requests: Record<number, Promise<Array<string>>> = {};
       // Bound both the URL length and response size as infinite results accumulate.
-      for (let offset = 0; offset < sortedKeysetIds.length; offset += 100) {
-        const batch = sortedKeysetIds.slice(offset, offset + 100);
+      for (let offset = 0; offset < sortedKeysetIds.length; offset += favouriteKeysetsBatchSize) {
+        const batch = sortedKeysetIds.slice(offset, offset + favouriteKeysetsBatchSize);
         requests[offset] = (async () => {
           const { data, error } = await supabase
             .from("user_keysets")

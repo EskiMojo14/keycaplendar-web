@@ -49,8 +49,14 @@ The local grouping path counts complete supplied arrays. Keep raw group names
 as occurrence identities rather than including the displayed count.
 
 Favourites are fetched once per unique loaded set, not once per occurrence.
-Requests batch at most 100 IDs so long lists do not exceed URL or Data API
-response limits.
+Each page adds independent, cached membership batches of at most 100 new IDs,
+so appending does not refetch earlier sets or exceed URL or Data API limits.
+Repeated designer/vendor occurrences do not add membership requests.
+The catalogue itself uses Suspense; optional favourite controls use independent
+`useQueries` results so a failed batch cannot hide the catalogue or disable
+previously resolved controls. Unresolved controls stay disabled, and a persistent
+snackbar retries only failed active batches. Cached selections remain available
+when a background membership refresh fails.
 
 The shared pagination control loads more near the end and provides a manual
 button. A failed page keeps existing results and offers a retry through a

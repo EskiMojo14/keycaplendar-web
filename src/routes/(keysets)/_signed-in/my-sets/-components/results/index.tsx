@@ -3,13 +3,13 @@ import {
   QueryErrorResetBoundary,
   useQueryErrorResetBoundary,
   useSuspenseInfiniteQuery,
-  useSuspenseQuery,
 } from "@tanstack/react-query";
 import { CatchBoundary, type ErrorComponentProps } from "@tanstack/react-router";
-import { createContext, Suspense, useCallback, useContext, useDeferredValue, useMemo } from "react";
+import { Suspense, useMemo } from "react";
 
 import { FavouriteAction } from "#/routes/(keysets)/-components/favourite-action";
-import { KeysetGrid, type KeysetGridProps } from "#/routes/(keysets)/-components/keyset-grid";
+import { useFavourites } from "#/routes/(keysets)/-components/favourite-action/use-favourites";
+import { KeysetGrid } from "#/routes/(keysets)/-components/keyset-grid";
 import type { KeysetGrouping } from "#/routes/(keysets)/-components/keyset-group";
 import { KeysetList } from "#/routes/(keysets)/-components/keyset-list";
 import { KeysetPagination } from "#/routes/(keysets)/-components/keyset-pagination";
@@ -19,8 +19,6 @@ import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-
 import type { Tab } from "#/routes/(keysets)/_signed-in/my-sets/-constants";
 import * as copy from "#/routes/(keysets)/_signed-in/my-sets/-copy";
 import { savedSetsOptions } from "#/routes/(keysets)/_signed-in/my-sets/-queries";
-import * as searchCopy from "#/routes/(keysets)/search/-copy";
-import { favouriteKeysetsOptions } from "#/routes/(keysets)/search/-queries";
 import { Button } from "#/shared/components/buttons/button";
 import { EmptyState } from "#/shared/components/empty-state";
 import { LoadingIndicator } from "#/shared/components/loading-indicator";
@@ -30,8 +28,6 @@ import { MdSymbol } from "#/shared/components/symbol";
 import type { createClient } from "#/shared/lib/supabase";
 
 const backdrop = materialShape("Puffy");
-type FavouriteListProps = KeysetGridProps & Pick<MySetsResultsProps, "accountId">;
-const FavouriteListContext = createContext<FavouriteListProps | null>(null);
 
 interface MySetsResultsProps {
   tab: Tab;
@@ -95,6 +91,11 @@ function ResultsData({ tab, accountId, supabase, sort, groupBy }: MySetsResultsP
   const results = useSuspenseInfiniteQuery(
     savedSetsOptions(supabase, accountId, tab, sort, groupBy),
   );
+  const favourites = useFavourites(
+    supabase,
+    view === "list" ? accountId : null,
+    results.data.pages,
+  );
   const entries = useMemo(
     () => results.data.pages.flatMap((page) => page.entries),
     [results.data.pages],
@@ -149,95 +150,22 @@ function ResultsData({ tab, accountId, supabase, sort, groupBy }: MySetsResultsP
           {copy.results.summary(keysets.length, fields[sort.sortBy], order)}
         </output>
         {view === "list" ? (
-          <FavouriteListContext value={{ ...listProps, accountId }}>
-            <QueryErrorResetBoundary>
-              {() => (
-                <CatchBoundary
-                  getResetKey={() =>
-                    JSON.stringify([accountId, tab, listProps.keysets.map(({ id }) => id)])
-                  }
-                  onCatch={(error) => console.error("Could not load favourites.", error)}
-                  errorComponent={UnavailableFavouriteList}
-                >
-                  <Suspense
-                    fallback={<PendingFavouriteList accountId={accountId} {...listProps} />}
-                  >
-                    <FavouriteList
-                      key={JSON.stringify([accountId, tab])}
-                      accountId={accountId}
-                      supabase={supabase}
-                      {...listProps}
-                    />
-                  </Suspense>
-                </CatchBoundary>
-              )}
-            </QueryErrorResetBoundary>
-          </FavouriteListContext>
+          <KeysetList
+            key={JSON.stringify([accountId, tab])}
+            {...listProps}
+            renderActions={(keyset) => (
+              <FavouriteAction
+                keyset={keyset}
+                accountId={accountId}
+                selected={favourites.get(keyset.id)}
+              />
+            )}
+          />
         ) : (
           <KeysetGrid key={JSON.stringify([accountId, tab])} {...listProps} />
         )}
         <KeysetPagination {...results} />
       </section>
     </div>
-  );
-}
-
-function PendingFavouriteList({ accountId, ...props }: FavouriteListProps) {
-  return (
-    <KeysetList
-      {...props}
-      renderActions={(keyset) => (
-        <FavouriteAction keyset={keyset} accountId={accountId} selected={undefined} />
-      )}
-    />
-  );
-}
-
-function UnavailableFavouriteList({ reset }: ErrorComponentProps) {
-  const props = useContext(FavouriteListContext);
-  if (!props) throw new Error("Favourite list context is unavailable.");
-  const queryReset = useQueryErrorResetBoundary();
-  const retry = useCallback(async () => {
-    queryReset.reset();
-    reset();
-  }, [queryReset, reset]);
-  useFetchErrorSnackbar(
-    true,
-    0,
-    searchCopy.favourites.loadError,
-    searchCopy.favourites.retry,
-    retry,
-  );
-  return <PendingFavouriteList {...props} />;
-}
-
-function FavouriteList({
-  accountId,
-  supabase,
-  ...props
-}: KeysetGridProps & Pick<MySetsResultsProps, "accountId" | "supabase">) {
-  const keysetIds = useMemo(() => props.keysets.map(({ id }) => id), [props.keysets]);
-  const deferredIds = useDeferredValue(keysetIds);
-  const favourites = useSuspenseQuery(favouriteKeysetsOptions(supabase, accountId, deferredIds));
-  useFetchErrorSnackbar(
-    favourites.isRefetchError,
-    favourites.errorUpdatedAt,
-    searchCopy.favourites.loadError,
-    searchCopy.favourites.retry,
-    favourites.refetch,
-  );
-  return (
-    <KeysetList
-      {...props}
-      renderActions={(keyset) => (
-        <FavouriteAction
-          keyset={keyset}
-          accountId={accountId}
-          selected={
-            deferredIds.includes(keyset.id) ? favourites.data.includes(keyset.id) : undefined
-          }
-        />
-      )}
-    />
   );
 }

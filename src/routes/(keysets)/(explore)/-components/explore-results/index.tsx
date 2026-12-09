@@ -3,23 +3,21 @@ import {
   QueryErrorResetBoundary,
   useQueryErrorResetBoundary,
   useSuspenseInfiniteQuery,
-  useSuspenseQuery,
 } from "@tanstack/react-query";
 import { CatchBoundary, getRouteApi, type ErrorComponentProps } from "@tanstack/react-router";
-import { createContext, Suspense, useCallback, useContext, useDeferredValue, useMemo } from "react";
+import { Suspense, useMemo } from "react";
 
 import type { Tab } from "#/routes/(keysets)/(explore)/-constants";
 import * as copy from "#/routes/(keysets)/(explore)/-copy";
 import { exploreKeysetsOptions } from "#/routes/(keysets)/(explore)/-queries";
 import { FavouriteAction } from "#/routes/(keysets)/-components/favourite-action";
+import { useFavourites } from "#/routes/(keysets)/-components/favourite-action/use-favourites";
 import { KeysetGrid } from "#/routes/(keysets)/-components/keyset-grid";
 import type { KeysetGridEntry, KeysetGrouping } from "#/routes/(keysets)/-components/keyset-group";
 import { KeysetList } from "#/routes/(keysets)/-components/keyset-list";
 import { KeysetPagination } from "#/routes/(keysets)/-components/keyset-pagination";
 import type { KeysetSortBy } from "#/routes/(keysets)/-components/keyset-sort";
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
-import * as searchCopy from "#/routes/(keysets)/search/-copy";
-import { favouriteKeysetsOptions } from "#/routes/(keysets)/search/-queries";
 import { Button } from "#/shared/components/buttons/button";
 import { EmptyState } from "#/shared/components/empty-state";
 import { LoadingIndicator } from "#/shared/components/loading-indicator";
@@ -29,7 +27,6 @@ import { MdSymbol } from "#/shared/components/symbol";
 import type { Keyset } from "#/shared/lib/keysets";
 
 const backdrop = materialShape("Cookie4Sided");
-const ResultItemsContext = createContext<ResultItemsProps | null>(null);
 const rootRouteApi = getRouteApi("__root__");
 
 export interface ExploreResultsProps {
@@ -92,6 +89,7 @@ function ResultsData({ tab, sort, groupBy }: ExploreResultsProps) {
   const results = useSuspenseInfiniteQuery(
     exploreKeysetsOptions(supabase, accountId, tab, sort, groupBy),
   );
+  const favourites = useFavourites(supabase, accountId, results.data.pages);
   const entries = useMemo(
     () => results.data.pages.flatMap((page) => page.entries),
     [results.data.pages],
@@ -121,25 +119,7 @@ function ResultsData({ tab, sort, groupBy }: ExploreResultsProps) {
   const listProps = { keysets, entries, groupBy };
   return (
     <div className="explore-page__results">
-      {accountId ? (
-        <ResultItemsContext value={listProps}>
-          <QueryErrorResetBoundary>
-            {() => (
-              <CatchBoundary
-                getResetKey={() => JSON.stringify([accountId, keysets.map(({ id }) => id)])}
-                onCatch={(error) => console.error("Could not load favourites.", error)}
-                errorComponent={UnavailableFavourites}
-              >
-                <Suspense fallback={<ResultItems {...listProps} />}>
-                  <FavouriteItems {...listProps} />
-                </Suspense>
-              </CatchBoundary>
-            )}
-          </QueryErrorResetBoundary>
-        </ResultItemsContext>
-      ) : (
-        <ResultItems {...listProps} />
-      )}
+      <ResultItems {...listProps} favourites={favourites} />
       <KeysetPagination {...results} />
     </div>
   );
@@ -149,17 +129,10 @@ interface ResultItemsProps {
   keysets: Array<Keyset>;
   entries: Array<KeysetGridEntry>;
   groupBy: KeysetGrouping;
-  favourites?: Array<string>;
-  favouriteKeysetIds?: Array<string>;
+  favourites: ReadonlyMap<string, boolean>;
 }
 
-function ResultItems({
-  keysets,
-  entries,
-  groupBy,
-  favourites,
-  favouriteKeysetIds,
-}: ResultItemsProps) {
+function ResultItems({ keysets, entries, groupBy, favourites }: ResultItemsProps) {
   const { account } = rootRouteApi.useRouteContext();
   const { view } = useView();
   const Results = view === "list" ? KeysetList : KeysetGrid;
@@ -175,49 +148,11 @@ function ResultItems({
               <FavouriteAction
                 keyset={keyset}
                 accountId={account.id}
-                selected={
-                  favouriteKeysetIds?.includes(keyset.id)
-                    ? favourites?.includes(keyset.id)
-                    : undefined
-                }
+                selected={favourites.get(keyset.id)}
               />
             )
           : undefined
       }
     />
   );
-}
-
-function FavouriteItems(props: ResultItemsProps) {
-  const { supabase, account } = rootRouteApi.useRouteContext();
-  if (!account) throw new Error("An account is required to load favourites.");
-  const ids = useMemo(() => props.keysets.map(({ id }) => id), [props.keysets]);
-  const deferredIds = useDeferredValue(ids);
-  const favourites = useSuspenseQuery(favouriteKeysetsOptions(supabase, account.id, deferredIds));
-  useFetchErrorSnackbar(
-    favourites.isRefetchError,
-    favourites.errorUpdatedAt,
-    searchCopy.favourites.loadError,
-    searchCopy.favourites.retry,
-    favourites.refetch,
-  );
-  return <ResultItems {...props} favourites={favourites.data} favouriteKeysetIds={deferredIds} />;
-}
-
-function UnavailableFavourites({ reset }: ErrorComponentProps) {
-  const props = useContext(ResultItemsContext);
-  if (!props) throw new Error("Explore results context is unavailable.");
-  const queryReset = useQueryErrorResetBoundary();
-  const retry = useCallback(async () => {
-    queryReset.reset();
-    reset();
-  }, [queryReset, reset]);
-  useFetchErrorSnackbar(
-    true,
-    0,
-    searchCopy.favourites.loadError,
-    searchCopy.favourites.retry,
-    retry,
-  );
-  return <ResultItems {...props} />;
 }
