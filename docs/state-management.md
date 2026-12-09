@@ -44,7 +44,7 @@ timers and pending browser work in refs/effects rather than reducer state.
 
 ## Preference injection
 
-Theme, contrast, density, sound, haptics, and seed color have independent contexts and hooks in
+Theme, contrast, density, view, sound, haptics, and seed color have independent contexts and hooks in
 [`prefs/context.ts`](../src/shared/components/prefs/context.ts), using
 `required-react-context`. Each hook returns the preference and its named setter,
 such as `{ theme, setTheme }`. Reading outside a provider uses the shared default;

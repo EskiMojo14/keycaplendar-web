@@ -8,6 +8,7 @@ import {
   setThemePreference,
   setContrastPreference,
   setDensityPreference,
+  setViewPreference,
   setSeedColorPreference,
   setSoundPreference,
   setHapticsPreference,
@@ -23,6 +24,7 @@ import {
   SeedColorPreviewContext,
   SoundContext,
   HapticsContext,
+  ViewContext,
 } from "./context";
 import * as copy from "./copy";
 
@@ -92,6 +94,13 @@ export const DensityProvider = createPrefProvider(
   DensityContext,
   setDensityPreference,
   (density, setDensity) => ({ density, setDensity }),
+);
+
+export const ViewProvider = createPrefProvider(
+  "view",
+  ViewContext,
+  setViewPreference,
+  (view, setView) => ({ view, setView }),
 );
 
 export const SeedColorProvider = createPrefProvider(

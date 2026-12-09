@@ -7,6 +7,7 @@ import type {
   ContrastPreference,
   DensityPreference,
   ThemePreference,
+  ViewPreference,
 } from "#/shared/constants/preferences";
 import { useFakeTimers } from "#test/common/fake-timers";
 
@@ -17,6 +18,7 @@ import {
   SeedColorContext,
   SoundContext,
   ThemeContext,
+  ViewContext,
 } from "./context";
 import { PreferencesAction } from "./dialog";
 import { SeedColorPreviewProvider } from "./provider";
@@ -25,6 +27,7 @@ function PreferencesHarness({ onSeedSave }: { onSeedSave?: (hex: string | null) 
   const [theme, setTheme] = useState<ThemePreference>("system");
   const [contrast, setContrast] = useState<ContrastPreference>("system");
   const [density, setDensity] = useState<DensityPreference>("medium");
+  const [view, setView] = useState<ViewPreference>("card");
   const [seedColor, setSeed] = useState<string | null>(null);
   const [sound, setSound] = useState(true);
   const [haptics, setHaptics] = useState(true);
@@ -38,13 +41,15 @@ function PreferencesHarness({ onSeedSave }: { onSeedSave?: (hex: string | null) 
       <ThemeContext value={{ theme, setTheme }}>
         <ContrastContext value={{ contrast, setContrast }}>
           <DensityContext value={{ density, setDensity }}>
-            <SeedColorContext value={{ seedColor, setSeedColor }}>
-              <SoundContext value={{ sound, setSound }}>
-                <HapticsContext value={{ haptics, setHaptics }}>
-                  <PreferencesAction />
-                </HapticsContext>
-              </SoundContext>
-            </SeedColorContext>
+            <ViewContext value={{ view, setView }}>
+              <SeedColorContext value={{ seedColor, setSeedColor }}>
+                <SoundContext value={{ sound, setSound }}>
+                  <HapticsContext value={{ haptics, setHaptics }}>
+                    <PreferencesAction />
+                  </HapticsContext>
+                </SoundContext>
+              </SeedColorContext>
+            </ViewContext>
           </DensityContext>
         </ContrastContext>
       </ThemeContext>
@@ -60,7 +65,7 @@ describe("Preferences dialog", () => {
   it("uses connected selection controls on desktop and keeps changes when dismissed", async () => {
     using triggerHaptic = vi.spyOn(WebHaptics.prototype, "trigger").mockResolvedValue();
     await page.viewport(1280, 800);
-    await page.renderWithProviders(<PreferencesAction />);
+    await page.render(<PreferencesHarness />);
 
     const trigger = page.getByRole("button", { name: "Preferences" });
     await trigger.click();
@@ -70,7 +75,7 @@ describe("Preferences dialog", () => {
       .element(dialog.getByRole("tab", { name: "General" }))
       .toHaveAttribute("aria-selected", "true");
     await expect.element(dialog.getByRole("combobox")).not.toBeInTheDocument();
-    await expect.element(dialog.getByRole("group")).toHaveLength(3);
+    await expect.element(dialog.getByRole("group")).toHaveLength(4);
 
     const dark = dialog.getByRole("group", { name: "Theme" }).getByRole("button", { name: "Dark" });
     const high = dialog
@@ -79,6 +84,7 @@ describe("Preferences dialog", () => {
     const small = dialog
       .getByRole("group", { name: "Density" })
       .getByRole("button", { name: "Small" });
+    const list = dialog.getByRole("group", { name: "View" }).getByRole("button", { name: "List" });
     await dialog
       .getByRole("group", { name: "Theme" })
       .getByRole("button", { name: "System" })
@@ -88,10 +94,12 @@ describe("Preferences dialog", () => {
     expect(triggerHaptic).toHaveBeenCalledExactlyOnceWith("selection");
     await high.click();
     await small.click();
-    expect(triggerHaptic).toHaveBeenCalledTimes(3);
+    await list.click();
+    expect(triggerHaptic).toHaveBeenCalledTimes(4);
     await expect.element(dark).toHaveAttribute("aria-pressed", "true");
     await expect.element(high).toHaveAttribute("aria-pressed", "true");
     await expect.element(small).toHaveAttribute("aria-pressed", "true");
+    await expect.element(list).toHaveAttribute("aria-pressed", "true");
 
     await dialog.getByRole("button", { name: "Done" }).click();
     await expect.element(dialog).not.toBeVisible();
@@ -102,7 +110,7 @@ describe("Preferences dialog", () => {
 
   it("toggles sound with audible confirmation and credits the sounds", async () => {
     using start = vi.spyOn(AudioBufferSourceNode.prototype, "start");
-    await page.renderWithProviders(<PreferencesAction />);
+    await page.render(<PreferencesHarness />);
     await page.getByRole("button", { name: "Preferences" }).click();
 
     const dialog = page.getByRole("dialog", { name: "Preferences" });
@@ -125,7 +133,7 @@ describe("Preferences dialog", () => {
 
   it("disables haptics without vibrating and restores them independently of sound", async () => {
     using trigger = vi.spyOn(WebHaptics.prototype, "trigger").mockResolvedValue();
-    await page.renderWithProviders(<PreferencesAction />);
+    await page.render(<PreferencesHarness />);
     await page.getByRole("button", { name: "Preferences" }).click();
     const dialog = page.getByRole("dialog", { name: "Preferences" });
     const haptics = dialog.getByRole("switch", { name: "Haptic feedback" });
@@ -231,7 +239,7 @@ describe("Preferences dialog", () => {
 
   it("keeps the selected panel usable after rapid keyboard tab changes", async () => {
     await page.viewport(1280, 1000);
-    await page.renderWithProviders(<PreferencesAction />);
+    await page.render(<PreferencesHarness />);
     const trigger = page.getByRole("button", { name: "Preferences" });
     await trigger.click();
     const general = page.getByRole("tab", { name: "General" });
@@ -246,7 +254,7 @@ describe("Preferences dialog", () => {
 
   it("uses editable autocomplete fields on phones and shares selections across layouts", async () => {
     await page.viewport(320, 640);
-    await page.renderWithProviders(<PreferencesAction />);
+    await page.render(<PreferencesHarness />);
     await page.getByRole("button", { name: "Preferences" }).click();
 
     const dialog = page.getByRole("dialog", { name: "Preferences" });

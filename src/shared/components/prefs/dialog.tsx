@@ -18,6 +18,7 @@ import {
   densityPreference,
   seedColorPickerFallback,
   themePreference,
+  viewPreference,
 } from "#/shared/constants/preferences";
 import { triggerHaptic } from "#/shared/lib/feedback/haptics";
 import { playSound } from "#/shared/lib/feedback/sounds";
@@ -31,6 +32,7 @@ import {
   useSound,
   useHaptics,
   useTheme,
+  useView,
 } from "./context";
 import * as copy from "./copy";
 
@@ -49,6 +51,7 @@ function createOptions<Value extends string>(
 const themeOptions = createOptions(themePreference.schema.options, copy.theme.options);
 const contrastOptions = createOptions(contrastPreference.schema.options, copy.contrast.options);
 const densityOptions = createOptions(densityPreference.schema.options, copy.density.options);
+const viewOptions = createOptions(viewPreference.schema.options, copy.view.options);
 
 const soundLicenseUrl = "https://creativecommons.org/licenses/by/4.0/";
 
@@ -362,6 +365,7 @@ function PreferencesDialog({ open, onClose }: PreferencesDialogProps) {
   const { theme, setTheme } = useTheme();
   const { contrast, setContrast } = useContrast();
   const { density, setDensity } = useDensity();
+  const { view, setView } = useView();
   const { tabsRef, prepareResize } = usePreferencesTabResize(open);
 
   return (
@@ -412,6 +416,12 @@ function PreferencesDialog({ open, onClose }: PreferencesDialogProps) {
                     options={densityOptions}
                     value={density}
                     onChange={setDensity}
+                  />
+                  <PreferencePicker
+                    label={copy.view.label}
+                    options={viewOptions}
+                    value={view}
+                    onChange={setView}
                   />
                   <SoundSetting />
                   <HapticsSetting />

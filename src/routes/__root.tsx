@@ -45,6 +45,7 @@ import {
   useTheme,
   useContrast,
   useDensity,
+  useView,
   useSeedColor,
   useSeedColorPreview,
 } from "#/shared/components/prefs/context";
@@ -57,6 +58,7 @@ import {
   SeedColorPreviewProvider,
   SoundProvider,
   HapticsProvider,
+  ViewProvider,
 } from "#/shared/components/prefs/provider";
 import { SnackbarHost } from "#/shared/components/snackbar";
 import { symbolsUrl, MdSymbol } from "#/shared/components/symbol";
@@ -65,6 +67,7 @@ import {
   themePreference,
   contrastPreference,
   densityPreference,
+  viewPreference,
   seedColorPreference,
   soundPreference,
   hapticsPreference,
@@ -633,13 +636,15 @@ function RootDocument({ children }: { children: ReactNode }) {
       <ThemeProvider value={preferences?.theme ?? themePreference.defaultValue}>
         <ContrastProvider value={preferences?.contrast ?? contrastPreference.defaultValue}>
           <DensityProvider value={preferences?.density ?? densityPreference.defaultValue}>
-            <SeedColorProvider value={preferences?.seedColor ?? seedColorPreference.defaultValue}>
-              <SoundProvider value={preferences?.sound ?? soundPreference.defaultValue}>
-                <HapticsProvider value={preferences?.haptics ?? hapticsPreference.defaultValue}>
-                  <PreferenceDocument>{children}</PreferenceDocument>
-                </HapticsProvider>
-              </SoundProvider>
-            </SeedColorProvider>
+            <ViewProvider value={preferences?.view ?? viewPreference.defaultValue}>
+              <SeedColorProvider value={preferences?.seedColor ?? seedColorPreference.defaultValue}>
+                <SoundProvider value={preferences?.sound ?? soundPreference.defaultValue}>
+                  <HapticsProvider value={preferences?.haptics ?? hapticsPreference.defaultValue}>
+                    <PreferenceDocument>{children}</PreferenceDocument>
+                  </HapticsProvider>
+                </SoundProvider>
+              </SeedColorProvider>
+            </ViewProvider>
           </DensityProvider>
         </ContrastProvider>
       </ThemeProvider>
@@ -651,6 +656,7 @@ function PreferenceDocument({ children }: { children: ReactNode }) {
   const { theme } = useTheme();
   const { contrast } = useContrast();
   const { density } = useDensity();
+  const { view } = useView();
   const { seedColor } = useSeedColor();
   const { previewColor } = useSeedColorPreview();
   const savedPalette = seedColor?.slice(1);
@@ -660,7 +666,13 @@ function PreferenceDocument({ children }: { children: ReactNode }) {
     [previewColor],
   );
   return (
-    <html lang="en" data-theme={theme} data-contrast={contrast} data-density={density}>
+    <html
+      lang="en"
+      data-theme={theme}
+      data-contrast={contrast}
+      data-density={density}
+      data-view={view}
+    >
       <head>
         <HeadContent />
         {savedPalette && <link rel="stylesheet" href={`/palettes/v1/${savedPalette}.css`} />}

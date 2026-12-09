@@ -218,6 +218,8 @@ signedInTest(
     await expect(context).toHaveCookie("keycaplendar-contrast", "standard");
     await preferences.option("Density", "Large").click();
     await expect(context).toHaveCookie("keycaplendar-density", "large");
+    await preferences.option("View", "List").click();
+    await expect(context).toHaveCookie("keycaplendar-view", "list");
     await preferences.haptics.click();
     await expect(context).toHaveCookie("keycaplendar-haptics", "false");
     await preferences.seedTab.click();
@@ -225,7 +227,7 @@ signedInTest(
     await expect(context).toHaveCookie("keycaplendar-seed_color", "%23123456");
     const { data: settings, error } = await client
       .from("user_settings")
-      .select("theme, contrast, density, seed_color, haptics")
+      .select("theme, contrast, density, view, seed_color, haptics")
       .eq("user_id", testUser.id)
       .single();
     if (error) throw error;
@@ -233,6 +235,7 @@ signedInTest(
       theme: "dark",
       contrast: "standard",
       density: "large",
+      view: "list",
       seed_color: "#123456",
       haptics: false,
     });
