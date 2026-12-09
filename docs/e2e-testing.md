@@ -19,13 +19,19 @@ Install Chromium once and start local Supabase before running the E2E suite:
 ```bash
 pnpm exec playwright install chromium
 pnpm exec supabase start
-pnpm exec supabase db query --file supabase/seed.sql
+psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -X -v ON_ERROR_STOP=1 -f supabase/seed.sql
 pnpm test:e2e
 ```
 
 The local seed creates a non-sign-in placeholder admin. This lets disposable
 test admins be removed without bypassing last-admin protection. Run the seed
 command after starting an existing local stack as well; it is idempotent.
+The `psql` command uses the default local database connection; adjust it if your
+local stack uses different connection settings. It executes the whole seed
+transaction, including on CLI versions that reject multi-statement query files.
+It also includes 109 catalogue sets sampled from `keysets.json.local`, enough
+to exercise Archive's infinite scrolling across three 48-set pages. Reapplying
+the seed adds missing records without replacing existing catalogue edits.
 The placeholder counts as an admin locally, so real local accounts will not
 be considered the last admin. It is hidden from the local admin user list, but
 still counts for the last-admin safeguard. Never apply this development seed to
