@@ -46,6 +46,7 @@ interface ResultRequest {
   p_regions?: Array<string>;
   p_vendors?: Array<string>;
   p_shipped?: boolean;
+  p_cherry?: boolean;
 }
 type ResultExample = (typeof examples)[number] & { group_value: string | null };
 const listings = [
@@ -59,6 +60,7 @@ function ExploreStory(args: ExploreStoryProps) {
     sortDir: args.sortDir,
     groupBy: args.groupBy,
     profiles: args.profiles,
+    cherry: args.cherry,
     regions: args.regions,
     vendors: args.vendors,
     shipped: args.shipped,
@@ -77,6 +79,7 @@ function ExploreStory(args: ExploreStoryProps) {
             modified={modified}
             filtersModified={
               selection.profiles !== undefined ||
+              Boolean(selection.cherry) ||
               selection.regions !== undefined ||
               selection.vendors !== undefined ||
               selection.shipped !== undefined
@@ -112,8 +115,12 @@ function ExploreStory(args: ExploreStoryProps) {
           args.onResetSort();
         }}
         onProfilesChange={(profiles) => {
-          setSelection((previous) => ({ ...previous, profiles }));
+          setSelection((previous) => ({ ...previous, profiles, cherry: false }));
           args.onProfilesChange(profiles);
+        }}
+        onCherryChange={(cherry) => {
+          setSelection((previous) => ({ ...previous, profiles: undefined, cherry }));
+          args.onCherryChange(cherry);
         }}
         onRegionsChange={(regions) => {
           setSelection((previous) => ({ ...previous, regions }));
@@ -145,6 +152,7 @@ const meta = preview.meta({
     onGroupByChange: fn(),
     onResetSort: fn(),
     onProfilesChange: fn(),
+    onCherryChange: fn(),
     onRegionsChange: fn(),
     onVendorsChange: fn(),
     onShippedChange: fn(),
@@ -180,9 +188,11 @@ const meta = preview.meta({
           p_regions: regions,
           p_vendors: vendors,
           p_shipped: shipped,
+          p_cherry: cherry,
         } = await request.json();
         const matching = examples.filter(
           (item) =>
+            (!cherry || item.profile === "WS") &&
             (shipped === undefined || (item.shipped ?? false) === shipped) &&
             (profiles === undefined || profiles.includes(item.profile)) &&
             ((regions === undefined && vendors === undefined) ||
@@ -202,7 +212,10 @@ const meta = preview.meta({
         return HttpResponse.json(entries);
       }),
       http.get("https://explore.storybook.test/rest/v1/profiles", () =>
-        HttpResponse.json([{ name: "KAT" }, { name: "WS" }]),
+        HttpResponse.json([
+          { name: "KAT", cherry: false },
+          { name: "WS", cherry: true },
+        ]),
       ),
       http.post("https://explore.storybook.test/rest/v1/rpc/listing_regions", () =>
         HttpResponse.json(["Asia", "Europe", "United Kingdom"]),
@@ -289,6 +302,30 @@ export const ProfileFiltering = meta.story({
     await expect(
       canvas.getByRole("button", { name: "Sort and filter" }),
     ).toHaveAccessibleDescription("Filters changed");
+  },
+});
+
+export const CherryFiltering = meta.story({
+  play: async ({ canvas, userEvent, args }) => {
+    await expect(canvas.findByRole("heading", { name: "KAT Lich" })).resolves.toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Sort and filter" }));
+    await expect(canvas.findByRole("combobox", { name: "Profiles" })).resolves.toBeVisible();
+    const cherry = canvas.getByRole("button", { name: "Any Cherry" });
+    await userEvent.click(cherry);
+    await expect(cherry).toHaveAttribute("aria-pressed", "true");
+    await expect(canvas.getByRole("combobox", { name: "Profiles" })).toHaveValue("WS");
+    await expect(canvas.findByRole("heading", { name: "WS Mizu" })).resolves.toBeVisible();
+    await waitFor(() =>
+      expect(canvas.queryByRole("heading", { name: "KAT Lich" })).not.toBeInTheDocument(),
+    );
+    await expect(args.onCherryChange).toHaveBeenLastCalledWith(true);
+    await userEvent.click(canvas.getByRole("button", { name: "Select no Profiles" }));
+    await expect(cherry).toHaveAttribute("aria-pressed", "false");
+    await expect(canvas.findByRole("heading", { name: "No matching sets" })).resolves.toBeVisible();
+    await userEvent.click(cherry);
+    await userEvent.click(cherry);
+    await expect(canvas.getByRole("combobox", { name: "Profiles" })).toHaveValue("All selected");
+    await expect(args.onCherryChange).toHaveBeenLastCalledWith(false);
   },
 });
 

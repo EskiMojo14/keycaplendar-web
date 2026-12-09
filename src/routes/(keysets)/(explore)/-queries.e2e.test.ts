@@ -153,6 +153,75 @@ test("profile filters apply before group counts and pagination", async ({
   expect(empty.pages[0]?.entries).toEqual([]);
 });
 
+test("Any Cherry follows profile tags before grouping and pagination", async ({
+  supabase,
+  supabaseAdmin,
+  testStack,
+}) => {
+  const suffix = randomUUID();
+  const profiles = [`Cherry A ${suffix}`, `Cherry B ${suffix}`, `Other ${suffix}`];
+  const ids = profiles.map((_, index) => `cherry-filter-${suffix}-${index}`);
+  const [first, second] = profiles;
+  if (!first || !second) throw new Error("Missing Cherry profile fixtures.");
+  testStack.defer(async () => {
+    await supabaseAdmin.from("profiles").delete().in("name", profiles).throwOnError();
+  });
+  testStack.defer(async () => {
+    await supabaseAdmin.from("keysets").delete().in("id", ids).throwOnError();
+  });
+  await supabaseAdmin
+    .from("profiles")
+    .insert(profiles.map((name, index) => ({ name, cherry: index === 0 })))
+    .throwOnError();
+  await seedKeysets(
+    profiles.map((profile, index) => ({
+      id: ids[index]!,
+      profile,
+      colorway: "Example",
+      ic_date: "2020-01-01",
+      thumbnail: "",
+      details: "",
+      designers: ["eskimojo"],
+    })),
+  );
+  const client = new QueryClient();
+  testStack.defer(() => client.clear());
+  const selection = {
+    tab: "archive",
+    sort: { sortBy: "name", sortDir: "asc" },
+    groupBy: "designer",
+    profiles,
+    cherry: true,
+  } as const;
+  const options = keysetResultsOptions(supabase, ["cherry-test", null], selection, 1);
+  const initial = await client.infiniteQuery({ ...options, pages: 3 });
+  expect(
+    initial.pages
+      .flatMap((page) => page.entries)
+      .map(({ keyset, groupCount }) => ({
+        id: keyset.id,
+        groupCount,
+      })),
+  ).toEqual([{ id: ids[0], groupCount: 1 }]);
+
+  await supabaseAdmin.from("profiles").update({ cherry: true }).eq("name", second).throwOnError();
+  client.removeQueries({ queryKey: options.queryKey });
+  const updated = await client.infiniteQuery({ ...options, pages: 3 });
+  expect(
+    updated.pages
+      .flatMap((page) => page.entries)
+      .map(({ keyset, groupCount }) => ({
+        id: keyset.id,
+        groupCount,
+      })),
+  ).toEqual([
+    { id: ids[0], groupCount: 2 },
+    { id: ids[1], groupCount: 2 },
+  ]);
+  expect(updated.pages[0]?.next).toBe(1);
+  expect(updated.pages.at(-1)?.next).toBeUndefined();
+});
+
 test("shipping filters include unknown status as unshipped before counts and pagination", async ({
   supabase,
   supabaseAdmin,
