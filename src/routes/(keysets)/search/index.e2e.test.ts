@@ -381,7 +381,7 @@ authenticatedTest(
     await page.clock.fastForward(300);
     await requestStarted.promise;
     await page.clock.fastForward(2000);
-    await expect(page.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "KAT Lich" })).toBeVisible();
     await expect(page.getByRole("progressbar", { name: "Loading keysets…" })).toHaveCount(0);
     await expect(page.getByRole("progressbar", { name: "Searching…" })).toHaveCount(1);
     response.resolve();
