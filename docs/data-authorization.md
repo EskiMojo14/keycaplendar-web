@@ -259,6 +259,27 @@ regions describe where a listing is available and do not establish the vendor's
 country. Existing non-null country names must be converted to codes, or cleared
 to null if unknown, before applying this constraint.
 
+## Catalogue review issues
+
+`public.catalog_review_issues` is a private review queue accessible through the
+Data API only to editors and admins. Each issue refers to exactly one existing
+keyset, vendor, designer, or listing, and has a non-empty reason code and
+optional details. A subject can have multiple reasons, but only one issue per
+reason, including resolved issues. Subject renames follow foreign keys; deleting
+a subject also deletes its issues.
+
+An issue is open while `resolved_at` is null. Editors and admins can resolve or
+reopen it explicitly; editing the catalogue does not resolve it automatically.
+The vendor-country backfill records `missing_country` for each vendor whose
+country is null. Null remains a valid unknown value, so a reviewer may resolve
+the issue without inventing a country.
+
+The legacy catalogue importer does not yet exist. When implemented, it must
+create appropriate issues alongside imported records, including vendors with
+unknown countries, and handle rejected source records separately. It must not
+infer a vendor's country from listing regions or automatically link designer
+identities to accounts. No review screen is implemented yet.
+
 ## Keyset colours
 
 `color_systems` holds editable colour systems, including the seeded `Generic`

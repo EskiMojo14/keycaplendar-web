@@ -23,7 +23,57 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "color_systems": {
+            "catalog_review_issues": {
+                  Row: {
+                    "created_at": string,"designer_name": string | null,"details": string | null,"id": number,"keyset_id": string | null,"listing_id": number | null,"reason": string,"resolved_at": string | null,"vendor_name": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"designer_name"?: string | null,"details"?: string | null,"id"?: never,"keyset_id"?: string | null,"listing_id"?: number | null,"reason": string,"resolved_at"?: string | null,"vendor_name"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"designer_name"?: string | null,"details"?: string | null,"id"?: never,"keyset_id"?: string | null,"listing_id"?: number | null,"reason"?: string,"resolved_at"?: string | null,"vendor_name"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "catalog_review_issues_designer_name_fkey"
+      columns: ["designer_name"]
+isOneToOne: false
+      referencedRelation: "designers"
+      referencedColumns: ["username"]
+    },{
+      foreignKeyName: "catalog_review_issues_keyset_id_fkey"
+      columns: ["keyset_id"]
+isOneToOne: false
+      referencedRelation: "keyset_result_entries"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "catalog_review_issues_keyset_id_fkey"
+      columns: ["keyset_id"]
+isOneToOne: false
+      referencedRelation: "keysets"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "catalog_review_issues_keyset_id_fkey"
+      columns: ["keyset_id"]
+isOneToOne: false
+      referencedRelation: "keysets_with_status"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "catalog_review_issues_listing_id_fkey"
+      columns: ["listing_id"]
+isOneToOne: false
+      referencedRelation: "listings"
+      referencedColumns: ["listing_id"]
+    },{
+      foreignKeyName: "catalog_review_issues_vendor_name_fkey"
+      columns: ["vendor_name"]
+isOneToOne: false
+      referencedRelation: "vendors"
+      referencedColumns: ["name"]
+    }
+                  ]
+                },"color_systems": {
                   Row: {
                     "created_at": string,"is_generic": boolean,"name": string
                   }
