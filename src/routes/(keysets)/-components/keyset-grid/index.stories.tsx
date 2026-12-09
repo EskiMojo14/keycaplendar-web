@@ -45,8 +45,8 @@ export const Ungrouped = meta.story({
 export const GroupedByProfile = meta.story({
   args: { groupBy: "profile" },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { name: "KAT", level: 2 })).toBeVisible();
-    await expect(canvas.getByRole("heading", { name: "WS", level: 2 })).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "KAT (1)", level: 2 })).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "WS (1)", level: 2 })).toBeVisible();
     await expect(canvas.getByRole("heading", { name: "KAT Lich", level: 3 })).toBeVisible();
   },
 });
@@ -54,8 +54,8 @@ export const GroupedByProfile = meta.story({
 export const GroupedByMonth = meta.story({
   args: { groupBy: "gb_launch" },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { name: "January 2020", level: 2 })).toBeVisible();
-    await expect(canvas.getByRole("heading", { name: "July 2024", level: 2 })).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "January 2020 (1)", level: 2 })).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "July 2024 (1)", level: 2 })).toBeVisible();
   },
 });
 
@@ -72,12 +72,12 @@ export const InterleavedGroups = meta.story({
   play: async ({ canvas }) => {
     const headings = canvas.getAllByRole("heading");
     await expect(headings.map((heading) => heading.textContent)).toEqual([
-      "July 2024",
+      "July 2024 (2)",
       "KAT Alpha",
       "KAT Gamma",
-      "January 2020",
+      "January 2020 (1)",
       "WS Beta",
-      "No date",
+      "No date (1)",
       "WS Delta",
     ]);
   },
@@ -96,9 +96,9 @@ export const GroupedByDesigner = meta.story({
     await expect(canvas.getByRole("status")).toHaveTextContent("2 matching sets");
     const headings = canvas.getAllByRole("heading");
     await expect(headings.map((heading) => heading.textContent)).toEqual([
-      "Example designer",
+      "Example designer (1)",
       "KAT Lich",
-      "Collaborator",
+      "Collaborator (2)",
       "KAT Lich",
       "WS Mizu",
     ]);
@@ -117,10 +117,10 @@ export const SortedByDesigner = meta.story({
   play: async ({ canvas }) => {
     const headings = canvas.getAllByRole("heading");
     await expect(headings.map((heading) => heading.textContent)).toEqual([
-      "Zoe",
+      "Zoe (2)",
       "KAT Lich",
       "WS Mizu",
-      "Alice",
+      "Alice (1)",
       "WS Mizu",
     ]);
   },
@@ -137,12 +137,12 @@ export const GroupedByVendor = meta.story({
   },
   play: async ({ canvas }) => {
     await expect(canvas.getAllByRole("heading").map((heading) => heading.textContent)).toEqual([
-      "North Keys",
+      "North Keys (2)",
       "KAT Lich",
       "WS Mizu",
-      "South Keys",
+      "South Keys (1)",
       "KAT Lich",
-      "No vendor",
+      "No vendor (1)",
       "WS Unlisted",
     ]);
   },
@@ -178,11 +178,13 @@ export const ServerOrderedGroup = meta.story({
   args: {
     groupBy: "designer",
     keysets: [{ ...lichResult, designers: ["Alice", "Zoe"] }],
-    orderedEntries: [{ keyset: { ...lichResult, designers: ["Alice", "Zoe"] }, group: "Alice" }],
+    orderedEntries: [
+      { keyset: { ...lichResult, designers: ["Alice", "Zoe"] }, group: "Alice", groupCount: 1200 },
+    ],
   },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { name: "Alice" })).toBeVisible();
-    await expect(canvas.queryByRole("heading", { name: "Zoe" })).not.toBeInTheDocument();
+    await expect(canvas.getByRole("heading", { name: "Alice (1,200)" })).toBeVisible();
+    await expect(canvas.queryByRole("heading", { name: /^Zoe \(/ })).not.toBeInTheDocument();
     await expect(canvas.getAllByRole("link", { name: "KAT Lich" })).toHaveLength(1);
     await expect(canvas.getByText("Alice and Zoe")).toBeVisible();
   },

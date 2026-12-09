@@ -3,6 +3,7 @@ import BEMHelper from "react-bem-helper";
 
 import { KeysetCard } from "#/routes/(keysets)/-components/keyset-card";
 import type { KeysetGridEntry, KeysetGroupBy } from "#/routes/(keysets)/-components/keyset-group";
+import * as copy from "#/routes/(keysets)/-components/keyset-sort-copy";
 import { useKeysetGridTransition } from "#/routes/(keysets)/-components/use-keyset-grid-transition";
 import { useKeysetResultEntries } from "#/routes/(keysets)/-components/use-keyset-result-entries";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
@@ -44,7 +45,7 @@ export function KeysetGrid({
     <>
       {renderSummary?.(displayedIds.size)}
       <ol {...bem("grid")} ref={gridRef}>
-        {displayedEntries.flatMap(({ keyset, group }, index) => {
+        {displayedEntries.flatMap(({ keyset, group, groupCount }, index) => {
           const previousGroup = displayedEntries[index - 1]?.group;
           const heading = group !== undefined && group !== previousGroup;
           const firstInstance = !renderedIds.has(keyset.id);
@@ -58,7 +59,7 @@ export function KeysetGrid({
             ...(heading
               ? [
                   <li key={`heading-${group}`} {...bem("group-heading")} role="presentation">
-                    <h2>{group}</h2>
+                    <h2>{copy.grouping.heading(group, groupCount)}</h2>
                   </li>,
                 ]
               : []),

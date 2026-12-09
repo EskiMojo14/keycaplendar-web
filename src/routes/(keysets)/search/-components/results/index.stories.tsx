@@ -25,8 +25,8 @@ const endpoint = "https://search.storybook.test/rest/v1/rpc/keyset_results";
 const supabase = createClient<Database>("https://search.storybook.test", "storybook-public-key", {
   auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
 });
-const lichResult = { ...katLich, thumbnail: katLichThumbnail };
-const mizuResult = { ...wsMizu, thumbnail: wsMizuThumbnail };
+const lichResult = { ...katLich, thumbnail: katLichThumbnail, group_count: 1 };
+const mizuResult = { ...wsMizu, thumbnail: wsMizuThumbnail, group_count: 1 };
 const keysets = [lichResult, mizuResult];
 const variedKeysets = [
   lichResult,
@@ -103,9 +103,11 @@ const paginatedKeysets = Array.from({ length: 25 }, (_, index) => ({
   ...lichResult,
   id: `search-page-${index}`,
   colorway: `Colourway ${index + 1}`,
+  group_count: 25,
 }));
 
 export const Paginated = meta.story({
+  args: { groupBy: "profile" },
   beforeEach({ msw }) {
     msw.use(
       http.post(endpoint, ({ request }) => {
@@ -116,10 +118,12 @@ export const Paginated = meta.story({
   },
   play: async ({ canvas, userEvent }) => {
     const first = await canvas.findByRole("link", { name: "KAT Colourway 1" });
+    await expect(canvas.getByRole("heading", { name: "KAT (25)" })).toBeVisible();
     await expect(canvas.queryByRole("link", { name: "KAT Colourway 25" })).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: "Load more sets" }));
     await expect(canvas.findByRole("link", { name: "KAT Colourway 25" })).resolves.toBeVisible();
     await expect(canvas.getByRole("link", { name: "KAT Colourway 1" })).toBe(first);
+    await expect(canvas.getByRole("heading", { name: "KAT (25)" })).toBeVisible();
     await expect(canvas.queryByRole("button", { name: "Load more sets" })).not.toBeInTheDocument();
   },
 });
@@ -153,8 +157,10 @@ export const GroupedByProfile = meta.story({
     msw.use(http.post(endpoint, () => HttpResponse.json(keysets)));
   },
   play: async ({ canvas }) => {
-    await expect(canvas.findByRole("heading", { name: "KAT", level: 2 })).resolves.toBeVisible();
-    await expect(canvas.getByRole("heading", { name: "WS", level: 2 })).toBeVisible();
+    await expect(
+      canvas.findByRole("heading", { name: "KAT (1)", level: 2 }),
+    ).resolves.toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "WS (1)", level: 2 })).toBeVisible();
     await expect(canvas.getByRole("heading", { name: "KAT Lich", level: 3 })).toBeVisible();
   },
 });
@@ -165,17 +171,17 @@ export const SortedByDesigner = meta.story({
     msw.use(
       http.post(endpoint, () =>
         HttpResponse.json([
-          { ...mizuResult, designers: ["Zoe", "Alice"], group_value: "Zoe" },
-          { ...lichResult, designers: ["Zoe"], group_value: "Zoe" },
+          { ...mizuResult, designers: ["Zoe", "Alice"], group_value: "Zoe", group_count: 2 },
+          { ...lichResult, designers: ["Zoe"], group_value: "Zoe", group_count: 2 },
           { ...mizuResult, designers: ["Zoe", "Alice"], group_value: "Alice" },
         ]),
       ),
     );
   },
   play: async ({ canvas }) => {
-    await canvas.findByRole("heading", { name: "Zoe", level: 2 });
+    await canvas.findByRole("heading", { name: "Zoe (2)", level: 2 });
     const headings = canvas.getAllByRole("heading", { level: 2 });
-    await expect(headings.map((heading) => heading.textContent)).toEqual(["Zoe", "Alice"]);
+    await expect(headings.map((heading) => heading.textContent)).toEqual(["Zoe (2)", "Alice (1)"]);
     await expect(canvas.getByText(/Sorted by Designer, Z-A/)).toBeInTheDocument();
   },
 });
@@ -187,9 +193,9 @@ export const MonthGroupingWithNameSort = meta.story({
   },
   play: async ({ canvas }) => {
     await expect(
-      canvas.findByRole("heading", { name: "January 2020", level: 2 }),
+      canvas.findByRole("heading", { name: "January 2020 (1)", level: 2 }),
     ).resolves.toBeVisible();
-    await expect(canvas.getByRole("heading", { name: "July 2024", level: 2 })).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "July 2024 (1)", level: 2 })).toBeVisible();
     await expect(canvas.getByRole("heading", { name: "KAT Lich", level: 3 })).toBeVisible();
   },
 });

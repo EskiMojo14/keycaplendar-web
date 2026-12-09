@@ -36,7 +36,7 @@ export function useKeysetResultEntries(
       }
     }
     return grouped.flatMap(([group, members]): Array<KeysetGridEntry> =>
-      members.map((keyset) => ({ keyset, group })),
+      members.map((keyset) => ({ keyset, group, groupCount: members.length })),
     );
   }, [keysets, groupBy, designerOrder, orderedEntries]);
 }

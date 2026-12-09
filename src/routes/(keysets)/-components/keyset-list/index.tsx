@@ -3,11 +3,17 @@ import { useId } from "react";
 import type { KeysetGridProps } from "#/routes/(keysets)/-components/keyset-grid";
 import type { KeysetGridEntry } from "#/routes/(keysets)/-components/keyset-group";
 import { KeysetListItem } from "#/routes/(keysets)/-components/keyset-list-item";
+import * as copy from "#/routes/(keysets)/-components/keyset-sort-copy";
 import { useKeysetGridTransition } from "#/routes/(keysets)/-components/use-keyset-grid-transition";
 import { useKeysetResultEntries } from "#/routes/(keysets)/-components/use-keyset-result-entries";
 import { List } from "#/shared/components/list";
 import { useAppSelector } from "#/shared/store/hooks";
 import { selectKeysetDetailTransitionSource } from "#/shared/store/ui";
+
+interface ListGroup {
+  members: Array<KeysetGridEntry>;
+  count: number;
+}
 
 export function KeysetList({
   keysets,
@@ -27,24 +33,24 @@ export function KeysetList({
   );
   const displayedIds = new Set(displayedEntries.map(({ keyset }) => keyset.id));
   const renderedIds = new Set<string>();
-  const groups = new Map<string | undefined, Array<KeysetGridEntry>>();
+  const groups = new Map<string | undefined, ListGroup>();
   for (const entry of displayedEntries) {
-    const members = groups.get(entry.group);
-    if (members) members.push(entry);
-    else groups.set(entry.group, [entry]);
+    const group = groups.get(entry.group);
+    if (group) group.members.push(entry);
+    else groups.set(entry.group, { members: [entry], count: entry.groupCount });
   }
 
   return (
     <>
       {renderSummary?.(displayedIds.size)}
       <div className="search-results__list" ref={gridRef}>
-        {Array.from(groups, ([group, members], index) => {
+        {Array.from(groups, ([group, { members, count }], index) => {
           const groupHeadingId = `${headingId}-${index}`;
           return (
             <div key={JSON.stringify([group])}>
               {group !== undefined && (
                 <div className="search-results__group-heading">
-                  <h2 id={groupHeadingId}>{group}</h2>
+                  <h2 id={groupHeadingId}>{copy.grouping.heading(group, count)}</h2>
                 </div>
               )}
               <List aria-labelledby={group === undefined ? undefined : groupHeadingId}>

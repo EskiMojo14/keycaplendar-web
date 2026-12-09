@@ -30,8 +30,8 @@ const supabase = createClient<Database>("https://my-sets.storybook.test", "story
   auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
 });
 const keysets = [
-  { ...katLich, thumbnail: katLichThumbnail },
-  { ...wsMizu, thumbnail: wsMizuThumbnail },
+  { ...katLich, thumbnail: katLichThumbnail, group_count: 1 },
+  { ...wsMizu, thumbnail: wsMizuThumbnail, group_count: 1 },
 ];
 type ResultRow = (typeof keysets)[number] & { group_value?: string };
 function resultsResponse(rows: Array<ResultRow>) {
@@ -104,8 +104,8 @@ export const Populated = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.findByRole("heading", { name: "KAT Lich" })).resolves.toBeVisible();
     await expect(canvas.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
-    await expect(canvas.getByRole("heading", { name: "KAT", level: 2 })).toBeVisible();
-    await expect(canvas.getByRole("heading", { name: "WS", level: 2 })).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "KAT (1)", level: 2 })).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "WS (1)", level: 2 })).toBeVisible();
   },
 });
 
@@ -127,7 +127,7 @@ export const ListPreference = meta.story({
   },
   play: async ({ canvas }) => {
     await expect(canvas.findByRole("link", { name: "KAT Lich" })).resolves.toBeVisible();
-    await expect(canvas.getByRole("heading", { name: "KAT", level: 2 })).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "KAT (1)", level: 2 })).toBeVisible();
     await waitFor(() =>
       expect(canvas.getByRole("button", { name: "Favourite KAT Lich" })).toHaveAttribute(
         "aria-pressed",
@@ -145,6 +145,7 @@ const paginatedKeysets = Array.from({ length: 49 }, (_, index) => ({
   ...keysets[0],
   id: `saved-page-${index}`,
   colorway: `Colourway ${index + 1}`,
+  group_count: 49,
 }));
 
 export const PaginatedList = meta.story({
@@ -166,6 +167,7 @@ export const PaginatedList = meta.story({
   },
   play: async ({ canvas, userEvent, msw }) => {
     const first = await canvas.findByRole("link", { name: "KAT Colourway 1" });
+    await expect(canvas.getByRole("heading", { name: "KAT (49)" })).toBeVisible();
     const firstFavourite = canvas.getByRole("button", { name: "Favourite KAT Colourway 1" });
     await waitFor(() => expect(firstFavourite).toHaveAttribute("aria-disabled", "false"));
     using gate = createDisposablePromise();
@@ -230,8 +232,8 @@ export const GroupedByMonth = meta.story({
     msw.use(http.post(endpoint, () => resultsResponse(keysets)));
   },
   play: async ({ canvas }) => {
-    await expect(canvas.findByRole("heading", { name: "January 2020" })).resolves.toBeVisible();
-    await expect(canvas.getByRole("heading", { name: "July 2024" })).toBeVisible();
+    await expect(canvas.findByRole("heading", { name: "January 2020 (1)" })).resolves.toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "July 2024 (1)" })).toBeVisible();
   },
 });
 
@@ -246,22 +248,30 @@ export const SortedByDesigner = meta.story({
             thumbnail: katLichThumbnail,
             designers: ["Zoe", "Alice"],
             group_value: "Alice",
+            group_count: 1,
           },
           {
             ...katLich,
             thumbnail: katLichThumbnail,
             designers: ["Zoe", "Alice"],
             group_value: "Zoe",
+            group_count: 2,
           },
-          { ...wsMizu, thumbnail: wsMizuThumbnail, designers: ["Zoe"], group_value: "Zoe" },
+          {
+            ...wsMizu,
+            thumbnail: wsMizuThumbnail,
+            designers: ["Zoe"],
+            group_value: "Zoe",
+            group_count: 2,
+          },
         ]),
       ),
     );
   },
   play: async ({ canvas }) => {
-    await canvas.findByRole("heading", { name: "Alice", level: 2 });
+    await canvas.findByRole("heading", { name: "Alice (1)", level: 2 });
     const headings = canvas.getAllByRole("heading", { level: 2 });
-    await expect(headings.map((heading) => heading.textContent)).toEqual(["Alice", "Zoe"]);
+    await expect(headings.map((heading) => heading.textContent)).toEqual(["Alice (1)", "Zoe (2)"]);
     await expect(canvas.getByText(/Designer, A-Z/)).toBeInTheDocument();
   },
 });
