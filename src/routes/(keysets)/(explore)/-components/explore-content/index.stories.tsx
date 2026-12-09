@@ -33,8 +33,8 @@ const supabase = createClient<Database>("https://explore.storybook.test", "story
 });
 const endpoint = "https://explore.storybook.test/rest/v1/rpc/keyset_results";
 const examples = [
-  { ...katLich, thumbnail: katLichThumbnail },
-  { ...wsMizu, thumbnail: wsMizuThumbnail },
+  { ...katLich, thumbnail: katLichThumbnail, group_count: 1 },
+  { ...wsMizu, thumbnail: wsMizuThumbnail, group_count: 1 },
 ];
 
 type ExploreStoryProps = ComponentProps<typeof ExploreContent>;
@@ -227,6 +227,7 @@ const paginatedExamples = Array.from({ length: 49 }, (_, index) => ({
   id: `pagination-${index}`,
   colorway: `Colourway ${index + 1}`,
   group_value: null,
+  group_count: 49,
 }));
 const favouritesEndpoint = "https://explore.storybook.test/rest/v1/user_keysets";
 
@@ -287,8 +288,9 @@ const designerOccurrences = [
     ...keyset,
     designers: ["Alice", "Zoe"],
     group_value: "Alice",
+    group_count: 48,
   })),
-  { ...paginatedExamples[0], designers: ["Alice", "Zoe"], group_value: "Zoe" },
+  { ...paginatedExamples[0], designers: ["Alice", "Zoe"], group_value: "Zoe", group_count: 1 },
 ];
 
 export const PaginatedDesignerGroups = meta.story({
@@ -303,10 +305,10 @@ export const PaginatedDesignerGroups = meta.story({
   },
   play: async ({ canvas, userEvent }) => {
     const first = await canvas.findByRole("link", { name: "KAT Colourway 1" });
-    await expect(canvas.getByRole("heading", { name: "Alice" })).toBeVisible();
-    await expect(canvas.queryByRole("heading", { name: "Zoe" })).not.toBeInTheDocument();
+    await expect(canvas.getByRole("heading", { name: "Alice (48)" })).toBeVisible();
+    await expect(canvas.queryByRole("heading", { name: /^Zoe \(/ })).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: "Load more sets" }));
-    await expect(canvas.findByRole("heading", { name: "Zoe" })).resolves.toBeVisible();
+    await expect(canvas.findByRole("heading", { name: "Zoe (1)" })).resolves.toBeVisible();
     await expect(canvas.getAllByRole("link", { name: "KAT Colourway 1" })).toHaveLength(2);
     await expect(canvas.getAllByRole("link", { name: "KAT Colourway 1" })[0]).toBe(first);
   },

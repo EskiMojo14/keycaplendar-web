@@ -338,7 +338,7 @@ isOneToOne: false
           Views: {
             "keyset_result_entries": {
                   Row: {
-                    "_eta": string | null,"_eta_precision": Database["public"]['Enums']["date_precision"] | null,"_original_eta": string | null,"_original_eta_precision": Database["public"]['Enums']["date_precision"] | null,"_ship_date": string | null,"_ship_date_precision": Database["public"]['Enums']["date_precision"] | null,"colorway": string,"created_at": string,"details": string,"eta": string | null,"gb_end": string | null,"gb_launch": string | null,"gb_launch_precision": Database["public"]['Enums']["date_precision"],"group_by": string | null,"group_sort": string | null,"group_value": string | null,"ic_date": string,"id": string,"manufacturer": string | null,"material": string | null,"notes": string | null,"original_eta": string | null,"profile": string,"revision": number | null,"sales_graph": string | null,"seed_color": string | null,"ship_date": string | null,"shipped": boolean | null,"short_id": string,"sort_designer": string | null,"sort_vendor": string | null,"status": Database["public"]['Enums']["keyset_status"] | null,"status_override": Database["public"]['Enums']["keyset_status"] | null,"supplemental_images": (string)[],"thumbnail": string,"updated_at": string,"vendors": (string)[] | null
+                    "_eta": string | null,"_eta_precision": Database["public"]['Enums']["date_precision"] | null,"_original_eta": string | null,"_original_eta_precision": Database["public"]['Enums']["date_precision"] | null,"_ship_date": string | null,"_ship_date_precision": Database["public"]['Enums']["date_precision"] | null,"colorway": string,"created_at": string,"details": string,"eta": string | null,"gb_end": string | null,"gb_launch": string | null,"gb_launch_precision": Database["public"]['Enums']["date_precision"],"group_by": string | null,"group_count": number | null,"group_sort": string | null,"group_value": string | null,"ic_date": string,"id": string,"manufacturer": string | null,"material": string | null,"notes": string | null,"original_eta": string | null,"profile": string,"revision": number | null,"sales_graph": string | null,"seed_color": string | null,"ship_date": string | null,"shipped": boolean | null,"short_id": string,"sort_designer": string | null,"sort_vendor": string | null,"status": Database["public"]['Enums']["keyset_status"] | null,"status_override": Database["public"]['Enums']["keyset_status"] | null,"supplemental_images": (string)[],"thumbnail": string,"updated_at": string,"vendors": (string)[] | null
                   }
                   ComputedFields: never
                   Relationships: [
@@ -483,6 +483,7 @@ isOneToOne: false
 "gb_launch": string | null,
 "gb_launch_precision": Database["public"]['Enums']["date_precision"],
 "group_by": string | null,
+"group_count": number | null,
 "group_sort": string | null,
 "group_value": string | null,
 "ic_date": string,

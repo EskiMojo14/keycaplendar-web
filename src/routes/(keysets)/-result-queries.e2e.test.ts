@@ -18,6 +18,7 @@ const test = base.extend(supabaseFixtures).extend(testUserFixtures);
 test("vendor grouping deduplicates listings and sorts by the first vendor before paging", async ({
   supabase,
   supabaseAdmin: admin,
+  testUser,
   testStack,
 }) => {
   const suffix = randomUUID();
@@ -80,9 +81,11 @@ test("vendor grouping deduplicates listings and sorts by the first vendor before
     );
     const first = await client.infiniteQuery(options);
     expect(first.pages[0]?.entries).toHaveLength(2);
+    expect(first.pages[0]?.entries.map(({ groupCount }) => groupCount)).toEqual([3, 3]);
     const result = await client.infiniteQuery({ ...options, pages: 4 });
     const entries = result.pages.flatMap((page) => page.entries);
     expect(entries).toHaveLength(7);
+    expect(entries.map(({ groupCount }) => groupCount)).toEqual([3, 3, 3, 3, 3, 3, 1]);
     expect(entries.slice(0, 2)).toEqual(first.pages[0]?.entries);
     expect(groupRuns(entries)).toEqual(
       sortDir === "asc" ? [north, south, "No vendor"] : [south, north, "No vendor"],
@@ -103,6 +106,49 @@ test("vendor grouping deduplicates listings and sorts by the first vendor before
         : [southOnly, secondSouth, shared, northOnly, secondNorth, unlisted],
     );
   }
+
+  await admin
+    .from("user_keysets")
+    .insert([
+      { user_id: testUser.id, keyset_id: shared, category: "hidden" },
+      { user_id: testUser.id, keyset_id: shared, category: "favorites" },
+    ])
+    .throwOnError();
+  const { error } = await supabase.auth.signInWithPassword(testUser);
+  if (error) throw error;
+  const visible = await client.infiniteQuery({
+    ...keysetSearchOptions(
+      supabase,
+      testUser.id,
+      profile,
+      { sortBy: "vendor", sortDir: "asc" },
+      "vendor",
+      2,
+    ),
+    pages: 3,
+  });
+  const visibleEntries = visible.pages.flatMap((page) => page.entries);
+  expect(visibleEntries.map(({ groupCount }) => groupCount)).toEqual([2, 2, 2, 2, 1]);
+  expect(visibleEntries.some(({ keyset }) => keyset.id === shared)).toBe(false);
+  const saved = await client.infiniteQuery(
+    savedSetsOptions(
+      supabase,
+      testUser.id,
+      "favorites",
+      { sortBy: "vendor", sortDir: "asc" },
+      "vendor",
+    ),
+  );
+  expect(
+    saved.pages[0]?.entries.map(({ keyset, group, groupCount }) => ({
+      id: keyset.id,
+      group,
+      groupCount,
+    })),
+  ).toEqual([
+    { id: shared, group: north, groupCount: 1 },
+    { id: shared, group: south, groupCount: 1 },
+  ]);
 });
 
 function groupRuns(entries: Array<KeysetGridEntry>) {
@@ -157,11 +203,17 @@ test("grouped pagination completes each group before starting the next", async (
   );
   const client = new QueryClient();
   testStack.defer(() => client.clear());
-  for (const groupBy of ["profile", "designer", "gb_launch", "ic_date"] as const) {
+  for (const [groupBy, firstGroupCount] of [
+    ["profile", 27],
+    ["designer", 50],
+    ["gb_launch", 28],
+    ["ic_date", 28],
+  ] as const) {
     const sort = { sortBy: "ic_date", sortDir: "asc" } as const;
     const options = keysetSearchOptions(supabase, null, search, sort, groupBy);
     const first = await client.infiniteQuery(options);
     expect(first.pages[0]?.entries, groupBy).toHaveLength(24);
+    expect(first.pages[0]?.entries[0]?.groupCount, groupBy).toBe(firstGroupCount);
     const result = await client.infiniteQuery({ ...options, pages: 3 });
     const entries = result.pages.flatMap((page) => page.entries);
     const runs = groupRuns(entries);
@@ -172,9 +224,9 @@ test("grouped pagination completes each group before starting the next", async (
       new Set(entries.map(({ group, keyset }) => JSON.stringify([group, keyset.id]))).size,
     ).toBe(entries.length);
     for (const group of runs) {
-      const dates = entries
-        .filter((entry) => entry.group === group)
-        .map(({ keyset }) => keyset.ic_date);
+      const members = entries.filter((entry) => entry.group === group);
+      expect(members.every(({ groupCount }) => groupCount === members.length)).toBe(true);
+      const dates = members.map(({ keyset }) => keyset.ic_date);
       expect(dates, `${groupBy}: ${group}`).toEqual(dates.toSorted());
     }
     expect(new Set(entries.map(({ keyset }) => keyset.id)), groupBy).toEqual(new Set(ids));

@@ -78,13 +78,17 @@ test("Explore filters statuses and pages in the requested order", async ({
     ["timeline", [...ids.slice(0, 50), id(51), id(53)]],
     ["archive", ids],
   ] as const) {
-    const options = exploreKeysetsOptions(supabase, null, tab, sort, "none");
+    const options = exploreKeysetsOptions(supabase, null, tab, sort, "profile");
     const result = await client.infiniteQuery({ ...options, pages: 2 });
-    const actual = result.pages
-      .flatMap((page) => page.entries.map(({ keyset }) => keyset))
-      .filter((keyset) => keyset.profile === profile)
-      .map((keyset) => keyset.id);
+    const entries = result.pages
+      .flatMap((page) => page.entries)
+      .filter(({ keyset }) => keyset.profile === profile);
+    const actual = entries.map(({ keyset }) => keyset.id);
     expect(actual, tab).toEqual(expected);
+    expect(
+      entries.every(({ groupCount }) => groupCount === expected.length),
+      tab,
+    ).toBe(true);
   }
 
   await supabaseAdmin
@@ -93,8 +97,9 @@ test("Explore filters statuses and pages in the requested order", async ({
     .throwOnError();
   const { error } = await supabase.auth.signInWithPassword(testUser);
   if (error) throw error;
-  const signedInOptions = exploreKeysetsOptions(supabase, testUser.id, "archive", sort, "none");
+  const signedInOptions = exploreKeysetsOptions(supabase, testUser.id, "archive", sort, "profile");
   const signedInResults = await client.infiniteQuery(signedInOptions);
+  expect(signedInResults.pages[0]?.entries[0]?.groupCount).toBe(53);
   const visibleIds = signedInResults.pages.flatMap((page) =>
     page.entries.map(({ keyset }) => keyset.id),
   );

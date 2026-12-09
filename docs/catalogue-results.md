@@ -36,6 +36,18 @@ The account, filters, sorting, grouping and page size identify the query cache.
 The renderers consume `orderedEntries` directly instead of regrouping loaded
 sets or eagerly expanding all their designer memberships. Their existing
 client-grouping path remains available to callers with complete local data.
+
+Group headings include the total number of matching sets, such as **KAT (27)**,
+even when only part of that group has loaded. The RPC computes `group_count`
+after search, tab and membership filtering, before pagination. Each occurrence
+carries its full group total; designer and vendor groups count a set once in each
+group it belongs to. Hidden sets are excluded from public totals for the current
+account, while saved-category totals include only that account's category members.
+The view's nullable `group_count` column supplies the RPC's composite result
+shape and relationship metadata; only the RPC populates filtered totals.
+The local grouping path counts complete supplied arrays. Keep raw group names
+as occurrence identities rather than including the displayed count.
+
 Favourites are fetched once per unique loaded set, not once per occurrence.
 Requests batch at most 100 IDs so long lists do not exceed URL or Data API
 response limits.

@@ -136,7 +136,7 @@ test("shows initial loading before the first search results", async ({
     http.post("*/rest/v1/rpc/keyset_results", async () => {
       requestStarted.resolve();
       await response.promise;
-      return HttpResponse.json([{ ...katLich, thumbnail: "", seed_color: null }]);
+      return HttpResponse.json([{ ...katLich, thumbnail: "", seed_color: null, group_count: 1 }]);
     }),
   );
   await page.clock.install();
@@ -162,7 +162,7 @@ catalogueTest(
       http.post("*/rest/v1/rpc/keyset_results", async () => {
         requestStarted.resolve();
         await response.promise;
-        return HttpResponse.json([{ ...katLich, thumbnail: "", seed_color: null }]);
+        return HttpResponse.json([{ ...katLich, thumbnail: "", seed_color: null, group_count: 1 }]);
       }),
     );
     await page.clock.pauseAt(new Date());
@@ -193,7 +193,7 @@ catalogueTest(
       http.post("*/rest/v1/rpc/keyset_results", async () => {
         requestStarted.resolve();
         await response.promise;
-        return HttpResponse.json([{ ...katLich, thumbnail: "", seed_color: null }]);
+        return HttpResponse.json([{ ...katLich, thumbnail: "", seed_color: null, group_count: 1 }]);
       }),
     );
     await page.clock.install();
@@ -224,7 +224,7 @@ catalogueTest(
       http.post("*/rest/v1/rpc/keyset_results", async () => {
         requestStarted.resolve();
         await response.promise;
-        return HttpResponse.json([{ ...katLich, thumbnail: "", seed_color: null }]);
+        return HttpResponse.json([{ ...katLich, thumbnail: "", seed_color: null, group_count: 1 }]);
       }),
     );
     await page.clock.install();
@@ -273,7 +273,7 @@ catalogueTest(
         requestStarted.resolve();
         await response.promise;
         responseSent.resolve();
-        return HttpResponse.json([{ ...katLich, thumbnail: "", seed_color: null }]);
+        return HttpResponse.json([{ ...katLich, thumbnail: "", seed_color: null, group_count: 1 }]);
       }),
     );
     await page.clock.install();
@@ -302,7 +302,7 @@ authenticatedTest(
     testStack.defer(() => response.resolve());
     network.use(
       http.post("*/rest/v1/rpc/keyset_results", () =>
-        HttpResponse.json([{ ...katLich, thumbnail: "", seed_color: null }]),
+        HttpResponse.json([{ ...katLich, thumbnail: "", seed_color: null, group_count: 1 }]),
       ),
       http.get("*/rest/v1/user_keysets", async () => {
         requestStarted.resolve();
@@ -1259,12 +1259,12 @@ catalogueTest(
     const headings = page.getByRole("main").getByRole("heading");
     await expect(headings).toHaveText([
       "Search results",
-      "July 2024",
+      "January 2020 (1)",
+      `${profile} Beta`,
+      "July 2024 (2)",
       `${profile} Alpha`,
       `${profile} Gamma`,
-      "January 2020",
-      `${profile} Beta`,
-      "No date",
+      "No date (1)",
       `${profile} Delta`,
     ]);
     expect(requests).toBe(initialRequests);

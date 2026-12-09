@@ -21,6 +21,7 @@ export type KeysetGroupBy = Exclude<KeysetGrouping, "none">;
 export interface KeysetGridEntry {
   keyset: Keyset;
   group: string | undefined;
+  groupCount: number;
 }
 
 export const keysetGroupingOptions: ReadonlyArray<AutocompleteFieldOption<KeysetGrouping>> = [
