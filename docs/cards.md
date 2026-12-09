@@ -169,6 +169,11 @@ card's `transitionEnabled` setting and the grid's selected-occurrence handling
 for duplicated cards. Back and Forward retain the same pairing. Reduced motion
 disables animation, and unsupported browsers navigate normally.
 
+Detail media uses a 16:9 `ClamShell` mask, fitted to the media box without the
+preset's square-viewBox padding. This keeps more of each landscape thumbnail
+visible instead of enlarging a centre-square crop. Low-resolution sources can
+still appear soft on high-density screens.
+
 Use `keysetsQuery(supabase)` for catalogue reads and
 `searchKeysetsQuery(supabase, searchTerm)` for ranked search. Both select the
 status-aware keyset with its designers through the `designs` relationship in
