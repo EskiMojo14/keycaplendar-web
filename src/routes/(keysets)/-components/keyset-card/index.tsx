@@ -190,7 +190,7 @@ export function KeysetCard({
           {seedColor && (
             <IconButton
               color="standard"
-              tooltip={copy.applyColours(name)}
+              tooltip={copy.applyColours}
               tooltipAsLabel
               loading={loadingColour}
               icon={<MdSymbol>palette</MdSymbol>}
