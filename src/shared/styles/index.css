@@ -40,6 +40,7 @@
 @import "#/routes/(keysets)/-components/keyset-card/index.css";
 @import "#/shared/components/carousel/index.css";
 @import "#/shared/components/list/index.css";
+@import "#/routes/(keysets)/-components/keyset-list-item/index.css";
 @import "#/shared/components/empty-state/index.css";
 @import "#/shared/components/footer/index.css";
 @import "#/shared/components/dialog/index.css";

@@ -164,6 +164,15 @@ Swipe gestures and drag handling are not implemented by these primitives.
 Styles load through the shared stylesheet. Storybook's **Components / List**
 shows static, multi-action, link, expansion, and single/multiple selection examples.
 
+## Keyset list items
+
+`KeysetListItem` uses the stored keyset palette and thumbnail, with the designer
+above the name and the launch period below it. The row links to the keyset
+detail page; its external-page link and optional favourite button are separate
+actions. The list owner supplies `favourite` only for a signed-in user and owns
+its selected state, save operation and error feedback. Text wraps when space is
+limited so the item can grow beyond the three-line minimum.
+
 ## Migrating from the standard default
 
 Lists without an explicit `variant` now use the segmented style. To retain the

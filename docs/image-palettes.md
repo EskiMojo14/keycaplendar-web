@@ -128,7 +128,7 @@ native stylesheet links and static Storybook deployments with the emitted MSW
 service worker; no application endpoint or proxy is needed for those previews.
 Production continues to serve palettes through the application endpoint.
 
-Keyset cards, detail content, app bar and footer use the stored `seed_color`
+Keyset cards, list items, detail content, app bar and footer use the stored `seed_color`
 and do not extract colours from thumbnails while rendering. Search and detail
 routes and My Sets preload the palette stylesheets on the server. My Sets cards
 use non-suspending stylesheet links so a newly encountered palette does not

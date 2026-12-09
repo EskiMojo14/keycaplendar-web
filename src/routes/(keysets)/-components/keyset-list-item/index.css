@@ -1,0 +1,29 @@
+.keyset-list-item {
+  .list-item__overline,
+  .list-item__supporting,
+  .list-item__action > .list-item__text {
+    overflow: visible;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  &__thumbnail,
+  &__image-placeholder {
+    display: block;
+    flex: none;
+    inline-size: min(96px, 20vw);
+    aspect-ratio: 16 / 9;
+    border-radius: var(--md-sys-shape-small);
+    background: var(--md-sys-color-surface-container);
+  }
+
+  &__thumbnail {
+    object-fit: cover;
+  }
+
+  &__image-placeholder {
+    display: grid;
+    place-items: center;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+}
