@@ -289,7 +289,7 @@ test("a snackbar remains visible when navigating between Search and Explore", as
   await expect(message).toBeVisible();
 });
 
-test("application navigation updates the app bar title", async ({
+test("application navigation updates the app bar title and focuses page content", async ({
   explorePage,
   navigationBar,
   appBar,
@@ -300,7 +300,7 @@ test("application navigation updates the app bar title", async ({
   await expect(appBar.title).not.toBeFocused();
   await navigationBar.getLink("Statistics").click();
   await expect(appBar.title).toHaveText("Statistics");
-  await expect(appBar.title).toBeFocused();
+  await expect(page.getByRole("main")).toBeFocused();
   await navigationBar.getLink("Explore").click();
   await expect(appBar.title).toHaveText("KeycapLendar");
 });
