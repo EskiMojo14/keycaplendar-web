@@ -53,3 +53,5 @@ permissions:
 skills:
   dirs:
     - .agents/skills
+update:
+  githubActions: true
