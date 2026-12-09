@@ -5,6 +5,7 @@ import { Constants, type Enums } from "#types/supabase";
 export type ThemePreference = Enums<"theme_preference">;
 export type ContrastPreference = Enums<"contrast_preference">;
 export type DensityPreference = Enums<"density_preference">;
+export type ViewPreference = Enums<"view_preference">;
 
 export const themePreference = {
   name: "theme",
@@ -22,6 +23,12 @@ export const densityPreference = {
   name: "density",
   schema: v.picklist(Constants.public.Enums.density_preference),
   defaultValue: "medium",
+} as const;
+
+export const viewPreference = {
+  name: "view",
+  schema: v.picklist(Constants.public.Enums.view_preference),
+  defaultValue: "card",
 } as const;
 
 /** The picker display value when no seed is saved; the app uses its shipped palette. */

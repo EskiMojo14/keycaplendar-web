@@ -113,6 +113,7 @@ function createNavigationRouter(showHeading = true, tabs = false) {
     theme: "system",
     contrast: "system",
     density: "medium",
+    view: "card",
     seedColor: null,
   });
   onTestFinished(() => {
@@ -152,6 +153,7 @@ describe("root color-scheme metadata", () => {
       theme,
       contrast: "system",
       density: "medium",
+      view: "card",
       seedColor: null,
     });
     router.update({

@@ -7,9 +7,11 @@ import {
   seedColorPreference,
   soundPreference,
   hapticsPreference,
+  viewPreference,
   type ThemePreference,
   type ContrastPreference,
   type DensityPreference,
+  type ViewPreference,
 } from "#/shared/constants/preferences";
 
 export type PrefContextValue<Name extends string, Value> = Record<Name, Value> &
@@ -39,6 +41,13 @@ export const { DensityContext, useDensity } = createOptionalContext<
   density: densityPreference.defaultValue,
   setDensity: missingProvider,
 }).with({ name: "density" });
+
+export const { ViewContext, useView } = createOptionalContext<
+  PrefContextValue<"view", ViewPreference>
+>({
+  view: viewPreference.defaultValue,
+  setView: missingProvider,
+}).with({ name: "view" });
 
 export const { SeedColorContext, useSeedColor } = createOptionalContext<
   PrefContextValue<"seedColor", string | null>

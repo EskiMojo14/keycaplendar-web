@@ -11,7 +11,7 @@ export class PreferencesDialog extends ComponentObjectModel {
   restorePalette = this.dialog.getByRole("button", { name: "Use default palette" });
   done = this.dialog.getByRole("button", { name: "Done" });
 
-  option(group: "Theme" | "Contrast" | "Density", name: string) {
+  option(group: "Theme" | "Contrast" | "Density" | "View", name: string) {
     return this.dialog.getByRole("group", { name: group }).getByRole("button", { name });
   }
 

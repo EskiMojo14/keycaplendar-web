@@ -2,6 +2,7 @@ import type {
   ContrastPreference,
   DensityPreference,
   ThemePreference,
+  ViewPreference,
 } from "#/shared/constants/preferences";
 
 export interface PreferenceOptionCopy {
@@ -38,9 +39,15 @@ const densityOptions: Record<DensityPreference, PreferenceOptionCopy> = {
   large: { label: "Large", icon: "density_large", canFill: false },
 };
 
+const viewOptions: Record<ViewPreference, PreferenceOptionCopy> = {
+  card: { label: "Card", icon: "view_array", canFill: false },
+  list: { label: "List", icon: "view_list", canFill: false },
+};
+
 export const theme = { label: "Theme", options: themeOptions } as const;
 export const contrast = { label: "Contrast", options: contrastOptions } as const;
 export const density = { label: "Density", options: densityOptions } as const;
+export const view = { label: "View", options: viewOptions } as const;
 
 export const sound = {
   label: "Sound",

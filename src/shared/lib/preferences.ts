@@ -8,6 +8,7 @@ import {
   themePreference as theme,
   contrastPreference as contrast,
   densityPreference as density,
+  viewPreference as view,
   seedColorPreference as seedColor,
   soundPreference as sound,
   hapticsPreference as haptics,
@@ -16,6 +17,7 @@ import type {
   ThemePreference,
   ContrastPreference,
   DensityPreference,
+  ViewPreference,
 } from "#/shared/constants/preferences";
 import { withCurrentUser } from "#/shared/lib/auth/current-user";
 import type { Database, Tables, TablesInsert } from "#types/supabase";
@@ -24,12 +26,14 @@ export type {
   ThemePreference,
   ContrastPreference,
   DensityPreference,
+  ViewPreference,
 } from "#/shared/constants/preferences";
 
 interface PreferenceValues {
   theme: ThemePreference;
   contrast: ContrastPreference;
   density: DensityPreference;
+  view: ViewPreference;
   seed_color: string | null;
   sound: boolean;
   haptics: boolean;
@@ -112,6 +116,7 @@ export const getPreferencesFn = createPreferenceServerFn({ method: "GET" }).hand
       theme: getPreference(settings, theme),
       contrast: getPreference(settings, contrast),
       density: getPreference(settings, density),
+      view: getPreference(settings, view),
       seedColor: getPreference(settings, seedColor),
       sound: getPreference(settings, sound),
       haptics: getPreference(settings, haptics),
@@ -142,6 +147,12 @@ export const setDensityPreferenceFn = createPreferenceServerFn({ method: "POST" 
   .validator(density.schema)
   .handler(({ context, data }) =>
     setPreference(context.supabase, context.currentUser?.sub ?? null, density, data),
+  );
+
+export const setViewPreferenceFn = createPreferenceServerFn({ method: "POST" })
+  .validator(view.schema)
+  .handler(({ context, data }) =>
+    setPreference(context.supabase, context.currentUser?.sub ?? null, view, data),
   );
 
 export const setSeedColorPreferenceFn = createPreferenceServerFn({ method: "POST" })
@@ -175,6 +186,7 @@ function preferenceMutation<Value>(save: (options: { data: Value }) => Promise<v
 export const setThemePreference = () => preferenceMutation(setThemePreferenceFn);
 export const setContrastPreference = () => preferenceMutation(setContrastPreferenceFn);
 export const setDensityPreference = () => preferenceMutation(setDensityPreferenceFn);
+export const setViewPreference = () => preferenceMutation(setViewPreferenceFn);
 export const setSeedColorPreference = () => preferenceMutation(setSeedColorPreferenceFn);
 export const setSoundPreference = () => preferenceMutation(setSoundPreferenceFn);
 export const setHapticsPreference = () => preferenceMutation(setHapticsPreferenceFn);
