@@ -66,7 +66,7 @@ catalogueTest(
   async ({ page, context }) => {
     await page.goto("/search?query=Mizu");
     const url = page.url();
-    const colour = page.getByRole("button", { name: "Use WS Mizu colours" });
+    const colour = page.getByRole("button", { name: "Apply seed colour" });
     await colour.focus();
     await colour.press("Enter");
     await expect(context).toHaveCookie(
@@ -115,7 +115,7 @@ for (const fallback of ["reduced motion", "no View Transitions support"] as cons
       });
     }
     await page.goto("/search?query=Mizu");
-    const colour = page.getByRole("button", { name: "Use WS Mizu colours" });
+    const colour = page.getByRole("button", { name: "Apply seed colour" });
     await colour.click();
     await expect(context).toHaveCookie(
       "keycaplendar-seed_color",
