@@ -13,7 +13,17 @@ import type { Keyset } from "#/shared/lib/keysets";
 import * as copy from "./copy";
 
 const bem = BEMHelper("keyset-detail");
-const thumbnailShape = toSvgPathData(polygonToPath(materialShape("Cookie4Sided")));
+const thumbnailShape = materialShape("ClamShell");
+const thumbnailBounds: [number, number, number, number] = [0, 0, 0, 0];
+thumbnailShape.calculateBounds(thumbnailBounds, false);
+const [left, top, right, bottom] = thumbnailBounds;
+// Remove the preset's square-viewBox padding before fitting the landscape frame.
+const fittedThumbnailShape = thumbnailShape.transformed((x, y) => [
+  (x - left) / (right - left),
+  (y - top) / (bottom - top),
+]);
+const thumbnailPath = polygonToPath(fittedThumbnailShape);
+const thumbnailPathData = toSvgPathData(thumbnailPath);
 
 interface KeysetDetailProps {
   keyset: Pick<
@@ -60,7 +70,7 @@ export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
         style={{ position: "absolute" }}
       >
         <clipPath id={clipId} clipPathUnits="objectBoundingBox">
-          <path d={thumbnailShape} />
+          <path d={thumbnailPathData} />
         </clipPath>
       </svg>
       <div {...bem("content")}>

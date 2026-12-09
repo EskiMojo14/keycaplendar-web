@@ -146,7 +146,7 @@
     inline-size: 100%;
     min-inline-size: 0;
     max-inline-size: min(16rem, 270px);
-    aspect-ratio: 1;
+    aspect-ratio: 16 / 9;
     background-color: var(--md-sys-color-surface-container);
     color: var(--md-sys-color-on-surface-variant);
 
