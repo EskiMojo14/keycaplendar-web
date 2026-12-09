@@ -1357,7 +1357,7 @@ catalogueTest(
       to: TransitionPoint;
     }
     const mediaTransitions: Array<SharedElementTransition> = [];
-    const detailsTransitions: Array<SharedElementTransition> = [];
+    const detailsTransitions: Array<boolean> = [];
     page.on("console", (message) => {
       if (message.text().startsWith("designer-transition:")) transitions.push(message.text());
       if (message.text().startsWith("designer-media:")) {
@@ -1387,6 +1387,10 @@ catalogueTest(
                       effect instanceof KeyframeEffect &&
                       effect.pseudoElement === `::view-transition-group(${name})`,
                   );
+                if (event === "designer-details") {
+                  console.debug(`${event}:${Boolean(groupEffect)}`);
+                  continue;
+                }
                 const frames = groupEffect?.getKeyframes();
                 const first = frames?.[0]?.transform;
                 const last = frames?.at(-1)?.transform;
@@ -1450,29 +1454,12 @@ catalogueTest(
     await lastLink.scrollIntoViewIfNeeded();
     const clickedImage = await copies.last().getByRole("img").boundingBox();
     if (!clickedImage) throw new Error("Clicked card image unavailable.");
-    const clickedDetails = await copies
-      .last()
-      .getByRole("link", { name: "Open page" })
-      .boundingBox();
-    if (!clickedDetails) throw new Error("Clicked card Open page link unavailable.");
     await lastLink.click();
     await expect(page.getByRole("heading", { name: `${profile} Alpha`, level: 1 })).toBeVisible();
     await expect.poll(() => transitions).toContain("designer-transition:document:ready");
     await expect.poll(() => mediaTransitions.length).toBe(1);
     expect(mediaTransitions[0]?.from.x).toBeCloseTo(clickedImage.x, 0);
     expect(mediaTransitions[0]?.from.y).toBeCloseTo(clickedImage.y, 0);
-    await expect.poll(() => detailsTransitions.length).toBe(1);
-    const detailButton = await page.getByRole("link", { name: "Open page" }).boundingBox();
-    if (!detailButton) throw new Error("Detail Open page link unavailable.");
-    expect(detailsTransitions[0]?.from.x).toBeCloseTo(clickedDetails.x, 0);
-    expect(detailsTransitions[0]?.from.y).toBeCloseTo(clickedDetails.y, 0);
-    expect(detailsTransitions[0]?.to.x).toBeCloseTo(detailButton.x, 0);
-    expect(detailsTransitions[0]?.to.y).toBeCloseTo(detailButton.y, 0);
-    const buttonMovement = Math.hypot(
-      clickedDetails.x - detailButton.x,
-      clickedDetails.y - detailButton.y,
-    );
-    expect(buttonMovement).toBeGreaterThan(16);
     await page.reload();
     await expect(page.getByRole("heading", { name: `${profile} Alpha`, level: 1 })).toBeVisible();
     await page.goBack();
@@ -1482,44 +1469,25 @@ catalogueTest(
     if (!returnedImage) throw new Error("Returned card image unavailable.");
     expect(mediaTransitions[1]?.to.x).toBeCloseTo(returnedImage.x, 0);
     expect(mediaTransitions[1]?.to.y).toBeCloseTo(returnedImage.y, 0);
-    await expect.poll(() => detailsTransitions.length).toBe(2);
-    const returnedDetails = await copies
-      .last()
-      .getByRole("link", { name: "Open page" })
-      .boundingBox();
-    if (!returnedDetails) throw new Error("Returned card Open page link unavailable.");
-    expect(detailsTransitions[1]?.to.x).toBeCloseTo(returnedDetails.x, 0);
-    expect(detailsTransitions[1]?.to.y).toBeCloseTo(returnedDetails.y, 0);
     await page.goForward();
     await expect(page.getByRole("heading", { name: `${profile} Alpha`, level: 1 })).toBeVisible();
     await expect.poll(() => mediaTransitions.length).toBe(3);
     expect(mediaTransitions[2]?.from.x).toBeCloseTo(returnedImage.x, 0);
     expect(mediaTransitions[2]?.from.y).toBeCloseTo(returnedImage.y, 0);
-    await expect.poll(() => detailsTransitions.length).toBe(3);
-    expect(detailsTransitions[2]?.from.x).toBeCloseTo(returnedDetails.x, 0);
-    expect(detailsTransitions[2]?.from.y).toBeCloseTo(returnedDetails.y, 0);
     await page.goBack();
     await expect(copies).toHaveCount(2);
     await expect.poll(() => mediaTransitions.length).toBe(4);
     const firstLink = copies.first().getByRole("link", { name: `${profile} Alpha` });
-    const firstDesigner = await page.getByRole("heading", { level: 2 }).first().innerText();
+    await expect(page.getByRole("heading", { level: 2 }).first()).toHaveText(`${collaborator} (2)`);
     await firstLink.scrollIntoViewIfNeeded();
     const firstImage = await copies.first().getByRole("img").boundingBox();
     if (!firstImage) throw new Error("First card image unavailable.");
-    const firstDetails = await copies
-      .first()
-      .getByRole("link", { name: "Open page" })
-      .boundingBox();
-    if (!firstDetails) throw new Error("First card Open page link unavailable.");
     await firstLink.focus();
     await firstLink.press("Enter");
     await expect(page.getByRole("heading", { name: `${profile} Alpha`, level: 1 })).toBeVisible();
     await expect.poll(() => mediaTransitions.length).toBe(5);
     expect(mediaTransitions[4]?.from.x).toBeCloseTo(firstImage.x, 0);
     expect(mediaTransitions[4]?.from.y).toBeCloseTo(firstImage.y, 0);
-    await expect.poll(() => detailsTransitions.length).toBe(5);
-    expect(detailsTransitions[4]?.from.x).toBeCloseTo(firstDetails.x, 0);
-    expect(detailsTransitions[4]?.from.y).toBeCloseTo(firstDetails.y, 0);
     await expect
       .poll(
         () => transitions.filter((event) => event === "designer-transition:document:ready").length,
@@ -1530,7 +1498,7 @@ catalogueTest(
       .from("designs")
       .delete()
       .eq("keyset_id", alphaId)
-      .eq("designer_name", firstDesigner)
+      .eq("designer_name", collaborator)
       .throwOnError();
     await page.reload();
     await expect(page.getByRole("heading", { name: `${profile} Alpha`, level: 1 })).toBeVisible();
@@ -1542,10 +1510,7 @@ catalogueTest(
     expect(mediaTransitions[5]?.to.x).toBeCloseTo(remainingImage.x, 0);
     expect(mediaTransitions[5]?.to.y).toBeCloseTo(remainingImage.y, 0);
     await expect.poll(() => detailsTransitions.length).toBe(6);
-    const remainingDetails = await copies.getByRole("link", { name: "Open page" }).boundingBox();
-    if (!remainingDetails) throw new Error("Remaining card Open page link unavailable.");
-    expect(detailsTransitions[5]?.to.x).toBeCloseTo(remainingDetails.x, 0);
-    expect(detailsTransitions[5]?.to.y).toBeCloseTo(remainingDetails.y, 0);
+    expect(detailsTransitions).not.toContain(true);
   },
 );
 
