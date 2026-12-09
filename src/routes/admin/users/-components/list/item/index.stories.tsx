@@ -135,7 +135,7 @@ export const Editing = meta.story({
     await userEvent.click(canvas.getByRole("button", { name: "Grant editor access" }));
     await expect(editorToggle).toHaveAttribute("aria-pressed", "true");
     await expect(editorToggle).toHaveAccessibleDescription("Remove editor access");
-    await expect(canvas.getByText("Last sign-in")).not.toBeVisible();
+    await expect(canvas.queryByText("Last sign-in")).not.toBeInTheDocument();
     await expect(args.onChange).toHaveBeenLastCalledWith({
       isEditor: true,
       designerUsername: null,
@@ -148,6 +148,14 @@ export const Editing = meta.story({
       isEditor: true,
       designerUsername: "helen",
     });
+    await userEvent.click(canvas.getByText("Alex Morgan"));
+    await expect(
+      canvas.queryByRole("combobox", { name: "Designer record" }),
+    ).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByText("Alex Morgan"));
+    await expect(canvas.getByRole("combobox", { name: "Designer record" })).toHaveValue(
+      "Helen Roberts",
+    );
     await userEvent.click(editorToggle);
     await waitFor(() =>
       expect(

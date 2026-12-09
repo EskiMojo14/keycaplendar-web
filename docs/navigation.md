@@ -323,8 +323,10 @@ Standalone rails in caller-owned layouts can opt into this same behavior with
 Reduced motion removes snapshot animations, including the incoming delay,
 rather than relying on spatial spring overrides (which do not affect opacity).
 After a pathname change commits, the application router focuses a visible, enabled
-`data-route-focus` target, the first visible `h1`, or `main`, in that order, without
-scrolling. Search uses its search input as the preferred target. A non-focusable
+`data-route-focus` target, the first visible `h1` inside `main`, or `main`, in that
+order, without scrolling. This keeps app-bar branding from receiving destination
+focus. Without a main landmark, the first visible page heading is used instead.
+Search uses its search input as the preferred target. A non-focusable
 target without `tabindex` receives `-1` so it can be focused without adding a
 Tab stop. Returning from a keyset detail to Search focuses `main` instead of
 the search field, so the mobile keyboard does not open. Initial loading and

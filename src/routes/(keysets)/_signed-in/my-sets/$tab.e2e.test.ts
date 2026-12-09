@@ -139,22 +139,22 @@ authenticatedTest(
 authenticatedTest(
   "navigation keeps each page's app bar, tabs and content in sync",
   async ({ explorePage, statisticsPage, mySetsPage, navigationBar, appBar, page }) => {
-    await explorePage.goto();
+    await page.route("**/rest/v1/rpc/keyset_results*", (route) => route.fulfill({ json: [] }));
+    await page.goto("/search");
+    await navigationBar.getLink("Explore").click();
     await page.waitForLoadState("networkidle");
     await expect(appBar.title).toHaveText("KeycapLendar");
     const calendar = explorePage.getTab("calendar");
     await expect(calendar.tabLink).toHaveAttribute("aria-current", "page");
     await expect(
-      explorePage.main.getByRole("heading", { name: "Calendar is coming soon" }),
+      explorePage.main.getByRole("heading", { name: "No current or upcoming sets" }),
     ).toBeVisible();
     await explorePage.getTab("live").select();
-    await expect(
-      explorePage.main.getByRole("heading", { name: "Live sets are coming soon" }),
-    ).toBeVisible();
+    await expect(explorePage.main.getByRole("heading", { name: "No live sets" })).toBeVisible();
     await page.goBack();
     await expect(calendar.tabLink).toHaveAttribute("aria-current", "page");
     await expect(
-      explorePage.main.getByRole("heading", { name: "Calendar is coming soon" }),
+      explorePage.main.getByRole("heading", { name: "No current or upcoming sets" }),
     ).toBeVisible();
 
     await navigationBar.getLink("Statistics").click();
@@ -170,6 +170,7 @@ authenticatedTest(
       statisticsPage.main.getByRole("heading", { name: "Statistics summary is coming soon" }),
     ).toBeVisible({ timeout: 15_000 });
 
+    await page.unroute("**/rest/v1/rpc/keyset_results*");
     await navigationBar.getLink("My Sets").click();
     await expect(page).toHaveURL(mySetsPage.url);
     await expect(appBar.title).toHaveText("My Sets");
@@ -274,11 +275,11 @@ authenticatedTest(
     await page.getByRole("button", { name: "Sort", exact: true }).click();
     const grouping = page.getByRole("combobox", { name: "Group by" });
     await expect(grouping).toHaveValue("Profile");
-    await expect(page.getByRole("heading", { name: profile, exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: `${profile} (2)`, exact: true })).toBeVisible();
     await grouping.click();
     await page.getByRole("option", { name: "None", exact: true }).click();
     await expect(grouping).toHaveValue("None");
-    await expect(page.getByRole("heading", { name: profile, exact: true })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: `${profile} (2)`, exact: true })).toHaveCount(0);
     await page.reload();
     await page.getByRole("button", { name: "Sort", exact: true }).click();
     await expect(grouping).toHaveValue("None");

@@ -265,6 +265,7 @@ test("a snackbar remains visible when navigating between Search and Explore", as
   navigationBar,
   page,
 }) => {
+  await page.route("**/rest/v1/rpc/keyset_results*", (route) => route.fulfill({ json: [] }));
   await page.addInitScript(() => {
     // The original receiver is retained below.
     // oxlint-disable-next-line typescript/unbound-method
@@ -282,7 +283,7 @@ test("a snackbar remains visible when navigating between Search and Explore", as
   const message = page.getByText("Search history could not be saved or loaded on this device.");
   await expect(message).toBeVisible();
   await navigationBar.getLink("Explore").click();
-  await expect(page.getByRole("heading", { name: "Calendar is coming soon" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "No current or upcoming sets" })).toBeVisible();
   await expect(message).toBeVisible();
   await navigationBar.getLink("Search").click();
   await expect(message).toBeVisible();

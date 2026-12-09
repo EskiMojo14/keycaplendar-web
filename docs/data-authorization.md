@@ -184,6 +184,9 @@ The Users screen removes surrounding whitespace before searching; direct RPC
 calls trim ordinary spaces only. Search ignores case, and selected role filters
 match any of those roles. For unchanged accounts, loading all pages returns
 every matching visible user once, in order, with up to 50 users per page.
+Collapsed rows defer their detail controls, including the designer picker, until
+first opened. Those controls stay mounted afterwards so collapsing a row does
+not reset its local state.
 
 The cursor does not freeze a snapshot. If accounts change while pages are being
 loaded, users can move across the cursor and be missed or repeated; reloading

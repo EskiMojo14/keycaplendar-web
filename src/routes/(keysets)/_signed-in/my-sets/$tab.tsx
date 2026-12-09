@@ -47,10 +47,14 @@ export const Route = createFileRoute("/(keysets)/_signed-in/my-sets/$tab")({
     sortDir: search.sortDir,
     groupBy: search.groupBy ?? defaultKeysetGrouping(search.sortBy),
   }),
-  loader: async ({ context: { queryClient, supabase, account }, params: { tab }, deps }) => {
+  loader: async ({
+    context: { queryClient, supabase, account },
+    params: { tab },
+    deps: { sortBy, sortDir, groupBy },
+  }) => {
     const keysets = await queryClient
       .infiniteQuery({
-        ...savedSetsOptions(supabase, account.id, tab, deps, deps.groupBy),
+        ...savedSetsOptions(supabase, account.id, tab, { sortBy, sortDir }, groupBy),
         staleTime: "static",
       })
       .catch(noop);
