@@ -1,7 +1,7 @@
 import addonDocs from "@storybook/addon-docs";
 import { definePreview } from "@storybook/tanstack-react";
 import addonMsw from "msw-storybook-addon";
-import { useLayoutEffect } from "react";
+import { useLayoutEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { useGlobals } from "storybook/preview-api";
 import { themes } from "storybook/theming";
@@ -16,6 +16,7 @@ import {
   SeedColorContext,
   SoundContext,
   HapticsContext,
+  ViewContext,
   useTheme,
   useContrast,
   useDensity,
@@ -27,6 +28,7 @@ import {
   contrastPreference,
   densityPreference,
   seedColorPreference,
+  type ViewPreference,
 } from "#/shared/constants/preferences";
 import { loadBrowserPolyfills } from "#/shared/lib/browser-polyfills";
 import { hexToPaletteStylesheet, paletteAttribute } from "#/shared/lib/palette/palette-stylesheet";
@@ -210,6 +212,7 @@ export default definePreview({
   decorators: [
     (Story) => {
       const [globals, updateGlobals] = useGlobals();
+      const [view, setView] = useState<ViewPreference>("card");
       const theme = v.parse(themePreference.schema, globals.theme);
       const contrast = v.parse(contrastPreference.schema, globals.contrast);
       const density = v.parse(densityPreference.schema, globals.density);
@@ -243,9 +246,11 @@ export default definePreview({
                       setHaptics: (value) => updateGlobals({ haptics: value ? "on" : "off" }),
                     }}
                   >
-                    <PreviewGlobals direction={globals.direction}>
-                      <Story />
-                    </PreviewGlobals>
+                    <ViewContext value={{ view, setView }}>
+                      <PreviewGlobals direction={globals.direction}>
+                        <Story />
+                      </PreviewGlobals>
+                    </ViewContext>
                   </HapticsContext>
                 </SoundContext>
               </SeedColorContext>
