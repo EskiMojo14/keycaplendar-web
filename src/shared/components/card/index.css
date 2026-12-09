@@ -187,9 +187,13 @@
   &:has(> .card__primary) {
     row-gap: 0;
 
+    &:has(footer) {
+      padding-block-end: 8px;
+    }
+
     > footer {
       margin-inline: -16px;
-      padding-block-start: 16px;
+      padding-block-start: 8px;
       padding-inline: 16px;
       border-block-start: 1px solid var(--md-sys-color-outline-variant);
     }
