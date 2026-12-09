@@ -1160,12 +1160,12 @@ authenticatedTest(
     const response = Promise.withResolvers<void>();
     testStack.defer(() => response.resolve());
     network.use(
-      http.get(
-        "*/rest/v1/user_keysets",
+      http.post(
+        serverFns["src/shared/lib/user-keysets.ts"].addUserKeyset.url,
         async () => {
           requestStarted.resolve();
           await response.promise;
-          return HttpResponse.json([{ keyset_id: wsMizu.id }]);
+          return passthrough();
         },
         { once: true },
       ),
