@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import BEMHelper from "react-bem-helper";
 
 import * as copy from "#/routes/admin/users/-copy";
@@ -69,6 +69,7 @@ export function AdminUserItem({
   saving = false,
   open,
 }: AdminUserItemProps) {
+  const [detailsMounted, setDetailsMounted] = useState(open ?? false);
   const confirm = useConfirm();
   const prepareSoundEffect = usePrepareSoundEffect();
   const seed = useAvatarPaletteSeed(user.avatarUrl, user.avatarColor);
@@ -223,6 +224,11 @@ export function AdminUserItem({
       {...userItemBem()}
       containerProps={containerProps}
       open={open}
+      onToggle={(event) => {
+        if (event.target === event.currentTarget && event.currentTarget.open) {
+          setDetailsMounted(true);
+        }
+      }}
       leading={
         <Avatar
           name={displayName}
@@ -255,78 +261,80 @@ export function AdminUserItem({
       {palette && (
         <link rel="stylesheet" href={`/palettes/v1/${palette}.css`} precedence="palette" />
       )}
-      <List aria-label={copy.userItem.detailsLabel(displayName)}>
-        <ListItem
-          leading={<MdSymbol>calendar_today</MdSymbol>}
-          supporting={
-            user.createdAt ? (
-              <time dateTime={user.createdAt}>
-                {copy.userItem.timestampUtc(dateFormatter.format(new Date(user.createdAt)))}
-              </time>
-            ) : (
-              copy.userItem.created.unavailable
-            )
-          }
-        >
-          {copy.userItem.created.label}
-        </ListItem>
-        <ListItem
-          leading={<MdSymbol>login</MdSymbol>}
-          supporting={
-            user.lastSignInAt ? (
-              <time dateTime={user.lastSignInAt}>
-                {copy.userItem.timestampUtc(dateFormatter.format(new Date(user.lastSignInAt)))}
-              </time>
-            ) : (
-              copy.userItem.lastSignIn.never
-            )
-          }
-        >
-          {copy.userItem.lastSignIn.label}
-        </ListItem>
-        <li {...userItemBem({ element: "designer" })}>
-          <AutocompleteField
-            label={copy.userItem.designer.label}
-            leadingIcon={<MdSymbol>brush</MdSymbol>}
-            supportingText={copy.userItem.designer.description}
-            options={designerOptions}
-            value={draft.designerUsername ?? noDesignerValue}
-            aria-disabled={saving}
-            onValueChange={(designerUsername) =>
-              onChange({
-                ...draft,
-                designerUsername:
-                  !designerUsername || designerUsername === noDesignerValue
-                    ? null
-                    : designerUsername,
-              })
+      {(detailsMounted || open) && (
+        <List aria-label={copy.userItem.detailsLabel(displayName)}>
+          <ListItem
+            leading={<MdSymbol>calendar_today</MdSymbol>}
+            supporting={
+              user.createdAt ? (
+                <time dateTime={user.createdAt}>
+                  {copy.userItem.timestampUtc(dateFormatter.format(new Date(user.createdAt)))}
+                </time>
+              ) : (
+                copy.userItem.created.unavailable
+              )
             }
-          />
-        </li>
-        <li {...userItemBem({ element: "actions" })}>
-          <Button
-            color="tonal"
-            aria-label={copy.userItem.adminAccess.accessibleLabel(displayName)}
-            selected={user.isAdmin}
-            selectionSound={false}
-            disabled={saving || isCurrentUser}
-            onClick={() => void confirmAdminChange()}
-            icon={<MdSymbol>admin_panel_settings</MdSymbol>}
           >
-            {copy.userItem.adminAccess.label}
-          </Button>
-          <Button
-            {...userItemBem({ element: "delete" })}
-            color="outlined"
-            aria-label={copy.userItem.delete.accessibleLabel(displayName)}
-            disabled={saving}
-            onClick={() => void confirmDeletion()}
-            icon={<MdSymbol>person_remove</MdSymbol>}
+            {copy.userItem.created.label}
+          </ListItem>
+          <ListItem
+            leading={<MdSymbol>login</MdSymbol>}
+            supporting={
+              user.lastSignInAt ? (
+                <time dateTime={user.lastSignInAt}>
+                  {copy.userItem.timestampUtc(dateFormatter.format(new Date(user.lastSignInAt)))}
+                </time>
+              ) : (
+                copy.userItem.lastSignIn.never
+              )
+            }
           >
-            {copy.userItem.delete.label}
-          </Button>
-        </li>
-      </List>
+            {copy.userItem.lastSignIn.label}
+          </ListItem>
+          <li {...userItemBem({ element: "designer" })}>
+            <AutocompleteField
+              label={copy.userItem.designer.label}
+              leadingIcon={<MdSymbol>brush</MdSymbol>}
+              supportingText={copy.userItem.designer.description}
+              options={designerOptions}
+              value={draft.designerUsername ?? noDesignerValue}
+              aria-disabled={saving}
+              onValueChange={(designerUsername) =>
+                onChange({
+                  ...draft,
+                  designerUsername:
+                    !designerUsername || designerUsername === noDesignerValue
+                      ? null
+                      : designerUsername,
+                })
+              }
+            />
+          </li>
+          <li {...userItemBem({ element: "actions" })}>
+            <Button
+              color="tonal"
+              aria-label={copy.userItem.adminAccess.accessibleLabel(displayName)}
+              selected={user.isAdmin}
+              selectionSound={false}
+              disabled={saving || isCurrentUser}
+              onClick={() => void confirmAdminChange()}
+              icon={<MdSymbol>admin_panel_settings</MdSymbol>}
+            >
+              {copy.userItem.adminAccess.label}
+            </Button>
+            <Button
+              {...userItemBem({ element: "delete" })}
+              color="outlined"
+              aria-label={copy.userItem.delete.accessibleLabel(displayName)}
+              disabled={saving}
+              onClick={() => void confirmDeletion()}
+              icon={<MdSymbol>person_remove</MdSymbol>}
+            >
+              {copy.userItem.delete.label}
+            </Button>
+          </li>
+        </List>
+      )}
     </ExpandableListItem>
   );
 }

@@ -8,7 +8,7 @@ import { TopAppBar } from "#/shared/components/top-app-bar";
 import { Wordmark } from ".";
 
 const renderBar = (width: number, withSort = false) => (
-  <div style={{ inlineSize: width }}>
+  <div style={{ inlineSize: width, "--md-sys-typescale-family-logo": "monospace" }}>
     <TopAppBar
       title={<Wordmark />}
       actions={

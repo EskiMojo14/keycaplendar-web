@@ -80,15 +80,16 @@ export function getRouter({
 
       const returningToSearch =
         keysetDetailPath.test(fromLocation.pathname) && toLocation.pathname === "/search";
+      const main = document.querySelector<HTMLElement>("main");
       const preferredTargets = [...document.querySelectorAll<HTMLElement>("[data-route-focus]")];
-      const headings = [...document.querySelectorAll<HTMLElement>("h1")];
+      const headings = [...(main ?? document).querySelectorAll<HTMLElement>("h1")];
       const target = returningToSearch
-        ? document.querySelector<HTMLElement>("main")
+        ? main
         : (preferredTargets.find(
             (element) => element.checkVisibility() && !element.matches(":disabled"),
           ) ??
           headings.find((heading) => heading.checkVisibility()) ??
-          document.querySelector<HTMLElement>("main"));
+          main);
       if (!target) return;
 
       if (target.tabIndex < 0 && !target.hasAttribute("tabindex")) target.tabIndex = -1;

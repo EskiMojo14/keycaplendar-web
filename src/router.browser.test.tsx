@@ -54,6 +54,9 @@ function NavigationTestLayout({ children, showHeading }: NavigationTestLayoutPro
   const pathname = useLocation({ select: (location) => location.pathname });
   return (
     <>
+      <header>
+        <h1>KeycapLendar</h1>
+      </header>
       <nav aria-label="Primary">
         <Link to="/{-$tab}">Home</Link>
         <Link to="/statistics/$tab" params={{ tab: "summary" }}>
@@ -99,6 +102,7 @@ function NavigationTabTestLayout({ children }: PropsWithChildren) {
 }
 
 function createNavigationRouter(showHeading = true, tabs = false) {
+  network.use(http.post("*/rest/v1/rpc/keyset_results", () => HttpResponse.json([])));
   const router = getRouter();
   const rootOptions: typeof router.routeTree.options & Pick<RootRouteOptions, "shellComponent"> =
     router.routeTree.options;
@@ -165,7 +169,7 @@ describe("root color-scheme metadata", () => {
     await page.render(<RouterProvider router={router} />);
     // The initial route commit can complete after the render helper returns.
     await expect
-      .element(page.getByRole("heading", { name: "Calendar is coming soon" }))
+      .element(page.getByRole("heading", { name: "No current or upcoming sets" }))
       .toBeVisible();
     const { head } = document;
     const selector = 'meta[name="color-scheme"]';
@@ -285,7 +289,7 @@ test("clicking the current link does not start a view transition", async () => {
   const router = createNavigationRouter();
   await page.render(<RouterProvider router={router} />);
   await expect
-    .element(page.getByRole("heading", { name: "Calendar is coming soon" }))
+    .element(page.getByRole("heading", { name: "No current or upcoming sets" }))
     .toBeVisible();
   await finishViewTransition(transitions);
   transitions.mockClear();
@@ -320,7 +324,7 @@ test("hash updates preserve the focused control", async () => {
   const router = createNavigationRouter();
   await page.render(<RouterProvider router={router} />);
   await expect
-    .element(page.getByRole("heading", { name: "Calendar is coming soon" }))
+    .element(page.getByRole("heading", { name: "No current or upcoming sets" }))
     .toBeVisible();
   await finishViewTransition(startViewTransition);
   const details = page.getByRole("link", { name: "Home details" });
@@ -335,7 +339,7 @@ test("rapid navigation can supersede an unfinished transition without unhandled 
   const router = createNavigationRouter();
   await page.render(<RouterProvider router={router} />);
   await expect
-    .element(page.getByRole("heading", { name: "Calendar is coming soon" }))
+    .element(page.getByRole("heading", { name: "No current or upcoming sets" }))
     .toBeVisible();
   await finishViewTransition(startViewTransition);
 
@@ -344,7 +348,7 @@ test("rapid navigation can supersede an unfinished transition without unhandled 
   await router.navigate({ to: "/{-$tab}", params: { tab: undefined } });
 
   await expect
-    .element(page.getByRole("heading", { name: "Calendar is coming soon" }))
+    .element(page.getByRole("heading", { name: "No current or upcoming sets" }))
     .toBeVisible();
   await finishViewTransition(startViewTransition);
 });
@@ -354,7 +358,7 @@ test("pathname changes focus main when the destination has no heading", async ()
   router.update({ ...router.options, defaultViewTransition: false });
   await page.render(<RouterProvider router={router} />);
   await expect
-    .element(page.getByRole("heading", { name: "Calendar is coming soon" }))
+    .element(page.getByRole("heading", { name: "No current or upcoming sets" }))
     .toBeVisible();
 
   await router.navigate({ to: "/statistics/$tab", params: { tab: "summary" } });

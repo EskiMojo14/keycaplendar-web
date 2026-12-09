@@ -332,7 +332,7 @@ catalogueTest("a card opens its keyset using pointer and keyboard", async ({ pag
   const card = page.getByRole("article", { name: "WS Mizu" });
   await card.click({ position: { x: 40, y: 40 } });
   await expect(page).toHaveURL(`/keysets/${wsMizu.id}/WS%20Mizu`);
-  await expect(page.getByRole("banner").getByRole("heading", { name: "WS Mizu" })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("heading", { name: "WS Mizu" })).toBeVisible();
   expect(await appBar.evaluate((element) => element.isConnected)).toBe(true);
   expect(await footer.evaluate((element) => element.isConnected)).toBe(true);
   expect(await preferences.evaluate((element) => element.isConnected)).toBe(true);
@@ -1553,10 +1553,12 @@ catalogueTest(
     await field.click();
     await page.getByRole("option", { name: "Name", exact: true }).click();
     await expect(grouping).toHaveValue("Profile");
-    await expect(page.getByRole("heading", { name: profile, exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: `${profile} (26)`, exact: true })).toBeVisible();
     await grouping.click();
     await page.getByRole("option", { name: "None", exact: true }).click();
-    await expect(page.getByRole("heading", { name: profile, exact: true })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: `${profile} (26)`, exact: true })).toHaveCount(
+      0,
+    );
     await grouping.click();
     await page.getByRole("option", { name: "Profile", exact: true }).click();
     await page.getByRole("button", { name: "Z-A" }).click();
