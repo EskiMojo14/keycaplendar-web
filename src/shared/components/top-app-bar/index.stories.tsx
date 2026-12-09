@@ -1,4 +1,4 @@
-import { expect, fn } from "storybook/test";
+import { expect, fn, screen } from "storybook/test";
 
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { PreferencesAction } from "#/shared/components/prefs/dialog";
@@ -122,6 +122,15 @@ export const WithSearch = meta.story({
   play: async ({ canvas, userEvent }) => {
     const input = canvas.getByRole("searchbox", { name: "Search keysets" });
     await userEvent.type(input, "Peach");
+    await expect(input).toHaveValue("Peach");
+    await userEvent.click(canvas.getByRole("button", { name: "Preferences" }));
+    const list = await screen.findByRole("button", { name: "List" });
+    await userEvent.click(list);
+    await expect(list).toHaveAttribute("aria-pressed", "true");
+    const card = screen.getByRole("button", { name: "Card" });
+    await userEvent.click(card);
+    await expect(card).toHaveAttribute("aria-pressed", "true");
+    await userEvent.keyboard("{Escape}");
     await expect(input).toHaveValue("Peach");
   },
 });
