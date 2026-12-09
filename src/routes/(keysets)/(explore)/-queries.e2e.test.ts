@@ -153,6 +153,81 @@ test("profile filters apply before group counts and pagination", async ({
   expect(empty.pages[0]?.entries).toEqual([]);
 });
 
+test("shipping filters include unknown status as unshipped before counts and pagination", async ({
+  supabase,
+  supabaseAdmin,
+  testStack,
+}) => {
+  const suffix = randomUUID();
+  const profile = `Shipping ${suffix}`;
+  const ids = Array.from({ length: 4 }, (_, index) => `shipping-${suffix}-${index}`);
+  testStack.defer(async () => {
+    await supabaseAdmin.from("profiles").delete().eq("name", profile).throwOnError();
+  });
+  testStack.defer(async () => {
+    await supabaseAdmin.from("keysets").delete().in("id", ids).throwOnError();
+  });
+  await supabaseAdmin.from("profiles").insert({ name: profile }).throwOnError();
+  await seedKeysets(
+    ids.map((id, index) => ({
+      id,
+      profile,
+      colorway: String(index),
+      ic_date: "2020-01-01",
+      thumbnail: "",
+      details: "",
+      designers: ["eskimojo"],
+    })),
+  );
+  await supabaseAdmin.from("keysets").update({ shipped: true }).eq("id", ids[0]!).throwOnError();
+  await supabaseAdmin.from("keysets").update({ shipped: false }).eq("id", ids[1]!).throwOnError();
+  await supabaseAdmin
+    .from("keysets")
+    .update({ shipped: null })
+    .in("id", ids.slice(2))
+    .throwOnError();
+  const client = new QueryClient();
+  testStack.defer(() => client.clear());
+  const selection = {
+    tab: "archive",
+    sort: { sortBy: "name", sortDir: "asc" },
+    groupBy: "profile",
+    profiles: [profile],
+  } as const;
+  const unshipped = keysetResultsOptions(
+    supabase,
+    ["shipping-test", null],
+    { ...selection, shipped: false },
+    1,
+  );
+  const result = await client.infiniteQuery({ ...unshipped, pages: 4 });
+  expect(
+    result.pages
+      .flatMap((page) => page.entries)
+      .map(({ keyset, groupCount }) => ({
+        id: keyset.id,
+        groupCount,
+      })),
+  ).toEqual(ids.slice(1).map((id) => ({ id, groupCount: 3 })));
+  expect(result.pages.at(-1)?.next).toBeUndefined();
+  const shipped = keysetResultsOptions(
+    supabase,
+    ["shipping-test", null],
+    { ...selection, shipped: true },
+    1,
+  );
+  const shippedResult = await client.infiniteQuery(shipped);
+  expect(
+    shippedResult.pages[0]?.entries.map(({ keyset, groupCount }) => ({
+      id: keyset.id,
+      groupCount,
+    })),
+  ).toEqual([{ id: ids[0], groupCount: 1 }]);
+  const all = keysetResultsOptions(supabase, ["shipping-test", null], selection, 10);
+  const allResult = await client.infiniteQuery(all);
+  expect(allResult.pages[0]?.entries.map(({ keyset }) => keyset.id)).toEqual(ids);
+});
+
 test("listing filters match one listing and count matching vendor occurrences before paging", async ({
   supabase,
   supabaseAdmin: admin,

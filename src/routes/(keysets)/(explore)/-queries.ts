@@ -20,6 +20,7 @@ export function exploreKeysetsOptions(
   profiles?: ReadonlyArray<string>,
   regions?: ReadonlyArray<string>,
   vendors?: ReadonlyArray<string>,
+  shipped?: boolean,
 ) {
   return keysetResultsOptions(supabase, exploreKeysetsAccountKey(accountId), {
     tab,
@@ -28,5 +29,6 @@ export function exploreKeysetsOptions(
     profiles,
     regions,
     vendors,
+    shipped,
   });
 }

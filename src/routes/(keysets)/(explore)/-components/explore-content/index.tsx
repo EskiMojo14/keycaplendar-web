@@ -22,6 +22,7 @@ export function ExploreContent({ tab, ...filters }: ExploreFilterDrawerProps) {
             profiles={filters.profiles}
             regions={filters.regions}
             vendors={filters.vendors}
+            shipped={filters.shipped}
           />
         </TabPanels>
       </div>

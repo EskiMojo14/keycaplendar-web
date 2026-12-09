@@ -20,10 +20,12 @@ import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-
 import { Badge, BadgedBox } from "#/shared/components/badge";
 import { Button } from "#/shared/components/buttons/button";
 import { IconButton } from "#/shared/components/buttons/icon-button";
+import { FilterChip } from "#/shared/components/chip";
 import { FilterControls } from "#/shared/components/filter-controls";
 import { SideSheet } from "#/shared/components/side-sheet";
 import { SortControls, type SortSelection } from "#/shared/components/sort-modal";
 import { MdSymbol } from "#/shared/components/symbol";
+import { ShippingOffSymbol } from "#/shared/components/symbol/shipping-off";
 import type { createClient } from "#/shared/lib/supabase";
 import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
 import {
@@ -48,6 +50,8 @@ export interface ExploreFilterDrawerProps extends SortSelection<KeysetSortBy> {
   onRegionsChange: (regions: ReadonlyArray<string> | undefined) => void;
   vendors?: ReadonlyArray<string>;
   onVendorsChange: (vendors: ReadonlyArray<string> | undefined) => void;
+  shipped?: boolean;
+  onShippedChange: (shipped: boolean | undefined) => void;
 }
 
 interface ExploreFiltersActionProps {
@@ -105,6 +109,8 @@ export function ExploreFilterDrawer({
   onRegionsChange,
   vendors,
   onVendorsChange,
+  shipped,
+  onShippedChange,
 }: ExploreFilterDrawerProps) {
   const filtersOpen = useAppSelector(selectExploreFiltersOpen);
   const dispatch = useAppDispatch();
@@ -158,6 +164,28 @@ export function ExploreFilterDrawer({
         <h2>{copy.filters.filter.heading}</h2>
         {filtersOpen && (
           <div {...bem({ element: "filters" })}>
+            <fieldset {...bem({ element: "shipping" })}>
+              <legend {...bem({ element: "filter-label" })}>{copy.filters.filter.shipping}</legend>
+              <div {...bem({ element: "chips" })}>
+                <FilterChip
+                  type="button"
+                  selected={shipped === true}
+                  icon={<MdSymbol>local_shipping</MdSymbol>}
+                  onClick={() => onShippedChange(shipped === true ? undefined : true)}
+                >
+                  {copy.filters.filter.shipped}
+                </FilterChip>
+                <FilterChip
+                  type="button"
+                  selected={shipped === false}
+                  icon={<ShippingOffSymbol />}
+                  onClick={() => onShippedChange(shipped === false ? undefined : false)}
+                >
+                  {copy.filters.filter.unshipped}
+                </FilterChip>
+              </div>
+            </fieldset>
+            <hr aria-hidden="true" />
             <CatalogueFilter kind="profiles" value={profiles} onChange={onProfilesChange} />
             <hr aria-hidden="true" />
             <CatalogueFilter kind="regions" value={regions} onChange={onRegionsChange} />

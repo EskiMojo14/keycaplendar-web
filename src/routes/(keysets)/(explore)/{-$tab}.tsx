@@ -34,6 +34,7 @@ const searchSchema = v.looseObject({
   profiles: v.fallback(v.optional(v.array(v.string())), undefined),
   regions: v.fallback(v.optional(v.array(v.string())), undefined),
   vendors: v.fallback(v.optional(v.array(v.string())), undefined),
+  shipped: v.fallback(v.optional(v.boolean()), undefined),
 });
 
 export const Route = createFileRoute("/(keysets)/(explore)/{-$tab}")({
@@ -120,8 +121,12 @@ function useExploreSort() {
 // oxlint-disable-next-line react/only-export-components
 function ExploreFilters() {
   const { modified } = useExploreSort();
-  const { profiles, regions, vendors } = Route.useSearch();
-  const filtersModified = profiles !== undefined || regions !== undefined || vendors !== undefined;
+  const { profiles, regions, vendors, shipped } = Route.useSearch();
+  const filtersModified =
+    profiles !== undefined ||
+    regions !== undefined ||
+    vendors !== undefined ||
+    shipped !== undefined;
   return <ExploreFiltersAction modified={modified} filtersModified={filtersModified} />;
 }
 
@@ -129,7 +134,7 @@ function ExploreFilters() {
 function RouteComponent() {
   const { defaults, ...selection } = useExploreSort();
   const navigate = Route.useNavigate();
-  const { profiles, regions, vendors } = Route.useSearch();
+  const { profiles, regions, vendors, shipped } = Route.useSearch();
 
   return (
     <ExploreContent
@@ -137,6 +142,15 @@ function RouteComponent() {
       profiles={profiles}
       regions={regions}
       vendors={vendors}
+      shipped={shipped}
+      onShippedChange={(next) => {
+        void navigate({
+          search: (previous) => ({ ...previous, shipped: next }),
+          replace: true,
+          resetScroll: false,
+          viewTransition: false,
+        }).catch((error: unknown) => console.error("Could not update shipping filter.", error));
+      }}
       onProfilesChange={(next) => {
         void navigate({
           search: (previous) => ({ ...previous, profiles: next ? [...next] : undefined }),
