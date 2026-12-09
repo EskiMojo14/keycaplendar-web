@@ -1,0 +1,10 @@
+export const all = "All";
+export const none = "None";
+export const invert = "Invert";
+export const noneSelected = "None selected";
+export const allSelected = "All selected";
+export const more = (count: number) => `+${count} more`;
+export const selectionActions = (label: string) => `${label} selection actions`;
+export const selectAll = (label: string) => `Select all ${label}`;
+export const selectNone = (label: string) => `Select no ${label}`;
+export const invertSelection = (label: string) => `Invert ${label} selection`;

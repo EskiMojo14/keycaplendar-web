@@ -9,7 +9,14 @@ export const filters = {
   },
   filter: {
     heading: "Filters",
-    placeholder: "Filters are coming soon.",
+    profiles: "Profiles",
+    loading: "Loading profiles",
+    error: "Could not load profiles.",
+    refreshError: "Could not refresh profiles.",
+    retry: "Retry",
+    modified: "Filters changed",
+    sortAndFilterModified: "Sort settings and filters changed",
+    noMatches: "No matching sets",
   },
 };
 

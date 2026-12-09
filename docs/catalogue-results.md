@@ -5,6 +5,16 @@ ordered group occurrences from the invoker-security `keyset_result_entries`
 view. Filtering, grouping and sorting happen before the Data API applies the
 requested page range.
 
+Explore's profile filter is applied inside the RPC before group totals and
+pagination. An omitted profile selection includes every profile, including
+profiles added later; an empty selection matches no sets. Selected profile
+names are stored in the URL and retained across Explore tabs.
+The shared `FilterControls` combines a multiple-selection autocomplete with
+All, None and Invert actions. Its controlled `value` uses `undefined` for all,
+an empty array for none, and an array for a partial selection. Disabled options
+are excluded from bulk actions. Explore renders these controls inline in its
+filter drawer.
+
 ## Ordering and pagination
 
 The shared query factory in

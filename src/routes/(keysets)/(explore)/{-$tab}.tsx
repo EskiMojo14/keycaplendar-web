@@ -19,6 +19,7 @@ import { defaultExploreSortDir, exploreSortDefaults, panelId, tabsSchema } from 
 import * as copy from "./-copy";
 
 import resultsCss from "#/routes/(keysets)/search/-components/results/index.css?url";
+import filterControlsCss from "#/shared/components/filter-controls/index.css?url";
 import exploreCss from "./-components/explore-content/index.css?url";
 import exploreFiltersCss from "./-components/explore-filter-drawer/index.css?url";
 
@@ -30,6 +31,7 @@ const searchSchema = v.looseObject({
   sortBy: v.fallback(v.optional(keysetSortBySchema), undefined),
   sortDir: v.optional(sortDirSchema),
   groupBy: v.fallback(v.optional(keysetGroupingSchema), undefined),
+  profiles: v.fallback(v.optional(v.array(v.string())), undefined),
 });
 
 export const Route = createFileRoute("/(keysets)/(explore)/{-$tab}")({
@@ -47,6 +49,7 @@ export const Route = createFileRoute("/(keysets)/(explore)/{-$tab}")({
         ...metadata.links,
         { rel: "stylesheet", href: exploreCss },
         { rel: "stylesheet", href: exploreFiltersCss },
+        { rel: "stylesheet", href: filterControlsCss },
         { rel: "stylesheet", href: resultsCss },
       ],
     };
@@ -115,17 +118,28 @@ function useExploreSort() {
 // oxlint-disable-next-line react/only-export-components
 function ExploreFilters() {
   const { modified } = useExploreSort();
-  return <ExploreFiltersAction modified={modified} />;
+  const { profiles } = Route.useSearch();
+  return <ExploreFiltersAction modified={modified} filtersModified={profiles !== undefined} />;
 }
 
 // oxlint-disable-next-line react/only-export-components
 function RouteComponent() {
   const { defaults, ...selection } = useExploreSort();
   const navigate = Route.useNavigate();
+  const { profiles } = Route.useSearch();
 
   return (
     <ExploreContent
       {...selection}
+      profiles={profiles}
+      onProfilesChange={(next) => {
+        void navigate({
+          search: (previous) => ({ ...previous, profiles: next ? [...next] : undefined }),
+          replace: true,
+          resetScroll: false,
+          viewTransition: false,
+        }).catch((error: unknown) => console.error("Could not update profile filters.", error));
+      }}
       onSortChange={(next) => {
         const nextDefaultSortDir = defaultExploreSortDir(selection.tab, next.sortBy);
         void navigate({

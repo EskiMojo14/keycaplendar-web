@@ -27,6 +27,7 @@ test("Explore filters statuses and pages in the requested order", async ({
   testStack.defer(async () => {
     await supabaseAdmin.from("profiles").delete().eq("name", profile).throwOnError();
   });
+
   testStack.defer(async () => {
     await supabaseAdmin.from("keysets").delete().in("id", ids).throwOnError();
   });
@@ -105,4 +106,48 @@ test("Explore filters statuses and pages in the requested order", async ({
   );
   expect(visibleIds).not.toContain(id(0));
   expect(visibleIds).toContain(id(1));
+});
+
+test("profile filters apply before group counts and pagination", async ({
+  supabase,
+  supabaseAdmin,
+  testStack,
+}) => {
+  const suffix = randomUUID();
+  const profileA = `Filter A ${suffix}`;
+  const profileB = `Filter B ${suffix}`;
+  const profiles = [profileA, profileB];
+  const ids = [`filter-0-${suffix}`, `filter-1-${suffix}`];
+  testStack.defer(async () => {
+    await supabaseAdmin.from("profiles").delete().in("name", profiles).throwOnError();
+  });
+  testStack.defer(async () => {
+    await supabaseAdmin.from("keysets").delete().in("id", ids).throwOnError();
+  });
+  await supabaseAdmin
+    .from("profiles")
+    .insert(profiles.map((name) => ({ name })))
+    .throwOnError();
+  await seedKeysets(
+    profiles.map((profile, index) => ({
+      id: `filter-${index}-${suffix}`,
+      profile,
+      colorway: "Example",
+      ic_date: "2020-01-01",
+      gb_launch: "2025-01-01",
+      thumbnail: "",
+      details: "",
+      designers: ["eskimojo"],
+    })),
+  );
+  const client = new QueryClient();
+  const sort = { sortBy: "name", sortDir: "asc" } as const;
+  const selected = exploreKeysetsOptions(supabase, null, "archive", sort, "designer", [profileA]);
+  const selectedResult = await client.infiniteQuery(selected);
+  const matching = selectedResult.pages.flatMap((page) => page.entries);
+  expect(matching.map(({ keyset }) => keyset.id)).toEqual([`filter-0-${suffix}`]);
+  expect(matching[0]?.groupCount).toBe(1);
+  const none = exploreKeysetsOptions(supabase, null, "archive", sort, "designer", []);
+  const empty = await client.infiniteQuery(none);
+  expect(empty.pages[0]?.entries).toEqual([]);
 });

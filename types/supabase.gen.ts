@@ -518,7 +518,7 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "keyset_results":
-{ Args: { "p_category"?: Database["public"]['Enums']["user_keyset_category"],"p_group_by"?: string,"p_query"?: string,"p_sort_by"?: string,"p_sort_dir"?: string,"p_tab"?: string }; Returns: {
+{ Args: { "p_category"?: Database["public"]['Enums']["user_keyset_category"],"p_group_by"?: string,"p_profiles"?: (string)[],"p_query"?: string,"p_sort_by"?: string,"p_sort_dir"?: string,"p_tab"?: string }; Returns: {
               "_eta": string | null,
 "_eta_precision": Database["public"]['Enums']["date_precision"] | null,
 "_original_eta": string | null,

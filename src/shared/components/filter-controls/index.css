@@ -1,0 +1,11 @@
+.filter-controls {
+  .autocomplete-field {
+    inline-size: 100%;
+  }
+
+  &__actions {
+    overflow-x: auto;
+    padding: 4px;
+    margin: 8px -4px -4px;
+  }
+}
