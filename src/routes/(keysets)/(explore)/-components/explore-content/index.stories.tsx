@@ -36,7 +36,7 @@ const supabase = createClient<Database>("https://explore.storybook.test", "story
 const endpoint = "https://explore.storybook.test/rest/v1/rpc/keyset_results";
 const examples = [
   { ...katLich, thumbnail: katLichThumbnail, group_count: 1 },
-  { ...wsMizu, thumbnail: wsMizuThumbnail, group_count: 1 },
+  { ...wsMizu, shipped: null, thumbnail: wsMizuThumbnail, group_count: 1 },
 ];
 
 type ExploreStoryProps = ComponentProps<typeof ExploreContent>;
@@ -45,6 +45,7 @@ interface ResultRequest {
   p_profiles?: Array<string>;
   p_regions?: Array<string>;
   p_vendors?: Array<string>;
+  p_shipped?: boolean;
 }
 type ResultExample = (typeof examples)[number] & { group_value: string | null };
 const listings = [
@@ -60,6 +61,7 @@ function ExploreStory(args: ExploreStoryProps) {
     profiles: args.profiles,
     regions: args.regions,
     vendors: args.vendors,
+    shipped: args.shipped,
   });
   const defaults = exploreSortDefaults[args.tab];
   const modified =
@@ -76,7 +78,8 @@ function ExploreStory(args: ExploreStoryProps) {
             filtersModified={
               selection.profiles !== undefined ||
               selection.regions !== undefined ||
-              selection.vendors !== undefined
+              selection.vendors !== undefined ||
+              selection.shipped !== undefined
             }
           />
         }
@@ -120,6 +123,10 @@ function ExploreStory(args: ExploreStoryProps) {
           setSelection((previous) => ({ ...previous, vendors }));
           args.onVendorsChange(vendors);
         }}
+        onShippedChange={(shipped) => {
+          setSelection((previous) => ({ ...previous, shipped }));
+          args.onShippedChange(shipped);
+        }}
       />
     </>
   );
@@ -140,6 +147,7 @@ const meta = preview.meta({
     onProfilesChange: fn(),
     onRegionsChange: fn(),
     onVendorsChange: fn(),
+    onShippedChange: fn(),
   },
   render: (args) => <ExploreStory {...args} />,
   parameters: {
@@ -171,9 +179,11 @@ const meta = preview.meta({
           p_profiles: profiles,
           p_regions: regions,
           p_vendors: vendors,
+          p_shipped: shipped,
         } = await request.json();
         const matching = examples.filter(
           (item) =>
+            (shipped === undefined || (item.shipped ?? false) === shipped) &&
             (profiles === undefined || profiles.includes(item.profile)) &&
             ((regions === undefined && vendors === undefined) ||
               listings.some(
@@ -303,6 +313,34 @@ export const ListingFiltering = meta.story({
     await expect(
       canvas.getByRole("button", { name: "Sort and filter" }),
     ).toHaveAccessibleDescription("Filters changed");
+  },
+});
+
+export const ShippingFiltering = meta.story({
+  play: async ({ canvas, userEvent, args }) => {
+    await expect(canvas.findByRole("heading", { name: "KAT Lich" })).resolves.toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Sort and filter" }));
+    const shipped = canvas.getByRole("button", { name: /^Shipped$/ });
+    const unshipped = canvas.getByRole("button", { name: "Unshipped" });
+    await userEvent.click(shipped);
+    await expect(shipped).toHaveAttribute("aria-pressed", "true");
+    await expect(canvas.findByRole("heading", { name: "KAT Lich" })).resolves.toBeVisible();
+    await waitFor(() =>
+      expect(canvas.queryByRole("heading", { name: "WS Mizu" })).not.toBeInTheDocument(),
+    );
+    await userEvent.click(unshipped);
+    await expect(shipped).toHaveAttribute("aria-pressed", "false");
+    await expect(unshipped).toHaveAttribute("aria-pressed", "true");
+    await expect(canvas.findByRole("heading", { name: "WS Mizu" })).resolves.toBeVisible();
+    await waitFor(() =>
+      expect(canvas.queryByRole("heading", { name: "KAT Lich" })).not.toBeInTheDocument(),
+    );
+    await expect(args.onShippedChange).toHaveBeenLastCalledWith(false);
+    await userEvent.click(unshipped);
+    await expect(unshipped).toHaveAttribute("aria-pressed", "false");
+    await expect(canvas.findByRole("heading", { name: "KAT Lich" })).resolves.toBeVisible();
+    await expect(canvas.findByRole("heading", { name: "WS Mizu" })).resolves.toBeVisible();
+    await expect(args.onShippedChange).toHaveBeenLastCalledWith(undefined);
   },
 });
 

@@ -16,6 +16,9 @@ match the active listing filters, and group totals reflect those occurrences.
 Region and vendor options are read through invoker-security RPCs returning
 complete arrays, avoiding Data API row limits; regions come from listings and
 vendors from the vendor catalogue.
+Shipping chips select either shipped sets or unshipped sets (including unknown
+shipping status); neither selected leaves shipping unrestricted. The selection
+is URL-backed and combines with the other filters before counts and pagination.
 The shared `FilterControls` combines a multiple-selection autocomplete with
 All, None and Invert actions. Its controlled `value` uses `undefined` for all,
 an empty array for none, and an array for a partial selection. Disabled options

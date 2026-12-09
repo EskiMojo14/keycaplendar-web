@@ -120,6 +120,26 @@ test("listing filters persist across tabs and reloads", async ({ explorePage, pa
   );
 });
 
+test("shipping filter persists across tabs and reloads", async ({ explorePage, page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await explorePage.goto();
+  await page.getByRole("button", { name: "Sort and filter" }).click();
+  const sheet = page.getByRole("dialog", { name: "Sort and filter" });
+  await sheet.getByRole("button", { name: "Unshipped" }).click();
+  await expect(page).toHaveURL((url) => url.searchParams.get("shipped") === "false");
+  await explorePage.getTab("archive").select();
+  await page.reload();
+  await page.getByRole("button", { name: "Sort and filter" }).click();
+  await expect(sheet.getByRole("button", { name: "Unshipped" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await sheet.getByRole("button", { name: "Shipped", exact: true }).click();
+  await expect(page).toHaveURL((url) => url.searchParams.get("shipped") === "true");
+  await sheet.getByRole("button", { name: "Shipped", exact: true }).click();
+  await expect(page).toHaveURL((url) => !url.searchParams.has("shipped"));
+});
+
 test("the standard filter drawer and catalogue scroll independently", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 650 });
   await page.goto("/archive");

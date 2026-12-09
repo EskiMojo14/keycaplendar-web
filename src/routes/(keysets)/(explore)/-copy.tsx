@@ -9,6 +9,9 @@ export const filters = {
   },
   filter: {
     heading: "Filters",
+    shipping: "Shipping",
+    shipped: "Shipped",
+    unshipped: "Unshipped",
     profiles: "Profiles",
     regions: "Regions",
     vendors: "Vendors",

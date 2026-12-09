@@ -38,4 +38,23 @@
       border-block-start: 1px solid var(--md-sys-color-outline-variant);
     }
   }
+
+  &__shipping {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  &__filter-label {
+    margin: 0 0 8px;
+    font: var(--md-sys-typescale-title-small);
+    letter-spacing: var(--md-sys-typescale-title-small-letter-spacing);
+  }
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
 }

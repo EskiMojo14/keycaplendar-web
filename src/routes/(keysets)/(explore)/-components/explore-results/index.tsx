@@ -36,6 +36,7 @@ export interface ExploreResultsProps {
   profiles?: ReadonlyArray<string>;
   regions?: ReadonlyArray<string>;
   vendors?: ReadonlyArray<string>;
+  shipped?: boolean;
 }
 
 export function ExploreResults(props: ExploreResultsProps) {
@@ -53,6 +54,7 @@ export function ExploreResults(props: ExploreResultsProps) {
               props.profiles,
               props.regions,
               props.vendors,
+              props.shipped,
             ])
           }
           errorComponent={ResultsError}
@@ -96,11 +98,29 @@ function ResultsError({ reset }: ErrorComponentProps) {
   );
 }
 
-function ResultsData({ tab, sort, groupBy, profiles, regions, vendors }: ExploreResultsProps) {
+function ResultsData({
+  tab,
+  sort,
+  groupBy,
+  profiles,
+  regions,
+  vendors,
+  shipped,
+}: ExploreResultsProps) {
   const { supabase, account } = rootRouteApi.useRouteContext();
   const accountId = account?.id ?? null;
   const results = useSuspenseInfiniteQuery(
-    exploreKeysetsOptions(supabase, accountId, tab, sort, groupBy, profiles, regions, vendors),
+    exploreKeysetsOptions(
+      supabase,
+      accountId,
+      tab,
+      sort,
+      groupBy,
+      profiles,
+      regions,
+      vendors,
+      shipped,
+    ),
   );
   const favourites = useFavourites(supabase, accountId, results.data.pages);
   const entries = useMemo(
@@ -125,7 +145,10 @@ function ResultsData({ tab, sort, groupBy, profiles, regions, vendors }: Explore
         backdrop={backdrop}
         icon={<MdSymbol>{copy.tabs.tab[tab].icon}</MdSymbol>}
         title={
-          profiles === undefined && regions === undefined && vendors === undefined
+          profiles === undefined &&
+          regions === undefined &&
+          vendors === undefined &&
+          shipped === undefined
             ? copy.panel[tab]
             : copy.filters.filter.noMatches
         }
