@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="100%" height="100%" fill="currentColor">
+  <!-- Adapted from Material Symbols Rounded local_shipping; see THIRD_PARTY_NOTICES. -->
   <style>
     .local-shipping-off-fill {
       clip-path: inset(calc((1 - clamp(0, var(--icon-fill, 0), 1)) * 50%)) fill-box;
@@ -16,7 +17,7 @@
     </clipPath>
     <mask id="local-shipping-off-cutout" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
       <rect width="24" height="24" fill="white"/>
-      <path d="M2.8 2.8L21.2 21.2" fill="none" stroke="black" stroke-width="4" stroke-linecap="round" clip-path="url(#local-shipping-off-upper-right)"/>
+      <path d="M2.8 2.8L21.2 21.2" fill="none" stroke="black" stroke-width="6" stroke-linecap="round" clip-path="url(#local-shipping-off-upper-right)"/>
     </mask>
   </defs>
   <g mask="url(#local-shipping-off-cutout)">
