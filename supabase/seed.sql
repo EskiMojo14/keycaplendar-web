@@ -475,6 +475,10 @@ VALUES
   ('KAP')
 ON CONFLICT (name) DO NOTHING;
 
+UPDATE public.profiles
+SET cherry = true
+WHERE name IN ('GMK', 'ePBT', 'PBTfans', 'WS', 'Cherry', 'SWG', 'IFK');
+
 INSERT INTO public.designers (username)
 VALUES
   ('JSaintS'),

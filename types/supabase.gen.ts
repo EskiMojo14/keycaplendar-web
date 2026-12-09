@@ -247,14 +247,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "created_at": string,"name": string
+                    "cherry": boolean,"created_at": string,"name": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"name": string
+                    "cherry"?: boolean,"created_at"?: string,"name": string
                   }
                   Update: {
-                    "created_at"?: string,"name"?: string
+                    "cherry"?: boolean,"created_at"?: string,"name"?: string
                   }
                   Relationships: [
                     
