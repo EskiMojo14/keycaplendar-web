@@ -21,7 +21,7 @@ const meta = preview.meta({
   title: "Features/Keyset/List",
   component: KeysetList,
   args: { keysets },
-  parameters: { controls: { include: ["groupBy", "designerOrder"] } },
+  parameters: { layout: "fullscreen", controls: { include: ["groupBy", "designerOrder"] } },
   decorators: [
     (Story) => {
       const [store] = useState(makeStore);
@@ -49,7 +49,6 @@ export const WideList = meta.story({
       colorway: `Colourway ${index + 1}`,
     })),
   },
-  parameters: { layout: "fullscreen" },
 });
 
 export const WideListWithOddCount = meta.story({
@@ -60,7 +59,6 @@ export const WideListWithOddCount = meta.story({
       colorway: `Colourway ${index + 1}`,
     })),
   },
-  parameters: { layout: "fullscreen" },
 });
 
 export const GroupedByDesigner = meta.story({
