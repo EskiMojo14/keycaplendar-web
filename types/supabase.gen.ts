@@ -93,6 +93,12 @@ isOneToOne: false
       foreignKeyName: "designs_keyset_id_fkey"
       columns: ["keyset_id"]
 isOneToOne: false
+      referencedRelation: "keyset_result_entries"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "designs_keyset_id_fkey"
+      columns: ["keyset_id"]
+isOneToOne: false
       referencedRelation: "keysets"
       referencedColumns: ["id"]
     },{
@@ -116,6 +122,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "keyset_colors_keyset_id_fkey"
+      columns: ["keyset_id"]
+isOneToOne: false
+      referencedRelation: "keyset_result_entries"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "keyset_colors_keyset_id_fkey"
       columns: ["keyset_id"]
 isOneToOne: false
@@ -180,6 +192,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "listings_keyset_id_fkey"
+      columns: ["keyset_id"]
+isOneToOne: false
+      referencedRelation: "keyset_result_entries"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "listings_keyset_id_fkey"
       columns: ["keyset_id"]
 isOneToOne: false
@@ -257,6 +275,12 @@ isOneToOne: false
       foreignKeyName: "user_keysets_keyset_id_fkey"
       columns: ["keyset_id"]
 isOneToOne: false
+      referencedRelation: "keyset_result_entries"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "user_keysets_keyset_id_fkey"
+      columns: ["keyset_id"]
+isOneToOne: false
       referencedRelation: "keysets"
       referencedColumns: ["id"]
     },{
@@ -312,7 +336,33 @@ isOneToOne: false
                 }
           }
           Views: {
-            "keysets_with_status": {
+            "keyset_result_entries": {
+                  Row: {
+                    "_eta": string | null,"_eta_precision": Database["public"]['Enums']["date_precision"] | null,"_original_eta": string | null,"_original_eta_precision": Database["public"]['Enums']["date_precision"] | null,"_ship_date": string | null,"_ship_date_precision": Database["public"]['Enums']["date_precision"] | null,"colorway": string,"created_at": string,"details": string,"eta": string | null,"gb_end": string | null,"gb_launch": string | null,"gb_launch_precision": Database["public"]['Enums']["date_precision"],"group_by": string | null,"group_sort": string | null,"group_value": string | null,"ic_date": string,"id": string,"manufacturer": string | null,"material": string | null,"notes": string | null,"original_eta": string | null,"profile": string,"revision": number | null,"sales_graph": string | null,"seed_color": string | null,"ship_date": string | null,"shipped": boolean | null,"short_id": string,"sort_designer": string | null,"sort_vendor": string | null,"status": Database["public"]['Enums']["keyset_status"] | null,"status_override": Database["public"]['Enums']["keyset_status"] | null,"supplemental_images": (string)[],"thumbnail": string,"updated_at": string,"vendors": (string)[] | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "keysets_manufacturer_fkey"
+      columns: ["manufacturer"]
+isOneToOne: false
+      referencedRelation: "manufacturers"
+      referencedColumns: ["name"]
+    },{
+      foreignKeyName: "keysets_material_fkey"
+      columns: ["material"]
+isOneToOne: false
+      referencedRelation: "materials"
+      referencedColumns: ["name"]
+    },{
+      foreignKeyName: "keysets_profile_fkey"
+      columns: ["profile"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["name"]
+    }
+                  ]
+                },"keysets_with_status": {
                   Row: {
                     "_eta": string | null,"_eta_precision": Database["public"]['Enums']["date_precision"] | null,"_original_eta": string | null,"_original_eta_precision": Database["public"]['Enums']["date_precision"] | null,"_ship_date": string | null,"_ship_date_precision": Database["public"]['Enums']["date_precision"] | null,"colorway": string,"created_at": string,"details": string,"eta": string | null,"gb_end": string | null,"gb_launch": string | null,"gb_launch_precision": Database["public"]['Enums']["date_precision"],"ic_date": string,"id": string,"manufacturer": string | null,"material": string | null,"notes": string | null,"original_eta": string | null,"profile": string,"revision": number | null,"sales_graph": string | null,"seed_color": string | null,"ship_date": string | null,"shipped": boolean | null,"short_id": string,"status": Database["public"]['Enums']["keyset_status"] | null,"status_override": Database["public"]['Enums']["keyset_status"] | null,"supplemental_images": (string)[],"thumbnail": string,"updated_at": string,"sort_designer": string | null
                   }
@@ -417,6 +467,52 @@ isOneToOne: false
 "is_last_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"keyset_results":
+{ Args: { "p_category"?: Database["public"]['Enums']["user_keyset_category"],"p_group_by"?: string,"p_query"?: string,"p_sort_by"?: string,"p_sort_dir"?: string,"p_tab"?: string }; Returns: {
+              "_eta": string | null,
+"_eta_precision": Database["public"]['Enums']["date_precision"] | null,
+"_original_eta": string | null,
+"_original_eta_precision": Database["public"]['Enums']["date_precision"] | null,
+"_ship_date": string | null,
+"_ship_date_precision": Database["public"]['Enums']["date_precision"] | null,
+"colorway": string,
+"created_at": string,
+"details": string,
+"eta": string | null,
+"gb_end": string | null,
+"gb_launch": string | null,
+"gb_launch_precision": Database["public"]['Enums']["date_precision"],
+"group_by": string | null,
+"group_sort": string | null,
+"group_value": string | null,
+"ic_date": string,
+"id": string,
+"manufacturer": string | null,
+"material": string | null,
+"notes": string | null,
+"original_eta": string | null,
+"profile": string,
+"revision": number | null,
+"sales_graph": string | null,
+"seed_color": string | null,
+"ship_date": string | null,
+"shipped": boolean | null,
+"short_id": string,
+"sort_designer": string | null,
+"sort_vendor": string | null,
+"status": Database["public"]['Enums']["keyset_status"] | null,
+"status_override": Database["public"]['Enums']["keyset_status"] | null,
+"supplemental_images": (string)[],
+"thumbnail": string,
+"updated_at": string,
+"vendors": (string)[] | null
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "keyset_result_entries"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
 "link_designer_user":
 { Args: { "p_auth_user_id": string,"p_designer_username": string }; Returns: undefined
                            },
