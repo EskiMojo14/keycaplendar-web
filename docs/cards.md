@@ -231,6 +231,14 @@ Thumbnail media is lazy-loaded with a fixed 16:9 crop; it and its placeholder
 use the card's corner radius. Missing or failed images show only a
 `broken_image` symbol, labelled for assistive technology, without hiding the
 title or actions.
+Single-column results between 240px and 387px wide use an inset leading thumbnail
+beside the designer, name and date. The action footer remains a separate full-width
+region below. Wider result containers keep their multi-column grid of stacked cards;
+388px is the point at which two 190px columns and their 8px gap fit.
+The results grid supplies the `keyset-cards` size container; standalone previews
+supply the same container around a card. Do not put size containment on the card
+itself: that disables its row subgrid and clips the content. Horizontal primary
+regions use their own content rows; stacked cards retain shared row alignment.
 The heading keeps the profile and colourway together in headline-small typography.
 Designer names use title-medium subhead typography in on-surface colour.
 The group-buy period uses body-medium supporting text in on-surface-variant;

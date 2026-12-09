@@ -30,6 +30,7 @@
   &__grid {
     --search-card-rows: 4;
 
+    container: keyset-cards / inline-size;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr));
     gap: 8px;
@@ -88,7 +89,7 @@
         > .card__primary {
           display: grid;
           grid-row: media / actions;
-          grid-template-rows: subgrid;
+          grid-template-rows: var(--keyset-card-primary-rows, subgrid);
         }
       }
     }
