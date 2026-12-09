@@ -186,6 +186,41 @@
   }
 }
 
+:root[data-seed-colour-transition] {
+  &,
+  & *,
+  & *::before,
+  & *::after {
+    transition: none !important;
+  }
+
+  & * {
+    view-transition-name: none !important;
+    view-transition-scope: none;
+  }
+
+  &::view-transition-old(root) {
+    animation: none;
+    z-index: 0;
+  }
+
+  &::view-transition-new(root) {
+    animation: seed-colour-reveal var(--md-sys-motion-spring-slow-spatial-duration)
+      var(--md-sys-motion-spring-slow-spatial) both;
+    z-index: 1;
+  }
+}
+
+@keyframes seed-colour-reveal {
+  from {
+    clip-path: circle(0 at var(--seed-colour-x) var(--seed-colour-y));
+  }
+
+  to {
+    clip-path: circle(var(--seed-colour-radius) at var(--seed-colour-x) var(--seed-colour-y));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
   ::view-transition-old(*),

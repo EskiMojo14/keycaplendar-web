@@ -23,6 +23,8 @@ import { SearchPage } from "./index.e2e.model";
 const test = createTest({ searchPage: SearchPage, navigationBar: NavigationBar, appBar: AppBar });
 const catalogueTest = test.extend(supabaseFixtures);
 const authenticatedTest = test.extend(authenticationFixtures).extend(supabaseFixtures);
+const mizuSeedColour = wsMizu.seed_color;
+if (!mizuSeedColour) throw new Error("The Mizu fixture requires a stored seed colour.");
 
 catalogueTest(
   "entering search focuses its input without stealing focus on sort changes",
@@ -58,6 +60,70 @@ catalogueTest("signed-out search results do not offer favourites", async ({ page
   await expect(page.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Favourite WS Mizu" })).toHaveCount(0);
 });
+
+catalogueTest(
+  "card colours change the saved seed without navigating or moving keyboard focus",
+  async ({ page, context }) => {
+    await page.goto("/search?query=Mizu");
+    const url = page.url();
+    const colour = page.getByRole("button", { name: "Use WS Mizu colours" });
+    await colour.focus();
+    await colour.press("Enter");
+    await expect(context).toHaveCookie(
+      "keycaplendar-seed_color",
+      encodeURIComponent(mizuSeedColour),
+    );
+    await expect(colour).toBeFocused();
+    await expect(page).toHaveURL(url);
+    await page.reload();
+    await page.getByRole("button", { name: "Preferences" }).click();
+    await page.getByRole("tab", { name: "Seed colour" }).click();
+    await expect(page.getByRole("textbox", { name: "Hex colour" })).toHaveValue(
+      mizuSeedColour.toUpperCase(),
+    );
+  },
+);
+
+catalogueTest(
+  "the detail seed action saves colours without leaving the keyset",
+  async ({ page, context }) => {
+    await page.goto(`/keysets/${wsMizu.id}/WS%20Mizu`);
+    const url = page.url();
+    const colour = page.getByRole("button", { name: "Seed colour", exact: true });
+    await colour.focus();
+    await colour.press("Enter");
+    await expect(context).toHaveCookie(
+      "keycaplendar-seed_color",
+      encodeURIComponent(mizuSeedColour),
+    );
+    await expect(colour).toBeFocused();
+    await expect(page).toHaveURL(url);
+    await expect(page.getByRole("heading", { name: "WS Mizu", level: 1 })).toBeVisible();
+  },
+);
+
+for (const fallback of ["reduced motion", "no View Transitions support"] as const) {
+  catalogueTest(`card colours still apply with ${fallback}`, async ({ page, context }) => {
+    if (fallback === "reduced motion") {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+    } else {
+      await page.addInitScript(() => {
+        Object.defineProperty(Document.prototype, "startViewTransition", {
+          configurable: true,
+          value: undefined,
+        });
+      });
+    }
+    await page.goto("/search?query=Mizu");
+    const colour = page.getByRole("button", { name: "Use WS Mizu colours" });
+    await colour.click();
+    await expect(context).toHaveCookie(
+      "keycaplendar-seed_color",
+      encodeURIComponent(mizuSeedColour),
+    );
+    await expect(page.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
+  });
+}
 
 catalogueTest(
   "search honours list view and returns to the grouped list",

@@ -19,6 +19,7 @@ export const done = "Done";
 export const general = "General";
 export const seedColor = "Seed colour";
 export const restorePalette = "Use default palette";
+export const applyColourError = "This colour could not be applied. Please try again.";
 
 const themeOptions: Record<ThemePreference, PreferenceOptionCopy> = {
   system: { label: "System", icon: "routine" },

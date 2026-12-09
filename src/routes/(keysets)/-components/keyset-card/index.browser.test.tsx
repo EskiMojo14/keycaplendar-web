@@ -14,6 +14,9 @@ test("a card without a stored seed does not decode its thumbnail for a palette",
   const image = page.getByRole("img", { name: "KAT Lich keycaps" });
   await expect.element(image).toBeVisible();
   await expect
+    .element(page.getByRole("button", { name: "Use KAT Lich colours" }))
+    .not.toBeInTheDocument();
+  await expect
     .poll(() => {
       const element = image.element();
       return element instanceof HTMLImageElement && element.complete && element.naturalWidth > 0;

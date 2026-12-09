@@ -26,7 +26,7 @@ import { InternalLinkFab } from "#/shared/components/buttons/fab";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { ShareButton } from "#/shared/components/buttons/share-button";
 import { LoadingIndicator } from "#/shared/components/loading-indicator";
-import { useSeedColor } from "#/shared/components/prefs/context";
+import { useSeedColorTransition } from "#/shared/components/prefs/use-seed-color-transition";
 import { MdSymbol } from "#/shared/components/symbol";
 import { Toolbar } from "#/shared/components/toolbar";
 import { showSnackbar } from "#/shared/lib/snackbar";
@@ -106,19 +106,20 @@ function useSavedSetDebouncer(save: (request: SavedSetToggle) => void) {
 }
 
 function SeedColorButton({ seedColor, vertical = false }: SeedColorButtonProps) {
-  const { setSeedColor } = useSeedColor();
+  const { loadingColour, applyColour } = useSeedColorTransition();
   return (
     <IconButton
       aria-label={copy.savedSets.seedColor}
       aria-description={seedColor ? undefined : copy.savedSets.seedColorUnavailable}
       aria-disabled={!seedColor}
+      loading={loadingColour}
       tooltip={seedColor ? copy.savedSets.seedColor : copy.savedSets.seedColorUnavailable}
       tooltipOpts={vertical ? { placement: "start" } : undefined}
       color="filled"
       shape={seedColorShape}
       icon={<MdSymbol>palette</MdSymbol>}
-      onClick={() => {
-        if (seedColor) setSeedColor(seedColor);
+      onClick={(event) => {
+        if (seedColor) void applyColour(seedColor, event.currentTarget);
       }}
     />
   );

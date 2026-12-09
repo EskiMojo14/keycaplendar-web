@@ -1,6 +1,11 @@
+import { useLayoutEffect, useState, type PropsWithChildren } from "react";
+import { Provider } from "react-redux";
 import { expect, fn } from "storybook/test";
 
 import { Button } from "#/shared/components/buttons/button";
+import { SeedColorContext } from "#/shared/components/prefs/context";
+import { SnackbarHost } from "#/shared/components/snackbar";
+import { makeStore } from "#/shared/store";
 import preview from "#storybook/preview";
 import katLichThumbnail from "#test/common/fixtures/kat-lich.png?url";
 import { katLich, wsMizu } from "#test/common/fixtures/keysets";
@@ -13,6 +18,25 @@ const fixtures = {
   katLich: { ...katLich, thumbnail: katLichThumbnail },
   wsMizu: { ...wsMizu, thumbnail: wsMizuThumbnail },
 };
+
+function SeedColourStoryProvider({ children }: PropsWithChildren) {
+  const [seedColor, setSeedColor] = useState<string | null>(null);
+  useLayoutEffect(() => {
+    if (!seedColor) return undefined;
+    const previous = document.body.getAttribute("data-palette");
+    document.body.setAttribute("data-palette", seedColor.slice(1));
+    return () => {
+      if (previous === null) document.body.removeAttribute("data-palette");
+      else document.body.setAttribute("data-palette", previous);
+    };
+  }, [seedColor]);
+  return (
+    <SeedColorContext value={{ seedColor, setSeedColor }}>
+      {children}
+      <output aria-label="Seed colour">{seedColor ?? "Default"}</output>
+    </SeedColorContext>
+  );
+}
 
 type KeysetCardStoryArgs = KeysetCardProps & {
   fixture: keyof typeof fixtures;
@@ -30,6 +54,17 @@ const meta = preview.meta({
     containerWidth: 360,
   },
   parameters: { a11y: { test: "error" } },
+  decorators: [
+    (Story) => {
+      const [store] = useState(makeStore);
+      return (
+        <Provider store={store}>
+          <Story />
+          <SnackbarHost />
+        </Provider>
+      );
+    },
+  ],
   argTypes: {
     keyset: { table: { disable: true } },
     fixture: { control: "select", options: ["katLich", "wsMizu"] },
@@ -116,6 +151,33 @@ export const WithoutTransitions = meta.story({
 
 export const WithoutSeedColour = meta.story({
   args: { keysetOverrides: { seed_color: null } },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.queryByRole("button", { name: "Use KAT Lich colours" }),
+    ).not.toBeInTheDocument();
+  },
+});
+
+export const ApplySeedColour = meta.story({
+  decorators: [
+    (Story) => (
+      <SeedColourStoryProvider>
+        <Story />
+      </SeedColourStoryProvider>
+    ),
+  ],
+  play: async ({ canvas, userEvent }) => {
+    if (!katLich.seed_color) throw new Error("The colour story requires a stored seed.");
+    const colour = canvas.getByRole("button", { name: "Use KAT Lich colours" });
+    await userEvent.tab();
+    await userEvent.tab();
+    await userEvent.tab();
+    await expect(colour).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expect(canvas.findByText(katLich.seed_color)).resolves.toBeVisible();
+    await expect(colour).toHaveFocus();
+    await expect(canvas.getByRole("link", { name: "KAT Lich" })).toBeVisible();
+  },
 });
 
 export const ImpreciseLaunchPeriod = meta.story({
@@ -174,6 +236,8 @@ export const SeparateActions = meta.story({
     await expect(canvas.getByRole("link", { name: "KAT Lich" })).toHaveFocus();
     await userEvent.tab();
     await expect(canvas.getByRole("link", { name: "Open page" })).toHaveFocus();
+    await userEvent.tab();
+    await expect(canvas.getByRole("button", { name: "Use KAT Lich colours" })).toHaveFocus();
     await userEvent.tab();
     const favourite = canvas.getByRole("button", { name: "Add to favourites" });
     await expect(favourite).toHaveFocus();
