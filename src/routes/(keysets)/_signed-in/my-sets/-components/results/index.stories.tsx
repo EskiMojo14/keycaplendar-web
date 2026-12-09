@@ -162,7 +162,9 @@ export const PaginatedList = meta.story({
         const offset = Number(new URL(request.url).searchParams.get("offset") ?? 0);
         return HttpResponse.json(paginatedKeysets.slice(offset, offset + 49));
       }),
-      http.get("https://my-sets.storybook.test/rest/v1/user_keysets", () => HttpResponse.json([])),
+      http.get("https://my-sets.storybook.test/rest/v1/user_keysets", () =>
+        HttpResponse.json([{ keyset_id: "saved-page-0" }]),
+      ),
     );
   },
   play: async ({ canvas, userEvent, msw }) => {
@@ -171,10 +173,12 @@ export const PaginatedList = meta.story({
     const firstFavourite = canvas.getByRole("button", { name: "Favourite KAT Colourway 1" });
     await waitFor(() => expect(firstFavourite).toHaveAttribute("aria-disabled", "false"));
     using gate = createDisposablePromise();
+    const requestedIds: Array<string | null> = [];
     msw.use(
-      http.get("https://my-sets.storybook.test/rest/v1/user_keysets", async () => {
+      http.get("https://my-sets.storybook.test/rest/v1/user_keysets", async ({ request }) => {
+        requestedIds.push(new URL(request.url).searchParams.get("keyset_id"));
         await gate.promise;
-        return HttpResponse.json([{ keyset_id: "saved-page-48" }]);
+        return HttpResponse.json({ message: "Unavailable" }, { status: 400 });
       }),
     );
     await userEvent.click(canvas.getByRole("button", { name: "Load more sets" }));
@@ -184,7 +188,24 @@ export const PaginatedList = meta.story({
     const nextFavourite = canvas.getByRole("button", { name: "Favourite KAT Colourway 49" });
     await expect(nextFavourite).toHaveAttribute("aria-disabled", "true");
     gate.resolve();
+    await waitFor(() => expect(canvas.getByText("Favourites could not be loaded.")).toBeVisible(), {
+      timeout: 5000,
+    });
+    await expect(firstFavourite).toHaveAttribute("aria-pressed", "true");
+    await expect(firstFavourite).toHaveAttribute("aria-disabled", "false");
+    await expect(canvas.getByRole("link", { name: "KAT Colourway 1" })).toBe(first);
+    await expect(requestedIds).toEqual(["in.(saved-page-48)", "in.(saved-page-48)"]);
+    msw.use(
+      http.get("https://my-sets.storybook.test/rest/v1/user_keysets", () =>
+        HttpResponse.json([{ keyset_id: "saved-page-48" }]),
+      ),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Retry favourites" }));
     await waitFor(() => expect(nextFavourite).toHaveAttribute("aria-pressed", "true"));
+    await expect(firstFavourite).toHaveAttribute("aria-pressed", "true");
+    await waitFor(() =>
+      expect(canvas.queryByText("Favourites could not be loaded.")).not.toBeInTheDocument(),
+    );
   },
 });
 

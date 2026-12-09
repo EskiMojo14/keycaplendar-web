@@ -3,13 +3,13 @@ import {
   QueryErrorResetBoundary,
   useQueryErrorResetBoundary,
   useSuspenseInfiniteQuery,
-  useSuspenseQuery,
 } from "@tanstack/react-query";
 import { CatchBoundary, type ErrorComponentProps } from "@tanstack/react-router";
-import { Suspense, useDeferredValue, useId, useMemo } from "react";
+import { Suspense, useId, useMemo } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { FavouriteAction } from "#/routes/(keysets)/-components/favourite-action";
+import { useFavourites } from "#/routes/(keysets)/-components/favourite-action/use-favourites";
 import { KeysetGrid } from "#/routes/(keysets)/-components/keyset-grid";
 import type { KeysetGridEntry, KeysetGrouping } from "#/routes/(keysets)/-components/keyset-group";
 import { KeysetList } from "#/routes/(keysets)/-components/keyset-list";
@@ -17,7 +17,7 @@ import { KeysetPagination } from "#/routes/(keysets)/-components/keyset-paginati
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
 import { SearchEmptyState } from "#/routes/(keysets)/search/-components/empty-state";
 import * as copy from "#/routes/(keysets)/search/-copy";
-import { favouriteKeysetsOptions, keysetSearchOptions } from "#/routes/(keysets)/search/-queries";
+import { keysetSearchOptions } from "#/routes/(keysets)/search/-queries";
 import type { SearchSortBy } from "#/routes/(keysets)/search/-sort-constants";
 import { Button } from "#/shared/components/buttons/button";
 import { EmptyState } from "#/shared/components/empty-state";
@@ -104,6 +104,7 @@ function SearchResultsData({ query, supabase, accountId, sort, groupBy }: Search
   const results = useSuspenseInfiniteQuery(
     keysetSearchOptions(supabase, accountId, query, sort, groupBy),
   );
+  const favourites = useFavourites(supabase, accountId, results.data.pages);
   const entries = useMemo(
     () => results.data.pages.flatMap((page) => page.entries),
     [results.data.pages],
@@ -120,105 +121,18 @@ function SearchResultsData({ query, supabase, accountId, sort, groupBy }: Search
     results.refetch,
   );
   if (!entries.length) return <SearchEmptyState query={query} />;
-  const pagination = <KeysetPagination {...results} />;
-  if (accountId) {
-    const keysetIds = keysets.map(({ id }) => id);
-    const resetKey = JSON.stringify([accountId, keysetIds]);
-    return (
-      <>
-        <QueryErrorResetBoundary>
-          {() => (
-            <CatchBoundary
-              getResetKey={() => resetKey}
-              errorComponent={FavouritesError}
-              onCatch={(error) => console.error("Could not load favourites.", error)}
-            >
-              <Suspense fallback={<ResultsLoading />}>
-                <FavouriteResults
-                  key={accountId}
-                  supabase={supabase}
-                  accountId={accountId}
-                  keysets={keysets}
-                  entries={entries}
-                  sort={sort}
-                  groupBy={groupBy}
-                />
-              </Suspense>
-            </CatchBoundary>
-          )}
-        </QueryErrorResetBoundary>
-        {pagination}
-      </>
-    );
-  }
   return (
     <>
-      <ResultsGrid keysets={keysets} entries={entries} sort={sort} groupBy={groupBy} />
-      {pagination}
+      <ResultsGrid
+        keysets={keysets}
+        entries={entries}
+        accountId={accountId ?? undefined}
+        favourites={favourites}
+        sort={sort}
+        groupBy={groupBy}
+      />
+      <KeysetPagination {...results} />
     </>
-  );
-}
-
-function FavouritesError({ reset }: ErrorComponentProps) {
-  const queryReset = useQueryErrorResetBoundary();
-  return (
-    <EmptyState
-      backdrop={errorBackdrop}
-      icon={<MdSymbol>error</MdSymbol>}
-      title={copy.favourites.loadError}
-      action={
-        <Button
-          color="outlined"
-          onClick={() => {
-            queryReset.reset();
-            reset();
-          }}
-        >
-          {copy.favourites.retry}
-        </Button>
-      }
-      headingLevel={1}
-    />
-  );
-}
-
-interface FavouriteResultsProps {
-  supabase: ReturnType<typeof createClient>;
-  accountId: string;
-  keysets: Array<Keyset>;
-  entries: Array<KeysetGridEntry>;
-  sort: SortSelection<SearchSortBy>;
-  groupBy: KeysetGrouping;
-}
-
-function FavouriteResults({
-  supabase,
-  accountId,
-  keysets,
-  entries,
-  sort,
-  groupBy,
-}: FavouriteResultsProps) {
-  const keysetIds = useMemo(() => keysets.map(({ id }) => id), [keysets]);
-  const deferredIds = useDeferredValue(keysetIds);
-  const favourites = useSuspenseQuery(favouriteKeysetsOptions(supabase, accountId, deferredIds));
-  useFetchErrorSnackbar(
-    favourites.isRefetchError,
-    favourites.errorUpdatedAt,
-    copy.favourites.loadError,
-    copy.favourites.retry,
-    favourites.refetch,
-  );
-  return (
-    <ResultsGrid
-      keysets={keysets}
-      entries={entries}
-      accountId={accountId}
-      favourites={favourites.data}
-      favouriteKeysetIds={deferredIds}
-      sort={sort}
-      groupBy={groupBy}
-    />
   );
 }
 
@@ -226,21 +140,12 @@ interface ResultsGridProps {
   keysets: Array<Keyset>;
   entries: Array<KeysetGridEntry>;
   accountId?: string;
-  favourites?: Array<string>;
-  favouriteKeysetIds?: Array<string>;
+  favourites: ReadonlyMap<string, boolean>;
   sort: SortSelection<SearchSortBy>;
   groupBy: KeysetGrouping;
 }
 
-function ResultsGrid({
-  keysets,
-  entries,
-  accountId,
-  favourites,
-  favouriteKeysetIds,
-  sort,
-  groupBy,
-}: ResultsGridProps) {
+function ResultsGrid({ keysets, entries, accountId, favourites, sort, groupBy }: ResultsGridProps) {
   const { view } = useView();
   const Results = view === "list" ? KeysetList : KeysetGrid;
   const headingId = useId();
@@ -286,11 +191,7 @@ function ResultsGrid({
                   <FavouriteAction
                     keyset={keyset}
                     accountId={accountId}
-                    selected={
-                      favouriteKeysetIds?.includes(keyset.id)
-                        ? favourites?.includes(keyset.id)
-                        : undefined
-                    }
+                    selected={favourites.get(keyset.id)}
                   />
                 )
               : undefined
