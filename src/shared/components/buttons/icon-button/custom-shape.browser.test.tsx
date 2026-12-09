@@ -32,9 +32,9 @@ test("custom-shaped toggle buttons retain keyboard selection and their full hit 
   await userEvent.tab();
   await expect.element(button).toHaveFocus();
   await userEvent.keyboard(" ");
-  await expect.element(button).toHaveAttribute("aria-pressed", "true");
+  await expect.element(button).toBePressed();
   await button.click({ position: { x: 2, y: 2 } });
-  await expect.element(button).toHaveAttribute("aria-pressed", "false");
+  await expect.element(button).not.toBePressed();
 });
 
 test("custom-shaped links retain keyboard activation and disabled behavior", async () => {

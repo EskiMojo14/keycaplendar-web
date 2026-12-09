@@ -196,7 +196,7 @@ test("docked date picker opens, selects a day, and closes", async () => {
   );
 
   await expect.element(dateField).toHaveValue("03/12/2026");
-  await expect.element(dateField).toHaveAttribute("aria-expanded", "false");
+  await expect.element(dateField).not.toBeExpanded();
   expect(trigger).toHaveBeenCalledExactlyOnceWith("light");
   await page.getByRole("button", { name: "Choose date" }).click();
   await page.getByRole("button", { name: "Thursday, 3 December 2026", exact: false }).click();
@@ -285,7 +285,7 @@ test("the docked calendar button toggles the calendar", async () => {
   await expect.element(calendar).toBeVisible();
   await userEvent.click(button);
   await expect.element(calendar).not.toBeInTheDocument();
-  await expect.element(button).toHaveAttribute("aria-expanded", "false");
+  await expect.element(button).not.toBeExpanded();
   await userEvent.click(button);
   await expect.element(calendar).toBeVisible();
 
@@ -365,11 +365,11 @@ test("Escape dismisses the docked navigation hint before closing the calendar", 
   await userEvent.keyboard("{Escape}");
   await expect.element(hint).not.toBeInTheDocument();
   await expect.element(previousMonth).toHaveFocus();
-  await expect.element(dateField).toHaveAttribute("aria-expanded", "true");
+  await expect.element(dateField).toBeExpanded();
 
   await userEvent.keyboard("{Escape}");
 
-  await expect.element(dateField).toHaveAttribute("aria-expanded", "false");
+  await expect.element(dateField).not.toBeExpanded();
   await expect.element(dateField).toHaveFocus();
 });
 

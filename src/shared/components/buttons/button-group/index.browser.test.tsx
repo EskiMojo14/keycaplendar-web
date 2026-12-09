@@ -84,16 +84,16 @@ test("RTL focus movement preserves caller-controlled selection and native Enter/
   await page.render(<SelectionDemo />, { container });
   const day = page.getByRole("button", { name: "Day" });
   const week = page.getByRole("button", { name: "Week" });
-  await expect.element(day).toHaveAttribute("aria-pressed", "true");
+  await expect.element(day).toBePressed();
   await userEvent.tab();
   await userEvent.keyboard("{ArrowLeft}");
   await expect.element(week).toHaveFocus();
-  await expect.element(day).toHaveAttribute("aria-pressed", "true");
-  await expect.element(week).toHaveAttribute("aria-pressed", "false");
+  await expect.element(day).toBePressed();
+  await expect.element(week).not.toBePressed();
   await userEvent.keyboard("{Enter}");
-  await expect.element(week).toHaveAttribute("aria-pressed", "true");
+  await expect.element(week).toBePressed();
   await userEvent.keyboard("{ArrowRight} ");
-  await expect.element(day).toHaveAttribute("aria-pressed", "true");
+  await expect.element(day).toBePressed();
 });
 
 test("composition preserves anchor refs, tooltips and author-prevented keyboard events", async () => {

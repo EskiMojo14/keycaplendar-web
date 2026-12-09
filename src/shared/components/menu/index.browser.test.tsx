@@ -82,9 +82,7 @@ test("gap-separated groups and dividers preserve one keyboard navigation sequenc
   await userEvent.keyboard("{End}{Enter}");
   expect(action).toHaveBeenCalledOnce();
   await expect.element(page.getByRole("button", { name: "Actions" })).toHaveFocus();
-  await expect
-    .element(page.getByRole("button", { name: "Actions" }))
-    .toHaveAttribute("aria-expanded", "false");
+  await expect.element(page.getByRole("button", { name: "Actions" })).not.toBeExpanded();
 });
 
 test("button menus open by keyboard, focus disabled actions without activating them, and restore focus", async () => {
@@ -114,7 +112,7 @@ test("button menus open by keyboard, focus disabled actions without activating t
   await expect.element(page.getByRole("button", { name: "Previous control" })).toHaveFocus();
   await userEvent.tab();
   await expect.element(trigger).toHaveFocus();
-  await expect.element(trigger).toHaveAttribute("aria-expanded", "false");
+  await expect.element(trigger).not.toBeExpanded();
   await userEvent.keyboard("{Enter}");
   await expect.element(page.getByRole("menu", { name: "Actions" })).toBeVisible();
   await expect.element(page.getByRole("menuitem", { name: "Copy" })).toHaveFocus();
@@ -133,24 +131,24 @@ test("button menus open by keyboard, focus disabled actions without activating t
   await expect.element(page.getByRole("menuitem", { name: "Rename" })).toHaveFocus();
   await userEvent.keyboard("{Escape}");
   await expect.element(trigger).toHaveFocus();
-  await expect.element(trigger).toHaveAttribute("aria-expanded", "false");
+  await expect.element(trigger).not.toBeExpanded();
   await userEvent.keyboard("{ArrowUp}");
   await expect.element(page.getByRole("menuitem", { name: "Copy" })).toHaveFocus();
   await userEvent.keyboard("{Enter}");
   expect(action).toHaveBeenCalledOnce();
   await expect.element(trigger).toHaveFocus();
-  await expect.element(trigger).toHaveAttribute("aria-expanded", "false");
+  await expect.element(trigger).not.toBeExpanded();
   await userEvent.keyboard(" ");
   await expect.element(page.getByRole("menuitem", { name: "Copy" })).toHaveFocus();
   await userEvent.tab();
   await expect.element(page.getByRole("button", { name: "Next control" })).toHaveFocus();
-  await expect.element(trigger).toHaveAttribute("aria-expanded", "false");
+  await expect.element(trigger).not.toBeExpanded();
   await userEvent.tab({ shift: true });
   await userEvent.keyboard("{ArrowDown}");
   await expect.element(page.getByRole("menuitem", { name: "Copy" })).toHaveFocus();
   await userEvent.tab({ shift: true });
   await expect.element(page.getByRole("button", { name: "Previous control" })).toHaveFocus();
-  await expect.element(trigger).toHaveAttribute("aria-expanded", "false");
+  await expect.element(trigger).not.toBeExpanded();
 });
 
 test("the positioning fallback stays attached to its button while scrolling", async () => {
@@ -235,7 +233,7 @@ test("older-browser invokers and keyboard navigation still open and operate the 
   await expect.element(page.getByRole("menuitem", { name: "Copy" })).toHaveFocus();
   await userEvent.keyboard("{Escape}");
   await expect.element(trigger).toHaveFocus();
-  await expect.element(trigger).toHaveAttribute("aria-expanded", "false");
+  await expect.element(trigger).not.toBeExpanded();
 });
 
 test("pointer opening focuses the first item, even if disabled, and preserves light dismissal", async () => {
@@ -258,21 +256,21 @@ test("pointer opening focuses the first item, even if disabled, and preserves li
   const trigger = page.getByRole("button", { name: "More options" });
   await trigger.click();
   await expect.element(page.getByRole("menuitem", { name: "Delete" })).toHaveFocus();
-  await expect.element(trigger).toHaveAttribute("aria-expanded", "true");
+  await expect.element(trigger).toBeExpanded();
   await page.getByRole("menuitem", { name: "Delete" }).click({ force: true });
   expect(action).not.toHaveBeenCalled();
-  await expect.element(trigger).toHaveAttribute("aria-expanded", "true");
+  await expect.element(trigger).toBeExpanded();
   await trigger.click();
-  await expect.element(trigger).toHaveAttribute("aria-expanded", "false");
+  await expect.element(trigger).not.toBeExpanded();
   await trigger.click();
   await page.getByText("Outside the menu").click();
-  await expect.element(trigger).toHaveAttribute("aria-expanded", "false");
+  await expect.element(trigger).not.toBeExpanded();
   await trigger.click();
   await userEvent.keyboard("{ArrowDown}");
   await expect.element(page.getByRole("menuitem", { name: "Edit" })).toHaveFocus();
   await page.getByRole("menuitem", { name: "Edit" }).click();
   expect(action).toHaveBeenCalledOnce();
-  await expect.element(trigger).toHaveAttribute("aria-expanded", "false");
+  await expect.element(trigger).not.toBeExpanded();
   await expect.element(trigger).toHaveFocus();
 });
 
@@ -291,10 +289,10 @@ test("selection respects prevented closing and an action's destination focus", a
   const trigger = page.getByRole("button", { name: "Actions" });
   await trigger.click();
   await page.getByRole("menuitem", { name: "Keep open" }).click();
-  await expect.element(trigger).toHaveAttribute("aria-expanded", "true");
+  await expect.element(trigger).toBeExpanded();
   await page.getByRole("menuitem", { name: "Continue" }).click();
   await expect.element(page.getByRole("button", { name: "Destination" })).toHaveFocus();
-  await expect.element(trigger).toHaveAttribute("aria-expanded", "false");
+  await expect.element(trigger).not.toBeExpanded();
 });
 
 test("independent menus stay anchored and fit a narrow viewport near its edges", async () => {
@@ -322,8 +320,8 @@ test("independent menus stay anchored and fit a narrow viewport near its edges",
   const second = page.getByRole("button", { name: "Second" });
   await first.click();
   await second.click();
-  await expect.element(first).toHaveAttribute("aria-expanded", "false");
-  await expect.element(second).toHaveAttribute("aria-expanded", "true");
+  await expect.element(first).not.toBeExpanded();
+  await expect.element(second).toBeExpanded();
   const popup = page.getByRole("menu", { name: "Second" }).element().parentElement!;
   const rect = popup.getBoundingClientRect();
   expect(rect.left).toBeGreaterThanOrEqual(0);
@@ -381,10 +379,10 @@ test("external link items preserve anchors, focus disabled items and dismiss on 
   await expect.element(help).toHaveAttribute("rel", "noreferrer");
   await userEvent.keyboard(" ");
   await expect.poll(() => location.hash).toBe("#menu-guide");
-  await expect.element(trigger).toHaveAttribute("aria-expanded", "false");
+  await expect.element(trigger).not.toBeExpanded();
   await trigger.click();
   await help.click();
-  await expect.element(trigger).toHaveAttribute("aria-expanded", "true");
+  await expect.element(trigger).toBeExpanded();
 });
 
 test("internal link items navigate with the real router, preserve refs and respect cancellation", async () => {
@@ -423,10 +421,10 @@ test("internal link items navigate with the real router, preserve refs and respe
   await expect.element(page.getByRole("menuitem", { name: "Cancel navigation" })).toHaveFocus();
   await userEvent.keyboard("{Home}{Enter}");
   await expect.poll(() => router.state.location.hash).toBe("guide");
-  await expect.element(trigger).toHaveAttribute("aria-expanded", "false");
+  await expect.element(trigger).not.toBeExpanded();
   await trigger.click();
   await page.getByRole("menuitem", { name: "Unavailable" }).click({ force: true });
   await page.getByRole("menuitem", { name: "Cancel navigation" }).click();
   expect(router.state.location.hash).toBe("guide");
-  await expect.element(trigger).toHaveAttribute("aria-expanded", "true");
+  await expect.element(trigger).toBeExpanded();
 });

@@ -58,9 +58,9 @@ test("vertical toolbar uses up and down without changing selection", async () =>
   await userEvent.tab();
   await userEvent.keyboard("{ArrowDown}");
   await expect.element(image).toHaveFocus();
-  await expect.element(draw).toHaveAttribute("aria-pressed", "false");
+  await expect.element(draw).not.toBePressed();
   await userEvent.keyboard("{ArrowUp}{Enter}");
-  await expect.element(draw).toHaveAttribute("aria-pressed", "true");
+  await expect.element(draw).toBePressed();
 });
 
 test("the toolbar follows RTL and leaves text editing keys to inputs", async () => {

@@ -94,9 +94,7 @@ test("native forms submit both values, normalise precision changes and restore b
   changed.mockClear();
   precisionChanged.mockClear();
   await page.getByRole("button", { name: "Reset", exact: true }).click();
-  await expect
-    .element(page.getByRole("button", { name: "Day", exact: true }))
-    .toHaveAttribute("aria-pressed", "true");
+  await expect.element(page.getByRole("button", { name: "Day", exact: true })).toBePressed();
   await expect.element(page.getByRole("textbox", { name: "Day" })).toHaveValue("18/03/2026");
   await save.click();
   expect(submitted.mock.lastCall![0]).toEqual(
@@ -132,7 +130,7 @@ test("finer precision preserves the normalised date and reselecting it stays sil
   const month = page.getByRole("button", { name: "Month", exact: true });
   await expect.element(month).toHaveFocus();
   await userEvent.keyboard(" ");
-  await expect.element(month).toHaveAttribute("aria-pressed", "true");
+  await expect.element(month).toBePressed();
   await expect.element(page.getByRole("combobox", { name: "Month" })).toHaveValue("January");
   expect(trigger).toHaveBeenCalledExactlyOnceWith("selection");
   expect(changed).toHaveBeenCalledExactlyOnceWith("2026-01-01");

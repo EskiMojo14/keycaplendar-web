@@ -52,12 +52,12 @@ test("filter selection uses native Enter and Space without duplicate activation"
   const starred = page.getByRole("button", { name: "Starred", exact: true });
   await userEvent.tab();
   await expect.element(unread).toHaveFocus();
-  await expect.element(unread).toHaveAttribute("aria-pressed", "false");
+  await expect.element(unread).not.toBePressed();
   await userEvent.keyboard("{Enter}");
-  await expect.element(unread).toHaveAttribute("aria-pressed", "true");
+  await expect.element(unread).toBePressed();
   await expect.element(unread).toHaveAccessibleName("Unread");
   await userEvent.keyboard(" ");
-  await expect.element(unread).toHaveAttribute("aria-pressed", "false");
+  await expect.element(unread).not.toBePressed();
   await userEvent.keyboard("{ArrowRight}");
   await expect.element(starred).toHaveFocus();
   await userEvent.keyboard("{Home}");

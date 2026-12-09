@@ -1,7 +1,7 @@
 import "#test/common/setup";
 import { radEventListeners } from "rad-event-listeners";
 import { network } from "virtual:msw";
-import { beforeAll, beforeEach, afterAll } from "vite-plus/test";
+import { afterAll, beforeAll, beforeEach, expect } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 
 import { symbolsUrl } from "#/shared/components/symbol";
@@ -12,6 +12,39 @@ import { renderWithProviders } from "./render";
 
 import "#/shared/styles/index.css";
 import "vitest-browser-react";
+
+interface AriaStateMatcherContext {
+  isNot: boolean;
+}
+
+function createAriaStateMatcher(
+  attribute: "aria-pressed" | "aria-expanded",
+  stateName: "pressed" | "expanded",
+) {
+  return function (this: AriaStateMatcherContext, received: HTMLElement | SVGElement) {
+    const actual = received.getAttribute(attribute);
+    const pass = actual === "true";
+    const expected = this.isNot ? "not " : "";
+
+    return {
+      pass,
+      message: () =>
+        `Expected <${received.tagName.toLowerCase()}> ${expected}to be ${stateName}; received ${attribute}=${JSON.stringify(actual)}.`,
+    };
+  };
+}
+
+expect.extend({
+  toBePressed: createAriaStateMatcher("aria-pressed", "pressed"),
+  toBeExpanded: createAriaStateMatcher("aria-expanded", "expanded"),
+});
+
+declare module "vitest" {
+  interface Assertion<R, T> {
+    toBePressed(): R;
+    toBeExpanded(): R;
+  }
+}
 
 await loadBrowserPolyfills();
 

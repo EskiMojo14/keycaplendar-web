@@ -1,8 +1,7 @@
-import { expect, test } from "@playwright/test";
-
 import { code } from "#/utils";
 
 import { ComponentObjectModel, TabObjectModel } from "./base";
+import { expect, test } from "./test";
 
 class Views extends ComponentObjectModel {
   tabs = this.page.getByRole("tablist", { name: "Views" });
@@ -34,4 +33,20 @@ test("tab models select their parent's tab and reveal its named panel", async ({
 
   await details.select();
   await expect(details.tabPanel).toHaveText("Details content");
+});
+
+test("ARIA state matchers assert pressed and expanded states", async ({ page }) => {
+  const fixture = code.html`
+    <button aria-pressed="true">Pressed</button>
+    <button aria-pressed="false">Unpressed</button>
+    <button aria-expanded="true">Expanded</button>
+    <button aria-expanded="false">Collapsed</button>
+  `;
+  await page.setContent(fixture);
+
+  await expect(page.getByRole("button", { name: "Pressed", exact: true })).toBePressed();
+  await expect(page.getByRole("button", { name: "Unpressed", exact: true })).not.toBePressed();
+  await expect(page.getByRole("button", { name: "Unpressed", exact: true })).not.toBePressed();
+  await expect(page.getByRole("button", { name: "Expanded" })).toBeExpanded();
+  await expect(page.getByRole("button", { name: "Collapsed" })).not.toBeExpanded();
 });

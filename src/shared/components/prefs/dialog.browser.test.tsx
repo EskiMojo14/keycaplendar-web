@@ -96,16 +96,16 @@ describe("Preferences dialog", () => {
     await small.click();
     await list.click();
     expect(triggerHaptic).toHaveBeenCalledTimes(4);
-    await expect.element(dark).toHaveAttribute("aria-pressed", "true");
-    await expect.element(high).toHaveAttribute("aria-pressed", "true");
-    await expect.element(small).toHaveAttribute("aria-pressed", "true");
-    await expect.element(list).toHaveAttribute("aria-pressed", "true");
+    await expect.element(dark).toBePressed();
+    await expect.element(high).toBePressed();
+    await expect.element(small).toBePressed();
+    await expect.element(list).toBePressed();
 
     await dialog.getByRole("button", { name: "Done" }).click();
     await expect.element(dialog).not.toBeVisible();
     await expect.element(trigger).toHaveFocus();
     await userEvent.keyboard("{Enter}");
-    await expect.element(dark).toHaveAttribute("aria-pressed", "true");
+    await expect.element(dark).toBePressed();
   });
 
   it("toggles sound with audible confirmation and credits the sounds", async () => {
@@ -224,17 +224,17 @@ describe("Preferences dialog", () => {
     const teal = palette.getByRole("button", { name: "Teal" });
     const reset = palette.getByRole("button", { name: "Use default palette" });
     await expect.element(palette.getByRole("button")).toHaveLength(21);
-    await expect.element(teal).toHaveAttribute("aria-pressed", "false");
+    await expect.element(teal).not.toBePressed();
     await expect.element(reset).toBeDisabled();
 
     await teal.click();
-    await expect.element(teal).toHaveAttribute("aria-pressed", "true");
+    await expect.element(teal).toBePressed();
     await expect.element(reset).toBeEnabled();
     await expect.poll(() => saved.mock.calls).toEqual([["#009688"]]);
 
     await reset.click();
     expect(saved).toHaveBeenLastCalledWith(null);
-    await expect.element(teal).toHaveAttribute("aria-pressed", "false");
+    await expect.element(teal).not.toBePressed();
   });
 
   it("keeps the selected panel usable after rapid keyboard tab changes", async () => {
@@ -267,12 +267,10 @@ describe("Preferences dialog", () => {
     await expect.element(dialog.getByRole("option", { name: "High" })).toBeVisible();
     await userEvent.keyboard("{ArrowDown}{Enter}");
     await expect.element(contrast).toHaveValue("High");
-    await expect.element(contrast).toHaveAttribute("aria-expanded", "false");
+    await expect.element(contrast).not.toBeExpanded();
 
     await page.viewport(1280, 800);
     const contrastGroup = dialog.getByRole("group", { name: "Contrast" });
-    await expect
-      .element(contrastGroup.getByRole("button", { name: "High" }))
-      .toHaveAttribute("aria-pressed", "true");
+    await expect.element(contrastGroup.getByRole("button", { name: "High" })).toBePressed();
   });
 });

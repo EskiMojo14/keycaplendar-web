@@ -110,7 +110,7 @@ test("choosing a preset color keeps the palette open until dismissed", async () 
   const trigger = page.getByRole("button", { name: "Preset colours" });
 
   await userEvent.click(trigger);
-  await expect.element(trigger).toHaveAttribute("aria-expanded", "true");
+  await expect.element(trigger).toBeExpanded();
   const palette = page.getByRole("group", { name: "Preset colours" });
   await expect.element(palette).toBeVisible();
   const paletteRect = palette.element().getBoundingClientRect();
@@ -125,18 +125,18 @@ test("choosing a preset color keeps the palette open until dismissed", async () 
 
   expect(onValueChange).toHaveBeenLastCalledWith("#f44336");
   await expect.element(page.getByRole("textbox", { name: "Hex colour" })).toHaveValue("#F44336");
-  await expect.element(trigger).toHaveAttribute("aria-expanded", "true");
-  await expect.element(redPreset).toHaveAttribute("aria-pressed", "true");
+  await expect.element(trigger).toBeExpanded();
+  await expect.element(redPreset).toBePressed();
   await expect.element(redPreset).toHaveFocus();
 
   await expect.element(page.getByRole("tooltip")).toHaveTextContent("Red");
   await userEvent.keyboard("{Escape}");
   await expect.element(page.getByRole("tooltip")).not.toBeInTheDocument();
-  await expect.element(trigger).toHaveAttribute("aria-expanded", "true");
+  await expect.element(trigger).toBeExpanded();
   await expect.element(redPreset).toHaveFocus();
 
   await userEvent.keyboard("{Escape}");
-  await expect.element(trigger).toHaveAttribute("aria-expanded", "false");
+  await expect.element(trigger).not.toBeExpanded();
   await expect.element(trigger).toHaveFocus();
 });
 
@@ -147,7 +147,7 @@ test("choosing beige emits its seed and selects the swatch", async () => {
   const beige = page.getByRole("button", { name: "Beige" });
   await userEvent.click(beige);
   expect(onValueChange).toHaveBeenLastCalledWith("#d6c3a3");
-  await expect.element(beige).toHaveAttribute("aria-pressed", "true");
+  await expect.element(beige).toBePressed();
   await expect.element(page.getByRole("textbox", { name: "Hex colour" })).toHaveValue("#D6C3A3");
 });
 
@@ -167,7 +167,7 @@ test("small-density swatches keep their expanded targets separate", async () => 
   await redPreset.click({ position: { x: 20, y: 36 }, force: true });
 
   expect(onValueChange).toHaveBeenLastCalledWith("#f44336");
-  await expect.element(redPreset).toHaveAttribute("aria-pressed", "true");
+  await expect.element(redPreset).toBePressed();
 });
 
 test("does not play feedback when activating the selected preset", async () => {
@@ -190,7 +190,7 @@ test("does not play feedback when activating the selected preset", async () => {
   await userEvent.click(redPreset);
   await expect.poll(() => startSound.mock.calls.length).toBe(1);
   expect(triggerHaptic).toHaveBeenCalledExactlyOnceWith("selection");
-  await expect.element(redPreset).toHaveAttribute("aria-pressed", "true");
+  await expect.element(redPreset).toBePressed();
 
   triggerHaptic.mockClear();
   startSound.mockClear();
@@ -231,7 +231,7 @@ test("the reset action is inside the palette and does not dismiss it", async () 
   await userEvent.keyboard("{Enter}");
 
   expect(reset).toHaveBeenCalledOnce();
-  await expect.element(trigger).toHaveAttribute("aria-expanded", "true");
+  await expect.element(trigger).toBeExpanded();
 });
 
 test("sliders change the color from the keyboard", async () => {

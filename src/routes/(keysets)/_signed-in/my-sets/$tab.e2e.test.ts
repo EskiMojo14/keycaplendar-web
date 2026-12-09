@@ -320,10 +320,10 @@ authenticatedTest(
     await expect(cards.nth(0)).toHaveAccessibleName(`${profile} Beta`);
     await page.getByRole("link", { name: `${profile} Beta` }).click();
     const hidden = page.getByRole("button", { name: "Hidden", exact: true });
-    await expect(hidden).toHaveAttribute("aria-pressed", "true");
+    await expect(hidden).toBePressed();
     await hidden.click();
     await expect(hidden).toHaveAttribute("aria-disabled", "false");
-    await expect(hidden).toHaveAttribute("aria-pressed", "false");
+    await expect(hidden).not.toBePressed();
     await page.goBack();
     await expect(page.getByRole("heading", { name: "No hidden sets yet" })).toBeVisible();
     await mySetsPage.tabs.getByRole("link", { name: "Favourites" }).click();
@@ -331,10 +331,10 @@ authenticatedTest(
     await page.getByRole("link", { name: "Search", exact: true }).click();
     await page.getByRole("searchbox", { name: "Search keysets" }).fill(`${profile} Beta`);
     const favourite = page.getByRole("button", { name: `Favourite ${profile} Beta` });
-    await expect(favourite).toHaveAttribute("aria-pressed", "true");
+    await expect(favourite).toBePressed();
     await favourite.click();
     await expect(favourite).toHaveAttribute("aria-disabled", "false");
-    await expect(favourite).toHaveAttribute("aria-pressed", "false");
+    await expect(favourite).not.toBePressed();
     await page.goBack();
     await expect(cards).toHaveCount(1);
     await expect(cards.nth(0)).toHaveAccessibleName(`${profile} Alpha`);
@@ -534,15 +534,12 @@ for (const view of ["card", "list"] as const) {
         await expect(page.getByRole("link", { name: "KAT Lich", exact: true })).toHaveCount(0);
         await mySetsPage.tabs.getByRole("link", { name: "Bought" }).click();
         const favourite = page.getByRole("button", { name: "Favourite KAT Lich" });
-        await expect(favourite).toHaveAttribute("aria-pressed", "false");
+        await expect(favourite).not.toBePressed();
         await favourite.click();
-        await expect(favourite).toHaveAttribute("aria-pressed", "true");
+        await expect(favourite).toBePressed();
         await expect(favourite).toHaveAttribute("aria-disabled", "false");
         await page.reload();
-        await expect(page.getByRole("button", { name: "Favourite KAT Lich" })).toHaveAttribute(
-          "aria-pressed",
-          "true",
-        );
+        await expect(page.getByRole("button", { name: "Favourite KAT Lich" })).toBePressed();
       }
     },
   );

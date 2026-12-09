@@ -68,7 +68,7 @@ test("the editable field retains its label while open and submits the chosen opt
   await page.getByRole("option", { name: "Café" }).click();
   await expect.element(input).toHaveValue("Café");
   await expect.element(input).toHaveFocus();
-  await expect.element(input).toHaveAttribute("aria-expanded", "false");
+  await expect.element(input).not.toBeExpanded();
   expect(changed).toHaveBeenCalledExactlyOnceWith("cafe");
   await page.getByRole("button", { name: "Save" }).click();
   expect(submitted.mock.calls[0]?.[0].get("profile")).toBe("cafe");
@@ -132,7 +132,7 @@ test("arrows skip disabled options without selecting, composing Enter is ignored
   input.element().dispatchEvent(composingEnter);
   input.element().dispatchEvent(composingEscape);
   expect(changed).not.toHaveBeenCalled();
-  await expect.element(input).toHaveAttribute("aria-expanded", "true");
+  await expect.element(input).toBeExpanded();
   await userEvent.keyboard("{Enter}");
   expect(changed).toHaveBeenCalledExactlyOnceWith("cafe");
   await input.click();
@@ -144,7 +144,7 @@ test("arrows skip disabled options without selecting, composing Enter is ignored
   await userEvent.keyboard("{ArrowDown}");
   await userEvent.tab();
   await expect.element(page.getByRole("button", { name: "Next" })).toHaveFocus();
-  await expect.element(input).toHaveAttribute("aria-expanded", "false");
+  await expect.element(input).not.toBeExpanded();
 });
 
 test("opening starts on the first enabled option", async () => {
@@ -194,12 +194,12 @@ test("multiple selection shows comma-separated labels, toggles in place, and sub
   await page.getByRole("option", { name: "Cherry" }).click();
   await expect.element(input).toHaveValue("GMK, Cherry");
   await expect.element(input).toHaveFocus();
-  await expect.element(input).toHaveAttribute("aria-expanded", "true");
+  await expect.element(input).toBeExpanded();
   await expect
     .element(page.getByRole("option", { name: "GMK" }))
     .toHaveAttribute("aria-selected", "true");
   await page.getByRole("option", { name: "Cherry" }).click();
-  await expect.element(input).toHaveAttribute("aria-expanded", "true");
+  await expect.element(input).toBeExpanded();
   await expect
     .element(page.getByRole("option", { name: "Cherry" }))
     .toHaveAttribute("aria-selected", "false");
@@ -267,7 +267,7 @@ test("a custom selection summary preserves searching, selection, and form values
   await userEvent.keyboard("caf");
   await page.getByRole("option", { name: "Café" }).click();
   await expect.element(input).toHaveValue("3 profiles selected");
-  await expect.element(input).toHaveAttribute("aria-expanded", "true");
+  await expect.element(input).toBeExpanded();
   expect(changed).toHaveBeenLastCalledWith(["cherry", "gmk", "cafe"]);
   await page.getByRole("option", { name: "GMK" }).click();
   await page.getByRole("option", { name: "Café" }).click();
@@ -493,10 +493,10 @@ test("disabling an open picker closes it and disabled fields are omitted from fo
   const { rerender } = await page.render(renderForm(false));
   const input = page.getByRole("combobox", { name: "Profile" });
   await input.click();
-  await expect.element(input).toHaveAttribute("aria-expanded", "true");
+  await expect.element(input).toBeExpanded();
   await rerender(renderForm(true));
   await expect.element(input).toBeDisabled();
-  await expect.element(input).toHaveAttribute("aria-expanded", "false");
+  await expect.element(input).not.toBeExpanded();
   await expect.element(page.getByRole("combobox", { name: "Other" })).toBeDisabled();
   await page.getByRole("button", { name: "Save" }).click();
   expect(submitted.mock.calls[0]?.[0].has("profile")).toBe(false);
@@ -560,7 +560,7 @@ test("typing filters labels by case-insensitive and accent-insensitive substring
   await userEvent.keyboard("{ArrowDown}{Enter}");
   expect(changed).toHaveBeenCalledExactlyOnceWith("cafe");
   await expect.element(input).toHaveValue("Café");
-  await expect.element(input).toHaveAttribute("aria-expanded", "false");
+  await expect.element(input).not.toBeExpanded();
 });
 
 test("text editing keys preserve the field while arrows open an empty menu", async () => {
@@ -568,17 +568,17 @@ test("text editing keys preserve the field while arrows open an empty menu", asy
   const input = page.getByRole("combobox", { name: "Profile" });
   await userEvent.tab();
   await userEvent.keyboard("{Home}{End}");
-  await expect.element(input).toHaveAttribute("aria-expanded", "false");
+  await expect.element(input).not.toBeExpanded();
   await userEvent.keyboard("{ArrowDown}");
-  await expect.element(input).toHaveAttribute("aria-expanded", "true");
+  await expect.element(input).toBeExpanded();
   await expect.element(input).not.toHaveAttribute("aria-activedescendant");
   await expect.element(page.getByRole("listbox", { name: "Profile" })).toBeVisible();
   await expect.element(page.getByRole("status")).toHaveTextContent("No matching options.");
   await userEvent.keyboard("{Escape}{ArrowUp}");
-  await expect.element(input).toHaveAttribute("aria-expanded", "true");
+  await expect.element(input).toBeExpanded();
   await expect.element(page.getByRole("listbox", { name: "Profile" })).toBeVisible();
   await userEvent.keyboard("{Escape}");
-  await expect.element(input).toHaveAttribute("aria-expanded", "false");
+  await expect.element(input).not.toBeExpanded();
   await expect.element(input).toHaveFocus();
 });
 
@@ -611,7 +611,7 @@ test("blur commits an exact enabled label once and submits its option value, not
   expect(changed).toHaveBeenCalledExactlyOnceWith("cafe");
   expect(submitted.mock.calls[0]?.[0].get("profile")).toBe("cafe");
   await expect.element(input).toHaveValue("Café");
-  await expect.element(input).toHaveAttribute("aria-expanded", "false");
+  await expect.element(input).not.toBeExpanded();
 });
 
 test("blur discards partial, unknown, disabled and ambiguous labels without changing selection", async () => {
@@ -672,7 +672,7 @@ test("multiple filtering adds exact matches on blur and clears the query after a
   await userEvent.keyboard("{ArrowDown}{Enter}");
   expect(changed).toHaveBeenLastCalledWith(["cherry", "gmk", "cafe"]);
   await expect.element(input).toHaveValue("Cherry, GMK, Café");
-  await expect.element(input).toHaveAttribute("aria-expanded", "true");
+  await expect.element(input).toBeExpanded();
   await userEvent.keyboard("gmk");
   await expect.element(input).toHaveValue("gmk");
   await expect.element(page.getByRole("option", { name: "Café" })).not.toBeInTheDocument();

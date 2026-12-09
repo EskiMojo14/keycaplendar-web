@@ -162,7 +162,7 @@ test("expanded controls keep focus when admin access changes", async () => {
   const editorToggle = page.getByRole("button", { name: "Editor access for Alex Morgan" });
   await expect.element(editorToggle).toBeVisible();
   await expect.element(editorToggle).toBeDisabled();
-  await expect.element(editorToggle).toHaveAttribute("aria-pressed", "false");
+  await expect.element(editorToggle).not.toBePressed();
   await page.getByText("Alex Morgan", { exact: true }).click();
   const designer = page.getByRole("combobox", { name: "Designer record" });
   await designer.click();

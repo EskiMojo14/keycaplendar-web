@@ -53,7 +53,7 @@ test("navigation reuses preferences and a save refreshes the cache", async ({
   await page.waitForLoadState("networkidle");
   expect(reads).toBe(readsAfterSave);
   await preferences.open();
-  await expect(preferences.option("Theme", "Dark")).toHaveAttribute("aria-pressed", "true");
+  await expect(preferences.option("Theme", "Dark")).toBePressed();
 });
 
 signedInTest(
@@ -78,7 +78,7 @@ signedInTest(
 
     await page.goto("/");
     await preferences.open();
-    await expect(preferences.option("Theme", "Dark")).toHaveAttribute("aria-pressed", "true");
+    await expect(preferences.option("Theme", "Dark")).toBePressed();
     await preferences.done.click();
     const otherPage = await context.newPage();
     await otherPage.goto("/");
@@ -86,7 +86,7 @@ signedInTest(
     await signInWithLocalOAuth(page, email);
     const otherPreferences = new PreferencesDialog(otherPage);
     await otherPreferences.open();
-    await expect(otherPreferences.option("Theme", "Light")).toHaveAttribute("aria-pressed", "true");
+    await expect(otherPreferences.option("Theme", "Light")).toBePressed();
     await otherPage.close();
   },
 );
@@ -104,7 +104,7 @@ signedInTest(
     await context.addCookies([{ name: "keycaplendar-theme", value: "light", url: baseURL }]);
     await page.goto("/");
     await preferences.open();
-    await expect(preferences.option("Theme", "Dark")).toHaveAttribute("aria-pressed", "true");
+    await expect(preferences.option("Theme", "Dark")).toBePressed();
     await preferences.done.click();
 
     const otherPage = await context.newPage();
@@ -114,7 +114,7 @@ signedInTest(
     await appBar.signOut.click();
     const otherPreferences = new PreferencesDialog(otherPage);
     await otherPreferences.open();
-    await expect(otherPreferences.option("Theme", "Light")).toHaveAttribute("aria-pressed", "true");
+    await expect(otherPreferences.option("Theme", "Light")).toBePressed();
     await otherPage.close();
   },
 );
@@ -136,7 +136,7 @@ test("a failed preference save restores the selection and shows an error", async
   await page.goto("/");
   await preferences.open();
   await preferences.option("Theme", "Dark").click();
-  await expect(preferences.option("Theme", "System")).toHaveAttribute("aria-pressed", "true");
+  await expect(preferences.option("Theme", "System")).toBePressed();
   await preferences.done.click();
   await expect(snackbar.getMessage("Couldn't save theme preference.")).toBeVisible();
   expect(savedValues).toEqual(["dark"]);
@@ -150,7 +150,7 @@ test("guests retain their preferences and discard invalid cookies", async ({
 }) => {
   await page.goto("/");
   await preferences.open();
-  await expect(preferences.option("Theme", "System")).toHaveAttribute("aria-pressed", "true");
+  await expect(preferences.option("Theme", "System")).toBePressed();
   await expect(preferences.haptics).toBeChecked();
   await preferences.option("Theme", "Dark").click();
   await expect(context).toHaveCookie("keycaplendar-theme", "dark");
@@ -165,9 +165,9 @@ test("guests retain their preferences and discard invalid cookies", async ({
   await expect(context).toHaveCookie("keycaplendar-seed_color", "%23cc8844");
   await page.reload();
   await preferences.open();
-  await expect(preferences.option("Theme", "Dark")).toHaveAttribute("aria-pressed", "true");
-  await expect(preferences.option("Contrast", "High")).toHaveAttribute("aria-pressed", "true");
-  await expect(preferences.option("Density", "Small")).toHaveAttribute("aria-pressed", "true");
+  await expect(preferences.option("Theme", "Dark")).toBePressed();
+  await expect(preferences.option("Contrast", "High")).toBePressed();
+  await expect(preferences.option("Density", "Small")).toBePressed();
   await expect(preferences.haptics).not.toBeChecked();
   await preferences.seedTab.click();
   await expect(preferences.hexColour).toHaveValue("#CC8844");
@@ -181,7 +181,7 @@ test("guests retain their preferences and discard invalid cookies", async ({
   ]);
   await page.reload();
   await preferences.open();
-  await expect(preferences.option("Theme", "System")).toHaveAttribute("aria-pressed", "true");
+  await expect(preferences.option("Theme", "System")).toBePressed();
   await expect(preferences.haptics).toBeChecked();
   await expect(context).not.toHaveCookie("keycaplendar-theme");
   await expect(context).not.toHaveCookie("keycaplendar-haptics");
@@ -211,7 +211,7 @@ signedInTest(
     ]);
     await page.goto("/");
     await preferences.open();
-    await expect(preferences.option("Theme", "Light")).toHaveAttribute("aria-pressed", "true");
+    await expect(preferences.option("Theme", "Light")).toBePressed();
     await preferences.option("Theme", "Dark").click();
     await expect(context).toHaveCookie("keycaplendar-theme", "dark");
     await preferences.option("Contrast", "Standard").click();
@@ -247,12 +247,9 @@ signedInTest(
     ]);
     await page.reload();
     await preferences.open();
-    await expect(preferences.option("Theme", "Dark")).toHaveAttribute("aria-pressed", "true");
-    await expect(preferences.option("Contrast", "Standard")).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    await expect(preferences.option("Density", "Large")).toHaveAttribute("aria-pressed", "true");
+    await expect(preferences.option("Theme", "Dark")).toBePressed();
+    await expect(preferences.option("Contrast", "Standard")).toBePressed();
+    await expect(preferences.option("Density", "Large")).toBePressed();
     await expect(preferences.haptics).not.toBeChecked();
     const { error: clearError } = await client
       .from("user_settings")
@@ -261,6 +258,6 @@ signedInTest(
     if (clearError) throw clearError;
     await page.reload();
     await preferences.open();
-    await expect(preferences.option("Theme", "Light")).toHaveAttribute("aria-pressed", "true");
+    await expect(preferences.option("Theme", "Light")).toBePressed();
   },
 );
