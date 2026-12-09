@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="100%" height="100%" fill="currentColor">
+  <style>
+    .local-shipping-off-fill {
+      clip-path: inset(calc((1 - clamp(0, var(--icon-fill, 0), 1)) * 50%)) fill-box;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .local-shipping-off-fill {
+        transition: clip-path var(--md-sys-motion-spring-fast-effects-duration, 150ms) var(--md-sys-motion-spring-fast-effects, ease);
+      }
+    }
+  </style>
+  <defs>
+    <clipPath id="local-shipping-off-upper-right">
+      <path d="M0 0H24V24Z"/>
+    </clipPath>
+    <mask id="local-shipping-off-cutout" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+      <rect width="24" height="24" fill="white"/>
+      <path d="M2.8 2.8L21.2 21.2" fill="none" stroke="black" stroke-width="4" stroke-linecap="round" clip-path="url(#local-shipping-off-upper-right)"/>
+    </mask>
+  </defs>
+  <g mask="url(#local-shipping-off-cutout)">
+    <path d="M3.88,19.13Q3,18.25 3,17H2q-0.42,0-0.71-0.29Q1,16.43 1,16V6Q1,5.18 1.59,4.59T3,4H15q0.83,0 1.41,0.59Q17,5.18 17,6V8h2q0.48,0 0.9,0.21T20.6,8.8l2.2,2.93q0.1,0.13 0.15,0.28T23,12.33V16q0,0.43-0.29,0.71T22,17H21q0,1.25-0.88,2.13T18,20t-2.13-0.88T15,17H9q0,1.25-0.88,2.13T6,20T3.88,19.13Zm2.84-1.41Q7,17.43 7,17T6.71,16.29T6,16q-0.42,0-0.71,0.29T5,17t0.29,0.71T6,18t0.71-0.29ZM3,15H3.8q0.43-0.45 0.98-0.73T6,14t1.23,0.27T8.2,15H15V6H3v9Zm15.71,2.71Q19,17.43 19,17t-0.29-0.71T18,16t-0.71,0.29T17,17t0.29,0.71T18,18t0.71-0.29ZM17,13h4.25L19,10H17v3Z"/>
+    <g class="local-shipping-off-fill">
+      <path d="M3,6H15V15.2H3Z"/>
+    </g>
+  </g>
+  <path d="M2.8 2.8L21.2 21.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+</svg>
