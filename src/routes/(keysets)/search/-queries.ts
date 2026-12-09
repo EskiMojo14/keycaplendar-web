@@ -21,8 +21,9 @@ export function favouriteKeysetsOptions(
   accountId: string,
   keysetIds: Array<string>,
 ) {
+  const sortedKeysetIds = keysetIds.toSorted();
   return queryOptions({
-    queryKey: [...favouriteKeysetsAccountOptions(accountId).queryKey, keysetIds],
+    queryKey: [...favouriteKeysetsAccountOptions(accountId).queryKey, sortedKeysetIds],
     retry: 1,
     queryFn: async ({ signal }) => {
       const { data, error } = await supabase
@@ -30,7 +31,7 @@ export function favouriteKeysetsOptions(
         .select("keyset_id")
         .eq("user_id", accountId)
         .eq("category", "favorites")
-        .in("keyset_id", keysetIds)
+        .in("keyset_id", sortedKeysetIds)
         .abortSignal(signal);
       if (error) {
         if (!signal.aborted) console.error("Could not load favourites.", error);

@@ -5,6 +5,7 @@ import type { KeysetCardData } from "#/routes/(keysets)/-components/keyset-card"
 import * as cardCopy from "#/routes/(keysets)/-components/keyset-card/copy";
 import { formatKeysetSupportingDate } from "#/routes/(keysets)/-components/keyset-card/period";
 import { formatKeysetDesigners } from "#/routes/(keysets)/-keyset-designers";
+import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
 import { ExternalLinkIconButton, IconButton } from "#/shared/components/buttons/icon-button";
 import { InternalLinkListItemAction, ListItem } from "#/shared/components/list";
 import { MdSymbol } from "#/shared/components/symbol";
@@ -22,6 +23,11 @@ export interface KeysetListItemProps {
   };
   actions?: ReactNode;
   suspendPalette?: boolean;
+  transitionEnabled?: boolean;
+  transitionOccurrence?: string;
+  resultTransitionEnabled?: boolean;
+  columnStart?: boolean;
+  columnEnd?: boolean;
 }
 
 export function KeysetListItem({
@@ -29,12 +35,19 @@ export function KeysetListItem({
   favourite,
   actions,
   suspendPalette = true,
+  transitionEnabled = true,
+  transitionOccurrence,
+  resultTransitionEnabled = true,
+  columnStart,
+  columnEnd,
 }: KeysetListItemProps) {
   const [failedThumbnail, setFailedThumbnail] = useState<string | null>(null);
   const name = `${keyset.profile} ${keyset.colorway}`;
   const palette = keyset.seed_color?.slice(1);
   const imageUnavailable = !keyset.thumbnail || failedThumbnail === keyset.thumbnail;
   const designers = formatKeysetDesigners(keyset.designers);
+  const transitionName = keysetTransitionName(keyset.id);
+  const mediaTransition = transitionEnabled ? `${transitionName}-media` : "none";
   const period = formatKeysetSupportingDate({
     icDate: keyset.ic_date,
     start: keyset.gb_launch,
@@ -46,6 +59,10 @@ export function KeysetListItem({
     <ListItem
       {...bem()}
       data-palette={palette}
+      data-keyset=""
+      data-column-start={columnStart ? "" : undefined}
+      data-column-end={columnEnd ? "" : undefined}
+      style={{ "--keyset-transition-name": resultTransitionEnabled ? transitionName : "none" }}
       threeLine
       leading={
         <>
@@ -57,12 +74,16 @@ export function KeysetListItem({
             />
           )}
           {imageUnavailable ? (
-            <span {...bem("image-placeholder")}>
+            <span
+              {...bem("image-placeholder")}
+              style={{ "--keyset-detail-transition": mediaTransition }}
+            >
               <MdSymbol aria-label={cardCopy.unavailableThumbnail(name)}>broken_image</MdSymbol>
             </span>
           ) : (
             <img
               {...bem("thumbnail")}
+              style={{ "--keyset-detail-transition": mediaTransition }}
               src={keyset.thumbnail}
               alt={cardCopy.thumbnailAlt(name)}
               loading="lazy"
@@ -77,8 +98,32 @@ export function KeysetListItem({
           )}
         </>
       }
-      overline={designers}
-      supporting={period}
+      overline={
+        designers && (
+          <span
+            {...bem("designer")}
+            style={{
+              "--keyset-detail-transition": transitionEnabled
+                ? `${transitionName}-designer`
+                : "none",
+            }}
+          >
+            {designers}
+          </span>
+        )
+      }
+      supporting={
+        period && (
+          <span
+            {...bem("period")}
+            style={{
+              "--keyset-detail-transition": transitionEnabled ? `${transitionName}-period` : "none",
+            }}
+          >
+            {period}
+          </span>
+        )
+      }
       trailing={
         <>
           <ExternalLinkIconButton
@@ -107,8 +152,22 @@ export function KeysetListItem({
       <InternalLinkListItemAction
         to="/keysets/$id/{-$displayName}"
         params={{ id: keyset.id, displayName: name }}
+        state={
+          transitionOccurrence
+            ? ({ __TSR_key: locationKey }) => ({
+                keysetDetailOrigin: { occurrence: transitionOccurrence, locationKey },
+              })
+            : undefined
+        }
       >
-        {name}
+        <span
+          {...bem("name")}
+          style={{
+            "--keyset-detail-transition": transitionEnabled ? `${transitionName}-name` : "none",
+          }}
+        >
+          {name}
+        </span>
       </InternalLinkListItemAction>
     </ListItem>
   );

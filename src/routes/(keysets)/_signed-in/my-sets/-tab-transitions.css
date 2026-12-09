@@ -1,8 +1,8 @@
 .my-sets-panels {
-  &:active-view-transition-type(tabs-navigation) .search-results__grid {
+  &:active-view-transition-type(tabs-navigation) :is(.search-results__grid, .search-results__list) {
     view-transition-scope: none;
 
-    > li[data-keyset] {
+    li[data-keyset] {
       view-transition-name: var(--keyset-transition-name);
       view-transition-class: my-sets-card;
     }

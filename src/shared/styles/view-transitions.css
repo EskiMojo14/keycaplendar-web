@@ -24,7 +24,9 @@
 
 :root:active-view-transition {
   & .tabs__panels:has(.search-results__grid),
-  & .search-results__grid {
+  & .tabs__panels:has(.search-results__list),
+  & .search-results__grid,
+  & .search-results__list {
     view-transition-scope: none;
   }
 
@@ -32,6 +34,9 @@
   & .keyset-card__designer,
   & .keyset-card__period,
   & .keyset-card__details,
+  & .keyset-list-item__name,
+  & .keyset-list-item__designer,
+  & .keyset-list-item__period,
   & .keyset-detail__name,
   & .keyset-detail__designer,
   & .keyset-detail__period,
@@ -42,6 +47,8 @@
 
   & .keyset-card__thumbnail,
   & .keyset-card__image-placeholder,
+  & .keyset-list-item__thumbnail,
+  & .keyset-list-item__image-placeholder,
   & .keyset-detail__media {
     view-transition-name: var(--keyset-detail-transition);
     view-transition-class: keyset-detail-media;
