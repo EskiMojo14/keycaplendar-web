@@ -34,16 +34,16 @@ export function useKeysetGridTransition<ElementType extends HTMLElement = HTMLOL
     transitionRef.current = null;
     if (displayed.entries === entries && displayed.groupBy === groupBy) return;
 
-    const sameOrder =
+    const unchangedPrefix =
       displayed.groupBy === groupBy &&
-      displayed.entries.length === entries.length &&
+      displayed.entries.length <= entries.length &&
       displayed.entries.every(
         ({ keyset, group }, index) =>
           keyset.id === entries[index]?.keyset.id && group === entries[index]?.group,
       );
     const grid = gridRef.current;
     if (
-      sameOrder ||
+      unchangedPrefix ||
       !grid?.startViewTransition ||
       matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
