@@ -3,7 +3,7 @@ import BEMHelper from "react-bem-helper";
 
 import { formatKeysetDesigners } from "#/routes/(keysets)/-keyset-designers";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
-import { ExternalLinkButton } from "#/shared/components/buttons/button";
+import { ExternalLinkIconButton } from "#/shared/components/buttons/icon-button";
 import {
   Card,
   CardPrimary,
@@ -152,18 +152,18 @@ export function KeysetCard({
       >
         <CardPrimary>{content}</CardPrimary>
         <footer>
-          <ExternalLinkButton
+          <ExternalLinkIconButton
             {...bem("details")}
             style={{ "--keyset-detail-transition": detailsTransition }}
-            color="outlined"
+            color="standard"
             href={keyset.details}
             target="_blank"
             rel="noopener noreferrer"
+            tooltip={copy.openPage}
+            tooltipAsLabel
             icon={<MdSymbol>open_in_new</MdSymbol>}
-          >
-            {copy.openPage}
-          </ExternalLinkButton>
-          {actions && <div {...bem("actions")}>{actions}</div>}
+          />
+          {actions}
         </footer>
       </Card>
     </>
