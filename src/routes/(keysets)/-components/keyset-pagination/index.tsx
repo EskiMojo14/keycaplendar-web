@@ -53,7 +53,12 @@ export function KeysetPagination({
   if (!hasNextPage) return null;
   return (
     <div className="search-results__more" ref={sentinel}>
-      <Button color="outlined" loading={isFetchingNextPage} onClick={() => void fetchNextPage()}>
+      <Button
+        color="outlined"
+        disabled={isFetching}
+        loading={isFetchingNextPage}
+        onClick={() => void fetchNextPage()}
+      >
         {isFetchNextPageError ? copy.retry : copy.loadMore}
       </Button>
     </div>
