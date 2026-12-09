@@ -76,7 +76,16 @@ transitions between surface at the top of the scroll region and
 surface-container once the region scrolls, using the fast effects spring.
 It listens to the nearest scrolling ancestor so the transition also runs when
 scrolling jumps directly to a new position.
-Long titles and controls wrap rather than being clipped. Sticky positioning
+Long titles and controls wrap rather than being clipped. Branded bars using
+`Wordmark` instead keep one row: when the logo, wordmark and controls do not fit,
+only the wordmark text is hidden. The logo and every control remain visible.
+`Wordmark` measures the actual available space and the logo and text widths,
+including font changes, rather than relying on a viewport breakpoint. Hidden
+text remains measurable so it reappears when space becomes available. The logo
+always supplies the accessible brand name; the visual text is hidden from
+assistive technology to avoid repetition.
+Server-rendered branding starts logo-only until the client measures the available space.
+Sticky positioning
 uses the nearest scrolling ancestor and remains bounded by the containing
 block; place the bar inside the region that scrolls and ensure its parent spans
 the content. Set the scrolling container's `scroll-padding-block-start` to at

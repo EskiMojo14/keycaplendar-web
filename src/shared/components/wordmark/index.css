@@ -2,9 +2,15 @@
   display: inline-flex;
   align-items: center;
   gap: 16px;
+  inline-size: 100%;
   max-inline-size: 100%;
+  overflow: clip;
   vertical-align: middle;
   font-family: var(--md-sys-typescale-family-logo, "Courgette", cursive);
+
+  &[data-compact] &__text {
+    visibility: hidden;
+  }
 
   &__logo {
     flex: none;
@@ -13,10 +19,23 @@
   }
 
   &__text {
+    flex: none;
     min-inline-size: 0;
+    white-space: nowrap;
   }
 }
 
-.top-app-bar__headline:has(.wordmark) {
-  flex-basis: max-content;
+.top-app-bar__row:has(> .top-app-bar__headline .wordmark) {
+  flex-wrap: nowrap;
+
+  > .top-app-bar__headline {
+    flex-basis: 0;
+    min-inline-size: 40px;
+  }
+
+  > .top-app-bar__navigation,
+  > .top-app-bar__actions {
+    flex: none;
+    flex-wrap: nowrap;
+  }
 }
