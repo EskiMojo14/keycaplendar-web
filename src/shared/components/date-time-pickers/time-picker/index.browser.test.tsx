@@ -138,9 +138,7 @@ test("the dial ignores secondary and non-primary pointer presses", async () => {
     );
   }
 
-  await expect
-    .element(page.getByRole("button", { name: "Select hour 14" }))
-    .toHaveAttribute("aria-pressed", "true");
+  await expect.element(page.getByRole("button", { name: "Select hour 14" })).toBePressed();
   await userEvent.click(page.getByRole("button", { name: "OK" }));
   expect(onValueChange).toHaveBeenLastCalledWith("14:30");
 });
@@ -168,9 +166,7 @@ test("cancelling a dial press keeps the current hour and does not advance to min
   label.dispatchEvent(cancelEvent);
   await userEvent.pointer({ target: dial.element(), keys: "[/MouseLeft]" });
 
-  await expect
-    .element(dial.getByRole("button", { name: "Select hour 14" }))
-    .toHaveAttribute("aria-pressed", "true");
+  await expect.element(dial.getByRole("button", { name: "Select hour 14" })).toBePressed();
   await userEvent.click(hour);
   await expect.element(dial.getByRole("button", { name: "Select minute 30" })).toHaveFocus();
 });
@@ -234,7 +230,7 @@ test("12-hour keyboard stepping retains focus when crossing noon", async () => {
 
   const noon = page.getByRole("button", { name: "Select hour 12" });
   await expect.element(noon).toHaveFocus();
-  await expect.element(noon).toHaveAttribute("aria-pressed", "true");
+  await expect.element(noon).toBePressed();
 });
 
 test("time input accepts 24-hour values", async () => {

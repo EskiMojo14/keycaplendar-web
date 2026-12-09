@@ -568,10 +568,7 @@ authenticatedTest(
     await expect(page.getByRole("toolbar", { name: "Keyset actions" })).toHaveCount(0);
     response.resolve();
     await expect(page.getByRole("toolbar", { name: "Keyset actions" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Bought" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    await expect(page.getByRole("button", { name: "Bought" })).toBePressed();
     await expect(page.getByRole("button", { name: "Favourite" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Hidden" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Seed colour" })).toBeVisible();
@@ -627,40 +624,40 @@ authenticatedTest(
     }
     await page.goto("/search?query=Mizu");
     const searchFavourite = page.getByRole("button", { name: "Favourite WS Mizu" });
-    await expect(searchFavourite).toHaveAttribute("aria-pressed", "false");
+    await expect(searchFavourite).not.toBePressed();
     await page.getByRole("link", { name: "WS Mizu" }).click();
     const favourite = page.getByRole("button", { name: "Favourite", exact: true });
     const bought = page.getByRole("button", { name: "Bought", exact: true });
     const hidden = page.getByRole("button", { name: "Hidden", exact: true });
-    await expect(favourite).toHaveAttribute("aria-pressed", "false");
+    await expect(favourite).not.toBePressed();
     await favourite.focus();
     await page.keyboard.press("Space");
     await expect(favourite).toHaveAttribute("aria-disabled", "false");
-    await expect(favourite).toHaveAttribute("aria-pressed", "true");
+    await expect(favourite).toBePressed();
     await bought.click();
     await expect(bought).toHaveAttribute("aria-disabled", "false");
-    await expect(bought).toHaveAttribute("aria-pressed", "true");
-    await expect(hidden).toHaveAttribute("aria-pressed", "false");
+    await expect(bought).toBePressed();
+    await expect(hidden).not.toBePressed();
     await expect.poll(savedCategories).toEqual(["bought", "favorites"]);
     await page.reload();
-    await expect(favourite).toHaveAttribute("aria-pressed", "true");
-    await expect(bought).toHaveAttribute("aria-pressed", "true");
-    await expect(hidden).toHaveAttribute("aria-pressed", "false");
+    await expect(favourite).toBePressed();
+    await expect(bought).toBePressed();
+    await expect(hidden).not.toBePressed();
     await page.goBack();
-    await expect(searchFavourite).toHaveAttribute("aria-pressed", "true");
+    await expect(searchFavourite).toBePressed();
     await searchFavourite.click();
     await expect(searchFavourite).toHaveAttribute("aria-disabled", "false");
-    await expect(searchFavourite).toHaveAttribute("aria-pressed", "false");
+    await expect(searchFavourite).not.toBePressed();
     await page.getByRole("link", { name: "WS Mizu" }).click();
-    await expect(favourite).toHaveAttribute("aria-pressed", "false");
-    await expect(bought).toHaveAttribute("aria-pressed", "true");
+    await expect(favourite).not.toBePressed();
+    await expect(bought).toBePressed();
     await favourite.click();
     await expect(favourite).toHaveAttribute("aria-disabled", "false");
     await expect.poll(savedCategories).toEqual(["bought", "favorites"]);
     await page.reload();
-    await expect(favourite).toHaveAttribute("aria-pressed", "true");
-    await expect(bought).toHaveAttribute("aria-pressed", "true");
-    await expect(hidden).toHaveAttribute("aria-pressed", "false");
+    await expect(favourite).toBePressed();
+    await expect(bought).toBePressed();
+    await expect(hidden).not.toBePressed();
   },
 );
 
@@ -681,7 +678,7 @@ authenticatedTest(
     await page.getByRole("link", { name: "WS Mizu" }).click();
     const hidden = page.getByRole("button", { name: "Hidden", exact: true });
     await hidden.click();
-    await expect(hidden).toHaveAttribute("aria-pressed", "true");
+    await expect(hidden).toBePressed();
     await expect(hidden).toHaveAttribute("aria-disabled", "false");
     await expect.poll(isHidden).toBe(true);
 
@@ -693,7 +690,7 @@ authenticatedTest(
     await page.getByRole("link", { name: "Hidden", exact: true }).click();
     await page.getByRole("link", { name: "WS Mizu" }).click();
     await hidden.click();
-    await expect(hidden).toHaveAttribute("aria-pressed", "false");
+    await expect(hidden).not.toBePressed();
     await expect(hidden).toHaveAttribute("aria-disabled", "false");
     await expect.poll(isHidden).toBe(false);
     await page.goBack();
@@ -785,12 +782,12 @@ authenticatedTest(
     );
     await page.goto(`/keysets/${wsMizu.id}`);
     const hidden = page.getByRole("button", { name: "Hidden", exact: true });
-    await expect(hidden).toHaveAttribute("aria-pressed", "false");
+    await expect(hidden).not.toBePressed();
     await hidden.click();
-    await expect(hidden).toHaveAttribute("aria-pressed", "true");
+    await expect(hidden).toBePressed();
     await expect(hidden).toHaveAttribute("aria-disabled", "false");
     response.resolve();
-    await expect(hidden).toHaveAttribute("aria-pressed", "false");
+    await expect(hidden).not.toBePressed();
     await expect(page.getByText("Could not update this keyset. Please try again.")).toBeVisible();
   },
 );
@@ -811,16 +808,16 @@ authenticatedTest(
     );
     await page.goto(`/keysets/${wsMizu.id}`);
     const favourite = page.getByRole("button", { name: "Favourite", exact: true });
-    await expect(favourite).toHaveAttribute("aria-pressed", "false");
+    await expect(favourite).not.toBePressed();
     await page.clock.pauseAt(new Date());
     await favourite.click();
-    await expect(favourite).toHaveAttribute("aria-pressed", "true");
+    await expect(favourite).toBePressed();
     await page.clock.runFor(200);
     await favourite.click();
-    await expect(favourite).toHaveAttribute("aria-pressed", "false");
+    await expect(favourite).not.toBePressed();
     await page.clock.runFor(200);
     await favourite.click();
-    await expect(favourite).toHaveAttribute("aria-pressed", "true");
+    await expect(favourite).toBePressed();
     await page.clock.runFor(399);
     expect(saves).toBe(0);
     await page.clock.runFor(1);
@@ -861,8 +858,8 @@ authenticatedTest(
     await favourite.click();
     await bought.click();
     await favourite.click();
-    await expect(favourite).toHaveAttribute("aria-pressed", "false");
-    await expect(bought).toHaveAttribute("aria-pressed", "true");
+    await expect(favourite).not.toBePressed();
+    await expect(bought).toBePressed();
     await page.clock.runFor(500);
     await expect
       .poll(async () => {
@@ -937,13 +934,13 @@ authenticatedTest(
     const bought = page.getByRole("button", { name: "Bought", exact: true });
     await favourite.click();
     await started.promise;
-    await expect(favourite).toHaveAttribute("aria-pressed", "true");
+    await expect(favourite).toBePressed();
     await favourite.click();
-    await expect(favourite).toHaveAttribute("aria-pressed", "false");
+    await expect(favourite).not.toBePressed();
     await bought.click();
-    await expect(bought).toHaveAttribute("aria-pressed", "true");
+    await expect(bought).toBePressed();
     await favourite.click();
-    await expect(favourite).toHaveAttribute("aria-pressed", "true");
+    await expect(favourite).toBePressed();
     expect(removeStarted).toBe(false);
     response.resolve();
     await expect
@@ -965,8 +962,8 @@ authenticatedTest(
     expect(removeStarted).toBe(false);
     expect(addCount).toBe(2);
     await page.getByRole("link", { name: "WS Mizu" }).click();
-    await expect(favourite).toHaveAttribute("aria-pressed", "true");
-    await expect(bought).toHaveAttribute("aria-pressed", "true");
+    await expect(favourite).toBePressed();
+    await expect(bought).toBePressed();
   },
 );
 
@@ -994,12 +991,12 @@ authenticatedTest(
     await favourite.click();
     await started.promise;
     await favourite.click();
-    await expect(favourite).toHaveAttribute("aria-pressed", "false");
+    await expect(favourite).not.toBePressed();
     response.resolve();
     await expect(page.getByText("Could not update this keyset. Please try again.")).toBeVisible();
-    await expect(favourite).toHaveAttribute("aria-pressed", "true");
+    await expect(favourite).toBePressed();
     await page.reload();
-    await expect(favourite).toHaveAttribute("aria-pressed", "true");
+    await expect(favourite).toBePressed();
   },
 );
 
@@ -1030,11 +1027,11 @@ authenticatedTest(
     await firstStarted.promise;
     await favourite.click();
     await favourite.click();
-    await expect(favourite).toHaveAttribute("aria-pressed", "true");
+    await expect(favourite).toBePressed();
     firstResponse.resolve();
     await latestStarted.promise;
     await expect(page.getByText("Could not update this keyset. Please try again.")).toBeVisible();
-    await expect(favourite).toHaveAttribute("aria-pressed", "true");
+    await expect(favourite).toBePressed();
     await expect(favourite).toHaveAttribute("aria-disabled", "false");
     latestResponse.resolve();
     await expect
@@ -1050,7 +1047,7 @@ authenticatedTest(
       })
       .toBe(1);
     await page.reload();
-    await expect(favourite).toHaveAttribute("aria-pressed", "true");
+    await expect(favourite).toBePressed();
   },
 );
 
@@ -1075,9 +1072,9 @@ authenticatedTest(
     await started.promise;
     await page.getByRole("link", { name: "WS Mizu" }).click();
     const favourite = page.getByRole("button", { name: "Favourite", exact: true });
-    await expect(favourite).toHaveAttribute("aria-pressed", "true");
+    await expect(favourite).toBePressed();
     await favourite.click();
-    await expect(favourite).toHaveAttribute("aria-pressed", "false");
+    await expect(favourite).not.toBePressed();
     const removal = page.waitForResponse((result) =>
       result
         .url()
@@ -1098,10 +1095,7 @@ authenticatedTest(
       })
       .toBe(0);
     await page.goBack();
-    await expect(page.getByRole("button", { name: "Favourite WS Mizu" })).toHaveAttribute(
-      "aria-pressed",
-      "false",
-    );
+    await expect(page.getByRole("button", { name: "Favourite WS Mizu" })).not.toBePressed();
   },
 );
 
@@ -1159,7 +1153,7 @@ authenticatedTest(
   async ({ page, network, testStack }) => {
     await page.goto("/search?query=Mizu");
     const favourite = page.getByRole("button", { name: "Favourite WS Mizu" });
-    await expect(favourite).toHaveAttribute("aria-pressed", "false");
+    await expect(favourite).not.toBePressed();
     const progress = page.getByRole("progressbar", { name: "Searching…" });
     await expect(progress).toHaveCount(0);
     const requestStarted = Promise.withResolvers<void>();
@@ -1181,18 +1175,18 @@ authenticatedTest(
     await page.keyboard.press("Space");
     await requestStarted.promise;
     await page.clock.fastForward(500);
-    await expect(favourite).toHaveAttribute("aria-pressed", "true");
+    await expect(favourite).toBePressed();
     await expect(progress).toHaveCount(0);
     response.resolve();
     await expect(favourite).toHaveAttribute("aria-disabled", "false");
     await expect(progress).toHaveCount(0);
     await expect(page).toHaveURL("/search?query=Mizu");
     await page.reload();
-    await expect(favourite).toHaveAttribute("aria-pressed", "true");
+    await expect(favourite).toBePressed();
     await favourite.click();
-    await expect(favourite).toHaveAttribute("aria-pressed", "false");
+    await expect(favourite).not.toBePressed();
     await page.reload();
-    await expect(favourite).toHaveAttribute("aria-pressed", "false");
+    await expect(favourite).not.toBePressed();
   },
 );
 
@@ -1209,12 +1203,12 @@ authenticatedTest(
     );
     await page.goto("/search?query=Mizu");
     const favourite = page.getByRole("button", { name: "Favourite WS Mizu" });
-    await expect(favourite).toHaveAttribute("aria-pressed", "false");
+    await expect(favourite).not.toBePressed();
     await favourite.click();
-    await expect(favourite).toHaveAttribute("aria-pressed", "true");
+    await expect(favourite).toBePressed();
     await expect(favourite).toHaveAttribute("aria-disabled", "true");
     response.resolve();
-    await expect(favourite).toHaveAttribute("aria-pressed", "false");
+    await expect(favourite).not.toBePressed();
     await expect(
       page.getByText("Could not update this favourite. Please try again."),
     ).toBeVisible();

@@ -1,10 +1,49 @@
 import { defineNetworkFixture } from "@msw/playwright";
 import type { NetworkFixture } from "@msw/playwright";
-import type { BrowserContext, Page, PlaywrightTestArgs, TestFixture } from "@playwright/test";
+import type {
+  BrowserContext,
+  Locator,
+  Page,
+  PlaywrightTestArgs,
+  TestFixture,
+} from "@playwright/test";
 import { expect as baseExpect, test as playwrightTest } from "@playwright/test";
 
 interface CookieAssertionOptions {
   timeout?: number;
+}
+
+interface AriaStateMatcherContext {
+  isNot: boolean;
+}
+
+async function assertAriaState(
+  this: AriaStateMatcherContext,
+  locator: Locator,
+  attribute: "aria-pressed" | "aria-expanded",
+  stateName: "pressed" | "expanded",
+) {
+  await baseExpect(locator).toBeAttached();
+
+  let actual: string | null = null;
+  let matched = false;
+  try {
+    const assertion = baseExpect.poll(async () => {
+      actual = await locator.getAttribute(attribute);
+      return actual === "true";
+    });
+    await (this.isNot ? assertion.not : assertion).toBe(true);
+    matched = true;
+  } catch (error) {
+    if (!(error instanceof Error) || !("matcherResult" in error)) throw error;
+  }
+  const pass = this.isNot ? !matched : matched;
+  const expected = this.isNot ? "not " : "";
+  return {
+    pass,
+    message: () =>
+      `Expected ${locator.toString()} ${expected}to be ${stateName}; received ${attribute}=${JSON.stringify(actual)}.`,
+  };
 }
 
 export const expect = baseExpect.extend({
@@ -40,6 +79,12 @@ export const expect = baseExpect.extend({
         (value === undefined ? "" : `Expected value: ${this.utils.printExpected(value)}\n`) +
         `Received values: ${this.utils.printReceived(actual)}`,
     };
+  },
+  toBePressed(locator: Locator) {
+    return assertAriaState.call(this, locator, "aria-pressed", "pressed");
+  },
+  toBeExpanded(locator: Locator) {
+    return assertAriaState.call(this, locator, "aria-expanded", "expanded");
   },
 });
 

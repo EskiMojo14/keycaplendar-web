@@ -28,7 +28,7 @@ test("the leading action and dropdown remain independent and keyboard accessible
   await expect.element(leading).toHaveFocus();
   await userEvent.keyboard("{Enter}");
   expect(send).toHaveBeenCalledOnce();
-  await expect.element(trailing).toHaveAttribute("aria-expanded", "false");
+  await expect.element(trailing).not.toBeExpanded();
   await userEvent.tab();
   await expect.element(trailing).toHaveFocus();
   await userEvent.keyboard("{ArrowDown}");
@@ -40,7 +40,7 @@ test("the leading action and dropdown remain independent and keyboard accessible
   await page.getByRole("menuitem", { name: "Schedule send" }).click();
   expect(schedule).toHaveBeenCalledOnce();
   expect(send).toHaveBeenCalledOnce();
-  await expect.element(trailing).toHaveAttribute("aria-expanded", "false");
+  await expect.element(trailing).not.toBeExpanded();
 });
 
 test("disabling a split button closes its menu and blocks both actions", async () => {
@@ -62,9 +62,9 @@ test("disabling a split button closes its menu and blocks both actions", async (
   const leading = page.getByRole("button", { name: "Send", exact: true });
   const trailing = page.getByRole("button", { name: "More send options" });
   await trailing.click();
-  await expect.element(trailing).toHaveAttribute("aria-expanded", "true");
+  await expect.element(trailing).toBeExpanded();
   await rerender(renderButton(true));
-  await expect.element(trailing).toHaveAttribute("aria-expanded", "false");
+  await expect.element(trailing).not.toBeExpanded();
   await expect.element(leading).toBeDisabled();
   await expect.element(trailing).toBeDisabled();
   await leading.click({ force: true });
@@ -74,7 +74,7 @@ test("disabling a split button closes its menu and blocks both actions", async (
   await leading.click({ force: true });
   await trailing.click({ force: true });
   expect(send).not.toHaveBeenCalled();
-  await expect.element(trailing).toHaveAttribute("aria-expanded", "false");
+  await expect.element(trailing).not.toBeExpanded();
 });
 
 test("only the leading submit button submits its surrounding form", async () => {

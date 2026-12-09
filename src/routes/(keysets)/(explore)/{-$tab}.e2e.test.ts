@@ -101,10 +101,7 @@ test("Explore uses each tab's defaults when the URL has no sort overrides", asyn
       await explorePage.getTab(tab).select();
       await expect(sheet.getByRole("combobox", { name: "Sort by" })).toHaveValue(sort);
       await expect(sheet.getByRole("combobox", { name: "Group by" })).toHaveValue(group);
-      await expect(sheet.getByRole("button", { name: order })).toHaveAttribute(
-        "aria-pressed",
-        "true",
-      );
+      await expect(sheet.getByRole("button", { name: order })).toBePressed();
       await expect(page).toHaveURL((url) => url.search === "");
     });
   }
@@ -148,7 +145,7 @@ test("Explore sorting and grouping persist in the URL across tabs and reloads", 
   await page.getByRole("button", { name: "Sort and filter" }).click();
   await expect(sort).toHaveValue("Designer");
   await expect(grouping).toHaveValue("None");
-  await expect(sheet.getByRole("button", { name: "Z-A" })).toHaveAttribute("aria-pressed", "true");
+  await expect(sheet.getByRole("button", { name: "Z-A" })).toBePressed();
   await page.goBack();
   await expect(page).toHaveURL("/?view=filtered&sortBy=designer&groupBy=none&sortDir=desc");
   await expect(sort).toHaveValue("Designer");
@@ -156,17 +153,14 @@ test("Explore sorting and grouping persist in the URL across tabs and reloads", 
   await page.getByRole("option", { name: "Group-buy launch", exact: true }).click();
   await expect(page).toHaveURL("/?view=filtered");
   await expect(grouping).toHaveValue("Group-buy month");
-  await expect(sheet.getByRole("button", { name: "Oldest" })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  await expect(sheet.getByRole("button", { name: "Oldest" })).toBePressed();
   await sort.click();
   await page.getByRole("option", { name: "Name", exact: true }).click();
   await expect(page).toHaveURL("/?view=filtered&sortBy=name");
   await expect(grouping).toHaveValue("Profile");
   await explorePage.getTab("previous").select();
   await expect(sort).toHaveValue("Name");
-  await expect(sheet.getByRole("button", { name: "A-Z" })).toHaveAttribute("aria-pressed", "true");
+  await expect(sheet.getByRole("button", { name: "A-Z" })).toBePressed();
 });
 
 test("Explore validates deep-linked sort and grouping selections", async ({ page }) => {
@@ -175,18 +169,12 @@ test("Explore validates deep-linked sort and grouping selections", async ({ page
   const sheet = page.getByRole("dialog", { name: "Sort and filter" });
   await expect(sheet.getByRole("combobox", { name: "Sort by" })).toHaveValue("IC date");
   await expect(sheet.getByRole("combobox", { name: "Group by" })).toHaveValue("Profile");
-  await expect(sheet.getByRole("button", { name: "Newest" })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  await expect(sheet.getByRole("button", { name: "Newest" })).toBePressed();
   await page.goto("/live?sortBy=unknown&groupBy=unknown");
   await page.getByRole("button", { name: "Sort and filter" }).click();
   await expect(sheet.getByRole("combobox", { name: "Sort by" })).toHaveValue("Group-buy launch");
   await expect(sheet.getByRole("combobox", { name: "Group by" })).toHaveValue("Group-buy month");
-  await expect(sheet.getByRole("button", { name: "Oldest" })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  await expect(sheet.getByRole("button", { name: "Oldest" })).toBePressed();
 });
 
 test("Explore marks changed sort settings and resets to the current tab's defaults", async ({
@@ -212,10 +200,7 @@ test("Explore marks changed sort settings and resets to the current tab's defaul
   await expect(sheet).toBeVisible();
   await expect(sort).toHaveValue("Group-buy launch");
   await expect(grouping).toHaveValue("Group-buy month");
-  await expect(sheet.getByRole("button", { name: "Newest" })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  await expect(sheet.getByRole("button", { name: "Newest" })).toBePressed();
   await expect(filter).toHaveAccessibleDescription("");
   await expect(reset).toBeDisabled();
   await grouping.click();
@@ -255,10 +240,7 @@ test("leaving Explore closes the filters sheet", async ({ explorePage, navigatio
   await navigationBar.getLink("Search").click();
   await navigationBar.getLink("Explore").click();
   await expect(page.getByRole("dialog", { name: "Sort and filter" })).toBeHidden();
-  await expect(page.getByRole("button", { name: "Sort and filter" })).toHaveAttribute(
-    "aria-expanded",
-    "false",
-  );
+  await expect(page.getByRole("button", { name: "Sort and filter" })).not.toBeExpanded();
 });
 
 test("a snackbar remains visible when navigating between Search and Explore", async ({

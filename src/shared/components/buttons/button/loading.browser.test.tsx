@@ -105,7 +105,7 @@ test("a loading icon button keeps its name, selection and keyboard focus", async
   );
   await expect.element(button).toHaveFocus();
   await expect.element(button).toHaveAttribute("aria-busy", "true");
-  await expect.element(button).toHaveAttribute("aria-pressed", "true");
+  await expect.element(button).toBePressed();
   await userEvent.keyboard("{Enter} ");
   await button.click({ force: true });
   expect(onClick).not.toHaveBeenCalled();

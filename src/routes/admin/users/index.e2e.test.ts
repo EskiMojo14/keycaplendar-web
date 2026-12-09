@@ -80,7 +80,7 @@ adminTest(
     await page.getByRole("button", { name: "Grant editor access", exact: true }).click();
     await expect(
       page.getByRole("button", { name: "Editor access for List user 01" }),
-    ).toHaveAttribute("aria-pressed", "true");
+    ).toBePressed();
     await page.getByRole("button", { name: "Editor", exact: true }).click();
     await expect(page.getByText("List user 01", { exact: true })).toBeVisible();
     await expect(page.getByText("List user 02", { exact: true })).toHaveCount(0);
@@ -98,23 +98,23 @@ adminTest(
     await page.reload();
     await expect(
       page.getByRole("button", { name: "Editor access for List user 01" }),
-    ).toHaveAttribute("aria-pressed", "true");
+    ).toBePressed();
     await page.getByText("List user 01", { exact: true }).click();
     await expect(page.getByRole("combobox", { name: "Designer record" })).toHaveValue(designer);
     const adminToggle = page.getByRole("button", { name: "Admin access for List user 01" });
-    await expect(adminToggle).toHaveAttribute("aria-pressed", "false");
+    await expect(adminToggle).not.toBePressed();
     await adminToggle.click();
     await page.getByRole("button", { name: "Grant admin access", exact: true }).click();
-    await expect(adminToggle).toHaveAttribute("aria-pressed", "true");
+    await expect(adminToggle).toBePressed();
     const editorToggle = page.getByRole("button", { name: "Editor access for List user 01" });
     await expect(editorToggle).toBeVisible();
     await expect(editorToggle).toBeDisabled();
-    await expect(editorToggle).toHaveAttribute("aria-pressed", "true");
+    await expect(editorToggle).toBePressed();
     await adminToggle.click();
     await page.getByRole("button", { name: "Remove admin access", exact: true }).click();
-    await expect(adminToggle).toHaveAttribute("aria-pressed", "false");
+    await expect(adminToggle).not.toBePressed();
     await expect(editorToggle).toBeEnabled();
-    await expect(editorToggle).toHaveAttribute("aria-pressed", "true");
+    await expect(editorToggle).toBePressed();
     await expect(page.getByRole("combobox", { name: "Designer record" })).toHaveValue(designer);
   },
 );
@@ -186,7 +186,7 @@ adminTest("admins cannot change their own admin access", async ({ page, testUser
   const toggle = page.getByRole("button", { name: `Admin access for ${testUser.email}` });
   await expect(toggle).toBeVisible();
   await expect(toggle).toBeDisabled();
-  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await expect(toggle).toBePressed();
 });
 
 adminTest(
@@ -492,7 +492,7 @@ adminTest(
     await editor.click();
     await page.getByRole("button", { name: "Grant editor access", exact: true }).click();
     expect(await soundCount()).toBe(0);
-    await expect(editor).toHaveAttribute("aria-pressed", "true");
+    await expect(editor).toBePressed();
     await expect.poll(soundCount).toBe(1);
 
     await page.getByText(email, { exact: true }).click();
@@ -522,7 +522,7 @@ adminTest(
     fail = false;
     await admin.click();
     await page.getByRole("button", { name: "Grant admin access", exact: true }).click();
-    await expect(admin).toHaveAttribute("aria-pressed", "true");
+    await expect(admin).toBePressed();
     await expect.poll(soundCount).toBe(3);
     expect(
       await page.evaluate(() => {
@@ -532,7 +532,7 @@ adminTest(
     ).toBe(true);
     await admin.click();
     await page.getByRole("button", { name: "Remove admin access", exact: true }).click();
-    await expect(admin).toHaveAttribute("aria-pressed", "false");
+    await expect(admin).not.toBePressed();
     await expect.poll(soundCount).toBe(4);
     expect(
       await page.evaluate(() => {
@@ -542,7 +542,7 @@ adminTest(
     ).toBe(true);
     await editor.click();
     await page.getByRole("button", { name: "Remove editor access", exact: true }).click();
-    await expect(editor).toHaveAttribute("aria-pressed", "false");
+    await expect(editor).not.toBePressed();
     await expect.poll(soundCount).toBe(5);
     expect(
       await page.evaluate(() => {
@@ -555,7 +555,7 @@ adminTest(
     await page.reload();
     await editor.click();
     await page.getByRole("button", { name: "Grant editor access", exact: true }).click();
-    await expect(editor).toHaveAttribute("aria-pressed", "true");
+    await expect(editor).toBePressed();
     await page.waitForTimeout(500);
     expect(await soundCount()).toBe(0);
   },
@@ -628,7 +628,7 @@ adminTest(
     }).toPass({ intervals: [100], timeout: 15_000 });
     expect(usersFailures).toBeGreaterThan(1);
     await expect(row).toBeVisible();
-    await expect(editor).toHaveAttribute("aria-pressed", "false");
+    await expect(editor).not.toBePressed();
     failUsers = false;
     await page
       .getByRole("region", { name: "Notifications" })
@@ -636,7 +636,7 @@ adminTest(
         name: "Try again",
       })
       .click();
-    await expect(editor).toHaveAttribute("aria-pressed", "true");
+    await expect(editor).toBePressed();
 
     failDesigners = true;
     await editor.click();
@@ -650,7 +650,7 @@ adminTest(
     }).toPass({ intervals: [100], timeout: 15_000 });
     expect(designersFailures).toBeGreaterThan(1);
     await expect(row).toBeVisible();
-    await expect(editor).toHaveAttribute("aria-pressed", "false");
+    await expect(editor).not.toBePressed();
     failDesigners = false;
     await page
       .getByRole("region", { name: "Notifications" })
@@ -890,14 +890,14 @@ adminTest("role filters survive refresh and are removed when cleared", async ({ 
 
   await designerFilter.click();
   await expect(page).toHaveURL(/filter=/);
-  await expect(designerFilter).toHaveAttribute("aria-pressed", "true");
+  await expect(designerFilter).toBePressed();
 
   await page.reload();
-  await expect(designerFilter).toHaveAttribute("aria-pressed", "true");
+  await expect(designerFilter).toBePressed();
 
   await designerFilter.click();
   await expect(page).not.toHaveURL(/filter=/);
-  await expect(designerFilter).toHaveAttribute("aria-pressed", "false");
+  await expect(designerFilter).not.toBePressed();
 });
 
 adminTest("sort choices persist and preserve the search and role filters", async ({ page }) => {
@@ -907,29 +907,20 @@ adminTest("sort choices persist and preserve the search and role filters", async
   await page.getByRole("button", { name: "Sort users" }).click();
   const sortBy = page.getByRole("combobox", { name: "Sort by" });
   await expect(sortBy).toHaveValue("Last sign-in");
-  await expect(page.getByRole("button", { name: "Newest" })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  await expect(page.getByRole("button", { name: "Newest" })).toBePressed();
   await sortBy.click();
   await page.getByRole("option", { name: "Name", exact: true }).click();
-  await expect(page.getByRole("button", { name: "A-Z" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "A-Z" })).toBePressed();
   await page.getByRole("button", { name: "Z-A" }).click();
   await expect(page).toHaveURL(/sortBy=name/);
-  await expect(page.getByRole("button", { name: "Z-A" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "Z-A" })).toBePressed();
   await page.reload();
   await expect(page.getByRole("searchbox", { name: "Search users" })).toHaveValue("Alex");
-  await expect(page.getByRole("button", { name: "Designer", exact: true })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  await expect(page.getByRole("button", { name: "Designer", exact: true })).toBePressed();
   await page.getByRole("button", { name: "Sort users" }).click();
   await expect(sortBy).toHaveValue("Name");
-  await expect(page.getByRole("button", { name: "Z-A" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "Z-A" })).toBePressed();
   await sortBy.click();
   await page.getByRole("option", { name: "Created at" }).click();
-  await expect(page.getByRole("button", { name: "Newest" })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  await expect(page.getByRole("button", { name: "Newest" })).toBePressed();
 });
