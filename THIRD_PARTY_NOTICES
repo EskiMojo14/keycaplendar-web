@@ -44,6 +44,15 @@ are available from [Google Material Symbols](https://fonts.google.com/icons).
 They are licensed under the Apache License, Version 2.0; a copy is in
 `src/shared/assets/icons/LICENSE.material-symbols`.
 
+## Pictogrammers Material Design Icons
+
+The cherry symbols in `src/shared/assets/icons/fruit-cherries*.svg` and
+`src/shared/components/symbol/cherries.tsx` are adaptations of
+[fruit-cherries](https://pictogrammers.com/library/mdi/icon/fruit-cherries/)
+and [fruit-cherries-off](https://pictogrammers.com/library/mdi/icon/fruit-cherries-off/).
+The icons are distributed under the Apache License, Version 2.0; a copy is in
+`src/shared/assets/icons/LICENSE.material-symbols`.
+
 ## Material Design sound resources
 
 Copyright (c) Google LLC

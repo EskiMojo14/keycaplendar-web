@@ -25,6 +25,7 @@ import { FilterControls } from "#/shared/components/filter-controls";
 import { SideSheet } from "#/shared/components/side-sheet";
 import { SortControls, type SortSelection } from "#/shared/components/sort-modal";
 import { MdSymbol } from "#/shared/components/symbol";
+import { CherriesSymbol } from "#/shared/components/symbol/cherries";
 import { ShippingOffSymbol } from "#/shared/components/symbol/shipping-off";
 import type { createClient } from "#/shared/lib/supabase";
 import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
@@ -341,6 +342,7 @@ function CatalogueFilterData({
           type="button"
           size="small"
           color="tonal"
+          icon={<CherriesSymbol />}
           selected={Boolean(cherry)}
           onClick={() => onCherryChange(!cherry)}
         >

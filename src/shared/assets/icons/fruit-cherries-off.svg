@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <!-- Adapted from Pictogrammers fruit-cherries-off; see THIRD_PARTY_NOTICES. -->
+  <defs>
+    <clipPath id="cherries-off-upper-right">
+      <path d="M0 0H24V24Z"/>
+    </clipPath>
+    <mask id="cherries-off-cutout" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+      <rect width="24" height="24" fill="white"/>
+      <path d="M2.8 2.8L21.2 21.2" fill="none" stroke="black" stroke-width="6" stroke-linecap="round" clip-path="url(#cherries-off-upper-right)"/>
+    </mask>
+  </defs>
+  <g mask="url(#cherries-off-cutout)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 2.8C12 6.1 10.1 10.5 8.6 13.8M12 4.1C12.4 7.8 13.5 11 15 13.8"/>
+    <path d="M12.2 4.2C15.9 3.4 19.3 5.6 19 9.9C16.2 10.2 13.5 8.3 12.2 5.8Z"/>
+    <circle cx="7.5" cy="17" r="3"/>
+    <circle cx="16.5" cy="17" r="3"/>
+  </g>
+  <path d="M2.8 2.8L21.2 21.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+</svg>

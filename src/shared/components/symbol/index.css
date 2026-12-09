@@ -97,3 +97,53 @@
     transition: none;
   }
 }
+
+.cherries-symbol {
+  --cherries-grade: clamp(
+    -25,
+    var(--icon-grade, calc(var(--md-sys-color-foreground-is-light, 0) * -25)),
+    200
+  );
+  --cherries-weight: clamp(100, var(--icon-weight, 400), 700);
+  --cherries-stroke: max(
+    0.1px,
+    calc(
+      2px + var(--cherries-grade) * 0.0052px + min(0, var(--cherries-weight) - 400) * 0.00424px +
+        max(0, var(--cherries-weight) - 400) * 0.0013px
+    )
+  );
+  --cherries-clearance: calc(
+    2px + var(--cherries-grade) * 0.0052px + max(0, var(--cherries-weight) - 400) * 0.00043px
+  );
+
+  width: calc(var(--icon-size, 24) * 1px);
+  height: calc(var(--icon-size, 24) * 1px);
+
+  &__outline,
+  &__strike {
+    stroke-width: var(--cherries-stroke);
+    transition: stroke-width var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects);
+  }
+
+  &__fill > * {
+    clip-path: circle(calc(clamp(0, var(--icon-fill, 0), 1) * 71%) at center) fill-box;
+    transition: clip-path var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects);
+  }
+
+  &__cutout {
+    stroke-width: calc(var(--cherries-stroke) + 2 * var(--cherries-clearance));
+    transition: stroke-width var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cherries-symbol__outline,
+  .cherries-symbol__strike,
+  .cherries-symbol__fill > *,
+  .cherries-symbol__cutout {
+    transition: none;
+  }
+}
