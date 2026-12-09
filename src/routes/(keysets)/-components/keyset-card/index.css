@@ -1,4 +1,39 @@
 .keyset-card {
+  @container keyset-cards (240px <= width < 388px) {
+    > .card__primary {
+      --keyset-card-primary-rows: [designer] auto [name] auto [period] auto;
+
+      display: grid;
+      grid-template-columns: clamp(80px, 30cqi, 180px) minmax(0, 1fr);
+      grid-template-rows: var(--keyset-card-primary-rows);
+      column-gap: 16px;
+    }
+
+    & &__designer,
+    & &__name,
+    &__period {
+      grid-column: 2;
+    }
+
+    & &__thumbnail,
+    & &__image-placeholder {
+      grid-area: 1 / 1 / -1;
+      align-self: center;
+      inline-size: 100%;
+      max-inline-size: 100%;
+      margin: 0;
+    }
+
+    & &__image-placeholder {
+      min-block-size: 48px;
+      padding: 8px;
+    }
+
+    & &__image-symbol {
+      --icon-size: 32;
+    }
+  }
+
   > footer {
     grid-row: actions;
     margin-inline: -16px;

@@ -205,3 +205,11 @@ export const WithActions = meta.story({
     await expect(addToFavourites).toHaveBeenCalledWith(katLich.id);
   },
 });
+
+export const CompactWithActions = WithActions.extend({
+  render: (args) => (
+    <div style={{ inlineSize: "min(360px, 100%)" }}>
+      <KeysetGrid {...args} />
+    </div>
+  ),
+});

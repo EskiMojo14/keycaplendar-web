@@ -17,6 +17,7 @@ const fixtures = {
 type KeysetCardStoryArgs = KeysetCardProps & {
   fixture: keyof typeof fixtures;
   keysetOverrides?: Partial<KeysetCardData>;
+  containerWidth: number;
 };
 
 const meta = preview.meta({
@@ -26,19 +27,33 @@ const meta = preview.meta({
     keyset: fixtures.katLich,
     fixture: "katLich",
     headingLevel: 2,
+    containerWidth: 360,
   },
   parameters: { a11y: { test: "error" } },
   argTypes: {
     keyset: { table: { disable: true } },
     fixture: { control: "select", options: ["katLich", "wsMizu"] },
+    containerWidth: { control: { type: "range", min: 190, max: 720, step: 1 } },
     keysetOverrides: { table: { disable: true } },
     headingLevel: { control: "select", options: [2, 3, 4, 5, 6] },
     actions: { control: false },
     dragged: { table: { disable: true } },
     transitionOccurrence: { table: { disable: true } },
   },
-  render: ({ fixture, keysetOverrides, keyset: _keyset, ...args }: KeysetCardStoryArgs) => (
-    <div style={{ inlineSize: "min(360px, calc(100vw - 32px))", maxInlineSize: "100%" }}>
+  render: ({
+    fixture,
+    keysetOverrides,
+    keyset: _keyset,
+    containerWidth,
+    ...args
+  }: KeysetCardStoryArgs) => (
+    <div
+      style={{
+        inlineSize: `min(${containerWidth}px, calc(100vw - 32px))`,
+        maxInlineSize: "100%",
+        container: "keyset-cards / inline-size",
+      }}
+    >
       <KeysetCard {...args} keyset={{ ...fixtures[fixture], ...keysetOverrides }} />
     </div>
   ),
@@ -71,6 +86,10 @@ export const Mizu = meta.story({
     await expect(canvas.getByText("Rensuya")).toBeVisible();
     await expect(canvas.getByRole("img", { name: `${name} keycaps` })).toBeVisible();
   },
+});
+
+export const Narrow = Default.extend({
+  args: { containerWidth: 220 },
 });
 
 export const DesignerAndPeriod = meta.story({
