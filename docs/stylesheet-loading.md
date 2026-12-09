@@ -23,6 +23,10 @@ component module. The [root route](../src/routes/__root.tsx) imports the global
 stylesheet as a URL and declares it in `head.links`, so the server-rendered
 document includes a stylesheet link.
 
+The global stylesheet requests `image-rendering: smooth` for HTML and SVG
+images. Browsers without support ignore the declaration and retain their default
+scaling; no blur or sharpening filters are applied.
+
 ## Route-specific styles
 
 For styles needed only by one route, import the stylesheet URL in the owning

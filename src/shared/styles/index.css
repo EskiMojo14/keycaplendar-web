@@ -77,6 +77,11 @@ body {
   color: var(--md-sys-color-on-surface);
 }
 
+img,
+image {
+  image-rendering: smooth;
+}
+
 a {
   color: var(--md-sys-color-primary);
   text-decoration-thickness: max(1px, 0.08em);
