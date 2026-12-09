@@ -1,3 +1,6 @@
+import { createClient } from "@supabase/supabase-js";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { delay, http, HttpResponse } from "msw";
 import { useState } from "react";
 import type { ComponentProps } from "react";
 import { Provider } from "react-redux";
@@ -10,15 +13,35 @@ import {
 import { exploreSortDefaults } from "#/routes/(keysets)/(explore)/-constants";
 import { defaultKeysetGrouping } from "#/routes/(keysets)/-components/keyset-group";
 import { TopAppBar } from "#/shared/components/top-app-bar";
+import { makeQueryClient } from "#/shared/lib/query";
 import { makeStore } from "#/shared/store";
 import preview from "#storybook/preview";
+import { createDisposablePromise } from "#test/common/disposable-promise";
+import katLichThumbnail from "#test/common/fixtures/kat-lich.png?url";
+import { katLich, wsMizu } from "#test/common/fixtures/keysets";
+import wsMizuThumbnail from "#test/common/fixtures/ws-mizu.jpg?url";
+import type { Database } from "#types/supabase";
 
 import { ExploreContent } from ".";
 
 import "./index.css";
 import "#/routes/(keysets)/(explore)/-components/explore-filter-drawer/index.css";
+import "#/routes/(keysets)/search/-components/results/index.css";
+
+const supabase = createClient<Database>("https://explore.storybook.test", "storybook-public-key", {
+  auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+});
+const endpoint = "https://explore.storybook.test/rest/v1/rpc/keyset_results";
+const examples = [
+  { ...katLich, thumbnail: katLichThumbnail },
+  { ...wsMizu, thumbnail: wsMizuThumbnail },
+];
 
 type ExploreStoryProps = ComponentProps<typeof ExploreContent>;
+interface ResultRequest {
+  p_group_by: string;
+}
+type ResultExample = (typeof examples)[number] & { group_value: string | null };
 
 function ExploreStory(args: ExploreStoryProps) {
   const [selection, setSelection] = useState({
@@ -78,23 +101,41 @@ const meta = preview.meta({
   parameters: {
     layout: "fullscreen",
     controls: { include: ["tab"] },
+    tanstack: { router: { context: { supabase, account: null } } },
   },
   decorators: [
     (Story) => {
       const [store] = useState(makeStore);
+      const [queryClient] = useState(makeQueryClient);
       return (
         <Provider store={store}>
-          <div style={{ display: "flex", flexDirection: "column", minHeight: "100dvh" }}>
-            <Story />
-          </div>
+          <QueryClientProvider client={queryClient}>
+            <div style={{ display: "flex", flexDirection: "column", minHeight: "100dvh" }}>
+              <Story />
+            </div>
+          </QueryClientProvider>
         </Provider>
       );
     },
   ],
+  beforeEach({ msw }) {
+    msw.use(
+      http.post<never, ResultRequest>(endpoint, async ({ request }) => {
+        const { p_group_by: groupBy } = await request.json();
+        const entries = examples.flatMap((keyset): Array<ResultExample> =>
+          groupBy === "designer"
+            ? keyset.designers.map((designer) => ({ ...keyset, group_value: designer }))
+            : [{ ...keyset, group_value: null }],
+        );
+        return HttpResponse.json(entries);
+      }),
+    );
+  },
 });
 
 export const Filters = meta.story({
   play: async ({ canvas, userEvent, args }) => {
+    await expect(canvas.findByRole("heading", { name: "KAT Lich" })).resolves.toBeVisible();
     const filter = canvas.getByRole("button", { name: "Sort and filter" });
     await expect(filter).not.toHaveAccessibleDescription();
     await userEvent.click(filter);
@@ -179,4 +220,130 @@ export const Previous = meta.story({
 
 export const Archive = meta.story({
   args: { tab: "archive", ...exploreSortDefaults.archive, groupBy: "profile" },
+});
+
+const paginatedExamples = Array.from({ length: 49 }, (_, index) => ({
+  ...examples[0],
+  id: `pagination-${index}`,
+  colorway: `Colourway ${index + 1}`,
+  group_value: null,
+}));
+const favouritesEndpoint = "https://explore.storybook.test/rest/v1/user_keysets";
+
+export const PaginatedFavourites = meta.story({
+  args: { tab: "archive", ...exploreSortDefaults.archive, groupBy: "none" },
+  parameters: {
+    tanstack: {
+      router: {
+        context: {
+          account: {
+            id: "storybook-account",
+            name: "Example user",
+            metadata: { avatar_color: null },
+            roles: [],
+          },
+        },
+      },
+    },
+  },
+  beforeEach({ msw }) {
+    msw.use(
+      http.post(endpoint, ({ request }) => {
+        const offset = Number(new URL(request.url).searchParams.get("offset") ?? 0);
+        return HttpResponse.json(paginatedExamples.slice(offset, offset + 49));
+      }),
+      http.get(favouritesEndpoint, () => HttpResponse.json([{ keyset_id: "pagination-0" }])),
+    );
+  },
+  play: async ({ canvas, userEvent, msw }) => {
+    const firstLink = await canvas.findByRole("link", { name: "KAT Colourway 1" });
+    const firstFavourite = canvas.getByRole("button", {
+      name: "Favourite KAT Colourway 1",
+    });
+    await waitFor(() => expect(firstFavourite).toHaveAttribute("aria-disabled", "false"));
+    using gate = createDisposablePromise();
+    msw.use(
+      http.get(favouritesEndpoint, async () => {
+        await gate.promise;
+        return HttpResponse.json([{ keyset_id: "pagination-0" }, { keyset_id: "pagination-48" }]);
+      }),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Load more sets" }));
+    await expect(canvas.findByRole("link", { name: "KAT Colourway 49" })).resolves.toBeVisible();
+    await expect(canvas.getByRole("link", { name: "KAT Colourway 1" })).toBe(firstLink);
+    await expect(firstFavourite).toHaveAttribute("aria-disabled", "false");
+    const nextFavourite = canvas.getByRole("button", {
+      name: "Favourite KAT Colourway 49",
+    });
+    await expect(nextFavourite).toHaveAttribute("aria-disabled", "true");
+    gate.resolve();
+    await waitFor(() => expect(nextFavourite).toHaveAttribute("aria-disabled", "false"));
+    await expect(nextFavourite).toHaveAttribute("aria-pressed", "true");
+  },
+});
+
+const designerOccurrences = [
+  ...paginatedExamples.slice(0, 48).map((keyset) => ({
+    ...keyset,
+    designers: ["Alice", "Zoe"],
+    group_value: "Alice",
+  })),
+  { ...paginatedExamples[0], designers: ["Alice", "Zoe"], group_value: "Zoe" },
+];
+
+export const PaginatedDesignerGroups = meta.story({
+  args: { tab: "archive", ...exploreSortDefaults.archive, groupBy: "designer" },
+  beforeEach({ msw }) {
+    msw.use(
+      http.post(endpoint, ({ request }) => {
+        const offset = Number(new URL(request.url).searchParams.get("offset") ?? 0);
+        return HttpResponse.json(designerOccurrences.slice(offset, offset + 49));
+      }),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    const first = await canvas.findByRole("link", { name: "KAT Colourway 1" });
+    await expect(canvas.getByRole("heading", { name: "Alice" })).toBeVisible();
+    await expect(canvas.queryByRole("heading", { name: "Zoe" })).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("button", { name: "Load more sets" }));
+    await expect(canvas.findByRole("heading", { name: "Zoe" })).resolves.toBeVisible();
+    await expect(canvas.getAllByRole("link", { name: "KAT Colourway 1" })).toHaveLength(2);
+    await expect(canvas.getAllByRole("link", { name: "KAT Colourway 1" })[0]).toBe(first);
+  },
+});
+
+export const Empty = meta.story({
+  beforeEach({ msw }) {
+    msw.use(http.post(endpoint, () => HttpResponse.json([])));
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.findByRole("heading", { name: "No current or upcoming sets" }),
+    ).resolves.toBeVisible();
+  },
+});
+
+export const Loading = meta.story({
+  beforeEach({ msw }) {
+    msw.use(
+      http.post(endpoint, async () => {
+        await delay("infinite");
+        return HttpResponse.json([]);
+      }),
+    );
+  },
+});
+
+export const ErrorState = meta.story({
+  beforeEach({ msw }) {
+    msw.use(
+      http.post(endpoint, () => HttpResponse.json({ message: "Unavailable" }, { status: 400 })),
+    );
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.findByRole("heading", { name: "Could not load sets" }, { timeout: 10_000 }),
+    ).resolves.toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Retry" })).toBeVisible();
+  },
 });

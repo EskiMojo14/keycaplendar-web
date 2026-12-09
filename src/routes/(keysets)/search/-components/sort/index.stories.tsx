@@ -90,3 +90,21 @@ export const Default = meta.story({
     await expect(args.onChange).toHaveBeenLastCalledWith({ sortBy: "designer", sortDir: "desc" });
   },
 });
+
+export const Vendor = meta.story({
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Sort" }));
+    await userEvent.click(canvas.getByRole("combobox", { name: "Sort by" }));
+    await userEvent.click(canvas.getByRole("option", { name: "Vendor" }));
+    const grouping = canvas.getByRole("combobox", { name: "Group by" });
+    await expect(grouping).toHaveValue("Vendor");
+    await expect(args.onChange).toHaveBeenLastCalledWith({ sortBy: "vendor", sortDir: "asc" });
+    await userEvent.click(canvas.getByRole("button", { name: "Z-A" }));
+    await expect(args.onChange).toHaveBeenLastCalledWith({ sortBy: "vendor", sortDir: "desc" });
+    await userEvent.click(grouping);
+    await userEvent.click(canvas.getByRole("option", { name: "None" }));
+    await userEvent.click(canvas.getByRole("button", { name: "A-Z" }));
+    await expect(grouping).toHaveValue("None");
+    await expect(args.onChange).toHaveBeenLastCalledWith({ sortBy: "vendor", sortDir: "asc" });
+  },
+});

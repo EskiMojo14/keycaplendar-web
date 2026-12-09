@@ -5,7 +5,7 @@ import * as v from "valibot";
 
 import { ExplorePage } from "#/routes/(keysets)/(explore)/{-$tab}.e2e.model";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
-import { keysetSearchOptions } from "#/routes/(keysets)/search/-queries";
+import { favouriteKeysetsOptions, keysetSearchOptions } from "#/routes/(keysets)/search/-queries";
 import { SignInPage } from "#/routes/sign-in.e2e.model";
 import { StatisticsPage } from "#/routes/statistics/$tab.e2e.model";
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
@@ -17,6 +17,7 @@ import {
   expect,
   seedKeysets,
   supabaseFixtures,
+  testUserFixtures,
 } from "#e2e/fixtures";
 import { signInWithLocalOAuth } from "#e2e/fixtures/local-sign-in";
 import { getLocalSupabase } from "#e2e/fixtures/local-supabase";
@@ -35,6 +36,7 @@ const test = createTest({
   snackbar: Snackbar,
 });
 const authenticatedTest = test.extend(authenticationFixtures).extend(supabaseFixtures);
+const queryTest = test.extend(supabaseFixtures).extend(testUserFixtures);
 
 authenticatedTest(
   "the account menu reflects profile changes after sign-in",
@@ -545,7 +547,7 @@ for (const view of ["card", "list"] as const) {
   );
 }
 
-authenticatedTest(
+queryTest(
   "designer sorting uses the first collaborator before limiting search results",
   async ({ supabase, supabaseAdmin: admin, testUser, testStack }) => {
     const suffix = randomUUID();
@@ -609,26 +611,34 @@ authenticatedTest(
     const client = new QueryClient();
     const ascending = { sortBy: "designer", sortDir: "asc" } as const;
     const descending = { sortBy: "designer", sortDir: "desc" } as const;
-    const searchAsc = await client.query(
-      keysetSearchOptions(supabase, null, profile, 2, ascending),
+    const searchAsc = await client.infiniteQuery(
+      keysetSearchOptions(supabase, null, profile, ascending, "none", 2),
     );
-    const searchDesc = await client.query(
-      keysetSearchOptions(supabase, null, profile, 2, descending),
+    const searchDesc = await client.infiniteQuery(
+      keysetSearchOptions(supabase, null, profile, descending, "none", 2),
     );
-    const savedAsc = await client.query(
-      savedSetsOptions(supabase, testUser.id, "favorites", ascending),
+    const savedAsc = await client.infiniteQuery(
+      savedSetsOptions(supabase, testUser.id, "favorites", ascending, "none"),
     );
-    const savedDesc = await client.query(
-      savedSetsOptions(supabase, testUser.id, "favorites", descending),
+    const savedDesc = await client.infiniteQuery(
+      savedSetsOptions(supabase, testUser.id, "favorites", descending, "none"),
     );
-    expect(searchAsc.map(({ id }) => id)).toEqual(ids.slice(0, 2));
-    expect(searchDesc.map(({ id }) => id)).toEqual([lastId, middleId]);
-    expect(savedAsc.map(({ id }) => id)).toEqual(ids);
-    expect(savedDesc.map(({ id }) => id)).toEqual(ids.toReversed());
+    expect(searchAsc.pages.flatMap((page) => page.entries.map(({ keyset }) => keyset.id))).toEqual(
+      ids.slice(0, 2),
+    );
+    expect(searchDesc.pages.flatMap((page) => page.entries.map(({ keyset }) => keyset.id))).toEqual(
+      [lastId, middleId],
+    );
+    expect(savedAsc.pages.flatMap((page) => page.entries.map(({ keyset }) => keyset.id))).toEqual(
+      ids,
+    );
+    expect(savedDesc.pages.flatMap((page) => page.entries.map(({ keyset }) => keyset.id))).toEqual(
+      ids.toReversed(),
+    );
   },
 );
 
-authenticatedTest(
+queryTest(
   "saved-set queries retrieve results beyond the API page limit",
   async ({ supabase, supabaseAdmin: admin, testUser, testStack }) => {
     const suffix = randomUUID();
@@ -659,11 +669,24 @@ authenticatedTest(
     const { error } = await supabase.auth.signInWithPassword(testUser);
     if (error) throw error;
     const client = new QueryClient();
-    const results = await client.query(
-      savedSetsOptions(supabase, testUser.id, "favorites", { sortBy: "name", sortDir: "asc" }),
+    const options = savedSetsOptions(
+      supabase,
+      testUser.id,
+      "favorites",
+      { sortBy: "name", sortDir: "asc" },
+      "profile",
     );
-    expect(results).toHaveLength(1001);
-    expect(new Set(results.map(({ id }) => id))).toEqual(new Set(ids));
+    const first = await client.infiniteQuery(options);
+    expect(first.pages).toHaveLength(1);
+    expect(first.pages[0]?.entries).toHaveLength(48);
+    expect(first.pages[0]?.next).toBe(48);
+    const results = await client.infiniteQuery({ ...options, pages: 21 });
+    const keysets = results.pages.flatMap((page) => page.entries.map(({ keyset }) => keyset.id));
+    expect(keysets).toHaveLength(1001);
+    expect(new Set(keysets)).toEqual(new Set(ids));
+    expect(results.pages.at(-1)?.next).toBeUndefined();
+    const favourites = await client.query(favouriteKeysetsOptions(supabase, testUser.id, ids));
+    expect(new Set(favourites)).toEqual(new Set(ids));
   },
 );
 

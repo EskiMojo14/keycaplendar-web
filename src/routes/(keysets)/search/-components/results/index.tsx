@@ -2,24 +2,22 @@ import { materialShape } from "@kyralabs/m3e-shapes";
 import {
   QueryErrorResetBoundary,
   useQueryErrorResetBoundary,
+  useSuspenseInfiniteQuery,
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import { CatchBoundary, type ErrorComponentProps } from "@tanstack/react-router";
-import { Suspense, useId } from "react";
+import { Suspense, useDeferredValue, useId, useMemo } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { FavouriteAction } from "#/routes/(keysets)/-components/favourite-action";
 import { KeysetGrid } from "#/routes/(keysets)/-components/keyset-grid";
-import type { KeysetGrouping } from "#/routes/(keysets)/-components/keyset-group";
+import type { KeysetGridEntry, KeysetGrouping } from "#/routes/(keysets)/-components/keyset-group";
 import { KeysetList } from "#/routes/(keysets)/-components/keyset-list";
+import { KeysetPagination } from "#/routes/(keysets)/-components/keyset-pagination";
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
 import { SearchEmptyState } from "#/routes/(keysets)/search/-components/empty-state";
 import * as copy from "#/routes/(keysets)/search/-copy";
-import {
-  favouriteKeysetsOptions,
-  keysetSearchOptions,
-  searchResultLimit,
-} from "#/routes/(keysets)/search/-queries";
+import { favouriteKeysetsOptions, keysetSearchOptions } from "#/routes/(keysets)/search/-queries";
 import type { SearchSortBy } from "#/routes/(keysets)/search/-sort-constants";
 import { Button } from "#/shared/components/buttons/button";
 import { EmptyState } from "#/shared/components/empty-state";
@@ -49,7 +47,9 @@ export function SearchResults({ query, supabase, accountId, sort, groupBy }: Sea
     <QueryErrorResetBoundary>
       {() => (
         <CatchBoundary
-          getResetKey={() => JSON.stringify([accountId, searchTerm, sort.sortBy, sort.sortDir])}
+          getResetKey={() =>
+            JSON.stringify([accountId, searchTerm, sort.sortBy, sort.sortDir, groupBy])
+          }
           errorComponent={SearchResultsError}
           onCatch={(error) => console.error("Could not load search results.", error)}
         >
@@ -101,8 +101,16 @@ function SearchResultsError({ reset }: ErrorComponentProps) {
 }
 
 function SearchResultsData({ query, supabase, accountId, sort, groupBy }: SearchResultsProps) {
-  const results = useSuspenseQuery(
-    keysetSearchOptions(supabase, accountId, query, searchResultLimit, sort),
+  const results = useSuspenseInfiniteQuery(
+    keysetSearchOptions(supabase, accountId, query, sort, groupBy),
+  );
+  const entries = useMemo(
+    () => results.data.pages.flatMap((page) => page.entries),
+    [results.data.pages],
+  );
+  const keysets = useMemo(
+    () => [...new Map(entries.map(({ keyset }) => [keyset.id, keyset])).values()],
+    [entries],
   );
   useFetchErrorSnackbar(
     results.isRefetchError,
@@ -111,34 +119,44 @@ function SearchResultsData({ query, supabase, accountId, sort, groupBy }: Search
     copy.results.retry,
     results.refetch,
   );
-  if (!results.data.length) return <SearchEmptyState query={query} />;
+  if (!entries.length) return <SearchEmptyState query={query} />;
+  const pagination = <KeysetPagination {...results} />;
   if (accountId) {
-    const keysetIds = results.data.map(({ id }) => id);
+    const keysetIds = keysets.map(({ id }) => id);
     const resetKey = JSON.stringify([accountId, keysetIds]);
     return (
-      <QueryErrorResetBoundary>
-        {() => (
-          <CatchBoundary
-            getResetKey={() => resetKey}
-            errorComponent={FavouritesError}
-            onCatch={(error) => console.error("Could not load favourites.", error)}
-          >
-            <Suspense fallback={<ResultsLoading />}>
-              <FavouriteResults
-                key={accountId}
-                supabase={supabase}
-                accountId={accountId}
-                keysets={results.data}
-                sort={sort}
-                groupBy={groupBy}
-              />
-            </Suspense>
-          </CatchBoundary>
-        )}
-      </QueryErrorResetBoundary>
+      <>
+        <QueryErrorResetBoundary>
+          {() => (
+            <CatchBoundary
+              getResetKey={() => resetKey}
+              errorComponent={FavouritesError}
+              onCatch={(error) => console.error("Could not load favourites.", error)}
+            >
+              <Suspense fallback={<ResultsLoading />}>
+                <FavouriteResults
+                  key={accountId}
+                  supabase={supabase}
+                  accountId={accountId}
+                  keysets={keysets}
+                  entries={entries}
+                  sort={sort}
+                  groupBy={groupBy}
+                />
+              </Suspense>
+            </CatchBoundary>
+          )}
+        </QueryErrorResetBoundary>
+        {pagination}
+      </>
     );
   }
-  return <ResultsGrid keysets={results.data} sort={sort} groupBy={groupBy} />;
+  return (
+    <>
+      <ResultsGrid keysets={keysets} entries={entries} sort={sort} groupBy={groupBy} />
+      {pagination}
+    </>
+  );
 }
 
 function FavouritesError({ reset }: ErrorComponentProps) {
@@ -168,13 +186,22 @@ interface FavouriteResultsProps {
   supabase: ReturnType<typeof createClient>;
   accountId: string;
   keysets: Array<Keyset>;
+  entries: Array<KeysetGridEntry>;
   sort: SortSelection<SearchSortBy>;
   groupBy: KeysetGrouping;
 }
 
-function FavouriteResults({ supabase, accountId, keysets, sort, groupBy }: FavouriteResultsProps) {
-  const keysetIds = keysets.map(({ id }) => id);
-  const favourites = useSuspenseQuery(favouriteKeysetsOptions(supabase, accountId, keysetIds));
+function FavouriteResults({
+  supabase,
+  accountId,
+  keysets,
+  entries,
+  sort,
+  groupBy,
+}: FavouriteResultsProps) {
+  const keysetIds = useMemo(() => keysets.map(({ id }) => id), [keysets]);
+  const deferredIds = useDeferredValue(keysetIds);
+  const favourites = useSuspenseQuery(favouriteKeysetsOptions(supabase, accountId, deferredIds));
   useFetchErrorSnackbar(
     favourites.isRefetchError,
     favourites.errorUpdatedAt,
@@ -185,8 +212,10 @@ function FavouriteResults({ supabase, accountId, keysets, sort, groupBy }: Favou
   return (
     <ResultsGrid
       keysets={keysets}
+      entries={entries}
       accountId={accountId}
       favourites={favourites.data}
+      favouriteKeysetIds={deferredIds}
       sort={sort}
       groupBy={groupBy}
     />
@@ -195,13 +224,23 @@ function FavouriteResults({ supabase, accountId, keysets, sort, groupBy }: Favou
 
 interface ResultsGridProps {
   keysets: Array<Keyset>;
+  entries: Array<KeysetGridEntry>;
   accountId?: string;
   favourites?: Array<string>;
+  favouriteKeysetIds?: Array<string>;
   sort: SortSelection<SearchSortBy>;
   groupBy: KeysetGrouping;
 }
 
-function ResultsGrid({ keysets, accountId, favourites, sort, groupBy }: ResultsGridProps) {
+function ResultsGrid({
+  keysets,
+  entries,
+  accountId,
+  favourites,
+  favouriteKeysetIds,
+  sort,
+  groupBy,
+}: ResultsGridProps) {
   const { view } = useView();
   const Results = view === "list" ? KeysetList : KeysetGrid;
   const headingId = useId();
@@ -209,11 +248,12 @@ function ResultsGrid({ keysets, accountId, favourites, sort, groupBy }: ResultsG
   const sortFields = {
     name: copy.sort.name,
     designer: copy.sort.designer,
+    vendor: copy.sort.vendor,
     gb_launch: copy.sort.groupBuy,
     ic_date: copy.sort.interestCheck,
   };
   const sortOrder =
-    sort.sortBy === "name" || sort.sortBy === "designer"
+    sort.sortBy === "name" || sort.sortBy === "designer" || sort.sortBy === "vendor"
       ? sort.sortDir === "asc"
         ? copy.sort.ascending
         : copy.sort.descending
@@ -231,8 +271,9 @@ function ResultsGrid({ keysets, accountId, favourites, sort, groupBy }: ResultsG
         </h1>
         <Results
           keysets={keysets}
+          orderedEntries={entries}
+          suspendPalette={false}
           groupBy={resolvedGroupBy}
-          designerOrder={sort.sortBy === "designer" ? sort.sortDir : undefined}
           renderSummary={(displayedCount) => (
             <output {...bem("summary")}>
               <span>{copy.results.summary(displayedCount)}</span>
@@ -245,7 +286,11 @@ function ResultsGrid({ keysets, accountId, favourites, sort, groupBy }: ResultsG
                   <FavouriteAction
                     keyset={keyset}
                     accountId={accountId}
-                    selected={favourites?.includes(keyset.id)}
+                    selected={
+                      favouriteKeysetIds?.includes(keyset.id)
+                        ? favourites?.includes(keyset.id)
+                        : undefined
+                    }
                   />
                 )
               : undefined

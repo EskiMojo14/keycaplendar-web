@@ -182,8 +182,10 @@ result changes, and the selected row's thumbnail and text transition to and
 from the detail page. Unsupported transitions and reduced motion update
 immediately. Signed-in lists use the same favourite mutation and feedback as
 Search.
-Columns follow list and keyboard order from top to bottom; each column has
-rounded outer corners, including when its last row is unpaired.
+Wide lists follow list and keyboard order from left to right, then top to bottom.
+Appending results fills the next available cell without rebalancing existing
+items between columns. Each column has rounded outer corners, including when
+its last row is unpaired.
 
 ## Migrating from the standard default
 

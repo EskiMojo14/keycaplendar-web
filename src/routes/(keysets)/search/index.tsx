@@ -30,7 +30,7 @@ import { useAppDispatch } from "#/shared/store/hooks";
 import { SearchResults } from "./-components/results";
 import { SearchSort } from "./-components/sort";
 import * as copy from "./-copy";
-import { favouriteKeysetsAccountOptions, keysetSearchOptions, searchResultLimit } from "./-queries";
+import { favouriteKeysetsAccountOptions, keysetSearchOptions } from "./-queries";
 import { searchSortBySchema } from "./-sort-constants";
 
 import resultsStyles from "./-components/results/index.css?url";
@@ -70,24 +70,32 @@ export const Route = createFileRoute("/(keysets)/search/")({
     query: search.query?.trim() ?? "",
     sortBy: search.sortBy,
     sortDir: search.sortDir,
+    groupBy: search.groupBy ?? defaultKeysetGrouping(search.sortBy),
   }),
   loader: async ({
     context: { queryClient, supabase, account },
-    deps: { query, sortBy, sortDir },
+    deps: { query, sortBy, sortDir, groupBy },
     cause,
   }) => {
     if (!query) return { palettes: [] };
-    const options = keysetSearchOptions(supabase, account?.id ?? null, query, searchResultLimit, {
-      sortBy,
-      sortDir,
-    });
+    const options = keysetSearchOptions(
+      supabase,
+      account?.id ?? null,
+      query,
+      { sortBy, sortDir },
+      groupBy,
+    );
     // Let deferred rendering own subsequent reads; waiting here replaces the page with router pending UI.
     const keysets =
       typeof window !== "undefined" && cause === "stay"
         ? queryClient.getQueryData(options.queryKey)
-        : await queryClient.query({ ...options, staleTime: "static" }).catch(noop);
+        : await queryClient.infiniteQuery({ ...options, staleTime: "static" }).catch(noop);
     const palettes = new Set(
-      keysets?.flatMap(({ seed_color }) => (seed_color ? [seed_color.slice(1)] : [])),
+      keysets?.pages.flatMap((page) =>
+        page.entries.flatMap(({ keyset }) =>
+          keyset.seed_color ? [keyset.seed_color.slice(1)] : [],
+        ),
+      ),
     );
     return { palettes: [...palettes] };
   },
@@ -243,17 +251,22 @@ function useSearchProgress(fetching: boolean) {
 
 // oxlint-disable-next-line react/only-export-components
 function SearchAppBar() {
-  const { query = "", sortBy, sortDir } = Route.useSearch();
+  const {
+    query = "",
+    sortBy,
+    sortDir,
+    groupBy = defaultKeysetGrouping(sortBy),
+  } = Route.useSearch();
   const { supabase, account } = Route.useRouteContext();
   const options = keysetSearchOptions(
     supabase,
     account?.id ?? null,
     query.trim(),
-    searchResultLimit,
     {
       sortBy,
       sortDir,
     },
+    groupBy,
   );
   const fetchingResults = useIsFetching({ queryKey: options.queryKey, exact: true });
   const favourites = favouriteKeysetsAccountOptions(account?.id ?? null);

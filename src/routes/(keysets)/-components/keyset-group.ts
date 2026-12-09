@@ -11,6 +11,7 @@ export const keysetGroupingSchema = v.picklist([
   "none",
   "profile",
   "designer",
+  "vendor",
   "gb_launch",
   "ic_date",
 ]);
@@ -26,6 +27,7 @@ export const keysetGroupingOptions: ReadonlyArray<AutocompleteFieldOption<Keyset
   { value: "none", label: copy.grouping.none },
   { value: "profile", label: copy.grouping.profile },
   { value: "designer", label: copy.grouping.designer },
+  { value: "vendor", label: copy.grouping.vendor },
   { value: "gb_launch", label: copy.grouping.groupBuy },
   { value: "ic_date", label: copy.grouping.interestCheck },
 ];
@@ -50,6 +52,12 @@ const monthFormatter = new Intl.DateTimeFormat("en-GB", {
 });
 
 export function keysetGroups(keyset: Keyset, groupBy: KeysetGroupBy): Array<string> {
+  if (groupBy === "vendor") {
+    if (!keyset.vendors) {
+      throw new Error(`Keyset ${keyset.id} requires vendor memberships for vendor grouping.`);
+    }
+    return keyset.vendors.length ? [...new Set(keyset.vendors)] : [copy.grouping.noVendor];
+  }
   if (groupBy === "designer") {
     if (!keyset.designers.length) {
       throw new Error(`Keyset ${keyset.id} must have at least one designer.`);

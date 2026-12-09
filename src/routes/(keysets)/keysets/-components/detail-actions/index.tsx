@@ -7,11 +7,16 @@ import {
   useQueryClient,
   useQueryErrorResetBoundary,
   useSuspenseQuery,
+  type InfiniteData,
 } from "@tanstack/react-query";
 import { CatchBoundary, type ErrorComponentProps } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { Suspense, useCallback, type ReactNode } from "react";
 
+import {
+  exploreKeysetsAccountKey,
+  type ExploreKeysetPage,
+} from "#/routes/(keysets)/(explore)/-queries";
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
 import {
   favouriteKeysetsAccountOptions,
@@ -24,7 +29,6 @@ import { LoadingIndicator } from "#/shared/components/loading-indicator";
 import { useSeedColor } from "#/shared/components/prefs/context";
 import { MdSymbol } from "#/shared/components/symbol";
 import { Toolbar } from "#/shared/components/toolbar";
-import type { Keyset } from "#/shared/lib/keysets";
 import { showSnackbar } from "#/shared/lib/snackbar";
 import type { createClient } from "#/shared/lib/supabase";
 import {
@@ -400,6 +404,10 @@ function SavedSetsData({
           category === "hidden"
             ? queryClient.cancelQueries({ queryKey: keysetSearchAccountKey(accountId) })
             : undefined,
+        explore:
+          category === "hidden"
+            ? queryClient.cancelQueries({ queryKey: exploreKeysetsAccountKey(accountId) })
+            : undefined,
       });
     },
     onSuccess: (saved, { category, selected }) => {
@@ -425,9 +433,27 @@ function SavedSetsData({
         );
       }
       if (category === "hidden" && !selected) {
-        queryClient.setQueriesData<Array<Keyset>>(
+        queryClient.setQueriesData<InfiniteData<ExploreKeysetPage, number>>(
           { queryKey: keysetSearchAccountKey(accountId) },
-          (previous) => previous?.filter((keyset) => keyset.id !== keysetId),
+          (previous) =>
+            previous && {
+              ...previous,
+              pages: previous.pages.map((page) => ({
+                ...page,
+                entries: page.entries.filter(({ keyset }) => keyset.id !== keysetId),
+              })),
+            },
+        );
+        queryClient.setQueriesData<InfiniteData<ExploreKeysetPage, number>>(
+          { queryKey: exploreKeysetsAccountKey(accountId) },
+          (previous) =>
+            previous && {
+              ...previous,
+              pages: previous.pages.map((page) => ({
+                ...page,
+                entries: page.entries.filter(({ keyset }) => keyset.id !== keysetId),
+              })),
+            },
         );
       }
     },
@@ -440,6 +466,7 @@ function SavedSetsData({
           queryKey: favouriteKeysetsAccountOptions(accountId).queryKey,
         }),
         search: queryClient.invalidateQueries({ queryKey: keysetSearchAccountKey(accountId) }),
+        explore: queryClient.invalidateQueries({ queryKey: exploreKeysetsAccountKey(accountId) }),
       });
     },
     onError: (error) => {

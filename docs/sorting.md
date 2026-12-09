@@ -67,19 +67,18 @@ The optional `grouping` prop adds a **Group by** picker with its own `label`,
 Changing grouping never calls the sorting callback. Consumers without grouping,
 such as the admin user list, omit the prop.
 
-Explore, Search and My Sets offer **None**, **Profile**, **Designer**, **Group-buy month** and
-**IC month**. Picking a different sort field resets grouping to its default:
-Profile for Name, Designer for Designer, the matching month for a date field,
+Explore, Search and My Sets offer **None**, **Profile**, **Designer**, **Vendor**,
+**Group-buy month** and **IC month**. Picking a different sort field resets grouping to its default:
+Profile for Name, Designer for Designer, Vendor for Vendor, the matching month for a date field,
 and None for Best match.
 After that, grouping can be overridden independently, including when sorting by
 Best match. Changing only sort direction preserves the grouping selection.
 
-Groups appear in the order of their first member in the sorted results. Cards
-retain their relative sort order within each group. Each group appears once,
-even when its members were interleaved before grouping. Group-buy dates with
+The shared [catalogue query](catalogue-results.md) orders groups before paging,
+in the selected direction, then applies the selected sort within each group.
+Each group remains contiguous across pages. Group-buy dates with
 year or quarter precision retain those less-specific headings, and missing dates
-use **No date**. Search groups only its returned top matches; grouping does not
-change the query, limit or selected matches.
+use **No date**, ordered last in either direction.
 
 Designer grouping repeats a collaborative keyset in each of its designers'
 groups. The first displayed occurrence alone owns its whole-card sort and tab
@@ -90,13 +89,17 @@ see [Designer membership](data-authorization.md#designer-membership).
 
 Sorting by Designer orders sets by their alphabetically first designer,
 case-insensitively, with set name and ID as tie-breakers. Search applies this
-order before its result limit. When also grouped by Designer, headings are
-alphabetical in the chosen direction and each group orders its sets by name,
-including collaborations whose first designer is in another group. Other
-groupings preserve the selected sort order within each group.
+order before paging. When also grouped by Designer, headings are
+alphabetical in the chosen direction. Every occurrence retains the full
+designer sort key, including collaborations whose first designer is in another group.
+
+Sorting by Vendor follows the same first-member rule using distinct listing
+vendors. Vendor grouping repeats sets once per vendor, not once per listing.
+Sets without listings use **No vendor** and remain last in either direction.
+Vendor sorting defaults to A–Z; set name and ID break ties.
 
 All three routes persist grouping in `groupBy`, with values `none`, `profile`,
-`designer`, `gb_launch` and `ic_date`. When absent, it uses the current sort's default.
+`designer`, `vendor`, `gb_launch` and `ic_date`. When absent, it uses the current sort's default.
 Search and My Sets' existing `grouped=false` links are read as `groupBy=none`, while `grouped=true`
 retains the default. An explicit `groupBy` takes precedence.
 
@@ -114,7 +117,7 @@ current tab's defaults:
 Values matching the current tab's sort defaults are omitted when changing
 the sort. Tabs without explicit overrides adopt their own defaults. Selecting
 the tab's default sort field also uses its default direction. Other fields use
-their normal direction default when `sortDir` is absent, so a Name or Designer
+their normal direction default when `sortDir` is absent, so a Name, Designer or Vendor
 override remains A–Z across tabs. Changing the sort field
 resets grouping to the field's default; changing direction preserves an explicit
 grouping choice. Changes replace the current history entry without scrolling

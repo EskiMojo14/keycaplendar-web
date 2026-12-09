@@ -64,11 +64,14 @@ current catalogue results are being fetched or their favourites are loading for
 the first time, and stays visible for at least 500 ms to avoid a distracting
 flash. Refreshing existing favourites after saving does not show search progress.
 Results update as soon as they are ready.
-Signed-in users' hidden sets are excluded before the 24-result limit. They
+Signed-in users' hidden sets are excluded before pagination. Search initially
+shows up to 24 group occurrences and loads more near the end of the results,
+with a manual load-more button and retry feedback. Hidden sets
 remain available in My Sets and on their direct detail pages; unhiding them
 restores them to search. Search results are cached separately for each account.
-Explore currently contains placeholders; future catalogue views there must
-apply the same hidden-set exclusion.
+Explore applies the same hidden-set exclusion. All three pages use the shared
+[catalogue results](catalogue-results.md) query, with grouping and sorting
+applied by the database before pagination.
 
 ```tsx
 import { SearchSuggestions } from "#/shared/components/search/search-suggestions";

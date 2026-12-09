@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { KeysetCard } from "#/routes/(keysets)/-components/keyset-card";
-import type { KeysetGroupBy } from "#/routes/(keysets)/-components/keyset-group";
+import type { KeysetGridEntry, KeysetGroupBy } from "#/routes/(keysets)/-components/keyset-group";
 import { useKeysetGridTransition } from "#/routes/(keysets)/-components/use-keyset-grid-transition";
 import { useKeysetResultEntries } from "#/routes/(keysets)/-components/use-keyset-result-entries";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
@@ -16,6 +16,7 @@ export interface KeysetGridProps {
   keysets: Array<Keyset>;
   groupBy?: KeysetGroupBy;
   designerOrder?: "asc" | "desc";
+  orderedEntries?: Array<KeysetGridEntry>;
   suspendPalette?: boolean;
   renderActions?: (keyset: Keyset) => ReactNode;
   renderSummary?: (displayedCount: number) => ReactNode;
@@ -25,12 +26,13 @@ export function KeysetGrid({
   keysets,
   groupBy,
   designerOrder,
+  orderedEntries,
   suspendPalette,
   renderActions,
   renderSummary,
 }: KeysetGridProps) {
   const detailSource = useAppSelector(selectKeysetDetailTransitionSource);
-  const entries = useKeysetResultEntries(keysets, groupBy, designerOrder);
+  const entries = useKeysetResultEntries(keysets, groupBy, designerOrder, orderedEntries);
   const { displayedEntries, displayedGroupBy, gridRef } = useKeysetGridTransition(entries, groupBy);
   const selectedEntry = displayedEntries.find(
     ({ group, keyset }) => JSON.stringify([group, keyset.id]) === detailSource?.occurrence,

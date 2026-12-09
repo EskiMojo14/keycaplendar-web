@@ -126,6 +126,28 @@ export const SortedByDesigner = meta.story({
   },
 });
 
+export const GroupedByVendor = meta.story({
+  args: {
+    groupBy: "vendor",
+    keysets: [
+      { ...lichResult, vendors: ["North Keys", "South Keys", "North Keys"] },
+      { ...mizuResult, vendors: ["North Keys"] },
+      { ...mizuResult, id: "unlisted", colorway: "Unlisted", vendors: [] },
+    ],
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getAllByRole("heading").map((heading) => heading.textContent)).toEqual([
+      "North Keys",
+      "KAT Lich",
+      "WS Mizu",
+      "South Keys",
+      "KAT Lich",
+      "No vendor",
+      "WS Unlisted",
+    ]);
+  },
+});
+
 export const SelectedDesignerOccurrence = meta.story({
   args: {
     groupBy: "designer",
@@ -150,6 +172,20 @@ export const SelectedDesignerOccurrence = meta.story({
       );
     },
   ],
+});
+
+export const ServerOrderedGroup = meta.story({
+  args: {
+    groupBy: "designer",
+    keysets: [{ ...lichResult, designers: ["Alice", "Zoe"] }],
+    orderedEntries: [{ keyset: { ...lichResult, designers: ["Alice", "Zoe"] }, group: "Alice" }],
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { name: "Alice" })).toBeVisible();
+    await expect(canvas.queryByRole("heading", { name: "Zoe" })).not.toBeInTheDocument();
+    await expect(canvas.getAllByRole("link", { name: "KAT Lich" })).toHaveLength(1);
+    await expect(canvas.getByText("Alice and Zoe")).toBeVisible();
+  },
 });
 
 const addToFavourites = fn();
