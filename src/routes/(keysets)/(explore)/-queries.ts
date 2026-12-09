@@ -18,11 +18,15 @@ export function exploreKeysetsOptions(
   sort: SortSelection<KeysetSortBy>,
   groupBy: KeysetGrouping,
   profiles?: ReadonlyArray<string>,
+  regions?: ReadonlyArray<string>,
+  vendors?: ReadonlyArray<string>,
 ) {
   return keysetResultsOptions(supabase, exploreKeysetsAccountKey(accountId), {
     tab,
     sort,
     groupBy,
     profiles,
+    regions,
+    vendors,
   });
 }

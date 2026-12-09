@@ -5,15 +5,24 @@ ordered group occurrences from the invoker-security `keyset_result_entries`
 view. Filtering, grouping and sorting happen before the Data API applies the
 requested page range.
 
-Explore's profile filter is applied inside the RPC before group totals and
-pagination. An omitted profile selection includes every profile, including
-profiles added later; an empty selection matches no sets. Selected profile
-names are stored in the URL and retained across Explore tabs.
+Explore's profile, listing region and vendor filters are applied inside the RPC
+before group totals and pagination. An omitted selection includes all values,
+including values added later; an empty selection matches no sets. Selections
+are stored in the URL and retained across Explore tabs. Values within a filter
+are alternatives; active filters combine. When both listing filters are active,
+one listing must match both. Unlisted sets remain visible when both listing
+filters are unrestricted. Vendor grouping includes only vendors whose listings
+match the active listing filters, and group totals reflect those occurrences.
+Region and vendor options are read through invoker-security RPCs returning
+complete arrays, avoiding Data API row limits; regions come from listings and
+vendors from the vendor catalogue.
 The shared `FilterControls` combines a multiple-selection autocomplete with
 All, None and Invert actions. Its controlled `value` uses `undefined` for all,
 an empty array for none, and an array for a partial selection. Disabled options
 are excluded from bulk actions. Explore renders these controls inline in its
 filter drawer.
+On wide screens the drawer remains alongside the catalogue while its controls
+scroll independently; on smaller screens it is a scrollable modal sheet.
 
 ## Ordering and pagination
 

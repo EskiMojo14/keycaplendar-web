@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { QueryClient } from "@tanstack/react-query";
 
+import { keysetResultsOptions } from "#/routes/(keysets)/-result-queries";
 import {
   seedKeysets,
   supabaseFixtures,
@@ -150,4 +151,150 @@ test("profile filters apply before group counts and pagination", async ({
   const none = exploreKeysetsOptions(supabase, null, "archive", sort, "designer", []);
   const empty = await client.infiniteQuery(none);
   expect(empty.pages[0]?.entries).toEqual([]);
+});
+
+test("listing filters match one listing and count matching vendor occurrences before paging", async ({
+  supabase,
+  supabaseAdmin: admin,
+  testStack,
+}) => {
+  const suffix = randomUUID();
+  const profile = `Listing filters ${suffix}`;
+  const north = `North ${suffix}`;
+  const south = `South ${suffix}`;
+  const europe = `Europe ${suffix}`;
+  const asia = `Asia ${suffix}`;
+  const ids = Array.from({ length: 4 }, (_, index) => `listing-filter-${suffix}-${index}`);
+  const [shared, second, split, unlisted] = ids;
+  if (!shared || !second || !split || !unlisted) throw new Error("Missing listing fixtures.");
+  testStack.defer(async () => {
+    await admin.from("profiles").delete().eq("name", profile).throwOnError();
+    await admin.from("vendors").delete().in("name", [north, south]).throwOnError();
+  });
+  testStack.defer(async () => {
+    await admin.from("keysets").delete().in("id", ids).throwOnError();
+  });
+  await admin.from("profiles").insert({ name: profile }).throwOnError();
+  await admin
+    .from("vendors")
+    .insert([
+      { name: north, country: "GB" },
+      { name: south, country: "GB" },
+    ])
+    .throwOnError();
+  await seedKeysets(
+    ids.map((id, index) => ({
+      id,
+      profile,
+      colorway: String(index),
+      ic_date: "2020-01-01",
+      thumbnail: "",
+      details: "",
+      designers: ["eskimojo"],
+    })),
+  );
+  await admin
+    .from("listings")
+    .insert([
+      { keyset_id: shared, vendor_name: north, regions: [europe, asia] },
+      { keyset_id: shared, vendor_name: south, regions: [asia] },
+      { keyset_id: second, vendor_name: north, regions: [europe] },
+      { keyset_id: split, vendor_name: north, regions: [asia] },
+      { keyset_id: split, vendor_name: south, regions: [europe] },
+    ])
+    .throwOnError();
+
+  const client = new QueryClient();
+  testStack.defer(() => client.clear());
+  const selection = {
+    tab: "archive",
+    sort: { sortBy: "name", sortDir: "asc" },
+    groupBy: "vendor",
+    profiles: [profile],
+    regions: [europe],
+    vendors: [north],
+  } as const;
+  const options = keysetResultsOptions(supabase, ["listing-test", null], selection, 1);
+  const result = await client.infiniteQuery({ ...options, pages: 3 });
+  expect(
+    result.pages
+      .flatMap((page) => page.entries)
+      .map(({ keyset, group, groupCount }) => ({
+        id: keyset.id,
+        group,
+        groupCount,
+      })),
+  ).toEqual([
+    { id: shared, group: north, groupCount: 2 },
+    { id: second, group: north, groupCount: 2 },
+  ]);
+  expect(result.pages[0]?.next).toBe(1);
+  expect(result.pages.at(-1)?.next).toBeUndefined();
+
+  const regionOnly = await client.infiniteQuery({
+    ...keysetResultsOptions(
+      supabase,
+      ["listing-test", null],
+      {
+        ...selection,
+        vendors: undefined,
+        regions: [europe, asia],
+      },
+      10,
+    ),
+  });
+  expect(
+    regionOnly.pages
+      .flatMap((page) => page.entries)
+      .filter(({ keyset }) => keyset.id === shared)
+      .map(({ group }) => group),
+  ).toEqual([north, south]);
+  const europeOnly = await client.infiniteQuery(
+    keysetResultsOptions(
+      supabase,
+      ["listing-test", null],
+      {
+        ...selection,
+        vendors: undefined,
+      },
+      10,
+    ),
+  );
+  expect(
+    europeOnly.pages
+      .flatMap((page) => page.entries)
+      .filter(({ keyset }) => keyset.id === shared)
+      .map(({ group }) => group),
+  ).toEqual([north]);
+  const unfiltered = await client.infiniteQuery(
+    keysetResultsOptions(
+      supabase,
+      ["listing-test", null],
+      {
+        ...selection,
+        groupBy: "none",
+        vendors: undefined,
+        regions: undefined,
+      },
+      10,
+    ),
+  );
+  expect(unfiltered.pages[0]?.entries.map(({ keyset }) => keyset.id)).toEqual(ids);
+  for (const empty of [{ regions: [] }, { vendors: [] }]) {
+    const none = await client.infiniteQuery(
+      keysetResultsOptions(
+        supabase,
+        ["listing-test", null],
+        {
+          ...selection,
+          ...empty,
+        },
+        10,
+      ),
+    );
+    expect(none.pages[0]?.entries).toEqual([]);
+  }
+  const { data: regions, error } = await supabase.rpc("listing_regions");
+  if (error) throw error;
+  expect(regions).toEqual(expect.arrayContaining([europe, asia]));
 });

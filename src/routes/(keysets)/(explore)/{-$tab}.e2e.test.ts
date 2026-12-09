@@ -97,6 +97,49 @@ test("profile filters persist across tabs and reloads", async ({ explorePage, pa
   await expect(page).toHaveURL((url) => !url.searchParams.has("profiles"));
 });
 
+test("listing filters persist across tabs and reloads", async ({ explorePage, page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await explorePage.goto();
+  await page.getByRole("button", { name: "Sort and filter" }).click();
+  const sheet = page.getByRole("dialog", { name: "Sort and filter" });
+  await sheet.getByRole("button", { name: "Select no Regions" }).click();
+  await sheet.getByRole("button", { name: "Select no Vendors" }).click();
+  await expect(page.getByRole("heading", { name: "No matching sets" })).toBeVisible();
+  await expect(page).toHaveURL(
+    (url) => url.searchParams.has("regions") && url.searchParams.has("vendors"),
+  );
+  await explorePage.getTab("archive").select();
+  await page.reload();
+  await page.getByRole("button", { name: "Sort and filter" }).click();
+  await expect(sheet.getByRole("combobox", { name: "Regions" })).toHaveValue("None selected");
+  await expect(sheet.getByRole("combobox", { name: "Vendors" })).toHaveValue("None selected");
+  await sheet.getByRole("button", { name: "Select all Regions" }).click();
+  await sheet.getByRole("button", { name: "Select all Vendors" }).click();
+  await expect(page).toHaveURL(
+    (url) => !url.searchParams.has("regions") && !url.searchParams.has("vendors"),
+  );
+});
+
+test("the standard filter drawer and catalogue scroll independently", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 650 });
+  await page.goto("/archive");
+  await page.getByRole("button", { name: "Sort and filter" }).click();
+  const sheet = page.getByRole("dialog", { name: "Sort and filter" });
+  const body = sheet.locator(".side-sheet__body");
+  const pageScroller = page.locator(".navigation-rail-layout__content");
+  await expect(sheet.getByRole("combobox", { name: "Vendors" })).toBeAttached();
+  await body.hover();
+  await page.mouse.wheel(0, 800);
+  await expect.poll(() => body.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+  expect(await pageScroller.evaluate((element) => element.scrollTop)).toBe(0);
+  await expect(sheet.getByRole("combobox", { name: "Vendors" })).toBeInViewport();
+  await page.getByRole("main").hover({ position: { x: 30, y: 200 } });
+  await page.mouse.wheel(0, 700);
+  await expect.poll(() => pageScroller.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+  await expect(sheet.getByRole("button", { name: "Close" })).toBeInViewport();
+  await expect(sheet.getByRole("combobox", { name: "Vendors" })).toBeInViewport();
+});
+
 test("Explore uses each tab's defaults when the URL has no sort overrides", async ({
   explorePage,
   page,

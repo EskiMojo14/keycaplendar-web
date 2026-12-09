@@ -43,8 +43,14 @@ type ExploreStoryProps = ComponentProps<typeof ExploreContent>;
 interface ResultRequest {
   p_group_by: string;
   p_profiles?: Array<string>;
+  p_regions?: Array<string>;
+  p_vendors?: Array<string>;
 }
 type ResultExample = (typeof examples)[number] & { group_value: string | null };
+const listings = [
+  { id: katLich.id, vendor: "Example Keys", regions: ["Europe", "United Kingdom"] },
+  { id: wsMizu.id, vendor: "Other Keys", regions: ["Asia"] },
+];
 
 function ExploreStory(args: ExploreStoryProps) {
   const [selection, setSelection] = useState({
@@ -52,6 +58,8 @@ function ExploreStory(args: ExploreStoryProps) {
     sortDir: args.sortDir,
     groupBy: args.groupBy,
     profiles: args.profiles,
+    regions: args.regions,
+    vendors: args.vendors,
   });
   const defaults = exploreSortDefaults[args.tab];
   const modified =
@@ -65,7 +73,11 @@ function ExploreStory(args: ExploreStoryProps) {
         actions={
           <ExploreFiltersAction
             modified={modified}
-            filtersModified={selection.profiles !== undefined}
+            filtersModified={
+              selection.profiles !== undefined ||
+              selection.regions !== undefined ||
+              selection.vendors !== undefined
+            }
           />
         }
       />
@@ -100,6 +112,14 @@ function ExploreStory(args: ExploreStoryProps) {
           setSelection((previous) => ({ ...previous, profiles }));
           args.onProfilesChange(profiles);
         }}
+        onRegionsChange={(regions) => {
+          setSelection((previous) => ({ ...previous, regions }));
+          args.onRegionsChange(regions);
+        }}
+        onVendorsChange={(vendors) => {
+          setSelection((previous) => ({ ...previous, vendors }));
+          args.onVendorsChange(vendors);
+        }}
       />
     </>
   );
@@ -118,6 +138,8 @@ const meta = preview.meta({
     onGroupByChange: fn(),
     onResetSort: fn(),
     onProfilesChange: fn(),
+    onRegionsChange: fn(),
+    onVendorsChange: fn(),
   },
   render: (args) => <ExploreStory {...args} />,
   parameters: {
@@ -144,11 +166,24 @@ const meta = preview.meta({
   beforeEach({ msw }) {
     msw.use(
       http.post<never, ResultRequest>(endpoint, async ({ request }) => {
-        const { p_group_by: groupBy, p_profiles: profiles } = await request.json();
-        const matching =
-          profiles === undefined
-            ? examples
-            : examples.filter((item) => profiles.includes(item.profile));
+        const {
+          p_group_by: groupBy,
+          p_profiles: profiles,
+          p_regions: regions,
+          p_vendors: vendors,
+        } = await request.json();
+        const matching = examples.filter(
+          (item) =>
+            (profiles === undefined || profiles.includes(item.profile)) &&
+            ((regions === undefined && vendors === undefined) ||
+              listings.some(
+                (listing) =>
+                  listing.id === item.id &&
+                  (vendors === undefined || vendors.includes(listing.vendor)) &&
+                  (regions === undefined ||
+                    listing.regions.some((region) => regions.includes(region))),
+              )),
+        );
         const entries = matching.flatMap((keyset): Array<ResultExample> =>
           groupBy === "designer"
             ? keyset.designers.map((designer) => ({ ...keyset, group_value: designer }))
@@ -158,6 +193,12 @@ const meta = preview.meta({
       }),
       http.get("https://explore.storybook.test/rest/v1/profiles", () =>
         HttpResponse.json([{ name: "KAT" }, { name: "WS" }]),
+      ),
+      http.post("https://explore.storybook.test/rest/v1/rpc/listing_regions", () =>
+        HttpResponse.json(["Asia", "Europe", "United Kingdom"]),
+      ),
+      http.post("https://explore.storybook.test/rest/v1/rpc/listing_vendors", () =>
+        HttpResponse.json(["Example Keys", "Other Keys"]),
       ),
     );
   },
@@ -238,6 +279,55 @@ export const ProfileFiltering = meta.story({
     await expect(
       canvas.getByRole("button", { name: "Sort and filter" }),
     ).toHaveAccessibleDescription("Filters changed");
+  },
+});
+
+export const ListingFiltering = meta.story({
+  play: async ({ canvas, userEvent, args }) => {
+    await expect(canvas.findByRole("heading", { name: "KAT Lich" })).resolves.toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Sort and filter" }));
+    await expect(canvas.findByRole("combobox", { name: "Regions" })).resolves.toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Select no Regions" }));
+    await userEvent.click(canvas.getByRole("combobox", { name: "Regions" }));
+    await userEvent.click(canvas.getByRole("option", { name: "Europe" }));
+    await userEvent.keyboard("{Escape}");
+    await expect(canvas.findByRole("heading", { name: "KAT Lich" })).resolves.toBeVisible();
+    await expect(canvas.queryByRole("heading", { name: "WS Mizu" })).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("button", { name: "Select no Vendors" }));
+    await userEvent.click(canvas.getByRole("combobox", { name: "Vendors" }));
+    await userEvent.click(canvas.getByRole("option", { name: "Other Keys" }));
+    await userEvent.keyboard("{Escape}");
+    await expect(canvas.findByRole("heading", { name: "No matching sets" })).resolves.toBeVisible();
+    await expect(args.onRegionsChange).toHaveBeenLastCalledWith(["Europe"]);
+    await expect(args.onVendorsChange).toHaveBeenLastCalledWith(["Other Keys"]);
+    await expect(
+      canvas.getByRole("button", { name: "Sort and filter" }),
+    ).toHaveAccessibleDescription("Filters changed");
+  },
+});
+
+export const FilterOptionsError = meta.story({
+  beforeEach({ msw }) {
+    msw.use(
+      http.post("https://explore.storybook.test/rest/v1/rpc/listing_regions", () =>
+        HttpResponse.json({ message: "Unavailable" }, { status: 400 }),
+      ),
+    );
+  },
+  play: async ({ canvas, userEvent, msw }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Sort and filter" }));
+    await expect(
+      canvas.findByText("Could not load regions.", {}, { timeout: 10_000 }),
+    ).resolves.toBeVisible();
+    await expect(canvas.getByRole("combobox", { name: "Profiles" })).toBeVisible();
+    await expect(canvas.getByRole("combobox", { name: "Vendors" })).toBeVisible();
+    msw.use(
+      http.post("https://explore.storybook.test/rest/v1/rpc/listing_regions", () =>
+        HttpResponse.json(["Europe"]),
+      ),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Retry" }));
+    await expect(canvas.findByRole("combobox", { name: "Regions" })).resolves.toBeVisible();
   },
 });
 
