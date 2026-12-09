@@ -1,8 +1,10 @@
 import { queryOptions } from "@tanstack/react-query";
 
+import type { KeysetGrouping } from "#/routes/(keysets)/-components/keyset-group";
+import { keysetResultsOptions } from "#/routes/(keysets)/-result-queries";
 import type { SortSelection } from "#/shared/components/sort-modal";
-import { searchKeysetsQuery } from "#/shared/lib/keysets";
 import type { createClient } from "#/shared/lib/supabase";
+import { promiseAllKeyed } from "#/utils";
 
 import type { SearchSortBy } from "./-sort-constants";
 
@@ -26,18 +28,27 @@ export function favouriteKeysetsOptions(
     queryKey: [...favouriteKeysetsAccountOptions(accountId).queryKey, sortedKeysetIds],
     retry: 1,
     queryFn: async ({ signal }) => {
-      const { data, error } = await supabase
-        .from("user_keysets")
-        .select("keyset_id")
-        .eq("user_id", accountId)
-        .eq("category", "favorites")
-        .in("keyset_id", sortedKeysetIds)
-        .abortSignal(signal);
-      if (error) {
-        if (!signal.aborted) console.error("Could not load favourites.", error);
-        throw error;
+      const requests: Record<number, Promise<Array<string>>> = {};
+      // Bound both the URL length and response size as infinite results accumulate.
+      for (let offset = 0; offset < sortedKeysetIds.length; offset += 100) {
+        const batch = sortedKeysetIds.slice(offset, offset + 100);
+        requests[offset] = (async () => {
+          const { data, error } = await supabase
+            .from("user_keysets")
+            .select("keyset_id")
+            .eq("user_id", accountId)
+            .eq("category", "favorites")
+            .in("keyset_id", batch)
+            .abortSignal(signal);
+          if (error) {
+            if (!signal.aborted) console.error("Could not load favourites.", error);
+            throw error;
+          }
+          return data.map(({ keyset_id }) => keyset_id);
+        })();
       }
-      return data.map(({ keyset_id }) => keyset_id);
+      const batches = await promiseAllKeyed(requests);
+      return Object.values(batches).flat();
     },
   });
 }
@@ -46,34 +57,14 @@ export function keysetSearchOptions(
   supabase: ReturnType<typeof createClient>,
   accountId: string | null,
   searchTerm: string,
-  limit: number,
   sort: SortSelection<SearchSortBy>,
+  groupBy: KeysetGrouping,
+  pageSize = searchResultLimit,
 ) {
-  // The search cache depends on the account, query and limit, not the transport client.
-  // oxlint-disable-next-line @tanstack/query/exhaustive-deps
-  return queryOptions({
-    queryKey: [...keysetSearchAccountKey(accountId), searchTerm, limit, sort.sortBy, sort.sortDir],
-    retry: 1,
-    queryFn: async ({ signal }) => {
-      let query = searchKeysetsQuery(supabase, searchTerm, accountId);
-      const ascending = sort.sortDir === "asc";
-      if (sort.sortBy === "name") {
-        query = query.order("profile", { ascending }).order("colorway", { ascending });
-      } else if (sort.sortBy === "designer") {
-        query = query
-          .order("sort_designer", { ascending, nullsFirst: false })
-          .order("profile")
-          .order("colorway");
-      } else if (sort.sortBy !== "relevance") {
-        query = query.order(sort.sortBy, { ascending, nullsFirst: false });
-      }
-      if (sort.sortBy !== "relevance") query = query.order("id", { ascending: true });
-      const { data, error } = await query.limit(limit).abortSignal(signal);
-      if (error) {
-        if (!signal.aborted) console.error("Could not load keyset search results.", error);
-        throw error;
-      }
-      return data;
-    },
-  });
+  return keysetResultsOptions(
+    supabase,
+    keysetSearchAccountKey(accountId),
+    { query: searchTerm, sort, groupBy },
+    pageSize,
+  );
 }

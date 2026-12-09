@@ -42,13 +42,24 @@ export const Route = createFileRoute("/(keysets)/_signed-in/my-sets/$tab")({
   },
   validateSearch: v.pipe(v.looseObject({}), v.transform(migrateKeysetGrouping), searchSchema),
   search: { middlewares: [stripSearchParams(v.getDefaults(searchSchema))] },
-  loaderDeps: ({ search }) => ({ sortBy: search.sortBy, sortDir: search.sortDir }),
+  loaderDeps: ({ search }) => ({
+    sortBy: search.sortBy,
+    sortDir: search.sortDir,
+    groupBy: search.groupBy ?? defaultKeysetGrouping(search.sortBy),
+  }),
   loader: async ({ context: { queryClient, supabase, account }, params: { tab }, deps }) => {
     const keysets = await queryClient
-      .query({ ...savedSetsOptions(supabase, account.id, tab, deps), staleTime: "static" })
+      .infiniteQuery({
+        ...savedSetsOptions(supabase, account.id, tab, deps, deps.groupBy),
+        staleTime: "static",
+      })
       .catch(noop);
     const palettes = new Set(
-      keysets?.flatMap(({ seed_color }) => (seed_color ? [seed_color.slice(1)] : [])),
+      keysets?.pages.flatMap((page) =>
+        page.entries.flatMap(({ keyset }) =>
+          keyset.seed_color ? [keyset.seed_color.slice(1)] : [],
+        ),
+      ),
     );
     return { palettes: [...palettes] };
   },

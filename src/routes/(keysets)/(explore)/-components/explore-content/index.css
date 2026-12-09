@@ -23,6 +23,10 @@
     flex-direction: column;
     min-inline-size: 0;
   }
+
+  &__results {
+    min-inline-size: 0;
+  }
 }
 
 .explore-page__content > .tabs__panels > .tabs__route-panel {

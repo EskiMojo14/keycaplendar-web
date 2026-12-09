@@ -12,6 +12,7 @@ import { SnackbarHost } from "#/shared/components/snackbar";
 import { makeQueryClient } from "#/shared/lib/query";
 import { makeStore } from "#/shared/store";
 import preview from "#storybook/preview";
+import { createDisposablePromise } from "#test/common/disposable-promise";
 import katLichThumbnail from "#test/common/fixtures/kat-lich.png?url";
 import { katLich, wsMizu } from "#test/common/fixtures/keysets";
 import wsMizuThumbnail from "#test/common/fixtures/ws-mizu.jpg?url";
@@ -21,7 +22,10 @@ import { MySetsResults } from ".";
 
 import "#/routes/(keysets)/search/-components/results/index.css";
 
-const endpoint = "https://my-sets.storybook.test/rest/v1/keysets_with_status";
+const endpoint = "https://my-sets.storybook.test/rest/v1/rpc/keyset_results";
+interface SortRequest {
+  p_sort_dir: string;
+}
 const supabase = createClient<Database>("https://my-sets.storybook.test", "storybook-public-key", {
   auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
 });
@@ -29,12 +33,20 @@ const keysets = [
   { ...katLich, thumbnail: katLichThumbnail },
   { ...wsMizu, thumbnail: wsMizuThumbnail },
 ];
-const resultsResponse = (rows: typeof keysets) =>
-  HttpResponse.json(rows, { headers: { "Content-Range": `0-${rows.length - 1}/${rows.length}` } });
+type ResultRow = (typeof keysets)[number] & { group_value?: string };
+function resultsResponse(rows: Array<ResultRow>) {
+  return HttpResponse.json(rows);
+}
 
 function RefreshableResults(props: ComponentProps<typeof MySetsResults>) {
   const queryClient = useQueryClient();
-  const options = savedSetsOptions(props.supabase, props.accountId, props.tab, props.sort);
+  const options = savedSetsOptions(
+    props.supabase,
+    props.accountId,
+    props.tab,
+    props.sort,
+    props.groupBy,
+  );
   return (
     <>
       <Button onClick={() => void queryClient.invalidateQueries({ queryKey: options.queryKey })}>
@@ -87,7 +99,7 @@ const meta = preview.meta({
 
 export const Populated = meta.story({
   beforeEach({ msw }) {
-    msw.use(http.get(endpoint, () => resultsResponse(keysets)));
+    msw.use(http.post(endpoint, () => resultsResponse(keysets)));
   },
   play: async ({ canvas }) => {
     await expect(canvas.findByRole("heading", { name: "KAT Lich" })).resolves.toBeVisible();
@@ -107,7 +119,7 @@ export const ListPreference = meta.story({
   ],
   beforeEach({ msw }) {
     msw.use(
-      http.get(endpoint, () => resultsResponse(keysets)),
+      http.post(endpoint, () => resultsResponse(keysets)),
       http.get("https://my-sets.storybook.test/rest/v1/user_keysets", () =>
         HttpResponse.json([{ keyset_id: katLich.id }]),
       ),
@@ -129,6 +141,51 @@ export const ListPreference = meta.story({
   },
 });
 
+const paginatedKeysets = Array.from({ length: 49 }, (_, index) => ({
+  ...keysets[0],
+  id: `saved-page-${index}`,
+  colorway: `Colourway ${index + 1}`,
+}));
+
+export const PaginatedList = meta.story({
+  decorators: [
+    (Story) => (
+      <ViewContext value={{ view: "list", setView: () => {} }}>
+        <Story />
+      </ViewContext>
+    ),
+  ],
+  beforeEach({ msw }) {
+    msw.use(
+      http.post(endpoint, ({ request }) => {
+        const offset = Number(new URL(request.url).searchParams.get("offset") ?? 0);
+        return HttpResponse.json(paginatedKeysets.slice(offset, offset + 49));
+      }),
+      http.get("https://my-sets.storybook.test/rest/v1/user_keysets", () => HttpResponse.json([])),
+    );
+  },
+  play: async ({ canvas, userEvent, msw }) => {
+    const first = await canvas.findByRole("link", { name: "KAT Colourway 1" });
+    const firstFavourite = canvas.getByRole("button", { name: "Favourite KAT Colourway 1" });
+    await waitFor(() => expect(firstFavourite).toHaveAttribute("aria-disabled", "false"));
+    using gate = createDisposablePromise();
+    msw.use(
+      http.get("https://my-sets.storybook.test/rest/v1/user_keysets", async () => {
+        await gate.promise;
+        return HttpResponse.json([{ keyset_id: "saved-page-48" }]);
+      }),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Load more sets" }));
+    await expect(canvas.findByRole("link", { name: "KAT Colourway 49" })).resolves.toBeVisible();
+    await expect(canvas.getByRole("link", { name: "KAT Colourway 1" })).toBe(first);
+    await expect(firstFavourite).toHaveAttribute("aria-disabled", "false");
+    const nextFavourite = canvas.getByRole("button", { name: "Favourite KAT Colourway 49" });
+    await expect(nextFavourite).toHaveAttribute("aria-disabled", "true");
+    gate.resolve();
+    await waitFor(() => expect(nextFavourite).toHaveAttribute("aria-pressed", "true"));
+  },
+});
+
 export const ListFavouritesUnavailable = meta.story({
   decorators: [
     (Story) => (
@@ -139,7 +196,7 @@ export const ListFavouritesUnavailable = meta.story({
   ],
   beforeEach({ msw }) {
     msw.use(
-      http.get(endpoint, () => resultsResponse(keysets)),
+      http.post(endpoint, () => resultsResponse(keysets)),
       http.get("https://my-sets.storybook.test/rest/v1/user_keysets", () =>
         HttpResponse.json({ message: "Unavailable" }, { status: 500 }),
       ),
@@ -170,7 +227,7 @@ export const ListFavouritesUnavailable = meta.story({
 export const GroupedByMonth = meta.story({
   args: { sort: { sortBy: "gb_launch", sortDir: "asc" }, groupBy: "gb_launch" },
   beforeEach({ msw }) {
-    msw.use(http.get(endpoint, () => resultsResponse(keysets)));
+    msw.use(http.post(endpoint, () => resultsResponse(keysets)));
   },
   play: async ({ canvas }) => {
     await expect(canvas.findByRole("heading", { name: "January 2020" })).resolves.toBeVisible();
@@ -182,10 +239,21 @@ export const SortedByDesigner = meta.story({
   args: { sort: { sortBy: "designer", sortDir: "asc" }, groupBy: "designer" },
   beforeEach({ msw }) {
     msw.use(
-      http.get(endpoint, () =>
+      http.post(endpoint, () =>
         resultsResponse([
-          { ...katLich, thumbnail: katLichThumbnail, designers: ["Zoe", "Alice"] },
-          { ...wsMizu, thumbnail: wsMizuThumbnail, designers: ["Zoe"] },
+          {
+            ...katLich,
+            thumbnail: katLichThumbnail,
+            designers: ["Zoe", "Alice"],
+            group_value: "Alice",
+          },
+          {
+            ...katLich,
+            thumbnail: katLichThumbnail,
+            designers: ["Zoe", "Alice"],
+            group_value: "Zoe",
+          },
+          { ...wsMizu, thumbnail: wsMizuThumbnail, designers: ["Zoe"], group_value: "Zoe" },
         ]),
       ),
     );
@@ -204,7 +272,7 @@ export const MonthGroupingWithNameSort = GroupedByMonth.extend({
 
 export const Empty = meta.story({
   beforeEach({ msw }) {
-    msw.use(http.get(endpoint, () => resultsResponse([])));
+    msw.use(http.post(endpoint, () => resultsResponse([])));
   },
   play: async ({ canvas }) => {
     await expect(
@@ -217,9 +285,9 @@ export const Reordered = meta.story({
   render: (args) => <SortableResults {...args} />,
   beforeEach({ msw }) {
     msw.use(
-      http.get(endpoint, ({ request }) => {
-        const order = new URL(request.url).searchParams.get("order");
-        return resultsResponse(order?.startsWith("profile.desc") ? keysets.toReversed() : keysets);
+      http.post<never, SortRequest>(endpoint, async ({ request }) => {
+        const { p_sort_dir } = await request.json();
+        return resultsResponse(p_sort_dir === "desc" ? keysets.toReversed() : keysets);
       }),
     );
   },
@@ -238,7 +306,7 @@ export const Reordered = meta.story({
 export const Loading = meta.story({
   beforeEach({ msw }) {
     msw.use(
-      http.get(endpoint, async () => {
+      http.post(endpoint, async () => {
         await delay("infinite");
         return resultsResponse(keysets);
       }),
@@ -252,14 +320,14 @@ export const Loading = meta.story({
 export const ErrorState = meta.story({
   beforeEach({ msw }) {
     msw.use(
-      http.get(endpoint, () => HttpResponse.json({ message: "Unavailable" }, { status: 400 })),
+      http.post(endpoint, () => HttpResponse.json({ message: "Unavailable" }, { status: 400 })),
     );
   },
   play: async ({ canvas, userEvent, msw }) => {
     await expect(
       canvas.findByRole("heading", { name: "Saved sets could not be loaded" }, { timeout: 5000 }),
     ).resolves.toBeVisible();
-    msw.use(http.get(endpoint, () => resultsResponse(keysets)));
+    msw.use(http.post(endpoint, () => resultsResponse(keysets)));
     await userEvent.click(canvas.getByRole("button", { name: "Retry" }));
     await expect(canvas.findByRole("heading", { name: "KAT Lich" })).resolves.toBeVisible();
   },
@@ -268,14 +336,14 @@ export const ErrorState = meta.story({
 export const EmptyRefreshError = meta.story({
   render: (args) => <RefreshableResults {...args} />,
   beforeEach({ msw }) {
-    msw.use(http.get(endpoint, () => resultsResponse([])));
+    msw.use(http.post(endpoint, () => resultsResponse([])));
   },
   play: async ({ canvas, userEvent, msw }) => {
     await expect(
       canvas.findByRole("heading", { name: "No favourite sets yet" }),
     ).resolves.toBeVisible();
     msw.use(
-      http.get(endpoint, () => HttpResponse.json({ message: "Unavailable" }, { status: 400 })),
+      http.post(endpoint, () => HttpResponse.json({ message: "Unavailable" }, { status: 400 })),
     );
     await userEvent.click(canvas.getByRole("button", { name: "Refresh results" }));
     await waitFor(
@@ -286,7 +354,7 @@ export const EmptyRefreshError = meta.story({
       { timeout: 5000 },
     );
     await expect(canvas.getByRole("heading", { name: "No favourite sets yet" })).toBeVisible();
-    msw.use(http.get(endpoint, () => resultsResponse(keysets)));
+    msw.use(http.post(endpoint, () => resultsResponse(keysets)));
     await userEvent.click(canvas.getByRole("button", { name: "Retry" }));
     await expect(canvas.findByRole("heading", { name: "KAT Lich" })).resolves.toBeVisible();
   },
@@ -295,12 +363,12 @@ export const EmptyRefreshError = meta.story({
 export const Refreshing = meta.story({
   render: (args) => <RefreshableResults {...args} />,
   beforeEach({ msw }) {
-    msw.use(http.get(endpoint, () => resultsResponse(keysets)));
+    msw.use(http.post(endpoint, () => resultsResponse(keysets)));
   },
   play: async ({ canvas, userEvent, msw }) => {
     await canvas.findByRole("heading", { name: "KAT Lich" });
     msw.use(
-      http.get(endpoint, async () => {
+      http.post(endpoint, async () => {
         await delay("infinite");
         return resultsResponse(keysets);
       }),
@@ -316,12 +384,12 @@ export const Refreshing = meta.story({
 export const RefreshError = meta.story({
   render: (args) => <RefreshableResults {...args} />,
   beforeEach({ msw }) {
-    msw.use(http.get(endpoint, () => resultsResponse(keysets)));
+    msw.use(http.post(endpoint, () => resultsResponse(keysets)));
   },
   play: async ({ canvas, userEvent, msw }) => {
     await canvas.findByRole("heading", { name: "KAT Lich" });
     msw.use(
-      http.get(endpoint, () => HttpResponse.json({ message: "Unavailable" }, { status: 400 })),
+      http.post(endpoint, () => HttpResponse.json({ message: "Unavailable" }, { status: 400 })),
     );
     await userEvent.click(canvas.getByRole("button", { name: "Refresh results" }));
     await waitFor(
@@ -332,7 +400,7 @@ export const RefreshError = meta.story({
       { timeout: 5000 },
     );
     await expect(canvas.getByRole("heading", { name: "KAT Lich" })).toBeVisible();
-    msw.use(http.get(endpoint, () => resultsResponse(keysets.slice(1))));
+    msw.use(http.post(endpoint, () => resultsResponse(keysets.slice(1))));
     await userEvent.click(canvas.getByRole("button", { name: "Retry" }));
     await expect(canvas.findByRole("heading", { name: "WS Mizu" })).resolves.toBeVisible();
     await waitFor(() =>

@@ -22,4 +22,7 @@ export function searchKeysetsQuery(
     .is("hidden", null);
 }
 
-export type Keyset = QueryData<ReturnType<typeof keysetsQuery>>[number];
+export type Keyset = QueryData<ReturnType<typeof keysetsQuery>>[number] & {
+  /** Included by catalogue result queries, which support vendor grouping. */
+  vendors?: Array<string> | null;
+};

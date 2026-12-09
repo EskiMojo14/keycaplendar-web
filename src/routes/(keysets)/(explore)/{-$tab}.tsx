@@ -18,6 +18,7 @@ import { ExploreFiltersAction } from "./-components/explore-filter-drawer";
 import { defaultExploreSortDir, exploreSortDefaults, panelId, tabsSchema } from "./-constants";
 import * as copy from "./-copy";
 
+import resultsCss from "#/routes/(keysets)/search/-components/results/index.css?url";
 import exploreCss from "./-components/explore-content/index.css?url";
 import exploreFiltersCss from "./-components/explore-filter-drawer/index.css?url";
 
@@ -46,6 +47,7 @@ export const Route = createFileRoute("/(keysets)/(explore)/{-$tab}")({
         ...metadata.links,
         { rel: "stylesheet", href: exploreCss },
         { rel: "stylesheet", href: exploreFiltersCss },
+        { rel: "stylesheet", href: resultsCss },
       ],
     };
   },

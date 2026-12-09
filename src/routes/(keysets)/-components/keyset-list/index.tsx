@@ -13,13 +13,14 @@ export function KeysetList({
   keysets,
   groupBy,
   designerOrder,
+  orderedEntries,
   suspendPalette,
   renderActions,
   renderSummary,
 }: KeysetGridProps) {
   const detailSource = useAppSelector(selectKeysetDetailTransitionSource);
   const headingId = useId();
-  const entries = useKeysetResultEntries(keysets, groupBy, designerOrder);
+  const entries = useKeysetResultEntries(keysets, groupBy, designerOrder, orderedEntries);
   const { displayedEntries, gridRef } = useKeysetGridTransition<HTMLDivElement>(entries, groupBy);
   const selectedEntry = displayedEntries.find(
     ({ group, keyset }) => JSON.stringify([group, keyset.id]) === detailSource?.occurrence,
@@ -39,7 +40,6 @@ export function KeysetList({
       <div className="search-results__list" ref={gridRef}>
         {Array.from(groups, ([group, members], index) => {
           const groupHeadingId = `${headingId}-${index}`;
-          const columnLength = Math.ceil(members.length / 2);
           return (
             <div key={JSON.stringify([group])}>
               {group !== undefined && (
@@ -47,10 +47,7 @@ export function KeysetList({
                   <h2 id={groupHeadingId}>{group}</h2>
                 </div>
               )}
-              <List
-                aria-labelledby={group === undefined ? undefined : groupHeadingId}
-                style={{ "--keyset-list-rows": columnLength }}
-              >
+              <List aria-labelledby={group === undefined ? undefined : groupHeadingId}>
                 {members.map(({ keyset }, memberIndex) => {
                   const firstInstance = !renderedIds.has(keyset.id);
                   const occurrence = JSON.stringify([group, keyset.id]);
@@ -67,10 +64,8 @@ export function KeysetList({
                       transitionEnabled={detailTransitionEnabled}
                       transitionOccurrence={occurrence}
                       resultTransitionEnabled={firstInstance}
-                      columnStart={memberIndex === 0 || memberIndex === columnLength}
-                      columnEnd={
-                        memberIndex === columnLength - 1 || memberIndex === members.length - 1
-                      }
+                      columnStart={memberIndex < 2}
+                      columnEnd={memberIndex >= members.length - 2}
                       actions={renderActions?.(keyset)}
                     />
                   );

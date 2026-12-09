@@ -133,7 +133,7 @@ test("shows initial loading before the first search results", async ({
   const response = Promise.withResolvers<void>();
   testStack.defer(() => response.resolve());
   network.use(
-    http.post("*/rest/v1/rpc/search_keysets", async () => {
+    http.post("*/rest/v1/rpc/keyset_results", async () => {
       requestStarted.resolve();
       await response.promise;
       return HttpResponse.json([{ ...katLich, thumbnail: "", seed_color: null }]);
@@ -159,7 +159,7 @@ catalogueTest(
     const response = Promise.withResolvers<void>();
     testStack.defer(() => response.resolve());
     network.use(
-      http.post("*/rest/v1/rpc/search_keysets", async () => {
+      http.post("*/rest/v1/rpc/keyset_results", async () => {
         requestStarted.resolve();
         await response.promise;
         return HttpResponse.json([{ ...katLich, thumbnail: "", seed_color: null }]);
@@ -190,7 +190,7 @@ catalogueTest(
     const response = Promise.withResolvers<void>();
     testStack.defer(() => response.resolve());
     network.use(
-      http.post("*/rest/v1/rpc/search_keysets", async () => {
+      http.post("*/rest/v1/rpc/keyset_results", async () => {
         requestStarted.resolve();
         await response.promise;
         return HttpResponse.json([{ ...katLich, thumbnail: "", seed_color: null }]);
@@ -221,7 +221,7 @@ catalogueTest(
     const response = Promise.withResolvers<void>();
     testStack.defer(() => response.resolve());
     network.use(
-      http.post("*/rest/v1/rpc/search_keysets", async () => {
+      http.post("*/rest/v1/rpc/keyset_results", async () => {
         requestStarted.resolve();
         await response.promise;
         return HttpResponse.json([{ ...katLich, thumbnail: "", seed_color: null }]);
@@ -248,7 +248,7 @@ catalogueTest("reports an error if the next search fails", async ({ page, networ
   await page.goto("/search?query=Mizu");
   await expect(page.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
   network.use(
-    http.post("*/rest/v1/rpc/search_keysets", () =>
+    http.post("*/rest/v1/rpc/keyset_results", () =>
       HttpResponse.json({ message: "Unavailable" }, { status: 503 }),
     ),
   );
@@ -269,7 +269,7 @@ catalogueTest(
     const responseSent = Promise.withResolvers<void>();
     testStack.defer(() => response.resolve());
     network.use(
-      http.post("*/rest/v1/rpc/search_keysets", async () => {
+      http.post("*/rest/v1/rpc/keyset_results", async () => {
         requestStarted.resolve();
         await response.promise;
         responseSent.resolve();
@@ -301,7 +301,7 @@ authenticatedTest(
     const response = Promise.withResolvers<void>();
     testStack.defer(() => response.resolve());
     network.use(
-      http.post("*/rest/v1/rpc/search_keysets", () =>
+      http.post("*/rest/v1/rpc/keyset_results", () =>
         HttpResponse.json([{ ...katLich, thumbnail: "", seed_color: null }]),
       ),
       http.get("*/rest/v1/user_keysets", async () => {

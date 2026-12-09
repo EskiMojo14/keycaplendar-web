@@ -4,6 +4,7 @@ export const searchSortBySchema = v.picklist([
   "relevance",
   "name",
   "designer",
+  "vendor",
   "gb_launch",
   "ic_date",
 ]);

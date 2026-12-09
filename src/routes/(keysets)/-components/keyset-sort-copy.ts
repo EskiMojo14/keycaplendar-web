@@ -7,6 +7,7 @@ export const sort = {
   bestMatch: "Best match",
   name: "Name",
   designer: "Designer",
+  vendor: "Vendor",
   groupBuy: "Group-buy launch",
   interestCheck: "IC date",
   ascending: "A-Z",
@@ -20,6 +21,8 @@ export const grouping = {
   none: "None",
   profile: "Profile",
   designer: "Designer",
+  vendor: "Vendor",
+  noVendor: "No vendor",
   groupBuy: "Group-buy month",
   interestCheck: "IC month",
 } as const;

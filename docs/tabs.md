@@ -141,6 +141,20 @@ Read panel content from its committed route match with `getRouteApi(...).usePara
 or `useLoaderData()`. Deriving content from the latest location can replace the
 outgoing content before its snapshot is captured.
 
+Explore reads the catalogue in pages, using the computed catalogue status for
+Calendar (ongoing or future), Live (ongoing), and Previous (closed or cancelled).
+IC includes non-cancelled sets without a group-buy date, Timeline includes sets with one, and
+Archive includes all sets. Signed-in users' hidden sets are excluded. All three
+catalogue pages use shared [server-side grouping and pagination](catalogue-results.md).
+Explore and My Sets load 48 group occurrences per page; Search loads 24.
+More results load near the end of the list, with a manual button and a
+retry if loading fails. The card/list preference and favourite actions are shared
+with Search.
+Appending a page without changing existing result order skips result snapshots;
+sorting and filtering still use the scoped position transition. Favourites for
+newly loaded sets resolve without replacing the result tree or disabling
+already-loaded favourite actions.
+
 The application's router detects navigation between links in the same connected
 group, including programmatic navigation and Back/Forward. It derives direction
 from link order and applies the same full-distance/24px slide and optional

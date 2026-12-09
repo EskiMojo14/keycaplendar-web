@@ -365,9 +365,11 @@ from different clients have no guaranteed ordering. Search reads favourites
 for the displayed results in one account-scoped query and invalidates that
 account's favourite queries after a change. The keyset detail page reads all
 three memberships for the current account and synchronises changes with search
-and My Sets. My Sets joins each category's memberships to the public catalogue,
-using the current account and RLS, and retrieves all pages in a stable order.
-The default sort is name A–Z; name, group-buy launch and IC date are available
+and My Sets. My Sets reads each category's memberships through the shared
+[catalogue results](catalogue-results.md) RPC, using `auth.uid()` and RLS.
+It initially loads 48 group occurrences and loads more near the end, rather than
+fetching the whole saved collection before rendering.
+The default sort is name A–Z; name, designer, vendor, group-buy launch and IC date are available
 in both directions, with missing dates last. Sort choices remain in the URL
 and follow the user between tabs. Pagination is not a snapshot: concurrent
 catalogue or membership changes can affect results across requests.

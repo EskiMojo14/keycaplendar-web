@@ -1,0 +1,76 @@
+import { infiniteQueryOptions } from "@tanstack/react-query";
+
+import type { Tab } from "#/routes/(keysets)/(explore)/-constants";
+import {
+  keysetGroups,
+  type KeysetGridEntry,
+  type KeysetGrouping,
+} from "#/routes/(keysets)/-components/keyset-group";
+import * as copy from "#/routes/(keysets)/-components/keyset-sort-copy";
+import type { SearchSortBy } from "#/routes/(keysets)/search/-sort-constants";
+import type { SortSelection } from "#/shared/components/sort-modal";
+import type { createClient } from "#/shared/lib/supabase";
+import type { UserKeysetCategory } from "#/shared/lib/user-keysets";
+
+export interface KeysetResultPage {
+  entries: Array<KeysetGridEntry>;
+  next: number | undefined;
+}
+
+interface KeysetResultSelection {
+  sort: SortSelection<SearchSortBy>;
+  groupBy: KeysetGrouping;
+  tab?: Tab;
+  query?: string;
+  category?: UserKeysetCategory;
+}
+
+export function keysetResultsOptions(
+  supabase: ReturnType<typeof createClient>,
+  accountKey: readonly [string, string | null],
+  selection: KeysetResultSelection,
+  pageSize = 48,
+) {
+  return infiniteQueryOptions({
+    queryKey: [...accountKey, selection, pageSize],
+    initialPageParam: 0,
+    retry: 1,
+    queryFn: async ({ pageParam, signal }): Promise<KeysetResultPage> => {
+      const { groupBy, sort, tab, query, category } = selection;
+      const { data, error } = await supabase
+        .rpc("keyset_results", {
+          p_group_by: groupBy,
+          p_sort_by: sort.sortBy,
+          p_sort_dir: sort.sortDir,
+          p_tab: tab,
+          p_query: query,
+          p_category: category,
+        })
+        .select("*, ...designers(designers:username)")
+        .range(pageParam, pageParam + pageSize)
+        .abortSignal(signal);
+      if (error) {
+        if (!signal.aborted) console.error("Could not load keyset results.", error);
+        throw error;
+      }
+      return {
+        entries: data.slice(0, pageSize).map((keyset): KeysetGridEntry => {
+          if (groupBy === "none") return { keyset, group: undefined };
+          if (groupBy === "vendor") {
+            return { keyset, group: keyset.group_value ?? copy.grouping.noVendor };
+          }
+          if (groupBy === "designer") {
+            if (keyset.group_value === null) {
+              throw new Error(`Keyset ${keyset.id} is missing its designer occurrence.`);
+            }
+            return { keyset, group: keyset.group_value };
+          }
+          const [group] = keysetGroups(keyset, groupBy);
+          return { keyset, group };
+        }),
+        next: data.length > pageSize ? pageParam + pageSize : undefined,
+      };
+    },
+    getNextPageParam: (page) => page.next,
+  });
+}

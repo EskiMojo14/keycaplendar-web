@@ -41,12 +41,19 @@ export const metadata: Record<Tab, { title: string; description: string }> = {
 };
 
 export const panel: Record<Tab, string> = {
-  calendar: "Calendar is coming soon",
-  live: "Live sets are coming soon",
-  ic: "Interest checks are coming soon",
-  previous: "Previous sets are coming soon",
-  timeline: "Timeline is coming soon",
-  archive: "Archive is coming soon",
+  calendar: "No current or upcoming sets",
+  live: "No live sets",
+  ic: "No interest checks",
+  previous: "No previous sets",
+  timeline: "No sets with group-buy dates",
+  archive: "No sets in the archive",
+};
+
+export const results = {
+  loading: "Loading sets",
+  error: "Could not load sets",
+  refreshError: "Could not refresh sets.",
+  retry: "Retry",
 };
 
 const tab: Record<Tab, { label: string; icon: string; canFill: boolean }> = {

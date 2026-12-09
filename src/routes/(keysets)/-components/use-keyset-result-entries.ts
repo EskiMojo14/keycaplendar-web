@@ -8,8 +8,10 @@ export function useKeysetResultEntries(
   keysets: Array<Keyset>,
   groupBy?: KeysetGroupBy,
   designerOrder?: "asc" | "desc",
+  orderedEntries?: Array<KeysetGridEntry>,
 ) {
   return useMemo(() => {
+    if (orderedEntries) return orderedEntries;
     const groups = new Map<string | undefined, Array<Keyset>>();
     for (const keyset of keysets) {
       const headings = groupBy ? keysetGroups(keyset, groupBy) : [undefined];
@@ -36,5 +38,5 @@ export function useKeysetResultEntries(
     return grouped.flatMap(([group, members]): Array<KeysetGridEntry> =>
       members.map((keyset) => ({ keyset, group })),
     );
-  }, [keysets, groupBy, designerOrder]);
+  }, [keysets, groupBy, designerOrder, orderedEntries]);
 }

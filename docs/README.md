@@ -58,6 +58,8 @@ verified project decisions.
   and dividers, anchored popovers, keyboard navigation, and browser fallbacks.
 - [Sorting controls](sorting.md): Controlled sort popovers, field-specific
   order labels and defaults, and consumer-owned state.
+- [Catalogue results](catalogue-results.md): Shared server-side grouping, ordering,
+  infinite pagination, designer/vendor occurrences and saved-set access control.
 - [Link buttons](link-buttons.md): Button-family organization, native external
   anchors, typed internal navigation, reusable sharing with clipboard fallback,
   custom icon shapes, and disabled behavior.

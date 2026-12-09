@@ -141,8 +141,6 @@
       .list {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        grid-template-rows: repeat(var(--keyset-list-rows), auto);
-        grid-auto-flow: column;
         gap: 2px 24px;
 
         > .keyset-list-item {
@@ -181,5 +179,11 @@
     flex: 1;
     place-items: center;
     padding: 48px 24px;
+  }
+
+  &__more {
+    display: flex;
+    justify-content: center;
+    padding-block: 24px;
   }
 }

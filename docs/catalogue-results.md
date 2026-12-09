@@ -1,0 +1,73 @@
+# Catalogue results
+
+Explore, Search and My Sets share `keyset_results`, a database RPC returning
+ordered group occurrences from the invoker-security `keyset_result_entries`
+view. Filtering, grouping and sorting happen before the Data API applies the
+requested page range.
+
+## Ordering and pagination
+
+The shared query factory in
+[`-result-queries.ts`](<../src/routes/(keysets)/-result-queries.ts>) requests one
+lookahead occurrence to detect the next page. Explore and My Sets display up to
+48 occurrences per page; Search displays up to 24.
+
+Groups follow the selected sort direction, with undated groups last. The
+selected sorting orders sets within each group, with an ascending ID tie-breaker.
+Search reuses `search_keysets` and its result ordinality to preserve relevance
+ranking, including within a group.
+
+Launch-month grouping keeps month, quarter and year buckets distinct. A set
+with several designers has one occurrence per designer, but every card or row
+retains all designer credits. Pagination counts occurrences rather than unique
+sets. A group can continue on the next page; later pages do not reopen earlier
+groups in an unchanged catalogue.
+
+Vendor grouping follows the same occurrence model. Each set appears once per
+distinct vendor, regardless of the number of listings from that vendor. Sets
+without listings appear under **No vendor**, after named vendors in either
+direction. Sorting by Vendor uses the alphabetically first vendor,
+case-insensitively, followed by set name and ID; unlisted sets remain last.
+Sorting by Vendor defaults to vendor grouping, which can be overridden.
+Catalogue results include a `vendors` array for local grouping; callers using
+complete local arrays must supply this metadata when grouping by vendor.
+
+The account, filters, sorting, grouping and page size identify the query cache.
+The renderers consume `orderedEntries` directly instead of regrouping loaded
+sets or eagerly expanding all their designer memberships. Their existing
+client-grouping path remains available to callers with complete local data.
+Favourites are fetched once per unique loaded set, not once per occurrence.
+Requests batch at most 100 IDs so long lists do not exceed URL or Data API
+response limits.
+
+The shared pagination control loads more near the end and provides a manual
+button. A failed page keeps existing results and offers a retry through a
+snackbar. Appending results preserves their DOM nodes; adding favourites data
+does not replace existing results. Wide lists fill left-to-right, avoiding
+column rebalancing as a group grows.
+
+Paging currently uses offsets. Catalogue or membership changes between requests
+can shift offsets; this is not a snapshot of the catalogue. Mutations invalidate
+affected queries so loaded pages are refreshed.
+
+## Access control
+
+Both the view and RPC run with the caller's permissions. My Sets reads
+memberships for `auth.uid()` only and requires authentication; no account ID
+parameter can impersonate another user. Public catalogue and search results
+exclude the signed-in user's hidden sets, while My Sets can still show those
+sets in their saved categories.
+
+Anonymous reads do not access `user_keysets`, which remains unavailable to the
+anonymous role. Signed-in membership reads retain the table's existing grants
+and RLS policies. The occurrence view is read-only for application roles.
+
+## Adding a grouping
+
+Extend the occurrence view and RPC's accepted grouping values, then add the
+client grouping option and heading formatter. Many-to-many groupings belong in
+the occurrence stream, not in post-pagination expansion. Deduplicate memberships
+before emitting occurrences, as vendor grouping does for multiple listings.
+
+Keep the real-database regressions for group boundaries, collaborative sets,
+date precision, relevance, hidden-set exclusion and large saved collections.

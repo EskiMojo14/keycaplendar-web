@@ -61,6 +61,40 @@ export const WideListWithOddCount = meta.story({
   },
 });
 
+const paginatedKeysets = Array.from({ length: 7 }, (_, index) => ({
+  ...lichResult,
+  id: `paginated-${index}`,
+  colorway: `Colourway ${index + 1}`,
+  designers: ["Alice"],
+}));
+
+function PaginatedList() {
+  const [count, setCount] = useState(5);
+  return (
+    <>
+      <KeysetList keysets={paginatedKeysets.slice(0, count)} groupBy="designer" />
+      <Button onClick={() => setCount(count + 1)} disabled={count === paginatedKeysets.length}>
+        Load more
+      </Button>
+    </>
+  );
+}
+
+export const PaginatedGroup = meta.story({
+  render: () => <PaginatedList />,
+  play: async ({ canvas, userEvent }) => {
+    const first = canvas.getByRole("link", { name: "KAT Colourway 1" });
+    await expect(canvas.getByRole("list", { name: "Alice" })).toBeVisible();
+    await expect(canvas.getAllByRole("listitem")).toHaveLength(5);
+    await userEvent.click(canvas.getByRole("button", { name: "Load more" }));
+    await expect(canvas.getByRole("link", { name: "KAT Colourway 6" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Load more" }));
+    await expect(canvas.getByRole("link", { name: "KAT Colourway 7" })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "KAT Colourway 1" })).toBe(first);
+    await expect(canvas.getByRole("button", { name: "Load more" })).toBeDisabled();
+  },
+});
+
 export const GroupedByDesigner = meta.story({
   args: {
     groupBy: "designer",
@@ -76,6 +110,36 @@ export const GroupedByDesigner = meta.story({
     await expect(canvas.getByRole("list", { name: "Alice" })).toBeVisible();
     await expect(canvas.getByRole("list", { name: "Zoe" })).toBeVisible();
     await expect(canvas.getAllByRole("list")).toHaveLength(2);
+  },
+});
+
+export const ServerOrderedGroup = meta.story({
+  args: {
+    groupBy: "designer",
+    keysets: [{ ...lichResult, designers: ["Alice", "Zoe"] }],
+    orderedEntries: [{ keyset: { ...lichResult, designers: ["Alice", "Zoe"] }, group: "Alice" }],
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("list", { name: "Alice" })).toBeVisible();
+    await expect(canvas.queryByRole("list", { name: "Zoe" })).not.toBeInTheDocument();
+    await expect(canvas.getAllByRole("link", { name: "KAT Lich" })).toHaveLength(1);
+    await expect(canvas.getByText("Alice and Zoe")).toBeVisible();
+  },
+});
+
+export const ServerOrderedVendor = meta.story({
+  args: {
+    groupBy: "vendor",
+    keysets: [{ ...lichResult, vendors: ["North Keys", "South Keys"] }],
+    orderedEntries: [
+      { keyset: { ...lichResult, vendors: ["North Keys", "South Keys"] }, group: "North Keys" },
+    ],
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("list", { name: "North Keys" })).toBeVisible();
+    await expect(canvas.queryByRole("list", { name: "South Keys" })).not.toBeInTheDocument();
+    await expect(canvas.getAllByRole("link", { name: "KAT Lich" })).toHaveLength(1);
+    await expect(canvas.getByText("Alice and Zoe")).toBeVisible();
   },
 });
 

@@ -5,7 +5,7 @@ import { useState, type ComponentProps } from "react";
 import { Provider } from "react-redux";
 import { expect, waitFor } from "storybook/test";
 
-import { keysetSearchOptions, searchResultLimit } from "#/routes/(keysets)/search/-queries";
+import { keysetSearchOptions } from "#/routes/(keysets)/search/-queries";
 import { Button } from "#/shared/components/buttons/button";
 import { ViewContext } from "#/shared/components/prefs/context";
 import { SnackbarHost } from "#/shared/components/snackbar";
@@ -21,7 +21,7 @@ import { SearchResults } from ".";
 
 import "./index.css";
 
-const endpoint = "https://search.storybook.test/rest/v1/rpc/search_keysets";
+const endpoint = "https://search.storybook.test/rest/v1/rpc/keyset_results";
 const supabase = createClient<Database>("https://search.storybook.test", "storybook-public-key", {
   auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
 });
@@ -47,8 +47,8 @@ function RefreshableResults(props: RefreshableResultsProps) {
     props.supabase,
     props.accountId,
     props.query,
-    searchResultLimit,
     props.sort,
+    props.groupBy,
   );
   return (
     <>
@@ -99,6 +99,31 @@ export const Default = meta.story({
   },
 });
 
+const paginatedKeysets = Array.from({ length: 25 }, (_, index) => ({
+  ...lichResult,
+  id: `search-page-${index}`,
+  colorway: `Colourway ${index + 1}`,
+}));
+
+export const Paginated = meta.story({
+  beforeEach({ msw }) {
+    msw.use(
+      http.post(endpoint, ({ request }) => {
+        const offset = Number(new URL(request.url).searchParams.get("offset") ?? 0);
+        return HttpResponse.json(paginatedKeysets.slice(offset, offset + 25));
+      }),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    const first = await canvas.findByRole("link", { name: "KAT Colourway 1" });
+    await expect(canvas.queryByRole("link", { name: "KAT Colourway 25" })).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("button", { name: "Load more sets" }));
+    await expect(canvas.findByRole("link", { name: "KAT Colourway 25" })).resolves.toBeVisible();
+    await expect(canvas.getByRole("link", { name: "KAT Colourway 1" })).toBe(first);
+    await expect(canvas.queryByRole("button", { name: "Load more sets" })).not.toBeInTheDocument();
+  },
+});
+
 export const ListPreference = meta.story({
   beforeEach({ msw }) {
     msw.use(http.post(endpoint, () => HttpResponse.json(keysets)));
@@ -140,8 +165,9 @@ export const SortedByDesigner = meta.story({
     msw.use(
       http.post(endpoint, () =>
         HttpResponse.json([
-          { ...mizuResult, designers: ["Zoe", "Alice"] },
-          { ...lichResult, designers: ["Zoe"] },
+          { ...mizuResult, designers: ["Zoe", "Alice"], group_value: "Zoe" },
+          { ...lichResult, designers: ["Zoe"], group_value: "Zoe" },
+          { ...mizuResult, designers: ["Zoe", "Alice"], group_value: "Alice" },
         ]),
       ),
     );

@@ -2,15 +2,17 @@ import { materialShape } from "@kyralabs/m3e-shapes";
 import {
   QueryErrorResetBoundary,
   useQueryErrorResetBoundary,
+  useSuspenseInfiniteQuery,
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import { CatchBoundary, type ErrorComponentProps } from "@tanstack/react-router";
-import { createContext, Suspense, useCallback, useContext } from "react";
+import { createContext, Suspense, useCallback, useContext, useDeferredValue, useMemo } from "react";
 
 import { FavouriteAction } from "#/routes/(keysets)/-components/favourite-action";
 import { KeysetGrid, type KeysetGridProps } from "#/routes/(keysets)/-components/keyset-grid";
 import type { KeysetGrouping } from "#/routes/(keysets)/-components/keyset-group";
 import { KeysetList } from "#/routes/(keysets)/-components/keyset-list";
+import { KeysetPagination } from "#/routes/(keysets)/-components/keyset-pagination";
 import type { KeysetSortBy } from "#/routes/(keysets)/-components/keyset-sort";
 import * as sortCopy from "#/routes/(keysets)/-components/keyset-sort-copy";
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
@@ -44,7 +46,9 @@ export function MySetsResults(props: MySetsResultsProps) {
     <QueryErrorResetBoundary>
       {() => (
         <CatchBoundary
-          getResetKey={() => JSON.stringify([props.accountId, props.tab, props.sort])}
+          getResetKey={() =>
+            JSON.stringify([props.accountId, props.tab, props.sort, props.groupBy])
+          }
           errorComponent={ResultsError}
           onCatch={(error) => console.error("Could not load saved sets.", error)}
         >
@@ -88,7 +92,17 @@ function ResultsError({ reset }: ErrorComponentProps) {
 
 function ResultsData({ tab, accountId, supabase, sort, groupBy }: MySetsResultsProps) {
   const { view } = useView();
-  const results = useSuspenseQuery(savedSetsOptions(supabase, accountId, tab, sort));
+  const results = useSuspenseInfiniteQuery(
+    savedSetsOptions(supabase, accountId, tab, sort, groupBy),
+  );
+  const entries = useMemo(
+    () => results.data.pages.flatMap((page) => page.entries),
+    [results.data.pages],
+  );
+  const keysets = useMemo(
+    () => [...new Map(entries.map(({ keyset }) => [keyset.id, keyset])).values()],
+    [entries],
+  );
   useFetchErrorSnackbar(
     results.isRefetchError,
     results.errorUpdatedAt,
@@ -99,11 +113,12 @@ function ResultsData({ tab, accountId, supabase, sort, groupBy }: MySetsResultsP
   const fields = {
     name: sortCopy.sort.name,
     designer: sortCopy.sort.designer,
+    vendor: sortCopy.sort.vendor,
     gb_launch: sortCopy.sort.groupBuy,
     ic_date: sortCopy.sort.interestCheck,
   };
   const order =
-    sort.sortBy === "name" || sort.sortBy === "designer"
+    sort.sortBy === "name" || sort.sortBy === "designer" || sort.sortBy === "vendor"
       ? sort.sortDir === "asc"
         ? sortCopy.sort.ascending
         : sortCopy.sort.descending
@@ -111,7 +126,7 @@ function ResultsData({ tab, accountId, supabase, sort, groupBy }: MySetsResultsP
         ? sortCopy.sort.oldest
         : sortCopy.sort.newest;
 
-  if (!results.data.length) {
+  if (!entries.length) {
     return (
       <EmptyState
         backdrop={backdrop}
@@ -122,16 +137,16 @@ function ResultsData({ tab, accountId, supabase, sort, groupBy }: MySetsResultsP
     );
   }
   const listProps = {
-    keysets: results.data,
+    keysets,
+    orderedEntries: entries,
     groupBy: groupBy === "none" ? undefined : groupBy,
-    designerOrder: sort.sortBy === "designer" ? sort.sortDir : undefined,
     suspendPalette: false,
   };
   return (
     <div className="search-results">
       <section aria-label={copy.panel[tab].title}>
         <output className="search-results__announcement">
-          {copy.results.summary(results.data.length, fields[sort.sortBy], order)}
+          {copy.results.summary(keysets.length, fields[sort.sortBy], order)}
         </output>
         {view === "list" ? (
           <FavouriteListContext value={{ ...listProps, accountId }}>
@@ -159,14 +174,9 @@ function ResultsData({ tab, accountId, supabase, sort, groupBy }: MySetsResultsP
             </QueryErrorResetBoundary>
           </FavouriteListContext>
         ) : (
-          <KeysetGrid
-            key={JSON.stringify([accountId, tab])}
-            keysets={results.data}
-            groupBy={groupBy === "none" ? undefined : groupBy}
-            designerOrder={sort.sortBy === "designer" ? sort.sortDir : undefined}
-            suspendPalette={false}
-          />
+          <KeysetGrid key={JSON.stringify([accountId, tab])} {...listProps} />
         )}
+        <KeysetPagination {...results} />
       </section>
     </div>
   );
@@ -206,8 +216,9 @@ function FavouriteList({
   supabase,
   ...props
 }: KeysetGridProps & Pick<MySetsResultsProps, "accountId" | "supabase">) {
-  const keysetIds = props.keysets.map(({ id }) => id);
-  const favourites = useSuspenseQuery(favouriteKeysetsOptions(supabase, accountId, keysetIds));
+  const keysetIds = useMemo(() => props.keysets.map(({ id }) => id), [props.keysets]);
+  const deferredIds = useDeferredValue(keysetIds);
+  const favourites = useSuspenseQuery(favouriteKeysetsOptions(supabase, accountId, deferredIds));
   useFetchErrorSnackbar(
     favourites.isRefetchError,
     favourites.errorUpdatedAt,
@@ -222,7 +233,9 @@ function FavouriteList({
         <FavouriteAction
           keyset={keyset}
           accountId={accountId}
-          selected={favourites.data.includes(keyset.id)}
+          selected={
+            deferredIds.includes(keyset.id) ? favourites.data.includes(keyset.id) : undefined
+          }
         />
       )}
     />
