@@ -140,6 +140,11 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
 
 ## Route APIs
 
+- When a component forwards link props to an existing internal-link component,
+  use `ValidateLinkOptions` for its public props, or `ValidateLinkOptionsArray`
+  for arrays, rather than calling `createLink` again. Forward the props to the
+  internal link: these types do not implement navigation. See
+  [Link buttons](docs/link-buttons.md#forwarding-internal-link-options).
 - Do not import `Route` objects from other route modules. Use TanStack Router's
   `getRouteApi` for route-specific hooks and data access instead.
 - Keep each route's own `Route` export and the generated route-tree imports;

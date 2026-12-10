@@ -49,6 +49,21 @@ detail link and from sharing the application's canonical URL. The two Open page
 buttons participate in the existing card-to-detail position transition; see
 [Keyset cards](cards.md#keyset-cards).
 
+## Forwarding internal link options
+
+When a component forwards link props to an existing internal-link component,
+use TanStack Router's
+[`ValidateLinkOptions`](https://tanstack.com/router/latest/docs/guide/type-utilities#type-checking-link-options-with-validatelinkoptions)
+at the public inference site, or `ValidateLinkOptionsArray` for an array of
+link options. Specify the router and inferred options types in the public
+signature. A more permissive implementation overload can forward the props
+without assertions. See the linked guide for single-link and array examples.
+
+These utilities only validate types: forward the options to an existing
+router-aware internal link to render the destination and navigate. Do not call
+`createLink` again on a wrapper around one, or forward router options to an
+external link, which expects a native `href`.
+
 ## Button family organization
 
 Button-related components live together in
