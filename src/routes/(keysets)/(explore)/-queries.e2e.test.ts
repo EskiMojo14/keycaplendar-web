@@ -109,6 +109,108 @@ test("Explore filters statuses and pages in the requested order", async ({
   expect(visibleIds).toContain(id(1));
 });
 
+test("saved filters combine categories before pagination and respect account and hidden sets", async ({
+  supabase,
+  supabaseAdmin,
+  testUser,
+  testStack,
+}) => {
+  const suffix = randomUUID();
+  const profile = `Saved filter ${suffix}`;
+  const ids = Array.from({ length: 5 }, (_, index) => `saved-filter-${suffix}-${index}`);
+  const other = await supabaseAdmin.auth.admin.createUser({
+    email: `saved-filter-${suffix}@example.com`,
+    password: randomUUID(),
+    email_confirm: true,
+  });
+  if (other.error) throw other.error;
+  const otherId = other.data.user.id;
+  testStack.defer(async () => {
+    const { error } = await supabaseAdmin.auth.admin.deleteUser(otherId);
+    if (error) throw error;
+  });
+  testStack.defer(async () => {
+    await supabaseAdmin.from("profiles").delete().eq("name", profile).throwOnError();
+  });
+  testStack.defer(async () => {
+    await supabaseAdmin.from("keysets").delete().in("id", ids).throwOnError();
+  });
+  await supabaseAdmin.from("profiles").insert({ name: profile }).throwOnError();
+  await seedKeysets(
+    ids.map((id, index) => ({
+      id,
+      profile,
+      colorway: `Example ${index}`,
+      ic_date: "2020-01-01",
+      thumbnail: "",
+      details: "",
+      designers: ["eskimojo"],
+    })),
+  );
+  await supabaseAdmin
+    .from("user_keysets")
+    .insert([
+      { user_id: testUser.id, keyset_id: ids[0]!, category: "favorites" },
+      { user_id: testUser.id, keyset_id: ids[1]!, category: "bought" },
+      { user_id: testUser.id, keyset_id: ids[2]!, category: "favorites" },
+      { user_id: testUser.id, keyset_id: ids[2]!, category: "bought" },
+      { user_id: testUser.id, keyset_id: ids[3]!, category: "favorites" },
+      { user_id: testUser.id, keyset_id: ids[3]!, category: "hidden" },
+      { user_id: otherId, keyset_id: ids[4]!, category: "favorites" },
+    ])
+    .throwOnError();
+
+  const anonymous = await supabase.rpc("keyset_results", { p_saved_categories: ["favorites"] });
+  expect(anonymous.error?.code).toBe("42501");
+  const signIn = await supabase.auth.signInWithPassword(testUser);
+  if (signIn.error) throw signIn.error;
+  const client = new QueryClient();
+  testStack.defer(() => client.clear());
+  const selection = {
+    tab: "archive",
+    sort: { sortBy: "name", sortDir: "asc" },
+    groupBy: "profile",
+    profiles: [profile],
+  } as const;
+  const favourites = keysetResultsOptions(
+    supabase,
+    ["saved-filter", testUser.id],
+    { ...selection, savedCategories: ["favorites"] },
+    1,
+  );
+  const bought = keysetResultsOptions(
+    supabase,
+    ["saved-filter", testUser.id],
+    { ...selection, savedCategories: ["bought"] },
+    1,
+  );
+  const both = keysetResultsOptions(
+    supabase,
+    ["saved-filter", testUser.id],
+    { ...selection, savedCategories: ["favorites", "bought"] },
+    1,
+  );
+  const favouriteResult = await client.infiniteQuery({ ...favourites, pages: 4 });
+  const boughtResult = await client.infiniteQuery({ ...bought, pages: 4 });
+  const combined = await client.infiniteQuery({ ...both, pages: 4 });
+  expect(
+    favouriteResult.pages.flatMap((page) => page.entries.map(({ keyset }) => keyset.id)),
+  ).toEqual([ids[0], ids[2]]);
+  expect(boughtResult.pages.flatMap((page) => page.entries.map(({ keyset }) => keyset.id))).toEqual(
+    [ids[1], ids[2]],
+  );
+  expect(combined.pages.flatMap((page) => page.entries.map(({ keyset }) => keyset.id))).toEqual([
+    ids[0],
+    ids[1],
+    ids[2],
+  ]);
+  expect(
+    combined.pages.flatMap((page) => page.entries).map(({ groupCount }) => groupCount),
+  ).toEqual([3, 3, 3]);
+  expect(combined.pages[0]?.next).toBe(1);
+  expect(combined.pages.at(-1)?.next).toBeUndefined();
+});
+
 test("profile filters apply before group counts and pagination", async ({
   supabase,
   supabaseAdmin,

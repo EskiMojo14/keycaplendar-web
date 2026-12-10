@@ -1,0 +1,157 @@
+BEGIN;
+DROP FUNCTION public.keyset_results(text, text, text, text, text, public.user_keyset_category, text[], text[], text[], boolean, boolean);
+CREATE FUNCTION public.keyset_results (
+  p_group_by text DEFAULT 'none'::text,
+  p_sort_by text DEFAULT 'name'::text,
+  p_sort_dir text DEFAULT 'asc'::text,
+  p_query text DEFAULT NULL::text,
+  p_tab text DEFAULT 'archive'::text,
+  p_category public.user_keyset_category DEFAULT NULL::public.user_keyset_category,
+  p_profiles text[] DEFAULT NULL::text[],
+  p_vendors text[] DEFAULT NULL::text[],
+  p_regions text[] DEFAULT NULL::text[],
+  p_shipped boolean DEFAULT NULL::boolean,
+  p_cherry boolean DEFAULT false,
+  p_saved_categories public.user_keyset_category[] DEFAULT NULL
+)
+  RETURNS SETOF public.keyset_result_entries
+  LANGUAGE plpgsql
+  STABLE
+  SET search_path TO ''
+AS $function$
+DECLARE
+  membership_ids text[] := '{}';
+  filtered_ids text[] := '{}';
+BEGIN
+  IF p_group_by IS NULL OR p_group_by NOT IN ('none', 'profile', 'designer', 'vendor', 'gb_launch', 'ic_date')
+    OR p_sort_by IS NULL OR p_sort_by NOT IN ('name', 'designer', 'vendor', 'gb_launch', 'ic_date', 'relevance')
+    OR p_sort_dir IS NULL OR p_sort_dir NOT IN ('asc', 'desc')
+    OR p_tab IS NULL OR p_tab NOT IN ('calendar', 'live', 'ic', 'previous', 'timeline', 'archive')
+    OR (p_sort_by = 'relevance' AND p_query IS NULL)
+    OR (p_saved_categories IS NOT NULL AND NOT (p_saved_categories <@ ARRAY['favorites', 'bought']::public.user_keyset_category[]))
+  THEN
+    RAISE EXCEPTION 'Invalid keyset result selection' USING ERRCODE = '22023';
+  END IF;
+  IF (p_category IS NOT NULL OR p_saved_categories IS NOT NULL) AND (SELECT auth.uid()) IS NULL THEN
+    RAISE EXCEPTION 'Authentication is required to load saved sets' USING ERRCODE = '42501';
+  END IF;
+  -- Anonymous catalogue reads must not require access to the private membership table.
+  IF (SELECT auth.uid()) IS NOT NULL THEN
+    SELECT
+      coalesce(array_agg(saved.keyset_id) FILTER (WHERE saved.category = coalesce(p_category, 'hidden'::public.user_keyset_category)), '{}'::text[]),
+      coalesce(array_agg(saved.keyset_id) FILTER (WHERE saved.category = ANY(p_saved_categories)), '{}'::text[])
+    INTO membership_ids, filtered_ids
+    FROM public.user_keysets AS saved
+    WHERE saved.user_id = (SELECT auth.uid())
+      AND (saved.category = coalesce(p_category, 'hidden'::public.user_keyset_category)
+        OR saved.category = ANY(p_saved_categories));
+  END IF;
+
+  RETURN QUERY
+  WITH matches AS MATERIALIZED (
+    SELECT search.id, search.ordinality
+    FROM public.search_keysets(p_query) WITH ORDINALITY AS search
+    WHERE p_query IS NOT NULL
+  )
+  SELECT
+    entries.id,
+    entries.created_at,
+    entries.profile,
+    entries.colorway,
+    entries.ic_date,
+    entries.gb_launch,
+    entries.gb_end,
+    entries.status_override,
+    entries.thumbnail,
+    entries.manufacturer,
+    entries.details,
+    entries.sales_graph,
+    entries.notes,
+    entries.shipped,
+    entries.revision,
+    entries._eta,
+    entries._eta_precision,
+    entries._ship_date,
+    entries._ship_date_precision,
+    entries.eta,
+    entries.ship_date,
+    entries._original_eta,
+    entries._original_eta_precision,
+    entries.original_eta,
+    entries.status,
+    entries.seed_color,
+    entries.supplemental_images,
+    entries.gb_launch_precision,
+    entries.updated_at,
+    entries.short_id,
+    entries.material,
+    entries.sort_designer,
+    entries.group_by,
+    entries.group_value,
+    entries.group_sort,
+    entries.vendors,
+    entries.sort_vendor,
+    count(*) OVER (PARTITION BY entries.group_value) AS group_count
+  FROM public.keyset_result_entries AS entries
+  LEFT JOIN matches ON matches.id = entries.id
+  WHERE entries.group_by = p_group_by
+    AND (p_profiles IS NULL OR entries.profile = ANY(p_profiles))
+    AND (NOT coalesce(p_cherry, false) OR EXISTS (
+      SELECT 1 FROM public.profiles AS profile
+      WHERE profile.name = entries.profile AND profile.cherry
+    ))
+    AND (p_shipped IS NULL OR coalesce(entries.shipped, false) = p_shipped)
+    AND (p_saved_categories IS NULL OR entries.id = ANY(filtered_ids))
+    -- Both listing filters and the vendor occurrence must match the same listing.
+    AND (
+      (p_vendors IS NULL AND p_regions IS NULL)
+      OR EXISTS (
+        SELECT 1
+        FROM public.listings AS listing
+        WHERE listing.keyset_id = entries.id
+          AND (p_vendors IS NULL OR listing.vendor_name = ANY(p_vendors))
+          AND (p_regions IS NULL OR listing.regions && p_regions)
+          AND (p_group_by <> 'vendor' OR listing.vendor_name = entries.group_value)
+      )
+    )
+    AND (p_query IS NULL OR matches.id IS NOT NULL)
+    AND CASE p_tab
+      WHEN 'calendar' THEN entries.status IN ('ongoing', 'future')
+      WHEN 'live' THEN entries.status = 'ongoing'
+      WHEN 'ic' THEN entries.gb_launch IS NULL AND entries.status <> 'canceled'
+      WHEN 'previous' THEN entries.status IN ('closed', 'canceled')
+      WHEN 'timeline' THEN entries.gb_launch IS NOT NULL
+      ELSE true
+    END
+    AND CASE WHEN p_category IS NOT NULL
+      THEN entries.id = ANY(membership_ids)
+      ELSE NOT (entries.id = ANY(membership_ids))
+    END
+  ORDER BY
+    CASE WHEN p_sort_dir = 'asc' THEN entries.group_sort END ASC NULLS LAST,
+    CASE WHEN p_sort_dir = 'desc' THEN entries.group_sort END DESC NULLS LAST,
+    CASE WHEN p_sort_dir = 'asc' THEN entries.group_value END ASC NULLS LAST,
+    CASE WHEN p_sort_dir = 'desc' THEN entries.group_value END DESC NULLS LAST,
+    CASE WHEN p_sort_by = 'relevance' THEN matches.ordinality END,
+    CASE WHEN p_sort_by = 'name' AND p_sort_dir = 'asc' THEN entries.profile END ASC,
+    CASE WHEN p_sort_by = 'name' AND p_sort_dir = 'desc' THEN entries.profile END DESC,
+    CASE WHEN p_sort_by = 'name' AND p_sort_dir = 'asc' THEN entries.colorway END ASC,
+    CASE WHEN p_sort_by = 'name' AND p_sort_dir = 'desc' THEN entries.colorway END DESC,
+    CASE WHEN p_sort_by = 'designer' AND p_sort_dir = 'asc' THEN entries.sort_designer END ASC NULLS LAST,
+    CASE WHEN p_sort_by = 'designer' AND p_sort_dir = 'desc' THEN entries.sort_designer END DESC NULLS LAST,
+    CASE WHEN p_sort_by = 'designer' THEN entries.profile END,
+    CASE WHEN p_sort_by = 'designer' THEN entries.colorway END,
+    CASE WHEN p_sort_by = 'vendor' AND p_sort_dir = 'asc' THEN entries.sort_vendor END ASC NULLS LAST,
+    CASE WHEN p_sort_by = 'vendor' AND p_sort_dir = 'desc' THEN entries.sort_vendor END DESC NULLS LAST,
+    CASE WHEN p_sort_by = 'vendor' THEN entries.profile END,
+    CASE WHEN p_sort_by = 'vendor' THEN entries.colorway END,
+    CASE WHEN p_sort_by = 'gb_launch' AND p_sort_dir = 'asc' THEN entries.gb_launch END ASC NULLS LAST,
+    CASE WHEN p_sort_by = 'gb_launch' AND p_sort_dir = 'desc' THEN entries.gb_launch END DESC NULLS LAST,
+    CASE WHEN p_sort_by = 'ic_date' AND p_sort_dir = 'asc' THEN entries.ic_date END ASC NULLS LAST,
+    CASE WHEN p_sort_by = 'ic_date' AND p_sort_dir = 'desc' THEN entries.ic_date END DESC NULLS LAST,
+    entries.id;
+END;
+$function$;
+REVOKE ALL ON FUNCTION public.keyset_results(text, text, text, text, text, public.user_keyset_category, text[], text[], text[], boolean, boolean, public.user_keyset_category[]) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.keyset_results(text, text, text, text, text, public.user_keyset_category, text[], text[], text[], boolean, boolean, public.user_keyset_category[]) TO anon, authenticated, postgres, service_role;
+COMMIT;

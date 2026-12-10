@@ -1,6 +1,7 @@
 import { useIsMutating, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 
+import { exploreFavouriteResultsFilter } from "#/routes/(keysets)/(explore)/-queries";
 import * as copy from "#/routes/(keysets)/search/-copy";
 import {
   favouriteKeysetsAccountOptions,
@@ -56,6 +57,7 @@ export function FavouriteAction({ keyset, accountId, selected }: FavouriteAction
           queryKey: favouriteKeysetsAccountOptions(accountId).queryKey,
         }),
         search: queryClient.cancelQueries({ queryKey: keysetSearchAccountKey(accountId) }),
+        explore: queryClient.cancelQueries(exploreFavouriteResultsFilter(accountId)),
       });
     },
     onSuccess: (_result, { selected: wasSelected }) => {
@@ -90,6 +92,7 @@ export function FavouriteAction({ keyset, accountId, selected }: FavouriteAction
         }),
         savedSets: queryClient.invalidateQueries({ queryKey: savedSetsAccountKey(accountId) }),
         search: queryClient.invalidateQueries({ queryKey: keysetSearchAccountKey(accountId) }),
+        explore: queryClient.invalidateQueries(exploreFavouriteResultsFilter(accountId)),
       });
     },
     onError: (error) => {
