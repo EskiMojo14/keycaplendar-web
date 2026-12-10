@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "formisch": {
+      "url": "https://formisch.dev/mcp"
+    },
+    "valibot": {
+      "url": "https://valibot.dev/mcp"
+    }
+  }
+}

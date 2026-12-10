@@ -44,6 +44,13 @@
       "source": "crutchcorn/skills",
       "sourceType": "github"
     },
+    "formisch": {
+      "commit": "ea150d8fc3a856801256308b3a83ed79cb3ff3a4",
+      "computedHash": "eaba41ef4fc50162e7552d9463561847c4f8427519af1a4343d53b33513246fe",
+      "skillPath": "skills/formisch/SKILL.md",
+      "source": "open-circle/agent-skills",
+      "sourceType": "github"
+    },
     "git-like-corbin": {
       "commit": "d11b90e3d8bcb84d14415d24f55bdb223c2a3924",
       "computedHash": "2aec3d4a5cbb58025f341b8774d7f946535c598ac1a1305e81697ad2c58a1eb7",
@@ -192,6 +199,13 @@
       "computedHash": "73791c30d4da2e001bc095732771966338b764e2e7b57bb30a81439cff85aef4",
       "skillPath": "skills/untangle-codebase/SKILL.md",
       "source": "caldoai/skills",
+      "sourceType": "github"
+    },
+    "valibot": {
+      "commit": "ea150d8fc3a856801256308b3a83ed79cb3ff3a4",
+      "computedHash": "5792dc3f1fe0d09b69be700a75b3ea643ce7ed97fba659082f5da2f7f024ea12",
+      "skillPath": "skills/valibot/SKILL.md",
+      "source": "open-circle/agent-skills",
       "sourceType": "github"
     },
     "web-stack-like-corbin": {
