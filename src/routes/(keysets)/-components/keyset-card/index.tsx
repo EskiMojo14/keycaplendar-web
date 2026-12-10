@@ -4,14 +4,13 @@ import BEMHelper from "react-bem-helper";
 
 import { formatKeysetDesigners } from "#/routes/(keysets)/-keyset-designers";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
-import { ExternalLinkIconButton, IconButton } from "#/shared/components/buttons/icon-button";
+import { ExternalLinkIconButton } from "#/shared/components/buttons/icon-button";
 import {
   Card,
   CardPrimary,
   InternalLinkCardAction,
   type CardProps,
 } from "#/shared/components/card";
-import { useSeedColorTransition } from "#/shared/components/prefs/use-seed-color-transition";
 import { MdSymbol } from "#/shared/components/symbol";
 import type { Keyset } from "#/shared/lib/keysets";
 
@@ -58,7 +57,6 @@ export function KeysetCard({
   ...props
 }: KeysetCardProps) {
   const titleId = useId();
-  const { loadingColour, applyColour } = useSeedColorTransition();
   const clipId = `${titleId}-thumbnail`;
   const [failedThumbnail, setFailedThumbnail] = useState<string | null>(null);
   const name = `${keyset.profile} ${keyset.colorway}`;
@@ -187,16 +185,6 @@ export function KeysetCard({
             tooltipAsLabel
             icon={<MdSymbol>open_in_new</MdSymbol>}
           />
-          {seedColor && (
-            <IconButton
-              color="standard"
-              tooltip={copy.applyColours}
-              tooltipAsLabel
-              loading={loadingColour}
-              icon={<MdSymbol>palette</MdSymbol>}
-              onClick={(event) => void applyColour(seedColor, event.currentTarget)}
-            />
-          )}
           {actions}
         </footer>
       </Card>

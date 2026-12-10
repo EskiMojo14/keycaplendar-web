@@ -6,10 +6,10 @@ import { katLich } from "#test/common/fixtures/keysets";
 
 import { KeysetCard } from ".";
 
-test("a card without a stored seed does not decode its thumbnail for a palette", async () => {
+test("a card does not show a palette button", async () => {
   using decode = vi.spyOn(HTMLImageElement.prototype, "decode");
   await page.renderWithProviders(
-    <KeysetCard keyset={{ ...katLich, thumbnail: katLichThumbnail, seed_color: null }} />,
+    <KeysetCard keyset={{ ...katLich, thumbnail: katLichThumbnail }} />,
   );
   const image = page.getByRole("img", { name: "KAT Lich keycaps" });
   await expect.element(image).toBeVisible();

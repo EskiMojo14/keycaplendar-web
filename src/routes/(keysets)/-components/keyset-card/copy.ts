@@ -26,5 +26,3 @@ export function unavailableThumbnail(name: string) {
 }
 
 export const openPage = "Open page";
-
-export const applyColours = "Apply seed colour";
