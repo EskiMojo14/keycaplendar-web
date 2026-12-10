@@ -10,6 +10,7 @@ import BEMHelper from "react-bem-helper";
 
 import { exploreSortDefaults, type Tab } from "#/routes/(keysets)/(explore)/-constants";
 import * as copy from "#/routes/(keysets)/(explore)/-copy";
+import type { ExploreSavedCategory } from "#/routes/(keysets)/(explore)/-queries";
 import {
   keysetGroupingOptions,
   type KeysetGrouping,
@@ -55,6 +56,8 @@ export interface ExploreFilterDrawerProps extends SortSelection<KeysetSortBy> {
   onVendorsChange: (vendors: ReadonlyArray<string> | undefined) => void;
   shipped?: boolean;
   onShippedChange: (shipped: boolean | undefined) => void;
+  savedCategories?: ReadonlyArray<ExploreSavedCategory>;
+  onSavedCategoryToggle: (category: ExploreSavedCategory) => void;
 }
 
 interface ExploreFiltersActionProps {
@@ -116,7 +119,10 @@ export function ExploreFilterDrawer({
   onVendorsChange,
   shipped,
   onShippedChange,
+  savedCategories,
+  onSavedCategoryToggle,
 }: ExploreFilterDrawerProps) {
+  const { account } = rootRouteApi.useRouteContext();
   const filtersOpen = useAppSelector(selectExploreFiltersOpen);
   const dispatch = useAppDispatch();
 
@@ -169,7 +175,33 @@ export function ExploreFilterDrawer({
         <h2>{copy.filters.filter.heading}</h2>
         {filtersOpen && (
           <div {...bem({ element: "filters" })}>
-            <fieldset {...bem({ element: "shipping" })}>
+            {account && (
+              <>
+                <fieldset {...bem({ element: "chip-group" })}>
+                  <legend {...bem({ element: "filter-label" })}>{copy.filters.filter.saved}</legend>
+                  <div {...bem({ element: "chips" })}>
+                    <FilterChip
+                      type="button"
+                      selected={savedCategories?.includes("favorites") ?? false}
+                      icon={<MdSymbol>star</MdSymbol>}
+                      onClick={() => onSavedCategoryToggle("favorites")}
+                    >
+                      {copy.filters.filter.favorites}
+                    </FilterChip>
+                    <FilterChip
+                      type="button"
+                      selected={savedCategories?.includes("bought") ?? false}
+                      icon={<MdSymbol>shopping_cart</MdSymbol>}
+                      onClick={() => onSavedCategoryToggle("bought")}
+                    >
+                      {copy.filters.filter.bought}
+                    </FilterChip>
+                  </div>
+                </fieldset>
+                <hr aria-hidden="true" />
+              </>
+            )}
+            <fieldset {...bem({ element: "chip-group" })}>
               <legend {...bem({ element: "filter-label" })}>{copy.filters.filter.shipping}</legend>
               <div {...bem({ element: "chips" })}>
                 <FilterChip

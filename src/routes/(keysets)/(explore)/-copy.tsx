@@ -9,6 +9,9 @@ export const filters = {
   },
   filter: {
     heading: "Filters",
+    saved: "My sets",
+    favorites: "Favourites",
+    bought: "Bought",
     shipping: "Shipping",
     shipped: "Shipped",
     unshipped: "Unshipped",

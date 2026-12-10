@@ -1,6 +1,14 @@
+import { randomUUID } from "node:crypto";
+
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
-import { createTest, expect } from "#e2e/fixtures";
+import {
+  authenticationFixtures,
+  createTest,
+  expect,
+  seedKeysets,
+  supabaseFixtures,
+} from "#e2e/fixtures";
 
 import { ExplorePage } from "./{-$tab}.e2e.model";
 
@@ -9,6 +17,7 @@ const test = createTest({
   navigationBar: NavigationBar,
   appBar: AppBar,
 });
+const signedInTest = test.extend(authenticationFixtures).extend(supabaseFixtures);
 
 test("the explore page opens the Live view", async ({ explorePage, navigationBar, appBar }) => {
   await explorePage.goto();
@@ -69,6 +78,7 @@ test("filters remain available alongside the explore views", async ({
   await expect(sheet.getByRole("combobox", { name: "Sort by" })).toHaveValue("Group-buy launch");
   await expect(sheet.getByRole("combobox", { name: "Group by" })).toHaveValue("Group-buy month");
   await expect(sheet.getByRole("heading", { name: "Filters" })).toBeVisible();
+  await expect(sheet.getByRole("button", { name: "Favourites" })).toHaveCount(0);
   await expect(sheet.getByRole("combobox", { name: "Profiles" })).toHaveValue("All selected");
   await explorePage.getTab("live").select();
   await expect(sheet).toBeVisible();
@@ -78,6 +88,17 @@ test("filters remain available alongside the explore views", async ({
   await expect(sheet).toBeVisible();
   await sheet.getByRole("button", { name: "Close" }).click();
   await expect(sheet).toBeHidden();
+});
+
+test("saved filters in a shared URL do not restrict signed-out visitors", async ({ page }) => {
+  const saved = encodeURIComponent(JSON.stringify(["favorites"]));
+  await page.goto(`/archive?saved=${saved}`);
+  await expect(page.getByRole("heading", { name: "Could not load sets" })).toHaveCount(0);
+  await expect(page.getByRole("article").first()).toBeVisible();
+  const filter = page.getByRole("button", { name: "Sort and filter" });
+  await expect(filter).not.toHaveAccessibleDescription("Filters changed");
+  await filter.click();
+  await expect(page.getByRole("button", { name: "Favourites", exact: true })).toHaveCount(0);
 });
 
 test("profile filters persist across tabs and reloads", async ({ explorePage, page }) => {
@@ -120,6 +141,62 @@ test("Any Cherry persists across tabs and reloads and can be replaced by a profi
   );
   await expect(page.getByRole("heading", { name: "No matching sets" })).toBeVisible();
 });
+
+signedInTest(
+  "saved chips combine and refresh when a favourite is removed",
+  async ({ page, explorePage, testUser, supabaseAdmin, testStack }) => {
+    const suffix = randomUUID();
+    const profile = `Saved UI ${suffix}`;
+    const ids = [`saved-ui-favourite-${suffix}`, `saved-ui-bought-${suffix}`];
+    testStack.defer(async () => {
+      await supabaseAdmin.from("profiles").delete().eq("name", profile).throwOnError();
+    });
+    testStack.defer(async () => {
+      await supabaseAdmin.from("keysets").delete().in("id", ids).throwOnError();
+    });
+    await supabaseAdmin.from("profiles").insert({ name: profile }).throwOnError();
+    await seedKeysets(
+      ids.map((id, index) => ({
+        id,
+        profile,
+        colorway: `Example ${index}`,
+        ic_date: "2020-01-01",
+        thumbnail: "",
+        details: "",
+        designers: ["eskimojo"],
+      })),
+    );
+    await supabaseAdmin
+      .from("user_keysets")
+      .insert([
+        { user_id: testUser.id, keyset_id: ids[0]!, category: "favorites" },
+        { user_id: testUser.id, keyset_id: ids[1]!, category: "bought" },
+      ])
+      .throwOnError();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/archive");
+    await page.getByRole("button", { name: "Sort and filter" }).click();
+    const sheet = page.getByRole("dialog", { name: "Sort and filter" });
+    const favourites = sheet.getByRole("button", { name: "Favourites" });
+    const bought = sheet.getByRole("button", { name: "Bought" });
+    await favourites.click();
+    await expect(page.getByRole("heading", { name: `${profile} Example 0` })).toBeVisible();
+    await expect(page.getByRole("heading", { name: `${profile} Example 1` })).toHaveCount(0);
+    await bought.click();
+    await expect(page.getByRole("heading", { name: `${profile} Example 1` })).toBeVisible();
+    await explorePage.getTab("timeline").select();
+    await explorePage.getTab("archive").select();
+    await page.reload();
+    await page.getByRole("button", { name: "Sort and filter" }).click();
+    await expect(favourites).toHaveAttribute("aria-pressed", "true");
+    await expect(bought).toHaveAttribute("aria-pressed", "true");
+    const favouriteAction = page.getByRole("button", { name: `Favourite ${profile} Example 0` });
+    await expect(favouriteAction).toHaveAttribute("aria-disabled", "false");
+    await favouriteAction.click();
+    await expect(page.getByRole("heading", { name: `${profile} Example 0` })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: `${profile} Example 1` })).toBeVisible();
+  },
+);
 
 test("listing filters persist across tabs and reloads", async ({ explorePage, page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });

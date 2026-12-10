@@ -10,6 +10,7 @@ import { Suspense, useMemo } from "react";
 import type { Tab } from "#/routes/(keysets)/(explore)/-constants";
 import * as copy from "#/routes/(keysets)/(explore)/-copy";
 import { exploreKeysetsOptions } from "#/routes/(keysets)/(explore)/-queries";
+import type { ExploreSavedCategory } from "#/routes/(keysets)/(explore)/-queries";
 import { FavouriteAction } from "#/routes/(keysets)/-components/favourite-action";
 import { useFavourites } from "#/routes/(keysets)/-components/favourite-action/use-favourites";
 import { KeysetGrid } from "#/routes/(keysets)/-components/keyset-grid";
@@ -38,6 +39,7 @@ export interface ExploreResultsProps {
   regions?: ReadonlyArray<string>;
   vendors?: ReadonlyArray<string>;
   shipped?: boolean;
+  savedCategories?: ReadonlyArray<ExploreSavedCategory>;
 }
 
 export function ExploreResults(props: ExploreResultsProps) {
@@ -57,6 +59,7 @@ export function ExploreResults(props: ExploreResultsProps) {
               props.regions,
               props.vendors,
               props.shipped,
+              props.savedCategories,
             ])
           }
           errorComponent={ResultsError}
@@ -109,6 +112,7 @@ function ResultsData({
   regions,
   vendors,
   shipped,
+  savedCategories,
 }: ExploreResultsProps) {
   const { supabase, account } = rootRouteApi.useRouteContext();
   const accountId = account?.id ?? null;
@@ -124,6 +128,7 @@ function ResultsData({
       vendors,
       shipped,
       cherry,
+      savedCategories,
     ),
   );
   const favourites = useFavourites(supabase, accountId, results.data.pages);
@@ -153,7 +158,8 @@ function ResultsData({
           !cherry &&
           regions === undefined &&
           vendors === undefined &&
-          shipped === undefined
+          shipped === undefined &&
+          savedCategories === undefined
             ? copy.panel[tab]
             : copy.filters.filter.noMatches
         }

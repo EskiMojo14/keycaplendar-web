@@ -34,6 +34,7 @@ const supabase = createClient<Database>("https://explore.storybook.test", "story
   auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
 });
 const endpoint = "https://explore.storybook.test/rest/v1/rpc/keyset_results";
+const favouritesEndpoint = "https://explore.storybook.test/rest/v1/user_keysets";
 const examples = [
   { ...katLich, thumbnail: katLichThumbnail, group_count: 1 },
   { ...wsMizu, shipped: null, thumbnail: wsMizuThumbnail, group_count: 1 },
@@ -47,6 +48,7 @@ interface ResultRequest {
   p_vendors?: Array<string>;
   p_shipped?: boolean;
   p_cherry?: boolean;
+  p_saved_categories?: Array<"favorites" | "bought">;
 }
 type ResultExample = (typeof examples)[number] & { group_value: string | null };
 const listings = [
@@ -64,6 +66,7 @@ function ExploreStory(args: ExploreStoryProps) {
     regions: args.regions,
     vendors: args.vendors,
     shipped: args.shipped,
+    savedCategories: args.savedCategories,
   });
   const defaults = exploreSortDefaults[args.tab];
   const modified =
@@ -82,7 +85,8 @@ function ExploreStory(args: ExploreStoryProps) {
               Boolean(selection.cherry) ||
               selection.regions !== undefined ||
               selection.vendors !== undefined ||
-              selection.shipped !== undefined
+              selection.shipped !== undefined ||
+              Boolean(selection.savedCategories?.length)
             }
           />
         }
@@ -134,6 +138,16 @@ function ExploreStory(args: ExploreStoryProps) {
           setSelection((previous) => ({ ...previous, shipped }));
           args.onShippedChange(shipped);
         }}
+        onSavedCategoryToggle={(category) => {
+          setSelection((previous) => {
+            const current = previous.savedCategories ?? [];
+            const next = current.includes(category)
+              ? current.filter((value) => value !== category)
+              : [...current, category];
+            return { ...previous, savedCategories: next.length ? next : undefined };
+          });
+          args.onSavedCategoryToggle(category);
+        }}
       />
     </>
   );
@@ -156,6 +170,7 @@ const meta = preview.meta({
     onRegionsChange: fn(),
     onVendorsChange: fn(),
     onShippedChange: fn(),
+    onSavedCategoryToggle: fn(),
   },
   render: (args) => <ExploreStory {...args} />,
   parameters: {
@@ -189,10 +204,14 @@ const meta = preview.meta({
           p_vendors: vendors,
           p_shipped: shipped,
           p_cherry: cherry,
+          p_saved_categories: savedCategories,
         } = await request.json();
         const matching = examples.filter(
           (item) =>
             (!cherry || item.profile === "WS") &&
+            (savedCategories === undefined ||
+              (savedCategories.includes("favorites") && item.id === katLich.id) ||
+              (savedCategories.includes("bought") && item.id === wsMizu.id)) &&
             (shipped === undefined || (item.shipped ?? false) === shipped) &&
             (profiles === undefined || profiles.includes(item.profile)) &&
             ((regions === undefined && vendors === undefined) ||
@@ -278,11 +297,56 @@ export const Filters = meta.story({
     await expect(filter).not.toHaveAccessibleDescription();
     await expect(reset).toBeDisabled();
     await expect(canvas.getByRole("heading", { name: "Filters" })).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: "Favourites" })).not.toBeInTheDocument();
     await expect(canvas.getByRole("combobox", { name: "Profiles" })).toHaveValue("All selected");
     await userEvent.click(canvas.getByRole("button", { name: "Close" }));
     await waitFor(() =>
       expect(canvas.queryByRole("dialog", { name: "Sort and filter" })).not.toBeInTheDocument(),
     );
+  },
+});
+
+export const SavedFiltering = meta.story({
+  parameters: {
+    tanstack: {
+      router: {
+        context: {
+          account: {
+            id: "storybook-account",
+            name: "Example user",
+            metadata: { avatar_color: null },
+            roles: [],
+          },
+        },
+      },
+    },
+  },
+  beforeEach({ msw }) {
+    msw.use(http.get(favouritesEndpoint, () => HttpResponse.json([{ keyset_id: katLich.id }])));
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    await expect(canvas.findByRole("heading", { name: "KAT Lich" })).resolves.toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Sort and filter" }));
+    const favourites = canvas.getByRole("button", { name: "Favourites" });
+    const bought = canvas.getByRole("button", { name: "Bought" });
+    await userEvent.click(favourites);
+    await expect(favourites).toHaveAttribute("aria-pressed", "true");
+    await waitFor(() =>
+      expect(canvas.queryByRole("heading", { name: "WS Mizu" })).not.toBeInTheDocument(),
+    );
+    await userEvent.click(bought);
+    await expect(bought).toHaveAttribute("aria-pressed", "true");
+    await expect(canvas.findByRole("heading", { name: "KAT Lich" })).resolves.toBeVisible();
+    await expect(canvas.findByRole("heading", { name: "WS Mizu" })).resolves.toBeVisible();
+    await userEvent.click(favourites);
+    await waitFor(() =>
+      expect(canvas.queryByRole("heading", { name: "KAT Lich" })).not.toBeInTheDocument(),
+    );
+    await expect(args.onSavedCategoryToggle).toHaveBeenLastCalledWith("favorites");
+    await userEvent.click(bought);
+    await expect(bought).toHaveAttribute("aria-pressed", "false");
+    await expect(canvas.findByRole("heading", { name: "KAT Lich" })).resolves.toBeVisible();
+    await expect(canvas.findByRole("heading", { name: "WS Mizu" })).resolves.toBeVisible();
   },
 });
 
@@ -297,7 +361,9 @@ export const ProfileFiltering = meta.story({
     await userEvent.click(canvas.getByRole("option", { name: "KAT" }));
     await userEvent.keyboard("{Escape}");
     await expect(canvas.findByRole("heading", { name: "KAT Lich" })).resolves.toBeVisible();
-    await expect(canvas.queryByRole("heading", { name: "WS Mizu" })).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(canvas.queryByRole("heading", { name: "WS Mizu" })).not.toBeInTheDocument(),
+    );
     await expect(args.onProfilesChange).toHaveBeenLastCalledWith(["KAT"]);
     await expect(
       canvas.getByRole("button", { name: "Sort and filter" }),
@@ -339,7 +405,9 @@ export const ListingFiltering = meta.story({
     await userEvent.click(canvas.getByRole("option", { name: "Europe" }));
     await userEvent.keyboard("{Escape}");
     await expect(canvas.findByRole("heading", { name: "KAT Lich" })).resolves.toBeVisible();
-    await expect(canvas.queryByRole("heading", { name: "WS Mizu" })).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(canvas.queryByRole("heading", { name: "WS Mizu" })).not.toBeInTheDocument(),
+    );
     await userEvent.click(canvas.getByRole("button", { name: "Select no Vendors" }));
     await userEvent.click(canvas.getByRole("combobox", { name: "Vendors" }));
     await userEvent.click(canvas.getByRole("option", { name: "Other Keys" }));
@@ -443,8 +511,6 @@ const paginatedExamples = Array.from({ length: 49 }, (_, index) => ({
   group_value: null,
   group_count: 49,
 }));
-const favouritesEndpoint = "https://explore.storybook.test/rest/v1/user_keysets";
-
 export const PaginatedFavourites = meta.story({
   args: { tab: "archive", ...exploreSortDefaults.archive, groupBy: "none" },
   parameters: {

@@ -28,6 +28,7 @@ interface KeysetResultSelection {
   vendors?: ReadonlyArray<string>;
   shipped?: boolean;
   cherry?: boolean;
+  savedCategories?: ReadonlyArray<UserKeysetCategory>;
 }
 
 export function keysetResultsOptions(
@@ -41,8 +42,19 @@ export function keysetResultsOptions(
     initialPageParam: 0,
     retry: 1,
     queryFn: async ({ pageParam, signal }): Promise<KeysetResultPage> => {
-      const { groupBy, sort, tab, query, category, profiles, regions, vendors, shipped, cherry } =
-        selection;
+      const {
+        groupBy,
+        sort,
+        tab,
+        query,
+        category,
+        profiles,
+        regions,
+        vendors,
+        shipped,
+        cherry,
+        savedCategories,
+      } = selection;
       const { data, error } = await supabase
         .rpc("keyset_results", {
           p_group_by: groupBy,
@@ -56,6 +68,7 @@ export function keysetResultsOptions(
           p_vendors: vendors ? [...vendors] : undefined,
           p_shipped: shipped,
           p_cherry: cherry,
+          p_saved_categories: savedCategories ? [...savedCategories] : undefined,
         })
         .select("*, ...designers(designers:username)")
         .range(pageParam, pageParam + pageSize)

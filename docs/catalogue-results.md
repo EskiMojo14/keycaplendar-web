@@ -24,6 +24,9 @@ profiles.
 Shipping chips select either shipped sets or unshipped sets (including unknown
 shipping status); neither selected leaves shipping unrestricted. The selection
 is URL-backed and combines with the other filters before counts and pagination.
+Signed-in users can filter to favourites, bought sets, or their union. These
+URL-backed chips combine with other filters and still exclude hidden sets.
+Signed-out visitors ignore the saved-set selection until they sign in.
 The shared `FilterControls` combines a multiple-selection autocomplete with
 All, None and Invert actions. Its controlled `value` uses `undefined` for all,
 an empty array for none, and an array for a partial selection. Disabled options
