@@ -473,6 +473,51 @@ test("navigation tabs select directional panel transitions for links and browser
   await finishViewTransition(panels);
 });
 
+test("Manage navigation transitions follow hierarchy and browser history", async () => {
+  using transitions = vi.spyOn(document, "startViewTransition");
+  network.use(
+    http.post("*/rest/v1/rpc/admin_users", () => HttpResponse.json([])),
+    http.post("*/rest/v1/rpc/admin_designer_options", () => HttpResponse.json([])),
+  );
+  const router = createNavigationRouter();
+  const signedIn = router.routesById["/_signed-in"];
+  const beforeLoad = signedIn.options.beforeLoad;
+  signedIn.options.beforeLoad = () => ({
+    account: { ...authenticatedAccount, roles: new Set<Role>(["admin"]) },
+  });
+  onTestFinished(() => {
+    signedIn.options.beforeLoad = beforeLoad;
+  });
+  router.update({
+    ...router.options,
+    history: createMemoryHistory({ initialEntries: ["/manage"] }),
+  });
+  await page.render(<RouterProvider router={router} />);
+  await expect.element(page.getByRole("link", { name: "Users", exact: true })).toBeVisible();
+  await finishViewTransition(transitions);
+  transitions.mockClear();
+
+  await router.navigate({ to: "/manage/users" });
+  await expect.poll(() => router.stores.resolvedLocation.get()?.pathname).toBe("/manage/users");
+  expect(transitions.mock.results.at(-1)?.value.types.has("manage-forward")).toBe(true);
+  await finishViewTransition(transitions);
+
+  router.history.back();
+  await expect.element(page.getByRole("link", { name: "Users", exact: true })).toBeVisible();
+  expect(transitions.mock.results.at(-1)?.value.types.has("manage-backward")).toBe(true);
+  await finishViewTransition(transitions);
+
+  await router.navigate({ to: "/manage/keysets/create", viewTransition: false });
+  await expect.element(page.getByRole("heading", { name: "Coming soon" })).toBeVisible();
+  expect(transitions).toHaveBeenCalledTimes(2);
+
+  await router.navigate({ to: "/manage", viewTransition: { types: ["custom-transition"] } });
+  const custom = transitions.mock.results.at(-1);
+  expect(custom?.value.types.has("custom-transition")).toBe(true);
+  expect(custom?.value.types.has("manage-backward")).toBe(false);
+  await finishViewTransition(transitions);
+});
+
 test("tab transitions ignore search-only navigation and links on another origin", async () => {
   using transitions = vi.spyOn(document, "startViewTransition");
   using panels = vi.spyOn(Element.prototype, "startViewTransition");

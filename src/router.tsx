@@ -4,6 +4,7 @@ import type { RouterHistory } from "@tanstack/react-router";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
 
 import { setupKeysetDetailTransitions } from "#/routes/(keysets)/-detail-transitions";
+import { manageTransitionType } from "#/routes/_signed-in/manage/-transitions";
 import { setupTabNavigationTransitions } from "#/shared/components/tabs/transitions";
 import { makeQueryClient } from "#/shared/lib/query";
 import { consumeSnackbarFlash } from "#/shared/lib/snackbar/flash";
@@ -71,6 +72,11 @@ export function getRouter({
       if (from && from.href === router.latestLocation.href) {
         router.shouldViewTransition = undefined;
         return update();
+      }
+      const preference = router.shouldViewTransition ?? router.options.defaultViewTransition;
+      if (from && preference === true) {
+        const type = manageTransitionType(from.pathname, router.latestLocation.pathname);
+        if (type) router.shouldViewTransition = { types: [type] };
       }
       return startViewTransition(update);
     };

@@ -308,6 +308,12 @@ Best match remains ungrouped without changing the saved grouping choice. My Sets
 tab changes pair cards present in both tabs while other content slides normally.
 Connected [navigation-tab groups](tabs.md#route-navigation) explicitly opt into
 directional panel slides instead; unrelated route changes retain this pattern.
+Navigation between a Manage page and a deeper or shallower descendant uses the
+desktop tab motion at every viewport size: a 24px directional slide and
+crossfade. Returning reverses the direction, as does RTL. The app bar and page
+content transition together; persistent shell elements remain stationary.
+Sibling pages and navigation into or out of Manage keep the ordinary fade-through.
+Explicit view-transition options remain authoritative.
 The primary rail or bottom bar directly inside `NavigationRailLayout` uses a
 separate `primary-navigation` snapshot. Its new image stays visible without a
 fade or geometry animation above the transitioning content. The shell footer

@@ -166,6 +166,44 @@
     both;
 }
 
+:root:active-view-transition-type(manage-forward, manage-backward) {
+  --manage-transition-direction: 1;
+
+  &:dir(rtl) {
+    --manage-transition-direction: -1;
+  }
+
+  &:active-view-transition-type(manage-backward) {
+    --manage-transition-direction: -1;
+
+    &:dir(rtl) {
+      --manage-transition-direction: 1;
+    }
+  }
+
+  &::view-transition-old(root),
+  &::view-transition-new(root) {
+    --tabs-panel-x: calc(24px * var(--manage-transition-direction));
+    --tabs-panel-y: 0px;
+
+    animation-duration:
+      var(--md-sys-motion-spring-default-spatial-duration),
+      var(--md-sys-motion-spring-default-effects-duration);
+    animation-timing-function:
+      var(--md-sys-motion-spring-default-spatial), var(--md-sys-motion-spring-default-effects);
+    animation-delay: 0s;
+    animation-fill-mode: both;
+  }
+
+  &::view-transition-old(root) {
+    animation-name: tabs-panel-slide-out, tabs-panel-fade-out;
+  }
+
+  &::view-transition-new(root) {
+    animation-name: tabs-panel-slide-in, tabs-panel-fade-in;
+  }
+}
+
 @keyframes navigation-fade-out {
   from {
     opacity: 1;
