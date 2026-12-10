@@ -70,8 +70,8 @@ export const SignedOut = meta.story({
       canvas.queryByRole("button", { name: "Favourite KAT Lich" }),
     ).not.toBeInTheDocument();
     await expect(
-      canvas.getByRole("link", { name: "Open page for KAT Lich (opens in a new tab)" }),
-    ).toHaveAttribute("href", katLich.details);
+      canvas.queryByRole("link", { name: /Open page for KAT Lich/ }),
+    ).not.toBeInTheDocument();
   },
 });
 
@@ -82,10 +82,6 @@ export const SignedIn = meta.story({
     await expect(favourite).toHaveAttribute("aria-pressed", "false");
     await userEvent.tab();
     await expect(canvas.getByRole("link", { name: /^KAT Lich$/ })).toHaveFocus();
-    await userEvent.tab();
-    await expect(
-      canvas.getByRole("link", { name: "Open page for KAT Lich (opens in a new tab)" }),
-    ).toHaveFocus();
     await userEvent.tab();
     await expect(favourite).toHaveFocus();
     await userEvent.keyboard(" ");

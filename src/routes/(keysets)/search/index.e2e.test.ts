@@ -142,7 +142,7 @@ catalogueTest(
 );
 
 catalogueTest(
-  "card and detail Open page links open the stored website without leaving the application",
+  "detail Open page link opens the stored website without leaving the application",
   async ({ page }) => {
     await page.context().route(wsMizu.details, (route) =>
       route.fulfill({
@@ -155,22 +155,7 @@ catalogueTest(
     );
     await page.goto("/search?query=Mizu");
     const card = page.getByRole("article", { name: "WS Mizu" });
-    const cardLink = card.getByRole("link", { name: "Open page" });
-    const searchUrl = page.url();
-    const cardPopup = page.waitForEvent("popup");
-    await cardLink.focus();
-    await cardLink.press("Enter");
-    const cardWebsite = await cardPopup;
-    await expect(cardWebsite).toHaveURL(wsMizu.details);
-    await expect(cardWebsite).toHaveTitle("Keyset website");
-    const cardWebsiteContext = await cardWebsite.evaluate(() => ({
-      hasOpener: window.opener !== null,
-      referrer: document.referrer,
-    }));
-    expect(cardWebsiteContext).toEqual({ hasOpener: false, referrer: "" });
-    await cardWebsite.close();
-    await expect(page).toHaveURL(searchUrl);
-
+    await expect(card.getByRole("link", { name: "Open page" })).toHaveCount(0);
     await card.getByRole("link", { name: "WS Mizu", exact: true }).click();
     await expect(page.getByRole("heading", { name: "WS Mizu", level: 1 })).toBeVisible();
     const detailUrl = page.url();

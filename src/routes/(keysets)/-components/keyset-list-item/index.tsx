@@ -6,7 +6,7 @@ import * as cardCopy from "#/routes/(keysets)/-components/keyset-card/copy";
 import { formatKeysetSupportingDate } from "#/routes/(keysets)/-components/keyset-card/period";
 import { formatKeysetDesigners } from "#/routes/(keysets)/-keyset-designers";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
-import { ExternalLinkIconButton, IconButton } from "#/shared/components/buttons/icon-button";
+import { IconButton } from "#/shared/components/buttons/icon-button";
 import { InternalLinkListItemAction, ListItem } from "#/shared/components/list";
 import { MdSymbol } from "#/shared/components/symbol";
 
@@ -126,15 +126,6 @@ export function KeysetListItem({
       }
       trailing={
         <>
-          <ExternalLinkIconButton
-            color="standard"
-            href={keyset.details}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={copy.openPage(name)}
-            tooltip={cardCopy.openPage}
-            icon={<MdSymbol>open_in_new</MdSymbol>}
-          />
           {favourite && (
             <IconButton
               color="standard"

@@ -91,6 +91,13 @@
           grid-row: media / actions;
           grid-template-rows: var(--keyset-card-primary-rows, subgrid);
         }
+
+        &:not(:has(> footer)) {
+          grid-template-rows: var(
+            --keyset-card-primary-rows,
+            subgrid [media] [designer] [name] [period] [actions]
+          );
+        }
       }
     }
   }

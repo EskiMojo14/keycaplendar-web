@@ -156,11 +156,10 @@ surface for Explore, Search and My Sets. It accepts a `keyset` with `profile`,
 at least one designer name as a string. It does not fetch catalogue data or own
 navigation and collection membership.
 
-The primary region links to the keyset's internal detail page. Every card has a
-separate footer with an outlined **Open page** link to its stored `details` URL,
-including for signed-out users. It opens a new tab with `noopener noreferrer`;
-optional collection actions follow it in keyboard order and occupy the other end
-of the footer. The primary region never covers these independent controls.
+The card links to the keyset's internal detail page. When collection actions
+are supplied, they appear in a separate footer and the primary link is bounded
+to the content above it. Without actions, the whole card is the link target and
+there is no footer.
 
 The detail heading contains the same **Open page** link. It does not participate
 in the shared-element transition between catalogue results and details; only
@@ -200,8 +199,8 @@ the search input; new cards load their own palette stylesheets. Blank searches s
 catalogue reads. The query cache keeps results for each search separate;
 initial errors offer a retry, and failed background refreshes leave the last
 loaded cards visible with a snackbar.
-Signed-in users can toggle favourites alongside Open page in each result's footer.
-The results grid reserves a shared footer row for these independent controls.
+Signed-in users can toggle favourites in each result's footer. The results grid
+reserves a shared footer row when cards have independent controls.
 
 The `(keysets)` route group colocates Explore, Search and My Sets without
 adding a URL segment. My Sets remains under the group's `_signed-in` layout.
@@ -228,9 +227,9 @@ import { KeysetCard } from "#/routes/(keysets)/-components/keyset-card";
 Keyset cards are always elevated and do not expose a `variant` prop.
 The heading defaults to `h2`; set `headingLevel` to match the surrounding hierarchy.
 Its native internal link uses `/keysets/$id/{-$displayName}`, with the ID as the
-lookup key and the current name as a descriptive segment. `CardPrimary` always
-bounds the internal navigation target, keeping Open page and any optional
-`actions` slot controls independent. There is no `onOpen` callback.
+lookup key and the current name as a descriptive segment. When `actions` are
+present, `CardPrimary` bounds the internal navigation target and keeps those
+controls independent. There is no `onOpen` callback.
 
 Thumbnail media is lazy-loaded. In stacked cards, it has a fixed 16:9 crop;
 it and its placeholder use the card's corner radius. Missing or failed images show only a
@@ -243,7 +242,7 @@ region's leading edge, centred vertically beside the designer, name and date.
 Each card owns a unique SVG clip ID, including repeated keysets in different groups.
 The image stays strictly square: it fills the main region's height when the text
 fits, while the region grows around it when longer text needs more space.
-The action footer remains a separate full-width region below.
+When present, the action footer remains a separate full-width region below.
 Wider result containers keep their multi-column grid of stacked cards;
 388px is the point at which two 190px columns and their 8px gap fit.
 The results grid supplies the `keyset-cards` size container; standalone previews

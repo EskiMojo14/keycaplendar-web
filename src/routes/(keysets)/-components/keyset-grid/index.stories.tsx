@@ -28,7 +28,9 @@ const meta = preview.meta({
       const [store] = useState(makeStore);
       return (
         <Provider store={store}>
-          <Story />
+          <div style={{ inlineSize: "min(960px, calc(100vw - 32px))" }}>
+            <Story />
+          </div>
         </Provider>
       );
     },
@@ -212,4 +214,19 @@ export const CompactWithActions = WithActions.extend({
       <KeysetGrid {...args} />
     </div>
   ),
+});
+
+export const CompactWithoutActions = Ungrouped.extend({
+  render: (args) => (
+    <div style={{ inlineSize: "min(360px, 100%)" }}>
+      <KeysetGrid {...args} />
+    </div>
+  ),
+});
+
+export const MixedActions = meta.story({
+  args: {
+    renderActions: (keyset) =>
+      keyset.id === katLich.id ? <Button>Add KAT Lich to favourites</Button> : null,
+  },
 });

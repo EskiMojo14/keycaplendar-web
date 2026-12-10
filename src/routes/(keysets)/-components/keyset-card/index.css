@@ -1,5 +1,6 @@
 .keyset-card {
   @container keyset-cards (240px <= width < 388px) {
+    &:not(:has(> footer)),
     > .card__primary {
       --keyset-card-primary-rows: [designer] 1fr [name] auto [period] 1fr;
 
