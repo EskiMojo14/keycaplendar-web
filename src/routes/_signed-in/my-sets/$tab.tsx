@@ -182,7 +182,9 @@ function RouteComponent() {
   const { account, supabase } = Route.useRouteContext();
   return (
     <TabPanels id={panelId} className="my-sets-panels">
+      {/* Tab-specific identity prevents shared cards from moving between panels. */}
       <MySetsResults
+        key={tab}
         tab={tab}
         accountId={account.id}
         supabase={supabase}

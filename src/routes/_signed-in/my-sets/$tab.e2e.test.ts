@@ -343,7 +343,7 @@ authenticatedTest(
 
 for (const view of ["card", "list"] as const) {
   authenticatedTest(
-    `sorting, tab changes and opening a saved set animate the matching ${view} results`,
+    `sorting, tab changes and opening a saved set animate ${view} results appropriately`,
     async ({ page, mySetsPage, supabaseAdmin: admin, testUser }) => {
       const transitions: Array<{
         scope: string;
@@ -486,22 +486,25 @@ for (const view of ["card", "list"] as const) {
             ).length,
         )
         .toBe(2);
+      await using previousLich = await page
+        .getByRole("link", { name: "KAT Lich", exact: true })
+        .elementHandle();
+      if (!previousLich) throw new Error("The shared keyset was not found.");
       await mySetsPage.tabs.getByRole("link", { name: "Bought" }).click();
+      await expect(page).toHaveURL(/\/my-sets\/bought/);
       await expect(results).toHaveCount(2);
-      const mizuName = keysetTransitionName(wsMizu.id);
-      const otherName = keysetTransitionName(otherKeyset.id);
+      await expect.poll(() => previousLich.evaluate((element) => element.isConnected)).toBe(false);
       await expect
         .poll(() => transitions.find(({ scope }) => scope === "tabs"))
         .toMatchObject({
-          animations: expect.arrayContaining([
-            `::view-transition-old(${lichName})`,
-            `::view-transition-new(${lichName})`,
-          ]),
           motions: expect.arrayContaining([
-            `::view-transition-old(${mizuName}):tabs-panel-fade-out`,
-            `::view-transition-new(${otherName}):tabs-panel-fade-in`,
+            "::view-transition-old(match-element):tabs-panel-slide-out",
+            "::view-transition-new(match-element):tabs-panel-slide-in",
           ]),
         });
+      expect(transitions.find(({ scope }) => scope === "tabs")?.animations).not.toContain(
+        `::view-transition-group(${lichName})`,
+      );
       await mySetsPage.tabs.getByRole("link", { name: "Favourites" }).click();
       await expect(
         results.nth(0).getByRole("link", { name: "WS Mizu", exact: true }),
@@ -509,13 +512,9 @@ for (const view of ["card", "list"] as const) {
       await expect
         .poll(() => transitions.filter(({ scope }) => scope === "tabs")[1])
         .toMatchObject({
-          animations: expect.arrayContaining([
-            `::view-transition-old(${lichName})`,
-            `::view-transition-new(${lichName})`,
-          ]),
           motions: expect.arrayContaining([
-            `::view-transition-old(${otherName}):tabs-panel-fade-out`,
-            `::view-transition-new(${mizuName}):tabs-panel-fade-in`,
+            "::view-transition-old(match-element):tabs-panel-slide-out",
+            "::view-transition-new(match-element):tabs-panel-slide-in",
           ]),
         });
       await page.emulateMedia({ reducedMotion: "reduce" });

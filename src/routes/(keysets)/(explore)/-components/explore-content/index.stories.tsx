@@ -248,21 +248,21 @@ const meta = preview.meta({
 });
 
 export const Sorting = meta.story({
-  beforeEach({ msw }) {
+  play: async ({ canvas, userEvent, msw }) => {
+    await expect(canvas.findByRole("article", { name: "KAT Lich" })).resolves.toBeVisible();
+    using gate = createDisposablePromise();
     msw.use(
       http.post<never, ResultRequest>(endpoint, async ({ request }) => {
         const { p_sort_dir: direction } = await request.json();
-        if (direction === "desc") await delay(800);
+        if (direction === "desc") await gate.promise;
         const ordered = direction === "desc" ? examples.toReversed() : examples;
         return HttpResponse.json(ordered.map((keyset) => ({ ...keyset, group_value: null })));
       }),
     );
-  },
-  play: async ({ canvas, userEvent }) => {
-    await expect(canvas.findByRole("article", { name: "KAT Lich" })).resolves.toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Sort and filter" }));
     await userEvent.click(canvas.getByRole("button", { name: "Newest" }));
     await expect(canvas.findByText("Updating sort order")).resolves.toBeInTheDocument();
+    gate.resolve();
     await waitFor(() => expect(canvas.queryByText("Updating sort order")).not.toBeInTheDocument());
     await waitFor(async () => {
       const articles = canvas.getAllByRole("article");

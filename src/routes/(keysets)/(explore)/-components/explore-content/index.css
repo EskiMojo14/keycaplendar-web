@@ -75,40 +75,52 @@
 
     :is(.search-results__grid, .search-results__list) {
       view-transition-scope: none;
+    }
 
-      li[data-keyset] {
-        view-transition-name: var(--keyset-transition-name);
-        view-transition-class: explore-card;
-      }
+    :is(.search-results__grid, .search-results__list)
+      :is(li[data-keyset], .search-results__group-heading),
+    .search-results__more {
+      view-transition-name: match-element;
+      view-transition-class: explore-panel-part;
     }
   }
 
-  &::view-transition-group(.explore-card) {
-    animation-duration: var(--md-sys-motion-spring-default-spatial-duration);
-    animation-timing-function: var(--md-sys-motion-spring-default-spatial);
-  }
+  &::view-transition-old(.explore-panel-part),
+  &::view-transition-new(.explore-panel-part) {
+    --tabs-panel-distance: 100cqi;
+    --tabs-panel-x: calc(
+      var(--tabs-panel-distance) * var(--tabs-panel-direction) * var(--tabs-writing-direction)
+    );
+    --tabs-panel-y: 0px;
 
-  &::view-transition-old(.explore-card),
-  &::view-transition-new(.explore-card) {
     inline-size: 100%;
     block-size: 100%;
     object-fit: none;
     object-position: center top;
-  }
-
-  &::view-transition-old(.explore-card):only-child,
-  &::view-transition-new(.explore-card):only-child {
-    animation-duration: var(--md-sys-motion-spring-default-effects-duration);
-    animation-timing-function: var(--md-sys-motion-spring-default-effects);
+    mix-blend-mode: normal;
+    animation-duration:
+      var(--md-sys-motion-spring-default-spatial-duration),
+      var(--md-sys-motion-spring-default-effects-duration);
+    animation-timing-function:
+      var(--md-sys-motion-spring-default-spatial), var(--md-sys-motion-spring-default-effects);
     animation-fill-mode: both;
   }
 
-  &::view-transition-old(.explore-card):only-child {
-    animation-name: tabs-panel-fade-out;
+  &::view-transition-old(.explore-panel-part) {
+    animation-name: tabs-panel-slide-out, var(--tabs-panel-exit-fade, none);
   }
 
-  &::view-transition-new(.explore-card):only-child {
-    animation-name: tabs-panel-fade-in;
+  &::view-transition-new(.explore-panel-part) {
+    animation-name: tabs-panel-slide-in, var(--tabs-panel-enter-fade, none);
+  }
+}
+
+@container tabs-panels (min-width: 905px) {
+  .explore-page__content > .tabs__panels::view-transition-old(.explore-panel-part),
+  .explore-page__content > .tabs__panels::view-transition-new(.explore-panel-part) {
+    --tabs-panel-distance: 24px;
+    --tabs-panel-exit-fade: tabs-panel-fade-out;
+    --tabs-panel-enter-fade: tabs-panel-fade-in;
   }
 }
 

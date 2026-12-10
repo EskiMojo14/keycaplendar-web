@@ -59,9 +59,6 @@ export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
   });
   return (
     <div {...bem()} data-palette={palette}>
-      {palette && (
-        <link rel="stylesheet" href={`/palettes/v1/${palette}.css`} precedence="palette" />
-      )}
       <svg
         width="0"
         height="0"

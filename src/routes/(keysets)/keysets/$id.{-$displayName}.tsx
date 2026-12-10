@@ -60,13 +60,14 @@ export const Route = createFileRoute("/(keysets)/keysets/$id/{-$displayName}")({
         : undefined,
     });
     const palette = loaderData?.seed_color?.slice(1);
+    // disabled: false prevents React from deduplicating this link against a result.
     return {
       ...metadata,
       links: [
         ...metadata.links,
         { rel: "stylesheet", href: detailStyles },
         ...(palette
-          ? [{ rel: "stylesheet", href: `/palettes/v1/${palette}.css`, precedence: "palette" }]
+          ? [{ rel: "stylesheet", href: `/palettes/v1/${palette}.css`, disabled: false }]
           : []),
       ],
     };
@@ -84,6 +85,9 @@ function useKeyset() {
 // oxlint-disable-next-line react/only-export-components
 function RouteComponent() {
   const keyset = useKeyset();
+  const loadedKeyset = Route.useLoaderData();
+  const refreshedPalette =
+    keyset.seed_color !== loadedKeyset.seed_color ? keyset.seed_color?.slice(1) : undefined;
   const { supabase, account } = Route.useRouteContext();
   const displayName = `${keyset.profile} ${keyset.colorway}`;
   const sharePath = `/keysets/${encodeURIComponent(keyset.id)}/${encodeURIComponent(displayName)}`;
@@ -100,5 +104,10 @@ function RouteComponent() {
   ) : (
     <PublicDetailActions shareUrl={shareUrl} seedColor={keyset.seed_color} />
   );
-  return <KeysetDetail keyset={keyset} actions={actions} />;
+  return (
+    <>
+      {refreshedPalette && <link rel="stylesheet" href={`/palettes/v1/${refreshedPalette}.css`} />}
+      <KeysetDetail keyset={keyset} actions={actions} />
+    </>
+  );
 }

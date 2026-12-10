@@ -42,8 +42,11 @@ const meta = preview.meta({
   args: { keyset: { ...katLich, thumbnail: katLichThumbnail } },
   parameters: { layout: "fullscreen" },
   decorators: [
-    (Story) => (
+    (Story, { args }) => (
       <DetailStoryProvider>
+        {args.keyset.seed_color && (
+          <link rel="stylesheet" href={`/palettes/v1/${args.keyset.seed_color.slice(1)}.css`} />
+        )}
         <Story />
       </DetailStoryProvider>
     ),

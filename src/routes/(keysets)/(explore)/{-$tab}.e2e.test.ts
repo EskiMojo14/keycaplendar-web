@@ -9,6 +9,7 @@ import {
   seedKeysets,
   supabaseFixtures,
 } from "#e2e/fixtures";
+import { katLich } from "#test/common/fixtures/keysets";
 
 import { ExplorePage } from "./{-$tab}.e2e.model";
 
@@ -18,6 +19,72 @@ const test = createTest({
   appBar: AppBar,
 });
 const signedInTest = test.extend(authenticationFixtures).extend(supabaseFixtures);
+const catalogueTest = test.extend(supabaseFixtures);
+
+catalogueTest(
+  "opening an Explore result retains its detail palette stylesheet",
+  async ({ page, supabaseAdmin, testStack }) => {
+    const suffix = randomUUID();
+    const profile = `Palette ${suffix}`;
+    const id = `palette-${suffix}`;
+    testStack.defer(async () => {
+      await supabaseAdmin.from("profiles").delete().eq("name", profile).throwOnError();
+    });
+    testStack.defer(async () => {
+      await supabaseAdmin.from("keysets").delete().eq("id", id).throwOnError();
+    });
+    await supabaseAdmin.from("profiles").insert({ name: profile }).throwOnError();
+    await seedKeysets([
+      {
+        id,
+        profile,
+        colorway: "Example",
+        ic_date: "2020-01-01",
+        gb_launch: "2021-01-01",
+        thumbnail: "",
+        details: "",
+        seed_color: "#6750a4",
+        designers: katLich.designers,
+      },
+    ]);
+
+    await page.clock.install();
+    const search = new URLSearchParams({ profiles: JSON.stringify([profile]) });
+    await page.goto(`/timeline?${search}`);
+    await page.getByRole("link", { name: `${profile} Example`, exact: true }).click();
+    await expect(page.getByRole("heading", { name: `${profile} Example`, level: 1 })).toBeVisible();
+    const stylesheet = page.locator(
+      'head > link[rel="stylesheet"][href="/palettes/v1/6750a4.css"]',
+    );
+    await expect(stylesheet.first()).toHaveCount(1);
+    await expect
+      .poll(() =>
+        stylesheet
+          .first()
+          .evaluate((link) => link instanceof HTMLLinkElement && Boolean(link.sheet)),
+      )
+      .toBe(true);
+
+    await supabaseAdmin
+      .from("keysets")
+      .update({ seed_color: "#b14532" })
+      .eq("id", id)
+      .throwOnError();
+    await page.clock.setSystemTime(Date.now() + 6 * 60 * 1000);
+    await page.evaluate(() => window.dispatchEvent(new Event("visibilitychange")));
+    const refreshedStylesheet = page.locator(
+      'link[rel="stylesheet"][href="/palettes/v1/b14532.css"]',
+    );
+    await expect(refreshedStylesheet).toHaveCount(1);
+    await expect
+      .poll(() =>
+        refreshedStylesheet.evaluate(
+          (link) => link instanceof HTMLLinkElement && Boolean(link.sheet),
+        ),
+      )
+      .toBe(true);
+  },
+);
 
 test("the explore page opens the Live view", async ({ explorePage, navigationBar, appBar }) => {
   await explorePage.goto();
@@ -63,7 +130,9 @@ test("tab transitions work when the current URL has search parameters", async ({
     .toContainEqual(expect.arrayContaining(["tabs-navigation", "tabs-backward"]));
 });
 
-test("long Explore results transition without capturing oversized scopes", async ({ page }) => {
+test("long Explore results slide between tabs without capturing oversized scopes", async ({
+  page,
+}) => {
   const transitions: Array<Array<string>> = [];
   const captures: Array<{ type: string; name: string; height: number; viewport: number }> = [];
   page.on("console", (message) => {
@@ -105,10 +174,11 @@ test("long Explore results transition without capturing oversized scopes", async
           void transition.ready.then(() => {
             const snapshots = scope
               .getAnimations({ subtree: true })
-              .map((animation) =>
-                animation.effect instanceof KeyframeEffect ? animation.effect.pseudoElement : null,
-              )
-              .filter((name): name is string => name !== null);
+              .flatMap((animation) =>
+                animation instanceof CSSAnimation && animation.effect instanceof KeyframeEffect
+                  ? [`${animation.effect.pseudoElement}:${animation.animationName}`]
+                  : [],
+              );
             console.debug(`explore-transition:${JSON.stringify(snapshots)}`);
           });
         }
@@ -121,10 +191,13 @@ test("long Explore results transition without capturing oversized scopes", async
   await page.getByRole("link", { name: "Archive", exact: true }).click();
   await expect(page).toHaveURL(/\/archive/);
   await expect.poll(() => transitions.length).toBe(1);
-  expect(transitions[0]?.some((name) => name.startsWith("::view-transition-old(keyset-"))).toBe(
-    true,
+  expect(transitions[0]).toContain("::view-transition-old(match-element):tabs-panel-slide-out");
+  expect(transitions[0]?.some((name) => name.includes("::view-transition-old(keyset-"))).toBe(
+    false,
   );
-  expect(transitions[0]).not.toContain("::view-transition-old(tabs-panel)");
+  expect(transitions[0]?.some((name) => name.includes("::view-transition-old(tabs-panel)"))).toBe(
+    false,
+  );
   await expect
     .poll(() => captures.find((capture) => capture.type === "tabs-navigation"))
     .toEqual(expect.objectContaining({ name: "none" }));

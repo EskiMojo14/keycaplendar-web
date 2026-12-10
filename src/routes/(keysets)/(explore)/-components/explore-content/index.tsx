@@ -34,7 +34,9 @@ export function ExploreContent({ tab, ...filters }: ExploreFilterDrawerProps) {
               inert={pendingSort}
               data-pending={pendingSort || undefined}
             >
+              {/* Tab-specific identity prevents shared cards from moving between panels. */}
               <ExploreResults
+                key={tab}
                 tab={tab}
                 sort={{ sortBy: displayedSort.sortBy, sortDir: displayedSort.sortDir }}
                 groupBy={displayedSort.groupBy}
