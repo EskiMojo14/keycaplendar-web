@@ -518,7 +518,7 @@ test("calendar relocates its active date when its disabled-date predicate change
   await userEvent.click(page.getByRole("button", { name: "Disable 2 December" }));
 
   await expect
-    .element(page.getByRole("button", { name: "Tuesday, 1 December 2026" }))
+    .element(page.getByRole("button", { name: /Tuesday, 1 December 2026/ }))
     .toHaveAttribute("tabindex", "0");
 });
 
@@ -543,7 +543,7 @@ test("calendar arrow navigation skips unavailable dates", async () => {
 test("clicking an adjacent-month date selects it without changing the displayed month first", async () => {
   const onValueChange = vi.fn<(value: IsoDate) => void>();
   await page.render(<DateCalendar value="2026-12-02" onValueChange={onValueChange} />);
-  const adjacentDate = page.getByRole("button", { name: "Friday, 1 January 2027" });
+  const adjacentDate = page.getByRole("button", { name: /Friday, 1 January 2027/ });
   await expect.element(page.getByRole("grid", { name: "December 2026" })).toBeVisible();
   await expect.element(adjacentDate).toBeEnabled();
   await userEvent.click(adjacentDate);
@@ -765,7 +765,7 @@ test("range calendar scrolls to past and future bounds without jumping on select
 
   // Keyboard activation lets us compare the scroll position without the pointer driver moving it.
   calendar.element().scrollBy({ top: 48, behavior: "instant" });
-  const visibleDay = page.getByRole("button", { name: "Friday, 4 December 2026" });
+  const visibleDay = page.getByRole("button", { name: /Friday, 4 December 2026/ });
   visibleDay.element().focus({ preventScroll: true });
   await expect.element(visibleDay).toHaveFocus();
   const beforeSelection = calendar.element().scrollTop;
@@ -794,7 +794,7 @@ test("range calendar scrolls to past and future bounds without jumping on select
   const lastDay = page.getByRole("button", { name: /Tuesday, 4 April 2028/ });
   await expect.element(lastDay).toBeVisible();
   await expect
-    .element(page.getByRole("button", { name: "Wednesday, 5 April 2028" }))
+    .element(page.getByRole("button", { name: /Wednesday, 5 April 2028/ }))
     .toBeDisabled();
   await userEvent.click(lastDay);
   await expect.element(page.getByText("3 Jan 2024 – 4 Apr 2028")).toBeVisible();
@@ -1141,7 +1141,7 @@ test.each([true, false])(
       </HapticsContext>,
     );
     await expect.element(page.getByRole("button", { name: "OK" })).not.toBeInTheDocument();
-    await userEvent.click(page.getByRole("button", { name: "Friday, 4 December 2026" }));
+    await userEvent.click(page.getByRole("button", { name: /Friday, 4 December 2026/ }));
     expect(trigger).not.toHaveBeenCalled();
     await userEvent.click(page.getByRole("button", { name: "Save" }));
     expect(onDateChange).toHaveBeenCalledWith("2026-12-04");
@@ -1164,8 +1164,8 @@ test("full-screen range picker saves from the toolbar on phones", async () => {
   );
   await page.getByRole("button", { name: "Save" }).click();
   expect(trigger).not.toHaveBeenCalled();
-  await userEvent.click(page.getByRole("button", { name: "Friday, 4 December 2026" }));
-  await userEvent.click(page.getByRole("button", { name: "Thursday, 10 December 2026" }));
+  await userEvent.click(page.getByRole("button", { name: /Friday, 4 December 2026/ }));
+  await userEvent.click(page.getByRole("button", { name: /Thursday, 10 December 2026/ }));
   expect(trigger).not.toHaveBeenCalled();
   await userEvent.click(page.getByRole("button", { name: "Save" }));
   expect(onRangeChange).toHaveBeenCalledWith({ start: "2026-12-04", end: "2026-12-10" });

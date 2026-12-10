@@ -66,7 +66,7 @@ export const DateRange = meta.story({
     await userEvent.click(
       await canvas.findByRole("button", { name: /Wednesday, 2 December 2026/ }),
     );
-    await userEvent.click(canvas.getByRole("button", { name: "Tuesday, 8 December 2026" }));
+    await userEvent.click(canvas.getByRole("button", { name: /Tuesday, 8 December 2026/ }));
     await userEvent.click(canvas.getByRole("button", { name: "Switch to text input" }));
     await expect(await canvas.findByRole("textbox", { name: "Start date" })).toHaveValue(
       "02/12/2026",
@@ -80,8 +80,8 @@ export const DateRangeFullScreen = DateRange.extend({
   name: "Date Range Full Screen (Mobile)",
   globals: { viewport: { value: "mobile2", isRotated: false } },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(await canvas.findByRole("button", { name: "Friday, 4 December 2026" }));
-    await userEvent.click(canvas.getByRole("button", { name: "Thursday, 10 December 2026" }));
+    await userEvent.click(await canvas.findByRole("button", { name: /Friday, 4 December 2026/ }));
+    await userEvent.click(canvas.getByRole("button", { name: /Thursday, 10 December 2026/ }));
 
     await waitFor(() => expect(canvas.getByText("4 Dec – 10 Dec")).toBeVisible());
     await expect(canvas.getByRole("button", { name: "Save" })).toBeVisible();
@@ -141,8 +141,8 @@ export const ScrollToAnEarlierRange = meta.story({
     await canvas.findByRole("button", { name: /Wednesday, 2 December 2026/ });
     calendar.scrollTo({ top: 0, behavior: "instant" });
 
-    await userEvent.click(await canvas.findByRole("button", { name: "Friday, 4 September 2026" }));
-    await userEvent.click(canvas.getByRole("button", { name: "Tuesday, 8 September 2026" }));
+    await userEvent.click(await canvas.findByRole("button", { name: /Friday, 4 September 2026/ }));
+    await userEvent.click(canvas.getByRole("button", { name: /Tuesday, 8 September 2026/ }));
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
     await expect(args.onValueChange).toHaveBeenCalledWith({
       start: "2026-09-04",
