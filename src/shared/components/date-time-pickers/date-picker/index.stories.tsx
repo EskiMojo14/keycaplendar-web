@@ -123,7 +123,7 @@ export const ModalMonthYearSelection = ModalCalendar.extend({
     await userEvent.click(canvas.getByRole("button", { name: "March" }));
     await waitFor(() => expect(canvas.getByRole("grid", { name: "March 2027" })).toBeVisible());
     await waitFor(() =>
-      expect(canvas.getByRole("button", { name: "Tuesday, 2 March 2027" })).toHaveFocus(),
+      expect(canvas.getByRole("button", { name: /Tuesday, 2 March 2027/ })).toHaveFocus(),
     );
   },
 });
@@ -134,7 +134,7 @@ export const ModalFullScreen = ModalCalendar.extend({
   play: async ({ canvas, userEvent }) => {
     await expect(canvas.queryByRole("button", { name: "OK" })).not.toBeInTheDocument();
 
-    await userEvent.click(canvas.getByRole("button", { name: "Friday, 4 December 2026" }));
+    await userEvent.click(canvas.getByRole("button", { name: /Friday, 4 December 2026/ }));
 
     await waitFor(() => expect(canvas.getByText("Fri, 4 Dec 2026")).toBeVisible());
     await expect(canvas.getByRole("button", { name: "Save" })).toBeVisible();
