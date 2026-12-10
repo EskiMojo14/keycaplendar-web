@@ -3,8 +3,8 @@ import { randomUUID } from "node:crypto";
 import { QueryClient } from "@tanstack/react-query";
 
 import type { KeysetGridEntry } from "#/routes/(keysets)/-components/keyset-group";
-import { savedSetsOptions } from "#/routes/(keysets)/_signed-in/my-sets/-queries";
 import { keysetSearchOptions } from "#/routes/(keysets)/search/-queries";
+import { savedSetsOptions } from "#/routes/_signed-in/my-sets/-queries";
 import {
   expect,
   seedKeysets,

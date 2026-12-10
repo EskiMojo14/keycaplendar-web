@@ -256,7 +256,7 @@ test("sign-in metadata is not indexable and public navigation restores indexing"
 
 test("personal set views use tab-specific metadata without exposing account data", async () => {
   const router = createNavigationRouter();
-  const signedIn = router.routesById["/(keysets)/_signed-in"];
+  const signedIn = router.routesById["/_signed-in"];
   const beforeLoad = signedIn.options.beforeLoad;
   // Authentication is covered by E2E tests; preserve the narrowed context here.
   signedIn.options.beforeLoad = () => ({ account: authenticatedAccount });
@@ -695,7 +695,7 @@ test("search route reports when history cannot be saved", async () => {
 test("personal set routes show a placeholder sort action with app bar tooltips", async () => {
   const router = createNavigationRouter();
   router.update({ ...router.options, InnerWrap: RootLayout, defaultViewTransition: false });
-  const signedIn = router.routesById["/(keysets)/_signed-in"];
+  const signedIn = router.routesById["/_signed-in"];
   const beforeLoad = signedIn.options.beforeLoad;
   signedIn.options.beforeLoad = () => ({ account: authenticatedAccount });
   onTestFinished(() => {

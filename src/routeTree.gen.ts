@@ -9,26 +9,26 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as AdminRouteRouteImport } from './routes/_admin/route'
+import { Route as SignedInRouteRouteImport } from './routes/_signed-in/route'
 import { Route as SignInRouteImport } from './routes/sign-in'
-import { Route as keysetsSignedInRouteRouteImport } from './routes/(keysets)/_signed-in/route'
-import { Route as AdminAdminRouteRouteImport } from './routes/_admin/admin/route'
+import { Route as SignedInAdminRouteRouteImport } from './routes/_signed-in/_admin/route'
+import { Route as SignedInEditorRouteRouteImport } from './routes/_signed-in/_editor/route'
 import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
 import { Route as StatisticsTabRouteImport } from './routes/statistics/$tab'
 import { Route as keysetsexploreChar123TabChar125RouteImport } from './routes/(keysets)/(explore)/{-$tab}'
-import { Route as keysetsSignedInEditorRouteRouteImport } from './routes/(keysets)/_signed-in/_editor/route'
 import { Route as keysetsSearchIndexRouteImport } from './routes/(keysets)/search/index'
-import { Route as AdminAdminIndexRouteImport } from './routes/_admin/admin/index'
+import { Route as SignedInAdminAdminRouteRouteImport } from './routes/_signed-in/_admin/admin/route'
+import { Route as SignedInEditorCreateRouteImport } from './routes/_signed-in/_editor/create'
+import { Route as SignedInMySetsTabRouteImport } from './routes/_signed-in/my-sets/$tab'
 import { Route as cssExtendedColorsV1Char123hexChar125DotcssRouteImport } from './routes/(css)/extended-colors/v1/{$hex}[.]css'
 import { Route as cssPalettesV1Char123hexChar125DotcssRouteImport } from './routes/(css)/palettes/v1/{$hex}[.]css'
-import { Route as keysetsSignedInEditorCreateRouteImport } from './routes/(keysets)/_signed-in/_editor/create'
-import { Route as keysetsSignedInMySetsTabRouteImport } from './routes/(keysets)/_signed-in/my-sets/$tab'
 import { Route as keysetsKeysetsIdChar123DisplayNameChar125RouteImport } from './routes/(keysets)/keysets/$id.{-$displayName}'
-import { Route as AdminAdminUsersIndexRouteImport } from './routes/_admin/admin/users/index'
-import { Route as keysetsSignedInEditorEditIdRouteImport } from './routes/(keysets)/_signed-in/_editor/edit/$id'
+import { Route as SignedInAdminAdminIndexRouteImport } from './routes/_signed-in/_admin/admin/index'
+import { Route as SignedInEditorEditIdRouteImport } from './routes/_signed-in/_editor/edit/$id'
+import { Route as SignedInAdminAdminUsersIndexRouteImport } from './routes/_signed-in/_admin/admin/users/index'
 
-const AdminRouteRoute = AdminRouteRouteImport.update({
-  id: '/_admin',
+const SignedInRouteRoute = SignedInRouteRouteImport.update({
+  id: '/_signed-in',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SignInRoute = SignInRouteImport.update({
@@ -36,14 +36,13 @@ const SignInRoute = SignInRouteImport.update({
   path: '/sign-in',
   getParentRoute: () => rootRouteImport,
 } as any)
-const keysetsSignedInRouteRoute = keysetsSignedInRouteRouteImport.update({
-  id: '/(keysets)/_signed-in',
-  getParentRoute: () => rootRouteImport,
+const SignedInAdminRouteRoute = SignedInAdminRouteRouteImport.update({
+  id: '/_admin',
+  getParentRoute: () => SignedInRouteRoute,
 } as any)
-const AdminAdminRouteRoute = AdminAdminRouteRouteImport.update({
-  id: '/admin',
-  path: '/admin',
-  getParentRoute: () => AdminRouteRoute,
+const SignedInEditorRouteRoute = SignedInEditorRouteRouteImport.update({
+  id: '/_editor',
+  getParentRoute: () => SignedInRouteRoute,
 } as any)
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
   id: '/auth/callback',
@@ -61,20 +60,25 @@ const keysetsexploreChar123TabChar125Route =
     path: '/{-$tab}',
     getParentRoute: () => rootRouteImport,
   } as any)
-const keysetsSignedInEditorRouteRoute =
-  keysetsSignedInEditorRouteRouteImport.update({
-    id: '/_editor',
-    getParentRoute: () => keysetsSignedInRouteRoute,
-  } as any)
 const keysetsSearchIndexRoute = keysetsSearchIndexRouteImport.update({
   id: '/(keysets)/search/',
   path: '/search/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminAdminIndexRoute = AdminAdminIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AdminAdminRouteRoute,
+const SignedInAdminAdminRouteRoute = SignedInAdminAdminRouteRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => SignedInAdminRouteRoute,
+} as any)
+const SignedInEditorCreateRoute = SignedInEditorCreateRouteImport.update({
+  id: '/create',
+  path: '/create',
+  getParentRoute: () => SignedInEditorRouteRoute,
+} as any)
+const SignedInMySetsTabRoute = SignedInMySetsTabRouteImport.update({
+  id: '/my-sets/$tab',
+  path: '/my-sets/$tab',
+  getParentRoute: () => SignedInRouteRoute,
 } as any)
 const cssExtendedColorsV1Char123hexChar125DotcssRoute =
   cssExtendedColorsV1Char123hexChar125DotcssRouteImport.update({
@@ -88,107 +92,100 @@ const cssPalettesV1Char123hexChar125DotcssRoute =
     path: '/palettes/v1/{$hex}.css',
     getParentRoute: () => rootRouteImport,
   } as any)
-const keysetsSignedInEditorCreateRoute =
-  keysetsSignedInEditorCreateRouteImport.update({
-    id: '/create',
-    path: '/create',
-    getParentRoute: () => keysetsSignedInEditorRouteRoute,
-  } as any)
-const keysetsSignedInMySetsTabRoute =
-  keysetsSignedInMySetsTabRouteImport.update({
-    id: '/my-sets/$tab',
-    path: '/my-sets/$tab',
-    getParentRoute: () => keysetsSignedInRouteRoute,
-  } as any)
 const keysetsKeysetsIdChar123DisplayNameChar125Route =
   keysetsKeysetsIdChar123DisplayNameChar125RouteImport.update({
     id: '/(keysets)/keysets/$id/{-$displayName}',
     path: '/keysets/$id/{-$displayName}',
     getParentRoute: () => rootRouteImport,
   } as any)
-const AdminAdminUsersIndexRoute = AdminAdminUsersIndexRouteImport.update({
-  id: '/users/',
-  path: '/users/',
-  getParentRoute: () => AdminAdminRouteRoute,
+const SignedInAdminAdminIndexRoute = SignedInAdminAdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SignedInAdminAdminRouteRoute,
 } as any)
-const keysetsSignedInEditorEditIdRoute =
-  keysetsSignedInEditorEditIdRouteImport.update({
-    id: '/edit/$id',
-    path: '/edit/$id',
-    getParentRoute: () => keysetsSignedInEditorRouteRoute,
+const SignedInEditorEditIdRoute = SignedInEditorEditIdRouteImport.update({
+  id: '/edit/$id',
+  path: '/edit/$id',
+  getParentRoute: () => SignedInEditorRouteRoute,
+} as any)
+const SignedInAdminAdminUsersIndexRoute =
+  SignedInAdminAdminUsersIndexRouteImport.update({
+    id: '/users/',
+    path: '/users/',
+    getParentRoute: () => SignedInAdminAdminRouteRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof keysetsSignedInEditorRouteRouteWithChildren
+  '/': typeof SignedInEditorRouteRouteWithChildren
   '/sign-in': typeof SignInRoute
-  '/admin': typeof AdminAdminRouteRouteWithChildren
   '/auth/callback': typeof AuthCallbackRoute
   '/statistics/$tab': typeof StatisticsTabRoute
+  '/admin': typeof SignedInAdminAdminRouteRouteWithChildren
   '/{-$tab}': typeof keysetsexploreChar123TabChar125Route
+  '/create': typeof SignedInEditorCreateRoute
+  '/my-sets/$tab': typeof SignedInMySetsTabRoute
   '/search/': typeof keysetsSearchIndexRoute
-  '/admin/': typeof AdminAdminIndexRoute
   '/extended-colors/v1/{$hex}.css': typeof cssExtendedColorsV1Char123hexChar125DotcssRoute
   '/palettes/v1/{$hex}.css': typeof cssPalettesV1Char123hexChar125DotcssRoute
-  '/create': typeof keysetsSignedInEditorCreateRoute
-  '/my-sets/$tab': typeof keysetsSignedInMySetsTabRoute
   '/keysets/$id/{-$displayName}': typeof keysetsKeysetsIdChar123DisplayNameChar125Route
-  '/admin/users/': typeof AdminAdminUsersIndexRoute
-  '/edit/$id': typeof keysetsSignedInEditorEditIdRoute
+  '/edit/$id': typeof SignedInEditorEditIdRoute
+  '/admin/': typeof SignedInAdminAdminIndexRoute
+  '/admin/users/': typeof SignedInAdminAdminUsersIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof keysetsSignedInEditorRouteRouteWithChildren
+  '/': typeof SignedInEditorRouteRouteWithChildren
   '/sign-in': typeof SignInRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/statistics/$tab': typeof StatisticsTabRoute
   '/{-$tab}': typeof keysetsexploreChar123TabChar125Route
+  '/create': typeof SignedInEditorCreateRoute
+  '/my-sets/$tab': typeof SignedInMySetsTabRoute
   '/search': typeof keysetsSearchIndexRoute
-  '/admin': typeof AdminAdminIndexRoute
   '/extended-colors/v1/{$hex}.css': typeof cssExtendedColorsV1Char123hexChar125DotcssRoute
   '/palettes/v1/{$hex}.css': typeof cssPalettesV1Char123hexChar125DotcssRoute
-  '/create': typeof keysetsSignedInEditorCreateRoute
-  '/my-sets/$tab': typeof keysetsSignedInMySetsTabRoute
   '/keysets/$id/{-$displayName}': typeof keysetsKeysetsIdChar123DisplayNameChar125Route
-  '/admin/users': typeof AdminAdminUsersIndexRoute
-  '/edit/$id': typeof keysetsSignedInEditorEditIdRoute
+  '/edit/$id': typeof SignedInEditorEditIdRoute
+  '/admin': typeof SignedInAdminAdminIndexRoute
+  '/admin/users': typeof SignedInAdminAdminUsersIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/_admin': typeof AdminRouteRouteWithChildren
+  '/_signed-in': typeof SignedInRouteRouteWithChildren
   '/sign-in': typeof SignInRoute
-  '/(keysets)/_signed-in': typeof keysetsSignedInRouteRouteWithChildren
-  '/_admin/admin': typeof AdminAdminRouteRouteWithChildren
+  '/_signed-in/_admin': typeof SignedInAdminRouteRouteWithChildren
+  '/_signed-in/_editor': typeof SignedInEditorRouteRouteWithChildren
   '/auth/callback': typeof AuthCallbackRoute
   '/statistics/$tab': typeof StatisticsTabRoute
-  '/(keysets)/_signed-in/_editor': typeof keysetsSignedInEditorRouteRouteWithChildren
+  '/_signed-in/_admin/admin': typeof SignedInAdminAdminRouteRouteWithChildren
   '/(keysets)/(explore)/{-$tab}': typeof keysetsexploreChar123TabChar125Route
+  '/_signed-in/_editor/create': typeof SignedInEditorCreateRoute
+  '/_signed-in/my-sets/$tab': typeof SignedInMySetsTabRoute
   '/(keysets)/search/': typeof keysetsSearchIndexRoute
-  '/_admin/admin/': typeof AdminAdminIndexRoute
   '/(css)/extended-colors/v1/{$hex}.css': typeof cssExtendedColorsV1Char123hexChar125DotcssRoute
   '/(css)/palettes/v1/{$hex}.css': typeof cssPalettesV1Char123hexChar125DotcssRoute
-  '/(keysets)/_signed-in/_editor/create': typeof keysetsSignedInEditorCreateRoute
-  '/(keysets)/_signed-in/my-sets/$tab': typeof keysetsSignedInMySetsTabRoute
   '/(keysets)/keysets/$id/{-$displayName}': typeof keysetsKeysetsIdChar123DisplayNameChar125Route
-  '/_admin/admin/users/': typeof AdminAdminUsersIndexRoute
-  '/(keysets)/_signed-in/_editor/edit/$id': typeof keysetsSignedInEditorEditIdRoute
+  '/_signed-in/_editor/edit/$id': typeof SignedInEditorEditIdRoute
+  '/_signed-in/_admin/admin/': typeof SignedInAdminAdminIndexRoute
+  '/_signed-in/_admin/admin/users/': typeof SignedInAdminAdminUsersIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/sign-in'
-    | '/admin'
     | '/auth/callback'
     | '/statistics/$tab'
+    | '/admin'
     | '/{-$tab}'
-    | '/search/'
-    | '/admin/'
-    | '/extended-colors/v1/{$hex}.css'
-    | '/palettes/v1/{$hex}.css'
     | '/create'
     | '/my-sets/$tab'
+    | '/search/'
+    | '/extended-colors/v1/{$hex}.css'
+    | '/palettes/v1/{$hex}.css'
     | '/keysets/$id/{-$displayName}'
-    | '/admin/users/'
     | '/edit/$id'
+    | '/admin/'
+    | '/admin/users/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -196,40 +193,39 @@ export interface FileRouteTypes {
     | '/auth/callback'
     | '/statistics/$tab'
     | '/{-$tab}'
-    | '/search'
-    | '/admin'
-    | '/extended-colors/v1/{$hex}.css'
-    | '/palettes/v1/{$hex}.css'
     | '/create'
     | '/my-sets/$tab'
+    | '/search'
+    | '/extended-colors/v1/{$hex}.css'
+    | '/palettes/v1/{$hex}.css'
     | '/keysets/$id/{-$displayName}'
-    | '/admin/users'
     | '/edit/$id'
+    | '/admin'
+    | '/admin/users'
   id:
     | '__root__'
-    | '/_admin'
+    | '/_signed-in'
     | '/sign-in'
-    | '/(keysets)/_signed-in'
-    | '/_admin/admin'
+    | '/_signed-in/_admin'
+    | '/_signed-in/_editor'
     | '/auth/callback'
     | '/statistics/$tab'
-    | '/(keysets)/_signed-in/_editor'
+    | '/_signed-in/_admin/admin'
     | '/(keysets)/(explore)/{-$tab}'
+    | '/_signed-in/_editor/create'
+    | '/_signed-in/my-sets/$tab'
     | '/(keysets)/search/'
-    | '/_admin/admin/'
     | '/(css)/extended-colors/v1/{$hex}.css'
     | '/(css)/palettes/v1/{$hex}.css'
-    | '/(keysets)/_signed-in/_editor/create'
-    | '/(keysets)/_signed-in/my-sets/$tab'
     | '/(keysets)/keysets/$id/{-$displayName}'
-    | '/_admin/admin/users/'
-    | '/(keysets)/_signed-in/_editor/edit/$id'
+    | '/_signed-in/_editor/edit/$id'
+    | '/_signed-in/_admin/admin/'
+    | '/_signed-in/_admin/admin/users/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  AdminRouteRoute: typeof AdminRouteRouteWithChildren
+  SignedInRouteRoute: typeof SignedInRouteRouteWithChildren
   SignInRoute: typeof SignInRoute
-  keysetsSignedInRouteRoute: typeof keysetsSignedInRouteRouteWithChildren
   AuthCallbackRoute: typeof AuthCallbackRoute
   StatisticsTabRoute: typeof StatisticsTabRoute
   keysetsexploreChar123TabChar125Route: typeof keysetsexploreChar123TabChar125Route
@@ -241,11 +237,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/_admin': {
-      id: '/_admin'
+    '/_signed-in': {
+      id: '/_signed-in'
       path: ''
       fullPath: '/'
-      preLoaderRoute: typeof AdminRouteRouteImport
+      preLoaderRoute: typeof SignedInRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sign-in': {
@@ -255,19 +251,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignInRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/(keysets)/_signed-in': {
-      id: '/(keysets)/_signed-in'
+    '/_signed-in/_admin': {
+      id: '/_signed-in/_admin'
       path: ''
       fullPath: '/'
-      preLoaderRoute: typeof keysetsSignedInRouteRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof SignedInAdminRouteRouteImport
+      parentRoute: typeof SignedInRouteRoute
     }
-    '/_admin/admin': {
-      id: '/_admin/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AdminAdminRouteRouteImport
-      parentRoute: typeof AdminRouteRoute
+    '/_signed-in/_editor': {
+      id: '/_signed-in/_editor'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof SignedInEditorRouteRouteImport
+      parentRoute: typeof SignedInRouteRoute
     }
     '/auth/callback': {
       id: '/auth/callback'
@@ -290,13 +286,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof keysetsexploreChar123TabChar125RouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/(keysets)/_signed-in/_editor': {
-      id: '/(keysets)/_signed-in/_editor'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof keysetsSignedInEditorRouteRouteImport
-      parentRoute: typeof keysetsSignedInRouteRoute
-    }
     '/(keysets)/search/': {
       id: '/(keysets)/search/'
       path: '/search'
@@ -304,12 +293,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof keysetsSearchIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_admin/admin/': {
-      id: '/_admin/admin/'
-      path: '/'
-      fullPath: '/admin/'
-      preLoaderRoute: typeof AdminAdminIndexRouteImport
-      parentRoute: typeof AdminAdminRouteRoute
+    '/_signed-in/_admin/admin': {
+      id: '/_signed-in/_admin/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof SignedInAdminAdminRouteRouteImport
+      parentRoute: typeof SignedInAdminRouteRoute
+    }
+    '/_signed-in/_editor/create': {
+      id: '/_signed-in/_editor/create'
+      path: '/create'
+      fullPath: '/create'
+      preLoaderRoute: typeof SignedInEditorCreateRouteImport
+      parentRoute: typeof SignedInEditorRouteRoute
+    }
+    '/_signed-in/my-sets/$tab': {
+      id: '/_signed-in/my-sets/$tab'
+      path: '/my-sets/$tab'
+      fullPath: '/my-sets/$tab'
+      preLoaderRoute: typeof SignedInMySetsTabRouteImport
+      parentRoute: typeof SignedInRouteRoute
     }
     '/(css)/extended-colors/v1/{$hex}.css': {
       id: '/(css)/extended-colors/v1/{$hex}.css'
@@ -325,20 +328,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof cssPalettesV1Char123hexChar125DotcssRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/(keysets)/_signed-in/_editor/create': {
-      id: '/(keysets)/_signed-in/_editor/create'
-      path: '/create'
-      fullPath: '/create'
-      preLoaderRoute: typeof keysetsSignedInEditorCreateRouteImport
-      parentRoute: typeof keysetsSignedInEditorRouteRoute
-    }
-    '/(keysets)/_signed-in/my-sets/$tab': {
-      id: '/(keysets)/_signed-in/my-sets/$tab'
-      path: '/my-sets/$tab'
-      fullPath: '/my-sets/$tab'
-      preLoaderRoute: typeof keysetsSignedInMySetsTabRouteImport
-      parentRoute: typeof keysetsSignedInRouteRoute
-    }
     '/(keysets)/keysets/$id/{-$displayName}': {
       id: '/(keysets)/keysets/$id/{-$displayName}'
       path: '/keysets/$id/{-$displayName}'
@@ -346,82 +335,89 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof keysetsKeysetsIdChar123DisplayNameChar125RouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_admin/admin/users/': {
-      id: '/_admin/admin/users/'
-      path: '/users'
-      fullPath: '/admin/users/'
-      preLoaderRoute: typeof AdminAdminUsersIndexRouteImport
-      parentRoute: typeof AdminAdminRouteRoute
+    '/_signed-in/_admin/admin/': {
+      id: '/_signed-in/_admin/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof SignedInAdminAdminIndexRouteImport
+      parentRoute: typeof SignedInAdminAdminRouteRoute
     }
-    '/(keysets)/_signed-in/_editor/edit/$id': {
-      id: '/(keysets)/_signed-in/_editor/edit/$id'
+    '/_signed-in/_editor/edit/$id': {
+      id: '/_signed-in/_editor/edit/$id'
       path: '/edit/$id'
       fullPath: '/edit/$id'
-      preLoaderRoute: typeof keysetsSignedInEditorEditIdRouteImport
-      parentRoute: typeof keysetsSignedInEditorRouteRoute
+      preLoaderRoute: typeof SignedInEditorEditIdRouteImport
+      parentRoute: typeof SignedInEditorRouteRoute
+    }
+    '/_signed-in/_admin/admin/users/': {
+      id: '/_signed-in/_admin/admin/users/'
+      path: '/users'
+      fullPath: '/admin/users/'
+      preLoaderRoute: typeof SignedInAdminAdminUsersIndexRouteImport
+      parentRoute: typeof SignedInAdminAdminRouteRoute
     }
   }
 }
 
-interface AdminAdminRouteRouteChildren {
-  AdminAdminIndexRoute: typeof AdminAdminIndexRoute
-  AdminAdminUsersIndexRoute: typeof AdminAdminUsersIndexRoute
+interface SignedInAdminAdminRouteRouteChildren {
+  SignedInAdminAdminIndexRoute: typeof SignedInAdminAdminIndexRoute
+  SignedInAdminAdminUsersIndexRoute: typeof SignedInAdminAdminUsersIndexRoute
 }
 
-const AdminAdminRouteRouteChildren: AdminAdminRouteRouteChildren = {
-  AdminAdminIndexRoute: AdminAdminIndexRoute,
-  AdminAdminUsersIndexRoute: AdminAdminUsersIndexRoute,
-}
-
-const AdminAdminRouteRouteWithChildren = AdminAdminRouteRoute._addFileChildren(
-  AdminAdminRouteRouteChildren,
-)
-
-interface AdminRouteRouteChildren {
-  AdminAdminRouteRoute: typeof AdminAdminRouteRouteWithChildren
-}
-
-const AdminRouteRouteChildren: AdminRouteRouteChildren = {
-  AdminAdminRouteRoute: AdminAdminRouteRouteWithChildren,
-}
-
-const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(
-  AdminRouteRouteChildren,
-)
-
-interface keysetsSignedInEditorRouteRouteChildren {
-  keysetsSignedInEditorCreateRoute: typeof keysetsSignedInEditorCreateRoute
-  keysetsSignedInEditorEditIdRoute: typeof keysetsSignedInEditorEditIdRoute
-}
-
-const keysetsSignedInEditorRouteRouteChildren: keysetsSignedInEditorRouteRouteChildren =
+const SignedInAdminAdminRouteRouteChildren: SignedInAdminAdminRouteRouteChildren =
   {
-    keysetsSignedInEditorCreateRoute: keysetsSignedInEditorCreateRoute,
-    keysetsSignedInEditorEditIdRoute: keysetsSignedInEditorEditIdRoute,
+    SignedInAdminAdminIndexRoute: SignedInAdminAdminIndexRoute,
+    SignedInAdminAdminUsersIndexRoute: SignedInAdminAdminUsersIndexRoute,
   }
 
-const keysetsSignedInEditorRouteRouteWithChildren =
-  keysetsSignedInEditorRouteRoute._addFileChildren(
-    keysetsSignedInEditorRouteRouteChildren,
+const SignedInAdminAdminRouteRouteWithChildren =
+  SignedInAdminAdminRouteRoute._addFileChildren(
+    SignedInAdminAdminRouteRouteChildren,
   )
 
-interface keysetsSignedInRouteRouteChildren {
-  keysetsSignedInEditorRouteRoute: typeof keysetsSignedInEditorRouteRouteWithChildren
-  keysetsSignedInMySetsTabRoute: typeof keysetsSignedInMySetsTabRoute
+interface SignedInAdminRouteRouteChildren {
+  SignedInAdminAdminRouteRoute: typeof SignedInAdminAdminRouteRouteWithChildren
 }
 
-const keysetsSignedInRouteRouteChildren: keysetsSignedInRouteRouteChildren = {
-  keysetsSignedInEditorRouteRoute: keysetsSignedInEditorRouteRouteWithChildren,
-  keysetsSignedInMySetsTabRoute: keysetsSignedInMySetsTabRoute,
+const SignedInAdminRouteRouteChildren: SignedInAdminRouteRouteChildren = {
+  SignedInAdminAdminRouteRoute: SignedInAdminAdminRouteRouteWithChildren,
 }
 
-const keysetsSignedInRouteRouteWithChildren =
-  keysetsSignedInRouteRoute._addFileChildren(keysetsSignedInRouteRouteChildren)
+const SignedInAdminRouteRouteWithChildren =
+  SignedInAdminRouteRoute._addFileChildren(SignedInAdminRouteRouteChildren)
+
+interface SignedInEditorRouteRouteChildren {
+  SignedInEditorCreateRoute: typeof SignedInEditorCreateRoute
+  SignedInEditorEditIdRoute: typeof SignedInEditorEditIdRoute
+}
+
+const SignedInEditorRouteRouteChildren: SignedInEditorRouteRouteChildren = {
+  SignedInEditorCreateRoute: SignedInEditorCreateRoute,
+  SignedInEditorEditIdRoute: SignedInEditorEditIdRoute,
+}
+
+const SignedInEditorRouteRouteWithChildren =
+  SignedInEditorRouteRoute._addFileChildren(SignedInEditorRouteRouteChildren)
+
+interface SignedInRouteRouteChildren {
+  SignedInAdminRouteRoute: typeof SignedInAdminRouteRouteWithChildren
+  SignedInEditorRouteRoute: typeof SignedInEditorRouteRouteWithChildren
+  SignedInMySetsTabRoute: typeof SignedInMySetsTabRoute
+}
+
+const SignedInRouteRouteChildren: SignedInRouteRouteChildren = {
+  SignedInAdminRouteRoute: SignedInAdminRouteRouteWithChildren,
+  SignedInEditorRouteRoute: SignedInEditorRouteRouteWithChildren,
+  SignedInMySetsTabRoute: SignedInMySetsTabRoute,
+}
+
+const SignedInRouteRouteWithChildren = SignedInRouteRoute._addFileChildren(
+  SignedInRouteRouteChildren,
+)
 
 const rootRouteChildren: RootRouteChildren = {
-  AdminRouteRoute: AdminRouteRouteWithChildren,
+  SignedInRouteRoute: SignedInRouteRouteWithChildren,
   SignInRoute: SignInRoute,
-  keysetsSignedInRouteRoute: keysetsSignedInRouteRouteWithChildren,
   AuthCallbackRoute: AuthCallbackRoute,
   StatisticsTabRoute: StatisticsTabRoute,
   keysetsexploreChar123TabChar125Route: keysetsexploreChar123TabChar125Route,
