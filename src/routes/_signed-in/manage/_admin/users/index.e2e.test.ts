@@ -24,23 +24,29 @@ const adminTest = test
   .extend(supabaseFixtures);
 
 adminTest(
-  "Admin opens the Users page by default",
+  "admins open Users from Manage and can return",
   async ({ page, navigationBar, appBar, testUser }) => {
     await page.goto("/");
-    const adminLink = navigationBar.getLink("Admin");
-    await expect(adminLink).toBeVisible();
-    await adminLink.click();
-    await expect(page).toHaveURL("/admin/users");
-    await expect(adminLink).toHaveAttribute("aria-current", "page");
+    const manageLink = navigationBar.getLink("Manage");
+    await expect(manageLink).toBeVisible();
+    await manageLink.click();
+    await expect(page).toHaveURL("/manage");
+    await expect(appBar.title).toHaveText("Manage");
+    await page.getByRole("link", { name: "Users", exact: true }).click();
+    await expect(page).toHaveURL("/manage/users");
+    await expect(manageLink).toHaveAttribute("aria-current", "page");
     await expect(appBar.title).toHaveCount(0);
-    const adminTabs = page.getByRole("navigation", { name: "Admin sections" });
-    const usersTab = adminTabs.getByRole("link", { name: "Users" });
-    await expect(usersTab).toHaveAttribute("aria-current", "page");
     await expect(page.getByRole("button", { name: "Sort users" })).toBeVisible();
     await expect(page.getByRole("list", { name: "Users" }).getByText(testUser.email)).toBeVisible();
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      "https://keycaplendar.eskimojo.dev/manage/users",
+    );
     await page.reload();
     await expect(page.getByRole("list", { name: "Users" }).getByText(testUser.email)).toBeVisible();
+    await page.getByRole("link", { name: "Back to Manage" }).click();
+    await expect(page).toHaveURL("/manage");
   },
 );
 
@@ -66,7 +72,7 @@ adminTest(
     const target = inserted.rows.find((row) => row.email === `${prefix}-01@example.com`);
     if (!target) throw new Error("Missing test user.");
 
-    await page.goto("/admin/users");
+    await page.goto("/manage/users");
     await page.getByRole("searchbox", { name: "Search users" }).fill(prefix);
     await page.getByRole("button", { name: "Sort users" }).click();
     await page.getByRole("combobox", { name: "Sort by" }).click();
@@ -122,7 +128,7 @@ adminTest(
 adminTest(
   "search ignores surrounding whitespace without changing the input",
   async ({ page, testUser }) => {
-    await page.goto("/admin/users");
+    await page.goto("/manage/users");
     const search = page.getByRole("searchbox", { name: "Search users" });
     const user = page.getByRole("list", { name: "Users" }).getByText(testUser.email);
     await expect(user).toBeVisible();
@@ -166,7 +172,7 @@ adminTest(
       })
       .map(({ name }) => name);
 
-    await page.goto("/admin/users");
+    await page.goto("/manage/users");
     await page.getByRole("searchbox", { name: "Search users" }).fill(prefix);
     const users = page.getByRole("list", { name: "Users" });
     const names = users.getByText(/^Pagination user \d{3}$/);
@@ -181,7 +187,7 @@ adminTest(
 );
 
 adminTest("admins cannot change their own admin access", async ({ page, testUser }) => {
-  await page.goto("/admin/users");
+  await page.goto("/manage/users");
   await page.getByRole("list", { name: "Users" }).getByText(testUser.email).click();
   const toggle = page.getByRole("button", { name: `Admin access for ${testUser.email}` });
   await expect(toggle).toBeVisible();
@@ -474,7 +480,7 @@ adminTest(
         return buffers.length;
       });
 
-    await page.goto("/admin/users");
+    await page.goto("/manage/users");
     await page.getByRole("searchbox", { name: "Search users" }).fill(email);
     const editor = page.getByRole("button", { name: `Editor access for ${email}` });
     await editor.click();
@@ -564,7 +570,7 @@ adminTest(
 adminTest(
   "failed searches show an error and can be retried",
   async ({ page, network, testUser }) => {
-    await page.goto("/admin/users");
+    await page.goto("/manage/users");
     await expect(page.getByRole("list", { name: "Users" }).getByText(testUser.email)).toBeVisible();
     let unavailable = true;
     network.use(
@@ -596,7 +602,7 @@ adminTest(
     testStack.defer(async () => {
       await localDatabase.sql`DELETE FROM auth.users WHERE id = ${userId}`;
     });
-    await page.goto("/admin/users");
+    await page.goto("/manage/users");
     await page.getByRole("searchbox", { name: "Search users" }).fill(email);
     await expect(page).toHaveURL((url) => url.searchParams.get("query") === email);
     const row = page.getByRole("list", { name: "Users" }).getByText(email, { exact: true });
@@ -666,7 +672,7 @@ adminTest.describe("independent search scenarios", () => {
   adminTest.describe.configure({ mode: "parallel" });
 
   adminTest("search remains editable while results load", async ({ page, network }) => {
-    await page.goto("/admin/users");
+    await page.goto("/manage/users");
     await expect(page.getByRole("list", { name: "Users" })).toBeVisible();
     let firstSearchStarted = false;
     network.use(
@@ -695,7 +701,7 @@ adminTest.describe("independent search scenarios", () => {
   adminTest(
     "search waits for typing to settle before requesting users",
     async ({ page, network }) => {
-      await page.goto("/admin/users");
+      await page.goto("/manage/users");
       await expect(page.getByRole("list", { name: "Users" })).toBeVisible();
       const queries: Array<string> = [];
       network.use(
@@ -722,7 +728,7 @@ adminTest.describe("independent search scenarios", () => {
       const result =
         await localDatabase.sql`SELECT id FROM auth.users WHERE id = ${"b6288c4c-f49d-4c54-8666-290b8451a3e2"} AND email = ${"e2e-admin@example.invalid"}`;
       expect(result.rowCount).toBe(1);
-      await page.goto("/admin/users");
+      await page.goto("/manage/users");
       await page.getByRole("searchbox", { name: "Search users" }).fill("e2e-admin@example.invalid");
       await expect(page.getByRole("heading", { name: "No users found" })).toBeVisible();
     },
@@ -748,7 +754,7 @@ adminTest(
       }
     });
 
-    await page.goto("/admin/users");
+    await page.goto("/manage/users");
     await page.getByRole("searchbox", { name: "Search users" }).fill(email);
     await page.getByText("Alex Morgan", { exact: true }).click();
     const deleteButton = page.getByRole("button", { name: "Delete user Alex Morgan" });
@@ -777,7 +783,7 @@ adminTest(
     });
     await localDatabase.sql`INSERT INTO auth.users (id, email, banned_until) VALUES (${userId}, ${email}, '9999-12-31 23:59:59+00')`;
     await localDatabase.sql`INSERT INTO private.user_roles (user_id, role) VALUES (${userId}, 'admin')`;
-    await page.goto("/admin/users");
+    await page.goto("/manage/users");
     await page.getByRole("searchbox", { name: "Search users" }).fill(email);
     await page.getByRole("list", { name: "Users" }).getByText(email, { exact: true }).click();
     await page.getByRole("button", { name: `Delete user ${email}` }).click();
@@ -808,7 +814,7 @@ adminTest(
       const { error: deleteError } = await supabaseAdmin.auth.admin.deleteUser(userId);
       if (deleteError) throw deleteError;
     });
-    await page.goto("/admin/users");
+    await page.goto("/manage/users");
     await page.getByRole("searchbox", { name: "Search users" }).fill(email);
     await expect(page).toHaveURL((url) => url.searchParams.get("query") === email);
     await expect(page.getByRole("list", { name: "Users" }).getByText(email)).toBeVisible();
@@ -868,7 +874,7 @@ adminTest(
 adminTest(
   "an admin can delete their own account and is signed out",
   async ({ page, testUser, localDatabase }) => {
-    await page.goto("/admin/users");
+    await page.goto("/manage/users");
     await page.getByRole("searchbox", { name: "Search users" }).fill(testUser.email);
     await page
       .getByRole("list", { name: "Users" })
@@ -878,14 +884,14 @@ adminTest(
     const dialog = page.getByRole("alertdialog", { name: `Delete ${testUser.email}?` });
     await dialog.getByRole("button", { name: "Delete user", exact: true }).click();
     await expect(page).toHaveURL("/");
-    await expect(page.getByRole("link", { name: "Admin" })).toBeHidden();
+    await expect(page.getByRole("link", { name: "Manage" })).toBeHidden();
     const result = await localDatabase.sql`SELECT id FROM auth.users WHERE id = ${testUser.id}`;
     expect(result.rowCount).toBe(0);
   },
 );
 
 adminTest("role filters survive refresh and are removed when cleared", async ({ page }) => {
-  await page.goto("/admin/users");
+  await page.goto("/manage/users");
   const designerFilter = page.getByRole("button", { name: "Designer", exact: true });
 
   await designerFilter.click();
@@ -901,7 +907,7 @@ adminTest("role filters survive refresh and are removed when cleared", async ({ 
 });
 
 adminTest("sort choices persist and preserve the search and role filters", async ({ page }) => {
-  await page.goto("/admin/users");
+  await page.goto("/manage/users");
   await page.getByRole("searchbox", { name: "Search users" }).fill("Alex");
   await page.getByRole("button", { name: "Designer", exact: true }).click();
   await page.getByRole("button", { name: "Sort users" }).click();

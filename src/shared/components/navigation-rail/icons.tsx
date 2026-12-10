@@ -2,6 +2,7 @@ import type { ComponentPropsWithRef } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { MdSymbol, type MdSymbolProps } from "#/shared/components/symbol";
+import { TuneSymbol } from "#/shared/components/symbol/tune";
 
 const iconBem = BEMHelper("navigation-icon");
 
@@ -27,15 +28,11 @@ export function SearchNavigationIcon({ className, ...props }: SearchNavigationIc
   );
 }
 
-export type AdminNavigationIconProps = Omit<MdSymbolProps, "children">;
+export type ManageNavigationIconProps = Omit<MdSymbolProps, "children">;
 
-/** The admin shield briefly tilts and settles when its destination becomes current. */
-export function AdminNavigationIcon({ className, ...props }: AdminNavigationIconProps) {
-  return (
-    <MdSymbol {...props} {...iconBem({ modifier: "admin", extra: className })}>
-      admin_panel_settings
-    </MdSymbol>
-  );
+/** The `tune` symbol, whose sliders move briefly when its destination becomes current. */
+export function ManageNavigationIcon({ className, ...props }: ManageNavigationIconProps) {
+  return <TuneSymbol {...props} {...iconBem({ modifier: "management", extra: className })} />;
 }
 
 export type MySetsNavigationIconProps = Omit<MdSymbolProps, "children">;

@@ -396,11 +396,8 @@
     scale: calc(1 + var(--navigation-icon-swing) * 0.12);
   }
 
-  &--admin {
-    @media (prefers-reduced-motion: no-preference) {
-      rotate: calc(var(--navigation-icon-bounce) * 10deg);
-      scale: calc(1 + var(--navigation-icon-swing) * 0.08);
-    }
+  &--management {
+    --tune-selection: var(--navigation-rail-selection);
   }
 
   &--my-sets {

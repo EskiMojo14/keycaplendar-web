@@ -35,9 +35,9 @@ import {
   NavigationRailLayout,
 } from "#/shared/components/navigation-rail";
 import {
-  AdminNavigationIcon,
   BarChartNavigationIcon,
   ExploreNavigationIcon,
+  ManageNavigationIcon,
   MySetsNavigationIcon,
   SearchNavigationIcon,
 } from "#/shared/components/navigation-rail/icons";
@@ -73,7 +73,7 @@ import {
   hapticsPreference,
 } from "#/shared/constants/preferences";
 import { getCurrentAccount } from "#/shared/lib/auth";
-import { canEditKeysets, getAccount } from "#/shared/lib/auth/account";
+import { canEditKeysets, editorRoles, getAccount } from "#/shared/lib/auth/account";
 import type { Account, AccountIdentity } from "#/shared/lib/auth/account";
 import { loadBrowserPolyfills } from "#/shared/lib/browser-polyfills";
 import { sharedEnv } from "#/shared/lib/env";
@@ -102,7 +102,7 @@ const rootFallbackBem = BEMHelper("root-fallback");
 const accountMenuBem = BEMHelper("account-menu");
 const addKeysetFab = (
   <InternalLinkFab
-    to="/create"
+    to="/manage/keysets/create"
     aria-label={copy.navigation.addKeyset}
     tooltip={copy.navigation.addKeyset}
     icon={<MdSymbol>add</MdSymbol>}
@@ -551,7 +551,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
         const path = router.state.location.pathname;
         if (
           !user &&
-          (path.startsWith("/my-sets/") || path === "/admin" || path.startsWith("/admin/"))
+          (path.startsWith("/my-sets/") || path === "/manage" || path.startsWith("/manage/"))
         ) {
           await router.navigate({ to: "/{-$tab}", params: { tab: undefined } });
         }
@@ -617,9 +617,9 @@ export function RootLayout({ children }: { children: ReactNode }) {
           >
             {copy.navigation.statistics}
           </InternalLinkNavigationItem>
-          {account?.roles.has("admin") && (
-            <InternalLinkNavigationItem to="/admin" icon={<AdminNavigationIcon />}>
-              {copy.navigation.admin}
+          {account && !account.roles.isDisjointFrom(editorRoles) && (
+            <InternalLinkNavigationItem to="/manage" icon={<ManageNavigationIcon />}>
+              {copy.navigation.manage}
             </InternalLinkNavigationItem>
           )}
         </NavigationRail>

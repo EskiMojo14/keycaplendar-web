@@ -1,4 +1,4 @@
-import type { SortBy } from "#/routes/_signed-in/_admin/admin/users/-constants";
+import type { SortBy } from "#/routes/_signed-in/manage/_admin/users/-constants";
 import type { Role } from "#/shared/lib/auth/account";
 import type { SortDir } from "#/shared/lib/sort";
 

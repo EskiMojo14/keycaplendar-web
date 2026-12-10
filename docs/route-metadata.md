@@ -25,9 +25,9 @@ Always return both generated `meta` and `links`. Routes with additional head
 entries must merge them with the generated arrays, as the root and explore
 routes do.
 
-Sign-in, all My Sets tabs, and the editor's `/create` and `/edit/$id` pages set
-`noIndex: true`. The pathless signed-in and editor layouts
-do not represent separate pages and inherit metadata from their children.
+Sign-in, all My Sets tabs, Manage, Users, and the editor's
+`/manage/keysets/create` and `/manage/keysets/edit/$id` pages set
+`noIndex: true`. Layouts without page heads inherit metadata from their children.
 The authentication callback is a server-only redirect endpoint, not an HTML
 page, so it does not generate a document head. Likewise, palette stylesheets
 under `/palettes/v1/` and `/extended-colors/v1/` are server-only CSS responses.

@@ -45,7 +45,7 @@ export const Links = meta.story({
   render: ({ color, size, disabled, loading }) => (
     <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
       <InternalLinkFab
-        to="/create"
+        to="/manage/keysets/create"
         aria-label="Add keyset"
         icon={<MdSymbol>add</MdSymbol>}
         color={color}

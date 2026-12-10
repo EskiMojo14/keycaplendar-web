@@ -32,7 +32,11 @@ behaviour. Their appearance props match `Fab`.
 ```tsx
 import { InternalLinkFab } from "#/shared/components/buttons/fab";
 
-<InternalLinkFab to="/create" aria-label="Add keyset" icon={<MdSymbol>add</MdSymbol>} />;
+<InternalLinkFab
+  to="/manage/keysets/create"
+  aria-label="Add keyset"
+  icon={<MdSymbol>add</MdSymbol>}
+/>;
 ```
 
 Use links rather than a button calling `navigate` when the action is navigation.

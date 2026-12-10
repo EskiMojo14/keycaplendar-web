@@ -4,12 +4,12 @@ import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import * as v from "valibot";
 
-import { UserList } from "#/routes/_signed-in/_admin/admin/users/-components/list";
+import { UserList } from "#/routes/_signed-in/manage/_admin/users/-components/list";
 import {
   adminDesignerOptions,
   adminUsersOptions,
   normalizeUserListFilters,
-} from "#/routes/_signed-in/_admin/admin/users/-components/list/queries";
+} from "#/routes/_signed-in/manage/_admin/users/-components/list/queries";
 import { SearchBar } from "#/shared/components/search/search-bar";
 import { roleSchema } from "#/shared/lib/auth/account";
 import { pageMetadata } from "#/shared/lib/metadata";
@@ -32,7 +32,7 @@ const searchSchema = v.object({
   ),
 });
 
-export const Route = createFileRoute("/_signed-in/_admin/admin/users/")({
+export const Route = createFileRoute("/_signed-in/manage/_admin/users/")({
   validateSearch: searchSchema,
   search: {
     middlewares: [stripSearchParams(v.getDefaults(searchSchema))],
@@ -61,7 +61,7 @@ export const Route = createFileRoute("/_signed-in/_admin/admin/users/")({
   head: () => {
     const metadata = pageMetadata({
       ...copy.metadata,
-      canonicalPath: "/admin/users",
+      canonicalPath: "/manage/users",
       noIndex: true,
     });
     return {

@@ -43,6 +43,9 @@ export function getAccount({ id, email, userMetadata }: AccountSource): AccountI
   return { id, name: email || id, avatarUrl };
 }
 
+/**
+ * Redirect the user to the sign-in page if they are not signed in.
+ */
 export function ensureSignedIn(
   account: Account | null,
   redirectHref?: string,
@@ -52,7 +55,18 @@ export function ensureSignedIn(
   }
 }
 
-export function ensureRole(account: Account, roles: Set<Role>): asserts account is Account {
+/**
+ * Redirect the user to the home page if they do not have the required role.
+ */
+export function ensureRole(account: Account, role: Role): void;
+/**
+ * Redirect the user to the home page if they do not have the required role.
+ */
+export function ensureRole(account: Account, roles: Set<Role>): void;
+export function ensureRole(account: Account, roles: Role | Set<Role>) {
+  if (typeof roles === "string") {
+    roles = new Set([roles]);
+  }
   if (account.roles.isDisjointFrom(roles)) {
     throw redirect({ to: "/{-$tab}" });
   }

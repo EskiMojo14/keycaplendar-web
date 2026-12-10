@@ -28,7 +28,7 @@ export const navigation = {
   search: "Search",
   mySets: "My Sets",
   statistics: "Statistics",
-  admin: "Admin",
+  manage: "Manage",
   addKeyset: "Add keyset",
 } as const;
 

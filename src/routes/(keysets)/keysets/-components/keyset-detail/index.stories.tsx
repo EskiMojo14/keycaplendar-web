@@ -189,7 +189,7 @@ export const EditorActions = meta.story({
   play: async ({ canvas, userEvent }) => {
     const edit = canvas.getByRole("link", { name: "Edit keyset" });
     await expect(edit).toBeVisible();
-    await expect(edit).toHaveAttribute("href", `/edit/${katLich.id}`);
+    await expect(edit).toHaveAttribute("href", `/manage/keysets/edit/${katLich.id}`);
     await userEvent.click(canvas.getByRole("button", { name: "Favourite" }));
     await userEvent.keyboard("{End}");
     await expect(edit).toHaveFocus();

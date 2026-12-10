@@ -1,0 +1,24 @@
+@import "./-components/destination-card/index.css";
+
+.manage-destinations {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  &__section {
+    display: grid;
+    gap: 16px;
+  }
+
+  &__heading {
+    margin: 0;
+    font: var(--md-sys-typescale-title-medium);
+    letter-spacing: var(--md-sys-typescale-title-medium-letter-spacing);
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: 16px;
+  }
+}

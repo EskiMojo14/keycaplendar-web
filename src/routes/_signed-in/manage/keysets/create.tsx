@@ -5,8 +5,9 @@ import { pageMetadata } from "#/shared/lib/metadata";
 import { EditorPlaceholder } from "./-components/editor-placeholder";
 import * as copy from "./-copy";
 
-export const Route = createFileRoute("/_signed-in/_editor/create")({
-  head: () => pageMetadata({ ...copy.create, canonicalPath: "/create", noIndex: true }),
+export const Route = createFileRoute("/_signed-in/manage/keysets/create")({
+  head: () =>
+    pageMetadata({ ...copy.create, canonicalPath: "/manage/keysets/create", noIndex: true }),
   staticData: { appBar: { title: copy.create.title } },
   component: EditorPlaceholder,
 });

@@ -53,28 +53,25 @@ session. The signed-in account button shows the avatar URL from user metadata,
 or the first character of the display name while the image loads or if it is
 unavailable. The root route reads the current account through the request/router's
 TanStack Query client, caching it in memory for one minute. The signed-in pathless
-layout inside `(keysets)` reuses that root context before loading child routes. This is navigation
+layout reuses that root context before loading child routes. This is navigation
 UX, not a substitute for checking authorization in server functions and RLS.
 The `current_roles` RPC returns an array of `public.account_role` values; the
 account server function validates and converts it to a `Set` for membership and
 intersection checks in route and UI code. The role schema uses the generated
 enum constants.
 
-The Admin destination is shown only when the current account has the admin
-role. Its `/admin` layout checks the cached root account's roles on each route load;
-signed-out visitors are sent to sign-in and other users to the home page.
-Navigation visibility and route guards do not authorise server operations:
-those must still enforce permissions independently.
+The Manage destination and its `/manage` layout require an editor or admin
+role. Its `/manage/keysets/create` and `/manage/keysets/edit/$id` pages are
+non-indexable placeholders. The Add and Edit FABs use the same role check, but
+direct route access is guarded too. The `/manage/users` page additionally
+requires the admin role. Signed-out visitors are sent to sign-in with their
+requested destination; signed-in users without the required role are sent to
+Explore. Navigation visibility and route guards do not authorise server
+operations: those must still enforce permissions independently.
 
-The `_signed-in/_editor` pathless layout inside `(keysets)` adds an editor-or-admin
-check to the signed-in guard. Its `/create` and `/edit/$id` pages are non-indexable
-placeholders. Other signed-in users are redirected to Explore; signed-out users
-inherit the sign-in redirect and return destination from `_signed-in`. The Add
-and Edit FABs use the same role check, but direct route access is guarded too.
-
-These guards return `{ account }` from `beforeLoad` after their checks.
-TanStack merges this return value directly into route context, giving
-descendant loaders and components a non-null account without repeated guards.
+The signed-in guard returns `{ account }` from `beforeLoad` after its check.
+TanStack merges this into route context, giving descendant loaders and
+components a non-null account without repeated guards.
 
 Auth subscriptions remove the cached account when signing out, switching users,
 receiving updated user metadata, or refreshing a token. Removal cancels in-flight

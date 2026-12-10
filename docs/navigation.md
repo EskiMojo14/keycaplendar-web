@@ -117,10 +117,11 @@ resizes the space immediately.
 
 Editors and admins receive an **Add keyset** FAB by default. Keyset detail
 toolbars also show an **Edit keyset** FAB for these roles, including while
-saved-set status loads or fails. These are native internal links to `/create`
-and `/edit/$id`, which currently show placeholders behind the editor/admin
-route guard. The editor layout clears the rail FAB. The mobile detail toolbar replaces the
-bottom navigation and its Add action; desktop details retain both actions.
+saved-set status loads or fails. These are native internal links to
+`/manage/keysets/create` and `/manage/keysets/edit/$id`, which currently show
+placeholders behind the editor/admin route guard. The keysets layout clears the
+rail FAB. The mobile detail toolbar replaces the bottom navigation and its Add
+action; desktop details retain both actions.
 
 Routes can supply `staticData.fab`. The deepest matched route with
 this property takes precedence over the default; `null` explicitly clears an inherited action.
@@ -185,10 +186,13 @@ Symbols marked `canFill={false}` use grade 200 instead; see
 (the `explore` symbol, whose compass swings and returns),
 `SearchNavigationIcon` (the `search` symbol, which scans, tilts and briefly enlarges),
 `MySetsNavigationIcon` (the `bookmark` symbol, which stretches down and
-returns) and `BarChartNavigationIcon` (the Rounded `bar_chart` symbol, clipped
+returns), `ManageNavigationIcon` (the Rounded `tune` symbol, whose slider
+handles move briefly) and `BarChartNavigationIcon` (the Rounded `bar_chart` symbol, clipped
 into independently bouncing bars) for destinations that animate when they
-become current. Its copies use the same font and grade as other symbols, and
-the bar animation stays within the icon's bounds.
+become current. Their clipped copies use the same font and grade as other
+symbols; the management icon stretches the tracks as its handles move. The same
+`TuneSymbol` is used by the General preferences tab, with its motion driven by
+the tab's selection progress.
 
 `BarChartNavigationIcon` now renders a span instead of an SVG. Consumers
 passing SVG-specific attributes should use span attributes and CSS instead;

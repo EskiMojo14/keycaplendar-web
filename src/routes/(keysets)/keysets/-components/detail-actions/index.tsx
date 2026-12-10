@@ -164,7 +164,7 @@ export function PublicDetailActions(props: PublicDetailActionsProps) {
 function EditKeysetFab({ keysetId, vertical = false }: EditKeysetFabProps) {
   return (
     <InternalLinkFab
-      to="/edit/$id"
+      to="/manage/keysets/edit/$id"
       params={{ id: keysetId }}
       aria-label={copy.editKeyset}
       color="tertiary-container"

@@ -22,9 +22,9 @@ import {
 
 import "./stories.css";
 import {
-  AdminNavigationIcon,
   BarChartNavigationIcon,
   ExploreNavigationIcon,
+  ManageNavigationIcon,
   MySetsNavigationIcon,
   SearchNavigationIcon,
 } from "./icons";
@@ -35,7 +35,7 @@ const destinations = [
   { id: "search", label: "Search", icon: <SearchNavigationIcon /> },
   { id: "my-sets", label: "My Sets", icon: <MySetsNavigationIcon /> },
   { id: "statistics", label: "Statistics", icon: <BarChartNavigationIcon /> },
-  { id: "admin", label: "Admin", icon: <AdminNavigationIcon /> },
+  { id: "management", label: "Management", icon: <ManageNavigationIcon /> },
   { id: "settings", label: "Settings", icon: <MdSymbol>settings</MdSymbol> },
 ];
 
@@ -46,7 +46,7 @@ interface NavigationDemoProps extends NavigationRailProps {
   toggleFab?: boolean;
   toggleNavigation?: boolean;
   alternateFab?: ReactElement;
-  adminNavigation?: boolean;
+  managementNavigation?: boolean;
 }
 
 interface NavigationStoryProviderProps {
@@ -60,12 +60,12 @@ function NavigationDemo({
   toggleFab = false,
   toggleNavigation = false,
   alternateFab,
-  adminNavigation = false,
+  managementNavigation = false,
   fab,
   ...props
 }: NavigationDemoProps) {
   const dispatch = useAppDispatch();
-  const [current, setCurrent] = useState(adminNavigation ? "explore" : "calendar");
+  const [current, setCurrent] = useState(managementNavigation ? "explore" : "calendar");
   const [showFab, setShowFab] = useState(true);
   const [hideNavigation, setHideNavigation] = useState(false);
   const [showAlternateFab, setShowAlternateFab] = useState(false);
@@ -78,7 +78,7 @@ function NavigationDemo({
           fab={showFab ? currentFab : null}
           hideOnMobile={hideNavigation || props.hideOnMobile}
         >
-          {(adminNavigation ? destinations.slice(1, 6) : destinations.slice(0, count)).map(
+          {(managementNavigation ? destinations.slice(1, 6) : destinations.slice(0, count)).map(
             (destination) => (
               <ExternalLinkNavigationItem
                 key={destination.id}
@@ -162,7 +162,11 @@ const meta = preview.meta({
 });
 
 const addKeysetFab = (
-  <InternalLinkFab to="/create" aria-label="Add keyset" icon={<MdSymbol>add</MdSymbol>} />
+  <InternalLinkFab
+    to="/manage/keysets/create"
+    aria-label="Add keyset"
+    icon={<MdSymbol>add</MdSymbol>}
+  />
 );
 
 export const Responsive = meta.story({});
@@ -197,12 +201,12 @@ export const SearchSelection = meta.story({
   },
 });
 
-export const AdminNavigation = meta.story({
-  render: (args) => <NavigationDemo {...args} adminNavigation />,
+export const ManagementNavigation = meta.story({
+  render: (args) => <NavigationDemo {...args} managementNavigation />,
   play: async ({ canvas, userEvent }) => {
-    const admin = canvas.getByRole("link", { name: "Admin" });
-    await userEvent.click(admin);
-    await expect(admin).toHaveAttribute("aria-current", "page");
+    const management = canvas.getByRole("link", { name: "Management" });
+    await userEvent.click(management);
+    await expect(management).toHaveAttribute("aria-current", "page");
   },
 });
 
@@ -240,7 +244,7 @@ export const WithLinkFab = meta.story({
   args: { fab: addKeysetFab },
   play: async ({ canvas, userEvent }) => {
     const add = canvas.getByRole("link", { name: "Add keyset" });
-    await expect(add).toHaveAttribute("href", "/create");
+    await expect(add).toHaveAttribute("href", "/manage/keysets/create");
     await userEvent.tab();
     await expect(add).toHaveFocus();
   },
