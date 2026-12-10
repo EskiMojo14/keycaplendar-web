@@ -9,6 +9,10 @@ import { ButtonGroup } from "#/shared/components/buttons/button-group";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { ColorPicker } from "#/shared/components/color-picker";
 import { Dialog, DialogContent } from "#/shared/components/dialog";
+import {
+  loadSeedPalette,
+  revealSeedColor,
+} from "#/shared/components/prefs/use-seed-color-transition";
 import { Switch } from "#/shared/components/switch";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TuneSymbol } from "#/shared/components/symbol/tune";
@@ -212,9 +216,13 @@ function SeedColorEditor() {
     save.maybeExecute(hex);
   }
 
-  function handlePresetSelect(hex: string) {
+  async function handlePresetSelect(hex: string, origin: HTMLElement) {
     if (hex !== selected || seedColor !== null || save.state.pendingColor !== undefined) return;
-    previewAndSave(hex);
+    await loadSeedPalette(hex);
+    await revealSeedColor(origin, () => {
+      setPreviewColor(hex);
+      save.maybeExecute(hex);
+    });
   }
 
   function restoreDefault() {

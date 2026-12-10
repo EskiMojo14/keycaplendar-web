@@ -61,7 +61,7 @@ test("colour pickers submit one canonical hex value through external forms and h
 interface PickerHarnessProps {
   initialValue: string;
   onValueChange: (hex: string) => void;
-  onPresetSelect?: (hex: string) => void;
+  onPresetSelect?: (hex: string, origin: HTMLElement) => void;
 }
 
 function PickerHarness({ initialValue, onValueChange, onPresetSelect }: PickerHarnessProps) {
@@ -173,7 +173,7 @@ test("small-density swatches keep their expanded targets separate", async () => 
 test("does not play feedback when activating the selected preset", async () => {
   using triggerHaptic = vi.spyOn(WebHaptics.prototype, "trigger").mockResolvedValue();
   using startSound = vi.spyOn(AudioBufferSourceNode.prototype, "start");
-  const onPresetSelect = vi.fn<(hex: string) => void>();
+  const onPresetSelect = vi.fn<(hex: string, origin: HTMLElement) => void>();
   await page.render(
     <SoundContext value={{ sound: true, setSound: () => {} }}>
       <PickerHarness
@@ -199,7 +199,7 @@ test("does not play feedback when activating the selected preset", async () => {
   expect(triggerHaptic).not.toHaveBeenCalled();
   expect(startSound).not.toHaveBeenCalled();
   expect(onPresetSelect).toHaveBeenCalledTimes(2);
-  expect(onPresetSelect).toHaveBeenLastCalledWith("#f44336");
+  expect(onPresetSelect).toHaveBeenLastCalledWith("#f44336", expect.any(HTMLElement));
 });
 
 test("the reset action is inside the palette and does not dismiss it", async () => {

@@ -11,7 +11,7 @@ import * as copy from "./copy";
 let latestRequest = 0;
 let activeTransition: ViewTransition | undefined;
 
-async function loadSeedPalette(seedColor: string) {
+export async function loadSeedPalette(seedColor: string) {
   const href = new URL(`/palettes/v1/${seedColor.slice(1)}.css`, document.baseURI).href;
   const paletteLoaded = [...document.styleSheets].some((sheet) => sheet.href === href);
   let stylesheet: HTMLLinkElement | undefined;
@@ -39,7 +39,7 @@ async function loadSeedPalette(seedColor: string) {
   }
 }
 
-async function revealSeedColor(origin: HTMLElement, update: () => void) {
+export async function revealSeedColor(origin: HTMLElement, update: () => void) {
   if (
     !document.startViewTransition ||
     document.visibilityState === "hidden" ||

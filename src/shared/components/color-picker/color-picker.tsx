@@ -95,7 +95,7 @@ export interface ColorPickerProps extends Omit<
   /** Highlighted preset. Omit to derive from `value`; use null for no selection. */
   selectedPreset?: string | null;
   /** Called when a preset is activated, including when its value is unchanged. */
-  onPresetSelect?: (hex: string) => void;
+  onPresetSelect?: (hex: string, origin: HTMLElement) => void;
   /** Any `#rgb` or `#rrggbb` color. */
   value?: string;
   defaultValue?: string;
@@ -107,7 +107,7 @@ export interface ColorPickerProps extends Omit<
 
 interface PresetColorPaletteProps {
   selectedHex: string | null;
-  onSelect: (hex: string) => void;
+  onSelect: (hex: string, origin: HTMLElement) => void;
   resetAction?: ReactNode;
 }
 
@@ -176,7 +176,7 @@ function PresetColorPalette({ selectedHex, onSelect, resetAction }: PresetColorP
               onClick={(event) => {
                 // IconButton uses default prevention to skip selection feedback.
                 if (selected) event.preventDefault();
-                onSelect(presetHex);
+                onSelect(presetHex, event.currentTarget);
               }}
             />
           );
@@ -253,9 +253,9 @@ export function ColorPicker({
     if (next.hex !== hex) setValue(next.hex);
   };
 
-  const handlePresetSelect = (presetHex: string) => {
+  const handlePresetSelect = (presetHex: string, origin: HTMLElement) => {
     commitHex(presetHex);
-    onPresetSelect?.(presetHex);
+    onPresetSelect?.(presetHex, origin);
   };
 
   const handleHexChange = (event: ChangeEvent<HTMLInputElement>) => {
