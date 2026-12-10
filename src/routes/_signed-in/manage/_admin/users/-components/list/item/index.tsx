@@ -229,6 +229,14 @@ export function AdminUserItem({
           setDetailsMounted(true);
         }
       }}
+      threeLine={user.isAdmin || user.isEditor}
+      overline={
+        user.isAdmin
+          ? copy.userItem.adminLabel
+          : user.isEditor
+            ? copy.userItem.editorLabel
+            : undefined
+      }
       leading={
         <Avatar
           name={displayName}

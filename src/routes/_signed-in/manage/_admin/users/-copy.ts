@@ -97,6 +97,8 @@ export const sortOptions = {
 } as const;
 
 export const userItem = {
+  adminLabel: "Admin",
+  editorLabel: "Editor",
   noEmail: "No email",
   detailsLabel: (name: string) => `Details and access for ${name}`,
   timestampUtc: (date: string) => `${date} UTC`,

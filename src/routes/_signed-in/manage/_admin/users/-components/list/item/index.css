@@ -6,6 +6,10 @@
     padding-inline-start: 16px;
   }
 
+  .list-item__overline {
+    color: var(--md-sys-color-tertiary);
+  }
+
   &__designer {
     min-inline-size: 0;
     padding-block: 16px;
