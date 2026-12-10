@@ -407,7 +407,7 @@ test("the filters sheet closes with Escape on smaller screens", async ({
   const filters = appBar.banner.getByRole("button", { name: "Sort and filter" });
   await filters.click();
   const sheet = page.getByRole("dialog", { name: "Sort and filter" });
-  await expect(sheet.getByText("Filters are coming soon.")).toBeVisible();
+  await expect(sheet.getByRole("heading", { name: "Filters" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(sheet).toBeHidden();
   await expect(filters).toBeFocused();
