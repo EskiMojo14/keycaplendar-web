@@ -224,7 +224,7 @@ const config = defineConfig({
     }),
     serverFnRegistry(new URL("./e2e/fixtures/server-fns.gen.ts", import.meta.url)),
     svgr(),
-    viteReact(),
+    viteReact({ compiler: true }),
   ]),
   css: cssConfig,
   test: {
