@@ -12,7 +12,7 @@ verified project decisions.
   for runtime environment access, production copy, browser assertions, and
   grouped event listeners.
 - [Production copy](production-copy.md): Where to keep user-facing text and
-  accessibility announcements.
+  accessibility announcements, including count-dependent wording.
 - [Route metadata](route-metadata.md): Page and tab metadata, shared social
   tags, indexing policy, and document-head inheritance.
 - [Route components](route-components.md): Placement of route-specific components

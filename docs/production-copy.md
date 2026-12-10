@@ -13,6 +13,18 @@ Keep the tone warm and light-hearted where appropriate, rather than formally
 professional. Labels, validation, and consequential warnings should remain
 clear and direct.
 
+For count-dependent wording, use `pluralise` from `#/utils`. Pass a tuple
+containing the numeric count and singular form; the default plural appends
+`s`. Supply the plural form explicitly when needed. The tuple selects the
+word but does not print the count, so interpolate the formatted count separately:
+
+```ts
+import { pluralise } from "#/utils";
+
+const formattedCount = count.toLocaleString("en-GB");
+const summary = pluralise`Top ${formattedCount} ${[count, "match", "matches"]}`;
+```
+
 Routes use a `-copy.ts` or `-copy.tsx` module so TanStack Router does not treat
 it as a route. Components use a nearby `copy.ts` or `copy.tsx` module, including
 components in a route's `-components/` directory.
