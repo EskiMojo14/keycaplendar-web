@@ -44,7 +44,7 @@ export function KeysetGrid({
   return (
     <>
       {renderSummary?.(displayedIds.size)}
-      <ol {...bem("grid")} ref={gridRef}>
+      <ol {...bem("grid")} ref={gridRef} data-keyset-detail-source={detailSource ? "" : undefined}>
         {displayedEntries.flatMap(({ keyset, group, groupCount }, index) => {
           const previousGroup = displayedEntries[index - 1]?.group;
           const heading = group !== undefined && group !== previousGroup;

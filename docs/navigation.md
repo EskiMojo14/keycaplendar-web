@@ -305,7 +305,15 @@ and date sorts use the month and year. Missing group-buy dates appear under
 **No date**; year- and quarter-precision launches retain that precision in their
 headings. The sort sheet can turn grouping off, and the URL retains the choice.
 Best match remains ungrouped without changing the saved grouping choice. My Sets
-tab changes pair cards present in both tabs while other content slides normally.
+tab changes pair cards present in both tabs while entering and leaving cards fade.
+Result and My Sets tab snapshots retain their natural proportions as card or row
+dimensions change; the moving bounds clip the snapshots rather than stretching them.
+Explore and My Sets tab changes capture individual results instead of the full
+catalogue. During result updates and populated tab changes, the potentially tall
+scoped root is excluded from capture as well; hiding its snapshot after capture
+does not prevent the browser from distorting it while the update is pending.
+While a new Explore sort or grouping loads, the previous results remain dimmed
+and unavailable until they can animate to the new order.
 Connected [navigation-tab groups](tabs.md#route-navigation) explicitly opt into
 directional panel slides instead; unrelated route changes retain this pattern.
 Navigation between a Manage page and a deeper or shallower descendant uses the

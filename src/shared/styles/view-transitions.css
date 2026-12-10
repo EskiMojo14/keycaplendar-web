@@ -22,7 +22,7 @@
   view-transition-name: app-bar-account;
 }
 
-:root:active-view-transition {
+:root:active-view-transition:has([data-keyset-detail-source], .keyset-detail) {
   & .tabs__panels:has(.search-results__grid),
   & .tabs__panels:has(.search-results__list),
   & .search-results__grid,

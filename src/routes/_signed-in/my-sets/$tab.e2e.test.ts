@@ -498,8 +498,8 @@ for (const view of ["card", "list"] as const) {
             `::view-transition-new(${lichName})`,
           ]),
           motions: expect.arrayContaining([
-            `::view-transition-old(${mizuName}):tabs-panel-slide-out`,
-            `::view-transition-new(${otherName}):tabs-panel-slide-in`,
+            `::view-transition-old(${mizuName}):tabs-panel-fade-out`,
+            `::view-transition-new(${otherName}):tabs-panel-fade-in`,
           ]),
         });
       await mySetsPage.tabs.getByRole("link", { name: "Favourites" }).click();
@@ -514,8 +514,8 @@ for (const view of ["card", "list"] as const) {
             `::view-transition-new(${lichName})`,
           ]),
           motions: expect.arrayContaining([
-            `::view-transition-old(${otherName}):tabs-panel-slide-out`,
-            `::view-transition-new(${mizuName}):tabs-panel-slide-in`,
+            `::view-transition-old(${otherName}):tabs-panel-fade-out`,
+            `::view-transition-new(${mizuName}):tabs-panel-fade-in`,
           ]),
         });
       await page.emulateMedia({ reducedMotion: "reduce" });

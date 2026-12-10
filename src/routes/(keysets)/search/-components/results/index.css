@@ -39,6 +39,10 @@
     list-style: none;
     view-transition-scope: all;
 
+    &:active-view-transition-type(keyset-results) {
+      view-transition-name: none;
+    }
+
     &:active-view-transition-type(keyset-results) > li[data-keyset] {
       view-transition-name: var(--keyset-transition-name);
       view-transition-class: keyset-result;
@@ -105,6 +109,10 @@
   &__list {
     container: keyset-results / inline-size;
     view-transition-scope: all;
+
+    &:active-view-transition-type(keyset-results) {
+      view-transition-name: none;
+    }
 
     > div + div {
       margin-block-start: 16px;
@@ -202,4 +210,12 @@
     justify-content: center;
     padding-block: 24px;
   }
+}
+
+:is(.search-results__grid, .search-results__list)::view-transition-old(.keyset-result),
+:is(.search-results__grid, .search-results__list)::view-transition-new(.keyset-result) {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: none;
+  object-position: center top;
 }

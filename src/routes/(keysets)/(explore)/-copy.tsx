@@ -67,6 +67,7 @@ export const panel: Record<Tab, string> = {
 
 export const results = {
   loading: "Loading sets",
+  updatingSort: "Updating sort order",
   error: "Could not load sets",
   refreshError: "Could not refresh sets.",
   retry: "Retry",

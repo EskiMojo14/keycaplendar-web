@@ -1,3 +1,4 @@
+import { useDeferredValue, useMemo } from "react";
 import BEMHelper from "react-bem-helper";
 
 import {
@@ -6,26 +7,46 @@ import {
 } from "#/routes/(keysets)/(explore)/-components/explore-filter-drawer";
 import { ExploreResults } from "#/routes/(keysets)/(explore)/-components/explore-results";
 import { panelId } from "#/routes/(keysets)/(explore)/-constants";
+import * as copy from "#/routes/(keysets)/(explore)/-copy";
 import { TabPanels } from "#/shared/components/tabs";
 
 const bem = BEMHelper("explore-page");
 
 export function ExploreContent({ tab, ...filters }: ExploreFilterDrawerProps) {
+  const sort = useMemo(
+    () => ({ tab, sortBy: filters.sortBy, sortDir: filters.sortDir, groupBy: filters.groupBy }),
+    [tab, filters.sortBy, filters.sortDir, filters.groupBy],
+  );
+  const deferredSort = useDeferredValue(sort);
+  const pendingSort = sort.tab === deferredSort.tab && sort !== deferredSort;
+  const displayedSort = pendingSort ? deferredSort : sort;
+
   return (
     <div {...bem()}>
       <div {...bem({ element: "content" })}>
         <TabPanels id={panelId}>
-          <ExploreResults
-            tab={tab}
-            sort={{ sortBy: filters.sortBy, sortDir: filters.sortDir }}
-            groupBy={filters.groupBy}
-            profiles={filters.profiles}
-            cherry={filters.cherry}
-            regions={filters.regions}
-            vendors={filters.vendors}
-            shipped={filters.shipped}
-            savedCategories={filters.savedCategories}
-          />
+          <div {...bem({ element: "results-boundary" })}>
+            <output className="search-results__announcement">
+              {pendingSort ? copy.results.updatingSort : ""}
+            </output>
+            <div
+              aria-busy={pendingSort}
+              inert={pendingSort}
+              data-pending={pendingSort || undefined}
+            >
+              <ExploreResults
+                tab={tab}
+                sort={{ sortBy: displayedSort.sortBy, sortDir: displayedSort.sortDir }}
+                groupBy={displayedSort.groupBy}
+                profiles={filters.profiles}
+                cherry={filters.cherry}
+                regions={filters.regions}
+                vendors={filters.vendors}
+                shipped={filters.shipped}
+                savedCategories={filters.savedCategories}
+              />
+            </div>
+          </div>
         </TabPanels>
       </div>
       <ExploreFilterDrawer tab={tab} {...filters} />

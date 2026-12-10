@@ -43,7 +43,11 @@ export function KeysetList({
   return (
     <>
       {renderSummary?.(displayedIds.size)}
-      <div className="search-results__list" ref={gridRef}>
+      <div
+        className="search-results__list"
+        ref={gridRef}
+        data-keyset-detail-source={detailSource ? "" : undefined}
+      >
         {Array.from(groups, ([group, { members, count }], index) => {
           const groupHeadingId = `${headingId}-${index}`;
           return (

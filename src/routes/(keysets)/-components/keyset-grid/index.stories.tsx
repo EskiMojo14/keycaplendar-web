@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Provider } from "react-redux";
-import { expect, fn } from "storybook/test";
+import { expect, fn, waitFor } from "storybook/test";
 
 import { Button } from "#/shared/components/buttons/button";
 import { makeStore } from "#/shared/store";
@@ -228,5 +228,43 @@ export const MixedActions = meta.story({
   args: {
     renderActions: (keyset) =>
       keyset.id === katLich.id ? <Button>Add KAT Lich to favourites</Button> : null,
+  },
+});
+
+function ReorderingGrid() {
+  const [reordered, setReordered] = useState(false);
+  const longName = {
+    ...mizuResult,
+    colorway: "Mizu with a beautifully long colourway name",
+    designers: ["Rensuya", "A designer with a longer name"],
+  };
+  const other = { ...lichResult, id: "other", colorway: "Other" };
+  const last = { ...mizuResult, id: "last", colorway: "Last" };
+  const results = reordered
+    ? [lichResult, other, last, longName]
+    : [lichResult, longName, other, last];
+
+  return (
+    <div style={{ inlineSize: "min(500px, 100%)" }}>
+      <Button onClick={() => setReordered((value) => !value)}>Reorder keysets</Button>
+      <KeysetGrid keysets={results} suspendPalette={false} />
+    </div>
+  );
+}
+
+export const ReorderedWithDifferentHeights = meta.story({
+  render: () => <ReorderingGrid />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Reorder keysets" }));
+    await waitFor(async () => {
+      await expect(
+        canvas.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent),
+      ).toEqual([
+        "KAT Lich",
+        "KAT Other",
+        "WS Last",
+        "WS Mizu with a beautifully long colourway name",
+      ]);
+    });
   },
 });

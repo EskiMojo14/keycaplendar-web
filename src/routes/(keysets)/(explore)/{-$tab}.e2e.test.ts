@@ -63,6 +63,116 @@ test("tab transitions work when the current URL has search parameters", async ({
     .toContainEqual(expect.arrayContaining(["tabs-navigation", "tabs-backward"]));
 });
 
+test("long Explore results transition without capturing oversized scopes", async ({ page }) => {
+  const transitions: Array<Array<string>> = [];
+  const captures: Array<{ type: string; name: string; height: number; viewport: number }> = [];
+  page.on("console", (message) => {
+    if (message.text().startsWith("explore-transition:")) {
+      transitions.push(JSON.parse(message.text().slice("explore-transition:".length)));
+    }
+    if (message.text().startsWith("explore-capture:")) {
+      captures.push(JSON.parse(message.text().slice("explore-capture:".length)));
+    }
+  });
+  await page.addInitScript(() => {
+    const startViewTransition = Element.prototype.startViewTransition;
+    if (!startViewTransition) throw new Error("Element view transitions are not supported.");
+    Element.prototype.startViewTransition = new Proxy(startViewTransition, {
+      apply(target, scope: Element, args) {
+        const options = args[0];
+        const type = options.types?.find((value: string) =>
+          ["tabs-navigation", "keyset-results"].includes(value),
+        );
+        if (type) {
+          const update = options.update;
+          args[0] = {
+            ...options,
+            update: () => {
+              console.debug(
+                `explore-capture:${JSON.stringify({
+                  type,
+                  name: getComputedStyle(scope).viewTransitionName,
+                  height: scope.getBoundingClientRect().height,
+                  viewport: innerHeight,
+                })}`,
+              );
+              return update?.();
+            },
+          };
+        }
+        const transition: ViewTransition = Reflect.apply(target, scope, args);
+        if (transition.types.has("tabs-navigation")) {
+          void transition.ready.then(() => {
+            const snapshots = scope
+              .getAnimations({ subtree: true })
+              .map((animation) =>
+                animation.effect instanceof KeyframeEffect ? animation.effect.pseudoElement : null,
+              )
+              .filter((name): name is string => name !== null);
+            console.debug(`explore-transition:${JSON.stringify(snapshots)}`);
+          });
+        }
+        return transition;
+      },
+    });
+  });
+  await page.goto("/timeline");
+  await expect.poll(() => page.getByRole("article").count()).toBeGreaterThan(20);
+  await page.getByRole("link", { name: "Archive", exact: true }).click();
+  await expect(page).toHaveURL(/\/archive/);
+  await expect.poll(() => transitions.length).toBe(1);
+  expect(transitions[0]?.some((name) => name.startsWith("::view-transition-old(keyset-"))).toBe(
+    true,
+  );
+  expect(transitions[0]).not.toContain("::view-transition-old(tabs-panel)");
+  await expect
+    .poll(() => captures.find((capture) => capture.type === "tabs-navigation"))
+    .toEqual(expect.objectContaining({ name: "none" }));
+  const tabCapture = captures.find((capture) => capture.type === "tabs-navigation");
+  expect(tabCapture!.height).toBeGreaterThan(tabCapture!.viewport);
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(page.getByRole("article").first()).toBeVisible();
+  await page.getByRole("button", { name: "Sort and filter" }).click();
+  await page
+    .getByRole("dialog", { name: "Sort and filter" })
+    .getByRole("button", { name: "Z-A" })
+    .click();
+  await expect
+    .poll(() => captures.find((capture) => capture.type === "keyset-results"))
+    .toEqual(expect.objectContaining({ name: "none" }));
+  const resultsCapture = captures.find((capture) => capture.type === "keyset-results");
+  expect(resultsCapture!.height).toBeGreaterThan(resultsCapture!.viewport);
+});
+
+test("sorting keeps the current results visible until the new order loads", async ({
+  page,
+  testStack,
+}) => {
+  const requestStarted = Promise.withResolvers<void>();
+  const response = Promise.withResolvers<void>();
+  testStack.defer(() => response.resolve());
+  await page.route("**/rest/v1/rpc/keyset_results*", async (route) => {
+    const request = route.request().postDataJSON();
+    if (request.p_sort_dir === "desc") {
+      requestStarted.resolve();
+      await response.promise;
+    }
+    await route.continue();
+  });
+  await page.goto("/timeline");
+  await expect(page.getByRole("article").first()).toBeVisible();
+  await page.getByRole("button", { name: "Sort and filter" }).click();
+  await page.getByRole("button", { name: "Newest", exact: true }).click();
+  await requestStarted.promise;
+  await expect(page.locator("article").first()).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Updating sort order" })).toHaveCount(1);
+  await expect(page.getByRole("progressbar", { name: "Loading sets" })).toHaveCount(0);
+  response.resolve();
+  await expect(page.getByRole("status").filter({ hasText: "Updating sort order" })).toHaveCount(0);
+  await expect(page.getByRole("article").first()).toBeVisible();
+});
+
 test("filters remain available alongside the explore views", async ({
   explorePage,
   appBar,

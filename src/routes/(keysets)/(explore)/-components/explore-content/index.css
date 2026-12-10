@@ -29,6 +29,15 @@
   &__results {
     min-inline-size: 0;
   }
+
+  &__results-boundary {
+    flex: 1;
+    min-inline-size: 0;
+
+    > [data-pending] {
+      opacity: 0.6;
+    }
+  }
 }
 
 .explore-page__content > .tabs__panels > .tabs__route-panel {
@@ -50,6 +59,56 @@
     inline-size: 100%;
     max-inline-size: 1024px;
     margin-inline: auto;
+  }
+}
+
+.explore-page__content > .tabs__panels {
+  &:active-view-transition-type(tabs-navigation):has(
+      :is(.search-results__grid, .search-results__list)
+    ) {
+    /* A tall scope's implicit root snapshot can distort during capture. */
+    view-transition-name: none;
+
+    > .tabs__route-panel {
+      view-transition-name: none;
+    }
+
+    :is(.search-results__grid, .search-results__list) {
+      view-transition-scope: none;
+
+      li[data-keyset] {
+        view-transition-name: var(--keyset-transition-name);
+        view-transition-class: explore-card;
+      }
+    }
+  }
+
+  &::view-transition-group(.explore-card) {
+    animation-duration: var(--md-sys-motion-spring-default-spatial-duration);
+    animation-timing-function: var(--md-sys-motion-spring-default-spatial);
+  }
+
+  &::view-transition-old(.explore-card),
+  &::view-transition-new(.explore-card) {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: none;
+    object-position: center top;
+  }
+
+  &::view-transition-old(.explore-card):only-child,
+  &::view-transition-new(.explore-card):only-child {
+    animation-duration: var(--md-sys-motion-spring-default-effects-duration);
+    animation-timing-function: var(--md-sys-motion-spring-default-effects);
+    animation-fill-mode: both;
+  }
+
+  &::view-transition-old(.explore-card):only-child {
+    animation-name: tabs-panel-fade-out;
+  }
+
+  &::view-transition-new(.explore-card):only-child {
+    animation-name: tabs-panel-fade-in;
   }
 }
 
