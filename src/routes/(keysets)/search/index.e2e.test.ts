@@ -932,7 +932,10 @@ authenticatedTest(
     await page.getByRole("link", { name: "WS Mizu" }).click();
     const favourite = page.getByRole("button", { name: "Favourite", exact: true });
     const bought = page.getByRole("button", { name: "Bought", exact: true });
+    await expect(favourite).toHaveCount(1);
+    await page.clock.pauseAt(new Date());
     await favourite.click();
+    await page.clock.runFor(400);
     await started.promise;
     await expect(favourite).toBePressed();
     await favourite.click();
@@ -941,6 +944,7 @@ authenticatedTest(
     await expect(bought).toBePressed();
     await favourite.click();
     await expect(favourite).toBePressed();
+    await page.clock.runFor(400);
     expect(removeStarted).toBe(false);
     response.resolve();
     await expect
