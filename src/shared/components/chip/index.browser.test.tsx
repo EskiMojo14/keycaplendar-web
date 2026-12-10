@@ -12,16 +12,11 @@ import { page, userEvent } from "vite-plus/test/browser";
 import { WebHaptics } from "web-haptics";
 
 import {
-  AssistChip,
-  ExternalLinkAssistChip,
   ExternalLinkInputChip,
   FilterChip,
   InputChip,
-  InternalLinkAssistChip,
   InternalLinkFilterChip,
   InternalLinkInputChip,
-  InternalLinkSuggestionChip,
-  SuggestionChip,
 } from ".";
 
 let container: HTMLDivElement;
@@ -40,7 +35,6 @@ function Filters() {
         Unread
       </FilterChip>
       <FilterChip disabled>Unavailable</FilterChip>
-      <ExternalLinkAssistChip>Not a destination yet</ExternalLinkAssistChip>
       <FilterChip selected={false}>Starred</FilterChip>
     </div>
   );
@@ -69,8 +63,8 @@ test("filter selection uses native Enter and Space without duplicate activation"
 test("arrow navigation follows RTL and respects caller cancellation", async () => {
   await page.render(
     <div dir="rtl" style={{ display: "flex", gap: 32 }}>
-      <AssistChip>First</AssistChip>
-      <SuggestionChip onKeyDown={(event) => event.preventDefault()}>Second</SuggestionChip>
+      <FilterChip>First</FilterChip>
+      <FilterChip onKeyDown={(event) => event.preventDefault()}>Second</FilterChip>
       <InputChip>Third</InputChip>
     </div>,
     { container },
@@ -145,7 +139,7 @@ test("aria-disabled chips and their remove controls remain discoverable but cann
   const onRemove = vi.fn<() => void>();
   await page.render(
     <div style={{ display: "flex", gap: 32 }}>
-      <AssistChip disabled>Skipped</AssistChip>
+      <FilterChip disabled>Skipped</FilterChip>
       <InputChip
         aria-disabled
         onClick={onClick}
@@ -155,7 +149,7 @@ test("aria-disabled chips and their remove controls remain discoverable but cann
       >
         Required recipient
       </InputChip>
-      <AssistChip>Next action</AssistChip>
+      <FilterChip>Next action</FilterChip>
     </div>,
     { container },
   );
@@ -245,19 +239,19 @@ test("internal chips navigate through the router, expose current-page state and 
         <InternalLinkFilterChip ref={ref} to="/{-$tab}">
           Home
         </InternalLinkFilterChip>
-        <InternalLinkSuggestionChip to="/{-$tab}" hash="suggested">
+        <InternalLinkFilterChip to="/{-$tab}" hash="suggested">
           Suggested
-        </InternalLinkSuggestionChip>
+        </InternalLinkFilterChip>
         <InternalLinkInputChip to="/{-$tab}" hash="disabled" disabled>
           Unavailable
         </InternalLinkInputChip>
-        <InternalLinkAssistChip
+        <InternalLinkFilterChip
           to="/{-$tab}"
           hash="cancelled"
           onClick={(event) => event.preventDefault()}
         >
           Cancel
-        </InternalLinkAssistChip>
+        </InternalLinkFilterChip>
       </div>
     ),
   });

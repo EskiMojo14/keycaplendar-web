@@ -13,6 +13,19 @@ import "./stories.css";
 
 type FilterDemoProps = Pick<FilterChipProps, "disabled">;
 
+function ExpressiveFilterDemo() {
+  const [selected, setSelected] = useState(false);
+
+  return (
+    <div className="chip-story-set">
+      <FilterChip selected={selected} onClick={() => setSelected((value) => !value)}>
+        Nearby
+      </FilterChip>
+      <FilterChip selected>Restaurants</FilterChip>
+    </div>
+  );
+}
+
 function FilterDemo({ disabled }: FilterDemoProps) {
   const [selected, setSelected] = useState(["Unread"]);
 
@@ -83,7 +96,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "MD3 filter chips narrow a collection or open filtering options. Selection is controlled; its checkmark replaces the leading icon. aria-expanded adds a decorative dropdown indicator unless a trailingIcon is supplied. Use onRemove with removeLabel for a separate remove action. Link versions derive selection from aria-current rather than exposing selected.",
+          "MD3 Expressive filter chips use 12px corners when unselected and fully rounded corners when selected. They narrow a collection or open filtering options. Selection is controlled; its checkmark replaces the leading icon. aria-expanded adds a decorative dropdown indicator unless a trailingIcon is supplied. Use onRemove with removeLabel for a separate remove action. Link versions derive selection from aria-current rather than exposing selected.",
       },
     },
   },
@@ -98,6 +111,16 @@ export const Filters = meta.story({
     const starred = canvas.getByRole("button", { name: "Starred" });
     await storyUserEvent.click(starred);
     await expect(starred).toHaveAttribute("aria-pressed", "true");
+  },
+});
+
+export const Expressive = meta.story({
+  parameters: { controls: { disable: true } },
+  render: () => <ExpressiveFilterDemo />,
+  play: async ({ canvas, userEvent: storyUserEvent }) => {
+    const nearby = canvas.getByRole("button", { name: "Nearby" });
+    await storyUserEvent.click(nearby);
+    await expect(nearby).toHaveAttribute("aria-pressed", "true");
   },
 });
 

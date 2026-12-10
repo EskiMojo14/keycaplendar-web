@@ -174,7 +174,7 @@ function ChipRemove({ disabled, ariaDisabled, onRemove, removeLabel }: ChipRemov
 }
 
 interface ChipSurfaceProps extends ChipContentProps {
-  variant: "assist" | "filter" | "input" | "suggestion";
+  variant: "filter" | "input";
   selected?: boolean;
   dir?: string;
   elevated?: boolean;

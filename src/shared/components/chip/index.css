@@ -4,8 +4,11 @@
   --selected-font: var(--md-sys-typescale-emphasized-label-large);
   --selected-font-letter-spacing: var(--md-sys-typescale-emphasized-label-large-letter-spacing);
   --chip-container-height: max(24px, calc(32px + var(--md-density-px)));
+  --chip-container-corner: var(--md-sys-shape-small);
+  /* A finite pill radius keeps corner interpolation smooth. */
+  --chip-pill-corner: calc(var(--chip-container-height) / 2);
   --chip-outline-color: var(--md-sys-color-outline-variant);
-  --chip-icon-color: var(--md-sys-color-primary);
+  --chip-icon-color: var(--md-sys-color-on-surface-variant);
   --chip-padding-start: 16px;
   --chip-padding-end: 16px;
 
@@ -14,7 +17,7 @@
   display: inline-flex;
   max-inline-size: 100%;
   min-inline-size: 48px;
-  border-radius: var(--md-sys-shape-small);
+  border-radius: var(--chip-container-corner);
   background: transparent;
   color: var(--md-sys-color-on-surface-variant);
   font: var(--unselected-font);
@@ -26,6 +29,18 @@
     box-shadow var(--md-sys-motion-spring-fast-effects-duration)
       var(--md-sys-motion-spring-fast-effects),
     color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      background-color var(--md-sys-motion-spring-fast-effects-duration)
+        var(--md-sys-motion-spring-fast-effects),
+      border-radius var(--md-sys-motion-spring-fast-spatial-duration)
+        var(--md-sys-motion-spring-fast-spatial),
+      box-shadow var(--md-sys-motion-spring-fast-effects-duration)
+        var(--md-sys-motion-spring-fast-effects),
+      color var(--md-sys-motion-spring-fast-effects-duration)
+        var(--md-sys-motion-spring-fast-effects);
+  }
 
   /* The outline must not change padding or move content when selection removes it. */
   &::before {
@@ -40,8 +55,9 @@
       var(--md-sys-motion-spring-fast-effects);
   }
 
-  &--variant-assist {
-    color: var(--md-sys-color-on-surface);
+  &--variant-filter,
+  &--variant-input {
+    --chip-container-corner: var(--md-sys-shape-medium);
   }
 
   &--status {
@@ -68,6 +84,10 @@
     --chip-padding-end: 12px;
     --chip-icon-color: var(--md-sys-color-on-surface-variant);
 
+    &.chip--with-avatar {
+      --chip-container-corner: var(--chip-pill-corner);
+    }
+
     &.chip--selected {
       --chip-icon-color: var(--md-sys-color-primary);
     }
@@ -81,6 +101,7 @@
   }
 
   &--selected {
+    --chip-container-corner: var(--chip-pill-corner);
     --chip-outline-color: transparent;
     --chip-icon-color: var(--md-sys-color-on-secondary-container);
 
@@ -136,10 +157,6 @@
       > .chip__action:focus-visible
     ) {
     --chip-outline-color: var(--md-sys-color-on-surface-variant);
-
-    &.chip--variant-assist {
-      --chip-outline-color: var(--md-sys-color-on-surface);
-    }
   }
 
   &:is(.chip--disabled, :has(> .chip__action:disabled)) {

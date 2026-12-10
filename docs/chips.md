@@ -7,25 +7,23 @@ its button, external-link, or internal-link version. All exports live in
 Chips describe contextual choices or information, rather than a page's
 primary action.
 
-| Component        | Use                                           | Options                                                                               |
-| ---------------- | --------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `AssistChip`     | A contextual action, such as adding an event  | Leading `icon`, optional `elevated`                                                   |
-| `FilterChip`     | Narrow a collection or open filtering options | Controlled `selected`, leading `icon`, `trailingIcon`, optional `elevated` or removal |
-| `InputChip`      | An entered value, such as a contact           | Controlled `selected`, leading `icon` or `avatar`, optional removal                   |
-| `SuggestionChip` | A suggested response or next step             | Leading `icon`, optional `elevated`                                                   |
+Only filter and input chips are supported interactive MD3 chip families. MD3
+Expressive recommends extra-small buttons instead of assist or suggestion chips,
+with square, outlined or elevated styling.
+
+| Component    | Use                                           | Options                                                                               |
+| ------------ | --------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `FilterChip` | Narrow a collection or open filtering options | Controlled `selected`, leading `icon`, `trailingIcon`, optional `elevated` or removal |
+| `InputChip`  | An entered value, such as a contact           | Controlled `selected`, leading `icon` or `avatar`, optional removal                   |
 
 Each component has `ExternalLink` and `InternalLink` prefixes:
 
-| Button           | External anchor              | Router link                  |
-| ---------------- | ---------------------------- | ---------------------------- |
-| `AssistChip`     | `ExternalLinkAssistChip`     | `InternalLinkAssistChip`     |
-| `FilterChip`     | `ExternalLinkFilterChip`     | `InternalLinkFilterChip`     |
-| `InputChip`      | `ExternalLinkInputChip`      | `InternalLinkInputChip`      |
-| `SuggestionChip` | `ExternalLinkSuggestionChip` | `InternalLinkSuggestionChip` |
+| Button       | External anchor          | Router link              |
+| ------------ | ------------------------ | ------------------------ |
+| `FilterChip` | `ExternalLinkFilterChip` | `InternalLinkFilterChip` |
+| `InputChip`  | `ExternalLinkInputChip`  | `InternalLinkInputChip`  |
 
 ```tsx
-<AssistChip icon={<MdSymbol>event</MdSymbol>}>Add to calendar</AssistChip>
-
 <FilterChip
   selected={unreadOnly}
   onClick={() => setUnreadOnly(!unreadOnly)}
@@ -42,16 +40,15 @@ Each component has `ExternalLink` and `InternalLink` prefixes:
   {contact.name}
 </InputChip>
 
-<ExternalLinkSuggestionChip href="https://example.com">Related guide</ExternalLinkSuggestionChip>
 <InternalLinkFilterChip to="/">Home</InternalLinkFilterChip>
 ```
 
 ## Non-interactive status labels
 
 Use `StatusChip` for information that has no action, such as a keyset's
-shipping status. This is a project extension to the four MD3 action-chip
-families: it reuses their geometry and typography without pretending the
-label is a disabled button.
+shipping status. This is a project extension to the supported MD3 action-chip
+families: it reuses their geometry and typography without pretending the label
+is a disabled button.
 
 ```tsx
 <StatusChip color="green">Shipped</StatusChip>
@@ -134,12 +131,17 @@ opens a menu rather than toggling the filter directly.
 The default container is 32px high with the small (8px) corner token,
 label-large typography **and matching letter spacing**, 18px icons, and
 24px input avatars. Leading/trailing icons have 8px outer padding
-and 8px label gaps; avatars have 4px start padding. Label-only assist, filter
-and suggestion chips have 16px horizontal padding; input labels have 12px.
+and 8px label gaps; avatars have 4px start padding. Label-only filter chips
+have 16px horizontal padding; input labels have 12px.
 Long labels truncate while keeping the close action visible.
 
+Expressive filter and input chips use medium (12px) corners when unselected
+and full corners when selected. Input chips with avatars are fully rounded in
+both states. Status chips keep the small (8px) corner.
 Flat outlines use `outline-variant`, selected containers use
 `secondary-container`, and elevated containers use `surface-container-low`.
+Unselected filter icons use `on-surface-variant`. Selected filter checkmarks use
+`on-secondary-container`; selected input icons keep their primary colour.
 Elevation, focus, disabled colors and state layers follow the
 [MD3 chip specification](https://m3.material.io/components/chips/specs).
 Shadows use the shared [elevation tokens](elevation.md).
@@ -150,6 +152,8 @@ avatars keep their full radius. At other densities the vertical inset changes,
 so the curves are an optical approximation rather than an exact offset.
 State transitions use the existing effects spring tokens and reduced-motion
 behavior. Ripples and explicit tooltips reuse the shared implementations.
+Corner changes use the spatial spring and resolve immediately for reduced-motion
+preferences.
 
 The explicit [density preference](density.md) changes height in 4px steps,
 with a 24px minimum, without scaling typography, icons or avatars.
@@ -168,12 +172,13 @@ the shared stylesheet; do not import it from application JavaScript.
 If you used `Chip`, `ExternalLinkChip`, or `InternalLinkChip`, replace the
 import and JSX name with the matching component and remove `variant`:
 
-| Previous button usage                 | Replacement        |
-| ------------------------------------- | ------------------ |
-| `<Chip>` or `<Chip variant="assist">` | `<AssistChip>`     |
-| `<Chip variant="filter">`             | `<FilterChip>`     |
-| `<Chip variant="input">`              | `<InputChip>`      |
-| `<Chip variant="suggestion">`         | `<SuggestionChip>` |
+| Previous button usage     | Replacement    |
+| ------------------------- | -------------- |
+| `<Chip variant="filter">` | `<FilterChip>` |
+| `<Chip variant="input">`  | `<InputChip>`  |
+
+Assist and suggestion chips are no longer supported; use extra-small buttons
+with square, outlined or elevated styling for those actions.
 
 Use the same mapping with an `ExternalLink` or `InternalLink` prefix for
 navigation. For example, `<InternalLinkChip variant="filter" to="/">`
@@ -185,7 +190,7 @@ component-specific types, such as `InputChipProps` or
 Selection, removal, native props, tooltips, and styling behave as before;
 each component now exposes only the options its MD3 type supports.
 
-The four families own their prop contracts and type-specific behavior.
+The two interactive families own their prop contracts and type-specific behavior.
 They share private native-button/anchor rendering, surface geometry, ripple,
 keyboard navigation, and removal/focus helpers rather than duplicating
 those interactions.
