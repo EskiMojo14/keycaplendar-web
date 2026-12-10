@@ -13,6 +13,8 @@ are alternatives; active filters combine. When both listing filters are active,
 one listing must match both. Unlisted sets remain visible when both listing
 filters are unrestricted. Vendor grouping includes only vendors whose listings
 match the active listing filters, and group totals reflect those occurrences.
+Duplicate and blank URL selections are removed; selected values no longer in
+the catalogue remain visible and removable until the user clears them.
 Region and vendor options are read through invoker-security RPCs returning
 complete arrays, avoiding Data API row limits; regions come from listings and
 vendors from the vendor catalogue.
@@ -20,7 +22,8 @@ The profile filter's Any Cherry action uses the live `profiles.cherry` tag
 inside the results RPC, rather than saving a snapshot of profile names. It
 survives tab changes and reloads; editing the profile selection replaces the
 dynamic mode with an explicit selection. Selecting it again returns to all
-profiles.
+profiles. When a shared URL supplies both Cherry mode and explicit profiles,
+the control shows those profiles and the results must satisfy both filters.
 Shipping chips select either shipped sets or unshipped sets (including unknown
 shipping status); neither selected leaves shipping unrestricted. The selection
 is URL-backed and combines with the other filters before counts and pagination.

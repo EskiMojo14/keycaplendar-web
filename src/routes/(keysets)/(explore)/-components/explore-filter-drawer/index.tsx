@@ -356,19 +356,18 @@ function CatalogueFilterData({
     copy.filters.filter.retry,
     result.refetch,
   );
-  const selected = cherry
-    ? result.data
-        .filter(
-          (option) =>
-            "cherry" in option &&
-            option.cherry &&
-            (value === undefined || value.includes(option.value)),
-        )
-        .map((option) => option.value)
-    : value;
+  const selected =
+    cherry && value === undefined
+      ? result.data
+          .filter((option) => "cherry" in option && option.cherry)
+          .map((option) => option.value)
+      : value;
+  const knownValues = new Set(result.data.map((option) => option.value));
+  const unavailable = selected?.filter((item) => !knownValues.has(item)) ?? [];
+  const options = [...result.data, ...unavailable.map((item) => ({ value: item, label: item }))];
   return (
     <>
-      <FilterControls label={label} options={result.data} value={selected} onChange={onChange} />
+      <FilterControls label={label} options={options} value={selected} onChange={onChange} />
       {kind === "profiles" && onCherryChange && (
         <Button
           type="button"

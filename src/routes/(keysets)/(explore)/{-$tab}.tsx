@@ -27,14 +27,18 @@ const paramsSchema = v.object({
   tab: v.optional(tabsSchema),
 });
 const parseExploreParams = parseParams(paramsSchema);
+const filterSelectionSchema = v.pipe(
+  v.array(v.string()),
+  v.transform((values) => [...new Set(values.filter((value) => value.trim().length > 0))]),
+);
 const searchSchema = v.looseObject({
   sortBy: v.fallback(v.optional(keysetSortBySchema), undefined),
   sortDir: v.optional(sortDirSchema),
   groupBy: v.fallback(v.optional(keysetGroupingSchema), undefined),
-  profiles: v.fallback(v.optional(v.array(v.string())), undefined),
+  profiles: v.fallback(v.optional(filterSelectionSchema), undefined),
   cherry: v.fallback(v.optional(v.literal(true)), undefined),
-  regions: v.fallback(v.optional(v.array(v.string())), undefined),
-  vendors: v.fallback(v.optional(v.array(v.string())), undefined),
+  regions: v.fallback(v.optional(filterSelectionSchema), undefined),
+  vendors: v.fallback(v.optional(filterSelectionSchema), undefined),
   shipped: v.fallback(v.optional(v.boolean()), undefined),
   saved: v.fallback(v.optional(v.array(v.picklist(["favorites", "bought"]))), undefined),
 });

@@ -118,6 +118,42 @@ test("profile filters persist across tabs and reloads", async ({ explorePage, pa
   await expect(page).toHaveURL((url) => !url.searchParams.has("profiles"));
 });
 
+test("stale and malformed filter selections remain editable", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const search = new URLSearchParams({
+    profiles: JSON.stringify(["Old profile", "", "Old profile", " "]),
+    cherry: "true",
+    regions: JSON.stringify(["Old region", "", "Old region"]),
+    vendors: JSON.stringify(["Old vendor", "", "Old vendor"]),
+  });
+  await page.goto(`/archive?${search}`);
+  await page.getByRole("button", { name: "Sort and filter" }).click();
+  const sheet = page.getByRole("dialog", { name: "Sort and filter" });
+  const profiles = sheet.getByRole("combobox", { name: "Profiles" });
+  const regions = sheet.getByRole("combobox", { name: "Regions" });
+  const vendors = sheet.getByRole("combobox", { name: "Vendors" });
+  await expect(profiles).toHaveValue("Old profile");
+  await expect(sheet.getByRole("button", { name: "Any Cherry" })).toBePressed();
+  await expect(regions).toHaveValue("Old region");
+  await expect(vendors).toHaveValue("Old vendor");
+
+  await profiles.click();
+  await page.getByRole("option", { name: "Old profile" }).click();
+  await page.keyboard.press("Escape");
+  await expect(profiles).toHaveValue("None selected");
+  await expect(page).toHaveURL(
+    (url) => url.searchParams.get("profiles") === "[]" && !url.searchParams.has("cherry"),
+  );
+
+  await sheet.getByRole("button", { name: "Select all Regions" }).click();
+  await sheet.getByRole("button", { name: "Select all Vendors" }).click();
+  await expect(regions).toHaveValue("All selected");
+  await expect(vendors).toHaveValue("All selected");
+  await expect(page).toHaveURL(
+    (url) => !url.searchParams.has("regions") && !url.searchParams.has("vendors"),
+  );
+});
+
 test("Any Cherry persists across tabs and reloads and can be replaced by a profile selection", async ({
   explorePage,
   page,

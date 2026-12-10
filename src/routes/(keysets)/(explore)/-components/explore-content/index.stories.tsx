@@ -371,6 +371,24 @@ export const ProfileFiltering = meta.story({
   },
 });
 
+export const UnavailableFilterSelection = meta.story({
+  args: { profiles: ["KAT", "Old profile"], cherry: true },
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Sort and filter" }));
+    const profiles = await canvas.findByRole("combobox", { name: "Profiles" });
+    await expect(profiles).toHaveValue("KAT, Old profile");
+    await expect(canvas.getByRole("button", { name: "Any Cherry" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await userEvent.click(profiles);
+    await userEvent.click(canvas.getByRole("option", { name: "Old profile" }));
+    await userEvent.keyboard("{Escape}");
+    await expect(profiles).toHaveValue("KAT");
+    await expect(args.onProfilesChange).toHaveBeenLastCalledWith(["KAT"]);
+  },
+});
+
 export const CherryFiltering = meta.story({
   play: async ({ canvas, userEvent, args }) => {
     await expect(canvas.findByRole("heading", { name: "KAT Lich" })).resolves.toBeVisible();
