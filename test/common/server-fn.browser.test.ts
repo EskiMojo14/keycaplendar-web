@@ -1,4 +1,4 @@
-import { fromCrossJSON, toJSONAsync } from "seroval";
+import { fromCrossJSON, toJSONAsync, type SerovalNode } from "seroval";
 import { network } from "virtual:msw";
 import { expect, test } from "vite-plus/test";
 
@@ -15,7 +15,10 @@ async function request() {
   const query = new URLSearchParams({ payload: JSON.stringify(payload) });
   const response = await fetch(`${client.url}?${query}`);
   expect(response.headers.get("x-tss-serialized")).toBe("true");
-  return fromCrossJSON(await response.json(), {});
+  // The mock server function encodes its response as a Seroval node.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+  const node = (await response.json()) as SerovalNode;
+  return fromCrossJSON(node, {});
 }
 
 test("intercepts a GET server function in browser tests", async () => {

@@ -1,10 +1,10 @@
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { createFileRoute, Outlet } from "@tanstack/react-router";
+
+import { ensureRole } from "#/shared/lib/auth/account";
 
 export const Route = createFileRoute("/_signed-in/_admin")({
   beforeLoad: ({ context: { account } }) => {
-    if (!account.roles.includes("admin")) {
-      throw redirect({ to: "/{-$tab}", params: { tab: undefined } });
-    }
+    ensureRole(account, new Set(["admin"]));
   },
   component: Outlet,
 });

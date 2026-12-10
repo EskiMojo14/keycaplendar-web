@@ -617,7 +617,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
           >
             {copy.navigation.statistics}
           </InternalLinkNavigationItem>
-          {account?.roles.includes("admin") && (
+          {account?.roles.has("admin") && (
             <InternalLinkNavigationItem to="/admin" icon={<AdminNavigationIcon />}>
               {copy.navigation.admin}
             </InternalLinkNavigationItem>

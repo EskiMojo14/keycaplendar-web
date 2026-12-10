@@ -25,7 +25,7 @@ export const getCurrentAccountFn = createServerFn({ method: "GET" })
     if (error) throw error;
     const { data: roles, error: rolesError } = await context.supabase.rpc("current_roles");
     if (rolesError) throw rolesError;
-    return { ...account, metadata, roles };
+    return { ...account, metadata, roles: new Set(roles) };
   });
 
 export const getCurrentAccount = () =>

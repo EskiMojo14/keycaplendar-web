@@ -55,6 +55,10 @@ unavailable. The root route reads the current account through the request/router
 TanStack Query client, caching it in memory for one minute. The signed-in pathless
 layout inside `(keysets)` reuses that root context before loading child routes. This is navigation
 UX, not a substitute for checking authorization in server functions and RLS.
+The `current_roles` RPC returns an array of `public.account_role` values; the
+account server function validates and converts it to a `Set` for membership and
+intersection checks in route and UI code. The role schema uses the generated
+enum constants.
 
 The Admin destination is shown only when the current account has the admin
 role. Its `/admin` layout checks the cached root account's roles on each route load;
@@ -168,8 +172,10 @@ request without waiting for a token refresh.
   designer-keyset relationship in the same transaction.
 - **Other signed-in users:** can read public catalog data but cannot mutate it.
 
-The `public.current_roles` RPC returns the caller's current roles as a text
-array, and `public.is_last_admin` reports whether the caller is the only admin. The `private.designer_users` mapping is not exposed through the Data API,
+The `public.current_roles` RPC returns the caller's current roles as a
+`public.account_role` array. The public enum includes designer because this
+role is derived; the separate `private.app_role` enum contains only assigned
+roles. `public.is_last_admin` reports whether the caller is the only admin. The `private.designer_users` mapping is not exposed through the Data API,
 so public reads of designer records do not reveal Auth user IDs.
 `public.current_designer_username` returns zero or one row containing only the
 caller's linked designer username. It accepts no user ID and cannot look up

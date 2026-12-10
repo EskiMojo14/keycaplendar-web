@@ -1,12 +1,10 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 
-import { canEditKeysets } from "#/shared/lib/auth/account";
+import { ensureRole, editorRoles } from "#/shared/lib/auth/account";
 
 export const Route = createFileRoute("/_signed-in/_editor")({
   beforeLoad: ({ context: { account } }) => {
-    if (!canEditKeysets(account)) {
-      throw redirect({ to: "/{-$tab}", params: { tab: undefined } });
-    }
+    ensureRole(account, editorRoles);
     return { account };
   },
   staticData: { fab: null },

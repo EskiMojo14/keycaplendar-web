@@ -11,13 +11,14 @@ import {
   normalizeUserListFilters,
 } from "#/routes/_signed-in/_admin/admin/users/-components/list/queries";
 import { SearchBar } from "#/shared/components/search/search-bar";
+import { roleSchema } from "#/shared/lib/auth/account";
 import { pageMetadata } from "#/shared/lib/metadata";
 import { sortParamsEntries } from "#/shared/lib/sort";
 import { ensureSetSchema } from "#/shared/lib/valibot";
 
 import { UsersFilter } from "./-components/filter";
 import { UsersSort } from "./-components/sort";
-import { roleSchema, sortBySchema, sortOrderDefaults } from "./-constants";
+import { sortBySchema, sortOrderDefaults } from "./-constants";
 import * as copy from "./-copy";
 
 import userStyles from "./index.css?url";

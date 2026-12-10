@@ -1,10 +1,10 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
+
+import { ensureSignedIn } from "#/shared/lib/auth/account";
 
 export const Route = createFileRoute("/_signed-in")({
   beforeLoad: ({ context: { account }, location }) => {
-    if (!account) {
-      throw redirect({ to: "/sign-in", search: { redirect: location.href } });
-    }
+    ensureSignedIn(account, location.href);
     return { account };
   },
 });

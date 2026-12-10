@@ -365,6 +365,9 @@ importers:
       '@tanstack/oracles':
         specifier: ^0.0.4
         version: 0.0.4(fast-check@4.11.0)(vitest@5.1.2)
+      '@total-typescript/ts-reset':
+        specifier: ^0.6.1
+        version: 0.6.1
       '@types/node':
         specifier: ^26.6.11
         version: 26.6.11
@@ -3243,6 +3246,9 @@ packages:
     peerDependenciesMeta:
       '@tmcp/auth':
         optional: true
+
+  '@total-typescript/ts-reset@0.6.1':
+    resolution: {integrity: sha512-cka47fVSo6lfQDIATYqb/vO1nvFfbPw7uWLayIXIhGETj0wcOOlrlkobOMDNQOFr9QOafegUPq13V2+6vtD7yg==}
 
   '@tsrs/darwin-arm64@7.1.0-rc.1':
     resolution: {integrity: sha512-gJ/897Ua83wKmqt0Lw/z4H5rPG7UaxPUG5W8aeKj5cMjHZooBhCjF+16OxU8D+AdAsOOjeOpMZVTQF9PRfAMFA==}
@@ -9745,6 +9751,8 @@ snapshots:
       '@tmcp/session-manager': 0.3.1(tmcp@1.20.1(@typescript/typescript6@6.0.2))
       esm-env: 1.2.2
       tmcp: 1.20.1(@typescript/typescript6@6.0.2)
+
+  '@total-typescript/ts-reset@0.6.1': {}
 
   '@tsrs/darwin-arm64@7.1.0-rc.1':
     optional: true

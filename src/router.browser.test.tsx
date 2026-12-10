@@ -27,7 +27,7 @@ import { Fab } from "#/shared/components/buttons/fab";
 import { MdSymbol } from "#/shared/components/symbol";
 import { InternalLinkTab, TabNav, TabPanels } from "#/shared/components/tabs";
 import type { ThemePreference } from "#/shared/constants/preferences";
-import type { Account } from "#/shared/lib/auth/account";
+import type { Account, Role } from "#/shared/lib/auth/account";
 import { useFakeTimers } from "#test/common/fake-timers";
 
 import { getRouter } from "./router";
@@ -39,7 +39,7 @@ const authenticatedAccount = {
   id: "alex",
   name: "Alex",
   metadata: { avatar_color: "blue-grey" },
-  roles: [],
+  roles: new Set<Role>(),
 } satisfies Account;
 
 afterEach(() => {

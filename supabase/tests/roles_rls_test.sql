@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(39);
+SELECT plan(42);
 
 INSERT INTO auth.users (id, email)
 VALUES
@@ -8,21 +8,25 @@ VALUES
   ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'editor@example.com'),
   ('cccccccc-cccc-cccc-cccc-cccccccccccc', 'designer@example.com'),
   ('dddddddd-dddd-dddd-dddd-dddddddddddd', 'second-designer@example.com'),
-  ('eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee', 'member@example.com');
+  ('eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee', 'member@example.com'),
+  ('ffffffff-ffff-ffff-ffff-ffffffffffff', 'editor-designer@example.com');
 
 INSERT INTO private.user_roles (user_id, role)
 VALUES
   ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'admin'),
-  ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'editor');
+  ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'editor'),
+  ('ffffffff-ffff-ffff-ffff-ffffffffffff', 'editor');
 
 INSERT INTO public.profiles (name)
 VALUES ('Test Profile');
 
 INSERT INTO public.designers (username)
-VALUES ('designer-one'), ('designer-two');
+VALUES ('designer-one'), ('designer-two'), ('designer-three');
 
 INSERT INTO private.designer_users (designer_username, auth_user_id)
-VALUES ('designer-one', 'cccccccc-cccc-cccc-cccc-cccccccccccc');
+VALUES
+  ('designer-one', 'cccccccc-cccc-cccc-cccc-cccccccccccc'),
+  ('designer-three', 'ffffffff-ffff-ffff-ffff-ffffffffffff');
 
 SET LOCAL ROLE anon;
 SELECT results_eq(
@@ -61,9 +65,13 @@ SELECT throws_ok(
 
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee';
+SELECT ok(
+  pg_typeof(public.current_roles()) = 'public.account_role[]'::regtype,
+  'current roles use the public account role array type'
+);
 SELECT results_eq(
   $$SELECT unnest(public.current_roles())$$,
-  ARRAY[]::text[],
+  ARRAY[]::public.account_role[],
   'ordinary users have no application roles'
 );
 SELECT is_empty(
@@ -92,7 +100,7 @@ SELECT throws_ok(
 SET LOCAL request.jwt.claim.sub = 'cccccccc-cccc-cccc-cccc-cccccccccccc';
 SELECT results_eq(
   $$SELECT unnest(public.current_roles())$$,
-  ARRAY['designer']::text[],
+  ARRAY['designer']::public.account_role[],
   'linked designer accounts receive the designer role'
 );
 SELECT results_eq(
@@ -191,7 +199,7 @@ SELECT is_empty(
 SET LOCAL request.jwt.claim.sub = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
 SELECT results_eq(
   $$SELECT unnest(public.current_roles())$$,
-  ARRAY['editor']::text[],
+  ARRAY['editor']::public.account_role[],
   'editors receive the editor role'
 );
 SELECT lives_ok(
@@ -235,6 +243,18 @@ SELECT throws_ok(
 );
 
 SET LOCAL request.jwt.claim.sub = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
+SELECT results_eq(
+  $$SELECT unnest(public.current_roles())$$,
+  ARRAY['admin']::public.account_role[],
+  'admins receive the admin role'
+);
+SET LOCAL request.jwt.claim.sub = 'ffffffff-ffff-ffff-ffff-ffffffffffff';
+SELECT results_eq(
+  $$SELECT unnest(public.current_roles())$$,
+  ARRAY['designer', 'editor']::public.account_role[],
+  'assigned and derived roles are returned together'
+);
+SET LOCAL request.jwt.claim.sub = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
 SELECT lives_ok(
   $$SELECT public.link_designer_user(
       'designer-two', 'dddddddd-dddd-dddd-dddd-dddddddddddd'
@@ -244,7 +264,7 @@ SELECT lives_ok(
 SET LOCAL request.jwt.claim.sub = 'dddddddd-dddd-dddd-dddd-dddddddddddd';
 SELECT results_eq(
   $$SELECT unnest(public.current_roles())$$,
-  ARRAY['designer']::text[],
+  ARRAY['designer']::public.account_role[],
   'nominated users receive the designer role'
 );
 SET LOCAL request.jwt.claim.sub = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
@@ -255,7 +275,7 @@ SELECT lives_ok(
 SET LOCAL request.jwt.claim.sub = 'dddddddd-dddd-dddd-dddd-dddddddddddd';
 SELECT results_eq(
   $$SELECT unnest(public.current_roles())$$,
-  ARRAY[]::text[],
+  ARRAY[]::public.account_role[],
   'unlinking a designer removes the designer role'
 );
 SET LOCAL request.jwt.claim.sub = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
@@ -266,7 +286,7 @@ SELECT lives_ok(
 SET LOCAL request.jwt.claim.sub = 'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee';
 SELECT results_eq(
   $$SELECT unnest(public.current_roles())$$,
-  ARRAY['editor']::text[],
+  ARRAY['editor']::public.account_role[],
   'a granted user receives the editor role'
 );
 SET LOCAL request.jwt.claim.sub = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
@@ -277,7 +297,7 @@ SELECT lives_ok(
 SET LOCAL request.jwt.claim.sub = 'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee';
 SELECT results_eq(
   $$SELECT unnest(public.current_roles())$$,
-  ARRAY[]::text[],
+  ARRAY[]::public.account_role[],
   'revoking editor access removes the role'
 );
 

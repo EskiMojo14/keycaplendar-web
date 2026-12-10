@@ -1,4 +1,11 @@
-import type { Tables } from "#types/supabase";
+import { redirect } from "@tanstack/react-router";
+import * as v from "valibot";
+
+import { Constants, type Tables, type Enums } from "#types/supabase";
+
+export const roleSchema = v.picklist(Constants.public.Enums.account_role);
+
+export type Role = Enums<"account_role">;
 
 interface AccountSource {
   id: string;
@@ -15,11 +22,13 @@ export interface AccountIdentity {
 
 export interface Account extends AccountIdentity {
   metadata: Pick<Tables<"user_metadata">, "avatar_color">;
-  roles: Array<string>;
+  roles: Set<Role>;
 }
 
+export const editorRoles = new Set(["editor", "admin"] satisfies Array<Role>);
+
 export function canEditKeysets(account: Account | null): boolean {
-  return account?.roles.some((role) => role === "editor" || role === "admin") ?? false;
+  return account !== null && !account.roles.isDisjointFrom(editorRoles);
 }
 
 export function getAccount({ id, email, userMetadata }: AccountSource): AccountIdentity {
@@ -32,4 +41,19 @@ export function getAccount({ id, email, userMetadata }: AccountSource): AccountI
     return { id, name: name.trim(), email: email === name.trim() ? undefined : email, avatarUrl };
   }
   return { id, name: email || id, avatarUrl };
+}
+
+export function ensureSignedIn(
+  account: Account | null,
+  redirectHref?: string,
+): asserts account is Account {
+  if (!account) {
+    throw redirect({ to: "/sign-in", search: { redirect: redirectHref } });
+  }
+}
+
+export function ensureRole(account: Account, roles: Set<Role>): asserts account is Account {
+  if (account.roles.isDisjointFrom(roles)) {
+    throw redirect({ to: "/{-$tab}" });
+  }
 }

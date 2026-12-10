@@ -2,10 +2,10 @@ import { getRouteApi } from "@tanstack/react-router";
 import { useOptimistic, useTransition } from "react";
 import bem from "react-bem-helper";
 
-import { roleSchema, type Role } from "#/routes/_signed-in/_admin/admin/users/-constants";
 import * as copy from "#/routes/_signed-in/_admin/admin/users/-copy";
 import { FilterChip } from "#/shared/components/chip";
 import { MdSymbol } from "#/shared/components/symbol";
+import { roleSchema, type Role } from "#/shared/lib/auth/account";
 
 const routeApi = getRouteApi("/_signed-in/_admin/admin/users/");
 

@@ -13,7 +13,7 @@
       "#storybook/*": ["./.storybook/*"]
     },
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
-    "types": ["vite-plus/client", "vite-plugin-svgr/client"],
+    "types": ["vite-plus/client", "vite-plugin-svgr/client", "@total-typescript/ts-reset"],
 
     /* Bundler mode */
     "moduleResolution": "bundler",

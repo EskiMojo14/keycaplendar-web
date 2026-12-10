@@ -2,10 +2,6 @@ import * as v from "valibot";
 
 import type { SortDir } from "#/shared/lib/sort";
 
-export const roleSchema = v.picklist(["designer", "editor", "admin"]);
-
-export type Role = v.InferOutput<typeof roleSchema>;
-
 export const sortBySchema = v.picklist(["name", "email", "created_at", "last_sign_in_at"]);
 
 export type SortBy = v.InferOutput<typeof sortBySchema>;

@@ -509,7 +509,7 @@ isOneToOne: false
             }[]
                            },
 "current_roles":
-{ Args: Record<PropertyKey, never>; Returns: (string)[]
+{ Args: Record<PropertyKey, never>; Returns: (Database["public"]['Enums']["account_role"])[]
                            },
 "grant_editor":
 { Args: { "target_user_id": string }; Returns: undefined
@@ -624,7 +624,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "avatar_color": "red"|"pink"|"purple"|"deep-purple"|"indigo"|"blue"|"light-blue"|"cyan"|"teal"|"green"|"light-green"|"lime"|"yellow"|"amber"|"orange"|"deep-orange"|"brown"|"grey"|"blue-grey"|"beige","contrast_preference": "system"|"standard"|"medium"|"high","date_precision": "day"|"week"|"month"|"quarter"|"year","density_preference": "small"|"medium"|"large","keyset_status": "ic"|"future"|"ongoing"|"closed"|"canceled","theme_preference": "system"|"light"|"dark","user_keyset_category": "favorites"|"bought"|"hidden","view_preference": "card"|"list"
+            "account_role": "admin"|"designer"|"editor","avatar_color": "red"|"pink"|"purple"|"deep-purple"|"indigo"|"blue"|"light-blue"|"cyan"|"teal"|"green"|"light-green"|"lime"|"yellow"|"amber"|"orange"|"deep-orange"|"brown"|"grey"|"blue-grey"|"beige","contrast_preference": "system"|"standard"|"medium"|"high","date_precision": "day"|"week"|"month"|"quarter"|"year","density_preference": "small"|"medium"|"large","keyset_status": "ic"|"future"|"ongoing"|"closed"|"canceled","theme_preference": "system"|"light"|"dark","user_keyset_category": "favorites"|"bought"|"hidden","view_preference": "card"|"list"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -744,7 +744,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "avatar_color": ["red", "pink", "purple", "deep-purple", "indigo", "blue", "light-blue", "cyan", "teal", "green", "light-green", "lime", "yellow", "amber", "orange", "deep-orange", "brown", "grey", "blue-grey", "beige"],"contrast_preference": ["system", "standard", "medium", "high"],"date_precision": ["day", "week", "month", "quarter", "year"],"density_preference": ["small", "medium", "large"],"keyset_status": ["ic", "future", "ongoing", "closed", "canceled"],"theme_preference": ["system", "light", "dark"],"user_keyset_category": ["favorites", "bought", "hidden"],"view_preference": ["card", "list"]
+            "account_role": ["admin", "designer", "editor"],"avatar_color": ["red", "pink", "purple", "deep-purple", "indigo", "blue", "light-blue", "cyan", "teal", "green", "light-green", "lime", "yellow", "amber", "orange", "deep-orange", "brown", "grey", "blue-grey", "beige"],"contrast_preference": ["system", "standard", "medium", "high"],"date_precision": ["day", "week", "month", "quarter", "year"],"density_preference": ["small", "medium", "large"],"keyset_status": ["ic", "future", "ongoing", "closed", "canceled"],"theme_preference": ["system", "light", "dark"],"user_keyset_category": ["favorites", "bought", "hidden"],"view_preference": ["card", "list"]
           }
         }
 } as const
