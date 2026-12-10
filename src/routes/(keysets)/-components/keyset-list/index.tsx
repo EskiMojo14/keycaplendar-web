@@ -50,7 +50,9 @@ export function KeysetList({
             <div key={JSON.stringify([group])}>
               {group !== undefined && (
                 <div className="search-results__group-heading">
-                  <h2 id={groupHeadingId}>{copy.grouping.heading(group, count)}</h2>
+                  <h2 id={groupHeadingId}>
+                    {group} <span className="count">{copy.grouping.count(count)}</span>
+                  </h2>
                 </div>
               )}
               <List aria-labelledby={group === undefined ? undefined : groupHeadingId}>

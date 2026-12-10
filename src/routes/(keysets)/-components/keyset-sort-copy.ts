@@ -17,7 +17,7 @@ export const sort = {
 } as const;
 
 export const grouping = {
-  heading: (name: string, count: number) => `${name} (${count.toLocaleString("en-GB")})`,
+  count: (count: number) => `(${count.toLocaleString("en-GB")})`,
   label: "Group by",
   none: "None",
   profile: "Profile",

@@ -59,7 +59,9 @@ export function KeysetGrid({
             ...(heading
               ? [
                   <li key={`heading-${group}`} {...bem("group-heading")} role="presentation">
-                    <h2>{copy.grouping.heading(group, groupCount)}</h2>
+                    <h2>
+                      {group} <span className="count">{copy.grouping.count(groupCount)}</span>
+                    </h2>
                   </li>,
                 ]
               : []),
