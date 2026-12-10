@@ -13,19 +13,14 @@ patchedDependencies:
   "@tanstack/start-plugin-core@1.173.1": patches/@tanstack__start-plugin-core@1.173.1.patch
   postcss-extend-rule@4.0.0: patches/postcss-extend-rule@4.0.0.patch
 catalog:
-  vite: npm:@voidzero-dev/vite-plus-core@8.4.0
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.2000
   vitest: 5.1.2
-  vite-plus: 1.9.0
+  vite-plus: 1.10.0
   "@vitest/browser-playwright": 5.1.2
   "@vitest/coverage-v8": 5.1.2
 overrides:
   vite@*: "catalog:"
   vitest@*: "catalog:"
-peerDependencyRules:
-  allowAny:
-    - vitest
-  allowedVersions:
-    vitest: "*"
 permissions:
   "@reduxjs/toolkit":
     skills:
