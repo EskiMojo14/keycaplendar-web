@@ -135,6 +135,16 @@ export const WithSearch = meta.story({
   },
 });
 
+export const PreferencesTabs = meta.story({
+  args: { title: "Calendar", actions: <PreferencesAction /> },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Preferences" }));
+    const seedColour = await screen.findByRole("tab", { name: "Seed colour" });
+    await userEvent.click(seedColour);
+    await expect(seedColour).toHaveAttribute("aria-selected", "true");
+  },
+});
+
 export const WithSearchAndNavigation = meta.story({
   args: {
     title: undefined,

@@ -11,6 +11,7 @@ import { ColorPicker } from "#/shared/components/color-picker";
 import { Dialog, DialogContent } from "#/shared/components/dialog";
 import { Switch } from "#/shared/components/switch";
 import { MdSymbol } from "#/shared/components/symbol";
+import { TuneSymbol } from "#/shared/components/symbol/tune";
 import { Tab, TabList, TabPanel, TabPanels, Tabs } from "#/shared/components/tabs";
 import { AutocompleteField, type AutocompleteFieldOption } from "#/shared/components/text-field";
 import {
@@ -382,7 +383,7 @@ function PreferencesDialog({ open, onClose }: PreferencesDialogProps) {
             description={copy.description}
             headerContent={
               <TabList aria-label={copy.title}>
-                <Tab value="general" icon={<MdSymbol canFill={false}>tune</MdSymbol>}>
+                <Tab value="general" icon={<TuneSymbol />} data-icon-motion="tune">
                   {copy.general}
                 </Tab>
                 <Tab value="seed" icon={<MdSymbol>palette</MdSymbol>}>

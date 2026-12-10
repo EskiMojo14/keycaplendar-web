@@ -435,6 +435,10 @@
   rotate: calc(sin(var(--tabs-selection-progress) * 180deg) * -2deg);
 }
 
+.tabs__tab[data-icon-motion="tune"] {
+  --tune-selection: var(--tabs-selection-progress);
+}
+
 .tabs__tab[data-icon-motion="previous"] .tabs__icon {
   position: relative;
 
