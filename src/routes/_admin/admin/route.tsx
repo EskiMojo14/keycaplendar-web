@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { createFileRoute, Outlet } from "@tanstack/react-router";
 
 import { TabPanels } from "#/shared/components/tabs";
 
@@ -7,16 +7,7 @@ import * as copy from "./-copy";
 
 const panelId = "admin-tab-content";
 
-export const Route = createFileRoute("/admin")({
-  beforeLoad: ({ context: { account }, location }) => {
-    if (!account) {
-      throw redirect({ to: "/sign-in", search: { redirect: location.href } });
-    }
-    if (!account.roles.includes("admin")) {
-      throw redirect({ to: "/{-$tab}", params: { tab: undefined } });
-    }
-    return { account };
-  },
+export const Route = createFileRoute("/_admin/admin")({
   component: AdminLayout,
   staticData: {
     appBar: {

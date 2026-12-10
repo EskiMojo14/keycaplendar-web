@@ -18,9 +18,9 @@ import { useServerFn } from "@tanstack/react-start";
 import { Suspense, useEffect } from "react";
 import bem from "react-bem-helper";
 
-import { AdminUserItem } from "#/routes/admin/users/-components/list/item";
-import type { AdminUser, AdminUserDraft } from "#/routes/admin/users/-components/list/item";
-import * as copy from "#/routes/admin/users/-copy";
+import { AdminUserItem } from "#/routes/_admin/admin/users/-components/list/item";
+import type { AdminUser, AdminUserDraft } from "#/routes/_admin/admin/users/-components/list/item";
+import * as copy from "#/routes/_admin/admin/users/-copy";
 import { Button } from "#/shared/components/buttons/button";
 import { EmptyState } from "#/shared/components/empty-state";
 import { List } from "#/shared/components/list";
@@ -47,7 +47,7 @@ const listBem = bem("users-list");
 
 const usersBackdrop = materialShape("Pentagon");
 
-const routeApi = getRouteApi("/admin/users/");
+const routeApi = getRouteApi("/_admin/admin/users/");
 
 export function UserList() {
   const search = routeApi.useSearch();

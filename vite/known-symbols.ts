@@ -1,6 +1,6 @@
 import { tabs as exploreTabs } from "#/routes/(keysets)/(explore)/-copy";
 import { tabs as mySetsTabs } from "#/routes/(keysets)/_signed-in/my-sets/-copy";
-import { roleFilters, sortOptions } from "#/routes/admin/users/-copy";
+import { roleFilters, sortOptions } from "#/routes/_admin/admin/users/-copy";
 import { tabs as statisticsTabs } from "#/routes/statistics/-copy";
 import { contrast, density, theme, view } from "#/shared/components/prefs/copy";
 

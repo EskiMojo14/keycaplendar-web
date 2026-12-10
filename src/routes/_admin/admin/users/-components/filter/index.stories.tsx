@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { expect, fn } from "storybook/test";
 
-import type { Role } from "#/routes/admin/users/-constants";
+import type { Role } from "#/routes/_admin/admin/users/-constants";
 import preview from "#storybook/preview";
 
 import { RoleFilterChips } from ".";

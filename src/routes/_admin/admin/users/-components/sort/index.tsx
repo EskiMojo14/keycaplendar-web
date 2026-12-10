@@ -1,12 +1,12 @@
 import { getRouteApi } from "@tanstack/react-router";
 import { useOptimistic, useTransition } from "react";
 
-import { sortBySchema, sortOrderDefaults } from "#/routes/admin/users/-constants";
-import * as copy from "#/routes/admin/users/-copy";
+import { sortBySchema, sortOrderDefaults } from "#/routes/_admin/admin/users/-constants";
+import * as copy from "#/routes/_admin/admin/users/-copy";
 import { SortModal } from "#/shared/components/sort-modal";
 import { MdSymbol } from "#/shared/components/symbol";
 
-const routeApi = getRouteApi("/admin/users/");
+const routeApi = getRouteApi("/_admin/admin/users/");
 
 const options = sortBySchema.options.map((value) => {
   const option = copy.sortOptions.options[value];

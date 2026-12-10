@@ -1,6 +1,6 @@
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 
-import type { Role, SortBy } from "#/routes/admin/users/-constants";
+import type { Role, SortBy } from "#/routes/_admin/admin/users/-constants";
 import { sharedEnv } from "#/shared/lib/env";
 import type { SortDir } from "#/shared/lib/sort";
 import type { createClient } from "#/shared/lib/supabase";

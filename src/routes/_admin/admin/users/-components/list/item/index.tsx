@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import BEMHelper from "react-bem-helper";
 
-import * as copy from "#/routes/admin/users/-copy";
+import * as copy from "#/routes/_admin/admin/users/-copy";
 import { Avatar } from "#/shared/components/avatar";
 import { Button } from "#/shared/components/buttons/button";
 import { IconButton } from "#/shared/components/buttons/icon-button";
