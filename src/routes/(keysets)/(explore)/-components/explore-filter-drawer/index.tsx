@@ -229,11 +229,22 @@ export function ExploreFilterDrawer({
               onChange={onProfilesChange}
               cherry={cherry}
               onCherryChange={onCherryChange}
+              icon={<MdSymbol>keyboard_keys</MdSymbol>}
             />
             <hr aria-hidden="true" />
-            <CatalogueFilter kind="regions" value={regions} onChange={onRegionsChange} />
+            <CatalogueFilter
+              kind="regions"
+              value={regions}
+              onChange={onRegionsChange}
+              icon={<MdSymbol>public</MdSymbol>}
+            />
             <hr aria-hidden="true" />
-            <CatalogueFilter kind="vendors" value={vendors} onChange={onVendorsChange} />
+            <CatalogueFilter
+              kind="vendors"
+              value={vendors}
+              onChange={onVendorsChange}
+              icon={<MdSymbol>store</MdSymbol>}
+            />
           </div>
         )}
       </section>
@@ -255,6 +266,7 @@ interface CatalogueFilterProps {
   onChange: (value: ReadonlyArray<string> | undefined) => void;
   cherry?: boolean;
   onCherryChange?: (cherry: boolean) => void;
+  icon?: React.ReactNode;
 }
 
 function filterOptions(supabase: ReturnType<typeof createClient>, kind: FilterKind) {
@@ -345,6 +357,7 @@ function CatalogueFilterData({
   onChange,
   cherry,
   onCherryChange,
+  icon,
 }: CatalogueFilterProps) {
   const { supabase } = rootRouteApi.useRouteContext();
   const label = copy.filters.filter[kind];
@@ -367,7 +380,13 @@ function CatalogueFilterData({
   const options = [...result.data, ...unavailable.map((item) => ({ value: item, label: item }))];
   return (
     <>
-      <FilterControls label={label} options={options} value={selected} onChange={onChange} />
+      <FilterControls
+        label={label}
+        options={options}
+        value={selected}
+        onChange={onChange}
+        icon={icon}
+      />
       {kind === "profiles" && onCherryChange && (
         <Button
           type="button"

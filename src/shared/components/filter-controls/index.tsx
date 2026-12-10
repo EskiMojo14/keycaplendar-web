@@ -16,6 +16,7 @@ export interface FilterControlsProps<Value extends string> {
   options: ReadonlyArray<AutocompleteFieldOption<Value>>;
   value: ReadonlyArray<Value> | undefined;
   onChange: (value: ReadonlyArray<Value> | undefined) => void;
+  icon?: React.ReactNode;
 }
 
 export function FilterControls<Value extends string>({
@@ -23,6 +24,7 @@ export function FilterControls<Value extends string>({
   options,
   value,
   onChange,
+  icon,
 }: FilterControlsProps<Value>) {
   const available = options.filter((option) => !option.disabled).map((option) => option.value);
   const selected = value ?? available;
@@ -30,6 +32,7 @@ export function FilterControls<Value extends string>({
     <div {...bem()}>
       <AutocompleteField
         label={label}
+        leadingIcon={icon}
         options={options}
         multiple
         value={selected}
