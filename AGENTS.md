@@ -170,6 +170,8 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
   English for production copy and authored test and story examples, and `en-GB`
   for dates, times and numbers. Follow
   [Production copy](docs/production-copy.md) for placement, tone and formatting.
+- Use `pluralise` from `#/utils` for count-dependent singular and plural copy.
+  Supply the count separately when it should appear in the message.
 
 ## Stylesheet loading
 

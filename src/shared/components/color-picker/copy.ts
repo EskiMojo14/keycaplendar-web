@@ -1,4 +1,5 @@
 import type { ExtendedColor } from "#/shared/constants/colors";
+import { pluralise } from "#/utils";
 
 export const hex = "Hex colour";
 export const chooseColor = "Choose colour";
@@ -7,7 +8,7 @@ export const chroma = "Chroma";
 export const tone = "Tone";
 export const presetColors = "Preset colours";
 
-export const hueValueText = (degrees: number) => `${degrees} degrees`;
+export const hueValueText = (degrees: number) => pluralise`${degrees} ${[degrees, "degree"]}`;
 
 export const colourLabels: Record<ExtendedColor, string> = {
   red: "Red",

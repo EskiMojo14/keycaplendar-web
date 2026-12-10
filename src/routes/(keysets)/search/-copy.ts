@@ -1,3 +1,5 @@
+import { pluralise } from "#/utils";
+
 export const searchLabel = "Search keysets";
 export { sort, sortLabel } from "#/routes/(keysets)/-components/keyset-sort-copy";
 export const historyError = "Search history could not be saved or loaded on this device.";
@@ -17,7 +19,7 @@ export const results = {
   retry: "Retry search",
   summary(count: number) {
     const formattedCount = count.toLocaleString("en-GB");
-    return `Top ${formattedCount} ${count === 1 ? "match" : "matches"}`;
+    return pluralise`Top ${formattedCount} ${[count, "match", "matches"]}`;
   },
   sorted(summary: string, field: string, order: string) {
     return `${summary} · Sorted by ${field}, ${order}`;

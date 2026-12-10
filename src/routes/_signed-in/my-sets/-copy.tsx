@@ -1,4 +1,5 @@
 import type { Tab } from "#/routes/_signed-in/my-sets/-constants";
+import { pluralise } from "#/utils";
 
 export const title = "My Sets";
 
@@ -30,7 +31,7 @@ export const results = {
   retry: "Retry",
   summary(count: number, field: string, order: string) {
     const formattedCount = count.toLocaleString("en-GB");
-    return `${formattedCount} ${count === 1 ? "set" : "sets"} · Sorted by ${field}, ${order}`;
+    return pluralise`${formattedCount} ${[count, "set"]} · Sorted by ${field}, ${order}`;
   },
 } as const;
 

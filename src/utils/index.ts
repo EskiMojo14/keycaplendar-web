@@ -74,3 +74,34 @@ const dedentCode = dedent.withOptions({ alignValues: true, escapeSpecialCharacte
  * const styles = code.css`body { color: red; }`;
  */
 export const code = createCode(dedentCode);
+
+const pluralRules = new Intl.PluralRules("en-GB");
+
+type PluralizeTuple = [count: number, one: string, other?: string];
+
+/*
+ * Pluralises template strings based on the count.
+ * Supports singular and plural forms using the `PluralizeTuple`.
+ *
+ * If "other" is not provided, it defaults to the singular form with an "s" appended.
+ *
+ * @example
+ * pluralise`1 ${[1, "keyset"]}` // "1 keyset"
+ * pluralise`2 ${[2, "keyset"]}` // "2 keysets"
+ * pluralise`2 ${[2, "goose", "geese"]}` // "2 geese"
+ */
+export function pluralise(
+  strings: TemplateStringsArray,
+  ...values: Array<string | number | PluralizeTuple>
+) {
+  const result = strings.reduce((acc, str, i) => {
+    const value = values[i];
+    if (typeof value === "object") {
+      const [count, one, other = one + "s"] = value;
+      const pluralForm = pluralRules.select(count) === "one" ? one : other;
+      return acc + str + pluralForm;
+    }
+    return acc + str + (value ?? "");
+  }, "");
+  return result;
+}

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, expectTypeOf, it, vi } from "vite-plus/test";
 
-import { assert, code, promiseAllKeyed, uniqBy, unsafeKeys, wait } from ".";
+import { assert, code, pluralise, promiseAllKeyed, uniqBy, unsafeKeys, wait } from ".";
 
 describe("assert", () => {
   it("narrows type guards and throws with the expected message", () => {
@@ -92,6 +92,31 @@ describe("code", () => {
 
     expect(pattern).toBe("\\bheading[ ] ");
     expect(code.regex`\bheading[ ] `).toBe("\\bheading[ ]");
+  });
+});
+
+describe("pluralise", () => {
+  it("uses the singular for one and appends s for other counts", () => {
+    expect(pluralise`${1} ${[1, "keyset"]}`).toBe("1 keyset");
+    expect(pluralise`${0} ${[0, "keyset"]}`).toBe("0 keysets");
+    expect(pluralise`${2} ${[2, "keyset"]}`).toBe("2 keysets");
+    expect(pluralise`${1.5} ${[1.5, "keyset"]}`).toBe("1.5 keysets");
+  });
+
+  it("uses the supplied plural form for irregular words", () => {
+    expect(pluralise`${1} ${[1, "goose", "geese"]}`).toBe("1 goose");
+    expect(pluralise`${2} ${[2, "goose", "geese"]}`).toBe("2 geese");
+    expect(pluralise`${0} ${[0, "person", "people"]}`).toBe("0 people");
+  });
+
+  it("combines multiple plural forms with ordinary interpolations and surrounding text", () => {
+    const name = "Cherry";
+    const keysets = 2;
+    const designers = 1;
+
+    expect(
+      pluralise`${name}: ${keysets} ${[keysets, "keyset"]} by ${designers} ${[designers, "designer"]}.`,
+    ).toBe("Cherry: 2 keysets by 1 designer.");
   });
 });
 
