@@ -1,9 +1,9 @@
 allowBuilds:
   "@firebase/util": false
-  esbuild: true
-  lightningcss: true
+  esbuild: false
+  lightningcss: false
   protobufjs: false
-  sharp: true
+  sharp: false
 packages:
   - .
 patchedDependencies:
