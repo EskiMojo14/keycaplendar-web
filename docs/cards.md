@@ -275,19 +275,6 @@ fixtures and covers designer and period details, image failure, long names and
 independent actions. Their thumbnails are local copies so examples do not
 depend on Firebase availability.
 
-## Migrating from tonal cards
-
-The custom `variant="tonal"` is no longer supported. Replace it with
-`variant="filled"` (or omit the prop, since filled is the default); the card
-will use the neutral filled surface instead of the primary-container color.
-Alternatively, choose `elevated` or `outlined` to suit the surrounding content.
-This change does not affect tonal buttons.
-
-```tsx
-// Before: <Card variant="tonal">...</Card>
-<Card variant="filled">...</Card>
-```
-
 ## References
 
 - [Official MD3 specs](https://m3.material.io/components/cards/specs),

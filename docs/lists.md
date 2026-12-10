@@ -187,12 +187,6 @@ Appending results fills the next available cell without rebalancing existing
 items between columns. Each column has rounded outer corners, including when
 its last row is unpaired.
 
-## Migrating from the standard default
-
-Lists without an explicit `variant` now use the segmented style. To retain the
-previous standard appearance, pass `variant="standard"` to each affected
-`List`, including nested lists.
-
 ## References
 
 The [official MD3 list specifications](https://m3.material.io/components/lists/specs)

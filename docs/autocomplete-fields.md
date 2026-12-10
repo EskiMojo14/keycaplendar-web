@@ -240,31 +240,6 @@ selected focus rings use the selected foreground so medium/high contrast
 palettes keep a discernible ring.
 Project fonts, squircle corner treatment and the outlined field's existing shape are retained.
 
-## Migration from letter-jump navigation
-
-The component and selection API are unchanged; no new `SelectField` is needed.
-Callers relying on select-only keyboard behavior should account for the editable
-field: letters filter instead of jumping, Space inserts text instead of selecting,
-and Home/End edit the input instead of navigating options. Use arrows and Enter
-to choose a result. `onValueChange` also runs when an exact label is finalized
-on blur; it still receives the same inferred option-value union or readonly array.
-The default empty message is now `"No matching options."`.
-
-## Migration to React Aria
-
-The component props and form values are unchanged. MD3 appearance, filtering,
-single/multiple selection and freeform commits remain application contracts.
-Keyboard tests and callers should account for these interaction changes:
-
-- Opening starts at the first option, rather than a selected or last option.
-- Filtering clears virtual focus instead of implicitly activating a result.
-  Use arrows before Enter; exact labels still commit on Tab or blur.
-- A new controlled single value closes the menu and discards a pending query.
-
-Browser tests for outside pointer dismissal use visible text to find the
-outside control, since React Aria temporarily removes it from the accessibility
-tree while the menu is open.
-
 ## References
 
 - [Official MD3 vertical menus](https://m3.material.io/components/menus/specs)

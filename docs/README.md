@@ -94,7 +94,7 @@ verified project decisions.
   pickers, vertical-menu color schemes, label filtering, freeform autocomplete,
   native form validation and reset.
 - [Chips](chips.md): Separate MD3 chip families, controlled selection, removal
-  actions, native links, keyboard access, hit-target spacing, and API migration.
+  actions, native links, keyboard access, and hit-target spacing.
 - [Avatars](avatars.md): Named profile images, initial fallback, and sizing.
 - [Badges](badges.md): Notification dots, counts, short labels, icon placement,
   and accessible descriptions.
@@ -105,7 +105,7 @@ verified project decisions.
   time pickers; en-GB formatting and timezone-independent string values.
 - [Cards](cards.md): MD3 surface variants, composable content, native whole-card
   and bounded primary actions, independent controls, state elevation,
-  accessibility, and migration from the removed tonal variant.
+  and accessibility.
 - [Carousels](carousels.md): MD3 Expressive layouts, item actions, navigation,
   spring motion, reduced-motion behaviour, and usage.
 - [Lists](lists.md): Expressive standard and segmented rows, independent actions,

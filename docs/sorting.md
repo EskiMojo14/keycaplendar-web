@@ -134,12 +134,3 @@ open-state wiring and cleanup; the route owns URL state and reset navigation.
 
 Explore applies sorting and grouping to the paginated catalogue query. Its
 profile filter is independent of the sort reset and survives tab changes.
-
-### Migrating the grouping API
-
-Replace `grouping: { label, checked, onChange }` with
-`grouping: { label, value, options, onChange }`. The callback now receives a
-selected string rather than a boolean. Keyset result components take the resolved
-`groupBy`, using `defaultKeysetGrouping(sortBy)` in place of `grouped={true}`,
-or `"none"` in place of `grouped={false}`. The grid's resolved profile grouping
-value is now `profile`, not `name`.

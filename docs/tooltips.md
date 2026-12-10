@@ -26,12 +26,6 @@ Tooltips are not created automatically from labels. Explicit native `title`
 props still work when `tooltip` is omitted. A supplied tooltip suppresses the
 native title to avoid two competing hints; `tooltip=""` disables both.
 
-## Migrating icon-button hints
-
-`aria-label` no longer creates an automatic native title. To retain a visual
-hint, add `tooltip="Favourite"` for the styled tooltip or `title="Favourite"` for
-native hover text. The accessible name remains required and unchanged.
-
 ## Content and accessibility
 
 Follow [MD3 tooltip guidance](https://m3.material.io/components/tooltips/guidelines):

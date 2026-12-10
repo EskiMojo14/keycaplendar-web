@@ -32,11 +32,6 @@ When outer whitespace is part of a pattern's meaning, use
 tag remains last for editor highlighting. Options apply only to the returned
 helper, and further `withOptions` calls retain its existing options.
 
-Previously the helper used `String.raw`. When migrating a consumer, check
-whether it relied on outer whitespace or leading indentation; generators should
-place declarations inside an indented block rather than padding individual
-declaration strings.
-
 SQL execution uses the database client's parameterised `client.sql` tag, not
 `code` or interpolated query strings. See [End-to-end testing](e2e-testing.md)
 for the database fixtures.

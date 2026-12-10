@@ -167,29 +167,6 @@ Native props, `className`, `style`, `id` and `ref` apply to the primary button
 or anchor, not its structural surface wrapper. Component CSS is loaded through
 the shared stylesheet; do not import it from application JavaScript.
 
-## Migrating from the variant API
-
-If you used `Chip`, `ExternalLinkChip`, or `InternalLinkChip`, replace the
-import and JSX name with the matching component and remove `variant`:
-
-| Previous button usage     | Replacement    |
-| ------------------------- | -------------- |
-| `<Chip variant="filter">` | `<FilterChip>` |
-| `<Chip variant="input">`  | `<InputChip>`  |
-
-Assist and suggestion chips are no longer supported; use extra-small buttons
-with square, outlined or elevated styling for those actions.
-
-Use the same mapping with an `ExternalLink` or `InternalLink` prefix for
-navigation. For example, `<InternalLinkChip variant="filter" to="/">`
-becomes `<InternalLinkFilterChip to="/">`.
-
-Replace `ChipProps` and `ExternalLinkChipProps` with the corresponding
-component-specific types, such as `InputChipProps` or
-`ExternalLinkFilterChipProps`. `ChipVariant` is no longer exported.
-Selection, removal, native props, tooltips, and styling behave as before;
-each component now exposes only the options its MD3 type supports.
-
 The two interactive families own their prop contracts and type-specific behavior.
 They share private native-button/anchor rendering, surface geometry, ripple,
 keyboard navigation, and removal/focus helpers rather than duplicating

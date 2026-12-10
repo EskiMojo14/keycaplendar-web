@@ -88,8 +88,6 @@ reserved space. Preferences remain in the global palette because the dialog is
 portaled to the document body, outside the route-coloured shell.
 
 The application displays its logo and wordmark in the Explore app-bar title.
-If migrating from the removed `NavigationRail` `logo` prop, remove that prop and
-place any desired branding in the page header or app-bar title instead.
 
 Pass a [FAB element](fab.md) to `NavigationRail`'s optional `fab` slot. Use
 `InternalLinkFab` for application navigation and `Fab` for commands. The element
@@ -133,11 +131,9 @@ staticData: {
 }
 ```
 
-To migrate, replace `fabProps={{ ... }}` on `NavigationRail` with
-`fab={<Fab ... />}`, and replace `staticData.fabProps: { ... }` with
-`staticData.fab: <Fab ... />`. Keep shared elements at module scope, or memoise
-them when they depend on changing data. A fresh JSX element on each render
-would trigger unnecessary swaps even when its component type and props match.
+Keep shared elements at module scope, or memoise them when they depend on
+changing data. A fresh JSX element on each render triggers unnecessary swaps
+even when its component type and props match.
 The shell's default Add keyset element is shared across routes, so ordinary
 navigation preserves its DOM identity.
 

@@ -164,13 +164,6 @@ Controlled values remain authoritative. The responsive field keeps an
 uncontrolled selection when switching between modal and docked variants.
 See [Native forms](native-forms.md) for shared semantics and an example.
 
-#### Migration
-
-Date-field callbacks previously accepted only `string`; allow `null` for empty
-values. Code that relied on clearing a docked field producing a required-value
-error must now pass `required`. Controlled callers should keep an empty date as
-`null`, not `undefined`, which selects uncontrolled mode.
-
 ## Imprecise dates
 
 `ImpreciseDatePicker` from
