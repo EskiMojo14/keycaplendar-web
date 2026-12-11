@@ -27,7 +27,8 @@ export function CreateMaterialFab() {
   const dispatch = useAppDispatch();
   return (
     <Fab
-      color="secondary"
+      color="tertiary-container"
+      size="medium"
       icon={<MdSymbol>add</MdSymbol>}
       tooltip={copy.create}
       tooltipAsLabel
