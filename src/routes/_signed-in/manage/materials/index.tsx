@@ -65,6 +65,7 @@ function RouteComponent() {
     <>
       <MaterialList
         materials={materials.data}
+        onCreate={() => dispatch(modalOpened("createMaterial"))}
         onEdit={(name) => dispatch(modalOpened("updateMaterial", { name }))}
         onDelete={(name) =>
           confirm({

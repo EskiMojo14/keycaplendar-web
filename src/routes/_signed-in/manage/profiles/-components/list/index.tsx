@@ -1,20 +1,40 @@
+import { materialShape } from "@kyralabs/m3e-shapes";
 import bem from "react-bem-helper";
 
 import * as copy from "#/routes/_signed-in/manage/profiles/-copy";
 import type { Profile } from "#/routes/_signed-in/manage/profiles/-query";
+import { Button } from "#/shared/components/buttons/button";
 import { IconButton } from "#/shared/components/buttons/icon-button";
+import { EmptyState } from "#/shared/components/empty-state";
 import { List, ListItem } from "#/shared/components/list";
 import { MdSymbol } from "#/shared/components/symbol";
 
 const listBem = bem("profile-list");
+const backdrop = materialShape("Gem");
 
 interface ProfileListProps {
   profiles: ReadonlyArray<Profile>;
+  onCreate: () => void;
   onEdit: (name: string) => void;
   onDelete: (name: string) => void;
 }
 
-export function ProfileList({ profiles, onEdit, onDelete }: ProfileListProps) {
+export function ProfileList({ profiles, onCreate, onEdit, onDelete }: ProfileListProps) {
+  if (!profiles.length) {
+    return (
+      <EmptyState
+        backdrop={backdrop}
+        icon={<MdSymbol>keyboard_keys</MdSymbol>}
+        title={copy.emptyTitle}
+        supporting={copy.emptyDescription}
+        action={
+          <Button color="outlined" onClick={onCreate}>
+            {copy.emptyAction}
+          </Button>
+        }
+      />
+    );
+  }
   return (
     <List {...listBem()}>
       {profiles.map((profile) => (

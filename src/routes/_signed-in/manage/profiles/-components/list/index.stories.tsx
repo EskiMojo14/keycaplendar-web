@@ -15,11 +15,13 @@ const meta = preview.meta({
       { name: "Single", cherry: false, created_at: "2026-01-01T00:00:00Z", keyset_count: 1 },
       { name: "Unused", cherry: false, created_at: "2026-01-01T00:00:00Z", keyset_count: 0 },
     ],
+    onCreate: fn(),
     onEdit: fn(),
     onDelete: fn(),
   },
   argTypes: {
     profiles: { control: false },
+    onCreate: { control: false },
     onEdit: { control: false },
     onDelete: { control: false },
   },
@@ -38,4 +40,11 @@ export const Profiles = meta.story({
   },
 });
 
-export const Empty = meta.story({ args: { profiles: [] } });
+export const Empty = meta.story({
+  args: { profiles: [] },
+  play: async ({ canvas, userEvent, args }) => {
+    await expect(canvas.getByRole("heading", { name: "No profiles yet" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Add a profile" }));
+    await expect(args.onCreate).toHaveBeenCalledOnce();
+  },
+});

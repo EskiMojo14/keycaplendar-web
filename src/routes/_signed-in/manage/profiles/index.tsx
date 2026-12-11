@@ -82,6 +82,7 @@ function RouteComponent() {
     <>
       <ProfileList
         profiles={profiles.data}
+        onCreate={() => dispatch(modalOpened("createProfile"))}
         onEdit={(name) => dispatch(modalOpened("updateProfile", { name }))}
         onDelete={(name) =>
           confirm({

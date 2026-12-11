@@ -68,6 +68,7 @@ function RouteComponent() {
     <>
       <ManufacturerList
         manufacturers={manufacturers.data}
+        onCreate={() => dispatch(modalOpened("createManufacturer"))}
         onEdit={(name) => dispatch(modalOpened("updateManufacturer", { name }))}
         onDelete={(name) =>
           confirm({

@@ -65,6 +65,7 @@ function RouteComponent() {
     <>
       <VendorList
         vendors={vendors.data}
+        onCreate={() => dispatch(modalOpened("createVendor"))}
         onEdit={(name) => dispatch(modalOpened("updateVendor", { name }))}
         onDelete={(name) =>
           confirm({

@@ -14,11 +14,13 @@ const meta = preview.meta({
       { name: "ABS", created_at: "2026-01-01T00:00:00Z", keyset_count: 2 },
       { name: "PBT", created_at: "2026-01-01T00:00:00Z", keyset_count: 0 },
     ],
+    onCreate: fn(),
     onEdit: fn(),
     onDelete: fn(),
   },
   argTypes: {
     materials: { control: false },
+    onCreate: { control: false },
     onEdit: { control: false },
     onDelete: { control: false },
   },
@@ -36,4 +38,11 @@ export const Materials = meta.story({
   },
 });
 
-export const Empty = meta.story({ args: { materials: [] } });
+export const Empty = meta.story({
+  args: { materials: [] },
+  play: async ({ canvas, userEvent, args }) => {
+    await expect(canvas.getByRole("heading", { name: "No materials yet" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Add a material" }));
+    await expect(args.onCreate).toHaveBeenCalledOnce();
+  },
+});

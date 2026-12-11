@@ -14,11 +14,13 @@ const meta = preview.meta({
       { username: "Alice", created_at: "2026-01-01T00:00:00Z", keyset_count: 2, can_delete: true },
       { username: "Bob", created_at: "2026-01-01T00:00:00Z", keyset_count: 1, can_delete: false },
     ],
+    onCreate: fn(),
     onEdit: fn(),
     onDelete: fn(),
   },
   argTypes: {
     designers: { control: false },
+    onCreate: { control: false },
     onEdit: { control: false },
     onDelete: { control: false },
   },
@@ -36,4 +38,11 @@ export const Designers = meta.story({
   },
 });
 
-export const Empty = meta.story({ args: { designers: [] } });
+export const Empty = meta.story({
+  args: { designers: [] },
+  play: async ({ canvas, userEvent, args }) => {
+    await expect(canvas.getByRole("heading", { name: "No designers yet" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Add a designer" }));
+    await expect(args.onCreate).toHaveBeenCalledOnce();
+  },
+});

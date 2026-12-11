@@ -14,11 +14,13 @@ const meta = preview.meta({
       { name: "Example Keys", created_at: "2026-01-01T00:00:00Z", keyset_count: 2 },
       { name: "Other Keys", created_at: "2026-01-01T00:00:00Z", keyset_count: 0 },
     ],
+    onCreate: fn(),
     onEdit: fn(),
     onDelete: fn(),
   },
   argTypes: {
     manufacturers: { control: false },
+    onCreate: { control: false },
     onEdit: { control: false },
     onDelete: { control: false },
   },
@@ -36,4 +38,11 @@ export const Manufacturers = meta.story({
   },
 });
 
-export const Empty = meta.story({ args: { manufacturers: [] } });
+export const Empty = meta.story({
+  args: { manufacturers: [] },
+  play: async ({ canvas, userEvent, args }) => {
+    await expect(canvas.getByRole("heading", { name: "No manufacturers yet" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Add a manufacturer" }));
+    await expect(args.onCreate).toHaveBeenCalledOnce();
+  },
+});

@@ -52,6 +52,7 @@ function ProfilePage() {
       <CreateProfileFab />
       <ProfileList
         profiles={profiles}
+        onCreate={() => dispatch(modalOpened("createProfile"))}
         onEdit={(name) => dispatch(modalOpened("updateProfile", { name }))}
         onDelete={onDelete}
       />

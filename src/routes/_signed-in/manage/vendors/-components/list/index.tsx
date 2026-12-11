@@ -1,21 +1,41 @@
+import { materialShape } from "@kyralabs/m3e-shapes";
 import bem from "react-bem-helper";
 
 import * as copy from "#/routes/_signed-in/manage/vendors/-copy";
 import type { Vendor } from "#/routes/_signed-in/manage/vendors/-query";
+import { Button } from "#/shared/components/buttons/button";
 import { IconButton } from "#/shared/components/buttons/icon-button";
+import { EmptyState } from "#/shared/components/empty-state";
 import { List, ListItem } from "#/shared/components/list";
 import { MdSymbol } from "#/shared/components/symbol";
 import { countryCodeToFlag } from "#/utils";
 
 const listBem = bem("vendor-list");
+const backdrop = materialShape("Flower");
 
 interface VendorListProps {
   vendors: ReadonlyArray<Vendor>;
+  onCreate: () => void;
   onEdit: (name: string) => void;
   onDelete: (name: string) => void;
 }
 
-export function VendorList({ vendors, onEdit, onDelete }: VendorListProps) {
+export function VendorList({ vendors, onCreate, onEdit, onDelete }: VendorListProps) {
+  if (!vendors.length) {
+    return (
+      <EmptyState
+        backdrop={backdrop}
+        icon={<MdSymbol>storefront</MdSymbol>}
+        title={copy.emptyTitle}
+        supporting={copy.emptyDescription}
+        action={
+          <Button color="outlined" onClick={onCreate}>
+            {copy.emptyAction}
+          </Button>
+        }
+      />
+    );
+  }
   return (
     <List {...listBem()}>
       {vendors.map((vendor) => (
