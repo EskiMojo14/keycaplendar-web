@@ -13,6 +13,30 @@ import {
 
 const test = base.extend(authenticationFixtures).extend(databaseFixtures).extend(adminFixtures);
 
+test("searches and opens profiles beyond the API page limit", async ({ page, network }) => {
+  const profiles = Array.from({ length: 1001 }, (_, index) => ({
+    name: `Profile ${String(index).padStart(4, "0")}`,
+    created_at: "2026-01-01T00:00:00Z",
+    cherry: false,
+    keysets: [{ count: 0 }],
+  }));
+  network.use(
+    http.get("*/rest/v1/profiles", ({ request }) => {
+      const url = new URL(request.url);
+      const offset = Number(url.searchParams.get("offset") ?? 0);
+      const limit = Number(url.searchParams.get("limit") ?? 1000);
+      return HttpResponse.json(profiles.slice(offset, offset + limit));
+    }),
+  );
+
+  await page.goto("/manage");
+  await page.getByRole("link", { name: "Data", exact: true }).click();
+  await page.getByRole("searchbox", { name: "Search profiles" }).fill("Profile 1000");
+  await expect(page.getByText("Profile 1000", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Edit Profile 1000" }).click();
+  await expect(page.getByRole("textbox", { name: "Name" })).toHaveValue("Profile 1000");
+});
+
 test("only unused profiles can be deleted", async ({ page, localDatabase, testStack }) => {
   const suffix = randomUUID();
   const usedProfile = `Used ${suffix}`;
