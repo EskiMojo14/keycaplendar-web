@@ -80,13 +80,23 @@ export function ColourSystemsList({ systems, onCreate, onEdit, onDelete }: Colou
 
 export function ColourList({ colours, onEdit, onDelete }: ColourListProps) {
   const groups = new Map<string, Array<Colour>>();
+  const extendedColorHexes = new Set<string>();
   for (const colour of colours) {
     const group = groups.get(colour.system_name) ?? [];
     group.push(colour);
     groups.set(colour.system_name, group);
+    if (colour.hex) extendedColorHexes.add(colour.hex.slice(1));
   }
   return (
     <>
+      {Array.from(extendedColorHexes, (hex) => (
+        <link
+          key={hex}
+          rel="stylesheet"
+          href={`/extended-colors/v1/${hex}.css`}
+          precedence="extended-color"
+        />
+      ))}
       {Array.from(groups, ([system, items]) => (
         <section key={system} className="data-management-colour-group">
           <h3>{system}</h3>
@@ -110,6 +120,8 @@ export function ColourList({ colours, onEdit, onDelete }: ColourListProps) {
                   <>
                     <IconButton
                       width="narrow"
+                      className={colour.hex ? "data-management-colour-edit-button" : undefined}
+                      data-extended-color={colour.hex?.slice(1)}
                       icon={<MdSymbol>edit</MdSymbol>}
                       tooltip={copy.editColourLabel(system, colour.code)}
                       tooltipAsLabel
