@@ -146,8 +146,8 @@ snapshot; a background query refresh alone does not update the shell until the
 loader runs again. The local catalogue seeds contain colours extracted from
 their thumbnails with the same 128px browser helper.
 
-Seeded keyset cards and the detail toolbar offer a palette action that saves the
-set's colour as the user's seed preference. Both use `useSeedColorTransition`.
+The detail toolbar offers a palette action that saves the set's colour as the
+user's seed preference. It uses `useSeedColorTransition`.
 It loads the cached palette stylesheet before changing
 the preference, then reveals the new global palette through a circular document
 view transition centred on the action. The circle reaches the furthest viewport
@@ -156,12 +156,12 @@ frozen spinner. Separately named navigation, card and toolbar snapshots are disa
 for this reveal so they cannot bypass its mask; normal navigation transitions
 are unchanged. Image-themed content retains its own palette.
 Element CSS transitions are also suppressed during the reveal, so new snapshots
-contain settled colours rather than partial fades. This also avoids the
-[Chromium 159 iframe capture regression](https://issues.chromium.org/issues/588009504)
-when the app runs in an embedded preview or browser test.
-Reduced motion and browsers without View Transitions apply the colour without
-the reveal. Keyboard focus remains on the action, and preference save failures
-use the existing rollback and snackbar behaviour.
+contain settled colours rather than partial fades. Embedded documents apply the
+colour without a reveal to avoid a
+[Chromium iframe capture crash](https://issues.chromium.org/issues/588009504).
+Reduced motion and browsers without View Transitions also apply the colour
+without the reveal. Keyboard focus remains on the action, and preference save
+failures use the existing rollback and snackbar behaviour.
 
 The shared `useImagePaletteSeed` helper ignores stale results when its source
 changes and logs decoding or CORS failures. `imageUrlToSeedColor` exposes the
