@@ -37,6 +37,7 @@ editorTest("editors can create designers", async ({ page, localDatabase, testUse
   });
   await localDatabase.sql`INSERT INTO private.user_roles (user_id, role) VALUES (${testUser.id}, 'editor')`;
   await page.goto("/manage/data/designers");
+  await page.getByRole("searchbox", { name: "Search designers" }).fill(username);
   await page.getByRole("button", { name: "Create designer" }).click();
   const dialog = page.getByRole("alertdialog", { name: "Create designer" });
   await dialog.getByRole("textbox", { name: "Name" }).fill(username);
@@ -61,6 +62,7 @@ test("creates, renames and deletes designers, retaining failed drafts", async ({
     .getByRole("navigation", { name: "Data management" })
     .getByRole("link", { name: "Designers" })
     .click();
+  await page.getByRole("searchbox", { name: "Search designers" }).fill(suffix);
   await page.getByRole("button", { name: "Create designer" }).click();
   const create = page.getByRole("alertdialog", { name: "Create designer" });
   await create.getByRole("textbox", { name: "Name" }).fill(original);
@@ -98,6 +100,7 @@ test("refreshes deletion eligibility when an admin links or unlinks an account",
   await localDatabase.sql`INSERT INTO public.designers (username) VALUES (${username})`;
 
   await page.goto("/manage/data/designers");
+  await page.getByRole("searchbox", { name: "Search designers" }).fill(username);
   await expect(page.getByRole("button", { name: `Delete ${username}` })).toBeEnabled();
   await page.getByRole("link", { name: "Back to Manage" }).click();
   await page.getByRole("link", { name: "Users", exact: true }).click();
@@ -121,6 +124,7 @@ test("refreshes deletion eligibility when an admin links or unlinks an account",
     .getByRole("navigation", { name: "Data management" })
     .getByRole("link", { name: "Designers" })
     .click();
+  await page.getByRole("searchbox", { name: "Search designers" }).fill(username);
   await expect(page.getByRole("button", { name: `Delete ${username}` })).toBeDisabled();
   await page.getByRole("link", { name: "Back to Manage" }).click();
   await page.getByRole("link", { name: "Users", exact: true }).click();
@@ -144,6 +148,7 @@ test("refreshes deletion eligibility when an admin links or unlinks an account",
     .getByRole("navigation", { name: "Data management" })
     .getByRole("link", { name: "Designers" })
     .click();
+  await page.getByRole("searchbox", { name: "Search designers" }).fill(username);
   await expect(page.getByRole("button", { name: `Delete ${username}` })).toBeEnabled();
 });
 
@@ -180,6 +185,7 @@ test("preserves keyset and account links when renaming and refuses linked deleti
   ]);
 
   await page.goto("/manage/data/designers");
+  await page.getByRole("searchbox", { name: "Search designers" }).fill(suffix);
   await page.getByRole("button", { name: `Edit ${original}` }).click();
   const edit = page.getByRole("alertdialog", { name: "Edit designer" });
   await edit.getByRole("textbox", { name: "Name" }).fill(renamed);
@@ -239,6 +245,7 @@ test("deletes a designer with collaborators but refuses to leave a keyset withou
   ]);
 
   await page.goto("/manage/data/designers");
+  await page.getByRole("searchbox", { name: "Search designers" }).fill(suffix);
   await page.getByRole("button", { name: `Delete ${original}` }).click();
   await page.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(page.getByText(original, { exact: true })).toHaveCount(0);

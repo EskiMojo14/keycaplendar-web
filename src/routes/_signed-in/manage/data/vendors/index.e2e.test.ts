@@ -28,6 +28,7 @@ editorTest("editors can create vendors", async ({ page, localDatabase, testUser 
   });
   await localDatabase.sql`INSERT INTO private.user_roles (user_id, role) VALUES (${testUser.id}, 'editor')`;
   await page.goto("/manage/data/vendors");
+  await page.getByRole("searchbox", { name: "Search vendors" }).fill(name);
   await page.getByRole("button", { name: "Create vendor" }).click();
   const dialog = page.getByRole("alertdialog", { name: "Create vendor" });
   await dialog.getByRole("textbox", { name: "Name" }).fill(name);
@@ -53,6 +54,7 @@ test("creates, edits and deletes vendors, retaining failed drafts", async ({
     .getByRole("navigation", { name: "Data management" })
     .getByRole("link", { name: "Vendors" })
     .click();
+  await page.getByRole("searchbox", { name: "Search vendors" }).fill(suffix);
   await page.getByRole("button", { name: "Create vendor" }).click();
   const create = page.getByRole("alertdialog", { name: "Create vendor" });
   await create.getByRole("textbox", { name: "Name" }).fill(original);
@@ -126,10 +128,11 @@ test("renames linked vendors and deletes listings without deleting keysets", asy
   await localDatabase.sql`INSERT INTO public.catalog_review_issues (vendor_name, reason) VALUES (${original}, 'Review vendor')`;
 
   await page.goto("/manage/data/vendors");
+  await page.getByRole("searchbox", { name: "Search vendors" }).fill(suffix);
   const vendorRow = page
     .getByRole("listitem")
     .filter({ has: page.getByRole("button", { name: `Edit ${original}` }) });
-  await expect(vendorRow.getByText("GB · 1 listing")).toBeVisible();
+  await expect(vendorRow.getByText("🇬🇧 1 listing")).toBeVisible();
   await page.getByRole("button", { name: `Edit ${original}` }).click();
   const edit = page.getByRole("alertdialog", { name: "Edit vendor" });
   await edit.getByRole("textbox", { name: "Name" }).fill(renamed);
