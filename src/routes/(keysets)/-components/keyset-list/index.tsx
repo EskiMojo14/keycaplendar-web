@@ -1,7 +1,6 @@
 import { useId } from "react";
 
 import type { KeysetGridProps } from "#/routes/(keysets)/-components/keyset-grid";
-import type { KeysetGridEntry } from "#/routes/(keysets)/-components/keyset-group";
 import { KeysetListItem } from "#/routes/(keysets)/-components/keyset-list-item";
 import * as copy from "#/routes/(keysets)/-components/keyset-sort-copy";
 import { useKeysetGridTransition } from "#/routes/(keysets)/-components/use-keyset-grid-transition";
@@ -9,11 +8,6 @@ import { useKeysetResultEntries } from "#/routes/(keysets)/-components/use-keyse
 import { List } from "#/shared/components/list";
 import { useAppSelector } from "#/shared/store/hooks";
 import { selectKeysetDetailTransitionSource } from "#/shared/store/ui";
-
-interface ListGroup {
-  members: Array<KeysetGridEntry>;
-  count: number;
-}
 
 export function KeysetList({
   keysets,
@@ -33,12 +27,7 @@ export function KeysetList({
   );
   const displayedIds = new Set(displayedEntries.map(({ keyset }) => keyset.id));
   const renderedIds = new Set<string>();
-  const groups = new Map<string | undefined, ListGroup>();
-  for (const entry of displayedEntries) {
-    const group = groups.get(entry.group);
-    if (group) group.members.push(entry);
-    else groups.set(entry.group, { members: [entry], count: entry.groupCount });
-  }
+  const groups = Map.groupBy(displayedEntries, (entry) => entry.group);
 
   return (
     <>
@@ -48,7 +37,8 @@ export function KeysetList({
         ref={gridRef}
         data-keyset-detail-source={detailSource ? "" : undefined}
       >
-        {Array.from(groups, ([group, { members, count }], index) => {
+        {Array.from(groups, ([group, members], index) => {
+          const count = members[0]!.groupCount;
           const groupHeadingId = `${headingId}-${index}`;
           return (
             <div key={JSON.stringify([group])}>
