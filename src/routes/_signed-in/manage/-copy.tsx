@@ -9,6 +9,10 @@ export const editorList = {
       icon: "keyboard_keys",
       description: "Manage keyset profiles.",
     },
+    designers: {
+      title: "Designers",
+      description: "Manage keyset designers.",
+    },
   },
 };
 

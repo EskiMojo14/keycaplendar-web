@@ -23,6 +23,7 @@ import { Route as SignedInMySetsTabRouteImport } from './routes/_signed-in/my-se
 import { Route as cssExtendedColorsV1Char123hexChar125DotcssRouteImport } from './routes/(css)/extended-colors/v1/{$hex}[.]css'
 import { Route as cssPalettesV1Char123hexChar125DotcssRouteImport } from './routes/(css)/palettes/v1/{$hex}[.]css'
 import { Route as keysetsKeysetsIdChar123DisplayNameChar125RouteImport } from './routes/(keysets)/keysets/$id.{-$displayName}'
+import { Route as SignedInManageDesignersIndexRouteImport } from './routes/_signed-in/manage/designers/index'
 import { Route as SignedInManageKeysetsCreateRouteImport } from './routes/_signed-in/manage/keysets/create'
 import { Route as SignedInManageProfilesIndexRouteImport } from './routes/_signed-in/manage/profiles/index'
 import { Route as SignedInManageAdminUsersIndexRouteImport } from './routes/_signed-in/manage/_admin/users/index'
@@ -102,6 +103,12 @@ const keysetsKeysetsIdChar123DisplayNameChar125Route =
     path: '/keysets/$id/{-$displayName}',
     getParentRoute: () => rootRouteImport,
   } as any)
+const SignedInManageDesignersIndexRoute =
+  SignedInManageDesignersIndexRouteImport.update({
+    id: '/designers/',
+    path: '/designers/',
+    getParentRoute: () => SignedInManageRouteRoute,
+  } as any)
 const SignedInManageKeysetsCreateRoute =
   SignedInManageKeysetsCreateRouteImport.update({
     id: '/create',
@@ -142,6 +149,7 @@ export interface FileRoutesByFullPath {
   '/palettes/v1/{$hex}.css': typeof cssPalettesV1Char123hexChar125DotcssRoute
   '/keysets/$id/{-$displayName}': typeof keysetsKeysetsIdChar123DisplayNameChar125Route
   '/manage/keysets/create': typeof SignedInManageKeysetsCreateRoute
+  '/manage/designers/': typeof SignedInManageDesignersIndexRoute
   '/manage/profiles/': typeof SignedInManageProfilesIndexRoute
   '/manage/keysets/edit/$id': typeof SignedInManageKeysetsEditIdRoute
   '/manage/users/': typeof SignedInManageAdminUsersIndexRoute
@@ -160,6 +168,7 @@ export interface FileRoutesByTo {
   '/palettes/v1/{$hex}.css': typeof cssPalettesV1Char123hexChar125DotcssRoute
   '/keysets/$id/{-$displayName}': typeof keysetsKeysetsIdChar123DisplayNameChar125Route
   '/manage/keysets/create': typeof SignedInManageKeysetsCreateRoute
+  '/manage/designers': typeof SignedInManageDesignersIndexRoute
   '/manage/profiles': typeof SignedInManageProfilesIndexRoute
   '/manage/keysets/edit/$id': typeof SignedInManageKeysetsEditIdRoute
   '/manage/users': typeof SignedInManageAdminUsersIndexRoute
@@ -181,6 +190,7 @@ export interface FileRoutesById {
   '/(css)/palettes/v1/{$hex}.css': typeof cssPalettesV1Char123hexChar125DotcssRoute
   '/(keysets)/keysets/$id/{-$displayName}': typeof keysetsKeysetsIdChar123DisplayNameChar125Route
   '/_signed-in/manage/keysets/create': typeof SignedInManageKeysetsCreateRoute
+  '/_signed-in/manage/designers/': typeof SignedInManageDesignersIndexRoute
   '/_signed-in/manage/profiles/': typeof SignedInManageProfilesIndexRoute
   '/_signed-in/manage/keysets/edit/$id': typeof SignedInManageKeysetsEditIdRoute
   '/_signed-in/manage/_admin/users/': typeof SignedInManageAdminUsersIndexRoute
@@ -202,6 +212,7 @@ export interface FileRouteTypes {
     | '/palettes/v1/{$hex}.css'
     | '/keysets/$id/{-$displayName}'
     | '/manage/keysets/create'
+    | '/manage/designers/'
     | '/manage/profiles/'
     | '/manage/keysets/edit/$id'
     | '/manage/users/'
@@ -220,6 +231,7 @@ export interface FileRouteTypes {
     | '/palettes/v1/{$hex}.css'
     | '/keysets/$id/{-$displayName}'
     | '/manage/keysets/create'
+    | '/manage/designers'
     | '/manage/profiles'
     | '/manage/keysets/edit/$id'
     | '/manage/users'
@@ -240,6 +252,7 @@ export interface FileRouteTypes {
     | '/(css)/palettes/v1/{$hex}.css'
     | '/(keysets)/keysets/$id/{-$displayName}'
     | '/_signed-in/manage/keysets/create'
+    | '/_signed-in/manage/designers/'
     | '/_signed-in/manage/profiles/'
     | '/_signed-in/manage/keysets/edit/$id'
     | '/_signed-in/manage/_admin/users/'
@@ -357,6 +370,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof keysetsKeysetsIdChar123DisplayNameChar125RouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_signed-in/manage/designers/': {
+      id: '/_signed-in/manage/designers/'
+      path: '/designers'
+      fullPath: '/manage/designers/'
+      preLoaderRoute: typeof SignedInManageDesignersIndexRouteImport
+      parentRoute: typeof SignedInManageRouteRoute
+    }
     '/_signed-in/manage/keysets/create': {
       id: '/_signed-in/manage/keysets/create'
       path: '/create'
@@ -422,6 +442,7 @@ interface SignedInManageRouteRouteChildren {
   SignedInManageAdminRouteRoute: typeof SignedInManageAdminRouteRouteWithChildren
   SignedInManageKeysetsRouteRoute: typeof SignedInManageKeysetsRouteRouteWithChildren
   SignedInManageIndexRoute: typeof SignedInManageIndexRoute
+  SignedInManageDesignersIndexRoute: typeof SignedInManageDesignersIndexRoute
   SignedInManageProfilesIndexRoute: typeof SignedInManageProfilesIndexRoute
 }
 
@@ -429,6 +450,7 @@ const SignedInManageRouteRouteChildren: SignedInManageRouteRouteChildren = {
   SignedInManageAdminRouteRoute: SignedInManageAdminRouteRouteWithChildren,
   SignedInManageKeysetsRouteRoute: SignedInManageKeysetsRouteRouteWithChildren,
   SignedInManageIndexRoute: SignedInManageIndexRoute,
+  SignedInManageDesignersIndexRoute: SignedInManageDesignersIndexRoute,
   SignedInManageProfilesIndexRoute: SignedInManageProfilesIndexRoute,
 }
 
