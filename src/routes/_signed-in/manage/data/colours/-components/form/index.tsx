@@ -191,16 +191,18 @@ export function ColourForm({ supabase, systems, original, onClose }: ColourFormP
               mutation.mutateAsync({ ...colour, hex: hex || null }).then(() => close())
             }
           >
+            {/* Fields must remain enabled during validation so Formisch can focus errors. */}
             <f.Field of={form} path={["system_name"]}>
               {(field) => (
                 <AutocompleteField
                   label={copy.system}
                   name={field.props.name}
+                  ref={field.props.ref}
                   options={options}
                   value={field.input}
                   onValueChange={field.onChange}
                   required
-                  disabled={form.isSubmitting}
+                  disabled={mutation.isPending}
                   error={f.getDeepError(form, { path: ["system_name"] }) ?? undefined}
                 />
               )}
@@ -211,7 +213,7 @@ export function ColourForm({ supabase, systems, original, onClose }: ColourFormP
                   {...field.props}
                   label={copy.code}
                   required
-                  disabled={form.isSubmitting}
+                  disabled={mutation.isPending}
                   value={field.input}
                   error={f.getDeepError(form, { path: ["code"] }) ?? undefined}
                 />
@@ -226,7 +228,7 @@ export function ColourForm({ supabase, systems, original, onClose }: ColourFormP
                     onBlur={onBlur}
                     label={copy.hex}
                     supportingText={copy.hexHint}
-                    disabled={form.isSubmitting}
+                    disabled={mutation.isPending}
                     value={field.input}
                     onValueChange={field.onChange}
                     error={f.getDeepError(form, { path: ["hex"] }) ?? undefined}
