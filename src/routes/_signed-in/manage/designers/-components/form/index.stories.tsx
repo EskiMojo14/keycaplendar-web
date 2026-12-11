@@ -53,6 +53,7 @@ function DesignerPage() {
       <CreateDesignerFab />
       <DesignerList
         designers={[alice]}
+        onCreate={() => dispatch(modalOpened("createDesigner"))}
         onEdit={(username) => dispatch(modalOpened("updateDesigner", { username }))}
         onDelete={() => {}}
       />

@@ -51,6 +51,7 @@ function ManufacturerPage() {
       <CreateManufacturerFab />
       <ManufacturerList
         manufacturers={[manufacturer]}
+        onCreate={() => dispatch(modalOpened("createManufacturer"))}
         onEdit={(name) => dispatch(modalOpened("updateManufacturer", { name }))}
         onDelete={() => {}}
       />

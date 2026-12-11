@@ -4,6 +4,9 @@ export const title = "Profiles";
 export const description = "Manage keyset profiles";
 
 export const create = "Create profile";
+export const emptyTitle = "No profiles yet";
+export const emptyDescription = "Add a profile to make it available for keysets.";
+export const emptyAction = "Add a profile";
 export const edit = "Edit profile";
 export const nameLabel = "Name";
 export const cherry = "Cherry";

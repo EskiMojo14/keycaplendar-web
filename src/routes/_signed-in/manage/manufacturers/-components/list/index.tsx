@@ -1,20 +1,45 @@
+import { materialShape } from "@kyralabs/m3e-shapes";
 import bem from "react-bem-helper";
 
 import * as copy from "#/routes/_signed-in/manage/manufacturers/-copy";
 import type { Manufacturer } from "#/routes/_signed-in/manage/manufacturers/-query";
+import { Button } from "#/shared/components/buttons/button";
 import { IconButton } from "#/shared/components/buttons/icon-button";
+import { EmptyState } from "#/shared/components/empty-state";
 import { List, ListItem } from "#/shared/components/list";
 import { MdSymbol } from "#/shared/components/symbol";
 
 const listBem = bem("manufacturer-list");
+const backdrop = materialShape("Cookie6Sided");
 
 interface ManufacturerListProps {
   manufacturers: ReadonlyArray<Manufacturer>;
+  onCreate: () => void;
   onEdit: (name: string) => void;
   onDelete: (name: string) => void;
 }
 
-export function ManufacturerList({ manufacturers, onEdit, onDelete }: ManufacturerListProps) {
+export function ManufacturerList({
+  manufacturers,
+  onCreate,
+  onEdit,
+  onDelete,
+}: ManufacturerListProps) {
+  if (!manufacturers.length) {
+    return (
+      <EmptyState
+        backdrop={backdrop}
+        icon={<MdSymbol>factory</MdSymbol>}
+        title={copy.emptyTitle}
+        supporting={copy.emptyDescription}
+        action={
+          <Button color="outlined" onClick={onCreate}>
+            {copy.emptyAction}
+          </Button>
+        }
+      />
+    );
+  }
   return (
     <List {...listBem()}>
       {manufacturers.map((manufacturer) => (

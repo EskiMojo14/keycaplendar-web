@@ -1,20 +1,40 @@
+import { materialShape } from "@kyralabs/m3e-shapes";
 import bem from "react-bem-helper";
 
 import * as copy from "#/routes/_signed-in/manage/materials/-copy";
 import type { Material } from "#/routes/_signed-in/manage/materials/-query";
+import { Button } from "#/shared/components/buttons/button";
 import { IconButton } from "#/shared/components/buttons/icon-button";
+import { EmptyState } from "#/shared/components/empty-state";
 import { List, ListItem } from "#/shared/components/list";
 import { MdSymbol } from "#/shared/components/symbol";
 
 const listBem = bem("material-list");
+const backdrop = materialShape("Clover4Leaf");
 
 interface MaterialListProps {
   materials: ReadonlyArray<Material>;
+  onCreate: () => void;
   onEdit: (name: string) => void;
   onDelete: (name: string) => void;
 }
 
-export function MaterialList({ materials, onEdit, onDelete }: MaterialListProps) {
+export function MaterialList({ materials, onCreate, onEdit, onDelete }: MaterialListProps) {
+  if (!materials.length) {
+    return (
+      <EmptyState
+        backdrop={backdrop}
+        icon={<MdSymbol>texture</MdSymbol>}
+        title={copy.emptyTitle}
+        supporting={copy.emptyDescription}
+        action={
+          <Button color="outlined" onClick={onCreate}>
+            {copy.emptyAction}
+          </Button>
+        }
+      />
+    );
+  }
   return (
     <List {...listBem()}>
       {materials.map((material) => (

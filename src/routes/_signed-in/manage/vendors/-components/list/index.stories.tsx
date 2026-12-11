@@ -24,11 +24,13 @@ const meta = preview.meta({
         listings: [{ count: 0 }],
       },
     ],
+    onCreate: fn(),
     onEdit: fn(),
     onDelete: fn(),
   },
   argTypes: {
     vendors: { control: false },
+    onCreate: { control: false },
     onEdit: { control: false },
     onDelete: { control: false },
   },
@@ -45,4 +47,11 @@ export const Vendors = meta.story({
   },
 });
 
-export const Empty = meta.story({ args: { vendors: [] } });
+export const Empty = meta.story({
+  args: { vendors: [] },
+  play: async ({ canvas, userEvent, args }) => {
+    await expect(canvas.getByRole("heading", { name: "No vendors yet" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Add a vendor" }));
+    await expect(args.onCreate).toHaveBeenCalledOnce();
+  },
+});
