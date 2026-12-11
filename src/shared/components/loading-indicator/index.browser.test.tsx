@@ -1,4 +1,5 @@
-import { expect, test } from "vite-plus/test";
+import { loadingIndicatorShapes } from "@kyralabs/m3e-shapes";
+import { expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
 import { LoadingIndicator } from ".";
@@ -28,4 +29,17 @@ test("loading does not add a keyboard stop or capture focus", async () => {
   await page.getByRole("button", { name: "Before loading" }).click();
   await userEvent.tab();
   await expect.element(page.getByRole("button", { name: "After loading" })).toHaveFocus();
+});
+
+test("the loading animation handles a negative initial time and continues", async () => {
+  const shapes = loadingIndicatorShapes(null, true, 38 / 48);
+  using currentTime = vi.spyOn(Animation.prototype, "currentTime", "get").mockReturnValue(-1);
+  using pathData = vi.spyOn(shapes, "pathData");
+
+  await page.render(<LoadingIndicator label="Loading events" />);
+  await expect.poll(() => pathData.mock.calls.length).toBeGreaterThan(0);
+  expect(pathData.mock.calls[0]?.[0]).toBe(0);
+
+  currentTime.mockReturnValue(650);
+  await expect.poll(() => pathData.mock.calls.some(([index]) => index === 1)).toBe(true);
 });
