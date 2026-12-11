@@ -103,8 +103,10 @@ render multiple controls; provide accessible names for icon-only buttons.
 The shell places Preferences and then Account after the route's actions, with
 Account at the trailing edge.
 Application app-bar icon actions use labelled tooltips placed below the bar.
-Explore, Search and My Sets provide a Sort icon action before Preferences.
-It is a placeholder for now: activating it does not open a menu or change the content.
+Explore provides a Sort and filter action before Preferences, opening a drawer
+with sorting, grouping and filtering controls. Search and My Sets provide a
+Sort action that opens a popover with sorting and grouping controls. See
+[Sorting controls](sorting.md).
 The deepest matched route with app-bar data takes precedence; routes without it
 inherit from their nearest matching ancestor. If none provides data, or the
 router reports an error or not-found match, no bar is rendered. The shell
@@ -136,11 +138,10 @@ content and a back control in the app bar that returns through
 app history, or goes to Explore when opened directly. Their app bar uses the
 keyset palette; the preferences dialog keeps the user's palette. The shell
 keeps the same app bar mounted while the palette and route content change.
-Existing routes that passed a component type as `tabs` should pass an element
-instead: change `tabs: ExampleTabs` to `tabs: <ExampleTabs />`.
-
-The search route places an unconnected `SearchBar` in the search slot; the
-introductory empty state supplies the page heading and prompts users to enter a keyset name.
+The search route places `SearchSuggestions` in the search slot. It updates
+catalogue results as the query changes and offers recent searches; the
+introductory empty state supplies the page heading. See
+[Search suggestions](search-bar.md#search-suggestions).
 
 Storybook's **Components / Top app bar** shows the bar in a scrolling region,
 including title-only, long-title, search with and without navigation, and tab examples.
