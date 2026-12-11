@@ -38,21 +38,24 @@ export const Grouped = meta.story({
     await expect(canvas.getByRole("heading", { name: "Another" })).toBeVisible();
     await expect(canvas.getByRole("heading", { name: "No swatch" })).toBeVisible();
     await expect(canvas.getByText("#123456")).toBeVisible();
-    await expect(canvas.getByRole("button", { name: "Edit Example Blue" })).toHaveAttribute(
-      "data-extended-color",
-      "123456",
-    );
-    await expect(canvas.getByRole("button", { name: "Edit Another Red" })).toHaveAttribute(
-      "data-extended-color",
-      "ff0000",
-    );
+    const blueEditButton = canvas.getByRole("button", { name: "Edit Example Blue" });
+    const redEditButton = canvas.getByRole("button", { name: "Edit Another Red" });
+    const unspecifiedEditButton = canvas.getByRole("button", {
+      name: "Edit No swatch Unspecified",
+    });
+    await expect(blueEditButton).toHaveClass("data-management-colour-edit-button");
+    await expect(redEditButton).toHaveClass("data-management-colour-edit-button");
+    await expect(unspecifiedEditButton).toHaveClass("data-management-colour-edit-button");
+    await expect(blueEditButton).toHaveAttribute("data-extended-color", "123456");
+    await expect(redEditButton).toHaveAttribute("data-extended-color", "ff0000");
+    await expect(unspecifiedEditButton).not.toHaveAttribute("data-extended-color");
     await expect(
       document.querySelector('link[rel="stylesheet"][href="/extended-colors/v1/123456.css"]'),
     ).toBeInTheDocument();
     await expect(
       document.querySelector('link[rel="stylesheet"][href="/extended-colors/v1/ff0000.css"]'),
     ).toBeInTheDocument();
-    await userEvent.click(canvas.getByRole("button", { name: "Edit Example Blue" }));
+    await userEvent.click(blueEditButton);
     await expect(args.onEdit).toHaveBeenCalledWith(colour);
   },
 });
