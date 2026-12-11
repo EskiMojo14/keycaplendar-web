@@ -13,6 +13,20 @@ const test = createTest({
 const authenticatedTest = test.extend(authenticationFixtures);
 const roleTest = authenticatedTest.extend(databaseFixtures);
 
+test("choosing the default teal preset saves it as an explicit preference", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Preferences" }).click();
+  await page.getByRole("tab", { name: "Seed colour" }).click();
+  await page.getByRole("button", { name: "Preset colours" }).click();
+  const teal = page.getByRole("button", { name: "Teal", exact: true });
+  await teal.click();
+  await expect(teal).toHaveAttribute("aria-pressed", "true");
+  await expect(context).toHaveCookie("keycaplendar-seed_color", encodeURIComponent("#009688"));
+});
+
 test("catalogue FABs are hidden when signed out", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("link", { name: "Add keyset", exact: true })).toBeHidden();
