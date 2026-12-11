@@ -62,29 +62,6 @@ catalogueTest("signed-out search results do not offer favourites", async ({ page
 });
 
 catalogueTest(
-  "card colours change the saved seed without navigating or moving keyboard focus",
-  async ({ page, context }) => {
-    await page.goto("/search?query=Mizu");
-    const url = page.url();
-    const colour = page.getByRole("button", { name: "Apply seed colour" });
-    await colour.focus();
-    await colour.press("Enter");
-    await expect(context).toHaveCookie(
-      "keycaplendar-seed_color",
-      encodeURIComponent(mizuSeedColour),
-    );
-    await expect(colour).toBeFocused();
-    await expect(page).toHaveURL(url);
-    await page.reload();
-    await page.getByRole("button", { name: "Preferences" }).click();
-    await page.getByRole("tab", { name: "Seed colour" }).click();
-    await expect(page.getByRole("textbox", { name: "Hex colour" })).toHaveValue(
-      mizuSeedColour.toUpperCase(),
-    );
-  },
-);
-
-catalogueTest(
   "the detail seed action saves colours without leaving the keyset",
   async ({ page, context }) => {
     await page.goto(`/keysets/${wsMizu.id}/WS%20Mizu`);
@@ -99,11 +76,17 @@ catalogueTest(
     await expect(colour).toBeFocused();
     await expect(page).toHaveURL(url);
     await expect(page.getByRole("heading", { name: "WS Mizu", level: 1 })).toBeVisible();
+    await page.reload();
+    await page.getByRole("button", { name: "Preferences" }).click();
+    await page.getByRole("tab", { name: "Seed colour" }).click();
+    await expect(page.getByRole("textbox", { name: "Hex colour" })).toHaveValue(
+      mizuSeedColour.toUpperCase(),
+    );
   },
 );
 
 for (const fallback of ["reduced motion", "no View Transitions support"] as const) {
-  catalogueTest(`card colours still apply with ${fallback}`, async ({ page, context }) => {
+  catalogueTest(`detail colours still apply with ${fallback}`, async ({ page, context }) => {
     if (fallback === "reduced motion") {
       await page.emulateMedia({ reducedMotion: "reduce" });
     } else {
@@ -114,14 +97,14 @@ for (const fallback of ["reduced motion", "no View Transitions support"] as cons
         });
       });
     }
-    await page.goto("/search?query=Mizu");
-    const colour = page.getByRole("button", { name: "Apply seed colour" });
+    await page.goto(`/keysets/${wsMizu.id}/WS%20Mizu`);
+    const colour = page.getByRole("button", { name: "Seed colour", exact: true });
     await colour.click();
     await expect(context).toHaveCookie(
       "keycaplendar-seed_color",
       encodeURIComponent(mizuSeedColour),
     );
-    await expect(page.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "WS Mizu", level: 1 })).toBeVisible();
   });
 }
 
