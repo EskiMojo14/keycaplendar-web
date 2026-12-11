@@ -56,12 +56,12 @@ export const uiSlice = createSlice({
       // oxlint-disable-next-line typescript/no-unsafe-type-assertion
       (...[modal, props]: ModalTuple) => ({ payload: { modal, props } as ModalPayload }),
       (state, action) => {
-        const { modal } = action.payload;
+        const { modal, props = {} } = action.payload;
         if (state.modals[modal]) {
           delete state.modals[modal];
         } else {
           // @ts-expect-error union shenanigans
-          state.modals[modal] = action.payload.props;
+          state.modals[modal] = props;
         }
       },
     ),
