@@ -39,6 +39,7 @@ const searchSchema = v.looseObject({
   cherry: v.fallback(v.optional(v.literal(true)), undefined),
   regions: v.fallback(v.optional(filterSelectionSchema), undefined),
   vendors: v.fallback(v.optional(filterSelectionSchema), undefined),
+  designers: v.fallback(v.optional(filterSelectionSchema), undefined),
   shipped: v.fallback(v.optional(v.boolean()), undefined),
   saved: v.fallback(v.optional(v.array(v.picklist(["favorites", "bought"]))), undefined),
 });
@@ -127,13 +128,14 @@ function useExploreSort() {
 // oxlint-disable-next-line react/only-export-components
 function ExploreFilters() {
   const { modified } = useExploreSort();
-  const { profiles, cherry, regions, vendors, shipped, saved } = Route.useSearch();
+  const { profiles, cherry, regions, vendors, designers, shipped, saved } = Route.useSearch();
   const { account } = Route.useRouteContext();
   const filtersModified =
     profiles !== undefined ||
     cherry !== undefined ||
     regions !== undefined ||
     vendors !== undefined ||
+    designers !== undefined ||
     shipped !== undefined ||
     (Boolean(account) && Boolean(saved?.length));
   return <ExploreFiltersAction modified={modified} filtersModified={filtersModified} />;
@@ -143,7 +145,7 @@ function ExploreFilters() {
 function RouteComponent() {
   const { defaults, ...selection } = useExploreSort();
   const navigate = Route.useNavigate();
-  const { profiles, cherry, regions, vendors, shipped, saved } = Route.useSearch();
+  const { profiles, cherry, regions, vendors, designers, shipped, saved } = Route.useSearch();
   const { account } = Route.useRouteContext();
 
   return (
@@ -153,6 +155,7 @@ function RouteComponent() {
       cherry={cherry}
       regions={regions}
       vendors={vendors}
+      designers={designers}
       shipped={shipped}
       savedCategories={account && saved?.length ? saved : undefined}
       onSavedCategoryToggle={(category) => {
@@ -218,6 +221,14 @@ function RouteComponent() {
           resetScroll: false,
           viewTransition: false,
         }).catch((error: unknown) => console.error("Could not update vendor filters.", error));
+      }}
+      onDesignersChange={(next) => {
+        void navigate({
+          search: (previous) => ({ ...previous, designers: next ? [...next] : undefined }),
+          replace: true,
+          resetScroll: false,
+          viewTransition: false,
+        }).catch((error: unknown) => console.error("Could not update designer filters.", error));
       }}
       onSortChange={(next) => {
         const nextDefaultSortDir = defaultExploreSortDir(selection.tab, next.sortBy);

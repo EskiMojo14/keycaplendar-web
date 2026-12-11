@@ -255,6 +255,88 @@ test("profile filters apply before group counts and pagination", async ({
   expect(empty.pages[0]?.entries).toEqual([]);
 });
 
+test("designer filters apply before group counts and expose all catalogue options", async ({
+  supabase,
+  supabaseAdmin,
+  testStack,
+}) => {
+  const suffix = randomUUID();
+  const profile = `Designer filter ${suffix}`;
+  const selectedDesigner = `designer-filter-${suffix}-a`;
+  const otherDesigner = `designer-filter-${suffix}-b`;
+  const designers = [selectedDesigner, otherDesigner];
+  const firstId = `designer-filter-${suffix}-first`;
+  const sharedId = `designer-filter-${suffix}-shared`;
+  const otherId = `designer-filter-${suffix}-other`;
+  const ids = [firstId, sharedId, otherId];
+  testStack.defer(async () => {
+    await supabaseAdmin.from("keysets").delete().in("id", ids).throwOnError();
+    await supabaseAdmin.from("designers").delete().in("username", designers).throwOnError();
+    await supabaseAdmin.from("profiles").delete().eq("name", profile).throwOnError();
+  });
+  await supabaseAdmin.from("profiles").insert({ name: profile }).throwOnError();
+  await supabaseAdmin
+    .from("designers")
+    .insert(designers.map((username) => ({ username })))
+    .throwOnError();
+  await seedKeysets([
+    {
+      id: firstId,
+      profile,
+      colorway: "First",
+      ic_date: "2020-01-01",
+      thumbnail: "",
+      details: "",
+      designers: [selectedDesigner],
+    },
+    {
+      id: sharedId,
+      profile,
+      colorway: "Shared",
+      ic_date: "2020-01-01",
+      thumbnail: "",
+      details: "",
+      designers: [selectedDesigner, otherDesigner],
+    },
+    {
+      id: otherId,
+      profile,
+      colorway: "Other",
+      ic_date: "2020-01-01",
+      thumbnail: "",
+      details: "",
+      designers: [otherDesigner],
+    },
+  ]);
+  const client = new QueryClient();
+  testStack.defer(() => client.clear());
+  const sort = { sortBy: "name", sortDir: "asc" } as const;
+  const options = exploreKeysetsOptions(
+    supabase,
+    null,
+    "archive",
+    sort,
+    "designer",
+    [profile],
+    undefined,
+    undefined,
+    [selectedDesigner],
+  );
+  const result = await client.infiniteQuery(options);
+  expect(
+    result.pages.flatMap((page) =>
+      page.entries.map(({ keyset, group, groupCount }) => ({ id: keyset.id, group, groupCount })),
+    ),
+  ).toEqual([
+    { id: firstId, group: selectedDesigner, groupCount: 2 },
+    { id: sharedId, group: selectedDesigner, groupCount: 2 },
+  ]);
+
+  const { data: designerOptions, error } = await supabase.rpc("catalogue_designers");
+  if (error) throw error;
+  expect(designerOptions).toEqual(expect.arrayContaining(designers));
+});
+
 test("Any Cherry follows profile tags before grouping and pagination", async ({
   supabase,
   supabaseAdmin,

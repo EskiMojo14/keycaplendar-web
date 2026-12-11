@@ -47,6 +47,7 @@ interface ResultRequest {
   p_profiles?: Array<string>;
   p_regions?: Array<string>;
   p_vendors?: Array<string>;
+  p_designers?: Array<string>;
   p_shipped?: boolean;
   p_cherry?: boolean;
   p_saved_categories?: Array<"favorites" | "bought">;
@@ -66,6 +67,7 @@ function ExploreStory(args: ExploreStoryProps) {
     cherry: args.cherry,
     regions: args.regions,
     vendors: args.vendors,
+    designers: args.designers,
     shipped: args.shipped,
     savedCategories: args.savedCategories,
   });
@@ -86,6 +88,7 @@ function ExploreStory(args: ExploreStoryProps) {
               Boolean(selection.cherry) ||
               selection.regions !== undefined ||
               selection.vendors !== undefined ||
+              selection.designers !== undefined ||
               selection.shipped !== undefined ||
               Boolean(selection.savedCategories?.length)
             }
@@ -135,6 +138,10 @@ function ExploreStory(args: ExploreStoryProps) {
           setSelection((previous) => ({ ...previous, vendors }));
           args.onVendorsChange(vendors);
         }}
+        onDesignersChange={(designers) => {
+          setSelection((previous) => ({ ...previous, designers }));
+          args.onDesignersChange(designers);
+        }}
         onShippedChange={(shipped) => {
           setSelection((previous) => ({ ...previous, shipped }));
           args.onShippedChange(shipped);
@@ -170,6 +177,7 @@ const meta = preview.meta({
     onCherryChange: fn(),
     onRegionsChange: fn(),
     onVendorsChange: fn(),
+    onDesignersChange: fn(),
     onShippedChange: fn(),
     onSavedCategoryToggle: fn(),
   },
@@ -203,6 +211,7 @@ const meta = preview.meta({
           p_profiles: profiles,
           p_regions: regions,
           p_vendors: vendors,
+          p_designers: designers,
           p_shipped: shipped,
           p_cherry: cherry,
           p_saved_categories: savedCategories,
@@ -215,6 +224,8 @@ const meta = preview.meta({
               (savedCategories.includes("bought") && item.id === wsMizu.id)) &&
             (shipped === undefined || (item.shipped ?? false) === shipped) &&
             (profiles === undefined || profiles.includes(item.profile)) &&
+            (designers === undefined ||
+              item.designers.some((designer) => designers.includes(designer))) &&
             ((regions === undefined && vendors === undefined) ||
               listings.some(
                 (listing) =>
@@ -242,6 +253,9 @@ const meta = preview.meta({
       ),
       http.post("https://explore.storybook.test/rest/v1/rpc/listing_vendors", () =>
         HttpResponse.json(["Example Keys", "Other Keys"]),
+      ),
+      http.post("https://explore.storybook.test/rest/v1/rpc/catalogue_designers", () =>
+        HttpResponse.json(["eskimojo", "Rensuya"]),
       ),
     );
   },
@@ -459,6 +473,26 @@ export const ListingFiltering = meta.story({
     await expect(canvas.findByRole("heading", { name: "No matching sets" })).resolves.toBeVisible();
     await expect(args.onRegionsChange).toHaveBeenLastCalledWith(["Europe"]);
     await expect(args.onVendorsChange).toHaveBeenLastCalledWith(["Other Keys"]);
+    await expect(
+      canvas.getByRole("button", { name: "Sort and filter" }),
+    ).toHaveAccessibleDescription("Filters changed");
+  },
+});
+
+export const DesignerFiltering = meta.story({
+  play: async ({ canvas, userEvent, args }) => {
+    await expect(canvas.findByRole("heading", { name: "KAT Lich" })).resolves.toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Sort and filter" }));
+    await expect(canvas.findByRole("combobox", { name: "Designers" })).resolves.toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Select no Designers" }));
+    await userEvent.click(canvas.getByRole("combobox", { name: "Designers" }));
+    await userEvent.click(canvas.getByRole("option", { name: "eskimojo" }));
+    await userEvent.keyboard("{Escape}");
+    await expect(canvas.findByRole("heading", { name: "KAT Lich" })).resolves.toBeVisible();
+    await waitFor(() =>
+      expect(canvas.queryByRole("heading", { name: "WS Mizu" })).not.toBeInTheDocument(),
+    );
+    await expect(args.onDesignersChange).toHaveBeenLastCalledWith(["eskimojo"]);
     await expect(
       canvas.getByRole("button", { name: "Sort and filter" }),
     ).toHaveAccessibleDescription("Filters changed");

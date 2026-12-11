@@ -26,6 +26,7 @@ interface KeysetResultSelection {
   profiles?: ReadonlyArray<string>;
   regions?: ReadonlyArray<string>;
   vendors?: ReadonlyArray<string>;
+  designers?: ReadonlyArray<string>;
   shipped?: boolean;
   cherry?: boolean;
   savedCategories?: ReadonlyArray<UserKeysetCategory>;
@@ -51,6 +52,7 @@ export function keysetResultsOptions(
         profiles,
         regions,
         vendors,
+        designers,
         shipped,
         cherry,
         savedCategories,
@@ -66,6 +68,7 @@ export function keysetResultsOptions(
           p_profiles: profiles ? [...profiles] : undefined,
           p_regions: regions ? [...regions] : undefined,
           p_vendors: vendors ? [...vendors] : undefined,
+          p_designers: designers ? [...designers] : undefined,
           p_shipped: shipped,
           p_cherry: cherry,
           p_saved_categories: savedCategories ? [...savedCategories] : undefined,

@@ -1,758 +1,1252 @@
-
-export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
-  
-  "graphql_public": {
-          Tables: {
-            [_ in never]: never
-          }
-          Views: {
-            [_ in never]: never
-          }
-          Functions: {
-            "graphql":
-{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
-                           }
-          }
-          Enums: {
-            [_ in never]: never
-          }
-          CompositeTypes: {
-            [_ in never]: never
-          }
-        },"public": {
-          Tables: {
-            "catalog_review_issues": {
-                  Row: {
-                    "created_at": string,"designer_name": string | null,"details": string | null,"id": number,"keyset_id": string | null,"listing_id": number | null,"reason": string,"resolved_at": string | null,"vendor_name": string | null
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "created_at"?: string,"designer_name"?: string | null,"details"?: string | null,"id"?: never,"keyset_id"?: string | null,"listing_id"?: number | null,"reason": string,"resolved_at"?: string | null,"vendor_name"?: string | null
-                  }
-                  Update: {
-                    "created_at"?: string,"designer_name"?: string | null,"details"?: string | null,"id"?: never,"keyset_id"?: string | null,"listing_id"?: number | null,"reason"?: string,"resolved_at"?: string | null,"vendor_name"?: string | null
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "catalog_review_issues_designer_name_fkey"
-      columns: ["designer_name"]
-isOneToOne: false
-      referencedRelation: "designers"
-      referencedColumns: ["username"]
-    },{
-      foreignKeyName: "catalog_review_issues_keyset_id_fkey"
-      columns: ["keyset_id"]
-isOneToOne: false
-      referencedRelation: "keyset_result_entries"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "catalog_review_issues_keyset_id_fkey"
-      columns: ["keyset_id"]
-isOneToOne: false
-      referencedRelation: "keysets"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "catalog_review_issues_keyset_id_fkey"
-      columns: ["keyset_id"]
-isOneToOne: false
-      referencedRelation: "keysets_with_status"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "catalog_review_issues_listing_id_fkey"
-      columns: ["listing_id"]
-isOneToOne: false
-      referencedRelation: "listings"
-      referencedColumns: ["listing_id"]
-    },{
-      foreignKeyName: "catalog_review_issues_vendor_name_fkey"
-      columns: ["vendor_name"]
-isOneToOne: false
-      referencedRelation: "vendors"
-      referencedColumns: ["name"]
-    }
-                  ]
-                },"color_systems": {
-                  Row: {
-                    "created_at": string,"is_generic": boolean,"name": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "created_at"?: string,"is_generic"?: boolean,"name": string
-                  }
-                  Update: {
-                    "created_at"?: string,"is_generic"?: boolean,"name"?: string
-                  }
-                  Relationships: [
-                    
-                  ]
-                },"colors": {
-                  Row: {
-                    "code": string,"created_at": string,"hex": string | null,"system_name": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "code": string,"created_at"?: string,"hex"?: string | null,"system_name": string
-                  }
-                  Update: {
-                    "code"?: string,"created_at"?: string,"hex"?: string | null,"system_name"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "colors_system_name_fkey"
-      columns: ["system_name"]
-isOneToOne: false
-      referencedRelation: "color_systems"
-      referencedColumns: ["name"]
-    }
-                  ]
-                },"designers": {
-                  Row: {
-                    "created_at": string,"username": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "created_at"?: string,"username": string
-                  }
-                  Update: {
-                    "created_at"?: string,"username"?: string
-                  }
-                  Relationships: [
-                    
-                  ]
-                },"designs": {
-                  Row: {
-                    "created_at": string,"designer_name": string,"keyset_id": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "created_at"?: string,"designer_name": string,"keyset_id": string
-                  }
-                  Update: {
-                    "created_at"?: string,"designer_name"?: string,"keyset_id"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "designs_designer_name_fkey"
-      columns: ["designer_name"]
-isOneToOne: false
-      referencedRelation: "designers"
-      referencedColumns: ["username"]
-    },{
-      foreignKeyName: "designs_keyset_id_fkey"
-      columns: ["keyset_id"]
-isOneToOne: false
-      referencedRelation: "keyset_result_entries"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "designs_keyset_id_fkey"
-      columns: ["keyset_id"]
-isOneToOne: false
-      referencedRelation: "keysets"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "designs_keyset_id_fkey"
-      columns: ["keyset_id"]
-isOneToOne: false
-      referencedRelation: "keysets_with_status"
-      referencedColumns: ["id"]
-    }
-                  ]
-                },"keyset_colors": {
-                  Row: {
-                    "color_code": string,"created_at": string,"keyset_id": string,"system_name": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "color_code": string,"created_at"?: string,"keyset_id": string,"system_name": string
-                  }
-                  Update: {
-                    "color_code"?: string,"created_at"?: string,"keyset_id"?: string,"system_name"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "keyset_colors_keyset_id_fkey"
-      columns: ["keyset_id"]
-isOneToOne: false
-      referencedRelation: "keyset_result_entries"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "keyset_colors_keyset_id_fkey"
-      columns: ["keyset_id"]
-isOneToOne: false
-      referencedRelation: "keysets"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "keyset_colors_keyset_id_fkey"
-      columns: ["keyset_id"]
-isOneToOne: false
-      referencedRelation: "keysets_with_status"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "keyset_colors_system_name_color_code_fkey"
-      columns: ["system_name","color_code"]
-isOneToOne: false
-      referencedRelation: "colors"
-      referencedColumns: ["system_name","code"]
-    }
-                  ]
-                },"keysets": {
-                  Row: {
-                    "_eta": string | null,"_eta_precision": Database["public"]['Enums']["date_precision"] | null,"_original_eta": string | null,"_original_eta_precision": Database["public"]['Enums']["date_precision"] | null,"_ship_date": string | null,"_ship_date_precision": Database["public"]['Enums']["date_precision"] | null,"colorway": string,"created_at": string,"details": string,"eta": string | null,"gb_end": string | null,"gb_launch": string | null,"gb_launch_precision": Database["public"]['Enums']["date_precision"],"ic_date": string,"id": string,"manufacturer": string | null,"material": string | null,"notes": string | null,"original_eta": string | null,"profile": string,"revision": number | null,"sales_graph": string | null,"sculpt": (string)[] | null,"seed_color": string | null,"ship_date": string | null,"shipped": boolean | null,"short_id": string,"status_override": Database["public"]['Enums']["keyset_status"] | null,"supplemental_images": (string)[],"thumbnail": string,"updated_at": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "_eta"?: string | null,"_eta_precision"?: Database["public"]['Enums']["date_precision"] | null,"_original_eta"?: string | null,"_original_eta_precision"?: Database["public"]['Enums']["date_precision"] | null,"_ship_date"?: string | null,"_ship_date_precision"?: Database["public"]['Enums']["date_precision"] | null,"colorway": string,"created_at"?: string,"details": string,"eta"?: never,"gb_end"?: string | null,"gb_launch"?: string | null,"gb_launch_precision"?: Database["public"]['Enums']["date_precision"],"ic_date": string,"id"?: string,"manufacturer"?: string | null,"material"?: string | null,"notes"?: string | null,"original_eta"?: never,"profile": string,"revision"?: number | null,"sales_graph"?: string | null,"sculpt"?: (string)[] | null,"seed_color"?: string | null,"ship_date"?: never,"shipped"?: boolean | null,"short_id"?: string,"status_override"?: Database["public"]['Enums']["keyset_status"] | null,"supplemental_images"?: (string)[],"thumbnail": string,"updated_at"?: string
-                  }
-                  Update: {
-                    "_eta"?: string | null,"_eta_precision"?: Database["public"]['Enums']["date_precision"] | null,"_original_eta"?: string | null,"_original_eta_precision"?: Database["public"]['Enums']["date_precision"] | null,"_ship_date"?: string | null,"_ship_date_precision"?: Database["public"]['Enums']["date_precision"] | null,"colorway"?: string,"created_at"?: string,"details"?: string,"eta"?: never,"gb_end"?: string | null,"gb_launch"?: string | null,"gb_launch_precision"?: Database["public"]['Enums']["date_precision"],"ic_date"?: string,"id"?: string,"manufacturer"?: string | null,"material"?: string | null,"notes"?: string | null,"original_eta"?: never,"profile"?: string,"revision"?: number | null,"sales_graph"?: string | null,"sculpt"?: (string)[] | null,"seed_color"?: string | null,"ship_date"?: never,"shipped"?: boolean | null,"short_id"?: string,"status_override"?: Database["public"]['Enums']["keyset_status"] | null,"supplemental_images"?: (string)[],"thumbnail"?: string,"updated_at"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "keysets_manufacturer_fkey"
-      columns: ["manufacturer"]
-isOneToOne: false
-      referencedRelation: "manufacturers"
-      referencedColumns: ["name"]
-    },{
-      foreignKeyName: "keysets_material_fkey"
-      columns: ["material"]
-isOneToOne: false
-      referencedRelation: "materials"
-      referencedColumns: ["name"]
-    },{
-      foreignKeyName: "keysets_profile_fkey"
-      columns: ["profile"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["name"]
-    }
-                  ]
-                },"listings": {
-                  Row: {
-                    "created_at": string,"gb_end": string | null,"keyset_id": string,"listing_id": number,"regions": (string)[] | null,"url": string | null,"vendor_name": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "created_at"?: string,"gb_end"?: string | null,"keyset_id": string,"listing_id"?: never,"regions"?: (string)[] | null,"url"?: string | null,"vendor_name": string
-                  }
-                  Update: {
-                    "created_at"?: string,"gb_end"?: string | null,"keyset_id"?: string,"listing_id"?: never,"regions"?: (string)[] | null,"url"?: string | null,"vendor_name"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "listings_keyset_id_fkey"
-      columns: ["keyset_id"]
-isOneToOne: false
-      referencedRelation: "keyset_result_entries"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "listings_keyset_id_fkey"
-      columns: ["keyset_id"]
-isOneToOne: false
-      referencedRelation: "keysets"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "listings_keyset_id_fkey"
-      columns: ["keyset_id"]
-isOneToOne: false
-      referencedRelation: "keysets_with_status"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "listings_vendor_name_fkey"
-      columns: ["vendor_name"]
-isOneToOne: false
-      referencedRelation: "vendors"
-      referencedColumns: ["name"]
-    }
-                  ]
-                },"manufacturers": {
-                  Row: {
-                    "country": string | null,"created_at": string,"name": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "country"?: string | null,"created_at"?: string,"name": string
-                  }
-                  Update: {
-                    "country"?: string | null,"created_at"?: string,"name"?: string
-                  }
-                  Relationships: [
-                    
-                  ]
-                },"materials": {
-                  Row: {
-                    "created_at": string,"name": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "created_at"?: string,"name": string
-                  }
-                  Update: {
-                    "created_at"?: string,"name"?: string
-                  }
-                  Relationships: [
-                    
-                  ]
-                },"profiles": {
-                  Row: {
-                    "cherry": boolean,"created_at": string,"name": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "cherry"?: boolean,"created_at"?: string,"name": string
-                  }
-                  Update: {
-                    "cherry"?: boolean,"created_at"?: string,"name"?: string
-                  }
-                  Relationships: [
-                    
-                  ]
-                },"user_keysets": {
-                  Row: {
-                    "category": Database["public"]['Enums']["user_keyset_category"],"created_at": string,"keyset_id": string,"user_id": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "category": Database["public"]['Enums']["user_keyset_category"],"created_at"?: string,"keyset_id": string,"user_id"?: string
-                  }
-                  Update: {
-                    "category"?: Database["public"]['Enums']["user_keyset_category"],"created_at"?: string,"keyset_id"?: string,"user_id"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "user_keysets_keyset_id_fkey"
-      columns: ["keyset_id"]
-isOneToOne: false
-      referencedRelation: "keyset_result_entries"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "user_keysets_keyset_id_fkey"
-      columns: ["keyset_id"]
-isOneToOne: false
-      referencedRelation: "keysets"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "user_keysets_keyset_id_fkey"
-      columns: ["keyset_id"]
-isOneToOne: false
-      referencedRelation: "keysets_with_status"
-      referencedColumns: ["id"]
-    }
-                  ]
-                },"user_metadata": {
-                  Row: {
-                    "avatar_color": Database["public"]['Enums']["avatar_color"],"user_id": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "avatar_color": Database["public"]['Enums']["avatar_color"],"user_id": string
-                  }
-                  Update: {
-                    "avatar_color"?: Database["public"]['Enums']["avatar_color"],"user_id"?: string
-                  }
-                  Relationships: [
-                    
-                  ]
-                },"user_settings": {
-                  Row: {
-                    "contrast": Database["public"]['Enums']["contrast_preference"] | null,"density": Database["public"]['Enums']["density_preference"] | null,"haptics": boolean | null,"seed_color": string | null,"sound": boolean | null,"theme": Database["public"]['Enums']["theme_preference"] | null,"user_id": string,"view": Database["public"]['Enums']["view_preference"] | null
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "contrast"?: Database["public"]['Enums']["contrast_preference"] | null,"density"?: Database["public"]['Enums']["density_preference"] | null,"haptics"?: boolean | null,"seed_color"?: string | null,"sound"?: boolean | null,"theme"?: Database["public"]['Enums']["theme_preference"] | null,"user_id"?: string,"view"?: Database["public"]['Enums']["view_preference"] | null
-                  }
-                  Update: {
-                    "contrast"?: Database["public"]['Enums']["contrast_preference"] | null,"density"?: Database["public"]['Enums']["density_preference"] | null,"haptics"?: boolean | null,"seed_color"?: string | null,"sound"?: boolean | null,"theme"?: Database["public"]['Enums']["theme_preference"] | null,"user_id"?: string,"view"?: Database["public"]['Enums']["view_preference"] | null
-                  }
-                  Relationships: [
-                    
-                  ]
-                },"vendors": {
-                  Row: {
-                    "country": string | null,"created_at": string,"name": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "country"?: string | null,"created_at"?: string,"name": string
-                  }
-                  Update: {
-                    "country"?: string | null,"created_at"?: string,"name"?: string
-                  }
-                  Relationships: [
-                    
-                  ]
-                }
-          }
-          Views: {
-            "keyset_result_entries": {
-                  Row: {
-                    "_eta": string | null,"_eta_precision": Database["public"]['Enums']["date_precision"] | null,"_original_eta": string | null,"_original_eta_precision": Database["public"]['Enums']["date_precision"] | null,"_ship_date": string | null,"_ship_date_precision": Database["public"]['Enums']["date_precision"] | null,"colorway": string,"created_at": string,"details": string,"eta": string | null,"gb_end": string | null,"gb_launch": string | null,"gb_launch_precision": Database["public"]['Enums']["date_precision"],"group_by": string | null,"group_count": number | null,"group_sort": string | null,"group_value": string | null,"ic_date": string,"id": string,"manufacturer": string | null,"material": string | null,"notes": string | null,"original_eta": string | null,"profile": string,"revision": number | null,"sales_graph": string | null,"sculpt": (string)[] | null,"seed_color": string | null,"ship_date": string | null,"shipped": boolean | null,"short_id": string,"sort_designer": string | null,"sort_vendor": string | null,"status": Database["public"]['Enums']["keyset_status"] | null,"status_override": Database["public"]['Enums']["keyset_status"] | null,"supplemental_images": (string)[],"thumbnail": string,"updated_at": string,"vendors": (string)[] | null
-                  }
-                  ComputedFields: never
-                  Relationships: [
-                    {
-      foreignKeyName: "keysets_manufacturer_fkey"
-      columns: ["manufacturer"]
-isOneToOne: false
-      referencedRelation: "manufacturers"
-      referencedColumns: ["name"]
-    },{
-      foreignKeyName: "keysets_material_fkey"
-      columns: ["material"]
-isOneToOne: false
-      referencedRelation: "materials"
-      referencedColumns: ["name"]
-    },{
-      foreignKeyName: "keysets_profile_fkey"
-      columns: ["profile"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["name"]
-    }
-                  ]
-                },"keysets_with_status": {
-                  Row: {
-                    "_eta": string | null,"_eta_precision": Database["public"]['Enums']["date_precision"] | null,"_original_eta": string | null,"_original_eta_precision": Database["public"]['Enums']["date_precision"] | null,"_ship_date": string | null,"_ship_date_precision": Database["public"]['Enums']["date_precision"] | null,"colorway": string,"created_at": string,"details": string,"eta": string | null,"gb_end": string | null,"gb_launch": string | null,"gb_launch_precision": Database["public"]['Enums']["date_precision"],"ic_date": string,"id": string,"manufacturer": string | null,"material": string | null,"notes": string | null,"original_eta": string | null,"profile": string,"revision": number | null,"sales_graph": string | null,"sculpt": (string)[] | null,"seed_color": string | null,"ship_date": string | null,"shipped": boolean | null,"short_id": string,"status": Database["public"]['Enums']["keyset_status"] | null,"status_override": Database["public"]['Enums']["keyset_status"] | null,"supplemental_images": (string)[],"thumbnail": string,"updated_at": string,"sort_designer": string | null
-                  }
-                  ComputedFields: "sort_designer"
-                  Insert: {
-                           "_eta"?: string | null,"_eta_precision"?: Database["public"]['Enums']["date_precision"] | null,"_original_eta"?: string | null,"_original_eta_precision"?: Database["public"]['Enums']["date_precision"] | null,"_ship_date"?: string | null,"_ship_date_precision"?: Database["public"]['Enums']["date_precision"] | null,"colorway"?: string | null,"created_at"?: string | null,"details"?: string | null,"eta"?: string | null,"gb_end"?: string | null,"gb_launch"?: string | null,"gb_launch_precision"?: Database["public"]['Enums']["date_precision"] | null,"ic_date"?: string | null,"id"?: string | null,"manufacturer"?: string | null,"material"?: string | null,"notes"?: string | null,"original_eta"?: string | null,"profile"?: string | null,"revision"?: number | null,"sales_graph"?: string | null,"sculpt"?: (string)[] | null,"seed_color"?: string | null,"ship_date"?: string | null,"shipped"?: boolean | null,"short_id"?: string | null,"status"?: never,"status_override"?: Database["public"]['Enums']["keyset_status"] | null,"supplemental_images"?: (string)[] | null,"thumbnail"?: string | null,"updated_at"?: string | null
-                         }
-                        Update: {
-                           "_eta"?: string | null,"_eta_precision"?: Database["public"]['Enums']["date_precision"] | null,"_original_eta"?: string | null,"_original_eta_precision"?: Database["public"]['Enums']["date_precision"] | null,"_ship_date"?: string | null,"_ship_date_precision"?: Database["public"]['Enums']["date_precision"] | null,"colorway"?: string | null,"created_at"?: string | null,"details"?: string | null,"eta"?: string | null,"gb_end"?: string | null,"gb_launch"?: string | null,"gb_launch_precision"?: Database["public"]['Enums']["date_precision"] | null,"ic_date"?: string | null,"id"?: string | null,"manufacturer"?: string | null,"material"?: string | null,"notes"?: string | null,"original_eta"?: string | null,"profile"?: string | null,"revision"?: number | null,"sales_graph"?: string | null,"sculpt"?: (string)[] | null,"seed_color"?: string | null,"ship_date"?: string | null,"shipped"?: boolean | null,"short_id"?: string | null,"status"?: never,"status_override"?: Database["public"]['Enums']["keyset_status"] | null,"supplemental_images"?: (string)[] | null,"thumbnail"?: string | null,"updated_at"?: string | null
-                         }
-                        Relationships: [
-                    {
-      foreignKeyName: "keysets_manufacturer_fkey"
-      columns: ["manufacturer"]
-isOneToOne: false
-      referencedRelation: "manufacturers"
-      referencedColumns: ["name"]
-    },{
-      foreignKeyName: "keysets_material_fkey"
-      columns: ["material"]
-isOneToOne: false
-      referencedRelation: "materials"
-      referencedColumns: ["name"]
-    },{
-      foreignKeyName: "keysets_profile_fkey"
-      columns: ["profile"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["name"]
-    }
-                  ]
-                }
-          }
-          Functions: {
-            "admin_designer_options":
-{ Args: Record<PropertyKey, never>; Returns: {
-              "auth_user_id": string,"username": string
-            }[]
-                           },
-"admin_set_user_admin":
-{ Args: { "p_is_admin": boolean,"p_user_id": string }; Returns: undefined
-                           },
-"admin_set_user_designer":
-{ Args: { "p_designer_username"?: string,"p_user_id": string }; Returns: undefined
-                           },
-"admin_users":
-{ Args: { "p_after_id"?: string,"p_after_null"?: boolean,"p_after_value"?: string,"p_query"?: string,"p_roles"?: (string)[],"p_sort_by"?: string,"p_sort_dir"?: string }; Returns: {
-              "avatar_color": Database["public"]['Enums']["avatar_color"],"avatar_url": string,"created_at": string,"designer_username": string,"email": string,"id": string,"is_admin": boolean,"is_editor": boolean,"last_sign_in_at": string,"name": string,"sort_value": string
-            }[]
-                           },
-"create_keyset":
-{ Args: { "p_colorway": string,"p_details": string,"p_eta"?: string,"p_eta_precision"?: Database["public"]['Enums']["date_precision"],"p_gb_end"?: string,"p_gb_launch"?: string,"p_gb_launch_precision"?: Database["public"]['Enums']["date_precision"],"p_ic_date": string,"p_id"?: string,"p_manufacturer"?: string,"p_notes"?: string,"p_original_eta"?: string,"p_original_eta_precision"?: Database["public"]['Enums']["date_precision"],"p_profile": string,"p_revision"?: number,"p_sales_graph"?: string,"p_sculpt"?: (string)[],"p_seed_color"?: string,"p_ship_date"?: string,"p_ship_date_precision"?: Database["public"]['Enums']["date_precision"],"p_shipped"?: boolean,"p_status_override"?: Database["public"]['Enums']["keyset_status"],"p_thumbnail": string }; Returns: {
-              "_eta": string | null,
-"_eta_precision": Database["public"]['Enums']["date_precision"] | null,
-"_original_eta": string | null,
-"_original_eta_precision": Database["public"]['Enums']["date_precision"] | null,
-"_ship_date": string | null,
-"_ship_date_precision": Database["public"]['Enums']["date_precision"] | null,
-"colorway": string,
-"created_at": string,
-"details": string,
-"eta": string | null,
-"gb_end": string | null,
-"gb_launch": string | null,
-"gb_launch_precision": Database["public"]['Enums']["date_precision"],
-"ic_date": string,
-"id": string,
-"manufacturer": string | null,
-"material": string | null,
-"notes": string | null,
-"original_eta": string | null,
-"profile": string,
-"revision": number | null,
-"sales_graph": string | null,
-"sculpt": (string)[] | null,
-"seed_color": string | null,
-"ship_date": string | null,
-"shipped": boolean | null,
-"short_id": string,
-"status": Database["public"]['Enums']["keyset_status"] | null,
-"status_override": Database["public"]['Enums']["keyset_status"] | null,
-"supplemental_images": (string)[],
-"thumbnail": string,
-"updated_at": string
-            }[]
-                          SetofOptions: {
-        from: "*"
-        to: "keysets_with_status"
-        isOneToOne: false
-        isSetofReturn: true
-      } },
-"current_designer_username":
-{ Args: Record<PropertyKey, never>; Returns: {
-              "designer_username": string
-            }[]
-                           },
-"current_roles":
-{ Args: Record<PropertyKey, never>; Returns: (Database["public"]['Enums']["account_role"])[]
-                           },
-"designer_management_list":
-{ Args: Record<PropertyKey, never>; Returns: {
-              "can_delete": boolean,"created_at": string,"keyset_count": number,"username": string
-            }[]
-                           },
-"grant_editor":
-{ Args: { "target_user_id": string }; Returns: undefined
-                           },
-"is_last_admin":
-{ Args: Record<PropertyKey, never>; Returns: boolean
-                           },
-"keyset_results":
-{ Args: { "p_category"?: Database["public"]['Enums']["user_keyset_category"],"p_cherry"?: boolean,"p_group_by"?: string,"p_profiles"?: (string)[],"p_query"?: string,"p_regions"?: (string)[],"p_saved_categories"?: (Database["public"]['Enums']["user_keyset_category"])[],"p_shipped"?: boolean,"p_sort_by"?: string,"p_sort_dir"?: string,"p_tab"?: string,"p_vendors"?: (string)[] }; Returns: {
-              "_eta": string | null,
-"_eta_precision": Database["public"]['Enums']["date_precision"] | null,
-"_original_eta": string | null,
-"_original_eta_precision": Database["public"]['Enums']["date_precision"] | null,
-"_ship_date": string | null,
-"_ship_date_precision": Database["public"]['Enums']["date_precision"] | null,
-"colorway": string,
-"created_at": string,
-"details": string,
-"eta": string | null,
-"gb_end": string | null,
-"gb_launch": string | null,
-"gb_launch_precision": Database["public"]['Enums']["date_precision"],
-"group_by": string | null,
-"group_count": number | null,
-"group_sort": string | null,
-"group_value": string | null,
-"ic_date": string,
-"id": string,
-"manufacturer": string | null,
-"material": string | null,
-"notes": string | null,
-"original_eta": string | null,
-"profile": string,
-"revision": number | null,
-"sales_graph": string | null,
-"sculpt": (string)[] | null,
-"seed_color": string | null,
-"ship_date": string | null,
-"shipped": boolean | null,
-"short_id": string,
-"sort_designer": string | null,
-"sort_vendor": string | null,
-"status": Database["public"]['Enums']["keyset_status"] | null,
-"status_override": Database["public"]['Enums']["keyset_status"] | null,
-"supplemental_images": (string)[],
-"thumbnail": string,
-"updated_at": string,
-"vendors": (string)[] | null
-            }[]
-                          SetofOptions: {
-        from: "*"
-        to: "keyset_result_entries"
-        isOneToOne: false
-        isSetofReturn: true
-      } },
-"link_designer_user":
-{ Args: { "p_auth_user_id": string,"p_designer_username": string }; Returns: undefined
-                           },
-"listing_regions":
-{ Args: Record<PropertyKey, never>; Returns: (string)[]
-                           },
-"listing_vendors":
-{ Args: Record<PropertyKey, never>; Returns: (string)[]
-                           },
-"revoke_editor":
-{ Args: { "target_user_id": string }; Returns: undefined
-                           },
-"search_keysets":
-{ Args: { "p_query": string }; Returns: {
-              "_eta": string | null,
-"_eta_precision": Database["public"]['Enums']["date_precision"] | null,
-"_original_eta": string | null,
-"_original_eta_precision": Database["public"]['Enums']["date_precision"] | null,
-"_ship_date": string | null,
-"_ship_date_precision": Database["public"]['Enums']["date_precision"] | null,
-"colorway": string,
-"created_at": string,
-"details": string,
-"eta": string | null,
-"gb_end": string | null,
-"gb_launch": string | null,
-"gb_launch_precision": Database["public"]['Enums']["date_precision"],
-"ic_date": string,
-"id": string,
-"manufacturer": string | null,
-"material": string | null,
-"notes": string | null,
-"original_eta": string | null,
-"profile": string,
-"revision": number | null,
-"sales_graph": string | null,
-"sculpt": (string)[] | null,
-"seed_color": string | null,
-"ship_date": string | null,
-"shipped": boolean | null,
-"short_id": string,
-"status": Database["public"]['Enums']["keyset_status"] | null,
-"status_override": Database["public"]['Enums']["keyset_status"] | null,
-"supplemental_images": (string)[],
-"thumbnail": string,
-"updated_at": string
-            }[]
-                          SetofOptions: {
-        from: "*"
-        to: "keysets_with_status"
-        isOneToOne: false
-        isSetofReturn: true
-      } },
-"sort_designer":
-{ Args: { "": Database["public"]['Views']["keysets_with_status"]['Row'] }; Returns: { error: true } & "the function public.sort_designer with parameter or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache"
-                           },
-"unlink_designer_user":
-{ Args: { "p_designer_username": string }; Returns: undefined
-                           }
-          }
-          Enums: {
-            "account_role": "admin"|"designer"|"editor","avatar_color": "red"|"pink"|"purple"|"deep-purple"|"indigo"|"blue"|"light-blue"|"cyan"|"teal"|"green"|"light-green"|"lime"|"yellow"|"amber"|"orange"|"deep-orange"|"brown"|"grey"|"blue-grey"|"beige","contrast_preference": "system"|"standard"|"medium"|"high","date_precision": "day"|"week"|"month"|"quarter"|"year","density_preference": "small"|"medium"|"large","keyset_status": "ic"|"future"|"ongoing"|"closed"|"canceled","theme_preference": "system"|"light"|"dark","user_keyset_category": "favorites"|"bought"|"hidden","view_preference": "card"|"list"
-          }
-          CompositeTypes: {
-            [_ in never]: never
-          }
-        }
-}
+  graphql_public: {
+    Tables: {
+      [_ in never]: never;
+    };
+    Views: {
+      [_ in never]: never;
+    };
+    Functions: {
+      graphql: {
+        Args: { extensions?: Json; operationName?: string; query?: string; variables?: Json };
+        Returns: Json;
+      };
+    };
+    Enums: {
+      [_ in never]: never;
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
+  };
+  public: {
+    Tables: {
+      catalog_review_issues: {
+        Row: {
+          created_at: string;
+          designer_name: string | null;
+          details: string | null;
+          id: number;
+          keyset_id: string | null;
+          listing_id: number | null;
+          reason: string;
+          resolved_at: string | null;
+          vendor_name: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          designer_name?: string | null;
+          details?: string | null;
+          id?: never;
+          keyset_id?: string | null;
+          listing_id?: number | null;
+          reason: string;
+          resolved_at?: string | null;
+          vendor_name?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          designer_name?: string | null;
+          details?: string | null;
+          id?: never;
+          keyset_id?: string | null;
+          listing_id?: number | null;
+          reason?: string;
+          resolved_at?: string | null;
+          vendor_name?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "catalog_review_issues_designer_name_fkey";
+            columns: ["designer_name"];
+            isOneToOne: false;
+            referencedRelation: "designers";
+            referencedColumns: ["username"];
+          },
+          {
+            foreignKeyName: "catalog_review_issues_keyset_id_fkey";
+            columns: ["keyset_id"];
+            isOneToOne: false;
+            referencedRelation: "keyset_result_entries";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "catalog_review_issues_keyset_id_fkey";
+            columns: ["keyset_id"];
+            isOneToOne: false;
+            referencedRelation: "keysets";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "catalog_review_issues_keyset_id_fkey";
+            columns: ["keyset_id"];
+            isOneToOne: false;
+            referencedRelation: "keysets_with_status";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "catalog_review_issues_listing_id_fkey";
+            columns: ["listing_id"];
+            isOneToOne: false;
+            referencedRelation: "listings";
+            referencedColumns: ["listing_id"];
+          },
+          {
+            foreignKeyName: "catalog_review_issues_vendor_name_fkey";
+            columns: ["vendor_name"];
+            isOneToOne: false;
+            referencedRelation: "vendors";
+            referencedColumns: ["name"];
+          },
+        ];
+      };
+      color_systems: {
+        Row: {
+          created_at: string;
+          is_generic: boolean;
+          name: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          is_generic?: boolean;
+          name: string;
+        };
+        Update: {
+          created_at?: string;
+          is_generic?: boolean;
+          name?: string;
+        };
+        Relationships: [];
+      };
+      colors: {
+        Row: {
+          code: string;
+          created_at: string;
+          hex: string | null;
+          system_name: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          code: string;
+          created_at?: string;
+          hex?: string | null;
+          system_name: string;
+        };
+        Update: {
+          code?: string;
+          created_at?: string;
+          hex?: string | null;
+          system_name?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "colors_system_name_fkey";
+            columns: ["system_name"];
+            isOneToOne: false;
+            referencedRelation: "color_systems";
+            referencedColumns: ["name"];
+          },
+        ];
+      };
+      designers: {
+        Row: {
+          created_at: string;
+          username: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          username: string;
+        };
+        Update: {
+          created_at?: string;
+          username?: string;
+        };
+        Relationships: [];
+      };
+      designs: {
+        Row: {
+          created_at: string;
+          designer_name: string;
+          keyset_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          designer_name: string;
+          keyset_id: string;
+        };
+        Update: {
+          created_at?: string;
+          designer_name?: string;
+          keyset_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "designs_designer_name_fkey";
+            columns: ["designer_name"];
+            isOneToOne: false;
+            referencedRelation: "designers";
+            referencedColumns: ["username"];
+          },
+          {
+            foreignKeyName: "designs_keyset_id_fkey";
+            columns: ["keyset_id"];
+            isOneToOne: false;
+            referencedRelation: "keyset_result_entries";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "designs_keyset_id_fkey";
+            columns: ["keyset_id"];
+            isOneToOne: false;
+            referencedRelation: "keysets";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "designs_keyset_id_fkey";
+            columns: ["keyset_id"];
+            isOneToOne: false;
+            referencedRelation: "keysets_with_status";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      keyset_colors: {
+        Row: {
+          color_code: string;
+          created_at: string;
+          keyset_id: string;
+          system_name: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          color_code: string;
+          created_at?: string;
+          keyset_id: string;
+          system_name: string;
+        };
+        Update: {
+          color_code?: string;
+          created_at?: string;
+          keyset_id?: string;
+          system_name?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "keyset_colors_keyset_id_fkey";
+            columns: ["keyset_id"];
+            isOneToOne: false;
+            referencedRelation: "keyset_result_entries";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "keyset_colors_keyset_id_fkey";
+            columns: ["keyset_id"];
+            isOneToOne: false;
+            referencedRelation: "keysets";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "keyset_colors_keyset_id_fkey";
+            columns: ["keyset_id"];
+            isOneToOne: false;
+            referencedRelation: "keysets_with_status";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "keyset_colors_system_name_color_code_fkey";
+            columns: ["system_name", "color_code"];
+            isOneToOne: false;
+            referencedRelation: "colors";
+            referencedColumns: ["system_name", "code"];
+          },
+        ];
+      };
+      keysets: {
+        Row: {
+          _eta: string | null;
+          _eta_precision: Database["public"]["Enums"]["date_precision"] | null;
+          _original_eta: string | null;
+          _original_eta_precision: Database["public"]["Enums"]["date_precision"] | null;
+          _ship_date: string | null;
+          _ship_date_precision: Database["public"]["Enums"]["date_precision"] | null;
+          colorway: string;
+          created_at: string;
+          details: string;
+          eta: string | null;
+          gb_end: string | null;
+          gb_launch: string | null;
+          gb_launch_precision: Database["public"]["Enums"]["date_precision"];
+          ic_date: string;
+          id: string;
+          manufacturer: string | null;
+          material: string | null;
+          notes: string | null;
+          original_eta: string | null;
+          profile: string;
+          revision: number | null;
+          sales_graph: string | null;
+          sculpt: string[] | null;
+          seed_color: string | null;
+          ship_date: string | null;
+          shipped: boolean | null;
+          short_id: string;
+          status_override: Database["public"]["Enums"]["keyset_status"] | null;
+          supplemental_images: string[];
+          thumbnail: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          _eta?: string | null;
+          _eta_precision?: Database["public"]["Enums"]["date_precision"] | null;
+          _original_eta?: string | null;
+          _original_eta_precision?: Database["public"]["Enums"]["date_precision"] | null;
+          _ship_date?: string | null;
+          _ship_date_precision?: Database["public"]["Enums"]["date_precision"] | null;
+          colorway: string;
+          created_at?: string;
+          details: string;
+          eta?: never;
+          gb_end?: string | null;
+          gb_launch?: string | null;
+          gb_launch_precision?: Database["public"]["Enums"]["date_precision"];
+          ic_date: string;
+          id?: string;
+          manufacturer?: string | null;
+          material?: string | null;
+          notes?: string | null;
+          original_eta?: never;
+          profile: string;
+          revision?: number | null;
+          sales_graph?: string | null;
+          sculpt?: string[] | null;
+          seed_color?: string | null;
+          ship_date?: never;
+          shipped?: boolean | null;
+          short_id?: string;
+          status_override?: Database["public"]["Enums"]["keyset_status"] | null;
+          supplemental_images?: string[];
+          thumbnail: string;
+          updated_at?: string;
+        };
+        Update: {
+          _eta?: string | null;
+          _eta_precision?: Database["public"]["Enums"]["date_precision"] | null;
+          _original_eta?: string | null;
+          _original_eta_precision?: Database["public"]["Enums"]["date_precision"] | null;
+          _ship_date?: string | null;
+          _ship_date_precision?: Database["public"]["Enums"]["date_precision"] | null;
+          colorway?: string;
+          created_at?: string;
+          details?: string;
+          eta?: never;
+          gb_end?: string | null;
+          gb_launch?: string | null;
+          gb_launch_precision?: Database["public"]["Enums"]["date_precision"];
+          ic_date?: string;
+          id?: string;
+          manufacturer?: string | null;
+          material?: string | null;
+          notes?: string | null;
+          original_eta?: never;
+          profile?: string;
+          revision?: number | null;
+          sales_graph?: string | null;
+          sculpt?: string[] | null;
+          seed_color?: string | null;
+          ship_date?: never;
+          shipped?: boolean | null;
+          short_id?: string;
+          status_override?: Database["public"]["Enums"]["keyset_status"] | null;
+          supplemental_images?: string[];
+          thumbnail?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "keysets_manufacturer_fkey";
+            columns: ["manufacturer"];
+            isOneToOne: false;
+            referencedRelation: "manufacturers";
+            referencedColumns: ["name"];
+          },
+          {
+            foreignKeyName: "keysets_material_fkey";
+            columns: ["material"];
+            isOneToOne: false;
+            referencedRelation: "materials";
+            referencedColumns: ["name"];
+          },
+          {
+            foreignKeyName: "keysets_profile_fkey";
+            columns: ["profile"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["name"];
+          },
+        ];
+      };
+      listings: {
+        Row: {
+          created_at: string;
+          gb_end: string | null;
+          keyset_id: string;
+          listing_id: number;
+          regions: string[] | null;
+          url: string | null;
+          vendor_name: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          gb_end?: string | null;
+          keyset_id: string;
+          listing_id?: never;
+          regions?: string[] | null;
+          url?: string | null;
+          vendor_name: string;
+        };
+        Update: {
+          created_at?: string;
+          gb_end?: string | null;
+          keyset_id?: string;
+          listing_id?: never;
+          regions?: string[] | null;
+          url?: string | null;
+          vendor_name?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "listings_keyset_id_fkey";
+            columns: ["keyset_id"];
+            isOneToOne: false;
+            referencedRelation: "keyset_result_entries";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "listings_keyset_id_fkey";
+            columns: ["keyset_id"];
+            isOneToOne: false;
+            referencedRelation: "keysets";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "listings_keyset_id_fkey";
+            columns: ["keyset_id"];
+            isOneToOne: false;
+            referencedRelation: "keysets_with_status";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "listings_vendor_name_fkey";
+            columns: ["vendor_name"];
+            isOneToOne: false;
+            referencedRelation: "vendors";
+            referencedColumns: ["name"];
+          },
+        ];
+      };
+      manufacturers: {
+        Row: {
+          country: string | null;
+          created_at: string;
+          name: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          country?: string | null;
+          created_at?: string;
+          name: string;
+        };
+        Update: {
+          country?: string | null;
+          created_at?: string;
+          name?: string;
+        };
+        Relationships: [];
+      };
+      materials: {
+        Row: {
+          created_at: string;
+          name: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          name: string;
+        };
+        Update: {
+          created_at?: string;
+          name?: string;
+        };
+        Relationships: [];
+      };
+      profiles: {
+        Row: {
+          cherry: boolean;
+          created_at: string;
+          name: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          cherry?: boolean;
+          created_at?: string;
+          name: string;
+        };
+        Update: {
+          cherry?: boolean;
+          created_at?: string;
+          name?: string;
+        };
+        Relationships: [];
+      };
+      user_keysets: {
+        Row: {
+          category: Database["public"]["Enums"]["user_keyset_category"];
+          created_at: string;
+          keyset_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          category: Database["public"]["Enums"]["user_keyset_category"];
+          created_at?: string;
+          keyset_id: string;
+          user_id?: string;
+        };
+        Update: {
+          category?: Database["public"]["Enums"]["user_keyset_category"];
+          created_at?: string;
+          keyset_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "user_keysets_keyset_id_fkey";
+            columns: ["keyset_id"];
+            isOneToOne: false;
+            referencedRelation: "keyset_result_entries";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "user_keysets_keyset_id_fkey";
+            columns: ["keyset_id"];
+            isOneToOne: false;
+            referencedRelation: "keysets";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "user_keysets_keyset_id_fkey";
+            columns: ["keyset_id"];
+            isOneToOne: false;
+            referencedRelation: "keysets_with_status";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      user_metadata: {
+        Row: {
+          avatar_color: Database["public"]["Enums"]["avatar_color"];
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          avatar_color: Database["public"]["Enums"]["avatar_color"];
+          user_id: string;
+        };
+        Update: {
+          avatar_color?: Database["public"]["Enums"]["avatar_color"];
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      user_settings: {
+        Row: {
+          contrast: Database["public"]["Enums"]["contrast_preference"] | null;
+          density: Database["public"]["Enums"]["density_preference"] | null;
+          haptics: boolean | null;
+          seed_color: string | null;
+          sound: boolean | null;
+          theme: Database["public"]["Enums"]["theme_preference"] | null;
+          user_id: string;
+          view: Database["public"]["Enums"]["view_preference"] | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          contrast?: Database["public"]["Enums"]["contrast_preference"] | null;
+          density?: Database["public"]["Enums"]["density_preference"] | null;
+          haptics?: boolean | null;
+          seed_color?: string | null;
+          sound?: boolean | null;
+          theme?: Database["public"]["Enums"]["theme_preference"] | null;
+          user_id?: string;
+          view?: Database["public"]["Enums"]["view_preference"] | null;
+        };
+        Update: {
+          contrast?: Database["public"]["Enums"]["contrast_preference"] | null;
+          density?: Database["public"]["Enums"]["density_preference"] | null;
+          haptics?: boolean | null;
+          seed_color?: string | null;
+          sound?: boolean | null;
+          theme?: Database["public"]["Enums"]["theme_preference"] | null;
+          user_id?: string;
+          view?: Database["public"]["Enums"]["view_preference"] | null;
+        };
+        Relationships: [];
+      };
+      vendors: {
+        Row: {
+          country: string | null;
+          created_at: string;
+          name: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          country?: string | null;
+          created_at?: string;
+          name: string;
+        };
+        Update: {
+          country?: string | null;
+          created_at?: string;
+          name?: string;
+        };
+        Relationships: [];
+      };
+    };
+    Views: {
+      keyset_result_entries: {
+        Row: {
+          _eta: string | null;
+          _eta_precision: Database["public"]["Enums"]["date_precision"] | null;
+          _original_eta: string | null;
+          _original_eta_precision: Database["public"]["Enums"]["date_precision"] | null;
+          _ship_date: string | null;
+          _ship_date_precision: Database["public"]["Enums"]["date_precision"] | null;
+          colorway: string;
+          created_at: string;
+          details: string;
+          eta: string | null;
+          gb_end: string | null;
+          gb_launch: string | null;
+          gb_launch_precision: Database["public"]["Enums"]["date_precision"];
+          group_by: string | null;
+          group_count: number | null;
+          group_sort: string | null;
+          group_value: string | null;
+          ic_date: string;
+          id: string;
+          manufacturer: string | null;
+          material: string | null;
+          notes: string | null;
+          original_eta: string | null;
+          profile: string;
+          revision: number | null;
+          sales_graph: string | null;
+          sculpt: string[] | null;
+          seed_color: string | null;
+          ship_date: string | null;
+          shipped: boolean | null;
+          short_id: string;
+          sort_designer: string | null;
+          sort_vendor: string | null;
+          status: Database["public"]["Enums"]["keyset_status"] | null;
+          status_override: Database["public"]["Enums"]["keyset_status"] | null;
+          supplemental_images: string[];
+          thumbnail: string;
+          updated_at: string;
+          vendors: string[] | null;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: "keysets_manufacturer_fkey";
+            columns: ["manufacturer"];
+            isOneToOne: false;
+            referencedRelation: "manufacturers";
+            referencedColumns: ["name"];
+          },
+          {
+            foreignKeyName: "keysets_material_fkey";
+            columns: ["material"];
+            isOneToOne: false;
+            referencedRelation: "materials";
+            referencedColumns: ["name"];
+          },
+          {
+            foreignKeyName: "keysets_profile_fkey";
+            columns: ["profile"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["name"];
+          },
+        ];
+      };
+      keysets_with_status: {
+        Row: {
+          _eta: string | null;
+          _eta_precision: Database["public"]["Enums"]["date_precision"] | null;
+          _original_eta: string | null;
+          _original_eta_precision: Database["public"]["Enums"]["date_precision"] | null;
+          _ship_date: string | null;
+          _ship_date_precision: Database["public"]["Enums"]["date_precision"] | null;
+          colorway: string;
+          created_at: string;
+          details: string;
+          eta: string | null;
+          gb_end: string | null;
+          gb_launch: string | null;
+          gb_launch_precision: Database["public"]["Enums"]["date_precision"];
+          ic_date: string;
+          id: string;
+          manufacturer: string | null;
+          material: string | null;
+          notes: string | null;
+          original_eta: string | null;
+          profile: string;
+          revision: number | null;
+          sales_graph: string | null;
+          sculpt: string[] | null;
+          seed_color: string | null;
+          ship_date: string | null;
+          shipped: boolean | null;
+          short_id: string;
+          status: Database["public"]["Enums"]["keyset_status"] | null;
+          status_override: Database["public"]["Enums"]["keyset_status"] | null;
+          supplemental_images: string[];
+          thumbnail: string;
+          updated_at: string;
+          sort_designer: string | null;
+        };
+        ComputedFields: "sort_designer";
+        Insert: {
+          _eta?: string | null;
+          _eta_precision?: Database["public"]["Enums"]["date_precision"] | null;
+          _original_eta?: string | null;
+          _original_eta_precision?: Database["public"]["Enums"]["date_precision"] | null;
+          _ship_date?: string | null;
+          _ship_date_precision?: Database["public"]["Enums"]["date_precision"] | null;
+          colorway?: string | null;
+          created_at?: string | null;
+          details?: string | null;
+          eta?: string | null;
+          gb_end?: string | null;
+          gb_launch?: string | null;
+          gb_launch_precision?: Database["public"]["Enums"]["date_precision"] | null;
+          ic_date?: string | null;
+          id?: string | null;
+          manufacturer?: string | null;
+          material?: string | null;
+          notes?: string | null;
+          original_eta?: string | null;
+          profile?: string | null;
+          revision?: number | null;
+          sales_graph?: string | null;
+          sculpt?: string[] | null;
+          seed_color?: string | null;
+          ship_date?: string | null;
+          shipped?: boolean | null;
+          short_id?: string | null;
+          status?: never;
+          status_override?: Database["public"]["Enums"]["keyset_status"] | null;
+          supplemental_images?: string[] | null;
+          thumbnail?: string | null;
+          updated_at?: string | null;
+        };
+        Update: {
+          _eta?: string | null;
+          _eta_precision?: Database["public"]["Enums"]["date_precision"] | null;
+          _original_eta?: string | null;
+          _original_eta_precision?: Database["public"]["Enums"]["date_precision"] | null;
+          _ship_date?: string | null;
+          _ship_date_precision?: Database["public"]["Enums"]["date_precision"] | null;
+          colorway?: string | null;
+          created_at?: string | null;
+          details?: string | null;
+          eta?: string | null;
+          gb_end?: string | null;
+          gb_launch?: string | null;
+          gb_launch_precision?: Database["public"]["Enums"]["date_precision"] | null;
+          ic_date?: string | null;
+          id?: string | null;
+          manufacturer?: string | null;
+          material?: string | null;
+          notes?: string | null;
+          original_eta?: string | null;
+          profile?: string | null;
+          revision?: number | null;
+          sales_graph?: string | null;
+          sculpt?: string[] | null;
+          seed_color?: string | null;
+          ship_date?: string | null;
+          shipped?: boolean | null;
+          short_id?: string | null;
+          status?: never;
+          status_override?: Database["public"]["Enums"]["keyset_status"] | null;
+          supplemental_images?: string[] | null;
+          thumbnail?: string | null;
+          updated_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "keysets_manufacturer_fkey";
+            columns: ["manufacturer"];
+            isOneToOne: false;
+            referencedRelation: "manufacturers";
+            referencedColumns: ["name"];
+          },
+          {
+            foreignKeyName: "keysets_material_fkey";
+            columns: ["material"];
+            isOneToOne: false;
+            referencedRelation: "materials";
+            referencedColumns: ["name"];
+          },
+          {
+            foreignKeyName: "keysets_profile_fkey";
+            columns: ["profile"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["name"];
+          },
+        ];
+      };
+    };
+    Functions: {
+      admin_designer_options: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          auth_user_id: string;
+          username: string;
+        }[];
+      };
+      admin_set_user_admin: {
+        Args: { p_is_admin: boolean; p_user_id: string };
+        Returns: undefined;
+      };
+      admin_set_user_designer: {
+        Args: { p_designer_username?: string; p_user_id: string };
+        Returns: undefined;
+      };
+      admin_users: {
+        Args: {
+          p_after_id?: string;
+          p_after_null?: boolean;
+          p_after_value?: string;
+          p_query?: string;
+          p_roles?: string[];
+          p_sort_by?: string;
+          p_sort_dir?: string;
+        };
+        Returns: {
+          avatar_color: Database["public"]["Enums"]["avatar_color"];
+          avatar_url: string;
+          created_at: string;
+          designer_username: string;
+          email: string;
+          id: string;
+          is_admin: boolean;
+          is_editor: boolean;
+          last_sign_in_at: string;
+          name: string;
+          sort_value: string;
+        }[];
+      };
+      catalogue_designers: { Args: Record<PropertyKey, never>; Returns: string[] };
+      create_keyset: {
+        Args: {
+          p_colorway: string;
+          p_details: string;
+          p_eta?: string;
+          p_eta_precision?: Database["public"]["Enums"]["date_precision"];
+          p_gb_end?: string;
+          p_gb_launch?: string;
+          p_gb_launch_precision?: Database["public"]["Enums"]["date_precision"];
+          p_ic_date: string;
+          p_id?: string;
+          p_manufacturer?: string;
+          p_notes?: string;
+          p_original_eta?: string;
+          p_original_eta_precision?: Database["public"]["Enums"]["date_precision"];
+          p_profile: string;
+          p_revision?: number;
+          p_sales_graph?: string;
+          p_sculpt?: string[];
+          p_seed_color?: string;
+          p_ship_date?: string;
+          p_ship_date_precision?: Database["public"]["Enums"]["date_precision"];
+          p_shipped?: boolean;
+          p_status_override?: Database["public"]["Enums"]["keyset_status"];
+          p_thumbnail: string;
+        };
+        Returns: {
+          _eta: string | null;
+          _eta_precision: Database["public"]["Enums"]["date_precision"] | null;
+          _original_eta: string | null;
+          _original_eta_precision: Database["public"]["Enums"]["date_precision"] | null;
+          _ship_date: string | null;
+          _ship_date_precision: Database["public"]["Enums"]["date_precision"] | null;
+          colorway: string;
+          created_at: string;
+          details: string;
+          eta: string | null;
+          gb_end: string | null;
+          gb_launch: string | null;
+          gb_launch_precision: Database["public"]["Enums"]["date_precision"];
+          ic_date: string;
+          id: string;
+          manufacturer: string | null;
+          material: string | null;
+          notes: string | null;
+          original_eta: string | null;
+          profile: string;
+          revision: number | null;
+          sales_graph: string | null;
+          sculpt: string[] | null;
+          seed_color: string | null;
+          ship_date: string | null;
+          shipped: boolean | null;
+          short_id: string;
+          status: Database["public"]["Enums"]["keyset_status"] | null;
+          status_override: Database["public"]["Enums"]["keyset_status"] | null;
+          supplemental_images: string[];
+          thumbnail: string;
+          updated_at: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "keysets_with_status";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
+      current_designer_username: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          designer_username: string;
+        }[];
+      };
+      current_roles: {
+        Args: Record<PropertyKey, never>;
+        Returns: Database["public"]["Enums"]["account_role"][];
+      };
+      designer_management_list: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          can_delete: boolean;
+          created_at: string;
+          keyset_count: number;
+          username: string;
+        }[];
+      };
+      grant_editor: { Args: { target_user_id: string }; Returns: undefined };
+      is_last_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      keyset_results: {
+        Args: {
+          p_category?: Database["public"]["Enums"]["user_keyset_category"];
+          p_cherry?: boolean;
+          p_designers?: string[];
+          p_group_by?: string;
+          p_profiles?: string[];
+          p_query?: string;
+          p_regions?: string[];
+          p_saved_categories?: Database["public"]["Enums"]["user_keyset_category"][];
+          p_shipped?: boolean;
+          p_sort_by?: string;
+          p_sort_dir?: string;
+          p_tab?: string;
+          p_vendors?: string[];
+        };
+        Returns: {
+          _eta: string | null;
+          _eta_precision: Database["public"]["Enums"]["date_precision"] | null;
+          _original_eta: string | null;
+          _original_eta_precision: Database["public"]["Enums"]["date_precision"] | null;
+          _ship_date: string | null;
+          _ship_date_precision: Database["public"]["Enums"]["date_precision"] | null;
+          colorway: string;
+          created_at: string;
+          details: string;
+          eta: string | null;
+          gb_end: string | null;
+          gb_launch: string | null;
+          gb_launch_precision: Database["public"]["Enums"]["date_precision"];
+          group_by: string | null;
+          group_count: number | null;
+          group_sort: string | null;
+          group_value: string | null;
+          ic_date: string;
+          id: string;
+          manufacturer: string | null;
+          material: string | null;
+          notes: string | null;
+          original_eta: string | null;
+          profile: string;
+          revision: number | null;
+          sales_graph: string | null;
+          sculpt: string[] | null;
+          seed_color: string | null;
+          ship_date: string | null;
+          shipped: boolean | null;
+          short_id: string;
+          sort_designer: string | null;
+          sort_vendor: string | null;
+          status: Database["public"]["Enums"]["keyset_status"] | null;
+          status_override: Database["public"]["Enums"]["keyset_status"] | null;
+          supplemental_images: string[];
+          thumbnail: string;
+          updated_at: string;
+          vendors: string[] | null;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "keyset_result_entries";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
+      link_designer_user: {
+        Args: { p_auth_user_id: string; p_designer_username: string };
+        Returns: undefined;
+      };
+      listing_regions: { Args: Record<PropertyKey, never>; Returns: string[] };
+      listing_vendors: { Args: Record<PropertyKey, never>; Returns: string[] };
+      revoke_editor: { Args: { target_user_id: string }; Returns: undefined };
+      search_keysets: {
+        Args: { p_query: string };
+        Returns: {
+          _eta: string | null;
+          _eta_precision: Database["public"]["Enums"]["date_precision"] | null;
+          _original_eta: string | null;
+          _original_eta_precision: Database["public"]["Enums"]["date_precision"] | null;
+          _ship_date: string | null;
+          _ship_date_precision: Database["public"]["Enums"]["date_precision"] | null;
+          colorway: string;
+          created_at: string;
+          details: string;
+          eta: string | null;
+          gb_end: string | null;
+          gb_launch: string | null;
+          gb_launch_precision: Database["public"]["Enums"]["date_precision"];
+          ic_date: string;
+          id: string;
+          manufacturer: string | null;
+          material: string | null;
+          notes: string | null;
+          original_eta: string | null;
+          profile: string;
+          revision: number | null;
+          sales_graph: string | null;
+          sculpt: string[] | null;
+          seed_color: string | null;
+          ship_date: string | null;
+          shipped: boolean | null;
+          short_id: string;
+          status: Database["public"]["Enums"]["keyset_status"] | null;
+          status_override: Database["public"]["Enums"]["keyset_status"] | null;
+          supplemental_images: string[];
+          thumbnail: string;
+          updated_at: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "keysets_with_status";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
+      sort_designer: {
+        Args: { "": Database["public"]["Views"]["keysets_with_status"]["Row"] };
+        Returns: {
+          error: true;
+        } & "the function public.sort_designer with parameter or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache";
+      };
+      unlink_designer_user: { Args: { p_designer_username: string }; Returns: undefined };
+    };
+    Enums: {
+      account_role: "admin" | "designer" | "editor";
+      avatar_color:
+        | "red"
+        | "pink"
+        | "purple"
+        | "deep-purple"
+        | "indigo"
+        | "blue"
+        | "light-blue"
+        | "cyan"
+        | "teal"
+        | "green"
+        | "light-green"
+        | "lime"
+        | "yellow"
+        | "amber"
+        | "orange"
+        | "deep-orange"
+        | "brown"
+        | "grey"
+        | "blue-grey"
+        | "beige";
+      contrast_preference: "system" | "standard" | "medium" | "high";
+      date_precision: "day" | "week" | "month" | "quarter" | "year";
+      density_preference: "small" | "medium" | "large";
+      keyset_status: "ic" | "future" | "ongoing" | "closed" | "canceled";
+      theme_preference: "system" | "light" | "dark";
+      user_keyset_category: "favorites" | "bought" | "hidden";
+      view_preference: "card" | "list";
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
+  };
+};
 
-type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">;
 
-type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">];
 
 export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never = never
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
       DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
-      Row: infer R
+      Row: infer R;
     }
     ? R
     : never
   : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
-  ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
-      Row: infer R
-    }
-    ? R
-    : never
-  : never
+    ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R;
+      }
+      ? R
+      : never
+    : never;
 
 export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Insert: infer I
+      Insert: infer I;
     }
     ? I
     : never
   : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
-  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
-      Insert: infer I
-    }
-    ? I
-    : never
-  : never
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I;
+      }
+      ? I
+      : never
+    : never;
 
 export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Update: infer U
+      Update: infer U;
     }
     ? U
     : never
   : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
-  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
-      Update: infer U
-    }
-    ? U
-    : never
-  : never
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U;
+      }
+      ? U
+      : never
+    : never;
 
 export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never
+    : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
   : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
-  ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
-  : never
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never;
 
 export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never
+    : never) = never,
 > = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
   : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
-  ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
-  : never
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never;
 
 export const Constants = {
-  "graphql_public": {
-          Enums: {
-            
-          }
-        },"public": {
-          Enums: {
-            "account_role": ["admin", "designer", "editor"],"avatar_color": ["red", "pink", "purple", "deep-purple", "indigo", "blue", "light-blue", "cyan", "teal", "green", "light-green", "lime", "yellow", "amber", "orange", "deep-orange", "brown", "grey", "blue-grey", "beige"],"contrast_preference": ["system", "standard", "medium", "high"],"date_precision": ["day", "week", "month", "quarter", "year"],"density_preference": ["small", "medium", "large"],"keyset_status": ["ic", "future", "ongoing", "closed", "canceled"],"theme_preference": ["system", "light", "dark"],"user_keyset_category": ["favorites", "bought", "hidden"],"view_preference": ["card", "list"]
-          }
-        }
-} as const
+  graphql_public: {
+    Enums: {},
+  },
+  public: {
+    Enums: {
+      account_role: ["admin", "designer", "editor"],
+      avatar_color: [
+        "red",
+        "pink",
+        "purple",
+        "deep-purple",
+        "indigo",
+        "blue",
+        "light-blue",
+        "cyan",
+        "teal",
+        "green",
+        "light-green",
+        "lime",
+        "yellow",
+        "amber",
+        "orange",
+        "deep-orange",
+        "brown",
+        "grey",
+        "blue-grey",
+        "beige",
+      ],
+      contrast_preference: ["system", "standard", "medium", "high"],
+      date_precision: ["day", "week", "month", "quarter", "year"],
+      density_preference: ["small", "medium", "large"],
+      keyset_status: ["ic", "future", "ongoing", "closed", "canceled"],
+      theme_preference: ["system", "light", "dark"],
+      user_keyset_category: ["favorites", "bought", "hidden"],
+      view_preference: ["card", "list"],
+    },
+  },
+} as const;

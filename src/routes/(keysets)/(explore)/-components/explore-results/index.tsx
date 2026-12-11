@@ -38,6 +38,7 @@ export interface ExploreResultsProps {
   cherry?: boolean;
   regions?: ReadonlyArray<string>;
   vendors?: ReadonlyArray<string>;
+  designers?: ReadonlyArray<string>;
   shipped?: boolean;
   savedCategories?: ReadonlyArray<ExploreSavedCategory>;
 }
@@ -58,6 +59,7 @@ export function ExploreResults(props: ExploreResultsProps) {
               props.cherry,
               props.regions,
               props.vendors,
+              props.designers,
               props.shipped,
               props.savedCategories,
             ])
@@ -111,6 +113,7 @@ function ResultsData({
   cherry,
   regions,
   vendors,
+  designers,
   shipped,
   savedCategories,
 }: ExploreResultsProps) {
@@ -126,6 +129,7 @@ function ResultsData({
       profiles,
       regions,
       vendors,
+      designers,
       shipped,
       cherry,
       savedCategories,
@@ -158,6 +162,7 @@ function ResultsData({
           !cherry &&
           regions === undefined &&
           vendors === undefined &&
+          designers === undefined &&
           shipped === undefined &&
           savedCategories === undefined
             ? copy.panel[tab]

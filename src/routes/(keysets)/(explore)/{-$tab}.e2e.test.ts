@@ -301,6 +301,81 @@ test("profile filters persist across tabs and reloads", async ({ explorePage, pa
   await expect(page).toHaveURL((url) => !url.searchParams.has("profiles"));
 });
 
+catalogueTest(
+  "designer filters persist across tabs and reloads",
+  async ({ page, supabaseAdmin, testStack }) => {
+    const suffix = randomUUID().replaceAll("-", "");
+    const profile = `Designer UI ${suffix}`;
+    const designer = `designer-ui-${suffix}`;
+    const otherDesigner = `designer-ui-other-${suffix}`;
+    const selectedId = `designer-ui-selected-${suffix}`;
+    const otherId = `designer-ui-other-${suffix}`;
+    testStack.defer(async () => {
+      await supabaseAdmin.from("keysets").delete().in("id", [selectedId, otherId]).throwOnError();
+      await supabaseAdmin
+        .from("designers")
+        .delete()
+        .in("username", [designer, otherDesigner])
+        .throwOnError();
+      await supabaseAdmin.from("profiles").delete().eq("name", profile).throwOnError();
+    });
+    await supabaseAdmin.from("profiles").insert({ name: profile }).throwOnError();
+    await supabaseAdmin
+      .from("designers")
+      .insert([{ username: designer }, { username: otherDesigner }])
+      .throwOnError();
+    await seedKeysets([
+      {
+        id: selectedId,
+        profile,
+        colorway: "Selected",
+        ic_date: "2020-01-01",
+        thumbnail: "",
+        details: "",
+        designers: [designer],
+      },
+      {
+        id: otherId,
+        profile,
+        colorway: "Not selected",
+        ic_date: "2020-01-01",
+        thumbnail: "",
+        details: "",
+        designers: [otherDesigner],
+      },
+    ]);
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/archive");
+    await page.getByRole("button", { name: "Sort and filter" }).click();
+    const sheet = page.getByRole("dialog", { name: "Sort and filter" });
+    await sheet.getByRole("button", { name: "Select no Designers" }).click();
+    const designers = sheet.getByRole("combobox", { name: "Designers" });
+    await designers.click();
+    await page.getByRole("option", { name: designer, exact: true }).click();
+    await page.keyboard.press("Escape");
+
+    await expect(page.getByRole("heading", { name: `${profile} Selected` })).toBeVisible();
+    await expect(page.getByRole("heading", { name: `${profile} Not selected` })).toHaveCount(0);
+    await expect(page).toHaveURL(
+      (url) => url.searchParams.get("designers") === JSON.stringify([designer]),
+    );
+    await page.getByRole("link", { name: "Live", exact: true }).click();
+    await expect(page).toHaveURL((url) => url.searchParams.has("designers"));
+    await page.getByRole("link", { name: "Archive", exact: true }).click();
+    await page.reload();
+
+    await page.getByRole("button", { name: "Sort and filter" }).click();
+    await expect(
+      page.getByRole("dialog", { name: "Sort and filter" }).getByRole("combobox", {
+        name: "Designers",
+      }),
+    ).toHaveValue(designer);
+    await expect(page.getByRole("heading", { name: `${profile} Selected` })).toBeVisible();
+    await expect(page.getByRole("heading", { name: `${profile} Not selected` })).toHaveCount(0);
+  },
+);
+
 test("stale and malformed filter selections remain editable", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const search = new URLSearchParams({
@@ -308,6 +383,7 @@ test("stale and malformed filter selections remain editable", async ({ page }) =
     cherry: "true",
     regions: JSON.stringify(["Old region", "", "Old region"]),
     vendors: JSON.stringify(["Old vendor", "", "Old vendor"]),
+    designers: JSON.stringify(["Old designer", "", "Old designer"]),
   });
   await page.goto(`/archive?${search}`);
   await page.getByRole("button", { name: "Sort and filter" }).click();
@@ -315,10 +391,12 @@ test("stale and malformed filter selections remain editable", async ({ page }) =
   const profiles = sheet.getByRole("combobox", { name: "Profiles" });
   const regions = sheet.getByRole("combobox", { name: "Regions" });
   const vendors = sheet.getByRole("combobox", { name: "Vendors" });
+  const designers = sheet.getByRole("combobox", { name: "Designers" });
   await expect(profiles).toHaveValue("Old profile");
   await expect(sheet.getByRole("button", { name: "Any Cherry" })).toBePressed();
   await expect(regions).toHaveValue("Old region");
   await expect(vendors).toHaveValue("Old vendor");
+  await expect(designers).toHaveValue("Old designer");
 
   await profiles.click();
   await page.getByRole("option", { name: "Old profile" }).click();
@@ -330,10 +408,15 @@ test("stale and malformed filter selections remain editable", async ({ page }) =
 
   await sheet.getByRole("button", { name: "Select all Regions" }).click();
   await sheet.getByRole("button", { name: "Select all Vendors" }).click();
+  await sheet.getByRole("button", { name: "Select all Designers" }).click();
   await expect(regions).toHaveValue("All selected");
   await expect(vendors).toHaveValue("All selected");
+  await expect(designers).toHaveValue("All selected");
   await expect(page).toHaveURL(
-    (url) => !url.searchParams.has("regions") && !url.searchParams.has("vendors"),
+    (url) =>
+      !url.searchParams.has("regions") &&
+      !url.searchParams.has("vendors") &&
+      !url.searchParams.has("designers"),
   );
 });
 

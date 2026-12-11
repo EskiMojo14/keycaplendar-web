@@ -5,7 +5,7 @@ ordered group occurrences from the invoker-security `keyset_result_entries`
 view. Filtering, grouping and sorting happen before the Data API applies the
 requested page range.
 
-Explore's profile, listing region and vendor filters are applied inside the RPC
+Explore's designer, profile, listing region and vendor filters are applied inside the RPC
 before group totals and pagination. An omitted selection includes all values,
 including values added later; an empty selection matches no sets. Selections
 are stored in the URL and retained across Explore tabs. Values within a filter
@@ -15,9 +15,10 @@ filters are unrestricted. Vendor grouping includes only vendors whose listings
 match the active listing filters, and group totals reflect those occurrences.
 Duplicate and blank URL selections are removed; selected values no longer in
 the catalogue remain visible and removable until the user clears them.
-Region and vendor options are read through invoker-security RPCs returning
-complete arrays, avoiding Data API row limits; regions come from listings and
-vendors from the vendor catalogue.
+Designer, region and vendor options are read through invoker-security RPCs
+returning complete arrays, avoiding Data API row limits; designers and vendors
+come from their catalogues, and regions come from listings. When grouping by
+designer, the designer filter retains only the selected designer occurrences.
 The profile filter's Any Cherry action uses the live `profiles.cherry` tag
 inside the results RPC, rather than saving a snapshot of profile names. It
 survives tab changes and reloads; editing the profile selection replaces the

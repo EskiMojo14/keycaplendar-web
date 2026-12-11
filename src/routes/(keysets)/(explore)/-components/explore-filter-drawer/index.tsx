@@ -52,6 +52,8 @@ export interface ExploreFilterDrawerProps extends SortSelection<KeysetSortBy> {
   onRegionsChange: (regions: ReadonlyArray<string> | undefined) => void;
   vendors?: ReadonlyArray<string>;
   onVendorsChange: (vendors: ReadonlyArray<string> | undefined) => void;
+  designers?: ReadonlyArray<string>;
+  onDesignersChange: (designers: ReadonlyArray<string> | undefined) => void;
   shipped?: boolean;
   onShippedChange: (shipped: boolean | undefined) => void;
   savedCategories?: ReadonlyArray<ExploreSavedCategory>;
@@ -115,6 +117,8 @@ export function ExploreFilterDrawer({
   onRegionsChange,
   vendors,
   onVendorsChange,
+  designers,
+  onDesignersChange,
   shipped,
   onShippedChange,
   savedCategories,
@@ -201,6 +205,15 @@ export function ExploreFilterDrawer({
                 <hr aria-hidden="true" />
               </>
             )}
+            <CatalogueFilter
+              kind="profiles"
+              value={profiles}
+              onChange={onProfilesChange}
+              cherry={cherry}
+              onCherryChange={onCherryChange}
+              icon={<MdSymbol>keyboard_keys</MdSymbol>}
+            />
+            <hr aria-hidden="true" />
             <fieldset {...bem({ element: "chip-group" })}>
               <legend {...bem({ element: "filter-label" })}>{copy.filters.filter.shipping}</legend>
               <div {...bem({ element: "chips" })}>
@@ -224,12 +237,10 @@ export function ExploreFilterDrawer({
             </fieldset>
             <hr aria-hidden="true" />
             <CatalogueFilter
-              kind="profiles"
-              value={profiles}
-              onChange={onProfilesChange}
-              cherry={cherry}
-              onCherryChange={onCherryChange}
-              icon={<MdSymbol>keyboard_keys</MdSymbol>}
+              kind="designers"
+              value={designers}
+              onChange={onDesignersChange}
+              icon={<MdSymbol>person</MdSymbol>}
             />
             <hr aria-hidden="true" />
             <CatalogueFilter
@@ -253,6 +264,7 @@ export function ExploreFilterDrawer({
 }
 
 const filterErrors = {
+  designers: DesignersError,
   profiles: ProfilesError,
   regions: RegionsError,
   vendors: VendorsError,
@@ -288,6 +300,10 @@ function CatalogueFilter(props: CatalogueFilterProps) {
 
 function ProfilesError({ reset }: ErrorComponentProps) {
   return <FilterError reset={reset} label={copy.filters.filter.profiles} />;
+}
+
+function DesignersError({ reset }: ErrorComponentProps) {
+  return <FilterError reset={reset} label={copy.filters.filter.designers} />;
 }
 
 function RegionsError({ reset }: ErrorComponentProps) {

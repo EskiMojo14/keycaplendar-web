@@ -12,7 +12,7 @@ import type { AppSupabaseClient } from "#types/supabase";
 export type { KeysetResultPage as ExploreKeysetPage } from "#/routes/(keysets)/-result-queries";
 export type ExploreSavedCategory = Extract<UserKeysetCategory, "favorites" | "bought">;
 
-export type FilterKind = "profiles" | "regions" | "vendors";
+export type FilterKind = "designers" | "profiles" | "regions" | "vendors";
 
 export function catalogueFilterOptions(supabase: AppSupabaseClient, kind: FilterKind) {
   return queryOptions({
@@ -30,9 +30,11 @@ export function catalogueFilterOptions(supabase: AppSupabaseClient, kind: Filter
         }
         return data.map(({ name, cherry }) => ({ value: name, label: name, cherry }));
       }
-      const { data, error } = await supabase
-        .rpc(kind === "regions" ? "listing_regions" : "listing_vendors")
-        .abortSignal(signal);
+      const optionsQuery =
+        kind === "designers"
+          ? supabase.rpc("catalogue_designers")
+          : supabase.rpc(kind === "regions" ? "listing_regions" : "listing_vendors");
+      const { data, error } = await optionsQuery.abortSignal(signal);
       if (error) {
         if (!signal.aborted) console.error(`Could not load ${kind}.`, error);
         throw error;
@@ -71,6 +73,7 @@ export function exploreKeysetsOptions(
   profiles?: ReadonlyArray<string>,
   regions?: ReadonlyArray<string>,
   vendors?: ReadonlyArray<string>,
+  designers?: ReadonlyArray<string>,
   shipped?: boolean,
   cherry?: boolean,
   savedCategories?: ReadonlyArray<ExploreSavedCategory>,
@@ -85,5 +88,6 @@ export function exploreKeysetsOptions(
     shipped,
     cherry,
     savedCategories,
+    designers,
   });
 }

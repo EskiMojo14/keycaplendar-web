@@ -19,6 +19,7 @@ export const filters = {
     anyCherry: "Any Cherry",
     regions: "Regions",
     vendors: "Vendors",
+    designers: "Designers",
     loading: (label: string) => `Loading ${label.toLowerCase()}`,
     error: (label: string) => `Could not load ${label.toLowerCase()}.`,
     refreshError: (label: string) => `Could not refresh ${label.toLowerCase()}.`,
