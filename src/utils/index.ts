@@ -13,6 +13,23 @@ export const unsafeKeys: <T extends Record<PropertyKey, unknown>>(obj: T) => Arr
 export const wait = (duration: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, duration));
 
+const countryCodePattern = /^[A-Za-z]{2}$/;
+
+export function hasCountryCodeFormat(value: string) {
+  return countryCodePattern.test(value);
+}
+
+export function countryCodeToFlag(countryCode: string) {
+  if (!hasCountryCodeFormat(countryCode)) {
+    throw new RangeError("Country code must contain two ASCII letters");
+  }
+  const letters = countryCode.toUpperCase();
+  return String.fromCodePoint(
+    letters.charCodeAt(0) - 65 + 0x1f1e6,
+    letters.charCodeAt(1) - 65 + 0x1f1e6,
+  );
+}
+
 export const uniqBy = <T>(array: ReadonlyArray<T>, derive: (item: T) => unknown) => {
   const seen = new Set();
   return array.filter((item) => {

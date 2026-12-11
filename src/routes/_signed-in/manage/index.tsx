@@ -14,6 +14,7 @@ const manageBem = BEMHelper("manage-destinations");
 const backdrops = {
   profiles: materialShape("Gem"),
   designers: materialShape("Puffy"),
+  vendors: materialShape("Flower"),
   users: materialShape("Oval"),
 };
 
@@ -58,6 +59,13 @@ function RouteComponent() {
             backdrop={backdrops.designers}
             title={copy.editorList.destinations.designers.title}
             description={copy.editorList.destinations.designers.description}
+          />
+          <DestinationCard
+            to="/manage/vendors"
+            icon={<MdSymbol>storefront</MdSymbol>}
+            backdrop={backdrops.vendors}
+            title={copy.editorList.destinations.vendors.title}
+            description={copy.editorList.destinations.vendors.description}
           />
         </div>
       </section>

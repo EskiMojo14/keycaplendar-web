@@ -83,6 +83,13 @@ to editors and admins without revealing the linked account's identity. The
 button uses that snapshot; database constraints still handle concurrent changes.
 Renaming cascades to keyset assignments and account links, and refreshes
 catalogue and admin caches. Save errors remain in the dialog.
+Editors and admins can manage vendors at `/manage/vendors`. A vendor's optional
+country is stored as an uppercase two-letter country code. The form and
+database validate its format, not membership in the ISO list. Renaming a vendor
+updates its listings and review issues. Deleting a vendor also deletes its
+listings and their review issues, and directly associated vendor review issues;
+keysets remain. The confirmation describes these consequences. Changes refresh
+vendor filter options and cached catalogue results.
 The `/manage/users` page additionally
 requires the admin role. Signed-out visitors are sent to sign-in with their
 requested destination; signed-in users without the required role are sent to

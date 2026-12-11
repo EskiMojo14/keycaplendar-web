@@ -1,6 +1,28 @@
 import { afterEach, describe, expect, expectTypeOf, it, vi } from "vite-plus/test";
 
-import { assert, code, pluralise, promiseAllKeyed, uniqBy, unsafeKeys, wait } from ".";
+import {
+  assert,
+  code,
+  countryCodeToFlag,
+  pluralise,
+  promiseAllKeyed,
+  uniqBy,
+  unsafeKeys,
+  wait,
+} from ".";
+
+describe("countryCodeToFlag", () => {
+  it("converts uppercase and lowercase country codes to flag emoji", () => {
+    expect(countryCodeToFlag("GB")).toBe("🇬🇧");
+    expect(countryCodeToFlag("us")).toBe("🇺🇸");
+  });
+
+  it("rejects inputs that are not two ASCII letters", () => {
+    expect(() => countryCodeToFlag("G")).toThrow(RangeError);
+    expect(() => countryCodeToFlag("GBR")).toThrow(RangeError);
+    expect(() => countryCodeToFlag("é1")).toThrow(RangeError);
+  });
+});
 
 describe("assert", () => {
   it("narrows type guards and throws with the expected message", () => {
