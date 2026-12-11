@@ -34,8 +34,8 @@ import { deleteUserFn, getCurrentAccount } from "#/shared/lib/auth";
 import { useSoundEffect } from "#/shared/lib/feedback/sounds";
 import { getPreferences } from "#/shared/lib/preferences";
 import { showSnackbar, snackbarDismissed } from "#/shared/lib/snackbar";
-import type { createClient } from "#/shared/lib/supabase";
 import { useAppDispatch } from "#/shared/store/hooks";
+import type { AppSupabaseClient } from "#types/supabase";
 
 import {
   adminDesignerOptions,
@@ -101,7 +101,7 @@ function UserListError({ reset }: ErrorComponentProps) {
 }
 
 interface UserListResultsProps {
-  supabase: ReturnType<typeof createClient>;
+  supabase: AppSupabaseClient;
   filters: Parameters<typeof adminUsersOptions>[1];
 }
 
@@ -208,7 +208,7 @@ function useQueryErrorSnackbar(
 interface UserRowProps {
   user: AdminUser;
   designers: ReadonlyArray<AutocompleteFieldOption>;
-  supabase: ReturnType<typeof createClient>;
+  supabase: AppSupabaseClient;
   accountId: string;
 }
 

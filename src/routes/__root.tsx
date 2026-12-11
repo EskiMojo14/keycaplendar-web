@@ -1,5 +1,4 @@
 import { materialShape } from "@kyralabs/m3e-shapes";
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import { useMutation } from "@tanstack/react-query";
 import type { QueryClient } from "@tanstack/react-query";
@@ -85,7 +84,7 @@ import type { AppStore } from "#/shared/store";
 import { useAppDispatch } from "#/shared/store/hooks";
 import { defaultTab } from "#/utils/route";
 import { bypassLocalRequests, devAppUrls } from "#test/common/msw";
-import type { Database } from "#types/supabase";
+import type { AppSupabaseClient } from "#types/supabase";
 
 import { tabsSchema as exploreTabsSchema } from "./(keysets)/(explore)/-constants";
 import { DeleteAccountDialog } from "./-components/delete-account-dialog";
@@ -114,7 +113,7 @@ const addKeysetFab = (
 interface MyRouterContext {
   queryClient: QueryClient;
   store: AppStore;
-  supabase: SupabaseClient<Database>;
+  supabase: AppSupabaseClient;
 }
 
 interface RouteAppBarData {

@@ -26,14 +26,14 @@ import { useView } from "#/shared/components/prefs/context";
 import type { SortSelection } from "#/shared/components/sort-modal";
 import { MdSymbol } from "#/shared/components/symbol";
 import type { Keyset } from "#/shared/lib/keysets";
-import type { createClient } from "#/shared/lib/supabase";
+import type { AppSupabaseClient } from "#types/supabase";
 
 const bem = BEMHelper("search-results");
 const errorBackdrop = materialShape("Bun");
 
 interface SearchResultsProps {
   query: string;
-  supabase: ReturnType<typeof createClient>;
+  supabase: AppSupabaseClient;
   accountId: string | null;
   sort: SortSelection<SearchSortBy>;
   groupBy: KeysetGrouping;
