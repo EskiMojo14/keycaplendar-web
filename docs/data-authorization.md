@@ -65,7 +65,10 @@ role. Its `/manage/keysets/create` and `/manage/keysets/edit/$id` pages are
 non-indexable placeholders. The Add and Edit FABs use the same role check, but
 direct route access is guarded too. Data management groups profiles, designers,
 vendors, materials and manufacturers under `/manage/data`; its default tab is
-Profiles. Editors and admins can create and edit
+Profiles. Each tab filters its loaded names as the search query changes. The
+query is kept in `?query=`, ignores case, accents and surrounding whitespace,
+and is cleared when switching tabs. Browser Back restores the previous URL and
+its query. Editors and admins can create and edit
 profiles at `/manage/data/profiles` and delete profiles that no keysets use.
 Renaming a profile cascades to its keysets. The list displays each profile's
 keyset count; the database foreign key also rejects deletion when a profile is

@@ -3,6 +3,13 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
 import { ManageBack } from "#/routes/_signed-in/manage/-components/back";
+import { DataNoResults } from "#/routes/_signed-in/manage/data/-components/no-results";
+import { DataSearchAppBar } from "#/routes/_signed-in/manage/data/-components/search";
+import {
+  filterData,
+  useDataSearch,
+} from "#/routes/_signed-in/manage/data/-components/search/query";
+import * as dataCopy from "#/routes/_signed-in/manage/data/-copy";
 import {
   CreateVendorFab,
   VendorDialogs,
@@ -22,7 +29,12 @@ import styles from "#/routes/_signed-in/manage/data/-styles.css?url";
 
 export const Route = createFileRoute("/_signed-in/manage/data/vendors/")({
   staticData: {
-    appBar: { title: copy.title, navigation: <ManageBack /> },
+    appBar: {
+      search: (
+        <DataSearchAppBar from="/manage/data/vendors/" label={dataCopy.searchLabels.vendors} />
+      ),
+      navigation: <ManageBack />,
+    },
     fab: <CreateVendorFab />,
   },
   loader: async ({ context: { supabase, queryClient } }) => {
@@ -44,6 +56,8 @@ function RouteComponent() {
   const { supabase } = Route.useRouteContext();
   const dispatch = useAppDispatch();
   const vendors = useSuspenseQuery(getAllVendors(supabase));
+  const search = useDataSearch();
+  const matchingVendors = filterData(vendors.data, search, (vendor) => vendor.name);
   useFetchErrorSnackbar(
     vendors.isRefetchError,
     vendors.errorUpdatedAt,
@@ -63,20 +77,25 @@ function RouteComponent() {
   });
   return (
     <>
-      <VendorList
-        vendors={vendors.data}
-        onCreate={() => dispatch(modalOpened("createVendor"))}
-        onEdit={(name) => dispatch(modalOpened("updateVendor", { name }))}
-        onDelete={(name) =>
-          confirm({
-            heroIcon: <MdSymbol>delete</MdSymbol>,
-            title: copy.deleteLabel(name),
-            description: copy.deleteConfirmation(name),
-            confirmLabel: copy.deleteAction,
-            destructive: true,
-          }).then((confirmed) => confirmed && deletion.mutate(name))
-        }
-      />
+      <h1 className="data-management-title">{copy.title}</h1>
+      {vendors.data.length > 0 && matchingVendors.length === 0 ? (
+        <DataNoResults />
+      ) : (
+        <VendorList
+          vendors={matchingVendors}
+          onCreate={() => dispatch(modalOpened("createVendor"))}
+          onEdit={(name) => dispatch(modalOpened("updateVendor", { name }))}
+          onDelete={(name) =>
+            confirm({
+              heroIcon: <MdSymbol>delete</MdSymbol>,
+              title: copy.deleteLabel(name),
+              description: copy.deleteConfirmation(name),
+              confirmLabel: copy.deleteAction,
+              destructive: true,
+            }).then((confirmed) => confirmed && deletion.mutate(name))
+          }
+        />
+      )}
       <VendorDialogs />
     </>
   );

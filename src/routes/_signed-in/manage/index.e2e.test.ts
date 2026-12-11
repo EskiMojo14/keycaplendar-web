@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { http, HttpResponse } from "msw";
 
 import {
@@ -37,6 +39,11 @@ for (const { title, item, endpoint } of pages) {
     await expect(
       page.getByRole("heading", { name: `No ${title.toLowerCase()} yet` }),
     ).toBeVisible();
+    await page.getByRole("searchbox", { name: `Search ${title.toLowerCase()}` }).fill("missing");
+    await expect(
+      page.getByRole("heading", { name: `No ${title.toLowerCase()} yet` }),
+    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "No matching results" })).toHaveCount(0);
     const add = page.getByRole("button", { name: `Add a ${item}` });
     await add.focus();
     await page.keyboard.press("Enter");
@@ -67,6 +74,60 @@ test("data tabs support direct links and browser history", async ({ page }) => {
   );
   await page.goForward();
   await expect(page).toHaveURL("/manage/data/vendors");
+});
+
+test("data searches filter names, reset between tabs and restore from browser history", async ({
+  page,
+  localDatabase,
+  testStack,
+}) => {
+  const suffix = randomUUID();
+  const matchingName = `Café ${suffix}`;
+  const otherName = `Other ${suffix}`;
+  testStack.defer(async () => {
+    await localDatabase.sql`DELETE FROM public.profiles WHERE name IN (${matchingName}, ${otherName})`;
+    await localDatabase.sql`DELETE FROM public.designers WHERE username IN (${matchingName}, ${otherName})`;
+    await localDatabase.sql`DELETE FROM public.vendors WHERE name IN (${matchingName}, ${otherName})`;
+    await localDatabase.sql`DELETE FROM public.materials WHERE name IN (${matchingName}, ${otherName})`;
+    await localDatabase.sql`DELETE FROM public.manufacturers WHERE name IN (${matchingName}, ${otherName})`;
+  });
+  await localDatabase.sql`INSERT INTO public.profiles (name) VALUES (${matchingName}), (${otherName})`;
+  await localDatabase.sql`INSERT INTO public.designers (username) VALUES (${matchingName}), (${otherName})`;
+  await localDatabase.sql`INSERT INTO public.vendors (name, country) VALUES (${matchingName}, 'GB'), (${otherName}, 'GB')`;
+  await localDatabase.sql`INSERT INTO public.materials (name) VALUES (${matchingName}), (${otherName})`;
+  await localDatabase.sql`INSERT INTO public.manufacturers (name) VALUES (${matchingName}), (${otherName})`;
+
+  const query = `CAFE ${suffix}`;
+  await page.goto(`/manage/data/profiles?query=${encodeURIComponent(query)}`);
+  const tabs = page.getByRole("navigation", { name: "Data management" });
+  const profileSearch = page.getByRole("searchbox", { name: "Search profiles" });
+  await expect(profileSearch).toHaveValue(query);
+  await expect(page.getByText(matchingName, { exact: true })).toBeVisible();
+  await expect(page.getByText(otherName, { exact: true })).toHaveCount(0);
+
+  await tabs.getByRole("link", { name: "Designers" }).click();
+  await expect(page).toHaveURL("/manage/data/designers");
+  await page.goBack();
+  await expect(profileSearch).toHaveValue(query);
+  await expect(page.getByText(matchingName, { exact: true })).toBeVisible();
+  await page.goForward();
+
+  for (const title of ["Designers", "Vendors", "Materials", "Manufacturers"]) {
+    if (title !== "Designers") await tabs.getByRole("link", { name: title }).click();
+    const search = page.getByRole("searchbox", { name: `Search ${title.toLowerCase()}` });
+    await expect(search).toHaveValue("");
+    await expect(page.getByText(otherName, { exact: true })).toBeVisible();
+    await search.pressSequentially(query);
+    await expect(search).toHaveValue(query);
+    await expect(page.getByText(matchingName, { exact: true })).toBeVisible();
+    await expect(page.getByText(otherName, { exact: true })).toHaveCount(0);
+    await expect.poll(() => new URL(page.url()).searchParams.get("query")).toBe(query);
+    await search.fill(`missing-${suffix}`);
+    await expect(page.getByRole("heading", { name: "No matching results" })).toBeVisible();
+    await page.getByRole("button", { name: "Clear search" }).click();
+    await expect(search).toHaveValue("");
+    await expect(page.getByText(otherName, { exact: true })).toBeVisible();
+  }
 });
 
 test("the current data tab is visible on a narrow screen", async ({ page }) => {
