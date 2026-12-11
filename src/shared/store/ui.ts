@@ -6,6 +6,8 @@ type ModalProps = {
   exploreFilters: unknown;
   createProfile: unknown;
   updateProfile: { name: string };
+  createDesigner: unknown;
+  updateDesigner: { username: string };
 };
 
 export type Modal = keyof ModalProps;

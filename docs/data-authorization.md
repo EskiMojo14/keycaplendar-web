@@ -72,6 +72,17 @@ profile filter options; updates also invalidate cached keyset results and
 details. Creation and editing failures remain visible inside the dialog,
 preserving the entered values for a retry. During a save, the dialog remains
 open and its Cancel action is disabled until the request settles.
+Editors and admins can also create and rename designers at `/manage/designers`.
+The list shows each designer's keyset count. Deleting a designer removes their
+keyset assignments and directly associated catalogue review issues, but the
+database rejects deletion if it would leave any keyset without a designer.
+Account-linked designers cannot be deleted until an
+admin unlinks them on the Users page; the database enforces this restriction.
+The role-checked designer management RPC exposes a deletion-eligibility flag
+to editors and admins without revealing the linked account's identity. The
+button uses that snapshot; database constraints still handle concurrent changes.
+Renaming cascades to keyset assignments and account links, and refreshes
+catalogue and admin caches. Save errors remain in the dialog.
 The `/manage/users` page additionally
 requires the admin role. Signed-out visitors are sent to sign-in with their
 requested destination; signed-in users without the required role are sent to
@@ -170,7 +181,8 @@ request without waiting for a token refresh.
   nominate or remove Auth users as designers.
 - **Editor:** can create, update, and delete records in every public catalog
   table. Editors cannot read or modify Auth accounts or the private links
-  between Auth users and designer records. Removing a linked designer record
+  between Auth users and designer records, but can see whether deletion is
+  eligible. Removing a linked designer record
   requires an admin to unlink its Auth account first.
 - **Designer:** is derived from a private link between one Auth user and one
   designer record. Designers can update and delete keysets that list them as a

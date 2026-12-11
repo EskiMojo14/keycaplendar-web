@@ -511,6 +511,11 @@ isOneToOne: false
 "current_roles":
 { Args: Record<PropertyKey, never>; Returns: (Database["public"]['Enums']["account_role"])[]
                            },
+"designer_management_list":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "can_delete": boolean,"created_at": string,"keyset_count": number,"username": string
+            }[]
+                           },
 "grant_editor":
 { Args: { "target_user_id": string }; Returns: undefined
                            },
