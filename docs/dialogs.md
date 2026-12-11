@@ -59,6 +59,11 @@ open and associate that message with the relevant control.
 Use `headerContent` for controls such as tabs that should stay visible below
 the description while the body scrolls.
 
+Use `error` for an action failure that belongs inside the dialog. It is
+announced as an alert and appears in the error colour opposite the actions,
+wrapping as needed.
+Keep the error message concise and retain any input needed for a retry.
+
 Set `fullBleed` on `DialogContent` for edge-to-edge content. Its slot remains
 scrollable and has no component padding; add insets inside the content itself
 when needed. The content slot scrolls when its contents exceed the available

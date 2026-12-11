@@ -11,12 +11,14 @@ import type { DialogProps } from ".";
 type DialogDemoProps = Pick<DialogProps, "closedby" | "variant"> & {
   fullBleed?: boolean;
   heroIcon?: boolean;
+  showError?: boolean;
 };
 
 function DialogDemo({
   closedby = "any",
   fullBleed = false,
   heroIcon = false,
+  showError = false,
   variant = "alert",
 }: DialogDemoProps) {
   const [open, setOpen] = useState(false);
@@ -36,6 +38,7 @@ function DialogDemo({
             }
             heroIcon={heroIcon ? <MdSymbol size={24}>delete</MdSymbol> : undefined}
             fullBleed={fullBleed}
+            error={showError ? "Could not delete the keycap set." : undefined}
             actions={
               isStandard ? (
                 <Button color="filled" onClick={() => close()}>
@@ -72,7 +75,7 @@ function DialogDemo({
 const meta = preview.meta({
   title: "Components/Dialog",
   component: DialogDemo,
-  args: { closedby: "any", fullBleed: false, heroIcon: false, variant: "alert" },
+  args: { closedby: "any", fullBleed: false, heroIcon: false, showError: false, variant: "alert" },
   argTypes: {
     variant: {
       control: "select",
@@ -88,10 +91,13 @@ const meta = preview.meta({
     heroIcon: {
       control: "boolean",
     },
+    showError: {
+      control: "boolean",
+    },
   },
   parameters: {
     layout: "centered",
-    controls: { include: ["variant", "closedby", "fullBleed", "heroIcon"] },
+    controls: { include: ["variant", "closedby", "fullBleed", "heroIcon", "showError"] },
     docs: {
       description: {
         component:
@@ -109,6 +115,14 @@ export const HeroIcon = meta.story({
 
 export const FullBleed = meta.story({
   args: { fullBleed: true },
+});
+
+export const ActionError = meta.story({
+  args: { showError: true },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
+    await expect(canvas.getByRole("alert")).toHaveTextContent("Could not delete the keycap set.");
+  },
 });
 
 export const Standard = meta.story({
