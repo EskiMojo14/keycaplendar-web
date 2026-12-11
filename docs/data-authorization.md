@@ -63,7 +63,15 @@ enum constants.
 The Manage destination and its `/manage` layout require an editor or admin
 role. Its `/manage/keysets/create` and `/manage/keysets/edit/$id` pages are
 non-indexable placeholders. The Add and Edit FABs use the same role check, but
-direct route access is guarded too. The `/manage/users` page additionally
+direct route access is guarded too. Editors and admins can create and edit
+profiles at `/manage/profiles` and delete profiles that no keysets use.
+Renaming a profile cascades to its keysets. The list displays each profile's
+keyset count; the database foreign key also rejects deletion when a profile is
+in use. Successful profile changes invalidate the management list and Explore's
+profile filter options; updates also invalidate cached keyset results and
+details. Creation and editing failures remain visible inside the dialog,
+preserving the entered values for a retry.
+The `/manage/users` page additionally
 requires the admin role. Signed-out visitors are sent to sign-in with their
 requested destination; signed-in users without the required role are sent to
 Explore. Navigation visibility and route guards do not authorise server

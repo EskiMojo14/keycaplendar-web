@@ -3,6 +3,13 @@ export const description = "Manage the system settings and users";
 
 export const editorList = {
   title: "Editor",
+  destinations: {
+    profiles: {
+      title: "Profiles",
+      icon: "keyboard_keys",
+      description: "Manage keyset profiles.",
+    },
+  },
 };
 
 export const adminList = {

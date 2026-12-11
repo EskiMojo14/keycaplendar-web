@@ -1,6 +1,5 @@
 import {
   QueryErrorResetBoundary,
-  queryOptions,
   useQueryErrorResetBoundary,
   useSuspenseQuery,
 } from "@tanstack/react-query";
@@ -10,7 +9,11 @@ import BEMHelper from "react-bem-helper";
 
 import { exploreSortDefaults, type Tab } from "#/routes/(keysets)/(explore)/-constants";
 import * as copy from "#/routes/(keysets)/(explore)/-copy";
-import type { ExploreSavedCategory } from "#/routes/(keysets)/(explore)/-queries";
+import {
+  catalogueFilterOptions,
+  type ExploreSavedCategory,
+  type FilterKind,
+} from "#/routes/(keysets)/(explore)/-queries";
 import {
   keysetGroupingOptions,
   type KeysetGrouping,
@@ -28,13 +31,8 @@ import { SortControls, type SortSelection } from "#/shared/components/sort-modal
 import { MdSymbol } from "#/shared/components/symbol";
 import { CherriesSymbol } from "#/shared/components/symbol/cherries";
 import { ShippingOffSymbol } from "#/shared/components/symbol/shipping-off";
-import type { createClient } from "#/shared/lib/supabase";
 import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
-import {
-  exploreFiltersOpenChanged,
-  exploreFiltersToggled,
-  selectExploreFiltersOpen,
-} from "#/shared/store/ui";
+import { selectModalOpen, modalOpened, modalClosed } from "#/shared/store/ui";
 
 const bem = BEMHelper("explore-filter-drawer");
 const rootRouteApi = getRouteApi("__root__");
@@ -69,7 +67,7 @@ export function ExploreFiltersAction({
   modified = false,
   filtersModified = false,
 }: ExploreFiltersActionProps) {
-  const filtersOpen = useAppSelector(selectExploreFiltersOpen);
+  const filtersOpen = useAppSelector((state) => selectModalOpen(state, "exploreFilters"));
   const dispatch = useAppDispatch();
 
   return (
@@ -95,7 +93,7 @@ export function ExploreFiltersAction({
           <MdSymbol>filter_list</MdSymbol>
         </BadgedBox>
       }
-      onClick={() => dispatch(exploreFiltersToggled())}
+      onClick={() => dispatch(modalOpened("exploreFilters"))}
     />
   );
 }
@@ -123,12 +121,12 @@ export function ExploreFilterDrawer({
   onSavedCategoryToggle,
 }: ExploreFilterDrawerProps) {
   const { account } = rootRouteApi.useRouteContext();
-  const filtersOpen = useAppSelector(selectExploreFiltersOpen);
+  const filtersOpen = useAppSelector((state) => selectModalOpen(state, "exploreFilters"));
   const dispatch = useAppDispatch();
 
   useEffect(
     () => () => {
-      dispatch(exploreFiltersOpenChanged(false));
+      dispatch(modalClosed("exploreFilters"));
     },
     [dispatch],
   );
@@ -140,7 +138,9 @@ export function ExploreFilterDrawer({
   return (
     <SideSheet
       open={filtersOpen}
-      onOpenChange={(open) => dispatch(exploreFiltersOpenChanged(open))}
+      onOpenChange={(open) =>
+        dispatch(open ? modalOpened("exploreFilters") : modalClosed("exploreFilters"))
+      }
       title={copy.filters.label}
     >
       <section {...bem({ element: "section" })}>
@@ -252,8 +252,6 @@ export function ExploreFilterDrawer({
   );
 }
 
-type FilterKind = "profiles" | "regions" | "vendors";
-
 const filterErrors = {
   profiles: ProfilesError,
   regions: RegionsError,
@@ -267,34 +265,6 @@ interface CatalogueFilterProps {
   cherry?: boolean;
   onCherryChange?: (cherry: boolean) => void;
   icon?: React.ReactNode;
-}
-
-function filterOptions(supabase: ReturnType<typeof createClient>, kind: FilterKind) {
-  return queryOptions({
-    queryKey: ["explore-filter-options", kind],
-    queryFn: async ({ signal }) => {
-      if (kind === "profiles") {
-        const { data, error } = await supabase
-          .from("profiles")
-          .select("name, cherry")
-          .order("name")
-          .abortSignal(signal);
-        if (error) {
-          if (!signal.aborted) console.error("Could not load profiles.", error);
-          throw error;
-        }
-        return data.map(({ name, cherry }) => ({ value: name, label: name, cherry }));
-      }
-      const { data, error } = await supabase
-        .rpc(kind === "regions" ? "listing_regions" : "listing_vendors")
-        .abortSignal(signal);
-      if (error) {
-        if (!signal.aborted) console.error(`Could not load ${kind}.`, error);
-        throw error;
-      }
-      return data.map((name) => ({ value: name, label: name }));
-    },
-  });
 }
 
 function CatalogueFilter(props: CatalogueFilterProps) {
@@ -361,7 +331,7 @@ function CatalogueFilterData({
 }: CatalogueFilterProps) {
   const { supabase } = rootRouteApi.useRouteContext();
   const label = copy.filters.filter[kind];
-  const result = useSuspenseQuery(filterOptions(supabase, kind));
+  const result = useSuspenseQuery(catalogueFilterOptions(supabase, kind));
   useFetchErrorSnackbar(
     result.isRefetchError,
     result.errorUpdatedAt,
