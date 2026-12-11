@@ -1,0 +1,115 @@
+import { createClient } from "@supabase/supabase-js";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { http, HttpResponse } from "msw";
+import { useState } from "react";
+import { Provider } from "react-redux";
+import { expect, fn, waitFor } from "storybook/test";
+
+import { makeQueryClient } from "#/shared/lib/query";
+import { makeStore } from "#/shared/store";
+import preview from "#storybook/preview";
+import type { Database } from "#types/supabase";
+
+import { ColourForm, CreateColourFab, SystemForm } from ".";
+
+import "#/routes/_signed-in/manage/data/-styles.css";
+
+const supabase = createClient<Database>("https://colours.storybook.test", "storybook-public-key", {
+  auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+});
+const system = { name: "Example", is_generic: false, created_at: "2026-01-01T00:00:00Z" };
+const colour = {
+  system_name: "Example",
+  code: "Blue",
+  hex: "#123456",
+  created_at: system.created_at,
+};
+
+function Providers({ children }: { children: React.ReactNode }) {
+  const [queryClient] = useState(makeQueryClient);
+  const [store] = useState(makeStore);
+  return (
+    <Provider store={store}>
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    </Provider>
+  );
+}
+
+const meta = preview.meta({
+  title: "Features/Manage/Colours/Form",
+  component: ColourForm,
+  args: { supabase, systems: [system], onClose: fn() },
+  argTypes: {
+    supabase: { control: false },
+    systems: { control: false },
+    onClose: { control: false },
+    original: { control: false },
+  },
+  decorators: [
+    (Story) => (
+      <Providers>
+        <Story />
+      </Providers>
+    ),
+  ],
+});
+
+export const CreateColour = meta.story({
+  play: async ({ canvas }) => {
+    await waitFor(() =>
+      expect(canvas.getByRole("alertdialog", { name: "Create colour" })).toBeVisible(),
+    );
+    await expect(canvas.getByRole("textbox", { name: "Colour code" })).toHaveValue("");
+  },
+});
+
+export const EditColour = meta.story({
+  args: { original: colour },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("textbox", { name: "Colour code" })).toHaveValue("Blue");
+    await expect(canvas.getByRole("textbox", { name: "Hex colour" })).toHaveValue("#123456");
+  },
+});
+
+export const SaveError = meta.story({
+  args: { original: colour },
+  beforeEach({ msw }) {
+    msw.use(
+      http.patch("https://colours.storybook.test/rest/v1/colors", () =>
+        HttpResponse.json({ message: "Duplicate" }, { status: 409 }),
+      ),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    const code = canvas.getByRole("textbox", { name: "Colour code" });
+    await userEvent.clear(code);
+    await userEvent.type(code, "Other");
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(canvas.getByRole("alert")).toBeVisible());
+    await expect(code).toHaveValue("Other");
+  },
+});
+
+export const CreateSystem = meta.story({
+  render: ({ onClose }) => <SystemForm supabase={supabase} onClose={onClose} />,
+  play: async ({ canvas }) => {
+    await waitFor(() =>
+      expect(canvas.getByRole("alertdialog", { name: "Create colour system" })).toBeVisible(),
+    );
+    await expect(canvas.getByRole("textbox", { name: "Name" })).toHaveValue("");
+  },
+});
+
+export const EditSystem = meta.story({
+  render: ({ onClose }) => <SystemForm supabase={supabase} original={system} onClose={onClose} />,
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("textbox", { name: "Name" })).toHaveValue("Example");
+  },
+});
+
+export const CreateButton = meta.story({
+  render: () => <CreateColourFab />,
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: "Create colour" })).toBeVisible();
+  },
+});

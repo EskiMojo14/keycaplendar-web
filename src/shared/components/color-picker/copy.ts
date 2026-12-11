@@ -3,6 +3,7 @@ import { pluralise } from "#/utils";
 
 export const hex = "Hex colour";
 export const chooseColor = "Choose colour";
+export const noValidColour = "No valid hex colour entered. The picker starts at black.";
 export const hue = "Hue";
 export const chroma = "Chroma";
 export const tone = "Tone";

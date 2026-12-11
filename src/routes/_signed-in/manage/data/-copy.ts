@@ -9,6 +9,7 @@ export const searchLabels = {
   vendors: "Search vendors",
   materials: "Search materials",
   manufacturers: "Search manufacturers",
+  colours: "Search colours",
 };
 export const tabs = {
   profiles: "Profiles",
@@ -16,4 +17,5 @@ export const tabs = {
   vendors: "Vendors",
   materials: "Materials",
   manufacturers: "Manufacturers",
+  colours: "Colours",
 };

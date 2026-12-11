@@ -27,6 +27,7 @@ import {
   normalizeHex,
 } from "./hct";
 import type { HctChannel, HctColor } from "./hct";
+import { ColorSwatch } from "./swatch";
 
 const pickerBem = BEMHelper("color-picker");
 
@@ -311,21 +312,16 @@ export function ColorPicker({
         }
         interactiveLeadingIcon
         leadingIcon={
-          <span {...pickerBem({ element: "swatch" })} style={{ background: hex }}>
-            <input
-              {...pickerBem({ element: "native-input" })}
-              type="color"
-              ref={nativeRef}
-              name={name}
-              form={form}
-              aria-label={copy.chooseColor}
-              value={hex}
-              onChange={(event) => {
-                pickerActions.draftCleared();
-                commitHex(event.currentTarget.value);
-              }}
-            />
-          </span>
+          <ColorSwatch
+            ref={nativeRef}
+            name={name}
+            form={form}
+            value={hex}
+            onChange={(event) => {
+              pickerActions.draftCleared();
+              commitHex(event.currentTarget.value);
+            }}
+          />
         }
       />
       {channels.map((channel) => {

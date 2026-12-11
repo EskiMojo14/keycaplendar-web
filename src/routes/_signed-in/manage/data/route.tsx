@@ -43,6 +43,9 @@ function DataTabs() {
       <InternalLinkTab to="/manage/data/manufacturers" icon={<MdSymbol>factory</MdSymbol>}>
         {copy.tabs.manufacturers}
       </InternalLinkTab>
+      <InternalLinkTab to="/manage/data/colours" icon={<MdSymbol>palette</MdSymbol>}>
+        {copy.tabs.colours}
+      </InternalLinkTab>
     </TabNav>
   );
 }
