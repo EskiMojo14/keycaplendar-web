@@ -17,8 +17,14 @@ middleware is available through the typed helpers in
 For queued app feedback, see [Snackbars](snackbars.md).
 
 The `ui` slice holds transient state shared across the application shell and
-route content. Explore resets its filter sheet when its content unmounts, so
+route content. Its modal actions identify each modal by name; `modalOpened`
+accepts any required props, `modalClosed` removes them, and `selectModalOpen`
+and `selectModalProps` read their state. Explore resets its filter sheet when
+its content unmounts, so
 the sheet stays open across Explore tabs but closes when leaving the route.
+The profile creation and editing dialogs also close when leaving their route.
+The editing modal stores only the selected profile name; the dialog reads its
+initial values from the profile query and retains the draft during refreshes.
 This state is not persisted or included in server hydration.
 It also holds the active keyset detail-transition source. The router sets it
 synchronously before taking a navigation snapshot, so both a departing grid and

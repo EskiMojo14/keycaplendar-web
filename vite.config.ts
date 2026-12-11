@@ -204,8 +204,8 @@ const config = defineConfig({
     ],
   },
   optimizeDeps: {
-    // Avoid dependency-discovery reloads while data-fetching stories are running.
-    include: ["@supabase/supabase-js", "@tanstack/react-query"],
+    // Avoid dependency-discovery reloads while form and data-fetching stories are running.
+    include: ["@formisch/react", "@supabase/supabase-js", "@tanstack/react-query"],
   },
   resolve: {
     tsconfigPaths: true,

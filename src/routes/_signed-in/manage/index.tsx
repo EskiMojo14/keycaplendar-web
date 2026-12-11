@@ -11,7 +11,10 @@ import * as copy from "./-copy";
 import routeStyles from "./index.css?url";
 
 const manageBem = BEMHelper("manage-destinations");
-const usersBackdrop = materialShape("Oval");
+const backdrops = {
+  profiles: materialShape("Gem"),
+  users: materialShape("Oval"),
+};
 
 export const Route = createFileRoute("/_signed-in/manage/")({
   staticData: {
@@ -40,7 +43,15 @@ function RouteComponent() {
     <div {...manageBem()}>
       <section {...manageBem({ element: "section" })}>
         <h2 {...manageBem({ element: "heading" })}>{copy.editorList.title}</h2>
-        <div {...manageBem({ element: "grid" })}></div>
+        <div {...manageBem({ element: "grid" })}>
+          <DestinationCard
+            to="/manage/profiles"
+            icon={<MdSymbol>{copy.editorList.destinations.profiles.icon}</MdSymbol>}
+            backdrop={backdrops.profiles}
+            title={copy.editorList.destinations.profiles.title}
+            description={copy.editorList.destinations.profiles.description}
+          />
+        </div>
       </section>
       {account.roles.has("admin") && (
         <section {...manageBem({ element: "section" })}>
@@ -49,7 +60,7 @@ function RouteComponent() {
             <DestinationCard
               to="/manage/users"
               icon={<MdSymbol>{copy.adminList.destinations.users.icon}</MdSymbol>}
-              backdrop={usersBackdrop}
+              backdrop={backdrops.users}
               title={copy.adminList.destinations.users.title}
               description={copy.adminList.destinations.users.description}
             />

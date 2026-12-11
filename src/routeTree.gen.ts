@@ -24,6 +24,7 @@ import { Route as cssExtendedColorsV1Char123hexChar125DotcssRouteImport } from '
 import { Route as cssPalettesV1Char123hexChar125DotcssRouteImport } from './routes/(css)/palettes/v1/{$hex}[.]css'
 import { Route as keysetsKeysetsIdChar123DisplayNameChar125RouteImport } from './routes/(keysets)/keysets/$id.{-$displayName}'
 import { Route as SignedInManageKeysetsCreateRouteImport } from './routes/_signed-in/manage/keysets/create'
+import { Route as SignedInManageProfilesIndexRouteImport } from './routes/_signed-in/manage/profiles/index'
 import { Route as SignedInManageAdminUsersIndexRouteImport } from './routes/_signed-in/manage/_admin/users/index'
 import { Route as SignedInManageKeysetsEditIdRouteImport } from './routes/_signed-in/manage/keysets/edit/$id'
 
@@ -107,6 +108,12 @@ const SignedInManageKeysetsCreateRoute =
     path: '/create',
     getParentRoute: () => SignedInManageKeysetsRouteRoute,
   } as any)
+const SignedInManageProfilesIndexRoute =
+  SignedInManageProfilesIndexRouteImport.update({
+    id: '/profiles/',
+    path: '/profiles/',
+    getParentRoute: () => SignedInManageRouteRoute,
+  } as any)
 const SignedInManageAdminUsersIndexRoute =
   SignedInManageAdminUsersIndexRouteImport.update({
     id: '/users/',
@@ -135,6 +142,7 @@ export interface FileRoutesByFullPath {
   '/palettes/v1/{$hex}.css': typeof cssPalettesV1Char123hexChar125DotcssRoute
   '/keysets/$id/{-$displayName}': typeof keysetsKeysetsIdChar123DisplayNameChar125Route
   '/manage/keysets/create': typeof SignedInManageKeysetsCreateRoute
+  '/manage/profiles/': typeof SignedInManageProfilesIndexRoute
   '/manage/keysets/edit/$id': typeof SignedInManageKeysetsEditIdRoute
   '/manage/users/': typeof SignedInManageAdminUsersIndexRoute
 }
@@ -152,6 +160,7 @@ export interface FileRoutesByTo {
   '/palettes/v1/{$hex}.css': typeof cssPalettesV1Char123hexChar125DotcssRoute
   '/keysets/$id/{-$displayName}': typeof keysetsKeysetsIdChar123DisplayNameChar125Route
   '/manage/keysets/create': typeof SignedInManageKeysetsCreateRoute
+  '/manage/profiles': typeof SignedInManageProfilesIndexRoute
   '/manage/keysets/edit/$id': typeof SignedInManageKeysetsEditIdRoute
   '/manage/users': typeof SignedInManageAdminUsersIndexRoute
 }
@@ -172,6 +181,7 @@ export interface FileRoutesById {
   '/(css)/palettes/v1/{$hex}.css': typeof cssPalettesV1Char123hexChar125DotcssRoute
   '/(keysets)/keysets/$id/{-$displayName}': typeof keysetsKeysetsIdChar123DisplayNameChar125Route
   '/_signed-in/manage/keysets/create': typeof SignedInManageKeysetsCreateRoute
+  '/_signed-in/manage/profiles/': typeof SignedInManageProfilesIndexRoute
   '/_signed-in/manage/keysets/edit/$id': typeof SignedInManageKeysetsEditIdRoute
   '/_signed-in/manage/_admin/users/': typeof SignedInManageAdminUsersIndexRoute
 }
@@ -192,6 +202,7 @@ export interface FileRouteTypes {
     | '/palettes/v1/{$hex}.css'
     | '/keysets/$id/{-$displayName}'
     | '/manage/keysets/create'
+    | '/manage/profiles/'
     | '/manage/keysets/edit/$id'
     | '/manage/users/'
   fileRoutesByTo: FileRoutesByTo
@@ -209,6 +220,7 @@ export interface FileRouteTypes {
     | '/palettes/v1/{$hex}.css'
     | '/keysets/$id/{-$displayName}'
     | '/manage/keysets/create'
+    | '/manage/profiles'
     | '/manage/keysets/edit/$id'
     | '/manage/users'
   id:
@@ -228,6 +240,7 @@ export interface FileRouteTypes {
     | '/(css)/palettes/v1/{$hex}.css'
     | '/(keysets)/keysets/$id/{-$displayName}'
     | '/_signed-in/manage/keysets/create'
+    | '/_signed-in/manage/profiles/'
     | '/_signed-in/manage/keysets/edit/$id'
     | '/_signed-in/manage/_admin/users/'
   fileRoutesById: FileRoutesById
@@ -351,6 +364,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignedInManageKeysetsCreateRouteImport
       parentRoute: typeof SignedInManageKeysetsRouteRoute
     }
+    '/_signed-in/manage/profiles/': {
+      id: '/_signed-in/manage/profiles/'
+      path: '/profiles'
+      fullPath: '/manage/profiles/'
+      preLoaderRoute: typeof SignedInManageProfilesIndexRouteImport
+      parentRoute: typeof SignedInManageRouteRoute
+    }
     '/_signed-in/manage/_admin/users/': {
       id: '/_signed-in/manage/_admin/users/'
       path: '/users'
@@ -402,12 +422,14 @@ interface SignedInManageRouteRouteChildren {
   SignedInManageAdminRouteRoute: typeof SignedInManageAdminRouteRouteWithChildren
   SignedInManageKeysetsRouteRoute: typeof SignedInManageKeysetsRouteRouteWithChildren
   SignedInManageIndexRoute: typeof SignedInManageIndexRoute
+  SignedInManageProfilesIndexRoute: typeof SignedInManageProfilesIndexRoute
 }
 
 const SignedInManageRouteRouteChildren: SignedInManageRouteRouteChildren = {
   SignedInManageAdminRouteRoute: SignedInManageAdminRouteRouteWithChildren,
   SignedInManageKeysetsRouteRoute: SignedInManageKeysetsRouteRouteWithChildren,
   SignedInManageIndexRoute: SignedInManageIndexRoute,
+  SignedInManageProfilesIndexRoute: SignedInManageProfilesIndexRoute,
 }
 
 const SignedInManageRouteRouteWithChildren =

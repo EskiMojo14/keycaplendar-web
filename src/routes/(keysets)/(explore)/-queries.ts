@@ -1,15 +1,45 @@
-import type { Query } from "@tanstack/react-query";
+import { queryOptions, type Query } from "@tanstack/react-query";
 
 import type { Tab } from "#/routes/(keysets)/(explore)/-constants";
 import type { KeysetGrouping } from "#/routes/(keysets)/-components/keyset-group";
 import type { KeysetSortBy } from "#/routes/(keysets)/-components/keyset-sort";
 import { keysetResultsOptions } from "#/routes/(keysets)/-result-queries";
 import type { SortSelection } from "#/shared/components/sort-modal";
-import type { createClient } from "#/shared/lib/supabase";
 import type { UserKeysetCategory } from "#/shared/lib/user-keysets";
+import type { AppSupabaseClient } from "#types/supabase";
 
 export type { KeysetResultPage as ExploreKeysetPage } from "#/routes/(keysets)/-result-queries";
 export type ExploreSavedCategory = Extract<UserKeysetCategory, "favorites" | "bought">;
+
+export type FilterKind = "profiles" | "regions" | "vendors";
+
+export function catalogueFilterOptions(supabase: AppSupabaseClient, kind: FilterKind) {
+  return queryOptions({
+    queryKey: ["explore-filter-options", kind],
+    queryFn: async ({ signal }) => {
+      if (kind === "profiles") {
+        const { data, error } = await supabase
+          .from("profiles")
+          .select("name, cherry")
+          .order("name")
+          .abortSignal(signal);
+        if (error) {
+          if (!signal.aborted) console.error("Could not load profiles.", error);
+          throw error;
+        }
+        return data.map(({ name, cherry }) => ({ value: name, label: name, cherry }));
+      }
+      const { data, error } = await supabase
+        .rpc(kind === "regions" ? "listing_regions" : "listing_vendors")
+        .abortSignal(signal);
+      if (error) {
+        if (!signal.aborted) console.error(`Could not load ${kind}.`, error);
+        throw error;
+      }
+      return data.map((name) => ({ value: name, label: name }));
+    },
+  });
+}
 
 export function exploreKeysetsAccountKey(accountId: string | null) {
   return ["explore-keysets", accountId] as const;
@@ -32,7 +62,7 @@ export function exploreFavouriteResultsFilter(accountId: string) {
 }
 
 export function exploreKeysetsOptions(
-  supabase: ReturnType<typeof createClient>,
+  supabase: AppSupabaseClient,
   accountId: string | null,
   tab: Tab,
   sort: SortSelection<KeysetSortBy>,

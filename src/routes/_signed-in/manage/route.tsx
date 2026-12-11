@@ -6,4 +6,5 @@ export const Route = createFileRoute("/_signed-in/manage")({
   beforeLoad: ({ context: { account } }) => {
     ensureRole(account, editorRoles);
   },
+  staticData: { fab: null },
 });
