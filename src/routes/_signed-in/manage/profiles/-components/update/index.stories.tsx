@@ -135,6 +135,7 @@ export const UpdateError = meta.story({
       expect(canvas.getByRole("alert")).toHaveTextContent("Failed to update profile"),
     );
     await expect(name).toHaveValue("Example");
+    await expect(canvas.getByRole("button", { name: "Cancel" })).toBeEnabled();
   },
 });
 
@@ -151,7 +152,10 @@ export const Saving = meta.story({
     await userEvent.click(canvas.getByRole("button", { name: "Edit Cherry" }));
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
     await expect(canvas.getByRole("textbox", { name: "Name" })).toBeDisabled();
+    await expect(canvas.getByRole("button", { name: "Cancel" })).toBeDisabled();
     await expect(canvas.getByRole("button", { name: "Save" })).toHaveAttribute("aria-busy", "true");
+    await userEvent.keyboard("{Escape}");
+    await expect(canvas.getByRole("alertdialog", { name: "Edit profile" })).toBeVisible();
   },
 });
 
