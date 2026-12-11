@@ -70,7 +70,8 @@ keyset count; the database foreign key also rejects deletion when a profile is
 in use. Successful profile changes invalidate the management list and Explore's
 profile filter options; updates also invalidate cached keyset results and
 details. Creation and editing failures remain visible inside the dialog,
-preserving the entered values for a retry.
+preserving the entered values for a retry. During a save, the dialog remains
+open and its Cancel action is disabled until the request settles.
 The `/manage/users` page additionally
 requires the admin role. Signed-out visitors are sent to sign-in with their
 requested destination; signed-in users without the required role are sent to

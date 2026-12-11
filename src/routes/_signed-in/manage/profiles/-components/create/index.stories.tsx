@@ -103,6 +103,7 @@ export const CreationError = meta.story({
     await waitFor(() =>
       expect(canvas.getByRole("alert")).toHaveTextContent("Failed to create profile"),
     );
+    await expect(canvas.getByRole("button", { name: "Cancel" })).toBeEnabled();
   },
 });
 
@@ -121,9 +122,12 @@ export const Creating = meta.story({
     await userEvent.click(canvas.getByRole("button", { name: /^Create$/ }));
     await expect(canvas.getByRole("textbox", { name: "Name" })).toBeDisabled();
     await expect(canvas.getByRole("checkbox", { name: "Cherry" })).toBeDisabled();
+    await expect(canvas.getByRole("button", { name: "Cancel" })).toBeDisabled();
     await expect(canvas.getByRole("button", { name: /^Create$/ })).toHaveAttribute(
       "aria-busy",
       "true",
     );
+    await userEvent.keyboard("{Escape}");
+    await expect(canvas.getByRole("alertdialog", { name: "Create profile" })).toBeVisible();
   },
 });
