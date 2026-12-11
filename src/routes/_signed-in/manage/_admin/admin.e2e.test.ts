@@ -57,6 +57,8 @@ authenticatedTest("ordinary users cannot see or open Manage", async ({ page, nav
   await expect(page).toHaveURL("/");
   await page.goto("/manage/users");
   await expect(page).toHaveURL("/");
+  await page.goto("/manage/data/profiles");
+  await expect(page).toHaveURL("/");
   await expect(navigationBar.getLink("Manage")).toBeHidden();
 });
 

@@ -63,8 +63,10 @@ enum constants.
 The Manage destination and its `/manage` layout require an editor or admin
 role. Its `/manage/keysets/create` and `/manage/keysets/edit/$id` pages are
 non-indexable placeholders. The Add and Edit FABs use the same role check, but
-direct route access is guarded too. Editors and admins can create and edit
-profiles at `/manage/profiles` and delete profiles that no keysets use.
+direct route access is guarded too. Data management groups profiles, designers,
+vendors, materials and manufacturers under `/manage/data`; its default tab is
+Profiles. Editors and admins can create and edit
+profiles at `/manage/data/profiles` and delete profiles that no keysets use.
 Renaming a profile cascades to its keysets. The list displays each profile's
 keyset count; the database foreign key also rejects deletion when a profile is
 in use. Successful profile changes invalidate the management list and Explore's
@@ -72,7 +74,7 @@ profile filter options; updates also invalidate cached keyset results and
 details. Creation and editing failures remain visible inside the dialog,
 preserving the entered values for a retry. During a save, the dialog remains
 open and its Cancel action is disabled until the request settles.
-Editors and admins can also create and rename designers at `/manage/designers`.
+Editors and admins can also create and rename designers at `/manage/data/designers`.
 The list shows each designer's keyset count. Deleting a designer removes their
 keyset assignments and directly associated catalogue review issues, but the
 database rejects deletion if it would leave any keyset without a designer.
@@ -83,7 +85,7 @@ to editors and admins without revealing the linked account's identity. The
 button uses that snapshot; database constraints still handle concurrent changes.
 Renaming cascades to keyset assignments and account links, and refreshes
 catalogue and admin caches. Save errors remain in the dialog.
-Editors and admins can manage vendors at `/manage/vendors`. A vendor's optional
+Editors and admins can manage vendors at `/manage/data/vendors`. A vendor's optional
 country is stored as an uppercase two-letter country code. The form and
 database validate its format, not membership in the ISO list. Renaming a vendor
 updates its listings and review issues. Deleting a vendor also deletes its

@@ -24,7 +24,7 @@ import type {
   AdminUserDraft,
 } from "#/routes/_signed-in/manage/_admin/users/-components/list/item";
 import * as copy from "#/routes/_signed-in/manage/_admin/users/-copy";
-import { getAllDesigners } from "#/routes/_signed-in/manage/designers/-query";
+import { getAllDesigners } from "#/routes/_signed-in/manage/data/designers/-query";
 import { Button } from "#/shared/components/buttons/button";
 import { EmptyState } from "#/shared/components/empty-state";
 import { List } from "#/shared/components/list";

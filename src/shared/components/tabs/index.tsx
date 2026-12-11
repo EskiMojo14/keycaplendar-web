@@ -37,6 +37,7 @@ import { isLinkNavigationClick } from "#/shared/lib/links";
 import { mergeRefs } from "#/shared/lib/merge-refs";
 
 import * as copy from "./copy";
+import { revealTab } from "./scroll";
 
 const tabsBem = BEMHelper("tabs");
 
@@ -88,11 +89,28 @@ export function TabNav({
     const list = listRef.current;
     if (!list) return undefined;
 
-    synchronizeScrollability(list);
-    const resizeObserver = new ResizeObserver(() => synchronizeScrollability(list));
+    const synchronizeNavigation = () => {
+      synchronizeScrollability(list);
+      const current = list.querySelector<HTMLElement>(':scope > [aria-current="page"]');
+      if (current) revealTab(list, current);
+    };
+    synchronizeNavigation();
+    const resizeObserver = new ResizeObserver(synchronizeNavigation);
     resizeObserver.observe(list);
-    const mutationObserver = new MutationObserver(() => synchronizeScrollability(list));
-    mutationObserver.observe(list, { childList: true, subtree: true });
+    const mutationObserver = new MutationObserver((mutations) => {
+      const tabsChanged = mutations.some(
+        (mutation) =>
+          (mutation.type === "childList" && mutation.target === list) ||
+          (mutation.type === "attributes" && mutation.target.parentElement === list),
+      );
+      if (tabsChanged) synchronizeNavigation();
+    });
+    mutationObserver.observe(list, {
+      attributes: true,
+      attributeFilter: ["aria-current"],
+      childList: true,
+      subtree: true,
+    });
 
     return () => {
       resizeObserver.disconnect();
@@ -300,20 +318,6 @@ function updateTabStops(list: HTMLDivElement, focused: EventTarget | null = null
   const tabStop = available.find((tab) => tab === focused) ?? selected ?? available[0];
   for (const tab of tabs) tab.tabIndex = tab === tabStop ? 0 : -1;
   return selected;
-}
-
-function revealTab(list: HTMLDivElement, tab: HTMLElement) {
-  const listRect = list.getBoundingClientRect();
-  const tabRect = tab.getBoundingClientRect();
-  const startX = listRect.left + list.clientLeft;
-  const endX = startX + list.clientWidth;
-  const startY = listRect.top + list.clientTop;
-  const endY = startY + list.clientHeight;
-  const left = tabRect.left < startX ? tabRect.left - startX : Math.max(0, tabRect.right - endX);
-  const top = tabRect.top < startY ? tabRect.top - startY : Math.max(0, tabRect.bottom - endY);
-
-  // scrollIntoView also changes the browser's sequential focus starting point.
-  list.scrollBy({ left, top, behavior: "instant" });
 }
 
 function synchronizeScrollability(list: HTMLDivElement) {

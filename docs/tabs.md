@@ -198,6 +198,7 @@ Tabs fill the available width by default. `responsive` switches horizontal
 tabs to content width from the shared 905px large-tablet breakpoint. Narrow
 lists scroll rather than wrapping. Native thin scrollbars preserve an overflow
 affordance; keyboard and programmatic selection reveal the selected local tab.
+Route navigation reveals the current link on load, navigation and resize.
 Revealing an item scrolls only its list, without moving the page or changing
 the browser's sequential-focus starting point.
 Overflowing horizontal lists reserve a 52px leading offset for the first
