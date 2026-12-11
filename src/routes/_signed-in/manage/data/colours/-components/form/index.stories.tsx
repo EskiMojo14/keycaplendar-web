@@ -7,6 +7,8 @@ import { expect, fn, waitFor } from "storybook/test";
 
 import { makeQueryClient } from "#/shared/lib/query";
 import { makeStore } from "#/shared/store";
+import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
+import { modalClosed, selectModalOpen } from "#/shared/store/ui";
 import preview from "#storybook/preview";
 import type { Database } from "#types/supabase";
 
@@ -32,6 +34,30 @@ function Providers({ children }: { children: React.ReactNode }) {
     <Provider store={store}>
       <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
     </Provider>
+  );
+}
+
+function CreateMenuStory() {
+  const dispatch = useAppDispatch();
+  const colourOpen = useAppSelector((state) => selectModalOpen(state, "createColour"));
+  const systemOpen = useAppSelector((state) => selectModalOpen(state, "createColourSystem"));
+  return (
+    <>
+      <CreateColourFab />
+      {colourOpen && (
+        <ColourForm
+          supabase={supabase}
+          systems={[system]}
+          onClose={() => dispatch(modalClosed("createColour"))}
+        />
+      )}
+      {systemOpen && (
+        <SystemForm
+          supabase={supabase}
+          onClose={() => dispatch(modalClosed("createColourSystem"))}
+        />
+      )}
+    </>
   );
 }
 
@@ -107,9 +133,20 @@ export const EditSystem = meta.story({
   },
 });
 
-export const CreateButton = meta.story({
-  render: () => <CreateColourFab />,
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("button", { name: "Create colour" })).toBeVisible();
+export const CreateMenu = meta.story({
+  render: () => <CreateMenuStory />,
+  play: async ({ canvas, userEvent }) => {
+    const trigger = canvas.getByRole("button", { name: "Create colour or system" });
+    await userEvent.click(trigger);
+    await userEvent.click(canvas.getByRole("menuitem", { name: "Colour system" }));
+    await waitFor(() =>
+      expect(canvas.getByRole("alertdialog", { name: "Create colour system" })).toBeVisible(),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));
+    await userEvent.click(trigger);
+    await userEvent.click(canvas.getByRole("menuitem", { name: /^Colour$/ }));
+    await waitFor(() =>
+      expect(canvas.getByRole("alertdialog", { name: "Create colour" })).toBeVisible(),
+    );
   },
 });

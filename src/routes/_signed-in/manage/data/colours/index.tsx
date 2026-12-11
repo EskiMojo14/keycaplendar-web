@@ -30,13 +30,12 @@ import {
   type Colour,
   type ColourSystem,
 } from "#/routes/_signed-in/manage/data/colours/-query";
-import { Button } from "#/shared/components/buttons/button";
 import { useConfirm } from "#/shared/components/confirm/context";
 import { MdSymbol } from "#/shared/components/symbol";
 import { pageMetadata } from "#/shared/lib/metadata";
 import { showSnackbar } from "#/shared/lib/snackbar";
 import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
-import { modalClosed, selectModalOpen } from "#/shared/store/ui";
+import { modalClosed, modalOpened, selectModalOpen } from "#/shared/store/ui";
 import { promiseAllKeyed } from "#/utils";
 
 import styles from "#/routes/_signed-in/manage/data/-styles.css?url";
@@ -69,7 +68,7 @@ export const Route = createFileRoute("/_signed-in/manage/data/colours/")({
 });
 
 type SelectedForm =
-  | { kind: "system"; original?: ColourSystem }
+  | { kind: "system"; original: ColourSystem }
   | { kind: "colour"; original: Colour };
 
 // oxlint-disable-next-line react/only-export-components
@@ -81,10 +80,12 @@ function RouteComponent() {
   const search = useDataSearch();
   const [selected, setSelected] = useState<SelectedForm | null>(null);
   const createOpen = useAppSelector((state) => selectModalOpen(state, "createColour"));
+  const createSystemOpen = useAppSelector((state) => selectModalOpen(state, "createColourSystem"));
   const confirm = useConfirm();
   useEffect(
     () => () => {
       dispatch(modalClosed("createColour"));
+      dispatch(modalClosed("createColourSystem"));
     },
     [dispatch],
   );
@@ -113,13 +114,6 @@ function RouteComponent() {
   return (
     <>
       <h1 className="data-management-title">{copy.title}</h1>
-      {!empty && (
-        <div className="data-management-colour-actions">
-          <Button color="outlined" onClick={() => setSelected({ kind: "system" })}>
-            {copy.createSystem}
-          </Button>
-        </div>
-      )}
       {noMatches ? (
         <DataNoResults />
       ) : (
@@ -131,7 +125,7 @@ function RouteComponent() {
                 {(visible) => (
                   <ColourSystemsList
                     systems={visible}
-                    onCreate={() => setSelected({ kind: "system" })}
+                    onCreate={() => dispatch(modalOpened("createColourSystem"))}
                     onEdit={(system) => setSelected({ kind: "system", original: system })}
                     onDelete={(system) =>
                       void confirm({
@@ -191,6 +185,12 @@ function RouteComponent() {
           supabase={supabase}
           systems={systems.data}
           onClose={() => dispatch(modalClosed("createColour"))}
+        />
+      )}
+      {createSystemOpen && (
+        <SystemForm
+          supabase={supabase}
+          onClose={() => dispatch(modalClosed("createColourSystem"))}
         />
       )}
     </>

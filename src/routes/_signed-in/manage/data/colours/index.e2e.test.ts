@@ -53,14 +53,16 @@ test("manages colour systems and colours while preserving keyset links until del
   await expect(page.getByRole("button", { name: "Delete colour system Generic" })).toBeDisabled();
   const search = page.getByRole("searchbox", { name: "Search colours" });
   await search.fill(suffix);
-  await page.getByRole("button", { name: "Create colour system" }).click();
+  await page.getByRole("button", { name: "Create colour or system" }).click();
+  await page.getByRole("menuitem", { name: "Colour system" }).click();
   const createSystem = page.getByRole("alertdialog", { name: "Create colour system" });
   await expect(createSystem.getByRole("switch")).toHaveCount(0);
   await createSystem.getByRole("textbox", { name: "Name" }).fill(`  ${system}  `);
   await createSystem.getByRole("button", { name: "Create", exact: true }).click();
   await expect(page.getByRole("button", { name: `Edit colour system ${system}` })).toBeVisible();
 
-  await page.getByRole("button", { name: "Create colour", exact: true }).click();
+  await page.getByRole("button", { name: "Create colour or system" }).click();
+  await page.getByRole("menuitem", { name: "Colour", exact: true }).click();
   const createColour = page.getByRole("alertdialog", { name: "Create colour" });
   await createColour.getByRole("combobox", { name: "Colour system" }).click();
   await createColour.getByRole("option", { name: system }).click();
@@ -121,6 +123,31 @@ test("manages colour systems and colours while preserving keyset links until del
   await expect(
     page.getByRole("button", { name: `Edit colour system ${renamedSystem}` }),
   ).toHaveCount(0);
+});
+
+test("opens both creation dialogs from the phone FAB menu", async ({ page, network }) => {
+  network.use(
+    http.get("*/rest/v1/color_systems", () =>
+      HttpResponse.json([
+        { name: "Generic", is_generic: true, created_at: "2026-01-01T00:00:00Z" },
+      ]),
+    ),
+    http.get("*/rest/v1/colors", () => HttpResponse.json([])),
+  );
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto("/manage");
+  await page.getByRole("link", { name: "Data", exact: true }).click();
+  await page.getByRole("link", { name: "Colours", exact: true }).click();
+  const trigger = page.getByRole("button", { name: "Create colour or system" });
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  await page.getByRole("menuitem", { name: "Colour system" }).click();
+  const systemDialog = page.getByRole("alertdialog", { name: "Create colour system" });
+  await expect(systemDialog).toBeVisible();
+  await systemDialog.getByRole("button", { name: "Cancel" }).click();
+  await trigger.click();
+  await page.getByRole("menuitem", { name: "Colour", exact: true }).click();
+  await expect(page.getByRole("alertdialog", { name: "Create colour" })).toBeVisible();
 });
 
 test("groups filtered colours by system and loads later batches", async ({ page, network }) => {

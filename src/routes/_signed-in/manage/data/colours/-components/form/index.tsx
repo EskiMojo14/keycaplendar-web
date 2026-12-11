@@ -11,9 +11,10 @@ import {
   type ColourSystem,
 } from "#/routes/_signed-in/manage/data/colours/-query";
 import { Button } from "#/shared/components/buttons/button";
-import { Fab } from "#/shared/components/buttons/fab";
+import { FabMenu, FabMenuItem } from "#/shared/components/buttons/fab-menu";
 import { ColorField } from "#/shared/components/color-picker";
 import { Dialog, DialogContent } from "#/shared/components/dialog";
+import { MenuItem } from "#/shared/components/menu";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field";
 import { AutocompleteField } from "#/shared/components/text-field/autocomplete-field";
@@ -33,13 +34,33 @@ const colourSchema = v.object({
 
 export function CreateColourFab() {
   const dispatch = useAppDispatch();
+  const createColour = () => dispatch(modalOpened("createColour"));
+  const createSystem = () => dispatch(modalOpened("createColourSystem"));
   return (
-    <Fab
-      color="secondary"
+    <FabMenu
+      color="tertiary"
       icon={<MdSymbol>add</MdSymbol>}
-      tooltip={copy.createColour}
-      tooltipAsLabel
-      onClick={() => dispatch(modalOpened("createColour"))}
+      aria-label={copy.createMenu}
+      mobileMenu={
+        <>
+          <FabMenuItem icon={<MdSymbol>format_color_fill</MdSymbol>} onClick={createColour}>
+            {copy.colour}
+          </FabMenuItem>
+          <FabMenuItem icon={<MdSymbol>palette</MdSymbol>} onClick={createSystem}>
+            {copy.system}
+          </FabMenuItem>
+        </>
+      }
+      webMenu={
+        <>
+          <MenuItem icon={<MdSymbol>format_color_fill</MdSymbol>} onClick={createColour}>
+            {copy.colour}
+          </MenuItem>
+          <MenuItem icon={<MdSymbol>palette</MdSymbol>} onClick={createSystem}>
+            {copy.system}
+          </MenuItem>
+        </>
+      }
     />
   );
 }
