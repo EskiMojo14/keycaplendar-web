@@ -17,10 +17,12 @@ import { ProfileList } from "#/routes/_signed-in/manage/profiles/-components/lis
 import { getAllProfiles } from "#/routes/_signed-in/manage/profiles/-query";
 import { makeQueryClient } from "#/shared/lib/query";
 import { makeStore } from "#/shared/store";
+import { useAppDispatch } from "#/shared/store/hooks";
+import { modalOpened } from "#/shared/store/ui";
 import preview from "#storybook/preview";
 import type { Database } from "#types/supabase";
 
-import { UpdateProfileDialog } from ".";
+import { CreateProfileFab, ProfileDialogs } from ".";
 
 import "#/routes/_signed-in/manage/profiles/index.css";
 
@@ -43,20 +45,26 @@ const exampleProfile = {
 const profiles = [cherryProfile, exampleProfile];
 const onDelete = fn();
 
-function ProfileUpdatePage() {
+function ProfilePage() {
+  const dispatch = useAppDispatch();
   return (
     <>
-      <ProfileList profiles={profiles} onDelete={onDelete} />
-      <UpdateProfileDialog />
+      <CreateProfileFab />
+      <ProfileList
+        profiles={profiles}
+        onEdit={(name) => dispatch(modalOpened("updateProfile", { name }))}
+        onDelete={onDelete}
+      />
+      <ProfileDialogs />
     </>
   );
 }
 
-interface ProfileUpdateStoryProps {
+interface ProfileStoryProps {
   missingProfile?: boolean;
 }
 
-function ProfileUpdateStory({ missingProfile = false }: ProfileUpdateStoryProps) {
+function ProfileStory({ missingProfile = false }: ProfileStoryProps) {
   const [store] = useState(makeStore);
   const [queryClient] = useState(() => {
     const client = makeQueryClient();
@@ -85,7 +93,7 @@ function ProfileUpdateStory({ missingProfile = false }: ProfileUpdateStoryProps)
     const profilesRoute = createRoute({
       getParentRoute: () => manage,
       path: "profiles/",
-      component: ProfileUpdatePage,
+      component: ProfilePage,
     });
     return createRouter({
       routeTree: root.addChildren([signedIn.addChildren([manage.addChildren([profilesRoute])])]),
@@ -104,12 +112,64 @@ function ProfileUpdateStory({ missingProfile = false }: ProfileUpdateStoryProps)
 }
 
 const meta = preview.meta({
-  title: "Features/Manage/Profiles/Update",
-  component: UpdateProfileDialog,
-  render: () => <ProfileUpdateStory />,
+  title: "Features/Manage/Profiles/Form",
+  component: ProfileDialogs,
+  render: () => <ProfileStory />,
 });
 
-export const Default = meta.story({
+export const Create = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Create profile" }));
+    await expect(canvas.getByRole("textbox", { name: "Name" })).toHaveValue("");
+    await expect(canvas.getByRole("checkbox", { name: "Cherry" })).not.toBeChecked();
+  },
+});
+
+export const CreationError = meta.story({
+  beforeEach({ msw }) {
+    msw.use(
+      http.post(endpoint, () =>
+        HttpResponse.json({ message: "Profile already exists" }, { status: 409 }),
+      ),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Create profile" }));
+    await userEvent.type(canvas.getByRole("textbox", { name: "Name" }), "Cherry");
+    await userEvent.click(canvas.getByRole("button", { name: "Create" }));
+    await waitFor(() =>
+      expect(canvas.getByRole("alert")).toHaveTextContent("Failed to create profile"),
+    );
+    await expect(canvas.getByRole("button", { name: "Cancel" })).toBeEnabled();
+  },
+});
+
+export const Creating = meta.story({
+  beforeEach({ msw }) {
+    msw.use(
+      http.post(endpoint, async () => {
+        await delay("infinite");
+        return new HttpResponse(null, { status: 201 });
+      }),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Create profile" }));
+    await userEvent.type(canvas.getByRole("textbox", { name: "Name" }), "Example");
+    await userEvent.click(canvas.getByRole("button", { name: /^Create$/ }));
+    await expect(canvas.getByRole("textbox", { name: "Name" })).toBeDisabled();
+    await expect(canvas.getByRole("checkbox", { name: "Cherry" })).toBeDisabled();
+    await expect(canvas.getByRole("button", { name: "Cancel" })).toBeDisabled();
+    await expect(canvas.getByRole("button", { name: /^Create$/ })).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
+    await userEvent.keyboard("{Escape}");
+    await expect(canvas.getByRole("alertdialog", { name: "Create profile" })).toBeVisible();
+  },
+});
+
+export const Edit = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Edit Cherry" }));
     await expect(canvas.getByRole("textbox", { name: "Name" })).toHaveValue("Cherry");
@@ -160,7 +220,7 @@ export const Saving = meta.story({
 });
 
 export const Unavailable = meta.story({
-  render: () => <ProfileUpdateStory missingProfile />,
+  render: () => <ProfileStory missingProfile />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Edit Cherry" }));
     await waitFor(() =>

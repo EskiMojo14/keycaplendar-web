@@ -3,6 +3,18 @@ import { pluralise } from "#/utils";
 export const title = "Profiles";
 export const description = "Manage keyset profiles";
 
+export const create = "Create profile";
+export const edit = "Edit profile";
+export const nameLabel = "Name";
+export const cherry = "Cherry";
+export const nameRequired = "Name is required";
+export const cancel = "Cancel";
+export const createAction = "Create";
+export const save = "Save";
+export const createError = "Failed to create profile";
+export const updateError = "Failed to update profile";
+export const unavailable = "This profile is no longer available.";
+
 export const list = {
   count: (count: number) => pluralise`${count} ${[count, "keyset"]}`,
   refreshError: "Could not refresh profiles.",
