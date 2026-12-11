@@ -9,6 +9,11 @@ import type { AppSupabaseClient, Tables } from "#types/supabase";
 
 export type Manufacturer = Tables<"manufacturers"> & { keyset_count: number };
 
+interface ManufacturerInput {
+  name: string;
+  country: string | null;
+}
+
 export function getAllManufacturers(supabase: AppSupabaseClient) {
   return queryOptions({
     queryKey: ["manufacturers", "__all__"],
@@ -18,7 +23,7 @@ export function getAllManufacturers(supabase: AppSupabaseClient) {
       for (let offset = 0; ; offset += batchSize) {
         const { data } = await supabase
           .from("manufacturers")
-          .select("name, created_at, keysets(count)")
+          .select("name, country, created_at, keysets(count)")
           .order("name")
           .range(offset, offset + batchSize - 1)
           .abortSignal(signal)
@@ -52,7 +57,7 @@ async function invalidateManufacturers(client: QueryClient, supabase: AppSupabas
 
 export function saveManufacturer(supabase: AppSupabaseClient, original?: string) {
   return mutationOptions({
-    mutationFn: async (manufacturer: { name: string }) => {
+    mutationFn: async (manufacturer: ManufacturerInput) => {
       if (original === undefined) {
         await supabase.from("manufacturers").insert(manufacturer).throwOnError();
         return;

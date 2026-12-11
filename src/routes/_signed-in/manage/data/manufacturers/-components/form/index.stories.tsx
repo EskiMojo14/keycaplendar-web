@@ -36,6 +36,7 @@ const supabase = createClient<Database>(
 );
 const manufacturer = {
   name: "Example Keys",
+  country: "GB",
   created_at: "2026-01-01T00:00:00Z",
   keyset_count: 1,
 };
@@ -107,7 +108,12 @@ const meta = preview.meta({
     msw.use(
       http.get(endpoint, () =>
         HttpResponse.json([
-          { name: manufacturer.name, created_at: manufacturer.created_at, keysets: [{ count: 1 }] },
+          {
+            name: manufacturer.name,
+            country: manufacturer.country,
+            created_at: manufacturer.created_at,
+            keysets: [{ count: 1 }],
+          },
         ]),
       ),
     );
@@ -118,6 +124,12 @@ export const Create = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Create manufacturer" }));
     await expect(canvas.getByRole("textbox", { name: "Name" })).toHaveValue("");
+    const country = canvas.getByRole("textbox", { name: "Country code" });
+    await expect(country).toHaveValue("");
+    await userEvent.type(country, "gb");
+    await waitFor(() => expect(canvas.getByText("🇬🇧")).toBeVisible());
+    await userEvent.type(country, "R");
+    await expect(canvas.queryByText("🇬🇧")).not.toBeInTheDocument();
   },
 });
 
@@ -125,6 +137,18 @@ export const Edit = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Edit Example Keys" }));
     await expect(canvas.getByRole("textbox", { name: "Name" })).toHaveValue("Example Keys");
+    await expect(canvas.getByRole("textbox", { name: "Country code" })).toHaveValue("GB");
+    await waitFor(() => expect(canvas.getByText("🇬🇧")).toBeVisible());
+  },
+});
+
+export const InvalidCountry = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Create manufacturer" }));
+    await userEvent.type(canvas.getByRole("textbox", { name: "Name" }), "Other Keys");
+    await userEvent.type(canvas.getByRole("textbox", { name: "Country code" }), "GBR");
+    await userEvent.click(canvas.getByRole("button", { name: /^Create$/ }));
+    await expect(canvas.getByText("Enter a two-letter country code.")).toBeVisible();
   },
 });
 
@@ -144,6 +168,7 @@ export const SaveError = meta.story({
       expect(canvas.getByRole("alert")).toHaveTextContent("Failed to update manufacturer"),
     );
     await expect(name).toHaveValue("Other Keys");
+    await expect(canvas.getByRole("textbox", { name: "Country code" })).toHaveValue("GB");
   },
 });
 

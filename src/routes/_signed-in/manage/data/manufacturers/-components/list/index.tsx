@@ -8,6 +8,7 @@ import { IconButton } from "#/shared/components/buttons/icon-button";
 import { EmptyState } from "#/shared/components/empty-state";
 import { List, ListItem } from "#/shared/components/list";
 import { MdSymbol } from "#/shared/components/symbol";
+import { countryCodeToFlag } from "#/utils";
 
 const listBem = bem("data-management-list");
 const backdrop = materialShape("Cookie6Sided");
@@ -45,7 +46,12 @@ export function ManufacturerList({
       {manufacturers.map((manufacturer) => (
         <ListItem
           key={manufacturer.name}
-          supporting={copy.keysetCount(manufacturer.keyset_count)}
+          supporting={[
+            manufacturer.country && countryCodeToFlag(manufacturer.country),
+            copy.keysetCount(manufacturer.keyset_count),
+          ]
+            .filter(Boolean)
+            .join(" ")}
           leading={<MdSymbol>factory</MdSymbol>}
           trailing={
             <>

@@ -17,10 +17,18 @@ import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field";
 import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
 import { modalClosed, modalOpened, selectModalOpen, selectModalProps } from "#/shared/store/ui";
+import { countryCodeToFlag, hasCountryCodeFormat } from "#/utils";
 
 const routeApi = getRouteApi("/_signed-in/manage/data/manufacturers/");
 const formSchema = v.object({
   name: v.pipe(v.string(), v.trim(), v.minLength(1, copy.nameRequired)),
+  country: v.pipe(
+    v.string(),
+    v.trim(),
+    v.regex(/^(?:[A-Za-z]{2})?$/, copy.countryInvalid),
+    v.toUpperCase(),
+    v.transform((country) => country || null),
+  ),
 });
 
 export function CreateManufacturerFab() {
@@ -48,7 +56,7 @@ function ManufacturerForm({ original }: ManufacturerFormProps) {
   const modal = original === undefined ? "createManufacturer" : "updateManufacturer";
   const form = f.useForm({
     schema: formSchema,
-    initialInput: { name: original?.name ?? "" },
+    initialInput: { name: original?.name ?? "", country: original?.country ?? "" },
   });
   const mutation = useMutation({
     ...saveManufacturer(supabase, original?.name),
@@ -103,6 +111,34 @@ function ManufacturerForm({ original }: ManufacturerFormProps) {
                   error={f.getDeepError(form, { path: ["name"] }) ?? undefined}
                 />
               )}
+            </f.Field>
+            <f.Field of={form} path={["country"]}>
+              {(field) => {
+                const countryCode = field.input?.trim() ?? "";
+                const flag = hasCountryCodeFormat(countryCode)
+                  ? countryCodeToFlag(countryCode)
+                  : undefined;
+                return (
+                  <TextField
+                    {...field.props}
+                    leadingIcon={<MdSymbol>public</MdSymbol>}
+                    label={copy.country}
+                    supportingText={copy.countryHint}
+                    disabled={form.isSubmitting}
+                    value={field.input}
+                    error={f.getDeepError(form, { path: ["country"] }) ?? undefined}
+                    autoCapitalize="characters"
+                    spellCheck={false}
+                    trailingIcon={
+                      flag && (
+                        <span className="data-management-country-flag" aria-hidden="true">
+                          {flag}
+                        </span>
+                      )
+                    }
+                  />
+                );
+              }}
             </f.Field>
           </f.Form>
         </DialogContent>

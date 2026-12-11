@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(24);
+SELECT plan(30);
 
 INSERT INTO public.profiles (name) VALUES ('Precision Test Profile');
 INSERT INTO public.vendors (name) VALUES ('Country Unknown');
@@ -55,6 +55,30 @@ SELECT throws_ok(
 SELECT throws_ok(
   $$UPDATE public.vendors SET country = 'United Kingdom' WHERE name = 'Country GB'$$,
   '23514', NULL, 'country format is enforced on updates'
+);
+SELECT lives_ok(
+  $$INSERT INTO public.manufacturers (name) VALUES ('Manufacturer Country Unknown')$$,
+  'manufacturers can omit their country'
+);
+SELECT lives_ok(
+  $$INSERT INTO public.manufacturers (name, country) VALUES ('Manufacturer Country GB', 'GB')$$,
+  'manufacturers accept uppercase two-letter country codes'
+);
+SELECT lives_ok(
+  $$INSERT INTO public.manufacturers (name, country) VALUES ('Manufacturer Country Unverified', 'ZZ')$$,
+  'manufacturer country codes are checked for format, not ISO membership'
+);
+SELECT throws_ok(
+  $$INSERT INTO public.manufacturers (name, country) VALUES ('Manufacturer Country Lowercase', 'gb')$$,
+  '23514', NULL, 'manufacturer country codes must be uppercase'
+);
+SELECT throws_ok(
+  $$INSERT INTO public.manufacturers (name, country) VALUES ('Manufacturer Country Long', 'GBR')$$,
+  '23514', NULL, 'manufacturer country codes must contain two letters'
+);
+SELECT throws_ok(
+  $$UPDATE public.manufacturers SET country = '' WHERE name = 'Manufacturer Country GB'$$,
+  '23514', NULL, 'manufacturer country format is enforced on updates'
 );
 SELECT is((SELECT status FROM public.keysets_with_status WHERE id = 'no-launch'), 'ic'::public.keyset_status, 'an unknown launch remains in IC');
 SELECT is((SELECT status FROM public.keysets_with_status WHERE id = 'today'), 'ongoing'::public.keyset_status, 'an exact launch starts on that day');

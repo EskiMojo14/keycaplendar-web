@@ -131,7 +131,7 @@ function VendorForm({ original }: VendorFormProps) {
                     spellCheck={false}
                     trailingIcon={
                       flag && (
-                        <span className="vendor-country-flag" aria-hidden="true">
+                        <span className="data-management-country-flag" aria-hidden="true">
                           {flag}
                         </span>
                       )
