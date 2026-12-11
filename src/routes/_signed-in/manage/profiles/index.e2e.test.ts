@@ -82,6 +82,47 @@ test("creates a Cherry profile and clears the form when reopened", async ({
   await expect(dialog.getByRole("checkbox", { name: "Cherry" })).not.toBeChecked();
 });
 
+test("keeps a reopened creation draft when an earlier submission finishes", async ({
+  page,
+  localDatabase,
+  testStack,
+}) => {
+  const profile = `Pending ${randomUUID()}`;
+  const draft = `Draft ${randomUUID()}`;
+  const requestStarted = Promise.withResolvers<void>();
+  const releaseRequest = Promise.withResolvers<void>();
+  testStack.defer(async () => {
+    await localDatabase.sql`DELETE FROM public.profiles WHERE name = ${profile}`;
+  });
+  testStack.defer(() => releaseRequest.resolve());
+  await page.route("**/rest/v1/profiles*", async (route) => {
+    if (route.request().method() === "POST") {
+      requestStarted.resolve();
+      await releaseRequest.promise;
+    }
+    await route.continue();
+  });
+
+  await page.goto("/manage/profiles");
+  await page.getByRole("button", { name: "Create profile" }).click();
+  const dialog = page.getByRole("alertdialog", { name: "Create profile" });
+  const name = dialog.getByRole("textbox", { name: "Name" });
+  const cherry = dialog.getByRole("checkbox", { name: "Cherry" });
+  await name.fill(profile);
+  await dialog.getByRole("button", { name: "Create", exact: true }).click();
+  await requestStarted.promise;
+
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await page.getByRole("button", { name: "Create profile" }).click();
+  await name.fill(draft);
+  await cherry.check();
+  releaseRequest.resolve();
+  await expect(page.getByText(profile, { exact: true })).toHaveCount(1);
+  await expect(dialog).toBeVisible();
+  await expect(name).toHaveValue(draft);
+  await expect(cherry).toBeChecked();
+});
+
 test("shows creation errors inside the dialog and allows a retry", async ({
   page,
   localDatabase,
