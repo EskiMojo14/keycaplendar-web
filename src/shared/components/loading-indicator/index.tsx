@@ -68,7 +68,7 @@ export function LoadingIndicator({
       const draw = () => {
         const time = animation?.currentTime;
         if (typeof time === "number") {
-          const cycle = Math.floor(time / interval);
+          const cycle = Math.floor(Math.max(time, 0) / interval);
           const progress = Number.parseFloat(
             getComputedStyle(shape).getPropertyValue("--loading-indicator-progress"),
           );
