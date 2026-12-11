@@ -3,6 +3,13 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
 import { ManageBack } from "#/routes/_signed-in/manage/-components/back";
+import { DataNoResults } from "#/routes/_signed-in/manage/data/-components/no-results";
+import { DataSearchAppBar } from "#/routes/_signed-in/manage/data/-components/search";
+import {
+  filterData,
+  useDataSearch,
+} from "#/routes/_signed-in/manage/data/-components/search/query";
+import * as dataCopy from "#/routes/_signed-in/manage/data/-copy";
 import {
   CreateMaterialFab,
   MaterialDialogs,
@@ -22,7 +29,12 @@ import styles from "#/routes/_signed-in/manage/data/-styles.css?url";
 
 export const Route = createFileRoute("/_signed-in/manage/data/materials/")({
   staticData: {
-    appBar: { title: copy.title, navigation: <ManageBack /> },
+    appBar: {
+      search: (
+        <DataSearchAppBar from="/manage/data/materials/" label={dataCopy.searchLabels.materials} />
+      ),
+      navigation: <ManageBack />,
+    },
     fab: <CreateMaterialFab />,
   },
   loader: async ({ context: { supabase, queryClient } }) => {
@@ -44,6 +56,8 @@ function RouteComponent() {
   const { supabase } = Route.useRouteContext();
   const dispatch = useAppDispatch();
   const materials = useSuspenseQuery(getAllMaterials(supabase));
+  const search = useDataSearch();
+  const matchingMaterials = filterData(materials.data, search, (material) => material.name);
   useFetchErrorSnackbar(
     materials.isRefetchError,
     materials.errorUpdatedAt,
@@ -63,20 +77,25 @@ function RouteComponent() {
   });
   return (
     <>
-      <MaterialList
-        materials={materials.data}
-        onCreate={() => dispatch(modalOpened("createMaterial"))}
-        onEdit={(name) => dispatch(modalOpened("updateMaterial", { name }))}
-        onDelete={(name) =>
-          confirm({
-            heroIcon: <MdSymbol>delete</MdSymbol>,
-            title: copy.deleteLabel(name),
-            description: copy.deleteConfirmation(name),
-            confirmLabel: copy.deleteAction,
-            destructive: true,
-          }).then((confirmed) => confirmed && deletion.mutate(name))
-        }
-      />
+      <h1 className="data-management-title">{copy.title}</h1>
+      {materials.data.length > 0 && matchingMaterials.length === 0 ? (
+        <DataNoResults />
+      ) : (
+        <MaterialList
+          materials={matchingMaterials}
+          onCreate={() => dispatch(modalOpened("createMaterial"))}
+          onEdit={(name) => dispatch(modalOpened("updateMaterial", { name }))}
+          onDelete={(name) =>
+            confirm({
+              heroIcon: <MdSymbol>delete</MdSymbol>,
+              title: copy.deleteLabel(name),
+              description: copy.deleteConfirmation(name),
+              confirmLabel: copy.deleteAction,
+              destructive: true,
+            }).then((confirmed) => confirmed && deletion.mutate(name))
+          }
+        />
+      )}
       <MaterialDialogs />
     </>
   );

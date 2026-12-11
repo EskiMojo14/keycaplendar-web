@@ -3,6 +3,13 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
 import { ManageBack } from "#/routes/_signed-in/manage/-components/back";
+import { DataNoResults } from "#/routes/_signed-in/manage/data/-components/no-results";
+import { DataSearchAppBar } from "#/routes/_signed-in/manage/data/-components/search";
+import {
+  filterData,
+  useDataSearch,
+} from "#/routes/_signed-in/manage/data/-components/search/query";
+import * as dataCopy from "#/routes/_signed-in/manage/data/-copy";
 import {
   CreateDesignerFab,
   DesignerDialogs,
@@ -22,7 +29,12 @@ import styles from "#/routes/_signed-in/manage/data/-styles.css?url";
 
 export const Route = createFileRoute("/_signed-in/manage/data/designers/")({
   staticData: {
-    appBar: { title: copy.title, navigation: <ManageBack /> },
+    appBar: {
+      search: (
+        <DataSearchAppBar from="/manage/data/designers/" label={dataCopy.searchLabels.designers} />
+      ),
+      navigation: <ManageBack />,
+    },
     fab: <CreateDesignerFab />,
   },
   loader: async ({ context: { supabase, queryClient } }) => {
@@ -44,6 +56,8 @@ function RouteComponent() {
   const { supabase } = Route.useRouteContext();
   const dispatch = useAppDispatch();
   const designers = useSuspenseQuery(getAllDesigners(supabase));
+  const search = useDataSearch();
+  const matchingDesigners = filterData(designers.data, search, (designer) => designer.username);
   useFetchErrorSnackbar(
     designers.isRefetchError,
     designers.errorUpdatedAt,
@@ -63,20 +77,25 @@ function RouteComponent() {
   });
   return (
     <>
-      <DesignerList
-        designers={designers.data}
-        onCreate={() => dispatch(modalOpened("createDesigner"))}
-        onEdit={(username) => dispatch(modalOpened("updateDesigner", { username }))}
-        onDelete={(username) =>
-          confirm({
-            heroIcon: <MdSymbol>delete</MdSymbol>,
-            title: copy.deleteLabel(username),
-            description: copy.deleteConfirmation(username),
-            confirmLabel: copy.deleteAction,
-            destructive: true,
-          }).then((confirmed) => confirmed && deletion.mutate(username))
-        }
-      />
+      <h1 className="data-management-title">{copy.title}</h1>
+      {designers.data.length > 0 && matchingDesigners.length === 0 ? (
+        <DataNoResults />
+      ) : (
+        <DesignerList
+          designers={matchingDesigners}
+          onCreate={() => dispatch(modalOpened("createDesigner"))}
+          onEdit={(username) => dispatch(modalOpened("updateDesigner", { username }))}
+          onDelete={(username) =>
+            confirm({
+              heroIcon: <MdSymbol>delete</MdSymbol>,
+              title: copy.deleteLabel(username),
+              description: copy.deleteConfirmation(username),
+              confirmLabel: copy.deleteAction,
+              destructive: true,
+            }).then((confirmed) => confirmed && deletion.mutate(username))
+          }
+        />
+      )}
       <DesignerDialogs />
     </>
   );

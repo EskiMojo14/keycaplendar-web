@@ -1,4 +1,5 @@
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createFileRoute, Outlet, stripSearchParams } from "@tanstack/react-router";
+import * as v from "valibot";
 
 import { MdSymbol } from "#/shared/components/symbol";
 import { InternalLinkTab, TabNav, TabPanels } from "#/shared/components/tabs";
@@ -6,8 +7,13 @@ import { InternalLinkTab, TabNav, TabPanels } from "#/shared/components/tabs";
 import * as copy from "./-copy";
 
 const panelId = "data-management-content";
+const searchSchema = v.object({
+  query: v.optional(v.string()),
+});
 
 export const Route = createFileRoute("/_signed-in/manage/data")({
+  validateSearch: searchSchema,
+  search: { middlewares: [stripSearchParams({ query: undefined })] },
   staticData: { appBar: { tabs: <DataTabs /> } },
   component: DataLayout,
 });

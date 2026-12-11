@@ -3,6 +3,13 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
 import { ManageBack } from "#/routes/_signed-in/manage/-components/back";
+import { DataNoResults } from "#/routes/_signed-in/manage/data/-components/no-results";
+import { DataSearchAppBar } from "#/routes/_signed-in/manage/data/-components/search";
+import {
+  filterData,
+  useDataSearch,
+} from "#/routes/_signed-in/manage/data/-components/search/query";
+import * as dataCopy from "#/routes/_signed-in/manage/data/-copy";
 import {
   CreateProfileFab,
   ProfileDialogs,
@@ -27,7 +34,9 @@ import styles from "#/routes/_signed-in/manage/data/-styles.css?url";
 export const Route = createFileRoute("/_signed-in/manage/data/profiles/")({
   staticData: {
     appBar: {
-      title: copy.title,
+      search: (
+        <DataSearchAppBar from="/manage/data/profiles/" label={dataCopy.searchLabels.profiles} />
+      ),
       navigation: <ManageBack />,
     },
     fab: <CreateProfileFab />,
@@ -57,6 +66,8 @@ function RouteComponent() {
     ...getAllProfiles(supabase),
     select: profileSelectors.selectAll,
   });
+  const search = useDataSearch();
+  const matchingProfiles = filterData(profiles.data, search, (profile) => profile.name);
   useFetchErrorSnackbar(
     profiles.isRefetchError,
     profiles.errorUpdatedAt,
@@ -80,20 +91,25 @@ function RouteComponent() {
   });
   return (
     <>
-      <ProfileList
-        profiles={profiles.data}
-        onCreate={() => dispatch(modalOpened("createProfile"))}
-        onEdit={(name) => dispatch(modalOpened("updateProfile", { name }))}
-        onDelete={(name) =>
-          confirm({
-            heroIcon: <MdSymbol>delete</MdSymbol>,
-            title: copy.deleteProfile.confirm.title(name),
-            description: copy.deleteProfile.confirm.message(name),
-            confirmLabel: copy.deleteProfile.confirm.confirm,
-            destructive: true,
-          }).then((confirmed) => confirmed && deleteMutation.mutate(name))
-        }
-      />
+      <h1 className="data-management-title">{copy.title}</h1>
+      {profiles.data.length > 0 && matchingProfiles.length === 0 ? (
+        <DataNoResults />
+      ) : (
+        <ProfileList
+          profiles={matchingProfiles}
+          onCreate={() => dispatch(modalOpened("createProfile"))}
+          onEdit={(name) => dispatch(modalOpened("updateProfile", { name }))}
+          onDelete={(name) =>
+            confirm({
+              heroIcon: <MdSymbol>delete</MdSymbol>,
+              title: copy.deleteProfile.confirm.title(name),
+              description: copy.deleteProfile.confirm.message(name),
+              confirmLabel: copy.deleteProfile.confirm.confirm,
+              destructive: true,
+            }).then((confirmed) => confirmed && deleteMutation.mutate(name))
+          }
+        />
+      )}
       <ProfileDialogs />
     </>
   );
