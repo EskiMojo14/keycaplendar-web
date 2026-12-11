@@ -40,18 +40,9 @@ const dialogBem = bem("profile-dialog");
 
 const routeApi = getRouteApi("/_signed-in/manage/profiles/");
 
-export function CreateProfileDialog() {
+function CreateProfileForm() {
   const { supabase } = routeApi.useRouteContext();
   const dispatch = useAppDispatch();
-  const open = useAppSelector((state) => selectModalOpen(state, "createProfile"));
-
-  useEffect(
-    () => () => {
-      dispatch(modalClosed("createProfile"));
-    },
-    [dispatch],
-  );
-
   const formId = useId();
   const profileForm = f.useForm({
     schema: formSchema,
@@ -70,13 +61,8 @@ export function CreateProfileDialog() {
   return (
     <Dialog
       closedby="closerequest"
-      open={open}
-      onClose={(event) => {
-        f.reset(profileForm);
-        event.currentTarget.querySelector("form")?.reset();
-        mutation.reset();
-        dispatch(modalClosed("createProfile"));
-      }}
+      open
+      onClose={() => dispatch(modalClosed("createProfile"))}
       {...dialogBem()}
     >
       {({ requestClose }) => (
@@ -105,6 +91,7 @@ export function CreateProfileDialog() {
                   {...field.props}
                   label={copy.fields.name}
                   required
+                  disabled={profileForm.isSubmitting}
                   value={field.input}
                   error={f.getDeepError(profileForm, { path: ["name"] }) ?? undefined}
                 />
@@ -112,7 +99,12 @@ export function CreateProfileDialog() {
             </f.Field>
             <f.Field of={profileForm} path={["cherry"]}>
               {(field) => (
-                <Checkbox name="cherry" checked={field.input} onChange={field.props.onChange}>
+                <Checkbox
+                  name="cherry"
+                  checked={field.input}
+                  disabled={profileForm.isSubmitting}
+                  onChange={field.props.onChange}
+                >
                   {copy.fields.cherry}
                 </Checkbox>
               )}
@@ -122,4 +114,18 @@ export function CreateProfileDialog() {
       )}
     </Dialog>
   );
+}
+
+export function CreateProfileDialog() {
+  const dispatch = useAppDispatch();
+  const open = useAppSelector((state) => selectModalOpen(state, "createProfile"));
+
+  useEffect(
+    () => () => {
+      dispatch(modalClosed("createProfile"));
+    },
+    [dispatch],
+  );
+
+  return open && <CreateProfileForm />;
 }
