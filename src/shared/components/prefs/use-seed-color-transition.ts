@@ -41,6 +41,9 @@ export async function loadSeedPalette(seedColor: string) {
 
 export async function revealSeedColor(origin: HTMLElement, update: () => void) {
   if (
+    // Remove this fallback when Chromium fixes iframe transition captures:
+    // https://issues.chromium.org/issues/588009504
+    window !== window.top ||
     !document.startViewTransition ||
     document.visibilityState === "hidden" ||
     !origin.isConnected ||
