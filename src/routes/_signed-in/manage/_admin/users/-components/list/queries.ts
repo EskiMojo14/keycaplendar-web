@@ -4,7 +4,7 @@ import type { SortBy } from "#/routes/_signed-in/manage/_admin/users/-constants"
 import type { Role } from "#/shared/lib/auth/account";
 import { sharedEnv } from "#/shared/lib/env";
 import type { SortDir } from "#/shared/lib/sort";
-import type { AppSupabaseClient, Database } from "#types/supabase";
+import type { AppSupabaseClient, FunctionReturn } from "#types/supabase";
 
 interface UserListFilters {
   accountId: string;
@@ -36,7 +36,7 @@ interface UserCursor {
 }
 
 export interface AdminUsersPage {
-  users: Database["public"]["Functions"]["admin_users"]["Returns"];
+  users: FunctionReturn<"admin_users">;
   next: UserCursor | null;
 }
 

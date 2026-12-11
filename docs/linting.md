@@ -13,7 +13,12 @@ The built-in `no-restricted-imports` rule enforces these source boundaries:
 - Import Supabase types from `#types/supabase`, never directly from
   `supabase.gen` (including relative paths and explicit extensions). Only
   `types/supabase.ts` may import or re-export the generated module, so clients
-  retain its PostgREST version metadata.
+  retain its PostgREST version metadata. `FunctionReturn<"function_name">`
+  gives a database function's complete return type; use `[number]` for an item
+  from an array return. `FunctionArgs<"function_name">` gives its argument
+  type. For other schemas, use
+  `FunctionReturn<{ schema: "graphql_public" }, "graphql">` or the equivalent
+  `FunctionArgs` form.
 - Import Redux hooks from `#/shared/store/hooks`, not directly from
   `react-redux`, including in tests and Storybook stories. The shared hooks
   module is exempt because it defines those typed wrappers. Tests and stories
