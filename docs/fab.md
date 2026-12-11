@@ -86,9 +86,9 @@ import { MdSymbol } from "#/shared/components/symbol";
 `color` selects the primary, secondary or tertiary FAB and phone menu colours;
 `size` controls the closed FAB. The close button remains 56px and aligns to
 the FAB's top trailing corner. `menuColor` and `menuAlign` control the standard
-menu. Supply an accessible name describing the actions. The menu supports the
-same keyboard navigation, dismissal, links, disabled actions and browser
-fallbacks as `Menu`. The open menu closes if the viewport crosses the phone
+menu. Supply an accessible name describing the actions. Both presentations
+share `Menu`'s keyboard navigation, dismissal, disabled actions and browser
+fallbacks. The wider menu also accepts link items. The open menu closes if the viewport crosses the phone
 breakpoint. Position the component and provide safe-area margins in the caller.
 Keep the two sets of actions equivalent.
 On phones, the FAB changes size, shape and colour while the actions emerge
