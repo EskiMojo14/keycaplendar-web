@@ -32,7 +32,7 @@ import { MdSymbol } from "#/shared/components/symbol";
 import { CherriesSymbol } from "#/shared/components/symbol/cherries";
 import { ShippingOffSymbol } from "#/shared/components/symbol/shipping-off";
 import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
-import { selectModalOpen, modalOpened, modalClosed } from "#/shared/store/ui";
+import { selectModalOpen, modalOpened, modalClosed, modalToggled } from "#/shared/store/ui";
 
 const bem = BEMHelper("explore-filter-drawer");
 const rootRouteApi = getRouteApi("__root__");
@@ -93,9 +93,7 @@ export function ExploreFiltersAction({
           <MdSymbol>filter_list</MdSymbol>
         </BadgedBox>
       }
-      onClick={() =>
-        dispatch(filtersOpen ? modalClosed("exploreFilters") : modalOpened("exploreFilters"))
-      }
+      onClick={() => dispatch(modalToggled("exploreFilters"))}
     />
   );
 }
