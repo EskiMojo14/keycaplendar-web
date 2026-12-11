@@ -952,6 +952,9 @@ export type Database = {
           p_category?: Database["public"]["Enums"]["user_keyset_category"];
           p_cherry?: boolean;
           p_designers?: string[];
+          p_exclude_designers?: boolean;
+          p_exclude_regions?: boolean;
+          p_exclude_vendors?: boolean;
           p_group_by?: string;
           p_profiles?: string[];
           p_query?: string;

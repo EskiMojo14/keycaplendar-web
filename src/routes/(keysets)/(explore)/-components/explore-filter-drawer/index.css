@@ -52,6 +52,11 @@
     letter-spacing: var(--md-sys-typescale-title-small-letter-spacing);
   }
 
+  &__mode-group {
+    display: grid;
+    justify-items: start;
+  }
+
   &__chips {
     display: flex;
     flex-wrap: wrap;

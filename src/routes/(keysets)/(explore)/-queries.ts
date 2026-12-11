@@ -77,6 +77,9 @@ export function exploreKeysetsOptions(
   shipped?: boolean,
   cherry?: boolean,
   savedCategories?: ReadonlyArray<ExploreSavedCategory>,
+  excludeDesigners?: boolean,
+  excludeRegions?: boolean,
+  excludeVendors?: boolean,
 ) {
   return keysetResultsOptions(supabase, exploreKeysetsAccountKey(accountId), {
     tab,
@@ -89,5 +92,8 @@ export function exploreKeysetsOptions(
     cherry,
     savedCategories,
     designers,
+    excludeDesigners,
+    excludeRegions,
+    excludeVendors,
   });
 }

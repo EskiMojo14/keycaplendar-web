@@ -420,6 +420,66 @@ test("stale and malformed filter selections remain editable", async ({ page }) =
   );
 });
 
+test("designer, region, and vendor exclusion modes persist across tabs and reloads", async ({
+  explorePage,
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await explorePage.goto();
+  await page.getByRole("button", { name: "Sort and filter" }).click();
+  const sheet = page.getByRole("dialog", { name: "Sort and filter" });
+
+  await sheet
+    .getByRole("group", { name: "Designers selection mode" })
+    .getByRole("button", { name: "Exclude" })
+    .click();
+  await sheet
+    .getByRole("group", { name: "Regions selection mode" })
+    .getByRole("button", { name: "Exclude" })
+    .click();
+  await sheet
+    .getByRole("group", { name: "Vendors selection mode" })
+    .getByRole("button", { name: "Exclude" })
+    .click();
+
+  await expect(page).toHaveURL((url) =>
+    ["excludeDesigners", "excludeRegions", "excludeVendors"].every(
+      (key) => url.searchParams.get(key) === "true",
+    ),
+  );
+  await explorePage.getTab("live").select();
+  await explorePage.getTab("archive").select();
+  await page.reload();
+  await page.getByRole("button", { name: "Sort and filter" }).click();
+
+  const reloadedSheet = page.getByRole("dialog", { name: "Sort and filter" });
+  for (const label of ["Designers", "Regions", "Vendors"]) {
+    await expect(
+      reloadedSheet
+        .getByRole("group", { name: `${label} selection mode` })
+        .getByRole("button", { name: "Exclude" }),
+    ).toBePressed();
+  }
+
+  await reloadedSheet
+    .getByRole("group", { name: "Designers selection mode" })
+    .getByRole("button", { name: "Include" })
+    .click();
+  await reloadedSheet
+    .getByRole("group", { name: "Regions selection mode" })
+    .getByRole("button", { name: "Include" })
+    .click();
+  await reloadedSheet
+    .getByRole("group", { name: "Vendors selection mode" })
+    .getByRole("button", { name: "Include" })
+    .click();
+  await expect(page).toHaveURL((url) =>
+    ["excludeDesigners", "excludeRegions", "excludeVendors"].every(
+      (key) => !url.searchParams.has(key),
+    ),
+  );
+});
+
 test("Any Cherry persists across tabs and reloads and can be replaced by a profile selection", async ({
   explorePage,
   page,

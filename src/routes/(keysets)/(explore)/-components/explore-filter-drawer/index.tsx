@@ -23,6 +23,7 @@ import * as sortCopy from "#/routes/(keysets)/-components/keyset-sort-copy";
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
 import { Badge, BadgedBox } from "#/shared/components/badge";
 import { Button } from "#/shared/components/buttons/button";
+import { ButtonGroup } from "#/shared/components/buttons/button-group";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { FilterChip } from "#/shared/components/chip";
 import { FilterControls } from "#/shared/components/filter-controls";
@@ -50,10 +51,16 @@ export interface ExploreFilterDrawerProps extends SortSelection<KeysetSortBy> {
   onCherryChange: (cherry: boolean) => void;
   regions?: ReadonlyArray<string>;
   onRegionsChange: (regions: ReadonlyArray<string> | undefined) => void;
+  excludeRegions?: boolean;
+  onExcludeRegionsChange: (exclude: boolean) => void;
   vendors?: ReadonlyArray<string>;
   onVendorsChange: (vendors: ReadonlyArray<string> | undefined) => void;
+  excludeVendors?: boolean;
+  onExcludeVendorsChange: (exclude: boolean) => void;
   designers?: ReadonlyArray<string>;
   onDesignersChange: (designers: ReadonlyArray<string> | undefined) => void;
+  excludeDesigners?: boolean;
+  onExcludeDesignersChange: (exclude: boolean) => void;
   shipped?: boolean;
   onShippedChange: (shipped: boolean | undefined) => void;
   savedCategories?: ReadonlyArray<ExploreSavedCategory>;
@@ -115,10 +122,16 @@ export function ExploreFilterDrawer({
   onCherryChange,
   regions,
   onRegionsChange,
+  excludeRegions,
+  onExcludeRegionsChange,
   vendors,
   onVendorsChange,
+  excludeVendors,
+  onExcludeVendorsChange,
   designers,
   onDesignersChange,
+  excludeDesigners,
+  onExcludeDesignersChange,
   shipped,
   onShippedChange,
   savedCategories,
@@ -240,6 +253,8 @@ export function ExploreFilterDrawer({
               kind="designers"
               value={designers}
               onChange={onDesignersChange}
+              exclude={excludeDesigners}
+              onExcludeChange={onExcludeDesignersChange}
               icon={<MdSymbol>person</MdSymbol>}
             />
             <hr aria-hidden="true" />
@@ -247,6 +262,8 @@ export function ExploreFilterDrawer({
               kind="regions"
               value={regions}
               onChange={onRegionsChange}
+              exclude={excludeRegions}
+              onExcludeChange={onExcludeRegionsChange}
               icon={<MdSymbol>public</MdSymbol>}
             />
             <hr aria-hidden="true" />
@@ -254,6 +271,8 @@ export function ExploreFilterDrawer({
               kind="vendors"
               value={vendors}
               onChange={onVendorsChange}
+              exclude={excludeVendors}
+              onExcludeChange={onExcludeVendorsChange}
               icon={<MdSymbol>store</MdSymbol>}
             />
           </div>
@@ -276,6 +295,8 @@ interface CatalogueFilterProps {
   onChange: (value: ReadonlyArray<string> | undefined) => void;
   cherry?: boolean;
   onCherryChange?: (cherry: boolean) => void;
+  exclude?: boolean;
+  onExcludeChange?: (exclude: boolean) => void;
   icon?: React.ReactNode;
 }
 
@@ -343,6 +364,8 @@ function CatalogueFilterData({
   onChange,
   cherry,
   onCherryChange,
+  exclude = false,
+  onExcludeChange,
   icon,
 }: CatalogueFilterProps) {
   const { supabase } = rootRouteApi.useRouteContext();
@@ -361,16 +384,48 @@ function CatalogueFilterData({
           .filter((option) => "cherry" in option && option.cherry)
           .map((option) => option.value)
       : value;
+  const controlSelection = mapFilterSelection(selected, exclude);
   const knownValues = new Set(result.data.map((option) => option.value));
   const unavailable = selected?.filter((item) => !knownValues.has(item)) ?? [];
   const options = [...result.data, ...unavailable.map((item) => ({ value: item, label: item }))];
   return (
     <>
+      {onExcludeChange && (
+        <div {...bem({ element: "mode-group" })}>
+          <h3 {...bem({ element: "filter-label" })}>{label}</h3>
+          <ButtonGroup
+            variant="connected"
+            size="small"
+            aria-label={copy.filters.filter.selectionMode(label)}
+          >
+            <Button
+              type="button"
+              color="tonal"
+              aria-label={copy.filters.filter.includeMode(label)}
+              icon={<MdSymbol>check_circle</MdSymbol>}
+              selected={!exclude}
+              onClick={() => onExcludeChange(false)}
+            >
+              {copy.filters.filter.include}
+            </Button>
+            <Button
+              type="button"
+              color="tonal"
+              aria-label={copy.filters.filter.excludeMode(label)}
+              icon={<MdSymbol>block</MdSymbol>}
+              selected={exclude}
+              onClick={() => onExcludeChange(true)}
+            >
+              {copy.filters.filter.exclude}
+            </Button>
+          </ButtonGroup>
+        </div>
+      )}
       <FilterControls
         label={label}
         options={options}
-        value={selected}
-        onChange={onChange}
+        value={controlSelection}
+        onChange={(next) => onChange(mapFilterSelection(next, exclude))}
         icon={icon}
       />
       {kind === "profiles" && onCherryChange && (
@@ -387,4 +442,14 @@ function CatalogueFilterData({
       )}
     </>
   );
+}
+
+function mapFilterSelection(
+  selection: ReadonlyArray<string> | undefined,
+  exclude: boolean,
+): ReadonlyArray<string> | undefined {
+  if (!exclude) return selection;
+  if (selection === undefined) return [];
+  if (selection.length === 0) return undefined;
+  return selection;
 }

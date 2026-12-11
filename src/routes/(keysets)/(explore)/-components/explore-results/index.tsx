@@ -37,8 +37,11 @@ export interface ExploreResultsProps {
   profiles?: ReadonlyArray<string>;
   cherry?: boolean;
   regions?: ReadonlyArray<string>;
+  excludeRegions?: boolean;
   vendors?: ReadonlyArray<string>;
+  excludeVendors?: boolean;
   designers?: ReadonlyArray<string>;
+  excludeDesigners?: boolean;
   shipped?: boolean;
   savedCategories?: ReadonlyArray<ExploreSavedCategory>;
 }
@@ -58,8 +61,11 @@ export function ExploreResults(props: ExploreResultsProps) {
               props.profiles,
               props.cherry,
               props.regions,
+              props.excludeRegions,
               props.vendors,
+              props.excludeVendors,
               props.designers,
+              props.excludeDesigners,
               props.shipped,
               props.savedCategories,
             ])
@@ -112,8 +118,11 @@ function ResultsData({
   profiles,
   cherry,
   regions,
+  excludeRegions,
   vendors,
+  excludeVendors,
   designers,
+  excludeDesigners,
   shipped,
   savedCategories,
 }: ExploreResultsProps) {
@@ -133,6 +142,9 @@ function ResultsData({
       shipped,
       cherry,
       savedCategories,
+      excludeDesigners,
+      excludeRegions,
+      excludeVendors,
     ),
   );
   const favourites = useFavourites(supabase, accountId, results.data.pages);

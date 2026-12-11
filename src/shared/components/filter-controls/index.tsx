@@ -2,6 +2,7 @@ import BEMHelper from "react-bem-helper";
 
 import { Button } from "#/shared/components/buttons/button";
 import { ButtonGroup } from "#/shared/components/buttons/button-group";
+import { MdSymbol } from "#/shared/components/symbol";
 import {
   AutocompleteField,
   type AutocompleteFieldOption,
@@ -56,6 +57,7 @@ export function FilterControls<Value extends string>({
           <Button
             type="button"
             color="tonal"
+            icon={<MdSymbol>all_inclusive</MdSymbol>}
             aria-label={copy.selectAll(label)}
             onClick={() => onChange(undefined)}
           >
@@ -64,6 +66,7 @@ export function FilterControls<Value extends string>({
           <Button
             type="button"
             color="tonal"
+            icon={<MdSymbol>block</MdSymbol>}
             aria-label={copy.selectNone(label)}
             onClick={() => onChange([])}
           >
@@ -72,6 +75,7 @@ export function FilterControls<Value extends string>({
           <Button
             type="button"
             color="tonal"
+            icon={<MdSymbol>swap_horiz</MdSymbol>}
             aria-label={copy.invertSelection(label)}
             onClick={() => {
               const inverted = available.filter((item) => !selected.includes(item));

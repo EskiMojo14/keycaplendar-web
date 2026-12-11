@@ -5,14 +5,20 @@ ordered group occurrences from the invoker-security `keyset_result_entries`
 view. Filtering, grouping and sorting happen before the Data API applies the
 requested page range.
 
-Explore's designer, profile, listing region and vendor filters are applied inside the RPC
-before group totals and pagination. An omitted selection includes all values,
-including values added later; an empty selection matches no sets. Selections
-are stored in the URL and retained across Explore tabs. Values within a filter
-are alternatives; active filters combine. When both listing filters are active,
-one listing must match both. Unlisted sets remain visible when both listing
-filters are unrestricted. Vendor grouping includes only vendors whose listings
-match the active listing filters, and group totals reflect those occurrences.
+Explore's designer, profile, listing region and vendor filters are applied
+inside the RPC before group totals and pagination. Designer, region and vendor
+filters have Include and Exclude modes, stored in the URL and retained across
+Explore tabs. In Include mode, an omitted selection includes all values,
+including values added later; an empty selection matches no sets. In Exclude
+mode, an omitted selection excludes nothing and an empty selection excludes
+all values. Values within a selection are alternatives; active filters
+combine. When both listing filters are active, one listing must match both.
+Excluding a designer removes sets credited to that designer, except when
+grouping by designer, where only that designer's occurrences are removed.
+Listing exclusions keep sets with another listing that does not match the
+excluded vendor or region; vendor grouping includes only matching vendor
+occurrences. Unlisted sets remain visible when both listing filters are
+unrestricted. Group totals reflect the remaining occurrences.
 Duplicate and blank URL selections are removed; selected values no longer in
 the catalogue remain visible and removable until the user clears them.
 Designer, region and vendor options are read through invoker-security RPCs

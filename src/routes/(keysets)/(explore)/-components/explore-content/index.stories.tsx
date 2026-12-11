@@ -46,8 +46,11 @@ interface ResultRequest {
   p_sort_dir?: "asc" | "desc";
   p_profiles?: Array<string>;
   p_regions?: Array<string>;
+  p_exclude_regions?: boolean;
   p_vendors?: Array<string>;
+  p_exclude_vendors?: boolean;
   p_designers?: Array<string>;
+  p_exclude_designers?: boolean;
   p_shipped?: boolean;
   p_cherry?: boolean;
   p_saved_categories?: Array<"favorites" | "bought">;
@@ -58,6 +61,16 @@ const listings = [
   { id: wsMizu.id, vendor: "Other Keys", regions: ["Asia"] },
 ];
 
+function matchesSelection(
+  options: ReadonlyArray<string>,
+  selection: Array<string> | undefined,
+  exclude: boolean | undefined,
+) {
+  if (selection === undefined) return true;
+  const matches = selection.some((value) => options.includes(value));
+  return exclude ? selection.length > 0 && !matches : matches;
+}
+
 function ExploreStory(args: ExploreStoryProps) {
   const [selection, setSelection] = useState({
     sortBy: args.sortBy,
@@ -66,8 +79,11 @@ function ExploreStory(args: ExploreStoryProps) {
     profiles: args.profiles,
     cherry: args.cherry,
     regions: args.regions,
+    excludeRegions: args.excludeRegions,
     vendors: args.vendors,
+    excludeVendors: args.excludeVendors,
     designers: args.designers,
+    excludeDesigners: args.excludeDesigners,
     shipped: args.shipped,
     savedCategories: args.savedCategories,
   });
@@ -87,8 +103,11 @@ function ExploreStory(args: ExploreStoryProps) {
               selection.profiles !== undefined ||
               Boolean(selection.cherry) ||
               selection.regions !== undefined ||
+              Boolean(selection.excludeRegions) ||
               selection.vendors !== undefined ||
+              Boolean(selection.excludeVendors) ||
               selection.designers !== undefined ||
+              Boolean(selection.excludeDesigners) ||
               selection.shipped !== undefined ||
               Boolean(selection.savedCategories?.length)
             }
@@ -134,13 +153,25 @@ function ExploreStory(args: ExploreStoryProps) {
           setSelection((previous) => ({ ...previous, regions }));
           args.onRegionsChange(regions);
         }}
+        onExcludeRegionsChange={(excludeRegions) => {
+          setSelection((previous) => ({ ...previous, excludeRegions }));
+          args.onExcludeRegionsChange(excludeRegions);
+        }}
         onVendorsChange={(vendors) => {
           setSelection((previous) => ({ ...previous, vendors }));
           args.onVendorsChange(vendors);
         }}
+        onExcludeVendorsChange={(excludeVendors) => {
+          setSelection((previous) => ({ ...previous, excludeVendors }));
+          args.onExcludeVendorsChange(excludeVendors);
+        }}
         onDesignersChange={(designers) => {
           setSelection((previous) => ({ ...previous, designers }));
           args.onDesignersChange(designers);
+        }}
+        onExcludeDesignersChange={(excludeDesigners) => {
+          setSelection((previous) => ({ ...previous, excludeDesigners }));
+          args.onExcludeDesignersChange(excludeDesigners);
         }}
         onShippedChange={(shipped) => {
           setSelection((previous) => ({ ...previous, shipped }));
@@ -176,8 +207,11 @@ const meta = preview.meta({
     onProfilesChange: fn(),
     onCherryChange: fn(),
     onRegionsChange: fn(),
+    onExcludeRegionsChange: fn(),
     onVendorsChange: fn(),
+    onExcludeVendorsChange: fn(),
     onDesignersChange: fn(),
+    onExcludeDesignersChange: fn(),
     onShippedChange: fn(),
     onSavedCategoryToggle: fn(),
   },
@@ -210,8 +244,11 @@ const meta = preview.meta({
           p_group_by: groupBy,
           p_profiles: profiles,
           p_regions: regions,
+          p_exclude_regions: excludeRegions,
           p_vendors: vendors,
+          p_exclude_vendors: excludeVendors,
           p_designers: designers,
+          p_exclude_designers: excludeDesigners,
           p_shipped: shipped,
           p_cherry: cherry,
           p_saved_categories: savedCategories,
@@ -224,21 +261,24 @@ const meta = preview.meta({
               (savedCategories.includes("bought") && item.id === wsMizu.id)) &&
             (shipped === undefined || (item.shipped ?? false) === shipped) &&
             (profiles === undefined || profiles.includes(item.profile)) &&
-            (designers === undefined ||
-              item.designers.some((designer) => designers.includes(designer))) &&
             ((regions === undefined && vendors === undefined) ||
               listings.some(
                 (listing) =>
                   listing.id === item.id &&
-                  (vendors === undefined || vendors.includes(listing.vendor)) &&
+                  (vendors === undefined ||
+                    matchesSelection([listing.vendor], vendors, excludeVendors)) &&
                   (regions === undefined ||
-                    listing.regions.some((region) => regions.includes(region))),
+                    matchesSelection(listing.regions, regions, excludeRegions)),
               )),
         );
         const entries = matching.flatMap((keyset): Array<ResultExample> =>
           groupBy === "designer"
-            ? keyset.designers.map((designer) => ({ ...keyset, group_value: designer }))
-            : [{ ...keyset, group_value: null }],
+            ? keyset.designers
+                .filter((designer) => matchesSelection([designer], designers, excludeDesigners))
+                .map((designer) => ({ ...keyset, group_value: designer }))
+            : matchesSelection(keyset.designers, designers, excludeDesigners)
+              ? [{ ...keyset, group_value: null }]
+              : [],
         );
         return HttpResponse.json(entries);
       }),
@@ -479,6 +519,57 @@ export const ListingFiltering = meta.story({
   },
 });
 
+export const ExcludingListingFiltering = meta.story({
+  play: async ({ canvas, userEvent, args }) => {
+    await expect(canvas.findByRole("heading", { name: "KAT Lich" })).resolves.toBeVisible();
+    await expect(canvas.findByRole("heading", { name: "WS Mizu" })).resolves.toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Sort and filter" }));
+    await expect(canvas.findByRole("combobox", { name: "Regions" })).resolves.toBeVisible();
+    await expect(
+      canvas.findByRole("heading", { name: "Regions", level: 3 }),
+    ).resolves.toBeVisible();
+    await expect(
+      canvas.findByRole("group", { name: "Regions selection mode" }),
+    ).resolves.toBeVisible();
+    const excludeRegions = canvas.getByRole("button", { name: "Exclude Regions" });
+    await userEvent.click(excludeRegions);
+    await expect(excludeRegions).toBePressed();
+    const regions = canvas.getByRole("combobox", { name: "Regions" });
+    await expect(regions).toHaveValue("None selected");
+    await userEvent.click(regions);
+    await userEvent.click(canvas.getByRole("option", { name: "Asia" }));
+    await userEvent.keyboard("{Escape}");
+    await expect(canvas.findByRole("heading", { name: "KAT Lich" })).resolves.toBeVisible();
+    await waitFor(() =>
+      expect(canvas.queryByRole("heading", { name: "WS Mizu" })).not.toBeInTheDocument(),
+    );
+    await expect(args.onExcludeRegionsChange).toHaveBeenLastCalledWith(true);
+    await expect(args.onRegionsChange).toHaveBeenLastCalledWith(["Asia"]);
+
+    await expect(canvas.findByRole("combobox", { name: "Vendors" })).resolves.toBeVisible();
+    await expect(
+      canvas.findByRole("heading", { name: "Vendors", level: 3 }),
+    ).resolves.toBeVisible();
+    await expect(
+      canvas.findByRole("group", { name: "Vendors selection mode" }),
+    ).resolves.toBeVisible();
+    const excludeVendors = canvas.getByRole("button", { name: "Exclude Vendors" });
+    await userEvent.click(excludeVendors);
+    await expect(excludeVendors).toBePressed();
+    const vendors = canvas.getByRole("combobox", { name: "Vendors" });
+    await expect(vendors).toHaveValue("None selected");
+    await userEvent.click(vendors);
+    await userEvent.click(canvas.getByRole("option", { name: "Other Keys" }));
+    await userEvent.keyboard("{Escape}");
+    await expect(canvas.findByRole("heading", { name: "KAT Lich" })).resolves.toBeVisible();
+    await waitFor(() =>
+      expect(canvas.queryByRole("heading", { name: "WS Mizu" })).not.toBeInTheDocument(),
+    );
+    await expect(args.onExcludeVendorsChange).toHaveBeenLastCalledWith(true);
+    await expect(args.onVendorsChange).toHaveBeenLastCalledWith(["Other Keys"]);
+  },
+});
+
 export const DesignerFiltering = meta.story({
   play: async ({ canvas, userEvent, args }) => {
     await expect(canvas.findByRole("heading", { name: "KAT Lich" })).resolves.toBeVisible();
@@ -496,6 +587,20 @@ export const DesignerFiltering = meta.story({
     await expect(
       canvas.getByRole("button", { name: "Sort and filter" }),
     ).toHaveAccessibleDescription("Filters changed");
+    await expect(
+      canvas.findByRole("heading", { name: "Designers", level: 3 }),
+    ).resolves.toBeVisible();
+    await expect(
+      canvas.findByRole("group", { name: "Designers selection mode" }),
+    ).resolves.toBeVisible();
+    const excludeDesigners = canvas.getByRole("button", { name: "Exclude Designers" });
+    await userEvent.click(excludeDesigners);
+    await expect(excludeDesigners).toBePressed();
+    await expect(canvas.findByRole("heading", { name: "WS Mizu" })).resolves.toBeVisible();
+    await waitFor(() =>
+      expect(canvas.queryByRole("heading", { name: "KAT Lich" })).not.toBeInTheDocument(),
+    );
+    await expect(args.onExcludeDesignersChange).toHaveBeenLastCalledWith(true);
   },
 });
 

@@ -332,6 +332,70 @@ test("designer filters apply before group counts and expose all catalogue option
     { id: sharedId, group: selectedDesigner, groupCount: 2 },
   ]);
 
+  const excluded = exploreKeysetsOptions(
+    supabase,
+    null,
+    "archive",
+    sort,
+    "designer",
+    [profile],
+    undefined,
+    undefined,
+    [selectedDesigner],
+    undefined,
+    undefined,
+    undefined,
+    true,
+  );
+  const excludedResult = await client.infiniteQuery(excluded);
+  expect(
+    excludedResult.pages.flatMap((page) =>
+      page.entries.map(({ keyset, group, groupCount }) => ({ id: keyset.id, group, groupCount })),
+    ),
+  ).toEqual([
+    { id: otherId, group: otherDesigner, groupCount: 2 },
+    { id: sharedId, group: otherDesigner, groupCount: 2 },
+  ]);
+  const excludedSets = await client.infiniteQuery(
+    keysetResultsOptions(
+      supabase,
+      ["designer-exclusion", null],
+      {
+        tab: "archive",
+        sort,
+        groupBy: "profile",
+        profiles: [profile],
+        designers: [selectedDesigner],
+        excludeDesigners: true,
+      },
+      10,
+    ),
+  );
+  expect(
+    excludedSets.pages.flatMap((page) =>
+      page.entries.map(({ keyset, groupCount }) => ({ id: keyset.id, groupCount })),
+    ),
+  ).toEqual([{ id: otherId, groupCount: 1 }]);
+
+  const excludedAll = await client.infiniteQuery(
+    exploreKeysetsOptions(
+      supabase,
+      null,
+      "archive",
+      sort,
+      "designer",
+      [profile],
+      undefined,
+      undefined,
+      [],
+      undefined,
+      undefined,
+      undefined,
+      true,
+    ),
+  );
+  expect(excludedAll.pages[0]?.entries).toEqual([]);
+
   const { data: designerOptions, error } = await supabase.rpc("catalogue_designers");
   if (error) throw error;
   expect(designerOptions).toEqual(expect.arrayContaining(designers));
@@ -608,7 +672,101 @@ test("listing filters match one listing and count matching vendor occurrences be
     ),
   );
   expect(unfiltered.pages[0]?.entries.map(({ keyset }) => keyset.id)).toEqual(ids);
+  const unfilteredExcluded = await client.infiniteQuery(
+    keysetResultsOptions(
+      supabase,
+      ["listing-test", null],
+      {
+        ...selection,
+        groupBy: "none",
+        vendors: undefined,
+        regions: undefined,
+        excludeRegions: true,
+        excludeVendors: true,
+      },
+      10,
+    ),
+  );
+  expect(unfilteredExcluded.pages[0]?.entries.map(({ keyset }) => keyset.id)).toEqual(ids);
+
+  const excludedVendors = await client.infiniteQuery(
+    keysetResultsOptions(
+      supabase,
+      ["listing-test", null],
+      {
+        ...selection,
+        regions: undefined,
+        excludeVendors: true,
+      },
+      10,
+    ),
+  );
+  expect(
+    excludedVendors.pages
+      .flatMap((page) => page.entries)
+      .map(({ keyset, group, groupCount }) => ({ id: keyset.id, group, groupCount })),
+  ).toEqual([
+    { id: shared, group: south, groupCount: 2 },
+    { id: split, group: south, groupCount: 2 },
+  ]);
+
+  const excludedRegions = await client.infiniteQuery(
+    keysetResultsOptions(
+      supabase,
+      ["listing-test", null],
+      {
+        ...selection,
+        vendors: undefined,
+        excludeRegions: true,
+      },
+      10,
+    ),
+  );
+  expect(
+    excludedRegions.pages
+      .flatMap((page) => page.entries)
+      .map(({ keyset, group, groupCount }) => ({ id: keyset.id, group, groupCount })),
+  ).toEqual([
+    { id: split, group: north, groupCount: 1 },
+    { id: shared, group: south, groupCount: 1 },
+  ]);
+
+  const excludedListings = await client.infiniteQuery(
+    keysetResultsOptions(
+      supabase,
+      ["listing-test", null],
+      {
+        ...selection,
+        excludeRegions: true,
+        excludeVendors: true,
+      },
+      10,
+    ),
+  );
+  expect(
+    excludedListings.pages
+      .flatMap((page) => page.entries)
+      .map(({ keyset, group, groupCount }) => ({ id: keyset.id, group, groupCount })),
+  ).toEqual([{ id: shared, group: south, groupCount: 1 }]);
+
   for (const empty of [{ regions: [] }, { vendors: [] }]) {
+    const none = await client.infiniteQuery(
+      keysetResultsOptions(
+        supabase,
+        ["listing-test", null],
+        {
+          ...selection,
+          ...empty,
+        },
+        10,
+      ),
+    );
+    expect(none.pages[0]?.entries).toEqual([]);
+  }
+  for (const empty of [
+    { regions: [], excludeRegions: true },
+    { vendors: [], excludeVendors: true },
+  ]) {
     const none = await client.infiniteQuery(
       keysetResultsOptions(
         supabase,
