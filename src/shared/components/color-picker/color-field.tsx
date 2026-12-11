@@ -32,6 +32,7 @@ export function ColorField({
   disabled,
   readOnly,
   form,
+  onBlur,
   ...props
 }: ColorFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -53,6 +54,13 @@ export function ColorField({
       disabled={disabled}
       readOnly={readOnly}
       interactiveLeadingIcon
+      onBlur={(event) => {
+        if (isHexColor(value)) {
+          const normalizedValue = normalizeHex(value);
+          if (normalizedValue !== value) setValue(normalizedValue);
+        }
+        onBlur?.(event);
+      }}
       leadingIcon={
         <ColorSwatch
           value={hex}

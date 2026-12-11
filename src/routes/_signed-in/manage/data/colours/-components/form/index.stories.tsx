@@ -81,11 +81,22 @@ const meta = preview.meta({
 });
 
 export const CreateColour = meta.story({
-  play: async ({ canvas }) => {
+  play: async ({ canvas, userEvent }) => {
     await waitFor(() =>
       expect(canvas.getByRole("alertdialog", { name: "Create colour" })).toBeVisible(),
     );
     await expect(canvas.getByRole("textbox", { name: "Colour code" })).toHaveValue("");
+    const hex = canvas.getByRole("textbox", { name: "Hex colour" });
+    await userEvent.type(hex, "abc");
+    await expect(hex).toHaveValue("abc");
+    await userEvent.tab();
+    await expect(hex).toHaveValue("#aabbcc");
+    await userEvent.click(hex);
+    await userEvent.clear(hex);
+    await userEvent.type(hex, "ff0000");
+    await expect(hex).toHaveValue("ff0000");
+    await userEvent.tab();
+    await expect(hex).toHaveValue("#ff0000");
   },
 });
 

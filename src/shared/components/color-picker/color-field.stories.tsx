@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { expect } from "storybook/test";
 
 import preview from "#storybook/preview";
 
@@ -42,6 +43,16 @@ const meta = preview.meta({
 export const Default = meta.story();
 export const Empty = Default.extend({ args: { value: "" } });
 export const Invalid = Default.extend({
-  args: { value: "#oops", error: "Enter a six-digit hex colour." },
+  args: { value: "#oops", error: "Enter a valid hex colour." },
 });
 export const Disabled = Default.extend({ args: { disabled: true } });
+export const NormalizesOnBlur = meta.story({
+  args: { value: "" },
+  play: async ({ canvas, userEvent }) => {
+    const field = canvas.getByRole("textbox", { name: "Hex colour" });
+    await userEvent.type(field, "abc");
+    await expect(field).toHaveValue("abc");
+    await userEvent.tab();
+    await expect(field).toHaveValue("#aabbcc");
+  },
+});
