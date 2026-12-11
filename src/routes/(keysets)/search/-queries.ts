@@ -3,6 +3,7 @@ import { queryOptions } from "@tanstack/react-query";
 import type { KeysetGrouping } from "#/routes/(keysets)/-components/keyset-group";
 import { keysetResultsOptions } from "#/routes/(keysets)/-result-queries";
 import type { SortSelection } from "#/shared/components/sort-modal";
+import { keysetQueryRoots } from "#/shared/lib/keyset-query-keys";
 import { promiseAllKeyed } from "#/utils";
 import type { AppSupabaseClient } from "#types/supabase";
 
@@ -12,7 +13,7 @@ export const searchResultLimit = 24;
 export const favouriteKeysetsBatchSize = 100;
 
 export function keysetSearchAccountKey(accountId: string | null) {
-  return ["keyset-search", accountId] as const;
+  return [keysetQueryRoots.search, accountId] as const;
 }
 
 export function favouriteKeysetsAccountOptions(accountId: string | null) {

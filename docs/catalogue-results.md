@@ -74,6 +74,8 @@ The account, filters, sorting, grouping and page size identify the query cache.
 The renderers consume `orderedEntries` directly instead of regrouping loaded
 sets or eagerly expanding all their designer memberships. Their existing
 client-grouping path remains available to callers with complete local data.
+Explore, Search and My Sets load the shared result stylesheet from the
+keyset-results component directory in their route heads.
 
 Group headings include the total number of matching sets, such as **KAT (27)**,
 even when only part of that group has loaded. The RPC computes `group_count`
@@ -105,6 +107,11 @@ column rebalancing as a group grows.
 Paging currently uses offsets. Catalogue or membership changes between requests
 can shift offsets; this is not a snapshot of the catalogue. Mutations invalidate
 affected queries so loaded pages are refreshed.
+
+Catalogue-management mutations share the query-family predicate in
+`src/shared/lib/keyset-query-keys.ts`. Its roots also identify the Explore,
+Search, My Sets and detail queries, so changes to those keys remain aligned
+with invalidation.
 
 ## Access control
 

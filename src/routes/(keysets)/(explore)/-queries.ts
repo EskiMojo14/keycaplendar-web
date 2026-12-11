@@ -5,6 +5,7 @@ import type { KeysetGrouping } from "#/routes/(keysets)/-components/keyset-group
 import type { KeysetSortBy } from "#/routes/(keysets)/-components/keyset-sort";
 import { keysetResultsOptions } from "#/routes/(keysets)/-result-queries";
 import type { SortSelection } from "#/shared/components/sort-modal";
+import { keysetQueryRoots } from "#/shared/lib/keyset-query-keys";
 import type { UserKeysetCategory } from "#/shared/lib/user-keysets";
 import type { AppSupabaseClient } from "#types/supabase";
 
@@ -42,7 +43,7 @@ export function catalogueFilterOptions(supabase: AppSupabaseClient, kind: Filter
 }
 
 export function exploreKeysetsAccountKey(accountId: string | null) {
-  return ["explore-keysets", accountId] as const;
+  return [keysetQueryRoots.explore, accountId] as const;
 }
 
 export function exploreFavouriteResultsFilter(accountId: string) {

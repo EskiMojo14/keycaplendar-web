@@ -1,14 +1,11 @@
 import { mutationOptions, queryOptions, type QueryClient } from "@tanstack/react-query";
 
-import { exploreKeysetsAccountKey } from "#/routes/(keysets)/(explore)/-queries";
-import { keysetDetailOptions } from "#/routes/(keysets)/keysets/-detail-query";
-import { keysetSearchAccountKey } from "#/routes/(keysets)/search/-queries";
 import {
   adminDesignersKey,
   adminUsersKey,
 } from "#/routes/_signed-in/manage/_admin/users/-components/list/queries";
+import { isKeysetFamilyQuery } from "#/shared/lib/keyset-query-keys";
 import { batchQuery } from "#/shared/lib/supabase";
-import { savedSetsAccountKey } from "#/shared/lib/user-keyset-queries";
 import { promiseAllKeyed } from "#/utils";
 import type { AppSupabaseClient, FunctionReturn } from "#types/supabase";
 
@@ -23,18 +20,12 @@ export function getAllDesigners(supabase: AppSupabaseClient) {
 }
 
 async function invalidateDesigners(client: QueryClient, supabase: AppSupabaseClient) {
-  const keysetQueryNames = [
-    exploreKeysetsAccountKey(null)[0],
-    keysetSearchAccountKey(null)[0],
-    savedSetsAccountKey("")[0],
-    keysetDetailOptions(supabase, "").queryKey[0],
-  ];
   await promiseAllKeyed({
     designers: client.invalidateQueries({ queryKey: getAllDesigners(supabase).queryKey }),
     adminDesigners: client.invalidateQueries({ queryKey: adminDesignersKey }),
     adminUsers: client.invalidateQueries({ queryKey: adminUsersKey }),
     keysets: client.invalidateQueries({
-      predicate: (query) => keysetQueryNames.some((name) => query.queryKey[0] === name),
+      predicate: isKeysetFamilyQuery,
     }),
   });
 }

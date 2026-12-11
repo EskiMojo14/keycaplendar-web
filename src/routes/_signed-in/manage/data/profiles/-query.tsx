@@ -1,14 +1,9 @@
 import { createEntityAdapter } from "@reduxjs/toolkit";
 import { queryOptions, mutationOptions, type QueryClient } from "@tanstack/react-query";
 
-import {
-  catalogueFilterOptions,
-  exploreKeysetsAccountKey,
-} from "#/routes/(keysets)/(explore)/-queries";
-import { keysetDetailOptions } from "#/routes/(keysets)/keysets/-detail-query";
-import { keysetSearchAccountKey } from "#/routes/(keysets)/search/-queries";
+import { catalogueFilterOptions } from "#/routes/(keysets)/(explore)/-queries";
+import { isKeysetFamilyQuery } from "#/shared/lib/keyset-query-keys";
 import { batchQuery } from "#/shared/lib/supabase";
-import { savedSetsAccountKey } from "#/shared/lib/user-keyset-queries";
 import { promiseAllKeyed } from "#/utils";
 import type { AppSupabaseClient, Tables } from "#types/supabase";
 
@@ -66,16 +61,10 @@ export const saveProfile = (supabase: AppSupabaseClient, currentName?: string) =
         await invalidateProfiles(client, supabase);
         return;
       }
-      const keysetQueryNames = [
-        exploreKeysetsAccountKey(null)[0],
-        keysetSearchAccountKey(null)[0],
-        savedSetsAccountKey("")[0],
-        keysetDetailOptions(supabase, "").queryKey[0],
-      ];
       await promiseAllKeyed({
         profiles: invalidateProfiles(client, supabase),
         keysets: client.invalidateQueries({
-          predicate: (query) => keysetQueryNames.some((name) => query.queryKey[0] === name),
+          predicate: isKeysetFamilyQuery,
         }),
       });
     },

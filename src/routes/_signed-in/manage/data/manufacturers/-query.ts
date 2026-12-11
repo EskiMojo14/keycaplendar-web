@@ -1,10 +1,7 @@
 import { mutationOptions, queryOptions, type QueryClient } from "@tanstack/react-query";
 
-import { exploreKeysetsAccountKey } from "#/routes/(keysets)/(explore)/-queries";
-import { keysetDetailOptions } from "#/routes/(keysets)/keysets/-detail-query";
-import { keysetSearchAccountKey } from "#/routes/(keysets)/search/-queries";
+import { isKeysetFamilyQuery } from "#/shared/lib/keyset-query-keys";
 import { batchQuery } from "#/shared/lib/supabase";
-import { savedSetsAccountKey } from "#/shared/lib/user-keyset-queries";
 import { promiseAllKeyed } from "#/utils";
 import type { AppSupabaseClient, Tables } from "#types/supabase";
 
@@ -36,16 +33,10 @@ export function getAllManufacturers(supabase: AppSupabaseClient) {
 }
 
 async function invalidateManufacturers(client: QueryClient, supabase: AppSupabaseClient) {
-  const keysetQueryNames = [
-    exploreKeysetsAccountKey(null)[0],
-    keysetSearchAccountKey(null)[0],
-    savedSetsAccountKey("")[0],
-    keysetDetailOptions(supabase, "").queryKey[0],
-  ];
   await promiseAllKeyed({
     manufacturers: client.invalidateQueries({ queryKey: getAllManufacturers(supabase).queryKey }),
     keysets: client.invalidateQueries({
-      predicate: (query) => keysetQueryNames.some((name) => query.queryKey[0] === name),
+      predicate: isKeysetFamilyQuery,
     }),
   });
 }

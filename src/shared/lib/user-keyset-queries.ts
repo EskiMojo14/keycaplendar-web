@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 
+import { keysetQueryRoots } from "#/shared/lib/keyset-query-keys";
 import type { UserKeysetCategory } from "#/shared/lib/user-keysets";
 import type { AppSupabaseClient } from "#types/supabase";
 
@@ -32,7 +33,7 @@ export function isSavedSetToggle(value: unknown): value is SavedSetToggle {
 }
 
 export function savedSetsAccountKey(accountId: string) {
-  return ["saved-sets", accountId] as const;
+  return [keysetQueryRoots.savedSets, accountId] as const;
 }
 
 export function savedSetMembershipOptions(

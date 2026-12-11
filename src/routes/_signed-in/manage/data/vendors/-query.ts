@@ -1,13 +1,8 @@
 import { mutationOptions, queryOptions, type QueryClient } from "@tanstack/react-query";
 
-import {
-  catalogueFilterOptions,
-  exploreKeysetsAccountKey,
-} from "#/routes/(keysets)/(explore)/-queries";
-import { keysetDetailOptions } from "#/routes/(keysets)/keysets/-detail-query";
-import { keysetSearchAccountKey } from "#/routes/(keysets)/search/-queries";
+import { catalogueFilterOptions } from "#/routes/(keysets)/(explore)/-queries";
+import { isKeysetFamilyQuery } from "#/shared/lib/keyset-query-keys";
 import { batchQuery } from "#/shared/lib/supabase";
-import { savedSetsAccountKey } from "#/shared/lib/user-keyset-queries";
 import { promiseAllKeyed } from "#/utils";
 import type { AppSupabaseClient, Database } from "#types/supabase";
 
@@ -32,12 +27,6 @@ export function getAllVendors(supabase: AppSupabaseClient) {
 }
 
 async function invalidateVendors(client: QueryClient, supabase: AppSupabaseClient) {
-  const keysetQueryNames = [
-    exploreKeysetsAccountKey(null)[0],
-    keysetSearchAccountKey(null)[0],
-    savedSetsAccountKey("")[0],
-    keysetDetailOptions(supabase, "").queryKey[0],
-  ];
   await promiseAllKeyed({
     vendors: client.invalidateQueries({ queryKey: getAllVendors(supabase).queryKey }),
     filter: client.invalidateQueries({
@@ -47,7 +36,7 @@ async function invalidateVendors(client: QueryClient, supabase: AppSupabaseClien
       queryKey: catalogueFilterOptions(supabase, "regions").queryKey,
     }),
     keysets: client.invalidateQueries({
-      predicate: (query) => keysetQueryNames.some((name) => query.queryKey[0] === name),
+      predicate: isKeysetFamilyQuery,
     }),
   });
 }
