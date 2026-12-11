@@ -202,8 +202,8 @@ loaded cards visible with a snackbar.
 Signed-in users can toggle favourites in each result's footer. The results grid
 reserves a shared footer row when cards have independent controls.
 
-The `(keysets)` route group colocates Explore, Search and My Sets without
-adding a URL segment. My Sets remains under the group's `_signed-in` layout.
+The `(keysets)` route group contains Explore and Search without adding a URL
+segment. My Sets lives separately under the `_signed-in` layout.
 Search and My Sets share `KeysetGrid` for grouping, card rendering and
 transitions; each page owns its data and result feedback. The shared feature
 components live in `-components`, which is excluded from route generation.
