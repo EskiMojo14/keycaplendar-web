@@ -108,6 +108,17 @@ export const EditColour = meta.story({
   },
 });
 
+export const MissingSystem = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(canvas.getByRole("textbox", { name: "Colour code" }), "Blue");
+    await userEvent.click(canvas.getByRole("button", { name: "Create" }));
+    await waitFor(() =>
+      expect(canvas.getByRole("combobox", { name: "Colour system" })).toHaveFocus(),
+    );
+    await expect(canvas.getByText("This field is required")).toBeVisible();
+  },
+});
+
 export const SaveError = meta.story({
   args: { original: colour },
   beforeEach({ msw }) {
