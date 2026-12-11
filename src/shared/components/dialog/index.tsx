@@ -352,6 +352,7 @@ export interface DialogContentProps {
   heroIcon?: ReactNode;
   fullBleed?: boolean;
   actions?: ReactNode;
+  error?: ReactNode;
   className?: string;
 }
 
@@ -363,6 +364,7 @@ export function DialogContent({
   heroIcon,
   fullBleed = false,
   actions,
+  error,
   className,
 }: DialogContentProps) {
   const titleId = useId();
@@ -446,7 +448,14 @@ export function DialogContent({
       >
         {children}
       </div>
-      {actions && <footer {...dialogBem({ element: "actions" })}>{actions}</footer>}
+      {(actions || error) && (
+        <footer {...dialogBem({ element: "actions" })}>
+          <div {...dialogBem({ element: "error" })} role="alert">
+            {error}
+          </div>
+          {actions}
+        </footer>
+      )}
     </div>
   );
 }
