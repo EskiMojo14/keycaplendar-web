@@ -24,7 +24,7 @@ survives tab changes and reloads; editing the profile selection replaces the
 dynamic mode with an explicit selection. Selecting it again returns to all
 profiles. When a shared URL supplies both Cherry mode and explicit profiles,
 the control shows those profiles and the results must satisfy both filters.
-Keysets can separately record an ordered `row_profile` array of keycap row
+Keysets can separately record an ordered `sculpt` array of keycap row
 labels, from top to bottom (for example `["1", "2", "3", "4", "5"]`).
 `NULL` means unknown or unspecified; a recorded sequence is non-empty and
 contains no null or empty labels. The sequence belongs to the keyset, not its
