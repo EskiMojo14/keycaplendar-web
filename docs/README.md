@@ -68,7 +68,7 @@ verified project decisions.
 - [Sounds](sounds.md): Preference-gated Material sound effects, which
   interactions play them, loading, browser support, and testing.
 - [Floating action button](fab.md): Icon-only primary actions, sizes, colors,
-  accessibility, and placement.
+  responsive FAB menus, accessibility, and placement.
 - [Button groups](button-groups.md): Standard and connected MD3 layouts,
   caller-controlled selection, width/shape motion, and keyboard navigation.
 - [Split buttons](split-buttons.md): Independent primary/menu actions, MD3

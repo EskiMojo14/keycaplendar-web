@@ -104,7 +104,9 @@ function CommandMenu({
   const { startsWith } = useFilter({ sensitivity: "base" });
 
   function isMenuItem(element: Element) {
-    return element.matches(".menu-item") && element.closest('[role="menu"]') === groupRef.current;
+    return (
+      element.matches('[role="menuitem"]') && element.closest('[role="menu"]') === groupRef.current
+    );
   }
 
   const handleTriggerClick: MenuTriggerProps["onClick"] = (event) => {
@@ -183,7 +185,7 @@ function CommandMenu({
       if (!isMenuItem(item)) return false;
       const label =
         item.getAttribute("aria-label") ??
-        item.querySelector(".menu-item__label")?.textContent ??
+        item.querySelector(".menu-item__label, .button__label")?.textContent ??
         "";
       return startsWith(label.trim(), search);
     };
@@ -203,7 +205,7 @@ function CommandMenu({
   }
   const closeOnActivation: MouseEventHandler<HTMLDivElement> = (event) => {
     if (event.defaultPrevented || !(event.target instanceof Element)) return;
-    const item = event.target.closest<MenuActionElement>(".menu-item");
+    const item = event.target.closest<MenuActionElement>('[role="menuitem"]');
     if (!item || item.matches(":disabled, [aria-disabled='true'], a:not([href])")) return;
     closeMenu();
   };
@@ -216,7 +218,7 @@ function CommandMenu({
     if (
       event.button === 1 &&
       event.target instanceof Element &&
-      event.target.closest("a.menu-item")
+      event.target.closest('a[role="menuitem"]')
     ) {
       closeOnActivation(event);
     }
