@@ -78,7 +78,7 @@ test("manages colour systems and colours while preserving keyset links until del
   await expect(createColour.getByRole("textbox", { name: "Hex colour" })).toHaveValue("ABCDEF");
   await createColour.getByRole("button", { name: "Create", exact: true }).click();
   await expect(page.getByRole("button", { name: `Edit ${system} ${code}` })).toBeVisible();
-  await expect(page.getByRole("heading", { name: system, level: 3 })).toBeVisible();
+  await expect(page.getByRole("tab", { name: system, exact: true })).toBeVisible();
   await localDatabase.sql`INSERT INTO public.keyset_colors (keyset_id, system_name, color_code)
     VALUES (${keysetId}, ${system}, ${code})`;
 
@@ -151,17 +151,25 @@ test("opens both creation dialogs from the phone FAB menu", async ({ page, netwo
   await expect(page.getByRole("alertdialog", { name: "Create colour" })).toBeVisible();
 });
 
-test("groups filtered colours by system and loads later batches", async ({ page, network }) => {
+test("paginates colour system tabs independently and filters their contents", async ({
+  page,
+  network,
+}) => {
   const created_at = "2026-01-01T00:00:00Z";
   const systems = ["First", "Second"].map((name) => ({ name, is_generic: false, created_at }));
   const colours = [
-    ...Array.from({ length: 48 }, (_, index) => ({
+    ...Array.from({ length: 49 }, (_, index) => ({
       system_name: "First",
       code: `Colour ${String(index).padStart(2, "0")}`,
       hex: null,
       created_at,
     })),
-    { system_name: "Second", code: "Last colour", hex: "#123456", created_at },
+    ...Array.from({ length: 49 }, (_, index) => ({
+      system_name: "Second",
+      code: `Second colour ${String(index).padStart(2, "0")}`,
+      hex: "#123456",
+      created_at,
+    })),
   ];
   network.use(
     http.get("*/rest/v1/color_systems", () => HttpResponse.json(systems)),
@@ -175,12 +183,22 @@ test("groups filtered colours by system and loads later batches", async ({ page,
   await page.getByRole("link", { name: "Colours", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Colour systems", level: 2 })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Colours", level: 2 })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "First", level: 3 })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Second", level: 3 })).toHaveCount(0);
-  await page.getByRole("button", { name: "Load more results" }).click();
-  const group = page.getByRole("heading", { name: "Second", level: 3 }).locator("..");
-  await expect(group.getByText("Last colour", { exact: true })).toBeVisible();
-  await page.getByRole("searchbox", { name: "Search colours" }).fill("Last colour");
-  await expect(page.getByRole("heading", { name: "First", level: 3 })).toHaveCount(0);
-  await expect(group.getByText("Last colour", { exact: true })).toBeVisible();
+  const firstGroup = page.getByRole("tabpanel", { name: "First", exact: true });
+  await expect(firstGroup).toBeVisible();
+  await expect(firstGroup.getByText("Colour 48", { exact: true })).toHaveCount(0);
+  await firstGroup.getByRole("button", { name: "Load more results" }).click();
+  await expect(firstGroup.getByText("Colour 48", { exact: true })).toBeVisible();
+
+  await page.getByRole("tab", { name: "Second", exact: true }).click();
+  const secondGroup = page.getByRole("tabpanel", { name: "Second", exact: true });
+  await expect(secondGroup.getByText("Second colour 00", { exact: true })).toBeVisible();
+  await expect(secondGroup.getByText("Second colour 48", { exact: true })).toHaveCount(0);
+  await secondGroup.getByRole("button", { name: "Load more results" }).click();
+  await expect(secondGroup.getByText("Second colour 48", { exact: true })).toBeVisible();
+
+  await page.getByRole("tab", { name: "First", exact: true }).click();
+  await expect(firstGroup.getByText("Colour 48", { exact: true })).toBeVisible();
+  await page.getByRole("searchbox", { name: "Search colours" }).fill("Second colour 48");
+  await expect(page.getByRole("tab", { name: "First", exact: true })).toHaveCount(0);
+  await expect(secondGroup.getByText("Second colour 48", { exact: true })).toBeVisible();
 });

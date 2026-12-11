@@ -1,6 +1,8 @@
 import { materialShape } from "@kyralabs/m3e-shapes";
+import { useState } from "react";
 import bem from "react-bem-helper";
 
+import { DataPagination } from "#/routes/_signed-in/manage/data/-components/pagination";
 import * as copy from "#/routes/_signed-in/manage/data/colours/-copy";
 import type { Colour, ColourSystem } from "#/routes/_signed-in/manage/data/colours/-query";
 import { Button } from "#/shared/components/buttons/button";
@@ -8,6 +10,7 @@ import { IconButton } from "#/shared/components/buttons/icon-button";
 import { EmptyState } from "#/shared/components/empty-state";
 import { List, ListItem } from "#/shared/components/list";
 import { MdSymbol } from "#/shared/components/symbol";
+import { Tab, TabList, TabPanel, TabPanels, Tabs } from "#/shared/components/tabs";
 
 interface ColourSystemsListProps {
   systems: ReadonlyArray<ColourSystem>;
@@ -79,12 +82,40 @@ export function ColourSystemsList({ systems, onCreate, onEdit, onDelete }: Colou
 }
 
 export function ColourList({ colours, onEdit, onDelete }: ColourListProps) {
-  const groups = new Map<string, Array<Colour>>();
+  const [selectedSystem, setSelectedSystem] = useState("");
+  const groups = Map.groupBy(colours, (colour) => colour.system_name);
+  const activeSystem = groups.has(selectedSystem)
+    ? selectedSystem
+    : (groups.keys().next().value ?? "");
+  return (
+    <Tabs variant="secondary" value={activeSystem} onValueChange={setSelectedSystem}>
+      <TabList aria-label={copy.systemsHeading}>
+        {Array.from(groups.keys(), (system) => (
+          <Tab key={system} value={system}>
+            {system}
+          </Tab>
+        ))}
+      </TabList>
+      <TabPanels>
+        {Array.from(groups, ([system, items]) => (
+          <TabPanel key={system} value={system} tabIndex={-1}>
+            <div className="data-management-colour-group">
+              <DataPagination items={items}>
+                {(visible) => (
+                  <ColourGroupList colours={visible} onEdit={onEdit} onDelete={onDelete} />
+                )}
+              </DataPagination>
+            </div>
+          </TabPanel>
+        ))}
+      </TabPanels>
+    </Tabs>
+  );
+}
+
+function ColourGroupList({ colours, onEdit, onDelete }: ColourListProps) {
   const extendedColorHexes = new Set<string>();
   for (const colour of colours) {
-    const group = groups.get(colour.system_name) ?? [];
-    group.push(colour);
-    groups.set(colour.system_name, group);
     if (colour.hex) extendedColorHexes.add(colour.hex.slice(1));
   }
   return (
@@ -97,54 +128,49 @@ export function ColourList({ colours, onEdit, onDelete }: ColourListProps) {
           precedence="extended-color"
         />
       ))}
-      {Array.from(groups, ([system, items]) => (
-        <section key={system} className="data-management-colour-group">
-          <h3>{system}</h3>
-          <List {...listBem()}>
-            {items.map((colour) => (
-              <ListItem
-                key={colour.code}
-                supporting={colour.hex ?? undefined}
-                leading={
-                  colour.hex ? (
-                    <span
-                      className="data-management-colour-swatch"
-                      style={{ backgroundColor: colour.hex }}
-                      aria-hidden="true"
-                    />
-                  ) : (
-                    <MdSymbol>format_color_fill</MdSymbol>
-                  )
-                }
-                trailing={
-                  <>
-                    <IconButton
-                      width="narrow"
-                      className="data-management-colour-edit-button"
-                      data-extended-color={colour.hex?.slice(1)}
-                      icon={<MdSymbol>edit</MdSymbol>}
-                      tooltip={copy.editColourLabel(system, colour.code)}
-                      tooltipAsLabel
-                      onClick={() => onEdit(colour)}
-                    />
-                    <IconButton
-                      width="narrow"
-                      color="outlined"
-                      className="data-management-delete-button"
-                      icon={<MdSymbol>delete</MdSymbol>}
-                      tooltip={copy.deleteColourLabel(system, colour.code)}
-                      tooltipAsLabel
-                      onClick={() => onDelete(colour)}
-                    />
-                  </>
-                }
-              >
-                {colour.code}
-              </ListItem>
-            ))}
-          </List>
-        </section>
-      ))}
+      <List {...listBem()}>
+        {colours.map((colour) => (
+          <ListItem
+            key={colour.code}
+            supporting={colour.hex ?? undefined}
+            leading={
+              colour.hex ? (
+                <span
+                  className="data-management-colour-swatch"
+                  style={{ backgroundColor: colour.hex }}
+                  aria-hidden="true"
+                />
+              ) : (
+                <MdSymbol>format_color_fill</MdSymbol>
+              )
+            }
+            trailing={
+              <>
+                <IconButton
+                  width="narrow"
+                  className="data-management-colour-edit-button"
+                  data-extended-color={colour.hex?.slice(1)}
+                  icon={<MdSymbol>edit</MdSymbol>}
+                  tooltip={copy.editColourLabel(colour.system_name, colour.code)}
+                  tooltipAsLabel
+                  onClick={() => onEdit(colour)}
+                />
+                <IconButton
+                  width="narrow"
+                  color="outlined"
+                  className="data-management-delete-button"
+                  icon={<MdSymbol>delete</MdSymbol>}
+                  tooltip={copy.deleteColourLabel(colour.system_name, colour.code)}
+                  tooltipAsLabel
+                  onClick={() => onDelete(colour)}
+                />
+              </>
+            }
+          >
+            {colour.code}
+          </ListItem>
+        ))}
+      </List>
     </>
   );
 }

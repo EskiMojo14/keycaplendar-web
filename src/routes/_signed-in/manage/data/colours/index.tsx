@@ -144,23 +144,20 @@ function RouteComponent() {
           {matchingColours.length > 0 && (
             <section className="data-management-colour-section">
               <h2>{copy.coloursHeading}</h2>
-              <DataPagination key={search} items={matchingColours}>
-                {(visible) => (
-                  <ColourList
-                    colours={visible}
-                    onEdit={(colour) => setSelected({ kind: "colour", original: colour })}
-                    onDelete={(colour) =>
-                      void confirm({
-                        heroIcon: <MdSymbol>delete</MdSymbol>,
-                        title: copy.deleteColourLabel(colour.system_name, colour.code),
-                        description: copy.deleteColourConfirmation(colour.system_name, colour.code),
-                        confirmLabel: copy.deleteAction,
-                        destructive: true,
-                      }).then((confirmed) => confirmed && colourDeletion.mutate(colour))
-                    }
-                  />
-                )}
-              </DataPagination>
+              <ColourList
+                key={search}
+                colours={matchingColours}
+                onEdit={(colour) => setSelected({ kind: "colour", original: colour })}
+                onDelete={(colour) =>
+                  void confirm({
+                    heroIcon: <MdSymbol>delete</MdSymbol>,
+                    title: copy.deleteColourLabel(colour.system_name, colour.code),
+                    description: copy.deleteColourConfirmation(colour.system_name, colour.code),
+                    confirmLabel: copy.deleteAction,
+                    destructive: true,
+                  }).then((confirmed) => confirmed && colourDeletion.mutate(colour))
+                }
+              />
             </section>
           )}
         </>

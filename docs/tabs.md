@@ -194,6 +194,12 @@ Primary tabs stack optional 24px icons above labels and use a 3px content-width
 indicator. Secondary tabs put icons beside labels with a 2px full-tab indicator.
 Vertical lists use a static inline-end indicator.
 
+Colour management groups matching colours into secondary tabs by colour system.
+Each panel loads its own batches of 48 colours and preserves its loaded results
+when switching systems. Changing the search resets the tabs and their pagination.
+If the selected system disappears after an edit or deletion, the first remaining
+system becomes active. Colour-system management remains a separate list.
+
 Tabs fill the available width by default. `responsive` switches horizontal
 tabs to content width from the shared 905px large-tablet breakpoint. Narrow
 lists scroll rather than wrapping. Native thin scrollbars preserve an overflow
