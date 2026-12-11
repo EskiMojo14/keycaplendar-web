@@ -170,6 +170,10 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
   English for production copy and authored test and story examples, and `en-GB`
   for dates, times and numbers. Follow
   [Production copy](docs/production-copy.md) for placement, tone and formatting.
+- When a form has required fields marked with an asterisk, do not label its
+  other fields as optional; the lack of an asterisk already communicates that.
+- When an example adequately communicates an input format, use the example
+  alone in help text instead of also describing the format.
 - Use `pluralise` from `#/utils` for count-dependent singular and plural copy.
   Supply the count separately when it should appear in the message.
 

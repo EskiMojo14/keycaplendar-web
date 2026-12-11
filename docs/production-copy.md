@@ -13,6 +13,13 @@ Keep the tone warm and light-hearted where appropriate, rather than formally
 professional. Labels, validation, and consequential warnings should remain
 clear and direct.
 
+When a form has required fields marked with an asterisk, do not label its other
+fields as optional. The lack of an asterisk already communicates that those
+fields are optional.
+
+When an example adequately communicates an input format, use the example alone
+in help text instead of also describing the format.
+
 For count-dependent wording, use `pluralise` from `#/utils`. Pass a tuple
 containing the numeric count and singular form; the default plural appends
 `s`. Supply the plural form explicitly when needed. The tuple selects the
