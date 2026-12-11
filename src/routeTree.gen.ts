@@ -25,6 +25,7 @@ import { Route as cssPalettesV1Char123hexChar125DotcssRouteImport } from './rout
 import { Route as keysetsKeysetsIdChar123DisplayNameChar125RouteImport } from './routes/(keysets)/keysets/$id.{-$displayName}'
 import { Route as SignedInManageDesignersIndexRouteImport } from './routes/_signed-in/manage/designers/index'
 import { Route as SignedInManageKeysetsCreateRouteImport } from './routes/_signed-in/manage/keysets/create'
+import { Route as SignedInManageMaterialsIndexRouteImport } from './routes/_signed-in/manage/materials/index'
 import { Route as SignedInManageProfilesIndexRouteImport } from './routes/_signed-in/manage/profiles/index'
 import { Route as SignedInManageVendorsIndexRouteImport } from './routes/_signed-in/manage/vendors/index'
 import { Route as SignedInManageAdminUsersIndexRouteImport } from './routes/_signed-in/manage/_admin/users/index'
@@ -116,6 +117,12 @@ const SignedInManageKeysetsCreateRoute =
     path: '/create',
     getParentRoute: () => SignedInManageKeysetsRouteRoute,
   } as any)
+const SignedInManageMaterialsIndexRoute =
+  SignedInManageMaterialsIndexRouteImport.update({
+    id: '/materials/',
+    path: '/materials/',
+    getParentRoute: () => SignedInManageRouteRoute,
+  } as any)
 const SignedInManageProfilesIndexRoute =
   SignedInManageProfilesIndexRouteImport.update({
     id: '/profiles/',
@@ -157,6 +164,7 @@ export interface FileRoutesByFullPath {
   '/keysets/$id/{-$displayName}': typeof keysetsKeysetsIdChar123DisplayNameChar125Route
   '/manage/keysets/create': typeof SignedInManageKeysetsCreateRoute
   '/manage/designers/': typeof SignedInManageDesignersIndexRoute
+  '/manage/materials/': typeof SignedInManageMaterialsIndexRoute
   '/manage/profiles/': typeof SignedInManageProfilesIndexRoute
   '/manage/vendors/': typeof SignedInManageVendorsIndexRoute
   '/manage/keysets/edit/$id': typeof SignedInManageKeysetsEditIdRoute
@@ -177,6 +185,7 @@ export interface FileRoutesByTo {
   '/keysets/$id/{-$displayName}': typeof keysetsKeysetsIdChar123DisplayNameChar125Route
   '/manage/keysets/create': typeof SignedInManageKeysetsCreateRoute
   '/manage/designers': typeof SignedInManageDesignersIndexRoute
+  '/manage/materials': typeof SignedInManageMaterialsIndexRoute
   '/manage/profiles': typeof SignedInManageProfilesIndexRoute
   '/manage/vendors': typeof SignedInManageVendorsIndexRoute
   '/manage/keysets/edit/$id': typeof SignedInManageKeysetsEditIdRoute
@@ -200,6 +209,7 @@ export interface FileRoutesById {
   '/(keysets)/keysets/$id/{-$displayName}': typeof keysetsKeysetsIdChar123DisplayNameChar125Route
   '/_signed-in/manage/keysets/create': typeof SignedInManageKeysetsCreateRoute
   '/_signed-in/manage/designers/': typeof SignedInManageDesignersIndexRoute
+  '/_signed-in/manage/materials/': typeof SignedInManageMaterialsIndexRoute
   '/_signed-in/manage/profiles/': typeof SignedInManageProfilesIndexRoute
   '/_signed-in/manage/vendors/': typeof SignedInManageVendorsIndexRoute
   '/_signed-in/manage/keysets/edit/$id': typeof SignedInManageKeysetsEditIdRoute
@@ -223,6 +233,7 @@ export interface FileRouteTypes {
     | '/keysets/$id/{-$displayName}'
     | '/manage/keysets/create'
     | '/manage/designers/'
+    | '/manage/materials/'
     | '/manage/profiles/'
     | '/manage/vendors/'
     | '/manage/keysets/edit/$id'
@@ -243,6 +254,7 @@ export interface FileRouteTypes {
     | '/keysets/$id/{-$displayName}'
     | '/manage/keysets/create'
     | '/manage/designers'
+    | '/manage/materials'
     | '/manage/profiles'
     | '/manage/vendors'
     | '/manage/keysets/edit/$id'
@@ -265,6 +277,7 @@ export interface FileRouteTypes {
     | '/(keysets)/keysets/$id/{-$displayName}'
     | '/_signed-in/manage/keysets/create'
     | '/_signed-in/manage/designers/'
+    | '/_signed-in/manage/materials/'
     | '/_signed-in/manage/profiles/'
     | '/_signed-in/manage/vendors/'
     | '/_signed-in/manage/keysets/edit/$id'
@@ -397,6 +410,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignedInManageKeysetsCreateRouteImport
       parentRoute: typeof SignedInManageKeysetsRouteRoute
     }
+    '/_signed-in/manage/materials/': {
+      id: '/_signed-in/manage/materials/'
+      path: '/materials'
+      fullPath: '/manage/materials/'
+      preLoaderRoute: typeof SignedInManageMaterialsIndexRouteImport
+      parentRoute: typeof SignedInManageRouteRoute
+    }
     '/_signed-in/manage/profiles/': {
       id: '/_signed-in/manage/profiles/'
       path: '/profiles'
@@ -463,6 +483,7 @@ interface SignedInManageRouteRouteChildren {
   SignedInManageKeysetsRouteRoute: typeof SignedInManageKeysetsRouteRouteWithChildren
   SignedInManageIndexRoute: typeof SignedInManageIndexRoute
   SignedInManageDesignersIndexRoute: typeof SignedInManageDesignersIndexRoute
+  SignedInManageMaterialsIndexRoute: typeof SignedInManageMaterialsIndexRoute
   SignedInManageProfilesIndexRoute: typeof SignedInManageProfilesIndexRoute
   SignedInManageVendorsIndexRoute: typeof SignedInManageVendorsIndexRoute
 }
@@ -472,6 +493,7 @@ const SignedInManageRouteRouteChildren: SignedInManageRouteRouteChildren = {
   SignedInManageKeysetsRouteRoute: SignedInManageKeysetsRouteRouteWithChildren,
   SignedInManageIndexRoute: SignedInManageIndexRoute,
   SignedInManageDesignersIndexRoute: SignedInManageDesignersIndexRoute,
+  SignedInManageMaterialsIndexRoute: SignedInManageMaterialsIndexRoute,
   SignedInManageProfilesIndexRoute: SignedInManageProfilesIndexRoute,
   SignedInManageVendorsIndexRoute: SignedInManageVendorsIndexRoute,
 }
