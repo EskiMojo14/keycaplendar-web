@@ -17,7 +17,11 @@ const meta = preview.meta({
   title: "Features/Manage/Colours/Colour List",
   component: ColourList,
   args: {
-    colours: [colour, { ...colour, system_name: "Another", code: "Red", hex: null }],
+    colours: [
+      colour,
+      { ...colour, system_name: "Another", code: "Red", hex: "#ff0000" },
+      { ...colour, system_name: "No swatch", code: "Unspecified", hex: null },
+    ],
     onEdit: fn(),
     onDelete: fn(),
   },
@@ -32,7 +36,22 @@ export const Grouped = meta.story({
   play: async ({ canvas, userEvent, args }) => {
     await expect(canvas.getByRole("heading", { name: "Example" })).toBeVisible();
     await expect(canvas.getByRole("heading", { name: "Another" })).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "No swatch" })).toBeVisible();
     await expect(canvas.getByText("#123456")).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Edit Example Blue" })).toHaveAttribute(
+      "data-extended-color",
+      "123456",
+    );
+    await expect(canvas.getByRole("button", { name: "Edit Another Red" })).toHaveAttribute(
+      "data-extended-color",
+      "ff0000",
+    );
+    await expect(
+      document.querySelector('link[rel="stylesheet"][href="/extended-colors/v1/123456.css"]'),
+    ).toBeInTheDocument();
+    await expect(
+      document.querySelector('link[rel="stylesheet"][href="/extended-colors/v1/ff0000.css"]'),
+    ).toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: "Edit Example Blue" }));
     await expect(args.onEdit).toHaveBeenCalledWith(colour);
   },
