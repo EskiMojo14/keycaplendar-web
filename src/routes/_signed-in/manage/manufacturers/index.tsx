@@ -1,0 +1,85 @@
+import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute } from "@tanstack/react-router";
+
+import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
+import { ManageBack } from "#/routes/_signed-in/manage/-components/back";
+import {
+  CreateManufacturerFab,
+  ManufacturerDialogs,
+} from "#/routes/_signed-in/manage/manufacturers/-components/form";
+import { ManufacturerList } from "#/routes/_signed-in/manage/manufacturers/-components/list";
+import {
+  deleteManufacturer,
+  getAllManufacturers,
+} from "#/routes/_signed-in/manage/manufacturers/-query";
+import { useConfirm } from "#/shared/components/confirm/context";
+import { MdSymbol } from "#/shared/components/symbol";
+import { pageMetadata } from "#/shared/lib/metadata";
+import { showSnackbar } from "#/shared/lib/snackbar";
+import { useAppDispatch } from "#/shared/store/hooks";
+import { modalOpened } from "#/shared/store/ui";
+
+import * as copy from "./-copy";
+
+import styles from "./index.css?url";
+
+export const Route = createFileRoute("/_signed-in/manage/manufacturers/")({
+  staticData: {
+    appBar: { title: copy.title, navigation: <ManageBack /> },
+    fab: <CreateManufacturerFab />,
+  },
+  loader: async ({ context: { supabase, queryClient } }) => {
+    await queryClient.query({ ...getAllManufacturers(supabase), staleTime: "static" });
+  },
+  head: () => {
+    const metadata = pageMetadata({
+      title: copy.title,
+      description: copy.description,
+      noIndex: true,
+    });
+    return { ...metadata, links: [...metadata.links, { rel: "stylesheet", href: styles }] };
+  },
+  component: RouteComponent,
+});
+
+// oxlint-disable-next-line react/only-export-components
+function RouteComponent() {
+  const { supabase } = Route.useRouteContext();
+  const dispatch = useAppDispatch();
+  const manufacturers = useSuspenseQuery(getAllManufacturers(supabase));
+  useFetchErrorSnackbar(
+    manufacturers.isRefetchError,
+    manufacturers.errorUpdatedAt,
+    copy.refreshError,
+    copy.retry,
+    manufacturers.refetch,
+  );
+  const confirm = useConfirm();
+  const deletion = useMutation({
+    ...deleteManufacturer(supabase),
+    onError: (error, name) => {
+      console.error("Could not delete manufacturer", error);
+      dispatch(
+        showSnackbar({ message: copy.deleteError(name), showCloseButton: true, sound: "error" }),
+      );
+    },
+  });
+  return (
+    <>
+      <ManufacturerList
+        manufacturers={manufacturers.data}
+        onEdit={(name) => dispatch(modalOpened("updateManufacturer", { name }))}
+        onDelete={(name) =>
+          confirm({
+            heroIcon: <MdSymbol>delete</MdSymbol>,
+            title: copy.deleteLabel(name),
+            description: copy.deleteConfirmation(name),
+            confirmLabel: copy.deleteAction,
+            destructive: true,
+          }).then((confirmed) => confirmed && deletion.mutate(name))
+        }
+      />
+      <ManufacturerDialogs />
+    </>
+  );
+}
