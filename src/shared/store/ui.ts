@@ -52,6 +52,19 @@ export const uiSlice = createSlice({
       const modal = action.payload;
       delete state.modals[modal];
     }),
+    modalToggled: create.preparedReducer(
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+      (...[modal, props]: ModalTuple) => ({ payload: { modal, props } as ModalPayload }),
+      (state, action) => {
+        const { modal } = action.payload;
+        if (state.modals[modal]) {
+          delete state.modals[modal];
+        } else {
+          // @ts-expect-error union shenanigans
+          state.modals[modal] = action.payload.props;
+        }
+      },
+    ),
     keysetDetailTransitionSourceChanged: create.reducer<KeysetDetailTransitionSource | null>(
       (state, action) => {
         state.keysetDetailTransitionSource = action.payload;
@@ -64,7 +77,8 @@ export const uiSlice = createSlice({
   },
 });
 
-export const { modalOpened, modalClosed, keysetDetailTransitionSourceChanged } = uiSlice.actions;
+export const { modalOpened, modalClosed, modalToggled, keysetDetailTransitionSourceChanged } =
+  uiSlice.actions;
 export const { selectModalOpen, selectKeysetDetailTransitionSource } = uiSlice.selectors;
 
 export const selectModalProps = <TModal extends Modal>(state: RootState, modal: TModal) =>
