@@ -86,6 +86,7 @@ function DesignerForm({ original }: DesignerFormProps) {
               {(field) => (
                 <TextField
                   {...field.props}
+                  leadingIcon={<MdSymbol>person</MdSymbol>}
                   label={copy.username}
                   required
                   disabled={form.isSubmitting}

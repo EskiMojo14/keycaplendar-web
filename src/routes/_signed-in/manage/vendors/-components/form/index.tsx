@@ -98,6 +98,7 @@ function VendorForm({ original }: VendorFormProps) {
               {(field) => (
                 <TextField
                   {...field.props}
+                  leadingIcon={<MdSymbol>store</MdSymbol>}
                   label={copy.nameLabel}
                   required
                   disabled={form.isSubmitting}
@@ -115,6 +116,7 @@ function VendorForm({ original }: VendorFormProps) {
                 return (
                   <TextField
                     {...field.props}
+                    leadingIcon={<MdSymbol>public</MdSymbol>}
                     label={copy.country}
                     supportingText={copy.countryHint}
                     disabled={form.isSubmitting}

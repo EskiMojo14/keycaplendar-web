@@ -5,6 +5,7 @@ import type { Vendor } from "#/routes/_signed-in/manage/vendors/-query";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { List, ListItem } from "#/shared/components/list";
 import { MdSymbol } from "#/shared/components/symbol";
+import { countryCodeToFlag } from "#/utils";
 
 const listBem = bem("vendor-list");
 
@@ -20,9 +21,12 @@ export function VendorList({ vendors, onEdit, onDelete }: VendorListProps) {
       {vendors.map((vendor) => (
         <ListItem
           key={vendor.name}
-          supporting={[vendor.country, copy.listingCount(vendor.listings[0]?.count ?? 0)]
+          supporting={[
+            vendor.country && countryCodeToFlag(vendor.country),
+            copy.listingCount(vendor.listings[0]?.count ?? 0),
+          ]
             .filter(Boolean)
-            .join(" · ")}
+            .join(" ")}
           leading={<MdSymbol>storefront</MdSymbol>}
           trailing={
             <>

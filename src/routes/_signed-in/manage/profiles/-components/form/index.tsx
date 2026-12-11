@@ -97,6 +97,7 @@ function ProfileForm({ original }: ProfileFormProps) {
               {(field) => (
                 <TextField
                   {...field.props}
+                  leadingIcon={<MdSymbol>keyboard_keys</MdSymbol>}
                   label={copy.nameLabel}
                   required
                   disabled={form.isSubmitting}
