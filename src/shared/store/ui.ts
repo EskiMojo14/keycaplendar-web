@@ -10,6 +10,8 @@ type ModalProps = {
   updateDesigner: { username: string };
   createVendor: unknown;
   updateVendor: { name: string };
+  createMaterial: unknown;
+  updateMaterial: { name: string };
 };
 
 export type Modal = keyof ModalProps;

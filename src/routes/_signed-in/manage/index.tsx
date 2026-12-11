@@ -15,6 +15,7 @@ const backdrops = {
   profiles: materialShape("Gem"),
   designers: materialShape("Puffy"),
   vendors: materialShape("Flower"),
+  materials: materialShape("Clover4Leaf"),
   users: materialShape("Oval"),
 };
 
@@ -66,6 +67,13 @@ function RouteComponent() {
             backdrop={backdrops.vendors}
             title={copy.editorList.destinations.vendors.title}
             description={copy.editorList.destinations.vendors.description}
+          />
+          <DestinationCard
+            to="/manage/materials"
+            icon={<MdSymbol>{copy.editorList.destinations.materials.icon}</MdSymbol>}
+            backdrop={backdrops.materials}
+            title={copy.editorList.destinations.materials.title}
+            description={copy.editorList.destinations.materials.description}
           />
         </div>
       </section>

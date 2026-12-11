@@ -17,6 +17,11 @@ export const editorList = {
       title: "Vendors",
       description: "Manage keyset vendors.",
     },
+    materials: {
+      title: "Materials",
+      icon: "texture",
+      description: "Manage keyset materials.",
+    },
   },
 };
 
