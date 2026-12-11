@@ -39,6 +39,7 @@ export function CreateColourFab() {
   return (
     <FabMenu
       color="tertiary"
+      size="medium"
       icon={<MdSymbol>add</MdSymbol>}
       aria-label={copy.createMenu}
       mobileMenu={

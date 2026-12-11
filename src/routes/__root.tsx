@@ -105,7 +105,7 @@ const addKeysetFab = (
     aria-label={copy.navigation.addKeyset}
     tooltip={copy.navigation.addKeyset}
     icon={<MdSymbol>add</MdSymbol>}
-    color="tertiary"
+    color="tertiary-container"
     size="medium"
   />
 );
