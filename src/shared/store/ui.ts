@@ -1,4 +1,24 @@
-import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import { createSlice } from "@reduxjs/toolkit";
+
+import type { RootState } from "#/shared/store";
+
+type ModalProps = {
+  exploreFilters: unknown;
+  createProfile: unknown;
+  updateProfile: { name: string };
+};
+
+export type Modal = keyof ModalProps;
+
+type ModalTuple = {
+  [K in Modal]: [undefined] extends [ModalProps[K]] ? [K, ModalProps[K]?] : [K, ModalProps[K]];
+}[Modal];
+
+type ModalPayload = {
+  [K in Modal]: [undefined] extends [ModalProps[K]]
+    ? { modal: K; props?: ModalProps[K] }
+    : { modal: K; props: ModalProps[K] };
+}[Modal];
 
 export interface KeysetDetailTransitionSource {
   occurrence: string;
@@ -6,41 +26,46 @@ export interface KeysetDetailTransitionSource {
 }
 
 interface UiState {
-  exploreFiltersOpen: boolean;
+  modals: Partial<ModalProps>;
   keysetDetailTransitionSource: KeysetDetailTransitionSource | null;
 }
 
 const initialState: UiState = {
-  exploreFiltersOpen: false,
+  modals: {},
   keysetDetailTransitionSource: null,
 };
 
 export const uiSlice = createSlice({
   name: "ui",
   initialState,
-  reducers: {
-    exploreFiltersToggled(state) {
-      state.exploreFiltersOpen = !state.exploreFiltersOpen;
-    },
-    exploreFiltersOpenChanged(state, action: PayloadAction<boolean>) {
-      state.exploreFiltersOpen = action.payload;
-    },
-    keysetDetailTransitionSourceChanged(
-      state,
-      action: PayloadAction<KeysetDetailTransitionSource | null>,
-    ) {
-      state.keysetDetailTransitionSource = action.payload;
-    },
-  },
+  reducers: (create) => ({
+    modalOpened: create.preparedReducer(
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+      (...[modal, props]: ModalTuple) => ({ payload: { modal, props } as ModalPayload }),
+      (state, action) => {
+        const { modal, props = {} } = action.payload;
+        // @ts-expect-error union shenanigans
+        state.modals[modal] = props;
+      },
+    ),
+    modalClosed: create.reducer<Modal>((state, action) => {
+      const modal = action.payload;
+      delete state.modals[modal];
+    }),
+    keysetDetailTransitionSourceChanged: create.reducer<KeysetDetailTransitionSource | null>(
+      (state, action) => {
+        state.keysetDetailTransitionSource = action.payload;
+      },
+    ),
+  }),
   selectors: {
-    selectExploreFiltersOpen: (state) => state.exploreFiltersOpen,
+    selectModalOpen: (state, modal: Modal) => !!state.modals[modal],
     selectKeysetDetailTransitionSource: (state) => state.keysetDetailTransitionSource,
   },
 });
 
-export const {
-  exploreFiltersToggled,
-  exploreFiltersOpenChanged,
-  keysetDetailTransitionSourceChanged,
-} = uiSlice.actions;
-export const { selectExploreFiltersOpen, selectKeysetDetailTransitionSource } = uiSlice.selectors;
+export const { modalOpened, modalClosed, keysetDetailTransitionSourceChanged } = uiSlice.actions;
+export const { selectModalOpen, selectKeysetDetailTransitionSource } = uiSlice.selectors;
+
+export const selectModalProps = <TModal extends Modal>(state: RootState, modal: TModal) =>
+  uiSlice.selectSlice(state).modals[modal];
