@@ -35,6 +35,7 @@ test("tab models select their parent's tab and reveal its named panel", async ({
   await expect(details.tabPanel).toHaveText("Details content");
 });
 
+// Playwright has its own matcher implementation, separate from Vitest's.
 test("ARIA state matchers assert pressed and expanded states", async ({ page }) => {
   const fixture = code.html`
     <button aria-pressed="true">Pressed</button>
@@ -46,7 +47,12 @@ test("ARIA state matchers assert pressed and expanded states", async ({ page }) 
 
   await expect(page.getByRole("button", { name: "Pressed", exact: true })).toBePressed();
   await expect(page.getByRole("button", { name: "Unpressed", exact: true })).not.toBePressed();
-  await expect(page.getByRole("button", { name: "Unpressed", exact: true })).not.toBePressed();
   await expect(page.getByRole("button", { name: "Expanded" })).toBeExpanded();
   await expect(page.getByRole("button", { name: "Collapsed" })).not.toBeExpanded();
+  await expect(
+    expect(page.getByRole("button", { name: "Pressed", exact: true })).not.toBePressed(),
+  ).rejects.toThrow("not to be pressed");
+  await expect(
+    expect(page.getByRole("button", { name: "Collapsed" })).toBeExpanded(),
+  ).rejects.toThrow("to be expanded");
 });

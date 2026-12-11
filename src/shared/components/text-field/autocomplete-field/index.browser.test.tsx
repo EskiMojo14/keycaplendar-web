@@ -1,7 +1,7 @@
 import { createRef } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
-import { expect, expectTypeOf, onTestFinished, test, vi } from "vite-plus/test";
+import { expect, onTestFinished, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
 import { Button } from "#/shared/components/buttons/button";
@@ -781,7 +781,7 @@ test("multiple freeform values commit on Enter or blur and submit alongside know
   await expect.element(input).toHaveValue("Cherry, custom, another, Café");
 });
 
-test("option literals infer single and multiple values without widening from selection props", async () => {
+test("single, multiple, and freeform selections report their values", async () => {
   const typedOptions = [
     { value: "cherry", label: "Cherry" },
     { value: "gmk", label: "GMK" },
@@ -791,31 +791,6 @@ test("option literals infer single and multiple values without widening from sel
   const multipleChanged = vi.fn<(values: ReadonlyArray<ProfileValue>) => void>();
   const freeformChanged = vi.fn<(value: string) => void>();
   const freeformMultipleChanged = vi.fn<(values: ReadonlyArray<string>) => void>();
-  const unrelatedCallback = vi.fn<(value: "other") => void>();
-
-  const invalidProps = [
-    // @ts-expect-error Selection cannot add a value absent from the inferred option union.
-    <AutocompleteField key="value" label="Invalid" options={typedOptions} value="other" />,
-    // @ts-expect-error Defaults cannot widen the inferred option union either.
-    <AutocompleteField key="default" label="Invalid" options={typedOptions} defaultValue="other" />,
-    // @ts-expect-error Multiple values must belong to the inferred option union.
-    <AutocompleteField
-      key="multiple"
-      label="Invalid"
-      options={typedOptions}
-      multiple
-      value={["other"]}
-    />,
-    <AutocompleteField
-      key="callback"
-      label="Invalid"
-      options={typedOptions}
-      // @ts-expect-error Callbacks cannot widen the option union.
-      onValueChange={unrelatedCallback}
-    />,
-  ];
-  expect(invalidProps).toHaveLength(4);
-
   await page.render(
     <>
       <AutocompleteField
@@ -823,7 +798,6 @@ test("option literals infer single and multiple values without widening from sel
         options={typedOptions}
         defaultValue="cherry"
         onValueChange={(value) => {
-          expectTypeOf(value).toEqualTypeOf<ProfileValue | "">();
           singleChanged(value);
         }}
       />
@@ -833,13 +807,9 @@ test("option literals infer single and multiple values without widening from sel
         multiple
         defaultValue={["cherry"]}
         formatSelection={(selected) => {
-          expectTypeOf(selected).toEqualTypeOf<
-            ReadonlyArray<{ value: ProfileValue; label: string }>
-          >();
           return selected.map((option) => option.label).join(", ");
         }}
         onValueChange={(values) => {
-          expectTypeOf(values).toEqualTypeOf<ReadonlyArray<ProfileValue>>();
           multipleChanged(values);
         }}
       />
@@ -849,7 +819,6 @@ test("option literals infer single and multiple values without widening from sel
         allowUnknown
         defaultValue="custom"
         onValueChange={(value) => {
-          expectTypeOf(value).toEqualTypeOf<string>();
           freeformChanged(value);
         }}
       />
@@ -860,11 +829,9 @@ test("option literals infer single and multiple values without widening from sel
         multiple
         defaultValue={["custom"]}
         formatSelection={(selected) => {
-          expectTypeOf(selected).toEqualTypeOf<ReadonlyArray<{ value: string; label: string }>>();
           return selected.map((option) => option.label).join(", ");
         }}
         onValueChange={(values) => {
-          expectTypeOf(values).toEqualTypeOf<ReadonlyArray<string>>();
           freeformMultipleChanged(values);
         }}
       />

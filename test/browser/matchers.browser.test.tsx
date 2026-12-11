@@ -1,6 +1,7 @@
 import { expect, test } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 
+// Vitest has its own matcher implementation, separate from Playwright's.
 test("ARIA state matchers assert pressed and expanded states", async () => {
   await page.render(
     <>

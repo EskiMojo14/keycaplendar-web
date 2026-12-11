@@ -1,13 +1,13 @@
 import { createRef, useState } from "react";
 import type { ChangeEventHandler } from "react";
-import { expect, expectTypeOf, test, vi } from "vite-plus/test";
+import { expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
 import { Button } from "#/shared/components/buttons/button";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { MdSymbol } from "#/shared/components/symbol";
 
-import { AutocompleteField, TextField } from ".";
+import { TextField } from ".";
 
 test("a visible label focuses the native input and descriptions retain caller context", async () => {
   const inputRef = createRef<HTMLInputElement>();
@@ -190,19 +190,10 @@ test("a trailing icon button remains accessible and clears a controlled field", 
   await expect.element(page.getByRole("button", { name: "Next" })).toHaveFocus();
 });
 
-test("multiline uses a typed native textarea, preserves newlines and follows form reset", async () => {
+test("multiline preserves newlines and follows form reset", async () => {
   const textareaRef = createRef<HTMLTextAreaElement>();
   const submitted = vi.fn<(data: FormData) => void>();
   const changed = vi.fn<(value: string) => void>();
-  const invalidProps = [
-    // @ts-expect-error Multiline fields do not have an input type.
-    <TextField key="type" label="Invalid" multiline type="email" />,
-    // @ts-expect-error Multiline refs must target a textarea.
-    <TextField key="ref" label="Invalid" multiline ref={createRef<HTMLInputElement>()} />,
-    // @ts-expect-error AutocompleteField must keep a single-line input.
-    <AutocompleteField key="autocomplete" label="Invalid" options={[]} multiline />,
-  ];
-  expect(invalidProps).toHaveLength(3);
   await page.render(
     <form
       onSubmit={(event) => {
@@ -219,7 +210,6 @@ test("multiline uses a typed native textarea, preserves newlines and follows for
         defaultValue="Initial description"
         supportingText="Explain the keyset."
         onChange={(event) => {
-          expectTypeOf(event.currentTarget).toEqualTypeOf<EventTarget & HTMLTextAreaElement>();
           changed(event.currentTarget.value);
         }}
       />

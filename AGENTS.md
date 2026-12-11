@@ -236,6 +236,8 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
   and browser working together, such as route navigation, browser history, or
   server rendering. Use browser integration tests for isolated UI behaviour
   that does not require those boundaries. See [End-to-end testing](docs/e2e-testing.md).
+- Put compile-time-only contract tests in `*.test-d.ts` or `*.test-d.tsx`
+  files, separate from runtime tests. See [Type testing](docs/type-testing.md).
 
 ## Oracle exploration
 

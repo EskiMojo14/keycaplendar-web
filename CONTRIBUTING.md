@@ -86,6 +86,9 @@ vp test
 vp check
 ```
 
+For compile-time contracts, run `vp test --project=typecheck`. See
+[type testing](docs/type-testing.md) for the test conventions.
+
 Start local Supabase, free port 3002, and install Chromium once
 before running Playwright end-to-end tests:
 

@@ -1,36 +1,11 @@
 import { materialShape } from "@kyralabs/m3e-shapes";
 import type { MouseEventHandler } from "react";
-import { expect, expectTypeOf, test, vi } from "vite-plus/test";
+import { expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
-import type {
-  InternalLinkIconButton,
-  IconButtonProps,
-  ExternalLinkIconButtonProps,
-} from "#/shared/components/buttons/icon-button";
 import { MdSymbol } from "#/shared/components/symbol";
 
-import type { InternalLinkFab } from ".";
-import { ExternalLinkFab, Fab, type ExternalLinkFabProps, type FabProps } from ".";
-
-test("icon controls require an explicit name or a plain tooltip used as their label", () => {
-  type TooltipNamedControl = { icon: null; tooltip: string; tooltipAsLabel: true };
-  expectTypeOf<TooltipNamedControl>().toExtend<IconButtonProps>();
-  expectTypeOf<TooltipNamedControl>().toExtend<ExternalLinkIconButtonProps>();
-  expectTypeOf<TooltipNamedControl>().toExtend<Parameters<typeof InternalLinkIconButton>[0]>();
-  expectTypeOf<TooltipNamedControl>().toExtend<FabProps>();
-  expectTypeOf<TooltipNamedControl>().toExtend<ExternalLinkFabProps>();
-  expectTypeOf<TooltipNamedControl>().toExtend<Parameters<typeof InternalLinkFab>[0]>();
-  expectTypeOf<{ icon: null }>().not.toExtend<Parameters<typeof InternalLinkFab>[0]>();
-  expectTypeOf<{ icon: null }>().not.toExtend<IconButtonProps>();
-  expectTypeOf<{ icon: null; tooltip: string }>().not.toExtend<IconButtonProps>();
-  expectTypeOf<{ icon: null; tooltipAsLabel: true }>().not.toExtend<IconButtonProps>();
-  expectTypeOf<{
-    icon: null;
-    tooltip: { supporting: string };
-    tooltipAsLabel: true;
-  }>().not.toExtend<IconButtonProps>();
-});
+import { ExternalLinkFab, Fab } from ".";
 
 test("link FABs retain native keyboard activation and disabled behaviour", async () => {
   const activate = vi.fn<MouseEventHandler<HTMLAnchorElement>>((event) => event.preventDefault());

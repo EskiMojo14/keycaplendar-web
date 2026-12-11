@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, expectTypeOf, it, vi } from "vite-plus/test";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import {
   assert,
@@ -45,7 +45,6 @@ describe("unsafeKeys", () => {
     const keys = unsafeKeys(source);
 
     expect(keys).toEqual(["visible"]);
-    expectTypeOf(keys).toEqualTypeOf<Array<"visible" | typeof symbol>>();
   });
 });
 
@@ -143,7 +142,7 @@ describe("pluralise", () => {
 });
 
 describe("promiseAllKeyed", () => {
-  it("awaits heterogeneous values concurrently and retains their keys and types", async () => {
+  it("awaits heterogeneous values concurrently and retains their keys", async () => {
     const theme = Promise.withResolvers<string>();
     const density = Promise.withResolvers<number>();
     const result = promiseAllKeyed({
@@ -156,11 +155,6 @@ describe("promiseAllKeyed", () => {
 
     const preferences = await result;
     expect(preferences).toEqual({ theme: "dark", density: 2, enabled: true });
-    expectTypeOf(preferences).toEqualTypeOf<{
-      theme: string;
-      density: number;
-      enabled: boolean;
-    }>();
   });
 
   it("preserves enumerable symbols and special keys without copying hidden properties", async () => {

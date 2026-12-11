@@ -35,6 +35,8 @@ verified project decisions.
   initialization in the root route, browser tests and Storybook.
 - [Browser testing](browser-testing.md): Rendering, imports, spies and
   user-visible assertions for isolated browser integration tests.
+- [Type testing](type-testing.md): Static tests for inference and compile-time
+  contracts, including how to run the typecheck project.
 - [Temporary oracle exploration](oracle-exploration.md): Plan and explore
   complex behaviour, then transfer findings into readable tests and remove
   the temporary oracles.

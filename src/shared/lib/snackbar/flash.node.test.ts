@@ -1,5 +1,5 @@
 import { createServerEntry, getResponseHeaders } from "@tanstack/react-start/server";
-import { expect, expectTypeOf, test, vi } from "vite-plus/test";
+import { expect, test, vi } from "vite-plus/test";
 
 import { makeStore } from "#/shared/store";
 
@@ -199,11 +199,4 @@ test("preserves a new flash when the incoming cookie is malformed", async () => 
   expect(warn).toHaveBeenCalledOnce();
   await entry.fetch(requestWithCookie("https://example.test/live", responseCookie(response)));
   expect(selectSnackbars(store.getState())).toMatchObject([{ message: "Replacement" }]);
-});
-
-test("flash messages cannot include action callbacks", () => {
-  type Input = Parameters<typeof flashSnackbar>[1];
-  type Action = { label: string; onClick: () => void };
-  expectTypeOf<{ message: string; duration: null }>().toExtend<Input>();
-  expectTypeOf<{ message: string; action: Action }>().not.toExtend<Input>();
 });

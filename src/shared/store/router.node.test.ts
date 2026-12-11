@@ -1,5 +1,5 @@
 import { createRootRoute, createRouter } from "@tanstack/react-router";
-import { expect, expectTypeOf, test, vi } from "vite-plus/test";
+import { expect, test, vi } from "vite-plus/test";
 
 import { showSnackbar } from "#/shared/lib/snackbar";
 
@@ -79,12 +79,4 @@ test("server dehydration includes only opted-in messages from its own store", as
       },
     },
   });
-});
-
-test("serialized snackbar options do not accept action callbacks", () => {
-  type Options = Parameters<typeof showSnackbar>[0];
-  type Action = { label: string; onClick: () => void };
-  expectTypeOf<{ message: string; serialize: true }>().toExtend<Options>();
-  expectTypeOf<{ message: string; action: Action }>().toExtend<Options>();
-  expectTypeOf<{ message: string; serialize: true; action: Action }>().not.toExtend<Options>();
 });

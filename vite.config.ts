@@ -287,6 +287,17 @@ const config = defineConfig({
           },
         },
       },
+      {
+        extends: true,
+        test: {
+          name: "typecheck",
+          include: ["**/*.test-d.ts", "**/*.test-d.tsx"],
+          typecheck: {
+            enabled: true,
+            only: true,
+          },
+        },
+      },
     ],
   },
 });
