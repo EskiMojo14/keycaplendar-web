@@ -9,7 +9,6 @@ function parseEnv<T extends v.GenericSchema>(
   return v.parse(schema, env);
 }
 
-// variables shared between client and server
 export const sharedEnv = parseEnv(
   v.object({
     VITE_SUPABASE_URL: v.string(),
@@ -30,7 +29,6 @@ export type ServerEnv = v.InferOutput<typeof serverEnvSchema>;
 
 let serverEnv: ServerEnv | undefined;
 
-// enforced server-only environment variables
 export const getServerEnv = createServerOnlyFn(
   () =>
     (serverEnv ??= parseEnv(serverEnvSchema, {

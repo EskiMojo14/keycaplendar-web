@@ -12,9 +12,6 @@ import type { Database } from "#types/supabase";
 
 import { sharedEnv, getServerEnv } from "./env";
 
-/**
- * Creates an isomorphic Supabase client that works both on the server and in the browser.
- */
 export const createClient = createIsomorphicFn()
   .client(() =>
     createBrowserClient<Database>(
@@ -54,9 +51,6 @@ export const withSupabase = createMiddleware().server(({ next }) =>
 
 export const createSupabaseServerFn = createServerFn().middleware([withSupabase]);
 
-/**
- * Creates a Supabase admin client that should only be used on the server.
- */
 export const createAdminClient = createServerOnlyFn(() => {
   const serverEnv = getServerEnv();
   return createSupabaseClient<Database>(
