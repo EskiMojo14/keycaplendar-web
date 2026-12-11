@@ -4,6 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
 import { ManageBack } from "#/routes/_signed-in/manage/-components/back";
 import { DataNoResults } from "#/routes/_signed-in/manage/data/-components/no-results";
+import { DataPagination } from "#/routes/_signed-in/manage/data/-components/pagination";
 import { DataSearchAppBar } from "#/routes/_signed-in/manage/data/-components/search";
 import {
   filterData,
@@ -81,20 +82,24 @@ function RouteComponent() {
       {vendors.data.length > 0 && matchingVendors.length === 0 ? (
         <DataNoResults />
       ) : (
-        <VendorList
-          vendors={matchingVendors}
-          onCreate={() => dispatch(modalOpened("createVendor"))}
-          onEdit={(name) => dispatch(modalOpened("updateVendor", { name }))}
-          onDelete={(name) =>
-            confirm({
-              heroIcon: <MdSymbol>delete</MdSymbol>,
-              title: copy.deleteLabel(name),
-              description: copy.deleteConfirmation(name),
-              confirmLabel: copy.deleteAction,
-              destructive: true,
-            }).then((confirmed) => confirmed && deletion.mutate(name))
-          }
-        />
+        <DataPagination key={search} items={matchingVendors}>
+          {(visibleVendors) => (
+            <VendorList
+              vendors={visibleVendors}
+              onCreate={() => dispatch(modalOpened("createVendor"))}
+              onEdit={(name) => dispatch(modalOpened("updateVendor", { name }))}
+              onDelete={(name) =>
+                confirm({
+                  heroIcon: <MdSymbol>delete</MdSymbol>,
+                  title: copy.deleteLabel(name),
+                  description: copy.deleteConfirmation(name),
+                  confirmLabel: copy.deleteAction,
+                  destructive: true,
+                }).then((confirmed) => confirmed && deletion.mutate(name))
+              }
+            />
+          )}
+        </DataPagination>
       )}
       <VendorDialogs />
     </>

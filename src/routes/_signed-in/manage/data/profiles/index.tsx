@@ -4,6 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
 import { ManageBack } from "#/routes/_signed-in/manage/-components/back";
 import { DataNoResults } from "#/routes/_signed-in/manage/data/-components/no-results";
+import { DataPagination } from "#/routes/_signed-in/manage/data/-components/pagination";
 import { DataSearchAppBar } from "#/routes/_signed-in/manage/data/-components/search";
 import {
   filterData,
@@ -95,20 +96,24 @@ function RouteComponent() {
       {profiles.data.length > 0 && matchingProfiles.length === 0 ? (
         <DataNoResults />
       ) : (
-        <ProfileList
-          profiles={matchingProfiles}
-          onCreate={() => dispatch(modalOpened("createProfile"))}
-          onEdit={(name) => dispatch(modalOpened("updateProfile", { name }))}
-          onDelete={(name) =>
-            confirm({
-              heroIcon: <MdSymbol>delete</MdSymbol>,
-              title: copy.deleteProfile.confirm.title(name),
-              description: copy.deleteProfile.confirm.message(name),
-              confirmLabel: copy.deleteProfile.confirm.confirm,
-              destructive: true,
-            }).then((confirmed) => confirmed && deleteMutation.mutate(name))
-          }
-        />
+        <DataPagination key={search} items={matchingProfiles}>
+          {(visibleProfiles) => (
+            <ProfileList
+              profiles={visibleProfiles}
+              onCreate={() => dispatch(modalOpened("createProfile"))}
+              onEdit={(name) => dispatch(modalOpened("updateProfile", { name }))}
+              onDelete={(name) =>
+                confirm({
+                  heroIcon: <MdSymbol>delete</MdSymbol>,
+                  title: copy.deleteProfile.confirm.title(name),
+                  description: copy.deleteProfile.confirm.message(name),
+                  confirmLabel: copy.deleteProfile.confirm.confirm,
+                  destructive: true,
+                }).then((confirmed) => confirmed && deleteMutation.mutate(name))
+              }
+            />
+          )}
+        </DataPagination>
       )}
       <ProfileDialogs />
     </>

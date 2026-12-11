@@ -4,6 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
 import { ManageBack } from "#/routes/_signed-in/manage/-components/back";
 import { DataNoResults } from "#/routes/_signed-in/manage/data/-components/no-results";
+import { DataPagination } from "#/routes/_signed-in/manage/data/-components/pagination";
 import { DataSearchAppBar } from "#/routes/_signed-in/manage/data/-components/search";
 import {
   filterData,
@@ -81,20 +82,24 @@ function RouteComponent() {
       {materials.data.length > 0 && matchingMaterials.length === 0 ? (
         <DataNoResults />
       ) : (
-        <MaterialList
-          materials={matchingMaterials}
-          onCreate={() => dispatch(modalOpened("createMaterial"))}
-          onEdit={(name) => dispatch(modalOpened("updateMaterial", { name }))}
-          onDelete={(name) =>
-            confirm({
-              heroIcon: <MdSymbol>delete</MdSymbol>,
-              title: copy.deleteLabel(name),
-              description: copy.deleteConfirmation(name),
-              confirmLabel: copy.deleteAction,
-              destructive: true,
-            }).then((confirmed) => confirmed && deletion.mutate(name))
-          }
-        />
+        <DataPagination key={search} items={matchingMaterials}>
+          {(visibleMaterials) => (
+            <MaterialList
+              materials={visibleMaterials}
+              onCreate={() => dispatch(modalOpened("createMaterial"))}
+              onEdit={(name) => dispatch(modalOpened("updateMaterial", { name }))}
+              onDelete={(name) =>
+                confirm({
+                  heroIcon: <MdSymbol>delete</MdSymbol>,
+                  title: copy.deleteLabel(name),
+                  description: copy.deleteConfirmation(name),
+                  confirmLabel: copy.deleteAction,
+                  destructive: true,
+                }).then((confirmed) => confirmed && deletion.mutate(name))
+              }
+            />
+          )}
+        </DataPagination>
       )}
       <MaterialDialogs />
     </>
