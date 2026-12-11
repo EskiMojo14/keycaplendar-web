@@ -30,7 +30,8 @@ interface DataSearchAppBarProps {
     | "/manage/data/designers/"
     | "/manage/data/vendors/"
     | "/manage/data/materials/"
-    | "/manage/data/manufacturers/";
+    | "/manage/data/manufacturers/"
+    | "/manage/data/colours/";
 }
 
 export function DataSearchAppBar({ label, from }: DataSearchAppBarProps) {

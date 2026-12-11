@@ -19,30 +19,6 @@
     letter-spacing: var(--md-sys-typescale-title-small-letter-spacing);
   }
 
-  &__swatch {
-    position: relative;
-    display: block;
-    inline-size: 24px;
-    block-size: 24px;
-    border: 1px solid var(--md-sys-color-outline);
-    border-radius: var(--md-sys-shape-full);
-
-    &:has(:focus-visible) {
-      outline: 3px solid var(--md-sys-color-secondary);
-      outline-offset: 2px;
-    }
-  }
-
-  &__native-input {
-    position: absolute;
-    inset: -1px;
-    inline-size: calc(100% + 2px);
-    block-size: calc(100% + 2px);
-    margin: 0;
-    opacity: 0;
-    cursor: pointer;
-  }
-
   &__field {
     inline-size: 100%;
   }
@@ -121,6 +97,30 @@
 
   &__preset-icon {
     color: var(--preset-icon-color);
+  }
+}
+
+.color-swatch {
+  position: relative;
+  display: block;
+  inline-size: 24px;
+  block-size: 24px;
+  border: 1px solid var(--md-sys-color-outline);
+  border-radius: var(--md-sys-shape-full);
+
+  &:has(:focus-visible) {
+    outline: 3px solid var(--md-sys-color-secondary);
+    outline-offset: 2px;
+  }
+
+  &__input {
+    position: absolute;
+    inset: -1px;
+    inline-size: calc(100% + 2px);
+    block-size: calc(100% + 2px);
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
   }
 }
 

@@ -64,7 +64,7 @@ The Manage destination and its `/manage` layout require an editor or admin
 role. Its `/manage/keysets/create` and `/manage/keysets/edit/$id` pages are
 non-indexable placeholders. The Add and Edit FABs use the same role check, but
 direct route access is guarded too. Data management groups profiles, designers,
-vendors, materials and manufacturers under `/manage/data`; its default tab is
+vendors, materials, manufacturers and colours under `/manage/data`; its default tab is
 Profiles. Each tab filters its loaded names as the search query changes. The
 query is kept in `?query=`, ignores case, accents and surrounding whitespace,
 and is cleared when switching tabs. Browser Back restores the previous URL and
@@ -343,6 +343,12 @@ System names and codes are unique ignoring case within their scope and cannot
 have surrounding spaces. Renaming a system or code preserves its links;
 deleting one removes its dependent colours or links. These colour references
 are separate from the thumbnail-derived [palette seed](image-palettes.md).
+The Colours management tab displays systems separately and groups colours by
+system. Search matches system names and colour codes; each list loads more
+results as it is scrolled. Editors can manage colour codes with optional hex
+values. The generic system cannot be renamed or deleted there. Deletion
+confirmations warn that dependent associations will be removed; keysets
+themselves are not deleted.
 
 ## Keyset materials
 

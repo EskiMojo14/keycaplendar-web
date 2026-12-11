@@ -27,6 +27,7 @@ import { Route as keysetsKeysetsIdChar123DisplayNameChar125RouteImport } from '.
 import { Route as SignedInManageDataIndexRouteImport } from './routes/_signed-in/manage/data/index'
 import { Route as SignedInManageKeysetsCreateRouteImport } from './routes/_signed-in/manage/keysets/create'
 import { Route as SignedInManageAdminUsersIndexRouteImport } from './routes/_signed-in/manage/_admin/users/index'
+import { Route as SignedInManageDataColoursIndexRouteImport } from './routes/_signed-in/manage/data/colours/index'
 import { Route as SignedInManageDataDesignersIndexRouteImport } from './routes/_signed-in/manage/data/designers/index'
 import { Route as SignedInManageDataManufacturersIndexRouteImport } from './routes/_signed-in/manage/data/manufacturers/index'
 import { Route as SignedInManageDataMaterialsIndexRouteImport } from './routes/_signed-in/manage/data/materials/index'
@@ -130,6 +131,12 @@ const SignedInManageAdminUsersIndexRoute =
     path: '/users/',
     getParentRoute: () => SignedInManageAdminRouteRoute,
   } as any)
+const SignedInManageDataColoursIndexRoute =
+  SignedInManageDataColoursIndexRouteImport.update({
+    id: '/colours/',
+    path: '/colours/',
+    getParentRoute: () => SignedInManageDataRouteRoute,
+  } as any)
 const SignedInManageDataDesignersIndexRoute =
   SignedInManageDataDesignersIndexRouteImport.update({
     id: '/designers/',
@@ -186,6 +193,7 @@ export interface FileRoutesByFullPath {
   '/manage/data/': typeof SignedInManageDataIndexRoute
   '/manage/keysets/edit/$id': typeof SignedInManageKeysetsEditIdRoute
   '/manage/users/': typeof SignedInManageAdminUsersIndexRoute
+  '/manage/data/colours/': typeof SignedInManageDataColoursIndexRoute
   '/manage/data/designers/': typeof SignedInManageDataDesignersIndexRoute
   '/manage/data/manufacturers/': typeof SignedInManageDataManufacturersIndexRoute
   '/manage/data/materials/': typeof SignedInManageDataMaterialsIndexRoute
@@ -209,6 +217,7 @@ export interface FileRoutesByTo {
   '/manage/data': typeof SignedInManageDataIndexRoute
   '/manage/keysets/edit/$id': typeof SignedInManageKeysetsEditIdRoute
   '/manage/users': typeof SignedInManageAdminUsersIndexRoute
+  '/manage/data/colours': typeof SignedInManageDataColoursIndexRoute
   '/manage/data/designers': typeof SignedInManageDataDesignersIndexRoute
   '/manage/data/manufacturers': typeof SignedInManageDataManufacturersIndexRoute
   '/manage/data/materials': typeof SignedInManageDataMaterialsIndexRoute
@@ -236,6 +245,7 @@ export interface FileRoutesById {
   '/_signed-in/manage/data/': typeof SignedInManageDataIndexRoute
   '/_signed-in/manage/keysets/edit/$id': typeof SignedInManageKeysetsEditIdRoute
   '/_signed-in/manage/_admin/users/': typeof SignedInManageAdminUsersIndexRoute
+  '/_signed-in/manage/data/colours/': typeof SignedInManageDataColoursIndexRoute
   '/_signed-in/manage/data/designers/': typeof SignedInManageDataDesignersIndexRoute
   '/_signed-in/manage/data/manufacturers/': typeof SignedInManageDataManufacturersIndexRoute
   '/_signed-in/manage/data/materials/': typeof SignedInManageDataMaterialsIndexRoute
@@ -263,6 +273,7 @@ export interface FileRouteTypes {
     | '/manage/data/'
     | '/manage/keysets/edit/$id'
     | '/manage/users/'
+    | '/manage/data/colours/'
     | '/manage/data/designers/'
     | '/manage/data/manufacturers/'
     | '/manage/data/materials/'
@@ -286,6 +297,7 @@ export interface FileRouteTypes {
     | '/manage/data'
     | '/manage/keysets/edit/$id'
     | '/manage/users'
+    | '/manage/data/colours'
     | '/manage/data/designers'
     | '/manage/data/manufacturers'
     | '/manage/data/materials'
@@ -312,6 +324,7 @@ export interface FileRouteTypes {
     | '/_signed-in/manage/data/'
     | '/_signed-in/manage/keysets/edit/$id'
     | '/_signed-in/manage/_admin/users/'
+    | '/_signed-in/manage/data/colours/'
     | '/_signed-in/manage/data/designers/'
     | '/_signed-in/manage/data/manufacturers/'
     | '/_signed-in/manage/data/materials/'
@@ -459,6 +472,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignedInManageAdminUsersIndexRouteImport
       parentRoute: typeof SignedInManageAdminRouteRoute
     }
+    '/_signed-in/manage/data/colours/': {
+      id: '/_signed-in/manage/data/colours/'
+      path: '/colours'
+      fullPath: '/manage/data/colours/'
+      preLoaderRoute: typeof SignedInManageDataColoursIndexRouteImport
+      parentRoute: typeof SignedInManageDataRouteRoute
+    }
     '/_signed-in/manage/data/designers/': {
       id: '/_signed-in/manage/data/designers/'
       path: '/designers'
@@ -520,6 +540,7 @@ const SignedInManageAdminRouteRouteWithChildren =
 
 interface SignedInManageDataRouteRouteChildren {
   SignedInManageDataIndexRoute: typeof SignedInManageDataIndexRoute
+  SignedInManageDataColoursIndexRoute: typeof SignedInManageDataColoursIndexRoute
   SignedInManageDataDesignersIndexRoute: typeof SignedInManageDataDesignersIndexRoute
   SignedInManageDataManufacturersIndexRoute: typeof SignedInManageDataManufacturersIndexRoute
   SignedInManageDataMaterialsIndexRoute: typeof SignedInManageDataMaterialsIndexRoute
@@ -530,6 +551,7 @@ interface SignedInManageDataRouteRouteChildren {
 const SignedInManageDataRouteRouteChildren: SignedInManageDataRouteRouteChildren =
   {
     SignedInManageDataIndexRoute: SignedInManageDataIndexRoute,
+    SignedInManageDataColoursIndexRoute: SignedInManageDataColoursIndexRoute,
     SignedInManageDataDesignersIndexRoute:
       SignedInManageDataDesignersIndexRoute,
     SignedInManageDataManufacturersIndexRoute:

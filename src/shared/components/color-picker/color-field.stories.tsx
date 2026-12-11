@@ -1,0 +1,47 @@
+import { useState } from "react";
+
+import preview from "#storybook/preview";
+
+import { ColorField } from ".";
+import type { ColorFieldProps } from ".";
+
+function ControlledColorField({ value: initialValue, onValueChange, ...props }: ColorFieldProps) {
+  const [value, setValue] = useState(initialValue ?? "");
+  return (
+    <ColorField
+      {...props}
+      value={value}
+      onValueChange={(next) => {
+        setValue(next);
+        onValueChange?.(next);
+      }}
+    />
+  );
+}
+
+const meta = preview.meta({
+  title: "Components/Colour field",
+  component: ColorField,
+  render: (args) => <ControlledColorField {...args} />,
+  args: { label: "Hex colour", value: "#009bcd" },
+  argTypes: {
+    label: { control: "text" },
+    value: { control: "text" },
+    disabled: { control: "boolean" },
+  },
+  parameters: { controls: { include: ["label", "value", "disabled"] } },
+  decorators: [
+    (Story) => (
+      <div style={{ inlineSize: "min(320px, calc(100vw - 2rem))", maxInlineSize: "100%" }}>
+        <Story />
+      </div>
+    ),
+  ],
+});
+
+export const Default = meta.story();
+export const Empty = Default.extend({ args: { value: "" } });
+export const Invalid = Default.extend({
+  args: { value: "#oops", error: "Enter a six-digit hex colour." },
+});
+export const Disabled = Default.extend({ args: { disabled: true } });
