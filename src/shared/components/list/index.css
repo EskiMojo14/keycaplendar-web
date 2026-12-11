@@ -316,6 +316,7 @@
 
   &--with-action {
     position: relative;
+    isolation: isolate;
   }
 
   &__action-space {

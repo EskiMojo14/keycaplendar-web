@@ -75,7 +75,8 @@ Pass `open` for an initially open item, or `onToggle` to observe changes. The
 headline, leading, overline, and supporting slots must not contain interactive
 elements or headings. For an independent 48px action beside the disclosure
 indicator, use `trailingAction` and give the control an accessible name. The
-action does not expand or collapse the row. When present, expanded content is
+action does not expand or collapse the row. Its stacking remains within the
+item, so it scrolls behind a sticky app bar. When present, expanded content is
 associated with the disclosure and remains after the action in keyboard order.
 Place other actions in the expanded content. Nested
 lists can themselves contain expandable items. Expansion is not supported

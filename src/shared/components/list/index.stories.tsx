@@ -6,6 +6,7 @@ import { Checkbox } from "#/shared/components/checkbox";
 import { RadioButton } from "#/shared/components/radio-button";
 import { Switch } from "#/shared/components/switch";
 import { MdSymbol } from "#/shared/components/symbol";
+import { TopAppBar } from "#/shared/components/top-app-bar";
 import preview from "#storybook/preview";
 
 import {
@@ -469,6 +470,58 @@ export const ExpansionWithAction = meta.story({
     await expect(canvas.getByText("Research")).not.toBeVisible();
     await userEvent.click(canvas.getByText("Design"));
     await expect(canvas.getByText("Research")).toBeVisible();
+  },
+});
+
+const onStickySettings = fn();
+
+export const ExpansionUnderAppBar = meta.story({
+  render: ({ variant }) => (
+    <section
+      aria-label="Scrollable page"
+      style={{ inlineSize: 320, maxInlineSize: "100%", blockSize: 240, overflow: "auto" }}
+    >
+      <TopAppBar
+        title="Projects"
+        actions={
+          <>
+            <IconButton
+              aria-label="Settings"
+              icon={<MdSymbol>settings</MdSymbol>}
+              onClick={onStickySettings}
+            />
+            <IconButton aria-label="Account" icon={<MdSymbol>account_circle</MdSymbol>} />
+          </>
+        }
+      />
+      <List variant={variant} aria-label="Projects" style={{ minBlockSize: 500 }}>
+        <ExpandableListItem
+          headline="Design"
+          supporting="Due Friday"
+          trailingAction={<IconButton aria-label="Edit project" icon={<MdSymbol>edit</MdSymbol>} />}
+        >
+          <List aria-label="Design projects">
+            <ListItem>Research</ListItem>
+          </List>
+        </ExpandableListItem>
+        <ExpandableListItem
+          headline="Delivery"
+          supporting="Due next week"
+          trailingAction={
+            <IconButton aria-label="Edit delivery" icon={<MdSymbol>edit</MdSymbol>} />
+          }
+        >
+          <List aria-label="Delivery projects">
+            <ListItem>Shipping</ListItem>
+          </List>
+        </ExpandableListItem>
+      </List>
+    </section>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    canvas.getByRole("region", { name: "Scrollable page" }).scrollTop = 45;
+    await userEvent.click(canvas.getByRole("button", { name: "Settings" }));
+    await expect(onStickySettings).toHaveBeenCalledOnce();
   },
 });
 

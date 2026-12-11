@@ -9,9 +9,12 @@ import { useState } from "react";
 import { expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
+import { IconButton } from "#/shared/components/buttons/icon-button";
 import { Checkbox } from "#/shared/components/checkbox";
 import { RadioButton } from "#/shared/components/radio-button";
 import { Switch } from "#/shared/components/switch";
+import { MdSymbol } from "#/shared/components/symbol";
+import { TopAppBar } from "#/shared/components/top-app-bar";
 
 import {
   ExpandableListItem,
@@ -113,6 +116,61 @@ test("an expandable row's trailing action is independent and precedes its conten
   await expect.element(page.getByRole("button", { name: "Research" })).toHaveFocus();
   await userEvent.keyboard("{ArrowDown}");
   await expect.element(page.getByRole("button", { name: "Research" })).toHaveFocus();
+});
+
+test("a sticky app bar remains clickable as an expandable action scrolls underneath it", async () => {
+  const barAction = vi.fn<() => void>();
+  const rowAction = vi.fn<() => void>();
+  await page.render(
+    <section aria-label="Scrollable page" style={{ width: 320, height: 200, overflow: "auto" }}>
+      <TopAppBar
+        title="Projects"
+        actions={
+          <>
+            <IconButton
+              aria-label="Settings"
+              icon={<MdSymbol>settings</MdSymbol>}
+              onClick={barAction}
+            />
+            <IconButton aria-label="Account" icon={<MdSymbol>account_circle</MdSymbol>} />
+          </>
+        }
+      />
+      <List aria-label="Projects" style={{ minHeight: 500 }}>
+        <ExpandableListItem
+          headline="Design"
+          trailingAction={
+            <IconButton
+              aria-label="Edit project"
+              icon={<MdSymbol>edit</MdSymbol>}
+              onClick={rowAction}
+            />
+          }
+        >
+          <List aria-label="Design projects">
+            <ListItem>Research</ListItem>
+          </List>
+        </ExpandableListItem>
+      </List>
+    </section>,
+  );
+  const scroller = page.getByRole("region", { name: "Scrollable page" }).element();
+  scroller.scrollTop = 55;
+  const settings = page.getByRole("button", { name: "Settings" }).element();
+  const edit = page.getByRole("button", { name: "Edit project" }).element();
+  const barRect = settings.getBoundingClientRect();
+  const rowRect = edit.getBoundingClientRect();
+  const left = Math.max(barRect.left, rowRect.left);
+  const right = Math.min(barRect.right, rowRect.right);
+  const top = Math.max(barRect.top, rowRect.top);
+  const bottom = Math.min(barRect.bottom, rowRect.bottom);
+  expect(right).toBeGreaterThan(left);
+  expect(bottom).toBeGreaterThan(top);
+  const hit = document.elementFromPoint((left + right) / 2, (top + bottom) / 2);
+  expect(settings.contains(hit)).toBe(true);
+  await page.getByRole("button", { name: "Settings" }).click();
+  expect(barAction).toHaveBeenCalledOnce();
+  expect(rowAction).not.toHaveBeenCalled();
 });
 
 test("closing an expandable row with a trailing action restores focus from its content", async () => {
