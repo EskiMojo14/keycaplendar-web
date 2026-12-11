@@ -47,6 +47,7 @@ interface TabsDemoProps extends Pick<TabsProps, "variant" | "responsive" | "onVa
 
 interface NavigationDemoProps {
   shell?: boolean;
+  initialPath?: string;
 }
 
 function TabsDemo({
@@ -159,7 +160,7 @@ function ShellNavigationLayout() {
   );
 }
 
-function NavigationDemo({ shell = false }: NavigationDemoProps) {
+function NavigationDemo({ shell = false, initialPath = "/calendar" }: NavigationDemoProps) {
   const [router] = useState(() => {
     const root = createRootRoute({ component: shell ? ShellNavigationLayout : NavigationLayout });
     const explore = createRoute({ getParentRoute: () => root, id: "(keysets)/(explore)" });
@@ -172,7 +173,7 @@ function NavigationDemo({ shell = false }: NavigationDemoProps) {
     const routeTree = root.addChildren([exploreTree]);
     const navigationRouter = createRouter({
       routeTree,
-      history: createMemoryHistory({ initialEntries: ["/calendar"] }),
+      history: createMemoryHistory({ initialEntries: [initialPath] }),
       defaultViewTransition: true,
     });
     setupTabNavigationTransitions(navigationRouter);
@@ -285,6 +286,23 @@ export const NavigationInShell = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(await canvas.findByRole("link", { name: "Live" }));
     await waitFor(() => expect(canvas.getByRole("heading", { name: "Live" })).toBeVisible());
+  },
+});
+
+export const NavigationOverflow = meta.story({
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <div style={{ inlineSize: 220 }}>
+      <NavigationDemo initialPath="/archive" />
+    </div>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await expect(await canvas.findByRole("link", { name: "Archive" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await userEvent.click(canvas.getByRole("link", { name: "Calendar" }));
+    await expect(await canvas.findByRole("heading", { name: "Calendar" })).toBeVisible();
   },
 });
 

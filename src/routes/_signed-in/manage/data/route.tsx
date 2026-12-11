@@ -1,0 +1,51 @@
+import { createFileRoute, Outlet } from "@tanstack/react-router";
+
+import { MdSymbol } from "#/shared/components/symbol";
+import { InternalLinkTab, TabNav, TabPanels } from "#/shared/components/tabs";
+
+import * as copy from "./-copy";
+
+const panelId = "data-management-content";
+
+export const Route = createFileRoute("/_signed-in/manage/data")({
+  staticData: { appBar: { tabs: <DataTabs /> } },
+  component: DataLayout,
+});
+
+// oxlint-disable-next-line react/only-export-components
+function DataTabs() {
+  return (
+    <TabNav aria-label={copy.tabsLabel} panelId={panelId} responsive>
+      <InternalLinkTab
+        to="/manage/data/profiles"
+        icon={<MdSymbol canFill={false}>keyboard_keys</MdSymbol>}
+      >
+        {copy.tabs.profiles}
+      </InternalLinkTab>
+      <InternalLinkTab to="/manage/data/designers" icon={<MdSymbol>person</MdSymbol>}>
+        {copy.tabs.designers}
+      </InternalLinkTab>
+      <InternalLinkTab to="/manage/data/vendors" icon={<MdSymbol>storefront</MdSymbol>}>
+        {copy.tabs.vendors}
+      </InternalLinkTab>
+      <InternalLinkTab
+        to="/manage/data/materials"
+        icon={<MdSymbol canFill={false}>texture</MdSymbol>}
+      >
+        {copy.tabs.materials}
+      </InternalLinkTab>
+      <InternalLinkTab to="/manage/data/manufacturers" icon={<MdSymbol>factory</MdSymbol>}>
+        {copy.tabs.manufacturers}
+      </InternalLinkTab>
+    </TabNav>
+  );
+}
+
+// oxlint-disable-next-line react/only-export-components
+function DataLayout() {
+  return (
+    <TabPanels id={panelId}>
+      <Outlet />
+    </TabPanels>
+  );
+}

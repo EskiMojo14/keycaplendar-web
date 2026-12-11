@@ -1,5 +1,7 @@
 import type { AnyRouter } from "@tanstack/react-router";
 
+import { revealTab } from "./scroll";
+
 interface TabNavigationTransition {
   scope: HTMLElement;
   types: Array<string>;
@@ -57,6 +59,20 @@ function getTabNavigationTransition(
 
 export function setupTabNavigationTransitions(router: AnyRouter) {
   if (typeof document === "undefined") return;
+  let navigationPending = false;
+  router.subscribe("onBeforeNavigate", () => {
+    navigationPending = true;
+  });
+  router.subscribe("onRendered", () => {
+    if (!navigationPending) return;
+    navigationPending = false;
+    // Restoration can overwrite the reveal, including when a pending navigation is cancelled.
+    for (const current of document.querySelectorAll<HTMLElement>(
+      'nav[data-tabs-panel] > .tabs__list > [aria-current="page"]',
+    )) {
+      if (current.parentElement) revealTab(current.parentElement, current);
+    }
+  });
   const startGlobalTransition = router.startViewTransition;
 
   // Adapt the router's commit callback, after loaders are ready, rather than intercepting clicks.
