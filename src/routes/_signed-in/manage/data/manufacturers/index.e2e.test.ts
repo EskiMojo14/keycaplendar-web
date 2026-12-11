@@ -58,8 +58,17 @@ test("creates, renames and deletes manufacturers, retaining failed drafts", asyn
   await page.getByRole("button", { name: "Create manufacturer" }).click();
   const create = page.getByRole("alertdialog", { name: "Create manufacturer" });
   await create.getByRole("textbox", { name: "Name" }).fill(`  ${original}  `);
+  await create.getByRole("textbox", { name: "Country code" }).fill("gb");
   await create.getByRole("button", { name: "Create", exact: true }).click();
   await expect(page.getByRole("button", { name: `Edit ${original}` })).toBeVisible();
+  const created = await localDatabase.sql<{ country: string | null }>`
+    SELECT country FROM public.manufacturers WHERE name = ${original}
+  `;
+  expect(created.rows).toEqual([{ country: "GB" }]);
+  const row = page.getByRole("listitem").filter({
+    has: page.getByRole("button", { name: `Edit ${original}` }),
+  });
+  await expect(row.getByText("🇬🇧 0 keysets")).toBeVisible();
 
   await page.getByRole("button", { name: "Create manufacturer" }).click();
   await create.getByRole("textbox", { name: "Name" }).fill(original);
@@ -70,9 +79,15 @@ test("creates, renames and deletes manufacturers, retaining failed drafts", asyn
 
   await page.getByRole("button", { name: `Edit ${original}` }).click();
   const edit = page.getByRole("alertdialog", { name: "Edit manufacturer" });
+  await expect(edit.getByRole("textbox", { name: "Country code" })).toHaveValue("GB");
   await edit.getByRole("textbox", { name: "Name" }).fill(renamed);
+  await edit.getByRole("textbox", { name: "Country code" }).clear();
   await edit.getByRole("button", { name: "Save" }).click();
   await expect(page.getByRole("button", { name: `Delete ${renamed}` })).toBeVisible();
+  const updated = await localDatabase.sql<{ country: string | null }>`
+    SELECT country FROM public.manufacturers WHERE name = ${renamed}
+  `;
+  expect(updated.rows).toEqual([{ country: null }]);
   await page.getByRole("button", { name: `Delete ${renamed}` }).click();
   await page.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(page.getByText(renamed, { exact: true })).toHaveCount(0);

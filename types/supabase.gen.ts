@@ -269,14 +269,14 @@ isOneToOne: false
                   ]
                 },"manufacturers": {
                   Row: {
-                    "created_at": string,"name": string
+                    "country": string | null,"created_at": string,"name": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"name": string
+                    "country"?: string | null,"created_at"?: string,"name": string
                   }
                   Update: {
-                    "created_at"?: string,"name"?: string
+                    "country"?: string | null,"created_at"?: string,"name"?: string
                   }
                   Relationships: [
                     

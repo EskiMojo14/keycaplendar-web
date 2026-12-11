@@ -97,6 +97,8 @@ updates its listings and review issues. Deleting a vendor also deletes its
 listings and their review issues, and directly associated vendor review issues;
 keysets remain. The confirmation describes these consequences. Changes refresh
 vendor filter options and cached catalogue results.
+Manufacturers can also record an optional headquarters country with the same
+two-letter code format; it does not identify where an individual keyset was made.
 The `/manage/users` page additionally
 requires the admin role. Signed-out visitors are sent to sign-in with their
 requested destination; signed-in users without the required role are sent to
