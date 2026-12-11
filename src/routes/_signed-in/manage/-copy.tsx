@@ -22,6 +22,10 @@ export const editorList = {
       icon: "texture",
       description: "Manage keyset materials.",
     },
+    manufacturers: {
+      title: "Manufacturers",
+      description: "Manage keyset manufacturers.",
+    },
   },
 };
 

@@ -1,0 +1,52 @@
+import bem from "react-bem-helper";
+
+import * as copy from "#/routes/_signed-in/manage/manufacturers/-copy";
+import type { Manufacturer } from "#/routes/_signed-in/manage/manufacturers/-query";
+import { IconButton } from "#/shared/components/buttons/icon-button";
+import { List, ListItem } from "#/shared/components/list";
+import { MdSymbol } from "#/shared/components/symbol";
+
+const listBem = bem("manufacturer-list");
+
+interface ManufacturerListProps {
+  manufacturers: ReadonlyArray<Manufacturer>;
+  onEdit: (name: string) => void;
+  onDelete: (name: string) => void;
+}
+
+export function ManufacturerList({ manufacturers, onEdit, onDelete }: ManufacturerListProps) {
+  return (
+    <List {...listBem()}>
+      {manufacturers.map((manufacturer) => (
+        <ListItem
+          key={manufacturer.name}
+          supporting={copy.keysetCount(manufacturer.keyset_count)}
+          leading={<MdSymbol>factory</MdSymbol>}
+          trailing={
+            <>
+              <IconButton
+                width="narrow"
+                icon={<MdSymbol>edit</MdSymbol>}
+                tooltip={copy.editLabel(manufacturer.name)}
+                tooltipAsLabel
+                onClick={() => onEdit(manufacturer.name)}
+              />
+              <IconButton
+                width="narrow"
+                color="outlined"
+                className="manufacturer-delete-button"
+                icon={<MdSymbol>delete</MdSymbol>}
+                tooltip={copy.deleteLabel(manufacturer.name)}
+                tooltipAsLabel
+                disabled={manufacturer.keyset_count > 0}
+                onClick={() => onDelete(manufacturer.name)}
+              />
+            </>
+          }
+        >
+          {manufacturer.name}
+        </ListItem>
+      ))}
+    </List>
+  );
+}
