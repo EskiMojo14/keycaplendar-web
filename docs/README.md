@@ -60,6 +60,8 @@ verified project decisions.
   order labels and defaults, and consumer-owned state.
 - [Catalogue results](catalogue-results.md): Shared server-side grouping, ordering,
   infinite pagination, designer/vendor occurrences and saved-set access control.
+- [Supabase pagination](supabase-pagination.md): Collect or iterate query results
+  in 1,000-row ranges, including ordering, cancellation and offset limitations.
 - [Link buttons](link-buttons.md): Button-family organization, native external
   anchors, typed internal navigation, reusable sharing with clipboard fallback,
   custom icon shapes, and disabled behavior.

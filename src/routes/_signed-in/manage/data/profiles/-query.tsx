@@ -7,6 +7,7 @@ import {
 } from "#/routes/(keysets)/(explore)/-queries";
 import { keysetDetailOptions } from "#/routes/(keysets)/keysets/-detail-query";
 import { keysetSearchAccountKey } from "#/routes/(keysets)/search/-queries";
+import { batchQuery } from "#/shared/lib/supabase";
 import { savedSetsAccountKey } from "#/shared/lib/user-keyset-queries";
 import { promiseAllKeyed } from "#/utils";
 import type { AppSupabaseClient, Tables } from "#types/supabase";
@@ -23,24 +24,16 @@ export const getAllProfiles = (supabase: AppSupabaseClient) =>
   queryOptions({
     queryKey: ["profiles", "__all__"],
     queryFn: async ({ signal }) => {
-      const profiles: Array<Profile> = [];
-      const batchSize = 1000;
-      for (let offset = 0; ; offset += batchSize) {
-        const { data } = await supabase
-          .from("profiles")
-          .select("*, keysets(count)")
-          .order("name")
-          .range(offset, offset + batchSize - 1)
-          .abortSignal(signal)
-          .throwOnError();
-        const batch = data.map(({ keysets, ...profile }) => {
-          const count = keysets[0]?.count;
-          if (count === undefined) throw new Error("Missing profile keyset count");
-          return { ...profile, keyset_count: count };
-        });
-        profiles.push(...batch);
-        if (data.length < batchSize) return profileAdapter.getInitialState(undefined, profiles);
-      }
+      const profileRows = await batchQuery(
+        supabase.from("profiles").select("*, keysets(count)").order("name"),
+        signal,
+      );
+      const profiles = profileRows.map(({ keysets, ...profile }) => {
+        const count = keysets[0]?.count;
+        if (count === undefined) throw new Error("Missing profile keyset count");
+        return { ...profile, keyset_count: count };
+      });
+      return profileAdapter.getInitialState(undefined, profiles);
     },
   });
 

@@ -4,6 +4,7 @@ import type { SortBy } from "#/routes/_signed-in/manage/_admin/users/-constants"
 import type { Role } from "#/shared/lib/auth/account";
 import { sharedEnv } from "#/shared/lib/env";
 import type { SortDir } from "#/shared/lib/sort";
+import { batchQuery } from "#/shared/lib/supabase";
 import type { AppSupabaseClient, FunctionReturn } from "#types/supabase";
 
 interface UserListFilters {
@@ -87,19 +88,11 @@ export function adminDesignerOptions(supabase: AppSupabaseClient, accountId: str
   return queryOptions({
     queryKey: [...adminDesignersKey, accountId],
     queryFn: async ({ signal }) => {
-      const designers = [];
-      const batchSize = 1000;
-      for (let offset = 0; ; offset += batchSize) {
-        const { data, error } = await supabase
-          .rpc("admin_designer_options")
-          .range(offset, offset + batchSize - 1)
-          .abortSignal(signal);
-        if (error) {
-          if (!signal.aborted) console.error("Could not load designer options.", error);
-          throw error;
-        }
-        designers.push(...data);
-        if (data.length < batchSize) return designers;
+      try {
+        return await batchQuery(supabase.rpc("admin_designer_options").order("username"), signal);
+      } catch (error) {
+        if (!signal.aborted) console.error("Could not load designer options.", error);
+        throw error;
       }
     },
   });

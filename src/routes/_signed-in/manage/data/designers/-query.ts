@@ -7,6 +7,7 @@ import {
   adminDesignersKey,
   adminUsersKey,
 } from "#/routes/_signed-in/manage/_admin/users/-components/list/queries";
+import { batchQuery } from "#/shared/lib/supabase";
 import { savedSetsAccountKey } from "#/shared/lib/user-keyset-queries";
 import { promiseAllKeyed } from "#/utils";
 import type { AppSupabaseClient, FunctionReturn } from "#types/supabase";
@@ -16,20 +17,8 @@ export type Designer = FunctionReturn<"designer_management_list">[number];
 export function getAllDesigners(supabase: AppSupabaseClient) {
   return queryOptions({
     queryKey: ["designers", "__all__"],
-    queryFn: async ({ signal }) => {
-      const designers: Array<Designer> = [];
-      const batchSize = 1000;
-      for (let offset = 0; ; offset += batchSize) {
-        const { data } = await supabase
-          .rpc("designer_management_list")
-          .order("username")
-          .range(offset, offset + batchSize - 1)
-          .abortSignal(signal)
-          .throwOnError();
-        designers.push(...data);
-        if (data.length < batchSize) return designers;
-      }
-    },
+    queryFn: async ({ signal }) =>
+      batchQuery(supabase.rpc("designer_management_list").order("username"), signal),
   });
 }
 

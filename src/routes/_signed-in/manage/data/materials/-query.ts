@@ -3,6 +3,7 @@ import { mutationOptions, queryOptions, type QueryClient } from "@tanstack/react
 import { exploreKeysetsAccountKey } from "#/routes/(keysets)/(explore)/-queries";
 import { keysetDetailOptions } from "#/routes/(keysets)/keysets/-detail-query";
 import { keysetSearchAccountKey } from "#/routes/(keysets)/search/-queries";
+import { batchQuery } from "#/shared/lib/supabase";
 import { savedSetsAccountKey } from "#/shared/lib/user-keyset-queries";
 import { promiseAllKeyed } from "#/utils";
 import type { AppSupabaseClient, Tables } from "#types/supabase";
@@ -13,23 +14,14 @@ export function getAllMaterials(supabase: AppSupabaseClient) {
   return queryOptions({
     queryKey: ["materials", "__all__"],
     queryFn: async ({ signal }) => {
-      const materials: Array<Material> = [];
-      const batchSize = 1000;
-      for (let offset = 0; ; offset += batchSize) {
-        const { data } = await supabase
-          .from("materials")
-          .select("name, created_at, keysets(count)")
-          .order("name")
-          .range(offset, offset + batchSize - 1)
-          .abortSignal(signal)
-          .throwOnError();
-        const page = data.map(({ keysets, ...material }) => ({
-          ...material,
-          keyset_count: keysets[0]?.count ?? 0,
-        }));
-        materials.push(...page);
-        if (data.length < batchSize) return materials;
-      }
+      const materialRows = await batchQuery(
+        supabase.from("materials").select("name, created_at, keysets(count)").order("name"),
+        signal,
+      );
+      return materialRows.map(({ keysets, ...material }) => ({
+        ...material,
+        keyset_count: keysets[0]?.count ?? 0,
+      }));
     },
   });
 }

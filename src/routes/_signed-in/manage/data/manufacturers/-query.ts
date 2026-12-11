@@ -3,6 +3,7 @@ import { mutationOptions, queryOptions, type QueryClient } from "@tanstack/react
 import { exploreKeysetsAccountKey } from "#/routes/(keysets)/(explore)/-queries";
 import { keysetDetailOptions } from "#/routes/(keysets)/keysets/-detail-query";
 import { keysetSearchAccountKey } from "#/routes/(keysets)/search/-queries";
+import { batchQuery } from "#/shared/lib/supabase";
 import { savedSetsAccountKey } from "#/shared/lib/user-keyset-queries";
 import { promiseAllKeyed } from "#/utils";
 import type { AppSupabaseClient, Tables } from "#types/supabase";
@@ -18,24 +19,18 @@ export function getAllManufacturers(supabase: AppSupabaseClient) {
   return queryOptions({
     queryKey: ["manufacturers", "__all__"],
     queryFn: async ({ signal }) => {
-      const manufacturers: Array<Manufacturer> = [];
-      const batchSize = 1000;
-      for (let offset = 0; ; offset += batchSize) {
-        const { data } = await supabase
+      const manufacturers = await batchQuery(
+        supabase
           .from("manufacturers")
           .select("name, country, created_at, keysets(count)")
-          .order("name")
-          .range(offset, offset + batchSize - 1)
-          .abortSignal(signal)
-          .throwOnError();
-        const page = data.map(({ keysets, ...manufacturer }) => {
-          const count = keysets[0]?.count;
-          if (count === undefined) throw new Error("Missing manufacturer keyset count");
-          return { ...manufacturer, keyset_count: count };
-        });
-        manufacturers.push(...page);
-        if (data.length < batchSize) return manufacturers;
-      }
+          .order("name"),
+        signal,
+      );
+      return manufacturers.map(({ keysets, ...manufacturer }) => {
+        const count = keysets[0]?.count;
+        if (count === undefined) throw new Error("Missing manufacturer keyset count");
+        return { ...manufacturer, keyset_count: count };
+      });
     },
   });
 }

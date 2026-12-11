@@ -3,6 +3,7 @@ import { mutationOptions, queryOptions, type QueryClient } from "@tanstack/react
 import { exploreKeysetsAccountKey } from "#/routes/(keysets)/(explore)/-queries";
 import { keysetDetailOptions } from "#/routes/(keysets)/keysets/-detail-query";
 import { keysetSearchAccountKey } from "#/routes/(keysets)/search/-queries";
+import { batchQuery } from "#/shared/lib/supabase";
 import { savedSetsAccountKey } from "#/shared/lib/user-keyset-queries";
 import { promiseAllKeyed } from "#/utils";
 import type { AppSupabaseClient, Tables } from "#types/supabase";
@@ -13,43 +14,16 @@ export type Colour = Tables<"colors">;
 export function getColourSystems(supabase: AppSupabaseClient) {
   return queryOptions({
     queryKey: ["colour-systems", "__all__"],
-    queryFn: async ({ signal }) => {
-      const systems: Array<ColourSystem> = [];
-      const batchSize = 1000;
-      for (let offset = 0; ; offset += batchSize) {
-        const { data } = await supabase
-          .from("color_systems")
-          .select("*")
-          .order("name")
-          .range(offset, offset + batchSize - 1)
-          .abortSignal(signal)
-          .throwOnError();
-        systems.push(...data);
-        if (data.length < batchSize) return systems;
-      }
-    },
+    queryFn: async ({ signal }) =>
+      batchQuery(supabase.from("color_systems").select("*").order("name"), signal),
   });
 }
 
 export function getColours(supabase: AppSupabaseClient) {
   return queryOptions({
     queryKey: ["colours", "__all__"],
-    queryFn: async ({ signal }) => {
-      const colours: Array<Colour> = [];
-      const batchSize = 1000;
-      for (let offset = 0; ; offset += batchSize) {
-        const { data } = await supabase
-          .from("colors")
-          .select("*")
-          .order("system_name")
-          .order("code")
-          .range(offset, offset + batchSize - 1)
-          .abortSignal(signal)
-          .throwOnError();
-        colours.push(...data);
-        if (data.length < batchSize) return colours;
-      }
-    },
+    queryFn: async ({ signal }) =>
+      batchQuery(supabase.from("colors").select("*").order("system_name").order("code"), signal),
   });
 }
 

@@ -6,6 +6,7 @@ import {
 } from "#/routes/(keysets)/(explore)/-queries";
 import { keysetDetailOptions } from "#/routes/(keysets)/keysets/-detail-query";
 import { keysetSearchAccountKey } from "#/routes/(keysets)/search/-queries";
+import { batchQuery } from "#/shared/lib/supabase";
 import { savedSetsAccountKey } from "#/shared/lib/user-keyset-queries";
 import { promiseAllKeyed } from "#/utils";
 import type { AppSupabaseClient, Database } from "#types/supabase";
@@ -22,21 +23,11 @@ export interface VendorInput {
 export function getAllVendors(supabase: AppSupabaseClient) {
   return queryOptions({
     queryKey: ["vendors", "__all__"],
-    queryFn: async ({ signal }) => {
-      const vendors: Array<Vendor> = [];
-      const batchSize = 1000;
-      for (let offset = 0; ; offset += batchSize) {
-        const { data } = await supabase
-          .from("vendors")
-          .select("name, country, created_at, listings(count)")
-          .order("name")
-          .range(offset, offset + batchSize - 1)
-          .abortSignal(signal)
-          .throwOnError();
-        vendors.push(...data);
-        if (data.length < batchSize) return vendors;
-      }
-    },
+    queryFn: async ({ signal }) =>
+      batchQuery(
+        supabase.from("vendors").select("name, country, created_at, listings(count)").order("name"),
+        signal,
+      ),
   });
 }
 
