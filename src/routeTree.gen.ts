@@ -26,6 +26,7 @@ import { Route as keysetsKeysetsIdChar123DisplayNameChar125RouteImport } from '.
 import { Route as SignedInManageDesignersIndexRouteImport } from './routes/_signed-in/manage/designers/index'
 import { Route as SignedInManageKeysetsCreateRouteImport } from './routes/_signed-in/manage/keysets/create'
 import { Route as SignedInManageProfilesIndexRouteImport } from './routes/_signed-in/manage/profiles/index'
+import { Route as SignedInManageVendorsIndexRouteImport } from './routes/_signed-in/manage/vendors/index'
 import { Route as SignedInManageAdminUsersIndexRouteImport } from './routes/_signed-in/manage/_admin/users/index'
 import { Route as SignedInManageKeysetsEditIdRouteImport } from './routes/_signed-in/manage/keysets/edit/$id'
 
@@ -121,6 +122,12 @@ const SignedInManageProfilesIndexRoute =
     path: '/profiles/',
     getParentRoute: () => SignedInManageRouteRoute,
   } as any)
+const SignedInManageVendorsIndexRoute =
+  SignedInManageVendorsIndexRouteImport.update({
+    id: '/vendors/',
+    path: '/vendors/',
+    getParentRoute: () => SignedInManageRouteRoute,
+  } as any)
 const SignedInManageAdminUsersIndexRoute =
   SignedInManageAdminUsersIndexRouteImport.update({
     id: '/users/',
@@ -151,6 +158,7 @@ export interface FileRoutesByFullPath {
   '/manage/keysets/create': typeof SignedInManageKeysetsCreateRoute
   '/manage/designers/': typeof SignedInManageDesignersIndexRoute
   '/manage/profiles/': typeof SignedInManageProfilesIndexRoute
+  '/manage/vendors/': typeof SignedInManageVendorsIndexRoute
   '/manage/keysets/edit/$id': typeof SignedInManageKeysetsEditIdRoute
   '/manage/users/': typeof SignedInManageAdminUsersIndexRoute
 }
@@ -170,6 +178,7 @@ export interface FileRoutesByTo {
   '/manage/keysets/create': typeof SignedInManageKeysetsCreateRoute
   '/manage/designers': typeof SignedInManageDesignersIndexRoute
   '/manage/profiles': typeof SignedInManageProfilesIndexRoute
+  '/manage/vendors': typeof SignedInManageVendorsIndexRoute
   '/manage/keysets/edit/$id': typeof SignedInManageKeysetsEditIdRoute
   '/manage/users': typeof SignedInManageAdminUsersIndexRoute
 }
@@ -192,6 +201,7 @@ export interface FileRoutesById {
   '/_signed-in/manage/keysets/create': typeof SignedInManageKeysetsCreateRoute
   '/_signed-in/manage/designers/': typeof SignedInManageDesignersIndexRoute
   '/_signed-in/manage/profiles/': typeof SignedInManageProfilesIndexRoute
+  '/_signed-in/manage/vendors/': typeof SignedInManageVendorsIndexRoute
   '/_signed-in/manage/keysets/edit/$id': typeof SignedInManageKeysetsEditIdRoute
   '/_signed-in/manage/_admin/users/': typeof SignedInManageAdminUsersIndexRoute
 }
@@ -214,6 +224,7 @@ export interface FileRouteTypes {
     | '/manage/keysets/create'
     | '/manage/designers/'
     | '/manage/profiles/'
+    | '/manage/vendors/'
     | '/manage/keysets/edit/$id'
     | '/manage/users/'
   fileRoutesByTo: FileRoutesByTo
@@ -233,6 +244,7 @@ export interface FileRouteTypes {
     | '/manage/keysets/create'
     | '/manage/designers'
     | '/manage/profiles'
+    | '/manage/vendors'
     | '/manage/keysets/edit/$id'
     | '/manage/users'
   id:
@@ -254,6 +266,7 @@ export interface FileRouteTypes {
     | '/_signed-in/manage/keysets/create'
     | '/_signed-in/manage/designers/'
     | '/_signed-in/manage/profiles/'
+    | '/_signed-in/manage/vendors/'
     | '/_signed-in/manage/keysets/edit/$id'
     | '/_signed-in/manage/_admin/users/'
   fileRoutesById: FileRoutesById
@@ -391,6 +404,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignedInManageProfilesIndexRouteImport
       parentRoute: typeof SignedInManageRouteRoute
     }
+    '/_signed-in/manage/vendors/': {
+      id: '/_signed-in/manage/vendors/'
+      path: '/vendors'
+      fullPath: '/manage/vendors/'
+      preLoaderRoute: typeof SignedInManageVendorsIndexRouteImport
+      parentRoute: typeof SignedInManageRouteRoute
+    }
     '/_signed-in/manage/_admin/users/': {
       id: '/_signed-in/manage/_admin/users/'
       path: '/users'
@@ -444,6 +464,7 @@ interface SignedInManageRouteRouteChildren {
   SignedInManageIndexRoute: typeof SignedInManageIndexRoute
   SignedInManageDesignersIndexRoute: typeof SignedInManageDesignersIndexRoute
   SignedInManageProfilesIndexRoute: typeof SignedInManageProfilesIndexRoute
+  SignedInManageVendorsIndexRoute: typeof SignedInManageVendorsIndexRoute
 }
 
 const SignedInManageRouteRouteChildren: SignedInManageRouteRouteChildren = {
@@ -452,6 +473,7 @@ const SignedInManageRouteRouteChildren: SignedInManageRouteRouteChildren = {
   SignedInManageIndexRoute: SignedInManageIndexRoute,
   SignedInManageDesignersIndexRoute: SignedInManageDesignersIndexRoute,
   SignedInManageProfilesIndexRoute: SignedInManageProfilesIndexRoute,
+  SignedInManageVendorsIndexRoute: SignedInManageVendorsIndexRoute,
 }
 
 const SignedInManageRouteRouteWithChildren =

@@ -8,6 +8,8 @@ type ModalProps = {
   updateProfile: { name: string };
   createDesigner: unknown;
   updateDesigner: { username: string };
+  createVendor: unknown;
+  updateVendor: { name: string };
 };
 
 export type Modal = keyof ModalProps;

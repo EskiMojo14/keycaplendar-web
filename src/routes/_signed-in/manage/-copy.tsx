@@ -13,6 +13,10 @@ export const editorList = {
       title: "Designers",
       description: "Manage keyset designers.",
     },
+    vendors: {
+      title: "Vendors",
+      description: "Manage keyset vendors.",
+    },
   },
 };
 
