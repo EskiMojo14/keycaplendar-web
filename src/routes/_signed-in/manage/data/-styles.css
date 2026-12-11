@@ -11,6 +11,12 @@
   inline-size: 100%;
 }
 
+.data-management-pagination {
+  display: flex;
+  justify-content: center;
+  padding-block: 24px;
+}
+
 .data-management-list {
   @media (--tablet-large), (--laptop), (--desktop) {
     display: grid;

@@ -1,6 +1,8 @@
 export const tabsLabel = "Data management";
 export const noResultsTitle = "No matching results";
 export const noResultsDescription = "Try a different search.";
+export const loadMore = "Load more results";
+export const allResultsLoaded = "All results loaded";
 export const searchLabels = {
   profiles: "Search profiles",
   designers: "Search designers",

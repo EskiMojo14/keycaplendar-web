@@ -68,8 +68,10 @@ vendors, materials and manufacturers under `/manage/data`; its default tab is
 Profiles. Each tab filters its loaded names as the search query changes. The
 query is kept in `?query=`, ignores case, accents and surrounding whitespace,
 and is cleared when switching tabs. Browser Back restores the previous URL and
-its query. Editors and admins can create and edit
-profiles at `/manage/data/profiles` and delete profiles that no keysets use.
+its query. Lists render 48 matching records initially and reveal more on scroll,
+with a Load more results button as a fallback. Searching always considers the
+complete cached list and resets the visible batch. Editors and admins can create
+and edit profiles at `/manage/data/profiles` and delete profiles that no keysets use.
 Renaming a profile cascades to its keysets. The list displays each profile's
 keyset count; the database foreign key also rejects deletion when a profile is
 in use. Successful profile changes invalidate the management list and Explore's

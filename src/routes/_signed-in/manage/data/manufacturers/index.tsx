@@ -4,6 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
 import { ManageBack } from "#/routes/_signed-in/manage/-components/back";
 import { DataNoResults } from "#/routes/_signed-in/manage/data/-components/no-results";
+import { DataPagination } from "#/routes/_signed-in/manage/data/-components/pagination";
 import { DataSearchAppBar } from "#/routes/_signed-in/manage/data/-components/search";
 import {
   filterData,
@@ -91,20 +92,24 @@ function RouteComponent() {
       {manufacturers.data.length > 0 && matchingManufacturers.length === 0 ? (
         <DataNoResults />
       ) : (
-        <ManufacturerList
-          manufacturers={matchingManufacturers}
-          onCreate={() => dispatch(modalOpened("createManufacturer"))}
-          onEdit={(name) => dispatch(modalOpened("updateManufacturer", { name }))}
-          onDelete={(name) =>
-            confirm({
-              heroIcon: <MdSymbol>delete</MdSymbol>,
-              title: copy.deleteLabel(name),
-              description: copy.deleteConfirmation(name),
-              confirmLabel: copy.deleteAction,
-              destructive: true,
-            }).then((confirmed) => confirmed && deletion.mutate(name))
-          }
-        />
+        <DataPagination key={search} items={matchingManufacturers}>
+          {(visibleManufacturers) => (
+            <ManufacturerList
+              manufacturers={visibleManufacturers}
+              onCreate={() => dispatch(modalOpened("createManufacturer"))}
+              onEdit={(name) => dispatch(modalOpened("updateManufacturer", { name }))}
+              onDelete={(name) =>
+                confirm({
+                  heroIcon: <MdSymbol>delete</MdSymbol>,
+                  title: copy.deleteLabel(name),
+                  description: copy.deleteConfirmation(name),
+                  confirmLabel: copy.deleteAction,
+                  destructive: true,
+                }).then((confirmed) => confirmed && deletion.mutate(name))
+              }
+            />
+          )}
+        </DataPagination>
       )}
       <ManufacturerDialogs />
     </>

@@ -4,6 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
 import { ManageBack } from "#/routes/_signed-in/manage/-components/back";
 import { DataNoResults } from "#/routes/_signed-in/manage/data/-components/no-results";
+import { DataPagination } from "#/routes/_signed-in/manage/data/-components/pagination";
 import { DataSearchAppBar } from "#/routes/_signed-in/manage/data/-components/search";
 import {
   filterData,
@@ -81,20 +82,24 @@ function RouteComponent() {
       {designers.data.length > 0 && matchingDesigners.length === 0 ? (
         <DataNoResults />
       ) : (
-        <DesignerList
-          designers={matchingDesigners}
-          onCreate={() => dispatch(modalOpened("createDesigner"))}
-          onEdit={(username) => dispatch(modalOpened("updateDesigner", { username }))}
-          onDelete={(username) =>
-            confirm({
-              heroIcon: <MdSymbol>delete</MdSymbol>,
-              title: copy.deleteLabel(username),
-              description: copy.deleteConfirmation(username),
-              confirmLabel: copy.deleteAction,
-              destructive: true,
-            }).then((confirmed) => confirmed && deletion.mutate(username))
-          }
-        />
+        <DataPagination key={search} items={matchingDesigners}>
+          {(visibleDesigners) => (
+            <DesignerList
+              designers={visibleDesigners}
+              onCreate={() => dispatch(modalOpened("createDesigner"))}
+              onEdit={(username) => dispatch(modalOpened("updateDesigner", { username }))}
+              onDelete={(username) =>
+                confirm({
+                  heroIcon: <MdSymbol>delete</MdSymbol>,
+                  title: copy.deleteLabel(username),
+                  description: copy.deleteConfirmation(username),
+                  confirmLabel: copy.deleteAction,
+                  destructive: true,
+                }).then((confirmed) => confirmed && deletion.mutate(username))
+              }
+            />
+          )}
+        </DataPagination>
       )}
       <DesignerDialogs />
     </>
