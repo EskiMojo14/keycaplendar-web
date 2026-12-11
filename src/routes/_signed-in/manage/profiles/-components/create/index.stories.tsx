@@ -8,7 +8,7 @@ import {
   Outlet,
   RouterProvider,
 } from "@tanstack/react-router";
-import { http, HttpResponse } from "msw";
+import { delay, http, HttpResponse } from "msw";
 import { useState } from "react";
 import { Provider } from "react-redux";
 import { expect, waitFor } from "storybook/test";
@@ -102,6 +102,28 @@ export const CreationError = meta.story({
     await userEvent.click(canvas.getByRole("button", { name: "Create" }));
     await waitFor(() =>
       expect(canvas.getByRole("alert")).toHaveTextContent("Failed to create profile"),
+    );
+  },
+});
+
+export const Creating = meta.story({
+  beforeEach({ msw }) {
+    msw.use(
+      http.post(endpoint, async () => {
+        await delay("infinite");
+        return new HttpResponse(null, { status: 201 });
+      }),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Create profile" }));
+    await userEvent.type(canvas.getByRole("textbox", { name: "Name" }), "Example");
+    await userEvent.click(canvas.getByRole("button", { name: /^Create$/ }));
+    await expect(canvas.getByRole("textbox", { name: "Name" })).toBeDisabled();
+    await expect(canvas.getByRole("checkbox", { name: "Cherry" })).toBeDisabled();
+    await expect(canvas.getByRole("button", { name: /^Create$/ })).toHaveAttribute(
+      "aria-busy",
+      "true",
     );
   },
 });
