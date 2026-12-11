@@ -93,7 +93,9 @@ export function ExploreFiltersAction({
           <MdSymbol>filter_list</MdSymbol>
         </BadgedBox>
       }
-      onClick={() => dispatch(modalOpened("exploreFilters"))}
+      onClick={() =>
+        dispatch(filtersOpen ? modalClosed("exploreFilters") : modalOpened("exploreFilters"))
+      }
     />
   );
 }
