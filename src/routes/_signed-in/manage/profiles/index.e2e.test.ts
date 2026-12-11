@@ -103,7 +103,8 @@ test("keeps a reopened creation draft when an earlier submission finishes", asyn
     await route.continue();
   });
 
-  await page.goto("/manage/profiles");
+  await page.goto("/manage");
+  await page.getByRole("link", { name: /Profiles/ }).click();
   await page.getByRole("button", { name: "Create profile" }).click();
   const dialog = page.getByRole("alertdialog", { name: "Create profile" });
   const name = dialog.getByRole("textbox", { name: "Name" });
@@ -112,7 +113,12 @@ test("keeps a reopened creation draft when an earlier submission finishes", asyn
   await dialog.getByRole("button", { name: "Create", exact: true }).click();
   await requestStarted.promise;
 
-  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(dialog.getByRole("button", { name: "Cancel" })).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/manage\/?$/);
+  await page.goForward();
   await page.getByRole("button", { name: "Create profile" }).click();
   await name.fill(draft);
   await cherry.check();

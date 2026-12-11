@@ -62,16 +62,23 @@ function CreateProfileForm() {
     <Dialog
       closedby="closerequest"
       open
+      onCancel={(event) => {
+        if (profileForm.isSubmitting) event.preventDefault();
+      }}
       onClose={() => dispatch(modalClosed("createProfile"))}
       {...dialogBem()}
     >
-      {({ requestClose }) => (
+      {({ close, requestClose }) => (
         <DialogContent
           title={copy.title}
           error={mutation.isError ? copy.failedToCreateProfile : undefined}
           actions={
             <>
-              <Button color="text" onClick={() => requestClose()}>
+              <Button
+                color="text"
+                disabled={profileForm.isSubmitting}
+                onClick={() => requestClose()}
+              >
                 {copy.actions.cancel}
               </Button>
               <Button type="submit" form={formId} loading={profileForm.isSubmitting}>
@@ -83,7 +90,7 @@ function CreateProfileForm() {
           <f.Form
             id={formId}
             of={profileForm}
-            onSubmit={(values) => mutation.mutateAsync(values).then(() => requestClose())}
+            onSubmit={(values) => mutation.mutateAsync(values).then(() => close())}
           >
             <f.Field of={profileForm} path={["name"]}>
               {(field) => (
