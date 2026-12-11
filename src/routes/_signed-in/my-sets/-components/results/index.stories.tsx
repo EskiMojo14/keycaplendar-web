@@ -20,7 +20,7 @@ import type { Database } from "#types/supabase";
 
 import { MySetsResults } from ".";
 
-import "#/routes/(keysets)/search/-components/results/index.css";
+import "#/routes/(keysets)/-components/keyset-results/index.css";
 
 const endpoint = "https://my-sets.storybook.test/rest/v1/rpc/keyset_results";
 interface SortRequest {

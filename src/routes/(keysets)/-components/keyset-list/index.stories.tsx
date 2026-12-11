@@ -12,7 +12,7 @@ import wsMizuThumbnail from "#test/common/fixtures/ws-mizu.jpg?url";
 
 import { KeysetList } from ".";
 
-import "#/routes/(keysets)/search/-components/results/index.css";
+import "#/routes/(keysets)/-components/keyset-results/index.css";
 
 const lichResult = { ...katLich, thumbnail: katLichThumbnail, designers: ["Alice", "Zoe"] };
 const keysets = [lichResult, { ...wsMizu, thumbnail: wsMizuThumbnail, designers: ["Zoe"] }];

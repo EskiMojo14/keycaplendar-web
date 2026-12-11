@@ -7,7 +7,7 @@ import preview from "#storybook/preview";
 
 import { KeysetPagination } from ".";
 
-import "#/routes/(keysets)/search/-components/results/index.css";
+import "#/routes/(keysets)/-components/keyset-results/index.css";
 
 const fetchNextPage = fn(async () => {});
 const meta = preview.meta({

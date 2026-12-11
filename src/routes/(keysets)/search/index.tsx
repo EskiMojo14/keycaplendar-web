@@ -33,7 +33,7 @@ import * as copy from "./-copy";
 import { favouriteKeysetsAccountOptions, keysetSearchOptions } from "./-queries";
 import { searchSortBySchema } from "./-sort-constants";
 
-import resultsStyles from "./-components/results/index.css?url";
+import resultsStyles from "#/routes/(keysets)/-components/keyset-results/index.css?url";
 
 const historyKey = "keycaplendar.search-history";
 const historyLimit = 8;

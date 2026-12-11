@@ -12,7 +12,7 @@ import wsMizuThumbnail from "#test/common/fixtures/ws-mizu.jpg?url";
 
 import { KeysetGrid } from ".";
 
-import "#/routes/(keysets)/search/-components/results/index.css";
+import "#/routes/(keysets)/-components/keyset-results/index.css";
 
 const lichResult = { ...katLich, thumbnail: katLichThumbnail };
 const mizuResult = { ...wsMizu, thumbnail: wsMizuThumbnail };

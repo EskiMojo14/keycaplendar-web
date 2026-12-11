@@ -9,7 +9,7 @@ import wsMizuThumbnail from "#test/common/fixtures/ws-mizu.jpg?url";
 
 import { KeysetGrid } from ".";
 
-import "#/routes/(keysets)/search/-components/results/index.css";
+import "#/routes/(keysets)/-components/keyset-results/index.css";
 
 test("the entire card remains a link when a neighbouring card has actions", async () => {
   const first = { ...katLich, thumbnail: katLichThumbnail };

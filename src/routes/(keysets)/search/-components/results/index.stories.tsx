@@ -19,7 +19,7 @@ import type { Database } from "#types/supabase";
 
 import { SearchResults } from ".";
 
-import "./index.css";
+import "#/routes/(keysets)/-components/keyset-results/index.css";
 
 const endpoint = "https://search.storybook.test/rest/v1/rpc/keyset_results";
 const supabase = createClient<Database>("https://search.storybook.test", "storybook-public-key", {

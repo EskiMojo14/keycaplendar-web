@@ -23,7 +23,7 @@ import { tabsSchema } from "./-constants";
 import * as copy from "./-copy";
 import { savedSetsOptions } from "./-queries";
 
-import resultsStyles from "#/routes/(keysets)/search/-components/results/index.css?url";
+import resultsStyles from "#/routes/(keysets)/-components/keyset-results/index.css?url";
 import tabTransitionStyles from "./-tab-transitions.css?url";
 
 const paramsSchema = v.object({

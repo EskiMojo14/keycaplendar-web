@@ -18,7 +18,7 @@ import { ExploreFiltersAction } from "./-components/explore-filter-drawer";
 import { defaultExploreSortDir, exploreSortDefaults, panelId, tabsSchema } from "./-constants";
 import * as copy from "./-copy";
 
-import resultsCss from "#/routes/(keysets)/search/-components/results/index.css?url";
+import resultsCss from "#/routes/(keysets)/-components/keyset-results/index.css?url";
 import filterControlsCss from "#/shared/components/filter-controls/index.css?url";
 import exploreCss from "./-components/explore-content/index.css?url";
 import exploreFiltersCss from "./-components/explore-filter-drawer/index.css?url";

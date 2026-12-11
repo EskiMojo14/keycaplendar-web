@@ -27,7 +27,7 @@ import { ExploreContent } from ".";
 
 import "./index.css";
 import "#/routes/(keysets)/(explore)/-components/explore-filter-drawer/index.css";
-import "#/routes/(keysets)/search/-components/results/index.css";
+import "#/routes/(keysets)/-components/keyset-results/index.css";
 import "#/shared/components/filter-controls/index.css";
 
 const supabase = createClient<Database>("https://explore.storybook.test", "storybook-public-key", {
