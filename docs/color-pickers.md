@@ -3,8 +3,10 @@
 `ColorField` provides the hex text field and native colour swatch without HCT
 sliders or preset controls. It accepts a text value (including an empty value)
 and reports text edits and native picker selections through `onValueChange`.
-The text field owns form submission and validation; the swatch has no separate
-submitted value. An empty or invalid value leaves the swatch unfilled.
+Valid three- or six-digit values accept an optional `#` and normalise to
+lowercase `#rrggbb` on blur. The text field owns form submission and validation;
+the swatch has no separate submitted value. An empty or invalid value leaves
+the swatch unfilled.
 
 ```tsx
 import { ColorField } from "#/shared/components/color-picker";

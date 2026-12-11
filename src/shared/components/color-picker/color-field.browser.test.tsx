@@ -69,3 +69,21 @@ test("disabled colour fields cannot be edited or submitted", async () => {
   await page.getByRole("button", { name: "Save" }).click();
   expect(submitted).toHaveBeenCalledWith([]);
 });
+
+test("valid hex text normalizes on blur", async () => {
+  const changed = vi.fn<(value: string) => void>();
+  await page.render(
+    <>
+      <ColorField label="Hex colour" onValueChange={changed} />
+      <button type="button">Continue</button>
+    </>,
+  );
+  const field = page.getByRole("textbox", { name: "Hex colour" });
+  await field.fill("abc");
+  await expect.element(field).toHaveValue("abc");
+  expect(changed).toHaveBeenLastCalledWith("abc");
+
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect.element(field).toHaveValue("#aabbcc");
+  expect(changed).toHaveBeenLastCalledWith("#aabbcc");
+});

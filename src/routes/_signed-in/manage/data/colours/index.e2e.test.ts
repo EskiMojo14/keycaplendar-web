@@ -67,14 +67,15 @@ test("manages colour systems and colours while preserving keyset links until del
   await createColour.getByRole("combobox", { name: "Colour system" }).click();
   await createColour.getByRole("option", { name: system }).click();
   await createColour.getByRole("textbox", { name: "Colour code" }).fill(code);
-  await createColour.getByRole("textbox", { name: "Hex colour" }).fill("#fff");
+  await createColour.getByRole("textbox", { name: "Hex colour" }).fill("ggg");
   await createColour.getByRole("button", { name: "Create", exact: true }).click();
   await expect(
-    createColour.getByText("Enter a six-digit hex colour, such as #ff0000"),
+    createColour.getByText("Enter a three- or six-digit hex colour, such as abc or ff0000"),
   ).toBeVisible();
   await createColour.getByLabel("Choose colour").fill("#123456");
   await expect(createColour.getByRole("textbox", { name: "Hex colour" })).toHaveValue("#123456");
-  await createColour.getByRole("textbox", { name: "Hex colour" }).fill("#ABCDEF");
+  await createColour.getByRole("textbox", { name: "Hex colour" }).fill("ABCDEF");
+  await expect(createColour.getByRole("textbox", { name: "Hex colour" })).toHaveValue("ABCDEF");
   await createColour.getByRole("button", { name: "Create", exact: true }).click();
   await expect(page.getByRole("button", { name: `Edit ${system} ${code}` })).toBeVisible();
   await expect(page.getByRole("heading", { name: system, level: 3 })).toBeVisible();

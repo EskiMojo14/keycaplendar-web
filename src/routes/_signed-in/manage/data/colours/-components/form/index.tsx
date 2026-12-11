@@ -13,6 +13,7 @@ import {
 import { Button } from "#/shared/components/buttons/button";
 import { FabMenu, FabMenuItem } from "#/shared/components/buttons/fab-menu";
 import { ColorField } from "#/shared/components/color-picker";
+import { normalizeHex } from "#/shared/components/color-picker/hct";
 import { Dialog, DialogContent } from "#/shared/components/dialog";
 import { MenuItem } from "#/shared/components/menu";
 import { MdSymbol } from "#/shared/components/symbol";
@@ -29,7 +30,12 @@ const systemSchema = v.object({
 const colourSchema = v.object({
   system_name: v.pipe(v.string(), v.nonEmpty(copy.required)),
   code: v.pipe(v.string(), v.trim(), v.nonEmpty(copy.required)),
-  hex: v.pipe(v.string(), v.trim(), v.toLowerCase(), v.regex(/^$|^#[0-9a-f]{6}$/, copy.invalidHex)),
+  hex: v.pipe(
+    v.string(),
+    v.trim(),
+    v.regex(/^$|^#?(?:[\da-f]{3}|[\da-f]{6})$/i, copy.invalidHex),
+    v.transform((value) => (value ? normalizeHex(value) : value)),
+  ),
 });
 
 export function CreateColourFab() {
@@ -213,10 +219,11 @@ export function ColourForm({ supabase, systems, original, onClose }: ColourFormP
             </f.Field>
             <f.Field of={form} path={["hex"]}>
               {(field) => {
-                const { onChange: _onChange, ...fieldProps } = field.props;
+                const { onBlur, onChange: _onChange, ...fieldProps } = field.props;
                 return (
                   <ColorField
                     {...fieldProps}
+                    onBlur={onBlur}
                     label={copy.hex}
                     supportingText={copy.hexHint}
                     disabled={form.isSubmitting}
