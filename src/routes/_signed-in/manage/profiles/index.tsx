@@ -4,11 +4,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
 import { ManageBack } from "#/routes/_signed-in/manage/-components/back";
 import {
-  CreateProfileDialog,
   CreateProfileFab,
-} from "#/routes/_signed-in/manage/profiles/-components/create";
+  ProfileDialogs,
+} from "#/routes/_signed-in/manage/profiles/-components/form";
 import { ProfileList } from "#/routes/_signed-in/manage/profiles/-components/list";
-import { UpdateProfileDialog } from "#/routes/_signed-in/manage/profiles/-components/update";
 import {
   getAllProfiles,
   profileSelectors,
@@ -19,6 +18,7 @@ import { MdSymbol } from "#/shared/components/symbol";
 import { pageMetadata } from "#/shared/lib/metadata";
 import { showSnackbar } from "#/shared/lib/snackbar";
 import { useAppDispatch } from "#/shared/store/hooks";
+import { modalOpened } from "#/shared/store/ui";
 
 import * as copy from "./-copy";
 
@@ -82,6 +82,7 @@ function RouteComponent() {
     <>
       <ProfileList
         profiles={profiles.data}
+        onEdit={(name) => dispatch(modalOpened("updateProfile", { name }))}
         onDelete={(name) =>
           confirm({
             heroIcon: <MdSymbol>delete</MdSymbol>,
@@ -92,8 +93,7 @@ function RouteComponent() {
           }).then((confirmed) => confirmed && deleteMutation.mutate(name))
         }
       />
-      <CreateProfileDialog />
-      <UpdateProfileDialog />
+      <ProfileDialogs />
     </>
   );
 }

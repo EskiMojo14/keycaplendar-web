@@ -9,7 +9,7 @@ import { keysetDetailOptions } from "#/routes/(keysets)/keysets/-detail-query";
 import { keysetSearchAccountKey } from "#/routes/(keysets)/search/-queries";
 import { savedSetsAccountKey } from "#/shared/lib/user-keyset-queries";
 import { promiseAllKeyed } from "#/utils";
-import type { AppSupabaseClient, Tables, TablesInsert, TablesUpdate } from "#types/supabase";
+import type { AppSupabaseClient, Tables } from "#types/supabase";
 
 export type Profile = Tables<"profiles"> & { keyset_count: number };
 
@@ -46,28 +46,26 @@ async function invalidateProfiles(client: QueryClient, supabase: AppSupabaseClie
   });
 }
 
-export const createProfile = (supabase: AppSupabaseClient) =>
+export const saveProfile = (supabase: AppSupabaseClient, currentName?: string) =>
   mutationOptions({
-    mutationFn: async (profile: TablesInsert<"profiles">) => {
-      const { data } = await supabase.from("profiles").insert(profile).throwOnError();
-      return data;
-    },
-    onSuccess: (_data, _profile, _result, { client }) => invalidateProfiles(client, supabase),
-  });
-
-export const updateProfile = (supabase: AppSupabaseClient, currentName: string) =>
-  mutationOptions({
-    mutationFn: async (profile: TablesUpdate<"profiles">) => {
-      const { data } = await supabase
+    mutationFn: async (profile: Pick<Profile, "name" | "cherry">) => {
+      if (currentName === undefined) {
+        await supabase.from("profiles").insert(profile).throwOnError();
+        return;
+      }
+      await supabase
         .from("profiles")
         .update(profile)
         .eq("name", currentName)
         .select("name")
         .single()
         .throwOnError();
-      return data;
     },
     onSuccess: async (_data, _profile, _result, { client }) => {
+      if (currentName === undefined) {
+        await invalidateProfiles(client, supabase);
+        return;
+      }
       const keysetQueryNames = [
         exploreKeysetsAccountKey(null)[0],
         keysetSearchAccountKey(null)[0],

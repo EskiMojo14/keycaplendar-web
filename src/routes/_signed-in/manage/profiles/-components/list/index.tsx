@@ -5,18 +5,16 @@ import type { Profile } from "#/routes/_signed-in/manage/profiles/-query";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { List, ListItem } from "#/shared/components/list";
 import { MdSymbol } from "#/shared/components/symbol";
-import { useAppDispatch } from "#/shared/store/hooks";
-import { modalOpened } from "#/shared/store/ui";
 
 const listBem = bem("profile-list");
 
 interface ProfileListProps {
   profiles: ReadonlyArray<Profile>;
+  onEdit: (name: string) => void;
   onDelete: (name: string) => void;
 }
 
-export function ProfileList({ profiles, onDelete }: ProfileListProps) {
-  const dispatch = useAppDispatch();
+export function ProfileList({ profiles, onEdit, onDelete }: ProfileListProps) {
   return (
     <List {...listBem()}>
       {profiles.map((profile) => (
@@ -31,7 +29,7 @@ export function ProfileList({ profiles, onDelete }: ProfileListProps) {
                 icon={<MdSymbol>edit</MdSymbol>}
                 tooltip={copy.editProfile(profile.name)}
                 tooltipAsLabel
-                onClick={() => dispatch(modalOpened("updateProfile", { name: profile.name }))}
+                onClick={() => onEdit(profile.name)}
               />
               <IconButton
                 width="narrow"
