@@ -45,22 +45,34 @@ test("the wider layout uses its own menu and closes on Escape", async () => {
   await expect.element(trigger).not.toBeExpanded();
 });
 
-test("resizing across the breakpoint closes the menu and restores focus", async () => {
-  await page.viewport(375, 667);
+test("the menu follows the navigation bar breakpoint and restores focus when it changes", async () => {
+  await page.viewport(599, 768);
   await page.render(
     <FabMenu
       aria-label="Create"
       icon={<MdSymbol>add</MdSymbol>}
-      mobileMenu={<FabMenuItem>Document</FabMenuItem>}
-      webMenu={<MenuItem>Document</MenuItem>}
+      mobileMenu={<FabMenuItem>Mobile document</FabMenuItem>}
+      webMenu={<MenuItem>Web document</MenuItem>}
     />,
   );
   const trigger = page.getByRole("button", { name: "Create" });
   await trigger.click();
-  await expect.element(page.getByRole("menuitem", { name: "Document" })).toHaveFocus();
-  await page.viewport(1024, 768);
+  await expect.element(page.getByRole("menuitem", { name: "Mobile document" })).toHaveFocus();
+  await page.viewport(600, 768);
+  await expect.element(trigger).toBeExpanded();
+  await expect.element(page.getByRole("menuitem", { name: "Mobile document" })).toBeVisible();
+  await page.viewport(904, 768);
+  await expect.element(trigger).toBeExpanded();
+  await page.viewport(905, 768);
   await expect.element(trigger).not.toBeExpanded();
   await expect.element(trigger).toHaveFocus();
+  await trigger.click();
+  await expect.element(page.getByRole("menuitem", { name: "Web document" })).toBeVisible();
+  await page.viewport(904, 768);
+  await expect.element(trigger).not.toBeExpanded();
+  await expect.element(trigger).toHaveFocus();
+  await trigger.click();
+  await expect.element(page.getByRole("menuitem", { name: "Mobile document" })).toBeVisible();
 });
 
 test("phone actions remain keyboard accessible on a short screen", async () => {

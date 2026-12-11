@@ -64,8 +64,8 @@ export function FabMenu({
   const triggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    // Keep this aligned with --phone in shared/styles/breakpoints.css.
-    const media = matchMedia("(max-width: 599px)");
+    // Match the navigation bar's phone and small-tablet breakpoints.
+    const media = matchMedia("(max-width: 904px)");
     const closeOnBreakpointChange = () => {
       const menu = menuRef.current;
       if (!menu || !isPopoverOpen(menu)) return;

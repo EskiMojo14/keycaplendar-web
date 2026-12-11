@@ -31,7 +31,7 @@
   }
 }
 
-@media (--phone) {
+@media (--phone), (--tablet-small) {
   .fab-menu {
     inline-size: 56px;
     block-size: 56px;
@@ -265,7 +265,7 @@
   }
 
   @starting-style {
-    @media (--phone) {
+    @media (--phone), (--tablet-small) {
       .fab-menu__menu:is(:popover-open, .\:popover-open) .fab-menu-item {
         opacity: 0;
 
