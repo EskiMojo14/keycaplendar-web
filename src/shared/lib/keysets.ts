@@ -16,7 +16,7 @@ export function searchKeysetsQuery(
   const query = supabase.rpc("search_keysets", { p_query: searchTerm });
   if (!accountId) return query.select(keysetColumns);
   return query
-    .select("*, ...designers(designers:username), hidden:user_keysets()")
+    .select(`${keysetColumns}, hidden:user_keysets()`)
     .eq("hidden.user_id", accountId)
     .eq("hidden.category", "hidden")
     .is("hidden", null);
