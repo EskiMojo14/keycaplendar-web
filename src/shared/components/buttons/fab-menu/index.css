@@ -4,6 +4,16 @@
   align-items: flex-start;
   justify-content: flex-end;
 
+  &__open-icon,
+  &__close-icon {
+    align-items: center;
+    justify-content: center;
+  }
+
+  &__open-icon {
+    display: inline-flex;
+  }
+
   &__close-icon {
     display: none;
   }
