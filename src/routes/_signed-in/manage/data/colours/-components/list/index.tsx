@@ -120,7 +120,7 @@ export function ColourList({ colours, onEdit, onDelete }: ColourListProps) {
                   <>
                     <IconButton
                       width="narrow"
-                      className={colour.hex ? "data-management-colour-edit-button" : undefined}
+                      className="data-management-colour-edit-button"
                       data-extended-color={colour.hex?.slice(1)}
                       icon={<MdSymbol>edit</MdSymbol>}
                       tooltip={copy.editColourLabel(system, colour.code)}
