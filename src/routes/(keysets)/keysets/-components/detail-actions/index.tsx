@@ -30,7 +30,6 @@ import { useSeedColorTransition } from "#/shared/components/prefs/use-seed-color
 import { MdSymbol } from "#/shared/components/symbol";
 import { Toolbar } from "#/shared/components/toolbar";
 import { showSnackbar } from "#/shared/lib/snackbar";
-import type { createClient } from "#/shared/lib/supabase";
 import {
   savedSetMembershipOptions,
   isSavedSetToggle,
@@ -46,6 +45,7 @@ import {
 } from "#/shared/lib/user-keysets";
 import { useAppDispatch } from "#/shared/store/hooks";
 import { promiseAllKeyed } from "#/utils";
+import type { AppSupabaseClient } from "#types/supabase";
 
 import * as copy from "./copy";
 
@@ -59,7 +59,7 @@ interface PublicDetailActionsProps {
 interface DetailActionsProps extends PublicDetailActionsProps {
   accountId: string;
   keysetId: string;
-  supabase: ReturnType<typeof createClient>;
+  supabase: AppSupabaseClient;
   canEdit?: boolean;
 }
 

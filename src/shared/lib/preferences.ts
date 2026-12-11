@@ -1,4 +1,3 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { mutationOptions, queryOptions } from "@tanstack/react-query";
 import { createServerFn, createServerOnlyFn } from "@tanstack/react-start";
 import { deleteCookie, getCookie, getRequest, setCookie } from "@tanstack/react-start/server";
@@ -20,7 +19,7 @@ import type {
   ViewPreference,
 } from "#/shared/constants/preferences";
 import { withCurrentUser } from "#/shared/lib/auth/current-user";
-import type { Database, Tables, TablesInsert } from "#types/supabase";
+import type { AppSupabaseClient, Tables, TablesInsert } from "#types/supabase";
 
 export type {
   ThemePreference,
@@ -79,7 +78,7 @@ const getPreference = createServerOnlyFn(
 
 const setPreference = createServerOnlyFn(
   async <Name extends keyof PreferenceValues>(
-    supabase: SupabaseClient<Database>,
+    supabase: AppSupabaseClient,
     userId: string | null,
     config: PreferenceConfig<Name>,
     value: PreferenceValues[Name],

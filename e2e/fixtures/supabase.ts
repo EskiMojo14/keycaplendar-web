@@ -6,16 +6,15 @@ import type {
   PlaywrightWorkerOptions,
 } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
-import type { SupabaseClient } from "@supabase/supabase-js";
 
-import type { Database } from "#types/supabase";
+import type { AppSupabaseClient, Database } from "#types/supabase";
 
 import { getLocalSupabase } from "./local-supabase";
 
 type SupabaseFixtures = {
   localSupabase: ReturnType<typeof getLocalSupabase>;
-  supabase: SupabaseClient<Database>;
-  supabaseAdmin: SupabaseClient<Database>;
+  supabase: AppSupabaseClient;
+  supabaseAdmin: AppSupabaseClient;
 };
 
 export const supabaseFixtures: Fixtures<

@@ -9,8 +9,8 @@ import {
 import * as copy from "#/routes/(keysets)/-components/keyset-sort-copy";
 import type { SearchSortBy } from "#/routes/(keysets)/search/-sort-constants";
 import type { SortSelection } from "#/shared/components/sort-modal";
-import type { createClient } from "#/shared/lib/supabase";
 import type { UserKeysetCategory } from "#/shared/lib/user-keysets";
+import type { AppSupabaseClient } from "#types/supabase";
 
 export interface KeysetResultPage {
   entries: Array<KeysetGridEntry>;
@@ -32,7 +32,7 @@ interface KeysetResultSelection {
 }
 
 export function keysetResultsOptions(
-  supabase: ReturnType<typeof createClient>,
+  supabase: AppSupabaseClient,
   accountKey: readonly [string, string | null],
   selection: KeysetResultSelection,
   pageSize = 48,

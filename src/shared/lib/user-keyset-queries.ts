@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 
-import type { createClient } from "#/shared/lib/supabase";
 import type { UserKeysetCategory } from "#/shared/lib/user-keysets";
+import type { AppSupabaseClient } from "#types/supabase";
 
 export interface SavedSetToggle {
   category: UserKeysetCategory;
@@ -36,7 +36,7 @@ export function savedSetsAccountKey(accountId: string) {
 }
 
 export function savedSetMembershipOptions(
-  supabase: ReturnType<typeof createClient>,
+  supabase: AppSupabaseClient,
   accountId: string,
   keysetId: string,
 ) {

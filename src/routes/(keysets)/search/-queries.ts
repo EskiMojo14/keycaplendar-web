@@ -3,8 +3,8 @@ import { queryOptions } from "@tanstack/react-query";
 import type { KeysetGrouping } from "#/routes/(keysets)/-components/keyset-group";
 import { keysetResultsOptions } from "#/routes/(keysets)/-result-queries";
 import type { SortSelection } from "#/shared/components/sort-modal";
-import type { createClient } from "#/shared/lib/supabase";
 import { promiseAllKeyed } from "#/utils";
+import type { AppSupabaseClient } from "#types/supabase";
 
 import type { SearchSortBy } from "./-sort-constants";
 
@@ -20,7 +20,7 @@ export function favouriteKeysetsAccountOptions(accountId: string | null) {
 }
 
 export function favouriteKeysetsOptions(
-  supabase: ReturnType<typeof createClient>,
+  supabase: AppSupabaseClient,
   accountId: string,
   keysetIds: Array<string>,
 ) {
@@ -55,7 +55,7 @@ export function favouriteKeysetsOptions(
 }
 
 export function keysetSearchOptions(
-  supabase: ReturnType<typeof createClient>,
+  supabase: AppSupabaseClient,
   accountId: string | null,
   searchTerm: string,
   sort: SortSelection<SearchSortBy>,

@@ -4,10 +4,7 @@ import type { SortBy } from "#/routes/_signed-in/manage/_admin/users/-constants"
 import type { Role } from "#/shared/lib/auth/account";
 import { sharedEnv } from "#/shared/lib/env";
 import type { SortDir } from "#/shared/lib/sort";
-import type { createClient } from "#/shared/lib/supabase";
-import type { Database } from "#types/supabase";
-
-type Supabase = ReturnType<typeof createClient>;
+import type { AppSupabaseClient, Database } from "#types/supabase";
 
 interface UserListFilters {
   accountId: string;
@@ -52,7 +49,7 @@ const localSupabase = ["localhost", "127.0.0.1", "[::1]"].includes(
 export const adminUsersKey = ["admin-users"] as const;
 export const adminDesignersKey = ["admin-designer-options"] as const;
 
-export function adminUsersOptions(supabase: Supabase, filters: UserListFilters) {
+export function adminUsersOptions(supabase: AppSupabaseClient, filters: UserListFilters) {
   return infiniteQueryOptions({
     queryKey: [...adminUsersKey, filters],
     initialPageParam: null as UserCursor | null,
@@ -86,7 +83,7 @@ export function adminUsersOptions(supabase: Supabase, filters: UserListFilters) 
   });
 }
 
-export function adminDesignerOptions(supabase: Supabase, accountId: string) {
+export function adminDesignerOptions(supabase: AppSupabaseClient, accountId: string) {
   return queryOptions({
     queryKey: [...adminDesignersKey, accountId],
     queryFn: async ({ signal }) => {

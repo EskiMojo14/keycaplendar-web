@@ -9,10 +9,10 @@ import {
   favouriteKeysetsBatchSize,
   favouriteKeysetsOptions,
 } from "#/routes/(keysets)/search/-queries";
-import type { createClient } from "#/shared/lib/supabase";
+import type { AppSupabaseClient } from "#types/supabase";
 
 export function useFavourites(
-  supabase: ReturnType<typeof createClient>,
+  supabase: AppSupabaseClient,
   accountId: string | null,
   pages: ReadonlyArray<KeysetResultPage>,
 ) {

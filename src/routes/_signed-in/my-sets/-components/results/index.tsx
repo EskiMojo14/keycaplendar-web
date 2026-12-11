@@ -25,14 +25,14 @@ import { LoadingIndicator } from "#/shared/components/loading-indicator";
 import { useView } from "#/shared/components/prefs/context";
 import type { SortSelection } from "#/shared/components/sort-modal";
 import { MdSymbol } from "#/shared/components/symbol";
-import type { createClient } from "#/shared/lib/supabase";
+import type { AppSupabaseClient } from "#types/supabase";
 
 const backdrop = materialShape("Puffy");
 
 interface MySetsResultsProps {
   tab: Tab;
   accountId: string;
-  supabase: ReturnType<typeof createClient>;
+  supabase: AppSupabaseClient;
   sort: SortSelection<KeysetSortBy>;
   groupBy: KeysetGrouping;
 }

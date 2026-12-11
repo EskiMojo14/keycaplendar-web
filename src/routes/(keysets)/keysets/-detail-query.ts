@@ -2,9 +2,9 @@ import { queryOptions } from "@tanstack/react-query";
 import { notFound } from "@tanstack/react-router";
 
 import { keysetsQuery } from "#/shared/lib/keysets";
-import type { createClient } from "#/shared/lib/supabase";
+import type { AppSupabaseClient } from "#types/supabase";
 
-export function keysetDetailOptions(supabase: ReturnType<typeof createClient>, id: string) {
+export function keysetDetailOptions(supabase: AppSupabaseClient, id: string) {
   // The public catalogue cache depends on the ID, not the transport client.
   // oxlint-disable-next-line @tanstack/query/exhaustive-deps
   return queryOptions({

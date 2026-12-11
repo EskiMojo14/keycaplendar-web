@@ -1,15 +1,15 @@
-import type { QueryData, SupabaseClient } from "@supabase/supabase-js";
+import type { QueryData } from "@supabase/supabase-js";
 
-import type { Database } from "#types/supabase";
+import type { AppSupabaseClient } from "#types/supabase";
 
 const keysetColumns = "*, ...designers(designers:username)";
 
-export function keysetsQuery(supabase: SupabaseClient<Database>) {
+export function keysetsQuery(supabase: AppSupabaseClient) {
   return supabase.from("keysets_with_status").select(keysetColumns);
 }
 
 export function searchKeysetsQuery(
-  supabase: SupabaseClient<Database>,
+  supabase: AppSupabaseClient,
   searchTerm: string,
   accountId: string | null = null,
 ) {
