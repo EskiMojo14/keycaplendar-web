@@ -60,12 +60,6 @@
   border-radius: 50%;
 }
 
-.data-management-colour-actions {
-  display: flex;
-  gap: 1rem;
-  margin-block-end: 1rem;
-}
-
 .data-management-colour-section,
 .data-management-colour-group {
   margin-block-end: 1.5rem;
