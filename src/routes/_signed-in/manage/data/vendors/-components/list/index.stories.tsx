@@ -38,7 +38,7 @@ const meta = preview.meta({
 
 export const Vendors = meta.story({
   play: async ({ canvas, userEvent, args }) => {
-    await expect(canvas.getByText("GB · 2 listings")).toBeVisible();
+    await expect(canvas.getByText("🇬🇧 2 listings")).toBeVisible();
     await expect(canvas.getByText("0 listings")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Edit Example Keys" }));
     await expect(args.onEdit).toHaveBeenCalledWith("Example Keys");
