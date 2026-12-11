@@ -77,10 +77,8 @@
   letter-spacing: var(--md-sys-typescale-title-large-letter-spacing);
 }
 
-.data-management-colour-group > h3 {
-  margin-block: 0 0.75rem;
-  font: var(--md-sys-typescale-title-medium);
-  letter-spacing: var(--md-sys-typescale-title-medium-letter-spacing);
+.data-management-colour-group {
+  padding-block-start: 1rem;
 }
 
 .vendor-country-flag {

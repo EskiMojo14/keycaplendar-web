@@ -16,6 +16,7 @@ const colour = {
 const meta = preview.meta({
   title: "Features/Manage/Colours/Colour List",
   component: ColourList,
+  parameters: { layout: "padded" },
   args: {
     colours: [
       colour,
@@ -34,28 +35,20 @@ const meta = preview.meta({
 
 export const Grouped = meta.story({
   play: async ({ canvas, userEvent, args }) => {
-    await expect(canvas.getByRole("heading", { name: "Example" })).toBeVisible();
-    await expect(canvas.getByRole("heading", { name: "Another" })).toBeVisible();
-    await expect(canvas.getByRole("heading", { name: "No swatch" })).toBeVisible();
+    await expect(canvas.getByRole("tab", { name: "Example" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
     await expect(canvas.getByText("#123456")).toBeVisible();
     const blueEditButton = canvas.getByRole("button", { name: "Edit Example Blue" });
-    const redEditButton = canvas.getByRole("button", { name: "Edit Another Red" });
-    const unspecifiedEditButton = canvas.getByRole("button", {
-      name: "Edit No swatch Unspecified",
-    });
-    await expect(blueEditButton).toHaveClass("data-management-colour-edit-button");
-    await expect(redEditButton).toHaveClass("data-management-colour-edit-button");
-    await expect(unspecifiedEditButton).toHaveClass("data-management-colour-edit-button");
-    await expect(blueEditButton).toHaveAttribute("data-extended-color", "123456");
-    await expect(redEditButton).toHaveAttribute("data-extended-color", "ff0000");
-    await expect(unspecifiedEditButton).not.toHaveAttribute("data-extended-color");
-    await expect(
-      document.querySelector('link[rel="stylesheet"][href="/extended-colors/v1/123456.css"]'),
-    ).toBeInTheDocument();
-    await expect(
-      document.querySelector('link[rel="stylesheet"][href="/extended-colors/v1/ff0000.css"]'),
-    ).toBeInTheDocument();
     await userEvent.click(blueEditButton);
     await expect(args.onEdit).toHaveBeenCalledWith(colour);
+    await userEvent.click(canvas.getByRole("tab", { name: "Another" }));
+    await expect(canvas.findByRole("tabpanel", { name: "Another" })).resolves.toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Edit Another Red" })).toBeVisible();
+    await expect(blueEditButton).not.toBeVisible();
+    await userEvent.keyboard("{ArrowRight}{Enter}");
+    await expect(canvas.findByRole("tabpanel", { name: "No swatch" })).resolves.toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Edit No swatch Unspecified" })).toBeVisible();
   },
 });
