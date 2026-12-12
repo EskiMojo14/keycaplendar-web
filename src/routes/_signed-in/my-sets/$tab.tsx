@@ -14,6 +14,7 @@ import * as sortCopy from "#/routes/(keysets)/-components/keyset-sort-copy";
 import { SortModal } from "#/shared/components/sort-modal";
 import { MdSymbol } from "#/shared/components/symbol";
 import { InternalLinkTab, TabNav, TabPanels } from "#/shared/components/tabs";
+import { keysetPalette } from "#/shared/lib/keysets";
 import { pageMetadata } from "#/shared/lib/metadata";
 import { sortParamsEntries } from "#/shared/lib/sort";
 import { parseParams } from "#/utils/route";
@@ -60,9 +61,10 @@ export const Route = createFileRoute("/_signed-in/my-sets/$tab")({
       .catch(noop);
     const palettes = new Set(
       keysets?.pages.flatMap((page) =>
-        page.entries.flatMap(({ keyset }) =>
-          keyset.seed_color ? [keyset.seed_color.slice(1)] : [],
-        ),
+        page.entries.flatMap(({ keyset }) => {
+          const palette = keysetPalette(keyset);
+          return palette ? [palette.href] : [];
+        }),
       ),
     );
     return { palettes: [...palettes] };
@@ -81,7 +83,7 @@ export const Route = createFileRoute("/_signed-in/my-sets/$tab")({
         { rel: "stylesheet", href: tabTransitionStyles },
         ...(loaderData?.palettes.map((palette) => ({
           rel: "stylesheet",
-          href: `/palettes/v1/${palette}.css`,
+          href: palette,
           precedence: "palette",
         })) ?? []),
       ],

@@ -11,7 +11,7 @@ import {
   type CardProps,
 } from "#/shared/components/card";
 import { MdSymbol } from "#/shared/components/symbol";
-import type { Keyset } from "#/shared/lib/keysets";
+import { keysetPalette, type Keyset } from "#/shared/lib/keysets";
 
 import * as copy from "./copy";
 import { formatKeysetSupportingDate } from "./period";
@@ -33,6 +33,7 @@ export type KeysetCardData = Pick<
   | "gb_end"
   | "designers"
   | "seed_color"
+  | "keyset_colors"
   | "details"
 >;
 
@@ -61,8 +62,7 @@ export function KeysetCard({
   const name = `${keyset.profile} ${keyset.colorway}`;
   const Heading = `h${headingLevel}` as const;
   const imageUnavailable = !keyset.thumbnail || failedThumbnail === keyset.thumbnail;
-  const seedColor = keyset.seed_color;
-  const palette = seedColor?.slice(1);
+  const palette = keysetPalette(keyset);
   const designers = formatKeysetDesigners(keyset.designers);
   const transitionName = keysetTransitionName(keyset.id);
   const mediaTransition = transitionEnabled ? `${transitionName}-media` : "none";
@@ -150,7 +150,7 @@ export function KeysetCard({
       {palette && (
         <link
           rel="stylesheet"
-          href={`/palettes/v1/${palette}.css`}
+          href={palette.href}
           precedence={suspendPalette ? "palette" : undefined}
         />
       )}
@@ -170,7 +170,7 @@ export function KeysetCard({
         {...props}
         variant="elevated"
         {...bem({ extra: className })}
-        data-palette={palette}
+        data-palette={palette?.selector}
       >
         {actions ? (
           <>

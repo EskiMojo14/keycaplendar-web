@@ -40,6 +40,16 @@ export const seedColorPreference = {
   defaultValue: null,
 } as const;
 
+export const seedPaletteSchema = v.pipe(
+  v.object({
+    seedColor: seedColorPreference.schema,
+    accentColor: seedColorPreference.schema,
+  }),
+  v.check((palette) => palette.seedColor !== null || palette.accentColor === null),
+);
+
+export type SeedPalettePreference = v.InferOutput<typeof seedPaletteSchema>;
+
 export const soundPreference = {
   name: "sound",
   schema: v.boolean(),

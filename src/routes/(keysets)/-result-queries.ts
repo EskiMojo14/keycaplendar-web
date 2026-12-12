@@ -9,6 +9,7 @@ import {
 import * as copy from "#/routes/(keysets)/-components/keyset-sort-copy";
 import type { SearchSortBy } from "#/routes/(keysets)/search/-sort-constants";
 import type { SortSelection } from "#/shared/components/sort-modal";
+import { keysetColumns } from "#/shared/lib/keysets";
 import type { UserKeysetCategory } from "#/shared/lib/user-keysets";
 import type { AppSupabaseClient } from "#types/supabase";
 
@@ -82,7 +83,7 @@ export function keysetResultsOptions(
           p_cherry: cherry,
           p_saved_categories: savedCategories ? [...savedCategories] : undefined,
         })
-        .select("*, ...designers(designers:username)")
+        .select(keysetColumns)
         .range(pageParam, pageParam + pageSize)
         .abortSignal(signal);
       if (error) {

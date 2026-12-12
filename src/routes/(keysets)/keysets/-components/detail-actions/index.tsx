@@ -54,6 +54,7 @@ const seedColorShape = materialShape("SoftBurst");
 interface PublicDetailActionsProps {
   shareUrl: string;
   seedColor: string | null;
+  accentColor?: string | null;
 }
 
 interface DetailActionsProps extends PublicDetailActionsProps {
@@ -81,7 +82,7 @@ interface PublicToolbarButtonsProps extends PublicDetailActionsProps {
 }
 
 type SavedSetsErrorProps = Pick<ErrorComponentProps, "reset"> &
-  Pick<DetailActionsProps, "keysetId" | "shareUrl" | "seedColor" | "canEdit">;
+  Pick<DetailActionsProps, "keysetId" | "shareUrl" | "seedColor" | "accentColor" | "canEdit">;
 
 interface EditKeysetFabProps {
   keysetId: string;
@@ -90,6 +91,7 @@ interface EditKeysetFabProps {
 
 interface SeedColorButtonProps {
   seedColor: string | null;
+  accentColor?: string | null;
   vertical?: boolean;
 }
 
@@ -105,7 +107,7 @@ function useSavedSetDebouncer(save: (request: SavedSetToggle) => void) {
   );
 }
 
-function SeedColorButton({ seedColor, vertical = false }: SeedColorButtonProps) {
+function SeedColorButton({ seedColor, accentColor, vertical = false }: SeedColorButtonProps) {
   const { loadingColour, applyColour } = useSeedColorTransition();
   return (
     <IconButton
@@ -119,13 +121,18 @@ function SeedColorButton({ seedColor, vertical = false }: SeedColorButtonProps) 
       shape={seedColorShape}
       icon={<MdSymbol>palette</MdSymbol>}
       onClick={(event) => {
-        if (seedColor) void applyColour(seedColor, event.currentTarget);
+        if (seedColor) void applyColour(seedColor, event.currentTarget, accentColor);
       }}
     />
   );
 }
 
-function PublicToolbarButtons({ shareUrl, seedColor, vertical }: PublicToolbarButtonsProps) {
+function PublicToolbarButtons({
+  shareUrl,
+  seedColor,
+  accentColor,
+  vertical,
+}: PublicToolbarButtonsProps) {
   return (
     <>
       <ShareButton
@@ -134,7 +141,7 @@ function PublicToolbarButtons({ shareUrl, seedColor, vertical }: PublicToolbarBu
         color="standard"
         shape="round"
       />
-      <SeedColorButton seedColor={seedColor} vertical={vertical} />
+      <SeedColorButton seedColor={seedColor} accentColor={accentColor} vertical={vertical} />
     </>
   );
 }
@@ -180,6 +187,7 @@ export function SavedSetButtons({
   selected,
   shareUrl,
   seedColor,
+  accentColor,
   onToggle,
   canEdit,
 }: SavedSetButtonsProps) {
@@ -218,7 +226,7 @@ export function SavedSetButtons({
             onClick={() => onToggle({ category, selected: isSelected })}
           />
         ))}
-        <PublicToolbarButtons shareUrl={shareUrl} seedColor={seedColor} />
+        <PublicToolbarButtons shareUrl={shareUrl} seedColor={seedColor} accentColor={accentColor} />
       </Toolbar>
       <Toolbar
         className="keyset-detail__toolbar"
@@ -241,7 +249,12 @@ export function SavedSetButtons({
             onClick={() => onToggle({ category, selected: isSelected })}
           />
         ))}
-        <PublicToolbarButtons shareUrl={shareUrl} seedColor={seedColor} vertical />
+        <PublicToolbarButtons
+          shareUrl={shareUrl}
+          seedColor={seedColor}
+          accentColor={accentColor}
+          vertical
+        />
       </Toolbar>
     </>
   );
@@ -252,6 +265,7 @@ export function SavedSetsStatus({
   children,
   shareUrl,
   seedColor,
+  accentColor,
   canEdit,
 }: SavedSetsStatusProps) {
   return (
@@ -264,7 +278,12 @@ export function SavedSetsStatus({
         orientation="vertical"
         fab={canEdit && <EditKeysetFab keysetId={keysetId} vertical />}
       >
-        <PublicToolbarButtons shareUrl={shareUrl} seedColor={seedColor} vertical />
+        <PublicToolbarButtons
+          shareUrl={shareUrl}
+          seedColor={seedColor}
+          accentColor={accentColor}
+          vertical
+        />
       </Toolbar>
       <Toolbar
         className="keyset-detail__mobile-toolbar"
@@ -273,7 +292,7 @@ export function SavedSetsStatus({
         fab={canEdit && <EditKeysetFab keysetId={keysetId} />}
       >
         {children}
-        <PublicToolbarButtons shareUrl={shareUrl} seedColor={seedColor} />
+        <PublicToolbarButtons shareUrl={shareUrl} seedColor={seedColor} accentColor={accentColor} />
       </Toolbar>
     </>
   );
@@ -287,10 +306,11 @@ export function DetailActions(props: DetailActionsProps) {
         keysetId={props.keysetId}
         shareUrl={props.shareUrl}
         seedColor={props.seedColor}
+        accentColor={props.accentColor}
         canEdit={props.canEdit}
       />
     ),
-    [props.keysetId, props.shareUrl, props.seedColor, props.canEdit],
+    [props.keysetId, props.shareUrl, props.seedColor, props.accentColor, props.canEdit],
   );
   return (
     <QueryErrorResetBoundary>
@@ -306,6 +326,7 @@ export function DetailActions(props: DetailActionsProps) {
                 keysetId={props.keysetId}
                 shareUrl={props.shareUrl}
                 seedColor={props.seedColor}
+                accentColor={props.accentColor}
                 canEdit={props.canEdit}
               >
                 <LoadingIndicator label={copy.savedSets.loading} />
@@ -325,6 +346,7 @@ export function SavedSetsError({
   keysetId,
   shareUrl,
   seedColor,
+  accentColor,
   canEdit,
 }: SavedSetsErrorProps) {
   const queryReset = useQueryErrorResetBoundary();
@@ -338,6 +360,7 @@ export function SavedSetsError({
       keysetId={keysetId}
       shareUrl={shareUrl}
       seedColor={seedColor}
+      accentColor={accentColor}
       canEdit={canEdit}
     />
   );
@@ -349,6 +372,7 @@ function SavedSetsData({
   keysetId,
   shareUrl,
   seedColor,
+  accentColor,
   canEdit,
 }: DetailActionsProps) {
   const queryClient = useQueryClient();
@@ -508,6 +532,7 @@ function SavedSetsData({
       shareUrl={shareUrl}
       selected={displayedSelection}
       seedColor={seedColor}
+      accentColor={accentColor}
       canEdit={canEdit}
       onToggle={(request) => debouncers[request.category].maybeExecute(request)}
     />

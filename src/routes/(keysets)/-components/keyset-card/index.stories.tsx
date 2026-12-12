@@ -129,7 +129,7 @@ export const WithoutTransitions = meta.story({
 });
 
 export const WithoutSeedColour = meta.story({
-  args: { keysetOverrides: { seed_color: null } },
+  args: { keysetOverrides: { seed_color: null, keyset_colors: [] } },
   play: async ({ canvas }) => {
     await expect(
       canvas.queryByRole("button", { name: "Apply seed colour" }),

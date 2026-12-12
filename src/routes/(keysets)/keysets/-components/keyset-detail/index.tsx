@@ -9,7 +9,7 @@ import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name
 import { ExternalLinkButton } from "#/shared/components/buttons/button";
 import { StatusChip } from "#/shared/components/chip";
 import { MdSymbol } from "#/shared/components/symbol";
-import type { Keyset } from "#/shared/lib/keysets";
+import { keysetPalette, type Keyset } from "#/shared/lib/keysets";
 
 import { statusColors } from "./constants";
 import * as copy from "./copy";
@@ -34,6 +34,7 @@ interface KeysetDetailProps {
     | "profile"
     | "colorway"
     | "seed_color"
+    | "keyset_colors"
     | "designers"
     | "thumbnail"
     | "ic_date"
@@ -49,7 +50,7 @@ interface KeysetDetailProps {
 export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
   const clipId = useId();
   const [failedThumbnail, setFailedThumbnail] = useState<string | null>(null);
-  const palette = keyset.seed_color?.slice(1);
+  const palette = keysetPalette(keyset);
   const designers = formatKeysetDesigners(keyset.designers);
   const transitionName = keysetTransitionName(keyset.id);
   const name = `${keyset.profile} ${keyset.colorway}`;
@@ -61,7 +62,7 @@ export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
     end: keyset.gb_end,
   });
   return (
-    <div {...bem()} data-palette={palette}>
+    <div {...bem()} data-palette={palette?.selector}>
       <svg
         width="0"
         height="0"

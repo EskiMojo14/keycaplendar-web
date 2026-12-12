@@ -2,7 +2,8 @@ import type { QueryData } from "@supabase/supabase-js";
 
 import type { AppSupabaseClient } from "#types/supabase";
 
-const keysetColumns = "*, ...designers(designers:username)";
+export const keysetColumns =
+  "*, ...designers(designers:username), keyset_colors(system_name, color_code, is_primary, is_accent, ...colors(hex))";
 
 export function keysetsQuery(supabase: AppSupabaseClient) {
   return supabase.from("keysets_with_status").select(keysetColumns);
@@ -26,3 +27,21 @@ export type Keyset = QueryData<ReturnType<typeof keysetsQuery>>[number] & {
   /** Included by catalogue result queries, which support vendor grouping. */
   vendors?: Array<string> | null;
 };
+
+type KeysetPaletteInput = Pick<Keyset, "seed_color" | "keyset_colors">;
+
+export function keysetPalette(keyset: KeysetPaletteInput) {
+  const primary = keyset.keyset_colors.find((color) => color.is_primary)?.hex ?? keyset.seed_color;
+  const accent = keyset.keyset_colors.find((color) => color.is_accent)?.hex;
+  if (!primary) return undefined;
+  const primaryHex = primary.slice(1);
+  const accentHex = accent?.slice(1);
+  return {
+    primary,
+    accent: accent ?? null,
+    selector: accentHex ? `${primaryHex}.${accentHex}` : primaryHex,
+    href: accentHex
+      ? `/palettes/v1/${primaryHex}/${accentHex}.css`
+      : `/palettes/v1/${primaryHex}.css`,
+  };
+}

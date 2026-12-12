@@ -498,8 +498,8 @@ export function RootLayout({ children }: { children: ReactNode }) {
       }, undefined);
       const routePalette = matches.reduce<string | undefined>((previous, match) => {
         const data = match.loaderData;
-        if (!data || typeof data !== "object" || !("seed_color" in data)) return previous;
-        return typeof data.seed_color === "string" ? data.seed_color.slice(1) : undefined;
+        if (!data || typeof data !== "object" || !("routePalette" in data)) return previous;
+        return typeof data.routePalette === "string" ? data.routePalette : undefined;
       }, undefined);
       return {
         appBar: mergedAppBar,
@@ -638,7 +638,12 @@ function RootDocument({ children }: { children: ReactNode }) {
         <ContrastProvider value={preferences?.contrast ?? contrastPreference.defaultValue}>
           <DensityProvider value={preferences?.density ?? densityPreference.defaultValue}>
             <ViewProvider value={preferences?.view ?? viewPreference.defaultValue}>
-              <SeedColorProvider value={preferences?.seedColor ?? seedColorPreference.defaultValue}>
+              <SeedColorProvider
+                value={{
+                  seedColor: preferences?.seedColor ?? seedColorPreference.defaultValue,
+                  accentColor: preferences?.accentColor ?? null,
+                }}
+              >
                 <SoundProvider value={preferences?.sound ?? soundPreference.defaultValue}>
                   <HapticsProvider value={preferences?.haptics ?? hapticsPreference.defaultValue}>
                     <PreferenceDocument>{children}</PreferenceDocument>
@@ -658,9 +663,16 @@ function PreferenceDocument({ children }: { children: ReactNode }) {
   const { contrast } = useContrast();
   const { density } = useDensity();
   const { view } = useView();
-  const { seedColor } = useSeedColor();
+  const { seedColor, accentColor } = useSeedColor();
   const { previewColor } = useSeedColorPreview();
-  const savedPalette = seedColor?.slice(1);
+  const primaryHex = seedColor?.slice(1);
+  const accentHex = accentColor?.slice(1);
+  const savedPalette = primaryHex && accentHex ? `${primaryHex}.${accentHex}` : primaryHex;
+  const savedPaletteHref = primaryHex
+    ? accentHex
+      ? `/palettes/v1/${primaryHex}/${accentHex}.css`
+      : `/palettes/v1/${primaryHex}.css`
+    : undefined;
   const palette = previewColor === undefined ? savedPalette : previewColor.slice(1);
   const previewStylesheet = useMemo(
     () => (previewColor === undefined ? undefined : hexToPaletteStylesheet(previewColor.slice(1))),
@@ -676,7 +688,7 @@ function PreferenceDocument({ children }: { children: ReactNode }) {
     >
       <head>
         <HeadContent />
-        {savedPalette && <link rel="stylesheet" href={`/palettes/v1/${savedPalette}.css`} />}
+        {savedPaletteHref && <link rel="stylesheet" href={savedPaletteHref} />}
         {previewStylesheet && <style>{previewStylesheet}</style>}
       </head>
       <body data-palette={palette}>

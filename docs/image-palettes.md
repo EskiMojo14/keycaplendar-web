@@ -74,8 +74,13 @@ is also available on `keysets_with_status`. Store only the seed, not the derived
 style objects; this avoids decoding the image again or storing palettes for
 multiple contrast levels.
 
-Use the stored seed with the [palette stylesheet](#palette-stylesheets) when
-rendering the keyset.
+Keyset reads include their assigned colours, roles and hex values in the same
+request, including paginated catalogue results. Use the assigned primary's
+hex when present, otherwise the thumbnail seed. Use the assigned accent's
+hex as the tertiary seed when present. If neither primary nor thumbnail seed
+is available, use the default theme even when an accent is assigned. Shared
+colour edits invalidate keyset queries; the stylesheet URL changes with the
+resolved hex values. Shared colour edits do not update `keysets.updated_at`.
 
 `seedToMaterialPalette` generates only the requested contrast: `standard`
 (the default), `medium`, or `high`. These use Material contrast levels 0, 0.5,
@@ -153,8 +158,8 @@ native stylesheet links and static Storybook deployments with the emitted MSW
 service worker; no application endpoint or proxy is needed for those previews.
 Production continues to serve palettes through the application endpoint.
 
-Keyset cards, list items, detail content, app bar and footer use the stored `seed_color`
-and do not extract colours from thumbnails while rendering. Search and detail
+Keyset cards, list items, detail content, app bar and footer use the resolved
+primary and accent and do not extract colours from thumbnails while rendering. Search and detail
 routes and My Sets preload the palette stylesheets on the server. My Sets cards
 use non-suspending stylesheet links so a newly encountered palette does not
 replace the incoming tab with a loading fallback during its view transition.
@@ -166,13 +171,16 @@ palette for the detail content. The detail palette applies to the page shell,
 including navigation. The preferences dialog is
 portaled outside the shell and retains the user's global palette. The shell
 keeps its app bar and footer mounted across navigation and uses the deepest
-matched loader's `seed_color` for its palette. This is the loader's
+matched loader's resolved palette for its palette. This is the loader's
 snapshot; a background query refresh alone does not update the shell until the
 loader runs again. The local catalogue seeds contain colours extracted from
 their thumbnails with the same 128px browser helper.
 
-The detail toolbar offers a palette action that saves the set's colour as the
-user's seed preference. It uses `useSeedColorTransition`.
+The detail toolbar offers a palette action that saves the set's resolved
+primary and accent as the user's palette preference. A preference without an
+accent uses the generated tertiary. Choosing a seed in preferences or restoring
+the default clears any saved accent. Signed-in users save both colours in one
+settings update; guests retain them in cookies. It uses `useSeedColorTransition`.
 It loads the cached palette stylesheet before changing
 the preference, then reveals the new global palette through a circular document
 view transition centred on the action. The circle reaches the furthest viewport

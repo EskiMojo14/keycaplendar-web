@@ -4,6 +4,7 @@ import { rootRouteId, useRouter } from "@tanstack/react-router";
 import { startTransition, useActionState, useOptimistic, useState } from "react";
 import type { Context, ReactNode } from "react";
 
+import type { SeedPalettePreference } from "#/shared/constants/preferences";
 import {
   setThemePreference,
   setContrastPreference,
@@ -33,7 +34,7 @@ interface PrefProviderProps<Value> {
   children: ReactNode;
 }
 
-function createPrefProvider<Value extends string | boolean | null, ContextValue>(
+function createPrefProvider<Value, ContextValue>(
   name: string,
   PrefContext: Context<ContextValue>,
   save: () => UseMutationOptions<void, Error, Value>,
@@ -107,7 +108,11 @@ export const SeedColorProvider = createPrefProvider(
   copy.seedColor,
   SeedColorContext,
   setSeedColorPreference,
-  (seedColor, setSeedColor) => ({ seedColor, setSeedColor }),
+  (palette: SeedPalettePreference, setPalette) => ({
+    seedColor: palette.seedColor,
+    accentColor: palette.accentColor,
+    setSeedColor: (seedColor, accentColor = null) => setPalette({ seedColor, accentColor }),
+  }),
 );
 
 export const SoundProvider = createPrefProvider(

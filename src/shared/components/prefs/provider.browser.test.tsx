@@ -108,6 +108,7 @@ describe("persisted preferences", () => {
           density: "medium",
           view: "card",
           seedColor: null,
+          accentColor: null,
           sound: true,
           haptics: true,
         };

@@ -21,6 +21,7 @@ import {
 } from "#/routes/(keysets)/-components/keyset-group";
 import { SearchSuggestions } from "#/shared/components/search/search-suggestions";
 import { MdSymbol } from "#/shared/components/symbol";
+import { keysetPalette } from "#/shared/lib/keysets";
 import { pageMetadata } from "#/shared/lib/metadata";
 import { normalizeSearchText } from "#/shared/lib/search-text";
 import { showSnackbar } from "#/shared/lib/snackbar";
@@ -92,9 +93,10 @@ export const Route = createFileRoute("/(keysets)/search/")({
         : await queryClient.infiniteQuery({ ...options, staleTime: "static" }).catch(noop);
     const palettes = new Set(
       keysets?.pages.flatMap((page) =>
-        page.entries.flatMap(({ keyset }) =>
-          keyset.seed_color ? [keyset.seed_color.slice(1)] : [],
-        ),
+        page.entries.flatMap(({ keyset }) => {
+          const palette = keysetPalette(keyset);
+          return palette ? [palette.href] : [];
+        }),
       ),
     );
     return { palettes: [...palettes] };
@@ -108,7 +110,7 @@ export const Route = createFileRoute("/(keysets)/search/")({
         { rel: "stylesheet", href: resultsStyles },
         ...(loaderData?.palettes.map((palette) => ({
           rel: "stylesheet",
-          href: `/palettes/v1/${palette}.css`,
+          href: palette,
           precedence: "palette",
         })) ?? []),
       ],

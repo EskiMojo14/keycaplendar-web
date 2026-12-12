@@ -9,6 +9,7 @@ import {
   densityPreference as density,
   viewPreference as view,
   seedColorPreference as seedColor,
+  seedPaletteSchema,
   soundPreference as sound,
   hapticsPreference as haptics,
 } from "#/shared/constants/preferences";
@@ -34,6 +35,7 @@ interface PreferenceValues {
   density: DensityPreference;
   view: ViewPreference;
   seed_color: string | null;
+  accent_color: string | null;
   sound: boolean;
   haptics: boolean;
 }
@@ -117,6 +119,10 @@ export const getPreferencesFn = createPreferenceServerFn({ method: "GET" }).hand
       density: getPreference(settings, density),
       view: getPreference(settings, view),
       seedColor: getPreference(settings, seedColor),
+      accentColor:
+        settings?.seed_color != null
+          ? v.parse(seedColor.schema, settings.accent_color)
+          : getPreference(settings, { ...seedColor, name: "accent_color" }),
       sound: getPreference(settings, sound),
       haptics: getPreference(settings, haptics),
     };
@@ -155,10 +161,26 @@ export const setViewPreferenceFn = createPreferenceServerFn({ method: "POST" })
   );
 
 export const setSeedColorPreferenceFn = createPreferenceServerFn({ method: "POST" })
-  .validator(seedColor.schema)
-  .handler(({ context, data }) =>
-    setPreference(context.supabase, context.currentUser?.sub ?? null, seedColor, data),
-  );
+  .validator(seedPaletteSchema)
+  .handler(async ({ context, data }) => {
+    if (context.currentUser) {
+      const { error } = await context.supabase.from("user_settings").upsert({
+        user_id: context.currentUser.sub,
+        seed_color: data.seedColor,
+        accent_color: data.accentColor,
+      });
+      if (error) throw error;
+    }
+    const secure = new URL(getRequest().url).protocol === "https:";
+    for (const [name, value] of [
+      ["seed_color", data.seedColor],
+      ["accent_color", data.accentColor],
+    ] as const) {
+      const cookieName = `keycaplendar-${name}`;
+      if (value === null) deleteCookie(cookieName, { ...cookieOptions, secure });
+      else setCookie(cookieName, value, { ...cookieOptions, secure });
+    }
+  });
 
 export const setSoundPreferenceFn = createPreferenceServerFn({ method: "POST" })
   .validator(sound.schema)

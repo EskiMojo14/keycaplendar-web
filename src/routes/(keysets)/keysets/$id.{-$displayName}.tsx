@@ -3,6 +3,7 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 
 import { Wordmark } from "#/shared/components/wordmark";
 import { canEditKeysets } from "#/shared/lib/auth/account";
+import { keysetPalette } from "#/shared/lib/keysets";
 import { applicationOrigin, pageMetadata } from "#/shared/lib/metadata";
 import { savedSetMembershipOptions } from "#/shared/lib/user-keyset-queries";
 import { promiseAllKeyed } from "#/utils";
@@ -48,7 +49,7 @@ export const Route = createFileRoute("/(keysets)/keysets/$id/{-$displayName}")({
         replace: true,
       });
     }
-    return detail;
+    return { ...detail, routePalette: keysetPalette(detail)?.selector };
   },
   head: ({ loaderData, params }) => {
     const title = loaderData ? `${loaderData.profile} ${loaderData.colorway}` : undefined;
@@ -59,16 +60,14 @@ export const Route = createFileRoute("/(keysets)/keysets/$id/{-$displayName}")({
         ? `/keysets/${encodeURIComponent(params.id)}/${encodeURIComponent(title)}`
         : undefined,
     });
-    const palette = loaderData?.seed_color?.slice(1);
+    const palette = loaderData ? keysetPalette(loaderData) : undefined;
     // disabled: false prevents React from deduplicating this link against a result.
     return {
       ...metadata,
       links: [
         ...metadata.links,
         { rel: "stylesheet", href: detailStyles },
-        ...(palette
-          ? [{ rel: "stylesheet", href: `/palettes/v1/${palette}.css`, disabled: false }]
-          : []),
+        ...(palette ? [{ rel: "stylesheet", href: palette.href, disabled: false }] : []),
       ],
     };
   },
@@ -86,8 +85,9 @@ function useKeyset() {
 function RouteComponent() {
   const keyset = useKeyset();
   const loadedKeyset = Route.useLoaderData();
-  const refreshedPalette =
-    keyset.seed_color !== loadedKeyset.seed_color ? keyset.seed_color?.slice(1) : undefined;
+  const palette = keysetPalette(keyset);
+  const loadedPalette = keysetPalette(loadedKeyset);
+  const refreshedPalette = palette?.href !== loadedPalette?.href ? palette : undefined;
   const { supabase, account } = Route.useRouteContext();
   const displayName = `${keyset.profile} ${keyset.colorway}`;
   const sharePath = `/keysets/${encodeURIComponent(keyset.id)}/${encodeURIComponent(displayName)}`;
@@ -97,16 +97,21 @@ function RouteComponent() {
       keysetId={keyset.id}
       shareUrl={shareUrl}
       accountId={account.id}
-      seedColor={keyset.seed_color}
+      seedColor={palette?.primary ?? null}
+      accentColor={palette?.accent}
       supabase={supabase}
       canEdit={canEditKeysets(account)}
     />
   ) : (
-    <PublicDetailActions shareUrl={shareUrl} seedColor={keyset.seed_color} />
+    <PublicDetailActions
+      shareUrl={shareUrl}
+      seedColor={palette?.primary ?? null}
+      accentColor={palette?.accent}
+    />
   );
   return (
     <>
-      {refreshedPalette && <link rel="stylesheet" href={`/palettes/v1/${refreshedPalette}.css`} />}
+      {refreshedPalette && <link rel="stylesheet" href={refreshedPalette.href} />}
       <KeysetDetail keyset={keyset} actions={actions} />
     </>
   );

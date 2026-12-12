@@ -9,6 +9,7 @@ import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { InternalLinkListItemAction, ListItem } from "#/shared/components/list";
 import { MdSymbol } from "#/shared/components/symbol";
+import { keysetPalette } from "#/shared/lib/keysets";
 
 import * as copy from "./copy";
 
@@ -43,7 +44,7 @@ export function KeysetListItem({
 }: KeysetListItemProps) {
   const [failedThumbnail, setFailedThumbnail] = useState<string | null>(null);
   const name = `${keyset.profile} ${keyset.colorway}`;
-  const palette = keyset.seed_color?.slice(1);
+  const palette = keysetPalette(keyset);
   const imageUnavailable = !keyset.thumbnail || failedThumbnail === keyset.thumbnail;
   const designers = formatKeysetDesigners(keyset.designers);
   const transitionName = keysetTransitionName(keyset.id);
@@ -58,7 +59,7 @@ export function KeysetListItem({
   return (
     <ListItem
       {...bem()}
-      data-palette={palette}
+      data-palette={palette?.selector}
       data-keyset=""
       data-column-start={columnStart ? "" : undefined}
       data-column-end={columnEnd ? "" : undefined}
@@ -69,7 +70,7 @@ export function KeysetListItem({
           {palette && (
             <link
               rel="stylesheet"
-              href={`/palettes/v1/${palette}.css`}
+              href={palette.href}
               precedence={suspendPalette ? "palette" : undefined}
             />
           )}

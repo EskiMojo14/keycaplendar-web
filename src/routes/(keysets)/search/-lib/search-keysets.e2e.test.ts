@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import { keysetsQuery, searchKeysetsQuery, type Keyset } from "#/shared/lib/keysets";
+import { keysetColumns, keysetsQuery, searchKeysetsQuery, type Keyset } from "#/shared/lib/keysets";
 import { expect, seedKeysets, supabaseFixtures, test as base } from "#e2e/fixtures";
 import { katLich } from "#test/common/fixtures/keysets";
 
@@ -43,7 +43,10 @@ test("searches keysets and related designers and colours through the Data API", 
     .insert([{ username: designer }, { username: collaborator }])
     .throwOnError();
   await admin.from("color_systems").insert({ name: colorSystem }).throwOnError();
-  await admin.from("colors").insert({ system_name: colorSystem, code: colorCode }).throwOnError();
+  await admin
+    .from("colors")
+    .insert({ system_name: colorSystem, code: colorCode, hex: "#123456" })
+    .throwOnError();
   await seedKeysets([
     {
       id: firstId,
@@ -67,7 +70,12 @@ test("searches keysets and related designers and colours through the Data API", 
   ]);
   await admin
     .from("keyset_colors")
-    .insert({ system_name: colorSystem, color_code: colorCode, keyset_id: firstId })
+    .insert({
+      system_name: colorSystem,
+      color_code: colorCode,
+      keyset_id: firstId,
+      is_primary: true,
+    })
     .throwOnError();
 
   async function matchingIds(query: string) {
@@ -90,7 +98,24 @@ test("searches keysets and related designers and colours through the Data API", 
     );
     expect(keysets.find(({ id }) => id === firstId)?.designers).toHaveLength(2);
     expect(keysets.find(({ id }) => id === secondId)?.designers).toEqual(katLich.designers);
+    expect(keysets.find(({ id }) => id === firstId)?.keyset_colors).toEqual([
+      {
+        system_name: colorSystem,
+        color_code: colorCode,
+        is_primary: true,
+        is_accent: false,
+        hex: "#123456",
+      },
+    ]);
   }
+  const { data: results } = await supabase
+    .rpc("keyset_results", { p_query: colorCode })
+    .select(keysetColumns)
+    .eq("id", firstId)
+    .throwOnError();
+  expect(results[0]?.keyset_colors).toEqual(
+    catalogue.find(({ id }) => id === firstId)?.keyset_colors,
+  );
 
   expect(await matchingIds(profile.toLowerCase())).toEqual([firstId, secondId]);
   expect(await matchingIds(manufacturer)).toEqual([firstId]);

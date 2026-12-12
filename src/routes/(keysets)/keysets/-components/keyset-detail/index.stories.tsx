@@ -12,6 +12,7 @@ import * as copy from "#/routes/(keysets)/keysets/-components/detail-actions/cop
 import { LoadingIndicator } from "#/shared/components/loading-indicator";
 import { SeedColorContext } from "#/shared/components/prefs/context";
 import { SnackbarHost } from "#/shared/components/snackbar";
+import { keysetPalette } from "#/shared/lib/keysets";
 import type { UserKeysetCategory } from "#/shared/lib/user-keysets";
 import { makeStore } from "#/shared/store";
 import preview from "#storybook/preview";
@@ -42,14 +43,15 @@ const meta = preview.meta({
   args: { keyset: { ...katLich, thumbnail: katLichThumbnail } },
   parameters: { layout: "fullscreen" },
   decorators: [
-    (Story, { args }) => (
-      <DetailStoryProvider>
-        {args.keyset.seed_color && (
-          <link rel="stylesheet" href={`/palettes/v1/${args.keyset.seed_color.slice(1)}.css`} />
-        )}
-        <Story />
-      </DetailStoryProvider>
-    ),
+    (Story, { args }) => {
+      const palette = keysetPalette(args.keyset);
+      return (
+        <DetailStoryProvider>
+          {palette && <link rel="stylesheet" href={palette.href} />}
+          <Story />
+        </DetailStoryProvider>
+      );
+    },
   ],
 });
 
@@ -72,7 +74,9 @@ export const Phone = meta.story({
 });
 
 export const SignedOut = meta.story({
-  args: { actions: <PublicDetailActions shareUrl={shareUrl} seedColor={katLich.seed_color} /> },
+  args: {
+    actions: <PublicDetailActions shareUrl={shareUrl} seedColor="#dfcde7" accentColor="#eec06e" />,
+  },
   beforeEach() {
     const cleanup = mockShareSupport(undefined, undefined);
     return () => cleanup.dispose();
@@ -109,7 +113,7 @@ export const ApplySeedColour = SignedOut.extend({
   play: async ({ canvas, userEvent }) => {
     const seed = canvas.getByRole("button", { name: "Seed colour" });
     await userEvent.click(seed);
-    await waitFor(() => expect(applySeedColour).toHaveBeenCalledWith(katLich.seed_color));
+    await waitFor(() => expect(applySeedColour).toHaveBeenCalledWith("#dfcde7", "#eec06e"));
     await expect(seed).toHaveFocus();
     await expect(canvas.getByRole("heading", { name: "KAT Lich", level: 1 })).toBeVisible();
   },
@@ -224,7 +228,7 @@ export const EditorActionsLoading = meta.story({
 
 export const SavedSetsWithoutSeedColour = meta.story({
   args: {
-    keyset: { ...katLich, thumbnail: katLichThumbnail, seed_color: null },
+    keyset: { ...katLich, thumbnail: katLichThumbnail, seed_color: null, keyset_colors: [] },
     actions: (
       <SavedSetButtons
         keysetId={katLich.id}

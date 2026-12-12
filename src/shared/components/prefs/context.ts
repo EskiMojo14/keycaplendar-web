@@ -49,10 +49,15 @@ export const { ViewContext, useView } = createOptionalContext<
   setView: missingProvider,
 }).with({ name: "view" });
 
-export const { SeedColorContext, useSeedColor } = createOptionalContext<
-  PrefContextValue<"seedColor", string | null>
->({
+interface SeedColorContextValue {
+  seedColor: string | null;
+  accentColor?: string | null;
+  setSeedColor: (value: string | null, accent?: string | null) => void;
+}
+
+export const { SeedColorContext, useSeedColor } = createOptionalContext<SeedColorContextValue>({
   seedColor: seedColorPreference.defaultValue,
+  accentColor: null,
   setSeedColor: missingProvider,
 }).with({ name: "seedColor" });
 

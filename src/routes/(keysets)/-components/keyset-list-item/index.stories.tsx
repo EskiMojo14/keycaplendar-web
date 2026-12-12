@@ -102,7 +102,9 @@ export const SavingFavourite = meta.story({
   },
 });
 export const Mizu = meta.story({ args: { fixture: "wsMizu" } });
-export const WithoutSeedColour = meta.story({ args: { keysetOverrides: { seed_color: null } } });
+export const WithoutSeedColour = meta.story({
+  args: { keysetOverrides: { seed_color: null, keyset_colors: [] } },
+});
 export const ImageUnavailable = meta.story({
   args: { keysetOverrides: { thumbnail: "" } },
   play: async ({ canvas }) => {

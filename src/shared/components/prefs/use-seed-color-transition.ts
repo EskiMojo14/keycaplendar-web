@@ -11,8 +11,11 @@ import * as copy from "./copy";
 let latestRequest = 0;
 let activeTransition: ViewTransition | undefined;
 
-export async function loadSeedPalette(seedColor: string) {
-  const href = new URL(`/palettes/v1/${seedColor.slice(1)}.css`, document.baseURI).href;
+export async function loadSeedPalette(seedColor: string, accentColor?: string | null) {
+  const primary = seedColor.slice(1);
+  const accent = accentColor?.slice(1);
+  const path = accent ? `/palettes/v1/${primary}/${accent}.css` : `/palettes/v1/${primary}.css`;
+  const href = new URL(path, document.baseURI).href;
   const paletteLoaded = [...document.styleSheets].some((sheet) => sheet.href === href);
   let stylesheet: HTMLLinkElement | undefined;
   let unsubscribe: (() => void) | undefined;
@@ -90,17 +93,17 @@ export function useSeedColorTransition() {
   const dispatch = useAppDispatch();
   const [loadingColour, setLoadingColour] = useState(false);
 
-  async function applyColour(colour: string, origin: HTMLElement) {
+  async function applyColour(colour: string, origin: HTMLElement, accent?: string | null) {
     const request = ++latestRequest;
     activeTransition?.skipTransition();
     setLoadingColour(true);
     try {
-      await loadSeedPalette(colour);
+      await loadSeedPalette(colour, accent);
       if (request !== latestRequest) return;
       // Neither snapshot should freeze a loading spinner into the reveal.
       flushSync(() => setLoadingColour(false));
       await revealSeedColor(origin, () => {
-        if (request === latestRequest) setSeedColor(colour);
+        if (request === latestRequest) setSeedColor(colour, accent);
       });
     } catch (error) {
       if (request !== latestRequest) return;
