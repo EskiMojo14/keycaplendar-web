@@ -103,6 +103,79 @@ export type Database = {
           },
         ];
       };
+      collection_keysets: {
+        Row: {
+          collection_id: string;
+          created_at: string;
+          keyset_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          collection_id: string;
+          created_at?: string;
+          keyset_id: string;
+        };
+        Update: {
+          collection_id?: string;
+          created_at?: string;
+          keyset_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "collection_keysets_collection_id_fkey";
+            columns: ["collection_id"];
+            isOneToOne: false;
+            referencedRelation: "collections";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "collection_keysets_keyset_id_fkey";
+            columns: ["keyset_id"];
+            isOneToOne: false;
+            referencedRelation: "keyset_result_entries";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "collection_keysets_keyset_id_fkey";
+            columns: ["keyset_id"];
+            isOneToOne: false;
+            referencedRelation: "keysets";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "collection_keysets_keyset_id_fkey";
+            columns: ["keyset_id"];
+            isOneToOne: false;
+            referencedRelation: "keysets_with_status";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      collections: {
+        Row: {
+          created_at: string;
+          id: string;
+          name: string;
+          share_token: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          name: string;
+          share_token?: string | null;
+          user_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          name?: string;
+          share_token?: string | null;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       color_systems: {
         Row: {
           created_at: string;

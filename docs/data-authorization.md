@@ -446,6 +446,25 @@ catalogue or membership changes can affect results across requests.
 A pending toggle displays its optimistic state; a failed write restores the
 last loaded state and shows an error.
 
+## Custom collections
+
+`public.collections` stores named collections independently of the built-in
+saved-set categories. `public.collection_keysets` records their keysets; a
+collection can be empty, and a keyset can appear in multiple collections.
+Deleting an account or collection removes its collection items. Deleting a
+keyset removes its items, while renaming it preserves them.
+
+Authenticated users can manage only their own collections and items. A
+collection's nullable, unique `share_token` is unset by default, and neither
+anonymous nor other authenticated users can read a collection directly, even
+when it has a token. The tables alone do not provide link-based sharing.
+Create a collection and its items in separate statements (which may share a
+transaction): the item policy cannot see a collection created in the same
+statement.
+Any future sharing access path must validate a securely generated, revocable
+token and return only the corresponding collection without exposing private
+collections or built-in saved-set categories.
+
 ## Initial admin
 
 The first admin must be assigned through a trusted SQL connection after their
