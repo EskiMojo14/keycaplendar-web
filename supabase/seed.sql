@@ -316,23 +316,6 @@ VALUES
     '#d3e2e1'
   ),
   (
-    '0NnUd5J5t3NNWBvAi9bX',
-    'PBTfans',
-    '1984 R2',
-    '2025-04-24',
-    '2025-08-30',
-    '2025-09-30',
-    NULL,
-    'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2Fpbtfans1984T20250708203547.png?alt=media&token=b5ea701c-ae72-4e43-b828-a6ac2b788c2b',
-    'https://kbdfans.com/collections/coming-soon/products/pbtfans-1984',
-    NULL,
-    NULL,
-    true,
-    'sUOjmYMijt',
-    'day',
-    '#6daa4c'
-  ),
-  (
     '3a6K2UshbawytOcj3fwd',
     'SWG',
     'Retro Red Light',
@@ -418,6 +401,27 @@ Colors WA, GTL, RA, VCJ, BFK, YDB',
     'day',
     '#637289'
   )
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO public.keysets (
+  id, profile, colorway, ic_date, gb_launch, gb_end, thumbnail, details,
+  shipped, short_id, gb_launch_precision, seed_color, revision
+)
+VALUES (
+  '0NnUd5J5t3NNWBvAi9bX',
+  'PBTfans',
+  '1984',
+  '2025-04-24',
+  '2025-08-30',
+  '2025-09-30',
+  'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2Fpbtfans1984T20250708203547.png?alt=media&token=b5ea701c-ae72-4e43-b828-a6ac2b788c2b',
+  'https://kbdfans.com/collections/coming-soon/products/pbtfans-1984',
+  true,
+  'sUOjmYMijt',
+  'day',
+  '#6daa4c',
+  2
+)
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO public.designs (designer_name, keyset_id)
@@ -588,11 +592,9 @@ VALUES
   ('0O8WOX7MyOCS52QWfz3t', 'CRP', 'Tulip + Peacock', '2020-06-01', '2020-06-06', '2020-06-20', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FcrpTulipPeacock.png?alt=media&token=bdafd139-f54e-4d90-8619-47378cec61fd', 'https://drop.com/buy/hammerworks-crp-pbt-dye-subbed-keycap-set?mode=guest_open', 'P9jz76rjjp', 'day', true, '#948d7d'),
   ('0OgZOn6jZvjNqKxHasNh', 'GMK', 'Motorsport', '2024-02-03', NULL, NULL, 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FgmkMotorsportT20240203173924.png?alt=media&token=b3943e7b-1f13-43e3-8f30-059ed349c921', 'https://geekhack.org/index.php?topic=122422.0', '299CEXpXPv', 'day', false, '#2baaad'),
   ('0Pg44Tx5RKb5u0v5DuM0', 'GMK', 'Panda', '2021-03-07', '2021-10-26', '2021-11-23', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FgmkPandaT20210501084977.png?alt=media&token=a7a66468-446b-4393-8393-80640b0167c6', 'https://geekhack.org/index.php?topic=115099.0', 'Ig9Frzxl8f', 'day', true, '#6f796e'),
-  ('0QxJkIT73eqc8lvisd3b', 'GMK', 'Burgundy r2', '2017-09-09', '2018-05-06', '2018-06-30', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FgmkBurgundyR2T20230325003027.png?alt=media&token=488e70c9-c6a4-4da2-aa87-3da0a13c810b', 'https://geekhack.org/index.php?topic=95494.0', 'czmxzMiLS4', 'day', true, '#6b1f25'),
   ('0SliYkP1hQr5xIuiVffu', 'GMK', 'Punktarbait', '2020-04-01', NULL, NULL, 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FgmkPunktarbaitT20230402213207.png?alt=media&token=694d54b0-2694-4472-9b39-269e23a285d5', 'https://geekhack.org/index.php?topic=105424.0', '-K-Hu6rRYF', 'day', false, '#d3dee2'),
   ('0TQOnqNkKJbSB2oxt7Ci', 'GMK', 'Vamp', '2022-09-19', '2022-11-04', '2022-12-02', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FgmkVampT20220919220004.png?alt=media&token=39c65b03-2eba-4f2a-8eac-412d5565f576', 'https://geekhack.org/index.php?topic=118753.0', 'NsIPcNWR9U', 'day', true, '#eaedf3'),
   ('0UAT5jFqaezZR4jUGLqj', 'GMK', 'Storm', '2020-10-30', '2021-01-12', '2021-02-12', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FgmkStorm.png?alt=media&token=7245639f-ea2e-4a44-aa5a-4514bd7cee4a', 'https://geekhack.org/index.php?topic=110901.0', 'zLmqpkJuBY', 'day', true, '#505c61'),
-  ('0YhfPET8gDXU8Pvk6wXJ', 'PBTfans', 'Rim r2', '2024-01-05', '2025-04-18', '2025-05-18', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FpbtfansRimR2T20240107230144.png?alt=media&token=43c9e5e6-e461-4912-8a6a-d509a9c33ecd', 'https://kbdfans.com/collections/interest-checks/products/pbtfans-rim-r2', '9FIdJZ4hQc', 'day', true, '#ca4d5b'),
   ('0ZOkofM5RRywFC2xqbsd', 'GMK', 'Terra', '2019-07-31', '2019-11-04', '2019-12-01', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FgmkTerra.png?alt=media&token=1984e42a-18e7-4fed-b50b-1fb3fcd5b1c5', 'https://geekhack.org/index.php?topic=103272.0', '-HF8tdrdyc', 'day', true, '#879e90'),
   ('0d8WQSJp0jn2YuaCpi8J', 'DCX', 'Green Marble', '2024-10-17', '2024-10-17', '2024-10-31', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FdcxGreenMarbleT20241017211629.png?alt=media&token=76d07474-336d-4ab2-95cf-d57007351567', 'https://drop.com/buy/drop-dcx-green-marble-keycap-set', 'eyXQl4YVYn', 'day', true, '#61bc8b'),
   ('0eUY9j2pBCMjCsWlU879', 'KKB', 'Soju Blue', '2025-02-21', '2025-03-23', '2025-04-23', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FkkbSojuBlueT20250320204220.png?alt=media&token=b3a8fb70-c498-4bd8-82d9-fc8bd3f4ebaf', 'https://www.zfrontier.com/app/flow/k6MRJ3Na1naQ', 'pDsdGDxiA2', 'day', true, '#025d8a'),
@@ -606,14 +608,12 @@ VALUES
   ('0zOg4Tm1qdJttRRacpO1', 'GMK', 'Snom', '2021-01-24', NULL, NULL, 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FgmkSnomT20210124231745.png?alt=media&token=547d3136-ab50-4975-a61b-5ad98b51fe00', 'https://geekhack.org/index.php?topic=110828.0', 'TaIGi7HuFe', 'month', false, '#6393d7'),
   ('10jzEB7VyghifbIOYl8i', 'KAM', 'Illusion', '2023-08-05', NULL, NULL, 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FkamIllusionT20230808194250.png?alt=media&token=e3fc8a7c-7fd2-40dc-a386-27e6284b168f', 'https://geekhack.org/index.php?topic=121041.0', 'Iq1A4LgulA', 'day', false, '#bcc2cb'),
   ('12FyWRhlsDAnO49U4Zrp', 'Cherry', 'Maharaja', '2022-06-06', NULL, NULL, 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FcherryMaharajaT20220606155235.png?alt=media&token=8fce3f0a-b6b8-4d47-966f-73ab0ff5c1cb', 'https://geekhack.org/index.php?topic=117433.0', '_jCT7zzf9q', 'day', false, '#c5897b'),
-  ('14Q703u69VkBakbEpgsk', 'DSA', '2077 r2', '2021-08-13', '2021-08-13', '2021-09-13', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2Fdsa2077R2T20241008225436.png?alt=media&token=54df379c-8de1-4740-b093-50e7fdf23123', 'https://drop.com/buy/drop-glimy-dsa-2077-keycap-set?mode=guest_open', 'rd3F1LSzCe', 'day', true, '#81d8cf'),
   ('16xDAbawgSnvmeofZFSJ', 'GMK', 'Icon Beige', '2025-09-07', NULL, NULL, 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FgmkIconBeigeT20250912224849.png?alt=media&token=b0727557-6192-43f8-a1a4-4fc046ccc9a3', 'https://geekhack.org/index.php?topic=125671.0', 'RbzPc5YjLG', 'day', false, '#9ea3a9'),
   ('1CIPYwpODz6iOe1pEdsI', 'KKB', 'Ai', '2023-06-07', NULL, NULL, 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FkeykoboAiT20230614222535.png?alt=media&token=58709806-328d-4386-97f2-0dc035bf4751', 'https://geekhack.org/index.php?topic=120495', '9oqFSlm5qD', 'day', false, '#ccaf7f'),
   ('1CP0i3aFdbUSxmQVWni4', 'KKB', 'Bloom', '2024-07-08', '2024-10-21', '2024-11-04', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FkkbBloomT20241023185325.png?alt=media&token=ca373e62-564b-400e-be1f-58906a7a9ffe', 'https://geekhack.org/index.php?topic=123281.0', 'l38vG8z1pE', 'day', false, '#6d4863'),
   ('1H7ZPVdhnEBaRIMhPfpk', 'GMK', 'Honeywell', '2016-12-08', '2016-12-08', '2017-01-13', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FgmkHoneywellT20240919004254.png?alt=media&token=9fe31e5e-35b6-45ab-b13a-9286d812f4d1', 'https://geekhack.org/index.php?topic=86286.0', 'KgyqeL7Nid', 'day', true, '#fd2c42'),
   ('1JKjhQKJmO2D4T4jm19L', 'Awekeys', 'RGB Shine-through Metal', '2026-11-06', '2026-11-12', '2026-11-19', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FawekeysRgbShinethroughMetalT20261107022705.png?alt=media&token=12dcec8e-1c5b-4470-8537-0a6362dfec5b', 'https://keyatlas.io/projects/awekeys-rgb-shine-through-metal-1219-nov-2026', 'yEVcCuw5u1', 'day', false, '#537372'),
   ('1MLl5vtvZJJGEPtINxKQ', 'SA', 'Pulse r3', '2018-03-07', '2018-04-09', '2018-04-29', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FsaPulseR3T20250426204334.png?alt=media&token=1f11bd77-421e-4102-90fe-c8a0ee9b8c23', 'https://geekhack.org/index.php?topic=94427', '8kaMOpq1NP', 'day', true, '#3b586f'),
-  ('1Mc7cwVP56sOhVABXDHH', 'GMK', 'Red Devils R2', '2025-03-24', '2026-09-15', '2026-10-09', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FgmkRedDevilsR2T20260915180114.png?alt=media&token=3c3663e6-9e57-40b2-b515-75d041d38453', 'https://geekhack.org/index.php?topic=124695', 'IfQZ-Bs4ZZ', 'day', false, '#d11829'),
   ('1NZATa3gXSZ8cpWyDlYx', 'TUT', 'H.S.O.S.6', '2025-02-17', NULL, NULL, 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FtutHsos6T20250219062831.png?alt=media&token=747e6c27-f745-4795-bdba-4a89f39d821b', 'https://geekhack.org/index.php?topic=124529.0', 'QZDtWwGtWf', 'day', false, '#89b7c7'),
   ('1NzUNnHTn9U7LXrxC8fR', 'GMK', 'Coral', '2019-08-08', '2019-10-11', '2019-11-18', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FgmkCoral.png?alt=media&token=d990cdec-d312-4f68-b211-96c8ab5c8573', 'https://geekhack.org/index.php?topic=102849', 'fsmfFT68Jf', 'day', true, '#f6564b'),
   ('1PUp40RoulDs8Ygm8MDJ', 'DCS', 'Convenience Store 40s', '2026-09-22', '2026-09-29', '2026-10-30', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FdcsConvenienceStore40sT20260930050951.png?alt=media&token=39752eab-c9de-445a-9e7b-408d7dcba0a9', 'https://keyatlas.io/projects/dcs-convie', 'AYFnNhb2FP', 'day', false, '#d3d9e2'),
@@ -635,7 +635,6 @@ VALUES
   ('1oBAVAUsbpDg27DS2ugi', 'DSA', 'Astrolokeys', '2019-09-05', '2019-09-05', '2019-10-01', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FdsaAstrolokeysT20210815021044.png?alt=media&token=c85a7ce6-5eba-4a94-bc62-13b5f2d4ae8d', 'https://drop.com/buy/drop-dsa-astrolokeys-keycaps-by-sailorhg-and-cassidoo?mode=guest_open', 'JFHBE2hPDg', 'day', true, '#8b81bb'),
   ('1qqv3Mt23dN7r4hRbJmD', 'ePBT', 'Night Market', '2020-08-31', NULL, NULL, 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FepbtNightMarket.png?alt=media&token=4b310e3c-af2c-4a0e-8895-7beee1ea56db', 'https://geekhack.org/index.php?topic=108405.0', 'FgGE8qUTzP', 'month', false, '#201e35'),
   ('1r3M4AAaoX5SrVa4r0yF', 'GMK', 'Jacque$', '2020-09-16', NULL, NULL, 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FgmkJacque.png?alt=media&token=d5d0f8b3-60a7-4a57-87fd-4eee251e070d', 'https://geekhack.org/index.php?topic=108640.0', '8DZLqbQWCe', 'month', false, '#dcb2bc'),
-  ('1rRu0ZG4ecTzIi6QUj9Q', 'DSA', 'Granite r2', '2014-08-10', '2014-08-24', '2014-08-28', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FdsaGraniteT20240626214028.png?alt=media&token=2758fc1f-afc3-45b4-9b2d-db3fe21d32e0', 'https://geekhack.org/index.php?topic=61612', 'HQnmf7YW43', 'day', true, '#24c588'),
   ('1roTkiD7V6QlSWR84RDf', 'SWS', 'FAN U.C', '2026-05-06', NULL, NULL, 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FdcsFanUcT20261014041837.png?alt=media&token=10bde934-9ddf-474b-aede-c26918f9ec5e', 'https://keyatlas.io/projects/ic-sws-fan-uc', 'MClVVVxFeX', 'day', false, '#475a61'),
   ('1t49iHcNXtH3WUND6a1h', 'GMK', 'JAGS', '2021-03-01', '2021-07-24', '2021-08-24', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FgmkJagsT20210301144163.png?alt=media&token=0968f966-8f71-411f-97d8-891d9d82578d', 'https://geekhack.org/index.php?topic=113937.0', 's5wC0ATAH3', 'day', true, '#a3acb7'),
   ('1vgWYnyy6914FvGgL5ax', 'SA-R3', '1976', '2014-11-22', '2015-02-05', '2015-03-12', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FsaR31976T20240905052602.png?alt=media&token=1d2acd11-e804-49ea-8509-7fdc5159bef2', 'https://geekhack.org/index.php?topic=65935.0', 'eGlFXrtx4b', 'day', true, '#e9411a'),
@@ -650,7 +649,6 @@ VALUES
   ('2IDSXBFzQhkbNkeBCoiY', 'GMK', 'Analog Dreams', '2019-04-06', '2019-11-01', '2019-11-30', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FgmkAnalogDreams.png?alt=media&token=f42e3a5a-dd01-4be6-9a71-dc45d9892d7d', 'https://geekhack.org/index.php?topic=103200.0', 'G0GUbAwqI6', 'day', true, '#acaca2'),
   ('2IqgGeaH1DyynBCJjgCy', 'DSA', 'North', '2019-02-01', NULL, NULL, 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FdsaNorthT20250410233633.png?alt=media&token=ec23c0e9-9bc6-45e3-bf49-c9627c62a0bd', 'https://geekhack.org/index.php?topic=99231.0', 'e3dQq55sa2', 'day', false, '#1e75bd'),
   ('2JbKoBwpfO00QIze8BrC', 'WS', 'Orchid Strings', '2021-08-24', '2023-02-15', '2023-03-14', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FwsOrchidStringsT20230215194339.png?alt=media&token=18bf13c4-e3ee-406f-b5b0-94df41b1f31f', 'https://geekhack.org/index.php?topic=119552.0', 'zeVfaeQjS2', 'day', true, '#261f31'),
-  ('2JqSdV9cOeaTGYBs0nmc', 'GMK', 'Rudy r2', '2021-09-04', '2021-10-01', '2021-11-01', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FgmkRudyR2T20210904214817.png?alt=media&token=4ddca53b-182f-4285-86e6-403f3d4633c9', 'https://geekhack.org/index.php?topic=114814.0', 'oHREyuukeN', 'day', true, '#c5c2cc'),
   ('2JyYEXWQ32X5lSitbeJC', 'DCS', '9009', '2021-03-28', '2021-09-15', '2021-10-15', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2Fdcs9009T20210804142422.png?alt=media&token=51bbf090-328f-4e05-9d3c-6cafc84394c4', 'https://geekhack.org/index.php?topic=114600.0', 'w78Bssypz1', 'day', true, '#3e4a55'),
   ('2KpD2mDISWj5ffYU2B2y', 'PBTfans ABS', 'Poco', '2022-09-07', '2023-04-28', '2023-05-05', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FpbtfansAbsPocoT20230429135702.png?alt=media&token=780bfe43-89fb-4f27-adcb-2bb5066d19f2', 'https://kbdfans.com/collections/interest-checks/products/pbtfans-poco', 'lPdqqywwOe', 'day', true, '#c56f7b'),
   ('2MfItJ69aTv9PpvUgO0t', 'DCS', 'Greengul', '2026-04-10', '2026-04-10', '2026-05-10', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FdcsGreengulT20260505020558.png?alt=media&token=a4543b5a-0ff9-442e-b36a-af161678d509', 'https://keyatlas.io/projects/dcs-greengul', 'ZUEqaKF8QI', 'day', false, '#1c2431'),
@@ -663,12 +661,25 @@ VALUES
   ('2SwPC9AYw76T8nthDvaJ', 'PKaps', 'RGBEnglish', '2023-03-13', '2023-07-07', '2023-08-09', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FpkapsRgbenglishT20230607232629.png?alt=media&token=0af52b9b-94e9-46a5-86a9-082951581c4e', 'https://geekhack.org/index.php?topic=120804', 'tYWnp5cacc', 'day', true, '#28738e'),
   ('2T9IGie1AOP5hSGBoNMx', 'GMK', 'Hammerhead', '2018-11-19', '2020-07-06', '2020-07-31', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FgmkHammerhead.png?alt=media&token=56461402-d59c-4492-ab86-badbe5802534', 'https://geekhack.org/index.php?topic=101037.0', 'ngB8A_V8iV', 'day', true, '#1c2130'),
   ('2XrgyzIwNL4W2LgNQ4DV', 'PBTfans', 'Retro 100', '2023-04-10', '2024-01-31', '2024-02-29', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FpbtfansRetro100T20230410163853.png?alt=media&token=490ef56b-ad29-4dc8-b798-e880163e8313', 'https://geekhack.org/index.php?topic=122324.0', 'LSNkI262Yn', 'day', true, '#94836c'),
-  ('2Y37S3dSBujYuGOypWix', 'PBTfans', 'Purpolch r2', '2022-04-18', '2023-08-11', '2023-08-18', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FpbtfansPurpolchR2T20240108011123.png?alt=media&token=376b4d6e-2b4a-4565-bc04-3db3ab47dc3d', 'https://geekhack.org/index.php?topic=116954.0', '8QGIBh925y', 'day', true, '#646672'),
   ('2aWNTqEXGNlz5mMRqPAW', 'GMK', 'Café', '2019-05-20', '2019-10-01', '2019-11-01', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FgmkCafe.png?alt=media&token=5dbd0939-3dea-4b5e-9dd5-517186280090', 'https://geekhack.org/index.php?topic=102580.0', 'DIdZnqUUDW', 'day', true, '#828474'),
   ('2c6ioA8gHsUnJXyEJN7B', 'DMK', 'Inazuma', '2022-06-26', '2022-08-27', '2022-09-20', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FdomikeyInazumaT20220627231218.png?alt=media&token=eab26bbc-bfb8-4dad-a04e-49ecb897a5ac', 'https://geekhack.org/index.php?topic=118199.0', 'qeb0E7Mgi2', 'day', true, '#ac59e6'),
   ('2dFbRGmETNabISnLX2Du', 'DCS', 'Grass Valley 40s Addon', '2026-10-13', '2026-10-16', '2026-10-19', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FdcsGrassValley40sAddonT20261015010620.png?alt=media&token=bb7c19b1-ddfb-4a81-941d-77ef10cd5a9b', 'https://keyatlas.io/projects/dcs-grass-valley-40s-addon', '7Yt3TluoVw', 'day', false, '#bfc4ca'),
   ('2eorUuIE1As34i5LzjEz', 'GMK', 'Trader', '2021-06-19', '2021-07-01', '2021-07-31', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FgmkTraderT20210619080733.png?alt=media&token=2f36da5a-fd56-486b-83d6-8e7297aec379', 'https://mitormk.com/trader/', 'xdYilh0tpK', 'day', true, '#5d615a'),
   ('2eqGM58galTMLUv7prkD', 'KAP', 'Kind of Blue', '2025-07-02', NULL, NULL, 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FkapKindOfBlueT20250917001151.png?alt=media&token=994f1074-ce41-48d1-b659-d6e07fd14e51', 'https://www.instagram.com/p/DLoDGKmv6xs/?utm_source=ig_web_copy_link&igsh=MzRlODBiNWFlZA==', 'uvOWIPlxQI', 'day', false, '#be7b4f')
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO public.keysets (
+  id, profile, colorway, ic_date, gb_launch, gb_end, thumbnail, details,
+  short_id, gb_launch_precision, shipped, seed_color, revision
+)
+VALUES
+  ('0QxJkIT73eqc8lvisd3b', 'GMK', 'Burgundy', '2017-09-09', '2018-05-06', '2018-06-30', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FgmkBurgundyR2T20230325003027.png?alt=media&token=488e70c9-c6a4-4da2-aa87-3da0a13c810b', 'https://geekhack.org/index.php?topic=95494.0', 'czmxzMiLS4', 'day', true, '#6b1f25', 2),
+  ('0YhfPET8gDXU8Pvk6wXJ', 'PBTfans', 'Rim', '2024-01-05', '2025-04-18', '2025-05-18', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FpbtfansRimR2T20240107230144.png?alt=media&token=43c9e5e6-e461-4912-8a6a-d509a9c33ecd', 'https://kbdfans.com/collections/interest-checks/products/pbtfans-rim-r2', '9FIdJZ4hQc', 'day', true, '#ca4d5b', 2),
+  ('14Q703u69VkBakbEpgsk', 'DSA', '2077', '2021-08-13', '2021-08-13', '2021-09-13', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2Fdsa2077R2T20241008225436.png?alt=media&token=54df379c-8de1-4740-b093-50e7fdf23123', 'https://drop.com/buy/drop-glimy-dsa-2077-keycap-set?mode=guest_open', 'rd3F1LSzCe', 'day', true, '#81d8cf', 2),
+  ('1Mc7cwVP56sOhVABXDHH', 'GMK', 'Red Devils', '2025-03-24', '2026-09-15', '2026-10-09', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FgmkRedDevilsR2T20260915180114.png?alt=media&token=3c3663e6-9e57-40b2-b515-75d041d38453', 'https://geekhack.org/index.php?topic=124695', 'IfQZ-Bs4ZZ', 'day', false, '#d11829', 2),
+  ('1rRu0ZG4ecTzIi6QUj9Q', 'DSA', 'Granite', '2014-08-10', '2014-08-24', '2014-08-28', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FdsaGraniteT20240626214028.png?alt=media&token=2758fc1f-afc3-45b4-9b2d-db3fe21d32e0', 'https://geekhack.org/index.php?topic=61612', 'HQnmf7YW43', 'day', true, '#24c588', 2),
+  ('2JqSdV9cOeaTGYBs0nmc', 'GMK', 'Rudy', '2021-09-04', '2021-10-01', '2021-11-01', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FgmkRudyR2T20210904214817.png?alt=media&token=4ddca53b-182f-4285-86e6-403f3d4633c9', 'https://geekhack.org/index.php?topic=114814.0', 'oHREyuukeN', 'day', true, '#c5c2cc', 2),
+  ('2Y37S3dSBujYuGOypWix', 'PBTfans', 'Purpolch', '2022-04-18', '2023-08-11', '2023-08-18', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FpbtfansPurpolchR2T20240108011123.png?alt=media&token=376b4d6e-2b4a-4565-bc04-3db3ab47dc3d', 'https://geekhack.org/index.php?topic=116954.0', '8QGIBh925y', 'day', true, '#646672', 2)
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO public.keysets (
