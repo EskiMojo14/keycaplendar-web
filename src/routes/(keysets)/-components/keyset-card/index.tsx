@@ -3,6 +3,7 @@ import { useId, useState, type ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { formatKeysetDesigners } from "#/routes/(keysets)/-keyset-designers";
+import * as keysetNameCopy from "#/routes/(keysets)/-keyset-name-copy";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
 import {
   Card,
@@ -26,6 +27,7 @@ export type KeysetCardData = Pick<
   | "id"
   | "profile"
   | "colorway"
+  | "revision"
   | "thumbnail"
   | "ic_date"
   | "gb_launch"
@@ -59,7 +61,8 @@ export function KeysetCard({
   const titleId = useId();
   const clipId = `${titleId}-thumbnail`;
   const [failedThumbnail, setFailedThumbnail] = useState<string | null>(null);
-  const name = `${keyset.profile} ${keyset.colorway}`;
+  const displayName = `${keyset.profile} ${keyset.colorway}`;
+  const name = keysetNameCopy.name(keyset);
   const Heading = `h${headingLevel}` as const;
   const imageUnavailable = !keyset.thumbnail || failedThumbnail === keyset.thumbnail;
   const palette = keysetPalette(keyset);
@@ -133,7 +136,13 @@ export function KeysetCard({
               : undefined
           }
         >
-          {name}
+          {displayName}
+          {keyset.revision !== null && (
+            <>
+              {" "}
+              <span {...bem("revision")}>{keysetNameCopy.revision(keyset.revision)}</span>
+            </>
+          )}
         </InternalLinkCardAction>
       </Heading>
       {period && (

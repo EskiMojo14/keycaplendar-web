@@ -2,6 +2,7 @@ import { useIsMutating, useMutation, useQueryClient } from "@tanstack/react-quer
 import { useServerFn } from "@tanstack/react-start";
 
 import { exploreFavouriteResultsFilter } from "#/routes/(keysets)/(explore)/-queries";
+import * as keysetNameCopy from "#/routes/(keysets)/-keyset-name-copy";
 import * as copy from "#/routes/(keysets)/search/-copy";
 import {
   favouriteKeysetsAccountOptions,
@@ -100,7 +101,7 @@ export function FavouriteAction({ keyset, accountId, selected }: FavouriteAction
       dispatch(showSnackbar({ message: copy.favourites.saveError, sound: "error" }));
     },
   });
-  const name = `${keyset.profile} ${keyset.colorway}`;
+  const name = keysetNameCopy.name(keyset);
   const displayedSelection = mutation.isPending ? !mutation.variables.selected : selected;
   return (
     <IconButton

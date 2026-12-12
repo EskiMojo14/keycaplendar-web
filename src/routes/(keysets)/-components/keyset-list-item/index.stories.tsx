@@ -102,6 +102,18 @@ export const SavingFavourite = meta.story({
   },
 });
 export const Mizu = meta.story({ args: { fixture: "wsMizu" } });
+export const Revision = meta.story({
+  args: {
+    signedIn: true,
+    keysetOverrides: { profile: "SA", colorway: "Pulse", revision: 3 },
+  },
+  play: async ({ canvas }) => {
+    const link = canvas.getByRole("link", { name: "SA Pulse r3" });
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute("href", `/keysets/${katLich.id}/SA%20Pulse%20r3`);
+    await expect(canvas.getByRole("button", { name: "Favourite SA Pulse r3" })).toBeVisible();
+  },
+});
 export const WithoutSeedColour = meta.story({
   args: { keysetOverrides: { seed_color: null, keyset_colors: [] } },
 });

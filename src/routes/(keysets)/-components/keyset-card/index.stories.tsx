@@ -102,6 +102,16 @@ export const Mizu = meta.story({
   },
 });
 
+export const Revision = meta.story({
+  args: { keysetOverrides: { profile: "SA", colorway: "Pulse", revision: 3 } },
+  play: async ({ canvas }) => {
+    const link = canvas.getByRole("link", { name: "SA Pulse r3" });
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute("href", `/keysets/${katLich.id}/SA%20Pulse%20r3`);
+    await expect(canvas.getByRole("img", { name: "SA Pulse r3 keycaps" })).toBeVisible();
+  },
+});
+
 export const Narrow = Default.extend({
   args: { containerWidth: 220 },
 });

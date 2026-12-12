@@ -10,6 +10,11 @@
     color: var(--md-sys-color-tertiary);
   }
 
+  &__revision {
+    font: var(--md-sys-typescale-body-medium);
+    letter-spacing: var(--md-sys-typescale-body-medium-letter-spacing);
+  }
+
   .list-item__overline,
   .list-item__supporting,
   .list-item__action > .list-item__text {

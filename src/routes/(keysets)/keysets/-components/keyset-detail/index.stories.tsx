@@ -73,6 +73,26 @@ export const Phone = meta.story({
   globals: { viewport: { value: "mobile2", isRotated: false } },
 });
 
+export const Revision = meta.story({
+  args: {
+    keyset: {
+      ...katLich,
+      profile: "SA",
+      colorway: "Pulse",
+      revision: 3,
+      thumbnail: katLichThumbnail,
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { name: "SA Pulse r3", level: 1 })).toBeVisible();
+    await expect(canvas.getByRole("img", { name: "SA Pulse r3 keycaps" })).toBeVisible();
+  },
+});
+
+export const RevisionOnPhone = Revision.extend({
+  globals: { viewport: { value: "mobile2", isRotated: false } },
+});
+
 export const SignedOut = meta.story({
   args: {
     actions: <PublicDetailActions shareUrl={shareUrl} seedColor="#dfcde7" accentColor="#eec06e" />,

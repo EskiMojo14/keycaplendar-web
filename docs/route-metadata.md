@@ -40,7 +40,8 @@ supplies its own canonical path without search parameters or fragments.
 path so it doesn't add a second canonical link to child pages.
 
 Keyset detail URLs use `/keysets/$id/{-$displayName}`. The optional final segment
-is the human-readable profile and colourway, encoded as a single path parameter.
+is the human-readable profile, colourway and recorded revision, encoded as a
+single path parameter (for example, `SA Pulse r3`).
 It never participates in catalogue queries or identifies a different keyset:
 the ID remains the sole lookup and query-cache key. Cards include their current
 name in links; legacy ID-only links remain valid.
@@ -50,6 +51,7 @@ and replaces a missing or outdated name with the loaded name.
 The replacement preserves search parameters, fragments
 and navigation state without adding a Back entry. Canonical and social page URLs
 include the loaded name, never an unverified name supplied in the URL.
+Page titles include the recorded revision too.
 
 The **Open page** links on cards and detail headings instead use the keyset's
 stored external `details` URL. They open a new tab and do not change the

@@ -5,6 +5,7 @@ import type { KeysetCardData } from "#/routes/(keysets)/-components/keyset-card"
 import * as cardCopy from "#/routes/(keysets)/-components/keyset-card/copy";
 import { formatKeysetSupportingDate } from "#/routes/(keysets)/-components/keyset-card/period";
 import { formatKeysetDesigners } from "#/routes/(keysets)/-keyset-designers";
+import * as keysetNameCopy from "#/routes/(keysets)/-keyset-name-copy";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { InternalLinkListItemAction, ListItem } from "#/shared/components/list";
@@ -43,7 +44,8 @@ export function KeysetListItem({
   columnEnd,
 }: KeysetListItemProps) {
   const [failedThumbnail, setFailedThumbnail] = useState<string | null>(null);
-  const name = `${keyset.profile} ${keyset.colorway}`;
+  const displayName = `${keyset.profile} ${keyset.colorway}`;
+  const name = keysetNameCopy.name(keyset);
   const palette = keysetPalette(keyset);
   const imageUnavailable = !keyset.thumbnail || failedThumbnail === keyset.thumbnail;
   const designers = formatKeysetDesigners(keyset.designers);
@@ -158,7 +160,13 @@ export function KeysetListItem({
             "--keyset-detail-transition": transitionEnabled ? `${transitionName}-name` : "none",
           }}
         >
-          {name}
+          {displayName}
+          {keyset.revision !== null && (
+            <>
+              {" "}
+              <span {...bem("revision")}>{keysetNameCopy.revision(keyset.revision)}</span>
+            </>
+          )}
         </span>
       </InternalLinkListItemAction>
     </ListItem>

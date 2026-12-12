@@ -5,6 +5,7 @@ import BEMHelper from "react-bem-helper";
 
 import { formatKeysetSupportingDate } from "#/routes/(keysets)/-components/keyset-card/period";
 import { formatKeysetDesigners } from "#/routes/(keysets)/-keyset-designers";
+import * as keysetNameCopy from "#/routes/(keysets)/-keyset-name-copy";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
 import { ExternalLinkButton } from "#/shared/components/buttons/button";
 import { StatusChip } from "#/shared/components/chip";
@@ -33,6 +34,7 @@ interface KeysetDetailProps {
     | "id"
     | "profile"
     | "colorway"
+    | "revision"
     | "seed_color"
     | "keyset_colors"
     | "designers"
@@ -53,7 +55,7 @@ export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
   const palette = keysetPalette(keyset);
   const designers = formatKeysetDesigners(keyset.designers);
   const transitionName = keysetTransitionName(keyset.id);
-  const name = `${keyset.profile} ${keyset.colorway}`;
+  const name = keysetNameCopy.name(keyset);
   const imageUnavailable = !keyset.thumbnail || failedThumbnail === keyset.thumbnail;
   const period = formatKeysetSupportingDate({
     icDate: keyset.ic_date,
@@ -86,7 +88,13 @@ export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
               </p>
             )}
             <h1 {...bem("name")} style={{ "--keyset-detail-transition": `${transitionName}-name` }}>
-              {name}
+              {keyset.profile} {keyset.colorway}
+              {keyset.revision !== null && (
+                <>
+                  {" "}
+                  <span {...bem("revision")}>{keysetNameCopy.revision(keyset.revision)}</span>
+                </>
+              )}
             </h1>
             {period && (
               <p

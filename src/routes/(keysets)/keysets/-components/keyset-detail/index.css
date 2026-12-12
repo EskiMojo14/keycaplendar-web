@@ -192,6 +192,16 @@
     }
   }
 
+  &__revision {
+    font: var(--md-sys-typescale-headline-large);
+    letter-spacing: var(--md-sys-typescale-headline-large-letter-spacing);
+
+    @media (--tablet-large) {
+      font: var(--md-sys-typescale-display-medium);
+      letter-spacing: var(--md-sys-typescale-display-medium-letter-spacing);
+    }
+  }
+
   &__period {
     inline-size: fit-content;
     max-inline-size: 100%;

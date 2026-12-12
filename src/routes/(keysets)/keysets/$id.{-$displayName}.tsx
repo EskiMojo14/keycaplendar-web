@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
+import * as keysetNameCopy from "#/routes/(keysets)/-keyset-name-copy";
 import { Wordmark } from "#/shared/components/wordmark";
 import { canEditKeysets } from "#/shared/lib/auth/account";
 import { keysetPalette } from "#/shared/lib/keysets";
@@ -38,7 +39,7 @@ export const Route = createFileRoute("/(keysets)/keysets/$id/{-$displayName}")({
           })
       : undefined;
     const { detail } = await promiseAllKeyed({ detail: keyset, memberships });
-    const latestDisplayName = `${detail.profile} ${detail.colorway}`;
+    const latestDisplayName = keysetNameCopy.name(detail);
     if (displayName !== latestDisplayName) {
       throw redirect({
         to: "/keysets/$id/{-$displayName}",
@@ -52,7 +53,7 @@ export const Route = createFileRoute("/(keysets)/keysets/$id/{-$displayName}")({
     return { ...detail, routePalette: keysetPalette(detail)?.selector };
   },
   head: ({ loaderData, params }) => {
-    const title = loaderData ? `${loaderData.profile} ${loaderData.colorway}` : undefined;
+    const title = loaderData ? keysetNameCopy.name(loaderData) : undefined;
     const metadata = pageMetadata({
       title,
       description: copy.description,
@@ -89,7 +90,7 @@ function RouteComponent() {
   const loadedPalette = keysetPalette(loadedKeyset);
   const refreshedPalette = palette?.href !== loadedPalette?.href ? palette : undefined;
   const { supabase, account } = Route.useRouteContext();
-  const displayName = `${keyset.profile} ${keyset.colorway}`;
+  const displayName = keysetNameCopy.name(keyset);
   const sharePath = `/keysets/${encodeURIComponent(keyset.id)}/${encodeURIComponent(displayName)}`;
   const shareUrl = new URL(sharePath, applicationOrigin).href;
   const actions = account ? (

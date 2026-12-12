@@ -64,6 +64,11 @@
     letter-spacing: var(--md-sys-typescale-headline-small-letter-spacing);
   }
 
+  &__revision {
+    font: var(--md-sys-typescale-title-large);
+    letter-spacing: var(--md-sys-typescale-title-large-letter-spacing);
+  }
+
   & &__designer {
     grid-row: designer;
     inline-size: fit-content;
