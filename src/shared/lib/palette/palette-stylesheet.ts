@@ -18,12 +18,14 @@ const declarationBlock = (styles: MaterialPaletteStyles) =>
     .map(([property, value]) => code.css`${property}:${String(value)}`)
     .join(";");
 
-export function hexToPaletteStylesheet(hex: string): string {
-  if (!isPaletteHex(hex)) {
+export function hexToPaletteStylesheet(hex: string, tertiaryHex?: string): string {
+  if (!isPaletteHex(hex) || (tertiaryHex !== undefined && !isPaletteHex(tertiaryHex))) {
     throw new RangeError("Palette hex must be a lowercase six-digit rrggbb value");
   }
-  const { standard, medium, high } = seedToMaterialPalettes(`#${hex}`);
-  const palette = `[${paletteAttribute}="${hex}"]`;
+  const tertiarySeed = tertiaryHex === undefined ? undefined : `#${tertiaryHex}`;
+  const { standard, medium, high } = seedToMaterialPalettes(`#${hex}`, tertiarySeed);
+  const paletteValue = tertiaryHex === undefined ? hex : `${hex}.${tertiaryHex}`;
+  const palette = `[${paletteAttribute}="${paletteValue}"]`;
   return contrastStylesheet(palette, {
     standard: declarationBlock(standard),
     medium: declarationBlock(medium),

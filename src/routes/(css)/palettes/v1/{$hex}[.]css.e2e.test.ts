@@ -24,6 +24,73 @@ test("serves an immutable palette stylesheet for canonical hex values only", asy
   }
 });
 
+test("serves a scoped, immutable stylesheet with a custom tertiary seed", async ({
+  request,
+  page,
+}) => {
+  const tertiary = "eec06e";
+  const response = await request.get(`/palettes/v1/${hex}/${tertiary}.css`);
+  expect(response.status()).toBe(200);
+  expect(response.headers()).toMatchObject({
+    "content-type": "text/css; charset=utf-8",
+    "cache-control": "public, max-age=31536000, immutable",
+    "x-content-type-options": "nosniff",
+  });
+  expect(await response.text()).toContain(`[data-palette="${hex}.${tertiary}"]`);
+
+  for (const [seed, accent] of [
+    ["7A3FD1", tertiary],
+    [hex, "EEC06E"],
+    ["12345", tertiary],
+    [hex, "1234567"],
+    [hex, "zzzzzz"],
+  ]) {
+    const missing = await request.get(`/palettes/v1/${seed}/${accent}.css`);
+    expect(missing.status(), `${seed}/${accent}`).toBe(404);
+  }
+
+  await page.goto("/");
+  const resolved = await page.evaluate(
+    async ({ seed, accent }) => {
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = `/palettes/v1/${seed}/${accent}.css`;
+      const loaded = new Promise((resolve, reject) => {
+        link.addEventListener("load", resolve, { once: true });
+        link.addEventListener("error", reject, { once: true });
+      });
+      document.head.append(link);
+      await loaded;
+      return ["standard", "medium", "high"].map((contrast) => {
+        const wrapper = document.createElement("div");
+        wrapper.dataset.contrast = contrast;
+        const element = document.createElement("div");
+        element.dataset.palette = `${seed}.${accent}`;
+        wrapper.append(element);
+        document.body.append(wrapper);
+        const styles = getComputedStyle(element);
+        const result = {
+          primary: styles.getPropertyValue("--md-sys-color-primary").trim(),
+          tertiary: styles.getPropertyValue("--md-sys-color-tertiary").trim(),
+          lightness: styles.getPropertyValue("--md-sys-color-tertiary-is-light-in-dark").trim(),
+        };
+        wrapper.remove();
+        return result;
+      });
+    },
+    { seed: hex, accent: tertiary },
+  );
+  const accented = seedToMaterialPalettes(`#${hex}`, `#${tertiary}`);
+  expect(resolved).toEqual(
+    (["standard", "medium", "high"] as const).map((contrast) => ({
+      primary: accented[contrast]["--md-sys-color-primary"],
+      tertiary: accented[contrast]["--md-sys-color-tertiary"],
+      lightness: accented[contrast]["--md-sys-color-tertiary-is-light-in-dark"],
+    })),
+  );
+  expect(resolved[0]?.tertiary).not.toBe(palettes.standard["--md-sys-color-tertiary"]);
+});
+
 test("applies the palette for each theme and contrast", async ({ page }) => {
   await page.goto("/");
   await page.evaluate(async (paletteHex) => {

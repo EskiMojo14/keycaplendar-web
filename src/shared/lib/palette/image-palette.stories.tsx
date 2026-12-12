@@ -5,10 +5,12 @@ import { expect, userEvent, waitFor } from "storybook/test";
 import { Button } from "#/shared/components/buttons/button";
 import { Card } from "#/shared/components/card";
 import type { CardVariant } from "#/shared/components/card";
+import { ColorField } from "#/shared/components/color-picker";
 import { code } from "#/utils";
 import preview from "#storybook/preview";
 
 import { imageToSeedColor } from "./image-palette";
+import { isPaletteHex } from "./palette-stylesheet";
 
 import "./image-palette.stories.css";
 
@@ -174,6 +176,78 @@ function ImagePaletteDemo({ variant }: ImagePaletteDemoProps) {
   );
 }
 
+function CustomTertiaryDemo({ variant }: ImagePaletteDemoProps) {
+  const [primary, setPrimary] = useState("#dfcde7");
+  const [tertiary, setTertiary] = useState("#eec06e");
+  const primaryHex = primary.startsWith("#") ? primary.slice(1).toLowerCase() : "";
+  const tertiaryHex = tertiary.startsWith("#") ? tertiary.slice(1).toLowerCase() : "";
+  const validPrimary = isPaletteHex(primaryHex);
+  const validTertiary = isPaletteHex(tertiaryHex);
+
+  return (
+    <div {...bem()}>
+      <header>
+        <h1>Custom tertiary palette</h1>
+        <p>
+          Compare a generated tertiary colour with a custom one. Use the theme and contrast controls
+          to explore both palettes.
+        </p>
+      </header>
+      <ColorField
+        label="Primary seed"
+        value={primary}
+        onValueChange={setPrimary}
+        error={validPrimary ? undefined : "Enter a six-digit hex colour."}
+      />
+      <ColorField
+        label="Tertiary seed"
+        value={tertiary}
+        onValueChange={setTertiary}
+        error={validTertiary ? undefined : "Enter a six-digit hex colour."}
+      />
+      {validPrimary && validTertiary ? (
+        <div {...bem({ element: "comparison" })}>
+          <link rel="stylesheet" href={`/palettes/v1/${primaryHex}.css`} precedence="palette" />
+          <link
+            rel="stylesheet"
+            href={`/palettes/v1/${primaryHex}/${tertiaryHex}.css`}
+            precedence="palette"
+          />
+          {[
+            {
+              name: "Generated tertiary",
+              palette: primaryHex,
+              description: `Primary #${primaryHex}`,
+            },
+            {
+              name: "Custom tertiary",
+              palette: `${primaryHex}.${tertiaryHex}`,
+              description: `Primary #${primaryHex}, tertiary #${tertiaryHex}`,
+            },
+          ].map(({ name, palette, description }) => (
+            <Card key={name} variant={variant} data-palette={palette}>
+              <h2>{name}</h2>
+              <p>{description}</p>
+              <div {...bem({ element: "swatches" })}>
+                <div {...bem({ element: "swatch", modifiers: ["primary"] })}>Primary</div>
+                <div {...bem({ element: "swatch", modifiers: ["primary-container"] })}>
+                  Primary container
+                </div>
+                <div {...bem({ element: "swatch", modifiers: ["tertiary"] })}>Tertiary</div>
+                <div {...bem({ element: "swatch", modifiers: ["tertiary-container"] })}>
+                  Tertiary container
+                </div>
+              </div>
+            </Card>
+          ))}
+        </div>
+      ) : (
+        <output>Enter both seed colours to preview the palettes.</output>
+      )}
+    </div>
+  );
+}
+
 const meta = preview.meta({
   title: "Foundations/Image Palette",
   component: Card,
@@ -192,6 +266,35 @@ const meta = preview.meta({
 });
 
 export const UploadableImage = meta.story({});
+
+export const CustomTertiary = meta.story({
+  render: ({ variant }) => <CustomTertiaryDemo variant={variant} />,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Compare palettes from the same primary seed with generated and custom tertiary colours.",
+      },
+    },
+  },
+});
+
+export const CustomTertiaryInteraction = CustomTertiary.extend({
+  tags: ["!dev"],
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { name: "Generated tertiary" })).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "Custom tertiary" })).toBeVisible();
+    const field = canvas.getByRole("textbox", { name: "Tertiary seed" });
+    await userEvent.clear(field);
+    await waitFor(() =>
+      expect(canvas.getByRole("status")).toHaveTextContent("Enter both seed colours"),
+    );
+    await userEvent.type(field, "#336699");
+    await userEvent.tab();
+    await expect(field).toHaveValue("#336699");
+    await expect(canvas.getByText("Primary #dfcde7, tertiary #336699")).toBeVisible();
+  },
+});
 
 export const UploadInteraction = UploadableImage.extend({
   tags: ["!dev"],

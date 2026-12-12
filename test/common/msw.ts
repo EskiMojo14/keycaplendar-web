@@ -22,6 +22,26 @@ const paletteStylesheetHandler = http.get("/palettes/v1/:hex.css", ({ params }) 
   });
 });
 
+const twoSeedPaletteStylesheetHandler = http.get(
+  "/palettes/v1/:seed/:tertiary.css",
+  ({ params }) => {
+    const { seed, tertiary } = params;
+    if (
+      typeof seed !== "string" ||
+      typeof tertiary !== "string" ||
+      !isPaletteHex(seed) ||
+      !isPaletteHex(tertiary)
+    ) {
+      return new HttpResponse(null, { status: 404 });
+    }
+
+    const stylesheet = hexToPaletteStylesheet(seed, tertiary);
+    return new HttpResponse(stylesheet, {
+      headers: { "Content-Type": "text/css; charset=utf-8" },
+    });
+  },
+);
+
 const extendedColorStylesheetHandler = http.get("/extended-colors/v1/:hex.css", ({ params }) => {
   const { hex } = params;
   if (typeof hex !== "string" || !isPaletteHex(hex)) return new HttpResponse(null, { status: 404 });
@@ -73,6 +93,12 @@ export function bypassLocalRequests(appUrls: ReadonlyArray<string>): UnhandledFr
 
 export function enableMsw() {
   if (network.readyState === NetworkReadyState.DISABLED)
-    network.configure({ handlers: [paletteStylesheetHandler, extendedColorStylesheetHandler] });
+    network.configure({
+      handlers: [
+        paletteStylesheetHandler,
+        twoSeedPaletteStylesheetHandler,
+        extendedColorStylesheetHandler,
+      ],
+    });
   return network.enable();
 }

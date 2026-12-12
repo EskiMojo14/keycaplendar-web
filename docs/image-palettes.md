@@ -41,6 +41,18 @@ grayscale image), extraction returns `null`. Leave palette styles unset so the
 app's default theme applies.
 Palette generation takes a seed in the same format (others throw `RangeError`)
 and builds a Tonal Spot scheme without quantizing or scoring again.
+An optional tertiary seed in the same format supplies the tertiary tonal
+palette without changing the primary seed:
+
+```ts
+import { seedToMaterialPalette, seedToMaterialPalettes } from "#/shared/lib/palette/image-palette";
+
+const accented = seedToMaterialPalette("#514064", "standard", "#eec06e");
+const accentedContrasts = seedToMaterialPalettes("#514064", "#eec06e");
+```
+
+The tertiary seed's hue and chroma inform the generated roles; the displayed
+colours vary with theme and contrast and are not exact colour matches.
 
 The palette is a plain, serializable object of `--md-sys-color-*` properties,
 including every system role in the existing palette and the library's additional
@@ -107,6 +119,19 @@ Increment the `v1` path segment whenever the generated output changes, such as
 after upgrading Material Color Utilities or changing the role list or lightness
 flags. Otherwise, cached clients will keep using stale palettes. Don't link
 a stylesheet when the seed is `null`; the default theme applies.
+
+To supply a custom tertiary seed, link
+`/palettes/v1/<primary-hex>/<tertiary-hex>.css` and use both hex values,
+separated by a dot, in `data-palette`:
+
+```tsx
+<link rel="stylesheet" href="/palettes/v1/514064/eec06e.css" />
+<section data-palette="514064.eec06e">Keyset-themed content</section>
+```
+
+Both hex values must be lowercase six-digit sRGB values without `#`. This
+stylesheet uses the same theme, contrast and cache behaviour as the single-seed
+stylesheet and can coexist with it.
 
 Prefer a thumbnail for large images, and avoid recomputing the palette on every
 render. Different image decoders can produce different pixels; use the same
@@ -243,6 +268,10 @@ variables to the swatches and chip, and reads those variables for the value
 labels. The displayed values include both light and dark colours.
 
 ## Storybook demo
+
+Open **Foundations / Image Palette / Custom Tertiary** to compare the
+generated tertiary palette with one from a custom tertiary seed. Edit either
+seed and use the theme and contrast controls to explore the generated roles.
 
 Open **Foundations / Image Palette / Uploadable Image** to upload a local image
 and preview its palette on a card and buttons. Extraction uses a thumbnail with

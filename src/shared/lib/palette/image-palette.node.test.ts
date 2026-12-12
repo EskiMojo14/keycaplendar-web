@@ -145,6 +145,43 @@ test("rebuilds the image palettes at every contrast from a stored seed", () => {
   expect(seedToMaterialPalette(seedColor, "high")).toEqual(palettes.high);
 });
 
+test("uses a separate tertiary seed at every contrast without changing the primary palette", () => {
+  const normal = seedToMaterialPalettes("#514064");
+  const accented = seedToMaterialPalettes("#514064", "#eec06e");
+
+  for (const contrast of ["standard", "medium", "high"] as const) {
+    const palette = accented[contrast];
+    expect(seedToMaterialPalette("#514064", contrast, "#eec06e")).toEqual(palette);
+    const unchangedRoles = Object.entries(palette).filter(
+      ([property]) => !property.includes("tertiary"),
+    );
+    const originalRoles = Object.entries(normal[contrast]).filter(
+      ([property]) => !property.includes("tertiary"),
+    );
+    expect(unchangedRoles).toEqual(originalRoles);
+    expect(palette["--md-sys-color-tertiary"]).not.toBe(
+      normal[contrast]["--md-sys-color-tertiary"],
+    );
+    for (const [background, foreground] of [
+      ["tertiary", "on-tertiary"],
+      ["tertiary-container", "on-tertiary-container"],
+    ]) {
+      const backgrounds = palette[`--md-sys-color-${background}`]?.match(/#[\da-f]{6}/g);
+      const foregrounds = palette[`--md-sys-color-${foreground}`]?.match(/#[\da-f]{6}/g);
+      expect(backgrounds).toHaveLength(2);
+      expect(foregrounds).toHaveLength(2);
+      for (const index of [0, 1]) {
+        const backgroundHex = backgrounds?.[index];
+        const foregroundHex = foregrounds?.[index];
+        if (!backgroundHex || !foregroundHex) throw new Error("Missing light/dark role pair");
+        const backgroundTone = lstarFromArgb(argbFromHex(backgroundHex));
+        const foregroundTone = lstarFromArgb(argbFromHex(foregroundHex));
+        expect(Contrast.ratioOfTones(backgroundTone, foregroundTone)).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  }
+});
+
 test("returns no seed or palette for a grayscale image", () => {
   const image = { width: 1, height: 1, data: new Uint8Array([128, 128, 128, 255]) };
   expect(imageToSeedColor(image)).toBeNull();
@@ -167,6 +204,8 @@ test.each(["#fff", "#ff000080", "#FF0000", "#xx0000", "#ff0000\n"])(
   (seedColor) => {
     expect(() => seedToMaterialPalette(seedColor)).toThrow(RangeError);
     expect(() => seedToMaterialPalettes(seedColor)).toThrow(RangeError);
+    expect(() => seedToMaterialPalette("#ff0000", "standard", seedColor)).toThrow(RangeError);
+    expect(() => seedToMaterialPalettes("#ff0000", seedColor)).toThrow(RangeError);
   },
 );
 

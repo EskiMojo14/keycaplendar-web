@@ -1,12 +1,15 @@
 import {
   argbFromHex,
   argbFromRgb,
+  DynamicScheme,
   Hct,
   hexFromArgb,
   MaterialDynamicColors,
   QuantizerCelebi,
   SchemeTonalSpot,
   Score,
+  TonalPalette,
+  Variant,
 } from "@material/material-color-utilities";
 import type { CSSProperties } from "react";
 
@@ -100,9 +103,24 @@ export function materialPaletteRoles() {
   }));
 }
 
-function createMaterialPalette(sourceHct: Hct, contrast: number): MaterialPaletteStyles {
-  const light = new SchemeTonalSpot(sourceHct, false, contrast);
-  const dark = new SchemeTonalSpot(sourceHct, true, contrast);
+function createMaterialPalette(
+  sourceHct: Hct,
+  contrast: number,
+  tertiaryHct?: Hct,
+): MaterialPaletteStyles {
+  const tertiaryPalette = tertiaryHct && TonalPalette.fromHct(tertiaryHct);
+  const scheme = (isDark: boolean) =>
+    tertiaryPalette
+      ? new DynamicScheme({
+          sourceColorHct: sourceHct,
+          isDark,
+          contrastLevel: contrast,
+          variant: Variant.TONAL_SPOT,
+          tertiaryPalette,
+        })
+      : new SchemeTonalSpot(sourceHct, isDark, contrast);
+  const light = scheme(false);
+  const dark = scheme(true);
   const styles: MaterialPaletteStyles = {};
   for (const { role, property } of materialPaletteRoles()) {
     const lightArgb = role.getArgb(light);
@@ -119,17 +137,25 @@ function createMaterialPalette(sourceHct: Hct, contrast: number): MaterialPalett
 export function seedToMaterialPalette(
   seedColor: string,
   contrast: keyof MaterialPalettes = "standard",
+  tertiarySeedColor?: string,
 ): MaterialPaletteStyles {
   const sourceHct = hctFromSeedColor(seedColor);
-  return createMaterialPalette(sourceHct, contrastLevels[contrast]);
+  const tertiaryHct =
+    tertiarySeedColor === undefined ? undefined : hctFromSeedColor(tertiarySeedColor);
+  return createMaterialPalette(sourceHct, contrastLevels[contrast], tertiaryHct);
 }
 
-export function seedToMaterialPalettes(seedColor: string): MaterialPalettes {
+export function seedToMaterialPalettes(
+  seedColor: string,
+  tertiarySeedColor?: string,
+): MaterialPalettes {
   const sourceHct = hctFromSeedColor(seedColor);
+  const tertiaryHct =
+    tertiarySeedColor === undefined ? undefined : hctFromSeedColor(tertiarySeedColor);
   return {
-    standard: createMaterialPalette(sourceHct, contrastLevels.standard),
-    medium: createMaterialPalette(sourceHct, contrastLevels.medium),
-    high: createMaterialPalette(sourceHct, contrastLevels.high),
+    standard: createMaterialPalette(sourceHct, contrastLevels.standard, tertiaryHct),
+    medium: createMaterialPalette(sourceHct, contrastLevels.medium, tertiaryHct),
+    high: createMaterialPalette(sourceHct, contrastLevels.high, tertiaryHct),
   };
 }
 
