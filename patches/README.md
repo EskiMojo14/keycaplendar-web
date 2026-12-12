@@ -1,12 +1,5 @@
 # Dependency patches
 
-- [Netlify Edge Functions Dev 2.0.11](@netlify__edge-functions-dev@2.0.11.patch):
-  Replace the obsolete Deno `--allow-scripts` flag with
-  `--node-modules-dir=manual`, matching
-  [upstream PR #790](https://github.com/netlify/primitives/pull/790).
-  Remove after upgrading to a release containing the fix and verifying the
-  E2E development server starts with the current Deno runtime.
-
 - [Material Color Utilities 0.4.0](@material__material-color-utilities@0.4.0.patch):
   Add missing `.js` extensions to relative imports in published JavaScript and
   declaration files. The upstream barrel import otherwise fails in strict Node
