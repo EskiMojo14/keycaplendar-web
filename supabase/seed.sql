@@ -1226,4 +1226,26 @@ WHERE NOT EXISTS (
     AND listings.gb_end IS NOT DISTINCT FROM seed.gb_end
 );
 
+INSERT INTO public.color_systems (name, is_generic)
+VALUES ('Pantone', false)
+ON CONFLICT (name) DO NOTHING;
+
+INSERT INTO public.colors (system_name, code, hex)
+VALUES
+  ('Pantone', '2008 C', '#eec06e'),
+  ('Pantone', '2085 C', '#dfcde7'),
+  ('Pantone', '4126 C', '#514064'),
+  ('Pantone', '4119 C', '#3f3843')
+ON CONFLICT (system_name, code) DO NOTHING;
+
+INSERT INTO public.keyset_colors (keyset_id, system_name, color_code)
+VALUES
+  ('4RISZuuZy4k9O6467FHm', 'Pantone', '2008 C'),
+  ('4RISZuuZy4k9O6467FHm', 'Pantone', '2085 C'),
+  ('4RISZuuZy4k9O6467FHm', 'Pantone', '4126 C'),
+  ('4RISZuuZy4k9O6467FHm', 'Pantone', '4119 C'),
+  ('4RISZuuZy4k9O6467FHm', 'Generic', 'Purple'),
+  ('4RISZuuZy4k9O6467FHm', 'Generic', 'Yellow')
+ON CONFLICT (keyset_id, system_name, color_code) DO NOTHING;
+
 COMMIT;
