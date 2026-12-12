@@ -5,7 +5,7 @@
       "label": "Start app",
       "type": "process",
       "command": "vpr",
-      "args": ["dev", "--open"],
+      "args": ["dev"],
       "problemMatcher": [],
       "presentation": {
         "group": "development-services",
@@ -16,7 +16,7 @@
       "label": "Start Storybook",
       "type": "process",
       "command": "vpr",
-      "args": ["storybook", "--open"],
+      "args": ["storybook"],
       "problemMatcher": [],
       "presentation": {
         "group": "development-services",
