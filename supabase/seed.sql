@@ -1248,4 +1248,13 @@ VALUES
   ('4RISZuuZy4k9O6467FHm', 'Generic', 'Yellow')
 ON CONFLICT (keyset_id, system_name, color_code) DO NOTHING;
 
+UPDATE public.keyset_colors
+SET is_primary = false, is_accent = false
+WHERE keyset_id = '4RISZuuZy4k9O6467FHm' AND (is_primary OR is_accent);
+
+UPDATE public.keyset_colors
+SET is_primary = color_code = '2085 C', is_accent = color_code = '2008 C'
+WHERE keyset_id = '4RISZuuZy4k9O6467FHm'
+  AND system_name = 'Pantone' AND color_code IN ('2085 C', '2008 C');
+
 COMMIT;

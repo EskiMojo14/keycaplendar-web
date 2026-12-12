@@ -343,8 +343,14 @@ existing colours only to their own sets. Everyone can read the systems, codes,
 and links.
 System names and codes are unique ignoring case within their scope and cannot
 have surrounding spaces. Renaming a system or code preserves its links;
-deleting one removes its dependent colours or links. These colour references
-are separate from the thumbnail-derived [palette seed](image-palettes.md).
+deleting one removes its dependent colours or links. Each set may designate
+one assigned colour as primary and one as accent; the same colour can serve
+both roles. A selection must have a hex value when chosen. Editors, admins,
+and linked designers can call `set_keyset_palette` to replace or clear both
+roles atomically; it rejects unassigned colours and serialises changes for the
+same set. Direct assignments remain subject to the same role uniqueness and
+hex requirements. Removing a selected colour or clearing its hex leaves the
+[palette fallback](image-palettes.md#store-the-seed-on-the-keyset) in use.
 The Colours management tab displays systems separately and groups colours by
 system. Search matches system names and colour codes; each list loads more
 results as it is scrolled. Editors can manage colour codes with optional hex

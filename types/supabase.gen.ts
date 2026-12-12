@@ -293,6 +293,8 @@ export type Database = {
         Row: {
           color_code: string;
           created_at: string;
+          is_accent: boolean;
+          is_primary: boolean;
           keyset_id: string;
           system_name: string;
         };
@@ -300,12 +302,16 @@ export type Database = {
         Insert: {
           color_code: string;
           created_at?: string;
+          is_accent?: boolean;
+          is_primary?: boolean;
           keyset_id: string;
           system_name: string;
         };
         Update: {
           color_code?: string;
           created_at?: string;
+          is_accent?: boolean;
+          is_primary?: boolean;
           keyset_id?: string;
           system_name?: string;
         };
@@ -641,6 +647,7 @@ export type Database = {
       };
       user_settings: {
         Row: {
+          accent_color: string | null;
           contrast: Database["public"]["Enums"]["contrast_preference"] | null;
           density: Database["public"]["Enums"]["density_preference"] | null;
           haptics: boolean | null;
@@ -652,6 +659,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          accent_color?: string | null;
           contrast?: Database["public"]["Enums"]["contrast_preference"] | null;
           density?: Database["public"]["Enums"]["density_preference"] | null;
           haptics?: boolean | null;
@@ -662,6 +670,7 @@ export type Database = {
           view?: Database["public"]["Enums"]["view_preference"] | null;
         };
         Update: {
+          accent_color?: string | null;
           contrast?: Database["public"]["Enums"]["contrast_preference"] | null;
           density?: Database["public"]["Enums"]["density_preference"] | null;
           haptics?: boolean | null;
@@ -1136,6 +1145,16 @@ export type Database = {
           isOneToOne: false;
           isSetofReturn: true;
         };
+      };
+      set_keyset_palette: {
+        Args: {
+          p_accent_code?: string;
+          p_accent_system?: string;
+          p_keyset_id: string;
+          p_primary_code?: string;
+          p_primary_system?: string;
+        };
+        Returns: undefined;
       };
       sort_designer: {
         Args: { "": Database["public"]["Views"]["keysets_with_status"]["Row"] };
