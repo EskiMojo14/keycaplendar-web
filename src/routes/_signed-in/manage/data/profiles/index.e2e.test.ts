@@ -8,10 +8,15 @@ import {
   databaseFixtures,
   expect,
   seedKeysets,
+  supabaseFixtures,
   test as base,
 } from "#e2e/fixtures";
 
-const test = base.extend(authenticationFixtures).extend(databaseFixtures).extend(adminFixtures);
+const test = base
+  .extend(authenticationFixtures)
+  .extend(databaseFixtures)
+  .extend(adminFixtures)
+  .extend(supabaseFixtures);
 
 test("searches and opens profiles beyond the API page limit", async ({ page, network }) => {
   const profiles = Array.from({ length: 1001 }, (_, index) => ({
@@ -37,19 +42,26 @@ test("searches and opens profiles beyond the API page limit", async ({ page, net
   await expect(page.getByRole("textbox", { name: "Name" })).toHaveValue("Profile 1000");
 });
 
-test("only unused profiles can be deleted", async ({ page, localDatabase, testStack }) => {
+test("only unused profiles can be deleted", async ({ page, supabaseAdmin, testStack }) => {
   const suffix = randomUUID();
   const usedProfile = `Used ${suffix}`;
   const unusedProfile = `Unused ${suffix}`;
   const designer = `Designer ${suffix}`;
   const keysetId = `profile-${suffix}`;
   testStack.defer(async () => {
-    await localDatabase.sql`DELETE FROM public.keysets WHERE id = ${keysetId}`;
-    await localDatabase.sql`DELETE FROM public.profiles WHERE name IN (${usedProfile}, ${unusedProfile})`;
-    await localDatabase.sql`DELETE FROM public.designers WHERE username = ${designer}`;
+    await supabaseAdmin.from("keysets").delete().eq("id", keysetId).throwOnError();
+    await supabaseAdmin
+      .from("profiles")
+      .delete()
+      .in("name", [usedProfile, unusedProfile])
+      .throwOnError();
+    await supabaseAdmin.from("designers").delete().eq("username", designer).throwOnError();
   });
-  await localDatabase.sql`INSERT INTO public.profiles (name) VALUES (${usedProfile}), (${unusedProfile})`;
-  await localDatabase.sql`INSERT INTO public.designers (username) VALUES (${designer})`;
+  await supabaseAdmin
+    .from("profiles")
+    .insert([{ name: usedProfile }, { name: unusedProfile }])
+    .throwOnError();
+  await supabaseAdmin.from("designers").insert({ username: designer }).throwOnError();
   await seedKeysets([
     {
       id: keysetId,
@@ -79,12 +91,12 @@ test("only unused profiles can be deleted", async ({ page, localDatabase, testSt
 
 test("creates a Cherry profile and clears the form when reopened", async ({
   page,
-  localDatabase,
+  supabaseAdmin,
   testStack,
 }) => {
   const profile = `New ${randomUUID()}`;
   testStack.defer(async () => {
-    await localDatabase.sql`DELETE FROM public.profiles WHERE name = ${profile}`;
+    await supabaseAdmin.from("profiles").delete().eq("name", profile).throwOnError();
   });
 
   await page.goto("/manage/data/profiles");
@@ -96,10 +108,13 @@ test("creates a Cherry profile and clears the form when reopened", async ({
   await expect(dialog).not.toBeVisible();
   await expect(page.getByText(profile, { exact: true })).toBeVisible();
 
-  const { rows } = await localDatabase.sql<{ cherry: boolean }>`
-    SELECT cherry FROM public.profiles WHERE name = ${profile}
-  `;
-  expect(rows).toEqual([{ cherry: true }]);
+  const { data } = await supabaseAdmin
+    .from("profiles")
+    .select("cherry")
+    .eq("name", profile)
+    .single()
+    .throwOnError();
+  expect(data.cherry).toBe(true);
 
   await page.getByRole("button", { name: "Create profile" }).click();
   await expect(dialog.getByRole("textbox", { name: "Name" })).toHaveValue("");
@@ -108,7 +123,7 @@ test("creates a Cherry profile and clears the form when reopened", async ({
 
 test("keeps a reopened creation draft when an earlier submission finishes", async ({
   page,
-  localDatabase,
+  supabaseAdmin,
   testStack,
 }) => {
   const profile = `Pending ${randomUUID()}`;
@@ -116,7 +131,7 @@ test("keeps a reopened creation draft when an earlier submission finishes", asyn
   const requestStarted = Promise.withResolvers<void>();
   const releaseRequest = Promise.withResolvers<void>();
   testStack.defer(async () => {
-    await localDatabase.sql`DELETE FROM public.profiles WHERE name = ${profile}`;
+    await supabaseAdmin.from("profiles").delete().eq("name", profile).throwOnError();
   });
   testStack.defer(() => releaseRequest.resolve());
   await page.route("**/rest/v1/profiles*", async (route) => {
@@ -155,16 +170,20 @@ test("keeps a reopened creation draft when an earlier submission finishes", asyn
 
 test("shows creation errors inside the dialog and allows a retry", async ({
   page,
-  localDatabase,
+  supabaseAdmin,
   testStack,
 }) => {
   const suffix = randomUUID();
   const existing = `Existing ${suffix}`;
   const replacement = `Replacement ${suffix}`;
   testStack.defer(async () => {
-    await localDatabase.sql`DELETE FROM public.profiles WHERE name IN (${existing}, ${replacement})`;
+    await supabaseAdmin
+      .from("profiles")
+      .delete()
+      .in("name", [existing, replacement])
+      .throwOnError();
   });
-  await localDatabase.sql`INSERT INTO public.profiles (name) VALUES (${existing})`;
+  await supabaseAdmin.from("profiles").insert({ name: existing }).throwOnError();
 
   await page.goto("/manage/data/profiles");
   await page.getByRole("button", { name: "Create profile" }).click();
@@ -185,7 +204,7 @@ test("shows creation errors inside the dialog and allows a retry", async ({
 
 test("edits a profile and updates its associated keysets", async ({
   page,
-  localDatabase,
+  supabaseAdmin,
   testStack,
 }) => {
   const suffix = randomUUID();
@@ -196,12 +215,22 @@ test("edits a profile and updates its associated keysets", async ({
   const keysetId = `profile-update-${suffix}`;
   const colorway = `Example${suffix.replaceAll("-", "")}`;
   testStack.defer(async () => {
-    await localDatabase.sql`DELETE FROM public.keysets WHERE id = ${keysetId}`;
-    await localDatabase.sql`DELETE FROM public.profiles WHERE name IN (${original}, ${renamed}, ${other})`;
-    await localDatabase.sql`DELETE FROM public.designers WHERE username = ${designer}`;
+    await supabaseAdmin.from("keysets").delete().eq("id", keysetId).throwOnError();
+    await supabaseAdmin
+      .from("profiles")
+      .delete()
+      .in("name", [original, renamed, other])
+      .throwOnError();
+    await supabaseAdmin.from("designers").delete().eq("username", designer).throwOnError();
   });
-  await localDatabase.sql`INSERT INTO public.profiles (name, cherry) VALUES (${original}, true), (${other}, false)`;
-  await localDatabase.sql`INSERT INTO public.designers (username) VALUES (${designer})`;
+  await supabaseAdmin
+    .from("profiles")
+    .insert([
+      { name: original, cherry: true },
+      { name: other, cherry: false },
+    ])
+    .throwOnError();
+  await supabaseAdmin.from("designers").insert({ username: designer }).throwOnError();
   await seedKeysets([
     {
       id: keysetId,
@@ -230,12 +259,22 @@ test("edits a profile and updates its associated keysets", async ({
   await expect(dialog).not.toBeVisible();
   await expect(page.getByRole("button", { name: `Edit ${renamed}` })).toBeVisible();
 
-  const { rows } = await localDatabase.sql<{ profile: string; cherry: boolean }>`
-    SELECT keysets.profile, profiles.cherry
-    FROM public.keysets JOIN public.profiles ON profiles.name = keysets.profile
-    WHERE keysets.id = ${keysetId}
-  `;
-  expect(rows).toEqual([{ profile: renamed, cherry: false }]);
+  const { data: keyset } = await supabaseAdmin
+    .from("keysets")
+    .select("profile")
+    .eq("id", keysetId)
+    .single()
+    .throwOnError();
+  const { data: profile } = await supabaseAdmin
+    .from("profiles")
+    .select("cherry")
+    .eq("name", keyset.profile)
+    .single()
+    .throwOnError();
+  expect({ profile: keyset.profile, cherry: profile.cherry }).toEqual({
+    profile: renamed,
+    cherry: false,
+  });
 
   await page.getByRole("button", { name: `Edit ${other}` }).click();
   await expect(name).toHaveValue(other);
@@ -252,7 +291,7 @@ test("edits a profile and updates its associated keysets", async ({
 
 test("retains edits after an update fails and allows a retry", async ({
   page,
-  localDatabase,
+  supabaseAdmin,
   testStack,
 }) => {
   const suffix = randomUUID();
@@ -260,9 +299,16 @@ test("retains edits after an update fails and allows a retry", async ({
   const existing = `Existing ${suffix}`;
   const renamed = `Renamed ${suffix}`;
   testStack.defer(async () => {
-    await localDatabase.sql`DELETE FROM public.profiles WHERE name IN (${original}, ${existing}, ${renamed})`;
+    await supabaseAdmin
+      .from("profiles")
+      .delete()
+      .in("name", [original, existing, renamed])
+      .throwOnError();
   });
-  await localDatabase.sql`INSERT INTO public.profiles (name) VALUES (${original}), (${existing})`;
+  await supabaseAdmin
+    .from("profiles")
+    .insert([{ name: original }, { name: existing }])
+    .throwOnError();
 
   await page.goto("/manage/data/profiles");
   await page.getByRole("button", { name: `Edit ${original}` }).click();
@@ -282,19 +328,19 @@ test("retains edits after an update fails and allows a retry", async ({
 
 test("reports an update when the selected profile has been deleted", async ({
   page,
-  localDatabase,
+  supabaseAdmin,
   testStack,
 }) => {
   const original = `Removed ${randomUUID()}`;
   testStack.defer(async () => {
-    await localDatabase.sql`DELETE FROM public.profiles WHERE name = ${original}`;
+    await supabaseAdmin.from("profiles").delete().eq("name", original).throwOnError();
   });
-  await localDatabase.sql`INSERT INTO public.profiles (name) VALUES (${original})`;
+  await supabaseAdmin.from("profiles").insert({ name: original }).throwOnError();
 
   await page.goto("/manage/data/profiles");
   await page.getByRole("button", { name: `Edit ${original}` }).click();
   const dialog = page.getByRole("alertdialog", { name: "Edit profile" });
-  await localDatabase.sql`DELETE FROM public.profiles WHERE name = ${original}`;
+  await supabaseAdmin.from("profiles").delete().eq("name", original).throwOnError();
   await dialog.getByRole("button", { name: "Save" }).click();
   await expect(dialog.getByRole("alert")).toHaveText("Failed to update profile");
   await expect(dialog.getByRole("textbox", { name: "Name" })).toHaveValue(original);
@@ -317,15 +363,15 @@ test("closes the creation dialog when leaving the route through browser history"
 
 test("keeps the profile list and offers a retry when a refresh fails", async ({
   page,
-  localDatabase,
+  supabaseAdmin,
   network,
   testStack,
 }) => {
   const profile = `Refresh ${randomUUID()}`;
   testStack.defer(async () => {
-    await localDatabase.sql`DELETE FROM public.profiles WHERE name = ${profile}`;
+    await supabaseAdmin.from("profiles").delete().eq("name", profile).throwOnError();
   });
-  await localDatabase.sql`INSERT INTO public.profiles (name) VALUES (${profile})`;
+  await supabaseAdmin.from("profiles").insert({ name: profile }).throwOnError();
   await page.goto("/manage/data/profiles");
   await expect(page.getByText(profile, { exact: true })).toBeVisible();
 
@@ -348,12 +394,12 @@ test("keeps the profile list and offers a retry when a refresh fails", async ({
 
 test("refreshes Explore profile options after creation and deletion", async ({
   page,
-  localDatabase,
+  supabaseAdmin,
   testStack,
 }) => {
   const profile = `Filter ${randomUUID()}`;
   testStack.defer(async () => {
-    await localDatabase.sql`DELETE FROM public.profiles WHERE name = ${profile}`;
+    await supabaseAdmin.from("profiles").delete().eq("name", profile).throwOnError();
   });
 
   await page.goto("/");

@@ -7,10 +7,15 @@ import {
   authenticationFixtures,
   databaseFixtures,
   expect,
+  supabaseFixtures,
   test as base,
 } from "#e2e/fixtures";
 
-const test = base.extend(authenticationFixtures).extend(databaseFixtures).extend(adminFixtures);
+const test = base
+  .extend(authenticationFixtures)
+  .extend(databaseFixtures)
+  .extend(adminFixtures)
+  .extend(supabaseFixtures);
 
 const pages = [
   { title: "Profiles", item: "profile", endpoint: "profiles" },
@@ -78,24 +83,62 @@ test("data tabs support direct links and browser history", async ({ page }) => {
 
 test("data searches filter names, reset between tabs and restore from browser history", async ({
   page,
-  localDatabase,
+  supabaseAdmin,
   testStack,
 }) => {
   const suffix = randomUUID();
   const matchingName = `Café ${suffix}`;
   const otherName = `Other ${suffix}`;
   testStack.defer(async () => {
-    await localDatabase.sql`DELETE FROM public.profiles WHERE name IN (${matchingName}, ${otherName})`;
-    await localDatabase.sql`DELETE FROM public.designers WHERE username IN (${matchingName}, ${otherName})`;
-    await localDatabase.sql`DELETE FROM public.vendors WHERE name IN (${matchingName}, ${otherName})`;
-    await localDatabase.sql`DELETE FROM public.materials WHERE name IN (${matchingName}, ${otherName})`;
-    await localDatabase.sql`DELETE FROM public.manufacturers WHERE name IN (${matchingName}, ${otherName})`;
+    await supabaseAdmin
+      .from("profiles")
+      .delete()
+      .in("name", [matchingName, otherName])
+      .throwOnError();
+    await supabaseAdmin
+      .from("designers")
+      .delete()
+      .in("username", [matchingName, otherName])
+      .throwOnError();
+    await supabaseAdmin
+      .from("vendors")
+      .delete()
+      .in("name", [matchingName, otherName])
+      .throwOnError();
+    await supabaseAdmin
+      .from("materials")
+      .delete()
+      .in("name", [matchingName, otherName])
+      .throwOnError();
+    await supabaseAdmin
+      .from("manufacturers")
+      .delete()
+      .in("name", [matchingName, otherName])
+      .throwOnError();
   });
-  await localDatabase.sql`INSERT INTO public.profiles (name) VALUES (${matchingName}), (${otherName})`;
-  await localDatabase.sql`INSERT INTO public.designers (username) VALUES (${matchingName}), (${otherName})`;
-  await localDatabase.sql`INSERT INTO public.vendors (name, country) VALUES (${matchingName}, 'GB'), (${otherName}, 'GB')`;
-  await localDatabase.sql`INSERT INTO public.materials (name) VALUES (${matchingName}), (${otherName})`;
-  await localDatabase.sql`INSERT INTO public.manufacturers (name) VALUES (${matchingName}), (${otherName})`;
+  await supabaseAdmin
+    .from("profiles")
+    .insert([{ name: matchingName }, { name: otherName }])
+    .throwOnError();
+  await supabaseAdmin
+    .from("designers")
+    .insert([{ username: matchingName }, { username: otherName }])
+    .throwOnError();
+  await supabaseAdmin
+    .from("vendors")
+    .insert([
+      { name: matchingName, country: "GB" },
+      { name: otherName, country: "GB" },
+    ])
+    .throwOnError();
+  await supabaseAdmin
+    .from("materials")
+    .insert([{ name: matchingName }, { name: otherName }])
+    .throwOnError();
+  await supabaseAdmin
+    .from("manufacturers")
+    .insert([{ name: matchingName }, { name: otherName }])
+    .throwOnError();
 
   const query = `CAFE ${suffix}`;
   await page.goto(`/manage/data/profiles?query=${encodeURIComponent(query)}`);

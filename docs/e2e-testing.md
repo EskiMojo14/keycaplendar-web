@@ -48,12 +48,23 @@ database for role setup and cleanup; role assignment is not exposed as an
 application API. Extend an authenticated test with `databaseFixtures` and then
 `adminFixtures` to grant its disposable user the admin role; `adminRole.revoke()`
 removes it early when testing revocation, and the fixture cleans it up afterward.
+Use `supabaseFixtures` for ordinary setup, cleanup and assertions on tables
+exposed through the Data API. Use `supabaseAdmin` for test data that must bypass
+RLS, and `supabase` when the test needs to exercise the publishable client's
+permissions or RLS policies. Prefer the SDK's typed table operations for
+straightforward reads and writes; this keeps the test focused on the same API
+surface the application uses.
 `databaseFixtures` also supplies `localDatabase` for other tests that need a
 direct local PostgreSQL connection. For additional connections, use
 `await using client = await makeDbClient()` from `#e2e/fixtures`. Register
 transaction cleanup in a local `AsyncDisposableStack` declared after the
 clients, so it runs before they close. Release locks before awaiting queries
 that depend on them.
+
+Use a direct PostgreSQL connection for database-specific work that the Data API
+does not express clearly, such as private-schema tables, explicit transactions,
+concurrency and lock behavior, or PostgreSQL system catalog inspection.
+`seedKeysets` uses SQL for its atomic multi-table fixture inserts.
 
 The shared database clients expose a tagged `sql` method for all queries,
 including transaction statements. It uses `sql-template-strings` to pass
@@ -69,6 +80,25 @@ Extend a test with `supabaseFixtures` for test-scoped `supabase` and
 publishable key; the latter uses the service role and bypasses RLS. Both use
 the verified local instance, without session persistence or automatic token
 refresh. Tests remain responsible for cleaning up records they create.
+
+For ordinary public-table test data, use the SDK and register cleanup before
+inserting:
+
+```ts
+import { randomUUID } from "node:crypto";
+
+import { supabaseFixtures, test as base } from "#e2e/fixtures";
+
+const test = base.extend(supabaseFixtures);
+
+test("uses a public profile fixture", async ({ supabaseAdmin, testStack }) => {
+  const name = `Temporary ${randomUUID()}`;
+  testStack.defer(async () => {
+    await supabaseAdmin.from("profiles").delete().eq("name", name).throwOnError();
+  });
+  await supabaseAdmin.from("profiles").insert({ name }).throwOnError();
+});
+```
 
 Strongly prefer `using` or `await using` for test cleanup, including reusable
 disposable wrappers when useful. When that is not possible, register
