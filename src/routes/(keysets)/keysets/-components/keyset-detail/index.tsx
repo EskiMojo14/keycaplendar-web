@@ -109,6 +109,7 @@ export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
                 target="_blank"
                 rel="noopener noreferrer"
                 icon={<MdSymbol>open_in_new</MdSymbol>}
+                size="extra-small"
               >
                 {copy.openPage}
               </ExternalLinkButton>
