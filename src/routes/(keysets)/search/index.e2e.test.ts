@@ -408,46 +408,51 @@ catalogueTest("detail URLs add the current name without using it for lookup", as
   await expect(page.getByRole("heading", { name: "Page not found", exact: true })).toBeVisible();
 });
 
-catalogueTest(
-  "keyset revisions appear in result links, page metadata and shared URLs",
-  async ({ page, context, supabaseAdmin: admin, testStack }) => {
-    const suffix = randomUUID();
-    const id = `revision-${suffix}`;
-    const colorway = `Example ${suffix}`;
-    const name = `${wsMizu.profile} ${colorway} r3`;
-    const path = `/keysets/${id}/${encodeURIComponent(name)}`;
-    const canonical = `https://keycaplendar.eskimojo.dev${path}`;
-    testStack.defer(async () => {
-      await admin.from("keysets").delete().eq("id", id).throwOnError();
-    });
-    await seedKeysets([
-      {
-        id,
-        profile: wsMizu.profile,
-        colorway,
-        ic_date: "2026-01-01",
-        thumbnail: "",
-        details: "",
-        designers: wsMizu.designers,
-      },
-    ]);
-    await admin.from("keysets").update({ revision: 3 }).eq("id", id).throwOnError();
-    await page.addInitScript(() => {
-      Object.defineProperty(Navigator.prototype, "share", { configurable: true, value: undefined });
-    });
-    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-    await page.goto(`/search?query=${suffix}`);
-    const link = page.getByRole("link", { name, exact: true });
-    await expect(link).toHaveAttribute("href", path);
-    await link.click();
-    await expect(page).toHaveURL(path);
-    await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
-    await expect(page).toHaveTitle(`${name} | Keycaplendar`);
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", canonical);
-    await page.getByRole("button", { name: "Copy link" }).click();
-    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(canonical);
-  },
-);
+for (const revision of ["r3.10", "MK II"]) {
+  catalogueTest(
+    `keyset revision ${revision} appears in result links, page metadata and shared URLs`,
+    async ({ page, context, supabaseAdmin: admin, testStack }) => {
+      const suffix = randomUUID();
+      const id = `revision-${suffix}`;
+      const colorway = `Example ${suffix}`;
+      const name = `${wsMizu.profile} ${colorway} ${revision}`;
+      const path = `/keysets/${id}/${encodeURIComponent(name)}`;
+      const canonical = `https://keycaplendar.eskimojo.dev${path}`;
+      testStack.defer(async () => {
+        await admin.from("keysets").delete().eq("id", id).throwOnError();
+      });
+      await seedKeysets([
+        {
+          id,
+          profile: wsMizu.profile,
+          colorway,
+          ic_date: "2026-01-01",
+          thumbnail: "",
+          details: "",
+          designers: wsMizu.designers,
+        },
+      ]);
+      await admin.from("keysets").update({ revision }).eq("id", id).throwOnError();
+      await page.addInitScript(() => {
+        Object.defineProperty(Navigator.prototype, "share", {
+          configurable: true,
+          value: undefined,
+        });
+      });
+      await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+      await page.goto(`/search?query=${suffix}`);
+      const link = page.getByRole("link", { name, exact: true });
+      await expect(link).toHaveAttribute("href", path);
+      await link.click();
+      await expect(page).toHaveURL(path);
+      await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
+      await expect(page).toHaveTitle(`${name} | Keycaplendar`);
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", canonical);
+      await page.getByRole("button", { name: "Copy link" }).click();
+      await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(canonical);
+    },
+  );
+}
 
 catalogueTest(
   "renamed keysets replace stale encoded detail names without adding a Back entry",

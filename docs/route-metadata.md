@@ -42,7 +42,9 @@ path so it doesn't add a second canonical link to child pages.
 Keyset detail URLs use `/keysets/$id/{-$displayName}`. The optional final segment
 is the human-readable profile, colourway and recorded revision, encoded as a
 single path parameter (for example, `SA Pulse r3`).
-It never participates in catalogue queries or identifies a different keyset:
+Revisions are complete labels stored as text and displayed verbatim, preserving
+styles such as `r3.10`, `V3.1` and `MK II`.
+The segment never participates in catalogue queries or identifies a different keyset:
 the ID remains the sole lookup and query-cache key. Cards include their current
 name in links; legacy ID-only links remain valid.
 

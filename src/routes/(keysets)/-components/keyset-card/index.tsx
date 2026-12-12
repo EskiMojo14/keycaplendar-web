@@ -140,7 +140,7 @@ export function KeysetCard({
           {keyset.revision !== null && (
             <>
               {" "}
-              <span {...bem("revision")}>{keysetNameCopy.revision(keyset.revision)}</span>
+              <span {...bem("revision")}>{keyset.revision}</span>
             </>
           )}
         </InternalLinkCardAction>

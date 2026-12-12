@@ -92,7 +92,7 @@ export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
               {keyset.revision !== null && (
                 <>
                   {" "}
-                  <span {...bem("revision")}>{keysetNameCopy.revision(keyset.revision)}</span>
+                  <span {...bem("revision")}>{keyset.revision}</span>
                 </>
               )}
             </h1>

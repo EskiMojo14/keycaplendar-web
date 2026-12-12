@@ -368,7 +368,7 @@ export type Database = {
           notes: string | null;
           original_eta: string | null;
           profile: string;
-          revision: number | null;
+          revision: string | null;
           sales_graph: string | null;
           sculpt: string[] | null;
           seed_color: string | null;
@@ -402,7 +402,7 @@ export type Database = {
           notes?: string | null;
           original_eta?: never;
           profile: string;
-          revision?: number | null;
+          revision?: string | null;
           sales_graph?: string | null;
           sculpt?: string[] | null;
           seed_color?: string | null;
@@ -435,7 +435,7 @@ export type Database = {
           notes?: string | null;
           original_eta?: never;
           profile?: string;
-          revision?: number | null;
+          revision?: string | null;
           sales_graph?: string | null;
           sculpt?: string[] | null;
           seed_color?: string | null;
@@ -729,7 +729,7 @@ export type Database = {
           notes: string | null;
           original_eta: string | null;
           profile: string;
-          revision: number | null;
+          revision: string | null;
           sales_graph: string | null;
           sculpt: string[] | null;
           seed_color: string | null;
@@ -792,7 +792,7 @@ export type Database = {
           notes: string | null;
           original_eta: string | null;
           profile: string;
-          revision: number | null;
+          revision: string | null;
           sales_graph: string | null;
           sculpt: string[] | null;
           seed_color: string | null;
@@ -828,7 +828,7 @@ export type Database = {
           notes?: string | null;
           original_eta?: string | null;
           profile?: string | null;
-          revision?: number | null;
+          revision?: string | null;
           sales_graph?: string | null;
           sculpt?: string[] | null;
           seed_color?: string | null;
@@ -862,7 +862,7 @@ export type Database = {
           notes?: string | null;
           original_eta?: string | null;
           profile?: string | null;
-          revision?: number | null;
+          revision?: string | null;
           sales_graph?: string | null;
           sculpt?: string[] | null;
           seed_color?: string | null;
@@ -957,7 +957,7 @@ export type Database = {
           p_original_eta?: string;
           p_original_eta_precision?: Database["public"]["Enums"]["date_precision"];
           p_profile: string;
-          p_revision?: number;
+          p_revision?: string;
           p_sales_graph?: string;
           p_sculpt?: string[];
           p_seed_color?: string;
@@ -988,7 +988,7 @@ export type Database = {
           notes: string | null;
           original_eta: string | null;
           profile: string;
-          revision: number | null;
+          revision: string | null;
           sales_graph: string | null;
           sculpt: string[] | null;
           seed_color: string | null;
@@ -1073,7 +1073,7 @@ export type Database = {
           notes: string | null;
           original_eta: string | null;
           profile: string;
-          revision: number | null;
+          revision: string | null;
           sales_graph: string | null;
           sculpt: string[] | null;
           seed_color: string | null;
@@ -1126,7 +1126,7 @@ export type Database = {
           notes: string | null;
           original_eta: string | null;
           profile: string;
-          revision: number | null;
+          revision: string | null;
           sales_graph: string | null;
           sculpt: string[] | null;
           seed_color: string | null;

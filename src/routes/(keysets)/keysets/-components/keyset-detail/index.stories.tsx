@@ -79,13 +79,13 @@ export const Revision = meta.story({
       ...katLich,
       profile: "SA",
       colorway: "Pulse",
-      revision: 3,
+      revision: "MK II",
       thumbnail: katLichThumbnail,
     },
   },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { name: "SA Pulse r3", level: 1 })).toBeVisible();
-    await expect(canvas.getByRole("img", { name: "SA Pulse r3 keycaps" })).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "SA Pulse MK II", level: 1 })).toBeVisible();
+    await expect(canvas.getByRole("img", { name: "SA Pulse MK II keycaps" })).toBeVisible();
   },
 });
 
