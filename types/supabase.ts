@@ -1,13 +1,78 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database as GeneratedDatabase } from "./supabase.gen";
+import type { Overwrite } from "./util";
 
 export * from "./supabase.gen";
 
-export type Database = GeneratedDatabase & {
-  // The generator omits this metadata; to-many spreads require PostgREST 13+.
-  __InternalSupabase: { PostgrestVersion: "13" };
-};
+type GeneratedPublicDatabase = GeneratedDatabase["public"];
+
+// These views calculate status with COALESCE and exhaustive CASE expressions, but generated types mark it nullable.
+type WithNonNullableStatus<Row extends { status: unknown }> = Overwrite<
+  Row,
+  { status: NonNullable<Row["status"]> }
+>;
+
+type PublicDatabase = Overwrite<
+  GeneratedPublicDatabase,
+  {
+    Functions: Overwrite<
+      GeneratedPublicDatabase["Functions"],
+      {
+        keyset_results: Overwrite<
+          GeneratedPublicDatabase["Functions"]["keyset_results"],
+          {
+            Returns: Array<
+              WithNonNullableStatus<
+                GeneratedPublicDatabase["Functions"]["keyset_results"]["Returns"][number]
+              >
+            >;
+          }
+        >;
+        search_keysets: Overwrite<
+          GeneratedPublicDatabase["Functions"]["search_keysets"],
+          {
+            Returns: Array<
+              WithNonNullableStatus<
+                GeneratedPublicDatabase["Functions"]["search_keysets"]["Returns"][number]
+              >
+            >;
+          }
+        >;
+      }
+    >;
+    Views: Overwrite<
+      GeneratedPublicDatabase["Views"],
+      {
+        keyset_result_entries: Overwrite<
+          GeneratedPublicDatabase["Views"]["keyset_result_entries"],
+          {
+            Row: WithNonNullableStatus<
+              GeneratedPublicDatabase["Views"]["keyset_result_entries"]["Row"]
+            >;
+          }
+        >;
+        keysets_with_status: Overwrite<
+          GeneratedPublicDatabase["Views"]["keysets_with_status"],
+          {
+            Row: WithNonNullableStatus<
+              GeneratedPublicDatabase["Views"]["keysets_with_status"]["Row"]
+            >;
+          }
+        >;
+      }
+    >;
+  }
+>;
+
+export type Database = Overwrite<
+  GeneratedDatabase,
+  {
+    public: PublicDatabase;
+    // The generator omits this metadata; to-many spreads require PostgREST 13+.
+    __InternalSupabase: { PostgrestVersion: "13" };
+  }
+>;
 
 type DatabaseSchemas = Omit<Database, "__InternalSupabase">;
 type FunctionReference =

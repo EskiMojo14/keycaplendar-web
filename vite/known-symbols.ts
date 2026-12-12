@@ -1,4 +1,5 @@
 import { tabs as exploreTabs } from "#/routes/(keysets)/(explore)/-copy";
+import { statusLabels } from "#/routes/(keysets)/keysets/-components/keyset-detail/copy";
 import { adminList } from "#/routes/_signed-in/manage/-copy";
 import { roleFilters, sortOptions } from "#/routes/_signed-in/manage/_admin/users/-copy";
 import { tabs as mySetsTabs } from "#/routes/_signed-in/my-sets/-copy";
@@ -15,6 +16,7 @@ const knownSymbols = [
   view.options,
   roleFilters.roles,
   adminList.destinations,
+  statusLabels,
 ].flatMap((items) => Object.values<{ icon: string }>(items).map(({ icon }) => icon));
 
 const sortSymbols = Object.values(sortOptions.options).flatMap(({ icon, order }) => [

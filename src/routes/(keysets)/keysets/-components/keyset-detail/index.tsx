@@ -7,9 +7,11 @@ import { formatKeysetSupportingDate } from "#/routes/(keysets)/-components/keyse
 import { formatKeysetDesigners } from "#/routes/(keysets)/-keyset-designers";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
 import { ExternalLinkButton } from "#/shared/components/buttons/button";
+import { StatusChip } from "#/shared/components/chip";
 import { MdSymbol } from "#/shared/components/symbol";
 import type { Keyset } from "#/shared/lib/keysets";
 
+import { statusColors } from "./constants";
 import * as copy from "./copy";
 
 const bem = BEMHelper("keyset-detail");
@@ -39,6 +41,7 @@ interface KeysetDetailProps {
     | "gb_launch_precision"
     | "gb_end"
     | "details"
+    | "status"
   >;
   actions?: ReactNode;
 }
@@ -92,16 +95,24 @@ export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
                 {period}
               </p>
             )}
-            <ExternalLinkButton
-              {...bem("details")}
-              color="outlined"
-              href={keyset.details}
-              target="_blank"
-              rel="noopener noreferrer"
-              icon={<MdSymbol>open_in_new</MdSymbol>}
-            >
-              {copy.openPage}
-            </ExternalLinkButton>
+            <div {...bem("actions")}>
+              <StatusChip
+                icon={<MdSymbol>{copy.statusLabels[keyset.status].icon}</MdSymbol>}
+                color={statusColors[keyset.status]}
+              >
+                {copy.statusLabels[keyset.status].label}
+              </StatusChip>
+              <ExternalLinkButton
+                {...bem("details")}
+                color="outlined"
+                href={keyset.details}
+                target="_blank"
+                rel="noopener noreferrer"
+                icon={<MdSymbol>open_in_new</MdSymbol>}
+              >
+                {copy.openPage}
+              </ExternalLinkButton>
+            </div>
           </div>
           <div
             {...bem("media")}
