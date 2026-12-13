@@ -1273,6 +1273,54 @@ VALUES
 ON CONFLICT (system_name, code) DO NOTHING;
 
 INSERT INTO public.color_systems (name, is_generic)
+VALUES ('GMK', false)
+ON CONFLICT (name) DO NOTHING;
+
+-- Colour codes and approximate hex values: Matrix Zou's GMK colour chart.
+-- https://matrixzj.github.io/docs/gmk-keycaps/ColorCodes/
+INSERT INTO public.colors (system_name, code, hex)
+SELECT 'GMK', color.code, color.hex
+FROM (
+  VALUES
+    ('2B', '#727474'),
+    ('2M', '#c6c9c7'),
+    ('3A', '#7fa580'),
+    ('3B', '#768e72'),
+    ('3C', '#c87e74'),
+    ('3K', '#ccc6c0'),
+    ('AE', '#689b34'),
+    ('BJ', '#91867a'),
+    ('BR1', '#653c25'),
+    ('CB', '#9b9284'),
+    ('CC', '#67635b'),
+    ('CP', '#e1dbd1'),
+    ('CR', '#171718'),
+    ('CV', '#f8c200'),
+    ('DY', '#5d437e'),
+    ('GE1', '#ebd400'),
+    ('GR1', '#c5c7ca'),
+    ('L9', '#d8d2c3'),
+    ('MG1', '#cb3d6e'),
+    ('N5', '#0084c2'),
+    ('N6', '#e5a100'),
+    ('N7', '#00773a'),
+    ('N9', '#393b3b'),
+    ('P3', '#bc251e'),
+    ('RO1', '#8d242f'),
+    ('RO2', '#dd1126'),
+    ('T9', '#c3c3ba'),
+    ('TU1', '#00627a'),
+    ('TU2', '#00a4a9'),
+    ('U9', '#aca693'),
+    ('V1', '#d02f1c'),
+    ('V2', '#ee6900'),
+    ('V4', '#00589f'),
+    ('WS1', '#f7f2ea'),
+    ('WS4', '#eee2d0')
+) AS color(code, hex)
+ON CONFLICT (system_name, code) DO NOTHING;
+
+INSERT INTO public.color_systems (name, is_generic)
 VALUES ('Signature Plastics ABS', false)
 ON CONFLICT (name) DO NOTHING;
 
