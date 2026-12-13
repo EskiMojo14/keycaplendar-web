@@ -2,7 +2,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { notFound } from "@tanstack/react-router";
 
 import { keysetQueryRoots } from "#/shared/lib/keyset-query-keys";
-import { keysetsQuery } from "#/shared/lib/keysets";
+import { keysetDetailQuery } from "#/shared/lib/keysets";
 import type { AppSupabaseClient } from "#types/supabase";
 
 export function keysetDetailOptions(supabase: AppSupabaseClient, id: string) {
@@ -12,7 +12,7 @@ export function keysetDetailOptions(supabase: AppSupabaseClient, id: string) {
     queryKey: [keysetQueryRoots.detail, id],
     retry: 1,
     queryFn: async ({ signal }) => {
-      const { data, error } = await keysetsQuery(supabase)
+      const { data, error } = await keysetDetailQuery(supabase)
         .eq("id", id)
         .abortSignal(signal)
         .maybeSingle();

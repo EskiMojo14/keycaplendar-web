@@ -9,6 +9,20 @@ export function keysetsQuery(supabase: AppSupabaseClient) {
   return supabase.from("keysets_with_status").select(keysetColumns);
 }
 
+const keysetDetailColumns = `${keysetColumns}, listings!listings_keyset_id_fkey(
+  listing_id,
+  vendor_name,
+  regions,
+  url,
+  kit_prices!kit_prices_listing_keyset_fkey(id, name, amount, currency)
+), kit_prices!kit_prices_keyset_id_fkey(id, listing_id, name, amount, currency)`;
+
+export function keysetDetailQuery(supabase: AppSupabaseClient) {
+  return supabase.from("keysets_with_status").select(keysetDetailColumns);
+}
+
+export type KeysetDetailData = QueryData<ReturnType<typeof keysetDetailQuery>>[number];
+
 export function searchKeysetsQuery(
   supabase: AppSupabaseClient,
   searchTerm: string,

@@ -412,8 +412,11 @@
       background-color: var(--md-sys-color-surface-container-high);
     }
 
-    > .list > .list-item,
-    > .list > .list-expandable > .list-expandable__details > .list-item {
+    > .list > .list-item:not(:has(> .list-item__leading)),
+    > .list
+      > .list-expandable
+      > .list-expandable__details
+      > .list-item:not(:has(> .list-item__leading)) {
       padding-inline-start: 48px;
     }
 

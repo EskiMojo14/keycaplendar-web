@@ -14,10 +14,11 @@ import { ExternalLinkButton } from "#/shared/components/buttons/button";
 import { StatusChip } from "#/shared/components/chip";
 import { MarkdownPreview } from "#/shared/components/markdown/preview";
 import { MdSymbol } from "#/shared/components/symbol";
-import { keysetPalette, type Keyset } from "#/shared/lib/keysets";
+import { keysetPalette, type Keyset, type KeysetDetailData } from "#/shared/lib/keysets";
 
 import { statusColors } from "./constants";
 import * as copy from "./copy";
+import { KeysetListings } from "./listings";
 
 const bem = BEMHelper("keyset-detail");
 const thumbnailShape = materialShape("ClamShell");
@@ -53,7 +54,10 @@ interface KeysetDetailProps {
     | "ship_date"
     | "ship_date_precision"
     | "notes"
-  >;
+  > & {
+    listings?: KeysetDetailData["listings"];
+    kit_prices?: KeysetDetailData["kit_prices"];
+  };
   actions?: ReactNode;
 }
 
@@ -177,6 +181,7 @@ export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
           </div>
         </div>
         {keyset.notes && <MarkdownPreview value={keyset.notes} {...bem("notes")} />}
+        <KeysetListings listings={keyset.listings} kitPrices={keyset.kit_prices} />
         {actions && <div {...bem("actions")}>{actions}</div>}
       </div>
     </div>

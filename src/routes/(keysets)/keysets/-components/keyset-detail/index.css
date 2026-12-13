@@ -218,6 +218,24 @@
     margin: 16px 0 0;
   }
 
+  &__listings-heading {
+    margin: var(--main-margin) 0 8px;
+    font: var(--md-sys-typescale-title-large);
+    letter-spacing: var(--md-sys-typescale-title-large-letter-spacing);
+  }
+
+  &__unlisted-kit-prices-heading {
+    margin: 16px 0 8px;
+    font: var(--md-sys-typescale-title-medium);
+    letter-spacing: var(--md-sys-typescale-title-medium-letter-spacing);
+  }
+
+  &__kit-price > .list-item__trailing {
+    color: var(--md-sys-color-on-surface);
+    font: var(--md-sys-typescale-body-medium);
+    letter-spacing: var(--md-sys-typescale-body-medium-letter-spacing);
+  }
+
   &__actions {
     display: flex;
     align-items: center;

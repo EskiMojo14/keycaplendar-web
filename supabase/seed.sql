@@ -1244,6 +1244,22 @@ WHERE NOT EXISTS (
     AND listings.gb_end IS NOT DISTINCT FROM seed.gb_end
 );
 
+INSERT INTO public.kit_prices (keyset_id, listing_id, name, amount, currency)
+SELECT listing.keyset_id, listing.listing_id, price.name, price.amount, 'USD'
+FROM public.listings AS listing
+CROSS JOIN (
+  VALUES
+    ('Classic Base', 65::numeric),
+    ('Blue Base', 65::numeric),
+    ('Novelties', 16::numeric),
+    ('Classic Numpad', 12::numeric),
+    ('Blue Numpad', 12::numeric)
+) AS price(name, amount)
+WHERE listing.keyset_id = '0IKFUJo5N9ChMAyTNqQz'
+  AND listing.vendor_name = 'Divinikey'
+  AND listing.url = 'https://divinikey.com/products/swg-space-cadet-keycaps'
+ON CONFLICT DO NOTHING;
+
 INSERT INTO public.color_systems (name, is_generic)
 VALUES ('Pantone', false)
 ON CONFLICT (name) DO NOTHING;

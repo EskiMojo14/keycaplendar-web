@@ -72,6 +72,75 @@ export const WithSeedColour = meta.story({
   },
 });
 
+export const WithListings = meta.story({
+  args: {
+    keyset: {
+      ...katLich,
+      profile: "SWG",
+      colorway: "Space Cadet",
+      thumbnail: "",
+      ic_date: "2026-06-26",
+      gb_launch: "2026-10-15",
+      gb_end: "2026-11-12",
+      status: "closed",
+      shipped: false,
+      notes: "ETA Q3 2027",
+      kit_prices: [
+        { id: 6, listing_id: null, name: "International Kit", amount: 72, currency: "USD" },
+      ],
+      listings: [
+        {
+          listing_id: 1,
+          vendor_name: "Divinikey",
+          regions: ["America"],
+          url: "https://divinikey.com/products/swg-space-cadet-keycaps",
+          kit_prices: [
+            { id: 1, name: "Classic Base", amount: 65, currency: "USD" },
+            { id: 2, name: "Blue Base", amount: 65, currency: "USD" },
+            { id: 3, name: "Novelties", amount: 16, currency: "USD" },
+            { id: 4, name: "Classic Numpad", amount: 12, currency: "USD" },
+            { id: 5, name: "Blue Numpad", amount: 12, currency: "USD" },
+          ],
+        },
+        {
+          listing_id: 2,
+          vendor_name: "Oblotzky Industries",
+          regions: ["Europe"],
+          url: "https://oblotzky.industries/products/swg-cadet",
+          kit_prices: [],
+        },
+        {
+          listing_id: 3,
+          vendor_name: "Alpha Caps",
+          regions: ["Asia"],
+          url: null,
+          kit_prices: [],
+        },
+      ],
+    },
+  },
+  play: async ({ canvas, userEvent }) => {
+    const listing = canvas.getByText("Divinikey", { exact: true });
+    await expect(canvas.getByRole("heading", { name: "Vendors", level: 2 })).toBeVisible();
+    await expect(
+      canvas.getByRole("heading", { name: "Kit prices without a listing", level: 3 }),
+    ).toBeVisible();
+    await expect(canvas.getByText("International Kit", { exact: true })).toBeVisible();
+    await expect(canvas.getByText("US$72.00", { exact: true })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Open Divinikey listing" })).toHaveAttribute(
+      "href",
+      "https://divinikey.com/products/swg-space-cadet-keycaps",
+    );
+    await expect(canvas.getByText("Classic Base", { exact: true })).not.toBeVisible();
+    await userEvent.click(listing);
+    await expect(canvas.getByText("Classic Base", { exact: true })).toBeVisible();
+    await expect(canvas.getByText("US$16.00", { exact: true })).toBeVisible();
+    await expect(
+      canvas.getByRole("link", { name: "Open Oblotzky Industries listing" }),
+    ).toBeVisible();
+  },
+});
+
 export const Phone = meta.story({
   globals: { viewport: { value: "mobile2", isRotated: false } },
 });

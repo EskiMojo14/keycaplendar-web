@@ -1,8 +1,10 @@
 /**
  * Material Symbol names for currencies with a corresponding icon. These are
  * indicative icons, not a substitute for formatting amounts with Intl.
+ * The fallback is used when a currency has no dedicated icon.
  */
-export const currencySymbols: Readonly<Partial<Record<string, string>>> = {
+export const currencySymbols: Readonly<Partial<Record<string, string>> & { fallback: string }> = {
+  fallback: "universal_currency",
   ARS: "attach_money",
   AUD: "attach_money",
   BBD: "attach_money",
