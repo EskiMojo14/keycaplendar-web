@@ -218,6 +218,18 @@ const config = defineConfig({
     }),
     !process.env.VITEST && !process.env.STORYBOOK && netlify(),
     tanstackStart({
+      importProtection: {
+        client: {
+          specifiers: [
+            "firebase-admin",
+            "firebase-admin/**",
+            "pg",
+            "pg/**",
+            "supabase",
+            "supabase/**",
+          ],
+        },
+      },
       router: {
         routeFileIgnorePattern: "\\.(e2e|browser|node)\\.(test|model|spec)\\.[jt]sx?$",
       },
