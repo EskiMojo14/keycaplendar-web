@@ -1440,7 +1440,13 @@ VALUES
   ('4RISZuuZy4k9O6467FHm', 'Pantone', '4126 C'),
   ('4RISZuuZy4k9O6467FHm', 'Pantone', '4119 C'),
   ('4RISZuuZy4k9O6467FHm', 'Generic', 'Purple'),
-  ('4RISZuuZy4k9O6467FHm', 'Generic', 'Yellow')
+  ('4RISZuuZy4k9O6467FHm', 'Generic', 'Yellow'),
+  ('0IKFUJo5N9ChMAyTNqQz', 'Signature Plastics ABS', 'BFP'),
+  ('0IKFUJo5N9ChMAyTNqQz', 'Signature Plastics ABS', 'GD'),
+  ('0IKFUJo5N9ChMAyTNqQz', 'Signature Plastics ABS', 'WCK'),
+  ('0pUHAo8vCvTzgtdcHpmr', 'Signature Plastics ABS', 'BFP'),
+  ('0pUHAo8vCvTzgtdcHpmr', 'Signature Plastics ABS', 'GD'),
+  ('0pUHAo8vCvTzgtdcHpmr', 'Signature Plastics ABS', 'WCK')
 ON CONFLICT (keyset_id, system_name, color_code) DO NOTHING;
 
 UPDATE public.keyset_colors
@@ -1451,5 +1457,15 @@ UPDATE public.keyset_colors
 SET is_primary = color_code = '2085 C', is_accent = color_code = '2008 C'
 WHERE keyset_id = '4RISZuuZy4k9O6467FHm'
   AND system_name = 'Pantone' AND color_code IN ('2085 C', '2008 C');
+
+UPDATE public.keyset_colors
+SET is_primary = false, is_accent = false
+WHERE keyset_id IN ('0IKFUJo5N9ChMAyTNqQz', '0pUHAo8vCvTzgtdcHpmr')
+  AND (is_primary OR is_accent);
+
+UPDATE public.keyset_colors
+SET is_primary = color_code = 'GD', is_accent = color_code = 'BFP'
+WHERE keyset_id IN ('0IKFUJo5N9ChMAyTNqQz', '0pUHAo8vCvTzgtdcHpmr')
+  AND system_name = 'Signature Plastics ABS' AND color_code IN ('GD', 'BFP');
 
 COMMIT;
