@@ -325,11 +325,11 @@ const meta = preview.meta({
       http.post("https://explore.storybook.test/rest/v1/rpc/listing_regions", () =>
         HttpResponse.json(["Asia", "Europe", "United Kingdom"]),
       ),
-      http.post("https://explore.storybook.test/rest/v1/rpc/listing_vendors", () =>
-        HttpResponse.json(["Example Keys", "Other Keys"]),
+      http.get("https://explore.storybook.test/rest/v1/vendors", () =>
+        HttpResponse.json([{ name: "Example Keys" }, { name: "Other Keys" }]),
       ),
-      http.post("https://explore.storybook.test/rest/v1/rpc/catalogue_designers", () =>
-        HttpResponse.json(["eskimojo", "Rensuya"]),
+      http.get("https://explore.storybook.test/rest/v1/designers", () =>
+        HttpResponse.json([{ username: "eskimojo" }, { username: "Rensuya" }]),
       ),
     );
   },

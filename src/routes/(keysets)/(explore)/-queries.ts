@@ -19,7 +19,7 @@ export function catalogueColourOptions(supabase: AppSupabaseClient) {
     queryFn: async ({ signal }) => {
       const query = supabase
         .from("colors")
-        .select("system_name, code, hex")
+        .select("system_name, code, hex, keyset_colors!inner()")
         .order("system_name")
         .order("code");
       const colours = await batchQuery(query, signal);
@@ -40,22 +40,27 @@ export function catalogueFilterOptions(supabase: AppSupabaseClient, kind: Filter
     queryKey: ["explore-filter-options", kind],
     queryFn: async ({ signal }) => {
       if (kind === "profiles") {
-        const { data, error } = await supabase
+        const query = supabase
           .from("profiles")
-          .select("name, cherry")
-          .order("name")
-          .abortSignal(signal);
-        if (error) {
-          if (!signal.aborted) console.error("Could not load profiles.", error);
-          throw error;
-        }
+          .select("name, cherry, keysets!inner()")
+          .order("name");
+        const data = await batchQuery(query, signal);
         return data.map(({ name, cherry }) => ({ value: name, label: name, cherry }));
       }
-      const optionsQuery =
-        kind === "designers"
-          ? supabase.rpc("catalogue_designers")
-          : supabase.rpc(kind === "regions" ? "listing_regions" : "listing_vendors");
-      const { data, error } = await optionsQuery.abortSignal(signal);
+      if (kind === "designers") {
+        const query = supabase
+          .from("designers")
+          .select("username, designs!inner()")
+          .order("username");
+        const data = await batchQuery(query, signal);
+        return data.map(({ username }) => ({ value: username, label: username }));
+      }
+      if (kind === "vendors") {
+        const query = supabase.from("vendors").select("name, listings!inner()").order("name");
+        const data = await batchQuery(query, signal);
+        return data.map(({ name }) => ({ value: name, label: name }));
+      }
+      const { data, error } = await supabase.rpc("listing_regions").abortSignal(signal);
       if (error) {
         if (!signal.aborted) console.error(`Could not load ${kind}.`, error);
         throw error;

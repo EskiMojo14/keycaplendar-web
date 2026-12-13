@@ -11,9 +11,127 @@ import {
   expect,
 } from "#e2e/fixtures";
 
-import { exploreKeysetsOptions } from "./-queries";
+import { catalogueColourOptions, catalogueFilterOptions, exploreKeysetsOptions } from "./-queries";
 
 const test = base.extend(supabaseFixtures).extend(testUserFixtures);
+
+test("filter options only include catalogue values linked to a set", async ({
+  page,
+  supabase,
+  supabaseAdmin,
+  testStack,
+}) => {
+  const suffix = randomUUID();
+  const profiles = [`Used profile ${suffix}`, `Unused profile ${suffix}`];
+  const designers = [`Used designer ${suffix}`, `Unused designer ${suffix}`];
+  const vendors = [`Used vendor ${suffix}`, `Unused vendor ${suffix}`];
+  const systems = [`Used system ${suffix}`, `Unused system ${suffix}`];
+  const ids = [`filter-options-a-${suffix}`, `filter-options-b-${suffix}`];
+  const [profile, unusedProfile] = profiles;
+  const [designer, unusedDesigner] = designers;
+  const [vendor, unusedVendor] = vendors;
+  const [system, unusedSystem] = systems;
+  if (
+    !profile ||
+    !unusedProfile ||
+    !designer ||
+    !unusedDesigner ||
+    !vendor ||
+    !unusedVendor ||
+    !system ||
+    !unusedSystem
+  ) {
+    throw new Error("Missing filter option fixtures.");
+  }
+  testStack.defer(async () => {
+    await supabaseAdmin.from("profiles").delete().in("name", profiles).throwOnError();
+    await supabaseAdmin.from("designers").delete().in("username", designers).throwOnError();
+    await supabaseAdmin.from("vendors").delete().in("name", vendors).throwOnError();
+    await supabaseAdmin.from("color_systems").delete().in("name", systems).throwOnError();
+  });
+  testStack.defer(async () => {
+    await supabaseAdmin.from("keysets").delete().in("id", ids).throwOnError();
+  });
+  await supabaseAdmin
+    .from("profiles")
+    .insert(profiles.map((name) => ({ name })))
+    .throwOnError();
+  await supabaseAdmin
+    .from("designers")
+    .insert(designers.map((username) => ({ username })))
+    .throwOnError();
+  await supabaseAdmin
+    .from("vendors")
+    .insert(vendors.map((name) => ({ name })))
+    .throwOnError();
+  await supabaseAdmin
+    .from("color_systems")
+    .insert(systems.map((name) => ({ name })))
+    .throwOnError();
+  await supabaseAdmin
+    .from("colors")
+    .insert([
+      { system_name: system, code: "Used", hex: "#123456" },
+      { system_name: system, code: "Unused" },
+      { system_name: unusedSystem, code: "Used" },
+    ])
+    .throwOnError();
+  await seedKeysets(
+    ids.map((id) => ({
+      id,
+      profile,
+      colorway: "Example",
+      ic_date: "2020-01-01",
+      thumbnail: "",
+      details: "",
+      designers: [designer],
+    })),
+  );
+  await supabaseAdmin
+    .from("keyset_colors")
+    .insert(ids.map((keyset_id) => ({ keyset_id, system_name: system, color_code: "Used" })))
+    .throwOnError();
+  await supabaseAdmin
+    .from("listings")
+    .insert([
+      { keyset_id: ids[0]!, vendor_name: vendor, regions: ["Europe"] },
+      { keyset_id: ids[1]!, vendor_name: vendor, regions: ["Europe"] },
+    ])
+    .throwOnError();
+
+  const client = new QueryClient();
+  testStack.defer(() => client.clear());
+  const colours = await client.query(catalogueColourOptions(supabase));
+  const colourValue = JSON.stringify([system, "Used"]);
+  expect(colours.filter((option) => option.value === colourValue)).toEqual([
+    { value: colourValue, label: "Used", group: system, hex: "#123456" },
+  ]);
+  expect(colours.map(({ value }) => value)).not.toContain(JSON.stringify([system, "Unused"]));
+  expect(colours.map(({ value }) => value)).not.toContain(JSON.stringify([unusedSystem, "Used"]));
+
+  for (const [kind, used, unused] of [
+    ["profiles", profile, unusedProfile],
+    ["designers", designer, unusedDesigner],
+    ["vendors", vendor, unusedVendor],
+  ] as const) {
+    const options = await client.query(catalogueFilterOptions(supabase, kind));
+    expect(options.filter(({ value }) => value === used)).toHaveLength(1);
+    expect(options.map(({ value }) => value)).not.toContain(unused);
+  }
+
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/archive");
+    await page.getByRole("button", { name: "Sort and filter" }).click();
+    const sheet = page.getByRole("dialog", { name: "Sort and filter" });
+    await sheet.getByRole("combobox", { name: "Colours" }).click();
+    const group = page.getByRole("group", { name: system });
+    await expect(group.getByRole("option", { name: "Used", exact: true })).toBeVisible();
+    await expect(page.getByRole("group", { name: unusedSystem })).toHaveCount(0);
+    await expect(group.getByRole("option", { name: "Unused", exact: true })).toHaveCount(0);
+    await page.keyboard.press("Escape");
+  }
+});
 
 test("colour filters match exact systems before counting and pagination", async ({
   supabase,
