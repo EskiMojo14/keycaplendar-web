@@ -12,6 +12,7 @@ import * as keysetNameCopy from "#/routes/(keysets)/-keyset-name-copy";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
 import { ExternalLinkButton } from "#/shared/components/buttons/button";
 import { StatusChip } from "#/shared/components/chip";
+import { MarkdownPreview } from "#/shared/components/markdown/preview";
 import { MdSymbol } from "#/shared/components/symbol";
 import { keysetPalette, type Keyset } from "#/shared/lib/keysets";
 
@@ -51,6 +52,7 @@ interface KeysetDetailProps {
     | "shipped"
     | "ship_date"
     | "ship_date_precision"
+    | "notes"
   >;
   actions?: ReactNode;
 }
@@ -102,21 +104,24 @@ export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
                 </>
               )}
             </h1>
-            {period && (
-              <p
+            <p {...bem("periods")}>
+              {period && (
+                <span
+                  {...bem("period")}
+                  style={{ "--keyset-detail-transition": `${transitionName}-period` }}
+                >
+                  {period}
+                </span>
+              )}
+              {period && copy.periodJoiner}
+              <span
                 {...bem("period")}
-                style={{ "--keyset-detail-transition": `${transitionName}-period` }}
+                style={
+                  period ? undefined : { "--keyset-detail-transition": `${transitionName}-period` }
+                }
               >
-                {period}
-              </p>
-            )}
-            <p
-              {...bem("period")}
-              style={
-                period ? undefined : { "--keyset-detail-transition": `${transitionName}-period` }
-              }
-            >
-              {interestCheckDate}
+                {interestCheckDate}
+              </span>
             </p>
             <div {...bem("actions")}>
               <StatusChip
@@ -171,6 +176,7 @@ export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
             )}
           </div>
         </div>
+        {keyset.notes && <MarkdownPreview value={keyset.notes} {...bem("notes")} />}
         {actions && <div {...bem("actions")}>{actions}</div>}
       </div>
     </div>
