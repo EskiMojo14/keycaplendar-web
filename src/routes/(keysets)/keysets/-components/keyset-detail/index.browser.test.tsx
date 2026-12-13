@@ -22,6 +22,59 @@ import "./index.css";
 
 const shareUrl = `https://keycaplendar.eskimojo.dev/keysets/${katLich.id}/KAT%20Lich`;
 
+test("shipping status is shown only when the keyset has shipped", async () => {
+  const { rerender } = await page.renderWithProviders(
+    <KeysetDetail keyset={{ ...katLich, thumbnail: "", shipped: true }} />,
+  );
+  await expect.element(page.getByText("Closed", { exact: true })).toBeVisible();
+  await expect.element(page.getByText("Shipped", { exact: true })).toBeVisible();
+
+  await rerender(
+    <KeysetDetail
+      keyset={{
+        ...katLich,
+        thumbnail: "",
+        shipped: false,
+        ship_date: "2021-04-01",
+        _ship_date_precision: "day",
+      }}
+    />,
+  );
+  await expect.element(page.getByText("Closed", { exact: true })).toBeVisible();
+  await expect.element(page.getByText("Shipped", { exact: true })).not.toBeInTheDocument();
+  await expect
+    .element(page.getByText("Shipped 1 Apr 2021", { exact: true }))
+    .not.toBeInTheDocument();
+
+  await rerender(<KeysetDetail keyset={{ ...katLich, thumbnail: "", shipped: null }} />);
+  await expect.element(page.getByText("Closed", { exact: true })).toBeVisible();
+  await expect.element(page.getByText("Shipped", { exact: true })).not.toBeInTheDocument();
+});
+
+test.each([
+  { precision: "day", date: "2021-04-01", label: "Shipped 1 Apr 2021" },
+  { precision: "week", date: "2021-03-29", label: "Shipped Mar 2021" },
+  { precision: "month", date: "2021-04-01", label: "Shipped Apr 2021" },
+  { precision: "quarter", date: "2021-04-01", label: "Shipped Q2 2021" },
+  { precision: "year", date: "2021-01-01", label: "Shipped 2021" },
+] as const)(
+  "shows the shipping date at $precision precision",
+  async ({ precision, date, label }) => {
+    await page.renderWithProviders(
+      <KeysetDetail
+        keyset={{
+          ...katLich,
+          thumbnail: "",
+          shipped: true,
+          ship_date: date,
+          _ship_date_precision: precision,
+        }}
+      />,
+    );
+    await expect.element(page.getByText(label, { exact: true })).toBeVisible();
+  },
+);
+
 test("failed saved-set refetches keep cached controls and report retryable snackbars", async () => {
   let failing = false;
   let requests = 0;

@@ -45,11 +45,15 @@ interface KeysetDetailProps {
     | "gb_end"
     | "details"
     | "status"
+    | "shipped"
+    | "ship_date"
+    | "_ship_date_precision"
   >;
   actions?: ReactNode;
 }
 
 export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
+  const { _ship_date_precision: shipDatePrecision } = keyset;
   const clipId = useId();
   const [failedThumbnail, setFailedThumbnail] = useState<string | null>(null);
   const palette = keysetPalette(keyset);
@@ -111,6 +115,11 @@ export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
               >
                 {copy.statusLabels[keyset.status].label}
               </StatusChip>
+              {keyset.shipped && (
+                <StatusChip color="green" icon={<MdSymbol>local_shipping</MdSymbol>}>
+                  {copy.shipped(keyset.ship_date, shipDatePrecision)}
+                </StatusChip>
+              )}
               <ExternalLinkButton
                 {...bem("details")}
                 color="outlined"

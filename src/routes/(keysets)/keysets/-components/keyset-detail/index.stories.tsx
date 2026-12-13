@@ -60,6 +60,8 @@ export const WithSeedColour = meta.story({
     await expect(canvas.getByRole("heading", { name: "KAT Lich", level: 1 })).toBeVisible();
     await expect(canvas.getByText("eskimojo")).toBeVisible();
     await expect(canvas.getByText("7 Jan until 31 Jan 2020")).toBeVisible();
+    await expect(canvas.getByText("Closed", { exact: true })).toBeVisible();
+    await expect(canvas.getByText("Shipped", { exact: true })).toBeVisible();
     await expect(canvas.getByRole("img", { name: "KAT Lich keycaps" })).toBeVisible();
     const openPage = canvas.getByRole("link", { name: "Open page" });
     await expect(openPage).toBeVisible();
@@ -71,6 +73,43 @@ export const WithSeedColour = meta.story({
 
 export const Phone = meta.story({
   globals: { viewport: { value: "mobile2", isRotated: false } },
+});
+
+export const ShippingDate = meta.story({
+  args: {
+    keyset: {
+      ...katLich,
+      thumbnail: katLichThumbnail,
+      ship_date: "2021-04-01",
+      _ship_date_precision: "day",
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("Shipped 1 Apr 2021", { exact: true })).toBeVisible();
+  },
+});
+
+export const ShippingWeekOnPhone = meta.story({
+  args: {
+    keyset: {
+      ...katLich,
+      thumbnail: katLichThumbnail,
+      ship_date: "2021-03-29",
+      _ship_date_precision: "week",
+    },
+  },
+  globals: { viewport: { value: "mobile2", isRotated: false } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("Shipped Mar 2021", { exact: true })).toBeVisible();
+  },
+});
+
+export const Unshipped = meta.story({
+  args: { keyset: { ...katLich, thumbnail: katLichThumbnail, shipped: false } },
+});
+
+export const ShippingUnknown = meta.story({
+  args: { keyset: { ...katLich, thumbnail: katLichThumbnail, shipped: null } },
 });
 
 export const Revision = meta.story({
