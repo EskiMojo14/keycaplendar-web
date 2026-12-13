@@ -47,13 +47,12 @@ interface KeysetDetailProps {
     | "status"
     | "shipped"
     | "ship_date"
-    | "_ship_date_precision"
+    | "ship_date_precision"
   >;
   actions?: ReactNode;
 }
 
 export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
-  const { _ship_date_precision: shipDatePrecision } = keyset;
   const clipId = useId();
   const [failedThumbnail, setFailedThumbnail] = useState<string | null>(null);
   const palette = keysetPalette(keyset);
@@ -117,7 +116,7 @@ export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
               </StatusChip>
               {keyset.shipped && (
                 <StatusChip color="green" icon={<MdSymbol>local_shipping</MdSymbol>}>
-                  {copy.shipped(keyset.ship_date, shipDatePrecision)}
+                  {copy.shipped(keyset.ship_date, keyset.ship_date_precision)}
                 </StatusChip>
               )}
               <ExternalLinkButton

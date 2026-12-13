@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(30);
+SELECT plan(39);
 
 INSERT INTO public.profiles (name) VALUES ('Precision Test Profile');
 INSERT INTO public.vendors (name) VALUES ('Country Unknown');
@@ -17,7 +17,6 @@ VALUES
   ('no-launch', 'Precision Test Profile', 'Black', '2026-01-01', 'thumbnail', 'details', NULL, 'day'),
   ('today', 'Precision Test Profile', 'Black', '2026-01-01', 'thumbnail', 'details', CURRENT_DATE, 'day'),
   ('tomorrow', 'Precision Test Profile', 'Black', '2026-01-01', 'thumbnail', 'details', CURRENT_DATE + 1, 'day'),
-  ('week', 'Precision Test Profile', 'Black', '2026-01-01', 'thumbnail', 'details', date_trunc('week', CURRENT_DATE)::date, 'week'),
   ('month', 'Precision Test Profile', 'Black', '2026-01-01', 'thumbnail', 'details', date_trunc('month', CURRENT_DATE)::date, 'month'),
   ('past-month', 'Precision Test Profile', 'Black', '2026-01-01', 'thumbnail', 'details', (date_trunc('month', CURRENT_DATE) - interval '1 month')::date, 'month'),
   ('quarter', 'Precision Test Profile', 'Black', '2026-01-01', 'thumbnail', 'details', date_trunc('quarter', CURRENT_DATE)::date, 'quarter'),
@@ -84,11 +83,6 @@ SELECT is((SELECT status FROM public.keysets_with_status WHERE id = 'no-launch')
 SELECT is((SELECT status FROM public.keysets_with_status WHERE id = 'today'), 'ongoing'::public.keyset_status, 'an exact launch starts on that day');
 SELECT is((SELECT status FROM public.keysets_with_status WHERE id = 'tomorrow'), 'future'::public.keyset_status, 'an exact launch tomorrow remains future');
 SELECT is(
-  (SELECT status FROM public.keysets_with_status WHERE id = 'week'),
-  CASE WHEN CURRENT_DATE = (date_trunc('week', CURRENT_DATE) + interval '6 days')::date THEN 'ongoing' ELSE 'future' END::public.keyset_status,
-  'a weekly launch becomes ongoing on the final day of the week'
-);
-SELECT is(
   (SELECT status FROM public.keysets_with_status WHERE id = 'month'),
   CASE WHEN CURRENT_DATE = (date_trunc('month', CURRENT_DATE) + interval '1 month - 1 day')::date THEN 'ongoing' ELSE 'future' END::public.keyset_status,
   'a monthly launch becomes ongoing on the final day of the month'
@@ -119,6 +113,46 @@ SELECT throws_ok(
   '23502',
   NULL,
   'launch precision cannot be null'
+);
+CREATE TEMP TABLE saved_date_update AS
+SELECT updated_at FROM public.keysets WHERE id = 'today';
+SELECT lives_ok(
+  $$UPDATE public.keysets SET eta = '2026-04-01', eta_precision = 'month',
+    ship_date = '2026-07-01', ship_date_precision = 'quarter',
+    original_eta = '2026-01-01', original_eta_precision = 'year' WHERE id = 'today'$$,
+  'normalised dates and their precisions can be stored directly'
+);
+SELECT cmp_ok(
+  (SELECT updated_at FROM public.keysets WHERE id = 'today'), '>',
+  (SELECT updated_at FROM saved_date_update),
+  'editing a stored date advances the update timestamp'
+);
+SELECT throws_ok(
+  $$UPDATE public.keysets SET eta = '2026-04-02' WHERE id = 'today'$$,
+  '23514', NULL, 'an ETA must be normalised to its precision'
+);
+SELECT throws_ok(
+  $$UPDATE public.keysets SET ship_date = '2026-07-02' WHERE id = 'today'$$,
+  '23514', NULL, 'a shipping date must be normalised to its precision'
+);
+SELECT throws_ok(
+  $$UPDATE public.keysets SET original_eta = '2026-02-01' WHERE id = 'today'$$,
+  '23514', NULL, 'an original ETA must be normalised to its precision'
+);
+SELECT throws_ok(
+  $$UPDATE public.keysets SET eta_precision = NULL WHERE id = 'today'$$,
+  '23514', NULL, 'a date and its precision must both be present or both be null'
+);
+SELECT throws_ok(
+  $$SELECT 'week'::public.date_precision$$,
+  '22P02', NULL, 'week is not a supported date precision'
+);
+SELECT results_eq(
+  $$SELECT eta, eta_precision, ship_date, ship_date_precision, original_eta, original_eta_precision
+    FROM public.keysets_with_status WHERE id = 'today'$$,
+  $$VALUES ('2026-04-01'::date, 'month'::public.date_precision, '2026-07-01'::date,
+    'quarter'::public.date_precision, '2026-01-01'::date, 'year'::public.date_precision)$$,
+  'catalogue reads return the stored dates and precisions'
 );
 UPDATE public.keysets SET status_override = 'canceled' WHERE id = 'month';
 SELECT is((SELECT status FROM public.keysets_with_status WHERE id = 'month'), 'canceled'::public.keyset_status, 'a status override takes precedence over precision');
@@ -155,12 +189,32 @@ SELECT throws_ok(
   NULL,
   'the creation RPC rejects launch dates inconsistent with their precision'
 );
+SELECT results_eq(
+  $$SELECT eta, eta_precision, ship_date, ship_date_precision
+    FROM public.create_keyset(
+      p_id => 'rpc-dates', p_profile => 'Precision Test Profile', p_colorway => 'Blue',
+      p_ic_date => '2026-01-01', p_thumbnail => 'thumbnail', p_details => 'details',
+      p_eta => '2026-04-01', p_eta_precision => 'month',
+      p_ship_date => '2026-07-01', p_ship_date_precision => 'quarter'
+    )$$,
+  $$VALUES ('2026-04-01'::date, 'month'::public.date_precision,
+    '2026-07-01'::date, 'quarter'::public.date_precision)$$,
+  'the creation RPC stores dates and their precisions'
+);
 
 SET LOCAL ROLE anon;
+SET LOCAL request.jwt.claim.sub = '';
 SELECT results_eq(
   $$SELECT gb_launch, gb_launch_precision FROM public.keysets_with_status WHERE id = 'rpc-month'$$,
   $$VALUES ('2026-07-01'::date, 'quarter'::public.date_precision)$$,
   'public catalog reads include launch precision'
+);
+SELECT results_eq(
+  $$SELECT eta, eta_precision, ship_date, ship_date_precision
+    FROM public.keyset_results() WHERE id = 'rpc-dates'$$,
+  $$VALUES ('2026-04-01'::date, 'month'::public.date_precision,
+    '2026-07-01'::date, 'quarter'::public.date_precision)$$,
+  'public catalogue results include stored dates and precisions'
 );
 
 SELECT * FROM finish();

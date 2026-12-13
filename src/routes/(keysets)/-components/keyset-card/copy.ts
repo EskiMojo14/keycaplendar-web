@@ -9,10 +9,6 @@ export function interestCheckPosted(date: string) {
   return `IC posted ${date}`;
 }
 
-export function weekCommencing(date: string) {
-  return `week commencing ${date}`;
-}
-
 export function quarterPeriod(quarter: number, year: number) {
   return `Q${quarter} ${year}`;
 }

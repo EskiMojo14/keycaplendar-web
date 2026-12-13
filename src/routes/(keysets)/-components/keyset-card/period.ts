@@ -63,8 +63,6 @@ function formatStartDate(
   switch (precision) {
     case "day":
       return sameYearAsEnd ? dayMonthFormatter.format(utcDate) : fullDateFormatter.format(utcDate);
-    case "week":
-      return copy.weekCommencing(fullDateFormatter.format(utcDate));
     case "month":
       return monthYearFormatter.format(utcDate);
     case "quarter":

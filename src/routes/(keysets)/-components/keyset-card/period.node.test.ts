@@ -20,11 +20,6 @@ const periodCases: Array<PeriodCase> = [
     expected: "28 Dec 2024 until 5 Jan 2025",
   },
   {
-    name: "preserves week-level launch precision",
-    input: { start: "2024-10-14", startPrecision: "week", end: "2024-10-20" },
-    expected: "week commencing 14 Oct 2024 until 20 Oct 2024",
-  },
-  {
     name: "preserves month-level launch precision",
     input: { start: "2026-07-01", startPrecision: "month", end: null },
     expected: "From July 2026",

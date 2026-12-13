@@ -36,7 +36,7 @@ test("shipping status is shown only when the keyset has shipped", async () => {
         thumbnail: "",
         shipped: false,
         ship_date: "2021-04-01",
-        _ship_date_precision: "day",
+        ship_date_precision: "day",
       }}
     />,
   );
@@ -53,7 +53,6 @@ test("shipping status is shown only when the keyset has shipped", async () => {
 
 test.each([
   { precision: "day", date: "2021-04-01", label: "Shipped 1 Apr 2021" },
-  { precision: "week", date: "2021-03-29", label: "Shipped Mar 2021" },
   { precision: "month", date: "2021-04-01", label: "Shipped Apr 2021" },
   { precision: "quarter", date: "2021-04-01", label: "Shipped Q2 2021" },
   { precision: "year", date: "2021-01-01", label: "Shipped 2021" },
@@ -67,7 +66,7 @@ test.each([
           thumbnail: "",
           shipped: true,
           ship_date: date,
-          _ship_date_precision: precision,
+          ship_date_precision: precision,
         }}
       />,
     );

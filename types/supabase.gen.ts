@@ -348,16 +348,11 @@ export type Database = {
       };
       keysets: {
         Row: {
-          _eta: string | null;
-          _eta_precision: Database["public"]["Enums"]["date_precision"] | null;
-          _original_eta: string | null;
-          _original_eta_precision: Database["public"]["Enums"]["date_precision"] | null;
-          _ship_date: string | null;
-          _ship_date_precision: Database["public"]["Enums"]["date_precision"] | null;
           colorway: string;
           created_at: string;
           details: string;
           eta: string | null;
+          eta_precision: Database["public"]["Enums"]["date_precision"] | null;
           gb_end: string | null;
           gb_launch: string | null;
           gb_launch_precision: Database["public"]["Enums"]["date_precision"];
@@ -367,12 +362,14 @@ export type Database = {
           material: string | null;
           notes: string | null;
           original_eta: string | null;
+          original_eta_precision: Database["public"]["Enums"]["date_precision"] | null;
           profile: string;
           revision: string | null;
           sales_graph: string | null;
           sculpt: string[] | null;
           seed_color: string | null;
           ship_date: string | null;
+          ship_date_precision: Database["public"]["Enums"]["date_precision"] | null;
           shipped: boolean | null;
           short_id: string;
           status_override: Database["public"]["Enums"]["keyset_status"] | null;
@@ -382,16 +379,11 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
-          _eta?: string | null;
-          _eta_precision?: Database["public"]["Enums"]["date_precision"] | null;
-          _original_eta?: string | null;
-          _original_eta_precision?: Database["public"]["Enums"]["date_precision"] | null;
-          _ship_date?: string | null;
-          _ship_date_precision?: Database["public"]["Enums"]["date_precision"] | null;
           colorway: string;
           created_at?: string;
           details: string;
-          eta?: never;
+          eta?: string | null;
+          eta_precision?: Database["public"]["Enums"]["date_precision"] | null;
           gb_end?: string | null;
           gb_launch?: string | null;
           gb_launch_precision?: Database["public"]["Enums"]["date_precision"];
@@ -400,13 +392,15 @@ export type Database = {
           manufacturer?: string | null;
           material?: string | null;
           notes?: string | null;
-          original_eta?: never;
+          original_eta?: string | null;
+          original_eta_precision?: Database["public"]["Enums"]["date_precision"] | null;
           profile: string;
           revision?: string | null;
           sales_graph?: string | null;
           sculpt?: string[] | null;
           seed_color?: string | null;
-          ship_date?: never;
+          ship_date?: string | null;
+          ship_date_precision?: Database["public"]["Enums"]["date_precision"] | null;
           shipped?: boolean | null;
           short_id?: string;
           status_override?: Database["public"]["Enums"]["keyset_status"] | null;
@@ -415,16 +409,11 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
-          _eta?: string | null;
-          _eta_precision?: Database["public"]["Enums"]["date_precision"] | null;
-          _original_eta?: string | null;
-          _original_eta_precision?: Database["public"]["Enums"]["date_precision"] | null;
-          _ship_date?: string | null;
-          _ship_date_precision?: Database["public"]["Enums"]["date_precision"] | null;
           colorway?: string;
           created_at?: string;
           details?: string;
-          eta?: never;
+          eta?: string | null;
+          eta_precision?: Database["public"]["Enums"]["date_precision"] | null;
           gb_end?: string | null;
           gb_launch?: string | null;
           gb_launch_precision?: Database["public"]["Enums"]["date_precision"];
@@ -433,13 +422,15 @@ export type Database = {
           manufacturer?: string | null;
           material?: string | null;
           notes?: string | null;
-          original_eta?: never;
+          original_eta?: string | null;
+          original_eta_precision?: Database["public"]["Enums"]["date_precision"] | null;
           profile?: string;
           revision?: string | null;
           sales_graph?: string | null;
           sculpt?: string[] | null;
           seed_color?: string | null;
-          ship_date?: never;
+          ship_date?: string | null;
+          ship_date_precision?: Database["public"]["Enums"]["date_precision"] | null;
           shipped?: boolean | null;
           short_id?: string;
           status_override?: Database["public"]["Enums"]["keyset_status"] | null;
@@ -705,16 +696,11 @@ export type Database = {
     Views: {
       keyset_result_entries: {
         Row: {
-          _eta: string | null;
-          _eta_precision: Database["public"]["Enums"]["date_precision"] | null;
-          _original_eta: string | null;
-          _original_eta_precision: Database["public"]["Enums"]["date_precision"] | null;
-          _ship_date: string | null;
-          _ship_date_precision: Database["public"]["Enums"]["date_precision"] | null;
           colorway: string;
           created_at: string;
           details: string;
           eta: string | null;
+          eta_precision: Database["public"]["Enums"]["date_precision"] | null;
           gb_end: string | null;
           gb_launch: string | null;
           gb_launch_precision: Database["public"]["Enums"]["date_precision"];
@@ -728,12 +714,14 @@ export type Database = {
           material: string | null;
           notes: string | null;
           original_eta: string | null;
+          original_eta_precision: Database["public"]["Enums"]["date_precision"] | null;
           profile: string;
           revision: string | null;
           sales_graph: string | null;
           sculpt: string[] | null;
           seed_color: string | null;
           ship_date: string | null;
+          ship_date_precision: Database["public"]["Enums"]["date_precision"] | null;
           shipped: boolean | null;
           short_id: string;
           sort_designer: string | null;
@@ -772,16 +760,11 @@ export type Database = {
       };
       keysets_with_status: {
         Row: {
-          _eta: string | null;
-          _eta_precision: Database["public"]["Enums"]["date_precision"] | null;
-          _original_eta: string | null;
-          _original_eta_precision: Database["public"]["Enums"]["date_precision"] | null;
-          _ship_date: string | null;
-          _ship_date_precision: Database["public"]["Enums"]["date_precision"] | null;
           colorway: string;
           created_at: string;
           details: string;
           eta: string | null;
+          eta_precision: Database["public"]["Enums"]["date_precision"] | null;
           gb_end: string | null;
           gb_launch: string | null;
           gb_launch_precision: Database["public"]["Enums"]["date_precision"];
@@ -791,12 +774,14 @@ export type Database = {
           material: string | null;
           notes: string | null;
           original_eta: string | null;
+          original_eta_precision: Database["public"]["Enums"]["date_precision"] | null;
           profile: string;
           revision: string | null;
           sales_graph: string | null;
           sculpt: string[] | null;
           seed_color: string | null;
           ship_date: string | null;
+          ship_date_precision: Database["public"]["Enums"]["date_precision"] | null;
           shipped: boolean | null;
           short_id: string;
           status: Database["public"]["Enums"]["keyset_status"] | null;
@@ -808,16 +793,11 @@ export type Database = {
         };
         ComputedFields: "sort_designer";
         Insert: {
-          _eta?: string | null;
-          _eta_precision?: Database["public"]["Enums"]["date_precision"] | null;
-          _original_eta?: string | null;
-          _original_eta_precision?: Database["public"]["Enums"]["date_precision"] | null;
-          _ship_date?: string | null;
-          _ship_date_precision?: Database["public"]["Enums"]["date_precision"] | null;
           colorway?: string | null;
           created_at?: string | null;
           details?: string | null;
           eta?: string | null;
+          eta_precision?: Database["public"]["Enums"]["date_precision"] | null;
           gb_end?: string | null;
           gb_launch?: string | null;
           gb_launch_precision?: Database["public"]["Enums"]["date_precision"] | null;
@@ -827,12 +807,14 @@ export type Database = {
           material?: string | null;
           notes?: string | null;
           original_eta?: string | null;
+          original_eta_precision?: Database["public"]["Enums"]["date_precision"] | null;
           profile?: string | null;
           revision?: string | null;
           sales_graph?: string | null;
           sculpt?: string[] | null;
           seed_color?: string | null;
           ship_date?: string | null;
+          ship_date_precision?: Database["public"]["Enums"]["date_precision"] | null;
           shipped?: boolean | null;
           short_id?: string | null;
           status?: never;
@@ -842,16 +824,11 @@ export type Database = {
           updated_at?: string | null;
         };
         Update: {
-          _eta?: string | null;
-          _eta_precision?: Database["public"]["Enums"]["date_precision"] | null;
-          _original_eta?: string | null;
-          _original_eta_precision?: Database["public"]["Enums"]["date_precision"] | null;
-          _ship_date?: string | null;
-          _ship_date_precision?: Database["public"]["Enums"]["date_precision"] | null;
           colorway?: string | null;
           created_at?: string | null;
           details?: string | null;
           eta?: string | null;
+          eta_precision?: Database["public"]["Enums"]["date_precision"] | null;
           gb_end?: string | null;
           gb_launch?: string | null;
           gb_launch_precision?: Database["public"]["Enums"]["date_precision"] | null;
@@ -861,12 +838,14 @@ export type Database = {
           material?: string | null;
           notes?: string | null;
           original_eta?: string | null;
+          original_eta_precision?: Database["public"]["Enums"]["date_precision"] | null;
           profile?: string | null;
           revision?: string | null;
           sales_graph?: string | null;
           sculpt?: string[] | null;
           seed_color?: string | null;
           ship_date?: string | null;
+          ship_date_precision?: Database["public"]["Enums"]["date_precision"] | null;
           shipped?: boolean | null;
           short_id?: string | null;
           status?: never;
@@ -968,16 +947,11 @@ export type Database = {
           p_thumbnail: string;
         };
         Returns: {
-          _eta: string | null;
-          _eta_precision: Database["public"]["Enums"]["date_precision"] | null;
-          _original_eta: string | null;
-          _original_eta_precision: Database["public"]["Enums"]["date_precision"] | null;
-          _ship_date: string | null;
-          _ship_date_precision: Database["public"]["Enums"]["date_precision"] | null;
           colorway: string;
           created_at: string;
           details: string;
           eta: string | null;
+          eta_precision: Database["public"]["Enums"]["date_precision"] | null;
           gb_end: string | null;
           gb_launch: string | null;
           gb_launch_precision: Database["public"]["Enums"]["date_precision"];
@@ -987,12 +961,14 @@ export type Database = {
           material: string | null;
           notes: string | null;
           original_eta: string | null;
+          original_eta_precision: Database["public"]["Enums"]["date_precision"] | null;
           profile: string;
           revision: string | null;
           sales_graph: string | null;
           sculpt: string[] | null;
           seed_color: string | null;
           ship_date: string | null;
+          ship_date_precision: Database["public"]["Enums"]["date_precision"] | null;
           shipped: boolean | null;
           short_id: string;
           status: Database["public"]["Enums"]["keyset_status"] | null;
@@ -1051,16 +1027,11 @@ export type Database = {
           p_vendors?: string[];
         };
         Returns: {
-          _eta: string | null;
-          _eta_precision: Database["public"]["Enums"]["date_precision"] | null;
-          _original_eta: string | null;
-          _original_eta_precision: Database["public"]["Enums"]["date_precision"] | null;
-          _ship_date: string | null;
-          _ship_date_precision: Database["public"]["Enums"]["date_precision"] | null;
           colorway: string;
           created_at: string;
           details: string;
           eta: string | null;
+          eta_precision: Database["public"]["Enums"]["date_precision"] | null;
           gb_end: string | null;
           gb_launch: string | null;
           gb_launch_precision: Database["public"]["Enums"]["date_precision"];
@@ -1074,12 +1045,14 @@ export type Database = {
           material: string | null;
           notes: string | null;
           original_eta: string | null;
+          original_eta_precision: Database["public"]["Enums"]["date_precision"] | null;
           profile: string;
           revision: string | null;
           sales_graph: string | null;
           sculpt: string[] | null;
           seed_color: string | null;
           ship_date: string | null;
+          ship_date_precision: Database["public"]["Enums"]["date_precision"] | null;
           shipped: boolean | null;
           short_id: string;
           sort_designer: string | null;
@@ -1108,16 +1081,11 @@ export type Database = {
       search_keysets: {
         Args: { p_query: string };
         Returns: {
-          _eta: string | null;
-          _eta_precision: Database["public"]["Enums"]["date_precision"] | null;
-          _original_eta: string | null;
-          _original_eta_precision: Database["public"]["Enums"]["date_precision"] | null;
-          _ship_date: string | null;
-          _ship_date_precision: Database["public"]["Enums"]["date_precision"] | null;
           colorway: string;
           created_at: string;
           details: string;
           eta: string | null;
+          eta_precision: Database["public"]["Enums"]["date_precision"] | null;
           gb_end: string | null;
           gb_launch: string | null;
           gb_launch_precision: Database["public"]["Enums"]["date_precision"];
@@ -1127,12 +1095,14 @@ export type Database = {
           material: string | null;
           notes: string | null;
           original_eta: string | null;
+          original_eta_precision: Database["public"]["Enums"]["date_precision"] | null;
           profile: string;
           revision: string | null;
           sales_graph: string | null;
           sculpt: string[] | null;
           seed_color: string | null;
           ship_date: string | null;
+          ship_date_precision: Database["public"]["Enums"]["date_precision"] | null;
           shipped: boolean | null;
           short_id: string;
           status: Database["public"]["Enums"]["keyset_status"] | null;
@@ -1190,7 +1160,7 @@ export type Database = {
         | "blue-grey"
         | "beige";
       contrast_preference: "system" | "standard" | "medium" | "high";
-      date_precision: "day" | "week" | "month" | "quarter" | "year";
+      date_precision: "day" | "month" | "quarter" | "year";
       density_preference: "small" | "medium" | "large";
       keyset_status: "ic" | "future" | "ongoing" | "closed" | "canceled";
       theme_preference: "system" | "light" | "dark";
@@ -1338,7 +1308,7 @@ export const Constants = {
         "beige",
       ],
       contrast_preference: ["system", "standard", "medium", "high"],
-      date_precision: ["day", "week", "month", "quarter", "year"],
+      date_precision: ["day", "month", "quarter", "year"],
       density_preference: ["small", "medium", "large"],
       keyset_status: ["ic", "future", "ongoing", "closed", "canceled"],
       theme_preference: ["system", "light", "dark"],

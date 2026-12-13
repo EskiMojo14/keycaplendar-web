@@ -81,7 +81,7 @@ export const ShippingDate = meta.story({
       ...katLich,
       thumbnail: katLichThumbnail,
       ship_date: "2021-04-01",
-      _ship_date_precision: "day",
+      ship_date_precision: "day",
     },
   },
   play: async ({ canvas }) => {
@@ -89,13 +89,13 @@ export const ShippingDate = meta.story({
   },
 });
 
-export const ShippingWeekOnPhone = meta.story({
+export const ShippingMonthOnPhone = meta.story({
   args: {
     keyset: {
       ...katLich,
       thumbnail: katLichThumbnail,
-      ship_date: "2021-03-29",
-      _ship_date_precision: "week",
+      ship_date: "2021-03-01",
+      ship_date_precision: "month",
     },
   },
   globals: { viewport: { value: "mobile2", isRotated: false } },

@@ -24,7 +24,7 @@ export function unavailableThumbnail(name: string) {
 
 export const openPage = "Open page";
 
-export function shipped(date: Keyset["ship_date"], precision: Keyset["_ship_date_precision"]) {
+export function shipped(date: Keyset["ship_date"], precision: Keyset["ship_date_precision"]) {
   if (!date) return "Shipped";
 
   const calendarDate = parseDate(date);
@@ -32,7 +32,6 @@ export function shipped(date: Keyset["ship_date"], precision: Keyset["_ship_date
   switch (precision) {
     case "day":
       return `Shipped ${dayFormatter.format(utcDate)}`;
-    case "week":
     case "month":
       return `Shipped ${monthFormatter.format(utcDate)}`;
     case "quarter":
