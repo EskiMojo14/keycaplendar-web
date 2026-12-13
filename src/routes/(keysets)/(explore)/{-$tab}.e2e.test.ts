@@ -50,7 +50,11 @@ catalogueTest(
 
     await page.clock.install();
     const search = new URLSearchParams({ profiles: JSON.stringify([profile]) });
-    await page.goto(`/timeline?${search}`);
+    const response = await page.goto(`/timeline?${search}`);
+    if (!response) throw new Error("Explore document response unavailable.");
+    const html = await response.text();
+    const head = html.slice(0, html.indexOf("</head>"));
+    expect(head.match(/href="\/palettes\/v1\/6750a4\.css"/g)).toHaveLength(1);
     await page.getByRole("link", { name: `${profile} Example`, exact: true }).click();
     await expect(page.getByRole("heading", { name: `${profile} Example`, level: 1 })).toBeVisible();
     const stylesheet = page.locator(

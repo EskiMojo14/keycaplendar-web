@@ -88,6 +88,10 @@ sets or eagerly expanding all their designer memberships. Their existing
 client-grouping path remains available to callers with complete local data.
 Explore, Search and My Sets load the shared result stylesheet from the
 keyset-results component directory in their route heads.
+Explore, non-empty Search and My Sets preload their first results page and
+palette stylesheets on entry and intent-based navigation. Explore's in-place
+filter and sort changes remain under the results boundary so they do not
+replace the page with router pending UI.
 
 Group headings include the total number of matching sets, such as **KAT (27)**,
 even when only part of that group has loaded. The RPC computes `group_count`

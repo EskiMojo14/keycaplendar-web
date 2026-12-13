@@ -149,6 +149,47 @@ function MetadataTestLayout({ children }: PropsWithChildren) {
   );
 }
 
+test("preloads the selected Explore results before navigation", async () => {
+  const requests: Array<unknown> = [];
+  const router = createNavigationRouter();
+  network.use(
+    http.post("*/rest/v1/rpc/keyset_results", async ({ request }) => {
+      requests.push(await request.json());
+      return HttpResponse.json([]);
+    }),
+  );
+  router.update({
+    ...router.options,
+    defaultViewTransition: false,
+  });
+  await page.render(<RouterProvider router={router} />);
+  await expect
+    .element(page.getByRole("heading", { name: "No current or upcoming sets" }))
+    .toBeVisible();
+  requests.length = 0;
+
+  const destination = {
+    to: "/{-$tab}" as const,
+    params: { tab: "archive" as const },
+    search: { profiles: ["Cherry"], saved: ["favorites" as const], excludeVendors: true as const },
+  };
+  await router.preloadRoute(destination);
+  expect(requests).toHaveLength(1);
+  expect(requests[0]).toMatchObject({
+    p_tab: "archive",
+    p_sort_by: "name",
+    p_sort_dir: "asc",
+    p_group_by: "profile",
+    p_profiles: ["Cherry"],
+    p_exclude_vendors: true,
+  });
+  expect(requests[0]).not.toHaveProperty("p_saved_categories");
+
+  await router.navigate(destination);
+  await expect.element(page.getByRole("heading", { name: "No matching sets" })).toBeVisible();
+  expect(requests).toHaveLength(1);
+});
+
 describe("root color-scheme metadata", () => {
   it("reflects the system default and updates when the root loader refreshes", async () => {
     const router = createNavigationRouter();

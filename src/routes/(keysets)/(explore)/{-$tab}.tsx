@@ -9,6 +9,7 @@ import { keysetSortBySchema } from "#/routes/(keysets)/-components/keyset-sort";
 import { MdSymbol } from "#/shared/components/symbol";
 import { InternalLinkTab, TabNav } from "#/shared/components/tabs";
 import { Wordmark } from "#/shared/components/wordmark";
+import { keysetPalette } from "#/shared/lib/keysets";
 import { pageMetadata } from "#/shared/lib/metadata";
 import { sortDirSchema } from "#/shared/lib/sort";
 import { parseParams } from "#/utils/route";
@@ -18,6 +19,7 @@ import { ExploreContent } from "./-components/explore-content";
 import { ExploreFiltersAction } from "./-components/explore-filter-drawer";
 import { defaultExploreSortDir, exploreSortDefaults, panelId, tabsSchema } from "./-constants";
 import * as copy from "./-copy";
+import { exploreKeysetsOptions } from "./-queries";
 
 import resultsCss from "#/routes/(keysets)/-components/keyset-results/index.css?url";
 import filterControlsCss from "#/shared/components/filter-controls/index.css?url";
@@ -66,7 +68,69 @@ export const Route = createFileRoute("/(keysets)/(explore)/{-$tab}")({
   },
   validateSearch: searchSchema,
   search: { middlewares: [stripSearchParams(v.getDefaults(searchSchema))] },
-  head: ({ params: { tab = "calendar" } }) => {
+  loaderDeps: ({ search }) => ({
+    sortBy: search.sortBy,
+    sortDir: search.sortDir,
+    groupBy: search.groupBy,
+    profiles: search.profiles,
+    cherry: search.cherry,
+    regions: search.regions,
+    excludeRegions: search.excludeRegions,
+    vendors: search.vendors,
+    excludeVendors: search.excludeVendors,
+    designers: search.designers,
+    excludeDesigners: search.excludeDesigners,
+    shipped: search.shipped,
+    saved: search.saved,
+    colours: search.colours,
+    everyColour: search.everyColour,
+  }),
+  loader: async ({ context: { queryClient, supabase, account }, params, deps, cause, preload }) => {
+    const tab = params.tab ?? "calendar";
+    const sortBy = deps.sortBy ?? exploreSortDefaults[tab].sortBy;
+    const sortDir = deps.sortDir ?? defaultExploreSortDir(tab, sortBy);
+    const groupBy = deps.groupBy ?? defaultKeysetGrouping(sortBy);
+    const savedCategories = account && deps.saved?.length ? deps.saved : undefined;
+    const options = exploreKeysetsOptions(
+      supabase,
+      account?.id ?? null,
+      tab,
+      { sortBy, sortDir },
+      groupBy,
+      deps.profiles,
+      deps.regions,
+      deps.vendors,
+      deps.designers,
+      deps.shipped,
+      deps.cherry,
+      savedCategories,
+      deps.excludeDesigners,
+      deps.excludeRegions,
+      deps.excludeVendors,
+      deps.colours,
+      deps.everyColour,
+    );
+    // Let the results boundary handle in-place filter and sort changes.
+    const keysets =
+      typeof window !== "undefined" && cause === "stay" && !preload
+        ? queryClient.getQueryData(options.queryKey)
+        : await queryClient
+            .infiniteQuery({ ...options, staleTime: "static" })
+            .catch((error: unknown) => {
+              console.error("Could not preload Explore sets.", error);
+              return undefined;
+            });
+    const palettes = new Set(
+      keysets?.pages.flatMap((page) =>
+        page.entries.flatMap(({ keyset }) => {
+          const palette = keysetPalette(keyset);
+          return palette ? [palette.href] : [];
+        }),
+      ),
+    );
+    return { palettes: [...palettes] };
+  },
+  head: ({ params: { tab = "calendar" }, loaderData }) => {
     const canonicalPath = tab === "calendar" ? "/" : `/${tab}`;
     const metadata = pageMetadata({ ...copy.metadata[tab], canonicalPath });
     return {
@@ -77,6 +141,11 @@ export const Route = createFileRoute("/(keysets)/(explore)/{-$tab}")({
         { rel: "stylesheet", href: exploreFiltersCss },
         { rel: "stylesheet", href: filterControlsCss },
         { rel: "stylesheet", href: resultsCss },
+        ...(loaderData?.palettes.map((palette) => ({
+          rel: "stylesheet",
+          href: palette,
+          precedence: "palette",
+        })) ?? []),
       ],
     };
   },
