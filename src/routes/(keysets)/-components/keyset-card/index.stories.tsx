@@ -1,9 +1,10 @@
+import { QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
 import { Provider } from "react-redux";
-import { expect, fn } from "storybook/test";
+import { expect } from "storybook/test";
 
-import { Button } from "#/shared/components/buttons/button";
 import { SnackbarHost } from "#/shared/components/snackbar";
+import { makeQueryClient } from "#/shared/lib/query";
 import { makeStore } from "#/shared/store";
 import preview from "#storybook/preview";
 import katLichThumbnail from "#test/common/fixtures/kat-lich.png?url";
@@ -33,14 +34,20 @@ const meta = preview.meta({
     headingLevel: 2,
     containerWidth: 360,
   },
-  parameters: { a11y: { test: "error" } },
+  parameters: {
+    a11y: { test: "error" },
+    tanstack: { router: { context: { account: null } } },
+  },
   decorators: [
     (Story) => {
       const [store] = useState(makeStore);
+      const [queryClient] = useState(makeQueryClient);
       return (
         <Provider store={store}>
-          <Story />
-          <SnackbarHost />
+          <QueryClientProvider client={queryClient}>
+            <Story />
+            <SnackbarHost />
+          </QueryClientProvider>
         </Provider>
       );
     },
@@ -51,7 +58,6 @@ const meta = preview.meta({
     containerWidth: { control: { type: "range", min: 190, max: 720, step: 1 } },
     keysetOverrides: { table: { disable: true } },
     headingLevel: { control: "select", options: [2, 3, 4, 5, 6] },
-    actions: { control: false },
     dragged: { table: { disable: true } },
     transitionOccurrence: { table: { disable: true } },
   },
@@ -188,23 +194,64 @@ export const LongName = meta.story({
   },
 });
 
-const addToFavourites = fn();
-
-export const SeparateActions = meta.story({
-  args: {
-    actions: (
-      <Button color="tonal" onClick={addToFavourites}>
-        Add to favourites
-      </Button>
-    ),
+export const SignedIn = meta.story({
+  args: { favouriteSelected: false },
+  parameters: {
+    tanstack: {
+      router: {
+        context: {
+          account: {
+            id: "storybook-account",
+            name: "Example user",
+            metadata: { avatar_color: null },
+            roles: new Set(),
+          },
+        },
+      },
+    },
   },
   play: async ({ canvas, userEvent }) => {
     await userEvent.tab();
     await expect(canvas.getByRole("link", { name: "KAT Lich" })).toHaveFocus();
     await userEvent.tab();
-    const favourite = canvas.getByRole("button", { name: "Add to favourites" });
+    const favourite = canvas.getByRole("button", { name: "Favourite KAT Lich" });
     await expect(favourite).toHaveFocus();
-    await userEvent.keyboard(" ");
-    await expect(addToFavourites).toHaveBeenCalledOnce();
+    await expect(favourite).toHaveAttribute("aria-pressed", "false");
+  },
+});
+
+export const Favourite = SignedIn.extend({
+  args: { favouriteSelected: true },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: "Favourite KAT Lich" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+  },
+});
+
+export const Editor = SignedIn.extend({
+  parameters: {
+    tanstack: {
+      router: {
+        context: {
+          account: {
+            id: "storybook-account",
+            name: "Example editor",
+            metadata: { avatar_color: null },
+            roles: new Set(["editor"]),
+          },
+        },
+      },
+    },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.tab();
+    await userEvent.tab();
+    await expect(canvas.getByRole("button", { name: "Favourite KAT Lich" })).toHaveFocus();
+    await userEvent.tab();
+    const edit = canvas.getByRole("link", { name: "Edit KAT Lich" });
+    await expect(edit).toHaveFocus();
+    await expect(edit).toHaveAttribute("href", `/manage/keysets/edit/${katLich.id}`);
   },
 });

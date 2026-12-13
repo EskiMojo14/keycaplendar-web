@@ -32,6 +32,11 @@ providers yourself, or pass initial preference values and
 Use `page.render` for tests that do not need these providers or that exercise
 the providers themselves.
 
+Components reading an active route context also need a matched route.
+`createRouteContextWrapper` from `test/browser/route-context.tsx` supplies a
+minimal loaded root route with an injected account. Pass its `Wrapper` to
+`page.renderWithProviders`; use its `history` when checking a link destination.
+
 Import the runner from `vite-plus/test` and locators and user events from
 `vite-plus/test/browser`. Preserve real browser interaction assertions.
 

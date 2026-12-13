@@ -28,7 +28,7 @@ import { useAppDispatch } from "#/shared/store/hooks";
 import { promiseAllKeyed } from "#/utils";
 
 interface FavouriteActionProps {
-  keyset: Keyset;
+  keyset: Pick<Keyset, "id" | "profile" | "colorway" | "revision">;
   accountId: string;
   selected: boolean | undefined;
 }
@@ -106,7 +106,8 @@ export function FavouriteAction({ keyset, accountId, selected }: FavouriteAction
   return (
     <IconButton
       color="standard"
-      aria-label={copy.favourites.label(name)}
+      tooltip={copy.favourites.label(name)}
+      tooltipAsLabel
       selected={displayedSelection}
       aria-disabled={selected === undefined || isMutating}
       icon={<MdSymbol fill={displayedSelection}>favorite</MdSymbol>}

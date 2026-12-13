@@ -1,8 +1,10 @@
+import { QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
 import { Provider } from "react-redux";
-import { expect, fn, waitFor } from "storybook/test";
+import { expect, waitFor } from "storybook/test";
 
 import { Button } from "#/shared/components/buttons/button";
+import { makeQueryClient } from "#/shared/lib/query";
 import { makeStore } from "#/shared/store";
 import { keysetDetailTransitionSourceChanged } from "#/shared/store/ui";
 import preview from "#storybook/preview";
@@ -22,15 +24,21 @@ const meta = preview.meta({
   title: "Features/Keyset/Grid",
   component: KeysetGrid,
   args: { keysets },
-  parameters: { controls: { include: ["groupBy", "designerOrder"] } },
+  parameters: {
+    controls: { include: ["groupBy", "designerOrder"] },
+    tanstack: { router: { context: { account: null } } },
+  },
   decorators: [
     (Story) => {
       const [store] = useState(makeStore);
+      const [queryClient] = useState(makeQueryClient);
       return (
         <Provider store={store}>
-          <div style={{ inlineSize: "min(960px, calc(100vw - 32px))" }}>
-            <Story />
-          </div>
+          <QueryClientProvider client={queryClient}>
+            <div style={{ inlineSize: "min(960px, calc(100vw - 32px))" }}>
+              <Story />
+            </div>
+          </QueryClientProvider>
         </Provider>
       );
     },
@@ -192,23 +200,40 @@ export const ServerOrderedGroup = meta.story({
   },
 });
 
-const addToFavourites = fn();
-
-export const WithActions = meta.story({
+export const SignedIn = meta.story({
   args: {
-    renderActions: (keyset) => (
-      <Button onClick={() => addToFavourites(keyset.id)}>
-        Add {keyset.profile} {keyset.colorway} to favourites
-      </Button>
-    ),
+    favourites: new Map([
+      [katLich.id, true],
+      [wsMizu.id, false],
+    ]),
   },
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Add KAT Lich to favourites" }));
-    await expect(addToFavourites).toHaveBeenCalledWith(katLich.id);
+  parameters: {
+    tanstack: {
+      router: {
+        context: {
+          account: {
+            id: "storybook-account",
+            name: "Example user",
+            metadata: { avatar_color: null },
+            roles: new Set(),
+          },
+        },
+      },
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: "Favourite KAT Lich" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(canvas.getByRole("button", { name: "Favourite WS Mizu" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
   },
 });
 
-export const CompactWithActions = WithActions.extend({
+export const CompactSignedIn = SignedIn.extend({
   render: (args) => (
     <div style={{ inlineSize: "min(360px, 100%)" }}>
       <KeysetGrid {...args} />
@@ -222,13 +247,6 @@ export const CompactWithoutActions = Ungrouped.extend({
       <KeysetGrid {...args} />
     </div>
   ),
-});
-
-export const MixedActions = meta.story({
-  args: {
-    renderActions: (keyset) =>
-      keyset.id === katLich.id ? <Button>Add KAT Lich to favourites</Button> : null,
-  },
 });
 
 function ReorderingGrid() {

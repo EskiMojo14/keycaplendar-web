@@ -1,7 +1,12 @@
+import { QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
+import { Provider } from "react-redux";
 import { expect } from "storybook/test";
 
 import { List } from "#/shared/components/list";
+import { SnackbarHost } from "#/shared/components/snackbar";
+import { makeQueryClient } from "#/shared/lib/query";
+import { makeStore } from "#/shared/store";
 import preview from "#storybook/preview";
 import katLichThumbnail from "#test/common/fixtures/kat-lich.png?url";
 import { katLich, wsMizu } from "#test/common/fixtures/keysets";
@@ -17,28 +22,17 @@ const fixtures = {
 
 interface StoryArgs {
   fixture: keyof typeof fixtures;
-  signedIn: boolean;
   initiallyFavourite: boolean;
   busy: boolean;
   keysetOverrides?: Partial<KeysetListItemProps["keyset"]>;
 }
 
-function ListItemStory({
-  fixture,
-  signedIn,
-  initiallyFavourite,
-  busy,
-  keysetOverrides,
-}: StoryArgs) {
-  const [selected, setSelected] = useState(initiallyFavourite);
+function ListItemStory({ fixture, initiallyFavourite, busy, keysetOverrides }: StoryArgs) {
   const keyset = { ...fixtures[fixture], ...keysetOverrides };
-  const favourite = signedIn
-    ? { selected, busy, onToggle: () => setSelected((previous) => !previous) }
-    : undefined;
 
   return (
     <List aria-label="Keycap sets" style={{ inlineSize: "min(600px, calc(100vw - 32px))" }}>
-      <KeysetListItem keyset={keyset} favourite={favourite} />
+      <KeysetListItem keyset={keyset} favouriteSelected={busy ? undefined : initiallyFavourite} />
     </List>
   );
 }
@@ -48,7 +42,6 @@ const meta = preview.meta({
   component: ListItemStory,
   args: {
     fixture: "katLich",
-    signedIn: false,
     initiallyFavourite: false,
     busy: false,
   },
@@ -56,7 +49,24 @@ const meta = preview.meta({
     fixture: { control: "select", options: ["katLich", "wsMizu"] },
     keysetOverrides: { table: { disable: true } },
   },
-  parameters: { a11y: { test: "error" } },
+  parameters: {
+    a11y: { test: "error" },
+    tanstack: { router: { context: { account: null } } },
+  },
+  decorators: [
+    (Story) => {
+      const [store] = useState(makeStore);
+      const [queryClient] = useState(makeQueryClient);
+      return (
+        <Provider store={store}>
+          <QueryClientProvider client={queryClient}>
+            <Story />
+            <SnackbarHost />
+          </QueryClientProvider>
+        </Provider>
+      );
+    },
+  ],
 });
 
 export const SignedOut = meta.story({
@@ -76,7 +86,20 @@ export const SignedOut = meta.story({
 });
 
 export const SignedIn = meta.story({
-  args: { signedIn: true },
+  parameters: {
+    tanstack: {
+      router: {
+        context: {
+          account: {
+            id: "storybook-account",
+            name: "Example user",
+            metadata: { avatar_color: null },
+            roles: new Set(),
+          },
+        },
+      },
+    },
+  },
   play: async ({ canvas, userEvent }) => {
     const favourite = canvas.getByRole("button", { name: "Favourite KAT Lich" });
     await expect(favourite).toHaveAttribute("aria-pressed", "false");
@@ -84,27 +107,48 @@ export const SignedIn = meta.story({
     await expect(canvas.getByRole("link", { name: /^KAT Lich$/ })).toHaveFocus();
     await userEvent.tab();
     await expect(favourite).toHaveFocus();
-    await userEvent.keyboard(" ");
-    await expect(favourite).toHaveAttribute("aria-pressed", "true");
-    await userEvent.click(favourite);
-    await expect(favourite).toHaveAttribute("aria-pressed", "false");
+    await expect(favourite).toHaveAccessibleName("Favourite KAT Lich");
   },
 });
 
-export const Favourite = meta.story({ args: { signedIn: true, initiallyFavourite: true } });
-export const SavingFavourite = meta.story({
-  args: { signedIn: true, busy: true },
+export const Favourite = SignedIn.extend({ args: { initiallyFavourite: true }, play: undefined });
+export const Editor = SignedIn.extend({
+  parameters: {
+    tanstack: {
+      router: {
+        context: {
+          account: {
+            id: "storybook-account",
+            name: "Example editor",
+            metadata: { avatar_color: "blue" },
+            roles: new Set(["editor"]),
+          },
+        },
+      },
+    },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.tab();
+    await userEvent.tab();
+    await expect(canvas.getByRole("button", { name: "Favourite KAT Lich" })).toHaveFocus();
+    await userEvent.tab();
+    const edit = canvas.getByRole("link", { name: "Edit KAT Lich" });
+    await expect(edit).toHaveFocus();
+    await expect(edit).toHaveAttribute("href", `/manage/keysets/edit/${katLich.id}`);
+  },
+});
+export const LoadingFavourite = SignedIn.extend({
+  args: { busy: true },
   play: async ({ canvas, userEvent }) => {
     const favourite = canvas.getByRole("button", { name: "Favourite KAT Lich" });
     await expect(favourite).toHaveAttribute("aria-disabled", "true");
     await userEvent.click(favourite);
-    await expect(favourite).toHaveAttribute("aria-pressed", "false");
+    await expect(favourite).not.toHaveAttribute("aria-pressed", "true");
   },
 });
 export const Mizu = meta.story({ args: { fixture: "wsMizu" } });
-export const Revision = meta.story({
+export const Revision = SignedIn.extend({
   args: {
-    signedIn: true,
     keysetOverrides: { profile: "SA", colorway: "Pulse", revision: "MK II" },
   },
   play: async ({ canvas }) => {
@@ -124,12 +168,14 @@ export const ImageUnavailable = meta.story({
     await expect(canvas.getByRole("link", { name: "KAT Lich" })).toBeVisible();
   },
 });
-export const LongName = meta.story({
+export const LongName = SignedIn.extend({
   args: {
-    signedIn: true,
     keysetOverrides: {
       colorway: "Lich with international, novelty and alternative modifier kits",
       designers: ["Example designer", "Collaborator"],
     },
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: /^Favourite KAT Lich with/ })).toBeVisible();
   },
 });

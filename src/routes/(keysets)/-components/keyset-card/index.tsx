@@ -1,10 +1,13 @@
 import { materialShape, polygonToPath, toSvgPathData } from "@kyralabs/m3e-shapes";
-import { useId, useState, type ReactNode } from "react";
+import { getRouteApi } from "@tanstack/react-router";
+import { useId, useState } from "react";
 import BEMHelper from "react-bem-helper";
 
+import { FavouriteAction } from "#/routes/(keysets)/-components/favourite-action";
 import { formatKeysetDesigners } from "#/routes/(keysets)/-keyset-designers";
 import * as keysetNameCopy from "#/routes/(keysets)/-keyset-name-copy";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
+import { InternalLinkIconButton } from "#/shared/components/buttons/icon-button";
 import {
   Card,
   CardPrimary,
@@ -12,6 +15,7 @@ import {
   type CardProps,
 } from "#/shared/components/card";
 import { MdSymbol } from "#/shared/components/symbol";
+import { canEditKeysets } from "#/shared/lib/auth/account";
 import { keysetPalette, type Keyset } from "#/shared/lib/keysets";
 
 import * as copy from "./copy";
@@ -42,22 +46,24 @@ export type KeysetCardData = Pick<
 export interface KeysetCardProps extends Omit<CardProps, "children" | "variant"> {
   keyset: KeysetCardData;
   headingLevel?: 2 | 3 | 4 | 5 | 6;
-  actions?: ReactNode;
+  favouriteSelected?: boolean;
   suspendPalette?: boolean;
   transitionEnabled?: boolean;
   transitionOccurrence?: string;
 }
 
+const routeApi = getRouteApi("__root__");
 export function KeysetCard({
   keyset,
   headingLevel = 2,
-  actions,
+  favouriteSelected,
   suspendPalette = true,
   transitionEnabled = true,
   transitionOccurrence,
   className,
   ...props
 }: KeysetCardProps) {
+  const { account } = routeApi.useRouteContext();
   const titleId = useId();
   const clipId = `${titleId}-thumbnail`;
   const [failedThumbnail, setFailedThumbnail] = useState<string | null>(null);
@@ -153,6 +159,8 @@ export function KeysetCard({
     </>
   );
 
+  const canEdit = canEditKeysets(account);
+
   // Keep the optional non-suspending stylesheet outside the card so its media stays first.
   return (
     <>
@@ -181,10 +189,26 @@ export function KeysetCard({
         {...bem({ extra: className })}
         data-palette={palette?.selector}
       >
-        {actions ? (
+        {account ? (
           <>
             <CardPrimary>{content}</CardPrimary>
-            <footer>{actions}</footer>
+            <footer>
+              <FavouriteAction
+                keyset={keyset}
+                accountId={account.id}
+                selected={favouriteSelected}
+              />
+              {canEdit && (
+                <InternalLinkIconButton
+                  to="/manage/keysets/edit/$id"
+                  params={{ id: keyset.id }}
+                  color="standard"
+                  icon={<MdSymbol>edit</MdSymbol>}
+                  tooltip={copy.edit(name)}
+                  tooltipAsLabel
+                />
+              )}
+            </footer>
           </>
         ) : (
           content

@@ -24,3 +24,5 @@ export function thumbnailAlt(name: string) {
 export function unavailableThumbnail(name: string) {
   return `${name}: image unavailable`;
 }
+
+export const edit = (name: string) => `Edit ${name}`;

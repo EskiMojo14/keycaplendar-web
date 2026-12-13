@@ -1,8 +1,10 @@
+import { QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
 import { Provider } from "react-redux";
-import { expect, fn, waitFor } from "storybook/test";
+import { expect, waitFor } from "storybook/test";
 
 import { Button } from "#/shared/components/buttons/button";
+import { makeQueryClient } from "#/shared/lib/query";
 import { makeStore } from "#/shared/store";
 import { keysetDetailTransitionSourceChanged } from "#/shared/store/ui";
 import preview from "#storybook/preview";
@@ -21,13 +23,20 @@ const meta = preview.meta({
   title: "Features/Keyset/List",
   component: KeysetList,
   args: { keysets },
-  parameters: { layout: "fullscreen", controls: { include: ["groupBy", "designerOrder"] } },
+  parameters: {
+    layout: "fullscreen",
+    controls: { include: ["groupBy", "designerOrder"] },
+    tanstack: { router: { context: { account: null } } },
+  },
   decorators: [
     (Story) => {
       const [store] = useState(makeStore);
+      const [queryClient] = useState(makeQueryClient);
       return (
         <Provider store={store}>
-          <Story />
+          <QueryClientProvider client={queryClient}>
+            <Story />
+          </QueryClientProvider>
         </Provider>
       );
     },
@@ -190,17 +199,36 @@ export const SelectedDesignerOccurrence = meta.story({
   },
 });
 
-const onAction = fn();
-
-export const WithActions = meta.story({
+export const SignedIn = meta.story({
   args: {
-    renderActions: (keyset) => (
-      <Button onClick={() => onAction(keyset.id)}>Favourite {keyset.colorway}</Button>
-    ),
+    favourites: new Map([
+      [katLich.id, true],
+      [wsMizu.id, false],
+    ]),
   },
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Favourite Lich" }));
-    await expect(onAction).toHaveBeenCalledWith(katLich.id);
+  parameters: {
+    tanstack: {
+      router: {
+        context: {
+          account: {
+            id: "storybook-account",
+            name: "Example user",
+            metadata: { avatar_color: null },
+            roles: new Set(),
+          },
+        },
+      },
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: "Favourite KAT Lich" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(canvas.getByRole("button", { name: "Favourite WS Mizu" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
   },
 });
 

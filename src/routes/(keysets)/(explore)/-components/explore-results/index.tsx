@@ -11,7 +11,6 @@ import type { Tab } from "#/routes/(keysets)/(explore)/-constants";
 import * as copy from "#/routes/(keysets)/(explore)/-copy";
 import { exploreKeysetsOptions } from "#/routes/(keysets)/(explore)/-queries";
 import type { ExploreSavedCategory } from "#/routes/(keysets)/(explore)/-queries";
-import { FavouriteAction } from "#/routes/(keysets)/-components/favourite-action";
 import { useFavourites } from "#/routes/(keysets)/-components/favourite-action/use-favourites";
 import { KeysetGrid } from "#/routes/(keysets)/-components/keyset-grid";
 import type { KeysetGridEntry, KeysetGrouping } from "#/routes/(keysets)/-components/keyset-group";
@@ -210,7 +209,6 @@ interface ResultItemsProps {
 }
 
 function ResultItems({ keysets, entries, groupBy, favourites }: ResultItemsProps) {
-  const { account } = rootRouteApi.useRouteContext();
   const { view } = useView();
   const Results = view === "list" ? KeysetList : KeysetGrid;
   return (
@@ -219,17 +217,7 @@ function ResultItems({ keysets, entries, groupBy, favourites }: ResultItemsProps
       orderedEntries={entries}
       groupBy={groupBy === "none" ? undefined : groupBy}
       suspendPalette={false}
-      renderActions={
-        account
-          ? (keyset) => (
-              <FavouriteAction
-                keyset={keyset}
-                accountId={account.id}
-                selected={favourites.get(keyset.id)}
-              />
-            )
-          : undefined
-      }
+      favourites={favourites}
     />
   );
 }

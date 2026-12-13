@@ -7,7 +7,6 @@ import {
 import { CatchBoundary, type ErrorComponentProps } from "@tanstack/react-router";
 import { Suspense, useMemo } from "react";
 
-import { FavouriteAction } from "#/routes/(keysets)/-components/favourite-action";
 import { useFavourites } from "#/routes/(keysets)/-components/favourite-action/use-favourites";
 import { KeysetGrid } from "#/routes/(keysets)/-components/keyset-grid";
 import type { KeysetGrouping } from "#/routes/(keysets)/-components/keyset-group";
@@ -91,11 +90,7 @@ function ResultsData({ tab, accountId, supabase, sort, groupBy }: MySetsResultsP
   const results = useSuspenseInfiniteQuery(
     savedSetsOptions(supabase, accountId, tab, sort, groupBy),
   );
-  const favourites = useFavourites(
-    supabase,
-    view === "list" ? accountId : null,
-    results.data.pages,
-  );
+  const favourites = useFavourites(supabase, accountId, results.data.pages);
   const entries = useMemo(
     () => results.data.pages.flatMap((page) => page.entries),
     [results.data.pages],
@@ -142,6 +137,7 @@ function ResultsData({ tab, accountId, supabase, sort, groupBy }: MySetsResultsP
     orderedEntries: entries,
     groupBy: groupBy === "none" ? undefined : groupBy,
     suspendPalette: false,
+    favourites,
   };
   return (
     <div className="search-results">
@@ -150,17 +146,7 @@ function ResultsData({ tab, accountId, supabase, sort, groupBy }: MySetsResultsP
           {copy.results.summary(keysets.length, fields[sort.sortBy], order)}
         </output>
         {view === "list" ? (
-          <KeysetList
-            key={JSON.stringify([accountId, tab])}
-            {...listProps}
-            renderActions={(keyset) => (
-              <FavouriteAction
-                keyset={keyset}
-                accountId={accountId}
-                selected={favourites.get(keyset.id)}
-              />
-            )}
-          />
+          <KeysetList key={JSON.stringify([accountId, tab])} {...listProps} />
         ) : (
           <KeysetGrid key={JSON.stringify([accountId, tab])} {...listProps} />
         )}

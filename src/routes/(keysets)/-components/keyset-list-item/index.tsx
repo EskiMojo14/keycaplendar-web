@@ -1,15 +1,18 @@
-import { useState, type ReactNode } from "react";
+import { getRouteApi } from "@tanstack/react-router";
+import { useState } from "react";
 import BEMHelper from "react-bem-helper";
 
+import { FavouriteAction } from "#/routes/(keysets)/-components/favourite-action";
 import type { KeysetCardData } from "#/routes/(keysets)/-components/keyset-card";
 import * as cardCopy from "#/routes/(keysets)/-components/keyset-card/copy";
 import { formatKeysetSupportingDate } from "#/routes/(keysets)/-components/keyset-card/period";
 import { formatKeysetDesigners } from "#/routes/(keysets)/-keyset-designers";
 import * as keysetNameCopy from "#/routes/(keysets)/-keyset-name-copy";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
-import { IconButton } from "#/shared/components/buttons/icon-button";
+import { InternalLinkIconButton } from "#/shared/components/buttons/icon-button";
 import { InternalLinkListItemAction, ListItem } from "#/shared/components/list";
 import { MdSymbol } from "#/shared/components/symbol";
+import { canEditKeysets } from "#/shared/lib/auth/account";
 import { keysetPalette } from "#/shared/lib/keysets";
 
 import * as copy from "./copy";
@@ -18,12 +21,7 @@ const bem = BEMHelper("keyset-list-item");
 
 export interface KeysetListItemProps {
   keyset: KeysetCardData;
-  favourite?: {
-    selected: boolean;
-    onToggle: () => void;
-    busy?: boolean;
-  };
-  actions?: ReactNode;
+  favouriteSelected?: boolean;
   suspendPalette?: boolean;
   transitionEnabled?: boolean;
   transitionOccurrence?: string;
@@ -32,10 +30,10 @@ export interface KeysetListItemProps {
   columnEnd?: boolean;
 }
 
+const routeApi = getRouteApi("__root__");
 export function KeysetListItem({
   keyset,
-  favourite,
-  actions,
+  favouriteSelected,
   suspendPalette = true,
   transitionEnabled = true,
   transitionOccurrence,
@@ -43,6 +41,7 @@ export function KeysetListItem({
   columnStart,
   columnEnd,
 }: KeysetListItemProps) {
+  const { account } = routeApi.useRouteContext();
   const [failedThumbnail, setFailedThumbnail] = useState<string | null>(null);
   const displayName = `${keyset.profile} ${keyset.colorway}`;
   const name = keysetNameCopy.name(keyset);
@@ -57,6 +56,8 @@ export function KeysetListItem({
     startPrecision: keyset.gb_launch_precision,
     end: keyset.gb_end,
   });
+
+  const canEdit = canEditKeysets(account);
 
   return (
     <ListItem
@@ -129,17 +130,19 @@ export function KeysetListItem({
       }
       trailing={
         <>
-          {favourite && (
-            <IconButton
+          {account && (
+            <FavouriteAction keyset={keyset} accountId={account.id} selected={favouriteSelected} />
+          )}
+          {canEdit && (
+            <InternalLinkIconButton
+              to="/manage/keysets/edit/$id"
+              params={{ id: keyset.id }}
               color="standard"
-              aria-label={copy.favourite(name)}
-              selected={favourite.selected}
-              aria-disabled={favourite.busy}
-              onClick={favourite.onToggle}
-              icon={<MdSymbol fill={favourite.selected}>favorite</MdSymbol>}
+              icon={<MdSymbol>edit</MdSymbol>}
+              tooltip={copy.edit(name)}
+              tooltipAsLabel
             />
           )}
-          {actions}
         </>
       }
     >

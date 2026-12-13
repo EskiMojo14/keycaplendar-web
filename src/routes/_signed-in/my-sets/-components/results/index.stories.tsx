@@ -80,7 +80,27 @@ const meta = preview.meta({
     sort: { sortBy: "name", sortDir: "asc" },
     groupBy: "profile",
   },
-  parameters: { layout: "fullscreen", controls: { include: ["tab"] } },
+  parameters: {
+    layout: "fullscreen",
+    controls: { include: ["tab"] },
+    tanstack: {
+      router: {
+        context: {
+          account: {
+            id: "example-account",
+            name: "Example user",
+            metadata: { avatar_color: null },
+            roles: new Set(),
+          },
+        },
+      },
+    },
+  },
+  beforeEach({ msw }) {
+    msw.use(
+      http.get("https://my-sets.storybook.test/rest/v1/user_keysets", () => HttpResponse.json([])),
+    );
+  },
   decorators: [
     (Story) => {
       const [queryClient] = useState(makeQueryClient);

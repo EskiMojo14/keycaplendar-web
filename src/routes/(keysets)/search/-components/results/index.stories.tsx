@@ -28,6 +28,20 @@ const supabase = createClient<Database>("https://search.storybook.test", "storyb
 const lichResult = { ...katLich, thumbnail: katLichThumbnail, group_count: 1 };
 const mizuResult = { ...wsMizu, thumbnail: wsMizuThumbnail, group_count: 1 };
 const keysets = [lichResult, mizuResult];
+const signedInParameters = {
+  tanstack: {
+    router: {
+      context: {
+        account: {
+          id: "example-account",
+          name: "Example user",
+          metadata: { avatar_color: null },
+          roles: new Set(),
+        },
+      },
+    },
+  },
+};
 const variedKeysets = [
   lichResult,
   {
@@ -70,7 +84,11 @@ const meta = preview.meta({
     sort: { sortBy: "relevance", sortDir: "asc" },
     groupBy: "none",
   },
-  parameters: { layout: "fullscreen", controls: { include: ["query"] } },
+  parameters: {
+    layout: "fullscreen",
+    controls: { include: ["query"] },
+    tanstack: { router: { context: { account: null } } },
+  },
   decorators: [
     (Story) => {
       const [queryClient] = useState(makeQueryClient);
@@ -129,6 +147,7 @@ export const Paginated = meta.story({
 });
 
 export const PaginatedFavouritesError = meta.story({
+  parameters: signedInParameters,
   args: { accountId: "example-account" },
   beforeEach({ msw }) {
     msw.use(
@@ -255,6 +274,7 @@ export const MonthGroupingWithNameSort = meta.story({
 });
 
 export const SignedIn = meta.story({
+  parameters: signedInParameters,
   args: { accountId: "example-account" },
   beforeEach({ msw }) {
     msw.use(
@@ -275,6 +295,7 @@ export const SignedIn = meta.story({
 });
 
 export const FavouritesError = meta.story({
+  parameters: signedInParameters,
   args: { accountId: "example-account" },
   beforeEach({ msw }) {
     msw.use(
@@ -316,6 +337,7 @@ export const VariedContent = meta.story({
 });
 
 export const SignedInVariedContent = meta.story({
+  parameters: signedInParameters,
   args: { accountId: "example-account" },
   beforeEach({ msw }) {
     msw.use(
@@ -400,6 +422,7 @@ export const Refreshing = meta.story({
 });
 
 export const Reordered = meta.story({
+  parameters: signedInParameters,
   args: { accountId: "example-account" },
   render: (args) => <RefreshableResults {...args} />,
   beforeEach({ msw }) {

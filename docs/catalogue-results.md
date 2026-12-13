@@ -101,6 +101,9 @@ The local grouping path counts complete supplied arrays. Keep raw group names
 as occurrence identities rather than including the displayed count.
 
 Favourites are fetched once per unique loaded set, not once per occurrence.
+Every signed-in user has a favourite icon for every result in card and list
+views, including all My Sets categories. Editors and admins also have an
+independent edit link. Both icons use set-specific tooltip labels.
 Each page adds independent, cached membership batches of at most 100 new IDs,
 so appending does not refetch earlier sets or exceed URL or Data API limits.
 Repeated designer/vendor occurrences do not add membership requests.

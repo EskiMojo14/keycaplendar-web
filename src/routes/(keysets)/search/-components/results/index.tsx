@@ -8,7 +8,6 @@ import { CatchBoundary, type ErrorComponentProps } from "@tanstack/react-router"
 import { Suspense, useId, useMemo } from "react";
 import BEMHelper from "react-bem-helper";
 
-import { FavouriteAction } from "#/routes/(keysets)/-components/favourite-action";
 import { useFavourites } from "#/routes/(keysets)/-components/favourite-action/use-favourites";
 import { KeysetGrid } from "#/routes/(keysets)/-components/keyset-grid";
 import type { KeysetGridEntry, KeysetGrouping } from "#/routes/(keysets)/-components/keyset-group";
@@ -126,7 +125,6 @@ function SearchResultsData({ query, supabase, accountId, sort, groupBy }: Search
       <ResultsGrid
         keysets={keysets}
         entries={entries}
-        accountId={accountId ?? undefined}
         favourites={favourites}
         sort={sort}
         groupBy={groupBy}
@@ -139,13 +137,12 @@ function SearchResultsData({ query, supabase, accountId, sort, groupBy }: Search
 interface ResultsGridProps {
   keysets: Array<Keyset>;
   entries: Array<KeysetGridEntry>;
-  accountId?: string;
   favourites: ReadonlyMap<string, boolean>;
   sort: SortSelection<SearchSortBy>;
   groupBy: KeysetGrouping;
 }
 
-function ResultsGrid({ keysets, entries, accountId, favourites, sort, groupBy }: ResultsGridProps) {
+function ResultsGrid({ keysets, entries, favourites, sort, groupBy }: ResultsGridProps) {
   const { view } = useView();
   const Results = view === "list" ? KeysetList : KeysetGrid;
   const headingId = useId();
@@ -179,23 +176,13 @@ function ResultsGrid({ keysets, entries, accountId, favourites, sort, groupBy }:
           orderedEntries={entries}
           suspendPalette={false}
           groupBy={resolvedGroupBy}
+          favourites={favourites}
           renderSummary={(displayedCount) => (
             <output {...bem("summary")}>
               <span>{copy.results.summary(displayedCount)}</span>
               <span {...bem("announcement")}>{sortDescription}</span>
             </output>
           )}
-          renderActions={
-            accountId
-              ? (keyset) => (
-                  <FavouriteAction
-                    keyset={keyset}
-                    accountId={accountId}
-                    selected={favourites.get(keyset.id)}
-                  />
-                )
-              : undefined
-          }
         />
       </section>
     </div>
