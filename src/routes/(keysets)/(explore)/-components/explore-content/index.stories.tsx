@@ -4,7 +4,7 @@ import { delay, http, HttpResponse } from "msw";
 import { useState } from "react";
 import type { ComponentProps } from "react";
 import { Provider } from "react-redux";
-import { expect, fn, waitFor } from "storybook/test";
+import { expect, fn, waitFor, within } from "storybook/test";
 
 import {
   ExploreFilterDrawer,
@@ -54,6 +54,8 @@ interface ResultRequest {
   p_shipped?: boolean;
   p_cherry?: boolean;
   p_saved_categories?: Array<"favorites" | "bought">;
+  p_colours?: Array<[string, string]>;
+  p_every_colour?: boolean;
 }
 type ResultExample = (typeof examples)[number] & { group_value: string | null };
 const listings = [
@@ -86,6 +88,8 @@ function ExploreStory(args: ExploreStoryProps) {
     excludeDesigners: args.excludeDesigners,
     shipped: args.shipped,
     savedCategories: args.savedCategories,
+    colours: args.colours,
+    everyColour: args.everyColour,
   });
   const defaults = exploreSortDefaults[args.tab];
   const modified =
@@ -109,7 +113,9 @@ function ExploreStory(args: ExploreStoryProps) {
               selection.designers !== undefined ||
               Boolean(selection.excludeDesigners) ||
               selection.shipped !== undefined ||
-              Boolean(selection.savedCategories?.length)
+              Boolean(selection.savedCategories?.length) ||
+              Boolean(selection.colours?.length) ||
+              Boolean(selection.everyColour)
             }
           />
         }
@@ -177,6 +183,14 @@ function ExploreStory(args: ExploreStoryProps) {
           setSelection((previous) => ({ ...previous, shipped }));
           args.onShippedChange(shipped);
         }}
+        onColoursChange={(colours) => {
+          setSelection((previous) => ({ ...previous, colours }));
+          args.onColoursChange(colours);
+        }}
+        onEveryColourChange={(everyColour) => {
+          setSelection((previous) => ({ ...previous, everyColour }));
+          args.onEveryColourChange(everyColour);
+        }}
         onSavedCategoryToggle={(category) => {
           setSelection((previous) => {
             const current = previous.savedCategories ?? [];
@@ -214,6 +228,8 @@ const meta = preview.meta({
     onExcludeDesignersChange: fn(),
     onShippedChange: fn(),
     onSavedCategoryToggle: fn(),
+    onColoursChange: fn(),
+    onEveryColourChange: fn(),
   },
   render: (args) => <ExploreStory {...args} />,
   parameters: {
@@ -252,9 +268,19 @@ const meta = preview.meta({
           p_shipped: shipped,
           p_cherry: cherry,
           p_saved_categories: savedCategories,
+          p_colours: colours,
+          p_every_colour: everyColour,
         } = await request.json();
         const matching = examples.filter(
           (item) =>
+            (!colours?.length ||
+              (everyColour ? colours.every.bind(colours) : colours.some.bind(colours))(
+                ([system, code]) =>
+                  (item.id === katLich.id &&
+                    system === "Generic" &&
+                    ["Purple", "Yellow"].includes(code)) ||
+                  (item.id === wsMizu.id && system === "Generic" && code === "Blue"),
+              )) &&
             (!cherry || item.profile === "WS") &&
             (savedCategories === undefined ||
               (savedCategories.includes("favorites") && item.id === katLich.id) ||
@@ -288,6 +314,14 @@ const meta = preview.meta({
           { name: "WS", cherry: true },
         ]),
       ),
+      http.get("https://explore.storybook.test/rest/v1/colors", () =>
+        HttpResponse.json([
+          { system_name: "Generic", code: "Blue", hex: "#4169e1" },
+          { system_name: "Generic", code: "Purple", hex: "#800080" },
+          { system_name: "Generic", code: "Yellow", hex: null },
+          { system_name: "RAL", code: "Purple", hex: "#663399" },
+        ]),
+      ),
       http.post("https://explore.storybook.test/rest/v1/rpc/listing_regions", () =>
         HttpResponse.json(["Asia", "Europe", "United Kingdom"]),
       ),
@@ -298,6 +332,26 @@ const meta = preview.meta({
         HttpResponse.json(["eskimojo", "Rensuya"]),
       ),
     );
+  },
+});
+
+export const ColourFiltering = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.findByRole("article", { name: "KAT Lich" })).resolves.toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Sort and filter" }));
+    const field = await canvas.findByRole("combobox", { name: "Colours" });
+    await userEvent.click(field);
+    await waitFor(() => expect(canvas.getByRole("group", { name: "Generic" })).toBeVisible());
+    await waitFor(() => expect(canvas.getByRole("group", { name: "RAL" })).toBeVisible());
+    const generic = canvas.getByRole("group", { name: "Generic" });
+    await userEvent.click(within(generic).getByRole("option", { name: "Purple" }));
+    await userEvent.click(within(generic).getByRole("option", { name: "Blue" }));
+    await userEvent.keyboard("{Escape}");
+    await expect(canvas.findByRole("article", { name: "WS Mizu" })).resolves.toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Match every selected colour" }));
+    await expect(canvas.findByRole("heading", { name: "No matching sets" })).resolves.toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Clear colours" }));
+    await expect(canvas.findByRole("article", { name: "KAT Lich" })).resolves.toBeVisible();
   },
 });
 

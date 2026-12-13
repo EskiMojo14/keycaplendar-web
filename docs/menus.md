@@ -125,8 +125,9 @@ unwrapped actions in the same menu.
 </Menu>
 ```
 
-Grouping is exclusive to command menus. `AutocompleteField` deliberately keeps its
-options in one continuous list, without gap groups or dividers.
+`AutocompleteField` can also present labelled option groups, separated by
+dividers within a continuous surface. Its listbox retains its own selection and
+keyboard semantics; see [Autocomplete fields](autocomplete-fields.md).
 
 ## Interaction
 

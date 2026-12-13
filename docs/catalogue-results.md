@@ -42,6 +42,11 @@ is URL-backed and combines with the other filters before counts and pagination.
 Signed-in users can filter to favourites, bought sets, or their union. These
 URL-backed chips combine with other filters and still exclude hidden sets.
 Signed-out visitors ignore the saved-set selection until they sign in.
+The colour filter offers every colour system, with options grouped by system.
+Each selection identifies both its system and code; identical codes in different
+systems are distinct. Some matches at least one selection and Every matches all
+selections. No selected colours leaves results unrestricted in either mode.
+Selection and mode are URL-backed and applied before group counts and pagination.
 The shared `FilterControls` combines a multiple-selection autocomplete with
 All, None and Invert actions. Its controlled `value` uses `undefined` for all,
 an empty array for none, and an array for a partial selection. Disabled options

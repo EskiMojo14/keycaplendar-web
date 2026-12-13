@@ -1033,7 +1033,9 @@ export type Database = {
         Args: {
           p_category?: Database["public"]["Enums"]["user_keyset_category"];
           p_cherry?: boolean;
+          p_colours?: Json;
           p_designers?: string[];
+          p_every_colour?: boolean;
           p_exclude_designers?: boolean;
           p_exclude_regions?: boolean;
           p_exclude_vendors?: boolean;

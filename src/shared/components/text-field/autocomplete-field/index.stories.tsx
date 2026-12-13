@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { expect, fn, waitFor } from "storybook/test";
+import { expect, fn, waitFor, within } from "storybook/test";
 
 import { Button } from "#/shared/components/buttons/button";
 import { ButtonGroup } from "#/shared/components/buttons/button-group";
@@ -143,6 +143,45 @@ export const Multiple = meta.story({
     await userEvent.keyboard("{Escape}");
     await expect(field).toHaveFocus();
     await expect(field).toHaveAttribute("aria-expanded", "false");
+  },
+});
+export const GroupedOptions = meta.story({
+  args: {
+    label: "Colours",
+    multiple: true,
+    options: [
+      {
+        value: "generic-blue",
+        label: "Blue",
+        group: "Generic",
+        icon: (
+          <span
+            style={{ backgroundColor: "#4169e1", width: 20, height: 20, borderRadius: "50%" }}
+          />
+        ),
+      },
+      {
+        value: "ral-purple",
+        label: "Purple",
+        group: "RAL",
+        icon: (
+          <span
+            style={{ backgroundColor: "#663399", width: 20, height: 20, borderRadius: "50%" }}
+          />
+        ),
+      },
+      { value: "generic-purple", label: "Purple", group: "Generic", icon: <span /> },
+    ],
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("combobox", { name: "Colours" }));
+    await waitFor(() => expect(canvas.getByRole("group", { name: "Generic" })).toBeVisible());
+    await waitFor(() => expect(canvas.getByRole("group", { name: "RAL" })).toBeVisible());
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(["generic-purple"]);
+    const ral = canvas.getByRole("group", { name: "RAL" });
+    await userEvent.click(within(ral).getByRole("option", { name: "Purple" }));
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(["generic-purple", "ral-purple"]);
   },
 });
 export const FormattedSelection = meta.story({

@@ -44,6 +44,8 @@ export interface ExploreResultsProps {
   excludeDesigners?: boolean;
   shipped?: boolean;
   savedCategories?: ReadonlyArray<ExploreSavedCategory>;
+  colours?: ReadonlyArray<string>;
+  everyColour?: boolean;
 }
 
 export function ExploreResults(props: ExploreResultsProps) {
@@ -68,6 +70,8 @@ export function ExploreResults(props: ExploreResultsProps) {
               props.excludeDesigners,
               props.shipped,
               props.savedCategories,
+              props.colours,
+              props.everyColour,
             ])
           }
           errorComponent={ResultsError}
@@ -125,6 +129,8 @@ function ResultsData({
   excludeDesigners,
   shipped,
   savedCategories,
+  colours,
+  everyColour,
 }: ExploreResultsProps) {
   const { supabase, account } = rootRouteApi.useRouteContext();
   const accountId = account?.id ?? null;
@@ -145,6 +151,8 @@ function ResultsData({
       excludeDesigners,
       excludeRegions,
       excludeVendors,
+      colours,
+      everyColour,
     ),
   );
   const favourites = useFavourites(supabase, accountId, results.data.pages);
@@ -176,7 +184,8 @@ function ResultsData({
           vendors === undefined &&
           designers === undefined &&
           shipped === undefined &&
-          savedCategories === undefined
+          savedCategories === undefined &&
+          !colours?.length
             ? copy.panel[tab]
             : copy.filters.filter.noMatches
         }

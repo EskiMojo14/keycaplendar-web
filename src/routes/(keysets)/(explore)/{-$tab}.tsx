@@ -13,6 +13,7 @@ import { pageMetadata } from "#/shared/lib/metadata";
 import { sortDirSchema } from "#/shared/lib/sort";
 import { parseParams } from "#/utils/route";
 
+import { colourValueSchema } from "./-colour-filter";
 import { ExploreContent } from "./-components/explore-content";
 import { ExploreFiltersAction } from "./-components/explore-filter-drawer";
 import { defaultExploreSortDir, exploreSortDefaults, panelId, tabsSchema } from "./-constants";
@@ -31,6 +32,16 @@ const filterSelectionSchema = v.pipe(
   v.array(v.string()),
   v.transform((values) => [...new Set(values.filter((value) => value.trim().length > 0))]),
 );
+const colourSelectionSchema = v.pipe(
+  v.array(
+    v.pipe(
+      v.string(),
+      v.check((value) => v.safeParse(colourValueSchema, value).success),
+      v.transform((value) => JSON.stringify(v.parse(colourValueSchema, value))),
+    ),
+  ),
+  v.transform((values) => [...new Set(values)]),
+);
 const searchSchema = v.looseObject({
   sortBy: v.fallback(v.optional(keysetSortBySchema), undefined),
   sortDir: v.optional(sortDirSchema),
@@ -45,6 +56,8 @@ const searchSchema = v.looseObject({
   excludeDesigners: v.fallback(v.optional(v.literal(true)), undefined),
   shipped: v.fallback(v.optional(v.boolean()), undefined),
   saved: v.fallback(v.optional(v.array(v.picklist(["favorites", "bought"]))), undefined),
+  colours: v.fallback(v.optional(colourSelectionSchema), undefined),
+  everyColour: v.fallback(v.optional(v.literal(true)), undefined),
 });
 
 export const Route = createFileRoute("/(keysets)/(explore)/{-$tab}")({
@@ -142,6 +155,8 @@ function ExploreFilters() {
     excludeDesigners,
     shipped,
     saved,
+    colours,
+    everyColour,
   } = Route.useSearch();
   const { account } = Route.useRouteContext();
   const filtersModified =
@@ -154,6 +169,8 @@ function ExploreFilters() {
     excludeVendors !== undefined ||
     excludeDesigners !== undefined ||
     shipped !== undefined ||
+    Boolean(colours?.length) ||
+    everyColour !== undefined ||
     (Boolean(account) && Boolean(saved?.length));
   return <ExploreFiltersAction modified={modified} filtersModified={filtersModified} />;
 }
@@ -173,6 +190,8 @@ function RouteComponent() {
     excludeDesigners,
     shipped,
     saved,
+    colours,
+    everyColour,
   } = Route.useSearch();
   const { account } = Route.useRouteContext();
 
@@ -188,6 +207,24 @@ function RouteComponent() {
       designers={designers}
       excludeDesigners={excludeDesigners}
       shipped={shipped}
+      colours={colours}
+      everyColour={everyColour}
+      onColoursChange={(next) => {
+        void navigate({
+          search: (previous) => ({ ...previous, colours: next.length ? [...next] : undefined }),
+          replace: true,
+          resetScroll: false,
+          viewTransition: false,
+        }).catch((error: unknown) => console.error("Could not update colour filters.", error));
+      }}
+      onEveryColourChange={(next) => {
+        void navigate({
+          search: (previous) => ({ ...previous, everyColour: next ? true : undefined }),
+          replace: true,
+          resetScroll: false,
+          viewTransition: false,
+        }).catch((error: unknown) => console.error("Could not update colour filter mode.", error));
+      }}
       savedCategories={account && saved?.length ? saved : undefined}
       onSavedCategoryToggle={(category) => {
         void navigate({

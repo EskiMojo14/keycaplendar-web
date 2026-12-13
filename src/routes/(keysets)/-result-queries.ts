@@ -1,5 +1,7 @@
 import { infiniteQueryOptions } from "@tanstack/react-query";
+import * as v from "valibot";
 
+import { colourValueSchema } from "#/routes/(keysets)/(explore)/-colour-filter";
 import type { Tab } from "#/routes/(keysets)/(explore)/-constants";
 import {
   keysetGroups,
@@ -34,6 +36,8 @@ interface KeysetResultSelection {
   shipped?: boolean;
   cherry?: boolean;
   savedCategories?: ReadonlyArray<UserKeysetCategory>;
+  colours?: ReadonlyArray<string>;
+  everyColour?: boolean;
 }
 
 export function keysetResultsOptions(
@@ -63,6 +67,8 @@ export function keysetResultsOptions(
         shipped,
         cherry,
         savedCategories,
+        colours,
+        everyColour,
       } = selection;
       const { data, error } = await supabase
         .rpc("keyset_results", {
@@ -82,6 +88,8 @@ export function keysetResultsOptions(
           p_shipped: shipped,
           p_cherry: cherry,
           p_saved_categories: savedCategories ? [...savedCategories] : undefined,
+          p_colours: colours?.map((colour) => v.parse(colourValueSchema, colour)),
+          p_every_colour: everyColour,
         })
         .select(keysetColumns)
         .range(pageParam, pageParam + pageSize)

@@ -60,6 +60,8 @@ const options = [
   unless `allowUnknown` is true, and must not repeat. Multiple values cannot
   include the empty string. Invalid options or values throw explicit errors.
   When removing selected options, update the selection in the same render.
+- Selected options replace their decorative `icon` with a checkmark. Supply an
+  empty icon slot for options without an icon when their labels must align.
 - Opening the menu keeps selected labels visible and selects the display text
   so the next edit replaces it with a query. Queries match label substrings,
   ignoring case, accents and surrounding whitespace. Disabled matching options
@@ -83,8 +85,10 @@ const options = [
 - Escape cancels the query without changing saved values. Controlled selection
   remains authoritative even when a parent rejects a proposed value.
 - `color="standard"` (default) or `color="vibrant"` selects the popup's vertical-menu
-  color scheme. The outlined field remains unchanged. Options form one continuous
-  list; groups, gaps and dividers are reserved for [command menus](menus.md).
+  color scheme. The outlined field remains unchanged. Give options a `group` string
+  to display and announce a labelled group. Groups follow first appearance,
+  retain their options' relative order and are separated by dividers; ungrouped
+  options form their own group. Searching still matches option labels.
 - `placeholder` defaults to `"Select an option"` or `"Select options"`;
   `emptyText` defaults to `"No matching options."`. Non-empty placeholders
   keep the label floated.

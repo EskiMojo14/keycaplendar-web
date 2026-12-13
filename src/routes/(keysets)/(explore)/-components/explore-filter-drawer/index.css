@@ -57,6 +57,32 @@
     justify-items: start;
   }
 
+  &__colour-filter {
+    display: grid;
+    gap: 12px;
+    min-inline-size: 0;
+
+    > .autocomplete-field {
+      inline-size: 100%;
+    }
+
+    > .button {
+      justify-self: start;
+    }
+  }
+
+  &__colour-swatch {
+    display: block;
+    inline-size: 20px;
+    block-size: 20px;
+    border: 1px solid var(--md-sys-color-outline);
+    border-radius: 50%;
+
+    &--empty {
+      border: 0;
+    }
+  }
+
   &__chips {
     display: flex;
     flex-wrap: wrap;

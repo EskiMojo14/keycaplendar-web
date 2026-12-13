@@ -6,11 +6,32 @@ import type { KeysetSortBy } from "#/routes/(keysets)/-components/keyset-sort";
 import { keysetResultsOptions } from "#/routes/(keysets)/-result-queries";
 import type { SortSelection } from "#/shared/components/sort-modal";
 import { keysetQueryRoots } from "#/shared/lib/keyset-query-keys";
+import { batchQuery } from "#/shared/lib/supabase-pagination";
 import type { UserKeysetCategory } from "#/shared/lib/user-keysets";
 import type { AppSupabaseClient } from "#types/supabase";
 
 export type { KeysetResultPage as ExploreKeysetPage } from "#/routes/(keysets)/-result-queries";
 export type ExploreSavedCategory = Extract<UserKeysetCategory, "favorites" | "bought">;
+
+export function catalogueColourOptions(supabase: AppSupabaseClient) {
+  return queryOptions({
+    queryKey: ["explore-filter-options", "colours"],
+    queryFn: async ({ signal }) => {
+      const query = supabase
+        .from("colors")
+        .select("system_name, code, hex")
+        .order("system_name")
+        .order("code");
+      const colours = await batchQuery(query, signal);
+      return colours.map(({ system_name, code, hex }) => ({
+        value: JSON.stringify([system_name, code]),
+        label: code,
+        group: system_name,
+        hex,
+      }));
+    },
+  });
+}
 
 export type FilterKind = "designers" | "profiles" | "regions" | "vendors";
 
@@ -80,6 +101,8 @@ export function exploreKeysetsOptions(
   excludeDesigners?: boolean,
   excludeRegions?: boolean,
   excludeVendors?: boolean,
+  colours?: ReadonlyArray<string>,
+  everyColour?: boolean,
 ) {
   return keysetResultsOptions(supabase, exploreKeysetsAccountKey(accountId), {
     tab,
@@ -95,5 +118,7 @@ export function exploreKeysetsOptions(
     excludeDesigners,
     excludeRegions,
     excludeVendors,
+    colours,
+    everyColour,
   });
 }

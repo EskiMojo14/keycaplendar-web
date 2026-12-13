@@ -15,6 +15,114 @@ import { exploreKeysetsOptions } from "./-queries";
 
 const test = base.extend(supabaseFixtures).extend(testUserFixtures);
 
+test("colour filters match exact systems before counting and pagination", async ({
+  supabase,
+  supabaseAdmin,
+  testStack,
+}) => {
+  const suffix = randomUUID();
+  const profile = `Colour filter ${suffix}`;
+  const firstSystem = `First ${suffix}`;
+  const secondSystem = `Second ${suffix}`;
+  const ids = Array.from({ length: 4 }, (_, index) => `colour-filter-${suffix}-${index}`);
+  testStack.defer(async () => {
+    await supabaseAdmin.from("profiles").delete().eq("name", profile).throwOnError();
+  });
+  testStack.defer(async () => {
+    await supabaseAdmin
+      .from("color_systems")
+      .delete()
+      .in("name", [firstSystem, secondSystem])
+      .throwOnError();
+  });
+  testStack.defer(async () => {
+    await supabaseAdmin.from("keysets").delete().in("id", ids).throwOnError();
+  });
+  await supabaseAdmin.from("profiles").insert({ name: profile }).throwOnError();
+  await supabaseAdmin
+    .from("color_systems")
+    .insert([{ name: firstSystem }, { name: secondSystem }])
+    .throwOnError();
+  await supabaseAdmin
+    .from("colors")
+    .insert([
+      { system_name: firstSystem, code: "Red" },
+      { system_name: secondSystem, code: "Red" },
+      { system_name: secondSystem, code: "Blue" },
+    ])
+    .throwOnError();
+  await seedKeysets(
+    ids.map((id, index) => ({
+      id,
+      profile,
+      colorway: `Example ${index}`,
+      ic_date: "2020-01-01",
+      thumbnail: "",
+      details: "",
+      designers: ["eskimojo"],
+    })),
+  );
+  await supabaseAdmin
+    .from("keyset_colors")
+    .insert([
+      { keyset_id: ids[0]!, system_name: firstSystem, color_code: "Red" },
+      { keyset_id: ids[0]!, system_name: secondSystem, color_code: "Blue" },
+      { keyset_id: ids[1]!, system_name: firstSystem, color_code: "Red" },
+      { keyset_id: ids[2]!, system_name: secondSystem, color_code: "Red" },
+      { keyset_id: ids[2]!, system_name: secondSystem, color_code: "Blue" },
+    ])
+    .throwOnError();
+  const firstRed = JSON.stringify([firstSystem, "Red"]);
+  const secondBlue = JSON.stringify([secondSystem, "Blue"]);
+  const secondRed = JSON.stringify([secondSystem, "Red"]);
+  const client = new QueryClient();
+  const selection = {
+    sort: { sortBy: "name", sortDir: "asc" },
+    groupBy: "profile",
+    tab: "archive",
+    profiles: [profile],
+  } as const;
+  const some = await client.infiniteQuery({
+    ...keysetResultsOptions(
+      supabase,
+      ["colour-test", null],
+      {
+        ...selection,
+        colours: [firstRed, secondBlue],
+      },
+      2,
+    ),
+    pages: 2,
+  });
+  const someEntries = some.pages.flatMap((page) => page.entries);
+  expect(someEntries.map(({ keyset }) => keyset.id)).toEqual(ids.slice(0, 3));
+  expect(someEntries.every(({ groupCount }) => groupCount === 3)).toBe(true);
+
+  const every = await client.infiniteQuery(
+    keysetResultsOptions(supabase, ["colour-test", null], {
+      ...selection,
+      colours: [firstRed, secondBlue],
+      everyColour: true,
+    }),
+  );
+  expect(every.pages[0]?.entries.map(({ keyset }) => keyset.id)).toEqual([ids[0]]);
+  const exact = await client.infiniteQuery(
+    keysetResultsOptions(supabase, ["colour-test", null], {
+      ...selection,
+      colours: [secondRed],
+    }),
+  );
+  expect(exact.pages[0]?.entries.map(({ keyset }) => keyset.id)).toEqual([ids[2]]);
+  const cleared = await client.infiniteQuery(
+    keysetResultsOptions(supabase, ["colour-test", null], {
+      ...selection,
+      colours: [],
+      everyColour: true,
+    }),
+  );
+  expect(cleared.pages[0]?.entries.map(({ keyset }) => keyset.id)).toEqual(ids);
+});
+
 test("Explore filters statuses and pages in the requested order", async ({
   supabase,
   supabaseAdmin,

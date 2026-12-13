@@ -1,5 +1,5 @@
 import { radEventListeners } from "rad-event-listeners";
-import { useEffect, useEffectEvent, useId, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useEffectEvent, useId, useMemo, useRef, useState } from "react";
 import type { KeyboardEventHandler, ReactNode } from "react";
 import { mergeProps } from "react-aria/mergeProps";
 import { useButton } from "react-aria/useButton";
@@ -32,6 +32,7 @@ const autocompleteFieldBem = BEMHelper("autocomplete-field");
 export interface AutocompleteFieldOption<TValue extends string = string> {
   value: TValue;
   label: string;
+  group?: string;
   disabled?: boolean;
   icon?: ReactNode;
 }
@@ -241,9 +242,16 @@ export function AutocompleteField<const TValue extends string = string>(
   }
   const unknownValues = values.filter((value) => !optionMap.has(value));
   const disabledKeys = options.filter((option) => option.disabled).map((option) => option.value);
-  const firstEnabledOption = options.find((option) => !option.disabled);
+  const optionGroups = new Map<string | undefined, Array<AutocompleteFieldOption<TValue>>>();
+  for (const option of options) {
+    const group = optionGroups.get(option.group) ?? [];
+    group.push(option);
+    optionGroups.set(option.group, group);
+  }
+  const orderedOptions = [...optionGroups.values()].flat();
+  const firstEnabledOption = orderedOptions.find((option) => !option.disabled);
   const state = useComboBoxState<AutocompleteFieldOption, "single" | "multiple">({
-    defaultItems: options,
+    defaultItems: orderedOptions,
     children: (option) => (
       <Item key={option.value} textValue={option.label}>
         {option.label}
@@ -313,6 +321,14 @@ export function AutocompleteField<const TValue extends string = string>(
     state,
     popupRef,
   );
+  const visibleGroups = new Map<string | undefined, Array<AutocompleteFieldOption>>();
+  for (const item of state.collection) {
+    if (!item.value) continue;
+    const group = item.value.group;
+    const items = visibleGroups.get(group) ?? [];
+    items.push(item.value);
+    visibleGroups.set(group, items);
+  }
   const { overlayProps } = useOverlay(
     {
       isOpen: state.isOpen,
@@ -600,11 +616,25 @@ export function AutocompleteField<const TValue extends string = string>(
         aria-hidden={!state.isOpen}
         data-keyboard-navigation={state.isOpen ? isFocusVisible : undefined}
       >
-        {Array.from(state.collection, (item) =>
-          item.value ? (
-            <AutocompleteFieldOptionItem key={item.key} option={item.value} state={state} />
-          ) : null,
-        )}
+        {Array.from(visibleGroups, ([group, items], index) => (
+          <Fragment key={group === undefined ? "ungrouped" : `group:${group}`}>
+            {index > 0 && (
+              <hr {...autocompleteFieldBem({ element: "divider" })} aria-hidden="true" />
+            )}
+            {group === undefined ? (
+              items.map((option) => (
+                <AutocompleteFieldOptionItem key={option.value} option={option} state={state} />
+              ))
+            ) : (
+              <fieldset {...autocompleteFieldBem({ element: "group" })}>
+                <legend {...autocompleteFieldBem({ element: "group-label" })}>{group}</legend>
+                {items.map((option) => (
+                  <AutocompleteFieldOptionItem key={option.value} option={option} state={state} />
+                ))}
+              </fieldset>
+            )}
+          </Fragment>
+        ))}
         {!state.collection.size && (
           <output {...autocompleteFieldBem({ element: "empty" })}>{emptyText}</output>
         )}
