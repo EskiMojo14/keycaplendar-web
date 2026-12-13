@@ -211,6 +211,10 @@
     font: var(--md-sys-typescale-body-large);
     letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
     overflow-wrap: anywhere;
+
+    & + & {
+      margin-block-start: 4px;
+    }
   }
 
   &__actions {

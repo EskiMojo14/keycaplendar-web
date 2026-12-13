@@ -22,6 +22,26 @@ import "./index.css";
 
 const shareUrl = `https://keycaplendar.eskimojo.dev/keysets/${katLich.id}/KAT%20Lich`;
 
+test("shows the interest-check date alongside or instead of the group-buy period", async () => {
+  const { rerender } = await page.renderWithProviders(
+    <KeysetDetail keyset={{ ...katLich, thumbnail: "" }} />,
+  );
+  await expect.element(page.getByText("7 Jan until 31 Jan 2020")).toBeVisible();
+  await expect.element(page.getByText("IC posted 31 Oct 2019")).toBeVisible();
+
+  await rerender(
+    <KeysetDetail keyset={{ ...katLich, thumbnail: "", gb_launch: null, gb_end: null }} />,
+  );
+  await expect.element(page.getByText("IC posted 31 Oct 2019")).toBeVisible();
+  await expect.element(page.getByText("7 Jan until 31 Jan 2020")).not.toBeInTheDocument();
+
+  await rerender(
+    <KeysetDetail keyset={{ ...katLich, thumbnail: "", gb_launch: null, gb_end: "2020-01-31" }} />,
+  );
+  await expect.element(page.getByText("Until 31 Jan 2020")).toBeVisible();
+  await expect.element(page.getByText("IC posted 31 Oct 2019")).toBeVisible();
+});
+
 test("shipping status is shown only when the keyset has shipped", async () => {
   const { rerender } = await page.renderWithProviders(
     <KeysetDetail keyset={{ ...katLich, thumbnail: "", shipped: true }} />,

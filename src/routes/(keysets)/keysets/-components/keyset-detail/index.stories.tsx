@@ -60,6 +60,7 @@ export const WithSeedColour = meta.story({
     await expect(canvas.getByRole("heading", { name: "KAT Lich", level: 1 })).toBeVisible();
     await expect(canvas.getByText("eskimojo")).toBeVisible();
     await expect(canvas.getByText("7 Jan until 31 Jan 2020")).toBeVisible();
+    await expect(canvas.getByText("IC posted 31 Oct 2019")).toBeVisible();
     await expect(canvas.getByText("Closed", { exact: true })).toBeVisible();
     await expect(canvas.getByText("Shipped", { exact: true })).toBeVisible();
     await expect(canvas.getByRole("img", { name: "KAT Lich keycaps" })).toBeVisible();
@@ -353,6 +354,7 @@ export const ImpreciseLaunchPeriod = meta.story({
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("From Q3 2026")).toBeVisible();
+    await expect(canvas.getByText("IC posted 31 Oct 2019")).toBeVisible();
   },
 });
 

@@ -38,6 +38,10 @@ export interface KeysetSupportingDateInput extends KeysetPeriodInput {
 export function formatKeysetSupportingDate({ icDate, ...period }: KeysetSupportingDateInput) {
   const groupBuyPeriod = formatKeysetPeriod(period);
   if (groupBuyPeriod) return groupBuyPeriod;
+  return formatInterestCheckDate(icDate);
+}
+
+export function formatInterestCheckDate(icDate: string) {
   const date = parseDate(icDate);
   return copy.interestCheckPosted(fullDateFormatter.format(date.toDate("UTC")));
 }

@@ -3,7 +3,10 @@ import { useId, useState } from "react";
 import type { ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
-import { formatKeysetSupportingDate } from "#/routes/(keysets)/-components/keyset-card/period";
+import {
+  formatInterestCheckDate,
+  formatKeysetPeriod,
+} from "#/routes/(keysets)/-components/keyset-card/period";
 import { formatKeysetDesigners } from "#/routes/(keysets)/-keyset-designers";
 import * as keysetNameCopy from "#/routes/(keysets)/-keyset-name-copy";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
@@ -60,12 +63,12 @@ export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
   const transitionName = keysetTransitionName(keyset.id);
   const name = keysetNameCopy.name(keyset);
   const imageUnavailable = !keyset.thumbnail || failedThumbnail === keyset.thumbnail;
-  const period = formatKeysetSupportingDate({
-    icDate: keyset.ic_date,
+  const period = formatKeysetPeriod({
     start: keyset.gb_launch,
     startPrecision: keyset.gb_launch_precision,
     end: keyset.gb_end,
   });
+  const interestCheckDate = formatInterestCheckDate(keyset.ic_date);
   return (
     <div {...bem()} data-palette={palette?.selector}>
       <svg
@@ -107,6 +110,14 @@ export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
                 {period}
               </p>
             )}
+            <p
+              {...bem("period")}
+              style={
+                period ? undefined : { "--keyset-detail-transition": `${transitionName}-period` }
+              }
+            >
+              {interestCheckDate}
+            </p>
             <div {...bem("actions")}>
               <StatusChip
                 icon={<MdSymbol>{copy.statusLabels[keyset.status].icon}</MdSymbol>}
