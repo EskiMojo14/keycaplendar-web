@@ -88,61 +88,61 @@ SELECT is_empty(
 
 SET LOCAL request.jwt.claim.sub = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
 SELECT lives_ok(
-  $$INSERT INTO public.color_systems (name) VALUES ('GMK')$$,
+  $$INSERT INTO public.color_systems (name) VALUES ('Colour Test System')$$,
   'editors can create colour systems'
 );
 SELECT lives_ok(
-  $$INSERT INTO public.colors (system_name, code) VALUES ('GMK', 'U9')$$,
+  $$INSERT INTO public.colors (system_name, code) VALUES ('Colour Test System', 'U9')$$,
   'editors can create colour references'
 );
 SELECT is(
-  (SELECT hex FROM public.colors WHERE system_name = 'GMK' AND code = 'U9'),
+  (SELECT hex FROM public.colors WHERE system_name = 'Colour Test System' AND code = 'U9'),
   NULL::text,
   'colour references can omit the hex value'
 );
 SELECT results_eq(
-  $$UPDATE public.colors SET hex = '#a1b2c3' WHERE system_name = 'GMK' AND code = 'U9'
+  $$UPDATE public.colors SET hex = '#a1b2c3' WHERE system_name = 'Colour Test System' AND code = 'U9'
     RETURNING hex$$,
   ARRAY['#a1b2c3'],
   'editors can set an opaque lowercase hex value'
 );
 SELECT throws_ok(
-  $$UPDATE public.colors SET hex = '#A1B2C3' WHERE system_name = 'GMK' AND code = 'U9'$$,
+  $$UPDATE public.colors SET hex = '#A1B2C3' WHERE system_name = 'Colour Test System' AND code = 'U9'$$,
   '23514', NULL, 'uppercase hex values are rejected'
 );
 SELECT throws_ok(
-  $$UPDATE public.colors SET hex = '#abc' WHERE system_name = 'GMK' AND code = 'U9'$$,
+  $$UPDATE public.colors SET hex = '#abc' WHERE system_name = 'Colour Test System' AND code = 'U9'$$,
   '23514', NULL, 'short hex values are rejected'
 );
 SELECT throws_ok(
-  $$UPDATE public.colors SET hex = '#a1b2c380' WHERE system_name = 'GMK' AND code = 'U9'$$,
+  $$UPDATE public.colors SET hex = '#a1b2c380' WHERE system_name = 'Colour Test System' AND code = 'U9'$$,
   '23514', NULL, 'hex values cannot include an alpha channel'
 );
 SELECT throws_ok(
-  $$INSERT INTO public.color_systems (name) VALUES ('gmk')$$,
+  $$INSERT INTO public.color_systems (name) VALUES ('colour test system')$$,
   '23505', NULL, 'system names cannot differ only by case'
 );
 SELECT throws_ok(
-  $$INSERT INTO public.colors (system_name, code) VALUES ('GMK', 'u9')$$,
+  $$INSERT INTO public.colors (system_name, code) VALUES ('Colour Test System', 'u9')$$,
   '23505', NULL, 'codes cannot differ only by case within a system'
 );
 SELECT throws_ok(
-  $$INSERT INTO public.colors (system_name, code) VALUES ('GMK', ' U9 ')$$,
+  $$INSERT INTO public.colors (system_name, code) VALUES ('Colour Test System', ' U9 ')$$,
   '23514', NULL, 'colour codes cannot have surrounding whitespace'
 );
 SELECT lives_ok(
   $$INSERT INTO public.keyset_colors (keyset_id, system_name, color_code)
-    VALUES ('color-other', 'GMK', 'U9')$$,
+    VALUES ('color-other', 'Colour Test System', 'U9')$$,
   'editors can assign colours to any set'
 );
 SELECT throws_ok(
   $$INSERT INTO public.keyset_colors (keyset_id, system_name, color_code)
-    VALUES ('color-other', 'GMK', 'missing')$$,
+    VALUES ('color-other', 'Colour Test System', 'missing')$$,
   '23503', NULL, 'a colour assignment must refer to an existing colour'
 );
 SELECT throws_ok(
   $$INSERT INTO public.keyset_colors (keyset_id, system_name, color_code)
-    VALUES ('color-other', 'GMK', 'U9')$$,
+    VALUES ('color-other', 'Colour Test System', 'U9')$$,
   '23505', NULL, 'a colour cannot be assigned twice to the same set'
 );
 
@@ -152,17 +152,17 @@ SELECT throws_ok(
   '42501', NULL, 'designers cannot create shared systems'
 );
 SELECT throws_ok(
-  $$INSERT INTO public.colors (system_name, code) VALUES ('GMK', 'Designer colour')$$,
+  $$INSERT INTO public.colors (system_name, code) VALUES ('Colour Test System', 'Designer colour')$$,
   '42501', NULL, 'designers cannot create shared colours'
 );
 SELECT is_empty(
-  $$UPDATE public.colors SET code = 'Designer colour' WHERE system_name = 'GMK' AND code = 'U9'
+  $$UPDATE public.colors SET code = 'Designer colour' WHERE system_name = 'Colour Test System' AND code = 'U9'
     RETURNING code$$,
   'designers cannot alter shared colour codes'
 );
 SELECT lives_ok(
   $$INSERT INTO public.keyset_colors (keyset_id, system_name, color_code)
-    VALUES ('color-owned', 'GMK', 'U9'), ('color-owned', 'Generic', 'Red')$$,
+    VALUES ('color-owned', 'Colour Test System', 'U9'), ('color-owned', 'Generic', 'Red')$$,
   'designers can assign precise and generic colours to their own sets'
 );
 SELECT throws_ok(
@@ -196,13 +196,13 @@ SELECT results_eq(
 
 SET LOCAL ROLE anon;
 SELECT is(
-  (SELECT hex FROM public.colors WHERE system_name = 'GMK' AND code = 'U9'),
+  (SELECT hex FROM public.colors WHERE system_name = 'Colour Test System' AND code = 'U9'),
   '#a1b2c3',
   'public readers can see the hex value'
 );
 SELECT results_eq(
   $$SELECT keyset_id FROM public.keyset_colors
-    WHERE system_name = 'GMK' AND color_code = 'U9' ORDER BY keyset_id$$,
+    WHERE system_name = 'Colour Test System' AND color_code = 'U9' ORDER BY keyset_id$$,
   ARRAY['color-other', 'color-owned'],
   'public readers can find sets sharing a precise colour'
 );
@@ -215,7 +215,7 @@ SELECT is_empty(
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
 SELECT results_eq(
-  $$UPDATE public.colors SET hex = NULL WHERE system_name = 'GMK' AND code = 'U9'
+  $$UPDATE public.colors SET hex = NULL WHERE system_name = 'Colour Test System' AND code = 'U9'
     RETURNING hex$$,
   $$VALUES (NULL::text)$$,
   'editors can clear the hex value'
@@ -235,37 +235,37 @@ SELECT results_eq(
 
 SET LOCAL ROLE authenticated;
 SELECT results_eq(
-  $$UPDATE public.colors SET code = 'U10' WHERE system_name = 'GMK' AND code = 'U9'
+  $$UPDATE public.colors SET code = 'U10' WHERE system_name = 'Colour Test System' AND code = 'U9'
     RETURNING code$$,
   ARRAY['U10'],
   'editors can correct a colour code'
 );
 SELECT results_eq(
   $$SELECT keyset_id FROM public.keyset_colors
-    WHERE system_name = 'GMK' AND color_code = 'U10' ORDER BY keyset_id$$,
+    WHERE system_name = 'Colour Test System' AND color_code = 'U10' ORDER BY keyset_id$$,
   ARRAY['color-other', 'color-owned'],
   'correcting a colour code preserves its keyset links'
 );
 SELECT results_eq(
-  $$UPDATE public.color_systems SET name = 'GMK Test' WHERE name = 'GMK' RETURNING name$$,
-  ARRAY['GMK Test'],
+  $$UPDATE public.color_systems SET name = 'Renamed Colour Test System' WHERE name = 'Colour Test System' RETURNING name$$,
+  ARRAY['Renamed Colour Test System'],
   'editors can correct a system name'
 );
 SELECT results_eq(
   $$SELECT keyset_id FROM public.keyset_colors
-    WHERE system_name = 'GMK Test' AND color_code = 'U10' ORDER BY keyset_id$$,
+    WHERE system_name = 'Renamed Colour Test System' AND color_code = 'U10' ORDER BY keyset_id$$,
   ARRAY['color-other', 'color-owned'],
   'correcting a system name preserves its colour and keyset links'
 );
 
 SET LOCAL request.jwt.claim.sub = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
 SELECT results_eq(
-  $$DELETE FROM public.color_systems WHERE name = 'GMK Test' RETURNING name$$,
-  ARRAY['GMK Test'],
+  $$DELETE FROM public.color_systems WHERE name = 'Renamed Colour Test System' RETURNING name$$,
+  ARRAY['Renamed Colour Test System'],
   'admins can remove colour systems'
 );
 SELECT is_empty(
-  $$SELECT keyset_id FROM public.keyset_colors WHERE system_name = 'GMK Test'$$,
+  $$SELECT keyset_id FROM public.keyset_colors WHERE system_name = 'Renamed Colour Test System'$$,
   'deleting a colour system removes its colours and assignments'
 );
 
