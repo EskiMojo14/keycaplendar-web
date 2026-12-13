@@ -462,6 +462,66 @@ export type Database = {
           },
         ];
       };
+      kit_prices: {
+        Row: {
+          amount: number;
+          created_at: string;
+          currency: string;
+          id: number;
+          keyset_id: string;
+          listing_id: number | null;
+          name: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          created_at?: string;
+          currency: string;
+          id?: never;
+          keyset_id: string;
+          listing_id?: number | null;
+          name: string;
+        };
+        Update: {
+          amount?: number;
+          created_at?: string;
+          currency?: string;
+          id?: never;
+          keyset_id?: string;
+          listing_id?: number | null;
+          name?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "kit_prices_keyset_id_fkey";
+            columns: ["keyset_id"];
+            isOneToOne: false;
+            referencedRelation: "keyset_result_entries";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "kit_prices_keyset_id_fkey";
+            columns: ["keyset_id"];
+            isOneToOne: false;
+            referencedRelation: "keysets";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "kit_prices_keyset_id_fkey";
+            columns: ["keyset_id"];
+            isOneToOne: false;
+            referencedRelation: "keysets_with_status";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "kit_prices_listing_keyset_fkey";
+            columns: ["listing_id", "keyset_id"];
+            isOneToOne: false;
+            referencedRelation: "listings";
+            referencedColumns: ["listing_id", "keyset_id"];
+          },
+        ];
+      };
       listings: {
         Row: {
           created_at: string;

@@ -94,9 +94,10 @@ Editors and admins can manage vendors at `/manage/data/vendors`. A vendor's opti
 country is stored as an uppercase two-letter country code. The form and
 database validate its format, not membership in the ISO list. Renaming a vendor
 updates its listings and review issues. Deleting a vendor also deletes its
-listings and their review issues, and directly associated vendor review issues;
-keysets remain. The confirmation describes these consequences. Changes refresh
-vendor filter options and cached catalogue results.
+listings, their review issues and attributed kit prices, and directly associated
+vendor review issues; keysets and unattributed prices remain. The confirmation
+describes the consequences of a successful deletion. Changes refresh vendor
+filter options and cached catalogue results.
 Manufacturers can also record an optional headquarters country with the same
 two-letter code format; it does not identify where an individual keyset was made.
 The `/manage/users` page additionally
@@ -259,11 +260,29 @@ which the caller must retry. Changing a short ID explicitly can break existing
 links. Existing rows receive generated identifiers when the migration runs.
 Legacy aliases have not yet been imported or checked for collisions.
 
+## Kit prices
+
+`kit_prices` records a name, exact non-negative decimal amount and uppercase
+three-letter currency code for a keyset. Currency validation checks the code's
+format, not membership in an ISO currency list. The name can describe an
+accessory as well as a kit. A price can optionally reference a listing belonging
+to the same keyset; a missing listing means its source is not identified.
+Each keyset, listing (including no listing), name and currency combination is
+unique. A listing can have prices in multiple currencies.
+
+Prices are publicly readable; editors and admins can add, edit and delete them.
+Deleting a keyset deletes its prices. Deleting a listing, including through
+vendor deletion, deletes its attributed prices but preserves unattributed
+prices. Price tiers, uncertain currencies and tax details remain in notes
+rather than being represented as structured prices. Historical notes are not
+automatically imported. PostgreSQL stores the amount exactly, but JavaScript
+`number` values may not preserve arbitrary decimal precision.
+
 ## Keyset update times
 
 `keysets.updated_at`, also exposed through `keysets_with_status`, records the
-latest change to a set or its designer assignments, listings, and colour
-assignments. Moving a relationship updates both sets. No-op edits do not count.
+latest change to a set or its designer assignments, listings, kit prices, and
+colour assignments. Moving a relationship updates both sets. No-op edits do not count.
 Changes to shared catalogue records, including cascaded renames or removals,
 and personal saved-set activity do not update affected sets. A date-derived
 status changing as time passes does not count as an edit either.

@@ -25,5 +25,5 @@ export const editLabel = (name: string) => `Edit ${name}`;
 export const deleteLabel = (name: string) => `Delete ${name}`;
 export const deleteError = (name: string) => `Could not delete ${name}.`;
 export const deleteConfirmation = (name: string) =>
-  `Delete ${name}, their listings and associated catalogue review issues? Keysets will not be deleted.`;
+  `Delete ${name}, their listings and associated kit prices and catalogue review issues? Keysets will not be deleted.`;
 export const deleteAction = "Delete";

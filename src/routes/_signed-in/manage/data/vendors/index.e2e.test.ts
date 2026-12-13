@@ -124,6 +124,7 @@ test("renames linked vendors and deletes listings without deleting keysets", asy
   `;
   const listingId = listing.rows[0]?.listing_id;
   if (listingId === undefined) throw new Error("Listing was not created");
+  await localDatabase.sql`INSERT INTO public.kit_prices (keyset_id, listing_id, name, amount, currency) VALUES (${keysetId}, ${listingId}, 'Base', 139.99, 'USD')`;
   await localDatabase.sql`INSERT INTO public.catalog_review_issues (listing_id, reason) VALUES (${listingId}, 'Review listing')`;
   await localDatabase.sql`INSERT INTO public.catalog_review_issues (vendor_name, reason) VALUES (${original}, 'Review vendor')`;
 
@@ -145,7 +146,7 @@ test("renames linked vendors and deletes listings without deleting keysets", asy
 
   await page.getByRole("button", { name: `Delete ${renamed}` }).click();
   await expect(
-    page.getByText(/their listings and associated catalogue review issues/),
+    page.getByText(/their listings and associated kit prices and catalogue review issues/),
   ).toBeVisible();
   await page.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(page.getByRole("button", { name: `Delete ${renamed}` })).toHaveCount(0);
@@ -155,7 +156,10 @@ test("renames linked vendors and deletes listings without deleting keysets", asy
     await localDatabase.sql`SELECT listing_id FROM public.listings WHERE listing_id = ${listingId}`;
   const remainingIssues =
     await localDatabase.sql`SELECT id FROM public.catalog_review_issues WHERE listing_id = ${listingId} OR vendor_name = ${renamed}`;
+  const remainingPrices =
+    await localDatabase.sql`SELECT id FROM public.kit_prices WHERE listing_id = ${listingId}`;
   expect(remainingKeyset.rowCount).toBe(1);
   expect(remainingListing.rowCount).toBe(0);
   expect(remainingIssues.rowCount).toBe(0);
+  expect(remainingPrices.rowCount).toBe(0);
 });
