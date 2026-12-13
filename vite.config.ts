@@ -36,6 +36,8 @@ const supabaseImportRestrictions = {
   ],
 };
 
+const nodeBuiltinSpecifierPattern = /^node:/;
+
 const sharedImportRestrictions = {
   ...supabaseImportRestrictions,
   paths: [
@@ -85,6 +87,7 @@ const config = defineConfig({
       "typescript/no-deprecated": "error",
       "no-duplicate-imports": ["error", { allowSeparateTypeImports: true }],
       "no-restricted-imports": ["error", sharedImportRestrictions],
+      "unicorn/prefer-node-protocol": "error",
       "react/react-in-jsx-scope": "off",
       "react/rules-of-hooks": "error",
       "project/no-browser-style-assertions": "error",
@@ -221,6 +224,7 @@ const config = defineConfig({
       importProtection: {
         client: {
           specifiers: [
+            nodeBuiltinSpecifierPattern,
             "firebase-admin",
             "firebase-admin/**",
             "pg",

@@ -1,4 +1,4 @@
-import * as fs from "fs/promises";
+import * as fs from "node:fs/promises";
 
 /**
  * Generates src/shared/styles/motion/springs.gen.css: Material 3 spring motion tokens as CSS
