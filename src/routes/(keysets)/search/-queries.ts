@@ -55,14 +55,23 @@ export function favouriteKeysetsOptions(
   });
 }
 
-export function keysetSearchOptions(
-  supabase: AppSupabaseClient,
-  accountId: string | null,
-  searchTerm: string,
-  sort: SortSelection<SearchSortBy>,
-  groupBy: KeysetGrouping,
+interface KeysetSearchOptions {
+  supabase: AppSupabaseClient;
+  accountId: string | null;
+  searchTerm: string;
+  sort: SortSelection<SearchSortBy>;
+  groupBy: KeysetGrouping;
+  pageSize?: number;
+}
+
+export function keysetSearchOptions({
+  supabase,
+  accountId,
+  searchTerm,
+  sort,
+  groupBy,
   pageSize = searchResultLimit,
-) {
+}: KeysetSearchOptions) {
   return keysetResultsOptions(
     supabase,
     keysetSearchAccountKey(accountId),

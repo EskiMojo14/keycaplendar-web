@@ -59,13 +59,13 @@ function RouteComponent() {
   const designers = useSuspenseQuery(getAllDesigners(supabase));
   const search = useDataSearch();
   const matchingDesigners = filterData(designers.data, search, (designer) => designer.username);
-  useFetchErrorSnackbar(
-    designers.isRefetchError,
-    designers.errorUpdatedAt,
-    copy.refreshError,
-    copy.retry,
-    designers.refetch,
-  );
+  useFetchErrorSnackbar({
+    failed: designers.isRefetchError,
+    errorUpdatedAt: designers.errorUpdatedAt,
+    message: copy.refreshError,
+    retryLabel: copy.retry,
+    retry: designers.refetch,
+  });
   const confirm = useConfirm();
   const deletion = useMutation({
     ...deleteDesigner(supabase),

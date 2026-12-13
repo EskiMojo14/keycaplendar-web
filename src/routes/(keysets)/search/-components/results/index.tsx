@@ -101,7 +101,7 @@ function SearchResultsError({ reset }: ErrorComponentProps) {
 
 function SearchResultsData({ query, supabase, accountId, sort, groupBy }: SearchResultsProps) {
   const results = useSuspenseInfiniteQuery(
-    keysetSearchOptions(supabase, accountId, query, sort, groupBy),
+    keysetSearchOptions({ supabase, accountId, searchTerm: query, sort, groupBy }),
   );
   const favourites = useFavourites(supabase, accountId, results.data.pages);
   const entries = useMemo(
@@ -112,13 +112,13 @@ function SearchResultsData({ query, supabase, accountId, sort, groupBy }: Search
     () => [...new Map(entries.map(({ keyset }) => [keyset.id, keyset])).values()],
     [entries],
   );
-  useFetchErrorSnackbar(
-    results.isRefetchError,
-    results.errorUpdatedAt,
-    copy.results.refreshError,
-    copy.results.retry,
-    results.refetch,
-  );
+  useFetchErrorSnackbar({
+    failed: results.isRefetchError,
+    errorUpdatedAt: results.errorUpdatedAt,
+    message: copy.results.refreshError,
+    retryLabel: copy.results.retry,
+    retry: results.refetch,
+  });
   if (!entries.length) return <SearchEmptyState query={query} />;
   return (
     <>

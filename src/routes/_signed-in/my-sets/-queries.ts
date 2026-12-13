@@ -6,13 +6,21 @@ import { savedSetsAccountKey } from "#/shared/lib/user-keyset-queries";
 import type { UserKeysetCategory } from "#/shared/lib/user-keysets";
 import type { AppSupabaseClient } from "#types/supabase";
 
-export function savedSetsOptions(
-  supabase: AppSupabaseClient,
-  accountId: string,
-  category: UserKeysetCategory,
-  sort: SortSelection<KeysetSortBy>,
-  groupBy: KeysetGrouping,
-) {
+interface SavedSetsOptions {
+  supabase: AppSupabaseClient;
+  accountId: string;
+  category: UserKeysetCategory;
+  sort: SortSelection<KeysetSortBy>;
+  groupBy: KeysetGrouping;
+}
+
+export function savedSetsOptions({
+  supabase,
+  accountId,
+  category,
+  sort,
+  groupBy,
+}: SavedSetsOptions) {
   return keysetResultsOptions(supabase, savedSetsAccountKey(accountId), {
     category,
     sort,

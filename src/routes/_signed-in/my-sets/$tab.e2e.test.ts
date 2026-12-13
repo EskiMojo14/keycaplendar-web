@@ -609,16 +609,42 @@ queryTest(
     const ascending = { sortBy: "designer", sortDir: "asc" } as const;
     const descending = { sortBy: "designer", sortDir: "desc" } as const;
     const searchAsc = await client.infiniteQuery(
-      keysetSearchOptions(supabase, null, profile, ascending, "none", 2),
+      keysetSearchOptions({
+        supabase,
+        accountId: null,
+        searchTerm: profile,
+        sort: ascending,
+        groupBy: "none",
+        pageSize: 2,
+      }),
     );
     const searchDesc = await client.infiniteQuery(
-      keysetSearchOptions(supabase, null, profile, descending, "none", 2),
+      keysetSearchOptions({
+        supabase,
+        accountId: null,
+        searchTerm: profile,
+        sort: descending,
+        groupBy: "none",
+        pageSize: 2,
+      }),
     );
     const savedAsc = await client.infiniteQuery(
-      savedSetsOptions(supabase, testUser.id, "favorites", ascending, "none"),
+      savedSetsOptions({
+        supabase,
+        accountId: testUser.id,
+        category: "favorites",
+        sort: ascending,
+        groupBy: "none",
+      }),
     );
     const savedDesc = await client.infiniteQuery(
-      savedSetsOptions(supabase, testUser.id, "favorites", descending, "none"),
+      savedSetsOptions({
+        supabase,
+        accountId: testUser.id,
+        category: "favorites",
+        sort: descending,
+        groupBy: "none",
+      }),
     );
     expect(searchAsc.pages.flatMap((page) => page.entries.map(({ keyset }) => keyset.id))).toEqual(
       ids.slice(0, 2),
@@ -666,13 +692,13 @@ queryTest(
     const { error } = await supabase.auth.signInWithPassword(testUser);
     if (error) throw error;
     const client = new QueryClient();
-    const options = savedSetsOptions(
+    const options = savedSetsOptions({
       supabase,
-      testUser.id,
-      "favorites",
-      { sortBy: "name", sortDir: "asc" },
-      "profile",
-    );
+      accountId: testUser.id,
+      category: "favorites",
+      sort: { sortBy: "name", sortDir: "asc" },
+      groupBy: "profile",
+    });
     const first = await client.infiniteQuery(options);
     expect(first.pages).toHaveLength(1);
     expect(first.pages[0]?.entries).toHaveLength(48);

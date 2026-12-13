@@ -59,13 +59,13 @@ function RouteComponent() {
   const materials = useSuspenseQuery(getAllMaterials(supabase));
   const search = useDataSearch();
   const matchingMaterials = filterData(materials.data, search, (material) => material.name);
-  useFetchErrorSnackbar(
-    materials.isRefetchError,
-    materials.errorUpdatedAt,
-    copy.refreshError,
-    copy.retry,
-    materials.refetch,
-  );
+  useFetchErrorSnackbar({
+    failed: materials.isRefetchError,
+    errorUpdatedAt: materials.errorUpdatedAt,
+    message: copy.refreshError,
+    retryLabel: copy.retry,
+    retry: materials.refetch,
+  });
   const confirm = useConfirm();
   const deletion = useMutation({
     ...deleteMaterial(supabase),

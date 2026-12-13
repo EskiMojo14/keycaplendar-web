@@ -90,13 +90,13 @@ function RouteComponent() {
     [dispatch],
   );
 
-  useFetchErrorSnackbar(
-    systems.isRefetchError || colours.isRefetchError,
-    Math.max(systems.errorUpdatedAt, colours.errorUpdatedAt),
-    copy.refreshError,
-    copy.retry,
-    () => promiseAllKeyed({ systems: systems.refetch(), colours: colours.refetch() }),
-  );
+  useFetchErrorSnackbar({
+    failed: systems.isRefetchError || colours.isRefetchError,
+    errorUpdatedAt: Math.max(systems.errorUpdatedAt, colours.errorUpdatedAt),
+    message: copy.refreshError,
+    retryLabel: copy.retry,
+    retry: () => promiseAllKeyed({ systems: systems.refetch(), colours: colours.refetch() }),
+  });
   const onDeleteError = (error: Error) => {
     console.error("Could not delete colour catalogue item", error);
     dispatch(showSnackbar({ message: copy.deleteError, showCloseButton: true, sound: "error" }));

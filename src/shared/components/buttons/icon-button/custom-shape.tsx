@@ -22,14 +22,23 @@ interface ShapeAnimation {
   progress: number;
 }
 
-export function useCustomShape<T extends HTMLElement>(
-  shape: RoundedPolygon | undefined,
-  pressedShape: RoundedPolygon | undefined,
-  selectedShape: RoundedPolygon | undefined,
-  selected: boolean,
-  unavailable: boolean,
-  handlers: ShapeHandlers<T>,
-) {
+interface CustomShapeOptions<T extends HTMLElement> {
+  shape: RoundedPolygon | undefined;
+  pressedShape: RoundedPolygon | undefined;
+  selectedShape: RoundedPolygon | undefined;
+  selected: boolean;
+  unavailable: boolean;
+  handlers: ShapeHandlers<T>;
+}
+
+export function useCustomShape<T extends HTMLElement>({
+  shape,
+  pressedShape,
+  selectedShape,
+  selected,
+  unavailable,
+  handlers,
+}: CustomShapeOptions<T>) {
   const clipId = useId();
   const surfaceRef = useRef<SVGSVGElement>(null);
   const clipPathRef = useRef<SVGPathElement>(null);

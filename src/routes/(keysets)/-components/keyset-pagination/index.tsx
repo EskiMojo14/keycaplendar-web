@@ -23,13 +23,13 @@ export function KeysetPagination({
   fetchNextPage,
 }: KeysetPaginationProps) {
   const sentinel = useRef<HTMLDivElement>(null);
-  useFetchErrorSnackbar(
-    isFetchNextPageError,
+  useFetchErrorSnackbar({
+    failed: isFetchNextPageError,
     errorUpdatedAt,
-    copy.moreError,
-    copy.retry,
-    fetchNextPage,
-  );
+    message: copy.moreError,
+    retryLabel: copy.retry,
+    retry: fetchNextPage,
+  });
   useEffect(() => {
     const element = sentinel.current;
     if (

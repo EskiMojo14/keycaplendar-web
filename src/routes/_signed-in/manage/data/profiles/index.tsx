@@ -69,13 +69,13 @@ function RouteComponent() {
   });
   const search = useDataSearch();
   const matchingProfiles = filterData(profiles.data, search, (profile) => profile.name);
-  useFetchErrorSnackbar(
-    profiles.isRefetchError,
-    profiles.errorUpdatedAt,
-    copy.list.refreshError,
-    copy.list.retry,
-    profiles.refetch,
-  );
+  useFetchErrorSnackbar({
+    failed: profiles.isRefetchError,
+    errorUpdatedAt: profiles.errorUpdatedAt,
+    message: copy.list.refreshError,
+    retryLabel: copy.list.retry,
+    retry: profiles.refetch,
+  });
   const confirm = useConfirm();
   const deleteMutation = useMutation({
     ...deleteProfile(supabase),

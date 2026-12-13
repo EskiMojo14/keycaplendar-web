@@ -65,12 +65,12 @@ export function useFavourites(
     const selected = new Set(query.data);
     for (const id of ids) favourites.set(id, selected.has(id));
   }
-  useFetchErrorSnackbar(
+  useFetchErrorSnackbar({
     failed,
     errorUpdatedAt,
-    copy.favourites.loadError,
-    copy.favourites.retry,
+    message: copy.favourites.loadError,
+    retryLabel: copy.favourites.retry,
     retry,
-  );
+  });
   return favourites;
 }

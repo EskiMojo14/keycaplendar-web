@@ -88,7 +88,7 @@ function ResultsError({ reset }: ErrorComponentProps) {
 function ResultsData({ tab, accountId, supabase, sort, groupBy }: MySetsResultsProps) {
   const { view } = useView();
   const results = useSuspenseInfiniteQuery(
-    savedSetsOptions(supabase, accountId, tab, sort, groupBy),
+    savedSetsOptions({ supabase, accountId, category: tab, sort, groupBy }),
   );
   const favourites = useFavourites(supabase, accountId, results.data.pages);
   const entries = useMemo(
@@ -99,13 +99,13 @@ function ResultsData({ tab, accountId, supabase, sort, groupBy }: MySetsResultsP
     () => [...new Map(entries.map(({ keyset }) => [keyset.id, keyset])).values()],
     [entries],
   );
-  useFetchErrorSnackbar(
-    results.isRefetchError,
-    results.errorUpdatedAt,
-    copy.results.refreshError,
-    copy.results.retry,
-    results.refetch,
-  );
+  useFetchErrorSnackbar({
+    failed: results.isRefetchError,
+    errorUpdatedAt: results.errorUpdatedAt,
+    message: copy.results.refreshError,
+    retryLabel: copy.results.retry,
+    retry: results.refetch,
+  });
   const fields = {
     name: sortCopy.sort.name,
     designer: sortCopy.sort.designer,

@@ -71,14 +71,14 @@ test("vendor grouping deduplicates listings and sorts by the first vendor before
   const client = new QueryClient();
   testStack.defer(() => client.clear());
   for (const sortDir of ["asc", "desc"] as const) {
-    const options = keysetSearchOptions(
+    const options = keysetSearchOptions({
       supabase,
-      null,
-      profile,
-      { sortBy: "vendor", sortDir },
-      "vendor",
-      2,
-    );
+      accountId: null,
+      searchTerm: profile,
+      sort: { sortBy: "vendor", sortDir },
+      groupBy: "vendor",
+      pageSize: 2,
+    });
     const first = await client.infiniteQuery(options);
     expect(first.pages[0]?.entries).toHaveLength(2);
     expect(first.pages[0]?.entries.map(({ groupCount }) => groupCount)).toEqual([3, 3]);
@@ -97,7 +97,14 @@ test("vendor grouping deduplicates listings and sorts by the first vendor before
     expect(new Set(sharedVendors)).toEqual(new Set([north, south]));
     expect(result.pages.at(-1)?.next).toBeUndefined();
     const ungrouped = await client.infiniteQuery({
-      ...keysetSearchOptions(supabase, null, profile, { sortBy: "vendor", sortDir }, "none", 2),
+      ...keysetSearchOptions({
+        supabase,
+        accountId: null,
+        searchTerm: profile,
+        sort: { sortBy: "vendor", sortDir },
+        groupBy: "none",
+        pageSize: 2,
+      }),
       pages: 3,
     });
     expect(ungrouped.pages.flatMap((page) => page.entries.map(({ keyset }) => keyset.id))).toEqual(
@@ -117,27 +124,27 @@ test("vendor grouping deduplicates listings and sorts by the first vendor before
   const { error } = await supabase.auth.signInWithPassword(testUser);
   if (error) throw error;
   const visible = await client.infiniteQuery({
-    ...keysetSearchOptions(
+    ...keysetSearchOptions({
       supabase,
-      testUser.id,
-      profile,
-      { sortBy: "vendor", sortDir: "asc" },
-      "vendor",
-      2,
-    ),
+      accountId: testUser.id,
+      searchTerm: profile,
+      sort: { sortBy: "vendor", sortDir: "asc" },
+      groupBy: "vendor",
+      pageSize: 2,
+    }),
     pages: 3,
   });
   const visibleEntries = visible.pages.flatMap((page) => page.entries);
   expect(visibleEntries.map(({ groupCount }) => groupCount)).toEqual([2, 2, 2, 2, 1]);
   expect(visibleEntries.some(({ keyset }) => keyset.id === shared)).toBe(false);
   const saved = await client.infiniteQuery(
-    savedSetsOptions(
+    savedSetsOptions({
       supabase,
-      testUser.id,
-      "favorites",
-      { sortBy: "vendor", sortDir: "asc" },
-      "vendor",
-    ),
+      accountId: testUser.id,
+      category: "favorites",
+      sort: { sortBy: "vendor", sortDir: "asc" },
+      groupBy: "vendor",
+    }),
   );
   expect(
     saved.pages[0]?.entries.map(({ keyset, group, groupCount }) => ({
@@ -210,7 +217,13 @@ test("grouped pagination completes each group before starting the next", async (
     ["ic_date", 28],
   ] as const) {
     const sort = { sortBy: "ic_date", sortDir: "asc" } as const;
-    const options = keysetSearchOptions(supabase, null, search, sort, groupBy);
+    const options = keysetSearchOptions({
+      supabase,
+      accountId: null,
+      searchTerm: search,
+      sort,
+      groupBy,
+    });
     const first = await client.infiniteQuery(options);
     expect(first.pages[0]?.entries, groupBy).toHaveLength(24);
     expect(first.pages[0]?.entries[0]?.groupCount, groupBy).toBe(firstGroupCount);
@@ -239,13 +252,13 @@ test("grouped pagination completes each group before starting the next", async (
     } else {
       expect(entries).toHaveLength(54);
     }
-    const descendingOptions = keysetSearchOptions(
+    const descendingOptions = keysetSearchOptions({
       supabase,
-      null,
-      search,
-      { sortBy: "ic_date", sortDir: "desc" },
+      accountId: null,
+      searchTerm: search,
+      sort: { sortBy: "ic_date", sortDir: "desc" },
       groupBy,
-    );
+    });
     const descending = await client.infiniteQuery({ ...descendingOptions, pages: 3 });
     expect(groupRuns(descending.pages.flatMap((page) => page.entries)), groupBy).toEqual(
       runs.toReversed(),
@@ -257,7 +270,13 @@ test("grouped pagination completes each group before starting the next", async (
     .select("id")
     .throwOnError();
   const relevance = await client.infiniteQuery({
-    ...keysetSearchOptions(supabase, null, search, { sortBy: "relevance", sortDir: "asc" }, "none"),
+    ...keysetSearchOptions({
+      supabase,
+      accountId: null,
+      searchTerm: search,
+      sort: { sortBy: "relevance", sortDir: "asc" },
+      groupBy: "none",
+    }),
     pages: 3,
   });
   expect(relevance.pages.flatMap((page) => page.entries.map(({ keyset }) => keyset.id))).toEqual(
@@ -276,7 +295,13 @@ test("grouped pagination completes each group before starting the next", async (
     .throwOnError();
   await admin.from("keysets").update({ gb_launch: null }).eq("id", undatedId).throwOnError();
   const precisions = await client.infiniteQuery({
-    ...keysetSearchOptions(supabase, null, search, { sortBy: "name", sortDir: "asc" }, "gb_launch"),
+    ...keysetSearchOptions({
+      supabase,
+      accountId: null,
+      searchTerm: search,
+      sort: { sortBy: "name", sortDir: "asc" },
+      groupBy: "gb_launch",
+    }),
     pages: 3,
   });
   expect(groupRuns(precisions.pages.flatMap((page) => page.entries))).toEqual([
@@ -294,32 +319,38 @@ test("grouped pagination completes each group before starting the next", async (
   const { error } = await supabase.auth.signInWithPassword(testUser);
   if (error) throw error;
   const hidden = await client.infiniteQuery({
-    ...savedSetsOptions(
+    ...savedSetsOptions({
       supabase,
-      testUser.id,
-      "hidden",
-      { sortBy: "name", sortDir: "asc" },
-      "designer",
-    ),
+      accountId: testUser.id,
+      category: "hidden",
+      sort: { sortBy: "name", sortDir: "asc" },
+      groupBy: "designer",
+    }),
     pages: 2,
   });
   const hiddenEntries = hidden.pages.flatMap((page) => page.entries);
   expect(hiddenEntries).toHaveLength(55);
   expect(groupRuns(hiddenEntries)).toEqual([alice, zoe]);
   const excluded = await client.infiniteQuery(
-    keysetSearchOptions(
+    keysetSearchOptions({
       supabase,
-      testUser.id,
-      search,
-      { sortBy: "name", sortDir: "asc" },
-      "designer",
-    ),
+      accountId: testUser.id,
+      searchTerm: search,
+      sort: { sortBy: "name", sortDir: "asc" },
+      groupBy: "designer",
+    }),
   );
   expect(excluded.pages[0]?.entries).toEqual([]);
   await supabase.auth.signOut();
   client.clear();
   const anonymous = await client.infiniteQuery({
-    ...keysetSearchOptions(supabase, null, search, { sortBy: "name", sortDir: "asc" }, "none"),
+    ...keysetSearchOptions({
+      supabase,
+      accountId: null,
+      searchTerm: search,
+      sort: { sortBy: "name", sortDir: "asc" },
+      groupBy: "none",
+    }),
     pages: 3,
   });
   expect(anonymous.pages.flatMap((page) => page.entries)).toHaveLength(54);

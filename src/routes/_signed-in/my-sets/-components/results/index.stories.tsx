@@ -40,13 +40,13 @@ function resultsResponse(rows: Array<ResultRow>) {
 
 function RefreshableResults(props: ComponentProps<typeof MySetsResults>) {
   const queryClient = useQueryClient();
-  const options = savedSetsOptions(
-    props.supabase,
-    props.accountId,
-    props.tab,
-    props.sort,
-    props.groupBy,
-  );
+  const options = savedSetsOptions({
+    supabase: props.supabase,
+    accountId: props.accountId,
+    category: props.tab,
+    sort: props.sort,
+    groupBy: props.groupBy,
+  });
   return (
     <>
       <Button onClick={() => void queryClient.invalidateQueries({ queryKey: options.queryKey })}>

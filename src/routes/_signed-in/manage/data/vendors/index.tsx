@@ -59,13 +59,13 @@ function RouteComponent() {
   const vendors = useSuspenseQuery(getAllVendors(supabase));
   const search = useDataSearch();
   const matchingVendors = filterData(vendors.data, search, (vendor) => vendor.name);
-  useFetchErrorSnackbar(
-    vendors.isRefetchError,
-    vendors.errorUpdatedAt,
-    copy.refreshError,
-    copy.retry,
-    vendors.refetch,
-  );
+  useFetchErrorSnackbar({
+    failed: vendors.isRefetchError,
+    errorUpdatedAt: vendors.errorUpdatedAt,
+    message: copy.refreshError,
+    retryLabel: copy.retry,
+    retry: vendors.refetch,
+  });
   const confirm = useConfirm();
   const deletion = useMutation({
     ...deleteVendor(supabase),

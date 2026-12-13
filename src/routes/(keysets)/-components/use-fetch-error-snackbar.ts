@@ -3,13 +3,21 @@ import { useEffect } from "react";
 import { showSnackbar, snackbarDismissed } from "#/shared/lib/snackbar";
 import { useAppDispatch } from "#/shared/store/hooks";
 
-export function useFetchErrorSnackbar(
-  failed: boolean,
-  errorUpdatedAt: number,
-  message: string,
-  retryLabel: string,
-  retry: () => Promise<unknown>,
-) {
+interface FetchErrorSnackbarOptions {
+  failed: boolean;
+  errorUpdatedAt: number;
+  message: string;
+  retryLabel: string;
+  retry: () => Promise<unknown>;
+}
+
+export function useFetchErrorSnackbar({
+  failed,
+  errorUpdatedAt,
+  message,
+  retryLabel,
+  retry,
+}: FetchErrorSnackbarOptions) {
   const dispatch = useAppDispatch();
   useEffect(() => {
     if (!failed) return undefined;

@@ -69,13 +69,13 @@ function RouteComponent() {
     search,
     (manufacturer) => manufacturer.name,
   );
-  useFetchErrorSnackbar(
-    manufacturers.isRefetchError,
-    manufacturers.errorUpdatedAt,
-    copy.refreshError,
-    copy.retry,
-    manufacturers.refetch,
-  );
+  useFetchErrorSnackbar({
+    failed: manufacturers.isRefetchError,
+    errorUpdatedAt: manufacturers.errorUpdatedAt,
+    message: copy.refreshError,
+    retryLabel: copy.retry,
+    retry: manufacturers.refetch,
+  });
   const confirm = useConfirm();
   const deletion = useMutation({
     ...deleteManufacturer(supabase),

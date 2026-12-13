@@ -163,13 +163,13 @@ function ResultsData({
     () => [...new Map(entries.map(({ keyset }) => [keyset.id, keyset])).values()],
     [entries],
   );
-  useFetchErrorSnackbar(
-    results.isRefetchError,
-    results.errorUpdatedAt,
-    copy.results.refreshError,
-    copy.results.retry,
-    results.refetch,
-  );
+  useFetchErrorSnackbar({
+    failed: results.isRefetchError,
+    errorUpdatedAt: results.errorUpdatedAt,
+    message: copy.results.refreshError,
+    retryLabel: copy.results.retry,
+    retry: results.refetch,
+  });
 
   if (!keysets.length) {
     return (

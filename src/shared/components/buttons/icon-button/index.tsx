@@ -113,20 +113,20 @@ function IconButtonBase({
   const triggerHaptic = useHapticFeedback();
   const ariaDisabledState = ariaDisabled === true || ariaDisabled === "true";
   const customShape = getCustomShape(shape, pressedShape, selectedShape);
-  const shaped = useCustomShape<HTMLButtonElement>(
-    customShape,
+  const shaped = useCustomShape<HTMLButtonElement>({
+    shape: customShape,
     pressedShape,
     selectedShape,
-    !!selected,
-    disabled || loading || ariaDisabledState,
-    {
+    selected: !!selected,
+    unavailable: disabled || loading || ariaDisabledState,
+    handlers: {
       onBlur,
       onKeyDown,
       onKeyUp,
       onPointerDown,
       onPointerLeave,
     },
-  );
+  });
   const { handlers, ripple } = useRipple<HTMLButtonElement>({
     disabled: disabled || loading,
     "aria-disabled": ariaDisabled,
@@ -219,20 +219,20 @@ function ExternalLinkIconButtonBase({
   const { size, groupPressed } = useButtonGroupItem(sizeProp, linkProps.id);
   const isDisabled = disabled || ariaDisabled === true || ariaDisabled === "true" || loading;
   const customShape = getCustomShape(shape, pressedShape, selectedShape);
-  const shaped = useCustomShape<HTMLAnchorElement>(
-    customShape,
+  const shaped = useCustomShape<HTMLAnchorElement>({
+    shape: customShape,
     pressedShape,
     selectedShape,
-    linkProps["aria-current"] === "page",
-    isDisabled,
-    {
+    selected: linkProps["aria-current"] === "page",
+    unavailable: isDisabled,
+    handlers: {
       onBlur,
       onKeyDown,
       onKeyUp,
       onPointerDown,
       onPointerLeave,
     },
-  );
+  });
   const { handlers, ripple } = useRipple<HTMLAnchorElement>({
     disabled: isDisabled,
     ...shaped.handlers,

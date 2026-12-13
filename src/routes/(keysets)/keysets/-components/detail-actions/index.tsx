@@ -354,7 +354,13 @@ export function SavedSetsError({
     queryReset.reset();
     reset();
   }, [queryReset, reset]);
-  useFetchErrorSnackbar(true, 0, copy.savedSets.loadError, copy.savedSets.retry, retry);
+  useFetchErrorSnackbar({
+    failed: true,
+    errorUpdatedAt: 0,
+    message: copy.savedSets.loadError,
+    retryLabel: copy.savedSets.retry,
+    retry,
+  });
   return (
     <SavedSetsStatus
       keysetId={keysetId}
@@ -381,13 +387,13 @@ function SavedSetsData({
   const remove = useServerFn(removeUserKeyset);
   const options = savedSetMembershipOptions(supabase, accountId, keysetId);
   const memberships = useSuspenseQuery(options);
-  useFetchErrorSnackbar(
-    memberships.isRefetchError,
-    memberships.errorUpdatedAt,
-    copy.savedSets.loadError,
-    copy.savedSets.retry,
-    memberships.refetch,
-  );
+  useFetchErrorSnackbar({
+    failed: memberships.isRefetchError,
+    errorUpdatedAt: memberships.errorUpdatedAt,
+    message: copy.savedSets.loadError,
+    retryLabel: copy.savedSets.retry,
+    retry: memberships.refetch,
+  });
   const mutationKey = savedSetMutationKey(accountId, keysetId);
   const pending = useMutationState({
     filters: { mutationKey, exact: true, status: "pending" },

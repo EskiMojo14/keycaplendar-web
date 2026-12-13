@@ -55,7 +55,13 @@ export const Route = createFileRoute("/_signed-in/my-sets/$tab")({
   }) => {
     const keysets = await queryClient
       .infiniteQuery({
-        ...savedSetsOptions(supabase, account.id, tab, { sortBy, sortDir }, groupBy),
+        ...savedSetsOptions({
+          supabase,
+          accountId: account.id,
+          category: tab,
+          sort: { sortBy, sortDir },
+          groupBy,
+        }),
         staleTime: "static",
       })
       .catch(noop);

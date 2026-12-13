@@ -336,13 +336,13 @@ function ColourFilterData({
 }: ColourFilterProps) {
   const { supabase } = rootRouteApi.useRouteContext();
   const result = useSuspenseQuery(catalogueColourOptions(supabase));
-  useFetchErrorSnackbar(
-    result.isRefetchError,
-    result.errorUpdatedAt,
-    copy.filters.filter.refreshError(copy.filters.filter.colours),
-    copy.filters.filter.retry,
-    result.refetch,
-  );
+  useFetchErrorSnackbar({
+    failed: result.isRefetchError,
+    errorUpdatedAt: result.errorUpdatedAt,
+    message: copy.filters.filter.refreshError(copy.filters.filter.colours),
+    retryLabel: copy.filters.filter.retry,
+    retry: result.refetch,
+  });
   const known = new Set(result.data.map((option) => option.value));
   const unavailable = colours
     .filter((colour) => !known.has(colour))
@@ -495,13 +495,13 @@ function CatalogueFilterData({
   const { supabase } = rootRouteApi.useRouteContext();
   const label = copy.filters.filter[kind];
   const result = useSuspenseQuery(catalogueFilterOptions(supabase, kind));
-  useFetchErrorSnackbar(
-    result.isRefetchError,
-    result.errorUpdatedAt,
-    copy.filters.filter.refreshError(label),
-    copy.filters.filter.retry,
-    result.refetch,
-  );
+  useFetchErrorSnackbar({
+    failed: result.isRefetchError,
+    errorUpdatedAt: result.errorUpdatedAt,
+    message: copy.filters.filter.refreshError(label),
+    retryLabel: copy.filters.filter.retry,
+    retry: result.refetch,
+  });
   const selected =
     cherry && value === undefined
       ? result.data
