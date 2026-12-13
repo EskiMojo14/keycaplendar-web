@@ -85,40 +85,30 @@ export function exploreFavouriteResultsFilter(accountId: string) {
   };
 }
 
-export function exploreKeysetsOptions(
-  supabase: AppSupabaseClient,
-  accountId: string | null,
-  tab: Tab,
-  sort: SortSelection<KeysetSortBy>,
-  groupBy: KeysetGrouping,
-  profiles?: ReadonlyArray<string>,
-  regions?: ReadonlyArray<string>,
-  vendors?: ReadonlyArray<string>,
-  designers?: ReadonlyArray<string>,
-  shipped?: boolean,
-  cherry?: boolean,
-  savedCategories?: ReadonlyArray<ExploreSavedCategory>,
-  excludeDesigners?: boolean,
-  excludeRegions?: boolean,
-  excludeVendors?: boolean,
-  colours?: ReadonlyArray<string>,
-  everyColour?: boolean,
-) {
-  return keysetResultsOptions(supabase, exploreKeysetsAccountKey(accountId), {
-    tab,
-    sort,
-    groupBy,
-    profiles,
-    regions,
-    vendors,
-    shipped,
-    cherry,
-    savedCategories,
-    designers,
-    excludeDesigners,
-    excludeRegions,
-    excludeVendors,
-    colours,
-    everyColour,
-  });
+interface ExploreKeysetsOptions {
+  supabase: AppSupabaseClient;
+  accountId: string | null;
+  tab: Tab;
+  sort: SortSelection<KeysetSortBy>;
+  groupBy: KeysetGrouping;
+  profiles?: ReadonlyArray<string>;
+  regions?: ReadonlyArray<string>;
+  vendors?: ReadonlyArray<string>;
+  designers?: ReadonlyArray<string>;
+  shipped?: boolean;
+  cherry?: boolean;
+  savedCategories?: ReadonlyArray<ExploreSavedCategory>;
+  excludeDesigners?: boolean;
+  excludeRegions?: boolean;
+  excludeVendors?: boolean;
+  colours?: ReadonlyArray<string>;
+  everyColour?: boolean;
+}
+
+export function exploreKeysetsOptions({
+  supabase,
+  accountId,
+  ...selection
+}: ExploreKeysetsOptions) {
+  return keysetResultsOptions(supabase, exploreKeysetsAccountKey(accountId), selection);
 }

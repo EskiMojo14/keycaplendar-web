@@ -134,7 +134,7 @@ function ResultsData({
   const { supabase, account } = rootRouteApi.useRouteContext();
   const accountId = account?.id ?? null;
   const results = useSuspenseInfiniteQuery(
-    exploreKeysetsOptions(
+    exploreKeysetsOptions({
       supabase,
       accountId,
       tab,
@@ -152,7 +152,7 @@ function ResultsData({
       excludeVendors,
       colours,
       everyColour,
-    ),
+    }),
   );
   const favourites = useFavourites(supabase, accountId, results.data.pages);
   const entries = useMemo(

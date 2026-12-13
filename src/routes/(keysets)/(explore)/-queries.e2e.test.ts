@@ -188,7 +188,13 @@ test("Explore filters statuses and pages in the requested order", async ({
     ["timeline", [...ids.slice(0, 50), id(51), id(53)]],
     ["archive", ids],
   ] as const) {
-    const options = exploreKeysetsOptions(supabase, null, tab, sort, "profile");
+    const options = exploreKeysetsOptions({
+      supabase,
+      accountId: null,
+      tab,
+      sort,
+      groupBy: "profile",
+    });
     const result = await client.infiniteQuery({ ...options, pages: 2 });
     const entries = result.pages
       .flatMap((page) => page.entries)
@@ -207,7 +213,13 @@ test("Explore filters statuses and pages in the requested order", async ({
     .throwOnError();
   const { error } = await supabase.auth.signInWithPassword(testUser);
   if (error) throw error;
-  const signedInOptions = exploreKeysetsOptions(supabase, testUser.id, "archive", sort, "profile");
+  const signedInOptions = exploreKeysetsOptions({
+    supabase,
+    accountId: testUser.id,
+    tab: "archive",
+    sort,
+    groupBy: "profile",
+  });
   const signedInResults = await client.infiniteQuery(signedInOptions);
   expect(signedInResults.pages[0]?.entries[0]?.groupCount).toBe(53);
   const visibleIds = signedInResults.pages.flatMap((page) =>
@@ -353,12 +365,26 @@ test("profile filters apply before group counts and pagination", async ({
   );
   const client = new QueryClient();
   const sort = { sortBy: "name", sortDir: "asc" } as const;
-  const selected = exploreKeysetsOptions(supabase, null, "archive", sort, "designer", [profileA]);
+  const selected = exploreKeysetsOptions({
+    supabase,
+    accountId: null,
+    tab: "archive",
+    sort,
+    groupBy: "designer",
+    profiles: [profileA],
+  });
   const selectedResult = await client.infiniteQuery(selected);
   const matching = selectedResult.pages.flatMap((page) => page.entries);
   expect(matching.map(({ keyset }) => keyset.id)).toEqual([`filter-0-${suffix}`]);
   expect(matching[0]?.groupCount).toBe(1);
-  const none = exploreKeysetsOptions(supabase, null, "archive", sort, "designer", []);
+  const none = exploreKeysetsOptions({
+    supabase,
+    accountId: null,
+    tab: "archive",
+    sort,
+    groupBy: "designer",
+    profiles: [],
+  });
   const empty = await client.infiniteQuery(none);
   expect(empty.pages[0]?.entries).toEqual([]);
 });
@@ -419,17 +445,15 @@ test("designer filters apply before group counts and expose all catalogue option
   const client = new QueryClient();
   testStack.defer(() => client.clear());
   const sort = { sortBy: "name", sortDir: "asc" } as const;
-  const options = exploreKeysetsOptions(
+  const options = exploreKeysetsOptions({
     supabase,
-    null,
-    "archive",
+    accountId: null,
+    tab: "archive",
     sort,
-    "designer",
-    [profile],
-    undefined,
-    undefined,
-    [selectedDesigner],
-  );
+    groupBy: "designer",
+    profiles: [profile],
+    designers: [selectedDesigner],
+  });
   const result = await client.infiniteQuery(options);
   expect(
     result.pages.flatMap((page) =>
@@ -440,21 +464,16 @@ test("designer filters apply before group counts and expose all catalogue option
     { id: sharedId, group: selectedDesigner, groupCount: 2 },
   ]);
 
-  const excluded = exploreKeysetsOptions(
+  const excluded = exploreKeysetsOptions({
     supabase,
-    null,
-    "archive",
+    accountId: null,
+    tab: "archive",
     sort,
-    "designer",
-    [profile],
-    undefined,
-    undefined,
-    [selectedDesigner],
-    undefined,
-    undefined,
-    undefined,
-    true,
-  );
+    groupBy: "designer",
+    profiles: [profile],
+    designers: [selectedDesigner],
+    excludeDesigners: true,
+  });
   const excludedResult = await client.infiniteQuery(excluded);
   expect(
     excludedResult.pages.flatMap((page) =>
@@ -486,21 +505,16 @@ test("designer filters apply before group counts and expose all catalogue option
   ).toEqual([{ id: otherId, groupCount: 1 }]);
 
   const excludedAll = await client.infiniteQuery(
-    exploreKeysetsOptions(
+    exploreKeysetsOptions({
       supabase,
-      null,
-      "archive",
+      accountId: null,
+      tab: "archive",
       sort,
-      "designer",
-      [profile],
-      undefined,
-      undefined,
-      [],
-      undefined,
-      undefined,
-      undefined,
-      true,
-    ),
+      groupBy: "designer",
+      profiles: [profile],
+      designers: [],
+      excludeDesigners: true,
+    }),
   );
   expect(excludedAll.pages[0]?.entries).toEqual([]);
 

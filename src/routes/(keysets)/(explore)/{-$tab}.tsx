@@ -91,25 +91,25 @@ export const Route = createFileRoute("/(keysets)/(explore)/{-$tab}")({
     const sortDir = deps.sortDir ?? defaultExploreSortDir(tab, sortBy);
     const groupBy = deps.groupBy ?? defaultKeysetGrouping(sortBy);
     const savedCategories = account && deps.saved?.length ? deps.saved : undefined;
-    const options = exploreKeysetsOptions(
+    const options = exploreKeysetsOptions({
       supabase,
-      account?.id ?? null,
+      accountId: account?.id ?? null,
       tab,
-      { sortBy, sortDir },
+      sort: { sortBy, sortDir },
       groupBy,
-      deps.profiles,
-      deps.regions,
-      deps.vendors,
-      deps.designers,
-      deps.shipped,
-      deps.cherry,
+      profiles: deps.profiles,
+      regions: deps.regions,
+      vendors: deps.vendors,
+      designers: deps.designers,
+      shipped: deps.shipped,
+      cherry: deps.cherry,
       savedCategories,
-      deps.excludeDesigners,
-      deps.excludeRegions,
-      deps.excludeVendors,
-      deps.colours,
-      deps.everyColour,
-    );
+      excludeDesigners: deps.excludeDesigners,
+      excludeRegions: deps.excludeRegions,
+      excludeVendors: deps.excludeVendors,
+      colours: deps.colours,
+      everyColour: deps.everyColour,
+    });
     // Let the results boundary handle in-place filter and sort changes.
     const keysets =
       typeof window !== "undefined" && cause === "stay" && !preload

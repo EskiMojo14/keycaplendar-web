@@ -35,6 +35,17 @@ release. Add a tool name to select part of the graph. For example, run
 
 When a skill recommends `npx` or `pnpx`, use `vpx` instead.
 
+## Function parameters
+
+- Prefer a named, typed options object to long lists of positional parameters,
+  especially for related or optional values. Keep short, obvious signatures
+  positional when that is clearer.
+
+## Git
+
+- Do not push without explicit permission. Do not rebase, force push, or
+  otherwise rewrite published history.
+
 ## Generated files
 
 - Do not edit generated files directly. Regenerate them, or change their source
