@@ -33,7 +33,7 @@ It also includes 109 catalogue sets sampled from `keysets.json.local`, enough
 to exercise Archive's infinite scrolling across three 48-set pages. Reapplying
 the seed adds missing records without replacing existing catalogue edits.
 All source vendor listings for these sets are included: 431 listings across
-109 vendors, retaining URLs, individual regions and vendor-specific end dates.
+108 vendors, retaining URLs, individual regions and vendor-specific end dates.
 Listings without an end-date override use the set's group-buy end date.
 Sets with no source listings remain unlisted. Reapplying the seed does not
 duplicate identical listings, including those with missing URLs or dates.
