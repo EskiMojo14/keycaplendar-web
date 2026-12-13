@@ -1,5 +1,6 @@
 import { mutationOptions, queryOptions, type QueryClient } from "@tanstack/react-query";
 
+import { catalogueFilterOptions } from "#/routes/(keysets)/(explore)/-queries";
 import {
   adminDesignersKey,
   adminUsersKey,
@@ -22,6 +23,9 @@ export function getAllDesigners(supabase: AppSupabaseClient) {
 async function invalidateDesigners(client: QueryClient, supabase: AppSupabaseClient) {
   await promiseAllKeyed({
     designers: client.invalidateQueries({ queryKey: getAllDesigners(supabase).queryKey }),
+    filters: client.invalidateQueries({
+      queryKey: catalogueFilterOptions(supabase, "designers").queryKey,
+    }),
     adminDesigners: client.invalidateQueries({ queryKey: adminDesignersKey }),
     adminUsers: client.invalidateQueries({ queryKey: adminUsersKey }),
     keysets: client.invalidateQueries({

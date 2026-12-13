@@ -21,10 +21,12 @@ occurrences. Unlisted sets remain visible when both listing filters are
 unrestricted. Group totals reflect the remaining occurrences.
 Duplicate and blank URL selections are removed; selected values no longer in
 the catalogue remain visible and removable until the user clears them.
-Designer, region and vendor options are read through invoker-security RPCs
-returning complete arrays, avoiding Data API row limits; designers and vendors
-come from their catalogues, and regions come from listings. When grouping by
-designer, the designer filter retains only the selected designer occurrences.
+Profile, designer, vendor and colour options include only entries linked to at
+least one set; regions come from listings. These choices cover the whole
+catalogue, regardless of the current tab or other filters. Paginated queries
+avoid Data API row limits, and regions are read through an invoker-security RPC.
+When grouping by designer, the designer filter retains only the selected
+designer occurrences.
 The profile filter's Any Cherry action uses the live `profiles.cherry` tag
 inside the results RPC, rather than saving a snapshot of profile names. It
 survives tab changes and reloads; editing the profile selection replaces the
@@ -42,7 +44,7 @@ is URL-backed and combines with the other filters before counts and pagination.
 Signed-in users can filter to favourites, bought sets, or their union. These
 URL-backed chips combine with other filters and still exclude hidden sets.
 Signed-out visitors ignore the saved-set selection until they sign in.
-The colour filter offers every colour system, with options grouped by system.
+The colour filter groups linked colours by system.
 Each selection identifies both its system and code; identical codes in different
 systems are distinct. Some matches at least one selection and Every matches all
 selections. No selected colours leaves results unrestricted in either mode.

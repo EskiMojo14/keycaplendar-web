@@ -1,5 +1,6 @@
 import { mutationOptions, queryOptions, type QueryClient } from "@tanstack/react-query";
 
+import { catalogueColourOptions } from "#/routes/(keysets)/(explore)/-queries";
 import { isKeysetFamilyQuery } from "#/shared/lib/keyset-query-keys";
 import { batchQuery } from "#/shared/lib/supabase";
 import { promiseAllKeyed } from "#/utils";
@@ -28,6 +29,7 @@ async function invalidateColours(client: QueryClient, supabase: AppSupabaseClien
   await promiseAllKeyed({
     systems: client.invalidateQueries({ queryKey: getColourSystems(supabase).queryKey }),
     colours: client.invalidateQueries({ queryKey: getColours(supabase).queryKey }),
+    filters: client.invalidateQueries({ queryKey: catalogueColourOptions(supabase).queryKey }),
     keysets: client.invalidateQueries({
       predicate: isKeysetFamilyQuery,
     }),
