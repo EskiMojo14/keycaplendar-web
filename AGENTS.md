@@ -81,6 +81,18 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
   Otherwise, prefer a well-established, maintained library over reimplementing
   complex, well-understood logic. Keep project-specific behaviour in the app.
 
+## TanStack Start import protection
+
+- When adding or upgrading a dependency, check whether its runtime entry points
+  are server-only or browser-only. Add server-only package specifiers to
+  `importProtection.client.specifiers` in `vite.config.ts`, and browser-only
+  package specifiers to `importProtection.server.specifiers`. Include the
+  package root and subpath patterns when both can be imported.
+- Keep dependencies that are intentionally shared between browser and server,
+  such as `@supabase/ssr` and `@supabase/supabase-js`, out of these deny lists.
+  Check the actual import paths rather than classifying a dependency only by
+  its name or whether it is a production or development dependency.
+
 ## Concurrent promises
 
 - Prefer `promiseAllKeyed` from `#/utils` over `Promise.all` unless result order
