@@ -189,7 +189,7 @@ export const ImageUnavailable = meta.story({
 export const LongName = meta.story({
   args: {
     keysetOverrides: {
-      colorway: "Lich with international, novelty and alternative modifier kits",
+      colorway: "Lich with international, novelty, and alternative modifier kits",
     },
   },
 });

@@ -1,6 +1,6 @@
-const designerNameFormatter = new Intl.ListFormat("en-GB", {
+const designerNameFormatter = new Intl.ListFormat("en-US", {
   type: "conjunction",
-  style: "short",
+  style: "long",
 });
 
 export function formatKeysetDesigners(designers: ReadonlyArray<string>) {

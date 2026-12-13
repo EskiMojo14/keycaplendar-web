@@ -9,6 +9,9 @@ such as labels, descriptions, and confirmation messages for an action.
 
 Write production copy in British English, including spelling and
 locale-sensitive formatting. Use `en-GB` for dates, times, and numbers.
+Use the Oxford comma in lists of three or more items.
+For English lists formatted with `Intl.ListFormat`, use `en-US` with the long
+style to include the comma and spell out `and` or `or`.
 Keep the tone warm and light-hearted where appropriate, rather than formally
 professional. Labels, validation, and consequential warnings should remain
 clear and direct.
@@ -39,6 +42,6 @@ For example, the [explore copy](<../src/routes/(keysets)/(explore)/-copy.tsx>) g
 labels with their presentation metadata.
 
 Tests and Storybook stories may use their own examples, but authored example
-copy follows the same British English spelling and formatting. This convention
-does not apply to developer diagnostics, technical identifiers, or content
-supplied by users or services.
+copy follows the same British English spelling, formatting, and punctuation.
+This convention does not apply to developer diagnostics, technical identifiers,
+or content supplied by users or services.

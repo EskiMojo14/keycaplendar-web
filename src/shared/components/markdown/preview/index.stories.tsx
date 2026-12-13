@@ -67,7 +67,7 @@ A colourway with a rather long name: PeachAndCreamWithASplashOfGreyAndPlentyOfPe
 
 | Kit | Included colours | Notes |
 | --- | --- | --- |
-| Base | Peach, cream and grey | A little something for every board |
+| Base | Peach, cream, and grey | A little something for every board |
 
 \`\`\`css
 .keycap { color: peachpuff; background-color: papayawhip; border-color: lightgrey; }

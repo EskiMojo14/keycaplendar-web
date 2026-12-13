@@ -146,7 +146,7 @@ test("renames linked vendors and deletes listings without deleting keysets", asy
 
   await page.getByRole("button", { name: `Delete ${renamed}` }).click();
   await expect(
-    page.getByText(/their listings and associated kit prices and catalogue review issues/),
+    page.getByText(/their listings, associated kit prices, and catalogue review issues/),
   ).toBeVisible();
   await page.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(page.getByRole("button", { name: `Delete ${renamed}` })).toHaveCount(0);

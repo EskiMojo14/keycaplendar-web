@@ -105,7 +105,7 @@ export const Preview = meta.story({
     const heading = await canvas.findByRole("heading", { name: "A little colour for your desk" });
     await expect(heading).toBeVisible();
     await expect(
-      canvas.getByText("Markdown supported: **bold**, *italic*, lists, links and tables."),
+      canvas.getByText("Markdown supported: **bold**, *italic*, lists, links, and tables."),
     ).not.toBeVisible();
     await expect(canvas.getByRole("table")).toBeVisible();
     await expect(canvas.getByRole("link", { name: "Markdown guide" })).toBeVisible();

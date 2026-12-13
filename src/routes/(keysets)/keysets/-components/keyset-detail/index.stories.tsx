@@ -372,11 +372,13 @@ export const MultipleDesigners = meta.story({
     keyset: {
       ...katLich,
       thumbnail: katLichThumbnail,
-      designers: ["Example designer", "Collaborator"],
+      designers: ["Example designer", "Collaborator", "Guest designer"],
     },
   },
   play: async ({ canvas }) => {
-    await expect(canvas.getByText("Example designer and Collaborator")).toBeVisible();
+    await expect(
+      canvas.getByText("Example designer, Collaborator, and Guest designer"),
+    ).toBeVisible();
   },
 });
 
@@ -385,7 +387,7 @@ export const LongNames = meta.story({
     keyset: {
       ...katLich,
       thumbnail: katLichThumbnail,
-      colorway: "Lich with international, novelty and alternative modifier kits",
+      colorway: "Lich with international, novelty, and alternative modifier kits",
       designers: ["Example designer", "A designer with a longer name"],
     },
   },

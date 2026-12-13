@@ -171,7 +171,7 @@ export const ImageUnavailable = meta.story({
 export const LongName = SignedIn.extend({
   args: {
     keysetOverrides: {
-      colorway: "Lich with international, novelty and alternative modifier kits",
+      colorway: "Lich with international, novelty, and alternative modifier kits",
       designers: ["Example designer", "Collaborator"],
     },
   },

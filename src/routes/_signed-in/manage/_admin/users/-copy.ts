@@ -115,13 +115,13 @@ export const userItem = {
     grant: {
       label: "Grant editor access",
       title: (name: string) => `Grant editor access to ${name}?`,
-      description: "They will be able to create, edit and delete all catalogue entries.",
+      description: "They will be able to create, edit, and delete all catalogue entries.",
     },
     remove: {
       label: "Remove editor access",
       title: (name: string) => `Remove editor access from ${name}?`,
       description:
-        "They will lose editor permissions to create, edit and delete catalogue entries. Any designer access will remain.",
+        "They will lose editor permissions to create, edit, and delete catalogue entries. Any designer access will remain.",
     },
   },
   adminAccess: {
@@ -149,6 +149,6 @@ export const userItem = {
     accessibleLabel: (name: string) => `Delete user ${name}`,
     title: (name: string) => `Delete ${name}?`,
     description: (email?: string) =>
-      `This permanently deletes ${email ? `the account for ${email}` : "the account"}, including saved sets, preferences, roles and designer link. Catalogue entries and designer records remain. This cannot be undone.`,
+      `This permanently deletes ${email ? `the account for ${email}` : "the account"}, including saved sets, preferences, roles, and designer link. Catalogue entries and designer records remain. This cannot be undone.`,
   },
 } as const;

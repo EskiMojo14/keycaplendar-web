@@ -1,6 +1,6 @@
 export const edit = "Edit";
 export const preview = "Preview";
-export const hint = "Markdown supported: **bold**, *italic*, lists, links and tables.";
+export const hint = "Markdown supported: **bold**, *italic*, lists, links, and tables.";
 export const emptyPreview = {
   title: "Nothing to preview yet",
   supporting: "Add a little something in Edit.",

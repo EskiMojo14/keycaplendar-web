@@ -186,7 +186,7 @@ export const GrantEditorConfirmation = meta.story({
       ).toBeVisible(),
     );
     await expect(
-      canvas.getByText("They will be able to create, edit and delete all catalogue entries."),
+      canvas.getByText("They will be able to create, edit, and delete all catalogue entries."),
     ).toBeVisible();
     await expect(args.onChange).not.toHaveBeenCalled();
   },
@@ -211,7 +211,7 @@ export const RemoveEditorConfirmation = meta.story({
     );
     await expect(
       canvas.getByText(
-        "They will lose editor permissions to create, edit and delete catalogue entries. Any designer access will remain.",
+        "They will lose editor permissions to create, edit, and delete catalogue entries. Any designer access will remain.",
       ),
     ).toBeVisible();
     await expect(args.onChange).not.toHaveBeenCalled();

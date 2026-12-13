@@ -190,9 +190,11 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
 ## Production copy
 
 - Put application-authored user-facing text in nearby copy modules. Use British
-  English for production copy and authored test and story examples, and `en-GB`
-  for dates, times and numbers. Follow
+  English and the Oxford comma for production copy and authored test and story
+  examples, and `en-GB` for dates, times, and numbers. Follow
   [Production copy](docs/production-copy.md) for placement, tone and formatting.
+- For English lists using `Intl.ListFormat`, use `en-US` with the long style
+  for the Oxford comma and spelled-out `and` or `or`.
 - When a form has required fields marked with an asterisk, do not label its
   other fields as optional; the lack of an asterisk already communicates that.
 - When an example adequately communicates an input format, use the example

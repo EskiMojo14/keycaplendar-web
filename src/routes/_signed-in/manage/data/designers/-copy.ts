@@ -23,5 +23,5 @@ export const deleteLabel = (name: string) => `Delete ${name}`;
 export const deleteError = (name: string) =>
   `Could not delete ${name}. Unlink any account and ensure each keyset has another designer.`;
 export const deleteConfirmation = (name: string) =>
-  `Delete ${name}, remove them from their keysets and delete their catalogue review issues? Each keyset must still have a designer.`;
+  `Delete ${name}, remove them from their keysets, and delete their catalogue review issues? Each keyset must still have a designer.`;
 export const deleteAction = "Delete";
