@@ -22,6 +22,92 @@ import "./index.css";
 
 const shareUrl = `https://keycaplendar.eskimojo.dev/keysets/${katLich.id}/KAT%20Lich`;
 
+test("listing rows expand to show prices while keeping vendor links available", async () => {
+  await page.renderWithProviders(
+    <KeysetDetail
+      keyset={{
+        ...katLich,
+        thumbnail: "",
+        listings: [
+          {
+            listing_id: 1,
+            vendor_name: "Divinikey",
+            regions: ["America"],
+            url: "https://divinikey.com/products/swg-space-cadet-keycaps",
+            kit_prices: [{ id: 1, name: "Classic Base", amount: 65, currency: "USD" }],
+          },
+          {
+            listing_id: 2,
+            vendor_name: "Oblotzky Industries",
+            regions: ["Europe"],
+            url: "https://oblotzky.industries/products/swg-cadet",
+            kit_prices: [],
+          },
+          {
+            listing_id: 3,
+            vendor_name: "Alpha Caps",
+            regions: ["Asia"],
+            url: null,
+            kit_prices: [],
+          },
+        ],
+      }}
+    />,
+  );
+
+  const disclosure = page.getByText("Divinikey", { exact: true });
+  const vendorLink = page.getByRole("link", { name: "Open Divinikey listing" });
+  await expect
+    .element(vendorLink)
+    .toHaveAttribute("href", "https://divinikey.com/products/swg-space-cadet-keycaps");
+  const vendorRows = page.getByRole("listitem");
+  expect(vendorRows.nth(0).element().textContent).toContain("Divinikey");
+  expect(vendorRows.nth(1).element().textContent).toContain("Alpha Caps");
+  expect(vendorRows.nth(2).element().textContent).toContain("Oblotzky Industries");
+  await expect
+    .element(page.getByRole("heading", { name: "Kit prices without a listing" }))
+    .not.toBeInTheDocument();
+  await expect.element(page.getByText("Classic Base", { exact: true })).not.toBeVisible();
+  const summary = disclosure.element().closest("summary");
+  if (!summary) throw new Error("Missing listing disclosure");
+  summary.focus();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(page.getByText("Classic Base", { exact: true })).toBeVisible();
+  await expect.element(page.getByText("US$65.00", { exact: true })).toBeVisible();
+  await expect
+    .element(page.getByRole("link", { name: "Open Oblotzky Industries listing" }))
+    .toBeVisible();
+});
+
+test("shows kit prices without a listing below the vendor list", async () => {
+  await page.renderWithProviders(
+    <KeysetDetail
+      keyset={{
+        ...katLich,
+        thumbnail: "",
+        listings: [
+          {
+            listing_id: 1,
+            vendor_name: "Divinikey",
+            regions: ["America"],
+            url: "https://divinikey.com/products/swg-space-cadet-keycaps",
+            kit_prices: [{ id: 1, name: "Listed Base", amount: 65, currency: "USD" }],
+          },
+        ],
+        kit_prices: [
+          { id: 2, listing_id: null, name: "Community Kit", amount: 70, currency: "USD" },
+        ],
+      }}
+    />,
+  );
+
+  const unlistedKits = page.getByRole("list", { name: "Kit prices without a listing" });
+  await expect.element(unlistedKits).toBeVisible();
+  await expect.element(page.getByText("Community Kit", { exact: true })).toBeVisible();
+  await expect.element(page.getByText("US$70.00", { exact: true })).toBeVisible();
+  await expect.element(page.getByText("Listed Base", { exact: true })).not.toBeVisible();
+});
+
 test("shows the interest-check date alongside or instead of the group-buy period", async () => {
   const { rerender } = await page.renderWithProviders(
     <KeysetDetail keyset={{ ...katLich, thumbnail: "" }} />,

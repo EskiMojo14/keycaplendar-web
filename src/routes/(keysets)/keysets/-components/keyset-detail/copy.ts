@@ -22,9 +22,29 @@ export function unavailableThumbnail(name: string) {
   return `${name}: image unavailable`;
 }
 
+export const vendors = "Vendors";
+export const vendorListings = "Vendor listings";
+export const unlistedKitPrices = "Kit prices without a listing";
 export const periodJoiner = ", ";
 
 export const openPage = "Open page";
+
+export function openVendorListing(vendorName: string) {
+  return `Open ${vendorName} listing`;
+}
+
+export function kitPricesFor(vendorName: string, regions?: string) {
+  const location = regions ? ` in ${regions}` : "";
+  return `Kit prices for ${vendorName}${location}`;
+}
+
+export function listingRegions(regions: Array<string>) {
+  return new Intl.ListFormat("en-US", { style: "long" }).format(regions);
+}
+
+export function formatKitPrice(amount: number, currency: string) {
+  return new Intl.NumberFormat("en-GB", { style: "currency", currency }).format(amount);
+}
 
 export function shipped(date: Keyset["ship_date"], precision: Keyset["ship_date_precision"]) {
   if (!date) return "Shipped";
