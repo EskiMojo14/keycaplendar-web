@@ -22,6 +22,8 @@ export function unavailableThumbnail(name: string) {
   return `${name}: image unavailable`;
 }
 
+export const periodJoiner = ", ";
+
 export const openPage = "Open page";
 
 export function shipped(date: Keyset["ship_date"], precision: Keyset["ship_date_precision"]) {
