@@ -5,6 +5,7 @@ import { roleFilters, sortOptions } from "#/routes/_signed-in/manage/_admin/user
 import { tabs as mySetsTabs } from "#/routes/_signed-in/my-sets/-copy";
 import { tabs as statisticsTabs } from "#/routes/statistics/-copy";
 import { contrast, density, theme, view } from "#/shared/components/prefs/copy";
+import { currencySymbols } from "#/shared/constants/currencies";
 
 const knownSymbols = [
   exploreTabs.tab,
@@ -24,4 +25,4 @@ const sortSymbols = Object.values(sortOptions.options).flatMap(({ icon, order })
   ...Object.values(order).map((direction) => direction.icon),
 ]);
 
-export default [...knownSymbols, ...sortSymbols];
+export default [...knownSymbols, ...sortSymbols, ...Object.values(currencySymbols)];
