@@ -1,0 +1,58 @@
+import { expect } from "storybook/test";
+
+import preview from "#storybook/preview";
+
+import { ColourChip } from ".";
+
+const meta = preview.meta({
+  title: "Components/Chip/Colour",
+  component: ColourChip,
+  args: { children: "Colour code", hex: "#f44336" },
+  argTypes: {
+    children: { control: "text" },
+    hex: { control: "color" },
+  },
+  parameters: {
+    a11y: { test: "error" },
+    docs: {
+      description: {
+        component:
+          "A non-interactive colour label with an exact-colour swatch and a dynamic extended-colour container.",
+      },
+    },
+  },
+});
+
+export const Red = meta.story({
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("Colour code")).toBeVisible();
+    await expect(canvas.queryByRole("button")).not.toBeInTheDocument();
+  },
+});
+
+export const Blue = meta.story({ args: { children: "Pantone 2935 C", hex: "#0067b9" } });
+
+export const Neutral = meta.story({ args: { children: "RAL 9003", hex: "#ecece7" } });
+
+export const MultipleColours = meta.story({
+  render: () => (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+      <ColourChip hex="#f44336">Red</ColourChip>
+      <ColourChip hex="#0067b9">Blue</ColourChip>
+      <ColourChip hex="#ecece7">White</ColourChip>
+    </div>
+  ),
+  argTypes: {
+    children: { control: false },
+    hex: { control: false },
+  },
+});
+
+export const LongLabel = meta.story({
+  args: { children: "A particularly long colour code and system name", hex: "#8a5070" },
+  render: (args) => (
+    <div style={{ inlineSize: 180 }}>
+      <ColourChip {...args} />
+    </div>
+  ),
+});
