@@ -41,19 +41,28 @@ test("browses supporting images separately from the main thumbnail", async () =>
   );
   await expect.element(page.getByRole("img", { name: "KAT Lich keycaps" })).toBeVisible();
   await expect.element(page.getByRole("heading", { name: "More images" })).toBeVisible();
+  const image = page.getByRole("button", { name: "Open KAT Lich image 2" });
+  await image.click();
+  const lightbox = page.getByRole("dialog", { name: "KAT Lich image 2" });
+  await expect.element(lightbox).toBeVisible();
   await expect
-    .element(page.getByRole("link", { name: "Open KAT Lich image 2" }))
+    .element(lightbox.getByRole("img", { name: "KAT Lich image 2" }))
+    .toHaveAttribute("src", wsMizuThumbnail);
+  await expect
+    .element(lightbox.getByRole("link", { name: "Open original" }))
     .toHaveAttribute("href", wsMizuThumbnail);
+  await userEvent.keyboard("{Escape}");
+  await expect.element(image).toHaveFocus();
   page.getByRole("button", { name: "Next item" }).element().focus();
   await userEvent.keyboard("{Enter}");
-  await expect.element(page.getByText("2 of 4")).toBeVisible();
+  await expect.element(page.getByText("3 of 4")).toBeVisible();
 
   await rerender(
     <KeysetDetail
       keyset={{ ...katLich, thumbnail: katLichThumbnail, supplemental_images: [wsMizuThumbnail] }}
     />,
   );
-  await expect.element(page.getByRole("link", { name: "Open KAT Lich image 1" })).toBeVisible();
+  await expect.element(page.getByRole("button", { name: "Open KAT Lich image 1" })).toBeVisible();
   await expect.element(page.getByRole("button", { name: "Next item" })).not.toBeInTheDocument();
 });
 

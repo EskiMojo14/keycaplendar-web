@@ -84,15 +84,29 @@ export const MoreImages = meta.story({
   },
   play: async ({ canvas, userEvent }) => {
     await expect(canvas.getByRole("heading", { name: "More images" })).toBeVisible();
-    await expect(canvas.getByRole("link", { name: "Open KAT Lich image 1" })).toHaveAttribute(
-      "href",
-      katLichThumbnail,
-    );
+    await expect(canvas.getByRole("button", { name: "Open KAT Lich image 1" })).toBeVisible();
     const next = canvas.getByRole("button", { name: "Next item" });
     await waitFor(() => expect(next).toHaveAttribute("aria-disabled", "false"));
     await userEvent.click(next);
     await waitFor(() => expect(canvas.getByText("2 of 4")).toBeVisible());
   },
+});
+
+export const AdditionalImageLightbox = MoreImages.extend({
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Open KAT Lich image 2" }));
+    await waitFor(() =>
+      expect(canvas.getByRole("dialog", { name: "KAT Lich image 2" })).toBeVisible(),
+    );
+    await expect(canvas.getByRole("link", { name: "Open original" })).toHaveAttribute(
+      "href",
+      wsMizuSquare,
+    );
+  },
+});
+
+export const AdditionalImageLightboxOnPhone = AdditionalImageLightbox.extend({
+  globals: { viewport: { value: "mobile2", isRotated: false } },
 });
 
 export const MoreImagesOnPhone = MoreImages.extend({
