@@ -47,6 +47,10 @@ export function openAdditionalImage(name: string, index: number) {
   return `Open ${name} image ${new Intl.NumberFormat("en-GB").format(index + 1)}`;
 }
 
+export function additionalImage(name: string, index: number) {
+  return `${name} image ${new Intl.NumberFormat("en-GB").format(index + 1)}`;
+}
+
 export function openVendorListing(vendorName: string) {
   return `Open ${vendorName} listing`;
 }

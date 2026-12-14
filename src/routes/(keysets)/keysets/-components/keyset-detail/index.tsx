@@ -13,6 +13,7 @@ import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name
 import { ExternalLinkButton } from "#/shared/components/buttons/button";
 import { Carousel } from "#/shared/components/carousel";
 import { StatusChip } from "#/shared/components/chip";
+import { Lightbox } from "#/shared/components/lightbox";
 import { DescriptionList, DescriptionListItem } from "#/shared/components/list/description";
 import { MarkdownPreview } from "#/shared/components/markdown/preview";
 import { MdSymbol } from "#/shared/components/symbol";
@@ -78,6 +79,11 @@ interface SupplementalImageProps {
   onDimensions: (src: string, image: HTMLImageElement) => void;
 }
 
+interface SelectedImage {
+  src: string;
+  index: number;
+}
+
 function SupplementalImage({ src, onDimensions }: SupplementalImageProps) {
   const [failed, setFailed] = useState(false);
   const imageRef = useCallback(
@@ -118,6 +124,7 @@ export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
   const clipId = useId();
   const [failedThumbnail, setFailedThumbnail] = useState<string | null>(null);
   const [imageRatios, setImageRatios] = useState<ReadonlyMap<string, number>>(() => new Map());
+  const [selectedImage, setSelectedImage] = useState<SelectedImage | null>(null);
   const handleImageDimensions = useCallback((src: string, image: HTMLImageElement) => {
     if (image.naturalWidth === 0 || image.naturalHeight === 0) return;
     const ratio = image.naturalWidth / image.naturalHeight;
@@ -323,13 +330,20 @@ export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
               items={keyset.supplemental_images.map((url, index) => ({
                 id: `${index}:${url}`,
                 label: copy.openAdditionalImage(name, index),
-                href: url,
-                target: "_blank",
-                rel: "noopener noreferrer",
+                onClick: () => setSelectedImage({ src: url, index }),
                 aspectRatio: imageRatios.get(url),
                 content: <SupplementalImage src={url} onDimensions={handleImageDimensions} />,
               }))}
             />
+            {selectedImage && (
+              <Lightbox
+                open
+                onClose={() => setSelectedImage(null)}
+                title={copy.additionalImage(name, selectedImage.index)}
+                src={selectedImage.src}
+                alt={copy.additionalImage(name, selectedImage.index)}
+              />
+            )}
           </div>
         )}
         {actions && <div {...bem("actions")}>{actions}</div>}

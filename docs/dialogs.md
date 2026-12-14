@@ -6,6 +6,20 @@ restoration, Escape handling, and top-layer rendering. Dialogs default to
 `closedby="any"`; choose `"closerequest"` for Escape-only dismissal or `"none"`
 when the user must take an explicit action.
 
+## Lightbox
+
+`Lightbox` displays one image over a full-screen scrim. Supply `open`,
+`onClose`, a descriptive `title`, the image `src`, and meaningful `alt` text.
+The caller owns the trigger and open state. The image fits without cropping or
+enlargement beyond its native size; Close, Escape, and clicking the scrim
+return focus to the trigger. Scrim dismissal requires both press and release
+outside the image, so dragging across it does not close the viewer.
+The original image opens in a new tab, and remains available if loading fails.
+Provide a separate text alternative for complex charts where their data is
+available; an image description alone cannot convey detailed data.
+
+## Dialog content
+
 ```tsx
 import { Button } from "#/shared/components/buttons/button";
 import { Dialog, DialogContent } from "#/shared/components/dialog";
