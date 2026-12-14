@@ -90,6 +90,30 @@ export const WithSpecifications = meta.story({
   },
 });
 
+export const ShippingEstimates = meta.story({
+  args: {
+    keyset: {
+      ...katLich,
+      thumbnail: katLichThumbnail,
+      shipped: false,
+      notes: null,
+      eta: "2027-07-01",
+      eta_precision: "quarter",
+      original_eta: "2027-03-01",
+      original_eta_precision: "month",
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { name: "Shipping" })).toBeVisible();
+    await expect(canvas.getByText("Q3 2027", { exact: true })).toBeVisible();
+    await expect(canvas.getByText("Mar 2027", { exact: true })).toBeVisible();
+  },
+});
+
+export const ShippingEstimatesOnPhone = ShippingEstimates.extend({
+  globals: { viewport: { value: "mobile2", isRotated: false } },
+});
+
 export const WithListings = meta.story({
   args: {
     keyset: {
