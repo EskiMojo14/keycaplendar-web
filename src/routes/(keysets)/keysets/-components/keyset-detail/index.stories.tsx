@@ -114,6 +114,27 @@ export const ShippingEstimatesOnPhone = ShippingEstimates.extend({
   globals: { viewport: { value: "mobile2", isRotated: false } },
 });
 
+export const SpecificationsAndShipping = meta.story({
+  args: {
+    keyset: {
+      ...katLich,
+      thumbnail: katLichThumbnail,
+      manufacturer: "Keyreative",
+      material: "PBT",
+      eta: "2021-01-01",
+      eta_precision: "month",
+      original_eta: "2020-10-01",
+      original_eta_precision: "month",
+      ship_date: "2021-04-01",
+      ship_date_precision: "month",
+    },
+  },
+});
+
+export const SpecificationsAndShippingOnPhone = SpecificationsAndShipping.extend({
+  globals: { viewport: { value: "mobile2", isRotated: false } },
+});
+
 export const WithListings = meta.story({
   args: {
     keyset: {
@@ -197,7 +218,8 @@ export const ShippingDate = meta.story({
     },
   },
   play: async ({ canvas }) => {
-    await expect(canvas.getByText("Shipped 1 Apr 2021", { exact: true })).toBeVisible();
+    await expect(canvas.getByText("Shipped", { exact: true })).toBeVisible();
+    await expect(canvas.getByText("1 Apr 2021", { exact: true })).toBeVisible();
   },
 });
 
@@ -212,7 +234,7 @@ export const ShippingMonthOnPhone = meta.story({
   },
   globals: { viewport: { value: "mobile2", isRotated: false } },
   play: async ({ canvas }) => {
-    await expect(canvas.getByText("Shipped Mar 2021", { exact: true })).toBeVisible();
+    await expect(canvas.getByText("Mar 2021", { exact: true })).toBeVisible();
   },
 });
 

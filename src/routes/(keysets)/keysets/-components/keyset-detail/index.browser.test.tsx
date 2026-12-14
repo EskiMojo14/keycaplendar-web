@@ -189,7 +189,7 @@ test("shipping status is shown only when the keyset has shipped", async () => {
   await expect.element(page.getByText("Closed", { exact: true })).toBeVisible();
   await expect.element(page.getByText("Shipped", { exact: true })).not.toBeInTheDocument();
   await expect
-    .element(page.getByText("Shipped 1 Apr 2021", { exact: true }))
+    .element(page.getByRole("definition").filter({ hasText: "1 Apr 2021" }))
     .not.toBeInTheDocument();
 
   await rerender(<KeysetDetail keyset={{ ...katLich, thumbnail: "", shipped: null }} />);
@@ -245,10 +245,10 @@ test.each([
 });
 
 test.each([
-  { precision: "day", date: "2021-04-01", label: "Shipped 1 Apr 2021" },
-  { precision: "month", date: "2021-04-01", label: "Shipped Apr 2021" },
-  { precision: "quarter", date: "2021-04-01", label: "Shipped Q2 2021" },
-  { precision: "year", date: "2021-01-01", label: "Shipped 2021" },
+  { precision: "day", date: "2021-04-01", label: "1 Apr 2021" },
+  { precision: "month", date: "2021-04-01", label: "Apr 2021" },
+  { precision: "quarter", date: "2021-04-01", label: "Q2 2021" },
+  { precision: "year", date: "2021-01-01", label: "2021" },
 ] as const)(
   "shows the shipping date at $precision precision",
   async ({ precision, date, label }) => {
@@ -263,7 +263,9 @@ test.each([
         }}
       />,
     );
-    await expect.element(page.getByText(label, { exact: true })).toBeVisible();
+    await expect.element(page.getByText("Shipped", { exact: true })).toBeVisible();
+    await expect.element(page.getByRole("term").filter({ hasText: "Ship date" })).toBeVisible();
+    await expect.element(page.getByRole("definition").filter({ hasText: label })).toBeVisible();
   },
 );
 
