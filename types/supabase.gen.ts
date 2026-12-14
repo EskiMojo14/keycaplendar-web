@@ -621,20 +621,44 @@ export type Database = {
         Row: {
           cherry: boolean;
           created_at: string;
+          default_manufacturer: string | null;
+          default_material: string | null;
+          default_sculpt: string[] | null;
           name: string;
         };
         ComputedFields: never;
         Insert: {
           cherry?: boolean;
           created_at?: string;
+          default_manufacturer?: string | null;
+          default_material?: string | null;
+          default_sculpt?: string[] | null;
           name: string;
         };
         Update: {
           cherry?: boolean;
           created_at?: string;
+          default_manufacturer?: string | null;
+          default_material?: string | null;
+          default_sculpt?: string[] | null;
           name?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "profiles_default_manufacturer_fkey";
+            columns: ["default_manufacturer"];
+            isOneToOne: false;
+            referencedRelation: "manufacturers";
+            referencedColumns: ["name"];
+          },
+          {
+            foreignKeyName: "profiles_default_material_fkey";
+            columns: ["default_material"];
+            isOneToOne: false;
+            referencedRelation: "materials";
+            referencedColumns: ["name"];
+          },
+        ];
       };
       user_keysets: {
         Row: {
@@ -796,20 +820,6 @@ export type Database = {
         ComputedFields: never;
         Relationships: [
           {
-            foreignKeyName: "keysets_manufacturer_fkey";
-            columns: ["manufacturer"];
-            isOneToOne: false;
-            referencedRelation: "manufacturers";
-            referencedColumns: ["name"];
-          },
-          {
-            foreignKeyName: "keysets_material_fkey";
-            columns: ["material"];
-            isOneToOne: false;
-            referencedRelation: "materials";
-            referencedColumns: ["name"];
-          },
-          {
             foreignKeyName: "keysets_profile_fkey";
             columns: ["profile"];
             isOneToOne: false;
@@ -852,83 +862,7 @@ export type Database = {
           sort_designer: string | null;
         };
         ComputedFields: "sort_designer";
-        Insert: {
-          colorway?: string | null;
-          created_at?: string | null;
-          details?: string | null;
-          eta?: string | null;
-          eta_precision?: Database["public"]["Enums"]["date_precision"] | null;
-          gb_end?: string | null;
-          gb_launch?: string | null;
-          gb_launch_precision?: Database["public"]["Enums"]["date_precision"] | null;
-          ic_date?: string | null;
-          id?: string | null;
-          manufacturer?: string | null;
-          material?: string | null;
-          notes?: string | null;
-          original_eta?: string | null;
-          original_eta_precision?: Database["public"]["Enums"]["date_precision"] | null;
-          profile?: string | null;
-          revision?: string | null;
-          sales_graph?: string | null;
-          sculpt?: string[] | null;
-          seed_color?: string | null;
-          ship_date?: string | null;
-          ship_date_precision?: Database["public"]["Enums"]["date_precision"] | null;
-          shipped?: boolean | null;
-          short_id?: string | null;
-          status?: never;
-          status_override?: Database["public"]["Enums"]["keyset_status"] | null;
-          supplemental_images?: string[] | null;
-          thumbnail?: string | null;
-          updated_at?: string | null;
-        };
-        Update: {
-          colorway?: string | null;
-          created_at?: string | null;
-          details?: string | null;
-          eta?: string | null;
-          eta_precision?: Database["public"]["Enums"]["date_precision"] | null;
-          gb_end?: string | null;
-          gb_launch?: string | null;
-          gb_launch_precision?: Database["public"]["Enums"]["date_precision"] | null;
-          ic_date?: string | null;
-          id?: string | null;
-          manufacturer?: string | null;
-          material?: string | null;
-          notes?: string | null;
-          original_eta?: string | null;
-          original_eta_precision?: Database["public"]["Enums"]["date_precision"] | null;
-          profile?: string | null;
-          revision?: string | null;
-          sales_graph?: string | null;
-          sculpt?: string[] | null;
-          seed_color?: string | null;
-          ship_date?: string | null;
-          ship_date_precision?: Database["public"]["Enums"]["date_precision"] | null;
-          shipped?: boolean | null;
-          short_id?: string | null;
-          status?: never;
-          status_override?: Database["public"]["Enums"]["keyset_status"] | null;
-          supplemental_images?: string[] | null;
-          thumbnail?: string | null;
-          updated_at?: string | null;
-        };
         Relationships: [
-          {
-            foreignKeyName: "keysets_manufacturer_fkey";
-            columns: ["manufacturer"];
-            isOneToOne: false;
-            referencedRelation: "manufacturers";
-            referencedColumns: ["name"];
-          },
-          {
-            foreignKeyName: "keysets_material_fkey";
-            columns: ["material"];
-            isOneToOne: false;
-            referencedRelation: "materials";
-            referencedColumns: ["name"];
-          },
           {
             foreignKeyName: "keysets_profile_fkey";
             columns: ["profile"];

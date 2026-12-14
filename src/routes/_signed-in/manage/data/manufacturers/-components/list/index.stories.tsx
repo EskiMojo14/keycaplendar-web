@@ -11,8 +11,27 @@ const meta = preview.meta({
   component: ManufacturerList,
   args: {
     manufacturers: [
-      { name: "Example Keys", country: "GB", created_at: "2026-01-01T00:00:00Z", keyset_count: 2 },
-      { name: "Other Keys", country: null, created_at: "2026-01-01T00:00:00Z", keyset_count: 0 },
+      {
+        name: "Example Keys",
+        country: "GB",
+        created_at: "2026-01-01T00:00:00Z",
+        keyset_count: 2,
+        profile_count: 0,
+      },
+      {
+        name: "Other Keys",
+        country: null,
+        created_at: "2026-01-01T00:00:00Z",
+        keyset_count: 0,
+        profile_count: 0,
+      },
+      {
+        name: "Profile Keys",
+        country: null,
+        created_at: "2026-01-01T00:00:00Z",
+        keyset_count: 0,
+        profile_count: 1,
+      },
     ],
     onCreate: fn(),
     onEdit: fn(),
@@ -28,9 +47,10 @@ const meta = preview.meta({
 
 export const Manufacturers = meta.story({
   play: async ({ canvas, userEvent, args }) => {
-    await expect(canvas.getByText("🇬🇧 2 keysets")).toBeVisible();
-    await expect(canvas.getByText("0 keysets")).toBeVisible();
+    await expect(canvas.getByText("🇬🇧 2 keysets, 0 profiles")).toBeVisible();
+    await expect(canvas.getByText("0 keysets, 1 profile")).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Delete Example Keys" })).toBeDisabled();
+    await expect(canvas.getByRole("button", { name: "Delete Profile Keys" })).toBeDisabled();
     await userEvent.click(canvas.getByRole("button", { name: "Edit Other Keys" }));
     await expect(args.onEdit).toHaveBeenCalledWith("Other Keys");
     await userEvent.click(canvas.getByRole("button", { name: "Delete Other Keys" }));

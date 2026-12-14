@@ -79,6 +79,10 @@ profile filter options; updates also invalidate cached keyset results and
 details. Creation and editing failures remain visible inside the dialog,
 preserving the entered values for a retry. During a save, the dialog remains
 open and its Cancel action is disabled until the request settles.
+The profile form selects manufacturer and material defaults from their
+catalogues and accepts a hyphen-separated sculpt sequence. Blank defaults are
+stored as null. Unchanged sculpt sequences retain their existing row labels,
+including labels containing hyphens; edited text uses hyphens as separators.
 Editors and admins can also create and rename designers at `/manage/data/designers`.
 The list shows each designer's keyset count. Deleting a designer removes their
 keyset assignments and directly associated catalogue review issues, but the
@@ -100,6 +104,9 @@ describes the consequences of a successful deletion. Changes refresh vendor
 filter options and cached catalogue results.
 Manufacturers can also record an optional headquarters country with the same
 two-letter code format; it does not identify where an individual keyset was made.
+Manufacturer and material lists count direct keyset assignments and profile
+defaults separately. A referenced entry cannot be deleted while either count
+is non-zero, and renaming it cascades to both kinds of assignment.
 The `/manage/users` page additionally
 requires the admin role. Signed-out visitors are sent to sign-in with their
 requested destination; signed-in users without the required role are sent to

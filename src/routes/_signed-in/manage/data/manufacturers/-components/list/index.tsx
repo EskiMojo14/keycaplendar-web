@@ -49,7 +49,7 @@ export function ManufacturerList({
           key={manufacturer.name}
           supporting={[
             manufacturer.country && countryCodeToFlag(manufacturer.country),
-            copy.keysetCount(manufacturer.keyset_count),
+            copy.usage(manufacturer.keyset_count, manufacturer.profile_count),
           ]
             .filter(Boolean)
             .join(" ")}
@@ -72,7 +72,7 @@ export function ManufacturerList({
                 tooltip={dataCopy.deleteAction}
                 tooltipAsLabel={false}
                 aria-label={copy.deleteLabel(manufacturer.name)}
-                disabled={manufacturer.keyset_count > 0}
+                disabled={manufacturer.keyset_count > 0 || manufacturer.profile_count > 0}
                 onClick={() => onDelete(manufacturer.name)}
               />
             </>

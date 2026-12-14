@@ -13,6 +13,8 @@ import { useState } from "react";
 import { Provider } from "react-redux";
 import { expect, fn, waitFor } from "storybook/test";
 
+import { getAllManufacturers } from "#/routes/_signed-in/manage/data/manufacturers/-query";
+import { getAllMaterials } from "#/routes/_signed-in/manage/data/materials/-query";
 import { ProfileList } from "#/routes/_signed-in/manage/data/profiles/-components/list";
 import { getAllProfiles } from "#/routes/_signed-in/manage/data/profiles/-query";
 import { makeQueryClient } from "#/shared/lib/query";
@@ -35,12 +37,18 @@ const cherryProfile = {
   cherry: true,
   created_at: "2026-01-01T00:00:00Z",
   keyset_count: 2,
+  default_manufacturer: "Example Keys",
+  default_material: "ABS",
+  default_sculpt: ["1", "2", "3", "4"],
 };
 const exampleProfile = {
   name: "Example",
   cherry: false,
   created_at: "2026-01-01T00:00:00Z",
   keyset_count: 0,
+  default_manufacturer: null,
+  default_material: null,
+  default_sculpt: null,
 };
 const profiles = [cherryProfile, exampleProfile];
 const onDelete = fn();
@@ -63,9 +71,10 @@ function ProfilePage() {
 
 interface ProfileStoryProps {
   missingProfile?: boolean;
+  loadOptions?: boolean;
 }
 
-function ProfileStory({ missingProfile = false }: ProfileStoryProps) {
+function ProfileStory({ missingProfile = false, loadOptions = false }: ProfileStoryProps) {
   const [store] = useState(makeStore);
   const [queryClient] = useState(() => {
     const client = makeQueryClient();
@@ -75,6 +84,23 @@ function ProfileStory({ missingProfile = false }: ProfileStoryProps) {
         ? { Example: exampleProfile }
         : { Cherry: cherryProfile, Example: exampleProfile },
     });
+    if (loadOptions) {
+      client.setQueryDefaults(["manufacturers"], { retry: false });
+      client.setQueryDefaults(["materials"], { retry: false });
+    } else {
+      client.setQueryData(getAllManufacturers(supabase).queryKey, [
+        {
+          name: "Example Keys",
+          country: null,
+          created_at: "2026-01-01T00:00:00Z",
+          keyset_count: 0,
+          profile_count: 1,
+        },
+      ]);
+      client.setQueryData(getAllMaterials(supabase).queryKey, [
+        { name: "ABS", created_at: "2026-01-01T00:00:00Z", keyset_count: 0, profile_count: 1 },
+      ]);
+    }
     return client;
   });
   const [router] = useState(() => {
@@ -123,6 +149,9 @@ export const Create = meta.story({
     await userEvent.click(canvas.getByRole("button", { name: "Create profile" }));
     await expect(canvas.getByRole("textbox", { name: "Name" })).toHaveValue("");
     await expect(canvas.getByRole("checkbox", { name: "Cherry" })).not.toBeChecked();
+    await expect(canvas.getByRole("combobox", { name: "Default manufacturer" })).toHaveValue("");
+    await expect(canvas.getByRole("combobox", { name: "Default material" })).toHaveValue("");
+    await expect(canvas.getByRole("textbox", { name: "Default sculpt" })).toHaveValue("");
   },
 });
 
@@ -175,6 +204,70 @@ export const Edit = meta.story({
     await userEvent.click(canvas.getByRole("button", { name: "Edit Cherry" }));
     await expect(canvas.getByRole("textbox", { name: "Name" })).toHaveValue("Cherry");
     await expect(canvas.getByRole("checkbox", { name: "Cherry" })).toBeChecked();
+    await expect(canvas.getByRole("combobox", { name: "Default manufacturer" })).toHaveValue(
+      "Example Keys",
+    );
+    await expect(canvas.getByRole("combobox", { name: "Default material" })).toHaveValue("ABS");
+    await expect(canvas.getByRole("textbox", { name: "Default sculpt" })).toHaveValue("1-2-3-4");
+  },
+});
+
+export const InvalidSculpt = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Create profile" }));
+    await userEvent.type(canvas.getByRole("textbox", { name: "Name" }), "Example");
+    await userEvent.type(canvas.getByRole("textbox", { name: "Default sculpt" }), "1--2");
+    await userEvent.click(canvas.getByRole("button", { name: /^Create$/ }));
+    await expect(canvas.getByText("Enter row labels separated by hyphens.")).toBeVisible();
+  },
+});
+
+export const OptionsLoading = meta.story({
+  render: () => <ProfileStory loadOptions />,
+  beforeEach({ msw }) {
+    msw.use(
+      http.get("https://profiles.storybook.test/rest/v1/manufacturers", async () => {
+        await delay("infinite");
+        return HttpResponse.json([]);
+      }),
+      http.get("https://profiles.storybook.test/rest/v1/materials", async () => {
+        await delay("infinite");
+        return HttpResponse.json([]);
+      }),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Create profile" }));
+    await waitFor(() => expect(canvas.getByText("Loading options")).toBeVisible());
+    await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));
+    await waitFor(() =>
+      expect(canvas.queryByRole("alertdialog", { name: "Create profile" })).not.toBeInTheDocument(),
+    );
+  },
+});
+
+export const OptionsError = meta.story({
+  render: () => <ProfileStory loadOptions />,
+  beforeEach({ msw }) {
+    let attempts = 0;
+    msw.use(
+      http.get("https://profiles.storybook.test/rest/v1/manufacturers", () => {
+        attempts += 1;
+        if (attempts === 1) return HttpResponse.json({ message: "Unavailable" }, { status: 400 });
+        return HttpResponse.json([]);
+      }),
+      http.get("https://profiles.storybook.test/rest/v1/materials", () => HttpResponse.json([])),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Create profile" }));
+    await waitFor(() =>
+      expect(canvas.getByText("Could not load manufacturer and material options.")).toBeVisible(),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Retry" }));
+    await waitFor(() =>
+      expect(canvas.getByRole("combobox", { name: "Default manufacturer" })).toBeVisible(),
+    );
   },
 });
 

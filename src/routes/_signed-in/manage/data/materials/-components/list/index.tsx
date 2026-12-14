@@ -41,7 +41,7 @@ export function MaterialList({ materials, onCreate, onEdit, onDelete }: Material
       {materials.map((material) => (
         <ListItem
           key={material.name}
-          supporting={copy.keysetCount(material.keyset_count)}
+          supporting={copy.usage(material.keyset_count, material.profile_count)}
           leading={<MdSymbol>texture</MdSymbol>}
           trailing={
             <>
@@ -61,7 +61,7 @@ export function MaterialList({ materials, onCreate, onEdit, onDelete }: Material
                 tooltip={dataCopy.deleteAction}
                 tooltipAsLabel={false}
                 aria-label={copy.deleteLabel(material.name)}
-                disabled={material.keyset_count > 0}
+                disabled={material.keyset_count > 0 || material.profile_count > 0}
                 onClick={() => onDelete(material.name)}
               />
             </>

@@ -386,7 +386,7 @@ export function AutocompleteField<const TValue extends string = string>(
       const freeform =
         allowUnknown && !knownLabel && !optionMap.get(query)?.disabled ? query : undefined;
       const value = match?.value ?? freeform;
-      if (value === "" && !multiple && values.length) {
+      if (!normalizedQuery && !multiple && values.length) {
         changeSelection([]);
       } else if (value && !values.includes(value)) {
         const next = multiple ? [...values, value] : [value];

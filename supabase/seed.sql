@@ -48,8 +48,13 @@ VALUES
 ON CONFLICT (name) DO NOTHING;
 
 INSERT INTO public.manufacturers (name)
-VALUES ('Keyreative')
+VALUES ('Keyreative'), ('GMK')
 ON CONFLICT (name) DO NOTHING;
+
+UPDATE public.profiles
+SET default_manufacturer = CASE name WHEN 'KAT' THEN 'Keyreative' ELSE 'GMK' END,
+    default_material = CASE name WHEN 'KAT' THEN 'PBT' ELSE 'ABS' END
+WHERE name IN ('KAT', 'GMK');
 
 INSERT INTO public.designers (username)
 VALUES
@@ -407,8 +412,8 @@ Colors WA, GTL, RA, VCJ, BFK, YDB',
 ON CONFLICT (id) DO NOTHING;
 
 UPDATE public.keysets
-SET manufacturer = 'Keyreative',
-    material = 'PBT',
+SET manufacturer = NULL,
+    material = NULL,
     eta = '2021-01-01',
     eta_precision = 'month',
     original_eta = '2020-10-01',
