@@ -101,14 +101,16 @@ function ListingItem({ listing, groupBuyEnd }: ListingItemProps) {
       supporting={supporting}
       threeLine={Boolean(endDate)}
       trailingAction={
-        <ExternalLinkIconButton
-          {...linkProps}
-          icon={<MdSymbol>open_in_new</MdSymbol>}
-          tooltip={copy.openListingTooltip}
-          tooltipAsLabel={false}
-          aria-label={copy.openVendorListing(listing.vendor_name)}
-          color="outlined"
-        />
+        listing.url ? (
+          <ExternalLinkIconButton
+            {...linkProps}
+            icon={<MdSymbol>open_in_new</MdSymbol>}
+            tooltip={copy.openListingTooltip}
+            tooltipAsLabel={false}
+            aria-label={copy.openVendorListing(listing.vendor_name)}
+            color="outlined"
+          />
+        ) : undefined
       }
     >
       <List aria-label={copy.kitPricesFor(listing.vendor_name, regions)}>

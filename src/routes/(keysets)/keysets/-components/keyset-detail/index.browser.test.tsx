@@ -348,6 +348,31 @@ test("listing rows expand to show prices while keeping vendor links available", 
     .toBeVisible();
 });
 
+test("shows prices without a non-functional action when a vendor has no URL", async () => {
+  await page.renderWithProviders(
+    <KeysetDetail
+      keyset={{
+        ...katLich,
+        thumbnail: "",
+        listings: [
+          {
+            listing_id: 1,
+            vendor_name: "Alpha Caps",
+            regions: ["Asia"],
+            url: null,
+            gb_end: null,
+            kit_prices: [{ id: 1, name: "Base Kit", amount: 65, currency: "USD" }],
+          },
+        ],
+      }}
+    />,
+  );
+  await expect.element(page.getByLabelText("Open Alpha Caps listing")).not.toBeInTheDocument();
+  await page.getByText("Alpha Caps", { exact: true }).click();
+  await expect.element(page.getByText("Base Kit", { exact: true })).toBeVisible();
+  await expect.element(page.getByText("US$65.00", { exact: true })).toBeVisible();
+});
+
 test("shows a vendor end date when the set has no end date", async () => {
   await page.renderWithProviders(
     <KeysetDetail
