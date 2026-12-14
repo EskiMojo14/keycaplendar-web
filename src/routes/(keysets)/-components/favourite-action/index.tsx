@@ -8,7 +8,11 @@ import {
   favouriteKeysetsAccountOptions,
   keysetSearchAccountKey,
 } from "#/routes/(keysets)/search/-queries";
-import { IconButton } from "#/shared/components/buttons/icon-button";
+import {
+  IconButton,
+  type IconButtonColor,
+  type IconButtonSize,
+} from "#/shared/components/buttons/icon-button";
 import { MdSymbol } from "#/shared/components/symbol";
 import type { Keyset } from "#/shared/lib/keysets";
 import { showSnackbar } from "#/shared/lib/snackbar";
@@ -27,13 +31,13 @@ import {
 import { useAppDispatch } from "#/shared/store/hooks";
 import { promiseAllKeyed } from "#/utils";
 
-interface FavouriteActionProps {
+interface UseFavouriteActionProps {
   keyset: Pick<Keyset, "id" | "profile" | "colorway" | "revision">;
   accountId: string;
   selected: boolean | undefined;
 }
 
-export function FavouriteAction({ keyset, accountId, selected }: FavouriteActionProps) {
+function useFavouriteAction({ keyset, accountId, selected }: UseFavouriteActionProps) {
   const queryClient = useQueryClient();
   const dispatch = useAppDispatch();
   const add = useServerFn(addUserKeyset);
@@ -103,10 +107,37 @@ export function FavouriteAction({ keyset, accountId, selected }: FavouriteAction
   });
   const name = keysetNameCopy.name(keyset);
   const displayedSelection = mutation.isPending ? !mutation.variables.selected : selected;
+  return {
+    name,
+    displayedSelection,
+    isMutating,
+    mutation,
+  };
+}
+
+interface FavouriteActionProps extends UseFavouriteActionProps {
+  color?: IconButtonColor;
+  size?: IconButtonSize;
+}
+
+export function FavouriteIconButton({
+  keyset,
+  accountId,
+  selected,
+  color = "standard",
+  size = "small",
+}: FavouriteActionProps) {
+  const { name, displayedSelection, isMutating, mutation } = useFavouriteAction({
+    keyset,
+    accountId,
+    selected,
+  });
   return (
     <IconButton
-      color="standard"
-      tooltip={copy.favourites.label(name)}
+      color={color}
+      size={size}
+      aria-label={copy.favourites.label(name)}
+      tooltip={copy.favourites.tooltip}
       selected={displayedSelection}
       aria-disabled={selected === undefined || isMutating}
       icon={<MdSymbol fill={displayedSelection}>favorite</MdSymbol>}

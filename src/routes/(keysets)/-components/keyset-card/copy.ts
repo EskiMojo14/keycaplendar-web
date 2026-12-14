@@ -21,4 +21,8 @@ export function unavailableThumbnail(name: string) {
   return `${name}: image unavailable`;
 }
 
-export const edit = (name: string) => `Edit ${name}`;
+export const favourite = "Favourite";
+export const favouriteLabel = (name: string) => `Favourite ${name}`;
+
+export const edit = "Edit";
+export const editLabel = (name: string) => `Edit ${name}`;
