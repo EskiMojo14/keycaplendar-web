@@ -1,5 +1,5 @@
 import { materialShape, polygonToPath, toSvgPathData } from "@kyralabs/m3e-shapes";
-import { useId, useState } from "react";
+import { useCallback, useId, useState } from "react";
 import type { ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
@@ -75,10 +75,22 @@ interface KeysetDetailProps {
 
 interface SupplementalImageProps {
   src: string;
+  onDimensions: (src: string, image: HTMLImageElement) => void;
 }
 
-function SupplementalImage({ src }: SupplementalImageProps) {
+function SupplementalImage({ src, onDimensions }: SupplementalImageProps) {
   const [failed, setFailed] = useState(false);
+  const imageRef = useCallback(
+    (image: HTMLImageElement | null) => {
+      if (!image?.complete) return;
+      if (image.naturalWidth === 0) {
+        setFailed(true);
+      } else {
+        onDimensions(src, image);
+      }
+    },
+    [onDimensions, src],
+  );
 
   if (failed) {
     return (
@@ -95,9 +107,8 @@ function SupplementalImage({ src }: SupplementalImageProps) {
       alt=""
       loading="lazy"
       decoding="async"
-      ref={(image) => {
-        if (image?.complete && image.naturalWidth === 0) setFailed(true);
-      }}
+      ref={imageRef}
+      onLoad={(event) => onDimensions(src, event.currentTarget)}
       onError={() => setFailed(true)}
     />
   );
@@ -106,6 +117,18 @@ function SupplementalImage({ src }: SupplementalImageProps) {
 export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
   const clipId = useId();
   const [failedThumbnail, setFailedThumbnail] = useState<string | null>(null);
+  const [imageRatios, setImageRatios] = useState<ReadonlyMap<string, number>>(() => new Map());
+  const handleImageDimensions = useCallback((src: string, image: HTMLImageElement) => {
+    if (image.naturalWidth === 0 || image.naturalHeight === 0) return;
+    const ratio = image.naturalWidth / image.naturalHeight;
+    const aspectRatio = Math.max(9 / 16, Math.min(16 / 9, ratio));
+    setImageRatios((previous) => {
+      if (previous.get(src) === aspectRatio) return previous;
+      const next = new Map(previous);
+      next.set(src, aspectRatio);
+      return next;
+    });
+  }, []);
   const palette = keysetPalette(keyset);
   const designers = formatKeysetDesigners(keyset.designers);
   const transitionName = keysetTransitionName(keyset.id);
@@ -291,8 +314,7 @@ export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
             <h2 {...bem("images-heading")}>{copy.moreImages}</h2>
             <Carousel
               label={copy.moreImages}
-              variant="multi-browse"
-              itemWidth={320}
+              variant="uncontained-multi-aspect"
               itemHeight={220}
               items={keyset.supplemental_images.map((url, index) => ({
                 id: `${index}:${url}`,
@@ -300,7 +322,8 @@ export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
                 href: url,
                 target: "_blank",
                 rel: "noopener noreferrer",
-                content: <SupplementalImage src={url} />,
+                aspectRatio: imageRatios.get(url),
+                content: <SupplementalImage src={url} onDimensions={handleImageDimensions} />,
               }))}
             />
           </div>

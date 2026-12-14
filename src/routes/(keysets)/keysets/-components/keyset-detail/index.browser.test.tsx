@@ -66,6 +66,41 @@ test("shows feedback when a supporting image cannot load", async () => {
   await expect.element(page.getByText("Image unavailable")).toBeVisible();
 });
 
+test("updates carousel navigation when supporting images load", async () => {
+  const imageResponse = await fetch(wsMizuThumbnail);
+  expect(imageResponse.ok).toBe(true);
+  const image = await imageResponse.blob();
+  const requestStarted = Promise.withResolvers<void>();
+  const releaseImage = Promise.withResolvers<void>();
+  onTestFinished(() => releaseImage.resolve());
+  network.use(
+    http.get("*/delayed-carousel.jpg", async () => {
+      requestStarted.resolve();
+      await releaseImage.promise;
+      return new HttpResponse(image, { headers: { "Content-Type": "image/jpeg" } });
+    }),
+  );
+
+  await page.renderWithProviders(
+    <div style={{ width: 520 }}>
+      <KeysetDetail
+        keyset={{
+          ...katLich,
+          thumbnail: "",
+          supplemental_images: ["/delayed-carousel.jpg", "/delayed-carousel.jpg"],
+        }}
+      />
+    </div>,
+  );
+  await requestStarted.promise;
+  const next = page.getByRole("button", { name: "Next item" });
+  await expect.element(next).toHaveAttribute("aria-disabled", "true");
+  releaseImage.resolve();
+  await expect.element(next).toHaveAttribute("aria-disabled", "false");
+  await userEvent.click(next);
+  await expect.element(page.getByText("2 of 2")).toBeVisible();
+});
+
 test("shows available specifications as terms and values and omits missing facts", async () => {
   const { rerender } = await page.renderWithProviders(
     <KeysetDetail
