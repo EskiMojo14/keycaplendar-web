@@ -86,7 +86,9 @@ export const MoreImages = meta.story({
       "href",
       katLichThumbnail,
     );
-    await userEvent.click(canvas.getByRole("button", { name: "Next item" }));
+    const next = canvas.getByRole("button", { name: "Next item" });
+    await waitFor(() => expect(next).toHaveAttribute("aria-disabled", "false"));
+    await userEvent.click(next);
     await waitFor(() => expect(canvas.getByText("2 of 4")).toBeVisible());
   },
 });
