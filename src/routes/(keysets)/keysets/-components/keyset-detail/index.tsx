@@ -308,7 +308,11 @@ export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
             </section>
           )}
         </div>
-        <KeysetListings listings={keyset.listings} kitPrices={keyset.kit_prices} />
+        <KeysetListings
+          listings={keyset.listings}
+          kitPrices={keyset.kit_prices}
+          groupBuyEnd={keyset.gb_end}
+        />
         {keyset.supplemental_images.length > 0 && (
           <div {...bem("images")}>
             <h2 {...bem("images-heading")}>{copy.moreImages}</h2>

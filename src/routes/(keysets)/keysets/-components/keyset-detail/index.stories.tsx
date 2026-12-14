@@ -225,6 +225,7 @@ export const WithListings = meta.story({
           vendor_name: "Divinikey",
           regions: ["America"],
           url: "https://divinikey.com/products/swg-space-cadet-keycaps",
+          gb_end: "2026-11-15",
           kit_prices: [
             { id: 1, name: "Classic Base", amount: 65, currency: "USD" },
             { id: 2, name: "Blue Base", amount: 65, currency: "USD" },
@@ -238,6 +239,7 @@ export const WithListings = meta.story({
           vendor_name: "Oblotzky Industries",
           regions: ["Europe"],
           url: "https://oblotzky.industries/products/swg-cadet",
+          gb_end: "2026-11-12",
           kit_prices: [],
         },
         {
@@ -245,6 +247,7 @@ export const WithListings = meta.story({
           vendor_name: "Alpha Caps",
           regions: ["Asia"],
           url: null,
+          gb_end: null,
           kit_prices: [],
         },
       ],
@@ -253,6 +256,7 @@ export const WithListings = meta.story({
   play: async ({ canvas, userEvent }) => {
     const listing = canvas.getByText("Divinikey", { exact: true });
     await expect(canvas.getByRole("heading", { name: "Vendors", level: 2 })).toBeVisible();
+    await expect(canvas.getByText("Ends 15 Nov 2026")).toBeVisible();
     await expect(
       canvas.getByRole("heading", { name: "Kit prices without a listing", level: 3 }),
     ).toBeVisible();

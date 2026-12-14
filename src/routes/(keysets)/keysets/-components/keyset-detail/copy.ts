@@ -60,6 +60,11 @@ export function listingRegions(regions: Array<string>) {
   return new Intl.ListFormat("en-US", { style: "long" }).format(regions);
 }
 
+export function listingEnd(date: string) {
+  const calendarDate = parseDate(date);
+  return `Ends ${dayFormatter.format(calendarDate.toDate("UTC"))}`;
+}
+
 export function sculpts(values: Array<string>) {
   return values.join("-");
 }

@@ -10,12 +10,14 @@ const meta = preview.meta({
   title: "Features/Keyset/Detail/Listings",
   component: KeysetListings,
   args: {
+    groupBuyEnd: "2026-11-12",
     listings: [
       {
         listing_id: 1,
         vendor_name: "Divinikey",
         regions: ["America"],
         url: "https://divinikey.com/products/swg-space-cadet-keycaps",
+        gb_end: "2026-11-15",
         kit_prices: [{ id: 1, name: "Classic Base", amount: 65, currency: "USD" }],
       },
     ],
@@ -32,4 +34,47 @@ export const WithUnlistedKitPrices = meta.story({
     await expect(canvas.getByText("Community Kit", { exact: true })).toBeVisible();
     await expect(canvas.getByText("US$70.00", { exact: true })).toBeVisible();
   },
+});
+
+export const VendorEndDates = meta.story({
+  args: {
+    listings: [
+      {
+        listing_id: 1,
+        vendor_name: "Divinikey",
+        regions: ["America"],
+        url: "https://divinikey.com/products/swg-space-cadet-keycaps",
+        gb_end: "2026-11-15",
+        kit_prices: [{ id: 1, name: "Classic Base", amount: 65, currency: "USD" }],
+      },
+      {
+        listing_id: 2,
+        vendor_name: "Oblotzky Industries",
+        regions: ["Europe"],
+        url: "https://oblotzky.industries/products/swg-cadet",
+        gb_end: "2026-11-20",
+        kit_prices: [],
+      },
+      {
+        listing_id: 3,
+        vendor_name: "Alpha Caps",
+        regions: null,
+        url: null,
+        gb_end: "2026-11-12",
+        kit_prices: [],
+      },
+    ],
+    kitPrices: [],
+  },
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.getByText("Ends 15 Nov 2026")).toBeVisible();
+    await expect(canvas.getByText("Ends 20 Nov 2026")).toBeVisible();
+    await expect(canvas.queryByText("Ends 12 Nov 2026")).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByText("Divinikey", { exact: true }));
+    await expect(canvas.getByText("Classic Base", { exact: true })).toBeVisible();
+  },
+});
+
+export const VendorEndDatesOnPhone = VendorEndDates.extend({
+  globals: { viewport: { value: "mobile2", isRotated: false } },
 });
