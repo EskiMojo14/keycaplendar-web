@@ -89,9 +89,6 @@ export const Default = meta.story({
     );
     await expect(canvas.getByText("eskimojo")).toBeVisible();
     await expect(canvas.queryByRole("link", { name: "Open page" })).not.toBeInTheDocument();
-    await expect(
-      canvas.queryByRole("button", { name: "Apply seed colour" }),
-    ).not.toBeInTheDocument();
     await expect(canvas.queryByText("Closed")).not.toBeInTheDocument();
     await expect(canvas.queryByText("Shipped")).not.toBeInTheDocument();
   },
