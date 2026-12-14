@@ -12,6 +12,7 @@ import * as keysetNameCopy from "#/routes/(keysets)/-keyset-name-copy";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
 import { ExternalLinkButton } from "#/shared/components/buttons/button";
 import { StatusChip } from "#/shared/components/chip";
+import { DescriptionList, DescriptionListItem } from "#/shared/components/list/description";
 import { MarkdownPreview } from "#/shared/components/markdown/preview";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TextPulse } from "#/shared/components/text-pulse";
@@ -39,6 +40,9 @@ interface KeysetDetailProps {
     Keyset,
     | "id"
     | "profile"
+    | "manufacturer"
+    | "material"
+    | "sculpt"
     | "colorway"
     | "revision"
     | "seed_color"
@@ -185,6 +189,31 @@ export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
           </div>
         </div>
         {keyset.notes && <MarkdownPreview value={keyset.notes} {...bem("notes")} />}
+        {(keyset.manufacturer || keyset.material || Boolean(keyset.sculpt?.length)) && (
+          <section>
+            <h2 {...bem("specifications-heading")}>{copy.specifications}</h2>
+            <DescriptionList {...bem("specifications")}>
+              {keyset.manufacturer && (
+                <DescriptionListItem
+                  term={copy.manufacturer}
+                  leading={<MdSymbol>factory</MdSymbol>}
+                >
+                  {keyset.manufacturer}
+                </DescriptionListItem>
+              )}
+              {keyset.material && (
+                <DescriptionListItem term={copy.material} leading={<MdSymbol>category</MdSymbol>}>
+                  {keyset.material}
+                </DescriptionListItem>
+              )}
+              {Boolean(keyset.sculpt?.length) && keyset.sculpt && (
+                <DescriptionListItem term={copy.sculpt} leading={<MdSymbol>keyboard</MdSymbol>}>
+                  {copy.sculpts(keyset.sculpt)}
+                </DescriptionListItem>
+              )}
+            </DescriptionList>
+          </section>
+        )}
         <KeysetListings listings={keyset.listings} kitPrices={keyset.kit_prices} />
         {actions && <div {...bem("actions")}>{actions}</div>}
       </div>
