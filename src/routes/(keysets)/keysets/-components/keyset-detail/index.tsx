@@ -64,7 +64,7 @@ interface KeysetDetailProps {
     | "original_eta_precision"
     | "notes"
   > & {
-    profile_info: NonNullable<KeysetDetailData["profile_info"]>;
+    profile_info: KeysetDetailData["profile_info"];
     listings?: KeysetDetailData["listings"];
     kit_prices?: KeysetDetailData["kit_prices"];
   };
