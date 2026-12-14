@@ -460,7 +460,7 @@ export const SignedOut = meta.story({
     return () => cleanup.dispose();
   },
   play: async ({ canvas, userEvent }) => {
-    const copyLink = canvas.getByRole("button", { name: "Copy link" });
+    const copyLink = canvas.getByRole("button", { name: "Copy link to clipboard" });
     const seed = canvas.getByRole("button", { name: "Seed colour" });
     await expect(copyLink).toBeVisible();
     await expect(seed).toBeVisible();
@@ -511,7 +511,7 @@ export const NativeSharing = SignedOut.extend({
     return () => cleanup.dispose();
   },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Share" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Share this link" }));
     await expect(shareKeyset).toHaveBeenCalledWith({ url: shareUrl });
     await expect(canvas.getByRole("button", { name: "Seed colour" })).toBeVisible();
   },

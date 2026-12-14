@@ -77,6 +77,8 @@ tooltip placement and native button props; it owns its action, icon and accessib
 name. Native sharing shows **Share**; unsupported sharing shows **Copy link** and
 confirms a successful clipboard write in a snackbar. Cancellation is quiet,
 but sharing and clipboard failures are logged and shown in an error snackbar.
+The default accessible names are **Share this link** and **Copy link to
+clipboard**; `tooltipAsLabel` uses the shorter tooltip as the name instead.
 The button uses the application's Redux snackbar provider.
 
 ```tsx
