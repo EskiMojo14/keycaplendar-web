@@ -248,10 +248,10 @@ export const Editor = SignedIn.extend({
   play: async ({ canvas, userEvent }) => {
     await userEvent.tab();
     await userEvent.tab();
-    await expect(canvas.getByRole("button", { name: "Favourite KAT Lich" })).toHaveFocus();
-    await userEvent.tab();
     const edit = canvas.getByRole("link", { name: "Edit KAT Lich" });
     await expect(edit).toHaveFocus();
     await expect(edit).toHaveAttribute("href", `/manage/keysets/edit/${katLich.id}`);
+    await userEvent.tab();
+    await expect(canvas.getByRole("button", { name: "Favourite KAT Lich" })).toHaveFocus();
   },
 });

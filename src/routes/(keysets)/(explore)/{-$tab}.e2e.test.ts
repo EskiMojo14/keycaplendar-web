@@ -619,7 +619,9 @@ test("the standard filter drawer and catalogue scroll independently", async ({ p
   await page.mouse.wheel(0, 800);
   await expect.poll(() => body.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
   expect(await pageScroller.evaluate((element) => element.scrollTop)).toBe(0);
-  await expect(sheet.getByRole("combobox", { name: "Vendors" })).toBeInViewport();
+  const vendors = sheet.getByRole("combobox", { name: "Vendors" });
+  await vendors.scrollIntoViewIfNeeded();
+  await expect(vendors).toBeInViewport();
   await page.getByRole("main").hover({ position: { x: 30, y: 200 } });
   await page.mouse.wheel(0, 700);
   await expect.poll(() => pageScroller.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);

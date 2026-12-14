@@ -198,6 +198,7 @@ export function KeysetCard({
                   to="/manage/keysets/edit/$id"
                   params={{ id: keyset.id }}
                   icon={<MdSymbol>edit</MdSymbol>}
+                  aria-label={copy.editLabel(name)}
                 >
                   {copy.edit}
                 </InternalLinkButton>
