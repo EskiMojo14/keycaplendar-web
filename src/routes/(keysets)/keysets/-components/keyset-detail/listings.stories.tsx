@@ -60,6 +60,14 @@ export const VendorEndDates = meta.story({
         vendor_name: "Alpha Caps",
         regions: null,
         url: null,
+        gb_end: "2026-11-25",
+        kit_prices: [],
+      },
+      {
+        listing_id: 4,
+        vendor_name: "KeyBay",
+        regions: ["Canada"],
+        url: null,
         gb_end: "2026-11-12",
         kit_prices: [],
       },
@@ -69,6 +77,7 @@ export const VendorEndDates = meta.story({
   play: async ({ canvas, userEvent }) => {
     await expect(canvas.getByText("Ends 15 Nov 2026")).toBeVisible();
     await expect(canvas.getByText("Ends 20 Nov 2026")).toBeVisible();
+    await expect(canvas.getByText("Ends 25 Nov 2026")).toBeVisible();
     await expect(canvas.queryByText("Ends 12 Nov 2026")).not.toBeInTheDocument();
     await userEvent.click(canvas.getByText("Divinikey", { exact: true }));
     await expect(canvas.getByText("Classic Base", { exact: true })).toBeVisible();

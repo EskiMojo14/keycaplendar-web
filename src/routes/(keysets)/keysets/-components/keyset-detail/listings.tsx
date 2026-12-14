@@ -54,8 +54,16 @@ function KitPriceListItem({ price }: KitPriceListItemProps) {
 function ListingItem({ listing, groupBuyEnd }: ListingItemProps) {
   const kitPrices = listing.kit_prices ?? [];
   const regions = listing.regions?.length ? copy.listingRegions(listing.regions) : undefined;
-  const overline =
+  const endDate =
     listing.gb_end && listing.gb_end !== groupBuyEnd ? copy.listingEnd(listing.gb_end) : undefined;
+  const supporting =
+    regions || endDate ? (
+      <>
+        {regions && <span>{regions}</span>}
+        {regions && endDate && <br />}
+        {endDate && <span>{endDate}</span>}
+      </>
+    ) : undefined;
   const linkProps = listing.url
     ? {
         href: listing.url,
@@ -69,9 +77,8 @@ function ListingItem({ listing, groupBuyEnd }: ListingItemProps) {
       <ListItem
         leading={<MdSymbol aria-hidden="true">storefront</MdSymbol>}
         trailing={listing.url ? <MdSymbol>open_in_new</MdSymbol> : undefined}
-        overline={overline}
-        supporting={regions}
-        threeLine={Boolean(overline)}
+        supporting={supporting}
+        threeLine={Boolean(endDate)}
       >
         {listing.url ? (
           <ExternalLinkListItemAction
@@ -91,9 +98,8 @@ function ListingItem({ listing, groupBuyEnd }: ListingItemProps) {
     <ExpandableListItem
       headline={listing.vendor_name}
       leading={<MdSymbol aria-hidden="true">storefront</MdSymbol>}
-      overline={overline}
-      supporting={regions}
-      threeLine={Boolean(overline)}
+      supporting={supporting}
+      threeLine={Boolean(endDate)}
       trailingAction={
         <ExternalLinkIconButton
           {...linkProps}
