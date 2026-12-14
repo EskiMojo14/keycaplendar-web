@@ -236,10 +236,26 @@
   }
 
   &__listings-heading,
+  &__images-heading,
   &__specifications-heading {
     margin: var(--keyset-detail-margin) 0 8px;
     font: var(--md-sys-typescale-title-large);
     letter-spacing: var(--md-sys-typescale-title-large-letter-spacing);
+  }
+
+  &__images .carousel__content > img {
+    object-fit: contain;
+  }
+
+  &__unavailable-image {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 8px;
+    block-size: 100%;
+    color: var(--md-sys-color-on-surface-variant);
+    font: var(--md-sys-typescale-body-medium);
+    letter-spacing: var(--md-sys-typescale-body-medium-letter-spacing);
   }
 
   &__specifications > .list-item {

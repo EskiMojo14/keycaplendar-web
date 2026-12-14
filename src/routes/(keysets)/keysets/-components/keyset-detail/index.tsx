@@ -11,6 +11,7 @@ import { formatKeysetDesigners } from "#/routes/(keysets)/-keyset-designers";
 import * as keysetNameCopy from "#/routes/(keysets)/-keyset-name-copy";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
 import { ExternalLinkButton } from "#/shared/components/buttons/button";
+import { Carousel } from "#/shared/components/carousel";
 import { StatusChip } from "#/shared/components/chip";
 import { DescriptionList, DescriptionListItem } from "#/shared/components/list/description";
 import { MarkdownPreview } from "#/shared/components/markdown/preview";
@@ -49,6 +50,7 @@ interface KeysetDetailProps {
     | "keyset_colors"
     | "designers"
     | "thumbnail"
+    | "supplemental_images"
     | "ic_date"
     | "gb_launch"
     | "gb_launch_precision"
@@ -69,6 +71,36 @@ interface KeysetDetailProps {
     kit_prices?: KeysetDetailData["kit_prices"];
   };
   actions?: ReactNode;
+}
+
+interface SupplementalImageProps {
+  src: string;
+}
+
+function SupplementalImage({ src }: SupplementalImageProps) {
+  const [failed, setFailed] = useState(false);
+
+  if (failed) {
+    return (
+      <div {...bem("unavailable-image")}>
+        <MdSymbol aria-hidden="true">broken_image</MdSymbol>
+        <span>{copy.imageUnavailable}</span>
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={src}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      ref={(image) => {
+        if (image?.complete && image.naturalWidth === 0) setFailed(true);
+      }}
+      onError={() => setFailed(true)}
+    />
+  );
 }
 
 export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
@@ -254,6 +286,25 @@ export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
           )}
         </div>
         <KeysetListings listings={keyset.listings} kitPrices={keyset.kit_prices} />
+        {keyset.supplemental_images.length > 0 && (
+          <div {...bem("images")}>
+            <h2 {...bem("images-heading")}>{copy.moreImages}</h2>
+            <Carousel
+              label={copy.moreImages}
+              variant="uncontained"
+              itemWidth={320}
+              itemHeight={220}
+              items={keyset.supplemental_images.map((url, index) => ({
+                id: `${index}:${url}`,
+                label: copy.openAdditionalImage(name, index),
+                href: url,
+                target: "_blank",
+                rel: "noopener noreferrer",
+                content: <SupplementalImage src={url} />,
+              }))}
+            />
+          </div>
+        )}
         {actions && <div {...bem("actions")}>{actions}</div>}
       </div>
     </div>

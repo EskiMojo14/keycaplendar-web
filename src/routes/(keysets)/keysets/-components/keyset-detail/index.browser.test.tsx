@@ -13,7 +13,9 @@ import { PreferencesAction } from "#/shared/components/prefs/dialog";
 import { SnackbarHost } from "#/shared/components/snackbar";
 import { savedSetMembershipKey } from "#/shared/lib/user-keyset-queries";
 import type { UserKeysetCategory } from "#/shared/lib/user-keysets";
+import katLichThumbnail from "#test/common/fixtures/kat-lich.png?url";
 import { katLich } from "#test/common/fixtures/keysets";
+import wsMizuThumbnail from "#test/common/fixtures/ws-mizu.jpg?url";
 import type { Database } from "#types/supabase";
 
 import { KeysetDetail } from ".";
@@ -21,6 +23,48 @@ import { KeysetDetail } from ".";
 import "./index.css";
 
 const shareUrl = `https://keycaplendar.eskimojo.dev/keysets/${katLich.id}/KAT%20Lich`;
+
+test("browses supporting images separately from the main thumbnail", async () => {
+  const { rerender } = await page.renderWithProviders(
+    <KeysetDetail keyset={{ ...katLich, thumbnail: katLichThumbnail }} />,
+  );
+  await expect.element(page.getByRole("heading", { name: "More images" })).not.toBeInTheDocument();
+
+  await rerender(
+    <KeysetDetail
+      keyset={{
+        ...katLich,
+        thumbnail: katLichThumbnail,
+        supplemental_images: [katLichThumbnail, wsMizuThumbnail, katLichThumbnail, wsMizuThumbnail],
+      }}
+    />,
+  );
+  await expect.element(page.getByRole("img", { name: "KAT Lich keycaps" })).toBeVisible();
+  await expect.element(page.getByRole("heading", { name: "More images" })).toBeVisible();
+  await expect
+    .element(page.getByRole("link", { name: "Open KAT Lich image 2" }))
+    .toHaveAttribute("href", wsMizuThumbnail);
+  page.getByRole("button", { name: "Next item" }).element().focus();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(page.getByText("2 of 4")).toBeVisible();
+
+  await rerender(
+    <KeysetDetail
+      keyset={{ ...katLich, thumbnail: katLichThumbnail, supplemental_images: [wsMizuThumbnail] }}
+    />,
+  );
+  await expect.element(page.getByRole("link", { name: "Open KAT Lich image 1" })).toBeVisible();
+  await expect.element(page.getByRole("button", { name: "Next item" })).not.toBeInTheDocument();
+});
+
+test("shows feedback when a supporting image cannot load", async () => {
+  await page.renderWithProviders(
+    <KeysetDetail
+      keyset={{ ...katLich, thumbnail: "", supplemental_images: ["/missing-image.png"] }}
+    />,
+  );
+  await expect.element(page.getByText("Image unavailable")).toBeVisible();
+});
 
 test("shows available specifications as terms and values and omits missing facts", async () => {
   const { rerender } = await page.renderWithProviders(

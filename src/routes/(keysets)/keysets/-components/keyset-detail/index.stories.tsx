@@ -72,6 +72,48 @@ export const WithSeedColour = meta.story({
   },
 });
 
+export const MoreImages = meta.story({
+  args: {
+    keyset: {
+      ...katLich,
+      thumbnail: katLichThumbnail,
+      supplemental_images: [katLichThumbnail, wsMizuThumbnail, katLichThumbnail, wsMizuThumbnail],
+    },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.getByRole("heading", { name: "More images" })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Open KAT Lich image 1" })).toHaveAttribute(
+      "href",
+      katLichThumbnail,
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Next item" }));
+    await waitFor(() => expect(canvas.getByText("2 of 4")).toBeVisible());
+  },
+});
+
+export const MoreImagesOnPhone = MoreImages.extend({
+  globals: { viewport: { value: "mobile2", isRotated: false } },
+});
+
+export const OneAdditionalImage = meta.story({
+  args: {
+    keyset: { ...katLich, thumbnail: katLichThumbnail, supplemental_images: [wsMizuThumbnail] },
+  },
+});
+
+export const AdditionalImageUnavailable = meta.story({
+  args: {
+    keyset: {
+      ...katLich,
+      thumbnail: katLichThumbnail,
+      supplemental_images: ["/missing-image.png"],
+    },
+  },
+  play: async ({ canvas }) => {
+    await waitFor(() => expect(canvas.getByText("Image unavailable")).toBeVisible());
+  },
+});
+
 export const WithSpecifications = meta.story({
   args: {
     keyset: {
