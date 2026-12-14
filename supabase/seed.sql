@@ -47,6 +47,10 @@ VALUES
   ('DCS')
 ON CONFLICT (name) DO NOTHING;
 
+INSERT INTO public.manufacturers (name)
+VALUES ('Keyreative')
+ON CONFLICT (name) DO NOTHING;
+
 INSERT INTO public.designers (username)
 VALUES
   ('eskimojo'),
@@ -401,6 +405,10 @@ Colors WA, GTL, RA, VCJ, BFK, YDB',
     '#637289'
   )
 ON CONFLICT (id) DO NOTHING;
+
+UPDATE public.keysets
+SET manufacturer = 'Keyreative', material = 'PBT'
+WHERE id = '4RISZuuZy4k9O6467FHm';
 
 INSERT INTO public.keysets (
   id, profile, colorway, ic_date, gb_launch, gb_end, thumbnail, details,
