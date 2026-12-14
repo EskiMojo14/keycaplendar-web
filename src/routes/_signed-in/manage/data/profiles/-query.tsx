@@ -28,7 +28,7 @@ export const getAllProfiles = (supabase: AppSupabaseClient) =>
         signal,
       );
       const profiles = profileRows.map(({ keysets, ...profile }) => {
-        const count = keysets[0]?.count;
+        const count = keysets?.[0]?.count ?? 0;
         if (count === undefined) throw new Error("Missing profile keyset count");
         return { ...profile, keyset_count: count };
       });

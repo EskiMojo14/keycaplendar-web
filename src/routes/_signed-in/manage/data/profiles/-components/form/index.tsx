@@ -103,7 +103,17 @@ function ProfileForm({ original }: ProfileFormProps) {
       onCancel={(event) => {
         if (form.isSubmitting) event.preventDefault();
       }}
-      onClose={() => dispatch(modalClosed(modal))}
+      onClose={() => {
+        dispatch(modalClosed(modal));
+        if (original === undefined) {
+          queueMicrotask(() => {
+            const addProfile = [...document.querySelectorAll<HTMLButtonElement>("button")].find(
+              (button) => button.textContent?.includes("Add a profile"),
+            );
+            addProfile?.focus();
+          });
+        }
+      }}
     >
       {({ close, requestClose }) => (
         <DialogContent
