@@ -23,7 +23,9 @@ export function unavailableThumbnail(name: string) {
 }
 
 export const vendors = "Vendors";
+export const sales = "Sales";
 export const moreImages = "More images";
+export const imageLoading = "Loading image";
 export const imageUnavailable = "Image unavailable";
 export const specifications = "Specifications";
 export const profile = "Profile";
@@ -49,6 +51,14 @@ export function openAdditionalImage(name: string, index: number) {
 
 export function additionalImage(name: string, index: number) {
   return `${name} image ${new Intl.NumberFormat("en-GB").format(index + 1)}`;
+}
+
+export function salesImage(name: string) {
+  return `${name} sales`;
+}
+
+export function openSalesImage(name: string) {
+  return `Open ${salesImage(name)}`;
 }
 
 export function openVendorListing(vendorName: string) {

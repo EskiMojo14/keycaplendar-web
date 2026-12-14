@@ -52,6 +52,7 @@ interface KeysetDetailProps {
     | "designers"
     | "thumbnail"
     | "supplemental_images"
+    | "sales_graph"
     | "ic_date"
     | "gb_launch"
     | "gb_launch_precision"
@@ -81,7 +82,47 @@ interface SupplementalImageProps {
 
 interface SelectedImage {
   src: string;
-  index: number;
+  title: string;
+}
+
+interface SalesImageProps {
+  src: string;
+  name: string;
+  onOpen: () => void;
+}
+
+function SalesImage({ src, name, onOpen }: SalesImageProps) {
+  const [status, setStatus] = useState<"loading" | "loaded" | "failed">("loading");
+
+  return (
+    <button
+      {...bem("sales-image")}
+      type="button"
+      aria-label={copy.openSalesImage(name)}
+      onClick={onOpen}
+    >
+      {status !== "loaded" && (
+        <span {...bem("sales-image-status")}>
+          {status === "loading" ? copy.imageLoading : copy.imageUnavailable}
+        </span>
+      )}
+      {status !== "failed" && (
+        <img
+          src={src}
+          alt=""
+          hidden={status !== "loaded"}
+          decoding="async"
+          ref={(image) => {
+            if (image?.complete && image.currentSrc) {
+              setStatus(image.naturalWidth === 0 ? "failed" : "loaded");
+            }
+          }}
+          onLoad={() => setStatus("loaded")}
+          onError={() => setStatus("failed")}
+        />
+      )}
+    </button>
+  );
 }
 
 function SupplementalImage({ src, onDimensions }: SupplementalImageProps) {
@@ -140,6 +181,7 @@ export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
   const designers = formatKeysetDesigners(keyset.designers);
   const transitionName = keysetTransitionName(keyset.id);
   const name = keysetNameCopy.name(keyset);
+  const salesImage = keyset.sales_graph;
   const imageUnavailable = !keyset.thumbnail || failedThumbnail === keyset.thumbnail;
   const period = formatKeysetPeriod({
     start: keyset.gb_launch,
@@ -320,6 +362,17 @@ export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
           kitPrices={keyset.kit_prices}
           groupBuyEnd={keyset.gb_end}
         />
+        {salesImage && (
+          <section>
+            <h2 {...bem("sales-heading")}>{copy.sales}</h2>
+            <SalesImage
+              key={salesImage}
+              src={salesImage}
+              name={name}
+              onOpen={() => setSelectedImage({ src: salesImage, title: copy.salesImage(name) })}
+            />
+          </section>
+        )}
         {keyset.supplemental_images.length > 0 && (
           <div {...bem("images")}>
             <h2 {...bem("images-heading")}>{copy.moreImages}</h2>
@@ -330,21 +383,22 @@ export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
               items={keyset.supplemental_images.map((url, index) => ({
                 id: `${index}:${url}`,
                 label: copy.openAdditionalImage(name, index),
-                onClick: () => setSelectedImage({ src: url, index }),
+                onClick: () =>
+                  setSelectedImage({ src: url, title: copy.additionalImage(name, index) }),
                 aspectRatio: imageRatios.get(url),
                 content: <SupplementalImage src={url} onDimensions={handleImageDimensions} />,
               }))}
             />
-            {selectedImage && (
-              <Lightbox
-                open
-                onClose={() => setSelectedImage(null)}
-                title={copy.additionalImage(name, selectedImage.index)}
-                src={selectedImage.src}
-                alt={copy.additionalImage(name, selectedImage.index)}
-              />
-            )}
           </div>
+        )}
+        {selectedImage && (
+          <Lightbox
+            open
+            onClose={() => setSelectedImage(null)}
+            title={selectedImage.title}
+            src={selectedImage.src}
+            alt={selectedImage.title}
+          />
         )}
         {actions && <div {...bem("actions")}>{actions}</div>}
       </div>

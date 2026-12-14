@@ -237,10 +237,45 @@
 
   &__listings-heading,
   &__images-heading,
+  &__sales-heading,
   &__specifications-heading {
     margin: var(--keyset-detail-margin) 0 8px;
     font: var(--md-sys-typescale-title-large);
     letter-spacing: var(--md-sys-typescale-title-large-letter-spacing);
+  }
+
+  &__sales-image {
+    display: block;
+    max-inline-size: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: var(--md-sys-shape-corner-medium);
+    background: none;
+    cursor: zoom-in;
+
+    &:focus-visible {
+      outline: 3px solid var(--md-sys-color-secondary);
+      outline-offset: 3px;
+    }
+
+    > img:not([hidden]) {
+      display: block;
+      max-inline-size: min(100%, 40rem);
+      max-block-size: 24rem;
+      border-radius: inherit;
+    }
+  }
+
+  &__sales-image-status {
+    display: grid;
+    place-items: center;
+    min-inline-size: min(12rem, 100%);
+    min-block-size: 6rem;
+    border-radius: inherit;
+    background: var(--md-sys-color-surface-container);
+    color: var(--md-sys-color-on-surface-variant);
+    font: var(--md-sys-typescale-body-medium);
+    letter-spacing: var(--md-sys-typescale-body-medium-letter-spacing);
   }
 
   &__images {
