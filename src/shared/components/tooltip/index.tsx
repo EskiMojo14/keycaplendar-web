@@ -112,11 +112,14 @@ export function withTooltip<P extends TriggerProps>(
 
       // Explicit relations are needed even where native interest invokers exist.
       if (allProps["aria-describedby"] === undefined) {
+        const name = triggerName(trigger);
+        const hint = typeof tooltip === "string" ? normalizeText(tooltip) : "";
         if (
           hasTooltip &&
           typeof tooltip === "string" &&
           !labelWithTooltip &&
-          normalizeText(tooltip) !== triggerName(trigger)
+          hint !== name &&
+          !name.startsWith(`${hint} `)
         ) {
           trigger.setAttribute("aria-describedby", tooltipId);
         } else if (trigger.getAttribute("aria-describedby") === tooltipId) {

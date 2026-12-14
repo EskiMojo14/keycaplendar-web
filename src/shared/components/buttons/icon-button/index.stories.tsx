@@ -50,7 +50,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "Based on the [MD3 icon button specs](https://m3.material.io/components/icon-buttons/specs). Supply an icon and a short plain tooltip, which also names the control. Defaults to filled, small, round, and default width. An independent native button with ripple feedback bounded by the current container shape, disabled handling, and spring transitions. Pointer ripples begin at the press location; keyboard ripples begin at the centre. The icon is decorative. The project-wide squircle treatment remains in effect.",
+          "Based on the [MD3 icon button specs](https://m3.material.io/components/icon-buttons/specs). Supply an icon and a short plain tooltip, which names the control by default. Set tooltipAsLabel to false and supply an accessible name when the tooltip needs less context. Defaults to filled, small, round, and default width. An independent native button with ripple feedback bounded by the current container shape, disabled handling, and spring transitions. Pointer ripples begin at the press location; keyboard ripples begin at the centre. The icon is decorative. The project-wide squircle treatment remains in effect.",
       },
     },
     layout: "centered",
@@ -63,6 +63,21 @@ export const Default = meta.story({
 
 export const WithTooltip = Default.extend({
   args: { tooltip: "Add to favourites" },
+});
+
+export const ContextualLabel = Default.extend({
+  args: {
+    icon: <MdSymbol>edit</MdSymbol>,
+    tooltip: "Edit",
+    tooltipAsLabel: false,
+    "aria-label": "Edit Example Blue",
+  },
+  play: async ({ canvas }) => {
+    const button = canvas.getByRole("button", { name: "Edit Example Blue" });
+    await userEvent.tab();
+    await expect(button).toHaveFocus();
+    await expect(canvas.getByRole("tooltip")).toHaveTextContent("Edit");
+  },
 });
 
 export const Loading = Default.extend({

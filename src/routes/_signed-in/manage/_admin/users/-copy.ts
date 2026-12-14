@@ -111,6 +111,7 @@ export const userItem = {
     never: "Never",
   },
   editorAccess: {
+    tooltip: "Editor access",
     label: (name: string) => `Editor access for ${name}`,
     grant: {
       label: "Grant editor access",

@@ -1,6 +1,7 @@
 import { materialShape } from "@kyralabs/m3e-shapes";
 import bem from "react-bem-helper";
 
+import * as dataCopy from "#/routes/_signed-in/manage/data/-copy";
 import * as copy from "#/routes/_signed-in/manage/data/profiles/-copy";
 import type { Profile } from "#/routes/_signed-in/manage/data/profiles/-query";
 import { Button } from "#/shared/components/buttons/button";
@@ -47,7 +48,9 @@ export function ProfileList({ profiles, onCreate, onEdit, onDelete }: ProfileLis
               <IconButton
                 width="narrow"
                 icon={<MdSymbol>edit</MdSymbol>}
-                tooltip={copy.editProfile(profile.name)}
+                tooltip={dataCopy.edit}
+                tooltipAsLabel={false}
+                aria-label={copy.editProfile(profile.name)}
                 onClick={() => onEdit(profile.name)}
               />
               <IconButton
@@ -55,7 +58,9 @@ export function ProfileList({ profiles, onCreate, onEdit, onDelete }: ProfileLis
                 color="outlined"
                 className="data-management-delete-button"
                 icon={<MdSymbol>delete</MdSymbol>}
-                tooltip={copy.deleteProfile.label(profile.name)}
+                tooltip={dataCopy.deleteAction}
+                tooltipAsLabel={false}
+                aria-label={copy.deleteProfile.label(profile.name)}
                 disabled={profile.keyset_count > 0}
                 onClick={() => onDelete(profile.name)}
               />

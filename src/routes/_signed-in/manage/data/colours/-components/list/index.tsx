@@ -3,6 +3,7 @@ import { useState } from "react";
 import bem from "react-bem-helper";
 
 import { DataPagination } from "#/routes/_signed-in/manage/data/-components/pagination";
+import * as dataCopy from "#/routes/_signed-in/manage/data/-copy";
 import * as copy from "#/routes/_signed-in/manage/data/colours/-copy";
 import type { Colour, ColourSystem } from "#/routes/_signed-in/manage/data/colours/-query";
 import { Button } from "#/shared/components/buttons/button";
@@ -56,7 +57,9 @@ export function ColourSystemsList({ systems, onCreate, onEdit, onDelete }: Colou
               <IconButton
                 width="narrow"
                 icon={<MdSymbol>edit</MdSymbol>}
-                tooltip={copy.editSystemLabel(system.name)}
+                tooltip={dataCopy.edit}
+                tooltipAsLabel={false}
+                aria-label={copy.editSystemLabel(system.name)}
                 disabled={system.is_generic}
                 onClick={() => onEdit(system)}
               />
@@ -65,7 +68,9 @@ export function ColourSystemsList({ systems, onCreate, onEdit, onDelete }: Colou
                 color="outlined"
                 className="data-management-delete-button"
                 icon={<MdSymbol>delete</MdSymbol>}
-                tooltip={copy.deleteSystemLabel(system.name)}
+                tooltip={dataCopy.deleteAction}
+                tooltipAsLabel={false}
+                aria-label={copy.deleteSystemLabel(system.name)}
                 disabled={system.is_generic}
                 onClick={() => onDelete(system)}
               />
@@ -149,7 +154,9 @@ function ColourGroupList({ colours, onEdit, onDelete }: ColourListProps) {
                   className="data-management-colour-edit-button"
                   data-extended-color={colour.hex?.slice(1)}
                   icon={<MdSymbol>edit</MdSymbol>}
-                  tooltip={copy.editColourLabel(colour.system_name, colour.code)}
+                  tooltip={dataCopy.edit}
+                  tooltipAsLabel={false}
+                  aria-label={copy.editColourLabel(colour.system_name, colour.code)}
                   onClick={() => onEdit(colour)}
                 />
                 <IconButton
@@ -157,7 +164,9 @@ function ColourGroupList({ colours, onEdit, onDelete }: ColourListProps) {
                   color="outlined"
                   className="data-management-delete-button"
                   icon={<MdSymbol>delete</MdSymbol>}
-                  tooltip={copy.deleteColourLabel(colour.system_name, colour.code)}
+                  tooltip={dataCopy.deleteAction}
+                  tooltipAsLabel={false}
+                  aria-label={copy.deleteColourLabel(colour.system_name, colour.code)}
                   onClick={() => onDelete(colour)}
                 />
               </>

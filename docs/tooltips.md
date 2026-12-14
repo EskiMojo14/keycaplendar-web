@@ -2,11 +2,18 @@
 
 `Button` and its [link variants](link-buttons.md) accept optional tooltips.
 `IconButton`, FABs, and their link variants require a non-empty plain `tooltip`
-that also supplies their accessible name. All accept `tooltipOpts` and
+that supplies their accessible name by default. All accept `tooltipOpts` and
 `popoverRef` without adding a layout wrapper.
 
 ```tsx
 <IconButton icon={<MdSymbol>favorite</MdSymbol>} tooltip="Favourite" />;
+
+<IconButton
+  icon={<MdSymbol>edit</MdSymbol>}
+  tooltip="Edit"
+  tooltipAsLabel={false}
+  aria-label="Edit Example Blue"
+/>;
 
 <Button
   tooltip={{
@@ -34,10 +41,12 @@ Follow [MD3 tooltip guidance](https://m3.material.io/components/tooltips/guideli
 - Keep accessible names stable. Plain descriptions explicitly associate
   supplemental text without replacing author-supplied descriptions or
   repeating an identical accessible name.
-- Keep icon-button and FAB tooltip labels concise and meaningful. Their tooltip
-  always names the control; use a separate accessible description for additional
-  context. `tooltipAsLabel` remains available for other tooltip triggers with
-  non-empty plain hints. Rich hints cannot use this option.
+- Keep icon-button and FAB tooltip labels concise and meaningful. Where nearby
+  content identifies an item, set `tooltipAsLabel={false}` and provide a specific
+  `aria-label` or `aria-labelledby`, beginning with the visible tooltip text.
+  The short tooltip is not repeated as an accessible description when it is
+  already the beginning of the name. `tooltipAsLabel` also remains available
+  for other tooltip triggers with non-empty plain hints. Rich hints cannot use it.
 - Native disabled buttons cannot invoke hints. Use `aria-disabled` when a
   focusable, non-activating control needs to explain why it is unavailable.
 

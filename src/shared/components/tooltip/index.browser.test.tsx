@@ -4,7 +4,7 @@ import { beforeEach, expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
 import { Button } from "#/shared/components/buttons/button";
-import { IconButton } from "#/shared/components/buttons/icon-button";
+import { ExternalLinkIconButton, IconButton } from "#/shared/components/buttons/icon-button";
 import { MdSymbol } from "#/shared/components/symbol";
 
 import { withTooltip } from ".";
@@ -195,6 +195,35 @@ test("changing an icon tooltip updates its accessible name", async () => {
   await userEvent.tab();
   await expect.element(page.getByRole("tooltip")).toHaveTextContent("Hide password");
   await expect.element(button).toHaveAccessibleName("Hide password");
+});
+
+test("icon controls can show a concise tooltip with a distinct accessible name", async () => {
+  await page.render(
+    <>
+      <IconButton
+        tooltip="Edit"
+        tooltipAsLabel={false}
+        aria-label="Edit Example Blue"
+        icon={<MdSymbol>edit</MdSymbol>}
+      />
+      <ExternalLinkIconButton
+        href="#vendor"
+        tooltip="Open"
+        tooltipAsLabel={false}
+        aria-label="Open Divinikey listing"
+        icon={<MdSymbol>open_in_new</MdSymbol>}
+      />
+    </>,
+    { container },
+  );
+  const button = page.getByRole("button", { name: "Edit Example Blue", exact: true });
+  const link = page.getByRole("link", { name: "Open Divinikey listing", exact: true });
+  await userEvent.tab();
+  await expect.element(page.getByRole("tooltip")).toHaveTextContent("Edit");
+  await expect.element(button).not.toHaveAttribute("aria-describedby");
+  await userEvent.tab();
+  await expect.element(page.getByRole("tooltip")).toHaveTextContent("Open");
+  await expect.element(link).not.toHaveAttribute("aria-describedby");
 });
 
 test("tooltips stay opt-in and remove their description when omitted", async () => {
