@@ -418,6 +418,13 @@ export const ShippingMonthOnPhone = meta.story({
 
 export const Unshipped = meta.story({
   args: { keyset: { ...katLich, thumbnail: katLichThumbnail, shipped: false } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("Not shipped", { exact: true })).toBeVisible();
+  },
+});
+
+export const UnshippedOnPhone = Unshipped.extend({
+  globals: { viewport: { value: "mobile2", isRotated: false } },
 });
 
 export const ShippingUnknown = meta.story({

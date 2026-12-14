@@ -422,12 +422,13 @@ test("shows the interest-check date alongside or instead of the group-buy period
   await expect.element(page.getByText("IC posted 31 Oct 2019")).toBeVisible();
 });
 
-test("shipping status is shown only when the keyset has shipped", async () => {
+test("shows whether a closed keyset has shipped when its shipping status is known", async () => {
   const { rerender } = await page.renderWithProviders(
     <KeysetDetail keyset={{ ...katLich, thumbnail: "", shipped: true }} />,
   );
   await expect.element(page.getByText("Closed", { exact: true })).toBeVisible();
   await expect.element(page.getByText("Shipped", { exact: true })).toBeVisible();
+  await expect.element(page.getByText("Not shipped", { exact: true })).not.toBeInTheDocument();
 
   await rerender(
     <KeysetDetail
@@ -442,6 +443,7 @@ test("shipping status is shown only when the keyset has shipped", async () => {
   );
   await expect.element(page.getByText("Closed", { exact: true })).toBeVisible();
   await expect.element(page.getByText("Shipped", { exact: true })).not.toBeInTheDocument();
+  await expect.element(page.getByText("Not shipped", { exact: true })).toBeVisible();
   await expect
     .element(page.getByRole("definition").filter({ hasText: "1 Apr 2021" }))
     .not.toBeInTheDocument();
@@ -449,7 +451,18 @@ test("shipping status is shown only when the keyset has shipped", async () => {
   await rerender(<KeysetDetail keyset={{ ...katLich, thumbnail: "", shipped: null }} />);
   await expect.element(page.getByText("Closed", { exact: true })).toBeVisible();
   await expect.element(page.getByText("Shipped", { exact: true })).not.toBeInTheDocument();
+  await expect.element(page.getByText("Not shipped", { exact: true })).not.toBeInTheDocument();
 });
+
+test.each(["ic", "future", "ongoing", "canceled"] as const)(
+  "does not show Not shipped for a %s keyset",
+  async (status) => {
+    await page.renderWithProviders(
+      <KeysetDetail keyset={{ ...katLich, thumbnail: "", shipped: false, status }} />,
+    );
+    await expect.element(page.getByText("Not shipped", { exact: true })).not.toBeInTheDocument();
+  },
+);
 
 test("shows available shipping estimates independently, including after shipping", async () => {
   const { rerender } = await page.renderWithProviders(

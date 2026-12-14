@@ -14,6 +14,7 @@ import { ExternalLinkButton } from "#/shared/components/buttons/button";
 import { StatusChip } from "#/shared/components/chip";
 import { MarkdownPreview } from "#/shared/components/markdown/preview";
 import { MdSymbol } from "#/shared/components/symbol";
+import { ShippingOffSymbol } from "#/shared/components/symbol/shipping-off";
 import { TextPulse } from "#/shared/components/text-pulse";
 import { keysetPalette, type Keyset, type KeysetDetailData } from "#/shared/lib/keysets";
 
@@ -154,6 +155,11 @@ export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
               {keyset.shipped && (
                 <StatusChip color="green" icon={<MdSymbol>local_shipping</MdSymbol>}>
                   {copy.shipped}
+                </StatusChip>
+              )}
+              {keyset.status === "closed" && keyset.shipped === false && (
+                <StatusChip color="red" icon={<ShippingOffSymbol />}>
+                  {copy.notShipped}
                 </StatusChip>
               )}
               <ExternalLinkButton
