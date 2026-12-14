@@ -16,7 +16,7 @@ const meta = preview.meta({
       <DescriptionListItem term="Manufacturer" leading={<MdSymbol>factory</MdSymbol>}>
         GMK
       </DescriptionListItem>
-      <DescriptionListItem term="Material" leading={<MdSymbol>category</MdSymbol>}>
+      <DescriptionListItem term="Material" leading={<MdSymbol>texture</MdSymbol>}>
         ABS
       </DescriptionListItem>
       <DescriptionListItem term="Sculpt">Cherry</DescriptionListItem>
