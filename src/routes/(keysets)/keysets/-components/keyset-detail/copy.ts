@@ -23,6 +23,8 @@ export function unavailableThumbnail(name: string) {
 }
 
 export const vendors = "Vendors";
+export const moreImages = "More images";
+export const imageUnavailable = "Image unavailable";
 export const specifications = "Specifications";
 export const profile = "Profile";
 export const cherry = "Cherry";
@@ -40,6 +42,10 @@ export const periodJoiner = ", ";
 
 export const openPage = "Open page";
 export const openListingTooltip = "Open";
+
+export function openAdditionalImage(name: string, index: number) {
+  return `Open ${name} image ${new Intl.NumberFormat("en-GB").format(index + 1)}`;
+}
 
 export function openVendorListing(vendorName: string) {
   return `Open ${vendorName} listing`;

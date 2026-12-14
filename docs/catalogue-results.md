@@ -46,6 +46,9 @@ grouping.
 Keyset details show **Cherry** in the profile specification when the profile's
 `cherry` flag is set; otherwise they show its name. The set title retains the
 profile name in both cases.
+When supplemental images are available, the detail page shows them in their
+stored order in a separate carousel after vendors. Each image links to its
+original; the main thumbnail remains in the header.
 Shipping chips select either shipped sets or unshipped sets (including unknown
 shipping status); neither selected leaves shipping unrestricted. The selection
 is URL-backed and combines with the other filters before counts and pagination.
