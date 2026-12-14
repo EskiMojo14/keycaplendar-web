@@ -14,6 +14,7 @@ const keysetDetailColumns = `${keysetColumns}, profile_info:profiles(cherry), li
   vendor_name,
   regions,
   url,
+  gb_end,
   kit_prices!kit_prices_listing_keyset_fkey(id, name, amount, currency)
 ), kit_prices!kit_prices_keyset_id_fkey(id, listing_id, name, amount, currency)`;
 

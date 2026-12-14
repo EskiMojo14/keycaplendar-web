@@ -26,10 +26,12 @@ type KeysetDetailKitPrice = Pick<
 export interface KeysetListingsProps {
   listings?: KeysetDetailData["listings"];
   kitPrices?: KeysetDetailData["kit_prices"];
+  groupBuyEnd: string | null;
 }
 
 interface ListingItemProps {
   listing: KeysetDetailListing;
+  groupBuyEnd: string | null;
 }
 
 interface KitPriceListItemProps {
@@ -49,9 +51,11 @@ function KitPriceListItem({ price }: KitPriceListItemProps) {
   );
 }
 
-function ListingItem({ listing }: ListingItemProps) {
+function ListingItem({ listing, groupBuyEnd }: ListingItemProps) {
   const kitPrices = listing.kit_prices ?? [];
   const regions = listing.regions?.length ? copy.listingRegions(listing.regions) : undefined;
+  const overline =
+    listing.gb_end && listing.gb_end !== groupBuyEnd ? copy.listingEnd(listing.gb_end) : undefined;
   const linkProps = listing.url
     ? {
         href: listing.url,
@@ -65,7 +69,9 @@ function ListingItem({ listing }: ListingItemProps) {
       <ListItem
         leading={<MdSymbol aria-hidden="true">storefront</MdSymbol>}
         trailing={listing.url ? <MdSymbol>open_in_new</MdSymbol> : undefined}
+        overline={overline}
         supporting={regions}
+        threeLine={Boolean(overline)}
       >
         {listing.url ? (
           <ExternalLinkListItemAction
@@ -85,7 +91,9 @@ function ListingItem({ listing }: ListingItemProps) {
     <ExpandableListItem
       headline={listing.vendor_name}
       leading={<MdSymbol aria-hidden="true">storefront</MdSymbol>}
+      overline={overline}
       supporting={regions}
+      threeLine={Boolean(overline)}
       trailingAction={
         <ExternalLinkIconButton
           {...linkProps}
@@ -106,7 +114,11 @@ function ListingItem({ listing }: ListingItemProps) {
   );
 }
 
-export function KeysetListings({ listings = [], kitPrices = [] }: KeysetListingsProps) {
+export function KeysetListings({
+  listings = [],
+  kitPrices = [],
+  groupBuyEnd,
+}: KeysetListingsProps) {
   const listingsHeadingId = useId();
   const sortedListings = listings.toSorted((firstListing, secondListing) => {
     const firstHasKitPrices = (firstListing.kit_prices?.length ?? 0) > 0;
@@ -126,7 +138,7 @@ export function KeysetListings({ listings = [], kitPrices = [] }: KeysetListings
       {sortedListings.length > 0 && (
         <List {...bem("listings-list")} aria-label={copy.vendorListings} keyboardNavigation>
           {sortedListings.map((listing) => (
-            <ListingItem key={listing.listing_id} listing={listing} />
+            <ListingItem key={listing.listing_id} listing={listing} groupBuyEnd={groupBuyEnd} />
           ))}
         </List>
       )}

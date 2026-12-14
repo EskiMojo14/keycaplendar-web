@@ -164,6 +164,7 @@ test("listing rows expand to show prices while keeping vendor links available", 
             vendor_name: "Divinikey",
             regions: ["America"],
             url: "https://divinikey.com/products/swg-space-cadet-keycaps",
+            gb_end: "2020-02-02",
             kit_prices: [{ id: 1, name: "Classic Base", amount: 65, currency: "USD" }],
           },
           {
@@ -171,6 +172,7 @@ test("listing rows expand to show prices while keeping vendor links available", 
             vendor_name: "Oblotzky Industries",
             regions: ["Europe"],
             url: "https://oblotzky.industries/products/swg-cadet",
+            gb_end: "2020-01-31",
             kit_prices: [],
           },
           {
@@ -178,6 +180,7 @@ test("listing rows expand to show prices while keeping vendor links available", 
             vendor_name: "Alpha Caps",
             regions: ["Asia"],
             url: null,
+            gb_end: null,
             kit_prices: [],
           },
         ],
@@ -186,6 +189,8 @@ test("listing rows expand to show prices while keeping vendor links available", 
   );
 
   const disclosure = page.getByText("Divinikey", { exact: true });
+  await expect.element(page.getByText("Ends 2 Feb 2020")).toBeVisible();
+  await expect.element(page.getByText("Ends 31 Jan 2020")).not.toBeInTheDocument();
   const vendorLink = page.getByRole("link", { name: "Open Divinikey listing" });
   await expect
     .element(vendorLink)
@@ -209,6 +214,30 @@ test("listing rows expand to show prices while keeping vendor links available", 
     .toBeVisible();
 });
 
+test("shows a vendor end date when the set has no end date", async () => {
+  await page.renderWithProviders(
+    <KeysetDetail
+      keyset={{
+        ...katLich,
+        thumbnail: "",
+        gb_end: null,
+        listings: [
+          {
+            listing_id: 1,
+            vendor_name: "Divinikey",
+            regions: null,
+            url: "https://divinikey.com",
+            gb_end: "2020-02-02",
+            kit_prices: [],
+          },
+        ],
+      }}
+    />,
+  );
+  await expect.element(page.getByText("Ends 2 Feb 2020")).toBeVisible();
+  await expect.element(page.getByRole("link", { name: "Open Divinikey listing" })).toBeVisible();
+});
+
 test("shows kit prices without a listing below the vendor list", async () => {
   await page.renderWithProviders(
     <KeysetDetail
@@ -221,6 +250,7 @@ test("shows kit prices without a listing below the vendor list", async () => {
             vendor_name: "Divinikey",
             regions: ["America"],
             url: "https://divinikey.com/products/swg-space-cadet-keycaps",
+            gb_end: null,
             kit_prices: [{ id: 1, name: "Listed Base", amount: 65, currency: "USD" }],
           },
         ],
