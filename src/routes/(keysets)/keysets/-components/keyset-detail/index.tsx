@@ -291,7 +291,7 @@ export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
             <h2 {...bem("images-heading")}>{copy.moreImages}</h2>
             <Carousel
               label={copy.moreImages}
-              variant="uncontained"
+              variant="multi-browse"
               itemWidth={320}
               itemHeight={220}
               items={keyset.supplemental_images.map((url, index) => ({
