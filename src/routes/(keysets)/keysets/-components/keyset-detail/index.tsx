@@ -212,7 +212,10 @@ export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
                   </DescriptionListItem>
                 )}
                 {Boolean(keyset.sculpt?.length) && keyset.sculpt && (
-                  <DescriptionListItem term={copy.sculpt} leading={<MdSymbol>keyboard</MdSymbol>}>
+                  <DescriptionListItem
+                    term={copy.sculpt}
+                    leading={<MdSymbol>format_list_numbered</MdSymbol>}
+                  >
                     {copy.sculpts(keyset.sculpt)}
                   </DescriptionListItem>
                 )}
