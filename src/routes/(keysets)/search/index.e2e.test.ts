@@ -457,7 +457,7 @@ for (const revision of ["r3.10", "MK II"]) {
       await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
       await expect(page).toHaveTitle(`${name} | Keycaplendar`);
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", canonical);
-      await page.getByRole("button", { name: "Copy link" }).click();
+      await page.getByRole("button", { name: "Copy link to clipboard" }).click();
       await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(canonical);
     },
   );
@@ -531,7 +531,7 @@ catalogueTest("signed-out detail offers only copying and seed-colour actions", a
   await expect(page.getByRole("button", { name: "Hidden", exact: true })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Edit keyset" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Search", exact: true })).toHaveCount(0);
-  await toolbar.getByRole("button", { name: "Copy link" }).focus();
+  await toolbar.getByRole("button", { name: "Copy link to clipboard" }).focus();
   await page.keyboard.press("Enter");
   await expect(page.getByText("Link copied to clipboard.", { exact: true })).toBeVisible();
   const copied = await page.evaluate(() => navigator.clipboard.readText());

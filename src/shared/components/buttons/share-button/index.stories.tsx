@@ -23,7 +23,9 @@ const meta = preview.meta({
   title: "Components/ShareButton",
   component: ShareButton,
   args: { url: "https://example.com/catalogue/lich", color: "standard" },
-  parameters: { controls: { include: ["url", "color", "shape", "size", "width", "disabled"] } },
+  parameters: {
+    controls: { include: ["url", "color", "shape", "size", "width", "disabled", "tooltipAsLabel"] },
+  },
   argTypes: { url: { control: "text" } },
   decorators: [
     (Story) => (
@@ -40,7 +42,7 @@ export const CopyLink = meta.story({
     return () => cleanup.dispose();
   },
   play: async ({ canvas, userEvent }) => {
-    const button = canvas.getByRole("button", { name: "Copy link" });
+    const button = canvas.getByRole("button", { name: "Copy link to clipboard" });
     await expect(button).toBeVisible();
     await userEvent.tab();
     await expect(button).toHaveFocus();
@@ -55,7 +57,14 @@ export const NativeShare = meta.story({
     return () => cleanup.dispose();
   },
   play: async ({ args, canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Share" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Share this link" }));
     await expect(share).toHaveBeenCalledWith({ url: args.url });
+  },
+});
+
+export const TooltipAsLabel = CopyLink.extend({
+  args: { tooltipAsLabel: true },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: /^Copy link$/ })).toBeVisible();
   },
 });

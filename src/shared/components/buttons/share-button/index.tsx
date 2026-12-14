@@ -26,7 +26,7 @@ function subscribeToShareSupport() {
   return () => {};
 }
 
-export function ShareButton({ url, ...props }: ShareButtonProps) {
+export function ShareButton({ url, tooltipAsLabel = false, ...props }: ShareButtonProps) {
   const dispatch = useAppDispatch();
   const [sharing, setSharing] = useState(false);
   const nativeShare = useSyncExternalStore(
@@ -65,6 +65,8 @@ export function ShareButton({ url, ...props }: ShareButtonProps) {
     <IconButton
       {...props}
       tooltip={label}
+      tooltipAsLabel={tooltipAsLabel}
+      aria-label={nativeShare ? copy.shareLabel : copy.copyLinkLabel}
       loading={sharing}
       icon={nativeShare ? <MdSymbol>share</MdSymbol> : <MdSymbol>content_copy</MdSymbol>}
       onClick={() => void handleClick()}
