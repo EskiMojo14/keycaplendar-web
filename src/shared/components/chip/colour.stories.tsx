@@ -7,10 +7,11 @@ import { ColourChip } from ".";
 const meta = preview.meta({
   title: "Components/Chip/Colour",
   component: ColourChip,
-  args: { children: "Colour code", hex: "#f44336" },
+  args: { children: "Colour code", hex: "#f44336", suspendPalette: true },
   argTypes: {
     children: { control: "text" },
     hex: { control: "color" },
+    suspendPalette: { control: false },
   },
   parameters: {
     a11y: { test: "error" },
@@ -37,9 +38,15 @@ export const Neutral = meta.story({ args: { children: "RAL 9003", hex: "#ecece7"
 export const MultipleColours = meta.story({
   render: () => (
     <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-      <ColourChip hex="#f44336">Red</ColourChip>
-      <ColourChip hex="#0067b9">Blue</ColourChip>
-      <ColourChip hex="#ecece7">White</ColourChip>
+      <ColourChip hex="#f44336" suspendPalette>
+        Red
+      </ColourChip>
+      <ColourChip hex="#0067b9" suspendPalette>
+        Blue
+      </ColourChip>
+      <ColourChip hex="#ecece7" suspendPalette>
+        White
+      </ColourChip>
     </div>
   ),
   argTypes: {

@@ -163,6 +163,19 @@ primary and accent and do not extract colours from thumbnails while rendering. S
 routes and My Sets preload the palette stylesheets on the server. My Sets cards
 use non-suspending stylesheet links so a newly encountered palette does not
 replace the incoming tab with a loading fallback during its view transition.
+Card and list-item palette links are non-suspending by default. Standalone
+views without route-level preloads can set `suspendPalette` to avoid briefly
+showing the inherited palette while their stylesheet loads; use a suitable
+Suspense boundary so loading does not replace larger content. `ColourChip`
+also defaults to non-suspending; standalone uses can set its `suspendPalette`
+prop to wait for the extended-colour stylesheet.
+The keyset detail route also preloads each unique extended-colour stylesheet
+used by its non-generic assigned colours as soon as loader data is available.
+The detail colour chips use non-suspending stylesheet links, so they render
+immediately while their stylesheets load. The route-level preloads start the
+requests early without replacing the detail page with a loading fallback.
+`KeysetDetail` forwards `suspendPalette` to its colour chips; its stories opt in,
+while the route leaves it false and relies on the preloads.
 If no seed is stored, the content inherits the user's theme. The detail route
 loads its palette with a non-hoisted head link so it remains mounted when a
 result card's matching link unmounts. If a background refresh changes the

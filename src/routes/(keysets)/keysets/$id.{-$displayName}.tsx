@@ -62,6 +62,20 @@ export const Route = createFileRoute("/(keysets)/keysets/$id/{-$displayName}")({
         : undefined,
     });
     const palette = loaderData ? keysetPalette(loaderData) : undefined;
+    const extendedColorHexes = loaderData
+      ? [
+          ...new Set(
+            loaderData.keyset_colors.flatMap(({ hex, is_generic }) =>
+              !is_generic && hex ? [hex] : [],
+            ),
+          ),
+        ]
+      : [];
+    const extendedColorPreloads = extendedColorHexes.map((hex) => ({
+      rel: "preload" as const,
+      href: `/extended-colors/v1/${hex.slice(1)}.css`,
+      as: "style" as const,
+    }));
     // disabled: false prevents React from deduplicating this link against a result.
     return {
       ...metadata,
@@ -69,6 +83,7 @@ export const Route = createFileRoute("/(keysets)/keysets/$id/{-$displayName}")({
         ...metadata.links,
         { rel: "stylesheet", href: detailStyles },
         ...(palette ? [{ rel: "stylesheet", href: palette.href, disabled: false }] : []),
+        ...extendedColorPreloads,
       ],
     };
   },

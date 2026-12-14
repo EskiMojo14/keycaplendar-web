@@ -28,7 +28,7 @@ export function KeysetGrid({
   groupBy,
   designerOrder,
   orderedEntries,
-  suspendPalette,
+  suspendPalette = false,
   favourites,
   renderSummary,
 }: KeysetGridProps) {

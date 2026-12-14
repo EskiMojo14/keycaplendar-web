@@ -42,7 +42,8 @@ function DetailStoryProvider({ children }: PropsWithChildren) {
 const meta = preview.meta({
   title: "Features/Keyset/Detail",
   component: KeysetDetail,
-  args: { keyset: { ...katLich, thumbnail: katLichThumbnail } },
+  args: { keyset: { ...katLich, thumbnail: katLichThumbnail }, suspendPalette: true },
+  argTypes: { suspendPalette: { control: false } },
   parameters: { layout: "fullscreen" },
   decorators: [
     (Story, { args }) => {

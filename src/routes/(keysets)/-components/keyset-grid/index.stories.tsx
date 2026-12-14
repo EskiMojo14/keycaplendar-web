@@ -23,7 +23,7 @@ const keysets = [lichResult, mizuResult];
 const meta = preview.meta({
   title: "Features/Keyset/Grid",
   component: KeysetGrid,
-  args: { keysets },
+  args: { keysets, suspendPalette: true },
   parameters: {
     controls: { include: ["groupBy", "designerOrder"] },
     tanstack: { router: { context: { account: null } } },
@@ -265,7 +265,7 @@ function ReorderingGrid() {
   return (
     <div style={{ inlineSize: "min(500px, 100%)" }}>
       <Button onClick={() => setReordered((value) => !value)}>Reorder keysets</Button>
-      <KeysetGrid keysets={results} suspendPalette={false} />
+      <KeysetGrid keysets={results} suspendPalette />
     </div>
   );
 }

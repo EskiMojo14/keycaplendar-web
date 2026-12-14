@@ -32,7 +32,11 @@ function ListItemStory({ fixture, initiallyFavourite, busy, keysetOverrides }: S
 
   return (
     <List aria-label="Keycap sets" style={{ inlineSize: "min(600px, calc(100vw - 32px))" }}>
-      <KeysetListItem keyset={keyset} favouriteSelected={busy ? undefined : initiallyFavourite} />
+      <KeysetListItem
+        keyset={keyset}
+        favouriteSelected={busy ? undefined : initiallyFavourite}
+        suspendPalette
+      />
     </List>
   );
 }

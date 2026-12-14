@@ -9,6 +9,7 @@ import {
   seedKeysets,
   supabaseFixtures,
 } from "#e2e/fixtures";
+import { createDisposablePromise } from "#test/common/disposable-promise";
 import { katLich } from "#test/common/fixtures/keysets";
 
 import { ExplorePage } from "./{-$tab}.e2e.model";
@@ -22,18 +23,27 @@ const signedInTest = test.extend(authenticationFixtures).extend(supabaseFixtures
 const catalogueTest = test.extend(supabaseFixtures);
 
 catalogueTest(
-  "opening an Explore result retains its detail palette stylesheet",
+  "opening an Explore result preloads its detail palette and colour stylesheets",
   async ({ page, supabaseAdmin, testStack }) => {
     const suffix = randomUUID();
     const profile = `Palette ${suffix}`;
+    const colorSystem = `Palette ${suffix}`;
     const id = `palette-${suffix}`;
     testStack.defer(async () => {
       await supabaseAdmin.from("profiles").delete().eq("name", profile).throwOnError();
     });
     testStack.defer(async () => {
+      await supabaseAdmin.from("color_systems").delete().eq("name", colorSystem).throwOnError();
+    });
+    testStack.defer(async () => {
       await supabaseAdmin.from("keysets").delete().eq("id", id).throwOnError();
     });
     await supabaseAdmin.from("profiles").insert({ name: profile }).throwOnError();
+    await supabaseAdmin.from("color_systems").insert({ name: colorSystem }).throwOnError();
+    await supabaseAdmin
+      .from("colors")
+      .insert({ system_name: colorSystem, code: "Example", hex: "#123456" })
+      .throwOnError();
     await seedKeysets([
       {
         id,
@@ -47,7 +57,18 @@ catalogueTest(
         designers: katLich.designers,
       },
     ]);
+    await supabaseAdmin
+      .from("keyset_colors")
+      .insert({ keyset_id: id, system_name: colorSystem, color_code: "Example" })
+      .throwOnError();
 
+    using stylesheetRequest = createDisposablePromise();
+    using stylesheetResponse = createDisposablePromise();
+    await page.route("**/extended-colors/v1/123456.css", async (route) => {
+      stylesheetRequest.resolve();
+      await stylesheetResponse.promise;
+      await route.continue();
+    });
     await page.clock.install();
     const search = new URLSearchParams({ profiles: JSON.stringify([profile]) });
     const response = await page.goto(`/timeline?${search}`);
@@ -56,7 +77,23 @@ catalogueTest(
     const head = html.slice(0, html.indexOf("</head>"));
     expect(head.match(/href="\/palettes\/v1\/6750a4\.css"/g)).toHaveLength(1);
     await page.getByRole("link", { name: `${profile} Example`, exact: true }).click();
+    await stylesheetRequest.promise;
     await expect(page.getByRole("heading", { name: `${profile} Example`, level: 1 })).toBeVisible();
+    await expect(
+      page
+        .locator('head > link[rel="preload"][as="style"][href="/extended-colors/v1/123456.css"]')
+        .first(),
+    ).toBeAttached();
+    const coloursHeading = page.getByRole("heading", { name: "Colours", level: 2 });
+    await expect(coloursHeading).toBeVisible();
+    await expect(page.getByRole("heading", { name: colorSystem, level: 3 })).toBeVisible();
+    await expect(page.getByText("Example", { exact: true })).toBeVisible();
+    const colourSection = coloursHeading.locator("xpath=..");
+    const pendingLayout = await colourSection.boundingBox();
+    if (!pendingLayout) throw new Error("Colour section unavailable.");
+    stylesheetResponse.resolve();
+    await expect(page.getByText("Example", { exact: true })).toBeVisible();
+    await expect.poll(() => colourSection.boundingBox()).toMatchObject(pendingLayout);
     const stylesheet = page.locator(
       'head > link[rel="stylesheet"][href="/palettes/v1/6750a4.css"]',
     );
