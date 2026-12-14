@@ -48,8 +48,8 @@ function VendorPage() {
       <CreateVendorFab />
       <VendorList
         vendors={[vendor]}
-        onCreate={() => dispatch(modalOpened("createVendor"))}
-        onEdit={(name) => dispatch(modalOpened("updateVendor", { name }))}
+        onCreate={() => dispatch(modalOpened("vendor"))}
+        onEdit={(name) => dispatch(modalOpened("vendor", { name }))}
         onDelete={() => {}}
       />
       <VendorDialogs />

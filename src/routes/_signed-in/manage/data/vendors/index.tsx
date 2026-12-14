@@ -86,8 +86,8 @@ function RouteComponent() {
           {(visibleVendors) => (
             <VendorList
               vendors={visibleVendors}
-              onCreate={() => dispatch(modalOpened("createVendor"))}
-              onEdit={(name) => dispatch(modalOpened("updateVendor", { name }))}
+              onCreate={() => dispatch(modalOpened("vendor"))}
+              onEdit={(name) => dispatch(modalOpened("vendor", { name }))}
               onDelete={(name) =>
                 confirm({
                   heroIcon: <MdSymbol>delete</MdSymbol>,

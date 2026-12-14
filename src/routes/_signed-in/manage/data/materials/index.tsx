@@ -86,8 +86,8 @@ function RouteComponent() {
           {(visibleMaterials) => (
             <MaterialList
               materials={visibleMaterials}
-              onCreate={() => dispatch(modalOpened("createMaterial"))}
-              onEdit={(name) => dispatch(modalOpened("updateMaterial", { name }))}
+              onCreate={() => dispatch(modalOpened("material"))}
+              onEdit={(name) => dispatch(modalOpened("material", { name }))}
               onDelete={(name) =>
                 confirm({
                   heroIcon: <MdSymbol>delete</MdSymbol>,

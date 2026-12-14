@@ -16,7 +16,7 @@ import { Dialog, DialogContent } from "#/shared/components/dialog";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field";
 import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
-import { modalClosed, modalOpened, selectModalOpen, selectModalProps } from "#/shared/store/ui";
+import { modalClosed, modalOpened, selectModalProps } from "#/shared/store/ui";
 
 const routeApi = getRouteApi("/_signed-in/manage/data/materials/");
 const formSchema = v.object({
@@ -31,7 +31,7 @@ export function CreateMaterialFab() {
       size="medium"
       icon={<MdSymbol>add</MdSymbol>}
       tooltip={copy.create}
-      onClick={() => dispatch(modalOpened("createMaterial"))}
+      onClick={() => dispatch(modalOpened("material"))}
     />
   );
 }
@@ -44,7 +44,6 @@ function MaterialForm({ original }: MaterialFormProps) {
   const { supabase } = routeApi.useRouteContext();
   const dispatch = useAppDispatch();
   const formId = useId();
-  const modal = original === undefined ? "createMaterial" : "updateMaterial";
   const form = f.useForm({
     schema: formSchema,
     initialInput: { name: original?.name ?? "" },
@@ -61,7 +60,7 @@ function MaterialForm({ original }: MaterialFormProps) {
       onCancel={(event) => {
         if (form.isSubmitting) event.preventDefault();
       }}
-      onClose={() => dispatch(modalClosed(modal))}
+      onClose={() => dispatch(modalClosed("material"))}
     >
       {({ close, requestClose }) => (
         <DialogContent
@@ -118,7 +117,7 @@ function SelectedMaterialDialog({ name }: { name: string }) {
   if (material) return <MaterialForm original={material} />;
 
   return (
-    <Dialog open closedby="closerequest" onClose={() => dispatch(modalClosed("updateMaterial"))}>
+    <Dialog open closedby="closerequest" onClose={() => dispatch(modalClosed("material"))}>
       {({ requestClose }) => (
         <DialogContent
           title={copy.edit}
@@ -137,19 +136,17 @@ function SelectedMaterialDialog({ name }: { name: string }) {
 
 export function MaterialDialogs() {
   const dispatch = useAppDispatch();
-  const createOpen = useAppSelector((state) => selectModalOpen(state, "createMaterial"));
-  const selected = useAppSelector((state) => selectModalProps(state, "updateMaterial"));
+  const selected = useAppSelector((state) => selectModalProps(state, "material"));
   useEffect(
     () => () => {
-      dispatch(modalClosed("createMaterial"));
-      dispatch(modalClosed("updateMaterial"));
+      dispatch(modalClosed("material"));
     },
     [dispatch],
   );
-  return (
-    <>
-      {createOpen && <MaterialForm />}
-      {selected && <SelectedMaterialDialog key={selected.name} name={selected.name} />}
-    </>
+  if (!selected) return null;
+  return selected.name === undefined ? (
+    <MaterialForm />
+  ) : (
+    <SelectedMaterialDialog key={selected.name} name={selected.name} />
   );
 }

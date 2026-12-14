@@ -96,8 +96,8 @@ function RouteComponent() {
           {(visibleManufacturers) => (
             <ManufacturerList
               manufacturers={visibleManufacturers}
-              onCreate={() => dispatch(modalOpened("createManufacturer"))}
-              onEdit={(name) => dispatch(modalOpened("updateManufacturer", { name }))}
+              onCreate={() => dispatch(modalOpened("manufacturer"))}
+              onEdit={(name) => dispatch(modalOpened("manufacturer", { name }))}
               onDelete={(name) =>
                 confirm({
                   heroIcon: <MdSymbol>delete</MdSymbol>,

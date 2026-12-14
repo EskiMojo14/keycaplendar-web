@@ -27,7 +27,7 @@ import { Dialog, DialogContent } from "#/shared/components/dialog";
 import { MdSymbol } from "#/shared/components/symbol";
 import { AutocompleteField, TextField } from "#/shared/components/text-field";
 import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
-import { modalClosed, modalOpened, selectModalOpen, selectModalProps } from "#/shared/store/ui";
+import { modalClosed, modalOpened, selectModalProps } from "#/shared/store/ui";
 import { promiseAllKeyed } from "#/utils";
 
 const routeApi = getRouteApi("/_signed-in/manage/data/profiles/");
@@ -53,7 +53,7 @@ export function CreateProfileFab() {
       size="medium"
       icon={<MdSymbol>add</MdSymbol>}
       tooltip={copy.create}
-      onClick={() => dispatch(modalOpened("createProfile"))}
+      onClick={() => dispatch(modalOpened("profile"))}
     />
   );
 }
@@ -66,7 +66,6 @@ function ProfileForm({ original }: ProfileFormProps) {
   const { supabase } = routeApi.useRouteContext();
   const dispatch = useAppDispatch();
   const formId = useId();
-  const modal = original === undefined ? "createProfile" : "updateProfile";
   const [manufacturers, materials] = useSuspenseQueries({
     queries: [getAllManufacturers(supabase), getAllMaterials(supabase)],
   });
@@ -104,7 +103,7 @@ function ProfileForm({ original }: ProfileFormProps) {
         if (form.isSubmitting) event.preventDefault();
       }}
       onClose={() => {
-        dispatch(modalClosed(modal));
+        dispatch(modalClosed("profile"));
         if (original === undefined) {
           queueMicrotask(() => {
             const addProfile = [...document.querySelectorAll<HTMLButtonElement>("button")].find(
@@ -236,20 +235,20 @@ function ProfileForm({ original }: ProfileFormProps) {
 }
 
 function ProfileFormFallback({
-  modal,
+  editing,
   error,
   retry,
 }: {
-  modal: "createProfile" | "updateProfile";
+  editing: boolean;
   error?: boolean;
   retry?: () => void;
 }) {
   const dispatch = useAppDispatch();
   return (
-    <Dialog open closedby="closerequest" onClose={() => dispatch(modalClosed(modal))}>
+    <Dialog open closedby="closerequest" onClose={() => dispatch(modalClosed("profile"))}>
       {({ requestClose }) => (
         <DialogContent
-          title={modal === "createProfile" ? copy.create : copy.edit}
+          title={editing ? copy.edit : copy.create}
           actions={
             <>
               <Button color="text" onClick={() => requestClose()}>
@@ -267,7 +266,6 @@ function ProfileFormFallback({
 }
 
 function ProfileFormBoundary({ original }: ProfileFormProps) {
-  const modal = original === undefined ? "createProfile" : "updateProfile";
   return (
     <QueryErrorResetBoundary>
       {() => (
@@ -276,7 +274,7 @@ function ProfileFormBoundary({ original }: ProfileFormProps) {
           onCatch={(error) => console.error("Could not load profile options", error)}
           errorComponent={ProfileFormError}
         >
-          <Suspense fallback={<ProfileFormFallback modal={modal} />}>
+          <Suspense fallback={<ProfileFormFallback editing={original !== undefined} />}>
             <ProfileForm original={original} />
           </Suspense>
         </CatchBoundary>
@@ -287,10 +285,10 @@ function ProfileFormBoundary({ original }: ProfileFormProps) {
 
 function ProfileFormError({ reset }: ErrorComponentProps) {
   const queryReset = useQueryErrorResetBoundary();
-  const createOpen = useAppSelector((state) => selectModalOpen(state, "createProfile"));
+  const selected = useAppSelector((state) => selectModalProps(state, "profile"));
   return (
     <ProfileFormFallback
-      modal={createOpen ? "createProfile" : "updateProfile"}
+      editing={selected?.name !== undefined}
       error
       retry={() => {
         queryReset.reset();
@@ -315,7 +313,7 @@ function SelectedProfileDialog({ name }: SelectedProfileDialogProps) {
   if (profile) return <ProfileFormBoundary original={profile} />;
 
   return (
-    <Dialog open closedby="closerequest" onClose={() => dispatch(modalClosed("updateProfile"))}>
+    <Dialog open closedby="closerequest" onClose={() => dispatch(modalClosed("profile"))}>
       {({ requestClose }) => (
         <DialogContent
           title={copy.edit}
@@ -334,19 +332,17 @@ function SelectedProfileDialog({ name }: SelectedProfileDialogProps) {
 
 export function ProfileDialogs() {
   const dispatch = useAppDispatch();
-  const createOpen = useAppSelector((state) => selectModalOpen(state, "createProfile"));
-  const selected = useAppSelector((state) => selectModalProps(state, "updateProfile"));
+  const selected = useAppSelector((state) => selectModalProps(state, "profile"));
   useEffect(
     () => () => {
-      dispatch(modalClosed("createProfile"));
-      dispatch(modalClosed("updateProfile"));
+      dispatch(modalClosed("profile"));
     },
     [dispatch],
   );
-  return (
-    <>
-      {createOpen && <ProfileFormBoundary />}
-      {selected && <SelectedProfileDialog key={selected.name} name={selected.name} />}
-    </>
+  if (!selected) return null;
+  return selected.name === undefined ? (
+    <ProfileFormBoundary />
+  ) : (
+    <SelectedProfileDialog key={selected.name} name={selected.name} />
   );
 }

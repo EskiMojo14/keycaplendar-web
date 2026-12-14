@@ -53,8 +53,8 @@ function DesignerPage() {
       <CreateDesignerFab />
       <DesignerList
         designers={[alice]}
-        onCreate={() => dispatch(modalOpened("createDesigner"))}
-        onEdit={(username) => dispatch(modalOpened("updateDesigner", { username }))}
+        onCreate={() => dispatch(modalOpened("designer"))}
+        onEdit={(username) => dispatch(modalOpened("designer", { username }))}
         onDelete={() => {}}
       />
       <DesignerDialogs />
@@ -121,6 +121,22 @@ export const Edit = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Edit Alice" }));
     await expect(canvas.getByRole("textbox", { name: "Name" })).toHaveValue("Alice");
+  },
+});
+
+export const CreateAfterEditing = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Edit Alice" }));
+    await expect(canvas.getByRole("textbox", { name: "Name" })).toHaveValue("Alice");
+    await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));
+    await waitFor(() =>
+      expect(canvas.queryByRole("alertdialog", { name: "Edit designer" })).not.toBeInTheDocument(),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Create designer" }));
+    await waitFor(() =>
+      expect(canvas.getByRole("alertdialog", { name: "Create designer" })).toBeVisible(),
+    );
+    await expect(canvas.getByRole("textbox", { name: "Name" })).toHaveValue("");
   },
 });
 
