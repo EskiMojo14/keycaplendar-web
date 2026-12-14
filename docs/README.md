@@ -83,6 +83,8 @@ verified project decisions.
   controls, mixed and error states, form grouping, and MD3 measurements.
 - [Selection typography](selection-typography.md): Emphasized text tokens for
   selected states and layout-stable labels with `WillEmphasize`.
+- [Text pulse](text-pulse.md): One-shot text emphasis, continuous work labels,
+  replay boundaries, and accessible, restrained use.
 - [Text fields](text-fields.md): Outlined MD3 inputs and bounded auto-growing textareas,
   floating/notched labels, supporting/error text, native forms and accessible icon actions.
 - [Search bar](search-bar.md): Search input and adaptive suggestions, native forms and trailing actions.

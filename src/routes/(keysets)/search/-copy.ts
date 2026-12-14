@@ -32,7 +32,7 @@ export const metadata = {
 } as const;
 
 export const emptyState = {
-  title: "Find your next favourite keyset",
+  title: "Looking for a particular keyset?",
   supporting: "Enter a keyset name in the search bar above.",
 } as const;
 

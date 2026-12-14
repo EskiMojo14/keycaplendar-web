@@ -846,7 +846,7 @@ test("search is available from the navigation and by direct link", async ({
   await expect(navigationBar.getLink("Explore")).not.toHaveAttribute("aria-current", "page");
   await expect(page.getByRole("searchbox", { name: "Search keysets" })).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "Find your next favourite keyset" }),
+    page.getByRole("heading", { name: "Looking for a particular keyset?" }),
   ).toBeVisible();
   await page.reload();
   await expect(page.getByRole("searchbox", { name: "Search keysets" })).toBeVisible();
