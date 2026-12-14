@@ -407,7 +407,12 @@ Colors WA, GTL, RA, VCJ, BFK, YDB',
 ON CONFLICT (id) DO NOTHING;
 
 UPDATE public.keysets
-SET manufacturer = 'Keyreative', material = 'PBT'
+SET manufacturer = 'Keyreative',
+    material = 'PBT',
+    eta = '2021-01-01',
+    eta_precision = 'month',
+    original_eta = '2020-10-01',
+    original_eta_precision = 'month'
 WHERE id = '4RISZuuZy4k9O6467FHm';
 
 INSERT INTO public.keysets (
