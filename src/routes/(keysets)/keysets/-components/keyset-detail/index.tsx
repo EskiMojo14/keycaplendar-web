@@ -202,7 +202,7 @@ export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
                 </DescriptionListItem>
               )}
               {keyset.material && (
-                <DescriptionListItem term={copy.material} leading={<MdSymbol>category</MdSymbol>}>
+                <DescriptionListItem term={copy.material} leading={<MdSymbol>texture</MdSymbol>}>
                   {keyset.material}
                 </DescriptionListItem>
               )}
