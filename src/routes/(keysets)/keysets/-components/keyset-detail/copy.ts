@@ -39,6 +39,7 @@ export const eta = "ETA";
 export const originalEta = "Original ETA";
 export const shipDate = "Ship date";
 export const shipped = "Shipped";
+export const notShipped = "Not shipped";
 export const vendorListings = "Vendor listings";
 export const unlistedKitPrices = "Kit prices without a listing";
 export const periodJoiner = ", ";
