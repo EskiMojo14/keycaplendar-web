@@ -12,7 +12,7 @@ import * as keysetNameCopy from "#/routes/(keysets)/-keyset-name-copy";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
 import { ExternalLinkButton } from "#/shared/components/buttons/button";
 import { Carousel } from "#/shared/components/carousel";
-import { StatusChip } from "#/shared/components/chip";
+import { ColourChip, StatusChip } from "#/shared/components/chip";
 import { Lightbox } from "#/shared/components/lightbox";
 import { DescriptionList, DescriptionListItem } from "#/shared/components/list/description";
 import { MarkdownPreview } from "#/shared/components/markdown/preview";
@@ -48,7 +48,6 @@ interface KeysetDetailProps {
     | "colorway"
     | "revision"
     | "seed_color"
-    | "keyset_colors"
     | "designers"
     | "thumbnail"
     | "supplemental_images"
@@ -68,6 +67,7 @@ interface KeysetDetailProps {
     | "original_eta_precision"
     | "notes"
   > & {
+    keyset_colors: KeysetDetailData["keyset_colors"];
     profile_info: KeysetDetailData["profile_info"];
     listings?: KeysetDetailData["listings"];
     kit_prices?: KeysetDetailData["kit_prices"];
@@ -178,6 +178,10 @@ export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
     });
   }, []);
   const palette = keysetPalette(keyset);
+  const colourGroups = Map.groupBy(
+    keyset.keyset_colors.filter((colour) => !colour.is_generic),
+    (colour) => colour.system_name,
+  );
   const designers = formatKeysetDesigners(keyset.designers);
   const transitionName = keysetTransitionName(keyset.id);
   const name = keysetNameCopy.name(keyset);
@@ -357,6 +361,32 @@ export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
             </section>
           )}
         </div>
+        {colourGroups.size > 0 && (
+          <section>
+            <h2 {...bem("colours-heading")}>{copy.colours}</h2>
+            {Array.from(colourGroups, ([system, colours]) => (
+              <section key={system} {...bem("colour-group")}>
+                <h3 {...bem("colour-system")}>{system}</h3>
+                <ul {...bem("colours")}>
+                  {colours.map((colour) => (
+                    <li key={colour.color_code}>
+                      {colour.hex ? (
+                        <ColourChip hex={colour.hex}>{colour.color_code}</ColourChip>
+                      ) : (
+                        <StatusChip
+                          {...bem("unknown-colour")}
+                          icon={<MdSymbol>format_color_fill</MdSymbol>}
+                        >
+                          {colour.color_code}
+                        </StatusChip>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </section>
+        )}
         <KeysetListings
           listings={keyset.listings}
           kitPrices={keyset.kit_prices}

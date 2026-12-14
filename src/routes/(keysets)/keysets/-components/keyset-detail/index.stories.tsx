@@ -74,6 +74,53 @@ export const WithSeedColour = meta.story({
   },
 });
 
+export const ColourSystems = meta.story({
+  args: {
+    keyset: {
+      ...katLich,
+      thumbnail: katLichThumbnail,
+      keyset_colors: [
+        ...katLich.keyset_colors,
+        {
+          system_name: "RAL",
+          color_code: "9003",
+          hex: "#ecece7",
+          is_primary: false,
+          is_accent: false,
+          is_generic: false,
+        },
+        {
+          system_name: "RAL",
+          color_code: "Unknown hex",
+          hex: null,
+          is_primary: false,
+          is_accent: false,
+          is_generic: false,
+        },
+        {
+          system_name: "Generic",
+          color_code: "Purple",
+          hex: "#800080",
+          is_primary: false,
+          is_accent: false,
+          is_generic: true,
+        },
+      ],
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { name: "Colours" })).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "Pantone" })).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "RAL" })).toBeVisible();
+    await expect(canvas.getByText("Unknown hex")).toBeVisible();
+    await expect(canvas.queryByText("Purple")).not.toBeInTheDocument();
+  },
+});
+
+export const ColourSystemsOnPhone = ColourSystems.extend({
+  globals: { viewport: { value: "mobile2", isRotated: false } },
+});
+
 export const MoreImages = meta.story({
   args: {
     keyset: {

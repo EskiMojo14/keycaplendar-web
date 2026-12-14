@@ -30,6 +30,7 @@ export const katLich: KeysetDetailData = {
       color_code: "2085 C",
       is_primary: true,
       is_accent: false,
+      is_generic: false,
       hex: "#dfcde7",
     },
     {
@@ -37,6 +38,7 @@ export const katLich: KeysetDetailData = {
       color_code: "2008 C",
       is_primary: false,
       is_accent: true,
+      is_generic: false,
       hex: "#eec06e",
     },
   ],
