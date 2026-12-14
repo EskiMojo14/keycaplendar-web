@@ -412,7 +412,9 @@ SET manufacturer = 'Keyreative',
     eta = '2021-01-01',
     eta_precision = 'month',
     original_eta = '2020-10-01',
-    original_eta_precision = 'month'
+    original_eta_precision = 'month',
+    ship_date = '2021-04-01',
+    ship_date_precision = 'month'
 WHERE id = '4RISZuuZy4k9O6467FHm';
 
 INSERT INTO public.keysets (
