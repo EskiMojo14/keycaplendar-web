@@ -1,0 +1,54 @@
+.text-pulse {
+  display: inline grid;
+  place-items: start;
+  &--once {
+    --text-pulse-animation: text-pulse-once;
+    --text-pulse-iterations: 1;
+
+    .text-pulse__pulses > span {
+      font-weight: var(--font-weight-fallback, 400);
+    }
+  }
+  &__content,
+  &__pulses {
+    grid-area: 1 / 1;
+  }
+  &__content {
+    font-weight: var(--font-weight-end, 900);
+    color: transparent;
+    user-select: none;
+  }
+  &__pulses > span {
+    animation: var(--text-pulse-animation, text-pulse) var(--md-sys-motion-duration-extra-long3)
+      var(--md-sys-motion-spring-slow-effects) var(--text-pulse-iterations, infinite);
+    animation-delay: calc(var(--idx) * var(--md-sys-motion-duration-short1));
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &__pulses > span {
+      animation: none;
+      font-weight: var(--font-weight-fallback, 400);
+    }
+  }
+}
+
+@keyframes text-pulse-once {
+  0%,
+  100% {
+    font-weight: var(--font-weight-fallback, 400);
+  }
+  50% {
+    font-weight: var(--font-weight-end, 900);
+  }
+}
+
+@keyframes text-pulse {
+  0% {
+    font-weight: var(--font-weight-start, 100);
+  }
+  50% {
+    font-weight: var(--font-weight-end, 900);
+  }
+  100% {
+    font-weight: var(--font-weight-start, 100);
+  }
+}
