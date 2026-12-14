@@ -58,6 +58,7 @@ interface IconButtonOptions extends NativeIconButtonProps, IconButtonAppearance 
 
 type IconButtonTooltipProps = Pick<TooltipProps, "tooltipOpts" | "popoverRef"> & {
   tooltip: string;
+  tooltipAsLabel?: boolean;
 };
 
 export type IconButtonProps = IconButtonOptions & IconButtonTooltipProps;
@@ -179,13 +180,23 @@ function IconButtonBase({
 
 const IconButtonWithTooltip = withTooltip(IconButtonBase);
 
-export function IconButton({ tooltip, ...props }: IconButtonProps) {
+export function IconButton({ tooltip, tooltipAsLabel = true, ...props }: IconButtonProps) {
   if (typeof tooltip !== "string" || !tooltip.trim()) {
     throw new Error("Icon buttons require a non-empty tooltip");
   }
+  if (!tooltipAsLabel && !props["aria-label"] && !props["aria-labelledby"]) {
+    throw new Error("Icon buttons without a tooltip label require an accessible name");
+  }
   // Other controls can reference this trigger as a label; ARIA does not follow
   // nested aria-labelledby references when computing their names.
-  return <IconButtonWithTooltip aria-label={tooltip} {...props} tooltip={tooltip} tooltipAsLabel />;
+  return (
+    <IconButtonWithTooltip
+      {...props}
+      aria-label={tooltipAsLabel ? tooltip : props["aria-label"]}
+      tooltip={tooltip}
+      tooltipAsLabel={tooltipAsLabel}
+    />
+  );
 }
 
 function ExternalLinkIconButtonBase({
@@ -289,16 +300,23 @@ function ExternalLinkIconButtonBase({
 
 const ExternalLinkIconButtonWithTooltip = withTooltip(ExternalLinkIconButtonBase);
 
-export function ExternalLinkIconButton({ tooltip, ...props }: ExternalLinkIconButtonProps) {
+export function ExternalLinkIconButton({
+  tooltip,
+  tooltipAsLabel = true,
+  ...props
+}: ExternalLinkIconButtonProps) {
   if (typeof tooltip !== "string" || !tooltip.trim()) {
     throw new Error("Icon buttons require a non-empty tooltip");
+  }
+  if (!tooltipAsLabel && !props["aria-label"] && !props["aria-labelledby"]) {
+    throw new Error("Icon buttons without a tooltip label require an accessible name");
   }
   return (
     <ExternalLinkIconButtonWithTooltip
       {...props}
-      aria-label={tooltip}
+      aria-label={tooltipAsLabel ? tooltip : props["aria-label"]}
       tooltip={tooltip}
-      tooltipAsLabel
+      tooltipAsLabel={tooltipAsLabel}
     />
   );
 }

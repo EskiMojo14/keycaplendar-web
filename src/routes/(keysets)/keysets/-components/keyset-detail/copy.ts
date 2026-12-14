@@ -28,6 +28,7 @@ export const unlistedKitPrices = "Kit prices without a listing";
 export const periodJoiner = ", ";
 
 export const openPage = "Open page";
+export const openListingTooltip = "Open";
 
 export function openVendorListing(vendorName: string) {
   return `Open ${vendorName} listing`;

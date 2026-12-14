@@ -251,7 +251,9 @@ export function AdminUserItem({
         <IconButton
           width="narrow"
           color="outlined"
-          tooltip={copy.userItem.editorAccess.label(displayName)}
+          tooltip={copy.userItem.editorAccess.tooltip}
+          tooltipAsLabel={false}
+          aria-label={copy.userItem.editorAccess.label(displayName)}
           aria-description={
             draft.isEditor
               ? copy.userItem.editorAccess.remove.label

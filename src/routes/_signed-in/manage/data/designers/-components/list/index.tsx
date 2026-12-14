@@ -1,6 +1,7 @@
 import { materialShape } from "@kyralabs/m3e-shapes";
 import bem from "react-bem-helper";
 
+import * as dataCopy from "#/routes/_signed-in/manage/data/-copy";
 import * as copy from "#/routes/_signed-in/manage/data/designers/-copy";
 import type { Designer } from "#/routes/_signed-in/manage/data/designers/-query";
 import { Button } from "#/shared/components/buttons/button";
@@ -47,7 +48,9 @@ export function DesignerList({ designers, onCreate, onEdit, onDelete }: Designer
               <IconButton
                 width="narrow"
                 icon={<MdSymbol>edit</MdSymbol>}
-                tooltip={copy.editLabel(designer.username)}
+                tooltip={dataCopy.edit}
+                tooltipAsLabel={false}
+                aria-label={copy.editLabel(designer.username)}
                 onClick={() => onEdit(designer.username)}
               />
               <IconButton
@@ -55,7 +58,9 @@ export function DesignerList({ designers, onCreate, onEdit, onDelete }: Designer
                 color="outlined"
                 className="data-management-delete-button"
                 icon={<MdSymbol>delete</MdSymbol>}
-                tooltip={copy.deleteLabel(designer.username)}
+                tooltip={dataCopy.deleteAction}
+                tooltipAsLabel={false}
+                aria-label={copy.deleteLabel(designer.username)}
                 disabled={!designer.can_delete}
                 onClick={() => onDelete(designer.username)}
               />

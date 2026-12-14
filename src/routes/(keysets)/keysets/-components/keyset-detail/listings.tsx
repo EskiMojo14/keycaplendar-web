@@ -90,7 +90,9 @@ function ListingItem({ listing }: ListingItemProps) {
         <ExternalLinkIconButton
           {...linkProps}
           icon={<MdSymbol>open_in_new</MdSymbol>}
-          tooltip={copy.openVendorListing(listing.vendor_name)}
+          tooltip={copy.openListingTooltip}
+          tooltipAsLabel={false}
+          aria-label={copy.openVendorListing(listing.vendor_name)}
           color="outlined"
         />
       }

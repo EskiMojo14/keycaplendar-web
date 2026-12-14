@@ -1,6 +1,7 @@
 import { materialShape } from "@kyralabs/m3e-shapes";
 import bem from "react-bem-helper";
 
+import * as dataCopy from "#/routes/_signed-in/manage/data/-copy";
 import * as copy from "#/routes/_signed-in/manage/data/materials/-copy";
 import type { Material } from "#/routes/_signed-in/manage/data/materials/-query";
 import { Button } from "#/shared/components/buttons/button";
@@ -47,7 +48,9 @@ export function MaterialList({ materials, onCreate, onEdit, onDelete }: Material
               <IconButton
                 width="narrow"
                 icon={<MdSymbol>edit</MdSymbol>}
-                tooltip={copy.editLabel(material.name)}
+                tooltip={dataCopy.edit}
+                tooltipAsLabel={false}
+                aria-label={copy.editLabel(material.name)}
                 onClick={() => onEdit(material.name)}
               />
               <IconButton
@@ -55,7 +58,9 @@ export function MaterialList({ materials, onCreate, onEdit, onDelete }: Material
                 color="outlined"
                 className="data-management-delete-button"
                 icon={<MdSymbol>delete</MdSymbol>}
-                tooltip={copy.deleteLabel(material.name)}
+                tooltip={dataCopy.deleteAction}
+                tooltipAsLabel={false}
+                aria-label={copy.deleteLabel(material.name)}
                 disabled={material.keyset_count > 0}
                 onClick={() => onDelete(material.name)}
               />

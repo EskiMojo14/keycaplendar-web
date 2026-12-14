@@ -122,9 +122,7 @@ export const Editing = meta.story({
     await expect(editorToggle).toHaveAttribute("aria-pressed", "false");
     await userEvent.tab();
     await userEvent.tab();
-    await expect(await canvas.findByRole("tooltip")).toHaveTextContent(
-      "Editor access for Alex Morgan",
-    );
+    await expect(await canvas.findByRole("tooltip")).toHaveTextContent("Editor access");
     await userEvent.keyboard("{Escape}");
     await userEvent.click(editorToggle);
     await waitFor(() =>

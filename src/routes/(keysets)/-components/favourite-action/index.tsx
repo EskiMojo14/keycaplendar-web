@@ -138,6 +138,7 @@ export function FavouriteIconButton({
       size={size}
       aria-label={copy.favourites.label(name)}
       tooltip={copy.favourites.tooltip}
+      tooltipAsLabel={false}
       selected={displayedSelection}
       aria-disabled={selected === undefined || isMutating}
       icon={<MdSymbol fill={displayedSelection}>favorite</MdSymbol>}

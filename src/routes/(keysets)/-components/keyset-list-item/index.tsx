@@ -135,7 +135,9 @@ export function KeysetListItem({
               to="/manage/keysets/edit/$id"
               params={{ id: keyset.id }}
               icon={<MdSymbol>edit</MdSymbol>}
-              tooltip={copy.edit(name)}
+              tooltip={copy.editTooltip}
+              tooltipAsLabel={false}
+              aria-label={copy.edit(name)}
             />
           )}
           {account && (

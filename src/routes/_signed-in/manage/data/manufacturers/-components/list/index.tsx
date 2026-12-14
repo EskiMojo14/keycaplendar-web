@@ -1,6 +1,7 @@
 import { materialShape } from "@kyralabs/m3e-shapes";
 import bem from "react-bem-helper";
 
+import * as dataCopy from "#/routes/_signed-in/manage/data/-copy";
 import * as copy from "#/routes/_signed-in/manage/data/manufacturers/-copy";
 import type { Manufacturer } from "#/routes/_signed-in/manage/data/manufacturers/-query";
 import { Button } from "#/shared/components/buttons/button";
@@ -58,7 +59,9 @@ export function ManufacturerList({
               <IconButton
                 width="narrow"
                 icon={<MdSymbol>edit</MdSymbol>}
-                tooltip={copy.editLabel(manufacturer.name)}
+                tooltip={dataCopy.edit}
+                tooltipAsLabel={false}
+                aria-label={copy.editLabel(manufacturer.name)}
                 onClick={() => onEdit(manufacturer.name)}
               />
               <IconButton
@@ -66,7 +69,9 @@ export function ManufacturerList({
                 color="outlined"
                 className="data-management-delete-button"
                 icon={<MdSymbol>delete</MdSymbol>}
-                tooltip={copy.deleteLabel(manufacturer.name)}
+                tooltip={dataCopy.deleteAction}
+                tooltipAsLabel={false}
+                aria-label={copy.deleteLabel(manufacturer.name)}
                 disabled={manufacturer.keyset_count > 0}
                 onClick={() => onDelete(manufacturer.name)}
               />

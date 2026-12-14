@@ -163,7 +163,9 @@ export function SearchSuggestions({
                 <IconButton
                   color="standard"
                   size="small"
-                  tooltip={copy.removeSuggestion(suggestion.value)}
+                  tooltip={copy.removeTooltip}
+                  tooltipAsLabel={false}
+                  aria-label={copy.removeSuggestion(suggestion.value)}
                   icon={<MdSymbol>close</MdSymbol>}
                   onClick={() => {
                     focusInput();

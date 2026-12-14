@@ -1,6 +1,7 @@
 import { materialShape } from "@kyralabs/m3e-shapes";
 import bem from "react-bem-helper";
 
+import * as dataCopy from "#/routes/_signed-in/manage/data/-copy";
 import * as copy from "#/routes/_signed-in/manage/data/vendors/-copy";
 import type { Vendor } from "#/routes/_signed-in/manage/data/vendors/-query";
 import { Button } from "#/shared/components/buttons/button";
@@ -53,7 +54,9 @@ export function VendorList({ vendors, onCreate, onEdit, onDelete }: VendorListPr
               <IconButton
                 width="narrow"
                 icon={<MdSymbol>edit</MdSymbol>}
-                tooltip={copy.editLabel(vendor.name)}
+                tooltip={dataCopy.edit}
+                tooltipAsLabel={false}
+                aria-label={copy.editLabel(vendor.name)}
                 onClick={() => onEdit(vendor.name)}
               />
               <IconButton
@@ -61,7 +64,9 @@ export function VendorList({ vendors, onCreate, onEdit, onDelete }: VendorListPr
                 color="outlined"
                 className="data-management-delete-button"
                 icon={<MdSymbol>delete</MdSymbol>}
-                tooltip={copy.deleteLabel(vendor.name)}
+                tooltip={dataCopy.deleteAction}
+                tooltipAsLabel={false}
+                aria-label={copy.deleteLabel(vendor.name)}
                 onClick={() => onDelete(vendor.name)}
               />
             </>
