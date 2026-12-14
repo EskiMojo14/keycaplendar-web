@@ -57,7 +57,7 @@ export function KeysetCard({
   keyset,
   headingLevel = 2,
   favouriteSelected,
-  suspendPalette = true,
+  suspendPalette = false,
   transitionEnabled = true,
   transitionOccurrence,
   className,

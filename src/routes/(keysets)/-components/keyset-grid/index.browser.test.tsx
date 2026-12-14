@@ -38,7 +38,7 @@ interface FavouriteResultsProps {
 
 function FavouriteResults({ Results, supabase }: FavouriteResultsProps) {
   const favourites = useFavourites(supabase, "test-account", pages);
-  return <Results keysets={keysets} favourites={favourites} suspendPalette={false} />;
+  return <Results keysets={keysets} favourites={favourites} />;
 }
 
 test.each([
@@ -113,7 +113,7 @@ test("signed-out users can open a card from its bottom edge", async () => {
   const first = { ...katLich, thumbnail: katLichThumbnail };
   const next = { ...wsMizu, thumbnail: wsMizuThumbnail };
   const { Wrapper, history } = await createRouteContextWrapper();
-  await page.renderWithProviders(<KeysetGrid keysets={[first, next]} suspendPalette={false} />, {
+  await page.renderWithProviders(<KeysetGrid keysets={[first, next]} />, {
     wrapper: Wrapper,
   });
   const card = page.getByRole("article", { name: "WS Mizu" });
@@ -130,17 +130,16 @@ test.each([
   const next = { ...wsMizu, thumbnail: wsMizuThumbnail };
   using transitions = vi.spyOn(Element.prototype, "startViewTransition");
   const { Wrapper } = await createRouteContextWrapper();
-  const { rerender } = await page.renderWithProviders(
-    <Results keysets={[first]} suspendPalette={false} />,
-    { wrapper: Wrapper },
-  );
+  const { rerender } = await page.renderWithProviders(<Results keysets={[first]} />, {
+    wrapper: Wrapper,
+  });
   const original = page.getByRole("link", { name: "KAT Lich", exact: true }).element();
-  await rerender(<Results keysets={[first, next]} suspendPalette={false} />);
+  await rerender(<Results keysets={[first, next]} />);
   await expect.element(page.getByRole("link", { name: "WS Mizu", exact: true })).toBeVisible();
   expect(page.getByRole("link", { name: "KAT Lich", exact: true }).element()).toBe(original);
   expect(transitions).not.toHaveBeenCalled();
 
-  await rerender(<Results keysets={[next, first]} suspendPalette={false} />);
+  await rerender(<Results keysets={[next, first]} />);
   await expect.poll(() => transitions.mock.calls.length).toBe(1);
   expect(page.getByRole("link", { name: "KAT Lich", exact: true }).element()).toBe(original);
 });

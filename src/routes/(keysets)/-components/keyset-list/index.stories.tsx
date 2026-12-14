@@ -22,7 +22,7 @@ const keysets = [lichResult, { ...wsMizu, thumbnail: wsMizuThumbnail, designers:
 const meta = preview.meta({
   title: "Features/Keyset/List",
   component: KeysetList,
-  args: { keysets },
+  args: { keysets, suspendPalette: true },
   parameters: {
     layout: "fullscreen",
     controls: { include: ["groupBy", "designerOrder"] },
@@ -87,7 +87,12 @@ function PaginatedList() {
   }));
   return (
     <>
-      <KeysetList keysets={loadedKeysets} orderedEntries={orderedEntries} groupBy="designer" />
+      <KeysetList
+        keysets={loadedKeysets}
+        orderedEntries={orderedEntries}
+        groupBy="designer"
+        suspendPalette
+      />
       <Button onClick={() => setCount(count + 1)} disabled={count === paginatedKeysets.length}>
         Load more
       </Button>
@@ -237,7 +242,7 @@ function ReorderedList() {
   return (
     <>
       <Button onClick={() => setReversed(!reversed)}>Reverse order</Button>
-      <KeysetList keysets={reversed ? keysets.toReversed() : keysets} />
+      <KeysetList keysets={reversed ? keysets.toReversed() : keysets} suspendPalette />
     </>
   );
 }
@@ -247,7 +252,7 @@ function FilteredList() {
   return (
     <>
       <Button onClick={() => setFiltered(!filtered)}>Toggle filter</Button>
-      <KeysetList keysets={filtered ? [lichResult] : keysets} />
+      <KeysetList keysets={filtered ? [lichResult] : keysets} suspendPalette />
     </>
   );
 }

@@ -34,7 +34,7 @@ const routeApi = getRouteApi("__root__");
 export function KeysetListItem({
   keyset,
   favouriteSelected,
-  suspendPalette = true,
+  suspendPalette = false,
   transitionEnabled = true,
   transitionOccurrence,
   resultTransitionEnabled = true,

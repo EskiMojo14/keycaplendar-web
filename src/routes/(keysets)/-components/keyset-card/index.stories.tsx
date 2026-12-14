@@ -33,6 +33,7 @@ const meta = preview.meta({
     fixture: "katLich",
     headingLevel: 2,
     containerWidth: 360,
+    suspendPalette: true,
   },
   parameters: {
     a11y: { test: "error" },

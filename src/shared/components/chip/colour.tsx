@@ -8,24 +8,37 @@ import { StatusChip } from "./status";
 export interface ColourChipProps extends Omit<ComponentPropsWithRef<"span">, "children" | "color"> {
   children: string;
   hex: string;
+  suspendPalette?: boolean;
 }
 
 const hexPattern = /^#[0-9a-f]{6}$/;
 const foreground = "--md-extended-color-on-color-container";
 const bem = BEMHelper("colour-chip");
 
-export function ColourChip({ children, hex, className, style, ...props }: ColourChipProps) {
+function getPaletteHex(hex: string) {
   if (hex.length !== 7 || !hexPattern.test(hex)) {
     throw new RangeError("Colour must be an opaque sRGB colour in lowercase #rrggbb format");
   }
 
-  const paletteHex = hex.slice(1);
+  return hex.slice(1);
+}
+
+export function ColourChip({
+  children,
+  hex,
+  suspendPalette = false,
+  className,
+  style,
+  ...props
+}: ColourChipProps) {
+  const paletteHex = getPaletteHex(hex);
+
   return (
     <>
       <link
         rel="stylesheet"
         href={`/extended-colors/v1/${paletteHex}.css`}
-        precedence="extended-color"
+        precedence={suspendPalette ? "extended-color" : undefined}
       />
       <StatusChip
         {...props}

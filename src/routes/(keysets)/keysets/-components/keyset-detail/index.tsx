@@ -75,9 +75,10 @@ interface KeysetDetailProps {
     kit_prices?: KeysetDetailData["kit_prices"];
   };
   actions?: ReactNode;
+  suspendPalette?: boolean;
 }
 
-export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
+export function KeysetDetail({ keyset, actions, suspendPalette = false }: KeysetDetailProps) {
   const clipId = useId();
   const [failedThumbnail, setFailedThumbnail] = useState<string | null>(null);
   const palette = keysetPalette(keyset);
@@ -206,7 +207,7 @@ export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
         </div>
         {keyset.notes && <MarkdownPreview value={keyset.notes} {...bem("notes")} />}
         <KeysetFacts keyset={keyset} />
-        <KeysetColours colours={keyset.keyset_colors} />
+        <KeysetColours colours={keyset.keyset_colors} suspendPalette={suspendPalette} />
         <KeysetListings
           listings={keyset.listings}
           kitPrices={keyset.kit_prices}

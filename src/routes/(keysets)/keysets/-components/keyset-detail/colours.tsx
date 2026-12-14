@@ -10,9 +10,10 @@ const bem = BEMHelper("keyset-detail");
 
 interface KeysetColoursProps {
   colours: KeysetDetailData["keyset_colors"];
+  suspendPalette?: boolean;
 }
 
-export function KeysetColours({ colours }: KeysetColoursProps) {
+export function KeysetColours({ colours, suspendPalette = false }: KeysetColoursProps) {
   const groups = Map.groupBy(
     colours.filter((colour) => !colour.is_generic),
     (colour) => colour.system_name,
@@ -29,7 +30,9 @@ export function KeysetColours({ colours }: KeysetColoursProps) {
             {systemColours.map((colour) => (
               <li key={colour.color_code}>
                 {colour.hex ? (
-                  <ColourChip hex={colour.hex}>{colour.color_code}</ColourChip>
+                  <ColourChip hex={colour.hex} suspendPalette={suspendPalette}>
+                    {colour.color_code}
+                  </ColourChip>
                 ) : (
                   <StatusChip
                     {...bem("unknown-colour")}
