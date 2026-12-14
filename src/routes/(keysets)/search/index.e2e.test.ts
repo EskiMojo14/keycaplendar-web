@@ -1651,7 +1651,9 @@ catalogueTest(
     await page.getByRole("button", { name: "Z-A" }).click();
     await expect(headings.first()).toHaveText(name(25));
     await expect(headings.last()).toHaveText(name(2));
-    await expect(page.getByText("Top 24 matches", { exact: true })).toBeVisible();
+    await expect(
+      page.locator(".text-pulse__content").filter({ hasText: /^Top 24 matches$/ }),
+    ).toBeVisible();
     await expect(
       page.getByRole("button", { name: "Sort", exact: true }),
     ).toHaveAccessibleDescription("Sort settings changed");
@@ -1774,7 +1776,9 @@ catalogueTest(
     const expectedNames = keysets.slice(0, 24).map(({ colorway }) => `${profile} ${colorway}`);
     await expect(results.getByRole("heading", { level: 2 })).toHaveText(expectedNames);
     await expect(results.getByText(designer, { exact: true })).toBeVisible();
-    await expect(results.getByRole("status")).toHaveText("Top 24 matches");
+    await expect(results.getByRole("status").locator(".text-pulse__content")).toHaveText(
+      "Top 24 matches",
+    );
 
     const lastName = `${profile} Match 26`;
     await searchPage.search.fill(lastName);

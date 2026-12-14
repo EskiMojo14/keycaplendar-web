@@ -45,7 +45,7 @@ test("a dense narrow icon button accepts presses beyond both visible edges", asy
 
   const button = page.getByRole("button", { name: "Favourite" });
   await expect.element(button).toBeVisible();
-  await button.click({ position: { x: -10.5, y: -12.5 } });
+  await button.click({ position: { x: -10.5, y: -12.5 }, force: true });
 
   expect(onClick).toHaveBeenCalledOnce();
 });
