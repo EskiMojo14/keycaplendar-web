@@ -1,8 +1,6 @@
-import type { Keyset, KeysetDetailData } from "#/shared/lib/keysets";
+import type { KeysetDetailData } from "#/shared/lib/keysets";
 
-type ExampleKeyset = Keyset & { profile_info: KeysetDetailData["profile_info"] };
-
-export const katLich: ExampleKeyset = {
+export const katLich: KeysetDetailData = {
   designers: ["eskimojo"],
   id: "4RISZuuZy4k9O6467FHm",
   short_id: "z1hjp97X8L",
@@ -42,6 +40,8 @@ export const katLich: ExampleKeyset = {
       hex: "#eec06e",
     },
   ],
+  listings: [],
+  kit_prices: [],
   supplemental_images: [],
   eta: null,
   eta_precision: null,
@@ -53,7 +53,7 @@ export const katLich: ExampleKeyset = {
   updated_at: "2021-04-01T00:00:00.000Z",
 };
 
-export const wsMizu: ExampleKeyset = {
+export const wsMizu: KeysetDetailData = {
   designers: ["Rensuya"],
   id: "GsZcIrsGIh6hHNtPQszm",
   short_id: "5JT0-qKbHv",
@@ -78,6 +78,8 @@ export const wsMizu: ExampleKeyset = {
   revision: null,
   seed_color: "#2e516b",
   keyset_colors: [],
+  listings: [],
+  kit_prices: [],
   supplemental_images: [],
   eta: null,
   eta_precision: null,
