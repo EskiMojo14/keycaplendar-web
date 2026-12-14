@@ -223,17 +223,17 @@ export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
             <section>
               <h2 {...bem("specifications-heading")}>{copy.shipping}</h2>
               <DescriptionList {...bem("specifications")}>
-                {keyset.eta && (
-                  <DescriptionListItem term={copy.eta} leading={<MdSymbol>share_eta</MdSymbol>}>
-                    {copy.shippingDate(keyset.eta, keyset.eta_precision)}
-                  </DescriptionListItem>
-                )}
                 {keyset.original_eta && (
                   <DescriptionListItem
                     term={copy.originalEta}
                     leading={<MdSymbol>history</MdSymbol>}
                   >
                     {copy.shippingDate(keyset.original_eta, keyset.original_eta_precision)}
+                  </DescriptionListItem>
+                )}
+                {keyset.eta && (
+                  <DescriptionListItem term={copy.eta} leading={<MdSymbol>share_eta</MdSymbol>}>
+                    {copy.shippingDate(keyset.eta, keyset.eta_precision)}
                   </DescriptionListItem>
                 )}
                 {keyset.shipped && keyset.ship_date && (

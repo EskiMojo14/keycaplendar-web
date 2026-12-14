@@ -30,7 +30,7 @@ test("shows available specifications as terms and values and omits missing facts
         thumbnail: "",
         manufacturer: "GMK",
         material: "ABS",
-        sculpt: ["Cherry", "OEM"],
+        sculpt: ["1", "2"],
       }}
     />,
   );
@@ -41,9 +41,7 @@ test("shows available specifications as terms and values and omits missing facts
   await expect.element(page.getByRole("term").filter({ hasText: "Material" })).toBeVisible();
   await expect.element(page.getByRole("definition").filter({ hasText: "ABS" })).toBeVisible();
   await expect.element(page.getByRole("term").filter({ hasText: "Sculpt" })).toBeVisible();
-  await expect
-    .element(page.getByRole("definition").filter({ hasText: "Cherry and OEM" }))
-    .toBeVisible();
+  await expect.element(page.getByRole("definition").filter({ hasText: "1-2" })).toBeVisible();
 
   await rerender(
     <KeysetDetail keyset={{ ...katLich, thumbnail: "", material: "ABS", sculpt: [] }} />,
@@ -207,6 +205,8 @@ test("shows available shipping estimates independently, including after shipping
         eta_precision: "quarter",
         original_eta: "2027-03-01",
         original_eta_precision: "month",
+        ship_date: "2028-01-01",
+        ship_date_precision: "year",
       }}
     />,
   );
@@ -214,6 +214,10 @@ test("shows available shipping estimates independently, including after shipping
   await expect.element(page.getByRole("term").filter({ hasText: "Original ETA" })).toBeVisible();
   await expect.element(page.getByRole("definition").filter({ hasText: "Q3 2027" })).toBeVisible();
   await expect.element(page.getByRole("definition").filter({ hasText: "Mar 2027" })).toBeVisible();
+  const terms = page.getByRole("term");
+  await expect.element(terms.nth(0).getByText("Original ETA", { exact: true })).toBeVisible();
+  await expect.element(terms.nth(1).getByText("ETA", { exact: true })).toBeVisible();
+  await expect.element(terms.nth(2).getByText("Ship date", { exact: true })).toBeVisible();
 
   await rerender(
     <KeysetDetail

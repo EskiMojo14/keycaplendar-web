@@ -53,7 +53,7 @@ export function listingRegions(regions: Array<string>) {
 }
 
 export function sculpts(values: Array<string>) {
-  return new Intl.ListFormat("en-US", { style: "long" }).format(values);
+  return values.join("-");
 }
 
 export function formatKitPrice(amount: number, currency: string) {

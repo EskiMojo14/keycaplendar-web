@@ -79,14 +79,27 @@ export const WithSpecifications = meta.story({
       thumbnail: katLichThumbnail,
       manufacturer: "Keyreative",
       material: "PBT",
-      sculpt: ["Cherry", "OEM"],
+      sculpt: ["1", "2"],
     },
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { name: "Specifications" })).toBeVisible();
     await expect(canvas.getByText("Keyreative", { exact: true })).toBeVisible();
     await expect(canvas.getByText("PBT", { exact: true })).toBeVisible();
-    await expect(canvas.getByText("Cherry and OEM", { exact: true })).toBeVisible();
+    await expect(canvas.getByText("1-2", { exact: true })).toBeVisible();
+  },
+});
+
+export const NumericSculpt = meta.story({
+  args: {
+    keyset: {
+      ...katLich,
+      thumbnail: katLichThumbnail,
+      sculpt: ["0", "1", "2", "3", "4", "5"],
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("0-1-2-3-4-5", { exact: true })).toBeVisible();
   },
 });
 
