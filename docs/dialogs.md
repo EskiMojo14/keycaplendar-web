@@ -42,7 +42,9 @@ be the dialog's return value. The parent should synchronize its `open` state in
 
 The dialog and its content are separate so callers can supply arbitrary content
 and action controls while reusing the title, description, body, and action
-layout. Dialogs have a 280–560px container and should contain no more than two actions.
+layout. Dialogs are at most 560px wide and should contain no more than two actions.
+Dialogs containing forms size to their contents, bounded by the viewport, while
+other dialogs retain a 280px minimum width.
 They default to the alert-dialog role. Pass `variant="standard"` for a non-alert
 workflow such as preferences; it uses the native dialog role. Alert dialogs reset density
 to `medium`; standard dialogs inherit it unless they pass `density` (see
