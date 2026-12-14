@@ -33,7 +33,7 @@ import {
 import { loadBrowserPolyfills } from "#/shared/lib/browser-polyfills";
 import { hexToPaletteStylesheet, paletteAttribute } from "#/shared/lib/palette/palette-stylesheet";
 import { unsafeKeys } from "#/utils";
-import { enableMsw } from "#test/common/msw";
+import { bypassLocalRequests, devAppUrls, enableMsw } from "#test/common/msw";
 
 import "../src/shared/styles/index.css";
 
@@ -99,6 +99,9 @@ function PreviewGlobals({ direction, children }: PreviewGlobalsProps) {
 export default definePreview({
   addons: [
     addonMsw(async () => {
+      network.configure({
+        onUnhandledFrame: bypassLocalRequests([...devAppUrls, location.href]),
+      });
       await enableMsw();
       return network;
     }),
