@@ -16,8 +16,10 @@ import { keysetPalette } from "#/shared/lib/keysets";
 import type { UserKeysetCategory } from "#/shared/lib/user-keysets";
 import { makeStore } from "#/shared/store";
 import preview from "#storybook/preview";
+import katLichPortrait from "#test/common/fixtures/kat-lich-portrait.png?url";
 import katLichThumbnail from "#test/common/fixtures/kat-lich.png?url";
 import { katLich, wsMizu } from "#test/common/fixtures/keysets";
+import wsMizuSquare from "#test/common/fixtures/ws-mizu-square.jpg?url";
 import wsMizuThumbnail from "#test/common/fixtures/ws-mizu.jpg?url";
 import { mockShareSupport } from "#test/common/share-support";
 
@@ -77,7 +79,7 @@ export const MoreImages = meta.story({
     keyset: {
       ...katLich,
       thumbnail: katLichThumbnail,
-      supplemental_images: [katLichThumbnail, wsMizuThumbnail, katLichThumbnail, wsMizuThumbnail],
+      supplemental_images: [katLichThumbnail, wsMizuSquare, katLichPortrait, wsMizuThumbnail],
     },
   },
   play: async ({ canvas, userEvent }) => {
