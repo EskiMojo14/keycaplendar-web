@@ -290,6 +290,51 @@ export const WithListings = meta.story({
   },
 });
 
+export const SalesImage = meta.story({
+  args: {
+    keyset: {
+      ...katLich,
+      thumbnail: katLichThumbnail,
+      listings: [
+        {
+          listing_id: 1,
+          vendor_name: "Protozoa",
+          regions: ["Europe"],
+          url: null,
+          gb_end: null,
+          kit_prices: [],
+        },
+      ],
+    },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.getByRole("heading", { name: "Vendors" })).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "Sales" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Open KAT Lich sales" }));
+    await waitFor(() =>
+      expect(canvas.getByRole("dialog", { name: "KAT Lich sales" })).toBeVisible(),
+    );
+    await expect(canvas.getByRole("link", { name: "Open original" })).toHaveAttribute(
+      "href",
+      katLich.sales_graph,
+    );
+  },
+});
+
+export const SalesImageOnPhone = SalesImage.extend({
+  globals: { viewport: { value: "mobile2", isRotated: false } },
+});
+
+export const SalesImageUnavailable = meta.story({
+  args: {
+    keyset: { ...katLich, thumbnail: katLichThumbnail, sales_graph: "/missing-sales-image.png" },
+  },
+  play: async ({ canvas }) => {
+    await waitFor(() => expect(canvas.getByText("Image unavailable")).toBeVisible());
+    await expect(canvas.getByRole("button", { name: "Open KAT Lich sales" })).toBeVisible();
+  },
+});
+
 export const Phone = meta.story({
   globals: { viewport: { value: "mobile2", isRotated: false } },
 });
@@ -368,6 +413,8 @@ export const SignedOut = meta.story({
     await expect(canvas.queryByRole("button", { name: "Favourite" })).not.toBeInTheDocument();
     await userEvent.tab();
     await expect(canvas.getByRole("link", { name: "Open page" })).toHaveFocus();
+    await userEvent.tab();
+    await expect(canvas.getByRole("button", { name: "Open KAT Lich sales" })).toHaveFocus();
     await userEvent.tab();
     await expect(copyLink).toHaveFocus();
     await userEvent.keyboard("{End}");

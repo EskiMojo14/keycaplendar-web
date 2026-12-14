@@ -14,7 +14,7 @@ import { SnackbarHost } from "#/shared/components/snackbar";
 import { savedSetMembershipKey } from "#/shared/lib/user-keyset-queries";
 import type { UserKeysetCategory } from "#/shared/lib/user-keysets";
 import katLichThumbnail from "#test/common/fixtures/kat-lich.png?url";
-import { katLich } from "#test/common/fixtures/keysets";
+import { katLich as katLichFixture } from "#test/common/fixtures/keysets";
 import wsMizuThumbnail from "#test/common/fixtures/ws-mizu.jpg?url";
 import type { Database } from "#types/supabase";
 
@@ -22,7 +22,89 @@ import { KeysetDetail } from ".";
 
 import "./index.css";
 
+const katLich = { ...katLichFixture, sales_graph: null };
 const shareUrl = `https://keycaplendar.eskimojo.dev/keysets/${katLich.id}/KAT%20Lich`;
+
+test("opens the sales image below vendors and restores focus on close", async () => {
+  const { rerender } = await page.renderWithProviders(
+    <KeysetDetail keyset={{ ...katLich, thumbnail: "" }} />,
+  );
+  await expect.element(page.getByRole("heading", { name: "Sales" })).not.toBeInTheDocument();
+
+  await rerender(
+    <KeysetDetail
+      keyset={{
+        ...katLich,
+        thumbnail: "",
+        sales_graph: wsMizuThumbnail,
+        listings: [
+          {
+            listing_id: 1,
+            vendor_name: "Protozoa",
+            regions: ["Europe"],
+            url: null,
+            gb_end: null,
+            kit_prices: [],
+          },
+        ],
+      }}
+    />,
+  );
+  const vendors = page.getByRole("heading", { name: "Vendors" });
+  const sales = page.getByRole("heading", { name: "Sales" });
+  await expect.element(sales).toBeVisible();
+  expect(
+    vendors.element().compareDocumentPosition(sales.element()) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+  const trigger = page.getByRole("button", { name: "Open KAT Lich sales" });
+  await trigger.click();
+  const lightbox = page.getByRole("dialog", { name: "KAT Lich sales" });
+  await expect.element(lightbox).toBeVisible();
+  await expect
+    .element(lightbox.getByRole("img", { name: "KAT Lich sales" }))
+    .toHaveAttribute("src", wsMizuThumbnail);
+  await expect
+    .element(lightbox.getByRole("link", { name: "Open original" }))
+    .toHaveAttribute("href", wsMizuThumbnail);
+  await userEvent.keyboard("{Escape}");
+  await expect.element(trigger).toHaveFocus();
+});
+
+test("keeps the sales image accessible when the preview fails", async () => {
+  await page.renderWithProviders(
+    <KeysetDetail
+      keyset={{ ...katLich, thumbnail: "", sales_graph: "/missing-sales-image.png" }}
+    />,
+  );
+  await expect.element(page.getByText("Image unavailable")).toBeVisible();
+  await page.getByRole("button", { name: "Open KAT Lich sales" }).click();
+  await expect.element(page.getByRole("dialog", { name: "KAT Lich sales" })).toBeVisible();
+  await expect
+    .element(page.getByRole("link", { name: "Open original" }))
+    .toHaveAttribute("href", "/missing-sales-image.png");
+});
+
+test("shows feedback while the sales image loads", async () => {
+  const imageResponse = await fetch(wsMizuThumbnail);
+  expect(imageResponse.ok).toBe(true);
+  const image = await imageResponse.blob();
+  const releaseImage = Promise.withResolvers<void>();
+  onTestFinished(() => releaseImage.resolve());
+  network.use(
+    http.get("*/delayed-sales.jpg", async () => {
+      await releaseImage.promise;
+      return new HttpResponse(image, { headers: { "Content-Type": "image/jpeg" } });
+    }),
+  );
+
+  await page.renderWithProviders(
+    <KeysetDetail keyset={{ ...katLich, thumbnail: "", sales_graph: "/delayed-sales.jpg" }} />,
+  );
+  await expect.element(page.getByText("Loading image")).toBeVisible();
+  releaseImage.resolve();
+  await expect.element(page.getByText("Loading image")).not.toBeInTheDocument();
+  await expect.element(page.getByRole("button", { name: "Open KAT Lich sales" })).toBeVisible();
+});
 
 test("browses supporting images separately from the main thumbnail", async () => {
   const { rerender } = await page.renderWithProviders(
