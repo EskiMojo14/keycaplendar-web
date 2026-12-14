@@ -13,6 +13,7 @@ const bem = BEMHelper("keyset-detail");
 interface KeysetImagesProps {
   name: string;
   salesImage: Keyset["sales_graph"];
+  salesImageThirdParty: Keyset["sales_graph_third_party"];
   supplementalImages: Keyset["supplemental_images"];
 }
 
@@ -102,7 +103,12 @@ function SupplementalImage({ src, onDimensions }: SupplementalImageProps) {
   );
 }
 
-export function KeysetImages({ name, salesImage, supplementalImages }: KeysetImagesProps) {
+export function KeysetImages({
+  name,
+  salesImage,
+  salesImageThirdParty,
+  supplementalImages,
+}: KeysetImagesProps) {
   const [imageRatios, setImageRatios] = useState<ReadonlyMap<string, number>>(() => new Map());
   const [selectedImage, setSelectedImage] = useState<SelectedImage | null>(null);
   const handleImageDimensions = useCallback((src: string, image: HTMLImageElement) => {
@@ -128,6 +134,9 @@ export function KeysetImages({ name, salesImage, supplementalImages }: KeysetIma
             name={name}
             onOpen={() => setSelectedImage({ src: salesImage, title: copy.salesImage(name) })}
           />
+          {salesImageThirdParty !== true && (
+            <p {...bem("sales-attribution")}>{copy.createdByDvorcol}</p>
+          )}
         </section>
       )}
       {supplementalImages.length > 0 && (

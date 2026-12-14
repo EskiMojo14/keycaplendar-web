@@ -38,7 +38,10 @@ export function searchKeysetsQuery(
     .is("hidden", null);
 }
 
-export type Keyset = QueryData<ReturnType<typeof keysetsQuery>>[number] & {
+type KeysetQueryData = QueryData<ReturnType<typeof keysetsQuery>>[number];
+
+export type Keyset = Omit<KeysetQueryData, "sales_graph_third_party"> & {
+  sales_graph_third_party?: KeysetQueryData["sales_graph_third_party"];
   /** Included by catalogue result queries, which support vendor grouping. */
   vendors?: Array<string> | null;
 };
