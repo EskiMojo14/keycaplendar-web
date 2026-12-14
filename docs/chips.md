@@ -64,6 +64,19 @@ visible boundary. Always convey meaning through the text, not colour alone.
 Keep interactive content out of status labels and use an action-chip family
 when the user can act on the label.
 
+`ColourChip` is a non-interactive label for a colour code. Pass a text label
+and an opaque lowercase `#rrggbb` hex value:
+
+```tsx
+<ColourChip hex="#f44336">Pantone 1788 C</ColourChip>
+```
+
+Its swatch shows the supplied hex; the container and text use matching
+extended-colour roles, following the active theme and contrast. The component
+loads the cacheable extended-colour stylesheet, and invalid hex values throw
+`RangeError`. The swatch is decorative, so the text must identify the colour
+without relying on its appearance.
+
 ## Selection and navigation
 
 You own selection state. `selected` maps to `aria-pressed` on filter and input
