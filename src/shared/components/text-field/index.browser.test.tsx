@@ -156,7 +156,7 @@ function ClearableField({ disabled }: ClearableFieldProps) {
       onChange={(event) => setValue(event.currentTarget.value)}
       trailingIcon={
         <IconButton
-          aria-label="Clear search"
+          tooltip="Clear search"
           color="standard"
           icon={<MdSymbol>close</MdSymbol>}
           onClick={() => setValue("")}

@@ -200,7 +200,7 @@ function Snackbar({ message, announce, exiting, onExited }: SnackbarProps) {
               <IconButton
                 color="standard"
                 {...snackbarBem({ element: "close" })}
-                aria-label={copy.dismiss}
+                tooltip={copy.dismiss}
                 icon={<MdSymbol>close</MdSymbol>}
                 onClick={() => dispatch(snackbarDismissed(message.id))}
               />

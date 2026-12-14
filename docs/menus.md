@@ -41,7 +41,7 @@ import { MdSymbol } from "#/shared/components/symbol";
   trigger={(props) => (
     <IconButton
       {...props}
-      aria-label="More options"
+      tooltip="More options"
       icon={<MdSymbol>more_vert</MdSymbol>}
     />
   )}
@@ -81,7 +81,7 @@ import { MdSymbol } from "#/shared/components/symbol";
   role="group"
   aria-label="Preset colours"
   trigger={(props) => (
-    <IconButton {...props} aria-label="Preset colours" icon={<MdSymbol>palette</MdSymbol>} />
+    <IconButton {...props} tooltip="Preset colours" icon={<MdSymbol>palette</MdSymbol>} />
   )}
 >
   <button type="button">Choose a colour</button>

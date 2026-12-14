@@ -140,7 +140,6 @@ export function MarkdownToolbar({ controlId, disabled, onAction }: MarkdownToolb
         type="button"
         color="tonal"
         icon={icon}
-        aria-label={label}
         tooltip={label}
         aria-disabled={disabled}
         tabIndex={nativeFocusGroup ? undefined : activeControl === control ? 0 : -1}

@@ -24,7 +24,7 @@ test("native Tab and group arrow navigation skip disabled buttons without activa
       <ButtonGroup ref={ref} aria-label="Actions">
         <Button onClick={onClick}>First</Button>
         <Button disabled>Unavailable</Button>
-        <IconButton aria-label="Last" icon={<MdSymbol>done</MdSymbol>} onClick={onClick} />
+        <IconButton tooltip="Last" icon={<MdSymbol>done</MdSymbol>} onClick={onClick} />
       </ButtonGroup>
       <Button>Outside</Button>
     </>,
@@ -110,7 +110,7 @@ test("composition preserves anchor refs, tooltips and author-prevented keyboard 
       >
         Guide
       </ExternalLinkButton>
-      <IconButton aria-label="Help" icon={<MdSymbol>help</MdSymbol>} />
+      <IconButton tooltip="Help" icon={<MdSymbol>help</MdSymbol>} />
     </ButtonGroup>,
     { container },
   );

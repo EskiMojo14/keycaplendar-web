@@ -268,7 +268,7 @@ test.each([390, 904])("keeps the snackbar above navigation and FAB at %i px", as
         navigation={
           <NavigationRail
             aria-label="Primary"
-            fab={<Fab size="large" aria-label="Create plan" icon={<MdSymbol>add</MdSymbol>} />}
+            fab={<Fab size="large" tooltip="Create plan" icon={<MdSymbol>add</MdSymbol>} />}
           />
         }
       >
@@ -301,7 +301,7 @@ test.each([
       await page.viewport(1280, 800);
     });
     const store = makeStore();
-    const fab = <Fab size="large" aria-label="Create plan" icon={<MdSymbol>add</MdSymbol>} />;
+    const fab = <Fab size="large" tooltip="Create plan" icon={<MdSymbol>add</MdSymbol>} />;
     const renderLayout = (showFab: boolean) => (
       <Provider store={store}>
         <div data-motion={motion}>
@@ -381,7 +381,7 @@ test.each([
       await page.viewport(1280, 800);
     });
     const store = makeStore();
-    const fab = <Fab size="large" aria-label="Create plan" icon={<MdSymbol>add</MdSymbol>} />;
+    const fab = <Fab size="large" tooltip="Create plan" icon={<MdSymbol>add</MdSymbol>} />;
     const renderLayout = (showFab: boolean) => (
       <Provider store={store}>
         <div data-motion={motion}>

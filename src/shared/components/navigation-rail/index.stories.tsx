@@ -164,7 +164,7 @@ const meta = preview.meta({
 const addKeysetFab = (
   <InternalLinkFab
     to="/manage/keysets/create"
-    aria-label="Add keyset"
+    tooltip="Add keyset"
     icon={<MdSymbol>add</MdSymbol>}
   />
 );
@@ -220,7 +220,7 @@ export const WithFab = meta.story({
       toggleFab
       fab={
         <Fab
-          aria-label="Create plan"
+          tooltip="Create plan"
           icon={<MdSymbol>add</MdSymbol>}
           onClick={fn()}
           shape={shape}
@@ -229,12 +229,7 @@ export const WithFab = meta.story({
         />
       }
       alternateFab={
-        <Fab
-          aria-label="Edit plan"
-          icon={<MdSymbol>edit</MdSymbol>}
-          color="primary"
-          onClick={fn()}
-        />
+        <Fab tooltip="Edit plan" icon={<MdSymbol>edit</MdSymbol>} color="primary" onClick={fn()} />
       }
     />
   ),

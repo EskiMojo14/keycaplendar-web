@@ -139,7 +139,7 @@ function PasswordExample() {
       supportingText="Your existing account password."
       trailingIcon={
         <IconButton
-          aria-label="Show password"
+          tooltip="Show password"
           selected={visible}
           color="standard"
           icon={<MdSymbol>{visible ? "visibility_off" : "visibility"}</MdSymbol>}

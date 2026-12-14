@@ -122,7 +122,7 @@ function renderPresetColorTrigger(triggerProps: MenuSheetTriggerProps) {
           extra: triggerProps.className,
         }).className
       }
-      aria-label={copy.presetColors}
+      tooltip={copy.presetColors}
       color="tonal"
       shape={presetShape}
       icon={<MdSymbol>palette</MdSymbol>}
@@ -155,7 +155,6 @@ function PresetColorPalette({ selectedHex, onSelect, resetAction }: PresetColorP
               key={preset}
               {...pickerBem({ element: "preset-swatch-button" })}
               tooltip={copy.colourLabels[preset]}
-              tooltipAsLabel
               selected={selected}
               shape={presetShape}
               selectedShape={selectedPresetShape}

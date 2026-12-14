@@ -8,6 +8,7 @@ export const savedSets = {
   retry: "Retry",
   saveError: "Could not update this keyset. Please try again.",
   seedColor: "Seed colour",
+  seedColorUnavailableLabel: "Seed colour unavailable",
   seedColorUnavailable: "This keyset has no seed colour.",
 } as const;
 

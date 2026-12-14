@@ -369,7 +369,7 @@ export const SavedSetsWithoutSeedColour = meta.story({
     ),
   },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("button", { name: "Seed colour" })).toHaveAttribute(
+    await expect(canvas.getByRole("button", { name: "Seed colour unavailable" })).toHaveAttribute(
       "aria-disabled",
       "true",
     );

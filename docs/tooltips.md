@@ -1,15 +1,12 @@
 # Tooltips
 
-`Button`, `IconButton`, and their [link variants](link-buttons.md) accept opt-in
-`tooltip`, `tooltipOpts`, and `popoverRef` props. They do not add a wrapper or change the control's layout,
-accessible name, selection, ripple, or disabled behavior.
+`Button` and its [link variants](link-buttons.md) accept optional tooltips.
+`IconButton`, FABs, and their link variants require a non-empty plain `tooltip`
+that also supplies their accessible name. All accept `tooltipOpts` and
+`popoverRef` without adding a layout wrapper.
 
 ```tsx
-<IconButton
-  aria-label="Favourite"
-  icon={<MdSymbol>favorite</MdSymbol>}
-  tooltip="Add to favourites"
-/>;
+<IconButton icon={<MdSymbol>favorite</MdSymbol>} tooltip="Favourite" />;
 
 <Button
   tooltip={{
@@ -22,9 +19,9 @@ accessible name, selection, ripple, or disabled behavior.
 </Button>;
 ```
 
-Tooltips are not created automatically from labels. Explicit native `title`
-props still work when `tooltip` is omitted. A supplied tooltip suppresses the
-native title to avoid two competing hints; `tooltip=""` disables both.
+For text buttons, explicit native `title` props still work when `tooltip` is
+omitted. A supplied tooltip suppresses the native title to avoid competing
+hints; `tooltip=""` disables both. Icon buttons reject empty tooltips.
 
 ## Content and accessibility
 
@@ -37,11 +34,10 @@ Follow [MD3 tooltip guidance](https://m3.material.io/components/tooltips/guideli
 - Keep accessible names stable. Plain descriptions explicitly associate
   supplemental text without replacing author-supplied descriptions or
   repeating an identical accessible name.
-- `tooltipAsLabel` explicitly opts a non-empty plain tooltip into naming its
-  trigger. Rich hints cannot use this option. Icon buttons, their link variants,
-  and FABs can use `tooltip="Name" tooltipAsLabel` instead of `aria-label` or
-  `aria-labelledby`. Omit duplicate labels when the tooltip supplies the name;
-  keep explicit names when a tooltip is only a supplemental description.
+- Keep icon-button and FAB tooltip labels concise and meaningful. Their tooltip
+  always names the control; use a separate accessible description for additional
+  context. `tooltipAsLabel` remains available for other tooltip triggers with
+  non-empty plain hints. Rich hints cannot use this option.
 - Native disabled buttons cannot invoke hints. Use `aria-disabled` when a
   focusable, non-activating control needs to explain why it is unavailable.
 

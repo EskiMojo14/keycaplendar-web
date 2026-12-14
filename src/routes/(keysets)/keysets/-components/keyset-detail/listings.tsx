@@ -91,7 +91,6 @@ function ListingItem({ listing }: ListingItemProps) {
           {...linkProps}
           icon={<MdSymbol>open_in_new</MdSymbol>}
           tooltip={copy.openVendorListing(listing.vendor_name)}
-          tooltipAsLabel
           color="outlined"
         />
       }

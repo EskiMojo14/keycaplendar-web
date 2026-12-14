@@ -34,7 +34,7 @@ test("a dense narrow icon button accepts presses beyond both visible edges", asy
   const onClick = vi.fn<() => void>();
   await page.render(
     <IconButton
-      aria-label="Favourite"
+      tooltip="Favourite"
       icon={<MdSymbol>favorite</MdSymbol>}
       size="extra-small"
       width="narrow"

@@ -42,7 +42,6 @@ function MultipleSelection(props: ButtonGroupProps) {
         <IconButton
           key={value}
           tooltip={value}
-          tooltipAsLabel
           color="tonal"
           icon={<MdSymbol>{icon}</MdSymbol>}
           selected={selected.includes(value)}
@@ -86,7 +85,6 @@ export const Standard = meta.story({
       <Button color="tonal">Cancel</Button>
       <Button>Save changes</Button>
       <IconButton
-        aria-label="More options"
         tooltip="More document options"
         color="tonal"
         icon={<MdSymbol>more_horiz</MdSymbol>}
@@ -135,7 +133,6 @@ export const DisabledAndLinks = meta.story({
       </Button>
       <IconButton
         aria-disabled
-        aria-label="Share"
         tooltip="Sharing is unavailable offline"
         icon={<MdSymbol>share</MdSymbol>}
         color="tonal"

@@ -102,7 +102,6 @@ const accountMenuBem = BEMHelper("account-menu");
 const addKeysetFab = (
   <InternalLinkFab
     to="/manage/keysets/create"
-    aria-label={copy.navigation.addKeyset}
     tooltip={copy.navigation.addKeyset}
     icon={<MdSymbol>add</MdSymbol>}
     color="tertiary-container"
@@ -330,7 +329,6 @@ function RouteAppBar({ appBar, account, accountLoading, palette }: RouteAppBarPr
             <IconButton
               {...accountMenuBem({ element: "action" })}
               color="standard"
-              aria-label={copy.account.label}
               tooltip={copy.account.label}
               tooltipOpts={{ placement: "bottom" }}
               icon={<MdSymbol>account_circle</MdSymbol>}
@@ -399,7 +397,6 @@ function AccountAction({ account }: { account: Account | null }) {
         {...accountMenuBem({ element: "action" })}
         to="/sign-in"
         color="standard"
-        aria-label={copy.account.label}
         tooltip={copy.account.label}
         tooltipOpts={{ placement: "bottom" }}
         icon={<MdSymbol>account_circle</MdSymbol>}
@@ -418,7 +415,6 @@ function AccountAction({ account }: { account: Account | null }) {
             {...props}
             {...accountMenuBem({ element: "action", extra: props.className })}
             color="standard"
-            aria-label={copy.account.label}
             tooltip={copy.account.label}
             tooltipOpts={{ placement: "bottom" }}
             icon={

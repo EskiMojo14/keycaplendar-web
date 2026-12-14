@@ -1,16 +1,12 @@
 import type { RoundedPolygon } from "@kyralabs/m3e-shapes";
 import { createLink } from "@tanstack/react-router";
-import type { AnyRouter, LinkComponentProps, RegisteredRouter } from "@tanstack/react-router";
-import type { ReactElement } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { ExternalLinkIconButton, IconButton } from "#/shared/components/buttons/icon-button";
 import type {
   ExternalLinkIconButtonProps,
-  IconButtonName,
   IconButtonProps,
 } from "#/shared/components/buttons/icon-button";
-import type { TooltipProps } from "#/shared/components/tooltip";
 
 const fabBem = BEMHelper("fab");
 
@@ -78,16 +74,4 @@ export function ExternalLinkFab({
   );
 }
 
-type InternalLinkFabComponent = <
-  TRouter extends AnyRouter = RegisteredRouter,
-  const TFrom extends string = string,
-  const TTo extends string | undefined = undefined,
-  const TMaskFrom extends string = TFrom,
-  const TMaskTo extends string = "",
->(
-  props: LinkComponentProps<typeof ExternalLinkFab, TRouter, TFrom, TTo, TMaskFrom, TMaskTo> &
-    IconButtonName &
-    TooltipProps,
-) => ReactElement;
-
-export const InternalLinkFab: InternalLinkFabComponent = createLink(ExternalLinkFab);
+export const InternalLinkFab = createLink(ExternalLinkFab);

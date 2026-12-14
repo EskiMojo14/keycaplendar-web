@@ -57,7 +57,7 @@ export function SplitButton({
         {...props}
         {...splitBem({ element: "trailing", extra: props.className })}
         aria-disabled={ariaDisabled}
-        aria-label={menuLabel}
+        tooltip={menuLabel}
         color={color === "elevated" ? "standard" : color}
         disabled={disabled}
         icon={

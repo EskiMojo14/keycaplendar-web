@@ -11,7 +11,6 @@ export function DetailBack() {
   return (
     <IconButton
       color="standard"
-      aria-label={copy.back}
       tooltip={copy.back}
       tooltipOpts={{ placement: "bottom" }}
       icon={<MdSymbol flipRtl>arrow_back</MdSymbol>}

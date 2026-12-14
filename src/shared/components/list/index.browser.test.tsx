@@ -128,11 +128,11 @@ test("a sticky app bar remains clickable as an expandable action scrolls underne
         actions={
           <>
             <IconButton
-              aria-label="Settings"
+              tooltip="Settings"
               icon={<MdSymbol>settings</MdSymbol>}
               onClick={barAction}
             />
-            <IconButton aria-label="Account" icon={<MdSymbol>account_circle</MdSymbol>} />
+            <IconButton tooltip="Account" icon={<MdSymbol>account_circle</MdSymbol>} />
           </>
         }
       />
@@ -141,7 +141,7 @@ test("a sticky app bar remains clickable as an expandable action scrolls underne
           headline="Design"
           trailingAction={
             <IconButton
-              aria-label="Edit project"
+              tooltip="Edit project"
               icon={<MdSymbol>edit</MdSymbol>}
               onClick={rowAction}
             />

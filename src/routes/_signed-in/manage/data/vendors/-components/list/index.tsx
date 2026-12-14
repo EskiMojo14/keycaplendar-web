@@ -54,7 +54,6 @@ export function VendorList({ vendors, onCreate, onEdit, onDelete }: VendorListPr
                 width="narrow"
                 icon={<MdSymbol>edit</MdSymbol>}
                 tooltip={copy.editLabel(vendor.name)}
-                tooltipAsLabel
                 onClick={() => onEdit(vendor.name)}
               />
               <IconButton
@@ -63,7 +62,6 @@ export function VendorList({ vendors, onCreate, onEdit, onDelete }: VendorListPr
                 className="data-management-delete-button"
                 icon={<MdSymbol>delete</MdSymbol>}
                 tooltip={copy.deleteLabel(vendor.name)}
-                tooltipAsLabel
                 onClick={() => onDelete(vendor.name)}
               />
             </>

@@ -57,7 +57,6 @@ export function ColourSystemsList({ systems, onCreate, onEdit, onDelete }: Colou
                 width="narrow"
                 icon={<MdSymbol>edit</MdSymbol>}
                 tooltip={copy.editSystemLabel(system.name)}
-                tooltipAsLabel
                 disabled={system.is_generic}
                 onClick={() => onEdit(system)}
               />
@@ -67,7 +66,6 @@ export function ColourSystemsList({ systems, onCreate, onEdit, onDelete }: Colou
                 className="data-management-delete-button"
                 icon={<MdSymbol>delete</MdSymbol>}
                 tooltip={copy.deleteSystemLabel(system.name)}
-                tooltipAsLabel
                 disabled={system.is_generic}
                 onClick={() => onDelete(system)}
               />
@@ -152,7 +150,6 @@ function ColourGroupList({ colours, onEdit, onDelete }: ColourListProps) {
                   data-extended-color={colour.hex?.slice(1)}
                   icon={<MdSymbol>edit</MdSymbol>}
                   tooltip={copy.editColourLabel(colour.system_name, colour.code)}
-                  tooltipAsLabel
                   onClick={() => onEdit(colour)}
                 />
                 <IconButton
@@ -161,7 +158,6 @@ function ColourGroupList({ colours, onEdit, onDelete }: ColourListProps) {
                   className="data-management-delete-button"
                   icon={<MdSymbol>delete</MdSymbol>}
                   tooltip={copy.deleteColourLabel(colour.system_name, colour.code)}
-                  tooltipAsLabel
                   onClick={() => onDelete(colour)}
                 />
               </>

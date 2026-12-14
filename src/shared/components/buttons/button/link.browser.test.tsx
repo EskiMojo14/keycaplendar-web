@@ -47,7 +47,7 @@ test("external links preserve native keyboard behavior, anchor refs and suppleme
         href="https://example.com/help"
         target="_blank"
         rel="noreferrer"
-        aria-label="Help"
+        tooltip="Help"
         icon={<MdSymbol>help</MdSymbol>}
         onClick={onClick}
       />
@@ -84,11 +84,11 @@ test("disabled links cannot activate and aria-disabled links remain keyboard dis
       <ExternalLinkIconButton
         href="https://example.com/help"
         aria-disabled
-        aria-label="Unavailable help"
         icon={<MdSymbol>help</MdSymbol>}
         onClick={onClick}
         onAuxClick={onClick}
-        tooltip="Help is temporarily unavailable"
+        tooltip="Unavailable help"
+        aria-description="Help is temporarily unavailable"
       />
     </div>,
     { container },
@@ -120,7 +120,7 @@ test("internal links navigate with the real router and preserve refs, names and 
         <InternalLinkIconButton
           to="/{-$tab}"
           hash="help"
-          aria-label="Help"
+          tooltip="Help"
           icon={<MdSymbol>help</MdSymbol>}
         />
         <InternalLinkButton to="/{-$tab}" hash="disabled" disabled>

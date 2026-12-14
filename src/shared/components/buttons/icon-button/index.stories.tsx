@@ -1,5 +1,5 @@
 import { materialShape } from "@kyralabs/m3e-shapes";
-import { useId, useState } from "react";
+import { useState } from "react";
 import { expect, fn, userEvent } from "storybook/test";
 
 import { MdSymbol } from "#/shared/components/symbol";
@@ -50,7 +50,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          'Based on the [MD3 icon button specs](https://m3.material.io/components/icon-buttons/specs). Use icon={<MdSymbol>favorite</MdSymbol>} with aria-label="Favourite", or provide aria-labelledby. Defaults to filled, small, round, and default width. An independent native button with ripple feedback bounded by the current container shape, disabled handling, and spring transitions. Pointer ripples begin at the press location; keyboard ripples begin at the centre. The icon is decorative; its ligature does not contribute to the accessible name. Tooltips are opt-in: pass tooltip for a styled hint or title for native hover text. A supplied tooltip suppresses the native title. The project-wide squircle treatment remains in effect.',
+          "Based on the [MD3 icon button specs](https://m3.material.io/components/icon-buttons/specs). Supply an icon and a short plain tooltip, which also names the control. Defaults to filled, small, round, and default width. An independent native button with ripple feedback bounded by the current container shape, disabled handling, and spring transitions. Pointer ripples begin at the press location; keyboard ripples begin at the centre. The icon is decorative. The project-wide squircle treatment remains in effect.",
       },
     },
     layout: "centered",
@@ -58,7 +58,7 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story({
-  args: { "aria-label": "Favourite", icon: <MdSymbol>favorite</MdSymbol> },
+  args: { tooltip: "Favourite", icon: <MdSymbol>favorite</MdSymbol> },
 });
 
 export const WithTooltip = Default.extend({
@@ -93,7 +93,6 @@ export const Links = Default.extend({
         href="https://m3.material.io/"
         target="_blank"
         rel="noreferrer"
-        aria-label="Material Design (opens in a new tab)"
         icon={<MdSymbol>open_in_new</MdSymbol>}
         tooltip="Material Design documentation"
         color={color}
@@ -106,7 +105,6 @@ export const Links = Default.extend({
       />
       <InternalLinkIconButton
         to="/{-$tab}"
-        aria-label="Home"
         icon={<MdSymbol>home</MdSymbol>}
         tooltip="Return to the calendar"
         color={color}
@@ -121,36 +119,16 @@ export const Links = Default.extend({
   ),
 });
 
-export const LabelledBy = Default.extend({
-  parameters: { controls: { disable: true } },
-  render: function LabelledByDemo() {
-    const labelId = useId();
-
-    return (
-      <div>
-        <span id={labelId} hidden>
-          Edit event
-        </span>
-        <IconButton aria-labelledby={labelId} icon={<MdSymbol>edit</MdSymbol>} title="Edit event" />
-      </div>
-    );
-  },
-  play: async ({ canvas }) => {
-    const button = canvas.getByRole("button", { name: "Edit event" });
-    await expect(button).not.toHaveAttribute("aria-pressed");
-  },
-});
-
 export const Colours = Default.extend({
   argTypes: {
     color: { table: { disable: true } },
-    "aria-label": { table: { disable: true } },
+    tooltip: { table: { disable: true } },
   },
   render: (args) => (
     <div>
       {colors.map((color) => (
         <p key={color}>
-          <IconButton {...args} color={color} aria-label={`${color} action`} />
+          <IconButton {...args} color={color} tooltip={`${color} action`} />
         </p>
       ))}
     </div>
@@ -160,7 +138,7 @@ export const Colours = Default.extend({
 export const Sizes = Default.extend({
   argTypes: {
     size: { table: { disable: true } },
-    "aria-label": { table: { disable: true } },
+    tooltip: { table: { disable: true } },
   },
   parameters: {
     docs: {
@@ -174,7 +152,7 @@ export const Sizes = Default.extend({
     <div>
       {sizes.map((size) => (
         <p key={size} style={{ marginBlock: 24 }}>
-          <IconButton {...args} size={size} aria-label={`${size} action`} />
+          <IconButton {...args} size={size} tooltip={`${size} action`} />
         </p>
       ))}
     </div>
@@ -184,7 +162,7 @@ export const Sizes = Default.extend({
 export const Widths = Default.extend({
   argTypes: {
     width: { table: { disable: true } },
-    "aria-label": { table: { disable: true } },
+    tooltip: { table: { disable: true } },
   },
   parameters: {
     docs: {
@@ -198,7 +176,7 @@ export const Widths = Default.extend({
     <div>
       {widths.map((width) => (
         <p key={width}>
-          <IconButton {...args} width={width} aria-label={`${width} action`} />
+          <IconButton {...args} width={width} tooltip={`${width} action`} />
         </p>
       ))}
     </div>
@@ -208,13 +186,13 @@ export const Widths = Default.extend({
 export const Shapes = Default.extend({
   argTypes: {
     shape: { table: { disable: true } },
-    "aria-label": { table: { disable: true } },
+    tooltip: { table: { disable: true } },
   },
   render: (args) => (
     <div>
       {shapes.map((shape) => (
         <p key={shape}>
-          <IconButton {...args} shape={shape} aria-label={`${shape} action`} />
+          <IconButton {...args} shape={shape} tooltip={`${shape} action`} />
         </p>
       ))}
     </div>
@@ -252,13 +230,13 @@ export const CustomShapes = Default.extend({
 export const ToggleColours = Selection.extend({
   argTypes: {
     color: { table: { disable: true } },
-    "aria-label": { table: { disable: true } },
+    tooltip: { table: { disable: true } },
   },
   render: (args) => (
     <div>
       {colors.map((color) => (
         <p key={color}>
-          <SelectionDemo {...args} color={color} aria-label={`${color} favourite`} />
+          <SelectionDemo {...args} color={color} tooltip={`${color} favourite`} />
         </p>
       ))}
     </div>
@@ -270,15 +248,15 @@ export const Disabled = Default.extend({
   argTypes: {
     disabled: { table: { disable: true } },
     "aria-disabled": { table: { disable: true } },
-    "aria-label": { table: { disable: true } },
+    tooltip: { table: { disable: true } },
   },
   render: (args) => (
     <div>
       <p>
-        <IconButton {...args} disabled aria-label="Disabled action" />
+        <IconButton {...args} disabled tooltip="Disabled action" />
       </p>
       <p>
-        <IconButton {...args} aria-disabled="true" aria-label="Unavailable action" />
+        <IconButton {...args} aria-disabled="true" tooltip="Unavailable action" />
       </p>
     </div>
   ),

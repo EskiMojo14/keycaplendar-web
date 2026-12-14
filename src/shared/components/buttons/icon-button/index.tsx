@@ -1,7 +1,6 @@
 import type { RoundedPolygon } from "@kyralabs/m3e-shapes";
 import { createLink } from "@tanstack/react-router";
-import type { AnyRouter, LinkComponentProps, RegisteredRouter } from "@tanstack/react-router";
-import type { ComponentPropsWithRef, MouseEventHandler, ReactElement, ReactNode } from "react";
+import type { ComponentPropsWithRef, MouseEventHandler, ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { useButtonGroupItem } from "#/shared/components/buttons/button-group/context";
@@ -35,16 +34,6 @@ function getCustomShape(
   return undefined;
 }
 
-export type IconButtonName =
-  | { "aria-label": string; "aria-labelledby"?: string }
-  | { "aria-label"?: string; "aria-labelledby": string }
-  | {
-      tooltip: string;
-      tooltipAsLabel: true;
-      "aria-label"?: string;
-      "aria-labelledby"?: string;
-    };
-
 type NativeIconButtonProps = Omit<
   ComponentPropsWithRef<"button">,
   "aria-pressed" | "children" | "color"
@@ -67,9 +56,11 @@ interface IconButtonOptions extends NativeIconButtonProps, IconButtonAppearance 
   selectionSound?: boolean;
 }
 
-type IconButtonBaseProps = IconButtonOptions & IconButtonName;
+type IconButtonTooltipProps = Pick<TooltipProps, "tooltipOpts" | "popoverRef"> & {
+  tooltip: string;
+};
 
-export type IconButtonProps = IconButtonBaseProps & TooltipProps;
+export type IconButtonProps = IconButtonOptions & IconButtonTooltipProps;
 
 interface ExternalLinkIconButtonOptions
   extends
@@ -78,9 +69,7 @@ interface ExternalLinkIconButtonOptions
   disabled?: boolean;
 }
 
-type ExternalLinkIconButtonBaseProps = ExternalLinkIconButtonOptions & IconButtonName;
-
-export type ExternalLinkIconButtonProps = ExternalLinkIconButtonBaseProps & TooltipProps;
+export type ExternalLinkIconButtonProps = ExternalLinkIconButtonOptions & IconButtonTooltipProps;
 
 function IconButtonBase({
   "aria-disabled": ariaDisabled,
@@ -107,7 +96,7 @@ function IconButtonBase({
   width = "default",
   style,
   ...buttonProps
-}: IconButtonBaseProps) {
+}: IconButtonOptions) {
   const { size, groupPressed } = useButtonGroupItem(sizeProp, buttonProps.id);
   const playSoundEffect = useSoundEffect();
   const triggerHaptic = useHapticFeedback();
@@ -188,7 +177,16 @@ function IconButtonBase({
   );
 }
 
-export const IconButton = withTooltip(IconButtonBase);
+const IconButtonWithTooltip = withTooltip(IconButtonBase);
+
+export function IconButton({ tooltip, ...props }: IconButtonProps) {
+  if (typeof tooltip !== "string" || !tooltip.trim()) {
+    throw new Error("Icon buttons require a non-empty tooltip");
+  }
+  // Other controls can reference this trigger as a label; ARIA does not follow
+  // nested aria-labelledby references when computing their names.
+  return <IconButtonWithTooltip {...props} aria-label={tooltip} tooltip={tooltip} tooltipAsLabel />;
+}
 
 function ExternalLinkIconButtonBase({
   "aria-disabled": ariaDisabled,
@@ -215,7 +213,7 @@ function ExternalLinkIconButtonBase({
   width = "default",
   style,
   ...linkProps
-}: ExternalLinkIconButtonBaseProps) {
+}: ExternalLinkIconButtonOptions) {
   const { size, groupPressed } = useButtonGroupItem(sizeProp, linkProps.id);
   const isDisabled = disabled || ariaDisabled === true || ariaDisabled === "true" || loading;
   const customShape = getCustomShape(shape, pressedShape, selectedShape);
@@ -289,27 +287,20 @@ function ExternalLinkIconButtonBase({
   );
 }
 
-export const ExternalLinkIconButton = withTooltip(ExternalLinkIconButtonBase);
+const ExternalLinkIconButtonWithTooltip = withTooltip(ExternalLinkIconButtonBase);
 
-// createLink flattens host prop unions; retain required names and tooltip constraints.
-type InternalLinkIconButtonComponent = <
-  TRouter extends AnyRouter = RegisteredRouter,
-  const TFrom extends string = string,
-  const TTo extends string | undefined = undefined,
-  const TMaskFrom extends string = TFrom,
-  const TMaskTo extends string = "",
->(
-  props: LinkComponentProps<
-    typeof ExternalLinkIconButton,
-    TRouter,
-    TFrom,
-    TTo,
-    TMaskFrom,
-    TMaskTo
-  > &
-    IconButtonName &
-    TooltipProps,
-) => ReactElement;
+export function ExternalLinkIconButton({ tooltip, ...props }: ExternalLinkIconButtonProps) {
+  if (typeof tooltip !== "string" || !tooltip.trim()) {
+    throw new Error("Icon buttons require a non-empty tooltip");
+  }
+  return (
+    <ExternalLinkIconButtonWithTooltip
+      {...props}
+      aria-label={tooltip}
+      tooltip={tooltip}
+      tooltipAsLabel
+    />
+  );
+}
 
-export const InternalLinkIconButton: InternalLinkIconButtonComponent =
-  createLink(ExternalLinkIconButton);
+export const InternalLinkIconButton = createLink(ExternalLinkIconButton);

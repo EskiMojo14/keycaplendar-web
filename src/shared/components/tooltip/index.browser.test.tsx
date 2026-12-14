@@ -159,17 +159,7 @@ test("opening another hint closes the previous hint without dismissing an enclos
   await expect.element(page.getByRole("button", { name: "Second", exact: true })).toBeVisible();
 });
 
-test("icon-button labels do not create automatic tooltips", async () => {
-  await page.render(<IconButton aria-label="Favourite" icon={<MdSymbol>favorite</MdSymbol>} />, {
-    container,
-  });
-  const button = page.getByRole("button", { name: "Favourite", exact: true });
-  await expect.element(button).toBeVisible();
-  await expect.element(button).not.toHaveAttribute("interestfor");
-  await expect.element(button).not.toHaveAttribute("title");
-});
-
-test("icon tooltips preserve names and forwarded refs without adding a duplicate description", async () => {
+test("icon tooltips name the control and preserve forwarded refs without a duplicate description", async () => {
   const ref = createRef<HTMLButtonElement>();
   const popoverRef = createRef<HTMLDivElement>();
   const onFocus = vi.fn<() => void>();
@@ -177,7 +167,6 @@ test("icon tooltips preserve names and forwarded refs without adding a duplicate
     <IconButton
       ref={ref}
       popoverRef={popoverRef}
-      aria-label="Favourite"
       icon={<MdSymbol>favorite</MdSymbol>}
       tooltip="Favourite"
       onFocus={onFocus}
@@ -193,6 +182,19 @@ test("icon tooltips preserve names and forwarded refs without adding a duplicate
   await expect.element(popoverRef.current).toBeVisible();
   expect(onFocus).toHaveBeenCalledOnce();
   await expect.element(button).toHaveAccessibleName("Favourite");
+});
+
+test("changing an icon tooltip updates its accessible name", async () => {
+  const { rerender } = await page.render(
+    <IconButton tooltip="Show password" icon={<MdSymbol>visibility</MdSymbol>} />,
+    { container },
+  );
+  await expect.element(page.getByRole("button", { name: "Show password" })).toBeVisible();
+  await rerender(<IconButton tooltip="Hide password" icon={<MdSymbol>visibility_off</MdSymbol>} />);
+  const button = page.getByRole("button", { name: "Hide password" });
+  await userEvent.tab();
+  await expect.element(page.getByRole("tooltip")).toHaveTextContent("Hide password");
+  await expect.element(button).toHaveAccessibleName("Hide password");
 });
 
 test("tooltips stay opt-in and remove their description when omitted", async () => {

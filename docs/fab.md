@@ -1,20 +1,19 @@
 # Floating action button
 
-`Fab` is an icon-only button for the most important action on a screen. Give it
-an accessible name with `aria-label`, `aria-labelledby`, or a plain `tooltip`
-with `tooltipAsLabel`; the icon is decorative.
+`Fab` is an icon-only button for the most important action on a screen. Its
+required, concise plain `tooltip` supplies its accessible name; the icon is decorative.
 
 ```tsx
 import { Fab } from "#/shared/components/buttons/fab";
 import { MdSymbol } from "#/shared/components/symbol";
 
-<Fab aria-label="Create set" icon={<MdSymbol>add</MdSymbol>} onClick={createSet} />;
+<Fab tooltip="Create set" icon={<MdSymbol>add</MdSymbol>} onClick={createSet} />;
 ```
 
 The default baseline size is 56px; `size="medium"` and `size="large"` use 80px
 and 96px containers. The default color is `primary-container`; secondary and
 tertiary containers and their solid colors are also available. FABs retain the
-project's squircle corners and use the shared icon button's ripple, optional
+project's squircle corners and use the shared icon button's ripple,
 tooltip, loading, disabled, ref, and native button behavior. Set
 `loadingShape="wavy"` to opt into a wavy [loading indicator](progress.md#loading-buttons).
 FABs do not change size with density. This component does not position itself or provide an
@@ -34,7 +33,7 @@ import { InternalLinkFab } from "#/shared/components/buttons/fab";
 
 <InternalLinkFab
   to="/manage/keysets/create"
-  aria-label="Add keyset"
+  tooltip="Add keyset"
   icon={<MdSymbol>add</MdSymbol>}
 />;
 ```
@@ -110,7 +109,7 @@ const flower = materialShape("Flower");
 const verySunny = materialShape("VerySunny");
 
 <Fab
-  aria-label="Create set"
+  tooltip="Create set"
   icon={<MdSymbol>add</MdSymbol>}
   shape={flower}
   pressedShape={verySunny}

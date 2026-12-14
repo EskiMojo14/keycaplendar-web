@@ -816,11 +816,11 @@ test("route FABs change with navigation and disappear on an unknown page", async
   const create = vi.fn<() => void>();
   explore.options.staticData = {
     ...originalExplore,
-    fab: <Fab aria-label="Create set" icon={<MdSymbol>add</MdSymbol>} onClick={create} />,
+    fab: <Fab tooltip="Create set" icon={<MdSymbol>add</MdSymbol>} onClick={create} />,
   };
   statistics.options.staticData = {
     ...originalStatistics,
-    fab: <Fab aria-label="Edit statistics" icon={<MdSymbol>edit</MdSymbol>} />,
+    fab: <Fab tooltip="Edit statistics" icon={<MdSymbol>edit</MdSymbol>} />,
   };
   onTestFinished(() => {
     explore.options.staticData = originalExplore;
@@ -849,7 +849,7 @@ test("a route can clear an inherited FAB", async () => {
   const originalStatistics = statistics.options.staticData;
   root.options.staticData = {
     ...originalRoot,
-    fab: <Fab aria-label="Create set" icon={<MdSymbol>add</MdSymbol>} />,
+    fab: <Fab tooltip="Create set" icon={<MdSymbol>add</MdSymbol>} />,
   };
   statistics.options.staticData = { ...originalStatistics, fab: null };
   onTestFinished(() => {
@@ -898,7 +898,7 @@ test("the shell gives the error fallback the page heading when a route fails to 
   const originalStaticData = route.options.staticData;
   route.options.staticData = {
     ...originalStaticData,
-    fab: <Fab aria-label="Edit statistics" icon={<MdSymbol>edit</MdSymbol>} />,
+    fab: <Fab tooltip="Edit statistics" icon={<MdSymbol>edit</MdSymbol>} />,
   };
   let fail = true;
   route.options.component = () => {

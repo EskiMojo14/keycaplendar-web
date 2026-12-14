@@ -12,7 +12,7 @@ test("link FABs retain native keyboard activation and disabled behaviour", async
   const { rerender } = await page.render(
     <ExternalLinkFab
       href="https://example.com/create"
-      aria-label="Create set"
+      tooltip="Create set"
       icon={<MdSymbol>add</MdSymbol>}
       onClick={activate}
     />,
@@ -26,7 +26,7 @@ test("link FABs retain native keyboard activation and disabled behaviour", async
   await rerender(
     <ExternalLinkFab
       href="https://example.com/create"
-      aria-label="Create set"
+      tooltip="Create set"
       icon={<MdSymbol>add</MdSymbol>}
       aria-disabled
       onClick={activate}
@@ -38,7 +38,7 @@ test("link FABs retain native keyboard activation and disabled behaviour", async
 });
 
 test("a FAB uses its tooltip as its accessible name before and after dismissal", async () => {
-  await page.render(<Fab tooltip="Create set" tooltipAsLabel icon={<MdSymbol>add</MdSymbol>} />);
+  await page.render(<Fab tooltip="Create set" icon={<MdSymbol>add</MdSymbol>} />);
   const button = page.getByRole("button", { name: "Create set", exact: true });
   await expect.element(button).toBeVisible();
   await userEvent.tab();
@@ -51,7 +51,7 @@ test("a FAB uses its tooltip as its accessible name before and after dismissal",
 test("the named FAB activates with the keyboard and blocks activation while unavailable", async () => {
   const onClick = vi.fn<MouseEventHandler<HTMLButtonElement>>();
   const result = await page.render(
-    <Fab aria-label="Create set" icon={<MdSymbol>add</MdSymbol>} onClick={onClick} />,
+    <Fab tooltip="Create set" icon={<MdSymbol>add</MdSymbol>} onClick={onClick} />,
   );
   const button = page.getByRole("button", { name: "Create set", exact: true });
 
@@ -61,7 +61,7 @@ test("the named FAB activates with the keyboard and blocks activation while unav
   expect(onClick).toHaveBeenCalledTimes(2);
 
   await result.rerender(
-    <Fab aria-label="Create set" icon={<MdSymbol>add</MdSymbol>} aria-disabled onClick={onClick} />,
+    <Fab tooltip="Create set" icon={<MdSymbol>add</MdSymbol>} aria-disabled onClick={onClick} />,
   );
   await expect.element(button).toHaveFocus();
   await userEvent.keyboard("{Enter} ");
@@ -75,7 +75,7 @@ test("a custom-shaped FAB keeps its full hit target and keyboard behavior", asyn
   const pressedShape = materialShape("VerySunny");
   const result = await page.render(
     <Fab
-      aria-label="Create set"
+      tooltip="Create set"
       icon={<MdSymbol>add</MdSymbol>}
       shape={shape}
       pressedShape={pressedShape}
@@ -92,7 +92,7 @@ test("a custom-shaped FAB keeps its full hit target and keyboard behavior", asyn
 
   await result.rerender(
     <Fab
-      aria-label="Create set"
+      tooltip="Create set"
       icon={<MdSymbol>add</MdSymbol>}
       shape={shape}
       pressedShape={pressedShape}

@@ -14,15 +14,11 @@ const renderBar = (width: number, withSort = false) => (
       actions={
         <>
           {withSort && (
-            <IconButton aria-label="Sort" color="standard" icon={<MdSymbol>sort</MdSymbol>} />
+            <IconButton tooltip="Sort" color="standard" icon={<MdSymbol>sort</MdSymbol>} />
           )}
+          <IconButton tooltip="Preferences" color="standard" icon={<MdSymbol>settings</MdSymbol>} />
           <IconButton
-            aria-label="Preferences"
-            color="standard"
-            icon={<MdSymbol>settings</MdSymbol>}
-          />
-          <IconButton
-            aria-label="Account"
+            tooltip="Account"
             color="standard"
             icon={<MdSymbol>account_circle</MdSymbol>}
           />

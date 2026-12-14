@@ -17,7 +17,6 @@ export interface ShareButtonProps extends Omit<
   | "aria-label"
   | "aria-labelledby"
   | "tooltip"
-  | "tooltipAsLabel"
 > {
   url: string;
 }
@@ -65,7 +64,6 @@ export function ShareButton({ url, ...props }: ShareButtonProps) {
   return (
     <IconButton
       {...props}
-      aria-label={label}
       tooltip={label}
       loading={sharing}
       icon={nativeShare ? <MdSymbol>share</MdSymbol> : <MdSymbol>content_copy</MdSymbol>}

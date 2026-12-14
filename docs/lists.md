@@ -15,7 +15,7 @@ tab stop and receives focus at the checked option when there is one.
   <ListItem
     leading={<MdSymbol>wifi</MdSymbol>}
     supporting="Home network"
-    trailing={<IconButton aria-label="Wi-Fi details" icon={<MdSymbol>info</MdSymbol>} />}
+    trailing={<IconButton tooltip="Wi-Fi details" icon={<MdSymbol>info</MdSymbol>} />}
   >
     <ListItemAction onClick={openWifi}>Wi-Fi</ListItemAction>
   </ListItem>

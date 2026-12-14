@@ -54,7 +54,7 @@ verified project decisions.
   accessible values, reduced motion, and loading states for native/link buttons.
 - [Loading indicator](loading-indicator.md): MD3 Expressive's seven morphing
   shapes, contained styling, shared loading placeholders, spring motion, and short-wait guidance.
-- [Tooltips](tooltips.md): Opt-in button hints, accessibility, MD3 styling,
+- [Tooltips](tooltips.md): Button hints, required icon labels, accessibility, MD3 styling,
   browser fallbacks, and upstream provenance.
 - [Menus](menus.md): MD3 vertical command menus, standard/vibrant colors, gap groups
   and dividers, anchored popovers, keyboard navigation, and browser fallbacks.

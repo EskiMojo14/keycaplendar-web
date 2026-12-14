@@ -84,7 +84,7 @@ test("a loading icon button keeps its name, selection and keyboard focus", async
   const onClick = vi.fn<MouseEventHandler<HTMLButtonElement>>();
   const result = await page.render(
     <IconButton
-      aria-label="Favourite"
+      tooltip="Favourite"
       icon={<MdSymbol>favorite</MdSymbol>}
       selected
       onClick={onClick}
@@ -95,7 +95,7 @@ test("a loading icon button keeps its name, selection and keyboard focus", async
   await userEvent.tab();
   await result.rerender(
     <IconButton
-      aria-label="Favourite"
+      tooltip="Favourite"
       icon={<MdSymbol>favorite</MdSymbol>}
       selected
       loading
@@ -111,7 +111,7 @@ test("a loading icon button keeps its name, selection and keyboard focus", async
   expect(onClick).not.toHaveBeenCalled();
   await result.rerender(
     <IconButton
-      aria-label="Favourite"
+      tooltip="Favourite"
       icon={<MdSymbol>favorite</MdSymbol>}
       selected
       onClick={onClick}
@@ -136,7 +136,7 @@ test("loading link buttons block all navigation and restore destinations when re
       </ExternalLinkButton>
       <ExternalLinkIconButton
         href="https://example.com/help"
-        aria-label="Help"
+        tooltip="Help"
         icon={<MdSymbol>help</MdSymbol>}
         loading
         loadingShape="wavy"
@@ -167,7 +167,7 @@ test("loading link buttons block all navigation and restore destinations when re
       </ExternalLinkButton>
       <ExternalLinkIconButton
         href="https://example.com/help"
-        aria-label="Help"
+        tooltip="Help"
         icon={<MdSymbol>help</MdSymbol>}
         onClick={onClick}
       />
@@ -190,7 +190,7 @@ function PreparingLinks() {
       <InternalLinkIconButton
         to="/{-$tab}"
         hash="help"
-        aria-label="Help"
+        tooltip="Help"
         icon={<MdSymbol>help</MdSymbol>}
         loading={loading}
         loadingShape="wavy"

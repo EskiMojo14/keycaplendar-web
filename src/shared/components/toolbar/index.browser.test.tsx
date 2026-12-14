@@ -13,13 +13,13 @@ function VerticalDemo() {
   return (
     <Toolbar aria-label="Tools" orientation="vertical">
       <IconButton
-        aria-label="Draw"
+        tooltip="Draw"
         color="tonal"
         icon={<MdSymbol>brush</MdSymbol>}
         selected={selected}
         onClick={() => setSelected(!selected)}
       />
-      <IconButton aria-label="Image" color="standard" icon={<MdSymbol>image</MdSymbol>} />
+      <IconButton tooltip="Image" color="standard" icon={<MdSymbol>image</MdSymbol>} />
     </Toolbar>
   );
 }
@@ -28,9 +28,9 @@ test("horizontal toolbar supports native Tab and arrow navigation past disabled 
   await page.render(
     <>
       <Toolbar aria-label="Editing">
-        <IconButton aria-label="Draw" color="standard" icon={<MdSymbol>brush</MdSymbol>} />
-        <IconButton aria-label="Unavailable" disabled icon={<MdSymbol>mic</MdSymbol>} />
-        <IconButton aria-label="Image" color="standard" icon={<MdSymbol>image</MdSymbol>} />
+        <IconButton tooltip="Draw" color="standard" icon={<MdSymbol>brush</MdSymbol>} />
+        <IconButton tooltip="Unavailable" disabled icon={<MdSymbol>mic</MdSymbol>} />
+        <IconButton tooltip="Image" color="standard" icon={<MdSymbol>image</MdSymbol>} />
       </Toolbar>
       <button>Outside</button>
     </>,
@@ -66,9 +66,9 @@ test("vertical toolbar uses up and down without changing selection", async () =>
 test("the toolbar follows RTL and leaves text editing keys to inputs", async () => {
   await page.render(
     <Toolbar aria-label="Editing" dir="rtl">
-      <IconButton aria-label="Draw" color="standard" icon={<MdSymbol>brush</MdSymbol>} />
+      <IconButton tooltip="Draw" color="standard" icon={<MdSymbol>brush</MdSymbol>} />
       <input aria-label="Search" defaultValue="hello" />
-      <IconButton aria-label="Image" color="standard" icon={<MdSymbol>image</MdSymbol>} />
+      <IconButton tooltip="Image" color="standard" icon={<MdSymbol>image</MdSymbol>} />
     </Toolbar>,
   );
   await userEvent.tab();
@@ -82,10 +82,10 @@ test("the toolbar follows RTL and leaves text editing keys to inputs", async () 
 test("disabled actions remain discoverable and the adjacent FAB participates in navigation", async () => {
   let activated = false;
   await page.render(
-    <Toolbar aria-label="Editing" fab={<Fab aria-label="Create" icon={<MdSymbol>add</MdSymbol>} />}>
-      <IconButton aria-label="Draw" color="standard" icon={<MdSymbol>brush</MdSymbol>} />
+    <Toolbar aria-label="Editing" fab={<Fab tooltip="Create" icon={<MdSymbol>add</MdSymbol>} />}>
+      <IconButton tooltip="Draw" color="standard" icon={<MdSymbol>brush</MdSymbol>} />
       <IconButton
-        aria-label="Record"
+        tooltip="Record"
         color="standard"
         icon={<MdSymbol>mic</MdSymbol>}
         aria-disabled
@@ -113,9 +113,9 @@ test.each([
   await page.render(
     <div style={{ width: 120, height: 120 }}>
       <Toolbar aria-label="Editing" {...options}>
-        <IconButton aria-label="Draw" color="standard" icon={<MdSymbol>brush</MdSymbol>} />
-        <IconButton aria-label="Record" color="standard" icon={<MdSymbol>mic</MdSymbol>} />
-        <IconButton aria-label="Image" color="standard" icon={<MdSymbol>image</MdSymbol>} />
+        <IconButton tooltip="Draw" color="standard" icon={<MdSymbol>brush</MdSymbol>} />
+        <IconButton tooltip="Record" color="standard" icon={<MdSymbol>mic</MdSymbol>} />
+        <IconButton tooltip="Image" color="standard" icon={<MdSymbol>image</MdSymbol>} />
       </Toolbar>
     </div>,
   );

@@ -304,7 +304,7 @@ test("a keyset without a seed colour cannot change the preference", async () => 
       <PreferencesAction />
     </>,
   );
-  const action = page.getByRole("button", { name: "Seed colour" });
+  const action = page.getByRole("button", { name: "Seed colour unavailable" });
   await expect.element(action).toHaveAttribute("aria-disabled", "true");
   action.element().focus();
   await userEvent.keyboard("{Enter}");

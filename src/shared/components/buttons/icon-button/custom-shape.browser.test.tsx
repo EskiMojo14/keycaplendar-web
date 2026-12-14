@@ -15,7 +15,7 @@ function Toggle() {
   const [selected, setSelected] = useState(false);
   return (
     <IconButton
-      aria-label="Favourite"
+      tooltip="Favourite"
       icon={<MdSymbol>favorite</MdSymbol>}
       shape={flower}
       selectedShape={sunny}
@@ -42,7 +42,7 @@ test("custom-shaped links retain keyboard activation and disabled behavior", asy
   const result = await page.render(
     <ExternalLinkIconButton
       href="/"
-      aria-label="Home"
+      tooltip="Home"
       aria-current="page"
       icon={<MdSymbol>home</MdSymbol>}
       shape={flower}
@@ -60,7 +60,7 @@ test("custom-shaped links retain keyboard activation and disabled behavior", asy
   await result.rerender(
     <ExternalLinkIconButton
       href="/"
-      aria-label="Home"
+      tooltip="Home"
       aria-disabled
       icon={<MdSymbol>home</MdSymbol>}
       shape={flower}

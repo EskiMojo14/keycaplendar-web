@@ -595,7 +595,7 @@ export function Carousel({
           <div {...carouselBem({ element: "buttons" })}>
             <IconButton
               aria-disabled={!hasOverflow || visibleIndex === 0}
-              aria-label={copy.previous}
+              tooltip={copy.previous}
               color="standard"
               icon={
                 vertical ? (
@@ -608,7 +608,7 @@ export function Carousel({
             />
             <IconButton
               aria-disabled={!hasOverflow || visibleIndex === items.length - 1}
-              aria-label={copy.next}
+              tooltip={copy.next}
               color="standard"
               icon={
                 vertical ? (

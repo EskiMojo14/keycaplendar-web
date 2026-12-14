@@ -38,7 +38,7 @@ function DensityScale() {
             </ul>
             <div className="density-controls">
               <Button icon={<MdSymbol>add</MdSymbol>}>Create event</Button>
-              <IconButton aria-label="Favourite" icon={<MdSymbol>favorite</MdSymbol>} />
+              <IconButton tooltip="Favourite" icon={<MdSymbol>favorite</MdSymbol>} />
             </div>
           </section>
         ))}

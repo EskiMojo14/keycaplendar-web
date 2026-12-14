@@ -101,7 +101,6 @@ export function SearchBar({
           <IconButton
             type="button"
             color="standard"
-            aria-label={copy.clearSearch}
             tooltip={copy.clearSearch}
             tooltipOpts={{ placement: "bottom" }}
             icon={<MdSymbol>close</MdSymbol>}

@@ -20,16 +20,12 @@ const meta = preview.meta({
     return (
       <TopAppBar
         navigation={
-          <IconButton
-            aria-label="Go back"
-            color="standard"
-            icon={<MdSymbol>arrow_back</MdSymbol>}
-          />
+          <IconButton tooltip="Go back" color="standard" icon={<MdSymbol>arrow_back</MdSymbol>} />
         }
         search={<DataSearch label="Search profiles" value={query} onChange={setQuery} />}
         actions={
           <IconButton
-            aria-label="Account"
+            tooltip="Account"
             color="standard"
             icon={<MdSymbol>account_circle</MdSymbol>}
           />

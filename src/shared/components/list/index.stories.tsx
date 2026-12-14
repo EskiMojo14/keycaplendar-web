@@ -118,7 +118,7 @@ export const Actions = meta.story({
         leading={<MdSymbol>wifi</MdSymbol>}
         supporting="Home network"
         trailing={
-          <IconButton aria-label="Wi-Fi details" onClick={fn()} icon={<MdSymbol>info</MdSymbol>} />
+          <IconButton tooltip="Wi-Fi details" onClick={fn()} icon={<MdSymbol>info</MdSymbol>} />
         }
       >
         <ListItemAction onClick={fn()}>Wi-Fi</ListItemAction>
@@ -226,7 +226,7 @@ export const DisabledSelectionControls = meta.story({
             </ListItemLabel>
           </ListItem>
           <ListItem
-            leading={<IconButton aria-label="Bluetooth details" icon={<MdSymbol>info</MdSymbol>} />}
+            leading={<IconButton tooltip="Bluetooth details" icon={<MdSymbol>info</MdSymbol>} />}
             trailing={<Switch id={bluetooth} aria-labelledby={`${bluetooth}-label`} disabled />}
           >
             <ListItemLabel id={`${bluetooth}-label`} htmlFor={bluetooth}>
@@ -331,7 +331,7 @@ export const MultiAction = meta.story({
                 <IconButton
                   color="outlined"
                   width="narrow"
-                  aria-label={`Bookmark ${title}`}
+                  tooltip={`Bookmark ${title}`}
                   selected={bookmarked.includes(title)}
                   onClick={() =>
                     setBookmarked((previous) =>
@@ -345,7 +345,7 @@ export const MultiAction = meta.story({
                 <IconButton
                   color="standard"
                   width="narrow"
-                  aria-label={`More options for ${title}`}
+                  tooltip={`More options for ${title}`}
                   onClick={fn()}
                   icon={<MdSymbol>more_horiz</MdSymbol>}
                 />
@@ -453,7 +453,7 @@ export const ExpansionWithAction = meta.story({
         trailingAction={
           <IconButton
             width="narrow"
-            aria-label="Project details"
+            tooltip="Project details"
             icon={<MdSymbol>info</MdSymbol>}
             onClick={fn()}
           />
@@ -486,11 +486,11 @@ export const ExpansionUnderAppBar = meta.story({
         actions={
           <>
             <IconButton
-              aria-label="Settings"
+              tooltip="Settings"
               icon={<MdSymbol>settings</MdSymbol>}
               onClick={onStickySettings}
             />
-            <IconButton aria-label="Account" icon={<MdSymbol>account_circle</MdSymbol>} />
+            <IconButton tooltip="Account" icon={<MdSymbol>account_circle</MdSymbol>} />
           </>
         }
       />
@@ -498,7 +498,7 @@ export const ExpansionUnderAppBar = meta.story({
         <ExpandableListItem
           headline="Design"
           supporting="Due Friday"
-          trailingAction={<IconButton aria-label="Edit project" icon={<MdSymbol>edit</MdSymbol>} />}
+          trailingAction={<IconButton tooltip="Edit project" icon={<MdSymbol>edit</MdSymbol>} />}
         >
           <List aria-label="Design projects">
             <ListItem>Research</ListItem>
@@ -507,9 +507,7 @@ export const ExpansionUnderAppBar = meta.story({
         <ExpandableListItem
           headline="Delivery"
           supporting="Due next week"
-          trailingAction={
-            <IconButton aria-label="Edit delivery" icon={<MdSymbol>edit</MdSymbol>} />
-          }
+          trailingAction={<IconButton tooltip="Edit delivery" icon={<MdSymbol>edit</MdSymbol>} />}
         >
           <List aria-label="Delivery projects">
             <ListItem>Shipping</ListItem>

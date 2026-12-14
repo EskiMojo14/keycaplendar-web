@@ -102,7 +102,7 @@ export const DockedUnavailableMonths = DockedCalendar.extend({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Choose date" }));
     await waitFor(() => expect(canvas.getByRole("grid", { name: "December 2026" })).toBeVisible());
-    const nextMonth = canvas.getByRole("button", { name: "Next month" });
+    const nextMonth = canvas.getByRole("button", { name: "Next month (Page Down)" });
     await userEvent.tab();
     await userEvent.tab();
     await userEvent.tab();

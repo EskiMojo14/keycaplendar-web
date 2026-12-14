@@ -48,7 +48,6 @@ export function DesignerList({ designers, onCreate, onEdit, onDelete }: Designer
                 width="narrow"
                 icon={<MdSymbol>edit</MdSymbol>}
                 tooltip={copy.editLabel(designer.username)}
-                tooltipAsLabel
                 onClick={() => onEdit(designer.username)}
               />
               <IconButton
@@ -57,7 +56,6 @@ export function DesignerList({ designers, onCreate, onEdit, onDelete }: Designer
                 className="data-management-delete-button"
                 icon={<MdSymbol>delete</MdSymbol>}
                 tooltip={copy.deleteLabel(designer.username)}
-                tooltipAsLabel
                 disabled={!designer.can_delete}
                 onClick={() => onDelete(designer.username)}
               />
