@@ -1,10 +1,13 @@
-import type { Keyset } from "#/shared/lib/keysets";
+import type { Keyset, KeysetDetailData } from "#/shared/lib/keysets";
 
-export const katLich: Keyset = {
+type ExampleKeyset = Keyset & { profile_info: NonNullable<KeysetDetailData["profile_info"]> };
+
+export const katLich: ExampleKeyset = {
   designers: ["eskimojo"],
   id: "4RISZuuZy4k9O6467FHm",
   short_id: "z1hjp97X8L",
   profile: "KAT",
+  profile_info: { cherry: false },
   sculpt: null,
   colorway: "Lich",
   ic_date: "2019-10-31",
@@ -50,11 +53,12 @@ export const katLich: Keyset = {
   updated_at: "2021-04-01T00:00:00.000Z",
 };
 
-export const wsMizu: Keyset = {
+export const wsMizu: ExampleKeyset = {
   designers: ["Rensuya"],
   id: "GsZcIrsGIh6hHNtPQszm",
   short_id: "5JT0-qKbHv",
   profile: "WS",
+  profile_info: { cherry: true },
   sculpt: null,
   colorway: "Mizu",
   ic_date: "2024-07-10",

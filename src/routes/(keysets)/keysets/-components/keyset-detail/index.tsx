@@ -64,6 +64,7 @@ interface KeysetDetailProps {
     | "original_eta_precision"
     | "notes"
   > & {
+    profile_info: NonNullable<KeysetDetailData["profile_info"]>;
     listings?: KeysetDetailData["listings"];
     kit_prices?: KeysetDetailData["kit_prices"];
   };
@@ -194,34 +195,35 @@ export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
         </div>
         {keyset.notes && <MarkdownPreview value={keyset.notes} {...bem("notes")} />}
         <div {...bem("facts")}>
-          {(keyset.manufacturer || keyset.material || Boolean(keyset.sculpt?.length)) && (
-            <section>
-              <h2 {...bem("specifications-heading")}>{copy.specifications}</h2>
-              <DescriptionList {...bem("specifications")}>
-                {keyset.manufacturer && (
-                  <DescriptionListItem
-                    term={copy.manufacturer}
-                    leading={<MdSymbol>factory</MdSymbol>}
-                  >
-                    {keyset.manufacturer}
-                  </DescriptionListItem>
-                )}
-                {keyset.material && (
-                  <DescriptionListItem term={copy.material} leading={<MdSymbol>texture</MdSymbol>}>
-                    {keyset.material}
-                  </DescriptionListItem>
-                )}
-                {Boolean(keyset.sculpt?.length) && keyset.sculpt && (
-                  <DescriptionListItem
-                    term={copy.sculpt}
-                    leading={<MdSymbol>format_list_numbered</MdSymbol>}
-                  >
-                    {copy.sculpts(keyset.sculpt)}
-                  </DescriptionListItem>
-                )}
-              </DescriptionList>
-            </section>
-          )}
+          <section>
+            <h2 {...bem("specifications-heading")}>{copy.specifications}</h2>
+            <DescriptionList {...bem("specifications")}>
+              <DescriptionListItem term={copy.profile} leading={<MdSymbol>keyboard_keys</MdSymbol>}>
+                {keyset.profile_info.cherry ? copy.cherry : keyset.profile}
+              </DescriptionListItem>
+              {keyset.manufacturer && (
+                <DescriptionListItem
+                  term={copy.manufacturer}
+                  leading={<MdSymbol>factory</MdSymbol>}
+                >
+                  {keyset.manufacturer}
+                </DescriptionListItem>
+              )}
+              {keyset.material && (
+                <DescriptionListItem term={copy.material} leading={<MdSymbol>texture</MdSymbol>}>
+                  {keyset.material}
+                </DescriptionListItem>
+              )}
+              {Boolean(keyset.sculpt?.length) && keyset.sculpt && (
+                <DescriptionListItem
+                  term={copy.sculpt}
+                  leading={<MdSymbol>format_list_numbered</MdSymbol>}
+                >
+                  {copy.sculpts(keyset.sculpt)}
+                </DescriptionListItem>
+              )}
+            </DescriptionList>
+          </section>
           {(keyset.eta || keyset.original_eta || (keyset.shipped && keyset.ship_date)) && (
             <section>
               <h2 {...bem("specifications-heading")}>{copy.shipping}</h2>

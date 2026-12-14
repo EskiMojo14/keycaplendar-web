@@ -9,7 +9,7 @@ export function keysetsQuery(supabase: AppSupabaseClient) {
   return supabase.from("keysets_with_status").select(keysetColumns);
 }
 
-const keysetDetailColumns = `${keysetColumns}, listings!listings_keyset_id_fkey(
+const keysetDetailColumns = `${keysetColumns}, profile_info:profiles(cherry), listings!listings_keyset_id_fkey(
   listing_id,
   vendor_name,
   regions,
