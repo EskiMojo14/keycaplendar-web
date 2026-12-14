@@ -21,6 +21,7 @@ export function keysetDetailOptions(supabase: AppSupabaseClient, id: string) {
         throw error;
       }
       if (!data) throw notFound();
+      if (!data.profile_info) throw new Error("Missing keyset profile.");
       return data;
     },
   });

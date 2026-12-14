@@ -43,6 +43,9 @@ non-empty array of row labels from top to bottom (for example
 `["1", "2", "3", "4", "5"]`), with no null or empty labels. Defaults and
 overrides follow the same validation, and do not change profile filtering or
 grouping.
+Keyset details show **Cherry** in the profile specification when the profile's
+`cherry` flag is set; otherwise they show its name. The set title retains the
+profile name in both cases.
 Shipping chips select either shipped sets or unshipped sets (including unknown
 shipping status); neither selected leaves shipping unrestricted. The selection
 is URL-backed and combines with the other filters before counts and pagination.

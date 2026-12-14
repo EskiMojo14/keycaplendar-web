@@ -84,9 +84,18 @@ export const WithSpecifications = meta.story({
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { name: "Specifications" })).toBeVisible();
+    await expect(canvas.getByText("KAT", { exact: true })).toBeVisible();
     await expect(canvas.getByText("Keyreative", { exact: true })).toBeVisible();
     await expect(canvas.getByText("PBT", { exact: true })).toBeVisible();
     await expect(canvas.getByText("1-2", { exact: true })).toBeVisible();
+  },
+});
+
+export const CherryProfile = meta.story({
+  args: { keyset: { ...wsMizu, thumbnail: wsMizuThumbnail } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
+    await expect(canvas.getByText("Cherry", { exact: true })).toBeVisible();
   },
 });
 

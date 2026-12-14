@@ -24,6 +24,8 @@ export function unavailableThumbnail(name: string) {
 
 export const vendors = "Vendors";
 export const specifications = "Specifications";
+export const profile = "Profile";
+export const cherry = "Cherry";
 export const manufacturer = "Manufacturer";
 export const material = "Material";
 export const sculpt = "Sculpt";

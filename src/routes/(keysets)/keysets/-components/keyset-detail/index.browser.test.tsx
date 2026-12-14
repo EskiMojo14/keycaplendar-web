@@ -36,6 +36,8 @@ test("shows available specifications as terms and values and omits missing facts
   );
 
   await expect.element(page.getByRole("heading", { name: "Specifications" })).toBeVisible();
+  await expect.element(page.getByRole("term").filter({ hasText: "Profile" })).toBeVisible();
+  await expect.element(page.getByRole("definition").filter({ hasText: "KAT" })).toBeVisible();
   await expect.element(page.getByRole("term").filter({ hasText: "Manufacturer" })).toBeVisible();
   await expect.element(page.getByRole("definition").filter({ hasText: "GMK" })).toBeVisible();
   await expect.element(page.getByRole("term").filter({ hasText: "Material" })).toBeVisible();
@@ -55,9 +57,20 @@ test("shows available specifications as terms and values and omits missing facts
     .not.toBeInTheDocument();
 
   await rerender(<KeysetDetail keyset={{ ...katLich, thumbnail: "", sculpt: [] }} />);
+  await expect.element(page.getByRole("definition").filter({ hasText: "KAT" })).toBeVisible();
   await expect
-    .element(page.getByRole("heading", { name: "Specifications" }))
+    .element(page.getByRole("term").filter({ hasText: "Material" }))
     .not.toBeInTheDocument();
+});
+
+test("displays Cherry for profiles marked as Cherry without changing the set name", async () => {
+  await page.renderWithProviders(
+    <KeysetDetail
+      keyset={{ ...katLich, profile: "GMK", profile_info: { cherry: true }, thumbnail: "" }}
+    />,
+  );
+  await expect.element(page.getByRole("heading", { name: "GMK Lich" })).toBeVisible();
+  await expect.element(page.getByRole("definition").filter({ hasText: "Cherry" })).toBeVisible();
 });
 
 test("listing rows expand to show prices while keeping vendor links available", async () => {
@@ -214,7 +227,7 @@ test("shows available shipping estimates independently, including after shipping
   await expect.element(page.getByRole("term").filter({ hasText: "Original ETA" })).toBeVisible();
   await expect.element(page.getByRole("definition").filter({ hasText: "Q3 2027" })).toBeVisible();
   await expect.element(page.getByRole("definition").filter({ hasText: "Mar 2027" })).toBeVisible();
-  const terms = page.getByRole("term");
+  const terms = page.getByRole("term").filter({ hasText: /Original ETA|Ship date|ETA/ });
   await expect.element(terms.nth(0).getByText("Original ETA", { exact: true })).toBeVisible();
   await expect.element(terms.nth(1).getByText("ETA", { exact: true })).toBeVisible();
   await expect.element(terms.nth(2).getByText("Ship date", { exact: true })).toBeVisible();

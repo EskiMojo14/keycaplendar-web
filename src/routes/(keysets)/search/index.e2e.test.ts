@@ -61,6 +61,15 @@ catalogueTest("signed-out search results do not offer favourites", async ({ page
   await expect(page.getByRole("button", { name: "Favourite WS Mizu" })).toHaveCount(0);
 });
 
+catalogueTest("keyset specifications show the profile or Cherry", async ({ page }) => {
+  await page.goto(`/keysets/${katLich.id}/KAT%20Lich`);
+  await expect(page.getByRole("definition").filter({ hasText: "KAT" })).toBeVisible();
+
+  await page.goto(`/keysets/${wsMizu.id}/WS%20Mizu`);
+  await expect(page.getByRole("heading", { name: "WS Mizu", level: 1 })).toBeVisible();
+  await expect(page.getByRole("definition").filter({ hasText: "Cherry" })).toBeVisible();
+});
+
 catalogueTest(
   "the detail seed action saves colours without leaving the keyset",
   async ({ page, context }) => {
