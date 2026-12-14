@@ -148,7 +148,7 @@ export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
               </StatusChip>
               {keyset.shipped && (
                 <StatusChip color="green" icon={<MdSymbol>local_shipping</MdSymbol>}>
-                  {copy.shipped(keyset.ship_date, keyset.ship_date_precision)}
+                  {copy.shipped}
                 </StatusChip>
               )}
               <ExternalLinkButton
@@ -193,48 +193,61 @@ export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
           </div>
         </div>
         {keyset.notes && <MarkdownPreview value={keyset.notes} {...bem("notes")} />}
-        {(keyset.manufacturer || keyset.material || Boolean(keyset.sculpt?.length)) && (
-          <section>
-            <h2 {...bem("specifications-heading")}>{copy.specifications}</h2>
-            <DescriptionList {...bem("specifications")}>
-              {keyset.manufacturer && (
-                <DescriptionListItem
-                  term={copy.manufacturer}
-                  leading={<MdSymbol>factory</MdSymbol>}
-                >
-                  {keyset.manufacturer}
-                </DescriptionListItem>
-              )}
-              {keyset.material && (
-                <DescriptionListItem term={copy.material} leading={<MdSymbol>texture</MdSymbol>}>
-                  {keyset.material}
-                </DescriptionListItem>
-              )}
-              {Boolean(keyset.sculpt?.length) && keyset.sculpt && (
-                <DescriptionListItem term={copy.sculpt} leading={<MdSymbol>keyboard</MdSymbol>}>
-                  {copy.sculpts(keyset.sculpt)}
-                </DescriptionListItem>
-              )}
-            </DescriptionList>
-          </section>
-        )}
-        {(keyset.eta || keyset.original_eta) && (
-          <section>
-            <h2 {...bem("specifications-heading")}>{copy.shipping}</h2>
-            <DescriptionList {...bem("specifications")}>
-              {keyset.eta && (
-                <DescriptionListItem term={copy.eta} leading={<MdSymbol>share_eta</MdSymbol>}>
-                  {copy.shippingDate(keyset.eta, keyset.eta_precision)}
-                </DescriptionListItem>
-              )}
-              {keyset.original_eta && (
-                <DescriptionListItem term={copy.originalEta} leading={<MdSymbol>history</MdSymbol>}>
-                  {copy.shippingDate(keyset.original_eta, keyset.original_eta_precision)}
-                </DescriptionListItem>
-              )}
-            </DescriptionList>
-          </section>
-        )}
+        <div {...bem("facts")}>
+          {(keyset.manufacturer || keyset.material || Boolean(keyset.sculpt?.length)) && (
+            <section>
+              <h2 {...bem("specifications-heading")}>{copy.specifications}</h2>
+              <DescriptionList {...bem("specifications")}>
+                {keyset.manufacturer && (
+                  <DescriptionListItem
+                    term={copy.manufacturer}
+                    leading={<MdSymbol>factory</MdSymbol>}
+                  >
+                    {keyset.manufacturer}
+                  </DescriptionListItem>
+                )}
+                {keyset.material && (
+                  <DescriptionListItem term={copy.material} leading={<MdSymbol>texture</MdSymbol>}>
+                    {keyset.material}
+                  </DescriptionListItem>
+                )}
+                {Boolean(keyset.sculpt?.length) && keyset.sculpt && (
+                  <DescriptionListItem term={copy.sculpt} leading={<MdSymbol>keyboard</MdSymbol>}>
+                    {copy.sculpts(keyset.sculpt)}
+                  </DescriptionListItem>
+                )}
+              </DescriptionList>
+            </section>
+          )}
+          {(keyset.eta || keyset.original_eta || (keyset.shipped && keyset.ship_date)) && (
+            <section>
+              <h2 {...bem("specifications-heading")}>{copy.shipping}</h2>
+              <DescriptionList {...bem("specifications")}>
+                {keyset.eta && (
+                  <DescriptionListItem term={copy.eta} leading={<MdSymbol>share_eta</MdSymbol>}>
+                    {copy.shippingDate(keyset.eta, keyset.eta_precision)}
+                  </DescriptionListItem>
+                )}
+                {keyset.original_eta && (
+                  <DescriptionListItem
+                    term={copy.originalEta}
+                    leading={<MdSymbol>history</MdSymbol>}
+                  >
+                    {copy.shippingDate(keyset.original_eta, keyset.original_eta_precision)}
+                  </DescriptionListItem>
+                )}
+                {keyset.shipped && keyset.ship_date && (
+                  <DescriptionListItem
+                    term={copy.shipDate}
+                    leading={<MdSymbol>local_shipping</MdSymbol>}
+                  >
+                    {copy.shippingDate(keyset.ship_date, keyset.ship_date_precision)}
+                  </DescriptionListItem>
+                )}
+              </DescriptionList>
+            </section>
+          )}
+        </div>
         <KeysetListings listings={keyset.listings} kitPrices={keyset.kit_prices} />
         {actions && <div {...bem("actions")}>{actions}</div>}
       </div>

@@ -30,6 +30,8 @@ export const sculpt = "Sculpt";
 export const shipping = "Shipping";
 export const eta = "ETA";
 export const originalEta = "Original ETA";
+export const shipDate = "Ship date";
+export const shipped = "Shipped";
 export const vendorListings = "Vendor listings";
 export const unlistedKitPrices = "Kit prices without a listing";
 export const periodJoiner = ", ";
@@ -56,12 +58,6 @@ export function sculpts(values: Array<string>) {
 
 export function formatKitPrice(amount: number, currency: string) {
   return new Intl.NumberFormat("en-GB", { style: "currency", currency }).format(amount);
-}
-
-export function shipped(date: Keyset["ship_date"], precision: Keyset["ship_date_precision"]) {
-  if (!date) return "Shipped";
-
-  return `Shipped ${shippingDate(date, precision)}`;
 }
 
 export function shippingDate(date: string, precision: Keyset["ship_date_precision"]) {

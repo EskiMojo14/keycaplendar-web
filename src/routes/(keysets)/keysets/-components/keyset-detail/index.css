@@ -224,6 +224,17 @@
     margin: 16px 0 0;
   }
 
+  &__facts {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 24px;
+
+    > section {
+      flex: 1 1 20rem;
+      min-inline-size: 0;
+    }
+  }
+
   &__listings-heading,
   &__specifications-heading {
     margin: var(--keyset-detail-margin) 0 8px;
