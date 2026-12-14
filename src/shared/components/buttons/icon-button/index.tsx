@@ -185,7 +185,7 @@ export function IconButton({ tooltip, ...props }: IconButtonProps) {
   }
   // Other controls can reference this trigger as a label; ARIA does not follow
   // nested aria-labelledby references when computing their names.
-  return <IconButtonWithTooltip {...props} aria-label={tooltip} tooltip={tooltip} tooltipAsLabel />;
+  return <IconButtonWithTooltip aria-label={tooltip} {...props} tooltip={tooltip} tooltipAsLabel />;
 }
 
 function ExternalLinkIconButtonBase({

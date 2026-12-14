@@ -2,7 +2,7 @@ import { getRouteApi } from "@tanstack/react-router";
 import { useState } from "react";
 import BEMHelper from "react-bem-helper";
 
-import { FavouriteAction } from "#/routes/(keysets)/-components/favourite-action";
+import { FavouriteIconButton } from "#/routes/(keysets)/-components/favourite-action";
 import type { KeysetCardData } from "#/routes/(keysets)/-components/keyset-card";
 import * as cardCopy from "#/routes/(keysets)/-components/keyset-card/copy";
 import { formatKeysetSupportingDate } from "#/routes/(keysets)/-components/keyset-card/period";
@@ -130,16 +130,20 @@ export function KeysetListItem({
       }
       trailing={
         <>
-          {account && (
-            <FavouriteAction keyset={keyset} accountId={account.id} selected={favouriteSelected} />
-          )}
           {canEdit && (
             <InternalLinkIconButton
               to="/manage/keysets/edit/$id"
               params={{ id: keyset.id }}
-              color="standard"
               icon={<MdSymbol>edit</MdSymbol>}
               tooltip={copy.edit(name)}
+            />
+          )}
+          {account && (
+            <FavouriteIconButton
+              keyset={keyset}
+              accountId={account.id}
+              selected={favouriteSelected}
+              color="tonal"
             />
           )}
         </>

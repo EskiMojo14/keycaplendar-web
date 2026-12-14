@@ -3,11 +3,11 @@ import { getRouteApi } from "@tanstack/react-router";
 import { useId, useState } from "react";
 import BEMHelper from "react-bem-helper";
 
-import { FavouriteAction } from "#/routes/(keysets)/-components/favourite-action";
+import { FavouriteIconButton } from "#/routes/(keysets)/-components/favourite-action";
 import { formatKeysetDesigners } from "#/routes/(keysets)/-keyset-designers";
 import * as keysetNameCopy from "#/routes/(keysets)/-keyset-name-copy";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
-import { InternalLinkIconButton } from "#/shared/components/buttons/icon-button";
+import { InternalLinkButton } from "#/shared/components/buttons/button";
 import {
   Card,
   CardPrimary,
@@ -193,20 +193,21 @@ export function KeysetCard({
           <>
             <CardPrimary>{content}</CardPrimary>
             <footer>
-              <FavouriteAction
+              {canEdit && (
+                <InternalLinkButton
+                  to="/manage/keysets/edit/$id"
+                  params={{ id: keyset.id }}
+                  icon={<MdSymbol>edit</MdSymbol>}
+                >
+                  {copy.edit}
+                </InternalLinkButton>
+              )}
+              <FavouriteIconButton
                 keyset={keyset}
                 accountId={account.id}
                 selected={favouriteSelected}
+                color="tonal"
               />
-              {canEdit && (
-                <InternalLinkIconButton
-                  to="/manage/keysets/edit/$id"
-                  params={{ id: keyset.id }}
-                  color="standard"
-                  icon={<MdSymbol>edit</MdSymbol>}
-                  tooltip={copy.edit(name)}
-                />
-              )}
             </footer>
           </>
         ) : (

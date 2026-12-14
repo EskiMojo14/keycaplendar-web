@@ -5,6 +5,7 @@ export { sort, sortLabel } from "#/routes/(keysets)/-components/keyset-sort-copy
 export const historyError = "Search history could not be saved or loaded on this device.";
 export const recentSearches = "Recent searches";
 export const favourites = {
+  tooltip: "Favourite",
   label: (name: string) => `Favourite ${name}`,
   loadError: "Favourites could not be loaded.",
   saveError: "Could not update this favourite. Please try again.",
