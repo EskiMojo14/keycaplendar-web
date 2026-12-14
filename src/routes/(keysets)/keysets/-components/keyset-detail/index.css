@@ -243,10 +243,6 @@
     letter-spacing: var(--md-sys-typescale-title-large-letter-spacing);
   }
 
-  &__images .carousel__content > img {
-    object-fit: contain;
-  }
-
   &__unavailable-image {
     display: grid;
     place-content: center;
