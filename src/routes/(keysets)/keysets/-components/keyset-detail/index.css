@@ -38,13 +38,19 @@
 }
 
 .keyset-detail {
+  --keyset-detail-margin: var(--main-margin, 2rem);
+
   flex: 1;
   background-color: var(--md-sys-color-surface);
   color: var(--md-sys-color-on-surface);
 
+  @media (--phone), (--tablet-small) {
+    --keyset-detail-margin: var(--main-margin, 1rem);
+  }
+
   &__content {
-    margin-inline: var(--main-margin);
-    padding-block: var(--main-margin);
+    margin-inline: var(--keyset-detail-margin);
+    padding-block: var(--keyset-detail-margin);
 
     @media (--tablet-large) {
       inline-size: 100%;
@@ -65,7 +71,7 @@
       inline-size: 100%;
       max-inline-size: 1024px;
       margin-inline: auto;
-      padding-inline: var(--main-margin);
+      padding-inline: var(--keyset-detail-margin);
     }
   }
 
@@ -220,7 +226,7 @@
 
   &__listings-heading,
   &__specifications-heading {
-    margin: var(--main-margin) 0 8px;
+    margin: var(--keyset-detail-margin) 0 8px;
     font: var(--md-sys-typescale-title-large);
     letter-spacing: var(--md-sys-typescale-title-large-letter-spacing);
   }

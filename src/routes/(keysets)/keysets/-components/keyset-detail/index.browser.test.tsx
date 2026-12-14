@@ -197,6 +197,53 @@ test("shipping status is shown only when the keyset has shipped", async () => {
   await expect.element(page.getByText("Shipped", { exact: true })).not.toBeInTheDocument();
 });
 
+test("shows available shipping estimates independently, including after shipping", async () => {
+  const { rerender } = await page.renderWithProviders(
+    <KeysetDetail
+      keyset={{
+        ...katLich,
+        thumbnail: "",
+        eta: "2027-07-01",
+        eta_precision: "quarter",
+        original_eta: "2027-03-01",
+        original_eta_precision: "month",
+      }}
+    />,
+  );
+  await expect.element(page.getByRole("heading", { name: "Shipping" })).toBeVisible();
+  await expect.element(page.getByRole("term").filter({ hasText: "Original ETA" })).toBeVisible();
+  await expect.element(page.getByRole("definition").filter({ hasText: "Q3 2027" })).toBeVisible();
+  await expect.element(page.getByRole("definition").filter({ hasText: "Mar 2027" })).toBeVisible();
+
+  await rerender(
+    <KeysetDetail
+      keyset={{
+        ...katLich,
+        thumbnail: "",
+        original_eta: "2027-01-01",
+        original_eta_precision: "year",
+      }}
+    />,
+  );
+  await expect.element(page.getByRole("definition").filter({ hasText: "2027" })).toBeVisible();
+  await expect.element(page.getByRole("term").filter({ hasText: /^ETA$/ })).not.toBeInTheDocument();
+
+  await rerender(<KeysetDetail keyset={{ ...katLich, thumbnail: "" }} />);
+  await expect.element(page.getByRole("heading", { name: "Shipping" })).not.toBeInTheDocument();
+});
+
+test.each([
+  { precision: "day", date: "2027-04-02", label: "2 Apr 2027" },
+  { precision: "month", date: "2027-04-01", label: "Apr 2027" },
+  { precision: "quarter", date: "2027-04-01", label: "Q2 2027" },
+  { precision: "year", date: "2027-01-01", label: "2027" },
+] as const)("shows ETA at $precision precision", async ({ precision, date, label }) => {
+  await page.renderWithProviders(
+    <KeysetDetail keyset={{ ...katLich, thumbnail: "", eta: date, eta_precision: precision }} />,
+  );
+  await expect.element(page.getByRole("definition").filter({ hasText: label })).toBeVisible();
+});
+
 test.each([
   { precision: "day", date: "2021-04-01", label: "Shipped 1 Apr 2021" },
   { precision: "month", date: "2021-04-01", label: "Shipped Apr 2021" },

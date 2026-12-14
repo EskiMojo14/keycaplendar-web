@@ -58,6 +58,10 @@ interface KeysetDetailProps {
     | "shipped"
     | "ship_date"
     | "ship_date_precision"
+    | "eta"
+    | "eta_precision"
+    | "original_eta"
+    | "original_eta_precision"
     | "notes"
   > & {
     listings?: KeysetDetailData["listings"];
@@ -209,6 +213,23 @@ export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
               {Boolean(keyset.sculpt?.length) && keyset.sculpt && (
                 <DescriptionListItem term={copy.sculpt} leading={<MdSymbol>keyboard</MdSymbol>}>
                   {copy.sculpts(keyset.sculpt)}
+                </DescriptionListItem>
+              )}
+            </DescriptionList>
+          </section>
+        )}
+        {(keyset.eta || keyset.original_eta) && (
+          <section>
+            <h2 {...bem("specifications-heading")}>{copy.shipping}</h2>
+            <DescriptionList {...bem("specifications")}>
+              {keyset.eta && (
+                <DescriptionListItem term={copy.eta} leading={<MdSymbol>share_eta</MdSymbol>}>
+                  {copy.shippingDate(keyset.eta, keyset.eta_precision)}
+                </DescriptionListItem>
+              )}
+              {keyset.original_eta && (
+                <DescriptionListItem term={copy.originalEta} leading={<MdSymbol>history</MdSymbol>}>
+                  {copy.shippingDate(keyset.original_eta, keyset.original_eta_precision)}
                 </DescriptionListItem>
               )}
             </DescriptionList>

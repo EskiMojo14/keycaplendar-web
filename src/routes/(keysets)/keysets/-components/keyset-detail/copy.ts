@@ -27,6 +27,9 @@ export const specifications = "Specifications";
 export const manufacturer = "Manufacturer";
 export const material = "Material";
 export const sculpt = "Sculpt";
+export const shipping = "Shipping";
+export const eta = "ETA";
+export const originalEta = "Original ETA";
 export const vendorListings = "Vendor listings";
 export const unlistedKitPrices = "Kit prices without a listing";
 export const periodJoiner = ", ";
@@ -58,17 +61,21 @@ export function formatKitPrice(amount: number, currency: string) {
 export function shipped(date: Keyset["ship_date"], precision: Keyset["ship_date_precision"]) {
   if (!date) return "Shipped";
 
+  return `Shipped ${shippingDate(date, precision)}`;
+}
+
+export function shippingDate(date: string, precision: Keyset["ship_date_precision"]) {
   const calendarDate = parseDate(date);
   const utcDate = calendarDate.toDate("UTC");
   switch (precision) {
     case "day":
-      return `Shipped ${dayFormatter.format(utcDate)}`;
+      return dayFormatter.format(utcDate);
     case "month":
-      return `Shipped ${monthFormatter.format(utcDate)}`;
+      return monthFormatter.format(utcDate);
     case "quarter":
-      return `Shipped Q${Math.ceil(calendarDate.month / 3)} ${calendarDate.year}`;
+      return `Q${Math.ceil(calendarDate.month / 3)} ${calendarDate.year}`;
     case "year":
-      return `Shipped ${calendarDate.year}`;
+      return String(calendarDate.year);
     default:
       throw new Error("Missing or unsupported shipping date precision.");
   }
