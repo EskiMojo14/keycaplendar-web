@@ -151,6 +151,33 @@ test("opens both creation dialogs from the phone FAB menu", async ({ page, netwo
   await expect(page.getByRole("alertdialog", { name: "Create colour" })).toBeVisible();
 });
 
+test("closes edit dialogs when leaving the colours page", async ({ page, network }) => {
+  const created_at = "2026-01-01T00:00:00Z";
+  network.use(
+    http.get("*/rest/v1/color_systems", () =>
+      HttpResponse.json([{ name: "Example", is_generic: false, created_at }]),
+    ),
+    http.get("*/rest/v1/colors", () =>
+      HttpResponse.json([{ system_name: "Example", code: "Blue", hex: "#123456", created_at }]),
+    ),
+  );
+  await page.goto("/manage");
+  await page.getByRole("link", { name: "Data", exact: true }).click();
+  await page.getByRole("link", { name: "Colours", exact: true }).click();
+
+  await page.getByRole("button", { name: "Edit colour system Example" }).click();
+  await expect(page.getByRole("textbox", { name: "Name" })).toHaveValue("Example");
+  await page.goBack();
+  await page.goForward();
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Edit Example Blue" }).click();
+  await expect(page.getByRole("textbox", { name: "Colour code" })).toHaveValue("Blue");
+  await page.goBack();
+  await page.goForward();
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
+});
+
 test("paginates colour system tabs independently and filters their contents", async ({
   page,
   network,

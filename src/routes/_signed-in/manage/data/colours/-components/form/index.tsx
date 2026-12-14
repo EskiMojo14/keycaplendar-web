@@ -1,6 +1,6 @@
 import * as f from "@formisch/react";
 import { useMutation } from "@tanstack/react-query";
-import { useId } from "react";
+import { useEffect, useId } from "react";
 import * as v from "valibot";
 
 import * as copy from "#/routes/_signed-in/manage/data/colours/-copy";
@@ -19,8 +19,8 @@ import { MenuItem } from "#/shared/components/menu";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field";
 import { AutocompleteField } from "#/shared/components/text-field/autocomplete-field";
-import { useAppDispatch } from "#/shared/store/hooks";
-import { modalOpened } from "#/shared/store/ui";
+import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
+import { modalClosed, modalOpened, selectModalProps } from "#/shared/store/ui";
 import type { AppSupabaseClient } from "#types/supabase";
 
 const systemSchema = v.object({
@@ -40,8 +40,8 @@ const colourSchema = v.object({
 
 export function CreateColourFab() {
   const dispatch = useAppDispatch();
-  const createColour = () => dispatch(modalOpened("createColour"));
-  const createSystem = () => dispatch(modalOpened("createColourSystem"));
+  const createColour = () => dispatch(modalOpened("colour"));
+  const createSystem = () => dispatch(modalOpened("colourSystem"));
   return (
     <FabMenu
       color="tertiary"
@@ -69,6 +69,45 @@ export function CreateColourFab() {
         </>
       }
     />
+  );
+}
+
+interface ColourDialogsProps {
+  supabase: AppSupabaseClient;
+  systems: ReadonlyArray<ColourSystem>;
+}
+
+export function ColourDialogs({ supabase, systems }: ColourDialogsProps) {
+  const dispatch = useAppDispatch();
+  const colour = useAppSelector((state) => selectModalProps(state, "colour"));
+  const system = useAppSelector((state) => selectModalProps(state, "colourSystem"));
+
+  useEffect(
+    () => () => {
+      dispatch(modalClosed("colour"));
+      dispatch(modalClosed("colourSystem"));
+    },
+    [dispatch],
+  );
+
+  return (
+    <>
+      {colour && (
+        <ColourForm
+          supabase={supabase}
+          systems={systems}
+          original={colour.original}
+          onClose={() => dispatch(modalClosed("colour"))}
+        />
+      )}
+      {system && (
+        <SystemForm
+          supabase={supabase}
+          original={system.original}
+          onClose={() => dispatch(modalClosed("colourSystem"))}
+        />
+      )}
+    </>
   );
 }
 
