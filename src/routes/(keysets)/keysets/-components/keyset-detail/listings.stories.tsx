@@ -87,3 +87,25 @@ export const VendorEndDates = meta.story({
 export const VendorEndDatesOnPhone = VendorEndDates.extend({
   globals: { viewport: { value: "mobile2", isRotated: false } },
 });
+
+export const PricesWithoutListingLink = meta.story({
+  args: {
+    listings: [
+      {
+        listing_id: 1,
+        vendor_name: "Alpha Caps",
+        regions: ["Asia"],
+        url: null,
+        gb_end: null,
+        kit_prices: [{ id: 1, name: "Base Kit", amount: 65, currency: "USD" }],
+      },
+    ],
+    kitPrices: [],
+  },
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.queryByLabelText("Open Alpha Caps listing")).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByText("Alpha Caps", { exact: true }));
+    await expect(canvas.getByText("Base Kit", { exact: true })).toBeVisible();
+    await expect(canvas.getByText("US$65.00", { exact: true })).toBeVisible();
+  },
+});
