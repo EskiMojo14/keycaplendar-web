@@ -53,6 +53,7 @@ interface KeysetDetailProps {
     | "thumbnail"
     | "supplemental_images"
     | "sales_graph"
+    | "sales_graph_third_party"
     | "ic_date"
     | "gb_launch"
     | "gb_launch_precision"
@@ -214,6 +215,7 @@ export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
         <KeysetImages
           name={name}
           salesImage={keyset.sales_graph}
+          salesImageThirdParty={keyset.sales_graph_third_party}
           supplementalImages={keyset.supplemental_images}
         />
         {actions && <div {...bem("actions")}>{actions}</div>}

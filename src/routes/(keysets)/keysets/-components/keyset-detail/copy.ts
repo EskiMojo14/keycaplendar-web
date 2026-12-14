@@ -25,6 +25,7 @@ export function unavailableThumbnail(name: string) {
 export const vendors = "Vendors";
 export const colours = "Colours";
 export const sales = "Sales";
+export const createdByDvorcol = "Created by dvorcol";
 export const moreImages = "More images";
 export const imageLoading = "Loading image";
 export const imageUnavailable = "Image unavailable";

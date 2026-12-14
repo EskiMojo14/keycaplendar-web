@@ -366,6 +366,7 @@ export type Database = {
           profile: string;
           revision: string | null;
           sales_graph: string | null;
+          sales_graph_third_party: boolean | null;
           sculpt: string[] | null;
           seed_color: string | null;
           ship_date: string | null;
@@ -397,6 +398,7 @@ export type Database = {
           profile: string;
           revision?: string | null;
           sales_graph?: string | null;
+          sales_graph_third_party?: boolean | null;
           sculpt?: string[] | null;
           seed_color?: string | null;
           ship_date?: string | null;
@@ -427,6 +429,7 @@ export type Database = {
           profile?: string;
           revision?: string | null;
           sales_graph?: string | null;
+          sales_graph_third_party?: boolean | null;
           sculpt?: string[] | null;
           seed_color?: string | null;
           ship_date?: string | null;
@@ -848,6 +851,7 @@ export type Database = {
           profile: string;
           revision: string | null;
           sales_graph: string | null;
+          sales_graph_third_party: boolean | null;
           sculpt: string[] | null;
           seed_color: string | null;
           ship_date: string | null;
@@ -959,6 +963,7 @@ export type Database = {
           profile: string;
           revision: string | null;
           sales_graph: string | null;
+          sales_graph_third_party: boolean | null;
           sculpt: string[] | null;
           seed_color: string | null;
           ship_date: string | null;
@@ -1093,6 +1098,7 @@ export type Database = {
           profile: string;
           revision: string | null;
           sales_graph: string | null;
+          sales_graph_third_party: boolean | null;
           sculpt: string[] | null;
           seed_color: string | null;
           ship_date: string | null;

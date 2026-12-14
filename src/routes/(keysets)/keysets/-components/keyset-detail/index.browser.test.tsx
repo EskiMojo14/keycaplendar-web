@@ -113,6 +113,43 @@ test("opens the sales image below vendors and restores focus on close", async ()
   await expect.element(trigger).toHaveFocus();
 });
 
+test("attributes non-third-party sales images", async () => {
+  const { rerender } = await page.renderWithProviders(
+    <KeysetDetail
+      keyset={{ ...katLich, thumbnail: "", sales_graph: null, sales_graph_third_party: null }}
+    />,
+  );
+  await expect
+    .element(page.getByText("Created by dvorcol", { exact: true }))
+    .not.toBeInTheDocument();
+
+  await rerender(
+    <KeysetDetail
+      keyset={{
+        ...katLich,
+        thumbnail: "",
+        sales_graph: wsMizuThumbnail,
+        sales_graph_third_party: false,
+      }}
+    />,
+  );
+  await expect.element(page.getByText("Created by dvorcol", { exact: true })).toBeVisible();
+
+  await rerender(
+    <KeysetDetail
+      keyset={{
+        ...katLich,
+        thumbnail: "",
+        sales_graph: wsMizuThumbnail,
+        sales_graph_third_party: true,
+      }}
+    />,
+  );
+  await expect
+    .element(page.getByText("Created by dvorcol", { exact: true }))
+    .not.toBeInTheDocument();
+});
+
 test("keeps the sales image accessible when the preview fails", async () => {
   await page.renderWithProviders(
     <KeysetDetail

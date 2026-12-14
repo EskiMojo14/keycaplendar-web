@@ -357,6 +357,7 @@ export const SalesImage = meta.story({
   play: async ({ canvas, userEvent }) => {
     await expect(canvas.getByRole("heading", { name: "Vendors" })).toBeVisible();
     await expect(canvas.getByRole("heading", { name: "Sales" })).toBeVisible();
+    await expect(canvas.getByText("Created by dvorcol", { exact: true })).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Open KAT Lich sales" }));
     await waitFor(() =>
       expect(canvas.getByRole("dialog", { name: "KAT Lich sales" })).toBeVisible(),
@@ -365,6 +366,20 @@ export const SalesImage = meta.story({
       "href",
       katLich.sales_graph,
     );
+  },
+});
+
+export const ThirdPartySalesImage = SalesImage.extend({
+  args: {
+    keyset: {
+      ...katLich,
+      thumbnail: katLichThumbnail,
+      sales_graph_third_party: true,
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { name: "Sales" })).toBeVisible();
+    await expect(canvas.queryByText("Created by dvorcol", { exact: true })).not.toBeInTheDocument();
   },
 });
 
