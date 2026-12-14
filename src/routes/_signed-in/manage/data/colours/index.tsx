@@ -1,6 +1,5 @@
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
 
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
 import { ManageBack } from "#/routes/_signed-in/manage/-components/back";
@@ -13,9 +12,8 @@ import {
 } from "#/routes/_signed-in/manage/data/-components/search/query";
 import * as dataCopy from "#/routes/_signed-in/manage/data/-copy";
 import {
-  ColourForm,
+  ColourDialogs,
   CreateColourFab,
-  SystemForm,
 } from "#/routes/_signed-in/manage/data/colours/-components/form";
 import {
   ColourList,
@@ -27,15 +25,13 @@ import {
   deleteColourSystem,
   getColours,
   getColourSystems,
-  type Colour,
-  type ColourSystem,
 } from "#/routes/_signed-in/manage/data/colours/-query";
 import { useConfirm } from "#/shared/components/confirm/context";
 import { MdSymbol } from "#/shared/components/symbol";
 import { pageMetadata } from "#/shared/lib/metadata";
 import { showSnackbar } from "#/shared/lib/snackbar";
-import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
-import { modalClosed, modalOpened, selectModalOpen } from "#/shared/store/ui";
+import { useAppDispatch } from "#/shared/store/hooks";
+import { modalOpened } from "#/shared/store/ui";
 import { promiseAllKeyed } from "#/utils";
 
 import styles from "#/routes/_signed-in/manage/data/-styles.css?url";
@@ -67,10 +63,6 @@ export const Route = createFileRoute("/_signed-in/manage/data/colours/")({
   component: RouteComponent,
 });
 
-type SelectedForm =
-  | { kind: "system"; original: ColourSystem }
-  | { kind: "colour"; original: Colour };
-
 // oxlint-disable-next-line react/only-export-components
 function RouteComponent() {
   const { supabase } = Route.useRouteContext();
@@ -78,17 +70,7 @@ function RouteComponent() {
   const systems = useSuspenseQuery(getColourSystems(supabase));
   const colours = useSuspenseQuery(getColours(supabase));
   const search = useDataSearch();
-  const [selected, setSelected] = useState<SelectedForm | null>(null);
-  const createOpen = useAppSelector((state) => selectModalOpen(state, "createColour"));
-  const createSystemOpen = useAppSelector((state) => selectModalOpen(state, "createColourSystem"));
   const confirm = useConfirm();
-  useEffect(
-    () => () => {
-      dispatch(modalClosed("createColour"));
-      dispatch(modalClosed("createColourSystem"));
-    },
-    [dispatch],
-  );
 
   useFetchErrorSnackbar({
     failed: systems.isRefetchError || colours.isRefetchError,
@@ -125,8 +107,8 @@ function RouteComponent() {
                 {(visible) => (
                   <ColourSystemsList
                     systems={visible}
-                    onCreate={() => dispatch(modalOpened("createColourSystem"))}
-                    onEdit={(system) => setSelected({ kind: "system", original: system })}
+                    onCreate={() => dispatch(modalOpened("colourSystem"))}
+                    onEdit={(system) => dispatch(modalOpened("colourSystem", { original: system }))}
                     onDelete={(system) =>
                       void confirm({
                         heroIcon: <MdSymbol>delete</MdSymbol>,
@@ -147,7 +129,7 @@ function RouteComponent() {
               <ColourList
                 key={search}
                 colours={matchingColours}
-                onEdit={(colour) => setSelected({ kind: "colour", original: colour })}
+                onEdit={(colour) => dispatch(modalOpened("colour", { original: colour }))}
                 onDelete={(colour) =>
                   void confirm({
                     heroIcon: <MdSymbol>delete</MdSymbol>,
@@ -162,34 +144,7 @@ function RouteComponent() {
           )}
         </>
       )}
-      {selected?.kind === "system" && (
-        <SystemForm
-          supabase={supabase}
-          original={selected.original}
-          onClose={() => setSelected(null)}
-        />
-      )}
-      {selected?.kind === "colour" && (
-        <ColourForm
-          supabase={supabase}
-          systems={systems.data}
-          original={selected.original}
-          onClose={() => setSelected(null)}
-        />
-      )}
-      {createOpen && (
-        <ColourForm
-          supabase={supabase}
-          systems={systems.data}
-          onClose={() => dispatch(modalClosed("createColour"))}
-        />
-      )}
-      {createSystemOpen && (
-        <SystemForm
-          supabase={supabase}
-          onClose={() => dispatch(modalClosed("createColourSystem"))}
-        />
-      )}
+      <ColourDialogs supabase={supabase} systems={systems.data} />
     </>
   );
 }

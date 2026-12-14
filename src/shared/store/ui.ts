@@ -1,6 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
 
 import type { RootState } from "#/shared/store";
+import type { Tables } from "#types/supabase";
 
 type ModalProps = {
   exploreFilters: unknown;
@@ -9,8 +10,8 @@ type ModalProps = {
   vendor: { name?: string } | undefined;
   material: { name?: string } | undefined;
   manufacturer: { name?: string } | undefined;
-  createColour: unknown;
-  createColourSystem: unknown;
+  colour: { original?: Tables<"colors"> } | undefined;
+  colourSystem: { original?: Tables<"color_systems"> } | undefined;
 };
 
 export type Modal = keyof ModalProps;

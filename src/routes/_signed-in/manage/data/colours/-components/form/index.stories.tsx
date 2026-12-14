@@ -5,14 +5,18 @@ import { useState } from "react";
 import { Provider } from "react-redux";
 import { expect, fn, waitFor } from "storybook/test";
 
+import {
+  ColourList,
+  ColourSystemsList,
+} from "#/routes/_signed-in/manage/data/colours/-components/list";
 import { makeQueryClient } from "#/shared/lib/query";
 import { makeStore } from "#/shared/store";
-import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
-import { modalClosed, selectModalOpen } from "#/shared/store/ui";
+import { useAppDispatch } from "#/shared/store/hooks";
+import { modalOpened } from "#/shared/store/ui";
 import preview from "#storybook/preview";
 import type { Database } from "#types/supabase";
 
-import { ColourForm, CreateColourFab, SystemForm } from ".";
+import { ColourDialogs, ColourForm, CreateColourFab, SystemForm } from ".";
 
 import "#/routes/_signed-in/manage/data/-styles.css";
 
@@ -38,25 +42,31 @@ function Providers({ children }: { children: React.ReactNode }) {
 }
 
 function CreateMenuStory() {
-  const dispatch = useAppDispatch();
-  const colourOpen = useAppSelector((state) => selectModalOpen(state, "createColour"));
-  const systemOpen = useAppSelector((state) => selectModalOpen(state, "createColourSystem"));
   return (
     <>
       <CreateColourFab />
-      {colourOpen && (
-        <ColourForm
-          supabase={supabase}
-          systems={[system]}
-          onClose={() => dispatch(modalClosed("createColour"))}
-        />
-      )}
-      {systemOpen && (
-        <SystemForm
-          supabase={supabase}
-          onClose={() => dispatch(modalClosed("createColourSystem"))}
-        />
-      )}
+      <ColourDialogs supabase={supabase} systems={[system]} />
+    </>
+  );
+}
+
+function ManageDialogsStory() {
+  const dispatch = useAppDispatch();
+  return (
+    <>
+      <CreateColourFab />
+      <ColourSystemsList
+        systems={[system]}
+        onCreate={() => dispatch(modalOpened("colourSystem"))}
+        onEdit={(original) => dispatch(modalOpened("colourSystem", { original }))}
+        onDelete={() => {}}
+      />
+      <ColourList
+        colours={[colour]}
+        onEdit={(original) => dispatch(modalOpened("colour", { original }))}
+        onDelete={() => {}}
+      />
+      <ColourDialogs supabase={supabase} systems={[system]} />
     </>
   );
 }
@@ -170,5 +180,31 @@ export const CreateMenu = meta.story({
     await waitFor(() =>
       expect(canvas.getByRole("alertdialog", { name: "Create colour" })).toBeVisible(),
     );
+  },
+});
+
+export const EditAndCreate = meta.story({
+  render: () => <ManageDialogsStory />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Edit colour system Example" }));
+    await expect(canvas.getByRole("textbox", { name: "Name" })).toHaveValue("Example");
+    await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));
+    await waitFor(() =>
+      expect(
+        canvas.queryByRole("alertdialog", { name: "Edit colour system" }),
+      ).not.toBeInTheDocument(),
+    );
+
+    await userEvent.click(canvas.getByRole("button", { name: "Edit Example Blue" }));
+    await expect(canvas.getByRole("textbox", { name: "Colour code" })).toHaveValue("Blue");
+    await expect(canvas.getByRole("textbox", { name: "Hex colour" })).toHaveValue("#123456");
+    await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));
+    await waitFor(() =>
+      expect(canvas.queryByRole("alertdialog", { name: "Edit colour" })).not.toBeInTheDocument(),
+    );
+
+    await userEvent.click(canvas.getByRole("button", { name: "Create colour or system" }));
+    await userEvent.click(canvas.getByRole("menuitem", { name: /^Colour$/ }));
+    await expect(canvas.getByRole("textbox", { name: "Colour code" })).toHaveValue("");
   },
 });

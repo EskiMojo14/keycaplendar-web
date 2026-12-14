@@ -26,6 +26,9 @@ The profile, designer, vendor, material, and manufacturer dialogs also close
 when leaving their routes. Each has one modal state: without a name (or designer
 username) it creates an item; with one it edits that item. Editing dialogs read
 initial values from their queries and retain drafts during refreshes.
+The colour and colour-system dialogs likewise use one modal state each; an
+optional original record selects edit mode and preserves its initial values
+while catalogue queries refresh. Both close when leaving the colours route.
 This state is not persisted or included in server hydration.
 It also holds the active keyset detail-transition source. The router sets it
 synchronously before taking a navigation snapshot, so both a departing grid and
