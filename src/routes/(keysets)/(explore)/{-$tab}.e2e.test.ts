@@ -101,6 +101,65 @@ test("the explore page opens the Live view", async ({ explorePage, navigationBar
   await calendar.select();
 });
 
+catalogueTest(
+  "opening a keyset starts at the top and returning restores the results position",
+  async ({ page, supabaseAdmin, testStack }) => {
+    const suffix = randomUUID();
+    const profile = `Scroll ${suffix}`;
+    const ids = Array.from({ length: 20 }, (_, index) => `scroll-${suffix}-${index}`);
+    testStack.defer(async () => {
+      await supabaseAdmin.from("profiles").delete().eq("name", profile).throwOnError();
+    });
+    testStack.defer(async () => {
+      await supabaseAdmin.from("keysets").delete().in("id", ids).throwOnError();
+    });
+    await supabaseAdmin.from("profiles").insert({ name: profile }).throwOnError();
+    await seedKeysets(
+      ids.map((id, index) => ({
+        id,
+        profile,
+        colorway: `Example ${index.toString().padStart(2, "0")}`,
+        ic_date: "2020-01-01",
+        gb_launch: "2021-01-01",
+        thumbnail: "",
+        details: "",
+        designers: katLich.designers,
+      })),
+    );
+    await supabaseAdmin
+      .from("keysets")
+      .update({ notes: "A detailed description of this keyset.\n\n".repeat(30) })
+      .in("id", ids)
+      .throwOnError();
+    await page.setViewportSize({ width: 1280, height: 650 });
+    const search = new URLSearchParams({ profiles: JSON.stringify([profile]) });
+    await page.goto(`/archive?${search}`);
+    const scroller = page.locator(".navigation-rail-layout__content");
+    const result = page.getByRole("main").locator('a[href^="/keysets/"]').nth(15);
+    await result.scrollIntoViewIfNeeded();
+    await expect.poll(() => scroller.evaluate((element) => element.scrollTop)).toBeGreaterThan(400);
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        ),
+    );
+    const resultPosition = await scroller.evaluate((element) => element.scrollTop);
+
+    await result.click();
+    await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toBeInViewport();
+    await expect.poll(() => scroller.evaluate((element) => element.scrollTop)).toBe(0);
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/archive/);
+    await expect
+      .poll(async () =>
+        Math.abs((await scroller.evaluate((element) => element.scrollTop)) - resultPosition),
+      )
+      .toBeLessThan(5);
+  },
+);
+
 test("tab transitions work when the current URL has search parameters", async ({
   page,
   explorePage,

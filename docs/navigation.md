@@ -352,6 +352,10 @@ the search field, so the mobile keyboard does not open. Initial loading and
 same-path search/hash updates leave focus alone. This also applies without
 View Transitions support and when a navigation opts out of animation.
 
+New keyset detail entries reset the shell's content scroller to the top.
+Browser history restores the saved position when returning to a previous entry;
+in-page navigation and explicit scroll-preserving updates retain their positions.
+
 Rapid navigation may cancel a snapshot animation without canceling the route
 change. A [version-pinned router patch](../patches/README.md) handles this
 expected cancellation; unexpected snapshot-readiness failures are logged.

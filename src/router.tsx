@@ -44,6 +44,12 @@ export function getRouter({
     history,
     stringifySearch: stringifySearchWith(stringifySearchValue, JSON.parse),
     scrollRestoration: true,
+    scrollToTopSelectors: [
+      () =>
+        keysetDetailPath.test(window.location.pathname)
+          ? document.querySelector(".navigation-rail-layout__content")
+          : null,
+    ],
     defaultViewTransition: true,
     defaultErrorComponent: routeTree.options.errorComponent || undefined,
     defaultOnCatch: (error) => console.error("Route error:", error),
