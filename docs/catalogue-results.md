@@ -33,11 +33,16 @@ survives tab changes and reloads; editing the profile selection replaces the
 dynamic mode with an explicit selection. Selecting it again returns to all
 profiles. When a shared URL supplies both Cherry mode and explicit profiles,
 the control shows those profiles and the results must satisfy both filters.
-Keysets can separately record an ordered `sculpt` array of keycap row
-labels, from top to bottom (for example `["1", "2", "3", "4", "5"]`).
-`NULL` means unknown or unspecified; a recorded sequence is non-empty and
-contains no null or empty labels. The sequence belongs to the keyset, not its
-shared profile, and does not change profile filtering or grouping.
+Profiles can supply default manufacturer, material and sculpt values. A keyset's
+non-null value overrides its profile's default independently for each field;
+null inherits the default, or remains unknown if the default is also null.
+The `keysets_with_status` view resolves these values for detail, search and
+catalogue results. Profile changes affect inheriting sets without changing their
+individual `updated_at` timestamps. The sculpt is an ordered, one-dimensional,
+non-empty array of row labels from top to bottom (for example
+`["1", "2", "3", "4", "5"]`), with no null or empty labels. Defaults and
+overrides follow the same validation, and do not change profile filtering or
+grouping.
 Shipping chips select either shipped sets or unshipped sets (including unknown
 shipping status); neither selected leaves shipping unrestricted. The selection
 is URL-backed and combines with the other filters before counts and pagination.

@@ -91,6 +91,16 @@ export const WithoutSupportingText = SupportingText.extend({
   args: { supportingText: undefined },
 });
 export const Selected = meta.story({ args: { defaultValue: "cherry" } });
+export const ClearSelection = meta.story({
+  args: { defaultValue: "cherry" },
+  play: async ({ args, canvas, userEvent }) => {
+    const field = canvas.getByRole("combobox", { name: "Profile" });
+    await userEvent.clear(field);
+    await userEvent.tab();
+    await expect(field).toHaveValue("");
+    await expect(args.onValueChange).toHaveBeenCalledWith("");
+  },
+});
 export const Filtering = meta.story({
   argTypes: { options: { control: false } },
   args: {

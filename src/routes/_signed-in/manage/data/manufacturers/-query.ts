@@ -5,7 +5,10 @@ import { batchQuery } from "#/shared/lib/supabase";
 import { promiseAllKeyed } from "#/utils";
 import type { AppSupabaseClient, Tables } from "#types/supabase";
 
-export type Manufacturer = Tables<"manufacturers"> & { keyset_count: number };
+export type Manufacturer = Tables<"manufacturers"> & {
+  keyset_count: number;
+  profile_count: number;
+};
 
 interface ManufacturerInput {
   name: string;
@@ -19,14 +22,16 @@ export function getAllManufacturers(supabase: AppSupabaseClient) {
       const manufacturers = await batchQuery(
         supabase
           .from("manufacturers")
-          .select("name, country, created_at, keysets(count)")
+          .select("name, country, created_at, keysets(count), profiles(count)")
           .order("name"),
         signal,
       );
-      return manufacturers.map(({ keysets, ...manufacturer }) => {
+      return manufacturers.map(({ keysets, profiles, ...manufacturer }) => {
         const count = keysets[0]?.count;
         if (count === undefined) throw new Error("Missing manufacturer keyset count");
-        return { ...manufacturer, keyset_count: count };
+        const profileCount = profiles[0]?.count;
+        if (profileCount === undefined) throw new Error("Missing manufacturer profile count");
+        return { ...manufacturer, keyset_count: count, profile_count: profileCount };
       });
     },
   });
@@ -38,6 +43,7 @@ async function invalidateManufacturers(client: QueryClient, supabase: AppSupabas
     keysets: client.invalidateQueries({
       predicate: isKeysetFamilyQuery,
     }),
+    profiles: client.invalidateQueries({ queryKey: ["profiles"] }),
   });
 }
 

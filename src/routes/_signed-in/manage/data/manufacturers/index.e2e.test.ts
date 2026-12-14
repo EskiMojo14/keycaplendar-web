@@ -68,7 +68,7 @@ test("creates, renames and deletes manufacturers, retaining failed drafts", asyn
   const row = page.getByRole("listitem").filter({
     has: page.getByRole("button", { name: `Edit ${original}` }),
   });
-  await expect(row.getByText("🇬🇧 0 keysets")).toBeVisible();
+  await expect(row.getByText("🇬🇧 0 keysets, 0 profiles")).toBeVisible();
 
   await page.getByRole("button", { name: "Create manufacturer" }).click();
   await create.getByRole("textbox", { name: "Name" }).fill(original);
@@ -132,7 +132,7 @@ test("renames referenced manufacturers and prevents deleting them", async ({
   const row = page.getByRole("listitem").filter({
     has: page.getByRole("button", { name: `Edit ${original}` }),
   });
-  await expect(row.getByText("1 keyset")).toBeVisible();
+  await expect(row.getByText("1 keyset, 0 profiles")).toBeVisible();
   await expect(page.getByRole("button", { name: `Delete ${original}` })).toBeDisabled();
   await page.getByRole("button", { name: `Edit ${original}` }).click();
   const edit = page.getByRole("alertdialog", { name: "Edit manufacturer" });
@@ -163,4 +163,38 @@ test("renames referenced manufacturers and prevents deleting them", async ({
   await page.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(page.getByText(`Could not delete ${renamed}.`)).toBeVisible();
   await expect(page.getByText(renamed, { exact: true })).toBeVisible();
+});
+
+test("profile defaults prevent deleting manufacturers and materials", async ({
+  page,
+  localDatabase,
+}) => {
+  const suffix = randomUUID();
+  const manufacturer = `Maker ${suffix}`;
+  const material = `Material ${suffix}`;
+  const profile = `Profile ${suffix}`;
+  await using cleanup = new AsyncDisposableStack();
+  cleanup.defer(async () => {
+    await localDatabase.sql`DELETE FROM public.profiles WHERE name = ${profile}`;
+    await localDatabase.sql`DELETE FROM public.manufacturers WHERE name = ${manufacturer}`;
+    await localDatabase.sql`DELETE FROM public.materials WHERE name = ${material}`;
+  });
+  await localDatabase.sql`INSERT INTO public.manufacturers (name) VALUES (${manufacturer})`;
+  await localDatabase.sql`INSERT INTO public.materials (name) VALUES (${material})`;
+  await localDatabase.sql`
+    INSERT INTO public.profiles (name, default_manufacturer, default_material)
+    VALUES (${profile}, ${manufacturer}, ${material})
+  `;
+
+  await page.goto("/manage/data/manufacturers");
+  await page.getByRole("searchbox", { name: "Search manufacturers" }).fill(manufacturer);
+  const makerRow = page.getByRole("listitem").filter({ hasText: manufacturer });
+  await expect(makerRow.getByText("0 keysets, 1 profile")).toBeVisible();
+  await expect(makerRow.getByRole("button", { name: `Delete ${manufacturer}` })).toBeDisabled();
+
+  await page.goto("/manage/data/materials");
+  await page.getByRole("searchbox", { name: "Search materials" }).fill(material);
+  const materialRow = page.getByRole("listitem").filter({ hasText: material });
+  await expect(materialRow.getByText("0 keysets, 1 profile")).toBeVisible();
+  await expect(materialRow.getByRole("button", { name: `Delete ${material}` })).toBeDisabled();
 });

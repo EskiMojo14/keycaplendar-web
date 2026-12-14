@@ -39,6 +39,7 @@ const manufacturer = {
   country: "GB",
   created_at: "2026-01-01T00:00:00Z",
   keyset_count: 1,
+  profile_count: 0,
 };
 
 interface ManufacturerStoryProps {

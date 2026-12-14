@@ -8,6 +8,10 @@ import { promiseAllKeyed } from "#/utils";
 import type { AppSupabaseClient, Tables } from "#types/supabase";
 
 export type Profile = Tables<"profiles"> & { keyset_count: number };
+type ProfileInput = Pick<
+  Profile,
+  "name" | "cherry" | "default_manufacturer" | "default_material" | "default_sculpt"
+>;
 
 const profileAdapter = createEntityAdapter({
   selectId: (profile: Profile) => profile.name,
@@ -38,12 +42,14 @@ async function invalidateProfiles(client: QueryClient, supabase: AppSupabaseClie
     filters: client.invalidateQueries({
       queryKey: catalogueFilterOptions(supabase, "profiles").queryKey,
     }),
+    materials: client.invalidateQueries({ queryKey: ["materials"] }),
+    manufacturers: client.invalidateQueries({ queryKey: ["manufacturers"] }),
   });
 }
 
 export const saveProfile = (supabase: AppSupabaseClient, currentName?: string) =>
   mutationOptions({
-    mutationFn: async (profile: Pick<Profile, "name" | "cherry">) => {
+    mutationFn: async (profile: ProfileInput) => {
       if (currentName === undefined) {
         await supabase.from("profiles").insert(profile).throwOnError();
         return;

@@ -1,9 +1,18 @@
 import * as f from "@formisch/react";
-import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
-import { getRouteApi } from "@tanstack/react-router";
-import { useEffect, useId, useState } from "react";
+import {
+  QueryErrorResetBoundary,
+  useMutation,
+  useQueryErrorResetBoundary,
+  useSuspenseQueries,
+  useSuspenseQuery,
+} from "@tanstack/react-query";
+import { CatchBoundary, getRouteApi, type ErrorComponentProps } from "@tanstack/react-router";
+import { Suspense, useEffect, useId, useState } from "react";
 import * as v from "valibot";
 
+import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
+import { getAllManufacturers } from "#/routes/_signed-in/manage/data/manufacturers/-query";
+import { getAllMaterials } from "#/routes/_signed-in/manage/data/materials/-query";
 import * as copy from "#/routes/_signed-in/manage/data/profiles/-copy";
 import {
   getAllProfiles,
@@ -16,14 +25,24 @@ import { Fab } from "#/shared/components/buttons/fab";
 import { Checkbox } from "#/shared/components/checkbox";
 import { Dialog, DialogContent } from "#/shared/components/dialog";
 import { MdSymbol } from "#/shared/components/symbol";
-import { TextField } from "#/shared/components/text-field";
+import { AutocompleteField, TextField } from "#/shared/components/text-field";
 import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
 import { modalClosed, modalOpened, selectModalOpen, selectModalProps } from "#/shared/store/ui";
+import { promiseAllKeyed } from "#/utils";
 
 const routeApi = getRouteApi("/_signed-in/manage/data/profiles/");
 const formSchema = v.object({
   name: v.pipe(v.string(), v.minLength(1, copy.nameRequired)),
   cherry: v.boolean(),
+  default_manufacturer: v.string(),
+  default_material: v.string(),
+  default_sculpt: v.pipe(
+    v.string(),
+    v.check(
+      (value) => !value.trim() || value.split("-").every((label) => label.trim().length > 0),
+      copy.sculptInvalid,
+    ),
+  ),
 });
 
 export function CreateProfileFab() {
@@ -48,9 +67,29 @@ function ProfileForm({ original }: ProfileFormProps) {
   const dispatch = useAppDispatch();
   const formId = useId();
   const modal = original === undefined ? "createProfile" : "updateProfile";
+  const [manufacturers, materials] = useSuspenseQueries({
+    queries: [getAllManufacturers(supabase), getAllMaterials(supabase)],
+  });
+  useFetchErrorSnackbar({
+    failed: manufacturers.isRefetchError || materials.isRefetchError,
+    errorUpdatedAt: Math.max(manufacturers.errorUpdatedAt, materials.errorUpdatedAt),
+    message: copy.defaultsError,
+    retryLabel: copy.retry,
+    retry: () =>
+      promiseAllKeyed({ manufacturers: manufacturers.refetch(), materials: materials.refetch() }),
+  });
+  const manufacturerOptions = manufacturers.data.map(({ name }) => ({ value: name, label: name }));
+  const materialOptions = materials.data.map(({ name }) => ({ value: name, label: name }));
+  const originalSculpt = original?.default_sculpt?.join("-") ?? "";
   const form = f.useForm({
     schema: formSchema,
-    initialInput: { name: original?.name ?? "", cherry: original?.cherry ?? false },
+    initialInput: {
+      name: original?.name ?? "",
+      cherry: original?.cherry ?? false,
+      default_manufacturer: original?.default_manufacturer ?? "",
+      default_material: original?.default_material ?? "",
+      default_sculpt: originalSculpt,
+    },
   });
   const mutation = useMutation({
     ...saveProfile(supabase, original?.name),
@@ -91,7 +130,21 @@ function ProfileForm({ original }: ProfileFormProps) {
             id={formId}
             className="data-management-form"
             of={form}
-            onSubmit={(profile) => mutation.mutateAsync(profile).then(() => close())}
+            onSubmit={({ default_manufacturer, default_material, default_sculpt, ...profile }) =>
+              mutation
+                .mutateAsync({
+                  ...profile,
+                  default_manufacturer: default_manufacturer || null,
+                  default_material: default_material || null,
+                  default_sculpt:
+                    default_sculpt === originalSculpt
+                      ? (original?.default_sculpt ?? null)
+                      : default_sculpt.trim()
+                        ? default_sculpt.split("-").map((label) => label.trim())
+                        : null,
+                })
+                .then(() => close())
+            }
           >
             <f.Field of={form} path={["name"]}>
               {(field) => (
@@ -103,6 +156,53 @@ function ProfileForm({ original }: ProfileFormProps) {
                   disabled={form.isSubmitting}
                   value={field.input}
                   error={f.getDeepError(form, { path: ["name"] }) ?? undefined}
+                />
+              )}
+            </f.Field>
+            <f.Field of={form} path={["default_manufacturer"]}>
+              {(field) => (
+                <AutocompleteField
+                  label={copy.manufacturer}
+                  name={field.props.name}
+                  ref={field.props.ref}
+                  options={
+                    field.input &&
+                    !manufacturerOptions.some((option) => option.value === field.input)
+                      ? [...manufacturerOptions, { value: field.input, label: field.input }]
+                      : manufacturerOptions
+                  }
+                  value={field.input}
+                  onValueChange={field.onChange}
+                  disabled={form.isSubmitting}
+                />
+              )}
+            </f.Field>
+            <f.Field of={form} path={["default_material"]}>
+              {(field) => (
+                <AutocompleteField
+                  label={copy.material}
+                  name={field.props.name}
+                  ref={field.props.ref}
+                  options={
+                    field.input && !materialOptions.some((option) => option.value === field.input)
+                      ? [...materialOptions, { value: field.input, label: field.input }]
+                      : materialOptions
+                  }
+                  value={field.input}
+                  onValueChange={field.onChange}
+                  disabled={form.isSubmitting}
+                />
+              )}
+            </f.Field>
+            <f.Field of={form} path={["default_sculpt"]}>
+              {(field) => (
+                <TextField
+                  {...field.props}
+                  label={copy.sculpt}
+                  supportingText={copy.sculptHint}
+                  disabled={mutation.isPending}
+                  value={field.input}
+                  error={f.getDeepError(form, { path: ["default_sculpt"] }) ?? undefined}
                 />
               )}
             </f.Field>
@@ -125,6 +225,71 @@ function ProfileForm({ original }: ProfileFormProps) {
   );
 }
 
+function ProfileFormFallback({
+  modal,
+  error,
+  retry,
+}: {
+  modal: "createProfile" | "updateProfile";
+  error?: boolean;
+  retry?: () => void;
+}) {
+  const dispatch = useAppDispatch();
+  return (
+    <Dialog open closedby="closerequest" onClose={() => dispatch(modalClosed(modal))}>
+      {({ requestClose }) => (
+        <DialogContent
+          title={modal === "createProfile" ? copy.create : copy.edit}
+          actions={
+            <>
+              <Button color="text" onClick={() => requestClose()}>
+                {copy.cancel}
+              </Button>
+              {retry && <Button onClick={retry}>{copy.retry}</Button>}
+            </>
+          }
+        >
+          {error ? <p role="alert">{copy.defaultsError}</p> : <p>{copy.loadingDefaults}</p>}
+        </DialogContent>
+      )}
+    </Dialog>
+  );
+}
+
+function ProfileFormBoundary({ original }: ProfileFormProps) {
+  const modal = original === undefined ? "createProfile" : "updateProfile";
+  return (
+    <QueryErrorResetBoundary>
+      {() => (
+        <CatchBoundary
+          getResetKey={() => original?.name ?? "create"}
+          onCatch={(error) => console.error("Could not load profile options", error)}
+          errorComponent={ProfileFormError}
+        >
+          <Suspense fallback={<ProfileFormFallback modal={modal} />}>
+            <ProfileForm original={original} />
+          </Suspense>
+        </CatchBoundary>
+      )}
+    </QueryErrorResetBoundary>
+  );
+}
+
+function ProfileFormError({ reset }: ErrorComponentProps) {
+  const queryReset = useQueryErrorResetBoundary();
+  const createOpen = useAppSelector((state) => selectModalOpen(state, "createProfile"));
+  return (
+    <ProfileFormFallback
+      modal={createOpen ? "createProfile" : "updateProfile"}
+      error
+      retry={() => {
+        queryReset.reset();
+        reset();
+      }}
+    />
+  );
+}
+
 interface SelectedProfileDialogProps {
   name: string;
 }
@@ -137,7 +302,7 @@ function SelectedProfileDialog({ name }: SelectedProfileDialogProps) {
     select: (profiles) => profileSelectors.selectById(profiles, name),
   });
   const [profile] = useState(() => data);
-  if (profile) return <ProfileForm original={profile} />;
+  if (profile) return <ProfileFormBoundary original={profile} />;
 
   return (
     <Dialog open closedby="closerequest" onClose={() => dispatch(modalClosed("updateProfile"))}>
@@ -170,7 +335,7 @@ export function ProfileDialogs() {
   );
   return (
     <>
-      {createOpen && <ProfileForm />}
+      {createOpen && <ProfileFormBoundary />}
       {selected && <SelectedProfileDialog key={selected.name} name={selected.name} />}
     </>
   );

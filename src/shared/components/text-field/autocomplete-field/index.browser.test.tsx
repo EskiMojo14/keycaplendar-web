@@ -75,6 +75,24 @@ test("the editable field retains its label while open and submits the chosen opt
   expect(submitted.mock.calls[0]?.[0].getAll("profile")).toEqual(["cafe"]);
 });
 
+test("clearing an optional selection commits an empty value on blur", async () => {
+  const changed = vi.fn<(value: string) => void>();
+  await page.render(
+    <AutocompleteField
+      label="Manufacturer"
+      options={options}
+      defaultValue="gmk"
+      onValueChange={changed}
+    />,
+  );
+  const input = page.getByRole("combobox", { name: "Manufacturer" });
+  await input.click();
+  await userEvent.clear(input);
+  await userEvent.tab();
+  await expect.element(input).toHaveValue("");
+  expect(changed).toHaveBeenLastCalledWith("");
+});
+
 test("the open suggestion list leaves supporting text unobscured", async () => {
   await page.render(
     <AutocompleteField label="Profile" options={options} supportingText="Choose a profile." />,

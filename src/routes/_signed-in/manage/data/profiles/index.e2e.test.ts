@@ -110,15 +110,96 @@ test("creates a Cherry profile and clears the form when reopened", async ({
 
   const { data } = await supabaseAdmin
     .from("profiles")
-    .select("cherry")
+    .select("cherry, default_manufacturer, default_material, default_sculpt")
     .eq("name", profile)
     .single()
     .throwOnError();
-  expect(data.cherry).toBe(true);
+  expect(data).toEqual({
+    cherry: true,
+    default_manufacturer: null,
+    default_material: null,
+    default_sculpt: null,
+  });
 
   await page.getByRole("button", { name: "Create profile" }).click();
   await expect(dialog.getByRole("textbox", { name: "Name" })).toHaveValue("");
   await expect(dialog.getByRole("checkbox", { name: "Cherry" })).not.toBeChecked();
+});
+
+test("saves and clears profile defaults", async ({ page, supabaseAdmin, testStack }) => {
+  const suffix = randomUUID();
+  const profile = `Defaults ${suffix}`;
+  const manufacturer = `Maker ${suffix}`;
+  const material = `Material ${suffix}`;
+  testStack.defer(async () => {
+    await supabaseAdmin.from("profiles").delete().eq("name", profile).throwOnError();
+    await supabaseAdmin.from("manufacturers").delete().eq("name", manufacturer).throwOnError();
+    await supabaseAdmin.from("materials").delete().eq("name", material).throwOnError();
+  });
+  await supabaseAdmin.from("manufacturers").insert({ name: manufacturer }).throwOnError();
+  await supabaseAdmin.from("materials").insert({ name: material }).throwOnError();
+
+  await page.goto("/manage/data/profiles");
+  await page.getByRole("button", { name: "Create profile" }).click();
+  const create = page.getByRole("alertdialog", { name: "Create profile" });
+  await create.getByRole("textbox", { name: "Name" }).fill(profile);
+  await create.getByRole("combobox", { name: "Default manufacturer" }).click();
+  await create.getByRole("option", { name: manufacturer, exact: true }).click();
+  await create.getByRole("combobox", { name: "Default material" }).click();
+  await create.getByRole("option", { name: material, exact: true }).click();
+  await create.getByRole("textbox", { name: "Default sculpt" }).fill("0-1-2-3-4-5");
+  await create.getByRole("button", { name: "Create", exact: true }).click();
+  await expect(create).not.toBeVisible();
+  const { data: created } = await supabaseAdmin
+    .from("profiles")
+    .select("default_manufacturer, default_material, default_sculpt")
+    .eq("name", profile)
+    .single()
+    .throwOnError();
+  expect(created).toEqual({
+    default_manufacturer: manufacturer,
+    default_material: material,
+    default_sculpt: ["0", "1", "2", "3", "4", "5"],
+  });
+
+  await supabaseAdmin
+    .from("profiles")
+    .update({ default_sculpt: ["R-1", "R2"] })
+    .eq("name", profile)
+    .throwOnError();
+  await page.reload();
+  await page.getByRole("button", { name: `Edit ${profile}` }).click();
+  const edit = page.getByRole("alertdialog", { name: "Edit profile" });
+  await expect(edit.getByRole("textbox", { name: "Default sculpt" })).toHaveValue("R-1-R2");
+  await edit.getByRole("button", { name: "Save" }).click();
+  await expect(edit).not.toBeVisible();
+  const { data: unchanged } = await supabaseAdmin
+    .from("profiles")
+    .select("default_sculpt")
+    .eq("name", profile)
+    .single()
+    .throwOnError();
+  expect(unchanged.default_sculpt).toEqual(["R-1", "R2"]);
+
+  await page.getByRole("button", { name: `Edit ${profile}` }).click();
+  await edit.getByRole("combobox", { name: "Default manufacturer" }).clear();
+  await page.keyboard.press("Tab");
+  await edit.getByRole("combobox", { name: "Default material" }).clear();
+  await page.keyboard.press("Tab");
+  await edit.getByRole("textbox", { name: "Default sculpt" }).fill(" ");
+  await edit.getByRole("button", { name: "Save" }).click();
+  await expect(edit).not.toBeVisible();
+  const { data: cleared } = await supabaseAdmin
+    .from("profiles")
+    .select("default_manufacturer, default_material, default_sculpt")
+    .eq("name", profile)
+    .single()
+    .throwOnError();
+  expect(cleared).toEqual({
+    default_manufacturer: null,
+    default_material: null,
+    default_sculpt: null,
+  });
 });
 
 test("keeps a reopened creation draft when an earlier submission finishes", async ({

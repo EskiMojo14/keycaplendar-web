@@ -20,7 +20,8 @@ export const updateError = "Failed to update manufacturer";
 export const unavailable = "This manufacturer is no longer available.";
 export const refreshError = "Could not refresh manufacturers.";
 export const retry = "Retry";
-export const keysetCount = (count: number) => pluralise`${count} ${[count, "keyset"]}`;
+export const usage = (keysets: number, profiles: number) =>
+  `${pluralise`${keysets} ${[keysets, "keyset"]}`}, ${pluralise`${profiles} ${[profiles, "profile"]}`}`;
 export const editLabel = (name: string) => `Edit ${name}`;
 export const deleteLabel = (name: string) => `Delete ${name}`;
 export const deleteError = (name: string) => `Could not delete ${name}.`;

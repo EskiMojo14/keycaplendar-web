@@ -5,20 +5,27 @@ import { batchQuery } from "#/shared/lib/supabase";
 import { promiseAllKeyed } from "#/utils";
 import type { AppSupabaseClient, Tables } from "#types/supabase";
 
-export type Material = Tables<"materials"> & { keyset_count: number };
+export type Material = Tables<"materials"> & { keyset_count: number; profile_count: number };
 
 export function getAllMaterials(supabase: AppSupabaseClient) {
   return queryOptions({
     queryKey: ["materials", "__all__"],
     queryFn: async ({ signal }) => {
       const materialRows = await batchQuery(
-        supabase.from("materials").select("name, created_at, keysets(count)").order("name"),
+        supabase
+          .from("materials")
+          .select("name, created_at, keysets(count), profiles(count)")
+          .order("name"),
         signal,
       );
-      return materialRows.map(({ keysets, ...material }) => ({
-        ...material,
-        keyset_count: keysets[0]?.count ?? 0,
-      }));
+      return materialRows.map(({ keysets, profiles, ...material }) => {
+        const keysetCount = keysets[0]?.count;
+        const profileCount = profiles[0]?.count;
+        if (keysetCount === undefined || profileCount === undefined) {
+          throw new Error("Missing material usage counts");
+        }
+        return { ...material, keyset_count: keysetCount, profile_count: profileCount };
+      });
     },
   });
 }
@@ -29,6 +36,7 @@ async function invalidateMaterials(client: QueryClient, supabase: AppSupabaseCli
     keysets: client.invalidateQueries({
       predicate: isKeysetFamilyQuery,
     }),
+    profiles: client.invalidateQueries({ queryKey: ["profiles"] }),
   });
 }
 
