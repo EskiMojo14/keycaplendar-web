@@ -1,6 +1,6 @@
 import type { Keyset, KeysetDetailData } from "#/shared/lib/keysets";
 
-type ExampleKeyset = Keyset & { profile_info: NonNullable<KeysetDetailData["profile_info"]> };
+type ExampleKeyset = Keyset & { profile_info: KeysetDetailData["profile_info"] };
 
 export const katLich: ExampleKeyset = {
   designers: ["eskimojo"],
