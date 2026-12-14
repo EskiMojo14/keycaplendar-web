@@ -68,6 +68,12 @@
     inline-size: calc(100% - 2rem);
   }
 
+  &:has(form) {
+    inline-size: fit-content;
+    min-inline-size: 0;
+    max-inline-size: min(35rem, calc(100% - 2rem));
+  }
+
   &__container {
     block-size: 0;
     max-block-size: inherit;
