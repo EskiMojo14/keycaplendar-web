@@ -91,7 +91,6 @@ export function ExploreFiltersAction({
     <IconButton
       type="button"
       color="standard"
-      aria-label={copy.filters.label}
       aria-description={
         modified && filtersModified
           ? copy.filters.filter.sortAndFilterModified

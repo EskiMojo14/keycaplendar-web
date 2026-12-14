@@ -47,7 +47,7 @@ test("suppressing a toggle sound leaves selection haptics and ordinary toggle so
     <SoundContext value={{ sound: true, setSound: () => {} }}>
       <HapticsContext value={{ haptics: true, setHaptics: () => {} }}>
         <Button selected={false}>Normal</Button>
-        <IconButton aria-label="Confirmed" icon="Edit" selected={false} selectionSound={false} />
+        <IconButton tooltip="Confirmed" icon="Edit" selected={false} selectionSound={false} />
       </HapticsContext>
     </SoundContext>,
   );

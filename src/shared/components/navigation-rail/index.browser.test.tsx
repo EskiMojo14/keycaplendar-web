@@ -33,7 +33,7 @@ beforeEach(async () => {
 
 test("hiding mobile navigation removes its links from keyboard access and restores them", async () => {
   await page.viewport(390, 800);
-  const fab = <Fab aria-label="Create plan" icon={<MdSymbol>add</MdSymbol>} />;
+  const fab = <Fab tooltip="Create plan" icon={<MdSymbol>add</MdSymbol>} />;
   const { rerender } = await page.render(
     <NavigationRail aria-label="Primary" fab={fab}>
       <ExternalLinkNavigationItem href="#calendar" icon={<MdSymbol>calendar_month</MdSymbol>}>
@@ -75,7 +75,7 @@ function RemovableFabDemo() {
   return (
     <>
       <NavigationRail
-        fab={visible ? <Fab aria-label="Create plan" icon={<MdSymbol>add</MdSymbol>} /> : null}
+        fab={visible ? <Fab tooltip="Create plan" icon={<MdSymbol>add</MdSymbol>} /> : null}
       />
       <button type="button" onClick={() => setVisible(!visible)}>
         Toggle action
@@ -113,7 +113,7 @@ test("a FAB returns safely when its collapse is interrupted", async () => {
       <>
         <NavigationRail
           ref={navigationRef}
-          fab={visible ? <Fab aria-label="Create plan" icon={<MdSymbol>add</MdSymbol>} /> : null}
+          fab={visible ? <Fab tooltip="Create plan" icon={<MdSymbol>add</MdSymbol>} /> : null}
         />
         <button type="button" onClick={() => setVisible(!visible)}>
           Toggle action
@@ -136,11 +136,11 @@ test("a FAB returns safely when its collapse is interrupted", async () => {
 test("changing FABs keeps only the latest action accessible through rapid changes", async () => {
   const activate = vi.fn<() => void>();
   const actions: Array<ReactElement> = [
-    <Fab key="create" aria-label="Create plan" icon={<MdSymbol>add</MdSymbol>} />,
-    <Fab key="edit" aria-label="Edit plan" icon={<MdSymbol>edit</MdSymbol>} />,
+    <Fab key="create" tooltip="Create plan" icon={<MdSymbol>add</MdSymbol>} />,
+    <Fab key="edit" tooltip="Edit plan" icon={<MdSymbol>edit</MdSymbol>} />,
     <Fab
       key="delete"
-      aria-label="Delete plan"
+      tooltip="Delete plan"
       icon={<MdSymbol>delete</MdSymbol>}
       onClick={activate}
     />,
@@ -173,8 +173,8 @@ test("changing FABs keeps only the latest action accessible through rapid change
 
 test("the same FAB element retains the action and focus across rerenders", async () => {
   const activate = vi.fn<() => void>();
-  const first = <Fab aria-label="Create plan" icon={<MdSymbol>add</MdSymbol>} />;
-  const second = <Fab aria-label="Edit plan" icon={<MdSymbol>edit</MdSymbol>} onClick={activate} />;
+  const first = <Fab tooltip="Create plan" icon={<MdSymbol>add</MdSymbol>} />;
+  const second = <Fab tooltip="Edit plan" icon={<MdSymbol>edit</MdSymbol>} onClick={activate} />;
   const { rerender } = await page.render(<NavigationRail fab={first} />);
 
   await rerender(<NavigationRail fab={second} />);
@@ -268,7 +268,7 @@ test("the same FAB stays usable in the rail and above bottom navigation", async 
           aria-label="Primary"
           fab={
             <Fab
-              aria-label="Create plan"
+              tooltip="Create plan"
               icon={<MdSymbol>add</MdSymbol>}
               size="large"
               onClick={activate}
@@ -324,7 +324,7 @@ test("the same FAB stays usable in the rail and above bottom navigation", async 
 
 test("a mobile FAB leaves the footer beside bottom navigation instead of lifting it", async () => {
   await page.viewport(375, 667);
-  const fab = <Fab aria-label="Create plan" icon={<MdSymbol>add</MdSymbol>} />;
+  const fab = <Fab tooltip="Create plan" icon={<MdSymbol>add</MdSymbol>} />;
   function Demo() {
     const [visible, setVisible] = useState(true);
     return (

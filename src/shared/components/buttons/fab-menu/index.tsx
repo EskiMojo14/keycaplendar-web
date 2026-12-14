@@ -80,7 +80,7 @@ export function FabMenu({
     <Fab
       {...triggerProps}
       ref={mergeRefs(triggerProps.ref, triggerRef)}
-      aria-label={label}
+      tooltip={label}
       disabled={disabled}
       color={`${color}-container`}
       size={size}

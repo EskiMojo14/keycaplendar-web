@@ -13,7 +13,7 @@ import { TopAppBar } from "#/shared/components/top-app-bar";
   subtitle="Upcoming sets"
   navigation={
     <IconButton
-      aria-label="Go back"
+      tooltip="Go back"
       color="standard"
       icon={<MdSymbol>arrow_back</MdSymbol>}
       onClick={goBack}
@@ -21,7 +21,7 @@ import { TopAppBar } from "#/shared/components/top-app-bar";
   }
   actions={
     <IconButton
-      aria-label="Search"
+      tooltip="Search"
       color="standard"
       icon={<MdSymbol>search</MdSymbol>}
       onClick={openSearch}

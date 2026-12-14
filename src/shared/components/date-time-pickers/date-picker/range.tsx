@@ -218,7 +218,7 @@ function DateRangePickerContent({
             color="standard"
             size="small"
             icon={<MdSymbol size={24}>close</MdSymbol>}
-            aria-label={copy.cancel}
+            tooltip={copy.cancel}
             onClick={() => onOpenChange(false)}
           />
         )}
@@ -241,7 +241,6 @@ function DateRangePickerContent({
           size="small"
           icon={<MdSymbol size={24}>{mode === "input" ? "calendar_month" : "edit"}</MdSymbol>}
           tooltip={mode === "input" ? copy.switchToCalendar : copy.switchToTextInput}
-          tooltipAsLabel
           onClick={toggleMode}
         />
       </header>

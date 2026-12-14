@@ -277,7 +277,7 @@ export function DockedDatePicker({
             color="standard"
             size="small"
             icon={<MdSymbol size={24}>calendar_month</MdSymbol>}
-            aria-label={copy.dateField}
+            tooltip={copy.dateField}
             aria-haspopup="dialog"
             aria-expanded={open}
             aria-controls={`${generatedId}-popover`}

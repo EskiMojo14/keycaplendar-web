@@ -205,7 +205,6 @@ export function KeysetCard({
                   color="standard"
                   icon={<MdSymbol>edit</MdSymbol>}
                   tooltip={copy.edit(name)}
-                  tooltipAsLabel
                 />
               )}
             </footer>

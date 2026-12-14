@@ -45,13 +45,7 @@ export const Rich = Plain.extend({
 
 export const Icon = Plain.extend({
   parameters: { controls: { disable: true } },
-  render: () => (
-    <IconButton
-      aria-label="Favourite"
-      icon={<MdSymbol>favorite</MdSymbol>}
-      tooltip="Add to favourites"
-    />
-  ),
+  render: () => <IconButton icon={<MdSymbol>favorite</MdSymbol>} tooltip="Add to favourites" />,
 });
 
 export const Placements = Plain.extend({

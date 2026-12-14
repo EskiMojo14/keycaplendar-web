@@ -36,7 +36,7 @@ function InboxButton({ unread }: { unread: number }) {
   return (
     <>
       <IconButton
-        aria-label="Inbox"
+        tooltip="Inbox"
         aria-describedby={hasUnread ? descriptionId : undefined}
         color="standard"
         icon={

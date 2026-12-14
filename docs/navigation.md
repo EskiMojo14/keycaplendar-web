@@ -127,7 +127,7 @@ The shell hides it for error and not-found fallbacks.
 
 ```tsx
 staticData: {
-  fab: <Fab aria-label="Create set" icon={<MdSymbol>add</MdSymbol>} onClick={createSet} />,
+  fab: <Fab tooltip="Create set" icon={<MdSymbol>add</MdSymbol>} onClick={createSet} />,
 }
 ```
 

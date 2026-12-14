@@ -98,7 +98,7 @@ export function DateField({
             color="standard"
             size="small"
             icon={<MdSymbol size={24}>calendar_month</MdSymbol>}
-            aria-label={copy.dateField}
+            tooltip={copy.dateField}
             disabled={disabled}
             onClick={() => setOpen(true)}
           />

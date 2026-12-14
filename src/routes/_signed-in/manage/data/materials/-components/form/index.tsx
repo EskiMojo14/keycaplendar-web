@@ -31,7 +31,6 @@ export function CreateMaterialFab() {
       size="medium"
       icon={<MdSymbol>add</MdSymbol>}
       tooltip={copy.create}
-      tooltipAsLabel
       onClick={() => dispatch(modalOpened("createMaterial"))}
     />
   );

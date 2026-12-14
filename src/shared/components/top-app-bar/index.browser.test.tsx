@@ -17,7 +17,7 @@ test("the title and optional controls retain native heading and keyboard behavio
       headingLevel={2}
       navigation={
         <IconButton
-          aria-label="Go back"
+          tooltip="Go back"
           color="standard"
           icon={<MdSymbol>arrow_back</MdSymbol>}
           onClick={goBack}
@@ -25,7 +25,7 @@ test("the title and optional controls retain native heading and keyboard behavio
       }
       actions={
         <IconButton
-          aria-label="Search"
+          tooltip="Search"
           color="standard"
           icon={<MdSymbol>search</MdSymbol>}
           onClick={search}

@@ -596,7 +596,7 @@ export function AutocompleteField<const TValue extends string = string>(
             {...triggerProps}
             {...autocompleteFieldBem({ element: "expand" })}
             color="standard"
-            aria-label={copy.toggleOptions(label)}
+            tooltip={copy.toggleOptions(label)}
             ref={buttonRef}
             disabled={blocked}
             icon={<MdSymbol>arrow_drop_down</MdSymbol>}

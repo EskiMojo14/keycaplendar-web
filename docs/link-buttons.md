@@ -2,7 +2,7 @@
 
 Use `Button` and `IconButton` for actions. For navigation, their link variants
 render real anchors while keeping the same colors, sizes, density, hit targets,
-spring motion, ripples, and opt-in tooltips.
+spring motion, and ripples. Icon links require a tooltip; text-link tooltips are optional.
 
 ```tsx
 import { ExternalLinkButton, InternalLinkButton } from "#/shared/components/buttons/button";
@@ -20,16 +20,11 @@ import { MdSymbol } from "#/shared/components/symbol";
 
 <ExternalLinkIconButton
   href="https://m3.material.io/"
-  aria-label="Material Design"
+  tooltip="Material Design"
   icon={<MdSymbol>open_in_new</MdSymbol>}
 />;
 
-<InternalLinkIconButton
-  to="/"
-  aria-label="Home"
-  icon={<MdSymbol>home</MdSymbol>}
-  tooltip="Return to the calendar"
-/>;
+<InternalLinkIconButton to="/" icon={<MdSymbol>home</MdSymbol>} tooltip="Home" />;
 ```
 
 External variants accept native anchor props, including `href`, `target`, `rel`,
@@ -97,9 +92,8 @@ account dependencies.
 ## Link semantics
 
 Links retain native Enter activation, Space scrolling, modified clicks, and
-context-menu/new-tab behavior. Icon-only links need `aria-label`,
-`aria-labelledby`, or a plain `tooltip` with `tooltipAsLabel`; decorative icon
-text does not enter the accessible name.
+context-menu/new-tab behavior. Icon-only links require a short plain `tooltip`
+as their accessible name; decorative icon text does not enter the name.
 See [Tooltips](tooltips.md) for supplemental descriptions and rich hints.
 
 Links are not toggle buttons, so they do not accept `selected` or `aria-pressed`.
@@ -114,7 +108,7 @@ See [Selection typography](selection-typography.md).
 
 `disabled` removes the destination and takes the link out of sequential keyboard
 navigation. `aria-disabled` also removes the destination and blocks activation,
-but keeps the link focusable with its accessible name and tooltip description.
+but keeps the link focusable with its accessible name and tooltip.
 Both suppress ripples and activation callbacks. Removing the destination also
 prevents navigation through modified clicks, middle clicks, and context menus.
 Native interest invokers do not display a visual tooltip on anchors without a
@@ -142,7 +136,7 @@ const sunny = materialShape("Sunny");
 const verySunny = materialShape("VerySunny");
 
 <IconButton
-  aria-label="Favourite"
+  tooltip="Favourite"
   icon={<MdSymbol>favorite</MdSymbol>}
   selected={selected}
   onClick={() => setSelected(!selected)}

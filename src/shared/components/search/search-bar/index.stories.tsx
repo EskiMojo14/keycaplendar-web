@@ -92,7 +92,7 @@ export const WithTrailingAction = meta.story({
     trailing: (
       <IconButton
         color="standard"
-        aria-label="Search options"
+        tooltip="Search options"
         icon={<MdSymbol>tune</MdSymbol>}
         onClick={onOptions}
       />

@@ -128,7 +128,7 @@ export function SideSheet({
           {onBack && (
             <IconButton
               color="standard"
-              aria-label={copy.back}
+              tooltip={copy.back}
               icon={<MdSymbol flipRtl>arrow_back</MdSymbol>}
               onClick={onBack}
             />
@@ -138,7 +138,7 @@ export function SideSheet({
           </h1>
           <IconButton
             color="standard"
-            aria-label={copy.close}
+            tooltip={copy.close}
             icon={<MdSymbol>close</MdSymbol>}
             onClick={() => dialogRef.current?.close()}
           />

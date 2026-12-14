@@ -347,7 +347,6 @@ function DateCalendarContent({
                 color="standard"
                 size="small"
                 icon={<MdSymbol size={24}>chevron_left</MdSymbol>}
-                aria-label={copy.navigation.previousMonth}
                 tooltip={copy.navigation.previousMonthHint}
                 disabled={previousMonthDisabled}
                 onClick={() => movePeriod("month", -1)}
@@ -377,7 +376,6 @@ function DateCalendarContent({
                 color="standard"
                 size="small"
                 icon={<MdSymbol size={24}>chevron_right</MdSymbol>}
-                aria-label={copy.navigation.nextMonth}
                 tooltip={copy.navigation.nextMonthHint}
                 disabled={nextMonthDisabled}
                 onClick={() => movePeriod("month", 1)}
@@ -388,7 +386,6 @@ function DateCalendarContent({
                 color="standard"
                 size="small"
                 icon={<MdSymbol size={24}>chevron_left</MdSymbol>}
-                aria-label={copy.navigation.previousYear}
                 tooltip={copy.navigation.previousYearHint}
                 disabled={activeCalendarDate.year <= firstYear}
                 onClick={() => movePeriod("year", -1)}
@@ -418,7 +415,6 @@ function DateCalendarContent({
                 color="standard"
                 size="small"
                 icon={<MdSymbol size={24}>chevron_right</MdSymbol>}
-                aria-label={copy.navigation.nextYear}
                 tooltip={copy.navigation.nextYearHint}
                 disabled={activeCalendarDate.year >= lastYear}
                 onClick={() => movePeriod("year", 1)}
@@ -455,7 +451,6 @@ function DateCalendarContent({
                 color="standard"
                 size="small"
                 icon={<MdSymbol size={24}>chevron_left</MdSymbol>}
-                aria-label={copy.navigation.previousMonth}
                 tooltip={copy.navigation.previousMonthHint}
                 disabled={previousMonthDisabled}
                 onClick={() => movePeriod("month", -1)}
@@ -464,7 +459,6 @@ function DateCalendarContent({
                 color="standard"
                 size="small"
                 icon={<MdSymbol size={24}>chevron_right</MdSymbol>}
-                aria-label={copy.navigation.nextMonth}
                 tooltip={copy.navigation.nextMonthHint}
                 disabled={nextMonthDisabled}
                 onClick={() => movePeriod("month", 1)}

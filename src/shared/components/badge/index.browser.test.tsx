@@ -18,7 +18,7 @@ test("keeps the host name and focus while exposing the full count as its descrip
   await page.render(
     <>
       <IconButton
-        aria-label="Inbox"
+        tooltip="Inbox"
         aria-describedby="unread-inbox"
         icon={
           <BadgedBox badge={<Badge>{1420}</Badge>}>

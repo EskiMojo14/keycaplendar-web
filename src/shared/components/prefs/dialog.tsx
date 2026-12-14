@@ -455,7 +455,6 @@ export function PreferencesAction() {
     <>
       <IconButton
         color="standard"
-        aria-label={copy.title}
         tooltip={copy.title}
         tooltipOpts={{ placement: "bottom" }}
         aria-haspopup="dialog"

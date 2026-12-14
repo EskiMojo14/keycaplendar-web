@@ -7,7 +7,6 @@ export function ManageBack() {
       to="/manage"
       icon={<MdSymbol flipRtl>arrow_back</MdSymbol>}
       tooltip="Back to Manage"
-      tooltipAsLabel
       tooltipOpts={{ placement: "bottom" }}
       color="standard"
       activeOptions={{ exact: true }}

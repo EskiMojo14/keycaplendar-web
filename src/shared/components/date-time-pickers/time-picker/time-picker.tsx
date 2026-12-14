@@ -625,7 +625,6 @@ function TimePickerContent({
             )
           }
           tooltip={mode === "input" ? copy.switchToClock : copy.switchToTextInput}
-          tooltipAsLabel
           onClick={toggleMode}
         />
         <Button color="text" onClick={() => onOpenChange(false)}>
@@ -688,7 +687,7 @@ export function TimeField({
             color="standard"
             size="small"
             icon={<MdSymbol size={24}>schedule</MdSymbol>}
-            aria-label={copy.timeField}
+            tooltip={copy.timeField}
             disabled={disabled}
             onClick={() => setOpen(true)}
           />

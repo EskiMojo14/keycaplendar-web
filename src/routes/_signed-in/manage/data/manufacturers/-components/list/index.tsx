@@ -59,7 +59,6 @@ export function ManufacturerList({
                 width="narrow"
                 icon={<MdSymbol>edit</MdSymbol>}
                 tooltip={copy.editLabel(manufacturer.name)}
-                tooltipAsLabel
                 onClick={() => onEdit(manufacturer.name)}
               />
               <IconButton
@@ -68,7 +67,6 @@ export function ManufacturerList({
                 className="data-management-delete-button"
                 icon={<MdSymbol>delete</MdSymbol>}
                 tooltip={copy.deleteLabel(manufacturer.name)}
-                tooltipAsLabel
                 disabled={manufacturer.keyset_count > 0}
                 onClick={() => onDelete(manufacturer.name)}
               />

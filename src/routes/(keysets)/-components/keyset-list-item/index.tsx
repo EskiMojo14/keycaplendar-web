@@ -140,7 +140,6 @@ export function KeysetListItem({
               color="standard"
               icon={<MdSymbol>edit</MdSymbol>}
               tooltip={copy.edit(name)}
-              tooltipAsLabel
             />
           )}
         </>

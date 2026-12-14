@@ -20,7 +20,7 @@ const meta = preview.meta({
     headingLevel: 1,
     navigation: (
       <IconButton
-        aria-label="Go back"
+        tooltip="Go back"
         color="standard"
         icon={<MdSymbol>arrow_back</MdSymbol>}
         onClick={fn()}
@@ -29,13 +29,13 @@ const meta = preview.meta({
     actions: (
       <>
         <IconButton
-          aria-label="Search"
+          tooltip="Search"
           color="standard"
           icon={<MdSymbol>search</MdSymbol>}
           onClick={fn()}
         />
         <IconButton
-          aria-label="More options"
+          tooltip="More options"
           color="standard"
           icon={<MdSymbol>more_vert</MdSymbol>}
           onClick={fn()}
@@ -102,7 +102,6 @@ export const WithSearch = meta.story({
     actions: (
       <>
         <IconButton
-          aria-label="Sort"
           tooltip="Sort"
           tooltipOpts={{ placement: "bottom" }}
           color="standard"
@@ -110,7 +109,6 @@ export const WithSearch = meta.story({
         />
         <PreferencesAction />
         <IconButton
-          aria-label="Account"
           tooltip="Account"
           tooltipOpts={{ placement: "bottom" }}
           color="standard"
@@ -151,11 +149,7 @@ export const WithSearchAndNavigation = meta.story({
     subtitle: undefined,
     search: <SearchBar label="Search keysets" />,
     actions: (
-      <IconButton
-        aria-label="Account"
-        color="standard"
-        icon={<MdSymbol>account_circle</MdSymbol>}
-      />
+      <IconButton tooltip="Account" color="standard" icon={<MdSymbol>account_circle</MdSymbol>} />
     ),
   },
   play: async ({ canvas, userEvent }) => {

@@ -242,7 +242,7 @@ test("pointer opening focuses the first item, even if disabled, and preserves li
     <>
       <Menu
         trigger={(props) => (
-          <IconButton {...props} aria-label="More options" icon={<MdSymbol>more_vert</MdSymbol>} />
+          <IconButton {...props} tooltip="More options" icon={<MdSymbol>more_vert</MdSymbol>} />
         )}
       >
         <MenuItem aria-disabled="true" onClick={action}>

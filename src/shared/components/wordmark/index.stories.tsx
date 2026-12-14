@@ -20,17 +20,13 @@ export const DetailAppBar = meta.story({
     <TopAppBar
       title={<Wordmark />}
       navigation={
-        <IconButton aria-label="Go back" color="standard" icon={<MdSymbol>arrow_back</MdSymbol>} />
+        <IconButton tooltip="Go back" color="standard" icon={<MdSymbol>arrow_back</MdSymbol>} />
       }
       actions={
         <>
+          <IconButton tooltip="Preferences" color="standard" icon={<MdSymbol>settings</MdSymbol>} />
           <IconButton
-            aria-label="Preferences"
-            color="standard"
-            icon={<MdSymbol>settings</MdSymbol>}
-          />
-          <IconButton
-            aria-label="Account"
+            tooltip="Account"
             color="standard"
             icon={<MdSymbol>account_circle</MdSymbol>}
           />

@@ -48,7 +48,6 @@ export function MaterialList({ materials, onCreate, onEdit, onDelete }: Material
                 width="narrow"
                 icon={<MdSymbol>edit</MdSymbol>}
                 tooltip={copy.editLabel(material.name)}
-                tooltipAsLabel
                 onClick={() => onEdit(material.name)}
               />
               <IconButton
@@ -57,7 +56,6 @@ export function MaterialList({ materials, onCreate, onEdit, onDelete }: Material
                 className="data-management-delete-button"
                 icon={<MdSymbol>delete</MdSymbol>}
                 tooltip={copy.deleteLabel(material.name)}
-                tooltipAsLabel
                 disabled={material.keyset_count > 0}
                 onClick={() => onDelete(material.name)}
               />

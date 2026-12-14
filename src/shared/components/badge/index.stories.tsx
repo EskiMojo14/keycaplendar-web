@@ -54,7 +54,7 @@ function BadgedButtonExample({ name, description, icon, badge }: BadgedButtonExa
   return (
     <>
       <IconButton
-        aria-label={name}
+        tooltip={name}
         aria-describedby={unread ? descriptionId : undefined}
         color="standard"
         icon={<BadgedBox badge={unread && badge}>{icon}</BadgedBox>}

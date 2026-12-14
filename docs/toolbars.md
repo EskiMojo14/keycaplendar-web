@@ -10,8 +10,8 @@ import { MdSymbol } from "#/shared/components/symbol";
 import { Toolbar } from "#/shared/components/toolbar";
 
 <Toolbar aria-label="Editing actions" variant="floating" color="vibrant">
-  <IconButton aria-label="Draw" color="standard" icon={<MdSymbol>brush</MdSymbol>} />
-  <IconButton aria-label="Add image" color="standard" icon={<MdSymbol>image</MdSymbol>} />
+  <IconButton tooltip="Draw" color="standard" icon={<MdSymbol>brush</MdSymbol>} />
+  <IconButton tooltip="Add image" color="standard" icon={<MdSymbol>image</MdSymbol>} />
 </Toolbar>;
 ```
 

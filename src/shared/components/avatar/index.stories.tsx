@@ -60,12 +60,12 @@ export const InContext = meta.story({
       </List>
       <InputChip avatar={<Avatar name="Alex Morgan" size="small" />}>Alex Morgan</InputChip>
       <IconButton
-        aria-label="Alex Morgan account"
+        tooltip="Alex Morgan account"
         color="standard"
         icon={<Avatar name="Alex Morgan" size="small" />}
       />
       <IconButton
-        aria-label="Alex Morgan account"
+        tooltip="Alex Morgan account"
         color="standard"
         size="extra-small"
         icon={<Avatar name="Alex Morgan" size="extra-small" />}

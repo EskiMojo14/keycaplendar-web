@@ -150,7 +150,6 @@ export function SortModal<Value extends string, GroupValue extends string = stri
       trigger={(props) => (
         <IconButton
           {...props}
-          aria-label={label}
           aria-description={modified ? copy.modified : undefined}
           tooltip={label}
           tooltipOpts={{ placement: "bottom" }}

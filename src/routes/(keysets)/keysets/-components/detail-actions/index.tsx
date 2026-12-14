@@ -111,11 +111,10 @@ function SeedColorButton({ seedColor, accentColor, vertical = false }: SeedColor
   const { loadingColour, applyColour } = useSeedColorTransition();
   return (
     <IconButton
-      aria-label={copy.savedSets.seedColor}
       aria-description={seedColor ? undefined : copy.savedSets.seedColorUnavailable}
       aria-disabled={!seedColor}
       loading={loadingColour}
-      tooltip={seedColor ? copy.savedSets.seedColor : copy.savedSets.seedColorUnavailable}
+      tooltip={seedColor ? copy.savedSets.seedColor : copy.savedSets.seedColorUnavailableLabel}
       tooltipOpts={vertical ? { placement: "start" } : undefined}
       color="filled"
       shape={seedColorShape}
@@ -173,7 +172,6 @@ function EditKeysetFab({ keysetId, vertical = false }: EditKeysetFabProps) {
     <InternalLinkFab
       to="/manage/keysets/edit/$id"
       params={{ id: keysetId }}
-      aria-label={copy.editKeyset}
       color="tertiary-container"
       tooltip={copy.editKeyset}
       tooltipOpts={vertical ? { placement: "start" } : undefined}
@@ -216,7 +214,6 @@ export function SavedSetButtons({
         {actions.map(({ category, label, icon, isSelected }) => (
           <IconButton
             key={category}
-            aria-label={label}
             tooltip={label}
             color="tonal"
             shape="round"
@@ -238,7 +235,6 @@ export function SavedSetButtons({
         {actions.map(({ category, label, icon, isSelected }) => (
           <IconButton
             key={category}
-            aria-label={label}
             tooltip={label}
             tooltipOpts={{ placement: "start" }}
             color="tonal"

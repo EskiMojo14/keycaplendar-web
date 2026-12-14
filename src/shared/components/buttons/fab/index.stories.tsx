@@ -21,7 +21,7 @@ const meta = preview.meta({
   id: "components-fab",
   title: "Components/Buttons/FABs",
   component: Fab,
-  args: { "aria-label": "Create", icon: <MdSymbol>add</MdSymbol> },
+  args: { tooltip: "Create", icon: <MdSymbol>add</MdSymbol> },
   argTypes: {
     color: { control: "select", options: colors },
     loading: { control: "boolean" },
@@ -46,7 +46,7 @@ export const Links = meta.story({
     <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
       <InternalLinkFab
         to="/manage/keysets/create"
-        aria-label="Add keyset"
+        tooltip="Add keyset"
         icon={<MdSymbol>add</MdSymbol>}
         color={color}
         size={size}
@@ -55,7 +55,7 @@ export const Links = meta.story({
       />
       <ExternalLinkFab
         href="https://m3.material.io/"
-        aria-label="Material Design"
+        tooltip="Material Design"
         icon={<MdSymbol>open_in_new</MdSymbol>}
         color={color}
         size={size}
@@ -72,7 +72,7 @@ export const Sizes = Default.extend({
   render: (args) => (
     <div style={{ display: "flex", alignItems: "center", gap: 24, flexWrap: "wrap" }}>
       {sizes.map((size) => (
-        <Fab {...args} key={size} size={size} aria-label={`${size} create`} />
+        <Fab {...args} key={size} size={size} tooltip={`${size} create`} />
       ))}
     </div>
   ),
@@ -82,7 +82,7 @@ export const Colours = Default.extend({
   render: (args) => (
     <div style={{ display: "flex", alignItems: "center", gap: 24, flexWrap: "wrap" }}>
       {colors.map((color) => (
-        <Fab {...args} key={color} color={color} aria-label={`${color} create`} />
+        <Fab {...args} key={color} color={color} tooltip={`${color} create`} />
       ))}
     </div>
   ),

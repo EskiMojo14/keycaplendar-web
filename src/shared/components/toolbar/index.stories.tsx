@@ -16,17 +16,17 @@ function ToolbarDemo(props: ToolbarProps) {
   return (
     <div className={props.variant === "docked" ? "toolbar-story-docked" : undefined}>
       <Toolbar {...props}>
-        <IconButton aria-label="Select" color="standard" icon={<MdSymbol>check_box</MdSymbol>} />
+        <IconButton tooltip="Select" color="standard" icon={<MdSymbol>check_box</MdSymbol>} />
         <IconButton
-          aria-label="Draw"
+          tooltip="Draw"
           color="tonal"
           icon={<MdSymbol>brush</MdSymbol>}
           shape="square"
           selected={selected}
           onClick={() => setSelected(!selected)}
         />
-        <IconButton aria-label="Record" color="standard" icon={<MdSymbol>mic</MdSymbol>} />
-        <IconButton aria-label="Add image" color="standard" icon={<MdSymbol>image</MdSymbol>} />
+        <IconButton tooltip="Record" color="standard" icon={<MdSymbol>mic</MdSymbol>} />
+        <IconButton tooltip="Add image" color="standard" icon={<MdSymbol>image</MdSymbol>} />
       </Toolbar>
     </div>
   );
@@ -54,14 +54,14 @@ export const RoundButtons = meta.story({
   render: (args) => (
     <Toolbar {...args}>
       <IconButton
-        aria-label="Draw"
+        tooltip="Draw"
         color="tonal"
         shape="square"
         selected={false}
         icon={<MdSymbol>brush</MdSymbol>}
       />
       <IconButton
-        aria-label="Record"
+        tooltip="Record"
         color="tonal"
         shape="round"
         width="wide"
@@ -98,7 +98,7 @@ export const WithFab = meta.story({
   args: {
     fab: (
       <Fab
-        aria-label="Create"
+        tooltip="Create"
         color="secondary-container"
         icon={<MdSymbol>add</MdSymbol>}
         onClick={fn()}
@@ -113,7 +113,7 @@ export const VerticalWithFab = meta.story({
     color: "vibrant",
     fab: (
       <Fab
-        aria-label="Create"
+        tooltip="Create"
         color="tertiary-container"
         icon={<MdSymbol>add</MdSymbol>}
         onClick={fn()}
@@ -133,14 +133,9 @@ export const Constrained = meta.story({
 export const DisabledAction = meta.story({
   render: (args) => (
     <Toolbar {...args}>
-      <IconButton aria-label="Draw" color="standard" icon={<MdSymbol>brush</MdSymbol>} />
-      <IconButton
-        aria-label="Record"
-        color="standard"
-        icon={<MdSymbol>mic</MdSymbol>}
-        aria-disabled
-      />
-      <IconButton aria-label="Add image" color="standard" icon={<MdSymbol>image</MdSymbol>} />
+      <IconButton tooltip="Draw" color="standard" icon={<MdSymbol>brush</MdSymbol>} />
+      <IconButton tooltip="Record" color="standard" icon={<MdSymbol>mic</MdSymbol>} aria-disabled />
+      <IconButton tooltip="Add image" color="standard" icon={<MdSymbol>image</MdSymbol>} />
     </Toolbar>
   ),
 });

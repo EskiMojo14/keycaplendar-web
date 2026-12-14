@@ -107,7 +107,6 @@ export function FavouriteAction({ keyset, accountId, selected }: FavouriteAction
     <IconButton
       color="standard"
       tooltip={copy.favourites.label(name)}
-      tooltipAsLabel
       selected={displayedSelection}
       aria-disabled={selected === undefined || isMutating}
       icon={<MdSymbol fill={displayedSelection}>favorite</MdSymbol>}

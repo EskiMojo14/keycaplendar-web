@@ -92,7 +92,7 @@ export const IconButtonTrigger = meta.story({
     trigger: (props: MenuTriggerProps) => (
       <IconButton
         {...props}
-        aria-label="More options"
+        tooltip="More options"
         color="standard"
         icon={<MdSymbol>more_vert</MdSymbol>}
       />

@@ -338,7 +338,9 @@ test("clicking the docked date field opens the calendar only after release", asy
   await userEvent.keyboard("{Enter}");
   await expect.element(calendar).toBeVisible();
   await userEvent.tab();
-  await expect.element(page.getByRole("button", { name: "Previous month" })).toHaveFocus();
+  await expect
+    .element(page.getByRole("button", { name: "Previous month (Page Up)" }))
+    .toHaveFocus();
 });
 
 test("docked calendar follows a new controlled value without resetting while browsing", async () => {
@@ -354,7 +356,7 @@ test("docked calendar follows a new controlled value without resetting while bro
 test("Escape dismisses the docked navigation hint before closing the calendar", async () => {
   await page.render(<DockedDateHarness />);
   const dateField = page.getByRole("textbox", { name: "Departure date" });
-  const previousMonth = page.getByRole("button", { name: "Previous month" });
+  const previousMonth = page.getByRole("button", { name: "Previous month (Page Up)" });
   const hint = page.getByRole("tooltip");
 
   await userEvent.click(page.getByRole("button", { name: "Choose date" }));
@@ -568,7 +570,7 @@ test("Home and End move to the first and last allowed date in the month", async 
 
 test.each([
   {
-    button: "Next month",
+    button: "Next month (Page Down)",
     value: "2026-12-31",
     disabledStart: "2027-01-01",
     disabledEnd: "2027-03-31",
@@ -576,7 +578,7 @@ test.each([
     day: "Thursday, 1 April 2027",
   },
   {
-    button: "Previous month",
+    button: "Previous month (Page Up)",
     value: "2027-04-01",
     disabledStart: "2027-01-01",
     disabledEnd: "2027-03-31",
@@ -584,7 +586,7 @@ test.each([
     day: "Thursday, 31 December 2026",
   },
   {
-    button: "Next year",
+    button: "Next year (Shift+Page Down)",
     value: "2025-12-31",
     disabledStart: "2026-01-01",
     disabledEnd: "2028-12-31",
@@ -592,7 +594,7 @@ test.each([
     day: "Monday, 1 January 2029",
   },
   {
-    button: "Previous year",
+    button: "Previous year (Shift+Page Up)",
     value: "2029-01-01",
     disabledStart: "2026-01-01",
     disabledEnd: "2028-12-31",
@@ -600,7 +602,7 @@ test.each([
     day: "Wednesday, 31 December 2025",
   },
   {
-    button: "Next month",
+    button: "Next month (Page Down)",
     value: "2026-12-31",
     disabledStart: "2027-01-29",
     disabledEnd: "2027-01-31",
@@ -629,8 +631,8 @@ test.each([
 );
 
 test.each([
-  ["Previous year", "2027-01-01", "June 2026"],
-  ["Next year", "2026-12-31", "June 2027"],
+  ["Previous year (Shift+Page Up)", "2027-01-01", "June 2026"],
+  ["Next year (Shift+Page Down)", "2026-12-31", "June 2027"],
 ])("%s reaches a partially available boundary year", async (button, value, month) => {
   await page.render(
     <DateCalendar
@@ -806,7 +808,7 @@ test("calendar cannot navigate past the last supported month", async () => {
   await page.render(
     <DateCalendar value="9999-12-15" min="9999-11-01" max="9999-12-31" onValueChange={() => {}} />,
   );
-  await expect.element(page.getByRole("button", { name: "Next month" })).toBeDisabled();
+  await expect.element(page.getByRole("button", { name: "Next month (Page Down)" })).toBeDisabled();
 });
 
 test("calendar finds an available day at the first supported year", async () => {
@@ -1183,7 +1185,7 @@ test("unchanged confirmation, cancelled drafts and controlled date updates stay 
   const { rerender } = await page.render(renderPicker("2026-12-02"));
   await page.getByRole("button", { name: "OK", exact: true }).click();
   await page.getByRole("button", { name: "Thursday, 3 December 2026", exact: false }).click();
-  await page.getByRole("button", { name: "Next month" }).click();
+  await page.getByRole("button", { name: "Next month (Page Down)" }).click();
   await page.getByRole("button", { name: "Cancel", exact: true }).last().click();
   await rerender(renderPicker("2027-01-02"));
   expect(trigger).not.toHaveBeenCalled();

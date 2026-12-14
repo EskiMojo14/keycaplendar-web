@@ -48,7 +48,6 @@ export function ProfileList({ profiles, onCreate, onEdit, onDelete }: ProfileLis
                 width="narrow"
                 icon={<MdSymbol>edit</MdSymbol>}
                 tooltip={copy.editProfile(profile.name)}
-                tooltipAsLabel
                 onClick={() => onEdit(profile.name)}
               />
               <IconButton
@@ -57,7 +56,6 @@ export function ProfileList({ profiles, onCreate, onEdit, onDelete }: ProfileLis
                 className="data-management-delete-button"
                 icon={<MdSymbol>delete</MdSymbol>}
                 tooltip={copy.deleteProfile.label(profile.name)}
-                tooltipAsLabel
                 disabled={profile.keyset_count > 0}
                 onClick={() => onDelete(profile.name)}
               />
