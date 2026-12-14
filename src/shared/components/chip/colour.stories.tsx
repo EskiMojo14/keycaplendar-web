@@ -7,18 +7,19 @@ import { ColourChip } from ".";
 const meta = preview.meta({
   title: "Components/Chip/Colour",
   component: ColourChip,
-  args: { children: "Colour code", hex: "#f44336", suspendPalette: true },
+  args: { children: "Colour code", hex: "#f44336", suspendPalette: true, tonal: false },
   argTypes: {
     children: { control: "text" },
     hex: { control: "color" },
     suspendPalette: { control: false },
+    tonal: { control: "boolean" },
   },
   parameters: {
     a11y: { test: "error" },
     docs: {
       description: {
         component:
-          "A non-interactive colour label with an exact-colour swatch and a dynamic extended-colour container.",
+          "A non-interactive colour label with an exact-colour swatch and a dynamic extended-colour container, with an optional Tonal Spot variant.",
       },
     },
   },
@@ -34,6 +35,13 @@ export const Red = meta.story({
 export const Blue = meta.story({ args: { children: "Pantone 2935 C", hex: "#0067b9" } });
 
 export const Neutral = meta.story({ args: { children: "RAL 9003", hex: "#ecece7" } });
+
+export const Tonal = meta.story({
+  args: { children: "Tonal Spot", tonal: true },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("Tonal Spot")).toBeVisible();
+  },
+});
 
 export const MultipleColours = meta.story({
   render: () => (
