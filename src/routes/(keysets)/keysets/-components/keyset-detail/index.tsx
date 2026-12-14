@@ -14,6 +14,7 @@ import { ExternalLinkButton } from "#/shared/components/buttons/button";
 import { StatusChip } from "#/shared/components/chip";
 import { MarkdownPreview } from "#/shared/components/markdown/preview";
 import { MdSymbol } from "#/shared/components/symbol";
+import { TextPulse } from "#/shared/components/text-pulse";
 import { keysetPalette, type Keyset, type KeysetDetailData } from "#/shared/lib/keysets";
 
 import { statusColors } from "./constants";
@@ -100,7 +101,10 @@ export function KeysetDetail({ keyset, actions }: KeysetDetailProps) {
               </p>
             )}
             <h1 {...bem("name")} style={{ "--keyset-detail-transition": `${transitionName}-name` }}>
-              {keyset.profile} {keyset.colorway}
+              <TextPulse
+                token="display-medium"
+                once
+              >{`${keyset.profile} ${keyset.colorway}`}</TextPulse>
               {keyset.revision !== null && (
                 <>
                   {" "}

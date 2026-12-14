@@ -130,4 +130,5 @@
 
   /* The font shorthand resets this, so the PostCSS plugin repeats it after each font declaration. */
   font-variation-settings: "GRAD" var(--md-sys-typescale-grade);
+  font-optical-sizing: auto;
 }
