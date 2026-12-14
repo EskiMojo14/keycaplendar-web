@@ -12,7 +12,7 @@ import { Dialog, DialogContent } from "#/shared/components/dialog";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field";
 import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
-import { modalClosed, modalOpened, selectModalOpen, selectModalProps } from "#/shared/store/ui";
+import { modalClosed, modalOpened, selectModalProps } from "#/shared/store/ui";
 
 const routeApi = getRouteApi("/_signed-in/manage/data/designers/");
 const formSchema = v.object({
@@ -27,7 +27,7 @@ export function CreateDesignerFab() {
       size="medium"
       icon={<MdSymbol>add</MdSymbol>}
       tooltip={copy.create}
-      onClick={() => dispatch(modalOpened("createDesigner"))}
+      onClick={() => dispatch(modalOpened("designer"))}
     />
   );
 }
@@ -40,7 +40,6 @@ function DesignerForm({ original }: DesignerFormProps) {
   const { supabase } = routeApi.useRouteContext();
   const dispatch = useAppDispatch();
   const formId = useId();
-  const modal = original === undefined ? "createDesigner" : "updateDesigner";
   const form = f.useForm({ schema: formSchema, initialInput: { username: original ?? "" } });
   const mutation = useMutation({
     ...saveDesigner(supabase, original),
@@ -54,7 +53,7 @@ function DesignerForm({ original }: DesignerFormProps) {
       onCancel={(event) => {
         if (form.isSubmitting) event.preventDefault();
       }}
-      onClose={() => dispatch(modalClosed(modal))}
+      onClose={() => dispatch(modalClosed("designer"))}
     >
       {({ close, requestClose }) => (
         <DialogContent
@@ -111,7 +110,7 @@ function SelectedDesignerDialog({ original }: { original: string }) {
   if (designer) return <DesignerForm original={designer.username} />;
 
   return (
-    <Dialog open closedby="closerequest" onClose={() => dispatch(modalClosed("updateDesigner"))}>
+    <Dialog open closedby="closerequest" onClose={() => dispatch(modalClosed("designer"))}>
       {({ requestClose }) => (
         <DialogContent
           title={copy.edit}
@@ -130,19 +129,17 @@ function SelectedDesignerDialog({ original }: { original: string }) {
 
 export function DesignerDialogs() {
   const dispatch = useAppDispatch();
-  const createOpen = useAppSelector((state) => selectModalOpen(state, "createDesigner"));
-  const selected = useAppSelector((state) => selectModalProps(state, "updateDesigner"));
+  const selected = useAppSelector((state) => selectModalProps(state, "designer"));
   useEffect(
     () => () => {
-      dispatch(modalClosed("createDesigner"));
-      dispatch(modalClosed("updateDesigner"));
+      dispatch(modalClosed("designer"));
     },
     [dispatch],
   );
-  return (
-    <>
-      {createOpen && <DesignerForm />}
-      {selected && <SelectedDesignerDialog key={selected.username} original={selected.username} />}
-    </>
+  if (!selected) return null;
+  return selected.username === undefined ? (
+    <DesignerForm />
+  ) : (
+    <SelectedDesignerDialog key={selected.username} original={selected.username} />
   );
 }

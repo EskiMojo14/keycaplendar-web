@@ -16,7 +16,7 @@ import { Dialog, DialogContent } from "#/shared/components/dialog";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field";
 import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
-import { modalClosed, modalOpened, selectModalOpen, selectModalProps } from "#/shared/store/ui";
+import { modalClosed, modalOpened, selectModalProps } from "#/shared/store/ui";
 import { countryCodeToFlag, hasCountryCodeFormat } from "#/utils";
 
 const routeApi = getRouteApi("/_signed-in/manage/data/vendors/");
@@ -39,7 +39,7 @@ export function CreateVendorFab() {
       size="medium"
       icon={<MdSymbol>add</MdSymbol>}
       tooltip={copy.create}
-      onClick={() => dispatch(modalOpened("createVendor"))}
+      onClick={() => dispatch(modalOpened("vendor"))}
     />
   );
 }
@@ -52,7 +52,6 @@ function VendorForm({ original }: VendorFormProps) {
   const { supabase } = routeApi.useRouteContext();
   const dispatch = useAppDispatch();
   const formId = useId();
-  const modal = original === undefined ? "createVendor" : "updateVendor";
   const form = f.useForm({
     schema: formSchema,
     initialInput: { name: original?.name ?? "", country: original?.country ?? "" },
@@ -69,7 +68,7 @@ function VendorForm({ original }: VendorFormProps) {
       onCancel={(event) => {
         if (form.isSubmitting) event.preventDefault();
       }}
-      onClose={() => dispatch(modalClosed(modal))}
+      onClose={() => dispatch(modalClosed("vendor"))}
     >
       {({ close, requestClose }) => (
         <DialogContent
@@ -154,7 +153,7 @@ function SelectedVendorDialog({ name }: { name: string }) {
   if (vendor) return <VendorForm original={vendor} />;
 
   return (
-    <Dialog open closedby="closerequest" onClose={() => dispatch(modalClosed("updateVendor"))}>
+    <Dialog open closedby="closerequest" onClose={() => dispatch(modalClosed("vendor"))}>
       {({ requestClose }) => (
         <DialogContent
           title={copy.edit}
@@ -173,19 +172,17 @@ function SelectedVendorDialog({ name }: { name: string }) {
 
 export function VendorDialogs() {
   const dispatch = useAppDispatch();
-  const createOpen = useAppSelector((state) => selectModalOpen(state, "createVendor"));
-  const selected = useAppSelector((state) => selectModalProps(state, "updateVendor"));
+  const selected = useAppSelector((state) => selectModalProps(state, "vendor"));
   useEffect(
     () => () => {
-      dispatch(modalClosed("createVendor"));
-      dispatch(modalClosed("updateVendor"));
+      dispatch(modalClosed("vendor"));
     },
     [dispatch],
   );
-  return (
-    <>
-      {createOpen && <VendorForm />}
-      {selected && <SelectedVendorDialog key={selected.name} name={selected.name} />}
-    </>
+  if (!selected) return null;
+  return selected.name === undefined ? (
+    <VendorForm />
+  ) : (
+    <SelectedVendorDialog key={selected.name} name={selected.name} />
   );
 }

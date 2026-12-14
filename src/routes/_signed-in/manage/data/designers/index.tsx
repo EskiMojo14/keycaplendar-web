@@ -86,8 +86,8 @@ function RouteComponent() {
           {(visibleDesigners) => (
             <DesignerList
               designers={visibleDesigners}
-              onCreate={() => dispatch(modalOpened("createDesigner"))}
-              onEdit={(username) => dispatch(modalOpened("updateDesigner", { username }))}
+              onCreate={() => dispatch(modalOpened("designer"))}
+              onEdit={(username) => dispatch(modalOpened("designer", { username }))}
               onDelete={(username) =>
                 confirm({
                   heroIcon: <MdSymbol>delete</MdSymbol>,

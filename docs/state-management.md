@@ -22,9 +22,10 @@ accepts any required props, `modalClosed` removes them, and `selectModalOpen`
 and `selectModalProps` read their state. Explore resets its filter sheet when
 its content unmounts, so
 the sheet stays open across Explore tabs but closes when leaving the route.
-The profile creation and editing dialogs also close when leaving their route.
-The editing modal stores only the selected profile name; the dialog reads its
-initial values from the profile query and retains the draft during refreshes.
+The profile, designer, vendor, material, and manufacturer dialogs also close
+when leaving their routes. Each has one modal state: without a name (or designer
+username) it creates an item; with one it edits that item. Editing dialogs read
+initial values from their queries and retain drafts during refreshes.
 This state is not persisted or included in server hydration.
 It also holds the active keyset detail-transition source. The router sets it
 synchronously before taking a navigation snapshot, so both a departing grid and

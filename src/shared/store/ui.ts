@@ -4,16 +4,11 @@ import type { RootState } from "#/shared/store";
 
 type ModalProps = {
   exploreFilters: unknown;
-  createProfile: unknown;
-  updateProfile: { name: string };
-  createDesigner: unknown;
-  updateDesigner: { username: string };
-  createVendor: unknown;
-  updateVendor: { name: string };
-  createMaterial: unknown;
-  updateMaterial: { name: string };
-  createManufacturer: unknown;
-  updateManufacturer: { name: string };
+  profile: { name?: string } | undefined;
+  designer: { username?: string } | undefined;
+  vendor: { name?: string } | undefined;
+  material: { name?: string } | undefined;
+  manufacturer: { name?: string } | undefined;
   createColour: unknown;
   createColourSystem: unknown;
 };
