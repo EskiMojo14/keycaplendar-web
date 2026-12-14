@@ -2,14 +2,14 @@ import type { QueryData } from "@supabase/supabase-js";
 
 import type { AppSupabaseClient } from "#types/supabase";
 
-export const keysetColumns =
-  "*, ...designers(designers:username), keyset_colors(system_name, color_code, is_primary, is_accent, ...colors(hex))";
+const keysetBaseColumns = "*, ...designers(designers:username)";
+export const keysetColumns = `${keysetBaseColumns}, keyset_colors(system_name, color_code, is_primary, is_accent, ...colors(hex))`;
 
 export function keysetsQuery(supabase: AppSupabaseClient) {
   return supabase.from("keysets_with_status").select(keysetColumns);
 }
 
-const keysetDetailColumns = `${keysetColumns}, profile_info:profiles(cherry), listings!listings_keyset_id_fkey(
+const keysetDetailColumns = `${keysetBaseColumns}, keyset_colors(system_name, color_code, is_primary, is_accent, ...colors(hex, ...color_systems(is_generic))), profile_info:profiles(cherry), listings!listings_keyset_id_fkey(
   listing_id,
   vendor_name,
   regions,

@@ -353,10 +353,13 @@ system marked by `is_generic`. `colors` holds a code within a system, and
 `keyset_colors` links sets to these shared records. For example, a set can
 have both `GMK` / `U9` for precise matching and `Generic` / `Red` for broad
 filtering. Generic tags are assigned independently; a precise colour does not
-automatically imply a generic tag. An empty set of links means no colours have
-been recorded, not necessarily that the set has no colours. A colour can have
-an optional opaque sRGB `hex` value in lowercase `#rrggbb` format; null means
-no hex value has been recorded.
+automatically imply a generic tag. The keyset detail page groups non-generic
+colours by system and shows codes without a hex value in an outlined chip with
+a paint-fill icon instead of a swatch; generic colours remain available for
+other catalogue features. An empty set of links means no colours have been
+recorded, not necessarily that the set has no colours. A colour can have an
+optional opaque sRGB `hex` value in lowercase `#rrggbb` format; null means no
+hex value has been recorded.
 
 The migration seeds the generic colours Red, Pink, Purple, Blue, Cyan, Teal,
 Green, Yellow, Orange, Brown, Grey, Black, White, and Beige. Their initial hex

@@ -25,6 +25,49 @@ import "./index.css";
 const katLich = { ...katLichFixture, sales_graph: null };
 const shareUrl = `https://keycaplendar.eskimojo.dev/keysets/${katLich.id}/KAT%20Lich`;
 
+test("groups non-generic colours and keeps codes without a hex", async () => {
+  const generic = {
+    system_name: "Other generic system",
+    color_code: "Purple",
+    hex: "#800080",
+    is_primary: false,
+    is_accent: false,
+    is_generic: true,
+  };
+  const { rerender } = await page.renderWithProviders(
+    <KeysetDetail
+      keyset={{
+        ...katLich,
+        thumbnail: "",
+        keyset_colors: [
+          ...katLich.keyset_colors,
+          { ...generic, system_name: "RAL", color_code: "9003", hex: "#ecece7", is_generic: false },
+          { ...generic, system_name: "RAL", color_code: "No hex", hex: null, is_generic: false },
+          generic,
+        ],
+      }}
+    />,
+  );
+  await expect.element(page.getByRole("heading", { name: "Colours" })).toBeVisible();
+  const pantone = page.getByRole("heading", { name: "Pantone" }).element().closest("section");
+  const ral = page.getByRole("heading", { name: "RAL" }).element().closest("section");
+  expect(pantone?.textContent).toContain("2085 C");
+  expect(pantone?.textContent).toContain("2008 C");
+  expect(ral?.textContent).toContain("9003");
+  expect(ral?.textContent).toContain("No hex");
+  const unknownColour = page.getByText("No hex").element().closest(".chip");
+  expect(unknownColour?.querySelector('[aria-hidden="true"]')?.textContent).toContain(
+    "format_color_fill",
+  );
+  await expect.element(page.getByText("Purple")).not.toBeInTheDocument();
+  await expect
+    .element(page.getByRole("heading", { name: "Other generic system" }))
+    .not.toBeInTheDocument();
+
+  await rerender(<KeysetDetail keyset={{ ...katLich, thumbnail: "", keyset_colors: [generic] }} />);
+  await expect.element(page.getByRole("heading", { name: "Colours" })).not.toBeInTheDocument();
+});
+
 test("opens the sales image below vendors and restores focus on close", async () => {
   const { rerender } = await page.renderWithProviders(
     <KeysetDetail keyset={{ ...katLich, thumbnail: "" }} />,
@@ -286,7 +329,7 @@ test("listing rows expand to show prices while keeping vendor links available", 
   await expect
     .element(vendorLink)
     .toHaveAttribute("href", "https://divinikey.com/products/swg-space-cadet-keycaps");
-  const vendorRows = page.getByRole("listitem");
+  const vendorRows = page.getByRole("list", { name: "Vendor listings" }).getByRole("listitem");
   expect(vendorRows.nth(0).element().textContent).toContain("Divinikey");
   expect(vendorRows.nth(1).element().textContent).toContain("Alpha Caps");
   expect(vendorRows.nth(2).element().textContent).toContain("Oblotzky Industries");
