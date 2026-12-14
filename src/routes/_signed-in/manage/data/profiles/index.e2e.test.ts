@@ -479,8 +479,12 @@ test("refreshes Explore profile options after creation and deletion", async ({
   testStack,
 }) => {
   const profile = `Filter ${randomUUID()}`;
+  const keysetId = `filter-profile-${randomUUID()}`;
+  const designer = `Filter designer ${randomUUID()}`;
   testStack.defer(async () => {
+    await supabaseAdmin.from("keysets").delete().eq("id", keysetId).throwOnError();
     await supabaseAdmin.from("profiles").delete().eq("name", profile).throwOnError();
+    await supabaseAdmin.from("designers").delete().eq("username", designer).throwOnError();
   });
 
   await page.goto("/");
@@ -499,6 +503,18 @@ test("refreshes Explore profile options after creation and deletion", async ({
   await dialog.getByRole("button", { name: "Create", exact: true }).click();
   await expect(dialog).not.toBeVisible();
   await expect(page.getByText(profile, { exact: true })).toBeVisible();
+  await supabaseAdmin.from("designers").insert({ username: designer }).throwOnError();
+  await seedKeysets([
+    {
+      id: keysetId,
+      profile,
+      colorway: "Example",
+      ic_date: "2026-01-01",
+      thumbnail: "",
+      details: "",
+      designers: [designer],
+    },
+  ]);
 
   await page.getByRole("link", { name: "Explore" }).click();
   await page.getByRole("button", { name: "Sort and filter" }).click();
@@ -509,6 +525,7 @@ test("refreshes Explore profile options after creation and deletion", async ({
 
   await page.getByRole("link", { name: "Manage" }).click();
   await page.getByRole("link", { name: "Data", exact: true }).click();
+  await supabaseAdmin.from("keysets").delete().eq("id", keysetId).throwOnError();
   await page.getByRole("button", { name: `Delete ${profile}` }).click();
   await page.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(page.getByText(profile, { exact: true })).toHaveCount(0);

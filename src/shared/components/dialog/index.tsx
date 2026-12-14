@@ -9,6 +9,7 @@ import {
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type ComponentProps,
@@ -136,8 +137,16 @@ function useDialogLifecycle({ open, closedby }: Pick<DialogProps, "open" | "clos
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeRef = useRef<DialogClose | null>(null);
   const requestRef = useRef<{ returnValue?: string } | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
   const [lifecycle, transition] = useLocalSlice(dialogLifecycleSlice);
   const close = useCallback((returnValue?: string) => closeRef.current?.(returnValue), []);
+  const restoreFocus = useCallback(() => {
+    const previousFocus = previousFocusRef.current;
+    previousFocusRef.current = null;
+    if (previousFocus?.isConnected && !document.querySelector("dialog:modal")) {
+      previousFocus.focus();
+    }
+  }, []);
 
   const requestClose = useCallback((returnValue?: string) => {
     const dialog = dialogRef.current;
@@ -157,7 +166,7 @@ function useDialogLifecycle({ open, closedby }: Pick<DialogProps, "open" | "clos
     }
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = dialogRef.current;
     let backdropPress: BackdropPress | null = null;
 
@@ -229,6 +238,9 @@ function useDialogLifecycle({ open, closedby }: Pick<DialogProps, "open" | "clos
       });
 
       if (open && !dialog.open) {
+        if (document.activeElement instanceof HTMLElement) {
+          previousFocusRef.current = document.activeElement;
+        }
         dialog.showModal();
       } else if (open && dialog.hasAttribute("data-closing")) {
         dialog.removeAttribute("data-closing");
@@ -280,6 +292,7 @@ function useDialogLifecycle({ open, closedby }: Pick<DialogProps, "open" | "clos
 
   return {
     close,
+    restoreFocus,
     dialogRef,
     exitFinished: transition.exitFinished,
     isClosing: lifecycle.exitPhase === "closing",
@@ -304,7 +317,7 @@ export function Dialog({
 }: DialogProps) {
   const [labels, setLabels] = useState<DialogLabels | null>(null);
 
-  const { close, dialogRef, exitFinished, isClosing, requestClose, requestRef } =
+  const { close, restoreFocus, dialogRef, exitFinished, isClosing, requestClose, requestRef } =
     useDialogLifecycle({ open, closedby });
 
   return (
@@ -321,6 +334,7 @@ export function Dialog({
       onClose={(event) => {
         exitFinished();
         onClose?.(event);
+        queueMicrotask(restoreFocus);
       }}
       onCancel={(event) => {
         onCancel?.(event);

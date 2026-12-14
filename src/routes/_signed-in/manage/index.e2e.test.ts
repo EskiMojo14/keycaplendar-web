@@ -202,10 +202,24 @@ test("each data list loads more results and searches the complete catalogue", as
       ),
     ),
     http.get("*/rest/v1/materials", () =>
-      HttpResponse.json(names.map((name) => ({ name, created_at, keysets: [{ count: 0 }] }))),
+      HttpResponse.json(
+        names.map((name) => ({
+          name,
+          created_at,
+          keysets: [{ count: 0 }],
+          profiles: [{ count: 0 }],
+        })),
+      ),
     ),
     http.get("*/rest/v1/manufacturers", () =>
-      HttpResponse.json(names.map((name) => ({ name, created_at, keysets: [{ count: 0 }] }))),
+      HttpResponse.json(
+        names.map((name) => ({
+          name,
+          created_at,
+          keysets: [{ count: 0 }],
+          profiles: [{ count: 0 }],
+        })),
+      ),
     ),
   );
   await page.addInitScript(() => {
