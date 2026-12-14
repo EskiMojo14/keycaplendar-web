@@ -22,6 +22,46 @@ import "./index.css";
 
 const shareUrl = `https://keycaplendar.eskimojo.dev/keysets/${katLich.id}/KAT%20Lich`;
 
+test("shows available specifications as terms and values and omits missing facts", async () => {
+  const { rerender } = await page.renderWithProviders(
+    <KeysetDetail
+      keyset={{
+        ...katLich,
+        thumbnail: "",
+        manufacturer: "GMK",
+        material: "ABS",
+        sculpt: ["Cherry", "OEM"],
+      }}
+    />,
+  );
+
+  await expect.element(page.getByRole("heading", { name: "Specifications" })).toBeVisible();
+  await expect.element(page.getByRole("term").filter({ hasText: "Manufacturer" })).toBeVisible();
+  await expect.element(page.getByRole("definition").filter({ hasText: "GMK" })).toBeVisible();
+  await expect.element(page.getByRole("term").filter({ hasText: "Material" })).toBeVisible();
+  await expect.element(page.getByRole("definition").filter({ hasText: "ABS" })).toBeVisible();
+  await expect.element(page.getByRole("term").filter({ hasText: "Sculpt" })).toBeVisible();
+  await expect
+    .element(page.getByRole("definition").filter({ hasText: "Cherry and OEM" }))
+    .toBeVisible();
+
+  await rerender(
+    <KeysetDetail keyset={{ ...katLich, thumbnail: "", material: "ABS", sculpt: [] }} />,
+  );
+  await expect.element(page.getByRole("term").filter({ hasText: "Material" })).toBeVisible();
+  await expect
+    .element(page.getByRole("term").filter({ hasText: "Manufacturer" }))
+    .not.toBeInTheDocument();
+  await expect
+    .element(page.getByRole("term").filter({ hasText: "Sculpt" }))
+    .not.toBeInTheDocument();
+
+  await rerender(<KeysetDetail keyset={{ ...katLich, thumbnail: "", sculpt: [] }} />);
+  await expect
+    .element(page.getByRole("heading", { name: "Specifications" }))
+    .not.toBeInTheDocument();
+});
+
 test("listing rows expand to show prices while keeping vendor links available", async () => {
   await page.renderWithProviders(
     <KeysetDetail

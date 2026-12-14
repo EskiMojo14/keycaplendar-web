@@ -23,6 +23,10 @@ export function unavailableThumbnail(name: string) {
 }
 
 export const vendors = "Vendors";
+export const specifications = "Specifications";
+export const manufacturer = "Manufacturer";
+export const material = "Material";
+export const sculpt = "Sculpt";
 export const vendorListings = "Vendor listings";
 export const unlistedKitPrices = "Kit prices without a listing";
 export const periodJoiner = ", ";
@@ -41,6 +45,10 @@ export function kitPricesFor(vendorName: string, regions?: string) {
 
 export function listingRegions(regions: Array<string>) {
   return new Intl.ListFormat("en-US", { style: "long" }).format(regions);
+}
+
+export function sculpts(values: Array<string>) {
+  return new Intl.ListFormat("en-US", { style: "long" }).format(values);
 }
 
 export function formatKitPrice(amount: number, currency: string) {

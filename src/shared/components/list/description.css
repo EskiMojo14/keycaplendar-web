@@ -1,0 +1,27 @@
+.description-list {
+  &__term {
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    gap: 12px;
+    min-inline-size: 0;
+  }
+
+  &__label.list-item__headline {
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  &__value.list-item__trailing {
+    flex: 0 1 auto;
+    justify-content: flex-end;
+    min-inline-size: 0;
+    max-inline-size: 50%;
+    margin: 0;
+    overflow-wrap: anywhere;
+    text-align: end;
+    font: var(--md-sys-typescale-body-medium);
+    letter-spacing: var(--md-sys-typescale-body-medium-letter-spacing);
+  }
+}

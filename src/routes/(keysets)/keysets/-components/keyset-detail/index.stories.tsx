@@ -72,6 +72,24 @@ export const WithSeedColour = meta.story({
   },
 });
 
+export const WithSpecifications = meta.story({
+  args: {
+    keyset: {
+      ...katLich,
+      thumbnail: katLichThumbnail,
+      manufacturer: "Keyreative",
+      material: "PBT",
+      sculpt: ["Cherry", "OEM"],
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { name: "Specifications" })).toBeVisible();
+    await expect(canvas.getByText("Keyreative", { exact: true })).toBeVisible();
+    await expect(canvas.getByText("PBT", { exact: true })).toBeVisible();
+    await expect(canvas.getByText("Cherry and OEM", { exact: true })).toBeVisible();
+  },
+});
+
 export const WithListings = meta.story({
   args: {
     keyset: {

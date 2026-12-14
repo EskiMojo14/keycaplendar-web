@@ -27,6 +27,22 @@ For navigation, put an `ExternalLinkListItemAction href="..."` or typed
 These are real links, including normal Enter, context-menu, and open-in-new-tab
 behavior.
 
+## Description lists
+
+Use `DescriptionList` and `DescriptionListItem` for named facts. They reuse
+list styling while rendering a native `dl` with a `div`, `dt`, and `dd` for
+each pair. Rows are static; `leading` is for a decorative icon and the
+description is the item's children. Both standard and segmented variants are
+available, with segmented as the default. Long terms and values wrap.
+
+```tsx
+<DescriptionList>
+  <DescriptionListItem term="Manufacturer" leading={<MdSymbol>factory</MdSymbol>}>
+    GMK
+  </DescriptionListItem>
+</DescriptionList>
+```
+
 The primary action covers the row; independently focusable controls in the
 leading or trailing slot remain separate targets. Do not put interactive controls inside
 the primary action. Give each control its own accessible name. Native buttons
