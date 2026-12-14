@@ -243,6 +243,17 @@
     letter-spacing: var(--md-sys-typescale-title-large-letter-spacing);
   }
 
+  &__images {
+    & > .carousel {
+      --m3e-comp-carousel-content-padding-start: 0px;
+      --m3e-comp-carousel-content-padding-end: 0px;
+    }
+
+    & .carousel__controls {
+      padding-inline: 0;
+    }
+  }
+
   &__unavailable-image {
     display: grid;
     place-content: center;
