@@ -43,6 +43,10 @@ const meta = preview.meta({
 
 export const Default = meta.story({});
 
+export const AfterClearingSearch = meta.story({
+  args: { emphasizeTitle: false },
+});
+
 export const NoResults = meta.story({
   args: { query: "Peach" },
 });

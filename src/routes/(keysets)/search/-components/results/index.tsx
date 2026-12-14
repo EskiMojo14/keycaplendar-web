@@ -5,7 +5,7 @@ import {
   useSuspenseInfiniteQuery,
 } from "@tanstack/react-query";
 import { CatchBoundary, type ErrorComponentProps } from "@tanstack/react-router";
-import { Suspense, useId, useMemo } from "react";
+import { Suspense, useId, useMemo, useState } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { useFavourites } from "#/routes/(keysets)/-components/favourite-action/use-favourites";
@@ -24,6 +24,8 @@ import { LoadingIndicator } from "#/shared/components/loading-indicator";
 import { useView } from "#/shared/components/prefs/context";
 import type { SortSelection } from "#/shared/components/sort-modal";
 import { MdSymbol } from "#/shared/components/symbol";
+import { TextPulse } from "#/shared/components/text-pulse";
+import { useLocalSlice } from "#/shared/hooks/use-local-slice";
 import type { Keyset } from "#/shared/lib/keysets";
 import type { AppSupabaseClient } from "#types/supabase";
 
@@ -40,7 +42,9 @@ interface SearchResultsProps {
 
 export function SearchResults({ query, supabase, accountId, sort, groupBy }: SearchResultsProps) {
   const searchTerm = query.trim();
-  if (!searchTerm) return <SearchEmptyState />;
+  const [hasSearched, setHasSearched] = useState(!!searchTerm);
+  if (searchTerm && !hasSearched) setHasSearched(true);
+  if (!searchTerm) return <SearchEmptyState emphasizeTitle={!hasSearched} />;
 
   return (
     <QueryErrorResetBoundary>
@@ -123,6 +127,7 @@ function SearchResultsData({ query, supabase, accountId, sort, groupBy }: Search
   return (
     <>
       <ResultsGrid
+        query={query}
         keysets={keysets}
         entries={entries}
         favourites={favourites}
@@ -135,6 +140,7 @@ function SearchResultsData({ query, supabase, accountId, sort, groupBy }: Search
 }
 
 interface ResultsGridProps {
+  query: string;
   keysets: Array<Keyset>;
   entries: Array<KeysetGridEntry>;
   favourites: ReadonlyMap<string, boolean>;
@@ -142,7 +148,7 @@ interface ResultsGridProps {
   groupBy: KeysetGrouping;
 }
 
-function ResultsGrid({ keysets, entries, favourites, sort, groupBy }: ResultsGridProps) {
+function ResultsGrid({ query, keysets, entries, favourites, sort, groupBy }: ResultsGridProps) {
   const { view } = useView();
   const Results = view === "list" ? KeysetList : KeysetGrid;
   const headingId = useId();
@@ -179,12 +185,55 @@ function ResultsGrid({ keysets, entries, favourites, sort, groupBy }: ResultsGri
           favourites={favourites}
           renderSummary={(displayedCount) => (
             <output {...bem("summary")}>
-              <span>{copy.results.summary(displayedCount)}</span>
+              <SearchSummary key={query} count={displayedCount} expectedCount={keysets.length} />
               <span {...bem("announcement")}>{sortDescription}</span>
             </output>
           )}
         />
       </section>
     </div>
+  );
+}
+
+interface SearchSummaryProps {
+  count: number;
+  expectedCount: number;
+}
+
+interface SearchSummaryState {
+  initialCount: number;
+  displayedCount: number;
+  phase: "waiting" | "pulsing" | "settled";
+}
+
+function SearchSummary({ count, expectedCount }: SearchSummaryProps) {
+  const summary = copy.results.summary(count);
+  const initialState: SearchSummaryState = {
+    initialCount: expectedCount,
+    displayedCount: count,
+    phase: count === expectedCount ? "pulsing" : "waiting",
+  };
+  const [emphasis, emphasisActions] = useLocalSlice({
+    initialState,
+    reducers: {
+      displayedCountChanged(state, action: useLocalSlice.PayloadAction<number>) {
+        state.displayedCount = action.payload;
+        // The grid can retain the previous query's entries during its view transition.
+        if (state.phase === "waiting" && state.displayedCount === state.initialCount) {
+          state.phase = "pulsing";
+        } else if (state.phase === "pulsing" && state.displayedCount !== state.initialCount) {
+          state.phase = "settled";
+        }
+      },
+    },
+  });
+  if (count !== emphasis.displayedCount) emphasisActions.displayedCountChanged(count);
+
+  return emphasis.phase === "pulsing" ? (
+    <TextPulse token="body-medium" once>
+      {summary}
+    </TextPulse>
+  ) : (
+    <span>{summary}</span>
   );
 }

@@ -317,7 +317,7 @@ catalogueTest(
     await page.getByRole("button", { name: "Clear search" }).click();
     await page.clock.fastForward(300);
     await expect(
-      page.getByRole("heading", { name: "Find your next favourite keyset" }),
+      page.getByRole("heading", { name: "Looking for a particular keyset?" }),
     ).toBeVisible();
     response.resolve();
     await responseSent.promise;

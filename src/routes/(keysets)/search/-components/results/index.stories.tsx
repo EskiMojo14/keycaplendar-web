@@ -74,6 +74,18 @@ function RefreshableResults(props: RefreshableResultsProps) {
   );
 }
 
+function SearchJourneyResults(props: RefreshableResultsProps) {
+  const [query, setQuery] = useState("");
+  return (
+    <>
+      <Button onClick={() => setQuery("hi")}>Show results</Button>
+      <Button onClick={() => setQuery("hid")}>Change query</Button>
+      <Button onClick={() => setQuery("")}>Clear search</Button>
+      <SearchResults {...props} query={query} />
+    </>
+  );
+}
+
 const meta = preview.meta({
   title: "Features/Search/Results",
   component: SearchResults,
@@ -114,6 +126,34 @@ export const Default = meta.story({
     await expect(heading).toBeVisible();
     await expect(canvas.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
     await expect(canvas.getByText("Top 2 matches")).toBeVisible();
+  },
+});
+
+export const SearchJourney = meta.story({
+  render: (args) => <SearchJourneyResults {...args} />,
+  beforeEach({ msw }) {
+    msw.use(
+      http.post(endpoint, async ({ request }) => {
+        const body = await request.json();
+        const narrowed =
+          typeof body === "object" && body !== null && "p_query" in body && body.p_query === "hid";
+        return HttpResponse.json(narrowed ? [mizuResult] : keysets);
+      }),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    await expect(
+      canvas.getByRole("heading", { name: "Looking for a particular keyset?" }),
+    ).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Show results" }));
+    await expect(canvas.findByText("Top 2 matches")).resolves.toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Change query" }));
+    await expect(canvas.findByText("Top 1 match")).resolves.toBeVisible();
+    await expect(canvas.queryByRole("heading", { name: "KAT Lich" })).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("button", { name: "Clear search" }));
+    await expect(
+      canvas.getByRole("heading", { name: "Looking for a particular keyset?" }),
+    ).toBeVisible();
   },
 });
 

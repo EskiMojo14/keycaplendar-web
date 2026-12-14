@@ -234,6 +234,10 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
   [Selection typography](docs/selection-typography.md).
 - When defining regular/selected font variables, use them for the visible font
   and letter-spacing declarations too, so measurement and rendering cannot drift.
+- Use `TextPulse` sparingly for short text: `once` for deliberate, noteworthy
+  reveals or updates, and continuous pulsing only for active work. Do not replay
+  emphasis on background refetches or ordinary rerenders, or duplicate existing
+  animated feedback. See [Text pulse](docs/text-pulse.md).
 - Never wrap connected button groups. Their outer corner radii depend on
   first/last child order, not visual row position. Adapt labels or use a
   horizontal scroller instead. See [Button groups](docs/button-groups.md).
