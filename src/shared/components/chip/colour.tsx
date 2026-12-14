@@ -9,10 +9,10 @@ export interface ColourChipProps extends Omit<ComponentPropsWithRef<"span">, "ch
   children: string;
   hex: string;
   suspendPalette?: boolean;
+  tonal?: boolean;
 }
 
 const hexPattern = /^#[0-9a-f]{6}$/;
-const foreground = "--md-extended-color-on-color-container";
 const bem = BEMHelper("colour-chip");
 
 function getPaletteHex(hex: string) {
@@ -27,11 +27,14 @@ export function ColourChip({
   children,
   hex,
   suspendPalette = false,
+  tonal = false,
   className,
   style,
   ...props
 }: ColourChipProps) {
   const paletteHex = getPaletteHex(hex);
+  const tonalRolePrefix = tonal ? "tonal-" : "";
+  const foreground = `--md-extended-color-${tonalRolePrefix}on-color-container`;
 
   return (
     <>
@@ -45,7 +48,7 @@ export function ColourChip({
         {...bem({ extra: className })}
         data-extended-color={paletteHex}
         style={{
-          "--chip-status-background": "var(--md-extended-color-color-container)",
+          "--chip-status-background": `var(--md-extended-color-${tonalRolePrefix}color-container)`,
           "--chip-status-foreground": `var(${foreground})`,
           "--chip-status-foreground-is-light": schemeLightnessValue(foreground),
           ...style,

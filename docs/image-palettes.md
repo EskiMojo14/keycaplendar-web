@@ -281,6 +281,8 @@ project's contrast selectors, rejects non-canonical hex values, and is cached
 immutably for one year. Increment its `v1` URL when its generated output
 changes. Link each needed colour stylesheet once; different colours can be used
 on the same page without changing the global theme.
+`ColourChip` uses the colour's original hue and chroma by default; set its
+`tonal` prop to use the matching Tonal Spot container and foreground roles.
 
 Open **Foundations / Extended Colour / Colour Tokens** in Storybook to choose
 a source colour and compare the four roles with the theme and contrast
