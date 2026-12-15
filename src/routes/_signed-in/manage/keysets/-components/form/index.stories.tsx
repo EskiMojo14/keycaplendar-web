@@ -140,11 +140,12 @@ export const Create = meta.story({
       canvas.getByRole("textbox", { name: "Details link" }),
       "https://example.com",
     );
-    const precision = within(canvas.getByRole("group", { name: "GB start precision" }));
-    const gbStart = within(canvas.getByRole("group", { name: /^GB start$/ }));
+    const groupBuy = within(canvas.getByRole("group", { name: "Group buy" }));
+    const precision = within(groupBuy.getByRole("group", { name: "Start precision" }));
+    const gbStart = within(groupBuy.getByRole("group", { name: /^Start$/ }));
     await userEvent.type(gbStart.getByRole("textbox", { name: "Day" }), "15/03/2026");
     await userEvent.click(precision.getByRole("button", { name: "Month" }));
-    await userEvent.type(canvas.getByRole("textbox", { name: "GB end" }), "25/04/2026");
+    await userEvent.type(groupBuy.getByRole("textbox", { name: "End" }), "25/04/2026");
     const eta = within(canvas.getByRole("group", { name: /^ETA$/ }));
     await userEvent.type(eta.getByRole("textbox", { name: "Day" }), "15/06/2026");
     await userEvent.click(
@@ -220,14 +221,15 @@ export const Edit = meta.story({
     await expect(canvas.getByRole("textbox", { name: "Revision" })).toHaveValue("R2-ABC-01");
     await expect(canvas.getByRole("combobox", { name: "Designers" })).toHaveValue("Alice, Bob");
     await expect(canvas.getByRole("textbox", { name: "IC date" })).toHaveValue("31/10/2019");
-    const precision = within(canvas.getByRole("group", { name: "GB start precision" }));
+    const groupBuy = within(canvas.getByRole("group", { name: "Group buy" }));
+    const precision = within(groupBuy.getByRole("group", { name: "Start precision" }));
     await expect(precision.getByRole("button", { name: "Quarter" })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
     await expect(canvas.getByRole("combobox", { name: "Quarter" })).toHaveValue("Q2");
     await expect(canvas.getByDisplayValue("2020")).toBeVisible();
-    await expect(canvas.getByRole("textbox", { name: "GB end" })).toHaveValue("31/07/2020");
+    await expect(groupBuy.getByRole("textbox", { name: "End" })).toHaveValue("31/07/2020");
     const shipping = within(canvas.getByRole("group", { name: "Shipping" }));
     await expect(shipping.getByRole("checkbox", { name: "Shipped" })).toBeChecked();
     await expect(shipping.getAllByRole("group", { name: /^ETA$/ })[0]).toBeVisible();
@@ -251,12 +253,13 @@ export const EditOnPhone = Edit.extend({
 
 export const ClearGbDates = Edit.extend({
   play: async ({ canvas, userEvent, args }) => {
-    const precision = within(canvas.getByRole("group", { name: "GB start precision" }));
+    const groupBuy = within(canvas.getByRole("group", { name: "Group buy" }));
+    const precision = within(groupBuy.getByRole("group", { name: "Start precision" }));
     await userEvent.click(precision.getByRole("button", { name: "Day" }));
-    const gbStart = within(canvas.getByRole("group", { name: /^GB start$/ }));
+    const gbStart = within(groupBuy.getByRole("group", { name: /^Start$/ }));
     await userEvent.clear(gbStart.getByRole("textbox", { name: "Day" }));
     await userEvent.tab();
-    await userEvent.clear(canvas.getByRole("textbox", { name: "GB end" }));
+    await userEvent.clear(groupBuy.getByRole("textbox", { name: "End" }));
     await userEvent.tab();
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
     await expect(args.onSubmit).toHaveBeenCalledWith(

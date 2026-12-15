@@ -223,45 +223,52 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
             )}
           </f.Field>
         </div>
-        <div {...bem({ element: "gb-fields" })}>
-          <f.Field of={form} path={["gb_launch"]}>
-            {(dateField) => (
-              <f.Field of={form} path={["gb_launch_precision"]}>
-                {(precisionField) => (
-                  <PrecisionDatePicker
-                    label={copy.fields.gbStart}
-                    name={dateField.props.name}
-                    precisionName={precisionField.props.name}
-                    value={dateField.input ?? null}
-                    onValueChange={dateField.onChange}
-                    precision={precisionField.input}
-                    onPrecisionChange={precisionField.onChange}
-                    disabled={form.isSubmitting}
-                    error={f.getDeepError(form, { path: ["gb_launch"] }) ?? undefined}
-                  />
-                )}
-              </f.Field>
-            )}
-          </f.Field>
-          <f.Field of={form} path={["gb_end"]}>
-            {(field) => (
-              <ResponsiveDatePicker
-                {...bem({ element: "gb-end" })}
-                label={copy.fields.gbEnd}
-                name={field.props.name}
-                ref={field.props.ref}
-                value={field.input ?? null}
-                onValueChange={field.onChange}
-                disabled={form.isSubmitting}
-                error={f.getDeepError(form, { path: ["gb_end"] }) ?? undefined}
-              />
-            )}
-          </f.Field>
+        <div {...bem({ element: "section" })}>
+          <fieldset {...bem({ element: "section-group" })}>
+            <legend {...bem({ element: "section-label" })}>{copy.fields.groupBuy}</legend>
+            <div {...bem({ element: "section-content" })}>
+              <div {...bem({ element: "gb-fields" })}>
+                <f.Field of={form} path={["gb_launch"]}>
+                  {(dateField) => (
+                    <f.Field of={form} path={["gb_launch_precision"]}>
+                      {(precisionField) => (
+                        <PrecisionDatePicker
+                          label={copy.fields.gbStart}
+                          name={dateField.props.name}
+                          precisionName={precisionField.props.name}
+                          value={dateField.input ?? null}
+                          onValueChange={dateField.onChange}
+                          precision={precisionField.input}
+                          onPrecisionChange={precisionField.onChange}
+                          disabled={form.isSubmitting}
+                          error={f.getDeepError(form, { path: ["gb_launch"] }) ?? undefined}
+                        />
+                      )}
+                    </f.Field>
+                  )}
+                </f.Field>
+                <f.Field of={form} path={["gb_end"]}>
+                  {(field) => (
+                    <ResponsiveDatePicker
+                      {...bem({ element: "gb-end" })}
+                      label={copy.fields.gbEnd}
+                      name={field.props.name}
+                      ref={field.props.ref}
+                      value={field.input ?? null}
+                      onValueChange={field.onChange}
+                      disabled={form.isSubmitting}
+                      error={f.getDeepError(form, { path: ["gb_end"] }) ?? undefined}
+                    />
+                  )}
+                </f.Field>
+              </div>
+            </div>
+          </fieldset>
         </div>
-        <div {...bem({ element: "shipping" })}>
-          <fieldset {...bem({ element: "shipping-group" })}>
-            <legend {...bem({ element: "shipping-label" })}>{copy.fields.shipping}</legend>
-            <div {...bem({ element: "shipping-content" })}>
+        <div {...bem({ element: "section" })}>
+          <fieldset {...bem({ element: "section-group" })}>
+            <legend {...bem({ element: "section-label" })}>{copy.fields.shipping}</legend>
+            <div {...bem({ element: "section-content" })}>
               <div {...bem({ element: "eta-fields" })}>
                 <f.Field of={form} path={["eta"]}>
                   {(dateField) => (

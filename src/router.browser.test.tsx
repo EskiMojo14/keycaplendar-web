@@ -659,10 +659,10 @@ test("keyset editor routes submit new and existing form values", async () => {
   expect(editorSelect).toContain("shipped");
   expect(editorSelect).toContain("ship_date");
   expect(editorSelect).toContain("ship_date_precision");
-  const gbStart = page.getByRole("group", { name: "GB start" });
+  const gbStart = page.getByRole("group", { name: "Start" });
   await expect.element(gbStart.getByRole("combobox", { name: "Month" })).toHaveValue("January");
   await expect.element(gbStart.getByRole("textbox", { name: "Year" })).toHaveValue("2020");
-  await expect.element(page.getByRole("textbox", { name: "GB end" })).toHaveValue("31/01/2020");
+  await expect.element(page.getByRole("textbox", { name: "End" })).toHaveValue("31/01/2020");
   await expect.element(page.getByRole("checkbox", { name: "Shipped" })).toBeChecked();
   const shipDate = page.getByRole("group", { name: "Ship date", exact: true }).first();
   await expect.element(shipDate.getByRole("combobox", { name: "Month" })).toHaveValue("April");
