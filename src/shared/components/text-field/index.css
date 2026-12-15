@@ -25,6 +25,62 @@
   letter-spacing: var(--md-sys-typescale-body-small-letter-spacing);
   vertical-align: top;
 
+  &--filled {
+    --text-field-outline-color: var(--md-sys-color-on-surface-variant);
+    --text-field-container-color: var(--md-sys-color-surface-container-highest);
+
+    padding-block-start: 0;
+
+    .text-field__container {
+      border-radius: var(--md-sys-shape-extra-small) var(--md-sys-shape-extra-small) 0 0;
+      background: var(--text-field-container-color);
+    }
+
+    .text-field__outline {
+      inset: 0;
+      padding: 0;
+      border: 0;
+      border-block-end: var(--text-field-outline-width) solid var(--text-field-outline-color);
+      border-radius: 0;
+    }
+
+    .text-field__notch {
+      display: none;
+    }
+
+    &.text-field--with-placeholder,
+    &:is(.text-field):has(.text-field__input:is(:focus, :not(:placeholder-shown), :autofill)) {
+      .text-field__label-text {
+        inset-block-start: var(--text-field-padding-block);
+        inset-inline-start: var(--text-field-label-start);
+        max-inline-size: calc(100% - var(--text-field-label-start) - var(--text-field-label-end));
+      }
+
+      .text-field__input {
+        padding-block: calc(var(--text-field-padding-block) + 8px)
+          calc(var(--text-field-padding-block) - 8px);
+      }
+    }
+
+    @media (hover: hover) {
+      &:where(:hover:has(.text-field__input:not(:disabled, [aria-disabled="true"]))) {
+        --text-field-container-color: color-mix(
+          in srgb,
+          var(--md-sys-color-on-surface) 8%,
+          var(--md-sys-color-surface-container-highest)
+        );
+      }
+    }
+
+    &:where(:has(.text-field__input:is(:disabled, [aria-disabled="true"]))) {
+      --text-field-container-color: color-mix(
+        in srgb,
+        var(--md-sys-color-on-surface) 4%,
+        transparent
+      );
+    }
+  }
+
   &--multiline {
     .text-field__container {
       align-items: flex-start;
@@ -88,6 +144,14 @@
     --text-field-outline-color: var(--md-sys-color-primary);
     --text-field-outline-width: 2px;
     --text-field-label-color: var(--md-sys-color-primary);
+  }
+
+  &--filled:where(
+    :hover:not(:has(.text-field__input:focus)):has(
+        .text-field__input:not(:disabled, [aria-disabled="true"])
+      )
+  ) {
+    --text-field-label-color: var(--md-sys-color-on-surface-variant);
   }
 
   /* Equal state specificity lets disabled override error, focus and hover. */

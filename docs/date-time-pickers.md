@@ -59,6 +59,13 @@ Import from `#/shared/components/date-time-pickers/date-picker`:
 `ModalDatePicker` and `DateRangePicker` also accept it for their text-entry
 fields; the range picker applies it to both start and end dates.
 
+Set `textFieldVariant="filled"` on a date field or picker to use filled text
+fields; the default is `"outlined"`. This also applies to the modal's text
+entry and to both range inputs. `ImpreciseDatePicker` and
+`PrecisionDatePicker` apply it to all their date fields, including when
+precision or responsive layout changes. `TimeField` accepts the same option
+for its field; the clock picker's own time-entry controls are separate.
+
 Below 600px (the `--phone` breakpoint), MD3 recommends a full-screen modal on
 compact windows, so the modal and range dialogs fill the window with no corner
 radius or shadow. The modal picker replaces Cancel and OK with a close icon

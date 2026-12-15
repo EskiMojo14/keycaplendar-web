@@ -34,6 +34,7 @@ const meta = preview.meta({
   },
   argTypes: {
     color: { control: "select", options: ["standard", "vibrant"] },
+    variant: { control: "inline-radio", options: ["outlined", "filled"] },
     label: { control: "text" },
     options: { control: "object" },
     supportingText: { control: "text" },
@@ -53,6 +54,7 @@ const meta = preview.meta({
     controls: {
       include: [
         "color",
+        "variant",
         "label",
         "options",
         "supportingText",
@@ -67,13 +69,23 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "Outlined text field with a suggestion list, supporting single or multiple selection and standard or vibrant vertical-menu colours. Typing filters labels without changing selection; choose a suggestion or finish an exact label to commit a typed value. Opt into allowUnknown for freeform autocomplete. Native forms validate and submit committed values.",
+          "Outlined or filled text field with a suggestion list, supporting single or multiple selection and standard or vibrant vertical-menu colours. Typing filters labels without changing selection; choose a suggestion or finish an exact label to commit a typed value. Opt into allowUnknown for freeform autocomplete. Native forms validate and submit committed values.",
       },
     },
   },
 });
 
 export const Default = meta.story({});
+export const Filled = meta.story({
+  args: { variant: "filled" },
+  play: async ({ args, canvas, userEvent }) => {
+    const field = canvas.getByRole("combobox", { name: "Profile" });
+    await userEvent.click(field);
+    await userEvent.click(canvas.getByRole("option", { name: "Cherry" }));
+    await expect(field).toHaveValue("Cherry");
+    await expect(args.onValueChange).toHaveBeenCalledWith("cherry");
+  },
+});
 export const SupportingText = meta.story({
   args: {
     supportingText:

@@ -31,9 +31,10 @@ const meta = preview.meta({
     value: { control: false },
     onValueChange: { control: false },
     leadingIcon: { control: false },
+    textFieldVariant: { control: "inline-radio", options: ["outlined", "filled"] },
   },
   parameters: {
-    controls: { include: ["label", "disabled"] },
+    controls: { include: ["label", "textFieldVariant", "disabled"] },
     docs: {
       description: {
         component:
@@ -54,3 +55,4 @@ export const Responsive = meta.story({
 export const ResponsiveWithLeadingIcon = Responsive.extend({
   args: { leadingIcon: <MdSymbol>calendar_month</MdSymbol> },
 });
+export const Filled = Responsive.extend({ args: { textFieldVariant: "filled" } });

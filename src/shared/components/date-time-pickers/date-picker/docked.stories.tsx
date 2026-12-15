@@ -31,10 +31,11 @@ const meta = preview.meta({
     value: { control: false },
     onValueChange: { control: false },
     leadingIcon: { control: false },
+    textFieldVariant: { control: "inline-radio", options: ["outlined", "filled"] },
   },
   parameters: {
     layout: "padded",
-    controls: { include: ["label", "disabled"] },
+    controls: { include: ["label", "textFieldVariant", "disabled"] },
     docs: {
       description: {
         component:
@@ -70,6 +71,7 @@ export const DockedInvalidDate = meta.story({
 export const DockedWithLeadingIcon = DockedCalendar.extend({
   args: { leadingIcon: <MdSymbol>calendar_month</MdSymbol> },
 });
+export const Filled = DockedCalendar.extend({ args: { textFieldVariant: "filled" } });
 
 export const DockedYearSelection = DockedCalendar.extend({
   play: async ({ canvas, userEvent }) => {

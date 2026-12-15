@@ -1,7 +1,7 @@
 # Text fields
 
-`TextField` is an outlined MD3 field built around a native input, or a native
-textarea when `multiline` is true.
+`TextField` is an outlined or filled MD3 field built around a native input, or
+a native textarea when `multiline` is true. Outlined is the default.
 It preserves native editing, selection, autofill, constraints and form submission.
 
 ```tsx
@@ -20,6 +20,11 @@ import { TextField } from "#/shared/components/text-field";
 
 ## API and accessibility
 
+- Set `variant="filled"` for a filled container with a bottom indicator and an
+  internal floating label. Use `variant="outlined"` or omit it for the outlined
+  field. `AutocompleteField`, `ColorField`, and `MarkdownEditor` accept the same
+  option. Date and time field pickers and `ColorPicker` use `textFieldVariant`
+  for their composed text fields.
 - `label` is required and uses a real `label`/`input` relationship. Required
   fields show an asterisk; native `required` exposes the state to assistive tech.
   `aria-required` also shows the asterisk without enabling native input
@@ -54,8 +59,9 @@ import { TextField } from "#/shared/components/text-field";
   Hide other decorative SVGs with `aria-hidden`; don't hide interactive actions.
   Trailing content becomes inert when the field is disabled.
 
-An invisible, ARIA-hidden fieldset/legend draws a real notch, without painting
-a surface-colored patch behind the label. The visible label floats from CSS
+For outlined fields, an invisible, ARIA-hidden fieldset/legend draws a real
+notch, without painting a surface-colored patch behind the label. Filled labels
+float inside the container instead. The visible label floats from CSS
 focus, populated and autofill states. No React state mirrors the input value,
 so native form reset and programmatic value updates retain the correct label.
 
@@ -89,8 +95,8 @@ native scrollbar and resize handle sit at the outline rather than 16px inside it
 Fields with a trailing icon retain the separate icon slot.
 
 Labels and icons align with the first line instead of centering within the
-expanded field. Focused, populated and placeholder labels keep the same outlined
-notch. Enter inserts a newline; native constraints, form submission and reset
+expanded field. Focused, populated and placeholder labels float inside filled
+fields or into the outlined notch. Enter inserts a newline; native constraints, form submission and reset
 continue to work. Controlled values use ordinary textarea `onChange` events.
 
 MD3 recommends fixed-height, vertically scrolling text areas on the web.
@@ -102,23 +108,23 @@ JavaScript or measurement observer is needed.
 
 ## Measurements and color roles
 
-| Part                               | Measurement / token                                                  |
-| ---------------------------------- | -------------------------------------------------------------------- |
-| Container                          | 56px default minimum height; transparent fill                        |
-| Multiline container                | 3-10 body-large lines plus vertical padding, constrained to viewport |
-| Corners                            | Extra small, 4px                                                     |
-| Resting / focused outline          | 1px / 2px                                                            |
-| Input and resting label            | Body large, 16px / 24px                                              |
-| Floating label and supporting text | Body small, 12px / 16px                                              |
-| Input vertical padding             | 16px each side                                                       |
-| Horizontal padding without icons   | 16px                                                                 |
-| Horizontal padding on an icon side | 12px                                                                 |
-| Decorative icons                   | 24px; 16px from text                                                 |
-| Floating-label notch padding       | 4px each side                                                        |
-| Supporting text                    | 4px below the container, 16px inset                                  |
+| Part                                   | Measurement / token                                                        |
+| -------------------------------------- | -------------------------------------------------------------------------- |
+| Container                              | 56px default minimum height; transparent or surface-container-highest fill |
+| Multiline container                    | 3-10 body-large lines plus vertical padding, constrained to viewport       |
+| Corners                                | Extra small, 4px; filled fields have square bottom corners                 |
+| Resting / focused outline or indicator | 1px / 2px                                                                  |
+| Input and resting label                | Body large, 16px / 24px                                                    |
+| Floating label and supporting text     | Body small, 12px / 16px                                                    |
+| Input vertical padding                 | 16px each side; filled floating labels use 24px top / 8px bottom           |
+| Horizontal padding without icons       | 16px                                                                       |
+| Horizontal padding on an icon side     | 12px                                                                       |
+| Decorative icons                       | 24px; 16px from text                                                       |
+| Floating-label notch padding           | 4px each side                                                              |
+| Supporting text                        | 4px below the container, 16px inset                                        |
 
-The root reserves half a body-small line above the container for the floating
-label (8px at default text size). Density changes the container to 48px/56px/64px
+Outlined fields reserve half a body-small line above the container for the floating
+label (8px at default text size); filled fields keep the label inside. Density changes the container to 48px/56px/64px
 without scaling type or icons. Larger text can grow the container further.
 Interactive trailing buttons use a 48px slot, preserving 12px icon edge spacing
 and 16px icon-to-text spacing.
@@ -133,6 +139,9 @@ and 16px icon-to-text spacing.
 | Disabled    | On-surface 12% / on-surface 38%         | Input, icons and help: on-surface 38%                                    |
 
 Focus wins over hover; error wins over normal focus; disabled wins over error.
+Filled fields use an on-surface-variant resting indicator and hovered label,
+an 8% on-surface hover layer over the container, and an on-surface 4% disabled
+container.
 The 2px focus width follows MD3's generated/Compose tokens rather than Material
 Web's web-specific 3px override. Project fonts and squircle corners are retained.
 Reduced motion removes label/outline transitions. Forced colors provide a
@@ -144,5 +153,6 @@ separate Highlight keyboard outline and GrayText disabled styling.
   [guidelines](https://m3.material.io/components/text-fields/guidelines) and
   [accessibility](https://m3.material.io/components/text-fields/accessibility)
 - [Google outlined text-field tokens](https://github.com/material-components/material-web/blob/main/tokens/versions/v0_192/_md-comp-outlined-text-field.scss)
+- [Google filled text-field tokens](https://github.com/material-components/material-web/blob/main/tokens/versions/v0_192/_md-comp-filled-text-field.scss)
 - [Google web spacing and overrides](https://github.com/material-components/material-web/blob/main/tokens/_md-comp-outlined-text-field.scss)
 - [Kyra Labs web reference](https://m3e.kyralabs.dev/components/text-field/)

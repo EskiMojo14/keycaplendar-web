@@ -65,10 +65,13 @@ const meta = preview.meta({
     defaultValue: { table: { disable: true } },
     onValueChange: { table: { disable: true } },
     leadingIcon: { control: false },
+    textFieldVariant: { control: "inline-radio", options: ["outlined", "filled"] },
     precision: { control: "select", options: ["month", "quarter", "year"] },
   },
   parameters: {
-    controls: { include: ["precision", "label", "disabled", "required", "error"] },
+    controls: {
+      include: ["precision", "label", "textFieldVariant", "disabled", "required", "error"],
+    },
   },
 });
 
@@ -111,6 +114,7 @@ export const Year = meta.story({
 export const MonthWithLeadingIcon = Month.extend({
   args: { leadingIcon: <MdSymbol>calendar_month</MdSymbol> },
 });
+export const Filled = Month.extend({ args: { textFieldVariant: "filled" } });
 export const QuarterWithLeadingIcon = Quarter.extend({
   args: { leadingIcon: <MdSymbol>calendar_month</MdSymbol> },
 });

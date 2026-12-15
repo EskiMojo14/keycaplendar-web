@@ -85,7 +85,7 @@ verified project decisions.
   selected states and layout-stable labels with `WillEmphasize`.
 - [Text pulse](text-pulse.md): One-shot text emphasis, continuous work labels,
   replay boundaries, and accessible, restrained use.
-- [Text fields](text-fields.md): Outlined MD3 inputs and bounded auto-growing textareas,
+- [Text fields](text-fields.md): Outlined and filled MD3 inputs and bounded auto-growing textareas,
   floating/notched labels, supporting/error text, native forms and accessible icon actions.
 - [Search bar](search-bar.md): Search input and adaptive suggestions, native forms and trailing actions.
 - [Native forms](native-forms.md): Shared input submission values, validation,
@@ -96,7 +96,7 @@ verified project decisions.
   rendering, typography and overflow containment inside and outside the editor.
 - [File inputs](file-inputs.md): Native file selection with a styled drop zone,
   form submission, validation feedback, and disabled behaviour.
-- [Autocomplete fields](autocomplete-fields.md): Typed outlined single/multiple
+- [Autocomplete fields](autocomplete-fields.md): Typed outlined or filled single/multiple
   pickers, vertical-menu color schemes, label filtering, freeform autocomplete,
   native form validation and reset.
 - [Chips](chips.md): Separate MD3 chip families, controlled selection, removal

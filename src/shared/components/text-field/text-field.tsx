@@ -8,6 +8,7 @@ export type TextFieldType = "text" | "email" | "number" | "password" | "search" 
 
 interface TextFieldAppearance {
   label: string;
+  variant?: "outlined" | "filled";
   supportingText?: string;
   error?: string;
   leadingIcon?: ReactNode;
@@ -49,6 +50,7 @@ export function TextField({
   style,
   supportingText,
   trailingIcon,
+  variant = "outlined",
   ...fieldProps
 }: TextFieldProps) {
   const generatedId = useId();
@@ -84,6 +86,7 @@ export function TextField({
     <div
       {...fieldBem({
         modifiers: [
+          variant,
           ...(fieldProps.multiline ? ["multiline"] : []),
           ...(leadingIcon ? ["with-leading-icon"] : []),
           ...(trailingIcon ? ["with-trailing-icon"] : []),

@@ -6,6 +6,7 @@ import BEMHelper from "react-bem-helper";
 import { getMonthNames } from "#/shared/components/date-time-pickers/date-picker/lib";
 import type { IsoDate } from "#/shared/components/date-time-pickers/date-picker/lib";
 import { AutocompleteField, TextField } from "#/shared/components/text-field";
+import type { SingleLineTextFieldProps } from "#/shared/components/text-field";
 import { useNativeFormValue } from "#/shared/hooks/use-native-form-value";
 
 import * as copy from "./copy";
@@ -24,6 +25,7 @@ export interface ImpreciseDatePickerProps {
   onValueChange?: (value: IsoDate | null) => void;
   label?: string;
   leadingIcon?: ReactNode;
+  textFieldVariant?: SingleLineTextFieldProps["variant"];
   name?: string;
   form?: string;
   disabled?: boolean;
@@ -63,6 +65,7 @@ export function ImpreciseDatePicker({
   onValueChange,
   label = copy.date,
   leadingIcon,
+  textFieldVariant,
   name,
   form,
   disabled,
@@ -118,6 +121,7 @@ export function ImpreciseDatePicker({
         <AutocompleteField
           key={precision}
           label={precision === "month" ? copy.month : copy.quarter}
+          variant={textFieldVariant}
           placeholder={precision === "month" ? copy.chooseMonth : copy.chooseQuarter}
           supportingText={precision === "month" ? copy.monthFormat : copy.quarterFormat}
           leadingIcon={leadingIcon}
@@ -132,6 +136,7 @@ export function ImpreciseDatePicker({
       <TextField
         {...bem({ element: "year" })}
         label={copy.year}
+        variant={textFieldVariant}
         leadingIcon={precision === "year" ? leadingIcon : undefined}
         supportingText={message ? undefined : copy.yearFormat}
         value={parts.year}

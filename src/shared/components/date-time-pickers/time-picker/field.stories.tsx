@@ -31,9 +31,10 @@ const meta = preview.meta({
     onValueChange: { control: false },
     disabled: { control: "boolean" },
     hourCycle: { control: "select", options: ["h12", "h24"] },
+    textFieldVariant: { control: "inline-radio", options: ["outlined", "filled"] },
   },
   parameters: {
-    controls: { include: ["label", "hourCycle", "disabled"] },
+    controls: { include: ["label", "textFieldVariant", "hourCycle", "disabled"] },
   },
 });
 
@@ -43,3 +44,4 @@ export const TimeFieldOpensPicker = meta.story({
     await expect(canvas.getByRole("dialog", { name: "Start time" })).toBeInTheDocument();
   },
 });
+export const Filled = TimeFieldOpensPicker.extend({ args: { textFieldVariant: "filled" } });

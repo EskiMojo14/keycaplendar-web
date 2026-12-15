@@ -7,6 +7,7 @@ import { IconButton } from "#/shared/components/buttons/icon-button";
 import { Dialog } from "#/shared/components/dialog";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field";
+import type { SingleLineTextFieldProps } from "#/shared/components/text-field";
 import { useHapticFeedback } from "#/shared/lib/feedback/haptics";
 
 import { DateCalendar } from "./calendar";
@@ -32,6 +33,7 @@ export interface ModalDatePickerProps {
   onValueChange: (value: IsoDate) => void;
   label?: string;
   leadingIcon?: ReactNode;
+  textFieldVariant?: SingleLineTextFieldProps["variant"];
   min?: IsoDate;
   max?: IsoDate;
   isDateDisabled?: (date: IsoDate) => boolean;
@@ -49,6 +51,7 @@ export function ModalDatePicker({
   onValueChange,
   label = copy.date,
   leadingIcon,
+  textFieldVariant,
   min,
   max,
   isDateDisabled,
@@ -68,6 +71,7 @@ export function ModalDatePicker({
           onOpenChange={onOpenChange}
           onValueChange={onValueChange}
           leadingIcon={leadingIcon}
+          textFieldVariant={textFieldVariant}
           min={min}
           max={max}
           isDateDisabled={isDateDisabled}
@@ -79,7 +83,14 @@ export function ModalDatePicker({
 
 interface ModalDatePickerContentProps extends Pick<
   ModalDatePickerProps,
-  "value" | "onOpenChange" | "onValueChange" | "leadingIcon" | "min" | "max" | "isDateDisabled"
+  | "value"
+  | "onOpenChange"
+  | "onValueChange"
+  | "leadingIcon"
+  | "textFieldVariant"
+  | "min"
+  | "max"
+  | "isDateDisabled"
 > {}
 
 function ModalDatePickerContent({
@@ -87,6 +98,7 @@ function ModalDatePickerContent({
   onOpenChange,
   onValueChange,
   leadingIcon,
+  textFieldVariant,
   min,
   max,
   isDateDisabled,
@@ -193,6 +205,7 @@ function ModalDatePickerContent({
             <TextField
               {...bem({ element: "field" })}
               label={copy.date}
+              variant={textFieldVariant}
               leadingIcon={leadingIcon}
               value={draft.inputValue}
               autoComplete="off"

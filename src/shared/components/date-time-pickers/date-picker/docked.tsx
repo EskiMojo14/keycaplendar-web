@@ -70,6 +70,7 @@ export function DockedDatePicker({
   ref,
   label = copy.date,
   leadingIcon,
+  textFieldVariant,
   min,
   max,
   isDateDisabled,
@@ -266,6 +267,7 @@ export function DockedDatePicker({
         form={form}
         required={required}
         label={label}
+        variant={textFieldVariant}
         leadingIcon={leadingIcon}
         value={inputValue}
         disabled={disabled}

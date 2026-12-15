@@ -9,6 +9,7 @@ import { PickerButton } from "#/shared/components/date-time-pickers/picker-butto
 import { Dialog } from "#/shared/components/dialog";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field";
+import type { SingleLineTextFieldProps } from "#/shared/components/text-field";
 import { withTooltip } from "#/shared/components/tooltip";
 import { WillEmphasize } from "#/shared/components/will-emphasize";
 import { useNativeFormValue } from "#/shared/hooks/use-native-form-value";
@@ -47,6 +48,7 @@ export interface TimeFieldProps {
   error?: string;
   ref?: Ref<HTMLInputElement>;
   label?: string;
+  textFieldVariant?: SingleLineTextFieldProps["variant"];
   hourCycle?: HourCycle;
   disabled?: boolean;
   className?: string;
@@ -648,6 +650,7 @@ export function TimeField({
   error,
   ref,
   label = copy.time,
+  textFieldVariant,
   hourCycle = "h24",
   disabled,
   className,
@@ -677,6 +680,7 @@ export function TimeField({
         ref={mergedRef}
         form={form}
         label={label}
+        variant={textFieldVariant}
         value={formatFieldTime(value, hourCycle)}
         readOnly
         disabled={disabled}

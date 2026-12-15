@@ -7,6 +7,7 @@ import { IconButton } from "#/shared/components/buttons/icon-button";
 import { Dialog } from "#/shared/components/dialog";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field";
+import type { SingleLineTextFieldProps } from "#/shared/components/text-field";
 import { useHapticFeedback } from "#/shared/lib/feedback/haptics";
 
 import * as copy from "./copy";
@@ -36,6 +37,7 @@ export interface DateRangePickerProps {
   onOpenChange: (open: boolean) => void;
   onValueChange: (value: DateRangeValue) => void;
   leadingIcon?: ReactNode;
+  textFieldVariant?: SingleLineTextFieldProps["variant"];
   min?: IsoDate;
   max?: IsoDate;
   isDateDisabled?: (date: IsoDate) => boolean;
@@ -70,7 +72,14 @@ export function DateRangePicker({ open, ...props }: DateRangePickerProps) {
 
 type DateRangePickerContentProps = Pick<
   DateRangePickerProps,
-  "value" | "onOpenChange" | "onValueChange" | "leadingIcon" | "min" | "max" | "isDateDisabled"
+  | "value"
+  | "onOpenChange"
+  | "onValueChange"
+  | "leadingIcon"
+  | "textFieldVariant"
+  | "min"
+  | "max"
+  | "isDateDisabled"
 >;
 
 function DateRangePickerContent({
@@ -78,6 +87,7 @@ function DateRangePickerContent({
   onOpenChange,
   onValueChange,
   leadingIcon,
+  textFieldVariant,
   min,
   max,
   isDateDisabled,
@@ -254,6 +264,7 @@ function DateRangePickerContent({
           <div {...bem({ element: "input" })}>
             <TextField
               label={copy.range.startDate}
+              variant={textFieldVariant}
               leadingIcon={leadingIcon}
               value={startText}
               autoComplete="off"
@@ -268,6 +279,7 @@ function DateRangePickerContent({
             />
             <TextField
               label={copy.range.endDate}
+              variant={textFieldVariant}
               leadingIcon={leadingIcon}
               value={endText}
               autoComplete="off"

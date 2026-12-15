@@ -8,6 +8,7 @@ import { MenuSheet } from "#/shared/components/menu";
 import type { MenuSheetTriggerProps } from "#/shared/components/menu";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field";
+import type { SingleLineTextFieldProps } from "#/shared/components/text-field";
 import { extendedColorSeed } from "#/shared/constants/colors";
 import { useLocalSlice } from "#/shared/hooks/use-local-slice";
 import { useNativeFormValue } from "#/shared/hooks/use-native-form-value";
@@ -90,6 +91,7 @@ export interface ColorPickerProps extends Omit<
 > {
   /** Group label, shown as a legend unless hidden. */
   label: string;
+  textFieldVariant?: SingleLineTextFieldProps["variant"];
   hideLabel?: boolean;
   /** Optional reset control shown in the preset palette. */
   resetAction?: ReactNode;
@@ -197,6 +199,7 @@ function stateFromHex(hex: string): PickerState {
 export function ColorPicker({
   className,
   label,
+  textFieldVariant,
   hideLabel,
   resetAction,
   selectedPreset,
@@ -291,6 +294,7 @@ export function ColorPicker({
       <TextField
         {...pickerBem({ element: "field", modifier: "hex" })}
         label={copy.hex}
+        variant={textFieldVariant}
         form={form}
         value={fieldText("hex")}
         onChange={handleHexChange}
@@ -334,6 +338,7 @@ export function ColorPicker({
             <TextField
               {...pickerBem({ element: "field" })}
               label={channelLabel}
+              variant={textFieldVariant}
               type="number"
               form={form}
               inputMode="decimal"

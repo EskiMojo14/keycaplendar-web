@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { fn } from "storybook/test";
+import { expect, fn } from "storybook/test";
 
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { MdSymbol } from "#/shared/components/symbol";
@@ -13,6 +13,7 @@ const meta = preview.meta({
   args: { onChange: fn() },
   argTypes: {
     label: { control: "text" },
+    variant: { control: "inline-radio", options: ["outlined", "filled"] },
     multiline: { table: { disable: true } },
     type: {
       control: "select",
@@ -31,6 +32,7 @@ const meta = preview.meta({
     controls: {
       include: [
         "label",
+        "variant",
         "type",
         "supportingText",
         "error",
@@ -45,7 +47,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "Outlined MD3 native text field: 56px single-line container, 4px corners, 1px resting / 2px focused outline, body-large input text and body-small labels/supporting text. Multiline uses a textarea that grows natively from 3 to 10 lines, bounded by the viewport. Uses real labels, native constraints and CSS-driven floating/notched labels.",
+          "Outlined or filled MD3 native text field with a 56px single-line container and body-large input text. Multiline uses a textarea that grows natively from 3 to 10 lines, bounded by the viewport. Uses real labels, native constraints and CSS-driven floating labels.",
       },
     },
   },
@@ -55,6 +57,34 @@ export const Default = meta.story({
   args: { label: "Keyset name", supportingText: "Use the public name." },
 });
 export const Populated = Default.extend({ args: { defaultValue: "GMK Example" } });
+export const Filled = Default.extend({
+  args: { variant: "filled" },
+  play: async ({ args, canvas, userEvent }) => {
+    const field = canvas.getByRole("textbox", { name: "Keyset name" });
+    await userEvent.click(field);
+    await userEvent.type(field, "GMK Example");
+    await expect(field).toHaveValue("GMK Example");
+    await expect(args.onChange).toHaveBeenCalled();
+  },
+});
+export const FilledPopulated = Populated.extend({ args: { variant: "filled" } });
+export const FilledWithIcons = Default.extend({
+  args: {
+    variant: "filled",
+    leadingIcon: <MdSymbol>search</MdSymbol>,
+    trailingIcon: <MdSymbol>info</MdSymbol>,
+  },
+});
+export const FilledError = Default.extend({
+  args: {
+    variant: "filled",
+    label: "Email",
+    defaultValue: "example",
+    error: "Enter a full email address.",
+    trailingIcon: <MdSymbol>error</MdSymbol>,
+  },
+});
+export const FilledDisabled = FilledPopulated.extend({ args: { disabled: true } });
 export const WithIcons = Default.extend({
   args: {
     leadingIcon: <MdSymbol>search</MdSymbol>,
@@ -91,6 +121,7 @@ export const Multiline = Default.extend({
     controls: {
       include: [
         "label",
+        "variant",
         "supportingText",
         "error",
         "disabled",
@@ -127,6 +158,16 @@ export const MultilineWithIcons = MultilinePopulated.extend({
 });
 export const MultilineError = Multiline.extend({
   args: { error: "Add a description before continuing.", required: true },
+});
+export const FilledMultiline = MultilineWithIcons.extend({
+  args: { variant: "filled" },
+  play: async ({ args, canvas, userEvent }) => {
+    const field = canvas.getByRole("textbox", { name: "Description" });
+    await userEvent.clear(field);
+    await userEvent.type(field, "First line{Enter}Second line");
+    await expect(field).toHaveValue("First line\nSecond line");
+    await expect(args.onChange).toHaveBeenCalled();
+  },
 });
 
 function PasswordExample() {

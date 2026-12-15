@@ -27,10 +27,11 @@ const meta = preview.meta({
   args: { label: "Hex colour", value: "#009bcd" },
   argTypes: {
     label: { control: "text" },
+    variant: { control: "inline-radio", options: ["outlined", "filled"] },
     value: { control: "text" },
     disabled: { control: "boolean" },
   },
-  parameters: { controls: { include: ["label", "value", "disabled"] } },
+  parameters: { controls: { include: ["label", "variant", "value", "disabled"] } },
   decorators: [
     (Story) => (
       <div style={{ inlineSize: "min(320px, calc(100vw - 2rem))", maxInlineSize: "100%" }}>
@@ -42,6 +43,15 @@ const meta = preview.meta({
 
 export const Default = meta.story();
 export const Empty = Default.extend({ args: { value: "" } });
+export const Filled = Default.extend({
+  args: { variant: "filled", value: "" },
+  play: async ({ canvas, userEvent }) => {
+    const field = canvas.getByRole("textbox", { name: "Hex colour" });
+    await userEvent.type(field, "abc");
+    await userEvent.tab();
+    await expect(field).toHaveValue("#aabbcc");
+  },
+});
 export const Invalid = Default.extend({
   args: { value: "#oops", error: "Enter a valid hex colour." },
 });

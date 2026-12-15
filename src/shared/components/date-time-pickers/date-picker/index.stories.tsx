@@ -49,11 +49,12 @@ const meta = preview.meta({
     onOpenChange: { control: false },
     onValueChange: { control: false },
     leadingIcon: { control: false },
+    textFieldVariant: { control: "inline-radio", options: ["outlined", "filled"] },
     min: { control: "text" },
     max: { control: "text" },
   },
   parameters: {
-    controls: { include: ["label", "min", "max"] },
+    controls: { include: ["label", "textFieldVariant", "min", "max"] },
     docs: {
       description: {
         component:
@@ -111,6 +112,7 @@ export const ModalDateInput = ModalCalendar.extend({
 export const ModalInputWithLeadingIcon = ModalDateInput.extend({
   args: { leadingIcon: <MdSymbol>calendar_month</MdSymbol> },
 });
+export const FilledInput = ModalDateInput.extend({ args: { textFieldVariant: "filled" } });
 
 export const ModalMonthYearSelection = ModalCalendar.extend({
   play: async ({ canvas, userEvent }) => {

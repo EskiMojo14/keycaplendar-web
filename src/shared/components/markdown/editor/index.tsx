@@ -138,6 +138,7 @@ function useMarkdownEditorTabResize() {
 export interface MarkdownEditorProps extends Pick<
   MultilineTextFieldProps,
   | "label"
+  | "variant"
   | "name"
   | "id"
   | "ref"

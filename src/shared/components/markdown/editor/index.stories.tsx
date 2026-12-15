@@ -41,13 +41,22 @@ const meta = preview.meta({
     onValueChange: fn(),
   },
   argTypes: {
+    variant: { control: "inline-radio", options: ["outlined", "filled"] },
     value: { table: { disable: true } },
     onValueChange: { table: { disable: true } },
   },
   parameters: {
     a11y: { test: "error" },
     controls: {
-      include: ["label", "supportingText", "error", "disabled", "readOnly", "placeholder"],
+      include: [
+        "label",
+        "variant",
+        "supportingText",
+        "error",
+        "disabled",
+        "readOnly",
+        "placeholder",
+      ],
     },
   },
   render: function ControlledEditor(args) {
@@ -98,6 +107,7 @@ export const FormattingToolbar = meta.story({
     await expect(canvas.getByRole("heading", { level: 2, name: "Peach" })).toBeVisible();
   },
 });
+export const Filled = Default.extend({ args: { variant: "filled" } });
 
 export const Preview = meta.story({
   play: async ({ canvas, userEvent }) => {

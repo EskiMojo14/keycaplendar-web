@@ -48,9 +48,10 @@ const meta = preview.meta({
     onOpenChange: { control: false },
     onValueChange: { control: false },
     leadingIcon: { control: false },
+    textFieldVariant: { control: "inline-radio", options: ["outlined", "filled"] },
   },
   parameters: {
-    controls: { disable: true },
+    controls: { include: ["textFieldVariant"] },
     docs: {
       description: {
         component:
@@ -91,6 +92,7 @@ export const DateRangeFullScreen = DateRange.extend({
 export const DateRangeWithLeadingIcon = DateRange.extend({
   args: { leadingIcon: <MdSymbol>calendar_month</MdSymbol> },
 });
+export const FilledInputs = DateRange.extend({ args: { textFieldVariant: "filled" } });
 
 export const DateRangeAcrossYears = meta.story({
   args: { value: { start: "2026-12-29", end: "2027-01-05" } },

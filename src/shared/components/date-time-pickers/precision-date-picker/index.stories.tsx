@@ -50,9 +50,10 @@ const meta = preview.meta({
     onValueChange: { table: { disable: true } },
     onPrecisionChange: { table: { disable: true } },
     leadingIcon: { control: false },
+    textFieldVariant: { control: "inline-radio", options: ["outlined", "filled"] },
   },
   parameters: {
-    controls: { include: ["label", "disabled", "required", "error"] },
+    controls: { include: ["label", "textFieldVariant", "disabled", "required", "error"] },
   },
   decorators: [
     (Story) => (
@@ -105,6 +106,7 @@ export const Month = meta.story({
     await expect(args.onPrecisionChange).not.toHaveBeenCalled();
   },
 });
+export const Filled = Month.extend({ args: { textFieldVariant: "filled" } });
 
 export const WithLeadingIcon = Day.extend({
   args: { leadingIcon: <MdSymbol>calendar_month</MdSymbol> },

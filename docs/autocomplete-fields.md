@@ -84,8 +84,9 @@ const options = [
   After a choice, the query clears and the full list and saved labels return.
 - Escape cancels the query without changing saved values. Controlled selection
   remains authoritative even when a parent rejects a proposed value.
-- `color="standard"` (default) or `color="vibrant"` selects the popup's vertical-menu
-  color scheme. The outlined field remains unchanged. Give options a `group` string
+- `variant="outlined"` (default) or `variant="filled"` selects the field style.
+  `color="standard"` (default) or `color="vibrant"` independently selects the popup's
+  vertical-menu color scheme. Give options a `group` string
   to display and announce a labelled group. Groups follow first appearance,
   retain their options' relative order and are separated by dividers; ungrouped
   options form their own group. Searching still matches option labels.
@@ -179,7 +180,7 @@ The top-layer surface uses a **manual native popover**. Outside pointer/focus
 interactions and Escape dismiss it. The field and its arrow are one invoker area
 even though they sit outside the top-layer surface.
 Shared [browser initialization](browser-polyfills.md) supplies the popover fallback.
-The surface anchors to the outlined input, so supporting text does not add a gap
+The surface anchors to the field container, so supporting text does not add a gap
 between the field and the suggestion list.
 CSS anchors handle placement; the shared popover geometry helper supplies
 viewport clamping and RTL placement when anchor positioning is unavailable.
@@ -214,7 +215,7 @@ Input refs and ordinary input focus/keyboard props reach the editable display.
 
 | Part                    | Measurement / token                                                                                          |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Outlined field          | 56px default height, 1px resting / 2px focus outline, 4px corners                                            |
+| Field                   | 56px default height, 1px resting / 2px focus outline or indicator, 4px top corners                           |
 | Floating label / input  | Body-small 12px/16px / body-large 16px/24px                                                                  |
 | Menu                    | Surface-container-low or tertiary-container, level-2 elevation, large (16px) corners, 2px vertical padding   |
 | Option row              | 48px default minimum height, 12px padding, 4px horizontal inset; 4px inner / 12px outer corners              |
@@ -242,7 +243,7 @@ with command menus, without sharing their interaction or grouping APIs.
 State layers use on-surface to preserve text contrast across both schemes;
 selected focus rings use the selected foreground so medium/high contrast
 palettes keep a discernible ring.
-Project fonts, squircle corner treatment and the outlined field's existing shape are retained.
+Project fonts and squircle corner treatment are retained.
 
 ## References
 

@@ -5,6 +5,7 @@ import BEMHelper from "react-bem-helper";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field";
+import type { SingleLineTextFieldProps } from "#/shared/components/text-field";
 import { useNativeFormValue } from "#/shared/hooks/use-native-form-value";
 import { focusFirstInvalid } from "#/shared/lib/forms";
 import { mergeRefs } from "#/shared/lib/merge-refs";
@@ -27,6 +28,7 @@ export interface DateFieldProps {
   ref?: Ref<HTMLInputElement>;
   label?: string;
   leadingIcon?: ReactNode;
+  textFieldVariant?: SingleLineTextFieldProps["variant"];
   min?: IsoDate;
   max?: IsoDate;
   isDateDisabled?: (date: IsoDate) => boolean;
@@ -45,6 +47,7 @@ export function DateField({
   ref,
   label = copy.date,
   leadingIcon,
+  textFieldVariant,
   min,
   max,
   isDateDisabled,
@@ -86,6 +89,7 @@ export function DateField({
         ref={mergedRef}
         form={form}
         label={label}
+        variant={textFieldVariant}
         leadingIcon={leadingIcon}
         value={formattedValue}
         readOnly
@@ -136,6 +140,7 @@ export function DateField({
         label={label}
         min={min}
         leadingIcon={leadingIcon}
+        textFieldVariant={textFieldVariant}
         max={max}
         isDateDisabled={isDateDisabled}
       />

@@ -7,6 +7,8 @@ Valid three- or six-digit values accept an optional `#` and normalise to
 lowercase `#rrggbb` on blur. The text field owns form submission and validation;
 the swatch has no separate submitted value. An empty or invalid value leaves
 the swatch unfilled.
+Set `variant="filled"` to use the filled text-field appearance; the default is
+`"outlined"`.
 
 ```tsx
 import { ColorField } from "#/shared/components/color-picker";
@@ -14,9 +16,10 @@ import { ColorField } from "#/shared/components/color-picker";
 <ColorField label="Hex colour" name="colour" value={hex} onValueChange={setHex} />;
 ```
 
-`ColorPicker` edits a color in Material's HCT space: an outlined hex field plus
+`ColorPicker` edits a color in Material's HCT space: a hex field plus
 hue, chroma and tone fields, each paired with a slider whose track previews the
-color along that channel.
+color along that channel. Set `textFieldVariant="filled"` to fill all four
+fields; they are outlined by default.
 
 ```tsx
 import { ColorPicker } from "#/shared/components/color-picker";

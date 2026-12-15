@@ -24,15 +24,16 @@ const meta = preview.meta({
   args: { label: "Seed colour", value: "#009bcd", onValueChange: fn() },
   argTypes: {
     label: { control: "text" },
+    textFieldVariant: { control: "inline-radio", options: ["outlined", "filled"] },
     value: { control: "color" },
     disabled: { control: "boolean" },
   },
   parameters: {
-    controls: { include: ["label", "value", "disabled"] },
+    controls: { include: ["label", "textFieldVariant", "value", "disabled"] },
     docs: {
       description: {
         component:
-          "HCT colour picker: an outlined hex field plus hue, chroma and tone fields, each paired with a native range slider whose track previews the colour along that channel.",
+          "HCT colour picker: a hex field plus hue, chroma and tone fields, each paired with a native range slider whose track previews the colour along that channel.",
       },
     },
   },
@@ -46,6 +47,16 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story();
+export const Filled = Default.extend({
+  args: { textFieldVariant: "filled" },
+  play: async ({ args, canvas, userEvent }) => {
+    const field = canvas.getByRole("textbox", { name: "Hex colour" });
+    await userEvent.clear(field);
+    await userEvent.type(field, "#abcdef");
+    await expect(args.onValueChange).toHaveBeenLastCalledWith("#abcdef");
+    await expect(field).toHaveValue("#abcdef");
+  },
+});
 export const PresetPalette = Default.extend({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Preset colours" }));

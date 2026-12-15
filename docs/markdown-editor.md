@@ -3,6 +3,7 @@
 `MarkdownEditor` composes the shared secondary tabs and multiline `TextField`
 inside an Expressive rounded surface. Edit and Preview are separate panels;
 switching tabs preserves the native textarea and its selection.
+Set `variant="filled"` to use a filled text field; the default is `"outlined"`.
 
 The Markdown components live together under `shared/components/markdown` and
 appear under `Components/Markdown` in Storybook. Existing editor consumers
