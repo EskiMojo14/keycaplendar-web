@@ -85,7 +85,7 @@ verified project decisions.
   selected states and layout-stable labels with `WillEmphasize`.
 - [Text pulse](text-pulse.md): One-shot text emphasis, continuous work labels,
   replay boundaries, and accessible, restrained use.
-- [Text fields](text-fields.md): Outlined and filled MD3 inputs and bounded auto-growing textareas,
+- [Text fields](text-fields.md): Choosing outlined or filled MD3 inputs and bounded auto-growing textareas,
   floating/notched labels, supporting/error text, native forms and accessible icon actions.
 - [Search bar](search-bar.md): Search input and adaptive suggestions, native forms and trailing actions.
 - [Native forms](native-forms.md): Shared input submission values, validation,

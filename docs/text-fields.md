@@ -18,6 +18,23 @@ import { TextField } from "#/shared/components/text-field";
 />;
 ```
 
+## Choosing a variant
+
+Choose the field's visual emphasis for its context, following
+[MD3's guidance](https://m3.material.io/components/text-fields/overview):
+
+- **Filled** fields stand out more, making them useful in dialogs and short forms.
+- **Outlined** fields are less prominent and can simplify longer forms with
+  many fields.
+
+These are guidelines rather than strict form-length thresholds. Use one variant
+consistently within a section; different sections of the same interface can use
+different variants. This also applies to fields inside pickers and other composites.
+Both variants provide the same functionality. Check that the chosen field is
+clearly distinguishable from its surroundings; an outlined field can help in
+contexts where its outline has at least 3:1 contrast against the background.
+See [MD3 text-field accessibility](https://m3.material.io/components/text-fields/accessibility).
+
 ## API and accessibility
 
 - Set `variant="filled"` for a filled container with a bottom indicator and an

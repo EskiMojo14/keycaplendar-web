@@ -247,6 +247,9 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
 
 ## Native forms
 
+- Consider filled fields for greater emphasis, such as in dialogs or short forms,
+  and outlined fields for quieter long forms. Keep one variant within a section.
+  See [Text fields](docs/text-fields.md#choosing-a-variant).
 - Preserve native submission, validation, disabled fieldsets, external `form`
   association and cancellable reset when changing inputs and pickers.
 - Use the shared native-form hooks for composite state/reset handling; native
