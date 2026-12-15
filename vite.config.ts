@@ -15,6 +15,7 @@ import { defineConfig, lazyPlugins } from "vite-plus";
 import { playwright } from "vite-plus/test/browser-playwright";
 
 import { cssConfig } from "./config/css.config";
+import fmtConfig from "./config/fmt.config";
 import serverFnRegistry from "./vite/server-fn-registry";
 import materialSymbols from "./vite/symbols";
 
@@ -54,11 +55,7 @@ const config = defineConfig({
   staged: {
     "*": "vp check --fix",
   },
-  fmt: {
-    ignorePatterns: [".agents/**", "**/*.gen.*"],
-    sortImports: true,
-    sortPackageJson: true,
-  },
+  fmt: fmtConfig,
   lint: {
     ignorePatterns: [".agents/**", "**/*.gen.*"],
     plugins: ["eslint", "typescript", "unicorn", "oxc", "react", "jsx-a11y", "import"],

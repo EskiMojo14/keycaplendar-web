@@ -1,4 +1,8 @@
-import { readFileSync } from "node:fs";
+import * as fs from "node:fs";
+import * as fsPromises from "node:fs/promises";
+import * as os from "node:os";
+import * as nodePath from "node:path";
+import * as nodeUrl from "node:url";
 
 import { argbFromHex } from "@material/material-color-utilities";
 import colors from "material-colors/dist/colors.json";
@@ -12,9 +16,10 @@ import { code } from "#/utils";
 
 import { cssConfig } from "../config/css.config";
 import { generatePalette } from "./generate-palette";
+import { writeFormatted } from "./write-formatted";
 
 const stylesDir = new URL("../src/shared/styles/", import.meta.url);
-const readExport = (name: string) => readFileSync(new URL(`exports/${name}`, stylesDir), "utf8");
+const readExport = (name: string) => fs.readFileSync(new URL(`exports/${name}`, stylesDir), "utf8");
 
 const exports = {
   "light.css": readExport("light.css"),
@@ -25,9 +30,14 @@ const exports = {
   "dark-hc.css": readExport("dark-hc.css"),
 };
 
-test("generates system and extended colours for each scheme", () => {
+test("generates system and extended colours for each scheme", async () => {
   const generated = generatePalette(exports);
-  expect(readFileSync(new URL("palette.gen.css", stylesDir), "utf8")).toBe(generated);
+  await using tempDir = await fsPromises.mkdtempDisposable(nodePath.join(os.tmpdir(), "palette-"));
+  const output = nodeUrl.pathToFileURL(nodePath.join(tempDir.path, "palette.gen.css"));
+  await writeFormatted(output, generated);
+  expect(fs.readFileSync(new URL("palette.gen.css", stylesDir), "utf8")).toBe(
+    await fsPromises.readFile(output, "utf8"),
+  );
 
   const root = parse(generated);
   for (const [name, lightFile, darkFile] of [
@@ -114,7 +124,7 @@ test("generates system and extended colours for each scheme", () => {
 });
 
 test("keeps tonal colours matching the original Figma exports while preserving grey's chroma", () => {
-  const generated = readFileSync(new URL("palette.gen.css", stylesDir), "utf8");
+  const generated = fs.readFileSync(new URL("palette.gen.css", stylesDir), "utf8");
   const root = parse(generated);
   const values = new Map<string, string>();
   root.walkRules("%standard", (rule) => {

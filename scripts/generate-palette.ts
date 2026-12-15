@@ -1,6 +1,6 @@
-import { readFileSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import * as fs from "node:fs";
+import * as path from "node:path";
+import * as nodeUrl from "node:url";
 
 import { argbFromHex, argbFromRgb } from "@material/material-color-utilities";
 import colors from "material-colors/dist/colors.json";
@@ -15,6 +15,8 @@ import {
 } from "#/shared/lib/palette/foreground-lightness";
 import { materialPaletteRoles, seedToMaterialPalette } from "#/shared/lib/palette/image-palette";
 import { code } from "#/utils";
+
+import { writeFormatted } from "./write-formatted";
 
 const themes = [
   { name: "standard", light: "light.css", dark: "dark.css" },
@@ -157,18 +159,20 @@ export function generatePalette(exports: ThemeExports): string {
   );
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+if (
+  process.argv[1] &&
+  import.meta.url === nodeUrl.pathToFileURL(path.resolve(process.argv[1])).href
+) {
   const stylesDir = new URL("../src/shared/styles/", import.meta.url);
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion
   const files = Object.fromEntries(
     themes.flatMap(({ light, dark }) =>
       [light, dark].map((filename) => [
         filename,
-        readFileSync(new URL(`exports/${filename}`, stylesDir), "utf8"),
+        fs.readFileSync(new URL(`exports/${filename}`, stylesDir), "utf8"),
       ]),
     ),
   ) as ThemeExports;
   const output = new URL("palette.gen.css", stylesDir);
-  writeFileSync(output, generatePalette(files));
-  console.log(`Generated ${fileURLToPath(output)}`);
+  await writeFormatted(output, generatePalette(files));
 }
