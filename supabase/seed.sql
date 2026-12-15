@@ -48,7 +48,7 @@ VALUES
 ON CONFLICT (name) DO NOTHING;
 
 INSERT INTO public.manufacturers (name)
-VALUES ('Keyreative'), ('GMK')
+VALUES ('Keyreative'), ('GMK'), ('Signature Plastics')
 ON CONFLICT (name) DO NOTHING;
 
 UPDATE public.profiles
@@ -419,8 +419,41 @@ SET manufacturer = NULL,
     original_eta = '2020-10-01',
     original_eta_precision = 'month',
     ship_date = '2021-04-01',
-    ship_date_precision = 'month'
+    ship_date_precision = 'month',
+    notes = NULL
 WHERE id = '4RISZuuZy4k9O6467FHm';
+
+UPDATE public.keysets
+SET eta = '2025-10-01',
+    eta_precision = 'quarter',
+    notes = NULL
+WHERE id = '0DUMr7B0I7PmPddsM3w8';
+
+UPDATE public.keysets
+SET ship_date = CASE id
+      WHEN '0207tialbFK21qYCkra3' THEN '2020-02-01'::date
+      WHEN '2b3vGjQX3YH12errxxd2' THEN '2020-12-01'::date
+      WHEN '04XVzmk6rQn58ihcVXF1' THEN '2020-05-01'::date
+      WHEN 'GsZcIrsGIh6hHNtPQszm' THEN '2025-01-01'::date
+      WHEN '2knyuDLFPgNx6RL1HSEe' THEN '2026-09-01'::date
+    END,
+    ship_date_precision = 'month',
+    manufacturer = CASE id
+      WHEN '04XVzmk6rQn58ihcVXF1' THEN 'Signature Plastics'
+      ELSE manufacturer
+    END,
+    notes = NULL
+WHERE id IN (
+  '0207tialbFK21qYCkra3',
+  '2b3vGjQX3YH12errxxd2',
+  '04XVzmk6rQn58ihcVXF1',
+  'GsZcIrsGIh6hHNtPQszm',
+  '2knyuDLFPgNx6RL1HSEe'
+);
+
+UPDATE public.keysets
+SET notes = NULL
+WHERE id = '69o8VLk5bbnlrrfwcdta';
 
 INSERT INTO public.keysets (
   id, profile, colorway, ic_date, gb_launch, gb_end, thumbnail, details,
@@ -1500,6 +1533,10 @@ FROM (
 ) AS color(code, hex)
 ON CONFLICT (system_name, code) DO NOTHING;
 
+INSERT INTO public.colors (system_name, code)
+VALUES ('Signature Plastics ABS', 'YDB')
+ON CONFLICT (system_name, code) DO NOTHING;
+
 INSERT INTO public.keyset_colors (keyset_id, system_name, color_code)
 VALUES
   ('4RISZuuZy4k9O6467FHm', 'Pantone', '2008 C'),
@@ -1508,6 +1545,14 @@ VALUES
   ('4RISZuuZy4k9O6467FHm', 'Pantone', '4119 C'),
   ('4RISZuuZy4k9O6467FHm', 'Generic', 'Purple'),
   ('4RISZuuZy4k9O6467FHm', 'Generic', 'Yellow'),
+  ('0207tialbFK21qYCkra3', 'GMK', 'WS1'),
+  ('0207tialbFK21qYCkra3', 'GMK', 'CR'),
+  ('0DUMr7B0I7PmPddsM3w8', 'Signature Plastics ABS', 'WA'),
+  ('0DUMr7B0I7PmPddsM3w8', 'Signature Plastics ABS', 'GTL'),
+  ('0DUMr7B0I7PmPddsM3w8', 'Signature Plastics ABS', 'RA'),
+  ('0DUMr7B0I7PmPddsM3w8', 'Signature Plastics ABS', 'VCJ'),
+  ('0DUMr7B0I7PmPddsM3w8', 'Signature Plastics ABS', 'BFK'),
+  ('0DUMr7B0I7PmPddsM3w8', 'Signature Plastics ABS', 'YDB'),
   ('0IKFUJo5N9ChMAyTNqQz', 'Signature Plastics ABS', 'BFP'),
   ('0IKFUJo5N9ChMAyTNqQz', 'Signature Plastics ABS', 'GD'),
   ('0IKFUJo5N9ChMAyTNqQz', 'Signature Plastics ABS', 'WCK'),
