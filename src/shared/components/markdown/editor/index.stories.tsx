@@ -76,11 +76,15 @@ const meta = preview.meta({
 
 export const Default = meta.story({
   play: async ({ canvas, userEvent, args }) => {
-    const field = canvas.getByRole("textbox", { name: "Description" });
+    const field = canvas.getByRole("textbox", { name: /^Description$/ });
+    const label = canvas.getByText("Description", { selector: "label" });
+    await userEvent.click(label);
+    await expect(field).toHaveFocus();
     await userEvent.clear(field);
     await userEvent.type(field, "## My favourite colours");
     await expect(args.onValueChange).toHaveBeenLastCalledWith("## My favourite colours");
     await userEvent.click(canvas.getByRole("tab", { name: "Preview" }));
+    await expect(label).toBeVisible();
     const heading = await canvas.findByRole("heading", { name: "My favourite colours" });
     await expect(heading).toBeVisible();
     await userEvent.click(canvas.getByRole("tab", { name: "Edit" }));
@@ -108,6 +112,20 @@ export const FormattingToolbar = meta.story({
   },
 });
 export const Filled = Default.extend({ args: { variant: "filled" } });
+
+export const Required = meta.story({
+  args: { required: true },
+  play: async ({ canvas, userEvent }) => {
+    const label = canvas.getByText("Description", { selector: "label" });
+    const field = canvas.getByRole("textbox", { name: /^Description$/ });
+    await expect(label).toHaveTextContent("Description *");
+    await expect(field).toBeRequired();
+    await userEvent.click(label);
+    await expect(field).toHaveFocus();
+    await userEvent.click(canvas.getByRole("tab", { name: "Preview" }));
+    await expect(label).toBeVisible();
+  },
+});
 
 export const Preview = meta.story({
   play: async ({ canvas, userEvent }) => {

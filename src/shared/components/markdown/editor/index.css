@@ -24,6 +24,12 @@
     border-color: var(--md-sys-color-error);
   }
 
+  &__label {
+    padding: 16px 16px 8px;
+    font: var(--md-sys-typescale-title-medium);
+    letter-spacing: var(--md-sys-typescale-title-medium-letter-spacing);
+  }
+
   &__tabs {
     display: flex;
     flex: 1 1 auto;
@@ -55,6 +61,11 @@
 
     > .text-field {
       inline-size: 100%;
+    }
+
+    .text-field__label,
+    .text-field__notch {
+      display: none;
     }
   }
 

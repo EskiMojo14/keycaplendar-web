@@ -246,6 +246,10 @@ export function MarkdownEditor({
       dir={dir}
       style={style}
     >
+      <label {...editorBem({ element: "label" })} htmlFor={id} id={`${id}-label`}>
+        {label}
+        {props.required && <span aria-hidden="true"> *</span>}
+      </label>
       <Tabs
         {...editorBem({ element: "tabs" })}
         value={tab}
@@ -277,6 +281,7 @@ export function MarkdownEditor({
                 supportingText={formattingError || supportingText}
                 error={fieldError}
                 aria-describedby={describedBy}
+                aria-labelledby={`${id}-label`}
                 onChange={(event) => {
                   editorActions.edited();
                   setValue(event.currentTarget.value);
