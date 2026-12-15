@@ -67,7 +67,7 @@ export function SearchBar({
             style={{ "--circular-progress-size": "24px" }}
           />
         ) : (
-          <MdSymbol aria-hidden="true">search</MdSymbol>
+          <MdSymbol>search</MdSymbol>
         )}
       </label>
       <input

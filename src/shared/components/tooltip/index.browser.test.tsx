@@ -280,7 +280,7 @@ const TooltipLink = withTooltip(Link);
 test("other triggers can explicitly use a plain tooltip as their accessible name", async () => {
   await page.render(
     <TooltipLink href="#palette" tooltip="Switch palette" tooltipAsLabel>
-      <MdSymbol aria-hidden="true">palette</MdSymbol>
+      <MdSymbol>palette</MdSymbol>
     </TooltipLink>,
     { container },
   );

@@ -221,6 +221,8 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
 - Always give a symbol in an empty state a backdrop shape. Do not add a
   backdrop to custom illustrations, such as the 404 artwork or `empty.svg`.
   See [Empty states](docs/empty-states.md).
+- Do not pass `aria-hidden` to `MdSymbol`; it derives whether it is hidden from
+  its accessible label.
 - Consume theme, contrast, and density through the hooks in
   `src/shared/components/prefs/context.ts`. Inject those contexts directly in
   stories and isolated tests; only application providers own persistence.

@@ -84,7 +84,7 @@ function SupplementalImage({ src, onDimensions }: SupplementalImageProps) {
   if (failed) {
     return (
       <div {...bem("unavailable-image")}>
-        <MdSymbol aria-hidden="true">broken_image</MdSymbol>
+        <MdSymbol>broken_image</MdSymbol>
         <span>{copy.imageUnavailable}</span>
       </div>
     );

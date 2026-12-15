@@ -368,9 +368,7 @@ function DateCalendarContent({
                 }
               >
                 {monthNames[activeCalendarDate.month - 1]}
-                <MdSymbol size={18} aria-hidden="true">
-                  expand_more
-                </MdSymbol>
+                <MdSymbol size={18}>expand_more</MdSymbol>
               </PeriodButton>
               <IconButton
                 color="standard"
@@ -407,9 +405,7 @@ function DateCalendarContent({
                 }
               >
                 {formatYear(activeCalendarDate.year)}
-                <MdSymbol size={18} aria-hidden="true">
-                  expand_more
-                </MdSymbol>
+                <MdSymbol size={18}>expand_more</MdSymbol>
               </PeriodButton>
               <IconButton
                 color="standard"
@@ -441,9 +437,7 @@ function DateCalendarContent({
                 }
               >
                 {formatMonthYear(activeDate)}
-                <MdSymbol size={18} aria-hidden="true">
-                  expand_more
-                </MdSymbol>
+                <MdSymbol size={18}>expand_more</MdSymbol>
               </PeriodButton>
             </div>
             <div {...bem({ element: "navigation" })}>
