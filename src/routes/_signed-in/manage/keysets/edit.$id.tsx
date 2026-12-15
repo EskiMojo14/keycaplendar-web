@@ -33,6 +33,13 @@ function EditKeyset() {
     gb_launch,
     gb_launch_precision,
     gb_end,
+    eta,
+    eta_precision,
+    original_eta,
+    original_eta_precision,
+    shipped,
+    ship_date,
+    ship_date_precision,
     notes,
   } = Route.useLoaderData();
   return (
@@ -48,6 +55,13 @@ function EditKeyset() {
         gb_launch,
         gb_launch_precision,
         gb_end,
+        eta,
+        eta_precision: eta_precision ?? "day",
+        original_eta,
+        original_eta_precision: original_eta_precision ?? "day",
+        shipped,
+        ship_date,
+        ship_date_precision: ship_date_precision ?? "day",
         notes,
       }}
       onSubmit={(output) => console.log({ id, ...output })}

@@ -12,6 +12,7 @@ import { ProfileDialogs } from "#/routes/_signed-in/manage/data/profiles/-compon
 import { keysetFormId, keysetFormSchema } from "#/routes/_signed-in/manage/keysets/-constants";
 import { getAllProfileOptions } from "#/routes/_signed-in/manage/keysets/-query";
 import { Button } from "#/shared/components/buttons/button";
+import { Checkbox } from "#/shared/components/checkbox";
 import { ResponsiveDatePicker } from "#/shared/components/date-time-pickers/date-picker";
 import { PrecisionDatePicker } from "#/shared/components/date-time-pickers/precision-date-picker";
 import { MarkdownEditor } from "#/shared/components/markdown/editor";
@@ -64,6 +65,13 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
       gb_launch: initialInput?.gb_launch ?? null,
       gb_launch_precision: initialInput?.gb_launch_precision ?? "day",
       gb_end: initialInput?.gb_end ?? null,
+      eta: initialInput?.eta ?? null,
+      eta_precision: initialInput?.eta_precision ?? "day",
+      original_eta: initialInput?.original_eta ?? null,
+      original_eta_precision: initialInput?.original_eta_precision ?? "day",
+      shipped: initialInput?.shipped ?? null,
+      ship_date: initialInput?.ship_date ?? null,
+      ship_date_precision: initialInput?.ship_date_precision ?? "day",
       notes: initialInput?.notes ?? "",
     },
   });
@@ -247,6 +255,83 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
                 disabled={form.isSubmitting}
                 error={f.getDeepError(form, { path: ["gb_end"] }) ?? undefined}
               />
+            )}
+          </f.Field>
+        </div>
+        <div {...bem({ element: "eta-fields" })}>
+          <f.Field of={form} path={["eta"]}>
+            {(dateField) => (
+              <f.Field of={form} path={["eta_precision"]}>
+                {(precisionField) => (
+                  <PrecisionDatePicker
+                    label={copy.fields.eta}
+                    name={dateField.props.name}
+                    precisionName={precisionField.props.name}
+                    value={dateField.input ?? null}
+                    onValueChange={dateField.onChange}
+                    precision={precisionField.input}
+                    onPrecisionChange={precisionField.onChange}
+                    disabled={form.isSubmitting}
+                    error={f.getDeepError(form, { path: ["eta"] }) ?? undefined}
+                  />
+                )}
+              </f.Field>
+            )}
+          </f.Field>
+          <f.Field of={form} path={["original_eta"]}>
+            {(dateField) => (
+              <f.Field of={form} path={["original_eta_precision"]}>
+                {(precisionField) => (
+                  <PrecisionDatePicker
+                    label={copy.fields.originalEta}
+                    name={dateField.props.name}
+                    precisionName={precisionField.props.name}
+                    value={dateField.input ?? null}
+                    onValueChange={dateField.onChange}
+                    precision={precisionField.input}
+                    onPrecisionChange={precisionField.onChange}
+                    disabled={form.isSubmitting}
+                    error={f.getDeepError(form, { path: ["original_eta"] }) ?? undefined}
+                  />
+                )}
+              </f.Field>
+            )}
+          </f.Field>
+        </div>
+        <div {...bem({ element: "shipping-fields" })}>
+          <f.Field of={form} path={["shipped"]}>
+            {(field) => (
+              <Checkbox
+                {...field.props}
+                {...bem({ element: "shipped" })}
+                checked={field.input === true}
+                disabled={form.isSubmitting}
+              >
+                {copy.fields.shipped}
+              </Checkbox>
+            )}
+          </f.Field>
+          <f.Field of={form} path={["shipped"]}>
+            {(shippedField) => (
+              <f.Field of={form} path={["ship_date"]}>
+                {(dateField) => (
+                  <f.Field of={form} path={["ship_date_precision"]}>
+                    {(precisionField) => (
+                      <PrecisionDatePicker
+                        label={copy.fields.shipDate}
+                        name={dateField.props.name}
+                        precisionName={precisionField.props.name}
+                        value={dateField.input ?? null}
+                        onValueChange={dateField.onChange}
+                        precision={precisionField.input}
+                        onPrecisionChange={precisionField.onChange}
+                        disabled={form.isSubmitting || shippedField.input !== true}
+                        error={f.getDeepError(form, { path: ["ship_date"] }) ?? undefined}
+                      />
+                    )}
+                  </f.Field>
+                )}
+              </f.Field>
             )}
           </f.Field>
         </div>

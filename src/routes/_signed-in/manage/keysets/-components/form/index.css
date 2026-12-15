@@ -37,6 +37,35 @@
   min-inline-size: 0;
 }
 
+.keyset-form__shipping-fields {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.keyset-form__shipped {
+  /* Match the picker label, precision buttons, and the centre of its input. */
+  align-self: start;
+  margin-block-start: calc(
+    1.75rem + 24px + max(1.25rem, 32px + var(--md-density-px)) +
+      (
+        max(
+            48px,
+            56px + var(--md-density-px),
+            1.5rem + 2 * max(12px, 16px + var(--md-density-px) / 2)
+          ) -
+          48px
+      ) /
+      2
+  );
+}
+
+.keyset-form__eta-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
 .keyset-form__colorway {
   inline-size: 100%;
 }
@@ -87,13 +116,19 @@
 @container keyset-form (inline-size < 40rem) {
   .keyset-form__name-fields,
   .keyset-form__date-link-fields,
-  .keyset-form__gb-fields {
+  .keyset-form__gb-fields,
+  .keyset-form__eta-fields,
+  .keyset-form__shipping-fields {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .keyset-form__ic-date > .text-field,
   .keyset-form__gb-end > .text-field {
     inline-size: 100%;
+  }
+
+  .keyset-form__shipped {
+    margin-block-start: 0;
   }
 
   .keyset-form__profile,
