@@ -215,7 +215,7 @@ VALUES
     'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FkatLichT20211015185322.png?alt=media&token=05e76042-7948-42cb-8b75-fa6d307dfc12',
     'https://geekhack.org/index.php?topic=104129.0',
     'https://i.postimg.cc/19prhb0q/KATlich-Status200131fin-Next-H.png',
-    'Designed by the creator of this site! :) Shipped April 2021',
+    'Designed by the creator of this site! :)',
     true,
     'z1hjp97X8L',
     'day',
@@ -419,8 +419,7 @@ SET manufacturer = NULL,
     original_eta = '2020-10-01',
     original_eta_precision = 'month',
     ship_date = '2021-04-01',
-    ship_date_precision = 'month',
-    notes = NULL
+    ship_date_precision = 'month'
 WHERE id = '4RISZuuZy4k9O6467FHm';
 
 UPDATE public.keysets
