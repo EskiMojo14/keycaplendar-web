@@ -39,12 +39,12 @@ component; other native input props and the ref apply to the file input.
 ## File or URL
 
 `FileOrUrlInput` combines a single-file picker and a URL text field with
-full-width secondary tabs inside an outlined container. Its label stays above
-the tabs and focuses the active field. Its controlled value is a `File`, a URL string, or `null` for
-an empty file selection. Selecting the URL tab calls `onValueChange("")`;
-selecting File calls `onValueChange(null)`. Switching clears the previous
-value instead of retaining a draft.
-Optional children appear inside the container between the label and tabs, for
+a connected source selector inside an outlined container. Its label stays above
+the selector and focuses the active field. Its controlled value is a `File`, a URL string, or `null` for
+an empty file selection. Switching sources retains the current value and preview
+until the user enters a URL, clears it, or chooses a file. Switching back
+shows the retained value; separate drafts are not kept after replacement.
+Optional children appear inside the container between the label and selector, for
 caller-owned content such as an image preview.
 
 ```tsx
@@ -68,8 +68,10 @@ function ImageInput() {
 }
 ```
 
-Only the selected control submits under `name` and participates in native
-validation. An empty optional file input submits the browser's empty `File`.
+Only the current value submits under `name` and participates in native
+validation, even when its source is not selected. Submitting an invalid retained
+URL selects the URL field for correction. An empty optional file input submits the
+browser's empty `File` when File is selected.
 `required`, `disabled`, `form`, `supportingText`, and `error` apply to either
 choice; `accept` applies to files, while `placeholder` and `variant` apply to
 the URL field. The `form` attribute supports an external form. A reset leaves

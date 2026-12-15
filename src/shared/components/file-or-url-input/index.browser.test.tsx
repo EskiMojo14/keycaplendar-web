@@ -6,7 +6,7 @@ import { page, userEvent } from "vite-plus/test/browser";
 import { FileOrUrlInput } from ".";
 import type { FileOrUrlValue } from ".";
 
-test("submits and validates only the selected input, clearing values on tab changes", async () => {
+test("retains and submits the value across source changes until it is replaced", async () => {
   const submitted = vi.fn<(data: FormData) => void>();
   function Form() {
     const [value, setValue] = useState<FileOrUrlValue>(null);
@@ -37,20 +37,32 @@ test("submits and validates only the selected input, clearing values on tab chan
   await save.click();
   expect(submitted.mock.calls[0]?.[0].getAll("image")).toMatchObject([{ name: "keyset.png" }]);
 
-  await page.getByRole("tab", { name: "URL" }).click();
+  await page.getByRole("button", { name: "URL" }).click();
   await save.click();
-  expect(submitted).toHaveBeenCalledTimes(1);
+  expect(submitted.mock.calls[1]?.[0].getAll("image")).toMatchObject([{ name: "keyset.png" }]);
   const url = page.getByRole("textbox", { name: "Image" });
   await url.fill("not a URL");
-  await save.click();
-  expect(submitted).toHaveBeenCalledTimes(1);
-  await url.fill("https://example.com/keyset.png");
-  await save.click();
-  expect(submitted.mock.calls[1]?.[0].getAll("image")).toEqual(["https://example.com/keyset.png"]);
-  await page.getByRole("tab", { name: "File" }).click();
-  await expect.element(page.getByRole("button", { name: "Image" })).toHaveValue("");
+  await page.getByRole("button", { name: "File" }).click();
   await save.click();
   expect(submitted).toHaveBeenCalledTimes(2);
+  await expect.element(url).toBeVisible();
+  await expect.element(url).toHaveFocus();
+  await url.fill("https://example.com/keyset.png");
+  await save.click();
+  expect(submitted.mock.calls[2]?.[0].getAll("image")).toEqual(["https://example.com/keyset.png"]);
+  await page.getByRole("button", { name: "File" }).click();
+  await expect.element(page.getByRole("button", { name: "Image" })).toHaveValue("");
+  await save.click();
+  expect(submitted.mock.calls[3]?.[0].getAll("image")).toEqual(["https://example.com/keyset.png"]);
+  const replacement = new File(["replacement"], "replacement.png", { type: "image/png" });
+  await userEvent.upload(page.getByRole("button", { name: "Image" }), replacement);
+  await save.click();
+  expect(submitted.mock.calls[4]?.[0].getAll("image")).toMatchObject([{ name: "replacement.png" }]);
+  await page.getByRole("button", { name: "URL" }).click();
+  await url.fill("https://example.com/other.png");
+  await url.clear();
+  await save.click();
+  expect(submitted).toHaveBeenCalledTimes(5);
 });
 
 test("external controlled values and reset preserve native form semantics", async ({
@@ -85,7 +97,10 @@ test("external controlled values and reset preserve native form semantics", asyn
   await page.getByRole("button", { name: "Reset" }).click();
   await expect.poll(() => new FormData(form).get("image")).toMatchObject({ name: "initial.png" });
   expect(onValueChange).not.toHaveBeenCalled();
-  await page.getByRole("tab", { name: "URL" }).click();
+  await page.getByRole("button", { name: "URL" }).click();
+  await page.getByRole("button", { name: "Reset" }).click();
+  await expect.poll(() => new FormData(form).get("image")).toMatchObject({ name: "initial.png" });
+  expect(onValueChange).not.toHaveBeenCalled();
   await page.getByRole("textbox", { name: "Image" }).fill("https://example.com/image.png");
   const unsubscribe = radEventListeners(
     document,
@@ -115,7 +130,7 @@ test("a disabled fieldset disables both choices and omits the value", async () =
       </fieldset>
     </form>,
   );
-  await expect.element(page.getByRole("tab", { name: "URL" })).toBeDisabled();
+  await expect.element(page.getByRole("button", { name: "URL" })).toBeDisabled();
   await expect.element(page.getByRole("button", { name: "Image" })).toBeDisabled();
   const form = document.querySelector("form");
   if (!form) throw new Error("Expected form");

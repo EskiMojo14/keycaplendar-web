@@ -1,10 +1,14 @@
 import { useId, useLayoutEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
+import { flushSync } from "react-dom";
 
+import { Button } from "#/shared/components/buttons/button";
+import { ButtonGroup } from "#/shared/components/buttons/button-group";
 import { FileInput } from "#/shared/components/file-input";
-import { Tab, TabList, TabPanel, Tabs } from "#/shared/components/tabs";
+import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field";
+import { useLocalSlice } from "#/shared/hooks/use-local-slice";
 import { useNativeFormReset } from "#/shared/hooks/use-native-form-value";
 
 import * as copy from "./copy";
@@ -12,6 +16,30 @@ import * as copy from "./copy";
 const inputBem = BEMHelper("file-or-url-input");
 
 export type FileOrUrlValue = File | string | null;
+
+type InputSource = "file" | "url";
+
+interface SourceSelectionState {
+  valueSource: InputSource;
+  selectedSource: InputSource;
+}
+
+const selectionReducers = {
+  sourceSelected(state: SourceSelectionState, action: useLocalSlice.PayloadAction<InputSource>) {
+    state.selectedSource = action.payload;
+  },
+  valueSourceChanged(
+    state: SourceSelectionState,
+    action: useLocalSlice.PayloadAction<InputSource>,
+  ) {
+    state.valueSource = action.payload;
+    state.selectedSource = action.payload;
+  },
+};
+
+function initialSelectionState(source: InputSource): SourceSelectionState {
+  return { valueSource: source, selectedSource: source };
+}
 
 export interface FileOrUrlInputProps {
   label: string;
@@ -61,6 +89,18 @@ export function FileOrUrlInput({
   const labelId = `${id}-label`;
   const isUrl = typeof value === "string";
   const file = isUrl ? null : value;
+  const source: InputSource = isUrl ? "url" : "file";
+  const [selection, selectionActions] = useLocalSlice({
+    initialArg: source,
+    init: initialSelectionState,
+    reducers: selectionReducers,
+  });
+  let selectedSource = selection.selectedSource;
+  if (source !== selection.valueSource) {
+    selectedSource = source;
+    selectionActions.valueSourceChanged(source);
+  }
+  const submittedSource = value === null ? selectedSource : source;
 
   useLayoutEffect(() => {
     if (fileRef.current) setFile(fileRef.current, file);
@@ -73,68 +113,81 @@ export function FileOrUrlInput({
 
   return (
     <div {...inputBem({ modifiers: error ? ["error"] : [] })}>
-      <label
-        {...inputBem({ element: "label" })}
-        htmlFor={`${id}-${isUrl ? "url" : "file"}`}
-        id={labelId}
-      >
+      <label {...inputBem({ element: "label" })} htmlFor={`${id}-${selectedSource}`} id={labelId}>
         {label}
         {required && <span aria-hidden="true"> *</span>}
       </label>
       {children && <div {...inputBem({ element: "preview" })}>{children}</div>}
-      <Tabs
-        variant="secondary"
-        value={isUrl ? "url" : "file"}
-        onValueChange={(tab) => onValueChange(tab === "url" ? "" : null)}
-      >
-        <TabList {...inputBem({ element: "tab-list" })} aria-label={copy.tabListLabel(label)}>
-          <Tab value="file" disabled={disabled}>
+      <div {...inputBem({ element: "source-group" })}>
+        <ButtonGroup variant="connected" aria-label={copy.sourceLabel(label)}>
+          <Button
+            color="tonal"
+            selected={selectedSource === "file"}
+            disabled={disabled}
+            onClick={() => selectionActions.sourceSelected("file")}
+            icon={<MdSymbol canFill={false}>attach_file</MdSymbol>}
+          >
             {copy.file}
-          </Tab>
-          <Tab value="url" disabled={disabled}>
+          </Button>
+          <Button
+            color="tonal"
+            selected={selectedSource === "url"}
+            disabled={disabled}
+            onClick={() => selectionActions.sourceSelected("url")}
+            icon={<MdSymbol canFill={false}>link</MdSymbol>}
+          >
             {copy.url}
-          </Tab>
-        </TabList>
-        <TabPanel value="file" tabIndex={-1} {...inputBem({ element: "panel" })}>
-          <FileInput
-            ref={fileRef}
-            id={`${id}-file`}
-            aria-labelledby={labelId}
-            label={label}
-            name={name}
-            form={form}
-            accept={accept}
-            required={required}
-            disabled={disabled || isUrl}
-            supportingText={supportingText}
-            error={error}
-            onChange={(event) => {
-              const selectedFile = event.currentTarget.files?.[0] ?? null;
-              onValueChange(selectedFile);
-              setFile(event.currentTarget, file);
-            }}
-          />
-        </TabPanel>
-        <TabPanel value="url" tabIndex={-1} {...inputBem({ element: "panel" })}>
-          <TextField
-            ref={urlRef}
-            id={`${id}-url`}
-            aria-labelledby={labelId}
-            label={label}
-            type="url"
-            name={name}
-            form={form}
-            required={required}
-            disabled={disabled || !isUrl}
-            supportingText={supportingText}
-            error={error}
-            placeholder={placeholder}
-            variant={variant}
-            value={isUrl ? value : ""}
-            onChange={(event) => onValueChange(event.currentTarget.value)}
-          />
-        </TabPanel>
-      </Tabs>
+          </Button>
+        </ButtonGroup>
+      </div>
+      <div hidden={selectedSource !== "file"} {...inputBem({ element: "panel" })}>
+        <FileInput
+          ref={fileRef}
+          id={`${id}-file`}
+          aria-labelledby={labelId}
+          label={label}
+          name={submittedSource === "file" ? name : undefined}
+          form={form}
+          accept={accept}
+          required={required && submittedSource === "file"}
+          disabled={disabled || (selectedSource !== "file" && submittedSource !== "file")}
+          supportingText={supportingText}
+          error={error}
+          onChange={(event) => {
+            const selectedFile = event.currentTarget.files?.[0] ?? null;
+            onValueChange(selectedFile);
+            setFile(event.currentTarget, file);
+          }}
+        />
+      </div>
+      <div hidden={selectedSource !== "url"} {...inputBem({ element: "panel" })}>
+        <TextField
+          ref={urlRef}
+          id={`${id}-url`}
+          aria-labelledby={labelId}
+          label={label}
+          type="url"
+          name={submittedSource === "url" ? name : undefined}
+          form={form}
+          required={required && submittedSource === "url"}
+          disabled={disabled || (selectedSource !== "url" && submittedSource !== "url")}
+          supportingText={supportingText}
+          error={error}
+          placeholder={placeholder}
+          variant={variant}
+          value={isUrl ? value : ""}
+          onChange={(event) => onValueChange(event.currentTarget.value)}
+          onInvalid={(event) => {
+            if (selectedSource === "url") return;
+            // Reveal an invalid retained URL before the browser tries to focus it.
+            event.preventDefault();
+            const input = event.currentTarget;
+            flushSync(() => selectionActions.sourceSelected("url"));
+            input.focus();
+            input.reportValidity();
+          }}
+        />
+      </div>
     </div>
   );
 }

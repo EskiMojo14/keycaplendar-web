@@ -49,16 +49,22 @@ export const Default = meta.story({
       file,
     );
     await expect(args.onValueChange).toHaveBeenLastCalledWith(file);
-    await userEvent.click(canvas.getByRole("tab", { name: "URL" }));
-    await expect(args.onValueChange).toHaveBeenLastCalledWith("");
+    await userEvent.click(canvas.getByRole("button", { name: "URL" }));
+    await expect(canvas.getByRole("button", { name: "URL" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(file);
     const url = canvas.getByRole("textbox", { name: "Keyset image" });
     await userEvent.type(url, "https://example.com/keyset.png");
     await expect(url).toHaveValue("https://example.com/keyset.png");
-    await userEvent.click(canvas.getByRole("tab", { name: "File" }));
-    await expect(args.onValueChange).toHaveBeenLastCalledWith(null);
+    await userEvent.click(canvas.getByRole("button", { name: "File" }));
+    await expect(args.onValueChange).toHaveBeenLastCalledWith("https://example.com/keyset.png");
     await expect(
       canvas.getByLabelText("Keyset image", { selector: 'input[type="file"]' }),
     ).toHaveValue("");
+    await userEvent.click(canvas.getByRole("button", { name: "URL" }));
+    await expect(url).toHaveValue("https://example.com/keyset.png");
   },
 });
 
@@ -84,7 +90,7 @@ export const ErrorState = meta.story({
 export const Disabled = meta.story({
   args: { disabled: true },
   play: async ({ canvas, args }) => {
-    await expect(canvas.getByRole("tab", { name: "URL" })).toBeDisabled();
+    await expect(canvas.getByRole("button", { name: "URL" })).toBeDisabled();
     await expect(
       canvas.getByLabelText("Keyset image", { selector: 'input[type="file"]' }),
     ).toBeDisabled();

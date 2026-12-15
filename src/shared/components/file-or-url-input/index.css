@@ -28,13 +28,8 @@
     }
   }
 
-  &__tab-list.tabs__list {
-    max-inline-size: calc(100% + 16px);
-    margin-inline: -8px;
-
-    > .tabs__tab {
-      flex: 1 1 0;
-    }
+  &__source-group {
+    padding: 8px 16px 0;
   }
 
   &__panel {
