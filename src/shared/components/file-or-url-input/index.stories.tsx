@@ -63,6 +63,18 @@ export const Default = meta.story({
 });
 
 export const Url = meta.story({ args: { value: "https://example.com/keyset.png" } });
+export const WithPreview = meta.story({
+  args: {
+    value: "https://example.com/keyset.png",
+    children: <img src="/logo512.png" alt="Keyset preview" width={160} height={160} />,
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("img", { name: "Keyset preview" })).toBeVisible();
+    await expect(canvas.getByRole("textbox", { name: "Keyset image" })).toHaveValue(
+      "https://example.com/keyset.png",
+    );
+  },
+});
 export const Required = meta.story({ args: { required: true } });
 export const Filled = meta.story({ args: { value: "", variant: "filled" } });
 export const ErrorState = meta.story({

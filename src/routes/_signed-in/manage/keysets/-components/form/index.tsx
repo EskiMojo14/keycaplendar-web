@@ -1,7 +1,7 @@
 import * as f from "@formisch/react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import BEMHelper from "react-bem-helper";
 import type * as v from "valibot";
 
@@ -15,6 +15,8 @@ import { Button } from "#/shared/components/buttons/button";
 import { Checkbox } from "#/shared/components/checkbox";
 import { ResponsiveDatePicker } from "#/shared/components/date-time-pickers/date-picker";
 import { PrecisionDatePicker } from "#/shared/components/date-time-pickers/precision-date-picker";
+import { FileOrUrlInput } from "#/shared/components/file-or-url-input";
+import type { FileOrUrlValue } from "#/shared/components/file-or-url-input";
 import { MarkdownEditor } from "#/shared/components/markdown/editor";
 import { MdSymbol } from "#/shared/components/symbol";
 import { AutocompleteField, TextField } from "#/shared/components/text-field";
@@ -25,6 +27,52 @@ import * as copy from "./copy";
 
 const routeApi = getRouteApi("/_signed-in/manage/keysets");
 const bem = BEMHelper("keyset-form");
+
+interface ImagePreviewProps {
+  value: FileOrUrlValue;
+}
+
+interface PreviewImageProps {
+  src: string;
+}
+
+function PreviewImage({ src }: PreviewImageProps) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return <output>{copy.imagePreviewError}</output>;
+  return (
+    <img
+      {...bem({ element: "image-preview" })}
+      src={src}
+      alt={copy.imagePreview}
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
+function ImagePreview({ value }: ImagePreviewProps) {
+  const [fileUrl, setFileUrl] = useState<{ file: File; url: string } | null>(null);
+
+  useEffect(() => {
+    if (value === null || typeof value === "string") return undefined;
+    const url = URL.createObjectURL(value);
+    // Object URLs must be created and revoked outside render.
+    // oxlint-disable-next-line react/set-state-in-effect
+    setFileUrl({ file: value, url });
+    return () => URL.revokeObjectURL(url);
+  }, [value]);
+
+  const src =
+    typeof value === "string"
+      ? URL.canParse(value.trim())
+        ? value.trim()
+        : null
+      : fileUrl?.file === value
+        ? fileUrl.url
+        : null;
+
+  if (!src) return null;
+  return <PreviewImage key={src} src={src} />;
+}
 
 export interface Props {
   initialInput?: v.InferInput<typeof keysetFormSchema>;
@@ -62,6 +110,7 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
       designers: initialInput?.designers ?? [],
       ic_date: initialInput?.ic_date ?? "",
       details: initialInput?.details ?? "",
+      thumbnail: initialInput?.thumbnail,
       gb_launch: initialInput?.gb_launch ?? null,
       gb_launch_precision: initialInput?.gb_launch_precision ?? "day",
       gb_end: initialInput?.gb_end ?? null,
@@ -224,6 +273,22 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
             )}
           </f.Field>
         </div>
+        <f.Field of={form} path={["thumbnail"]}>
+          {(field) => (
+            <FileOrUrlInput
+              label={copy.fields.thumbnail}
+              name={field.props.name}
+              accept="image/*"
+              value={field.input ?? null}
+              onValueChange={(value) => field.onChange(value ?? undefined)}
+              required
+              disabled={form.isSubmitting}
+              error={f.getDeepError(form, { path: ["thumbnail"] }) ?? undefined}
+            >
+              <ImagePreview value={field.input ?? null} />
+            </FileOrUrlInput>
+          )}
+        </f.Field>
         <div {...bem({ element: "section" })}>
           <fieldset {...bem({ element: "section-group" })}>
             <legend {...bem({ element: "section-label" })}>{copy.fields.groupBuy}</legend>

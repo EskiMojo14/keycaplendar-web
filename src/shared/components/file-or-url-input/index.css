@@ -20,6 +20,14 @@
     letter-spacing: var(--md-sys-typescale-title-medium-letter-spacing);
   }
 
+  &__preview {
+    padding: 8px 16px;
+
+    &:empty {
+      display: none;
+    }
+  }
+
   &__tab-list.tabs__list {
     max-inline-size: calc(100% + 16px);
     margin-inline: -8px;

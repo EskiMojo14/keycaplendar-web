@@ -97,6 +97,15 @@
     inline-size: 100%;
   }
 
+  &__image-preview {
+    max-inline-size: 100%;
+    max-block-size: 16rem;
+    inline-size: 100%;
+    block-size: auto;
+    object-fit: contain;
+    object-position: left;
+  }
+
   &__profile-group,
   &__designers-group {
     display: grid;

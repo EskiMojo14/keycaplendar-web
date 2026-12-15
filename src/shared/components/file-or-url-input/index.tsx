@@ -1,4 +1,5 @@
 import { useId, useLayoutEffect, useRef } from "react";
+import type { ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { FileInput } from "#/shared/components/file-input";
@@ -14,6 +15,7 @@ export type FileOrUrlValue = File | string | null;
 
 export interface FileOrUrlInputProps {
   label: string;
+  children?: ReactNode;
   name?: string;
   form?: string;
   value: FileOrUrlValue;
@@ -40,6 +42,7 @@ function setFile(input: HTMLInputElement, file: File | null) {
 
 export function FileOrUrlInput({
   label,
+  children,
   name,
   form,
   value,
@@ -78,6 +81,7 @@ export function FileOrUrlInput({
         {label}
         {required && <span aria-hidden="true"> *</span>}
       </label>
+      {children && <div {...inputBem({ element: "preview" })}>{children}</div>}
       <Tabs
         variant="secondary"
         value={isUrl ? "url" : "file"}
