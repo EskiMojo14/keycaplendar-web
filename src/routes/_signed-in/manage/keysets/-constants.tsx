@@ -21,4 +21,9 @@ export const keysetFormSchema = v.object({
   designers: v.pipe(v.array(v.string()), v.nonEmpty(copy.required.designers)),
   ic_date: v.pipe(requiredString(copy.required.icDate), v.isoDate(copy.invalid.icDate)),
   details: v.pipe(requiredString(copy.required.details), v.url(copy.invalid.details)),
+  // Markdown indentation and trailing spaces can be significant.
+  notes: v.pipe(
+    v.nullable(v.string()),
+    v.transform((value) => (value?.trim() ? value : null)),
+  ),
 });

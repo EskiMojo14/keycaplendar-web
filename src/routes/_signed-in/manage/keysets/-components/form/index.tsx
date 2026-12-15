@@ -13,6 +13,7 @@ import { keysetFormId, keysetFormSchema } from "#/routes/_signed-in/manage/keyse
 import { getAllProfileOptions } from "#/routes/_signed-in/manage/keysets/-query";
 import { Button } from "#/shared/components/buttons/button";
 import { ResponsiveDatePicker } from "#/shared/components/date-time-pickers/date-picker";
+import { MarkdownEditor } from "#/shared/components/markdown/editor";
 import { MdSymbol } from "#/shared/components/symbol";
 import { AutocompleteField, TextField } from "#/shared/components/text-field";
 import { useAppDispatch } from "#/shared/store/hooks";
@@ -59,6 +60,7 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
       designers: initialInput?.designers ?? [],
       ic_date: initialInput?.ic_date ?? "",
       details: initialInput?.details ?? "",
+      notes: initialInput?.notes ?? "",
     },
   });
   const profileOptions = profiles.data.map((name) => ({ value: name, label: name }));
@@ -209,6 +211,19 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
             )}
           </f.Field>
         </div>
+        <f.Field of={form} path={["notes"]}>
+          {(field) => (
+            <MarkdownEditor
+              label={copy.notes}
+              name={field.props.name}
+              ref={field.props.ref}
+              value={field.input ?? ""}
+              onValueChange={field.onChange}
+              disabled={form.isSubmitting}
+              error={f.getDeepError(form, { path: ["notes"] }) ?? undefined}
+            />
+          )}
+        </f.Field>
       </f.Form>
       <ProfileDialogs onClose={() => queueMicrotask(() => addProfileRef.current?.focus())} />
       <DesignerDialogs onClose={() => queueMicrotask(() => addDesignerRef.current?.focus())} />

@@ -599,6 +599,7 @@ test("keyset editor routes submit new and existing form values", async () => {
   await userEvent.keyboard("{Escape}");
   await userEvent.fill(page.getByRole("textbox", { name: "IC date" }), "31/10/2019");
   await userEvent.fill(page.getByRole("textbox", { name: "Details link" }), "https://example.com");
+  await userEvent.fill(page.getByRole("textbox", { name: "Notes" }), "   ");
   await userEvent.click(save);
   await expect
     .poll(() => log.mock.calls)
@@ -610,6 +611,7 @@ test("keyset editor routes submit new and existing form values", async () => {
         designers: ["Alice"],
         ic_date: "2019-10-31",
         details: "https://example.com",
+        notes: null,
       },
     ]);
 
@@ -625,6 +627,7 @@ test("keyset editor routes submit new and existing form values", async () => {
   await expect
     .element(page.getByRole("textbox", { name: "Details link" }))
     .toHaveValue(katLich.details);
+  await expect.element(page.getByRole("textbox", { name: "Notes" })).toHaveValue(katLich.notes);
   await expect.element(save).toBeVisible();
   await userEvent.fill(page.getByRole("textbox", { name: "Revision" }), " R2 ");
   await userEvent.keyboard("{Enter}");
@@ -639,6 +642,7 @@ test("keyset editor routes submit new and existing form values", async () => {
         designers: ["eskimojo"],
         ic_date: katLich.ic_date,
         details: katLich.details,
+        notes: katLich.notes,
       },
     ]);
 });
