@@ -117,6 +117,9 @@ for (const role of ["editor", "admin"] as const) {
       await expect(page).toHaveURL(`/manage/keysets/edit/${katLich.id}`);
       await expect(page.getByRole("textbox", { name: "Colourway" })).toHaveValue(katLich.colorway);
       await expect(page.getByRole("combobox", { name: "Profile" })).toHaveValue(katLich.profile);
+      await expect(page.getByRole("combobox", { name: "Designers" })).toHaveValue(
+        katLich.designers.join(", "),
+      );
       await expect(
         page.getByRole("navigation").getByRole("button", { name: "Save keyset" }),
       ).toBeVisible();

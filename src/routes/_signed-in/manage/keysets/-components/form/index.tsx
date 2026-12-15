@@ -6,6 +6,8 @@ import BEMHelper from "react-bem-helper";
 import type * as v from "valibot";
 
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
+import { DesignerDialogs } from "#/routes/_signed-in/manage/data/designers/-components/form";
+import { getAllDesigners } from "#/routes/_signed-in/manage/data/designers/-query";
 import { ProfileDialogs } from "#/routes/_signed-in/manage/data/profiles/-components/form";
 import { keysetFormId, keysetFormSchema } from "#/routes/_signed-in/manage/keysets/-constants";
 import { getAllProfileOptions } from "#/routes/_signed-in/manage/keysets/-query";
@@ -29,13 +31,22 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
   const { supabase } = routeApi.useRouteContext();
   const dispatch = useAppDispatch();
   const addProfileRef = useRef<HTMLButtonElement>(null);
+  const addDesignerRef = useRef<HTMLButtonElement>(null);
   const profiles = useSuspenseQuery(getAllProfileOptions(supabase));
+  const designers = useSuspenseQuery(getAllDesigners(supabase));
   useFetchErrorSnackbar({
     failed: profiles.isRefetchError,
     errorUpdatedAt: profiles.errorUpdatedAt,
     message: copy.profilesRefreshError,
     retryLabel: copy.retry,
     retry: () => profiles.refetch(),
+  });
+  useFetchErrorSnackbar({
+    failed: designers.isRefetchError,
+    errorUpdatedAt: designers.errorUpdatedAt,
+    message: copy.designersRefreshError,
+    retryLabel: copy.retry,
+    retry: () => designers.refetch(),
   });
 
   const form = f.useForm({
@@ -44,9 +55,14 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
       profile: initialInput?.profile ?? "",
       colorway: initialInput?.colorway ?? "",
       revision: initialInput?.revision ?? "",
+      designers: initialInput?.designers ?? [],
     },
   });
   const profileOptions = profiles.data.map((name) => ({ value: name, label: name }));
+  const designerOptions = designers.data.map(({ username }) => ({
+    value: username,
+    label: username,
+  }));
 
   return (
     <>
@@ -123,8 +139,45 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
             )}
           </f.Field>
         </div>
+        <div {...bem({ element: "designers-group" })}>
+          <f.Field of={form} path={["designers"]}>
+            {(field) => {
+              const selected = field.input ?? [];
+              const missingOptions = selected
+                .filter((name) => !designerOptions.some((option) => option.value === name))
+                .map((name) => ({ value: name, label: name }));
+              return (
+                <AutocompleteField
+                  label={copy.designers}
+                  leadingIcon={<MdSymbol>person</MdSymbol>}
+                  name={field.props.name}
+                  ref={field.props.ref}
+                  options={[...designerOptions, ...missingOptions]}
+                  multiple
+                  value={selected}
+                  onValueChange={(values) => field.onChange([...values])}
+                  required
+                  disabled={form.isSubmitting}
+                  error={f.getDeepError(form, { path: ["designers"] }) ?? undefined}
+                />
+              );
+            }}
+          </f.Field>
+          <Button
+            ref={addDesignerRef}
+            type="button"
+            color="text"
+            size="extra-small"
+            icon={<MdSymbol>add</MdSymbol>}
+            disabled={form.isSubmitting}
+            onClick={() => dispatch(modalOpened("designer"))}
+          >
+            {copy.addDesigner}
+          </Button>
+        </div>
       </f.Form>
       <ProfileDialogs onClose={() => queueMicrotask(() => addProfileRef.current?.focus())} />
+      <DesignerDialogs onClose={() => queueMicrotask(() => addDesignerRef.current?.focus())} />
     </>
   );
 }

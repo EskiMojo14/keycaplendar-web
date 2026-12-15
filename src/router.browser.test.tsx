@@ -521,6 +521,7 @@ test("Manage navigation transitions follow hierarchy and browser history", async
     http.post("*/rest/v1/rpc/admin_users", () => HttpResponse.json([])),
     http.post("*/rest/v1/rpc/admin_designer_options", () => HttpResponse.json([])),
     http.get("*/rest/v1/profiles", () => HttpResponse.json([])),
+    http.post("*/rest/v1/rpc/designer_management_list", () => HttpResponse.json([])),
   );
   const router = createNavigationRouter();
   const signedIn = router.routesById["/_signed-in"];
@@ -566,6 +567,9 @@ test("keyset editor routes submit new and existing form values", async () => {
   network.use(
     http.get("*/rest/v1/profiles", () => HttpResponse.json([{ name: "KAT" }])),
     http.get("*/rest/v1/keysets", () => HttpResponse.json([katLich])),
+    http.post("*/rest/v1/rpc/designer_management_list", () =>
+      HttpResponse.json([{ username: "eskimojo" }, { username: "Alice" }]),
+    ),
   );
   const router = createNavigationRouter();
   const signedIn = router.routesById["/_signed-in"];
@@ -590,10 +594,15 @@ test("keyset editor routes submit new and existing form values", async () => {
   await userEvent.click(page.getByRole("combobox", { name: "Profile" }));
   await userEvent.click(page.getByRole("option", { name: "KAT" }));
   await userEvent.fill(page.getByRole("textbox", { name: "Colourway" }), "  New set  ");
+  await userEvent.click(page.getByRole("combobox", { name: "Designers" }));
+  await userEvent.click(page.getByRole("option", { name: "Alice" }));
+  await userEvent.keyboard("{Escape}");
   await userEvent.click(save);
   await expect
     .poll(() => log.mock.calls)
-    .toContainEqual([{ profile: "KAT", colorway: "New set", revision: null }]);
+    .toContainEqual([
+      { profile: "KAT", colorway: "New set", revision: null, designers: ["Alice"] },
+    ]);
 
   await router.navigate({ to: "/manage/keysets/edit/$id", params: { id: katLich.id } });
   await expect
@@ -602,12 +611,15 @@ test("keyset editor routes submit new and existing form values", async () => {
   await expect
     .element(page.getByRole("textbox", { name: "Colourway" }))
     .toHaveValue(katLich.colorway);
+  await expect.element(page.getByRole("combobox", { name: "Designers" })).toHaveValue("eskimojo");
   await expect.element(save).toBeVisible();
   await userEvent.fill(page.getByRole("textbox", { name: "Revision" }), " R2 ");
   await userEvent.keyboard("{Enter}");
   await expect
     .poll(() => log.mock.calls)
-    .toContainEqual([{ id: katLich.id, profile: "KAT", colorway: "Lich", revision: "R2" }]);
+    .toContainEqual([
+      { id: katLich.id, profile: "KAT", colorway: "Lich", revision: "R2", designers: ["eskimojo"] },
+    ]);
 });
 
 test("tab transitions ignore search-only navigation and links on another origin", async () => {

@@ -13,6 +13,7 @@ import { createContext, useContext, useState } from "react";
 import { Provider } from "react-redux";
 import { expect, fn, waitFor } from "storybook/test";
 
+import { getAllDesigners } from "#/routes/_signed-in/manage/data/designers/-query";
 import { getAllProfileOptions } from "#/routes/_signed-in/manage/keysets/-query";
 import { makeQueryClient } from "#/shared/lib/query";
 import { makeStore } from "#/shared/store";
@@ -27,11 +28,19 @@ import "./index.css";
 import "./index.stories.css";
 
 const endpoint = "https://keysets.storybook.test/rest/v1/profiles";
+const designerEndpoint = "https://keysets.storybook.test/rest/v1/designers";
+const designerListEndpoint = "https://keysets.storybook.test/rest/v1/rpc/designer_management_list";
 const supabase = createClient<Database>("https://keysets.storybook.test", "storybook-public-key", {
   auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
 });
 const profileNames = ["Cherry", "OEM", "Ortholinear"];
 const profileRows = profileNames.map((name) => ({ name }));
+const designerRows = ["Alice", "Bob"].map((username) => ({
+  username,
+  created_at: "2026-01-01T00:00:00Z",
+  keyset_count: 1,
+  can_delete: true,
+}));
 const KeysetFormStoryContext = createContext<Props | null>(null);
 
 function KeysetFormStoryRoute() {
@@ -45,6 +54,7 @@ function KeysetFormStory(props: Props) {
   const [queryClient] = useState(() => {
     const client = makeQueryClient();
     client.setQueryData(getAllProfileOptions(supabase).queryKey, profileNames);
+    client.setQueryData(getAllDesigners(supabase).queryKey, designerRows);
     return client;
   });
   const [router] = useState(() => {
@@ -94,6 +104,7 @@ const meta = preview.meta({
   beforeEach({ msw }) {
     msw.use(
       http.get(endpoint, () => HttpResponse.json(profileRows)),
+      http.post(designerListEndpoint, () => HttpResponse.json(designerRows)),
       http.get("https://keysets.storybook.test/rest/v1/manufacturers", () => HttpResponse.json([])),
       http.get("https://keysets.storybook.test/rest/v1/materials", () => HttpResponse.json([])),
     );
@@ -108,30 +119,65 @@ export const Create = meta.story({
     await userEvent.click(canvas.getByRole("option", { name: "Cherry" }));
     await userEvent.type(canvas.getByRole("textbox", { name: "Colourway" }), "Retro");
     await userEvent.type(canvas.getByRole("textbox", { name: "Revision" }), "   ");
+    await userEvent.click(canvas.getByRole("combobox", { name: "Designers" }));
+    await userEvent.click(canvas.getByRole("option", { name: "Alice" }));
+    await userEvent.click(canvas.getByRole("option", { name: "Bob" }));
+    await userEvent.keyboard("{Escape}");
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
 
     await expect(args.onSubmit).toHaveBeenCalledWith({
       profile: "Cherry",
       colorway: "Retro",
       revision: null,
+      designers: ["Alice", "Bob"],
     });
   },
 });
 
 export const Edit = meta.story({
   args: {
-    initialInput: { profile: "Ortholinear", colorway: "Classic", revision: "R2-ABC-01" },
+    initialInput: {
+      profile: "Ortholinear",
+      colorway: "Classic",
+      revision: "R2-ABC-01",
+      designers: ["Alice", "Bob"],
+    },
     onSubmit: fn(),
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("combobox", { name: "Profile" })).toHaveValue("Ortholinear");
     await expect(canvas.getByRole("textbox", { name: "Colourway" })).toHaveValue("Classic");
     await expect(canvas.getByRole("textbox", { name: "Revision" })).toHaveValue("R2-ABC-01");
+    await expect(canvas.getByRole("combobox", { name: "Designers" })).toHaveValue("Alice, Bob");
   },
 });
 
 export const EditOnPhone = Edit.extend({
   globals: { viewport: { value: "mobile2", isRotated: false } },
+});
+
+export const SelectedDesignerMissingFromOptions = meta.story({
+  args: {
+    initialInput: {
+      profile: "Cherry",
+      colorway: "Retro",
+      revision: "",
+      designers: ["Former designer"],
+    },
+    onSubmit: fn(),
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    await expect(canvas.getByRole("combobox", { name: "Designers" })).toHaveValue(
+      "Former designer",
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(args.onSubmit).toHaveBeenCalledWith({
+      profile: "Cherry",
+      colorway: "Retro",
+      revision: null,
+      designers: ["Former designer"],
+    });
+  },
 });
 
 export const InvalidColourway = meta.story({
@@ -148,9 +194,21 @@ export const InvalidColourway = meta.story({
   },
 });
 
+export const RequiredDesigner = meta.story({
+  args: {
+    initialInput: { profile: "Cherry", colorway: "Retro", revision: "", designers: [] },
+    onSubmit: fn(),
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(canvas.getByRole("combobox", { name: "Designers" })).toBeInvalid();
+    await expect(args.onSubmit).not.toHaveBeenCalled();
+  },
+});
+
 export const Submitting = meta.story({
   args: {
-    initialInput: { profile: "Cherry", colorway: "Retro", revision: "" },
+    initialInput: { profile: "Cherry", colorway: "Retro", revision: "", designers: ["Alice"] },
     onSubmit: fn(async () => delay(1000)),
   },
   play: async ({ canvas, userEvent, args }) => {
@@ -161,6 +219,51 @@ export const Submitting = meta.story({
     await userEvent.click(save);
     await expect(args.onSubmit).toHaveBeenCalledOnce();
     await waitFor(() => expect(canvas.getByRole("textbox", { name: "Colourway" })).toBeEnabled());
+  },
+});
+
+export const AddDesigner = meta.story({
+  args: { onSubmit: fn() },
+  beforeEach({ msw }) {
+    const rows = [...designerRows];
+    msw.use(
+      http.post(designerListEndpoint, () => HttpResponse.json(rows)),
+      http.post<Record<string, string>, { username: string }>(
+        designerEndpoint,
+        async ({ request }) => {
+          const designer = await request.json();
+          rows.push({
+            ...designer,
+            created_at: "2026-01-01T00:00:00Z",
+            keyset_count: 0,
+            can_delete: true,
+          });
+          return new HttpResponse(null, { status: 201 });
+        },
+      ),
+    );
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.type(canvas.getByRole("textbox", { name: "Colourway" }), "Retro");
+    const addDesigner = canvas.getByRole("button", { name: "Add designer" });
+    await userEvent.click(addDesigner);
+    await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(addDesigner).toHaveFocus());
+    await userEvent.click(addDesigner);
+    await userEvent.type(canvas.getByRole("textbox", { name: "Name" }), "Charlie");
+    await userEvent.click(canvas.getByRole("button", { name: /^Create$/ }));
+    await waitFor(() =>
+      expect(
+        canvas.queryByRole("alertdialog", { name: "Create designer" }),
+      ).not.toBeInTheDocument(),
+    );
+    await waitFor(() => expect(addDesigner).toHaveFocus());
+    await userEvent.click(canvas.getByRole("combobox", { name: "Designers" }));
+    await userEvent.click(canvas.getByRole("option", { name: "Charlie" }));
+    await expect(canvas.getByRole("combobox", { name: "Designers" })).toHaveValue("Charlie");
+    await userEvent.keyboard("{Escape}");
+    await expect(canvas.getByRole("textbox", { name: "Colourway" })).toHaveValue("Retro");
+    await expect(args.onSubmit).not.toHaveBeenCalled();
   },
 });
 

@@ -14,7 +14,7 @@ import { TextField } from "#/shared/components/text-field";
 import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
 import { modalClosed, modalOpened, selectModalProps } from "#/shared/store/ui";
 
-const routeApi = getRouteApi("/_signed-in/manage/data/designers/");
+const routeApi = getRouteApi("/_signed-in/manage");
 const formSchema = v.object({
   username: v.pipe(v.string(), v.minLength(1, copy.usernameRequired)),
 });
@@ -34,9 +34,10 @@ export function CreateDesignerFab() {
 
 interface DesignerFormProps {
   original?: string;
+  onClose?: () => void;
 }
 
-function DesignerForm({ original }: DesignerFormProps) {
+function DesignerForm({ original, onClose }: DesignerFormProps) {
   const { supabase } = routeApi.useRouteContext();
   const dispatch = useAppDispatch();
   const formId = useId();
@@ -53,7 +54,10 @@ function DesignerForm({ original }: DesignerFormProps) {
       onCancel={(event) => {
         if (form.isSubmitting) event.preventDefault();
       }}
-      onClose={() => dispatch(modalClosed("designer"))}
+      onClose={() => {
+        dispatch(modalClosed("designer"));
+        onClose?.();
+      }}
     >
       {({ close, requestClose }) => (
         <DialogContent
@@ -103,15 +107,27 @@ function DesignerForm({ original }: DesignerFormProps) {
   );
 }
 
-function SelectedDesignerDialog({ original }: { original: string }) {
+interface SelectedDesignerDialogProps {
+  original: string;
+  onClose?: () => void;
+}
+
+function SelectedDesignerDialog({ original, onClose }: SelectedDesignerDialogProps) {
   const { supabase } = routeApi.useRouteContext();
   const dispatch = useAppDispatch();
   const { data } = useSuspenseQuery(getAllDesigners(supabase));
   const [designer] = useState(() => data.find((item) => item.username === original));
-  if (designer) return <DesignerForm original={designer.username} />;
+  if (designer) return <DesignerForm original={designer.username} onClose={onClose} />;
 
   return (
-    <Dialog open closedby="closerequest" onClose={() => dispatch(modalClosed("designer"))}>
+    <Dialog
+      open
+      closedby="closerequest"
+      onClose={() => {
+        dispatch(modalClosed("designer"));
+        onClose?.();
+      }}
+    >
       {({ requestClose }) => (
         <DialogContent
           title={copy.edit}
@@ -128,12 +144,20 @@ function SelectedDesignerDialog({ original }: { original: string }) {
   );
 }
 
-export function DesignerDialogs() {
+interface DesignerDialogsProps {
+  onClose?: () => void;
+}
+
+export function DesignerDialogs({ onClose }: DesignerDialogsProps) {
   const selected = useAppSelector((state) => selectModalProps(state, "designer"));
   if (!selected) return null;
   return selected.username === undefined ? (
-    <DesignerForm />
+    <DesignerForm onClose={onClose} />
   ) : (
-    <SelectedDesignerDialog key={selected.username} original={selected.username} />
+    <SelectedDesignerDialog
+      key={selected.username}
+      original={selected.username}
+      onClose={onClose}
+    />
   );
 }
