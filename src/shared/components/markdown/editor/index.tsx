@@ -154,6 +154,7 @@ export interface MarkdownEditorProps extends Pick<
   | "style"
   | "dir"
   | "aria-describedby"
+  | "leadingIcon"
 > {
   value?: string;
   defaultValue?: string;

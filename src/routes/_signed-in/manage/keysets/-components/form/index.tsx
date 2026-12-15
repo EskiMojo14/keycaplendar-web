@@ -197,6 +197,7 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
             {(field) => (
               <ResponsiveDatePicker
                 {...bem({ element: "ic-date" })}
+                leadingIcon={<MdSymbol>forum</MdSymbol>}
                 label={copy.fields.icDate}
                 name={field.props.name}
                 ref={field.props.ref}
@@ -233,6 +234,7 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
                     <f.Field of={form} path={["gb_launch_precision"]}>
                       {(precisionField) => (
                         <PrecisionDatePicker
+                          leadingIcon={<MdSymbol>start</MdSymbol>}
                           label={copy.fields.gbStart}
                           name={dateField.props.name}
                           precisionName={precisionField.props.name}
@@ -251,6 +253,7 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
                   {(field) => (
                     <ResponsiveDatePicker
                       {...bem({ element: "gb-end" })}
+                      leadingIcon={<MdSymbol>horizontal_align_right</MdSymbol>}
                       label={copy.fields.gbEnd}
                       name={field.props.name}
                       ref={field.props.ref}
@@ -275,6 +278,7 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
                     <f.Field of={form} path={["eta_precision"]}>
                       {(precisionField) => (
                         <PrecisionDatePicker
+                          leadingIcon={<MdSymbol>share_eta</MdSymbol>}
                           label={copy.fields.eta}
                           name={dateField.props.name}
                           precisionName={precisionField.props.name}
@@ -294,6 +298,7 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
                     <f.Field of={form} path={["original_eta_precision"]}>
                       {(precisionField) => (
                         <PrecisionDatePicker
+                          leadingIcon={<MdSymbol>history</MdSymbol>}
                           label={copy.fields.originalEta}
                           name={dateField.props.name}
                           precisionName={precisionField.props.name}
@@ -329,6 +334,7 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
                         <f.Field of={form} path={["ship_date_precision"]}>
                           {(precisionField) => (
                             <PrecisionDatePicker
+                              leadingIcon={<MdSymbol>local_shipping</MdSymbol>}
                               label={copy.fields.shipDate}
                               name={dateField.props.name}
                               precisionName={precisionField.props.name}
@@ -352,6 +358,7 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
         <f.Field of={form} path={["notes"]}>
           {(field) => (
             <MarkdownEditor
+              leadingIcon={<MdSymbol>notes</MdSymbol>}
               label={copy.fields.notes}
               name={field.props.name}
               ref={field.props.ref}
