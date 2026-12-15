@@ -102,6 +102,20 @@ export const SupportingText = meta.story({
 export const WithoutSupportingText = SupportingText.extend({
   args: { supportingText: undefined },
 });
+export const LongOptions = meta.story({
+  args: {
+    options: Array.from({ length: 20 }, (_, index) => ({
+      value: `profile-${index}`,
+      label: `Profile ${index + 1}`,
+    })),
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Toggle Profile options" }));
+    await waitFor(() => expect(canvas.getByRole("listbox", { name: "Profile" })).toBeVisible());
+    await expect(canvas.getByRole("combobox", { name: "Profile" })).toHaveValue("");
+    await expect(args.onValueChange).not.toHaveBeenCalled();
+  },
+});
 export const Selected = meta.story({ args: { defaultValue: "cherry" } });
 export const ClearSelection = meta.story({
   args: { defaultValue: "cherry" },

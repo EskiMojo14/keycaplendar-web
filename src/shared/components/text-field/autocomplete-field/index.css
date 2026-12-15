@@ -11,6 +11,20 @@
     inline-size: var(--popover-anchor-width, 280px);
     min-inline-size: 0;
     max-inline-size: calc(100vw - 16px);
+    max-block-size: min(
+      calc(8 * max(48px, 48px + var(--md-density-px)) + 4px),
+      var(--menu-max-height, 100dvh)
+    );
+
+    @supports (position-area: block-end) {
+      position-area: var(--popover-position-area, block-end span-inline-end);
+      position-try-fallbacks: flip-inline;
+    }
+
+    &.menu-sheet,
+    &.menu-sheet:is(:popover-open, .\:popover-open) {
+      translate: none;
+    }
   }
 
   &__empty {
