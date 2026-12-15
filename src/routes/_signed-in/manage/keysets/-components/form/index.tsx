@@ -12,6 +12,7 @@ import { ProfileDialogs } from "#/routes/_signed-in/manage/data/profiles/-compon
 import { keysetFormId, keysetFormSchema } from "#/routes/_signed-in/manage/keysets/-constants";
 import { getAllProfileOptions } from "#/routes/_signed-in/manage/keysets/-query";
 import { Button } from "#/shared/components/buttons/button";
+import { ResponsiveDatePicker } from "#/shared/components/date-time-pickers/date-picker";
 import { MdSymbol } from "#/shared/components/symbol";
 import { AutocompleteField, TextField } from "#/shared/components/text-field";
 import { useAppDispatch } from "#/shared/store/hooks";
@@ -56,6 +57,8 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
       colorway: initialInput?.colorway ?? "",
       revision: initialInput?.revision ?? "",
       designers: initialInput?.designers ?? [],
+      ic_date: initialInput?.ic_date ?? "",
+      details: initialInput?.details ?? "",
     },
   });
   const profileOptions = profiles.data.map((name) => ({ value: name, label: name }));
@@ -174,6 +177,37 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
           >
             {copy.addDesigner}
           </Button>
+        </div>
+        <div {...bem({ element: "date-link-fields" })}>
+          <f.Field of={form} path={["ic_date"]}>
+            {(field) => (
+              <ResponsiveDatePicker
+                {...bem({ element: "ic-date" })}
+                label={copy.icDate}
+                name={field.props.name}
+                ref={field.props.ref}
+                value={field.input || null}
+                onValueChange={(value) => field.onChange(value ?? "")}
+                required
+                disabled={form.isSubmitting}
+                error={f.getDeepError(form, { path: ["ic_date"] }) ?? undefined}
+              />
+            )}
+          </f.Field>
+          <f.Field of={form} path={["details"]}>
+            {(field) => (
+              <TextField
+                {...field.props}
+                type="url"
+                label={copy.details}
+                leadingIcon={<MdSymbol>link</MdSymbol>}
+                value={field.input}
+                required
+                disabled={form.isSubmitting}
+                error={f.getDeepError(form, { path: ["details"] }) ?? undefined}
+              />
+            )}
+          </f.Field>
         </div>
       </f.Form>
       <ProfileDialogs onClose={() => queueMicrotask(() => addProfileRef.current?.focus())} />

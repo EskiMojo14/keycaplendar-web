@@ -597,11 +597,20 @@ test("keyset editor routes submit new and existing form values", async () => {
   await userEvent.click(page.getByRole("combobox", { name: "Designers" }));
   await userEvent.click(page.getByRole("option", { name: "Alice" }));
   await userEvent.keyboard("{Escape}");
+  await userEvent.fill(page.getByRole("textbox", { name: "IC date" }), "31/10/2019");
+  await userEvent.fill(page.getByRole("textbox", { name: "Details link" }), "https://example.com");
   await userEvent.click(save);
   await expect
     .poll(() => log.mock.calls)
     .toContainEqual([
-      { profile: "KAT", colorway: "New set", revision: null, designers: ["Alice"] },
+      {
+        profile: "KAT",
+        colorway: "New set",
+        revision: null,
+        designers: ["Alice"],
+        ic_date: "2019-10-31",
+        details: "https://example.com",
+      },
     ]);
 
   await router.navigate({ to: "/manage/keysets/edit/$id", params: { id: katLich.id } });
@@ -612,13 +621,25 @@ test("keyset editor routes submit new and existing form values", async () => {
     .element(page.getByRole("textbox", { name: "Colourway" }))
     .toHaveValue(katLich.colorway);
   await expect.element(page.getByRole("combobox", { name: "Designers" })).toHaveValue("eskimojo");
+  await expect.element(page.getByRole("textbox", { name: "IC date" })).toHaveValue("31/10/2019");
+  await expect
+    .element(page.getByRole("textbox", { name: "Details link" }))
+    .toHaveValue(katLich.details);
   await expect.element(save).toBeVisible();
   await userEvent.fill(page.getByRole("textbox", { name: "Revision" }), " R2 ");
   await userEvent.keyboard("{Enter}");
   await expect
     .poll(() => log.mock.calls)
     .toContainEqual([
-      { id: katLich.id, profile: "KAT", colorway: "Lich", revision: "R2", designers: ["eskimojo"] },
+      {
+        id: katLich.id,
+        profile: "KAT",
+        colorway: "Lich",
+        revision: "R2",
+        designers: ["eskimojo"],
+        ic_date: katLich.ic_date,
+        details: katLich.details,
+      },
     ]);
 });
 

@@ -20,7 +20,9 @@ export function keysetEditorOptions(supabase: AppSupabaseClient, id: string) {
     queryFn: async ({ signal }) => {
       const { data, error } = await supabase
         .from("keysets")
-        .select("id, profile, colorway, revision, ...designers(designers:username)")
+        .select(
+          "id, profile, colorway, revision, ic_date, details, ...designers(designers:username)",
+        )
         .eq("id", id)
         .abortSignal(signal)
         .maybeSingle();
