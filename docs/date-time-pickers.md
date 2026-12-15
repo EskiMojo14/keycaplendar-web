@@ -208,11 +208,11 @@ while incomplete. Unknown parts use the first day of the period: March 2026 is
 Store the precision alongside the date; the string alone cannot distinguish
 these meanings. No timezone or timestamp conversion is involved.
 
-Catalogue launch dates, ETAs, keyset ship dates, and vendor listing ship dates
-use day, month, quarter, or year precision. The database requires dates to be
-normalised to the start of their period, including writes that do not use the
-picker. Optional dates and their precision must either both be present or both
-be null.
+Catalogue launch dates, keyset and vendor listing ETAs, keyset ship dates, and
+vendor listing ship dates use day, month, quarter, or year precision. The
+database requires dates to be normalised to the start of their period, including
+writes that do not use the picker. Optional dates and their precision must
+either both be present or both be null.
 
 Years must contain four digits, from `0001` to `9999`. Invalid years return
 `null` and show feedback after blur. Partial entries remain editable when the

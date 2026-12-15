@@ -86,9 +86,13 @@ export function listingShipDate(date: string, precision: Keyset["ship_date_preci
   return `Shipped ${shippingDate(date, precision)}`;
 }
 
-export function listingShipDateFor(vendorName: string, regions?: string) {
+export function listingEta(date: string, precision: NonNullable<Keyset["eta_precision"]>) {
+  return `ETA ${shippingDate(date, precision)}`;
+}
+
+export function listingShippingDetailsFor(vendorName: string, regions?: string) {
   const location = regions ? ` in ${regions}` : "";
-  return `Ship date for ${vendorName}${location}`;
+  return `Shipping details for ${vendorName}${location}`;
 }
 
 export function sculpts(values: Array<string>) {

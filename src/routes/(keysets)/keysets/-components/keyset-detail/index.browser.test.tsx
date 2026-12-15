@@ -87,6 +87,8 @@ test("opens the sales image below vendors and restores focus on close", async ()
             regions: ["Europe"],
             url: null,
             gb_end: null,
+            eta: null,
+            eta_precision: null,
             ship_date: null,
             ship_date_precision: null,
             kit_prices: [],
@@ -338,6 +340,8 @@ test("listing rows expand to show prices while keeping vendor links available", 
             regions: ["America"],
             url: "https://divinikey.com/products/swg-space-cadet-keycaps",
             gb_end: "2020-02-02",
+            eta: null,
+            eta_precision: null,
             ship_date: null,
             ship_date_precision: null,
             kit_prices: [{ id: 1, name: "Classic Base", amount: 65, currency: "USD" }],
@@ -348,6 +352,8 @@ test("listing rows expand to show prices while keeping vendor links available", 
             regions: ["Europe"],
             url: "https://oblotzky.industries/products/swg-cadet",
             gb_end: "2020-01-31",
+            eta: null,
+            eta_precision: null,
             ship_date: null,
             ship_date_precision: null,
             kit_prices: [],
@@ -358,6 +364,8 @@ test("listing rows expand to show prices while keeping vendor links available", 
             regions: ["Asia"],
             url: null,
             gb_end: null,
+            eta: null,
+            eta_precision: null,
             ship_date: null,
             ship_date_precision: null,
             kit_prices: [],
@@ -406,6 +414,8 @@ test("shows prices without a non-functional action when a vendor has no URL", as
             regions: ["Asia"],
             url: null,
             gb_end: null,
+            eta: null,
+            eta_precision: null,
             ship_date: null,
             ship_date_precision: null,
             kit_prices: [{ id: 1, name: "Base Kit", amount: 65, currency: "USD" }],
@@ -434,6 +444,8 @@ test("shows a vendor end date when the set has no end date", async () => {
             regions: null,
             url: "https://divinikey.com",
             gb_end: "2020-02-02",
+            eta: null,
+            eta_precision: null,
             ship_date: null,
             ship_date_precision: null,
             kit_prices: [],
@@ -444,6 +456,86 @@ test("shows a vendor end date when the set has no end date", async () => {
   );
   await expect.element(page.getByText("Ends 2 Feb 2020")).toBeVisible();
   await expect.element(page.getByRole("link", { name: "Open Divinikey listing" })).toBeVisible();
+});
+
+test("shows an ETA alongside a vendor's ship date", async () => {
+  await page.renderWithProviders(
+    <KeysetDetail
+      keyset={{
+        ...katLich,
+        thumbnail: "",
+        listings: [
+          {
+            listing_id: 1,
+            vendor_name: "Divinikey",
+            regions: ["America"],
+            url: null,
+            gb_end: null,
+            eta: "2027-04-01",
+            eta_precision: "month",
+            ship_date: "2027-10-01",
+            ship_date_precision: "month",
+            kit_prices: [],
+          },
+        ],
+      }}
+    />,
+  );
+
+  await expect.element(page.getByText("ETA Apr 2027", { exact: true })).not.toBeVisible();
+  await expect.element(page.getByText("Shipped Oct 2027", { exact: true })).not.toBeVisible();
+  await page.getByText("Divinikey", { exact: true }).click();
+
+  const shippingDetails = page.getByRole("list", {
+    name: "Shipping details for Divinikey in America",
+  });
+  await expect.element(shippingDetails).toBeVisible();
+  await expect.element(shippingDetails.getByText("ETA Apr 2027", { exact: true })).toBeVisible();
+  await expect
+    .element(shippingDetails.getByText("Shipped Oct 2027", { exact: true }))
+    .toBeVisible();
+});
+
+test("a vendor ETA makes the listing expandable without a ship date", async () => {
+  await page.renderWithProviders(
+    <KeysetDetail
+      keyset={{
+        ...katLich,
+        thumbnail: "",
+        listings: [
+          {
+            listing_id: 1,
+            vendor_name: "Oblotzky Industries",
+            regions: ["Europe"],
+            url: null,
+            gb_end: null,
+            eta: "2027-04-01",
+            eta_precision: "quarter",
+            ship_date: null,
+            ship_date_precision: null,
+            kit_prices: [],
+          },
+        ],
+      }}
+    />,
+  );
+
+  await expect.element(page.getByText("ETA Q2 2027", { exact: true })).not.toBeVisible();
+  const summary = page
+    .getByText("Oblotzky Industries", { exact: true })
+    .element()
+    .closest("summary");
+  if (!summary) throw new Error("Missing listing disclosure");
+  summary.focus();
+  await userEvent.keyboard("{Enter}");
+  await expect
+    .element(
+      page.getByRole("list", {
+        name: "Shipping details for Oblotzky Industries in Europe",
+      }),
+    )
+    .toBeVisible();
+  await expect.element(page.getByText("ETA Q2 2027", { exact: true })).toBeVisible();
 });
 
 test("shows kit prices without a listing below the vendor list", async () => {
@@ -459,6 +551,8 @@ test("shows kit prices without a listing below the vendor list", async () => {
             regions: ["America"],
             url: "https://divinikey.com/products/swg-space-cadet-keycaps",
             gb_end: null,
+            eta: null,
+            eta_precision: null,
             ship_date: null,
             ship_date_precision: null,
             kit_prices: [{ id: 1, name: "Listed Base", amount: 65, currency: "USD" }],

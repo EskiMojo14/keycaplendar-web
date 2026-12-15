@@ -18,6 +18,8 @@ const meta = preview.meta({
         regions: ["America"],
         url: "https://divinikey.com/products/swg-space-cadet-keycaps",
         gb_end: "2026-11-15",
+        eta: null,
+        eta_precision: null,
         ship_date: null,
         ship_date_precision: null,
         kit_prices: [{ id: 1, name: "Classic Base", amount: 65, currency: "USD" }],
@@ -47,6 +49,8 @@ export const VendorEndDates = meta.story({
         regions: ["America"],
         url: "https://divinikey.com/products/swg-space-cadet-keycaps",
         gb_end: "2026-11-15",
+        eta: null,
+        eta_precision: null,
         ship_date: "2026-10-01",
         ship_date_precision: "month",
         kit_prices: [{ id: 1, name: "Classic Base", amount: 65, currency: "USD" }],
@@ -57,6 +61,8 @@ export const VendorEndDates = meta.story({
         regions: ["Europe"],
         url: "https://oblotzky.industries/products/swg-cadet",
         gb_end: "2026-11-20",
+        eta: null,
+        eta_precision: null,
         ship_date: null,
         ship_date_precision: null,
         kit_prices: [],
@@ -67,6 +73,8 @@ export const VendorEndDates = meta.story({
         regions: null,
         url: null,
         gb_end: "2026-11-25",
+        eta: null,
+        eta_precision: null,
         ship_date: null,
         ship_date_precision: null,
         kit_prices: [],
@@ -77,6 +85,8 @@ export const VendorEndDates = meta.story({
         regions: ["Canada"],
         url: null,
         gb_end: "2026-11-12",
+        eta: null,
+        eta_precision: null,
         ship_date: null,
         ship_date_precision: null,
         kit_prices: [],
@@ -108,6 +118,8 @@ export const PricesWithoutListingLink = meta.story({
         regions: ["Asia"],
         url: null,
         gb_end: null,
+        eta: null,
+        eta_precision: null,
         ship_date: null,
         ship_date_precision: null,
         kit_prices: [{ id: 1, name: "Base Kit", amount: 65, currency: "USD" }],
@@ -123,7 +135,7 @@ export const PricesWithoutListingLink = meta.story({
   },
 });
 
-export const VendorShipDate = meta.story({
+export const VendorShippingDates = meta.story({
   args: {
     listings: [
       {
@@ -132,7 +144,9 @@ export const VendorShipDate = meta.story({
         regions: ["United Kingdom"],
         url: null,
         gb_end: null,
-        ship_date: "2023-10-01",
+        eta: "2027-04-01",
+        eta_precision: "quarter",
+        ship_date: "2027-10-01",
         ship_date_precision: "month",
         kit_prices: [],
       },
@@ -140,13 +154,43 @@ export const VendorShipDate = meta.story({
     kitPrices: [],
   },
   play: async ({ canvas, userEvent }) => {
-    await expect(canvas.getByText("Shipped Oct 2023", { exact: true })).not.toBeVisible();
+    await expect(canvas.getByText("ETA Q2 2027", { exact: true })).not.toBeVisible();
+    await expect(canvas.getByText("Shipped Oct 2027", { exact: true })).not.toBeVisible();
     await userEvent.click(canvas.getByText("proto[Typist]", { exact: true }));
     await expect(
       canvas.getByRole("list", {
-        name: "Ship date for proto[Typist] in United Kingdom",
+        name: "Shipping details for proto[Typist] in United Kingdom",
       }),
     ).toBeVisible();
-    await expect(canvas.getByText("Shipped Oct 2023", { exact: true })).toBeVisible();
+    await expect(canvas.getByText("ETA Q2 2027", { exact: true })).toBeVisible();
+    await expect(canvas.getByText("Shipped Oct 2027", { exact: true })).toBeVisible();
+  },
+});
+
+export const VendorEtaOnly = meta.story({
+  args: {
+    listings: [
+      {
+        listing_id: 1,
+        vendor_name: "Oblotzky Industries",
+        regions: ["Europe"],
+        url: null,
+        gb_end: null,
+        eta: "2027-04-01",
+        eta_precision: "quarter",
+        ship_date: null,
+        ship_date_precision: null,
+        kit_prices: [],
+      },
+    ],
+    kitPrices: [],
+  },
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.getByText("ETA Q2 2027", { exact: true })).not.toBeVisible();
+    await userEvent.click(canvas.getByText("Oblotzky Industries", { exact: true }));
+    await expect(
+      canvas.getByRole("list", { name: "Shipping details for Oblotzky Industries in Europe" }),
+    ).toBeVisible();
+    await expect(canvas.getByText("ETA Q2 2027", { exact: true })).toBeVisible();
   },
 });

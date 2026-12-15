@@ -60,6 +60,11 @@ function ListingItem({ listing, groupBuyEnd }: ListingItemProps) {
     listing.ship_date && listing.ship_date_precision
       ? copy.listingShipDate(listing.ship_date, listing.ship_date_precision)
       : undefined;
+  const eta =
+    listing.eta && listing.eta_precision
+      ? copy.listingEta(listing.eta, listing.eta_precision)
+      : undefined;
+  const shippingDetails = eta || shipDate;
   const supporting =
     regions || endDate ? (
       <>
@@ -76,10 +81,10 @@ function ListingItem({ listing, groupBuyEnd }: ListingItemProps) {
       }
     : {};
 
-  if (kitPrices.length === 0 && !shipDate) {
+  if (kitPrices.length === 0 && !shippingDetails) {
     return (
       <ListItem
-        leading={<MdSymbol aria-hidden="true">storefront</MdSymbol>}
+        leading={<MdSymbol>storefront</MdSymbol>}
         trailing={listing.url ? <MdSymbol>open_in_new</MdSymbol> : undefined}
         supporting={supporting}
         threeLine={Boolean(endDate)}
@@ -101,7 +106,7 @@ function ListingItem({ listing, groupBuyEnd }: ListingItemProps) {
   return (
     <ExpandableListItem
       headline={listing.vendor_name}
-      leading={<MdSymbol aria-hidden="true">storefront</MdSymbol>}
+      leading={<MdSymbol>storefront</MdSymbol>}
       supporting={supporting}
       threeLine={Boolean(endDate)}
       trailingAction={
@@ -117,11 +122,12 @@ function ListingItem({ listing, groupBuyEnd }: ListingItemProps) {
         ) : undefined
       }
     >
-      {shipDate && (
-        <List aria-label={copy.listingShipDateFor(listing.vendor_name, regions)}>
-          <ListItem leading={<MdSymbol aria-hidden="true">local_shipping</MdSymbol>}>
-            {shipDate}
-          </ListItem>
+      {shippingDetails && (
+        <List aria-label={copy.listingShippingDetailsFor(listing.vendor_name, regions)}>
+          {eta && <ListItem leading={<MdSymbol>share_eta</MdSymbol>}>{eta}</ListItem>}
+          {shipDate && (
+            <ListItem leading={<MdSymbol>local_shipping</MdSymbol>}>{shipDate}</ListItem>
+          )}
         </List>
       )}
       {kitPrices.length > 0 && (

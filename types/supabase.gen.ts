@@ -528,6 +528,8 @@ export type Database = {
       listings: {
         Row: {
           created_at: string;
+          eta: string | null;
+          eta_precision: Database["public"]["Enums"]["date_precision"] | null;
           gb_end: string | null;
           keyset_id: string;
           listing_id: number;
@@ -540,6 +542,8 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           created_at?: string;
+          eta?: string | null;
+          eta_precision?: Database["public"]["Enums"]["date_precision"] | null;
           gb_end?: string | null;
           keyset_id: string;
           listing_id?: never;
@@ -551,6 +555,8 @@ export type Database = {
         };
         Update: {
           created_at?: string;
+          eta?: string | null;
+          eta_precision?: Database["public"]["Enums"]["date_precision"] | null;
           gb_end?: string | null;
           keyset_id?: string;
           listing_id?: never;
