@@ -26,6 +26,17 @@
   min-inline-size: 0;
 }
 
+.keyset-form__gb-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  align-items: end;
+  gap: 1rem;
+}
+
+.keyset-form__gb-fields > * {
+  min-inline-size: 0;
+}
+
 .keyset-form__colorway {
   inline-size: 100%;
 }
@@ -75,11 +86,13 @@
 
 @container keyset-form (inline-size < 40rem) {
   .keyset-form__name-fields,
-  .keyset-form__date-link-fields {
+  .keyset-form__date-link-fields,
+  .keyset-form__gb-fields {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .keyset-form__ic-date > .text-field {
+  .keyset-form__ic-date > .text-field,
+  .keyset-form__gb-end > .text-field {
     inline-size: 100%;
   }
 

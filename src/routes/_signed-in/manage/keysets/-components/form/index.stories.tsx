@@ -11,7 +11,7 @@ import {
 import { delay, http, HttpResponse } from "msw";
 import { createContext, useContext, useState } from "react";
 import { Provider } from "react-redux";
-import { expect, fn, waitFor } from "storybook/test";
+import { expect, fn, waitFor, within } from "storybook/test";
 
 import { getAllDesigners } from "#/routes/_signed-in/manage/data/designers/-query";
 import { getAllProfileOptions } from "#/routes/_signed-in/manage/keysets/-query";
@@ -128,6 +128,10 @@ export const Create = meta.story({
       canvas.getByRole("textbox", { name: "Details link" }),
       "https://example.com",
     );
+    const precision = within(canvas.getByRole("group", { name: "GB start precision" }));
+    await userEvent.type(canvas.getByRole("textbox", { name: "Day" }), "15/03/2026");
+    await userEvent.click(precision.getByRole("button", { name: "Month" }));
+    await userEvent.type(canvas.getByRole("textbox", { name: "GB end" }), "25/04/2026");
     await userEvent.type(canvas.getByRole("textbox", { name: "Notes" }), "  **Ready**  ");
     await userEvent.click(canvas.getByRole("tab", { name: "Preview" }));
     await expect(canvas.getByText("Ready")).toBeVisible();
@@ -140,6 +144,9 @@ export const Create = meta.story({
       designers: ["Alice", "Bob"],
       ic_date: "2019-10-31",
       details: "https://example.com",
+      gb_launch: "2026-03-01",
+      gb_launch_precision: "month",
+      gb_end: "2026-04-25",
       notes: "  **Ready**  ",
     });
   },
@@ -154,6 +161,9 @@ export const Edit = meta.story({
       designers: ["Alice", "Bob"],
       ic_date: "2019-10-31",
       details: "https://example.com",
+      gb_launch: "2020-04-01",
+      gb_launch_precision: "quarter",
+      gb_end: "2020-07-31",
       notes: "**Designed** with care.",
     },
     onSubmit: fn(),
@@ -164,6 +174,14 @@ export const Edit = meta.story({
     await expect(canvas.getByRole("textbox", { name: "Revision" })).toHaveValue("R2-ABC-01");
     await expect(canvas.getByRole("combobox", { name: "Designers" })).toHaveValue("Alice, Bob");
     await expect(canvas.getByRole("textbox", { name: "IC date" })).toHaveValue("31/10/2019");
+    const precision = within(canvas.getByRole("group", { name: "GB start precision" }));
+    await expect(precision.getByRole("button", { name: "Quarter" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(canvas.getByRole("combobox", { name: "Quarter" })).toHaveValue("Q2");
+    await expect(canvas.getByRole("textbox", { name: "Year" })).toHaveValue("2020");
+    await expect(canvas.getByRole("textbox", { name: "GB end" })).toHaveValue("31/07/2020");
     await expect(canvas.getByRole("textbox", { name: "Details link" })).toHaveValue(
       "https://example.com",
     );
@@ -177,6 +195,21 @@ export const EditOnPhone = Edit.extend({
   globals: { viewport: { value: "mobile2", isRotated: false } },
 });
 
+export const ClearGbDates = Edit.extend({
+  play: async ({ canvas, userEvent, args }) => {
+    const precision = within(canvas.getByRole("group", { name: "GB start precision" }));
+    await userEvent.click(precision.getByRole("button", { name: "Day" }));
+    await userEvent.clear(canvas.getByRole("textbox", { name: "Day" }));
+    await userEvent.tab();
+    await userEvent.clear(canvas.getByRole("textbox", { name: "GB end" }));
+    await userEvent.tab();
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(args.onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ gb_launch: null, gb_launch_precision: "day", gb_end: null }),
+    );
+  },
+});
+
 export const SelectedDesignerMissingFromOptions = meta.story({
   args: {
     initialInput: {
@@ -186,6 +219,9 @@ export const SelectedDesignerMissingFromOptions = meta.story({
       designers: ["Former designer"],
       ic_date: "2019-10-31",
       details: "https://example.com",
+      gb_launch: null,
+      gb_launch_precision: "day",
+      gb_end: null,
       notes: null,
     },
     onSubmit: fn(),
@@ -202,6 +238,9 @@ export const SelectedDesignerMissingFromOptions = meta.story({
       designers: ["Former designer"],
       ic_date: "2019-10-31",
       details: "https://example.com",
+      gb_launch: null,
+      gb_launch_precision: "day",
+      gb_end: null,
       notes: null,
     });
   },
@@ -216,6 +255,9 @@ export const InvalidColourway = meta.story({
       designers: ["Alice"],
       ic_date: "2019-10-31",
       details: "https://example.com",
+      gb_launch: null,
+      gb_launch_precision: "day",
+      gb_end: null,
       notes: null,
     },
     onSubmit: fn(),
@@ -238,6 +280,9 @@ export const RequiredDesigner = meta.story({
       designers: [],
       ic_date: "2019-10-31",
       details: "https://example.com",
+      gb_launch: null,
+      gb_launch_precision: "day",
+      gb_end: null,
       notes: null,
     },
     onSubmit: fn(),
@@ -258,6 +303,9 @@ export const Submitting = meta.story({
       designers: ["Alice"],
       ic_date: "2019-10-31",
       details: "https://example.com",
+      gb_launch: null,
+      gb_launch_precision: "day",
+      gb_end: null,
       notes: null,
     },
     onSubmit: fn(async () => delay(1000)),
@@ -283,6 +331,9 @@ export const InvalidDetailsLink = meta.story({
       designers: ["Alice"],
       ic_date: "2019-10-31",
       details: "not a URL",
+      gb_launch: null,
+      gb_launch_precision: "day",
+      gb_end: null,
       notes: null,
     },
     onSubmit: fn(),
@@ -310,6 +361,9 @@ export const RequiredIcDate = meta.story({
       designers: ["Alice"],
       ic_date: "",
       details: "https://example.com",
+      gb_launch: null,
+      gb_launch_precision: "day",
+      gb_end: null,
       notes: null,
     },
     onSubmit: fn(),

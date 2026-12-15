@@ -8,6 +8,8 @@ export const designers = "Designers";
 export const addDesigner = "Add designer";
 export const icDate = "IC date";
 export const details = "Details link";
+export const gbStart = "GB start";
+export const gbEnd = "GB end";
 export const notes = "Notes";
 export const required = {
   profile: "Profile is required",
@@ -19,6 +21,8 @@ export const required = {
 export const invalid = {
   icDate: "Enter a valid IC date",
   details: "Enter a valid URL",
+  gbStart: "Enter a valid GB start date",
+  gbEnd: "Enter a valid GB end date",
 };
 export const save = "Save keyset";
 export const profilesRefreshError = "Could not refresh profile options.";
