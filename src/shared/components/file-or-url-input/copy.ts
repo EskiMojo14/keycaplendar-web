@@ -1,3 +1,3 @@
 export const file = "File";
 export const url = "URL";
-export const tabListLabel = (label: string) => `${label} source`;
+export const sourceLabel = (label: string) => `${label} source`;

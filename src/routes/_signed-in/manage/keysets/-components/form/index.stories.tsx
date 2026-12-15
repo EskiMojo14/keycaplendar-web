@@ -292,14 +292,29 @@ export const ImageUrl = Edit.extend({
 
 export const RequiredImage = Edit.extend({
   play: async ({ canvas, userEvent, args }) => {
-    await userEvent.click(canvas.getByRole("tab", { name: "File" }));
+    await userEvent.clear(canvas.getByRole("textbox", { name: "Keyset image" }));
     await expect(
       canvas.queryByRole("img", { name: "Keyset image preview" }),
     ).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
     await expect(args.onSubmit).not.toHaveBeenCalled();
-    const imagePanel = canvas.getByRole("tabpanel", { name: "File" });
-    await expect(within(imagePanel).getByText("Keyset image is required")).toBeVisible();
+    await expect(canvas.getByRole("textbox", { name: "Keyset image" })).toHaveAccessibleDescription(
+      "Keyset image is required",
+    );
+  },
+});
+
+export const RetainedImage = Edit.extend({
+  play: async ({ canvas, userEvent, args }) => {
+    const image = canvas.getByRole("textbox", { name: "Keyset image" });
+    if (!(image instanceof HTMLInputElement)) throw new Error("Expected an image URL input");
+    const imageUrl = image.value;
+    await userEvent.click(canvas.getByRole("button", { name: "File" }));
+    await expect(canvas.getByRole("img", { name: "Keyset image preview" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(args.onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ thumbnail: imageUrl }),
+    );
   },
 });
 
