@@ -41,6 +41,18 @@ const designerRows = ["Alice", "Bob"].map((username) => ({
   keyset_count: 1,
   can_delete: true,
 }));
+const emptyEtaInput = {
+  eta: null,
+  eta_precision: "day",
+  original_eta: null,
+  original_eta_precision: "day",
+} as const;
+const emptyEtaOutput = {
+  eta: null,
+  eta_precision: null,
+  original_eta: null,
+  original_eta_precision: null,
+};
 const KeysetFormStoryContext = createContext<Props | null>(null);
 
 function KeysetFormStoryRoute() {
@@ -129,9 +141,29 @@ export const Create = meta.story({
       "https://example.com",
     );
     const precision = within(canvas.getByRole("group", { name: "GB start precision" }));
-    await userEvent.type(canvas.getByRole("textbox", { name: "Day" }), "15/03/2026");
+    const gbStart = within(canvas.getByRole("group", { name: /^GB start$/ }));
+    await userEvent.type(gbStart.getByRole("textbox", { name: "Day" }), "15/03/2026");
     await userEvent.click(precision.getByRole("button", { name: "Month" }));
     await userEvent.type(canvas.getByRole("textbox", { name: "GB end" }), "25/04/2026");
+    const eta = within(canvas.getByRole("group", { name: /^ETA$/ }));
+    await userEvent.type(eta.getByRole("textbox", { name: "Day" }), "15/06/2026");
+    await userEvent.click(
+      within(canvas.getByRole("group", { name: "ETA precision" })).getByRole("button", {
+        name: "Quarter",
+      }),
+    );
+    const originalEta = within(canvas.getByRole("group", { name: /^Original ETA$/ }));
+    await userEvent.type(originalEta.getByRole("textbox", { name: "Day" }), "12/05/2026");
+    await userEvent.click(
+      within(canvas.getByRole("group", { name: "Original ETA precision" })).getByRole("button", {
+        name: "Month",
+      }),
+    );
+    await userEvent.click(canvas.getByRole("checkbox", { name: "Shipped" }));
+    const shipDate = within(canvas.getByRole("group", { name: /^Ship date$/ }));
+    await userEvent.type(shipDate.getByRole("textbox", { name: "Day" }), "12/05/2026");
+    const shipPrecision = within(canvas.getByRole("group", { name: "Ship date precision" }));
+    await userEvent.click(shipPrecision.getByRole("button", { name: "Month" }));
     await userEvent.type(canvas.getByRole("textbox", { name: "Notes" }), "  **Ready**  ");
     await userEvent.click(canvas.getByRole("tab", { name: "Preview" }));
     await expect(canvas.getByText("Ready")).toBeVisible();
@@ -147,6 +179,13 @@ export const Create = meta.story({
       gb_launch: "2026-03-01",
       gb_launch_precision: "month",
       gb_end: "2026-04-25",
+      eta: "2026-04-01",
+      eta_precision: "quarter",
+      original_eta: "2026-05-01",
+      original_eta_precision: "month",
+      shipped: true,
+      ship_date: "2026-05-01",
+      ship_date_precision: "month",
       notes: "  **Ready**  ",
     });
   },
@@ -164,6 +203,13 @@ export const Edit = meta.story({
       gb_launch: "2020-04-01",
       gb_launch_precision: "quarter",
       gb_end: "2020-07-31",
+      eta: "2022-04-01",
+      eta_precision: "month",
+      original_eta: "2023-01-01",
+      original_eta_precision: "year",
+      shipped: true,
+      ship_date: "2021-01-01",
+      ship_date_precision: "year",
       notes: "**Designed** with care.",
     },
     onSubmit: fn(),
@@ -180,8 +226,12 @@ export const Edit = meta.story({
       "true",
     );
     await expect(canvas.getByRole("combobox", { name: "Quarter" })).toHaveValue("Q2");
-    await expect(canvas.getByRole("textbox", { name: "Year" })).toHaveValue("2020");
+    await expect(canvas.getByDisplayValue("2020")).toBeVisible();
     await expect(canvas.getByRole("textbox", { name: "GB end" })).toHaveValue("31/07/2020");
+    await expect(canvas.getByRole("checkbox", { name: "Shipped" })).toBeChecked();
+    await expect(canvas.getByDisplayValue("2021")).toBeVisible();
+    await expect(canvas.getByDisplayValue("2022")).toBeVisible();
+    await expect(canvas.getByDisplayValue("2023")).toBeVisible();
     await expect(canvas.getByRole("textbox", { name: "Details link" })).toHaveValue(
       "https://example.com",
     );
@@ -199,7 +249,8 @@ export const ClearGbDates = Edit.extend({
   play: async ({ canvas, userEvent, args }) => {
     const precision = within(canvas.getByRole("group", { name: "GB start precision" }));
     await userEvent.click(precision.getByRole("button", { name: "Day" }));
-    await userEvent.clear(canvas.getByRole("textbox", { name: "Day" }));
+    const gbStart = within(canvas.getByRole("group", { name: /^GB start$/ }));
+    await userEvent.clear(gbStart.getByRole("textbox", { name: "Day" }));
     await userEvent.tab();
     await userEvent.clear(canvas.getByRole("textbox", { name: "GB end" }));
     await userEvent.tab();
@@ -207,6 +258,51 @@ export const ClearGbDates = Edit.extend({
     await expect(args.onSubmit).toHaveBeenCalledWith(
       expect.objectContaining({ gb_launch: null, gb_launch_precision: "day", gb_end: null }),
     );
+  },
+});
+
+export const ClearShipping = Edit.extend({
+  play: async ({ canvas, userEvent, args }) => {
+    const precision = within(canvas.getByRole("group", { name: "Ship date precision" }));
+    await userEvent.click(precision.getByRole("button", { name: "Day" }));
+    const shipDate = within(canvas.getByRole("group", { name: /^Ship date$/ }));
+    await userEvent.clear(shipDate.getByRole("textbox", { name: "Day" }));
+    await userEvent.tab();
+    await userEvent.click(canvas.getByRole("checkbox", { name: "Shipped" }));
+    await expect(shipDate.getByRole("textbox", { name: "Day" })).toBeDisabled();
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(args.onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ shipped: false, ship_date: null, ship_date_precision: null }),
+    );
+  },
+});
+
+export const ShippingToggle = Edit.extend({
+  play: async ({ canvas, userEvent }) => {
+    const shipped = canvas.getByRole("checkbox", { name: "Shipped" });
+    const precision = within(canvas.getByRole("group", { name: "Ship date precision" }));
+    await userEvent.click(shipped);
+    await expect(precision.getByRole("button", { name: "Year" })).toBeDisabled();
+    await userEvent.click(shipped);
+    await expect(precision.getByRole("button", { name: "Year" })).toBeEnabled();
+    await expect(canvas.getByDisplayValue("2021")).toBeVisible();
+  },
+});
+
+export const ClearEtas = Edit.extend({
+  play: async ({ canvas, userEvent, args }) => {
+    const etaPrecision = within(canvas.getByRole("group", { name: "ETA precision" }));
+    await userEvent.click(etaPrecision.getByRole("button", { name: "Day" }));
+    const eta = within(canvas.getByRole("group", { name: /^ETA$/ }));
+    await userEvent.clear(eta.getByRole("textbox", { name: "Day" }));
+    await userEvent.tab();
+    const originalPrecision = within(canvas.getByRole("group", { name: "Original ETA precision" }));
+    await userEvent.click(originalPrecision.getByRole("button", { name: "Day" }));
+    const originalEta = within(canvas.getByRole("group", { name: /^Original ETA$/ }));
+    await userEvent.clear(originalEta.getByRole("textbox", { name: "Day" }));
+    await userEvent.tab();
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(args.onSubmit).toHaveBeenCalledWith(expect.objectContaining(emptyEtaOutput));
   },
 });
 
@@ -222,6 +318,10 @@ export const SelectedDesignerMissingFromOptions = meta.story({
       gb_launch: null,
       gb_launch_precision: "day",
       gb_end: null,
+      ...emptyEtaInput,
+      shipped: null,
+      ship_date: null,
+      ship_date_precision: "day",
       notes: null,
     },
     onSubmit: fn(),
@@ -241,6 +341,10 @@ export const SelectedDesignerMissingFromOptions = meta.story({
       gb_launch: null,
       gb_launch_precision: "day",
       gb_end: null,
+      ...emptyEtaOutput,
+      shipped: null,
+      ship_date: null,
+      ship_date_precision: null,
       notes: null,
     });
   },
@@ -258,6 +362,10 @@ export const InvalidColourway = meta.story({
       gb_launch: null,
       gb_launch_precision: "day",
       gb_end: null,
+      ...emptyEtaInput,
+      shipped: null,
+      ship_date: null,
+      ship_date_precision: "day",
       notes: null,
     },
     onSubmit: fn(),
@@ -283,6 +391,10 @@ export const RequiredDesigner = meta.story({
       gb_launch: null,
       gb_launch_precision: "day",
       gb_end: null,
+      ...emptyEtaInput,
+      shipped: null,
+      ship_date: null,
+      ship_date_precision: "day",
       notes: null,
     },
     onSubmit: fn(),
@@ -306,6 +418,10 @@ export const Submitting = meta.story({
       gb_launch: null,
       gb_launch_precision: "day",
       gb_end: null,
+      ...emptyEtaInput,
+      shipped: null,
+      ship_date: null,
+      ship_date_precision: "day",
       notes: null,
     },
     onSubmit: fn(async () => delay(1000)),
@@ -334,6 +450,10 @@ export const InvalidDetailsLink = meta.story({
       gb_launch: null,
       gb_launch_precision: "day",
       gb_end: null,
+      ...emptyEtaInput,
+      shipped: null,
+      ship_date: null,
+      ship_date_precision: "day",
       notes: null,
     },
     onSubmit: fn(),
@@ -364,6 +484,10 @@ export const RequiredIcDate = meta.story({
       gb_launch: null,
       gb_launch_precision: "day",
       gb_end: null,
+      ...emptyEtaInput,
+      shipped: null,
+      ship_date: null,
+      ship_date_precision: "day",
       notes: null,
     },
     onSubmit: fn(),

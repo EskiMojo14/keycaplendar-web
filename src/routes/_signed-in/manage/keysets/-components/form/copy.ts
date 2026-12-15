@@ -11,6 +11,10 @@ export const fields = {
   details: "Details link",
   gbStart: "GB start",
   gbEnd: "GB end",
+  eta: "ETA",
+  originalEta: "Original ETA",
+  shipped: "Shipped",
+  shipDate: "Ship date",
   notes: "Notes",
 };
 export const required = {
@@ -25,6 +29,9 @@ export const invalid = {
   details: "Enter a valid URL",
   gbStart: "Enter a valid GB start date",
   gbEnd: "Enter a valid GB end date",
+  eta: "Enter a valid ETA",
+  originalEta: "Enter a valid original ETA",
+  shipDate: "Enter a valid ship date",
 };
 export const save = "Save keyset";
 export const profilesRefreshError = "Could not refresh profile options.";

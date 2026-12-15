@@ -564,7 +564,17 @@ test("Manage navigation transitions follow hierarchy and browser history", async
 
 test("keyset editor routes submit new and existing form values", async () => {
   using log = vi.spyOn(console, "log").mockImplementation(() => {});
-  const editorKeyset = { ...katLich, gb_launch: "2020-01-01", gb_launch_precision: "month" };
+  const editorKeyset = {
+    ...katLich,
+    gb_launch: "2020-01-01",
+    gb_launch_precision: "month",
+    eta: "2022-07-01",
+    eta_precision: "quarter",
+    original_eta: "2021-01-01",
+    original_eta_precision: "year",
+    ship_date: "2021-04-01",
+    ship_date_precision: "month",
+  };
   let editorSelect = "";
   network.use(
     http.get("*/rest/v1/profiles", () => HttpResponse.json([{ name: "KAT" }])),
@@ -619,6 +629,13 @@ test("keyset editor routes submit new and existing form values", async () => {
         gb_launch: null,
         gb_launch_precision: "day",
         gb_end: null,
+        eta: null,
+        eta_precision: null,
+        original_eta: null,
+        original_eta_precision: null,
+        shipped: null,
+        ship_date: null,
+        ship_date_precision: null,
         notes: null,
       },
     ]);
@@ -635,10 +652,21 @@ test("keyset editor routes submit new and existing form values", async () => {
   expect(editorSelect).toContain("gb_launch");
   expect(editorSelect).toContain("gb_launch_precision");
   expect(editorSelect).toContain("gb_end");
+  expect(editorSelect).toContain("eta");
+  expect(editorSelect).toContain("eta_precision");
+  expect(editorSelect).toContain("original_eta");
+  expect(editorSelect).toContain("original_eta_precision");
+  expect(editorSelect).toContain("shipped");
+  expect(editorSelect).toContain("ship_date");
+  expect(editorSelect).toContain("ship_date_precision");
   const gbStart = page.getByRole("group", { name: "GB start" });
   await expect.element(gbStart.getByRole("combobox", { name: "Month" })).toHaveValue("January");
   await expect.element(gbStart.getByRole("textbox", { name: "Year" })).toHaveValue("2020");
   await expect.element(page.getByRole("textbox", { name: "GB end" })).toHaveValue("31/01/2020");
+  await expect.element(page.getByRole("checkbox", { name: "Shipped" })).toBeChecked();
+  const shipDate = page.getByRole("group", { name: "Ship date", exact: true }).first();
+  await expect.element(shipDate.getByRole("combobox", { name: "Month" })).toHaveValue("April");
+  await expect.element(shipDate.getByRole("textbox", { name: "Year" })).toHaveValue("2021");
   await expect
     .element(page.getByRole("textbox", { name: "Details link" }))
     .toHaveValue(katLich.details);
@@ -660,6 +688,13 @@ test("keyset editor routes submit new and existing form values", async () => {
         gb_launch: editorKeyset.gb_launch,
         gb_launch_precision: editorKeyset.gb_launch_precision,
         gb_end: katLich.gb_end,
+        eta: editorKeyset.eta,
+        eta_precision: editorKeyset.eta_precision,
+        original_eta: editorKeyset.original_eta,
+        original_eta_precision: editorKeyset.original_eta_precision,
+        shipped: true,
+        ship_date: editorKeyset.ship_date,
+        ship_date_precision: editorKeyset.ship_date_precision,
         notes: katLich.notes,
       },
     ]);
