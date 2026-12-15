@@ -30,6 +30,8 @@ squircle corner convention applies.
 Use standard icon buttons for ordinary actions, filled buttons for a single
 emphasised action, and tonal icon buttons with `selected` for toggles. Toolbar
 colours adapt standard and selected tonal icons to the chosen surface.
+Disabled buttons use the vibrant surface's on-primary-container colour when
+the toolbar is vibrant.
 Floating toolbar buttons keep full radii in selected, unselected and pressed
 states, regardless of their regular round or square shape. Explicit custom
 polygon shapes are preserved. Docked toolbar buttons retain their own shape

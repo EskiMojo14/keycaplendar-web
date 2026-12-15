@@ -232,7 +232,11 @@
   }
 
   &:is(:disabled, [aria-disabled="true"]):not(.button--loading) {
-    color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+    color: color-mix(
+      in srgb,
+      var(--button-disabled-color, var(--md-sys-color-on-surface)) 38%,
+      transparent
+    );
     cursor: not-allowed;
     box-shadow: var(--md-sys-elevation-shadow-level0);
   }
@@ -244,11 +248,19 @@
   &--color-elevated:is(:disabled, [aria-disabled="true"]):not(.button--loading),
   &--color-filled:is(:disabled, [aria-disabled="true"]):not(.button--loading),
   &--color-tonal:is(:disabled, [aria-disabled="true"]):not(.button--loading) {
-    background: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
+    background: color-mix(
+      in srgb,
+      var(--button-disabled-color, var(--md-sys-color-on-surface)) 12%,
+      transparent
+    );
   }
 
   &--color-outlined:is(:disabled, [aria-disabled="true"]):not(.button--loading) {
-    border-color: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
+    border-color: color-mix(
+      in srgb,
+      var(--button-disabled-color, var(--md-sys-color-on-surface)) 12%,
+      transparent
+    );
   }
 
   &--color-text:is(:disabled, [aria-disabled="true"]):not(.button--loading) {
