@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import * as crypto from "node:crypto";
 
 import type {
   Fixtures,
@@ -34,8 +34,8 @@ export const testUserFixtures: Fixtures<
     const admin = createClient(supabase.url, supabase.serviceRoleKey, {
       auth: { autoRefreshToken: false, persistSession: false },
     });
-    const email = `e2e-${randomUUID()}@example.com`;
-    const password = randomUUID();
+    const email = `e2e-${crypto.randomUUID()}@example.com`;
+    const password = crypto.randomUUID();
     const { data, error } = await admin.auth.admin.createUser({
       email,
       password,

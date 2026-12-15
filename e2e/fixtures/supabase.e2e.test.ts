@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import * as crypto from "node:crypto";
 
 import { databaseFixtures, makeDbClient } from "./database";
 import { seedKeysets } from "./keysets";
@@ -11,7 +11,7 @@ test("concurrent designer deletions cannot leave a keyset without designers", as
   localDatabase,
   testStack,
 }) => {
-  const suffix = randomUUID();
+  const suffix = crypto.randomUUID();
   const profile = `Required profile ${suffix}`;
   const keysetId = `required-${suffix}`;
   const firstDesigner = `First designer ${suffix}`;
@@ -63,7 +63,7 @@ test("disposable database clients roll back and close after a failure", async ({
   localDatabase,
   testStack,
 }) => {
-  const userId = randomUUID();
+  const userId = crypto.randomUUID();
   const email = `disposable-'${userId}@example.com`;
   testStack.defer(async () => {
     await localDatabase.sql`DELETE FROM auth.users WHERE id = ${userId}`;
@@ -98,7 +98,7 @@ test("the public client can read but cannot write catalogue records", async ({
   supabaseAdmin,
   testStack,
 }) => {
-  const suffix = randomUUID();
+  const suffix = crypto.randomUUID();
   const adminProfile = `admin-${suffix}`;
   const publicProfile = `public-${suffix}`;
 

@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import * as crypto from "node:crypto";
 
 import { keysetColumns, keysetsQuery, searchKeysetsQuery, type Keyset } from "#/shared/lib/keysets";
 import { expect, seedKeysets, supabaseFixtures, test as base } from "#e2e/fixtures";
@@ -11,7 +11,7 @@ test("searches keysets and related designers and colours through the Data API", 
   supabaseAdmin: admin,
   testStack,
 }) => {
-  const suffix = randomUUID();
+  const suffix = crypto.randomUUID();
   const firstId = `search-first-${suffix}`;
   const secondId = `search-second-${suffix}`;
   const profile = `Search profile ${suffix}`;
@@ -144,7 +144,7 @@ test("ranks name matches ahead of related matches before limiting results", asyn
   supabaseAdmin: admin,
   testStack,
 }) => {
-  const suffix = randomUUID();
+  const suffix = crypto.randomUUID();
   const search = `rank-${suffix}`;
   const profile = `Ranking profile ${suffix}`;
   const designer = `Designer ${search}`;
@@ -237,7 +237,7 @@ test("finds misspelled names after literal matches", async ({
   supabaseAdmin: admin,
   testStack,
 }) => {
-  const suffix = randomUUID();
+  const suffix = crypto.randomUUID();
   const profile = `Fuzzy ${suffix.slice(0, 8)}`;
   const exactId = `fuzzy-exact-${suffix}`;
   const typoId = `fuzzy-typo-${suffix}`;

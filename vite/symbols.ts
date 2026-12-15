@@ -3,8 +3,8 @@
  * https://github.com/EskiMojo14/eskimojo/blob/main/vite/symbols.ts
  * Copyright (c) 2026 eskimojo. Licensed under MIT; see THIRD_PARTY_NOTICES.
  */
-import { SourceMap } from "node:module";
-import { fileURLToPath } from "node:url";
+import * as nodeModule from "node:module";
+import * as nodeUrl from "node:url";
 
 import { runnerImport, type Plugin } from "vite-plus";
 
@@ -107,7 +107,7 @@ export default function materialSymbols({
         if (knownSymbolsModule) {
           const { module } = await runnerImport<{ default: Array<string> }>(knownSymbolsModule, {
             resolve: {
-              alias: { "#": fileURLToPath(new URL("../src", import.meta.url)) },
+              alias: { "#": nodeUrl.fileURLToPath(new URL("../src", import.meta.url)) },
             },
           });
           registeredSymbols.push(...module.default);
@@ -144,7 +144,7 @@ export default function materialSymbols({
           const generatedLine = (precedingLines?.length ?? 1) - 1;
           const generatedColumn = precedingLines?.at(-1)?.length ?? 0;
           const combinedSourcemap = this.getCombinedSourcemap();
-          const original = new SourceMap({
+          const original = new nodeModule.SourceMap({
             sourceRoot: "",
             ...combinedSourcemap,
             sources: combinedSourcemap.sources.map((source) => source ?? ""),
@@ -153,7 +153,7 @@ export default function materialSymbols({
             "originalLine" in original
               ? {
                   file: original.originalSource.startsWith("file:")
-                    ? fileURLToPath(original.originalSource)
+                    ? nodeUrl.fileURLToPath(original.originalSource)
                     : original.originalSource,
                   line: original.originalLine + 1,
                   column: original.originalColumn,

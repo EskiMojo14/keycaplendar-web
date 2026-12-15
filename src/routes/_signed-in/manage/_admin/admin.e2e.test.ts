@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import * as crypto from "node:crypto";
 
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
@@ -94,7 +94,10 @@ adminTest(
 adminTest(
   "switching accounts removes Manage access and signing out in another tab leaves Manage",
   async ({ page, navigationBar, appBar, testUser, supabaseAdmin, testStack }) => {
-    const credentials = { email: `e2e-${randomUUID()}@example.com`, password: randomUUID() };
+    const credentials = {
+      email: `e2e-${crypto.randomUUID()}@example.com`,
+      password: crypto.randomUUID(),
+    };
     const { data, error } = await supabaseAdmin.auth.admin.createUser({
       ...credentials,
       email_confirm: true,

@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import * as crypto from "node:crypto";
 
 import { http, HttpResponse } from "msw";
 
@@ -86,7 +86,7 @@ test("data searches filter names, reset between tabs and restore from browser hi
   supabaseAdmin,
   testStack,
 }) => {
-  const suffix = randomUUID();
+  const suffix = crypto.randomUUID();
   const matchingName = `Café ${suffix}`;
   const otherName = `Other ${suffix}`;
   testStack.defer(async () => {

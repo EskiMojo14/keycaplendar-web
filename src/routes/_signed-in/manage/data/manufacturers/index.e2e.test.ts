@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import * as crypto from "node:crypto";
 
 import {
   adminFixtures,
@@ -23,7 +23,7 @@ signedInTest(
 );
 
 editorTest("editors can create manufacturers", async ({ page, localDatabase, testUser }) => {
-  const name = `Editor manufacturer ${randomUUID()}`;
+  const name = `Editor manufacturer ${crypto.randomUUID()}`;
   await using cleanup = new AsyncDisposableStack();
   cleanup.defer(async () => {
     await localDatabase.sql`DELETE FROM public.manufacturers WHERE name = ${name}`;
@@ -42,7 +42,7 @@ test("creates, renames and deletes manufacturers, retaining failed drafts", asyn
   page,
   localDatabase,
 }) => {
-  const suffix = randomUUID();
+  const suffix = crypto.randomUUID();
   const original = `Manufacturer ${suffix}`;
   const renamed = `Renamed ${suffix}`;
   await using cleanup = new AsyncDisposableStack();
@@ -99,7 +99,7 @@ test("renames referenced manufacturers and prevents deleting them", async ({
   page,
   localDatabase,
 }) => {
-  const suffix = randomUUID();
+  const suffix = crypto.randomUUID();
   const original = `Manufacturer ${suffix}`;
   const renamed = `Renamed ${suffix}`;
   const profile = `Profile ${suffix}`;
@@ -169,7 +169,7 @@ test("profile defaults prevent deleting manufacturers and materials", async ({
   page,
   localDatabase,
 }) => {
-  const suffix = randomUUID();
+  const suffix = crypto.randomUUID();
   const manufacturer = `Maker ${suffix}`;
   const material = `Material ${suffix}`;
   const profile = `Profile ${suffix}`;

@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import * as crypto from "node:crypto";
 
 import { QueryClient } from "@tanstack/react-query";
 import * as v from "valibot";
@@ -90,7 +90,10 @@ authenticatedTest(
 authenticatedTest(
   "switching accounts loads the new account metadata",
   async ({ page, appBar, baseURL, testUser, supabaseAdmin: admin }) => {
-    const credentials = { email: `e2e-${randomUUID()}@example.com`, password: randomUUID() };
+    const credentials = {
+      email: `e2e-${crypto.randomUUID()}@example.com`,
+      password: crypto.randomUUID(),
+    };
     const { data, error } = await admin.auth.admin.createUser({
       ...credentials,
       email_confirm: true,
@@ -197,7 +200,7 @@ authenticatedTest(
 authenticatedTest(
   "saved sets are isolated by tab, sorted and updated after changing a membership",
   async ({ page, mySetsPage, supabaseAdmin: admin, testUser, testStack }) => {
-    const suffix = randomUUID();
+    const suffix = crypto.randomUUID();
     const profile = `Saved ${suffix}`;
     const ids = [`saved-a-${suffix}`, `saved-b-${suffix}`, `saved-c-${suffix}`] as const;
     testStack.defer(async () => {
@@ -253,8 +256,8 @@ authenticatedTest(
       ])
       .throwOnError();
     const { data: otherAccount, error: accountError } = await admin.auth.admin.createUser({
-      email: `e2e-${randomUUID()}@example.com`,
-      password: randomUUID(),
+      email: `e2e-${crypto.randomUUID()}@example.com`,
+      password: crypto.randomUUID(),
       email_confirm: true,
     });
     if (accountError) throw accountError;
@@ -547,7 +550,7 @@ for (const view of ["card", "list"] as const) {
 queryTest(
   "designer sorting uses the first collaborator before limiting search results",
   async ({ supabase, supabaseAdmin: admin, testUser, testStack }) => {
-    const suffix = randomUUID();
+    const suffix = crypto.randomUUID();
     const profile = `Designer sorting ${suffix}`;
     const alpha = `Alpha ${suffix}`;
     const middle = `Middle ${suffix}`;
@@ -664,7 +667,7 @@ queryTest(
 queryTest(
   "saved-set queries retrieve results beyond the API page limit",
   async ({ supabase, supabaseAdmin: admin, testUser, testStack }) => {
-    const suffix = randomUUID();
+    const suffix = crypto.randomUUID();
     const profile = `Pagination ${suffix}`;
     const ids = Array.from({ length: 1001 }, (_, index) => `pagination-${suffix}-${index}`);
     testStack.defer(async () => {

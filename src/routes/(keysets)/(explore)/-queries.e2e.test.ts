@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import * as crypto from "node:crypto";
 
 import { QueryClient } from "@tanstack/react-query";
 
@@ -21,7 +21,7 @@ test("filter options only include catalogue values linked to a set", async ({
   supabaseAdmin,
   testStack,
 }) => {
-  const suffix = randomUUID();
+  const suffix = crypto.randomUUID();
   const profiles = [`Used profile ${suffix}`, `Unused profile ${suffix}`];
   const designers = [`Used designer ${suffix}`, `Unused designer ${suffix}`];
   const vendors = [`Used vendor ${suffix}`, `Unused vendor ${suffix}`];
@@ -138,7 +138,7 @@ test("colour filters match exact systems before counting and pagination", async 
   supabaseAdmin,
   testStack,
 }) => {
-  const suffix = randomUUID();
+  const suffix = crypto.randomUUID();
   const profile = `Colour filter ${suffix}`;
   const firstSystem = `First ${suffix}`;
   const secondSystem = `Second ${suffix}`;
@@ -247,7 +247,7 @@ test("Explore filters statuses and pages in the requested order", async ({
   testUser,
   testStack,
 }) => {
-  const suffix = randomUUID();
+  const suffix = crypto.randomUUID();
   const profile = `000 Explore ${suffix}`;
   const id = (index: number) => `explore-${suffix}-${index}`;
   const ids = Array.from({ length: 54 }, (_, index) => id(index));
@@ -353,12 +353,12 @@ test("saved filters combine categories before pagination and respect account and
   testUser,
   testStack,
 }) => {
-  const suffix = randomUUID();
+  const suffix = crypto.randomUUID();
   const profile = `Saved filter ${suffix}`;
   const ids = Array.from({ length: 5 }, (_, index) => `saved-filter-${suffix}-${index}`);
   const other = await supabaseAdmin.auth.admin.createUser({
     email: `saved-filter-${suffix}@example.com`,
-    password: randomUUID(),
+    password: crypto.randomUUID(),
     email_confirm: true,
   });
   if (other.error) throw other.error;
@@ -454,7 +454,7 @@ test("profile filters apply before group counts and pagination", async ({
   supabaseAdmin,
   testStack,
 }) => {
-  const suffix = randomUUID();
+  const suffix = crypto.randomUUID();
   const profileA = `Filter A ${suffix}`;
   const profileB = `Filter B ${suffix}`;
   const profiles = [profileA, profileB];
@@ -512,7 +512,7 @@ test("designer filters apply before group counts and expose all catalogue option
   supabaseAdmin,
   testStack,
 }) => {
-  const suffix = randomUUID();
+  const suffix = crypto.randomUUID();
   const profile = `Designer filter ${suffix}`;
   const selectedDesigner = `designer-filter-${suffix}-a`;
   const otherDesigner = `designer-filter-${suffix}-b`;
@@ -646,7 +646,7 @@ test("Any Cherry follows profile tags before grouping and pagination", async ({
   supabaseAdmin,
   testStack,
 }) => {
-  const suffix = randomUUID();
+  const suffix = crypto.randomUUID();
   const profiles = [`Cherry A ${suffix}`, `Cherry B ${suffix}`, `Other ${suffix}`];
   const ids = profiles.map((_, index) => `cherry-filter-${suffix}-${index}`);
   const [first, second] = profiles;
@@ -715,7 +715,7 @@ test("shipping filters include unknown status as unshipped before counts and pag
   supabaseAdmin,
   testStack,
 }) => {
-  const suffix = randomUUID();
+  const suffix = crypto.randomUUID();
   const profile = `Shipping ${suffix}`;
   const ids = Array.from({ length: 4 }, (_, index) => `shipping-${suffix}-${index}`);
   testStack.defer(async () => {
@@ -790,7 +790,7 @@ test("listing filters match one listing and count matching vendor occurrences be
   supabaseAdmin: admin,
   testStack,
 }) => {
-  const suffix = randomUUID();
+  const suffix = crypto.randomUUID();
   const profile = `Listing filters ${suffix}`;
   const north = `North ${suffix}`;
   const south = `South ${suffix}`;

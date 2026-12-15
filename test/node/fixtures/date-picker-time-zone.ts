@@ -1,4 +1,4 @@
-import { parseArgs } from "node:util";
+import * as util from "node:util";
 
 import {
   formatInputDate,
@@ -9,7 +9,7 @@ import {
   toIsoDate,
 } from "#/shared/components/date-time-pickers/date-picker/lib";
 
-const { values } = parseArgs({
+const { values } = util.parseArgs({
   options: {
     stored: { type: "string" },
     input: { type: "string" },

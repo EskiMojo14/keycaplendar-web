@@ -1,4 +1,4 @@
-import { fileURLToPath } from "node:url";
+import * as nodeUrl from "node:url";
 
 import postcssGlobalData from "@csstools/postcss-global-data";
 import { Features } from "lightningcss";
@@ -19,7 +19,9 @@ export const cssConfig = {
       postcssNested(),
       postcssCalc({ selectors: true, precision: false }),
       postcssGlobalData({
-        files: [fileURLToPath(new URL("../src/shared/styles/breakpoints.css", import.meta.url))],
+        files: [
+          nodeUrl.fileURLToPath(new URL("../src/shared/styles/breakpoints.css", import.meta.url)),
+        ],
       }),
       postcssCustomMedia(),
       postcssExtendRule({ onUnusedExtend: "throw" }),

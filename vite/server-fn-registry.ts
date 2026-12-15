@@ -3,8 +3,8 @@
  * https://github.com/EskiMojo14/eskimojo/blob/main/vite/server-fn-registry.ts
  * Copyright (c) 2026 eskimojo. Licensed under MIT; see THIRD_PARTY_NOTICES.
  */
-import { readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
+import * as fsPromises from "node:fs/promises";
+import * as path from "node:path";
 
 import { transformWithOxc, type Plugin } from "vite-plus";
 
@@ -196,7 +196,7 @@ export default function serverFnRegistry(output: URL): Plugin {
           this.error(`Unsupported server-function source path: ${fn.filename}`);
         let names = namesByFile.get(filename);
         if (!names) {
-          const source = await readFile(path.join(root, filename), "utf8");
+          const source = await fsPromises.readFile(path.join(root, filename), "utf8");
           const transformed = await transformWithOxc(source, filename);
           names = exportedNames(this.parse(transformed.code));
           namesByFile.set(filename, names);
@@ -228,7 +228,7 @@ export default function serverFnRegistry(output: URL): Plugin {
     },
     async writeBundle() {
       if (!generated) throw new Error("Server-function registry was not generated.");
-      await writeFile(output, generated);
+      await fsPromises.writeFile(output, generated);
     },
   };
 }

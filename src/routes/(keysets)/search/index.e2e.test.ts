@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import * as crypto from "node:crypto";
 
 import { http, HttpResponse, passthrough } from "msw";
 
@@ -421,7 +421,7 @@ for (const revision of ["r3.10", "MK II"]) {
   catalogueTest(
     `keyset revision ${revision} appears in result links, page metadata and shared URLs`,
     async ({ page, context, supabaseAdmin: admin, testStack }) => {
-      const suffix = randomUUID();
+      const suffix = crypto.randomUUID();
       const id = `revision-${suffix}`;
       const colorway = `Example ${suffix}`;
       const name = `${wsMizu.profile} ${colorway} ${revision}`;
@@ -466,7 +466,7 @@ for (const revision of ["r3.10", "MK II"]) {
 catalogueTest(
   "renamed keysets replace stale encoded detail names without adding a Back entry",
   async ({ page, supabaseAdmin: admin, testStack }) => {
-    const suffix = randomUUID();
+    const suffix = crypto.randomUUID();
     const id = `renamed-${suffix}`;
     const colorway = `Original / 50% + #? café ${suffix}`;
     const latestColorway = `Renamed / 50% + #? café ${suffix}`;
@@ -726,7 +726,7 @@ authenticatedTest(
 authenticatedTest(
   "excludes only the current account's hidden sets before limiting search results",
   async ({ page, browser, supabaseAdmin: admin, testUser, testStack }) => {
-    const suffix = randomUUID();
+    const suffix = crypto.randomUUID();
     const profile = `Hidden search ${suffix}`;
     const ids = [
       `hidden-${suffix}-0`,
@@ -757,8 +757,8 @@ authenticatedTest(
       })),
     );
     const { data: other, error } = await admin.auth.admin.createUser({
-      email: `e2e-${randomUUID()}@example.com`,
-      password: randomUUID(),
+      email: `e2e-${crypto.randomUUID()}@example.com`,
+      password: crypto.randomUUID(),
       email_confirm: true,
     });
     if (error) throw error;
@@ -1129,7 +1129,7 @@ authenticatedTest(
 catalogueTest(
   "keyset detail loads its name and stored palette",
   async ({ page, supabaseAdmin: admin, testStack }) => {
-    const suffix = randomUUID();
+    const suffix = crypto.randomUUID();
     const profile = `Detail profile ${suffix}`;
     const colouredId = `detail-coloured-${suffix}`;
     const plainId = `detail-plain-${suffix}`;
@@ -1245,7 +1245,7 @@ authenticatedTest(
 catalogueTest(
   "shows catalogue results without suggestions and keeps recent searches",
   async ({ searchPage, supabaseAdmin: admin, testStack, page }) => {
-    const suffix = randomUUID();
+    const suffix = crypto.randomUUID();
     const profile = `Suggestion profile ${suffix}`;
     const colorway = `Peach ${suffix}`;
     const id = `suggestion-${suffix}`;
@@ -1305,7 +1305,7 @@ catalogueTest("finds short profiles with a typing mistake", async ({ page }) => 
 catalogueTest(
   "groups search matches independently of their sort and preserves grouping on reload",
   async ({ page, supabaseAdmin, testStack }) => {
-    const suffix = randomUUID();
+    const suffix = crypto.randomUUID();
     const profile = `Grouping ${suffix}`;
     const keysets = [
       { colorway: "Alpha", gb_launch: "2024-07-01" },
@@ -1387,7 +1387,7 @@ catalogueTest(
 catalogueTest(
   "designer grouping repeats collaborations without breaking grid or detail transitions",
   async ({ page, supabaseAdmin: admin, testStack }) => {
-    const suffix = randomUUID();
+    const suffix = crypto.randomUUID();
     const profile = `Designer grouping ${suffix}`;
     const designer = `Designer ${suffix}`;
     const collaborator = `Collaborator ${suffix}`;
@@ -1604,7 +1604,7 @@ catalogueTest(
 catalogueTest(
   "sorts all search matches before limiting results",
   async ({ page, supabaseAdmin, testStack }) => {
-    const suffix = randomUUID();
+    const suffix = crypto.randomUUID();
     const profile = `Sort test ${suffix}`;
     const ids = Array.from({ length: 26 }, (_, index) => `sort-${suffix}-${index}`);
     const name = (index: number) => `${profile} Set ${String(index).padStart(2, "0")}`;
@@ -1694,7 +1694,7 @@ test("the search page shows an editable search bar in place of its app bar title
   await expect(searchPage.prompt).toBeVisible();
   await expect(page.getByText("Enter a keyset name in the search bar above.")).toBeVisible();
 
-  const unmatchedQuery = `Missing keyset ${randomUUID()}`;
+  const unmatchedQuery = `Missing keyset ${crypto.randomUUID()}`;
   await searchPage.search.fill(unmatchedQuery);
   await expect(searchPage.search).toHaveValue(unmatchedQuery);
   await expect(searchPage.noResults).toBeVisible();
@@ -1714,7 +1714,7 @@ test("an unmatched query shows the no-results state until it is cleared", async 
   searchPage,
   page,
 }) => {
-  const unmatchedQuery = `Missing keyset ${randomUUID()}`;
+  const unmatchedQuery = `Missing keyset ${crypto.randomUUID()}`;
   await page.goto(`/search?query=${encodeURIComponent(unmatchedQuery)}`);
   await page.waitForLoadState("networkidle");
   await expect(searchPage.search).toHaveValue(unmatchedQuery);
@@ -1732,7 +1732,7 @@ test("an unmatched query shows the no-results state until it is cleared", async 
 catalogueTest(
   "renders only the top 24 ranked cards and preloads their palette stylesheets",
   async ({ searchPage, supabaseAdmin: admin, testStack, page }) => {
-    const suffix = randomUUID();
+    const suffix = crypto.randomUUID();
     const profile = `Card results ${suffix}`;
     const designer = `Card designer ${suffix}`;
     const keysets = Array.from({ length: 26 }, (_, index) => ({

@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import * as crypto from "node:crypto";
 
 import {
   adminFixtures,
@@ -29,7 +29,7 @@ signedInTest(
 );
 
 editorTest("editors can create designers", async ({ page, localDatabase, testUser }) => {
-  const username = `Editor designer ${randomUUID()}`;
+  const username = `Editor designer ${crypto.randomUUID()}`;
   await using cleanup = new AsyncDisposableStack();
   cleanup.defer(async () => {
     await localDatabase.sql`DELETE FROM public.designers WHERE username = ${username}`;
@@ -49,7 +49,7 @@ test("creates, renames and deletes designers, retaining failed drafts", async ({
   page,
   localDatabase,
 }) => {
-  const suffix = randomUUID();
+  const suffix = crypto.randomUUID();
   const original = `Designer ${suffix}`;
   const renamed = `Renamed ${suffix}`;
   await using cleanup = new AsyncDisposableStack();
@@ -91,7 +91,7 @@ test("refreshes deletion eligibility when an admin links or unlinks an account",
   localDatabase,
   testUser,
 }) => {
-  const username = `Linked ${randomUUID()}`;
+  const username = `Linked ${crypto.randomUUID()}`;
   await using cleanup = new AsyncDisposableStack();
   cleanup.defer(async () => {
     await localDatabase.sql`DELETE FROM private.designer_users WHERE auth_user_id = ${testUser.id}`;
@@ -157,7 +157,7 @@ test("preserves keyset and account links when renaming and refuses linked deleti
   localDatabase,
   testUser,
 }) => {
-  const suffix = randomUUID();
+  const suffix = crypto.randomUUID();
   const original = `Used ${suffix}`;
   const renamed = `Renamed ${suffix}`;
   const profile = `Profile ${suffix}`;
@@ -218,7 +218,7 @@ test("deletes a designer with collaborators but refuses to leave a keyset withou
   page,
   localDatabase,
 }) => {
-  const suffix = randomUUID();
+  const suffix = crypto.randomUUID();
   const original = `Designer ${suffix}`;
   const collaborator = `Collaborator ${suffix}`;
   const profile = `Profile ${suffix}`;

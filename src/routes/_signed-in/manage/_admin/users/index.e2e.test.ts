@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import * as crypto from "node:crypto";
 
 import { http, HttpResponse, passthrough } from "msw";
 import { toJSONAsync } from "seroval";
@@ -53,7 +53,7 @@ adminTest(
 adminTest(
   "users can be searched, filtered, paged and assigned access",
   async ({ page, localDatabase, testStack }) => {
-    const prefix = `list-${randomUUID()}`;
+    const prefix = `list-${crypto.randomUUID()}`;
     const designer = `${prefix}-designer`;
     const emailPattern = `${prefix}-%@example.com`;
     testStack.defer(async () => {
@@ -145,8 +145,8 @@ adminTest(
 adminTest(
   "loading all pages preserves users with tied and missing sign-in dates",
   async ({ page, localDatabase, testStack }) => {
-    const prefix = `paged-${randomUUID()}`;
-    const userIds = Array.from({ length: 102 }, () => randomUUID());
+    const prefix = `paged-${crypto.randomUUID()}`;
+    const userIds = Array.from({ length: 102 }, () => crypto.randomUUID());
     const emailPattern = `${prefix}-%@example.invalid`;
     testStack.defer(async () => {
       await localDatabase.sql`
@@ -198,7 +198,7 @@ adminTest("admins cannot change their own admin access", async ({ page, testUser
 adminTest(
   "admin access changes do not deadlock with deletion of the same account",
   async ({ localDatabase, testStack, testUser }) => {
-    const target = randomUUID();
+    const target = crypto.randomUUID();
     const email = `locks-${target}@example.com`;
     await localDatabase.sql`INSERT INTO auth.users (id, email) VALUES (${target}, ${email})`;
     testStack.defer(async () => {
@@ -251,7 +251,7 @@ adminTest(
 adminTest(
   "granting admin access does not deadlock with deletion of the caller",
   async ({ localDatabase, testStack, testUser }) => {
-    const target = randomUUID();
+    const target = crypto.randomUUID();
     const email = `grant-locks-${target}@example.com`;
     await localDatabase.sql`INSERT INTO auth.users (id, email) VALUES (${target}, ${email})`;
     testStack.defer(async () => {
@@ -317,8 +317,8 @@ adminTest(
 adminTest(
   "admin access changes do not deadlock with deletion of the existing assigner",
   async ({ localDatabase, testStack, testUser }) => {
-    const assigner = randomUUID();
-    const target = randomUUID();
+    const assigner = crypto.randomUUID();
+    const target = crypto.randomUUID();
     const assignerEmail = `assigner-${assigner}@example.com`;
     const targetEmail = `assigned-${target}@example.com`;
     testStack.defer(async () => {
@@ -374,9 +374,9 @@ adminTest(
 adminTest(
   "admin access changes retry when the existing assigner changes",
   async ({ localDatabase, testStack, testUser }) => {
-    const oldAssigner = randomUUID();
-    const newAssigner = randomUUID();
-    const target = randomUUID();
+    const oldAssigner = crypto.randomUUID();
+    const newAssigner = crypto.randomUUID();
+    const target = crypto.randomUUID();
     const oldEmail = `old-assigner-${oldAssigner}@example.com`;
     const newEmail = `new-assigner-${newAssigner}@example.com`;
     const targetEmail = `reassigned-${target}@example.com`;
@@ -454,7 +454,7 @@ adminTest(
 adminTest(
   "confirmed role toggles play selection sounds only after successful changes",
   async ({ page, localDatabase, testStack, testUser, network }) => {
-    const email = `sound-${randomUUID()}@example.com`;
+    const email = `sound-${crypto.randomUUID()}@example.com`;
     const inserted = await localDatabase.sql<{
       id: string;
     }>`INSERT INTO auth.users (id, email) VALUES (gen_random_uuid(), ${email}) RETURNING id`;
@@ -596,8 +596,8 @@ adminTest(
   async ({ page, network, localDatabase, testStack }) => {
     test.setTimeout(60_000);
     await page.clock.install();
-    const email = `refresh-${randomUUID()}@example.com`;
-    const userId = randomUUID();
+    const email = `refresh-${crypto.randomUUID()}@example.com`;
+    const userId = crypto.randomUUID();
     await localDatabase.sql`INSERT INTO auth.users (id, email) VALUES (${userId}, ${email})`;
     testStack.defer(async () => {
       await localDatabase.sql`DELETE FROM auth.users WHERE id = ${userId}`;
@@ -738,7 +738,7 @@ adminTest.describe("independent search scenarios", () => {
 adminTest(
   "an admin can confirm or cancel deleting a user",
   async ({ page, supabaseAdmin, localDatabase, testStack }) => {
-    const email = `delete-${randomUUID()}@example.com`;
+    const email = `delete-${crypto.randomUUID()}@example.com`;
     const { data, error } = await supabaseAdmin.auth.admin.createUser({
       email,
       email_confirm: true,
@@ -778,8 +778,8 @@ adminTest(
 adminTest(
   "an Auth deletion failure does not report success or remove the user",
   async ({ page, localDatabase, testStack }) => {
-    const userId = randomUUID();
-    const email = `seeded-${randomUUID()}@example.invalid`;
+    const userId = crypto.randomUUID();
+    const email = `seeded-${crypto.randomUUID()}@example.invalid`;
     testStack.defer(async () => {
       await localDatabase.sql`DELETE FROM auth.users WHERE id = ${userId}`;
     });
@@ -804,7 +804,7 @@ adminTest(
 adminTest(
   "a revoked admin cannot delete a user",
   async ({ page, adminRole, supabaseAdmin, localDatabase, testStack }) => {
-    const email = `delete-${randomUUID()}@example.com`;
+    const email = `delete-${crypto.randomUUID()}@example.com`;
     const { data, error } = await supabaseAdmin.auth.admin.createUser({
       email,
       email_confirm: true,
@@ -843,7 +843,7 @@ adminTest(
   "an anonymous caller cannot delete a user",
   async ({ playwright, baseURL, supabaseAdmin, localDatabase, testStack }) => {
     if (!baseURL) throw new Error("An E2E base URL is required.");
-    const email = `delete-${randomUUID()}@example.com`;
+    const email = `delete-${crypto.randomUUID()}@example.com`;
     const { data, error } = await supabaseAdmin.auth.admin.createUser({
       email,
       email_confirm: true,

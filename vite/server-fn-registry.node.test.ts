@@ -1,7 +1,7 @@
-import { mkdtemp, mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
-import os from "node:os";
-import path from "node:path";
-import { pathToFileURL } from "node:url";
+import * as fsPromises from "node:fs/promises";
+import * as os from "node:os";
+import * as path from "node:path";
+import * as url from "node:url";
 
 import { build, type Plugin } from "vite-plus";
 import { expect, test } from "vite-plus/test";
@@ -9,18 +9,17 @@ import { expect, test } from "vite-plus/test";
 import serverFnRegistry from "./server-fn-registry";
 
 async function withRegistryFixture(run: (root: string, output: URL) => Promise<void>) {
-  const root = await realpath(await mkdtemp(path.join(os.tmpdir(), "server-fn-registry-")));
-  const output = pathToFileURL(path.join(root, "registry.gen.ts"));
-  try {
-    await mkdir(path.join(root, "src"));
-    await writeFile(
-      path.join(root, "src/example.ts"),
-      "const original = () => {}; export { original, original as alias }; export default original;",
-    );
-    await run(root, output);
-  } finally {
-    await rm(root, { recursive: true, force: true });
-  }
+  await using tempDir = await fsPromises.mkdtempDisposable(
+    path.join(os.tmpdir(), "server-fn-registry-"),
+  );
+  const root = await fsPromises.realpath(tempDir.path);
+  const output = url.pathToFileURL(path.join(root, "registry.gen.ts"));
+  await fsPromises.mkdir(path.join(root, "src"));
+  await fsPromises.writeFile(
+    path.join(root, "src/example.ts"),
+    "const original = () => {}; export { original, original as alias }; export default original;",
+  );
+  await run(root, output);
 }
 
 async function buildFixture(root: string, output: URL, provider: string) {
@@ -54,7 +53,7 @@ test("generates typed references for local aliases and default exports", async (
        const stub = rpc({ id: "abc", name: "original", filename: "src/example.ts" });
        export { stub };`,
     );
-    const registry = await readFile(output, "utf8");
+    const registry = await fsPromises.readFile(output, "utf8");
     expect(registry).toContain('"original": serverFnRef');
     expect(registry).toContain('"alias": serverFnRef');
     expect(registry).toContain('"default": serverFnRef');
@@ -64,7 +63,7 @@ test("generates typed references for local aliases and default exports", async (
 
 test("rejects malformed compiler metadata without replacing the registry", async () => {
   await withRegistryFixture(async (root, output) => {
-    await writeFile(output, "existing registry");
+    await fsPromises.writeFile(output, "existing registry");
     await expect(
       buildFixture(
         root,
@@ -74,7 +73,7 @@ test("rejects malformed compiler metadata without replacing the registry", async
          export { stub };`,
       ),
     ).rejects.toThrow("Incomplete createServerRpc metadata");
-    expect(await readFile(output, "utf8")).toBe("existing registry");
+    expect(await fsPromises.readFile(output, "utf8")).toBe("existing registry");
   });
 });
 

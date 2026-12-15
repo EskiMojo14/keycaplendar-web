@@ -1,4 +1,4 @@
-import { parseArgs } from "node:util";
+import * as util from "node:util";
 
 import { makeDbClient } from "./fixtures/database";
 
@@ -27,7 +27,7 @@ async function promoteLocalAdmin(email: string): Promise<void> {
   console.log(`${message} ${email} in local Supabase.`);
 }
 
-const { values } = parseArgs({
+const { values } = util.parseArgs({
   options: { email: { type: "string" } },
   strict: true,
 });

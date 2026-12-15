@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import * as childProcess from "node:child_process";
 
 import * as v from "valibot";
 
@@ -11,10 +11,14 @@ const statusSchema = v.object({
 });
 
 export function getLocalSupabase() {
-  const statusOutput = execFileSync("pnpm", ["exec", "supabase", "status", "-o", "json"], {
-    encoding: "utf8",
-    stdio: ["ignore", "pipe", "ignore"],
-  });
+  const statusOutput = childProcess.execFileSync(
+    "pnpm",
+    ["exec", "supabase", "status", "-o", "json"],
+    {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    },
+  );
   const status = v.parse(statusSchema, JSON.parse(statusOutput));
   const url = new URL(status.API_URL);
   const mailpitUrl = new URL(status.MAILPIT_URL);

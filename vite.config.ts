@@ -1,5 +1,5 @@
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import * as path from "node:path";
+import * as nodeUrl from "node:url";
 
 import eslintPluginE18e from "@e18e/eslint-plugin";
 import netlify from "@netlify/vite-plugin-tanstack-start";
@@ -20,7 +20,9 @@ import serverFnRegistry from "./vite/server-fn-registry";
 import materialSymbols from "./vite/symbols";
 
 const dirname =
-  typeof __dirname !== "undefined" ? __dirname : path.dirname(fileURLToPath(import.meta.url));
+  typeof __dirname !== "undefined"
+    ? __dirname
+    : path.dirname(nodeUrl.fileURLToPath(import.meta.url));
 
 export const nodeTestConfig = {
   name: "node",
@@ -91,6 +93,7 @@ const config = defineConfig({
       "project/no-direct-runtime-env": "error",
       "project/no-hardcoded-ui-copy": "warn",
       "project/prefer-directory-imports": "error",
+      "project/prefer-node-namespace-imports": "error",
       "project/prefer-rad-event-listeners": "error",
       "jsx-a11y/label-has-associated-control": [
         "warn",
@@ -214,7 +217,9 @@ const config = defineConfig({
     devtools({ consolePiping: { enabled: !process.env.E2E } }),
     msw(),
     ...materialSymbols({
-      knownSymbolsModule: fileURLToPath(new URL("./vite/known-symbols.ts", import.meta.url)),
+      knownSymbolsModule: nodeUrl.fileURLToPath(
+        new URL("./vite/known-symbols.ts", import.meta.url),
+      ),
     }),
     !process.env.VITEST && !process.env.STORYBOOK && netlify(),
     tanstackStart({

@@ -1,9 +1,9 @@
-import { spawnSync } from "node:child_process";
+import * as childProcess from "node:child_process";
 
 import { getLocalSupabase } from "./fixtures/local-supabase";
 
 const supabase = getLocalSupabase();
-const build = spawnSync("vp", ["build"], {
+const build = childProcess.spawnSync("vp", ["build"], {
   stdio: "inherit",
   env: {
     ...process.env,

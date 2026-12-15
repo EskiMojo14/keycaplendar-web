@@ -6,6 +6,7 @@ type ProjectRules = {
   "no-hardcoded-ui-copy": Rule;
   "prefer-rad-event-listeners": Rule;
   "prefer-directory-imports": Rule;
+  "prefer-node-namespace-imports": Rule;
 };
 
 declare const project: Omit<Plugin, "rules"> & { rules: ProjectRules };

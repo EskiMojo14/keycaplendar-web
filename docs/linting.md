@@ -57,6 +57,8 @@ Use `#lint/*` instead of parent-relative imports when importing lint modules.
 The JavaScript rules are included in TypeScript's `checkJs` project and use
 JSDoc types from Vite+'s bundled Oxlint API.
 
+- Static Node.js imports use namespaces, such as `import * as fs from "node:fs"`.
+  This also applies to type-only imports; side-effect imports are allowed.
 - Runtime source reads environment variables through the validated exports in
   `src/shared/lib/env.ts`. Direct `process.env` and `import.meta.env` access is
   permitted only in that module.

@@ -1,9 +1,8 @@
-import { ok } from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import * as fs from "node:fs";
 
 import { argbFromHex, Contrast, lstarFromArgb } from "@material/material-color-utilities";
 import { every } from "mix-n-matchers/utilities";
-import { expect, test } from "vite-plus/test";
+import { assert, expect, test } from "vite-plus/test";
 
 import {
   imageToMaterialPalette,
@@ -16,8 +15,8 @@ import {
 test("generates every existing system color token and readable light/dark role pairs", () => {
   const image = { width: 1, height: 1, data: new Uint8Array([255, 0, 0, 255]) };
   const styles = imageToMaterialPalette(image);
-  ok(styles);
-  const css = readFileSync(new URL("../../styles/palette.gen.css", import.meta.url), "utf8");
+  assert.ok(styles);
+  const css = fs.readFileSync(new URL("../../styles/palette.gen.css", import.meta.url), "utf8");
   const existingTokens = new Set(
     [...css.matchAll(/^\s*(--md-sys-color-[\w-]+):/gm)].flatMap((match) =>
       match[1] ? [match[1]] : [],
@@ -81,7 +80,7 @@ test("ignores transparent pixels and respects typed-array offsets without mutati
 test("generates complete standard, medium, and high contrast palettes from one image", () => {
   const image = { width: 1, height: 1, data: new Uint8Array([255, 0, 0, 255]) };
   const palettes = imageToMaterialPalettes(image);
-  ok(palettes);
+  assert.ok(palettes);
   expect(palettes.standard).toEqual(imageToMaterialPalette(image));
   expect(palettes.medium["--md-sys-color-primary"]).toBe("light-dark(#5e241c, #ffd2cb)");
   expect(palettes.high["--md-sys-color-primary"]).toBe("light-dark(#511a13, #ffece9)");
@@ -128,17 +127,17 @@ test("different source images generate different accent colors", () => {
     height: 1,
     data: new Uint8Array([0, 0, 255, 255]),
   });
-  ok(red && blue);
+  assert.ok(red && blue);
   expect(blue["--md-sys-color-primary"]).not.toBe(red["--md-sys-color-primary"]);
 });
 
 test("rebuilds the image palettes at every contrast from a stored seed", () => {
   const image = { width: 1, height: 1, data: new Uint8Array([255, 0, 0, 255]) };
   const seedColor = imageToSeedColor(image);
-  ok(seedColor);
+  assert.ok(seedColor);
   expect(seedColor).toBe("#ff0000");
   const palettes = imageToMaterialPalettes(image);
-  ok(palettes);
+  assert.ok(palettes);
   expect(seedToMaterialPalettes(seedColor)).toEqual(palettes);
   expect(seedToMaterialPalette(seedColor)).toEqual(palettes.standard);
   expect(seedToMaterialPalette(seedColor, "medium")).toEqual(palettes.medium);

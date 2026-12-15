@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import * as crypto from "node:crypto";
 
 import { QueryClient } from "@tanstack/react-query";
 
@@ -21,7 +21,7 @@ test("vendor grouping deduplicates listings and sorts by the first vendor before
   testUser,
   testStack,
 }) => {
-  const suffix = randomUUID();
+  const suffix = crypto.randomUUID();
   const profile = `Vendors ${suffix}`;
   const north = `alpha Keys ${suffix}`;
   const south = `Zulu Keys ${suffix}`;
@@ -170,7 +170,7 @@ test("grouped pagination completes each group before starting the next", async (
   testUser,
   testStack,
 }) => {
-  const suffix = randomUUID();
+  const suffix = crypto.randomUUID();
   const search = `Grouping ${suffix}`;
   const profiles = [`${search} A`, `${search} B`];
   const designers = [`Alice ${suffix}`, `Zoe ${suffix}`];

@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import * as crypto from "node:crypto";
 
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
@@ -25,7 +25,7 @@ const catalogueTest = test.extend(supabaseFixtures);
 catalogueTest(
   "opening an Explore result preloads its detail palette and colour stylesheets",
   async ({ page, supabaseAdmin, testStack }) => {
-    const suffix = randomUUID();
+    const suffix = crypto.randomUUID();
     const profile = `Palette ${suffix}`;
     const colorSystem = `Palette ${suffix}`;
     const id = `palette-${suffix}`;
@@ -141,7 +141,7 @@ test("the explore page opens the Live view", async ({ explorePage, navigationBar
 catalogueTest(
   "opening a keyset starts at the top and returning restores the results position",
   async ({ page, supabaseAdmin, testStack }) => {
-    const suffix = randomUUID();
+    const suffix = crypto.randomUUID();
     const profile = `Scroll ${suffix}`;
     const ids = Array.from({ length: 20 }, (_, index) => `scroll-${suffix}-${index}`);
     testStack.defer(async () => {
@@ -404,7 +404,7 @@ test("profile filters persist across tabs and reloads", async ({ explorePage, pa
 catalogueTest(
   "designer filters persist across tabs and reloads",
   async ({ page, supabaseAdmin, testStack }) => {
-    const suffix = randomUUID().replaceAll("-", "");
+    const suffix = crypto.randomUUID().replaceAll("-", "");
     const profile = `Designer UI ${suffix}`;
     const designer = `designer-ui-${suffix}`;
     const otherDesigner = `designer-ui-other-${suffix}`;
@@ -607,7 +607,7 @@ test("Any Cherry persists across tabs and reloads and can be replaced by a profi
 signedInTest(
   "saved chips combine and refresh when a favourite is removed",
   async ({ page, explorePage, testUser, supabaseAdmin, testStack }) => {
-    const suffix = randomUUID();
+    const suffix = crypto.randomUUID();
     const profile = `Saved UI ${suffix}`;
     const ids = [`saved-ui-favourite-${suffix}`, `saved-ui-bought-${suffix}`];
     testStack.defer(async () => {

@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import * as crypto from "node:crypto";
 
 import {
   adminFixtures,
@@ -20,7 +20,7 @@ signedInTest("users without a catalogue role cannot open vendor management", asy
 });
 
 editorTest("editors can create vendors", async ({ page, localDatabase, testUser }) => {
-  const name = `Editor vendor ${randomUUID()}`;
+  const name = `Editor vendor ${crypto.randomUUID()}`;
   await using cleanup = new AsyncDisposableStack();
   cleanup.defer(async () => {
     await localDatabase.sql`DELETE FROM public.vendors WHERE name = ${name}`;
@@ -40,7 +40,7 @@ test("creates, edits and deletes vendors, retaining failed drafts", async ({
   page,
   localDatabase,
 }) => {
-  const suffix = randomUUID();
+  const suffix = crypto.randomUUID();
   const original = `Vendor ${suffix}`;
   const renamed = `Renamed ${suffix}`;
   await using cleanup = new AsyncDisposableStack();
@@ -92,7 +92,7 @@ test("renames linked vendors and deletes listings without deleting keysets", asy
   page,
   localDatabase,
 }) => {
-  const suffix = randomUUID();
+  const suffix = crypto.randomUUID();
   const original = `Vendor ${suffix}`;
   const renamed = `Renamed ${suffix}`;
   const designer = `Designer ${suffix}`;

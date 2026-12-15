@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import * as crypto from "node:crypto";
 
 import { http, HttpResponse } from "msw";
 
@@ -17,7 +17,7 @@ test("manages colour systems and colours while preserving keyset links until del
   page,
   localDatabase,
 }) => {
-  const suffix = randomUUID();
+  const suffix = crypto.randomUUID();
   const system = `System ${suffix}`;
   const renamedSystem = `Renamed ${suffix}`;
   const code = `Blue ${suffix}`;

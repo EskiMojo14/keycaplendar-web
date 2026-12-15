@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import * as crypto from "node:crypto";
 
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
 import { Snackbar } from "#/shared/components/snackbar/index.e2e.model";
@@ -59,10 +59,10 @@ test("navigation reuses preferences and a save refreshes the cache", async ({
 signedInTest(
   "switching accounts refreshes preferences in another tab",
   async ({ page, context, preferences, testUser, supabaseAdmin, testStack }) => {
-    const email = `e2e-${randomUUID()}@example.com`;
+    const email = `e2e-${crypto.randomUUID()}@example.com`;
     const { data, error } = await supabaseAdmin.auth.admin.createUser({
       email,
-      password: randomUUID(),
+      password: crypto.randomUUID(),
       email_confirm: true,
     });
     if (error) throw error;

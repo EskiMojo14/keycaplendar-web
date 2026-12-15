@@ -1,6 +1,6 @@
-import { execFile } from "node:child_process";
-import { fileURLToPath } from "node:url";
-import { promisify } from "node:util";
+import * as childProcess from "node:child_process";
+import * as url from "node:url";
+import * as util from "node:util";
 
 import { expect, test } from "vite-plus/test";
 
@@ -14,11 +14,11 @@ import {
   toIsoDate,
 } from "./lib";
 
-const runProcess = promisify(execFile);
+const runProcess = util.promisify(childProcess.execFile);
 const vitePlusPackage = import.meta.resolve("vite-plus/package.json");
-const vpxPath = fileURLToPath(new URL("./bin/vpx", vitePlusPackage));
+const vpxPath = url.fileURLToPath(new URL("./bin/vpx", vitePlusPackage));
 const timeZoneFixture = import.meta.resolve("#test/node/fixtures/date-picker-time-zone.ts");
-const timeZoneFixturePath = fileURLToPath(timeZoneFixture);
+const timeZoneFixturePath = url.fileURLToPath(timeZoneFixture);
 
 test.each(["0001-01-01", "0099-12-31", "1000-01-01", "2000-02-29", "9999-12-31"])(
   "round-trips the canonical stored date %s",

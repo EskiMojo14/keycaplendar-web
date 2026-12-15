@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import * as crypto from "node:crypto";
 
 import { http, HttpResponse, passthrough } from "msw";
 
@@ -43,7 +43,7 @@ test("searches and opens profiles beyond the API page limit", async ({ page, net
 });
 
 test("only unused profiles can be deleted", async ({ page, supabaseAdmin, testStack }) => {
-  const suffix = randomUUID();
+  const suffix = crypto.randomUUID();
   const usedProfile = `Used ${suffix}`;
   const unusedProfile = `Unused ${suffix}`;
   const designer = `Designer ${suffix}`;
@@ -94,7 +94,7 @@ test("creates a Cherry profile and clears the form when reopened", async ({
   supabaseAdmin,
   testStack,
 }) => {
-  const profile = `New ${randomUUID()}`;
+  const profile = `New ${crypto.randomUUID()}`;
   testStack.defer(async () => {
     await supabaseAdmin.from("profiles").delete().eq("name", profile).throwOnError();
   });
@@ -127,7 +127,7 @@ test("creates a Cherry profile and clears the form when reopened", async ({
 });
 
 test("saves and clears profile defaults", async ({ page, supabaseAdmin, testStack }) => {
-  const suffix = randomUUID();
+  const suffix = crypto.randomUUID();
   const profile = `Defaults ${suffix}`;
   const manufacturer = `Maker ${suffix}`;
   const material = `Material ${suffix}`;
@@ -207,8 +207,8 @@ test("keeps a reopened creation draft when an earlier submission finishes", asyn
   supabaseAdmin,
   testStack,
 }) => {
-  const profile = `Pending ${randomUUID()}`;
-  const draft = `Draft ${randomUUID()}`;
+  const profile = `Pending ${crypto.randomUUID()}`;
+  const draft = `Draft ${crypto.randomUUID()}`;
   const requestStarted = Promise.withResolvers<void>();
   const releaseRequest = Promise.withResolvers<void>();
   testStack.defer(async () => {
@@ -254,7 +254,7 @@ test("shows creation errors inside the dialog and allows a retry", async ({
   supabaseAdmin,
   testStack,
 }) => {
-  const suffix = randomUUID();
+  const suffix = crypto.randomUUID();
   const existing = `Existing ${suffix}`;
   const replacement = `Replacement ${suffix}`;
   testStack.defer(async () => {
@@ -288,7 +288,7 @@ test("edits a profile and updates its associated keysets", async ({
   supabaseAdmin,
   testStack,
 }) => {
-  const suffix = randomUUID();
+  const suffix = crypto.randomUUID();
   const original = `Original ${suffix}`;
   const renamed = `Renamed ${suffix}`;
   const other = `Other ${suffix}`;
@@ -375,7 +375,7 @@ test("retains edits after an update fails and allows a retry", async ({
   supabaseAdmin,
   testStack,
 }) => {
-  const suffix = randomUUID();
+  const suffix = crypto.randomUUID();
   const original = `Original ${suffix}`;
   const existing = `Existing ${suffix}`;
   const renamed = `Renamed ${suffix}`;
@@ -412,7 +412,7 @@ test("reports an update when the selected profile has been deleted", async ({
   supabaseAdmin,
   testStack,
 }) => {
-  const original = `Removed ${randomUUID()}`;
+  const original = `Removed ${crypto.randomUUID()}`;
   testStack.defer(async () => {
     await supabaseAdmin.from("profiles").delete().eq("name", original).throwOnError();
   });
@@ -448,7 +448,7 @@ test("keeps the profile list and offers a retry when a refresh fails", async ({
   network,
   testStack,
 }) => {
-  const profile = `Refresh ${randomUUID()}`;
+  const profile = `Refresh ${crypto.randomUUID()}`;
   testStack.defer(async () => {
     await supabaseAdmin.from("profiles").delete().eq("name", profile).throwOnError();
   });
@@ -478,9 +478,9 @@ test("refreshes Explore profile options after creation and deletion", async ({
   supabaseAdmin,
   testStack,
 }) => {
-  const profile = `Filter ${randomUUID()}`;
-  const keysetId = `filter-profile-${randomUUID()}`;
-  const designer = `Filter designer ${randomUUID()}`;
+  const profile = `Filter ${crypto.randomUUID()}`;
+  const keysetId = `filter-profile-${crypto.randomUUID()}`;
+  const designer = `Filter designer ${crypto.randomUUID()}`;
   testStack.defer(async () => {
     await supabaseAdmin.from("keysets").delete().eq("id", keysetId).throwOnError();
     await supabaseAdmin.from("profiles").delete().eq("name", profile).throwOnError();
