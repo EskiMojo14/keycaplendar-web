@@ -37,6 +37,34 @@
   min-inline-size: 0;
 }
 
+.keyset-form__shipping {
+  min-inline-size: 0;
+  padding: 24px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-large);
+  color: var(--md-sys-color-on-surface);
+}
+
+.keyset-form__shipping-group {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.keyset-form__shipping-label {
+  margin-block-end: 1rem;
+  padding: 0;
+  font: var(--md-sys-typescale-title-medium);
+  letter-spacing: var(--md-sys-typescale-title-medium-letter-spacing);
+}
+
+.keyset-form__shipping-content {
+  display: grid;
+  gap: 1rem;
+  container: keyset-shipping / inline-size;
+}
+
 .keyset-form__shipping-fields {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
@@ -116,19 +144,13 @@
 @container keyset-form (inline-size < 40rem) {
   .keyset-form__name-fields,
   .keyset-form__date-link-fields,
-  .keyset-form__gb-fields,
-  .keyset-form__eta-fields,
-  .keyset-form__shipping-fields {
+  .keyset-form__gb-fields {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .keyset-form__ic-date > .text-field,
   .keyset-form__gb-end > .text-field {
     inline-size: 100%;
-  }
-
-  .keyset-form__shipped {
-    margin-block-start: 0;
   }
 
   .keyset-form__profile,
@@ -143,5 +165,16 @@
     flex: 1 1 0;
     min-inline-size: 0;
     max-inline-size: none;
+  }
+}
+
+@container keyset-shipping (inline-size < 40rem) {
+  .keyset-form__eta-fields,
+  .keyset-form__shipping-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .keyset-form__shipped {
+    margin-block-start: 0;
   }
 }

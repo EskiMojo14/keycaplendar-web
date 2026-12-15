@@ -228,7 +228,11 @@ export const Edit = meta.story({
     await expect(canvas.getByRole("combobox", { name: "Quarter" })).toHaveValue("Q2");
     await expect(canvas.getByDisplayValue("2020")).toBeVisible();
     await expect(canvas.getByRole("textbox", { name: "GB end" })).toHaveValue("31/07/2020");
-    await expect(canvas.getByRole("checkbox", { name: "Shipped" })).toBeChecked();
+    const shipping = within(canvas.getByRole("group", { name: "Shipping" }));
+    await expect(shipping.getByRole("checkbox", { name: "Shipped" })).toBeChecked();
+    await expect(shipping.getAllByRole("group", { name: /^ETA$/ })[0]).toBeVisible();
+    await expect(shipping.getAllByRole("group", { name: /^Original ETA$/ })[0]).toBeVisible();
+    await expect(shipping.getAllByRole("group", { name: /^Ship date$/ })[0]).toBeVisible();
     await expect(canvas.getByDisplayValue("2021")).toBeVisible();
     await expect(canvas.getByDisplayValue("2022")).toBeVisible();
     await expect(canvas.getByDisplayValue("2023")).toBeVisible();

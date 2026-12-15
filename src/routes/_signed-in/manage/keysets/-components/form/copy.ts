@@ -11,6 +11,7 @@ export const fields = {
   details: "Details link",
   gbStart: "GB start",
   gbEnd: "GB end",
+  shipping: "Shipping",
   eta: "ETA",
   originalEta: "Original ETA",
   shipped: "Shipped",
