@@ -128,6 +128,9 @@ export const Create = meta.story({
       canvas.getByRole("textbox", { name: "Details link" }),
       "https://example.com",
     );
+    await userEvent.type(canvas.getByRole("textbox", { name: "Notes" }), "  **Ready**  ");
+    await userEvent.click(canvas.getByRole("tab", { name: "Preview" }));
+    await expect(canvas.getByText("Ready")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
 
     await expect(args.onSubmit).toHaveBeenCalledWith({
@@ -137,6 +140,7 @@ export const Create = meta.story({
       designers: ["Alice", "Bob"],
       ic_date: "2019-10-31",
       details: "https://example.com",
+      notes: "  **Ready**  ",
     });
   },
 });
@@ -150,6 +154,7 @@ export const Edit = meta.story({
       designers: ["Alice", "Bob"],
       ic_date: "2019-10-31",
       details: "https://example.com",
+      notes: "**Designed** with care.",
     },
     onSubmit: fn(),
   },
@@ -161,6 +166,9 @@ export const Edit = meta.story({
     await expect(canvas.getByRole("textbox", { name: "IC date" })).toHaveValue("31/10/2019");
     await expect(canvas.getByRole("textbox", { name: "Details link" })).toHaveValue(
       "https://example.com",
+    );
+    await expect(canvas.getByRole("textbox", { name: "Notes" })).toHaveValue(
+      "**Designed** with care.",
     );
   },
 });
@@ -178,6 +186,7 @@ export const SelectedDesignerMissingFromOptions = meta.story({
       designers: ["Former designer"],
       ic_date: "2019-10-31",
       details: "https://example.com",
+      notes: null,
     },
     onSubmit: fn(),
   },
@@ -193,6 +202,7 @@ export const SelectedDesignerMissingFromOptions = meta.story({
       designers: ["Former designer"],
       ic_date: "2019-10-31",
       details: "https://example.com",
+      notes: null,
     });
   },
 });
@@ -206,6 +216,7 @@ export const InvalidColourway = meta.story({
       designers: ["Alice"],
       ic_date: "2019-10-31",
       details: "https://example.com",
+      notes: null,
     },
     onSubmit: fn(),
   },
@@ -227,6 +238,7 @@ export const RequiredDesigner = meta.story({
       designers: [],
       ic_date: "2019-10-31",
       details: "https://example.com",
+      notes: null,
     },
     onSubmit: fn(),
   },
@@ -246,6 +258,7 @@ export const Submitting = meta.story({
       designers: ["Alice"],
       ic_date: "2019-10-31",
       details: "https://example.com",
+      notes: null,
     },
     onSubmit: fn(async () => delay(1000)),
   },
@@ -254,6 +267,7 @@ export const Submitting = meta.story({
     await userEvent.click(save);
     await waitFor(() => expect(args.onSubmit).toHaveBeenCalledOnce());
     await expect(canvas.getByRole("textbox", { name: "Colourway" })).toBeDisabled();
+    await expect(canvas.getByRole("textbox", { name: "Notes" })).toBeDisabled();
     await userEvent.click(save);
     await expect(args.onSubmit).toHaveBeenCalledOnce();
     await waitFor(() => expect(canvas.getByRole("textbox", { name: "Colourway" })).toBeEnabled());
@@ -269,6 +283,7 @@ export const InvalidDetailsLink = meta.story({
       designers: ["Alice"],
       ic_date: "2019-10-31",
       details: "not a URL",
+      notes: null,
     },
     onSubmit: fn(),
   },
@@ -295,6 +310,7 @@ export const RequiredIcDate = meta.story({
       designers: ["Alice"],
       ic_date: "",
       details: "https://example.com",
+      notes: null,
     },
     onSubmit: fn(),
   },

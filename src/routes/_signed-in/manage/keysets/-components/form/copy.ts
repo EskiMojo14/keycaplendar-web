@@ -8,6 +8,7 @@ export const designers = "Designers";
 export const addDesigner = "Add designer";
 export const icDate = "IC date";
 export const details = "Details link";
+export const notes = "Notes";
 export const required = {
   profile: "Profile is required",
   colorway: "Colourway is required",
