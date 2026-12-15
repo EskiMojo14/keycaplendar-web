@@ -93,14 +93,14 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
               {(field) => (
                 <AutocompleteField
                   {...bem({ element: "profile" })}
-                  label={copy.profile}
+                  label={copy.fields.profile}
                   leadingIcon={<MdSymbol>keyboard_keys</MdSymbol>}
                   name={field.props.name}
                   ref={field.props.ref}
                   options={profileOptions}
                   value={field.input}
                   onValueChange={field.onChange}
-                  placeholder={copy.profilePlaceholder}
+                  placeholder={copy.fields.profilePlaceholder}
                   required
                   disabled={form.isSubmitting}
                   error={f.getDeepError(form, { path: ["profile"] }) ?? undefined}
@@ -116,7 +116,7 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
               disabled={form.isSubmitting}
               onClick={() => dispatch(modalOpened("profile"))}
             >
-              {copy.addProfile}
+              {copy.fields.addProfile}
             </Button>
           </div>
           <f.Field of={form} path={["colorway"]}>
@@ -124,7 +124,7 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
               <TextField
                 {...field.props}
                 {...bem({ element: "colorway" })}
-                label={copy.colorway}
+                label={copy.fields.colorway}
                 leadingIcon={<MdSymbol>palette</MdSymbol>}
                 value={field.input}
                 required
@@ -138,9 +138,9 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
               <TextField
                 {...field.props}
                 {...bem({ element: "revision" })}
-                label={copy.revision}
+                label={copy.fields.revision}
                 leadingIcon={<MdSymbol>change_history</MdSymbol>}
-                supportingText={copy.revisionExample}
+                supportingText={copy.fields.revisionExample}
                 value={field.input ?? ""}
                 disabled={form.isSubmitting}
                 error={f.getDeepError(form, { path: ["revision"] }) ?? undefined}
@@ -157,7 +157,7 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
                 .map((name) => ({ value: name, label: name }));
               return (
                 <AutocompleteField
-                  label={copy.designers}
+                  label={copy.fields.designers}
                   leadingIcon={<MdSymbol>person</MdSymbol>}
                   name={field.props.name}
                   ref={field.props.ref}
@@ -181,7 +181,7 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
             disabled={form.isSubmitting}
             onClick={() => dispatch(modalOpened("designer"))}
           >
-            {copy.addDesigner}
+            {copy.fields.addDesigner}
           </Button>
         </div>
         <div {...bem({ element: "date-link-fields" })}>
@@ -189,7 +189,7 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
             {(field) => (
               <ResponsiveDatePicker
                 {...bem({ element: "ic-date" })}
-                label={copy.icDate}
+                label={copy.fields.icDate}
                 name={field.props.name}
                 ref={field.props.ref}
                 value={field.input || null}
@@ -205,7 +205,7 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
               <TextField
                 {...field.props}
                 type="url"
-                label={copy.details}
+                label={copy.fields.details}
                 leadingIcon={<MdSymbol>link</MdSymbol>}
                 value={field.input}
                 required
@@ -221,7 +221,7 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
               <f.Field of={form} path={["gb_launch_precision"]}>
                 {(precisionField) => (
                   <PrecisionDatePicker
-                    label={copy.gbStart}
+                    label={copy.fields.gbStart}
                     name={dateField.props.name}
                     precisionName={precisionField.props.name}
                     value={dateField.input ?? null}
@@ -239,7 +239,7 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
             {(field) => (
               <ResponsiveDatePicker
                 {...bem({ element: "gb-end" })}
-                label={copy.gbEnd}
+                label={copy.fields.gbEnd}
                 name={field.props.name}
                 ref={field.props.ref}
                 value={field.input ?? null}
@@ -253,7 +253,7 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
         <f.Field of={form} path={["notes"]}>
           {(field) => (
             <MarkdownEditor
-              label={copy.notes}
+              label={copy.fields.notes}
               name={field.props.name}
               ref={field.props.ref}
               value={field.input ?? ""}

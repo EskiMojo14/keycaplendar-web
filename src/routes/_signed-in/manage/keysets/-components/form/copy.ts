@@ -1,16 +1,18 @@
-export const profile = "Profile";
-export const profilePlaceholder = "Select";
-export const addProfile = "Add profile";
-export const colorway = "Colourway";
-export const revision = "Revision";
-export const revisionExample = "e.g. R2";
-export const designers = "Designers";
-export const addDesigner = "Add designer";
-export const icDate = "IC date";
-export const details = "Details link";
-export const gbStart = "GB start";
-export const gbEnd = "GB end";
-export const notes = "Notes";
+export const fields = {
+  profile: "Profile",
+  profilePlaceholder: "Select",
+  addProfile: "Add profile",
+  colorway: "Colourway",
+  revision: "Revision",
+  revisionExample: "e.g. R2",
+  designers: "Designers",
+  addDesigner: "Add designer",
+  icDate: "IC date",
+  details: "Details link",
+  gbStart: "GB start",
+  gbEnd: "GB end",
+  notes: "Notes",
+};
 export const required = {
   profile: "Profile is required",
   colorway: "Colourway is required",
