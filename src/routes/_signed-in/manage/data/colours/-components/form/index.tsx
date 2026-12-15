@@ -1,6 +1,6 @@
 import * as f from "@formisch/react";
 import { useMutation } from "@tanstack/react-query";
-import { useEffect, useId } from "react";
+import { useId } from "react";
 import * as v from "valibot";
 
 import * as copy from "#/routes/_signed-in/manage/data/colours/-copy";
@@ -81,14 +81,6 @@ export function ColourDialogs({ supabase, systems }: ColourDialogsProps) {
   const dispatch = useAppDispatch();
   const colour = useAppSelector((state) => selectModalProps(state, "colour"));
   const system = useAppSelector((state) => selectModalProps(state, "colourSystem"));
-
-  useEffect(
-    () => () => {
-      dispatch(modalClosed("colour"));
-      dispatch(modalClosed("colourSystem"));
-    },
-    [dispatch],
-  );
 
   return (
     <>
