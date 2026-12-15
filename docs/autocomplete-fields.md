@@ -94,8 +94,9 @@ const options = [
   `emptyText` defaults to `"No matching options."`. Non-empty placeholders
   keep the label floated.
 - The suggestion list opens below the whole field, including supporting or
-  error text, so the message remains visible. It can flip above the field
-  when the viewport has insufficient room below.
+  error text, so the message remains visible. It flips above when that gives
+  more room and the list does not fit below. The list scrolls within roughly
+  eight standard-height options, or less when viewport space is limited.
 
 ## Freeform autocomplete
 
@@ -180,8 +181,7 @@ The top-layer surface uses a **manual native popover**. Outside pointer/focus
 interactions and Escape dismiss it. The field and its arrow are one invoker area
 even though they sit outside the top-layer surface.
 Shared [browser initialization](browser-polyfills.md) supplies the popover fallback.
-The surface anchors to the field container, so supporting text does not add a gap
-between the field and the suggestion list.
+The surface anchors to the whole field, including supporting or error text.
 CSS anchors handle placement; the shared popover geometry helper supplies
 viewport clamping and RTL placement when anchor positioning is unavailable.
 
@@ -229,7 +229,7 @@ The field retains 48px/56px/64px density presets. Rows are 48px at compact/defau
 density and 56px at large density, preserving the minimum target. Larger text grows
 fields and rows; long option labels wrap. The display retains the full
 selected text even in narrow layouts. Forced
-colors preserve selection and focus. Shared menu motion fades/slides the popup
+colors preserve selection and focus. The popup fades without sliding over the field
 and smoothly transitions option colors, state layers and corners. Reduced motion
 retains fades/color feedback but removes the slide, corner interpolation and arrow rotation.
 Options without an existing icon expand/collapse the checkmark's 20px slot and

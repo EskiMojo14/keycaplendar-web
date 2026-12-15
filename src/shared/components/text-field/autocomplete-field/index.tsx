@@ -454,7 +454,7 @@ export function AutocompleteField<const TValue extends string = string>(
     if (state.isOpen && !isPopoverOpen(popup)) popup.showPopover();
     else if (!state.isOpen && isPopoverOpen(popup)) popup.hidePopover();
     const field = rootRef.current?.querySelector<HTMLElement>(".text-field");
-    if (field) positionPopover(popup, field);
+    if (field) positionPopover(popup, field, "start", { constrainToAnchorSide: true });
   }, [state.isOpen, popupRef, rootRef]);
 
   useEffect(() => {
@@ -464,7 +464,7 @@ export function AutocompleteField<const TValue extends string = string>(
     const anchorName = `--autocomplete-field-${generatedId.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
     field.style.anchorName = anchorName;
     popup.style.positionAnchor = anchorName;
-    const position = () => positionPopover(popup, field);
+    const position = () => positionPopover(popup, field, "start", { constrainToAnchorSide: true });
     const observer = new ResizeObserver(position);
     observer.observe(field);
     observer.observe(popup);

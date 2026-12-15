@@ -5,6 +5,7 @@ import { expect, onTestFinished, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
 import { Button } from "#/shared/components/buttons/button";
+import { code } from "#/utils";
 
 import { AutocompleteField } from ".";
 import type { AutocompleteFieldOption } from ".";
@@ -112,6 +113,117 @@ test("the open suggestion list leaves supporting text unobscured", async () => {
       return popupTop - supportingBottom;
     })
     .toBeGreaterThanOrEqual(0);
+});
+
+test("the toggle opens a long list without covering the field or selecting an option", async () => {
+  const changed = vi.fn<(value: string) => void>();
+  const manyOptions = Array.from({ length: 30 }, (_, index) => ({
+    value: `profile-${index}`,
+    label: `Profile ${index}`,
+  }));
+  await page.render(
+    <div data-testid="field" style={{ position: "fixed", top: "45vh", left: 16 }}>
+      <AutocompleteField label="Profile" options={manyOptions} onValueChange={changed} />
+    </div>,
+  );
+  const input = page.getByRole("combobox", { name: "Profile" });
+  await page.getByRole("button", { name: "Toggle Profile options" }).click();
+  await expect.element(input).toHaveValue("");
+  expect(changed).not.toHaveBeenCalled();
+  const listbox = page.getByRole("listbox", { name: "Profile" });
+  await expect.element(listbox).toBeVisible();
+  const fieldBounds = page.getByTestId("field").element().getBoundingClientRect();
+  const popupBounds = listbox.element().getBoundingClientRect();
+  expect(popupBounds.bottom <= fieldBounds.top || popupBounds.top >= fieldBounds.bottom).toBe(true);
+});
+
+test("a long list is capped at eight rows and scrolls to later choices", async () => {
+  await page.viewport(1000, 900);
+  const manyOptions = Array.from({ length: 20 }, (_, index) => ({
+    value: `profile-${index}`,
+    label: `Profile ${index}`,
+  }));
+  await page.render(
+    <div style={{ position: "fixed", top: 24, left: 16 }}>
+      <AutocompleteField label="Profile" options={manyOptions} />
+    </div>,
+  );
+  const input = page.getByRole("combobox", { name: "Profile" });
+  await input.click();
+  const listbox = page.getByRole("listbox", { name: "Profile" });
+  await expect.element(listbox).toBeVisible();
+  const popupBounds = listbox.element().getBoundingClientRect();
+  const firstBounds = page
+    .getByRole("option", { name: "Profile 0", exact: true })
+    .element()
+    .getBoundingClientRect();
+  const ninthBounds = page
+    .getByRole("option", { name: "Profile 8", exact: true })
+    .element()
+    .getBoundingClientRect();
+  expect(popupBounds.height).toBeLessThanOrEqual(firstBounds.height * 8 + 4);
+  expect(ninthBounds.top).toBeGreaterThanOrEqual(popupBounds.bottom - 2);
+  await userEvent.keyboard(
+    "{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}{Enter}",
+  );
+  await expect.element(input).toHaveValue("Profile 8");
+});
+
+test("the list opens above a field near the bottom of a small viewport", async () => {
+  await page.viewport(375, 500);
+  const manyOptions = Array.from({ length: 20 }, (_, index) => ({
+    value: `profile-${index}`,
+    label: `Profile ${index}`,
+  }));
+  await page.render(
+    <div data-testid="field" style={{ position: "fixed", bottom: 24, left: 16 }}>
+      <AutocompleteField label="Profile" options={manyOptions} supportingText="Choose a profile." />
+    </div>,
+  );
+  await page.getByRole("button", { name: "Toggle Profile options" }).click();
+  const listbox = page.getByRole("listbox", { name: "Profile" });
+  await expect.element(listbox).toBeVisible();
+  const fieldBounds = page.getByTestId("field").element().getBoundingClientRect();
+  const popupBounds = listbox.element().getBoundingClientRect();
+  expect(popupBounds.bottom).toBeLessThanOrEqual(fieldBounds.top);
+  expect(popupBounds.top).toBeGreaterThanOrEqual(0);
+});
+
+test("the positioning fallback keeps a long list above the field without selecting on toggle", async () => {
+  await page.viewport(375, 500);
+  const supports = CSS.supports.bind(CSS);
+  using supportMock = vi.spyOn(CSS, "supports").mockImplementation((property, value?: string) => {
+    if (property === "position-area: block-end") return false;
+    return value === undefined ? supports(property) : supports(property, value);
+  });
+  const changed = vi.fn<(value: string) => void>();
+  const manyOptions = Array.from({ length: 20 }, (_, index) => ({
+    value: `profile-${index}`,
+    label: `Profile ${index}`,
+  }));
+  await page.render(
+    <>
+      <style>{code.css`
+        .autocomplete-field__popup {
+          position-area: none !important;
+          left: var(--menu-left) !important;
+          top: var(--menu-top) !important;
+        }
+      `}</style>
+      <div data-testid="field" style={{ position: "fixed", bottom: 24, left: 16 }}>
+        <AutocompleteField label="Profile" options={manyOptions} onValueChange={changed} />
+      </div>
+    </>,
+  );
+  await page.getByRole("button", { name: "Toggle Profile options" }).click();
+  const listbox = page.getByRole("listbox", { name: "Profile" });
+  await expect.element(listbox).toBeVisible();
+  expect(supportMock).toHaveBeenCalledWith("position-area: block-end");
+  expect(changed).not.toHaveBeenCalled();
+  const fieldBounds = page.getByTestId("field").element().getBoundingClientRect();
+  const popupBounds = listbox.element().getBoundingClientRect();
+  expect(popupBounds.bottom).toBeLessThanOrEqual(fieldBounds.top);
+  expect(popupBounds.top).toBeGreaterThanOrEqual(0);
 });
 
 test("arrows skip disabled options without selecting, composing Enter is ignored, and Escape/Tab dismiss", async () => {
