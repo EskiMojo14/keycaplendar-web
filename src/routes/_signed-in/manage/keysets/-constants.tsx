@@ -22,6 +22,11 @@ export const keysetFormSchema = v.pipe(
     designers: v.pipe(v.array(v.string()), v.nonEmpty(copy.required.designers)),
     ic_date: v.pipe(requiredString(copy.required.icDate), v.isoDate(copy.invalid.icDate)),
     details: v.pipe(requiredString(copy.required.details), v.url(copy.invalid.details)),
+    // Formisch uses the last union option's empty value; start on the File tab.
+    thumbnail: v.union(
+      [v.pipe(requiredString(copy.required.thumbnail), v.url(copy.invalid.thumbnail)), v.file()],
+      copy.required.thumbnail,
+    ),
     gb_launch: v.nullable(v.pipe(v.string(), v.isoDate(copy.invalid.gbStart))),
     gb_launch_precision: v.picklist(["day", "month", "quarter", "year"]),
     gb_end: v.nullable(v.pipe(v.string(), v.isoDate(copy.invalid.gbEnd))),

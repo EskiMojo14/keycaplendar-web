@@ -44,6 +44,8 @@ the tabs and focuses the active field. Its controlled value is a `File`, a URL s
 an empty file selection. Selecting the URL tab calls `onValueChange("")`;
 selecting File calls `onValueChange(null)`. Switching clears the previous
 value instead of retaining a draft.
+Optional children appear inside the container between the label and tabs, for
+caller-owned content such as an image preview.
 
 ```tsx
 import { useState } from "react";

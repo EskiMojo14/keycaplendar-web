@@ -614,6 +614,11 @@ test("keyset editor routes submit new and existing form values", async () => {
   await userEvent.keyboard("{Escape}");
   await userEvent.fill(page.getByRole("textbox", { name: "IC date" }), "31/10/2019");
   await userEvent.fill(page.getByRole("textbox", { name: "Details link" }), "https://example.com");
+  await userEvent.click(page.getByRole("tab", { name: "URL" }));
+  await userEvent.fill(
+    page.getByRole("textbox", { name: "Keyset image" }),
+    "https://example.com/keyset.png",
+  );
   await userEvent.fill(page.getByRole("textbox", { name: "Notes" }), "   ");
   await userEvent.click(save);
   await expect
@@ -626,6 +631,7 @@ test("keyset editor routes submit new and existing form values", async () => {
         designers: ["Alice"],
         ic_date: "2019-10-31",
         details: "https://example.com",
+        thumbnail: "https://example.com/keyset.png",
         gb_launch: null,
         gb_launch_precision: "day",
         gb_end: null,
@@ -659,6 +665,10 @@ test("keyset editor routes submit new and existing form values", async () => {
   expect(editorSelect).toContain("shipped");
   expect(editorSelect).toContain("ship_date");
   expect(editorSelect).toContain("ship_date_precision");
+  expect(editorSelect).toContain("thumbnail");
+  await expect
+    .element(page.getByRole("textbox", { name: "Keyset image" }))
+    .toHaveValue(katLich.thumbnail);
   const gbStart = page.getByRole("group", { name: "Start" });
   await expect.element(gbStart.getByRole("combobox", { name: "Month" })).toHaveValue("January");
   await expect.element(gbStart.getByRole("textbox", { name: "Year" })).toHaveValue("2020");
@@ -685,6 +695,7 @@ test("keyset editor routes submit new and existing form values", async () => {
         designers: ["eskimojo"],
         ic_date: katLich.ic_date,
         details: katLich.details,
+        thumbnail: katLich.thumbnail,
         gb_launch: editorKeyset.gb_launch,
         gb_launch_precision: editorKeyset.gb_launch_precision,
         gb_end: katLich.gb_end,

@@ -17,6 +17,7 @@ import { getAllDesigners } from "#/routes/_signed-in/manage/data/designers/-quer
 import { getAllProfileOptions } from "#/routes/_signed-in/manage/keysets/-query";
 import { makeQueryClient } from "#/shared/lib/query";
 import { makeStore } from "#/shared/store";
+import { code } from "#/utils";
 import preview from "#storybook/preview";
 import type { Database } from "#types/supabase";
 
@@ -30,6 +31,9 @@ import "./index.stories.css";
 const endpoint = "https://keysets.storybook.test/rest/v1/profiles";
 const designerEndpoint = "https://keysets.storybook.test/rest/v1/designers";
 const designerListEndpoint = "https://keysets.storybook.test/rest/v1/rpc/designer_management_list";
+const imageContents = code.html`<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4">
+  <rect width="4" height="4" fill="red" />
+</svg>`;
 const supabase = createClient<Database>("https://keysets.storybook.test", "storybook-public-key", {
   auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
 });
@@ -116,6 +120,10 @@ const meta = preview.meta({
   beforeEach({ msw }) {
     msw.use(
       http.get(endpoint, () => HttpResponse.json(profileRows)),
+      http.get(
+        "https://example.com/keyset.png",
+        () => new HttpResponse(imageContents, { headers: { "Content-Type": "image/svg+xml" } }),
+      ),
       http.post(designerListEndpoint, () => HttpResponse.json(designerRows)),
       http.get("https://keysets.storybook.test/rest/v1/manufacturers", () => HttpResponse.json([])),
       http.get("https://keysets.storybook.test/rest/v1/materials", () => HttpResponse.json([])),
@@ -140,6 +148,15 @@ export const Create = meta.story({
       canvas.getByRole("textbox", { name: "Details link" }),
       "https://example.com",
     );
+    const image = new File([imageContents], "keyset.svg", { type: "image/svg+xml" });
+    await userEvent.upload(
+      canvas.getByLabelText(/^Keyset image/, { selector: 'input[type="file"]' }),
+      image,
+    );
+    const imagePreview = await canvas.findByRole("img", { name: "Keyset image preview" });
+    await expect(imagePreview).toBeVisible();
+    if (!(imagePreview instanceof HTMLImageElement)) throw new Error("Expected an image");
+    await imagePreview.decode();
     const groupBuy = within(canvas.getByRole("group", { name: "Group buy" }));
     const precision = within(groupBuy.getByRole("group", { name: "Start precision" }));
     const gbStart = within(groupBuy.getByRole("group", { name: /^Start$/ }));
@@ -177,6 +194,7 @@ export const Create = meta.story({
       designers: ["Alice", "Bob"],
       ic_date: "2019-10-31",
       details: "https://example.com",
+      thumbnail: image,
       gb_launch: "2026-03-01",
       gb_launch_precision: "month",
       gb_end: "2026-04-25",
@@ -201,6 +219,7 @@ export const Edit = meta.story({
       designers: ["Alice", "Bob"],
       ic_date: "2019-10-31",
       details: "https://example.com",
+      thumbnail: "https://example.com/keyset.png",
       gb_launch: "2020-04-01",
       gb_launch_precision: "quarter",
       gb_end: "2020-07-31",
@@ -241,6 +260,9 @@ export const Edit = meta.story({
     await expect(canvas.getByRole("textbox", { name: "Details link" })).toHaveValue(
       "https://example.com",
     );
+    await expect(canvas.getByRole("textbox", { name: "Keyset image" })).toHaveValue(
+      "https://example.com/keyset.png",
+    );
     await expect(canvas.getByRole("textbox", { name: "Notes" })).toHaveValue(
       "**Designed** with care.",
     );
@@ -249,6 +271,66 @@ export const Edit = meta.story({
 
 export const EditOnPhone = Edit.extend({
   globals: { viewport: { value: "mobile2", isRotated: false } },
+});
+
+export const ImageUrl = Edit.extend({
+  play: async ({ canvas, userEvent, args }) => {
+    const image = canvas.getByRole("textbox", { name: "Keyset image" });
+    const imageUrl = `${window.location.origin}/logo512.png`;
+    await userEvent.clear(image);
+    await userEvent.type(image, imageUrl);
+    const imagePreview = canvas.getByRole("img", { name: "Keyset image preview" });
+    await expect(imagePreview).toBeVisible();
+    if (!(imagePreview instanceof HTMLImageElement)) throw new Error("Expected an image");
+    await imagePreview.decode();
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(args.onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ thumbnail: imageUrl }),
+    );
+  },
+});
+
+export const RequiredImage = Edit.extend({
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole("tab", { name: "File" }));
+    await expect(
+      canvas.queryByRole("img", { name: "Keyset image preview" }),
+    ).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(args.onSubmit).not.toHaveBeenCalled();
+    const imagePanel = canvas.getByRole("tabpanel", { name: "File" });
+    await expect(within(imagePanel).getByText("Keyset image is required")).toBeVisible();
+  },
+});
+
+export const InvalidImageUrl = Edit.extend({
+  play: async ({ canvas, userEvent, args }) => {
+    const image = canvas.getByRole("textbox", { name: "Keyset image" });
+    await userEvent.clear(image);
+    await userEvent.type(image, "not a URL");
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(args.onSubmit).not.toHaveBeenCalled();
+    await expect(image).toBeInvalid();
+  },
+});
+
+export const UnavailableImagePreview = Edit.extend({
+  beforeEach({ msw }) {
+    msw.use(
+      http.get("https://example.com/missing.png", () => new HttpResponse(null, { status: 404 })),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    const image = canvas.getByRole("textbox", { name: "Keyset image" });
+    await userEvent.clear(image);
+    await userEvent.type(image, "https://example.com/missing.png");
+    await expect(await canvas.findByText("Could not load the image preview.")).toBeVisible();
+    await userEvent.clear(image);
+    const imageUrl = `${window.location.origin}/logo512.png`;
+    await userEvent.type(image, imageUrl);
+    await expect(canvas.getByRole("img", { name: "Keyset image preview" })).toBeVisible();
+    await expect(canvas.queryByText("Could not load the image preview.")).not.toBeInTheDocument();
+  },
 });
 
 export const ClearGbDates = Edit.extend({
@@ -322,6 +404,7 @@ export const SelectedDesignerMissingFromOptions = meta.story({
       designers: ["Former designer"],
       ic_date: "2019-10-31",
       details: "https://example.com",
+      thumbnail: "https://example.com/keyset.png",
       gb_launch: null,
       gb_launch_precision: "day",
       gb_end: null,
@@ -345,6 +428,7 @@ export const SelectedDesignerMissingFromOptions = meta.story({
       designers: ["Former designer"],
       ic_date: "2019-10-31",
       details: "https://example.com",
+      thumbnail: "https://example.com/keyset.png",
       gb_launch: null,
       gb_launch_precision: "day",
       gb_end: null,
@@ -366,6 +450,7 @@ export const InvalidColourway = meta.story({
       designers: ["Alice"],
       ic_date: "2019-10-31",
       details: "https://example.com",
+      thumbnail: "https://example.com/keyset.png",
       gb_launch: null,
       gb_launch_precision: "day",
       gb_end: null,
@@ -395,6 +480,7 @@ export const RequiredDesigner = meta.story({
       designers: [],
       ic_date: "2019-10-31",
       details: "https://example.com",
+      thumbnail: "https://example.com/keyset.png",
       gb_launch: null,
       gb_launch_precision: "day",
       gb_end: null,
@@ -422,6 +508,7 @@ export const Submitting = meta.story({
       designers: ["Alice"],
       ic_date: "2019-10-31",
       details: "https://example.com",
+      thumbnail: "https://example.com/keyset.png",
       gb_launch: null,
       gb_launch_precision: "day",
       gb_end: null,
@@ -454,6 +541,7 @@ export const InvalidDetailsLink = meta.story({
       designers: ["Alice"],
       ic_date: "2019-10-31",
       details: "not a URL",
+      thumbnail: "https://example.com/keyset.png",
       gb_launch: null,
       gb_launch_precision: "day",
       gb_end: null,
@@ -488,6 +576,7 @@ export const RequiredIcDate = meta.story({
       designers: ["Alice"],
       ic_date: "",
       details: "https://example.com",
+      thumbnail: "https://example.com/keyset.png",
       gb_launch: null,
       gb_launch_precision: "day",
       gb_end: null,
