@@ -21,7 +21,7 @@ export function keysetEditorOptions(supabase: AppSupabaseClient, id: string) {
       const { data, error } = await supabase
         .from("keysets")
         .select(
-          "id, profile, colorway, revision, ic_date, details, notes, ...designers(designers:username)",
+          "id, profile, colorway, revision, ic_date, details, gb_launch, gb_launch_precision, gb_end, notes, ...designers(designers:username)",
         )
         .eq("id", id)
         .abortSignal(signal)

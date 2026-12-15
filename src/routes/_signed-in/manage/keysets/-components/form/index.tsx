@@ -13,6 +13,7 @@ import { keysetFormId, keysetFormSchema } from "#/routes/_signed-in/manage/keyse
 import { getAllProfileOptions } from "#/routes/_signed-in/manage/keysets/-query";
 import { Button } from "#/shared/components/buttons/button";
 import { ResponsiveDatePicker } from "#/shared/components/date-time-pickers/date-picker";
+import { PrecisionDatePicker } from "#/shared/components/date-time-pickers/precision-date-picker";
 import { MarkdownEditor } from "#/shared/components/markdown/editor";
 import { MdSymbol } from "#/shared/components/symbol";
 import { AutocompleteField, TextField } from "#/shared/components/text-field";
@@ -60,6 +61,9 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
       designers: initialInput?.designers ?? [],
       ic_date: initialInput?.ic_date ?? "",
       details: initialInput?.details ?? "",
+      gb_launch: initialInput?.gb_launch ?? null,
+      gb_launch_precision: initialInput?.gb_launch_precision ?? "day",
+      gb_end: initialInput?.gb_end ?? null,
       notes: initialInput?.notes ?? "",
     },
   });
@@ -207,6 +211,41 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
                 required
                 disabled={form.isSubmitting}
                 error={f.getDeepError(form, { path: ["details"] }) ?? undefined}
+              />
+            )}
+          </f.Field>
+        </div>
+        <div {...bem({ element: "gb-fields" })}>
+          <f.Field of={form} path={["gb_launch"]}>
+            {(dateField) => (
+              <f.Field of={form} path={["gb_launch_precision"]}>
+                {(precisionField) => (
+                  <PrecisionDatePicker
+                    label={copy.gbStart}
+                    name={dateField.props.name}
+                    precisionName={precisionField.props.name}
+                    value={dateField.input ?? null}
+                    onValueChange={dateField.onChange}
+                    precision={precisionField.input}
+                    onPrecisionChange={precisionField.onChange}
+                    disabled={form.isSubmitting}
+                    error={f.getDeepError(form, { path: ["gb_launch"] }) ?? undefined}
+                  />
+                )}
+              </f.Field>
+            )}
+          </f.Field>
+          <f.Field of={form} path={["gb_end"]}>
+            {(field) => (
+              <ResponsiveDatePicker
+                {...bem({ element: "gb-end" })}
+                label={copy.gbEnd}
+                name={field.props.name}
+                ref={field.props.ref}
+                value={field.input ?? null}
+                onValueChange={field.onChange}
+                disabled={form.isSubmitting}
+                error={f.getDeepError(form, { path: ["gb_end"] }) ?? undefined}
               />
             )}
           </f.Field>

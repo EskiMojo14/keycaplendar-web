@@ -564,9 +564,14 @@ test("Manage navigation transitions follow hierarchy and browser history", async
 
 test("keyset editor routes submit new and existing form values", async () => {
   using log = vi.spyOn(console, "log").mockImplementation(() => {});
+  const editorKeyset = { ...katLich, gb_launch: "2020-01-01", gb_launch_precision: "month" };
+  let editorSelect = "";
   network.use(
     http.get("*/rest/v1/profiles", () => HttpResponse.json([{ name: "KAT" }])),
-    http.get("*/rest/v1/keysets", () => HttpResponse.json([katLich])),
+    http.get("*/rest/v1/keysets", ({ request }) => {
+      editorSelect = new URL(request.url).searchParams.get("select") ?? "";
+      return HttpResponse.json([editorKeyset]);
+    }),
     http.post("*/rest/v1/rpc/designer_management_list", () =>
       HttpResponse.json([{ username: "eskimojo" }, { username: "Alice" }]),
     ),
@@ -611,6 +616,9 @@ test("keyset editor routes submit new and existing form values", async () => {
         designers: ["Alice"],
         ic_date: "2019-10-31",
         details: "https://example.com",
+        gb_launch: null,
+        gb_launch_precision: "day",
+        gb_end: null,
         notes: null,
       },
     ]);
@@ -624,6 +632,13 @@ test("keyset editor routes submit new and existing form values", async () => {
     .toHaveValue(katLich.colorway);
   await expect.element(page.getByRole("combobox", { name: "Designers" })).toHaveValue("eskimojo");
   await expect.element(page.getByRole("textbox", { name: "IC date" })).toHaveValue("31/10/2019");
+  expect(editorSelect).toContain("gb_launch");
+  expect(editorSelect).toContain("gb_launch_precision");
+  expect(editorSelect).toContain("gb_end");
+  const gbStart = page.getByRole("group", { name: "GB start" });
+  await expect.element(gbStart.getByRole("combobox", { name: "Month" })).toHaveValue("January");
+  await expect.element(gbStart.getByRole("textbox", { name: "Year" })).toHaveValue("2020");
+  await expect.element(page.getByRole("textbox", { name: "GB end" })).toHaveValue("31/01/2020");
   await expect
     .element(page.getByRole("textbox", { name: "Details link" }))
     .toHaveValue(katLich.details);
@@ -642,6 +657,9 @@ test("keyset editor routes submit new and existing form values", async () => {
         designers: ["eskimojo"],
         ic_date: katLich.ic_date,
         details: katLich.details,
+        gb_launch: editorKeyset.gb_launch,
+        gb_launch_precision: editorKeyset.gb_launch_precision,
+        gb_end: katLich.gb_end,
         notes: katLich.notes,
       },
     ]);
