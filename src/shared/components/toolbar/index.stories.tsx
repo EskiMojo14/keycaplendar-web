@@ -139,3 +139,20 @@ export const DisabledAction = meta.story({
     </Toolbar>
   ),
 });
+
+export const DisabledActionsVibrant = meta.story({
+  args: { color: "vibrant" },
+  render: (args) => (
+    <Toolbar {...args}>
+      <IconButton tooltip="Draw" color="standard" icon={<MdSymbol>brush</MdSymbol>} />
+      <IconButton tooltip="Record" color="standard" icon={<MdSymbol>mic</MdSymbol>} aria-disabled />
+      <IconButton tooltip="Add image" color="tonal" icon={<MdSymbol>image</MdSymbol>} disabled />
+      <Button color="filled" disabled>
+        Save
+      </Button>
+      <Button color="outlined" disabled>
+        Cancel
+      </Button>
+    </Toolbar>
+  ),
+});

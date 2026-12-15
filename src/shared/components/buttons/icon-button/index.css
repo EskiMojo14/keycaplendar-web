@@ -214,7 +214,11 @@
   }
 
   &:is(:disabled, [aria-disabled="true"]):not(.icon-button--loading) {
-    color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+    color: color-mix(
+      in srgb,
+      var(--icon-button-disabled-color, var(--md-sys-color-on-surface)) 38%,
+      transparent
+    );
     cursor: not-allowed;
   }
 
@@ -230,7 +234,7 @@
     ):not(.icon-button--loading) {
     --icon-button-surface-color: color-mix(
       in srgb,
-      var(--md-sys-color-on-surface) 10%,
+      var(--icon-button-disabled-color, var(--md-sys-color-on-surface)) 10%,
       transparent
     );
     --icon-button-surface-outline: transparent;
