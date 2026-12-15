@@ -1,7 +1,7 @@
 import * as f from "@formisch/react";
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 import * as v from "valibot";
 
 import * as copy from "#/routes/_signed-in/manage/data/designers/-copy";
@@ -128,14 +128,7 @@ function SelectedDesignerDialog({ original }: { original: string }) {
 }
 
 export function DesignerDialogs() {
-  const dispatch = useAppDispatch();
   const selected = useAppSelector((state) => selectModalProps(state, "designer"));
-  useEffect(
-    () => () => {
-      dispatch(modalClosed("designer"));
-    },
-    [dispatch],
-  );
   if (!selected) return null;
   return selected.username === undefined ? (
     <DesignerForm />

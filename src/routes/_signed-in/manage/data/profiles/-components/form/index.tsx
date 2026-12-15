@@ -7,7 +7,7 @@ import {
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import { CatchBoundary, getRouteApi, type ErrorComponentProps } from "@tanstack/react-router";
-import { Suspense, useEffect, useId, useState } from "react";
+import { Suspense, useId, useState } from "react";
 import * as v from "valibot";
 
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
@@ -331,14 +331,7 @@ function SelectedProfileDialog({ name }: SelectedProfileDialogProps) {
 }
 
 export function ProfileDialogs() {
-  const dispatch = useAppDispatch();
   const selected = useAppSelector((state) => selectModalProps(state, "profile"));
-  useEffect(
-    () => () => {
-      dispatch(modalClosed("profile"));
-    },
-    [dispatch],
-  );
   if (!selected) return null;
   return selected.name === undefined ? (
     <ProfileFormBoundary />
