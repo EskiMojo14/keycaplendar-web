@@ -1,16 +1,33 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { EditorPlaceholder } from "#/routes/_signed-in/manage/keysets/-components/editor-placeholder";
+import { KeysetForm } from "#/routes/_signed-in/manage/keysets/-components/form";
 import * as copy from "#/routes/_signed-in/manage/keysets/-copy";
+import { keysetEditorOptions } from "#/routes/_signed-in/manage/keysets/-query";
 import { pageMetadata } from "#/shared/lib/metadata";
 
 export const Route = createFileRoute("/_signed-in/manage/keysets/edit/$id")({
+  staticData: { appBar: { title: copy.edit.title } },
+  loader: async ({ context: { queryClient, supabase }, params: { id } }) => {
+    const keyset = await queryClient.query({ ...keysetEditorOptions(supabase, id), staleTime: 0 });
+    return keyset;
+  },
   head: ({ params: { id } }) =>
     pageMetadata({
       ...copy.edit,
       canonicalPath: `/manage/keysets/edit/${encodeURIComponent(id)}`,
       noIndex: true,
     }),
-  staticData: { appBar: { title: copy.edit.title } },
-  component: EditorPlaceholder,
+  component: EditKeyset,
 });
+
+// oxlint-disable-next-line react/only-export-components
+function EditKeyset() {
+  const { id, profile, colorway, revision } = Route.useLoaderData();
+  return (
+    <KeysetForm
+      key={id}
+      initialInput={{ profile, colorway, revision }}
+      onSubmit={(output) => console.log({ id, ...output })}
+    />
+  );
+}

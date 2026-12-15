@@ -1,0 +1,220 @@
+import { createClient } from "@supabase/supabase-js";
+import { QueryClientProvider } from "@tanstack/react-query";
+import {
+  createMemoryHistory,
+  createRootRouteWithContext,
+  createRoute,
+  createRouter,
+  Outlet,
+  RouterProvider,
+} from "@tanstack/react-router";
+import { delay, http, HttpResponse } from "msw";
+import { createContext, useContext, useState } from "react";
+import { Provider } from "react-redux";
+import { expect, fn, waitFor } from "storybook/test";
+
+import { getAllProfileOptions } from "#/routes/_signed-in/manage/keysets/-query";
+import { makeQueryClient } from "#/shared/lib/query";
+import { makeStore } from "#/shared/store";
+import preview from "#storybook/preview";
+import type { Database } from "#types/supabase";
+
+import { KeysetForm, type Props } from ".";
+import { keysetSaveFab } from "./save-fab";
+
+import "#/routes/_signed-in/manage/data/-styles.css";
+import "./index.css";
+import "./index.stories.css";
+
+const endpoint = "https://keysets.storybook.test/rest/v1/profiles";
+const supabase = createClient<Database>("https://keysets.storybook.test", "storybook-public-key", {
+  auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+});
+const profileNames = ["Cherry", "OEM", "Ortholinear"];
+const profileRows = profileNames.map((name) => ({ name }));
+const KeysetFormStoryContext = createContext<Props | null>(null);
+
+function KeysetFormStoryRoute() {
+  const props = useContext(KeysetFormStoryContext);
+  if (props === null) throw new Error("Keyset form story props are missing.");
+  return <KeysetForm {...props} />;
+}
+
+function KeysetFormStory(props: Props) {
+  const [store] = useState(makeStore);
+  const [queryClient] = useState(() => {
+    const client = makeQueryClient();
+    client.setQueryData(getAllProfileOptions(supabase).queryKey, profileNames);
+    return client;
+  });
+  const [router] = useState(() => {
+    const root = createRootRouteWithContext<{ supabase: typeof supabase }>()({
+      component: Outlet,
+    });
+    const signedIn = createRoute({
+      getParentRoute: () => root,
+      id: "_signed-in",
+      component: Outlet,
+    });
+    const manage = createRoute({
+      getParentRoute: () => signedIn,
+      path: "manage",
+      component: Outlet,
+    });
+    const keysets = createRoute({
+      getParentRoute: () => manage,
+      path: "keysets",
+      component: KeysetFormStoryRoute,
+    });
+    return createRouter({
+      routeTree: root.addChildren([signedIn.addChildren([manage.addChildren([keysets])])]),
+      context: { supabase },
+      history: createMemoryHistory({ initialEntries: ["/manage/keysets"] }),
+    });
+  });
+
+  return (
+    <div className="keyset-form-story">
+      <Provider store={store}>
+        <QueryClientProvider client={queryClient}>
+          <KeysetFormStoryContext.Provider value={props}>
+            {keysetSaveFab}
+            <RouterProvider router={router} />
+          </KeysetFormStoryContext.Provider>
+        </QueryClientProvider>
+      </Provider>
+    </div>
+  );
+}
+
+const meta = preview.meta({
+  title: "Features/Manage/Keysets/Form",
+  component: KeysetForm,
+  render: (args) => <KeysetFormStory {...args} />,
+  beforeEach({ msw }) {
+    msw.use(
+      http.get(endpoint, () => HttpResponse.json(profileRows)),
+      http.get("https://keysets.storybook.test/rest/v1/manufacturers", () => HttpResponse.json([])),
+      http.get("https://keysets.storybook.test/rest/v1/materials", () => HttpResponse.json([])),
+    );
+  },
+});
+
+export const Create = meta.story({
+  args: { onSubmit: fn() },
+  play: async ({ canvas, userEvent, args }) => {
+    const profile = canvas.getByRole("combobox", { name: "Profile" });
+    await userEvent.click(profile);
+    await userEvent.click(canvas.getByRole("option", { name: "Cherry" }));
+    await userEvent.type(canvas.getByRole("textbox", { name: "Colourway" }), "Retro");
+    await userEvent.type(canvas.getByRole("textbox", { name: "Revision" }), "   ");
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+
+    await expect(args.onSubmit).toHaveBeenCalledWith({
+      profile: "Cherry",
+      colorway: "Retro",
+      revision: null,
+    });
+  },
+});
+
+export const Edit = meta.story({
+  args: {
+    initialInput: { profile: "Ortholinear", colorway: "Classic", revision: "R2-ABC-01" },
+    onSubmit: fn(),
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("combobox", { name: "Profile" })).toHaveValue("Ortholinear");
+    await expect(canvas.getByRole("textbox", { name: "Colourway" })).toHaveValue("Classic");
+    await expect(canvas.getByRole("textbox", { name: "Revision" })).toHaveValue("R2-ABC-01");
+  },
+});
+
+export const EditOnPhone = Edit.extend({
+  globals: { viewport: { value: "mobile2", isRotated: false } },
+});
+
+export const InvalidColourway = meta.story({
+  args: { onSubmit: fn() },
+  play: async ({ canvas, userEvent, args }) => {
+    const profile = canvas.getByRole("combobox", { name: "Profile" });
+    await userEvent.click(profile);
+    await userEvent.click(canvas.getByRole("option", { name: "Cherry" }));
+    await userEvent.type(canvas.getByRole("textbox", { name: "Colourway" }), "   ");
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+
+    await expect(canvas.getByText("Colourway is required")).toBeVisible();
+    await expect(args.onSubmit).not.toHaveBeenCalled();
+  },
+});
+
+export const Submitting = meta.story({
+  args: {
+    initialInput: { profile: "Cherry", colorway: "Retro", revision: "" },
+    onSubmit: fn(async () => delay(1000)),
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    const save = canvas.getByRole("button", { name: "Save keyset" });
+    await userEvent.click(save);
+    await waitFor(() => expect(args.onSubmit).toHaveBeenCalledOnce());
+    await expect(canvas.getByRole("textbox", { name: "Colourway" })).toBeDisabled();
+    await userEvent.click(save);
+    await expect(args.onSubmit).toHaveBeenCalledOnce();
+    await waitFor(() => expect(canvas.getByRole("textbox", { name: "Colourway" })).toBeEnabled());
+  },
+});
+
+export const AddProfile = meta.story({
+  args: { onSubmit: fn() },
+  beforeEach({ msw }) {
+    const rows = [...profileRows];
+    msw.use(
+      http.get(endpoint, () => HttpResponse.json(rows)),
+      http.post<Record<string, string>, { name: string }>(endpoint, async ({ request }) => {
+        const profile = await request.json();
+        rows.push({ name: profile.name });
+        return new HttpResponse(null, { status: 201 });
+      }),
+    );
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.type(canvas.getByRole("textbox", { name: "Colourway" }), "Retro");
+    const addProfile = canvas.getByRole("button", { name: "Add profile" });
+    await userEvent.click(addProfile);
+    await waitFor(() => expect(canvas.getByRole("textbox", { name: "Name" })).toBeVisible());
+    await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(addProfile).toHaveFocus());
+    await expect(canvas.getByRole("textbox", { name: "Colourway" })).toHaveValue("Retro");
+
+    await userEvent.click(addProfile);
+    await userEvent.type(canvas.getByRole("textbox", { name: "Name" }), "Example");
+    await userEvent.click(canvas.getByRole("button", { name: /^Create$/ }));
+    await waitFor(() =>
+      expect(canvas.queryByRole("alertdialog", { name: "Create profile" })).toBeNull(),
+    );
+    await userEvent.click(canvas.getByRole("combobox", { name: "Profile" }));
+    await userEvent.click(canvas.getByRole("option", { name: "Example" }));
+    await expect(canvas.getByRole("combobox", { name: "Profile" })).toHaveValue("Example");
+    await expect(canvas.getByRole("textbox", { name: "Colourway" })).toHaveValue("Retro");
+    await expect(args.onSubmit).not.toHaveBeenCalled();
+  },
+});
+
+export const ProfileOptionsLoading = meta.story({
+  args: { onSubmit: fn() },
+  beforeEach({ msw }) {
+    msw.use(
+      http.get("https://keysets.storybook.test/rest/v1/manufacturers", async () => {
+        await delay("infinite");
+        return HttpResponse.json([]);
+      }),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    const addProfile = canvas.getByRole("button", { name: "Add profile" });
+    await userEvent.click(addProfile);
+    await waitFor(() => expect(canvas.getByText("Loading options")).toBeVisible());
+    await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(addProfile).toHaveFocus());
+  },
+});

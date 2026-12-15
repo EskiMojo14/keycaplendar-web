@@ -1,0 +1,130 @@
+import * as f from "@formisch/react";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { getRouteApi } from "@tanstack/react-router";
+import { useRef } from "react";
+import BEMHelper from "react-bem-helper";
+import type * as v from "valibot";
+
+import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
+import { ProfileDialogs } from "#/routes/_signed-in/manage/data/profiles/-components/form";
+import { keysetFormId, keysetFormSchema } from "#/routes/_signed-in/manage/keysets/-constants";
+import { getAllProfileOptions } from "#/routes/_signed-in/manage/keysets/-query";
+import { Button } from "#/shared/components/buttons/button";
+import { MdSymbol } from "#/shared/components/symbol";
+import { AutocompleteField, TextField } from "#/shared/components/text-field";
+import { useAppDispatch } from "#/shared/store/hooks";
+import { modalOpened } from "#/shared/store/ui";
+
+import * as copy from "./copy";
+
+const routeApi = getRouteApi("/_signed-in/manage/keysets");
+const bem = BEMHelper("keyset-form");
+
+export interface Props {
+  initialInput?: v.InferInput<typeof keysetFormSchema>;
+  onSubmit: (output: v.InferOutput<typeof keysetFormSchema>) => void | Promise<void>;
+}
+
+export function KeysetForm({ initialInput, onSubmit }: Props) {
+  const { supabase } = routeApi.useRouteContext();
+  const dispatch = useAppDispatch();
+  const addProfileRef = useRef<HTMLButtonElement>(null);
+  const profiles = useSuspenseQuery(getAllProfileOptions(supabase));
+  useFetchErrorSnackbar({
+    failed: profiles.isRefetchError,
+    errorUpdatedAt: profiles.errorUpdatedAt,
+    message: copy.profilesRefreshError,
+    retryLabel: copy.retry,
+    retry: () => profiles.refetch(),
+  });
+
+  const form = f.useForm({
+    schema: keysetFormSchema,
+    initialInput: {
+      profile: initialInput?.profile ?? "",
+      colorway: initialInput?.colorway ?? "",
+      revision: initialInput?.revision ?? "",
+    },
+  });
+  const profileOptions = profiles.data.map((name) => ({ value: name, label: name }));
+
+  return (
+    <>
+      <f.Form
+        {...bem()}
+        id={keysetFormId}
+        of={form}
+        onSubmitCapture={(event) => {
+          if (form.isSubmitting) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+        }}
+        onSubmit={(output) => onSubmit(output)}
+      >
+        <div {...bem({ element: "name-fields" })}>
+          <div {...bem({ element: "profile-group" })}>
+            <f.Field of={form} path={["profile"]}>
+              {(field) => (
+                <AutocompleteField
+                  {...bem({ element: "profile" })}
+                  label={copy.profile}
+                  leadingIcon={<MdSymbol>keyboard_keys</MdSymbol>}
+                  name={field.props.name}
+                  ref={field.props.ref}
+                  options={profileOptions}
+                  value={field.input}
+                  onValueChange={field.onChange}
+                  placeholder={copy.profilePlaceholder}
+                  required
+                  disabled={form.isSubmitting}
+                  error={f.getDeepError(form, { path: ["profile"] }) ?? undefined}
+                />
+              )}
+            </f.Field>
+            <Button
+              ref={addProfileRef}
+              type="button"
+              color="text"
+              size="extra-small"
+              icon={<MdSymbol>add</MdSymbol>}
+              disabled={form.isSubmitting}
+              onClick={() => dispatch(modalOpened("profile"))}
+            >
+              {copy.addProfile}
+            </Button>
+          </div>
+          <f.Field of={form} path={["colorway"]}>
+            {(field) => (
+              <TextField
+                {...field.props}
+                {...bem({ element: "colorway" })}
+                label={copy.colorway}
+                leadingIcon={<MdSymbol>palette</MdSymbol>}
+                value={field.input}
+                required
+                disabled={form.isSubmitting}
+                error={f.getDeepError(form, { path: ["colorway"] }) ?? undefined}
+              />
+            )}
+          </f.Field>
+          <f.Field of={form} path={["revision"]}>
+            {(field) => (
+              <TextField
+                {...field.props}
+                {...bem({ element: "revision" })}
+                label={copy.revision}
+                leadingIcon={<MdSymbol>change_history</MdSymbol>}
+                supportingText={copy.revisionExample}
+                value={field.input ?? ""}
+                disabled={form.isSubmitting}
+                error={f.getDeepError(form, { path: ["revision"] }) ?? undefined}
+              />
+            )}
+          </f.Field>
+        </div>
+      </f.Form>
+      <ProfileDialogs onClose={() => queueMicrotask(() => addProfileRef.current?.focus())} />
+    </>
+  );
+}

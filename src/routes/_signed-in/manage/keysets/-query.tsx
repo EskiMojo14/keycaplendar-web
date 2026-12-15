@@ -1,0 +1,35 @@
+import { queryOptions } from "@tanstack/react-query";
+import { notFound } from "@tanstack/react-router";
+
+import { batchQuery } from "#/shared/lib/supabase";
+import type { AppSupabaseClient } from "#types/supabase";
+
+export const getAllProfileOptions = (supabase: AppSupabaseClient) =>
+  queryOptions({
+    queryKey: ["profiles", "__all__", "names"],
+    queryFn: async ({ signal }) => {
+      const data = await batchQuery(supabase.from("profiles").select("name").order("name"), signal);
+      return data?.map((profile) => profile.name) ?? [];
+    },
+  });
+
+export function keysetEditorOptions(supabase: AppSupabaseClient, id: string) {
+  return queryOptions({
+    queryKey: ["keyset-editor", id],
+    retry: 1,
+    queryFn: async ({ signal }) => {
+      const { data, error } = await supabase
+        .from("keysets")
+        .select("id, profile, colorway, revision")
+        .eq("id", id)
+        .abortSignal(signal)
+        .maybeSingle();
+      if (error) {
+        if (!signal.aborted) console.error("Could not load keyset for editing.", error);
+        throw error;
+      }
+      if (!data) throw notFound();
+      return data;
+    },
+  });
+}
