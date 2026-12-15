@@ -34,7 +34,7 @@ import { Route as SignedInManageDataManufacturersIndexRouteImport } from './rout
 import { Route as SignedInManageDataMaterialsIndexRouteImport } from './routes/_signed-in/manage/data/materials/index'
 import { Route as SignedInManageDataProfilesIndexRouteImport } from './routes/_signed-in/manage/data/profiles/index'
 import { Route as SignedInManageDataVendorsIndexRouteImport } from './routes/_signed-in/manage/data/vendors/index'
-import { Route as SignedInManageKeysetsEditIdRouteImport } from './routes/_signed-in/manage/keysets/edit/$id'
+import { Route as SignedInManageKeysetsEditIdRouteImport } from './routes/_signed-in/manage/keysets/edit.$id'
 
 const SignedInRouteRoute = SignedInRouteRouteImport.update({
   id: '/_signed-in',
