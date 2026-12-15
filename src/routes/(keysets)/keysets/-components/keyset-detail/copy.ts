@@ -82,6 +82,15 @@ export function listingEnd(date: string) {
   return `Ends ${dayFormatter.format(calendarDate.toDate("UTC"))}`;
 }
 
+export function listingShipDate(date: string, precision: Keyset["ship_date_precision"]) {
+  return `Shipped ${shippingDate(date, precision)}`;
+}
+
+export function listingShipDateFor(vendorName: string, regions?: string) {
+  const location = regions ? ` in ${regions}` : "";
+  return `Ship date for ${vendorName}${location}`;
+}
+
 export function sculpts(values: Array<string>) {
   return values.join("-");
 }

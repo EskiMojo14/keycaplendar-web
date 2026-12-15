@@ -56,6 +56,10 @@ function ListingItem({ listing, groupBuyEnd }: ListingItemProps) {
   const regions = listing.regions?.length ? copy.listingRegions(listing.regions) : undefined;
   const endDate =
     listing.gb_end && listing.gb_end !== groupBuyEnd ? copy.listingEnd(listing.gb_end) : undefined;
+  const shipDate =
+    listing.ship_date && listing.ship_date_precision
+      ? copy.listingShipDate(listing.ship_date, listing.ship_date_precision)
+      : undefined;
   const supporting =
     regions || endDate ? (
       <>
@@ -72,7 +76,7 @@ function ListingItem({ listing, groupBuyEnd }: ListingItemProps) {
       }
     : {};
 
-  if (kitPrices.length === 0) {
+  if (kitPrices.length === 0 && !shipDate) {
     return (
       <ListItem
         leading={<MdSymbol aria-hidden="true">storefront</MdSymbol>}
@@ -113,11 +117,20 @@ function ListingItem({ listing, groupBuyEnd }: ListingItemProps) {
         ) : undefined
       }
     >
-      <List aria-label={copy.kitPricesFor(listing.vendor_name, regions)}>
-        {kitPrices.map((price) => (
-          <KitPriceListItem key={price.id} price={price} />
-        ))}
-      </List>
+      {shipDate && (
+        <List aria-label={copy.listingShipDateFor(listing.vendor_name, regions)}>
+          <ListItem leading={<MdSymbol aria-hidden="true">local_shipping</MdSymbol>}>
+            {shipDate}
+          </ListItem>
+        </List>
+      )}
+      {kitPrices.length > 0 && (
+        <List aria-label={copy.kitPricesFor(listing.vendor_name, regions)}>
+          {kitPrices.map((price) => (
+            <KitPriceListItem key={price.id} price={price} />
+          ))}
+        </List>
+      )}
     </ExpandableListItem>
   );
 }

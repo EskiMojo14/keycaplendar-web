@@ -532,6 +532,8 @@ export type Database = {
           keyset_id: string;
           listing_id: number;
           regions: string[] | null;
+          ship_date: string | null;
+          ship_date_precision: Database["public"]["Enums"]["date_precision"] | null;
           url: string | null;
           vendor_name: string;
         };
@@ -542,6 +544,8 @@ export type Database = {
           keyset_id: string;
           listing_id?: never;
           regions?: string[] | null;
+          ship_date?: string | null;
+          ship_date_precision?: Database["public"]["Enums"]["date_precision"] | null;
           url?: string | null;
           vendor_name: string;
         };
@@ -551,6 +555,8 @@ export type Database = {
           keyset_id?: string;
           listing_id?: never;
           regions?: string[] | null;
+          ship_date?: string | null;
+          ship_date_precision?: Database["public"]["Enums"]["date_precision"] | null;
           url?: string | null;
           vendor_name?: string;
         };

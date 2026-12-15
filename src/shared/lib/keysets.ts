@@ -15,6 +15,8 @@ const keysetDetailColumns = `${keysetBaseColumns}, keyset_colors(system_name, co
   regions,
   url,
   gb_end,
+  ship_date,
+  ship_date_precision,
   kit_prices!kit_prices_listing_keyset_fkey(id, name, amount, currency)
 ), kit_prices!kit_prices_keyset_id_fkey(id, listing_id, name, amount, currency)`;
 

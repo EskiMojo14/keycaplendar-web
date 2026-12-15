@@ -1296,6 +1296,35 @@ WHERE NOT EXISTS (
     AND listings.gb_end IS NOT DISTINCT FROM seed.gb_end
 );
 
+UPDATE public.listings AS listing
+SET ship_date = seed.ship_date,
+    ship_date_precision = 'month'
+FROM (
+  VALUES
+    ('04DHyIn28RdoheV2RwR0', 'DeskHero', '2022-01-01'::date),
+    ('0BNBDddHIbxKKq1cXet9', 'DeskHero', '2021-03-01'::date),
+    ('0TQOnqNkKJbSB2oxt7Ci', 'proto[Typist]', '2023-10-01'::date),
+    ('0UAT5jFqaezZR4jUGLqj', 'DeskHero', '2022-07-01'::date),
+    ('0ZOkofM5RRywFC2xqbsd', 'Omnitype', '2021-04-01'::date),
+    ('1QGGUFMSkn3LrcmyOMA1', 'Ashkeebs', '2022-05-01'::date),
+    ('1QoJiEQtsJoy5ZYqhkEV', 'DeskHero', '2021-11-01'::date),
+    ('1iHyoS0raowBOsadtuFa', 'DeskHero', '2022-06-01'::date),
+    ('21o8xlOiFXIkUNdrWcaP', 'Cannon Keys', '2026-01-01'::date),
+    ('2FHQfRe48jMArWbEwRar', 'proto[Typist]', '2025-08-01'::date),
+    ('2P7h8zqP7uosfax8zz3T', 'proto[Typist]', '2023-12-01'::date),
+    ('2T9IGie1AOP5hSGBoNMx', 'DeskHero', '2021-10-01'::date),
+    ('2aWNTqEXGNlz5mMRqPAW', 'Cannon Keys', '2020-04-01'::date),
+    ('2knyuDLFPgNx6RL1HSEe', 'proto[Typist]', '2026-09-01'::date),
+    ('GsZcIrsGIh6hHNtPQszm', 'Cannon Keys', '2025-01-01'::date)
+) AS seed (keyset_id, vendor_name, ship_date)
+WHERE listing.keyset_id = seed.keyset_id
+  AND listing.vendor_name = seed.vendor_name;
+
+UPDATE public.keysets
+SET notes = NULL
+WHERE id = '04DHyIn28RdoheV2RwR0'
+  AND notes = 'Desk[H]ero shipped January 2022';
+
 INSERT INTO public.kit_prices (keyset_id, listing_id, name, amount, currency)
 SELECT listing.keyset_id, listing.listing_id, price.name, price.amount, 'USD'
 FROM public.listings AS listing
