@@ -1,0 +1,81 @@
+import { useState } from "react";
+import { expect, fn } from "storybook/test";
+
+import preview from "#storybook/preview";
+
+import { FileOrUrlInput } from ".";
+import type { FileOrUrlValue } from ".";
+
+const meta = preview.meta({
+  title: "Components/File or URL input",
+  component: FileOrUrlInput,
+  args: {
+    label: "Keyset image",
+    accept: "image/*",
+    value: null,
+    onValueChange: fn(),
+  },
+  argTypes: {
+    value: { table: { disable: true } },
+    onValueChange: { table: { disable: true } },
+  },
+  parameters: {
+    layout: "padded",
+    a11y: { test: "error" },
+    controls: {
+      include: ["label", "accept", "required", "disabled", "supportingText", "error", "variant"],
+    },
+  },
+  render: function ControlledInput(args) {
+    const [value, setValue] = useState<FileOrUrlValue>(args.value);
+    return (
+      <FileOrUrlInput
+        {...args}
+        value={value}
+        onValueChange={(next) => {
+          setValue(next);
+          args.onValueChange(next);
+        }}
+      />
+    );
+  },
+});
+
+export const Default = meta.story({
+  play: async ({ canvas, userEvent, args }) => {
+    const file = new File(["image"], "keyset.png", { type: "image/png" });
+    await userEvent.upload(
+      canvas.getByLabelText("Keyset image", { selector: 'input[type="file"]' }),
+      file,
+    );
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(file);
+    await userEvent.click(canvas.getByRole("tab", { name: "URL" }));
+    await expect(args.onValueChange).toHaveBeenLastCalledWith("");
+    const url = canvas.getByRole("textbox", { name: "Keyset image" });
+    await userEvent.type(url, "https://example.com/keyset.png");
+    await expect(url).toHaveValue("https://example.com/keyset.png");
+    await userEvent.click(canvas.getByRole("tab", { name: "File" }));
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(null);
+    await expect(
+      canvas.getByLabelText("Keyset image", { selector: 'input[type="file"]' }),
+    ).toHaveValue("");
+  },
+});
+
+export const Url = meta.story({ args: { value: "https://example.com/keyset.png" } });
+export const Required = meta.story({ args: { required: true } });
+export const Filled = meta.story({ args: { value: "", variant: "filled" } });
+export const ErrorState = meta.story({
+  name: "Error",
+  args: { error: "Choose an image before continuing." },
+});
+export const Disabled = meta.story({
+  args: { disabled: true },
+  play: async ({ canvas, args }) => {
+    await expect(canvas.getByRole("tab", { name: "URL" })).toBeDisabled();
+    await expect(
+      canvas.getByLabelText("Keyset image", { selector: 'input[type="file"]' }),
+    ).toBeDisabled();
+    await expect(args.onValueChange).not.toHaveBeenCalled();
+  },
+});

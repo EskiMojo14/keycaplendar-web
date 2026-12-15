@@ -21,6 +21,7 @@ and controls inside a disabled fieldset are omitted.
 | Slider / RangeSlider                                | One numeric string, or two ordered entries with the same name  |
 | Checkbox / radio / switch                           | Native checked-value semantics; unchecked controls are omitted |
 | FileInput                                           | Native `File` entries                                          |
+| FileOrUrlInput                                      | One native `File` or URL string, according to the selected tab |
 
 Use `FormData.getAll(name)` for multi-value controls. `FormData` construction
 does not validate; native submission or `requestSubmit()` does. Server-side

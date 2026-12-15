@@ -1,0 +1,68 @@
+.file-or-url-input {
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: 8px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-large);
+  color: var(--md-sys-color-on-surface);
+  font: var(--md-sys-typescale-body-large);
+  letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
+
+  &--error {
+    border-color: var(--md-sys-color-error);
+  }
+
+  &__label {
+    padding: 16px 16px 8px;
+    font: var(--md-sys-typescale-title-medium);
+    letter-spacing: var(--md-sys-typescale-title-medium-letter-spacing);
+  }
+
+  &__tab-list.tabs__list {
+    max-inline-size: calc(100% + 16px);
+    margin-inline: -8px;
+
+    > .tabs__tab {
+      flex: 1 1 0;
+    }
+  }
+
+  &__panel {
+    padding: 16px 16px 8px;
+
+    > .file-input,
+    > .text-field {
+      inline-size: 100%;
+    }
+
+    .file-input__label,
+    .text-field__label,
+    .text-field__notch {
+      display: none;
+    }
+
+    .text-field {
+      padding-block-start: 0;
+    }
+
+    .text-field__outline {
+      inset-block-start: 0;
+    }
+
+    .text-field--filled:is(
+        .text-field--with-placeholder,
+        :has(.text-field__input:is(:focus, :not(:placeholder-shown), :autofill))
+      )
+      .text-field__input {
+      padding-block: var(--text-field-padding-block);
+    }
+  }
+
+  @media (forced-colors: active) {
+    &--error {
+      border-color: CanvasText;
+    }
+  }
+}
