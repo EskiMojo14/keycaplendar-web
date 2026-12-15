@@ -756,14 +756,16 @@ adminTest(
 
     await page.goto("/manage/users");
     await page.getByRole("searchbox", { name: "Search users" }).fill(email);
-    await page.getByText("Alex Morgan", { exact: true }).click();
+    await page.getByRole("list", { name: "Users" }).getByText(email, { exact: true }).click();
     const deleteButton = page.getByRole("button", { name: "Delete user Alex Morgan" });
     await deleteButton.click();
     const dialog = page.getByRole("alertdialog", { name: "Delete Alex Morgan?" });
     await expect(dialog.getByText(new RegExp(email))).toBeVisible();
     await expect(dialog.getByRole("button", { name: "Cancel" })).toBeFocused();
     await dialog.getByRole("button", { name: "Cancel" }).click();
-    await expect(page.getByText("Alex Morgan", { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("list", { name: "Users" }).getByText(email, { exact: true }),
+    ).toBeVisible();
 
     await deleteButton.click();
     await dialog.getByRole("button", { name: "Delete user", exact: true }).click();
@@ -818,7 +820,7 @@ adminTest(
     await page.getByRole("searchbox", { name: "Search users" }).fill(email);
     await expect(page).toHaveURL((url) => url.searchParams.get("query") === email);
     await expect(page.getByRole("list", { name: "Users" }).getByText(email)).toBeVisible();
-    await page.getByText("Alex Morgan", { exact: true }).click();
+    await page.getByRole("list", { name: "Users" }).getByText(email, { exact: true }).click();
     await page.getByRole("button", { name: "Delete user Alex Morgan" }).click();
     const dialog = page.getByRole("alertdialog", { name: "Delete Alex Morgan?" });
     await expect(dialog).toBeVisible();
