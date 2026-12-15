@@ -67,6 +67,22 @@
     .text-field__notch {
       display: none;
     }
+
+    .text-field {
+      padding-block-start: 0;
+    }
+
+    .text-field__outline {
+      inset-block-start: 0;
+    }
+
+    .text-field--filled:is(
+        .text-field--with-placeholder,
+        :has(.text-field__input:is(:focus, :not(:placeholder-shown), :autofill))
+      )
+      .text-field__input {
+      padding-block: var(--text-field-padding-block);
+    }
   }
 
   &__toolbar {
