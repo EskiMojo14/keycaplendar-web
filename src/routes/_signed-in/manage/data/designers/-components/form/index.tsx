@@ -86,6 +86,7 @@ function DesignerForm({ original }: DesignerFormProps) {
               {(field) => (
                 <TextField
                   {...field.props}
+                  variant="filled"
                   leadingIcon={<MdSymbol>person</MdSymbol>}
                   label={copy.username}
                   required

@@ -101,6 +101,7 @@ function VendorForm({ original }: VendorFormProps) {
               {(field) => (
                 <TextField
                   {...field.props}
+                  variant="filled"
                   leadingIcon={<MdSymbol>store</MdSymbol>}
                   label={copy.nameLabel}
                   required
@@ -119,6 +120,7 @@ function VendorForm({ original }: VendorFormProps) {
                 return (
                   <TextField
                     {...field.props}
+                    variant="filled"
                     leadingIcon={<MdSymbol>public</MdSymbol>}
                     label={copy.country}
                     supportingText={copy.countryHint}

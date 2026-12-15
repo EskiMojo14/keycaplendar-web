@@ -101,6 +101,7 @@ function ManufacturerForm({ original }: ManufacturerFormProps) {
               {(field) => (
                 <TextField
                   {...field.props}
+                  variant="filled"
                   leadingIcon={<MdSymbol>factory</MdSymbol>}
                   label={copy.nameLabel}
                   required
@@ -119,6 +120,7 @@ function ManufacturerForm({ original }: ManufacturerFormProps) {
                 return (
                   <TextField
                     {...field.props}
+                    variant="filled"
                     leadingIcon={<MdSymbol>public</MdSymbol>}
                     label={copy.country}
                     supportingText={copy.countryHint}
