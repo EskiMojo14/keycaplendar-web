@@ -29,6 +29,7 @@ import { InternalLinkTab, TabNav, TabPanels } from "#/shared/components/tabs";
 import type { ThemePreference } from "#/shared/constants/preferences";
 import type { Account, Role } from "#/shared/lib/auth/account";
 import { useFakeTimers } from "#test/common/fake-timers";
+import { katLich } from "#test/common/fixtures/keysets";
 
 import { getRouter } from "./router";
 import { RootLayout } from "./routes/__root";
@@ -519,6 +520,7 @@ test("Manage navigation transitions follow hierarchy and browser history", async
   network.use(
     http.post("*/rest/v1/rpc/admin_users", () => HttpResponse.json([])),
     http.post("*/rest/v1/rpc/admin_designer_options", () => HttpResponse.json([])),
+    http.get("*/rest/v1/profiles", () => HttpResponse.json([])),
   );
   const router = createNavigationRouter();
   const signedIn = router.routesById["/_signed-in"];
@@ -549,7 +551,7 @@ test("Manage navigation transitions follow hierarchy and browser history", async
   await finishViewTransition(transitions);
 
   await router.navigate({ to: "/manage/keysets/create", viewTransition: false });
-  await expect.element(page.getByRole("heading", { name: "Coming soon" })).toBeVisible();
+  await expect.element(page.getByRole("textbox", { name: "Colourway" })).toBeVisible();
   expect(transitions).toHaveBeenCalledTimes(2);
 
   await router.navigate({ to: "/manage", viewTransition: { types: ["custom-transition"] } });
@@ -557,6 +559,55 @@ test("Manage navigation transitions follow hierarchy and browser history", async
   expect(custom?.value.types.has("custom-transition")).toBe(true);
   expect(custom?.value.types.has("manage-backward")).toBe(false);
   await finishViewTransition(transitions);
+});
+
+test("keyset editor routes submit new and existing form values", async () => {
+  using log = vi.spyOn(console, "log").mockImplementation(() => {});
+  network.use(
+    http.get("*/rest/v1/profiles", () => HttpResponse.json([{ name: "KAT" }])),
+    http.get("*/rest/v1/keysets", () => HttpResponse.json([katLich])),
+  );
+  const router = createNavigationRouter();
+  const signedIn = router.routesById["/_signed-in"];
+  const beforeLoad = signedIn.options.beforeLoad;
+  signedIn.options.beforeLoad = () => ({
+    account: { ...authenticatedAccount, roles: new Set<Role>(["editor"]) },
+  });
+  onTestFinished(() => {
+    signedIn.options.beforeLoad = beforeLoad;
+  });
+  router.update({
+    ...router.options,
+    history: createMemoryHistory({ initialEntries: ["/manage/keysets/create"] }),
+    InnerWrap: RootLayout,
+    defaultViewTransition: false,
+  });
+  await page.render(<RouterProvider router={router} />);
+
+  const save = page.getByRole("navigation").getByRole("button", { name: "Save keyset" });
+  await expect.element(save).toBeVisible();
+  await expect.element(page.getByRole("link", { name: "Explore", exact: true })).toBeVisible();
+  await userEvent.click(page.getByRole("combobox", { name: "Profile" }));
+  await userEvent.click(page.getByRole("option", { name: "KAT" }));
+  await userEvent.fill(page.getByRole("textbox", { name: "Colourway" }), "  New set  ");
+  await userEvent.click(save);
+  await expect
+    .poll(() => log.mock.calls)
+    .toContainEqual([{ profile: "KAT", colorway: "New set", revision: null }]);
+
+  await router.navigate({ to: "/manage/keysets/edit/$id", params: { id: katLich.id } });
+  await expect
+    .element(page.getByRole("combobox", { name: "Profile" }))
+    .toHaveValue(katLich.profile);
+  await expect
+    .element(page.getByRole("textbox", { name: "Colourway" }))
+    .toHaveValue(katLich.colorway);
+  await expect.element(save).toBeVisible();
+  await userEvent.fill(page.getByRole("textbox", { name: "Revision" }), " R2 ");
+  await userEvent.keyboard("{Enter}");
+  await expect
+    .poll(() => log.mock.calls)
+    .toContainEqual([{ id: katLich.id, profile: "KAT", colorway: "Lich", revision: "R2" }]);
 });
 
 test("tab transitions ignore search-only navigation and links on another origin", async () => {

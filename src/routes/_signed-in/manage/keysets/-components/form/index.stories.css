@@ -1,0 +1,5 @@
+.keyset-form-story {
+  display: flex;
+  flex-direction: column;
+  inline-size: min(56rem, calc(100vw - 2rem));
+}

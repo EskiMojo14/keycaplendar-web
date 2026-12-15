@@ -116,10 +116,10 @@ resizes the space immediately.
 Editors and admins receive an **Add keyset** FAB by default. Keyset detail
 toolbars also show an **Edit keyset** FAB for these roles, including while
 saved-set status loads or fails. These are native internal links to
-`/manage/keysets/create` and `/manage/keysets/edit/$id`, which currently show
-placeholders behind the editor/admin route guard. The keysets layout clears the
-rail FAB. The mobile detail toolbar replaces the bottom navigation and its Add
-action; desktop details retain both actions.
+`/manage/keysets/create` and `/manage/keysets/edit/$id`, behind the editor/admin
+route guard. The keyset editor replaces the navigation FAB with **Save keyset**,
+which submits the form and currently logs its values. Detail toolbars replace
+bottom navigation on mobile; desktop details retain the Add action.
 
 Routes can supply `staticData.fab`. The deepest matched route with
 this property takes precedence over the default; `null` explicitly clears an inherited action.

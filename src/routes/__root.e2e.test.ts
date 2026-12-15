@@ -49,7 +49,7 @@ test("editor routes require sign-in and preserve the requested destination", asy
     await expect(page).toHaveURL(
       (url) => url.pathname === "/sign-in" && url.searchParams.get("redirect") === path,
     );
-    await expect(page.getByRole("heading", { name: "Coming soon", exact: true })).toBeHidden();
+    await expect(page.getByRole("textbox", { name: "Colourway" })).toBeHidden();
   }
 });
 
@@ -57,7 +57,7 @@ authenticatedTest("editor routes redirect ordinary accounts to Explore", async (
   for (const path of ["/manage/keysets/create", `/manage/keysets/edit/${katLich.id}`]) {
     await page.goto(path);
     await expect(page).toHaveURL("/");
-    await expect(page.getByRole("heading", { name: "Coming soon", exact: true })).toBeHidden();
+    await expect(page.getByRole("textbox", { name: "Colourway" })).toBeHidden();
   }
 });
 
@@ -86,11 +86,21 @@ for (const role of ["editor", "admin"] as const) {
       await add.focus();
       await page.keyboard.press("Enter");
       await expect(page).toHaveURL("/manage/keysets/create");
-      await expect(page.getByRole("heading", { name: "Coming soon", exact: true })).toBeVisible();
+      await expect(page.getByRole("textbox", { name: "Colourway" })).toBeEmpty();
       await expect(add).toBeHidden();
+      await expect(
+        page.getByRole("navigation").getByRole("button", { name: "Save keyset" }),
+      ).toBeVisible();
       await page.reload();
-      await expect(page.getByRole("heading", { name: "Coming soon", exact: true })).toBeVisible();
+      await expect(page.getByRole("textbox", { name: "Colourway" })).toBeEmpty();
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+      await page.getByRole("textbox", { name: "Colourway" }).fill("Retro");
+      const addProfile = page.getByRole("button", { name: "Add profile" });
+      await addProfile.click();
+      await expect(page.getByRole("textbox", { name: "Name" })).toBeVisible();
+      await page.getByRole("button", { name: "Cancel" }).click();
+      await expect(addProfile).toBeFocused();
+      await expect(page.getByRole("textbox", { name: "Colourway" })).toHaveValue("Retro");
       await page.goto("/not-a-page");
       await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
       await expect(add).toBeHidden();
@@ -105,9 +115,14 @@ for (const role of ["editor", "admin"] as const) {
       await expect(edit).toBeVisible();
       await edit.click();
       await expect(page).toHaveURL(`/manage/keysets/edit/${katLich.id}`);
-      await expect(page.getByRole("heading", { name: "Coming soon", exact: true })).toBeVisible();
+      await expect(page.getByRole("textbox", { name: "Colourway" })).toHaveValue(katLich.colorway);
+      await expect(page.getByRole("combobox", { name: "Profile" })).toHaveValue(katLich.profile);
+      await expect(
+        page.getByRole("navigation").getByRole("button", { name: "Save keyset" }),
+      ).toBeVisible();
+      await expect(page.getByRole("link", { name: "Explore", exact: true })).toBeVisible();
       await page.reload();
-      await expect(page.getByRole("heading", { name: "Coming soon", exact: true })).toBeVisible();
+      await expect(page.getByRole("textbox", { name: "Colourway" })).toHaveValue(katLich.colorway);
       await revoke();
       await page.reload();
       await expect(page).toHaveURL("/");

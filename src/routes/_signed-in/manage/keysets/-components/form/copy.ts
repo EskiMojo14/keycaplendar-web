@@ -1,0 +1,9 @@
+export const profile = "Profile";
+export const profilePlaceholder = "Select";
+export const addProfile = "Add profile";
+export const colorway = "Colourway";
+export const revision = "Revision";
+export const revisionExample = "e.g. R2";
+export const save = "Save keyset";
+export const profilesRefreshError = "Could not refresh profile options.";
+export const retry = "Retry";

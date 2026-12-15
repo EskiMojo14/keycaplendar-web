@@ -1,0 +1,78 @@
+.keyset-form {
+  display: grid;
+  gap: 1rem;
+  inline-size: 100%;
+  container: keyset-form / inline-size;
+}
+
+.keyset-form__name-fields {
+  display: grid;
+  grid-template-columns: fit-content(35%) minmax(0, 1fr) fit-content(35%);
+  gap: 1rem;
+}
+
+.keyset-form__name-fields > * {
+  min-inline-size: 0;
+}
+
+.keyset-form__colorway {
+  inline-size: 100%;
+}
+
+.keyset-form__profile-group {
+  display: grid;
+  gap: 0.25rem;
+  justify-items: start;
+  min-inline-size: 0;
+}
+
+.keyset-form__profile,
+.keyset-form__revision {
+  inline-size: 12rem;
+  max-inline-size: min(100%, 35cqi);
+  justify-self: start;
+}
+
+@supports (field-sizing: content) {
+  .keyset-form__profile,
+  .keyset-form__revision {
+    inline-size: fit-content;
+  }
+
+  .keyset-form__profile > .text-field {
+    inline-size: fit-content;
+  }
+
+  .keyset-form__profile .text-field__input,
+  .keyset-form__revision .text-field__input {
+    flex: 0 1 auto;
+    field-sizing: content;
+    inline-size: auto;
+    min-inline-size: 7ch;
+    max-inline-size: 24ch;
+  }
+
+  .keyset-form__revision .text-field__input {
+    min-inline-size: 9ch;
+  }
+}
+
+@container keyset-form (inline-size < 40rem) {
+  .keyset-form__name-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .keyset-form__profile,
+  .keyset-form__revision,
+  .keyset-form__profile > .text-field {
+    inline-size: 100%;
+    max-inline-size: 100%;
+  }
+
+  .keyset-form__profile .text-field__input,
+  .keyset-form__revision .text-field__input {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    max-inline-size: none;
+  }
+}

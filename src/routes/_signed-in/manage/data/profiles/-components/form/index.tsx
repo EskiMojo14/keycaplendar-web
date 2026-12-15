@@ -7,7 +7,7 @@ import {
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import { CatchBoundary, getRouteApi, type ErrorComponentProps } from "@tanstack/react-router";
-import { Suspense, useId, useState } from "react";
+import { createContext, Suspense, useContext, useId, useState } from "react";
 import * as v from "valibot";
 
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
@@ -30,7 +30,8 @@ import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
 import { modalClosed, modalOpened, selectModalProps } from "#/shared/store/ui";
 import { promiseAllKeyed } from "#/utils";
 
-const routeApi = getRouteApi("/_signed-in/manage/data/profiles/");
+const routeApi = getRouteApi("/_signed-in/manage");
+const ProfileCloseContext = createContext<(() => void) | undefined>(undefined);
 const formSchema = v.object({
   name: v.pipe(v.string(), v.minLength(1, copy.nameRequired)),
   cherry: v.boolean(),
@@ -65,6 +66,7 @@ interface ProfileFormProps {
 function ProfileForm({ original }: ProfileFormProps) {
   const { supabase } = routeApi.useRouteContext();
   const dispatch = useAppDispatch();
+  const onClose = useContext(ProfileCloseContext);
   const formId = useId();
   const [manufacturers, materials] = useSuspenseQueries({
     queries: [getAllManufacturers(supabase), getAllMaterials(supabase)],
@@ -104,7 +106,9 @@ function ProfileForm({ original }: ProfileFormProps) {
       }}
       onClose={() => {
         dispatch(modalClosed("profile"));
-        if (original === undefined) {
+        if (onClose) {
+          onClose();
+        } else if (original === undefined) {
           queueMicrotask(() => {
             const addProfile = [...document.querySelectorAll<HTMLButtonElement>("button")].find(
               (button) => button.textContent?.includes("Add a profile"),
@@ -248,8 +252,16 @@ function ProfileFormFallback({
   retry?: () => void;
 }) {
   const dispatch = useAppDispatch();
+  const onClose = useContext(ProfileCloseContext);
   return (
-    <Dialog open closedby="closerequest" onClose={() => dispatch(modalClosed("profile"))}>
+    <Dialog
+      open
+      closedby="closerequest"
+      onClose={() => {
+        dispatch(modalClosed("profile"));
+        onClose?.();
+      }}
+    >
       {({ requestClose }) => (
         <DialogContent
           title={editing ? copy.edit : copy.create}
@@ -334,12 +346,20 @@ function SelectedProfileDialog({ name }: SelectedProfileDialogProps) {
   );
 }
 
-export function ProfileDialogs() {
+interface ProfileDialogsProps {
+  onClose?: () => void;
+}
+
+export function ProfileDialogs({ onClose }: ProfileDialogsProps) {
   const selected = useAppSelector((state) => selectModalProps(state, "profile"));
   if (!selected) return null;
-  return selected.name === undefined ? (
-    <ProfileFormBoundary />
-  ) : (
-    <SelectedProfileDialog key={selected.name} name={selected.name} />
+  return (
+    <ProfileCloseContext.Provider value={onClose}>
+      {selected.name === undefined ? (
+        <ProfileFormBoundary />
+      ) : (
+        <SelectedProfileDialog key={selected.name} name={selected.name} />
+      )}
+    </ProfileCloseContext.Provider>
   );
 }
