@@ -1,5 +1,7 @@
 import * as v from "valibot";
 
+import * as copy from "./-components/form/copy";
+
 export const keysetFormId = "keyset-editor-form";
 
 const requiredString = <TMessage extends v.ErrorMessage<v.MinLengthIssue<string, 1>>>(
@@ -13,7 +15,8 @@ const optionalString = v.pipe(
 );
 
 export const keysetFormSchema = v.object({
-  profile: requiredString("Profile is required"),
-  colorway: requiredString("Colourway is required"),
+  profile: requiredString(copy.required.profile),
+  colorway: requiredString(copy.required.colorway),
   revision: optionalString,
+  designers: v.pipe(v.array(v.string()), v.nonEmpty(copy.required.designers)),
 });

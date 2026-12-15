@@ -19,11 +19,16 @@
   inline-size: 100%;
 }
 
-.keyset-form__profile-group {
+.keyset-form__profile-group,
+.keyset-form__designers-group {
   display: grid;
   gap: 0.25rem;
   justify-items: start;
   min-inline-size: 0;
+}
+
+.keyset-form__designers-group > .autocomplete-field {
+  inline-size: 100%;
 }
 
 .keyset-form__profile,

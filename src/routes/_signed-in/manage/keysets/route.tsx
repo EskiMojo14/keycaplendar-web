@@ -14,6 +14,9 @@ export const Route = createFileRoute("/_signed-in/manage/keysets")({
       { rel: "stylesheet", href: formStyles },
     ],
   }),
-  onLeave: ({ context }) => context.store.dispatch(modalClosed("profile")),
+  onLeave: ({ context }) => {
+    context.store.dispatch(modalClosed("profile"));
+    context.store.dispatch(modalClosed("designer"));
+  },
   staticData: { fab: keysetSaveFab },
 });
