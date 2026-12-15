@@ -22,11 +22,11 @@ export const Route = createFileRoute("/_signed-in/manage/keysets/edit/$id")({
 
 // oxlint-disable-next-line react/only-export-components
 function EditKeyset() {
-  const { id, profile, colorway, revision, designers } = Route.useLoaderData();
+  const { id, profile, colorway, revision, designers, ic_date, details } = Route.useLoaderData();
   return (
     <KeysetForm
       key={id}
-      initialInput={{ profile, colorway, revision, designers }}
+      initialInput={{ profile, colorway, revision, designers, ic_date, details }}
       onSubmit={(output) => console.log({ id, ...output })}
     />
   );

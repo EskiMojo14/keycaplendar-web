@@ -123,6 +123,11 @@ export const Create = meta.story({
     await userEvent.click(canvas.getByRole("option", { name: "Alice" }));
     await userEvent.click(canvas.getByRole("option", { name: "Bob" }));
     await userEvent.keyboard("{Escape}");
+    await userEvent.type(canvas.getByRole("textbox", { name: "IC date" }), "31/10/2019");
+    await userEvent.type(
+      canvas.getByRole("textbox", { name: "Details link" }),
+      "https://example.com",
+    );
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
 
     await expect(args.onSubmit).toHaveBeenCalledWith({
@@ -130,6 +135,8 @@ export const Create = meta.story({
       colorway: "Retro",
       revision: null,
       designers: ["Alice", "Bob"],
+      ic_date: "2019-10-31",
+      details: "https://example.com",
     });
   },
 });
@@ -141,6 +148,8 @@ export const Edit = meta.story({
       colorway: "Classic",
       revision: "R2-ABC-01",
       designers: ["Alice", "Bob"],
+      ic_date: "2019-10-31",
+      details: "https://example.com",
     },
     onSubmit: fn(),
   },
@@ -149,6 +158,10 @@ export const Edit = meta.story({
     await expect(canvas.getByRole("textbox", { name: "Colourway" })).toHaveValue("Classic");
     await expect(canvas.getByRole("textbox", { name: "Revision" })).toHaveValue("R2-ABC-01");
     await expect(canvas.getByRole("combobox", { name: "Designers" })).toHaveValue("Alice, Bob");
+    await expect(canvas.getByRole("textbox", { name: "IC date" })).toHaveValue("31/10/2019");
+    await expect(canvas.getByRole("textbox", { name: "Details link" })).toHaveValue(
+      "https://example.com",
+    );
   },
 });
 
@@ -163,6 +176,8 @@ export const SelectedDesignerMissingFromOptions = meta.story({
       colorway: "Retro",
       revision: "",
       designers: ["Former designer"],
+      ic_date: "2019-10-31",
+      details: "https://example.com",
     },
     onSubmit: fn(),
   },
@@ -176,16 +191,25 @@ export const SelectedDesignerMissingFromOptions = meta.story({
       colorway: "Retro",
       revision: null,
       designers: ["Former designer"],
+      ic_date: "2019-10-31",
+      details: "https://example.com",
     });
   },
 });
 
 export const InvalidColourway = meta.story({
-  args: { onSubmit: fn() },
+  args: {
+    initialInput: {
+      profile: "Cherry",
+      colorway: "",
+      revision: "",
+      designers: ["Alice"],
+      ic_date: "2019-10-31",
+      details: "https://example.com",
+    },
+    onSubmit: fn(),
+  },
   play: async ({ canvas, userEvent, args }) => {
-    const profile = canvas.getByRole("combobox", { name: "Profile" });
-    await userEvent.click(profile);
-    await userEvent.click(canvas.getByRole("option", { name: "Cherry" }));
     await userEvent.type(canvas.getByRole("textbox", { name: "Colourway" }), "   ");
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
 
@@ -196,7 +220,14 @@ export const InvalidColourway = meta.story({
 
 export const RequiredDesigner = meta.story({
   args: {
-    initialInput: { profile: "Cherry", colorway: "Retro", revision: "", designers: [] },
+    initialInput: {
+      profile: "Cherry",
+      colorway: "Retro",
+      revision: "",
+      designers: [],
+      ic_date: "2019-10-31",
+      details: "https://example.com",
+    },
     onSubmit: fn(),
   },
   play: async ({ canvas, userEvent, args }) => {
@@ -208,7 +239,14 @@ export const RequiredDesigner = meta.story({
 
 export const Submitting = meta.story({
   args: {
-    initialInput: { profile: "Cherry", colorway: "Retro", revision: "", designers: ["Alice"] },
+    initialInput: {
+      profile: "Cherry",
+      colorway: "Retro",
+      revision: "",
+      designers: ["Alice"],
+      ic_date: "2019-10-31",
+      details: "https://example.com",
+    },
     onSubmit: fn(async () => delay(1000)),
   },
   play: async ({ canvas, userEvent, args }) => {
@@ -219,6 +257,61 @@ export const Submitting = meta.story({
     await userEvent.click(save);
     await expect(args.onSubmit).toHaveBeenCalledOnce();
     await waitFor(() => expect(canvas.getByRole("textbox", { name: "Colourway" })).toBeEnabled());
+  },
+});
+
+export const InvalidDetailsLink = meta.story({
+  args: {
+    initialInput: {
+      profile: "Cherry",
+      colorway: "Retro",
+      revision: "",
+      designers: ["Alice"],
+      ic_date: "2019-10-31",
+      details: "not a URL",
+    },
+    onSubmit: fn(),
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    const details = canvas.getByRole("textbox", { name: "Details link" });
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(details).toBeInvalid();
+    await expect(args.onSubmit).not.toHaveBeenCalled();
+    await userEvent.clear(details);
+    await userEvent.type(details, "https://example.com");
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(args.onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ details: "https://example.com" }),
+    );
+  },
+});
+
+export const RequiredIcDate = meta.story({
+  args: {
+    initialInput: {
+      profile: "Cherry",
+      colorway: "Retro",
+      revision: "",
+      designers: ["Alice"],
+      ic_date: "",
+      details: "https://example.com",
+    },
+    onSubmit: fn(),
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    const date = canvas.getByRole("textbox", { name: "IC date" });
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(date).toBeInvalid();
+    await expect(args.onSubmit).not.toHaveBeenCalled();
+    await userEvent.type(date, "31/02/2026");
+    await userEvent.tab();
+    await expect(date).toBeInvalid();
+    await userEvent.clear(date);
+    await userEvent.type(date, "28/02/2026");
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(args.onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ ic_date: "2026-02-28" }),
+    );
   },
 });
 

@@ -19,4 +19,6 @@ export const keysetFormSchema = v.object({
   colorway: requiredString(copy.required.colorway),
   revision: optionalString,
   designers: v.pipe(v.array(v.string()), v.nonEmpty(copy.required.designers)),
+  ic_date: v.pipe(requiredString(copy.required.icDate), v.isoDate(copy.invalid.icDate)),
+  details: v.pipe(requiredString(copy.required.details), v.url(copy.invalid.details)),
 });
