@@ -4,7 +4,7 @@ import {
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import { CatchBoundary, getRouteApi, type ErrorComponentProps } from "@tanstack/react-router";
-import { Suspense, useEffect } from "react";
+import { Suspense } from "react";
 import BEMHelper from "react-bem-helper";
 import * as v from "valibot";
 
@@ -152,12 +152,6 @@ export function ExploreFilterDrawer({
   const filtersOpen = useAppSelector((state) => selectModalOpen(state, "exploreFilters"));
   const dispatch = useAppDispatch();
 
-  useEffect(
-    () => () => {
-      dispatch(modalClosed("exploreFilters"));
-    },
-    [dispatch],
-  );
   const defaults = exploreSortDefaults[tab];
   const sortOptions = keysetSortOptions.map((option) =>
     option.value === defaults.sortBy ? { ...option, defaultOrder: defaults.sortDir } : option,

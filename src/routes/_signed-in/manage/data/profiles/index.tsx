@@ -26,7 +26,7 @@ import { MdSymbol } from "#/shared/components/symbol";
 import { pageMetadata } from "#/shared/lib/metadata";
 import { showSnackbar } from "#/shared/lib/snackbar";
 import { useAppDispatch } from "#/shared/store/hooks";
-import { modalOpened } from "#/shared/store/ui";
+import { modalClosed, modalOpened } from "#/shared/store/ui";
 
 import * as copy from "./-copy";
 
@@ -45,6 +45,7 @@ export const Route = createFileRoute("/_signed-in/manage/data/profiles/")({
   loader: async ({ context: { supabase, queryClient } }) => {
     await queryClient.query({ ...getAllProfiles(supabase), staleTime: "static" });
   },
+  onLeave: ({ context }) => context.store.dispatch(modalClosed("profile")),
   head: () => {
     const metadata = pageMetadata({
       title: copy.title,

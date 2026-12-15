@@ -1,7 +1,7 @@
 import * as f from "@formisch/react";
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 import * as v from "valibot";
 
 import * as copy from "#/routes/_signed-in/manage/data/manufacturers/-copy";
@@ -171,14 +171,7 @@ function SelectedManufacturerDialog({ name }: { name: string }) {
 }
 
 export function ManufacturerDialogs() {
-  const dispatch = useAppDispatch();
   const selected = useAppSelector((state) => selectModalProps(state, "manufacturer"));
-  useEffect(
-    () => () => {
-      dispatch(modalClosed("manufacturer"));
-    },
-    [dispatch],
-  );
   if (!selected) return null;
   return selected.name === undefined ? (
     <ManufacturerForm />
