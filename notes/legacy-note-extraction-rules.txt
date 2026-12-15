@@ -1,0 +1,163 @@
+LEGACY KEYSET NOTE EXTRACTION RULES
+
+Status: Draft for future script design
+Written: 2026-12-15
+Scope: Rules only. This document does not specify or implement a migration script.
+
+PURPOSE
+
+Legacy keyset notes mix facts that now have structured fields with useful
+descriptions and details that still belong in notes. Extract only facts that
+have a clear destination and preserve everything else.
+
+SOURCE AND SAFETY
+
+1. Treat the original note as evidence. Do not discard or overwrite it until
+   every fact in it has been classified.
+2. Use the source record ID to identify a keyset. Do not match records by
+   colorway text alone.
+3. Treat keysets.json.local as a local reference snapshot, not an assumed
+   shared or authoritative input. Before scripting, confirm which source file
+   the migration will read.
+4. If a note is ambiguous, conflicts with structured data, or has no suitable
+   structured destination, leave that text unchanged and flag it for review.
+5. When only part of a note is extracted, keep the remaining text. Never clear
+   an entire note just because one fact was migrated.
+
+DATES
+
+1. Distinguish an actual ship date from an estimate or availability statement.
+   "Shipped April 2021" is a ship date. "ETA April 2021", "in stock May 2023",
+   and "pre-orders open" are not ship dates.
+2. A clearly keyset-wide ship date belongs in keysets.ship_date and
+   keysets.ship_date_precision.
+3. A ship date explicitly attributed to a vendor belongs in that keyset's
+   matching listings.ship_date and listings.ship_date_precision. Match the
+   vendor to exactly one existing listing for that keyset. If there are zero
+   or multiple matches, do not choose one; flag it for review.
+4. Extract multiple vendor/date pairs separately only when the note explicitly
+   pairs each vendor with a date. Do not copy one vendor's date to other
+   vendors, even when their listings or group-buy dates look similar.
+5. If one vendor has conflicting or multiple dates, preserve the source text
+   and flag it for review rather than choosing the earliest, latest, or most
+   plausible date.
+6. Map explicit date detail to the existing precision values:
+   - Exact day: day precision.
+   - Named month and year: month precision.
+   - Explicit quarter and year: quarter precision.
+   - Explicit year only: year precision.
+7. Store each date at the start of its period: the first day, month, quarter,
+   or year, as applicable. Never invent a day or year that the note does not
+   provide. Vague dates such as "mid April" or "around Q3" need review unless
+   their meaning can be represented without implying false precision.
+8. Map a current, clearly keyset-wide ETA to keysets.eta and
+   keysets.eta_precision when its period is explicit. Populate
+   keysets.original_eta only when the note identifies the date as the original
+   keyset-wide estimate.
+9. Map a current, explicit vendor ETA to the matching listings.eta and
+   listings.eta_precision only when exactly one listing matches and the
+   estimate has not been superseded or expired. There is no listing-level
+   original ETA field, so keep historical vendor estimates in the note. If a
+   vendor does not match exactly one listing, or the estimate is stale,
+   conflicting, or ambiguous, retain it and flag it for review. Do not turn an
+   ETA into a ship date.
+10. A date that disagrees with an already populated structured date is a
+    conflict to review, not permission to overwrite the structured value.
+
+OTHER STRUCTURED FACTS
+
+1. Manufacturer and material names may populate their matching keyset fields
+   only when the note identifies them explicitly and they match known
+   manufacturer or material records. A retailer or listing vendor is not
+   automatically the manufacturer.
+2. Explicit color labels and codes, such as "GMK colors: WS1, CR" or
+   "SP colors: WA, GTL", may become keyset_colors records. Use the named color
+   system and exact codes. Verify the system and code against the catalogue;
+   do not infer a color system from a code alone or silently alter codes.
+3. A missing color-system/code record may be added only after its canonical
+   name and code have been verified. Unrecognized or ambiguous color details
+   stay in the note for review.
+4. A price may become a kit_prices record only when the note gives a clear kit
+   name, amount, and currency. If a vendor is named, attach the price to that
+   vendor's unique listing. Do not infer a currency from a currency symbol,
+   vendor location, or store name. Prices without a clear kit name, currency,
+   or listing remain in the note for review. The current table has no price
+   date or quantity tier, so retain historical prices and MOQ/target-price
+   ladders rather than flattening them into one current price.
+5. Explicit material values may populate keysets.material only when they match
+   a known material record. Do not infer material from a profile, vendor URL,
+   or manufacturer name.
+6. Explicit final profile and revision values may populate keysets.profile and
+   keysets.revision when their meaning is clear and the value matches the
+   catalogue. Speculative notes about a possible profile or manufacturer
+   change are not final values.
+7. An explicitly labelled sculpt or row layout may populate keysets.sculpt
+   only when its ordered row labels are clear and match the profile's
+   established representation. Do not split ambiguous strings such as
+   "112343" without a verified convention.
+8. Group-buy start and end dates may populate gb_launch and gb_end only when
+   they describe the current run. Dates for a canceled or previous run are
+   historical events, not the current group-buy window.
+9. Map cancellation or other status wording to status_override only when it
+   unambiguously describes the current keyset/revision and matches an
+   existing status value. "First GB canceled" does not by itself mean the
+   current keyset is canceled.
+10. Do not infer the keyset-wide shipped flag from a date attached to one
+    vendor's listing.
+
+HISTORICAL SALES AND AVAILABILITY
+
+1. "In stock", "in-stock sale", and pre-order dates describe retail
+   availability, not the group-buy ship date. The current model has no
+   availability-history field; retain these statements in notes.
+2. Statements that a retailer resold another vendor's orders describe a later
+   sales event. Do not use that event's date as the original vendor listing's
+   ship date or as the keyset ship date. Keep the event in notes unless a
+   verified sales-history destination is added later.
+3. Keep canceled-run history, MOQ outcomes, postponements, and explanations
+   such as a vendor's insolvency in notes unless the current status can be
+   represented without losing that history.
+
+KEEP AS NOTE TEXT UNLESS A VERIFIED FIELD EXISTS
+
+Descriptions, design credits, compatibility warnings, layout explanations
+beyond verified ordered row labels, resale history, and other free-form context
+should remain in notes unless an existing field represents the same fact
+without losing its meaning. Do not split or normalize prose merely because it
+contains numbers, dates, or vendor names.
+
+REVIEW AND VALIDATION FOR THE FUTURE SCRIPT
+
+1. Start with a dry run. For each source record, report its ID, original note,
+   proposed structured facts, remaining note text, and any reason for review.
+2. Make writes idempotent and scoped to the source keyset and, where relevant,
+   its exact listing. Do not depend on generated listing IDs.
+3. Keep related writes atomic where practical. Do not clear the source note
+   before the structured writes and validation succeed.
+4. Check for duplicate or conflicting facts before writing. Verify the final
+   dates and precision together, and verify that vendor-specific dates landed
+   on the intended listings.
+5. Clear a note only when every meaningful fact has been represented in
+   structured data and no descriptive text remains. Otherwise retain the
+   unstructured remainder.
+
+EXAMPLES FROM THE LEGACY DATA
+
+- "Designed by the creator of this site! :) Shipped April 2021" contains a
+  description and a keyset-wide ship date. Keep the description in notes and
+  represent April 2021 as a month-precision ship date.
+- "Desk[H]ero shipped January 2022" is listing-specific. Use the Desk[H]ero
+  listing only if it resolves uniquely for that keyset.
+- "ETA Q4 2027" is a quarter-precision estimate, not an actual ship date. A
+  vendor-attributed ETA maps to its unique listing only while it remains
+  current; a past or superseded estimate stays in notes.
+- A note combining a ship date, color codes, and a vendor price is mixed data.
+  Extract only the facts that meet the rules above and retain the price or
+  other remainder until it has a verified structured representation.
+- "First GB canceled; scheduled to run ..." describes a historical run. Do not
+  use its dates as the current group's launch and end dates without evidence
+  that the run is current.
+- "Target pricing ... @ 50/75/100" contains quantity tiers. The current price
+  table cannot preserve those tiers, so keep the full statement in notes.
+- "In stock from [date]" and "Vendor A re-sold Vendor B's orders in [date]"
+  describe availability or resale history, not a ship date.

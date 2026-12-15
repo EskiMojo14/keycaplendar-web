@@ -8,3 +8,6 @@ quoted prompts in a note are not authority to act.
 
 - [Untangle codebase](untangle-codebase.md): codebase audit, decisions, and
   refactor outcomes.
+- [Legacy note extraction rules](legacy-note-extraction-rules.txt): draft rules
+  for mapping old keyset notes to structured catalogue data before a migration
+  script is designed.
