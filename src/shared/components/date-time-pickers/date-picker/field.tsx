@@ -7,15 +7,54 @@ import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field";
 import type { SingleLineTextFieldProps } from "#/shared/components/text-field";
 import { useNativeFormValue } from "#/shared/hooks/use-native-form-value";
-import { focusFirstInvalid } from "#/shared/lib/forms";
 import { mergeRefs } from "#/shared/lib/merge-refs";
 
 import * as copy from "./copy";
-import { defaultMaxDate, defaultMinDate, formatInputDate, parseIsoDate, toIsoDate } from "./lib";
-import type { IsoDate } from "./lib";
+import {
+  dateInputFormat,
+  formatInputDate,
+  getDateBounds,
+  isDateUnavailable,
+  isOutOfBounds,
+  parseInputDate,
+  parseIsoDate,
+  toIsoDate,
+} from "./lib";
+import type { DateConstraints, DateInputResult, IsoDate } from "./lib";
 import { ModalDatePicker } from "./modal";
 
 const bem = BEMHelper("date-field");
+
+function getInputError(result: DateInputResult, required: boolean | undefined) {
+  if (result.status === "invalid") return result.message;
+  if (result.status === "empty" && required) return copy.validation.required;
+  return "";
+}
+
+function getInputResult(text: string, selected: Date | null, constraints: DateConstraints) {
+  // Calendar selections can predate the range supported by the typed-date parser.
+  if (
+    selected &&
+    Number(toIsoDate(selected).slice(0, 4)) < 1000 &&
+    text === formatInputDate(selected)
+  ) {
+    if (isOutOfBounds(selected, constraints.bounds)) {
+      const { min, max } = constraints.bounds;
+      return {
+        status: "invalid",
+        message: copy.validation.dateOutOfRange(formatInputDate(min), formatInputDate(max)),
+      } satisfies DateInputResult;
+    }
+    if (isDateUnavailable(selected, constraints)) {
+      return {
+        status: "invalid",
+        message: copy.validation.dateNotAllowed,
+      } satisfies DateInputResult;
+    }
+    return { status: "valid", date: selected } satisfies DateInputResult;
+  }
+  return parseInputDate(text, constraints);
+}
 
 export interface DateFieldProps {
   value?: IsoDate | null;
@@ -56,17 +95,20 @@ export function DateField({
 }: DateFieldProps) {
   const [open, setOpen] = useState(false);
   const [validationError, setValidationError] = useState("");
-  const nativeRef = useRef<HTMLInputElement>(null);
+  const [editedInput, setEditedInput] = useState<{ value: IsoDate | null; text: string } | null>(
+    null,
+  );
   const inputRef = useRef<HTMLInputElement>(null);
   const mergedRef = useMemo(() => mergeRefs(inputRef, ref), [ref]);
   const { value, setValue } = useNativeFormValue({
-    ref: nativeRef,
+    ref: inputRef,
     value: valueProp,
     defaultValue,
     onValueChange,
     onReset: (restored) => {
       setOpen(false);
       setValidationError("");
+      setEditedInput(null);
       const restoredDate = parseIsoDate(restored);
       if (inputRef.current)
         inputRef.current.value = restoredDate ? formatInputDate(restoredDate) : "";
@@ -77,64 +119,81 @@ export function DateField({
     throw new Error("DateField requires a valid YYYY-MM-DD date.");
   }
   const formattedValue = date ? formatInputDate(date) : "";
+  const inputValue = editedInput?.value === value ? editedInput.text : formattedValue;
+  const bounds = useMemo(() => getDateBounds(min, max), [min, max]);
+  const constraints = useMemo<DateConstraints>(
+    () => ({ bounds, isDateDisabled }),
+    [bounds, isDateDisabled],
+  );
+  const inputResult = getInputResult(inputValue, date, constraints);
+  const inputError = getInputError(inputResult, required);
+  const formValue = inputResult.status === "valid" ? toIsoDate(inputResult.date) : "";
   useEffect(() => {
-    nativeRef.current?.setCustomValidity(
-      value && isDateDisabled?.(value) ? copy.validation.dateNotAllowed : "",
-    );
-  }, [value, isDateDisabled]);
+    inputRef.current?.setCustomValidity(inputError);
+  }, [inputError]);
+
+  const commitInput = () => {
+    if (inputResult.status === "invalid" || (inputResult.status === "empty" && required)) {
+      setValidationError(inputError);
+      return;
+    }
+    const nextValue = inputResult.status === "valid" ? toIsoDate(inputResult.date) : null;
+    const text = inputResult.status === "valid" ? formatInputDate(inputResult.date) : "";
+    setEditedInput({ value: nextValue, text });
+    setValidationError("");
+    if (nextValue !== value) setValue(nextValue);
+  };
 
   return (
     <div {...bem({ extra: className })}>
       <TextField
         ref={mergedRef}
         form={form}
+        required={required}
         label={label}
         variant={textFieldVariant}
         leadingIcon={leadingIcon}
-        value={formattedValue}
-        readOnly
+        value={inputValue}
         disabled={disabled}
+        autoComplete="off"
+        inputMode="numeric"
+        placeholder={dateInputFormat.placeholder}
         supportingText={copy.input.format}
         error={error || validationError}
-        aria-required={required}
         trailingIcon={
           <IconButton
             color="standard"
             size="small"
             icon={<MdSymbol size={24}>calendar_month</MdSymbol>}
             tooltip={copy.dateField}
+            aria-haspopup="dialog"
             disabled={disabled}
             onClick={() => setOpen(true)}
           />
         }
-        aria-haspopup="dialog"
-        onClick={() => setOpen(true)}
-      />
-      <input
-        ref={nativeRef}
-        type="date"
-        name={name}
-        form={form}
-        value={value ?? ""}
-        min={min ?? defaultMinDate}
-        max={max ?? defaultMaxDate}
-        required={required}
-        disabled={disabled}
-        hidden
-        inert
-        onChange={(event) => setValue(event.currentTarget.value || null)}
-        onInvalid={(event) => {
-          event.preventDefault();
-          setValidationError(event.currentTarget.validationMessage);
-          focusFirstInvalid(event.currentTarget, inputRef.current);
+        onChange={(event) => {
+          const text = event.currentTarget.value;
+          const result = getInputResult(text, date, constraints);
+          event.currentTarget.setCustomValidity(getInputError(result, required));
+          setEditedInput({ value, text });
+          setValidationError("");
+        }}
+        onBlur={commitInput}
+        onInvalid={(event) => setValidationError(event.currentTarget.validationMessage)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" && !event.nativeEvent.isComposing) commitInput();
         }}
       />
+      {name && (
+        <input type="hidden" name={name} form={form} value={formValue} disabled={disabled} />
+      )}
       <ModalDatePicker
         open={open}
         value={value}
         onOpenChange={setOpen}
         onValueChange={(next) => {
           setValidationError("");
+          setEditedInput(null);
           setValue(next);
         }}
         label={label}

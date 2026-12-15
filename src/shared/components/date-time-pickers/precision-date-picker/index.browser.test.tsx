@@ -311,8 +311,9 @@ test("day precision keeps its value across responsive variants and validates req
   await userEvent.keyboard("{Escape}");
   await page.viewport(800, 900);
   await expect.element(field).toHaveValue("19/03/2026");
-  await expect.element(field).toHaveAttribute("readonly");
-  await field.click();
+  await field.fill("18/03/2026");
+  await userEvent.tab();
+  await page.getByRole("button", { name: "Choose date" }).click();
   await page.getByRole("button", { name: "Friday, 20 March 2026", exact: false }).click();
   await userEvent.keyboard("{Enter}");
   await page.getByRole("button", { name: "Save arrival" }).click();

@@ -38,7 +38,8 @@ never trigger feedback. See [Haptics](haptics.md).
 
 Import from `#/shared/components/date-time-pickers/date-picker`:
 
-- `DateField` opens a modal calendar and text input.
+- `DateField` provides an editable date field and a button that opens a modal
+  calendar.
 - `ModalDatePicker` provides the controlled modal picker. Its combined month
   and year button asks for a year, then a month.
 - `DockedDatePicker` provides an editable en-GB date field with an anchored
@@ -100,8 +101,8 @@ the docked picker commits immediately when a day is chosen. On the single-date
 grid, Enter saves and closes. In the modal, Space changes the draft without
 closing it. The range grid uses Enter or Space to choose either endpoint and
 the Save button to confirm the range.
-Clearing an optional docked date commits `null` and submits an empty string.
-A `required` docked date instead reports a required-value error.
+Clearing an optional date field commits `null` and submits an empty string.
+A `required` date field instead reports a required-value error.
 Month and year arrows keep navigation in the requested period when it contains
 a selectable date. If it does not, they skip ahead or back to the next
 selectable date in that direction without changing the selection.
@@ -162,8 +163,10 @@ In the docked picker, Escape dismisses an open hint before closing the calendar.
 `required`, `defaultValue`, `error` and a visible-input `ref`. Omit `value` for
 uncontrolled use; `onValueChange` is optional and receives `YYYY-MM-DD | null`.
 Each field submits one ISO value, not its en-GB display text. Invalid typed
-dates, bounds and unavailable dates block native submission. Enter commits a
-valid typed docked date without blocking implicit form submission.
+dates, bounds and unavailable dates block native submission. Blur or Enter
+commits a valid typed date without blocking implicit form submission. The
+modal field opens its calendar with the calendar button, leaving the input
+free for typing.
 
 Native reset restores defaults, closes the picker and clears draft/validation
 state without emitting change callbacks. Cancelled resets preserve edits.

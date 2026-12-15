@@ -52,6 +52,18 @@ export const Responsive = meta.story({
   },
 });
 
+export const DirectEntry = meta.story({
+  globals: { viewport: { value: "mobile2", isRotated: false } },
+  play: async ({ args, canvas, userEvent }) => {
+    const field = canvas.getByRole("textbox", { name: "Departure date" });
+    await userEvent.clear(field);
+    await userEvent.type(field, "06/12/2026");
+    await userEvent.tab();
+    await expect(args.onValueChange).toHaveBeenCalledWith("2026-12-06");
+    await expect(field).toHaveValue("06/12/2026");
+  },
+});
+
 export const ResponsiveWithLeadingIcon = Responsive.extend({
   args: { leadingIcon: <MdSymbol>calendar_month</MdSymbol> },
 });

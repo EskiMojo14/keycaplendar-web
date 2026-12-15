@@ -66,7 +66,7 @@ const meta = preview.meta({
 
 export const Day = meta.story({
   play: async ({ args, canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("textbox", { name: "Day" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Choose date" }));
     await userEvent.click(canvas.getByRole("button", { name: "Thursday, 19 March 2026" }));
     await userEvent.keyboard("{Enter}");
     await expect(canvas.getByRole("textbox", { name: "Day" })).toHaveValue("19/03/2026");

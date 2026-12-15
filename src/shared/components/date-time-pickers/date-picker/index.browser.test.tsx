@@ -96,7 +96,11 @@ test("modal date fields validate, submit and reset through an external form", as
   expect(submitted).not.toHaveBeenCalled();
   await expect.element(field).toHaveFocus();
   await expect.element(field).toHaveAttribute("aria-invalid", "true");
-  await field.click();
+  await field.fill("  ");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  expect(submitted).not.toHaveBeenCalled();
+  await expect.element(field).toHaveAccessibleDescription("A date is required.");
+  await page.getByRole("button", { name: "Choose date" }).first().click();
   await page.getByRole("button", { name: /, 15 / }).click();
   await userEvent.keyboard("{Enter}");
   await expect.element(field).not.toHaveValue("");
@@ -115,6 +119,78 @@ test("modal date fields validate, submit and reset through an external form", as
   await expect.element(field).toHaveValue("");
   expect(changed).not.toHaveBeenCalled();
   expect(trigger).not.toHaveBeenCalled();
+});
+
+test("modal date fields accept typed dates and validate before native submission", async () => {
+  const submitted = vi.fn<(dates: Array<FormDataEntryValue>) => void>();
+  const changed = vi.fn<(date: IsoDate | null) => void>();
+  await page.render(
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        submitted(new FormData(event.currentTarget).getAll("departure"));
+      }}
+    >
+      <DateField
+        label="Departure"
+        name="departure"
+        defaultValue="2026-12-02"
+        min="2026-12-01"
+        max="2026-12-31"
+        isDateDisabled={(date) => date === "2026-12-10"}
+        onValueChange={changed}
+      />
+      <button type="submit">Save</button>
+      <button type="reset">Reset</button>
+    </form>,
+  );
+  const field = page.getByRole("textbox", { name: "Departure" });
+  await field.fill("6/12/2026");
+  await userEvent.keyboard("{Enter}");
+  expect(submitted).toHaveBeenLastCalledWith(["2026-12-06"]);
+  expect(changed).toHaveBeenLastCalledWith("2026-12-06");
+
+  await field.fill("31/02/2026");
+  await userEvent.keyboard("{Enter}");
+  expect(submitted).toHaveBeenCalledTimes(1);
+  await expect
+    .element(field)
+    .toHaveAccessibleDescription("Enter a valid date in DD/MM/YYYY format.");
+  await field.fill("01/01/2027");
+  await userEvent.keyboard("{Enter}");
+  expect(submitted).toHaveBeenCalledTimes(1);
+  await expect
+    .element(field)
+    .toHaveAccessibleDescription("Enter a date between 01/12/2026 and 31/12/2026.");
+  await field.fill("10/12/2026");
+  await userEvent.keyboard("{Enter}");
+  expect(submitted).toHaveBeenCalledTimes(1);
+  await expect.element(field).toHaveAccessibleDescription("This date is unavailable.");
+
+  await field.fill("");
+  await userEvent.keyboard("{Enter}");
+  expect(submitted).toHaveBeenLastCalledWith([""]);
+  expect(changed).toHaveBeenLastCalledWith(null);
+  await page.getByRole("button", { name: "Reset", exact: true }).click();
+  await expect.element(field).toHaveValue("02/12/2026");
+});
+
+test("modal date fields preserve early calendar dates outside the typed input range", async () => {
+  const submitted = vi.fn<(date: FormDataEntryValue | null) => void>();
+  await page.render(
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        submitted(new FormData(event.currentTarget).get("departure"));
+      }}
+    >
+      <DateField label="Departure" name="departure" defaultValue="0099-12-31" min="0001-01-01" />
+      <button type="submit">Save</button>
+    </form>,
+  );
+  await page.getByRole("textbox", { name: "Departure" }).click();
+  await page.getByRole("button", { name: "Save" }).click();
+  expect(submitted).toHaveBeenCalledWith("0099-12-31");
 });
 
 test("responsive date fields preserve uncontrolled selections across variants and native reset", async () => {
@@ -426,7 +502,9 @@ test("responsive date picker docks on laptops and switches to a modal on smaller
   await userEvent.keyboard("{Escape}");
 
   await page.viewport(1239, 800);
-  await expect.element(dateField).toHaveAttribute("readonly");
+  await dateField.fill("03/12/2026");
+  await userEvent.tab();
+  await expect.element(dateField).toHaveValue("03/12/2026");
   await userEvent.click(page.getByRole("button", { name: "Choose date" }));
   await expect.element(page.getByRole("button", { name: "OK" })).toBeVisible();
 });
