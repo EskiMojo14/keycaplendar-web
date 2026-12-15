@@ -35,3 +35,43 @@ Validate file content and size before use, and on the server when uploading.
 Use `error` for caller-owned validation feedback; it replaces supporting text
 and is associated with the input. `className`, `style` and `dir` apply to the
 component; other native input props and the ref apply to the file input.
+
+## File or URL
+
+`FileOrUrlInput` combines a single-file picker and a URL text field with
+full-width secondary tabs inside an outlined container. Its label stays above
+the tabs and focuses the active field. Its controlled value is a `File`, a URL string, or `null` for
+an empty file selection. Selecting the URL tab calls `onValueChange("")`;
+selecting File calls `onValueChange(null)`. Switching clears the previous
+value instead of retaining a draft.
+
+```tsx
+import { useState } from "react";
+
+import { FileOrUrlInput } from "#/shared/components/file-or-url-input";
+import type { FileOrUrlValue } from "#/shared/components/file-or-url-input";
+
+function ImageInput() {
+  const [image, setImage] = useState<FileOrUrlValue>(null);
+
+  return (
+    <FileOrUrlInput
+      label="Keyset image"
+      name="image"
+      accept="image/*"
+      value={image}
+      onValueChange={setImage}
+    />
+  );
+}
+```
+
+Only the selected control submits under `name` and participates in native
+validation. An empty optional file input submits the browser's empty `File`.
+`required`, `disabled`, `form`, `supportingText`, and `error` apply to either
+choice; `accept` applies to files, while `placeholder` and `variant` apply to
+the URL field. The `form` attribute supports an external form. A reset leaves
+the controlled value unchanged unless the parent updates it in `onReset`;
+cancelled resets do not change it. File uploads require a multipart form
+encoding when submitting directly to a server. Validate files and URLs on the
+server before using them.
