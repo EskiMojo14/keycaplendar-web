@@ -377,6 +377,54 @@ test("tab changes capture only visible results and open the next tab at the top"
   await expect.poll(() => scroller.evaluate((element) => element.scrollTop)).toBe(0);
 });
 
+test("opening and leaving a keyset captures only that keyset's card pieces", async ({ page }) => {
+  const captures: Array<Array<string>> = [];
+  page.on("console", (message) => {
+    if (!message.text().startsWith("detail-snapshots:")) return;
+    captures.push(JSON.parse(message.text().slice("detail-snapshots:".length)));
+  });
+  await page.addInitScript(() => {
+    // The proxy retains the original receiver.
+    // oxlint-disable-next-line typescript/unbound-method
+    document.startViewTransition = new Proxy(document.startViewTransition, {
+      apply(target, receiver: Document, args) {
+        const transition: ViewTransition = Reflect.apply(target, receiver, args);
+        void transition.ready.then(() => {
+          const names = document.documentElement
+            .getAnimations({ subtree: true })
+            .flatMap((animation) =>
+              animation.effect instanceof KeyframeEffect && animation.effect.pseudoElement
+                ? [animation.effect.pseudoElement]
+                : [],
+            )
+            .flatMap((pseudo) => {
+              const name = /^::view-transition-(?:old|new)\((keyset-.+)\)$/.exec(pseudo)?.[1];
+              return name ? [name] : [];
+            });
+          console.debug(`detail-snapshots:${JSON.stringify([...new Set(names)])}`);
+        });
+        return transition;
+      },
+    });
+  });
+  await page.goto("/timeline");
+  await expect.poll(() => page.getByRole("article").count()).toBeGreaterThan(20);
+  await page.getByRole("main").locator('a[href^="/keysets/"]').nth(2).click();
+  await expect(page).toHaveURL(/\/keysets\//);
+  await expect.poll(() => captures.length).toBe(1);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/timeline/);
+  await expect.poll(() => captures.length).toBe(2);
+
+  for (const names of captures) {
+    expect(names.length).toBeGreaterThan(0);
+    const keysets = new Set(
+      names.map((name) => name.replace(/-(?:media|name|designer|period)(?:-\d+)?$/, "")),
+    );
+    expect(keysets.size).toBe(1);
+  }
+});
+
 test("sorting keeps the current results visible until the new order loads", async ({
   page,
   testStack,

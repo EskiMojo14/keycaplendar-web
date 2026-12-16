@@ -30,12 +30,12 @@
     view-transition-scope: none;
   }
 
-  & .keyset-card__name,
-  & .keyset-card__designer,
-  & .keyset-card__period,
-  & .keyset-list-item__name,
-  & .keyset-list-item__designer,
-  & .keyset-list-item__period,
+  & .keyset-card__name[data-keyset-detail-match],
+  & .keyset-card__designer[data-keyset-detail-match],
+  & .keyset-card__period[data-keyset-detail-match],
+  & .keyset-list-item__name[data-keyset-detail-match],
+  & .keyset-list-item__designer[data-keyset-detail-match],
+  & .keyset-list-item__period[data-keyset-detail-match],
   & .keyset-detail__name,
   & .keyset-detail__designer,
   & .keyset-detail__period {
@@ -43,10 +43,10 @@
     view-transition-class: keyset-detail-text;
   }
 
-  & .keyset-card__thumbnail,
-  & .keyset-card__image-placeholder,
-  & .keyset-list-item__thumbnail,
-  & .keyset-list-item__image-placeholder,
+  & .keyset-card__thumbnail[data-keyset-detail-match],
+  & .keyset-card__image-placeholder[data-keyset-detail-match],
+  & .keyset-list-item__thumbnail[data-keyset-detail-match],
+  & .keyset-list-item__image-placeholder[data-keyset-detail-match],
   & .keyset-detail__media {
     view-transition-name: var(--keyset-detail-transition);
     view-transition-class: keyset-detail-media;
