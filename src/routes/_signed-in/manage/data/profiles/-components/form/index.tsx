@@ -33,7 +33,7 @@ import { promiseAllKeyed } from "#/utils";
 const routeApi = getRouteApi("/_signed-in/manage");
 const ProfileCloseContext = createContext<(() => void) | undefined>(undefined);
 const formSchema = v.object({
-  name: v.pipe(v.string(), v.minLength(1, copy.nameRequired)),
+  name: v.pipe(v.string(), v.trim(), v.minLength(1, copy.nameRequired)),
   cherry: v.boolean(),
   default_manufacturer: v.string(),
   default_material: v.string(),

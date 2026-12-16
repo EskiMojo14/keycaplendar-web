@@ -16,7 +16,7 @@ import { modalClosed, modalOpened, selectModalProps } from "#/shared/store/ui";
 
 const routeApi = getRouteApi("/_signed-in/manage");
 const formSchema = v.object({
-  username: v.pipe(v.string(), v.minLength(1, copy.usernameRequired)),
+  username: v.pipe(v.string(), v.trim(), v.minLength(1, copy.usernameRequired)),
 });
 
 export function CreateDesignerFab() {

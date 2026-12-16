@@ -11,7 +11,7 @@ import {
 import { delay, http, HttpResponse } from "msw";
 import { useState } from "react";
 import { Provider } from "react-redux";
-import { expect, waitFor } from "storybook/test";
+import { expect, fn, waitFor } from "storybook/test";
 
 import { DesignerList } from "#/routes/_signed-in/manage/data/designers/-components/list";
 import { getAllDesigners } from "#/routes/_signed-in/manage/data/designers/-query";
@@ -121,6 +121,33 @@ export const Edit = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Edit Alice" }));
     await expect(canvas.getByRole("textbox", { name: "Name" })).toHaveValue("Alice");
+  },
+});
+
+const createDesigner = fn();
+
+export const TrimmedName = meta.story({
+  beforeEach({ msw }) {
+    msw.use(
+      http.post(endpoint, async ({ request }) => {
+        createDesigner(await request.json());
+        return new HttpResponse(null, { status: 201 });
+      }),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Create designer" }));
+    const name = canvas.getByRole("textbox", { name: "Name" });
+    await userEvent.type(name, "   ");
+    await userEvent.click(canvas.getByRole("button", { name: /^Create$/ }));
+    await expect(name).toHaveAttribute("aria-invalid", "true");
+    await expect(createDesigner).not.toHaveBeenCalled();
+    await userEvent.clear(name);
+    await userEvent.type(name, " Bob ");
+    await userEvent.click(canvas.getByRole("button", { name: /^Create$/ }));
+    await waitFor(async () => {
+      await expect(createDesigner).toHaveBeenCalledWith({ username: "Bob" });
+    });
   },
 });
 

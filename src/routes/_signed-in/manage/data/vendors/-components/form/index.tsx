@@ -21,7 +21,7 @@ import { countryCodeToFlag, hasCountryCodeFormat } from "#/utils";
 
 const routeApi = getRouteApi("/_signed-in/manage");
 const formSchema = v.object({
-  name: v.pipe(v.string(), v.minLength(1, copy.nameRequired)),
+  name: v.pipe(v.string(), v.trim(), v.minLength(1, copy.nameRequired)),
   country: v.pipe(
     v.string(),
     v.trim(),

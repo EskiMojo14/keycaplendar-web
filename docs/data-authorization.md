@@ -95,8 +95,10 @@ image is replaced.
 
 Data management groups profiles, designers,
 vendors, materials, manufacturers and colours under `/manage/data`; its default tab is
-Profiles. Each tab filters its loaded names as the search query changes. The
-query is kept in `?query=`, ignores case, accents and surrounding whitespace,
+Profiles. Creation and renaming trim surrounding whitespace from catalogue names
+and reject blank names. Keyset forms also trim their catalogue selections.
+Each tab filters its loaded names as the search query changes. The query is
+kept in `?query=`, ignores case, accents and surrounding whitespace,
 and is cleared when switching tabs. Browser Back restores the previous URL and
 its query. Lists render 48 matching records initially and reveal more on scroll,
 with a Load more results button as a fallback. Searching always considers the
