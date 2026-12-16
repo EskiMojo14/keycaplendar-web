@@ -157,6 +157,13 @@ export const Create = meta.story({
     await expect(imagePreview).toBeVisible();
     if (!(imagePreview instanceof HTMLImageElement)) throw new Error("Expected an image");
     await imagePreview.decode();
+    const salesImage = new File([imageContents], "sales.svg", { type: "image/svg+xml" });
+    await userEvent.upload(
+      canvas.getByLabelText(/^Sales image/, { selector: 'input[type="file"]' }),
+      salesImage,
+    );
+    await expect(await canvas.findByRole("img", { name: "Sales image preview" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("checkbox", { name: "Third-party sales image" }));
     const groupBuy = within(canvas.getByRole("group", { name: "Group buy" }));
     const precision = within(groupBuy.getByRole("group", { name: "Start precision" }));
     const gbStart = within(groupBuy.getByRole("group", { name: /^Start$/ }));
@@ -195,6 +202,8 @@ export const Create = meta.story({
       ic_date: "2019-10-31",
       details: "https://example.com",
       thumbnail: image,
+      sales_graph: salesImage,
+      sales_graph_third_party: true,
       gb_launch: "2026-03-01",
       gb_launch_precision: "month",
       gb_end: "2026-04-25",
@@ -220,6 +229,8 @@ export const Edit = meta.story({
       ic_date: "2019-10-31",
       details: "https://example.com",
       thumbnail: "https://example.com/keyset.png",
+      sales_graph: "https://example.com/keyset.png",
+      sales_graph_third_party: true,
       gb_launch: "2020-04-01",
       gb_launch_precision: "quarter",
       gb_end: "2020-07-31",
@@ -263,6 +274,10 @@ export const Edit = meta.story({
     await expect(canvas.getByRole("textbox", { name: "Keyset image" })).toHaveValue(
       "https://example.com/keyset.png",
     );
+    await expect(canvas.getByRole("textbox", { name: "Sales image" })).toHaveValue(
+      "https://example.com/keyset.png",
+    );
+    await expect(canvas.getByRole("checkbox", { name: "Third-party sales image" })).toBeChecked();
     await expect(canvas.getByRole("textbox", { name: "Notes" })).toHaveValue(
       "**Designed** with care.",
     );
@@ -309,12 +324,67 @@ export const RetainedImage = Edit.extend({
     const image = canvas.getByRole("textbox", { name: "Keyset image" });
     if (!(image instanceof HTMLInputElement)) throw new Error("Expected an image URL input");
     const imageUrl = image.value;
-    await userEvent.click(canvas.getByRole("button", { name: "File" }));
+    await userEvent.click(
+      within(canvas.getByRole("group", { name: "Keyset image source" })).getByRole("button", {
+        name: "File",
+      }),
+    );
     await expect(canvas.getByRole("img", { name: "Keyset image preview" })).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
     await expect(args.onSubmit).toHaveBeenCalledWith(
       expect.objectContaining({ thumbnail: imageUrl }),
     );
+  },
+});
+
+export const RemoveSalesImage = Edit.extend({
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Remove sales image" }));
+    await expect(
+      canvas.queryByRole("img", { name: "Sales image preview" }),
+    ).not.toBeInTheDocument();
+    await expect(canvas.getByRole("checkbox", { name: "Third-party sales image" })).toHaveFocus();
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(args.onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ sales_graph: null, sales_graph_third_party: true }),
+    );
+  },
+});
+
+export const SalesImageUrl = Edit.extend({
+  play: async ({ canvas, userEvent, args }) => {
+    const image = canvas.getByRole("textbox", { name: "Sales image" });
+    const imageUrl = `${window.location.origin}/logo512.png`;
+    await userEvent.clear(image);
+    await userEvent.type(image, imageUrl);
+    await userEvent.click(canvas.getByRole("checkbox", { name: "Third-party sales image" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(args.onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ sales_graph: imageUrl, sales_graph_third_party: false }),
+    );
+  },
+});
+
+export const ClearSalesImageUrl = Edit.extend({
+  play: async ({ canvas, userEvent, args }) => {
+    const image = canvas.getByRole("textbox", { name: "Sales image" });
+    await userEvent.clear(image);
+    await userEvent.type(image, "   ");
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(args.onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ sales_graph: null }),
+    );
+  },
+});
+
+export const InvalidSalesImageUrl = Edit.extend({
+  play: async ({ canvas, userEvent, args }) => {
+    const image = canvas.getByRole("textbox", { name: "Sales image" });
+    await userEvent.clear(image);
+    await userEvent.type(image, "not a URL");
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(args.onSubmit).not.toHaveBeenCalled();
+    await expect(image).toHaveAccessibleDescription("Enter a valid URL");
   },
 });
 
@@ -420,6 +490,8 @@ export const SelectedDesignerMissingFromOptions = meta.story({
       ic_date: "2019-10-31",
       details: "https://example.com",
       thumbnail: "https://example.com/keyset.png",
+      sales_graph: null,
+      sales_graph_third_party: null,
       gb_launch: null,
       gb_launch_precision: "day",
       gb_end: null,
@@ -444,6 +516,8 @@ export const SelectedDesignerMissingFromOptions = meta.story({
       ic_date: "2019-10-31",
       details: "https://example.com",
       thumbnail: "https://example.com/keyset.png",
+      sales_graph: null,
+      sales_graph_third_party: null,
       gb_launch: null,
       gb_launch_precision: "day",
       gb_end: null,

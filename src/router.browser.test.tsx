@@ -566,6 +566,7 @@ test("keyset editor routes submit new and existing form values", async () => {
   using log = vi.spyOn(console, "log").mockImplementation(() => {});
   const editorKeyset = {
     ...katLich,
+    sales_graph_third_party: true,
     gb_launch: "2020-01-01",
     gb_launch_precision: "month",
     eta: "2022-07-01",
@@ -614,7 +615,9 @@ test("keyset editor routes submit new and existing form values", async () => {
   await userEvent.keyboard("{Escape}");
   await userEvent.fill(page.getByRole("textbox", { name: "IC date" }), "31/10/2019");
   await userEvent.fill(page.getByRole("textbox", { name: "Details link" }), "https://example.com");
-  await userEvent.click(page.getByRole("tab", { name: "URL" }));
+  await userEvent.click(
+    page.getByRole("group", { name: "Keyset image source" }).getByRole("button", { name: "URL" }),
+  );
   await userEvent.fill(
     page.getByRole("textbox", { name: "Keyset image" }),
     "https://example.com/keyset.png",
@@ -632,6 +635,8 @@ test("keyset editor routes submit new and existing form values", async () => {
         ic_date: "2019-10-31",
         details: "https://example.com",
         thumbnail: "https://example.com/keyset.png",
+        sales_graph: null,
+        sales_graph_third_party: null,
         gb_launch: null,
         gb_launch_precision: "day",
         gb_end: null,
@@ -666,9 +671,17 @@ test("keyset editor routes submit new and existing form values", async () => {
   expect(editorSelect).toContain("ship_date");
   expect(editorSelect).toContain("ship_date_precision");
   expect(editorSelect).toContain("thumbnail");
+  expect(editorSelect).toContain("sales_graph");
+  expect(editorSelect).toContain("sales_graph_third_party");
   await expect
     .element(page.getByRole("textbox", { name: "Keyset image" }))
     .toHaveValue(katLich.thumbnail);
+  await expect
+    .element(page.getByRole("textbox", { name: "Sales image" }))
+    .toHaveValue(katLich.sales_graph);
+  await expect
+    .element(page.getByRole("checkbox", { name: "Third-party sales image" }))
+    .toBeChecked();
   const gbStart = page.getByRole("group", { name: "Start" });
   await expect.element(gbStart.getByRole("combobox", { name: "Month" })).toHaveValue("January");
   await expect.element(gbStart.getByRole("textbox", { name: "Year" })).toHaveValue("2020");
@@ -696,6 +709,8 @@ test("keyset editor routes submit new and existing form values", async () => {
         ic_date: katLich.ic_date,
         details: katLich.details,
         thumbnail: katLich.thumbnail,
+        sales_graph: katLich.sales_graph,
+        sales_graph_third_party: true,
         gb_launch: editorKeyset.gb_launch,
         gb_launch_precision: editorKeyset.gb_launch_precision,
         gb_end: katLich.gb_end,
