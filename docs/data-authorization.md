@@ -108,6 +108,9 @@ Its colours section can create catalogue colours and colour systems, and add or
 remove existing colours in the keyset draft. Primary and accent can independently
 be set to an assigned colour with a hex value, or cleared; they can be the same
 colour. Existing assignments without a hex value remain until changed or removed.
+Manufacturer, material, and sculpt can be overridden per keyset; blank fields
+leave the profile defaults in effect. An unchanged sculpt preserves its original
+row labels, including labels containing hyphens.
 Keyset submission remains a placeholder.
 Manufacturers can also record an optional headquarters country with the same
 two-letter code format; it does not identify where an individual keyset was made.

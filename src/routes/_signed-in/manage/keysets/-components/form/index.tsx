@@ -12,6 +12,8 @@ import { ColourForm, SystemForm } from "#/routes/_signed-in/manage/data/colours/
 import { getColours, getColourSystems } from "#/routes/_signed-in/manage/data/colours/-query";
 import { DesignerDialogs } from "#/routes/_signed-in/manage/data/designers/-components/form";
 import { getAllDesigners } from "#/routes/_signed-in/manage/data/designers/-query";
+import { getAllManufacturers } from "#/routes/_signed-in/manage/data/manufacturers/-query";
+import { getAllMaterials } from "#/routes/_signed-in/manage/data/materials/-query";
 import { ProfileDialogs } from "#/routes/_signed-in/manage/data/profiles/-components/form";
 import { VendorDialogs } from "#/routes/_signed-in/manage/data/vendors/-components/form";
 import { getAllVendors } from "#/routes/_signed-in/manage/data/vendors/-query";
@@ -52,7 +54,9 @@ const statusOptions = [
 ] as const;
 
 export interface Props {
-  initialInput?: v.InferInput<typeof keysetFormSchema>;
+  initialInput?: Omit<v.InferInput<typeof keysetFormSchema>, "sculpt"> & {
+    sculpt?: Array<string> | null;
+  };
   onSubmit: (output: v.InferOutput<typeof keysetFormSchema>) => void | Promise<void>;
 }
 
@@ -103,6 +107,8 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
   const [createColourDialog, setCreateColourDialog] = useState(false);
   const [colourSystemDialog, setColourSystemDialog] = useState(false);
   const profiles = useSuspenseQuery(getAllProfileOptions(supabase));
+  const manufacturers = useSuspenseQuery(getAllManufacturers(supabase));
+  const materials = useSuspenseQuery(getAllMaterials(supabase));
   const designers = useSuspenseQuery(getAllDesigners(supabase));
   const vendors = useSuspenseQuery(getAllVendors(supabase));
   const colours = useSuspenseQuery(getColours(supabase));
@@ -128,6 +134,20 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
     message: copy.profilesRefreshError,
     retryLabel: copy.retry,
     retry: () => profiles.refetch(),
+  });
+  useFetchErrorSnackbar({
+    failed: manufacturers.isRefetchError,
+    errorUpdatedAt: manufacturers.errorUpdatedAt,
+    message: copy.manufacturersRefreshError,
+    retryLabel: copy.retry,
+    retry: () => manufacturers.refetch(),
+  });
+  useFetchErrorSnackbar({
+    failed: materials.isRefetchError,
+    errorUpdatedAt: materials.errorUpdatedAt,
+    message: copy.materialsRefreshError,
+    retryLabel: copy.retry,
+    retry: () => materials.refetch(),
   });
   useFetchErrorSnackbar({
     failed: designers.isRefetchError,
@@ -157,6 +177,9 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
       profile: initialInput?.profile ?? "",
       colorway: initialInput?.colorway ?? "",
       revision: initialInput?.revision ?? "",
+      manufacturer: initialInput?.manufacturer ?? null,
+      material: initialInput?.material ?? null,
+      sculpt: initialInput?.sculpt?.join("-") ?? "",
       designers: initialInput?.designers ?? [],
       ic_date: initialInput?.ic_date ?? "",
       details: initialInput?.details ?? "",
@@ -209,6 +232,8 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
     { ignoreInputs: true },
   );
   const profileOptions = profiles.data.map((name) => ({ value: name, label: name }));
+  const manufacturerOptions = manufacturers.data.map(({ name }) => ({ value: name, label: name }));
+  const materialOptions = materials.data.map(({ name }) => ({ value: name, label: name }));
   const designerOptions = designers.data.map(({ username }) => ({
     value: username,
     label: username,
@@ -226,7 +251,17 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
             event.stopPropagation();
           }
         }}
-        onSubmit={(output) => onSubmit(output)}
+        onSubmit={(output) => {
+          const sculpt = f.getInput(form, { path: ["sculpt"] });
+          // Splitting the displayed text would change existing labels containing hyphens.
+          return onSubmit({
+            ...output,
+            sculpt:
+              initialInput?.sculpt && sculpt === initialInput.sculpt.join("-")
+                ? initialInput.sculpt
+                : output.sculpt,
+          });
+        }}
       >
         <Toolbar
           {...bem({ element: "mobile-toolbar" })}
@@ -391,6 +426,56 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
                 required
                 disabled={form.isSubmitting}
                 error={f.getDeepError(form, { path: ["details"] }) ?? undefined}
+              />
+            )}
+          </f.Field>
+        </div>
+        <div {...bem({ element: "specification-fields" })}>
+          <f.Field of={form} path={["manufacturer"]}>
+            {(field) => (
+              <AutocompleteField
+                label={copy.fields.manufacturer}
+                supportingText={copy.fields.profileDefaultHelp}
+                name={field.props.name}
+                ref={field.props.ref}
+                options={
+                  field.input && !manufacturerOptions.some((option) => option.value === field.input)
+                    ? [...manufacturerOptions, { value: field.input, label: field.input }]
+                    : manufacturerOptions
+                }
+                value={field.input ?? ""}
+                onValueChange={(value) => field.onChange(value || null)}
+                disabled={form.isSubmitting}
+              />
+            )}
+          </f.Field>
+          <f.Field of={form} path={["material"]}>
+            {(field) => (
+              <AutocompleteField
+                label={copy.fields.material}
+                supportingText={copy.fields.profileDefaultHelp}
+                name={field.props.name}
+                ref={field.props.ref}
+                options={
+                  field.input && !materialOptions.some((option) => option.value === field.input)
+                    ? [...materialOptions, { value: field.input, label: field.input }]
+                    : materialOptions
+                }
+                value={field.input ?? ""}
+                onValueChange={(value) => field.onChange(value || null)}
+                disabled={form.isSubmitting}
+              />
+            )}
+          </f.Field>
+          <f.Field of={form} path={["sculpt"]}>
+            {(field) => (
+              <TextField
+                {...field.props}
+                label={copy.fields.sculpt}
+                supportingText={copy.fields.sculptHelp}
+                value={field.input}
+                disabled={form.isSubmitting}
+                error={f.getDeepError(form, { path: ["sculpt"] }) ?? undefined}
               />
             )}
           </f.Field>
