@@ -221,26 +221,29 @@ const config = defineConfig({
         new URL("./vite/known-symbols.ts", import.meta.url),
       ),
     }),
-    !process.env.VITEST && !process.env.STORYBOOK && netlify(),
-    tanstackStart({
-      importProtection: {
-        client: {
-          specifiers: [
-            nodeBuiltinSpecifierPattern,
-            "firebase-admin",
-            "firebase-admin/**",
-            "pg",
-            "pg/**",
-            "supabase",
-            "supabase/**",
-          ],
+    process.env.VITEST !== "true" && process.env.STORYBOOK !== "true" && netlify(),
+    process.env.STORYBOOK !== "true" &&
+      tanstackStart({
+        importProtection: {
+          client: {
+            specifiers: [
+              nodeBuiltinSpecifierPattern,
+              "firebase-admin",
+              "firebase-admin/**",
+              "pg",
+              "pg/**",
+              "supabase",
+              "supabase/**",
+            ],
+          },
         },
-      },
-      router: {
-        routeFileIgnorePattern: "\\.(e2e|browser|node)\\.(test|model|spec)\\.[jt]sx?$",
-      },
-    }),
-    serverFnRegistry(new URL("./e2e/fixtures/server-fns.gen.ts", import.meta.url)),
+        router: {
+          routeFileIgnorePattern: "\\.(e2e|browser|node)\\.(test|model|spec)\\.[jt]sx?$",
+        },
+      }),
+    process.env.VITEST !== "true" &&
+      process.env.STORYBOOK !== "true" &&
+      serverFnRegistry(new URL("./e2e/fixtures/server-fns.gen.ts", import.meta.url)),
     svgr(),
     viteReact({ compiler: true }),
   ]),
