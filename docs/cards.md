@@ -239,7 +239,10 @@ or row, not to a caller-provided renderer. An unresolved `favouriteSelected`
 keeps its icon visible but disabled until membership loading succeeds.
 There is no `onOpen` callback.
 
-Thumbnail media is lazy-loaded. In stacked cards, it has a fixed 16:9 crop;
+Thumbnail media is lazy-loaded by default. `KeysetGrid` and `KeysetList` set
+`thumbnailLoading` from each result's position: the first two load eagerly with
+`fetchpriority="high"`, as one is usually the page's largest paint; the next six
+load eagerly at normal priority; the rest stay lazy. In stacked cards, it has a fixed 16:9 crop;
 it and its placeholder use the card's corner radius. Missing or failed images show only a
 `broken_image` symbol, labelled for assistive technology, without hiding the
 title or actions.
@@ -267,7 +270,7 @@ Status and shipping information are not shown on `KeysetCard`; use the reusable
 `StatusChip` component in views that need those indicators.
 The shared surface owns colours, focus, ripple and reduced-motion behaviour.
 An optional `keyset.seed_color` applies the stored thumbnail palette without
-decoding the image again. Otherwise, once the lazy thumbnail has loaded,
+decoding the image again. Otherwise, once the thumbnail has loaded,
 the shared `useImagePaletteSeed` helper extracts a seed from a 128px copy.
 The card links the cacheable `/palettes/v1/<hex>.css` stylesheet and scopes it
 with `data-palette`, following theme and contrast without client-side palette

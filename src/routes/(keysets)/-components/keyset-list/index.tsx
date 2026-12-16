@@ -5,6 +5,7 @@ import { KeysetListItem } from "#/routes/(keysets)/-components/keyset-list-item"
 import * as copy from "#/routes/(keysets)/-components/keyset-sort-copy";
 import { useKeysetGridTransition } from "#/routes/(keysets)/-components/use-keyset-grid-transition";
 import { useKeysetResultEntries } from "#/routes/(keysets)/-components/use-keyset-result-entries";
+import { thumbnailLoadingAt } from "#/routes/(keysets)/-thumbnail-loading";
 import { List } from "#/shared/components/list";
 import { useAppSelector } from "#/shared/store/hooks";
 import { selectKeysetDetailTransitionSource } from "#/shared/store/ui";
@@ -28,6 +29,7 @@ export function KeysetList({
   const displayedIds = new Set(displayedEntries.map(({ keyset }) => keyset.id));
   const renderedIds = new Set<string>();
   const groups = Map.groupBy(displayedEntries, (entry) => entry.group);
+  const entryIndexes = new Map(displayedEntries.map((entry, index) => [entry, index]));
 
   return (
     <>
@@ -50,7 +52,8 @@ export function KeysetList({
                 </div>
               )}
               <List aria-labelledby={group === undefined ? undefined : groupHeadingId}>
-                {members.map(({ keyset }, memberIndex) => {
+                {members.map((entry, memberIndex) => {
+                  const { keyset } = entry;
                   const firstInstance = !renderedIds.has(keyset.id);
                   const occurrence = JSON.stringify([group, keyset.id]);
                   const detailTransitionEnabled =
@@ -68,6 +71,7 @@ export function KeysetList({
                       resultTransitionEnabled={firstInstance}
                       columnStart={memberIndex < 2}
                       columnEnd={memberIndex >= members.length - 2}
+                      thumbnailLoading={thumbnailLoadingAt(entryIndexes.get(entry)!)}
                       favouriteSelected={favourites?.get(keyset.id)}
                     />
                   );

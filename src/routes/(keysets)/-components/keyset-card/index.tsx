@@ -7,6 +7,10 @@ import { FavouriteIconButton } from "#/routes/(keysets)/-components/favourite-ac
 import { formatKeysetDesigners } from "#/routes/(keysets)/-keyset-designers";
 import * as keysetNameCopy from "#/routes/(keysets)/-keyset-name-copy";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
+import {
+  thumbnailLoadingProps,
+  type ThumbnailLoading,
+} from "#/routes/(keysets)/-thumbnail-loading";
 import { InternalLinkButton } from "#/shared/components/buttons/button";
 import {
   Card,
@@ -50,6 +54,7 @@ export interface KeysetCardProps extends Omit<CardProps, "children" | "variant">
   suspendPalette?: boolean;
   transitionEnabled?: boolean;
   transitionOccurrence?: string;
+  thumbnailLoading?: ThumbnailLoading;
 }
 
 const routeApi = getRouteApi("__root__");
@@ -60,6 +65,7 @@ export function KeysetCard({
   suspendPalette = false,
   transitionEnabled = true,
   transitionOccurrence,
+  thumbnailLoading = "lazy",
   className,
   ...props
 }: KeysetCardProps) {
@@ -108,7 +114,7 @@ export function KeysetCard({
           }}
           src={keyset.thumbnail}
           alt={copy.thumbnailAlt(name)}
-          loading="lazy"
+          {...thumbnailLoadingProps(thumbnailLoading)}
           decoding="async"
           ref={(image) => {
             if (image?.complete && image.naturalWidth === 0) {
