@@ -231,7 +231,7 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
     ],
     { ignoreInputs: true },
   );
-  const profileOptions = profiles.data.map((name) => ({ value: name, label: name }));
+  const profileOptions = profiles.data.map(({ name }) => ({ value: name, label: name }));
   const manufacturerOptions = manufacturers.data.map(({ name }) => ({ value: name, label: name }));
   const materialOptions = materials.data.map(({ name }) => ({ value: name, label: name }));
   const designerOptions = designers.data.map(({ username }) => ({
@@ -430,56 +430,71 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
             )}
           </f.Field>
         </div>
-        <div {...bem({ element: "specification-fields" })}>
-          <f.Field of={form} path={["manufacturer"]}>
-            {(field) => (
-              <AutocompleteField
-                label={copy.fields.manufacturer}
-                supportingText={copy.fields.profileDefaultHelp}
-                name={field.props.name}
-                ref={field.props.ref}
-                options={
-                  field.input && !manufacturerOptions.some((option) => option.value === field.input)
-                    ? [...manufacturerOptions, { value: field.input, label: field.input }]
-                    : manufacturerOptions
-                }
-                value={field.input ?? ""}
-                onValueChange={(value) => field.onChange(value || null)}
-                disabled={form.isSubmitting}
-              />
-            )}
-          </f.Field>
-          <f.Field of={form} path={["material"]}>
-            {(field) => (
-              <AutocompleteField
-                label={copy.fields.material}
-                supportingText={copy.fields.profileDefaultHelp}
-                name={field.props.name}
-                ref={field.props.ref}
-                options={
-                  field.input && !materialOptions.some((option) => option.value === field.input)
-                    ? [...materialOptions, { value: field.input, label: field.input }]
-                    : materialOptions
-                }
-                value={field.input ?? ""}
-                onValueChange={(value) => field.onChange(value || null)}
-                disabled={form.isSubmitting}
-              />
-            )}
-          </f.Field>
-          <f.Field of={form} path={["sculpt"]}>
-            {(field) => (
-              <TextField
-                {...field.props}
-                label={copy.fields.sculpt}
-                supportingText={copy.fields.sculptHelp}
-                value={field.input}
-                disabled={form.isSubmitting}
-                error={f.getDeepError(form, { path: ["sculpt"] }) ?? undefined}
-              />
-            )}
-          </f.Field>
-        </div>
+        <f.Field of={form} path={["profile"]}>
+          {(profileField) => {
+            const selectedProfile = profiles.data.find(({ name }) => name === profileField.input);
+            return (
+              <div {...bem({ element: "specification-fields" })}>
+                <f.Field of={form} path={["manufacturer"]}>
+                  {(field) => (
+                    <AutocompleteField
+                      label={copy.fields.manufacturer}
+                      supportingText={copy.fields.profileDefaultHelp(
+                        selectedProfile?.default_manufacturer,
+                      )}
+                      name={field.props.name}
+                      ref={field.props.ref}
+                      options={
+                        field.input &&
+                        !manufacturerOptions.some((option) => option.value === field.input)
+                          ? [...manufacturerOptions, { value: field.input, label: field.input }]
+                          : manufacturerOptions
+                      }
+                      value={field.input ?? ""}
+                      onValueChange={(value) => field.onChange(value || null)}
+                      disabled={form.isSubmitting}
+                    />
+                  )}
+                </f.Field>
+                <f.Field of={form} path={["material"]}>
+                  {(field) => (
+                    <AutocompleteField
+                      label={copy.fields.material}
+                      supportingText={copy.fields.profileDefaultHelp(
+                        selectedProfile?.default_material,
+                      )}
+                      name={field.props.name}
+                      ref={field.props.ref}
+                      options={
+                        field.input &&
+                        !materialOptions.some((option) => option.value === field.input)
+                          ? [...materialOptions, { value: field.input, label: field.input }]
+                          : materialOptions
+                      }
+                      value={field.input ?? ""}
+                      onValueChange={(value) => field.onChange(value || null)}
+                      disabled={form.isSubmitting}
+                    />
+                  )}
+                </f.Field>
+                <f.Field of={form} path={["sculpt"]}>
+                  {(field) => (
+                    <TextField
+                      {...field.props}
+                      label={copy.fields.sculpt}
+                      supportingText={copy.fields.sculptHelp(
+                        selectedProfile?.default_sculpt?.join("-"),
+                      )}
+                      value={field.input}
+                      disabled={form.isSubmitting}
+                      error={f.getDeepError(form, { path: ["sculpt"] }) ?? undefined}
+                    />
+                  )}
+                </f.Field>
+              </div>
+            );
+          }}
+        </f.Field>
         <f.Field of={form} path={["thumbnail"]}>
           {(field) => (
             <FileOrUrlInput

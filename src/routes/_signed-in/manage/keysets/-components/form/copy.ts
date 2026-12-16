@@ -1,5 +1,10 @@
 import type { Database } from "#types/supabase";
 
+const profileDefaultHelp = (value: string | null | undefined) =>
+  value
+    ? `Uses the profile default (${value}) when blank.`
+    : "Uses the profile default when blank.";
+
 export const fields = {
   profile: "Profile",
   profilePlaceholder: "Select",
@@ -10,8 +15,8 @@ export const fields = {
   manufacturer: "Manufacturer",
   material: "Material",
   sculpt: "Sculpt",
-  profileDefaultHelp: "Uses the profile default when blank.",
-  sculptHelp: "Uses the profile default when blank. e.g. 0-1-2-3-4-5",
+  profileDefaultHelp,
+  sculptHelp: (value: string | null | undefined) => `${profileDefaultHelp(value)} e.g. 0-1-2-3-4-5`,
   designers: "Designers",
   addDesigner: "Create designer",
   icDate: "IC date",

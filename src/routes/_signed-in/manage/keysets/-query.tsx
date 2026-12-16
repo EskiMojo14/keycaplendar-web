@@ -6,10 +6,15 @@ import type { AppSupabaseClient } from "#types/supabase";
 
 export const getAllProfileOptions = (supabase: AppSupabaseClient) =>
   queryOptions({
-    queryKey: ["profiles", "__all__", "names"],
+    queryKey: ["profiles", "__all__", "options"],
     queryFn: async ({ signal }) => {
-      const data = await batchQuery(supabase.from("profiles").select("name").order("name"), signal);
-      return data?.map((profile) => profile.name) ?? [];
+      return batchQuery(
+        supabase
+          .from("profiles")
+          .select("name, default_manufacturer, default_material, default_sculpt")
+          .order("name"),
+        signal,
+      );
     },
   });
 
