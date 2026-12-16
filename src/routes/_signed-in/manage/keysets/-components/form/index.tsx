@@ -27,6 +27,7 @@ import { modalOpened } from "#/shared/store/ui";
 
 import * as copy from "./copy";
 import { ImagePreview } from "./image-preview";
+import { KitPrices, KitPriceDialog } from "./kit-prices";
 import { Listings, ListingDialog } from "./listings";
 import { SupplementalImages, SupplementalImageDialog } from "./supplemental-images";
 
@@ -46,6 +47,7 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
   const salesThirdPartyRef = useRef<HTMLInputElement>(null);
   const [imageDialog, setImageDialog] = useState<"new" | number | null>(null);
   const [listingDialog, setListingDialog] = useState<"new" | number | null>(null);
+  const [kitPriceDialog, setKitPriceDialog] = useState<"new" | number | null>(null);
   const profiles = useSuspenseQuery(getAllProfileOptions(supabase));
   const designers = useSuspenseQuery(getAllDesigners(supabase));
   const vendors = useSuspenseQuery(getAllVendors(supabase));
@@ -91,6 +93,7 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
       thumbnail: initialInput?.thumbnail,
       supplemental_images: initialInput?.supplemental_images ?? [],
       listings: initialInput?.listings ?? [],
+      kit_prices: initialInput?.kit_prices ?? [],
       sales_graph: initialInput?.sales_graph ?? null,
       sales_graph_third_party: initialInput?.sales_graph_third_party ?? null,
       gb_launch: initialInput?.gb_launch ?? null,
@@ -403,6 +406,7 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
           </fieldset>
         </div>
         <Listings form={form} onEdit={setListingDialog} />
+        <KitPrices form={form} onEdit={setKitPriceDialog} />
         <f.Field of={form} path={["notes"]}>
           {(field) => (
             <MarkdownEditor
@@ -475,6 +479,13 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
           vendors={vendors.data.map(({ name }) => ({ value: name, label: name }))}
           regions={regions.data}
           onClose={() => setListingDialog(null)}
+        />
+      )}
+      {kitPriceDialog !== null && (
+        <KitPriceDialog
+          form={form}
+          index={kitPriceDialog}
+          onClose={() => setKitPriceDialog(null)}
         />
       )}
       <ProfileDialogs onClose={() => queueMicrotask(() => addProfileRef.current?.focus())} />

@@ -1,7 +1,7 @@
 import * as f from "@formisch/react";
-import { useId, useRef } from "react";
+import { useId, useRef, useState } from "react";
 
-import { listingSchema } from "#/routes/_signed-in/manage/keysets/-constants";
+import { listingReference, listingSchema } from "#/routes/_signed-in/manage/keysets/-constants";
 import type { keysetFormSchema } from "#/routes/_signed-in/manage/keysets/-constants";
 import { Button } from "#/shared/components/buttons/button";
 import { IconButton } from "#/shared/components/buttons/icon-button";
@@ -24,8 +24,21 @@ interface ListingsProps {
 
 export function Listings({ form, onEdit }: ListingsProps) {
   const addRef = useRef<HTMLButtonElement>(null);
+  const [conflictReference, setConflictReference] = useState<string | null>(null);
   const fieldArray = f.useFieldArray(form, { path: ["listings"] });
   const listings = f.getInput(form, { path: ["listings"] }) ?? [];
+  const prices = f.getInput(form, { path: ["kit_prices"] }) ?? [];
+  const hasConflict = (reference: string) =>
+    prices.some(
+      (price) =>
+        price?.listing_ref === reference &&
+        prices.some(
+          (other) =>
+            other?.listing_ref === null &&
+            price.name?.trim() === other.name?.trim() &&
+            price.currency?.trim().toUpperCase() === other.currency?.trim().toUpperCase(),
+        ),
+    );
 
   return (
     <section className="keyset-form__section" aria-label={copy.fields.listings}>
@@ -56,7 +69,21 @@ export function Listings({ form, onEdit }: ListingsProps) {
                       icon={<MdSymbol>delete</MdSymbol>}
                       disabled={form.isSubmitting}
                       onClick={() => {
+                        const reference = listingReference(listing);
+                        if (hasConflict(reference)) {
+                          setConflictReference(reference);
+                          return;
+                        }
+                        prices.forEach((price, priceIndex) => {
+                          if (price?.listing_ref === reference) {
+                            f.setInput(form, {
+                              path: ["kit_prices", priceIndex, "listing_ref"],
+                              input: null,
+                            });
+                          }
+                        });
                         f.remove(form, { path: ["listings"], at: index });
+                        setConflictReference(null);
                         queueMicrotask(() => addRef.current?.focus());
                       }}
                     />
@@ -68,6 +95,9 @@ export function Listings({ form, onEdit }: ListingsProps) {
             );
           })}
         </List>
+      )}
+      {conflictReference !== null && hasConflict(conflictReference) && (
+        <p role="alert">{copy.listingPriceConflict}</p>
       )}
       <Button
         ref={addRef}
@@ -99,6 +129,7 @@ export function ListingDialog({ form, index, vendors, regions, onClose }: Listin
     schema: listingSchema,
     initialInput: {
       listing_id: initialInput?.listing_id,
+      draft_id: initialInput?.draft_id,
       vendor_name: initialInput?.vendor_name ?? "",
       regions: initialInput?.regions ?? null,
       url: initialInput?.url ?? null,
@@ -138,7 +169,10 @@ export function ListingDialog({ form, index, vendors, regions, onClose }: Listin
             of={draft}
             onSubmit={(output) => {
               if (index === "new") {
-                f.insert(form, { path: ["listings"], initialInput: output });
+                f.insert(form, {
+                  path: ["listings"],
+                  initialInput: { ...output, draft_id: crypto.randomUUID() },
+                });
               } else {
                 f.setInput(form, { path: ["listings", index], input: output });
               }

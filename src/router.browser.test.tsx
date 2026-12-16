@@ -566,6 +566,20 @@ test("keyset editor routes submit new and existing form values", async () => {
   using log = vi.spyOn(console, "log").mockImplementation(() => {});
   const editorKeyset = {
     ...katLich,
+    listings: [
+      {
+        listing_id: 42,
+        vendor_name: "Example Vendor",
+        regions: null,
+        url: null,
+        gb_end: null,
+        eta: null,
+        eta_precision: null,
+        ship_date: null,
+        ship_date_precision: null,
+      },
+    ],
+    kit_prices: [{ id: 7, name: "Base", amount: 99, currency: "GBP", listing_id: 42 }],
     sales_graph_third_party: true,
     gb_launch: "2020-01-01",
     gb_launch_precision: "month",
@@ -579,6 +593,8 @@ test("keyset editor routes submit new and existing form values", async () => {
   let editorSelect = "";
   network.use(
     http.get("*/rest/v1/profiles", () => HttpResponse.json([{ name: "KAT" }])),
+    http.get("*/rest/v1/vendors", () => HttpResponse.json([])),
+    http.post("*/rest/v1/rpc/listing_regions", () => HttpResponse.json([])),
     http.get("*/rest/v1/keysets", ({ request }) => {
       editorSelect = new URL(request.url).searchParams.get("select") ?? "";
       return HttpResponse.json([editorKeyset]);
@@ -636,6 +652,8 @@ test("keyset editor routes submit new and existing form values", async () => {
         details: "https://example.com",
         thumbnail: "https://example.com/keyset.png",
         supplemental_images: [],
+        listings: [],
+        kit_prices: [],
         sales_graph: null,
         sales_graph_third_party: null,
         gb_launch: null,
@@ -673,6 +691,7 @@ test("keyset editor routes submit new and existing form values", async () => {
   expect(editorSelect).toContain("ship_date_precision");
   expect(editorSelect).toContain("thumbnail");
   expect(editorSelect).toContain("supplemental_images");
+  expect(editorSelect).toContain("kit_prices!kit_prices_keyset_id_fkey");
   expect(editorSelect).toContain("sales_graph");
   expect(editorSelect).toContain("sales_graph_third_party");
   await expect
@@ -712,6 +731,8 @@ test("keyset editor routes submit new and existing form values", async () => {
         details: katLich.details,
         thumbnail: katLich.thumbnail,
         supplemental_images: katLich.supplemental_images,
+        listings: editorKeyset.listings,
+        kit_prices: [{ id: 7, name: "Base", amount: 99, currency: "GBP", listing_ref: "saved:42" }],
         sales_graph: katLich.sales_graph,
         sales_graph_third_party: true,
         gb_launch: editorKeyset.gb_launch,

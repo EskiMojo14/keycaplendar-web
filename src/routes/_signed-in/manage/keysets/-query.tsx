@@ -21,7 +21,40 @@ export function keysetEditorOptions(supabase: AppSupabaseClient, id: string) {
       const { data, error } = await supabase
         .from("keysets")
         .select(
-          "id, profile, colorway, revision, ic_date, details, thumbnail, supplemental_images, sales_graph, sales_graph_third_party, gb_launch, gb_launch_precision, gb_end, eta, eta_precision, original_eta, original_eta_precision, shipped, ship_date, ship_date_precision, notes, ...designers(designers:username), listings!listings_keyset_id_fkey(listing_id, vendor_name, regions, url, gb_end, eta, eta_precision, ship_date, ship_date_precision)",
+          `id,
+          profile,
+          colorway,
+          revision,
+          ic_date,
+          details,
+          thumbnail,
+          supplemental_images,
+          sales_graph,
+          sales_graph_third_party,
+          gb_launch,
+          gb_launch_precision,
+          gb_end,
+          eta,
+          eta_precision,
+          original_eta,
+          original_eta_precision,
+          shipped,
+          ship_date,
+          ship_date_precision,
+          notes,
+          ...designers(designers:username),
+          listings!listings_keyset_id_fkey(
+            listing_id,
+            vendor_name,
+            regions,
+            url,
+            gb_end,
+            eta,
+            eta_precision,
+            ship_date,
+            ship_date_precision
+          ),
+          kit_prices!kit_prices_keyset_id_fkey(id, name, amount, currency, listing_id)`,
         )
         .eq("id", id)
         .abortSignal(signal)

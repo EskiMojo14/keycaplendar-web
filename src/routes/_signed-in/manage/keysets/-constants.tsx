@@ -4,6 +4,19 @@ import * as copy from "./-components/form/copy";
 
 export const keysetFormId = "keyset-editor-form";
 
+const decimalAmount = /^\d+(?:\.\d+)?$/;
+
+interface ListingIdentity {
+  listing_id?: number;
+  draft_id?: string;
+}
+
+export function listingReference(listing: ListingIdentity) {
+  if (listing.listing_id !== undefined) return `saved:${listing.listing_id}`;
+  if (listing.draft_id) return `draft:${listing.draft_id}`;
+  throw new Error("Listing has no identity.");
+}
+
 const requiredString = <TMessage extends v.ErrorMessage<v.MinLengthIssue<string, 1>>>(
   message: TMessage,
 ) => v.pipe(v.string(), v.trim(), v.minLength(1, message));
@@ -25,6 +38,7 @@ export const supplementalImageSchema = v.union(
 export const listingSchema = v.pipe(
   v.object({
     listing_id: v.optional(v.number()),
+    draft_id: v.optional(v.string()),
     vendor_name: requiredString(copy.required.vendor),
     regions: v.nullable(v.array(v.string())),
     url: v.pipe(optionalString, v.nullable(v.pipe(v.string(), v.url(copy.invalid.listingUrl)))),
@@ -42,6 +56,31 @@ export const listingSchema = v.pipe(
   })),
 );
 
+export const kitPriceSchema = v.object({
+  id: v.optional(v.number()),
+  listing_ref: v.nullable(v.string()),
+  name: requiredString(copy.required.kitName),
+  amount: v.pipe(
+    v.union([v.number(), v.string()]),
+    v.check(
+      (value) => typeof value === "number" || value.trim().length > 0,
+      copy.required.kitAmount,
+    ),
+    v.check(
+      (value) => typeof value === "number" || decimalAmount.test(value.trim()),
+      copy.invalid.kitAmount,
+    ),
+    v.transform((value) => (typeof value === "number" ? value : Number(value.trim()))),
+    v.finite(copy.invalid.kitAmount),
+    v.minValue(0, copy.invalid.kitAmount),
+  ),
+  currency: v.pipe(
+    requiredString(copy.required.kitCurrency),
+    v.toUpperCase(),
+    v.regex(/^[A-Z]{3}$/, copy.invalid.kitCurrency),
+  ),
+});
+
 export const keysetFormSchema = v.pipe(
   v.object({
     profile: requiredString(copy.required.profile),
@@ -57,6 +96,7 @@ export const keysetFormSchema = v.pipe(
     ),
     supplemental_images: v.optional(v.array(supplementalImageSchema), []),
     listings: v.optional(v.array(listingSchema), []),
+    kit_prices: v.optional(v.array(kitPriceSchema), []),
     sales_graph: v.optional(
       v.nullable(
         v.union([
