@@ -19,7 +19,7 @@ import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
 import { modalClosed, modalOpened, selectModalProps } from "#/shared/store/ui";
 import { countryCodeToFlag, hasCountryCodeFormat } from "#/utils";
 
-const routeApi = getRouteApi("/_signed-in/manage/data/vendors/");
+const routeApi = getRouteApi("/_signed-in/manage");
 const formSchema = v.object({
   name: v.pipe(v.string(), v.minLength(1, copy.nameRequired)),
   country: v.pipe(
@@ -46,9 +46,10 @@ export function CreateVendorFab() {
 
 interface VendorFormProps {
   original?: Vendor;
+  onClose?: () => void;
 }
 
-function VendorForm({ original }: VendorFormProps) {
+function VendorForm({ original, onClose }: VendorFormProps) {
   const { supabase } = routeApi.useRouteContext();
   const dispatch = useAppDispatch();
   const formId = useId();
@@ -68,7 +69,10 @@ function VendorForm({ original }: VendorFormProps) {
       onCancel={(event) => {
         if (form.isSubmitting) event.preventDefault();
       }}
-      onClose={() => dispatch(modalClosed("vendor"))}
+      onClose={() => {
+        dispatch(modalClosed("vendor"));
+        onClose?.();
+      }}
     >
       {({ close, requestClose }) => (
         <DialogContent
@@ -147,15 +151,27 @@ function VendorForm({ original }: VendorFormProps) {
   );
 }
 
-function SelectedVendorDialog({ name }: { name: string }) {
+interface SelectedVendorDialogProps {
+  name: string;
+  onClose?: () => void;
+}
+
+function SelectedVendorDialog({ name, onClose }: SelectedVendorDialogProps) {
   const { supabase } = routeApi.useRouteContext();
   const dispatch = useAppDispatch();
   const { data } = useSuspenseQuery(getAllVendors(supabase));
   const [vendor] = useState(() => data.find((item) => item.name === name));
-  if (vendor) return <VendorForm original={vendor} />;
+  if (vendor) return <VendorForm original={vendor} onClose={onClose} />;
 
   return (
-    <Dialog open closedby="closerequest" onClose={() => dispatch(modalClosed("vendor"))}>
+    <Dialog
+      open
+      closedby="closerequest"
+      onClose={() => {
+        dispatch(modalClosed("vendor"));
+        onClose?.();
+      }}
+    >
       {({ requestClose }) => (
         <DialogContent
           title={copy.edit}
@@ -172,12 +188,16 @@ function SelectedVendorDialog({ name }: { name: string }) {
   );
 }
 
-export function VendorDialogs() {
+interface VendorDialogsProps {
+  onClose?: () => void;
+}
+
+export function VendorDialogs({ onClose }: VendorDialogsProps) {
   const selected = useAppSelector((state) => selectModalProps(state, "vendor"));
   if (!selected) return null;
   return selected.name === undefined ? (
-    <VendorForm />
+    <VendorForm onClose={onClose} />
   ) : (
-    <SelectedVendorDialog key={selected.name} name={selected.name} />
+    <SelectedVendorDialog key={selected.name} name={selected.name} onClose={onClose} />
   );
 }

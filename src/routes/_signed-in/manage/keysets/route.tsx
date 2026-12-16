@@ -15,6 +15,7 @@ export const Route = createFileRoute("/_signed-in/manage/keysets")({
   onLeave: ({ context }) => {
     context.store.dispatch(modalClosed("profile"));
     context.store.dispatch(modalClosed("designer"));
+    context.store.dispatch(modalClosed("vendor"));
   },
   staticData: { fab: null, hideMobileNavigation: true },
 });

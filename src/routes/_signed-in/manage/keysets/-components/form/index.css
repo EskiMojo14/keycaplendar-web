@@ -150,6 +150,12 @@
     letter-spacing: var(--md-sys-typescale-title-medium-letter-spacing);
   }
 
+  &__listing-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
   &__section-content {
     display: grid;
     gap: 1rem;

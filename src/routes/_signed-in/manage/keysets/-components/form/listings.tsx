@@ -1,5 +1,5 @@
 import * as f from "@formisch/react";
-import { useId, useRef, useState } from "react";
+import { useId, useRef, useState, type Ref } from "react";
 
 import { listingReference, listingSchema } from "#/routes/_signed-in/manage/keysets/-constants";
 import type { keysetFormSchema } from "#/routes/_signed-in/manage/keysets/-constants";
@@ -20,9 +20,11 @@ type KeysetFormStore = f.FormStore<typeof keysetFormSchema>;
 interface ListingsProps {
   form: KeysetFormStore;
   onEdit: (index: number | "new") => void;
+  onAddVendor: () => void;
+  addVendorRef: Ref<HTMLButtonElement>;
 }
 
-export function Listings({ form, onEdit }: ListingsProps) {
+export function Listings({ form, onEdit, onAddVendor, addVendorRef }: ListingsProps) {
   const addRef = useRef<HTMLButtonElement>(null);
   const [conflictReference, setConflictReference] = useState<string | null>(null);
   const fieldArray = f.useFieldArray(form, { path: ["listings"] });
@@ -99,15 +101,26 @@ export function Listings({ form, onEdit }: ListingsProps) {
       {conflictReference !== null && hasConflict(conflictReference) && (
         <p role="alert">{copy.listingPriceConflict}</p>
       )}
-      <Button
-        ref={addRef}
-        color="text"
-        icon={<MdSymbol>add</MdSymbol>}
-        disabled={form.isSubmitting}
-        onClick={() => onEdit("new")}
-      >
-        {copy.fields.addListing}
-      </Button>
+      <div className="keyset-form__listing-actions">
+        <Button
+          ref={addRef}
+          color="text"
+          icon={<MdSymbol>add</MdSymbol>}
+          disabled={form.isSubmitting}
+          onClick={() => onEdit("new")}
+        >
+          {copy.fields.addListing}
+        </Button>
+        <Button
+          ref={addVendorRef}
+          color="text"
+          icon={<MdSymbol>add</MdSymbol>}
+          disabled={form.isSubmitting}
+          onClick={onAddVendor}
+        >
+          {copy.fields.addVendor}
+        </Button>
+      </div>
     </section>
   );
 }

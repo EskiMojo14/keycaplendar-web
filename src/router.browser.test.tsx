@@ -637,6 +637,13 @@ test("keyset editor routes submit new and existing form values", async () => {
   await expect.element(save).toBeVisible();
   await page.viewport(1024, 800);
   await expect.element(page.getByRole("link", { name: "Explore", exact: true })).toBeVisible();
+  await userEvent.click(page.getByRole("button", { name: "Add vendor" }));
+  await expect.element(page.getByRole("alertdialog", { name: "Create vendor" })).toBeVisible();
+  await router.navigate({ to: "/manage", viewTransition: false });
+  await router.navigate({ to: "/manage/keysets/create", viewTransition: false });
+  await expect
+    .element(page.getByRole("alertdialog", { name: "Create vendor" }))
+    .not.toBeInTheDocument();
   await userEvent.click(page.getByRole("combobox", { name: "Profile" }));
   await userEvent.click(page.getByRole("option", { name: "KAT" }));
   await userEvent.fill(page.getByRole("textbox", { name: "Colourway" }), "  New set  ");
