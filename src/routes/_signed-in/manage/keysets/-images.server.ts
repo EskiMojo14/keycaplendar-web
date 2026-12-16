@@ -1,0 +1,150 @@
+import * as dns from "node:dns/promises";
+import * as http from "node:http";
+import * as https from "node:https";
+import * as net from "node:net";
+
+import sharp from "sharp";
+
+import { imageToSeedColor } from "#/shared/lib/palette/image-palette";
+
+const imageLimit = 8 * 1024 * 1024;
+const allowedIpv6 = new net.BlockList();
+allowedIpv6.addSubnet("2000::", 3, "ipv6");
+const nonPublicIps = new net.BlockList();
+for (const [address, prefix] of [
+  ["0.0.0.0", 8],
+  ["10.0.0.0", 8],
+  ["100.64.0.0", 10],
+  ["127.0.0.0", 8],
+  ["169.254.0.0", 16],
+  ["172.16.0.0", 12],
+  ["192.0.0.0", 24],
+  ["192.0.2.0", 24],
+  ["192.88.99.0", 24],
+  ["192.168.0.0", 16],
+  ["198.18.0.0", 15],
+  ["198.51.100.0", 24],
+  ["203.0.113.0", 24],
+  ["224.0.0.0", 3],
+] as const) {
+  nonPublicIps.addSubnet(address, prefix);
+}
+for (const [address, prefix] of [
+  ["2001::", 23],
+  ["2001:db8::", 32],
+  ["2002::", 16],
+  ["3fff::", 20],
+] as const) {
+  nonPublicIps.addSubnet(address, prefix, "ipv6");
+}
+
+function isPublicAddress(address: string) {
+  const family = net.isIP(address);
+  if (family === 4) return !nonPublicIps.check(address);
+  return family === 6 && allowedIpv6.check(address, "ipv6") && !nonPublicIps.check(address, "ipv6");
+}
+
+async function downloadImage(source: string, signal: AbortSignal) {
+  let url = new URL(source);
+  for (let redirects = 0; redirects <= 4; redirects++) {
+    if (
+      (url.protocol !== "https:" && url.protocol !== "http:") ||
+      url.username ||
+      url.password ||
+      url.port
+    ) {
+      throw new Error("Image URL must use public HTTP(S) without credentials or a custom port.");
+    }
+
+    const hostname = url.hostname.replace(/^\[|\]$/g, "");
+    signal.throwIfAborted();
+    const addresses = await dns.lookup(hostname, { all: true });
+    const destination = addresses.find(({ family }) => family === 4) ?? addresses[0];
+    if (!destination || addresses.some(({ address }) => !isPublicAddress(address))) {
+      throw new Error("Image URL resolves to a non-public address.");
+    }
+
+    const get = url.protocol === "https:" ? https.get : http.get;
+    const response = await new Promise<http.IncomingMessage>((resolve, reject) => {
+      const request = get(
+        url,
+        {
+          agent: false,
+          signal,
+          family: destination.family,
+          // Use the address we validated, not a second DNS lookup at connection time.
+          lookup: (_hostname, _options, callback) =>
+            callback(null, destination.address, destination.family),
+        },
+        resolve,
+      );
+      request.once("error", reject);
+    });
+
+    const status = response.statusCode ?? 0;
+    if ([301, 302, 303, 307, 308].includes(status) && response.headers.location) {
+      response.destroy();
+      url = new URL(response.headers.location, url);
+      continue;
+    }
+    if (status !== 200 || Number(response.headers["content-length"]) > imageLimit) {
+      response.destroy();
+      throw new Error(`Image response was unsuccessful or too large (HTTP ${status}).`);
+    }
+
+    let size = 0;
+    const chunks: Array<Buffer> = [];
+    for await (const chunk of response) {
+      if (!Buffer.isBuffer(chunk)) throw new Error("Expected binary image data.");
+      size += chunk.length;
+      if (size > imageLimit) throw new Error("Image exceeds the size limit.");
+      chunks.push(chunk);
+    }
+    return Buffer.concat(chunks, size);
+  }
+  throw new Error("Image URL redirected too many times.");
+}
+
+function imageFormat(bytes: Buffer) {
+  if (bytes.subarray(0, 8).toString("hex") === "89504e470d0a1a0a") {
+    return { type: "image/png", extension: "png" };
+  }
+  if (bytes.subarray(0, 3).toString("hex") === "ffd8ff") {
+    return { type: "image/jpeg", extension: "jpg" };
+  }
+  const header = bytes.toString("ascii", 0, 12);
+  if (header.startsWith("GIF87a") || header.startsWith("GIF89a")) {
+    return { type: "image/gif", extension: "gif" };
+  }
+  if (header.startsWith("RIFF") && header.endsWith("WEBP")) {
+    return { type: "image/webp", extension: "webp" };
+  }
+  if (header.slice(4) === "ftypavif" || header.slice(4) === "ftypavis") {
+    return { type: "image/avif", extension: "avif" };
+  }
+  throw new Error("Unsupported image format.");
+}
+
+export async function readKeysetImage(source: File | string, signal: AbortSignal) {
+  if (source instanceof File && source.size > imageLimit) {
+    throw new Error("Image exceeds the size limit.");
+  }
+  const bytes =
+    typeof source === "string"
+      ? await downloadImage(source, signal)
+      : Buffer.from(await source.arrayBuffer());
+  const format = imageFormat(bytes);
+  return { bytes, ...format };
+}
+
+export async function extractThumbnailSeed(bytes: Buffer) {
+  const { data, info } = await sharp(bytes, { limitInputPixels: 40_000_000 })
+    .resize(128, 128, { fit: "inside", withoutEnlargement: true })
+    .toColourspace("srgb")
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+
+  if (!data.some((channel, index) => index % 4 === 3 && channel === 255)) return null;
+  return imageToSeedColor({ width: info.width, height: info.height, data });
+}

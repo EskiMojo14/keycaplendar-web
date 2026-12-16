@@ -17,6 +17,7 @@ SELECT set_config('test.keyset_form', '{
   "ic_date": "2026-01-01",
   "details": "https://example.com/details",
   "thumbnail": "https://example.com/thumbnail.png",
+  "seed_color": "#4285f4",
   "supplemental_images": [],
   "gb_launch_precision": "day",
   "designers": ["form-first"],
@@ -47,13 +48,14 @@ SELECT lives_ok(
 );
 
 SELECT results_eq(
-  $$SELECT design.designer_name, listing.vendor_name, listing.eta, price.amount
-    FROM public.designs AS design
+  $$SELECT design.designer_name, listing.vendor_name, listing.eta, price.amount, keyset.seed_color
+    FROM public.keysets AS keyset
+    JOIN public.designs AS design ON design.keyset_id = keyset.id
     JOIN public.listings AS listing ON listing.keyset_id = design.keyset_id
     JOIN public.kit_prices AS price USING (listing_id)
     WHERE design.keyset_id = current_setting('test.saved_keyset')$$,
-  $$VALUES ('form-first'::text, 'Form vendor'::text, '2026-07-01'::date, 110::numeric)$$,
-  'creation resolves draft references to persisted listings and normalises dates'
+  $$VALUES ('form-first'::text, 'Form vendor'::text, '2026-07-01'::date, 110::numeric, '#4285f4'::text)$$,
+  'creation stores the thumbnail seed, resolves draft references and normalises dates'
 );
 
 SELECT set_config('test.saved_listing', listing_id::text, true)
@@ -90,6 +92,7 @@ SELECT lives_ok(
   $$SELECT public.save_keyset_form(
     current_setting('test.keyset_form')::jsonb || jsonb_build_object(
       'colorway', 'Updated',
+      'seed_color', NULL::text,
       'designers', jsonb_build_array('form-second'),
       'listings', jsonb_build_array(jsonb_build_object(
         'ref', 'saved:' || current_setting('test.saved_listing'),
@@ -105,15 +108,15 @@ SELECT lives_ok(
 );
 
 SELECT results_eq(
-  $$SELECT keyset.colorway, design.designer_name, listing.listing_id, listing.url, price.amount
+  $$SELECT keyset.colorway, design.designer_name, listing.listing_id, listing.url, price.amount, keyset.seed_color
     FROM public.keysets AS keyset
     JOIN public.designs AS design ON design.keyset_id = keyset.id
     JOIN public.listings AS listing ON listing.keyset_id = keyset.id
     LEFT JOIN public.kit_prices AS price ON price.listing_id = listing.listing_id
     WHERE keyset.id = current_setting('test.saved_keyset')$$,
   $$SELECT 'Updated'::text, 'form-second'::text, current_setting('test.saved_listing')::bigint,
-      'https://example.com/listing'::text, NULL::numeric$$,
-  'the edit keeps the identity of an existing listing and removes the omitted kit price'
+      'https://example.com/listing'::text, NULL::numeric, NULL::text$$,
+  'the edit keeps the listing identity and clears the omitted kit price and obsolete seed'
 );
 
 SET CONSTRAINTS ALL IMMEDIATE;

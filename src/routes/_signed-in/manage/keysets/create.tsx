@@ -4,6 +4,7 @@ import { pageMetadata } from "#/shared/lib/metadata";
 
 import { KeysetForm } from "./-components/form";
 import * as copy from "./-copy";
+import { useSaveKeyset } from "./-use-save-keyset";
 
 export const Route = createFileRoute("/_signed-in/manage/keysets/create")({
   head: () =>
@@ -14,5 +15,6 @@ export const Route = createFileRoute("/_signed-in/manage/keysets/create")({
 
 // oxlint-disable-next-line react/only-export-components
 function CreateKeyset() {
-  return <KeysetForm onSubmit={(output) => console.log(output)} />;
+  const save = useSaveKeyset();
+  return <KeysetForm onSubmit={save} />;
 }

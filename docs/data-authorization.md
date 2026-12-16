@@ -11,10 +11,10 @@ constraint triggers check this at the transaction boundary, so creating a keyset
 and its initial designers, or replacing all its designers, must be atomic.
 Create designer records separately before assigning them; the existing foreign
 key rejects assignments to unknown designers.
-The existing `create_keyset` RPC already inserts the caller's linked designer
-in the same transaction. Catalogue create/edit routes are placeholders rather
-than working forms;
-direct editor, admin and service-role writes must also preserve this invariant.
+The `create_keyset` RPC inserts the caller's linked designer in the same
+transaction. The catalogue forms use `save_keyset_form` to save the keyset and
+its selected designers, colours, listings, and kit prices atomically. Direct
+editor, admin, and service-role writes must also preserve this invariant.
 When using separate Data API requests for a replacement, add the new assignment
 before removing the old one.
 
@@ -62,8 +62,25 @@ enum constants.
 
 The Manage destination and its `/manage` layout require an editor or admin
 role. Its `/manage/keysets/create` and `/manage/keysets/edit/$id` pages are
-non-indexable placeholders. The Add and Edit FABs use the same role check, but
-direct route access is guarded too. Data management groups profiles, designers,
+non-indexable and open the saved catalogue entry after submission. The Add and
+Edit FABs use the same role check, but direct route access is guarded too.
+The save endpoint checks the caller's role before processing images; the
+transaction uses the caller's own database permissions and row-level security.
+Draft listing references are resolved inside the transaction so kit prices link
+to the correct listing. Edits preserve the IDs of retained listings.
+
+The thumbnail, supplemental images, and sales graph are stored in the public
+`keyset-images` bucket. The save endpoint accepts PNG, JPEG, WebP, GIF, and AVIF
+up to 8 MiB per image (subject to the deployment's request-size limit for
+uploaded files). It downloads external HTTP(S) images without credentials,
+checks the resolved address on every redirect, and stores the bucket URLs.
+Already hosted images are reused. Only the server writes to the bucket.
+Storage is outside the database transaction: the endpoint attempts to remove
+new uploads if image processing fails or the database rejects the write. It
+doesn't delete files when the write's outcome is unknown or when an existing
+image is replaced.
+
+Data management groups profiles, designers,
 vendors, materials, manufacturers and colours under `/manage/data`; its default tab is
 Profiles. Each tab filters its loaded names as the search query changes. The
 query is kept in `?query=`, ignores case, accents and surrounding whitespace,
@@ -105,13 +122,12 @@ filter options and cached catalogue results.
 The keyset editor can also create a vendor from its listings section; the
 refreshed vendor is then available when adding a listing.
 Its colours section can create catalogue colours and colour systems, and add or
-remove existing colours in the keyset draft. Primary and accent can independently
+remove existing colours from the keyset. Primary and accent can independently
 be set to an assigned colour with a hex value, or cleared; they can be the same
 colour. Existing assignments without a hex value remain until changed or removed.
 Manufacturer, material, and sculpt can be overridden per keyset; blank fields
 leave the profile defaults in effect. An unchanged sculpt preserves its original
 row labels, including labels containing hyphens.
-Keyset submission remains a placeholder.
 Manufacturers can also record an optional headquarters country with the same
 two-letter code format; it does not identify where an individual keyset was made.
 Manufacturer and material lists count direct keyset assignments and profile

@@ -13,9 +13,11 @@ import type { AppSupabaseClient } from "#types/supabase";
 export type { KeysetResultPage as ExploreKeysetPage } from "#/routes/(keysets)/-result-queries";
 export type ExploreSavedCategory = Extract<UserKeysetCategory, "favorites" | "bought">;
 
+export const catalogueFilterOptionsKey = "explore-filter-options";
+
 export function catalogueColourOptions(supabase: AppSupabaseClient) {
   return queryOptions({
-    queryKey: ["explore-filter-options", "colours"],
+    queryKey: [catalogueFilterOptionsKey, "colours"],
     queryFn: async ({ signal }) => {
       const query = supabase
         .from("colors")
@@ -37,7 +39,7 @@ export type FilterKind = "designers" | "profiles" | "regions" | "vendors";
 
 export function catalogueFilterOptions(supabase: AppSupabaseClient, kind: FilterKind) {
   return queryOptions({
-    queryKey: ["explore-filter-options", kind],
+    queryKey: [catalogueFilterOptionsKey, kind],
     queryFn: async ({ signal }) => {
       if (kind === "profiles") {
         const query = supabase

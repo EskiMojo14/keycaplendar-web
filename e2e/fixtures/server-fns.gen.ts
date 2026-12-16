@@ -2,6 +2,9 @@
 import { serverFnRef } from "#e2e/fixtures/msw";
 
 export const serverFns = {
+  "src/routes/_signed-in/manage/keysets/-save.ts": {
+    "saveKeysetFn": serverFnRef<typeof import("#/routes/_signed-in/manage/keysets/-save.ts")["saveKeysetFn"]>("*/_serverFn/c9504e2ace93914173af454987dd3baabf368092ee769d522f03eaaa5be9a839"),
+  },
   "src/shared/lib/auth/index.ts": {
     "deleteCurrentAccountFn": serverFnRef<typeof import("#/shared/lib/auth/index.ts")["deleteCurrentAccountFn"]>("*/_serverFn/0bb013cfcd6bde01af0c551120926bfe2185d72e0f6eb7ffce5d73a3bc3ae4fb"),
     "deleteUserFn": serverFnRef<typeof import("#/shared/lib/auth/index.ts")["deleteUserFn"]>("*/_serverFn/72ffb8def6153e86b06fd086cb184b443fa42463ba5ee307617322e7ec42399f"),
