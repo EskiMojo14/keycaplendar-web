@@ -40,6 +40,17 @@ export const fields = {
   editNamedListing: (vendor: string) => `Edit listing for ${vendor}`,
   deleteListing: (vendor: string) => `Delete listing for ${vendor}`,
   saveListing: "Save listing",
+  kitPrices: "Kit prices",
+  kitName: "Kit name",
+  kitAmount: "Amount",
+  kitCurrency: "Currency",
+  kitCurrencyExample: "e.g. GBP",
+  listing: "Listing",
+  addKitPrice: "Add kit price",
+  editKitPrice: "Edit kit price",
+  saveKitPrice: "Save kit price",
+  editNamedKitPrice: (name: string) => `Edit price for ${name}`,
+  deleteKitPrice: (name: string) => `Delete price for ${name}`,
 };
 export const required = {
   profile: "Profile is required",
@@ -50,6 +61,9 @@ export const required = {
   thumbnail: "Keyset image is required",
   supplementalImage: "Image is required",
   vendor: "Select a vendor",
+  kitName: "Enter a kit name",
+  kitAmount: "Enter an amount",
+  kitCurrency: "Enter a currency",
 };
 export const invalid = {
   icDate: "Enter a valid IC date",
@@ -63,7 +77,13 @@ export const invalid = {
   originalEta: "Enter a valid original ETA",
   shipDate: "Enter a valid ship date",
   listingUrl: "Enter a valid URL",
+  kitAmount: "Enter a valid non-negative amount",
+  kitCurrency: "Enter a three-letter currency code",
 };
+export const duplicateKitPrice =
+  "A price for this kit and currency already exists for this listing.";
+export const listingPriceConflict =
+  "Remove or change the conflicting unlinked kit price before deleting this listing.";
 export const save = "Save keyset";
 export const profilesRefreshError = "Could not refresh profile options.";
 export const designersRefreshError = "Could not refresh designer options.";

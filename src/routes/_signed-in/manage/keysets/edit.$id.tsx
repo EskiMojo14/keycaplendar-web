@@ -33,6 +33,7 @@ function EditKeyset() {
     thumbnail,
     supplemental_images,
     listings,
+    kit_prices,
     sales_graph,
     sales_graph_third_party,
     gb_launch,
@@ -60,6 +61,10 @@ function EditKeyset() {
         thumbnail,
         supplemental_images,
         listings,
+        kit_prices: kit_prices.map(({ listing_id, ...price }) => ({
+          ...price,
+          listing_ref: listing_id === null ? null : `saved:${listing_id}`,
+        })),
         sales_graph,
         sales_graph_third_party,
         gb_launch,

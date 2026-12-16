@@ -3,7 +3,8 @@
   max-inline-size: min(50rem, calc(100% - 2rem));
 }
 
-.keyset-form__listing-dialog {
+.keyset-form__listing-dialog,
+.keyset-form__kit-price-dialog {
   display: grid;
   gap: 1rem;
   min-inline-size: 0;

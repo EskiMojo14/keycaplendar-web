@@ -220,6 +220,7 @@ export const Create = meta.story({
       thumbnail: image,
       supplemental_images: [],
       listings: [],
+      kit_prices: [],
       sales_graph: salesImage,
       sales_graph_third_party: true,
       gb_launch: "2026-03-01",
@@ -409,6 +410,117 @@ export const Listings = Edit.extend({
           }),
         ],
       }),
+    );
+  },
+});
+
+export const KitPrices = Edit.extend({
+  args: {
+    initialInput: {
+      ...Edit.input.args.initialInput,
+      listings: [
+        {
+          listing_id: 42,
+          vendor_name: "Example Vendor",
+          regions: ["Europe"],
+          url: null,
+          gb_end: null,
+          eta: null,
+          eta_precision: null,
+          ship_date: null,
+          ship_date_precision: null,
+        },
+      ],
+      kit_prices: [
+        { id: 1, name: "Base", amount: 100, currency: "GBP", listing_ref: "saved:42" },
+        { id: 2, name: "Base", amount: 110, currency: "GBP", listing_ref: null },
+      ],
+    },
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Delete listing for Example Vendor" }),
+    );
+    await expect(canvas.getByRole("alert")).toHaveTextContent(
+      "Remove or change the conflicting unlinked kit price before deleting this listing.",
+    );
+    const editButtons = canvas.getAllByRole("button", { name: "Edit price for Base" });
+    const unlinkedPrice = editButtons[1];
+    if (!unlinkedPrice) throw new Error("Unlinked price edit button is missing.");
+    await userEvent.click(unlinkedPrice);
+    await userEvent.clear(canvas.getByRole("textbox", { name: "Kit name" }));
+    await userEvent.type(canvas.getByRole("textbox", { name: "Kit name" }), "Novelties");
+    await userEvent.click(canvas.getByRole("button", { name: "Save kit price" }));
+    await waitFor(() => expect(canvas.queryByRole("dialog")).not.toBeInTheDocument());
+    await expect(canvas.queryByRole("alert")).not.toBeInTheDocument();
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Delete listing for Example Vendor" }),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(args.onSubmit).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        listings: [],
+        kit_prices: [
+          expect.objectContaining({ id: 1, listing_ref: null, name: "Base" }),
+          expect.objectContaining({ id: 2, listing_ref: null, name: "Novelties" }),
+        ],
+      }),
+    );
+  },
+});
+
+const onNewKitPriceSubmit = fn<Props["onSubmit"]>();
+
+export const NewKitPrice = Edit.extend({
+  args: { onSubmit: onNewKitPriceSubmit },
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Add listing" }));
+    await userEvent.click(canvas.getByRole("combobox", { name: "Vendor" }));
+    await userEvent.click(canvas.getByRole("option", { name: "Example Vendor" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Save listing" }));
+    await waitFor(() => expect(canvas.queryByRole("dialog")).not.toBeInTheDocument());
+    await userEvent.click(canvas.getByRole("button", { name: "Add kit price" }));
+    await userEvent.type(canvas.getByRole("textbox", { name: "Kit name" }), "Base");
+    await userEvent.type(canvas.getByRole("textbox", { name: "Amount" }), "99.50");
+    await userEvent.type(canvas.getByRole("textbox", { name: "Currency" }), "gbp");
+    await userEvent.click(canvas.getByRole("combobox", { name: "Listing" }));
+    await userEvent.click(canvas.getByRole("option", { name: "Example Vendor · #1" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Save kit price" }));
+    await waitFor(() => expect(canvas.queryByRole("dialog")).not.toBeInTheDocument());
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    const output = onNewKitPriceSubmit.mock.lastCall?.[0];
+    await expect(output?.kit_prices[0]?.listing_ref).toBe(`draft:${output?.listings[0]?.draft_id}`);
+    await expect(args.onSubmit).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        kit_prices: [
+          expect.objectContaining({
+            name: "Base",
+            amount: 99.5,
+            currency: "GBP",
+          }),
+        ],
+      }),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Add kit price" }));
+    await userEvent.type(canvas.getByRole("textbox", { name: "Kit name" }), "  Base  ");
+    await userEvent.type(canvas.getByRole("textbox", { name: "Amount" }), "not-a-price");
+    await userEvent.type(canvas.getByRole("textbox", { name: "Currency" }), "gbp");
+    await userEvent.click(canvas.getByRole("combobox", { name: "Listing" }));
+    await userEvent.click(canvas.getByRole("option", { name: "Example Vendor · #1" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Save kit price" }));
+    await expect(canvas.getByText("Enter a valid non-negative amount")).toBeInTheDocument();
+    await userEvent.clear(canvas.getByRole("textbox", { name: "Amount" }));
+    await userEvent.type(canvas.getByRole("textbox", { name: "Amount" }), "99");
+    await userEvent.click(canvas.getByRole("button", { name: "Save kit price" }));
+    await expect(
+      canvas.getByText("A price for this kit and currency already exists for this listing."),
+    ).toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(canvas.queryByRole("dialog")).not.toBeInTheDocument());
+    await userEvent.click(canvas.getByRole("button", { name: "Delete price for Base" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(args.onSubmit).toHaveBeenLastCalledWith(
+      expect.objectContaining({ kit_prices: [] }),
     );
   },
 });
@@ -712,6 +824,7 @@ export const SelectedDesignerMissingFromOptions = meta.story({
       thumbnail: "https://example.com/keyset.png",
       supplemental_images: [],
       listings: [],
+      kit_prices: [],
       sales_graph: null,
       sales_graph_third_party: null,
       gb_launch: null,
