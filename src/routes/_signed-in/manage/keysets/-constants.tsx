@@ -22,11 +22,26 @@ export const keysetFormSchema = v.pipe(
     designers: v.pipe(v.array(v.string()), v.nonEmpty(copy.required.designers)),
     ic_date: v.pipe(requiredString(copy.required.icDate), v.isoDate(copy.invalid.icDate)),
     details: v.pipe(requiredString(copy.required.details), v.url(copy.invalid.details)),
-    // Formisch uses the last union option's empty value; start on the File tab.
+    // Formisch uses the last union option's empty value; start with File selected.
     thumbnail: v.union(
       [v.pipe(requiredString(copy.required.thumbnail), v.url(copy.invalid.thumbnail)), v.file()],
       copy.required.thumbnail,
     ),
+    sales_graph: v.optional(
+      v.nullable(
+        v.union([
+          v.pipe(
+            v.string(),
+            v.trim(),
+            v.transform((value) => value || null),
+            v.nullable(v.pipe(v.string(), v.url(copy.invalid.salesImage))),
+          ),
+          v.file(),
+        ]),
+      ),
+      null,
+    ),
+    sales_graph_third_party: v.optional(v.nullable(v.boolean()), null),
     gb_launch: v.nullable(v.pipe(v.string(), v.isoDate(copy.invalid.gbStart))),
     gb_launch_precision: v.picklist(["day", "month", "quarter", "year"]),
     gb_end: v.nullable(v.pipe(v.string(), v.isoDate(copy.invalid.gbEnd))),

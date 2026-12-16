@@ -10,6 +10,9 @@ export const fields = {
   icDate: "IC date",
   details: "Details link",
   thumbnail: "Keyset image",
+  salesImage: "Sales image",
+  salesImageThirdParty: "Third-party sales image",
+  removeSalesImage: "Remove sales image",
   groupBuy: "Group buy",
   gbStart: "Start",
   gbEnd: "End",
@@ -32,6 +35,7 @@ export const invalid = {
   icDate: "Enter a valid IC date",
   details: "Enter a valid URL",
   thumbnail: "Enter a valid URL",
+  salesImage: "Enter a valid URL",
   gbStart: "Enter a valid GB start date",
   gbEnd: "Enter a valid GB end date",
   eta: "Enter a valid ETA",
@@ -43,4 +47,5 @@ export const profilesRefreshError = "Could not refresh profile options.";
 export const designersRefreshError = "Could not refresh designer options.";
 export const retry = "Retry";
 export const imagePreview = "Keyset image preview";
+export const salesImagePreview = "Sales image preview";
 export const imagePreviewError = "Could not load the image preview.";

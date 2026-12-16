@@ -20,6 +20,7 @@ import type { FileOrUrlValue } from "#/shared/components/file-or-url-input";
 import { MarkdownEditor } from "#/shared/components/markdown/editor";
 import { MdSymbol } from "#/shared/components/symbol";
 import { AutocompleteField, TextField } from "#/shared/components/text-field";
+import { mergeRefs } from "#/shared/lib/merge-refs";
 import { useAppDispatch } from "#/shared/store/hooks";
 import { modalOpened } from "#/shared/store/ui";
 
@@ -30,26 +31,28 @@ const bem = BEMHelper("keyset-form");
 
 interface ImagePreviewProps {
   value: FileOrUrlValue;
+  label: string;
 }
 
 interface PreviewImageProps {
   src: string;
+  label: string;
 }
 
-function PreviewImage({ src }: PreviewImageProps) {
+function PreviewImage({ src, label }: PreviewImageProps) {
   const [failed, setFailed] = useState(false);
   if (failed) return <output>{copy.imagePreviewError}</output>;
   return (
     <img
       {...bem({ element: "image-preview" })}
       src={src}
-      alt={copy.imagePreview}
+      alt={label}
       onError={() => setFailed(true)}
     />
   );
 }
 
-function ImagePreview({ value }: ImagePreviewProps) {
+function ImagePreview({ value, label }: ImagePreviewProps) {
   const [fileUrl, setFileUrl] = useState<{ file: File; url: string } | null>(null);
 
   useEffect(() => {
@@ -71,7 +74,7 @@ function ImagePreview({ value }: ImagePreviewProps) {
         : null;
 
   if (!src) return null;
-  return <PreviewImage key={src} src={src} />;
+  return <PreviewImage key={src} src={src} label={label} />;
 }
 
 export interface Props {
@@ -84,6 +87,7 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
   const dispatch = useAppDispatch();
   const addProfileRef = useRef<HTMLButtonElement>(null);
   const addDesignerRef = useRef<HTMLButtonElement>(null);
+  const salesThirdPartyRef = useRef<HTMLInputElement>(null);
   const profiles = useSuspenseQuery(getAllProfileOptions(supabase));
   const designers = useSuspenseQuery(getAllDesigners(supabase));
   useFetchErrorSnackbar({
@@ -111,6 +115,8 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
       ic_date: initialInput?.ic_date ?? "",
       details: initialInput?.details ?? "",
       thumbnail: initialInput?.thumbnail,
+      sales_graph: initialInput?.sales_graph ?? null,
+      sales_graph_third_party: initialInput?.sales_graph_third_party ?? null,
       gb_launch: initialInput?.gb_launch ?? null,
       gb_launch_precision: initialInput?.gb_launch_precision ?? "day",
       gb_end: initialInput?.gb_end ?? null,
@@ -285,7 +291,7 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
               disabled={form.isSubmitting}
               error={f.getDeepError(form, { path: ["thumbnail"] }) ?? undefined}
             >
-              <ImagePreview value={field.input ?? null} />
+              <ImagePreview value={field.input ?? null} label={copy.imagePreview} />
             </FileOrUrlInput>
           )}
         </f.Field>
@@ -432,6 +438,48 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
               disabled={form.isSubmitting}
               error={f.getDeepError(form, { path: ["notes"] }) ?? undefined}
             />
+          )}
+        </f.Field>
+        <f.Field of={form} path={["sales_graph"]}>
+          {(field) => (
+            <FileOrUrlInput
+              label={copy.fields.salesImage}
+              name={field.props.name}
+              accept="image/*"
+              value={field.input ?? null}
+              onValueChange={(value) => field.onChange(value)}
+              disabled={form.isSubmitting}
+              error={f.getDeepError(form, { path: ["sales_graph"] }) ?? undefined}
+            >
+              <div {...bem({ element: "sales-image-content" })}>
+                <ImagePreview value={field.input ?? null} label={copy.salesImagePreview} />
+                {field.input && (
+                  <Button
+                    color="text"
+                    size="extra-small"
+                    disabled={form.isSubmitting}
+                    onClick={() => {
+                      field.onChange(null);
+                      salesThirdPartyRef.current?.focus();
+                    }}
+                  >
+                    {copy.fields.removeSalesImage}
+                  </Button>
+                )}
+                <f.Field of={form} path={["sales_graph_third_party"]}>
+                  {(thirdParty) => (
+                    <Checkbox
+                      {...thirdParty.props}
+                      ref={mergeRefs(thirdParty.props.ref, salesThirdPartyRef)}
+                      checked={thirdParty.input === true}
+                      disabled={form.isSubmitting}
+                    >
+                      {copy.fields.salesImageThirdParty}
+                    </Checkbox>
+                  )}
+                </f.Field>
+              </div>
+            </FileOrUrlInput>
           )}
         </f.Field>
       </f.Form>
