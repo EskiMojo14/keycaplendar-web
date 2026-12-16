@@ -45,6 +45,8 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
 
 - Do not push without explicit permission. Do not rebase, force push, or
   otherwise rewrite published history.
+- If you find a bug unrelated to the changes you’re making, mention it briefly
+  and open a new issue to track it. Don’t stop to fix it.
 
 ## Generated files
 
