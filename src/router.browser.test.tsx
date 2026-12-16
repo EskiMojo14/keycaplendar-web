@@ -34,6 +34,9 @@ import { katLich } from "#test/common/fixtures/keysets";
 import { getRouter } from "./router";
 import { RootLayout } from "./routes/__root";
 
+import "./routes/_signed-in/manage/keysets/-components/form/index.css";
+import "./shared/components/navigation-rail/index.css";
+
 const statisticsRouteApi = getRouteApi("/statistics/$tab");
 
 const authenticatedAccount = {
@@ -563,6 +566,7 @@ test("Manage navigation transitions follow hierarchy and browser history", async
 });
 
 test("keyset editor routes submit new and existing form values", async () => {
+  await page.viewport(1024, 800);
   using log = vi.spyOn(console, "log").mockImplementation(() => {});
   const editorKeyset = {
     ...katLich,
@@ -621,8 +625,17 @@ test("keyset editor routes submit new and existing form values", async () => {
   });
   await page.render(<RouterProvider router={router} />);
 
-  const save = page.getByRole("navigation").getByRole("button", { name: "Save keyset" });
+  const save = page.getByRole("toolbar", { name: "Edit history" }).getByRole("button", {
+    name: "Save keyset",
+  });
   await expect.element(save).toBeVisible();
+  await expect.element(page.getByRole("link", { name: "Explore", exact: true })).toBeVisible();
+  await page.viewport(390, 800);
+  await expect
+    .element(page.getByRole("link", { name: "Explore", exact: true }))
+    .not.toBeInTheDocument();
+  await expect.element(save).toBeVisible();
+  await page.viewport(1024, 800);
   await expect.element(page.getByRole("link", { name: "Explore", exact: true })).toBeVisible();
   await userEvent.click(page.getByRole("combobox", { name: "Profile" }));
   await userEvent.click(page.getByRole("option", { name: "KAT" }));
@@ -673,6 +686,13 @@ test("keyset editor routes submit new and existing form values", async () => {
     ]);
 
   await router.navigate({ to: "/manage/keysets/edit/$id", params: { id: katLich.id } });
+  await page.viewport(390, 800);
+  await expect
+    .element(page.getByRole("link", { name: "Explore", exact: true }))
+    .not.toBeInTheDocument();
+  await expect.element(save).toBeVisible();
+  await page.viewport(1024, 800);
+  await expect.element(page.getByRole("link", { name: "Explore", exact: true })).toBeVisible();
   await expect
     .element(page.getByRole("combobox", { name: "Profile" }))
     .toHaveValue(katLich.profile);

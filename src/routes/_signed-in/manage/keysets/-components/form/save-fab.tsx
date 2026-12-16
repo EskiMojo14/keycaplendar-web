@@ -11,6 +11,5 @@ export const keysetSaveFab = (
     tooltip={copy.save}
     icon={<MdSymbol>save</MdSymbol>}
     color="tertiary-container"
-    size="medium"
   />
 );
