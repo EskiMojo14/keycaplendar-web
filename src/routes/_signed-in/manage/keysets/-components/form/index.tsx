@@ -199,41 +199,60 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
             )}
           </f.Field>
         </div>
-        <div {...bem({ element: "designers-group" })}>
-          <f.Field of={form} path={["designers"]}>
-            {(field) => {
-              const selected = field.input ?? [];
-              const missingOptions = selected
-                .filter((name) => !designerOptions.some((option) => option.value === name))
-                .map((name) => ({ value: name, label: name }));
-              return (
-                <AutocompleteField
-                  label={copy.fields.designers}
-                  leadingIcon={<MdSymbol>person</MdSymbol>}
-                  name={field.props.name}
-                  ref={field.props.ref}
-                  options={[...designerOptions, ...missingOptions]}
-                  multiple
-                  value={selected}
-                  onValueChange={(values) => field.onChange([...values])}
-                  required
-                  disabled={form.isSubmitting}
-                  error={f.getDeepError(form, { path: ["designers"] }) ?? undefined}
-                />
-              );
-            }}
+        <div {...bem({ element: "designer-status-fields" })}>
+          <div {...bem({ element: "designers-group" })}>
+            <f.Field of={form} path={["designers"]}>
+              {(field) => {
+                const selected = field.input ?? [];
+                const missingOptions = selected
+                  .filter((name) => !designerOptions.some((option) => option.value === name))
+                  .map((name) => ({ value: name, label: name }));
+                return (
+                  <AutocompleteField
+                    label={copy.fields.designers}
+                    leadingIcon={<MdSymbol>person</MdSymbol>}
+                    name={field.props.name}
+                    ref={field.props.ref}
+                    options={[...designerOptions, ...missingOptions]}
+                    multiple
+                    value={selected}
+                    onValueChange={(values) => field.onChange([...values])}
+                    required
+                    disabled={form.isSubmitting}
+                    error={f.getDeepError(form, { path: ["designers"] }) ?? undefined}
+                  />
+                );
+              }}
+            </f.Field>
+            <Button
+              ref={addDesignerRef}
+              type="button"
+              color="text"
+              size="extra-small"
+              icon={<MdSymbol>add</MdSymbol>}
+              disabled={form.isSubmitting}
+              onClick={() => dispatch(modalOpened("designer"))}
+            >
+              {copy.fields.addDesigner}
+            </Button>
+          </div>
+          <f.Field of={form} path={["status_override"]}>
+            {(field) => (
+              <AutocompleteField
+                label={copy.fields.statusOverride}
+                supportingText={copy.fields.statusOverrideHelp}
+                name={field.props.name}
+                ref={field.props.ref}
+                options={statusOptions}
+                value={field.input ?? "automatic"}
+                onValueChange={(value) =>
+                  field.onChange(value === "automatic" || !value ? null : value)
+                }
+                disabled={form.isSubmitting}
+                error={f.getDeepError(form, { path: ["status_override"] }) ?? undefined}
+              />
+            )}
           </f.Field>
-          <Button
-            ref={addDesignerRef}
-            type="button"
-            color="text"
-            size="extra-small"
-            icon={<MdSymbol>add</MdSymbol>}
-            disabled={form.isSubmitting}
-            onClick={() => dispatch(modalOpened("designer"))}
-          >
-            {copy.fields.addDesigner}
-          </Button>
         </div>
         <div {...bem({ element: "date-link-fields" })}>
           <f.Field of={form} path={["ic_date"]}>
@@ -281,23 +300,6 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
             >
               <ImagePreview value={field.input ?? null} label={copy.imagePreview} />
             </FileOrUrlInput>
-          )}
-        </f.Field>
-        <f.Field of={form} path={["status_override"]}>
-          {(field) => (
-            <AutocompleteField
-              label={copy.fields.statusOverride}
-              supportingText={copy.fields.statusOverrideHelp}
-              name={field.props.name}
-              ref={field.props.ref}
-              options={statusOptions}
-              value={field.input ?? "automatic"}
-              onValueChange={(value) =>
-                field.onChange(value === "automatic" || !value ? null : value)
-              }
-              disabled={form.isSubmitting}
-              error={f.getDeepError(form, { path: ["status_override"] }) ?? undefined}
-            />
           )}
         </f.Field>
         <div {...bem({ element: "section" })}>
