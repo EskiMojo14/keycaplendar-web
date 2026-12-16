@@ -13,7 +13,8 @@ import type { AppStore } from "#/shared/store";
 import type { SnackbarOptions } from ".";
 import { showSnackbar, validateSnackbarOptions } from ".";
 
-const cookieName = "snackbar-flash";
+export const flashCookieName = "snackbar-flash";
+const cookieName = flashCookieName;
 const maxCookieValueLength = 3800;
 const cookieOptions = { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 } as const;
 const speculativePurpose = /prefetch|prerender/i;

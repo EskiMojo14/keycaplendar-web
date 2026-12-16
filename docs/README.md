@@ -8,6 +8,8 @@ verified project decisions.
 - [Data authorization](data-authorization.md): Catalog roles, row-level
   security, private designer identity links, SDK RPCs, account deletion, and
   admin bootstrap.
+- [Server responses](server-responses.md): CDN caching of signed-out
+  documents, streamed Explore results, and `Server-Timing` diagnostics.
 - [Catalogue seed](catalogue-seed.md): Repeatable sample import, production
   precautions, and isolated verification.
 - [Linting conventions](linting.md): Import boundaries and custom Oxlint rules

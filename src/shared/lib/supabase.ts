@@ -11,6 +11,7 @@ import { getCookies, setCookie, setResponseHeader } from "@tanstack/react-start/
 import type { Database } from "#types/supabase";
 
 import { sharedEnv, getServerEnv } from "./env";
+import { timedFetch } from "./server-timing";
 
 export { batchQuery, iterateQuery } from "./supabase-pagination";
 
@@ -34,6 +35,7 @@ export const createClient = createIsomorphicFn()
       sharedEnv.VITE_SUPABASE_URL,
       sharedEnv.VITE_SUPABASE_PUBLISHABLE_KEY,
       {
+        global: { fetch: timedFetch },
         cookies: {
           getAll() {
             return Object.entries(getCookies()).map(([name, value]) => ({ name, value }));

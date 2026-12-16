@@ -54,6 +54,22 @@ const cookieOptions = {
   maxAge: 60 * 60 * 24 * 365,
 } as const;
 
+const preferenceCookieName = (name: keyof PreferenceValues) => `keycaplendar-${name}`;
+
+/** Every cookie that can change the server-rendered preferences. */
+export const preferenceCookieNames = (
+  [
+    theme.name,
+    contrast.name,
+    density.name,
+    view.name,
+    seedColor.name,
+    "accent_color",
+    sound.name,
+    haptics.name,
+  ] satisfies Array<keyof PreferenceValues>
+).map(preferenceCookieName);
+
 const createPreferenceServerFn = createServerFn().middleware([withCurrentUser]);
 
 const getPreference = createServerOnlyFn(
@@ -64,7 +80,7 @@ const getPreference = createServerOnlyFn(
     const value = settings?.[config.name];
     if (value != null) return v.parse(config.schema, value);
 
-    const cookieName = `keycaplendar-${config.name}`;
+    const cookieName = preferenceCookieName(config.name);
     const cookie = getCookie(cookieName);
     if (cookie !== undefined) {
       const cookieSchema = config.cookieSchema ?? config.schema;
@@ -91,7 +107,7 @@ const setPreference = createServerOnlyFn(
       if (error) throw error;
     }
     const secure = new URL(getRequest().url).protocol === "https:";
-    const cookieName = `keycaplendar-${config.name}`;
+    const cookieName = preferenceCookieName(config.name);
     if (value === null) {
       deleteCookie(cookieName, { ...cookieOptions, secure });
     } else {
@@ -176,7 +192,7 @@ export const setSeedColorPreferenceFn = createPreferenceServerFn({ method: "POST
       ["seed_color", data.seedColor],
       ["accent_color", data.accentColor],
     ] as const) {
-      const cookieName = `keycaplendar-${name}`;
+      const cookieName = preferenceCookieName(name);
       if (value === null) deleteCookie(cookieName, { ...cookieOptions, secure });
       else setCookie(cookieName, value, { ...cookieOptions, secure });
     }
