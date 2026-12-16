@@ -10,6 +10,7 @@ import {
 } from "@tanstack/react-router";
 import { http, HttpResponse } from "msw";
 import { Fragment, type PropsWithChildren } from "react";
+import { toCrossJSONAsync } from "seroval";
 import { network } from "virtual:msw";
 import {
   afterEach,
@@ -567,7 +568,8 @@ test("Manage navigation transitions follow hierarchy and browser history", async
 
 test("keyset editor routes submit new and existing form values", async () => {
   await page.viewport(1024, 800);
-  using log = vi.spyOn(console, "log").mockImplementation(() => {});
+  using error = vi.spyOn(console, "error").mockImplementation(() => {});
+  const submissions: Array<FormData> = [];
   const editorKeyset = {
     ...katLich,
     keyset_colors: [
@@ -602,6 +604,8 @@ test("keyset editor routes submit new and existing form values", async () => {
   network.use(
     http.get("*/rest/v1/profiles", () => HttpResponse.json([{ name: "KAT" }])),
     http.get("*/rest/v1/vendors", () => HttpResponse.json([])),
+    http.get("*/rest/v1/manufacturers", () => HttpResponse.json([])),
+    http.get("*/rest/v1/materials", () => HttpResponse.json([])),
     http.get("*/rest/v1/colors", () =>
       HttpResponse.json([
         { system_name: "Example", code: "Blue", hex: "#123456", created_at: "2026-01-01" },
@@ -616,6 +620,11 @@ test("keyset editor routes submit new and existing form values", async () => {
     http.post("*/rest/v1/rpc/designer_management_list", () =>
       HttpResponse.json([{ username: "eskimojo" }, { username: "Alice" }]),
     ),
+    http.post("*/_serverFn/*", async ({ request }) => {
+      submissions.push(await request.formData());
+      const body = await toCrossJSONAsync({ error: new Error("Save failed") });
+      return HttpResponse.json(body, { headers: { "x-tss-serialized": "true" } });
+    }),
   );
   const router = createNavigationRouter();
   const signedIn = router.routesById["/_signed-in"];
@@ -670,37 +679,42 @@ test("keyset editor routes submit new and existing form values", async () => {
   );
   await userEvent.fill(page.getByRole("textbox", { name: "Notes" }), "   ");
   await userEvent.click(save);
+  await expect.poll(() => submissions.length).toBe(1);
+  const created = submissions[0];
+  if (!created) throw new Error("Missing create submission");
+  expect(created.get("thumbnail")).toBe("https://example.com/keyset.png");
+  expect(created.getAll("supplemental_images")).toEqual([]);
+  expect(created.get("sales_graph")).toBeNull();
+  const createdFields = created.get("fields");
+  if (typeof createdFields !== "string") throw new Error("Missing create fields");
+  expect(JSON.parse(createdFields)).toMatchObject({
+    profile: "KAT",
+    colorway: "New set",
+    revision: null,
+    designers: ["Alice"],
+    ic_date: "2019-10-31",
+    details: "https://example.com",
+    keyset_colors: [],
+    listings: [],
+    kit_prices: [],
+    sales_graph_third_party: null,
+    status_override: null,
+    gb_launch: null,
+    gb_launch_precision: "day",
+    gb_end: null,
+    eta: null,
+    eta_precision: null,
+    original_eta: null,
+    original_eta_precision: null,
+    shipped: null,
+    ship_date: null,
+    ship_date_precision: null,
+    notes: null,
+  });
   await expect
-    .poll(() => log.mock.calls)
-    .toContainEqual([
-      {
-        profile: "KAT",
-        colorway: "New set",
-        revision: null,
-        designers: ["Alice"],
-        ic_date: "2019-10-31",
-        details: "https://example.com",
-        thumbnail: "https://example.com/keyset.png",
-        supplemental_images: [],
-        keyset_colors: [],
-        listings: [],
-        kit_prices: [],
-        sales_graph: null,
-        sales_graph_third_party: null,
-        status_override: null,
-        gb_launch: null,
-        gb_launch_precision: "day",
-        gb_end: null,
-        eta: null,
-        eta_precision: null,
-        original_eta: null,
-        original_eta_precision: null,
-        shipped: null,
-        ship_date: null,
-        ship_date_precision: null,
-        notes: null,
-      },
-    ]);
+    .element(page.getByText("Could not save the keyset. Try saving again."))
+    .toBeVisible();
+  await expect.element(page.getByRole("textbox", { name: "Colourway" })).toHaveValue("  New set  ");
 
   await router.navigate({ to: "/manage/keysets/edit/$id", params: { id: katLich.id } });
   await page.viewport(390, 800);
@@ -717,7 +731,11 @@ test("keyset editor routes submit new and existing form values", async () => {
     .element(page.getByRole("textbox", { name: "Colourway" }))
     .toHaveValue(katLich.colorway);
   await expect
-    .element(page.getByRole("list", { name: "Colours" }).getByText("Example Blue"))
+    .element(
+      page
+        .getByRole("list", { name: "Colours" })
+        .getByRole("button", { name: "Remove Example Blue" }),
+    )
     .toBeVisible();
   await expect.element(page.getByRole("combobox", { name: "Designers" })).toHaveValue("eskimojo");
   await expect.element(page.getByRole("textbox", { name: "IC date" })).toHaveValue("31/10/2019");
@@ -765,38 +783,43 @@ test("keyset editor routes submit new and existing form values", async () => {
   await expect.element(save).toBeVisible();
   await userEvent.fill(page.getByRole("textbox", { name: "Revision" }), " R2 ");
   await userEvent.keyboard("{Enter}");
+  await expect.poll(() => submissions.length).toBe(2);
+  const edited = submissions[1];
+  if (!edited) throw new Error("Missing edit submission");
+  expect(edited.get("id")).toBe(katLich.id);
+  expect(edited.get("thumbnail")).toBe(katLich.thumbnail);
+  expect(edited.getAll("supplemental_images")).toEqual(katLich.supplemental_images);
+  expect(edited.get("sales_graph")).toBe(katLich.sales_graph);
+  const editedFields = edited.get("fields");
+  if (typeof editedFields !== "string") throw new Error("Missing edit fields");
+  expect(JSON.parse(editedFields)).toMatchObject({
+    profile: "KAT",
+    colorway: "Lich",
+    revision: "R2",
+    designers: ["eskimojo"],
+    ic_date: katLich.ic_date,
+    details: katLich.details,
+    keyset_colors: editorKeyset.keyset_colors,
+    listings: editorKeyset.listings,
+    kit_prices: [{ id: 7, name: "Base", amount: 99, currency: "GBP", listing_ref: "saved:42" }],
+    sales_graph_third_party: true,
+    status_override: "canceled",
+    gb_launch: editorKeyset.gb_launch,
+    gb_launch_precision: editorKeyset.gb_launch_precision,
+    gb_end: katLich.gb_end,
+    eta: editorKeyset.eta,
+    eta_precision: editorKeyset.eta_precision,
+    original_eta: editorKeyset.original_eta,
+    original_eta_precision: editorKeyset.original_eta_precision,
+    shipped: true,
+    ship_date: editorKeyset.ship_date,
+    ship_date_precision: editorKeyset.ship_date_precision,
+    notes: katLich.notes,
+  });
   await expect
-    .poll(() => log.mock.calls)
-    .toContainEqual([
-      {
-        id: katLich.id,
-        profile: "KAT",
-        colorway: "Lich",
-        revision: "R2",
-        designers: ["eskimojo"],
-        ic_date: katLich.ic_date,
-        details: katLich.details,
-        thumbnail: katLich.thumbnail,
-        supplemental_images: katLich.supplemental_images,
-        keyset_colors: editorKeyset.keyset_colors,
-        listings: editorKeyset.listings,
-        kit_prices: [{ id: 7, name: "Base", amount: 99, currency: "GBP", listing_ref: "saved:42" }],
-        sales_graph: katLich.sales_graph,
-        sales_graph_third_party: true,
-        status_override: "canceled",
-        gb_launch: editorKeyset.gb_launch,
-        gb_launch_precision: editorKeyset.gb_launch_precision,
-        gb_end: katLich.gb_end,
-        eta: editorKeyset.eta,
-        eta_precision: editorKeyset.eta_precision,
-        original_eta: editorKeyset.original_eta,
-        original_eta_precision: editorKeyset.original_eta_precision,
-        shipped: true,
-        ship_date: editorKeyset.ship_date,
-        ship_date_precision: editorKeyset.ship_date_precision,
-        notes: katLich.notes,
-      },
-    ]);
+    .element(page.getByText("Could not save the keyset. Try saving again."))
+    .toBeVisible();
+  expect(error).toHaveBeenCalledTimes(2);
 });
 
 test("tab transitions ignore search-only navigation and links on another origin", async () => {
