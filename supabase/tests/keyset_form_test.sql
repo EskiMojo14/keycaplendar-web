@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(31);
+SELECT plan(40);
 
 INSERT INTO public.profiles (name) VALUES ('Form profile');
 INSERT INTO public.designers (username) VALUES ('form-first'), ('form-second');
@@ -11,9 +11,12 @@ INSERT INTO public.colors (system_name, code, hex) VALUES
   ('Form colours', 'C', '#778899');
 INSERT INTO auth.users (id, email) VALUES
   ('02d2880a-149d-450d-b4fe-a90de2210bc1', 'form-editor@example.com'),
-  ('02d2880a-149d-450d-b4fe-a90de2210bc2', 'form-reader@example.com');
+  ('02d2880a-149d-450d-b4fe-a90de2210bc2', 'form-reader@example.com'),
+  ('02d2880a-149d-450d-b4fe-a90de2210bc3', 'form-other-editor@example.com');
 INSERT INTO private.user_roles (user_id, role)
-VALUES ('02d2880a-149d-450d-b4fe-a90de2210bc1', 'editor');
+VALUES
+  ('02d2880a-149d-450d-b4fe-a90de2210bc1', 'editor'),
+  ('02d2880a-149d-450d-b4fe-a90de2210bc3', 'editor');
 
 SELECT set_config('test.keyset_form', '{
   "profile": "Form profile",
@@ -55,6 +58,22 @@ SELECT throws_ok(
 
 SET LOCAL request.jwt.claim.sub = '02d2880a-149d-450d-b4fe-a90de2210bc1';
 
+SELECT throws_ok(
+  $$SET LOCAL ROLE anon; SELECT * FROM public.keyset_create_result(
+    'dc201c5d-76ad-4b6a-9fd8-68227e15b901', repeat('a', 64)
+  )$$,
+  '42501', 'permission denied for function keyset_create_result',
+  'anonymous callers cannot look up create requests'
+);
+SET LOCAL ROLE authenticated;
+
+SELECT is_empty(
+  $$SELECT * FROM public.keyset_create_result(
+    'dc201c5d-76ad-4b6a-9fd8-68227e15b901', repeat('a', 64)
+  )$$,
+  'an unknown create request has no saved result'
+);
+
 SELECT is(
   (SELECT created FROM public.create_keyset_form_idempotent(
     current_setting('test.keyset_form')::jsonb || '{"colorway":"Idempotent"}',
@@ -83,6 +102,56 @@ SELECT throws_ok(
   )$$,
   'P0001', 'The original create request may already have saved',
   'changed input cannot silently reuse the original request'
+);
+
+SELECT results_eq(
+  $$SELECT keyset_id FROM public.keyset_create_result(
+    'dc201c5d-76ad-4b6a-9fd8-68227e15b901', repeat('a', 64)
+  )$$,
+  $$SELECT id FROM public.keysets WHERE colorway = 'Idempotent'$$,
+  'a matching fingerprint can recover the saved result before processing images'
+);
+SELECT throws_ok(
+  $$SELECT * FROM public.keyset_create_result(
+    'dc201c5d-76ad-4b6a-9fd8-68227e15b901', repeat('b', 64)
+  )$$,
+  'P0001', 'The original create request may already have saved',
+  'the preflight lookup also rejects a changed fingerprint'
+);
+SET LOCAL request.jwt.claim.sub = '02d2880a-149d-450d-b4fe-a90de2210bc3';
+SELECT is_empty(
+  $$SELECT * FROM public.keyset_create_result(
+    'dc201c5d-76ad-4b6a-9fd8-68227e15b901', repeat('a', 64)
+  )$$,
+  'another editor cannot recover a caller''s create result'
+);
+SET LOCAL request.jwt.claim.sub = '02d2880a-149d-450d-b4fe-a90de2210bc2';
+SELECT throws_ok(
+  $$SELECT * FROM public.keyset_create_result(
+    'dc201c5d-76ad-4b6a-9fd8-68227e15b901', repeat('a', 64)
+  )$$,
+  '42501', 'Editor access required',
+  'a signed-in reader cannot look up create requests'
+);
+SET LOCAL request.jwt.claim.sub = '02d2880a-149d-450d-b4fe-a90de2210bc1';
+SELECT lives_ok(
+  $$UPDATE public.keysets SET id = 'renamed-idempotent-keyset' WHERE colorway = 'Idempotent'$$,
+  'an editor can rename the ID of an idempotently created keyset'
+);
+SELECT results_eq(
+  $$SELECT keyset_id FROM public.keyset_create_result(
+    'dc201c5d-76ad-4b6a-9fd8-68227e15b901', repeat('a', 64)
+  )$$,
+  $$VALUES ('renamed-idempotent-keyset'::text)$$,
+  'the create request follows the renamed keyset ID'
+);
+SELECT results_eq(
+  $$SELECT keyset_id, created FROM public.create_keyset_form_idempotent(
+    current_setting('test.keyset_form')::jsonb,
+    'dc201c5d-76ad-4b6a-9fd8-68227e15b901', repeat('a', 64)
+  )$$,
+  $$VALUES ('renamed-idempotent-keyset'::text, false)$$,
+  'the atomic retry also returns the renamed keyset without another insert'
 );
 
 SELECT lives_ok(

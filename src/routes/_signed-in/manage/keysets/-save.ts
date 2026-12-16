@@ -53,6 +53,43 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
       throw new Error(copy.saveError);
     }
 
+    let fingerprint: string | undefined;
+    if (data.createRequestId) {
+      try {
+        const thumbnailFingerprint = await fingerprintImage(data.thumbnail);
+        const supplementalFingerprints = [];
+        for (const image of data.supplementalImages) {
+          supplementalFingerprints.push(await fingerprintImage(image));
+        }
+        const salesFingerprint = await fingerprintImage(data.salesGraph);
+        fingerprint = fingerprintCreateRequest({
+          fields: data.fields,
+          thumbnail: thumbnailFingerprint,
+          supplementalImages: supplementalFingerprints,
+          salesGraph: salesFingerprint,
+        });
+      } catch (error) {
+        console.error("Could not fingerprint keyset images.", error);
+        throw new Error(copy.imageSaveError, { cause: error });
+      }
+      const { data: previous, error } = await supabase
+        .rpc("keyset_create_result", {
+          p_request_id: data.createRequestId,
+          p_fingerprint: fingerprint,
+        })
+        .maybeSingle();
+      if (error) {
+        console.error("Could not check the previous keyset create request.", error);
+        throw new Error(
+          error.code === "P0001" &&
+            error.message === "The original create request may already have saved"
+            ? copy.createRetryConflict
+            : copy.saveError,
+        );
+      }
+      if (previous) return previous.keyset_id;
+    }
+
     let existingThumbnail: { thumbnail: string; seed_color: string | null } | null = null;
     if (data.id) {
       const { data: existing, error } = await supabase
@@ -117,23 +154,8 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
 
     let thumbnail: string;
     let salesGraph: string | null;
-    let fingerprint: string | undefined;
     const supplementalImages: Array<string> = [];
     try {
-      if (data.createRequestId) {
-        const thumbnailFingerprint = await fingerprintImage(data.thumbnail);
-        const supplementalFingerprints = [];
-        for (const image of data.supplementalImages) {
-          supplementalFingerprints.push(await fingerprintImage(image));
-        }
-        const salesFingerprint = await fingerprintImage(data.salesGraph);
-        fingerprint = fingerprintCreateRequest({
-          fields: data.fields,
-          thumbnail: thumbnailFingerprint,
-          supplementalImages: supplementalFingerprints,
-          salesGraph: salesFingerprint,
-        });
-      }
       thumbnail = await storeImage(data.thumbnail, "thumbnail");
       for (const image of data.supplementalImages) {
         supplementalImages.push(await storeImage(image));

@@ -68,7 +68,8 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
   const smallImage = await sharp("test/common/fixtures/kat-lich.png").resize(120, 67).toBuffer();
   await imageInput.setInputFiles({ name: "small.png", mimeType: "image/png", buffer: smallImage });
   await save.click();
-  await expect(imageInput).toHaveAccessibleDescription(/Use an image at least 480 × 270 pixels/);
+  await expect(page.getByText("Use an image at least 480 × 270 pixels.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Retry", exact: true })).toHaveCount(0);
   await expect(page.getByRole("textbox", { name: "Colourway" })).toHaveValue(colourway);
   const largeImage = await sharp("test/common/fixtures/kat-lich.png")
     .resize(960, 960)
@@ -76,10 +77,23 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
     .toBuffer();
   const largeUpload = { name: "large.png", mimeType: "image/png", buffer: largeImage };
   await imageInput.setInputFiles(largeUpload);
-  await expect(imageInput).not.toHaveAccessibleDescription(
-    /Use an image at least 480 × 270 pixels/,
-  );
+  await expect(page.getByText("Use an image at least 480 × 270 pixels.")).toHaveCount(0);
   await page.getByRole("button", { name: "Sales image", exact: true }).setInputFiles(largeUpload);
+  const thumbnailSource = `${suffix}.png`;
+  testStack.defer(async () => {
+    const { error } = await bucket.remove([thumbnailSource]);
+    if (error) throw error;
+  });
+  const { error: sourceError } = await bucket.upload(thumbnailSource, largeImage, {
+    contentType: "image/png",
+  });
+  if (sourceError) throw sourceError;
+  const thumbnailUrl = bucket.getPublicUrl(thumbnailSource).data.publicUrl;
+  await page
+    .getByRole("group", { name: "Keyset image source" })
+    .getByRole("button", { name: "URL", exact: true })
+    .click();
+  await page.getByRole("textbox", { name: "Keyset image", exact: true }).fill(thumbnailUrl);
   await page.getByRole("button", { name: "Add image" }).click();
   const imageDialog = page.getByRole("dialog", { name: "Add image" });
   await imageDialog.getByRole("button", { name: "Image", exact: true }).setInputFiles(largeUpload);
@@ -94,6 +108,8 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
   );
   await save.click();
   await expect(page.getByText("Could not save the keyset. Try saving again.")).toBeVisible();
+  const { error: removeSourceError } = await bucket.remove([thumbnailSource]);
+  if (removeSourceError) throw removeSourceError;
   await expect(page.getByRole("textbox", { name: "Colourway" })).toHaveValue(colourway);
   const notes = page.getByRole("textbox", { name: "Notes" });
   await notes.fill("Edits after an uncertain save");
