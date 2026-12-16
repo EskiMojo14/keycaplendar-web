@@ -525,6 +525,12 @@ test("Manage navigation transitions follow hierarchy and browser history", async
     http.post("*/rest/v1/rpc/admin_users", () => HttpResponse.json([])),
     http.post("*/rest/v1/rpc/admin_designer_options", () => HttpResponse.json([])),
     http.get("*/rest/v1/profiles", () => HttpResponse.json([])),
+    http.get("*/rest/v1/vendors", () => HttpResponse.json([])),
+    http.get("*/rest/v1/manufacturers", () => HttpResponse.json([])),
+    http.get("*/rest/v1/materials", () => HttpResponse.json([])),
+    http.get("*/rest/v1/colors", () => HttpResponse.json([])),
+    http.get("*/rest/v1/color_systems", () => HttpResponse.json([])),
+    http.post("*/rest/v1/rpc/listing_regions", () => HttpResponse.json([])),
     http.post("*/rest/v1/rpc/designer_management_list", () => HttpResponse.json([])),
   );
   const router = createNavigationRouter();
@@ -602,6 +608,9 @@ test("keyset editor routes submit new and existing form values", async () => {
   };
   let editorSelect = "";
   network.use(
+    http.post("*/manage/keysets/thumbnail-candidates", () =>
+      HttpResponse.json(["#123456", "#654321"]),
+    ),
     http.get("*/rest/v1/profiles", () => HttpResponse.json([{ name: "KAT" }])),
     http.get("*/rest/v1/vendors", () => HttpResponse.json([])),
     http.get("*/rest/v1/manufacturers", () => HttpResponse.json([])),
@@ -694,6 +703,7 @@ test("keyset editor routes submit new and existing form values", async () => {
     designers: ["Alice"],
     ic_date: "2019-10-31",
     details: "https://example.com",
+    seed_color: "#123456",
     keyset_colors: [],
     listings: [],
     kit_prices: [],
@@ -799,6 +809,7 @@ test("keyset editor routes submit new and existing form values", async () => {
     designers: ["eskimojo"],
     ic_date: katLich.ic_date,
     details: katLich.details,
+    seed_color: katLich.seed_color,
     keyset_colors: editorKeyset.keyset_colors,
     listings: editorKeyset.listings,
     kit_prices: [{ id: 7, name: "Base", amount: 99, currency: "GBP", listing_ref: "saved:42" }],

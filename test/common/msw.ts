@@ -94,6 +94,7 @@ export function bypassLocalRequests(appUrls: ReadonlyArray<string>): UnhandledFr
 export function enableMsw() {
   if (network.readyState === NetworkReadyState.DISABLED)
     network.configure({
+      context: { quiet: true },
       handlers: [
         paletteStylesheetHandler,
         twoSeedPaletteStylesheetHandler,
