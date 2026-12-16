@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(25);
+SELECT plan(30);
 
 INSERT INTO public.profiles (name) VALUES ('Form profile');
 INSERT INTO public.designers (username) VALUES ('form-first'), ('form-second');
@@ -44,7 +44,45 @@ SELECT throws_ok(
   'a signed-in reader cannot save the form'
 );
 
+SELECT throws_ok(
+  $$SELECT * FROM public.create_keyset_form_idempotent(
+    current_setting('test.keyset_form')::jsonb, 'dc201c5d-76ad-4b6a-9fd8-68227e15b901', repeat('a', 64)
+  )$$,
+  '42501', 'Editor access required',
+  'a reader cannot use the idempotent create endpoint'
+);
+
 SET LOCAL request.jwt.claim.sub = '02d2880a-149d-450d-b4fe-a90de2210bc1';
+
+SELECT is(
+  (SELECT created FROM public.create_keyset_form_idempotent(
+    current_setting('test.keyset_form')::jsonb || '{"colorway":"Idempotent"}',
+    'dc201c5d-76ad-4b6a-9fd8-68227e15b901', repeat('a', 64)
+  )),
+  true,
+  'the first request creates the keyset'
+);
+SELECT results_eq(
+  $$SELECT result.keyset_id, result.created
+    FROM public.create_keyset_form_idempotent(
+      current_setting('test.keyset_form')::jsonb || '{"colorway":"Idempotent","thumbnail":"https://example.com/new-upload.png"}',
+      'dc201c5d-76ad-4b6a-9fd8-68227e15b901', repeat('a', 64)
+    ) AS result$$,
+  $$SELECT id, false FROM public.keysets WHERE colorway = 'Idempotent'$$,
+  'a retry returns the original keyset without saving its new upload'
+);
+SELECT is(
+  (SELECT count(*) FROM public.keysets WHERE colorway = 'Idempotent'),
+  1::bigint,
+  'a retry does not create another keyset'
+);
+SELECT throws_ok(
+  $$SELECT * FROM public.create_keyset_form_idempotent(
+    current_setting('test.keyset_form')::jsonb, 'dc201c5d-76ad-4b6a-9fd8-68227e15b901', repeat('b', 64)
+  )$$,
+  'P0001', 'The original create request may already have saved',
+  'changed input cannot silently reuse the original request'
+);
 
 SELECT lives_ok(
   $$SELECT set_config('test.saved_keyset', private.save_keyset_form(current_setting('test.keyset_form')::jsonb), true)$$,

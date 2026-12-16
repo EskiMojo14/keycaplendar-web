@@ -998,6 +998,13 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      create_keyset_form_idempotent: {
+        Args: { p_fingerprint: string; p_form: Json; p_request_id: string };
+        Returns: {
+          created: boolean;
+          keyset_id: string;
+        }[];
+      };
       current_designer_username: {
         Args: Record<PropertyKey, never>;
         Returns: {

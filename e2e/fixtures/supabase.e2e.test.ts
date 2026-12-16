@@ -7,6 +7,78 @@ import { expect, test as base } from "./test";
 
 const test = base.extend(supabaseFixtures).extend(databaseFixtures);
 
+test("concurrent retries create only one keyset", async ({ localDatabase, testStack }) => {
+  const suffix = crypto.randomUUID();
+  const user = crypto.randomUUID();
+  const requestId = crypto.randomUUID();
+  const profile = `Create profile ${suffix}`;
+  const designer = `Create designer ${suffix}`;
+  const colourway = `Create colourway ${suffix}`;
+  testStack.defer(async () => {
+    await localDatabase.sql`DELETE FROM public.keysets WHERE colorway = ${colourway}`;
+    await localDatabase.sql`DELETE FROM public.profiles WHERE name = ${profile}`;
+    await localDatabase.sql`DELETE FROM public.designers WHERE username = ${designer}`;
+    await localDatabase.sql`DELETE FROM auth.users WHERE id = ${user}`;
+  });
+  await localDatabase.sql`INSERT INTO auth.users (id, email) VALUES (${user}, ${`${suffix}@example.com`})`;
+  await localDatabase.sql`INSERT INTO private.user_roles (user_id, role) VALUES (${user}, 'editor')`;
+  await localDatabase.sql`INSERT INTO public.profiles (name) VALUES (${profile})`;
+  await localDatabase.sql`INSERT INTO public.designers (username) VALUES (${designer})`;
+
+  const form = JSON.stringify({
+    profile,
+    colorway: colourway,
+    ic_date: "2026-01-01",
+    details: "https://example.com",
+    thumbnail: "https://example.com/image.png",
+    supplemental_images: [],
+    gb_launch_precision: "day",
+    designers: [designer],
+    keyset_colors: [],
+    listings: [],
+    kit_prices: [],
+  });
+  await using first = await makeDbClient();
+  await using second = await makeDbClient();
+  await using cleanup = new AsyncDisposableStack();
+  cleanup.defer(async () => {
+    await first.sql`ROLLBACK`;
+    await second.sql`ROLLBACK`;
+  });
+  await first.sql`BEGIN`;
+  await second.sql`BEGIN`;
+  await first.sql`SET LOCAL ROLE authenticated`;
+  await second.sql`SET LOCAL ROLE authenticated`;
+  await first.sql`SELECT set_config('request.jwt.claim.sub', ${user}, true)`;
+  await second.sql`SELECT set_config('request.jwt.claim.sub', ${user}, true)`;
+  const { rows: sessions } = await second.sql<{ pid: number }>`SELECT pg_backend_pid() AS pid`;
+  const secondPid = sessions[0]?.pid;
+  if (!secondPid) throw new Error("Missing database backend ID.");
+  const firstResult = await first.sql<{ keyset_id: string; created: boolean }>`
+    SELECT * FROM public.create_keyset_form_idempotent(${form}::jsonb, ${requestId}, ${"a".repeat(64)})
+  `;
+  const secondResult = second.sql<{ keyset_id: string; created: boolean }>`
+    SELECT * FROM public.create_keyset_form_idempotent(${form}::jsonb, ${requestId}, ${"a".repeat(64)})
+  `;
+  await expect
+    .poll(async () => {
+      const { rows } = await localDatabase.sql<{ blocked: boolean }>`
+        SELECT cardinality(pg_blocking_pids(${secondPid})) > 0 AS blocked
+      `;
+      return rows[0]?.blocked;
+    })
+    .toBe(true);
+  await first.sql`COMMIT`;
+  const retry = await secondResult;
+  await second.sql`COMMIT`;
+  expect(firstResult.rows[0]?.created).toBe(true);
+  expect(retry.rows).toEqual([{ keyset_id: firstResult.rows[0]?.keyset_id, created: false }]);
+  const { rows } = await localDatabase.sql<{ count: string }>`
+    SELECT count(*) FROM public.keysets WHERE colorway = ${colourway}
+  `;
+  expect(rows[0]?.count).toBe("1");
+});
+
 test("concurrent designer deletions cannot leave a keyset without designers", async ({
   localDatabase,
   testStack,
