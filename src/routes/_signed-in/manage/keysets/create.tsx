@@ -15,6 +15,13 @@ export const Route = createFileRoute("/_signed-in/manage/keysets/create")({
 
 // oxlint-disable-next-line react/only-export-components
 function CreateKeyset() {
-  const save = useSaveKeyset();
-  return <KeysetForm onSubmit={save} />;
+  const { submit, thumbnailError, clearThumbnailError, createConflict } = useSaveKeyset();
+  return (
+    <KeysetForm
+      onSubmit={submit}
+      createConflict={createConflict}
+      thumbnailError={thumbnailError}
+      onThumbnailChange={clearThumbnailError}
+    />
+  );
 }

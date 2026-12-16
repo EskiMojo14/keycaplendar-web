@@ -1,5 +1,7 @@
 import * as crypto from "node:crypto";
 
+import sharp from "sharp";
+
 import {
   authenticationFixtures,
   databaseFixtures,
@@ -28,10 +30,15 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
       .from("keysets")
       .delete()
       .in("colorway", [colourway, editedColourway])
-      .select("thumbnail")
+      .select("thumbnail, sales_graph, supplemental_images")
       .throwOnError();
     const paths = keysets
-      .map(({ thumbnail }) => new URL(thumbnail).pathname.split("/").at(-1))
+      .flatMap(({ thumbnail, sales_graph, supplemental_images }) => [
+        thumbnail,
+        ...(sales_graph ? [sales_graph] : []),
+        ...(supplemental_images ?? []),
+      ])
+      .map((url) => new URL(url).pathname.split("/").at(-1))
       .filter((path) => path !== undefined);
     if (!paths.length) return;
     const { error } = await bucket.remove(paths);
@@ -53,12 +60,48 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
   await icDate.pressSequentially("31/10/2019");
   await icDate.press("Tab");
   await page.getByRole("textbox", { name: "Details link" }).fill("https://example.com/details");
-  await page
-    .getByRole("button", { name: "Keyset image", exact: true })
-    .setInputFiles("test/common/fixtures/kat-lich.png");
+  const imageInput = page.getByRole("button", { name: "Keyset image", exact: true });
   const save = page
     .getByRole("toolbar", { name: "Edit history" })
     .getByRole("button", { name: "Save keyset" });
+  const smallImage = await sharp("test/common/fixtures/kat-lich.png").resize(120, 67).toBuffer();
+  await imageInput.setInputFiles({ name: "small.png", mimeType: "image/png", buffer: smallImage });
+  await save.click();
+  await expect(imageInput).toHaveAccessibleDescription(/Use an image at least 480 × 270 pixels/);
+  await expect(page.getByRole("textbox", { name: "Colourway" })).toHaveValue(colourway);
+  const largeImage = await sharp("test/common/fixtures/kat-lich.png")
+    .resize(960, 960)
+    .png()
+    .toBuffer();
+  const largeUpload = { name: "large.png", mimeType: "image/png", buffer: largeImage };
+  await imageInput.setInputFiles(largeUpload);
+  await expect(imageInput).not.toHaveAccessibleDescription(
+    /Use an image at least 480 × 270 pixels/,
+  );
+  await page.getByRole("button", { name: "Sales image", exact: true }).setInputFiles(largeUpload);
+  await page.getByRole("button", { name: "Add image" }).click();
+  const imageDialog = page.getByRole("dialog", { name: "Add image" });
+  await imageDialog.getByRole("button", { name: "Image", exact: true }).setInputFiles(largeUpload);
+  await imageDialog.getByRole("button", { name: "Save image" }).click();
+  await page.route(
+    "**/_serverFn/**",
+    async (route) => {
+      await route.fetch();
+      await route.abort("failed");
+    },
+    { times: 1 },
+  );
+  await save.click();
+  await expect(page.getByText("Could not save the keyset. Try saving again.")).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Colourway" })).toHaveValue(colourway);
+  const notes = page.getByRole("textbox", { name: "Notes" });
+  await notes.fill("Edits after an uncertain save");
+  await save.click();
+  await expect(page.getByRole("alert")).toContainText(
+    "An earlier attempt may already have saved this keyset.",
+  );
+  await expect(notes).toHaveValue("Edits after an uncertain save");
+  await notes.clear();
   await save.click();
   await expect(
     page.getByRole("heading", { name: `${katLich.profile} ${colourway}`, level: 1 }),
@@ -66,10 +109,16 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
 
   const { data: created } = await supabaseAdmin
     .from("keysets")
-    .select("id, thumbnail, seed_color")
+    .select("id, thumbnail, seed_color, sales_graph, supplemental_images")
     .eq("colorway", colourway)
     .single()
     .throwOnError();
+  const { count } = await supabaseAdmin
+    .from("keysets")
+    .select("id", { count: "exact", head: true })
+    .eq("colorway", colourway)
+    .throwOnError();
+  expect(count).toBe(1);
   expect(new URL(created.thumbnail).pathname).toMatch(
     /\/object\/public\/keyset-images\/[^/]+\.png$/,
   );
@@ -77,6 +126,16 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
   const image = await request.get(created.thumbnail);
   expect(image.ok()).toBe(true);
   expect(image.headers()["content-type"]).toBe("image/png");
+  const imageBytes = await image.body();
+  const metadata = await sharp(imageBytes).metadata();
+  expect([metadata.width, metadata.height]).toEqual([480, 270]);
+  expect(created.sales_graph).not.toBeNull();
+  expect(created.supplemental_images).toHaveLength(1);
+  for (const url of [created.sales_graph, ...created.supplemental_images]) {
+    if (url === null) throw new Error("Missing supporting image");
+    const supportingImage = await request.get(url);
+    expect(await supportingImage.body()).toEqual(largeImage);
+  }
 
   await page.getByRole("link", { name: "Edit keyset" }).click();
   await page.getByRole("textbox", { name: "Colourway" }).fill(editedColourway);
@@ -97,7 +156,33 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
   expect(edited.thumbnail).toBe(created.thumbnail);
   expect(edited.seed_color).toBe(created.seed_color);
 
+  testStack.defer(async () => {
+    const path = new URL(created.thumbnail).pathname.split("/").at(-1);
+    if (!path) throw new Error("Missing original thumbnail path");
+    const { error } = await bucket.remove([path]);
+    if (error) throw error;
+  });
+  if (created.sales_graph === null) throw new Error("Missing sales image");
   await page.getByRole("link", { name: "Edit keyset" }).click();
+  await page.getByRole("textbox", { name: "Keyset image" }).fill(created.sales_graph);
+  await save.click();
+  await expect(editedHeading).toBeVisible();
+  const { data: replaced } = await supabaseAdmin
+    .from("keysets")
+    .select("thumbnail, sales_graph")
+    .eq("id", created.id)
+    .single()
+    .throwOnError();
+  expect(replaced.thumbnail).not.toBe(created.sales_graph);
+  expect(replaced.sales_graph).toBe(created.sales_graph);
+  const replacement = await request.get(replaced.thumbnail);
+  const replacementMetadata = await sharp(await replacement.body()).metadata();
+  expect([replacementMetadata.width, replacementMetadata.height]).toEqual([480, 270]);
+  const unchangedSales = await request.get(created.sales_graph);
+  expect(await unchangedSales.body()).toEqual(largeImage);
+
+  await page.getByRole("link", { name: "Edit keyset" }).click();
+  await page.clock.install();
   const colourwayInput = page.getByRole("textbox", { name: "Colourway" });
   await colourwayInput.fill(`Unsaved ${suffix}`);
   await supabaseAdmin
@@ -106,7 +191,10 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
     .eq("id", created.id)
     .throwOnError();
   await save.click();
-  await expect(page.getByText(/This keyset changed since you opened it/)).toBeVisible();
+  const conflict = page.getByRole("alert").filter({ hasText: "This keyset changed" });
+  await expect(conflict).toBeVisible();
+  await page.clock.fastForward(6000);
+  await expect(conflict).toBeVisible();
   await expect(colourwayInput).toHaveValue(`Unsaved ${suffix}`);
   const { data: current } = await supabaseAdmin
     .from("keysets")

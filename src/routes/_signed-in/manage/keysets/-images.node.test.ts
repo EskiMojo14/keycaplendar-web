@@ -1,7 +1,12 @@
 import sharp from "sharp";
 import { expect, test } from "vite-plus/test";
 
-import { extractThumbnailSeed, readKeysetImage } from "./-images.server";
+import {
+  extractThumbnailSeed,
+  normaliseThumbnail,
+  readKeysetImage,
+  ThumbnailTooSmallError,
+} from "./-images.server";
 
 test.each(["http://127.0.0.1/image.png", "http://[::1]/image.png"])(
   "refuses to download a catalogue image from %s",
@@ -23,6 +28,63 @@ test("rejects a file with a valid signature but invalid image data", async () =>
     "image.png",
   );
   await expect(readKeysetImage(file, AbortSignal.timeout(1000))).rejects.toThrow(/png|input/i);
+});
+
+test("accepts AVIF declared by a compatible brand", async () => {
+  const image = await sharp({
+    create: { width: 2, height: 2, channels: 3, background: "#4285f4" },
+  })
+    .avif()
+    .toBuffer();
+  image.write("mif1", 8, "ascii");
+  const file = new File([image], "image.avif");
+  await expect(readKeysetImage(file, AbortSignal.timeout(1000))).resolves.toMatchObject({
+    type: "image/avif",
+    extension: "avif",
+  });
+});
+
+test("centre-crops and resizes a thumbnail before extracting its seed", async () => {
+  const centre = await sharp({
+    create: { width: 960, height: 540, channels: 3, background: "#4285f4" },
+  })
+    .png()
+    .toBuffer();
+  const source = await sharp({
+    create: { width: 960, height: 960, channels: 3, background: "#ff0000" },
+  })
+    .composite([{ input: centre, left: 0, top: 210 }])
+    .png()
+    .toBuffer();
+  const thumbnail = await normaliseThumbnail(source);
+  const metadata = await sharp(thumbnail).metadata();
+  expect(metadata.width).toBe(480);
+  expect(metadata.height).toBe(270);
+  await expect(extractThumbnailSeed(thumbnail)).resolves.toBe("#4285f4");
+});
+
+test("rejects a thumbnail that would require upscaling", async () => {
+  const source = await sharp({
+    create: { width: 479, height: 270, channels: 3, background: "#4285f4" },
+  })
+    .png()
+    .toBuffer();
+  await expect(normaliseThumbnail(source)).rejects.toBeInstanceOf(ThumbnailTooSmallError);
+});
+
+test("keeps animated thumbnail frames when resizing", async () => {
+  const pixels = Buffer.alloc(480 * 540 * 3);
+  pixels.fill(255, 480 * 270 * 3);
+  const source = await sharp(pixels, {
+    raw: { width: 480, height: 540, channels: 3, pageHeight: 270 },
+  })
+    .gif({ delay: [100, 100] })
+    .toBuffer();
+  const thumbnail = await normaliseThumbnail(source);
+  const metadata = await sharp(thumbnail, { animated: true }).metadata();
+  expect(metadata.pages).toBe(2);
+  expect(metadata.width).toBe(480);
+  expect(metadata.pageHeight).toBe(270);
 });
 
 test("extracts the seed from opaque thumbnail pixels", async () => {

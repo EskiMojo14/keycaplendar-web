@@ -10,19 +10,21 @@ const bem = BEMHelper("keyset-form");
 interface ImagePreviewProps {
   value: FileOrUrlValue;
   label: string;
+  crop?: boolean;
 }
 
 interface PreviewImageProps {
   src: string;
   label: string;
+  crop: boolean;
 }
 
-function PreviewImage({ src, label }: PreviewImageProps) {
+function PreviewImage({ src, label, crop }: PreviewImageProps) {
   const [failed, setFailed] = useState(false);
   if (failed) return <output>{copy.imagePreviewError}</output>;
   return (
     <img
-      {...bem({ element: "image-preview" })}
+      {...bem({ element: "image-preview", modifier: crop ? "thumbnail" : undefined })}
       src={src}
       alt={label}
       onError={() => setFailed(true)}
@@ -30,7 +32,7 @@ function PreviewImage({ src, label }: PreviewImageProps) {
   );
 }
 
-export function ImagePreview({ value, label }: ImagePreviewProps) {
+export function ImagePreview({ value, label, crop = false }: ImagePreviewProps) {
   const [fileUrl, setFileUrl] = useState<{ file: File; url: string } | null>(null);
 
   useEffect(() => {
@@ -52,5 +54,11 @@ export function ImagePreview({ value, label }: ImagePreviewProps) {
         : null;
 
   if (!src) return null;
-  return <PreviewImage key={src} src={src} label={label} />;
+  if (!crop) return <PreviewImage key={src} src={src} label={label} crop={false} />;
+  return (
+    <figure {...bem({ element: "thumbnail-preview" })}>
+      <PreviewImage key={src} src={src} label={label} crop />
+      <figcaption>{copy.thumbnailCropPreview}</figcaption>
+    </figure>
+  );
 }

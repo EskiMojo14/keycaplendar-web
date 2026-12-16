@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { catalogueFilterOptionsKey } from "#/routes/(keysets)/(explore)/-queries";
 import { isKeysetFamilyQuery } from "#/shared/lib/keyset-query-keys";
@@ -18,6 +18,10 @@ export function useSaveKeyset(id?: string, expectedVersion?: string) {
   const save = useServerFn(saveKeysetFn);
   const active = useRef(true);
   const saveError = useRef<string>(undefined);
+  const [staleDraft, setStaleDraft] = useState<{ id?: string; version?: string }>();
+  const [thumbnailError, setThumbnailError] = useState<string>();
+  const [createConflict, setCreateConflict] = useState(false);
+  const [createRequestId] = useState(() => crypto.randomUUID());
   useEffect(() => {
     active.current = true;
     return () => {
@@ -32,9 +36,11 @@ export function useSaveKeyset(id?: string, expectedVersion?: string) {
         dispatch(snackbarDismissed(saveError.current));
         saveError.current = undefined;
       }
+      setThumbnailError(undefined);
       const { thumbnail, supplemental_images, sales_graph, ...fields } = output;
       const data = new FormData();
       if (id !== undefined) data.set("id", id);
+      else data.set("create_request_id", createRequestId);
       if (expectedVersion !== undefined) data.set("expected_version", expectedVersion);
       data.set("fields", JSON.stringify(fields));
       data.set("thumbnail", thumbnail);
@@ -59,22 +65,38 @@ export function useSaveKeyset(id?: string, expectedVersion?: string) {
     },
     onError: (error) => {
       if (!active.current) return;
-      const message =
-        error.message === copy.imageSaveError || error.message === copy.staleSaveError
-          ? error.message
-          : copy.saveError;
+      if (error.message === copy.staleSaveError) {
+        setStaleDraft({ id, version: expectedVersion });
+        return;
+      }
+      if (error.message === copy.thumbnailSizeError) {
+        setThumbnailError(error.message);
+        return;
+      }
+      if (error.message === copy.createRetryConflict) {
+        setCreateConflict(true);
+        return;
+      }
+      const message = error.message === copy.imageSaveError ? error.message : copy.saveError;
       saveError.current = dispatch(
         showSnackbar({ message, sound: "error", showCloseButton: true }),
       );
     },
   });
 
-  return async (output: KeysetFormOutput) => {
+  const submit = async (output: KeysetFormOutput) => {
     try {
       await mutation.mutateAsync(output);
     } catch (error) {
       // Formisch retains the input, while the mutation owns user-facing feedback.
       console.error("Keyset submission failed.", error);
     }
+  };
+  return {
+    submit,
+    thumbnailError,
+    createConflict: id === undefined && createConflict,
+    clearThumbnailError: () => setThumbnailError(undefined),
+    isStale: id !== undefined && staleDraft?.id === id && staleDraft.version === expectedVersion,
   };
 }

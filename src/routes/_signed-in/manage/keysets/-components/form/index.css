@@ -55,6 +55,16 @@
     padding-block-end: 112px;
   }
 
+  &__conflict {
+    margin: 0;
+    padding: 16px;
+    border-radius: var(--md-sys-shape-corner-medium);
+    background: var(--md-sys-color-error-container);
+    color: var(--md-sys-color-on-error-container);
+    font: var(--md-sys-typescale-body-medium);
+    letter-spacing: var(--md-sys-typescale-body-medium-letter-spacing);
+  }
+
   &__mobile-toolbar.toolbar {
     display: none;
 
@@ -222,6 +232,20 @@
     block-size: auto;
     object-fit: contain;
     object-position: left;
+
+    &--thumbnail {
+      inline-size: min(100%, 28rem);
+      block-size: auto;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      object-position: center;
+    }
+  }
+
+  &__thumbnail-preview {
+    margin: 0;
+    font: var(--md-sys-typescale-body-small);
+    letter-spacing: var(--md-sys-typescale-body-small-letter-spacing);
   }
 
   &__sales-image-content {

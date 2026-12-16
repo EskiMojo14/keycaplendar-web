@@ -111,20 +111,34 @@ export const kitPriceSchema = v.object({
   ),
 });
 
+function sculptField(initialSculpt?: ReadonlyArray<string> | null) {
+  const initialText = initialSculpt?.join("-");
+  return v.pipe(
+    v.string(),
+    v.check(
+      (value) =>
+        (initialSculpt != null && value === initialText) ||
+        !value.trim() ||
+        value.split("-").every((label) => label.trim().length > 0),
+      copy.invalid.sculpt,
+    ),
+    v.transform((value) =>
+      initialSculpt != null && value === initialText
+        ? [...initialSculpt]
+        : value.trim()
+          ? value.split("-").map((label) => label.trim())
+          : null,
+    ),
+  );
+}
+
 const keysetFormFields = v.object({
   profile: requiredString(copy.required.profile),
   colorway: requiredString(copy.required.colorway),
   revision: optionalString,
   manufacturer: v.optional(optionalString, null),
   material: v.optional(optionalString, null),
-  sculpt: v.pipe(
-    v.string(),
-    v.check(
-      (value) => !value.trim() || value.split("-").every((label) => label.trim().length > 0),
-      copy.invalid.sculpt,
-    ),
-    v.transform((value) => (value.trim() ? value.split("-").map((label) => label.trim()) : null)),
-  ),
+  sculpt: sculptField(),
   designers: v.pipe(v.array(v.string()), v.nonEmpty(copy.required.designers)),
   ic_date: v.pipe(requiredString(copy.required.icDate), v.isoDate(copy.invalid.icDate)),
   details: v.pipe(
@@ -184,23 +198,26 @@ const keysetFormFields = v.object({
   ),
 });
 
-export const keysetFormSchema = v.pipe(
-  keysetFormFields,
-  v.forward(
-    v.partialCheck(
-      [["gb_launch"], ["gb_launch_precision"], ["gb_end"]],
-      isGroupBuyDateOrderValid,
-      copy.invalid.gbDateOrder,
+export const createKeysetFormSchema = (initialSculpt?: ReadonlyArray<string> | null) =>
+  v.pipe(
+    v.object({ ...keysetFormFields.entries, sculpt: sculptField(initialSculpt) }),
+    v.forward(
+      v.partialCheck(
+        [["gb_launch"], ["gb_launch_precision"], ["gb_end"]],
+        isGroupBuyDateOrderValid,
+        copy.invalid.gbDateOrder,
+      ),
+      ["gb_end"],
     ),
-    ["gb_end"],
-  ),
-  v.transform((input) => ({
-    ...input,
-    eta_precision: input.eta === null ? null : input.eta_precision,
-    original_eta_precision: input.original_eta === null ? null : input.original_eta_precision,
-    ship_date_precision: input.ship_date === null ? null : input.ship_date_precision,
-  })),
-);
+    v.transform((input) => ({
+      ...input,
+      eta_precision: input.eta === null ? null : input.eta_precision,
+      original_eta_precision: input.original_eta === null ? null : input.original_eta_precision,
+      ship_date_precision: input.ship_date === null ? null : input.ship_date_precision,
+    })),
+  );
+
+export const keysetFormSchema = createKeysetFormSchema();
 
 export const keysetSaveFields = v.pipe(
   v.object({

@@ -74,12 +74,19 @@ is also available on `keysets_with_status`. Store only the seed, not the derived
 style objects; this avoids decoding the image again or storing palettes for
 multiple contrast levels.
 
-The catalogue form decodes the thumbnail on the server, whether it came from a
-file, an external URL, or Storage. It extracts the seed from a sample at most
+The catalogue form centre-crops new thumbnails to 16:9 and resizes them to
+480 × 270 on the server, whether they came from a file or an external URL.
+New thumbnails must be large enough to avoid upscaling. The form previews the
+crop; supplemental and sales images retain their original resolution. Unchanged
+existing thumbnails remain unchanged.
+
+The form extracts the seed from a sample at most
 128 pixels on each side and saves it in the same transaction as the thumbnail
 URL. It decodes thumbnails up to 40 megapixels and samples the first frame of
 animated images. Thumbnails without a suitable colour store `null`. A selected
-primary palette colour still takes precedence.
+primary palette colour still takes precedence. An unchanged thumbnail retains
+its existing non-null seed, including when its external URL is imported into
+Storage.
 
 Keyset reads include their assigned colours, roles and hex values in the same
 request, including paginated catalogue results. Use the assigned primary's

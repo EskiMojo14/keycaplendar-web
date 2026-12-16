@@ -59,10 +59,16 @@ function EditKeyset() {
     ship_date_precision,
     notes,
   } = initialKeyset;
-  const save = useSaveKeyset(id, editor_version);
+  const { submit, isStale, thumbnailError, clearThumbnailError } = useSaveKeyset(
+    id,
+    editor_version,
+  );
   return (
     <KeysetForm
       key={id}
+      isStale={isStale}
+      thumbnailError={thumbnailError}
+      onThumbnailChange={clearThumbnailError}
       initialInput={{
         profile,
         colorway,
@@ -96,7 +102,7 @@ function EditKeyset() {
         ship_date_precision: ship_date_precision ?? "day",
         notes,
       }}
-      onSubmit={save}
+      onSubmit={submit}
     />
   );
 }
