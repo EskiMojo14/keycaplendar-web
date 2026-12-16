@@ -236,6 +236,8 @@ const config = defineConfig({
               "firebase-admin/**",
               "pg",
               "pg/**",
+              "sharp",
+              "sharp/**",
               "supabase",
               "supabase/**",
             ],

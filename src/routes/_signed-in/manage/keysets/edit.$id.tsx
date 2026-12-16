@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { KeysetForm } from "#/routes/_signed-in/manage/keysets/-components/form";
 import * as copy from "#/routes/_signed-in/manage/keysets/-copy";
 import { keysetEditorOptions } from "#/routes/_signed-in/manage/keysets/-query";
+import { useSaveKeyset } from "#/routes/_signed-in/manage/keysets/-use-save-keyset";
 import { pageMetadata } from "#/shared/lib/metadata";
 
 export const Route = createFileRoute("/_signed-in/manage/keysets/edit/$id")({
@@ -53,6 +54,7 @@ function EditKeyset() {
     ship_date_precision,
     notes,
   } = Route.useLoaderData();
+  const save = useSaveKeyset(id);
   return (
     <KeysetForm
       key={id}
@@ -89,7 +91,7 @@ function EditKeyset() {
         ship_date_precision: ship_date_precision ?? "day",
         notes,
       }}
-      onSubmit={(output) => console.log({ id, ...output })}
+      onSubmit={save}
     />
   );
 }

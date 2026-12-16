@@ -324,6 +324,9 @@ importers:
       required-react-context:
         specifier: ^1.4.1
         version: 1.4.1(react@19.3.1)
+      sharp:
+        specifier: 0.35.6
+        version: 0.35.6(@types/node@26.6.12)
       tanstack-meta:
         specifier: ^0.6.1
         version: 0.6.1

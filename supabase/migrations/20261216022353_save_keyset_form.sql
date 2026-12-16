@@ -37,12 +37,12 @@ BEGIN
   IF p_id IS NULL THEN
     INSERT INTO public.keysets (
       profile, colorway, revision, manufacturer, material, sculpt, ic_date, details,
-      thumbnail, supplemental_images, sales_graph, sales_graph_third_party, status_override,
+      thumbnail, seed_color, supplemental_images, sales_graph, sales_graph_third_party, status_override,
       gb_launch, gb_launch_precision, gb_end, eta, eta_precision, original_eta,
       original_eta_precision, shipped, ship_date, ship_date_precision, notes
     ) VALUES (
       fields.profile, fields.colorway, fields.revision, fields.manufacturer, fields.material,
-      fields.sculpt, fields.ic_date, fields.details, fields.thumbnail, fields.supplemental_images,
+      fields.sculpt, fields.ic_date, fields.details, fields.thumbnail, fields.seed_color, fields.supplemental_images,
       fields.sales_graph, fields.sales_graph_third_party, fields.status_override, fields.gb_launch,
       fields.gb_launch_precision, fields.gb_end, fields.eta, fields.eta_precision,
       fields.original_eta, fields.original_eta_precision, fields.shipped, fields.ship_date,
@@ -54,9 +54,7 @@ BEGIN
       profile = fields.profile, colorway = fields.colorway, revision = fields.revision,
       manufacturer = fields.manufacturer, material = fields.material, sculpt = fields.sculpt,
       ic_date = fields.ic_date, details = fields.details,
-      seed_color = CASE WHEN thumbnail IN (fields.thumbnail, p_form->>'thumbnail_source')
-        THEN seed_color ELSE NULL END,
-      thumbnail = fields.thumbnail,
+      thumbnail = fields.thumbnail, seed_color = fields.seed_color,
       supplemental_images = fields.supplemental_images, sales_graph = fields.sales_graph,
       sales_graph_third_party = fields.sales_graph_third_party,
       status_override = fields.status_override, gb_launch = fields.gb_launch,
