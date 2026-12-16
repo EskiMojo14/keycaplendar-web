@@ -9,6 +9,8 @@ import sharp from "sharp";
 import { imageToSeedColors } from "#/shared/lib/palette/image-palette";
 
 const imageLimit = 8 * 1024 * 1024;
+export class KeysetImageValidationError extends Error {}
+
 const allowedIpv6 = new net.BlockList();
 allowedIpv6.addSubnet("2000::", 3, "ipv6");
 const nonPublicIps = new net.BlockList();
@@ -88,9 +90,13 @@ async function downloadImage(source: string, signal: AbortSignal) {
       url = new URL(response.headers.location, url);
       continue;
     }
-    if (status !== 200 || Number(response.headers["content-length"]) > imageLimit) {
+    if (Number(response.headers["content-length"]) > imageLimit) {
       response.destroy();
-      throw new Error(`Image response was unsuccessful or too large (HTTP ${status}).`);
+      throw new KeysetImageValidationError("Image exceeds the size limit.");
+    }
+    if (status !== 200) {
+      response.destroy();
+      throw new Error(`Image response was unsuccessful (HTTP ${status}).`);
     }
 
     let size = 0;
@@ -98,7 +104,7 @@ async function downloadImage(source: string, signal: AbortSignal) {
     for await (const chunk of response) {
       if (!Buffer.isBuffer(chunk)) throw new Error("Expected binary image data.");
       size += chunk.length;
-      if (size > imageLimit) throw new Error("Image exceeds the size limit.");
+      if (size > imageLimit) throw new KeysetImageValidationError("Image exceeds the size limit.");
       chunks.push(chunk);
     }
     return Buffer.concat(chunks, size);
@@ -140,19 +146,23 @@ function imageFormat(bytes: Buffer) {
       }
     }
   }
-  throw new Error("Unsupported image format.");
+  throw new KeysetImageValidationError("Unsupported image format.");
 }
 
 export async function readKeysetImage(source: File | string, signal: AbortSignal) {
   if (source instanceof File && source.size > imageLimit) {
-    throw new Error("Image exceeds the size limit.");
+    throw new KeysetImageValidationError("Image exceeds the size limit.");
   }
   const bytes =
     typeof source === "string"
       ? await downloadImage(source, signal)
       : Buffer.from(await source.arrayBuffer());
   const format = imageFormat(bytes);
-  await sharp(bytes, { limitInputPixels: 40_000_000 }).resize(1, 1).raw().toBuffer();
+  try {
+    await sharp(bytes, { limitInputPixels: 40_000_000 }).resize(1, 1).raw().toBuffer();
+  } catch (error) {
+    throw new KeysetImageValidationError("Image could not be decoded.", { cause: error });
+  }
   return { bytes, ...format };
 }
 

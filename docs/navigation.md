@@ -120,7 +120,8 @@ toolbars also show an **Edit keyset** FAB for these roles, including while
 saved-set status loads or fails. These are native internal links to
 `/manage/keysets/create` and `/manage/keysets/edit/$id`, behind the editor/admin
 route guard. The keyset editor hides the navigation FAB and provides **Save keyset**
-in its floating edit toolbar; it submits the form and currently logs its values.
+in its floating edit toolbar; it persists the form and opens the saved keyset's
+detail page.
 Detail toolbars replace bottom navigation on mobile; desktop details retain the
 Add action.
 

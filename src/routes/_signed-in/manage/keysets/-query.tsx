@@ -6,11 +6,17 @@ import { batchQuery } from "#/shared/lib/supabase";
 import type { AppSupabaseClient } from "#types/supabase";
 
 import { seedColourSchema } from "./-constants";
-import { thumbnailSizeError } from "./-copy";
+import { thumbnailInvalidError, thumbnailSizeError } from "./-copy";
 
 export class ThumbnailCandidateSizeError extends Error {
   constructor() {
     super(thumbnailSizeError);
+  }
+}
+
+export class ThumbnailCandidateImageError extends Error {
+  constructor() {
+    super(thumbnailInvalidError);
   }
 }
 
@@ -40,7 +46,16 @@ export function thumbnailCandidatesOptions(image: File | string, id: string | un
         body,
         signal,
       });
-      if (response.status === 422) throw new ThumbnailCandidateSizeError();
+      if (response.status === 422) {
+        const result = v.parse(
+          v.object({ code: v.picklist(["too-small", "invalid"]) }),
+          await response.json(),
+        );
+        if (result.code === "too-small") {
+          throw new ThumbnailCandidateSizeError();
+        }
+        throw new ThumbnailCandidateImageError();
+      }
       if (!response.ok) throw new Error(`Thumbnail colour request failed (${response.status}).`);
       return v.parse(v.pipe(v.array(seedColourSchema), v.maxLength(4)), await response.json());
     },

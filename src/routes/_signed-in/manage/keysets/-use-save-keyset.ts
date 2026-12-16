@@ -21,6 +21,7 @@ export function useSaveKeyset(id?: string, expectedVersion?: string) {
   const [staleDraft, setStaleDraft] = useState<{ id?: string; version?: string }>();
   const [thumbnailError, setThumbnailError] = useState<string>();
   const [createConflict, setCreateConflict] = useState(false);
+  const [missingConflict, setMissingConflict] = useState(false);
   const [createRequestId] = useState(() => crypto.randomUUID());
   useEffect(() => {
     active.current = true;
@@ -77,6 +78,10 @@ export function useSaveKeyset(id?: string, expectedVersion?: string) {
         setCreateConflict(true);
         return;
       }
+      if (error.message === copy.missingSaveError) {
+        setMissingConflict(true);
+        return;
+      }
       const message = error.message === copy.imageSaveError ? error.message : copy.saveError;
       saveError.current = dispatch(
         showSnackbar({ message, sound: "error", showCloseButton: true }),
@@ -96,6 +101,7 @@ export function useSaveKeyset(id?: string, expectedVersion?: string) {
     submit,
     thumbnailError,
     createConflict: id === undefined && createConflict,
+    missingConflict: id !== undefined && missingConflict,
     clearThumbnailError: () => setThumbnailError(undefined),
     isStale: id !== undefined && staleDraft?.id === id && staleDraft.version === expectedVersion,
   };

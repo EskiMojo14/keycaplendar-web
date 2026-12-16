@@ -10,6 +10,7 @@ import { Dialog, DialogContent } from "#/shared/components/dialog";
 import { FileOrUrlInput } from "#/shared/components/file-or-url-input";
 import type { FileOrUrlValue } from "#/shared/components/file-or-url-input";
 import { DraggableList } from "#/shared/components/list/draggable";
+import { Menu, MenuItem } from "#/shared/components/menu";
 import { MdSymbol } from "#/shared/components/symbol";
 
 import * as copy from "./copy";
@@ -66,16 +67,47 @@ export function SupplementalImages({ form, onEdit }: SupplementalImagesProps) {
                 icon={<MdSymbol>edit</MdSymbol>}
                 onClick={() => onEdit(index)}
               />
-              <IconButton
-                color="standard"
-                tooltip={copy.fields.deleteSupplementalImage(item.name)}
-                disabled={form.isSubmitting}
-                icon={<MdSymbol>delete</MdSymbol>}
-                onClick={() => {
-                  f.remove(form, { path: ["supplemental_images"], at: index });
-                  queueMicrotask(() => addRef.current?.focus());
-                }}
-              />
+              <Menu
+                align="end"
+                // oxlint-disable-next-line react/no-unstable-nested-components
+                trigger={(props) => (
+                  <IconButton
+                    {...props}
+                    color="standard"
+                    tooltip={copy.fields.moreSupplementalImageActions(item.name)}
+                    disabled={form.isSubmitting}
+                    icon={<MdSymbol>more_vert</MdSymbol>}
+                  />
+                )}
+              >
+                <MenuItem
+                  icon={<MdSymbol>arrow_upward</MdSymbol>}
+                  disabled={index === 0}
+                  onClick={() =>
+                    f.move(form, { path: ["supplemental_images"], from: index, to: index - 1 })
+                  }
+                >
+                  {copy.fields.moveSupplementalImageUp}
+                </MenuItem>
+                <MenuItem
+                  icon={<MdSymbol>arrow_downward</MdSymbol>}
+                  disabled={index === items.length - 1}
+                  onClick={() =>
+                    f.move(form, { path: ["supplemental_images"], from: index, to: index + 1 })
+                  }
+                >
+                  {copy.fields.moveSupplementalImageDown}
+                </MenuItem>
+                <MenuItem
+                  icon={<MdSymbol>delete</MdSymbol>}
+                  onClick={() => {
+                    f.remove(form, { path: ["supplemental_images"], at: index });
+                    queueMicrotask(() => addRef.current?.focus());
+                  }}
+                >
+                  {copy.fields.deleteSupplementalImage(item.name)}
+                </MenuItem>
+              </Menu>
             </>
           )}
         </DraggableList>

@@ -205,7 +205,11 @@ export function ListingDialog({ form, index, vendors, regions, onClose }: Listin
                   label={copy.fields.vendor}
                   name={field.props.name}
                   ref={field.props.ref}
-                  options={vendors}
+                  options={
+                    field.input && !vendors.some((option) => option.value === field.input)
+                      ? [...vendors, { value: field.input, label: field.input }]
+                      : vendors
+                  }
                   value={field.input}
                   onValueChange={field.onChange}
                   required

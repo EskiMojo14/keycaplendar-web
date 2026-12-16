@@ -60,7 +60,7 @@ function EditKeyset() {
     ship_date_precision,
     notes,
   } = initialKeyset;
-  const { submit, isStale, thumbnailError, clearThumbnailError } = useSaveKeyset(
+  const { submit, isStale, missingConflict, thumbnailError, clearThumbnailError } = useSaveKeyset(
     id,
     editor_version,
   );
@@ -69,6 +69,7 @@ function EditKeyset() {
       key={id}
       keysetId={id}
       isStale={isStale}
+      missingConflict={missingConflict}
       thumbnailError={thumbnailError}
       onThumbnailChange={clearThumbnailError}
       initialInput={{

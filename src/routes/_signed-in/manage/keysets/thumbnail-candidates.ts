@@ -4,6 +4,7 @@ import * as v from "valibot";
 import { supplementalImageSchema } from "#/routes/_signed-in/manage/keysets/-constants";
 import {
   extractThumbnailSeeds,
+  KeysetImageValidationError,
   normaliseThumbnail,
   readKeysetImage,
   ThumbnailTooSmallError,
@@ -56,17 +57,26 @@ export const Route = createFileRoute("/_signed-in/manage/keysets/thumbnail-candi
             source = new File([image], path);
           }
         }
-        const image = await readKeysetImage(source, AbortSignal.timeout(15_000));
+        let image;
+        try {
+          image = await readKeysetImage(source, AbortSignal.timeout(15_000));
+        } catch (error) {
+          if (!(error instanceof KeysetImageValidationError)) throw error;
+          return Response.json(
+            { code: "invalid" },
+            { status: 422, headers: { "Cache-Control": "private, no-store" } },
+          );
+        }
         try {
           const bytes = unchanged ? image.bytes : await normaliseThumbnail(image.bytes);
           const candidates = await extractThumbnailSeeds(bytes);
           return Response.json(candidates, { headers: { "Cache-Control": "private, no-store" } });
         } catch (error) {
           if (error instanceof ThumbnailTooSmallError) {
-            return new Response(null, {
-              status: 422,
-              headers: { "Cache-Control": "private, no-store" },
-            });
+            return Response.json(
+              { code: "too-small" },
+              { status: 422, headers: { "Cache-Control": "private, no-store" } },
+            );
           }
           throw error;
         }

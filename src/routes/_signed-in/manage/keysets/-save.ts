@@ -217,7 +217,9 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
           : error.code === "P0001" &&
               error.message === "The original create request may already have saved"
             ? copy.createRetryConflict
-            : copy.saveError,
+            : error.code === "P0002"
+              ? copy.missingSaveError
+              : copy.saveError,
       );
     }
     if (typeof result.data === "string") return result.data;

@@ -3,6 +3,7 @@ import { expect, test } from "vite-plus/test";
 
 import {
   extractThumbnailSeed,
+  KeysetImageValidationError,
   normaliseThumbnail,
   readKeysetImage,
   ThumbnailTooSmallError,
@@ -27,7 +28,9 @@ test("rejects a file with a valid signature but invalid image data", async () =>
     [new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])],
     "image.png",
   );
-  await expect(readKeysetImage(file, AbortSignal.timeout(1000))).rejects.toThrow(/png|input/i);
+  await expect(readKeysetImage(file, AbortSignal.timeout(1000))).rejects.toBeInstanceOf(
+    KeysetImageValidationError,
+  );
 });
 
 test("accepts AVIF declared by a compatible brand", async () => {

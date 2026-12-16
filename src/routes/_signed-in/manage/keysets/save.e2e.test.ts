@@ -21,6 +21,7 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
   supabaseAdmin,
   request,
 }) => {
+  test.slow();
   const suffix = crypto.randomUUID();
   const colourway = `New ${suffix}`;
   const editedColourway = `Edited ${suffix}`;
@@ -68,16 +69,26 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
   const smallImage = await sharp("test/common/fixtures/kat-lich.png").resize(120, 67).toBuffer();
   await imageInput.setInputFiles({ name: "small.png", mimeType: "image/png", buffer: smallImage });
   await save.click();
-  await expect(page.getByText("Use an image at least 480 × 270 pixels.")).toBeVisible();
+  await expect(imageInput).toHaveAccessibleDescription(/Use an image at least 480 × 270 pixels\./);
   await expect(page.getByRole("button", { name: "Retry", exact: true })).toHaveCount(0);
   await expect(page.getByRole("textbox", { name: "Colourway" })).toHaveValue(colourway);
+  await imageInput.setInputFiles({
+    name: "unsupported.svg",
+    mimeType: "image/svg+xml",
+    buffer: Buffer.from("Not an image"),
+  });
+  await save.click();
+  await expect(imageInput).toHaveAccessibleDescription(/Use a valid PNG, JPEG, WebP, GIF, or AVIF/);
+  await expect(page.getByRole("button", { name: "Retry", exact: true })).toHaveCount(0);
   const largeImage = await sharp("test/common/fixtures/kat-lich.png")
     .resize(960, 960)
     .png()
     .toBuffer();
   const largeUpload = { name: "large.png", mimeType: "image/png", buffer: largeImage };
   await imageInput.setInputFiles(largeUpload);
-  await expect(page.getByText("Use an image at least 480 × 270 pixels.")).toHaveCount(0);
+  await expect(imageInput).not.toHaveAccessibleDescription(
+    /Use an image at least 480 × 270 pixels\./,
+  );
   await page.getByRole("button", { name: "Sales image", exact: true }).setInputFiles(largeUpload);
   const thumbnailSource = `${suffix}.png`;
   testStack.defer(async () => {
