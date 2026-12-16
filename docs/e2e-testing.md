@@ -271,5 +271,6 @@ Register multiple models in one `createTest` map when a scenario spans pages or 
 each fixture is constructed with the same test-scoped Playwright page.
 
 On failure, Playwright retains a trace under `test-results/` for debugging.
+CI uploads that directory as the `e2e-test-results` artifact for seven days.
 The shared `expect` also provides `await expect(context).toHaveCookie(name,
 value)` and `.not.toHaveCookie(name)`; both retry until the assertion passes.

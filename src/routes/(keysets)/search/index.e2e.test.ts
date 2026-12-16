@@ -710,6 +710,8 @@ authenticatedTest(
     await page.reload();
     await expect(page.getByRole("heading", { name: "No keysets found" })).toBeVisible();
     await page.getByRole("link", { name: "My Sets", exact: true }).click();
+    await expect(page).toHaveURL(/\/my-sets\/favorites(?:\?|$)/);
+    await expect(page.getByRole("heading", { name: "No favourite sets yet" })).toBeVisible();
     await page.getByRole("link", { name: "Hidden", exact: true }).click();
     await page.getByRole("link", { name: "WS Mizu" }).click();
     await hidden.click();
@@ -717,8 +719,13 @@ authenticatedTest(
     await expect(hidden).toHaveAttribute("aria-disabled", "false");
     await expect.poll(isHidden).toBe(false);
     await page.goBack();
+    await expect(page).toHaveURL(/\/my-sets\/hidden(?:\?|$)/);
+    await expect(page.getByRole("heading", { name: "No hidden sets yet" })).toBeVisible();
     await page.goBack();
+    await expect(page).toHaveURL(/\/my-sets\/favorites(?:\?|$)/);
+    await expect(page.getByRole("heading", { name: "No favourite sets yet" })).toBeVisible();
     await page.goBack();
+    await expect(page).toHaveURL(/\/search\?query=Mizu$/);
     await expect(page.getByRole("link", { name: "WS Mizu" })).toBeVisible();
   },
 );
