@@ -25,7 +25,13 @@ export function positionPopover(
   if (constrainToAnchorSide) {
     const spaceAbove = Math.max(0, target.top - gap - 8);
     const spaceBelow = Math.max(0, window.innerHeight - target.bottom - gap - 8);
-    above = popover.scrollHeight > spaceBelow && spaceAbove > spaceBelow;
+    popover.style.removeProperty("--menu-max-height");
+    const maxHeight = Number.parseFloat(getComputedStyle(popover).maxBlockSize);
+    const desiredHeight = Math.min(
+      popover.scrollHeight,
+      Number.isNaN(maxHeight) ? Infinity : maxHeight,
+    );
+    above = desiredHeight > spaceBelow && spaceAbove > spaceBelow;
     const availableSpace = above ? spaceAbove : spaceBelow;
     popover.style.setProperty("--menu-max-height", `${availableSpace}px`);
     popover.style.setProperty(

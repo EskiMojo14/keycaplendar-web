@@ -95,8 +95,8 @@ const options = [
   keep the label floated.
 - The suggestion list opens below the whole field, including supporting or
   error text, so the message remains visible. It flips above when that gives
-  more room and the list does not fit below. The list scrolls within roughly
-  eight standard-height options, or less when viewport space is limited.
+  more room and the capped list does not fit below. The list scrolls within
+  roughly eight standard-height options, or less when viewport space is limited.
 
 ## Freeform autocomplete
 
