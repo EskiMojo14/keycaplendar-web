@@ -388,6 +388,17 @@ export const EditConflict = Edit.extend({
   },
 });
 
+export const MissingKeysetConflict = Edit.extend({
+  args: { missingConflict: true },
+  play: async ({ canvas, userEvent }) => {
+    const colourway = canvas.getByRole("textbox", { name: "Colourway" });
+    await userEvent.clear(colourway);
+    await userEvent.type(colourway, "Unsaved draft");
+    await expect(canvas.getByRole("alert")).toHaveTextContent("This keyset no longer exists");
+    await expect(colourway).toHaveValue("Unsaved draft");
+  },
+});
+
 export const CreateRetryConflict = Create.extend({
   args: { createConflict: true },
   play: async ({ canvas }) => {
@@ -899,6 +910,21 @@ export const ImageThemeColourError = Edit.extend({
   },
 });
 
+export const SavedColourWithUnavailableImage = ImageThemeColourError.extend({
+  args: {
+    initialInput: { ...Edit.input.args.initialInput, seed_color: "#123456" },
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    await canvas.findByRole("alert");
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await waitFor(async () => {
+      await expect(args.onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ seed_color: "#123456" }),
+      );
+    });
+  },
+});
+
 export const ImageThemeColourRetry = Edit.extend({
   beforeEach({ msw }) {
     let attempts = 0;
@@ -1282,13 +1308,25 @@ export const SupplementalImages = Edit.extend({
       await expect(images.getAllByRole("listitem")[0]).toHaveTextContent("second.svg");
       await expect(handle).toHaveFocus();
     });
+    await userEvent.click(canvas.getByRole("button", { name: "More actions for second.svg" }));
+    await expect(canvas.getByRole("menuitem", { name: "Move up" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    await userEvent.click(canvas.getByRole("menuitem", { name: "Move down" }));
+    const imageList = within(canvas.getByRole("region", { name: "Supplemental images" }));
+    await expect(imageList.getAllByRole("listitem")[0]).toHaveTextContent("first.svg");
+    await userEvent.click(canvas.getByRole("button", { name: "More actions for second.svg" }));
+    await userEvent.click(canvas.getByRole("menuitem", { name: "Move up" }));
+    await expect(imageList.getAllByRole("listitem")[0]).toHaveTextContent("second.svg");
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
     await waitFor(async () => {
       await expect(args.onSubmit).toHaveBeenCalledWith(
         expect.objectContaining({ supplemental_images: [second, first] }),
       );
     });
-    await userEvent.click(canvas.getByRole("button", { name: "Delete first.svg" }));
+    await userEvent.click(canvas.getByRole("button", { name: "More actions for first.svg" }));
+    await userEvent.click(canvas.getByRole("menuitem", { name: "Delete first.svg" }));
     await waitFor(async () => {
       await expect(canvas.getByRole("button", { name: "Add image" })).toHaveFocus();
     });
@@ -1341,7 +1379,8 @@ export const SupplementalImageHistory = Edit.extend({
         expect.objectContaining({ supplemental_images: [second, first] }),
       );
     });
-    await userEvent.click(canvas.getByRole("button", { name: "Delete first.svg" }));
+    await userEvent.click(canvas.getByRole("button", { name: "More actions for first.svg" }));
+    await userEvent.click(canvas.getByRole("menuitem", { name: "Delete first.svg" }));
     await userEvent.click(canvas.getByRole("button", { name: "Undo" }));
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
     await waitFor(async () => {
@@ -1413,9 +1452,8 @@ export const ThumbnailTooSmall = Edit.extend({
 export const ThumbnailCandidateTooSmall = Edit.extend({
   beforeEach({ msw }) {
     msw.use(
-      http.post(
-        "*/manage/keysets/thumbnail-candidates",
-        () => new HttpResponse(null, { status: 422 }),
+      http.post("*/manage/keysets/thumbnail-candidates", () =>
+        HttpResponse.json({ code: "too-small" }, { status: 422 }),
       ),
     );
   },
@@ -1425,6 +1463,27 @@ export const ThumbnailCandidateTooSmall = Edit.extend({
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
     await waitFor(async () => {
       await expect(canvas.getByRole("textbox", { name: "Colourway" })).toBeEnabled();
+    });
+    await expect(args.onSubmit).not.toHaveBeenCalled();
+  },
+});
+
+export const ThumbnailCandidateInvalid = Edit.extend({
+  beforeEach({ msw }) {
+    msw.use(
+      http.post("*/manage/keysets/thumbnail-candidates", () =>
+        HttpResponse.json({ code: "invalid" }, { status: 422 }),
+      ),
+    );
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    await expect(await canvas.findByRole("alert")).toHaveTextContent("Use a valid PNG");
+    await expect(canvas.queryByRole("button", { name: "Retry" })).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await waitFor(async () => {
+      await expect(
+        canvas.getByRole("textbox", { name: "Keyset image" }),
+      ).toHaveAccessibleDescription(/Use a valid PNG/);
     });
     await expect(args.onSubmit).not.toHaveBeenCalled();
   },

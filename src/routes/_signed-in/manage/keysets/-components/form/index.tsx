@@ -9,7 +9,12 @@ import {
   useSuspenseQueries,
   useSuspenseQuery,
 } from "@tanstack/react-query";
-import { CatchBoundary, getRouteApi, type ErrorComponentProps } from "@tanstack/react-router";
+import {
+  CatchBoundary,
+  ClientOnly,
+  getRouteApi,
+  type ErrorComponentProps,
+} from "@tanstack/react-router";
 import { Suspense, useRef, useState } from "react";
 import BEMHelper from "react-bem-helper";
 import type * as v from "valibot";
@@ -26,9 +31,14 @@ import { ProfileDialogs } from "#/routes/_signed-in/manage/data/profiles/-compon
 import { VendorDialogs } from "#/routes/_signed-in/manage/data/vendors/-components/form";
 import { getAllVendors } from "#/routes/_signed-in/manage/data/vendors/-query";
 import { keysetFormId, keysetFormSchema } from "#/routes/_signed-in/manage/keysets/-constants";
-import { createRetryConflict, staleSaveError } from "#/routes/_signed-in/manage/keysets/-copy";
+import {
+  createRetryConflict,
+  missingSaveError,
+  staleSaveError,
+} from "#/routes/_signed-in/manage/keysets/-copy";
 import {
   getAllProfileOptions,
+  ThumbnailCandidateImageError,
   ThumbnailCandidateSizeError,
   thumbnailCandidatesOptions,
 } from "#/routes/_signed-in/manage/keysets/-query";
@@ -77,6 +87,7 @@ export interface Props {
   isStale?: boolean;
   createConflict?: boolean;
   thumbnailError?: string;
+  missingConflict?: boolean;
   onThumbnailChange?: () => void;
   initialInput?: Omit<v.InferInput<typeof keysetFormSchema>, "sculpt"> & {
     sculpt?: string | null;
@@ -138,7 +149,10 @@ function SeedCandidates({
 
 function SeedCandidatesError({ error, reset }: ErrorComponentProps) {
   const queryReset = useQueryErrorResetBoundary();
-  if (error instanceof ThumbnailCandidateSizeError) {
+  if (
+    error instanceof ThumbnailCandidateSizeError ||
+    error instanceof ThumbnailCandidateImageError
+  ) {
     return (
       <p {...bem({ element: "seed-message" })} role="alert">
         {error.message}
@@ -209,12 +223,21 @@ export function KeysetForm({
   isStale = false,
   createConflict = false,
   thumbnailError,
+  missingConflict = false,
   onThumbnailChange,
 }: Props) {
   const { supabase } = routeApi.useRouteContext();
   const dispatch = useAppDispatch();
   const queryClient = useQueryClient();
   const [seedError, setSeedError] = useState(false);
+  const [thumbnailValidationError, setThumbnailValidationError] = useState<string>();
+  const createAttempts = useRef<
+    Array<{
+      thumbnail: File | string;
+      selectedSeed: string | null;
+      resolvedSeed: string | null;
+    }>
+  >([]);
   const addProfileRef = useRef<HTMLButtonElement>(null);
   const addDesignerRef = useRef<HTMLButtonElement>(null);
   const addVendorRef = useRef<HTMLButtonElement>(null);
@@ -390,19 +413,48 @@ export function KeysetForm({
           }
         }}
         onSubmit={async (output) => {
-          let candidates: Array<string>;
-          try {
-            const options = thumbnailCandidatesOptions(output.thumbnail, keysetId);
-            candidates = await queryClient.query({ ...options, staleTime: "static" });
-          } catch (error) {
-            console.error("Could not find thumbnail colours.", error);
-            setSeedError(true);
-            return;
+          setThumbnailValidationError(undefined);
+          let resolvedSeed = output.seed_color;
+          const previous = createAttempts.current.find(
+            (attempt) =>
+              attempt.thumbnail === output.thumbnail && attempt.selectedSeed === output.seed_color,
+          );
+          if (keysetId === undefined && previous) {
+            resolvedSeed = previous.resolvedSeed;
+          } else if (resolvedSeed === null) {
+            try {
+              const options = thumbnailCandidatesOptions(output.thumbnail, keysetId);
+              const candidates = await queryClient.query({ ...options, staleTime: "static" });
+              resolvedSeed = candidates[0] ?? null;
+            } catch (error) {
+              console.error("Could not find thumbnail colours.", error);
+              if (
+                error instanceof ThumbnailCandidateSizeError ||
+                error instanceof ThumbnailCandidateImageError
+              ) {
+                setThumbnailValidationError(error.message);
+              } else {
+                setSeedError(true);
+              }
+              return;
+            }
           }
           setSeedError(false);
-          await onSubmit({ ...output, seed_color: output.seed_color ?? candidates[0] ?? null });
+          if (keysetId === undefined && !previous) {
+            createAttempts.current.push({
+              thumbnail: output.thumbnail,
+              selectedSeed: output.seed_color,
+              resolvedSeed,
+            });
+          }
+          await onSubmit({ ...output, seed_color: resolvedSeed });
         }}
       >
+        {missingConflict && (
+          <p {...bem({ element: "conflict" })} role="alert">
+            {missingSaveError}
+          </p>
+        )}
         {isStale && (
           <p {...bem({ element: "conflict" })} role="alert">
             {staleSaveError}
@@ -442,12 +494,16 @@ export function KeysetForm({
                   leadingIcon={<MdSymbol>keyboard_keys</MdSymbol>}
                   name={field.props.name}
                   ref={field.props.ref}
-                  options={profileOptions}
+                  options={
+                    field.input && !profileOptions.some((option) => option.value === field.input)
+                      ? [...profileOptions, { value: field.input, label: field.input }]
+                      : profileOptions
+                  }
                   value={field.input}
                   onValueChange={field.onChange}
                   placeholder={copy.fields.profilePlaceholder}
                   required
-                  disabled={form.isSubmitting}
+                  disabled={form.isSubmitting && !form.isValidating}
                   error={f.getDeepError(form, { path: ["profile"] }) ?? undefined}
                 />
               )}
@@ -473,7 +529,7 @@ export function KeysetForm({
                 leadingIcon={<MdSymbol>palette</MdSymbol>}
                 value={field.input}
                 required
-                disabled={form.isSubmitting}
+                disabled={form.isSubmitting && !form.isValidating}
                 error={f.getDeepError(form, { path: ["colorway"] }) ?? undefined}
               />
             )}
@@ -512,7 +568,7 @@ export function KeysetForm({
                     value={selected}
                     onValueChange={(values) => field.onChange([...values])}
                     required
-                    disabled={form.isSubmitting}
+                    disabled={form.isSubmitting && !form.isValidating}
                     error={f.getDeepError(form, { path: ["designers"] }) ?? undefined}
                   />
                 );
@@ -574,7 +630,7 @@ export function KeysetForm({
                 leadingIcon={<MdSymbol>link</MdSymbol>}
                 value={field.input}
                 required
-                disabled={form.isSubmitting}
+                disabled={form.isSubmitting && !form.isValidating}
                 error={f.getDeepError(form, { path: ["details"] }) ?? undefined}
               />
             )}
@@ -656,43 +712,50 @@ export function KeysetForm({
                 field.onChange(value ?? undefined);
                 seed.onChange(null);
                 setSeedError(false);
+                setThumbnailValidationError(undefined);
               }}
               required
               disabled={form.isSubmitting && !form.isValidating}
-              error={f.getDeepError(form, { path: ["thumbnail"] }) ?? thumbnailError}
+              error={
+                f.getDeepError(form, { path: ["thumbnail"] }) ??
+                thumbnailValidationError ??
+                thumbnailError
+              }
             >
               <ImagePreview value={field.input ?? null} label={copy.imagePreview} crop />
-              {(candidateOptions || seedError) && (
+              {!thumbnailValidationError && (candidateOptions || seedError) && (
                 <fieldset {...bem({ element: "seed-colours" })} disabled={form.isSubmitting}>
                   <legend>{copy.fields.seedColour}</legend>
                   <p {...bem({ element: "seed-help" })}>{copy.fields.seedColourHelp}</p>
                   {candidateOptions && candidateImage ? (
-                    <QueryErrorResetBoundary>
-                      {() => (
-                        <CatchBoundary
-                          getResetKey={() => JSON.stringify(candidateOptions.queryKey)}
-                          onCatch={(error) =>
-                            console.error("Could not find thumbnail colours.", error)
-                          }
-                          errorComponent={SeedCandidatesError}
-                        >
-                          <Suspense fallback={<SeedCandidatesLoading />}>
-                            <SeedCandidates
-                              image={candidateImage}
-                              keysetId={keysetId}
-                              value={seedValue}
-                              savedColour={
-                                candidateImage === initialInput?.thumbnail
-                                  ? (initialInput.seed_color ?? null)
-                                  : null
-                              }
-                              disabled={form.isSubmitting}
-                              onChange={seed.onChange}
-                            />
-                          </Suspense>
-                        </CatchBoundary>
-                      )}
-                    </QueryErrorResetBoundary>
+                    <ClientOnly fallback={<SeedCandidatesLoading />}>
+                      <QueryErrorResetBoundary>
+                        {() => (
+                          <CatchBoundary
+                            getResetKey={() => JSON.stringify(candidateOptions.queryKey)}
+                            onCatch={(error) =>
+                              console.error("Could not find thumbnail colours.", error)
+                            }
+                            errorComponent={SeedCandidatesError}
+                          >
+                            <Suspense fallback={<SeedCandidatesLoading />}>
+                              <SeedCandidates
+                                image={candidateImage}
+                                keysetId={keysetId}
+                                value={seedValue}
+                                savedColour={
+                                  candidateImage === initialInput?.thumbnail
+                                    ? (initialInput.seed_color ?? null)
+                                    : null
+                                }
+                                disabled={form.isSubmitting}
+                                onChange={seed.onChange}
+                              />
+                            </Suspense>
+                          </CatchBoundary>
+                        )}
+                      </QueryErrorResetBoundary>
+                    </ClientOnly>
                   ) : (
                     <p {...bem({ element: "seed-message" })} role="alert">
                       {copy.fields.seedColourError}
@@ -739,7 +802,7 @@ export function KeysetForm({
                       ref={field.props.ref}
                       value={field.input ?? null}
                       onValueChange={field.onChange}
-                      disabled={form.isSubmitting}
+                      disabled={form.isSubmitting && !form.isValidating}
                       error={f.getDeepError(form, { path: ["gb_end"] }) ?? undefined}
                     />
                   )}
