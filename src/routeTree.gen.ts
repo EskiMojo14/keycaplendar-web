@@ -26,6 +26,7 @@ import { Route as cssPalettesV1Char123hexChar125DotcssRouteImport } from './rout
 import { Route as keysetsKeysetsIdChar123DisplayNameChar125RouteImport } from './routes/(keysets)/keysets/$id.{-$displayName}'
 import { Route as SignedInManageDataIndexRouteImport } from './routes/_signed-in/manage/data/index'
 import { Route as SignedInManageKeysetsCreateRouteImport } from './routes/_signed-in/manage/keysets/create'
+import { Route as SignedInManageKeysetsThumbnailCandidatesRouteImport } from './routes/_signed-in/manage/keysets/thumbnail-candidates'
 import { Route as cssPalettesV1SeedChar123tertiaryChar125DotcssRouteImport } from './routes/(css)/palettes/v1/$seed.{$tertiary}[.]css'
 import { Route as SignedInManageAdminUsersIndexRouteImport } from './routes/_signed-in/manage/_admin/users/index'
 import { Route as SignedInManageDataColoursIndexRouteImport } from './routes/_signed-in/manage/data/colours/index'
@@ -126,6 +127,12 @@ const SignedInManageKeysetsCreateRoute =
     path: '/create',
     getParentRoute: () => SignedInManageKeysetsRouteRoute,
   } as any)
+const SignedInManageKeysetsThumbnailCandidatesRoute =
+  SignedInManageKeysetsThumbnailCandidatesRouteImport.update({
+    id: '/thumbnail-candidates',
+    path: '/thumbnail-candidates',
+    getParentRoute: () => SignedInManageKeysetsRouteRoute,
+  } as any)
 const cssPalettesV1SeedChar123tertiaryChar125DotcssRoute =
   cssPalettesV1SeedChar123tertiaryChar125DotcssRouteImport.update({
     id: '/(css)/palettes/v1/$seed/{$tertiary}.css',
@@ -197,6 +204,7 @@ export interface FileRoutesByFullPath {
   '/palettes/v1/{$hex}.css': typeof cssPalettesV1Char123hexChar125DotcssRoute
   '/keysets/$id/{-$displayName}': typeof keysetsKeysetsIdChar123DisplayNameChar125Route
   '/manage/keysets/create': typeof SignedInManageKeysetsCreateRoute
+  '/manage/keysets/thumbnail-candidates': typeof SignedInManageKeysetsThumbnailCandidatesRoute
   '/manage/data/': typeof SignedInManageDataIndexRoute
   '/palettes/v1/$seed/{$tertiary}.css': typeof cssPalettesV1SeedChar123tertiaryChar125DotcssRoute
   '/manage/keysets/edit/$id': typeof SignedInManageKeysetsEditIdRoute
@@ -222,6 +230,7 @@ export interface FileRoutesByTo {
   '/palettes/v1/{$hex}.css': typeof cssPalettesV1Char123hexChar125DotcssRoute
   '/keysets/$id/{-$displayName}': typeof keysetsKeysetsIdChar123DisplayNameChar125Route
   '/manage/keysets/create': typeof SignedInManageKeysetsCreateRoute
+  '/manage/keysets/thumbnail-candidates': typeof SignedInManageKeysetsThumbnailCandidatesRoute
   '/manage/data': typeof SignedInManageDataIndexRoute
   '/palettes/v1/$seed/{$tertiary}.css': typeof cssPalettesV1SeedChar123tertiaryChar125DotcssRoute
   '/manage/keysets/edit/$id': typeof SignedInManageKeysetsEditIdRoute
@@ -251,6 +260,7 @@ export interface FileRoutesById {
   '/(css)/palettes/v1/{$hex}.css': typeof cssPalettesV1Char123hexChar125DotcssRoute
   '/(keysets)/keysets/$id/{-$displayName}': typeof keysetsKeysetsIdChar123DisplayNameChar125Route
   '/_signed-in/manage/keysets/create': typeof SignedInManageKeysetsCreateRoute
+  '/_signed-in/manage/keysets/thumbnail-candidates': typeof SignedInManageKeysetsThumbnailCandidatesRoute
   '/_signed-in/manage/data/': typeof SignedInManageDataIndexRoute
   '/(css)/palettes/v1/$seed/{$tertiary}.css': typeof cssPalettesV1SeedChar123tertiaryChar125DotcssRoute
   '/_signed-in/manage/keysets/edit/$id': typeof SignedInManageKeysetsEditIdRoute
@@ -280,6 +290,7 @@ export interface FileRouteTypes {
     | '/palettes/v1/{$hex}.css'
     | '/keysets/$id/{-$displayName}'
     | '/manage/keysets/create'
+    | '/manage/keysets/thumbnail-candidates'
     | '/manage/data/'
     | '/palettes/v1/$seed/{$tertiary}.css'
     | '/manage/keysets/edit/$id'
@@ -305,6 +316,7 @@ export interface FileRouteTypes {
     | '/palettes/v1/{$hex}.css'
     | '/keysets/$id/{-$displayName}'
     | '/manage/keysets/create'
+    | '/manage/keysets/thumbnail-candidates'
     | '/manage/data'
     | '/palettes/v1/$seed/{$tertiary}.css'
     | '/manage/keysets/edit/$id'
@@ -333,6 +345,7 @@ export interface FileRouteTypes {
     | '/(css)/palettes/v1/{$hex}.css'
     | '/(keysets)/keysets/$id/{-$displayName}'
     | '/_signed-in/manage/keysets/create'
+    | '/_signed-in/manage/keysets/thumbnail-candidates'
     | '/_signed-in/manage/data/'
     | '/(css)/palettes/v1/$seed/{$tertiary}.css'
     | '/_signed-in/manage/keysets/edit/$id'
@@ -479,6 +492,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignedInManageKeysetsCreateRouteImport
       parentRoute: typeof SignedInManageKeysetsRouteRoute
     }
+    '/_signed-in/manage/keysets/thumbnail-candidates': {
+      id: '/_signed-in/manage/keysets/thumbnail-candidates'
+      path: '/thumbnail-candidates'
+      fullPath: '/manage/keysets/thumbnail-candidates'
+      preLoaderRoute: typeof SignedInManageKeysetsThumbnailCandidatesRouteImport
+      parentRoute: typeof SignedInManageKeysetsRouteRoute
+    }
     '/(css)/palettes/v1/$seed/{$tertiary}.css': {
       id: '/(css)/palettes/v1/$seed/{$tertiary}.css'
       path: '/palettes/v1/$seed/{$tertiary}.css'
@@ -590,12 +610,15 @@ const SignedInManageDataRouteRouteWithChildren =
 
 interface SignedInManageKeysetsRouteRouteChildren {
   SignedInManageKeysetsCreateRoute: typeof SignedInManageKeysetsCreateRoute
+  SignedInManageKeysetsThumbnailCandidatesRoute: typeof SignedInManageKeysetsThumbnailCandidatesRoute
   SignedInManageKeysetsEditIdRoute: typeof SignedInManageKeysetsEditIdRoute
 }
 
 const SignedInManageKeysetsRouteRouteChildren: SignedInManageKeysetsRouteRouteChildren =
   {
     SignedInManageKeysetsCreateRoute: SignedInManageKeysetsCreateRoute,
+    SignedInManageKeysetsThumbnailCandidatesRoute:
+      SignedInManageKeysetsThumbnailCandidatesRoute,
     SignedInManageKeysetsEditIdRoute: SignedInManageKeysetsEditIdRoute,
   }
 

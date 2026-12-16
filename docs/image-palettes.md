@@ -80,13 +80,14 @@ New thumbnails must be large enough to avoid upscaling. The form previews the
 crop; supplemental and sales images retain their original resolution. Unchanged
 existing thumbnails remain unchanged.
 
-The form extracts the seed from a sample at most
-128 pixels on each side and saves it in the same transaction as the thumbnail
-URL. It decodes thumbnails up to 40 megapixels and samples the first frame of
-animated images. Thumbnails without a suitable colour store `null`. A selected
-primary palette colour still takes precedence. An unchanged thumbnail retains
-its existing non-null seed, including when its external URL is imported into
-Storage.
+The form offers up to four suitable seed colours from a sample at most 128 pixels
+on each side and defaults to the first. For an unchanged thumbnail, its saved
+seed remains available while comparing candidates, even when it is not among
+them. A replacement image gets its own candidates. When no colour is suitable,
+the seed is `null` unless the unchanged thumbnail already has a saved seed.
+The chosen seed is saved in the same transaction as the thumbnail URL. The
+extractor decodes thumbnails up to 40 megapixels and samples the first frame of
+animated images. A selected primary palette colour still takes precedence.
 
 Keyset reads include their assigned colours, roles and hex values in the same
 request, including paginated catalogue results. Use the assigned primary's

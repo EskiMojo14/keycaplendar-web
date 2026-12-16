@@ -6,7 +6,7 @@ import * as net from "node:net";
 
 import sharp from "sharp";
 
-import { imageToSeedColor } from "#/shared/lib/palette/image-palette";
+import { imageToSeedColors } from "#/shared/lib/palette/image-palette";
 
 const imageLimit = 8 * 1024 * 1024;
 const allowedIpv6 = new net.BlockList();
@@ -186,6 +186,10 @@ export async function normaliseThumbnail(bytes: Buffer) {
 }
 
 export async function extractThumbnailSeed(bytes: Buffer) {
+  return (await extractThumbnailSeeds(bytes))[0] ?? null;
+}
+
+export async function extractThumbnailSeeds(bytes: Buffer) {
   const { data, info } = await sharp(bytes, { limitInputPixels: 40_000_000 })
     .resize(128, 128, { fit: "inside", withoutEnlargement: true })
     .toColourspace("srgb")
@@ -193,6 +197,6 @@ export async function extractThumbnailSeed(bytes: Buffer) {
     .raw()
     .toBuffer({ resolveWithObject: true });
 
-  if (!data.some((channel, index) => index % 4 === 3 && channel === 255)) return null;
-  return imageToSeedColor({ width: info.width, height: info.height, data });
+  if (!data.some((channel, index) => index % 4 === 3 && channel === 255)) return [];
+  return imageToSeedColors({ width: info.width, height: info.height, data });
 }

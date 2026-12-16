@@ -7,7 +7,6 @@ import { createAdminClient } from "#/shared/lib/supabase";
 import { keysetSaveFields, listingReference, supplementalImageSchema } from "./-constants";
 import * as copy from "./-copy";
 import {
-  extractThumbnailSeed,
   fingerprintCreateRequest,
   fingerprintImage,
   normaliseThumbnail,
@@ -73,7 +72,7 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
     const publicRoot = bucket.getPublicUrl("").data.publicUrl;
     const uploadedPaths: Array<string> = [];
     const importedUrls = new Map<string, string>();
-    let seedColor: string | null = null;
+    const seedColor = data.fields.seed_color;
 
     async function storeImage(source: File | string, purpose?: "thumbnail") {
       const cacheKey = typeof source === "string" ? `${purpose ?? "full"}:${source}` : null;
@@ -87,19 +86,6 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
           if (purpose !== "thumbnail" || unchanged) {
             const { error } = await bucket.info(path);
             if (error) throw error;
-            if (purpose === "thumbnail") {
-              if (
-                existingThumbnail?.seed_color !== null &&
-                existingThumbnail?.seed_color !== undefined
-              ) {
-                seedColor = existingThumbnail.seed_color;
-              } else {
-                const { data: image, error: downloadError } = await bucket.download(path);
-                if (downloadError) throw downloadError;
-                const bytes = Buffer.from(await image.arrayBuffer());
-                seedColor = await extractThumbnailSeed(bytes);
-              }
-            }
             if (cacheKey !== null) importedUrls.set(cacheKey, source);
             return source;
           }
@@ -113,14 +99,6 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
       const { extension, type } = image;
       const bytes =
         purpose === "thumbnail" && !unchanged ? await normaliseThumbnail(image.bytes) : image.bytes;
-      if (purpose === "thumbnail") {
-        seedColor =
-          typeof source === "string" &&
-          existingThumbnail?.thumbnail === source &&
-          existingThumbnail.seed_color !== null
-            ? existingThumbnail.seed_color
-            : await extractThumbnailSeed(bytes);
-      }
       const path = `${crypto.randomUUID()}.${extension}`;
       uploadedPaths.push(path);
       const { error } = await bucket.upload(path, bytes, { contentType: type });

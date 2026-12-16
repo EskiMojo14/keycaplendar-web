@@ -79,6 +79,7 @@ function useSnapshot(form: KeysetFormStore): Snapshot {
     ic_date: snapshotField(f.useField(form, { path: ["ic_date"] })),
     details: snapshotField(f.useField(form, { path: ["details"] })),
     thumbnail: snapshotField(f.useField(form, { path: ["thumbnail"] })),
+    seed_color: snapshotField(f.useField(form, { path: ["seed_color"] })),
     supplemental_images: snapshotField(f.useField(form, { path: ["supplemental_images"] }), () =>
       resetArray(["supplemental_images"]),
     ),
