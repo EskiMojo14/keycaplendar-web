@@ -32,6 +32,7 @@ function EditKeyset() {
     details,
     thumbnail,
     supplemental_images,
+    keyset_colors,
     listings,
     kit_prices,
     sales_graph,
@@ -61,6 +62,7 @@ function EditKeyset() {
         details,
         thumbnail,
         supplemental_images,
+        keyset_colors,
         listings,
         kit_prices: kit_prices.map(({ listing_id, ...price }) => ({
           ...price,

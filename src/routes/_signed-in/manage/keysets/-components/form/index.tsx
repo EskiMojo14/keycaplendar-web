@@ -8,6 +8,8 @@ import type * as v from "valibot";
 
 import { catalogueFilterOptions } from "#/routes/(keysets)/(explore)/-queries";
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
+import { ColourForm, SystemForm } from "#/routes/_signed-in/manage/data/colours/-components/form";
+import { getColours, getColourSystems } from "#/routes/_signed-in/manage/data/colours/-query";
 import { DesignerDialogs } from "#/routes/_signed-in/manage/data/designers/-components/form";
 import { getAllDesigners } from "#/routes/_signed-in/manage/data/designers/-query";
 import { ProfileDialogs } from "#/routes/_signed-in/manage/data/profiles/-components/form";
@@ -30,6 +32,7 @@ import { useAppDispatch } from "#/shared/store/hooks";
 import { modalOpened } from "#/shared/store/ui";
 import { Constants } from "#types/supabase";
 
+import { Colours, ColourDialog } from "./colours";
 import * as copy from "./copy";
 import { useKeysetHistory } from "./history";
 import { ImagePreview } from "./image-preview";
@@ -90,14 +93,35 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
   const addProfileRef = useRef<HTMLButtonElement>(null);
   const addDesignerRef = useRef<HTMLButtonElement>(null);
   const addVendorRef = useRef<HTMLButtonElement>(null);
+  const createColourRef = useRef<HTMLButtonElement>(null);
+  const addColourSystemRef = useRef<HTMLButtonElement>(null);
   const salesThirdPartyRef = useRef<HTMLInputElement>(null);
   const [imageDialog, setImageDialog] = useState<"new" | number | null>(null);
   const [listingDialog, setListingDialog] = useState<"new" | number | null>(null);
   const [kitPriceDialog, setKitPriceDialog] = useState<"new" | number | null>(null);
+  const [colourDialog, setColourDialog] = useState(false);
+  const [createColourDialog, setCreateColourDialog] = useState(false);
+  const [colourSystemDialog, setColourSystemDialog] = useState(false);
   const profiles = useSuspenseQuery(getAllProfileOptions(supabase));
   const designers = useSuspenseQuery(getAllDesigners(supabase));
   const vendors = useSuspenseQuery(getAllVendors(supabase));
+  const colours = useSuspenseQuery(getColours(supabase));
+  const colourSystems = useSuspenseQuery(getColourSystems(supabase));
   const regions = useSuspenseQuery(catalogueFilterOptions(supabase, "regions"));
+  useFetchErrorSnackbar({
+    failed: colourSystems.isRefetchError,
+    errorUpdatedAt: colourSystems.errorUpdatedAt,
+    message: copy.colourSystemsRefreshError,
+    retryLabel: copy.retry,
+    retry: () => colourSystems.refetch(),
+  });
+  useFetchErrorSnackbar({
+    failed: colours.isRefetchError,
+    errorUpdatedAt: colours.errorUpdatedAt,
+    message: copy.coloursRefreshError,
+    retryLabel: copy.retry,
+    retry: () => colours.refetch(),
+  });
   useFetchErrorSnackbar({
     failed: profiles.isRefetchError,
     errorUpdatedAt: profiles.errorUpdatedAt,
@@ -138,6 +162,7 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
       details: initialInput?.details ?? "",
       thumbnail: initialInput?.thumbnail,
       supplemental_images: initialInput?.supplemental_images ?? [],
+      keyset_colors: initialInput?.keyset_colors ?? [],
       listings: initialInput?.listings ?? [],
       kit_prices: initialInput?.kit_prices ?? [],
       sales_graph: initialInput?.sales_graph ?? null,
@@ -517,6 +542,15 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
             </div>
           </fieldset>
         </div>
+        <Colours
+          form={form}
+          catalogue={colours.data}
+          onAddColour={() => setColourDialog(true)}
+          onCreateColour={() => setCreateColourDialog(true)}
+          onAddSystem={() => setColourSystemDialog(true)}
+          createColourRef={createColourRef}
+          addSystemRef={addColourSystemRef}
+        />
         <Listings
           form={form}
           onEdit={setListingDialog}
@@ -603,6 +637,28 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
           form={form}
           index={kitPriceDialog}
           onClose={() => setKitPriceDialog(null)}
+        />
+      )}
+      {colourDialog && (
+        <ColourDialog form={form} colours={colours.data} onClose={() => setColourDialog(false)} />
+      )}
+      {createColourDialog && (
+        <ColourForm
+          supabase={supabase}
+          systems={colourSystems.data}
+          onClose={() => {
+            setCreateColourDialog(false);
+            queueMicrotask(() => createColourRef.current?.focus());
+          }}
+        />
+      )}
+      {colourSystemDialog && (
+        <SystemForm
+          supabase={supabase}
+          onClose={() => {
+            setColourSystemDialog(false);
+            queueMicrotask(() => addColourSystemRef.current?.focus());
+          }}
         />
       )}
       <ProfileDialogs onClose={() => queueMicrotask(() => addProfileRef.current?.focus())} />

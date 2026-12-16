@@ -570,6 +570,9 @@ test("keyset editor routes submit new and existing form values", async () => {
   using log = vi.spyOn(console, "log").mockImplementation(() => {});
   const editorKeyset = {
     ...katLich,
+    keyset_colors: [
+      { system_name: "Example", color_code: "Blue", is_primary: true, is_accent: false },
+    ],
     listings: [
       {
         listing_id: 42,
@@ -599,6 +602,12 @@ test("keyset editor routes submit new and existing form values", async () => {
   network.use(
     http.get("*/rest/v1/profiles", () => HttpResponse.json([{ name: "KAT" }])),
     http.get("*/rest/v1/vendors", () => HttpResponse.json([])),
+    http.get("*/rest/v1/colors", () =>
+      HttpResponse.json([
+        { system_name: "Example", code: "Blue", hex: "#123456", created_at: "2026-01-01" },
+      ]),
+    ),
+    http.get("*/rest/v1/color_systems", () => HttpResponse.json([])),
     http.post("*/rest/v1/rpc/listing_regions", () => HttpResponse.json([])),
     http.get("*/rest/v1/keysets", ({ request }) => {
       editorSelect = new URL(request.url).searchParams.get("select") ?? "";
@@ -637,7 +646,7 @@ test("keyset editor routes submit new and existing form values", async () => {
   await expect.element(save).toBeVisible();
   await page.viewport(1024, 800);
   await expect.element(page.getByRole("link", { name: "Explore", exact: true })).toBeVisible();
-  await userEvent.click(page.getByRole("button", { name: "Add vendor" }));
+  await userEvent.click(page.getByRole("button", { name: "Create vendor" }));
   await expect.element(page.getByRole("alertdialog", { name: "Create vendor" })).toBeVisible();
   await router.navigate({ to: "/manage", viewTransition: false });
   await router.navigate({ to: "/manage/keysets/create", viewTransition: false });
@@ -673,6 +682,7 @@ test("keyset editor routes submit new and existing form values", async () => {
         details: "https://example.com",
         thumbnail: "https://example.com/keyset.png",
         supplemental_images: [],
+        keyset_colors: [],
         listings: [],
         kit_prices: [],
         sales_graph: null,
@@ -706,6 +716,9 @@ test("keyset editor routes submit new and existing form values", async () => {
   await expect
     .element(page.getByRole("textbox", { name: "Colourway" }))
     .toHaveValue(katLich.colorway);
+  await expect
+    .element(page.getByRole("list", { name: "Colours" }).getByText("Example Blue"))
+    .toBeVisible();
   await expect.element(page.getByRole("combobox", { name: "Designers" })).toHaveValue("eskimojo");
   await expect.element(page.getByRole("textbox", { name: "IC date" })).toHaveValue("31/10/2019");
   await expect
@@ -723,6 +736,7 @@ test("keyset editor routes submit new and existing form values", async () => {
   expect(editorSelect).toContain("ship_date_precision");
   expect(editorSelect).toContain("thumbnail");
   expect(editorSelect).toContain("supplemental_images");
+  expect(editorSelect).toContain("keyset_colors(system_name,color_code,is_primary,is_accent)");
   expect(editorSelect).toContain("kit_prices!kit_prices_keyset_id_fkey");
   expect(editorSelect).toContain("status_override");
   expect(editorSelect).toContain("sales_graph");
@@ -764,6 +778,7 @@ test("keyset editor routes submit new and existing form values", async () => {
         details: katLich.details,
         thumbnail: katLich.thumbnail,
         supplemental_images: katLich.supplemental_images,
+        keyset_colors: editorKeyset.keyset_colors,
         listings: editorKeyset.listings,
         kit_prices: [{ id: 7, name: "Base", amount: 99, currency: "GBP", listing_ref: "saved:42" }],
         sales_graph: katLich.sales_graph,

@@ -104,6 +104,11 @@ describes the consequences of a successful deletion. Changes refresh vendor
 filter options and cached catalogue results.
 The keyset editor can also create a vendor from its listings section; the
 refreshed vendor is then available when adding a listing.
+Its colours section can create catalogue colours and colour systems, and add or
+remove existing colours in the keyset draft. Primary and accent can independently
+be set to an assigned colour with a hex value, or cleared; they can be the same
+colour. Existing assignments without a hex value remain until changed or removed.
+Keyset submission remains a placeholder.
 Manufacturers can also record an optional headquarters country with the same
 two-letter code format; it does not identify where an individual keyset was made.
 Manufacturer and material lists count direct keyset assignments and profile
