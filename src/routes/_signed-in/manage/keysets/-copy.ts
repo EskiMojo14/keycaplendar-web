@@ -9,5 +9,7 @@ export const edit = {
 } as const;
 
 export const saveError = "Could not save the keyset. Try saving again.";
+export const staleSaveError =
+  "This keyset changed since you opened it. Copy your edits, then reload the page to see the latest version.";
 export const imageSaveError =
   "Could not save the images. Use publicly accessible image links or PNG, JPEG, WebP, GIF, or AVIF files up to 8 MB each.";

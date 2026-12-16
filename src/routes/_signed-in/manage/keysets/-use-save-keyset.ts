@@ -12,7 +12,7 @@ import type { KeysetFormOutput } from "./-constants";
 import * as copy from "./-copy";
 import { saveKeysetFn } from "./-save";
 
-export function useSaveKeyset(id?: string) {
+export function useSaveKeyset(id?: string, expectedVersion?: string) {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const save = useServerFn(saveKeysetFn);
@@ -35,6 +35,7 @@ export function useSaveKeyset(id?: string) {
       const { thumbnail, supplemental_images, sales_graph, ...fields } = output;
       const data = new FormData();
       if (id !== undefined) data.set("id", id);
+      if (expectedVersion !== undefined) data.set("expected_version", expectedVersion);
       data.set("fields", JSON.stringify(fields));
       data.set("thumbnail", thumbnail);
       for (const image of supplemental_images) data.append("supplemental_images", image);
@@ -46,6 +47,9 @@ export function useSaveKeyset(id?: string) {
         predicate: (query) =>
           query.queryKey[0] === "keyset-editor" ||
           query.queryKey[0] === catalogueFilterOptionsKey ||
+          ["profiles", "designers", "vendors", "manufacturers", "materials"].includes(
+            String(query.queryKey[0]),
+          ) ||
           isKeysetFamilyQuery(query),
         refetchType: "none",
       });
@@ -55,7 +59,10 @@ export function useSaveKeyset(id?: string) {
     },
     onError: (error) => {
       if (!active.current) return;
-      const message = error.message === copy.imageSaveError ? error.message : copy.saveError;
+      const message =
+        error.message === copy.imageSaveError || error.message === copy.staleSaveError
+          ? error.message
+          : copy.saveError;
       saveError.current = dispatch(
         showSnackbar({ message, sound: "error", showCloseButton: true }),
       );

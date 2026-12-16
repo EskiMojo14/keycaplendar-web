@@ -14,6 +14,7 @@ import { AutocompleteField, TextField } from "#/shared/components/text-field";
 import type { AutocompleteFieldOption } from "#/shared/components/text-field/autocomplete-field";
 
 import * as copy from "./copy";
+import { dateDraftClass, reportInvalidDateDraft } from "./date-validation";
 
 type KeysetFormStore = f.FormStore<typeof keysetFormSchema>;
 
@@ -180,6 +181,12 @@ export function ListingDialog({ form, index, vendors, regions, onClose }: Listin
             id={formId}
             className="keyset-form__listing-dialog"
             of={draft}
+            onSubmitCapture={(event) => {
+              if (reportInvalidDateDraft(event.currentTarget)) {
+                event.preventDefault();
+                event.stopPropagation();
+              }
+            }}
             onSubmit={(output) => {
               if (index === "new") {
                 f.insert(form, {
@@ -234,6 +241,7 @@ export function ListingDialog({ form, index, vendors, regions, onClose }: Listin
             <f.Field of={draft} path={["gb_end"]}>
               {(field) => (
                 <ResponsiveDatePicker
+                  className={dateDraftClass}
                   label={copy.fields.gbEnd}
                   name={field.props.name}
                   ref={field.props.ref}
@@ -248,6 +256,7 @@ export function ListingDialog({ form, index, vendors, regions, onClose }: Listin
                 <f.Field of={draft} path={["eta_precision"]}>
                   {(precision) => (
                     <PrecisionDatePicker
+                      className={dateDraftClass}
                       label={copy.fields.eta}
                       name={date.props.name}
                       precisionName={precision.props.name}
@@ -266,6 +275,7 @@ export function ListingDialog({ form, index, vendors, regions, onClose }: Listin
                 <f.Field of={draft} path={["ship_date_precision"]}>
                   {(precision) => (
                     <PrecisionDatePicker
+                      className={dateDraftClass}
                       label={copy.fields.shipDate}
                       name={date.props.name}
                       precisionName={precision.props.name}

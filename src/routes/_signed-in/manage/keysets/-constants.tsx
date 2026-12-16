@@ -9,6 +9,24 @@ export const keysetFormId = "keyset-editor-form";
 const decimalAmount = /^\d+(?:\.\d+)?$/;
 const webLink = /^https?:\/\//i;
 
+interface GroupBuyDates {
+  gb_launch: string | null;
+  gb_launch_precision: "day" | "month" | "quarter" | "year";
+  gb_end: string | null;
+}
+
+function isGroupBuyDateOrderValid({ gb_launch, gb_launch_precision, gb_end }: GroupBuyDates) {
+  if (gb_launch === null || gb_end === null) return true;
+  let start = gb_launch;
+  if (gb_launch_precision === "year") start = `${gb_launch.slice(0, 4)}-01-01`;
+  if (gb_launch_precision === "quarter") {
+    const month = Math.floor((Number(gb_launch.slice(5, 7)) - 1) / 3) * 3 + 1;
+    start = `${gb_launch.slice(0, 4)}-${String(month).padStart(2, "0")}-01`;
+  }
+  if (gb_launch_precision === "month") start = `${gb_launch.slice(0, 7)}-01`;
+  return start <= gb_end;
+}
+
 interface ListingIdentity {
   listing_id?: number;
   draft_id?: string;
@@ -168,6 +186,14 @@ const keysetFormFields = v.object({
 
 export const keysetFormSchema = v.pipe(
   keysetFormFields,
+  v.forward(
+    v.partialCheck(
+      [["gb_launch"], ["gb_launch_precision"], ["gb_end"]],
+      isGroupBuyDateOrderValid,
+      copy.invalid.gbDateOrder,
+    ),
+    ["gb_end"],
+  ),
   v.transform((input) => ({
     ...input,
     eta_precision: input.eta === null ? null : input.eta_precision,
@@ -176,12 +202,22 @@ export const keysetFormSchema = v.pipe(
   })),
 );
 
-export const keysetSaveFields = v.object({
-  ...v.omit(keysetFormFields, ["thumbnail", "supplemental_images", "sales_graph"]).entries,
-  sculpt: v.nullable(v.array(v.pipe(v.string(), v.nonEmpty(copy.invalid.sculpt)))),
-  eta_precision: v.nullable(keysetFormFields.entries.eta_precision),
-  original_eta_precision: v.nullable(keysetFormFields.entries.original_eta_precision),
-  ship_date_precision: v.nullable(keysetFormFields.entries.ship_date_precision),
-});
+export const keysetSaveFields = v.pipe(
+  v.object({
+    ...v.omit(keysetFormFields, ["thumbnail", "supplemental_images", "sales_graph"]).entries,
+    sculpt: v.nullable(v.array(v.pipe(v.string(), v.nonEmpty(copy.invalid.sculpt)))),
+    eta_precision: v.nullable(keysetFormFields.entries.eta_precision),
+    original_eta_precision: v.nullable(keysetFormFields.entries.original_eta_precision),
+    ship_date_precision: v.nullable(keysetFormFields.entries.ship_date_precision),
+  }),
+  v.forward(
+    v.partialCheck(
+      [["gb_launch"], ["gb_launch_precision"], ["gb_end"]],
+      isGroupBuyDateOrderValid,
+      copy.invalid.gbDateOrder,
+    ),
+    ["gb_end"],
+  ),
+);
 
 export type KeysetFormOutput = v.InferOutput<typeof keysetFormSchema>;

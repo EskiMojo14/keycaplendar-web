@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(21);
+SELECT plan(23);
 
 INSERT INTO auth.users (id, email) VALUES
   ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'updated-editor@example.com'),
@@ -9,6 +9,7 @@ INSERT INTO auth.users (id, email) VALUES
 INSERT INTO private.user_roles (user_id, role)
 VALUES ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'editor');
 INSERT INTO public.profiles (name) VALUES ('Updated Profile');
+INSERT INTO public.materials (name) VALUES ('Updated Material');
 INSERT INTO public.designers (username) VALUES ('updated-designer');
 INSERT INTO private.designer_users (designer_username, auth_user_id)
 VALUES ('updated-designer', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb');
@@ -37,6 +38,22 @@ SELECT cmp_ok(
   (SELECT updated_at FROM public.keysets WHERE id = 'updated-owned'), '>',
   (SELECT updated_at FROM saved_updates WHERE id = 'updated-owned'),
   'a designer editing their set advances its timestamp'
+);
+UPDATE saved_updates SET updated_at = (SELECT updated_at FROM public.keysets WHERE id = 'updated-owned')
+WHERE id = 'updated-owned';
+UPDATE public.keysets SET material = 'Updated Material' WHERE id = 'updated-owned';
+SELECT cmp_ok(
+  (SELECT updated_at FROM public.keysets WHERE id = 'updated-owned'), '>',
+  (SELECT updated_at FROM saved_updates WHERE id = 'updated-owned'),
+  'changing only material advances the timestamp'
+);
+UPDATE saved_updates SET updated_at = (SELECT updated_at FROM public.keysets WHERE id = 'updated-owned')
+WHERE id = 'updated-owned';
+UPDATE public.keysets SET sales_graph_third_party = true WHERE id = 'updated-owned';
+SELECT cmp_ok(
+  (SELECT updated_at FROM public.keysets WHERE id = 'updated-owned'), '>',
+  (SELECT updated_at FROM saved_updates WHERE id = 'updated-owned'),
+  'changing only the sales graph attribution advances the timestamp'
 );
 UPDATE saved_updates SET updated_at = (SELECT updated_at FROM public.keysets WHERE id = 'updated-owned')
 WHERE id = 'updated-owned';
