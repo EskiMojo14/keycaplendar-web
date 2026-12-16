@@ -1026,6 +1026,12 @@ export type Database = {
       };
       grant_editor: { Args: { target_user_id: string }; Returns: undefined };
       is_last_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      keyset_create_result: {
+        Args: { p_fingerprint: string; p_request_id: string };
+        Returns: {
+          keyset_id: string;
+        }[];
+      };
       keyset_results: {
         Args: {
           p_category?: Database["public"]["Enums"]["user_keyset_category"];

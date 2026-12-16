@@ -93,6 +93,13 @@ new uploads if image processing fails or the database rejects the write. It
 doesn't delete files when the write's outcome is unknown or when an existing
 image is replaced.
 
+Each create draft has a request ID scoped to its signed-in editor. Before
+processing images, the save endpoint looks up that ID and a fingerprint of the
+submitted fields and image sources. A matching completed request returns its
+keyset without downloading or uploading images again; changed input reports a
+conflict. First attempts are still deduplicated atomically inside the create
+transaction. Keyset ID renames cascade to these request records.
+
 Data management groups profiles, designers,
 vendors, materials, manufacturers and colours under `/manage/data`; its default tab is
 Profiles. Creation and renaming trim surrounding whitespace from catalogue names
