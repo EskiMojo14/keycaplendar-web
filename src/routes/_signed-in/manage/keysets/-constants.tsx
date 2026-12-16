@@ -22,6 +22,26 @@ export const supplementalImageSchema = v.union(
   copy.required.supplementalImage,
 );
 
+export const listingSchema = v.pipe(
+  v.object({
+    listing_id: v.optional(v.number()),
+    vendor_name: requiredString(copy.required.vendor),
+    regions: v.nullable(v.array(v.string())),
+    url: v.pipe(optionalString, v.nullable(v.pipe(v.string(), v.url(copy.invalid.listingUrl)))),
+    gb_end: v.nullable(v.pipe(v.string(), v.isoDate(copy.invalid.gbEnd))),
+    eta: v.nullable(v.pipe(v.string(), v.isoDate(copy.invalid.eta))),
+    eta_precision: v.nullable(v.picklist(["day", "month", "quarter", "year"])),
+    ship_date: v.nullable(v.pipe(v.string(), v.isoDate(copy.invalid.shipDate))),
+    ship_date_precision: v.nullable(v.picklist(["day", "month", "quarter", "year"])),
+  }),
+  v.transform((listing) => ({
+    ...listing,
+    regions: listing.regions?.length ? listing.regions : null,
+    eta_precision: listing.eta === null ? null : listing.eta_precision,
+    ship_date_precision: listing.ship_date === null ? null : listing.ship_date_precision,
+  })),
+);
+
 export const keysetFormSchema = v.pipe(
   v.object({
     profile: requiredString(copy.required.profile),
@@ -36,6 +56,7 @@ export const keysetFormSchema = v.pipe(
       copy.required.thumbnail,
     ),
     supplemental_images: v.optional(v.array(supplementalImageSchema), []),
+    listings: v.optional(v.array(listingSchema), []),
     sales_graph: v.optional(
       v.nullable(
         v.union([

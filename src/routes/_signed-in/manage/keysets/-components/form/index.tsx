@@ -5,10 +5,12 @@ import { useRef, useState } from "react";
 import BEMHelper from "react-bem-helper";
 import type * as v from "valibot";
 
+import { catalogueFilterOptions } from "#/routes/(keysets)/(explore)/-queries";
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
 import { DesignerDialogs } from "#/routes/_signed-in/manage/data/designers/-components/form";
 import { getAllDesigners } from "#/routes/_signed-in/manage/data/designers/-query";
 import { ProfileDialogs } from "#/routes/_signed-in/manage/data/profiles/-components/form";
+import { getAllVendors } from "#/routes/_signed-in/manage/data/vendors/-query";
 import { keysetFormId, keysetFormSchema } from "#/routes/_signed-in/manage/keysets/-constants";
 import { getAllProfileOptions } from "#/routes/_signed-in/manage/keysets/-query";
 import { Button } from "#/shared/components/buttons/button";
@@ -25,6 +27,7 @@ import { modalOpened } from "#/shared/store/ui";
 
 import * as copy from "./copy";
 import { ImagePreview } from "./image-preview";
+import { Listings, ListingDialog } from "./listings";
 import { SupplementalImages, SupplementalImageDialog } from "./supplemental-images";
 
 const routeApi = getRouteApi("/_signed-in/manage/keysets");
@@ -42,8 +45,11 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
   const addDesignerRef = useRef<HTMLButtonElement>(null);
   const salesThirdPartyRef = useRef<HTMLInputElement>(null);
   const [imageDialog, setImageDialog] = useState<"new" | number | null>(null);
+  const [listingDialog, setListingDialog] = useState<"new" | number | null>(null);
   const profiles = useSuspenseQuery(getAllProfileOptions(supabase));
   const designers = useSuspenseQuery(getAllDesigners(supabase));
+  const vendors = useSuspenseQuery(getAllVendors(supabase));
+  const regions = useSuspenseQuery(catalogueFilterOptions(supabase, "regions"));
   useFetchErrorSnackbar({
     failed: profiles.isRefetchError,
     errorUpdatedAt: profiles.errorUpdatedAt,
@@ -58,6 +64,20 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
     retryLabel: copy.retry,
     retry: () => designers.refetch(),
   });
+  useFetchErrorSnackbar({
+    failed: vendors.isRefetchError,
+    errorUpdatedAt: vendors.errorUpdatedAt,
+    message: copy.vendorsRefreshError,
+    retryLabel: copy.retry,
+    retry: () => vendors.refetch(),
+  });
+  useFetchErrorSnackbar({
+    failed: regions.isRefetchError,
+    errorUpdatedAt: regions.errorUpdatedAt,
+    message: copy.regionsRefreshError,
+    retryLabel: copy.retry,
+    retry: () => regions.refetch(),
+  });
 
   const form = f.useForm({
     schema: keysetFormSchema,
@@ -70,6 +90,7 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
       details: initialInput?.details ?? "",
       thumbnail: initialInput?.thumbnail,
       supplemental_images: initialInput?.supplemental_images ?? [],
+      listings: initialInput?.listings ?? [],
       sales_graph: initialInput?.sales_graph ?? null,
       sales_graph_third_party: initialInput?.sales_graph_third_party ?? null,
       gb_launch: initialInput?.gb_launch ?? null,
@@ -381,6 +402,7 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
             </div>
           </fieldset>
         </div>
+        <Listings form={form} onEdit={setListingDialog} />
         <f.Field of={form} path={["notes"]}>
           {(field) => (
             <MarkdownEditor
@@ -444,6 +466,15 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
           form={form}
           index={imageDialog}
           onClose={() => setImageDialog(null)}
+        />
+      )}
+      {listingDialog !== null && (
+        <ListingDialog
+          form={form}
+          index={listingDialog}
+          vendors={vendors.data.map(({ name }) => ({ value: name, label: name }))}
+          regions={regions.data}
+          onClose={() => setListingDialog(null)}
         />
       )}
       <ProfileDialogs onClose={() => queueMicrotask(() => addProfileRef.current?.focus())} />

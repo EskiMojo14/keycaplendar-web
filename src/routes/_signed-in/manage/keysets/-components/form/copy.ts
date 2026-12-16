@@ -31,6 +31,15 @@ export const fields = {
   cancel: "Cancel",
   saveImage: "Save image",
   imagePosition: "Position",
+  listings: "Listings",
+  vendor: "Vendor",
+  regions: "Regions",
+  listingUrl: "Listing URL",
+  addListing: "Add listing",
+  editListing: "Edit listing",
+  editNamedListing: (vendor: string) => `Edit listing for ${vendor}`,
+  deleteListing: (vendor: string) => `Delete listing for ${vendor}`,
+  saveListing: "Save listing",
 };
 export const required = {
   profile: "Profile is required",
@@ -40,6 +49,7 @@ export const required = {
   details: "Details link is required",
   thumbnail: "Keyset image is required",
   supplementalImage: "Image is required",
+  vendor: "Select a vendor",
 };
 export const invalid = {
   icDate: "Enter a valid IC date",
@@ -52,10 +62,13 @@ export const invalid = {
   eta: "Enter a valid ETA",
   originalEta: "Enter a valid original ETA",
   shipDate: "Enter a valid ship date",
+  listingUrl: "Enter a valid URL",
 };
 export const save = "Save keyset";
 export const profilesRefreshError = "Could not refresh profile options.";
 export const designersRefreshError = "Could not refresh designer options.";
+export const vendorsRefreshError = "Could not refresh vendor options.";
+export const regionsRefreshError = "Could not refresh region options.";
 export const retry = "Retry";
 export const imagePreview = "Keyset image preview";
 export const salesImagePreview = "Sales image preview";

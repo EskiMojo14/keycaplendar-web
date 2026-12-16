@@ -13,7 +13,9 @@ import { createContext, useContext, useState } from "react";
 import { Provider } from "react-redux";
 import { expect, fn, waitFor, within } from "storybook/test";
 
+import { catalogueFilterOptions } from "#/routes/(keysets)/(explore)/-queries";
 import { getAllDesigners } from "#/routes/_signed-in/manage/data/designers/-query";
+import { getAllVendors } from "#/routes/_signed-in/manage/data/vendors/-query";
 import { getAllProfileOptions } from "#/routes/_signed-in/manage/keysets/-query";
 import { makeQueryClient } from "#/shared/lib/query";
 import { makeStore } from "#/shared/store";
@@ -71,6 +73,12 @@ function KeysetFormStory(props: Props) {
     const client = makeQueryClient();
     client.setQueryData(getAllProfileOptions(supabase).queryKey, profileNames);
     client.setQueryData(getAllDesigners(supabase).queryKey, designerRows);
+    client.setQueryData(getAllVendors(supabase).queryKey, [
+      { name: "Example Vendor", country: null, created_at: "2026-01-01", listings: [] },
+    ]);
+    client.setQueryData(catalogueFilterOptions(supabase, "regions").queryKey, [
+      { value: "Europe", label: "Europe" },
+    ]);
     return client;
   });
   const [router] = useState(() => {
@@ -125,6 +133,14 @@ const meta = preview.meta({
         () => new HttpResponse(imageContents, { headers: { "Content-Type": "image/svg+xml" } }),
       ),
       http.post(designerListEndpoint, () => HttpResponse.json(designerRows)),
+      http.get("https://keysets.storybook.test/rest/v1/vendors", () =>
+        HttpResponse.json([
+          { name: "Example Vendor", country: null, created_at: "2026-01-01", listings: [] },
+        ]),
+      ),
+      http.post("https://keysets.storybook.test/rest/v1/rpc/listing_regions", () =>
+        HttpResponse.json(["Europe"]),
+      ),
       http.get("https://keysets.storybook.test/rest/v1/manufacturers", () => HttpResponse.json([])),
       http.get("https://keysets.storybook.test/rest/v1/materials", () => HttpResponse.json([])),
     );
@@ -203,6 +219,7 @@ export const Create = meta.story({
       details: "https://example.com",
       thumbnail: image,
       supplemental_images: [],
+      listings: [],
       sales_graph: salesImage,
       sales_graph_third_party: true,
       gb_launch: "2026-03-01",
@@ -287,6 +304,113 @@ export const Edit = meta.story({
 
 export const EditOnPhone = Edit.extend({
   globals: { viewport: { value: "mobile2", isRotated: false } },
+});
+
+export const Listings = Edit.extend({
+  args: {
+    initialInput: {
+      ...Edit.input.args.initialInput,
+      listings: [
+        {
+          listing_id: 42,
+          vendor_name: "Example Vendor",
+          regions: ["Europe"],
+          url: "https://example.com/listing",
+          gb_end: "2026-04-25",
+          eta: "2026-06-01",
+          eta_precision: "month",
+          ship_date: null,
+          ship_date_precision: null,
+        },
+      ],
+    },
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Edit listing for Example Vendor" }));
+    let dialog = within(canvas.getByRole("dialog", { name: "Edit listing" }));
+    await expect(dialog.getByRole("textbox", { name: "Listing URL" })).toHaveValue(
+      "https://example.com/listing",
+    );
+    await userEvent.clear(dialog.getByRole("textbox", { name: "Listing URL" }));
+    await userEvent.click(dialog.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(canvas.queryByRole("dialog")).not.toBeInTheDocument());
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(args.onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        listings: [
+          expect.objectContaining({
+            listing_id: 42,
+            url: "https://example.com/listing",
+            eta: "2026-06-01",
+            eta_precision: "month",
+          }),
+        ],
+      }),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Edit listing for Example Vendor" }));
+    dialog = within(canvas.getByRole("dialog", { name: "Edit listing" }));
+    await userEvent.clear(dialog.getByRole("textbox", { name: "Listing URL" }));
+    await userEvent.type(
+      dialog.getByRole("textbox", { name: "Listing URL" }),
+      "https://example.com/updated",
+    );
+    await userEvent.type(
+      within(dialog.getByRole("group", { name: "Ship date" })).getByRole("textbox", {
+        name: "Day",
+      }),
+      "12/05/2026",
+    );
+    await userEvent.click(dialog.getByRole("button", { name: "Save listing" }));
+    await waitFor(() => expect(canvas.queryByRole("dialog")).not.toBeInTheDocument());
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(args.onSubmit).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        listings: [
+          expect.objectContaining({
+            listing_id: 42,
+            url: "https://example.com/updated",
+            ship_date: "2026-05-12",
+            ship_date_precision: "day",
+          }),
+        ],
+      }),
+    );
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Delete listing for Example Vendor" }),
+    );
+    await expect(canvas.getByRole("button", { name: "Add listing" })).toHaveFocus();
+    await userEvent.click(canvas.getByRole("button", { name: "Add listing" }));
+    dialog = within(canvas.getByRole("dialog", { name: "Add listing" }));
+    await userEvent.click(dialog.getByRole("button", { name: "Save listing" }));
+    await expect(dialog.getByRole("combobox", { name: "Vendor" })).toHaveAccessibleDescription(
+      "Select a vendor",
+    );
+    await userEvent.click(dialog.getByRole("combobox", { name: "Vendor" }));
+    await userEvent.click(dialog.getByRole("option", { name: "Example Vendor" }));
+    await userEvent.click(dialog.getByRole("combobox", { name: "Regions" }));
+    await userEvent.click(dialog.getByRole("option", { name: "Europe" }));
+    await userEvent.keyboard("{Escape}");
+    await userEvent.type(
+      dialog.getByRole("textbox", { name: "Listing URL" }),
+      "https://example.com",
+    );
+    await userEvent.click(dialog.getByRole("button", { name: "Save listing" }));
+    await waitFor(() => expect(canvas.queryByRole("dialog")).not.toBeInTheDocument());
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(args.onSubmit).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        listings: [
+          expect.objectContaining({
+            vendor_name: "Example Vendor",
+            regions: ["Europe"],
+            url: "https://example.com",
+            eta: null,
+            eta_precision: null,
+          }),
+        ],
+      }),
+    );
+  },
 });
 
 export const SupplementalImages = Edit.extend({
@@ -587,6 +711,7 @@ export const SelectedDesignerMissingFromOptions = meta.story({
       details: "https://example.com",
       thumbnail: "https://example.com/keyset.png",
       supplemental_images: [],
+      listings: [],
       sales_graph: null,
       sales_graph_third_party: null,
       gb_launch: null,

@@ -1,0 +1,240 @@
+import * as f from "@formisch/react";
+import { useId, useRef } from "react";
+
+import { listingSchema } from "#/routes/_signed-in/manage/keysets/-constants";
+import type { keysetFormSchema } from "#/routes/_signed-in/manage/keysets/-constants";
+import { Button } from "#/shared/components/buttons/button";
+import { IconButton } from "#/shared/components/buttons/icon-button";
+import { ResponsiveDatePicker } from "#/shared/components/date-time-pickers/date-picker";
+import { PrecisionDatePicker } from "#/shared/components/date-time-pickers/precision-date-picker";
+import { Dialog, DialogContent } from "#/shared/components/dialog";
+import { List, ListItem } from "#/shared/components/list";
+import { MdSymbol } from "#/shared/components/symbol";
+import { AutocompleteField, TextField } from "#/shared/components/text-field";
+import type { AutocompleteFieldOption } from "#/shared/components/text-field/autocomplete-field";
+
+import * as copy from "./copy";
+
+type KeysetFormStore = f.FormStore<typeof keysetFormSchema>;
+
+interface ListingsProps {
+  form: KeysetFormStore;
+  onEdit: (index: number | "new") => void;
+}
+
+export function Listings({ form, onEdit }: ListingsProps) {
+  const addRef = useRef<HTMLButtonElement>(null);
+  const fieldArray = f.useFieldArray(form, { path: ["listings"] });
+  const listings = f.getInput(form, { path: ["listings"] }) ?? [];
+
+  return (
+    <section className="keyset-form__section" aria-label={copy.fields.listings}>
+      <h2 className="keyset-form__section-label">{copy.fields.listings}</h2>
+      {fieldArray.items.length > 0 && (
+        <List aria-label={copy.fields.listings}>
+          {fieldArray.items.map((id, index) => {
+            const listing = listings[index];
+            if (!listing || listing.vendor_name === undefined)
+              throw new Error("Listing is missing its vendor.");
+            return (
+              <ListItem
+                key={id}
+                leading={<MdSymbol>storefront</MdSymbol>}
+                supporting={listing.regions?.join(", ")}
+                trailing={
+                  <>
+                    <IconButton
+                      color="standard"
+                      tooltip={copy.fields.editNamedListing(listing.vendor_name)}
+                      icon={<MdSymbol>edit</MdSymbol>}
+                      disabled={form.isSubmitting}
+                      onClick={() => onEdit(index)}
+                    />
+                    <IconButton
+                      color="standard"
+                      tooltip={copy.fields.deleteListing(listing.vendor_name)}
+                      icon={<MdSymbol>delete</MdSymbol>}
+                      disabled={form.isSubmitting}
+                      onClick={() => {
+                        f.remove(form, { path: ["listings"], at: index });
+                        queueMicrotask(() => addRef.current?.focus());
+                      }}
+                    />
+                  </>
+                }
+              >
+                {listing.vendor_name}
+              </ListItem>
+            );
+          })}
+        </List>
+      )}
+      <Button
+        ref={addRef}
+        color="text"
+        icon={<MdSymbol>add</MdSymbol>}
+        disabled={form.isSubmitting}
+        onClick={() => onEdit("new")}
+      >
+        {copy.fields.addListing}
+      </Button>
+    </section>
+  );
+}
+
+interface ListingDialogProps {
+  form: KeysetFormStore;
+  index: number | "new";
+  vendors: ReadonlyArray<AutocompleteFieldOption>;
+  regions: ReadonlyArray<AutocompleteFieldOption>;
+  onClose: () => void;
+}
+
+export function ListingDialog({ form, index, vendors, regions, onClose }: ListingDialogProps) {
+  const formId = useId();
+  const listings = f.getInput(form, { path: ["listings"] }) ?? [];
+  const initialInput = index === "new" ? undefined : listings[index];
+  if (index !== "new" && !initialInput) throw new Error("Listing is missing.");
+  const draft = f.useForm({
+    schema: listingSchema,
+    initialInput: {
+      listing_id: initialInput?.listing_id,
+      vendor_name: initialInput?.vendor_name ?? "",
+      regions: initialInput?.regions ?? null,
+      url: initialInput?.url ?? null,
+      gb_end: initialInput?.gb_end ?? null,
+      eta: initialInput?.eta ?? null,
+      eta_precision: initialInput?.eta_precision ?? "day",
+      ship_date: initialInput?.ship_date ?? null,
+      ship_date_precision: initialInput?.ship_date_precision ?? "day",
+    },
+  });
+
+  return (
+    <Dialog
+      open
+      className="keyset-form__listing-modal"
+      variant="standard"
+      closedby="closerequest"
+      onClose={onClose}
+    >
+      {({ close, requestClose }) => (
+        <DialogContent
+          title={index === "new" ? copy.fields.addListing : copy.fields.editListing}
+          actions={
+            <>
+              <Button color="text" onClick={() => requestClose()}>
+                {copy.fields.cancel}
+              </Button>
+              <Button type="submit" form={formId}>
+                {copy.fields.saveListing}
+              </Button>
+            </>
+          }
+        >
+          <f.Form
+            id={formId}
+            className="keyset-form__listing-dialog"
+            of={draft}
+            onSubmit={(output) => {
+              if (index === "new") {
+                f.insert(form, { path: ["listings"], initialInput: output });
+              } else {
+                f.setInput(form, { path: ["listings", index], input: output });
+              }
+              close();
+            }}
+          >
+            <f.Field of={draft} path={["vendor_name"]}>
+              {(field) => (
+                <AutocompleteField
+                  label={copy.fields.vendor}
+                  name={field.props.name}
+                  ref={field.props.ref}
+                  options={vendors}
+                  value={field.input}
+                  onValueChange={field.onChange}
+                  required
+                  error={f.getDeepError(draft, { path: ["vendor_name"] }) ?? undefined}
+                />
+              )}
+            </f.Field>
+            <f.Field of={draft} path={["regions"]}>
+              {(field) => (
+                <AutocompleteField
+                  label={copy.fields.regions}
+                  name={field.props.name}
+                  ref={field.props.ref}
+                  options={regions}
+                  value={field.input ?? []}
+                  onValueChange={(values) => field.onChange([...values])}
+                  multiple
+                  allowUnknown
+                />
+              )}
+            </f.Field>
+            <f.Field of={draft} path={["url"]}>
+              {(field) => (
+                <TextField
+                  {...field.props}
+                  label={copy.fields.listingUrl}
+                  type="url"
+                  value={field.input ?? ""}
+                  error={f.getDeepError(draft, { path: ["url"] }) ?? undefined}
+                />
+              )}
+            </f.Field>
+            <f.Field of={draft} path={["gb_end"]}>
+              {(field) => (
+                <ResponsiveDatePicker
+                  label={copy.fields.gbEnd}
+                  name={field.props.name}
+                  ref={field.props.ref}
+                  value={field.input}
+                  onValueChange={field.onChange}
+                  error={f.getDeepError(draft, { path: ["gb_end"] }) ?? undefined}
+                />
+              )}
+            </f.Field>
+            <f.Field of={draft} path={["eta"]}>
+              {(date) => (
+                <f.Field of={draft} path={["eta_precision"]}>
+                  {(precision) => (
+                    <PrecisionDatePicker
+                      label={copy.fields.eta}
+                      name={date.props.name}
+                      precisionName={precision.props.name}
+                      value={date.input}
+                      onValueChange={date.onChange}
+                      precision={precision.input ?? "day"}
+                      onPrecisionChange={precision.onChange}
+                      error={f.getDeepError(draft, { path: ["eta"] }) ?? undefined}
+                    />
+                  )}
+                </f.Field>
+              )}
+            </f.Field>
+            <f.Field of={draft} path={["ship_date"]}>
+              {(date) => (
+                <f.Field of={draft} path={["ship_date_precision"]}>
+                  {(precision) => (
+                    <PrecisionDatePicker
+                      label={copy.fields.shipDate}
+                      name={date.props.name}
+                      precisionName={precision.props.name}
+                      value={date.input}
+                      onValueChange={date.onChange}
+                      precision={precision.input ?? "day"}
+                      onPrecisionChange={precision.onChange}
+                      error={f.getDeepError(draft, { path: ["ship_date"] }) ?? undefined}
+                    />
+                  )}
+                </f.Field>
+              )}
+            </f.Field>
+          </f.Form>
+        </DialogContent>
+      )}
+    </Dialog>
+  );
+}
