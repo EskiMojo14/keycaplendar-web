@@ -225,12 +225,12 @@ export const FreeformSculpt = meta.story({
   },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Create profile" }));
-    await userEvent.type(canvas.getByRole("textbox", { name: "Name" }), "Example");
+    await userEvent.type(canvas.getByRole("textbox", { name: "Name" }), " Example ");
     await userEvent.type(canvas.getByRole("textbox", { name: "Default sculpt" }), "1--2 / R-3");
     await userEvent.click(canvas.getByRole("button", { name: /^Create$/ }));
     await waitFor(() =>
       expect(onCreateProfile).toHaveBeenCalledWith(
-        expect.objectContaining({ default_sculpt: "1--2 / R-3" }),
+        expect.objectContaining({ name: "Example", default_sculpt: "1--2 / R-3" }),
       ),
     );
   },

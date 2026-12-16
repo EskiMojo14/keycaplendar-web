@@ -127,6 +127,33 @@ export const Edit = meta.story({
   },
 });
 
+const createVendor = fn();
+
+export const TrimmedName = meta.story({
+  beforeEach({ msw }) {
+    msw.use(
+      http.post(endpoint, async ({ request }) => {
+        createVendor(await request.json());
+        return new HttpResponse(null, { status: 201 });
+      }),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Create vendor" }));
+    const name = canvas.getByRole("textbox", { name: "Name" });
+    await userEvent.type(name, "   ");
+    await userEvent.click(canvas.getByRole("button", { name: /^Create$/ }));
+    await expect(name).toHaveAttribute("aria-invalid", "true");
+    await expect(createVendor).not.toHaveBeenCalled();
+    await userEvent.clear(name);
+    await userEvent.type(name, " Other Keys ");
+    await userEvent.click(canvas.getByRole("button", { name: /^Create$/ }));
+    await waitFor(async () => {
+      await expect(createVendor).toHaveBeenCalledWith({ name: "Other Keys", country: null });
+    });
+  },
+});
+
 export const InvalidCountry = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Create vendor" }));
