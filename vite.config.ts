@@ -213,6 +213,10 @@ const config = defineConfig({
   resolve: {
     tsconfigPaths: true,
   },
+  ssr: {
+    // Keep this dependency in the server bundle; Netlify omits it from the function package.
+    noExternal: ["@kyralabs/m3e-elements"],
+  },
   plugins: lazyPlugins(() => [
     devtools({ consolePiping: { enabled: !process.env.E2E } }),
     msw(),
