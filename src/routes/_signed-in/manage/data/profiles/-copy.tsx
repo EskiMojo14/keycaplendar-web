@@ -15,7 +15,6 @@ export const manufacturer = "Default manufacturer";
 export const material = "Default material";
 export const sculpt = "Default sculpt";
 export const sculptHint = "e.g. 0-1-2-3-4-5";
-export const sculptInvalid = "Enter row labels separated by hyphens.";
 export const loadingDefaults = "Loading options";
 export const defaultsError = "Could not load manufacturer and material options.";
 export const retry = "Retry";

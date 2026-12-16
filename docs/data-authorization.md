@@ -110,9 +110,7 @@ details. Creation and editing failures remain visible inside the dialog,
 preserving the entered values for a retry. During a save, the dialog remains
 open and its Cancel action is disabled until the request settles.
 The profile form selects manufacturer and material defaults from their
-catalogues and accepts a hyphen-separated sculpt sequence. Blank defaults are
-stored as null. Unchanged sculpt sequences retain their existing row labels,
-including labels containing hyphens; edited text uses hyphens as separators.
+catalogues and accepts the sculpt as free text. Blank defaults are stored as null.
 Editors and admins can also create and rename designers at `/manage/data/designers`.
 The list shows each designer's keyset count. Deleting a designer removes their
 keyset assignments and directly associated catalogue review issues, but the
@@ -139,8 +137,7 @@ remove existing colours from the keyset. Primary and accent can independently
 be set to an assigned colour with a hex value, or cleared; they can be the same
 colour. Existing assignments without a hex value remain until changed or removed.
 Manufacturer, material, and sculpt can be overridden per keyset; blank fields
-leave the profile defaults in effect. An unchanged sculpt preserves its original
-row labels, including labels containing hyphens.
+leave the profile defaults in effect. Sculpt formatting is chosen by the editor.
 Manufacturers can also record an optional headquarters country with the same
 two-letter code format; it does not identify where an individual keyset was made.
 Manufacturer and material lists count direct keyset assignments and profile

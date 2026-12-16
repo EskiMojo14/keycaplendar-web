@@ -284,7 +284,7 @@ test("shows available specifications as terms and values and omits missing facts
         thumbnail: "",
         manufacturer: "GMK",
         material: "ABS",
-        sculpt: ["1", "2"],
+        sculpt: "R-1 / R2",
       }}
     />,
   );
@@ -297,10 +297,10 @@ test("shows available specifications as terms and values and omits missing facts
   await expect.element(page.getByRole("term").filter({ hasText: "Material" })).toBeVisible();
   await expect.element(page.getByRole("definition").filter({ hasText: "ABS" })).toBeVisible();
   await expect.element(page.getByRole("term").filter({ hasText: "Sculpt" })).toBeVisible();
-  await expect.element(page.getByRole("definition").filter({ hasText: "1-2" })).toBeVisible();
+  await expect.element(page.getByRole("definition").filter({ hasText: "R-1 / R2" })).toBeVisible();
 
   await rerender(
-    <KeysetDetail keyset={{ ...katLich, thumbnail: "", material: "ABS", sculpt: [] }} />,
+    <KeysetDetail keyset={{ ...katLich, thumbnail: "", material: "ABS", sculpt: null }} />,
   );
   await expect.element(page.getByRole("term").filter({ hasText: "Material" })).toBeVisible();
   await expect
@@ -310,7 +310,7 @@ test("shows available specifications as terms and values and omits missing facts
     .element(page.getByRole("term").filter({ hasText: "Sculpt" }))
     .not.toBeInTheDocument();
 
-  await rerender(<KeysetDetail keyset={{ ...katLich, thumbnail: "", sculpt: [] }} />);
+  await rerender(<KeysetDetail keyset={{ ...katLich, thumbnail: "", sculpt: null }} />);
   await expect.element(page.getByRole("definition").filter({ hasText: "KAT" })).toBeVisible();
   await expect
     .element(page.getByRole("term").filter({ hasText: "Material" }))

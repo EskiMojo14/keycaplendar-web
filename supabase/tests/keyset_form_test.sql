@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(30);
+SELECT plan(31);
 
 INSERT INTO public.profiles (name) VALUES ('Form profile');
 INSERT INTO public.designers (username) VALUES ('form-first'), ('form-second');
@@ -18,6 +18,7 @@ VALUES ('02d2880a-149d-450d-b4fe-a90de2210bc1', 'editor');
 SELECT set_config('test.keyset_form', '{
   "profile": "Form profile",
   "colorway": "Original",
+  "sculpt": "R-1 / R2--R3",
   "ic_date": "2026-01-01",
   "details": "https://example.com/details",
   "thumbnail": "https://example.com/thumbnail.png",
@@ -87,6 +88,12 @@ SELECT throws_ok(
 SELECT lives_ok(
   $$SELECT set_config('test.saved_keyset', private.save_keyset_form(current_setting('test.keyset_form')::jsonb), true)$$,
   'an editor can create a keyset and its dependent records together'
+);
+
+SELECT is(
+  (SELECT sculpt FROM public.keysets WHERE id = current_setting('test.saved_keyset')),
+  'R-1 / R2--R3',
+  'the editor save preserves free-form sculpt text'
 );
 
 SELECT results_eq(
