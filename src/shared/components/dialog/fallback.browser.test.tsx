@@ -32,6 +32,7 @@ test("waits for exit animations before closing when top-layer exit is unsupporte
 
   exitAnimation.finish();
   await expect.element(dialog).not.toHaveAttribute("open");
+  await expect.poll(() => onClose.mock.calls.length).toBe(1);
   expect(onClose).toHaveBeenCalledExactlyOnceWith(expect.anything());
 });
 
@@ -204,6 +205,7 @@ test("requestClose dispatches cancel and preserves its return value without nati
 
   exitAnimation.finish();
   await expect.element(dialog).not.toHaveAttribute("open");
+  await expect.poll(() => onClose.mock.calls.length).toBe(1);
   expect(onClose).toHaveBeenCalledExactlyOnceWith("requested");
   expect(supports).toHaveBeenCalled();
 });
