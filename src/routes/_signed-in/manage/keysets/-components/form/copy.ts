@@ -22,6 +22,15 @@ export const fields = {
   shipped: "Shipped",
   shipDate: "Ship date",
   notes: "Notes",
+  supplementalImages: "Supplemental images",
+  supplementalImage: "Image",
+  addSupplementalImage: "Add image",
+  editSupplementalImage: "Edit image",
+  deleteSupplementalImage: (name: string) => `Delete ${name}`,
+  editNamedSupplementalImage: (name: string) => `Edit ${name}`,
+  cancel: "Cancel",
+  saveImage: "Save image",
+  imagePosition: "Position",
 };
 export const required = {
   profile: "Profile is required",
@@ -30,11 +39,13 @@ export const required = {
   icDate: "IC date is required",
   details: "Details link is required",
   thumbnail: "Keyset image is required",
+  supplementalImage: "Image is required",
 };
 export const invalid = {
   icDate: "Enter a valid IC date",
   details: "Enter a valid URL",
   thumbnail: "Enter a valid URL",
+  supplementalImage: "Enter a valid URL",
   salesImage: "Enter a valid URL",
   gbStart: "Enter a valid GB start date",
   gbEnd: "Enter a valid GB end date",
@@ -48,4 +59,5 @@ export const designersRefreshError = "Could not refresh designer options.";
 export const retry = "Retry";
 export const imagePreview = "Keyset image preview";
 export const salesImagePreview = "Sales image preview";
+export const supplementalImagePreview = "Supplemental image preview";
 export const imagePreviewError = "Could not load the image preview.";

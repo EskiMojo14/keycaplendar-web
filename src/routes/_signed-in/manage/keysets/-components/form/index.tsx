@@ -1,7 +1,7 @@
 import * as f from "@formisch/react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import BEMHelper from "react-bem-helper";
 import type * as v from "valibot";
 
@@ -16,7 +16,6 @@ import { Checkbox } from "#/shared/components/checkbox";
 import { ResponsiveDatePicker } from "#/shared/components/date-time-pickers/date-picker";
 import { PrecisionDatePicker } from "#/shared/components/date-time-pickers/precision-date-picker";
 import { FileOrUrlInput } from "#/shared/components/file-or-url-input";
-import type { FileOrUrlValue } from "#/shared/components/file-or-url-input";
 import { MarkdownEditor } from "#/shared/components/markdown/editor";
 import { MdSymbol } from "#/shared/components/symbol";
 import { AutocompleteField, TextField } from "#/shared/components/text-field";
@@ -25,57 +24,11 @@ import { useAppDispatch } from "#/shared/store/hooks";
 import { modalOpened } from "#/shared/store/ui";
 
 import * as copy from "./copy";
+import { ImagePreview } from "./image-preview";
+import { SupplementalImages, SupplementalImageDialog } from "./supplemental-images";
 
 const routeApi = getRouteApi("/_signed-in/manage/keysets");
 const bem = BEMHelper("keyset-form");
-
-interface ImagePreviewProps {
-  value: FileOrUrlValue;
-  label: string;
-}
-
-interface PreviewImageProps {
-  src: string;
-  label: string;
-}
-
-function PreviewImage({ src, label }: PreviewImageProps) {
-  const [failed, setFailed] = useState(false);
-  if (failed) return <output>{copy.imagePreviewError}</output>;
-  return (
-    <img
-      {...bem({ element: "image-preview" })}
-      src={src}
-      alt={label}
-      onError={() => setFailed(true)}
-    />
-  );
-}
-
-function ImagePreview({ value, label }: ImagePreviewProps) {
-  const [fileUrl, setFileUrl] = useState<{ file: File; url: string } | null>(null);
-
-  useEffect(() => {
-    if (value === null || typeof value === "string") return undefined;
-    const url = URL.createObjectURL(value);
-    // Object URLs must be created and revoked outside render.
-    // oxlint-disable-next-line react/set-state-in-effect
-    setFileUrl({ file: value, url });
-    return () => URL.revokeObjectURL(url);
-  }, [value]);
-
-  const src =
-    typeof value === "string"
-      ? URL.canParse(value.trim())
-        ? value.trim()
-        : null
-      : fileUrl?.file === value
-        ? fileUrl.url
-        : null;
-
-  if (!src) return null;
-  return <PreviewImage key={src} src={src} label={label} />;
-}
 
 export interface Props {
   initialInput?: v.InferInput<typeof keysetFormSchema>;
@@ -88,6 +41,7 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
   const addProfileRef = useRef<HTMLButtonElement>(null);
   const addDesignerRef = useRef<HTMLButtonElement>(null);
   const salesThirdPartyRef = useRef<HTMLInputElement>(null);
+  const [imageDialog, setImageDialog] = useState<"new" | number | null>(null);
   const profiles = useSuspenseQuery(getAllProfileOptions(supabase));
   const designers = useSuspenseQuery(getAllDesigners(supabase));
   useFetchErrorSnackbar({
@@ -115,6 +69,7 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
       ic_date: initialInput?.ic_date ?? "",
       details: initialInput?.details ?? "",
       thumbnail: initialInput?.thumbnail,
+      supplemental_images: initialInput?.supplemental_images ?? [],
       sales_graph: initialInput?.sales_graph ?? null,
       sales_graph_third_party: initialInput?.sales_graph_third_party ?? null,
       gb_launch: initialInput?.gb_launch ?? null,
@@ -440,6 +395,7 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
             />
           )}
         </f.Field>
+        <SupplementalImages form={form} onEdit={setImageDialog} />
         <f.Field of={form} path={["sales_graph"]}>
           {(field) => (
             <FileOrUrlInput
@@ -483,6 +439,13 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
           )}
         </f.Field>
       </f.Form>
+      {imageDialog !== null && (
+        <SupplementalImageDialog
+          form={form}
+          index={imageDialog}
+          onClose={() => setImageDialog(null)}
+        />
+      )}
       <ProfileDialogs onClose={() => queueMicrotask(() => addProfileRef.current?.focus())} />
       <DesignerDialogs onClose={() => queueMicrotask(() => addDesignerRef.current?.focus())} />
     </>
