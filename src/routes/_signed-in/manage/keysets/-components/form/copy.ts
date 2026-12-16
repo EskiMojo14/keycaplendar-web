@@ -97,6 +97,10 @@ export const duplicateKitPrice =
 export const listingPriceConflict =
   "Remove or change the conflicting unlinked kit price before deleting this listing.";
 export const save = "Save keyset";
+export const historyToolbar = "Edit history";
+export const undo = "Undo";
+export const redo = "Redo";
+export const historyError = "Could not update edit history.";
 export const profilesRefreshError = "Could not refresh profile options.";
 export const designersRefreshError = "Could not refresh designer options.";
 export const vendorsRefreshError = "Could not refresh vendor options.";
