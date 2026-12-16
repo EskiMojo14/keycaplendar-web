@@ -53,12 +53,11 @@
 
   &__designer-status-fields {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr) max-content;
     align-items: start;
     gap: 1rem;
 
     > * {
-      inline-size: 100%;
       min-inline-size: 0;
     }
   }
