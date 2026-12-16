@@ -26,7 +26,9 @@ function setupTimers() {
 
 test("queues messages and gives each its full duration", async () => {
   setupTimers();
-  const { store } = await page.renderWithProviders(<SnackbarHost />);
+  const { store } = await page.renderWithProviders(<SnackbarHost />, {
+    preferences: { sound: false },
+  });
   store.dispatch(showSnackbar("First update"));
   const cancelled = store.dispatch(showSnackbar("Cancelled update"));
   store.dispatch(showSnackbar("Second update"));
