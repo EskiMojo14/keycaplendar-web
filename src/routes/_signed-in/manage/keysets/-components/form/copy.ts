@@ -137,6 +137,7 @@ export const colourSystemsRefreshError = "Could not refresh colour systems.";
 export const regionsRefreshError = "Could not refresh region options.";
 export const retry = "Retry";
 export const imagePreview = "Keyset image preview";
+export const thumbnailCropPreview = "The saved image will use this centre crop (16:9).";
 export const salesImagePreview = "Sales image preview";
 export const supplementalImagePreview = "Supplemental image preview";
 export const imagePreviewError = "Could not load the image preview.";

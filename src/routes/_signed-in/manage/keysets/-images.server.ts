@@ -1,3 +1,4 @@
+import * as crypto from "node:crypto";
 import * as dns from "node:dns/promises";
 import * as http from "node:http";
 import * as https from "node:https";
@@ -119,8 +120,25 @@ function imageFormat(bytes: Buffer) {
   if (header.startsWith("RIFF") && header.endsWith("WEBP")) {
     return { type: "image/webp", extension: "webp" };
   }
-  if (header.slice(4) === "ftypavif" || header.slice(4) === "ftypavis") {
-    return { type: "image/avif", extension: "avif" };
+  if (bytes.length >= 16 && header.slice(4, 8) === "ftyp") {
+    const declaredSize = bytes.readUInt32BE(0);
+    const extended = declaredSize === 1;
+    const headerSize = extended ? 16 : 8;
+    if (bytes.length >= headerSize + 8) {
+      const boxSize = extended ? bytes.readBigUInt64BE(8) : BigInt(declaredSize || bytes.length);
+      if (boxSize >= BigInt(headerSize + 8) && boxSize <= BigInt(bytes.length)) {
+        const majorBrand = bytes.toString("ascii", headerSize, headerSize + 4);
+        if (majorBrand === "avif" || majorBrand === "avis") {
+          return { type: "image/avif", extension: "avif" };
+        }
+        for (let offset = headerSize + 8; offset + 4 <= Number(boxSize); offset += 4) {
+          const brand = bytes.toString("ascii", offset, offset + 4);
+          if (brand === "avif" || brand === "avis") {
+            return { type: "image/avif", extension: "avif" };
+          }
+        }
+      }
+    }
   }
   throw new Error("Unsupported image format.");
 }
@@ -136,6 +154,35 @@ export async function readKeysetImage(source: File | string, signal: AbortSignal
   const format = imageFormat(bytes);
   await sharp(bytes, { limitInputPixels: 40_000_000 }).resize(1, 1).raw().toBuffer();
   return { bytes, ...format };
+}
+
+export class ThumbnailTooSmallError extends Error {
+  constructor() {
+    super("Thumbnail must be at least 480 by 270 pixels.");
+  }
+}
+
+export async function fingerprintImage(source: File | string | null) {
+  if (source === null) return null;
+  if (typeof source === "string") return { url: source };
+  if (source.size > imageLimit) throw new Error("Image exceeds the size limit.");
+  const bytes = Buffer.from(await source.arrayBuffer());
+  return { sha256: crypto.createHash("sha256").update(bytes).digest("hex") };
+}
+
+export function fingerprintCreateRequest(value: unknown) {
+  return crypto.createHash("sha256").update(JSON.stringify(value)).digest("hex");
+}
+
+export async function normaliseThumbnail(bytes: Buffer) {
+  const { data, info } = await sharp(bytes, { limitInputPixels: 40_000_000, animated: true })
+    .rotate()
+    .resize(480, 270, { fit: "cover", position: "centre", withoutEnlargement: true })
+    .toBuffer({ resolveWithObject: true });
+  if (info.width !== 480 || (info.pageHeight ?? info.height) !== 270) {
+    throw new ThumbnailTooSmallError();
+  }
+  return data;
 }
 
 export async function extractThumbnailSeed(bytes: Buffer) {

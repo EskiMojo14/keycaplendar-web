@@ -17,7 +17,12 @@ import { getAllMaterials } from "#/routes/_signed-in/manage/data/materials/-quer
 import { ProfileDialogs } from "#/routes/_signed-in/manage/data/profiles/-components/form";
 import { VendorDialogs } from "#/routes/_signed-in/manage/data/vendors/-components/form";
 import { getAllVendors } from "#/routes/_signed-in/manage/data/vendors/-query";
-import { keysetFormId, keysetFormSchema } from "#/routes/_signed-in/manage/keysets/-constants";
+import {
+  createKeysetFormSchema,
+  keysetFormId,
+  type keysetFormSchema,
+} from "#/routes/_signed-in/manage/keysets/-constants";
+import { createRetryConflict, staleSaveError } from "#/routes/_signed-in/manage/keysets/-copy";
 import { getAllProfileOptions } from "#/routes/_signed-in/manage/keysets/-query";
 import { Button } from "#/shared/components/buttons/button";
 import { IconButton } from "#/shared/components/buttons/icon-button";
@@ -56,6 +61,10 @@ const statusOptions = [
 ] as const;
 
 export interface Props {
+  isStale?: boolean;
+  createConflict?: boolean;
+  thumbnailError?: string;
+  onThumbnailChange?: () => void;
   initialInput?: Omit<v.InferInput<typeof keysetFormSchema>, "sculpt"> & {
     sculpt?: Array<string> | null;
   };
@@ -93,7 +102,14 @@ function HistoryButtons({ history, disabled, vertical = false }: HistoryButtonsP
   );
 }
 
-export function KeysetForm({ initialInput, onSubmit }: Props) {
+export function KeysetForm({
+  initialInput,
+  onSubmit,
+  isStale = false,
+  createConflict = false,
+  thumbnailError,
+  onThumbnailChange,
+}: Props) {
   const { supabase } = routeApi.useRouteContext();
   const dispatch = useAppDispatch();
   const addProfileRef = useRef<HTMLButtonElement>(null);
@@ -179,7 +195,7 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
   });
 
   const form = f.useForm({
-    schema: keysetFormSchema,
+    schema: createKeysetFormSchema(initialInput?.sculpt),
     initialInput: {
       profile: initialInput?.profile ?? "",
       colorway: initialInput?.colorway ?? "",
@@ -258,18 +274,18 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
             event.stopPropagation();
           }
         }}
-        onSubmit={(output) => {
-          const sculpt = f.getInput(form, { path: ["sculpt"] });
-          // Splitting the displayed text would change existing labels containing hyphens.
-          return onSubmit({
-            ...output,
-            sculpt:
-              initialInput?.sculpt && sculpt === initialInput.sculpt.join("-")
-                ? initialInput.sculpt
-                : output.sculpt,
-          });
-        }}
+        onSubmit={(output) => onSubmit(output)}
       >
+        {isStale && (
+          <p {...bem({ element: "conflict" })} role="alert">
+            {staleSaveError}
+          </p>
+        )}
+        {createConflict && (
+          <p {...bem({ element: "conflict" })} role="alert">
+            {createRetryConflict}
+          </p>
+        )}
         <Toolbar
           {...bem({ element: "mobile-toolbar" })}
           aria-label={copy.historyToolbar}
@@ -509,12 +525,15 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
               name={field.props.name}
               accept="image/*"
               value={field.input ?? null}
-              onValueChange={(value) => field.onChange(value ?? undefined)}
+              onValueChange={(value) => {
+                onThumbnailChange?.();
+                field.onChange(value ?? undefined);
+              }}
               required
               disabled={form.isSubmitting}
-              error={f.getDeepError(form, { path: ["thumbnail"] }) ?? undefined}
+              error={f.getDeepError(form, { path: ["thumbnail"] }) ?? thumbnailError}
             >
-              <ImagePreview value={field.input ?? null} label={copy.imagePreview} />
+              <ImagePreview value={field.input ?? null} label={copy.imagePreview} crop />
             </FileOrUrlInput>
           )}
         </f.Field>

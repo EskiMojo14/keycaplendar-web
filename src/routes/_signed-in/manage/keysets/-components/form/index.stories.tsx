@@ -369,13 +369,35 @@ export const EditOnPhone = Edit.extend({
   globals: { viewport: { value: "mobile2", isRotated: false } },
 });
 
+export const EditConflict = Edit.extend({
+  args: { isStale: true },
+  play: async ({ canvas, userEvent }) => {
+    const colourway = canvas.getByRole("textbox", { name: "Colourway" });
+    await userEvent.clear(colourway);
+    await userEvent.type(colourway, "Unsaved draft");
+    await expect(canvas.getByRole("alert")).toHaveTextContent(
+      "Copy your edits, then reload the page",
+    );
+    await expect(colourway).toHaveValue("Unsaved draft");
+  },
+});
+
+export const CreateRetryConflict = Create.extend({
+  args: { createConflict: true },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("alert")).toHaveTextContent(
+      "Copy your edits and check the catalogue before creating another.",
+    );
+  },
+});
+
 export const Specifications = Edit.extend({
   args: {
     initialInput: {
       ...Edit.input.args.initialInput,
       manufacturer: "Example Maker",
       material: "PBT",
-      sculpt: ["R-1", "R2"],
+      sculpt: ["R1-", "R2"],
     },
   },
   play: async ({ canvas, userEvent, args }) => {
@@ -384,13 +406,13 @@ export const Specifications = Edit.extend({
     const sculpt = canvas.getByRole("textbox", { name: "Sculpt" });
     await expect(manufacturer).toHaveValue("Example Maker");
     await expect(material).toHaveValue("PBT");
-    await expect(sculpt).toHaveValue("R-1-R2");
+    await expect(sculpt).toHaveValue("R1--R2");
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
     await expect(args.onSubmit).toHaveBeenLastCalledWith(
       expect.objectContaining({
         manufacturer: "Example Maker",
         material: "PBT",
-        sculpt: ["R-1", "R2"],
+        sculpt: ["R1-", "R2"],
       }),
     );
     await userEvent.clear(manufacturer);
@@ -1139,12 +1161,28 @@ export const ImageUrl = Edit.extend({
     await userEvent.type(image, imageUrl);
     const imagePreview = canvas.getByRole("img", { name: "Keyset image preview" });
     await expect(imagePreview).toBeVisible();
+    await expect(
+      canvas.getByText("The saved image will use this centre crop (16:9)."),
+    ).toBeVisible();
     if (!(imagePreview instanceof HTMLImageElement)) throw new Error("Expected an image");
     await imagePreview.decode();
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
     await expect(args.onSubmit).toHaveBeenCalledWith(
       expect.objectContaining({ thumbnail: imageUrl }),
     );
+  },
+});
+
+export const ThumbnailTooSmall = Edit.extend({
+  args: {
+    thumbnailError: "Use an image at least 480 × 270 pixels.",
+    onThumbnailChange: fn(),
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    const image = canvas.getByRole("textbox", { name: "Keyset image" });
+    await expect(image).toHaveAccessibleDescription("Use an image at least 480 × 270 pixels.");
+    await userEvent.clear(image);
+    await expect(args.onThumbnailChange).toHaveBeenCalled();
   },
 });
 

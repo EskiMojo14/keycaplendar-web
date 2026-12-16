@@ -6,13 +6,21 @@ import { createAdminClient } from "#/shared/lib/supabase";
 
 import { keysetSaveFields, listingReference, supplementalImageSchema } from "./-constants";
 import * as copy from "./-copy";
-import { extractThumbnailSeed, readKeysetImage } from "./-images.server";
+import {
+  extractThumbnailSeed,
+  fingerprintCreateRequest,
+  fingerprintImage,
+  normaliseThumbnail,
+  readKeysetImage,
+  ThumbnailTooSmallError,
+} from "./-images.server";
 
 const storedImagePath = /^[a-f0-9-]{36}\.(png|jpg|webp|gif|avif)$/;
 
 const requestSchema = v.object({
   id: v.optional(v.pipe(v.string(), v.nonEmpty())),
   expectedVersion: v.optional(v.pipe(v.string(), v.nonEmpty())),
+  createRequestId: v.optional(v.pipe(v.string(), v.uuid())),
   fields: keysetSaveFields,
   thumbnail: supplementalImageSchema,
   supplementalImages: v.array(supplementalImageSchema),
@@ -28,6 +36,7 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
     return v.parse(requestSchema, {
       id: body.get("id") ?? undefined,
       expectedVersion: body.get("expected_version") ?? undefined,
+      createRequestId: body.get("create_request_id") ?? undefined,
       fields,
       thumbnail: body.get("thumbnail"),
       supplementalImages: body.getAll("supplemental_images"),
@@ -40,6 +49,9 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
     if (roleError) throw roleError;
     if (!roles.some((role) => role === "editor" || role === "admin")) {
       throw new Response(copy.saveError, { status: 403 });
+    }
+    if ((data.id === undefined) !== (data.createRequestId !== undefined)) {
+      throw new Error(copy.saveError);
     }
 
     let existingThumbnail: { thumbnail: string; seed_color: string | null } | null = null;
@@ -64,42 +76,58 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
     let seedColor: string | null = null;
 
     async function storeImage(source: File | string, purpose?: "thumbnail") {
+      const cacheKey = typeof source === "string" ? `${purpose ?? "full"}:${source}` : null;
+      const unchanged = typeof source === "string" && existingThumbnail?.thumbnail === source;
+      let input = source;
       if (typeof source === "string") {
-        const imported = importedUrls.get(source);
+        const imported = cacheKey === null ? undefined : importedUrls.get(cacheKey);
         if (imported) return imported;
         const path = source.slice(publicRoot.length);
         if (source.startsWith(publicRoot) && storedImagePath.test(path)) {
-          if (
-            purpose === "thumbnail" &&
-            existingThumbnail?.thumbnail === source &&
-            existingThumbnail.seed_color !== null
-          ) {
+          if (purpose !== "thumbnail" || unchanged) {
             const { error } = await bucket.info(path);
             if (error) throw error;
-            seedColor = existingThumbnail.seed_color;
-          } else if (purpose === "thumbnail") {
-            const { data: image, error } = await bucket.download(path);
-            if (error) throw error;
-            const bytes = Buffer.from(await image.arrayBuffer());
-            seedColor = await extractThumbnailSeed(bytes);
-          } else {
-            const { error } = await bucket.info(path);
-            if (error) throw error;
+            if (purpose === "thumbnail") {
+              if (
+                existingThumbnail?.seed_color !== null &&
+                existingThumbnail?.seed_color !== undefined
+              ) {
+                seedColor = existingThumbnail.seed_color;
+              } else {
+                const { data: image, error: downloadError } = await bucket.download(path);
+                if (downloadError) throw downloadError;
+                const bytes = Buffer.from(await image.arrayBuffer());
+                seedColor = await extractThumbnailSeed(bytes);
+              }
+            }
+            if (cacheKey !== null) importedUrls.set(cacheKey, source);
+            return source;
           }
-          importedUrls.set(source, source);
-          return source;
+          const { data: image, error } = await bucket.download(path);
+          if (error) throw error;
+          input = new File([image], path);
         }
       }
 
-      const { bytes, extension, type } = await readKeysetImage(source, AbortSignal.timeout(15_000));
-      if (purpose === "thumbnail") seedColor = await extractThumbnailSeed(bytes);
+      const image = await readKeysetImage(input, AbortSignal.timeout(15_000));
+      const { extension, type } = image;
+      const bytes =
+        purpose === "thumbnail" && !unchanged ? await normaliseThumbnail(image.bytes) : image.bytes;
+      if (purpose === "thumbnail") {
+        seedColor =
+          typeof source === "string" &&
+          existingThumbnail?.thumbnail === source &&
+          existingThumbnail.seed_color !== null
+            ? existingThumbnail.seed_color
+            : await extractThumbnailSeed(bytes);
+      }
       const path = `${crypto.randomUUID()}.${extension}`;
+      uploadedPaths.push(path);
       const { error } = await bucket.upload(path, bytes, { contentType: type });
       if (error) throw error;
 
-      uploadedPaths.push(path);
       const url = bucket.getPublicUrl(path).data.publicUrl;
-      if (typeof source === "string") importedUrls.set(source, url);
+      if (cacheKey !== null) importedUrls.set(cacheKey, url);
       return url;
     }
 
@@ -111,8 +139,23 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
 
     let thumbnail: string;
     let salesGraph: string | null;
+    let fingerprint: string | undefined;
     const supplementalImages: Array<string> = [];
     try {
+      if (data.createRequestId) {
+        const thumbnailFingerprint = await fingerprintImage(data.thumbnail);
+        const supplementalFingerprints = [];
+        for (const image of data.supplementalImages) {
+          supplementalFingerprints.push(await fingerprintImage(image));
+        }
+        const salesFingerprint = await fingerprintImage(data.salesGraph);
+        fingerprint = fingerprintCreateRequest({
+          fields: data.fields,
+          thumbnail: thumbnailFingerprint,
+          supplementalImages: supplementalFingerprints,
+          salesGraph: salesFingerprint,
+        });
+      }
       thumbnail = await storeImage(data.thumbnail, "thumbnail");
       for (const image of data.supplementalImages) {
         supplementalImages.push(await storeImage(image));
@@ -121,35 +164,63 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
     } catch (error) {
       console.error("Could not store keyset images.", error);
       await removeUploads();
+      if (error instanceof ThumbnailTooSmallError) {
+        throw new Error(copy.thumbnailSizeError, { cause: error });
+      }
       throw new Error(copy.imageSaveError, { cause: error });
     }
 
-    const {
-      data: id,
-      error,
-      status,
-    } = await supabase.rpc("save_keyset_form_checked", {
-      p_id: data.id,
-      p_expected_version: data.expectedVersion,
-      p_form: {
-        ...data.fields,
-        listings,
-        thumbnail,
-        seed_color: seedColor,
-        supplemental_images: supplementalImages,
-        sales_graph: salesGraph,
-        sales_graph_third_party: salesGraph === null ? null : data.fields.sales_graph_third_party,
-      },
-    });
+    const form = {
+      ...data.fields,
+      listings,
+      thumbnail,
+      seed_color: seedColor,
+      supplemental_images: supplementalImages,
+      sales_graph: salesGraph,
+      sales_graph_third_party: salesGraph === null ? null : data.fields.sales_graph_third_party,
+    };
+    const save = () =>
+      data.createRequestId && fingerprint
+        ? supabase
+            .rpc("create_keyset_form_idempotent", {
+              p_form: form,
+              p_request_id: data.createRequestId,
+              p_fingerprint: fingerprint,
+            })
+            .single()
+        : supabase.rpc("save_keyset_form_checked", {
+            p_id: data.id,
+            p_expected_version: data.expectedVersion,
+            p_form: form,
+          });
+    let result = await save();
+    for (
+      let retries = 0;
+      retries < 2 && ["40P01", "40001"].includes(result.error?.code ?? "");
+      retries++
+    ) {
+      result = await save();
+    }
+    const { error, status } = result;
     if (error) {
       console.error("Could not save keyset.", error);
       // Only remove uploads when the RPC rejected the write, not when its outcome is unknown.
-      if (status >= 400 && status < 500 && error.code) await removeUploads();
+      if (
+        (status >= 400 && status < 500 && error.code) ||
+        ["P0002", "40001", "40P01"].includes(error.code)
+      ) {
+        await removeUploads();
+      }
       throw new Error(
         error.code === "P0001" && error.message === "Keyset has changed since it was loaded"
           ? copy.staleSaveError
-          : copy.saveError,
+          : error.code === "P0001" &&
+              error.message === "The original create request may already have saved"
+            ? copy.createRetryConflict
+            : copy.saveError,
       );
     }
-    return id;
+    if (typeof result.data === "string") return result.data;
+    if (!result.data.created) await removeUploads();
+    return result.data.keyset_id;
   });
