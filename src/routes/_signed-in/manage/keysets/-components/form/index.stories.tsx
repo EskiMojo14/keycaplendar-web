@@ -375,7 +375,8 @@ export const Colours = Edit.extend({
   play: async ({ canvas, userEvent, args }) => {
     const section = within(canvas.getByRole("region", { name: "Colours" }));
     const list = within(section.getByRole("list", { name: "Colours" }));
-    await expect(list.getByText("Example Blue")).toBeVisible();
+    await expect(list.getByText("Blue")).toBeVisible();
+    await expect(list.getByText("Example")).toBeVisible();
     await expect(section.getByRole("combobox", { name: "Primary colour" })).toHaveValue(
       "Example Blue",
     );
@@ -385,15 +386,15 @@ export const Colours = Edit.extend({
     await expect(dialog.queryByRole("option", { name: "Example Blue" })).not.toBeInTheDocument();
     await userEvent.click(dialog.getByRole("option", { name: "Example White" }));
     await userEvent.click(dialog.getByRole("button", { name: "Add colour" }));
-    await expect(list.getByText("Example White")).toBeVisible();
+    await expect(list.getByText("White")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Undo" }));
-    await expect(list.queryByText("Example White")).not.toBeInTheDocument();
+    await expect(list.queryByText("White")).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: "Redo" }));
-    await expect(list.getByText("Example White")).toBeVisible();
+    await expect(list.getByText("White")).toBeVisible();
     await userEvent.click(section.getByRole("button", { name: "Remove Example White" }));
-    await expect(list.queryByText("Example White")).not.toBeInTheDocument();
+    await expect(list.queryByText("White")).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: "Undo" }));
-    await expect(list.getByText("Example White")).toBeVisible();
+    await expect(list.getByText("White")).toBeVisible();
     await userEvent.click(section.getByRole("combobox", { name: "Accent colour" }));
     await expect(section.getByRole("option", { name: "Example White" })).toHaveAttribute(
       "aria-disabled",

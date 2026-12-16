@@ -542,6 +542,13 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
             </div>
           </fieldset>
         </div>
+        <Listings
+          form={form}
+          onEdit={setListingDialog}
+          onAddVendor={() => dispatch(modalOpened("vendor"))}
+          addVendorRef={addVendorRef}
+        />
+        <KitPrices form={form} onEdit={setKitPriceDialog} />
         <Colours
           form={form}
           catalogue={colours.data}
@@ -551,13 +558,6 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
           createColourRef={createColourRef}
           addSystemRef={addColourSystemRef}
         />
-        <Listings
-          form={form}
-          onEdit={setListingDialog}
-          onAddVendor={() => dispatch(modalOpened("vendor"))}
-          addVendorRef={addVendorRef}
-        />
-        <KitPrices form={form} onEdit={setKitPriceDialog} />
         <f.Field of={form} path={["notes"]}>
           {(field) => (
             <MarkdownEditor

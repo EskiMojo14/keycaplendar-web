@@ -47,15 +47,24 @@ export function Colours({
       return {
         value: JSON.stringify([colour.system_name, colour.color_code]),
         label: `${colour.system_name} ${colour.color_code}`,
+        icon: match?.hex ? (
+          <span
+            className="data-management-colour-swatch"
+            style={{ backgroundColor: match.hex }}
+            aria-hidden="true"
+          />
+        ) : undefined,
         disabled: !match?.hex && !colour[role],
       };
     });
     const current = colours.find((colour) => colour?.[role]);
     const value = current ? JSON.stringify([current.system_name, current.color_code]) : "none";
+    const selectedOption = options.find((option) => option.value === value);
     return (
       <AutocompleteField
         label={label}
         supportingText={copy.fields.paletteColourHelp}
+        leadingIcon={selectedOption?.icon}
         options={[{ value: "none", label: copy.fields.noPaletteColour }, ...options]}
         value={value}
         disabled={form.isSubmitting}
@@ -91,10 +100,6 @@ export function Colours({
             const colour = colours[index];
             if (!colour?.system_name || !colour.color_code)
               throw new Error("Colour assignment is missing its identity.");
-            const roles = [
-              colour.is_primary && copy.fields.primaryColour,
-              colour.is_accent && copy.fields.accentColour,
-            ].filter(Boolean);
             const hex = catalogue.find(
               (item) => item.system_name === colour.system_name && item.code === colour.color_code,
             )?.hex;
@@ -112,7 +117,7 @@ export function Colours({
                     <MdSymbol>palette</MdSymbol>
                   )
                 }
-                supporting={roles.join(" · ")}
+                supporting={colour.system_name}
                 trailing={
                   <IconButton
                     color="standard"
@@ -126,7 +131,7 @@ export function Colours({
                   />
                 }
               >
-                {colour.system_name} {colour.color_code}
+                {colour.color_code}
               </ListItem>
             );
           })}
