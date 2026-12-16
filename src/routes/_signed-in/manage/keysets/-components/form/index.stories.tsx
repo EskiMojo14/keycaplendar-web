@@ -48,8 +48,16 @@ const imageContents = code.html`<svg xmlns="http://www.w3.org/2000/svg" width="4
 const supabase = createClient<Database>("https://keysets.storybook.test", "storybook-public-key", {
   auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
 });
-const profileNames = ["Cherry", "OEM", "Ortholinear"];
-const profileRows = profileNames.map((name) => ({ name }));
+const profileRows = [
+  { name: "Cherry", default_manufacturer: null, default_material: null, default_sculpt: null },
+  { name: "OEM", default_manufacturer: null, default_material: "PBT", default_sculpt: null },
+  {
+    name: "Ortholinear",
+    default_manufacturer: "Example Maker",
+    default_material: "ABS",
+    default_sculpt: ["R-1", "R2"],
+  },
+];
 const colourRows = [
   { system_name: "Example", code: "Blue", hex: "#123456", created_at: "2026-01-01" },
   { system_name: "Example", code: "White", hex: null, created_at: "2026-01-01" },
@@ -97,7 +105,7 @@ function KeysetFormStory(props: Props) {
   const [store] = useState(makeStore);
   const [queryClient] = useState(() => {
     const client = makeQueryClient();
-    client.setQueryData(getAllProfileOptions(supabase).queryKey, profileNames);
+    client.setQueryData(getAllProfileOptions(supabase).queryKey, profileRows);
     client.setQueryData(getAllDesigners(supabase).queryKey, designerRows);
     client.setQueryData(getAllManufacturers(supabase).queryKey, [
       {
@@ -410,6 +418,42 @@ export const Specifications = Edit.extend({
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
     await expect(args.onSubmit).toHaveBeenLastCalledWith(
       expect.objectContaining({ manufacturer: "Example Maker", material: null, sculpt: null }),
+    );
+  },
+});
+
+export const ProfileDefaults = Edit.extend({
+  play: async ({ canvas, userEvent }) => {
+    const profile = canvas.getByRole("combobox", { name: "Profile" });
+    const manufacturer = canvas.getByRole("combobox", { name: "Manufacturer" });
+    const material = canvas.getByRole("combobox", { name: "Material" });
+    const sculpt = canvas.getByRole("textbox", { name: "Sculpt" });
+
+    await expect(manufacturer).toHaveAccessibleDescription(
+      "Uses the profile default (Example Maker) when blank.",
+    );
+    await expect(material).toHaveAccessibleDescription(
+      "Uses the profile default (ABS) when blank.",
+    );
+    await expect(sculpt).toHaveAccessibleDescription(
+      "Uses the profile default (R-1-R2) when blank. e.g. 0-1-2-3-4-5",
+    );
+    await userEvent.click(profile);
+    await userEvent.click(canvas.getByRole("option", { name: "OEM" }));
+    await waitFor(() =>
+      expect(manufacturer).toHaveAccessibleDescription("Uses the profile default when blank."),
+    );
+    await expect(material).toHaveAccessibleDescription(
+      "Uses the profile default (PBT) when blank.",
+    );
+    await expect(sculpt).toHaveAccessibleDescription(
+      "Uses the profile default when blank. e.g. 0-1-2-3-4-5",
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Undo" }));
+    await waitFor(() =>
+      expect(manufacturer).toHaveAccessibleDescription(
+        "Uses the profile default (Example Maker) when blank.",
+      ),
     );
   },
 });
@@ -1576,11 +1620,14 @@ export const AddProfile = meta.story({
     const rows = [...profileRows];
     msw.use(
       http.get(endpoint, () => HttpResponse.json(rows)),
-      http.post<Record<string, string>, { name: string }>(endpoint, async ({ request }) => {
-        const profile = await request.json();
-        rows.push({ name: profile.name });
-        return new HttpResponse(null, { status: 201 });
-      }),
+      http.post<Record<string, string>, (typeof profileRows)[number]>(
+        endpoint,
+        async ({ request }) => {
+          const profile = await request.json();
+          rows.push(profile);
+          return new HttpResponse(null, { status: 201 });
+        },
+      ),
     );
   },
   play: async ({ canvas, userEvent, args }) => {
@@ -1594,6 +1641,9 @@ export const AddProfile = meta.story({
 
     await userEvent.click(addProfile);
     await userEvent.type(canvas.getByRole("textbox", { name: "Name" }), "Example");
+    await userEvent.click(canvas.getByRole("combobox", { name: "Default manufacturer" }));
+    await userEvent.click(canvas.getByRole("option", { name: "Example Maker" }));
+    await userEvent.type(canvas.getByRole("textbox", { name: "Default sculpt" }), "1-2-3");
     await userEvent.click(canvas.getByRole("button", { name: /^Create$/ }));
     await waitFor(() =>
       expect(canvas.queryByRole("alertdialog", { name: "Create profile" })).toBeNull(),
@@ -1601,6 +1651,12 @@ export const AddProfile = meta.story({
     await userEvent.click(canvas.getByRole("combobox", { name: "Profile" }));
     await userEvent.click(canvas.getByRole("option", { name: "Example" }));
     await expect(canvas.getByRole("combobox", { name: "Profile" })).toHaveValue("Example");
+    await expect(
+      canvas.getByRole("combobox", { name: "Manufacturer" }),
+    ).toHaveAccessibleDescription("Uses the profile default (Example Maker) when blank.");
+    await expect(canvas.getByRole("textbox", { name: "Sculpt" })).toHaveAccessibleDescription(
+      "Uses the profile default (1-2-3) when blank. e.g. 0-1-2-3-4-5",
+    );
     await expect(canvas.getByRole("textbox", { name: "Colourway" })).toHaveValue("Retro");
     await expect(args.onSubmit).not.toHaveBeenCalled();
   },
