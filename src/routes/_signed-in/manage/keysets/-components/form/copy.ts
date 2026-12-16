@@ -54,7 +54,6 @@ export const fields = {
   editNamedSupplementalImage: (name: string) => `Edit ${name}`,
   cancel: "Cancel",
   saveImage: "Save image",
-  imagePosition: "Position",
   colours: "Colours",
   colour: "Colour",
   addColour: "Add colour",

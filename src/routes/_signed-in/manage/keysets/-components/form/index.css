@@ -370,13 +370,6 @@
     white-space: nowrap;
   }
 
-  &__supplemental-position {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin-block-start: 1rem;
-  }
-
   &__profile-group,
   &__designers-group {
     display: grid;

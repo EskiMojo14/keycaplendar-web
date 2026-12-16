@@ -74,7 +74,9 @@ URL selects the URL field for correction. An empty optional file input submits t
 browser's empty `File` when File is selected.
 `required`, `disabled`, `form`, `supportingText`, and `error` apply to either
 choice; `accept` applies to files, while `placeholder` and `variant` apply to
-the URL field. The `form` attribute supports an external form. A reset leaves
+the URL field. The ref exposes the native input for the submitted value.
+Invalid retained values are revealed before a custom form library focuses its
+validation errors. The `form` attribute supports an external form. A reset leaves
 the controlled value unchanged unless the parent updates it in `onReset`;
 cancelled resets do not change it. File uploads require a multipart form
 encoding when submitting directly to a server. Validate files and URLs on the

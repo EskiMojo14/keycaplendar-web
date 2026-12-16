@@ -105,7 +105,6 @@ export function SupplementalImageDialog({ form, index, onClose }: SupplementalIm
   const [value, setValue] = useState<FileOrUrlValue>(
     index === "new" ? null : (images[index] ?? null),
   );
-  const [position, setPosition] = useState(index === "new" ? images.length : index);
   const [error, setError] = useState<string>();
 
   return (
@@ -140,8 +139,6 @@ export function SupplementalImageDialog({ form, index, onClose }: SupplementalIm
                 f.insert(form, { path: ["supplemental_images"], initialInput: result.output });
               } else {
                 f.setInput(form, { path: ["supplemental_images", index], input: result.output });
-                if (position !== index)
-                  f.move(form, { path: ["supplemental_images"], from: index, to: position });
               }
               close();
             }}
@@ -159,21 +156,6 @@ export function SupplementalImageDialog({ form, index, onClose }: SupplementalIm
             >
               <ImagePreview value={value} label={copy.supplementalImagePreview} />
             </FileOrUrlInput>
-            {index !== "new" && images.length > 1 && (
-              <label className="keyset-form__supplemental-position">
-                {copy.fields.imagePosition}
-                <select
-                  value={position}
-                  onChange={(event) => setPosition(Number(event.target.value))}
-                >
-                  {images.map((_, option) => (
-                    <option key={option} value={option}>
-                      {option + 1}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
           </form>
         </DialogContent>
       )}

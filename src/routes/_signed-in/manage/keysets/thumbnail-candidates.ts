@@ -6,6 +6,7 @@ import {
   extractThumbnailSeeds,
   normaliseThumbnail,
   readKeysetImage,
+  ThumbnailTooSmallError,
 } from "#/routes/_signed-in/manage/keysets/-images.server";
 import { signedInFromClaims } from "#/shared/lib/auth/auth-claims";
 import { createAdminClient, createClient } from "#/shared/lib/supabase";
@@ -56,9 +57,19 @@ export const Route = createFileRoute("/_signed-in/manage/keysets/thumbnail-candi
           }
         }
         const image = await readKeysetImage(source, AbortSignal.timeout(15_000));
-        const bytes = unchanged ? image.bytes : await normaliseThumbnail(image.bytes);
-        const candidates = await extractThumbnailSeeds(bytes);
-        return Response.json(candidates, { headers: { "Cache-Control": "private, no-store" } });
+        try {
+          const bytes = unchanged ? image.bytes : await normaliseThumbnail(image.bytes);
+          const candidates = await extractThumbnailSeeds(bytes);
+          return Response.json(candidates, { headers: { "Cache-Control": "private, no-store" } });
+        } catch (error) {
+          if (error instanceof ThumbnailTooSmallError) {
+            return new Response(null, {
+              status: 422,
+              headers: { "Cache-Control": "private, no-store" },
+            });
+          }
+          throw error;
+        }
       },
     },
   },

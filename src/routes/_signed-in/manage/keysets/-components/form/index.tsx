@@ -29,6 +29,7 @@ import { keysetFormId, keysetFormSchema } from "#/routes/_signed-in/manage/keyse
 import { createRetryConflict, staleSaveError } from "#/routes/_signed-in/manage/keysets/-copy";
 import {
   getAllProfileOptions,
+  ThumbnailCandidateSizeError,
   thumbnailCandidatesOptions,
 } from "#/routes/_signed-in/manage/keysets/-query";
 import { Button } from "#/shared/components/buttons/button";
@@ -135,8 +136,15 @@ function SeedCandidates({
   );
 }
 
-function SeedCandidatesError({ reset }: ErrorComponentProps) {
+function SeedCandidatesError({ error, reset }: ErrorComponentProps) {
   const queryReset = useQueryErrorResetBoundary();
+  if (error instanceof ThumbnailCandidateSizeError) {
+    return (
+      <p {...bem({ element: "seed-message" })} role="alert">
+        {error.message}
+      </p>
+    );
+  }
   return (
     <div {...bem({ element: "seed-error" })}>
       <p role="alert">{copy.fields.seedColourError}</p>
@@ -638,6 +646,7 @@ export function KeysetForm({
         <f.Field of={form} path={["thumbnail"]}>
           {(field) => (
             <FileOrUrlInput
+              ref={field.props.ref}
               label={copy.fields.thumbnail}
               name={field.props.name}
               accept="image/*"
@@ -649,7 +658,7 @@ export function KeysetForm({
                 setSeedError(false);
               }}
               required
-              disabled={form.isSubmitting}
+              disabled={form.isSubmitting && !form.isValidating}
               error={f.getDeepError(form, { path: ["thumbnail"] }) ?? thumbnailError}
             >
               <ImagePreview value={field.input ?? null} label={copy.imagePreview} crop />
@@ -882,12 +891,13 @@ export function KeysetForm({
         <f.Field of={form} path={["sales_graph"]}>
           {(field) => (
             <FileOrUrlInput
+              ref={field.props.ref}
               label={copy.fields.salesImage}
               name={field.props.name}
               accept="image/*"
               value={field.input ?? null}
               onValueChange={(value) => field.onChange(value)}
-              disabled={form.isSubmitting}
+              disabled={form.isSubmitting && !form.isValidating}
               error={f.getDeepError(form, { path: ["sales_graph"] }) ?? undefined}
             >
               <div {...bem({ element: "sales-image-content" })}>
