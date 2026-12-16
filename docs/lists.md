@@ -27,6 +27,19 @@ For navigation, put an `ExternalLinkListItemAction href="..."` or typed
 These are real links, including normal Enter, context-menu, and open-in-new-tab
 behavior.
 
+## Draggable lists
+
+`DraggableList` renders an ordered collection with a drag handle and delegates
+mouse, touch, keyboard, and screen-reader drag interactions to dnd-kit.
+Supply stable, unique keys, a text label for each item, and an `onMove(from,
+to)` callback that updates the caller-owned order. The render function supplies
+the rest of each row. Provide a non-dragging pointer alternative to reordering
+where the order matters, such as a position control in an edit dialog.
+
+The dragged item uses the tertiary container and elevation tokens, with a
+subtle placeholder marking its destination. The component does not persist
+order.
+
 ## Description lists
 
 Use `DescriptionList` and `DescriptionListItem` for named facts. They reuse
@@ -176,7 +189,7 @@ secondary-container color. The project keeps its squircle corner convention.
 Shape changes use the fast spatial spring; container, content, and state-layer
 colors use the fast effects spring. Reduced motion disables these transitions.
 Ripples, visible focus, disabled states, and forced colors are supported.
-Swipe gestures and drag handling are not implemented by these primitives.
+Swipe gestures are not implemented by these primitives.
 
 Styles load through the shared stylesheet. Storybook's **Components / List**
 shows static, multi-action, link, expansion, and single/multiple selection examples.
