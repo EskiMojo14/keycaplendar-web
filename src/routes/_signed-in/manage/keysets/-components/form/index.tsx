@@ -1,4 +1,5 @@
 import * as f from "@formisch/react";
+import { useHotkeys } from "@tanstack/react-hotkeys";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import { useRef, useState } from "react";
@@ -14,6 +15,7 @@ import { getAllVendors } from "#/routes/_signed-in/manage/data/vendors/-query";
 import { keysetFormId, keysetFormSchema } from "#/routes/_signed-in/manage/keysets/-constants";
 import { getAllProfileOptions } from "#/routes/_signed-in/manage/keysets/-query";
 import { Button } from "#/shared/components/buttons/button";
+import { IconButton } from "#/shared/components/buttons/icon-button";
 import { Checkbox } from "#/shared/components/checkbox";
 import { ResponsiveDatePicker } from "#/shared/components/date-time-pickers/date-picker";
 import { PrecisionDatePicker } from "#/shared/components/date-time-pickers/precision-date-picker";
@@ -21,15 +23,18 @@ import { FileOrUrlInput } from "#/shared/components/file-or-url-input";
 import { MarkdownEditor } from "#/shared/components/markdown/editor";
 import { MdSymbol } from "#/shared/components/symbol";
 import { AutocompleteField, TextField } from "#/shared/components/text-field";
+import { Toolbar } from "#/shared/components/toolbar";
 import { mergeRefs } from "#/shared/lib/merge-refs";
 import { useAppDispatch } from "#/shared/store/hooks";
 import { modalOpened } from "#/shared/store/ui";
 import { Constants } from "#types/supabase";
 
 import * as copy from "./copy";
+import { useKeysetHistory } from "./history";
 import { ImagePreview } from "./image-preview";
 import { KitPrices, KitPriceDialog } from "./kit-prices";
 import { Listings, ListingDialog } from "./listings";
+import { keysetSaveFab } from "./save-fab";
 import { SupplementalImages, SupplementalImageDialog } from "./supplemental-images";
 
 const routeApi = getRouteApi("/_signed-in/manage/keysets");
@@ -45,6 +50,37 @@ const statusOptions = [
 export interface Props {
   initialInput?: v.InferInput<typeof keysetFormSchema>;
   onSubmit: (output: v.InferOutput<typeof keysetFormSchema>) => void | Promise<void>;
+}
+
+interface HistoryButtonsProps {
+  history: ReturnType<typeof useKeysetHistory>;
+  disabled: boolean;
+  vertical?: boolean;
+}
+
+function HistoryButtons({ history, disabled, vertical = false }: HistoryButtonsProps) {
+  return (
+    <>
+      <IconButton
+        color="standard"
+        tooltip={copy.undo}
+        aria-keyshortcuts="Control+Z Meta+Z"
+        tooltipOpts={vertical ? { placement: "start" } : undefined}
+        icon={<MdSymbol>undo</MdSymbol>}
+        aria-disabled={!history.canUndo || disabled}
+        onClick={history.undo}
+      />
+      <IconButton
+        color="standard"
+        tooltip={copy.redo}
+        aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z"
+        tooltipOpts={vertical ? { placement: "start" } : undefined}
+        icon={<MdSymbol>redo</MdSymbol>}
+        aria-disabled={!history.canRedo || disabled}
+        onClick={history.redo}
+      />
+    </>
+  );
 }
 
 export function KeysetForm({ initialInput, onSubmit }: Props) {
@@ -118,6 +154,33 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
       notes: initialInput?.notes ?? "",
     },
   });
+  const history = useKeysetHistory(form);
+  const canUseHistory = () => !form.isSubmitting && !document.querySelector("dialog:modal");
+  useHotkeys(
+    [
+      {
+        hotkey: "Control+Z",
+        callback: history.undo,
+        options: { enabled: () => canUseHistory() && history.canUndo },
+      },
+      {
+        hotkey: "Control+Shift+Z",
+        callback: history.redo,
+        options: { enabled: () => canUseHistory() && history.canRedo },
+      },
+      {
+        hotkey: "Meta+Z",
+        callback: history.undo,
+        options: { enabled: () => canUseHistory() && history.canUndo },
+      },
+      {
+        hotkey: "Shift+Meta+Z",
+        callback: history.redo,
+        options: { enabled: () => canUseHistory() && history.canRedo },
+      },
+    ],
+    { ignoreInputs: true },
+  );
   const profileOptions = profiles.data.map((name) => ({ value: name, label: name }));
   const designerOptions = designers.data.map(({ username }) => ({
     value: username,
@@ -138,6 +201,25 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
         }}
         onSubmit={(output) => onSubmit(output)}
       >
+        <Toolbar
+          {...bem({ element: "mobile-toolbar" })}
+          aria-label={copy.historyToolbar}
+          aria-controls={keysetFormId}
+          color="vibrant"
+          fab={keysetSaveFab}
+        >
+          <HistoryButtons history={history} disabled={form.isSubmitting} />
+        </Toolbar>
+        <Toolbar
+          {...bem({ element: "toolbar" })}
+          aria-label={copy.historyToolbar}
+          aria-controls={keysetFormId}
+          color="vibrant"
+          orientation="vertical"
+          fab={keysetSaveFab}
+        >
+          <HistoryButtons history={history} disabled={form.isSubmitting} vertical />
+        </Toolbar>
         <div {...bem({ element: "name-fields" })}>
           <div {...bem({ element: "profile-group" })}>
             <f.Field of={form} path={["profile"]}>

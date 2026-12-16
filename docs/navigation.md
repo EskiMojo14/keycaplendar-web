@@ -71,13 +71,15 @@ receive `NavigationRail` directly through `navigation`.
 Rail destinations are centred vertically independently of the FAB. On short
 screens, the destination list scrolls rather than overlapping the FAB.
 
-On keyset detail pages, `staticData.hideMobileNavigation`
-replaces bottom navigation with the detail toolbar. Signed-out users get only
-sharing and seed-colour actions; signed-in users also get saved-set controls.
+On keyset detail and editor pages, `staticData.hideMobileNavigation`
+replaces bottom navigation with the page's floating toolbar. On detail pages,
+signed-out users get only sharing and seed-colour actions; signed-in users also
+get saved-set controls.
 Navigation remains available on larger screens and on route error or not-found
 fallbacks. The bottom bar translates out and back in; outgoing links become
-inert immediately, and reduced motion removes the translation. Its layout space
-is retained for the floating actions and snackbar clearance. During exit, the
+inert immediately, and reduced motion removes the translation. Detail pages
+retain its layout space; the editor lets content scroll behind the toolbar
+instead. During exit, the
 bar stays above the incoming toolbar and shared-element snapshots. Its floating
 FAB fades and shrinks with the existing FAB exit transition rather than lingering
 above the departing bar. Showing navigation restores the same FAB element;
@@ -117,9 +119,15 @@ Editors and admins receive an **Add keyset** FAB by default. Keyset detail
 toolbars also show an **Edit keyset** FAB for these roles, including while
 saved-set status loads or fails. These are native internal links to
 `/manage/keysets/create` and `/manage/keysets/edit/$id`, behind the editor/admin
-route guard. The keyset editor replaces the navigation FAB with **Save keyset**,
-which submits the form and currently logs its values. Detail toolbars replace
-bottom navigation on mobile; desktop details retain the Add action.
+route guard. The keyset editor hides the navigation FAB and provides **Save keyset**
+in its floating edit toolbar; it submits the form and currently logs its values.
+Detail toolbars replace bottom navigation on mobile; desktop details retain the
+Add action.
+
+The edit toolbar also offers form-session undo and redo, including list changes.
+Control or Command+Z and Control or Command+Shift+Z invoke these actions outside
+text fields and dialogs; text fields retain native undo and dialog edits are
+recorded when saved. History is discarded when the form unmounts.
 
 Routes can supply `staticData.fab`. The deepest matched route with
 this property takes precedence over the default; `null` explicitly clears an inherited action.

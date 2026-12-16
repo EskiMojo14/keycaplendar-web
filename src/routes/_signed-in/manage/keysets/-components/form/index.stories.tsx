@@ -17,6 +17,12 @@ import { catalogueFilterOptions } from "#/routes/(keysets)/(explore)/-queries";
 import { getAllDesigners } from "#/routes/_signed-in/manage/data/designers/-query";
 import { getAllVendors } from "#/routes/_signed-in/manage/data/vendors/-query";
 import { getAllProfileOptions } from "#/routes/_signed-in/manage/keysets/-query";
+import {
+  ExternalLinkNavigationItem,
+  NavigationRail,
+  NavigationRailLayout,
+} from "#/shared/components/navigation-rail";
+import { MdSymbol } from "#/shared/components/symbol";
 import { makeQueryClient } from "#/shared/lib/query";
 import { makeStore } from "#/shared/store";
 import { code } from "#/utils";
@@ -24,9 +30,9 @@ import preview from "#storybook/preview";
 import type { Database } from "#types/supabase";
 
 import { KeysetForm, type Props } from ".";
-import { keysetSaveFab } from "./save-fab";
 
 import "#/routes/_signed-in/manage/data/-styles.css";
+import "#/shared/components/navigation-rail/index.css";
 import "./index.css";
 import "./index.stories.css";
 
@@ -112,7 +118,6 @@ function KeysetFormStory(props: Props) {
       <Provider store={store}>
         <QueryClientProvider client={queryClient}>
           <KeysetFormStoryContext.Provider value={props}>
-            {keysetSaveFab}
             <RouterProvider router={router} />
           </KeysetFormStoryContext.Provider>
         </QueryClientProvider>
@@ -308,6 +313,89 @@ export const EditOnPhone = Edit.extend({
   globals: { viewport: { value: "mobile2", isRotated: false } },
 });
 
+export const EditInMobileLayout = Edit.extend({
+  globals: { viewport: { value: "mobile2", isRotated: false } },
+  render: (args) => (
+    <NavigationRailLayout
+      navigation={
+        <NavigationRail aria-label="Primary" hideOnMobile>
+          <ExternalLinkNavigationItem href="#explore" icon={<MdSymbol>explore</MdSymbol>}>
+            Explore
+          </ExternalLinkNavigationItem>
+        </NavigationRail>
+      }
+    >
+      <KeysetFormStory {...args} />
+    </NavigationRailLayout>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const salesImage = canvas.getByRole("textbox", { name: "Sales image" });
+    await userEvent.click(salesImage);
+    await expect(salesImage).toHaveFocus();
+    await expect(canvas.getByRole("button", { name: "Save keyset" })).toBeVisible();
+  },
+});
+
+export const EditHistory = Edit.extend({
+  play: async ({ canvas, userEvent }) => {
+    const colourway = canvas.getByRole("textbox", { name: "Colourway" });
+    const undo = canvas.getByRole("button", { name: "Undo" });
+    const redo = canvas.getByRole("button", { name: "Redo" });
+    await expect(undo).toHaveAttribute("aria-disabled", "true");
+    await userEvent.clear(colourway);
+    await userEvent.type(colourway, "Retro");
+    await userEvent.click(undo);
+    await expect(colourway).toHaveValue("Classic");
+    await userEvent.click(redo);
+    await expect(colourway).toHaveValue("Retro");
+    await userEvent.click(undo);
+    await expect(colourway).toHaveValue("Classic");
+    await userEvent.type(colourway, " New");
+    await expect(redo).toHaveAttribute("aria-disabled", "true");
+    await userEvent.click(undo);
+    await expect(colourway).toHaveValue("Classic");
+  },
+});
+
+export const EditHistoryOnPhone = EditHistory.extend({
+  globals: { viewport: { value: "mobile2", isRotated: false } },
+});
+
+export const HistoryShortcuts = Edit.extend({
+  play: async ({ canvas, userEvent }) => {
+    const shipped = canvas.getByRole("checkbox", { name: "Shipped" });
+    await userEvent.click(shipped);
+    await expect(shipped).not.toBeChecked();
+    await userEvent.keyboard("{Control>}z{/Control}");
+    await expect(shipped).toBeChecked();
+    await userEvent.keyboard("{Control>}{Shift>}z{/Shift}{/Control}");
+    await expect(shipped).not.toBeChecked();
+    await userEvent.keyboard("{Meta>}z{/Meta}");
+    await expect(shipped).toBeChecked();
+    await userEvent.keyboard("{Meta>}{Shift>}z{/Shift}{/Meta}");
+    await expect(shipped).not.toBeChecked();
+    const colourway = canvas.getByRole("textbox", { name: "Colourway" });
+    await userEvent.type(colourway, " New");
+    const nativeUndo = new KeyboardEvent("keydown", {
+      key: "z",
+      ctrlKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    colourway.dispatchEvent(nativeUndo);
+    await expect(nativeUndo.defaultPrevented).toBe(false);
+    await expect(colourway).toHaveValue("Classic New");
+    await expect(shipped).not.toBeChecked();
+    await userEvent.click(canvas.getByRole("button", { name: "Add image" }));
+    const dialog = within(canvas.getByRole("dialog", { name: "Add image" }));
+    await userEvent.click(dialog.getByRole("button", { name: "File" }));
+    await userEvent.keyboard("{Control>}z{/Control}");
+    await userEvent.click(dialog.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(canvas.queryByRole("dialog")).not.toBeInTheDocument());
+    await expect(shipped).not.toBeChecked();
+  },
+});
+
 export const StatusOverride = Edit.extend({
   args: {
     initialInput: { ...Edit.input.args.initialInput, status_override: "canceled" },
@@ -438,6 +526,63 @@ export const Listings = Edit.extend({
           }),
         ],
       }),
+    );
+  },
+});
+
+export const ListingHistory = Listings.extend({
+  args: {
+    initialInput: {
+      ...Listings.input.args.initialInput,
+      kit_prices: [{ id: 1, name: "Base", amount: 100, currency: "GBP", listing_ref: "saved:42" }],
+    },
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Delete listing for Example Vendor" }),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Undo" }));
+    await expect(
+      canvas.getByRole("button", { name: "Edit listing for Example Vendor" }),
+    ).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(args.onSubmit).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        listings: [expect.objectContaining({ listing_id: 42 })],
+        kit_prices: [expect.objectContaining({ listing_ref: "saved:42" })],
+      }),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Redo" }));
+    await expect(
+      canvas.queryByRole("button", { name: "Edit listing for Example Vendor" }),
+    ).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(args.onSubmit).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        listings: [],
+        kit_prices: [expect.objectContaining({ listing_ref: null })],
+      }),
+    );
+  },
+});
+
+export const PrecisionHistory = Edit.extend({
+  play: async ({ canvas, userEvent, args }) => {
+    const precision = within(canvas.getByRole("group", { name: "Start precision" }));
+    await userEvent.click(precision.getByRole("button", { name: "Year" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Undo" }));
+    await expect(precision.getByRole("button", { name: "Quarter" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(args.onSubmit).toHaveBeenLastCalledWith(
+      expect.objectContaining({ gb_launch: "2020-04-01", gb_launch_precision: "quarter" }),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Redo" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(args.onSubmit).toHaveBeenLastCalledWith(
+      expect.objectContaining({ gb_launch: "2020-01-01", gb_launch_precision: "year" }),
     );
   },
 });
@@ -598,6 +743,50 @@ export const SupplementalImages = Edit.extend({
     await userEvent.click(canvas.getByRole("button", { name: "Delete first.svg" }));
     await expect(canvas.getByRole("button", { name: "Add image" })).toHaveFocus();
     await expect(canvas.queryByText("first.svg")).not.toBeInTheDocument();
+  },
+});
+
+export const SupplementalImageHistory = Edit.extend({
+  play: async ({ canvas, userEvent, args }) => {
+    const first = new File([imageContents], "first.svg", { type: "image/svg+xml" });
+    const second = new File([imageContents], "second.svg", { type: "image/svg+xml" });
+    await userEvent.click(canvas.getByRole("button", { name: "Add image" }));
+    let dialog = within(canvas.getByRole("dialog", { name: "Add image" }));
+    await userEvent.upload(
+      dialog.getByLabelText(/^Image/, { selector: 'input[type="file"]' }),
+      first,
+    );
+    await userEvent.click(dialog.getByRole("button", { name: "Save image" }));
+    await waitFor(() => expect(canvas.queryByRole("dialog")).not.toBeInTheDocument());
+    await userEvent.click(canvas.getByRole("button", { name: "Add image" }));
+    dialog = within(canvas.getByRole("dialog", { name: "Add image" }));
+    await userEvent.upload(
+      dialog.getByLabelText(/^Image/, { selector: 'input[type="file"]' }),
+      second,
+    );
+    await userEvent.click(dialog.getByRole("button", { name: "Save image" }));
+    await waitFor(() => expect(canvas.queryByRole("dialog")).not.toBeInTheDocument());
+    await userEvent.click(canvas.getByRole("button", { name: "Edit second.svg" }));
+    dialog = within(canvas.getByRole("dialog", { name: "Edit image" }));
+    await userEvent.selectOptions(dialog.getByLabelText("Position"), "0");
+    await userEvent.click(dialog.getByRole("button", { name: "Save image" }));
+    await waitFor(() => expect(canvas.queryByRole("dialog")).not.toBeInTheDocument());
+    await userEvent.click(canvas.getByRole("button", { name: "Undo" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(args.onSubmit).toHaveBeenLastCalledWith(
+      expect.objectContaining({ supplemental_images: [first, second] }),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Redo" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(args.onSubmit).toHaveBeenLastCalledWith(
+      expect.objectContaining({ supplemental_images: [second, first] }),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Delete first.svg" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Undo" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(args.onSubmit).toHaveBeenLastCalledWith(
+      expect.objectContaining({ supplemental_images: [second, first] }),
+    );
   },
 });
 
