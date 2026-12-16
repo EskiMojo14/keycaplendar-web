@@ -29,6 +29,8 @@
     "supabase:gen-types": "supabase gen types typescript > types/supabase.gen.ts"
   },
   "dependencies": {
+    "@dnd-kit/dom": "^0.5.4",
+    "@dnd-kit/react": "^0.5.4",
     "@formisch/react": "^1.2.0",
     "@internationalized/date": "^3.12.4",
     "@kyralabs/m3e-elements": "^1.8.0",
