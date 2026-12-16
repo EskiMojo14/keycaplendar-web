@@ -100,9 +100,7 @@ client-grouping path remains available to callers with complete local data.
 Explore, Search and My Sets load the shared result stylesheet from the
 keyset-results component directory in their route heads.
 Explore, non-empty Search and My Sets preload their first results page and
-palette stylesheets on entry and intent-based navigation. Explore's initial server
-render streams its first page instead; see
-[Server responses](server-responses.md#streaming). Explore's in-place
+palette stylesheets on entry and intent-based navigation. Explore's in-place
 filter and sort changes remain under the results boundary so they do not
 replace the page with router pending UI.
 

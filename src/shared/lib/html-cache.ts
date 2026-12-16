@@ -1,4 +1,5 @@
-import { createMiddleware } from "@tanstack/react-start";
+import { createIsomorphicFn, createMiddleware } from "@tanstack/react-start";
+import { setResponseHeader } from "@tanstack/react-start/server";
 
 import { authCookieName, isAuthCookie } from "#/shared/lib/auth/current-user";
 import { preferenceCookieNames } from "#/shared/lib/preferences";
@@ -38,6 +39,13 @@ export function applyHtmlCachePolicy(request: Request, response: Response) {
   response.headers.set("Netlify-CDN-Cache-Control", sharedHtmlCacheControl);
   response.headers.set("Netlify-Vary", sharedHtmlVary());
 }
+
+/** Keeps a server render out of shared caches, such as when it shows a recoverable load failure. */
+export const preventSharedCaching = createIsomorphicFn()
+  .server(() => {
+    setResponseHeader("Cache-Control", "private, no-store");
+  })
+  .client(() => {});
 
 /** Lets Netlify's CDN briefly share signed-out documents, keyed by the cookies they read. */
 export const htmlCacheMiddleware = createMiddleware().server(async ({ request, next }) => {

@@ -9,6 +9,7 @@ import { keysetSortBySchema } from "#/routes/(keysets)/-components/keyset-sort";
 import { MdSymbol } from "#/shared/components/symbol";
 import { InternalLinkTab, TabNav } from "#/shared/components/tabs";
 import { Wordmark } from "#/shared/components/wordmark";
+import { preventSharedCaching } from "#/shared/lib/html-cache";
 import { keysetPalette } from "#/shared/lib/keysets";
 import { pageMetadata } from "#/shared/lib/metadata";
 import { sortDirSchema } from "#/shared/lib/sort";
@@ -111,20 +112,16 @@ export const Route = createFileRoute("/(keysets)/(explore)/{-$tab}")({
       colours: deps.colours,
       everyColour: deps.everyColour,
     });
-    // Stream initial server results so the document can load its assets meanwhile.
-    if (typeof window === "undefined") {
-      // The results boundary reports failures.
-      void queryClient.infiniteQuery({ ...options, staleTime: "static" }).catch(() => {});
-      return { palettes: [] };
-    }
     // Let the results boundary handle in-place filter and sort changes.
     const keysets =
-      cause === "stay" && !preload
+      typeof window !== "undefined" && cause === "stay" && !preload
         ? queryClient.getQueryData(options.queryKey)
         : await queryClient
             .infiniteQuery({ ...options, staleTime: "static" })
             .catch((error: unknown) => {
               console.error("Could not preload Explore sets.", error);
+              // The results boundary retries in the browser, so later visitors must not share this render.
+              preventSharedCaching();
               return undefined;
             });
     const palettes = new Set(

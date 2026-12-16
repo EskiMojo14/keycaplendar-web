@@ -24,19 +24,19 @@ server-rendered document reads a new cookie, add it to the vary list in
 Vite content-hashes everything in `/assets/`, so `netlify.toml` caches those
 files for a year as `immutable`.
 
-## Streaming
+## Complete renders
 
-Explore starts its results query during the server render without awaiting
-it. The document head and shell stream first, so the browser loads styles,
-scripts and fonts while the query runs; the results boundary shows its loading
-indicator until the streamed results replace it. Streamed result cards link
-their palette stylesheets in the body, and React's reveal script waits for
-them, so cards do not appear without their palette.
+`renderRouterToStream` streams pending Suspense boundaries to browsers, but
+waits for every boundary when `isbot` matches the user agent. The CDN cache key
+does not distinguish bots, so a shared document must be complete before its
+headers are sent: load its data in route loaders, rather than leaving it to
+suspend during the server render. Explore awaits its first results page for
+this reason.
 
-Bots receive the complete document instead of a stream, as
-`renderRouterToStream` waits for every boundary when `isbot` matches the user
-agent. Client navigation still awaits the query in the loader, so tab
-transitions animate between complete results.
+A shared document must also not capture a recoverable failure. When a loader
+catches a load error and lets the page's boundary retry in the browser, call
+`preventSharedCaching()` from `src/shared/lib/html-cache.ts` so the response is
+`private, no-store`.
 
 ## Server timing
 
@@ -45,6 +45,6 @@ Responses include `Server-Timing` entries for diagnosis:
 - `app`: time until the response headers were produced.
 - `supabase`: each server-side Supabase request, described by its path.
 
-A streamed document sends its headers before the results query finishes, so
-its header omits that request. Request a document with a bot user agent, such
-as `curl`, to receive the complete timing breakdown.
+Entries recorded after a streamed response has sent its headers are dropped.
+Request a document with a bot user agent, such as `curl`, to receive the
+complete breakdown.
