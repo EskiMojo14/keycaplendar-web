@@ -102,6 +102,8 @@ listings, their review issues and attributed kit prices, and directly associated
 vendor review issues; keysets and unattributed prices remain. The confirmation
 describes the consequences of a successful deletion. Changes refresh vendor
 filter options and cached catalogue results.
+The keyset editor can also create a vendor from its listings section; the
+refreshed vendor is then available when adding a listing.
 Manufacturers can also record an optional headquarters country with the same
 two-letter code format; it does not identify where an individual keyset was made.
 Manufacturer and material lists count direct keyset assignments and profile

@@ -11,6 +11,7 @@ import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-
 import { DesignerDialogs } from "#/routes/_signed-in/manage/data/designers/-components/form";
 import { getAllDesigners } from "#/routes/_signed-in/manage/data/designers/-query";
 import { ProfileDialogs } from "#/routes/_signed-in/manage/data/profiles/-components/form";
+import { VendorDialogs } from "#/routes/_signed-in/manage/data/vendors/-components/form";
 import { getAllVendors } from "#/routes/_signed-in/manage/data/vendors/-query";
 import { keysetFormId, keysetFormSchema } from "#/routes/_signed-in/manage/keysets/-constants";
 import { getAllProfileOptions } from "#/routes/_signed-in/manage/keysets/-query";
@@ -88,6 +89,7 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
   const dispatch = useAppDispatch();
   const addProfileRef = useRef<HTMLButtonElement>(null);
   const addDesignerRef = useRef<HTMLButtonElement>(null);
+  const addVendorRef = useRef<HTMLButtonElement>(null);
   const salesThirdPartyRef = useRef<HTMLInputElement>(null);
   const [imageDialog, setImageDialog] = useState<"new" | number | null>(null);
   const [listingDialog, setListingDialog] = useState<"new" | number | null>(null);
@@ -515,7 +517,12 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
             </div>
           </fieldset>
         </div>
-        <Listings form={form} onEdit={setListingDialog} />
+        <Listings
+          form={form}
+          onEdit={setListingDialog}
+          onAddVendor={() => dispatch(modalOpened("vendor"))}
+          addVendorRef={addVendorRef}
+        />
         <KitPrices form={form} onEdit={setKitPriceDialog} />
         <f.Field of={form} path={["notes"]}>
           {(field) => (
@@ -600,6 +607,7 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
       )}
       <ProfileDialogs onClose={() => queueMicrotask(() => addProfileRef.current?.focus())} />
       <DesignerDialogs onClose={() => queueMicrotask(() => addDesignerRef.current?.focus())} />
+      <VendorDialogs onClose={() => queueMicrotask(() => addVendorRef.current?.focus())} />
     </>
   );
 }

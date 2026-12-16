@@ -15,7 +15,7 @@ import { expect, fn, waitFor, within } from "storybook/test";
 
 import { catalogueFilterOptions } from "#/routes/(keysets)/(explore)/-queries";
 import { getAllDesigners } from "#/routes/_signed-in/manage/data/designers/-query";
-import { getAllVendors } from "#/routes/_signed-in/manage/data/vendors/-query";
+import { getAllVendors, type Vendor } from "#/routes/_signed-in/manage/data/vendors/-query";
 import { getAllProfileOptions } from "#/routes/_signed-in/manage/keysets/-query";
 import {
   ExternalLinkNavigationItem,
@@ -1262,6 +1262,49 @@ export const AddDesigner = meta.story({
     await expect(canvas.getByRole("combobox", { name: "Designers" })).toHaveValue("Charlie");
     await userEvent.keyboard("{Escape}");
     await expect(canvas.getByRole("textbox", { name: "Colourway" })).toHaveValue("Retro");
+    await expect(args.onSubmit).not.toHaveBeenCalled();
+  },
+});
+
+export const AddVendor = meta.story({
+  args: { onSubmit: fn() },
+  beforeEach({ msw }) {
+    const rows: Array<Vendor> = [
+      { name: "Example Vendor", country: null, created_at: "2026-01-01", listings: [] },
+    ];
+    const vendorEndpoint = "https://keysets.storybook.test/rest/v1/vendors";
+    msw.use(
+      http.get(vendorEndpoint, () => HttpResponse.json(rows)),
+      http.post<Record<string, string>, { name: string; country: string | null }>(
+        vendorEndpoint,
+        async ({ request }) => {
+          const vendor = await request.json();
+          rows.push({ ...vendor, created_at: "2026-01-01", listings: [] });
+          return new HttpResponse(null, { status: 201 });
+        },
+      ),
+    );
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    const colourway = canvas.getByRole("textbox", { name: "Colourway" });
+    await userEvent.type(colourway, "Retro");
+    const addVendor = canvas.getByRole("button", { name: "Add vendor" });
+    await userEvent.click(addVendor);
+    await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(addVendor).toHaveFocus());
+    await userEvent.click(addVendor);
+    await userEvent.type(canvas.getByRole("textbox", { name: "Name" }), "New Vendor");
+    await userEvent.click(canvas.getByRole("button", { name: /^Create$/ }));
+    await waitFor(() =>
+      expect(canvas.queryByRole("alertdialog", { name: "Create vendor" })).not.toBeInTheDocument(),
+    );
+    await waitFor(() => expect(addVendor).toHaveFocus());
+    await userEvent.click(canvas.getByRole("button", { name: "Add listing" }));
+    await userEvent.click(canvas.getByRole("combobox", { name: "Vendor" }));
+    await userEvent.click(canvas.getByRole("option", { name: "New Vendor" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Save listing" }));
+    await expect(canvas.getByRole("button", { name: "Edit listing for New Vendor" })).toBeVisible();
+    await expect(colourway).toHaveValue("Retro");
     await expect(args.onSubmit).not.toHaveBeenCalled();
   },
 });
