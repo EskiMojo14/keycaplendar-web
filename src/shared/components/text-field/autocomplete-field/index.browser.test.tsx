@@ -189,6 +189,33 @@ test("the list opens above a field near the bottom of a small viewport", async (
   expect(popupBounds.top).toBeGreaterThanOrEqual(0);
 });
 
+test("a capped list stays below when its visible height fits, including after repositioning", async () => {
+  await page.viewport(1000, 1100);
+  const manyOptions = Array.from({ length: 30 }, (_, index) => ({
+    value: `profile-${index}`,
+    label: `Profile ${index}`,
+  }));
+  await page.render(
+    <div data-testid="field" style={{ position: "fixed", top: 800, left: 16 }}>
+      <AutocompleteField label="Profile" options={manyOptions} />
+    </div>,
+  );
+  await page.getByRole("button", { name: "Toggle Profile options" }).click();
+  const field = page.getByTestId("field").element();
+  const listbox = page.getByRole("listbox", { name: "Profile" });
+  await expect.element(listbox).toBeVisible();
+  expect(listbox.element().getBoundingClientRect().bottom).toBeLessThanOrEqual(
+    field.getBoundingClientRect().top,
+  );
+  field.style.top = "600px";
+  window.dispatchEvent(new Event("resize"));
+  await expect
+    .poll(
+      () => listbox.element().getBoundingClientRect().top >= field.getBoundingClientRect().bottom,
+    )
+    .toBe(true);
+});
+
 test("the positioning fallback keeps a long list above the field without selecting on toggle", async () => {
   await page.viewport(375, 500);
   const supports = CSS.supports.bind(CSS);
