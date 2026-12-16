@@ -7,9 +7,35 @@ import {
   type KeysetDetailTransitionSource,
 } from "#/shared/store/ui";
 
+import { keysetTransitionName } from "./-keyset-transition-name";
+
 declare module "@tanstack/react-router" {
   interface HistoryState {
     keysetDetailOrigin?: KeysetDetailTransitionSource;
+  }
+}
+
+const matchAttribute = "data-keyset-detail-match";
+const detailPathPattern = /^\/keysets\/([^/]+)/;
+
+function detailKeysetId(pathname: string | undefined) {
+  const id = pathname?.match(detailPathPattern)?.[1];
+  return id === undefined ? undefined : decodeURIComponent(id);
+}
+
+// Naming only the destination's pieces avoids capturing every card in the results.
+function markDetailMatches(prefixes: ReadonlyArray<string>) {
+  for (const element of document.querySelectorAll(`[${matchAttribute}]`)) {
+    element.removeAttribute(matchAttribute);
+  }
+  if (!prefixes.length) return;
+  for (const element of document.querySelectorAll<HTMLElement>(
+    ":is(.keyset-card, .keyset-list-item) [style*='--keyset-detail-transition']",
+  )) {
+    const name = element.style.getPropertyValue("--keyset-detail-transition");
+    if (prefixes.some((prefix) => name.startsWith(prefix))) {
+      element.setAttribute(matchAttribute, "");
+    }
   }
 }
 
@@ -35,6 +61,13 @@ export function setupKeysetDetailTransitions(router: AnyRouter, store: AppStore)
     if (store.getState().ui.keysetDetailTransitionSource !== source) {
       flushSync(() => store.dispatch(keysetDetailTransitionSourceChanged(source)));
     }
-    return startViewTransition.call(router, update);
+    const prefixes = [detailKeysetId(from?.pathname), detailKeysetId(to.pathname)].flatMap((id) =>
+      id === undefined ? [] : [`${keysetTransitionName(id)}-`],
+    );
+    markDetailMatches(prefixes);
+    return startViewTransition.call(router, async () => {
+      await update();
+      markDetailMatches(prefixes);
+    });
   };
 }

@@ -303,8 +303,10 @@ There is no slide, scale, or inferred route hierarchy for ordinary navigation.
 When opening a keyset card, its title and designer names use shared-element
 transitions into the detail page. Returning to search or My Sets pairs them
 with the matching card, when it is present. Transition names are derived from
-the keyset ID. When grouping repeats a keyset, only one occurrence uses its
-detail transition name; navigation pairs the activated occurrence. The results
+the keyset ID. Before each capture, the router marks only the card or list
+pieces whose names match the keyset being opened or left
+(`data-keyset-detail-match`), so other results are not captured. When grouping
+repeats a keyset, only one occurrence uses its detail transition name; navigation pairs the activated occurrence. The results
 grid and its enclosing tab panel release their scoped boundaries during document
 transitions so the card can participate.
 Search and My Sets result updates use a scoped view transition to move cards by
