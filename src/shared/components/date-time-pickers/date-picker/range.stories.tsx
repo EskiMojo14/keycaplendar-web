@@ -109,7 +109,7 @@ export const HistoricalDateRange = meta.story({
   },
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(await canvas.findByRole("button", { name: "Friday, 30 December 2011" }));
-    await expect(canvas.getByText("29 Dec – 30 Dec")).toBeVisible();
+    await waitFor(() => expect(canvas.getByText("29 Dec – 30 Dec")).toBeVisible());
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
     await expect(args.onValueChange).toHaveBeenCalledWith({
       start: "2011-12-29",
