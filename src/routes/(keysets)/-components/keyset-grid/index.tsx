@@ -7,6 +7,7 @@ import * as copy from "#/routes/(keysets)/-components/keyset-sort-copy";
 import { useKeysetGridTransition } from "#/routes/(keysets)/-components/use-keyset-grid-transition";
 import { useKeysetResultEntries } from "#/routes/(keysets)/-components/use-keyset-result-entries";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
+import { thumbnailLoadingAt } from "#/routes/(keysets)/-thumbnail-loading";
 import type { Keyset } from "#/shared/lib/keysets";
 import { useAppSelector } from "#/shared/store/hooks";
 import { selectKeysetDetailTransitionSource } from "#/shared/store/ui";
@@ -80,6 +81,7 @@ export function KeysetGrid({
                 suspendPalette={suspendPalette}
                 transitionEnabled={detailTransitionEnabled}
                 transitionOccurrence={occurrence}
+                thumbnailLoading={thumbnailLoadingAt(index)}
                 favouriteSelected={favourites?.get(keyset.id)}
               />
             </li>,

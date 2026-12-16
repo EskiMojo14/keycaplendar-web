@@ -145,3 +145,27 @@ test.each([
   });
   expect(page.getByRole("link", { name: "KAT Lich", exact: true }).element()).toBe(original);
 });
+
+test.each([
+  { view: "card", Results: KeysetGrid },
+  { view: "list", Results: KeysetList },
+])("$view results prioritise only their first thumbnails", async ({ Results }) => {
+  const results = Array.from({ length: 10 }, (_, index) => ({
+    ...katLich,
+    id: `priority-${index}`,
+    colorway: `Example ${index}`,
+    thumbnail: katLichThumbnail,
+  }));
+  const { Wrapper } = await createRouteContextWrapper();
+  await page.renderWithProviders(<Results keysets={results} />, { wrapper: Wrapper });
+  await expect.element(page.getByRole("img", { name: /Example 9/ })).toBeInTheDocument();
+  const loading = results.map(({ colorway }) => {
+    const image = page.getByRole("img", { name: new RegExp(`${colorway}\\b`) }).element();
+    return [image.getAttribute("fetchpriority"), image.getAttribute("loading")];
+  });
+  expect(loading).toEqual([
+    ...Array.from({ length: 2 }, () => ["high", null]),
+    ...Array.from({ length: 6 }, () => [null, null]),
+    ...Array.from({ length: 2 }, () => [null, "lazy"]),
+  ]);
+});

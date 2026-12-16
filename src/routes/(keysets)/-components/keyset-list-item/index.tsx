@@ -9,6 +9,10 @@ import { formatKeysetSupportingDate } from "#/routes/(keysets)/-components/keyse
 import { formatKeysetDesigners } from "#/routes/(keysets)/-keyset-designers";
 import * as keysetNameCopy from "#/routes/(keysets)/-keyset-name-copy";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
+import {
+  thumbnailLoadingProps,
+  type ThumbnailLoading,
+} from "#/routes/(keysets)/-thumbnail-loading";
 import { InternalLinkIconButton } from "#/shared/components/buttons/icon-button";
 import { InternalLinkListItemAction, ListItem } from "#/shared/components/list";
 import { MdSymbol } from "#/shared/components/symbol";
@@ -28,6 +32,7 @@ export interface KeysetListItemProps {
   resultTransitionEnabled?: boolean;
   columnStart?: boolean;
   columnEnd?: boolean;
+  thumbnailLoading?: ThumbnailLoading;
 }
 
 const routeApi = getRouteApi("__root__");
@@ -40,6 +45,7 @@ export function KeysetListItem({
   resultTransitionEnabled = true,
   columnStart,
   columnEnd,
+  thumbnailLoading = "lazy",
 }: KeysetListItemProps) {
   const { account } = routeApi.useRouteContext();
   const [failedThumbnail, setFailedThumbnail] = useState<string | null>(null);
@@ -90,7 +96,7 @@ export function KeysetListItem({
               style={{ "--keyset-detail-transition": mediaTransition }}
               src={keyset.thumbnail}
               alt={cardCopy.thumbnailAlt(name)}
-              loading="lazy"
+              {...thumbnailLoadingProps(thumbnailLoading)}
               decoding="async"
               ref={(image) => {
                 if (image?.complete && image.naturalWidth === 0) {
