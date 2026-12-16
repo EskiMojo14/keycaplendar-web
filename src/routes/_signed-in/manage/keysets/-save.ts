@@ -98,6 +98,7 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
         .eq("id", data.id)
         .maybeSingle();
       if (error) throw error;
+      if (!existing) throw new Error(copy.missingSaveError);
       existingThumbnail = existing;
     }
 

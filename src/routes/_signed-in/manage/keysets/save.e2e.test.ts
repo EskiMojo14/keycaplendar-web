@@ -234,4 +234,22 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
     .throwOnError();
   expect(current.colorway).toBe(editedColourway);
   expect(current.notes).toBe("Another editor’s changes");
+
+  await supabaseAdmin
+    .from("keysets")
+    .update({ id: `renamed-${suffix}` })
+    .eq("id", created.id)
+    .throwOnError();
+  const replacementPath = new URL(replaced.thumbnail).pathname.split("/").at(-1);
+  if (!replacementPath) throw new Error("Missing replacement thumbnail path");
+  const { error: removeReplacementError } = await bucket.remove([replacementPath]);
+  if (removeReplacementError) throw removeReplacementError;
+  await save.click();
+  const missingConflict = page
+    .getByRole("alert")
+    .filter({ hasText: "This keyset no longer exists" });
+  await expect(missingConflict).toBeVisible();
+  await page.clock.fastForward(6000);
+  await expect(missingConflict).toBeVisible();
+  await expect(colourwayInput).toHaveValue(`Unsaved ${suffix}`);
 });
