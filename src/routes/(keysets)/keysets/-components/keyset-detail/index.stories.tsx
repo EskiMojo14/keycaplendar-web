@@ -187,7 +187,7 @@ export const WithSpecifications = meta.story({
       thumbnail: katLichThumbnail,
       manufacturer: "Keyreative",
       material: "PBT",
-      sculpt: ["1", "2"],
+      sculpt: "1-2",
     },
   },
   play: async ({ canvas }) => {
@@ -212,7 +212,7 @@ export const NumericSculpt = meta.story({
     keyset: {
       ...katLich,
       thumbnail: katLichThumbnail,
-      sculpt: ["0", "1", "2", "3", "4", "5"],
+      sculpt: "0-1-2-3-4-5",
     },
   },
   play: async ({ canvas }) => {

@@ -95,10 +95,6 @@ export function listingShippingDetailsFor(vendorName: string, regions?: string) 
   return `Shipping details for ${vendorName}${location}`;
 }
 
-export function sculpts(values: Array<string>) {
-  return values.join("-");
-}
-
 export function formatKitPrice(amount: number, currency: string) {
   return new Intl.NumberFormat("en-GB", { style: "currency", currency }).format(amount);
 }

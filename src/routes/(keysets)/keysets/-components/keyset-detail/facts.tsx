@@ -45,12 +45,12 @@ export function KeysetFacts({ keyset }: KeysetFactsProps) {
               {keyset.material}
             </DescriptionListItem>
           )}
-          {Boolean(keyset.sculpt?.length) && keyset.sculpt && (
+          {keyset.sculpt && (
             <DescriptionListItem
               term={copy.sculpt}
               leading={<MdSymbol>format_list_numbered</MdSymbol>}
             >
-              {copy.sculpts(keyset.sculpt)}
+              {keyset.sculpt}
             </DescriptionListItem>
           )}
         </DescriptionList>

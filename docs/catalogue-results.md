@@ -38,11 +38,9 @@ non-null value overrides its profile's default independently for each field;
 null inherits the default, or remains unknown if the default is also null.
 The `keysets_with_status` view resolves these values for detail, search and
 catalogue results. Profile changes affect inheriting sets without changing their
-individual `updated_at` timestamps. The sculpt is an ordered, one-dimensional,
-non-empty array of row labels from top to bottom (for example
-`["1", "2", "3", "4", "5"]`), with no null or empty labels. Defaults and
-overrides follow the same validation, and do not change profile filtering or
-grouping.
+individual `updated_at` timestamps. The sculpt is non-empty free text (for
+example `1-2-3-4-5`); the editor chooses its formatting. Defaults and overrides
+do not change profile filtering or grouping.
 Keyset details show **Cherry** in the profile specification when the profile's
 `cherry` flag is set; otherwise they show its name. The set title retains the
 profile name in both cases.

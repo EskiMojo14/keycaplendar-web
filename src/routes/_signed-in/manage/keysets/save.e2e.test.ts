@@ -53,6 +53,7 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
   await page.getByRole("combobox", { name: "Profile" }).click();
   await page.getByRole("option", { name: katLich.profile, exact: true }).click();
   await page.getByRole("textbox", { name: "Colourway" }).fill(colourway);
+  await page.getByRole("textbox", { name: "Sculpt" }).fill("R-1 / R2--R3");
   await page.getByRole("combobox", { name: "Designers" }).click();
   await page.getByRole("option", { name: katLich.designers[0], exact: true }).click();
   await page.keyboard.press("Escape");
@@ -109,7 +110,7 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
 
   const { data: created } = await supabaseAdmin
     .from("keysets")
-    .select("id, thumbnail, seed_color, sales_graph, supplemental_images")
+    .select("id, thumbnail, seed_color, sales_graph, supplemental_images, sculpt")
     .eq("colorway", colourway)
     .single()
     .throwOnError();
@@ -119,6 +120,7 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
     .eq("colorway", colourway)
     .throwOnError();
   expect(count).toBe(1);
+  expect(created.sculpt).toBe("R-1 / R2--R3");
   expect(new URL(created.thumbnail).pathname).toMatch(
     /\/object\/public\/keyset-images\/[^/]+\.png$/,
   );
@@ -138,6 +140,7 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
   }
 
   await page.getByRole("link", { name: "Edit keyset" }).click();
+  await expect(page.getByRole("textbox", { name: "Sculpt" })).toHaveValue("R-1 / R2--R3");
   await page.getByRole("textbox", { name: "Colourway" }).fill(editedColourway);
   await save.click();
   const editedHeading = page.getByRole("heading", {

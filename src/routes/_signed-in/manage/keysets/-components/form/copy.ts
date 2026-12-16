@@ -116,7 +116,6 @@ export const invalid = {
   listingUrl: "Enter a valid URL",
   kitAmount: "Enter a valid non-negative amount",
   kitCurrency: "Enter a three-letter currency code",
-  sculpt: "Enter row labels separated by hyphens.",
 };
 export const duplicateKitPrice =
   "A price for this kit and currency already exists for this listing.";

@@ -37,13 +37,7 @@ const formSchema = v.object({
   cherry: v.boolean(),
   default_manufacturer: v.string(),
   default_material: v.string(),
-  default_sculpt: v.pipe(
-    v.string(),
-    v.check(
-      (value) => !value.trim() || value.split("-").every((label) => label.trim().length > 0),
-      copy.sculptInvalid,
-    ),
-  ),
+  default_sculpt: v.string(),
 });
 
 export function CreateProfileFab() {
@@ -81,7 +75,6 @@ function ProfileForm({ original }: ProfileFormProps) {
   });
   const manufacturerOptions = manufacturers.data.map(({ name }) => ({ value: name, label: name }));
   const materialOptions = materials.data.map(({ name }) => ({ value: name, label: name }));
-  const originalSculpt = original?.default_sculpt?.join("-") ?? "";
   const form = f.useForm({
     schema: formSchema,
     initialInput: {
@@ -89,7 +82,7 @@ function ProfileForm({ original }: ProfileFormProps) {
       cherry: original?.cherry ?? false,
       default_manufacturer: original?.default_manufacturer ?? "",
       default_material: original?.default_material ?? "",
-      default_sculpt: originalSculpt,
+      default_sculpt: original?.default_sculpt ?? "",
     },
   });
   const mutation = useMutation({
@@ -149,12 +142,7 @@ function ProfileForm({ original }: ProfileFormProps) {
                   ...profile,
                   default_manufacturer: default_manufacturer || null,
                   default_material: default_material || null,
-                  default_sculpt:
-                    default_sculpt === originalSculpt
-                      ? (original?.default_sculpt ?? null)
-                      : default_sculpt.trim()
-                        ? default_sculpt.split("-").map((label) => label.trim())
-                        : null,
+                  default_sculpt: default_sculpt.trim() || null,
                 })
                 .then(() => close())
             }

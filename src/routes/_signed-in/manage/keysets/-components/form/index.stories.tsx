@@ -55,7 +55,7 @@ const profileRows = [
     name: "Ortholinear",
     default_manufacturer: "Example Maker",
     default_material: "ABS",
-    default_sculpt: ["R-1", "R2"],
+    default_sculpt: "R-1-R2",
   },
 ];
 const colourRows = [
@@ -397,7 +397,7 @@ export const Specifications = Edit.extend({
       ...Edit.input.args.initialInput,
       manufacturer: "Example Maker",
       material: "PBT",
-      sculpt: ["R1-", "R2"],
+      sculpt: "R1--R2",
     },
   },
   play: async ({ canvas, userEvent, args }) => {
@@ -408,12 +408,14 @@ export const Specifications = Edit.extend({
     await expect(material).toHaveValue("PBT");
     await expect(sculpt).toHaveValue("R1--R2");
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
-    await expect(args.onSubmit).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        manufacturer: "Example Maker",
-        material: "PBT",
-        sculpt: ["R1-", "R2"],
-      }),
+    await waitFor(() =>
+      expect(args.onSubmit).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          manufacturer: "Example Maker",
+          material: "PBT",
+          sculpt: "R1--R2",
+        }),
+      ),
     );
     await userEvent.clear(manufacturer);
     await userEvent.tab();
@@ -422,12 +424,18 @@ export const Specifications = Edit.extend({
     await userEvent.clear(sculpt);
     await userEvent.type(sculpt, "1--2");
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
-    await expect(canvas.getByText("Enter row labels separated by hyphens.")).toBeVisible();
+    await waitFor(() =>
+      expect(args.onSubmit).toHaveBeenLastCalledWith(
+        expect.objectContaining({ manufacturer: null, material: null, sculpt: "1--2" }),
+      ),
+    );
     await userEvent.clear(sculpt);
     await userEvent.type(sculpt, "1-2-3");
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
-    await expect(args.onSubmit).toHaveBeenLastCalledWith(
-      expect.objectContaining({ manufacturer: null, material: null, sculpt: ["1", "2", "3"] }),
+    await waitFor(() =>
+      expect(args.onSubmit).toHaveBeenLastCalledWith(
+        expect.objectContaining({ manufacturer: null, material: null, sculpt: "1-2-3" }),
+      ),
     );
     await userEvent.click(manufacturer);
     await userEvent.click(canvas.getByRole("option", { name: "Example Maker" }));
@@ -438,8 +446,10 @@ export const Specifications = Edit.extend({
     await expect(manufacturer).toHaveValue("Example Maker");
     await userEvent.clear(sculpt);
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
-    await expect(args.onSubmit).toHaveBeenLastCalledWith(
-      expect.objectContaining({ manufacturer: "Example Maker", material: null, sculpt: null }),
+    await waitFor(() =>
+      expect(args.onSubmit).toHaveBeenLastCalledWith(
+        expect.objectContaining({ manufacturer: "Example Maker", material: null, sculpt: null }),
+      ),
     );
   },
 });

@@ -159,12 +159,12 @@ test("saves and clears profile defaults", async ({ page, supabaseAdmin, testStac
   expect(created).toEqual({
     default_manufacturer: manufacturer,
     default_material: material,
-    default_sculpt: ["0", "1", "2", "3", "4", "5"],
+    default_sculpt: "0-1-2-3-4-5",
   });
 
   await supabaseAdmin
     .from("profiles")
-    .update({ default_sculpt: ["R-1", "R2"] })
+    .update({ default_sculpt: "R-1-R2" })
     .eq("name", profile)
     .throwOnError();
   await page.reload();
@@ -179,7 +179,7 @@ test("saves and clears profile defaults", async ({ page, supabaseAdmin, testStac
     .eq("name", profile)
     .single()
     .throwOnError();
-  expect(unchanged.default_sculpt).toEqual(["R-1", "R2"]);
+  expect(unchanged.default_sculpt).toBe("R-1-R2");
 
   await page.getByRole("button", { name: `Edit ${profile}` }).click();
   await edit.getByRole("combobox", { name: "Default manufacturer" }).clear();

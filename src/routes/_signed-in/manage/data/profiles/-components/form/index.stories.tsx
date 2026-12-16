@@ -39,7 +39,7 @@ const cherryProfile = {
   keyset_count: 2,
   default_manufacturer: "Example Keys",
   default_material: "ABS",
-  default_sculpt: ["1", "2", "3", "4"],
+  default_sculpt: "1-2-3-4",
 };
 const exampleProfile = {
   name: "Example",
@@ -52,6 +52,7 @@ const exampleProfile = {
 };
 const profiles = [cherryProfile, exampleProfile];
 const onDelete = fn();
+const onCreateProfile = fn();
 
 function ProfilePage() {
   const dispatch = useAppDispatch();
@@ -212,13 +213,26 @@ export const Edit = meta.story({
   },
 });
 
-export const InvalidSculpt = meta.story({
+export const FreeformSculpt = meta.story({
+  beforeEach({ msw }) {
+    msw.use(
+      http.post(endpoint, async ({ request }) => {
+        const profile = await request.json();
+        onCreateProfile(profile);
+        return new HttpResponse(null, { status: 201 });
+      }),
+    );
+  },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Create profile" }));
     await userEvent.type(canvas.getByRole("textbox", { name: "Name" }), "Example");
-    await userEvent.type(canvas.getByRole("textbox", { name: "Default sculpt" }), "1--2");
+    await userEvent.type(canvas.getByRole("textbox", { name: "Default sculpt" }), "1--2 / R-3");
     await userEvent.click(canvas.getByRole("button", { name: /^Create$/ }));
-    await expect(canvas.getByText("Enter row labels separated by hyphens.")).toBeVisible();
+    await waitFor(() =>
+      expect(onCreateProfile).toHaveBeenCalledWith(
+        expect.objectContaining({ default_sculpt: "1--2 / R-3" }),
+      ),
+    );
   },
 });
 

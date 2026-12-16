@@ -368,7 +368,7 @@ export type Database = {
           revision: string | null;
           sales_graph: string | null;
           sales_graph_third_party: boolean | null;
-          sculpt: string[] | null;
+          sculpt: string | null;
           seed_color: string | null;
           ship_date: string | null;
           ship_date_precision: Database["public"]["Enums"]["date_precision"] | null;
@@ -401,7 +401,7 @@ export type Database = {
           revision?: string | null;
           sales_graph?: string | null;
           sales_graph_third_party?: boolean | null;
-          sculpt?: string[] | null;
+          sculpt?: string | null;
           seed_color?: string | null;
           ship_date?: string | null;
           ship_date_precision?: Database["public"]["Enums"]["date_precision"] | null;
@@ -433,7 +433,7 @@ export type Database = {
           revision?: string | null;
           sales_graph?: string | null;
           sales_graph_third_party?: boolean | null;
-          sculpt?: string[] | null;
+          sculpt?: string | null;
           seed_color?: string | null;
           ship_date?: string | null;
           ship_date_precision?: Database["public"]["Enums"]["date_precision"] | null;
@@ -641,7 +641,7 @@ export type Database = {
           created_at: string;
           default_manufacturer: string | null;
           default_material: string | null;
-          default_sculpt: string[] | null;
+          default_sculpt: string | null;
           name: string;
         };
         ComputedFields: never;
@@ -650,7 +650,7 @@ export type Database = {
           created_at?: string;
           default_manufacturer?: string | null;
           default_material?: string | null;
-          default_sculpt?: string[] | null;
+          default_sculpt?: string | null;
           name: string;
         };
         Update: {
@@ -658,7 +658,7 @@ export type Database = {
           created_at?: string;
           default_manufacturer?: string | null;
           default_material?: string | null;
-          default_sculpt?: string[] | null;
+          default_sculpt?: string | null;
           name?: string;
         };
         Relationships: [
@@ -820,7 +820,7 @@ export type Database = {
           profile: string;
           revision: string | null;
           sales_graph: string | null;
-          sculpt: string[] | null;
+          sculpt: string | null;
           seed_color: string | null;
           ship_date: string | null;
           ship_date_precision: Database["public"]["Enums"]["date_precision"] | null;
@@ -867,7 +867,7 @@ export type Database = {
           revision: string | null;
           sales_graph: string | null;
           sales_graph_third_party: boolean | null;
-          sculpt: string[] | null;
+          sculpt: string | null;
           seed_color: string | null;
           ship_date: string | null;
           ship_date_precision: Database["public"]["Enums"]["date_precision"] | null;
@@ -951,7 +951,7 @@ export type Database = {
           p_profile: string;
           p_revision?: string;
           p_sales_graph?: string;
-          p_sculpt?: string[];
+          p_sculpt?: string;
           p_seed_color?: string;
           p_ship_date?: string;
           p_ship_date_precision?: Database["public"]["Enums"]["date_precision"];
@@ -979,7 +979,7 @@ export type Database = {
           revision: string | null;
           sales_graph: string | null;
           sales_graph_third_party: boolean | null;
-          sculpt: string[] | null;
+          sculpt: string | null;
           seed_color: string | null;
           ship_date: string | null;
           ship_date_precision: Database["public"]["Enums"]["date_precision"] | null;
@@ -1070,7 +1070,7 @@ export type Database = {
           profile: string;
           revision: string | null;
           sales_graph: string | null;
-          sculpt: string[] | null;
+          sculpt: string | null;
           seed_color: string | null;
           ship_date: string | null;
           ship_date_precision: Database["public"]["Enums"]["date_precision"] | null;
@@ -1125,7 +1125,7 @@ export type Database = {
           revision: string | null;
           sales_graph: string | null;
           sales_graph_third_party: boolean | null;
-          sculpt: string[] | null;
+          sculpt: string | null;
           seed_color: string | null;
           ship_date: string | null;
           ship_date_precision: Database["public"]["Enums"]["date_precision"] | null;

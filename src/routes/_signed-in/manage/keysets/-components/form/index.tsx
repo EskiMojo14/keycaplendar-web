@@ -17,11 +17,7 @@ import { getAllMaterials } from "#/routes/_signed-in/manage/data/materials/-quer
 import { ProfileDialogs } from "#/routes/_signed-in/manage/data/profiles/-components/form";
 import { VendorDialogs } from "#/routes/_signed-in/manage/data/vendors/-components/form";
 import { getAllVendors } from "#/routes/_signed-in/manage/data/vendors/-query";
-import {
-  createKeysetFormSchema,
-  keysetFormId,
-  type keysetFormSchema,
-} from "#/routes/_signed-in/manage/keysets/-constants";
+import { keysetFormId, keysetFormSchema } from "#/routes/_signed-in/manage/keysets/-constants";
 import { createRetryConflict, staleSaveError } from "#/routes/_signed-in/manage/keysets/-copy";
 import { getAllProfileOptions } from "#/routes/_signed-in/manage/keysets/-query";
 import { Button } from "#/shared/components/buttons/button";
@@ -66,7 +62,7 @@ export interface Props {
   thumbnailError?: string;
   onThumbnailChange?: () => void;
   initialInput?: Omit<v.InferInput<typeof keysetFormSchema>, "sculpt"> & {
-    sculpt?: Array<string> | null;
+    sculpt?: string | null;
   };
   onSubmit: (output: v.InferOutput<typeof keysetFormSchema>) => void | Promise<void>;
 }
@@ -195,14 +191,14 @@ export function KeysetForm({
   });
 
   const form = f.useForm({
-    schema: createKeysetFormSchema(initialInput?.sculpt),
+    schema: keysetFormSchema,
     initialInput: {
       profile: initialInput?.profile ?? "",
       colorway: initialInput?.colorway ?? "",
       revision: initialInput?.revision ?? "",
       manufacturer: initialInput?.manufacturer ?? null,
       material: initialInput?.material ?? null,
-      sculpt: initialInput?.sculpt?.join("-") ?? "",
+      sculpt: initialInput?.sculpt ?? "",
       designers: initialInput?.designers ?? [],
       ic_date: initialInput?.ic_date ?? "",
       details: initialInput?.details ?? "",
@@ -505,10 +501,8 @@ export function KeysetForm({
                     <TextField
                       {...field.props}
                       label={copy.fields.sculpt}
-                      supportingText={copy.fields.sculptHelp(
-                        selectedProfile?.default_sculpt?.join("-"),
-                      )}
-                      value={field.input}
+                      supportingText={copy.fields.sculptHelp(selectedProfile?.default_sculpt)}
+                      value={field.input ?? ""}
                       disabled={form.isSubmitting}
                       error={f.getDeepError(form, { path: ["sculpt"] }) ?? undefined}
                     />
