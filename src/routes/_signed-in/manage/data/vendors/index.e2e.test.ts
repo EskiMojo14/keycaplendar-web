@@ -9,6 +9,7 @@ import {
   supabaseFixtures,
   test as base,
 } from "#e2e/fixtures";
+import { makeDbClient } from "#e2e/fixtures/database";
 
 const test = base.extend(authenticationFixtures).extend(databaseFixtures).extend(adminFixtures);
 const signedInTest = base.extend(authenticationFixtures).extend(supabaseFixtures);
@@ -162,4 +163,81 @@ test("renames linked vendors and deletes listings without deleting keysets", asy
   expect(remainingListing.rowCount).toBe(0);
   expect(remainingIssues.rowCount).toBe(0);
   expect(remainingPrices.rowCount).toBe(0);
+});
+
+test("retries a vendor rename after a real editor-version deadlock", async ({
+  page,
+  localDatabase,
+}) => {
+  const suffix = crypto.randomUUID();
+  const original = `Vendor ${suffix}`;
+  const renamed = `Renamed ${suffix}`;
+  const designer = `Designer ${suffix}`;
+  const profile = `Profile ${suffix}`;
+  const keysetId = `deadlock-${suffix}`;
+  await using cleanup = new AsyncDisposableStack();
+  cleanup.defer(async () => {
+    await localDatabase.sql`DELETE FROM public.keysets WHERE id = ${keysetId}`;
+    await localDatabase.sql`DELETE FROM public.vendors WHERE name IN (${original}, ${renamed})`;
+    await localDatabase.sql`DELETE FROM public.designers WHERE username = ${designer}`;
+    await localDatabase.sql`DELETE FROM public.profiles WHERE name = ${profile}`;
+  });
+  await localDatabase.sql`INSERT INTO public.profiles (name) VALUES (${profile})`;
+  await localDatabase.sql`INSERT INTO public.designers (username) VALUES (${designer})`;
+  await localDatabase.sql`INSERT INTO public.vendors (name, country) VALUES (${original}, 'GB')`;
+  await seedKeysets([
+    {
+      id: keysetId,
+      profile,
+      colorway: "Example",
+      ic_date: "2026-01-01",
+      thumbnail: "",
+      details: "",
+      designers: [designer],
+    },
+  ]);
+  await localDatabase.sql`INSERT INTO public.listings (keyset_id, vendor_name) VALUES (${keysetId}, ${original})`;
+
+  await page.goto("/manage/data/vendors");
+  await page.getByRole("searchbox", { name: "Search vendors" }).fill(suffix);
+  await page.getByRole("button", { name: `Edit ${original}` }).click();
+  const edit = page.getByRole("alertdialog", { name: "Edit vendor" });
+  await edit.getByRole("textbox", { name: "Name" }).fill(renamed);
+  const errors: Array<Promise<unknown>> = [];
+  page.on("response", (response) => {
+    if (response.url().includes("/rest/v1/vendors") && response.status() === 500) {
+      errors.push(response.json());
+    }
+  });
+
+  await using editor = await makeDbClient();
+  await using transaction = new AsyncDisposableStack();
+  transaction.defer(async () => {
+    await editor.sql`ROLLBACK`;
+  });
+  await editor.sql`BEGIN`;
+  await editor.sql`SET LOCAL deadlock_timeout = '5s'`;
+  const { rows } = await editor.sql<{ pid: number }>`SELECT pg_backend_pid() AS pid`;
+  const pid = rows[0]?.pid;
+  if (!pid) throw new Error("Missing database backend ID");
+  await editor.sql`SELECT id FROM public.keysets WHERE id = ${keysetId} FOR UPDATE`;
+  await edit.getByRole("button", { name: "Save" }).click();
+  await expect
+    .poll(async () => {
+      const { rows: blocked } = await localDatabase.sql<{ waiting: boolean }>`
+        SELECT EXISTS (
+          SELECT 1 FROM pg_stat_activity WHERE ${pid} = ANY (pg_blocking_pids(pid))
+        ) AS waiting
+      `;
+      return blocked[0]?.waiting;
+    })
+    .toBe(true);
+  await editor.sql`UPDATE public.listings SET vendor_name = ${original} WHERE keyset_id = ${keysetId}`;
+  await editor.sql`COMMIT`;
+  await expect(page.getByRole("button", { name: `Delete ${renamed}` })).toBeVisible();
+  expect(await errors[0]).toEqual(expect.objectContaining({ code: "40P01" }));
+  const linked = await localDatabase.sql<{ vendor_name: string }>`
+    SELECT vendor_name FROM public.listings WHERE keyset_id = ${keysetId}
+  `;
+  expect(linked.rows).toEqual([{ vendor_name: renamed }]);
 });

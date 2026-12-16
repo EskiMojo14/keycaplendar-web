@@ -2,7 +2,7 @@ import { mutationOptions, queryOptions, type QueryClient } from "@tanstack/react
 
 import { catalogueColourOptions } from "#/routes/(keysets)/(explore)/-queries";
 import { isKeysetFamilyQuery } from "#/shared/lib/keyset-query-keys";
-import { batchQuery } from "#/shared/lib/supabase";
+import { batchQuery, retryTransactionRollback } from "#/shared/lib/supabase";
 import { promiseAllKeyed } from "#/utils";
 import type { AppSupabaseClient, Tables } from "#types/supabase";
 
@@ -38,6 +38,7 @@ async function invalidateColours(client: QueryClient, supabase: AppSupabaseClien
 
 export function saveColourSystem(supabase: AppSupabaseClient, original?: string) {
   return mutationOptions({
+    retry: retryTransactionRollback,
     mutationFn: async (name: string) => {
       if (original === undefined) {
         await supabase.from("color_systems").insert({ name }).throwOnError();
@@ -63,6 +64,7 @@ export interface ColourInput {
 
 export function saveColour(supabase: AppSupabaseClient, original?: Colour) {
   return mutationOptions({
+    retry: retryTransactionRollback,
     mutationFn: async (colour: ColourInput) => {
       if (original === undefined) {
         await supabase.from("colors").insert(colour).throwOnError();
@@ -83,6 +85,7 @@ export function saveColour(supabase: AppSupabaseClient, original?: Colour) {
 
 export function deleteColourSystem(supabase: AppSupabaseClient) {
   return mutationOptions({
+    retry: retryTransactionRollback,
     mutationFn: async (name: string) => {
       await supabase
         .from("color_systems")
@@ -98,6 +101,7 @@ export function deleteColourSystem(supabase: AppSupabaseClient) {
 
 export function deleteColour(supabase: AppSupabaseClient) {
   return mutationOptions({
+    retry: retryTransactionRollback,
     mutationFn: async (colour: Colour) => {
       await supabase
         .from("colors")
