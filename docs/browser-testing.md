@@ -14,6 +14,9 @@ Cleanup runs before the next test, including custom containers appended directly
 to `document.body`, so the rendered UI remains available for inspection after a
 test. MSW handlers are also reset before the next test, after renderer cleanup,
 so pending work can still use the current test's handlers.
+The shared MSW setup uses quiet mode to omit routine request and response dumps
+and lifecycle banners in tests, Storybook, and development. Unhandled-request
+warnings and handler errors remain enabled.
 
 The browser setup loads the application's Material Symbols stylesheet and waits
 for the icon font before tests run. Tests therefore require access to Google
