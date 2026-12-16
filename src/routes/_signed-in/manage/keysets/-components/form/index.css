@@ -244,6 +244,10 @@
       grid-template-columns: minmax(0, 1fr);
     }
 
+    &__designer-status-fields > * {
+      inline-size: 100%;
+    }
+
     &__ic-date > .text-field {
       inline-size: 100%;
     }
