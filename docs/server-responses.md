@@ -1,5 +1,13 @@
 # Server responses
 
+## Hosting region
+
+Netlify runs server functions in us-east-2 (Ohio), and the plan does not allow
+choosing another region. The Supabase project is also in us-east-2, so server
+rendering does not cross the Atlantic for each query. Most users are expected to
+be in the US, where browser requests to Supabase are also short. Keep the two
+in the same region if either moves.
+
 ## Document caching
 
 `htmlCacheMiddleware` in `src/start.ts` sets caching for HTML documents. A
