@@ -119,9 +119,8 @@ export function FileOrUrlInput({
       </label>
       {children && <div {...inputBem({ element: "preview" })}>{children}</div>}
       <div {...inputBem({ element: "source-group" })}>
-        <ButtonGroup variant="connected" aria-label={copy.sourceLabel(label)}>
+        <ButtonGroup variant="connected" size="extra-small" aria-label={copy.sourceLabel(label)}>
           <Button
-            color="tonal"
             selected={selectedSource === "file"}
             disabled={disabled}
             onClick={() => selectionActions.sourceSelected("file")}
@@ -130,7 +129,6 @@ export function FileOrUrlInput({
             {copy.file}
           </Button>
           <Button
-            color="tonal"
             selected={selectedSource === "url"}
             disabled={disabled}
             onClick={() => selectionActions.sourceSelected("url")}
