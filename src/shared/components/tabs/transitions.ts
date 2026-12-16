@@ -57,11 +57,57 @@ function getTabNavigationTransition(
   return undefined;
 }
 
+const offscreenPartAttribute = "data-tabs-offscreen";
+
+function clearOffscreenParts(scope: HTMLElement) {
+  for (const part of scope.querySelectorAll(`[${offscreenPartAttribute}]`)) {
+    part.removeAttribute(offscreenPartAttribute);
+  }
+}
+
+// Horizontal slides never bring off-screen parts into view, so capturing them only adds cost.
+function markOffscreenParts(scope: HTMLElement) {
+  clearOffscreenParts(scope);
+  const bounds = scope.getBoundingClientRect();
+  const top = Math.max(bounds.top, 0);
+  const bottom = Math.min(bounds.bottom, innerHeight);
+  const offscreen = [...scope.querySelectorAll<HTMLElement>("*")].filter((element) => {
+    if (getComputedStyle(element).viewTransitionName === "none") return false;
+    const rect = element.getBoundingClientRect();
+    return rect.bottom <= top || rect.top >= bottom;
+  });
+  for (const part of offscreen) part.setAttribute(offscreenPartAttribute, "");
+}
+
+const scrollShiftProperty = "--tabs-scroll-shift";
+
+function scrollToTop(scope: HTMLElement) {
+  const before = scope.getBoundingClientRect().top;
+  for (let element = scope.parentElement; element; element = element.parentElement) {
+    if (element.scrollTop > 0) element.scrollTop = 0;
+  }
+  const shift = before - scope.getBoundingClientRect().top;
+  return Math.round(shift * devicePixelRatio) / devicePixelRatio;
+}
+
 export function setupTabNavigationTransitions(router: AnyRouter) {
   if (typeof document === "undefined") return;
   let navigationPending = false;
+  let skipScrollRestoration = false;
+  const scrollRestoration = router.options.scrollRestoration;
+  // Tab changes always open the next tab at the top, before its snapshot is captured.
+  router.options.scrollRestoration = (options) => {
+    if (skipScrollRestoration) {
+      skipScrollRestoration = false;
+      return false;
+    }
+    return typeof scrollRestoration === "function"
+      ? scrollRestoration(options)
+      : Boolean(scrollRestoration);
+  };
   router.subscribe("onBeforeNavigate", () => {
     navigationPending = true;
+    skipScrollRestoration = false;
   });
   router.subscribe("onRendered", () => {
     if (!navigationPending) return;
@@ -74,6 +120,7 @@ export function setupTabNavigationTransitions(router: AnyRouter) {
     }
   });
   const startGlobalTransition = router.startViewTransition;
+  let activeTransition: ViewTransition | undefined;
 
   // Adapt the router's commit callback, after loaders are ready, rather than intercepting clicks.
   router.startViewTransition = (update) => {
@@ -85,11 +132,29 @@ export function setupTabNavigationTransitions(router: AnyRouter) {
 
     router.shouldViewTransition = undefined;
     const { scope, types } = transition;
+    skipScrollRestoration = true;
     if (!scope.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return update();
+      return Promise.resolve(update()).then(() => scrollToTop(scope));
     }
 
-    const viewTransition = scope.startViewTransition({ types, update });
+    const horizontal = !types.includes("tabs-vertical");
+    const viewTransition = scope.startViewTransition({
+      types,
+      update: async () => {
+        await update();
+        // Snapshots are positioned against the scope, so keep old ones where they were captured.
+        scope.style.setProperty(scrollShiftProperty, `${scrollToTop(scope)}px`);
+        if (horizontal) markOffscreenParts(scope);
+      },
+    });
+    activeTransition = viewTransition;
+    if (horizontal) markOffscreenParts(scope);
+    const clear = () => {
+      if (activeTransition !== viewTransition) return;
+      clearOffscreenParts(scope);
+      scope.style.removeProperty(scrollShiftProperty);
+    };
+    void viewTransition.finished.then(clear, clear);
     void viewTransition.ready.catch((error: unknown) => {
       if (!(error instanceof DOMException && error.name === "AbortError")) {
         console.error("Navigation tab view transition could not start.", error);

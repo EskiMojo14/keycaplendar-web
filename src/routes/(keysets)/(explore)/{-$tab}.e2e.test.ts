@@ -318,6 +318,65 @@ test("long Explore results slide between tabs without capturing oversized scopes
   expect(resultsCapture!.height).toBeGreaterThan(resultsCapture!.viewport);
 });
 
+test("tab changes capture only visible results and open the next tab at the top", async ({
+  page,
+}) => {
+  const snapshots: Array<{ old: number; new: number }> = [];
+  page.on("console", (message) => {
+    if (!message.text().startsWith("tab-snapshots:")) return;
+    snapshots.push(JSON.parse(message.text().slice("tab-snapshots:".length)));
+  });
+  await page.addInitScript(() => {
+    const startViewTransition = Element.prototype.startViewTransition;
+    if (!startViewTransition) throw new Error("Element view transitions are not supported.");
+    Element.prototype.startViewTransition = new Proxy(startViewTransition, {
+      apply(target, scope: Element, args) {
+        const transition: ViewTransition = Reflect.apply(target, scope, args);
+        if (transition.types.has("tabs-navigation")) {
+          void transition.ready.then(() => {
+            const slides = scope
+              .getAnimations({ subtree: true })
+              .flatMap((animation) =>
+                animation instanceof CSSAnimation ? [animation.animationName] : [],
+              );
+            const count = (name: string) => slides.filter((slide) => slide === name).length;
+            console.debug(
+              `tab-snapshots:${JSON.stringify({
+                old: count("tabs-panel-slide-out"),
+                new: count("tabs-panel-slide-in"),
+              })}`,
+            );
+          });
+        }
+        return transition;
+      },
+    });
+  });
+  await page.goto("/timeline");
+  await expect.poll(() => page.getByRole("article").count()).toBeGreaterThan(20);
+  const results = await page.getByRole("article").count();
+  const scroller = page.locator(".navigation-rail-layout__content");
+  await scroller.evaluate((element) => {
+    element.scrollTop = element.scrollHeight / 2;
+  });
+  await expect.poll(() => scroller.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+
+  await page.getByRole("link", { name: "Archive", exact: true }).click();
+  await expect(page).toHaveURL(/\/archive/);
+  await expect.poll(() => snapshots.length).toBe(1);
+  expect(snapshots[0]!.old).toBeGreaterThan(0);
+  expect(snapshots[0]!.old).toBeLessThan(results / 2);
+  await expect.poll(() => scroller.evaluate((element) => element.scrollTop)).toBe(0);
+
+  await scroller.evaluate((element) => {
+    element.scrollTop = element.scrollHeight / 2;
+  });
+  await page.goBack();
+  await expect(page).toHaveURL(/\/timeline/);
+  await expect.poll(() => snapshots.length).toBe(2);
+  await expect.poll(() => scroller.evaluate((element) => element.scrollTop)).toBe(0);
+});
+
 test("sorting keeps the current results visible until the new order loads", async ({
   page,
   testStack,

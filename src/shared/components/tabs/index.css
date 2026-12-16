@@ -345,6 +345,15 @@
       view-transition-name: tabs-panel;
     }
 
+    /* Consumer part selectors are more specific; skipping off-screen captures must still win. */
+    &:active-view-transition [data-tabs-offscreen] {
+      view-transition-name: none !important;
+    }
+
+    &::view-transition-old(*) {
+      transform: translateY(var(--tabs-scroll-shift, 0px));
+    }
+
     &::view-transition-group(root),
     &::view-transition-group(tabs-panel),
     &::view-transition-old(root),

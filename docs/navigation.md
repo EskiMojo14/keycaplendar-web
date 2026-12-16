@@ -319,8 +319,9 @@ independently and is retained in the URL. See
 Explore and My Sets tab changes slide the old and new panels in opposite
 directions without pairing individual keysets. Their results, group headings
 and pagination are captured in bounded pieces that move together, rather than
-capturing the full catalogue. Results use tab-specific DOM identities so a
-keyset present in both tabs cannot be paired across the slide. Same-tab result
+capturing the full catalogue. Only pieces in view are captured, and the new tab
+opens at the top; see [Route navigation](tabs.md#route-navigation). Results use
+tab-specific DOM identities so a keyset present in both tabs cannot be paired across the slide. Same-tab result
 updates still move matching keysets individually, with snapshots retaining
 their natural proportions.
 During result updates and populated tab changes, the potentially tall scoped
@@ -362,7 +363,8 @@ same-path search/hash updates leave focus alone. This also applies without
 View Transitions support and when a navigation opts out of animation.
 
 New keyset detail entries reset the shell's content scroller to the top.
-Browser history restores the saved position when returning to a previous entry;
+Browser history restores the saved position when returning to a previous entry,
+except between connected navigation tabs, which always open at the top;
 in-page navigation and explicit scroll-preserving updates retain their positions.
 
 Rapid navigation may cancel a snapshot animation without canceling the route
