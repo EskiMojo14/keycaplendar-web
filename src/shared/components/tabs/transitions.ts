@@ -82,12 +82,13 @@ function markOffscreenParts(scope: HTMLElement) {
 const scrollShiftProperty = "--tabs-scroll-shift";
 
 function scrollToTop(scope: HTMLElement) {
-  const before = scope.getBoundingClientRect().top;
   for (let element = scope.parentElement; element; element = element.parentElement) {
     if (element.scrollTop > 0) element.scrollTop = 0;
   }
-  const shift = before - scope.getBoundingClientRect().top;
-  return Math.round(shift * devicePixelRatio) / devicePixelRatio;
+}
+
+function snapToDevicePixels(length: number) {
+  return Math.round(length * devicePixelRatio) / devicePixelRatio;
 }
 
 export function setupTabNavigationTransitions(router: AnyRouter) {
@@ -134,16 +135,22 @@ export function setupTabNavigationTransitions(router: AnyRouter) {
     const { scope, types } = transition;
     skipScrollRestoration = true;
     if (!scope.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return Promise.resolve(update()).then(() => scrollToTop(scope));
+      return Promise.resolve(update()).then(() => {
+        scrollToTop(scope);
+      });
     }
 
     const horizontal = !types.includes("tabs-vertical");
     const viewTransition = scope.startViewTransition({
       types,
       update: async () => {
+        // Shorter results can clamp the scroll during the update, so measure before it.
+        const capturedTop = scope.getBoundingClientRect().top;
         await update();
+        scrollToTop(scope);
         // Snapshots are positioned against the scope, so keep old ones where they were captured.
-        scope.style.setProperty(scrollShiftProperty, `${scrollToTop(scope)}px`);
+        const shift = snapToDevicePixels(capturedTop - scope.getBoundingClientRect().top);
+        scope.style.setProperty(scrollShiftProperty, `${shift}px`);
         if (horizontal) markOffscreenParts(scope);
       },
     });
