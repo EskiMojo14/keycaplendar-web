@@ -175,6 +175,9 @@ const meta = preview.meta({
   beforeEach({ msw }) {
     msw.use(
       http.get(endpoint, () => HttpResponse.json(profileRows)),
+      http.post("*/manage/keysets/thumbnail-candidates", () =>
+        HttpResponse.json(["#ff0000", "#00ff00", "#0000ff", "#ffff00"]),
+      ),
       http.get("https://keysets.storybook.test/rest/v1/colors", () =>
         HttpResponse.json(colourRows),
       ),
@@ -278,6 +281,7 @@ export const Create = meta.story({
       ic_date: "2019-10-31",
       details: "https://example.com",
       thumbnail: image,
+      seed_color: "#ff0000",
       supplemental_images: [],
       keyset_colors: [],
       listings: [],
@@ -737,22 +741,180 @@ export const StatusOverride = Edit.extend({
     const status = canvas.getByRole("combobox", { name: "Status override" });
     await expect(status).toHaveValue("Cancelled");
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
-    await expect(args.onSubmit).toHaveBeenLastCalledWith(
-      expect.objectContaining({ status_override: "canceled" }),
-    );
+    await waitFor(async () => {
+      await expect(args.onSubmit).toHaveBeenLastCalledWith(
+        expect.objectContaining({ status_override: "canceled" }),
+      );
+    });
+
     await userEvent.click(status);
     await userEvent.click(canvas.getByRole("option", { name: "Automatic" }));
     await expect(status).toHaveValue("Automatic");
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
-    await expect(args.onSubmit).toHaveBeenLastCalledWith(
-      expect.objectContaining({ status_override: null }),
-    );
+    await waitFor(async () => {
+      await expect(args.onSubmit).toHaveBeenLastCalledWith(
+        expect.objectContaining({ status_override: null }),
+      );
+    });
     await userEvent.click(status);
     await userEvent.click(canvas.getByRole("option", { name: "Live" }));
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
-    await expect(args.onSubmit).toHaveBeenLastCalledWith(
-      expect.objectContaining({ status_override: "ongoing" }),
+    await waitFor(async () => {
+      await expect(args.onSubmit).toHaveBeenLastCalledWith(
+        expect.objectContaining({ status_override: "ongoing" }),
+      );
+    });
+  },
+});
+
+export const ImageThemeColour = Edit.extend({
+  play: async ({ canvas, userEvent, args }) => {
+    const first = await canvas.findByRole("button", { name: "#ff0000" });
+    const second = canvas.getByRole("button", { name: "#00ff00" });
+    await expect(first).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(second);
+    await expect(second).toHaveAttribute("aria-pressed", "true");
+    await expect(first).toHaveAttribute("aria-pressed", "false");
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await waitFor(async () => {
+      await expect(args.onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ seed_color: "#00ff00" }),
+      );
+    });
+  },
+});
+
+export const ImageThemeColourLoading = Edit.extend({
+  beforeEach({ msw }) {
+    msw.use(
+      http.post("*/manage/keysets/thumbnail-candidates", async () => {
+        await delay("infinite");
+        return HttpResponse.json([]);
+      }),
     );
+  },
+  play: async ({ canvas }) => {
+    const progress = await canvas.findByRole("progressbar", { name: "Finding image colours" });
+    await expect(progress).toBeVisible();
+    await expect(progress).not.toHaveAttribute("value");
+  },
+});
+
+export const ImageThemeColourNone = Edit.extend({
+  beforeEach({ msw }) {
+    msw.use(http.post("*/manage/keysets/thumbnail-candidates", () => HttpResponse.json([])));
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    await expect(
+      await canvas.findByText("No suitable theme colours were found in this image."),
+    ).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: "Retry" })).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await waitFor(async () => {
+      await expect(args.onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ seed_color: null }),
+      );
+    });
+  },
+});
+
+export const ImageThemeColourSaved = ImageThemeColourNone.extend({
+  args: {
+    initialInput: { ...Edit.input.args.initialInput, seed_color: "#123456" },
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    const saved = await canvas.findByRole("button", { name: "Saved colour #123456" });
+    await expect(saved).toHaveAttribute("aria-pressed", "true");
+    await expect(canvas.queryByRole("button", { name: "Retry" })).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await waitFor(async () => {
+      await expect(args.onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ seed_color: "#123456" }),
+      );
+    });
+  },
+});
+
+export const ImageThemeColourCompareSaved = Edit.extend({
+  args: {
+    initialInput: { ...Edit.input.args.initialInput, seed_color: "#123456" },
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    const saved = await canvas.findByRole("button", { name: "Saved colour #123456" });
+    const candidate = canvas.getByRole("button", { name: "#00ff00" });
+    await expect(saved).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(candidate);
+    await expect(saved).toBeVisible();
+    await expect(saved).toHaveAttribute("aria-pressed", "false");
+    await expect(candidate).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(saved);
+    await expect(saved).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await waitFor(async () => {
+      await expect(args.onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ seed_color: "#123456" }),
+      );
+    });
+    await waitFor(() => expect(candidate).toBeEnabled());
+    await userEvent.click(candidate);
+  },
+});
+
+export const ImageThemeColourReplaceImage = Edit.extend({
+  args: {
+    initialInput: { ...Edit.input.args.initialInput, seed_color: "#123456" },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await canvas.findByRole("button", { name: "Saved colour #123456" });
+    const image = canvas.getByRole("textbox", { name: "Keyset image" });
+    await userEvent.clear(image);
+    await userEvent.type(image, "https://example.com/replacement.png");
+    await canvas.findByRole("button", { name: "#ff0000" });
+    await expect(
+      canvas.queryByRole("button", { name: "Saved colour #123456" }),
+    ).not.toBeInTheDocument();
+  },
+});
+
+export const ImageThemeColourError = Edit.extend({
+  beforeEach({ msw }) {
+    msw.use(
+      http.post(
+        "*/manage/keysets/thumbnail-candidates",
+        () => new HttpResponse(null, { status: 500 }),
+      ),
+    );
+  },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole("alert")).toHaveTextContent(
+      "Could not find image colours. Try again.",
+    );
+    await expect(canvas.getByRole("button", { name: "Retry" })).toBeVisible();
+  },
+});
+
+export const ImageThemeColourRetry = Edit.extend({
+  beforeEach({ msw }) {
+    let attempts = 0;
+    msw.use(
+      http.post("*/manage/keysets/thumbnail-candidates", () => {
+        attempts += 1;
+        if (attempts === 1) return new HttpResponse(null, { status: 500 });
+        return HttpResponse.json(["#ff0000", "#00ff00"]);
+      }),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    await canvas.findByRole("alert");
+    const colourway = canvas.getByRole("textbox", { name: "Colourway" });
+    await userEvent.clear(colourway);
+    await userEvent.type(colourway, "Edited colourway");
+    await userEvent.click(canvas.getByRole("button", { name: "Retry" }));
+    await expect(await canvas.findByRole("button", { name: "#ff0000" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(colourway).toHaveValue("Edited colourway");
   },
 });
 
@@ -1177,9 +1339,11 @@ export const ImageUrl = Edit.extend({
     if (!(imagePreview instanceof HTMLImageElement)) throw new Error("Expected an image");
     await imagePreview.decode();
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
-    await expect(args.onSubmit).toHaveBeenCalledWith(
-      expect.objectContaining({ thumbnail: imageUrl }),
-    );
+    await waitFor(async () => {
+      await expect(args.onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ thumbnail: imageUrl }),
+      );
+    });
   },
 });
 
@@ -1381,9 +1545,11 @@ export const ClearShipping = Edit.extend({
     await userEvent.click(canvas.getByRole("radio", { name: "Not shipped" }));
     await expect(shipDate.getByRole("textbox", { name: "Day" })).toBeDisabled();
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
-    await expect(args.onSubmit).toHaveBeenCalledWith(
-      expect.objectContaining({ shipped: false, ship_date: null, ship_date_precision: null }),
-    );
+    await waitFor(async () => {
+      await expect(args.onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ shipped: false, ship_date: null, ship_date_precision: null }),
+      );
+    });
   },
 });
 
@@ -1394,9 +1560,11 @@ export const ShippingToggle = Edit.extend({
     await userEvent.click(canvas.getByRole("radio", { name: "Unknown" }));
     await expect(precision.getByRole("button", { name: "Year" })).toBeDisabled();
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
-    await expect(args.onSubmit).toHaveBeenLastCalledWith(
-      expect.objectContaining({ shipped: null }),
-    );
+    await waitFor(async () => {
+      await expect(args.onSubmit).toHaveBeenLastCalledWith(
+        expect.objectContaining({ shipped: null }),
+      );
+    });
     await userEvent.click(shipped);
     await expect(precision.getByRole("button", { name: "Year" })).toBeEnabled();
     await expect(canvas.getByDisplayValue("2021")).toBeVisible();
@@ -1450,33 +1618,36 @@ export const SelectedDesignerMissingFromOptions = meta.story({
       "Former designer",
     );
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
-    await expect(args.onSubmit).toHaveBeenCalledWith({
-      profile: "Cherry",
-      colorway: "Retro",
-      revision: null,
-      manufacturer: null,
-      material: null,
-      sculpt: null,
-      designers: ["Former designer"],
-      ic_date: "2019-10-31",
-      details: "https://example.com",
-      thumbnail: "https://example.com/keyset.png",
-      supplemental_images: [],
-      keyset_colors: [],
-      listings: [],
-      kit_prices: [],
-      sales_graph: null,
-      sales_graph_third_party: null,
-      status_override: null,
-      gb_launch: null,
-      gb_launch_precision: "day",
-      gb_end: null,
-      ...emptyEtaOutput,
-      shipped: null,
-      ship_date: null,
-      ship_date_precision: null,
-      notes: null,
-    });
+    await waitFor(() =>
+      expect(args.onSubmit).toHaveBeenCalledWith({
+        profile: "Cherry",
+        colorway: "Retro",
+        revision: null,
+        manufacturer: null,
+        material: null,
+        sculpt: null,
+        designers: ["Former designer"],
+        ic_date: "2019-10-31",
+        details: "https://example.com",
+        thumbnail: "https://example.com/keyset.png",
+        seed_color: "#ff0000",
+        supplemental_images: [],
+        keyset_colors: [],
+        listings: [],
+        kit_prices: [],
+        sales_graph: null,
+        sales_graph_third_party: null,
+        status_override: null,
+        gb_launch: null,
+        gb_launch_precision: "day",
+        gb_end: null,
+        ...emptyEtaOutput,
+        shipped: null,
+        ship_date: null,
+        ship_date_precision: null,
+        notes: null,
+      }),
+    );
   },
 });
 

@@ -1,8 +1,16 @@
 import * as f from "@formisch/react";
+import { materialShape } from "@kyralabs/m3e-shapes";
 import { useHotkeys } from "@tanstack/react-hotkeys";
-import { useSuspenseQueries } from "@tanstack/react-query";
-import { getRouteApi } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useDebouncedValue } from "@tanstack/react-pacer";
+import {
+  QueryErrorResetBoundary,
+  useQueryClient,
+  useQueryErrorResetBoundary,
+  useSuspenseQueries,
+  useSuspenseQuery,
+} from "@tanstack/react-query";
+import { CatchBoundary, getRouteApi, type ErrorComponentProps } from "@tanstack/react-router";
+import { Suspense, useRef, useState } from "react";
 import BEMHelper from "react-bem-helper";
 import type * as v from "valibot";
 
@@ -19,7 +27,10 @@ import { VendorDialogs } from "#/routes/_signed-in/manage/data/vendors/-componen
 import { getAllVendors } from "#/routes/_signed-in/manage/data/vendors/-query";
 import { keysetFormId, keysetFormSchema } from "#/routes/_signed-in/manage/keysets/-constants";
 import { createRetryConflict, staleSaveError } from "#/routes/_signed-in/manage/keysets/-copy";
-import { getAllProfileOptions } from "#/routes/_signed-in/manage/keysets/-query";
+import {
+  getAllProfileOptions,
+  thumbnailCandidatesOptions,
+} from "#/routes/_signed-in/manage/keysets/-query";
 import { Button } from "#/shared/components/buttons/button";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { Checkbox } from "#/shared/components/checkbox";
@@ -27,6 +38,7 @@ import { ResponsiveDatePicker } from "#/shared/components/date-time-pickers/date
 import { PrecisionDatePicker } from "#/shared/components/date-time-pickers/precision-date-picker";
 import { FileOrUrlInput } from "#/shared/components/file-or-url-input";
 import { MarkdownEditor } from "#/shared/components/markdown/editor";
+import { CircularProgress } from "#/shared/components/progress";
 import { RadioButton } from "#/shared/components/radio-button";
 import { MdSymbol } from "#/shared/components/symbol";
 import { AutocompleteField, TextField } from "#/shared/components/text-field";
@@ -48,6 +60,9 @@ import { SupplementalImages, SupplementalImageDialog } from "./supplemental-imag
 
 const routeApi = getRouteApi("/_signed-in/manage/keysets");
 const bem = BEMHelper("keyset-form");
+const seedShape = materialShape("SoftBurst");
+const selectedSeedShape = materialShape("Clover4Leaf");
+const imageUrlPattern = /^https?:\/\//i;
 const statusOptions = [
   { value: "automatic", label: copy.fields.automaticStatus },
   ...Constants.public.Enums.keyset_status.map((value) => ({
@@ -57,6 +72,7 @@ const statusOptions = [
 ] as const;
 
 export interface Props {
+  keysetId?: string;
   isStale?: boolean;
   createConflict?: boolean;
   thumbnailError?: string;
@@ -65,6 +81,86 @@ export interface Props {
     sculpt?: string | null;
   };
   onSubmit: (output: v.InferOutput<typeof keysetFormSchema>) => void | Promise<void>;
+}
+
+interface SeedCandidatesProps {
+  image: File | string;
+  keysetId?: string;
+  value: string | null;
+  savedColour: string | null;
+  disabled: boolean;
+  onChange: (value: string) => void;
+}
+
+function SeedCandidates({
+  image,
+  keysetId,
+  value,
+  savedColour,
+  disabled,
+  onChange,
+}: SeedCandidatesProps) {
+  const { data: candidates } = useSuspenseQuery(thumbnailCandidatesOptions(image, keysetId));
+  const selected = value ?? candidates[0] ?? null;
+  const colours = [...candidates];
+  if (value && !colours.includes(value)) colours.unshift(value);
+  if (savedColour && !colours.includes(savedColour)) colours.unshift(savedColour);
+  if (!colours.length)
+    return <p {...bem({ element: "seed-message" })}>{copy.fields.seedColourNone}</p>;
+  return (
+    <div {...bem({ element: "seed-options" })}>
+      {colours.map((colour) => (
+        <span key={colour}>
+          <link rel="stylesheet" href={`/extended-colors/v1/${colour.slice(1)}.css`} />
+          <IconButton
+            {...bem({ element: "seed-swatch" })}
+            data-extended-color={colour.slice(1)}
+            tooltip={
+              savedColour === colour && !candidates.includes(colour)
+                ? copy.fields.seedColourSaved(colour)
+                : colour
+            }
+            selected={selected === colour}
+            disabled={disabled}
+            shape={seedShape}
+            selectedShape={selectedSeedShape}
+            size="small"
+            color="outlined"
+            icon={<MdSymbol>colorize</MdSymbol>}
+            onClick={() => onChange(colour)}
+          />
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function SeedCandidatesError({ reset }: ErrorComponentProps) {
+  const queryReset = useQueryErrorResetBoundary();
+  return (
+    <div {...bem({ element: "seed-error" })}>
+      <p role="alert">{copy.fields.seedColourError}</p>
+      <Button
+        type="button"
+        color="text"
+        onClick={() => {
+          queryReset.reset();
+          reset();
+        }}
+      >
+        {copy.retry}
+      </Button>
+    </div>
+  );
+}
+
+function SeedCandidatesLoading() {
+  return (
+    <div {...bem({ element: "seed-loading" })}>
+      <CircularProgress label={copy.fields.seedColourLoading} shape="wavy" />
+      <span aria-hidden="true">{copy.fields.seedColourLoading}</span>
+    </div>
+  );
 }
 
 interface HistoryButtonsProps {
@@ -100,6 +196,7 @@ function HistoryButtons({ history, disabled, vertical = false }: HistoryButtonsP
 
 export function KeysetForm({
   initialInput,
+  keysetId,
   onSubmit,
   isStale = false,
   createConflict = false,
@@ -108,6 +205,8 @@ export function KeysetForm({
 }: Props) {
   const { supabase } = routeApi.useRouteContext();
   const dispatch = useAppDispatch();
+  const queryClient = useQueryClient();
+  const [seedError, setSeedError] = useState(false);
   const addProfileRef = useRef<HTMLButtonElement>(null);
   const addDesignerRef = useRef<HTMLButtonElement>(null);
   const addVendorRef = useRef<HTMLButtonElement>(null);
@@ -203,6 +302,7 @@ export function KeysetForm({
       ic_date: initialInput?.ic_date ?? "",
       details: initialInput?.details ?? "",
       thumbnail: initialInput?.thumbnail,
+      seed_color: initialInput?.seed_color ?? null,
       supplemental_images: initialInput?.supplemental_images ?? [],
       keyset_colors: initialInput?.keyset_colors ?? [],
       listings: initialInput?.listings ?? [],
@@ -223,6 +323,17 @@ export function KeysetForm({
       notes: initialInput?.notes ?? "",
     },
   });
+  const thumbnail = f.useField(form, { path: ["thumbnail"] });
+  const seed = f.useField(form, { path: ["seed_color"] });
+  const seedValue = seed.input ?? null;
+  const [debouncedThumbnail] = useDebouncedValue(thumbnail.input, { wait: 600 });
+  const candidateImage = thumbnail.input === debouncedThumbnail ? thumbnail.input : undefined;
+  const candidateOptions =
+    candidateImage &&
+    (typeof candidateImage !== "string" ||
+      (URL.canParse(candidateImage) && imageUrlPattern.test(candidateImage)))
+      ? thumbnailCandidatesOptions(candidateImage, keysetId)
+      : undefined;
   const history = useKeysetHistory(form);
   const canUseHistory = () => !form.isSubmitting && !document.querySelector("dialog:modal");
   useHotkeys(
@@ -270,7 +381,19 @@ export function KeysetForm({
             event.stopPropagation();
           }
         }}
-        onSubmit={(output) => onSubmit(output)}
+        onSubmit={async (output) => {
+          let candidates: Array<string>;
+          try {
+            const options = thumbnailCandidatesOptions(output.thumbnail, keysetId);
+            candidates = await queryClient.query({ ...options, staleTime: "static" });
+          } catch (error) {
+            console.error("Could not find thumbnail colours.", error);
+            setSeedError(true);
+            return;
+          }
+          setSeedError(false);
+          await onSubmit({ ...output, seed_color: output.seed_color ?? candidates[0] ?? null });
+        }}
       >
         {isStale && (
           <p {...bem({ element: "conflict" })} role="alert">
@@ -522,12 +645,52 @@ export function KeysetForm({
               onValueChange={(value) => {
                 onThumbnailChange?.();
                 field.onChange(value ?? undefined);
+                seed.onChange(null);
+                setSeedError(false);
               }}
               required
               disabled={form.isSubmitting}
               error={f.getDeepError(form, { path: ["thumbnail"] }) ?? thumbnailError}
             >
               <ImagePreview value={field.input ?? null} label={copy.imagePreview} crop />
+              {(candidateOptions || seedError) && (
+                <fieldset {...bem({ element: "seed-colours" })} disabled={form.isSubmitting}>
+                  <legend>{copy.fields.seedColour}</legend>
+                  <p {...bem({ element: "seed-help" })}>{copy.fields.seedColourHelp}</p>
+                  {candidateOptions && candidateImage ? (
+                    <QueryErrorResetBoundary>
+                      {() => (
+                        <CatchBoundary
+                          getResetKey={() => JSON.stringify(candidateOptions.queryKey)}
+                          onCatch={(error) =>
+                            console.error("Could not find thumbnail colours.", error)
+                          }
+                          errorComponent={SeedCandidatesError}
+                        >
+                          <Suspense fallback={<SeedCandidatesLoading />}>
+                            <SeedCandidates
+                              image={candidateImage}
+                              keysetId={keysetId}
+                              value={seedValue}
+                              savedColour={
+                                candidateImage === initialInput?.thumbnail
+                                  ? (initialInput.seed_color ?? null)
+                                  : null
+                              }
+                              disabled={form.isSubmitting}
+                              onChange={seed.onChange}
+                            />
+                          </Suspense>
+                        </CatchBoundary>
+                      )}
+                    </QueryErrorResetBoundary>
+                  ) : (
+                    <p {...bem({ element: "seed-message" })} role="alert">
+                      {copy.fields.seedColourError}
+                    </p>
+                  )}
+                </fieldset>
+              )}
             </FileOrUrlInput>
           )}
         </f.Field>

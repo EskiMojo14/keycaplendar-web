@@ -5,6 +5,7 @@ import { Constants } from "#types/supabase";
 import * as copy from "./-components/form/copy";
 
 export const keysetFormId = "keyset-editor-form";
+export const seedColourSchema = v.pipe(v.string(), v.hexColor(), v.length(7), v.toLowerCase());
 
 const decimalAmount = /^\d+(?:\.\d+)?$/;
 const webLink = /^https?:\/\//i;
@@ -130,6 +131,7 @@ const keysetFormFields = v.object({
     [v.pipe(requiredString(copy.required.thumbnail), v.url(copy.invalid.thumbnail)), v.file()],
     copy.required.thumbnail,
   ),
+  seed_color: v.optional(v.nullable(seedColourSchema), null),
   supplemental_images: v.optional(v.array(supplementalImageSchema), []),
   keyset_colors: v.optional(
     v.array(

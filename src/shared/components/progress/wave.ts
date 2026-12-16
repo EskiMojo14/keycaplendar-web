@@ -55,7 +55,7 @@ export function useWaveAnimation(visualRef: RefObject<SVGSVGElement | null>, dra
 
     function render(time: number) {
       frame = 0;
-      if (width <= 0 || height <= 0) return;
+      if (!visual.isConnected || width <= 0 || height <= 0) return;
 
       const keepAnimating = draw({
         visual,

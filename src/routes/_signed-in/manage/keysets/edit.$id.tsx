@@ -40,6 +40,7 @@ function EditKeyset() {
     ic_date,
     details,
     thumbnail,
+    seed_color,
     supplemental_images,
     keyset_colors,
     listings,
@@ -66,6 +67,7 @@ function EditKeyset() {
   return (
     <KeysetForm
       key={id}
+      keysetId={id}
       isStale={isStale}
       thumbnailError={thumbnailError}
       onThumbnailChange={clearThumbnailError}
@@ -80,6 +82,7 @@ function EditKeyset() {
         ic_date,
         details,
         thumbnail,
+        seed_color,
         supplemental_images,
         keyset_colors,
         listings,

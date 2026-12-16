@@ -1,8 +1,43 @@
 import { queryOptions } from "@tanstack/react-query";
 import { notFound } from "@tanstack/react-router";
+import * as v from "valibot";
 
 import { batchQuery } from "#/shared/lib/supabase";
 import type { AppSupabaseClient } from "#types/supabase";
+
+import { seedColourSchema } from "./-constants";
+
+const imageIds = new WeakMap<File, string>();
+
+function imageKey(image: File | string) {
+  if (typeof image === "string") return image;
+  let id = imageIds.get(image);
+  if (!id) {
+    id = crypto.randomUUID();
+    imageIds.set(image, id);
+  }
+  return id;
+}
+
+export function thumbnailCandidatesOptions(image: File | string, id: string | undefined) {
+  return queryOptions({
+    queryKey: ["thumbnail-candidates", id, imageKey(image)],
+    staleTime: Infinity,
+    retry: false,
+    queryFn: async ({ signal }) => {
+      const body = new FormData();
+      body.set("thumbnail", image);
+      if (id) body.set("id", id);
+      const response = await fetch("/manage/keysets/thumbnail-candidates", {
+        method: "POST",
+        body,
+        signal,
+      });
+      if (!response.ok) throw new Error(`Thumbnail colour request failed (${response.status}).`);
+      return v.parse(v.pipe(v.array(seedColourSchema), v.maxLength(4)), await response.json());
+    },
+  });
+}
 
 export const getAllProfileOptions = (supabase: AppSupabaseClient) =>
   queryOptions({
@@ -37,6 +72,7 @@ export function keysetEditorOptions(supabase: AppSupabaseClient, id: string) {
           ic_date,
           details,
           thumbnail,
+          seed_color,
           supplemental_images,
           sales_graph,
           sales_graph_third_party,

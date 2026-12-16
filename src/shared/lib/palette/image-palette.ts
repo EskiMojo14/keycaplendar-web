@@ -43,6 +43,10 @@ const contrastLevels = {
 } satisfies Record<keyof MaterialPalettes, number>;
 
 export function imageToSeedColor(image: RgbaImage): string | null {
+  return imageToSeedColors(image)[0] ?? null;
+}
+
+export function imageToSeedColors(image: RgbaImage): Array<string> {
   const { width, height, data, colorSpace } = image;
   if (
     !Number.isSafeInteger(width) ||
@@ -74,10 +78,9 @@ export function imageToSeedColor(image: RgbaImage): string | null {
 
   const colorPopulations = QuantizerCelebi.quantize(opaquePixels, 128);
   // The transparent fallback cannot match a seed chosen from opaque pixels.
-  const [sourceColor] = Score.score(colorPopulations, { fallbackColorARGB: noSeedArgb });
-  if (sourceColor === undefined) throw new Error("Color scoring returned no result");
-  if (sourceColor === noSeedArgb) return null;
-  return hexFromArgb(sourceColor);
+  const colors = Score.score(colorPopulations, { desired: 4, fallbackColorARGB: noSeedArgb });
+  if (colors.length === 0) throw new Error("Color scoring returned no result");
+  return colors.filter((color) => color !== noSeedArgb).map(hexFromArgb);
 }
 
 function hctFromSeedColor(seedColor: string): Hct {

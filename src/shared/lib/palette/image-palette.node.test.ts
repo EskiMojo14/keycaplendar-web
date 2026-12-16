@@ -8,6 +8,7 @@ import {
   imageToMaterialPalette,
   imageToMaterialPalettes,
   imageToSeedColor,
+  imageToSeedColors,
   seedToMaterialPalette,
   seedToMaterialPalettes,
 } from "./image-palette";
@@ -184,8 +185,26 @@ test("uses a separate tertiary seed at every contrast without changing the prima
 test("returns no seed or palette for a grayscale image", () => {
   const image = { width: 1, height: 1, data: new Uint8Array([128, 128, 128, 255]) };
   expect(imageToSeedColor(image)).toBeNull();
+  expect(imageToSeedColors(image)).toEqual([]);
   expect(imageToMaterialPalette(image)).toBeNull();
   expect(imageToMaterialPalettes(image)).toBeNull();
+});
+
+test("offers up to four distinct image colours, ranked with the default seed first", () => {
+  const image = {
+    width: 4,
+    height: 1,
+    data: new Uint8Array([255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255, 255, 255, 0, 255]),
+  };
+  const seeds = imageToSeedColors(image);
+  expect(seeds).toHaveLength(4);
+  expect(new Set(seeds).size).toBe(4);
+  expect(seeds[0]).toBe(imageToSeedColor(image));
+});
+
+test("offers only the available candidate for a single-colour image", () => {
+  const image = { width: 1, height: 1, data: new Uint8Array([66, 133, 244, 255]) };
+  expect(imageToSeedColors(image)).toEqual(["#4285f4"]);
 });
 
 test("keeps Google Blue when it really is the best color in the image", () => {
