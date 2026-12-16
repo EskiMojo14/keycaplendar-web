@@ -74,8 +74,8 @@ catalogueTest(
     const response = await page.goto(`/timeline?${search}`);
     if (!response) throw new Error("Explore document response unavailable.");
     const html = await response.text();
-    const head = html.slice(0, html.indexOf("</head>"));
-    expect(head.match(/href="\/palettes\/v1\/6750a4\.css"/g)).toHaveLength(1);
+    // The initial render streams results, which link their own palettes.
+    expect(html.match(/<link[^>]+href="\/palettes\/v1\/6750a4\.css"/g)).toHaveLength(1);
     await page.getByRole("link", { name: `${profile} Example`, exact: true }).click();
     await stylesheetRequest.promise;
     await expect(page.getByRole("heading", { name: `${profile} Example`, level: 1 })).toBeVisible();

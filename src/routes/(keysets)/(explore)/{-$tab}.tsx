@@ -111,9 +111,15 @@ export const Route = createFileRoute("/(keysets)/(explore)/{-$tab}")({
       colours: deps.colours,
       everyColour: deps.everyColour,
     });
+    // Stream initial server results so the document can load its assets meanwhile.
+    if (typeof window === "undefined") {
+      // The results boundary reports failures.
+      void queryClient.infiniteQuery({ ...options, staleTime: "static" }).catch(() => {});
+      return { palettes: [] };
+    }
     // Let the results boundary handle in-place filter and sort changes.
     const keysets =
-      typeof window !== "undefined" && cause === "stay" && !preload
+      cause === "stay" && !preload
         ? queryClient.getQueryData(options.queryKey)
         : await queryClient
             .infiniteQuery({ ...options, staleTime: "static" })
