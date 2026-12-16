@@ -17,6 +17,14 @@ test("does not trust the uploaded file's declared media type", async () => {
   await expect(readKeysetImage(file, signal)).rejects.toThrow("Unsupported image format");
 });
 
+test("rejects a file with a valid signature but invalid image data", async () => {
+  const file = new File(
+    [new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])],
+    "image.png",
+  );
+  await expect(readKeysetImage(file, AbortSignal.timeout(1000))).rejects.toThrow(/png|input/i);
+});
+
 test("extracts the seed from opaque thumbnail pixels", async () => {
   const image = await sharp({
     create: { width: 256, height: 128, channels: 3, background: "#4285f4" },

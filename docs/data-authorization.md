@@ -12,8 +12,8 @@ and its initial designers, or replacing all its designers, must be atomic.
 Create designer records separately before assigning them; the existing foreign
 key rejects assignments to unknown designers.
 The `create_keyset` RPC inserts the caller's linked designer in the same
-transaction. The catalogue forms use `save_keyset_form` to save the keyset and
-its selected designers, colours, listings, and kit prices atomically. Direct
+transaction. The catalogue forms use `save_keyset_form_checked` to save the keyset
+and its selected designers, colours, listings, and kit prices atomically. Direct
 editor, admin, and service-role writes must also preserve this invariant.
 When using separate Data API requests for a replacement, add the new assignment
 before removing the old one.
@@ -67,14 +67,27 @@ Edit FABs use the same role check, but direct route access is guarded too.
 The save endpoint checks the caller's role before processing images; the
 transaction uses the caller's own database permissions and row-level security.
 Draft listing references are resolved inside the transaction so kit prices link
-to the correct listing. Edits preserve the IDs of retained listings.
+to the correct listing. Edits preserve the IDs of retained listings. The form
+distinguishes unknown shipping status from shipped and not shipped, and
+validates group-buy date order against the start date's precision.
+
+The edit form keeps the version loaded with its initial values. The checked
+save locks the keyset and rejects a different version before changing any rows.
+Keyset and associated-record writes, including cascades, change that version.
+This is separate from `updated_at`, which intentionally excludes cascades.
+Conflicting saves retain the form's input and ask the editor to copy their edits
+before reloading. The unchecked save implementation is private rather than an
+exposed RPC.
 
 The thumbnail, supplemental images, and sales graph are stored in the public
 `keyset-images` bucket. The save endpoint accepts PNG, JPEG, WebP, GIF, and AVIF
 up to 8 MiB per image (subject to the deployment's request-size limit for
-uploaded files). It downloads external HTTP(S) images without credentials,
+uploaded files). New images are decoded with a pixel limit before upload. It
+downloads external HTTP(S) images without credentials,
 checks the resolved address on every redirect, and stores the bucket URLs.
-Already hosted images are reused. Only the server writes to the bucket.
+Already hosted images are reused. An unchanged thumbnail retains its existing
+seed; a new thumbnail, or one without a stored seed, is analysed. Only the
+server writes to the bucket.
 Storage is outside the database transaction: the endpoint attempts to remove
 new uploads if image processing fails or the database rejects the write. It
 doesn't delete files when the write's outcome is unknown or when an existing

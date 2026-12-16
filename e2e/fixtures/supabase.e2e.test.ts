@@ -48,10 +48,28 @@ test("concurrent designer deletions cannot leave a keyset without designers", as
   });
   await first.sql`BEGIN ISOLATION LEVEL REPEATABLE READ`;
   await second.sql`BEGIN ISOLATION LEVEL REPEATABLE READ`;
+  const {
+    rows: [secondSession],
+  } = await second.sql<{ pid: number }>`
+    SELECT pg_backend_pid() AS pid FROM public.designs WHERE keyset_id = ${keysetId} LIMIT 1
+  `;
+  if (!secondSession) throw new Error("Missing database backend ID.");
   await first.sql`DELETE FROM public.designers WHERE username = ${firstDesigner}`;
-  await second.sql`DELETE FROM public.designers WHERE username = ${secondDesigner}`;
+  const secondDeletion = expect(
+    second.sql`DELETE FROM public.designers WHERE username = ${secondDesigner}`,
+  ).rejects.toMatchObject({ code: "40001" });
+  await expect
+    .poll(async () => {
+      const {
+        rows: [session],
+      } = await localDatabase.sql<{ blocked: boolean }>`
+        SELECT cardinality(pg_blocking_pids(${secondSession.pid})) > 0 AS blocked
+      `;
+      return session?.blocked;
+    })
+    .toBe(true);
   await first.sql`COMMIT`;
-  await expect(second.sql`COMMIT`).rejects.toMatchObject({ code: "40001" });
+  await secondDeletion;
   await second.sql`ROLLBACK`;
   const { rows } = await localDatabase.sql<{ designer_name: string }>`
     SELECT designer_name FROM public.designs WHERE keyset_id = ${keysetId}

@@ -134,6 +134,7 @@ export async function readKeysetImage(source: File | string, signal: AbortSignal
       ? await downloadImage(source, signal)
       : Buffer.from(await source.arrayBuffer());
   const format = imageFormat(bytes);
+  await sharp(bytes, { limitInputPixels: 40_000_000 }).resize(1, 1).raw().toBuffer();
   return { bytes, ...format };
 }
 

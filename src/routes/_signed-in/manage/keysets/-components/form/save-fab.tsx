@@ -4,12 +4,15 @@ import { MdSymbol } from "#/shared/components/symbol";
 
 import * as copy from "./copy";
 
-export const keysetSaveFab = (
-  <Fab
-    type="submit"
-    form={keysetFormId}
-    tooltip={copy.save}
-    icon={<MdSymbol>save</MdSymbol>}
-    color="tertiary-container"
-  />
-);
+export function KeysetSaveFab({ loading }: { loading: boolean }) {
+  return (
+    <Fab
+      type="submit"
+      form={keysetFormId}
+      tooltip={copy.save}
+      icon={<MdSymbol>save</MdSymbol>}
+      color="tertiary-container"
+      loading={loading}
+    />
+  );
+}

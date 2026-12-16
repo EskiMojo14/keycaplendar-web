@@ -1,10 +1,14 @@
 BEGIN;
 
-SELECT plan(8);
+SELECT plan(25);
 
 INSERT INTO public.profiles (name) VALUES ('Form profile');
 INSERT INTO public.designers (username) VALUES ('form-first'), ('form-second');
-INSERT INTO public.vendors (name, country) VALUES ('Form vendor', 'GB');
+INSERT INTO public.vendors (name, country) VALUES ('Form vendor', 'GB'), ('Another form vendor', 'GB');
+INSERT INTO public.color_systems (name) VALUES ('Form colours');
+INSERT INTO public.colors (system_name, code, hex) VALUES
+  ('Form colours', 'A', '#112233'), ('Form colours', 'B', '#445566'),
+  ('Form colours', 'C', '#778899');
 INSERT INTO auth.users (id, email) VALUES
   ('02d2880a-149d-450d-b4fe-a90de2210bc1', 'form-editor@example.com'),
   ('02d2880a-149d-450d-b4fe-a90de2210bc2', 'form-reader@example.com');
@@ -35,7 +39,7 @@ SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = '02d2880a-149d-450d-b4fe-a90de2210bc2';
 
 SELECT throws_ok(
-  $$SELECT public.save_keyset_form(current_setting('test.keyset_form')::jsonb)$$,
+  $$SELECT private.save_keyset_form(current_setting('test.keyset_form')::jsonb)$$,
   '42501', 'Editor access required',
   'a signed-in reader cannot save the form'
 );
@@ -43,7 +47,7 @@ SELECT throws_ok(
 SET LOCAL request.jwt.claim.sub = '02d2880a-149d-450d-b4fe-a90de2210bc1';
 
 SELECT lives_ok(
-  $$SELECT set_config('test.saved_keyset', public.save_keyset_form(current_setting('test.keyset_form')::jsonb), true)$$,
+  $$SELECT set_config('test.saved_keyset', private.save_keyset_form(current_setting('test.keyset_form')::jsonb), true)$$,
   'an editor can create a keyset and its dependent records together'
 );
 
@@ -62,7 +66,7 @@ SELECT set_config('test.saved_listing', listing_id::text, true)
 FROM public.listings WHERE keyset_id = current_setting('test.saved_keyset');
 
 SELECT throws_ok(
-  $$SELECT public.save_keyset_form(
+  $$SELECT private.save_keyset_form(
     current_setting('test.keyset_form')::jsonb ||
       '{"colorway":"Failed edit","designers":["form-second"],"kit_prices":[{"listing_ref":"draft:missing"}]}',
     current_setting('test.saved_keyset')
@@ -89,7 +93,7 @@ SELECT is(
 );
 
 SELECT lives_ok(
-  $$SELECT public.save_keyset_form(
+  $$SELECT private.save_keyset_form(
     current_setting('test.keyset_form')::jsonb || jsonb_build_object(
       'colorway', 'Updated',
       'seed_color', NULL::text,
@@ -117,6 +121,144 @@ SELECT results_eq(
   $$SELECT 'Updated'::text, 'form-second'::text, current_setting('test.saved_listing')::bigint,
       'https://example.com/listing'::text, NULL::numeric, NULL::text$$,
   'the edit keeps the listing identity and clears the omitted kit price and obsolete seed'
+);
+
+SELECT set_config('test.colour_form', (
+  current_setting('test.keyset_form')::jsonb || jsonb_build_object(
+    'listings', jsonb_build_array(jsonb_build_object(
+      'ref', 'saved:' || current_setting('test.saved_listing'),
+      'listing_id', current_setting('test.saved_listing')::bigint,
+      'vendor_name', 'Form vendor'
+    )),
+    'kit_prices', '[]'::jsonb
+  )
+)::text, true);
+
+SELECT lives_ok(
+  $$SELECT private.save_keyset_form(current_setting('test.colour_form')::jsonb || '{
+    "keyset_colors": [
+      {"system_name":"Form colours","color_code":"A","is_primary":true,"is_accent":false},
+      {"system_name":"Form colours","color_code":"B","is_primary":false,"is_accent":true},
+      {"system_name":"Form colours","color_code":"C","is_primary":false,"is_accent":false}
+    ]
+  }', current_setting('test.saved_keyset'))$$,
+  'an editor can assign initial colour roles'
+);
+SELECT lives_ok(
+  $$SELECT private.save_keyset_form(current_setting('test.colour_form')::jsonb || '{
+    "keyset_colors": [
+      {"system_name":"Form colours","color_code":"A","is_primary":false,"is_accent":false},
+      {"system_name":"Form colours","color_code":"B","is_primary":false,"is_accent":true},
+      {"system_name":"Form colours","color_code":"C","is_primary":true,"is_accent":false}
+    ]
+  }', current_setting('test.saved_keyset'))$$,
+  'an editor can move primary to another existing colour'
+);
+SELECT results_eq(
+  $$SELECT color_code FROM public.keyset_colors
+    WHERE keyset_id = current_setting('test.saved_keyset') AND is_primary$$,
+  $$VALUES ('C'::text)$$,
+  'the new primary colour is saved'
+);
+SELECT lives_ok(
+  $$SELECT private.save_keyset_form(current_setting('test.colour_form')::jsonb || '{
+    "keyset_colors": [
+      {"system_name":"Form colours","color_code":"A","is_primary":false,"is_accent":false},
+      {"system_name":"Form colours","color_code":"B","is_primary":true,"is_accent":false},
+      {"system_name":"Form colours","color_code":"C","is_primary":false,"is_accent":true}
+    ]
+  }', current_setting('test.saved_keyset'))$$,
+  'an editor can swap primary and accent'
+);
+SELECT results_eq(
+  $$SELECT color_code, is_primary, is_accent FROM public.keyset_colors
+    WHERE keyset_id = current_setting('test.saved_keyset') AND (is_primary OR is_accent)
+    ORDER BY color_code$$,
+  $$VALUES ('B'::text, true, false), ('C'::text, false, true)$$,
+  'the swapped roles are saved'
+);
+SELECT lives_ok(
+  $$SELECT private.save_keyset_form(current_setting('test.colour_form')::jsonb || '{
+    "keyset_colors": [
+      {"system_name":"Form colours","color_code":"A","is_primary":true,"is_accent":false},
+      {"system_name":"Form colours","color_code":"C","is_primary":false,"is_accent":true}
+    ]
+  }', current_setting('test.saved_keyset'))$$,
+  'an editor can remove a role-bearing colour and reassign its role'
+);
+SELECT results_eq(
+  $$SELECT color_code, is_primary, is_accent FROM public.keyset_colors
+    WHERE keyset_id = current_setting('test.saved_keyset') ORDER BY color_code$$,
+  $$VALUES ('A'::text, true, false), ('C'::text, false, true)$$,
+  'the removed colour is gone and the remaining roles are saved'
+);
+
+SELECT set_config('test.version', editor_version::text, true)
+FROM public.keysets WHERE id = current_setting('test.saved_keyset');
+UPDATE public.keysets SET colorway = 'Another editor'
+WHERE id = current_setting('test.saved_keyset');
+
+SELECT throws_ok(
+  $$SELECT public.save_keyset_form_checked(current_setting('test.colour_form')::jsonb,
+    current_setting('test.saved_keyset'), current_setting('test.version')::uuid)$$,
+  'P0001', 'Keyset has changed since it was loaded',
+  'a stale form cannot overwrite another editor’s keyset changes'
+);
+SELECT is(
+  (SELECT colorway FROM public.keysets WHERE id = current_setting('test.saved_keyset')),
+  'Another editor', 'the other editor’s keyset changes remain intact'
+);
+
+SELECT set_config('test.version', editor_version::text, true)
+FROM public.keysets WHERE id = current_setting('test.saved_keyset');
+INSERT INTO public.listings (keyset_id, vendor_name)
+VALUES (current_setting('test.saved_keyset'), 'Another form vendor');
+
+SELECT throws_ok(
+  $$SELECT public.save_keyset_form_checked(current_setting('test.colour_form')::jsonb,
+    current_setting('test.saved_keyset'), current_setting('test.version')::uuid)$$,
+  'P0001', 'Keyset has changed since it was loaded',
+  'a stale form cannot remove a listing added by another editor'
+);
+SELECT is(
+  (SELECT count(*) FROM public.listings WHERE keyset_id = current_setting('test.saved_keyset')),
+  2::bigint, 'the newly added listing remains intact'
+);
+SELECT throws_ok(
+  $$SELECT public.save_keyset_form_checked(current_setting('test.colour_form')::jsonb,
+    current_setting('test.saved_keyset'))$$,
+  '22023', 'Expected keyset version is required', 'an edit must provide its loaded version'
+);
+SELECT set_config('test.version', editor_version::text, true)
+FROM public.keysets WHERE id = current_setting('test.saved_keyset');
+SELECT lives_ok(
+  $$SELECT public.save_keyset_form_checked(current_setting('test.colour_form')::jsonb,
+    current_setting('test.saved_keyset'), current_setting('test.version')::uuid)$$,
+  'an editor can save a current form'
+);
+SELECT set_config('test.version', editor_version::text, true),
+       set_config('test.updated_at', updated_at::text, true)
+FROM public.keysets WHERE id = current_setting('test.saved_keyset');
+UPDATE public.designers SET username = 'form-renamed' WHERE username = 'form-first';
+SELECT throws_ok(
+  $$SELECT public.save_keyset_form_checked(current_setting('test.colour_form')::jsonb,
+    current_setting('test.saved_keyset'), current_setting('test.version')::uuid)$$,
+  'P0001', 'Keyset has changed since it was loaded',
+  'a cascading designer rename invalidates the loaded form'
+);
+SELECT is(
+  (SELECT updated_at FROM public.keysets WHERE id = current_setting('test.saved_keyset')),
+  current_setting('test.updated_at')::timestamptz,
+  'cascade conflict detection does not change the public update timestamp'
+);
+SET LOCAL request.jwt.claim.sub = '02d2880a-149d-450d-b4fe-a90de2210bc2';
+SELECT throws_ok(
+  $$SELECT public.save_keyset_form_checked(current_setting('test.keyset_form')::jsonb)$$,
+  '42501', 'Editor access required', 'the checked save still requires editor access'
+);
+SELECT is(
+  to_regprocedure('public.save_keyset_form(jsonb,text)'), NULL::regprocedure,
+  'the unchecked save is not exposed as a public RPC'
 );
 
 SET CONSTRAINTS ALL IMMEDIATE;

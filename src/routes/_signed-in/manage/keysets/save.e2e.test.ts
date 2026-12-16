@@ -96,4 +96,24 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
     .throwOnError();
   expect(edited.thumbnail).toBe(created.thumbnail);
   expect(edited.seed_color).toBe(created.seed_color);
+
+  await page.getByRole("link", { name: "Edit keyset" }).click();
+  const colourwayInput = page.getByRole("textbox", { name: "Colourway" });
+  await colourwayInput.fill(`Unsaved ${suffix}`);
+  await supabaseAdmin
+    .from("keysets")
+    .update({ notes: "Another editor’s changes" })
+    .eq("id", created.id)
+    .throwOnError();
+  await save.click();
+  await expect(page.getByText(/This keyset changed since you opened it/)).toBeVisible();
+  await expect(colourwayInput).toHaveValue(`Unsaved ${suffix}`);
+  const { data: current } = await supabaseAdmin
+    .from("keysets")
+    .select("colorway, notes")
+    .eq("id", created.id)
+    .single()
+    .throwOnError();
+  expect(current.colorway).toBe(editedColourway);
+  expect(current.notes).toBe("Another editor’s changes");
 });

@@ -12,6 +12,7 @@ const storedImagePath = /^[a-f0-9-]{36}\.(png|jpg|webp|gif|avif)$/;
 
 const requestSchema = v.object({
   id: v.optional(v.pipe(v.string(), v.nonEmpty())),
+  expectedVersion: v.optional(v.pipe(v.string(), v.nonEmpty())),
   fields: keysetSaveFields,
   thumbnail: supplementalImageSchema,
   supplementalImages: v.array(supplementalImageSchema),
@@ -26,6 +27,7 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
     const fields: unknown = JSON.parse(json);
     return v.parse(requestSchema, {
       id: body.get("id") ?? undefined,
+      expectedVersion: body.get("expected_version") ?? undefined,
       fields,
       thumbnail: body.get("thumbnail"),
       supplementalImages: body.getAll("supplemental_images"),
@@ -40,6 +42,17 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
       throw new Response(copy.saveError, { status: 403 });
     }
 
+    let existingThumbnail: { thumbnail: string; seed_color: string | null } | null = null;
+    if (data.id) {
+      const { data: existing, error } = await supabase
+        .from("keysets")
+        .select("thumbnail, seed_color")
+        .eq("id", data.id)
+        .maybeSingle();
+      if (error) throw error;
+      existingThumbnail = existing;
+    }
+
     const listings = data.fields.listings.map((listing) => ({
       ...listing,
       ref: listingReference(listing),
@@ -48,7 +61,6 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
     const publicRoot = bucket.getPublicUrl("").data.publicUrl;
     const uploadedPaths: Array<string> = [];
     const importedUrls = new Map<string, string>();
-    const downloadSignal = AbortSignal.timeout(15_000);
     let seedColor: string | null = null;
 
     async function storeImage(source: File | string, purpose?: "thumbnail") {
@@ -57,7 +69,15 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
         if (imported) return imported;
         const path = source.slice(publicRoot.length);
         if (source.startsWith(publicRoot) && storedImagePath.test(path)) {
-          if (purpose === "thumbnail") {
+          if (
+            purpose === "thumbnail" &&
+            existingThumbnail?.thumbnail === source &&
+            existingThumbnail.seed_color !== null
+          ) {
+            const { error } = await bucket.info(path);
+            if (error) throw error;
+            seedColor = existingThumbnail.seed_color;
+          } else if (purpose === "thumbnail") {
             const { data: image, error } = await bucket.download(path);
             if (error) throw error;
             const bytes = Buffer.from(await image.arrayBuffer());
@@ -71,7 +91,7 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
         }
       }
 
-      const { bytes, extension, type } = await readKeysetImage(source, downloadSignal);
+      const { bytes, extension, type } = await readKeysetImage(source, AbortSignal.timeout(15_000));
       if (purpose === "thumbnail") seedColor = await extractThumbnailSeed(bytes);
       const path = `${crypto.randomUUID()}.${extension}`;
       const { error } = await bucket.upload(path, bytes, { contentType: type });
@@ -108,8 +128,9 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
       data: id,
       error,
       status,
-    } = await supabase.rpc("save_keyset_form", {
+    } = await supabase.rpc("save_keyset_form_checked", {
       p_id: data.id,
+      p_expected_version: data.expectedVersion,
       p_form: {
         ...data.fields,
         listings,
@@ -124,7 +145,11 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
       console.error("Could not save keyset.", error);
       // Only remove uploads when the RPC rejected the write, not when its outcome is unknown.
       if (status >= 400 && status < 500 && error.code) await removeUploads();
-      throw new Error(copy.saveError);
+      throw new Error(
+        error.code === "P0001" && error.message === "Keyset has changed since it was loaded"
+          ? copy.staleSaveError
+          : copy.saveError,
+      );
     }
     return id;
   });

@@ -257,7 +257,7 @@ export const Create = meta.story({
         name: "Month",
       }),
     );
-    await userEvent.click(canvas.getByRole("checkbox", { name: "Shipped" }));
+    await userEvent.click(canvas.getByRole("radio", { name: /^Shipped$/ }));
     const shipDate = within(canvas.getByRole("group", { name: /^Ship date$/ }));
     await userEvent.type(shipDate.getByRole("textbox", { name: "Day" }), "12/05/2026");
     const shipPrecision = within(canvas.getByRole("group", { name: "Ship date precision" }));
@@ -342,7 +342,7 @@ export const Edit = meta.story({
     await expect(canvas.getByDisplayValue("2020")).toBeVisible();
     await expect(groupBuy.getByRole("textbox", { name: "End" })).toHaveValue("31/07/2020");
     const shipping = within(canvas.getByRole("group", { name: "Shipping" }));
-    await expect(shipping.getByRole("checkbox", { name: "Shipped" })).toBeChecked();
+    await expect(shipping.getByRole("radio", { name: /^Shipped$/ })).toBeChecked();
     await expect(shipping.getAllByRole("group", { name: /^ETA$/ })[0]).toBeVisible();
     await expect(shipping.getAllByRole("group", { name: /^Original ETA$/ })[0]).toBeVisible();
     await expect(shipping.getAllByRole("group", { name: /^Ship date$/ })[0]).toBeVisible();
@@ -664,8 +664,8 @@ export const EditHistoryOnPhone = EditHistory.extend({
 
 export const HistoryShortcuts = Edit.extend({
   play: async ({ canvas, userEvent }) => {
-    const shipped = canvas.getByRole("checkbox", { name: "Shipped" });
-    await userEvent.click(shipped);
+    const shipped = canvas.getByRole("radio", { name: /^Shipped$/ });
+    await userEvent.click(canvas.getByRole("radio", { name: "Not shipped" }));
     await expect(shipped).not.toBeChecked();
     await userEvent.keyboard("{Control>}z{/Control}");
     await expect(shipped).toBeChecked();
@@ -828,6 +828,25 @@ export const Listings = Edit.extend({
         ],
       }),
     );
+  },
+});
+
+export const InvalidListingDateDraft = Listings.extend({
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Edit listing for Example Vendor" }));
+    const dialog = within(canvas.getByRole("dialog", { name: "Edit listing" }));
+    const eta = dialog.getAllByRole("group", { name: /^ETA$/ })[0];
+    if (!eta) throw new Error("Missing ETA picker");
+    const year = within(eta).getByRole("textbox", {
+      name: "Year",
+    });
+    await userEvent.clear(year);
+    await userEvent.click(dialog.getByRole("button", { name: "Save listing" }));
+    await expect(year).toBeInvalid();
+    await expect(canvas.getByRole("dialog", { name: "Edit listing" })).toBeVisible();
+    await userEvent.type(year, "2027");
+    await userEvent.click(dialog.getByRole("button", { name: "Save listing" }));
+    await waitFor(() => expect(canvas.queryByRole("dialog")).not.toBeInTheDocument());
   },
 });
 
@@ -1259,6 +1278,51 @@ export const ClearGbDates = Edit.extend({
   },
 });
 
+export const InvalidGbDateOrder = Edit.extend({
+  play: async ({ canvas, userEvent, args }) => {
+    const groupBuy = within(canvas.getByRole("group", { name: "Group buy" }));
+    const end = groupBuy.getByRole("textbox", { name: "End" });
+    await userEvent.clear(end);
+    await userEvent.type(end, "31/03/2020");
+    await userEvent.tab();
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(args.onSubmit).not.toHaveBeenCalled();
+    await expect(end).toBeInvalid();
+    await expect(canvas.getByText("The end date must not be before the start date.")).toBeVisible();
+    await userEvent.clear(end);
+    await userEvent.type(end, "01/04/2020");
+    await userEvent.tab();
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(args.onSubmit).toHaveBeenCalledOnce();
+  },
+});
+
+export const InvalidDateDrafts = Edit.extend({
+  play: async ({ canvas, userEvent, args }) => {
+    const icDate = canvas.getByRole("textbox", { name: "IC date" });
+    await userEvent.clear(icDate);
+    await userEvent.type(icDate, "31/02/2026");
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(icDate).toBeInvalid();
+    await expect(args.onSubmit).not.toHaveBeenCalled();
+    await userEvent.clear(icDate);
+    await userEvent.type(icDate, "31/10/2019");
+    await userEvent.tab();
+    const eta = canvas.getAllByRole("group", { name: /^ETA$/ })[0];
+    if (!eta) throw new Error("Missing ETA picker");
+    const year = within(eta).getByRole("textbox", {
+      name: "Year",
+    });
+    await userEvent.clear(year);
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(year).toBeInvalid();
+    await expect(args.onSubmit).not.toHaveBeenCalled();
+    await userEvent.type(year, "2022");
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(args.onSubmit).toHaveBeenCalledOnce();
+  },
+});
+
 export const ClearShipping = Edit.extend({
   play: async ({ canvas, userEvent, args }) => {
     const precision = within(canvas.getByRole("group", { name: "Ship date precision" }));
@@ -1266,7 +1330,7 @@ export const ClearShipping = Edit.extend({
     const shipDate = within(canvas.getByRole("group", { name: /^Ship date$/ }));
     await userEvent.clear(shipDate.getByRole("textbox", { name: "Day" }));
     await userEvent.tab();
-    await userEvent.click(canvas.getByRole("checkbox", { name: "Shipped" }));
+    await userEvent.click(canvas.getByRole("radio", { name: "Not shipped" }));
     await expect(shipDate.getByRole("textbox", { name: "Day" })).toBeDisabled();
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
     await expect(args.onSubmit).toHaveBeenCalledWith(
@@ -1276,14 +1340,20 @@ export const ClearShipping = Edit.extend({
 });
 
 export const ShippingToggle = Edit.extend({
-  play: async ({ canvas, userEvent }) => {
-    const shipped = canvas.getByRole("checkbox", { name: "Shipped" });
+  play: async ({ canvas, userEvent, args }) => {
+    const shipped = canvas.getByRole("radio", { name: /^Shipped$/ });
     const precision = within(canvas.getByRole("group", { name: "Ship date precision" }));
-    await userEvent.click(shipped);
+    await userEvent.click(canvas.getByRole("radio", { name: "Unknown" }));
     await expect(precision.getByRole("button", { name: "Year" })).toBeDisabled();
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(args.onSubmit).toHaveBeenLastCalledWith(
+      expect.objectContaining({ shipped: null }),
+    );
     await userEvent.click(shipped);
     await expect(precision.getByRole("button", { name: "Year" })).toBeEnabled();
     await expect(canvas.getByDisplayValue("2021")).toBeVisible();
+    await userEvent.click(canvas.getByRole("radio", { name: "Not shipped" }));
+    await expect(precision.getByRole("button", { name: "Year" })).toBeDisabled();
   },
 });
 
@@ -1445,11 +1515,13 @@ export const Submitting = meta.story({
     const save = canvas.getByRole("button", { name: "Save keyset" });
     await userEvent.click(save);
     await waitFor(() => expect(args.onSubmit).toHaveBeenCalledOnce());
+    await expect(save).toHaveAttribute("aria-busy", "true");
     await expect(canvas.getByRole("textbox", { name: "Colourway" })).toBeDisabled();
     await expect(canvas.getByRole("textbox", { name: "Notes" })).toBeDisabled();
     await userEvent.click(save);
     await expect(args.onSubmit).toHaveBeenCalledOnce();
     await waitFor(() => expect(canvas.getByRole("textbox", { name: "Colourway" })).toBeEnabled());
+    await expect(save).not.toHaveAttribute("aria-busy", "true");
   },
 });
 

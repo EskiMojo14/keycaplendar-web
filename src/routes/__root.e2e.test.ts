@@ -89,13 +89,15 @@ for (const role of ["editor", "admin"] as const) {
       await expect(page.getByRole("textbox", { name: "Colourway" })).toBeEmpty();
       await expect(add).toBeHidden();
       await expect(
-        page.getByRole("navigation").getByRole("button", { name: "Save keyset" }),
+        page
+          .getByRole("toolbar", { name: "Edit history" })
+          .getByRole("button", { name: "Save keyset" }),
       ).toBeVisible();
       await page.reload();
       await expect(page.getByRole("textbox", { name: "Colourway" })).toBeEmpty();
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
       await page.getByRole("textbox", { name: "Colourway" }).fill("Retro");
-      const addProfile = page.getByRole("button", { name: "Add profile" });
+      const addProfile = page.getByRole("button", { name: "Create profile" });
       await addProfile.click();
       await expect(page.getByRole("textbox", { name: "Name" })).toBeVisible();
       await page.getByRole("button", { name: "Cancel" }).click();
@@ -121,9 +123,11 @@ for (const role of ["editor", "admin"] as const) {
         katLich.designers.join(", "),
       );
       await expect(
-        page.getByRole("navigation").getByRole("button", { name: "Save keyset" }),
+        page
+          .getByRole("toolbar", { name: "Edit history" })
+          .getByRole("button", { name: "Save keyset" }),
       ).toBeVisible();
-      await expect(page.getByRole("link", { name: "Explore", exact: true })).toBeVisible();
+      await expect(page.getByRole("link", { name: "Explore", exact: true })).toBeHidden();
       await page.reload();
       await expect(page.getByRole("textbox", { name: "Colourway" })).toHaveValue(katLich.colorway);
       await revoke();

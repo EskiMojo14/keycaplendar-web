@@ -27,6 +27,7 @@ export function keysetEditorOptions(supabase: AppSupabaseClient, id: string) {
         .from("keysets")
         .select(
           `id,
+          editor_version,
           profile,
           colorway,
           revision,

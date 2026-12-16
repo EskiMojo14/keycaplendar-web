@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 
 import { KeysetForm } from "#/routes/_signed-in/manage/keysets/-components/form";
 import * as copy from "#/routes/_signed-in/manage/keysets/-copy";
@@ -23,8 +24,12 @@ export const Route = createFileRoute("/_signed-in/manage/keysets/edit/$id")({
 
 // oxlint-disable-next-line react/only-export-components
 function EditKeyset() {
+  const loadedKeyset = Route.useLoaderData();
+  const [initialKeyset, setInitialKeyset] = useState(() => loadedKeyset);
+  if (initialKeyset.id !== loadedKeyset.id) setInitialKeyset(loadedKeyset);
   const {
     id,
+    editor_version,
     profile,
     colorway,
     revision,
@@ -53,8 +58,8 @@ function EditKeyset() {
     ship_date,
     ship_date_precision,
     notes,
-  } = Route.useLoaderData();
-  const save = useSaveKeyset(id);
+  } = initialKeyset;
+  const save = useSaveKeyset(id, editor_version);
   return (
     <KeysetForm
       key={id}

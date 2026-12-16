@@ -1,6 +1,6 @@
 import * as f from "@formisch/react";
 import { useHotkeys } from "@tanstack/react-hotkeys";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQueries } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import BEMHelper from "react-bem-helper";
@@ -26,6 +26,7 @@ import { ResponsiveDatePicker } from "#/shared/components/date-time-pickers/date
 import { PrecisionDatePicker } from "#/shared/components/date-time-pickers/precision-date-picker";
 import { FileOrUrlInput } from "#/shared/components/file-or-url-input";
 import { MarkdownEditor } from "#/shared/components/markdown/editor";
+import { RadioButton } from "#/shared/components/radio-button";
 import { MdSymbol } from "#/shared/components/symbol";
 import { AutocompleteField, TextField } from "#/shared/components/text-field";
 import { Toolbar } from "#/shared/components/toolbar";
@@ -36,11 +37,12 @@ import { Constants } from "#types/supabase";
 
 import { Colours, ColourDialog } from "./colours";
 import * as copy from "./copy";
+import { dateDraftClass, reportInvalidDateDraft } from "./date-validation";
 import { useKeysetHistory } from "./history";
 import { ImagePreview } from "./image-preview";
 import { KitPrices, KitPriceDialog } from "./kit-prices";
 import { Listings, ListingDialog } from "./listings";
-import { keysetSaveFab } from "./save-fab";
+import { KeysetSaveFab } from "./save-fab";
 import { SupplementalImages, SupplementalImageDialog } from "./supplemental-images";
 
 const routeApi = getRouteApi("/_signed-in/manage/keysets");
@@ -106,14 +108,19 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
   const [colourDialog, setColourDialog] = useState(false);
   const [createColourDialog, setCreateColourDialog] = useState(false);
   const [colourSystemDialog, setColourSystemDialog] = useState(false);
-  const profiles = useSuspenseQuery(getAllProfileOptions(supabase));
-  const manufacturers = useSuspenseQuery(getAllManufacturers(supabase));
-  const materials = useSuspenseQuery(getAllMaterials(supabase));
-  const designers = useSuspenseQuery(getAllDesigners(supabase));
-  const vendors = useSuspenseQuery(getAllVendors(supabase));
-  const colours = useSuspenseQuery(getColours(supabase));
-  const colourSystems = useSuspenseQuery(getColourSystems(supabase));
-  const regions = useSuspenseQuery(catalogueFilterOptions(supabase, "regions"));
+  const [profiles, manufacturers, materials, designers, vendors, colours, colourSystems, regions] =
+    useSuspenseQueries({
+      queries: [
+        getAllProfileOptions(supabase),
+        getAllManufacturers(supabase),
+        getAllMaterials(supabase),
+        getAllDesigners(supabase),
+        getAllVendors(supabase),
+        getColours(supabase),
+        getColourSystems(supabase),
+        catalogueFilterOptions(supabase, "regions"),
+      ],
+    });
   useFetchErrorSnackbar({
     failed: colourSystems.isRefetchError,
     errorUpdatedAt: colourSystems.errorUpdatedAt,
@@ -246,7 +253,7 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
         id={keysetFormId}
         of={form}
         onSubmitCapture={(event) => {
-          if (form.isSubmitting) {
+          if (form.isSubmitting || reportInvalidDateDraft(event.currentTarget)) {
             event.preventDefault();
             event.stopPropagation();
           }
@@ -268,7 +275,7 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
           aria-label={copy.historyToolbar}
           aria-controls={keysetFormId}
           color="vibrant"
-          fab={keysetSaveFab}
+          fab={<KeysetSaveFab loading={form.isSubmitting} />}
         >
           <HistoryButtons history={history} disabled={form.isSubmitting} />
         </Toolbar>
@@ -278,7 +285,7 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
           aria-controls={keysetFormId}
           color="vibrant"
           orientation="vertical"
-          fab={keysetSaveFab}
+          fab={<KeysetSaveFab loading={form.isSubmitting} />}
         >
           <HistoryButtons history={history} disabled={form.isSubmitting} vertical />
         </Toolbar>
@@ -402,7 +409,7 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
           <f.Field of={form} path={["ic_date"]}>
             {(field) => (
               <ResponsiveDatePicker
-                {...bem({ element: "ic-date" })}
+                {...bem({ element: "ic-date", extra: dateDraftClass })}
                 leadingIcon={<MdSymbol>forum</MdSymbol>}
                 label={copy.fields.icDate}
                 name={field.props.name}
@@ -521,6 +528,7 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
                     <f.Field of={form} path={["gb_launch_precision"]}>
                       {(precisionField) => (
                         <PrecisionDatePicker
+                          className={dateDraftClass}
                           leadingIcon={<MdSymbol>start</MdSymbol>}
                           label={copy.fields.gbStart}
                           name={dateField.props.name}
@@ -539,7 +547,7 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
                 <f.Field of={form} path={["gb_end"]}>
                   {(field) => (
                     <ResponsiveDatePicker
-                      {...bem({ element: "gb-end" })}
+                      {...bem({ element: "gb-end", extra: dateDraftClass })}
                       leadingIcon={<MdSymbol>horizontal_align_right</MdSymbol>}
                       label={copy.fields.gbEnd}
                       name={field.props.name}
@@ -565,6 +573,7 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
                     <f.Field of={form} path={["eta_precision"]}>
                       {(precisionField) => (
                         <PrecisionDatePicker
+                          className={dateDraftClass}
                           leadingIcon={<MdSymbol>share_eta</MdSymbol>}
                           label={copy.fields.eta}
                           name={dateField.props.name}
@@ -585,6 +594,7 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
                     <f.Field of={form} path={["original_eta_precision"]}>
                       {(precisionField) => (
                         <PrecisionDatePicker
+                          className={dateDraftClass}
                           leadingIcon={<MdSymbol>history</MdSymbol>}
                           label={copy.fields.originalEta}
                           name={dateField.props.name}
@@ -604,14 +614,33 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
               <div {...bem({ element: "shipping-fields" })}>
                 <f.Field of={form} path={["shipped"]}>
                   {(field) => (
-                    <Checkbox
-                      {...field.props}
-                      {...bem({ element: "shipped" })}
-                      checked={field.input === true}
-                      disabled={form.isSubmitting}
-                    >
-                      {copy.fields.shipped}
-                    </Checkbox>
+                    <fieldset {...bem({ element: "shipped" })} disabled={form.isSubmitting}>
+                      <legend>{copy.fields.shippingStatus}</legend>
+                      <RadioButton
+                        name={field.props.name}
+                        value="unknown"
+                        checked={field.input === null}
+                        onChange={() => field.onChange(null)}
+                      >
+                        {copy.fields.unknownShipping}
+                      </RadioButton>
+                      <RadioButton
+                        name={field.props.name}
+                        value="not-shipped"
+                        checked={field.input === false}
+                        onChange={() => field.onChange(false)}
+                      >
+                        {copy.fields.notShipped}
+                      </RadioButton>
+                      <RadioButton
+                        name={field.props.name}
+                        value="shipped"
+                        checked={field.input === true}
+                        onChange={() => field.onChange(true)}
+                      >
+                        {copy.fields.shipped}
+                      </RadioButton>
+                    </fieldset>
                   )}
                 </f.Field>
                 <f.Field of={form} path={["shipped"]}>
@@ -621,6 +650,7 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
                         <f.Field of={form} path={["ship_date_precision"]}>
                           {(precisionField) => (
                             <PrecisionDatePicker
+                              className={dateDraftClass}
                               leadingIcon={<MdSymbol>local_shipping</MdSymbol>}
                               label={copy.fields.shipDate}
                               name={dateField.props.name}
