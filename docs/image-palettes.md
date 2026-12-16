@@ -76,9 +76,10 @@ multiple contrast levels.
 
 The catalogue form centre-crops new thumbnails to 16:9 and resizes them to
 480 × 270 on the server, whether they came from a file or an external URL.
-New thumbnails must be large enough to avoid upscaling. The form previews the
-crop; supplemental and sales images retain their original resolution. Unchanged
-existing thumbnails remain unchanged.
+New thumbnails must be large enough to avoid upscaling. An undersized image shows
+the minimum dimensions instead of offering a colour-extraction retry. The form
+previews the crop; supplemental and sales images retain their original resolution.
+Unchanged existing thumbnails remain unchanged.
 
 The form offers up to four suitable seed colours from a sample at most 128 pixels
 on each side and defaults to the first. For an unchanged thumbnail, its saved

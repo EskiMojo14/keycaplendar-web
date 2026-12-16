@@ -270,36 +270,38 @@ export const Create = meta.story({
     await expect(canvas.getByText("Ready")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
 
-    await expect(args.onSubmit).toHaveBeenCalledWith({
-      profile: "Cherry",
-      colorway: "Retro",
-      revision: null,
-      manufacturer: null,
-      material: null,
-      sculpt: null,
-      designers: ["Alice", "Bob"],
-      ic_date: "2019-10-31",
-      details: "https://example.com",
-      thumbnail: image,
-      seed_color: "#ff0000",
-      supplemental_images: [],
-      keyset_colors: [],
-      listings: [],
-      kit_prices: [],
-      sales_graph: salesImage,
-      sales_graph_third_party: true,
-      status_override: null,
-      gb_launch: "2026-03-01",
-      gb_launch_precision: "month",
-      gb_end: "2026-04-25",
-      eta: "2026-04-01",
-      eta_precision: "quarter",
-      original_eta: "2026-05-01",
-      original_eta_precision: "month",
-      shipped: true,
-      ship_date: "2026-05-01",
-      ship_date_precision: "month",
-      notes: "  **Ready**  ",
+    await waitFor(async () => {
+      await expect(args.onSubmit).toHaveBeenCalledWith({
+        profile: "Cherry",
+        colorway: "Retro",
+        revision: null,
+        manufacturer: null,
+        material: null,
+        sculpt: null,
+        designers: ["Alice", "Bob"],
+        ic_date: "2019-10-31",
+        details: "https://example.com",
+        thumbnail: image,
+        seed_color: "#ff0000",
+        supplemental_images: [],
+        keyset_colors: [],
+        listings: [],
+        kit_prices: [],
+        sales_graph: salesImage,
+        sales_graph_third_party: true,
+        status_override: null,
+        gb_launch: "2026-03-01",
+        gb_launch_precision: "month",
+        gb_end: "2026-04-25",
+        eta: "2026-04-01",
+        eta_precision: "quarter",
+        original_eta: "2026-05-01",
+        original_eta_precision: "month",
+        shipped: true,
+        ship_date: "2026-05-01",
+        ship_date_precision: "month",
+        notes: "  **Ready**  ",
+      });
     });
   },
 });
@@ -601,15 +603,17 @@ export const Colours = Edit.extend({
     await waitFor(() => expect(canvas.queryByRole("alertdialog")).not.toBeInTheDocument());
     await expect(section.getByRole("button", { name: "Create colour system" })).toHaveFocus();
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
-    await expect(args.onSubmit).toHaveBeenCalledWith(
-      expect.objectContaining({
-        keyset_colors: [
-          { system_name: "Example", color_code: "Blue", is_primary: false, is_accent: true },
-          { system_name: "Example", color_code: "White", is_primary: false, is_accent: false },
-          { system_name: "Example", color_code: "Green", is_primary: true, is_accent: false },
-        ],
-      }),
-    );
+    await waitFor(async () => {
+      await expect(args.onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          keyset_colors: [
+            { system_name: "Example", color_code: "Blue", is_primary: false, is_accent: true },
+            { system_name: "Example", color_code: "White", is_primary: false, is_accent: false },
+            { system_name: "Example", color_code: "Green", is_primary: true, is_accent: false },
+          ],
+        }),
+      );
+    });
   },
 });
 
@@ -640,13 +644,15 @@ export const PaletteWithoutHex = Edit.extend({
     await userEvent.click(canvas.getByRole("button", { name: "Undo" }));
     await expect(primary).toHaveValue("Example White");
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
-    await expect(args.onSubmit).toHaveBeenCalledWith(
-      expect.objectContaining({
-        keyset_colors: [
-          { system_name: "Example", color_code: "White", is_primary: true, is_accent: true },
-        ],
-      }),
-    );
+    await waitFor(async () => {
+      await expect(args.onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          keyset_colors: [
+            { system_name: "Example", color_code: "White", is_primary: true, is_accent: true },
+          ],
+        }),
+      );
+    });
   },
 });
 
@@ -947,18 +953,20 @@ export const Listings = Edit.extend({
     await userEvent.click(dialog.getByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(canvas.queryByRole("dialog")).not.toBeInTheDocument());
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
-    await expect(args.onSubmit).toHaveBeenCalledWith(
-      expect.objectContaining({
-        listings: [
-          expect.objectContaining({
-            listing_id: 42,
-            url: "https://example.com/listing",
-            eta: "2026-06-01",
-            eta_precision: "month",
-          }),
-        ],
-      }),
-    );
+    await waitFor(async () => {
+      await expect(args.onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          listings: [
+            expect.objectContaining({
+              listing_id: 42,
+              url: "https://example.com/listing",
+              eta: "2026-06-01",
+              eta_precision: "month",
+            }),
+          ],
+        }),
+      );
+    });
     await userEvent.click(canvas.getByRole("button", { name: "Edit listing for Example Vendor" }));
     dialog = within(canvas.getByRole("dialog", { name: "Edit listing" }));
     await userEvent.clear(dialog.getByRole("textbox", { name: "Listing URL" }));
@@ -975,18 +983,20 @@ export const Listings = Edit.extend({
     await userEvent.click(dialog.getByRole("button", { name: "Save listing" }));
     await waitFor(() => expect(canvas.queryByRole("dialog")).not.toBeInTheDocument());
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
-    await expect(args.onSubmit).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        listings: [
-          expect.objectContaining({
-            listing_id: 42,
-            url: "https://example.com/updated",
-            ship_date: "2026-05-12",
-            ship_date_precision: "day",
-          }),
-        ],
-      }),
-    );
+    await waitFor(async () => {
+      await expect(args.onSubmit).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          listings: [
+            expect.objectContaining({
+              listing_id: 42,
+              url: "https://example.com/updated",
+              ship_date: "2026-05-12",
+              ship_date_precision: "day",
+            }),
+          ],
+        }),
+      );
+    });
     await userEvent.click(
       canvas.getByRole("button", { name: "Delete listing for Example Vendor" }),
     );
@@ -1009,19 +1019,21 @@ export const Listings = Edit.extend({
     await userEvent.click(dialog.getByRole("button", { name: "Save listing" }));
     await waitFor(() => expect(canvas.queryByRole("dialog")).not.toBeInTheDocument());
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
-    await expect(args.onSubmit).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        listings: [
-          expect.objectContaining({
-            vendor_name: "Example Vendor",
-            regions: ["Europe"],
-            url: "https://example.com",
-            eta: null,
-            eta_precision: null,
-          }),
-        ],
-      }),
-    );
+    await waitFor(async () => {
+      await expect(args.onSubmit).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          listings: [
+            expect.objectContaining({
+              vendor_name: "Example Vendor",
+              regions: ["Europe"],
+              url: "https://example.com",
+              eta: null,
+              eta_precision: null,
+            }),
+          ],
+        }),
+      );
+    });
   },
 });
 
@@ -1060,23 +1072,27 @@ export const ListingHistory = Listings.extend({
       canvas.getByRole("button", { name: "Edit listing for Example Vendor" }),
     ).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
-    await expect(args.onSubmit).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        listings: [expect.objectContaining({ listing_id: 42 })],
-        kit_prices: [expect.objectContaining({ listing_ref: "saved:42" })],
-      }),
-    );
+    await waitFor(async () => {
+      await expect(args.onSubmit).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          listings: [expect.objectContaining({ listing_id: 42 })],
+          kit_prices: [expect.objectContaining({ listing_ref: "saved:42" })],
+        }),
+      );
+    });
     await userEvent.click(canvas.getByRole("button", { name: "Redo" }));
     await expect(
       canvas.queryByRole("button", { name: "Edit listing for Example Vendor" }),
     ).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
-    await expect(args.onSubmit).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        listings: [],
-        kit_prices: [expect.objectContaining({ listing_ref: null })],
-      }),
-    );
+    await waitFor(async () => {
+      await expect(args.onSubmit).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          listings: [],
+          kit_prices: [expect.objectContaining({ listing_ref: null })],
+        }),
+      );
+    });
   },
 });
 
@@ -1090,14 +1106,18 @@ export const PrecisionHistory = Edit.extend({
       "true",
     );
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
-    await expect(args.onSubmit).toHaveBeenLastCalledWith(
-      expect.objectContaining({ gb_launch: "2020-04-01", gb_launch_precision: "quarter" }),
-    );
+    await waitFor(async () => {
+      await expect(args.onSubmit).toHaveBeenLastCalledWith(
+        expect.objectContaining({ gb_launch: "2020-04-01", gb_launch_precision: "quarter" }),
+      );
+    });
     await userEvent.click(canvas.getByRole("button", { name: "Redo" }));
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
-    await expect(args.onSubmit).toHaveBeenLastCalledWith(
-      expect.objectContaining({ gb_launch: "2020-01-01", gb_launch_precision: "year" }),
-    );
+    await waitFor(async () => {
+      await expect(args.onSubmit).toHaveBeenLastCalledWith(
+        expect.objectContaining({ gb_launch: "2020-01-01", gb_launch_precision: "year" }),
+      );
+    });
   },
 });
 
@@ -1144,15 +1164,17 @@ export const KitPrices = Edit.extend({
       canvas.getByRole("button", { name: "Delete listing for Example Vendor" }),
     );
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
-    await expect(args.onSubmit).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        listings: [],
-        kit_prices: [
-          expect.objectContaining({ id: 1, listing_ref: null, name: "Base" }),
-          expect.objectContaining({ id: 2, listing_ref: null, name: "Novelties" }),
-        ],
-      }),
-    );
+    await waitFor(async () => {
+      await expect(args.onSubmit).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          listings: [],
+          kit_prices: [
+            expect.objectContaining({ id: 1, listing_ref: null, name: "Base" }),
+            expect.objectContaining({ id: 2, listing_ref: null, name: "Novelties" }),
+          ],
+        }),
+      );
+    });
   },
 });
 
@@ -1177,17 +1199,19 @@ export const NewKitPrice = Edit.extend({
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
     const output = onNewKitPriceSubmit.mock.lastCall?.[0];
     await expect(output?.kit_prices[0]?.listing_ref).toBe(`draft:${output?.listings[0]?.draft_id}`);
-    await expect(args.onSubmit).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        kit_prices: [
-          expect.objectContaining({
-            name: "Base",
-            amount: 99.5,
-            currency: "GBP",
-          }),
-        ],
-      }),
-    );
+    await waitFor(async () => {
+      await expect(args.onSubmit).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          kit_prices: [
+            expect.objectContaining({
+              name: "Base",
+              amount: 99.5,
+              currency: "GBP",
+            }),
+          ],
+        }),
+      );
+    });
     await userEvent.click(canvas.getByRole("button", { name: "Add kit price" }));
     await userEvent.type(canvas.getByRole("textbox", { name: "Kit name" }), "  Base  ");
     await userEvent.type(canvas.getByRole("textbox", { name: "Amount" }), "not-a-price");
@@ -1206,9 +1230,11 @@ export const NewKitPrice = Edit.extend({
     await waitFor(() => expect(canvas.queryByRole("dialog")).not.toBeInTheDocument());
     await userEvent.click(canvas.getByRole("button", { name: "Delete price for Base" }));
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
-    await expect(args.onSubmit).toHaveBeenLastCalledWith(
-      expect.objectContaining({ kit_prices: [] }),
-    );
+    await waitFor(async () => {
+      await expect(args.onSubmit).toHaveBeenLastCalledWith(
+        expect.objectContaining({ kit_prices: [] }),
+      );
+    });
   },
 });
 
@@ -1245,17 +1271,27 @@ export const SupplementalImages = Edit.extend({
     );
     await userEvent.click(dialog.getByRole("button", { name: "Save image" }));
     await waitFor(() => expect(canvas.queryByRole("dialog")).not.toBeInTheDocument());
-    await userEvent.click(canvas.getByRole("button", { name: "Edit second.svg" }));
-    dialog = within(canvas.getByRole("dialog", { name: "Edit image" }));
-    await userEvent.selectOptions(dialog.getByLabelText("Position"), "0");
-    await userEvent.click(dialog.getByRole("button", { name: "Save image" }));
-    await waitFor(() => expect(canvas.queryByRole("dialog")).not.toBeInTheDocument());
+    const handle = canvas.getByRole("button", { name: "Reorder second.svg" });
+    await userEvent.tab({ shift: true });
+    await userEvent.tab({ shift: true });
+    await userEvent.tab({ shift: true });
+    await expect(handle).toHaveFocus();
+    await userEvent.keyboard(" {ArrowUp} ");
+    await waitFor(async () => {
+      const images = within(canvas.getByRole("region", { name: "Supplemental images" }));
+      await expect(images.getAllByRole("listitem")[0]).toHaveTextContent("second.svg");
+      await expect(handle).toHaveFocus();
+    });
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
-    await expect(args.onSubmit).toHaveBeenCalledWith(
-      expect.objectContaining({ supplemental_images: [second, first] }),
-    );
+    await waitFor(async () => {
+      await expect(args.onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ supplemental_images: [second, first] }),
+      );
+    });
     await userEvent.click(canvas.getByRole("button", { name: "Delete first.svg" }));
-    await expect(canvas.getByRole("button", { name: "Add image" })).toHaveFocus();
+    await waitFor(async () => {
+      await expect(canvas.getByRole("button", { name: "Add image" })).toHaveFocus();
+    });
     await expect(canvas.queryByText("first.svg")).not.toBeInTheDocument();
   },
 });
@@ -1280,27 +1316,39 @@ export const SupplementalImageHistory = Edit.extend({
     );
     await userEvent.click(dialog.getByRole("button", { name: "Save image" }));
     await waitFor(() => expect(canvas.queryByRole("dialog")).not.toBeInTheDocument());
-    await userEvent.click(canvas.getByRole("button", { name: "Edit second.svg" }));
-    dialog = within(canvas.getByRole("dialog", { name: "Edit image" }));
-    await userEvent.selectOptions(dialog.getByLabelText("Position"), "0");
-    await userEvent.click(dialog.getByRole("button", { name: "Save image" }));
-    await waitFor(() => expect(canvas.queryByRole("dialog")).not.toBeInTheDocument());
+    const handle = canvas.getByRole("button", { name: "Reorder second.svg" });
+    await userEvent.tab({ shift: true });
+    await userEvent.tab({ shift: true });
+    await userEvent.tab({ shift: true });
+    await expect(handle).toHaveFocus();
+    await userEvent.keyboard(" {ArrowUp} ");
+    await waitFor(async () => {
+      const images = within(canvas.getByRole("region", { name: "Supplemental images" }));
+      await expect(images.getAllByRole("listitem")[0]).toHaveTextContent("second.svg");
+      await expect(handle).toHaveFocus();
+    });
     await userEvent.click(canvas.getByRole("button", { name: "Undo" }));
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
-    await expect(args.onSubmit).toHaveBeenLastCalledWith(
-      expect.objectContaining({ supplemental_images: [first, second] }),
-    );
+    await waitFor(async () => {
+      await expect(args.onSubmit).toHaveBeenLastCalledWith(
+        expect.objectContaining({ supplemental_images: [first, second] }),
+      );
+    });
     await userEvent.click(canvas.getByRole("button", { name: "Redo" }));
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
-    await expect(args.onSubmit).toHaveBeenLastCalledWith(
-      expect.objectContaining({ supplemental_images: [second, first] }),
-    );
+    await waitFor(async () => {
+      await expect(args.onSubmit).toHaveBeenLastCalledWith(
+        expect.objectContaining({ supplemental_images: [second, first] }),
+      );
+    });
     await userEvent.click(canvas.getByRole("button", { name: "Delete first.svg" }));
     await userEvent.click(canvas.getByRole("button", { name: "Undo" }));
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
-    await expect(args.onSubmit).toHaveBeenLastCalledWith(
-      expect.objectContaining({ supplemental_images: [second, first] }),
-    );
+    await waitFor(async () => {
+      await expect(args.onSubmit).toHaveBeenLastCalledWith(
+        expect.objectContaining({ supplemental_images: [second, first] }),
+      );
+    });
   },
 });
 
@@ -1319,9 +1367,11 @@ export const SupplementalImageUrl = Edit.extend({
     await waitFor(() => expect(canvas.queryByRole("dialog")).not.toBeInTheDocument());
     await expect(canvas.getByText("image.png")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
-    await expect(args.onSubmit).toHaveBeenCalledWith(
-      expect.objectContaining({ supplemental_images: ["https://example.com/image.png"] }),
-    );
+    await waitFor(async () => {
+      await expect(args.onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ supplemental_images: ["https://example.com/image.png"] }),
+      );
+    });
   },
 });
 
@@ -1360,6 +1410,26 @@ export const ThumbnailTooSmall = Edit.extend({
   },
 });
 
+export const ThumbnailCandidateTooSmall = Edit.extend({
+  beforeEach({ msw }) {
+    msw.use(
+      http.post(
+        "*/manage/keysets/thumbnail-candidates",
+        () => new HttpResponse(null, { status: 422 }),
+      ),
+    );
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    await expect(await canvas.findByText("Use an image at least 480 × 270 pixels.")).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: "Retry" })).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await waitFor(async () => {
+      await expect(canvas.getByRole("textbox", { name: "Colourway" })).toBeEnabled();
+    });
+    await expect(args.onSubmit).not.toHaveBeenCalled();
+  },
+});
+
 export const RequiredImage = Edit.extend({
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.clear(canvas.getByRole("textbox", { name: "Keyset image" }));
@@ -1371,6 +1441,29 @@ export const RequiredImage = Edit.extend({
     await expect(canvas.getByRole("textbox", { name: "Keyset image" })).toHaveAccessibleDescription(
       "Keyset image is required",
     );
+    await expect(canvas.getByRole("textbox", { name: "Keyset image" })).toHaveFocus();
+  },
+});
+
+export const RequiredFileImage = meta.story({
+  args: { onSubmit: fn() },
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole("combobox", { name: "Profile" }));
+    await userEvent.click(canvas.getByRole("option", { name: "Cherry" }));
+    await userEvent.type(canvas.getByRole("textbox", { name: "Colourway" }), "Retro");
+    await userEvent.click(canvas.getByRole("combobox", { name: "Designers" }));
+    await userEvent.click(canvas.getByRole("option", { name: "Alice" }));
+    await userEvent.keyboard("{Escape}");
+    await userEvent.type(canvas.getByRole("textbox", { name: "IC date" }), "31/10/2019");
+    await userEvent.type(
+      canvas.getByRole("textbox", { name: "Details link" }),
+      "https://example.com",
+    );
+    const file = canvas.getByLabelText(/^Keyset image/, { selector: 'input[type="file"]' });
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(args.onSubmit).not.toHaveBeenCalled();
+    await expect(file).toHaveAccessibleDescription(/Keyset image is required/);
+    await expect(file).toHaveFocus();
   },
 });
 
@@ -1386,9 +1479,11 @@ export const RetainedImage = Edit.extend({
     );
     await expect(canvas.getByRole("img", { name: "Keyset image preview" })).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
-    await expect(args.onSubmit).toHaveBeenCalledWith(
-      expect.objectContaining({ thumbnail: imageUrl }),
-    );
+    await waitFor(async () => {
+      await expect(args.onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ thumbnail: imageUrl }),
+      );
+    });
   },
 });
 
@@ -1400,9 +1495,11 @@ export const RemoveSalesImage = Edit.extend({
     ).not.toBeInTheDocument();
     await expect(canvas.getByRole("checkbox", { name: "Third-party sales image" })).toHaveFocus();
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
-    await expect(args.onSubmit).toHaveBeenCalledWith(
-      expect.objectContaining({ sales_graph: null, sales_graph_third_party: true }),
-    );
+    await waitFor(async () => {
+      await expect(args.onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ sales_graph: null, sales_graph_third_party: true }),
+      );
+    });
   },
 });
 
@@ -1414,9 +1511,11 @@ export const SalesImageUrl = Edit.extend({
     await userEvent.type(image, imageUrl);
     await userEvent.click(canvas.getByRole("checkbox", { name: "Third-party sales image" }));
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
-    await expect(args.onSubmit).toHaveBeenCalledWith(
-      expect.objectContaining({ sales_graph: imageUrl, sales_graph_third_party: false }),
-    );
+    await waitFor(async () => {
+      await expect(args.onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ sales_graph: imageUrl, sales_graph_third_party: false }),
+      );
+    });
   },
 });
 
@@ -1426,9 +1525,11 @@ export const ClearSalesImageUrl = Edit.extend({
     await userEvent.clear(image);
     await userEvent.type(image, "   ");
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
-    await expect(args.onSubmit).toHaveBeenCalledWith(
-      expect.objectContaining({ sales_graph: null }),
-    );
+    await waitFor(async () => {
+      await expect(args.onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ sales_graph: null }),
+      );
+    });
   },
 });
 
@@ -1437,9 +1538,16 @@ export const InvalidSalesImageUrl = Edit.extend({
     const image = canvas.getByRole("textbox", { name: "Sales image" });
     await userEvent.clear(image);
     await userEvent.type(image, "not a URL");
+    await userEvent.click(
+      within(canvas.getByRole("group", { name: "Sales image source" })).getByRole("button", {
+        name: "File",
+      }),
+    );
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
     await expect(args.onSubmit).not.toHaveBeenCalled();
     await expect(image).toHaveAccessibleDescription("Enter a valid URL");
+    await expect(image).toBeVisible();
+    await expect(image).toHaveFocus();
   },
 });
 
@@ -1484,9 +1592,11 @@ export const ClearGbDates = Edit.extend({
     await userEvent.clear(groupBuy.getByRole("textbox", { name: "End" }));
     await userEvent.tab();
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
-    await expect(args.onSubmit).toHaveBeenCalledWith(
-      expect.objectContaining({ gb_launch: null, gb_launch_precision: "day", gb_end: null }),
-    );
+    await waitFor(async () => {
+      await expect(args.onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ gb_launch: null, gb_launch_precision: "day", gb_end: null }),
+      );
+    });
   },
 });
 
@@ -1505,7 +1615,9 @@ export const InvalidGbDateOrder = Edit.extend({
     await userEvent.type(end, "01/04/2020");
     await userEvent.tab();
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
-    await expect(args.onSubmit).toHaveBeenCalledOnce();
+    await waitFor(async () => {
+      await expect(args.onSubmit).toHaveBeenCalledOnce();
+    });
   },
 });
 
@@ -1531,7 +1643,9 @@ export const InvalidDateDrafts = Edit.extend({
     await expect(args.onSubmit).not.toHaveBeenCalled();
     await userEvent.type(year, "2022");
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
-    await expect(args.onSubmit).toHaveBeenCalledOnce();
+    await waitFor(async () => {
+      await expect(args.onSubmit).toHaveBeenCalledOnce();
+    });
   },
 });
 
@@ -1586,7 +1700,9 @@ export const ClearEtas = Edit.extend({
     await userEvent.clear(originalEta.getByRole("textbox", { name: "Day" }));
     await userEvent.tab();
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
-    await expect(args.onSubmit).toHaveBeenCalledWith(expect.objectContaining(emptyEtaOutput));
+    await waitFor(async () => {
+      await expect(args.onSubmit).toHaveBeenCalledWith(expect.objectContaining(emptyEtaOutput));
+    });
   },
 });
 
@@ -1738,7 +1854,9 @@ export const Submitting = meta.story({
     await expect(canvas.getByRole("textbox", { name: "Colourway" })).toBeDisabled();
     await expect(canvas.getByRole("textbox", { name: "Notes" })).toBeDisabled();
     await userEvent.click(save);
-    await expect(args.onSubmit).toHaveBeenCalledOnce();
+    await waitFor(async () => {
+      await expect(args.onSubmit).toHaveBeenCalledOnce();
+    });
     await waitFor(() => expect(canvas.getByRole("textbox", { name: "Colourway" })).toBeEnabled());
     await expect(save).not.toHaveAttribute("aria-busy", "true");
   },
@@ -1773,9 +1891,11 @@ export const InvalidDetailsLink = meta.story({
     await userEvent.clear(details);
     await userEvent.type(details, "https://example.com");
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
-    await expect(args.onSubmit).toHaveBeenCalledWith(
-      expect.objectContaining({ details: "https://example.com" }),
-    );
+    await waitFor(async () => {
+      await expect(args.onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ details: "https://example.com" }),
+      );
+    });
   },
 });
 
@@ -1811,9 +1931,11 @@ export const RequiredIcDate = meta.story({
     await userEvent.clear(date);
     await userEvent.type(date, "28/02/2026");
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
-    await expect(args.onSubmit).toHaveBeenCalledWith(
-      expect.objectContaining({ ic_date: "2026-02-28" }),
-    );
+    await waitFor(async () => {
+      await expect(args.onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ ic_date: "2026-02-28" }),
+      );
+    });
   },
 });
 

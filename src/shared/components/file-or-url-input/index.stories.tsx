@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { expect, fn } from "storybook/test";
 
 import preview from "#storybook/preview";
@@ -82,6 +82,28 @@ export const WithPreview = meta.story({
   },
 });
 export const Required = meta.story({ args: { required: true } });
+export const ValidateRetainedSource = meta.story({
+  args: { value: "not a URL", error: "Enter a valid URL." },
+  render: function ValidateRetainedSource(args) {
+    const input = useRef<HTMLInputElement>(null);
+    return (
+      <>
+        <FileOrUrlInput {...args} ref={input} />
+        <button type="button" onClick={() => input.current?.reportValidity()}>
+          Validate image
+        </button>
+      </>
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "File" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Validate image" }));
+    const url = canvas.getByRole("textbox", { name: "Keyset image" });
+    await expect(url).toBeVisible();
+    await expect(url).toHaveFocus();
+    await expect(url).toHaveAccessibleDescription("Enter a valid URL.");
+  },
+});
 export const Filled = meta.story({ args: { value: "", variant: "filled" } });
 export const ErrorState = meta.story({
   name: "Error",
