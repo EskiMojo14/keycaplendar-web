@@ -19,30 +19,31 @@ Install Chromium once and start local Supabase before running the E2E suite:
 ```bash
 pnpm exec playwright install chromium
 pnpm exec supabase start
-psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -X -v ON_ERROR_STOP=1 -f supabase/seed.sql
+psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -X -v ON_ERROR_STOP=1 -f supabase/catalogue-seed.sql -f supabase/local-test-admin-seed.sql
 pnpm test:e2e
 ```
 
-The local seed creates a non-sign-in placeholder admin. This lets disposable
+The local test-admin seed creates a non-sign-in placeholder admin. This lets disposable
 test admins be removed without bypassing last-admin protection. Run the seed
 command after starting an existing local stack as well; it is idempotent.
 The `psql` command uses the default local database connection; adjust it if your
-local stack uses different connection settings. It executes the whole seed
+local stack uses different connection settings. Each seed runs in its own
 transaction, including on CLI versions that reject multi-statement query files.
-It also includes 109 catalogue sets sampled from `keysets.json.local`, enough
+The catalogue seed includes 109 sets sampled from `keysets.json.local`, enough
 to exercise Archive's infinite scrolling across three 48-set pages. Reapplying
-the seed adds missing records without replacing existing catalogue edits.
+it adds missing keysets without replacing existing catalogue edits.
 All source vendor listings for these sets are included: 431 listings across
 108 vendors, retaining URLs, individual regions and vendor-specific end dates.
 Listings without an end-date override use the set's group-buy end date.
 Sets with no source listings remain unlisted. Reapplying the seed does not
-duplicate identical listings, including those with missing URLs or dates.
+alter listings on existing keysets.
 Thumbnail seed colours use the shared 128px browser extractor. Three sampled
 images have no qualifying colour and retain `null`, inheriting the default theme.
 The placeholder counts as an admin locally, so real local accounts will not
 be considered the last admin. It is hidden from the local admin user list, but
-still counts for the last-admin safeguard. Never apply this development seed to
-a hosted database.
+still counts for the last-admin safeguard. Never apply the local test-admin seed
+to a hosted database. See [Catalogue seed](catalogue-seed.md) for the separate
+repeatable catalogue import and its limitations.
 Admin tests use a parameterised PostgreSQL connection to the verified local
 database for role setup and cleanup; role assignment is not exposed as an
 application API. Extend an authenticated test with `databaseFixtures` and then

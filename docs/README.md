@@ -8,6 +8,8 @@ verified project decisions.
 - [Data authorization](data-authorization.md): Catalog roles, row-level
   security, private designer identity links, SDK RPCs, account deletion, and
   admin bootstrap.
+- [Catalogue seed](catalogue-seed.md): Repeatable sample import, production
+  precautions, and isolated verification.
 - [Linting conventions](linting.md): Import boundaries and custom Oxlint rules
   for runtime environment access, production copy, browser assertions, and
   grouped event listeners.

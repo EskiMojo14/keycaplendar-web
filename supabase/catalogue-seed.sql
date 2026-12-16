@@ -1,38 +1,11 @@
 BEGIN;
 
--- Local-only anchor for tests that create and remove disposable admins.
-DO $seed$
-DECLARE
-  placeholder_id constant uuid := 'b6288c4c-f49d-4c54-8666-290b8451a3e2';
-  placeholder_email constant text := 'e2e-admin@example.invalid';
-BEGIN
-  INSERT INTO auth.users (id, email)
-  VALUES (placeholder_id, placeholder_email)
-  ON CONFLICT (id) DO NOTHING;
+-- Only rows created in this transaction may receive related seed data or updates.
+CREATE TEMP TABLE seed_profiles (name text PRIMARY KEY) ON COMMIT DROP;
+CREATE TEMP TABLE seed_keysets (id text PRIMARY KEY) ON COMMIT DROP;
 
-  IF NOT EXISTS (
-    SELECT 1 FROM auth.users
-    WHERE id = placeholder_id
-      AND email = placeholder_email
-      AND email_confirmed_at IS NULL
-      AND encrypted_password IS NULL
-      AND NOT EXISTS (SELECT 1 FROM auth.identities WHERE user_id = placeholder_id)
-      AND NOT EXISTS (SELECT 1 FROM auth.sessions WHERE user_id = placeholder_id)
-  ) THEN
-    RAISE EXCEPTION 'The local test admin placeholder conflicts with an existing user';
-  END IF;
-
-  UPDATE auth.users
-  SET banned_until = '9999-12-31 23:59:59+00'
-  WHERE id = placeholder_id;
-
-  INSERT INTO private.user_roles (user_id, role)
-  VALUES (placeholder_id, 'admin')
-  ON CONFLICT (user_id, role) DO NOTHING;
-END
-$seed$;
-
--- A catalogue sample for local development, based on keysets.json.local.
+-- A catalogue sample based on keysets.json.local.
+WITH inserted AS (
 INSERT INTO public.profiles (name)
 VALUES
   ('KAT'),
@@ -45,7 +18,10 @@ VALUES
   ('Cherry'),
   ('WS'),
   ('DCS')
-ON CONFLICT (name) DO NOTHING;
+ON CONFLICT (name) DO NOTHING
+RETURNING name
+)
+INSERT INTO seed_profiles SELECT name FROM inserted;
 
 INSERT INTO public.manufacturers (name)
 VALUES ('Keyreative'), ('GMK'), ('Signature Plastics')
@@ -54,7 +30,8 @@ ON CONFLICT (name) DO NOTHING;
 UPDATE public.profiles
 SET default_manufacturer = CASE name WHEN 'KAT' THEN 'Keyreative' ELSE 'GMK' END,
     default_material = CASE name WHEN 'KAT' THEN 'PBT' ELSE 'ABS' END
-WHERE name IN ('KAT', 'GMK');
+WHERE name IN ('KAT', 'GMK')
+  AND name IN (SELECT name FROM seed_profiles);
 
 INSERT INTO public.designers (username)
 VALUES
@@ -186,6 +163,7 @@ VALUES
   ('zFrontier')
 ON CONFLICT (name) DO NOTHING;
 
+WITH inserted AS (
 INSERT INTO public.keysets (
   id,
   profile,
@@ -409,7 +387,10 @@ Colors WA, GTL, RA, VCJ, BFK, YDB',
     'day',
     '#637289'
   )
-ON CONFLICT (id) DO NOTHING;
+ON CONFLICT (id) DO NOTHING
+RETURNING id
+)
+INSERT INTO seed_keysets SELECT id FROM inserted;
 
 UPDATE public.keysets
 SET manufacturer = NULL,
@@ -420,13 +401,13 @@ SET manufacturer = NULL,
     original_eta_precision = 'month',
     ship_date = '2021-04-01',
     ship_date_precision = 'month'
-WHERE id = '4RISZuuZy4k9O6467FHm';
+WHERE id = '4RISZuuZy4k9O6467FHm' AND id IN (SELECT id FROM seed_keysets);
 
 UPDATE public.keysets
 SET eta = '2025-10-01',
     eta_precision = 'quarter',
     notes = NULL
-WHERE id = '0DUMr7B0I7PmPddsM3w8';
+WHERE id = '0DUMr7B0I7PmPddsM3w8' AND id IN (SELECT id FROM seed_keysets);
 
 UPDATE public.keysets
 SET ship_date = CASE id
@@ -448,12 +429,14 @@ WHERE id IN (
   '04XVzmk6rQn58ihcVXF1',
   'GsZcIrsGIh6hHNtPQszm',
   '2knyuDLFPgNx6RL1HSEe'
-);
+)
+AND id IN (SELECT id FROM seed_keysets);
 
 UPDATE public.keysets
 SET notes = NULL
-WHERE id = '69o8VLk5bbnlrrfwcdta';
+WHERE id = '69o8VLk5bbnlrrfwcdta' AND id IN (SELECT id FROM seed_keysets);
 
+WITH inserted AS (
 INSERT INTO public.keysets (
   id, profile, colorway, ic_date, gb_launch, gb_end, thumbnail, details,
   shipped, short_id, gb_launch_precision, seed_color, revision
@@ -473,10 +456,14 @@ VALUES (
   '#6daa4c',
   'r2'
 )
-ON CONFLICT (id) DO NOTHING;
+ON CONFLICT (id) DO NOTHING
+RETURNING id
+)
+INSERT INTO seed_keysets SELECT id FROM inserted;
 
 INSERT INTO public.designs (designer_name, keyset_id)
-VALUES
+SELECT seed.designer_name, seed.keyset_id
+FROM (VALUES
   ('eskimojo', '4RISZuuZy4k9O6467FHm'),
   ('Emir', '0207tialbFK21qYCkra3'),
   ('driftingbunnies', '04DHyIn28RdoheV2RwR0'),
@@ -491,9 +478,12 @@ VALUES
   ('Patty', '2knyuDLFPgNx6RL1HSEe'),
   ('BOWL', '0DUMr7B0I7PmPddsM3w8'),
   ('NoNumbers', '0DUMr7B0I7PmPddsM3w8')
+) AS seed(designer_name, keyset_id)
+WHERE seed.keyset_id IN (SELECT id FROM seed_keysets)
 ON CONFLICT (designer_name, keyset_id) DO NOTHING;
 
 -- Additional real catalogue records from keysets.json.local for Archive pagination.
+WITH inserted AS (
 INSERT INTO public.profiles (name)
 VALUES
   ('KAT'),
@@ -528,11 +518,15 @@ VALUES
   ('PKaps'),
   ('KCH'),
   ('KAP')
-ON CONFLICT (name) DO NOTHING;
+ON CONFLICT (name) DO NOTHING
+RETURNING name
+)
+INSERT INTO seed_profiles SELECT name FROM inserted;
 
 UPDATE public.profiles
 SET cherry = true
-WHERE name IN ('GMK', 'ePBT', 'PBTfans', 'WS', 'Cherry', 'SWG', 'IFK');
+WHERE name IN ('GMK', 'ePBT', 'PBTfans', 'WS', 'Cherry', 'SWG', 'IFK')
+  AND name IN (SELECT name FROM seed_profiles);
 
 INSERT INTO public.designers (username)
 VALUES
@@ -626,6 +620,7 @@ VALUES
   ('madmax13')
 ON CONFLICT (username) DO NOTHING;
 
+WITH inserted AS (
 INSERT INTO public.keysets (
   id, profile, colorway, ic_date, gb_launch, gb_end, thumbnail, details,
   short_id, gb_launch_precision, shipped, seed_color
@@ -716,8 +711,12 @@ VALUES
   ('2dFbRGmETNabISnLX2Du', 'DCS', 'Grass Valley 40s Addon', '2026-10-13', '2026-10-16', '2026-10-19', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FdcsGrassValley40sAddonT20261015010620.png?alt=media&token=bb7c19b1-ddfb-4a81-941d-77ef10cd5a9b', 'https://keyatlas.io/projects/dcs-grass-valley-40s-addon', '7Yt3TluoVw', 'day', false, '#bfc4ca'),
   ('2eorUuIE1As34i5LzjEz', 'GMK', 'Trader', '2021-06-19', '2021-07-01', '2021-07-31', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FgmkTraderT20210619080733.png?alt=media&token=2f36da5a-fd56-486b-83d6-8e7297aec379', 'https://mitormk.com/trader/', 'xdYilh0tpK', 'day', true, '#5d615a'),
   ('2eqGM58galTMLUv7prkD', 'KAP', 'Kind of Blue', '2025-07-02', NULL, NULL, 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FkapKindOfBlueT20250917001151.png?alt=media&token=994f1074-ce41-48d1-b659-d6e07fd14e51', 'https://www.instagram.com/p/DLoDGKmv6xs/?utm_source=ig_web_copy_link&igsh=MzRlODBiNWFlZA==', 'uvOWIPlxQI', 'day', false, '#be7b4f')
-ON CONFLICT (id) DO NOTHING;
+ON CONFLICT (id) DO NOTHING
+RETURNING id
+)
+INSERT INTO seed_keysets SELECT id FROM inserted;
 
+WITH inserted AS (
 INSERT INTO public.keysets (
   id, profile, colorway, ic_date, gb_launch, gb_end, thumbnail, details,
   short_id, gb_launch_precision, shipped, seed_color, revision
@@ -731,8 +730,12 @@ VALUES
   ('1rRu0ZG4ecTzIi6QUj9Q', 'DSA', 'Granite', '2014-08-10', '2014-08-24', '2014-08-28', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FdsaGraniteT20240626214028.png?alt=media&token=2758fc1f-afc3-45b4-9b2d-db3fe21d32e0', 'https://geekhack.org/index.php?topic=61612', 'HQnmf7YW43', 'day', true, '#24c588', 'r2'),
   ('2JqSdV9cOeaTGYBs0nmc', 'GMK', 'Rudy', '2021-09-04', '2021-10-01', '2021-11-01', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FgmkRudyR2T20210904214817.png?alt=media&token=4ddca53b-182f-4285-86e6-403f3d4633c9', 'https://geekhack.org/index.php?topic=114814.0', 'oHREyuukeN', 'day', true, '#c5c2cc', 'r2'),
   ('2Y37S3dSBujYuGOypWix', 'PBTfans', 'Purpolch', '2022-04-18', '2023-08-11', '2023-08-18', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FpbtfansPurpolchR2T20240108011123.png?alt=media&token=376b4d6e-2b4a-4565-bc04-3db3ab47dc3d', 'https://geekhack.org/index.php?topic=116954.0', '8QGIBh925y', 'day', true, '#646672', 'r2')
-ON CONFLICT (id) DO NOTHING;
+ON CONFLICT (id) DO NOTHING
+RETURNING id
+)
+INSERT INTO seed_keysets SELECT id FROM inserted;
 
+WITH inserted AS (
 INSERT INTO public.keysets (
   id, profile, colorway, ic_date, gb_launch, gb_end, thumbnail, details,
   short_id, gb_launch_precision, shipped, seed_color, status_override
@@ -741,10 +744,14 @@ VALUES
   ('128eXodYENIm5nxEv6h6', 'DMK', 'Minty Fresh', '2021-04-27', '2022-08-15', '2022-09-15', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FdomikeyMintyFreshT20220106204646.png?alt=media&token=6f55c3f0-7635-4a39-903f-a8714279ff7f', 'https://geekhack.org/index.php?topic=118097.0', 'B3QVT5EYuj', 'day', false, '#569471', 'canceled'),
   ('1v70D1x5E5uWu27cIT9t', 'KKB', 'Beige & Dolch', '2022-08-26', '2022-09-02', '2022-10-10', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FkeykoboBeigeDolchT20220902174757.png?alt=media&token=40a088d1-74d1-4a4b-a3d9-8c503074dd97', 'https://geekhack.org/index.php?topic=118256.0', 'qqCTIYks9b', 'day', false, '#beb9a8', 'canceled'),
   ('2VlkSA8QVoergIJwLfjq', 'KCH', 'Blender Shortcut', '2025-03-01', '2025-03-01', '2025-04-01', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FkchBlenderShortcutT20250306012116.png?alt=media&token=170c7d05-c6c3-4628-94d9-af202a7703fe', 'https://geekhack.org/index.php?topic=124594.0', 'eQ4VIKpuXN', 'day', false, '#15111c', 'canceled')
-ON CONFLICT (id) DO NOTHING;
+ON CONFLICT (id) DO NOTHING
+RETURNING id
+)
+INSERT INTO seed_keysets SELECT id FROM inserted;
 
 INSERT INTO public.designs (designer_name, keyset_id)
-VALUES
+SELECT seed.designer_name, seed.keyset_id
+FROM (VALUES
   ('JSaintS', '05aMzw1MILWNcjI3etim'),
   ('Glove Studio', '05dHiREbja3lc06G9MGJ'),
   ('glubazoid', '06xpXj4KgpVGkwgtDSia'),
@@ -846,6 +853,8 @@ VALUES
   ('obabo', '2dFbRGmETNabISnLX2Du'),
   ('MiTo', '2eorUuIE1As34i5LzjEz'),
   ('madmax13', '2eqGM58galTMLUv7prkD')
+) AS seed(designer_name, keyset_id)
+WHERE seed.keyset_id IN (SELECT id FROM seed_keysets)
 ON CONFLICT (designer_name, keyset_id) DO NOTHING;
 
 -- Every source listing for the sampled keysets, including vendor-specific end dates.
@@ -1285,7 +1294,8 @@ FROM (
     ('GsZcIrsGIh6hHNtPQszm', 'Zion Studios', 'https://zionstudios.ph/product/groupbuy-ws-pbt-mizu-keycaps/', ARRAY['Philippines']::text[], '2024-08-13'::date),
     ('VWjhVhoCysX3gxC9Itql', 'Drop', 'https://drop.com/buy/drop-matt3o-mt3-susuwatari-custom-keycap-set?mode=guest_open', ARRAY['Global']::text[], '2018-11-01'::date)
 ) AS seed (keyset_id, vendor_name, url, regions, gb_end)
-WHERE NOT EXISTS (
+WHERE seed.keyset_id IN (SELECT id FROM seed_keysets)
+AND NOT EXISTS (
   SELECT 1
   FROM public.listings
   WHERE listings.keyset_id = seed.keyset_id
@@ -1317,12 +1327,14 @@ FROM (
     ('GsZcIrsGIh6hHNtPQszm', 'Cannon Keys', '2025-01-01'::date)
 ) AS seed (keyset_id, vendor_name, ship_date)
 WHERE listing.keyset_id = seed.keyset_id
-  AND listing.vendor_name = seed.vendor_name;
+  AND listing.vendor_name = seed.vendor_name
+  AND listing.keyset_id IN (SELECT id FROM seed_keysets);
 
 UPDATE public.keysets
 SET notes = NULL
 WHERE id = '04DHyIn28RdoheV2RwR0'
-  AND notes = 'Desk[H]ero shipped January 2022';
+  AND notes = 'Desk[H]ero shipped January 2022'
+  AND id IN (SELECT id FROM seed_keysets);
 
 INSERT INTO public.kit_prices (keyset_id, listing_id, name, amount, currency)
 SELECT listing.keyset_id, listing.listing_id, price.name, price.amount, 'USD'
@@ -1338,6 +1350,7 @@ CROSS JOIN (
 WHERE listing.keyset_id = '0IKFUJo5N9ChMAyTNqQz'
   AND listing.vendor_name = 'Divinikey'
   AND listing.url = 'https://divinikey.com/products/swg-space-cadet-keycaps'
+  AND listing.keyset_id IN (SELECT id FROM seed_keysets)
 ON CONFLICT DO NOTHING;
 
 INSERT INTO public.color_systems (name, is_generic)
@@ -1566,7 +1579,8 @@ VALUES ('Signature Plastics ABS', 'YDB')
 ON CONFLICT (system_name, code) DO NOTHING;
 
 INSERT INTO public.keyset_colors (keyset_id, system_name, color_code)
-VALUES
+SELECT seed.keyset_id, seed.system_name, seed.color_code
+FROM (VALUES
   ('4RISZuuZy4k9O6467FHm', 'Pantone', '2008 C'),
   ('4RISZuuZy4k9O6467FHm', 'Pantone', '2085 C'),
   ('4RISZuuZy4k9O6467FHm', 'Pantone', '4126 C'),
@@ -1587,25 +1601,31 @@ VALUES
   ('0pUHAo8vCvTzgtdcHpmr', 'Signature Plastics ABS', 'BFP'),
   ('0pUHAo8vCvTzgtdcHpmr', 'Signature Plastics ABS', 'GD'),
   ('0pUHAo8vCvTzgtdcHpmr', 'Signature Plastics ABS', 'WCK')
+) AS seed(keyset_id, system_name, color_code)
+WHERE seed.keyset_id IN (SELECT id FROM seed_keysets)
 ON CONFLICT (keyset_id, system_name, color_code) DO NOTHING;
 
 UPDATE public.keyset_colors
 SET is_primary = false, is_accent = false
-WHERE keyset_id = '4RISZuuZy4k9O6467FHm' AND (is_primary OR is_accent);
+WHERE keyset_id = '4RISZuuZy4k9O6467FHm' AND (is_primary OR is_accent)
+  AND keyset_id IN (SELECT id FROM seed_keysets);
 
 UPDATE public.keyset_colors
 SET is_primary = color_code = '2085 C', is_accent = color_code = '2008 C'
 WHERE keyset_id = '4RISZuuZy4k9O6467FHm'
-  AND system_name = 'Pantone' AND color_code IN ('2085 C', '2008 C');
+  AND system_name = 'Pantone' AND color_code IN ('2085 C', '2008 C')
+  AND keyset_id IN (SELECT id FROM seed_keysets);
 
 UPDATE public.keyset_colors
 SET is_primary = false, is_accent = false
 WHERE keyset_id IN ('0IKFUJo5N9ChMAyTNqQz', '0pUHAo8vCvTzgtdcHpmr')
-  AND (is_primary OR is_accent);
+  AND (is_primary OR is_accent)
+  AND keyset_id IN (SELECT id FROM seed_keysets);
 
 UPDATE public.keyset_colors
 SET is_primary = color_code = 'GD', is_accent = color_code = 'BFP'
 WHERE keyset_id IN ('0IKFUJo5N9ChMAyTNqQz', '0pUHAo8vCvTzgtdcHpmr')
-  AND system_name = 'Signature Plastics ABS' AND color_code IN ('GD', 'BFP');
+  AND system_name = 'Signature Plastics ABS' AND color_code IN ('GD', 'BFP')
+  AND keyset_id IN (SELECT id FROM seed_keysets);
 
 COMMIT;

@@ -37,7 +37,7 @@ vpx supabase stop
 Schema changes should be tracked as migrations. Create migration files with
 `vpx supabase migration new <name>`, then verify the local database with
 `vpx supabase db reset`. Reset recreates the local database from its
-migrations and seed file. The repository migrations create the catalog schema
+migrations and seed files. The repository migrations create the catalog schema
 and its row-level authorization rules. Run database policy tests with
 `vpx supabase test db`; both reset and tests require the local Supabase
 containers. If applying these migrations to a hosted project that already has
@@ -45,6 +45,8 @@ the catalog schema, establish its migration baseline separately before
 applying them; linking or pulling a hosted project can record migration
 metadata remotely. See [data authorization](docs/data-authorization.md) for
 the roles, SDK RPCs, and first-admin bootstrap.
+See [catalogue seed](docs/catalogue-seed.md) for the repeatable sample import;
+the separate local test-admin seed must never be applied to a hosted database.
 
 To grant admin access to your own local Auth account, sign in through the local
 app and run:
