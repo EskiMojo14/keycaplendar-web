@@ -255,7 +255,7 @@ export const Primary = meta.story({
     await expect(live).toHaveFocus();
     await expect(calendar).toHaveAttribute("aria-selected", "true");
     await userEvent.keyboard("{Enter}");
-    await expect(canvas.getByRole("tabpanel", { name: "Live" })).toBeVisible();
+    await expect(await canvas.findByRole("tabpanel", { name: "Live" })).toBeVisible();
   },
 });
 

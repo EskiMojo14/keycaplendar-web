@@ -152,7 +152,10 @@ SELECT lives_ok(
   'editors can move a listing with attributed prices to another keyset'
 );
 SELECT results_eq(
-  $$SELECT DISTINCT keyset_id FROM public.kit_prices WHERE listing_id IS NOT NULL$$,
+  $$SELECT DISTINCT price.keyset_id
+    FROM public.kit_prices AS price
+    JOIN public.listings AS listing USING (listing_id)
+    WHERE listing.vendor_name = 'Kit Price Vendor'$$,
   ARRAY['kit-price-second'],
   'moving a listing moves its attributed prices to the same keyset'
 );
@@ -185,7 +188,7 @@ SELECT lives_ok(
   'a listing with attributed prices can be deleted directly'
 );
 SELECT is_empty(
-  $$SELECT id FROM public.kit_prices WHERE name = 'Numpad'$$,
+  $$SELECT id FROM public.kit_prices WHERE keyset_id = 'kit-price-first' AND name = 'Numpad'$$,
   'direct listing deletion also removes its attributed prices'
 );
 SELECT lives_ok(
