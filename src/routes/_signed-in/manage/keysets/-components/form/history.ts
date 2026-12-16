@@ -70,6 +70,9 @@ function useSnapshot(form: KeysetFormStore): Snapshot {
     profile: snapshotField(f.useField(form, { path: ["profile"] })),
     colorway: snapshotField(f.useField(form, { path: ["colorway"] })),
     revision: snapshotField(f.useField(form, { path: ["revision"] })),
+    manufacturer: snapshotField(f.useField(form, { path: ["manufacturer"] })),
+    material: snapshotField(f.useField(form, { path: ["material"] })),
+    sculpt: snapshotField(f.useField(form, { path: ["sculpt"] })),
     designers: snapshotField(f.useField(form, { path: ["designers"] }), () =>
       resetArray(["designers"]),
     ),

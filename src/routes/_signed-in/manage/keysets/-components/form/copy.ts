@@ -7,6 +7,11 @@ export const fields = {
   colorway: "Colourway",
   revision: "Revision",
   revisionExample: "e.g. R2",
+  manufacturer: "Manufacturer",
+  material: "Material",
+  sculpt: "Sculpt",
+  profileDefaultHelp: "Uses the profile default when blank.",
+  sculptHelp: "Uses the profile default when blank. e.g. 0-1-2-3-4-5",
   designers: "Designers",
   addDesigner: "Create designer",
   icDate: "IC date",
@@ -102,6 +107,7 @@ export const invalid = {
   listingUrl: "Enter a valid URL",
   kitAmount: "Enter a valid non-negative amount",
   kitCurrency: "Enter a three-letter currency code",
+  sculpt: "Enter row labels separated by hyphens.",
 };
 export const duplicateKitPrice =
   "A price for this kit and currency already exists for this listing.";
@@ -113,6 +119,8 @@ export const undo = "Undo";
 export const redo = "Redo";
 export const historyError = "Could not update edit history.";
 export const profilesRefreshError = "Could not refresh profile options.";
+export const manufacturersRefreshError = "Could not refresh manufacturer options.";
+export const materialsRefreshError = "Could not refresh material options.";
 export const designersRefreshError = "Could not refresh designer options.";
 export const vendorsRefreshError = "Could not refresh vendor options.";
 export const coloursRefreshError = "Could not refresh colour options.";

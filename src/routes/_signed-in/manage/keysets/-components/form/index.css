@@ -105,6 +105,17 @@
     }
   }
 
+  &__specification-fields {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+
+    > * {
+      inline-size: 100%;
+      min-inline-size: 0;
+    }
+  }
+
   &__designer-status-fields {
     display: grid;
     grid-template-columns: minmax(0, 1fr) max-content;
@@ -311,6 +322,7 @@
 
   @container keyset-form (inline-size < 40rem) {
     &__name-fields,
+    &__specification-fields,
     &__designer-status-fields,
     &__date-link-fields {
       grid-template-columns: minmax(0, 1fr);

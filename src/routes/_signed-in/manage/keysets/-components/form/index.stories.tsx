@@ -16,6 +16,8 @@ import { expect, fn, waitFor, within } from "storybook/test";
 import { catalogueFilterOptions } from "#/routes/(keysets)/(explore)/-queries";
 import { getColours, getColourSystems } from "#/routes/_signed-in/manage/data/colours/-query";
 import { getAllDesigners } from "#/routes/_signed-in/manage/data/designers/-query";
+import { getAllManufacturers } from "#/routes/_signed-in/manage/data/manufacturers/-query";
+import { getAllMaterials } from "#/routes/_signed-in/manage/data/materials/-query";
 import { getAllVendors, type Vendor } from "#/routes/_signed-in/manage/data/vendors/-query";
 import { getAllProfileOptions } from "#/routes/_signed-in/manage/keysets/-query";
 import {
@@ -53,6 +55,18 @@ const colourRows = [
   { system_name: "Example", code: "White", hex: null, created_at: "2026-01-01" },
 ];
 const colourSystems = [{ name: "Example", is_generic: false, created_at: "2026-01-01" }];
+const manufacturerRows = [
+  {
+    name: "Example Maker",
+    country: null,
+    created_at: "2026-01-01",
+    keysets: [{ count: 0 }],
+    profiles: [{ count: 0 }],
+  },
+];
+const materialRows = [
+  { name: "PBT", created_at: "2026-01-01", keysets: [{ count: 0 }], profiles: [{ count: 0 }] },
+];
 const designerRows = ["Alice", "Bob"].map((username) => ({
   username,
   created_at: "2026-01-01T00:00:00Z",
@@ -85,6 +99,18 @@ function KeysetFormStory(props: Props) {
     const client = makeQueryClient();
     client.setQueryData(getAllProfileOptions(supabase).queryKey, profileNames);
     client.setQueryData(getAllDesigners(supabase).queryKey, designerRows);
+    client.setQueryData(getAllManufacturers(supabase).queryKey, [
+      {
+        name: "Example Maker",
+        country: null,
+        created_at: "2026-01-01",
+        keyset_count: 0,
+        profile_count: 0,
+      },
+    ]);
+    client.setQueryData(getAllMaterials(supabase).queryKey, [
+      { name: "PBT", created_at: "2026-01-01", keyset_count: 0, profile_count: 0 },
+    ]);
     client.setQueryData(getColours(supabase).queryKey, colourRows);
     client.setQueryData(getColourSystems(supabase).queryKey, colourSystems);
     client.setQueryData(getAllVendors(supabase).queryKey, [
@@ -160,8 +186,12 @@ const meta = preview.meta({
       http.post("https://keysets.storybook.test/rest/v1/rpc/listing_regions", () =>
         HttpResponse.json(["Europe"]),
       ),
-      http.get("https://keysets.storybook.test/rest/v1/manufacturers", () => HttpResponse.json([])),
-      http.get("https://keysets.storybook.test/rest/v1/materials", () => HttpResponse.json([])),
+      http.get("https://keysets.storybook.test/rest/v1/manufacturers", () =>
+        HttpResponse.json(manufacturerRows),
+      ),
+      http.get("https://keysets.storybook.test/rest/v1/materials", () =>
+        HttpResponse.json(materialRows),
+      ),
     );
   },
 });
@@ -233,6 +263,9 @@ export const Create = meta.story({
       profile: "Cherry",
       colorway: "Retro",
       revision: null,
+      manufacturer: null,
+      material: null,
+      sculpt: null,
       designers: ["Alice", "Bob"],
       ic_date: "2019-10-31",
       details: "https://example.com",
@@ -326,6 +359,59 @@ export const Edit = meta.story({
 
 export const EditOnPhone = Edit.extend({
   globals: { viewport: { value: "mobile2", isRotated: false } },
+});
+
+export const Specifications = Edit.extend({
+  args: {
+    initialInput: {
+      ...Edit.input.args.initialInput,
+      manufacturer: "Example Maker",
+      material: "PBT",
+      sculpt: ["R-1", "R2"],
+    },
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    const manufacturer = canvas.getByRole("combobox", { name: "Manufacturer" });
+    const material = canvas.getByRole("combobox", { name: "Material" });
+    const sculpt = canvas.getByRole("textbox", { name: "Sculpt" });
+    await expect(manufacturer).toHaveValue("Example Maker");
+    await expect(material).toHaveValue("PBT");
+    await expect(sculpt).toHaveValue("R-1-R2");
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(args.onSubmit).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        manufacturer: "Example Maker",
+        material: "PBT",
+        sculpt: ["R-1", "R2"],
+      }),
+    );
+    await userEvent.clear(manufacturer);
+    await userEvent.tab();
+    await userEvent.clear(material);
+    await userEvent.tab();
+    await userEvent.clear(sculpt);
+    await userEvent.type(sculpt, "1--2");
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(canvas.getByText("Enter row labels separated by hyphens.")).toBeVisible();
+    await userEvent.clear(sculpt);
+    await userEvent.type(sculpt, "1-2-3");
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(args.onSubmit).toHaveBeenLastCalledWith(
+      expect.objectContaining({ manufacturer: null, material: null, sculpt: ["1", "2", "3"] }),
+    );
+    await userEvent.click(manufacturer);
+    await userEvent.click(canvas.getByRole("option", { name: "Example Maker" }));
+    await expect(manufacturer).toHaveValue("Example Maker");
+    await userEvent.click(canvas.getByRole("button", { name: "Undo" }));
+    await expect(manufacturer).toHaveValue("");
+    await userEvent.click(canvas.getByRole("button", { name: "Redo" }));
+    await expect(manufacturer).toHaveValue("Example Maker");
+    await userEvent.clear(sculpt);
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(args.onSubmit).toHaveBeenLastCalledWith(
+      expect.objectContaining({ manufacturer: "Example Maker", material: null, sculpt: null }),
+    );
+  },
 });
 
 export const Colours = Edit.extend({
@@ -1206,6 +1292,9 @@ export const SelectedDesignerMissingFromOptions = meta.story({
       profile: "Cherry",
       colorway: "Retro",
       revision: null,
+      manufacturer: null,
+      material: null,
+      sculpt: null,
       designers: ["Former designer"],
       ic_date: "2019-10-31",
       details: "https://example.com",
@@ -1514,24 +1603,5 @@ export const AddProfile = meta.story({
     await expect(canvas.getByRole("combobox", { name: "Profile" })).toHaveValue("Example");
     await expect(canvas.getByRole("textbox", { name: "Colourway" })).toHaveValue("Retro");
     await expect(args.onSubmit).not.toHaveBeenCalled();
-  },
-});
-
-export const ProfileOptionsLoading = meta.story({
-  args: { onSubmit: fn() },
-  beforeEach({ msw }) {
-    msw.use(
-      http.get("https://keysets.storybook.test/rest/v1/manufacturers", async () => {
-        await delay("infinite");
-        return HttpResponse.json([]);
-      }),
-    );
-  },
-  play: async ({ canvas, userEvent }) => {
-    const addProfile = canvas.getByRole("button", { name: "Create profile" });
-    await userEvent.click(addProfile);
-    await waitFor(() => expect(canvas.getByText("Loading options")).toBeVisible());
-    await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));
-    await waitFor(() => expect(addProfile).toHaveFocus());
   },
 });

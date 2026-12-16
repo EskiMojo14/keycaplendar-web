@@ -88,6 +88,16 @@ export const keysetFormSchema = v.pipe(
     profile: requiredString(copy.required.profile),
     colorway: requiredString(copy.required.colorway),
     revision: optionalString,
+    manufacturer: v.optional(optionalString, null),
+    material: v.optional(optionalString, null),
+    sculpt: v.pipe(
+      v.string(),
+      v.check(
+        (value) => !value.trim() || value.split("-").every((label) => label.trim().length > 0),
+        copy.invalid.sculpt,
+      ),
+      v.transform((value) => (value.trim() ? value.split("-").map((label) => label.trim()) : null)),
+    ),
     designers: v.pipe(v.array(v.string()), v.nonEmpty(copy.required.designers)),
     ic_date: v.pipe(requiredString(copy.required.icDate), v.isoDate(copy.invalid.icDate)),
     details: v.pipe(requiredString(copy.required.details), v.url(copy.invalid.details)),
