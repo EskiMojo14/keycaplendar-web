@@ -1,5 +1,5 @@
 import { createServerClient, createBrowserClient } from "@supabase/ssr";
-import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+import { createClient as createSupabaseClient, PostgrestError } from "@supabase/supabase-js";
 import {
   createIsomorphicFn,
   createServerOnlyFn,
@@ -13,6 +13,14 @@ import type { Database } from "#types/supabase";
 import { sharedEnv, getServerEnv } from "./env";
 
 export { batchQuery, iterateQuery } from "./supabase-pagination";
+
+export function retryTransactionRollback(failureCount: number, error: Error) {
+  return (
+    failureCount < 2 &&
+    error instanceof PostgrestError &&
+    (error.code === "40P01" || error.code === "40001")
+  );
+}
 
 export const createClient = createIsomorphicFn()
   .client(() =>

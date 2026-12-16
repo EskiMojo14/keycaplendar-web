@@ -6,7 +6,7 @@ import {
   adminUsersKey,
 } from "#/routes/_signed-in/manage/_admin/users/-components/list/queries";
 import { isKeysetFamilyQuery } from "#/shared/lib/keyset-query-keys";
-import { batchQuery } from "#/shared/lib/supabase";
+import { batchQuery, retryTransactionRollback } from "#/shared/lib/supabase";
 import { promiseAllKeyed } from "#/utils";
 import type { AppSupabaseClient, FunctionReturn } from "#types/supabase";
 
@@ -36,6 +36,7 @@ async function invalidateDesigners(client: QueryClient, supabase: AppSupabaseCli
 
 export function saveDesigner(supabase: AppSupabaseClient, original?: string) {
   return mutationOptions({
+    retry: retryTransactionRollback,
     mutationFn: async (username: string) => {
       if (original === undefined) {
         await supabase.from("designers").insert({ username }).throwOnError();
@@ -55,6 +56,7 @@ export function saveDesigner(supabase: AppSupabaseClient, original?: string) {
 
 export function deleteDesigner(supabase: AppSupabaseClient) {
   return mutationOptions({
+    retry: retryTransactionRollback,
     mutationFn: async (username: string) => {
       await supabase
         .from("designers")

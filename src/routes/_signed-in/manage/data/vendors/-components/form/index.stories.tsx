@@ -11,7 +11,7 @@ import {
 import { delay, http, HttpResponse } from "msw";
 import { useState } from "react";
 import { Provider } from "react-redux";
-import { expect, waitFor } from "storybook/test";
+import { expect, fn, waitFor } from "storybook/test";
 
 import { VendorList } from "#/routes/_signed-in/manage/data/vendors/-components/list";
 import { getAllVendors } from "#/routes/_signed-in/manage/data/vendors/-query";
@@ -154,6 +154,37 @@ export const SaveError = meta.story({
     );
     await expect(name).toHaveValue("Other Keys");
     await expect(canvas.getByRole("textbox", { name: "Country code" })).toHaveValue("GB");
+  },
+});
+
+const deadlockAttempts = fn();
+
+export const RetryDeadlock = meta.story({
+  beforeEach({ msw }) {
+    deadlockAttempts.mockClear();
+    msw.use(
+      http.patch(endpoint, () => {
+        deadlockAttempts();
+        if (deadlockAttempts.mock.calls.length === 1) {
+          return HttpResponse.json(
+            { code: "40P01", message: "deadlock detected", details: "", hint: "" },
+            { status: 500 },
+          );
+        }
+        return HttpResponse.json({ name: "Other Keys" });
+      }),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Edit Example Keys" }));
+    const name = canvas.getByRole("textbox", { name: "Name" });
+    await userEvent.clear(name);
+    await userEvent.type(name, "Other Keys");
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(canvas.queryByRole("alertdialog")).not.toBeInTheDocument(), {
+      timeout: 5000,
+    });
+    await expect(deadlockAttempts).toHaveBeenCalledTimes(2);
   },
 });
 

@@ -2,7 +2,7 @@ import { mutationOptions, queryOptions, type QueryClient } from "@tanstack/react
 
 import { catalogueFilterOptions } from "#/routes/(keysets)/(explore)/-queries";
 import { isKeysetFamilyQuery } from "#/shared/lib/keyset-query-keys";
-import { batchQuery } from "#/shared/lib/supabase";
+import { batchQuery, retryTransactionRollback } from "#/shared/lib/supabase";
 import { promiseAllKeyed } from "#/utils";
 import type { AppSupabaseClient, Database } from "#types/supabase";
 
@@ -43,6 +43,7 @@ async function invalidateVendors(client: QueryClient, supabase: AppSupabaseClien
 
 export function saveVendor(supabase: AppSupabaseClient, original?: string) {
   return mutationOptions({
+    retry: retryTransactionRollback,
     mutationFn: async (vendor: VendorInput) => {
       if (original === undefined) {
         await supabase.from("vendors").insert(vendor).throwOnError();
@@ -62,6 +63,7 @@ export function saveVendor(supabase: AppSupabaseClient, original?: string) {
 
 export function deleteVendor(supabase: AppSupabaseClient) {
   return mutationOptions({
+    retry: retryTransactionRollback,
     mutationFn: async (name: string) => {
       await supabase
         .from("vendors")
