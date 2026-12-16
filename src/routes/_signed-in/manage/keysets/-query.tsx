@@ -31,6 +31,7 @@ export function keysetEditorOptions(supabase: AppSupabaseClient, id: string) {
           supplemental_images,
           sales_graph,
           sales_graph_third_party,
+          status_override,
           gb_launch,
           gb_launch_precision,
           gb_end,

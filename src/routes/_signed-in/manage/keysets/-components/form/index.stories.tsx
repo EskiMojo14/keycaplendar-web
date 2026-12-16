@@ -223,6 +223,7 @@ export const Create = meta.story({
       kit_prices: [],
       sales_graph: salesImage,
       sales_graph_third_party: true,
+      status_override: null,
       gb_launch: "2026-03-01",
       gb_launch_precision: "month",
       gb_end: "2026-04-25",
@@ -305,6 +306,33 @@ export const Edit = meta.story({
 
 export const EditOnPhone = Edit.extend({
   globals: { viewport: { value: "mobile2", isRotated: false } },
+});
+
+export const StatusOverride = Edit.extend({
+  args: {
+    initialInput: { ...Edit.input.args.initialInput, status_override: "canceled" },
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    const status = canvas.getByRole("combobox", { name: "Status override" });
+    await expect(status).toHaveValue("Cancelled");
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(args.onSubmit).toHaveBeenLastCalledWith(
+      expect.objectContaining({ status_override: "canceled" }),
+    );
+    await userEvent.click(status);
+    await userEvent.click(canvas.getByRole("option", { name: "Automatic" }));
+    await expect(status).toHaveValue("Automatic");
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(args.onSubmit).toHaveBeenLastCalledWith(
+      expect.objectContaining({ status_override: null }),
+    );
+    await userEvent.click(status);
+    await userEvent.click(canvas.getByRole("option", { name: "Live" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(args.onSubmit).toHaveBeenLastCalledWith(
+      expect.objectContaining({ status_override: "ongoing" }),
+    );
+  },
 });
 
 export const Listings = Edit.extend({
@@ -827,6 +855,7 @@ export const SelectedDesignerMissingFromOptions = meta.story({
       kit_prices: [],
       sales_graph: null,
       sales_graph_third_party: null,
+      status_override: null,
       gb_launch: null,
       gb_launch_precision: "day",
       gb_end: null,
