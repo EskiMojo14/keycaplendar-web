@@ -409,7 +409,21 @@ test("opening and leaving a keyset captures only that keyset's card pieces", asy
   });
   await page.goto("/timeline");
   await expect.poll(() => page.getByRole("article").count()).toBeGreaterThan(20);
-  await page.getByRole("main").locator('a[href^="/keysets/"]').nth(2).click();
+  const link = page.getByRole("main").locator('a[href^="/keysets/"]').nth(2);
+  // A keyset whose ID extends the opened one shares its encoded name as a prefix.
+  await link.evaluate((element: HTMLAnchorElement) => {
+    const id = decodeURIComponent(new URL(element.href).pathname.split("/")[2]!);
+    const encoded = `${id}x`.split("").map((character) => character.charCodeAt(0).toString(16));
+    const card = document.createElement("div");
+    card.className = "keyset-card";
+    const name = document.createElement("p");
+    name.className = "keyset-card__name";
+    name.textContent = "Extended";
+    name.style.setProperty("--keyset-detail-transition", `keyset-${encoded.join("-")}-name`);
+    card.append(name);
+    element.closest("article")!.after(card);
+  });
+  await link.click();
   await expect(page).toHaveURL(/\/keysets\//);
   await expect.poll(() => captures.length).toBe(1);
   await page.goBack();

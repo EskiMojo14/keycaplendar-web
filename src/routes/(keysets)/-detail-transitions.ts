@@ -23,17 +23,22 @@ function detailKeysetId(pathname: string | undefined) {
   return id === undefined ? undefined : decodeURIComponent(id);
 }
 
+// Piece names append one word to the keyset's name, so the keyset is everything before it.
+function pieceKeysetName(pieceName: string) {
+  return pieceName.slice(0, pieceName.lastIndexOf("-"));
+}
+
 // Naming only the destination's pieces avoids capturing every card in the results.
-function markDetailMatches(prefixes: ReadonlyArray<string>) {
+function markDetailMatches(keysetNames: ReadonlySet<string>) {
   for (const element of document.querySelectorAll(`[${matchAttribute}]`)) {
     element.removeAttribute(matchAttribute);
   }
-  if (!prefixes.length) return;
+  if (!keysetNames.size) return;
   for (const element of document.querySelectorAll<HTMLElement>(
     ":is(.keyset-card, .keyset-list-item) [style*='--keyset-detail-transition']",
   )) {
     const name = element.style.getPropertyValue("--keyset-detail-transition");
-    if (prefixes.some((prefix) => name.startsWith(prefix))) {
+    if (keysetNames.has(pieceKeysetName(name))) {
       element.setAttribute(matchAttribute, "");
     }
   }
@@ -61,13 +66,15 @@ export function setupKeysetDetailTransitions(router: AnyRouter, store: AppStore)
     if (store.getState().ui.keysetDetailTransitionSource !== source) {
       flushSync(() => store.dispatch(keysetDetailTransitionSourceChanged(source)));
     }
-    const prefixes = [detailKeysetId(from?.pathname), detailKeysetId(to.pathname)].flatMap((id) =>
-      id === undefined ? [] : [`${keysetTransitionName(id)}-`],
+    const keysetNames = new Set(
+      [detailKeysetId(from?.pathname), detailKeysetId(to.pathname)].flatMap((id) =>
+        id === undefined ? [] : [keysetTransitionName(id)],
+      ),
     );
-    markDetailMatches(prefixes);
+    markDetailMatches(keysetNames);
     return startViewTransition.call(router, async () => {
       await update();
-      markDetailMatches(prefixes);
+      markDetailMatches(keysetNames);
     });
   };
 }
