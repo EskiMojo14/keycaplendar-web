@@ -1089,6 +1089,7 @@ export type Database = {
       listing_regions: { Args: Record<PropertyKey, never>; Returns: string[] };
       listing_vendors: { Args: Record<PropertyKey, never>; Returns: string[] };
       revoke_editor: { Args: { target_user_id: string }; Returns: undefined };
+      save_keyset_form: { Args: { p_form: Json; p_id?: string }; Returns: string };
       search_keysets: {
         Args: { p_query: string };
         Returns: {
