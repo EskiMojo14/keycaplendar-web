@@ -44,6 +44,7 @@ export function keysetEditorOptions(supabase: AppSupabaseClient, id: string) {
           ship_date_precision,
           notes,
           ...designers(designers:username),
+          keyset_colors(system_name, color_code, is_primary, is_accent),
           listings!listings_keyset_id_fkey(
             listing_id,
             vendor_name,

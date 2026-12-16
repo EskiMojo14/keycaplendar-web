@@ -14,6 +14,7 @@ import { Provider } from "react-redux";
 import { expect, fn, waitFor, within } from "storybook/test";
 
 import { catalogueFilterOptions } from "#/routes/(keysets)/(explore)/-queries";
+import { getColours, getColourSystems } from "#/routes/_signed-in/manage/data/colours/-query";
 import { getAllDesigners } from "#/routes/_signed-in/manage/data/designers/-query";
 import { getAllVendors, type Vendor } from "#/routes/_signed-in/manage/data/vendors/-query";
 import { getAllProfileOptions } from "#/routes/_signed-in/manage/keysets/-query";
@@ -47,6 +48,11 @@ const supabase = createClient<Database>("https://keysets.storybook.test", "story
 });
 const profileNames = ["Cherry", "OEM", "Ortholinear"];
 const profileRows = profileNames.map((name) => ({ name }));
+const colourRows = [
+  { system_name: "Example", code: "Blue", hex: "#123456", created_at: "2026-01-01" },
+  { system_name: "Example", code: "White", hex: null, created_at: "2026-01-01" },
+];
+const colourSystems = [{ name: "Example", is_generic: false, created_at: "2026-01-01" }];
 const designerRows = ["Alice", "Bob"].map((username) => ({
   username,
   created_at: "2026-01-01T00:00:00Z",
@@ -79,6 +85,8 @@ function KeysetFormStory(props: Props) {
     const client = makeQueryClient();
     client.setQueryData(getAllProfileOptions(supabase).queryKey, profileNames);
     client.setQueryData(getAllDesigners(supabase).queryKey, designerRows);
+    client.setQueryData(getColours(supabase).queryKey, colourRows);
+    client.setQueryData(getColourSystems(supabase).queryKey, colourSystems);
     client.setQueryData(getAllVendors(supabase).queryKey, [
       { name: "Example Vendor", country: null, created_at: "2026-01-01", listings: [] },
     ]);
@@ -133,6 +141,12 @@ const meta = preview.meta({
   beforeEach({ msw }) {
     msw.use(
       http.get(endpoint, () => HttpResponse.json(profileRows)),
+      http.get("https://keysets.storybook.test/rest/v1/colors", () =>
+        HttpResponse.json(colourRows),
+      ),
+      http.get("https://keysets.storybook.test/rest/v1/color_systems", () =>
+        HttpResponse.json(colourSystems),
+      ),
       http.get(
         "https://example.com/keyset.png",
         () => new HttpResponse(imageContents, { headers: { "Content-Type": "image/svg+xml" } }),
@@ -224,6 +238,7 @@ export const Create = meta.story({
       details: "https://example.com",
       thumbnail: image,
       supplemental_images: [],
+      keyset_colors: [],
       listings: [],
       kit_prices: [],
       sales_graph: salesImage,
@@ -311,6 +326,161 @@ export const Edit = meta.story({
 
 export const EditOnPhone = Edit.extend({
   globals: { viewport: { value: "mobile2", isRotated: false } },
+});
+
+export const Colours = Edit.extend({
+  args: {
+    initialInput: {
+      ...Edit.input.args.initialInput,
+      keyset_colors: [
+        { system_name: "Example", color_code: "Blue", is_primary: true, is_accent: false },
+      ],
+    },
+  },
+  beforeEach({ msw }) {
+    let rows = [...colourRows];
+    msw.use(
+      http.get("https://keysets.storybook.test/rest/v1/colors", () => HttpResponse.json(rows)),
+      http.post("https://keysets.storybook.test/rest/v1/colors", async ({ request }) => {
+        const colour = await request.json();
+        if (
+          typeof colour !== "object" ||
+          colour === null ||
+          !("system_name" in colour) ||
+          !("code" in colour) ||
+          !("hex" in colour) ||
+          typeof colour.system_name !== "string" ||
+          typeof colour.code !== "string" ||
+          typeof colour.hex !== "string"
+        ) {
+          return new HttpResponse(null, { status: 400 });
+        }
+        rows = [
+          ...rows,
+          {
+            system_name: colour.system_name,
+            code: colour.code,
+            hex: colour.hex,
+            created_at: "2026-01-01",
+          },
+        ];
+        return new HttpResponse(null, { status: 201 });
+      }),
+      http.post(
+        "https://keysets.storybook.test/rest/v1/color_systems",
+        () => new HttpResponse(null, { status: 201 }),
+      ),
+    );
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    const section = within(canvas.getByRole("region", { name: "Colours" }));
+    const list = within(section.getByRole("list", { name: "Colours" }));
+    await expect(list.getByText("Example Blue")).toBeVisible();
+    await expect(section.getByRole("combobox", { name: "Primary colour" })).toHaveValue(
+      "Example Blue",
+    );
+    await userEvent.click(section.getByRole("button", { name: "Add colour" }));
+    const dialog = within(canvas.getByRole("dialog", { name: "Add colour" }));
+    await userEvent.click(dialog.getByRole("combobox", { name: "Colour" }));
+    await expect(dialog.queryByRole("option", { name: "Example Blue" })).not.toBeInTheDocument();
+    await userEvent.click(dialog.getByRole("option", { name: "Example White" }));
+    await userEvent.click(dialog.getByRole("button", { name: "Add colour" }));
+    await expect(list.getByText("Example White")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Undo" }));
+    await expect(list.queryByText("Example White")).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("button", { name: "Redo" }));
+    await expect(list.getByText("Example White")).toBeVisible();
+    await userEvent.click(section.getByRole("button", { name: "Remove Example White" }));
+    await expect(list.queryByText("Example White")).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("button", { name: "Undo" }));
+    await expect(list.getByText("Example White")).toBeVisible();
+    await userEvent.click(section.getByRole("combobox", { name: "Accent colour" }));
+    await expect(section.getByRole("option", { name: "Example White" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    await userEvent.click(section.getByRole("option", { name: "Example Blue" }));
+    await expect(section.getByRole("combobox", { name: "Accent colour" })).toHaveValue(
+      "Example Blue",
+    );
+    await userEvent.click(section.getByRole("button", { name: "Create colour" }));
+    const colourForm = within(canvas.getByRole("alertdialog", { name: "Create colour" }));
+    await userEvent.click(colourForm.getByRole("combobox", { name: "Colour system" }));
+    await userEvent.click(colourForm.getByRole("option", { name: "Example" }));
+    await userEvent.type(colourForm.getByRole("textbox", { name: "Colour code" }), "Green");
+    await userEvent.type(colourForm.getByRole("textbox", { name: "Hex colour" }), "00ff00");
+    await userEvent.click(colourForm.getByRole("button", { name: "Create" }));
+    await waitFor(() => expect(canvas.queryByRole("alertdialog")).not.toBeInTheDocument());
+    await expect(section.getByRole("button", { name: "Create colour" })).toHaveFocus();
+    await userEvent.click(section.getByRole("button", { name: "Add colour" }));
+    const newColour = within(canvas.getByRole("dialog", { name: "Add colour" }));
+    await userEvent.click(newColour.getByRole("combobox", { name: "Colour" }));
+    await userEvent.click(newColour.getByRole("option", { name: "Example Green" }));
+    await userEvent.click(newColour.getByRole("button", { name: "Add colour" }));
+    await userEvent.click(section.getByRole("combobox", { name: "Primary colour" }));
+    await userEvent.click(section.getByRole("option", { name: "Example Green" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Undo" }));
+    await expect(section.getByRole("combobox", { name: "Primary colour" })).toHaveValue(
+      "Example Blue",
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Redo" }));
+    await expect(section.getByRole("combobox", { name: "Primary colour" })).toHaveValue(
+      "Example Green",
+    );
+    await userEvent.click(section.getByRole("button", { name: "Create colour system" }));
+    const system = within(canvas.getByRole("alertdialog", { name: "Create colour system" }));
+    await userEvent.type(system.getByRole("textbox", { name: "Name" }), "New system");
+    await userEvent.click(system.getByRole("button", { name: "Create" }));
+    await waitFor(() => expect(canvas.queryByRole("alertdialog")).not.toBeInTheDocument());
+    await expect(section.getByRole("button", { name: "Create colour system" })).toHaveFocus();
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(args.onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        keyset_colors: [
+          { system_name: "Example", color_code: "Blue", is_primary: false, is_accent: true },
+          { system_name: "Example", color_code: "White", is_primary: false, is_accent: false },
+          { system_name: "Example", color_code: "Green", is_primary: true, is_accent: false },
+        ],
+      }),
+    );
+  },
+});
+
+export const PaletteWithoutHex = Edit.extend({
+  args: {
+    initialInput: {
+      ...Edit.input.args.initialInput,
+      keyset_colors: [
+        { system_name: "Example", color_code: "White", is_primary: true, is_accent: true },
+      ],
+    },
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    const primary = canvas.getByRole("combobox", { name: "Primary colour" });
+    const accent = canvas.getByRole("combobox", { name: "Accent colour" });
+    await expect(primary).toHaveValue("Example White");
+    await expect(accent).toHaveValue("Example White");
+    await userEvent.click(primary);
+    await userEvent.click(canvas.getByRole("option", { name: "None" }));
+    await expect(primary).toHaveValue("None");
+    await expect(accent).toHaveValue("Example White");
+    await userEvent.click(primary);
+    await expect(canvas.getByRole("option", { name: "Example White" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(canvas.getByRole("button", { name: "Undo" }));
+    await expect(primary).toHaveValue("Example White");
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(args.onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        keyset_colors: [
+          { system_name: "Example", color_code: "White", is_primary: true, is_accent: true },
+        ],
+      }),
+    );
+  },
 });
 
 export const EditInMobileLayout = Edit.extend({
@@ -1040,6 +1210,7 @@ export const SelectedDesignerMissingFromOptions = meta.story({
       details: "https://example.com",
       thumbnail: "https://example.com/keyset.png",
       supplemental_images: [],
+      keyset_colors: [],
       listings: [],
       kit_prices: [],
       sales_graph: null,
@@ -1244,7 +1415,7 @@ export const AddDesigner = meta.story({
   },
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.type(canvas.getByRole("textbox", { name: "Colourway" }), "Retro");
-    const addDesigner = canvas.getByRole("button", { name: "Add designer" });
+    const addDesigner = canvas.getByRole("button", { name: "Create designer" });
     await userEvent.click(addDesigner);
     await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(addDesigner).toHaveFocus());
@@ -1288,7 +1459,7 @@ export const AddVendor = meta.story({
   play: async ({ canvas, userEvent, args }) => {
     const colourway = canvas.getByRole("textbox", { name: "Colourway" });
     await userEvent.type(colourway, "Retro");
-    const addVendor = canvas.getByRole("button", { name: "Add vendor" });
+    const addVendor = canvas.getByRole("button", { name: "Create vendor" });
     await userEvent.click(addVendor);
     await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(addVendor).toHaveFocus());
@@ -1324,7 +1495,7 @@ export const AddProfile = meta.story({
   },
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.type(canvas.getByRole("textbox", { name: "Colourway" }), "Retro");
-    const addProfile = canvas.getByRole("button", { name: "Add profile" });
+    const addProfile = canvas.getByRole("button", { name: "Create profile" });
     await userEvent.click(addProfile);
     await waitFor(() => expect(canvas.getByRole("textbox", { name: "Name" })).toBeVisible());
     await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));
@@ -1356,7 +1527,7 @@ export const ProfileOptionsLoading = meta.story({
     );
   },
   play: async ({ canvas, userEvent }) => {
-    const addProfile = canvas.getByRole("button", { name: "Add profile" });
+    const addProfile = canvas.getByRole("button", { name: "Create profile" });
     await userEvent.click(addProfile);
     await waitFor(() => expect(canvas.getByText("Loading options")).toBeVisible());
     await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));

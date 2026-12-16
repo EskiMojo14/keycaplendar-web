@@ -97,6 +97,17 @@ export const keysetFormSchema = v.pipe(
       copy.required.thumbnail,
     ),
     supplemental_images: v.optional(v.array(supplementalImageSchema), []),
+    keyset_colors: v.optional(
+      v.array(
+        v.object({
+          system_name: v.string(),
+          color_code: v.string(),
+          is_primary: v.boolean(),
+          is_accent: v.boolean(),
+        }),
+      ),
+      [],
+    ),
     listings: v.optional(v.array(listingSchema), []),
     kit_prices: v.optional(v.array(kitPriceSchema), []),
     sales_graph: v.optional(

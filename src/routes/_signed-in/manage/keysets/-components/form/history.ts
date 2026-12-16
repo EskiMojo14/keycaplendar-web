@@ -62,8 +62,9 @@ function equalInput(a: unknown, b: unknown): boolean {
 }
 
 function useSnapshot(form: KeysetFormStore): Snapshot {
-  const resetArray = (path: ["designers" | "supplemental_images" | "listings" | "kit_prices"]) =>
-    f.reset(form, { path, keepTouched: true, keepEdited: true, keepErrors: true });
+  const resetArray = (
+    path: ["designers" | "supplemental_images" | "keyset_colors" | "listings" | "kit_prices"],
+  ) => f.reset(form, { path, keepTouched: true, keepEdited: true, keepErrors: true });
 
   return {
     profile: snapshotField(f.useField(form, { path: ["profile"] })),
@@ -77,6 +78,9 @@ function useSnapshot(form: KeysetFormStore): Snapshot {
     thumbnail: snapshotField(f.useField(form, { path: ["thumbnail"] })),
     supplemental_images: snapshotField(f.useField(form, { path: ["supplemental_images"] }), () =>
       resetArray(["supplemental_images"]),
+    ),
+    keyset_colors: snapshotField(f.useField(form, { path: ["keyset_colors"] }), () =>
+      resetArray(["keyset_colors"]),
     ),
     listings: snapshotField(f.useField(form, { path: ["listings"] }), () =>
       resetArray(["listings"]),

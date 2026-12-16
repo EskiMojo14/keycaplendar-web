@@ -156,6 +156,18 @@
     gap: 8px;
   }
 
+  &__palette-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-block: 1rem;
+
+    > * {
+      flex: 1 1 14rem;
+      min-inline-size: 0;
+    }
+  }
+
   &__section-content {
     display: grid;
     gap: 1rem;

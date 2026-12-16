@@ -3,12 +3,12 @@ import type { Database } from "#types/supabase";
 export const fields = {
   profile: "Profile",
   profilePlaceholder: "Select",
-  addProfile: "Add profile",
+  addProfile: "Create profile",
   colorway: "Colourway",
   revision: "Revision",
   revisionExample: "e.g. R2",
   designers: "Designers",
-  addDesigner: "Add designer",
+  addDesigner: "Create designer",
   icDate: "IC date",
   details: "Details link",
   thumbnail: "Keyset image",
@@ -36,12 +36,22 @@ export const fields = {
   cancel: "Cancel",
   saveImage: "Save image",
   imagePosition: "Position",
+  colours: "Colours",
+  colour: "Colour",
+  addColour: "Add colour",
+  createColour: "Create colour",
+  addColourSystem: "Create colour system",
+  removeColour: (system: string, colour: string) => `Remove ${system} ${colour}`,
+  primaryColour: "Primary colour",
+  accentColour: "Accent colour",
+  noPaletteColour: "None",
+  paletteColourHelp: "Only colours with a hex value can be selected.",
   listings: "Listings",
   vendor: "Vendor",
   regions: "Regions",
   listingUrl: "Listing URL",
   addListing: "Add listing",
-  addVendor: "Add vendor",
+  addVendor: "Create vendor",
   editListing: "Edit listing",
   editNamedListing: (vendor: string) => `Edit listing for ${vendor}`,
   deleteListing: (vendor: string) => `Delete listing for ${vendor}`,
@@ -105,6 +115,8 @@ export const historyError = "Could not update edit history.";
 export const profilesRefreshError = "Could not refresh profile options.";
 export const designersRefreshError = "Could not refresh designer options.";
 export const vendorsRefreshError = "Could not refresh vendor options.";
+export const coloursRefreshError = "Could not refresh colour options.";
+export const colourSystemsRefreshError = "Could not refresh colour systems.";
 export const regionsRefreshError = "Could not refresh region options.";
 export const retry = "Retry";
 export const imagePreview = "Keyset image preview";
