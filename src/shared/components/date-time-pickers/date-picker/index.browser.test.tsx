@@ -628,7 +628,9 @@ test("clicking an adjacent-month date selects it without changing the displayed 
   await expect.element(adjacentDate).toBeEnabled();
   await userEvent.click(adjacentDate);
 
-  await expect.poll(() => onValueChange.mock.lastCall?.[0]).toBe("2027-01-01");
+  await vi.waitFor(() => {
+    expect(onValueChange).toHaveBeenLastCalledWith("2027-01-01");
+  });
 });
 
 test("Home and End move to the first and last allowed date in the month", async () => {

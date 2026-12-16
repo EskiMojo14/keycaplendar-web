@@ -17,18 +17,26 @@ test("selection feedback follows changes, not repeated radio clicks or native re
   const confirm = page.getByRole("checkbox", { name: "Confirm delivery details" });
   await confirm.click();
   await expect.element(confirm).toBeChecked();
-  await expect.poll(() => start.mock.calls.length).toBe(1);
+  await vi.waitFor(() => {
+    expect(start).toHaveBeenCalledTimes(1);
+  });
   await userEvent.keyboard(" ");
   await expect.element(confirm).not.toBeChecked();
-  await expect.poll(() => start.mock.calls.length).toBe(2);
+  await vi.waitFor(() => {
+    expect(start).toHaveBeenCalledTimes(2);
+  });
   const express = page.getByRole("radio", { name: "Express" });
   await express.click();
-  await expect.poll(() => start.mock.calls.length).toBe(3);
+  await vi.waitFor(() => {
+    expect(start).toHaveBeenCalledTimes(3);
+  });
   await express.click();
   expect(trigger).toHaveBeenCalledTimes(3);
   await userEvent.keyboard("{ArrowLeft}");
   await expect.element(page.getByRole("radio", { name: "Standard", exact: true })).toBeChecked();
-  await expect.poll(() => start.mock.calls.length).toBe(4);
+  await vi.waitFor(() => {
+    expect(start).toHaveBeenCalledTimes(4);
+  });
   expect(trigger).toHaveBeenCalledTimes(4);
   expect(trigger).toHaveBeenLastCalledWith("selection");
 
@@ -60,7 +68,9 @@ test.each([
   await page.getByRole("checkbox", { name: "Gift wrap" }).click();
   await page.getByRole("radio", { name: "Express" }).click();
   expect(trigger).toHaveBeenCalledTimes(haptics ? 2 : 0);
-  await expect.poll(() => start.mock.calls.length).toBe(sound ? 2 : 0);
+  await vi.waitFor(() => {
+    expect(start).toHaveBeenCalledTimes(sound ? 2 : 0);
+  });
 });
 
 test("controlled selection updates and disabled controls stay silent", async () => {

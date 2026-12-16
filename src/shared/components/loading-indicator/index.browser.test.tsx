@@ -37,9 +37,12 @@ test("the loading animation handles a negative initial time and continues", asyn
   using pathData = vi.spyOn(shapes, "pathData");
 
   await page.render(<LoadingIndicator label="Loading events" />);
-  await expect.poll(() => pathData.mock.calls.length).toBeGreaterThan(0);
-  expect(pathData.mock.calls[0]?.[0]).toBe(0);
+  await vi.waitFor(() => {
+    expect(pathData).toHaveBeenNthCalledWith(1, 0, expect.anything(), expect.anything());
+  });
 
   currentTime.mockReturnValue(650);
-  await expect.poll(() => pathData.mock.calls.some(([index]) => index === 1)).toBe(true);
+  await vi.waitFor(() => {
+    expect(pathData).toHaveBeenCalledWith(1, expect.anything(), expect.anything());
+  });
 });

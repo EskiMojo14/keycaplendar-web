@@ -125,10 +125,14 @@ describe("Preferences dialog", () => {
 
     await dialog.getByText("Sound", { exact: true }).click();
     await expect.element(sound).not.toBeChecked();
-    await expect.poll(() => start.mock.calls.length).toBe(1);
+    await vi.waitFor(() => {
+      expect(start).toHaveBeenCalledTimes(1);
+    });
     await sound.click();
     await expect.element(sound).toBeChecked();
-    await expect.poll(() => start.mock.calls.length).toBe(2);
+    await vi.waitFor(() => {
+      expect(start).toHaveBeenCalledTimes(2);
+    });
   });
 
   it("disables haptics without vibrating and restores them independently of sound", async () => {
@@ -203,7 +207,9 @@ describe("Preferences dialog", () => {
     }
     await hex.fill("#445566");
     await page.getByRole("button", { name: "Done" }).click();
-    await expect.poll(() => saved.mock.lastCall).toEqual(["#445566"]);
+    await vi.waitFor(() => {
+      expect(saved).toHaveBeenLastCalledWith("#445566");
+    });
     await trigger.click();
     await expect.element(hex).toHaveValue("#445566");
     await panel.getByRole("button", { name: "Preset colours" }).click();
@@ -230,7 +236,9 @@ describe("Preferences dialog", () => {
     await teal.click();
     await expect.element(teal).toBePressed();
     await expect.element(reset).toBeEnabled();
-    await expect.poll(() => saved.mock.calls).toEqual([["#009688"]]);
+    await vi.waitFor(() => {
+      expect(saved).toHaveBeenCalledExactlyOnceWith("#009688");
+    });
 
     await reset.click();
     expect(saved).toHaveBeenLastCalledWith(null);

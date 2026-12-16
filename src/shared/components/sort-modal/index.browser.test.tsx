@@ -44,5 +44,7 @@ test("reselecting the current order does not change it or play selection feedbac
   await page.getByRole("button", { name: "Z-A" }).click();
   expect(onChange).toHaveBeenCalledExactlyOnceWith({ sortBy: "name", sortDir: "desc" });
   expect(haptic).toHaveBeenCalledOnce();
-  await expect.poll(() => start.mock.calls.length).toBe(1);
+  await vi.waitFor(() => {
+    expect(start).toHaveBeenCalledTimes(1);
+  });
 });

@@ -24,7 +24,9 @@ test("plays interaction sounds while the preference is on", async () => {
 
   await page.getByRole("switch", { name: "Wi-Fi" }).click();
 
-  await expect.poll(() => start.mock.calls.length).toBe(1);
+  await vi.waitFor(() => {
+    expect(start).toHaveBeenCalledTimes(1);
+  });
 });
 
 test("stays silent while the preference is off", async () => {
@@ -52,7 +54,9 @@ test("suppressing a toggle sound leaves selection haptics and ordinary toggle so
     </SoundContext>,
   );
   await page.getByRole("button", { name: "Normal" }).click();
-  await expect.poll(() => start.mock.calls.length).toBe(1);
+  await vi.waitFor(() => {
+    expect(start).toHaveBeenCalledTimes(1);
+  });
   await page.getByRole("button", { name: "Confirmed" }).click();
   expect(start).toHaveBeenCalledOnce();
   expect(haptic).toHaveBeenCalledTimes(2);
