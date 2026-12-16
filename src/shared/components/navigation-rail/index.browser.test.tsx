@@ -491,7 +491,9 @@ test("router destinations navigate and update the current page without local sel
   await expect.element(saved).toHaveFocus();
   await userEvent.keyboard("{Enter}");
   await expect.poll(() => router.state.location.hash).toBe("saved");
-  await expect.poll(() => start.mock.calls.length).toBe(1);
+  await vi.waitFor(() => {
+    expect(start).toHaveBeenCalledTimes(1);
+  });
   expect(triggerHaptic).toHaveBeenCalledExactlyOnceWith("selection");
   await expect.element(saved).toHaveAttribute("aria-current", "page");
   await expect.element(calendar).not.toHaveAttribute("aria-current");

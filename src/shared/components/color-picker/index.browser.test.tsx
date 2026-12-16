@@ -188,7 +188,9 @@ test("does not play feedback when activating the selected preset", async () => {
   await userEvent.click(trigger);
   const redPreset = page.getByRole("button", { name: "Red" });
   await userEvent.click(redPreset);
-  await expect.poll(() => startSound.mock.calls.length).toBe(1);
+  await vi.waitFor(() => {
+    expect(startSound).toHaveBeenCalledTimes(1);
+  });
   expect(triggerHaptic).toHaveBeenCalledExactlyOnceWith("selection");
   await expect.element(redPreset).toBePressed();
 

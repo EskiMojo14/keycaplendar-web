@@ -140,6 +140,8 @@ test.each([
   expect(transitions).not.toHaveBeenCalled();
 
   await rerender(<Results keysets={[next, first]} />);
-  await expect.poll(() => transitions.mock.calls.length).toBe(1);
+  await vi.waitFor(() => {
+    expect(transitions).toHaveBeenCalledTimes(1);
+  });
   expect(page.getByRole("link", { name: "KAT Lich", exact: true }).element()).toBe(original);
 });

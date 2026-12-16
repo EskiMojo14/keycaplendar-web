@@ -71,12 +71,16 @@ test("queues confirmations and resolves each with its own decision", async () =>
   expect(onFirst).not.toHaveBeenCalled();
   expect(onSecond).not.toHaveBeenCalled();
   await page.getByRole("button", { name: "Cancel" }).click();
-  await expect.poll(() => onFirst.mock.calls).toEqual([[false]]);
+  await vi.waitFor(() => {
+    expect(onFirst).toHaveBeenCalledExactlyOnceWith(false);
+  });
   await expect
     .element(page.getByRole("alertdialog", { name: "Second confirmation" }))
     .toBeVisible();
   await page.getByRole("button", { name: "Confirm second" }).click();
-  await expect.poll(() => onSecond.mock.calls).toEqual([[true]]);
+  await vi.waitFor(() => {
+    expect(onSecond).toHaveBeenCalledExactlyOnceWith(true);
+  });
   expect(onFirst).toHaveBeenCalledOnce();
   expect(onSecond).toHaveBeenCalledOnce();
 });
@@ -96,7 +100,9 @@ test("unmounting a caller cancels its open confirmation and restores the page", 
       <button>Other action</button>
     </ConfirmProvider>,
   );
-  await expect.poll(() => onResult.mock.calls).toEqual([[false]]);
+  await vi.waitFor(() => {
+    expect(onResult).toHaveBeenCalledExactlyOnceWith(false);
+  });
   await expect.element(dialog).not.toBeVisible();
   await page.getByRole("button", { name: "Other action" }).click();
 });
@@ -114,10 +120,14 @@ test("aborting a queued request skips it without dismissing the active confirmat
   const first = page.getByRole("alertdialog", { name: "First confirmation" }).element();
   await expect.element(first).toBeVisible();
   controller.abort();
-  await expect.poll(() => onSecond.mock.calls).toEqual([[false]]);
+  await vi.waitFor(() => {
+    expect(onSecond).toHaveBeenCalledExactlyOnceWith(false);
+  });
   await expect.element(first).toBeVisible();
   await userEvent.keyboard("{Escape}");
-  await expect.poll(() => onFirst.mock.calls).toEqual([[false]]);
+  await vi.waitFor(() => {
+    expect(onFirst).toHaveBeenCalledExactlyOnceWith(false);
+  });
   await expect.element(first).not.toBeVisible();
   expect(onSecond).toHaveBeenCalledOnce();
 });
@@ -134,7 +144,9 @@ test("aborting an open request resolves it as cancelled", async () => {
   const dialog = page.getByRole("alertdialog", { name: "Remove this item?" }).element();
   await expect.element(dialog).toBeVisible();
   controller.abort();
-  await expect.poll(() => onResult.mock.calls).toEqual([[false]]);
+  await vi.waitFor(() => {
+    expect(onResult).toHaveBeenCalledExactlyOnceWith(false);
+  });
   await expect.element(dialog).not.toBeVisible();
   expect(onResult).toHaveBeenCalledOnce();
 });
@@ -151,12 +163,16 @@ test("aborting an active request advances to the next confirmation", async () =>
   await page.getByRole("button", { name: "Queue confirmations" }).click();
   await expect.element(page.getByRole("alertdialog", { name: "First confirmation" })).toBeVisible();
   controller.abort();
-  await expect.poll(() => onFirst.mock.calls).toEqual([[false]]);
+  await vi.waitFor(() => {
+    expect(onFirst).toHaveBeenCalledExactlyOnceWith(false);
+  });
   await expect
     .element(page.getByRole("alertdialog", { name: "Second confirmation" }))
     .toBeVisible();
   await page.getByRole("button", { name: "Confirm second" }).click();
-  await expect.poll(() => onSecond.mock.calls).toEqual([[true]]);
+  await vi.waitFor(() => {
+    expect(onSecond).toHaveBeenCalledExactlyOnceWith(true);
+  });
 });
 
 test("unmounting the provider settles every pending confirmation", async () => {
@@ -170,8 +186,12 @@ test("unmounting the provider settles every pending confirmation", async () => {
   await page.getByRole("button", { name: "Queue confirmations" }).click();
   await expect.element(page.getByRole("alertdialog", { name: "First confirmation" })).toBeVisible();
   await result.rerender(<p>Provider removed</p>);
-  await expect.poll(() => onFirst.mock.calls).toEqual([[false]]);
-  await expect.poll(() => onSecond.mock.calls).toEqual([[false]]);
+  await vi.waitFor(() => {
+    expect(onFirst).toHaveBeenCalledExactlyOnceWith(false);
+  });
+  await vi.waitFor(() => {
+    expect(onSecond).toHaveBeenCalledExactlyOnceWith(false);
+  });
   expect(onFirst).toHaveBeenCalledOnce();
   expect(onSecond).toHaveBeenCalledOnce();
 });
@@ -190,5 +210,7 @@ test("clicking the backdrop does not dismiss the confirmation", async () => {
   await expect.element(dialog).toBeVisible();
   expect(onResult).not.toHaveBeenCalled();
   await userEvent.keyboard("{Escape}");
-  await expect.poll(() => onResult.mock.calls).toEqual([[false]]);
+  await vi.waitFor(() => {
+    expect(onResult).toHaveBeenCalledExactlyOnceWith(false);
+  });
 });
