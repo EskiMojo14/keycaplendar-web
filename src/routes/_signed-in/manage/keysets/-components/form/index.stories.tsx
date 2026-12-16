@@ -202,6 +202,7 @@ export const Create = meta.story({
       ic_date: "2019-10-31",
       details: "https://example.com",
       thumbnail: image,
+      supplemental_images: [],
       sales_graph: salesImage,
       sales_graph_third_party: true,
       gb_launch: "2026-03-01",
@@ -286,6 +287,75 @@ export const Edit = meta.story({
 
 export const EditOnPhone = Edit.extend({
   globals: { viewport: { value: "mobile2", isRotated: false } },
+});
+
+export const SupplementalImages = Edit.extend({
+  play: async ({ canvas, userEvent, args }) => {
+    const first = new File([imageContents], "first.svg", { type: "image/svg+xml" });
+    const second = new File([imageContents], "second.svg", { type: "image/svg+xml" });
+    await userEvent.click(canvas.getByRole("button", { name: "Add image" }));
+    let dialog = within(canvas.getByRole("dialog", { name: "Add image" }));
+    await userEvent.upload(
+      dialog.getByLabelText(/^Image/, { selector: 'input[type="file"]' }),
+      first,
+    );
+    await userEvent.click(dialog.getByRole("button", { name: "Save image" }));
+    await waitFor(() => expect(canvas.queryByRole("dialog")).not.toBeInTheDocument());
+    await expect(canvas.getByText("first.svg")).toBeVisible();
+
+    await userEvent.click(canvas.getByRole("button", { name: "Edit first.svg" }));
+    dialog = within(canvas.getByRole("dialog", { name: "Edit image" }));
+    await userEvent.click(dialog.getByRole("button", { name: "URL" }));
+    await userEvent.type(
+      dialog.getByRole("textbox", { name: "Image" }),
+      "https://example.com/other.png",
+    );
+    await userEvent.click(dialog.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(canvas.queryByRole("dialog")).not.toBeInTheDocument());
+    await expect(canvas.getByText("first.svg")).toBeVisible();
+
+    await userEvent.click(canvas.getByRole("button", { name: "Add image" }));
+    dialog = within(canvas.getByRole("dialog", { name: "Add image" }));
+    await userEvent.upload(
+      dialog.getByLabelText(/^Image/, { selector: 'input[type="file"]' }),
+      second,
+    );
+    await userEvent.click(dialog.getByRole("button", { name: "Save image" }));
+    await waitFor(() => expect(canvas.queryByRole("dialog")).not.toBeInTheDocument());
+    await userEvent.click(canvas.getByRole("button", { name: "Edit second.svg" }));
+    dialog = within(canvas.getByRole("dialog", { name: "Edit image" }));
+    await userEvent.selectOptions(dialog.getByLabelText("Position"), "0");
+    await userEvent.click(dialog.getByRole("button", { name: "Save image" }));
+    await waitFor(() => expect(canvas.queryByRole("dialog")).not.toBeInTheDocument());
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(args.onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ supplemental_images: [second, first] }),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Delete first.svg" }));
+    await expect(canvas.getByRole("button", { name: "Add image" })).toHaveFocus();
+    await expect(canvas.queryByText("first.svg")).not.toBeInTheDocument();
+  },
+});
+
+export const SupplementalImageUrl = Edit.extend({
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Add image" }));
+    const dialog = within(canvas.getByRole("dialog", { name: "Add image" }));
+    await userEvent.click(dialog.getByRole("button", { name: "URL" }));
+    const input = dialog.getByRole("textbox", { name: "Image" });
+    await userEvent.type(input, "not a URL");
+    await userEvent.click(dialog.getByRole("button", { name: "Save image" }));
+    await expect(input).toHaveAccessibleDescription("Enter a valid URL");
+    await userEvent.clear(input);
+    await userEvent.type(input, "https://example.com/image.png");
+    await userEvent.click(dialog.getByRole("button", { name: "Save image" }));
+    await waitFor(() => expect(canvas.queryByRole("dialog")).not.toBeInTheDocument());
+    await expect(canvas.getByText("image.png")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(args.onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ supplemental_images: ["https://example.com/image.png"] }),
+    );
+  },
 });
 
 export const ImageUrl = Edit.extend({
@@ -516,6 +586,7 @@ export const SelectedDesignerMissingFromOptions = meta.story({
       ic_date: "2019-10-31",
       details: "https://example.com",
       thumbnail: "https://example.com/keyset.png",
+      supplemental_images: [],
       sales_graph: null,
       sales_graph_third_party: null,
       gb_launch: null,

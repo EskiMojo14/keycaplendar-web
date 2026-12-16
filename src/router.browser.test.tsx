@@ -635,6 +635,7 @@ test("keyset editor routes submit new and existing form values", async () => {
         ic_date: "2019-10-31",
         details: "https://example.com",
         thumbnail: "https://example.com/keyset.png",
+        supplemental_images: [],
         sales_graph: null,
         sales_graph_third_party: null,
         gb_launch: null,
@@ -671,6 +672,7 @@ test("keyset editor routes submit new and existing form values", async () => {
   expect(editorSelect).toContain("ship_date");
   expect(editorSelect).toContain("ship_date_precision");
   expect(editorSelect).toContain("thumbnail");
+  expect(editorSelect).toContain("supplemental_images");
   expect(editorSelect).toContain("sales_graph");
   expect(editorSelect).toContain("sales_graph_third_party");
   await expect
@@ -709,6 +711,7 @@ test("keyset editor routes submit new and existing form values", async () => {
         ic_date: katLich.ic_date,
         details: katLich.details,
         thumbnail: katLich.thumbnail,
+        supplemental_images: katLich.supplemental_images,
         sales_graph: katLich.sales_graph,
         sales_graph_third_party: true,
         gb_launch: editorKeyset.gb_launch,

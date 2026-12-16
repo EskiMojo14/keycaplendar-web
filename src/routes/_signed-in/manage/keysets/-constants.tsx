@@ -14,6 +14,14 @@ const optionalString = v.pipe(
   v.transform((value) => value || null),
 );
 
+export const supplementalImageSchema = v.union(
+  [
+    v.pipe(requiredString(copy.required.supplementalImage), v.url(copy.invalid.supplementalImage)),
+    v.file(),
+  ],
+  copy.required.supplementalImage,
+);
+
 export const keysetFormSchema = v.pipe(
   v.object({
     profile: requiredString(copy.required.profile),
@@ -27,6 +35,7 @@ export const keysetFormSchema = v.pipe(
       [v.pipe(requiredString(copy.required.thumbnail), v.url(copy.invalid.thumbnail)), v.file()],
       copy.required.thumbnail,
     ),
+    supplemental_images: v.optional(v.array(supplementalImageSchema), []),
     sales_graph: v.optional(
       v.nullable(
         v.union([
