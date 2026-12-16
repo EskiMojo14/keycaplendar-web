@@ -1,3 +1,5 @@
+import type { Database } from "#types/supabase";
+
 export const fields = {
   profile: "Profile",
   profilePlaceholder: "Select",
@@ -14,6 +16,9 @@ export const fields = {
   salesImageThirdParty: "Third-party sales image",
   removeSalesImage: "Remove sales image",
   groupBuy: "Group buy",
+  statusOverride: "Status override",
+  automaticStatus: "Automatic",
+  statusOverrideHelp: "Automatic status is based on group-buy dates.",
   gbStart: "Start",
   gbEnd: "End",
   shipping: "Shipping",
@@ -52,6 +57,13 @@ export const fields = {
   editNamedKitPrice: (name: string) => `Edit price for ${name}`,
   deleteKitPrice: (name: string) => `Delete price for ${name}`,
 };
+export const statusLabels = {
+  ic: "Interest check",
+  future: "Future",
+  ongoing: "Live",
+  closed: "Closed",
+  canceled: "Cancelled",
+} satisfies Record<Database["public"]["Enums"]["keyset_status"], string>;
 export const required = {
   profile: "Profile is required",
   colorway: "Colourway is required",

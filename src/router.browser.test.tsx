@@ -580,6 +580,7 @@ test("keyset editor routes submit new and existing form values", async () => {
       },
     ],
     kit_prices: [{ id: 7, name: "Base", amount: 99, currency: "GBP", listing_id: 42 }],
+    status_override: "canceled",
     sales_graph_third_party: true,
     gb_launch: "2020-01-01",
     gb_launch_precision: "month",
@@ -656,6 +657,7 @@ test("keyset editor routes submit new and existing form values", async () => {
         kit_prices: [],
         sales_graph: null,
         sales_graph_third_party: null,
+        status_override: null,
         gb_launch: null,
         gb_launch_precision: "day",
         gb_end: null,
@@ -679,6 +681,9 @@ test("keyset editor routes submit new and existing form values", async () => {
     .toHaveValue(katLich.colorway);
   await expect.element(page.getByRole("combobox", { name: "Designers" })).toHaveValue("eskimojo");
   await expect.element(page.getByRole("textbox", { name: "IC date" })).toHaveValue("31/10/2019");
+  await expect
+    .element(page.getByRole("combobox", { name: "Status override" }))
+    .toHaveValue("Cancelled");
   expect(editorSelect).toContain("gb_launch");
   expect(editorSelect).toContain("gb_launch_precision");
   expect(editorSelect).toContain("gb_end");
@@ -692,6 +697,7 @@ test("keyset editor routes submit new and existing form values", async () => {
   expect(editorSelect).toContain("thumbnail");
   expect(editorSelect).toContain("supplemental_images");
   expect(editorSelect).toContain("kit_prices!kit_prices_keyset_id_fkey");
+  expect(editorSelect).toContain("status_override");
   expect(editorSelect).toContain("sales_graph");
   expect(editorSelect).toContain("sales_graph_third_party");
   await expect
@@ -735,6 +741,7 @@ test("keyset editor routes submit new and existing form values", async () => {
         kit_prices: [{ id: 7, name: "Base", amount: 99, currency: "GBP", listing_ref: "saved:42" }],
         sales_graph: katLich.sales_graph,
         sales_graph_third_party: true,
+        status_override: "canceled",
         gb_launch: editorKeyset.gb_launch,
         gb_launch_precision: editorKeyset.gb_launch_precision,
         gb_end: katLich.gb_end,

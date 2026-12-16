@@ -1,5 +1,7 @@
 import * as v from "valibot";
 
+import { Constants } from "#types/supabase";
+
 import * as copy from "./-components/form/copy";
 
 export const keysetFormId = "keyset-editor-form";
@@ -112,6 +114,7 @@ export const keysetFormSchema = v.pipe(
       null,
     ),
     sales_graph_third_party: v.optional(v.nullable(v.boolean()), null),
+    status_override: v.optional(v.nullable(v.picklist(Constants.public.Enums.keyset_status)), null),
     gb_launch: v.nullable(v.pipe(v.string(), v.isoDate(copy.invalid.gbStart))),
     gb_launch_precision: v.picklist(["day", "month", "quarter", "year"]),
     gb_end: v.nullable(v.pipe(v.string(), v.isoDate(copy.invalid.gbEnd))),

@@ -24,6 +24,7 @@ import { AutocompleteField, TextField } from "#/shared/components/text-field";
 import { mergeRefs } from "#/shared/lib/merge-refs";
 import { useAppDispatch } from "#/shared/store/hooks";
 import { modalOpened } from "#/shared/store/ui";
+import { Constants } from "#types/supabase";
 
 import * as copy from "./copy";
 import { ImagePreview } from "./image-preview";
@@ -33,6 +34,13 @@ import { SupplementalImages, SupplementalImageDialog } from "./supplemental-imag
 
 const routeApi = getRouteApi("/_signed-in/manage/keysets");
 const bem = BEMHelper("keyset-form");
+const statusOptions = [
+  { value: "automatic", label: copy.fields.automaticStatus },
+  ...Constants.public.Enums.keyset_status.map((value) => ({
+    value,
+    label: copy.statusLabels[value],
+  })),
+] as const;
 
 export interface Props {
   initialInput?: v.InferInput<typeof keysetFormSchema>;
@@ -96,6 +104,7 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
       kit_prices: initialInput?.kit_prices ?? [],
       sales_graph: initialInput?.sales_graph ?? null,
       sales_graph_third_party: initialInput?.sales_graph_third_party ?? null,
+      status_override: initialInput?.status_override ?? null,
       gb_launch: initialInput?.gb_launch ?? null,
       gb_launch_precision: initialInput?.gb_launch_precision ?? "day",
       gb_end: initialInput?.gb_end ?? null,
@@ -272,6 +281,23 @@ export function KeysetForm({ initialInput, onSubmit }: Props) {
             >
               <ImagePreview value={field.input ?? null} label={copy.imagePreview} />
             </FileOrUrlInput>
+          )}
+        </f.Field>
+        <f.Field of={form} path={["status_override"]}>
+          {(field) => (
+            <AutocompleteField
+              label={copy.fields.statusOverride}
+              supportingText={copy.fields.statusOverrideHelp}
+              name={field.props.name}
+              ref={field.props.ref}
+              options={statusOptions}
+              value={field.input ?? "automatic"}
+              onValueChange={(value) =>
+                field.onChange(value === "automatic" || !value ? null : value)
+              }
+              disabled={form.isSubmitting}
+              error={f.getDeepError(form, { path: ["status_override"] }) ?? undefined}
+            />
           )}
         </f.Field>
         <div {...bem({ element: "section" })}>
