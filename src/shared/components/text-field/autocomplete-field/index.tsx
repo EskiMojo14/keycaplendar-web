@@ -252,6 +252,8 @@ export function AutocompleteField<const TValue extends string = string>(
   const firstEnabledOption = orderedOptions.find((option) => !option.disabled);
   const state = useComboBoxState<AutocompleteFieldOption, "single" | "multiple">({
     defaultItems: orderedOptions,
+    // this is a function, not a component
+    // oxlint-disable-next-line react/no-unstable-nested-components
     children: (option) => (
       <Item key={option.value} textValue={option.label}>
         {option.label}
