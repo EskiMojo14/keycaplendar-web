@@ -172,9 +172,11 @@ the cache. Successful deletion clears it; a last-admin refusal does not.
 The root route reads the account and preferences with
 `queryWithBackgroundRefresh` from `src/shared/lib/query.ts`, so navigation never
 waits for them once they are cached. A stale copy is used straight away and
-refreshed in the background; if the refresh differs from the copy in route
-context or loader data, `setupRootRefresh` in `src/routes/-root-refresh.ts`
-invalidates the router so guards, navigation and the theme catch up. Out-of-band
+refreshed in the background; if the refresh differs by value from the copy in
+route context or loader data, `setupRootRefresh` in `src/routes/-root-refresh.ts`
+invalidates the router so guards, navigation and the theme catch up. A refresh
+that finishes during a navigation is compared once that navigation resolves,
+because the navigation has already read the stale copy. Out-of-band
 role changes therefore apply shortly after the first navigation that finds the
 account stale; server-side authorization still takes effect on the next database
 request.
