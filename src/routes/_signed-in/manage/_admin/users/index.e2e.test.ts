@@ -525,9 +525,14 @@ adminTest(
       }),
     ).toBe(true);
 
+    // The failed confirmation stays mounted during its exit animation.
+    const grantDialog = page
+      .locator("dialog")
+      .filter({ hasText: `Grant admin access to ${email}?` });
+    await expect(grantDialog).toHaveCount(0);
     fail = false;
     await admin.click();
-    await page.getByRole("button", { name: "Grant admin access", exact: true }).click();
+    await grantDialog.getByRole("button", { name: "Grant admin access", exact: true }).click();
     await expect(admin).toBePressed();
     await expect.poll(soundCount).toBe(3);
     expect(
