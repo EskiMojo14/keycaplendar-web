@@ -1,4 +1,4 @@
-import { createMiddleware, createStart } from "@tanstack/react-start";
+import { createCsrfMiddleware, createMiddleware, createStart } from "@tanstack/react-start";
 
 import { htmlCacheMiddleware } from "#/shared/lib/html-cache";
 import { formatServerTiming } from "#/shared/lib/server-timing";
@@ -18,6 +18,10 @@ const serverTimingMiddleware = createMiddleware().server(async ({ next }) => {
   return result;
 });
 
+const csrfMiddleware = createCsrfMiddleware({
+  filter: (context) => context.handlerType === "serverFn",
+});
+
 export const startInstance = createStart(() => ({
-  requestMiddleware: [serverTimingMiddleware, htmlCacheMiddleware],
+  requestMiddleware: [csrfMiddleware, serverTimingMiddleware, htmlCacheMiddleware],
 }));
