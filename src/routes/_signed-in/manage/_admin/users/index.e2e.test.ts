@@ -706,8 +706,11 @@ adminTest.describe("independent search scenarios", () => {
   adminTest(
     "search waits for typing to settle before requesting users",
     async ({ page, network }) => {
+      await page.clock.install();
       await page.goto("/manage/users");
       await expect(page.getByRole("list", { name: "Users" })).toBeVisible();
+      // Pause page time so keystroke spacing cannot reach the debounce wait.
+      await page.clock.pauseAt(Date.now() + 1000);
       const queries: Array<string> = [];
       network.use(
         http.post<Record<string, string>, { p_query: string }>(
@@ -722,6 +725,9 @@ adminTest.describe("independent search scenarios", () => {
       const search = page.getByRole("searchbox", { name: "Search users" });
       await search.pressSequentially("no-such-list-user", { delay: 30 });
       await expect(search).toHaveValue("no-such-list-user");
+      await page.clock.runFor(299);
+      expect(queries).toEqual([]);
+      await page.clock.resume();
       await expect(page.getByRole("heading", { name: "No users found" })).toBeVisible();
       expect(queries).toEqual(["no-such-list-user"]);
     },
