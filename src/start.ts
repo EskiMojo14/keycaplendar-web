@@ -7,15 +7,18 @@ import { formatServerTiming } from "#/shared/lib/server-timing";
 const serverTimingMiddleware = createMiddleware().server(async ({ next }) => {
   const start = performance.now();
   const result = await next();
-  result.response.headers.append(
-    "Server-Timing",
-    formatServerTiming({
-      name: "app",
-      description: "Until response headers",
-      duration: performance.now() - start,
-    }),
-  );
-  return result;
+  const duration = performance.now() - start;
+  const timing = formatServerTiming({
+    name: "app",
+    description: "Until response headers",
+    duration,
+  });
+  const { body, headers, status, statusText } = result.response;
+  // Responses such as OAuth redirects can have immutable headers.
+  const responseHeaders = new Headers(headers);
+  responseHeaders.append("Server-Timing", timing);
+  const response = new Response(body, { headers: responseHeaders, status, statusText });
+  return { ...result, response };
 });
 
 const csrfMiddleware = createCsrfMiddleware({
