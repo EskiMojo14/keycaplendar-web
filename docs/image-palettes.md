@@ -135,7 +135,10 @@ attributes on nested elements take precedence over the system preference.
 same CSS for other server-side uses.
 
 Only lowercase six-digit hex values are served; anything else returns 404, so
-each palette has a single cacheable URL. Responses are `immutable` for a year.
+each palette has a single cacheable URL. Responses are `immutable` for a year in
+browsers and are kept in Netlify's durable CDN cache, shared by every edge, so
+functions only generate a stylesheet the first time any visitor requests it.
+The extended-colour stylesheet uses the same caching.
 Increment the `v1` path segment whenever the generated output changes, such as
 after upgrading Material Color Utilities or changing the role list or lightness
 flags. Otherwise, cached clients will keep using stale palettes. Don't link

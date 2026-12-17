@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { hexToPaletteStylesheet, isPaletteHex } from "#/shared/lib/palette/palette-stylesheet";
+import { immutableStylesheetResponse } from "#/shared/lib/palette/stylesheet-response";
 
 export const Route = createFileRoute("/(css)/palettes/v1/{$hex}.css")({
   server: {
@@ -12,13 +13,8 @@ export const Route = createFileRoute("/(css)/palettes/v1/{$hex}.css")({
             headers: { "Cache-Control": "public, max-age=3600" },
           });
         }
-        return new Response(hexToPaletteStylesheet(params.hex), {
-          headers: {
-            "Content-Type": "text/css; charset=utf-8",
-            "Cache-Control": "public, max-age=31536000, immutable",
-            "X-Content-Type-Options": "nosniff",
-          },
-        });
+        const stylesheet = hexToPaletteStylesheet(params.hex);
+        return immutableStylesheetResponse(stylesheet);
       },
     },
   },

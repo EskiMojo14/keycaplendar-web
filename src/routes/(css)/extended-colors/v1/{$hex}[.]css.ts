@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { hexToExtendedColorStylesheet } from "#/shared/lib/palette/extended-color-stylesheet";
 import { isPaletteHex } from "#/shared/lib/palette/palette-stylesheet";
+import { immutableStylesheetResponse } from "#/shared/lib/palette/stylesheet-response";
 
 export const Route = createFileRoute("/(css)/extended-colors/v1/{$hex}.css")({
   server: {
@@ -13,13 +14,8 @@ export const Route = createFileRoute("/(css)/extended-colors/v1/{$hex}.css")({
             headers: { "Cache-Control": "public, max-age=3600" },
           });
         }
-        return new Response(hexToExtendedColorStylesheet(params.hex), {
-          headers: {
-            "Content-Type": "text/css; charset=utf-8",
-            "Cache-Control": "public, max-age=31536000, immutable",
-            "X-Content-Type-Options": "nosniff",
-          },
-        });
+        const stylesheet = hexToExtendedColorStylesheet(params.hex);
+        return immutableStylesheetResponse(stylesheet);
       },
     },
   },
