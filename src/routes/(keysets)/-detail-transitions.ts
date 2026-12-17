@@ -18,9 +18,14 @@ declare module "@tanstack/react-router" {
 const matchAttribute = "data-keyset-detail-match";
 const detailPathPattern = /^\/keysets\/([^/]+)/;
 
-function detailKeysetId(pathname: string | undefined) {
+export function detailKeysetId(pathname: string | undefined) {
   const id = pathname?.match(detailPathPattern)?.[1];
-  return id === undefined ? undefined : decodeURIComponent(id);
+  if (id === undefined) return undefined;
+  try {
+    return decodeURIComponent(id);
+  } catch {
+    return undefined;
+  }
 }
 
 // Piece names append one word to the keyset's name, so the keyset is everything before it.
