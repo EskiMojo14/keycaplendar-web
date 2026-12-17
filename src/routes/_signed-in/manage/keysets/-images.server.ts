@@ -4,12 +4,19 @@ import * as http from "node:http";
 import * as https from "node:https";
 import * as net from "node:net";
 
-import sharp from "sharp";
-
 import { imageToSeedColors } from "#/shared/lib/palette/image-palette";
 
 const imageLimit = 8 * 1024 * 1024;
 export class KeysetImageValidationError extends Error {}
+
+/**
+ * Loads sharp's native image library when an image is processed. The route tree reaches this
+ * module from every server render, so a static import would load it on every cold start.
+ */
+async function loadSharp() {
+  const { default: sharp } = await import("sharp");
+  return sharp;
+}
 
 const allowedIpv6 = new net.BlockList();
 allowedIpv6.addSubnet("2000::", 3, "ipv6");
@@ -158,6 +165,7 @@ export async function readKeysetImage(source: File | string, signal: AbortSignal
       ? await downloadImage(source, signal)
       : Buffer.from(await source.arrayBuffer());
   const format = imageFormat(bytes);
+  const sharp = await loadSharp();
   try {
     await sharp(bytes, { limitInputPixels: 40_000_000 }).resize(1, 1).raw().toBuffer();
   } catch (error) {
@@ -185,6 +193,7 @@ export function fingerprintCreateRequest(value: unknown) {
 }
 
 export async function normaliseThumbnail(bytes: Buffer) {
+  const sharp = await loadSharp();
   const { data, info } = await sharp(bytes, { limitInputPixels: 40_000_000, animated: true })
     .rotate()
     .resize(480, 270, { fit: "cover", position: "centre", withoutEnlargement: true })
@@ -200,6 +209,7 @@ export async function extractThumbnailSeed(bytes: Buffer) {
 }
 
 export async function extractThumbnailSeeds(bytes: Buffer) {
+  const sharp = await loadSharp();
   const { data, info } = await sharp(bytes, { limitInputPixels: 40_000_000 })
     .resize(128, 128, { fit: "inside", withoutEnlargement: true })
     .toColourspace("srgb")
