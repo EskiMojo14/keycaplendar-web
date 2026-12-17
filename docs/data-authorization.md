@@ -169,12 +169,21 @@ refreshed outside the Supabase auth callback, and signed-out sessions leave
 protected routes. Initial-session and repeated same-user sign-in events reuse
 the cache. Successful deletion clears it; a last-admin refusal does not.
 
+The root route reads the account and preferences with
+`queryWithBackgroundRefresh` from `src/shared/lib/query.ts`, so navigation never
+waits for them once they are cached. A stale copy is used straight away and
+refreshed in the background; if the refresh differs from the copy in route
+context or loader data, `setupRootRefresh` in `src/routes/-root-refresh.ts`
+invalidates the router so guards, navigation and the theme catch up. Out-of-band
+role changes therefore apply shortly after the first navigation that finds the
+account stale; server-side authorization still takes effect on the next database
+request.
+
 After an application mutation changes the current account's profile or roles,
 invalidate `getCurrentAccount().queryKey` and then invalidate the router so its
-guards and navigation receive fresh context. Router invalidation alone honours
-Query's stale time and does not force an account refetch. Out-of-band role changes
-are picked up on the next stale read or auth refresh; server-side authorization
-still takes effect on the next database request.
+guards and navigation receive fresh context. Explicitly invalidated data is
+awaited rather than served from the cache. Router invalidation alone honours
+Query's stale time and does not force an account refetch.
 
 The router creates a Supabase client alongside its query client and store.
 Route components use that client for browser auth operations and subscriptions.

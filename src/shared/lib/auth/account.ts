@@ -43,6 +43,21 @@ export function getAccount({ id, email, userMetadata }: AccountSource): AccountI
   return { id, name: email || id, avatarUrl };
 }
 
+/** Whether two reads describe the same signed-in state, including identity details and roles. */
+export function isSameAccount(first: Account | null, second: Account | null): boolean {
+  if (first === second) return true;
+  if (!first || !second) return false;
+  return (
+    first.id === second.id &&
+    first.name === second.name &&
+    first.email === second.email &&
+    first.avatarUrl === second.avatarUrl &&
+    first.metadata.avatar_color === second.metadata.avatar_color &&
+    first.roles.size === second.roles.size &&
+    first.roles.isSubsetOf(second.roles)
+  );
+}
+
 /**
  * Redirect the user to the sign-in page if they are not signed in.
  */
