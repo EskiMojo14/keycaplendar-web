@@ -21,6 +21,15 @@ test("signed-out documents can be shared briefly at the CDN, keyed by the cookie
   expect(headers["server-timing"]).toContain('app;desc="Until response headers"');
 });
 
+test("HEAD documents receive the same cache policy as GET documents", async ({ request }) => {
+  const response = await request.head(document);
+  expect(response.status()).toBe(200);
+  expect(response.headers()).toMatchObject({
+    "cache-control": "public, max-age=0, must-revalidate",
+    "netlify-cdn-cache-control": "public, durable, s-maxage=30, stale-while-revalidate=30",
+  });
+});
+
 for (const { reason, cookie } of [
   { reason: "a session cookie", cookie: (vary: string) => `${authCookie(vary)}.0=stale` },
   { reason: "a pending snackbar", cookie: () => "snackbar-flash=%5B%5D" },
@@ -37,6 +46,13 @@ for (const { reason, cookie } of [
 
 test("unsuccessful documents stay private", async ({ request }) => {
   const response = await request.get("/does-not-exist");
+  expect(response.status()).toBe(404);
+  expect(response.headers()["cache-control"]).toBe("private, no-store");
+  expect(response.headers()["netlify-cdn-cache-control"]).toBeUndefined();
+});
+
+test("unsuccessful HEAD documents stay private", async ({ request }) => {
+  const response = await request.head("/does-not-exist");
   expect(response.status()).toBe(404);
   expect(response.headers()["cache-control"]).toBe("private, no-store");
   expect(response.headers()["netlify-cdn-cache-control"]).toBeUndefined();

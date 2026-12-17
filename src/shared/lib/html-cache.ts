@@ -22,7 +22,7 @@ function sharedHtmlVary() {
 }
 
 export function applyHtmlCachePolicy(request: Request, response: Response) {
-  if (request.method !== "GET") return;
+  if (request.method !== "GET" && request.method !== "HEAD") return;
   if (!response.headers.get("Content-Type")?.startsWith("text/html")) return;
   // Personalised and flash responses already opt out explicitly.
   if (response.headers.has("Cache-Control")) return;
