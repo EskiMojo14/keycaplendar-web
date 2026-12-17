@@ -12,6 +12,7 @@ test("serves an immutable palette stylesheet for canonical hex values only", asy
   expect(response.headers()).toMatchObject({
     "content-type": "text/css; charset=utf-8",
     "cache-control": "public, max-age=31536000, immutable",
+    "netlify-cdn-cache-control": "public, durable, s-maxage=31536000, immutable",
     "x-content-type-options": "nosniff",
   });
   const css = await response.text();
@@ -34,6 +35,7 @@ test("serves a scoped, immutable stylesheet with a custom tertiary seed", async 
   expect(response.headers()).toMatchObject({
     "content-type": "text/css; charset=utf-8",
     "cache-control": "public, max-age=31536000, immutable",
+    "netlify-cdn-cache-control": "public, durable, s-maxage=31536000, immutable",
     "x-content-type-options": "nosniff",
   });
   expect(await response.text()).toContain(`[data-palette="${hex}.${tertiary}"]`);

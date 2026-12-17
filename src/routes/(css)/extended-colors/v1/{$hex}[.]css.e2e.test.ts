@@ -19,6 +19,7 @@ test("serves scoped extended colours at each contrast for canonical hex values",
   expect(response.headers()).toMatchObject({
     "content-type": "text/css; charset=utf-8",
     "cache-control": "public, max-age=31536000, immutable",
+    "netlify-cdn-cache-control": "public, durable, s-maxage=31536000, immutable",
     "x-content-type-options": "nosniff",
   });
   const css = await response.text();
