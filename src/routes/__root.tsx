@@ -16,7 +16,6 @@ import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import type { ReactElement, ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 import * as v from "valibot";
-import { network } from "virtual:msw";
 
 import NotFoundIllustration from "#/shared/assets/404.svg?react";
 import { Avatar } from "#/shared/components/avatar";
@@ -83,8 +82,8 @@ import { queryWithBackgroundRefresh } from "#/shared/lib/query";
 import { showSnackbar } from "#/shared/lib/snackbar";
 import type { AppStore } from "#/shared/store";
 import { useAppDispatch } from "#/shared/store/hooks";
+import { promiseAllKeyed } from "#/utils";
 import { defaultTab } from "#/utils/route";
-import { bypassLocalRequests, devAppUrls } from "#test/common/msw";
 import type { AppSupabaseClient } from "#types/supabase";
 
 import { tabsSchema as exploreTabsSchema } from "./(keysets)/(explore)/-constants";
@@ -135,7 +134,13 @@ declare module "@tanstack/react-router" {
 
 // oxlint-disable-next-line project/no-direct-runtime-env
 if (import.meta.env.DEV && !sharedEnv.VITE_E2E) {
-  const { enableMsw } = await import("#test/common/msw");
+  // Import mocking only in development, so production bundles leave out MSW and its dependencies.
+  const { runtime, mocks } = await promiseAllKeyed({
+    runtime: import("virtual:msw"),
+    mocks: import("#test/common/msw"),
+  });
+  const { network } = runtime;
+  const { bypassLocalRequests, devAppUrls, enableMsw } = mocks;
   const appUrls =
     typeof window === "undefined" ? devAppUrls : [...devAppUrls, window.location.href];
 
