@@ -79,6 +79,7 @@ import { sharedEnv } from "#/shared/lib/env";
 import { pageMetadata } from "#/shared/lib/metadata";
 import { hexToPaletteStylesheet } from "#/shared/lib/palette/palette-stylesheet";
 import { getPreferences } from "#/shared/lib/preferences";
+import { queryWithBackgroundRefresh } from "#/shared/lib/query";
 import { showSnackbar } from "#/shared/lib/snackbar";
 import type { AppStore } from "#/shared/store";
 import { useAppDispatch } from "#/shared/store/hooks";
@@ -146,10 +147,12 @@ if (import.meta.env.DEV && !sharedEnv.VITE_E2E) {
 }
 
 export const Route = createRootRouteWithContext<MyRouterContext>()({
+  // Every navigation reads these, so stale copies refresh in the background; see `setupRootRefresh`.
   beforeLoad: async ({ context: { queryClient } }) => ({
-    account: await queryClient.query(getCurrentAccount()),
+    account: await queryWithBackgroundRefresh(queryClient, getCurrentAccount()),
   }),
-  loader: ({ context }) => context.queryClient.query(getPreferences(context.account?.id ?? null)),
+  loader: ({ context }) =>
+    queryWithBackgroundRefresh(context.queryClient, getPreferences(context.account?.id ?? null)),
   head: ({ loaderData }) => {
     const metadata = pageMetadata({ description: copy.pageDescription });
     const theme = loaderData?.theme ?? themePreference.defaultValue;
