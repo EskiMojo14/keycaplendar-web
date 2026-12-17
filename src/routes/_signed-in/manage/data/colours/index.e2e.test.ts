@@ -168,12 +168,16 @@ test("closes edit dialogs when leaving the colours page", async ({ page, network
   await page.getByRole("button", { name: "Edit colour system Example" }).click();
   await expect(page.getByRole("textbox", { name: "Name" })).toHaveValue("Example");
   await page.goBack();
+  // Wait for the colours page to be left before returning to it.
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
   await page.goForward();
   await expect(page.getByRole("alertdialog")).toHaveCount(0);
 
   await page.getByRole("button", { name: "Edit Example Blue" }).click();
   await expect(page.getByRole("textbox", { name: "Colour code" })).toHaveValue("Blue");
   await page.goBack();
+  // Wait for the colours page to be left before returning to it.
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
   await page.goForward();
   await expect(page.getByRole("alertdialog")).toHaveCount(0);
 });
