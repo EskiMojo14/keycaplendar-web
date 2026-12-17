@@ -1,4 +1,4 @@
-import { hashKey } from "@tanstack/react-query";
+import { hashKey, replaceEqualDeep } from "@tanstack/react-query";
 import type { QueryClient } from "@tanstack/react-query";
 import { rootRouteId } from "@tanstack/react-router";
 import type { AnyRouter } from "@tanstack/react-router";
@@ -23,29 +23,47 @@ export function setupRootRefresh({ router, queryClient }: RootRefreshOptions) {
   if (router.isServer) return;
   const accountKey = getCurrentAccount().queryKey;
   const accountHash = hashKey(accountKey);
+  const preferencesPrefix = getPreferences().queryKey[0];
+  let refreshedWhileLoading = false;
 
-  queryClient.getQueryCache().subscribe((event) => {
-    if (event.type !== "updated" || event.action.type !== "success" || event.action.manual) return;
-    // A navigation awaits its own reads and will apply them when it settles.
-    if (router.state.isLoading) return;
+  function applyRefreshes() {
     const root = router.state.matches.find((match) => match.routeId === rootRouteId);
     if (!root) return;
 
     const shownAccount = (root.context as { account?: Account | null }).account ?? null;
-    let changed = false;
-    if (event.query.queryHash === accountHash) {
-      const refreshedAccount = queryClient.getQueryData(accountKey) ?? null;
-      changed = !isSameAccount(shownAccount, refreshedAccount);
-    } else {
-      const preferencesKey = getPreferences(shownAccount?.id ?? null).queryKey;
-      // Structural sharing keeps the cached reference when refreshed preferences are equal.
-      changed =
-        event.query.queryHash === hashKey(preferencesKey) && event.action.data !== root.loaderData;
-    }
-    if (!changed) return;
+    const cachedAccount = queryClient.getQueryData(accountKey);
+    const cachedPreferences = queryClient.getQueryData(
+      getPreferences(shownAccount?.id ?? null).queryKey,
+    );
+    // A removed query is not a refresh: whoever removed it also invalidates the router.
+    const accountChanged =
+      cachedAccount !== undefined && !isSameAccount(shownAccount, cachedAccount);
+    // Compare by value: hydrated loader data and the hydrated cache are separate objects.
+    const preferencesChanged =
+      cachedPreferences !== undefined &&
+      replaceEqualDeep(root.loaderData, cachedPreferences) !== root.loaderData;
+    if (!accountChanged && !preferencesChanged) return;
 
     router.invalidate().catch((error: unknown) => {
       console.error("Could not apply the refreshed account or preferences.", error);
     });
+  }
+
+  queryClient.getQueryCache().subscribe((event) => {
+    if (event.type !== "updated" || event.action.type !== "success" || event.action.manual) return;
+    const { queryHash, queryKey } = event.query;
+    if (queryHash !== accountHash && queryKey[0] !== preferencesPrefix) return;
+    // The loading navigation already read the stale copy, so check again once it resolves.
+    if (router.state.isLoading) {
+      refreshedWhileLoading = true;
+      return;
+    }
+    applyRefreshes();
+  });
+
+  router.subscribe("onResolved", () => {
+    if (!refreshedWhileLoading) return;
+    refreshedWhileLoading = false;
+    applyRefreshes();
   });
 }
