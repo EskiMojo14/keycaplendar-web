@@ -10,6 +10,8 @@ verified project decisions.
   admin bootstrap.
 - [Server responses](server-responses.md): CDN caching of signed-out
   documents, complete server renders, and `Server-Timing` diagnostics.
+- [Deploy previews](deploy-previews.md): Which pull requests get Netlify
+  Deploy Previews, and opting Dependabot pull requests in with a label.
 - [Catalogue seed](catalogue-seed.md): Repeatable sample import, production
   precautions, and isolated verification.
 - [Linting conventions](linting.md): Import boundaries and custom Oxlint rules
