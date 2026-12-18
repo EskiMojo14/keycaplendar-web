@@ -1,3 +1,5 @@
+import type Sharp from "sharp";
+
 import type { AppSupabaseClient } from "#types/supabase";
 
 import { avatarBucket, avatarUploadLimit } from "./account";
@@ -11,7 +13,7 @@ export class AvatarImageError extends Error {}
  * module from every server render, so a static import would load it on every cold start.
  */
 async function loadSharp() {
-  const { default: sharp } = await import("sharp");
+  const { default: sharp } = await importUntraced<{ default: typeof Sharp }>("sharp");
   return sharp;
 }
 
@@ -78,4 +80,9 @@ export async function removeAvatars({ storage, userId }: RemoveAvatarsOptions) {
   if (!paths.length) return;
   const { error: removeError } = await bucket.remove(paths);
   if (removeError) throw removeError;
+}
+
+// Experiment only: hides sharp from the function bundler.
+function importUntraced<T>(name: string): Promise<T> {
+  return import(/* @vite-ignore */ name);
 }

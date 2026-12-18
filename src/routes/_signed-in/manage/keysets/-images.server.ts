@@ -4,6 +4,8 @@ import * as http from "node:http";
 import * as https from "node:https";
 import * as net from "node:net";
 
+import type Sharp from "sharp";
+
 import { imageToSeedColors } from "#/shared/lib/palette/image-palette";
 
 const imageLimit = 8 * 1024 * 1024;
@@ -14,7 +16,7 @@ export class KeysetImageValidationError extends Error {}
  * module from every server render, so a static import would load it on every cold start.
  */
 async function loadSharp() {
-  const { default: sharp } = await import("sharp");
+  const { default: sharp } = await importUntraced<{ default: typeof Sharp }>("sharp");
   return sharp;
 }
 
@@ -219,4 +221,9 @@ export async function extractThumbnailSeeds(bytes: Buffer) {
 
   if (!data.some((channel, index) => index % 4 === 3 && channel === 255)) return [];
   return imageToSeedColors({ width: info.width, height: info.height, data });
+}
+
+// Experiment only: hides sharp from the function bundler.
+function importUntraced<T>(name: string): Promise<T> {
+  return import(/* @vite-ignore */ name);
 }
