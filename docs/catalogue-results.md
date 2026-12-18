@@ -99,13 +99,15 @@ sets or eagerly expanding all their designer memberships. Their existing
 client-grouping path remains available to callers with complete local data.
 Explore, Search and My Sets load the shared result stylesheet from the
 keyset-results component directory in their route heads.
-Explore, non-empty Search and My Sets wait for their first results page and
-palette stylesheets during server rendering and intent-based preloading.
-Other Explore and My Sets client navigations, including tab switches, read only
-cached results, so an uncached tab shows its results boundary's loading
-indicator instead of keeping the previous tab visible. Search does the same for
-in-place changes. In-place sort changes keep the current results visible while
-they load; see [Navigation](navigation.md).
+Explore and My Sets wait for their first results page and palette stylesheets
+only during server rendering. In the browser, intent preloads start the results
+query without waiting for it, because a navigation adopts an in-flight preload
+of the same route. Navigations read only cached results, so a tab that is still
+loading shows its results boundary's loading indicator instead of keeping the
+previous tab visible. Non-empty Search waits for its first page during server
+rendering and intent preloads, and reads only cached results for in-place
+changes. In-place sort changes keep the current results visible while they
+load; see [Navigation](navigation.md).
 
 Group headings include the total number of matching sets, such as **KAT (27)**,
 even when only part of that group has loaded. The RPC computes `group_count`

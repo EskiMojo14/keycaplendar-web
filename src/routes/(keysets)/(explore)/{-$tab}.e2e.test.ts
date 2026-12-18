@@ -467,6 +467,35 @@ test("sorting keeps the current results visible until the new order loads", asyn
   await expect(page.getByRole("article").first()).toBeVisible();
 });
 
+test("switching to a tab that is still loading shows its loading indicator instead of the previous tab", async ({
+  page,
+  testStack,
+}) => {
+  const requestStarted = Promise.withResolvers<void>();
+  const response = Promise.withResolvers<void>();
+  testStack.defer(() => response.resolve());
+  await page.route("**/rest/v1/rpc/keyset_results*", async (route) => {
+    if (route.request().postDataJSON()?.p_tab === "archive") {
+      requestStarted.resolve();
+      await response.promise;
+    }
+    await route.continue();
+  });
+  await page.goto("/timeline");
+  const previousResult = page.getByRole("article").first();
+  await expect(previousResult).toBeVisible();
+  // Hovering starts an intent preload, which the navigation adopts.
+  const archive = page.getByRole("link", { name: "Archive", exact: true });
+  await archive.hover();
+  await requestStarted.promise;
+  await archive.click();
+  await expect(page).toHaveURL(/\/archive/);
+  await expect(page.getByRole("progressbar", { name: "Loading sets" })).toBeVisible();
+  await expect(page.getByRole("article")).toHaveCount(0);
+  response.resolve();
+  await expect(page.getByRole("article").first()).toBeVisible();
+});
+
 test("filters remain available alongside the explore views", async ({
   explorePage,
   appBar,
