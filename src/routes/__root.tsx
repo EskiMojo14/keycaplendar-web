@@ -13,12 +13,11 @@ import {
 } from "@tanstack/react-router";
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
-import { useCallback, useEffect, useId, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useState } from "react";
 import type { ReactElement, ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 import * as v from "valibot";
 
-import NotFoundIllustration from "#/shared/assets/404.svg?react";
 import { Avatar } from "#/shared/components/avatar";
 import { Button, InternalLinkButton } from "#/shared/components/buttons/button";
 import { InternalLinkFab } from "#/shared/components/buttons/fab";
@@ -245,6 +244,8 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
   shellComponent: RootDocument,
 });
 
+// The artwork is over 100 kB, so load it only on pages that are not found.
+const NotFoundIllustration = lazy(() => import("#/shared/assets/404.svg?react"));
 const errorBackdrop = materialShape("SoftBurst");
 
 function RootError({ reset }: ErrorComponentProps) {
@@ -279,7 +280,11 @@ function RootNotFound() {
   return (
     <div {...rootFallbackBem({ modifiers: ["not-found"] })}>
       <EmptyState
-        icon={<NotFoundIllustration focusable="false" />}
+        icon={
+          <Suspense fallback={null}>
+            <NotFoundIllustration focusable="false" />
+          </Suspense>
+        }
         title={copy.fallback.notFound.title}
         headingLevel={1}
         supporting={copy.fallback.notFound.message}
