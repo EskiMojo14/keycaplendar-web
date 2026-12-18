@@ -10,6 +10,10 @@ export const serverFns = {
     "deleteUserFn": serverFnRef<typeof import("#/shared/lib/auth/index.ts")["deleteUserFn"]>("*/_serverFn/72ffb8def6153e86b06fd086cb184b443fa42463ba5ee307617322e7ec42399f"),
     "getCurrentAccountFn": serverFnRef<typeof import("#/shared/lib/auth/index.ts")["getCurrentAccountFn"]>("*/_serverFn/efbc4379079c6dfb94c7da120da4cd10b4abec693c23b0d3cd281603f0d76560"),
   },
+  "src/shared/lib/auth/profile.ts": {
+    "resetUserProfileFn": serverFnRef<typeof import("#/shared/lib/auth/profile.ts")["resetUserProfileFn"]>("*/_serverFn/2908dbcc4718f90c3a2ca7acff6b366a5475111234805c263c3fae86f25f5eec"),
+    "updateProfileFn": serverFnRef<typeof import("#/shared/lib/auth/profile.ts")["updateProfileFn"]>("*/_serverFn/40f5f35c0faa7a4463b3c09b68e3f6ed6ac4e67e307c5d3430e46a9f14b77d58"),
+  },
   "src/shared/lib/preferences.ts": {
     "getPreferencesFn": serverFnRef<typeof import("#/shared/lib/preferences.ts")["getPreferencesFn"]>("*/_serverFn/181cbb489a127035075ea587ee9864ab723fa033b8e115a255585de90fdfc7d3"),
     "setContrastPreferenceFn": serverFnRef<typeof import("#/shared/lib/preferences.ts")["setContrastPreferenceFn"]>("*/_serverFn/59c7ff0e10cb86ed91d9cc0996218c7d4907fa3a4c074a647091581390cdc227"),
