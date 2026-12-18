@@ -14,6 +14,8 @@ export class SignInPage extends PageObjectModel {
   checkEmailHeading = this.page.getByRole("heading", { name: "Check your email" });
   codeField = this.page.getByRole("textbox", { name: "Sign-in code" });
   codeButton = this.page.getByRole("button", { name: "Sign in", exact: true });
+  linkHeading = this.page.getByRole("heading", { name: "Finish signing in" });
+  linkButton = this.page.getByRole("button", { name: "Continue", exact: true });
 
   async requestEmail(email: string) {
     await this.emailField.fill(email);

@@ -18,6 +18,8 @@ import signInPanelCss from "./-components/sign-in-panel/index.css?url";
 const searchSchema = v.object({
   error: v.optional(v.string()),
   redirect: v.optional(v.string()),
+  /** An emailed link's token hash, which the person confirms before it is used. */
+  tokenHash: v.optional(v.string()),
 });
 
 // OAuth returns within minutes, but an emailed link stays valid for as long as its code.
@@ -52,7 +54,7 @@ function setDestinationCookie(value: string, maxAge: number) {
 
 // oxlint-disable-next-line react/only-export-components
 function SignIn() {
-  const { error: callbackError, redirect: destination } = Route.useSearch();
+  const { error: callbackError, redirect: destination, tokenHash } = Route.useSearch();
   const { supabase } = Route.useRouteContext();
   const dispatch = useAppDispatch();
 
@@ -69,6 +71,11 @@ function SignIn() {
     const value = returnTo ? encodeURIComponent(returnTo) : "";
     if (value.length > 3800) throw new Error("The sign-in return destination is too long.");
     setDestinationCookie(value, returnTo ? maxAge : 0);
+  }
+
+  function returnToDestination() {
+    const currentUrl = new URL(window.location.href);
+    window.location.assign(getReturnDestination(getReturnTo(), currentUrl));
   }
 
   return (
@@ -100,10 +107,23 @@ function SignIn() {
         if (error) throw error;
         // The code completed sign-in here, so the emailed link's destination is no longer needed.
         setDestinationCookie("", 0);
-        const currentUrl = new URL(window.location.href);
-        window.location.assign(getReturnDestination(getReturnTo(), currentUrl));
+        returnToDestination();
         return true;
       }}
+      verifyLink={
+        tokenHash
+          ? async () => {
+              const { error } = await supabase.auth.verifyOtp({
+                token_hash: tokenHash,
+                type: "email",
+              });
+              if (isAuthApiError(error) && error.code === "otp_expired") return false;
+              if (error) throw error;
+              returnToDestination();
+              return true;
+            }
+          : undefined
+      }
       onError={(message) => {
         dispatch(showSnackbar({ message, duration: null, sound: "error" }));
       }}

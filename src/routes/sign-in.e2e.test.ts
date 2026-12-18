@@ -202,6 +202,9 @@ userTest(
     const { link } = await mailbox.receive();
     expect(link.origin).toBe(new URL(page.url()).origin);
     await page.goto(link.toString());
+    await expect(signInPage.linkHeading).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    await signInPage.linkButton.click();
     await expect(page).toHaveURL(requestedPage);
     await expect(navigationBar.getLink("My Sets")).toBeVisible();
   },
@@ -219,21 +222,46 @@ userTest(
     await using otherContext = await browser.newContext();
     const otherPage = await otherContext.newPage();
     const otherNavigation = new NavigationBar(otherPage);
+    const otherSignIn = new SignInPage(otherPage);
     await otherPage.goto(link.toString());
+    await otherPage.waitForLoadState("networkidle");
+    await otherSignIn.linkButton.click();
     // The destination is remembered only by the browser that asked for the email.
     await expect(otherPage).toHaveURL("/");
     await expect(otherNavigation.getLink("My Sets")).toBeVisible();
   },
 );
 
-test("an invalid emailed sign-in link shows a retryable sign-in error", async ({
-  page,
-  signInPage,
-}) => {
+userTest(
+  "an emailed sign-in link still works after a mail scanner opens it",
+  async ({ page, browser, testUser, signInPage, navigationBar }) => {
+    await using mailbox = localMailbox(page, testUser.email);
+    await page.goto(requestedPage);
+    await page.waitForLoadState("networkidle");
+    await signInPage.requestEmail(testUser.email);
+    const { link } = await mailbox.receive();
+
+    await using scannerContext = await browser.newContext();
+    const scanned = await scannerContext.request.get(link.toString());
+    expect(scanned.ok()).toBe(true);
+
+    await page.goto(link.toString());
+    await page.waitForLoadState("networkidle");
+    await signInPage.linkButton.click();
+    await expect(page).toHaveURL(requestedPage);
+    await expect(navigationBar.getLink("My Sets")).toBeVisible();
+  },
+);
+
+test("an invalid emailed sign-in link asks for a new email", async ({ page, signInPage }) => {
   await page.goto("/auth/callback?token_hash=pkce_invalid&type=email");
   await expect(page).toHaveURL((url) => signInPage.matchesUrl(url));
-  await expect(signInPage.error).toHaveText("Sign-in failed. Please try again.");
-  await expect(signInPage.emailField).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await signInPage.linkButton.click();
+  await expect(signInPage.error).toHaveText(
+    "That sign-in link has expired or has already been used. Please sign in again.",
+  );
+  await expect(signInPage.emailField).toBeFocused();
 });
 
 databaseTest(

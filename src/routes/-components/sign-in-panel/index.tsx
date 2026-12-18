@@ -28,20 +28,28 @@ export interface SignInPanelProps {
    * redirects) or `false` when the code is incorrect or has expired. Reject for other failures.
    */
   verifyCode: (input: { email: string; code: string }) => Promise<boolean>;
+  /**
+   * Verifies an opened emailed link once the person confirms, and starts the panel on that step.
+   * Resolve `true` once signed in (the panel stays busy while the page redirects) or `false` when
+   * the link has expired or was already used. Reject for other failures.
+   */
+  verifyLink?: () => Promise<boolean>;
   /** Reports an action failure, such as by showing a snackbar. */
   onError: (message: string) => void;
 }
 
-type Step = { name: "email" } | { name: "code"; email: string };
+type Step = { name: "link" } | { name: "email" } | { name: "code"; email: string };
 
 export function SignInPanel({
   callbackError = false,
   signInWithGithub,
   sendEmail,
   verifyCode,
+  verifyLink,
   onError,
 }: SignInPanelProps) {
-  const [step, setStep] = useState<Step>({ name: "email" });
+  const [step, setStep] = useState<Step>(verifyLink ? { name: "link" } : { name: "email" });
+  const [linkExpired, setLinkExpired] = useState(false);
   const [email, setEmail] = useState("");
   const [codeError, setCodeError] = useState<string>();
   const [redirecting, setRedirecting] = useState(false);
@@ -56,6 +64,7 @@ export function SignInPanel({
   useEffect(() => {
     if (previousStep.current === step.name) return;
     previousStep.current = step.name;
+    if (step.name === "link") return;
     (step.name === "code" ? codeRef : emailRef).current?.focus();
   }, [step.name]);
 
@@ -97,6 +106,22 @@ export function SignInPanel({
     });
   }
 
+  function handleLink(verify: () => Promise<boolean>) {
+    startVerifying(async () => {
+      try {
+        if (await verify()) {
+          setRedirecting(true);
+          return;
+        }
+        setLinkExpired(true);
+        setStep({ name: "email" });
+      } catch (error) {
+        console.error("Could not verify the sign-in link.", error);
+        onError(copy.emailLink.verifyError);
+      }
+    });
+  }
+
   function handleGithub() {
     startGithub(async () => {
       try {
@@ -107,6 +132,38 @@ export function SignInPanel({
         onError(copy.signIn.githubError);
       }
     });
+  }
+
+  if (step.name === "link" && verifyLink) {
+    return (
+      <EmptyState
+        {...panelBem()}
+        backdrop={puffy}
+        icon={<MdSymbol>mark_email_read</MdSymbol>}
+        title={copy.emailLink.title}
+        headingLevel={2}
+        supporting={<p>{copy.emailLink.description}</p>}
+        action={
+          <div {...panelBem({ element: "methods" })}>
+            <Button
+              color="filled"
+              loading={verifying || redirecting}
+              icon={<MdSymbol>login</MdSymbol>}
+              onClick={() => handleLink(verifyLink)}
+            >
+              {copy.emailLink.continue}
+            </Button>
+            <Button
+              color="text"
+              disabled={verifying || redirecting}
+              onClick={() => setStep({ name: "email" })}
+            >
+              {copy.emailLink.otherMethod}
+            </Button>
+          </div>
+        }
+      />
+    );
   }
 
   if (step.name === "code") {
@@ -178,7 +235,9 @@ export function SignInPanel({
       supporting={
         <>
           <p>{copy.signIn.description}</p>
-          {callbackError && <p role="alert">{copy.signIn.callbackError}</p>}
+          {(linkExpired || callbackError) && (
+            <p role="alert">{linkExpired ? copy.emailLink.expired : copy.signIn.callbackError}</p>
+          )}
         </>
       }
       action={

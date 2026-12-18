@@ -22,6 +22,7 @@ const meta = preview.meta({
     signInWithGithub: { table: { disable: true } },
     sendEmail: { table: { disable: true } },
     verifyCode: { table: { disable: true } },
+    verifyLink: { table: { disable: true } },
     onError: { table: { disable: true } },
   },
   parameters: { layout: "fullscreen" },
@@ -139,5 +140,67 @@ export const GithubRedirecting = meta.story({
       "true",
     );
     await expect(canvas.getByRole("button", { name: "Continue with email" })).toBeDisabled();
+  },
+});
+
+const verifyLink = fn<NonNullable<SignInPanelProps["verifyLink"]>>(async () => true);
+
+export const LinkOpened = meta.story({
+  args: { verifyLink },
+  play: async ({ canvas, args }) => {
+    await expect(canvas.getByRole("heading", { name: "Finish signing in" })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Continue" })).toBeEnabled();
+    // Opening the link alone must not use it, as mail scanners open links too.
+    await expect(args.verifyLink).not.toHaveBeenCalled();
+  },
+});
+
+export const SignedInWithLink = meta.story({
+  args: { verifyLink },
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Continue" }));
+    await expect(args.verifyLink).toHaveBeenCalledOnce();
+    await expect(canvas.getByRole("button", { name: /^Continue/ })).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
+    await expect(canvas.getByRole("button", { name: "Sign in another way" })).toBeDisabled();
+    await expect(args.onError).not.toHaveBeenCalled();
+  },
+});
+
+export const ExpiredLink = meta.story({
+  args: { verifyLink: fn<NonNullable<SignInPanelProps["verifyLink"]>>(async () => false) },
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Continue" }));
+    await expect(await canvas.findByRole("alert")).toHaveTextContent(
+      "That sign-in link has expired or has already been used. Please sign in again.",
+    );
+    await expect(canvas.getByRole("textbox", { name: /Email/ })).toHaveFocus();
+    await expect(args.onError).not.toHaveBeenCalled();
+  },
+});
+
+export const LinkFailure = meta.story({
+  args: {
+    verifyLink: fn<NonNullable<SignInPanelProps["verifyLink"]>>(async () => {
+      throw new Error("Network unavailable");
+    }),
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Continue" }));
+    await expect(args.onError).toHaveBeenCalledWith("Could not sign in. Please try again.");
+    await expect(canvas.getByRole("heading", { name: "Finish signing in" })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Continue" })).toBeEnabled();
+  },
+});
+
+export const LinkOtherMethod = meta.story({
+  args: { verifyLink },
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Sign in another way" }));
+    await expect(canvas.getByRole("textbox", { name: /Email/ })).toHaveFocus();
+    await expect(canvas.queryByRole("alert")).not.toBeInTheDocument();
+    await expect(args.verifyLink).not.toHaveBeenCalled();
   },
 });

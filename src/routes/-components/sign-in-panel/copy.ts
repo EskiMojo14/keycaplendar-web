@@ -22,3 +22,12 @@ export const checkEmail = {
   verifyError: "Could not sign in. Please try again.",
   differentEmail: "Use a different email",
 } as const;
+
+export const emailLink = {
+  title: "Finish signing in",
+  description: "Continue to sign in with the link from your email.",
+  continue: "Continue",
+  otherMethod: "Sign in another way",
+  expired: "That sign-in link has expired or has already been used. Please sign in again.",
+  verifyError: "Could not sign in. Please try again.",
+} as const;

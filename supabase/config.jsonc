@@ -289,8 +289,9 @@
       //   "sender_name": "Admin"
       // },
 
-      // Email sign-in sends a link with a token hash and a code. The link is verified by
-      // /auth/callback, so it works in any browser. New accounts receive the confirmation template.
+      // Email sign-in sends a link with a token hash and a code. The link opens /auth/callback,
+      // and the sign-in page verifies it once the person continues, so it works in any browser.
+      // New accounts receive the confirmation template.
       "template": {
         "magic_link": {
           "subject": "Sign in to Keycaplendar",
