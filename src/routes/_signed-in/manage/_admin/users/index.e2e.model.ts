@@ -108,6 +108,7 @@ export class UsersPage extends PageObjectModel {
   /** Searches for a user and expands their details. */
   async openUser(nameOrEmail: string) {
     await this.search.fill(nameOrEmail);
+    await this.waitForSearchToSettle();
     await this.getUser(nameOrEmail).click();
   }
 

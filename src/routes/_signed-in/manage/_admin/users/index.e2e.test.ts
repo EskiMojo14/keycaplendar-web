@@ -484,6 +484,7 @@ adminTest(
 
     await usersPage.goto();
     await usersPage.search.fill(email);
+    await usersPage.waitForSearchToSettle();
     const editor = usersPage.getEditorToggle(email);
     await editor.click();
     await usersPage.cancelConfirmation.click();
@@ -906,6 +907,7 @@ adminTest(
   async ({ page, usersPage }) => {
     await usersPage.goto();
     await usersPage.search.fill("Alex");
+    await usersPage.waitForSearchToSettle();
     const designerFilter = usersPage.getRoleFilter("designer");
     await designerFilter.click();
     await usersPage.waitForSearchToSettle();
