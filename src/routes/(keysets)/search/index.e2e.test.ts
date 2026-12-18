@@ -339,7 +339,11 @@ authenticatedTest(
   "keeps search results visible while new favourites load",
   async ({ page, network, testStack }) => {
     await page.goto("/search?query=Mizu");
-    await expect(page.getByRole("button", { name: "Favourite WS Mizu" })).toBeVisible();
+    // Wait for the initial favourites, so the mock below only sees the new results' request.
+    await expect(page.getByRole("button", { name: "Favourite WS Mizu" })).toHaveAttribute(
+      "aria-disabled",
+      "false",
+    );
     const requestStarted = Promise.withResolvers<void>();
     const response = Promise.withResolvers<void>();
     testStack.defer(() => response.resolve());
@@ -965,7 +969,13 @@ authenticatedTest(
     await expect(favourite).toHaveCount(1);
     await page.clock.pauseAt(new Date());
     await favourite.click();
-    await page.clock.runFor(400);
+    // Saving passes through zero-delay timers after the debounce, which a paused clock holds back.
+    await expect
+      .poll(async () => {
+        await page.clock.runFor(100);
+        return addCount;
+      })
+      .toBe(1);
     await started.promise;
     await expect(favourite).toBePressed();
     await favourite.click();
@@ -976,6 +986,8 @@ authenticatedTest(
     await expect(favourite).toBePressed();
     await page.clock.runFor(400);
     expect(removeStarted).toBe(false);
+    // Let the remaining saves and query updates run in real time.
+    await page.clock.resume();
     response.resolve();
     await expect
       .poll(async () => {
