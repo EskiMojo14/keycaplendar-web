@@ -91,9 +91,25 @@ export const expect = baseExpect.extend({
 interface GlobalFixtures {
   testStack: AsyncDisposableStack;
   network: NetworkFixture;
+  externalImages: void;
 }
 
+const localHostnames = new Set(["127.0.0.1", "localhost"]);
+const imagePathname = /\.(?:avif|gif|jpe?g|png|svg|webp)$/i;
+
 export const test = playwrightTest.extend<GlobalFixtures>({
+  // Seeded keysets use images on third-party hosts, and a slow host delays
+  // the page's load event. Serve a local image for them instead.
+  externalImages: [
+    async ({ context }, provide) => {
+      await context.route(
+        (url) => !localHostnames.has(url.hostname) && imagePathname.test(url.pathname),
+        (route) => route.fulfill({ path: "test/common/fixtures/kat-lich.png" }),
+      );
+      await provide();
+    },
+    { auto: true },
+  ],
   // oxlint-disable-next-line no-empty-pattern
   testStack: async ({}, provide) => {
     await using stack = new AsyncDisposableStack();

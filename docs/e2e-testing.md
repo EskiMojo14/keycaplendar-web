@@ -126,6 +126,12 @@ loops between concurrently open test tabs; server errors remain in its output.
 It also disables the application's development MSW interception using
 `VITE_E2E=true`, so Playwright can intercept browser requests itself.
 
+Every test serves `test/common/fixtures/kat-lich.png` in place of images from
+non-local hosts, such as seeded keyset images. Navigation waits for the page's
+load event, so a slow third-party image host would otherwise time out tests.
+Routes a test registers itself, on the page or through `network`, take
+precedence.
+
 Tests can request the `network` fixture from `test` or `createTest` to register
 MSW handlers with `network.use()`. It uses the official `@msw/playwright`
 integration and passes unhandled requests through; handlers and interception
