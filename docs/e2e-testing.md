@@ -255,6 +255,65 @@ user-facing assertions in the test. Add shared fixtures and helpers under
 `e2e/fixtures/` and `e2e/helpers/` when the suite needs them. Tests run against
 Chromium using the project's desktop viewport.
 
+## Write tests with object models
+
+Every route or shared component that an E2E test interacts with should have an
+object model. Before writing a test, look for an existing `*.e2e.model.ts`
+beside the route or component, and extend it rather than writing locators in
+the test. Add a model when one does not exist yet.
+
+Use these rules when writing or reviewing a test:
+
+- **No ad hoc UI locators in tests.** If a test calls `page.getByRole`,
+  `page.getByText` or `page.locator` for application UI, move that locator to
+  the owning model. Locators that are not part of the UI, such as
+  `meta[name="robots"]`, or that only exist to work around a one-off
+  implementation detail, may stay in the test with a comment.
+- **Derive accessible names from copy.** Import the route's or component's copy
+  module and build names from it, such as `copy.searchLabel` or
+  `copy.deleteLabel(name)`, so copy changes update the model rather than every
+  test. Test data, such as the name of a seeded record, stays in the test.
+- **Expose fixed elements as properties** (`search`, `createButton`,
+  `noResults`) and **parameterised elements as `getX()` methods**
+  (`getEditButton(name)`, `getRoleFilter(role)`). Accept the application's own
+  types, such as `Role` or `SortBy`, rather than display labels.
+- **Scope related controls together.** Give a dialog or other region an object
+  with a `root` locator and its controls, such as `dialog.name`,
+  `dialog.submit` and `dialog.cancel`, so its controls cannot match another
+  dialog's buttons. Assert visibility against `dialog.root`.
+- **Name actions after user intent** and compose several steps, such as
+  `openCreateDialog()`, `deleteItem(name)` or `sortUsersBy("name")`. An action
+  may wait for the state the next step needs, but scenario outcomes belong to
+  the test as `expect` assertions.
+- **Navigate through models.** Use `model.goto()` for direct navigation,
+  `tab.select()` for tabbed navigation, and model links such as
+  `managePage.dataLink`. When the test expects a redirect, call
+  `goto({ expectTitle: false })` and assert the destination URL in the test.
+- **Share a base for families of pages.** When several routes have the same
+  structure, put the common model in the layout route's model and subclass it
+  per route. `DataListPage` does this for the Data management sections.
+- **Use component models for shared UI.** Snackbars, the navigation bar, the
+  app bar and the Manage back button have models; register them as fixtures
+  instead of locating their contents in the page model or test.
+
+Model fields are initialised before a subclass constructor body runs. When a
+base model's locators depend on subclass values, pass those values to the base
+constructor, as `DataListPage` does, or define the dependent locators as
+getters, as `TabObjectModel` does.
+
+When a test iterates over several pages with the same model contract, list the
+model classes in the test and construct each one with the test's `page`:
+
+```ts
+for (const { title, Model } of sections) {
+  await test.step(title, async () => {
+    const dataPage = new Model(page);
+    await dataPage.tab.select();
+    await expect(dataPage.emptyTitle).toBeVisible();
+  });
+}
+```
+
 ## Shared object models
 
 The model hierarchy in `e2e/fixtures/base.ts` provides:
@@ -262,7 +321,8 @@ The model hierarchy in `e2e/fixtures/base.ts` provides:
 - `ObjectModel`: the internal owner of the Playwright page.
 - `ComponentObjectModel`: shared `main` and `documentElement` locators.
 - `PageObjectModel`: a page URL and title, `goto(options)` with a title
-  assertion, and pathname matching through `matchesUrl`.
+  assertion, and pathname matching through `matchesUrl`. Pass
+  `expectTitle: false` to `goto` when the page is expected to redirect.
 - `TabObjectModel`: a parent with a `tabs` locator, a tab name and URL, and
   `select()` which verifies navigation, selection, and visible panel content.
   Tab locators are getters so subclass names are initialized before lookup.
@@ -281,8 +341,17 @@ Component models live beside the components in `*.e2e.model.ts` files.
 hydration; use it for preference scenarios rather than repeating locators.
 
 `Snackbar` scopes `getMessage(text)` to the visible notification surface, excluding
-the separate live announcement. Use `dismissButton` for keyboard or pointer
-dismissal and `surface` to assert that the notification has closed.
+the separate live announcement. Use `getAction(name)` for action buttons such as
+Retry, `dismissButton` for keyboard or pointer dismissal and `surface` to assert
+that the notification has closed.
+
+The Manage area has `ManagePage`, the `ManageBack` component model and
+`UsersPage`. Data management sections extend `DataManagementPage` from
+`manage/data/route.e2e.model.ts`, which provides the section tabs, search,
+pagination and no-results state. Sections listing named items extend
+`DataListPage`, which adds creation, editing, deletion and per-item lookups;
+each section supplies its dialogs with any extra fields. Colours has two kinds
+of item, so `ColoursPage` extends `DataManagementPage` directly.
 
 Register multiple models in one `createTest` map when a scenario spans pages or components;
 each fixture is constructed with the same test-scoped Playwright page.
