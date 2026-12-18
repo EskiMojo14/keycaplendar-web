@@ -3,14 +3,13 @@
  * https://github.com/EskiMojo14/eskimojo/blob/main/vite/symbols.ts
  * Copyright (c) 2026 eskimojo. Licensed under MIT; see THIRD_PARTY_NOTICES.
  */
-import * as nodeModule from "node:module";
 import * as nodeUrl from "node:url";
 
 import { runnerImport, type Plugin } from "vite-plus";
 
 import { symbolsUrl } from "../src/shared/components/symbol";
 
-const jsxCallNamePattern = /^(?:_?jsx(?:s|DEV)?\d*|createElement)$/;
+const sourcePattern = /\.[jt]sx$/;
 
 interface Options {
   /** Names used in interpolated children, which cannot be extracted statically. */
@@ -22,21 +21,28 @@ interface Options {
   knownSymbolsModule?: string;
 }
 
-function isNode(value: unknown): value is Record<string, unknown> {
+type AstNode = Record<string, unknown>;
+
+function isNode(value: unknown): value is AstNode {
   return typeof value === "object" && value !== null && "type" in value;
-}
-
-function nameOf(node: unknown): unknown {
-  if (!isNode(node)) return undefined;
-
-  return node.type === "Identifier" ? node.name : node.value;
 }
 
 function collectSymbols(node: unknown, symbols: Set<string>): boolean {
   if (!isNode(node)) return false;
 
+  if (node.type === "JSXExpressionContainer") return collectSymbols(node.expression, symbols);
+
   if (typeof node.value === "string") {
     symbols.add(node.value.trim());
+    return true;
+  }
+
+  if (node.type === "TemplateLiteral" && Array.isArray(node.quasis) && node.quasis.length === 1) {
+    const [quasi] = node.quasis;
+    const cooked = isNode(quasi) && isNode(quasi.value) ? quasi.value.cooked : undefined;
+    if (typeof cooked !== "string") return false;
+
+    symbols.add(cooked.trim());
     return true;
   }
 
@@ -48,59 +54,76 @@ function collectSymbols(node: unknown, symbols: Set<string>): boolean {
   return consequentKnown && alternateKnown;
 }
 
-function visit(node: unknown, onCall: (node: Record<string, unknown>) => void): void {
+function visit(node: unknown, onElement: (node: AstNode) => void): void {
   if (!isNode(node)) return;
 
-  if (node.type === "CallExpression") onCall(node);
+  if (node.type === "JSXElement") onElement(node);
 
   for (const value of Object.values(node)) {
     if (Array.isArray(value)) {
-      for (const child of value) visit(child, onCall);
+      for (const child of value) visit(child, onElement);
       continue;
     }
 
-    visit(value, onCall);
+    visit(value, onElement);
   }
 }
 
-function findPropNode(call: Record<string, unknown>, prop: string): unknown {
-  const args = call.arguments;
-  if (!Array.isArray(args)) return undefined;
+function getAttributes(element: AstNode): Array<AstNode> {
+  const opening = element.openingElement;
+  if (!isNode(opening) || !Array.isArray(opening.attributes)) return [];
 
-  const properties = isNode(args[1]) ? args[1].properties : undefined;
-  if (!Array.isArray(properties)) return undefined;
+  return opening.attributes.filter(isNode);
+}
 
-  const property = properties.find(
-    (candidate: unknown) => isNode(candidate) && nameOf(candidate.key) === prop,
+function isMdSymbol(element: AstNode): boolean {
+  const opening = element.openingElement;
+  if (!isNode(opening) || !isNode(opening.name)) return false;
+
+  return opening.name.type === "JSXIdentifier" && opening.name.name === "MdSymbol";
+}
+
+function findAttribute(element: AstNode, name: string): AstNode | undefined {
+  return getAttributes(element).find(
+    (attribute) =>
+      attribute.type === "JSXAttribute" && isNode(attribute.name) && attribute.name.name === name,
   );
-
-  return isNode(property) ? property.value : undefined;
 }
 
-function findChildNode(call: Record<string, unknown>, name: string): unknown {
-  if (name === "createElement") {
-    const args = call.arguments;
-    return Array.isArray(args) ? args[2] : undefined;
-  }
+/** The node holding the element's children, or `undefined` when they are not a single value. */
+function findChildNode(element: AstNode): unknown {
+  const children = Array.isArray(element.children)
+    ? element.children.filter(
+        (child: unknown) =>
+          isNode(child) &&
+          !(child.type === "JSXText" && typeof child.value === "string" && !child.value.trim()),
+      )
+    : [];
 
-  return findPropNode(call, "children");
+  if (children.length === 1) return children[0];
+  if (children.length) return undefined;
+
+  return findAttribute(element, "children")?.value;
 }
 
-/** Whether the call site declares its dynamic children registered with a literal `registered` prop. */
-function isMarkedRegistered(call: Record<string, unknown>): boolean {
-  const registered = findPropNode(call, "registered");
+/** Whether the element declares its dynamic children registered with a literal `registered` prop. */
+function isMarkedRegistered(element: AstNode): boolean {
+  const attribute = findAttribute(element, "registered");
+  if (!attribute) return false;
 
-  return isNode(registered) && registered.value === true;
+  const value = attribute.value;
+  if (value === null) return true;
+
+  return isNode(value) && isNode(value.expression) && value.expression.value === true;
 }
 
-function getSymbolName(call: Record<string, unknown>): unknown {
-  const callee = call.callee;
+function getLocation(code: string, position: number) {
+  const precedingLines = code.slice(0, position).split("\n");
 
-  if (isNode(callee) && callee.type === "MemberExpression") {
-    return nameOf(callee.property);
-  }
-
-  return nameOf(callee);
+  return {
+    line: precedingLines.length,
+    column: precedingLines.at(-1)?.length ?? 0,
+  };
 }
 
 export default function materialSymbols({
@@ -112,7 +135,7 @@ export default function materialSymbols({
   return [
     {
       name: "used-symbols:collect",
-      enforce: "post",
+      enforce: "pre",
       apply: "build",
       async buildStart() {
         usedSymbols.clear();
@@ -134,51 +157,29 @@ export default function materialSymbols({
           usedSymbols.add(name);
         }
       },
+      // Collect from the authored JSX, before the React Compiler can move children
+      // out of the element and before production builds drop source maps.
       transform(code, id) {
-        if (!code.includes("MdSymbol")) return;
+        const [file = id, query] = id.split("?");
+        // Query variants, such as route code splits, derive from a file collected without one.
+        if (query !== undefined || !sourcePattern.test(file) || !code.includes("MdSymbol")) return;
 
-        visit(this.parse(code), (call) => {
-          const name = getSymbolName(call);
-          const args = call.arguments;
+        const lang = file.endsWith(".tsx") ? "tsx" : "jsx";
 
-          if (
-            typeof name !== "string" ||
-            !jsxCallNamePattern.test(name) ||
-            !Array.isArray(args) ||
-            nameOf(args[0]) !== "MdSymbol"
-          )
-            return;
+        visit(this.parse(code, { lang }), (element) => {
+          if (!isMdSymbol(element)) return;
 
-          const children = findChildNode(call, name);
-          if (collectSymbols(children, usedSymbols) || isMarkedRegistered(call)) return;
+          const children = findChildNode(element);
+          if (collectSymbols(children, usedSymbols) || isMarkedRegistered(element)) return;
 
-          const position = isNode(children) ? children.start : call.start;
-          const precedingLines =
-            typeof position === "number" ? code.slice(0, position).split("\n") : undefined;
-          const generatedLine = (precedingLines?.length ?? 1) - 1;
-          const generatedColumn = precedingLines?.at(-1)?.length ?? 0;
-          const combinedSourcemap = this.getCombinedSourcemap();
-          const original = new nodeModule.SourceMap({
-            sourceRoot: "",
-            ...combinedSourcemap,
-            sources: combinedSourcemap.sources.map((source) => source ?? ""),
-          }).findEntry(generatedLine, generatedColumn);
-          const location =
-            "originalLine" in original
-              ? {
-                  file: original.originalSource.startsWith("file:")
-                    ? nodeUrl.fileURLToPath(original.originalSource)
-                    : original.originalSource,
-                  line: original.originalLine + 1,
-                  column: original.originalColumn,
-                }
-              : { file: id, line: generatedLine + 1, column: generatedColumn };
+          const position = isNode(children) ? children.start : element.start;
+          const { line, column } = getLocation(code, typeof position === "number" ? position : 0);
 
           this.warn({
             id,
-            loc: location,
+            loc: { file, line, column },
             message:
-              `${location.file}:${location.line}:${location.column + 1}: ` +
+              `${file}:${line}:${column + 1}: ` +
               "Unresolved dynamic MdSymbol children; add all possible names to vite/known-symbols.ts and pass `registered`.",
           });
         });
