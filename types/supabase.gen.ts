@@ -728,6 +728,7 @@ export type Database = {
           avatar_path: string | null;
           avatar_source: Database["public"]["Enums"]["avatar_source"];
           display_name: string | null;
+          profile_reset_at: string | null;
           user_id: string;
         };
         ComputedFields: never;
@@ -736,6 +737,7 @@ export type Database = {
           avatar_path?: string | null;
           avatar_source?: Database["public"]["Enums"]["avatar_source"];
           display_name?: string | null;
+          profile_reset_at?: string | null;
           user_id: string;
         };
         Update: {
@@ -743,6 +745,7 @@ export type Database = {
           avatar_path?: string | null;
           avatar_source?: Database["public"]["Enums"]["avatar_source"];
           display_name?: string | null;
+          profile_reset_at?: string | null;
           user_id?: string;
         };
         Relationships: [];

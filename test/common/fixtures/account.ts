@@ -21,6 +21,7 @@ export function testAccount({
       display_name: null,
       avatar_source: "provider",
       avatar_path: null,
+      profile_reset_at: null,
       ...metadata,
     },
     roles: new Set(roles),

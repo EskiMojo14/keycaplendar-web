@@ -16,7 +16,7 @@ export const getCurrentAccountFn = createServerFn({ method: "GET" })
     if (!claims) return null;
     const { data: metadata, error } = await context.supabase
       .from("user_metadata")
-      .select("avatar_color, display_name, avatar_source, avatar_path")
+      .select("avatar_color, display_name, avatar_source, avatar_path, profile_reset_at")
       .eq("user_id", claims.sub)
       .single();
     if (error) throw error;

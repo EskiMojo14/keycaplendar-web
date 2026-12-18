@@ -12,7 +12,7 @@ export type AvatarSource = Enums<"avatar_source">;
 
 export type AccountMetadata = Pick<
   Tables<"user_metadata">,
-  "avatar_color" | "display_name" | "avatar_source" | "avatar_path"
+  "avatar_color" | "display_name" | "avatar_source" | "avatar_path" | "profile_reset_at"
 >;
 
 export const avatarBucket = "avatars";
@@ -102,6 +102,7 @@ export function isSameAccount(first: Account | null, second: Account | null): bo
     first.metadata.display_name === second.metadata.display_name &&
     first.metadata.avatar_source === second.metadata.avatar_source &&
     first.metadata.avatar_path === second.metadata.avatar_path &&
+    first.metadata.profile_reset_at === second.metadata.profile_reset_at &&
     first.roles.size === second.roles.size &&
     first.roles.isSubsetOf(second.roles)
   );

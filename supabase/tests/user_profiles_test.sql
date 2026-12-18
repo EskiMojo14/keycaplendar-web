@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(21);
+SELECT plan(24);
 
 INSERT INTO auth.users (id, email, raw_user_meta_data)
 VALUES
@@ -149,6 +149,35 @@ SELECT results_eq(
     WHERE user_id = '11111111-bbbb-bbbb-bbbb-bbbbbbbbbbbb'$$,
   $$VALUES (NULL::text, 'provider'::text, NULL::text)$$,
   'resetting restores the provider profile'
+);
+SELECT isnt(
+  (SELECT profile_reset_at FROM public.user_metadata
+   WHERE user_id = '11111111-bbbb-bbbb-bbbb-bbbbbbbbbbbb'),
+  NULL,
+  'resetting records when the profile was reset'
+);
+
+SET LOCAL ROLE authenticated;
+SET LOCAL request.jwt.claim.sub = '11111111-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
+UPDATE public.user_metadata SET profile_reset_at = NULL;
+RESET ROLE;
+SELECT is(
+  (SELECT profile_reset_at FROM public.user_metadata
+   WHERE user_id = '11111111-bbbb-bbbb-bbbb-bbbbbbbbbbbb'),
+  NULL,
+  'users can clear the reset notice'
+);
+
+SET LOCAL ROLE authenticated;
+SET LOCAL request.jwt.claim.sub = '22222222-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
+UPDATE public.user_metadata SET profile_reset_at = pg_catalog.now()
+WHERE user_id = '11111111-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
+RESET ROLE;
+SELECT is(
+  (SELECT profile_reset_at FROM public.user_metadata
+   WHERE user_id = '11111111-bbbb-bbbb-bbbb-bbbbbbbbbbbb'),
+  NULL,
+  'other users cannot set someone else''s reset notice'
 );
 
 SET LOCAL ROLE anon;

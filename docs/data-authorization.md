@@ -570,6 +570,16 @@ URLs can be cached indefinitely. There are no client storage policies. After
 saving, it removes the user's other stored avatars. An image that cannot be
 decoded returns an `invalid-image` result for the dialog to explain.
 
+Admins can reset a profile from the expanded user item in Manage. The
+`admin_reset_user_profile` RPC checks the caller's admin role, restores the
+provider name and picture, and records `profile_reset_at`; the
+`resetUserProfileFn` server function then removes the user's uploaded avatars.
+The admin users RPC's `has_custom_profile` enables the action only when there
+is something to reset. Users may clear their own `profile_reset_at`. The next
+time the app loads for them, a persistent snackbar explains the reset and
+offers **Edit profile**, and the app clears the timestamp so the notice is shown
+once. Saving a profile clears it too.
+
 `getAccount` in [`account.ts`](../src/shared/lib/auth/account.ts) resolves the
 shown name and picture: the user's choice, then the provider's, then the email.
 The admin users RPC applies the same precedence. Profiles are not yet visible
