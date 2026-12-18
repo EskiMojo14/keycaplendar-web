@@ -47,6 +47,7 @@ jobs:
         run: vp install
 
       - name: Create Pull Request
+        id: cpr
         if: steps.pick.outputs.version != ''
         uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         with:
@@ -66,3 +67,11 @@ jobs:
             The workflow ran `vp upgrade`, `vp migrate --no-interactive`, and `vp install`. The pull request's CI runs the project builds, checks, and tests.
           branch: chore/bump-vite-plus
           delete-branch: true
+
+      # The "Require CI" ruleset holds the merge until the CI jobs pass.
+      - name: Enable automerge
+        if: steps.pick.outputs.version != '' && steps.cpr.outputs.pull-request-url != ''
+        run: gh pr merge --auto --rebase "$PR_URL"
+        env:
+          PR_URL: ${{ steps.cpr.outputs.pull-request-url }}
+          GH_TOKEN: ${{ secrets.BOT_GH_TOKEN }}
