@@ -5,9 +5,8 @@ import {
   adminDesignersKey,
   adminUsersKey,
 } from "#/routes/_signed-in/manage/_admin/users/-components/list/queries";
-import { isKeysetFamilyQuery } from "#/shared/lib/keyset-query-keys";
+import { invalidateCatalogueData } from "#/routes/_signed-in/manage/data/-invalidate";
 import { batchQuery, retryTransactionRollback } from "#/shared/lib/supabase";
-import { promiseAllKeyed } from "#/utils";
 import type { AppSupabaseClient, FunctionReturn } from "#types/supabase";
 
 export type Designer = FunctionReturn<"designer_management_list">[number];
@@ -20,17 +19,14 @@ export function getAllDesigners(supabase: AppSupabaseClient) {
   });
 }
 
-async function invalidateDesigners(client: QueryClient, supabase: AppSupabaseClient) {
-  await promiseAllKeyed({
-    designers: client.invalidateQueries({ queryKey: getAllDesigners(supabase).queryKey }),
-    filters: client.invalidateQueries({
-      queryKey: catalogueFilterOptions(supabase, "designers").queryKey,
-    }),
-    adminDesigners: client.invalidateQueries({ queryKey: adminDesignersKey }),
-    adminUsers: client.invalidateQueries({ queryKey: adminUsersKey }),
-    keysets: client.invalidateQueries({
-      predicate: isKeysetFamilyQuery,
-    }),
+function invalidateDesigners(client: QueryClient, supabase: AppSupabaseClient) {
+  return invalidateCatalogueData(client, {
+    queryKeys: [
+      getAllDesigners(supabase).queryKey,
+      catalogueFilterOptions(supabase, "designers").queryKey,
+      adminDesignersKey,
+      adminUsersKey,
+    ],
   });
 }
 

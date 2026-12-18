@@ -1,9 +1,8 @@
 import { mutationOptions, queryOptions, type QueryClient } from "@tanstack/react-query";
 
 import { catalogueFilterOptions } from "#/routes/(keysets)/(explore)/-queries";
-import { isKeysetFamilyQuery } from "#/shared/lib/keyset-query-keys";
+import { invalidateCatalogueData } from "#/routes/_signed-in/manage/data/-invalidate";
 import { batchQuery, retryTransactionRollback } from "#/shared/lib/supabase";
-import { promiseAllKeyed } from "#/utils";
 import type { AppSupabaseClient, Database } from "#types/supabase";
 
 export type Vendor = Database["public"]["Tables"]["vendors"]["Row"] & {
@@ -26,18 +25,13 @@ export function getAllVendors(supabase: AppSupabaseClient) {
   });
 }
 
-async function invalidateVendors(client: QueryClient, supabase: AppSupabaseClient) {
-  await promiseAllKeyed({
-    vendors: client.invalidateQueries({ queryKey: getAllVendors(supabase).queryKey }),
-    filter: client.invalidateQueries({
-      queryKey: catalogueFilterOptions(supabase, "vendors").queryKey,
-    }),
-    regions: client.invalidateQueries({
-      queryKey: catalogueFilterOptions(supabase, "regions").queryKey,
-    }),
-    keysets: client.invalidateQueries({
-      predicate: isKeysetFamilyQuery,
-    }),
+function invalidateVendors(client: QueryClient, supabase: AppSupabaseClient) {
+  return invalidateCatalogueData(client, {
+    queryKeys: [
+      getAllVendors(supabase).queryKey,
+      catalogueFilterOptions(supabase, "vendors").queryKey,
+      catalogueFilterOptions(supabase, "regions").queryKey,
+    ],
   });
 }
 

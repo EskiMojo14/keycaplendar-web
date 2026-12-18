@@ -1,8 +1,7 @@
 import { mutationOptions, queryOptions, type QueryClient } from "@tanstack/react-query";
 
-import { isKeysetFamilyQuery } from "#/shared/lib/keyset-query-keys";
+import { invalidateCatalogueData } from "#/routes/_signed-in/manage/data/-invalidate";
 import { batchQuery } from "#/shared/lib/supabase";
-import { promiseAllKeyed } from "#/utils";
 import type { AppSupabaseClient, Tables } from "#types/supabase";
 
 export type Material = Tables<"materials"> & { keyset_count: number; profile_count: number };
@@ -30,13 +29,9 @@ export function getAllMaterials(supabase: AppSupabaseClient) {
   });
 }
 
-async function invalidateMaterials(client: QueryClient, supabase: AppSupabaseClient) {
-  await promiseAllKeyed({
-    materials: client.invalidateQueries({ queryKey: getAllMaterials(supabase).queryKey }),
-    keysets: client.invalidateQueries({
-      predicate: isKeysetFamilyQuery,
-    }),
-    profiles: client.invalidateQueries({ queryKey: ["profiles"] }),
+function invalidateMaterials(client: QueryClient, supabase: AppSupabaseClient) {
+  return invalidateCatalogueData(client, {
+    queryKeys: [getAllMaterials(supabase).queryKey, ["profiles"]],
   });
 }
 
