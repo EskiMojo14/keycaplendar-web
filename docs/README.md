@@ -12,6 +12,8 @@ verified project decisions.
   documents, complete server renders, and `Server-Timing` diagnostics.
 - [Dependency updates](dependency-updates.md): Dependabot and toolchain bump
   workflows, required CI checks, and automerge.
+- [Database migrations](database-migrations.md): How migrations reach
+  production, the workflow's required settings, and ordering with deploys.
 - [Deploy previews](deploy-previews.md): Which pull requests get Netlify
   Deploy Previews, and opting Dependabot pull requests in with a label.
 - [Catalogue seed](catalogue-seed.md): Repeatable sample import, production
