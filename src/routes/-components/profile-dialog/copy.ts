@@ -19,3 +19,8 @@ export const profile = {
   save: "Save",
   error: "Could not save your profile. Please try again.",
 } as const;
+
+export const resetNotice = {
+  message: "An admin reset your display name and profile picture.",
+  action: "Edit profile",
+} as const;

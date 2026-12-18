@@ -65,6 +65,8 @@ export const updateProfileFn = createServerFn({ method: "POST" })
       .update({
         display_name: data.displayName,
         avatar_source: data.avatarSource,
+        // Saving a profile also acknowledges any earlier reset by an admin.
+        profile_reset_at: null,
         ...((data.avatarSource !== "custom" || uploadedPath) && { avatar_path: uploadedPath }),
       })
       .eq("user_id", userId)

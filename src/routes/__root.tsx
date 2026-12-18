@@ -90,6 +90,7 @@ import { tabsSchema as exploreTabsSchema } from "./(keysets)/(explore)/-constant
 import { DeleteAccountDialog } from "./-components/delete-account-dialog";
 import * as deleteAccountCopy from "./-components/delete-account-dialog/copy";
 import { ProfileDialog } from "./-components/profile-dialog";
+import { useProfileResetNotice } from "./-components/profile-dialog/use-profile-reset-notice";
 import * as copy from "./-copy";
 import { tabsSchema as mySetsTabsSchema } from "./_signed-in/my-sets/-constants";
 import { tabsSchema as statisticsTabsSchema } from "./statistics/-constants";
@@ -360,6 +361,7 @@ function AccountAction({ account }: { account: Account | null }) {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [profileDialogOpen, setProfileDialogOpen] = useState(false);
   const identityId = useId();
+  useProfileResetNotice({ account, onEdit: () => setProfileDialogOpen(true) });
 
   async function returnHome() {
     try {
