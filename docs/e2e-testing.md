@@ -175,16 +175,20 @@ network.use(
 
 Authenticated tests create a unique local Auth user, establish a session with
 the Supabase SDK, and delete that user afterward. They exercise session and
-navigation behavior. The GitHub sign-in test checks the actual authorization
-request and uses a local email PKCE flow with the same challenge to exercise
-the callback and session exchange without contacting GitHub. It reads and
-deletes only its disposable user's Mailpit message; GitHub's authorization
-screen and provider integration are not tested.
+navigation behavior. The GitHub sign-in tests register
+`testStack.use(await localOAuth(page, email))`, which until disposed checks the actual authorization request and uses a local email PKCE flow with
+the same challenge to exercise the callback and code exchange without
+contacting GitHub. It depends on Auth's internal OTP and verification
+endpoints, so keep it to the sign-in tests. GitHub's authorization screen and
+provider integration are not tested.
 
-Email sign-in tests read the link and code from Mailpit with
-`localMailbox(page, email)` from `e2e/fixtures/local-sign-in.ts`. Declare it
-with `await using` so the user's messages are deleted afterwards;
-`receive()` waits for one email, parses it, and deletes it.
+Tests that need to sign in through the UI partway through, such as to switch
+accounts, use `signInWithLocalEmail(page, email)`, which signs in with an
+emailed code and waits for the home page. Email sign-in tests read the link
+and code from Mailpit with `localMailbox(page, email)`. Both are in
+`e2e/fixtures/local-sign-in.ts`. Declare a mailbox with `await using` so the
+user's messages are deleted afterwards; `receive()` waits for one email,
+parses it, and deletes it.
 
 Extend `test` or a `createTest` instance with `authenticationFixtures` for tests that
 need a signed-in user. It automatically sets up a new session for each test.
