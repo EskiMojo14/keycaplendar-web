@@ -139,7 +139,11 @@ precedence.
 The load event does not mean React has hydrated the page. `click()` and
 web-first assertions wait for actionable, user-visible state, but key presses
 after `focus()` and direct DOM changes do not. Before pressing keys on a control
-that starts disabled, such as a saved-set toggle, assert `toBeEnabled()`. Do
+that starts disabled, such as a saved-set toggle, assert `toBeEnabled()`.
+Clicking a link before hydration loads the destination as a new document, so
+the server renders its data and `network` mocks cannot intercept it. Before
+clicking through to a page whose browser requests a test mocks, wait for
+client-only state, such as enabled favourite buttons. Do
 not insert or change nodes in server-rendered markup: a Suspense boundary may
 hydrate later, such as when a click reaches it, and the mismatch makes React
 replace its content. Seed the data the scenario needs instead.

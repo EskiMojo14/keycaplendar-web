@@ -585,6 +585,9 @@ authenticatedTest(
   async ({ page, network }) => {
     await page.setViewportSize({ width: 390, height: 800 });
     await page.goto("/search?query=Mizu");
+    // Favourites load after hydration. A click before it reloads the page and renders
+    // saved-set status on the server, which the mock below cannot intercept.
+    await expect(page.getByRole("button", { name: "Favourite WS Mizu" })).toBeEnabled();
     const requestStarted = Promise.withResolvers<void>();
     using response = createDisposablePromise();
     network.use(
@@ -614,6 +617,9 @@ authenticatedTest(
     using response = createDisposablePromise();
     let failing = true;
     await page.goto("/search?query=Mizu");
+    // Favourites load after hydration. A click before it reloads the page and renders
+    // saved-set status on the server, which the mock below cannot intercept.
+    await expect(page.getByRole("button", { name: "Favourite WS Mizu" })).toBeEnabled();
     network.use(
       http.get("*/rest/v1/user_keysets", async () => {
         await response.promise;
