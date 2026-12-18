@@ -3,6 +3,7 @@ import * as crypto from "node:crypto";
 import { http, HttpResponse, passthrough } from "msw";
 
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
+import { StatisticsPage } from "#/routes/statistics/$tab.e2e.model";
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
 import { code } from "#/utils";
@@ -20,7 +21,12 @@ import { katLich, wsMizu } from "#test/common/fixtures/keysets";
 
 import { SearchPage } from "./index.e2e.model";
 
-const test = createTest({ searchPage: SearchPage, navigationBar: NavigationBar, appBar: AppBar });
+const test = createTest({
+  searchPage: SearchPage,
+  statisticsPage: StatisticsPage,
+  navigationBar: NavigationBar,
+  appBar: AppBar,
+});
 const catalogueTest = test.extend(supabaseFixtures);
 const authenticatedTest = test.extend(authenticationFixtures).extend(supabaseFixtures);
 const mizuSeedColour = wsMizu.seed_color;
@@ -28,7 +34,7 @@ if (!mizuSeedColour) throw new Error("The Mizu fixture requires a stored seed co
 
 catalogueTest(
   "entering search focuses its input without stealing focus on sort changes",
-  async ({ page }) => {
+  async ({ page, statisticsPage }) => {
     await page.goto("/");
     await page.getByRole("link", { name: "Search", exact: true }).click();
     const search = page.getByRole("searchbox", { name: "Search keysets" });
@@ -50,6 +56,8 @@ catalogueTest(
     await page.goBack();
     await expect(page.getByRole("main")).toBeFocused();
     await page.getByRole("link", { name: "Statistics", exact: true }).click();
+    // Leaving before Statistics commits keeps the pathname, so Search is not re-entered.
+    await expect(page).toHaveTitle(statisticsPage.title);
     await page.getByRole("link", { name: "Search", exact: true }).click();
     await expect(search).toBeFocused();
   },
