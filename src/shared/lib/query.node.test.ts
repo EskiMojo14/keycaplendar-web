@@ -1,7 +1,7 @@
 import { QueryClient, queryOptions } from "@tanstack/react-query";
 import { expect, test } from "vite-plus/test";
 
-import { queryWithBackgroundRefresh } from "#/shared/lib/query";
+import { getQueryDataForRender, queryWithBackgroundRefresh } from "#/shared/lib/query";
 
 function themeQuery(theme: string) {
   const request = Promise.withResolvers<string>();
@@ -63,4 +63,29 @@ test("waits for explicitly invalidated data so callers can force a fresh read", 
   query.respond();
 
   await expect(read).resolves.toBe("dark");
+});
+
+test("resets a failed query without data so a suspense hook fetches it again", async () => {
+  const client = new QueryClient();
+  const options = queryOptions({
+    queryKey: ["theme"],
+    queryFn: (): Promise<string> => Promise.reject(new Error("Offline")),
+  });
+  await client.query(options).catch(() => undefined);
+
+  expect(getQueryDataForRender(client, options.queryKey)).toBeUndefined();
+  expect(client.getQueryState(options.queryKey)?.status).toBe("pending");
+});
+
+test("keeps a failed query that still has data", async () => {
+  const client = new QueryClient();
+  const options = queryOptions({
+    queryKey: ["theme"],
+    queryFn: (): Promise<string> => Promise.reject(new Error("Offline")),
+  });
+  client.setQueryData(options.queryKey, "light", { updatedAt: 0 });
+  await client.query(options).catch(() => undefined);
+
+  expect(getQueryDataForRender(client, options.queryKey)).toBe("light");
+  expect(client.getQueryState(options.queryKey)?.status).toBe("error");
 });

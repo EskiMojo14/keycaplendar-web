@@ -496,6 +496,29 @@ test("switching to a tab that is still loading shows its loading indicator inste
   await expect(page.getByRole("article").first()).toBeVisible();
 });
 
+test("switching to a tab whose preload failed fetches its results again", async ({ page }) => {
+  let archiveRequests = 0;
+  const preloadFailed = Promise.withResolvers<void>();
+  await page.route("**/rest/v1/rpc/keyset_results*", async (route) => {
+    // The results query retries once, so the preload fails only after two failed requests.
+    if (route.request().postDataJSON()?.p_tab === "archive" && archiveRequests < 2) {
+      archiveRequests += 1;
+      await route.fulfill({ status: 500, json: { message: "Unavailable" } });
+      if (archiveRequests === 2) preloadFailed.resolve();
+      return;
+    }
+    await route.continue();
+  });
+  await page.goto("/timeline");
+  await expect(page.getByRole("article").first()).toBeVisible();
+  const archive = page.getByRole("link", { name: "Archive", exact: true });
+  await archive.hover();
+  await preloadFailed.promise;
+  await archive.click();
+  await expect(page).toHaveURL(/\/archive/);
+  await expect(page.getByRole("article").first()).toBeVisible();
+});
+
 test("filters remain available alongside the explore views", async ({
   explorePage,
   appBar,
