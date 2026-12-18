@@ -725,15 +725,24 @@ export type Database = {
       user_metadata: {
         Row: {
           avatar_color: Database["public"]["Enums"]["avatar_color"];
+          avatar_path: string | null;
+          avatar_source: Database["public"]["Enums"]["avatar_source"];
+          display_name: string | null;
           user_id: string;
         };
         ComputedFields: never;
         Insert: {
           avatar_color: Database["public"]["Enums"]["avatar_color"];
+          avatar_path?: string | null;
+          avatar_source?: Database["public"]["Enums"]["avatar_source"];
+          display_name?: string | null;
           user_id: string;
         };
         Update: {
           avatar_color?: Database["public"]["Enums"]["avatar_color"];
+          avatar_path?: string | null;
+          avatar_source?: Database["public"]["Enums"]["avatar_source"];
+          display_name?: string | null;
           user_id?: string;
         };
         Relationships: [];
@@ -833,7 +842,7 @@ export type Database = {
           supplemental_images: string[];
           thumbnail: string;
           updated_at: string;
-          vendors: string[] | null;
+          vendors: string[];
         };
         ComputedFields: never;
         Relationships: [
@@ -920,6 +929,7 @@ export type Database = {
         };
         Returns: {
           avatar_color: Database["public"]["Enums"]["avatar_color"];
+          avatar_path: string;
           avatar_url: string;
           created_at: string;
           designer_username: string;
@@ -1089,7 +1099,7 @@ export type Database = {
           supplemental_images: string[];
           thumbnail: string;
           updated_at: string;
-          vendors: string[] | null;
+          vendors: string[];
         }[];
         SetofOptions: {
           from: "*";
@@ -1191,6 +1201,7 @@ export type Database = {
         | "grey"
         | "blue-grey"
         | "beige";
+      avatar_source: "provider" | "custom" | "none";
       contrast_preference: "system" | "standard" | "medium" | "high";
       date_precision: "day" | "month" | "quarter" | "year";
       density_preference: "small" | "medium" | "large";
@@ -1339,6 +1350,7 @@ export const Constants = {
         "blue-grey",
         "beige",
       ],
+      avatar_source: ["provider", "custom", "none"],
       contrast_preference: ["system", "standard", "medium", "high"],
       date_precision: ["day", "month", "quarter", "year"],
       density_preference: ["small", "medium", "large"],
