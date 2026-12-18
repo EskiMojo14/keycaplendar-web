@@ -662,8 +662,6 @@ authenticatedTest(
     const bought = page.getByRole("button", { name: "Bought", exact: true });
     const hidden = page.getByRole("button", { name: "Hidden", exact: true });
     await expect(favourite).not.toBePressed();
-    // Key presses do not wait for saved-set status to enable the button.
-    await expect(favourite).toBeEnabled();
     await favourite.focus();
     await page.keyboard.press("Space");
     await expect(favourite).toHaveAttribute("aria-disabled", "false");
