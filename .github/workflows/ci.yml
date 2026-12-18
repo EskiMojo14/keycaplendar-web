@@ -61,10 +61,14 @@ jobs:
           TZ=Pacific/Apia vp test --project=browser src/shared/components/date-time-pickers/date-picker/index.browser.test.tsx -t 'timezone transition'
           TZ=Pacific/Kiritimati vp test --project=browser src/shared/components/date-time-pickers/date-picker/index.browser.test.tsx -t 'timezone transition'
 
-  e2e:
-    name: End-to-end tests
+  e2e-shard:
+    name: End-to-end tests (shard ${{ matrix.shard }}/3)
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
 
     steps:
       - name: Check out repository
@@ -84,12 +88,26 @@ jobs:
           SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET: e2e-unused
 
       - name: Run end-to-end tests
-        run: vp run test:e2e
+        run: vp run test:e2e --shard=${{ matrix.shard }}/3
 
       - name: Upload end-to-end failure traces
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: e2e-test-results
+          name: e2e-test-results-${{ matrix.shard }}
           path: test-results/
           retention-days: 7
+
+  e2e:
+    # Required status check: reports the combined result of every shard.
+    name: End-to-end tests
+    needs: e2e-shard
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Check shard results
+        run: test "$SHARD_RESULT" = success
+        env:
+          SHARD_RESULT: ${{ needs.e2e-shard.result }}
