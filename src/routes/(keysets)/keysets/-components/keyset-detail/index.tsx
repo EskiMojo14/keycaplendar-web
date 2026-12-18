@@ -149,7 +149,7 @@ export function KeysetDetail({ keyset, actions, suspendPalette = false }: Keyset
             </p>
             <div {...bem("actions")}>
               <StatusChip
-                icon={<MdSymbol>{copy.statusLabels[keyset.status].icon}</MdSymbol>}
+                icon={<MdSymbol registered>{copy.statusLabels[keyset.status].icon}</MdSymbol>}
                 color={statusColors[keyset.status]}
               >
                 {copy.statusLabels[keyset.status].label}

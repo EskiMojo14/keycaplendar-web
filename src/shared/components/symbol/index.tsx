@@ -15,11 +15,17 @@ export interface MdSymbolProps extends ComponentPropsWithRef<"span"> {
   grade?: number;
   opticalSize?: number;
   size?: number;
+  /**
+   * Declares that every name these dynamic children can take is registered in
+   * vite/known-symbols.ts, which silences the build warning. Build-time only:
+   * it is not rendered.
+   */
+  registered?: boolean;
 }
 
 /**
  * Literal children are extracted at build time. Register interpolated icon names
- * in vite/known-symbols.ts.
+ * in vite/known-symbols.ts and pass `registered`.
  */
 export function MdSymbol({
   children,
@@ -35,6 +41,7 @@ export function MdSymbol({
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
   role,
+  registered: _registered,
   ...props
 }: MdSymbolProps) {
   const labelled = Boolean(ariaLabel || ariaLabelledBy);

@@ -123,7 +123,7 @@ function MySetsTabs() {
           params={{ tab: option }}
           search={search}
           data-icon-motion={option === "favorites" ? "favorites" : undefined}
-          icon={<MdSymbol>{copy.tabs.tab[option].icon}</MdSymbol>}
+          icon={<MdSymbol registered>{copy.tabs.tab[option].icon}</MdSymbol>}
         >
           {copy.tabs.tab[option].label}
         </InternalLinkTab>

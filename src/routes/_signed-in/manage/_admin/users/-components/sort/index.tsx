@@ -16,16 +16,28 @@ const options = sortBySchema.options.map((value) => {
   return {
     value,
     label: option.label,
-    icon: <MdSymbol canFill={option.canFill}>{option.icon}</MdSymbol>,
+    icon: (
+      <MdSymbol registered canFill={option.canFill}>
+        {option.icon}
+      </MdSymbol>
+    ),
     defaultOrder: sortOrderDefaults[value],
     order: {
       asc: {
         label: option.order.asc.label,
-        icon: <MdSymbol canFill={option.order.asc.canFill}>{option.order.asc.icon}</MdSymbol>,
+        icon: (
+          <MdSymbol registered canFill={option.order.asc.canFill}>
+            {option.order.asc.icon}
+          </MdSymbol>
+        ),
       },
       desc: {
         label: option.order.desc.label,
-        icon: <MdSymbol canFill={option.order.desc.canFill}>{option.order.desc.icon}</MdSymbol>,
+        icon: (
+          <MdSymbol registered canFill={option.order.desc.canFill}>
+            {option.order.desc.icon}
+          </MdSymbol>
+        ),
       },
     },
   };

@@ -248,7 +248,13 @@ function DateRangePickerContent({
           {...bem({ element: "toggle" })}
           color="standard"
           size="small"
-          icon={<MdSymbol size={24}>{mode === "input" ? "calendar_month" : "edit"}</MdSymbol>}
+          icon={
+            mode === "input" ? (
+              <MdSymbol size={24}>calendar_month</MdSymbol>
+            ) : (
+              <MdSymbol size={24}>edit</MdSymbol>
+            )
+          }
           tooltip={mode === "input" ? copy.switchToCalendar : copy.switchToTextInput}
           onClick={toggleMode}
         />
