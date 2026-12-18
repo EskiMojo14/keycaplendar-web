@@ -49,9 +49,9 @@ The app bar's Account action opens
 sign-in for signed-out visitors and an account menu for signed-in users, with
 sign-out and [account deletion](#account-deletion) in separate groups. My
 Sets is shown in navigation only while signed in. Signing out ends the current
-session. The signed-in account button shows the avatar URL from user metadata,
-or the first character of the display name while the image loads or if it is
-unavailable. The root route reads the current account through the request/router's
+session. The signed-in account button shows the account's
+[profile](#profiles) picture, or the first character of its name while the
+image loads or if there is none. The root route reads the current account through the request/router's
 TanStack Query client, caching it in memory for one minute. The signed-in pathless
 layout reuses that root context before loading child routes. This is navigation
 UX, not a substitute for checking authorization in server functions and RLS.
@@ -271,8 +271,10 @@ cookies are cleared, then deletes the Auth user with the admin client.
 Existing access tokens remain valid until they expire, but they identify a
 user that no longer exists.
 
-Foreign keys remove the user's settings, saved set memberships, roles, and
-designer link with the Auth user. Public catalog data, including a linked
+Foreign keys remove the user's settings, profile, saved set memberships, roles, and
+designer link with the Auth user. The server function then removes their
+uploaded avatars from storage; a storage failure is logged, since the account
+is already gone. Public catalog data, including a linked
 designer record, stays in place.
 
 The last admin cannot be removed. A trigger on `private.user_roles` rejects
@@ -541,6 +543,40 @@ const theme = await getThemePreference();
 await setThemePreference({ data: "dark" });
 ```
 
+## Profiles
+
+Each account has a display name and profile picture. By default they come from
+the sign-in provider's user metadata (`full_name`, `name` or `user_name`, and
+`avatar_url`); an account without a provider name is named by its email
+address. Users can choose their own from **Edit profile** in the account menu.
+Those choices live in `public.user_metadata`, not in Auth user metadata, which
+users can edit freely and which OAuth sign-in overwrites:
+
+- `display_name` overrides the provider name when set. It has at most 50
+  characters, no control characters, and no leading or trailing whitespace;
+  saving a blank name clears it.
+- `avatar_source` is `provider` (the default), `custom` or `none`. A removed
+  picture shows the initial even when the provider has one.
+- `avatar_path` is set exactly when the source is `custom`, and can only name
+  `<user_id>/<uuid>.webp` in the user's own folder of the public `avatars`
+  bucket.
+
+Authenticated users can update only those columns of their own row; the
+assigned avatar colour stays read-only. The `updateProfileFn` server function
+in [`profile.ts`](../src/shared/lib/auth/profile.ts) validates the name, crops an
+uploaded image of up to 5 MB to a 256px WebP (dropping embedded metadata such as
+location), and uploads it with the admin client under a new path, so public
+URLs can be cached indefinitely. There are no client storage policies. After
+saving, it removes the user's other stored avatars. An image that cannot be
+decoded returns an `invalid-image` result for the dialog to explain.
+
+`getAccount` in [`account.ts`](../src/shared/lib/auth/account.ts) resolves the
+shown name and picture: the user's choice, then the provider's, then the email.
+The admin users RPC applies the same precedence. Profiles are not yet visible
+to other users. Any future public view, such as a shared collection, must
+expose only the profile through a narrow RPC, never the email address or the
+provider name the user has not confirmed.
+
 ## Saved sets
 
 `public.user_keysets` records a user's membership in the independent
@@ -737,7 +773,7 @@ if (error) throw error;
 The pgTAP tests in [`supabase/tests/`](../supabase/tests/) cover public reads,
 role discovery and changes, the caller-scoped designer identity RPC, designer
 ownership, the keyset creation RPC, role escalation boundaries, settings
-ownership, and account deletion, including last-admin protection and cascades. Run them with the local Supabase stack:
+ownership, profile updates, and account deletion, including last-admin protection and cascades. Run them with the local Supabase stack:
 
 ```bash
 vpx supabase test db
