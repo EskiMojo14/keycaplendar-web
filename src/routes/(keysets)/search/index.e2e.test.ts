@@ -654,6 +654,8 @@ authenticatedTest(
     const bought = page.getByRole("button", { name: "Bought", exact: true });
     const hidden = page.getByRole("button", { name: "Hidden", exact: true });
     await expect(favourite).not.toBePressed();
+    // Key presses do not wait for saved-set status to enable the button.
+    await expect(favourite).toBeEnabled();
     await favourite.focus();
     await page.keyboard.press("Space");
     await expect(favourite).toHaveAttribute("aria-disabled", "false");
@@ -1194,6 +1196,8 @@ authenticatedTest(
     await page.goto("/search?query=Mizu");
     const favourite = page.getByRole("button", { name: "Favourite WS Mizu" });
     await expect(favourite).not.toBePressed();
+    // Key presses do not wait for saved-set status to enable the button.
+    await expect(favourite).toBeEnabled();
     const progress = page.getByRole("progressbar", { name: "Searching…" });
     await expect(progress).toHaveCount(0);
     const requestStarted = Promise.withResolvers<void>();

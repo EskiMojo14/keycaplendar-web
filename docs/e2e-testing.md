@@ -111,7 +111,8 @@ pre-existing data. Order dependent cleanup so child records are removed before
 their parents. Cleanup errors fail the test. Use `try`/`finally` only as a last
 resort.
 
-The E2E command builds the app with local Supabase settings, then the Playwright
+The E2E command builds the app with local Supabase settings, logging only
+build warnings and errors, then the Playwright
 configuration starts the preview on `127.0.0.1:3002`, configured
 with the local Supabase URL, publishable key, and service role key as
 `SUPABASE_SECRET_KEY`, so it does not depend on `.env.local`. The development
@@ -134,6 +135,14 @@ non-local hosts, such as seeded keyset images. Navigation waits for the page's
 load event, so a slow third-party image host would otherwise time out tests.
 Routes a test registers itself, on the page or through `network`, take
 precedence.
+
+The load event does not mean React has hydrated the page. `click()` and
+web-first assertions wait for actionable, user-visible state, but key presses
+after `focus()` and direct DOM changes do not. Before pressing keys on a control
+that starts disabled, such as a saved-set toggle, assert `toBeEnabled()`. Do
+not insert or change nodes in server-rendered markup: a Suspense boundary may
+hydrate later, such as when a click reaches it, and the mismatch makes React
+replace its content. Seed the data the scenario needs instead.
 
 Tests can request the `network` fixture from `test` or `createTest` to register
 MSW handlers with `network.use()`. It uses the official `@msw/playwright`
