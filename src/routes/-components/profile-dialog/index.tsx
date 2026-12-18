@@ -222,6 +222,7 @@ export function ProfileDialog({ account, open, onClose, onSaved }: ProfileDialog
   return (
     <Dialog
       open={open}
+      variant="standard"
       onClose={close}
       closedby="closerequest"
       onCancel={(event) => {
