@@ -10,6 +10,10 @@ such as labels, descriptions, and confirmation messages for an action.
 Write production copy in British English, including spelling and
 locale-sensitive formatting. Use `en-GB` for dates, times, and numbers.
 Use the Oxford comma in lists of three or more items.
+Spell the application name `KeycapLendar`, with a capital L, in copy and
+documentation. Lowercase is reserved for identifiers such as domains.
+`test/node/application-name.node.test.ts` fails on any other casing in tracked
+files.
 For English lists formatted with `Intl.ListFormat`, use `en-US` with the long
 style to include the comma and spell out `and` or `or`.
 Keep the tone warm and light-hearted where appropriate, rather than formally
