@@ -32,7 +32,6 @@ export function Lightbox({ open, onClose, title, src, alt }: LightboxProps) {
         setFailedSrc(null);
         onClose();
       }}
-      variant="standard"
       closedby="closerequest"
       aria-label={title}
       className="lightbox"

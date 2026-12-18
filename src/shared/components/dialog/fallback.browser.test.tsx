@@ -16,7 +16,7 @@ test("waits for exit animations before closing when top-layer exit is unsupporte
     </Dialog>,
   );
 
-  const dialogElement = result.getByRole("alertdialog", { name: "Fallback dialog" }).element();
+  const dialogElement = result.getByRole("dialog", { name: "Fallback dialog" }).element();
 
   if (!(dialogElement instanceof HTMLDialogElement)) {
     throw new Error("Expected a native dialog element.");
@@ -44,7 +44,7 @@ test("cancels a pending exit when the controlled dialog reopens", async () => {
       <DialogContent title="Reopening dialog">Content</DialogContent>
     </Dialog>,
   );
-  const dialogElement = result.getByRole("alertdialog", { name: "Reopening dialog" }).element();
+  const dialogElement = result.getByRole("dialog", { name: "Reopening dialog" }).element();
 
   if (!(dialogElement instanceof HTMLDialogElement)) {
     throw new Error("Expected a native dialog element.");
@@ -83,7 +83,7 @@ test("does not wait for an infinite content animation before closing", async () 
       )}
     </Dialog>,
   );
-  const dialogElement = result.getByRole("alertdialog", { name: "Looping dialog" }).element();
+  const dialogElement = result.getByRole("dialog", { name: "Looping dialog" }).element();
 
   if (!(dialogElement instanceof HTMLDialogElement)) {
     throw new Error("Expected a native dialog element.");
@@ -111,7 +111,7 @@ test("fallback light dismissal requires the press and release to be outside", as
       <DialogContent title="Backdrop dismissal">Content</DialogContent>
     </Dialog>,
   );
-  const dialogElement = result.getByRole("alertdialog", { name: "Backdrop dismissal" }).element();
+  const dialogElement = result.getByRole("dialog", { name: "Backdrop dismissal" }).element();
 
   if (!(dialogElement instanceof HTMLDialogElement)) {
     throw new Error("Expected a native dialog element.");
@@ -151,7 +151,7 @@ test("Escape uses the close-animation fallback when top-layer exit is unsupporte
       <DialogContent title="Escape fallback">Content</DialogContent>
     </Dialog>,
   );
-  const dialogElement = result.getByRole("alertdialog", { name: "Escape fallback" }).element();
+  const dialogElement = result.getByRole("dialog", { name: "Escape fallback" }).element();
 
   if (!(dialogElement instanceof HTMLDialogElement)) {
     throw new Error("Expected a native dialog element.");
@@ -190,7 +190,7 @@ test("requestClose dispatches cancel and preserves its return value without nati
       )}
     </Dialog>,
   );
-  const dialogElement = result.getByRole("alertdialog", { name: "Requested dismissal" }).element();
+  const dialogElement = result.getByRole("dialog", { name: "Requested dismissal" }).element();
 
   if (!(dialogElement instanceof HTMLDialogElement)) {
     throw new Error("Expected a native dialog element.");

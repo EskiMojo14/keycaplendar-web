@@ -85,6 +85,10 @@ function supportsTopLayerExit() {
 export interface DialogProps {
   open: boolean;
   ref?: Ref<HTMLDialogElement>;
+  /**
+   * Use `alert` for interruptions that need a response, such as confirmations;
+   * it sets the `alertdialog` role. Forms and other workflows use `standard`.
+   */
   variant?: "standard" | "alert";
   /**
    * Overrides the surrounding density. Alert dialogs default to `medium`, because
@@ -304,7 +308,7 @@ function useDialogLifecycle({ open, closedby }: Pick<DialogProps, "open" | "clos
 export function Dialog({
   open,
   ref,
-  variant = "alert",
+  variant = "standard",
   density = variant === "alert" ? "medium" : undefined,
   onClose,
   onCancel,

@@ -378,7 +378,7 @@ function PreferencesDialog({ open, onClose }: PreferencesDialogProps) {
   const { tabsRef, prepareResize } = usePreferencesTabResize(open);
 
   return (
-    <Dialog open={open} onClose={onClose} variant="standard">
+    <Dialog open={open} onClose={onClose}>
       {({ close }) => (
         <Tabs
           defaultValue="general"

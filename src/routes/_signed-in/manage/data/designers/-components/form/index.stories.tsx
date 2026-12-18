@@ -157,11 +157,11 @@ export const CreateAfterEditing = meta.story({
     await expect(canvas.getByRole("textbox", { name: "Name" })).toHaveValue("Alice");
     await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));
     await waitFor(() =>
-      expect(canvas.queryByRole("alertdialog", { name: "Edit designer" })).not.toBeInTheDocument(),
+      expect(canvas.queryByRole("dialog", { name: "Edit designer" })).not.toBeInTheDocument(),
     );
     await userEvent.click(canvas.getByRole("button", { name: "Create designer" }));
     await waitFor(() =>
-      expect(canvas.getByRole("alertdialog", { name: "Create designer" })).toBeVisible(),
+      expect(canvas.getByRole("dialog", { name: "Create designer" })).toBeVisible(),
     );
     await expect(canvas.getByRole("textbox", { name: "Name" })).toHaveValue("");
   },
@@ -201,7 +201,7 @@ export const Saving = meta.story({
     await userEvent.click(canvas.getByRole("button", { name: /^Create$/ }));
     await expect(canvas.getByRole("button", { name: "Cancel" })).toBeDisabled();
     await userEvent.keyboard("{Escape}");
-    await expect(canvas.getByRole("alertdialog", { name: "Create designer" })).toBeVisible();
+    await expect(canvas.getByRole("dialog", { name: "Create designer" })).toBeVisible();
   },
 });
 

@@ -59,8 +59,9 @@ and action controls while reusing the title, description, body, and action
 layout. Dialogs are at most 560px wide and should contain no more than two actions.
 Dialogs containing forms size to their contents, bounded by the viewport, while
 other dialogs retain a 280px minimum width.
-They default to the alert-dialog role. Pass `variant="standard"` for a non-alert
-workflow such as preferences; it uses the native dialog role. Alert dialogs reset density
+They default to the native dialog role, which suits forms and other workflows.
+Pass `variant="alert"` for interruptions that need a response, such as
+confirmations; it uses the alert-dialog role. Alert dialogs reset density
 to `medium`; standard dialogs inherit it unless they pass `density` (see
 [Component density](density.md#where-density-applies)). Titles use the
 headline-small typography token; supporting text and body content use body-medium.

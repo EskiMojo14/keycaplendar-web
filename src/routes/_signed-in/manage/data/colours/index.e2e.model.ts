@@ -34,13 +34,18 @@ export class ColoursPage extends DataManagementPage {
   editSystemDialog = new DataDialog(this.dialog(copy.editSystem), copy.save);
   createColourDialog = new ColourDialog(this.dialog(copy.createColour), copy.create);
   editColourDialog = new ColourDialog(this.dialog(copy.editColour), copy.save);
-  anyDialog = this.page.getByRole("alertdialog");
+  anyDialog = this.page.getByRole("dialog");
 
   constructor(page: Page) {
     super(page, "colours");
   }
 
   private dialog(name: string) {
+    return this.page.getByRole("dialog", { name });
+  }
+
+  /** A confirmation, which uses the alert-dialog role unlike the forms. */
+  private alertDialog(name: string) {
     return this.page.getByRole("alertdialog", { name });
   }
 
@@ -62,7 +67,7 @@ export class ColoursPage extends DataManagementPage {
   }
 
   getDeleteSystemDialog(name: string) {
-    return new DataDialog(this.dialog(copy.deleteSystemLabel(name)), copy.deleteAction);
+    return new DataDialog(this.alertDialog(copy.deleteSystemLabel(name)), copy.deleteAction);
   }
 
   getEditColourButton(system: string, code: string) {
@@ -74,7 +79,10 @@ export class ColoursPage extends DataManagementPage {
   }
 
   getDeleteColourDialog(system: string, code: string) {
-    return new DataDialog(this.dialog(copy.deleteColourLabel(system, code)), copy.deleteAction);
+    return new DataDialog(
+      this.alertDialog(copy.deleteColourLabel(system, code)),
+      copy.deleteAction,
+    );
   }
 
   async openCreateSystemDialog() {

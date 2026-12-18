@@ -188,7 +188,7 @@ export const Saving = meta.story({
     await userEvent.click(canvas.getByRole("button", { name: /^Create$/ }));
     await expect(canvas.getByRole("button", { name: "Cancel" })).toBeDisabled();
     await userEvent.keyboard("{Escape}");
-    await expect(canvas.getByRole("alertdialog", { name: "Create manufacturer" })).toBeVisible();
+    await expect(canvas.getByRole("dialog", { name: "Create manufacturer" })).toBeVisible();
   },
 });
 

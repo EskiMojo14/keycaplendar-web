@@ -114,7 +114,7 @@ export function KitPriceDialog({ form, index, onClose }: KitPriceDialogProps) {
   });
 
   return (
-    <Dialog open variant="standard" closedby="closerequest" onClose={onClose}>
+    <Dialog open closedby="closerequest" onClose={onClose}>
       {({ close, requestClose }) => (
         <DialogContent
           title={index === "new" ? copy.fields.addKitPrice : copy.fields.editKitPrice}
