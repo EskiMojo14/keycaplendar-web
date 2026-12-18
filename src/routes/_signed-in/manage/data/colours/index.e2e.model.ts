@@ -1,0 +1,91 @@
+import type { Locator, Page } from "@playwright/test";
+
+import { DataDialog, DataManagementPage } from "#/routes/_signed-in/manage/data/route.e2e.model";
+
+import * as copy from "./-copy";
+
+class ColourDialog extends DataDialog {
+  system: Locator;
+  code: Locator;
+  hex: Locator;
+  picker: Locator;
+
+  constructor(root: Locator, submitLabel: string) {
+    super(root, submitLabel);
+    this.system = root.getByRole("combobox", { name: copy.system });
+    this.code = root.getByRole("textbox", { name: copy.code });
+    this.hex = root.getByRole("textbox", { name: copy.hex });
+    this.picker = root.getByLabel("Choose colour");
+  }
+
+  async selectSystem(name: string) {
+    await this.system.click();
+    await this.root.getByRole("option", { name }).click();
+  }
+}
+
+export class ColoursPage extends DataManagementPage {
+  systemsHeading = this.page.getByRole("heading", { name: copy.systemsHeading, level: 2 });
+  coloursHeading = this.page.getByRole("heading", { name: copy.coloursHeading, level: 2 });
+  createMenu = this.page.getByRole("button", { name: copy.createMenu });
+  createSystemItem = this.page.getByRole("menuitem", { name: copy.system });
+  createColourItem = this.page.getByRole("menuitem", { name: copy.colour, exact: true });
+  createSystemDialog = new DataDialog(this.dialog(copy.createSystem), copy.create);
+  editSystemDialog = new DataDialog(this.dialog(copy.editSystem), copy.save);
+  createColourDialog = new ColourDialog(this.dialog(copy.createColour), copy.create);
+  editColourDialog = new ColourDialog(this.dialog(copy.editColour), copy.save);
+  anyDialog = this.page.getByRole("alertdialog");
+
+  constructor(page: Page) {
+    super(page, "colours");
+  }
+
+  private dialog(name: string) {
+    return this.page.getByRole("alertdialog", { name });
+  }
+
+  /** The tab for a colour system's group of colours. */
+  getSystemTab(name: string) {
+    return this.page.getByRole("tab", { name, exact: true });
+  }
+
+  getSystemPanel(name: string) {
+    return this.page.getByRole("tabpanel", { name, exact: true });
+  }
+
+  getEditSystemButton(name: string) {
+    return this.page.getByRole("button", { name: copy.editSystemLabel(name) });
+  }
+
+  getDeleteSystemButton(name: string) {
+    return this.page.getByRole("button", { name: copy.deleteSystemLabel(name) });
+  }
+
+  getDeleteSystemDialog(name: string) {
+    return new DataDialog(this.dialog(copy.deleteSystemLabel(name)), copy.deleteAction);
+  }
+
+  getEditColourButton(system: string, code: string) {
+    return this.page.getByRole("button", { name: copy.editColourLabel(system, code) });
+  }
+
+  getDeleteColourButton(system: string, code: string) {
+    return this.page.getByRole("button", { name: copy.deleteColourLabel(system, code) });
+  }
+
+  getDeleteColourDialog(system: string, code: string) {
+    return new DataDialog(this.dialog(copy.deleteColourLabel(system, code)), copy.deleteAction);
+  }
+
+  async openCreateSystemDialog() {
+    await this.createMenu.click();
+    await this.createSystemItem.click();
+    return this.createSystemDialog;
+  }
+
+  async openCreateColourDialog() {
+    await this.createMenu.click();
+    await this.createColourItem.click();
+    return this.createColourDialog;
+  }
+}

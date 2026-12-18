@@ -1,26 +1,33 @@
 import * as crypto from "node:crypto";
 
+import { ManagePage } from "#/routes/_signed-in/manage/index.e2e.model";
 import {
   adminFixtures,
   authenticationFixtures,
+  createTest,
   databaseFixtures,
   expect,
   seedKeysets,
   supabaseFixtures,
-  test as base,
 } from "#e2e/fixtures";
 import { makeDbClient } from "#e2e/fixtures/database";
 
+import { VendorsPage } from "./index.e2e.model";
+
+const base = createTest({ managePage: ManagePage, vendorsPage: VendorsPage });
 const test = base.extend(authenticationFixtures).extend(databaseFixtures).extend(adminFixtures);
 const signedInTest = base.extend(authenticationFixtures).extend(supabaseFixtures);
 const editorTest = signedInTest.extend(databaseFixtures);
 
-signedInTest("users without a catalogue role cannot open vendor management", async ({ page }) => {
-  await page.goto("/manage/data/vendors");
-  await expect(page).toHaveURL("/");
-});
+signedInTest(
+  "users without a catalogue role cannot open vendor management",
+  async ({ page, vendorsPage }) => {
+    await vendorsPage.goto({ expectTitle: false });
+    await expect(page).toHaveURL("/");
+  },
+);
 
-editorTest("editors can create vendors", async ({ page, localDatabase, testUser }) => {
+editorTest("editors can create vendors", async ({ localDatabase, testUser, vendorsPage }) => {
   const name = `Editor vendor ${crypto.randomUUID()}`;
   await using cleanup = new AsyncDisposableStack();
   cleanup.defer(async () => {
@@ -28,18 +35,15 @@ editorTest("editors can create vendors", async ({ page, localDatabase, testUser 
     await localDatabase.sql`DELETE FROM private.user_roles WHERE user_id = ${testUser.id} AND role = 'editor'`;
   });
   await localDatabase.sql`INSERT INTO private.user_roles (user_id, role) VALUES (${testUser.id}, 'editor')`;
-  await page.goto("/manage/data/vendors");
-  await page.getByRole("searchbox", { name: "Search vendors" }).fill(name);
-  await page.getByRole("button", { name: "Create vendor" }).click();
-  const dialog = page.getByRole("alertdialog", { name: "Create vendor" });
-  await dialog.getByRole("textbox", { name: "Name" }).fill(name);
-  await dialog.getByRole("button", { name: "Create", exact: true }).click();
-  await expect(page.getByRole("button", { name: `Edit ${name}` })).toBeVisible();
+  await vendorsPage.goto();
+  await vendorsPage.search.fill(name);
+  await vendorsPage.createItem(name);
 });
 
 test("creates, edits and deletes vendors, retaining failed drafts", async ({
-  page,
   localDatabase,
+  vendorsPage,
+  managePage,
 }) => {
   const suffix = crypto.randomUUID();
   const original = `Vendor ${suffix}`;
@@ -49,49 +53,43 @@ test("creates, edits and deletes vendors, retaining failed drafts", async ({
     await localDatabase.sql`DELETE FROM public.vendors WHERE name IN (${original}, ${renamed})`;
   });
 
-  await page.goto("/manage");
-  await page.getByRole("link", { name: "Data", exact: true }).click();
-  await page
-    .getByRole("navigation", { name: "Data management" })
-    .getByRole("link", { name: "Vendors" })
-    .click();
-  await page.getByRole("searchbox", { name: "Search vendors" }).fill(suffix);
-  await page.getByRole("button", { name: "Create vendor" }).click();
-  const create = page.getByRole("alertdialog", { name: "Create vendor" });
-  await create.getByRole("textbox", { name: "Name" }).fill(original);
-  await create.getByRole("textbox", { name: "Country code" }).fill("gb");
-  await create.getByRole("button", { name: "Create", exact: true }).click();
-  await expect(page.getByRole("button", { name: `Edit ${original}` })).toBeVisible();
+  await managePage.goto();
+  await managePage.dataLink.click();
+  await vendorsPage.tab.select();
+  await vendorsPage.search.fill(suffix);
+  const create = await vendorsPage.openCreateDialog();
+  await create.name.fill(original);
+  await create.country.fill("gb");
+  await create.submit.click();
+  await expect(vendorsPage.getEditButton(original)).toBeVisible();
   const created = await localDatabase.sql<{
     country: string;
   }>`SELECT country FROM public.vendors WHERE name = ${original}`;
   expect(created.rows).toEqual([{ country: "GB" }]);
 
-  await page.getByRole("button", { name: "Create vendor" }).click();
-  await create.getByRole("textbox", { name: "Name" }).fill(original);
-  await create.getByRole("button", { name: "Create", exact: true }).click();
-  await expect(create.getByRole("alert")).toHaveText("Failed to create vendor");
-  await expect(create.getByRole("textbox", { name: "Name" })).toHaveValue(original);
-  await create.getByRole("button", { name: "Cancel" }).click();
+  await vendorsPage.createButton.click();
+  await create.name.fill(original);
+  await create.submit.click();
+  await expect(create.error).toHaveText("Failed to create vendor");
+  await expect(create.name).toHaveValue(original);
+  await create.cancel.click();
 
-  await page.getByRole("button", { name: `Edit ${original}` }).click();
-  const edit = page.getByRole("alertdialog", { name: "Edit vendor" });
-  await edit.getByRole("textbox", { name: "Name" }).fill(renamed);
-  await edit.getByRole("textbox", { name: "Country code" }).fill("");
-  await edit.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByRole("button", { name: `Delete ${renamed}` })).toBeVisible();
+  const edit = await vendorsPage.openEditDialog(original);
+  await edit.name.fill(renamed);
+  await edit.country.fill("");
+  await edit.submit.click();
+  await expect(vendorsPage.getDeleteButton(renamed)).toBeVisible();
   const updated = await localDatabase.sql<{
     country: string | null;
   }>`SELECT country FROM public.vendors WHERE name = ${renamed}`;
   expect(updated.rows).toEqual([{ country: null }]);
-  await page.getByRole("button", { name: `Delete ${renamed}` }).click();
-  await page.getByRole("button", { name: "Delete", exact: true }).click();
-  await expect(page.getByText(renamed, { exact: true })).toHaveCount(0);
+  await vendorsPage.deleteItem(renamed);
+  await expect(vendorsPage.getText(renamed)).toHaveCount(0);
 });
 
 test("renames linked vendors and deletes listings without deleting keysets", async ({
-  page,
   localDatabase,
+  vendorsPage,
 }) => {
   const suffix = crypto.randomUUID();
   const original = `Vendor ${suffix}`;
@@ -129,28 +127,25 @@ test("renames linked vendors and deletes listings without deleting keysets", asy
   await localDatabase.sql`INSERT INTO public.catalog_review_issues (listing_id, reason) VALUES (${listingId}, 'Review listing')`;
   await localDatabase.sql`INSERT INTO public.catalog_review_issues (vendor_name, reason) VALUES (${original}, 'Review vendor')`;
 
-  await page.goto("/manage/data/vendors");
-  await page.getByRole("searchbox", { name: "Search vendors" }).fill(suffix);
-  const vendorRow = page
-    .getByRole("listitem")
-    .filter({ has: page.getByRole("button", { name: `Edit ${original}` }) });
-  await expect(vendorRow.getByText("🇬🇧 1 listing")).toBeVisible();
-  await page.getByRole("button", { name: `Edit ${original}` }).click();
-  const edit = page.getByRole("alertdialog", { name: "Edit vendor" });
-  await edit.getByRole("textbox", { name: "Name" }).fill(renamed);
-  await edit.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByRole("button", { name: `Delete ${renamed}` })).toBeEnabled();
+  await vendorsPage.goto();
+  await vendorsPage.search.fill(suffix);
+  await expect(vendorsPage.getItem(original).getByText("🇬🇧 1 listing")).toBeVisible();
+  const edit = await vendorsPage.openEditDialog(original);
+  await edit.name.fill(renamed);
+  await edit.submit.click();
+  await expect(vendorsPage.getDeleteButton(renamed)).toBeEnabled();
   const linked = await localDatabase.sql<{
     vendor_name: string;
   }>`SELECT vendor_name FROM public.listings WHERE listing_id = ${listingId}`;
   expect(linked.rows).toEqual([{ vendor_name: renamed }]);
 
-  await page.getByRole("button", { name: `Delete ${renamed}` }).click();
+  await vendorsPage.getDeleteButton(renamed).click();
+  const confirm = vendorsPage.getDeleteDialog(renamed);
   await expect(
-    page.getByText(/their listings, associated kit prices, and catalogue review issues/),
+    confirm.root.getByText(/their listings, associated kit prices, and catalogue review issues/),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Delete", exact: true }).click();
-  await expect(page.getByRole("button", { name: `Delete ${renamed}` })).toHaveCount(0);
+  await confirm.submit.click();
+  await expect(vendorsPage.getDeleteButton(renamed)).toHaveCount(0);
   const remainingKeyset =
     await localDatabase.sql`SELECT id FROM public.keysets WHERE id = ${keysetId}`;
   const remainingListing =
@@ -168,6 +163,7 @@ test("renames linked vendors and deletes listings without deleting keysets", asy
 test("retries a vendor rename after a real editor-version deadlock", async ({
   page,
   localDatabase,
+  vendorsPage,
 }) => {
   const suffix = crypto.randomUUID();
   const original = `Vendor ${suffix}`;
@@ -198,11 +194,10 @@ test("retries a vendor rename after a real editor-version deadlock", async ({
   ]);
   await localDatabase.sql`INSERT INTO public.listings (keyset_id, vendor_name) VALUES (${keysetId}, ${original})`;
 
-  await page.goto("/manage/data/vendors");
-  await page.getByRole("searchbox", { name: "Search vendors" }).fill(suffix);
-  await page.getByRole("button", { name: `Edit ${original}` }).click();
-  const edit = page.getByRole("alertdialog", { name: "Edit vendor" });
-  await edit.getByRole("textbox", { name: "Name" }).fill(renamed);
+  await vendorsPage.goto();
+  await vendorsPage.search.fill(suffix);
+  const edit = await vendorsPage.openEditDialog(original);
+  await edit.name.fill(renamed);
   const errors: Array<Promise<unknown>> = [];
   page.on("response", (response) => {
     if (response.url().includes("/rest/v1/vendors") && response.status() === 500) {
@@ -221,7 +216,7 @@ test("retries a vendor rename after a real editor-version deadlock", async ({
   const pid = rows[0]?.pid;
   if (!pid) throw new Error("Missing database backend ID");
   await editor.sql`SELECT id FROM public.keysets WHERE id = ${keysetId} FOR UPDATE`;
-  await edit.getByRole("button", { name: "Save" }).click();
+  await edit.submit.click();
   await expect
     .poll(async () => {
       const { rows: blocked } = await localDatabase.sql<{ waiting: boolean }>`
@@ -234,7 +229,7 @@ test("retries a vendor rename after a real editor-version deadlock", async ({
     .toBe(true);
   await editor.sql`UPDATE public.listings SET vendor_name = ${original} WHERE keyset_id = ${keysetId}`;
   await editor.sql`COMMIT`;
-  await expect(page.getByRole("button", { name: `Delete ${renamed}` })).toBeVisible();
+  await expect(vendorsPage.getDeleteButton(renamed)).toBeVisible();
   expect(await errors[0]).toEqual(expect.objectContaining({ code: "40P01" }));
   const linked = await localDatabase.sql<{ vendor_name: string }>`
     SELECT vendor_name FROM public.listings WHERE keyset_id = ${keysetId}
