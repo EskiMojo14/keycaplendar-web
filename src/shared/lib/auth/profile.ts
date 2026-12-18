@@ -99,3 +99,22 @@ export const updateProfile = () =>
       }
     },
   });
+
+/**
+ * Lets an admin restore a user's provider name and picture, for example to moderate them. The
+ * RPC checks the caller is an admin before the user's uploaded avatars are removed.
+ */
+export const resetUserProfileFn = createServerFn({ method: "POST" })
+  .middleware([requireCurrentUser, withSupabaseAdmin])
+  .validator(v.object({ userId: v.pipe(v.string(), v.uuid()) }))
+  .handler(async ({ context, data }) => {
+    const { error } = await context.supabase.rpc("admin_reset_user_profile", {
+      p_user_id: data.userId,
+    });
+    if (error) throw error;
+    try {
+      await removeAvatars({ storage: context.supabaseAdmin.storage, userId: data.userId });
+    } catch (removeError) {
+      console.error("Could not remove a reset profile's avatars.", removeError);
+    }
+  });

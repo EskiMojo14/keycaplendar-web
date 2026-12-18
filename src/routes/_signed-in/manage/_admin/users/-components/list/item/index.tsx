@@ -28,6 +28,8 @@ export interface AdminUser {
   email: string | null;
   avatarUrl?: string;
   avatarColor?: ExtendedColor;
+  /** Whether the user has chosen their own display name or picture. */
+  hasCustomProfile: boolean;
   createdAt: string | null;
   lastSignInAt: string | null;
   isAdmin: boolean;
@@ -47,6 +49,7 @@ interface AdminUserItemProps {
   onChange: (draft: AdminUserDraft) => void;
   onAdminChange: (isAdmin: boolean) => void;
   onDelete: () => void;
+  onResetProfile: () => void;
   isCurrentUser?: boolean;
   saving?: boolean;
   open?: boolean;
@@ -65,6 +68,7 @@ export function AdminUserItem({
   onChange,
   onAdminChange,
   onDelete,
+  onResetProfile,
   isCurrentUser = false,
   saving = false,
   open,
@@ -81,7 +85,17 @@ export function AdminUserItem({
     controller: AbortController;
   } | null>(null);
   const deleteConfirmation = useRef<{ userId: string; controller: AbortController } | null>(null);
-  const latest = useRef({ user, draft, saving, isCurrentUser, onChange, onAdminChange, onDelete });
+  const resetConfirmation = useRef<{ userId: string; controller: AbortController } | null>(null);
+  const latest = useRef({
+    user,
+    draft,
+    saving,
+    isCurrentUser,
+    onChange,
+    onAdminChange,
+    onDelete,
+    onResetProfile,
+  });
   const name = user.name?.trim() || undefined;
   const email = user.email?.trim() || undefined;
   let displayName = email ?? copy.userItem.noEmail;
@@ -92,7 +106,16 @@ export function AdminUserItem({
   }
 
   useLayoutEffect(() => {
-    latest.current = { user, draft, saving, isCurrentUser, onChange, onAdminChange, onDelete };
+    latest.current = {
+      user,
+      draft,
+      saving,
+      isCurrentUser,
+      onChange,
+      onAdminChange,
+      onDelete,
+      onResetProfile,
+    };
     const pending = editorConfirmation.current;
     if (
       pending &&
@@ -104,6 +127,10 @@ export function AdminUserItem({
     if (pendingDelete && (pendingDelete.userId !== user.id || saving)) {
       pendingDelete.controller.abort();
     }
+    const pendingReset = resetConfirmation.current;
+    if (pendingReset && (pendingReset.userId !== user.id || saving || !user.hasCustomProfile)) {
+      pendingReset.controller.abort();
+    }
     const pendingAdmin = adminConfirmation.current;
     if (
       pendingAdmin &&
@@ -114,7 +141,32 @@ export function AdminUserItem({
     ) {
       pendingAdmin.controller.abort();
     }
-  }, [user, draft, saving, isCurrentUser, onChange, onAdminChange, onDelete]);
+  }, [user, draft, saving, isCurrentUser, onChange, onAdminChange, onDelete, onResetProfile]);
+
+  async function confirmProfileReset() {
+    if (resetConfirmation.current) return;
+    const pending = { userId: user.id, controller: new AbortController() };
+    resetConfirmation.current = pending;
+    const confirmed = await confirm({
+      heroIcon: <MdSymbol>restart_alt</MdSymbol>,
+      title: copy.userItem.resetProfile.title(displayName),
+      description: copy.userItem.resetProfile.description,
+      confirmLabel: copy.userItem.resetProfile.label,
+      destructive: true,
+      signal: pending.controller.signal,
+    });
+    if (resetConfirmation.current === pending) resetConfirmation.current = null;
+    const current = latest.current;
+    if (
+      confirmed &&
+      !pending.controller.signal.aborted &&
+      current.user.id === pending.userId &&
+      current.user.hasCustomProfile &&
+      !current.saving
+    ) {
+      current.onResetProfile();
+    }
+  }
 
   async function confirmAdminChange() {
     if (adminConfirmation.current) return;
@@ -331,6 +383,15 @@ export function AdminUserItem({
               icon={<MdSymbol>admin_panel_settings</MdSymbol>}
             >
               {copy.userItem.adminAccess.label}
+            </Button>
+            <Button
+              color="outlined"
+              aria-label={copy.userItem.resetProfile.accessibleLabel(displayName)}
+              disabled={saving || !user.hasCustomProfile}
+              onClick={() => void confirmProfileReset()}
+              icon={<MdSymbol>restart_alt</MdSymbol>}
+            >
+              {copy.userItem.resetProfile.label}
             </Button>
             <Button
               {...userItemBem({ element: "delete" })}

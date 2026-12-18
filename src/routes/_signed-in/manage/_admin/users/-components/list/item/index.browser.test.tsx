@@ -16,6 +16,7 @@ const account: AdminUser = {
   isAdmin: false,
   isEditor: false,
   designerUsername: null,
+  hasCustomProfile: false,
 };
 
 test("derives an avatar seed from decoded image pixels", async () => {
@@ -72,6 +73,7 @@ function Item({
         isCurrentUser={isCurrentUser}
         saving={saving}
         onDelete={() => {}}
+        onResetProfile={() => {}}
       />
     </List>
   );
