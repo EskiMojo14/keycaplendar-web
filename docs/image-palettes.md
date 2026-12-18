@@ -139,9 +139,13 @@ each palette has a single cacheable URL. Responses are `immutable` for a year in
 browsers and are kept in Netlify's durable CDN cache, shared by every edge, so
 functions only generate a stylesheet the first time any visitor requests it.
 The extended-colour stylesheet uses the same caching.
-Increment the `v1` path segment whenever the generated output changes, such as
-after upgrading Material Color Utilities or changing the role list or lightness
-flags. Otherwise, cached clients will keep using stale palettes. Don't link
+Each response sets a `Netlify-Cache-ID` naming its family and URL version,
+`palettes-v1` or `extended-colors-v1`, so deploys do not invalidate the CDN copy.
+Increment the `v1` path segment, and its cache ID, whenever the generated output
+changes, such as after upgrading Material Color Utilities or changing the role
+list or lightness flags. Otherwise, browsers and the CDN will keep serving stale
+palettes; a deploy alone does not refresh them. To discard CDN copies without
+a version change, purge the cache ID as a Netlify cache tag. Don't link
 a stylesheet when the seed is `null`; the default theme applies.
 
 To supply a custom tertiary seed, link
