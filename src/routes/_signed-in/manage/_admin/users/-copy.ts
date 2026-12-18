@@ -24,6 +24,8 @@ export const list = {
   lastAdminAccessError: "The last admin cannot be removed. Make another user an admin first.",
   adminAccessUpdated: "Admin access updated.",
   deleted: "User deleted.",
+  profileReset: "Profile reset.",
+  resetProfileError: "Could not reset the profile. Please try again.",
 } as const;
 
 export const metadata = {
@@ -144,6 +146,13 @@ export const userItem = {
     label: "Designer record",
     description: "Link a designer record to grant access to their keysets.",
     none: "N/A",
+  },
+  resetProfile: {
+    label: "Reset profile",
+    accessibleLabel: (name: string) => `Reset profile for ${name}`,
+    title: (name: string) => `Reset ${name}'s profile?`,
+    description:
+      "Their display name and profile picture will go back to the ones from their sign-in account, and any uploaded picture will be deleted. They can choose new ones later.",
   },
   delete: {
     label: "Delete user",

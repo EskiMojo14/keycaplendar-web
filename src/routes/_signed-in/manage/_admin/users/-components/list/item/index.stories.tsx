@@ -26,6 +26,7 @@ const account: AdminUser = {
   isAdmin: false,
   isEditor: false,
   designerUsername: null,
+  hasCustomProfile: false,
 };
 
 interface UserItemStoryProps {
@@ -33,6 +34,7 @@ interface UserItemStoryProps {
   onChange: (draft: AdminUserDraft) => void;
   onAdminChange: (isAdmin: boolean) => void;
   onDelete: () => void;
+  onResetProfile: () => void;
   isCurrentUser?: boolean;
   saving?: boolean;
   open?: boolean;
@@ -43,11 +45,13 @@ function UserItemStory({
   onChange,
   onAdminChange,
   onDelete,
+  onResetProfile,
   isCurrentUser,
   saving,
   open,
 }: UserItemStoryProps) {
   const [isAdmin, setIsAdmin] = useState(user.isAdmin);
+  const [hasCustomProfile, setHasCustomProfile] = useState(user.hasCustomProfile);
   const [draft, setDraft] = useState<AdminUserDraft>({
     isEditor: user.isEditor,
     designerUsername: user.designerUsername,
@@ -57,7 +61,7 @@ function UserItemStory({
     <ConfirmProvider>
       <List aria-label="Users" style={{ inlineSize: "min(400px, calc(100vw - 48px))" }}>
         <AdminUserItem
-          user={{ ...user, isAdmin }}
+          user={{ ...user, isAdmin, hasCustomProfile }}
           isCurrentUser={isCurrentUser}
           draft={draft}
           designers={designers}
@@ -71,6 +75,10 @@ function UserItemStory({
           }}
           saving={saving}
           onDelete={onDelete}
+          onResetProfile={() => {
+            setHasCustomProfile(false);
+            onResetProfile();
+          }}
           open={open}
         />
       </List>
@@ -81,7 +89,13 @@ function UserItemStory({
 const meta = preview.meta({
   title: "Features/Admin/User/List/Item",
   component: UserItemStory,
-  args: { user: account, onChange: fn(), onAdminChange: fn(), onDelete: fn() },
+  args: {
+    user: account,
+    onChange: fn(),
+    onAdminChange: fn(),
+    onDelete: fn(),
+    onResetProfile: fn(),
+  },
   parameters: { controls: { disable: true } },
 });
 
@@ -97,6 +111,35 @@ export const AvatarColour = meta.story({
 
 export const DefaultPalette = meta.story({
   args: { user: { ...account, avatarColor: undefined }, open: true },
+});
+
+export const ResetProfile = meta.story({
+  args: {
+    user: { ...account, name: "Custom Name", avatarUrl: "/eskimojo.jpeg", hasCustomProfile: true },
+    open: true,
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    const reset = canvas.getByRole("button", { name: "Reset profile for Custom Name" });
+    await userEvent.click(reset);
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("alertdialog", { name: "Reset Custom Name's profile?" }),
+      ).toBeVisible(),
+    );
+    await expect(args.onResetProfile).not.toHaveBeenCalled();
+    await userEvent.click(canvas.getByRole("button", { name: "Reset profile" }));
+    await expect(args.onResetProfile).toHaveBeenCalledOnce();
+    await expect(reset).toBeDisabled();
+  },
+});
+
+export const ProviderProfile = meta.story({
+  args: { open: true },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("button", { name: "Reset profile for Alex Morgan" }),
+    ).toBeDisabled();
+  },
 });
 
 export const EmailOnly = meta.story({

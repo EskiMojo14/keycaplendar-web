@@ -33,6 +33,7 @@ import { MdSymbol } from "#/shared/components/symbol";
 import type { AutocompleteFieldOption } from "#/shared/components/text-field/autocomplete-field";
 import { deleteUserFn, getCurrentAccount } from "#/shared/lib/auth";
 import { avatarStorageUrl } from "#/shared/lib/auth/account";
+import { resetUserProfileFn } from "#/shared/lib/auth/profile";
 import { useSoundEffect } from "#/shared/lib/feedback/sounds";
 import { getPreferences } from "#/shared/lib/preferences";
 import { showSnackbar, snackbarDismissed } from "#/shared/lib/snackbar";
@@ -151,6 +152,7 @@ function UserListResults({ supabase, filters }: UserListResultsProps) {
                 ? avatarStorageUrl(user.avatar_path)
                 : (user.avatar_url ?? undefined),
               avatarColor: user.avatar_color ?? undefined,
+              hasCustomProfile: user.has_custom_profile ?? false,
               createdAt: user.created_at,
               lastSignInAt: user.last_sign_in_at,
               isAdmin: user.is_admin,
@@ -220,6 +222,7 @@ function UserRow({ user, designers, supabase, accountId }: UserRowProps) {
   const queryClient = useQueryClient();
   const router = useRouter();
   const deleteUser = useServerFn(deleteUserFn);
+  const resetUserProfile = useServerFn(resetUserProfileFn);
   const dispatch = useAppDispatch();
   const playSoundEffect = useSoundEffect();
   const mutation = useMutation({
@@ -300,6 +303,24 @@ function UserRow({ user, designers, supabase, accountId }: UserRowProps) {
       dispatch(showSnackbar({ message: copy.list.deleteError, sound: "error" }));
     },
   });
+  const profileReset = useMutation({
+    mutationFn: () => resetUserProfile({ data: { userId: user.id } }),
+    onSuccess: async () => {
+      dispatch(showSnackbar({ message: copy.list.profileReset, sound: "none" }));
+      await queryClient.invalidateQueries({ queryKey: adminUsersKey });
+      if (user.id === accountId) {
+        await queryClient.invalidateQueries({
+          queryKey: getCurrentAccount().queryKey,
+          refetchType: "none",
+        });
+        await router.invalidate();
+      }
+    },
+    onError: (error) => {
+      console.error("Could not reset the profile.", error);
+      dispatch(showSnackbar({ message: copy.list.resetProfileError, sound: "error" }));
+    },
+  });
   const adminAccess = useMutation({
     mutationFn: async (isAdmin: boolean) => {
       const { error } = await supabase.rpc("admin_set_user_admin", {
@@ -333,10 +354,13 @@ function UserRow({ user, designers, supabase, accountId }: UserRowProps) {
       isCurrentUser={user.id === accountId}
       draft={{ isEditor: user.isEditor, designerUsername: user.designerUsername }}
       designers={designers}
-      saving={mutation.isPending || deletion.isPending || adminAccess.isPending}
+      saving={
+        mutation.isPending || deletion.isPending || adminAccess.isPending || profileReset.isPending
+      }
       onChange={(draft) => mutation.mutate(draft)}
       onAdminChange={(isAdmin) => adminAccess.mutate(isAdmin)}
       onDelete={() => deletion.mutate()}
+      onResetProfile={() => profileReset.mutate()}
     />
   );
 }

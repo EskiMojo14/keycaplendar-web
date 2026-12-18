@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(16);
+SELECT plan(21);
 
 INSERT INTO auth.users (id, email, raw_user_meta_data)
 VALUES
@@ -116,6 +116,45 @@ SELECT is(
   (SELECT avatar_url FROM public.admin_users(p_query := 'profile-owner')),
   NULL,
   'the admin user list hides a removed provider avatar'
+);
+
+RESET ROLE;
+UPDATE public.user_metadata
+SET display_name = 'Custom Name', avatar_source = 'custom',
+  avatar_path = '11111111-bbbb-bbbb-bbbb-bbbbbbbbbbbb/0b1c2d3e-4f50-4a6b-8c7d-9e0f1a2b3c4d.webp'
+WHERE user_id = '11111111-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
+SET LOCAL ROLE authenticated;
+
+SELECT is(
+  (SELECT has_custom_profile FROM public.admin_users(p_query := 'profile-owner')),
+  true,
+  'the admin user list flags custom profiles'
+);
+
+SET LOCAL request.jwt.claim.sub = '22222222-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
+SELECT throws_ok(
+  $$SELECT public.admin_reset_user_profile('11111111-bbbb-bbbb-bbbb-bbbbbbbbbbbb')$$,
+  '42501', NULL, 'non-admins cannot reset profiles'
+);
+
+SET LOCAL request.jwt.claim.sub = '33333333-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
+SELECT lives_ok(
+  $$SELECT public.admin_reset_user_profile('11111111-bbbb-bbbb-bbbb-bbbbbbbbbbbb')$$,
+  'admins can reset a profile'
+);
+
+RESET ROLE;
+SELECT results_eq(
+  $$SELECT display_name, avatar_source::text, avatar_path FROM public.user_metadata
+    WHERE user_id = '11111111-bbbb-bbbb-bbbb-bbbbbbbbbbbb'$$,
+  $$VALUES (NULL::text, 'provider'::text, NULL::text)$$,
+  'resetting restores the provider profile'
+);
+
+SET LOCAL ROLE anon;
+SELECT throws_ok(
+  $$SELECT public.admin_reset_user_profile('11111111-bbbb-bbbb-bbbb-bbbbbbbbbbbb')$$,
+  '42501', NULL, 'anonymous users cannot reset profiles'
 );
 
 SELECT * FROM finish();

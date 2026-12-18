@@ -909,6 +909,7 @@ export type Database = {
           username: string;
         }[];
       };
+      admin_reset_user_profile: { Args: { p_user_id: string }; Returns: undefined };
       admin_set_user_admin: {
         Args: { p_is_admin: boolean; p_user_id: string };
         Returns: undefined;
@@ -934,6 +935,7 @@ export type Database = {
           created_at: string;
           designer_username: string;
           email: string;
+          has_custom_profile: boolean;
           id: string;
           is_admin: boolean;
           is_editor: boolean;
