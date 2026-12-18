@@ -15,7 +15,7 @@ export const Route = createFileRoute("/(css)/extended-colors/v1/{$hex}.css")({
           });
         }
         const stylesheet = hexToExtendedColorStylesheet(params.hex);
-        return immutableStylesheetResponse(stylesheet);
+        return immutableStylesheetResponse(stylesheet, { cacheId: "extended-colors-v1" });
       },
     },
   },

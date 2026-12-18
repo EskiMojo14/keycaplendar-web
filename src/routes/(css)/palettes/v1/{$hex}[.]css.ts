@@ -14,7 +14,7 @@ export const Route = createFileRoute("/(css)/palettes/v1/{$hex}.css")({
           });
         }
         const stylesheet = hexToPaletteStylesheet(params.hex);
-        return immutableStylesheetResponse(stylesheet);
+        return immutableStylesheetResponse(stylesheet, { cacheId: "palettes-v1" });
       },
     },
   },

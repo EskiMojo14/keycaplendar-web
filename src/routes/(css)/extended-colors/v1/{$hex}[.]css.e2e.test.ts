@@ -20,6 +20,7 @@ test("serves scoped extended colours at each contrast for canonical hex values",
     "content-type": "text/css; charset=utf-8",
     "cache-control": "public, max-age=31536000, immutable",
     "netlify-cdn-cache-control": "public, durable, s-maxage=31536000, immutable",
+    "netlify-cache-id": "extended-colors-v1",
     "x-content-type-options": "nosniff",
   });
   const css = await response.text();
