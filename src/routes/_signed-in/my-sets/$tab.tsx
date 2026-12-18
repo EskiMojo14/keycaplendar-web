@@ -52,19 +52,20 @@ export const Route = createFileRoute("/_signed-in/my-sets/$tab")({
     context: { queryClient, supabase, account },
     params: { tab },
     deps: { sortBy, sortDir, groupBy },
+    preload,
   }) => {
-    const keysets = await queryClient
-      .infiniteQuery({
-        ...savedSetsOptions({
-          supabase,
-          accountId: account.id,
-          category: tab,
-          sort: { sortBy, sortDir },
-          groupBy,
-        }),
-        staleTime: "static",
-      })
-      .catch(noop);
+    const options = savedSetsOptions({
+      supabase,
+      accountId: account.id,
+      category: tab,
+      sort: { sortBy, sortDir },
+      groupBy,
+    });
+    // Let the results boundary show loading for client navigations, rather than keeping the previous tab visible.
+    const keysets =
+      typeof window !== "undefined" && !preload
+        ? queryClient.getQueryData(options.queryKey)
+        : await queryClient.infiniteQuery({ ...options, staleTime: "static" }).catch(noop);
     const palettes = new Set(
       keysets?.pages.flatMap((page) =>
         page.entries.flatMap(({ keyset }) => {
