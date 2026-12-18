@@ -135,6 +135,60 @@ export const PictureTooLarge = meta.story({
   },
 });
 
+export const RejectedReplacement = meta.story({
+  play: async ({ args, canvas, userEvent }) => {
+    const input = canvas.getByLabelText("Upload");
+    chooseFiles(input, await portrait());
+    await expect(canvas.getByRole("button", { name: "Use original" })).toBeInTheDocument();
+    chooseFiles(input, new File(["notes"], "notes.txt", { type: "text/plain" }));
+    await expect(canvas.getByText("Choose an image file.")).toBeInTheDocument();
+    await expect(canvas.queryByRole("button", { name: "Use original" })).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+
+    await waitFor(() => expect(args.onClose).toHaveBeenCalled());
+    await expect(lastSubmission().get("avatar_source")).toBe("provider");
+  },
+});
+
+export const CancelledReplacement = meta.story({
+  play: async ({ args, canvas, userEvent }) => {
+    const input = canvas.getByLabelText("Upload");
+    chooseFiles(input, await portrait());
+    chooseFiles(input);
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+
+    await waitFor(() => expect(args.onClose).toHaveBeenCalled());
+    await expect(lastSubmission().get("avatar_source")).toBe("provider");
+  },
+});
+
+export const MissingPicture = meta.story({
+  args: {
+    account: testAccount({
+      name: "Alex",
+      provider: { name: "Alex Morgan", avatarUrl: "/eskimojo.jpeg" },
+      metadata: {
+        avatar_color: "teal",
+        avatar_source: "custom",
+        avatar_path: "00000000-0000-0000-0000-000000000000/removed.webp",
+      },
+    }),
+  },
+  beforeEach() {
+    mocked(updateProfileFn).mockResolvedValue({ status: "missing-image" });
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+
+    await expect(
+      await canvas.findByText(
+        "Your uploaded picture has been removed. Upload a new one or choose another option.",
+      ),
+    ).toBeInTheDocument();
+    await expect(args.onClose).not.toHaveBeenCalled();
+  },
+});
+
 export const UnreadablePicture = meta.story({
   beforeEach() {
     mocked(updateProfileFn).mockResolvedValue({ status: "invalid-image" });
