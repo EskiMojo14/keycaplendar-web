@@ -82,6 +82,12 @@ float inside the container instead. The visible label floats from CSS
 focus, populated and autofill states. No React state mirrors the input value,
 so native form reset and programmatic value updates retain the correct label.
 
+Autofilled fields show the tonal light-blue extended container colour across the whole
+container, including any icons, instead of the browser's own autofill colour
+behind the input alone. Browsers apply that colour with `!important`, so the
+input delays its background and text-colour transitions indefinitely to keep
+the theme's colours.
+
 Non-empty supplied placeholders appear whenever the input is empty, with the
 label kept floating even when unfocused. Omitted or empty placeholders allow the
 resting, un-floated label. Keep labels brief; narrow layouts truncate visual labels

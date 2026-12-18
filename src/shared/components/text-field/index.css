@@ -207,6 +207,22 @@
     }
   }
 
+  /* Browsers force their own background on autofilled inputs, so tint the whole container. */
+  &:has(.text-field__input:autofill) {
+    --text-field-container-color: var(--md-extended-color-light-blue-tonal-color-container);
+    --text-field-input-color: var(--md-extended-color-light-blue-tonal-on-color-container);
+    --text-field-leading-color: var(--md-extended-color-light-blue-tonal-on-color-container);
+    --text-field-trailing-color: var(--md-extended-color-light-blue-tonal-on-color-container);
+
+    .text-field__container {
+      background: var(--text-field-container-color);
+    }
+
+    &:not(.text-field--filled) .text-field__container {
+      border-radius: var(--md-sys-shape-extra-small);
+    }
+  }
+
   &:has(.text-field__trailing > .icon-button) {
     --text-field-end-space: 0px;
 
@@ -281,6 +297,14 @@
     letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
     cursor: inherit;
     appearance: none;
+
+    /* Transitions outrank the browser's !important autofill colours, so delay them indefinitely. */
+    &:autofill {
+      transition:
+        background-color 0s 600000s,
+        color 0s 600000s;
+      -webkit-text-fill-color: var(--text-field-input-color);
+    }
 
     &::placeholder {
       opacity: 1;
