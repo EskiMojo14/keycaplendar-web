@@ -69,6 +69,9 @@ catches a load error and lets the page's boundary retry in the browser, call
 Responses include `Server-Timing` entries for diagnosis:
 
 - `app`: time until the response headers were produced.
+- `boot`: on an instance's first request only, the time from Node process start
+  until the request reached the app. It excludes any platform time before Node
+  starts, such as fetching the function package.
 - `supabase`: each server-side Supabase request, described by its path.
 
 Entries recorded after a streamed response has sent its headers are dropped.
