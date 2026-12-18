@@ -154,6 +154,25 @@
     --text-field-label-color: var(--md-sys-color-on-surface-variant);
   }
 
+  /*
+   * Browsers force their own background on autofilled inputs, so tint the whole container.
+   * Disabled fields keep their disabled colours, and the error rule below overrides this one.
+   */
+  &:where(:has(.text-field__input:autofill:not(:disabled, [aria-disabled="true"]))) {
+    --text-field-container-color: var(--md-extended-color-light-blue-tonal-color-container);
+    --text-field-input-color: var(--md-extended-color-light-blue-tonal-on-color-container);
+    --text-field-leading-color: var(--md-extended-color-light-blue-tonal-on-color-container);
+    --text-field-trailing-color: var(--md-extended-color-light-blue-tonal-on-color-container);
+
+    .text-field__container {
+      background: var(--text-field-container-color);
+    }
+
+    &:not(.text-field--filled) .text-field__container {
+      border-radius: var(--md-sys-shape-extra-small);
+    }
+  }
+
   /* Equal state specificity lets disabled override error, focus and hover. */
   &:where(:has(.text-field__input:is(:user-invalid, [aria-invalid]:not([aria-invalid="false"])))) {
     --text-field-outline-color: var(--md-sys-color-error);
@@ -204,22 +223,6 @@
 
     .text-field__notch {
       max-inline-size: 100%;
-    }
-  }
-
-  /* Browsers force their own background on autofilled inputs, so tint the whole container. */
-  &:has(.text-field__input:autofill) {
-    --text-field-container-color: var(--md-extended-color-light-blue-tonal-color-container);
-    --text-field-input-color: var(--md-extended-color-light-blue-tonal-on-color-container);
-    --text-field-leading-color: var(--md-extended-color-light-blue-tonal-on-color-container);
-    --text-field-trailing-color: var(--md-extended-color-light-blue-tonal-on-color-container);
-
-    .text-field__container {
-      background: var(--text-field-container-color);
-    }
-
-    &:not(.text-field--filled) .text-field__container {
-      border-radius: var(--md-sys-shape-extra-small);
     }
   }
 

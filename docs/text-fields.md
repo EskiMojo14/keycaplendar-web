@@ -86,7 +86,8 @@ Autofilled fields show the tonal light-blue extended container colour across the
 container, including any icons, instead of the browser's own autofill colour
 behind the input alone. Browsers apply that colour with `!important`, so the
 input delays its background and text-colour transitions indefinitely to keep
-the theme's colours.
+the theme's colours. Error colours still apply to an autofilled field, and a
+disabled field shows its disabled colours instead of the tint.
 
 Non-empty supplied placeholders appear whenever the input is empty, with the
 label kept floating even when unfocused. Omitted or empty placeholders allow the
