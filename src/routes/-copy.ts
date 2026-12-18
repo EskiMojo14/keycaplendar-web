@@ -34,9 +34,6 @@ export const navigation = {
 
 export const signIn = {
   title: "Sign in",
-  description: "Keep track of your sets in one place. Sign in or create an account to get started.",
-  error: "Sign-in failed. Please try again.",
-  github: "Sign in with GitHub",
 } as const;
 
 export const signInMetadata = {
