@@ -20,6 +20,7 @@ export const account = {
   signOut: "Sign out",
   signOutError: "Could not sign out. Please try again.",
   manageGroup: "Manage account",
+  editProfile: "Edit profile",
   deleteAccount: "Delete account",
 } as const;
 

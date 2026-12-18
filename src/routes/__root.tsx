@@ -89,6 +89,7 @@ import type { AppSupabaseClient } from "#types/supabase";
 import { tabsSchema as exploreTabsSchema } from "./(keysets)/(explore)/-constants";
 import { DeleteAccountDialog } from "./-components/delete-account-dialog";
 import * as deleteAccountCopy from "./-components/delete-account-dialog/copy";
+import { ProfileDialog } from "./-components/profile-dialog";
 import * as copy from "./-copy";
 import { tabsSchema as mySetsTabsSchema } from "./_signed-in/my-sets/-constants";
 import { tabsSchema as statisticsTabsSchema } from "./statistics/-constants";
@@ -357,6 +358,7 @@ function AccountAction({ account }: { account: Account | null }) {
   const { supabase, queryClient } = router.options.context;
   const dispatch = useAppDispatch();
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [profileDialogOpen, setProfileDialogOpen] = useState(false);
   const identityId = useId();
 
   async function returnHome() {
@@ -452,6 +454,14 @@ function AccountAction({ account }: { account: Account | null }) {
         </MenuGroup>
         <MenuGroup aria-label={copy.account.manageGroup}>
           <MenuItem
+            icon={<MdSymbol>edit</MdSymbol>}
+            aria-haspopup="dialog"
+            disabled={signOut.isPending}
+            onClick={() => setProfileDialogOpen(true)}
+          >
+            {copy.account.editProfile}
+          </MenuItem>
+          <MenuItem
             {...accountMenuBem({ element: "delete" })}
             icon={<MdSymbol>person_remove</MdSymbol>}
             aria-haspopup="dialog"
@@ -462,6 +472,12 @@ function AccountAction({ account }: { account: Account | null }) {
           </MenuItem>
         </MenuGroup>
       </Menu>
+      <ProfileDialog
+        account={account}
+        open={profileDialogOpen}
+        onClose={() => setProfileDialogOpen(false)}
+        onSaved={() => router.invalidate()}
+      />
       <DeleteAccountDialog
         open={deleteDialogOpen}
         onClose={() => setDeleteDialogOpen(false)}

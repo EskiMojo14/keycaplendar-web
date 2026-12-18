@@ -1,0 +1,46 @@
+.profile-dialog {
+  &__fields {
+    display: grid;
+    gap: 24px;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  &__avatar {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+  }
+
+  &__avatar-image {
+    --avatar-size: 96px;
+
+    font: var(--md-sys-typescale-display-small);
+    letter-spacing: var(--md-sys-typescale-display-small-letter-spacing);
+  }
+
+  &__avatar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  &__avatar-message {
+    margin: 0;
+    color: var(--md-sys-color-on-surface-variant);
+    font: var(--md-sys-typescale-body-small);
+    letter-spacing: var(--md-sys-typescale-body-small-letter-spacing);
+    text-align: center;
+
+    &--error {
+      color: var(--md-sys-color-error);
+    }
+  }
+
+  &__name {
+    inline-size: 100%;
+  }
+}
