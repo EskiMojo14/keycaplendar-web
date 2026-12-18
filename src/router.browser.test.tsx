@@ -178,8 +178,9 @@ test("preloads the selected Explore results before navigation", async () => {
     params: { tab: "archive" as const },
     search: { profiles: ["Cherry"], saved: ["favorites" as const], excludeVendors: true as const },
   };
+  // Browser preloads start the results query without waiting for it.
   await router.preloadRoute(destination);
-  expect(requests).toHaveLength(1);
+  await expect.poll(() => requests).toHaveLength(1);
   expect(requests[0]).toMatchObject({
     p_tab: "archive",
     p_sort_by: "name",
