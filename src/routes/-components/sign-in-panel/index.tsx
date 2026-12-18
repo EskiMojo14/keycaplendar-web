@@ -142,8 +142,14 @@ export function SignInPanel({
               supportingText={copy.checkEmail.codeHint}
               error={codeError}
               onChange={() => setCodeError(undefined)}
+              leadingIcon={<MdSymbol>key</MdSymbol>}
             />
-            <Button type="submit" color="filled" loading={verifying || redirecting}>
+            <Button
+              type="submit"
+              color="filled"
+              loading={verifying || redirecting}
+              icon={<MdSymbol>login</MdSymbol>}
+            >
               {copy.checkEmail.verify}
             </Button>
             <Button
@@ -188,8 +194,15 @@ export function SignInPanel({
               autoComplete="email"
               value={email}
               onChange={(event) => setEmail(event.currentTarget.value)}
+              leadingIcon={<MdSymbol>mail</MdSymbol>}
             />
-            <Button type="submit" color="filled" loading={sending} disabled={githubBusy}>
+            <Button
+              type="submit"
+              color="filled"
+              loading={sending}
+              disabled={githubBusy}
+              icon={<MdSymbol>send</MdSymbol>}
+            >
               {copy.signIn.sendEmail}
             </Button>
           </form>
