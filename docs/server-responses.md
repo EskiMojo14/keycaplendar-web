@@ -22,6 +22,11 @@ in the build's `ssr.external` list. Netlify traces them into the function
 package from `node_modules`. Load them with a dynamic `import()` where they are
 used, so requests that do not process images do not load them.
 
+`src/server.ts` sends a credential-free `HEAD` request to Supabase when the
+server entry loads. A new instance spends most of its startup loading modules,
+so this opens the connection used by the first request's queries in the
+meantime. Supabase's gateway rejects it without querying the database.
+
 ## Document caching
 
 `htmlCacheMiddleware` in `src/start.ts` sets caching for HTML documents. A
