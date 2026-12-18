@@ -175,7 +175,7 @@ function ResultsData({
     return (
       <EmptyState
         backdrop={backdrop}
-        icon={<MdSymbol>{copy.tabs.tab[tab].icon}</MdSymbol>}
+        icon={<MdSymbol registered>{copy.tabs.tab[tab].icon}</MdSymbol>}
         title={
           profiles === undefined &&
           !cherry &&

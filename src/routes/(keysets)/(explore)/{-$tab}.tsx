@@ -192,7 +192,7 @@ function ExploreTabs() {
           }
           icon={
             <>
-              <MdSymbol canFill={copy.tabs.tab[option].canFill}>
+              <MdSymbol registered canFill={copy.tabs.tab[option].canFill}>
                 {copy.tabs.tab[option].icon}
               </MdSymbol>
               {option === "previous" && <MdSymbol canFill={false}>history</MdSymbol>}

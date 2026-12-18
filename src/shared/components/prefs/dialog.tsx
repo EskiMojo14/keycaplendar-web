@@ -49,7 +49,15 @@ function createOptions<Value extends string>(
 ): Array<AutocompleteFieldOption<Value>> {
   return values.map((value) => {
     const { label, icon, canFill } = optionCopy[value];
-    return { value, label, icon: <MdSymbol canFill={canFill}>{icon}</MdSymbol> };
+    return {
+      value,
+      label,
+      icon: (
+        <MdSymbol registered canFill={canFill}>
+          {icon}
+        </MdSymbol>
+      ),
+    };
   });
 }
 

@@ -165,7 +165,7 @@ export function MarkdownToolbar({ controlId, disabled, onAction }: MarkdownToolb
         {headingLevels.map((level) => (
           <MenuItem
             key={level}
-            icon={<MdSymbol>{`format_h${level}`}</MdSymbol>}
+            icon={<MdSymbol registered>{`format_h${level}`}</MdSymbol>}
             onClick={() => onAction(`heading${level}`)}
           >
             {copy.formatting.blocks.headingLevel(level)}

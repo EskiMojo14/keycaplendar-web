@@ -59,7 +59,7 @@ function RouteComponent() {
           <div {...manageBem({ element: "grid" })}>
             <DestinationCard
               to="/manage/users"
-              icon={<MdSymbol>{copy.adminList.destinations.users.icon}</MdSymbol>}
+              icon={<MdSymbol registered>{copy.adminList.destinations.users.icon}</MdSymbol>}
               backdrop={backdrops.users}
               title={copy.adminList.destinations.users.title}
               description={copy.adminList.destinations.users.description}

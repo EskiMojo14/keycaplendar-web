@@ -31,7 +31,7 @@ export function RoleFilterChips({ selected, onToggle }: RoleFilterChipsProps) {
       {roleSchema.options.map((role) => (
         <FilterChip
           key={role}
-          icon={<MdSymbol>{copy.roleFilters.roles[role].icon}</MdSymbol>}
+          icon={<MdSymbol registered>{copy.roleFilters.roles[role].icon}</MdSymbol>}
           selected={selected?.has(role) ?? false}
           onClick={() => onToggle(role)}
         >

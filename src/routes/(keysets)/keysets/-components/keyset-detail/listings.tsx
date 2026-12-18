@@ -43,7 +43,7 @@ function KitPriceListItem({ price }: KitPriceListItemProps) {
   return (
     <ListItem
       {...bem("kit-price")}
-      leading={<MdSymbol>{currencySymbol}</MdSymbol>}
+      leading={<MdSymbol registered>{currencySymbol}</MdSymbol>}
       trailing={copy.formatKitPrice(price.amount, price.currency)}
     >
       {price.name}

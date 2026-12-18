@@ -63,20 +63,34 @@ function visit(node: unknown, onCall: (node: Record<string, unknown>) => void): 
   }
 }
 
-function findChildNode(call: Record<string, unknown>, name: string): unknown {
+function findPropNode(call: Record<string, unknown>, prop: string): unknown {
   const args = call.arguments;
   if (!Array.isArray(args)) return undefined;
-
-  if (name === "createElement") return args[2];
 
   const properties = isNode(args[1]) ? args[1].properties : undefined;
   if (!Array.isArray(properties)) return undefined;
 
-  const childrenProperty = properties.find(
-    (property: unknown) => isNode(property) && nameOf(property.key) === "children",
+  const property = properties.find(
+    (candidate: unknown) => isNode(candidate) && nameOf(candidate.key) === prop,
   );
 
-  return isNode(childrenProperty) ? childrenProperty.value : undefined;
+  return isNode(property) ? property.value : undefined;
+}
+
+function findChildNode(call: Record<string, unknown>, name: string): unknown {
+  if (name === "createElement") {
+    const args = call.arguments;
+    return Array.isArray(args) ? args[2] : undefined;
+  }
+
+  return findPropNode(call, "children");
+}
+
+/** Whether the call site declares its dynamic children registered with a literal `registered` prop. */
+function isMarkedRegistered(call: Record<string, unknown>): boolean {
+  const registered = findPropNode(call, "registered");
+
+  return isNode(registered) && registered.value === true;
 }
 
 function getSymbolName(call: Record<string, unknown>): unknown {
@@ -136,7 +150,7 @@ export default function materialSymbols({
             return;
 
           const children = findChildNode(call, name);
-          if (collectSymbols(children, usedSymbols)) return;
+          if (collectSymbols(children, usedSymbols) || isMarkedRegistered(call)) return;
 
           const position = isNode(children) ? children.start : call.start;
           const precedingLines =
@@ -165,7 +179,7 @@ export default function materialSymbols({
             loc: location,
             message:
               `${location.file}:${location.line}:${location.column + 1}: ` +
-              "Unresolved dynamic MdSymbol children; add all possible names to vite/known-symbols.ts.",
+              "Unresolved dynamic MdSymbol children; add all possible names to vite/known-symbols.ts and pass `registered`.",
           });
         });
       },
