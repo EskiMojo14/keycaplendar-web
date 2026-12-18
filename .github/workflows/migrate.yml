@@ -1,0 +1,41 @@
+name: Apply database migrations
+
+on:
+  push:
+    branches: [main]
+    paths: ["supabase/migrations/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Never cancel a migration part-way; queue later pushes behind it instead.
+concurrency:
+  group: production-migrations
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    name: Apply migrations to production
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up project
+        uses: $/.github/actions/setup
+
+      - name: Apply pending migrations
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+        run: |
+          : "${SUPABASE_PROJECT_REF:?Set the SUPABASE_PROJECT_REF variable on the production environment.}"
+          : "${SUPABASE_ACCESS_TOKEN:?Set the SUPABASE_ACCESS_TOKEN secret on the production environment.}"
+          vpx supabase db push --remote="$SUPABASE_PROJECT_REF" --dry-run
+          vpx supabase db push --remote="$SUPABASE_PROJECT_REF" --yes
