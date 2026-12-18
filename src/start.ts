@@ -3,15 +3,27 @@ import { createCsrfMiddleware, createMiddleware, createStart } from "@tanstack/r
 import { htmlCacheMiddleware } from "#/shared/lib/html-cache";
 import { formatServerTiming } from "#/shared/lib/server-timing";
 
+let isFirstRequest = true;
+
 // Streamed documents report the time until their headers are sent.
 const serverTimingMiddleware = createMiddleware().server(async ({ next }) => {
+  // performance.now() counts from process start, so a new instance reports its startup time.
   const start = performance.now();
+  const startup = isFirstRequest
+    ? formatServerTiming({ name: "boot", description: "Process start to app", duration: start })
+    : undefined;
+  isFirstRequest = false;
   const result = await next();
-  const timing = formatServerTiming({
-    name: "app",
-    description: "Until response headers",
-    duration: performance.now() - start,
-  });
+  const timing = [
+    startup,
+    formatServerTiming({
+      name: "app",
+      description: "Until response headers",
+      duration: performance.now() - start,
+    }),
+  ]
+    .filter(Boolean)
+    .join(", ");
   try {
     result.response.headers.append("Server-Timing", timing);
     return result;

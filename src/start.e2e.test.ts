@@ -13,3 +13,12 @@ test("server functions reject cross-site requests", async ({ request }) => {
 
   expect(response.status()).toBe(403);
 });
+
+test("only an instance's first request reports its startup time", async ({ request }) => {
+  await request.get("");
+  const response = await request.get("");
+  const timing = response.headers()["server-timing"];
+
+  expect(timing).toMatch(/(^|, )app;/);
+  expect(timing).not.toMatch(/(^|, )boot;/);
+});
