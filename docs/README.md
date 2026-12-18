@@ -10,6 +10,8 @@ verified project decisions.
   admin bootstrap.
 - [Server responses](server-responses.md): CDN caching of signed-out
   documents, complete server renders, and `Server-Timing` diagnostics.
+- [Dependency updates](dependency-updates.md): Dependabot and toolchain bump
+  workflows, required CI checks, and automerge.
 - [Deploy previews](deploy-previews.md): Which pull requests get Netlify
   Deploy Previews, and opting Dependabot pull requests in with a label.
 - [Catalogue seed](catalogue-seed.md): Repeatable sample import, production
