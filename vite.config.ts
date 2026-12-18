@@ -16,6 +16,7 @@ import { playwright } from "vite-plus/test/browser-playwright";
 
 import { cssConfig } from "./config/css.config";
 import fmtConfig from "./config/fmt.config";
+import bundleServerDependencies from "./vite/bundle-server-dependencies";
 import serverFnRegistry from "./vite/server-fn-registry";
 import materialSymbols from "./vite/symbols";
 
@@ -225,6 +226,8 @@ const config = defineConfig({
         new URL("./vite/known-symbols.ts", import.meta.url),
       ),
     }),
+    // sharp loads a native library, so it stays in node_modules.
+    bundleServerDependencies({ external: ["sharp"] }),
     process.env.VITEST !== "true" && process.env.STORYBOOK !== "true" && netlify(),
     process.env.STORYBOOK !== "true" &&
       tanstackStart({
