@@ -32,6 +32,7 @@ import { LoadingPlaceholder } from "#/shared/components/loading-indicator";
 import { MdSymbol } from "#/shared/components/symbol";
 import type { AutocompleteFieldOption } from "#/shared/components/text-field/autocomplete-field";
 import { deleteUserFn, getCurrentAccount } from "#/shared/lib/auth";
+import { avatarStorageUrl } from "#/shared/lib/auth/account";
 import { useSoundEffect } from "#/shared/lib/feedback/sounds";
 import { getPreferences } from "#/shared/lib/preferences";
 import { showSnackbar, snackbarDismissed } from "#/shared/lib/snackbar";
@@ -146,7 +147,9 @@ function UserListResults({ supabase, filters }: UserListResultsProps) {
               id: user.id,
               name: user.name,
               email: user.email,
-              avatarUrl: user.avatar_url ?? undefined,
+              avatarUrl: user.avatar_path
+                ? avatarStorageUrl(user.avatar_path)
+                : (user.avatar_url ?? undefined),
               avatarColor: user.avatar_color ?? undefined,
               createdAt: user.created_at,
               lastSignInAt: user.last_sign_in_at,

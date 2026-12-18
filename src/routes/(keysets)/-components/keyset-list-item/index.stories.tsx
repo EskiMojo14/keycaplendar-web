@@ -8,6 +8,7 @@ import { SnackbarHost } from "#/shared/components/snackbar";
 import { makeQueryClient } from "#/shared/lib/query";
 import { makeStore } from "#/shared/store";
 import preview from "#storybook/preview";
+import { testAccount } from "#test/common/fixtures/account";
 import katLichThumbnail from "#test/common/fixtures/kat-lich.png?url";
 import { katLich, wsMizu } from "#test/common/fixtures/keysets";
 import wsMizuThumbnail from "#test/common/fixtures/ws-mizu.jpg?url";
@@ -121,12 +122,12 @@ export const Editor = SignedIn.extend({
     tanstack: {
       router: {
         context: {
-          account: {
+          account: testAccount({
             id: "storybook-account",
             name: "Example editor",
             metadata: { avatar_color: "blue" },
-            roles: new Set(["editor"]),
-          },
+            roles: ["editor"],
+          }),
         },
       },
     },
