@@ -340,10 +340,7 @@ authenticatedTest(
   async ({ page, network, testStack }) => {
     await page.goto("/search?query=Mizu");
     // Wait for the initial favourites, so the mock below only sees the new results' request.
-    await expect(page.getByRole("button", { name: "Favourite WS Mizu" })).toHaveAttribute(
-      "aria-disabled",
-      "false",
-    );
+    await expect(page.getByRole("button", { name: "Favourite WS Mizu" })).toBeEnabled();
     const requestStarted = Promise.withResolvers<void>();
     const response = Promise.withResolvers<void>();
     testStack.defer(() => response.resolve());
@@ -1001,10 +998,7 @@ authenticatedTest(
       })
       .toEqual(["bought", "favorites"]);
     await page.goBack();
-    await expect(page.getByRole("button", { name: "Favourite WS Mizu" })).toHaveAttribute(
-      "aria-disabled",
-      "false",
-    );
+    await expect(page.getByRole("button", { name: "Favourite WS Mizu" })).toBeEnabled();
     expect(removeStarted).toBe(false);
     expect(addCount).toBe(2);
     await page.getByRole("link", { name: "WS Mizu" }).click();
