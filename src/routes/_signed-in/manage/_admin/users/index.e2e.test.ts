@@ -923,6 +923,10 @@ adminTest("sort choices persist and preserve the search and role filters", async
   await page.goto("/manage/users");
   await page.getByRole("searchbox", { name: "Search users" }).fill("Alex");
   await page.getByRole("button", { name: "Designer", exact: true }).click();
+  // Let the debounced search navigate first; its view transition can swallow the sort click.
+  await expect(page).toHaveURL(
+    (url) => url.searchParams.get("query") === "Alex" && url.searchParams.has("filter"),
+  );
   await page.getByRole("button", { name: "Sort users" }).click();
   const sortBy = page.getByRole("combobox", { name: "Sort by" });
   await expect(sortBy).toHaveValue("Last sign-in");
