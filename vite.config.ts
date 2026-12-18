@@ -16,7 +16,6 @@ import { playwright } from "vite-plus/test/browser-playwright";
 
 import { cssConfig } from "./config/css.config";
 import fmtConfig from "./config/fmt.config";
-import bundleServerDependencies from "./vite/bundle-server-dependencies";
 import serverFnRegistry from "./vite/server-fn-registry";
 import materialSymbols from "./vite/symbols";
 
@@ -54,7 +53,7 @@ const sharedImportRestrictions = {
 };
 
 // More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
-const config = defineConfig({
+const config = defineConfig(({ command }) => ({
   staged: {
     "*": "vp check --fix",
   },
@@ -214,10 +213,16 @@ const config = defineConfig({
   resolve: {
     tsconfigPaths: true,
   },
-  ssr: {
-    // Keep this dependency in the server bundle; Netlify omits it from the function package.
-    noExternal: ["@kyralabs/m3e-elements"],
-  },
+  ssr:
+    command === "build"
+      ? {
+          // Bundle dependencies so a cold server function loads a few chunks rather
+          // than hundreds of files. sharp loads a native library, so it stays external.
+          // The dev server keeps them external: its module runner cannot evaluate CommonJS.
+          noExternal: true,
+          external: ["sharp"],
+        }
+      : { noExternal: ["@kyralabs/m3e-elements"] },
   plugins: lazyPlugins(() => [
     devtools({ consolePiping: { enabled: !process.env.E2E } }),
     msw(),
@@ -226,8 +231,6 @@ const config = defineConfig({
         new URL("./vite/known-symbols.ts", import.meta.url),
       ),
     }),
-    // sharp loads a native library, so it stays in node_modules.
-    bundleServerDependencies({ external: ["sharp"] }),
     process.env.VITEST !== "true" && process.env.STORYBOOK !== "true" && netlify(),
     process.env.STORYBOOK !== "true" &&
       tanstackStart({
@@ -330,6 +333,6 @@ const config = defineConfig({
       },
     ],
   },
-});
+}));
 
 export default config;

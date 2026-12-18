@@ -10,16 +10,17 @@ in the same region if either moves.
 
 ## Server function bundle
 
-Production builds bundle server dependencies into `dist/server`, through the
-`bundleServerDependencies` plugin in `vite/bundle-server-dependencies.ts`. A
+Production builds bundle server dependencies into `dist/server`: the `ssr`
+option in `vite.config.ts` sets `noExternal: true` when `command` is `build`. A
 cold function then reads a few chunks rather than hundreds of files from
-`node_modules`, which shortens its first response. The development server and
-tests keep Vite's default externals.
+`node_modules`, which shortens its first response. The development server
+keeps dependencies external, because its module runner cannot evaluate
+CommonJS packages.
 
 Keep packages with native binaries or runtime file lookups, such as `sharp`,
-in the plugin's `external` list. Netlify traces them into the function package
-from `node_modules`. Load them with a dynamic `import()` where they are used, so
-requests that do not process images do not load them.
+in the build's `ssr.external` list. Netlify traces them into the function
+package from `node_modules`. Load them with a dynamic `import()` where they are
+used, so requests that do not process images do not load them.
 
 ## Document caching
 
