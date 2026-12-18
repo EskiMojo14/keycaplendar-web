@@ -1,7 +1,7 @@
 import type { Locator } from "@playwright/test";
 
 import * as rootCopy from "#/routes/-copy";
-import { expect } from "#e2e/fixtures";
+import { expect, waitForHydration } from "#e2e/fixtures";
 import { ComponentObjectModel } from "#e2e/fixtures/base";
 
 import * as copy from "./copy";
@@ -37,12 +37,10 @@ export class ProfileDialog extends ComponentObjectModel {
   }
 
   async open() {
-    // Clicks before hydration have no handler.
-    await expect(async () => {
-      if (!(await this.menuItem.isVisible())) await this.accountButton.click();
-      await this.menuItem.click({ timeout: 1_000 });
-      await expect(this.root).toBeVisible({ timeout: 1_000 });
-    }).toPass();
+    await waitForHydration(this.page);
+    await this.accountButton.click();
+    await this.menuItem.click();
+    await expect(this.root).toBeVisible();
   }
 
   async choosePicture(files: PictureUpload) {

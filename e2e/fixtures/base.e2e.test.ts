@@ -3,6 +3,9 @@ import { code } from "#/utils";
 import { ComponentObjectModel, TabObjectModel } from "./base";
 import { expect, test } from "./test";
 
+// These tests serve static fixtures, which the application never hydrates.
+test.use({ waitForHydration: false });
+
 class Views extends ComponentObjectModel {
   tabs = this.page.getByRole("tablist", { name: "Views" });
 }

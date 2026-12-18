@@ -88,16 +88,53 @@ export const expect = baseExpect.extend({
   },
 });
 
+interface GlobalOptions {
+  /**
+   * Whether `goto` and `reload` on the test context's pages wait for the
+   * application to hydrate. Disable it for documents the application does not
+   * render, such as static fixtures.
+   */
+  waitForHydration: boolean;
+}
+
 interface GlobalFixtures {
   testStack: AsyncDisposableStack;
   network: NetworkFixture;
   externalImages: void;
 }
 
+/** Waits until the application's document has hydrated. */
+export async function waitForHydration(page: Page) {
+  await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
+}
+
+// Clicks before hydration either do nothing or load links as new documents,
+// which the server renders out of reach of browser mocks.
+function waitForHydrationAfterLoad(page: Page, origin: string) {
+  async function afterLoad<Result>(load: Promise<Result>) {
+    const result = await load;
+    if (new URL(page.url()).origin === origin) await waitForHydration(page);
+    return result;
+  }
+  const goto = page.goto.bind(page);
+  const reload = page.reload.bind(page);
+  page.goto = (...args) => afterLoad(goto(...args));
+  page.reload = (...args) => afterLoad(reload(...args));
+}
+
 const localHostnames = new Set(["127.0.0.1", "localhost"]);
 const imagePathname = /\.(?:avif|gif|jpe?g|png|svg|webp)$/i;
 
-export const test = playwrightTest.extend<GlobalFixtures>({
+export const test = playwrightTest.extend<GlobalFixtures & GlobalOptions>({
+  waitForHydration: [true, { option: true }],
+  context: async ({ context, baseURL, waitForHydration: shouldWait }, provide) => {
+    if (shouldWait && baseURL) {
+      const { origin } = new URL(baseURL);
+      for (const page of context.pages()) waitForHydrationAfterLoad(page, origin);
+      context.on("page", (page) => waitForHydrationAfterLoad(page, origin));
+    }
+    await provide(context);
+  },
   // Seeded keysets use images on third-party hosts, and a slow host delays
   // the page's load event. Serve a local image for them instead.
   externalImages: [

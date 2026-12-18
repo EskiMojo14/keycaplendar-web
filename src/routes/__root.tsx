@@ -7,6 +7,7 @@ import {
   HeadContent,
   Scripts,
   createRootRouteWithContext,
+  useHydrated,
   useMatches,
   useRouter,
 } from "@tanstack/react-router";
@@ -687,6 +688,7 @@ function PreferenceDocument({ children }: { children: ReactNode }) {
   const { view } = useView();
   const { seedColor, accentColor } = useSeedColor();
   const { previewColor } = useSeedColorPreview();
+  const hydrated = useHydrated();
   const primaryHex = seedColor?.slice(1);
   const accentHex = accentColor?.slice(1);
   const savedPalette = primaryHex && accentHex ? `${primaryHex}.${accentHex}` : primaryHex;
@@ -707,6 +709,8 @@ function PreferenceDocument({ children }: { children: ReactNode }) {
       data-contrast={contrast}
       data-density={density}
       data-view={view}
+      // Lets end-to-end tests wait until React handles links and other controls.
+      data-hydrated={hydrated ? "" : undefined}
     >
       <head>
         <HeadContent />

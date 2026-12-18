@@ -1,4 +1,4 @@
-import { expect } from "#e2e/fixtures";
+import { expect, waitForHydration } from "#e2e/fixtures";
 import { ComponentObjectModel } from "#e2e/fixtures/base";
 
 export class PreferencesDialog extends ComponentObjectModel {
@@ -16,10 +16,8 @@ export class PreferencesDialog extends ComponentObjectModel {
   }
 
   async open() {
-    // Clicks before hydration have no handler.
-    await expect(async () => {
-      await this.action.click();
-      await expect(this.dialog).toBeVisible({ timeout: 1_000 });
-    }).toPass();
+    await waitForHydration(this.page);
+    await this.action.click();
+    await expect(this.dialog).toBeVisible();
   }
 }
