@@ -2,20 +2,27 @@ import * as crypto from "node:crypto";
 
 import { http, HttpResponse } from "msw";
 
+import { ManagePage } from "#/routes/_signed-in/manage/index.e2e.model";
 import {
   adminFixtures,
   authenticationFixtures,
+  createTest,
   databaseFixtures,
   expect,
   seedKeysets,
-  test as base,
 } from "#e2e/fixtures";
 
-const test = base.extend(authenticationFixtures).extend(databaseFixtures).extend(adminFixtures);
+import { ColoursPage } from "./index.e2e.model";
+
+const test = createTest({ coloursPage: ColoursPage, managePage: ManagePage })
+  .extend(authenticationFixtures)
+  .extend(databaseFixtures)
+  .extend(adminFixtures);
 
 test("manages colour systems and colours while preserving keyset links until deletion", async ({
-  page,
   localDatabase,
+  coloursPage,
+  managePage,
 }) => {
   const suffix = crypto.randomUUID();
   const system = `System ${suffix}`;
@@ -46,87 +53,77 @@ test("manages colour systems and colours while preserving keyset links until del
     },
   ]);
 
-  await page.goto("/manage");
-  await page.getByRole("link", { name: "Data", exact: true }).click();
-  await page.getByRole("link", { name: "Colours", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Edit colour system Generic" })).toBeDisabled();
-  await expect(page.getByRole("button", { name: "Delete colour system Generic" })).toBeDisabled();
-  const search = page.getByRole("searchbox", { name: "Search colours" });
-  await search.fill(suffix);
-  await page.getByRole("button", { name: "Create colour or system" }).click();
-  await page.getByRole("menuitem", { name: "Colour system" }).click();
-  const createSystem = page.getByRole("alertdialog", { name: "Create colour system" });
-  await expect(createSystem.getByRole("switch")).toHaveCount(0);
-  await createSystem.getByRole("textbox", { name: "Name" }).fill(`  ${system}  `);
-  await createSystem.getByRole("button", { name: "Create", exact: true }).click();
-  await expect(page.getByRole("button", { name: `Edit colour system ${system}` })).toBeVisible();
+  await managePage.goto();
+  await managePage.dataLink.click();
+  await coloursPage.tab.select();
+  await expect(coloursPage.getEditSystemButton("Generic")).toBeDisabled();
+  await expect(coloursPage.getDeleteSystemButton("Generic")).toBeDisabled();
+  await coloursPage.search.fill(suffix);
+  const createSystem = await coloursPage.openCreateSystemDialog();
+  await expect(createSystem.root.getByRole("switch")).toHaveCount(0);
+  await createSystem.name.fill(`  ${system}  `);
+  await createSystem.submit.click();
+  await expect(coloursPage.getEditSystemButton(system)).toBeVisible();
 
-  await page.getByRole("button", { name: "Create colour or system" }).click();
-  await page.getByRole("menuitem", { name: "Colour", exact: true }).click();
-  const createColour = page.getByRole("alertdialog", { name: "Create colour" });
-  await createColour.getByRole("combobox", { name: "Colour system" }).click();
-  await createColour.getByRole("option", { name: system }).click();
-  await createColour.getByRole("textbox", { name: "Colour code" }).fill(code);
-  await createColour.getByRole("textbox", { name: "Hex colour" }).fill("ggg");
-  await createColour.getByRole("button", { name: "Create", exact: true }).click();
+  const createColour = await coloursPage.openCreateColourDialog();
+  await createColour.selectSystem(system);
+  await createColour.code.fill(code);
+  await createColour.hex.fill("ggg");
+  await createColour.submit.click();
   await expect(
-    createColour.getByText("Enter a three- or six-digit hex colour, such as abc or ff0000"),
+    createColour.root.getByText("Enter a three- or six-digit hex colour, such as abc or ff0000"),
   ).toBeVisible();
-  await createColour.getByLabel("Choose colour").fill("#123456");
-  await expect(createColour.getByRole("textbox", { name: "Hex colour" })).toHaveValue("#123456");
-  await createColour.getByRole("textbox", { name: "Hex colour" }).fill("ABCDEF");
-  await expect(createColour.getByRole("textbox", { name: "Hex colour" })).toHaveValue("ABCDEF");
-  await createColour.getByRole("button", { name: "Create", exact: true }).click();
-  await expect(page.getByRole("button", { name: `Edit ${system} ${code}` })).toBeVisible();
-  await expect(page.getByRole("tab", { name: system, exact: true })).toBeVisible();
+  await createColour.picker.fill("#123456");
+  await expect(createColour.hex).toHaveValue("#123456");
+  await createColour.hex.fill("ABCDEF");
+  await expect(createColour.hex).toHaveValue("ABCDEF");
+  await createColour.submit.click();
+  await expect(coloursPage.getEditColourButton(system, code)).toBeVisible();
+  await expect(coloursPage.getSystemTab(system)).toBeVisible();
   await localDatabase.sql`INSERT INTO public.keyset_colors (keyset_id, system_name, color_code)
     VALUES (${keysetId}, ${system}, ${code})`;
 
-  await page.getByRole("button", { name: `Edit colour system ${system}` }).click();
-  const editSystem = page.getByRole("alertdialog", { name: "Edit colour system" });
-  await editSystem.getByRole("textbox", { name: "Name" }).fill(renamedSystem);
-  await editSystem.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByRole("button", { name: `Edit ${renamedSystem} ${code}` })).toBeVisible();
-  await page.getByRole("button", { name: `Edit ${renamedSystem} ${code}` }).click();
-  const editColour = page.getByRole("alertdialog", { name: "Edit colour" });
-  await expect(editColour.getByRole("textbox", { name: "Hex colour" })).toHaveValue("#abcdef");
-  await editColour.getByRole("textbox", { name: "Colour code" }).fill(renamedCode);
-  await editColour.getByRole("textbox", { name: "Hex colour" }).clear();
-  await editColour.getByRole("button", { name: "Save" }).click();
-  await expect(
-    page.getByRole("button", { name: `Delete ${renamedSystem} ${renamedCode}` }),
-  ).toBeVisible();
+  await coloursPage.getEditSystemButton(system).click();
+  const editSystem = coloursPage.editSystemDialog;
+  await editSystem.name.fill(renamedSystem);
+  await editSystem.submit.click();
+  await expect(coloursPage.getEditColourButton(renamedSystem, code)).toBeVisible();
+  await coloursPage.getEditColourButton(renamedSystem, code).click();
+  const editColour = coloursPage.editColourDialog;
+  await expect(editColour.hex).toHaveValue("#abcdef");
+  await editColour.code.fill(renamedCode);
+  await editColour.hex.clear();
+  await editColour.submit.click();
+  await expect(coloursPage.getDeleteColourButton(renamedSystem, renamedCode)).toBeVisible();
   const linked = await localDatabase.sql<{ system_name: string; color_code: string }>`
     SELECT system_name, color_code FROM public.keyset_colors WHERE keyset_id = ${keysetId}
   `;
   expect(linked.rows).toEqual([{ system_name: renamedSystem, color_code: renamedCode }]);
 
-  await page.getByRole("button", { name: `Delete ${renamedSystem} ${renamedCode}` }).click();
-  const confirm = page.getByRole("alertdialog", { name: `Delete ${renamedSystem} ${renamedCode}` });
-  await expect(confirm.getByText(/associations with keysets will be removed/)).toBeVisible();
-  await confirm.getByRole("button", { name: "Delete", exact: true }).click();
-  await expect(
-    page.getByRole("button", { name: `Delete ${renamedSystem} ${renamedCode}` }),
-  ).toHaveCount(0);
+  await coloursPage.getDeleteColourButton(renamedSystem, renamedCode).click();
+  const confirm = coloursPage.getDeleteColourDialog(renamedSystem, renamedCode);
+  await expect(confirm.root.getByText(/associations with keysets will be removed/)).toBeVisible();
+  await confirm.submit.click();
+  await expect(coloursPage.getDeleteColourButton(renamedSystem, renamedCode)).toHaveCount(0);
   const links =
     await localDatabase.sql`SELECT 1 FROM public.keyset_colors WHERE keyset_id = ${keysetId}`;
   const keysets = await localDatabase.sql`SELECT 1 FROM public.keysets WHERE id = ${keysetId}`;
   expect(links.rowCount).toBe(0);
   expect(keysets.rowCount).toBe(1);
 
-  await page.getByRole("button", { name: `Delete colour system ${renamedSystem}` }).click();
-  const confirmSystem = page.getByRole("alertdialog", {
-    name: `Delete colour system ${renamedSystem}`,
-  });
-
-  await expect(confirmSystem.getByText(/All its colours/)).toBeVisible();
-  await confirmSystem.getByRole("button", { name: "Delete", exact: true }).click();
-  await expect(
-    page.getByRole("button", { name: `Edit colour system ${renamedSystem}` }),
-  ).toHaveCount(0);
+  await coloursPage.getDeleteSystemButton(renamedSystem).click();
+  const confirmSystem = coloursPage.getDeleteSystemDialog(renamedSystem);
+  await expect(confirmSystem.root.getByText(/All its colours/)).toBeVisible();
+  await confirmSystem.submit.click();
+  await expect(coloursPage.getEditSystemButton(renamedSystem)).toHaveCount(0);
 });
 
-test("opens both creation dialogs from the phone FAB menu", async ({ page, network }) => {
+test("opens both creation dialogs from the phone FAB menu", async ({
+  page,
+  network,
+  coloursPage,
+  managePage,
+}) => {
   network.use(
     http.get("*/rest/v1/color_systems", () =>
       HttpResponse.json([
@@ -136,22 +133,26 @@ test("opens both creation dialogs from the phone FAB menu", async ({ page, netwo
     http.get("*/rest/v1/colors", () => HttpResponse.json([])),
   );
   await page.setViewportSize({ width: 375, height: 667 });
-  await page.goto("/manage");
-  await page.getByRole("link", { name: "Data", exact: true }).click();
-  await page.getByRole("link", { name: "Colours", exact: true }).click();
-  const trigger = page.getByRole("button", { name: "Create colour or system" });
-  await trigger.focus();
+  await managePage.goto();
+  await managePage.dataLink.click();
+  await coloursPage.tab.select();
+  await coloursPage.createMenu.focus();
   await page.keyboard.press("Enter");
-  await page.getByRole("menuitem", { name: "Colour system" }).click();
-  const systemDialog = page.getByRole("alertdialog", { name: "Create colour system" });
-  await expect(systemDialog).toBeVisible();
-  await systemDialog.getByRole("button", { name: "Cancel" }).click();
-  await trigger.click();
-  await page.getByRole("menuitem", { name: "Colour", exact: true }).click();
-  await expect(page.getByRole("alertdialog", { name: "Create colour" })).toBeVisible();
+  await coloursPage.createSystemItem.click();
+  const systemDialog = coloursPage.createSystemDialog;
+  await expect(systemDialog.root).toBeVisible();
+  await systemDialog.cancel.click();
+  await coloursPage.createMenu.click();
+  await coloursPage.createColourItem.click();
+  await expect(coloursPage.createColourDialog.root).toBeVisible();
 });
 
-test("closes edit dialogs when leaving the colours page", async ({ page, network }) => {
+test("closes edit dialogs when leaving the colours page", async ({
+  page,
+  network,
+  coloursPage,
+  managePage,
+}) => {
   const created_at = "2026-01-01T00:00:00Z";
   network.use(
     http.get("*/rest/v1/color_systems", () =>
@@ -161,30 +162,32 @@ test("closes edit dialogs when leaving the colours page", async ({ page, network
       HttpResponse.json([{ system_name: "Example", code: "Blue", hex: "#123456", created_at }]),
     ),
   );
-  await page.goto("/manage");
-  await page.getByRole("link", { name: "Data", exact: true }).click();
-  await page.getByRole("link", { name: "Colours", exact: true }).click();
+  await managePage.goto();
+  await managePage.dataLink.click();
+  await coloursPage.tab.select();
 
-  await page.getByRole("button", { name: "Edit colour system Example" }).click();
-  await expect(page.getByRole("textbox", { name: "Name" })).toHaveValue("Example");
+  await coloursPage.getEditSystemButton("Example").click();
+  await expect(coloursPage.editSystemDialog.name).toHaveValue("Example");
   await page.goBack();
   // Wait for the colours page to be left before returning to it.
-  await expect(page.getByRole("alertdialog")).toHaveCount(0);
+  await expect(coloursPage.anyDialog).toHaveCount(0);
   await page.goForward();
-  await expect(page.getByRole("alertdialog")).toHaveCount(0);
+  await expect(coloursPage.anyDialog).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Edit Example Blue" }).click();
-  await expect(page.getByRole("textbox", { name: "Colour code" })).toHaveValue("Blue");
+  await coloursPage.getEditColourButton("Example", "Blue").click();
+  await expect(coloursPage.editColourDialog.code).toHaveValue("Blue");
   await page.goBack();
   // Wait for the colours page to be left before returning to it.
-  await expect(page.getByRole("alertdialog")).toHaveCount(0);
+  await expect(coloursPage.anyDialog).toHaveCount(0);
   await page.goForward();
-  await expect(page.getByRole("alertdialog")).toHaveCount(0);
+  await expect(coloursPage.anyDialog).toHaveCount(0);
 });
 
 test("paginates colour system tabs independently and filters their contents", async ({
   page,
   network,
+  coloursPage,
+  managePage,
 }) => {
   const created_at = "2026-01-01T00:00:00Z";
   const systems = ["First", "Second"].map((name) => ({ name, is_generic: false, created_at }));
@@ -209,27 +212,27 @@ test("paginates colour system tabs independently and filters their contents", as
   await page.addInitScript(() => {
     Object.defineProperty(window, "IntersectionObserver", { value: undefined });
   });
-  await page.goto("/manage");
-  await page.getByRole("link", { name: "Data", exact: true }).click();
-  await page.getByRole("link", { name: "Colours", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Colour systems", level: 2 })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Colours", level: 2 })).toBeVisible();
-  const firstGroup = page.getByRole("tabpanel", { name: "First", exact: true });
+  await managePage.goto();
+  await managePage.dataLink.click();
+  await coloursPage.tab.select();
+  await expect(coloursPage.systemsHeading).toBeVisible();
+  await expect(coloursPage.coloursHeading).toBeVisible();
+  const firstGroup = coloursPage.getSystemPanel("First");
   await expect(firstGroup).toBeVisible();
   await expect(firstGroup.getByText("Colour 48", { exact: true })).toHaveCount(0);
   await firstGroup.getByRole("button", { name: "Load more results" }).click();
   await expect(firstGroup.getByText("Colour 48", { exact: true })).toBeVisible();
 
-  await page.getByRole("tab", { name: "Second", exact: true }).click();
-  const secondGroup = page.getByRole("tabpanel", { name: "Second", exact: true });
+  await coloursPage.getSystemTab("Second").click();
+  const secondGroup = coloursPage.getSystemPanel("Second");
   await expect(secondGroup.getByText("Second colour 00", { exact: true })).toBeVisible();
   await expect(secondGroup.getByText("Second colour 48", { exact: true })).toHaveCount(0);
   await secondGroup.getByRole("button", { name: "Load more results" }).click();
   await expect(secondGroup.getByText("Second colour 48", { exact: true })).toBeVisible();
 
-  await page.getByRole("tab", { name: "First", exact: true }).click();
+  await coloursPage.getSystemTab("First").click();
   await expect(firstGroup.getByText("Colour 48", { exact: true })).toBeVisible();
-  await page.getByRole("searchbox", { name: "Search colours" }).fill("Second colour 48");
-  await expect(page.getByRole("tab", { name: "First", exact: true })).toHaveCount(0);
+  await coloursPage.search.fill("Second colour 48");
+  await expect(coloursPage.getSystemTab("First")).toHaveCount(0);
   await expect(secondGroup.getByText("Second colour 48", { exact: true })).toBeVisible();
 });

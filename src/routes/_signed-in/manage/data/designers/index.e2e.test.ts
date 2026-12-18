@@ -1,34 +1,45 @@
 import * as crypto from "node:crypto";
 
+import { ManageBack } from "#/routes/_signed-in/manage/-components/back/index.e2e.model";
+import { UsersPage } from "#/routes/_signed-in/manage/_admin/users/index.e2e.model";
+import { ManagePage } from "#/routes/_signed-in/manage/index.e2e.model";
 import {
   adminFixtures,
   authenticationFixtures,
+  createTest,
   databaseFixtures,
   expect,
   seedKeysets,
   supabaseFixtures,
-  test as base,
 } from "#e2e/fixtures";
 
+import { DesignersPage } from "./index.e2e.model";
+
+const base = createTest({
+  designersPage: DesignersPage,
+  manageBack: ManageBack,
+  managePage: ManagePage,
+  usersPage: UsersPage,
+});
 const test = base.extend(authenticationFixtures).extend(databaseFixtures).extend(adminFixtures);
 const signedInTest = base.extend(authenticationFixtures).extend(supabaseFixtures);
 const editorTest = signedInTest.extend(databaseFixtures);
 
 signedInTest(
   "users without a catalogue role cannot read deletion eligibility or open designer management",
-  async ({ page, supabase, testUser }) => {
+  async ({ page, supabase, testUser, designersPage }) => {
     const anonymous = await supabase.rpc("designer_management_list");
     expect(anonymous.error).not.toBeNull();
     const signIn = await supabase.auth.signInWithPassword(testUser);
     expect(signIn.error).toBeNull();
     const ordinary = await supabase.rpc("designer_management_list");
     expect(ordinary.error?.code).toBe("42501");
-    await page.goto("/manage/data/designers");
+    await designersPage.goto({ expectTitle: false });
     await expect(page).toHaveURL("/");
   },
 );
 
-editorTest("editors can create designers", async ({ page, localDatabase, testUser }) => {
+editorTest("editors can create designers", async ({ localDatabase, testUser, designersPage }) => {
   const username = `Editor designer ${crypto.randomUUID()}`;
   await using cleanup = new AsyncDisposableStack();
   cleanup.defer(async () => {
@@ -36,18 +47,16 @@ editorTest("editors can create designers", async ({ page, localDatabase, testUse
     await localDatabase.sql`DELETE FROM private.user_roles WHERE user_id = ${testUser.id} AND role = 'editor'`;
   });
   await localDatabase.sql`INSERT INTO private.user_roles (user_id, role) VALUES (${testUser.id}, 'editor')`;
-  await page.goto("/manage/data/designers");
-  await page.getByRole("searchbox", { name: "Search designers" }).fill(username);
-  await page.getByRole("button", { name: "Create designer" }).click();
-  const dialog = page.getByRole("alertdialog", { name: "Create designer" });
-  await dialog.getByRole("textbox", { name: "Name" }).fill(username);
-  await dialog.getByRole("button", { name: "Create", exact: true }).click();
-  await expect(page.getByRole("button", { name: `Edit ${username}` })).toBeVisible();
+  await designersPage.goto();
+  await designersPage.search.fill(username);
+  await designersPage.createItem(username);
 });
 
 test("creates, renames and deletes designers, retaining failed drafts", async ({
   page,
   localDatabase,
+  designersPage,
+  managePage,
 }) => {
   const suffix = crypto.randomUUID();
   const original = `Designer ${suffix}`;
@@ -56,40 +65,37 @@ test("creates, renames and deletes designers, retaining failed drafts", async ({
   cleanup.defer(async () => {
     await localDatabase.sql`DELETE FROM public.designers WHERE username IN (${original}, ${renamed})`;
   });
-  await page.goto("/manage");
-  await page.getByRole("link", { name: "Data", exact: true }).click();
-  await page
-    .getByRole("navigation", { name: "Data management" })
-    .getByRole("link", { name: "Designers" })
-    .click();
-  await page.getByRole("searchbox", { name: "Search designers" }).fill(suffix);
-  await page.getByRole("button", { name: "Create designer" }).click();
-  const create = page.getByRole("alertdialog", { name: "Create designer" });
-  await create.getByRole("textbox", { name: "Name" }).fill(original);
-  await create.getByRole("button", { name: "Create", exact: true }).click();
-  await expect(create).not.toBeVisible();
-  await page.getByRole("button", { name: "Create designer" }).click();
-  await create.getByRole("textbox", { name: "Name" }).fill(original);
-  await create.getByRole("button", { name: "Create", exact: true }).click();
-  await expect(create.getByRole("alert")).toHaveText("Failed to create designer");
-  await expect(create.getByRole("textbox", { name: "Name" })).toHaveValue(original);
-  await create.getByRole("button", { name: "Cancel" }).click();
-  await page.getByRole("button", { name: `Edit ${original}` }).click();
-  const edit = page.getByRole("alertdialog", { name: "Edit designer" });
-  await edit.getByRole("textbox", { name: "Name" }).fill(renamed);
-  await edit.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByRole("button", { name: `Edit ${renamed}` })).toBeVisible();
-  await page.getByRole("button", { name: `Delete ${renamed}` }).click();
-  await page.getByRole("button", { name: "Delete", exact: true }).click();
-  await expect(page.getByText(renamed, { exact: true })).toHaveCount(0);
+  await managePage.goto();
+  await managePage.dataLink.click();
+  await designersPage.tab.select();
+  await designersPage.search.fill(suffix);
+  const create = await designersPage.openCreateDialog();
+  await create.name.fill(original);
+  await create.submit.click();
+  await expect(create.root).not.toBeVisible();
+  await designersPage.createButton.click();
+  await create.name.fill(original);
+  await create.submit.click();
+  await expect(create.error).toHaveText("Failed to create designer");
+  await expect(create.name).toHaveValue(original);
+  await create.cancel.click();
+  const edit = await designersPage.openEditDialog(original);
+  await edit.name.fill(renamed);
+  await edit.submit.click();
+  await expect(designersPage.getEditButton(renamed)).toBeVisible();
+  await designersPage.deleteItem(renamed);
+  await expect(designersPage.getText(renamed)).toHaveCount(0);
   await page.reload();
-  await expect(page.getByText(renamed, { exact: true })).toHaveCount(0);
+  await expect(designersPage.getText(renamed)).toHaveCount(0);
 });
 
 test("refreshes deletion eligibility when an admin links or unlinks an account", async ({
-  page,
   localDatabase,
   testUser,
+  designersPage,
+  managePage,
+  manageBack,
+  usersPage,
 }) => {
   const username = `Linked ${crypto.randomUUID()}`;
   await using cleanup = new AsyncDisposableStack();
@@ -99,17 +105,13 @@ test("refreshes deletion eligibility when an admin links or unlinks an account",
   });
   await localDatabase.sql`INSERT INTO public.designers (username) VALUES (${username})`;
 
-  await page.goto("/manage/data/designers");
-  await page.getByRole("searchbox", { name: "Search designers" }).fill(username);
-  await expect(page.getByRole("button", { name: `Delete ${username}` })).toBeEnabled();
-  await page.getByRole("link", { name: "Back to Manage" }).click();
-  await page.getByRole("link", { name: "Users", exact: true }).click();
-  await page
-    .getByRole("list", { name: "Users" })
-    .getByText(testUser.email, { exact: true })
-    .click();
-  await page.getByRole("combobox", { name: "Designer record" }).click();
-  await page.getByRole("option", { name: username, exact: true }).click();
+  await designersPage.goto();
+  await designersPage.search.fill(username);
+  await expect(designersPage.getDeleteButton(username)).toBeEnabled();
+  await manageBack.link.click();
+  await managePage.usersLink.click();
+  await usersPage.getUser(testUser.email).click();
+  await usersPage.linkDesigner(username);
   await expect
     .poll(async () => {
       const result = await localDatabase.sql`
@@ -118,22 +120,15 @@ test("refreshes deletion eligibility when an admin links or unlinks an account",
       return result.rowCount;
     })
     .toBe(1);
-  await page.getByRole("link", { name: "Back to Manage" }).click();
-  await page.getByRole("link", { name: "Data", exact: true }).click();
-  await page
-    .getByRole("navigation", { name: "Data management" })
-    .getByRole("link", { name: "Designers" })
-    .click();
-  await page.getByRole("searchbox", { name: "Search designers" }).fill(username);
-  await expect(page.getByRole("button", { name: `Delete ${username}` })).toBeDisabled();
-  await page.getByRole("link", { name: "Back to Manage" }).click();
-  await page.getByRole("link", { name: "Users", exact: true }).click();
-  await page
-    .getByRole("list", { name: "Users" })
-    .getByText(testUser.email, { exact: true })
-    .click();
-  await page.getByRole("combobox", { name: "Designer record" }).click();
-  await page.getByRole("option", { name: "N/A", exact: true }).click();
+  await manageBack.link.click();
+  await managePage.dataLink.click();
+  await designersPage.tab.select();
+  await designersPage.search.fill(username);
+  await expect(designersPage.getDeleteButton(username)).toBeDisabled();
+  await manageBack.link.click();
+  await managePage.usersLink.click();
+  await usersPage.getUser(testUser.email).click();
+  await usersPage.linkDesigner("N/A");
   await expect
     .poll(async () => {
       const result = await localDatabase.sql`
@@ -142,20 +137,18 @@ test("refreshes deletion eligibility when an admin links or unlinks an account",
       return result.rowCount;
     })
     .toBe(0);
-  await page.getByRole("link", { name: "Back to Manage" }).click();
-  await page.getByRole("link", { name: "Data", exact: true }).click();
-  await page
-    .getByRole("navigation", { name: "Data management" })
-    .getByRole("link", { name: "Designers" })
-    .click();
-  await page.getByRole("searchbox", { name: "Search designers" }).fill(username);
-  await expect(page.getByRole("button", { name: `Delete ${username}` })).toBeEnabled();
+  await manageBack.link.click();
+  await managePage.dataLink.click();
+  await designersPage.tab.select();
+  await designersPage.search.fill(username);
+  await expect(designersPage.getDeleteButton(username)).toBeEnabled();
 });
 
 test("preserves keyset and account links when renaming and refuses linked deletion", async ({
   page,
   localDatabase,
   testUser,
+  designersPage,
 }) => {
   const suffix = crypto.randomUUID();
   const original = `Used ${suffix}`;
@@ -184,13 +177,12 @@ test("preserves keyset and account links when renaming and refuses linked deleti
     },
   ]);
 
-  await page.goto("/manage/data/designers");
-  await page.getByRole("searchbox", { name: "Search designers" }).fill(suffix);
-  await page.getByRole("button", { name: `Edit ${original}` }).click();
-  const edit = page.getByRole("alertdialog", { name: "Edit designer" });
-  await edit.getByRole("textbox", { name: "Name" }).fill(renamed);
-  await edit.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByRole("button", { name: `Delete ${renamed}` })).toBeDisabled();
+  await designersPage.goto();
+  await designersPage.search.fill(suffix);
+  const edit = await designersPage.openEditDialog(original);
+  await edit.name.fill(renamed);
+  await edit.submit.click();
+  await expect(designersPage.getDeleteButton(renamed)).toBeDisabled();
   const links = await localDatabase.sql<{ designer_name: string; designer_username: string }>`
     SELECT designs.designer_name, designer_users.designer_username
     FROM public.designs JOIN private.designer_users ON designer_users.designer_username = designs.designer_name
@@ -199,24 +191,23 @@ test("preserves keyset and account links when renaming and refuses linked deleti
   expect(links.rows).toEqual([{ designer_name: renamed, designer_username: renamed }]);
   await localDatabase.sql`DELETE FROM public.keysets WHERE id = ${keysetId}`;
   await page.reload();
-  await expect(page.getByRole("button", { name: `Delete ${renamed}` })).toBeDisabled();
+  await expect(designersPage.getDeleteButton(renamed)).toBeDisabled();
   await localDatabase.sql`DELETE FROM private.designer_users WHERE auth_user_id = ${testUser.id}`;
   await page.reload();
-  await expect(page.getByRole("button", { name: `Delete ${renamed}` })).toBeEnabled();
+  await expect(designersPage.getDeleteButton(renamed)).toBeEnabled();
   await localDatabase.sql`INSERT INTO private.designer_users (designer_username, auth_user_id) VALUES (${renamed}, ${testUser.id})`;
-  await page.getByRole("button", { name: `Delete ${renamed}` }).click();
-  await page.getByRole("button", { name: "Delete", exact: true }).click();
+  await designersPage.deleteItem(renamed);
   await expect(
     page.getByText(
       `Could not delete ${renamed}. Unlink any account and ensure each keyset has another designer.`,
     ),
   ).toBeVisible();
-  await expect(page.getByText(renamed, { exact: true })).toBeVisible();
+  await expect(designersPage.getText(renamed)).toBeVisible();
 });
 
 test("deletes a designer with collaborators but refuses to leave a keyset without one", async ({
-  page,
   localDatabase,
+  designersPage,
 }) => {
   const suffix = crypto.randomUUID();
   const original = `Designer ${suffix}`;
@@ -244,11 +235,10 @@ test("deletes a designer with collaborators but refuses to leave a keyset withou
     },
   ]);
 
-  await page.goto("/manage/data/designers");
-  await page.getByRole("searchbox", { name: "Search designers" }).fill(suffix);
-  await page.getByRole("button", { name: `Delete ${original}` }).click();
-  await page.getByRole("button", { name: "Delete", exact: true }).click();
-  await expect(page.getByText(original, { exact: true })).toHaveCount(0);
+  await designersPage.goto();
+  await designersPage.search.fill(suffix);
+  await designersPage.deleteItem(original);
+  await expect(designersPage.getText(original)).toHaveCount(0);
   const remaining = await localDatabase.sql<{ designer_name: string }>`
     SELECT designer_name FROM public.designs WHERE keyset_id = ${keysetId}
   `;
@@ -258,6 +248,6 @@ test("deletes a designer with collaborators but refuses to leave a keyset withou
   `;
   expect(issues.rowCount).toBe(0);
 
-  await expect(page.getByRole("button", { name: `Delete ${collaborator}` })).toBeDisabled();
-  await expect(page.getByText(collaborator, { exact: true })).toBeVisible();
+  await expect(designersPage.getDeleteButton(collaborator)).toBeDisabled();
+  await expect(designersPage.getText(collaborator)).toBeVisible();
 });

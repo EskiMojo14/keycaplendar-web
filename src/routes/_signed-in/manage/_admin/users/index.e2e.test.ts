@@ -3,7 +3,10 @@ import * as crypto from "node:crypto";
 import { http, HttpResponse, passthrough } from "msw";
 import { toJSONAsync } from "seroval";
 
+import { ManageBack } from "#/routes/_signed-in/manage/-components/back/index.e2e.model";
+import { ManagePage } from "#/routes/_signed-in/manage/index.e2e.model";
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
+import { Snackbar } from "#/shared/components/snackbar/index.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
 import {
   adminFixtures,
@@ -16,7 +19,16 @@ import {
 } from "#e2e/fixtures";
 import { serverFns } from "#e2e/fixtures/server-fns.gen";
 
-const test = createTest({ navigationBar: NavigationBar, appBar: AppBar });
+import { UsersPage } from "./index.e2e.model";
+
+const test = createTest({
+  appBar: AppBar,
+  manageBack: ManageBack,
+  managePage: ManagePage,
+  navigationBar: NavigationBar,
+  snackbar: Snackbar,
+  usersPage: UsersPage,
+});
 const adminTest = test
   .extend(authenticationFixtures)
   .extend(databaseFixtures)
@@ -25,34 +37,34 @@ const adminTest = test
 
 adminTest(
   "admins open Users from Manage and can return",
-  async ({ page, navigationBar, appBar, testUser }) => {
+  async ({ page, navigationBar, appBar, testUser, usersPage, managePage, manageBack }) => {
     await page.goto("/");
     const manageLink = navigationBar.getLink("Manage");
     await expect(manageLink).toBeVisible();
     await manageLink.click();
-    await expect(page).toHaveURL("/manage");
+    await expect(page).toHaveURL(managePage.url);
     await expect(appBar.title).toHaveText("Manage");
-    await page.getByRole("link", { name: "Users", exact: true }).click();
-    await expect(page).toHaveURL("/manage/users");
+    await managePage.usersLink.click();
+    await expect(page).toHaveURL(usersPage.url);
     await expect(manageLink).toHaveAttribute("aria-current", "page");
     await expect(appBar.title).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Sort users" })).toBeVisible();
-    await expect(page.getByRole("list", { name: "Users" }).getByText(testUser.email)).toBeVisible();
+    await expect(usersPage.sortButton).toBeVisible();
+    await expect(usersPage.getUser(testUser.email)).toBeVisible();
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       "href",
       "https://keycaplendar.eskimojo.dev/manage/users",
     );
     await page.reload();
-    await expect(page.getByRole("list", { name: "Users" }).getByText(testUser.email)).toBeVisible();
-    await page.getByRole("link", { name: "Back to Manage" }).click();
-    await expect(page).toHaveURL("/manage");
+    await expect(usersPage.getUser(testUser.email)).toBeVisible();
+    await manageBack.link.click();
+    await expect(page).toHaveURL(managePage.url);
   },
 );
 
 adminTest(
   "users can be searched, filtered, paged and assigned access",
-  async ({ page, localDatabase, testStack }) => {
+  async ({ page, localDatabase, testStack, usersPage }) => {
     const prefix = `list-${crypto.randomUUID()}`;
     const designer = `${prefix}-designer`;
     const emailPattern = `${prefix}-%@example.com`;
@@ -72,27 +84,23 @@ adminTest(
     const target = inserted.rows.find((row) => row.email === `${prefix}-01@example.com`);
     if (!target) throw new Error("Missing test user.");
 
-    await page.goto("/manage/users");
-    await page.getByRole("searchbox", { name: "Search users" }).fill(prefix);
-    await page.getByRole("button", { name: "Sort users" }).click();
-    await page.getByRole("combobox", { name: "Sort by" }).click();
-    await page.getByRole("option", { name: "Name", exact: true }).click();
-    await page.getByRole("button", { name: "Sort users" }).click();
-    await expect(page.getByText("List user 01", { exact: true })).toBeVisible();
-    await expect(page.getByText("List user 51", { exact: true })).toHaveCount(0);
-    await page.getByRole("button", { name: "Load more" }).click();
-    await expect(page.getByText("List user 52", { exact: true })).toBeVisible();
-    await page.getByRole("button", { name: "Editor access for List user 01" }).click();
-    await page.getByRole("button", { name: "Grant editor access", exact: true }).click();
-    await expect(
-      page.getByRole("button", { name: "Editor access for List user 01" }),
-    ).toBePressed();
-    await page.getByRole("button", { name: "Editor", exact: true }).click();
-    await expect(page.getByText("List user 01", { exact: true })).toBeVisible();
-    await expect(page.getByText("List user 02", { exact: true })).toHaveCount(0);
-    await page.getByText("List user 01", { exact: true }).click();
-    await page.getByRole("combobox", { name: "Designer record" }).click();
-    await page.getByRole("option", { name: designer, exact: true }).click();
+    await usersPage.goto();
+    await usersPage.search.fill(prefix);
+    await usersPage.sortUsersBy("name");
+    const user = usersPage.getUser("List user 01");
+    await expect(user).toBeVisible();
+    await expect(usersPage.getUser("List user 51")).toHaveCount(0);
+    await usersPage.loadMore.click();
+    await expect(usersPage.getUser("List user 52")).toBeVisible();
+    const editorToggle = usersPage.getEditorToggle("List user 01");
+    await editorToggle.click();
+    await usersPage.grantEditor.click();
+    await expect(editorToggle).toBePressed();
+    await usersPage.getRoleFilter("editor").click();
+    await expect(user).toBeVisible();
+    await expect(usersPage.getUser("List user 02")).toHaveCount(0);
+    await user.click();
+    await usersPage.linkDesigner(designer);
     await expect
       .poll(async () => {
         const result = await localDatabase.sql<{
@@ -102,49 +110,45 @@ adminTest(
       })
       .toBe(designer);
     await page.reload();
-    await expect(
-      page.getByRole("button", { name: "Editor access for List user 01" }),
-    ).toBePressed();
-    await page.getByText("List user 01", { exact: true }).click();
-    await expect(page.getByRole("combobox", { name: "Designer record" })).toHaveValue(designer);
-    const adminToggle = page.getByRole("button", { name: "Admin access for List user 01" });
+    await expect(editorToggle).toBePressed();
+    await user.click();
+    await expect(usersPage.designerRecord).toHaveValue(designer);
+    const adminToggle = usersPage.getAdminToggle("List user 01");
     await expect(adminToggle).not.toBePressed();
     await adminToggle.click();
-    await page.getByRole("button", { name: "Grant admin access", exact: true }).click();
+    await usersPage.grantAdmin.click();
     await expect(adminToggle).toBePressed();
-    const editorToggle = page.getByRole("button", { name: "Editor access for List user 01" });
     await expect(editorToggle).toBeVisible();
     await expect(editorToggle).toBeDisabled();
     await expect(editorToggle).toBePressed();
     await adminToggle.click();
-    await page.getByRole("button", { name: "Remove admin access", exact: true }).click();
+    await usersPage.removeAdmin.click();
     await expect(adminToggle).not.toBePressed();
     await expect(editorToggle).toBeEnabled();
     await expect(editorToggle).toBePressed();
-    await expect(page.getByRole("combobox", { name: "Designer record" })).toHaveValue(designer);
+    await expect(usersPage.designerRecord).toHaveValue(designer);
   },
 );
 
 adminTest(
   "search ignores surrounding whitespace without changing the input",
-  async ({ page, testUser }) => {
-    await page.goto("/manage/users");
-    const search = page.getByRole("searchbox", { name: "Search users" });
-    const user = page.getByRole("list", { name: "Users" }).getByText(testUser.email);
+  async ({ testUser, usersPage }) => {
+    await usersPage.goto();
+    const user = usersPage.getUser(testUser.email);
     await expect(user).toBeVisible();
-    await search.fill(`missing-${testUser.email}`);
-    await expect(page.getByRole("heading", { name: "No users found" })).toBeVisible();
+    await usersPage.search.fill(`missing-${testUser.email}`);
+    await expect(usersPage.noResults).toBeVisible();
 
     const paddedQuery = `\t${testUser.email}\u00a0`;
-    await search.fill(paddedQuery);
+    await usersPage.search.fill(paddedQuery);
     await expect(user).toBeVisible();
-    await expect(search).toHaveValue(paddedQuery);
+    await expect(usersPage.search).toHaveValue(paddedQuery);
   },
 );
 
 adminTest(
   "loading all pages preserves users with tied and missing sign-in dates",
-  async ({ page, localDatabase, testStack }) => {
+  async ({ localDatabase, testStack, usersPage }) => {
     const prefix = `paged-${crypto.randomUUID()}`;
     const userIds = Array.from({ length: 102 }, () => crypto.randomUUID());
     const emailPattern = `${prefix}-%@example.invalid`;
@@ -172,24 +176,22 @@ adminTest(
       })
       .map(({ name }) => name);
 
-    await page.goto("/manage/users");
-    await page.getByRole("searchbox", { name: "Search users" }).fill(prefix);
-    const users = page.getByRole("list", { name: "Users" });
-    const names = users.getByText(/^Pagination user \d{3}$/);
-    const loadMore = page.getByRole("button", { name: "Load more" });
+    await usersPage.goto();
+    await usersPage.search.fill(prefix);
+    const names = usersPage.list.getByText(/^Pagination user \d{3}$/);
     await expect(names).toHaveText(expectedNames.slice(0, 50));
-    await loadMore.click();
+    await usersPage.loadMore.click();
     await expect(names).toHaveText(expectedNames.slice(0, 100));
-    await loadMore.click();
+    await usersPage.loadMore.click();
     await expect(names).toHaveText(expectedNames);
-    await expect(loadMore).toHaveCount(0);
+    await expect(usersPage.loadMore).toHaveCount(0);
   },
 );
 
-adminTest("admins cannot change their own admin access", async ({ page, testUser }) => {
-  await page.goto("/manage/users");
-  await page.getByRole("list", { name: "Users" }).getByText(testUser.email).click();
-  const toggle = page.getByRole("button", { name: `Admin access for ${testUser.email}` });
+adminTest("admins cannot change their own admin access", async ({ testUser, usersPage }) => {
+  await usersPage.goto();
+  await usersPage.getUser(testUser.email).click();
+  const toggle = usersPage.getAdminToggle(testUser.email);
   await expect(toggle).toBeVisible();
   await expect(toggle).toBeDisabled();
   await expect(toggle).toBePressed();
@@ -453,7 +455,7 @@ adminTest(
 
 adminTest(
   "confirmed role toggles play selection sounds only after successful changes",
-  async ({ page, localDatabase, testStack, testUser, network }) => {
+  async ({ page, localDatabase, testStack, testUser, network, usersPage, snackbar }) => {
     const email = `sound-${crypto.randomUUID()}@example.com`;
     const inserted = await localDatabase.sql<{
       id: string;
@@ -480,11 +482,11 @@ adminTest(
         return buffers.length;
       });
 
-    await page.goto("/manage/users");
-    await page.getByRole("searchbox", { name: "Search users" }).fill(email);
-    const editor = page.getByRole("button", { name: `Editor access for ${email}` });
+    await usersPage.goto();
+    await usersPage.search.fill(email);
+    const editor = usersPage.getEditorToggle(email);
     await editor.click();
-    await page.getByRole("button", { name: "Cancel" }).click();
+    await usersPage.cancelConfirmation.click();
     await expect(editor).toBeFocused();
     await page.waitForTimeout(500);
     expect(await soundCount()).toBe(0);
@@ -496,15 +498,15 @@ adminTest(
       }),
     );
     await editor.click();
-    await page.getByRole("button", { name: "Grant editor access", exact: true }).click();
+    await usersPage.grantEditor.click();
     expect(await soundCount()).toBe(0);
     await expect(editor).toBePressed();
     await expect.poll(soundCount).toBe(1);
 
-    await page.getByText(email, { exact: true }).click();
-    const admin = page.getByRole("button", { name: `Admin access for ${email}` });
+    await usersPage.getUser(email).click();
+    const admin = usersPage.getAdminToggle(email);
     await admin.click();
-    await page.getByRole("button", { name: "Cancel" }).click();
+    await usersPage.cancelConfirmation.click();
     await expect(admin).toBeFocused();
     expect(await soundCount()).toBe(1);
 
@@ -515,8 +517,10 @@ adminTest(
       ),
     );
     await admin.click();
-    await page.getByRole("button", { name: "Grant admin access", exact: true }).click();
-    await expect(page.getByText("Could not update user access. Please try again.")).toBeVisible();
+    await usersPage.grantAdmin.click();
+    await expect(
+      snackbar.getMessage("Could not update user access. Please try again."),
+    ).toBeVisible();
     await expect.poll(soundCount).toBe(2);
     expect(
       await page.evaluate(() => {
@@ -542,7 +546,7 @@ adminTest(
       }),
     ).toBe(true);
     await admin.click();
-    await page.getByRole("button", { name: "Remove admin access", exact: true }).click();
+    await usersPage.removeAdmin.click();
     await expect(admin).not.toBePressed();
     await expect.poll(soundCount).toBe(4);
     expect(
@@ -552,7 +556,7 @@ adminTest(
       }),
     ).toBe(true);
     await editor.click();
-    await page.getByRole("button", { name: "Remove editor access", exact: true }).click();
+    await usersPage.removeEditor.click();
     await expect(editor).not.toBePressed();
     await expect.poll(soundCount).toBe(5);
     expect(
@@ -565,7 +569,7 @@ adminTest(
     await localDatabase.sql`UPDATE public.user_settings SET sound = false WHERE user_id = ${testUser.id}`;
     await page.reload();
     await editor.click();
-    await page.getByRole("button", { name: "Grant editor access", exact: true }).click();
+    await usersPage.grantEditor.click();
     await expect(editor).toBePressed();
     await page.waitForTimeout(500);
     expect(await soundCount()).toBe(0);
@@ -574,9 +578,9 @@ adminTest(
 
 adminTest(
   "failed searches show an error and can be retried",
-  async ({ page, network, testUser }) => {
-    await page.goto("/manage/users");
-    await expect(page.getByRole("list", { name: "Users" }).getByText(testUser.email)).toBeVisible();
+  async ({ network, testUser, usersPage }) => {
+    await usersPage.goto();
+    await expect(usersPage.getUser(testUser.email)).toBeVisible();
     let unavailable = true;
     network.use(
       http.post("*/rest/v1/rpc/admin_users", () =>
@@ -585,20 +589,18 @@ adminTest(
           : passthrough(),
       ),
     );
-    await page.getByRole("searchbox", { name: "Search users" }).fill("no-such-list-user");
-    await expect(page.getByRole("heading", { name: "Could not load users" })).toBeVisible({
-      timeout: 15_000,
-    });
-    await expect(page.getByRole("list", { name: "Users" })).toHaveCount(0);
+    await usersPage.search.fill("no-such-list-user");
+    await expect(usersPage.loadError).toBeVisible({ timeout: 15_000 });
+    await expect(usersPage.list).toHaveCount(0);
     unavailable = false;
-    await page.getByRole("button", { name: "Try again" }).click();
-    await expect(page.getByRole("heading", { name: "No users found" })).toBeVisible();
+    await usersPage.retryLoad.click();
+    await expect(usersPage.noResults).toBeVisible();
   },
 );
 
 adminTest(
   "failed background refreshes retain users and offer snackbar retries",
-  async ({ page, network, localDatabase, testStack }) => {
+  async ({ page, network, localDatabase, testStack, usersPage, snackbar }) => {
     test.setTimeout(60_000);
     await page.clock.install();
     const email = `refresh-${crypto.randomUUID()}@example.com`;
@@ -607,10 +609,10 @@ adminTest(
     testStack.defer(async () => {
       await localDatabase.sql`DELETE FROM auth.users WHERE id = ${userId}`;
     });
-    await page.goto("/manage/users");
-    await page.getByRole("searchbox", { name: "Search users" }).fill(email);
+    await usersPage.goto();
+    await usersPage.search.fill(email);
     await expect(page).toHaveURL((url) => url.searchParams.get("query") === email);
-    const row = page.getByRole("list", { name: "Users" }).getByText(email, { exact: true });
+    const row = usersPage.getUser(email);
     await expect(row).toBeVisible();
     let failUsers = true;
     let failDesigners = false;
@@ -628,10 +630,10 @@ adminTest(
         return HttpResponse.json({ message: "Unavailable" }, { status: 503 });
       }),
     );
-    const editor = page.getByRole("button", { name: `Editor access for ${email}` });
+    const editor = usersPage.getEditorToggle(email);
     await editor.click();
-    await page.getByRole("button", { name: "Grant editor access", exact: true }).click();
-    const usersError = page.getByText("Could not refresh users. The list may be out of date.");
+    await usersPage.grantEditor.click();
+    const usersError = snackbar.getMessage("Could not refresh users. The list may be out of date.");
     // Let each network response schedule its next retry before advancing again.
     await expect(async () => {
       await page.clock.fastForward(1000);
@@ -641,18 +643,13 @@ adminTest(
     await expect(row).toBeVisible();
     await expect(editor).not.toBePressed();
     failUsers = false;
-    await page
-      .getByRole("region", { name: "Notifications" })
-      .getByRole("button", {
-        name: "Try again",
-      })
-      .click();
+    await snackbar.getAction("Try again").click();
     await expect(editor).toBePressed();
 
     failDesigners = true;
     await editor.click();
-    await page.getByRole("button", { name: "Remove editor access", exact: true }).click();
-    const designersError = page.getByText(
+    await usersPage.removeEditor.click();
+    const designersError = snackbar.getMessage(
       "Could not refresh designer options. They may be out of date.",
     );
     await expect(async () => {
@@ -663,12 +660,7 @@ adminTest(
     await expect(row).toBeVisible();
     await expect(editor).not.toBePressed();
     failDesigners = false;
-    await page
-      .getByRole("region", { name: "Notifications" })
-      .getByRole("button", {
-        name: "Try again",
-      })
-      .click();
+    await snackbar.getAction("Try again").click();
     await expect(designersError).not.toBeVisible();
   },
 );
@@ -676,9 +668,9 @@ adminTest(
 adminTest.describe("independent search scenarios", () => {
   adminTest.describe.configure({ mode: "parallel" });
 
-  adminTest("search remains editable while results load", async ({ page, network }) => {
-    await page.goto("/manage/users");
-    await expect(page.getByRole("list", { name: "Users" })).toBeVisible();
+  adminTest("search remains editable while results load", async ({ page, network, usersPage }) => {
+    await usersPage.goto();
+    await expect(usersPage.list).toBeVisible();
     let firstSearchStarted = false;
     network.use(
       http.post<Record<string, string>, { p_query: string }>(
@@ -693,22 +685,22 @@ adminTest.describe("independent search scenarios", () => {
         },
       ),
     );
-    const search = page.getByRole("searchbox", { name: "Search users" });
+    const search = usersPage.search;
     await search.fill("no-such-list-us");
     await expect.poll(() => firstSearchStarted).toBe(true);
     await search.pressSequentially("er");
     await expect(search).toHaveValue("no-such-list-user");
     await expect(page).toHaveURL(/query=no-such-list-user/);
-    await expect(page.getByRole("heading", { name: "No users found" })).toBeVisible();
+    await expect(usersPage.noResults).toBeVisible();
     await expect(search).toHaveValue("no-such-list-user");
   });
 
   adminTest(
     "search waits for typing to settle before requesting users",
-    async ({ page, network }) => {
+    async ({ page, network, usersPage }) => {
       await page.clock.install();
-      await page.goto("/manage/users");
-      await expect(page.getByRole("list", { name: "Users" })).toBeVisible();
+      await usersPage.goto();
+      await expect(usersPage.list).toBeVisible();
       // Pause page time so keystroke spacing cannot reach the debounce wait.
       await page.clock.pauseAt(Date.now() + 1000);
       const queries: Array<string> = [];
@@ -722,33 +714,33 @@ adminTest.describe("independent search scenarios", () => {
           },
         ),
       );
-      const search = page.getByRole("searchbox", { name: "Search users" });
+      const search = usersPage.search;
       await search.pressSequentially("no-such-list-user", { delay: 30 });
       await expect(search).toHaveValue("no-such-list-user");
       await page.clock.runFor(299);
       expect(queries).toEqual([]);
       await page.clock.resume();
-      await expect(page.getByRole("heading", { name: "No users found" })).toBeVisible();
+      await expect(usersPage.noResults).toBeVisible();
       expect(queries).toEqual(["no-such-list-user"]);
     },
   );
 
   adminTest(
     "the local test admin is hidden from the user list",
-    async ({ page, localDatabase }) => {
+    async ({ localDatabase, usersPage }) => {
       const result =
         await localDatabase.sql`SELECT id FROM auth.users WHERE id = ${"b6288c4c-f49d-4c54-8666-290b8451a3e2"} AND email = ${"e2e-admin@example.invalid"}`;
       expect(result.rowCount).toBe(1);
-      await page.goto("/manage/users");
-      await page.getByRole("searchbox", { name: "Search users" }).fill("e2e-admin@example.invalid");
-      await expect(page.getByRole("heading", { name: "No users found" })).toBeVisible();
+      await usersPage.goto();
+      await usersPage.search.fill("e2e-admin@example.invalid");
+      await expect(usersPage.noResults).toBeVisible();
     },
   );
 });
 
 adminTest(
   "an admin can confirm or cancel deleting a user",
-  async ({ page, supabaseAdmin, localDatabase, testStack }) => {
+  async ({ supabaseAdmin, localDatabase, testStack, usersPage }) => {
     const email = `delete-${crypto.randomUUID()}@example.com`;
     const { data, error } = await supabaseAdmin.auth.admin.createUser({
       email,
@@ -765,22 +757,19 @@ adminTest(
       }
     });
 
-    await page.goto("/manage/users");
-    await page.getByRole("searchbox", { name: "Search users" }).fill(email);
-    await page.getByRole("list", { name: "Users" }).getByText(email, { exact: true }).click();
-    const deleteButton = page.getByRole("button", { name: "Delete user Alex Morgan" });
+    await usersPage.goto();
+    await usersPage.openUser(email);
+    const deleteButton = usersPage.getDeleteButton("Alex Morgan");
     await deleteButton.click();
-    const dialog = page.getByRole("alertdialog", { name: "Delete Alex Morgan?" });
-    await expect(dialog.getByText(new RegExp(email))).toBeVisible();
-    await expect(dialog.getByRole("button", { name: "Cancel" })).toBeFocused();
-    await dialog.getByRole("button", { name: "Cancel" }).click();
-    await expect(
-      page.getByRole("list", { name: "Users" }).getByText(email, { exact: true }),
-    ).toBeVisible();
+    const dialog = usersPage.getDeleteDialog("Alex Morgan");
+    await expect(dialog.root.getByText(new RegExp(email))).toBeVisible();
+    await expect(dialog.cancel).toBeFocused();
+    await dialog.cancel.click();
+    await expect(usersPage.getUser(email)).toBeVisible();
 
     await deleteButton.click();
-    await dialog.getByRole("button", { name: "Delete user", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "No users found" })).toBeVisible();
+    await dialog.confirm.click();
+    await expect(usersPage.noResults).toBeVisible();
     const result = await localDatabase.sql`SELECT id FROM auth.users WHERE id = ${userId}`;
     expect(result.rowCount).toBe(0);
   },
@@ -788,7 +777,7 @@ adminTest(
 
 adminTest(
   "an Auth deletion failure does not report success or remove the user",
-  async ({ page, localDatabase, testStack }) => {
+  async ({ page, localDatabase, testStack, usersPage, snackbar }) => {
     const userId = crypto.randomUUID();
     const email = `seeded-${crypto.randomUUID()}@example.invalid`;
     testStack.defer(async () => {
@@ -796,25 +785,21 @@ adminTest(
     });
     await localDatabase.sql`INSERT INTO auth.users (id, email, banned_until) VALUES (${userId}, ${email}, '9999-12-31 23:59:59+00')`;
     await localDatabase.sql`INSERT INTO private.user_roles (user_id, role) VALUES (${userId}, 'admin')`;
-    await page.goto("/manage/users");
-    await page.getByRole("searchbox", { name: "Search users" }).fill(email);
-    await page.getByRole("list", { name: "Users" }).getByText(email, { exact: true }).click();
-    await page.getByRole("button", { name: `Delete user ${email}` }).click();
-    await page
-      .getByRole("alertdialog", { name: `Delete ${email}?` })
-      .getByRole("button", { name: "Delete user", exact: true })
-      .click();
-    await expect(page.getByText("Could not delete the user. Please try again.")).toBeVisible();
+    await usersPage.goto();
+    await usersPage.openUser(email);
+    await usersPage.getDeleteButton(email).click();
+    await usersPage.getDeleteDialog(email).confirm.click();
+    await expect(snackbar.getMessage("Could not delete the user. Please try again.")).toBeVisible();
     const result = await localDatabase.sql`SELECT id FROM auth.users WHERE id = ${userId}`;
     expect(result.rowCount).toBe(1);
     await page.reload();
-    await expect(page.getByRole("list", { name: "Users" }).getByText(email)).toBeVisible();
+    await expect(usersPage.getUser(email)).toBeVisible();
   },
 );
 
 adminTest(
   "a revoked admin cannot delete a user",
-  async ({ page, adminRole, supabaseAdmin, localDatabase, testStack }) => {
+  async ({ page, adminRole, supabaseAdmin, localDatabase, testStack, usersPage, snackbar }) => {
     const email = `delete-${crypto.randomUUID()}@example.com`;
     const { data, error } = await supabaseAdmin.auth.admin.createUser({
       email,
@@ -827,14 +812,13 @@ adminTest(
       const { error: deleteError } = await supabaseAdmin.auth.admin.deleteUser(userId);
       if (deleteError) throw deleteError;
     });
-    await page.goto("/manage/users");
-    await page.getByRole("searchbox", { name: "Search users" }).fill(email);
+    await usersPage.goto();
+    await usersPage.search.fill(email);
     await expect(page).toHaveURL((url) => url.searchParams.get("query") === email);
-    await expect(page.getByRole("list", { name: "Users" }).getByText(email)).toBeVisible();
-    await page.getByRole("list", { name: "Users" }).getByText(email, { exact: true }).click();
-    await page.getByRole("button", { name: "Delete user Alex Morgan" }).click();
-    const dialog = page.getByRole("alertdialog", { name: "Delete Alex Morgan?" });
-    await expect(dialog).toBeVisible();
+    await usersPage.getUser(email).click();
+    await usersPage.getDeleteButton("Alex Morgan").click();
+    const dialog = usersPage.getDeleteDialog("Alex Morgan");
+    await expect(dialog.root).toBeVisible();
     await adminRole.revoke();
     const deletionResponse = page.waitForResponse(
       (response) =>
@@ -842,9 +826,9 @@ adminTest(
         new URL(response.url()).pathname ===
           serverFns["src/shared/lib/auth/index.ts"].deleteUserFn.url.slice(1),
     );
-    await dialog.getByRole("button", { name: "Delete user", exact: true }).click();
+    await dialog.confirm.click();
     expect((await deletionResponse).status()).toBe(403);
-    await expect(page.getByText("Could not delete the user. Please try again.")).toBeVisible();
+    await expect(snackbar.getMessage("Could not delete the user. Please try again.")).toBeVisible();
     const result = await localDatabase.sql`SELECT id FROM auth.users WHERE id = ${userId}`;
     expect(result.rowCount).toBe(1);
   },
@@ -886,64 +870,66 @@ adminTest(
 
 adminTest(
   "an admin can delete their own account and is signed out",
-  async ({ page, testUser, localDatabase }) => {
-    await page.goto("/manage/users");
-    await page.getByRole("searchbox", { name: "Search users" }).fill(testUser.email);
-    await page
-      .getByRole("list", { name: "Users" })
-      .getByText(testUser.email, { exact: true })
-      .click();
-    await page.getByRole("button", { name: `Delete user ${testUser.email}` }).click();
-    const dialog = page.getByRole("alertdialog", { name: `Delete ${testUser.email}?` });
-    await dialog.getByRole("button", { name: "Delete user", exact: true }).click();
+  async ({ page, testUser, localDatabase, usersPage, navigationBar }) => {
+    await usersPage.goto();
+    await usersPage.openUser(testUser.email);
+    await usersPage.getDeleteButton(testUser.email).click();
+    await usersPage.getDeleteDialog(testUser.email).confirm.click();
     await expect(page).toHaveURL("/");
-    await expect(page.getByRole("link", { name: "Manage" })).toBeHidden();
+    await expect(navigationBar.getLink("Manage")).toBeHidden();
     const result = await localDatabase.sql`SELECT id FROM auth.users WHERE id = ${testUser.id}`;
     expect(result.rowCount).toBe(0);
   },
 );
 
-adminTest("role filters survive refresh and are removed when cleared", async ({ page }) => {
-  await page.goto("/manage/users");
-  const designerFilter = page.getByRole("button", { name: "Designer", exact: true });
+adminTest(
+  "role filters survive refresh and are removed when cleared",
+  async ({ page, usersPage }) => {
+    await usersPage.goto();
+    const designerFilter = usersPage.getRoleFilter("designer");
 
-  await designerFilter.click();
-  await expect(page).toHaveURL(/filter=/);
-  await expect(designerFilter).toBePressed();
+    await designerFilter.click();
+    await expect(page).toHaveURL(/filter=/);
+    await expect(designerFilter).toBePressed();
 
-  await page.reload();
-  await expect(designerFilter).toBePressed();
+    await page.reload();
+    await expect(designerFilter).toBePressed();
 
-  await designerFilter.click();
-  await expect(page).not.toHaveURL(/filter=/);
-  await expect(designerFilter).not.toBePressed();
-});
+    await designerFilter.click();
+    await expect(page).not.toHaveURL(/filter=/);
+    await expect(designerFilter).not.toBePressed();
+  },
+);
 
-adminTest("sort choices persist and preserve the search and role filters", async ({ page }) => {
-  await page.goto("/manage/users");
-  await page.getByRole("searchbox", { name: "Search users" }).fill("Alex");
-  await page.getByRole("button", { name: "Designer", exact: true }).click();
-  // Let the debounced search navigate first; its view transition can swallow the sort click.
-  await expect(page).toHaveURL(
-    (url) => url.searchParams.get("query") === "Alex" && url.searchParams.has("filter"),
-  );
-  await page.getByRole("button", { name: "Sort users" }).click();
-  const sortBy = page.getByRole("combobox", { name: "Sort by" });
-  await expect(sortBy).toHaveValue("Last sign-in");
-  await expect(page.getByRole("button", { name: "Newest" })).toBePressed();
-  await sortBy.click();
-  await page.getByRole("option", { name: "Name", exact: true }).click();
-  await expect(page.getByRole("button", { name: "A-Z" })).toBePressed();
-  await page.getByRole("button", { name: "Z-A" }).click();
-  await expect(page).toHaveURL(/sortBy=name/);
-  await expect(page.getByRole("button", { name: "Z-A" })).toBePressed();
-  await page.reload();
-  await expect(page.getByRole("searchbox", { name: "Search users" })).toHaveValue("Alex");
-  await expect(page.getByRole("button", { name: "Designer", exact: true })).toBePressed();
-  await page.getByRole("button", { name: "Sort users" }).click();
-  await expect(sortBy).toHaveValue("Name");
-  await expect(page.getByRole("button", { name: "Z-A" })).toBePressed();
-  await sortBy.click();
-  await page.getByRole("option", { name: "Created at" }).click();
-  await expect(page.getByRole("button", { name: "Newest" })).toBePressed();
-});
+adminTest(
+  "sort choices persist and preserve the search and role filters",
+  async ({ page, usersPage }) => {
+    await usersPage.goto();
+    await usersPage.search.fill("Alex");
+    const designerFilter = usersPage.getRoleFilter("designer");
+    await designerFilter.click();
+    // Let the debounced search navigate first; its view transition can swallow the sort click.
+    await expect(page).toHaveURL(
+      (url) => url.searchParams.get("query") === "Alex" && url.searchParams.has("filter"),
+    );
+    await usersPage.sortButton.click();
+    const { sortBy } = usersPage;
+    await expect(sortBy).toHaveValue("Last sign-in");
+    await expect(usersPage.getSortOrder("last_sign_in_at", "desc")).toBePressed();
+    await sortBy.click();
+    await usersPage.getSortOption("name").click();
+    await expect(usersPage.getSortOrder("name", "asc")).toBePressed();
+    await usersPage.getSortOrder("name", "desc").click();
+    await expect(page).toHaveURL(/sortBy=name/);
+    await expect(usersPage.getSortOrder("name", "desc")).toBePressed();
+    await page.reload();
+    await expect(usersPage.search).toHaveValue("Alex");
+    await expect(designerFilter).toBePressed();
+    await usersPage.sortButton.click();
+    await expect(sortBy).toHaveValue("Name");
+    await expect(usersPage.getSortOrder("name", "desc")).toBePressed();
+    await sortBy.click();
+    await usersPage.getSortOption("created_at").click();
+    await expect(usersPage.getSortOrder("created_at", "desc")).toBePressed();
+  },
+);

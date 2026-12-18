@@ -1,88 +1,105 @@
 import * as crypto from "node:crypto";
 
+import type { Page } from "@playwright/test";
 import { http, HttpResponse } from "msw";
 
 import {
   adminFixtures,
   authenticationFixtures,
+  createTest,
   databaseFixtures,
   expect,
   supabaseFixtures,
-  test as base,
 } from "#e2e/fixtures";
 
-const test = base
+import { DesignersPage } from "./data/designers/index.e2e.model";
+import { ManufacturersPage } from "./data/manufacturers/index.e2e.model";
+import { MaterialsPage } from "./data/materials/index.e2e.model";
+import { ProfilesPage } from "./data/profiles/index.e2e.model";
+import type { DataListPage } from "./data/route.e2e.model";
+import { VendorsPage } from "./data/vendors/index.e2e.model";
+import { ManagePage } from "./index.e2e.model";
+
+const test = createTest({
+  managePage: ManagePage,
+  designersPage: DesignersPage,
+  manufacturersPage: ManufacturersPage,
+  profilesPage: ProfilesPage,
+  vendorsPage: VendorsPage,
+})
   .extend(authenticationFixtures)
   .extend(databaseFixtures)
   .extend(adminFixtures)
   .extend(supabaseFixtures);
 
-const pages = [
-  { title: "Profiles", item: "profile", endpoint: "profiles" },
-  { title: "Designers", item: "designer", endpoint: "rpc/designer_management_list" },
-  { title: "Vendors", item: "vendor", endpoint: "vendors" },
-  { title: "Materials", item: "material", endpoint: "materials" },
-  { title: "Manufacturers", item: "manufacturer", endpoint: "manufacturers" },
+interface DataListSection {
+  title: string;
+  Model: new (page: Page) => DataListPage;
+  endpoint: string;
+}
+
+const pages: Array<DataListSection> = [
+  { title: "Profiles", Model: ProfilesPage, endpoint: "profiles" },
+  { title: "Designers", Model: DesignersPage, endpoint: "rpc/designer_management_list" },
+  { title: "Vendors", Model: VendorsPage, endpoint: "vendors" },
+  { title: "Materials", Model: MaterialsPage, endpoint: "materials" },
+  { title: "Manufacturers", Model: ManufacturersPage, endpoint: "manufacturers" },
 ];
 
-for (const { title, item, endpoint } of pages) {
-  test(`${title} offers creation when the catalogue is empty`, async ({ page, network }) => {
+for (const { title, Model, endpoint } of pages) {
+  test(`${title} offers creation when the catalogue is empty`, async ({
+    page,
+    managePage,
+    network,
+  }) => {
+    const dataPage = new Model(page);
     const url = `*/rest/v1/${endpoint}`;
     network.use(
       http.get(url, () => HttpResponse.json([])),
       http.post(url, () => HttpResponse.json([])),
     );
 
-    await page.goto("/manage");
-    await page.getByRole("link", { name: "Data", exact: true }).click();
-    await expect(page).toHaveURL("/manage/data/profiles");
-    await page
-      .getByRole("navigation", { name: "Data management" })
-      .getByRole("link", { name: title })
-      .click();
-    await expect(page).toHaveURL(`/manage/data/${title.toLowerCase()}`);
-    await expect(
-      page.getByRole("heading", { name: `No ${title.toLowerCase()} yet` }),
-    ).toBeVisible();
-    await page.getByRole("searchbox", { name: `Search ${title.toLowerCase()}` }).fill("missing");
-    await expect(
-      page.getByRole("heading", { name: `No ${title.toLowerCase()} yet` }),
-    ).toBeVisible();
-    await expect(page.getByRole("heading", { name: "No matching results" })).toHaveCount(0);
-    const add = page.getByRole("button", { name: `Add a ${item}` });
-    await add.focus();
+    await managePage.goto();
+    await managePage.dataLink.click();
+    await expect(page).toHaveURL(new ProfilesPage(page).url);
+    await dataPage.tab.select();
+    await expect(dataPage.emptyTitle).toBeVisible();
+    await dataPage.search.fill("missing");
+    await expect(dataPage.emptyTitle).toBeVisible();
+    await expect(dataPage.noResults).toHaveCount(0);
+    await dataPage.emptyAction.focus();
     await page.keyboard.press("Enter");
-    const dialog = page.getByRole("alertdialog", { name: `Create ${item}` });
-    await expect(dialog.getByRole("textbox", { name: "Name" })).toBeVisible();
-    await dialog.getByRole("button", { name: "Cancel" }).click();
-    await expect(dialog).not.toBeVisible();
-    await expect(add).toBeFocused();
+    const dialog = dataPage.createDialog;
+    await expect(dialog.name).toBeVisible();
+    await dialog.cancel.click();
+    await expect(dialog.root).not.toBeVisible();
+    await expect(dataPage.emptyAction).toBeFocused();
   });
 }
 
-test("data tabs support direct links and browser history", async ({ page }) => {
-  await page.goto("/manage/data/designers");
-  const tabs = page.getByRole("navigation", { name: "Data management" });
-  await expect(tabs.getByRole("link", { name: "Designers" })).toHaveAttribute(
-    "aria-current",
-    "page",
-  );
-  await tabs.getByRole("link", { name: "Vendors" }).focus();
+test("data tabs support direct links and browser history", async ({
+  page,
+  designersPage,
+  vendorsPage,
+}) => {
+  await designersPage.goto();
+  const designersTab = designersPage.tab.tabLink;
+  await expect(designersTab).toHaveAttribute("aria-current", "page");
+  await vendorsPage.tab.tabLink.focus();
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL("/manage/data/vendors");
-  await expect(page.getByRole("button", { name: "Create vendor" })).toBeVisible();
+  await expect(page).toHaveURL(vendorsPage.url);
+  await expect(vendorsPage.createButton).toBeVisible();
   await page.goBack();
-  await expect(page).toHaveURL("/manage/data/designers");
-  await expect(tabs.getByRole("link", { name: "Designers" })).toHaveAttribute(
-    "aria-current",
-    "page",
-  );
+  await expect(page).toHaveURL(designersPage.url);
+  await expect(designersTab).toHaveAttribute("aria-current", "page");
   await page.goForward();
-  await expect(page).toHaveURL("/manage/data/vendors");
+  await expect(page).toHaveURL(vendorsPage.url);
 });
 
 test("data searches filter names, reset between tabs and restore from browser history", async ({
   page,
+  profilesPage,
+  designersPage,
   supabaseAdmin,
   testStack,
 }) => {
@@ -141,43 +158,43 @@ test("data searches filter names, reset between tabs and restore from browser hi
     .throwOnError();
 
   const query = `CAFE ${suffix}`;
-  await page.goto(`/manage/data/profiles?query=${encodeURIComponent(query)}`);
-  const tabs = page.getByRole("navigation", { name: "Data management" });
-  const profileSearch = page.getByRole("searchbox", { name: "Search profiles" });
-  await expect(profileSearch).toHaveValue(query);
-  await expect(page.getByText(matchingName, { exact: true })).toBeVisible();
-  await expect(page.getByText(otherName, { exact: true })).toHaveCount(0);
+  await page.goto(`${profilesPage.url}?query=${encodeURIComponent(query)}`);
+  await expect(profilesPage.search).toHaveValue(query);
+  await expect(profilesPage.getText(matchingName)).toBeVisible();
+  await expect(profilesPage.getText(otherName)).toHaveCount(0);
 
-  await tabs.getByRole("link", { name: "Designers" }).click();
-  await expect(page).toHaveURL("/manage/data/designers");
+  await designersPage.tab.select();
   await page.goBack();
-  await expect(profileSearch).toHaveValue(query);
-  await expect(page.getByText(matchingName, { exact: true })).toBeVisible();
+  await expect(profilesPage.search).toHaveValue(query);
+  await expect(profilesPage.getText(matchingName)).toBeVisible();
   await page.goForward();
 
-  for (const title of ["Designers", "Vendors", "Materials", "Manufacturers"]) {
-    if (title !== "Designers") await tabs.getByRole("link", { name: title }).click();
-    const search = page.getByRole("searchbox", { name: `Search ${title.toLowerCase()}` });
-    await expect(search).toHaveValue("");
-    await search.fill(otherName);
-    await expect(page.getByText(otherName, { exact: true })).toBeVisible();
-    await search.clear();
-    await search.pressSequentially(query);
-    await expect(search).toHaveValue(query);
-    await expect(page.getByText(matchingName, { exact: true })).toBeVisible();
-    await expect(page.getByText(otherName, { exact: true })).toHaveCount(0);
-    await expect.poll(() => new URL(page.url()).searchParams.get("query")).toBe(query);
-    await search.fill(`missing-${suffix}`);
-    await expect(page.getByRole("heading", { name: "No matching results" })).toBeVisible();
-    await page.getByRole("button", { name: "Clear search" }).click();
-    await expect(search).toHaveValue("");
-    await search.fill(otherName);
-    await expect(page.getByText(otherName, { exact: true })).toBeVisible();
+  for (const { title, Model } of pages.slice(1)) {
+    await test.step(title, async () => {
+      const dataPage = new Model(page);
+      if (title !== "Designers") await dataPage.tab.select();
+      await expect(dataPage.search).toHaveValue("");
+      await dataPage.search.fill(otherName);
+      await expect(dataPage.getText(otherName)).toBeVisible();
+      await dataPage.search.clear();
+      await dataPage.search.pressSequentially(query);
+      await expect(dataPage.search).toHaveValue(query);
+      await expect(dataPage.getText(matchingName)).toBeVisible();
+      await expect(dataPage.getText(otherName)).toHaveCount(0);
+      await expect.poll(() => new URL(page.url()).searchParams.get("query")).toBe(query);
+      await dataPage.search.fill(`missing-${suffix}`);
+      await expect(dataPage.noResults).toBeVisible();
+      await dataPage.clearSearch.click();
+      await expect(dataPage.search).toHaveValue("");
+      await dataPage.search.fill(otherName);
+      await expect(dataPage.getText(otherName)).toBeVisible();
+    });
   }
 });
 
 test("each data list loads more results and searches the complete catalogue", async ({
   page,
+  managePage,
   network,
 }) => {
   const names = Array.from(
@@ -225,32 +242,35 @@ test("each data list loads more results and searches the complete catalogue", as
   await page.addInitScript(() => {
     Object.defineProperty(window, "IntersectionObserver", { value: undefined });
   });
-  await page.goto("/manage");
-  await page.getByRole("link", { name: "Data", exact: true }).click();
-  const tabs = page.getByRole("navigation", { name: "Data management" });
-  for (const { title } of pages) {
-    if (title !== "Profiles") await tabs.getByRole("link", { name: title }).click();
-    const search = page.getByRole("searchbox", { name: `Search ${title.toLowerCase()}` });
-    await expect(page.getByText("Entry 047", { exact: true })).toBeVisible();
-    await expect(page.getByText("Entry 048", { exact: true })).toHaveCount(0);
-    await page.getByRole("button", { name: "Load more results" }).click();
-    await expect(page.getByText("Entry 048", { exact: true })).toBeVisible();
-    const loadMore = page.getByRole("button", { name: "Load more results" });
-    await loadMore.focus();
-    await page.keyboard.press("Enter");
-    await expect(page.getByText("Entry 119", { exact: true })).toBeVisible();
-    const complete = page.getByRole("button", { name: "All results loaded" });
-    await expect(complete).toBeFocused();
-    await expect(complete).toBeDisabled();
-    await search.fill("Entry 119");
-    await expect(page.getByText("Entry 119", { exact: true })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Load more results" })).toHaveCount(0);
-    await search.clear();
-    await expect(page.getByText("Entry 048", { exact: true })).toHaveCount(0);
+  await managePage.goto();
+  await managePage.dataLink.click();
+  for (const { title, Model } of pages) {
+    await test.step(title, async () => {
+      const dataPage = new Model(page);
+      if (title !== "Profiles") await dataPage.tab.select();
+      await expect(dataPage.getText("Entry 047")).toBeVisible();
+      await expect(dataPage.getText("Entry 048")).toHaveCount(0);
+      await dataPage.loadMore.click();
+      await expect(dataPage.getText("Entry 048")).toBeVisible();
+      await dataPage.loadMore.focus();
+      await page.keyboard.press("Enter");
+      await expect(dataPage.getText("Entry 119")).toBeVisible();
+      await expect(dataPage.allResultsLoaded).toBeFocused();
+      await expect(dataPage.allResultsLoaded).toBeDisabled();
+      await dataPage.search.fill("Entry 119");
+      await expect(dataPage.getText("Entry 119")).toBeVisible();
+      await expect(dataPage.loadMore).toHaveCount(0);
+      await dataPage.search.clear();
+      await expect(dataPage.getText("Entry 048")).toHaveCount(0);
+    });
   }
 });
 
-test("scrolling near the end loads more data automatically", async ({ page, network }) => {
+test("scrolling near the end loads more data automatically", async ({
+  managePage,
+  designersPage,
+  network,
+}) => {
   const designers = Array.from({ length: 100 }, (_, index) => ({
     username: `Designer ${String(index).padStart(3, "0")}`,
     created_at: "2026-01-01T00:00:00Z",
@@ -260,24 +280,23 @@ test("scrolling near the end loads more data automatically", async ({ page, netw
   network.use(
     http.post("*/rest/v1/rpc/designer_management_list", () => HttpResponse.json(designers)),
   );
-  await page.goto("/manage");
-  await page.getByRole("link", { name: "Data", exact: true }).click();
-  await page.getByRole("link", { name: "Designers", exact: true }).click();
-  await expect(page.getByText("Designer 047", { exact: true })).toBeVisible();
-  await expect(page.getByText("Designer 048", { exact: true })).toHaveCount(0);
-  await page.getByRole("button", { name: "Load more results" }).scrollIntoViewIfNeeded();
-  await expect(page.getByText("Designer 048", { exact: true })).toBeVisible();
+  await managePage.goto();
+  await managePage.dataLink.click();
+  await designersPage.tab.select();
+  await expect(designersPage.getText("Designer 047")).toBeVisible();
+  await expect(designersPage.getText("Designer 048")).toHaveCount(0);
+  await designersPage.loadMore.scrollIntoViewIfNeeded();
+  await expect(designersPage.getText("Designer 048")).toBeVisible();
 });
 
-test("the current data tab is visible on a narrow screen", async ({ page }) => {
+test("the current data tab is visible on a narrow screen", async ({ page, manufacturersPage }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/manage/data/manufacturers");
-  const tabs = page.getByRole("navigation", { name: "Data management" });
-  const manufacturers = tabs.getByRole("link", { name: "Manufacturers" });
+  await manufacturersPage.goto();
+  const manufacturers = manufacturersPage.tab.tabLink;
   await expect(manufacturers).toHaveAttribute("aria-current", "page");
   await expect(manufacturers).toBeInViewport({ ratio: 1 });
-  const profiles = tabs.getByRole("link", { name: "Profiles" });
-  await tabs.hover();
+  const profiles = manufacturersPage.getTab("profiles").tabLink;
+  await manufacturersPage.tabs.hover();
   await page.mouse.wheel(-800, 0);
   await expect(profiles).toBeInViewport({ ratio: 1 });
   await expect(manufacturers).not.toBeInViewport();

@@ -1,45 +1,55 @@
 import * as crypto from "node:crypto";
 
+import { MaterialsPage } from "#/routes/_signed-in/manage/data/materials/index.e2e.model";
+import { ManagePage } from "#/routes/_signed-in/manage/index.e2e.model";
 import {
   adminFixtures,
   authenticationFixtures,
+  createTest,
   databaseFixtures,
   expect,
   seedKeysets,
   supabaseFixtures,
-  test as base,
 } from "#e2e/fixtures";
 
+import { ManufacturersPage } from "./index.e2e.model";
+
+const base = createTest({
+  managePage: ManagePage,
+  manufacturersPage: ManufacturersPage,
+  materialsPage: MaterialsPage,
+});
 const signedInTest = base.extend(authenticationFixtures).extend(supabaseFixtures);
 const editorTest = signedInTest.extend(databaseFixtures);
 const test = base.extend(authenticationFixtures).extend(databaseFixtures).extend(adminFixtures);
 
 signedInTest(
   "users without a catalogue role cannot open manufacturer management",
-  async ({ page }) => {
-    await page.goto("/manage/data/manufacturers");
+  async ({ page, manufacturersPage }) => {
+    await manufacturersPage.goto({ expectTitle: false });
     await expect(page).toHaveURL("/");
   },
 );
 
-editorTest("editors can create manufacturers", async ({ page, localDatabase, testUser }) => {
-  const name = `Editor manufacturer ${crypto.randomUUID()}`;
-  await using cleanup = new AsyncDisposableStack();
-  cleanup.defer(async () => {
-    await localDatabase.sql`DELETE FROM public.manufacturers WHERE name = ${name}`;
-    await localDatabase.sql`DELETE FROM private.user_roles WHERE user_id = ${testUser.id} AND role = 'editor'`;
-  });
-  await localDatabase.sql`INSERT INTO private.user_roles (user_id, role) VALUES (${testUser.id}, 'editor')`;
-  await page.goto("/manage/data/manufacturers");
-  await page.getByRole("button", { name: "Create manufacturer" }).click();
-  const dialog = page.getByRole("alertdialog", { name: "Create manufacturer" });
-  await dialog.getByRole("textbox", { name: "Name" }).fill(name);
-  await dialog.getByRole("button", { name: "Create", exact: true }).click();
-  await expect(page.getByRole("button", { name: `Edit ${name}` })).toBeVisible();
-});
+editorTest(
+  "editors can create manufacturers",
+  async ({ manufacturersPage, localDatabase, testUser }) => {
+    const name = `Editor manufacturer ${crypto.randomUUID()}`;
+    await using cleanup = new AsyncDisposableStack();
+    cleanup.defer(async () => {
+      await localDatabase.sql`DELETE FROM public.manufacturers WHERE name = ${name}`;
+      await localDatabase.sql`DELETE FROM private.user_roles WHERE user_id = ${testUser.id} AND role = 'editor'`;
+    });
+    await localDatabase.sql`INSERT INTO private.user_roles (user_id, role) VALUES (${testUser.id}, 'editor')`;
+    await manufacturersPage.goto();
+    await manufacturersPage.createItem(name);
+  },
+);
 
 test("creates, renames and deletes manufacturers, retaining failed drafts", async ({
   page,
+  managePage,
+  manufacturersPage,
   localDatabase,
 }) => {
   const suffix = crypto.randomUUID();
@@ -49,54 +59,48 @@ test("creates, renames and deletes manufacturers, retaining failed drafts", asyn
   cleanup.defer(async () => {
     await localDatabase.sql`DELETE FROM public.manufacturers WHERE name IN (${original}, ${renamed})`;
   });
-  await page.goto("/manage");
-  await page.getByRole("link", { name: "Data", exact: true }).click();
-  await page
-    .getByRole("navigation", { name: "Data management" })
-    .getByRole("link", { name: "Manufacturers" })
-    .click();
-  await page.getByRole("button", { name: "Create manufacturer" }).click();
-  const create = page.getByRole("alertdialog", { name: "Create manufacturer" });
-  await create.getByRole("textbox", { name: "Name" }).fill(`  ${original}  `);
-  await create.getByRole("textbox", { name: "Country code" }).fill("gb");
-  await create.getByRole("button", { name: "Create", exact: true }).click();
-  await expect(page.getByRole("button", { name: `Edit ${original}` })).toBeVisible();
+  await managePage.goto();
+  await managePage.dataLink.click();
+  await manufacturersPage.tab.select();
+  const create = await manufacturersPage.openCreateDialog();
+  await create.name.fill(`  ${original}  `);
+  await create.country.fill("gb");
+  await create.submit.click();
+  await expect(manufacturersPage.getEditButton(original)).toBeVisible();
   const created = await localDatabase.sql<{ country: string | null }>`
     SELECT country FROM public.manufacturers WHERE name = ${original}
   `;
   expect(created.rows).toEqual([{ country: "GB" }]);
-  const row = page.getByRole("listitem").filter({
-    has: page.getByRole("button", { name: `Edit ${original}` }),
-  });
-  await expect(row.getByText("🇬🇧 0 keysets, 0 profiles")).toBeVisible();
+  await expect(
+    manufacturersPage.getItem(original).getByText("🇬🇧 0 keysets, 0 profiles"),
+  ).toBeVisible();
 
-  await page.getByRole("button", { name: "Create manufacturer" }).click();
-  await create.getByRole("textbox", { name: "Name" }).fill(original);
-  await create.getByRole("button", { name: "Create", exact: true }).click();
-  await expect(create.getByRole("alert")).toHaveText("Failed to create manufacturer");
-  await expect(create.getByRole("textbox", { name: "Name" })).toHaveValue(original);
-  await create.getByRole("button", { name: "Cancel" }).click();
+  await manufacturersPage.openCreateDialog();
+  await create.name.fill(original);
+  await create.submit.click();
+  await expect(create.error).toHaveText("Failed to create manufacturer");
+  await expect(create.name).toHaveValue(original);
+  await create.cancel.click();
 
-  await page.getByRole("button", { name: `Edit ${original}` }).click();
-  const edit = page.getByRole("alertdialog", { name: "Edit manufacturer" });
-  await expect(edit.getByRole("textbox", { name: "Country code" })).toHaveValue("GB");
-  await edit.getByRole("textbox", { name: "Name" }).fill(renamed);
-  await edit.getByRole("textbox", { name: "Country code" }).clear();
-  await edit.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByRole("button", { name: `Delete ${renamed}` })).toBeVisible();
+  const edit = await manufacturersPage.openEditDialog(original);
+  await expect(edit.country).toHaveValue("GB");
+  await edit.name.fill(renamed);
+  await edit.country.clear();
+  await edit.submit.click();
+  await expect(manufacturersPage.getDeleteButton(renamed)).toBeVisible();
   const updated = await localDatabase.sql<{ country: string | null }>`
     SELECT country FROM public.manufacturers WHERE name = ${renamed}
   `;
   expect(updated.rows).toEqual([{ country: null }]);
-  await page.getByRole("button", { name: `Delete ${renamed}` }).click();
-  await page.getByRole("button", { name: "Delete", exact: true }).click();
-  await expect(page.getByText(renamed, { exact: true })).toHaveCount(0);
+  await manufacturersPage.deleteItem(renamed);
+  await expect(manufacturersPage.getText(renamed)).toHaveCount(0);
   await page.reload();
-  await expect(page.getByText(renamed, { exact: true })).toHaveCount(0);
+  await expect(manufacturersPage.getText(renamed)).toHaveCount(0);
 });
 
 test("renames referenced manufacturers and prevents deleting them", async ({
   page,
+  manufacturersPage,
   localDatabase,
 }) => {
   const suffix = crypto.randomUUID();
@@ -128,17 +132,13 @@ test("renames referenced manufacturers and prevents deleting them", async ({
     },
   ]);
 
-  await page.goto("/manage/data/manufacturers");
-  const row = page.getByRole("listitem").filter({
-    has: page.getByRole("button", { name: `Edit ${original}` }),
-  });
-  await expect(row.getByText("1 keyset, 0 profiles")).toBeVisible();
-  await expect(page.getByRole("button", { name: `Delete ${original}` })).toBeDisabled();
-  await page.getByRole("button", { name: `Edit ${original}` }).click();
-  const edit = page.getByRole("alertdialog", { name: "Edit manufacturer" });
-  await edit.getByRole("textbox", { name: "Name" }).fill(renamed);
-  await edit.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByRole("button", { name: `Delete ${renamed}` })).toBeDisabled();
+  await manufacturersPage.goto();
+  await expect(manufacturersPage.getItem(original).getByText("1 keyset, 0 profiles")).toBeVisible();
+  await expect(manufacturersPage.getDeleteButton(original)).toBeDisabled();
+  const edit = await manufacturersPage.openEditDialog(original);
+  await edit.name.fill(renamed);
+  await edit.submit.click();
+  await expect(manufacturersPage.getDeleteButton(renamed)).toBeDisabled();
   const linked = await localDatabase.sql<{ manufacturer: string }>`
     SELECT manufacturer FROM public.keysets WHERE id = ${keysetId}
   `;
@@ -146,7 +146,7 @@ test("renames referenced manufacturers and prevents deleting them", async ({
 
   await localDatabase.sql`DELETE FROM public.keysets WHERE id = ${keysetId}`;
   await page.reload();
-  await expect(page.getByRole("button", { name: `Delete ${renamed}` })).toBeEnabled();
+  await expect(manufacturersPage.getDeleteButton(renamed)).toBeEnabled();
   await seedKeysets([
     {
       id: keysetId,
@@ -159,14 +159,14 @@ test("renames referenced manufacturers and prevents deleting them", async ({
       designers: [designer],
     },
   ]);
-  await page.getByRole("button", { name: `Delete ${renamed}` }).click();
-  await page.getByRole("button", { name: "Delete", exact: true }).click();
+  await manufacturersPage.deleteItem(renamed);
   await expect(page.getByText(`Could not delete ${renamed}.`)).toBeVisible();
-  await expect(page.getByText(renamed, { exact: true })).toBeVisible();
+  await expect(manufacturersPage.getText(renamed)).toBeVisible();
 });
 
 test("profile defaults prevent deleting manufacturers and materials", async ({
-  page,
+  manufacturersPage,
+  materialsPage,
   localDatabase,
 }) => {
   const suffix = crypto.randomUUID();
@@ -186,15 +186,15 @@ test("profile defaults prevent deleting manufacturers and materials", async ({
     VALUES (${profile}, ${manufacturer}, ${material})
   `;
 
-  await page.goto("/manage/data/manufacturers");
-  await page.getByRole("searchbox", { name: "Search manufacturers" }).fill(manufacturer);
-  const makerRow = page.getByRole("listitem").filter({ hasText: manufacturer });
-  await expect(makerRow.getByText("0 keysets, 1 profile")).toBeVisible();
-  await expect(makerRow.getByRole("button", { name: `Delete ${manufacturer}` })).toBeDisabled();
+  await manufacturersPage.goto();
+  await manufacturersPage.search.fill(manufacturer);
+  await expect(
+    manufacturersPage.getItem(manufacturer).getByText("0 keysets, 1 profile"),
+  ).toBeVisible();
+  await expect(manufacturersPage.getDeleteButton(manufacturer)).toBeDisabled();
 
-  await page.goto("/manage/data/materials");
-  await page.getByRole("searchbox", { name: "Search materials" }).fill(material);
-  const materialRow = page.getByRole("listitem").filter({ hasText: material });
-  await expect(materialRow.getByText("0 keysets, 1 profile")).toBeVisible();
-  await expect(materialRow.getByRole("button", { name: `Delete ${material}` })).toBeDisabled();
+  await materialsPage.goto();
+  await materialsPage.search.fill(material);
+  await expect(materialsPage.getItem(material).getByText("0 keysets, 1 profile")).toBeVisible();
+  await expect(materialsPage.getDeleteButton(material)).toBeDisabled();
 });

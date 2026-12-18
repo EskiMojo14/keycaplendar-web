@@ -2,23 +2,37 @@ import * as crypto from "node:crypto";
 
 import { http, HttpResponse, passthrough } from "msw";
 
+import { ManagePage } from "#/routes/_signed-in/manage/index.e2e.model";
+import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
+import { Snackbar } from "#/shared/components/snackbar/index.e2e.model";
 import {
   adminFixtures,
   authenticationFixtures,
+  createTest,
   databaseFixtures,
   expect,
   seedKeysets,
   supabaseFixtures,
-  test as base,
 } from "#e2e/fixtures";
 
-const test = base
+import { ProfilesPage } from "./index.e2e.model";
+
+const test = createTest({
+  managePage: ManagePage,
+  navigationBar: NavigationBar,
+  profilesPage: ProfilesPage,
+  snackbar: Snackbar,
+})
   .extend(authenticationFixtures)
   .extend(databaseFixtures)
   .extend(adminFixtures)
   .extend(supabaseFixtures);
 
-test("searches and opens profiles beyond the API page limit", async ({ page, network }) => {
+test("searches and opens profiles beyond the API page limit", async ({
+  network,
+  profilesPage,
+  managePage,
+}) => {
   const profiles = Array.from({ length: 1001 }, (_, index) => ({
     name: `Profile ${String(index).padStart(4, "0")}`,
     created_at: "2026-01-01T00:00:00Z",
@@ -34,15 +48,20 @@ test("searches and opens profiles beyond the API page limit", async ({ page, net
     }),
   );
 
-  await page.goto("/manage");
-  await page.getByRole("link", { name: "Data", exact: true }).click();
-  await page.getByRole("searchbox", { name: "Search profiles" }).fill("Profile 1000");
-  await expect(page.getByText("Profile 1000", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Edit Profile 1000" }).click();
-  await expect(page.getByRole("textbox", { name: "Name" })).toHaveValue("Profile 1000");
+  await managePage.goto();
+  await managePage.dataLink.click();
+  await profilesPage.search.fill("Profile 1000");
+  await expect(profilesPage.getText("Profile 1000")).toBeVisible();
+  const edit = await profilesPage.openEditDialog("Profile 1000");
+  await expect(edit.name).toHaveValue("Profile 1000");
 });
 
-test("only unused profiles can be deleted", async ({ page, supabaseAdmin, testStack }) => {
+test("only unused profiles can be deleted", async ({
+  page,
+  supabaseAdmin,
+  testStack,
+  profilesPage,
+}) => {
   const suffix = crypto.randomUUID();
   const usedProfile = `Used ${suffix}`;
   const unusedProfile = `Unused ${suffix}`;
@@ -74,39 +93,39 @@ test("only unused profiles can be deleted", async ({ page, supabaseAdmin, testSt
     },
   ]);
 
-  await page.goto("/manage/data/profiles");
-  await expect(page.getByRole("button", { name: `Delete ${usedProfile}` })).toBeDisabled();
-  const unusedDelete = page.getByRole("button", { name: `Delete ${unusedProfile}` });
+  await profilesPage.goto();
+  await expect(profilesPage.getDeleteButton(usedProfile)).toBeDisabled();
+  const unusedDelete = profilesPage.getDeleteButton(unusedProfile);
   await expect(unusedDelete).toBeEnabled();
+  const confirm = profilesPage.getDeleteDialog(unusedProfile);
   await unusedDelete.click();
-  await page.getByRole("button", { name: "Cancel", exact: true }).click();
-  await expect(page.getByText(unusedProfile, { exact: true })).toBeVisible();
+  await confirm.cancel.click();
+  await expect(profilesPage.getText(unusedProfile)).toBeVisible();
   await unusedDelete.click();
-  await page.getByRole("button", { name: "Delete", exact: true }).click();
-  await expect(page.getByText(unusedProfile, { exact: true })).toHaveCount(0);
+  await confirm.submit.click();
+  await expect(profilesPage.getText(unusedProfile)).toHaveCount(0);
   await page.reload();
-  await expect(page.getByText(unusedProfile, { exact: true })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: `Delete ${usedProfile}` })).toBeDisabled();
+  await expect(profilesPage.getText(unusedProfile)).toHaveCount(0);
+  await expect(profilesPage.getDeleteButton(usedProfile)).toBeDisabled();
 });
 
 test("creates a Cherry profile and clears the form when reopened", async ({
-  page,
   supabaseAdmin,
   testStack,
+  profilesPage,
 }) => {
   const profile = `New ${crypto.randomUUID()}`;
   testStack.defer(async () => {
     await supabaseAdmin.from("profiles").delete().eq("name", profile).throwOnError();
   });
 
-  await page.goto("/manage/data/profiles");
-  await page.getByRole("button", { name: "Create profile" }).click();
-  const dialog = page.getByRole("alertdialog", { name: "Create profile" });
-  await dialog.getByRole("textbox", { name: "Name" }).fill(profile);
-  await dialog.getByRole("checkbox", { name: "Cherry" }).check();
-  await dialog.getByRole("button", { name: "Create", exact: true }).click();
-  await expect(dialog).not.toBeVisible();
-  await expect(page.getByText(profile, { exact: true })).toBeVisible();
+  await profilesPage.goto();
+  const dialog = await profilesPage.openCreateDialog();
+  await dialog.name.fill(profile);
+  await dialog.cherry.check();
+  await dialog.submit.click();
+  await expect(dialog.root).not.toBeVisible();
+  await expect(profilesPage.getText(profile)).toBeVisible();
 
   const { data } = await supabaseAdmin
     .from("profiles")
@@ -121,12 +140,17 @@ test("creates a Cherry profile and clears the form when reopened", async ({
     default_sculpt: null,
   });
 
-  await page.getByRole("button", { name: "Create profile" }).click();
-  await expect(dialog.getByRole("textbox", { name: "Name" })).toHaveValue("");
-  await expect(dialog.getByRole("checkbox", { name: "Cherry" })).not.toBeChecked();
+  await profilesPage.createButton.click();
+  await expect(dialog.name).toHaveValue("");
+  await expect(dialog.cherry).not.toBeChecked();
 });
 
-test("saves and clears profile defaults", async ({ page, supabaseAdmin, testStack }) => {
+test("saves and clears profile defaults", async ({
+  page,
+  supabaseAdmin,
+  testStack,
+  profilesPage,
+}) => {
   const suffix = crypto.randomUUID();
   const profile = `Defaults ${suffix}`;
   const manufacturer = `Maker ${suffix}`;
@@ -139,17 +163,16 @@ test("saves and clears profile defaults", async ({ page, supabaseAdmin, testStac
   await supabaseAdmin.from("manufacturers").insert({ name: manufacturer }).throwOnError();
   await supabaseAdmin.from("materials").insert({ name: material }).throwOnError();
 
-  await page.goto("/manage/data/profiles");
-  await page.getByRole("button", { name: "Create profile" }).click();
-  const create = page.getByRole("alertdialog", { name: "Create profile" });
-  await create.getByRole("textbox", { name: "Name" }).fill(profile);
-  await create.getByRole("combobox", { name: "Default manufacturer" }).click();
-  await create.getByRole("option", { name: manufacturer, exact: true }).click();
-  await create.getByRole("combobox", { name: "Default material" }).click();
-  await create.getByRole("option", { name: material, exact: true }).click();
-  await create.getByRole("textbox", { name: "Default sculpt" }).fill("0-1-2-3-4-5");
-  await create.getByRole("button", { name: "Create", exact: true }).click();
-  await expect(create).not.toBeVisible();
+  await profilesPage.goto();
+  const create = await profilesPage.openCreateDialog();
+  await create.name.fill(profile);
+  await create.manufacturer.click();
+  await create.getOption(manufacturer).click();
+  await create.material.click();
+  await create.getOption(material).click();
+  await create.sculpt.fill("0-1-2-3-4-5");
+  await create.submit.click();
+  await expect(create.root).not.toBeVisible();
   const { data: created } = await supabaseAdmin
     .from("profiles")
     .select("default_manufacturer, default_material, default_sculpt")
@@ -168,11 +191,10 @@ test("saves and clears profile defaults", async ({ page, supabaseAdmin, testStac
     .eq("name", profile)
     .throwOnError();
   await page.reload();
-  await page.getByRole("button", { name: `Edit ${profile}` }).click();
-  const edit = page.getByRole("alertdialog", { name: "Edit profile" });
-  await expect(edit.getByRole("textbox", { name: "Default sculpt" })).toHaveValue("R-1-R2");
-  await edit.getByRole("button", { name: "Save" }).click();
-  await expect(edit).not.toBeVisible();
+  const edit = await profilesPage.openEditDialog(profile);
+  await expect(edit.sculpt).toHaveValue("R-1-R2");
+  await edit.submit.click();
+  await expect(edit.root).not.toBeVisible();
   const { data: unchanged } = await supabaseAdmin
     .from("profiles")
     .select("default_sculpt")
@@ -181,14 +203,14 @@ test("saves and clears profile defaults", async ({ page, supabaseAdmin, testStac
     .throwOnError();
   expect(unchanged.default_sculpt).toBe("R-1-R2");
 
-  await page.getByRole("button", { name: `Edit ${profile}` }).click();
-  await edit.getByRole("combobox", { name: "Default manufacturer" }).clear();
+  await profilesPage.getEditButton(profile).click();
+  await edit.manufacturer.clear();
   await page.keyboard.press("Tab");
-  await edit.getByRole("combobox", { name: "Default material" }).clear();
+  await edit.material.clear();
   await page.keyboard.press("Tab");
-  await edit.getByRole("textbox", { name: "Default sculpt" }).fill(" ");
-  await edit.getByRole("button", { name: "Save" }).click();
-  await expect(edit).not.toBeVisible();
+  await edit.sculpt.fill(" ");
+  await edit.submit.click();
+  await expect(edit.root).not.toBeVisible();
   const { data: cleared } = await supabaseAdmin
     .from("profiles")
     .select("default_manufacturer, default_material, default_sculpt")
@@ -206,6 +228,8 @@ test("keeps a reopened creation draft when an earlier submission finishes", asyn
   page,
   supabaseAdmin,
   testStack,
+  profilesPage,
+  managePage,
 }) => {
   const profile = `Pending ${crypto.randomUUID()}`;
   const draft = `Draft ${crypto.randomUUID()}`;
@@ -223,36 +247,35 @@ test("keeps a reopened creation draft when an earlier submission finishes", asyn
     await route.continue();
   });
 
-  await page.goto("/manage");
-  await page.getByRole("link", { name: "Data", exact: true }).click();
-  await page.getByRole("button", { name: "Create profile" }).click();
-  const dialog = page.getByRole("alertdialog", { name: "Create profile" });
-  const name = dialog.getByRole("textbox", { name: "Name" });
-  const cherry = dialog.getByRole("checkbox", { name: "Cherry" });
+  await managePage.goto();
+  await managePage.dataLink.click();
+  const dialog = await profilesPage.openCreateDialog();
+  const name = dialog.name;
+  const cherry = dialog.cherry;
   await name.fill(profile);
-  await dialog.getByRole("button", { name: "Create", exact: true }).click();
+  await dialog.submit.click();
   await requestStarted.promise;
 
-  await expect(dialog.getByRole("button", { name: "Cancel" })).toBeDisabled();
+  await expect(dialog.cancel).toBeDisabled();
   await page.keyboard.press("Escape");
-  await expect(dialog).toBeVisible();
+  await expect(dialog.root).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL(/\/manage\/?$/);
   await page.goForward();
-  await page.getByRole("button", { name: "Create profile" }).click();
+  await profilesPage.createButton.click();
   await name.fill(draft);
   await cherry.check();
   releaseRequest.resolve();
-  await expect(page.getByText(profile, { exact: true })).toHaveCount(1);
-  await expect(dialog).toBeVisible();
+  await expect(profilesPage.getText(profile)).toHaveCount(1);
+  await expect(dialog.root).toBeVisible();
   await expect(name).toHaveValue(draft);
   await expect(cherry).toBeChecked();
 });
 
 test("shows creation errors inside the dialog and allows a retry", async ({
-  page,
   supabaseAdmin,
   testStack,
+  profilesPage,
 }) => {
   const suffix = crypto.randomUUID();
   const existing = `Existing ${suffix}`;
@@ -266,27 +289,29 @@ test("shows creation errors inside the dialog and allows a retry", async ({
   });
   await supabaseAdmin.from("profiles").insert({ name: existing }).throwOnError();
 
-  await page.goto("/manage/data/profiles");
-  await page.getByRole("button", { name: "Create profile" }).click();
-  const dialog = page.getByRole("alertdialog", { name: "Create profile" });
-  const name = dialog.getByRole("textbox", { name: "Name" });
+  await profilesPage.goto();
+  const dialog = await profilesPage.openCreateDialog();
+  const name = dialog.name;
   await name.fill(existing);
-  await dialog.getByRole("button", { name: "Create", exact: true }).click();
-  await expect(dialog.getByRole("alert")).toHaveText("Failed to create profile");
+  await dialog.submit.click();
+  await expect(dialog.error).toHaveText("Failed to create profile");
   await expect(name).toHaveValue(existing);
   await name.fill(replacement);
-  await dialog.getByRole("button", { name: "Create", exact: true }).click();
-  await expect(dialog).not.toBeVisible();
-  await expect(page.getByText(replacement, { exact: true })).toBeVisible();
+  await dialog.submit.click();
+  await expect(dialog.root).not.toBeVisible();
+  await expect(profilesPage.getText(replacement)).toBeVisible();
 
-  await page.getByRole("button", { name: "Create profile" }).click();
-  await expect(dialog.getByRole("alert")).toBeEmpty();
+  await profilesPage.createButton.click();
+  await expect(dialog.error).toBeEmpty();
 });
 
 test("edits a profile and updates its associated keysets", async ({
   page,
   supabaseAdmin,
   testStack,
+  profilesPage,
+  managePage,
+  navigationBar,
 }) => {
   const suffix = crypto.randomUUID();
   const original = `Original ${suffix}`;
@@ -326,19 +351,18 @@ test("edits a profile and updates its associated keysets", async ({
 
   await page.goto(`/search?query=${colorway}`);
   await expect(page.getByRole("heading", { name: `${original} ${colorway}` })).toBeVisible();
-  await page.getByRole("link", { name: "Manage" }).click();
-  await page.getByRole("link", { name: "Data", exact: true }).click();
-  await page.getByRole("button", { name: `Edit ${original}` }).click();
-  const dialog = page.getByRole("alertdialog", { name: "Edit profile" });
-  const name = dialog.getByRole("textbox", { name: "Name" });
-  const cherry = dialog.getByRole("checkbox", { name: "Cherry" });
+  await navigationBar.getLink("Manage").click();
+  await managePage.dataLink.click();
+  const dialog = await profilesPage.openEditDialog(original);
+  const name = dialog.name;
+  const cherry = dialog.cherry;
   await expect(name).toHaveValue(original);
   await expect(cherry).toBeChecked();
   await name.fill(renamed);
   await cherry.uncheck();
-  await dialog.getByRole("button", { name: "Save" }).click();
-  await expect(dialog).not.toBeVisible();
-  await expect(page.getByRole("button", { name: `Edit ${renamed}` })).toBeVisible();
+  await dialog.submit.click();
+  await expect(dialog.root).not.toBeVisible();
+  await expect(profilesPage.getEditButton(renamed)).toBeVisible();
 
   const { data: keyset } = await supabaseAdmin
     .from("keysets")
@@ -357,23 +381,23 @@ test("edits a profile and updates its associated keysets", async ({
     cherry: false,
   });
 
-  await page.getByRole("button", { name: `Edit ${other}` }).click();
+  await profilesPage.getEditButton(other).click();
   await expect(name).toHaveValue(other);
   await expect(cherry).not.toBeChecked();
-  await dialog.getByRole("button", { name: "Cancel" }).click();
-  await page.getByRole("button", { name: `Edit ${renamed}` }).click();
+  await dialog.cancel.click();
+  await profilesPage.getEditButton(renamed).click();
   await expect(name).toHaveValue(renamed);
   await expect(cherry).not.toBeChecked();
-  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await dialog.cancel.click();
   await page.goBack();
   await page.goBack();
   await expect(page.getByRole("heading", { name: `${renamed} ${colorway}` })).toBeVisible();
 });
 
 test("retains edits after an update fails and allows a retry", async ({
-  page,
   supabaseAdmin,
   testStack,
+  profilesPage,
 }) => {
   const suffix = crypto.randomUUID();
   const original = `Original ${suffix}`;
@@ -391,26 +415,25 @@ test("retains edits after an update fails and allows a retry", async ({
     .insert([{ name: original }, { name: existing }])
     .throwOnError();
 
-  await page.goto("/manage/data/profiles");
-  await page.getByRole("button", { name: `Edit ${original}` }).click();
-  const dialog = page.getByRole("alertdialog", { name: "Edit profile" });
-  const name = dialog.getByRole("textbox", { name: "Name" });
+  await profilesPage.goto();
+  const dialog = await profilesPage.openEditDialog(original);
+  const name = dialog.name;
   await name.fill(existing);
-  await dialog.getByRole("checkbox", { name: "Cherry" }).check();
-  await dialog.getByRole("button", { name: "Save" }).click();
-  await expect(dialog.getByRole("alert")).toHaveText("Failed to update profile");
+  await dialog.cherry.check();
+  await dialog.submit.click();
+  await expect(dialog.error).toHaveText("Failed to update profile");
   await expect(name).toHaveValue(existing);
-  await expect(dialog.getByRole("checkbox", { name: "Cherry" })).toBeChecked();
+  await expect(dialog.cherry).toBeChecked();
   await name.fill(renamed);
-  await dialog.getByRole("button", { name: "Save" }).click();
-  await expect(dialog).not.toBeVisible();
-  await expect(page.getByRole("button", { name: `Edit ${renamed}` })).toBeVisible();
+  await dialog.submit.click();
+  await expect(dialog.root).not.toBeVisible();
+  await expect(profilesPage.getEditButton(renamed)).toBeVisible();
 });
 
 test("reports an update when the selected profile has been deleted", async ({
-  page,
   supabaseAdmin,
   testStack,
+  profilesPage,
 }) => {
   const original = `Removed ${crypto.randomUUID()}`;
   testStack.defer(async () => {
@@ -418,43 +441,45 @@ test("reports an update when the selected profile has been deleted", async ({
   });
   await supabaseAdmin.from("profiles").insert({ name: original }).throwOnError();
 
-  await page.goto("/manage/data/profiles");
-  await page.getByRole("button", { name: `Edit ${original}` }).click();
-  const dialog = page.getByRole("alertdialog", { name: "Edit profile" });
+  await profilesPage.goto();
+  const dialog = await profilesPage.openEditDialog(original);
   await supabaseAdmin.from("profiles").delete().eq("name", original).throwOnError();
-  await dialog.getByRole("button", { name: "Save" }).click();
-  await expect(dialog.getByRole("alert")).toHaveText("Failed to update profile");
-  await expect(dialog.getByRole("textbox", { name: "Name" })).toHaveValue(original);
+  await dialog.submit.click();
+  await expect(dialog.error).toHaveText("Failed to update profile");
+  await expect(dialog.name).toHaveValue(original);
 });
 
 test("closes the creation dialog when leaving the route through browser history", async ({
   page,
+  profilesPage,
+  managePage,
 }) => {
-  await page.goto("/manage");
-  await page.getByRole("link", { name: "Data", exact: true }).click();
-  await page.getByRole("button", { name: "Create profile" }).click();
-  await expect(page.getByRole("alertdialog", { name: "Create profile" })).toBeVisible();
+  await managePage.goto();
+  await managePage.dataLink.click();
+  await profilesPage.createButton.click();
+  await expect(profilesPage.createDialog.root).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL(/\/manage\/?$/);
   await page.goForward();
   await expect(page).toHaveURL(/\/manage\/data\/profiles\/?$/);
   await expect(page.getByRole("heading", { name: "Profiles" })).toBeVisible();
-  await expect(page.getByRole("alertdialog", { name: "Create profile" })).not.toBeVisible();
+  await expect(profilesPage.createDialog.root).not.toBeVisible();
 });
 
 test("keeps the profile list and offers a retry when a refresh fails", async ({
-  page,
   supabaseAdmin,
   network,
   testStack,
+  profilesPage,
+  snackbar,
 }) => {
   const profile = `Refresh ${crypto.randomUUID()}`;
   testStack.defer(async () => {
     await supabaseAdmin.from("profiles").delete().eq("name", profile).throwOnError();
   });
   await supabaseAdmin.from("profiles").insert({ name: profile }).throwOnError();
-  await page.goto("/manage/data/profiles");
-  await expect(page.getByText(profile, { exact: true })).toBeVisible();
+  await profilesPage.goto();
+  await expect(profilesPage.getText(profile)).toBeVisible();
 
   let fail = true;
   network.use(
@@ -462,21 +487,23 @@ test("keeps the profile list and offers a retry when a refresh fails", async ({
       fail ? HttpResponse.json({ message: "Unavailable" }, { status: 400 }) : passthrough(),
     ),
   );
-  await page.getByRole("button", { name: `Delete ${profile}` }).click();
-  await page.getByRole("button", { name: "Delete", exact: true }).click();
-  await expect(page.getByText("Could not refresh profiles.")).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText(profile, { exact: true })).toBeVisible();
+  await profilesPage.deleteItem(profile);
+  await expect(snackbar.getMessage("Could not refresh profiles.")).toBeVisible({ timeout: 15_000 });
+  await expect(profilesPage.getText(profile)).toBeVisible();
 
   fail = false;
-  await page.getByRole("button", { name: "Retry" }).click();
-  await expect(page.getByText(profile, { exact: true })).toHaveCount(0);
-  await expect(page.getByText("Could not refresh profiles.")).toHaveCount(0);
+  await snackbar.getAction("Retry").click();
+  await expect(profilesPage.getText(profile)).toHaveCount(0);
+  await expect(snackbar.getMessage("Could not refresh profiles.")).toHaveCount(0);
 });
 
 test("refreshes Explore profile options after creation and deletion", async ({
   page,
   supabaseAdmin,
   testStack,
+  profilesPage,
+  managePage,
+  navigationBar,
 }) => {
   const profile = `Filter ${crypto.randomUUID()}`;
   const keysetId = `filter-profile-${crypto.randomUUID()}`;
@@ -495,14 +522,13 @@ test("refreshes Explore profile options after creation and deletion", async ({
   await page.keyboard.press("Escape");
   await page.keyboard.press("Escape");
 
-  await page.getByRole("link", { name: "Manage" }).click();
-  await page.getByRole("link", { name: "Data", exact: true }).click();
-  await page.getByRole("button", { name: "Create profile" }).click();
-  const dialog = page.getByRole("alertdialog", { name: "Create profile" });
-  await dialog.getByRole("textbox", { name: "Name" }).fill(profile);
-  await dialog.getByRole("button", { name: "Create", exact: true }).click();
-  await expect(dialog).not.toBeVisible();
-  await expect(page.getByText(profile, { exact: true })).toBeVisible();
+  await navigationBar.getLink("Manage").click();
+  await managePage.dataLink.click();
+  const dialog = await profilesPage.openCreateDialog();
+  await dialog.name.fill(profile);
+  await dialog.submit.click();
+  await expect(dialog.root).not.toBeVisible();
+  await expect(profilesPage.getText(profile)).toBeVisible();
   await supabaseAdmin.from("designers").insert({ username: designer }).throwOnError();
   await seedKeysets([
     {
@@ -516,21 +542,20 @@ test("refreshes Explore profile options after creation and deletion", async ({
     },
   ]);
 
-  await page.getByRole("link", { name: "Explore" }).click();
+  await navigationBar.getLink("Explore").click();
   await page.getByRole("button", { name: "Sort and filter" }).click();
   await sheet.getByRole("combobox", { name: "Profiles" }).click();
   await expect(page.getByRole("option", { name: profile, exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
   await page.keyboard.press("Escape");
 
-  await page.getByRole("link", { name: "Manage" }).click();
-  await page.getByRole("link", { name: "Data", exact: true }).click();
+  await navigationBar.getLink("Manage").click();
+  await managePage.dataLink.click();
   await supabaseAdmin.from("keysets").delete().eq("id", keysetId).throwOnError();
-  await page.getByRole("button", { name: `Delete ${profile}` }).click();
-  await page.getByRole("button", { name: "Delete", exact: true }).click();
-  await expect(page.getByText(profile, { exact: true })).toHaveCount(0);
+  await profilesPage.deleteItem(profile);
+  await expect(profilesPage.getText(profile)).toHaveCount(0);
 
-  await page.getByRole("link", { name: "Explore" }).click();
+  await navigationBar.getLink("Explore").click();
   await page.getByRole("button", { name: "Sort and filter" }).click();
   await sheet.getByRole("combobox", { name: "Profiles" }).click();
   await expect(page.getByRole("option", { name: "Cherry", exact: true })).toBeVisible();
