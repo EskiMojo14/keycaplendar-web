@@ -556,7 +556,7 @@ for (const view of ["card", "list"] as const) {
 }
 
 authenticatedTest(
-  "switching to an unloaded tab shows its loading indicator instead of the previous tab",
+  "switching to a tab that is still loading shows its loading indicator instead of the previous tab",
   async ({ page, mySetsPage, supabaseAdmin: admin, testUser, testStack }) => {
     await admin
       .from("user_keysets")
@@ -565,15 +565,23 @@ authenticatedTest(
         { user_id: testUser.id, keyset_id: wsMizu.id, category: "bought" },
       ])
       .throwOnError();
+    const requestStarted = Promise.withResolvers<void>();
     const response = Promise.withResolvers<void>();
     testStack.defer(() => response.resolve());
     await page.route("**/rest/v1/rpc/keyset_results*", async (route) => {
-      if (route.request().postDataJSON()?.p_category === "bought") await response.promise;
+      if (route.request().postDataJSON()?.p_category === "bought") {
+        requestStarted.resolve();
+        await response.promise;
+      }
       await route.continue();
     });
     await mySetsPage.goto();
     await expect(page.getByRole("link", { name: "KAT Lich", exact: true })).toBeVisible();
-    await mySetsPage.tabs.getByRole("link", { name: "Bought" }).click();
+    // Hovering starts an intent preload, which the navigation adopts.
+    const bought = mySetsPage.tabs.getByRole("link", { name: "Bought" });
+    await bought.hover();
+    await requestStarted.promise;
+    await bought.click();
     await expect(page).toHaveURL(/\/my-sets\/bought/);
     await expect(page.getByRole("progressbar", { name: "Loading saved sets…" })).toBeVisible();
     await expect(page.getByRole("link", { name: "KAT Lich", exact: true })).toHaveCount(0);

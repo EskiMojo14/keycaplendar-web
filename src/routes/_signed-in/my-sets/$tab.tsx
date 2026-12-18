@@ -61,9 +61,13 @@ export const Route = createFileRoute("/_signed-in/my-sets/$tab")({
       sort: { sortBy, sortDir },
       groupBy,
     });
-    // Let the results boundary show loading for client navigations, rather than keeping the previous tab visible.
+    // Navigations adopt in-flight preloads, so browser loads must not wait for results.
+    // The results boundary shows its loading indicator instead of keeping the previous tab visible.
+    if (typeof window !== "undefined" && preload) {
+      void queryClient.infiniteQuery({ ...options, staleTime: "static" }).catch(noop);
+    }
     const keysets =
-      typeof window !== "undefined" && !preload
+      typeof window !== "undefined"
         ? queryClient.getQueryData(options.queryKey)
         : await queryClient.infiniteQuery({ ...options, staleTime: "static" }).catch(noop);
     const palettes = new Set(

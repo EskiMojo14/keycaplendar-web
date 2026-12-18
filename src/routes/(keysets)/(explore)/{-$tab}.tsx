@@ -1,3 +1,4 @@
+import { noop } from "@tanstack/react-query";
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import * as v from "valibot";
 
@@ -112,9 +113,13 @@ export const Route = createFileRoute("/(keysets)/(explore)/{-$tab}")({
       colours: deps.colours,
       everyColour: deps.everyColour,
     });
-    // Let the results boundary show loading for client navigations, rather than keeping the previous tab or filters visible.
+    // Navigations adopt in-flight preloads, so browser loads must not wait for results.
+    // The results boundary shows its loading indicator instead of keeping the previous tab visible.
+    if (typeof window !== "undefined" && preload) {
+      void queryClient.infiniteQuery({ ...options, staleTime: "static" }).catch(noop);
+    }
     const keysets =
-      typeof window !== "undefined" && !preload
+      typeof window !== "undefined"
         ? queryClient.getQueryData(options.queryKey)
         : await queryClient
             .infiniteQuery({ ...options, staleTime: "static" })
