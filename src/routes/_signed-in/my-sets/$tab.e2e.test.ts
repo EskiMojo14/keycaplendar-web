@@ -493,6 +493,14 @@ for (const view of ["card", "list"] as const) {
         .getByRole("link", { name: "KAT Lich", exact: true })
         .elementHandle();
       if (!previousLich) throw new Error("The shared keyset was not found.");
+      // Preload the tab so the slide is between populated panels, not into its loading indicator.
+      const boughtPreloaded = page.waitForResponse(
+        (response) =>
+          response.url().includes("/rest/v1/rpc/keyset_results") &&
+          response.request().postDataJSON()?.p_category === "bought",
+      );
+      await mySetsPage.tabs.getByRole("link", { name: "Bought" }).hover();
+      await boughtPreloaded;
       await mySetsPage.tabs.getByRole("link", { name: "Bought" }).click();
       await expect(page).toHaveURL(/\/my-sets\/bought/);
       await expect(results).toHaveCount(2);
@@ -546,6 +554,33 @@ for (const view of ["card", "list"] as const) {
     },
   );
 }
+
+authenticatedTest(
+  "switching to an unloaded tab shows its loading indicator instead of the previous tab",
+  async ({ page, mySetsPage, supabaseAdmin: admin, testUser, testStack }) => {
+    await admin
+      .from("user_keysets")
+      .insert([
+        { user_id: testUser.id, keyset_id: katLich.id, category: "favorites" },
+        { user_id: testUser.id, keyset_id: wsMizu.id, category: "bought" },
+      ])
+      .throwOnError();
+    const response = Promise.withResolvers<void>();
+    testStack.defer(() => response.resolve());
+    await page.route("**/rest/v1/rpc/keyset_results*", async (route) => {
+      if (route.request().postDataJSON()?.p_category === "bought") await response.promise;
+      await route.continue();
+    });
+    await mySetsPage.goto();
+    await expect(page.getByRole("link", { name: "KAT Lich", exact: true })).toBeVisible();
+    await mySetsPage.tabs.getByRole("link", { name: "Bought" }).click();
+    await expect(page).toHaveURL(/\/my-sets\/bought/);
+    await expect(page.getByRole("progressbar", { name: "Loading saved sets…" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "KAT Lich", exact: true })).toHaveCount(0);
+    response.resolve();
+    await expect(page.getByRole("link", { name: "WS Mizu", exact: true })).toBeVisible();
+  },
+);
 
 queryTest(
   "designer sorting uses the first collaborator before limiting search results",

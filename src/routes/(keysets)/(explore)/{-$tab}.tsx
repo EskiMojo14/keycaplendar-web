@@ -87,7 +87,7 @@ export const Route = createFileRoute("/(keysets)/(explore)/{-$tab}")({
     colours: search.colours,
     everyColour: search.everyColour,
   }),
-  loader: async ({ context: { queryClient, supabase, account }, params, deps, cause, preload }) => {
+  loader: async ({ context: { queryClient, supabase, account }, params, deps, preload }) => {
     const tab = params.tab ?? "calendar";
     const sortBy = deps.sortBy ?? exploreSortDefaults[tab].sortBy;
     const sortDir = deps.sortDir ?? defaultExploreSortDir(tab, sortBy);
@@ -112,9 +112,9 @@ export const Route = createFileRoute("/(keysets)/(explore)/{-$tab}")({
       colours: deps.colours,
       everyColour: deps.everyColour,
     });
-    // Let the results boundary handle in-place filter and sort changes.
+    // Let the results boundary show loading for client navigations, rather than keeping the previous tab or filters visible.
     const keysets =
-      typeof window !== "undefined" && cause === "stay" && !preload
+      typeof window !== "undefined" && !preload
         ? queryClient.getQueryData(options.queryKey)
         : await queryClient
             .infiniteQuery({ ...options, staleTime: "static" })
