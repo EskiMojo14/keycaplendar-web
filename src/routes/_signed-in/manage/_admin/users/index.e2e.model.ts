@@ -1,3 +1,4 @@
+import * as confirmCopy from "#/shared/components/confirm/copy";
 import type { Role } from "#/shared/lib/auth/account";
 import { pageTitle } from "#/shared/lib/metadata/copy";
 import type { SortDir } from "#/shared/lib/sort";
@@ -72,6 +73,19 @@ export class UsersPage extends PageObjectModel {
 
   getDesignerOption(designer: string) {
     return this.page.getByRole("option", { name: designer, exact: true });
+  }
+
+  getResetProfileButton(name: string) {
+    return this.page.getByRole("button", { name: userItem.resetProfile.accessibleLabel(name) });
+  }
+
+  getResetProfileDialog(name: string) {
+    const root = this.page.getByRole("alertdialog", { name: userItem.resetProfile.title(name) });
+    return {
+      root,
+      cancel: root.getByRole("button", { name: confirmCopy.cancel }),
+      confirm: root.getByRole("button", { name: userItem.resetProfile.label, exact: true }),
+    };
   }
 
   getDeleteButton(name: string) {

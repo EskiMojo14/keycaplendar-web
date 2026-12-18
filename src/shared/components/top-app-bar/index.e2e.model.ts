@@ -8,4 +8,9 @@ export class AppBar extends ComponentObjectModel {
   signOut = this.page.getByRole("menuitem", { name: "Sign out" });
   deleteAccount = this.page.getByRole("menuitem", { name: "Delete account" });
   deleteAccountDialog = this.page.getByRole("alertdialog", { name: "Delete your account?" });
+
+  /** The open account menu's identity group, named by the account's name and email. */
+  getAccountGroup(name: string) {
+    return this.page.getByRole("group", { name, exact: true });
+  }
 }
