@@ -294,11 +294,11 @@
       // New accounts receive the confirmation template.
       "template": {
         "magic_link": {
-          "subject": "Sign in to Keycaplendar",
+          "subject": "Sign in to KeycapLendar",
           "content_path": "./supabase/templates/sign-in.html",
         },
         "confirmation": {
-          "subject": "Sign in to Keycaplendar",
+          "subject": "Sign in to KeycapLendar",
           "content_path": "./supabase/templates/sign-in.html",
         },
       },

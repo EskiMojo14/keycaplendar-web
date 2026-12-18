@@ -3,7 +3,7 @@
 Routes generate document heads with `tanstack-meta` through the shared
 `pageMetadata` helper in `src/shared/lib/metadata`. It keeps document titles,
 descriptions, Open Graph, and Twitter summary metadata consistent. Page titles
-receive the ` | Keycaplendar` suffix; the root uses the application name alone.
+receive the ` | KeycapLendar` suffix; the root uses the application name alone.
 
 Keep titles and descriptions in the owning route's copy module. Tabbed routes
 select metadata using their validated tab parameter. The explore route uses

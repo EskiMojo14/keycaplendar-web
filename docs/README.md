@@ -1,6 +1,6 @@
 # Technical documentation
 
-Long-lived technical documentation for Keycaplendar architecture and
+Long-lived technical documentation for KeycapLendar architecture and
 verified project decisions.
 
 - [Inline code snippets](code-snippets.md): Language-tagged, dedented code

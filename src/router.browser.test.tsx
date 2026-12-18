@@ -231,10 +231,10 @@ test("page and social metadata update on navigation without duplicate tags", asy
   const router = createNavigationRouter();
   router.update({ ...router.options, InnerWrap: MetadataTestLayout, defaultViewTransition: false });
   await page.render(<RouterProvider router={router} />);
-  await expect.poll(() => document.title).toBe("Keycap Calendar | Keycaplendar");
+  await expect.poll(() => document.title).toBe("Keycap Calendar | KeycapLendar");
 
   await router.navigate({ to: "/statistics/$tab", params: { tab: "vendors" } });
-  await expect.poll(() => document.title).toBe("Keycap Vendor Statistics | Keycaplendar");
+  await expect.poll(() => document.title).toBe("Keycap Vendor Statistics | KeycapLendar");
   const canonical = document.head.querySelectorAll('link[rel="canonical"]');
   expect(canonical).toHaveLength(1);
   const vendorsUrl = "https://keycaplendar.eskimojo.dev/statistics/vendors";
@@ -265,7 +265,7 @@ test("page and social metadata update on navigation without duplicate tags", asy
   );
 
   await router.navigate({ to: "/{-$tab}", params: { tab: "calendar" } });
-  await expect.poll(() => document.title).toBe("Keycap Calendar | Keycaplendar");
+  await expect.poll(() => document.title).toBe("Keycap Calendar | KeycapLendar");
   expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe(
     "https://keycaplendar.eskimojo.dev/",
   );
@@ -282,7 +282,7 @@ test("sign-in metadata is not indexable and public navigation restores indexing"
   router.update({ ...router.options, InnerWrap: MetadataTestLayout, defaultViewTransition: false });
   await page.render(<RouterProvider router={router} />);
   await router.navigate({ to: "/sign-in", search: { error: "callback" } });
-  await expect.poll(() => document.title).toBe("Sign in | Keycaplendar");
+  await expect.poll(() => document.title).toBe("Sign in | KeycapLendar");
   expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe(
     "https://keycaplendar.eskimojo.dev/sign-in",
   );
@@ -290,7 +290,7 @@ test("sign-in metadata is not indexable and public navigation restores indexing"
     "noindex, follow",
   );
   await router.navigate({ to: "/{-$tab}", params: { tab: "live" } });
-  await expect.poll(() => document.title).toBe("Live Keycap Group Buys | Keycaplendar");
+  await expect.poll(() => document.title).toBe("Live Keycap Group Buys | KeycapLendar");
   expect(document.head.querySelectorAll('meta[name="robots"]')).toHaveLength(1);
   expect(document.head.querySelector('meta[name="robots"]')?.getAttribute("content")).toBe(
     "index, follow",
@@ -309,14 +309,14 @@ test("personal set views use tab-specific metadata without exposing account data
   router.update({ ...router.options, InnerWrap: MetadataTestLayout, defaultViewTransition: false });
   await page.render(<RouterProvider router={router} />);
   await router.navigate({ to: "/my-sets/$tab", params: { tab: "favorites" } });
-  await expect.poll(() => document.title).toBe("Favourite Keycap Sets | Keycaplendar");
+  await expect.poll(() => document.title).toBe("Favourite Keycap Sets | KeycapLendar");
   expect(document.head.querySelector('meta[name="robots"]')?.getAttribute("content")).toBe(
     "noindex, follow",
   );
   await router.navigate({ to: "/my-sets/$tab", params: { tab: "hidden" } });
-  await expect.poll(() => document.title).toBe("Hidden Keycap Sets | Keycaplendar");
+  await expect.poll(() => document.title).toBe("Hidden Keycap Sets | KeycapLendar");
   expect(document.head.querySelector('meta[name="description"]')?.getAttribute("content")).toBe(
-    "View and manage the keycap sets you have hidden on Keycaplendar.",
+    "View and manage the keycap sets you have hidden on KeycapLendar.",
   );
 });
 
