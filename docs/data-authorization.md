@@ -207,7 +207,7 @@ and is used for the avatar's initial while its image loads or is unavailable.
 Authenticated users can read their own row; admins can read all rows. Client
 roles cannot write or delete metadata, and deleting an account removes its row.
 
-Enable the GitHub provider and public signup in Supabase Auth. Configure the
+Enable the GitHub and email providers and public signup in Supabase Auth. Configure the
 GitHub OAuth application with the Supabase Auth callback URL shown in the
 provider settings; this is distinct from the application's `/auth/callback`.
 Add the application callback URL `/auth/callback` to Supabase's redirect
@@ -220,6 +220,42 @@ Supabase after changing the allowlist.
 Local provider credentials and secrets must be configured separately; never
 commit them. See Supabase's [GitHub](https://supabase.com/docs/guides/auth/social-login/auth-github) and
 [redirect URL](https://supabase.com/docs/guides/auth/redirect-urls) guides.
+
+### Email sign-in
+
+People can also sign in, or create an account, with only their email address.
+The sign-in page sends one email containing both a link and a one-time code;
+the `sign-in-panel` route component owns that flow, and the route supplies its
+Supabase calls. A code completes sign-in in the browser and then loads the
+return destination. A link opens `/auth/callback?token_hash=…&type=email`,
+which verifies the token hash on the server. Unlike a PKCE code exchange, this
+does not need the requesting browser's code verifier, so links also work on
+another device. Only the browser that asked for the email remembers its return
+destination; elsewhere, the link returns to the home page.
+
+Supabase links an email sign-in to an existing account with the same verified
+address, including one created through GitHub.
+
+The email template is [`supabase/templates/sign-in.html`](../supabase/templates/sign-in.html).
+It builds the link from `{{ .RedirectTo }}`, the `/auth/callback` URL the page
+requests, so every allowlisted origin receives a link to itself. Local
+Supabase uses it for both the magic-link and confirmation emails, since new
+and unconfirmed addresses receive the confirmation email; Mailpit shows the
+messages at `http://127.0.0.1:54324`. Restart local Supabase after changing the
+template.
+
+For a hosted project:
+
+- Configure custom SMTP. Supabase's default sender only delivers to project
+  team members and sends at most two emails an hour, and new Free-plan
+  projects cannot customise templates without it.
+- Paste the template into both the **Magic link** and **Confirm signup**
+  email templates.
+- Raise the email rate limit to suit expected sign-ins, and consider CAPTCHA
+  protection, since the sign-in form sends email to any address.
+
+See Supabase's [passwordless email](https://supabase.com/docs/guides/auth/auth-email-passwordless)
+and [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) guides.
 
 ## Account deletion
 

@@ -181,6 +181,11 @@ the callback and session exchange without contacting GitHub. It reads and
 deletes only its disposable user's Mailpit message; GitHub's authorization
 screen and provider integration are not tested.
 
+Email sign-in tests read the link and code from Mailpit with
+`localMailbox(page, email)` from `e2e/fixtures/local-sign-in.ts`. Declare it
+with `await using` so the user's messages are deleted afterwards;
+`receive()` waits for one email, parses it, and deletes it.
+
 Extend `test` or a `createTest` instance with `authenticationFixtures` for tests that
 need a signed-in user. It automatically sets up a new session for each test.
 Use `testUserFixtures` when a test needs a disposable user but must start

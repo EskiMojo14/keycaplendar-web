@@ -1,8 +1,10 @@
+import * as crypto from "node:crypto";
+
 import { ExplorePage } from "#/routes/(keysets)/(explore)/{-$tab}.e2e.model";
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
-import { createTest, expect, testUserFixtures } from "#e2e/fixtures";
-import { withLocalOAuth } from "#e2e/fixtures/local-sign-in";
+import { createTest, databaseFixtures, expect, testUserFixtures } from "#e2e/fixtures";
+import { localMailbox, withLocalOAuth } from "#e2e/fixtures/local-sign-in";
 
 import { SignInPage } from "./sign-in.e2e.model";
 
@@ -13,6 +15,8 @@ const test = createTest({
   signInPage: SignInPage,
 });
 const userTest = test.extend(testUserFixtures);
+const databaseTest = test.extend(databaseFixtures);
+const requestedPage = "/my-sets/favorites?sort=recent#top";
 
 test("signed-out visitors can open sign-in from the account action", async ({
   explorePage,
@@ -80,9 +84,9 @@ userTest(
   "a retry preserves repeated leading slashes through the successful callback",
   async ({ page, testUser, signInPage, baseURL }) => {
     if (!baseURL) throw new Error("The E2E base URL is required.");
-    const destination = `${baseURL}//my-sets/favorites?sort=recent#top`;
+    const doubleSlashDestination = `${baseURL}//my-sets/favorites?sort=recent#top`;
     const signIn = new URL("/sign-in", baseURL);
-    signIn.searchParams.set("redirect", destination);
+    signIn.searchParams.set("redirect", doubleSlashDestination);
     await withLocalOAuth(
       page,
       testUser.email,
@@ -100,7 +104,7 @@ userTest(
         await signInPage.githubButton.click();
         const response = await callback;
         expect(response.status()).toBe(302);
-        expect(response.headers().location).toBe(destination);
+        expect(response.headers().location).toBe(doubleSlashDestination);
         await expect(page).toHaveURL(`${baseURL}/my-sets/favorites?sort=recent#top`);
       },
       { failFirst: true },
@@ -147,3 +151,106 @@ for (const { destination, retry } of [
     },
   );
 }
+
+userTest(
+  "email sign-in with a code returns to the requested page",
+  async ({ page, testUser, signInPage, navigationBar }) => {
+    await using mailbox = localMailbox(page, testUser.email);
+    await page.goto(requestedPage);
+    await expect(page).toHaveURL((url) => signInPage.matchesUrl(url));
+    await page.waitForLoadState("networkidle");
+    await signInPage.requestEmail(testUser.email);
+    await expect(signInPage.codeField).toBeFocused();
+    const { code } = await mailbox.receive();
+    await signInPage.codeField.fill(code);
+    await signInPage.codeButton.click();
+    await expect(page).toHaveURL(requestedPage);
+    await expect(navigationBar.getLink("My Sets")).toBeVisible();
+    await expect(page.context()).not.toHaveCookie("sign-in-redirect");
+  },
+);
+
+userTest(
+  "an incorrect email sign-in code can be corrected",
+  async ({ page, testUser, signInPage, navigationBar }) => {
+    await using mailbox = localMailbox(page, testUser.email);
+    await signInPage.goto();
+    await page.waitForLoadState("networkidle");
+    await signInPage.requestEmail(testUser.email);
+    const { code } = await mailbox.receive();
+    const incorrect = code === "000000" ? "111111" : "000000";
+    await signInPage.codeField.fill(incorrect);
+    await signInPage.codeButton.click();
+    await expect(signInPage.codeField).toHaveAccessibleDescription(
+      /That code is incorrect or has expired\./,
+    );
+    await expect(signInPage.codeField).toBeFocused();
+    await signInPage.codeField.fill(code);
+    await signInPage.codeButton.click();
+    await expect(page).toHaveURL("/");
+    await expect(navigationBar.getLink("My Sets")).toBeVisible();
+  },
+);
+
+userTest(
+  "an emailed sign-in link returns to the requested page",
+  async ({ page, testUser, signInPage, navigationBar }) => {
+    await using mailbox = localMailbox(page, testUser.email);
+    await page.goto(requestedPage);
+    await page.waitForLoadState("networkidle");
+    await signInPage.requestEmail(testUser.email);
+    const { link } = await mailbox.receive();
+    expect(link.origin).toBe(new URL(page.url()).origin);
+    await page.goto(link.toString());
+    await expect(page).toHaveURL(requestedPage);
+    await expect(navigationBar.getLink("My Sets")).toBeVisible();
+  },
+);
+
+userTest(
+  "an emailed sign-in link works in another browser",
+  async ({ page, browser, testUser, signInPage }) => {
+    await using mailbox = localMailbox(page, testUser.email);
+    await page.goto(requestedPage);
+    await page.waitForLoadState("networkidle");
+    await signInPage.requestEmail(testUser.email);
+    const { link } = await mailbox.receive();
+
+    await using otherContext = await browser.newContext();
+    const otherPage = await otherContext.newPage();
+    const otherNavigation = new NavigationBar(otherPage);
+    await otherPage.goto(link.toString());
+    // The destination is remembered only by the browser that asked for the email.
+    await expect(otherPage).toHaveURL("/");
+    await expect(otherNavigation.getLink("My Sets")).toBeVisible();
+  },
+);
+
+test("an invalid emailed sign-in link shows a retryable sign-in error", async ({
+  page,
+  signInPage,
+}) => {
+  await page.goto("/auth/callback?token_hash=pkce_invalid&type=email");
+  await expect(page).toHaveURL((url) => signInPage.matchesUrl(url));
+  await expect(signInPage.error).toHaveText("Sign-in failed. Please try again.");
+  await expect(signInPage.emailField).toBeVisible();
+});
+
+databaseTest(
+  "email sign-in creates an account for a new address",
+  async ({ page, localDatabase, testStack, signInPage, navigationBar }) => {
+    const email = `e2e-${crypto.randomUUID()}@example.com`;
+    testStack.defer(async () => {
+      await localDatabase.sql`DELETE FROM auth.users WHERE email = ${email}`;
+    });
+    await using mailbox = localMailbox(page, email);
+    await signInPage.goto();
+    await page.waitForLoadState("networkidle");
+    await signInPage.requestEmail(email);
+    const { code } = await mailbox.receive();
+    await signInPage.codeField.fill(code);
+    await signInPage.codeButton.click();
+    await expect(page).toHaveURL("/");
+    await expect(navigationBar.getLink("My Sets")).toBeVisible();
+  },
+);
