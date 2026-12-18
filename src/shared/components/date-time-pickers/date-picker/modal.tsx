@@ -59,7 +59,6 @@ export function ModalDatePicker({
   return (
     <Dialog
       open={open}
-      variant="standard"
       density="medium"
       className="date-picker-dialog"
       aria-label={label}

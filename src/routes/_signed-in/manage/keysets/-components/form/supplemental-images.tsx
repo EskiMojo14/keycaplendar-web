@@ -140,7 +140,7 @@ export function SupplementalImageDialog({ form, index, onClose }: SupplementalIm
   const [error, setError] = useState<string>();
 
   return (
-    <Dialog open variant="standard" closedby="closerequest" onClose={onClose}>
+    <Dialog open closedby="closerequest" onClose={onClose}>
       {({ close, requestClose }) => (
         <DialogContent
           title={

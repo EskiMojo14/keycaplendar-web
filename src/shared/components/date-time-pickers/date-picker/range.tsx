@@ -59,7 +59,6 @@ export function DateRangePicker({ open, ...props }: DateRangePickerProps) {
   return (
     <Dialog
       open={open}
-      variant="standard"
       density="medium"
       className="date-range-dialog"
       aria-label={copy.rangeTitle}

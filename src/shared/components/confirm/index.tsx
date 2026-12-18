@@ -190,6 +190,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
         <Dialog
           key={active.id}
           ref={dialogRef}
+          variant="alert"
           open={state.phase === "open"}
           closedby="closerequest"
           onClose={(event) => handleClose(event.currentTarget, active.id)}

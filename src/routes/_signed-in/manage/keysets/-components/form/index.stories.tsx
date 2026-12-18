@@ -584,13 +584,13 @@ export const Colours = Edit.extend({
       "Example Blue",
     );
     await userEvent.click(section.getByRole("button", { name: "Create colour" }));
-    const colourForm = within(canvas.getByRole("alertdialog", { name: "Create colour" }));
+    const colourForm = within(canvas.getByRole("dialog", { name: "Create colour" }));
     await userEvent.click(colourForm.getByRole("combobox", { name: "Colour system" }));
     await userEvent.click(colourForm.getByRole("option", { name: "Example" }));
     await userEvent.type(colourForm.getByRole("textbox", { name: "Colour code" }), "Green");
     await userEvent.type(colourForm.getByRole("textbox", { name: "Hex colour" }), "00ff00");
     await userEvent.click(colourForm.getByRole("button", { name: "Create" }));
-    await waitFor(() => expect(canvas.queryByRole("alertdialog")).not.toBeInTheDocument());
+    await waitFor(() => expect(canvas.queryByRole("dialog")).not.toBeInTheDocument());
     await expect(section.getByRole("button", { name: "Create colour" })).toHaveFocus();
     await userEvent.click(section.getByRole("button", { name: "Add colour" }));
     const newColour = within(canvas.getByRole("dialog", { name: "Add colour" }));
@@ -608,10 +608,10 @@ export const Colours = Edit.extend({
       "Example Green",
     );
     await userEvent.click(section.getByRole("button", { name: "Create colour system" }));
-    const system = within(canvas.getByRole("alertdialog", { name: "Create colour system" }));
+    const system = within(canvas.getByRole("dialog", { name: "Create colour system" }));
     await userEvent.type(system.getByRole("textbox", { name: "Name" }), "New system");
     await userEvent.click(system.getByRole("button", { name: "Create" }));
-    await waitFor(() => expect(canvas.queryByRole("alertdialog")).not.toBeInTheDocument());
+    await waitFor(() => expect(canvas.queryByRole("dialog")).not.toBeInTheDocument());
     await expect(section.getByRole("button", { name: "Create colour system" })).toHaveFocus();
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
     await waitFor(async () => {
@@ -2029,9 +2029,7 @@ export const AddDesigner = meta.story({
     await userEvent.type(canvas.getByRole("textbox", { name: "Name" }), "Charlie");
     await userEvent.click(canvas.getByRole("button", { name: /^Create$/ }));
     await waitFor(() =>
-      expect(
-        canvas.queryByRole("alertdialog", { name: "Create designer" }),
-      ).not.toBeInTheDocument(),
+      expect(canvas.queryByRole("dialog", { name: "Create designer" })).not.toBeInTheDocument(),
     );
     await waitFor(() => expect(addDesigner).toHaveFocus());
     await userEvent.click(canvas.getByRole("combobox", { name: "Designers" }));
@@ -2073,7 +2071,7 @@ export const AddVendor = meta.story({
     await userEvent.type(canvas.getByRole("textbox", { name: "Name" }), "New Vendor");
     await userEvent.click(canvas.getByRole("button", { name: /^Create$/ }));
     await waitFor(() =>
-      expect(canvas.queryByRole("alertdialog", { name: "Create vendor" })).not.toBeInTheDocument(),
+      expect(canvas.queryByRole("dialog", { name: "Create vendor" })).not.toBeInTheDocument(),
     );
     await waitFor(() => expect(addVendor).toHaveFocus());
     await userEvent.click(canvas.getByRole("button", { name: "Add listing" }));
@@ -2118,7 +2116,7 @@ export const AddProfile = meta.story({
     await userEvent.type(canvas.getByRole("textbox", { name: "Default sculpt" }), "1-2-3");
     await userEvent.click(canvas.getByRole("button", { name: /^Create$/ }));
     await waitFor(() =>
-      expect(canvas.queryByRole("alertdialog", { name: "Create profile" })).toBeNull(),
+      expect(canvas.queryByRole("dialog", { name: "Create profile" })).toBeNull(),
     );
     await userEvent.click(canvas.getByRole("combobox", { name: "Profile" }));
     await userEvent.click(canvas.getByRole("option", { name: "Example" }));

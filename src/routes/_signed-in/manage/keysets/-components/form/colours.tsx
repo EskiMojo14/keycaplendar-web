@@ -200,7 +200,7 @@ export function ColourDialog({ form, colours, onClose }: ColourDialogProps) {
   );
 
   return (
-    <Dialog open variant="standard" closedby="closerequest" onClose={onClose}>
+    <Dialog open closedby="closerequest" onClose={onClose}>
       {({ close, requestClose }) => (
         <DialogContent
           title={copy.fields.addColour}

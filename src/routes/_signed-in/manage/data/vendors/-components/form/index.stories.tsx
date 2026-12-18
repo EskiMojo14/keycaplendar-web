@@ -208,7 +208,7 @@ export const RetryDeadlock = meta.story({
     await userEvent.clear(name);
     await userEvent.type(name, "Other Keys");
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
-    await waitFor(() => expect(canvas.queryByRole("alertdialog")).not.toBeInTheDocument(), {
+    await waitFor(() => expect(canvas.queryByRole("dialog")).not.toBeInTheDocument(), {
       timeout: 5000,
     });
     await expect(deadlockAttempts).toHaveBeenCalledTimes(2);
@@ -231,7 +231,7 @@ export const Saving = meta.story({
     await expect(canvas.getByRole("button", { name: "Cancel" })).toBeDisabled();
     await userEvent.keyboard("{Escape}");
     await waitFor(() =>
-      expect(canvas.getByRole("alertdialog", { name: "Create vendor" })).toBeVisible(),
+      expect(canvas.getByRole("dialog", { name: "Create vendor" })).toBeVisible(),
     );
   },
 });

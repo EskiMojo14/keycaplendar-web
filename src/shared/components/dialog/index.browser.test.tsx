@@ -36,7 +36,7 @@ test("opens as a modal alert, closes through its action, and reopens", async () 
   const trigger = result.getByRole("button", { name: "Open dialog" });
 
   await trigger.click();
-  const dialog = result.getByRole("alertdialog", { name: "Dialog title" }).element();
+  const dialog = result.getByRole("dialog", { name: "Dialog title" }).element();
   await expect.element(dialog).toBeVisible();
   expect(dialog.matches(":modal")).toBe(true);
   await expect.element(dialog).toHaveAccessibleDescription("Dialog description");
@@ -54,7 +54,7 @@ test("Escape dismisses the modal and restores focus", async () => {
   const trigger = result.getByRole("button", { name: "Open dialog" });
 
   await trigger.click();
-  const dialog = result.getByRole("alertdialog", { name: "Dialog title" }).element();
+  const dialog = result.getByRole("dialog", { name: "Dialog title" }).element();
   await userEvent.keyboard("{Escape}");
   await expect.element(dialog).not.toBeVisible();
   await expect.element(trigger).toHaveFocus();
@@ -72,7 +72,7 @@ test("keeps overflowing content scrollable without pushing the dialog offscreen"
       </DialogContent>
     </Dialog>,
   );
-  const dialog = result.getByRole("alertdialog", { name: "Full-bleed content" }).element();
+  const dialog = result.getByRole("dialog", { name: "Full-bleed content" }).element();
   const firstEntry = result.getByText("First release entry");
   const lastEntry = result.getByText("Last release entry");
 
@@ -105,7 +105,7 @@ test("forwards the native close event and form return value", async () => {
       </DialogContent>
     </Dialog>,
   );
-  const dialog = result.getByRole("alertdialog", { name: "Confirm" }).element();
+  const dialog = result.getByRole("dialog", { name: "Confirm" }).element();
 
   await result.getByRole("button", { name: "Confirm" }).click();
   await expect.element(dialog).not.toBeVisible();
@@ -123,7 +123,7 @@ test("prevents Escape when closedby=none and supports explicit close", async () 
       </form>
     </Dialog>,
   );
-  const dialog = result.getByRole("alertdialog", { name: "Explicit dismissal" }).element();
+  const dialog = result.getByRole("dialog", { name: "Explicit dismissal" }).element();
 
   await userEvent.keyboard("{Escape}");
   await expect.element(dialog).toBeVisible();
@@ -141,7 +141,7 @@ test("closedby=closerequest allows Escape dismissal", async () => {
       Content
     </Dialog>,
   );
-  const dialog = result.getByRole("alertdialog", { name: "Escape dismissal" }).element();
+  const dialog = result.getByRole("dialog", { name: "Escape dismissal" }).element();
 
   await userEvent.keyboard("{Escape}");
   await expect.element(dialog).not.toBeVisible();
@@ -160,7 +160,7 @@ test("requestClose can be cancelled before the dialog closes", async () => {
       )}
     </Dialog>,
   );
-  const dialog = result.getByRole("alertdialog", { name: "Guarded dialog" }).element();
+  const dialog = result.getByRole("dialog", { name: "Guarded dialog" }).element();
 
   await result.getByRole("button", { name: "Request close" }).click();
   await expect.element(dialog).toBeVisible();
@@ -176,7 +176,7 @@ test("updates the accessible name and description when content changes", async (
       </DialogContent>
     </Dialog>,
   );
-  const dialog = result.getByRole("alertdialog", { name: "Original title" }).element();
+  const dialog = result.getByRole("dialog", { name: "Original title" }).element();
   await expect.element(dialog).toHaveAccessibleDescription("Supporting text");
 
   await result.rerender(

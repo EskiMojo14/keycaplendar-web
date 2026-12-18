@@ -156,13 +156,7 @@ export function ListingDialog({ form, index, vendors, regions, onClose }: Listin
   });
 
   return (
-    <Dialog
-      open
-      className="keyset-form__listing-modal"
-      variant="standard"
-      closedby="closerequest"
-      onClose={onClose}
-    >
+    <Dialog open className="keyset-form__listing-modal" closedby="closerequest" onClose={onClose}>
       {({ close, requestClose }) => (
         <DialogContent
           title={index === "new" ? copy.fields.addListing : copy.fields.editListing}

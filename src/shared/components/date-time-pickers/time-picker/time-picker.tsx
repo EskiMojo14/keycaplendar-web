@@ -395,7 +395,6 @@ export function TimePicker({ open, ...props }: TimePickerProps) {
   return (
     <Dialog
       open={open}
-      variant="standard"
       density="medium"
       className="time-picker-dialog"
       aria-label={props.label ?? copy.time}

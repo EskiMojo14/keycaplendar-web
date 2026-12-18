@@ -196,7 +196,7 @@ export const Creating = meta.story({
       "true",
     );
     await userEvent.keyboard("{Escape}");
-    await expect(canvas.getByRole("alertdialog", { name: "Create profile" })).toBeVisible();
+    await expect(canvas.getByRole("dialog", { name: "Create profile" })).toBeVisible();
   },
 });
 
@@ -255,7 +255,7 @@ export const OptionsLoading = meta.story({
     await waitFor(() => expect(canvas.getByText("Loading options")).toBeVisible());
     await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));
     await waitFor(() =>
-      expect(canvas.queryByRole("alertdialog", { name: "Create profile" })).not.toBeInTheDocument(),
+      expect(canvas.queryByRole("dialog", { name: "Create profile" })).not.toBeInTheDocument(),
     );
   },
 });
@@ -323,7 +323,7 @@ export const Saving = meta.story({
     await expect(canvas.getByRole("button", { name: "Cancel" })).toBeDisabled();
     await expect(canvas.getByRole("button", { name: "Save" })).toHaveAttribute("aria-busy", "true");
     await userEvent.keyboard("{Escape}");
-    await expect(canvas.getByRole("alertdialog", { name: "Edit profile" })).toBeVisible();
+    await expect(canvas.getByRole("dialog", { name: "Edit profile" })).toBeVisible();
   },
 });
 

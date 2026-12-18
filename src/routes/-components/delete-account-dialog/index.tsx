@@ -48,7 +48,12 @@ export function DeleteAccountDialog({ open, onClose, onDeleted }: DeleteAccountD
   }
 
   return (
-    <Dialog open={open} onClose={close} closedby={deletion.isPending ? "none" : "any"}>
+    <Dialog
+      variant="alert"
+      open={open}
+      onClose={close}
+      closedby={deletion.isPending ? "none" : "any"}
+    >
       {({ close: closeDialog }) => (
         <DialogContent
           title={copy.deleteAccount.title}

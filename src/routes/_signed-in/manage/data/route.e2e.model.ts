@@ -122,6 +122,11 @@ export abstract class DataListPage<
   }
 
   protected dialog(name: string) {
+    return this.page.getByRole("dialog", { name });
+  }
+
+  /** A confirmation, which uses the alert-dialog role unlike the forms. */
+  protected alertDialog(name: string) {
     return this.page.getByRole("alertdialog", { name });
   }
 
@@ -139,7 +144,7 @@ export abstract class DataListPage<
   }
 
   getDeleteDialog(name: string) {
-    const root = this.dialog(this.labels.deleteLabel(name));
+    const root = this.alertDialog(this.labels.deleteLabel(name));
     return new DataDialog(root, copy.deleteAction);
   }
 
