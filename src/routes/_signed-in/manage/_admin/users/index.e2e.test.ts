@@ -908,10 +908,8 @@ adminTest(
     await usersPage.search.fill("Alex");
     const designerFilter = usersPage.getRoleFilter("designer");
     await designerFilter.click();
-    // Let the debounced search navigate first; its view transition can swallow the sort click.
-    await expect(page).toHaveURL(
-      (url) => url.searchParams.get("query") === "Alex" && url.searchParams.has("filter"),
-    );
+    await usersPage.waitForSearchToSettle();
+    await expect(page).toHaveURL((url) => url.searchParams.has("filter"));
     await usersPage.sortButton.click();
     const { sortBy } = usersPage;
     await expect(sortBy).toHaveValue("Last sign-in");
