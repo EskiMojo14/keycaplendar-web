@@ -286,6 +286,17 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
   arguments are regular expressions, so filter with a plain path fragment, such
   as `explore`, rather than a path containing `{-$tab}`.
 
+## End-to-end object models
+
+- Write E2E tests against object models, not ad hoc locators. Reuse or extend
+  the `*.e2e.model.ts` beside the route or component, or add one, and register
+  models with `createTest`. Build accessible names from copy modules.
+- Expose fixed elements as properties, parameterised elements as `getX()`
+  methods, dialogs as scoped objects, and multi-step user intents as actions.
+  Keep outcome assertions in the test. Navigate with `goto()`, passing
+  `expectTitle: false` for expected redirects. See
+  [Write tests with object models](docs/e2e-testing.md#write-tests-with-object-models).
+
 ## Oracle exploration
 
 - Use oracles only as temporary planning and exploration tools for complex

@@ -49,7 +49,7 @@ verified project decisions.
   complex behaviour, then transfer findings into readable tests and remove
   the temporary oracles.
 - [End-to-end testing](e2e-testing.md): Playwright Test setup, local and CI
-  commands, and conventions for full-app browser tests.
+  commands, object-model rules, and conventions for full-app browser tests.
 - [Storybook controls](storybook-controls.md): Story titles, grouping and
   controls for the args each story uses.
 - [Favicons](favicons.md): SVG-first browser icons, PNG/ICO alternatives, and
