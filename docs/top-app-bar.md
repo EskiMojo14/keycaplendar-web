@@ -133,7 +133,7 @@ For route tabs, the tabs node and the route's `TabPanels` use the same
 stable `panelId` so navigation retains its directional transitions. Explore,
 My Sets, and Statistics provide their existing navigation this way.
 Explore and keyset details use the shared `Wordmark` in the title slot for the
-Keycaplendar logo and wordmark. Keyset details keep the keyset name in the page
+KeycapLendar logo and wordmark. Keyset details keep the keyset name in the page
 content and a back control in the app bar that returns through
 app history, or goes to Explore when opened directly. Their app bar uses the
 keyset palette; the preferences dialog keeps the user's palette. The shell

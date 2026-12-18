@@ -464,7 +464,7 @@ for (const revision of ["r3.10", "MK II"]) {
       await link.click();
       await expect(page).toHaveURL(path);
       await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
-      await expect(page).toHaveTitle(`${name} | Keycaplendar`);
+      await expect(page).toHaveTitle(`${name} | KeycapLendar`);
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", canonical);
       await page.getByRole("button", { name: "Copy link to clipboard" }).click();
       await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(canonical);

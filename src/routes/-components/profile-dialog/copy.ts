@@ -1,6 +1,6 @@
 export const profile = {
   title: "Edit profile",
-  description: "Choose how your name and picture appear in Keycaplendar.",
+  description: "Choose how your name and picture appear in KeycapLendar.",
   displayName: {
     label: "Display name",
     fallback: (name: string) => `Leave blank to use ${name}.`,

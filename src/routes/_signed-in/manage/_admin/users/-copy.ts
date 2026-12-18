@@ -30,7 +30,7 @@ export const list = {
 
 export const metadata = {
   title,
-  description: "Manage Keycaplendar user access.",
+  description: "Manage KeycapLendar user access.",
 } as const;
 
 export const sortLabel = "Sort users";

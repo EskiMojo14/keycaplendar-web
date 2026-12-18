@@ -1,11 +1,11 @@
 export const create = {
   title: "Add keyset",
-  description: "Create a keyset in the Keycaplendar catalogue.",
+  description: "Create a keyset in the KeycapLendar catalogue.",
 } as const;
 
 export const edit = {
   title: "Edit keyset",
-  description: "Edit a keyset in the Keycaplendar catalogue.",
+  description: "Edit a keyset in the KeycapLendar catalogue.",
 } as const;
 
 export const saveError = "Could not save the keyset. Try saving again.";

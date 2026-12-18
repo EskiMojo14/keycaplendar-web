@@ -1,4 +1,4 @@
-export const applicationName = "Keycaplendar";
+export const applicationName = "KeycapLendar";
 export const logoAlt = `${applicationName} logo`;
 
 export function pageTitle(title?: string) {

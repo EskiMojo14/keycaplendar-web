@@ -6,15 +6,15 @@ export const title = "My Sets";
 export const metadata: Record<Tab, { title: string; description: string }> = {
   favorites: {
     title: "Favourite Keycap Sets",
-    description: "View and manage your favourite keycap sets on Keycaplendar.",
+    description: "View and manage your favourite keycap sets on KeycapLendar.",
   },
   bought: {
     title: "Bought Keycap Sets",
-    description: "Keep track of the keycap sets you have bought on Keycaplendar.",
+    description: "Keep track of the keycap sets you have bought on KeycapLendar.",
   },
   hidden: {
     title: "Hidden Keycap Sets",
-    description: "View and manage the keycap sets you have hidden on Keycaplendar.",
+    description: "View and manage the keycap sets you have hidden on KeycapLendar.",
   },
 };
 

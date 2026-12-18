@@ -1,5 +1,5 @@
 export const pageDescription =
-  "Explore keycap group buys, interest checks, release timelines, and statistics with Keycaplendar.";
+  "Explore keycap group buys, interest checks, release timelines, and statistics with KeycapLendar.";
 
 export const fallback = {
   error: {
@@ -39,5 +39,5 @@ export const signIn = {
 
 export const signInMetadata = {
   title: signIn.title,
-  description: "Sign in to Keycaplendar to manage your favourite, bought, and hidden keycap sets.",
+  description: "Sign in to KeycapLendar to manage your favourite, bought, and hidden keycap sets.",
 } as const;

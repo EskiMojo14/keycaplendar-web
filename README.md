@@ -1,6 +1,6 @@
-# Keycaplendar
+# KeycapLendar
 
-Keycaplendar is a TanStack Start web application for presenting keyboard
+KeycapLendar is a TanStack Start web application for presenting keyboard
 keycap-related information. Its implementation and design system are actively
 being developed.
 
