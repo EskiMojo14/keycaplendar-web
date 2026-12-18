@@ -1,5 +1,5 @@
 import { noop, QueryClient } from "@tanstack/react-query";
-import type { QueryExecuteOptions, QueryKey } from "@tanstack/react-query";
+import type { InferDataFromTag, QueryExecuteOptions, QueryKey } from "@tanstack/react-query";
 
 export function makeQueryClient() {
   return new QueryClient({
@@ -35,4 +35,20 @@ export async function queryWithBackgroundRefresh<TData, TQueryKey extends QueryK
   // Honours the options' stale time; a failed refresh keeps the cached data for the next read.
   void queryClient.query(options).catch(noop);
   return state.data;
+}
+
+/**
+ * Reads cached data for a render that suspends on the query itself. The suspense hook would throw
+ * the error of a failed preload without fetching again, so a failure without data is reset for the
+ * hook to fetch.
+ */
+export function getQueryDataForRender<TTaggedQueryKey extends QueryKey>(
+  queryClient: QueryClient,
+  queryKey: TTaggedQueryKey,
+): InferDataFromTag<unknown, TTaggedQueryKey> | undefined {
+  const state = queryClient.getQueryState(queryKey);
+  if (state?.status === "error" && state.data === undefined && state.fetchStatus === "idle") {
+    void queryClient.resetQueries({ queryKey, exact: true }).catch(noop);
+  }
+  return state?.data;
 }

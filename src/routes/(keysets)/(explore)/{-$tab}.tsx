@@ -13,6 +13,7 @@ import { Wordmark } from "#/shared/components/wordmark";
 import { preventSharedCaching } from "#/shared/lib/html-cache";
 import { keysetPalette } from "#/shared/lib/keysets";
 import { pageMetadata } from "#/shared/lib/metadata";
+import { getQueryDataForRender } from "#/shared/lib/query";
 import { sortDirSchema } from "#/shared/lib/sort";
 import { modalClosed } from "#/shared/store/ui";
 import { parseParams } from "#/utils/route";
@@ -120,7 +121,7 @@ export const Route = createFileRoute("/(keysets)/(explore)/{-$tab}")({
     }
     const keysets =
       typeof window !== "undefined"
-        ? queryClient.getQueryData(options.queryKey)
+        ? getQueryDataForRender(queryClient, options.queryKey)
         : await queryClient
             .infiniteQuery({ ...options, staleTime: "static" })
             .catch((error: unknown) => {

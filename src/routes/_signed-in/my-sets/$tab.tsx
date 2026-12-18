@@ -16,6 +16,7 @@ import { MdSymbol } from "#/shared/components/symbol";
 import { InternalLinkTab, TabNav, TabPanels } from "#/shared/components/tabs";
 import { keysetPalette } from "#/shared/lib/keysets";
 import { pageMetadata } from "#/shared/lib/metadata";
+import { getQueryDataForRender } from "#/shared/lib/query";
 import { sortParamsEntries } from "#/shared/lib/sort";
 import { parseParams } from "#/utils/route";
 
@@ -68,7 +69,7 @@ export const Route = createFileRoute("/_signed-in/my-sets/$tab")({
     }
     const keysets =
       typeof window !== "undefined"
-        ? queryClient.getQueryData(options.queryKey)
+        ? getQueryDataForRender(queryClient, options.queryKey)
         : await queryClient.infiniteQuery({ ...options, staleTime: "static" }).catch(noop);
     const palettes = new Set(
       keysets?.pages.flatMap((page) =>

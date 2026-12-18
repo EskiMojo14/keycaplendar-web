@@ -104,7 +104,9 @@ only during server rendering. In the browser, intent preloads start the results
 query without waiting for it, because a navigation adopts an in-flight preload
 of the same route. Navigations read only cached results, so a tab that is still
 loading shows its results boundary's loading indicator instead of keeping the
-previous tab visible. Non-empty Search waits for its first page during server
+previous tab visible. When an intent preload fails, a navigation resets the
+failed query so the results boundary fetches it again instead of showing the
+preload's error. Non-empty Search waits for its first page during server
 rendering and intent preloads, and reads only cached results for in-place
 changes. In-place sort changes keep the current results visible while they
 load; see [Navigation](navigation.md).
