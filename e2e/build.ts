@@ -3,7 +3,8 @@ import * as childProcess from "node:child_process";
 import { getLocalSupabase } from "./fixtures/local-supabase";
 
 const supabase = getLocalSupabase();
-const build = childProcess.spawnSync("vp", ["build"], {
+// Warnings and errors only: the asset list adds hundreds of lines to test output.
+const build = childProcess.spawnSync("vp", ["build", "--logLevel", "warn"], {
   stdio: "inherit",
   env: {
     ...process.env,
