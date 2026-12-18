@@ -4,7 +4,7 @@ import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.mod
 import { Snackbar } from "#/shared/components/snackbar/index.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
 import { authenticationFixtures, createTest, expect, supabaseFixtures } from "#e2e/fixtures";
-import { signInWithLocalOAuth } from "#e2e/fixtures/local-sign-in";
+import { signInWithLocalEmail } from "#e2e/fixtures/local-sign-in";
 import { mockServerFn } from "#e2e/fixtures/msw";
 import { serverFns } from "#e2e/fixtures/server-fns.gen";
 
@@ -83,7 +83,7 @@ signedInTest(
     const otherPage = await context.newPage();
     await otherPage.goto("/");
     await otherPage.waitForLoadState("networkidle");
-    await signInWithLocalOAuth(page, email);
+    await signInWithLocalEmail(page, email);
     const otherPreferences = new PreferencesDialog(otherPage);
     await otherPreferences.open();
     await expect(otherPreferences.option("Theme", "Light")).toBePressed();

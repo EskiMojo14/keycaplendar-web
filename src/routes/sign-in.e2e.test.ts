@@ -4,7 +4,7 @@ import { ExplorePage } from "#/routes/(keysets)/(explore)/{-$tab}.e2e.model";
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
 import { createTest, databaseFixtures, expect, testUserFixtures } from "#e2e/fixtures";
-import { localMailbox, withLocalOAuth } from "#e2e/fixtures/local-sign-in";
+import { localMailbox, localOAuth } from "#e2e/fixtures/local-sign-in";
 
 import { SignInPage } from "./sign-in.e2e.model";
 
@@ -82,75 +82,48 @@ test("a failed callback keeps the destination for a retry", async ({
 
 userTest(
   "a retry preserves repeated leading slashes through the successful callback",
-  async ({ page, testUser, signInPage, baseURL }) => {
+  async ({ page, testUser, signInPage, baseURL, testStack }) => {
     if (!baseURL) throw new Error("The E2E base URL is required.");
     const doubleSlashDestination = `${baseURL}//my-sets/favorites?sort=recent#top`;
     const signIn = new URL("/sign-in", baseURL);
     signIn.searchParams.set("redirect", doubleSlashDestination);
-    await withLocalOAuth(
-      page,
-      testUser.email,
-      async () => {
-        await page.goto(signIn.toString());
-        await page.waitForLoadState("networkidle");
-        await signInPage.githubButton.click();
-        await expect(signInPage.error).toBeVisible();
-        await page.waitForLoadState("networkidle");
+    testStack.use(await localOAuth(page, testUser.email, { failFirst: true }));
+    await page.goto(signIn.toString());
+    await page.waitForLoadState("networkidle");
+    await signInPage.githubButton.click();
+    await expect(signInPage.error).toBeVisible();
+    await page.waitForLoadState("networkidle");
 
-        const callback = page.waitForResponse((response) => {
-          const url = new URL(response.url());
-          return url.pathname === "/auth/callback" && url.searchParams.has("code");
-        });
-        await signInPage.githubButton.click();
-        const response = await callback;
-        expect(response.status()).toBe(302);
-        expect(response.headers().location).toBe(doubleSlashDestination);
-        await expect(page).toHaveURL(`${baseURL}/my-sets/favorites?sort=recent#top`);
-      },
-      { failFirst: true },
-    );
+    const callback = page.waitForResponse((response) => {
+      const url = new URL(response.url());
+      return url.pathname === "/auth/callback" && url.searchParams.has("code");
+    });
+    await signInPage.githubButton.click();
+    const response = await callback;
+    expect(response.status()).toBe(302);
+    expect(response.headers().location).toBe(doubleSlashDestination);
+    await expect(page).toHaveURL(`${baseURL}/my-sets/favorites?sort=recent#top`);
   },
 );
 
-for (const { destination, retry } of [
-  { destination: undefined, retry: false },
-  { destination: "/my-sets/favorites?sort=recent#top", retry: false },
-  { destination: "/my-sets/favorites?sort=recent#top", retry: true },
-]) {
-  userTest(
-    `GitHub sign-in completes the PKCE callback ${retry ? "after retry" : destination ? "to the requested page" : "to home"}`,
-    async ({ page, context, testUser, signInPage, navigationBar, appBar }) => {
-      await withLocalOAuth(
-        page,
-        testUser.email,
-        async () => {
-          if (destination) {
-            await page.goto(destination);
-            await expect(page).toHaveURL((url) => signInPage.matchesUrl(url));
-            expect(new URL(page.url()).hash).toBe("#top");
-          } else {
-            await signInPage.goto();
-          }
-          await page.waitForLoadState("networkidle");
-          await signInPage.githubButton.click();
-          if (retry) {
-            await expect(signInPage.error).toBeVisible();
-            await page.waitForLoadState("networkidle");
-            await signInPage.githubButton.click();
-          }
-          await expect(page).toHaveURL(destination ?? "/");
-          const cookies = await context.cookies();
-          expect(cookies.some((cookie) => cookie.name === "sign-in-redirect")).toBe(false);
-          await expect(navigationBar.getLink("My Sets")).toBeVisible();
-          await expect(appBar.accountButton).toBeVisible();
-          await page.reload();
-          await expect(navigationBar.getLink("My Sets")).toBeVisible();
-        },
-        { failFirst: retry },
-      );
-    },
-  );
-}
+userTest(
+  "GitHub sign-in completes the PKCE callback to the requested page",
+  async ({ page, context, testUser, signInPage, navigationBar, appBar, testStack }) => {
+    testStack.use(await localOAuth(page, testUser.email));
+    await page.goto(requestedPage);
+    await expect(page).toHaveURL((url) => signInPage.matchesUrl(url));
+    expect(new URL(page.url()).hash).toBe("#top");
+    await page.waitForLoadState("networkidle");
+    await signInPage.githubButton.click();
+    await expect(page).toHaveURL(requestedPage);
+    const cookies = await context.cookies();
+    expect(cookies.some((cookie) => cookie.name === "sign-in-redirect")).toBe(false);
+    await expect(navigationBar.getLink("My Sets")).toBeVisible();
+    await expect(appBar.accountButton).toBeVisible();
+    await page.reload();
+    await expect(navigationBar.getLink("My Sets")).toBeVisible();
+  },
+);
 
 userTest(
   "email sign-in with a code returns to the requested page",

@@ -19,7 +19,7 @@ import {
   supabaseFixtures,
   testUserFixtures,
 } from "#e2e/fixtures";
-import { signInWithLocalOAuth } from "#e2e/fixtures/local-sign-in";
+import { signInWithLocalEmail } from "#e2e/fixtures/local-sign-in";
 import { getLocalSupabase } from "#e2e/fixtures/local-supabase";
 import { katLich, wsMizu } from "#test/common/fixtures/keysets";
 
@@ -46,7 +46,7 @@ authenticatedTest(
         user_metadata: data,
       });
       if (error) throw error;
-      await signInWithLocalOAuth(page, testUser.email);
+      await signInWithLocalEmail(page, testUser.email);
     }
 
     await page.goto("/");
@@ -117,7 +117,7 @@ authenticatedTest(
         const firstPage = await firstContext.newPage();
         await firstPage.goto("/");
 
-        await signInWithLocalOAuth(page, credentials.email);
+        await signInWithLocalEmail(page, credentials.email);
 
         await expect(appBar.accountButton.getByText("S", { exact: true })).toBeVisible();
         await appBar.accountButton.click();
@@ -863,7 +863,7 @@ authenticatedTest(
     await expect(appBar.accountLink).toBeVisible();
     await expect(otherAppBar.accountLink).toBeVisible();
 
-    await signInWithLocalOAuth(otherPage, testUser.email);
+    await signInWithLocalEmail(otherPage, testUser.email);
 
     await expect(appBar.accountButton).toBeVisible();
     await appBar.accountButton.click();

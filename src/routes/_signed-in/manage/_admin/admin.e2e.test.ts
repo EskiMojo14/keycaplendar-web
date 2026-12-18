@@ -10,7 +10,7 @@ import {
   expect,
   supabaseFixtures,
 } from "#e2e/fixtures";
-import { signInWithLocalOAuth } from "#e2e/fixtures/local-sign-in";
+import { signInWithLocalEmail } from "#e2e/fixtures/local-sign-in";
 import { serverFns } from "#e2e/fixtures/server-fns.gen";
 
 const test = createTest({ navigationBar: NavigationBar, appBar: AppBar });
@@ -113,14 +113,14 @@ adminTest(
     const otherPage = await page.context().newPage();
     await otherPage.goto("/manage/users");
     await otherPage.waitForLoadState("networkidle");
-    await signInWithLocalOAuth(page, credentials.email);
+    await signInWithLocalEmail(page, credentials.email);
     await expect(page).toHaveURL("/");
     await expect(navigationBar.getLink("Manage")).toBeHidden();
     await expect(otherPage).toHaveURL("/");
     const otherNavigation = new NavigationBar(otherPage);
     await expect(otherNavigation.getLink("Manage")).toBeHidden();
 
-    await signInWithLocalOAuth(page, testUser.email);
+    await signInWithLocalEmail(page, testUser.email);
     await expect(navigationBar.getLink("Manage")).toBeVisible();
     await navigationBar.getLink("Manage").click();
     await expect(page).toHaveURL("/manage");

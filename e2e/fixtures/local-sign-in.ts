@@ -74,18 +74,24 @@ export function localMailbox(page: Page, email: string) {
 }
 
 interface LocalOAuthOptions {
+  /** Fails the first authorization with `access_denied`, as if the person declined. */
   failFirst?: boolean;
 }
 
-export async function withLocalOAuth(
+/**
+ * Fakes GitHub authorization for a disposable user until disposed. The sign-in page's real
+ * authorization request is answered with a local email PKCE flow using the same challenge, so the
+ * callback receives a code as it would from GitHub.
+ */
+export async function localOAuth(
   page: Page,
   email: string,
-  run: () => Promise<void>,
   options: LocalOAuthOptions = {},
-) {
+): Promise<AsyncDisposable> {
   const supabase = getLocalSupabase();
   const request = page.context().request;
-  await using mailbox = localMailbox(page, email);
+  await using stack = new AsyncDisposableStack();
+  const mailbox = stack.use(localMailbox(page, email));
 
   const authorizeUrl = `${supabase.url}/auth/v1/authorize?**`;
   let failAuthorization = options.failFirst ?? false;
@@ -118,19 +124,19 @@ export async function withLocalOAuth(
     verification.searchParams.set("redirect_to", redirect);
     await route.fulfill({ status: 302, headers: { location: verification.toString() } });
   });
-
-  try {
-    await run();
-  } finally {
-    await page.unroute(authorizeUrl);
-  }
+  stack.defer(() => page.unroute(authorizeUrl));
+  return stack.move();
 }
 
-export async function signInWithLocalOAuth(page: Page, email: string) {
-  await withLocalOAuth(page, email, async () => {
-    await page.goto("/sign-in");
-    await page.waitForLoadState("networkidle");
-    await page.getByRole("button", { name: "Sign in with GitHub" }).click();
-    await expect(page).toHaveURL("/");
-  });
+/** Signs in through the sign-in page with an emailed code, and waits for the home page. */
+export async function signInWithLocalEmail(page: Page, email: string) {
+  await using mailbox = localMailbox(page, email);
+  await page.goto("/sign-in");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("textbox", { name: "Email" }).fill(email);
+  await page.getByRole("button", { name: "Continue with email" }).click();
+  const { code } = await mailbox.receive();
+  await page.getByRole("textbox", { name: "Sign-in code" }).fill(code);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page).toHaveURL("/");
 }
