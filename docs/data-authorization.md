@@ -228,10 +228,14 @@ The sign-in page sends one email containing both a link and a one-time code;
 the `sign-in-panel` route component owns that flow, and the route supplies its
 Supabase calls. A code completes sign-in in the browser and then loads the
 return destination. A link opens `/auth/callback?token_hash=…&type=email`,
-which verifies the token hash on the server. Unlike a PKCE code exchange, this
-does not need the requesting browser's code verifier, so links also work on
-another device. Only the browser that asked for the email remembers its return
-destination; elsewhere, the link returns to the home page.
+which redirects to `/sign-in?tokenHash=…` without using the token. The page
+asks the person to continue, then verifies the token hash in the browser. Mail
+scanners and link previews open emailed links before people do, and verifying
+on that request would use up both the link and the code, which share one
+token. Unlike a PKCE code exchange, verifying a token hash does not need the
+requesting browser's code verifier, so links also work on another device. Only
+the browser that asked for the email remembers its return destination;
+elsewhere, the link returns to the home page.
 
 Supabase links an email sign-in to an existing account with the same verified
 address, including one created through GitHub.

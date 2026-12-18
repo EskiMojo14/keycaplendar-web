@@ -1,4 +1,6 @@
+import { isRedirect } from "@tanstack/react-router";
 import { createServerEntry } from "@tanstack/react-start/server";
+import * as v from "valibot";
 import { expect, test } from "vite-plus/test";
 
 import { getReturnDestination } from "#/shared/lib/auth/return-destination";
@@ -40,12 +42,14 @@ test.each([
     headers: { cookie: `sign-in-redirect=${encodeURIComponent(destination)}` },
   });
   const response = await entry.fetch(request);
-  const location = response.headers.get("location");
-  if (!location) throw new Error("The callback did not redirect.");
-  const retryDestination = new URL(location).searchParams.get("redirect");
-  if (!retryDestination) throw new Error("The callback did not retain the destination.");
+  if (!isRedirect(response)) throw new Error("The callback did not redirect.");
+  const { redirect: retryDestination } = v.parse(
+    v.object({ redirect: v.string() }),
+    response.options.search,
+  );
 
   expect(response.status).toBe(302);
+  expect(response.options.to).toBe("/sign-in");
   expect(getReturnDestination(retryDestination, callback).href).toBe(expected);
   expect(encodeURIComponent(retryDestination).length).toBeLessThanOrEqual(3800);
 });
