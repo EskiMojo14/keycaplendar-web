@@ -28,8 +28,9 @@ import { Fab } from "#/shared/components/buttons/fab";
 import { MdSymbol } from "#/shared/components/symbol";
 import { InternalLinkTab, TabNav, TabPanels } from "#/shared/components/tabs";
 import type { ThemePreference } from "#/shared/constants/preferences";
-import type { Account, Role } from "#/shared/lib/auth/account";
+import type { Role } from "#/shared/lib/auth/account";
 import { useFakeTimers } from "#test/common/fake-timers";
+import { testAccount } from "#test/common/fixtures/account";
 import { katLich } from "#test/common/fixtures/keysets";
 
 import { getRouter } from "./router";
@@ -40,12 +41,7 @@ import "./shared/components/navigation-rail/index.css";
 
 const statisticsRouteApi = getRouteApi("/statistics/$tab");
 
-const authenticatedAccount = {
-  id: "alex",
-  name: "Alex",
-  metadata: { avatar_color: "blue-grey" },
-  roles: new Set<Role>(),
-} satisfies Account;
+const authenticatedAccount = testAccount();
 
 afterEach(() => {
   vi.restoreAllMocks();

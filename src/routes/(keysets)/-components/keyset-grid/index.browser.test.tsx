@@ -7,10 +7,10 @@ import { getRouter } from "#/router";
 import { useFavourites } from "#/routes/(keysets)/-components/favourite-action/use-favourites";
 import { KeysetList } from "#/routes/(keysets)/-components/keyset-list";
 import type { KeysetResultPage } from "#/routes/(keysets)/-result-queries";
-import type { Role } from "#/shared/lib/auth/account";
 import { addUserKeyset, removeUserKeyset } from "#/shared/lib/user-keysets";
 import { mockServerFn } from "#test/browser/msw";
 import { createRouteContextWrapper } from "#test/browser/route-context";
+import { testAccount } from "#test/common/fixtures/account";
 import katLichThumbnail from "#test/common/fixtures/kat-lich.png?url";
 import { katLich, wsMizu } from "#test/common/fixtures/keysets";
 import wsMizuThumbnail from "#test/common/fixtures/ws-mizu.jpg?url";
@@ -59,12 +59,9 @@ test.each([
       selected = selected.filter((id) => id !== keysetId);
     }),
   );
-  const { Wrapper } = await createRouteContextWrapper({
-    id: "test-account",
-    name: "Example user",
-    metadata: { avatar_color: "blue" },
-    roles: new Set(),
-  });
+  const { Wrapper } = await createRouteContextWrapper(
+    testAccount({ id: "test-account", name: "Example user", metadata: { avatar_color: "blue" } }),
+  );
   const router = getRouter();
   await page.renderWithProviders(
     <FavouriteResults Results={Results} supabase={router.options.context.supabase} />,
@@ -90,12 +87,14 @@ test.each([
   { view: "list", Results: KeysetList, role: "editor" as const },
   { view: "list", Results: KeysetList, role: "admin" as const },
 ])("$role accounts have named edit links for every $view result", async ({ Results, role }) => {
-  const { Wrapper } = await createRouteContextWrapper({
-    id: "test-account",
-    name: "Example editor",
-    metadata: { avatar_color: "blue" },
-    roles: new Set<Role>([role]),
-  });
+  const { Wrapper } = await createRouteContextWrapper(
+    testAccount({
+      id: "test-account",
+      name: "Example editor",
+      metadata: { avatar_color: "blue" },
+      roles: [role],
+    }),
+  );
   await page.renderWithProviders(
     <Results keysets={keysets} favourites={new Map(keysets.map(({ id }) => [id, false]))} />,
     { wrapper: Wrapper },

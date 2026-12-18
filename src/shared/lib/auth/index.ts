@@ -3,8 +3,10 @@ import { createServerFn } from "@tanstack/react-start";
 import * as v from "valibot";
 
 import { withSupabaseAdmin } from "#/shared/lib/supabase";
+import type { AppSupabaseClient } from "#types/supabase";
 
 import { getAccount } from "./account";
+import { removeAvatars } from "./avatars.server";
 import { requireCurrentUser, withCurrentUser } from "./current-user";
 
 export const getCurrentAccountFn = createServerFn({ method: "GET" })
@@ -12,17 +14,18 @@ export const getCurrentAccountFn = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const claims = context.currentUser;
     if (!claims) return null;
+    const { data: metadata, error } = await context.supabase
+      .from("user_metadata")
+      .select("avatar_color, display_name, avatar_source, avatar_path")
+      .eq("user_id", claims.sub)
+      .single();
+    if (error) throw error;
     const account = getAccount({
       id: claims.sub,
       email: claims.email,
       userMetadata: claims.user_metadata,
+      metadata,
     });
-    const { data: metadata, error } = await context.supabase
-      .from("user_metadata")
-      .select("avatar_color")
-      .eq("user_id", claims.sub)
-      .single();
-    if (error) throw error;
     const { data: roles, error: rolesError } = await context.supabase.rpc("current_roles");
     if (rolesError) throw rolesError;
     return { ...account, metadata, roles: new Set(roles) };
@@ -34,6 +37,15 @@ export const getCurrentAccount = () =>
     queryFn: ({ signal }) => getCurrentAccountFn({ signal }),
     staleTime: 60 * 1000, // 60 seconds
   });
+
+/** The account is already gone, so a storage failure is logged rather than reported. */
+async function removeDeletedUserAvatars(supabaseAdmin: AppSupabaseClient, userId: string) {
+  try {
+    await removeAvatars({ storage: supabaseAdmin.storage, userId });
+  } catch (error) {
+    console.error("Could not remove a deleted account's avatars.", error);
+  }
+}
 
 export type AccountDeletionResult = { status: "deleted" } | { status: "last-admin" };
 
@@ -54,6 +66,7 @@ export const deleteCurrentAccountFn = createServerFn({ method: "POST" })
 
     const { error: deleteError } = await context.supabaseAdmin.auth.admin.deleteUser(userId);
     if (deleteError) throw deleteError;
+    await removeDeletedUserAvatars(context.supabaseAdmin, userId);
     return { status: "deleted" };
   });
 
@@ -87,5 +100,6 @@ export const deleteUserFn = createServerFn({ method: "POST" })
 
     const { error } = await context.supabaseAdmin.auth.admin.deleteUser(data.userId);
     if (error) throw error;
+    await removeDeletedUserAvatars(context.supabaseAdmin, data.userId);
     return { status: "deleted" };
   });

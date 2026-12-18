@@ -72,7 +72,7 @@ import {
 } from "#/shared/constants/preferences";
 import { getCurrentAccount } from "#/shared/lib/auth";
 import { canEditKeysets, editorRoles, getAccount } from "#/shared/lib/auth/account";
-import type { Account, AccountIdentity } from "#/shared/lib/auth/account";
+import type { Account, AccountSource } from "#/shared/lib/auth/account";
 import { loadBrowserPolyfills } from "#/shared/lib/browser-polyfills";
 import { sharedEnv } from "#/shared/lib/env";
 import { pageMetadata } from "#/shared/lib/metadata";
@@ -474,9 +474,7 @@ function AccountAction({ account }: { account: Account | null }) {
 export function RootLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const { supabase, queryClient } = router.options.context;
-  const [sessionAccount, setSessionAccount] = useState<AccountIdentity | null | undefined>(
-    undefined,
-  );
+  const [sessionAccount, setSessionAccount] = useState<AccountSource | null | undefined>(undefined);
   const { appBar, fab, palette, initialAccount, hideMobileNavigation } = useMatches({
     select: (matches) => {
       const accountFromServer = matches[0]?.context.account ?? null;
@@ -520,7 +518,11 @@ export function RootLayout({ children }: { children: ReactNode }) {
     sessionAccount === undefined
       ? initialAccount
       : sessionAccount && initialAccount?.id === sessionAccount.id
-        ? { ...sessionAccount, metadata: initialAccount.metadata, roles: initialAccount.roles }
+        ? {
+            ...getAccount({ ...sessionAccount, metadata: initialAccount.metadata }),
+            metadata: initialAccount.metadata,
+            roles: initialAccount.roles,
+          }
         : null;
   const accountLoading = Boolean(sessionAccount && sessionAccount.id !== initialAccount?.id);
 
@@ -532,9 +534,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
       const sessionChanged = user?.id !== currentUserId;
       currentUserId = user?.id;
       setSessionAccount(
-        user
-          ? getAccount({ id: user.id, email: user.email, userMetadata: user.user_metadata })
-          : null,
+        user ? { id: user.id, email: user.email, userMetadata: user.user_metadata } : null,
       );
       if (
         !sessionChanged &&
