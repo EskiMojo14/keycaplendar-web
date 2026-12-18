@@ -157,8 +157,10 @@ these handlers intercept browser requests, not server-side calls. Multipart
 requests need a custom handler.
 
 The production build discovers exported server functions from TanStack's
-provider output. `vp run test:e2e` builds before Playwright; when running
-Playwright directly, run `vpx ./e2e/build.ts` first. Regenerate after changing
+provider output. The `pretest:e2e` script builds before `vp run test:e2e`
+runs Playwright. Pass Playwright arguments without a `--` separator, such as
+`vp run test:e2e src/routes/sign-in.e2e.test.ts`, because `vp run` forwards a
+literal `--`. When running Playwright directly, run `vpx ./e2e/build.ts` first. Regenerate after changing
 server functions or upgrading TanStack Start. This integration relies on
 compiler output rather than a public TanStack manifest API.
 
