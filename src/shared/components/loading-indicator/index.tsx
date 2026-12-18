@@ -1,4 +1,4 @@
-import { loadingIndicatorShapes } from "@kyralabs/m3e-shapes";
+import { loadingIndicatorShapes, type LoadingIndicatorShapes } from "@kyralabs/m3e-shapes";
 import { useEffect, useRef, type ComponentPropsWithRef } from "react";
 import BEMHelper from "react-bem-helper";
 
@@ -6,8 +6,22 @@ import { durationInMilliseconds } from "#/shared/styles/motion/time";
 
 const loadingBem = BEMHelper("loading-indicator");
 const placeholderBem = BEMHelper("loading-placeholder");
-const shapes = loadingIndicatorShapes(null, true, 38 / 48);
-const initialPath = shapes.pathData(0, 0, 100);
+interface IndicatorShapes {
+  shapes: LoadingIndicatorShapes;
+  initialPath: string;
+}
+
+let indicatorShapes: IndicatorShapes | undefined;
+
+// Building the morphs takes tens of milliseconds, so defer it until an
+// indicator renders rather than delaying hydration of every page.
+function getIndicatorShapes() {
+  if (!indicatorShapes) {
+    const shapes = loadingIndicatorShapes(null, true, 38 / 48);
+    indicatorShapes = { shapes, initialPath: shapes.pathData(0, 0, 100) };
+  }
+  return indicatorShapes;
+}
 
 export interface LoadingIndicatorProps extends Omit<ComponentPropsWithRef<"span">, "children"> {
   label: string;
@@ -20,6 +34,7 @@ export function LoadingIndicator({
   className,
   ...props
 }: LoadingIndicatorProps) {
+  const { shapes, initialPath } = getIndicatorShapes();
   const shapeRef = useRef<SVGGElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
 
@@ -88,7 +103,7 @@ export function LoadingIndicator({
       preference.removeEventListener("change", start);
       stop();
     };
-  }, []);
+  }, [shapes, initialPath]);
 
   return (
     <span {...props} {...loadingBem({ modifier: { contained }, extra: className })}>
