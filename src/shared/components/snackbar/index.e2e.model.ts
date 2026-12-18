@@ -8,4 +8,8 @@ export class Snackbar extends ComponentObjectModel {
   getMessage(text: string | RegExp) {
     return this.surface.getByText(text, { exact: true });
   }
+
+  getAction(name: string) {
+    return this.surface.getByRole("button", { name, exact: true });
+  }
 }

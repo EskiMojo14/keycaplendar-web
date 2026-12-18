@@ -768,7 +768,7 @@ test("signed-out visitors cannot open My Sets directly", async ({
   signInPage,
   page,
 }) => {
-  await page.goto(mySetsPage.url);
+  await mySetsPage.goto({ expectTitle: false });
   await expect(page).toHaveURL((url) => signInPage.matchesUrl(url));
   await expect(page).toHaveTitle(signInPage.title);
   await expect(signInPage.githubButton).toBeVisible();
@@ -899,7 +899,7 @@ authenticatedTest(
       },
     ]);
 
-    await page.goto(mySetsPage.url);
+    await mySetsPage.goto({ expectTitle: false });
     await expect(page).toHaveURL((url) => signInPage.matchesUrl(url));
     await expect(signInPage.githubButton).toBeVisible();
   },
