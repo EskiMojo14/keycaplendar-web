@@ -275,6 +275,13 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
 - Put compile-time-only contract tests in `*.test-d.ts` or `*.test-d.tsx`
   files, separate from runtime tests. See [Type testing](docs/type-testing.md).
 
+## Running end-to-end tests
+
+- Read [End-to-end testing](docs/e2e-testing.md) before running them. Pass
+  Playwright arguments to `vp run test:e2e` without a `--` separator. File
+  arguments are regular expressions, so filter with a plain path fragment, such
+  as `explore`, rather than a path containing `{-$tab}`.
+
 ## Oracle exploration
 
 - Use oracles only as temporary planning and exploration tools for complex
