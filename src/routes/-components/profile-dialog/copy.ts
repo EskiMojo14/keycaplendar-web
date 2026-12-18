@@ -12,6 +12,7 @@ export const profile = {
     tooLarge: "Choose a picture smaller than 5 MB.",
     notImage: "Choose an image file.",
     invalid: "We couldn't read that picture. Try a different image.",
+    missing: "Your uploaded picture has been removed. Upload a new one or choose another option.",
     remove: "Remove",
     restoreOriginal: "Use original",
   },

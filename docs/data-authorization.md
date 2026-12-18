@@ -567,13 +567,17 @@ in [`profile.ts`](../src/shared/lib/auth/profile.ts) validates the name, crops a
 uploaded image of up to 5 MB to a 256px WebP (dropping embedded metadata such as
 location), and uploads it with the admin client under a new path, so public
 URLs can be cached indefinitely. There are no client storage policies. After
-saving, it removes the user's other stored avatars. An image that cannot be
-decoded returns an `invalid-image` result for the dialog to explain.
+saving, it removes only the avatar that the save replaced, so overlapping saves
+or resets cannot delete an avatar another request has just set; an overlap may
+instead leave an unused upload, which is removed with the account. An image
+that cannot be decoded returns an `invalid-image` result, and choosing `custom`
+without a file when no upload is stored, such as after an admin reset, returns
+`missing-image`; the dialog explains both.
 
 Admins can reset a profile from the expanded user item in Manage. The
 `admin_reset_user_profile` RPC checks the caller's admin role, restores the
 provider name and picture, and records `profile_reset_at`; the
-`resetUserProfileFn` server function then removes the user's uploaded avatars.
+`resetUserProfileFn` server function then removes the avatar the reset cleared.
 The admin users RPC's `has_custom_profile` enables the action only when there
 is something to reset. Users may clear their own `profile_reset_at`. The next
 time the app loads for them, a persistent snackbar explains the reset and

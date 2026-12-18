@@ -63,6 +63,8 @@ function ProfileForm({
   const [displayName, setDisplayName] = useState(metadata.display_name ?? "");
   const [source, setSource] = useState<AvatarSource>(metadata.avatar_source);
   const [file, setFile] = useState<File | null>(null);
+  // The choice to return to when a chosen file is discarded, since only a selected file uploads.
+  const [sourceBeforeFile, setSourceBeforeFile] = useState<AvatarSource>(source);
   const fileUrl = useObjectUrl(file);
   // Without a display name, an email-only account is named by its email address.
   const fallbackName = provider.name ?? account.email ?? account.name;
@@ -81,17 +83,29 @@ function ProfileForm({
     setSource(next);
   }
 
+  function discardFile() {
+    if (!file) return;
+    setFile(null);
+    setSource(sourceBeforeFile);
+  }
+
   function chooseFile(input: HTMLInputElement) {
     const [selected] = input.files ?? [];
-    if (!selected) return;
+    // Some browsers clear the selection when the picker is cancelled, so nothing would upload.
+    if (!selected) {
+      discardFile();
+      return;
+    }
     let error: string | undefined;
     if (!selected.type.startsWith("image/")) error = copy.profile.avatar.notImage;
     else if (selected.size > avatarUploadLimit) error = copy.profile.avatar.tooLarge;
     onImageErrorChange(error);
     if (error) {
       input.value = "";
+      discardFile();
       return;
     }
+    if (!file) setSourceBeforeFile(source);
     setFile(selected);
     setSource("custom");
   }
@@ -246,6 +260,8 @@ export function ProfileDialog({ account, open, onClose, onSaved }: ProfileDialog
                     onSuccess: (result) => {
                       if (result.status === "invalid-image") {
                         setImageError(copy.profile.avatar.invalid);
+                      } else if (result.status === "missing-image") {
+                        setImageError(copy.profile.avatar.missing);
                       } else {
                         closeDialog();
                       }

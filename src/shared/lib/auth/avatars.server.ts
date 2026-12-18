@@ -50,19 +50,31 @@ export async function uploadAvatar({ storage, userId, bytes }: UploadAvatarOptio
   return path;
 }
 
+interface RemoveAvatarOptions {
+  storage: AppSupabaseClient["storage"];
+  path: string;
+}
+
+/**
+ * Removes one stored avatar, such as the upload a profile change replaced. Removing only that path,
+ * rather than every other upload, cannot delete an avatar that a concurrent save has just set.
+ */
+export async function removeAvatar({ storage, path }: RemoveAvatarOptions) {
+  const { error } = await storage.from(avatarBucket).remove([path]);
+  if (error) throw error;
+}
+
 interface RemoveAvatarsOptions {
   storage: AppSupabaseClient["storage"];
   userId: string;
-  /** A path to retain, such as the avatar the profile currently uses. */
-  keep?: string | null;
 }
 
-/** Removes a user's stored avatars, except `keep`. */
-export async function removeAvatars({ storage, userId, keep }: RemoveAvatarsOptions) {
+/** Removes all of a user's stored avatars, for example when their account is deleted. */
+export async function removeAvatars({ storage, userId }: RemoveAvatarsOptions) {
   const bucket = storage.from(avatarBucket);
   const { data, error } = await bucket.list(userId, { limit: 1000 });
   if (error) throw error;
-  const paths = data.map(({ name }) => `${userId}/${name}`).filter((path) => path !== keep);
+  const paths = data.map(({ name }) => `${userId}/${name}`);
   if (!paths.length) return;
   const { error: removeError } = await bucket.remove(paths);
   if (removeError) throw removeError;
