@@ -82,7 +82,12 @@ jobs:
           chromium: "true"
 
       - name: Start local Supabase for end-to-end tests
-        run: vpx supabase start > /dev/null
+        # Image pull progress is only useful when startup fails.
+        run: |
+          if ! vpx supabase start > "$RUNNER_TEMP/supabase-start.log" 2>&1; then
+            cat "$RUNNER_TEMP/supabase-start.log"
+            exit 1
+          fi
         env:
           SUPABASE_AUTH_EXTERNAL_GITHUB_CLIENT_ID: e2e-unused
           SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET: e2e-unused
