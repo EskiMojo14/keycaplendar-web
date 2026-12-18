@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import * as v from "valibot";
 
 import { getLocalSupabase } from "./local-supabase";
-import { expect } from "./test";
+import { expect, waitForHydration } from "./test";
 
 const signInLink = /href="([^"]+)"/;
 const signInCode = /<strong>(\d+)<\/strong>/;
@@ -139,4 +139,6 @@ export async function signInWithLocalEmail(page: Page, email: string) {
   await page.getByRole("textbox", { name: "Sign-in code" }).fill(code);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL("/");
+  // Signing in loads the home page as a new document, outside `goto`.
+  await waitForHydration(page);
 }

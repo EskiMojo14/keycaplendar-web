@@ -136,17 +136,25 @@ load event, so a slow third-party image host would otherwise time out tests.
 Routes a test registers itself, on the page or through `network`, take
 precedence.
 
-The load event does not mean React has hydrated the page. `click()` and
-web-first assertions wait for actionable, user-visible state, but key presses
-after `focus()` and direct DOM changes do not. Before pressing keys on a control
-that starts disabled, such as a saved-set toggle, assert `toBeEnabled()`.
-Clicking a link before hydration loads the destination as a new document, so
-the server renders its data and `network` mocks cannot intercept it. Before
-clicking through to a page whose browser requests a test mocks, wait for
-client-only state, such as enabled favourite buttons. Do
-not insert or change nodes in server-rendered markup: a Suspense boundary may
-hydrate later, such as when a click reaches it, and the mismatch makes React
-replace its content. Seed the data the scenario needs instead.
+The load event does not mean React has hydrated the page, and under load
+hydration can finish well after it. Before hydration, buttons have no handlers
+and links load their destination as a new document, which the server renders
+out of reach of `network` mocks. The application marks its root element with
+`data-hydrated` once hydrated, and `page.goto()` and `page.reload()` wait for it
+on every page in the test's browser context when the page ends on the
+application's origin. Pages from another `browser.newContext()` do not wait;
+call `waitForHydration(page)` from `#e2e/fixtures` after loading them, and after
+anything else that loads a new document, such as a native form submission.
+`signInWithLocalEmail` already does. Disable the wait for documents the
+application never hydrates, such as static fixtures, with
+`test.use({ waitForHydration: false })`.
+
+Key presses after `focus()` and direct DOM changes do not wait for actionable
+state. Before pressing keys on a control that starts disabled, such as a
+saved-set toggle, assert `toBeEnabled()`. Do not insert or change nodes in
+server-rendered markup: a Suspense boundary may hydrate later, such as when a
+click reaches it, and the mismatch makes React replace its content. Seed the
+data the scenario needs instead.
 
 Tests can request the `network` fixture from `test` or `createTest` to register
 MSW handlers with `network.use()`. It uses the official `@msw/playwright`
