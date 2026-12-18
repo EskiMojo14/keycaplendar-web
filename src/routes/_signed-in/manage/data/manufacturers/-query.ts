@@ -1,8 +1,7 @@
 import { mutationOptions, queryOptions, type QueryClient } from "@tanstack/react-query";
 
-import { isKeysetFamilyQuery } from "#/shared/lib/keyset-query-keys";
+import { invalidateCatalogueData } from "#/routes/_signed-in/manage/data/-invalidate";
 import { batchQuery } from "#/shared/lib/supabase";
-import { promiseAllKeyed } from "#/utils";
 import type { AppSupabaseClient, Tables } from "#types/supabase";
 
 export type Manufacturer = Tables<"manufacturers"> & {
@@ -37,13 +36,9 @@ export function getAllManufacturers(supabase: AppSupabaseClient) {
   });
 }
 
-async function invalidateManufacturers(client: QueryClient, supabase: AppSupabaseClient) {
-  await promiseAllKeyed({
-    manufacturers: client.invalidateQueries({ queryKey: getAllManufacturers(supabase).queryKey }),
-    keysets: client.invalidateQueries({
-      predicate: isKeysetFamilyQuery,
-    }),
-    profiles: client.invalidateQueries({ queryKey: ["profiles"] }),
+function invalidateManufacturers(client: QueryClient, supabase: AppSupabaseClient) {
+  return invalidateCatalogueData(client, {
+    queryKeys: [getAllManufacturers(supabase).queryKey, ["profiles"]],
   });
 }
 

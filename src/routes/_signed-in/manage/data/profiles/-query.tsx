@@ -2,9 +2,8 @@ import { createEntityAdapter } from "@reduxjs/toolkit";
 import { queryOptions, mutationOptions, type QueryClient } from "@tanstack/react-query";
 
 import { catalogueFilterOptions } from "#/routes/(keysets)/(explore)/-queries";
-import { isKeysetFamilyQuery } from "#/shared/lib/keyset-query-keys";
+import { invalidateCatalogueData } from "#/routes/_signed-in/manage/data/-invalidate";
 import { batchQuery } from "#/shared/lib/supabase";
-import { promiseAllKeyed } from "#/utils";
 import type { AppSupabaseClient, Tables } from "#types/supabase";
 
 export type Profile = Tables<"profiles"> & { keyset_count: number };
@@ -36,14 +35,19 @@ export const getAllProfiles = (supabase: AppSupabaseClient) =>
     },
   });
 
-async function invalidateProfiles(client: QueryClient, supabase: AppSupabaseClient) {
-  await promiseAllKeyed({
-    profiles: client.invalidateQueries({ queryKey: getAllProfiles(supabase).queryKey }),
-    filters: client.invalidateQueries({
-      queryKey: catalogueFilterOptions(supabase, "profiles").queryKey,
-    }),
-    materials: client.invalidateQueries({ queryKey: ["materials"] }),
-    manufacturers: client.invalidateQueries({ queryKey: ["manufacturers"] }),
+function invalidateProfiles(
+  client: QueryClient,
+  supabase: AppSupabaseClient,
+  { keysets }: { keysets: boolean },
+) {
+  return invalidateCatalogueData(client, {
+    queryKeys: [
+      getAllProfiles(supabase).queryKey,
+      catalogueFilterOptions(supabase, "profiles").queryKey,
+      ["materials"],
+      ["manufacturers"],
+    ],
+    keysets,
   });
 }
 
@@ -62,18 +66,9 @@ export const saveProfile = (supabase: AppSupabaseClient, currentName?: string) =
         .single()
         .throwOnError();
     },
-    onSuccess: async (_data, _profile, _result, { client }) => {
-      if (currentName === undefined) {
-        await invalidateProfiles(client, supabase);
-        return;
-      }
-      await promiseAllKeyed({
-        profiles: invalidateProfiles(client, supabase),
-        keysets: client.invalidateQueries({
-          predicate: isKeysetFamilyQuery,
-        }),
-      });
-    },
+    // Only a rename changes how keysets show the profile.
+    onSuccess: (_data, _profile, _result, { client }) =>
+      invalidateProfiles(client, supabase, { keysets: currentName !== undefined }),
   });
 
 export const deleteProfile = (supabase: AppSupabaseClient) =>
@@ -82,5 +77,6 @@ export const deleteProfile = (supabase: AppSupabaseClient) =>
       const { data } = await supabase.from("profiles").delete().eq("name", name).throwOnError();
       return data;
     },
-    onSuccess: (_data, _name, _result, { client }) => invalidateProfiles(client, supabase),
+    onSuccess: (_data, _name, _result, { client }) =>
+      invalidateProfiles(client, supabase, { keysets: false }),
   });
