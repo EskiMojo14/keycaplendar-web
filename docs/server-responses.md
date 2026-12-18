@@ -8,6 +8,19 @@ rendering does not cross the Atlantic for each query. Most users are expected to
 be in the US, where browser requests to Supabase are also short. Keep the two
 in the same region if either moves.
 
+## Server function bundle
+
+Production builds bundle server dependencies into `dist/server`, through the
+`bundleServerDependencies` plugin in `vite/bundle-server-dependencies.ts`. A
+cold function then reads a few chunks rather than hundreds of files from
+`node_modules`, which shortens its first response. The development server and
+tests keep Vite's default externals.
+
+Keep packages with native binaries or runtime file lookups, such as `sharp`,
+in the plugin's `external` list. Netlify traces them into the function package
+from `node_modules`. Load them with a dynamic `import()` where they are used, so
+requests that do not process images do not load them.
+
 ## Document caching
 
 `htmlCacheMiddleware` in `src/start.ts` sets caching for HTML documents. A
