@@ -1,6 +1,7 @@
 import type { Role } from "#/shared/lib/auth/account";
 import { pageTitle } from "#/shared/lib/metadata/copy";
 import type { SortDir } from "#/shared/lib/sort";
+import { expect } from "#e2e/fixtures";
 import { PageObjectModel } from "#e2e/fixtures/base";
 
 import type { SortBy } from "./-constants";
@@ -86,8 +87,18 @@ export class UsersPage extends PageObjectModel {
     };
   }
 
+  /**
+   * Waits for the debounced search to reach the URL. Its navigation starts a
+   * view transition that can swallow clicks made in the meantime.
+   */
+  async waitForSearchToSettle() {
+    const query = await this.search.inputValue();
+    await expect(this.page).toHaveURL((url) => (url.searchParams.get("query") ?? "") === query);
+  }
+
   /** Opens the sort menu, chooses a field, and closes the menu. */
   async sortUsersBy(field: SortBy) {
+    await this.waitForSearchToSettle();
     await this.sortButton.click();
     await this.sortBy.click();
     await this.getSortOption(field).click();
