@@ -7,6 +7,7 @@ import {
   useSuspenseInfiniteQuery,
   useSuspenseQuery,
   type InfiniteData,
+  type QueryClient,
 } from "@tanstack/react-query";
 import {
   CatchBoundary,
@@ -38,6 +39,7 @@ import { useSoundEffect } from "#/shared/lib/feedback/sounds";
 import { getPreferences } from "#/shared/lib/preferences";
 import { showSnackbar, snackbarDismissed } from "#/shared/lib/snackbar";
 import { useAppDispatch } from "#/shared/store/hooks";
+import { promiseAllKeyed } from "#/utils";
 import type { AppSupabaseClient } from "#types/supabase";
 
 import {
@@ -211,6 +213,15 @@ function useQueryErrorSnackbar(
   }, [dispatch, failed, errorUpdatedAt, message, retry]);
 }
 
+/** Invalidates the user list and the designer queries that a user's editor access affects. */
+async function invalidateUsersAndDesigners(queryClient: QueryClient, supabase: AppSupabaseClient) {
+  await promiseAllKeyed({
+    users: queryClient.invalidateQueries({ queryKey: adminUsersKey }),
+    adminDesigners: queryClient.invalidateQueries({ queryKey: adminDesignersKey }),
+    designers: queryClient.invalidateQueries({ queryKey: getAllDesigners(supabase).queryKey }),
+  });
+}
+
 interface UserRowProps {
   user: AdminUser;
   designers: ReadonlyArray<AutocompleteFieldOption>;
@@ -249,11 +260,7 @@ function UserRow({ user, designers, supabase, accountId }: UserRowProps) {
       dispatch(showSnackbar({ message: copy.list.saveError, sound: "error" }));
     },
     onSettled: async () => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: adminUsersKey }),
-        queryClient.invalidateQueries({ queryKey: adminDesignersKey }),
-        queryClient.invalidateQueries({ queryKey: getAllDesigners(supabase).queryKey }),
-      ]);
+      await invalidateUsersAndDesigners(queryClient, supabase);
     },
   });
   const deletion = useMutation({
@@ -292,11 +299,7 @@ function UserRow({ user, designers, supabase, accountId }: UserRowProps) {
           },
       );
       dispatch(showSnackbar({ message: copy.list.deleted }));
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: adminUsersKey }),
-        queryClient.invalidateQueries({ queryKey: adminDesignersKey }),
-        queryClient.invalidateQueries({ queryKey: getAllDesigners(supabase).queryKey }),
-      ]);
+      await invalidateUsersAndDesigners(queryClient, supabase);
     },
     onError: (error) => {
       console.error("Could not delete the user.", error);
