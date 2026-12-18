@@ -12,6 +12,11 @@
     max-inline-size: 100%;
   }
 
+  /* The empty state centres its text, but field supporting text aligns with the input. */
+  &__form {
+    text-align: start;
+  }
+
   &__separator {
     display: flex;
     align-items: center;
