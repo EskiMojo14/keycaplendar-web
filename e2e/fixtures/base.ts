@@ -1,7 +1,10 @@
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 
-type NavigationOptions = Parameters<Page["goto"]>[1];
+interface NavigationOptions extends NonNullable<Parameters<Page["goto"]>[1]> {
+  /** Set to `false` when the navigation is expected to redirect elsewhere. */
+  expectTitle?: boolean;
+}
 
 interface TabParent {
   tabs: Locator;
@@ -24,10 +27,10 @@ export abstract class PageObjectModel extends ComponentObjectModel {
   abstract url: string;
   abstract title: string | RegExp;
 
-  async goto(options?: NavigationOptions) {
+  async goto({ expectTitle = true, ...options }: NavigationOptions = {}) {
     const response = await this.page.goto(this.url, options);
 
-    await expect(this.page).toHaveTitle(this.title);
+    if (expectTitle) await expect(this.page).toHaveTitle(this.title);
 
     return response;
   }
