@@ -11,15 +11,13 @@ import {
   expect,
   seedKeysets,
   supabaseFixtures,
-  test as base,
 } from "#e2e/fixtures";
 import { katLich } from "#test/common/fixtures/keysets";
 
 import { keysetImageBucket } from "./-image-paths";
 import { EditKeysetPage } from "./edit.$id.e2e.model";
 
-const test = base.extend(authenticationFixtures).extend(databaseFixtures).extend(supabaseFixtures);
-const editTest = createTest({
+const test = createTest({
   editKeysetPage: EditKeysetPage,
   explorePage: ExplorePage,
   keysetDetailPages: KeysetDetailPages,
@@ -35,6 +33,7 @@ function storedPath(url: string) {
 
 test("creates a keyset with an uploaded image and retains that image on edit", async ({
   page,
+  explorePage,
   localDatabase,
   testUser,
   testStack,
@@ -70,6 +69,7 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
     await localDatabase.sql`DELETE FROM private.user_roles WHERE user_id = ${testUser.id} AND role = 'editor'`;
   });
 
+  await explorePage.goto();
   await page.goto("/manage/keysets/create");
   await page.getByRole("combobox", { name: "Profile" }).click();
   await page.getByRole("option", { name: katLich.profile, exact: true }).click();
@@ -87,7 +87,11 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
     .getByRole("toolbar", { name: "Edit history" })
     .getByRole("button", { name: "Save keyset" });
   const smallImage = await sharp("test/common/fixtures/kat-lich.png").resize(120, 67).toBuffer();
-  await imageInput.setInputFiles({ name: "small.png", mimeType: "image/png", buffer: smallImage });
+  await imageInput.setInputFiles({
+    name: "small.png",
+    mimeType: "image/png",
+    buffer: smallImage,
+  });
   await save.click();
   await expect(imageInput).toHaveAccessibleDescription(/Use an image at least 480 × 270 pixels\./);
   await expect(page.getByRole("button", { name: "Retry", exact: true })).toHaveCount(0);
@@ -151,9 +155,16 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
   await expect(notes).toHaveValue("Edits after an uncertain save");
   await notes.clear();
   await save.click();
-  await expect(
-    page.getByRole("heading", { name: `${katLich.profile} ${colourway}`, level: 1 }),
-  ).toBeVisible();
+  const createdHeading = page.getByRole("heading", {
+    name: `${katLich.profile} ${colourway}`,
+    level: 1,
+  });
+  await expect(createdHeading).toBeVisible();
+  // The saved keyset replaces the editor in history.
+  await page.goBack();
+  await expect(page).toHaveURL((url) => explorePage.matchesUrl(url));
+  await page.goForward();
+  await expect(createdHeading).toBeVisible();
 
   const { data: created } = await supabaseAdmin
     .from("keysets")
@@ -276,115 +287,109 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
   await expect(colourwayInput).toHaveValue(`Unsaved ${suffix}`);
 });
 
-editTest(
-  "keeps root images on edit and returns to the detail page that opened the editor",
-  async ({
-    page,
-    editKeysetPage,
-    explorePage,
-    keysetDetailPages,
-    localDatabase,
-    testUser,
-    testStack,
-    supabaseAdmin,
-  }) => {
-    const suffix = crypto.randomUUID();
-    const keysetId = `root-images-${suffix}`;
-    const editedColourway = `Edited ${suffix}`;
-    const bucket = supabaseAdmin.storage.from(keysetImageBucket);
-    const image = await sharp("test/common/fixtures/kat-lich.png")
-      .resize(480, 270)
-      .png()
-      .toBuffer();
-    const paths = [crypto.randomUUID(), crypto.randomUUID(), crypto.randomUUID()].map(
-      (id) => `${id}.png`,
-    );
-    testStack.defer(async () => {
-      const { error } = await bucket.remove(paths);
-      if (error) throw error;
-    });
-    for (const path of paths) {
-      const { error } = await bucket.upload(path, image, { contentType: "image/png" });
-      if (error) throw error;
-    }
-    const [thumbnail, supplementalImage, salesGraph] = paths.map(
-      (path) => bucket.getPublicUrl(path).data.publicUrl,
-    );
-    if (!thumbnail || !supplementalImage || !salesGraph) throw new Error("Missing image URLs");
+test("keeps root images on edit and returns to the detail page that opened the editor", async ({
+  page,
+  editKeysetPage,
+  explorePage,
+  keysetDetailPages,
+  localDatabase,
+  testUser,
+  testStack,
+  supabaseAdmin,
+}) => {
+  const suffix = crypto.randomUUID();
+  const keysetId = `root-images-${suffix}`;
+  const editedColourway = `Edited ${suffix}`;
+  const bucket = supabaseAdmin.storage.from(keysetImageBucket);
+  const image = await sharp("test/common/fixtures/kat-lich.png").resize(480, 270).png().toBuffer();
+  const paths = [crypto.randomUUID(), crypto.randomUUID(), crypto.randomUUID()].map(
+    (id) => `${id}.png`,
+  );
+  testStack.defer(async () => {
+    const { error } = await bucket.remove(paths);
+    if (error) throw error;
+  });
+  for (const path of paths) {
+    const { error } = await bucket.upload(path, image, { contentType: "image/png" });
+    if (error) throw error;
+  }
+  const [thumbnail, supplementalImage, salesGraph] = paths.map(
+    (path) => bucket.getPublicUrl(path).data.publicUrl,
+  );
+  if (!thumbnail || !supplementalImage || !salesGraph) throw new Error("Missing image URLs");
 
-    testStack.defer(async () => {
-      const { data: keysets } = await supabaseAdmin
-        .from("keysets")
-        .delete()
-        .eq("id", keysetId)
-        .select("thumbnail, sales_graph, supplemental_images")
-        .throwOnError();
-      // Remove any copies a failed run made, beside the root images.
-      const copies = keysets
-        .flatMap((keyset) => [
-          keyset.thumbnail,
-          ...(keyset.sales_graph ? [keyset.sales_graph] : []),
-          ...keyset.supplemental_images,
-        ])
-        .map(storedPath)
-        .filter((path): path is string => path !== undefined && !paths.includes(path));
-      if (!copies.length) return;
-      const { error } = await bucket.remove(copies);
-      if (error) throw error;
-    });
-    await seedKeysets([
-      {
-        id: keysetId,
-        profile: katLich.profile,
-        colorway: `Root images ${suffix}`,
-        designers: katLich.designers,
-        ic_date: katLich.ic_date,
-        details: "https://example.com/details",
-        thumbnail,
-      },
-    ]);
-    await supabaseAdmin
+  testStack.defer(async () => {
+    const { data: keysets } = await supabaseAdmin
       .from("keysets")
-      .update({ supplemental_images: [supplementalImage], sales_graph: salesGraph })
+      .delete()
       .eq("id", keysetId)
+      .select("thumbnail, sales_graph, supplemental_images")
       .throwOnError();
-    await localDatabase.sql`INSERT INTO private.user_roles (user_id, role) VALUES (${testUser.id}, 'editor')`;
-    testStack.defer(async () => {
-      await localDatabase.sql`DELETE FROM private.user_roles WHERE user_id = ${testUser.id} AND role = 'editor'`;
-    });
-
-    await explorePage.goto();
-    const keyset = { id: keysetId, profile: katLich.profile, revision: null };
-    const originalDetail = keysetDetailPages.getKeyset({
-      ...keyset,
+    // Remove any copies a failed run made, beside the root images.
+    const copies = keysets
+      .flatMap((keyset) => [
+        keyset.thumbnail,
+        ...(keyset.sales_graph ? [keyset.sales_graph] : []),
+        ...keyset.supplemental_images,
+      ])
+      .map(storedPath)
+      .filter((path): path is string => path !== undefined && !paths.includes(path));
+    if (!copies.length) return;
+    const { error } = await bucket.remove(copies);
+    if (error) throw error;
+  });
+  await seedKeysets([
+    {
+      id: keysetId,
+      profile: katLich.profile,
       colorway: `Root images ${suffix}`,
-    });
-    const editedDetail = keysetDetailPages.getKeyset({ ...keyset, colorway: editedColourway });
-    await originalDetail.goto();
-    await originalDetail.editKeyset.click();
-    await expect(page).toHaveTitle(editKeysetPage.title);
-    await editKeysetPage.colourway.fill(editedColourway);
-    await editKeysetPage.save.click();
-    await expect(page).toHaveURL((url) => editedDetail.matchesUrl(url));
-    await expect(page).toHaveTitle(editedDetail.title);
-    await page.goBack();
-    await expect(page).toHaveURL((url) => explorePage.matchesUrl(url));
+      designers: katLich.designers,
+      ic_date: katLich.ic_date,
+      details: "https://example.com/details",
+      thumbnail,
+    },
+  ]);
+  await supabaseAdmin
+    .from("keysets")
+    .update({ supplemental_images: [supplementalImage], sales_graph: salesGraph })
+    .eq("id", keysetId)
+    .throwOnError();
+  await localDatabase.sql`INSERT INTO private.user_roles (user_id, role) VALUES (${testUser.id}, 'editor')`;
+  testStack.defer(async () => {
+    await localDatabase.sql`DELETE FROM private.user_roles WHERE user_id = ${testUser.id} AND role = 'editor'`;
+  });
 
-    await expect
-      .poll(async () => {
-        const { data } = await supabaseAdmin
-          .from("keysets")
-          .select("colorway, thumbnail, supplemental_images, sales_graph")
-          .eq("id", keysetId)
-          .single()
-          .throwOnError();
-        return data;
-      })
-      .toEqual({
-        colorway: editedColourway,
-        thumbnail,
-        supplemental_images: [supplementalImage],
-        sales_graph: salesGraph,
-      });
-  },
-);
+  await explorePage.goto();
+  const keyset = { id: keysetId, profile: katLich.profile, revision: null };
+  const originalDetail = keysetDetailPages.getKeyset({
+    ...keyset,
+    colorway: `Root images ${suffix}`,
+  });
+  const editedDetail = keysetDetailPages.getKeyset({ ...keyset, colorway: editedColourway });
+  await originalDetail.goto();
+  await originalDetail.editKeyset.click();
+  await expect(page).toHaveTitle(editKeysetPage.title);
+  await editKeysetPage.colourway.fill(editedColourway);
+  await editKeysetPage.save.click();
+  await expect(page).toHaveURL((url) => editedDetail.matchesUrl(url));
+  await expect(page).toHaveTitle(editedDetail.title);
+  await page.goBack();
+  await expect(page).toHaveURL((url) => explorePage.matchesUrl(url));
+
+  await expect
+    .poll(async () => {
+      const { data } = await supabaseAdmin
+        .from("keysets")
+        .select("colorway, thumbnail, supplemental_images, sales_graph")
+        .eq("id", keysetId)
+        .single()
+        .throwOnError();
+      return data;
+    })
+    .toEqual({
+      colorway: editedColourway,
+      thumbnail,
+      supplemental_images: [supplementalImage],
+      sales_graph: salesGraph,
+    });
+});
