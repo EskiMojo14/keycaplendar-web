@@ -34,6 +34,7 @@ export type KeysetCardData = Pick<
   Keyset,
   | "id"
   | "profile"
+  | "non_default_material"
   | "colorway"
   | "revision"
   | "thumbnail"
@@ -73,7 +74,7 @@ export function KeysetCard({
   const titleId = useId();
   const clipId = `${titleId}-thumbnail`;
   const [failedThumbnail, setFailedThumbnail] = useState<string | null>(null);
-  const displayName = `${keyset.profile} ${keyset.colorway}`;
+  const displayName = keysetNameCopy.heading(keyset);
   const name = keysetNameCopy.name(keyset);
   const Heading = `h${headingLevel}` as const;
   const imageUnavailable = !keyset.thumbnail || failedThumbnail === keyset.thumbnail;

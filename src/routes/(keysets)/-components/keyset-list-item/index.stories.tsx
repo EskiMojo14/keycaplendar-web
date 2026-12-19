@@ -163,6 +163,21 @@ export const Revision = SignedIn.extend({
     await expect(canvas.getByRole("button", { name: "Favourite SA Pulse MK II" })).toBeVisible();
   },
 });
+export const Material = SignedIn.extend({
+  args: {
+    keysetOverrides: {
+      profile: "MT3",
+      colorway: "Susuwatari",
+      material: "PBT",
+      non_default_material: "PBT",
+    },
+  },
+  play: async ({ canvas }) => {
+    const link = canvas.getByRole("link", { name: "MT3 PBT Susuwatari" });
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute("href", `/keysets/${katLich.id}/MT3%20Susuwatari`);
+  },
+});
 export const WithoutSeedColour = meta.story({
   args: { keysetOverrides: { seed_color: null, keyset_colors: [] } },
 });

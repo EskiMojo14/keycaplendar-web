@@ -3,6 +3,7 @@ import * as crypto from "node:crypto";
 import { http, HttpResponse, passthrough } from "msw";
 
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
+import { KeysetDetailPages } from "#/routes/(keysets)/keysets/$id.{-$displayName}.e2e.model";
 import { StatisticsPage } from "#/routes/statistics/$tab.e2e.model";
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
@@ -23,6 +24,7 @@ import { SearchPage } from "./index.e2e.model";
 
 const test = createTest({
   searchPage: SearchPage,
+  keysetDetailPages: KeysetDetailPages,
   statisticsPage: StatisticsPage,
   navigationBar: NavigationBar,
   appBar: AppBar,
@@ -471,6 +473,63 @@ for (const revision of ["r3.10", "MK II"]) {
     },
   );
 }
+
+catalogueTest(
+  "names a keyset's material only when it differs from its profile's default",
+  async ({ keysetDetailPages, page, searchPage, supabaseAdmin: admin, testStack }) => {
+    const suffix = crypto.randomUUID();
+    const profile = `Material ${suffix}`;
+    const designer = `Material designer ${suffix}`;
+    const keysets = [
+      { id: `pbt-${suffix}`, colorway: `Override ${suffix}`, material: "PBT" },
+      { id: `abs-${suffix}`, colorway: `Default ${suffix}`, material: "ABS" },
+      { id: `inherit-${suffix}`, colorway: `Inherited ${suffix}`, material: null },
+    ];
+    testStack.defer(async () => {
+      await admin
+        .from("keysets")
+        .delete()
+        .in(
+          "id",
+          keysets.map((keyset) => keyset.id),
+        )
+        .throwOnError();
+      await admin.from("profiles").delete().eq("name", profile).throwOnError();
+      await admin.from("designers").delete().eq("username", designer).throwOnError();
+    });
+    await admin.from("profiles").insert({ name: profile, default_material: "ABS" }).throwOnError();
+    await admin.from("designers").insert({ username: designer }).throwOnError();
+    await seedKeysets(
+      keysets.map((keyset) => ({
+        ...keyset,
+        profile,
+        ic_date: "2026-01-01",
+        thumbnail: "",
+        details: "",
+        designers: [designer],
+      })),
+    );
+
+    await page.goto(`/search?query=${suffix}`);
+    await expect(
+      searchPage.getResultHeading({ ...keysets[0]!, profile, non_default_material: "PBT" }),
+    ).toBeVisible();
+    for (const keyset of keysets.slice(1)) {
+      await expect(
+        searchPage.getResultHeading({ ...keyset, profile, non_default_material: null }),
+      ).toBeVisible();
+    }
+
+    const detail = keysetDetailPages.getKeyset({
+      ...keysets[0]!,
+      profile,
+      revision: null,
+      non_default_material: "PBT",
+    });
+    await detail.goto();
+    await expect(detail.heading).toBeVisible();
+  },
+);
 
 catalogueTest(
   "renamed keysets replace stale encoded detail names without adding a Back entry",

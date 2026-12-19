@@ -45,6 +45,7 @@ interface KeysetDetailProps {
     | "profile"
     | "manufacturer"
     | "material"
+    | "non_default_material"
     | "sculpt"
     | "colorway"
     | "revision"
@@ -117,10 +118,9 @@ export function KeysetDetail({ keyset, actions, suspendPalette = false }: Keyset
               </p>
             )}
             <h1 {...bem("name")} style={{ "--keyset-detail-transition": `${transitionName}-name` }}>
-              <TextPulse
-                token="display-medium"
-                once
-              >{`${keyset.profile} ${keyset.colorway}`}</TextPulse>
+              <TextPulse token="display-medium" once>
+                {keysetNameCopy.heading(keyset)}
+              </TextPulse>
               {keyset.revision !== null && (
                 <>
                   {" "}
