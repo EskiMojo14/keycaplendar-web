@@ -466,6 +466,13 @@ values use the Material 500 presets, except for Black
 (`#000000`), White (`#ffffff`) and Beige (`#d6c3a3`). They are representative
 display colours, not exact physical colour matches. The migration fills missing
 hex values without replacing values already set by an editor.
+
+Migrations also add the GMK, Signature Plastics ABS, Pantone, RAL Classic and
+RAL Design systems, and the GMK and Signature Plastics ABS codes with
+approximate hex values from Matrix Zou's colour charts. They likewise keep
+existing codes and fill only missing hex values. Pantone and RAL codes are
+added by editors once verified. RAL Classic codes are four digits, such as
+`8019`; RAL Design codes give hue, lightness and chroma, such as `010 80 20`.
 Editors and admins manage shared systems and codes; linked designers can assign
 existing colours only to their own sets. Everyone can read the systems, codes,
 and links.
