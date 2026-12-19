@@ -11,7 +11,6 @@ import { ButtonGroup } from "#/shared/components/buttons/button-group";
 import { FileInput } from "#/shared/components/file-input";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field";
-import { useNativeFormReset } from "#/shared/hooks/use-native-form-value";
 import { mergeRefs } from "#/shared/lib/merge-refs";
 
 import * as copy from "./copy";
@@ -45,8 +44,6 @@ export interface FileOrUrlInputProps {
   ref?: Ref<HTMLInputElement>;
   label: string;
   children?: ReactNode;
-  name?: string;
-  form?: string;
   value: FileOrUrlValue;
   onValueChange: (value: FileOrUrlValue) => void;
   accept?: string;
@@ -73,8 +70,6 @@ export function FileOrUrlInput({
   ref,
   label,
   children,
-  name,
-  form,
   value,
   onValueChange,
   accept,
@@ -122,11 +117,6 @@ export function FileOrUrlInput({
     if (fileRef.current) setFile(fileRef.current, file);
   }, [file]);
 
-  useNativeFormReset(fileRef, () => {
-    if (fileRef.current) setFile(fileRef.current, file);
-    if (urlRef.current) urlRef.current.value = isUrl ? value : "";
-  });
-
   return (
     <div {...inputBem({ modifiers: error ? ["error"] : [] })}>
       <label {...inputBem({ element: "label" })} htmlFor={`${id}-${selectedSource}`} id={labelId}>
@@ -160,8 +150,6 @@ export function FileOrUrlInput({
           id={`${id}-file`}
           aria-labelledby={labelId}
           label={label}
-          name={submittedSource === "file" ? name : undefined}
-          form={form}
           accept={accept}
           required={required && submittedSource === "file"}
           disabled={disabled || (selectedSource !== "file" && submittedSource !== "file")}
@@ -181,8 +169,6 @@ export function FileOrUrlInput({
           aria-labelledby={labelId}
           label={label}
           type="url"
-          name={submittedSource === "url" ? name : undefined}
-          form={form}
           required={required && submittedSource === "url"}
           disabled={disabled || (selectedSource !== "url" && submittedSource !== "url")}
           supportingText={supportingText}
@@ -191,15 +177,6 @@ export function FileOrUrlInput({
           variant={variant}
           value={isUrl ? value : ""}
           onChange={(event) => onValueChange(event.currentTarget.value)}
-          onInvalid={(event) => {
-            if (selectedSource === "url") return;
-            // Reveal an invalid retained URL before the browser tries to focus it.
-            event.preventDefault();
-            const input = event.currentTarget;
-            flushSync(() => selectionActions.sourceSelected("url"));
-            input.focus();
-            input.reportValidity();
-          }}
         />
       </div>
     </div>

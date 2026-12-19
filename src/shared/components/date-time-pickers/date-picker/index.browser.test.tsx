@@ -13,31 +13,75 @@ import {
   DockedDatePicker,
   ModalDatePicker,
   ResponsiveDatePicker,
+  type DateFieldProps,
   type DateRangeValue,
 } from ".";
 import type { IsoDate } from "./lib";
 import { formatFullDate, formatMonthYear, toIsoDate } from "./lib";
 
-test("an uncontrolled docked field submits ISO dates on Enter, clears optional values and resets", async () => {
-  using trigger = vi.spyOn(WebHaptics.prototype, "trigger").mockResolvedValue();
-  const submitted = vi.fn<(dates: Array<FormDataEntryValue>) => void>();
-  await page.render(
+type DateFieldComponent = typeof DateField | typeof DockedDatePicker | typeof ResponsiveDatePicker;
+
+interface ControlledDateProps extends Omit<DateFieldProps, "value" | "onValueChange"> {
+  component: DateFieldComponent;
+  initialValue?: IsoDate | null;
+  onValueChange?: (value: IsoDate | null) => void;
+}
+
+function ControlledDate({
+  component: Component,
+  initialValue = null,
+  onValueChange,
+  ...props
+}: ControlledDateProps) {
+  const [value, setValue] = useState(initialValue);
+  return (
+    <Component
+      {...props}
+      value={value}
+      onValueChange={(next) => {
+        setValue(next);
+        onValueChange?.(next);
+      }}
+    />
+  );
+}
+
+interface ValidationFormProps extends ControlledDateProps {
+  onSubmit: () => void;
+}
+
+function ValidationForm({ onSubmit, ...props }: ValidationFormProps) {
+  return (
     <form
       onSubmit={(event) => {
         event.preventDefault();
-        const data = new FormData(event.currentTarget);
-        submitted(data.getAll("departure"));
+        onSubmit();
       }}
     >
-      <DockedDatePicker label="Departure" name="departure" defaultValue="2026-12-02" />
+      <ControlledDate {...props} />
       <button type="submit">Save</button>
-      <button type="reset">Reset</button>
-    </form>,
+    </form>
+  );
+}
+
+test("an invalid typed docked date blocks form submission until it is corrected", async () => {
+  using trigger = vi.spyOn(WebHaptics.prototype, "trigger").mockResolvedValue();
+  using submitted = vi.fn<() => void>();
+  using changed = vi.fn<(date: IsoDate | null) => void>();
+  await page.render(
+    <ValidationForm
+      component={DockedDatePicker}
+      label="Departure"
+      initialValue="2026-12-02"
+      onValueChange={changed}
+      onSubmit={submitted}
+    />,
   );
   const field = page.getByRole("textbox", { name: "Departure" });
   await field.fill("06/12/2026");
   await userEvent.keyboard("{Enter}");
-  expect(submitted).toHaveBeenLastCalledWith(["2026-12-06"]);
+  expect(changed).toHaveBeenLastCalledWith("2026-12-06");
+  expect(submitted).toHaveBeenCalledTimes(1);
 
   await field.fill("31/02/2026");
   await userEvent.keyboard("{Enter}");
@@ -49,47 +93,23 @@ test("an uncontrolled docked field submits ISO dates on Enter, clears optional v
 
   await field.fill("");
   await userEvent.keyboard("{Enter}");
-  expect(submitted).toHaveBeenLastCalledWith([""]);
-  await userEvent.keyboard("{Escape}");
-  await page.getByRole("button", { name: "Reset", exact: true }).click();
-  await expect.element(field).toHaveValue("02/12/2026");
-  await page.getByRole("button", { name: "Save", exact: true }).click();
-  expect(submitted).toHaveBeenLastCalledWith(["2026-12-02"]);
+  expect(changed).toHaveBeenLastCalledWith(null);
+  expect(submitted).toHaveBeenCalledTimes(2);
   expect(trigger).not.toHaveBeenCalled();
 });
 
-test("modal date fields validate, submit and reset through an external form", async () => {
+test("required modal date fields block submission until a date is chosen", async () => {
   using trigger = vi.spyOn(WebHaptics.prototype, "trigger").mockResolvedValue();
-  const submitted = vi.fn<(dates: Array<FormDataEntryValue>) => void>();
-  const changed = vi.fn<(date: IsoDate | null) => void>();
-  let cancelReset = true;
+  using submitted = vi.fn<() => void>();
+  using changed = vi.fn<(date: IsoDate | null) => void>();
   await page.render(
-    <>
-      <form
-        id="date-booking"
-        onSubmit={(event) => {
-          event.preventDefault();
-          const data = new FormData(event.currentTarget);
-          submitted(data.getAll("departure"));
-        }}
-        onReset={(event) => {
-          if (cancelReset) event.preventDefault();
-        }}
-      >
-        <button type="submit">Save</button>
-        <button type="reset">Reset</button>
-      </form>
-      <DateField
-        label="Departure"
-        name="departure"
-        form="date-booking"
-        required
-        onValueChange={changed}
-      />
-      <fieldset disabled>
-        <DateField name="omitted" form="date-booking" defaultValue="2026-12-01" />
-      </fieldset>
-    </>,
+    <ValidationForm
+      component={DateField}
+      label="Departure"
+      required
+      onValueChange={changed}
+      onSubmit={submitted}
+    />,
   );
   const field = page.getByRole("textbox", { name: "Departure" });
   await page.getByRole("button", { name: "Save", exact: true }).click();
@@ -100,55 +120,36 @@ test("modal date fields validate, submit and reset through an external form", as
   await page.getByRole("button", { name: "Save", exact: true }).click();
   expect(submitted).not.toHaveBeenCalled();
   await expect.element(field).toHaveAccessibleDescription("A date is required.");
-  await page.getByRole("button", { name: "Choose date" }).first().click();
+  await page.getByRole("button", { name: "Choose date" }).click();
   await page.getByRole("button", { name: /, 15 / }).click();
   await userEvent.keyboard("{Enter}");
   await expect.element(field).not.toHaveValue("");
+  expect(changed).toHaveBeenCalledOnce();
   await page.getByRole("button", { name: "Save", exact: true }).click();
   expect(submitted).toHaveBeenCalledTimes(1);
-  const selected = changed.mock.lastCall?.[0];
-  expect(submitted).toHaveBeenLastCalledWith([selected]);
   expect(trigger).toHaveBeenCalledExactlyOnceWith("light");
-  changed.mockClear();
-  trigger.mockClear();
-
-  await page.getByRole("button", { name: "Reset", exact: true }).click();
-  await expect.element(field).not.toHaveValue("");
-  cancelReset = false;
-  await page.getByRole("button", { name: "Reset", exact: true }).click();
-  await expect.element(field).toHaveValue("");
-  expect(changed).not.toHaveBeenCalled();
-  expect(trigger).not.toHaveBeenCalled();
 });
 
-test("modal date fields accept typed dates and validate before native submission", async () => {
-  const submitted = vi.fn<(dates: Array<FormDataEntryValue>) => void>();
-  const changed = vi.fn<(date: IsoDate | null) => void>();
+test("modal date fields accept typed dates and reject them outside their constraints", async () => {
+  using submitted = vi.fn<() => void>();
+  using changed = vi.fn<(date: IsoDate | null) => void>();
   await page.render(
-    <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        submitted(new FormData(event.currentTarget).getAll("departure"));
-      }}
-    >
-      <DateField
-        label="Departure"
-        name="departure"
-        defaultValue="2026-12-02"
-        min="2026-12-01"
-        max="2026-12-31"
-        isDateDisabled={(date) => date === "2026-12-10"}
-        onValueChange={changed}
-      />
-      <button type="submit">Save</button>
-      <button type="reset">Reset</button>
-    </form>,
+    <ValidationForm
+      component={DateField}
+      label="Departure"
+      initialValue="2026-12-02"
+      min="2026-12-01"
+      max="2026-12-31"
+      isDateDisabled={(date) => date === "2026-12-10"}
+      onValueChange={changed}
+      onSubmit={submitted}
+    />,
   );
   const field = page.getByRole("textbox", { name: "Departure" });
   await field.fill("6/12/2026");
   await userEvent.keyboard("{Enter}");
-  expect(submitted).toHaveBeenLastCalledWith(["2026-12-06"]);
   expect(changed).toHaveBeenLastCalledWith("2026-12-06");
+  expect(submitted).toHaveBeenCalledTimes(1);
 
   await field.fill("31/02/2026");
   await userEvent.keyboard("{Enter}");
@@ -169,37 +170,30 @@ test("modal date fields accept typed dates and validate before native submission
 
   await field.fill("");
   await userEvent.keyboard("{Enter}");
-  expect(submitted).toHaveBeenLastCalledWith([""]);
   expect(changed).toHaveBeenLastCalledWith(null);
-  await page.getByRole("button", { name: "Reset", exact: true }).click();
-  await expect.element(field).toHaveValue("02/12/2026");
+  expect(submitted).toHaveBeenCalledTimes(2);
 });
 
-test("modal date fields preserve early calendar dates outside the typed input range", async () => {
-  const submitted = vi.fn<(date: FormDataEntryValue | null) => void>();
+test("modal date fields treat early calendar dates outside the typed input range as valid", async () => {
+  using submitted = vi.fn<() => void>();
   await page.render(
-    <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        submitted(new FormData(event.currentTarget).get("departure"));
-      }}
-    >
-      <DateField label="Departure" name="departure" defaultValue="0099-12-31" min="0001-01-01" />
-      <button type="submit">Save</button>
-    </form>,
+    <ValidationForm
+      component={DateField}
+      label="Departure"
+      initialValue="0099-12-31"
+      min="0001-01-01"
+      onSubmit={submitted}
+    />,
   );
   await page.getByRole("textbox", { name: "Departure" }).click();
   await page.getByRole("button", { name: "Save" }).click();
-  expect(submitted).toHaveBeenCalledWith("0099-12-31");
+  expect(submitted).toHaveBeenCalledOnce();
 });
 
-test("responsive date fields preserve uncontrolled selections across variants and native reset", async () => {
+test("responsive date fields keep the controlled value across variants", async () => {
   await page.viewport(1280, 900);
   await page.render(
-    <form>
-      <ResponsiveDatePicker label="Departure" defaultValue="2026-12-02" />
-      <button type="reset">Reset</button>
-    </form>,
+    <ControlledDate component={ResponsiveDatePicker} label="Departure" initialValue="2026-12-02" />,
   );
   const field = page.getByRole("textbox", { name: "Departure" });
   await field.fill("06/12/2026");
@@ -207,10 +201,8 @@ test("responsive date fields preserve uncontrolled selections across variants an
   await userEvent.keyboard("{Escape}");
   await page.viewport(800, 900);
   await expect.element(field).toHaveValue("06/12/2026");
-  await page.getByRole("button", { name: "Reset", exact: true }).click();
-  await expect.element(field).toHaveValue("02/12/2026");
   await page.viewport(1280, 900);
-  await expect.element(field).toHaveValue("02/12/2026");
+  await expect.element(field).toHaveValue("06/12/2026");
 });
 
 function DockedDateHarness() {

@@ -492,14 +492,13 @@ export function KeysetForm({
                   {...bem({ element: "profile" })}
                   label={copy.fields.profile}
                   leadingIcon={<MdSymbol>keyboard_keys</MdSymbol>}
-                  name={field.props.name}
                   ref={field.props.ref}
                   options={
                     field.input && !profileOptions.some((option) => option.value === field.input)
                       ? [...profileOptions, { value: field.input, label: field.input }]
                       : profileOptions
                   }
-                  value={field.input}
+                  value={field.input ?? ""}
                   onValueChange={field.onChange}
                   placeholder={copy.fields.profilePlaceholder}
                   required
@@ -561,7 +560,6 @@ export function KeysetForm({
                   <AutocompleteField
                     label={copy.fields.designers}
                     leadingIcon={<MdSymbol>person</MdSymbol>}
-                    name={field.props.name}
                     ref={field.props.ref}
                     options={[...designerOptions, ...missingOptions]}
                     multiple
@@ -591,7 +589,6 @@ export function KeysetForm({
               <AutocompleteField
                 label={copy.fields.statusOverride}
                 supportingText={copy.fields.statusOverrideHelp}
-                name={field.props.name}
                 ref={field.props.ref}
                 options={statusOptions}
                 value={field.input ?? "automatic"}
@@ -611,7 +608,6 @@ export function KeysetForm({
                 {...bem({ element: "ic-date", extra: dateDraftClass })}
                 leadingIcon={<MdSymbol>forum</MdSymbol>}
                 label={copy.fields.icDate}
-                name={field.props.name}
                 ref={field.props.ref}
                 value={field.input || null}
                 onValueChange={(value) => field.onChange(value ?? "")}
@@ -648,7 +644,6 @@ export function KeysetForm({
                       supportingText={copy.fields.profileDefaultHelp(
                         selectedProfile?.default_manufacturer,
                       )}
-                      name={field.props.name}
                       ref={field.props.ref}
                       options={
                         field.input &&
@@ -669,7 +664,6 @@ export function KeysetForm({
                       supportingText={copy.fields.profileDefaultHelp(
                         selectedProfile?.default_material,
                       )}
-                      name={field.props.name}
                       ref={field.props.ref}
                       options={
                         field.input &&
@@ -704,7 +698,6 @@ export function KeysetForm({
             <FileOrUrlInput
               ref={field.props.ref}
               label={copy.fields.thumbnail}
-              name={field.props.name}
               accept="image/*"
               value={field.input ?? null}
               onValueChange={(value) => {
@@ -779,11 +772,10 @@ export function KeysetForm({
                           className={dateDraftClass}
                           leadingIcon={<MdSymbol>start</MdSymbol>}
                           label={copy.fields.gbStart}
-                          name={dateField.props.name}
-                          precisionName={precisionField.props.name}
+                          ref={dateField.props.ref}
                           value={dateField.input ?? null}
                           onValueChange={dateField.onChange}
-                          precision={precisionField.input}
+                          precision={precisionField.input ?? "day"}
                           onPrecisionChange={precisionField.onChange}
                           disabled={form.isSubmitting}
                           error={f.getDeepError(form, { path: ["gb_launch"] }) ?? undefined}
@@ -798,7 +790,6 @@ export function KeysetForm({
                       {...bem({ element: "gb-end", extra: dateDraftClass })}
                       leadingIcon={<MdSymbol>horizontal_align_right</MdSymbol>}
                       label={copy.fields.gbEnd}
-                      name={field.props.name}
                       ref={field.props.ref}
                       value={field.input ?? null}
                       onValueChange={field.onChange}
@@ -824,11 +815,10 @@ export function KeysetForm({
                           className={dateDraftClass}
                           leadingIcon={<MdSymbol>share_eta</MdSymbol>}
                           label={copy.fields.eta}
-                          name={dateField.props.name}
-                          precisionName={precisionField.props.name}
+                          ref={dateField.props.ref}
                           value={dateField.input ?? null}
                           onValueChange={dateField.onChange}
-                          precision={precisionField.input}
+                          precision={precisionField.input ?? "day"}
                           onPrecisionChange={precisionField.onChange}
                           disabled={form.isSubmitting}
                           error={f.getDeepError(form, { path: ["eta"] }) ?? undefined}
@@ -845,11 +835,10 @@ export function KeysetForm({
                           className={dateDraftClass}
                           leadingIcon={<MdSymbol>history</MdSymbol>}
                           label={copy.fields.originalEta}
-                          name={dateField.props.name}
-                          precisionName={precisionField.props.name}
+                          ref={dateField.props.ref}
                           value={dateField.input ?? null}
                           onValueChange={dateField.onChange}
-                          precision={precisionField.input}
+                          precision={precisionField.input ?? "day"}
                           onPrecisionChange={precisionField.onChange}
                           disabled={form.isSubmitting}
                           error={f.getDeepError(form, { path: ["original_eta"] }) ?? undefined}
@@ -901,11 +890,10 @@ export function KeysetForm({
                               className={dateDraftClass}
                               leadingIcon={<MdSymbol>local_shipping</MdSymbol>}
                               label={copy.fields.shipDate}
-                              name={dateField.props.name}
-                              precisionName={precisionField.props.name}
+                              ref={dateField.props.ref}
                               value={dateField.input ?? null}
                               onValueChange={dateField.onChange}
-                              precision={precisionField.input}
+                              precision={precisionField.input ?? "day"}
                               onPrecisionChange={precisionField.onChange}
                               disabled={form.isSubmitting || shippedField.input !== true}
                               error={f.getDeepError(form, { path: ["ship_date"] }) ?? undefined}
@@ -941,7 +929,6 @@ export function KeysetForm({
             <MarkdownEditor
               leadingIcon={<MdSymbol>notes</MdSymbol>}
               label={copy.fields.notes}
-              name={field.props.name}
               ref={field.props.ref}
               value={field.input ?? ""}
               onValueChange={field.onChange}
@@ -956,7 +943,6 @@ export function KeysetForm({
             <FileOrUrlInput
               ref={field.props.ref}
               label={copy.fields.salesImage}
-              name={field.props.name}
               accept="image/*"
               value={field.input ?? null}
               onValueChange={(value) => field.onChange(value)}

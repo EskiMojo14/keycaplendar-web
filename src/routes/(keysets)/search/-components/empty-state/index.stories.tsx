@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import * as copy from "#/routes/(keysets)/search/-copy";
 import {
   ExternalLinkNavigationItem,
@@ -11,6 +13,17 @@ import { TopAppBar } from "#/shared/components/top-app-bar";
 import preview from "#storybook/preview";
 
 import { SearchEmptyState } from ".";
+
+function StorySearchBar({ label }: { label: string }) {
+  const [value, setValue] = useState("");
+  return (
+    <SearchBar
+      label={label}
+      value={value}
+      onChange={(event) => setValue(event.currentTarget.value)}
+    />
+  );
+}
 
 const meta = preview.meta({
   title: "Features/Search/Empty state",
@@ -33,7 +46,7 @@ const meta = preview.meta({
             </ExternalLinkNavigationItem>
           </NavigationRail>
         }
-        header={<TopAppBar search={<SearchBar label={copy.searchLabel} />} />}
+        header={<TopAppBar search={<StorySearchBar label={copy.searchLabel} />} />}
       >
         <Story />
       </NavigationRailLayout>

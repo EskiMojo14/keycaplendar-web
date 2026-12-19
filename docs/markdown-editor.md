@@ -32,22 +32,15 @@ function DescriptionEditor() {
 
 ## State and forms
 
-The caller can own `value` and handle `onValueChange(string)`, or omit `value`
-and supply an optional `defaultValue` (empty by default). `onValueChange` is
-optional. Use a string, including `""` for an empty controlled editor.
-Controlled updates also update Preview.
-The component doesn't save, fetch or upload content.
-Its local slice models Edit, Preview and revealing an invalid field, with one
-active formatting or validation message. Reset clears that editing state in
-one transition; native form value ownership remains separate.
+The editor is controlled: the caller owns `value` and handles
+`onValueChange(string)`, using `""` for an empty editor. Controlled updates also
+update Preview. The component doesn't save, fetch or upload content.
+Its local slice models the Edit and Preview tabs and whether a formatting
+action was rejected. Pass validation messages through `error`.
 
-`name`, `form`, `required`, `minLength`, `id`, `ref`, `maxLength`, `placeholder` and `onBlur` reach the native
-textarea. `className`, `style` and `dir` apply to the editor wrapper. A named,
-enabled textarea remains in form data while Preview is selected. Native
-validation reveals Edit and focuses the invalid textarea after any panel
-transition. Reset restores `defaultValue`, clears feedback and selects Edit,
-without emitting changes. Controlled values remain authoritative; cancelled
-resets preserve edits and the selected tab. See [Native forms](native-forms.md).
+`required`, `minLength`, `id`, `ref`, `maxLength`, `placeholder` and `onBlur` reach the
+native textarea. `className`, `style` and `dir` apply to the editor wrapper.
+See [Native forms](native-forms.md).
 The wrapper has a 400px minimum inline size, capped to the viewport width minus
 32px on narrow screens. The tab row spans the wrapper's full inline size.
 While Preview is selected, the editor is capped to its container's block size

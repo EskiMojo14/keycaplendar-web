@@ -166,7 +166,6 @@ function ProfileForm({ original }: ProfileFormProps) {
                 <AutocompleteField
                   label={copy.manufacturer}
                   variant="filled"
-                  name={field.props.name}
                   ref={field.props.ref}
                   options={
                     field.input &&
@@ -174,7 +173,7 @@ function ProfileForm({ original }: ProfileFormProps) {
                       ? [...manufacturerOptions, { value: field.input, label: field.input }]
                       : manufacturerOptions
                   }
-                  value={field.input}
+                  value={field.input ?? ""}
                   onValueChange={field.onChange}
                   disabled={form.isSubmitting}
                 />
@@ -185,14 +184,13 @@ function ProfileForm({ original }: ProfileFormProps) {
                 <AutocompleteField
                   label={copy.material}
                   variant="filled"
-                  name={field.props.name}
                   ref={field.props.ref}
                   options={
                     field.input && !materialOptions.some((option) => option.value === field.input)
                       ? [...materialOptions, { value: field.input, label: field.input }]
                       : materialOptions
                   }
-                  value={field.input}
+                  value={field.input ?? ""}
                   onValueChange={field.onChange}
                   disabled={form.isSubmitting}
                 />

@@ -1,4 +1,3 @@
-import { radEventListeners } from "rad-event-listeners";
 import { createRef } from "react";
 import type { ChangeEventHandler } from "react";
 import { expect, test, vi } from "vite-plus/test";
@@ -70,17 +69,10 @@ test("dropping files updates the native input and form data", async () => {
   ]);
 });
 
-test("a single-file field preserves its selection and feedback through a late-cancelled reset", async ({
-  onTestFinished,
-}) => {
+test("a single-file field rejects several dropped files and keeps its selection", async () => {
   const onChange = vi.fn<ChangeEventHandler<HTMLInputElement>>();
   const inputRef = createRef<HTMLInputElement>();
-  await page.render(
-    <form>
-      <FileInput label="Image" onChange={onChange} ref={inputRef} />
-      <button type="reset">Reset</button>
-    </form>,
-  );
+  await page.render(<FileInput label="Image" onChange={onChange} ref={inputRef} />);
   const input = page.getByLabelText("Image");
   await userEvent.upload(input, new File(["old"], "old.png"));
   const zone = page.getByText("Drag and drop a file here, or choose a file below.").element();
@@ -94,17 +86,6 @@ test("a single-file field preserves its selection and feedback through a late-ca
   await expect.element(input).toHaveAttribute("aria-invalid", "true");
   expect(inputRef.current?.files?.[0]?.name).toBe("old.png");
   expect(onChange).toHaveBeenCalledOnce();
-  const unsubscribe = radEventListeners(
-    document,
-    { reset: (event) => event.preventDefault() },
-    { once: true },
-  );
-  onTestFinished(unsubscribe);
-  await page.getByRole("button", { name: "Reset" }).click();
-  await expect.element(page.getByText("Choose one file at a time.")).toBeVisible();
-  expect(inputRef.current?.files?.[0]?.name).toBe("old.png");
-  await page.getByRole("button", { name: "Reset" }).click();
-  await expect.element(page.getByText("Choose one file at a time.")).not.toBeInTheDocument();
 });
 
 test("disabled fields do not accept dropped files", async () => {

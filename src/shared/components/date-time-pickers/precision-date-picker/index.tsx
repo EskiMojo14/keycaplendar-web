@@ -1,5 +1,4 @@
 import { parseDate } from "@internationalized/date";
-import { useRef } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { Button } from "#/shared/components/buttons/button";
@@ -11,7 +10,6 @@ import type {
   DatePrecision as ImpreciseDatePrecision,
   ImpreciseDatePickerProps,
 } from "#/shared/components/date-time-pickers/imprecise-date-picker";
-import { useNativeFormValue } from "#/shared/hooks/use-native-form-value";
 
 import * as copy from "./copy";
 
@@ -20,10 +18,8 @@ const bem = BEMHelper("precision-date-picker");
 export type DatePrecision = "day" | ImpreciseDatePrecision;
 
 export interface PrecisionDatePickerProps extends Omit<ImpreciseDatePickerProps, "precision"> {
-  precision?: DatePrecision;
-  defaultPrecision?: DatePrecision;
-  onPrecisionChange?: (precision: DatePrecision) => void;
-  precisionName?: string;
+  precision: DatePrecision;
+  onPrecisionChange: (precision: DatePrecision) => void;
 }
 
 function normaliseDate(value: IsoDate | null, precision: DatePrecision): IsoDate | null {
@@ -39,45 +35,26 @@ function normaliseDate(value: IsoDate | null, precision: DatePrecision): IsoDate
 
 export function PrecisionDatePicker({
   value,
-  defaultValue = null,
   onValueChange,
-  precision: precisionProp,
-  defaultPrecision = "day",
+  precision,
   onPrecisionChange,
+  ref,
   label = copy.date,
   leadingIcon,
   textFieldVariant,
-  name,
-  precisionName = name ? `${name}_precision` : undefined,
-  form,
   disabled,
   required,
   error,
   className,
 }: PrecisionDatePickerProps) {
-  // Keep the form association mounted when a different picker replaces the visible fields.
-  const precisionRef = useRef<HTMLInputElement>(null);
-  const { value: precision, setValue: setPrecision } = useNativeFormValue({
-    ref: precisionRef,
-    value: precisionProp,
-    defaultValue: defaultPrecision,
-    onValueChange: onPrecisionChange,
-  });
-  const { value: selectedValue, setValue } = useNativeFormValue({
-    ref: precisionRef,
-    value,
-    defaultValue,
-    onValueChange,
-  });
-  const date = normaliseDate(selectedValue, precision);
+  const date = normaliseDate(value, precision);
   const pickerProps = {
     value: date,
-    onValueChange: setValue,
+    onValueChange,
+    ref,
     label,
     leadingIcon,
     textFieldVariant,
-    name,
-    form,
     disabled,
     required,
     error,
@@ -85,8 +62,8 @@ export function PrecisionDatePicker({
 
   function changePrecision(next: DatePrecision) {
     const nextDate = normaliseDate(date, next);
-    setPrecision(next);
-    if (nextDate !== selectedValue) setValue(nextDate);
+    onPrecisionChange(next);
+    if (nextDate !== value) onValueChange(nextDate);
   }
 
   return (
@@ -129,14 +106,6 @@ export function PrecisionDatePicker({
       ) : (
         <ImpreciseDatePicker {...pickerProps} precision={precision} />
       )}
-      <input
-        ref={precisionRef}
-        type="hidden"
-        name={precisionName}
-        form={form}
-        value={precision}
-        disabled={disabled}
-      />
     </fieldset>
   );
 }
