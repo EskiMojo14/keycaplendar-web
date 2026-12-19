@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { extractNoteFacts, parseColourStatement, parseDateStatement, parseNoteDate } from "./notes";
+import {
+  extractNoteFacts,
+  legacyNoteToMarkdown,
+  parseColourStatement,
+  parseDateStatement,
+  parseNoteDate,
+} from "./notes";
 import { nameKey } from "./transform";
 
 const catalogue = new Map<string, ReadonlySet<string>>([
@@ -205,5 +211,53 @@ describe("extractNoteFacts", () => {
     const facts = extract("Designed by the creator of this site! :)  Shipped April 2021");
     expect(facts.issues).toStrictEqual([]);
     expect(facts.notes).toBe("Designed by the creator of this site! :)  Shipped April 2021");
+  });
+});
+
+describe("extractNoteFacts sculpts", () => {
+  it.each(["Sculpt: 1-1-2-3-4-4", "Sculpt 1-1-2-3-4-4."])("reads %s", (line) => {
+    const facts = extract(`${line}\nPricing to follow`);
+    expect(facts.sculpt).toBe("1-1-2-3-4-4");
+    expect(facts.notes).toBe("Pricing to follow");
+  });
+
+  it("keeps different sculpts in the note", () => {
+    const facts = extract("Sculpt: 1-1-2-3-4-4\nSculpt: 1-2-3-4-4-4");
+    expect(facts.sculpt).toBeUndefined();
+    expect(facts.notes).toBe("Sculpt: 1-1-2-3-4-4\nSculpt: 1-2-3-4-4-4");
+  });
+});
+
+describe("legacyNoteToMarkdown", () => {
+  it("keeps line breaks and turns bullet lines into a list", () => {
+    const note = [
+      "Typemachina's GB pricing (USD):",
+      "• Base $129",
+      "•Dark Alphas $79",
+      "Shipping extra",
+      "from the UK",
+    ].join("\n");
+    expect(legacyNoteToMarkdown(note)).toBe(
+      [
+        "Typemachina's GB pricing (USD):",
+        "",
+        "- Base $129",
+        "- Dark Alphas $79",
+        "",
+        "Shipping extra\\",
+        "from the UK",
+      ].join("\n"),
+    );
+  });
+
+  it("separates paragraphs at blank lines", () => {
+    expect(legacyNoteToMarkdown("First\n\nSecond")).toBe("First\n\nSecond");
+  });
+
+  it("escapes Markdown syntax in the text", () => {
+    expect(legacyNoteToMarkdown("# 1 *best* set\n1. not a list")).toBe(
+      String.raw`\# 1 \*best\* set\
+1\. not a list`,
+    );
   });
 });

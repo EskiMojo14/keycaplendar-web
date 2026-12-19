@@ -1,7 +1,7 @@
 import type { Enums, Tables } from "#types/supabase";
 
 import type { LegacyKeyset, LegacyVendor, RejectedSource } from "./legacy-source";
-import { extractNoteFacts, type KeysetColour } from "./notes";
+import { extractNoteFacts, type KeysetColour, legacyNoteToMarkdown } from "./notes";
 
 type DatePrecision = Enums<"date_precision">;
 
@@ -27,6 +27,7 @@ export type KeysetColumns = Pick<
   | "ship_date_precision"
   | "eta"
   | "eta_precision"
+  | "sculpt"
 >;
 
 export type ListingColumns = Pick<
@@ -277,6 +278,7 @@ export function mapLegacyKeyset(legacy: LegacyKeyset): MappedKeyset {
         ship_date_precision: null,
         eta: null,
         eta_precision: null,
+        sculpt: null,
       },
       designers,
       listings: legacy.vendors.map((vendor) => mapListing(vendor, issues)),
@@ -382,7 +384,8 @@ function applyNoteFacts(
     colourCatalogue,
     nameKey,
   });
-  keyset.columns.notes = facts.notes;
+  keyset.columns.notes = facts.notes === null ? null : legacyNoteToMarkdown(facts.notes);
+  keyset.columns.sculpt = facts.sculpt ?? null;
   keyset.columns.ship_date = facts.shipDate?.date ?? null;
   keyset.columns.ship_date_precision = facts.shipDate?.precision ?? null;
   keyset.columns.eta = facts.eta?.date ?? null;
