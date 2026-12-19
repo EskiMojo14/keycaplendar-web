@@ -8,6 +8,7 @@ import { Button } from "#/shared/components/buttons/button";
 import { ButtonGroup } from "#/shared/components/buttons/button-group";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { Dialog, DialogContent } from "#/shared/components/dialog";
+import { loadPreviewPalette } from "#/shared/components/prefs/use-preview-palette";
 import {
   loadSeedPalette,
   revealSeedColor,
@@ -232,7 +233,8 @@ function SeedColorEditor() {
 
   async function handlePresetSelect(hex: string, origin: HTMLElement) {
     if (hex !== selected || seedColor !== null || save.state.pendingColor !== undefined) return;
-    await loadSeedPalette(hex);
+    // The preview must render inside the reveal's update, so load its generator first.
+    await Promise.all([loadSeedPalette(hex), loadPreviewPalette()]);
     await revealSeedColor(origin, () => {
       setPreviewColor(hex);
       save.maybeExecute(hex);

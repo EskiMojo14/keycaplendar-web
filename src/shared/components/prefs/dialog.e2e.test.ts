@@ -213,6 +213,34 @@ test("a seed edit previews its palette before it is saved", async ({
   await expect(context).toHaveCookie("keycaplendar-seed_color", "%23cc8844");
 });
 
+test("the default preset reveals its palette before it is saved", async ({
+  page,
+  preferences,
+  context,
+}) => {
+  await page.clock.install();
+  await page.goto("/");
+  // Record the palette the reveal captures as its new state.
+  await page.evaluate(() => {
+    const start = document.startViewTransition.bind(document);
+    document.startViewTransition = (update) =>
+      start(async () => {
+        if (typeof update === "function") await update();
+        document.documentElement.dataset.revealedPalette = document.body.dataset.palette;
+      });
+  });
+  await preferences.open();
+  await preferences.seedTab.click();
+  await preferences.presetColours.click();
+  // Hold the debounced save, so only the preview can apply the colour.
+  await page.clock.pauseAt(Date.now() + 60_000);
+  await preferences.getPreset("teal").click();
+  await expect(page.locator("html")).toHaveAttribute("data-revealed-palette", "009688");
+  await expect(context).not.toHaveCookie("keycaplendar-seed_color");
+  await page.clock.resume();
+  await expect(context).toHaveCookie("keycaplendar-seed_color", "%23009688");
+});
+
 test("a seed edit is saved only after it settles", async ({ page, preferences, context }) => {
   await page.goto("/");
   await preferences.open();
