@@ -146,6 +146,10 @@ describe("mapLegacyKeyset", () => {
         notes: "Shipped April 2021",
         shipped: true,
         short_id: "aliasOne01",
+        ship_date: null,
+        ship_date_precision: null,
+        eta: null,
+        eta_precision: null,
       },
       designers: ["Olivia"],
       listings: [
@@ -154,9 +158,23 @@ describe("mapLegacyKeyset", () => {
           url: "https://novelkeys.com/olivia",
           regions: ["America", "Canada"],
           gb_end: "2026-03-01",
+          ship_date: null,
+          ship_date_precision: null,
+          eta: null,
+          eta_precision: null,
         },
-        { vendor_name: "Prototypist", url: null, regions: null, gb_end: null },
+        {
+          vendor_name: "Prototypist",
+          url: null,
+          regions: null,
+          gb_end: null,
+          ship_date: null,
+          ship_date_precision: null,
+          eta: null,
+          eta_precision: null,
+        },
       ],
+      colours: [],
       issues: [],
     });
   });
@@ -265,7 +283,7 @@ describe("transformLegacyKeysets", () => {
         }),
         legacyKeyset({ id: "legacy-two", designer: ["BOWL"], icDate: "" }),
       ],
-      { profiles: ["GMK"], designers: ["Bowl"], vendors: ["NovelKeys"] },
+      { profiles: ["GMK"], designers: ["Bowl"], vendors: ["NovelKeys"], colours: new Map() },
     );
     expect(result.keysets).toHaveLength(1);
     expect(result.keysets[0]).toMatchObject({
@@ -274,6 +292,30 @@ describe("transformLegacyKeysets", () => {
     });
     expect(result.rejected).toEqual([
       { legacyId: "legacy-two", reason: 'The IC date "" could not be read.' },
+    ]);
+  });
+  it("extracts note facts using the matched vendor names", () => {
+    const result = transformLegacyKeysets(
+      [
+        legacyKeyset({
+          notes: "Shipped March 2022 - Novel Keys\nSP colors: WAN, BBJ",
+          vendors: [{ name: "novelkeys", region: "America", storeLink: "" }],
+        }),
+        legacyKeyset({ id: "legacy-two", notes: "SP colors: BBJ" }),
+      ],
+      {
+        profiles: ["GMK"],
+        designers: [],
+        vendors: ["NovelKeys"],
+        colours: new Map([["Signature Plastics ABS", new Set(["WAN"])]]),
+      },
+    );
+    expect(result.keysets[0]).toMatchObject({
+      columns: { notes: null },
+      listings: [{ ship_date: "2022-03-01", ship_date_precision: "month" }],
+    });
+    expect(result.colours).toStrictEqual([
+      { system_name: "Signature Plastics ABS", color_code: "BBJ" },
     ]);
   });
 });

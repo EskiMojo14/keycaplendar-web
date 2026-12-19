@@ -4,6 +4,7 @@ import * as util from "node:util";
 import { unsafeKeys } from "#/utils";
 import type { Tables } from "#types/supabase";
 
+import type { KeysetColour } from "./notes";
 import type { ImportedKeyset, KeysetColumns, ListingColumns, ReviewIssue } from "./transform";
 
 export type CurrentListing = ListingColumns & Pick<Tables<"listings">, "listing_id">;
@@ -13,6 +14,7 @@ export interface CurrentKeyset extends KeysetColumns {
   seed_color: string | null;
   designers: Array<string>;
   listings: Array<CurrentListing>;
+  colours: Array<KeysetColour>;
 }
 
 export interface ListingChanges {
@@ -43,9 +45,7 @@ export function reconcileListings(
     if (!match) {
       changes.insert.push(listing);
     } else if (
-      match.url !== listing.url ||
-      match.gb_end !== listing.gb_end ||
-      !util.isDeepStrictEqual(match.regions, listing.regions)
+      unsafeKeys(listing).some((column) => !util.isDeepStrictEqual(match[column], listing[column]))
     ) {
       changes.update.push({ ...listing, listing_id: match.listing_id });
     }
@@ -70,6 +70,8 @@ export interface KeysetWrite {
   seedColor: string | null;
   designers: Array<string>;
   listings: ListingChanges;
+  /** Colours to add; existing colours are never removed. */
+  colours: Array<KeysetColour>;
   changedColumns: Array<keyof KeysetColumns>;
 }
 
@@ -133,13 +135,22 @@ export function planKeysetWrites({
       !util.isDeepStrictEqual(existing.designers.toSorted(), keyset.designers.toSorted());
     const listingsChanged =
       listings.insert.length + listings.update.length + listings.delete.length > 0;
+    const colours = keyset.colours.filter(
+      (colour) =>
+        !existing?.colours.some(
+          (assigned) =>
+            assigned.system_name === colour.system_name &&
+            assigned.color_code === colour.color_code,
+        ),
+    );
     if (
       existing &&
       importedIds.has(keysetId) &&
       thumbnailCopied &&
       !changedColumns.length &&
       !designersChanged &&
-      !listingsChanged
+      !listingsChanged &&
+      !colours.length
     ) {
       plan.unchanged++;
       continue;
@@ -154,6 +165,7 @@ export function planKeysetWrites({
       seedColor: thumbnailCopied ? existing.seed_color : null,
       designers: keyset.designers,
       listings,
+      colours,
       changedColumns,
     });
   }

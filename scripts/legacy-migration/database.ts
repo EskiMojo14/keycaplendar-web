@@ -2,6 +2,7 @@ import { batchQuery } from "#/shared/lib/supabase-pagination";
 import type { DatabaseClient } from "#e2e/fixtures/database";
 import type { AppSupabaseClient, TablesInsert } from "#types/supabase";
 
+import type { KeysetColour } from "./notes";
 import type { CurrentKeyset, KeysetWrite } from "./plan";
 import type { HeldSavedSet } from "./saved-sets";
 import { combineIssues, type ReviewIssue } from "./transform";
@@ -11,6 +12,8 @@ export interface CurrentState {
   profiles: Set<string>;
   designers: Set<string>;
   vendors: Set<string>;
+  /** Colour codes by system. */
+  colours: Map<string, Set<string>>;
   /** Keysets recorded as imported by an earlier run. */
   importedIds: Set<string>;
   accountEmails: Set<string>;
@@ -29,39 +32,57 @@ export async function readCurrentState(
   db: DatabaseClient,
   signal: AbortSignal,
 ): Promise<CurrentState> {
-  const [keysets, profiles, designers, vendors, importedIds, accounts] = await Promise.all([
-    batchQuery(
-      supabase
-        .from("keysets")
-        .select(
-          `id, short_id, profile, colorway, revision, status_override, ic_date, gb_launch,
+  const [keysets, profiles, designers, vendors, colours, importedIds, accounts] = await Promise.all(
+    [
+      batchQuery(
+        supabase
+          .from("keysets")
+          .select(
+            `id, short_id, profile, colorway, revision, status_override, ic_date, gb_launch,
           gb_launch_precision, gb_end, thumbnail, seed_color, details, sales_graph,
-          sales_graph_third_party, notes, shipped,
+          sales_graph_third_party, notes, shipped, ship_date, ship_date_precision, eta,
+          eta_precision,
           designs(designer_name),
-          listings(listing_id, vendor_name, url, regions, gb_end)`,
-        )
-        .order("id"),
-      signal,
-    ),
-    batchQuery(supabase.from("profiles").select("name").order("name"), signal),
-    batchQuery(supabase.from("designers").select("username").order("username"), signal),
-    batchQuery(supabase.from("vendors").select("name").order("name"), signal),
-    readImportedIds(db),
-    db.sql<{ email: string }>`
+          keyset_colors(system_name, color_code),
+          listings(listing_id, vendor_name, url, regions, gb_end, ship_date,
+            ship_date_precision, eta, eta_precision)`,
+          )
+          .order("id"),
+        signal,
+      ),
+      batchQuery(supabase.from("profiles").select("name").order("name"), signal),
+      batchQuery(supabase.from("designers").select("username").order("username"), signal),
+      batchQuery(supabase.from("vendors").select("name").order("name"), signal),
+      batchQuery(
+        supabase.from("colors").select("system_name, code").order("system_name").order("code"),
+        signal,
+      ),
+      readImportedIds(db),
+      db.sql<{ email: string }>`
       SELECT DISTINCT lower(email) AS email FROM auth.users WHERE email IS NOT NULL
     `,
-  ]);
+    ],
+  );
 
   return {
     keysets: new Map(
-      keysets.map(({ designs, ...keyset }) => [
+      keysets.map(({ designs, keyset_colors, ...keyset }) => [
         keyset.id,
-        { ...keyset, designers: designs.map((design) => design.designer_name) },
+        {
+          ...keyset,
+          designers: designs.map((design) => design.designer_name),
+          colours: keyset_colors,
+        },
       ]),
     ),
     profiles: new Set(profiles.map((profile) => profile.name)),
     designers: new Set(designers.map((designer) => designer.username)),
     vendors: new Set(vendors.map((vendor) => vendor.name)),
+    colours: colours.reduce((systems, colour) => {
+      const codes = systems.get(colour.system_name) ?? new Set<string>();
+      systems.set(colour.system_name, codes.add(colour.code));
+      return systems;
+    }, new Map<string, Set<string>>()),
     importedIds,
     accountEmails: new Set(accounts.rows.map((row) => row.email)),
   };
@@ -84,7 +105,13 @@ export async function createNames(
     profiles,
     designers,
     vendors,
-  }: { profiles: Array<string>; designers: Array<string>; vendors: Array<string> },
+    colours,
+  }: {
+    profiles: Array<string>;
+    designers: Array<string>;
+    vendors: Array<string>;
+    colours: Array<KeysetColour>;
+  },
 ) {
   await insertInBatches(profiles, (batch) =>
     supabase
@@ -113,6 +140,15 @@ export async function createNames(
       )
       .throwOnError(),
   );
+  await insertInBatches(colours, (batch) =>
+    supabase
+      .from("colors")
+      .upsert(
+        batch.map((colour) => ({ system_name: colour.system_name, code: colour.color_code })),
+        { onConflict: "system_name,code", ignoreDuplicates: true },
+      )
+      .throwOnError(),
+  );
 }
 
 async function inTransaction(db: DatabaseClient, work: () => Promise<void>) {
@@ -127,8 +163,9 @@ async function inTransaction(db: DatabaseClient, work: () => Promise<void>) {
 }
 
 /**
- * Writes a keyset with its designers and listings in one transaction, since a
- * keyset must have a designer when each transaction commits.
+ * Writes a keyset with its designers, listings and new colours in one
+ * transaction, since a keyset must have a designer when each transaction
+ * commits.
  */
 export async function writeKeyset(db: DatabaseClient, write: KeysetWrite) {
   const { keysetId: id, columns: c, designers, listings } = write;
@@ -137,14 +174,17 @@ export async function writeKeyset(db: DatabaseClient, write: KeysetWrite) {
       INSERT INTO public.keysets (
         id, profile, colorway, revision, status_override, ic_date, gb_launch,
         gb_launch_precision, gb_end, thumbnail, seed_color, details, sales_graph,
-        sales_graph_third_party, notes, shipped, short_id
+        sales_graph_third_party, notes, shipped, short_id, ship_date, ship_date_precision,
+        eta, eta_precision
       )
       VALUES (
         ${id}, ${c.profile}, ${c.colorway}, ${c.revision},
         ${c.status_override}::public.keyset_status, ${c.ic_date}::date, ${c.gb_launch}::date,
         ${c.gb_launch_precision}::public.date_precision, ${c.gb_end}::date, ${c.thumbnail},
         ${write.seedColor}, ${c.details}, ${c.sales_graph}, ${c.sales_graph_third_party},
-        ${c.notes}, ${c.shipped}, ${c.short_id}
+        ${c.notes}, ${c.shipped}, ${c.short_id}, ${c.ship_date}::date,
+        ${c.ship_date_precision}::public.date_precision, ${c.eta}::date,
+        ${c.eta_precision}::public.date_precision
       )
       ON CONFLICT (id) DO UPDATE SET
         profile = EXCLUDED.profile,
@@ -162,7 +202,11 @@ export async function writeKeyset(db: DatabaseClient, write: KeysetWrite) {
         sales_graph_third_party = EXCLUDED.sales_graph_third_party,
         notes = EXCLUDED.notes,
         shipped = EXCLUDED.shipped,
-        short_id = EXCLUDED.short_id
+        short_id = EXCLUDED.short_id,
+        ship_date = EXCLUDED.ship_date,
+        ship_date_precision = EXCLUDED.ship_date_precision,
+        eta = EXCLUDED.eta,
+        eta_precision = EXCLUDED.eta_precision
     `;
 
     await db.sql`
@@ -182,16 +226,37 @@ export async function writeKeyset(db: DatabaseClient, write: KeysetWrite) {
     for (const listing of listings.update) {
       await db.sql`
         UPDATE public.listings
-        SET url = ${listing.url}, regions = ${listing.regions}::text[], gb_end = ${listing.gb_end}::date
+        SET url = ${listing.url}, regions = ${listing.regions}::text[],
+          gb_end = ${listing.gb_end}::date, ship_date = ${listing.ship_date}::date,
+          ship_date_precision = ${listing.ship_date_precision}::public.date_precision,
+          eta = ${listing.eta}::date, eta_precision = ${listing.eta_precision}::public.date_precision
         WHERE listing_id = ${listing.listing_id} AND keyset_id = ${id}
       `;
     }
     for (const listing of listings.insert) {
       await db.sql`
-        INSERT INTO public.listings (keyset_id, vendor_name, url, regions, gb_end)
-        VALUES (${id}, ${listing.vendor_name}, ${listing.url}, ${listing.regions}::text[], ${listing.gb_end}::date)
+        INSERT INTO public.listings (
+          keyset_id, vendor_name, url, regions, gb_end, ship_date, ship_date_precision, eta,
+          eta_precision
+        )
+        VALUES (
+          ${id}, ${listing.vendor_name}, ${listing.url}, ${listing.regions}::text[],
+          ${listing.gb_end}::date, ${listing.ship_date}::date,
+          ${listing.ship_date_precision}::public.date_precision, ${listing.eta}::date,
+          ${listing.eta_precision}::public.date_precision
+        )
       `;
     }
+
+    await db.sql`
+      INSERT INTO public.keyset_colors (keyset_id, system_name, color_code)
+      SELECT ${id}::text, colour.system_name, colour.color_code
+      FROM unnest(
+        ${write.colours.map((colour) => colour.system_name)}::text[],
+        ${write.colours.map((colour) => colour.color_code)}::text[]
+      ) AS colour(system_name, color_code)
+      ON CONFLICT DO NOTHING
+    `;
 
     await db.sql`
       INSERT INTO private.legacy_keysets (keyset_id)
