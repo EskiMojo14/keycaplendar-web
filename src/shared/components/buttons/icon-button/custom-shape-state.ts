@@ -1,6 +1,5 @@
 import type { RoundedPolygon } from "@kyralabs/m3e-shapes";
-
-import type { useLocalSlice } from "#/shared/hooks/use-local-slice";
+import type { PayloadAction } from "@reduxjs/toolkit";
 
 interface ShapeTransition {
   id: number;
@@ -39,26 +38,23 @@ function transitionToTarget(state: ShapeState) {
 }
 
 export const shapeReducers = {
-  pointerPressed(state: ShapeState, action: useLocalSlice.PayloadAction<number>) {
+  pointerPressed(state: ShapeState, action: PayloadAction<number>) {
     state.pointerId = action.payload;
   },
-  pointerReleased(state: ShapeState, action: useLocalSlice.PayloadAction<number>) {
+  pointerReleased(state: ShapeState, action: PayloadAction<number>) {
     if (state.pointerId === action.payload) state.pointerId = null;
   },
-  keyPressed(state: ShapeState, action: useLocalSlice.PayloadAction<string>) {
+  keyPressed(state: ShapeState, action: PayloadAction<string>) {
     state.key = action.payload;
   },
-  keyReleased(state: ShapeState, action: useLocalSlice.PayloadAction<string>) {
+  keyReleased(state: ShapeState, action: PayloadAction<string>) {
     if (state.key === action.payload) state.key = null;
   },
   cancelled(state: ShapeState) {
     state.pointerId = null;
     state.key = null;
   },
-  targetChanged(
-    state: ShapeState,
-    action: useLocalSlice.PayloadAction<RoundedPolygon | undefined>,
-  ) {
+  targetChanged(state: ShapeState, action: PayloadAction<RoundedPolygon | undefined>) {
     state.target = action.payload;
     if (!state.target || !state.settled) {
       state.settled = state.target;
@@ -73,7 +69,7 @@ export const shapeReducers = {
     }
     transitionToTarget(state);
   },
-  transitionFinished(state: ShapeState, action: useLocalSlice.PayloadAction<FinishedTransition>) {
+  transitionFinished(state: ShapeState, action: PayloadAction<FinishedTransition>) {
     const transition = state.transition;
     if (
       !transition ||

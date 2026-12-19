@@ -1,3 +1,4 @@
+import type { PayloadAction } from "@reduxjs/toolkit";
 import { radEventListeners } from "rad-event-listeners";
 /*
  * Adapted from EskiMojo14/eskimojo at bb4776b4d2060e4dfebc57dc79dc37899b6cce3e.
@@ -17,9 +18,9 @@ import {
   type Ref,
 } from "react";
 import BEMHelper from "react-bem-helper";
+import { useLocalSlice } from "use-local-slice";
 
 import type { DensityPreference } from "#/shared/constants/preferences";
-import { useLocalSlice } from "#/shared/hooks/use-local-slice";
 import { mergeRefs } from "#/shared/lib/merge-refs";
 import { code } from "#/utils";
 
@@ -123,10 +124,7 @@ const initialDialogLifecycleState: DialogLifecycleState = {
 const dialogLifecycleSlice = {
   initialState: initialDialogLifecycleState,
   reducers: {
-    exitStarted(
-      state: DialogLifecycleState,
-      action: useLocalSlice.PayloadAction<string | undefined>,
-    ) {
+    exitStarted(state: DialogLifecycleState, action: PayloadAction<string | undefined>) {
       state.exitPhase = "closing";
       state.returnValue = action.payload;
     },

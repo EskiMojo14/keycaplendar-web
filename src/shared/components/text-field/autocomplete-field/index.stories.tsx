@@ -1,12 +1,13 @@
+import type { PayloadAction } from "@reduxjs/toolkit";
 import { useState } from "react";
 import { expect, fn, waitFor, within } from "storybook/test";
+import { useLocalSlice } from "use-local-slice";
 
 import { Button } from "#/shared/components/buttons/button";
 import { ButtonGroup } from "#/shared/components/buttons/button-group";
 import { FilterChip } from "#/shared/components/chip";
 import { MenuSheet } from "#/shared/components/menu";
 import { MdSymbol } from "#/shared/components/symbol";
-import { useLocalSlice } from "#/shared/hooks/use-local-slice";
 import preview from "#storybook/preview";
 
 import { AutocompleteField } from ".";
@@ -443,7 +444,7 @@ function ControlledExample() {
   const [selection, actions] = useLocalSlice({
     initialState,
     reducers: {
-      selected(draft, action: useLocalSlice.PayloadAction<ReadonlyArray<ProfileValue>>) {
+      selected(draft, action: PayloadAction<ReadonlyArray<ProfileValue>>) {
         draft.values = [...action.payload];
       },
     },

@@ -282,15 +282,15 @@ importers:
       dedent:
         specifier: ^1.7.2
         version: 1.7.2
+      immer:
+        specifier: ^11.2.14
+        version: 11.2.14
       interestfor:
         specifier: ^1.0.14
         version: 1.0.14
       material-colors:
         specifier: ^1.2.6
         version: 1.2.6
-      mutative:
-        specifier: ^2.0.2
-        version: 2.0.2
       normalize.css:
         specifier: ^8.0.1
         version: 8.0.1
@@ -5619,10 +5619,6 @@ packages:
         optional: true
       vite:
         optional: true
-
-  mutative@2.0.2:
-    resolution: {integrity: sha512-9mlCkp5FQ6eZ5LuKWVEgcrfhcm5P13jqPebLimb2OKGoziBOUzes8D3spqZ4WIOugAv9ZQMDNwh0LBueVGoYEg==}
-    engines: {node: '>=14.0'}
 
   mute-stream@3.0.0:
     resolution: {integrity: sha512-dkEJPVvun4FryqBmZ5KhDo0K9iDXAwn08tMLDinNdRBNPcYEDiWYysLcc6k3mjTMlbP9KyylvRpd4wFtwrT9rw==}
@@ -12416,8 +12412,6 @@ snapshots:
     transitivePeerDependencies:
       - '@types/node'
       - supports-color
-
-  mutative@2.0.2: {}
 
   mute-stream@3.0.0: {}
 

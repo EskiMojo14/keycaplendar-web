@@ -1,9 +1,10 @@
+import type { PayloadAction } from "@reduxjs/toolkit";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
+import { useLocalSlice } from "use-local-slice";
 
 import { Button } from "#/shared/components/buttons/button";
 import { Dialog, DialogContent } from "#/shared/components/dialog";
-import { useLocalSlice } from "#/shared/hooks/use-local-slice";
 
 import { ConfirmContext } from "./context";
 import type { ConfirmOptions } from "./context";
@@ -35,11 +36,11 @@ const initialState: ConfirmState = { phase: "idle", queue: [] };
 const confirmSlice = {
   initialState,
   reducers: {
-    requested(state: ConfirmState, action: useLocalSlice.PayloadAction<ConfirmPrompt>) {
+    requested(state: ConfirmState, action: PayloadAction<ConfirmPrompt>) {
       state.queue.push(action.payload);
       if (state.phase === "idle") state.phase = "open";
     },
-    cancelled(state: ConfirmState, action: useLocalSlice.PayloadAction<CancelledRequest>) {
+    cancelled(state: ConfirmState, action: PayloadAction<CancelledRequest>) {
       const { id, waitForClose } = action.payload;
       if (state.queue[0]?.id === id && waitForClose) {
         state.phase = "closing";
@@ -48,10 +49,10 @@ const confirmSlice = {
       state.queue = state.queue.filter((prompt) => prompt.id !== id);
       if (state.phase === "open" && state.queue.length === 0) state.phase = "idle";
     },
-    closingStarted(state: ConfirmState, action: useLocalSlice.PayloadAction<number>) {
+    closingStarted(state: ConfirmState, action: PayloadAction<number>) {
       if (state.queue[0]?.id === action.payload) state.phase = "closing";
     },
-    exitFinished(state: ConfirmState, action: useLocalSlice.PayloadAction<number>) {
+    exitFinished(state: ConfirmState, action: PayloadAction<number>) {
       if (state.queue[0]?.id !== action.payload) return;
       state.queue.shift();
       state.phase = state.queue.length > 0 ? "open" : "idle";

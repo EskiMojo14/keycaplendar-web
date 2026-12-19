@@ -3,8 +3,8 @@ import type { RoundedPolygon } from "@kyralabs/m3e-shapes";
 import { radEventListeners } from "rad-event-listeners";
 import { useEffect, useId, useRef, useState, type DOMAttributes } from "react";
 import BEMHelper from "react-bem-helper";
+import { useLocalSlice } from "use-local-slice";
 
-import { useLocalSlice } from "#/shared/hooks/use-local-slice";
 import { durationInMilliseconds } from "#/shared/styles/motion/time";
 
 import { initialShapeState, shapeReducers } from "./custom-shape-state";

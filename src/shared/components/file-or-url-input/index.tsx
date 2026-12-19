@@ -1,15 +1,16 @@
+import type { PayloadAction } from "@reduxjs/toolkit";
 import { radEventListeners } from "rad-event-listeners";
 import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef } from "react";
 import type { ReactNode, Ref } from "react";
 import BEMHelper from "react-bem-helper";
 import { flushSync } from "react-dom";
+import { useLocalSlice } from "use-local-slice";
 
 import { Button } from "#/shared/components/buttons/button";
 import { ButtonGroup } from "#/shared/components/buttons/button-group";
 import { FileInput } from "#/shared/components/file-input";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field";
-import { useLocalSlice } from "#/shared/hooks/use-local-slice";
 import { useNativeFormReset } from "#/shared/hooks/use-native-form-value";
 import { mergeRefs } from "#/shared/lib/merge-refs";
 
@@ -27,13 +28,10 @@ interface SourceSelectionState {
 }
 
 const selectionReducers = {
-  sourceSelected(state: SourceSelectionState, action: useLocalSlice.PayloadAction<InputSource>) {
+  sourceSelected(state: SourceSelectionState, action: PayloadAction<InputSource>) {
     state.selectedSource = action.payload;
   },
-  valueSourceChanged(
-    state: SourceSelectionState,
-    action: useLocalSlice.PayloadAction<InputSource>,
-  ) {
+  valueSourceChanged(state: SourceSelectionState, action: PayloadAction<InputSource>) {
     state.valueSource = action.payload;
     state.selectedSource = action.payload;
   },
