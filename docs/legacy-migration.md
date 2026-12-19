@@ -70,13 +70,15 @@ gcloud iam workload-identity-pools providers create-oidc keycaplendar-web \
 gcloud iam service-accounts add-iam-policy-binding \
   legacy-migration@keycaplendar.iam.gserviceaccount.com --project=keycaplendar \
   --role=roles/iam.workloadIdentityUser \
-  --member="principal://iam.googleapis.com/projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/github/subject/repo:EskiMojo14/keycaplendar-web:environment:production"
+  --member="principal://iam.googleapis.com/projects/422111576432/locations/global/workloadIdentityPools/github/subject/repo:EskiMojo14/keycaplendar-web:environment:production"
 ```
 
-Replace `PROJECT_NUMBER` with the project's number from
-`gcloud projects describe keycaplendar --format='value(projectNumber)'`. The
-provider's resource name is
-`projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/github/providers/keycaplendar-web`.
+`422111576432` is the `keycaplendar` project's number, which identifies the
+project and is not secret. The provider's resource name, the value of
+`GCP_WORKLOAD_IDENTITY_PROVIDER`, is
+`projects/422111576432/locations/global/workloadIdentityPools/github/providers/keycaplendar-web`,
+and `GCP_SERVICE_ACCOUNT` is
+`legacy-migration@keycaplendar.iam.gserviceaccount.com`.
 
 To restore a backup, download and decrypt it with the run's ID, which is in
 the run's URL. gpg asks for the passphrase:
