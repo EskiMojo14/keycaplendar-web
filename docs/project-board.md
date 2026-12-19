@@ -30,9 +30,27 @@ milestones are unused.
 | Done        | Merged or resolved.                                                              |
 | Not planned | Closed without being done.                                                       |
 
-Move an item when its state changes, not at the end of a session. Set draft
-pull requests to In progress, not In review, and move them to In review once
+Move an item when its state changes, not at the end of a session. Draft
+pull requests belong in In progress, not In review, and move to In review once
 they're marked ready for review.
+
+## Pull request automation
+
+The **Project board** workflow (`.github/workflows/project-board.yml`) adds
+each authored pull request to the board when it's opened or reopened, and sets
+its status from its draft state: In progress for drafts, In review otherwise.
+It updates the status again whenever a pull request is marked ready for review
+or converted to a draft. It skips Dependabot pull requests and `chore/bump-*`
+branches.
+
+The workflow authenticates with the `PROJECT_BOARD_TOKEN` repository secret, a
+classic personal access token with the `project` scope. The default
+`GITHUB_TOKEN` can't write to a project owned by a user account, and
+fine-grained tokens can't be given access to one. The repository is public, so
+reading pull requests needs no further scopes.
+
+Check the workflow's run if a pull request's status looks wrong. Issues and
+closed or merged pull requests still rely on the built-in workflows below.
 
 ## Built-in workflows
 
@@ -43,8 +61,8 @@ configured in the board's settings and aren't visible through the API, so
 don't rely on them without checking the result. In practice:
 
 - Opening a pull request with `Fixes #123` moves the linked issue to In review.
-- New pull requests haven't been added automatically. Pull requests opened
-  with `gh pr create` or `gh stack submit` have to be added by hand.
+- The built-in auto-add hasn't added new pull requests. The pull request
+  automation above adds them instead.
 - Check that merged pull requests and closed issues reach Done or Not planned.
 
 ## Updating the board from the command line
@@ -66,8 +84,8 @@ board, so it's safe to run again. List the board's current state with
 
 ## Stacked pull requests
 
-`gh stack submit` creates and updates pull requests but doesn't touch the
-board. After submitting, add any new pull requests in the stack and set their
-status: `gh stack submit --auto` creates drafts, which go to In progress, and
-`--open` creates pull requests ready for review, which go to In review. Each
-layer's linked issues move as that layer's pull request is opened and merged.
+`gh stack submit` doesn't touch the board itself, but the pull request
+automation picks up each pull request it opens: `gh stack submit --auto`
+creates drafts, which go to In progress, and `--open` creates pull requests
+ready for review, which go to In review. Each layer's linked issues move as
+that layer's pull request is opened and merged.

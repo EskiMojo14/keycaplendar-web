@@ -51,9 +51,10 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
   otherwise rewrite published history.
 - If you find a bug unrelated to the changes you’re making, mention it briefly
   and open a new issue to track it. Don’t stop to fix it.
-- Keep the [project board](docs/project-board.md) current. Add every issue and
-  authored pull request you open, including stacked pull requests, and update
-  its status when its state changes.
+- Keep the [project board](docs/project-board.md) current. Add every issue you
+  open and update its status when its state changes. A workflow adds authored
+  pull requests and keeps their status in step with their draft state; check
+  that it did.
 
 ## Generated files
 

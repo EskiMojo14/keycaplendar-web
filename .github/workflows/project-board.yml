@@ -1,0 +1,44 @@
+name: Project board
+
+# Keeps authored pull requests on the project board, with a Status that follows
+# their draft state. GitHub's built-in project workflows can't react to draft
+# changes, and they handle merging and closing. See docs/project-board.md.
+on:
+  # pull_request_target gives pull requests from forks access to the token. The
+  # job never checks out or runs pull request code.
+  pull_request_target:
+    types: [opened, reopened, ready_for_review, converted_to_draft]
+
+permissions: {}
+
+concurrency:
+  group: project-board-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  status:
+    # Dependabot and toolchain bump pull requests aren't tracked.
+    if: >-
+      github.event.pull_request.user.login != 'dependabot[bot]' &&
+      !startsWith(github.event.pull_request.head.ref, 'chore/bump-')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Add to the board and set its status
+        env:
+          GH_TOKEN: ${{ secrets.PROJECT_BOARD_TOKEN }}
+          OWNER: EskiMojo14
+          PROJECT_NUMBER: 1
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          STATUS: ${{ github.event.pull_request.draft && 'In progress' || 'In review' }}
+        run: |
+          project_id="$(gh project view "$PROJECT_NUMBER" --owner "$OWNER" --format json --jq .id)"
+          fields="$(gh project field-list "$PROJECT_NUMBER" --owner "$OWNER" --format json)"
+          field_id="$(jq -er '.fields[] | select(.name == "Status") | .id' <<< "$fields")"
+          option_id="$(jq -er --arg status "$STATUS" \
+            '.fields[] | select(.name == "Status") | .options[] | select(.name == $status) | .id' \
+            <<< "$fields")"
+          # item-add returns the existing item when the pull request is already on the board.
+          item_id="$(gh project item-add "$PROJECT_NUMBER" --owner "$OWNER" --url "$PR_URL" --format json --jq .id)"
+          gh project item-edit --project-id "$project_id" --id "$item_id" \
+            --field-id "$field_id" --single-select-option-id "$option_id"
+          echo "Set $PR_URL to $STATUS."
