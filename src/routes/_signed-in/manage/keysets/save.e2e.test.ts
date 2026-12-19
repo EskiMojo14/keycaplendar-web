@@ -11,7 +11,14 @@ import {
 } from "#e2e/fixtures";
 import { katLich } from "#test/common/fixtures/keysets";
 
+import { keysetImageBucket } from "./-image-paths";
+
 const test = base.extend(authenticationFixtures).extend(databaseFixtures).extend(supabaseFixtures);
+
+/** The path of a stored keyset image within its bucket. */
+function storedPath(url: string) {
+  return new URL(url).pathname.split(`/object/public/${keysetImageBucket}/`)[1];
+}
 
 test("creates a keyset with an uploaded image and retains that image on edit", async ({
   page,
@@ -25,7 +32,7 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
   const suffix = crypto.randomUUID();
   const colourway = `New ${suffix}`;
   const editedColourway = `Edited ${suffix}`;
-  const bucket = supabaseAdmin.storage.from("keyset-images");
+  const bucket = supabaseAdmin.storage.from(keysetImageBucket);
   testStack.defer(async () => {
     const { data: keysets } = await supabaseAdmin
       .from("keysets")
@@ -39,7 +46,7 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
         ...(sales_graph ? [sales_graph] : []),
         ...(supplemental_images ?? []),
       ])
-      .map((url) => new URL(url).pathname.split("/").at(-1))
+      .map(storedPath)
       .filter((path) => path !== undefined);
     if (!paths.length) return;
     const { error } = await bucket.remove(paths);
@@ -148,9 +155,11 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
     .throwOnError();
   expect(count).toBe(1);
   expect(created.sculpt).toBe("R-1 / R2--R3");
-  expect(new URL(created.thumbnail).pathname).toMatch(
-    /\/object\/public\/keyset-images\/[^/]+\.png$/,
-  );
+  expect(storedPath(created.thumbnail)).toMatch(/^thumbnails\/[^/]+\.png$/);
+  expect(storedPath(created.sales_graph ?? "")).toMatch(/^sales-graphs\//);
+  expect(created.supplemental_images.map(storedPath)).toEqual([
+    expect.stringMatching(/^supplemental-images\//),
+  ]);
   expect(created.seed_color).toMatch(/^#[a-f0-9]{6}$/);
   const image = await request.get(created.thumbnail);
   expect(image.ok()).toBe(true);
@@ -187,7 +196,7 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
   expect(edited.seed_color).toBe(created.seed_color);
 
   testStack.defer(async () => {
-    const path = new URL(created.thumbnail).pathname.split("/").at(-1);
+    const path = storedPath(created.thumbnail);
     if (!path) throw new Error("Missing original thumbnail path");
     const { error } = await bucket.remove([path]);
     if (error) throw error;
