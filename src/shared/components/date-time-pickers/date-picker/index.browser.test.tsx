@@ -500,11 +500,15 @@ test("responsive date picker docks on laptops and switches to a modal on smaller
   await userEvent.click(page.getByRole("button", { name: "Choose date" }));
   await expect.element(page.getByRole("dialog", { name: "Calendar" })).toBeVisible();
   await userEvent.keyboard("{Escape}");
+  await expect.element(dateField).toHaveFocus();
 
+  // The focused field keeps its variant, so a resize can't discard the draft.
   await page.viewport(1239, 800);
   await dateField.fill("03/12/2026");
+  await expect.element(dateField).toHaveFocus();
   await userEvent.tab();
   await expect.element(dateField).toHaveValue("03/12/2026");
+  await expect.element(dateField).not.toHaveFocus();
   await userEvent.click(page.getByRole("button", { name: "Choose date" }));
   await expect.element(page.getByRole("button", { name: "OK" })).toBeVisible();
 });
