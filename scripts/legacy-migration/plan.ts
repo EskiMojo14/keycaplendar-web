@@ -6,7 +6,13 @@ import { unsafeKeys } from "#/utils";
 import type { Tables } from "#types/supabase";
 
 import type { KeysetColour } from "./notes";
-import type { ImportedKeyset, KeysetColumns, ListingColumns, ReviewIssue } from "./transform";
+import type {
+  ImportedKeyset,
+  KeysetColumns,
+  KeysetPrice,
+  ListingColumns,
+  ReviewIssue,
+} from "./transform";
 
 export type CurrentListing = ListingColumns & Pick<Tables<"listings">, "listing_id">;
 
@@ -16,6 +22,7 @@ export interface CurrentKeyset extends KeysetColumns {
   designers: Array<string>;
   listings: Array<CurrentListing>;
   colours: Array<KeysetColour>;
+  prices: Array<KeysetPrice>;
 }
 
 export interface ListingChanges {
@@ -80,6 +87,8 @@ export interface KeysetWrite {
   listings: ListingChanges;
   /** Colours to add; existing colours are never removed. */
   colours: Array<KeysetColour>;
+  /** Prices to add or update; existing prices are never removed. */
+  prices: Array<KeysetPrice>;
   changedColumns: Array<keyof KeysetColumns>;
 }
 
@@ -157,6 +166,16 @@ export function planKeysetWrites({
             assigned.color_code === colour.color_code,
         ),
     );
+    const prices = keyset.prices.filter(
+      (price) =>
+        !existing?.prices.some(
+          (stored) =>
+            stored.vendor_name === price.vendor_name &&
+            stored.name === price.name &&
+            stored.currency === price.currency &&
+            Number(stored.amount) === Number(price.amount),
+        ),
+    );
     if (
       existing &&
       importedIds.has(keysetId) &&
@@ -164,7 +183,8 @@ export function planKeysetWrites({
       !changedColumns.length &&
       !designersChanged &&
       !listingsChanged &&
-      !colours.length
+      !colours.length &&
+      !prices.length
     ) {
       plan.unchanged++;
       continue;
@@ -179,6 +199,7 @@ export function planKeysetWrites({
       designers: keyset.designers,
       listings,
       colours,
+      prices,
       changedColumns,
     });
   }

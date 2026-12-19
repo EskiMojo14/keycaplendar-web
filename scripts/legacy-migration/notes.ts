@@ -200,6 +200,104 @@ export interface ListingDates {
 
 const sculptLine = /^sculpt:?\s+(\S.*?)\.?$/i;
 
+export interface NotePrice {
+  /** The listing the price belongs to, by its index in the keyset's listings. */
+  listingIndex?: number;
+  name: string;
+  /** The exact decimal amount. */
+  amount: string;
+  currency: string;
+}
+
+const priceHeading =
+  /^(?:(.+?)\s+)??(?:(?:gb|group buy|pre-order)\s+)?(?:pricing|prices)(?:\s*\(([^)]*)\))?:?$/i;
+const vendorPossessive = /'s?$/;
+const currencyCode = /^[A-Z]{3}$/;
+const priceItem =
+  /^(?:[•·▪◦]\s*|[-*]\s+)?([^$€£@\\]+?)\s*[:–—-]?\s*([$€£])\s?(\d{1,5}(?:\.\d{1,2})?)$/;
+const currencySymbol = /[$€£]/;
+const symbolCurrencies: Record<string, ReadonlySet<string>> = {
+  $: new Set(["USD", "CAD", "AUD", "NZD", "SGD", "HKD"]),
+  "€": new Set(["EUR"]),
+  "£": new Set(["GBP"]),
+};
+const nonItemNames = /^(?:pricing|prices?|total|shipping)$/i;
+
+/**
+ * Reads price blocks: a heading such as `NovelKeys' GB pricing (USD):`
+ * followed by one `Kit $129` line per kit. A block is read only when its
+ * currency is given, its vendor (if named) matches exactly one listing and
+ * every line is a single price; otherwise it stays in the note with an issue.
+ * Returns the indices of the lines read.
+ */
+function readPriceBlocks({
+  lines,
+  vendorKeys,
+  nameKey,
+  facts,
+}: {
+  lines: ReadonlyArray<string>;
+  vendorKeys: ReadonlyArray<string>;
+  nameKey: (name: string) => string;
+  facts: NoteFacts;
+}) {
+  const read = new Set<number>();
+  const keys = new Set<string>();
+  for (const [start, heading] of lines.entries()) {
+    const match = priceHeading.exec(heading);
+    if (!match) continue;
+    let end = start + 1;
+    while (end < lines.length && lines[end] && currencySymbol.test(lines[end]!)) end++;
+    const items = lines.slice(start + 1, end);
+    if (!items.length) continue;
+
+    const unread = (reason: string) =>
+      facts.issues.push({
+        reason: "legacy_note_prices_unread",
+        details: `The prices under "${heading}" stayed in the note because ${reason}.`,
+      });
+    const currency = match[2]?.trim();
+    if (!currency || !currencyCode.test(currency)) {
+      unread("the heading does not give a three-letter currency code");
+      continue;
+    }
+    const vendor = match[1]?.replace(vendorPossessive, "").trim();
+    let listingIndex: number | undefined;
+    if (vendor) {
+      const matches = vendorKeys.flatMap((key, index) => (key === nameKey(vendor) ? [index] : []));
+      if (matches.length !== 1) {
+        unread(`${vendor} does not match exactly one of the keyset's listings`);
+        continue;
+      }
+      listingIndex = matches[0];
+    }
+
+    const prices: Array<NotePrice> = [];
+    const unclear = items.find((item) => {
+      const price = priceItem.exec(item);
+      if (!price || !symbolCurrencies[price[2]!]?.has(currency)) return true;
+      const name = price[1]!.trim();
+      const key = `${listingIndex ?? ""}\0${nameKey(name)}\0${currency}`;
+      if (!name || nonItemNames.test(name) || keys.has(key)) return true;
+      keys.add(key);
+      prices.push({
+        ...(listingIndex === undefined ? {} : { listingIndex }),
+        name,
+        amount: price[3]!,
+        currency,
+      });
+      return false;
+    });
+    if (unclear !== undefined) {
+      unread(`"${unclear}" is not a single price in ${currency}`);
+      continue;
+    }
+    facts.prices.push(...prices);
+    for (let index = start; index < end; index++) read.add(index);
+  }
+  return read;
+}
+
 export interface NoteFacts {
   /** The note without the extracted facts, or `null` when nothing remains. */
   notes: string | null;
@@ -209,6 +307,7 @@ export interface NoteFacts {
   /** Dates for listings, by their index in the keyset's listings. */
   listingDates: Map<number, ListingDates>;
   colours: Array<KeysetColour>;
+  prices: Array<NotePrice>;
   issues: Array<ReviewIssue>;
 }
 
@@ -242,15 +341,24 @@ export function extractNoteFacts({
   colourCatalogue: ReadonlyMap<string, ReadonlySet<string>>;
   nameKey: (name: string) => string;
 }): NoteFacts {
-  const facts: NoteFacts = { notes, listingDates: new Map(), colours: [], issues: [] };
+  const facts: NoteFacts = {
+    notes,
+    listingDates: new Map(),
+    colours: [],
+    prices: [],
+    issues: [],
+  };
   if (!notes) return facts;
 
   const lines = notes.split(lineBreak).map((line) => line.trim());
   const replacements = new Map<number, string>();
+  const priceLines = readPriceBlocks({ lines, vendorKeys, nameKey, facts });
+  for (const lineIndex of priceLines) replacements.set(lineIndex, "");
   const candidates: Array<Candidate> = [];
 
   const sculpts = new Map<number, string>();
   for (const [lineIndex, line] of lines.entries()) {
+    if (priceLines.has(lineIndex)) continue;
     const sculpt = sculptLine.exec(line)?.[1];
     if (sculpt !== undefined) {
       sculpts.set(lineIndex, sculpt);
