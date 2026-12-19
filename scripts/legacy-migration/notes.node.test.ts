@@ -313,10 +313,30 @@ describe("extractNoteFacts prices", () => {
     expect(reasons(facts)).toStrictEqual(["legacy_note_prices_unread"]);
   });
 
-  it("leaves a price without a heading in the note", () => {
-    const facts = extract("GB price $180 USD");
+  it("leaves a price without a heading in the note for review", () => {
+    const facts = extract("GB price $180 USD\nShipped April 2021");
     expect(facts.prices).toStrictEqual([]);
     expect(facts.notes).toBe("GB price $180 USD");
-    expect(facts.issues).toStrictEqual([]);
+    expect(facts.issues).toStrictEqual([
+      {
+        reason: "legacy_note_prices_unread",
+        details: 'Other prices stayed in the note: "GB price $180 USD".',
+      },
+    ]);
+  });
+
+  it("explains every price left in the note in one issue", () => {
+    const facts = extract("GB pricing:\n• Base $129\n\nSold for 200 EUR in 2023");
+    expect(facts.issues).toStrictEqual([
+      {
+        reason: "legacy_note_prices_unread",
+        details:
+          'The prices under "GB pricing:" stayed in the note because the heading does not give a three-letter currency code. Other prices stayed in the note: "Sold for 200 EUR in 2023".',
+      },
+    ]);
+  });
+
+  it("raises no issue when every price is read", () => {
+    expect(extract("Pricing (USD):\n• Base $129").issues).toStrictEqual([]);
   });
 });

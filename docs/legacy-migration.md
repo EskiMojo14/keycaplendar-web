@@ -107,7 +107,9 @@ the note.
   The list stays in the note, with a review issue, unless the heading gives a
   currency, any vendor matches exactly one listing, and every line is a single
   price; tiers, minimum orders, ranges, cancelled kits and second currencies
-  all leave it for review.
+  all leave it for review. Any other price, such as a one-line
+  `GB price $180 USD`, also stays in the note for review. One issue per keyset
+  lists every price left in its note.
 - `Sculpt: <rows>` sets the keyset's sculpt. Different sculpts in one note all
   stay in the note.
 - `<system> colors: <codes>` assigns colours in that system: `GMK`, `SP` or
