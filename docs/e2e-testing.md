@@ -120,7 +120,10 @@ server can remain on port 3001; free port 3002 before testing because the suite
 never reuses a server that could point at a hosted project. Restart local
 Supabase after updating its redirect allowlist. CI runs E2E alongside the
 other tests, split by test file into three parallel shard jobs. Each shard
-starts its own local Supabase and runs `vp run test:e2e --shard=<n>/3`,
+starts its own local Supabase, without the services the suite doesn't use,
+such as Realtime, Studio and analytics, to limit registry pulls. A failed
+start is retried once after a clean stop. Each shard then runs
+`vp run test:e2e --shard=<n>/3`,
 uploading its failure traces as a separately numbered artifact. The required
 `End-to-end tests` check passes only when every shard passes.
 The E2E and browser-test jobs use the same Playwright browser cache key; each

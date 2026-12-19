@@ -82,11 +82,25 @@ jobs:
           chromium: "true"
 
       - name: Start local Supabase for end-to-end tests
-        # Image pull progress is only useful when startup fails.
+        # Skipping services the tests don't use cuts image pulls, which can hit
+        # the registry's rate limit when several runs start at once. A failed
+        # pull can leave a half-started stack holding ports, so retry once
+        # from a clean stop. Image pull progress is only useful on failure.
         run: |
-          if ! vpx supabase start > "$RUNNER_TEMP/supabase-start.log" 2>&1; then
+          start_supabase() {
+            vpx supabase start \
+              -x realtime,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor \
+              > "$RUNNER_TEMP/supabase-start.log" 2>&1
+          }
+          if ! start_supabase; then
             cat "$RUNNER_TEMP/supabase-start.log"
-            exit 1
+            echo "::warning::Local Supabase failed to start; retrying once."
+            vpx supabase stop --no-backup
+            sleep 30
+            if ! start_supabase; then
+              cat "$RUNNER_TEMP/supabase-start.log"
+              exit 1
+            fi
           fi
         env:
           SUPABASE_AUTH_EXTERNAL_GITHUB_CLIENT_ID: e2e-unused
