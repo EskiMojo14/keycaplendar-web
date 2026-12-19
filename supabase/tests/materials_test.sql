@@ -15,8 +15,8 @@ VALUES ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'editor');
 
 SELECT results_eq(
   $$SELECT name FROM public.materials ORDER BY name$$,
-  $$VALUES ('ABS'::text), ('Aluminum'), ('PBT')$$,
-  'ABS, Aluminum, and PBT are seeded materials'
+  $$VALUES ('ABS'::text), ('Aluminium'), ('PBT')$$,
+  'ABS, Aluminium, and PBT are seeded materials'
 );
 SELECT is(
   (SELECT material FROM public.keysets WHERE id = 'material-unset'),
@@ -39,7 +39,7 @@ SELECT throws_ok(
 SET LOCAL ROLE anon;
 SELECT results_eq(
   $$SELECT name FROM public.materials ORDER BY name$$,
-  $$VALUES ('ABS'::text), ('Aluminum'), ('PBT')$$,
+  $$VALUES ('ABS'::text), ('Aluminium'), ('PBT')$$,
   'anonymous users can read the material catalogue'
 );
 SELECT throws_ok(

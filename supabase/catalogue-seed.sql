@@ -509,7 +509,6 @@ VALUES
   ('MTNU'),
   ('MBK'),
   ('SWS'),
-  ('SA-R3'),
   ('PBS'),
   ('MT3'),
   ('WS'),
@@ -680,7 +679,7 @@ VALUES
   ('1r3M4AAaoX5SrVa4r0yF', 'GMK', 'Jacque$', '2020-09-16', NULL, NULL, 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FgmkJacque.png?alt=media&token=d5d0f8b3-60a7-4a57-87fd-4eee251e070d', 'https://geekhack.org/index.php?topic=108640.0', '8DZLqbQWCe', 'month', false, '#dcb2bc'),
   ('1roTkiD7V6QlSWR84RDf', 'SWS', 'FAN U.C', '2026-05-06', NULL, NULL, 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FdcsFanUcT20261014041837.png?alt=media&token=10bde934-9ddf-474b-aede-c26918f9ec5e', 'https://keyatlas.io/projects/ic-sws-fan-uc', 'MClVVVxFeX', 'day', false, '#475a61'),
   ('1t49iHcNXtH3WUND6a1h', 'GMK', 'JAGS', '2021-03-01', '2021-07-24', '2021-08-24', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FgmkJagsT20210301144163.png?alt=media&token=0968f966-8f71-411f-97d8-891d9d82578d', 'https://geekhack.org/index.php?topic=113937.0', 's5wC0ATAH3', 'day', true, '#a3acb7'),
-  ('1vgWYnyy6914FvGgL5ax', 'SA-R3', '1976', '2014-11-22', '2015-02-05', '2015-03-12', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FsaR31976T20240905052602.png?alt=media&token=1d2acd11-e804-49ea-8509-7fdc5159bef2', 'https://geekhack.org/index.php?topic=65935.0', 'eGlFXrtx4b', 'day', true, '#e9411a'),
+  ('1vgWYnyy6914FvGgL5ax', 'SA', '1976', '2014-11-22', '2015-02-05', '2015-03-12', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FsaR31976T20240905052602.png?alt=media&token=1d2acd11-e804-49ea-8509-7fdc5159bef2', 'https://geekhack.org/index.php?topic=65935.0', 'eGlFXrtx4b', 'day', true, '#e9411a'),
   ('1x3BabYOybVX5wBMRccN', 'GMK', 'WoB', '2017-04-04', '2018-09-07', '2018-10-07', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FgmkWobT20240224235053.png?alt=media&token=251188ee-d16c-4b91-ba88-2f29f3a78ab1', 'https://drop.com/buy/gmk-white-on-black-custom-keycap-set?mode=guest_open', '2Uqf5dM_QC', 'day', true, NULL),
   ('1yJZxRT84UrxXzKxBjwc', 'DSA', 'Otaku Kiibodo', '2015-05-20', '2015-10-18', '2015-11-18', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FdsaOtakuKiibodoT20230504020037.png?alt=media&token=117f7fa2-dc74-49ac-a4a6-265b8786090c', 'https://geekhack.org/index.php?topic=72086', '9CukTUQ3fw', 'day', false, '#8e7251'),
   ('1yhm3wZcsNt2xpBUKwdb', 'Cherry', 'Cities Steet', '2024-02-20', NULL, NULL, 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FcherryCitiesSteetT20250123174324.png?alt=media&token=81394a68-7819-4d1b-89f5-b86773f8f3d5', 'https://geekhack.org/index.php?topic=122516.0', 'p5ALC3JePT', 'day', false, '#8a0000'),
@@ -746,6 +745,11 @@ ON CONFLICT (id) DO NOTHING
 RETURNING id
 )
 INSERT INTO seed_keysets SELECT id FROM inserted;
+
+-- The legacy `SA-R3` profile is SA with a uniform row 3 sculpt.
+UPDATE public.keysets
+SET sculpt = '3-3-3-3-3-3'
+WHERE id = '1vgWYnyy6914FvGgL5ax' AND id IN (SELECT id FROM seed_keysets);
 
 -- Legacy profiles and colourways such as `MT3 ABS` or `BoW PBT` name a
 -- material, which is the keyset's.
