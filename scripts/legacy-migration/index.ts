@@ -130,6 +130,7 @@ const report = {
     profiles: transformed.profiles.created,
     designers: transformed.designers.created,
     vendors: transformed.vendors.created,
+    colours: transformed.colours,
   },
   nameVariants: {
     profiles: Object.fromEntries(transformed.profiles.variants),
@@ -168,7 +169,7 @@ function printSummary() {
     [
       `Legacy keysets: ${report.legacyKeysets}, rejected: ${rejected.length}`,
       `Keysets: ${keysets.created.length} new, ${keysets.updated.length} changed, ${keysets.unchanged} unchanged, ${keysets.deleted.length} deleted, ${keysets.failed.length} failed`,
-      `New records: ${created.profiles.length} profiles, ${created.designers.length} designers, ${created.vendors.length} vendors`,
+      `New records: ${created.profiles.length} profiles, ${created.designers.length} designers, ${created.vendors.length} vendors, ${created.colours.length} colour codes`,
       `Names merged from variant spellings: ${transformed.profiles.variants.size} profiles, ${transformed.designers.variants.size} designers, ${transformed.vendors.variants.size} vendors`,
       `Keysets with review issues: ${plan.issues.size}`,
       `Saved sets: ${savedSets.forAccounts} for existing accounts, ${savedSets.held} held, ${savedSets.dropped} dropped`,

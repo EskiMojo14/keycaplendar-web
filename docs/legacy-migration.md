@@ -32,14 +32,16 @@ keyset's ID cannot be changed. Each run:
 
 - Adds missing profiles, designers and vendors. Names are matched to existing
   records ignoring case, spacing and punctuation; otherwise the most common
-  legacy spelling is used.
+  legacy spelling is used. Also adds colour codes that notes use but the
+  catalogue lacks, without hex values.
 - Creates or updates each keyset whose legacy data differs from the database,
   writing the keyset, its designers and its listings in one transaction.
   Listings are matched by vendor, so listing IDs, prices and listing review
-  issues survive. Only legacy-owned columns are written; manufacturer,
-  material, sculpt, shipping dates, ETAs, colours, prices and supplemental
-  images are left as they are. Changes made on this site to legacy-owned
-  columns are overwritten.
+  issues survive. Only legacy-owned columns are written, including the ship
+  dates and ETAs of keysets and listings, which come from the notes. Colours
+  read from notes are added but never removed. Manufacturer, material, sculpt,
+  prices and supplemental images are left as they are. Changes made on this
+  site to legacy-owned columns are overwritten.
 - Copies each new or changed thumbnail to the `keyset-images` bucket and
   extracts its seed colour, as the keyset form does. The legacy site kept only
   480 × 270 thumbnails under `thumbs/`, deleting the originals, so these are
@@ -70,8 +72,31 @@ account.
   legacy month flag) or quarters (`Q3 2026`).
 - Vendor regions are split on commas. A vendor end date becomes the listing's
   end date; listings without one have none.
-- Notes are imported as written. Extracting structured facts from them is not
-  implemented yet.
+- Notes are imported without the facts read from them, following
+  `scripts/legacy-migration/notes.ts`. A note left empty becomes `null`.
+
+### Facts read from notes
+
+Each line of a note is read separately; lines that are not understood stay in
+the note.
+
+- `Shipped <date>` sets the keyset's ship date and `ETA <date>` its ETA. Dates
+  are read as days (`12 April 2021`, `April 12, 2021`, `2021-04-12`), months
+  (`April 2021`), quarters (`Q4 2025`) or years, at that precision. Vague dates
+  such as `mid 2021` are not read. Text after a full stop or semicolon stays in
+  the note.
+- `Shipped <date> - <vendor>` and `<vendor> shipped <date>` set the date on the
+  listing for that vendor, and `ETA <date> - <vendor>` its ETA. Several vendors
+  can be joined with `&`, `and` or commas. The date stays in the note unless
+  every vendor matches exactly one of the keyset's listings.
+- A ship date supersedes an ETA for the same keyset or listing, and the ETA
+  stays in the note. Several different dates of one kind for one target all
+  stay in the note.
+- `<system> colors: <codes>` assigns colours in that system: `GMK`, `SP` or
+  `Signature Plastics` for Signature Plastics ABS, `Pantone`, and `RAL`, whose
+  four-digit codes are RAL Classic and `000 90 00` codes RAL Design. Pantone
+  codes are normalised, so `PQ-533c` becomes `533 C`. A line with a code that
+  does not fit its system's format, or that names no system, is not read.
 
 ## Rejected records and review issues
 
@@ -86,16 +111,19 @@ issue once the thumbnail is copied, and reopens a resolved one, with new
 details, when a later copy fails. Issues with the same subject and reason are
 combined into one that gives every detail. It raises these review issues:
 
-| Reason                         | Subject            | Raised when                                                    |
-| ------------------------------ | ------------------ | -------------------------------------------------------------- |
-| `missing_country`              | Vendor             | The import created the vendor.                                 |
-| `legacy_name_variants`         | Designer or vendor | Legacy records spell the name in more than one way.            |
-| `legacy_revision_in_colorway`  | Keyset             | The colourway may mention a revision elsewhere in the name.    |
-| `legacy_cancellation_unclear`  | Keyset             | The colourway mentions a cancellation that is not a suffix.    |
-| `legacy_invalid_date`          | Keyset             | A launch or end date could not be read and was left empty.     |
-| `legacy_dates_out_of_order`    | Keyset             | The group buy ends before it launches; the end was left empty. |
-| `legacy_short_id_conflict`     | Keyset             | Another keyset already uses the legacy alias.                  |
-| `legacy_thumbnail_unavailable` | Keyset             | The thumbnail could not be copied to storage.                  |
+| Reason                          | Subject            | Raised when                                                    |
+| ------------------------------- | ------------------ | -------------------------------------------------------------- |
+| `missing_country`               | Vendor             | The import created the vendor.                                 |
+| `legacy_name_variants`          | Designer or vendor | Legacy records spell the name in more than one way.            |
+| `legacy_revision_in_colorway`   | Keyset             | The colourway may mention a revision elsewhere in the name.    |
+| `legacy_cancellation_unclear`   | Keyset             | The colourway mentions a cancellation that is not a suffix.    |
+| `legacy_invalid_date`           | Keyset             | A launch or end date could not be read and was left empty.     |
+| `legacy_dates_out_of_order`     | Keyset             | The group buy ends before it launches; the end was left empty. |
+| `legacy_short_id_conflict`      | Keyset             | Another keyset already uses the legacy alias.                  |
+| `legacy_thumbnail_unavailable`  | Keyset             | The thumbnail could not be copied to storage.                  |
+| `legacy_note_vendor_unmatched`  | Keyset             | A dated note line names a vendor without exactly one listing.  |
+| `legacy_note_conflicting_dates` | Keyset             | The note gives several ship dates or ETAs for one target.      |
+| `legacy_note_new_colours`       | Keyset             | The import added the note's colour codes to the catalogue.     |
 
 Profiles cannot have review issues, so profile spelling variants appear only in
 the report.

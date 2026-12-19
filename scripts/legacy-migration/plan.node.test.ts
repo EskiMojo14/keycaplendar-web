@@ -1,7 +1,21 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import { type CurrentKeyset, planDeletions, planKeysetWrites, reconcileListings } from "./plan";
-import type { ImportedKeyset } from "./transform";
+import type { ImportedKeyset, ListingColumns } from "./transform";
+
+function listing(overrides: Partial<ListingColumns> = {}): ListingColumns {
+  return {
+    vendor_name: "Drop",
+    url: null,
+    regions: null,
+    gb_end: null,
+    ship_date: null,
+    ship_date_precision: null,
+    eta: null,
+    eta_precision: null,
+    ...overrides,
+  };
+}
 
 function imported(overrides: Partial<ImportedKeyset> = {}): ImportedKeyset {
   return {
@@ -22,9 +36,14 @@ function imported(overrides: Partial<ImportedKeyset> = {}): ImportedKeyset {
       notes: null,
       shipped: false,
       short_id: "aliasOne01",
+      ship_date: null,
+      ship_date_precision: null,
+      eta: null,
+      eta_precision: null,
     },
     designers: ["Olivia"],
-    listings: [{ vendor_name: "NovelKeys", url: null, regions: ["America"], gb_end: null }],
+    listings: [listing({ vendor_name: "NovelKeys", regions: ["America"] })],
+    colours: [],
     issues: [],
     ...overrides,
   };
@@ -40,7 +59,8 @@ function current(keyset: ImportedKeyset, overrides: Partial<CurrentKeyset> = {})
     id: keyset.id,
     seed_color: "#123456",
     designers: keyset.designers,
-    listings: keyset.listings.map((listing, index) => ({ ...listing, listing_id: index + 1 })),
+    colours: keyset.colours,
+    listings: keyset.listings.map((item, index) => ({ ...item, listing_id: index + 1 })),
     ...overrides,
   };
 }
@@ -49,41 +69,31 @@ describe("reconcileListings", () => {
   it("keeps matching listings and pairs repeated vendors in order", () => {
     const changes = reconcileListings(
       [
-        {
-          listing_id: 7,
-          vendor_name: "Drop",
-          url: "https://drop.com/b",
-          regions: null,
-          gb_end: null,
-        },
-        {
-          listing_id: 3,
-          vendor_name: "Drop",
-          url: "https://drop.com/a",
-          regions: null,
-          gb_end: null,
-        },
-        { listing_id: 5, vendor_name: "KBDfans", url: null, regions: null, gb_end: null },
+        { ...listing({ url: "https://drop.com/b" }), listing_id: 7 },
+        { ...listing({ url: "https://drop.com/a" }), listing_id: 3 },
+        { ...listing({ vendor_name: "KBDfans" }), listing_id: 5 },
       ],
       [
-        { vendor_name: "Drop", url: "https://drop.com/a", regions: null, gb_end: null },
-        { vendor_name: "Drop", url: "https://drop.com/c", regions: null, gb_end: null },
-        { vendor_name: "NovelKeys", url: null, regions: ["America"], gb_end: null },
+        listing({ url: "https://drop.com/a" }),
+        listing({ url: "https://drop.com/c" }),
+        listing({ vendor_name: "NovelKeys", regions: ["America"] }),
       ],
     );
     expect(changes).toEqual({
-      update: [
-        {
-          listing_id: 7,
-          vendor_name: "Drop",
-          url: "https://drop.com/c",
-          regions: null,
-          gb_end: null,
-        },
-      ],
-      insert: [{ vendor_name: "NovelKeys", url: null, regions: ["America"], gb_end: null }],
+      update: [{ ...listing({ url: "https://drop.com/c" }), listing_id: 7 }],
+      insert: [listing({ vendor_name: "NovelKeys", regions: ["America"] })],
       delete: [5],
     });
+  });
+
+  it("updates a listing whose ship date or ETA changes", () => {
+    const changes = reconcileListings(
+      [{ ...listing(), listing_id: 1 }],
+      [listing({ ship_date: "2022-01-01", ship_date_precision: "month" })],
+    );
+    expect(changes.update).toEqual([
+      { ...listing({ ship_date: "2022-01-01", ship_date_precision: "month" }), listing_id: 1 },
+    ]);
   });
 });
 
@@ -176,6 +186,32 @@ describe("planKeysetWrites", () => {
     expect(plan.writes).toEqual([
       expect.objectContaining({ changedColumns: [], copyThumbnail: true }),
     ]);
+  });
+
+  it("adds colours the keyset does not have yet, keeping its others", () => {
+    const keyset = imported({
+      colours: [
+        { system_name: "GMK", color_code: "CR" },
+        { system_name: "GMK", color_code: "WS1" },
+      ],
+    });
+    const plan = planKeysetWrites({
+      imported: [keyset],
+      current: new Map([
+        [
+          "legacy-one",
+          current(keyset, {
+            colours: [
+              { system_name: "GMK", color_code: "CR" },
+              { system_name: "Generic", color_code: "Red" },
+            ],
+          }),
+        ],
+      ]),
+      importedIds: new Set(["legacy-one"]),
+      isStoredCopy,
+    });
+    expect(plan.writes[0]?.colours).toEqual([{ system_name: "GMK", color_code: "WS1" }]);
   });
 
   it("writes when only designers change", () => {

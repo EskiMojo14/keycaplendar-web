@@ -1,0 +1,327 @@
+import type { Enums } from "#types/supabase";
+
+import type { ReviewIssue } from "./transform";
+
+type DatePrecision = Enums<"date_precision">;
+
+export interface NoteDate {
+  date: string;
+  precision: DatePrecision;
+}
+
+const monthNumbers = new Map(
+  ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"].map(
+    (month, index) => [month, index + 1],
+  ),
+);
+
+function monthNumber(name: string) {
+  return monthNumbers.get(name.slice(0, 3).toLowerCase());
+}
+
+function isoDate(year: string, month: number, day = 1) {
+  const date = new Date(Date.UTC(Number(year), month - 1, day));
+  return date.getUTCMonth() === month - 1 && date.getUTCDate() === day
+    ? date.toISOString().slice(0, 10)
+    : undefined;
+}
+
+const monthName =
+  "(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\.?";
+const dayMonthYear = new RegExp(`^(\\d{1,2})(?:st|nd|rd|th)?\\s+${monthName},?\\s+(\\d{4})$`, "i");
+const monthDayYear = new RegExp(`^${monthName}\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(\\d{4})$`, "i");
+const monthYear = new RegExp(`^${monthName},?\\s+(\\d{4})$`, "i");
+const quarterYear = /^Q([1-4])\s+(\d{4})$/i;
+const yearOnly = /^(\d{4})$/;
+const isoDay = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/**
+ * Reads an explicit date from a note, at the precision it is written with.
+ * Vague dates, such as `mid April` or `late 2026`, are not read.
+ */
+export function parseNoteDate(text: string): NoteDate | undefined {
+  const value = text.trim();
+  let match = dayMonthYear.exec(value);
+  if (match) {
+    const date = isoDate(match[3]!, monthNumber(match[2]!)!, Number(match[1]));
+    return date ? { date, precision: "day" } : undefined;
+  }
+  match = monthDayYear.exec(value);
+  if (match) {
+    const date = isoDate(match[3]!, monthNumber(match[1]!)!, Number(match[2]));
+    return date ? { date, precision: "day" } : undefined;
+  }
+  match = monthYear.exec(value);
+  if (match) return { date: isoDate(match[2]!, monthNumber(match[1]!)!)!, precision: "month" };
+  match = quarterYear.exec(value);
+  if (match) {
+    return { date: isoDate(match[2]!, (Number(match[1]) - 1) * 3 + 1)!, precision: "quarter" };
+  }
+  match = yearOnly.exec(value);
+  if (match) return { date: `${match[1]}-01-01`, precision: "year" };
+  match = isoDay.exec(value);
+  if (match) {
+    const date = isoDate(match[1]!, Number(match[2]), Number(match[3]));
+    return date ? { date, precision: "day" } : undefined;
+  }
+  return undefined;
+}
+
+interface DateStatement {
+  kind: "ship" | "eta";
+  date: NoteDate;
+  vendor?: string;
+  /** Text after the date that stays in the note, such as resale history. */
+  rest: string;
+}
+
+const statementStart = /^(shipped|eta)\s+(.+)$/i;
+// The vendor cannot contain sentence punctuation, so earlier sentences are not read as one.
+const vendorShipped = /^([^.!?:;]+?)\s+shipped\s+(.+?)\.?$/i;
+const vendorSuffix = /\s+[-–—]\s+/;
+const clauseEnd = /[.;]\s+|[.;]$/;
+
+/**
+ * Reads `Shipped April 2021`, `ETA Q4 2025 - Vendor`, `Vendor shipped
+ * January 2022` and `Shipped April 2021; more text`.
+ */
+export function parseDateStatement(line: string): DateStatement | undefined {
+  const start = statementStart.exec(line);
+  if (start) {
+    const kind = start[1]!.toLowerCase() === "eta" ? "eta" : "ship";
+    const remainder = start[2]!;
+    const end = clauseEnd.exec(remainder);
+    const head = end ? remainder.slice(0, end.index) : remainder;
+    const rest = end ? remainder.slice(end.index + end[0].length).trim() : "";
+    const [dateText, ...vendorParts] = head.split(vendorSuffix);
+    const date = parseNoteDate(dateText!);
+    if (!date) return undefined;
+    const vendor = vendorParts.join(" - ").trim();
+    return { kind, date, ...(vendor ? { vendor } : {}), rest };
+  }
+  const shipped = vendorShipped.exec(line);
+  if (shipped) {
+    const date = parseNoteDate(shipped[2]!);
+    if (date) return { kind: "ship", date, vendor: shipped[1]!.trim(), rest: "" };
+  }
+  return undefined;
+}
+
+/** Colour systems by how notes name them, with each system's code format. */
+const shortCode = /^[A-Z0-9]{1,4}$/i;
+const pantoneCode = /^(?:PQ-)?(\d{3,4})\s*(C|U|UP|XGC|TCX|TPX)$/i;
+const ralClassicCode = /^\d{4}$/;
+const ralDesignCode = /^(\d{3})[ .](\d{2})[ .](\d{2})$/;
+
+const colourSystems: Array<{
+  names: RegExp;
+  resolve: (code: string) => { system: string; code: string } | undefined;
+}> = [
+  {
+    names: /^gmk$/i,
+    resolve: (code) =>
+      shortCode.test(code) ? { system: "GMK", code: code.toUpperCase() } : undefined,
+  },
+  {
+    names: /^(sp|signature plastics)$/i,
+    resolve: (code) =>
+      shortCode.test(code)
+        ? { system: "Signature Plastics ABS", code: code.toUpperCase() }
+        : undefined,
+  },
+  {
+    names: /^pantones?$/i,
+    resolve: (code) => {
+      const match = pantoneCode.exec(code);
+      return match
+        ? { system: "Pantone", code: `${match[1]} ${match[2]!.toUpperCase()}` }
+        : undefined;
+    },
+  },
+  {
+    names: /^rals?$/i,
+    resolve: (code) => {
+      if (ralClassicCode.test(code)) return { system: "RAL Classic", code };
+      const design = ralDesignCode.exec(code);
+      return design ? { system: "RAL Design", code: design.slice(1).join(" ") } : undefined;
+    },
+  },
+];
+
+const colourLine = /^(.+?)\s+colou?rs?\s*:?\s+(.+?)\.?$/i;
+const codeSeparator = /\s*(?:,\s*(?:&|and)?|&|\band\b|;)\s*/i;
+
+export interface KeysetColour {
+  system_name: string;
+  color_code: string;
+}
+
+export interface ColourStatement {
+  colours: Array<KeysetColour>;
+  /** The colours whose codes are not in the catalogue yet. */
+  unknown: Array<KeysetColour>;
+}
+
+/**
+ * Reads `GMK colors: WS1, CR` and similar lines naming one colour system.
+ * Returns `undefined` for lines it does not understand, including codes that do
+ * not fit the system's format.
+ */
+export function parseColourStatement(
+  line: string,
+  catalogue: ReadonlyMap<string, ReadonlySet<string>>,
+): ColourStatement | undefined {
+  const match = colourLine.exec(line);
+  if (!match) return undefined;
+  const system = colourSystems.find((candidate) => candidate.names.test(match[1]!.trim()));
+  if (!system) return undefined;
+
+  const colours: Array<KeysetColour> = [];
+  for (const code of match[2]!.split(codeSeparator).filter(Boolean)) {
+    const resolved = system.resolve(code.trim());
+    if (!resolved || !catalogue.has(resolved.system)) return undefined;
+    colours.push({ system_name: resolved.system, color_code: resolved.code });
+  }
+  if (!colours.length) return undefined;
+
+  const unknown = colours.filter(
+    (colour) => !catalogue.get(colour.system_name)?.has(colour.color_code),
+  );
+  return { colours, unknown };
+}
+
+export interface ListingDates {
+  ship?: NoteDate;
+  eta?: NoteDate;
+}
+
+export interface NoteFacts {
+  /** The note without the extracted facts, or `null` when nothing remains. */
+  notes: string | null;
+  shipDate?: NoteDate;
+  eta?: NoteDate;
+  /** Dates for listings, by their index in the keyset's listings. */
+  listingDates: Map<number, ListingDates>;
+  colours: Array<KeysetColour>;
+  issues: Array<ReviewIssue>;
+}
+
+const lineBreak = /\r?\n/;
+const vendorSeparator = /\s*(?:&|,|\band\b)\s*/i;
+
+interface Candidate {
+  lineIndex: number;
+  statement: DateStatement;
+  listingIndex?: number;
+}
+
+function formatDate(date: NoteDate) {
+  return `${date.date} (${date.precision})`;
+}
+
+/**
+ * Extracts ship dates, ETAs and colours from a legacy note, following
+ * notes/legacy-note-extraction-rules.txt. Anything ambiguous stays in the note,
+ * with a review issue when it looked like a fact that could not be placed.
+ */
+export function extractNoteFacts({
+  notes,
+  vendorKeys,
+  colourCatalogue,
+  nameKey,
+}: {
+  notes: string | null;
+  /** Loose name keys of the keyset's listing vendors, in listing order. */
+  vendorKeys: ReadonlyArray<string>;
+  colourCatalogue: ReadonlyMap<string, ReadonlySet<string>>;
+  nameKey: (name: string) => string;
+}): NoteFacts {
+  const facts: NoteFacts = { notes, listingDates: new Map(), colours: [], issues: [] };
+  if (!notes) return facts;
+
+  const lines = notes.split(lineBreak).map((line) => line.trim());
+  const replacements = new Map<number, string>();
+  const candidates: Array<Candidate> = [];
+
+  for (const [lineIndex, line] of lines.entries()) {
+    const statement = parseDateStatement(line);
+    if (statement) {
+      if (statement.vendor === undefined) {
+        candidates.push({ lineIndex, statement });
+        continue;
+      }
+      // A statement naming several vendors applies to each of their listings.
+      const vendors = statement.vendor.split(vendorSeparator).filter(Boolean);
+      const matches = vendors.map((vendor) =>
+        vendorKeys.flatMap((key, index) => (key === nameKey(vendor) ? [index] : [])),
+      );
+      const unplaced = vendors.filter((_, index) => matches[index]!.length !== 1);
+      if (unplaced.length) {
+        facts.issues.push({
+          reason: "legacy_note_vendor_unmatched",
+          details: `The note "${line}" names ${unplaced.join(" and ")}, which ${unplaced.length === 1 ? "does" : "do"} not match exactly one of the keyset's listings, so its date stayed in the note.`,
+        });
+      } else {
+        for (const [listingIndex] of matches)
+          candidates.push({ lineIndex, statement, listingIndex });
+      }
+      continue;
+    }
+
+    const colours = parseColourStatement(line, colourCatalogue);
+    if (!colours) continue;
+    facts.colours.push(...colours.colours);
+    replacements.set(lineIndex, "");
+    if (colours.unknown.length) {
+      facts.issues.push({
+        reason: "legacy_note_new_colours",
+        details: `The note "${line}" uses colour codes that were not in the catalogue, so the import added them without hex values: ${colours.unknown
+          .map((colour) => `${colour.system_name} ${colour.color_code}`)
+          .join(", ")}. Check them for typos and add their hex values.`,
+      });
+    }
+  }
+
+  // Each target takes one date of each kind; several make the note ambiguous.
+  const groups = new Map<string, Array<Candidate>>();
+  for (const candidate of candidates) {
+    const key = `${candidate.statement.kind}:${candidate.listingIndex ?? "keyset"}`;
+    groups.set(key, [...(groups.get(key) ?? []), candidate]);
+  }
+  const shipped = (listingIndex?: number) =>
+    groups.has("ship:keyset") || (listingIndex !== undefined && groups.has(`ship:${listingIndex}`));
+
+  for (const group of groups.values()) {
+    const [first] = group;
+    const { kind } = first!.statement;
+    const distinct = new Set(group.map((candidate) => formatDate(candidate.statement.date)));
+    if (distinct.size > 1) {
+      facts.issues.push({
+        reason: "legacy_note_conflicting_dates",
+        details: `The note gives several ${kind === "ship" ? "ship dates" : "ETAs"}${first!.listingIndex === undefined ? "" : ` for ${first!.statement.vendor}`}: ${[...distinct].join(", ")}. They stayed in the note.`,
+      });
+      continue;
+    }
+    // A ship date supersedes an estimate, which stays in the note as history.
+    if (kind === "eta" && shipped(first!.listingIndex)) continue;
+
+    const date = first!.statement.date;
+    if (first!.listingIndex === undefined) {
+      if (kind === "ship") facts.shipDate = date;
+      else facts.eta = date;
+    } else {
+      const dates = facts.listingDates.get(first!.listingIndex) ?? {};
+      dates[kind] = date;
+      facts.listingDates.set(first!.listingIndex, dates);
+    }
+    for (const candidate of group) replacements.set(candidate.lineIndex, candidate.statement.rest);
+  }
+
+  const remaining = lines
+    .map((line, index) => replacements.get(index) ?? line)
+    .filter((line, index) => line !== "" || !replacements.has(index))
+    .join("\n")
+    .trim();
+  facts.notes = remaining || null;
+  return facts;
+}

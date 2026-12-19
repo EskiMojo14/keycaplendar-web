@@ -1,6 +1,7 @@
 import type { Enums, Tables } from "#types/supabase";
 
 import type { LegacyKeyset, LegacyVendor, RejectedSource } from "./legacy-source";
+import { extractNoteFacts, type KeysetColour } from "./notes";
 
 type DatePrecision = Enums<"date_precision">;
 
@@ -22,9 +23,23 @@ export type KeysetColumns = Pick<
   | "notes"
   | "shipped"
   | "short_id"
+  | "ship_date"
+  | "ship_date_precision"
+  | "eta"
+  | "eta_precision"
 >;
 
-export type ListingColumns = Pick<Tables<"listings">, "vendor_name" | "url" | "regions" | "gb_end">;
+export type ListingColumns = Pick<
+  Tables<"listings">,
+  | "vendor_name"
+  | "url"
+  | "regions"
+  | "gb_end"
+  | "ship_date"
+  | "ship_date_precision"
+  | "eta"
+  | "eta_precision"
+>;
 
 export interface ReviewIssue {
   reason: string;
@@ -50,6 +65,8 @@ export interface ImportedKeyset {
   columns: KeysetColumns;
   designers: Array<string>;
   listings: Array<ListingColumns>;
+  /** Colours the note names, which the import adds but never removes. */
+  colours: Array<KeysetColour>;
   issues: Array<ReviewIssue>;
 }
 
@@ -174,6 +191,10 @@ function mapListing(vendor: LegacyVendor, issues: Array<ReviewIssue>): ListingCo
     url: vendor.storeLink.trim() || null,
     regions: parseRegions(vendor.region),
     gb_end: validEnd ? endDate : null,
+    ship_date: null,
+    ship_date_precision: null,
+    eta: null,
+    eta_precision: null,
   };
 }
 
@@ -252,9 +273,14 @@ export function mapLegacyKeyset(legacy: LegacyKeyset): MappedKeyset {
         notes: legacy.notes.trim() || null,
         shipped: legacy.shipped,
         short_id: legacy.alias.trim(),
+        ship_date: null,
+        ship_date_precision: null,
+        eta: null,
+        eta_precision: null,
       },
       designers,
       listings: legacy.vendors.map((vendor) => mapListing(vendor, issues)),
+      colours: [],
       issues,
     },
   };
@@ -327,10 +353,12 @@ export function matchNames({
   };
 }
 
-export interface ExistingNames {
+export interface ExistingCatalogue {
   profiles: Iterable<string>;
   designers: Iterable<string>;
   vendors: Iterable<string>;
+  /** Colour codes by system. */
+  colours: ReadonlyMap<string, ReadonlySet<string>>;
 }
 
 export interface TransformResult {
@@ -339,12 +367,41 @@ export interface TransformResult {
   profiles: NameMatches;
   designers: NameMatches;
   vendors: NameMatches;
+  /** Colour codes the notes use that are not in the catalogue yet. */
+  colours: Array<KeysetColour>;
+}
+
+/** Moves facts the note states into their columns, leaving the rest of the note. */
+function applyNoteFacts(
+  keyset: ImportedKeyset,
+  colourCatalogue: ReadonlyMap<string, ReadonlySet<string>>,
+) {
+  const facts = extractNoteFacts({
+    notes: keyset.columns.notes,
+    vendorKeys: keyset.listings.map((listing) => nameKey(listing.vendor_name)),
+    colourCatalogue,
+    nameKey,
+  });
+  keyset.columns.notes = facts.notes;
+  keyset.columns.ship_date = facts.shipDate?.date ?? null;
+  keyset.columns.ship_date_precision = facts.shipDate?.precision ?? null;
+  keyset.columns.eta = facts.eta?.date ?? null;
+  keyset.columns.eta_precision = facts.eta?.precision ?? null;
+  for (const [index, dates] of facts.listingDates) {
+    const listing = keyset.listings[index]!;
+    listing.ship_date = dates.ship?.date ?? null;
+    listing.ship_date_precision = dates.ship?.precision ?? null;
+    listing.eta = dates.eta?.date ?? null;
+    listing.eta_precision = dates.eta?.precision ?? null;
+  }
+  keyset.colours = facts.colours;
+  keyset.issues.push(...facts.issues);
 }
 
 /** Maps every legacy keyset and matches its names against existing records. */
 export function transformLegacyKeysets(
   legacy: ReadonlyArray<LegacyKeyset>,
-  existing: ExistingNames,
+  existing: ExistingCatalogue,
 ): TransformResult {
   const keysets: Array<ImportedKeyset> = [];
   const rejected: Array<RejectedSource> = [];
@@ -372,7 +429,14 @@ export function transformLegacyKeysets(
     keyset.designers = [...new Set(keyset.designers.map((name) => designers.resolve(name)))];
     for (const listing of keyset.listings)
       listing.vendor_name = vendors.resolve(listing.vendor_name);
+    applyNoteFacts(keyset, existing.colours);
   }
 
-  return { keysets, rejected, profiles, designers, vendors };
+  const colours = new Map<string, KeysetColour>();
+  for (const colour of keysets.flatMap((keyset) => keyset.colours)) {
+    if (!existing.colours.get(colour.system_name)?.has(colour.color_code))
+      colours.set(`${colour.system_name}\0${colour.color_code}`, colour);
+  }
+
+  return { keysets, rejected, profiles, designers, vendors, colours: [...colours.values()] };
 }
