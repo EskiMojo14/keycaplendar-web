@@ -94,6 +94,7 @@ test("only unused profiles can be deleted", async ({
   ]);
 
   await profilesPage.goto();
+  await profilesPage.search.fill(suffix);
   await expect(profilesPage.getDeleteButton(usedProfile)).toBeDisabled();
   const unusedDelete = profilesPage.getDeleteButton(unusedProfile);
   await expect(unusedDelete).toBeEnabled();
@@ -114,12 +115,14 @@ test("creates a Cherry profile and clears the form when reopened", async ({
   testStack,
   profilesPage,
 }) => {
-  const profile = `New ${crypto.randomUUID()}`;
+  const suffix = crypto.randomUUID();
+  const profile = `New ${suffix}`;
   testStack.defer(async () => {
     await supabaseAdmin.from("profiles").delete().eq("name", profile).throwOnError();
   });
 
   await profilesPage.goto();
+  await profilesPage.search.fill(suffix);
   const dialog = await profilesPage.openCreateDialog();
   await dialog.name.fill(profile);
   await dialog.cherry.check();
@@ -164,6 +167,7 @@ test("saves and clears profile defaults", async ({
   await supabaseAdmin.from("materials").insert({ name: material }).throwOnError();
 
   await profilesPage.goto();
+  await profilesPage.search.fill(suffix);
   const create = await profilesPage.openCreateDialog();
   await create.name.fill(profile);
   await create.manufacturer.click();
@@ -231,7 +235,8 @@ test("keeps a reopened creation draft when an earlier submission finishes", asyn
   profilesPage,
   managePage,
 }) => {
-  const profile = `Pending ${crypto.randomUUID()}`;
+  const suffix = crypto.randomUUID();
+  const profile = `Pending ${suffix}`;
   const draft = `Draft ${crypto.randomUUID()}`;
   const requestStarted = Promise.withResolvers<void>();
   const releaseRequest = Promise.withResolvers<void>();
@@ -249,6 +254,7 @@ test("keeps a reopened creation draft when an earlier submission finishes", asyn
 
   await managePage.goto();
   await managePage.dataLink.click();
+  await profilesPage.search.fill(suffix);
   const dialog = await profilesPage.openCreateDialog();
   const name = dialog.name;
   const cherry = dialog.cherry;
@@ -290,6 +296,7 @@ test("shows creation errors inside the dialog and allows a retry", async ({
   await supabaseAdmin.from("profiles").insert({ name: existing }).throwOnError();
 
   await profilesPage.goto();
+  await profilesPage.search.fill(suffix);
   const dialog = await profilesPage.openCreateDialog();
   const name = dialog.name;
   await name.fill(existing);
@@ -353,6 +360,7 @@ test("edits a profile and updates its associated keysets", async ({
   await expect(page.getByRole("heading", { name: `${original} ${colorway}` })).toBeVisible();
   await navigationBar.getLink("Manage").click();
   await managePage.dataLink.click();
+  await profilesPage.search.fill(suffix);
   const dialog = await profilesPage.openEditDialog(original);
   const name = dialog.name;
   const cherry = dialog.cherry;
@@ -416,6 +424,7 @@ test("retains edits after an update fails and allows a retry", async ({
     .throwOnError();
 
   await profilesPage.goto();
+  await profilesPage.search.fill(suffix);
   const dialog = await profilesPage.openEditDialog(original);
   const name = dialog.name;
   await name.fill(existing);
@@ -435,13 +444,15 @@ test("reports an update when the selected profile has been deleted", async ({
   testStack,
   profilesPage,
 }) => {
-  const original = `Removed ${crypto.randomUUID()}`;
+  const suffix = crypto.randomUUID();
+  const original = `Removed ${suffix}`;
   testStack.defer(async () => {
     await supabaseAdmin.from("profiles").delete().eq("name", original).throwOnError();
   });
   await supabaseAdmin.from("profiles").insert({ name: original }).throwOnError();
 
   await profilesPage.goto();
+  await profilesPage.search.fill(suffix);
   const dialog = await profilesPage.openEditDialog(original);
   await supabaseAdmin.from("profiles").delete().eq("name", original).throwOnError();
   await dialog.submit.click();
@@ -473,12 +484,14 @@ test("keeps the profile list and offers a retry when a refresh fails", async ({
   profilesPage,
   snackbar,
 }) => {
-  const profile = `Refresh ${crypto.randomUUID()}`;
+  const suffix = crypto.randomUUID();
+  const profile = `Refresh ${suffix}`;
   testStack.defer(async () => {
     await supabaseAdmin.from("profiles").delete().eq("name", profile).throwOnError();
   });
   await supabaseAdmin.from("profiles").insert({ name: profile }).throwOnError();
   await profilesPage.goto();
+  await profilesPage.search.fill(suffix);
   await expect(profilesPage.getText(profile)).toBeVisible();
 
   let fail = true;
@@ -505,7 +518,8 @@ test("refreshes Explore profile options after creation and deletion", async ({
   managePage,
   navigationBar,
 }) => {
-  const profile = `Filter ${crypto.randomUUID()}`;
+  const suffix = crypto.randomUUID();
+  const profile = `Filter ${suffix}`;
   const keysetId = `filter-profile-${crypto.randomUUID()}`;
   const designer = `Filter designer ${crypto.randomUUID()}`;
   testStack.defer(async () => {
@@ -524,6 +538,7 @@ test("refreshes Explore profile options after creation and deletion", async ({
 
   await navigationBar.getLink("Manage").click();
   await managePage.dataLink.click();
+  await profilesPage.search.fill(suffix);
   const dialog = await profilesPage.openCreateDialog();
   await dialog.name.fill(profile);
   await dialog.submit.click();
@@ -552,6 +567,7 @@ test("refreshes Explore profile options after creation and deletion", async ({
   await navigationBar.getLink("Manage").click();
   await managePage.dataLink.click();
   await supabaseAdmin.from("keysets").delete().eq("id", keysetId).throwOnError();
+  await profilesPage.search.fill(suffix);
   await profilesPage.deleteItem(profile);
   await expect(profilesPage.getText(profile)).toHaveCount(0);
 
