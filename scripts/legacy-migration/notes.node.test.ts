@@ -222,6 +222,15 @@ describe("extractNoteFacts sculpts", () => {
     expect(facts.notes).toBe("Pricing to follow");
   });
 
+  it.each([
+    ["Uniform R3", "Shipped elsewhere"],
+    ["Signature Plastics uniform R3", "Signature Plastics\nShipped elsewhere"],
+  ])("reads %j as a uniform sculpt", (line, notes) => {
+    const facts = extract(`${line}\nShipped elsewhere`);
+    expect(facts.sculpt).toBe("3-3-3-3-3-3");
+    expect(facts.notes).toBe(notes);
+  });
+
   it("keeps different sculpts in the note", () => {
     const facts = extract("Sculpt: 1-1-2-3-4-4\nSculpt: 1-2-3-4-4-4");
     expect(facts.sculpt).toBeUndefined();

@@ -373,15 +373,23 @@ export function matchNames({
   };
 }
 
-/** Matches a catalogue material at the end or start of a name, ignoring case. */
+/** Other spellings of catalogue materials, by lower-case spelling. */
+const materialSpellings = new Map([["aluminum", "Aluminium"]]);
+
+/**
+ * Matches a catalogue material, or another spelling of one, at the end or
+ * start of a name, ignoring case.
+ */
 function materialPattern(materials: Iterable<string>) {
-  const names = [...materials];
-  if (!names.length) return undefined;
-  const alternatives = names
+  const byKey = new Map(Array.from(materials, (name) => [name.toLowerCase(), name]));
+  for (const [spelling, name] of materialSpellings) {
+    if (byKey.has(name.toLowerCase())) byKey.set(spelling, name);
+  }
+  if (!byKey.size) return undefined;
+  const alternatives = [...byKey.keys()]
     .toSorted((a, b) => b.length - a.length)
-    .map((name) => RegExp.escape(name))
+    .map((spelling) => RegExp.escape(spelling))
     .join("|");
-  const byKey = new Map(names.map((name) => [name.toLowerCase(), name]));
   const suffix = new RegExp(`^(?<rest>.*\\S)\\s+(?<material>${alternatives})$`, "i");
   const prefix = new RegExp(`^(?<material>${alternatives})\\s+(?<rest>\\S.*)$`, "i");
   return {
@@ -398,22 +406,31 @@ function materialPattern(materials: Iterable<string>) {
   }
 }
 
-export interface MaterialSplit {
-  /** The profile without a trailing material. */
+/** Legacy profiles that are another profile with a sculpt or material. */
+const profileVariants = new Map<string, { profile: string; sculpt?: string; material?: string }>([
+  [nameKey("SA-R3"), { profile: "SA", sculpt: "3-3-3-3-3-3" }],
+  [nameKey("SA-P"), { profile: "SA", material: "PBT" }],
+]);
+
+export interface ProfileDetails {
+  /** The profile without a variant or trailing material. */
   profile: string;
   /** The colourway without a leading or trailing material. */
   colorway: string;
   material: string | null;
+  sculpt: string | null;
   issues: Array<ReviewIssue>;
 }
 
 /**
- * Splits a catalogue material off the end of a legacy profile, such as
- * `MT3 ABS`, and off the start or end of a colourway, such as `PBT Foo` or
- * `Bar PBT`. A colourway naming a different material from its profile is
- * left as it is, for review.
+ * Reads the details a legacy profile and colourway give besides their names.
+ * A known variant, such as `SA-R3` or `SA-P`, becomes its profile with a
+ * sculpt or material. A catalogue material is split off the end of a profile,
+ * such as `MT3 ABS`, and off the start or end of a colourway, such as
+ * `PBT Foo` or `Bar PBT`. A colourway naming a different material from its
+ * profile is left as it is, for review.
  */
-export function splitMaterial({
+export function readProfileDetails({
   profile,
   colorway,
   materials,
@@ -421,23 +438,27 @@ export function splitMaterial({
   profile: string;
   colorway: string;
   materials: Iterable<string>;
-}): MaterialSplit {
-  const result: MaterialSplit = { profile, colorway, material: null, issues: [] };
+}): ProfileDetails {
+  const result: ProfileDetails = { profile, colorway, material: null, sculpt: null, issues: [] };
   const pattern = materialPattern(materials);
-  if (!pattern) return result;
 
-  const fromProfile = pattern.suffix(profile);
-  if (fromProfile) {
+  const variant = profileVariants.get(nameKey(profile));
+  const fromProfile = variant ? undefined : pattern?.suffix(profile);
+  if (variant) {
+    result.profile = variant.profile;
+    result.sculpt = variant.sculpt ?? null;
+    result.material = variant.material ?? null;
+  } else if (fromProfile) {
     result.profile = fromProfile.rest;
     result.material = fromProfile.material;
   }
 
-  const fromColorway = pattern.either(colorway);
+  const fromColorway = pattern?.either(colorway);
   if (!fromColorway) return result;
-  if (fromProfile && fromProfile.material !== fromColorway.material) {
+  if (result.material !== null && result.material !== fromColorway.material) {
     result.issues.push({
       reason: "legacy_material_conflict",
-      details: `The legacy profile "${profile}" names ${fromProfile.material}, but the colourway "${colorway}" names ${fromColorway.material}, so the colourway was imported as it is.`,
+      details: `The legacy profile "${profile}" names ${result.material}, but the colourway "${colorway}" names ${fromColorway.material}, so the colourway was imported as it is.`,
     });
     return result;
   }
@@ -477,7 +498,7 @@ function applyNoteFacts(
     nameKey,
   });
   keyset.columns.notes = facts.notes === null ? null : legacyNoteToMarkdown(facts.notes);
-  keyset.columns.sculpt = facts.sculpt ?? null;
+  keyset.columns.sculpt = facts.sculpt ?? keyset.columns.sculpt;
   keyset.columns.ship_date = facts.shipDate?.date ?? null;
   keyset.columns.ship_date_precision = facts.shipDate?.precision ?? null;
   keyset.columns.eta = facts.eta?.date ?? null;
@@ -511,15 +532,16 @@ export function transformLegacyKeysets(
   }
 
   for (const keyset of keysets) {
-    const split = splitMaterial({
+    const details = readProfileDetails({
       profile: keyset.columns.profile,
       colorway: keyset.columns.colorway,
       materials: existing.materials,
     });
-    keyset.columns.profile = split.profile;
-    keyset.columns.colorway = split.colorway;
-    keyset.material = split.material;
-    keyset.issues.push(...split.issues);
+    keyset.columns.profile = details.profile;
+    keyset.columns.colorway = details.colorway;
+    keyset.columns.sculpt = details.sculpt;
+    keyset.material = details.material;
+    keyset.issues.push(...details.issues);
   }
 
   const profiles = matchNames({
