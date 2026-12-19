@@ -18,6 +18,8 @@ verified project decisions.
   saved sets from the legacy Firebase project, its mapping and review issues.
 - [Deploy previews](deploy-previews.md): Which pull requests get Netlify
   Deploy Previews, and opting pull requests in with a label.
+- [Project board](project-board.md): Which issues and pull requests are
+  tracked, what each status means, and updating the board with `gh`.
 - [Catalogue seed](catalogue-seed.md): Repeatable sample import, production
   precautions, and isolated verification.
 - [Linting conventions](linting.md): Import boundaries and custom Oxlint rules

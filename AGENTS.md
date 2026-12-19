@@ -51,6 +51,9 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
   otherwise rewrite published history.
 - If you find a bug unrelated to the changes you’re making, mention it briefly
   and open a new issue to track it. Don’t stop to fix it.
+- Keep the [project board](docs/project-board.md) current. Add every issue and
+  authored pull request you open, including stacked pull requests, and update
+  its status when its state changes.
 
 ## Generated files
 
