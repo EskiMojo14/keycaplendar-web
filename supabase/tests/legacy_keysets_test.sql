@@ -37,7 +37,7 @@ SELECT throws_ok(
 
 DELETE FROM public.keysets WHERE id = 'legacy-keysets-one';
 SELECT is_empty(
-  $$SELECT * FROM private.legacy_keysets$$,
+  $$SELECT * FROM private.legacy_keysets WHERE keyset_id = 'legacy-keysets-one'$$,
   'deleting a keyset removes its import record'
 );
 

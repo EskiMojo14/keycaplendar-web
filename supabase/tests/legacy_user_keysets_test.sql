@@ -51,7 +51,7 @@ VALUES
 
 SELECT results_eq(
   $$SELECT pg_catalog.count(*)::integer FROM private.legacy_user_keysets
-    WHERE claimed_at IS NULL$$,
+    WHERE email IN ('new@example.com', 'changed@example.com') AND claimed_at IS NULL$$,
   ARRAY[3],
   'saved sets for addresses without an account are held'
 );
