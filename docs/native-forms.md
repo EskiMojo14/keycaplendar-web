@@ -9,7 +9,7 @@ two ways.
 Text fields, checkboxes, radio buttons, switches and `FileInput` wrap a real
 input. They keep native `name`, `form`, `defaultValue`/`defaultChecked`,
 constraint validation, submission and reset, so they work controlled or
-uncontrolled and need no adapter.
+uncontrolled. `FileInput` also clears its drop feedback when its form resets.
 
 ## Composite fields
 
@@ -36,6 +36,15 @@ as `ref` so a schema error can focus the field. Text-entry composites forward
 `ref` to their first visible input; `PrecisionDatePicker` and
 `ImpreciseDatePicker` move it to the active input when precision changes.
 
+A native `reset` event leaves a composite field's value unchanged and emits no
+change callbacks. React Aria resets sliders and comboboxes to their mount-time
+values during reset dispatch, and fires a separate change for each range thumb
+from the same stale value. `useNativeFormReset` therefore marks a reset as
+pending from a capture listener on the control's root node. Slider, RangeSlider
+and Autocomplete ignore changes while it is pending. After a reset that no
+listener cancels, Autocomplete restores its native `<select>` and closes its
+menu, and `FileOrUrlInput` restores its file.
+
 Calendar grids, `ModalDatePicker`, `DateRangePicker` and `TimePicker` are
 editing surfaces inside these fields, not fields of their own.
 
@@ -51,7 +60,10 @@ constraint validity on their inputs (`required`, `setCustomValidity`) and route
 `invalid` events to the visible control. The keyset form calls
 `reportInvalidDateDraft` before submitting, which reports the first invalid
 draft inside the date sections. `FileOrUrlInput` likewise reveals an invalid
-URL draft when its form submits.
+URL draft hidden behind its File tab. In a `noValidate` form it does this from a
+`submit` capture listener, before a form library focuses its own errors. With
+native validation the browser cancels submission before `submit` fires, so the
+URL input's `invalid` handler reveals and reports it instead.
 
 Disabled fields and fields inside a disabled fieldset skip validation and
 ignore input.

@@ -227,3 +227,45 @@ test("discrete track selection is haptic-only and honours the haptics preference
   expect(start).not.toHaveBeenCalled();
   expect(changed).toHaveBeenLastCalledWith(100);
 });
+
+test("native reset leaves controlled sliders at their current values", async () => {
+  using changed = vi.fn<(value: number | [number, number]) => void>();
+  await page.render(
+    <form>
+      <ControlledSlider
+        label="Brightness"
+        value={20}
+        maxValue={100}
+        step={10}
+        onValueChange={changed}
+      />
+      <ControlledRangeSlider
+        label="Price"
+        value={[10, 90]}
+        maxValue={100}
+        step={10}
+        onValueChange={changed}
+      />
+      <button type="reset">Reset</button>
+    </form>,
+  );
+  const brightness = page.getByRole("slider", { name: "Brightness" });
+  const start = page.getByRole("slider", { name: /Range start/ });
+  const end = page.getByRole("slider", { name: /Range end/ });
+  await userEvent.tab();
+  await userEvent.keyboard("{ArrowRight}");
+  await userEvent.tab();
+  await userEvent.keyboard("{ArrowRight}");
+  await userEvent.tab();
+  await userEvent.keyboard("{ArrowLeft}");
+  await expect.element(brightness).toHaveValue("30");
+  await expect.element(start).toHaveValue("20");
+  await expect.element(end).toHaveValue("80");
+  const changes = changed.mock.calls.length;
+
+  await page.getByRole("button", { name: "Reset", exact: true }).click();
+  await expect.element(brightness).toHaveValue("30");
+  await expect.element(start).toHaveValue("20");
+  await expect.element(end).toHaveValue("80");
+  expect(changed).toHaveBeenCalledTimes(changes);
+});

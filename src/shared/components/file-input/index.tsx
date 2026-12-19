@@ -3,6 +3,7 @@ import type { ComponentPropsWithRef, DragEvent } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { MdSymbol } from "#/shared/components/symbol";
+import { useNativeFormReset } from "#/shared/hooks/use-native-form-reset";
 import { mergeRefs } from "#/shared/lib/merge-refs";
 
 import * as copy from "./copy";
@@ -51,6 +52,11 @@ export function FileInput({
   const description = [describedBy, instructionsId, message ? messageId : undefined]
     .filter(Boolean)
     .join(" ");
+
+  useNativeFormReset(inputRef, () => {
+    setDropError("");
+    setDragging(false);
+  });
 
   function handleDragOver(event: DragEvent<HTMLDivElement>) {
     if (!event.dataTransfer.types.includes("Files")) return;
