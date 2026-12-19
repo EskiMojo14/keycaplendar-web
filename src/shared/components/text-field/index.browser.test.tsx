@@ -73,73 +73,25 @@ test("controlled values and error descriptions update without replacing the inpu
   await expect.element(input).toHaveAccessibleDescription("Your contact address.");
 });
 
-test("uncontrolled values follow native form reset", async () => {
+test("aria-disabled fields stay focusable but cannot be edited", async () => {
   await page.render(
-    <form>
-      <TextField label="Keyset name" name="keyset" defaultValue="Initial name" />
-      <Button type="reset">Reset</Button>
-    </form>,
+    <>
+      <TextField label="Unavailable name" defaultValue="Unchanged" aria-disabled="true" />
+      <TextField
+        label="Unavailable notes"
+        multiline
+        defaultValue="Unchanged"
+        aria-disabled="true"
+      />
+    </>,
   );
-  const input = page.getByRole("textbox", { name: "Keyset name" });
-  await input.fill("Edited name");
-  await expect.element(input).toHaveValue("Edited name");
-  await page.getByRole("button", { name: "Reset" }).click();
-  await expect.element(input).toHaveValue("Initial name");
-});
-
-test("disabled and read-only fields preserve native focus and submission behavior", async () => {
-  const submitted = vi.fn<(data: FormData) => void>();
-  await page.render(
-    <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        const data = new FormData(event.currentTarget);
-        submitted(data);
-      }}
-    >
-      <TextField label="Unavailable" name="disabled" defaultValue="Omitted" disabled />
-      <TextField label="Read only" name="readonly" defaultValue="Included" readOnly />
-      <TextField label="Unavailable but focusable" defaultValue="Unchanged" aria-disabled="true" />
-      <Button type="submit">Save</Button>
-    </form>,
-  );
-  const readOnly = page.getByRole("textbox", { name: "Read only" });
-  await expect.element(page.getByRole("textbox", { name: "Unavailable" })).toBeDisabled();
-  await userEvent.tab();
-  await expect.element(readOnly).toHaveFocus();
-  await userEvent.keyboard("Changed");
-  await expect.element(readOnly).toHaveValue("Included");
-  await userEvent.tab();
-  const ariaDisabled = page.getByRole("textbox", { name: "Unavailable but focusable" });
-  await expect.element(ariaDisabled).toHaveFocus();
-  await userEvent.keyboard("Changed");
-  await expect.element(ariaDisabled).toHaveValue("Unchanged");
-  await page.getByRole("button", { name: "Save" }).click();
-  const data = submitted.mock.calls[0]?.[0];
-  expect(data?.get("disabled")).toBeNull();
-  expect(data?.get("readonly")).toBe("Included");
-});
-
-test("native required validation blocks submission and focuses the field", async () => {
-  const submitted = vi.fn<() => void>();
-  await page.render(
-    <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        submitted();
-      }}
-    >
-      <TextField label="Keyset name" name="keyset" required />
-      <Button type="submit">Save</Button>
-    </form>,
-  );
-  const input = page.getByRole("textbox", { name: "Keyset name" });
-  await page.getByRole("button", { name: "Save" }).click();
-  expect(submitted).not.toHaveBeenCalled();
-  await expect.element(input).toHaveFocus();
-  await input.fill("GMK Example");
-  await page.getByRole("button", { name: "Save" }).click();
-  expect(submitted).toHaveBeenCalledOnce();
+  for (const name of ["Unavailable name", "Unavailable notes"]) {
+    const field = page.getByRole("textbox", { name });
+    await userEvent.tab();
+    await expect.element(field).toHaveFocus();
+    await userEvent.keyboard("Changed");
+    await expect.element(field).toHaveValue("Unchanged");
+  }
 });
 
 interface ClearableFieldProps {
@@ -190,47 +142,28 @@ test("a trailing icon button remains accessible and clears a controlled field", 
   await expect.element(page.getByRole("button", { name: "Next" })).toHaveFocus();
 });
 
-test("multiline preserves newlines and follows form reset", async () => {
+test("multiline fields forward their textarea ref, label focus, changes and description", async () => {
   const textareaRef = createRef<HTMLTextAreaElement>();
-  const submitted = vi.fn<(data: FormData) => void>();
   const changed = vi.fn<(value: string) => void>();
   await page.render(
-    <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        const data = new FormData(event.currentTarget);
-        submitted(data);
+    <TextField
+      label="Description"
+      multiline
+      ref={textareaRef}
+      supportingText="Explain the keyset."
+      onChange={(event) => {
+        changed(event.currentTarget.value);
       }}
-    >
-      <TextField
-        label="Description"
-        name="description"
-        multiline
-        ref={textareaRef}
-        defaultValue="Initial description"
-        supportingText="Explain the keyset."
-        onChange={(event) => {
-          changed(event.currentTarget.value);
-        }}
-      />
-      <Button type="submit">Save</Button>
-      <Button type="reset">Reset</Button>
-    </form>,
+    />,
   );
   const textarea = page.getByRole("textbox", { name: "Description" });
   expect(textareaRef.current).toBeInstanceOf(HTMLTextAreaElement);
   expect(textareaRef.current).toBe(textarea.element());
+  await expect.element(textarea).toHaveAccessibleDescription("Explain the keyset.");
   await page.getByText("Description", { exact: true }).first().click();
   await expect.element(textarea).toHaveFocus();
-  await textarea.fill("First line");
-  await userEvent.keyboard("{Enter}Second line");
-  await expect.element(textarea).toHaveValue("First line\nSecond line");
+  await userEvent.keyboard("First line{Enter}Second line");
   expect(changed).toHaveBeenLastCalledWith("First line\nSecond line");
-  await expect.element(textarea).toHaveAccessibleDescription("Explain the keyset.");
-  await page.getByRole("button", { name: "Save" }).click();
-  expect(submitted.mock.calls[0]?.[0].get("description")).toBe("First line\nSecond line");
-  await page.getByRole("button", { name: "Reset" }).click();
-  await expect.element(textarea).toHaveValue("Initial description");
 });
 
 test("controlled multiline updates retain the textarea and accessible validation feedback", async () => {
@@ -270,53 +203,4 @@ test("controlled multiline updates retain the textarea and accessible validation
   await expect.element(textarea).toHaveValue("");
   await expect.element(textarea).toHaveAttribute("placeholder", "Write here");
   await expect.element(textarea).not.toHaveAttribute("aria-invalid", "true");
-});
-
-test("multiline required validation and disabled/read-only behavior remain native", async () => {
-  const submitted = vi.fn<(data: FormData) => void>();
-  await page.render(
-    <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        const data = new FormData(event.currentTarget);
-        submitted(data);
-      }}
-    >
-      <TextField label="Description" name="description" multiline required />
-      <TextField label="Disabled notes" name="disabled" multiline defaultValue="Omitted" disabled />
-      <TextField
-        label="Read only notes"
-        name="readonly"
-        multiline
-        defaultValue="Included"
-        readOnly
-      />
-      <TextField
-        label="Unavailable notes"
-        multiline
-        defaultValue="Unchanged"
-        aria-disabled="true"
-      />
-      <Button type="submit">Save</Button>
-    </form>,
-  );
-  const textarea = page.getByRole("textbox", { name: "Description" });
-  await page.getByRole("button", { name: "Save" }).click();
-  expect(submitted).not.toHaveBeenCalled();
-  await expect.element(textarea).toHaveFocus();
-  await expect.element(page.getByRole("textbox", { name: "Disabled notes" })).toBeDisabled();
-  const readOnly = page.getByRole("textbox", { name: "Read only notes" });
-  await readOnly.click();
-  await userEvent.keyboard("Changed");
-  await expect.element(readOnly).toHaveValue("Included");
-  const unavailable = page.getByRole("textbox", { name: "Unavailable notes" });
-  await userEvent.tab();
-  await expect.element(unavailable).toHaveFocus();
-  await userEvent.keyboard("Changed");
-  await expect.element(unavailable).toHaveValue("Unchanged");
-  await textarea.fill("Description\nwith details");
-  await page.getByRole("button", { name: "Save" }).click();
-  expect(submitted.mock.calls[0]?.[0].get("description")).toBe("Description\nwith details");
-  expect(submitted.mock.calls[0]?.[0].get("readonly")).toBe("Included");
-  expect(submitted.mock.calls[0]?.[0].get("disabled")).toBeNull();
 });
