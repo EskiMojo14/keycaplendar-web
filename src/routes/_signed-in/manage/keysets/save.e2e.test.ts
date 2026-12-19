@@ -2,6 +2,8 @@ import * as crypto from "node:crypto";
 
 import sharp from "sharp";
 
+import { ExplorePage } from "#/routes/(keysets)/(explore)/{-$tab}.e2e.model";
+import { KeysetDetailPages } from "#/routes/(keysets)/keysets/$id.{-$displayName}.e2e.model";
 import {
   authenticationFixtures,
   createTest,
@@ -17,7 +19,11 @@ import { keysetImageBucket } from "./-image-paths";
 import { EditKeysetPage } from "./edit.$id.e2e.model";
 
 const test = base.extend(authenticationFixtures).extend(databaseFixtures).extend(supabaseFixtures);
-const editTest = createTest({ editKeysetPage: EditKeysetPage })
+const editTest = createTest({
+  editKeysetPage: EditKeysetPage,
+  explorePage: ExplorePage,
+  keysetDetailPages: KeysetDetailPages,
+})
   .extend(authenticationFixtures)
   .extend(databaseFixtures)
   .extend(supabaseFixtures);
@@ -271,8 +277,17 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
 });
 
 editTest(
-  "keeps images stored at the bucket root before the folders existed",
-  async ({ editKeysetPage, localDatabase, testUser, testStack, supabaseAdmin }) => {
+  "keeps root images on edit and returns to the detail page that opened the editor",
+  async ({
+    page,
+    editKeysetPage,
+    explorePage,
+    keysetDetailPages,
+    localDatabase,
+    testUser,
+    testStack,
+    supabaseAdmin,
+  }) => {
     const suffix = crypto.randomUUID();
     const keysetId = `root-images-${suffix}`;
     const editedColourway = `Edited ${suffix}`;
@@ -338,9 +353,22 @@ editTest(
       await localDatabase.sql`DELETE FROM private.user_roles WHERE user_id = ${testUser.id} AND role = 'editor'`;
     });
 
-    await editKeysetPage.gotoKeyset(keysetId);
+    await explorePage.goto();
+    const keyset = { id: keysetId, profile: katLich.profile, revision: null };
+    const originalDetail = keysetDetailPages.getKeyset({
+      ...keyset,
+      colorway: `Root images ${suffix}`,
+    });
+    const editedDetail = keysetDetailPages.getKeyset({ ...keyset, colorway: editedColourway });
+    await originalDetail.goto();
+    await originalDetail.editKeyset.click();
+    await expect(page).toHaveTitle(editKeysetPage.title);
     await editKeysetPage.colourway.fill(editedColourway);
     await editKeysetPage.save.click();
+    await expect(page).toHaveURL((url) => editedDetail.matchesUrl(url));
+    await expect(page).toHaveTitle(editedDetail.title);
+    await page.goBack();
+    await expect(page).toHaveURL((url) => explorePage.matchesUrl(url));
 
     await expect
       .poll(async () => {

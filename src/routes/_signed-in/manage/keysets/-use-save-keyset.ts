@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
 
@@ -12,9 +12,16 @@ import type { KeysetFormOutput } from "./-constants";
 import * as copy from "./-copy";
 import { saveKeysetFn } from "./-save";
 
+declare module "@tanstack/react-router" {
+  interface HistoryState {
+    /** The keyset whose detail page, in the previous entry, opened the editor. */
+    keysetEditorReturnTo?: string;
+  }
+}
+
 export function useSaveKeyset(id?: string, expectedVersion?: string) {
   const dispatch = useAppDispatch();
-  const navigate = useNavigate();
+  const router = useRouter();
   const save = useServerFn(saveKeysetFn);
   const active = useRef(true);
   const saveError = useRef<string>(undefined);
@@ -60,9 +67,17 @@ export function useSaveKeyset(id?: string, expectedVersion?: string) {
           isKeysetFamilyQuery(query),
         refetchType: "none",
       });
-      if (active.current) {
-        await navigate({ to: "/keysets/$id/{-$displayName}", params: { id: savedId } });
+      if (!active.current) return;
+      // Return to the detail entry that opened the editor, rather than adding another after it.
+      if (router.state.location.state.keysetEditorReturnTo === savedId) {
+        router.history.back();
+        return;
       }
+      await router.navigate({
+        to: "/keysets/$id/{-$displayName}",
+        params: { id: savedId },
+        replace: true,
+      });
     },
     onError: (error) => {
       if (!active.current) return;
