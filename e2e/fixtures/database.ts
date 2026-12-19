@@ -27,11 +27,14 @@ class DisposableClient extends Client implements AsyncDisposable {
   }
 }
 
-export async function makeDbClient(): Promise<DatabaseClient> {
-  const { databaseUrl } = getLocalSupabase();
-  const client = new DisposableClient({ connectionString: databaseUrl });
+export async function connectDatabase(connectionString: string): Promise<DatabaseClient> {
+  const client = new DisposableClient({ connectionString });
   await client.connect();
   return client;
+}
+
+export async function makeDbClient(): Promise<DatabaseClient> {
+  return connectDatabase(getLocalSupabase().databaseUrl);
 }
 
 export const databaseFixtures: Fixtures<

@@ -1,0 +1,260 @@
+import { batchQuery } from "#/shared/lib/supabase-pagination";
+import type { DatabaseClient } from "#e2e/fixtures/database";
+import type { AppSupabaseClient, TablesInsert } from "#types/supabase";
+
+import type { CurrentKeyset, KeysetWrite } from "./plan";
+import type { HeldSavedSet } from "./saved-sets";
+import type { ReviewIssue } from "./transform";
+
+export interface CurrentState {
+  keysets: Map<string, CurrentKeyset>;
+  profiles: Set<string>;
+  designers: Set<string>;
+  vendors: Set<string>;
+  /** Keysets recorded as imported by an earlier run. */
+  importedIds: Set<string>;
+  accountEmails: Set<string>;
+}
+
+export async function readImportedIds(db: DatabaseClient) {
+  const { rows } = await db.sql<{ keyset_id: string }>`
+    SELECT keyset_id FROM private.legacy_keysets
+  `;
+  return new Set(rows.map((row) => row.keyset_id));
+}
+
+/** Reads the parts of the catalogue the import compares against. */
+export async function readCurrentState(
+  supabase: AppSupabaseClient,
+  db: DatabaseClient,
+  signal: AbortSignal,
+): Promise<CurrentState> {
+  const [keysets, profiles, designers, vendors, importedIds, accounts] = await Promise.all([
+    batchQuery(
+      supabase
+        .from("keysets")
+        .select(
+          `id, short_id, profile, colorway, revision, status_override, ic_date, gb_launch,
+          gb_launch_precision, gb_end, thumbnail, seed_color, details, sales_graph,
+          sales_graph_third_party, notes, shipped,
+          designs(designer_name),
+          listings(listing_id, vendor_name, url, regions, gb_end)`,
+        )
+        .order("id"),
+      signal,
+    ),
+    batchQuery(supabase.from("profiles").select("name").order("name"), signal),
+    batchQuery(supabase.from("designers").select("username").order("username"), signal),
+    batchQuery(supabase.from("vendors").select("name").order("name"), signal),
+    readImportedIds(db),
+    db.sql<{ email: string }>`
+      SELECT DISTINCT lower(email) AS email FROM auth.users WHERE email IS NOT NULL
+    `,
+  ]);
+
+  return {
+    keysets: new Map(
+      keysets.map(({ designs, ...keyset }) => [
+        keyset.id,
+        { ...keyset, designers: designs.map((design) => design.designer_name) },
+      ]),
+    ),
+    profiles: new Set(profiles.map((profile) => profile.name)),
+    designers: new Set(designers.map((designer) => designer.username)),
+    vendors: new Set(vendors.map((vendor) => vendor.name)),
+    importedIds,
+    accountEmails: new Set(accounts.rows.map((row) => row.email)),
+  };
+}
+
+const insertBatchSize = 500;
+
+async function insertInBatches<T>(
+  rows: ReadonlyArray<T>,
+  insert: (batch: Array<T>) => PromiseLike<unknown>,
+) {
+  for (let start = 0; start < rows.length; start += insertBatchSize) {
+    await insert(rows.slice(start, start + insertBatchSize));
+  }
+}
+
+export async function createNames(
+  supabase: AppSupabaseClient,
+  {
+    profiles,
+    designers,
+    vendors,
+  }: { profiles: Array<string>; designers: Array<string>; vendors: Array<string> },
+) {
+  await insertInBatches(profiles, (batch) =>
+    supabase
+      .from("profiles")
+      .upsert(
+        batch.map((name) => ({ name })),
+        { onConflict: "name", ignoreDuplicates: true },
+      )
+      .throwOnError(),
+  );
+  await insertInBatches(designers, (batch) =>
+    supabase
+      .from("designers")
+      .upsert(
+        batch.map((username) => ({ username })),
+        { onConflict: "username", ignoreDuplicates: true },
+      )
+      .throwOnError(),
+  );
+  await insertInBatches(vendors, (batch) =>
+    supabase
+      .from("vendors")
+      .upsert(
+        batch.map((name) => ({ name })),
+        { onConflict: "name", ignoreDuplicates: true },
+      )
+      .throwOnError(),
+  );
+}
+
+async function inTransaction(db: DatabaseClient, work: () => Promise<void>) {
+  await db.sql`BEGIN`;
+  try {
+    await work();
+    await db.sql`COMMIT`;
+  } catch (error) {
+    await db.sql`ROLLBACK`;
+    throw error;
+  }
+}
+
+/**
+ * Writes a keyset with its designers and listings in one transaction, since a
+ * keyset must have a designer when each transaction commits.
+ */
+export async function writeKeyset(db: DatabaseClient, write: KeysetWrite) {
+  const { keysetId: id, columns: c, designers, listings } = write;
+  await inTransaction(db, async () => {
+    await db.sql`
+      INSERT INTO public.keysets (
+        id, profile, colorway, revision, status_override, ic_date, gb_launch,
+        gb_launch_precision, gb_end, thumbnail, seed_color, details, sales_graph,
+        sales_graph_third_party, notes, shipped, short_id
+      )
+      VALUES (
+        ${id}, ${c.profile}, ${c.colorway}, ${c.revision},
+        ${c.status_override}::public.keyset_status, ${c.ic_date}::date, ${c.gb_launch}::date,
+        ${c.gb_launch_precision}::public.date_precision, ${c.gb_end}::date, ${c.thumbnail},
+        ${write.seedColor}, ${c.details}, ${c.sales_graph}, ${c.sales_graph_third_party},
+        ${c.notes}, ${c.shipped}, ${c.short_id}
+      )
+      ON CONFLICT (id) DO UPDATE SET
+        profile = EXCLUDED.profile,
+        colorway = EXCLUDED.colorway,
+        revision = EXCLUDED.revision,
+        status_override = EXCLUDED.status_override,
+        ic_date = EXCLUDED.ic_date,
+        gb_launch = EXCLUDED.gb_launch,
+        gb_launch_precision = EXCLUDED.gb_launch_precision,
+        gb_end = EXCLUDED.gb_end,
+        thumbnail = EXCLUDED.thumbnail,
+        seed_color = EXCLUDED.seed_color,
+        details = EXCLUDED.details,
+        sales_graph = EXCLUDED.sales_graph,
+        sales_graph_third_party = EXCLUDED.sales_graph_third_party,
+        notes = EXCLUDED.notes,
+        shipped = EXCLUDED.shipped,
+        short_id = EXCLUDED.short_id
+    `;
+
+    await db.sql`
+      INSERT INTO public.designs (designer_name, keyset_id)
+      SELECT designer_name, ${id}::text FROM unnest(${designers}::text[]) AS designer_name
+      ON CONFLICT DO NOTHING
+    `;
+    await db.sql`
+      DELETE FROM public.designs
+      WHERE keyset_id = ${id} AND NOT (designer_name = ANY(${designers}::text[]))
+    `;
+
+    await db.sql`
+      DELETE FROM public.listings
+      WHERE keyset_id = ${id} AND listing_id = ANY(${listings.delete}::bigint[])
+    `;
+    for (const listing of listings.update) {
+      await db.sql`
+        UPDATE public.listings
+        SET url = ${listing.url}, regions = ${listing.regions}::text[], gb_end = ${listing.gb_end}::date
+        WHERE listing_id = ${listing.listing_id} AND keyset_id = ${id}
+      `;
+    }
+    for (const listing of listings.insert) {
+      await db.sql`
+        INSERT INTO public.listings (keyset_id, vendor_name, url, regions, gb_end)
+        VALUES (${id}, ${listing.vendor_name}, ${listing.url}, ${listing.regions}::text[], ${listing.gb_end}::date)
+      `;
+    }
+
+    await db.sql`
+      INSERT INTO private.legacy_keysets (keyset_id)
+      VALUES (${id})
+      ON CONFLICT (keyset_id) DO NOTHING
+    `;
+  });
+}
+
+const deleteBatchSize = 100;
+
+export async function deleteKeysets(supabase: AppSupabaseClient, ids: ReadonlyArray<string>) {
+  for (let start = 0; start < ids.length; start += deleteBatchSize) {
+    await supabase
+      .from("keysets")
+      .delete()
+      .in("id", ids.slice(start, start + deleteBatchSize))
+      .throwOnError();
+  }
+}
+
+type IssueSubject = "keyset_id" | "vendor_name" | "designer_name";
+
+/**
+ * Raises review issues. An issue that already exists for the same subject and
+ * reason is left as it is, including a resolved one.
+ */
+export async function raiseIssues(
+  supabase: AppSupabaseClient,
+  subject: IssueSubject,
+  issues: ReadonlyMap<string, ReadonlyArray<ReviewIssue>>,
+) {
+  const rows = [...issues].flatMap(([id, subjectIssues]) =>
+    subjectIssues.map((issue): TablesInsert<"catalog_review_issues"> => ({
+      [subject]: id,
+      ...issue,
+    })),
+  );
+  await insertInBatches(rows, (batch) =>
+    supabase
+      .from("catalog_review_issues")
+      .upsert(batch, { onConflict: `${subject},reason`, ignoreDuplicates: true })
+      .throwOnError(),
+  );
+  return rows.length;
+}
+
+/**
+ * Replaces the saved sets held for addresses without an account. Rows for an
+ * address with an account go to that account instead; see
+ * `private.legacy_user_keysets`.
+ */
+export async function replaceHeldSavedSets(db: DatabaseClient, rows: ReadonlyArray<HeldSavedSet>) {
+  await inTransaction(db, async () => {
+    await db.sql`DELETE FROM private.legacy_user_keysets`;
+    await db.sql`
+      INSERT INTO private.legacy_user_keysets (email, keyset_id, category)
+      SELECT * FROM unnest(
+        ${rows.map((row) => row.email)}::text[],
+        ${rows.map((row) => row.keysetId)}::text[],
+        ${rows.map((row) => row.category)}::public.user_keyset_category[]
+      )
+      ON CONFLICT DO NOTHING
+    `;
+  });
+}

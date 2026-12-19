@@ -363,7 +363,8 @@ not change it. Inserts can supply an existing legacy alias instead. Empty or
 space-only values and duplicates are rejected, including a generated collision,
 which the caller must retry. Changing a short ID explicitly can break existing
 links. Existing rows receive generated identifiers when the migration runs.
-Legacy aliases have not yet been imported or checked for collisions.
+The [legacy migration](legacy-migration.md) imports legacy aliases as short
+IDs, keeping the existing short ID and raising a review issue on a collision.
 
 ## Kit prices
 
@@ -438,11 +439,11 @@ The vendor-country backfill records `missing_country` for each vendor whose
 country is null. Null remains a valid unknown value, so a reviewer may resolve
 the issue without inventing a country.
 
-The legacy catalogue importer does not yet exist. When implemented, it must
-create appropriate issues alongside imported records, including vendors with
-unknown countries, and handle rejected source records separately. It must not
-infer a vendor's country from listing regions or automatically link designer
-identities to accounts. No review screen is implemented yet.
+The [legacy migration](legacy-migration.md) raises issues alongside the
+records it imports, including `missing_country` for each vendor it creates,
+and reports rejected source records separately. It does not infer a vendor's
+country from listing regions or link designer identities to accounts. No
+review screen is implemented yet.
 
 ## Keyset colours
 
@@ -632,8 +633,9 @@ last loaded state and shows an error.
 `private.legacy_user_keysets` holds saved sets imported from the legacy site
 for email addresses that have no account yet. Addresses are stored trimmed
 and lower-case. The table is outside the Data API and has no grants for
-`anon`, `authenticated` or `service_role`; the import writes to it over a
-direct database connection.
+`anon`, `authenticated` or `service_role`; the
+[legacy migration](legacy-migration.md) writes to it over a direct database
+connection.
 
 Saved sets are matched on email address alone, without requiring a confirmed
 address, because they are not sensitive. They move to the account that owns

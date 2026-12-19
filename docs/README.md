@@ -14,6 +14,8 @@ verified project decisions.
   workflows, required CI checks, and automerge.
 - [Database migrations](database-migrations.md): How migrations reach
   production, the workflow's required settings, and ordering with deploys.
+- [Legacy migration](legacy-migration.md): Repeatable import of keysets and
+  saved sets from the legacy Firebase project, its mapping and review issues.
 - [Deploy previews](deploy-previews.md): Which pull requests get Netlify
   Deploy Previews, and opting pull requests in with a label.
 - [Catalogue seed](catalogue-seed.md): Repeatable sample import, production

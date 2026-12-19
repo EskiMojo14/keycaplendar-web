@@ -1,0 +1,259 @@
+import { describe, expect, it } from "vite-plus/test";
+
+import type { LegacyKeyset } from "./legacy-source";
+import {
+  mapLegacyKeyset,
+  matchNames,
+  parseColorway,
+  parseLaunch,
+  thumbnailUrl,
+  transformLegacyKeysets,
+} from "./transform";
+
+function legacyKeyset(overrides: Partial<LegacyKeyset> = {}): LegacyKeyset {
+  return {
+    id: "legacy-one",
+    alias: "aliasOne01",
+    colorway: "Olivia",
+    designer: ["Olivia"],
+    details: "https://geekhack.org/index.php?topic=1.0",
+    gbEnd: "2026-02-28",
+    gbLaunch: "2026-02-01",
+    gbMonth: false,
+    icDate: "2026-01-01",
+    image:
+      "https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/keysets%2Folivia.png?alt=media",
+    notes: "",
+    profile: "GMK",
+    sales: { img: "", thirdParty: false },
+    shipped: false,
+    vendors: [],
+    ...overrides,
+  };
+}
+
+function mapped(overrides: Partial<LegacyKeyset> = {}) {
+  const result = mapLegacyKeyset(legacyKeyset(overrides));
+  if (!result.success) throw new Error(result.rejected.reason);
+  return result.keyset;
+}
+
+describe("parseLaunch", () => {
+  it.each([
+    ["", false, { date: null, precision: "day" }],
+    ["2026-07-15", false, { date: "2026-07-15", precision: "day" }],
+    ["2026-07-15", true, { date: "2026-07-01", precision: "month" }],
+    ["2026-07", true, { date: "2026-07-01", precision: "month" }],
+    ["Q3 2026", false, { date: "2026-07-01", precision: "quarter" }],
+    ["q1 2027", true, { date: "2027-01-01", precision: "quarter" }],
+  ])("reads %j with month precision %j", (value, isMonth, expected) => {
+    expect(parseLaunch(value, isMonth)).toEqual(expected);
+  });
+
+  it.each(["2026-02-30", "2026-13", "Q5 2026", "July 2026"])("rejects %j", (value) => {
+    expect(parseLaunch(value, false)).toBeUndefined();
+  });
+});
+
+describe("parseColorway", () => {
+  it.each(["Minty Fresh - CANCELED", "Minty Fresh CANCELED", "Minty Fresh -Cancelled"])(
+    "imports the cancellation suffix in %j as a status",
+    (value) => {
+      expect(parseColorway(value)).toEqual({
+        colorway: "Minty Fresh",
+        cancelled: true,
+        revision: null,
+        issues: [],
+      });
+    },
+  );
+
+  it("imports a revision suffix, including on a cancelled set", () => {
+    expect(parseColorway("Burgundy r2")).toMatchObject({ colorway: "Burgundy", revision: "r2" });
+    expect(parseColorway("Rudy R3 - CANCELLED")).toMatchObject({
+      colorway: "Rudy",
+      revision: "r3",
+      cancelled: true,
+    });
+  });
+
+  it("raises an issue for markers it cannot import", () => {
+    expect(parseColorway("nuSignal (Blue on Black R2)")).toMatchObject({
+      colorway: "nuSignal (Blue on Black R2)",
+      revision: null,
+      issues: [expect.objectContaining({ reason: "legacy_revision_in_colorway" })],
+    });
+    expect(parseColorway("Cancelled Plans")).toMatchObject({
+      colorway: "Cancelled Plans",
+      cancelled: false,
+      issues: [expect.objectContaining({ reason: "legacy_cancellation_unclear" })],
+    });
+  });
+
+  it.each(["R2", "R4 Accent Kits"])("treats a leading R-number in %j as a row", (value) => {
+    expect(parseColorway(value)).toEqual({
+      colorway: value,
+      cancelled: false,
+      revision: null,
+      issues: [],
+    });
+  });
+});
+
+describe("thumbnailUrl", () => {
+  it("uses the resized copy from the thumbs folder", () => {
+    expect(thumbnailUrl("https://example.com/o/keysets%2Fa.png?alt=media")).toBe(
+      "https://example.com/o/thumbs%2Fa.png?alt=media",
+    );
+  });
+});
+
+describe("mapLegacyKeyset", () => {
+  it("maps the legacy fields", () => {
+    expect(
+      mapped({
+        colorway: " Olivia r2 ",
+        notes: "  Shipped April 2021 ",
+        sales: { img: "https://example.com/sales.png", thirdParty: true },
+        shipped: true,
+        vendors: [
+          {
+            name: "NovelKeys",
+            region: "America, Canada",
+            storeLink: "https://novelkeys.com/olivia",
+            endDate: "2026-03-01",
+          },
+          { name: "Prototypist", region: "", storeLink: "" },
+        ],
+      }),
+    ).toEqual({
+      id: "legacy-one",
+      columns: {
+        profile: "GMK",
+        colorway: "Olivia",
+        revision: "r2",
+        status_override: null,
+        ic_date: "2026-01-01",
+        gb_launch: "2026-02-01",
+        gb_launch_precision: "day",
+        gb_end: "2026-02-28",
+        thumbnail:
+          "https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2Folivia.png?alt=media",
+        details: "https://geekhack.org/index.php?topic=1.0",
+        sales_graph: "https://example.com/sales.png",
+        sales_graph_third_party: true,
+        notes: "Shipped April 2021",
+        shipped: true,
+        short_id: "aliasOne01",
+      },
+      designers: ["Olivia"],
+      listings: [
+        {
+          vendor_name: "NovelKeys",
+          url: "https://novelkeys.com/olivia",
+          regions: ["America", "Canada"],
+          gb_end: "2026-03-01",
+        },
+        { vendor_name: "Prototypist", url: null, regions: null, gb_end: null },
+      ],
+      issues: [],
+    });
+  });
+
+  it("omits the third-party flag without a sales graph", () => {
+    expect(mapped({ sales: { img: "", thirdParty: true } }).columns).toMatchObject({
+      sales_graph: null,
+      sales_graph_third_party: null,
+    });
+  });
+
+  it("keeps the launch and drops an end date before it", () => {
+    const keyset = mapped({ gbLaunch: "2026-03-01", gbEnd: "2026-02-01" });
+    expect(keyset.columns).toMatchObject({ gb_launch: "2026-03-01", gb_end: null });
+    expect(keyset.issues).toEqual([
+      expect.objectContaining({ reason: "legacy_dates_out_of_order" }),
+    ]);
+  });
+
+  it("imports unreadable dates as unknown and raises an issue", () => {
+    const keyset = mapped({
+      gbLaunch: "soon",
+      gbEnd: "2026-02-30",
+      vendors: [{ name: "Drop", region: "Global", storeLink: "", endDate: "never" }],
+    });
+    expect(keyset.columns).toMatchObject({ gb_launch: null, gb_end: null });
+    expect(keyset.listings[0]?.gb_end).toBeNull();
+    expect(keyset.issues.map((issue) => issue.reason)).toEqual([
+      "legacy_invalid_date",
+      "legacy_invalid_date",
+      "legacy_invalid_date",
+    ]);
+  });
+
+  it.each<[string, Partial<LegacyKeyset>]>([
+    ["an empty colourway", { colorway: " - CANCELED" }],
+    ["an empty profile", { profile: " " }],
+    ["no designer", { designer: [" "] }],
+    ["an unreadable IC date", { icDate: "2026-02-30" }],
+    ["no image", { image: "" }],
+  ])("rejects a keyset with %s", (_, overrides) => {
+    expect(mapLegacyKeyset(legacyKeyset(overrides))).toMatchObject({
+      success: false,
+      rejected: { legacyId: "legacy-one" },
+    });
+  });
+});
+
+describe("matchNames", () => {
+  it("prefers an existing record, ignoring case, spacing and punctuation", () => {
+    const names = matchNames({ existing: ["G.M.K"], used: ["gmk", "GMK", "G M K"] });
+    expect(names.resolve("gmk")).toBe("G.M.K");
+    expect(names.created).toEqual([]);
+    expect(names.variants.get("G.M.K")).toEqual(["G M K", "GMK", "gmk"]);
+  });
+
+  it("uses the most common legacy spelling, then capitalised spellings", () => {
+    const names = matchNames({
+      existing: [],
+      used: ["Bowl", "BOWL", "BOWL", "Alpha", "alpha"],
+    });
+    expect(names.resolve("Bowl")).toBe("BOWL");
+    expect(names.resolve("alpha")).toBe("Alpha");
+    expect(names.created).toEqual(["Alpha", "BOWL"]);
+    expect(names.variants).toEqual(
+      new Map([
+        ["BOWL", ["Bowl"]],
+        ["Alpha", ["alpha"]],
+      ]),
+    );
+  });
+
+  it("keeps an exact existing name even when another record matches loosely", () => {
+    const names = matchNames({ existing: ["Bowl", "BOWL"], used: ["BOWL"] });
+    expect(names.resolve("BOWL")).toBe("BOWL");
+    expect(names.variants.size).toBe(0);
+  });
+});
+
+describe("transformLegacyKeysets", () => {
+  it("applies matched names and separates rejected keysets", () => {
+    const result = transformLegacyKeysets(
+      [
+        legacyKeyset({
+          designer: ["bowl", "Bowl"],
+          vendors: [{ name: "novelkeys", region: "America", storeLink: "" }],
+        }),
+        legacyKeyset({ id: "legacy-two", designer: ["BOWL"], icDate: "" }),
+      ],
+      { profiles: ["GMK"], designers: ["Bowl"], vendors: ["NovelKeys"] },
+    );
+    expect(result.keysets).toHaveLength(1);
+    expect(result.keysets[0]).toMatchObject({
+      designers: ["Bowl"],
+      listings: [{ vendor_name: "NovelKeys" }],
+    });
+    expect(result.rejected).toEqual([
+      { legacyId: "legacy-two", reason: 'The IC date "" could not be read.' },
+    ]);
+  });
+});

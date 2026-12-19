@@ -1,0 +1,90 @@
+# Legacy migration
+
+[`scripts/legacy-migration`](../scripts/legacy-migration/) imports keysets and
+saved sets from the legacy Firebase project. Until cutover, the legacy site
+remains authoritative and is still edited, so the import is designed to be run
+repeatedly: each run makes the imported data match the legacy data again.
+
+## Running the import
+
+The script reads Firestore and Firebase Auth with Google Application Default
+Credentials. With personal credentials, Firebase Auth also needs a quota
+project, which can be set for a single run:
+
+```sh
+GOOGLE_CLOUD_QUOTA_PROJECT=keycaplendar vpx ./scripts/legacy-migration/index.ts --report report.json
+```
+
+Without `--apply`, the script reports what would change and writes nothing.
+Review the summary and the JSON report, then rerun with `--apply`. It targets
+local Supabase by default. For a hosted project, pass `--remote` and provide
+`SUPABASE_URL`, `SUPABASE_SECRET_KEY` and `DATABASE_URL` in the environment;
+apply the current migrations first.
+
+A run refuses to delete more keysets than `--max-deletions` (25 by default),
+which protects against importing an incomplete read of the legacy data.
+
+## What a run changes
+
+Keysets keep their legacy IDs, and their legacy aliases become short IDs.
+`private.legacy_keysets` records which keysets were imported, and an imported
+keyset's ID cannot be changed. Each run:
+
+- Adds missing profiles, designers and vendors. Names are matched to existing
+  records ignoring case, spacing and punctuation; otherwise the most common
+  legacy spelling is used.
+- Creates or updates each keyset whose legacy data differs from the database,
+  writing the keyset, its designers and its listings in one transaction.
+  Listings are matched by vendor, so listing IDs, prices and listing review
+  issues survive. Only legacy-owned columns are written; manufacturer,
+  material, sculpt, shipping dates, ETAs, colours, prices and supplemental
+  images are left as they are. Changes made on this site to legacy-owned
+  columns are overwritten.
+- Extracts a seed colour for each new or changed thumbnail, as the keyset form
+  does. Thumbnails are the resized copies the legacy site kept under `thumbs/`.
+- Deletes imported keysets that no longer exist in the legacy data. A keyset
+  whose legacy record still exists but is rejected is kept.
+- Raises review issues and replaces the
+  [held legacy saved sets](data-authorization.md#legacy-saved-sets).
+
+Saved sets whose keyset is not imported are dropped. Saved sets for an address
+that already has an account are added to it; a run never removes saved sets
+from an account.
+
+## Mapping
+
+- A colourway ending in `CANCELED` or `CANCELLED`, with or without a dash,
+  becomes the `canceled` status override. Otherwise the override is cleared.
+- A colourway ending in an R-number, such as `Burgundy r2`, becomes revision
+  `r2`. A leading R-number, such as `R4 Accent Kits`, usually names a row and
+  is kept.
+- Group-buy launches are read as days, months (`2026-07`, or a day with the
+  legacy month flag) or quarters (`Q3 2026`).
+- Vendor regions are split on commas. A vendor end date becomes the listing's
+  end date; listings without one have none.
+- Notes are imported as written. Extracting structured facts from them is not
+  implemented yet.
+
+## Rejected records and review issues
+
+Records that cannot be imported, such as a keyset without a readable IC date
+or a designer, are listed in the report and not written. Keysets that fail to
+write are listed as failed. Neither has a review issue, since an issue needs
+an imported subject.
+
+A run raises these review issues, and leaves an existing issue with the same
+subject and reason as it is, including a resolved one:
+
+| Reason                         | Subject            | Raised when                                                    |
+| ------------------------------ | ------------------ | -------------------------------------------------------------- |
+| `missing_country`              | Vendor             | The import created the vendor.                                 |
+| `legacy_name_variants`         | Designer or vendor | Legacy records spell the name in more than one way.            |
+| `legacy_revision_in_colorway`  | Keyset             | The colourway may mention a revision elsewhere in the name.    |
+| `legacy_cancellation_unclear`  | Keyset             | The colourway mentions a cancellation that is not a suffix.    |
+| `legacy_invalid_date`          | Keyset             | A launch or end date could not be read and was left empty.     |
+| `legacy_dates_out_of_order`    | Keyset             | The group buy ends before it launches; the end was left empty. |
+| `legacy_short_id_conflict`     | Keyset             | Another keyset already uses the legacy alias.                  |
+| `legacy_thumbnail_unavailable` | Keyset             | The thumbnail could not be read for a seed colour.             |
+
+Profiles cannot have review issues, so profile spelling variants appear only in
+the report.
