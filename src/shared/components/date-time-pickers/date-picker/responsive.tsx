@@ -1,4 +1,4 @@
-import { useCallback, useRef, useSyncExternalStore } from "react";
+import { useCallback, useRef, useState, useSyncExternalStore } from "react";
 
 import { useNativeFormValue } from "#/shared/hooks/use-native-form-value";
 import { mergeRefs } from "#/shared/lib/merge-refs";
@@ -43,12 +43,30 @@ export function ResponsiveDatePicker({ ref, ...props }: ResponsiveDatePickerProp
     defaultValue: props.defaultValue ?? null,
     onValueChange: props.onValueChange,
   });
-  const docked = useSyncExternalStore(
+  const matchesDocked = useSyncExternalStore(
     subscribeToDockedMedia,
     getDockedMediaMatch,
     getServerDockedMediaMatch,
   );
+  // Swapping variants replaces the input, which would drop focus and any draft
+  // text, so keep the focused variant until blur commits the draft.
+  const [focusedVariant, setFocusedVariant] = useState<boolean | null>(null);
+  const docked = focusedVariant ?? matchesDocked;
 
-  const fieldProps = { ...props, ref: mergedRef, value, onValueChange: setValue };
+  const fieldProps: DateFieldProps = {
+    ...props,
+    ref: mergedRef,
+    value,
+    onValueChange: setValue,
+    onFocus: (event) => {
+      setFocusedVariant(docked);
+      props.onFocus?.(event);
+    },
+    // The field commits its draft before calling this, in the same batch.
+    onBlur: (event) => {
+      setFocusedVariant(null);
+      props.onBlur?.(event);
+    },
+  };
   return docked ? <DockedDatePicker {...fieldProps} /> : <DateField {...fieldProps} />;
 }

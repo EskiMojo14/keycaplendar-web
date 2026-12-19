@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { ReactNode, Ref } from "react";
+import type { FocusEventHandler, ReactNode, Ref } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { IconButton } from "#/shared/components/buttons/icon-button";
@@ -60,6 +60,9 @@ export interface DateFieldProps {
   value?: IsoDate | null;
   defaultValue?: IsoDate | null;
   onValueChange?: (value: IsoDate | null) => void;
+  onFocus?: FocusEventHandler<HTMLInputElement>;
+  /** Runs after blur commits the typed date. */
+  onBlur?: FocusEventHandler<HTMLInputElement>;
   name?: string;
   form?: string;
   required?: boolean;
@@ -79,6 +82,8 @@ export function DateField({
   value: valueProp,
   defaultValue = null,
   onValueChange,
+  onFocus,
+  onBlur,
   name,
   form,
   required,
@@ -178,7 +183,11 @@ export function DateField({
           setEditedInput({ value, text });
           setValidationError("");
         }}
-        onBlur={commitInput}
+        onFocus={onFocus}
+        onBlur={(event) => {
+          commitInput();
+          onBlur?.(event);
+        }}
         onInvalid={(event) => setValidationError(event.currentTarget.validationMessage)}
         onKeyDown={(event) => {
           if (event.key === "Enter" && !event.nativeEvent.isComposing) commitInput();

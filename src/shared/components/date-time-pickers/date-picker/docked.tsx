@@ -63,6 +63,8 @@ export function DockedDatePicker({
   value: valueProp,
   defaultValue = null,
   onValueChange,
+  onFocus,
+  onBlur,
   name,
   form,
   required,
@@ -297,7 +299,11 @@ export function DockedDatePicker({
           setEditedInput({ value, text: event.currentTarget.value });
           setError(undefined);
         }}
-        onBlur={commitInput}
+        onFocus={onFocus}
+        onBlur={(event) => {
+          commitInput();
+          onBlur?.(event);
+        }}
         onInvalid={(event) => setError(event.currentTarget.validationMessage)}
         onKeyDown={(event) => {
           if (event.nativeEvent.isComposing) return;

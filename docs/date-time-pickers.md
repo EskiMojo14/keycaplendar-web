@@ -51,7 +51,9 @@ Import from `#/shared/components/date-time-pickers/date-picker`:
   windows (the `--laptop` breakpoint, 1240px and wider) and `DateField` on
   smaller windows. Server rendering cannot measure the window, so the server and
   first client render use `DateField`; wider windows switch to the docked
-  picker after hydration.
+  picker after hydration. While its input has focus, the picker keeps the
+  current variant, so a resize can't discard focus or a typed draft; it
+  switches once blur has committed the draft.
 - `DateRangePicker` provides the range dialog with start/end fields and
   scrollable months.
 
@@ -160,7 +162,8 @@ In the docked picker, Escape dismisses an open hint before closing the calendar.
 ### Date fields in native forms
 
 `DateField`, `DockedDatePicker` and `ResponsiveDatePicker` accept `name`, `form`,
-`required`, `defaultValue`, `error` and a visible-input `ref`. Omit `value` for
+`required`, `defaultValue`, `error`, `onFocus`, `onBlur` and a visible-input
+`ref`. `onBlur` runs after blur commits the typed date. Omit `value` for
 uncontrolled use; `onValueChange` is optional and receives `YYYY-MM-DD | null`.
 Each field submits one ISO value, not its en-GB display text. Invalid typed
 dates, bounds and unavailable dates block native submission. Blur or Enter
