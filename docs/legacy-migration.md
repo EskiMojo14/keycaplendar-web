@@ -34,16 +34,21 @@ with `BACKUP_PASSPHRASE`, and uploads it as a workflow artifact kept for 30
 days. The repository is public, so the dump is never uploaded unencrypted.
 Every run uploads the JSON report, which leaves out email addresses.
 
+Generate the passphrase with a password manager, or with
+`openssl rand -base64 32` and then save it in one. Set it with
+`gh secret set BACKUP_PASSPHRASE --env production`, which prompts for the value
+so it stays out of shell history.
+
 It uses these settings on the `production` environment, alongside the
 repository's `SUPABASE_SECRET_KEY` secret and the existing
 `SUPABASE_PROJECT_REF` variable:
 
-| Name                             | Kind     | Value                                                                                                           |
-| -------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`                   | Secret   | The project's session pooler connection string, on port 5432. Direct connections need IPv6, which runners lack. |
-| `BACKUP_PASSPHRASE`              | Secret   | A long random passphrase for the backups. Keep a copy outside GitHub; without it a backup cannot be decrypted.  |
-| `GCP_WORKLOAD_IDENTITY_PROVIDER` | Variable | The full resource name of the Workload Identity provider below.                                                 |
-| `GCP_SERVICE_ACCOUNT`            | Variable | The email of the service account below.                                                                         |
+| Name                             | Kind     | Value                                                                                                               |
+| -------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                   | Secret   | The project's session pooler connection string, on port 5432. Direct connections need IPv6, which runners lack.     |
+| `BACKUP_PASSPHRASE`              | Secret   | A long random passphrase for the backups, also kept in a password manager; without it a backup cannot be decrypted. |
+| `GCP_WORKLOAD_IDENTITY_PROVIDER` | Variable | The full resource name of the Workload Identity provider below.                                                     |
+| `GCP_SERVICE_ACCOUNT`            | Variable | The email of the service account below.                                                                             |
 
 The workflow reads Firebase through Workload Identity Federation, so no Google
 key is stored in GitHub. Set it up once in the `keycaplendar` Google Cloud
@@ -73,13 +78,16 @@ Replace `PROJECT_NUMBER` with the project's number from
 provider's resource name is
 `projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/github/providers/keycaplendar-web`.
 
-To restore a backup, download its artifact and decrypt it with the passphrase:
+To restore a backup, download and decrypt it with the run's ID, which is in
+the run's URL. gpg asks for the passphrase:
 
 ```sh
-gpg --decrypt production-backup.tar.gz.gpg | tar -xz
+vpx ./scripts/decrypt-backup.ts --run 1234567890
 ```
 
-This gives `backup/schema.sql` and `backup/data.sql`. Restore them into a new
+`--file` decrypts an artifact downloaded already, and `--output` chooses the
+directory, which must not exist yet. The result is `backup/schema.sql` and
+`backup/data.sql`. Restore them into a new
 project as Supabase's
 [backup restore guide](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore)
 describes, or restore the data of individual tables from `data.sql`.

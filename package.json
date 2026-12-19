@@ -18,6 +18,7 @@
     "test:e2e": "playwright test",
     "test:watch": "vp test watch",
     "dev": "vp dev --port 3001",
+    "decrypt-backup": "vpx ./scripts/decrypt-backup.ts",
     "generate-motion": "vpx ./scripts/generate-motion.ts",
     "generate-palette": "vpx ./scripts/generate-palette.ts",
     "generate-routes": "vp build",
