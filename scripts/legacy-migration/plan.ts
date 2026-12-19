@@ -60,8 +60,13 @@ export interface KeysetWrite {
   keysetId: string;
   isNew: boolean;
   columns: KeysetColumns;
-  /** Whether the thumbnail is new or changed, so its seed colour must be extracted again. */
-  refreshSeed: boolean;
+  /** The legacy thumbnail URL. */
+  thumbnailSource: string;
+  /**
+   * Whether the thumbnail must be copied to storage, which also extracts its
+   * seed colour. Until it is, `columns.thumbnail` is the legacy URL.
+   */
+  copyThumbnail: boolean;
   seedColor: string | null;
   designers: Array<string>;
   listings: ListingChanges;
@@ -84,12 +89,15 @@ export function planKeysetWrites({
   imported,
   current,
   importedIds,
+  isStoredCopy,
   generateId = generateShortId,
 }: {
   imported: ReadonlyArray<ImportedKeyset>;
   current: ReadonlyMap<string, CurrentKeyset>;
   /** Keysets recorded as imported by an earlier run. */
   importedIds: ReadonlySet<string>;
+  /** Whether a thumbnail URL is the stored copy of a legacy thumbnail. */
+  isStoredCopy: (url: string, source: string) => boolean;
   generateId?: () => string;
 }): KeysetPlan {
   const shortIds = new Map(Array.from(current.values(), (keyset) => [keyset.short_id, keyset.id]));
@@ -100,6 +108,10 @@ export function planKeysetWrites({
     const existing = current.get(keysetId);
     const issues = [...keyset.issues];
     const columns = { ...keyset.columns };
+    const thumbnailSource = keyset.columns.thumbnail;
+    const thumbnailCopied =
+      existing !== undefined && isStoredCopy(existing.thumbnail, thumbnailSource);
+    if (thumbnailCopied) columns.thumbnail = existing.thumbnail;
 
     const shortIdOwner = shortIds.get(columns.short_id);
     if (shortIdOwner !== undefined && shortIdOwner !== keysetId) {
@@ -124,6 +136,7 @@ export function planKeysetWrites({
     if (
       existing &&
       importedIds.has(keysetId) &&
+      thumbnailCopied &&
       !changedColumns.length &&
       !designersChanged &&
       !listingsChanged
@@ -132,13 +145,13 @@ export function planKeysetWrites({
       continue;
     }
 
-    const refreshSeed = !existing || existing.thumbnail !== columns.thumbnail;
     plan.writes.push({
       keysetId,
       isNew: !existing,
       columns,
-      refreshSeed,
-      seedColor: refreshSeed ? null : existing.seed_color,
+      thumbnailSource,
+      copyThumbnail: !thumbnailCopied,
+      seedColor: thumbnailCopied ? existing.seed_color : null,
       designers: keyset.designers,
       listings,
       changedColumns,

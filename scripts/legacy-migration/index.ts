@@ -12,16 +12,20 @@ import type { Database } from "#types/supabase";
 import {
   createNames,
   deleteKeysets,
+  keysetImagesRoot,
   raiseIssues,
   readCurrentState,
   readImportedIds,
+  removeUnusedThumbnails,
   replaceHeldSavedSets,
+  resolveIssues,
+  uploadThumbnail,
   writeKeyset,
 } from "./database";
 import { readLegacyData, type RejectedSource } from "./legacy-source";
 import { planDeletions, planKeysetWrites } from "./plan";
 import { planSavedSets } from "./saved-sets";
-import { extractSeedColours } from "./seed-colours";
+import { copyThumbnails, importedThumbnailPath, isStoredCopy } from "./thumbnails";
 import { type NameMatches, type ReviewIssue, transformLegacyKeysets } from "./transform";
 
 const usage = `Usage: vpx ./scripts/legacy-migration/index.ts [--apply] [--remote] [--report <file>] [--max-deletions <n>]
@@ -100,10 +104,12 @@ const { legacy, current } = await promiseAllKeyed({
 });
 
 const transformed = transformLegacyKeysets(legacy.keysets, current);
+const publicRoot = keysetImagesRoot(supabase);
 const plan = planKeysetWrites({
   imported: transformed.keysets,
   current: current.keysets,
   importedIds: current.importedIds,
+  isStoredCopy: (url, source) => isStoredCopy({ url, source, publicRoot }),
 });
 const deletions = planDeletions({
   importedIds: current.importedIds,
@@ -194,25 +200,40 @@ if (!options.apply) {
 
 await createNames(supabase, report.created);
 
-const thumbnails = new Map(
+const thumbnailSources = new Map(
   plan.writes
-    .filter((write) => write.refreshSeed)
-    .map((write): [string, string] => [write.keysetId, write.columns.thumbnail]),
+    .filter((write) => write.copyThumbnail)
+    .map((write): [string, string] => [write.keysetId, write.thumbnailSource]),
 );
-console.log(`Extracting ${thumbnails.size} seed colours…`);
-const seeds = await extractSeedColours(thumbnails, (done) => {
-  if (done % 100 === 0) console.log(`  ${done} / ${thumbnails.size}`);
+const uniqueThumbnails = new Set(thumbnailSources.values()).size;
+console.log(`Copying ${uniqueThumbnails} thumbnails…`);
+const copies = await copyThumbnails({
+  sources: thumbnailSources,
+  upload: (path, bytes, contentType) => uploadThumbnail(supabase, path, bytes, contentType),
+  onProgress: (done) => {
+    if (done % 250 === 0) console.log(`  ${done} / ${uniqueThumbnails}`);
+  },
 });
+
+// Import-owned copies that may no longer be used, by URL.
+const replacedThumbnails = new Map<string, string>();
+function noteReplacedThumbnail(url: string | undefined) {
+  const path = url === undefined ? undefined : importedThumbnailPath(url, publicRoot);
+  if (url !== undefined && path !== undefined) replacedThumbnails.set(url, path);
+}
 
 console.log(`Writing ${plan.writes.length} keysets…`);
 for (const [index, write] of plan.writes.entries()) {
-  const seed = seeds.get(write.keysetId);
-  if (seed?.success) write.seedColor = seed.seed;
-  if (seed && !seed.success) {
+  const copy = copies.get(write.keysetId);
+  if (copy?.success) {
+    noteReplacedThumbnail(current.keysets.get(write.keysetId)?.thumbnail);
+    write.columns.thumbnail = copy.url;
+    write.seedColor = copy.seed;
+  } else if (copy) {
     const issues = plan.issues.get(write.keysetId) ?? [];
     issues.push({
       reason: "legacy_thumbnail_unavailable",
-      details: `The thumbnail could not be read for a seed colour: ${seed.reason}.`,
+      details: `The legacy thumbnail could not be copied, so the keyset still uses its legacy URL: ${copy.reason}.`,
     });
     plan.issues.set(write.keysetId, issues);
   }
@@ -224,13 +245,25 @@ for (const [index, write] of plan.writes.entries()) {
       reason: error instanceof Error ? error.message : String(error),
     });
     if (write.isNew) plan.issues.delete(write.keysetId);
+    if (copy?.success) noteReplacedThumbnail(copy.url);
   }
   if ((index + 1) % 250 === 0) console.log(`  ${index + 1} / ${plan.writes.length}`);
 }
 
+const failedIds = new Set(report.keysets.failed.map((failure) => failure.legacyId));
+for (const keysetId of deletions) noteReplacedThumbnail(current.keysets.get(keysetId)?.thumbnail);
 await deleteKeysets(supabase, deletions);
+const removedThumbnails = await removeUnusedThumbnails(supabase, replacedThumbnails);
+console.log(`Removed ${removedThumbnails} unused thumbnail copies.`);
 
 await raiseIssues(supabase, "keyset_id", plan.issues);
+await resolveIssues(
+  supabase,
+  "legacy_thumbnail_unavailable",
+  [...copies]
+    .filter(([keysetId, copy]) => copy.success && !failedIds.has(keysetId))
+    .map(([keysetId]) => keysetId),
+);
 await raiseIssues(supabase, "designer_name", variantIssues(transformed.designers));
 await raiseIssues(supabase, "vendor_name", variantIssues(transformed.vendors));
 await raiseIssues(

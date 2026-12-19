@@ -40,8 +40,14 @@ keyset's ID cannot be changed. Each run:
   material, sculpt, shipping dates, ETAs, colours, prices and supplemental
   images are left as they are. Changes made on this site to legacy-owned
   columns are overwritten.
-- Extracts a seed colour for each new or changed thumbnail, as the keyset form
-  does. Thumbnails are the resized copies the legacy site kept under `thumbs/`.
+- Copies each new or changed thumbnail to the `keyset-images` bucket and
+  extracts its seed colour, as the keyset form does. The legacy site kept only
+  480 × 270 thumbnails under `thumbs/`, deleting the originals, so these are
+  the only copies. Each copy is named with a name-based (version 5) UUID of its
+  legacy URL; the form names uploads with random version 4 UUIDs. A keyset
+  whose thumbnail is that URL's copy needs no new copy, and a copy that is no
+  longer used is removed. Failed copies are retried once; a keyset whose copy
+  still fails keeps the legacy URL until a later run copies it.
 - Deletes imported keysets that no longer exist in the legacy data. A keyset
   whose legacy record still exists but is rejected, including one that fails
   validation, is kept.
@@ -74,9 +80,10 @@ a designer or an alias, are listed in the report and not written. Keysets that f
 write are listed as failed. Neither has a review issue, since an issue needs
 an imported subject.
 
-A run raises these review issues, and leaves an existing issue with the same
-subject and reason as it is, including a resolved one. Issues with the same
-subject and reason are combined into one that gives every detail:
+A run leaves an existing issue with the same subject and reason as it is,
+including a resolved one, but resolves an open `legacy_thumbnail_unavailable`
+issue once the thumbnail is copied. Issues with the same subject and reason are
+combined into one that gives every detail. It raises these review issues:
 
 | Reason                         | Subject            | Raised when                                                    |
 | ------------------------------ | ------------------ | -------------------------------------------------------------- |
@@ -87,7 +94,7 @@ subject and reason are combined into one that gives every detail:
 | `legacy_invalid_date`          | Keyset             | A launch or end date could not be read and was left empty.     |
 | `legacy_dates_out_of_order`    | Keyset             | The group buy ends before it launches; the end was left empty. |
 | `legacy_short_id_conflict`     | Keyset             | Another keyset already uses the legacy alias.                  |
-| `legacy_thumbnail_unavailable` | Keyset             | The thumbnail could not be read for a seed colour.             |
+| `legacy_thumbnail_unavailable` | Keyset             | The thumbnail could not be copied to storage.                  |
 
 Profiles cannot have review issues, so profile spelling variants appear only in
 the report.

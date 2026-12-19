@@ -46,6 +46,7 @@ export function combineIssues(issues: ReadonlyArray<ReviewIssue>): Array<ReviewI
 export interface ImportedKeyset {
   /** The legacy ID, which the keyset keeps. */
   id: string;
+  /** Column values, with the legacy thumbnail URL before it is copied to storage. */
   columns: KeysetColumns;
   designers: Array<string>;
   listings: Array<ListingColumns>;
