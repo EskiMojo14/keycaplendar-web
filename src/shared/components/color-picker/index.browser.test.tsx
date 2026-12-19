@@ -9,55 +9,6 @@ import { MdSymbol } from "#/shared/components/symbol";
 
 import { ColorPicker } from ".";
 
-type FormEntries = Array<[string, FormDataEntryValue]>;
-
-test("colour pickers submit one canonical hex value through external forms and honour reset cancellation", async () => {
-  const submitted = vi.fn<(entries: FormEntries) => void>();
-  const changed = vi.fn<(hex: string) => void>();
-  let cancelReset = true;
-  await page.render(
-    <>
-      <form
-        id="colour-form"
-        onSubmit={(event) => {
-          event.preventDefault();
-          const data = new FormData(event.currentTarget);
-          submitted([...data]);
-        }}
-        onReset={(event) => {
-          if (cancelReset) event.preventDefault();
-        }}
-      >
-        <button type="submit">Save</button>
-        <button type="reset">Reset</button>
-      </form>
-      <ColorPicker
-        label="Seed colour"
-        name="colour"
-        form="colour-form"
-        defaultValue="#abc"
-        onValueChange={changed}
-      />
-    </>,
-  );
-  const field = page.getByRole("textbox", { name: "Hex colour" });
-  await field.fill("#123456");
-  await page.getByRole("button", { name: "Save", exact: true }).click();
-  expect(submitted).toHaveBeenLastCalledWith([["colour", "#123456"]]);
-  changed.mockClear();
-  await page.getByRole("button", { name: "Reset", exact: true }).click();
-  await expect.element(field).toHaveValue("#123456");
-  cancelReset = false;
-  await page.getByRole("button", { name: "Reset", exact: true }).click();
-  await expect.element(field).toHaveValue("#AABBCC");
-  expect(changed).not.toHaveBeenCalled();
-  await field.fill("#oops");
-  await userEvent.keyboard("{Enter}");
-  expect(submitted).toHaveBeenCalledTimes(1);
-  await expect.element(field).toHaveAttribute("aria-invalid", "true");
-  await expect.element(field).toHaveFocus();
-});
-
 interface PickerHarnessProps {
   initialValue: string;
   onValueChange: (hex: string) => void;

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { expect, fn } from "storybook/test";
 
 import { IconButton } from "#/shared/components/buttons/icon-button";
@@ -5,12 +6,33 @@ import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
 import { SearchBar } from ".";
+import type { SearchBarProps } from ".";
+
+function ControlledSearchBar(props: SearchBarProps) {
+  const [value, setValue] = useState(props.value);
+
+  return (
+    <SearchBar
+      {...props}
+      value={value}
+      onChange={(event) => {
+        setValue(event.currentTarget.value);
+        props.onChange(event);
+      }}
+    />
+  );
+}
 
 const meta = preview.meta({
   title: "Components/Search/Search bar",
   component: SearchBar,
-  args: { label: "Search keycap sets", onChange: fn() },
-  argTypes: { trailing: { control: false } },
+  render: (args) => <ControlledSearchBar {...args} />,
+  args: { label: "Search keycap sets", value: "", onChange: fn() },
+  argTypes: {
+    value: { control: false },
+    onChange: { control: false },
+    trailing: { control: false },
+  },
   decorators: [
     (Story) => (
       <div
@@ -42,7 +64,7 @@ export const Default = meta.story({
 });
 
 export const Populated = meta.story({
-  args: { defaultValue: "Peach" },
+  args: { value: "Peach" },
   play: async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole("searchbox", { name: "Search keycap sets" });
     await userEvent.click(canvas.getByRole("button", { name: "Clear search" }));
@@ -52,10 +74,10 @@ export const Populated = meta.story({
     await expect(canvas.queryByRole("button", { name: "Clear search" })).not.toBeInTheDocument();
   },
 });
-export const Disabled = meta.story({ args: { disabled: true, defaultValue: "Peach" } });
-export const ReadOnly = meta.story({ args: { readOnly: true, defaultValue: "Peach" } });
+export const Disabled = meta.story({ args: { disabled: true, value: "Peach" } });
+export const ReadOnly = meta.story({ args: { readOnly: true, value: "Peach" } });
 export const Loading = meta.story({
-  args: { loading: true, defaultValue: "Peach" },
+  args: { loading: true, value: "Peach" },
   play: async ({ canvas, userEvent }) => {
     await expect(canvas.getByRole("progressbar", { name: "Searching…" })).toBeInTheDocument();
     const input = canvas.getByRole("searchbox", { name: "Search keycap sets" });
@@ -74,7 +96,7 @@ export const RaisedAppBarColour = meta.story({
         backgroundColor: "var(--md-sys-color-surface-container)",
       }}
     >
-      <SearchBar {...args} />
+      <ControlledSearchBar {...args} />
     </div>
   ),
   play: async ({ canvas, userEvent, args }) => {

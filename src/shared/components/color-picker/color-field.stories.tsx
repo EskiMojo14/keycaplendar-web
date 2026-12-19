@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { expect } from "storybook/test";
+import { expect, fn } from "storybook/test";
 
 import preview from "#storybook/preview";
 
@@ -7,14 +7,14 @@ import { ColorField } from ".";
 import type { ColorFieldProps } from ".";
 
 function ControlledColorField({ value: initialValue, onValueChange, ...props }: ColorFieldProps) {
-  const [value, setValue] = useState(initialValue ?? "");
+  const [value, setValue] = useState(initialValue);
   return (
     <ColorField
       {...props}
       value={value}
       onValueChange={(next) => {
         setValue(next);
-        onValueChange?.(next);
+        onValueChange(next);
       }}
     />
   );
@@ -24,11 +24,12 @@ const meta = preview.meta({
   title: "Components/Colour field",
   component: ColorField,
   render: (args) => <ControlledColorField {...args} />,
-  args: { label: "Hex colour", value: "#009bcd" },
+  args: { label: "Hex colour", value: "#009bcd", onValueChange: fn() },
   argTypes: {
     label: { control: "text" },
     variant: { control: "inline-radio", options: ["outlined", "filled"] },
     value: { control: "text" },
+    onValueChange: { control: false },
     disabled: { control: "boolean" },
   },
   parameters: { controls: { include: ["label", "variant", "value", "disabled"] } },

@@ -1,7 +1,6 @@
 import { materialShape } from "@kyralabs/m3e-shapes";
 import type { PayloadAction } from "@reduxjs/toolkit";
 import type { ChangeEvent, ComponentPropsWithRef, ReactNode } from "react";
-import { useRef } from "react";
 import BEMHelper from "react-bem-helper";
 import { useLocalSlice } from "use-local-slice";
 
@@ -12,7 +11,6 @@ import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field";
 import type { SingleLineTextFieldProps } from "#/shared/components/text-field";
 import { extendedColorSeed } from "#/shared/constants/colors";
-import { useNativeFormValue } from "#/shared/hooks/use-native-form-value";
 import { schemeLightnessValue } from "#/shared/lib/palette/foreground-lightness";
 import { unsafeKeys } from "#/utils";
 
@@ -46,9 +44,7 @@ const channelLabels = {
 
 type PickerField = "hex" | HctChannel;
 
-type FieldDraft =
-  | { field: "hex"; text: string; status: "editing" | "invalid" }
-  | { field: HctChannel; text: string };
+type FieldDraft = { field: PickerField; text: string };
 
 interface PickerState {
   /** The normalized hex last received or emitted, used to detect outside changes. */
@@ -81,14 +77,11 @@ const pickerReducers = {
   draftCleared(state: PickerEditingState) {
     state.draft = null;
   },
-  validationFailed(state: PickerEditingState) {
-    if (state.draft?.field === "hex") state.draft.status = "invalid";
-  },
 };
 
 export interface ColorPickerProps extends Omit<
   ComponentPropsWithRef<"fieldset">,
-  "children" | "defaultValue" | "name" | "onChange"
+  "children" | "defaultValue" | "name" | "form" | "onChange"
 > {
   /** Group label, shown as a legend unless hidden. */
   label: string;
@@ -101,12 +94,9 @@ export interface ColorPickerProps extends Omit<
   /** Called when a preset is activated, including when its value is unchanged. */
   onPresetSelect?: (hex: string, origin: HTMLElement) => void;
   /** Any `#rgb` or `#rrggbb` color. */
-  value?: string;
-  defaultValue?: string;
+  value: string;
   /** Receives a lowercase `#rrggbb` color. */
-  onValueChange?: (hex: string) => void;
-  /** Submits the hex color with a form. */
-  name?: string;
+  onValueChange: (hex: string) => void;
 }
 
 interface PresetColorPaletteProps {
@@ -205,28 +195,14 @@ export function ColorPicker({
   resetAction,
   selectedPreset,
   onPresetSelect,
-  name,
-  form,
   onValueChange,
-  value: valueProp,
-  defaultValue = "#000000",
+  value,
   ...fieldsetProps
 }: ColorPickerProps) {
-  const nativeRef = useRef<HTMLInputElement>(null);
   const [picker, pickerActions] = useLocalSlice({
-    initialArg: valueProp ?? defaultValue,
+    initialArg: value,
     init: initialPickerState,
     reducers: pickerReducers,
-  });
-  const { value, setValue } = useNativeFormValue({
-    ref: nativeRef,
-    value: valueProp,
-    defaultValue,
-    onValueChange,
-    onReset: (restored) => {
-      const restoredSelection = stateFromHex(restored);
-      pickerActions.valueReplaced(restoredSelection);
-    },
   });
 
   // Keep the requested HCT values while the value matches, so hue survives zero
@@ -242,7 +218,7 @@ export function ColorPicker({
   const commitColor = (nextColor: HctColor) => {
     const nextHex = hexFromHct(nextColor);
     pickerActions.colourChanged({ hex: nextHex, color: nextColor });
-    if (nextHex !== hex) setValue(nextHex);
+    if (nextHex !== hex) onValueChange(nextHex);
   };
 
   const fieldText = (field: PickerField) => {
@@ -254,7 +230,7 @@ export function ColorPicker({
   const commitHex = (text: string) => {
     const next = stateFromHex(text);
     pickerActions.colourChanged(next);
-    if (next.hex !== hex) setValue(next.hex);
+    if (next.hex !== hex) onValueChange(next.hex);
   };
 
   const handlePresetSelect = (presetHex: string, origin: HTMLElement) => {
@@ -264,7 +240,7 @@ export function ColorPicker({
 
   const handleHexChange = (event: ChangeEvent<HTMLInputElement>) => {
     const text = event.currentTarget.value;
-    pickerActions.fieldEdited({ field: "hex", text, status: "editing" });
+    pickerActions.fieldEdited({ field: "hex", text });
     if (isHexColor(text)) commitHex(text);
   };
 
@@ -281,14 +257,10 @@ export function ColorPicker({
     commitColor({ ...color, [channel]: channelValue });
   };
 
-  const validationError =
-    picker.draft?.field === "hex" && picker.draft.status === "invalid" ? copy.invalidHex : "";
-
   return (
     <fieldset
       {...pickerBem({ extra: className ?? "" })}
       aria-label={hideLabel ? label : undefined}
-      form={form}
       {...fieldsetProps}
     >
       {!hideLabel && <legend {...pickerBem({ element: "label" })}>{label}</legend>}
@@ -296,17 +268,12 @@ export function ColorPicker({
         {...pickerBem({ element: "field", modifier: "hex" })}
         label={copy.hex}
         variant={textFieldVariant}
-        form={form}
         value={fieldText("hex")}
         onChange={handleHexChange}
         onBlur={pickerActions.draftCleared}
         autoComplete="off"
         spellCheck={false}
         maxLength={7}
-        required
-        pattern="#?[a-fA-F0-9]{3}([a-fA-F0-9]{3})?"
-        error={validationError}
-        onInvalid={pickerActions.validationFailed}
         trailingIcon={
           <PresetColorPalette
             selectedHex={selectedPreset === undefined ? hex : selectedPreset}
@@ -317,9 +284,6 @@ export function ColorPicker({
         interactiveLeadingIcon
         leadingIcon={
           <ColorSwatch
-            ref={nativeRef}
-            name={name}
-            form={form}
             value={hex}
             onChange={(event) => {
               pickerActions.draftCleared();
@@ -341,7 +305,6 @@ export function ColorPicker({
               label={channelLabel}
               variant={textFieldVariant}
               type="number"
-              form={form}
               inputMode="decimal"
               min={min}
               max={max}

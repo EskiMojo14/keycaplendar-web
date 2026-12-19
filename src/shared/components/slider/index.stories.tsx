@@ -1,22 +1,38 @@
+import { useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
 
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
 import { Slider } from ".";
+import type { SliderProps } from ".";
+
+function ControlledSlider(props: SliderProps) {
+  const [value, setValue] = useState(props.value);
+  return (
+    <Slider
+      {...props}
+      value={value}
+      onValueChange={(next) => {
+        setValue(next);
+        props.onValueChange(next);
+      }}
+    />
+  );
+}
 
 const meta = preview.meta({
   title: "Components/Sliders/Slider",
   component: Slider,
+  render: (args) => <ControlledSlider {...args} />,
   args: {
     "aria-label": "Brightness",
-    defaultValue: 60,
+    value: 60,
     minValue: 0,
     maxValue: 100,
     onValueChange: fn(),
   },
   argTypes: {
-    defaultValue: { control: "number" },
     formatOptions: { control: false },
     icon: { control: false },
     isDisabled: { control: "boolean" },
@@ -29,25 +45,16 @@ const meta = preview.meta({
     size: { control: "inline-radio", options: ["xs", "s", "m", "l", "xl"] },
     step: { control: "number" },
     variant: { control: "inline-radio", options: ["standard", "centered"] },
-    value: { table: { disable: true } },
+    value: { control: false },
   },
   parameters: {
     controls: {
-      include: [
-        "defaultValue",
-        "isDisabled",
-        "maxValue",
-        "minValue",
-        "orientation",
-        "size",
-        "step",
-        "variant",
-      ],
+      include: ["isDisabled", "maxValue", "minValue", "orientation", "size", "step", "variant"],
     },
     docs: {
       description: {
         component:
-          "M3 Expressive sliders with standard and range selection, five track sizes, continuous or discrete values, centred and vertical standard sliders, an optional inset icon, and value indicators. Each thumb is powered by React Aria and remains keyboard and form accessible.",
+          "M3 Expressive sliders with standard and range selection, five track sizes, continuous or discrete values, centred and vertical standard sliders, an optional inset icon, and value indicators. Each thumb is powered by React Aria and remains keyboard accessible.",
       },
     },
     layout: "centered",
@@ -83,7 +90,7 @@ export const Discrete = meta.story({
 });
 
 export const AtMaximum = meta.story({
-  args: { label: "Display size", "aria-label": undefined, defaultValue: 100, step: 10 },
+  args: { label: "Display size", "aria-label": undefined, value: 100, step: 10 },
   play: async ({ canvas, userEvent, args }) => {
     const slider = canvas.getByRole("slider", { name: "Display size" });
     await expect(slider).toHaveValue("100");
@@ -99,11 +106,11 @@ export const AtMaximum = meta.story({
 });
 
 export const Continuous = meta.story({
-  args: { defaultValue: 0.65, minValue: 0, maxValue: 1 },
+  args: { value: 0.65, minValue: 0, maxValue: 1 },
 });
 
 export const Hovered = meta.story({
-  args: { defaultValue: 50 },
+  args: { value: 50 },
   play: async ({ canvas, userEvent }) => {
     const slider = canvas.getByRole("slider", { name: "Brightness" });
     const thumb = slider.parentElement;
@@ -115,7 +122,7 @@ export const Hovered = meta.story({
 });
 
 export const Focused = meta.story({
-  args: { defaultValue: 50 },
+  args: { value: 50 },
   play: async ({ canvas, userEvent }) => {
     await userEvent.tab();
     const slider = canvas.getByRole("slider", { name: "Brightness" });
@@ -125,7 +132,7 @@ export const Focused = meta.story({
 });
 
 export const Pressed = meta.story({
-  args: { defaultValue: 50 },
+  args: { value: 50 },
   play: async ({ canvas, userEvent }) => {
     const slider = canvas.getByRole("slider", { name: "Brightness" });
     const thumb = slider.parentElement;
@@ -140,7 +147,7 @@ export const Pressed = meta.story({
 export const Centered = meta.story({
   args: {
     "aria-label": "Balance",
-    defaultValue: 20,
+    value: 20,
     minValue: -50,
     maxValue: 50,
     step: 10,
@@ -151,7 +158,7 @@ export const Centered = meta.story({
 export const Vertical = meta.story({
   args: {
     "aria-label": "Bass",
-    defaultValue: 0.6,
+    value: 0.6,
     minValue: 0,
     maxValue: 1,
     orientation: "vertical",
@@ -163,7 +170,7 @@ export const Vertical = meta.story({
 export const WithInsetIcon = meta.story({
   args: {
     "aria-label": "Volume",
-    defaultValue: 0.4,
+    value: 0.4,
     minValue: 0,
     maxValue: 1,
     size: "m",
@@ -175,7 +182,7 @@ export const InsetIconOnInactiveTrack = meta.story({
   name: "Inset Icon on Inactive Track",
   args: {
     "aria-label": "Volume",
-    defaultValue: 0.05,
+    value: 0.05,
     minValue: 0,
     maxValue: 1,
     size: "m",
@@ -187,7 +194,7 @@ export const MinValueIcon = meta.story({
   name: "Minimum Value Icon",
   args: {
     "aria-label": "Volume",
-    defaultValue: 0,
+    value: 0,
     minValue: 0,
     maxValue: 1,
     size: "m",
@@ -201,10 +208,11 @@ export const Sizes = meta.story({
   render: () => (
     <div style={{ display: "grid", gap: 16 }}>
       {(["xs", "s", "m", "l", "xl"] as const).map((size) => (
-        <Slider
+        <ControlledSlider
           key={size}
           aria-label={`${size.toUpperCase()} slider`}
-          defaultValue={60}
+          value={60}
+          onValueChange={() => {}}
           minValue={0}
           maxValue={100}
           size={size}

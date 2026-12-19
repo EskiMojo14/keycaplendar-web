@@ -1,19 +1,23 @@
-import { useId, useMemo, useRef, useState } from "react";
-import type { ComponentPropsWithRef, ReactNode } from "react";
+import { useId, useMemo, useRef } from "react";
+import type { ChangeEventHandler, ComponentPropsWithRef, ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { CircularProgress } from "#/shared/components/progress/circular";
 import { MdSymbol } from "#/shared/components/symbol";
-import { useNativeFormReset } from "#/shared/hooks/use-native-form-value";
 import { mergeRefs } from "#/shared/lib/merge-refs";
 
 import * as copy from "./copy";
 
 const bem = BEMHelper("search-bar");
 
-export interface SearchBarProps extends Omit<ComponentPropsWithRef<"input">, "type" | "size"> {
+export interface SearchBarProps extends Omit<
+  ComponentPropsWithRef<"input">,
+  "type" | "size" | "value" | "defaultValue" | "onChange"
+> {
   label: string;
+  value: string;
+  onChange: ChangeEventHandler<HTMLInputElement>;
   loading?: boolean;
   trailing?: ReactNode;
 }
@@ -27,7 +31,6 @@ export function SearchBar({
   disabled,
   readOnly,
   value,
-  defaultValue,
   onChange,
   placeholder = label,
   ref,
@@ -37,13 +40,8 @@ export function SearchBar({
   const inputId = id ?? generatedId;
   const inputRef = useRef<HTMLInputElement>(null);
   const mergedRef = useMemo(() => mergeRefs(inputRef, ref), [ref]);
-  const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue ?? "");
-  const hasValue = String(value ?? uncontrolledValue).length > 0;
+  const hasValue = value.length > 0;
   const showClear = hasValue && !disabled && !readOnly;
-
-  useNativeFormReset(inputRef, () => {
-    setUncontrolledValue(inputRef.current?.value ?? "");
-  });
 
   function clearSearch() {
     const input = inputRef.current;
@@ -79,11 +77,7 @@ export function SearchBar({
         disabled={disabled}
         readOnly={readOnly}
         value={value}
-        defaultValue={defaultValue}
-        onChange={(event) => {
-          setUncontrolledValue(event.currentTarget.value);
-          onChange?.(event);
-        }}
+        onChange={onChange}
         placeholder={placeholder}
         enterKeyHint={inputProps.enterKeyHint ?? "search"}
       />

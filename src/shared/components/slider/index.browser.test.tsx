@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 import { WebHaptics } from "web-haptics";
@@ -5,65 +6,50 @@ import { WebHaptics } from "web-haptics";
 import { HapticsContext } from "#/shared/components/prefs/context";
 
 import { RangeSlider, Slider } from ".";
+import type { RangeSliderProps, SliderProps } from ".";
 
-type FormEntries = Array<[string, FormDataEntryValue]>;
-
-test("native forms submit range endpoints and restore both defaults without change callbacks", async () => {
-  using trigger = vi.spyOn(WebHaptics.prototype, "trigger").mockResolvedValue();
-  const submitted = vi.fn<(entries: FormEntries) => void>();
-  const changed = vi.fn<(value: number | [number, number]) => void>();
-  let cancelReset = true;
-  await page.render(
-    <>
-      <form
-        id="slider-form"
-        onSubmit={(event) => {
-          event.preventDefault();
-          const data = new FormData(event.currentTarget);
-          submitted([...data]);
-        }}
-        onReset={(event) => {
-          if (cancelReset) event.preventDefault();
-        }}
-      >
-        <button type="submit">Save</button>
-        <button type="reset">Reset</button>
-      </form>
-      <Slider
-        label="Brightness"
-        name="brightness"
-        form="slider-form"
-        defaultValue={50}
-        maxValue={100}
-        step={10}
-        onValueChange={changed}
-      />
-      <RangeSlider
-        label="Price"
-        thumbLabels={["Minimum price", "Maximum price"]}
-        name="price"
-        form="slider-form"
-        defaultValue={[20, 80]}
-        maxValue={100}
-        step={10}
-        onValueChange={changed}
-      />
-      <fieldset disabled>
-        <Slider
-          label="Disabled"
-          name="disabled"
-          form="slider-form"
-          defaultValue={50}
-          maxValue={100}
-          step={10}
-          onValueChange={changed}
-        />
-      </fieldset>
-    </>,
+function ControlledSlider(props: SliderProps) {
+  const [value, setValue] = useState(props.value);
+  return (
+    <Slider
+      {...props}
+      value={value}
+      onValueChange={(next) => {
+        setValue(next);
+        props.onValueChange(next);
+      }}
+    />
   );
-  const brightness = page.getByRole("slider", { name: "Brightness" });
-  const minimum = page.getByRole("slider", { name: /Minimum price/ });
-  const maximum = page.getByRole("slider", { name: /Maximum price/ });
+}
+
+function ControlledRangeSlider(props: RangeSliderProps) {
+  const [value, setValue] = useState(props.value);
+  return (
+    <RangeSlider
+      {...props}
+      value={value}
+      onValueChange={(next) => {
+        setValue(next);
+        props.onValueChange(next);
+      }}
+    />
+  );
+}
+
+test("sliders in a disabled fieldset ignore track clicks", async () => {
+  using trigger = vi.spyOn(WebHaptics.prototype, "trigger").mockResolvedValue();
+  using changed = vi.fn<(value: number) => void>();
+  await page.render(
+    <fieldset disabled>
+      <ControlledSlider
+        label="Disabled"
+        value={50}
+        maxValue={100}
+        step={10}
+        onValueChange={changed}
+      />
+    </fieldset>,
+  );
   const disabled = page.getByRole("group", { name: "Disabled", exact: true });
   const bounds = disabled.element().getBoundingClientRect();
   await disabled.click({ position: { x: bounds.width * 0.75, y: bounds.height * 0.75 } });
@@ -72,70 +58,16 @@ test("native forms submit range endpoints and restore both defaults without chan
   await expect
     .element(page.getByRole("slider", { name: "Disabled", exact: true }))
     .toHaveValue("50");
-  brightness.element().focus();
-  await userEvent.keyboard("{End}");
-  maximum.element().focus();
-  await userEvent.keyboard("{Home}");
-  minimum.element().focus();
-  await userEvent.keyboard("{Home}");
-  await page.getByRole("button", { name: "Save", exact: true }).click();
-  expect(submitted).toHaveBeenLastCalledWith([
-    ["brightness", "100"],
-    ["price", "0"],
-    ["price", "20"],
-  ]);
-  changed.mockClear();
-  trigger.mockClear();
-  await page.getByRole("button", { name: "Reset", exact: true }).click();
-  await expect.element(brightness).toHaveValue("100");
-  await expect.element(minimum).toHaveValue("0");
-  await expect.element(maximum).toHaveValue("20");
-  cancelReset = false;
-  await page.getByRole("button", { name: "Reset", exact: true }).click();
-  await expect.element(brightness).toHaveValue("50");
-  await expect.element(minimum).toHaveValue("20");
-  await expect.element(maximum).toHaveValue("80");
-  expect(changed).not.toHaveBeenCalled();
-  expect(trigger).not.toHaveBeenCalled();
-});
-
-test("controlled sliders retain their authoritative values on native reset", async () => {
-  const changed = vi.fn<(value: number | [number, number]) => void>();
-  await page.render(
-    <form>
-      <Slider
-        label="Brightness"
-        name="brightness"
-        value={70}
-        defaultValue={20}
-        maxValue={100}
-        onValueChange={changed}
-      />
-      <RangeSlider
-        label="Price"
-        value={[40, 60]}
-        defaultValue={[10, 90]}
-        maxValue={100}
-        onValueChange={changed}
-      />
-      <button type="reset">Reset</button>
-    </form>,
-  );
-  await page.getByRole("button", { name: "Reset", exact: true }).click();
-  await expect.element(page.getByRole("slider", { name: "Brightness" })).toHaveValue("70");
-  await expect.element(page.getByRole("slider", { name: /Range start/ })).toHaveValue("40");
-  await expect.element(page.getByRole("slider", { name: /Range end/ })).toHaveValue("60");
-  expect(changed).not.toHaveBeenCalled();
 });
 
 test("a discrete slider exposes its accessible value and reports keyboard changes", async () => {
   using trigger = vi.spyOn(WebHaptics.prototype, "trigger").mockResolvedValue();
   using now = vi.spyOn(performance, "now");
-  const onValueChange = vi.fn<(value: number) => void>();
+  using onValueChange = vi.fn<(value: number) => void>();
   await page.render(
-    <Slider
+    <ControlledSlider
       aria-label="Brightness"
-      defaultValue={50}
+      value={50}
       minValue={0}
       maxValue={100}
       step={10}
@@ -164,12 +96,13 @@ test("a discrete slider exposes its accessible value and reports keyboard change
   expect(trigger).toHaveBeenCalledTimes(2);
 });
 
-test("an uncontrolled single slider defaults to its minimum and reports numeric callbacks", async () => {
-  const onValueChange = vi.fn<(value: number) => void>();
-  const onValueChangeFinished = vi.fn<(value: number) => void>();
+test("a single slider reports numeric change and finish callbacks", async () => {
+  using onValueChange = vi.fn<(value: number) => void>();
+  using onValueChangeFinished = vi.fn<(value: number) => void>();
   await page.render(
-    <Slider
+    <ControlledSlider
       aria-label="Brightness"
+      value={0}
       minValue={0}
       maxValue={100}
       step={10}
@@ -190,12 +123,12 @@ test("an uncontrolled single slider defaults to its minimum and reports numeric 
 
 test("range thumbs keep their accessible names and cannot cross", async () => {
   using trigger = vi.spyOn(WebHaptics.prototype, "trigger").mockResolvedValue();
-  const onValueChange = vi.fn<(value: [number, number]) => void>();
+  using onValueChange = vi.fn<(value: [number, number]) => void>();
   await page.render(
-    <RangeSlider
+    <ControlledRangeSlider
       aria-label="Price"
       thumbLabels={["Minimum price", "Maximum price"]}
-      defaultValue={[20, 80]}
+      value={[20, 80]}
       minValue={0}
       maxValue={100}
       step={10}
@@ -215,41 +148,30 @@ test("range thumbs keep their accessible names and cannot cross", async () => {
   expect(trigger).toHaveBeenCalledExactlyOnceWith("selection");
 });
 
-test("an uncontrolled range slider defaults to both endpoints", async () => {
-  const onValueChange = vi.fn<(value: [number, number]) => void>();
-  await page.render(
-    <RangeSlider
-      aria-label="Price"
-      thumbLabels={["Minimum price", "Maximum price"]}
-      minValue={0}
-      maxValue={100}
-      step={10}
-      onValueChange={onValueChange}
-    />,
-  );
-
-  const minimum = page.getByRole("slider", { name: /Minimum price/ });
-  const maximum = page.getByRole("slider", { name: /Maximum price/ });
-  await expect.element(minimum).toHaveValue("0");
-  await expect.element(maximum).toHaveValue("100");
-  await userEvent.tab();
-  await userEvent.keyboard("{ArrowRight}");
-
-  await expect.element(minimum).toHaveValue("10");
-  await expect.element(maximum).toHaveValue("100");
-  expect(onValueChange).toHaveBeenLastCalledWith([10, 100]);
-});
-
 test("a controlled slider reflects the value supplied by its caller", async () => {
   using trigger = vi.spyOn(WebHaptics.prototype, "trigger").mockResolvedValue();
   const result = await page.render(
-    <Slider aria-label="Volume" value={30} minValue={0} maxValue={100} step={10} />,
+    <Slider
+      aria-label="Volume"
+      value={30}
+      onValueChange={() => {}}
+      minValue={0}
+      maxValue={100}
+      step={10}
+    />,
   );
   const slider = page.getByRole("slider", { name: "Volume" });
   await expect.element(slider).toHaveValue("30");
 
   await result.rerender(
-    <Slider aria-label="Volume" value={70} minValue={0} maxValue={100} step={10} />,
+    <Slider
+      aria-label="Volume"
+      value={70}
+      onValueChange={() => {}}
+      minValue={0}
+      maxValue={100}
+      step={10}
+    />,
   );
   await expect.element(slider).toHaveValue("70");
   expect(trigger).not.toHaveBeenCalled();
@@ -258,9 +180,10 @@ test("a controlled slider reflects the value supplied by its caller", async () =
 test("a vertical slider without a visible label responds to track clicks", async () => {
   using trigger = vi.spyOn(WebHaptics.prototype, "trigger").mockResolvedValue();
   await page.render(
-    <Slider
+    <ControlledSlider
       aria-label="Bass"
-      defaultValue={0}
+      onValueChange={() => {}}
+      value={0}
       minValue={0}
       maxValue={100}
       orientation="vertical"
@@ -278,12 +201,12 @@ test("discrete track selection is haptic-only and honours the haptics preference
   using trigger = vi.spyOn(WebHaptics.prototype, "trigger").mockResolvedValue();
   using start = vi.spyOn(AudioBufferSourceNode.prototype, "start");
   using now = vi.spyOn(performance, "now");
-  const changed = vi.fn<(value: number) => void>();
+  using changed = vi.fn<(value: number) => void>();
   const renderSlider = (haptics: boolean) => (
     <HapticsContext value={{ haptics, setHaptics: () => {} }}>
-      <Slider
+      <ControlledSlider
         label="Brightness"
-        defaultValue={0}
+        value={0}
         maxValue={100}
         step={10}
         onValueChange={changed}

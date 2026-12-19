@@ -104,10 +104,10 @@ verified project decisions.
   replay boundaries, and accessible, restrained use.
 - [Text fields](text-fields.md): Choosing outlined or filled MD3 inputs and bounded auto-growing textareas,
   floating/notched labels, supporting/error text, native forms and accessible icon actions.
-- [Search bar](search-bar.md): Search input and adaptive suggestions, native forms and trailing actions.
-- [Native forms](native-forms.md): Shared input submission values, validation,
-  controlled/uncontrolled state, external forms and cancellable reset.
-- [Markdown editor](markdown-editor.md): Markdown editing with native form support and separate
+- [Search bar](search-bar.md): Controlled search input, adaptive suggestions and trailing actions.
+- [Native forms](native-forms.md): Native inputs, controlled composite fields,
+  Formisch refs, and native validity for date and time drafts.
+- [Markdown editor](markdown-editor.md): Controlled Markdown editing with separate
   Edit/Preview tabs, safe GFM rendering and shared MD3 components.
 - [Markdown preview](markdown-preview.md): Shared Markdown display, safe GFM
   rendering, typography and overflow containment inside and outside the editor.
@@ -115,7 +115,7 @@ verified project decisions.
   form submission, validation feedback, and disabled behaviour.
 - [Autocomplete fields](autocomplete-fields.md): Typed outlined or filled single/multiple
   pickers, vertical-menu color schemes, label filtering, freeform autocomplete,
-  native form validation and reset.
+  and native required validation.
 - [Chips](chips.md): Separate MD3 chip families, controlled selection, removal
   actions, native links, keyboard access, and hit-target spacing.
 - [Avatars](avatars.md): Named profile images, initial fallback, and sizing.

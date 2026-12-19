@@ -5,7 +5,6 @@ import BEMHelper from "react-bem-helper";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field";
-import { useNativeFormValue } from "#/shared/hooks/use-native-form-value";
 import { useHapticFeedback } from "#/shared/lib/feedback/haptics";
 import { mergeRefs } from "#/shared/lib/merge-refs";
 import { isPopoverOpen, positionPopover } from "#/shared/lib/popover";
@@ -60,13 +59,10 @@ function revealPopover(popover: HTMLElement, placement: PopoverPlacement) {
 }
 
 export function DockedDatePicker({
-  value: valueProp,
-  defaultValue = null,
+  value,
   onValueChange,
   onFocus,
   onBlur,
-  name,
-  form,
   required,
   error: suppliedError,
   ref,
@@ -92,20 +88,6 @@ export function DockedDatePicker({
     text: string;
   } | null>(null);
   const [error, setError] = useState<string>();
-  const { value, setValue } = useNativeFormValue({
-    ref: inputRef,
-    value: valueProp,
-    defaultValue,
-    onValueChange,
-    onReset: (restored) => {
-      popoverRef.current?.hidePopover();
-      setEditedInput(null);
-      setError(undefined);
-      const restoredDate = parseIsoDate(restored);
-      if (inputRef.current)
-        inputRef.current.value = restoredDate ? formatInputDate(restoredDate) : "";
-    },
-  });
   const selectedDate = parseIsoDate(value);
   const formattedValue = selectedDate ? formatInputDate(selectedDate) : "";
   const inputValue = editedInput?.value === value ? editedInput.text : formattedValue;
@@ -116,7 +98,6 @@ export function DockedDatePicker({
   );
   const inputResult = parseInputDate(inputValue, constraints);
   const inputError = inputResult.status === "invalid" ? inputResult.message : "";
-  const formValue = inputResult.status === "valid" ? toIsoDate(inputResult.date) : "";
   useEffect(() => {
     inputRef.current?.setCustomValidity(inputError);
   }, [inputError]);
@@ -235,7 +216,7 @@ export function DockedDatePicker({
       setError(required ? copy.validation.required : undefined);
       if (!required) {
         setEditedInput({ value: null, text: "" });
-        setValue(null);
+        onValueChange(null);
       }
       return;
     }
@@ -248,7 +229,7 @@ export function DockedDatePicker({
     setError(undefined);
     const nextValue = toIsoDate(result.date);
     setEditedInput({ value: nextValue, text: formatInputDate(result.date) });
-    setValue(nextValue);
+    onValueChange(nextValue);
   };
   const selectDate = (nextValue: IsoDate) => {
     if (inputRef.current?.matches(":disabled")) return;
@@ -257,7 +238,7 @@ export function DockedDatePicker({
     setEditedInput({ value: nextValue, text: formatInputDate(date) });
     setError(undefined);
     if (nextValue !== value) triggerHaptic("light");
-    setValue(nextValue);
+    onValueChange(nextValue);
     if (popoverRef.current?.contains(document.activeElement)) inputRef.current?.focus();
     popoverRef.current?.hidePopover();
   };
@@ -266,7 +247,6 @@ export function DockedDatePicker({
     <div {...bem({ extra: className })} ref={rootRef}>
       <TextField
         ref={mergedRef}
-        form={form}
         required={required}
         label={label}
         variant={textFieldVariant}
@@ -316,9 +296,6 @@ export function DockedDatePicker({
           }
         }}
       />
-      {name && (
-        <input type="hidden" name={name} form={form} value={formValue} disabled={disabled} />
-      )}
       <div
         {...bem({ element: "popover" })}
         id={`${generatedId}-popover`}
