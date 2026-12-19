@@ -54,6 +54,8 @@ export interface RejectedSource {
 
 export interface LegacyData {
   keysets: Array<LegacyKeyset>;
+  /** Every legacy keyset's ID, including those rejected as invalid. */
+  keysetIds: Set<string>;
   savedSets: Array<LegacySavedSet>;
   rejected: Array<RejectedSource>;
   usersWithoutEmail: number;
@@ -119,5 +121,11 @@ export async function readLegacyData(): Promise<LegacyData> {
     }
   }
 
-  return { keysets, savedSets, rejected, usersWithoutEmail };
+  return {
+    keysets,
+    keysetIds: new Set(keysetDocs.docs.map((doc) => doc.id)),
+    savedSets,
+    rejected,
+    usersWithoutEmail,
+  };
 }
