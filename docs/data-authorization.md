@@ -627,6 +627,28 @@ catalogue or membership changes can affect results across requests.
 A pending toggle displays its optimistic state; a failed write restores the
 last loaded state and shows an error.
 
+### Legacy saved sets
+
+`private.legacy_user_keysets` holds saved sets imported from the legacy site
+for email addresses that have no account yet. Addresses are stored trimmed
+and lower-case. The table is outside the Data API and has no grants for
+`anon`, `authenticated` or `service_role`; the import writes to it over a
+direct database connection.
+
+Saved sets are matched on email address alone, without requiring a confirmed
+address, because they are not sensitive. They move to the account that owns
+the address, and only someone who can receive mail there can sign in to it.
+
+- Inserting a row for an address that already belongs to an account adds it
+  to that account's `public.user_keysets` instead, so the import is a single
+  insert into the holding table. Importing a saved set the account already
+  has does nothing.
+- When an Auth user is created with an address, or their address changes,
+  triggers on `auth.users` move every row held for it into their saved sets.
+  Addresses are compared case-insensitively.
+- Unclaimed rows are kept indefinitely. Renaming a keyset keeps its held rows,
+  and deleting one removes them.
+
 ## Custom collections
 
 `public.collections` stores named collections independently of the built-in
