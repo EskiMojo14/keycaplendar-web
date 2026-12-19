@@ -197,6 +197,7 @@ describe("mapLegacyKeyset", () => {
     ["no designer", { designer: [" "] }],
     ["an unreadable IC date", { icDate: "2026-02-30" }],
     ["no image", { image: "" }],
+    ["an empty alias", { alias: " " }],
   ])("rejects a keyset with %s", (_, overrides) => {
     expect(mapLegacyKeyset(legacyKeyset(overrides))).toMatchObject({
       success: false,

@@ -67,8 +67,8 @@ from an account.
 
 ## Rejected records and review issues
 
-Records that cannot be imported, such as a keyset without a readable IC date
-or a designer, are listed in the report and not written. Keysets that fail to
+Records that cannot be imported, such as a keyset without a readable IC date,
+a designer or an alias, are listed in the report and not written. Keysets that fail to
 write are listed as failed. Neither has a review issue, since an issue needs
 an imported subject.
 

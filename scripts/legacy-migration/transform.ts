@@ -202,6 +202,7 @@ export function mapLegacyKeyset(legacy: LegacyKeyset): MappedKeyset {
   if (!designers.length) return reject("There is no designer.");
   if (!isCalendarDate(icDate)) return reject(`The IC date "${legacy.icDate}" could not be read.`);
   if (!legacy.image.trim()) return reject("There is no image.");
+  if (!legacy.alias.trim()) return reject("The alias is empty.");
 
   let launch = parseLaunch(legacy.gbLaunch, legacy.gbMonth);
   if (!launch) {
