@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(16);
+SELECT plan(18);
 
 INSERT INTO public.profiles (name) VALUES ('Legacy Saved Sets Test Profile');
 INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, details)
@@ -12,11 +12,12 @@ INSERT INTO auth.users (id, email)
 VALUES ('11111111-1111-1111-1111-111111111111', 'Existing@Example.com');
 
 -- Import
-SELECT is_empty(
+SELECT results_eq(
   $$INSERT INTO private.legacy_user_keysets (email, keyset_id, category)
     VALUES ('existing@example.com', 'legacy-saved-one', 'favorites')
-    RETURNING email$$,
-  'a saved set for an address with an account is not held'
+    RETURNING claimed_at IS NOT NULL$$,
+  ARRAY[true],
+  'a saved set for an address with an account is kept as claimed'
 );
 SELECT results_eq(
   $$SELECT keyset_id, category::text FROM public.user_keysets
@@ -26,8 +27,20 @@ SELECT results_eq(
 );
 SELECT lives_ok(
   $$INSERT INTO private.legacy_user_keysets (email, keyset_id, category)
-    VALUES ('existing@example.com', 'legacy-saved-one', 'favorites')$$,
-  'importing a saved set the account already has is idempotent'
+    VALUES ('existing@example.com', 'legacy-saved-one', 'favorites')
+    ON CONFLICT DO NOTHING$$,
+  'importing a claimed saved set again is idempotent'
+);
+
+DELETE FROM public.user_keysets
+WHERE user_id = '11111111-1111-1111-1111-111111111111';
+INSERT INTO private.legacy_user_keysets (email, keyset_id, category)
+VALUES ('existing@example.com', 'legacy-saved-one', 'favorites')
+ON CONFLICT DO NOTHING;
+SELECT is_empty(
+  $$SELECT * FROM public.user_keysets
+    WHERE user_id = '11111111-1111-1111-1111-111111111111'$$,
+  'importing a claimed saved set again does not restore one its owner removed'
 );
 
 INSERT INTO private.legacy_user_keysets (email, keyset_id, category)
@@ -37,7 +50,8 @@ VALUES
   ('changed@example.com', 'legacy-saved-two', 'bought');
 
 SELECT results_eq(
-  $$SELECT pg_catalog.count(*)::integer FROM private.legacy_user_keysets$$,
+  $$SELECT pg_catalog.count(*)::integer FROM private.legacy_user_keysets
+    WHERE claimed_at IS NULL$$,
   ARRAY[3],
   'saved sets for addresses without an account are held'
 );
@@ -89,9 +103,23 @@ SELECT results_eq(
   $$VALUES ('legacy-saved-one', 'favorites'), ('legacy-saved-two', 'hidden')$$,
   'a new account takes the saved sets held for its address, ignoring case'
 );
-SELECT is_empty(
-  $$SELECT * FROM private.legacy_user_keysets WHERE email = 'new@example.com'$$,
-  'claimed saved sets are no longer held'
+SELECT results_eq(
+  $$SELECT pg_catalog.bool_and(claimed_at IS NOT NULL)
+    FROM private.legacy_user_keysets WHERE email = 'new@example.com'$$,
+  ARRAY[true],
+  'claimed saved sets are kept as claimed'
+);
+
+DELETE FROM public.user_keysets
+WHERE user_id = '22222222-2222-2222-2222-222222222222' AND keyset_id = 'legacy-saved-one';
+INSERT INTO private.legacy_user_keysets (email, keyset_id, category)
+VALUES ('new@example.com', 'legacy-saved-one', 'favorites')
+ON CONFLICT DO NOTHING;
+SELECT results_eq(
+  $$SELECT keyset_id FROM public.user_keysets
+    WHERE user_id = '22222222-2222-2222-2222-222222222222'$$,
+  ARRAY['legacy-saved-two'],
+  'importing a claimed saved set again does not restore one removed after sign-up'
 );
 
 INSERT INTO auth.users (id, email)

@@ -640,14 +640,17 @@ address, because they are not sensitive. They move to the account that owns
 the address, and only someone who can receive mail there can sign in to it.
 
 - Inserting a row for an address that already belongs to an account adds it
-  to that account's `public.user_keysets` instead, so the import is a single
-  insert into the holding table. Importing a saved set the account already
-  has does nothing.
+  to that account's `public.user_keysets` and keeps it as claimed, so the
+  import is a single insert into the holding table. Importing a saved set the
+  account already has does nothing.
 - When an Auth user is created with an address, or their address changes,
-  triggers on `auth.users` move every row held for it into their saved sets.
-  Addresses are compared case-insensitively.
-- Unclaimed rows are kept indefinitely. Renaming a keyset keeps its held rows,
-  and deleting one removes them.
+  triggers on `auth.users` add every unclaimed row held for it to their saved
+  sets and mark the rows claimed. Addresses are compared case-insensitively.
+- A row is delivered at most once. Inserting a row that is already held,
+  claimed or not, delivers nothing, so the import uses `ON CONFLICT DO NOTHING`
+  and a repeated import cannot restore a saved set its owner removed.
+- Rows are kept indefinitely. Renaming a keyset keeps its rows, and deleting
+  one removes them.
 
 ## Custom collections
 
