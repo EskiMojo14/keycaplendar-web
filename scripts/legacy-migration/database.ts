@@ -240,19 +240,34 @@ export async function raiseIssues(
 }
 
 /**
- * Replaces the saved sets held for addresses without an account. Rows for an
- * address with an account go to that account instead; see
- * `private.legacy_user_keysets`.
+ * Makes the held legacy saved sets match the legacy data. Rows already held,
+ * including those an account has claimed, are kept, so each saved set reaches
+ * an account once; see `private.legacy_user_keysets`.
  */
 export async function replaceHeldSavedSets(db: DatabaseClient, rows: ReadonlyArray<HeldSavedSet>) {
+  const emails = rows.map((row) => row.email);
+  const keysetIds = rows.map((row) => row.keysetId);
+  const categories = rows.map((row) => row.category);
   await inTransaction(db, async () => {
-    await db.sql`DELETE FROM private.legacy_user_keysets`;
+    await db.sql`
+      DELETE FROM private.legacy_user_keysets AS held
+      WHERE NOT EXISTS (
+        SELECT 1 FROM unnest(
+          ${emails}::text[],
+          ${keysetIds}::text[],
+          ${categories}::public.user_keyset_category[]
+        ) AS source(email, keyset_id, category)
+        WHERE source.email = held.email
+          AND source.keyset_id = held.keyset_id
+          AND source.category = held.category
+      )
+    `;
     await db.sql`
       INSERT INTO private.legacy_user_keysets (email, keyset_id, category)
       SELECT * FROM unnest(
-        ${rows.map((row) => row.email)}::text[],
-        ${rows.map((row) => row.keysetId)}::text[],
-        ${rows.map((row) => row.category)}::public.user_keyset_category[]
+        ${emails}::text[],
+        ${keysetIds}::text[],
+        ${categories}::public.user_keyset_category[]
       )
       ON CONFLICT DO NOTHING
     `;
