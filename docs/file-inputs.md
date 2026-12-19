@@ -22,7 +22,7 @@ keyboard accessible and participates in
 `FormData`, native required validation and form reset. Dropped files replace
 the current selection and trigger the same `onChange` as the picker. A
 single-file input rejects a multiple-file drop and keeps its previous selection.
-Disabled inputs, including those in a disabled fieldset, cannot accept drops.
+Disabled inputs, including those in a disabled fieldset, cannot accept drops. A form reset clears drop feedback.
 
 `size` selects `small`, `medium` (the default), or `large`. It changes the
 drop zone's padding, spacing and icon size without changing its width.

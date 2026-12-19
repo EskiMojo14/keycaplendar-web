@@ -916,3 +916,23 @@ test("single, multiple, and freeform selections report their values", async () =
   await userEvent.keyboard("{Enter}");
   expect(freeformMultipleChanged).toHaveBeenCalledExactlyOnceWith(["custom", "another"]);
 });
+
+test("native reset keeps the current controlled selection without callbacks", async () => {
+  using changed = vi.fn<(value: string) => void>();
+  await page.render(
+    <form>
+      <StatefulAutocomplete label="Profile" options={options} value="gmk" onValueChange={changed} />
+      <Button type="reset">Reset</Button>
+    </form>,
+  );
+  const input = page.getByRole("combobox", { name: "Profile" });
+  await input.click();
+  await page.getByRole("option", { name: "Cherry" }).click();
+  await expect.element(input).toHaveValue("Cherry");
+  expect(changed).toHaveBeenCalledExactlyOnceWith("cherry");
+
+  await page.getByRole("button", { name: "Reset" }).click();
+  await expect.element(input).toHaveValue("Cherry");
+  await expect.poll(() => document.querySelector("select")?.value).toBe("cherry");
+  expect(changed).toHaveBeenCalledOnce();
+});

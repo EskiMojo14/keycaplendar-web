@@ -101,3 +101,23 @@ test("disabled fields do not accept dropped files", async () => {
   expect(inputRef.current?.files).toHaveLength(0);
   expect(onChange).not.toHaveBeenCalled();
 });
+
+test("a native reset clears drop feedback", async () => {
+  await page.render(
+    <form>
+      <FileInput label="Image" />
+      <button type="reset">Reset</button>
+    </form>,
+  );
+  const zone = page.getByText("Drag and drop a file here, or choose a file below.").element();
+  const transfer = new DataTransfer();
+  transfer.items.add(new File(["a"], "a.png"));
+  transfer.items.add(new File(["b"], "b.png"));
+  zone.dispatchEvent(
+    new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: transfer }),
+  );
+  await expect.element(page.getByText("Choose one file at a time.")).toBeVisible();
+
+  await page.getByRole("button", { name: "Reset" }).click();
+  await expect.element(page.getByText("Choose one file at a time.")).not.toBeInTheDocument();
+});

@@ -19,6 +19,7 @@ import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field/text-field";
 import type { SingleLineTextFieldProps } from "#/shared/components/text-field/text-field";
 import { WillEmphasize } from "#/shared/components/will-emphasize";
+import { useNativeFormReset } from "#/shared/hooks/use-native-form-reset";
 import { useHapticFeedback } from "#/shared/lib/feedback/haptics";
 import { useSoundEffect } from "#/shared/lib/feedback/sounds";
 import { mergeRefs } from "#/shared/lib/merge-refs";
@@ -249,6 +250,7 @@ export function AutocompleteField<const TValue extends string = string>(
     inputValue: query ?? selectedLabels,
     menuTrigger: "manual",
     onChange: (selection) => {
+      if (resetting.current) return;
       const next = selection === null ? [] : Array.isArray(selection) ? selection : [selection];
       const nextValues = next.map((key) => {
         if (typeof key !== "string") throw new TypeError("Autocomplete values must be strings.");
@@ -479,6 +481,22 @@ export function AutocompleteField<const TValue extends string = string>(
       input?.setSelectionRange(0, selectedLabels.length);
     }
   }, [selectedLabels, query]);
+
+  // React Aria resets to its mount-time value; the parent owns the value instead.
+  const resetting = useNativeFormReset(nativeRef, () => {
+    const native = nativeRef.current;
+    if (!native) return;
+    const popup = popupRef.current;
+    if (popup && isPopoverOpen(popup)) popup.hidePopover();
+    // Native reset changes DOM selection even when the controlled values stay the same.
+    if (multiple) {
+      for (const option of native.options) option.selected = values.includes(option.value);
+    } else {
+      native.value = values[0] ?? "";
+    }
+    closeMenu();
+    setValidationMessage(null);
+  });
 
   return (
     <div

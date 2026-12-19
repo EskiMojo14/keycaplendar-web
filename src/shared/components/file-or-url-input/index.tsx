@@ -11,6 +11,7 @@ import { ButtonGroup } from "#/shared/components/buttons/button-group";
 import { FileInput } from "#/shared/components/file-input";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field";
+import { useNativeFormReset } from "#/shared/hooks/use-native-form-reset";
 import { mergeRefs } from "#/shared/lib/merge-refs";
 
 import * as copy from "./copy";
@@ -117,6 +118,11 @@ export function FileOrUrlInput({
     if (fileRef.current) setFile(fileRef.current, file);
   }, [file]);
 
+  // Native reset clears the file input; restore the controlled file.
+  useNativeFormReset(fileRef, () => {
+    if (fileRef.current) setFile(fileRef.current, file);
+  });
+
   return (
     <div {...inputBem({ modifiers: error ? ["error"] : [] })}>
       <label {...inputBem({ element: "label" })} htmlFor={`${id}-${selectedSource}`} id={labelId}>
@@ -177,6 +183,15 @@ export function FileOrUrlInput({
           variant={variant}
           value={isUrl ? value : ""}
           onChange={(event) => onValueChange(event.currentTarget.value)}
+          onInvalid={(event) => {
+            if (selectedSource === "url") return;
+            // Native validation cancels submit before the submit listener runs, so reveal here.
+            event.preventDefault();
+            const input = event.currentTarget;
+            flushSync(() => selectionActions.sourceSelected("url"));
+            input.focus();
+            input.reportValidity();
+          }}
         />
       </div>
     </div>

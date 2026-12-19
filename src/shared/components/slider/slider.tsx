@@ -6,6 +6,7 @@ import BEMHelper from "react-bem-helper";
 import { useSliderState } from "react-stately";
 import type { SliderState } from "react-stately";
 
+import { useNativeFormReset } from "#/shared/hooks/use-native-form-reset";
 import { useHapticFeedback } from "#/shared/lib/feedback/haptics";
 
 import * as copy from "./copy";
@@ -510,6 +511,8 @@ export function Slider({
 }: SliderProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const giveStepFeedback = useSliderHaptics(step);
+  // The parent owns the value, so a native reset leaves it unchanged.
+  const resetting = useNativeFormReset(inputRef, () => {});
   const effectiveStep = getEffectiveStep(minValue, maxValue, step);
   const numberFormatter = useMemo(
     () =>
@@ -523,7 +526,7 @@ export function Slider({
     ...props,
     value,
     onChange: (next) => {
-      if (inputRef.current?.matches(":disabled")) return;
+      if (resetting.current || inputRef.current?.matches(":disabled")) return;
       if (next !== value) giveStepFeedback();
       onValueChange(next);
     },
@@ -592,6 +595,8 @@ export function RangeSlider({
 }: RangeSliderProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const giveStepFeedback = useSliderHaptics(step);
+  // React Aria resets each thumb from the same stale value; keep the parent's value instead.
+  const resetting = useNativeFormReset(inputRef, () => {});
   const effectiveStep = getEffectiveStep(minValue, maxValue, step);
   const numberFormatter = useMemo(
     () =>
@@ -605,7 +610,7 @@ export function RangeSlider({
     ...props,
     value,
     onChange: (next) => {
-      if (inputRef.current?.matches(":disabled")) return;
+      if (resetting.current || inputRef.current?.matches(":disabled")) return;
       if (next[0] !== value[0] || next[1] !== value[1]) giveStepFeedback();
       onValueChange(next);
     },
