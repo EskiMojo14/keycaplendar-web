@@ -66,13 +66,17 @@ gcloud iam workload-identity-pools providers create-oidc keycaplendar-web \
   --location=global --workload-identity-pool=github --project=keycaplendar \
   --issuer-uri=https://token.actions.githubusercontent.com \
   --attribute-mapping=google.subject=assertion.sub \
-  --attribute-condition="assertion.sub == 'repo:EskiMojo14/keycaplendar-web:environment:production'"
+  --attribute-condition="assertion.sub == 'repo:EskiMojo14@18308300/keycaplendar-web@1474957315:environment:production'"
 gcloud iam service-accounts add-iam-policy-binding \
   legacy-migration@keycaplendar.iam.gserviceaccount.com --project=keycaplendar \
   --role=roles/iam.workloadIdentityUser \
-  --member="principal://iam.googleapis.com/projects/422111576432/locations/global/workloadIdentityPools/github/subject/repo:EskiMojo14/keycaplendar-web:environment:production"
+  --member="principal://iam.googleapis.com/projects/422111576432/locations/global/workloadIdentityPools/github/subject/repo:EskiMojo14@18308300/keycaplendar-web@1474957315:environment:production"
 ```
 
+The repository uses GitHub's immutable OIDC subjects, which include the owner
+and repository IDs (`18308300` and `1474957315`), so the subject survives a
+rename. Check the prefix with
+`gh api repos/EskiMojo14/keycaplendar-web/actions/oidc/customization/sub`.
 `422111576432` is the `keycaplendar` project's number, which identifies the
 project and is not secret. The provider's resource name, the value of
 `GCP_WORKLOAD_IDENTITY_PROVIDER`, is
