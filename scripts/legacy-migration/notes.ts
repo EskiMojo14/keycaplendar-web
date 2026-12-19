@@ -216,6 +216,7 @@ const currencyCode = /^[A-Z]{3}$/;
 const priceItem =
   /^(?:[•·▪◦]\s*|[-*]\s+)?([^$€£@\\]+?)\s*[:–—-]?\s*([$€£])\s?(\d{1,5}(?:\.\d{1,2})?)$/;
 const currencySymbol = /[$€£]/;
+const priceMention = /[$€£]\s?\d|\d\s?(?:USD|EUR|GBP|CAD|AUD)\b/;
 const symbolCurrencies: Record<string, ReadonlySet<string>> = {
   $: new Set(["USD", "CAD", "AUD", "NZD", "SGD", "HKD"]),
   "€": new Set(["EUR"]),
@@ -227,8 +228,9 @@ const nonItemNames = /^(?:pricing|prices?|total|shipping)$/i;
  * Reads price blocks: a heading such as `NovelKeys' GB pricing (USD):`
  * followed by one `Kit $129` line per kit. A block is read only when its
  * currency is given, its vendor (if named) matches exactly one listing and
- * every line is a single price; otherwise it stays in the note with an issue.
- * Returns the indices of the lines read.
+ * every line is a single price; otherwise it stays in the note. Any price
+ * left in the note, in a list or not, raises one review issue. Returns the
+ * indices of the lines read.
  */
 function readPriceBlocks({
   lines,
@@ -242,6 +244,8 @@ function readPriceBlocks({
   facts: NoteFacts;
 }) {
   const read = new Set<number>();
+  const inBlocks = new Set<number>();
+  const unreadReasons: Array<string> = [];
   const keys = new Set<string>();
   for (const [start, heading] of lines.entries()) {
     const match = priceHeading.exec(heading);
@@ -251,11 +255,9 @@ function readPriceBlocks({
     const items = lines.slice(start + 1, end);
     if (!items.length) continue;
 
+    for (let index = start; index < end; index++) inBlocks.add(index);
     const unread = (reason: string) =>
-      facts.issues.push({
-        reason: "legacy_note_prices_unread",
-        details: `The prices under "${heading}" stayed in the note because ${reason}.`,
-      });
+      unreadReasons.push(`The prices under "${heading}" stayed in the note because ${reason}.`);
     const currency = match[2]?.trim();
     if (!currency || !currencyCode.test(currency)) {
       unread("the heading does not give a three-letter currency code");
@@ -294,6 +296,17 @@ function readPriceBlocks({
     }
     facts.prices.push(...prices);
     for (let index = start; index < end; index++) read.add(index);
+  }
+  // Any other price, such as a one-line `GB price $180 USD`, needs a reviewer.
+  const lonePrices = lines.filter((line, index) => !inBlocks.has(index) && priceMention.test(line));
+  if (lonePrices.length) {
+    unreadReasons.push(
+      `Other prices stayed in the note: ${lonePrices.map((line) => `"${line}"`).join(", ")}.`,
+    );
+  }
+  // Issues are kept once per keyset and reason, so one issue lists every cause.
+  if (unreadReasons.length) {
+    facts.issues.push({ reason: "legacy_note_prices_unread", details: unreadReasons.join(" ") });
   }
   return read;
 }
