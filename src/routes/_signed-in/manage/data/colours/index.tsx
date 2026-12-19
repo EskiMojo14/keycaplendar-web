@@ -11,10 +11,8 @@ import {
   useDataSearch,
 } from "#/routes/_signed-in/manage/data/-components/search/query";
 import * as dataCopy from "#/routes/_signed-in/manage/data/-copy";
-import {
-  ColourDialogs,
-  CreateColourFab,
-} from "#/routes/_signed-in/manage/data/colours/-components/form";
+import { CreateColourFab } from "#/routes/_signed-in/manage/data/colours/-components/create-fab";
+import { ColourDialogs } from "#/routes/_signed-in/manage/data/colours/-components/form";
 import {
   ColourList,
   ColourSystemsList,

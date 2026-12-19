@@ -2,11 +2,9 @@ import { argbFromHex } from "@material/material-color-utilities";
 import { parse } from "postcss";
 
 import { extendedColorTokens } from "#/shared/lib/palette/extended-color";
-import {
-  schemeLightnessTokens,
-  schemeLightnessValue,
-} from "#/shared/lib/palette/foreground-lightness";
+import { schemeLightnessValue } from "#/shared/lib/palette/foreground-lightness";
 import { seedToMaterialPalette } from "#/shared/lib/palette/image-palette";
+import { schemeLightnessTokens } from "#/shared/lib/palette/lightness-tokens";
 import { expect, test } from "#e2e/fixtures";
 
 const hex = "f44336";

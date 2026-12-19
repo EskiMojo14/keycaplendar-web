@@ -8,12 +8,9 @@ import { parse } from "postcss";
 
 import { customExtendedColorSeeds } from "#/shared/constants/colors";
 import { extendedColorTokens } from "#/shared/lib/palette/extended-color";
-import {
-  lightnessProperty,
-  schemeLightnessTokens,
-  schemeLightnessValue,
-} from "#/shared/lib/palette/foreground-lightness";
+import { lightnessProperty, schemeLightnessValue } from "#/shared/lib/palette/foreground-lightness";
 import { materialPaletteRoles, seedToMaterialPalette } from "#/shared/lib/palette/image-palette";
+import { schemeLightnessTokens } from "#/shared/lib/palette/lightness-tokens";
 import { code } from "#/utils";
 
 import { writeFormatted } from "./write-formatted";

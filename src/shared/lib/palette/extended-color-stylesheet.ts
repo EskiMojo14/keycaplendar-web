@@ -5,13 +5,10 @@ import { code } from "#/utils";
 import { contrastStylesheet } from "./contrast-stylesheet";
 import { extendedColorTokens } from "./extended-color";
 import type { ExtendedColorTokens } from "./extended-color";
-import {
-  lightnessProperty,
-  schemeLightnessTokens,
-  schemeLightnessValue,
-} from "./foreground-lightness";
+import { lightnessProperty, schemeLightnessValue } from "./foreground-lightness";
 import { seedToMaterialPalette } from "./image-palette";
 import type { MaterialPalettes } from "./image-palette";
+import { schemeLightnessTokens } from "./lightness-tokens";
 import { isPaletteHex } from "./palette-stylesheet";
 
 export const extendedColorAttribute = "data-extended-color";

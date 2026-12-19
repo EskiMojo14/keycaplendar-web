@@ -187,6 +187,32 @@ test("guests retain their preferences and discard invalid cookies", async ({
   await expect(context).not.toHaveCookie("keycaplendar-haptics");
 });
 
+test("a seed edit previews its palette before it is saved", async ({
+  page,
+  preferences,
+  context,
+}) => {
+  await page.clock.install();
+  await page.goto("/");
+  const primary = () =>
+    page.evaluate(() =>
+      getComputedStyle(document.body).getPropertyValue("--md-sys-color-primary").trim(),
+    );
+  const defaultPrimary = await primary();
+  await preferences.open();
+  await preferences.seedTab.click();
+  await expect(preferences.hexColour).toBeVisible();
+  // Hold the debounced save, so only the preview can apply the colour.
+  await page.clock.pauseAt(Date.now() + 60_000);
+  await preferences.hexColour.fill("#cc8844");
+  await page.clock.runFor(100);
+  await expect(page.locator("body")).toHaveAttribute("data-palette", "cc8844");
+  await expect.poll(primary).not.toBe(defaultPrimary);
+  await expect(context).not.toHaveCookie("keycaplendar-seed_color");
+  await page.clock.resume();
+  await expect(context).toHaveCookie("keycaplendar-seed_color", "%23cc8844");
+});
+
 test("a seed edit is saved only after it settles", async ({ page, preferences, context }) => {
   await page.goto("/");
   await preferences.open();

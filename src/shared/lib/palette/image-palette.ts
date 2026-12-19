@@ -13,11 +13,8 @@ import {
 } from "@material/material-color-utilities";
 import type { CSSProperties } from "react";
 
-import {
-  lightnessProperty,
-  schemeLightnessTokens,
-  schemeLightnessValue,
-} from "#/shared/lib/palette/foreground-lightness";
+import { lightnessProperty, schemeLightnessValue } from "#/shared/lib/palette/foreground-lightness";
+import { schemeLightnessTokens } from "#/shared/lib/palette/lightness-tokens";
 
 export interface RgbaImage {
   readonly width: number;
