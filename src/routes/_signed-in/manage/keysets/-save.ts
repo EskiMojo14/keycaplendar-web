@@ -95,16 +95,20 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
       if (previous) return previous.keyset_id;
     }
 
-    let existingThumbnail: { thumbnail: string; seed_color: string | null } | null = null;
+    let existingImages: Record<KeysetImageKind, ReadonlySet<string>> | null = null;
     if (data.id) {
       const { data: existing, error } = await supabase
         .from("keysets")
-        .select("thumbnail, seed_color")
+        .select("thumbnail, supplemental_images, sales_graph")
         .eq("id", data.id)
         .maybeSingle();
       if (error) throw error;
       if (!existing) throw new Error(copy.missingSaveError);
-      existingThumbnail = existing;
+      existingImages = {
+        thumbnail: new Set([existing.thumbnail]),
+        supplementalImage: new Set(existing.supplemental_images),
+        salesGraph: new Set(existing.sales_graph === null ? [] : [existing.sales_graph]),
+      };
     }
 
     const listings = data.fields.listings.map((listing) => ({
@@ -119,15 +123,20 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
 
     async function storeImage(source: File | string, kind: KeysetImageKind) {
       const cacheKey = typeof source === "string" ? `${kind}:${source}` : null;
-      const unchanged = typeof source === "string" && existingThumbnail?.thumbnail === source;
+      const unchanged = typeof source === "string" && !!existingImages?.[kind].has(source);
       let input = source;
       if (typeof source === "string") {
         const imported = cacheKey === null ? undefined : importedUrls.get(cacheKey);
         if (imported) return imported;
         const stored = parseStoredImageUrl(source, publicRoot);
         if (stored) {
-          // Reuse a stored image already in this kind's folder; copy any other.
-          if (stored.folder === keysetImageFolders[kind] && (kind !== "thumbnail" || unchanged)) {
+          // Reuse a stored image already in this kind's folder, or one the keyset
+          // already uses as this kind from before the folders existed; copy any other.
+          const reusable =
+            stored.folder === keysetImageFolders[kind]
+              ? kind !== "thumbnail" || unchanged
+              : stored.folder === undefined && unchanged;
+          if (reusable) {
             const { error } = await bucket.info(stored.path);
             if (error) throw error;
             if (cacheKey !== null) importedUrls.set(cacheKey, source);

@@ -81,9 +81,10 @@ exposed RPC.
 
 The thumbnail, supplemental images, and sales graph are stored in the public
 `keyset-images` bucket, in its `thumbnails/`, `supplemental-images/` and
-`sales-graphs/` folders. A stored image is reused only from its own kind's
-folder; one from another folder, or from the bucket root, is copied into the
-right folder. The save endpoint accepts PNG, JPEG, WebP, GIF, and AVIF
+`sales-graphs/` folders. A stored image is reused from its own kind's folder,
+or from the bucket root, where images stored before the folders existed are,
+when the keyset already uses it as that kind. Any other stored image is copied
+into the right folder. The save endpoint accepts PNG, JPEG, WebP, GIF, and AVIF
 up to 8 MiB per image (subject to the deployment's request-size limit for
 uploaded files). New images are decoded with a pixel limit before upload. It
 downloads external HTTP(S) images without credentials,

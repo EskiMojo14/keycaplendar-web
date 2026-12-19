@@ -4,16 +4,23 @@ import sharp from "sharp";
 
 import {
   authenticationFixtures,
+  createTest,
   databaseFixtures,
   expect,
+  seedKeysets,
   supabaseFixtures,
   test as base,
 } from "#e2e/fixtures";
 import { katLich } from "#test/common/fixtures/keysets";
 
 import { keysetImageBucket } from "./-image-paths";
+import { EditKeysetPage } from "./edit.$id.e2e.model";
 
 const test = base.extend(authenticationFixtures).extend(databaseFixtures).extend(supabaseFixtures);
+const editTest = createTest({ editKeysetPage: EditKeysetPage })
+  .extend(authenticationFixtures)
+  .extend(databaseFixtures)
+  .extend(supabaseFixtures);
 
 /** The path of a stored keyset image within its bucket. */
 function storedPath(url: string) {
@@ -262,3 +269,94 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
   await expect(missingConflict).toBeVisible();
   await expect(colourwayInput).toHaveValue(`Unsaved ${suffix}`);
 });
+
+editTest(
+  "keeps images stored at the bucket root before the folders existed",
+  async ({ editKeysetPage, localDatabase, testUser, testStack, supabaseAdmin }) => {
+    const suffix = crypto.randomUUID();
+    const keysetId = `root-images-${suffix}`;
+    const editedColourway = `Edited ${suffix}`;
+    const bucket = supabaseAdmin.storage.from(keysetImageBucket);
+    const image = await sharp("test/common/fixtures/kat-lich.png")
+      .resize(480, 270)
+      .png()
+      .toBuffer();
+    const paths = [crypto.randomUUID(), crypto.randomUUID(), crypto.randomUUID()].map(
+      (id) => `${id}.png`,
+    );
+    testStack.defer(async () => {
+      const { error } = await bucket.remove(paths);
+      if (error) throw error;
+    });
+    for (const path of paths) {
+      const { error } = await bucket.upload(path, image, { contentType: "image/png" });
+      if (error) throw error;
+    }
+    const [thumbnail, supplementalImage, salesGraph] = paths.map(
+      (path) => bucket.getPublicUrl(path).data.publicUrl,
+    );
+    if (!thumbnail || !supplementalImage || !salesGraph) throw new Error("Missing image URLs");
+
+    testStack.defer(async () => {
+      const { data: keysets } = await supabaseAdmin
+        .from("keysets")
+        .delete()
+        .eq("id", keysetId)
+        .select("thumbnail, sales_graph, supplemental_images")
+        .throwOnError();
+      // Remove any copies a failed run made, beside the root images.
+      const copies = keysets
+        .flatMap((keyset) => [
+          keyset.thumbnail,
+          ...(keyset.sales_graph ? [keyset.sales_graph] : []),
+          ...keyset.supplemental_images,
+        ])
+        .map(storedPath)
+        .filter((path): path is string => path !== undefined && !paths.includes(path));
+      if (!copies.length) return;
+      const { error } = await bucket.remove(copies);
+      if (error) throw error;
+    });
+    await seedKeysets([
+      {
+        id: keysetId,
+        profile: katLich.profile,
+        colorway: `Root images ${suffix}`,
+        designers: katLich.designers,
+        ic_date: katLich.ic_date,
+        details: "https://example.com/details",
+        thumbnail,
+      },
+    ]);
+    await supabaseAdmin
+      .from("keysets")
+      .update({ supplemental_images: [supplementalImage], sales_graph: salesGraph })
+      .eq("id", keysetId)
+      .throwOnError();
+    await localDatabase.sql`INSERT INTO private.user_roles (user_id, role) VALUES (${testUser.id}, 'editor')`;
+    testStack.defer(async () => {
+      await localDatabase.sql`DELETE FROM private.user_roles WHERE user_id = ${testUser.id} AND role = 'editor'`;
+    });
+
+    await editKeysetPage.gotoKeyset(keysetId);
+    await editKeysetPage.colourway.fill(editedColourway);
+    await editKeysetPage.save.click();
+
+    await expect
+      .poll(async () => {
+        const { data } = await supabaseAdmin
+          .from("keysets")
+          .select("colorway, thumbnail, supplemental_images, sales_graph")
+          .eq("id", keysetId)
+          .single()
+          .throwOnError();
+        return data;
+      })
+      .toEqual({
+        colorway: editedColourway,
+        thumbnail,
+        supplemental_images: [supplementalImage],
+        sales_graph: salesGraph,
+      });
+  },
+);
