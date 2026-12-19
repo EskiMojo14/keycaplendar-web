@@ -82,7 +82,8 @@ an imported subject.
 
 A run leaves an existing issue with the same subject and reason as it is,
 including a resolved one, but resolves an open `legacy_thumbnail_unavailable`
-issue once the thumbnail is copied. Issues with the same subject and reason are
+issue once the thumbnail is copied, and reopens a resolved one, with new
+details, when a later copy fails. Issues with the same subject and reason are
 combined into one that gives every detail. It raises these review issues:
 
 | Reason                         | Subject            | Raised when                                                    |
