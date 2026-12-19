@@ -38,9 +38,9 @@ between unrelated history entries clears the transient selection.
 
 ## Local UI transitions
 
-The shared [`useLocalSlice`](../src/shared/hooks/use-local-slice.ts) configures
-`use-local-slice` with Mutative. Import this wrapper rather than the package's
-Immer-backed default.
+Use `useLocalSlice` from `use-local-slice` for local reducer state. It uses
+Immer, as Redux Toolkit does, so reducers follow the same draft rules as store
+slices. Type payload actions with Redux Toolkit's `PayloadAction`.
 
 Use slices for values that change together through named events. The Markdown
 editor groups its Edit, Preview and invalid-field reveal phases with feedback;

@@ -1,4 +1,5 @@
 import { materialShape } from "@kyralabs/m3e-shapes";
+import type { PayloadAction } from "@reduxjs/toolkit";
 import {
   QueryErrorResetBoundary,
   useQueryErrorResetBoundary,
@@ -7,6 +8,7 @@ import {
 import { CatchBoundary, type ErrorComponentProps } from "@tanstack/react-router";
 import { Suspense, useId, useMemo, useState } from "react";
 import BEMHelper from "react-bem-helper";
+import { useLocalSlice } from "use-local-slice";
 
 import { useFavourites } from "#/routes/(keysets)/-components/favourite-action/use-favourites";
 import { KeysetGrid } from "#/routes/(keysets)/-components/keyset-grid";
@@ -25,7 +27,6 @@ import { useView } from "#/shared/components/prefs/context";
 import type { SortSelection } from "#/shared/components/sort-modal";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TextPulse } from "#/shared/components/text-pulse";
-import { useLocalSlice } from "#/shared/hooks/use-local-slice";
 import type { Keyset } from "#/shared/lib/keysets";
 import type { AppSupabaseClient } from "#types/supabase";
 
@@ -216,7 +217,7 @@ function SearchSummary({ count, expectedCount }: SearchSummaryProps) {
   const [emphasis, emphasisActions] = useLocalSlice({
     initialState,
     reducers: {
-      displayedCountChanged(state, action: useLocalSlice.PayloadAction<number>) {
+      displayedCountChanged(state, action: PayloadAction<number>) {
         state.displayedCount = action.payload;
         // The grid can retain the previous query's entries during its view transition.
         if (state.phase === "waiting" && state.displayedCount === state.initialCount) {

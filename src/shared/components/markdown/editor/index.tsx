@@ -1,8 +1,10 @@
 import { materialShape } from "@kyralabs/m3e-shapes";
+import type { PayloadAction } from "@reduxjs/toolkit";
 import { radEventListeners } from "rad-event-listeners";
 import { useEffect, useId, useMemo, useRef } from "react";
 import BEMHelper from "react-bem-helper";
 import { flushSync } from "react-dom";
+import { useLocalSlice } from "use-local-slice";
 
 import { EmptyState } from "#/shared/components/empty-state";
 import { MarkdownPreview } from "#/shared/components/markdown/preview";
@@ -10,7 +12,6 @@ import { MdSymbol } from "#/shared/components/symbol";
 import { Tabs, TabList, Tab, TabPanels, TabPanel } from "#/shared/components/tabs";
 import { TextField } from "#/shared/components/text-field";
 import type { MultilineTextFieldProps } from "#/shared/components/text-field";
-import { useLocalSlice } from "#/shared/hooks/use-local-slice";
 import { useNativeFormValue } from "#/shared/hooks/use-native-form-value";
 import { focusFirstInvalid } from "#/shared/lib/forms";
 import { mergeRefs } from "#/shared/lib/merge-refs";
@@ -42,13 +43,13 @@ const editorSlice = {
       state.phase = "editing";
       state.feedback = null;
     },
-    tabSelected(state: EditorState, action: useLocalSlice.PayloadAction<string>) {
+    tabSelected(state: EditorState, action: PayloadAction<string>) {
       state.phase = action.payload === "preview" ? "previewing" : "editing";
     },
     formattingRejected(state: EditorState) {
       state.feedback = { kind: "formatting", message: copy.formatting.limit };
     },
-    validationFailed(state: EditorState, action: useLocalSlice.PayloadAction<string>) {
+    validationFailed(state: EditorState, action: PayloadAction<string>) {
       state.feedback = { kind: "validation", message: action.payload };
       if (state.phase === "previewing") state.phase = "revealing-invalid";
     },

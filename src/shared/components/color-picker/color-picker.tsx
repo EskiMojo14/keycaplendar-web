@@ -1,7 +1,9 @@
 import { materialShape } from "@kyralabs/m3e-shapes";
+import type { PayloadAction } from "@reduxjs/toolkit";
 import type { ChangeEvent, ComponentPropsWithRef, ReactNode } from "react";
 import { useRef } from "react";
 import BEMHelper from "react-bem-helper";
+import { useLocalSlice } from "use-local-slice";
 
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { MenuSheet } from "#/shared/components/menu";
@@ -10,7 +12,6 @@ import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field";
 import type { SingleLineTextFieldProps } from "#/shared/components/text-field";
 import { extendedColorSeed } from "#/shared/constants/colors";
-import { useLocalSlice } from "#/shared/hooks/use-local-slice";
 import { useNativeFormValue } from "#/shared/hooks/use-native-form-value";
 import { schemeLightnessValue } from "#/shared/lib/palette/foreground-lightness";
 import { unsafeKeys } from "#/utils";
@@ -67,14 +68,14 @@ function initialPickerState(hex: string): PickerEditingState {
 }
 
 const pickerReducers = {
-  colourChanged(state: PickerEditingState, action: useLocalSlice.PayloadAction<PickerState>) {
+  colourChanged(state: PickerEditingState, action: PayloadAction<PickerState>) {
     state.selection = action.payload;
   },
-  valueReplaced(state: PickerEditingState, action: useLocalSlice.PayloadAction<PickerState>) {
+  valueReplaced(state: PickerEditingState, action: PayloadAction<PickerState>) {
     state.selection = action.payload;
     state.draft = null;
   },
-  fieldEdited(state: PickerEditingState, action: useLocalSlice.PayloadAction<FieldDraft>) {
+  fieldEdited(state: PickerEditingState, action: PayloadAction<FieldDraft>) {
     state.draft = action.payload;
   },
   draftCleared(state: PickerEditingState) {

@@ -1,8 +1,8 @@
 import type { ComponentPropsWithRef } from "react";
 import BEMHelper from "react-bem-helper";
+import { useLocalSlice } from "use-local-slice";
 
 import type { ExtendedColor } from "#/shared/constants/colors";
-import { useLocalSlice } from "#/shared/hooks/use-local-slice";
 import { schemeLightnessValue } from "#/shared/lib/palette/foreground-lightness";
 
 const avatarBem = BEMHelper("avatar");
