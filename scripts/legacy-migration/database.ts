@@ -42,7 +42,7 @@ export async function readCurrentState(
             `id, short_id, profile, colorway, revision, status_override, ic_date, gb_launch,
           gb_launch_precision, gb_end, thumbnail, seed_color, details, sales_graph,
           sales_graph_third_party, notes, shipped, ship_date, ship_date_precision, eta,
-          eta_precision,
+          eta_precision, sculpt,
           designs(designer_name),
           keyset_colors(system_name, color_code),
           listings(listing_id, vendor_name, url, regions, gb_end, ship_date,
@@ -176,7 +176,7 @@ export async function writeKeyset(db: DatabaseClient, write: KeysetWrite) {
         id, profile, colorway, revision, status_override, ic_date, gb_launch,
         gb_launch_precision, gb_end, thumbnail, seed_color, details, sales_graph,
         sales_graph_third_party, notes, shipped, short_id, ship_date, ship_date_precision,
-        eta, eta_precision
+        eta, eta_precision, sculpt
       )
       VALUES (
         ${id}, ${c.profile}, ${c.colorway}, ${c.revision},
@@ -185,7 +185,7 @@ export async function writeKeyset(db: DatabaseClient, write: KeysetWrite) {
         ${write.seedColor}, ${c.details}, ${c.sales_graph}, ${c.sales_graph_third_party},
         ${c.notes}, ${c.shipped}, ${c.short_id}, ${c.ship_date}::date,
         ${c.ship_date_precision}::public.date_precision, ${c.eta}::date,
-        ${c.eta_precision}::public.date_precision
+        ${c.eta_precision}::public.date_precision, ${c.sculpt}
       )
       ON CONFLICT (id) DO UPDATE SET
         profile = EXCLUDED.profile,
@@ -207,7 +207,8 @@ export async function writeKeyset(db: DatabaseClient, write: KeysetWrite) {
         ship_date = EXCLUDED.ship_date,
         ship_date_precision = EXCLUDED.ship_date_precision,
         eta = EXCLUDED.eta,
-        eta_precision = EXCLUDED.eta_precision
+        eta_precision = EXCLUDED.eta_precision,
+        sculpt = EXCLUDED.sculpt
     `;
 
     await db.sql`

@@ -42,6 +42,7 @@ function imported(overrides: Partial<ImportedKeyset> = {}): ImportedKeyset {
       ship_date_precision: null,
       eta: null,
       eta_precision: null,
+      sculpt: null,
     },
     designers: ["Olivia"],
     listings: [listing({ vendor_name: "NovelKeys", regions: ["America"] })],

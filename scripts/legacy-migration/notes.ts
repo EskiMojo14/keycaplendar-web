@@ -1,3 +1,6 @@
+import type { BlockContent, List, Paragraph, PhrasingContent, Root } from "mdast";
+import { toMarkdown } from "mdast-util-to-markdown";
+
 import type { Enums } from "#types/supabase";
 
 import type { ReviewIssue } from "./transform";
@@ -195,11 +198,14 @@ export interface ListingDates {
   eta?: NoteDate;
 }
 
+const sculptLine = /^sculpt:?\s+(\S.*?)\.?$/i;
+
 export interface NoteFacts {
   /** The note without the extracted facts, or `null` when nothing remains. */
   notes: string | null;
   shipDate?: NoteDate;
   eta?: NoteDate;
+  sculpt?: string;
   /** Dates for listings, by their index in the keyset's listings. */
   listingDates: Map<number, ListingDates>;
   colours: Array<KeysetColour>;
@@ -243,7 +249,14 @@ export function extractNoteFacts({
   const replacements = new Map<number, string>();
   const candidates: Array<Candidate> = [];
 
+  const sculpts = new Map<number, string>();
   for (const [lineIndex, line] of lines.entries()) {
+    const sculpt = sculptLine.exec(line)?.[1];
+    if (sculpt !== undefined) {
+      sculpts.set(lineIndex, sculpt);
+      continue;
+    }
+
     const statement = parseDateStatement(line);
     if (statement) {
       if (statement.vendor === undefined) {
@@ -280,6 +293,12 @@ export function extractNoteFacts({
           .join(", ")}. Check them for typos and add their hex values.`,
       });
     }
+  }
+
+  // Several different sculpts make the note ambiguous, so they stay in it.
+  if (new Set(sculpts.values()).size === 1) {
+    facts.sculpt = sculpts.values().next().value;
+    for (const lineIndex of sculpts.keys()) replacements.set(lineIndex, "");
   }
 
   // Each target takes one date of each kind; several make the note ambiguous.
@@ -324,4 +343,46 @@ export function extractNoteFacts({
     .trim();
   facts.notes = remaining || null;
   return facts;
+}
+
+const bulletLine = /^(?:[•·▪◦]\s*|[-*]\s+)(.*)$/;
+const blankLine = /^\s*$/;
+
+/**
+ * Converts a legacy plain-text note to Markdown. Legacy notes are shown with
+ * their line breaks, so lines become hard breaks and `•` lines become lists;
+ * Markdown syntax in the text is escaped.
+ */
+export function legacyNoteToMarkdown(note: string) {
+  const children: Array<BlockContent> = [];
+  let paragraph: Paragraph | undefined;
+  let list: List | undefined;
+  for (const line of note.split(lineBreak)) {
+    const bullet = bulletLine.exec(line)?.[1];
+    if (bullet !== undefined) {
+      paragraph = undefined;
+      if (!list) {
+        list = { type: "list", ordered: false, spread: false, children: [] };
+        children.push(list);
+      }
+      list.children.push({
+        type: "listItem",
+        spread: false,
+        children: [{ type: "paragraph", children: [{ type: "text", value: bullet.trim() }] }],
+      });
+    } else if (blankLine.test(line)) {
+      paragraph = undefined;
+      list = undefined;
+    } else {
+      list = undefined;
+      const text: PhrasingContent = { type: "text", value: line.trim() };
+      if (paragraph) paragraph.children.push({ type: "break" }, text);
+      else {
+        paragraph = { type: "paragraph", children: [text] };
+        children.push(paragraph);
+      }
+    }
+  }
+  const root: Root = { type: "root", children };
+  return toMarkdown(root, { bullet: "-" }).trim();
 }

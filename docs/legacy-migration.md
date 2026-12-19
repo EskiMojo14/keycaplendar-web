@@ -37,9 +37,10 @@ keyset's ID cannot be changed. Each run:
 - Creates or updates each keyset whose legacy data differs from the database,
   writing the keyset, its designers and its listings in one transaction.
   Listings are matched by vendor, so listing IDs, prices and listing review
-  issues survive. Only legacy-owned columns are written, including the ship
-  dates and ETAs of keysets and listings, which come from the notes. Colours
-  read from notes are added but never removed. Manufacturer, material, sculpt,
+  issues survive. Only legacy-owned columns are written, including the sculpt
+  and the ship dates and ETAs of keysets and listings, which come from the
+  notes. Colours
+  read from notes are added but never removed. Manufacturer, material,
   prices and supplemental images are left as they are. Changes made on this
   site to legacy-owned columns are overwritten.
 - Copies each new or changed thumbnail and sales graph to the `keyset-images`
@@ -77,7 +78,10 @@ account.
 - Vendor regions are split on commas. A vendor end date becomes the listing's
   end date; listings without one have none.
 - Notes are imported without the facts read from them, following
-  `scripts/legacy-migration/notes.ts`. A note left empty becomes `null`.
+  `scripts/legacy-migration/notes.ts`, and converted to Markdown, which the
+  site renders notes as. Line breaks are kept, lines starting with `•` become
+  a list, and Markdown syntax in the text is escaped. A note left empty becomes
+  `null`.
 
 ### Facts read from notes
 
@@ -95,6 +99,8 @@ the note.
   every vendor matches exactly one of the keyset's listings.
 - A ship date supersedes an ETA for the same keyset or listing, and the ETA
   stays in the note. Several different dates of one kind for one target all
+  stay in the note.
+- `Sculpt: <rows>` sets the keyset's sculpt. Different sculpts in one note all
   stay in the note.
 - `<system> colors: <codes>` assigns colours in that system: `GMK`, `SP` or
   `Signature Plastics` for Signature Plastics ABS, `Pantone`, and `RAL`, whose
