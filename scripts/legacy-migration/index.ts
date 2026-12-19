@@ -76,6 +76,11 @@ function readTarget() {
   };
 }
 
+/** Saved-set counts for the report, which leaves out the owners' email addresses. */
+function savedSetCounts({ dropped, forAccounts, held }: ReturnType<typeof planSavedSets>) {
+  return { dropped, forAccounts, held };
+}
+
 function variantIssues(names: NameMatches) {
   return new Map(
     Array.from(names.variants, ([name, spellings]): [string, Array<ReviewIssue>] => [
@@ -163,11 +168,13 @@ const report = {
     sales_graph: countImagesToCopy("sales_graph"),
   } satisfies Record<ImageColumn, number>,
   issues: Object.fromEntries(plan.issues),
-  savedSets: planSavedSets({
-    savedSets: legacy.savedSets,
-    importedIds: plannedImportedIds,
-    accountEmails: current.accountEmails,
-  }),
+  savedSets: savedSetCounts(
+    planSavedSets({
+      savedSets: legacy.savedSets,
+      importedIds: plannedImportedIds,
+      accountEmails: current.accountEmails,
+    }),
+  ),
   legacyUsersWithoutEmail: legacy.usersWithoutEmail,
 };
 
@@ -317,12 +324,13 @@ await raiseIssues(
 );
 report.issues = Object.fromEntries(plan.issues);
 
-report.savedSets = planSavedSets({
+const savedSets = planSavedSets({
   savedSets: legacy.savedSets,
   importedIds: await readImportedIds(db),
   accountEmails: current.accountEmails,
 });
-await replaceHeldSavedSets(db, report.savedSets.rows);
+report.savedSets = savedSetCounts(savedSets);
+await replaceHeldSavedSets(db, savedSets.rows);
 
 printSummary();
 await writeReport();

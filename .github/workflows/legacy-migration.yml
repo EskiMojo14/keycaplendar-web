@@ -1,0 +1,108 @@
+name: Import legacy data
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Write the changes. Leave unticked for a dry run that only reports them.
+        type: boolean
+        default: false
+      max_deletions:
+        description: The most keysets the import may delete.
+        type: string
+        default: "25"
+
+permissions:
+  contents: read
+  # Exchanged for Google credentials through Workload Identity Federation.
+  id-token: write
+
+# Never run two imports at once, or cancel one part-way.
+concurrency:
+  group: legacy-migration
+  cancel-in-progress: false
+
+jobs:
+  import:
+    name: ${{ inputs.apply && 'Import' || 'Dry run' }} into production
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: production
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up project
+        uses: $/.github/actions/setup
+
+      - name: Check Google Cloud settings
+        env:
+          GCP_WORKLOAD_IDENTITY_PROVIDER: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          GCP_SERVICE_ACCOUNT: ${{ vars.GCP_SERVICE_ACCOUNT }}
+        run: |
+          : "${GCP_WORKLOAD_IDENTITY_PROVIDER:?Set the GCP_WORKLOAD_IDENTITY_PROVIDER variable on the production environment.}"
+          : "${GCP_SERVICE_ACCOUNT:?Set the GCP_SERVICE_ACCOUNT variable on the production environment.}"
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      # The free Supabase plan has no backups, so take one before writing.
+      # The repository is public, so the dump is encrypted before upload.
+      - name: Back up the database
+        if: inputs.apply
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          : "${DATABASE_URL:?Set the DATABASE_URL secret on the production environment.}"
+          : "${BACKUP_PASSPHRASE:?Set the BACKUP_PASSPHRASE secret on the production environment.}"
+          backup="$RUNNER_TEMP/backup"
+          mkdir -p "$backup"
+          vpx supabase db dump --remote="$DATABASE_URL" --file "$backup/schema.sql"
+          vpx supabase db dump --remote="$DATABASE_URL" --data-only --use-copy --file "$backup/data.sql"
+          tar -C "$RUNNER_TEMP" -czf - backup |
+            gpg --batch --yes --pinentry-mode loopback --passphrase-fd 3 \
+              --symmetric --cipher-algo AES256 \
+              --output "$RUNNER_TEMP/production-backup.tar.gz.gpg" 3<<<"$BACKUP_PASSPHRASE"
+          rm -rf "$backup"
+
+      - name: Upload the encrypted backup
+        if: inputs.apply
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: production-backup-${{ github.run_id }}
+          path: ${{ runner.temp }}/production-backup.tar.gz.gpg
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: ${{ inputs.apply && 'Import' || 'Dry run' }}
+        env:
+          APPLY: ${{ inputs.apply }}
+          MAX_DELETIONS: ${{ inputs.max_deletions }}
+          SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          : "${SUPABASE_PROJECT_REF:?Set the SUPABASE_PROJECT_REF variable on the production environment.}"
+          : "${SUPABASE_SECRET_KEY:?Set the SUPABASE_SECRET_KEY secret.}"
+          : "${DATABASE_URL:?Set the DATABASE_URL secret on the production environment.}"
+          export SUPABASE_URL="https://$SUPABASE_PROJECT_REF.supabase.co"
+          args=(--remote --report "$RUNNER_TEMP/legacy-migration-report.json" --max-deletions "$MAX_DELETIONS")
+          if [ "$APPLY" = "true" ]; then args+=(--apply); fi
+          vpx ./scripts/legacy-migration/index.ts "${args[@]}"
+
+      # The report holds counts, names and review issues, but no email addresses.
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: legacy-migration-report-${{ github.run_id }}
+          path: ${{ runner.temp }}/legacy-migration-report.json
+          if-no-files-found: ignore
+          retention-days: 30
