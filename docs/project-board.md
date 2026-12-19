@@ -1,7 +1,7 @@
 # Project board
 
 Planned and in-flight work is tracked on the
-[Keycaplendar project board](https://github.com/users/EskiMojo14/projects/1)
+[KeycapLendar project board](https://github.com/users/EskiMojo14/projects/1)
 (user project 1, owned by `EskiMojo14`). Every open issue and every authored
 pull request should be on the board, with a status that matches its current
 state.
