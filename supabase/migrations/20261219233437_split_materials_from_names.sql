@@ -1,24 +1,51 @@
--- Legacy profiles and colourways sometimes name a material, such as `MT3 ABS`
--- or `PBT Glow`. Move the material to the keyset, matching the legacy import.
+-- Legacy profiles and colourways sometimes give a keyset's material or
+-- sculpt, such as `MT3 ABS`, `SA-R3` or `PBT Glow`. Move these to the keyset,
+-- matching the legacy import.
 INSERT INTO public.materials (name)
-VALUES ('Aluminum')
+VALUES ('Aluminium')
 ON CONFLICT (name) DO NOTHING;
 
+-- Legacy variants of SA. A material or sculpt already set on the keyset is kept.
+INSERT INTO public.profiles (name)
+SELECT 'SA'
+WHERE EXISTS (SELECT 1 FROM public.profiles WHERE name IN ('SA-R3', 'SA-P'))
+ON CONFLICT (name) DO NOTHING;
+
+UPDATE public.keysets
+SET profile = 'SA',
+    sculpt = COALESCE(sculpt, '3-3-3-3-3-3')
+WHERE profile = 'SA-R3';
+
+UPDATE public.keysets
+SET profile = 'SA',
+    material = COALESCE(material, 'PBT')
+WHERE profile = 'SA-P';
+
+DELETE FROM public.profiles
+WHERE name IN ('SA-R3', 'SA-P');
+
+-- Each material's spellings as regular expressions.
 CREATE TEMP TABLE material_patterns AS
 SELECT
-  name,
-  regexp_replace(name, '([^[:alnum:][:space:]])', '\\\1', 'g') AS pattern
-FROM public.materials;
+  m.name,
+  spelling.spelling,
+  regexp_replace(spelling.spelling, '([^[:alnum:][:space:]])', '\\\1', 'g') AS pattern
+FROM public.materials AS m
+CROSS JOIN LATERAL (
+  SELECT m.name
+  UNION ALL
+  SELECT 'Aluminum' WHERE m.name = 'Aluminium'
+) AS spelling(spelling);
 
 -- Profiles ending in a material, such as `MT3 ABS`, and the profile without it.
 CREATE TEMP TABLE profile_materials AS
 SELECT DISTINCT ON (p.name)
   p.name AS profile,
-  btrim(left(p.name, -length(m.name))) AS base,
+  btrim(left(p.name, -length(m.spelling))) AS base,
   m.name AS material
 FROM public.profiles AS p
 JOIN material_patterns AS m ON p.name ~* ('\S\s+' || m.pattern || '$')
-ORDER BY p.name, length(m.name) DESC;
+ORDER BY p.name, length(m.spelling) DESC;
 
 -- A base profile that does not exist yet takes the first variant's settings,
 -- apart from its default material.
@@ -29,7 +56,6 @@ JOIN public.profiles AS p ON p.name = pm.profile
 ORDER BY pm.base, pm.profile
 ON CONFLICT (name) DO NOTHING;
 
--- A material already set on the keyset is kept.
 UPDATE public.keysets AS k
 SET profile = pm.base,
     material = COALESCE(k.material, pm.material)
@@ -48,8 +74,8 @@ WITH matched AS (
     m.name AS material,
     CASE
       WHEN k.colorway ~* ('\S\s+' || m.pattern || '$')
-        THEN btrim(left(k.colorway, -length(m.name)))
-      ELSE btrim(substr(k.colorway, length(m.name) + 1))
+        THEN btrim(left(k.colorway, -length(m.spelling)))
+      ELSE btrim(substr(k.colorway, length(m.spelling) + 1))
     END AS colorway
   FROM public.keysets AS k
   JOIN private.legacy_keysets AS legacy ON legacy.keyset_id = k.id
@@ -59,7 +85,7 @@ WITH matched AS (
   ORDER BY
     k.id,
     k.colorway ~* ('\S\s+' || m.pattern || '$') DESC,
-    length(m.name) DESC
+    length(m.spelling) DESC
 )
 UPDATE public.keysets AS k
 SET colorway = matched.colorway,
@@ -70,3 +96,33 @@ WHERE k.id = matched.id
 
 DROP TABLE profile_materials;
 DROP TABLE material_patterns;
+
+-- Imported notes ending a line with `Uniform R3` give the sculpt, which the
+-- import now reads. Lines end with a Markdown hard break, `\`, apart from the
+-- last.
+WITH uniform AS (
+  SELECT
+    k.id,
+    nullif(
+      btrim(
+        regexp_replace(
+          regexp_replace(
+            regexp_replace(k.notes, '^[ \t]*uniform[ \t]+r3\.?\\\n', '', 'gin'),
+            '\\\n[ \t]*uniform[ \t]+r3\.?$', '', 'i'
+          ),
+          '[ \t]*\yuniform[ \t]+r3\.?(\\?)$', '\1', 'gin'
+        ),
+        E' \t\n'
+      ),
+      ''
+    ) AS notes
+  FROM public.keysets AS k
+  JOIN private.legacy_keysets AS legacy ON legacy.keyset_id = k.id
+  WHERE regexp_like(k.notes, '\yuniform[ \t]+r3\.?\\?$', 'in')
+    AND coalesce(k.sculpt, '3-3-3-3-3-3') = '3-3-3-3-3-3'
+)
+UPDATE public.keysets AS k
+SET sculpt = '3-3-3-3-3-3',
+    notes = uniform.notes
+FROM uniform
+WHERE k.id = uniform.id;
