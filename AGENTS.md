@@ -214,6 +214,18 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
   Follow [Stylesheet loading](docs/stylesheet-loading.md) for shared and
   route-specific styles and the story/test exception.
 
+## Initial load
+
+- Keep code out of every page's initial load unless every page needs it. Route
+  options other than `component`, `errorComponent` and `notFoundComponent` stay
+  in the route tree, so give elements rendered from `staticData` small modules
+  of their own and keep heavy imports out of loaders, `head` and search
+  validation.
+- Avoid expensive work at module evaluation, load feature-specific libraries
+  lazily, and keep small helpers apart from heavy dependencies. After changing
+  imports, check the affected pages' preloads. See
+  [Initial load and hydration](docs/initial-load.md).
+
 ## Dynamic colours
 
 - Prefer the cacheable palette and extended-colour stylesheet endpoints when

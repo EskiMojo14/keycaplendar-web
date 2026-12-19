@@ -41,6 +41,9 @@ verified project decisions.
   foregrounds via generated palette lightness flags and a PostCSS plugin.
 - [Stylesheet loading](stylesheet-loading.md): Load shared and route-specific
   CSS without relying on application JavaScript; story- and test-only exceptions.
+- [Initial load and hydration](initial-load.md): What every page loads before
+  hydrating, keeping route options and module evaluation light, lazy features,
+  and checking preloads and hydration time.
 - [Browser polyfills](browser-polyfills.md): Shared feature detection and awaited
   initialization in the root route, browser tests and Storybook.
 - [Browser testing](browser-testing.md): Rendering, imports, spies and
