@@ -2,6 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import type { LegacyKeyset } from "./legacy-source";
 import {
+  combineIssues,
   mapLegacyKeyset,
   matchNames,
   parseColorway,
@@ -201,6 +202,24 @@ describe("mapLegacyKeyset", () => {
       success: false,
       rejected: { legacyId: "legacy-one" },
     });
+  });
+});
+
+describe("combineIssues", () => {
+  it("combines the details of issues with the same reason", () => {
+    expect(
+      combineIssues([
+        { reason: "legacy_invalid_date", details: "The launch could not be read." },
+        { reason: "legacy_dates_out_of_order", details: "The end is before the launch." },
+        { reason: "legacy_invalid_date", details: "A vendor end could not be read." },
+      ]),
+    ).toEqual([
+      {
+        reason: "legacy_invalid_date",
+        details: "The launch could not be read. A vendor end could not be read.",
+      },
+      { reason: "legacy_dates_out_of_order", details: "The end is before the launch." },
+    ]);
   });
 });
 

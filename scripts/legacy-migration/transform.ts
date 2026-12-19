@@ -31,6 +31,18 @@ export interface ReviewIssue {
   details: string;
 }
 
+/**
+ * Combines issues with the same reason into one, joining their details, since
+ * a subject can have only one issue for each reason.
+ */
+export function combineIssues(issues: ReadonlyArray<ReviewIssue>): Array<ReviewIssue> {
+  const details = Map.groupBy(issues, (issue) => issue.reason);
+  return Array.from(details, ([reason, sameReason]) => ({
+    reason,
+    details: sameReason.map((issue) => issue.details).join(" "),
+  }));
+}
+
 export interface ImportedKeyset {
   /** The legacy ID, which the keyset keeps. */
   id: string;
