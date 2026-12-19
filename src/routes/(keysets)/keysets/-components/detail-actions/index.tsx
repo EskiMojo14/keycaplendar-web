@@ -172,6 +172,7 @@ function EditKeysetFab({ keysetId, vertical = false }: EditKeysetFabProps) {
     <InternalLinkFab
       to="/manage/keysets/edit/$id"
       params={{ id: keysetId }}
+      state={{ keysetEditorReturnTo: keysetId }}
       color="tertiary-container"
       tooltip={copy.editKeyset}
       tooltipOpts={vertical ? { placement: "start" } : undefined}
