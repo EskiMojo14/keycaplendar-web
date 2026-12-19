@@ -274,3 +274,64 @@ export async function replaceHeldSavedSets(db: DatabaseClient, rows: ReadonlyArr
     `;
   });
 }
+
+const keysetImages = "keyset-images";
+
+export function keysetImagesRoot(supabase: AppSupabaseClient) {
+  return supabase.storage.from(keysetImages).getPublicUrl("").data.publicUrl;
+}
+
+/** Stores a thumbnail copy, replacing an earlier upload of the same copy. */
+export async function uploadThumbnail(
+  supabase: AppSupabaseClient,
+  path: string,
+  bytes: Buffer,
+  contentType: string,
+) {
+  const bucket = supabase.storage.from(keysetImages);
+  const { error } = await bucket.upload(path, bytes, { contentType, upsert: true });
+  if (error) throw error;
+  return bucket.getPublicUrl(path).data.publicUrl;
+}
+
+/** Removes import-owned thumbnail copies that no keyset uses any more. */
+export async function removeUnusedThumbnails(
+  supabase: AppSupabaseClient,
+  paths: ReadonlyMap<string, string>,
+) {
+  const urls = [...paths.keys()];
+  const used = new Set<string>();
+  for (let start = 0; start < urls.length; start += deleteBatchSize) {
+    const { data } = await supabase
+      .from("keysets")
+      .select("thumbnail")
+      .in("thumbnail", urls.slice(start, start + deleteBatchSize))
+      .throwOnError();
+    for (const row of data) used.add(row.thumbnail);
+  }
+  const unused = [...paths].filter(([url]) => !used.has(url)).map(([, path]) => path);
+  for (let start = 0; start < unused.length; start += deleteBatchSize) {
+    const { error } = await supabase.storage
+      .from(keysetImages)
+      .remove(unused.slice(start, start + deleteBatchSize));
+    if (error) throw error;
+  }
+  return unused.length;
+}
+
+/** Resolves a keyset review issue the import raised once its cause is fixed. */
+export async function resolveIssues(
+  supabase: AppSupabaseClient,
+  reason: string,
+  keysetIds: ReadonlyArray<string>,
+) {
+  for (let start = 0; start < keysetIds.length; start += deleteBatchSize) {
+    await supabase
+      .from("catalog_review_issues")
+      .update({ resolved_at: new Date().toISOString() })
+      .eq("reason", reason)
+      .is("resolved_at", null)
+      .in("keyset_id", keysetIds.slice(start, start + deleteBatchSize))
+      .throwOnError();
+  }
+}

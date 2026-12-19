@@ -30,9 +30,13 @@ function imported(overrides: Partial<ImportedKeyset> = {}): ImportedKeyset {
   };
 }
 
+const storedCopy = (source: string) => `https://storage.example.com/copy-of/${source}`;
+const isStoredCopy = (url: string, source: string) => url === storedCopy(source);
+
 function current(keyset: ImportedKeyset, overrides: Partial<CurrentKeyset> = {}): CurrentKeyset {
   return {
     ...keyset.columns,
+    thumbnail: storedCopy(keyset.columns.thumbnail),
     id: keyset.id,
     seed_color: "#123456",
     designers: keyset.designers,
@@ -84,18 +88,20 @@ describe("reconcileListings", () => {
 });
 
 describe("planKeysetWrites", () => {
-  it("creates a keyset that does not exist yet and extracts its seed colour", () => {
+  it("creates a keyset that does not exist yet and copies its thumbnail", () => {
     const keyset = imported();
     const plan = planKeysetWrites({
       imported: [keyset],
       current: new Map(),
       importedIds: new Set(),
+      isStoredCopy,
     });
     expect(plan.writes).toEqual([
       expect.objectContaining({
         keysetId: "legacy-one",
         isNew: true,
-        refreshSeed: true,
+        thumbnailSource: keyset.columns.thumbnail,
+        copyThumbnail: true,
         listings: { insert: keyset.listings, update: [], delete: [] },
       }),
     ]);
@@ -107,6 +113,7 @@ describe("planKeysetWrites", () => {
       imported: [keyset],
       current: new Map([["legacy-one", current(keyset)]]),
       importedIds: new Set(["legacy-one"]),
+      isStoredCopy,
     });
     expect(plan).toMatchObject({ writes: [], unchanged: 1 });
   });
@@ -117,39 +124,58 @@ describe("planKeysetWrites", () => {
       imported: [keyset],
       current: new Map([["legacy-one", current(keyset)]]),
       importedIds: new Set(),
+      isStoredCopy,
     });
     expect(plan.writes).toEqual([
-      expect.objectContaining({ isNew: false, changedColumns: [], refreshSeed: false }),
+      expect.objectContaining({ isNew: false, changedColumns: [], copyThumbnail: false }),
     ]);
   });
 
-  it("updates changed columns and keeps the seed colour while the thumbnail is unchanged", () => {
+  it("updates changed columns and keeps the stored thumbnail and its seed colour", () => {
     const keyset = imported();
     const plan = planKeysetWrites({
       imported: [{ ...keyset, columns: { ...keyset.columns, colorway: "Olivia++" } }],
       current: new Map([["legacy-one", current(keyset)]]),
       importedIds: new Set(["legacy-one"]),
+      isStoredCopy,
     });
     expect(plan.writes).toEqual([
       expect.objectContaining({
         keysetId: "legacy-one",
         changedColumns: ["colorway"],
-        refreshSeed: false,
+        copyThumbnail: false,
         seedColor: "#123456",
       }),
     ]);
+    expect(plan.writes[0]?.columns.thumbnail).toBe(storedCopy(keyset.columns.thumbnail));
   });
 
-  it("extracts the seed colour again when the thumbnail changes", () => {
+  it("copies the thumbnail again when the legacy thumbnail changes", () => {
     const keyset = imported();
     const plan = planKeysetWrites({
       imported: [keyset],
       current: new Map([
-        ["legacy-one", current(keyset, { thumbnail: "https://example.com/old.png" })],
+        ["legacy-one", current(keyset, { thumbnail: storedCopy("https://example.com/old.png") })],
       ]),
       importedIds: new Set(["legacy-one"]),
+      isStoredCopy,
     });
-    expect(plan.writes[0]).toMatchObject({ refreshSeed: true, seedColor: null });
+    expect(plan.writes[0]).toMatchObject({ copyThumbnail: true, seedColor: null });
+  });
+
+  it("retries a thumbnail still at its legacy URL, such as after a failed copy", () => {
+    const keyset = imported();
+    const plan = planKeysetWrites({
+      imported: [keyset],
+      current: new Map([
+        ["legacy-one", current(keyset, { thumbnail: keyset.columns.thumbnail, seed_color: null })],
+      ]),
+      importedIds: new Set(["legacy-one"]),
+      isStoredCopy,
+    });
+    expect(plan.writes).toEqual([
+      expect.objectContaining({ changedColumns: [], copyThumbnail: true }),
+    ]);
   });
 
   it("writes when only designers change", () => {
@@ -158,6 +184,7 @@ describe("planKeysetWrites", () => {
       imported: [{ ...keyset, designers: ["Olivia", "Bowl"] }],
       current: new Map([["legacy-one", current(keyset)]]),
       importedIds: new Set(["legacy-one"]),
+      isStoredCopy,
     });
     expect(plan.writes[0]).toMatchObject({ changedColumns: [], designers: ["Olivia", "Bowl"] });
   });
@@ -172,6 +199,7 @@ describe("planKeysetWrites", () => {
         ["legacy-one", current(keyset, { short_id: "generated", colorway: "Old" })],
       ]),
       importedIds: new Set(["legacy-one"]),
+      isStoredCopy,
     });
     expect(plan.writes[0]?.columns.short_id).toBe("generated");
     expect(plan.issues.get("legacy-one")).toEqual([
@@ -185,6 +213,7 @@ describe("planKeysetWrites", () => {
       imported: [imported()],
       current: new Map([["other", other]]),
       importedIds: new Set(),
+      isStoredCopy,
       generateId: () => "fresh",
     });
     expect(plan.writes[0]?.columns.short_id).toBe("fresh");
@@ -196,6 +225,7 @@ describe("planKeysetWrites", () => {
       imported: [imported({ issues: [issue] })],
       current: new Map(),
       importedIds: new Set(),
+      isStoredCopy,
     });
     expect(plan.issues.get("legacy-one")).toEqual([issue]);
   });
