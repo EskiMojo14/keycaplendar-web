@@ -12,7 +12,7 @@ import {
 import { signedInFromClaims } from "#/shared/lib/auth/auth-claims";
 import { createAdminClient, createClient } from "#/shared/lib/supabase";
 
-const storedImagePath = /^[a-f0-9-]{36}\.(png|jpg|webp|gif|avif)$/;
+import { keysetImageBucket, parseStoredImageUrl } from "./-image-paths";
 
 export const Route = createFileRoute("/_signed-in/manage/keysets/thumbnail-candidates")({
   server: {
@@ -46,16 +46,15 @@ export const Route = createFileRoute("/_signed-in/manage/keysets/thumbnail-candi
           unchanged = existing?.thumbnail === data.thumbnail;
         }
 
-        const bucket = createAdminClient().storage.from("keyset-images");
+        const bucket = createAdminClient().storage.from(keysetImageBucket);
         const publicRoot = bucket.getPublicUrl("").data.publicUrl;
         let source = data.thumbnail;
-        if (typeof source === "string" && source.startsWith(publicRoot)) {
-          const path = source.slice(publicRoot.length);
-          if (storedImagePath.test(path)) {
-            const { data: image, error } = await bucket.download(path);
-            if (error) throw error;
-            source = new File([image], path);
-          }
+        const stored =
+          typeof source === "string" ? parseStoredImageUrl(source, publicRoot) : undefined;
+        if (stored) {
+          const { data: image, error } = await bucket.download(stored.path);
+          if (error) throw error;
+          source = new File([image], stored.path);
         }
         let image;
         try {

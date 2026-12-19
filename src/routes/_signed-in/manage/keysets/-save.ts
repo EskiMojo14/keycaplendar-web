@@ -7,14 +7,19 @@ import { createAdminClient } from "#/shared/lib/supabase";
 import { keysetSaveFields, listingReference, supplementalImageSchema } from "./-constants";
 import * as copy from "./-copy";
 import {
+  type KeysetImageKind,
+  keysetImageBucket,
+  keysetImageFolders,
+  keysetImagePath,
+  parseStoredImageUrl,
+} from "./-image-paths";
+import {
   fingerprintCreateRequest,
   fingerprintImage,
   normaliseThumbnail,
   readKeysetImage,
   ThumbnailTooSmallError,
 } from "./-images.server";
-
-const storedImagePath = /^[a-f0-9-]{36}\.(png|jpg|webp|gif|avif)$/;
 
 const requestSchema = v.object({
   id: v.optional(v.pipe(v.string(), v.nonEmpty())),
@@ -106,38 +111,39 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
       ...listing,
       ref: listingReference(listing),
     }));
-    const bucket = createAdminClient().storage.from("keyset-images");
+    const bucket = createAdminClient().storage.from(keysetImageBucket);
     const publicRoot = bucket.getPublicUrl("").data.publicUrl;
     const uploadedPaths: Array<string> = [];
     const importedUrls = new Map<string, string>();
     const seedColor = data.fields.seed_color;
 
-    async function storeImage(source: File | string, purpose?: "thumbnail") {
-      const cacheKey = typeof source === "string" ? `${purpose ?? "full"}:${source}` : null;
+    async function storeImage(source: File | string, kind: KeysetImageKind) {
+      const cacheKey = typeof source === "string" ? `${kind}:${source}` : null;
       const unchanged = typeof source === "string" && existingThumbnail?.thumbnail === source;
       let input = source;
       if (typeof source === "string") {
         const imported = cacheKey === null ? undefined : importedUrls.get(cacheKey);
         if (imported) return imported;
-        const path = source.slice(publicRoot.length);
-        if (source.startsWith(publicRoot) && storedImagePath.test(path)) {
-          if (purpose !== "thumbnail" || unchanged) {
-            const { error } = await bucket.info(path);
+        const stored = parseStoredImageUrl(source, publicRoot);
+        if (stored) {
+          // Reuse a stored image already in this kind's folder; copy any other.
+          if (stored.folder === keysetImageFolders[kind] && (kind !== "thumbnail" || unchanged)) {
+            const { error } = await bucket.info(stored.path);
             if (error) throw error;
             if (cacheKey !== null) importedUrls.set(cacheKey, source);
             return source;
           }
-          const { data: image, error } = await bucket.download(path);
+          const { data: image, error } = await bucket.download(stored.path);
           if (error) throw error;
-          input = new File([image], path);
+          input = new File([image], stored.path);
         }
       }
 
       const image = await readKeysetImage(input, AbortSignal.timeout(15_000));
       const { extension, type } = image;
       const bytes =
-        purpose === "thumbnail" && !unchanged ? await normaliseThumbnail(image.bytes) : image.bytes;
-      const path = `${crypto.randomUUID()}.${extension}`;
+        kind === "thumbnail" && !unchanged ? await normaliseThumbnail(image.bytes) : image.bytes;
+      const path = keysetImagePath({ kind, id: crypto.randomUUID(), extension });
       uploadedPaths.push(path);
       const { error } = await bucket.upload(path, bytes, { contentType: type });
       if (error) throw error;
@@ -159,9 +165,10 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
     try {
       thumbnail = await storeImage(data.thumbnail, "thumbnail");
       for (const image of data.supplementalImages) {
-        supplementalImages.push(await storeImage(image));
+        supplementalImages.push(await storeImage(image, "supplementalImage"));
       }
-      salesGraph = data.salesGraph === null ? null : await storeImage(data.salesGraph);
+      salesGraph =
+        data.salesGraph === null ? null : await storeImage(data.salesGraph, "salesGraph");
     } catch (error) {
       console.error("Could not store keyset images.", error);
       await removeUploads();
