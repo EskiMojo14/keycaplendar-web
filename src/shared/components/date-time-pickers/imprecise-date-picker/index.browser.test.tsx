@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { createRef, useState } from "react";
 import { expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
@@ -13,7 +13,7 @@ function PickerHarness(props: ImpreciseDatePickerProps) {
       value={value}
       onValueChange={(next) => {
         setValue(next);
-        props.onValueChange?.(next);
+        props.onValueChange(next);
       }}
     />
   );
@@ -84,7 +84,7 @@ test("external values and precision changes replace partial entries", async () =
 });
 
 interface PickerFormProps extends ImpreciseDatePickerProps {
-  onSubmit: (data: FormData) => void;
+  onSubmit: () => void;
 }
 
 function PickerForm({ onSubmit, ...props }: PickerFormProps) {
@@ -92,45 +92,26 @@ function PickerForm({ onSubmit, ...props }: PickerFormProps) {
     <form
       onSubmit={(event) => {
         event.preventDefault();
-        const data = new FormData(event.currentTarget);
-        onSubmit(data);
+        onSubmit();
       }}
     >
-      <ImpreciseDatePicker {...props} name="arrival" />
+      <PickerHarness {...props} />
       <button type="submit">Save arrival</button>
-      <button type="reset">Reset arrival</button>
     </form>
   );
 }
 
-test("native forms submit one ISO value without controlled state and reset to the default", async () => {
-  const submitted = vi.fn<(data: FormData) => void>();
+test("optional dates allow an empty value but block submission of either incomplete field", async () => {
+  using submitted = vi.fn<() => void>();
+  using changed = vi.fn<(value: string | null) => void>();
   await page.render(
-    <PickerForm precision="quarter" defaultValue="2024-01-01" required onSubmit={submitted} />,
+    <PickerForm precision="month" value={null} onValueChange={changed} onSubmit={submitted} />,
   );
-  await userEvent.click(page.getByRole("combobox", { name: "Quarter" }));
-  await userEvent.click(page.getByRole("option", { name: "Q2" }));
-  await userEvent.fill(page.getByRole("textbox", { name: "Year" }), "2026");
-  await userEvent.click(page.getByRole("button", { name: "Save arrival" }));
-  const expectedFormData = new FormData();
-  expectedFormData.append("arrival", "2026-04-01");
-  expect(submitted.mock.calls[0]![0]).toEqual(expectedFormData);
-
-  await userEvent.click(page.getByRole("button", { name: "Reset arrival" }));
-  await expect.element(page.getByRole("combobox", { name: "Quarter" })).toHaveValue("Q1");
-  await expect.element(page.getByRole("textbox", { name: "Year" })).toHaveValue("2024");
-  await userEvent.click(page.getByRole("button", { name: "Save arrival" }));
-  expect(submitted.mock.calls[1]![0].get("arrival")).toBe("2024-01-01");
-});
-
-test("optional dates allow empty submission but reject either incomplete field", async () => {
-  const submitted = vi.fn<(data: FormData) => void>();
-  await page.render(<PickerForm precision="month" onSubmit={submitted} />);
   const save = page.getByRole("button", { name: "Save arrival" });
   const year = page.getByRole("textbox", { name: "Year" });
   const month = page.getByRole("combobox", { name: "Month" });
   await userEvent.click(save);
-  expect(submitted.mock.calls[0]![0].get("arrival")).toBe("");
+  expect(submitted).toHaveBeenCalledOnce();
   submitted.mockClear();
 
   await userEvent.fill(year, "2026");
@@ -139,8 +120,9 @@ test("optional dates allow empty submission but reject either incomplete field",
   await expect.element(month).toHaveFocus();
   await expect.element(month).toHaveAttribute("aria-invalid", "true");
   await userEvent.click(page.getByRole("option", { name: "March" }));
+  expect(changed).toHaveBeenLastCalledWith("2026-03-01");
   await userEvent.click(save);
-  expect(submitted.mock.calls[0]![0].get("arrival")).toBe("2026-03-01");
+  expect(submitted).toHaveBeenCalledOnce();
   submitted.mockClear();
 
   await userEvent.clear(year);
@@ -150,17 +132,21 @@ test("optional dates allow empty submission but reject either incomplete field",
   await expect
     .element(year)
     .toHaveAccessibleDescription("Enter a four-digit year from 0001 to 9999.");
-  await userEvent.click(page.getByRole("button", { name: "Reset arrival" }));
-  await expect.element(year).toHaveValue("");
-  await expect.element(month).toHaveValue("");
-  await expect.element(year).not.toHaveAttribute("aria-invalid", "true");
-  await userEvent.click(save);
-  expect(submitted.mock.calls[0]![0].get("arrival")).toBe("");
+  expect(changed).toHaveBeenLastCalledWith(null);
 });
 
-test("required year-only forms validate on submit and reset invalid drafts", async () => {
-  const submitted = vi.fn<(data: FormData) => void>();
-  await page.render(<PickerForm precision="year" required onSubmit={submitted} />);
+test("required year-only dates block submission until the year is valid", async () => {
+  using submitted = vi.fn<() => void>();
+  using changed = vi.fn<(value: string | null) => void>();
+  await page.render(
+    <PickerForm
+      precision="year"
+      value={null}
+      onValueChange={changed}
+      required
+      onSubmit={submitted}
+    />,
+  );
   const year = page.getByRole("textbox", { name: "Year" });
   await userEvent.click(page.getByRole("button", { name: "Save arrival" }));
   expect(submitted).not.toHaveBeenCalled();
@@ -169,86 +155,21 @@ test("required year-only forms validate on submit and reset invalid drafts", asy
   await userEvent.fill(year, "0000");
   await userEvent.click(page.getByRole("button", { name: "Save arrival" }));
   expect(submitted).not.toHaveBeenCalled();
-  await userEvent.click(page.getByRole("button", { name: "Reset arrival" }));
-  await expect.element(year).toHaveValue("");
-  await expect.element(year).not.toHaveAttribute("aria-invalid", "true");
   await userEvent.fill(year, "2024");
   await userEvent.click(page.getByRole("button", { name: "Save arrival" }));
-  expect(submitted.mock.calls[0]![0].get("arrival")).toBe("2024-01-01");
+  expect(submitted).toHaveBeenCalledOnce();
+  expect(changed).toHaveBeenLastCalledWith("2024-01-01");
 });
 
-test("external forms respect cancelled resets and disabled fieldsets", async () => {
-  const submitted = vi.fn<(data: FormData) => void>();
-  const renderForm = (cancel: boolean, disabled: boolean) => (
-    <>
-      <fieldset disabled={disabled}>
-        <legend>Delivery</legend>
-        <ImpreciseDatePicker
-          precision="month"
-          name="arrival"
-          form="delivery"
-          defaultValue="2026-03-01"
-          required
-        />
-      </fieldset>
-      <form
-        id="delivery"
-        onReset={(event) => {
-          if (cancel) event.preventDefault();
-        }}
-        onSubmit={(event) => {
-          event.preventDefault();
-          const data = new FormData(event.currentTarget);
-          submitted(data);
-        }}
-      >
-        <button type="submit">Save arrival</button>
-        <button type="reset">Reset arrival</button>
-      </form>
-    </>
+test("the ref receives the first visible input for each precision", async () => {
+  const ref = createRef<HTMLInputElement>();
+  const { rerender } = await page.render(
+    <ImpreciseDatePicker precision="quarter" value={null} onValueChange={() => {}} ref={ref} />,
   );
-  const { rerender } = await page.render(renderForm(true, false));
-  const year = page.getByRole("textbox", { name: "Year" });
-  await userEvent.fill(year, "2028");
-  await userEvent.click(page.getByRole("button", { name: "Reset arrival" }));
-  await expect.element(year).toHaveValue("2028");
-  await userEvent.click(page.getByRole("button", { name: "Save arrival" }));
-  expect(submitted.mock.calls[0]![0].get("arrival")).toBe("2028-03-01");
-  await rerender(renderForm(false, false));
-  await userEvent.click(page.getByRole("button", { name: "Reset arrival" }));
-  await expect.element(year).toHaveValue("2026");
-  await userEvent.click(page.getByRole("button", { name: "Reset arrival" }));
-  await userEvent.click(page.getByRole("button", { name: "Save arrival" }));
-  expect(submitted.mock.calls[1]![0].get("arrival")).toBe("2026-03-01");
-  await rerender(renderForm(false, true));
-  await expect.element(year).toBeDisabled();
-  await userEvent.click(page.getByRole("button", { name: "Save arrival" }));
-  expect(submitted.mock.calls[2]![0]).toEqual(new FormData());
-});
+  expect(ref.current).toBe(page.getByRole("combobox", { name: "Quarter" }).element());
 
-test("controlled values remain authoritative when their form resets", async () => {
-  const submitted = vi.fn<(data: FormData) => void>();
-  const changed = vi.fn<NonNullable<ImpreciseDatePickerProps["onValueChange"]>>();
-  await page.render(
-    <PickerForm
-      precision="month"
-      value="2026-03-01"
-      defaultValue="2024-01-01"
-      onValueChange={changed}
-      onSubmit={submitted}
-    />,
+  await rerender(
+    <ImpreciseDatePicker precision="year" value={null} onValueChange={() => {}} ref={ref} />,
   );
-  const month = page.getByRole("combobox", { name: "Month" });
-  const year = page.getByRole("textbox", { name: "Year" }).element();
-  await userEvent.click(month);
-  await userEvent.keyboard("Nov");
-  if (!(year instanceof HTMLInputElement) || !year.form) {
-    throw new Error("Missing year form control.");
-  }
-  year.form.reset();
-  await expect.element(month).toHaveValue("March");
-  await expect.element(page.getByRole("textbox", { name: "Year" })).toHaveValue("2026");
-  expect(changed).not.toHaveBeenCalled();
-  await userEvent.click(page.getByRole("button", { name: "Save arrival" }));
-  expect(submitted.mock.calls[0]![0].get("arrival")).toBe("2026-03-01");
+  expect(ref.current).toBe(page.getByRole("textbox", { name: "Year" }).element());
 });

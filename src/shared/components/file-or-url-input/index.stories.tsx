@@ -87,17 +87,21 @@ export const ValidateRetainedSource = meta.story({
   render: function ValidateRetainedSource(args) {
     const input = useRef<HTMLInputElement>(null);
     return (
-      <>
+      <form
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          input.current?.focus();
+        }}
+      >
         <FileOrUrlInput {...args} ref={input} />
-        <button type="button" onClick={() => input.current?.reportValidity()}>
-          Validate image
-        </button>
-      </>
+        <button type="submit">Save image</button>
+      </form>
     );
   },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "File" }));
-    await userEvent.click(canvas.getByRole("button", { name: "Validate image" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Save image" }));
     const url = canvas.getByRole("textbox", { name: "Keyset image" });
     await expect(url).toBeVisible();
     await expect(url).toHaveFocus();

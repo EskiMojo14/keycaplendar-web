@@ -192,10 +192,9 @@ export function ColourForm({ supabase, systems, original, onClose }: ColourFormP
                 <AutocompleteField
                   label={copy.system}
                   variant="filled"
-                  name={field.props.name}
                   ref={field.props.ref}
                   options={options}
-                  value={field.input}
+                  value={field.input ?? ""}
                   onValueChange={field.onChange}
                   required
                   disabled={mutation.isPending}
@@ -227,7 +226,7 @@ export function ColourForm({ supabase, systems, original, onClose }: ColourFormP
                     label={copy.hex}
                     supportingText={copy.hexHint}
                     disabled={mutation.isPending}
-                    value={field.input}
+                    value={field.input ?? ""}
                     onValueChange={field.onChange}
                     error={f.getDeepError(form, { path: ["hex"] }) ?? undefined}
                   />

@@ -7,22 +7,17 @@ The shared slider components follow the [Material 3 slider specifications](https
 - `Slider` selects one value. It supports `standard` and `centered` variants, horizontal and vertical orientation, five sizes (`xs` through `xl`), discrete stops, an optional inset icon, and a value indicator while focused or dragging.
 - `RangeSlider` selects two values with independently named thumbs that meet but never cross. Range sliders are horizontal, matching the Material guidance.
 
-Both components accept `minValue`, `maxValue`, `step`, `value` or `defaultValue`, `isDisabled`, `formatOptions`, `onValueChange`, and `onValueChangeFinished`. Without a positive `step`, the slider is continuous and keyboard input moves by one per cent of its range. A positive step adds stop indicators and snaps values to those stops.
-
-When uncontrolled and given neither `value` nor `defaultValue`, `Slider` starts at `minValue` and `RangeSlider` spans from `minValue` to `maxValue`.
+Both components accept `minValue`, `maxValue`, `step`, `value`, `isDisabled`, `formatOptions`, `onValueChange`, and `onValueChangeFinished`. Without a positive `step`, the slider is continuous and keyboard input moves by one per cent of its range. A positive step adds stop indicators and snaps values to those stops.
 
 Explicitly discrete sliders give preference-gated selection haptics on changed
 values, with rapid ticks limited to one every 50ms. Continuous sliders stay
 quiet, and neither variant plays sounds. Programmatic updates, unchanged
-endpoints, disabled controls and native resets give no feedback.
+endpoints and disabled controls give no feedback.
 See [Haptics](haptics.md).
 
-Both accept `name` and `form` for native submission, including external forms.
-A range submits two ordered entries with the same name; read them with
-`FormData.getAll(name)`. Native reset restores the complete default range
-without firing change callbacks. Controlled values stay authoritative and
-cancelled resets preserve edits. Disabled ancestor fieldsets prevent track
-interaction and omit the native inputs. See [Native forms](native-forms.md).
+Both are controlled: `value` and `onValueChange` are required, and a range
+uses an ordered `[start, end]` pair. Disabled ancestor fieldsets prevent track
+interaction. See [Native forms](native-forms.md).
 
 Provide a visible `label`, `aria-label`, or `aria-labelledby`. Range thumbs default to “Range start” and “Range end”; pass `thumbLabels` to provide names that suit the values, such as “Minimum price” and “Maximum price”. The `icon` slot is decorative and is shown for standard M, L, and XL sliders. When the active track cannot fit the icon, it moves to the inactive track. An optional `minValueIcon` replaces it at the minimum value, for example to show a mute icon at zero.
 
@@ -52,7 +47,8 @@ import { MdSymbol } from "#/shared/components/symbol";
 
 <Slider
   aria-label="Brightness"
-  defaultValue={60}
+  value={brightness}
+  onValueChange={setBrightness}
   minValue={0}
   maxValue={100}
   step={10}
@@ -60,7 +56,8 @@ import { MdSymbol } from "#/shared/components/symbol";
 
 <Slider
   aria-label="Volume"
-  defaultValue={0}
+  value={volume}
+  onValueChange={setVolume}
   minValue={0}
   maxValue={1}
   size="m"
@@ -71,7 +68,8 @@ import { MdSymbol } from "#/shared/components/symbol";
 <RangeSlider
   aria-label="Price"
   thumbLabels={["Minimum price", "Maximum price"]}
-  defaultValue={[100, 350]}
+  value={price}
+  onValueChange={setPrice}
   minValue={0}
   maxValue={500}
   step={10}

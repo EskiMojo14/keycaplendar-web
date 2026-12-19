@@ -43,10 +43,9 @@ Immer, as Redux Toolkit does, so reducers follow the same draft rules as store
 slices. Type payload actions with Redux Toolkit's `PayloadAction`.
 
 Use slices for values that change together through named events. The Markdown
-editor groups its Edit, Preview and invalid-field reveal phases with feedback;
-the colour picker groups its requested colour and field draft, with validation
-belonging to that draft. Reset is one transition instead of several independent
-setters. Keep native form value ownership separate from these editing states.
+editor groups its Edit and Preview phases with formatting feedback; the colour
+picker groups its requested colour and field draft, so replacing the colour
+discards the draft in one transition instead of several independent setters.
 
 A single independent value does not need a slice. Native checkbox, radio and
 switch selection remains browser-owned when uncontrolled. Keep DOM handles,

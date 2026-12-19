@@ -197,14 +197,13 @@ export function ListingDialog({ form, index, vendors, regions, onClose }: Listin
               {(field) => (
                 <AutocompleteField
                   label={copy.fields.vendor}
-                  name={field.props.name}
                   ref={field.props.ref}
                   options={
                     field.input && !vendors.some((option) => option.value === field.input)
                       ? [...vendors, { value: field.input, label: field.input }]
                       : vendors
                   }
-                  value={field.input}
+                  value={field.input ?? ""}
                   onValueChange={field.onChange}
                   required
                   error={f.getDeepError(draft, { path: ["vendor_name"] }) ?? undefined}
@@ -215,7 +214,6 @@ export function ListingDialog({ form, index, vendors, regions, onClose }: Listin
               {(field) => (
                 <AutocompleteField
                   label={copy.fields.regions}
-                  name={field.props.name}
                   ref={field.props.ref}
                   options={regions}
                   value={field.input ?? []}
@@ -241,9 +239,8 @@ export function ListingDialog({ form, index, vendors, regions, onClose }: Listin
                 <ResponsiveDatePicker
                   className={dateDraftClass}
                   label={copy.fields.gbEnd}
-                  name={field.props.name}
                   ref={field.props.ref}
-                  value={field.input}
+                  value={field.input ?? null}
                   onValueChange={field.onChange}
                   error={f.getDeepError(draft, { path: ["gb_end"] }) ?? undefined}
                 />
@@ -256,9 +253,8 @@ export function ListingDialog({ form, index, vendors, regions, onClose }: Listin
                     <PrecisionDatePicker
                       className={dateDraftClass}
                       label={copy.fields.eta}
-                      name={date.props.name}
-                      precisionName={precision.props.name}
-                      value={date.input}
+                      ref={date.props.ref}
+                      value={date.input ?? null}
                       onValueChange={date.onChange}
                       precision={precision.input ?? "day"}
                       onPrecisionChange={precision.onChange}
@@ -275,9 +271,8 @@ export function ListingDialog({ form, index, vendors, regions, onClose }: Listin
                     <PrecisionDatePicker
                       className={dateDraftClass}
                       label={copy.fields.shipDate}
-                      name={date.props.name}
-                      precisionName={precision.props.name}
-                      value={date.input}
+                      ref={date.props.ref}
+                      value={date.input ?? null}
                       onValueChange={date.onChange}
                       precision={precision.input ?? "day"}
                       onPrecisionChange={precision.onChange}

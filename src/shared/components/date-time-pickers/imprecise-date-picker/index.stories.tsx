@@ -17,35 +17,28 @@ function ControlledPicker(props: ImpreciseDatePickerProps) {
       value={value}
       onValueChange={(next) => {
         setValue(next);
-        props.onValueChange?.(next);
+        props.onValueChange(next);
       }}
     />
   );
 }
 
-function NativeFormDemo(props: ImpreciseDatePickerProps) {
-  const [submitted, setSubmitted] = useState("");
+function ValidationForm(props: ImpreciseDatePickerProps) {
+  const [submitted, setSubmitted] = useState(false);
 
   return (
     <form
       style={{ display: "grid", gap: 16, inlineSize: "min(360px, calc(100vw - 32px))" }}
-      onReset={() => setSubmitted("")}
       onSubmit={(event) => {
         event.preventDefault();
-        const data = new FormData(event.currentTarget);
-        const arrival = data.get("arrival");
-        if (typeof arrival !== "string") throw new Error("Missing arrival form value.");
-        setSubmitted(arrival);
+        setSubmitted(true);
       }}
     >
-      <ImpreciseDatePicker {...props} name="arrival" />
-      <div style={{ display: "flex", gap: 8 }}>
+      <ControlledPicker {...props} />
+      <div>
         <Button type="submit">Save arrival</Button>
-        <Button type="reset" color="outlined">
-          Reset
-        </Button>
       </div>
-      <output aria-label="Submitted arrival">{submitted}</output>
+      <output aria-label="Submission">{submitted ? "Saved" : ""}</output>
     </form>
   );
 }
@@ -62,7 +55,6 @@ const meta = preview.meta({
   },
   argTypes: {
     value: { table: { disable: true } },
-    defaultValue: { table: { disable: true } },
     onValueChange: { table: { disable: true } },
     leadingIcon: { control: false },
     textFieldVariant: { control: "inline-radio", options: ["outlined", "filled"] },
@@ -139,14 +131,13 @@ export const InvalidYear = meta.story({
   },
 });
 
-export const NativeForm = meta.story({
+export const PartialDateValidation = meta.story({
   args: {
     precision: "quarter",
-    value: undefined,
-    defaultValue: "2024-01-01",
+    value: "2024-01-01",
     required: true,
   },
-  render: (args) => <NativeFormDemo {...args} />,
+  render: (args) => <ValidationForm {...args} />,
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("combobox", { name: "Quarter" }));
     await userEvent.click(canvas.getByRole("option", { name: "Q2" }));
@@ -155,16 +146,11 @@ export const NativeForm = meta.story({
     await userEvent.click(canvas.getByRole("button", { name: "Save arrival" }));
     await expect(year).toHaveFocus();
     await expect(year).toHaveAttribute("aria-invalid", "true");
-    await expect(canvas.getByRole("status", { name: "Submitted arrival" })).toBeEmptyDOMElement();
+    await expect(canvas.getByRole("status", { name: "Submission" })).toBeEmptyDOMElement();
     await userEvent.type(year, "2026");
     await userEvent.click(canvas.getByRole("button", { name: "Save arrival" }));
-    await expect(canvas.getByRole("status", { name: "Submitted arrival" })).toHaveTextContent(
-      "2026-04-01",
-    );
+    await expect(canvas.getByRole("status", { name: "Submission" })).toHaveTextContent("Saved");
     await expect(args.onValueChange).toHaveBeenLastCalledWith("2026-04-01");
-    await userEvent.click(canvas.getByRole("button", { name: "Reset" }));
-    await expect(year).toHaveValue("2024");
-    await expect(canvas.getByRole("combobox", { name: "Quarter" })).toHaveValue("Q1");
     await expect(year).not.toHaveAttribute("aria-invalid", "true");
   },
 });

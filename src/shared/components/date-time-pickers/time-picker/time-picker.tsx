@@ -12,7 +12,6 @@ import { TextField } from "#/shared/components/text-field";
 import type { SingleLineTextFieldProps } from "#/shared/components/text-field";
 import { withTooltip } from "#/shared/components/tooltip";
 import { WillEmphasize } from "#/shared/components/will-emphasize";
-import { useNativeFormValue } from "#/shared/hooks/use-native-form-value";
 import { useHapticFeedback } from "#/shared/lib/feedback/haptics";
 import { focusFirstInvalid } from "#/shared/lib/forms";
 import { mergeRefs } from "#/shared/lib/merge-refs";
@@ -39,11 +38,8 @@ export interface TimePickerProps {
 }
 
 export interface TimeFieldProps {
-  value?: TimeValue | null;
-  defaultValue?: TimeValue | null;
-  onValueChange?: (value: TimeValue | null) => void;
-  name?: string;
-  form?: string;
+  value: TimeValue | null;
+  onValueChange: (value: TimeValue | null) => void;
   required?: boolean;
   error?: string;
   ref?: Ref<HTMLInputElement>;
@@ -640,11 +636,8 @@ function TimePickerContent({
 }
 
 export function TimeField({
-  value: valueProp,
-  defaultValue = null,
+  value,
   onValueChange,
-  name,
-  form,
   required,
   error,
   ref,
@@ -656,20 +649,8 @@ export function TimeField({
 }: TimeFieldProps) {
   const [open, setOpen] = useState(false);
   const [validationError, setValidationError] = useState("");
-  const nativeRef = useRef<HTMLInputElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const mergedRef = useMemo(() => mergeRefs(inputRef, ref), [ref]);
-  const { value, setValue } = useNativeFormValue({
-    ref: nativeRef,
-    value: valueProp,
-    defaultValue,
-    onValueChange,
-    onReset: (restored) => {
-      setOpen(false);
-      setValidationError("");
-      if (inputRef.current) inputRef.current.value = formatFieldTime(restored, hourCycle);
-    },
-  });
   if (value !== null && !parseTime(value))
     throw new Error("TimeField requires a valid HH:mm time.");
 
@@ -677,7 +658,6 @@ export function TimeField({
     <div {...bem({ element: "field", extra: className })}>
       <TextField
         ref={mergedRef}
-        form={form}
         label={label}
         variant={textFieldVariant}
         value={formatFieldTime(value, hourCycle)}
@@ -700,15 +680,12 @@ export function TimeField({
       />
       <input
         type="time"
-        ref={nativeRef}
-        name={name}
-        form={form}
         value={value ?? ""}
         required={required}
         disabled={disabled}
         hidden
         inert
-        onChange={(event) => setValue(event.currentTarget.value || null)}
+        onChange={(event) => onValueChange(event.currentTarget.value || null)}
         onInvalid={(event) => {
           event.preventDefault();
           setValidationError(event.currentTarget.validationMessage);
@@ -721,7 +698,7 @@ export function TimeField({
         onOpenChange={setOpen}
         onValueChange={(next) => {
           setValidationError("");
-          setValue(next);
+          onValueChange(next);
         }}
         label={label}
         hourCycle={hourCycle}

@@ -6,18 +6,25 @@ not open a search view, provide suggestions or perform searches.
 ```tsx
 import { SearchBar } from "#/shared/components/search/search-bar";
 
+const [query, setQuery] = useState("");
+
 <search>
   <form action="/search" method="get">
-    <SearchBar label="Search keycap sets" name="query" />
+    <SearchBar
+      label="Search keycap sets"
+      name="query"
+      value={query}
+      onChange={(event) => setQuery(event.currentTarget.value)}
+    />
     <button type="submit">Search</button>
   </form>
 </search>;
 ```
 
 The required `label` names the native search input and also supplies the
-placeholder unless `placeholder` is provided. `name`, `form`, `value`,
-`defaultValue`, `onChange`, constraints and `ref` apply to the native input.
-Uncontrolled inputs retain native form submission and reset behaviour.
+placeholder unless `placeholder` is provided. The input is controlled:
+`value` and `onChange` are required. `name`, `form`, constraints and `ref`
+apply to the native input.
 The optional `trailing` slot accepts actions such as labelled icon buttons.
 An explicitly disabled input makes that slot inert; a disabled fieldset
 also disables native buttons in the slot.
@@ -116,8 +123,8 @@ The built-in suggestions form one `MenuGroup`; children can use `MenuGroup`
 to create further gap-separated groups, or supply other content. Children own
 their presentation and interactions. If there are no matching suggestions and
 the children are absent or return `null`, the panel stays closed.
-The input accepts `SearchBar` props, including controlled values and native form
-attributes; a controlled owner must apply the `onChange` value. Disabled and
+The input accepts `SearchBar` props, including the required `value` and
+`onChange`; the owner must apply the `onChange` value. Disabled and
 read-only inputs do not open the panel.
 
 The panel docks beneath the bar on larger screens, using the shared anchored

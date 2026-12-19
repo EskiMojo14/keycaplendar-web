@@ -8,27 +8,39 @@ import preview from "#storybook/preview";
 import { PrecisionDatePicker } from ".";
 import type { PrecisionDatePickerProps } from ".";
 
-function NativeFormDemo(props: PrecisionDatePickerProps) {
-  const [submitted, setSubmitted] = useState("");
+function ControlledPrecisionDatePicker(props: PrecisionDatePickerProps) {
+  const [value, setValue] = useState(props.value);
+  const [precision, setPrecision] = useState(props.precision);
 
+  return (
+    <PrecisionDatePicker
+      {...props}
+      value={value}
+      onValueChange={(next) => {
+        setValue(next);
+        props.onValueChange(next);
+      }}
+      precision={precision}
+      onPrecisionChange={(next) => {
+        setPrecision(next);
+        props.onPrecisionChange(next);
+      }}
+    />
+  );
+}
+
+function ValidationForm(props: PrecisionDatePickerProps) {
   return (
     <form
       style={{ display: "grid", gap: 16 }}
-      onReset={() => setSubmitted("")}
       onSubmit={(event) => {
         event.preventDefault();
-        const data = new FormData(event.currentTarget);
-        setSubmitted(JSON.stringify(Object.fromEntries(data)));
       }}
     >
-      <PrecisionDatePicker {...props} name="arrival" />
-      <div style={{ display: "flex", gap: 8 }}>
+      <ControlledPrecisionDatePicker {...props} />
+      <div>
         <Button type="submit">Save arrival</Button>
-        <Button type="reset" color="outlined">
-          Reset
-        </Button>
       </div>
-      <output aria-label="Submitted arrival">{submitted}</output>
     </form>
   );
 }
@@ -36,17 +48,17 @@ function NativeFormDemo(props: PrecisionDatePickerProps) {
 const meta = preview.meta({
   title: "Components/Date and time pickers/Precision date picker",
   component: PrecisionDatePicker,
+  render: (args) => <ControlledPrecisionDatePicker {...args} />,
   args: {
-    defaultValue: "2026-03-18",
+    value: "2026-03-18",
+    precision: "day",
     label: "Estimated arrival",
     onValueChange: fn(),
     onPrecisionChange: fn(),
   },
   argTypes: {
     value: { table: { disable: true } },
-    defaultValue: { table: { disable: true } },
     precision: { table: { disable: true } },
-    defaultPrecision: { table: { disable: true } },
     onValueChange: { table: { disable: true } },
     onPrecisionChange: { table: { disable: true } },
     leadingIcon: { control: false },
@@ -78,7 +90,7 @@ export const Day = meta.story({
 export const Compact = meta.story({
   render: (args) => (
     <div style={{ inlineSize: "min(220px, 100%)" }}>
-      <PrecisionDatePicker {...args} />
+      <ControlledPrecisionDatePicker {...args} />
     </div>
   ),
   play: async ({ args, canvas, userEvent }) => {
@@ -96,7 +108,7 @@ export const Compact = meta.story({
 });
 
 export const Month = meta.story({
-  args: { defaultPrecision: "month" },
+  args: { precision: "month" },
   play: async ({ args, canvas, userEvent }) => {
     const month = canvas.getByRole("combobox", { name: "Month" });
     await userEvent.click(month);
@@ -127,7 +139,7 @@ export const WithLeadingIcon = Day.extend({
 });
 
 export const Quarter = meta.story({
-  args: { defaultPrecision: "quarter" },
+  args: { precision: "quarter" },
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("combobox", { name: "Quarter" }));
     await userEvent.click(canvas.getByRole("option", { name: "Q2" }));
@@ -137,7 +149,7 @@ export const Quarter = meta.story({
 });
 
 export const Year = meta.story({
-  args: { defaultPrecision: "year" },
+  args: { precision: "year" },
   play: async ({ args, canvas, userEvent }) => {
     const year = canvas.getByRole("textbox", { name: "Year" });
     await userEvent.clear(year);
@@ -148,10 +160,10 @@ export const Year = meta.story({
   },
 });
 
-export const Empty = meta.story({ args: { defaultValue: null } });
+export const Empty = meta.story({ args: { value: null } });
 export const Required = meta.story({
-  args: { defaultValue: null, defaultPrecision: "month", required: true },
-  render: (args) => <NativeFormDemo {...args} />,
+  args: { value: null, precision: "month", required: true },
+  render: (args) => <ValidationForm {...args} />,
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Save arrival" }));
     await expect(canvas.getByRole("combobox", { name: "Month" })).toHaveFocus();
@@ -164,7 +176,7 @@ export const Required = meta.story({
   },
 });
 export const Disabled = meta.story({
-  args: { disabled: true, defaultPrecision: "year" },
+  args: { disabled: true, precision: "year" },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("button", { name: "Day" })).toBeDisabled();
     await expect(canvas.getByRole("button", { name: "Month" })).toBeDisabled();
@@ -174,30 +186,10 @@ export const Disabled = meta.story({
   },
 });
 export const ErrorState = meta.story({
-  args: { defaultPrecision: "quarter", error: "Choose an arrival date after the order date." },
+  args: { precision: "quarter", error: "Choose an arrival date after the order date." },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("textbox", { name: "Year" })).toHaveAccessibleDescription(
       "Choose an arrival date after the order date.",
     );
-  },
-});
-
-export const NativeForm = meta.story({
-  render: (args) => <NativeFormDemo {...args} />,
-  play: async ({ args, canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Quarter" }));
-    await expect(canvas.getByRole("combobox", { name: "Quarter" })).toHaveValue("Q1");
-    await expect(args.onPrecisionChange).toHaveBeenLastCalledWith("quarter");
-    await expect(args.onValueChange).toHaveBeenLastCalledWith("2026-01-01");
-    await userEvent.click(canvas.getByRole("button", { name: "Save arrival" }));
-    await expect(canvas.getByRole("status", { name: "Submitted arrival" })).toHaveTextContent(
-      '{"arrival":"2026-01-01","arrival_precision":"quarter"}',
-    );
-    await userEvent.click(canvas.getByRole("button", { name: "Reset" }));
-    await expect(canvas.getByRole("button", { name: "Day" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    await expect(canvas.getByRole("textbox", { name: "Day" })).toHaveValue("18/03/2026");
   },
 });

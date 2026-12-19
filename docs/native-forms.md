@@ -1,90 +1,57 @@
 # Native forms
 
-Shared form fields use real HTML controls for `FormData`, constraint validation
-and form association. No React form library is required.
+Application forms use [Formisch](https://formisch.dev/), which owns form state,
+schema validation, submission and reset. Shared fields fit into that model in
+two ways.
 
-## Values and submission
+## Native inputs
 
-Use `name` to include a field in submission. Use `form="form-id"` when the field
-is outside its form. Optional empty date/time fields submit `""`; disabled fields
-and controls inside a disabled fieldset are omitted.
+Text fields, checkboxes, radio buttons, switches and `FileInput` wrap a real
+input. They keep native `name`, `form`, `defaultValue`/`defaultChecked`,
+constraint validation, submission and reset, so they work controlled or
+uncontrolled and need no adapter.
 
-| Field                                               | Submitted value                                                |
-| --------------------------------------------------- | -------------------------------------------------------------- |
-| Text field / Markdown editor                        | Text, including Markdown source while Preview is open          |
-| Autocomplete                                        | Selected option value; repeated entries for multiple selection |
-| DateField / DockedDatePicker / ResponsiveDatePicker | `YYYY-MM-DD`                                                   |
-| ImpreciseDatePicker                                 | First day of the selected month, quarter or year               |
-| PrecisionDatePicker                                 | ISO date under `name`, precision under `${name}_precision`     |
-| TimeField                                           | 24-hour `HH:mm`, regardless of its display cycle               |
-| ColorPicker                                         | One lowercase `#rrggbb` value                                  |
-| Slider / RangeSlider                                | One numeric string, or two ordered entries with the same name  |
-| Checkbox / radio / switch                           | Native checked-value semantics; unchecked controls are omitted |
-| FileInput                                           | Native `File` entries                                          |
-| FileOrUrlInput                                      | One native `File` or URL string, according to the selected tab |
+## Composite fields
 
-Use `FormData.getAll(name)` for multi-value controls. `FormData` construction
-does not validate; native submission or `requestSubmit()` does. Server-side
-validation is still required.
+These fields combine several controls or keep a draft that differs from their
+value. They are controlled only: `value` and `onValueChange` are required, and
+they render no hidden submission inputs.
 
-`PrecisionDatePicker` accepts `precisionName` to override its precision entry's
-name. It resets both uncontrolled values to `defaultValue` and
-`defaultPrecision`, without change callbacks. See
-[Precision date picker](date-time-pickers.md#precision-date-picker).
+| Field                                               | Value                                                 |
+| --------------------------------------------------- | ----------------------------------------------------- |
+| Markdown editor                                     | Markdown source                                       |
+| Autocomplete                                        | Selected option value, or an array for `multiple`     |
+| DateField / DockedDatePicker / ResponsiveDatePicker | `YYYY-MM-DD`, or `null`                               |
+| ImpreciseDatePicker                                 | First day of the selected month, quarter or year      |
+| PrecisionDatePicker                                 | ISO date plus a separately controlled `precision`     |
+| TimeField                                           | 24-hour `HH:mm`, or `null`                            |
+| ColorPicker / ColorField                            | Lowercase `#rrggbb`                                   |
+| Slider / RangeSlider                                | A number, or an ordered `[start, end]` pair           |
+| FileOrUrlInput                                      | A `File` or URL string, according to the selected tab |
+| SearchBar / SearchSuggestions                       | The query string, with a native `onChange` event      |
+
+The parent owns the value, so it also owns submission and reset: read the value
+from form state, and reset by setting it. Pass `field.props.ref` from Formisch
+as `ref` so a schema error can focus the field. Text-entry composites forward
+`ref` to their first visible input; `PrecisionDatePicker` and
+`ImpreciseDatePicker` move it to the active input when precision changes.
 
 Calendar grids, `ModalDatePicker`, `DateRangePicker` and `TimePicker` are
-controlled editing surfaces, not independently submitted fields. Their callers
-own the value and its form representation. The date/time field wrappers own
-submission and validation.
+editing surfaces inside these fields, not fields of their own.
 
-## State and reset
+## Draft validity
 
-Composite fields accept optional `value`, `defaultValue` and `onValueChange`:
+A date or time field can hold text that is not a value yet, such as an
+impossible date, a date outside its bounds or half of a month/year pair. The
+field reports `null` and keeps the draft, so the schema alone cannot tell an
+invalid draft from an empty field.
 
-```tsx
-<form action="/save-details" method="post">
-  <DockedDatePicker name="departure" defaultValue="2026-12-02" required />
-  <TimeField name="time" defaultValue="14:30" />
-  <MarkdownEditor label="Description" name="description" defaultValue="" />
-  <button type="submit">Save details</button>
-  <button type="reset">Reset</button>
-</form>
-```
+Date fields, `ImpreciseDatePicker` and `TimeField` therefore keep native
+constraint validity on their inputs (`required`, `setCustomValidity`) and route
+`invalid` events to the visible control. The keyset form calls
+`reportInvalidDateDraft` before submitting, which reports the first invalid
+draft inside the date sections. `FileOrUrlInput` likewise reveals an invalid
+URL draft when its form submits.
 
-Omit `value` to let a field own its state. Reset restores its `defaultValue`,
-clears editing drafts and generated feedback, and closes picker dialogs.
-`ColorPicker` defaults to black; date/time fields and Markdown start empty.
-Sliders retain their documented minimum/full-range defaults.
-
-A controlled `value` stays authoritative on reset; change it in the parent's
-`onReset` handler when necessary. Reset does not emit value-change callbacks,
-and cancelled resets preserve the current value and draft. Keep a field in the
-same controlled or uncontrolled mode throughout its mounted lifetime.
-
-## Validation and focus
-
-Use native constraints such as `required`, `minLength`, `maxLength`, date bounds
-and unavailable dates. Composite controls route invalid focus to their visible
-field. Invalid Markdown in Preview switches to Edit before focusing its textarea.
-When several controls are invalid, a hidden date/time validation bridge does not
-steal focus from an earlier invalid field.
-
-`useNativeFormValue` implements state ownership and builds on
-`useNativeFormReset`. The reset listener captures events at the control's root,
-checks its actual `.form`, then defers restoration to the next task. This allows
-later listeners to cancel and lets native reset finish first. During dispatch it
-suppresses library-generated changes, including React Aria's per-thumb slider
-reset callbacks, so a range restores both endpoints together without callbacks.
-Pending reset work is cleaned up on unmount.
-
-[React Aria's reset helper](https://github.com/adobe/react-spectrum/blob/main/packages/react-aria/src/utils/useFormReset.ts)
-currently restores values during form event dispatch. Revisit the slider guard
-when upstream supports late reset cancellation and atomic, callback-free range
-restoration; the application adapter avoids patching the dependency.
-
-Native inputs that already own their value do not need this adapter.
-`FileInput` uses just the reset hook to clear drop feedback. Autocomplete retains
-its existing native-select bridge and reset handling.
-
-See **Components/Forms/Native forms** in Storybook for an interactive submission,
-validation, disabled-fieldset and reset example.
+Disabled fields and fields inside a disabled fieldset skip validation and
+ignore input.

@@ -11,7 +11,6 @@ import { MenuGroup } from "#/shared/components/menu";
 import { SearchBar } from "#/shared/components/search/search-bar";
 import type { SearchBarProps } from "#/shared/components/search/search-bar";
 import { MdSymbol } from "#/shared/components/symbol";
-import { useNativeFormReset } from "#/shared/hooks/use-native-form-value";
 import { mergeRefs } from "#/shared/lib/merge-refs";
 import { isPopoverOpen, positionPopover } from "#/shared/lib/popover";
 import { normalizeSearchText } from "#/shared/lib/search-text";
@@ -54,7 +53,6 @@ export function SearchSuggestions({
   disabled,
   readOnly,
   value,
-  defaultValue,
   ...searchProps
 }: SearchSuggestionsProps) {
   const id = useId();
@@ -65,8 +63,7 @@ export function SearchSuggestions({
   const suppressOpen = useRef(false);
   const inputRefs = useMemo(() => mergeRefs(inputRef, ref), [inputRef, ref]);
   const [open, setOpen] = useState(false);
-  const [uncontrolledValue, setUncontrolledValue] = useState(String(defaultValue ?? ""));
-  const query = String(value ?? uncontrolledValue);
+  const query = value;
   const normalizedQuery = normalizeSearchText(query.trim());
   const matchesQuery = (suggestion: SearchSuggestion) =>
     normalizeSearchText(suggestion.value).includes(normalizedQuery);
@@ -76,9 +73,6 @@ export function SearchSuggestions({
   const extraContent = typeof children === "function" ? children(query) : children;
   const hasExtraContent = Children.toArray(extraContent).length > 0;
   const showPanel = open && (groups.length > 0 || hasExtraContent);
-  useNativeFormReset(inputRef, () => {
-    if (value === undefined) setUncontrolledValue(inputRef.current?.value ?? "");
-  });
   if (open && (disabled || readOnly)) setOpen(false);
 
   const { focusWithinProps } = useFocusWithin({
@@ -235,7 +229,6 @@ export function SearchSuggestions({
         disabled={disabled}
         readOnly={readOnly}
         value={value}
-        defaultValue={defaultValue}
         aria-controls={showPanel ? `${id}-suggestions` : undefined}
         onFocus={(event) => {
           onFocus?.(event);
@@ -248,8 +241,7 @@ export function SearchSuggestions({
             setOpen(true);
         }}
         onChange={(event) => {
-          setUncontrolledValue(event.currentTarget.value);
-          onChange?.(event);
+          onChange(event);
           if (!event.currentTarget.matches(":disabled") && !readOnly) setOpen(true);
         }}
       />

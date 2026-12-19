@@ -31,8 +31,8 @@ Committing a changed date, complete range or time gives a preference-gated
 `light` haptic, without sound. Calendar navigation, draft edits, clock
 movements, typing, cancellation and unchanged confirmation stay quiet.
 Docked calendars confirm when a day is chosen; modal pickers confirm on
-Save/OK or the date grid's Enter action. Native resets and controlled updates
-never trigger feedback. See [Haptics](haptics.md).
+Save/OK or the date grid's Enter action. Controlled updates never trigger
+feedback. See [Haptics](haptics.md).
 
 ## Date picker variants
 
@@ -159,23 +159,18 @@ The mode switches and clock hour/minute selectors use
 buttons have named controls with tooltips describing their grid shortcuts.
 In the docked picker, Escape dismisses an open hint before closing the calendar.
 
-### Date fields in native forms
+### Date fields in forms
 
-`DateField`, `DockedDatePicker` and `ResponsiveDatePicker` accept `name`, `form`,
-`required`, `defaultValue`, `error`, `onFocus`, `onBlur` and a visible-input
-`ref`. `onBlur` runs after blur commits the typed date. Omit `value` for
-uncontrolled use; `onValueChange` is optional and receives `YYYY-MM-DD | null`.
-Each field submits one ISO value, not its en-GB display text. Invalid typed
-dates, bounds and unavailable dates block native submission. Blur or Enter
-commits a valid typed date without blocking implicit form submission. The
-modal field opens its calendar with the calendar button, leaving the input
-free for typing.
+`DateField`, `DockedDatePicker` and `ResponsiveDatePicker` are controlled:
+`value` and `onValueChange` use `YYYY-MM-DD | null`. They also accept
+`required`, `error`, `onFocus`, `onBlur` and a visible-input `ref`; `onBlur`
+runs after blur commits the typed date. Blur or Enter commits a valid typed
+date without blocking implicit form submission. The modal field opens its
+calendar with the calendar button, leaving the input free for typing.
 
-Native reset restores defaults, closes the picker and clears draft/validation
-state without emitting change callbacks. Cancelled resets preserve edits.
-Controlled values remain authoritative. The responsive field keeps an
-uncontrolled selection when switching between modal and docked variants.
-See [Native forms](native-forms.md) for shared semantics and an example.
+Invalid typed dates, bounds and unavailable dates set native validity on the
+visible input, so `reportValidity()` can surface a draft that has no value yet.
+See [Native forms](native-forms.md#draft-validity).
 
 ## Imprecise dates
 
@@ -223,36 +218,16 @@ parent echoes `null`; changing the controlled value or precision replaces the
 draft. To explicitly reset an already-null draft, remount with a new React key.
 Invalid non-null date props throw rather than silently displaying an empty date.
 
-### Native forms
+### Validation
 
-Omit `value` to use the picker without React state. `defaultValue` sets its
-initial ISO date; omitting it starts empty. `name` submits one ISO value, not
-separate month/quarter/year entries:
+`required` marks an empty picker invalid, and entering only one part of an
+optional month/quarter date is invalid too. Both set native validity on the
+visible inputs, and an `invalid` event focuses the missing or invalid field and
+shows its feedback. See [Native forms](native-forms.md#draft-validity).
 
-```tsx
-<form action="/save-arrival" method="post">
-  <ImpreciseDatePicker name="arrival" precision="month" defaultValue="2026-03-01" required />
-  <button type="submit">Save arrival</button>
-  <button type="reset">Reset</button>
-</form>
-```
-
-`new FormData(form).get("arrival")` returns e.g. `"2026-03-01"`. Optional empty
-dates submit `""`. `required` blocks empty submissions, and entering only one
-part of an optional month/quarter date also blocks submission. Native validation
-focuses the missing or invalid field and exposes feedback. A malformed year
-cannot be submitted as a valid date. As with other controls, `FormData` itself
-does not validate; validate again on the server.
-
-Native reset restores `defaultValue`, discards partial entries and clears
-generated feedback. Cancelled resets preserve the current entries. With a
-controlled `value`, reset discards drafts but leaves that value authoritative;
-the parent may update it in its own reset handler. Keep controlled/uncontrolled
-mode fixed after mounting.
-
-Use `form="form-id"` to associate all parts with a form elsewhere in the DOM.
-`disabled` and disabled ancestor fieldsets prevent validation and omit the ISO
-value from submission. `error` and `className` remain available.
+`ref` receives the first visible input: the month or quarter field, or the year
+field at year precision. `disabled` and disabled ancestor fieldsets prevent
+editing and validation. `error` and `className` remain available.
 
 ## Precision date picker
 
@@ -260,7 +235,6 @@ value from submission. `error` and `className` remain available.
 `#/shared/components/date-time-pickers/precision-date-picker` combines the
 shared button group with `ResponsiveDatePicker` for `"day"` and
 `ImpreciseDatePicker` for `"month"`, `"quarter"` and `"year"`.
-It starts empty at day precision unless defaults are supplied.
 One visible legend labels the whole control above its precision buttons and
 date fields. The day field fills the control's width. Each precision keeps its
 own field label (Day, Month, Quarter or Year) and format hint, so switching
@@ -273,43 +247,31 @@ Day/Month/Quarter/Year.
 follows precision changes.
 
 ```tsx
-<form action="/save-arrival" method="post">
-  <PrecisionDatePicker
-    name="arrival"
-    defaultPrecision="quarter"
-    defaultValue="2026-04-01"
-    label="Estimated arrival"
-    required
-  />
-  <button type="submit">Save arrival</button>
-  <button type="reset">Reset</button>
-</form>
+const [arrival, setArrival] = useState<IsoDate | null>("2026-04-01");
+const [precision, setPrecision] = useState<DatePrecision>("quarter");
+
+<PrecisionDatePicker
+  label="Estimated arrival"
+  value={arrival}
+  onValueChange={setArrival}
+  precision={precision}
+  onPrecisionChange={setPrecision}
+  required
+/>;
 ```
 
-The form submits `arrival="2026-04-01"` and `arrival_precision="quarter"`.
-Use `precisionName` to override the default `${name}_precision`. Without
-`name`, no date or automatic precision entry is submitted; an explicit
-`precisionName` can still submit precision independently.
-Both entries respect `form`, `disabled` and disabled ancestor fieldsets.
-Validation belongs to the active picker; precision buttons never submit.
+Validation belongs to the active picker, and `ref` follows its first visible
+input as precision changes. Precision buttons never submit.
 
 Changing precision normalises the current date to the first day of its new
 period. For example, 18 March 2026 becomes 1 March at month precision, then
 1 January at quarter precision. Switching back to a finer precision keeps
-that normalised date; discarded detail is not recovered. Date props and
-defaults are also normalised for display and submission, without emitting
-callbacks on render. Partial drafts are discarded when precision changes.
+that normalised date; discarded detail is not recovered. Date props are also normalised for display, without emitting callbacks on
+render. Partial drafts are discarded when precision changes.
 
-Date and precision can each be controlled independently with `value` /
-`onValueChange` and `precision` / `onPrecisionChange`. A precision action
-calls `onPrecisionChange`, plus `onValueChange` if normalisation changes the
-underlying value. Controlled callers should accept both callbacks to retain
-the requested change. Re-selecting the active precision does nothing.
-
-Native reset restores `defaultValue` and `defaultPrecision` (default `"day"`),
-clears partial drafts and validation, and emits neither callback. Controlled
-props remain authoritative; cancelled resets preserve edits. The day picker
-retains its selection across responsive layout changes.
+A precision action calls `onPrecisionChange`, plus `onValueChange` if
+normalisation changes the underlying value; accept both to retain the requested
+change. Re-selecting the active precision does nothing.
 
 ## Time picker variants
 
@@ -364,10 +326,10 @@ Picker surfaces reset density to `medium`, following MD3 guidance against
 densifying focused tasks; `DateField`, `TimeField`, and the docked field follow
 the surrounding density. See [Component density](density.md#where-density-applies).
 
-`TimeField` accepts `name`, `form`, `required`, `defaultValue`, `error` and a
-visible-input `ref`, following the date fields' native-form/reset contract.
-Its optional callback accepts `HH:mm | null`; controlled empty values use `null`.
-The 12-hour display still submits 24-hour `HH:mm`. Both field components accept
+`TimeField` is controlled with `value` and `onValueChange` using
+`HH:mm | null`, in 24-hour time whatever the display cycle. It accepts
+`required`, `error` and a visible-input `ref`, and `required` sets native
+validity like the date fields. Both field components accept
 native disabled state and labels. These pickers do not persist values.
 Calendar and clock buttons use the shared Material press ripple, with a static
 pressed state when reduced motion is enabled.

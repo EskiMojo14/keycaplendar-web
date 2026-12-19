@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 import { WebHaptics } from "web-haptics";
@@ -5,44 +6,43 @@ import { WebHaptics } from "web-haptics";
 import { HapticsContext } from "#/shared/components/prefs/context";
 
 import { TimeField, TimePicker } from ".";
+import type { TimeFieldProps } from ".";
 
-type FormEntries = Array<[string, FormDataEntryValue]>;
-
-test("time fields participate in external forms and restore their uncontrolled defaults", async () => {
-  using trigger = vi.spyOn(WebHaptics.prototype, "trigger").mockResolvedValue();
-  const submitted = vi.fn<(entries: FormEntries) => void>();
-  const changed = vi.fn<(time: string | null) => void>();
-  let cancelReset = true;
-  await page.render(
-    <>
-      <form
-        id="time-booking"
-        onSubmit={(event) => {
-          event.preventDefault();
-          const data = new FormData(event.currentTarget);
-          submitted([...data]);
-        }}
-        onReset={(event) => {
-          if (cancelReset) event.preventDefault();
-        }}
-      >
-        <button type="submit">Save</button>
-        <button type="reset">Reset</button>
-      </form>
-      <TimeField
-        label="Arrival"
-        name="arrival"
-        form="time-booking"
-        defaultValue="14:30"
-        onValueChange={changed}
-      />
-      <TimeField label="Departure" name="departure" form="time-booking" required />
-      <fieldset disabled>
-        <TimeField label="Disabled" name="disabled" form="time-booking" defaultValue="09:00" />
-      </fieldset>
-    </>,
+function ControlledTimeField(
+  props: Omit<TimeFieldProps, "value" | "onValueChange"> & {
+    initialValue?: string | null;
+    onValueChange?: (time: string | null) => void;
+  },
+) {
+  const { initialValue = null, onValueChange, ...fieldProps } = props;
+  const [value, setValue] = useState(initialValue);
+  return (
+    <TimeField
+      {...fieldProps}
+      value={value}
+      onValueChange={(next) => {
+        setValue(next);
+        onValueChange?.(next);
+      }}
+    />
   );
-  const arrival = page.getByRole("textbox", { name: "Arrival" });
+}
+
+test("required time fields block submission until a time is chosen", async () => {
+  using submitted = vi.fn<() => void>();
+  using changed = vi.fn<(time: string | null) => void>();
+  await page.render(
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        submitted();
+      }}
+    >
+      <ControlledTimeField label="Arrival" initialValue="14:30" />
+      <ControlledTimeField label="Departure" required onValueChange={changed} />
+      <button type="submit">Save</button>
+    </form>,
+  );
   const departure = page.getByRole("textbox", { name: "Departure" });
   await page.getByRole("button", { name: "Save", exact: true }).click();
   expect(submitted).not.toHaveBeenCalled();
@@ -51,24 +51,10 @@ test("time fields participate in external forms and restore their uncontrolled d
   await page.getByRole("button", { name: "Select hour 16" }).click();
   await page.getByRole("button", { name: "Select minute 45" }).click();
   await page.getByRole("button", { name: "OK", exact: true }).click();
-  await arrival.click();
-  await page.getByRole("button", { name: "Select hour 17" }).click();
-  await page.getByRole("button", { name: "OK", exact: true }).click();
+  await expect.element(departure).toHaveValue("16:45");
+  expect(changed).toHaveBeenLastCalledWith("16:45");
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  expect(submitted).toHaveBeenLastCalledWith([
-    ["arrival", "17:30"],
-    ["departure", "16:45"],
-  ]);
-  changed.mockClear();
-  trigger.mockClear();
-  await page.getByRole("button", { name: "Reset", exact: true }).click();
-  await expect.element(arrival).toHaveValue("17:30");
-  cancelReset = false;
-  await page.getByRole("button", { name: "Reset", exact: true }).click();
-  await expect.element(arrival).toHaveValue("14:30");
-  await expect.element(departure).toHaveValue("");
-  expect(changed).not.toHaveBeenCalled();
-  expect(trigger).not.toHaveBeenCalled();
+  expect(submitted).toHaveBeenCalledOnce();
 });
 
 test.each([true, false])("clock dial confirms a 24-hour time (haptics: %s)", async (haptics) => {
