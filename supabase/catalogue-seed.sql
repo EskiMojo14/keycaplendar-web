@@ -11,7 +11,7 @@ VALUES
   ('KAT'),
   ('GMK'),
   ('SA'),
-  ('MT3 ABS'),
+  ('MT3'),
   ('ePBT'),
   ('PBTfans'),
   ('SWG'),
@@ -269,7 +269,7 @@ VALUES
   ),
   (
     'VWjhVhoCysX3gxC9Itql',
-    'MT3 ABS',
+    'MT3',
     'Susuwatari',
     '2018-10-03',
     '2018-10-03',
@@ -321,7 +321,7 @@ VALUES
   (
     '69o8VLk5bbnlrrfwcdta',
     'Cherry',
-    'BoW PBT',
+    'BoW',
     '2023-02-26',
     NULL,
     NULL,
@@ -487,7 +487,6 @@ WITH inserted AS (
 INSERT INTO public.profiles (name)
 VALUES
   ('KAT'),
-  ('DMK PBT'),
   ('GMK'),
   ('JTK'),
   ('ePBT'),
@@ -508,13 +507,12 @@ VALUES
   ('DCS'),
   ('IFK'),
   ('MTNU'),
-  ('MBK PBT'),
+  ('MBK'),
   ('SWS'),
   ('SA-R3'),
   ('PBS'),
-  ('MT3 ABS'),
+  ('MT3'),
   ('WS'),
-  ('PBTfans ABS'),
   ('PKaps'),
   ('KCH'),
   ('KAP')
@@ -627,7 +625,7 @@ INSERT INTO public.keysets (
 )
 VALUES
   ('05aMzw1MILWNcjI3etim', 'KAT', 'Raspberry', '2020-11-24', NULL, NULL, 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FkatRaspberryT20210314193629.png?alt=media&token=f52943a8-7209-4b09-9c22-28279794c152', 'https://geekhack.org/index.php?topic=109795.0', 'MsJVrqrHKE', 'month', false, '#363229'),
-  ('05dHiREbja3lc06G9MGJ', 'DMK PBT', 'Fading', '2022-05-01', NULL, NULL, 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FdmkFadingT20221022212832.png?alt=media&token=8d253ad7-3c9a-4ba1-9598-a54f92e1e685', 'https://kprepublic.com/products/kpicpreic-domikey-x-glove-fading-dye-sub-cherry-profile-keycaps', '4uLnk5KyeF', 'month', false, '#31363a'),
+  ('05dHiREbja3lc06G9MGJ', 'DMK', 'Fading', '2022-05-01', NULL, NULL, 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FdmkFadingT20221022212832.png?alt=media&token=8d253ad7-3c9a-4ba1-9598-a54f92e1e685', 'https://kprepublic.com/products/kpicpreic-domikey-x-glove-fading-dye-sub-cherry-profile-keycaps', '4uLnk5KyeF', 'month', false, '#31363a'),
   ('06xpXj4KgpVGkwgtDSia', 'GMK', 'Achromatic', '2018-11-24', NULL, NULL, 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FgmkAchromatic.png?alt=media&token=c5a6bc7e-590d-480b-9ff9-02fdb821582b', 'https://geekhack.org/index.php?topic=98299.0', '_YFVpbUnis', 'month', false, '#2a251d'),
   ('07fXd8iVADgb7PR1x0Tt', 'JTK', 'Formidable', '2019-11-06', '2022-07-11', '2022-07-18', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FjtkFormidable.png?alt=media&token=c3aa6079-7218-48e9-820c-9e33e6b48fd8', 'https://geekhack.org/index.php?topic=103308.0', 'eneAN3g-dR', 'day', false, '#56465c'),
   ('0BNBDddHIbxKKq1cXet9', 'ePBT', 'Ivory', '2019-10-20', '2020-06-01', '2020-07-01', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FepbtIvory.png?alt=media&token=42240118-4715-4fff-a4bd-f9adbccf071e', 'https://geekhack.org/index.php?topic=106722.0', 'yeHpDpnbBY', 'day', true, '#f2e6d7'),
@@ -673,7 +671,7 @@ VALUES
   ('1c9h3S6lUsC0VrIUyKPT', 'MTNU', '1976', '2026-12-01', '2026-12-04', '2027-01-01', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2Fmtnu1976T20261202063914.png?alt=media&token=321e9990-8293-434a-b63b-1dbeabaf13df', 'https://prototypist.net/products/gmk-mtnu-1976-keycap-set-coming-soon', '2rUuOXk4kR', 'day', false, '#594538'),
   ('1cOLkXJQaKvriwmUkupT', 'GMK', 'Keyboard & Co.', '2016-01-10', '2016-08-17', '2016-09-30', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FgmkKeyboardCoT20240301005240.png?alt=media&token=f650028c-aa40-4f39-b7b2-8dcbe74f17c0', 'https://geekhack.org/index.php?topic=84121', 'v3hRn4Xr33', 'day', true, '#15a099'),
   ('1czTYPRPk9QrNLJGEeaw', 'SWG', 'Classic Red', '2026-04-02', '2026-04-05', '2026-04-17', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FswgClassicRedT20260408054613.png?alt=media&token=0ebc955d-a760-410c-a1a9-3476eba72088', 'https://www.swagkey.info/Classic-Red-321f75d536018064950eda8e8eacbd8e', 'dSbp874OyN', 'day', true, '#8f0e0f'),
-  ('1emthWJaKKFaZOPqjsuM', 'MBK PBT', 'Legend‡', '2021-01-15', '2021-01-15', '2021-02-15', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FmbkChocLegends.png?alt=media&token=fa25783a-806c-4d52-885c-badd96178bef', 'https://geekhack.org/index.php?topic=110682.0', 'JDz3tfx2Kt', 'day', true, '#7e858a'),
+  ('1emthWJaKKFaZOPqjsuM', 'MBK', 'Legend‡', '2021-01-15', '2021-01-15', '2021-02-15', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FmbkChocLegends.png?alt=media&token=fa25783a-806c-4d52-885c-badd96178bef', 'https://geekhack.org/index.php?topic=110682.0', 'JDz3tfx2Kt', 'day', true, '#7e858a'),
   ('1h9D8hcrfdMnXgI4vruA', 'SA', 'Skyriter', '2019-11-05', '2020-08-07', '2020-08-28', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FsaSkyriterT20250303014933.png?alt=media&token=82f38f55-e3c7-4458-93be-7ed945fcedcf', 'https://geekhack.org/index.php?topic=107955', '3xvmuzQtYS', 'day', true, '#d9dee5'),
   ('1iHyoS0raowBOsadtuFa', 'JTK', '夜桜 NightSakura', '2020-07-27', '2020-11-05', '2020-11-25', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FjtkNightSakura.png?alt=media&token=23d3cc5f-03d7-4efd-b231-d9acf8d5fd8c', 'https://geekhack.org/index.php?topic=107748.0', 'fiumm6zEGb', 'day', true, '#292834'),
   ('1nZCGtKzgk52EGPi6UJa', 'IFK', 'Græn', '2020-03-23', '2020-04-03', '2020-05-03', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FpbtGrN.png?alt=media&token=6d84e46a-d6a6-4919-935c-5ee570d29cfc', 'https://geekhack.org/index.php?topic=105452.0', 'tAn1dYS1Nd', 'day', true, '#cacac0'),
@@ -689,13 +687,13 @@ VALUES
   ('1zpJmNGhQCiKT0YFTHOo', 'DCS', 'Input', '2021-11-29', '2022-02-10', '2022-03-10', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FdcsInputT20220126000419.png?alt=media&token=206b8cf7-42ab-4f28-9b48-ac1f9bcd1f2d', 'https://mechvault.net/products/dcs-input-40-keyboard-keycap-set', '0n8dqgKJGN', 'day', false, '#989ea2'),
   ('20Xb0Mkr3KrzZX4fueMI', 'DMK', 'Seven Elements Slime', '2024-07-05', '2024-07-10', '2024-07-31', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FdmkSevenElementsSlimeT20240706191822.png?alt=media&token=b7d5c4af-ea58-4e31-b11f-523e5515e72d', 'https://kprepublic.com/products/gb-hififox-x-domikey-seven-elements-slime-keycaps-abs-doubleshot-silk-screen-print-cherry-profile-semi-clear', '0n0y4ko5kS', 'day', true, '#7749d6'),
   ('21o8xlOiFXIkUNdrWcaP', 'PBS', 'Modern Abacus', '2025-05-02', '2025-05-16', '2025-06-15', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FpbsModernAbacusT20260125004111.png?alt=media&token=7b8c076c-7d8e-49cd-a01a-f318085b4557', 'https://geekhack.org/index.php?topic=125120.0', '8VuRdalxdF', 'day', true, '#286973'),
-  ('28xcRekpaInLjYReeLDE', 'MT3 ABS', 'WoB', '2020-10-21', '2020-10-21', '2020-11-16', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2Fmt3AbsWobT20221207014902.png?alt=media&token=dae75442-e49a-4be8-9f02-9ee81d0c057d', 'https://drop.com/buy/drop-mt3-white-on-black-keycap-set?mode=guest_open', 'faq3pNCLyL', 'day', true, NULL),
+  ('28xcRekpaInLjYReeLDE', 'MT3', 'WoB', '2020-10-21', '2020-10-21', '2020-11-16', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2Fmt3AbsWobT20221207014902.png?alt=media&token=dae75442-e49a-4be8-9f02-9ee81d0c057d', 'https://drop.com/buy/drop-mt3-white-on-black-keycap-set?mode=guest_open', 'faq3pNCLyL', 'day', true, NULL),
   ('2FHQfRe48jMArWbEwRar', 'GMK', 'Black & Gold', '2024-09-06', '2025-02-20', '2025-03-20', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FgmkBlackGoldT20240920005818.png?alt=media&token=5b3ba10a-d71b-4e97-883b-5c5e375c1214', 'https://geekhack.org/index.php?topic=124579.0', '63kBRVQ1XE', 'day', true, '#968242'),
   ('2IDSXBFzQhkbNkeBCoiY', 'GMK', 'Analog Dreams', '2019-04-06', '2019-11-01', '2019-11-30', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FgmkAnalogDreams.png?alt=media&token=f42e3a5a-dd01-4be6-9a71-dc45d9892d7d', 'https://geekhack.org/index.php?topic=103200.0', 'G0GUbAwqI6', 'day', true, '#acaca2'),
   ('2IqgGeaH1DyynBCJjgCy', 'DSA', 'North', '2019-02-01', NULL, NULL, 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FdsaNorthT20250410233633.png?alt=media&token=ec23c0e9-9bc6-45e3-bf49-c9627c62a0bd', 'https://geekhack.org/index.php?topic=99231.0', 'e3dQq55sa2', 'day', false, '#1e75bd'),
   ('2JbKoBwpfO00QIze8BrC', 'WS', 'Orchid Strings', '2021-08-24', '2023-02-15', '2023-03-14', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FwsOrchidStringsT20230215194339.png?alt=media&token=18bf13c4-e3ee-406f-b5b0-94df41b1f31f', 'https://geekhack.org/index.php?topic=119552.0', 'zeVfaeQjS2', 'day', true, '#261f31'),
   ('2JyYEXWQ32X5lSitbeJC', 'DCS', '9009', '2021-03-28', '2021-09-15', '2021-10-15', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2Fdcs9009T20210804142422.png?alt=media&token=51bbf090-328f-4e05-9d3c-6cafc84394c4', 'https://geekhack.org/index.php?topic=114600.0', 'w78Bssypz1', 'day', true, '#3e4a55'),
-  ('2KpD2mDISWj5ffYU2B2y', 'PBTfans ABS', 'Poco', '2022-09-07', '2023-04-28', '2023-05-05', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FpbtfansAbsPocoT20230429135702.png?alt=media&token=780bfe43-89fb-4f27-adcb-2bb5066d19f2', 'https://kbdfans.com/collections/interest-checks/products/pbtfans-poco', 'lPdqqywwOe', 'day', true, '#c56f7b'),
+  ('2KpD2mDISWj5ffYU2B2y', 'PBTfans', 'Poco', '2022-09-07', '2023-04-28', '2023-05-05', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FpbtfansAbsPocoT20230429135702.png?alt=media&token=780bfe43-89fb-4f27-adcb-2bb5066d19f2', 'https://kbdfans.com/collections/interest-checks/products/pbtfans-poco', 'lPdqqywwOe', 'day', true, '#c56f7b'),
   ('2MfItJ69aTv9PpvUgO0t', 'DCS', 'Greengul', '2026-04-10', '2026-04-10', '2026-05-10', 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FdcsGreengulT20260505020558.png?alt=media&token=a4543b5a-0ff9-442e-b36a-af161678d509', 'https://keyatlas.io/projects/dcs-greengul', 'ZUEqaKF8QI', 'day', false, '#1c2431'),
   ('2OK0Ppc7QwlqTFn2PyLc', 'GMK', 'nuSignal', '2026-10-31', NULL, NULL, 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FgmkNusignalT20261031222913.png?alt=media&token=68c958d9-a9e7-4a70-a7fa-eebf824ae780', 'https://geekhack.org/index.php?topic=127283.0', 'WlE8q2cI2A', 'day', false, '#2048b3'),
   ('2Oz8MpPxU2Z5NC1ejSZW', 'Cherry', 'Drama', '2024-04-08', NULL, NULL, 'https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FcherryDramaT20240410002936.png?alt=media&token=339b1713-1a53-49a0-a8f5-a1f0159f1e06', 'https://geekhack.org/index.php?topic=122762', 'PmVFSrcfi9', 'day', false, '#3c3c4b'),
@@ -748,6 +746,25 @@ ON CONFLICT (id) DO NOTHING
 RETURNING id
 )
 INSERT INTO seed_keysets SELECT id FROM inserted;
+
+-- Legacy profiles and colourways such as `MT3 ABS` or `BoW PBT` name a
+-- material, which is the keyset's.
+UPDATE public.keysets
+SET material = CASE id
+      WHEN '05dHiREbja3lc06G9MGJ' THEN 'PBT'
+      WHEN '1emthWJaKKFaZOPqjsuM' THEN 'PBT'
+      WHEN '69o8VLk5bbnlrrfwcdta' THEN 'PBT'
+      ELSE 'ABS'
+    END
+WHERE id IN (
+  'VWjhVhoCysX3gxC9Itql',
+  '69o8VLk5bbnlrrfwcdta',
+  '05dHiREbja3lc06G9MGJ',
+  '1emthWJaKKFaZOPqjsuM',
+  '28xcRekpaInLjYReeLDE',
+  '2KpD2mDISWj5ffYU2B2y'
+)
+AND id IN (SELECT id FROM seed_keysets);
 
 INSERT INTO public.designs (designer_name, keyset_id)
 SELECT seed.designer_name, seed.keyset_id
