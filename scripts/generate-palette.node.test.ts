@@ -10,8 +10,8 @@ import postcss, { parse } from "postcss";
 import { expect, test } from "vite-plus/test";
 
 import { extendedColorTokens } from "#/shared/lib/palette/extended-color";
-import { schemeLightnessTokens } from "#/shared/lib/palette/foreground-lightness";
 import { seedToMaterialPalette } from "#/shared/lib/palette/image-palette";
+import { schemeLightnessTokens } from "#/shared/lib/palette/lightness-tokens";
 import { code } from "#/utils";
 
 import { cssConfig } from "../config/css.config";

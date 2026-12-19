@@ -1,5 +1,3 @@
-import { Contrast, lstarFromArgb } from "@material/material-color-utilities";
-
 /** 1 where the inherited color scheme is dark, otherwise 0. Set in theme.css. */
 export const schemeIsDarkProperty = "--md-sys-color-scheme-is-dark";
 
@@ -33,21 +31,3 @@ export const schemeLightnessValue = (property: string) => {
   const { light, dark } = schemeLightnessProperties(property);
   return `calc(var(${light}) + (var(${dark}) - var(${light})) * var(${schemeIsDarkProperty}, 0))`;
 };
-
-/** A color is light when black text would contrast with it better than white text. */
-export function isLightColor(argb: number): boolean {
-  const tone = lstarFromArgb(argb);
-  return Contrast.ratioOfTones(tone, 0) > Contrast.ratioOfTones(tone, 100);
-}
-
-export function schemeLightnessTokens(
-  property: string,
-  lightArgb: number,
-  darkArgb: number,
-): Record<string, "0" | "1"> {
-  const names = schemeLightnessProperties(property);
-  return {
-    [names.light]: isLightColor(lightArgb) ? "1" : "0",
-    [names.dark]: isLightColor(darkArgb) ? "1" : "0",
-  };
-}

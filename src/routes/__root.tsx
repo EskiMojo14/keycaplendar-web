@@ -13,7 +13,7 @@ import {
 } from "@tanstack/react-router";
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
-import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useId, useState } from "react";
 import type { ReactElement, ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 import * as v from "valibot";
@@ -58,6 +58,7 @@ import {
   HapticsProvider,
   ViewProvider,
 } from "#/shared/components/prefs/provider";
+import { usePreviewPalette } from "#/shared/components/prefs/use-preview-palette";
 import { SnackbarHost } from "#/shared/components/snackbar";
 import { symbolsUrl, MdSymbol } from "#/shared/components/symbol";
 import { TopAppBar } from "#/shared/components/top-app-bar";
@@ -76,7 +77,6 @@ import type { Account, AccountSource } from "#/shared/lib/auth/account";
 import { loadBrowserPolyfills } from "#/shared/lib/browser-polyfills";
 import { sharedEnv } from "#/shared/lib/env";
 import { pageMetadata } from "#/shared/lib/metadata";
-import { hexToPaletteStylesheet } from "#/shared/lib/palette/palette-stylesheet";
 import { getPreferences } from "#/shared/lib/preferences";
 import { queryWithBackgroundRefresh } from "#/shared/lib/query";
 import { showSnackbar } from "#/shared/lib/snackbar";
@@ -702,11 +702,8 @@ function PreferenceDocument({ children }: { children: ReactNode }) {
       ? `/palettes/v1/${primaryHex}/${accentHex}.css`
       : `/palettes/v1/${primaryHex}.css`
     : undefined;
-  const palette = previewColor === undefined ? savedPalette : previewColor.slice(1);
-  const previewStylesheet = useMemo(
-    () => (previewColor === undefined ? undefined : hexToPaletteStylesheet(previewColor.slice(1))),
-    [previewColor],
-  );
+  const preview = usePreviewPalette(previewColor);
+  const palette = preview?.palette ?? savedPalette;
   return (
     <html
       lang="en"
@@ -720,7 +717,7 @@ function PreferenceDocument({ children }: { children: ReactNode }) {
       <head>
         <HeadContent />
         {savedPaletteHref && <link rel="stylesheet" href={savedPaletteHref} />}
-        {previewStylesheet && <style>{previewStylesheet}</style>}
+        {preview && <style>{preview.stylesheet}</style>}
       </head>
       <body data-palette={palette}>
         <ConfirmProvider>

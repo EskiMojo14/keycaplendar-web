@@ -11,16 +11,13 @@ import {
   type ColourSystem,
 } from "#/routes/_signed-in/manage/data/colours/-query";
 import { Button } from "#/shared/components/buttons/button";
-import { FabMenu, FabMenuItem } from "#/shared/components/buttons/fab-menu";
 import { ColorField } from "#/shared/components/color-picker";
 import { normalizeHex } from "#/shared/components/color-picker/hct";
 import { Dialog, DialogContent } from "#/shared/components/dialog";
-import { MenuItem } from "#/shared/components/menu";
-import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field";
 import { AutocompleteField } from "#/shared/components/text-field/autocomplete-field";
 import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
-import { modalClosed, modalOpened, selectModalProps } from "#/shared/store/ui";
+import { modalClosed, selectModalProps } from "#/shared/store/ui";
 import type { AppSupabaseClient } from "#types/supabase";
 
 const systemSchema = v.object({
@@ -37,40 +34,6 @@ const colourSchema = v.object({
     v.transform((value) => (value ? normalizeHex(value) : value)),
   ),
 });
-
-export function CreateColourFab() {
-  const dispatch = useAppDispatch();
-  const createColour = () => dispatch(modalOpened("colour"));
-  const createSystem = () => dispatch(modalOpened("colourSystem"));
-  return (
-    <FabMenu
-      color="tertiary"
-      size="medium"
-      icon={<MdSymbol>add</MdSymbol>}
-      aria-label={copy.createMenu}
-      mobileMenu={
-        <>
-          <FabMenuItem icon={<MdSymbol>format_color_fill</MdSymbol>} onClick={createColour}>
-            {copy.colour}
-          </FabMenuItem>
-          <FabMenuItem icon={<MdSymbol>palette</MdSymbol>} onClick={createSystem}>
-            {copy.system}
-          </FabMenuItem>
-        </>
-      }
-      webMenu={
-        <>
-          <MenuItem icon={<MdSymbol>format_color_fill</MdSymbol>} onClick={createColour}>
-            {copy.colour}
-          </MenuItem>
-          <MenuItem icon={<MdSymbol>palette</MdSymbol>} onClick={createSystem}>
-            {copy.system}
-          </MenuItem>
-        </>
-      }
-    />
-  );
-}
 
 interface ColourDialogsProps {
   supabase: AppSupabaseClient;

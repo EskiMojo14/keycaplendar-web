@@ -1,13 +1,12 @@
 import { useDebouncer } from "@tanstack/react-pacer";
 import { radEventListeners } from "rad-event-listeners";
-import { startTransition, useEffect, useId, useRef, useState } from "react";
+import { lazy, startTransition, useEffect, useId, useRef, useState } from "react";
 import BEMHelper from "react-bem-helper";
 import { createPortal } from "react-dom";
 
 import { Button } from "#/shared/components/buttons/button";
 import { ButtonGroup } from "#/shared/components/buttons/button-group";
 import { IconButton } from "#/shared/components/buttons/icon-button";
-import { ColorPicker } from "#/shared/components/color-picker";
 import { Dialog, DialogContent } from "#/shared/components/dialog";
 import {
   loadSeedPalette,
@@ -42,6 +41,13 @@ import {
 import * as copy from "./copy";
 
 const preferencesBem = BEMHelper("preferences-dialog");
+
+// The picker brings the colour maths library, so load it when the dialog opens
+// rather than on every page. Its tab panel shows a loading placeholder meanwhile.
+const ColorPicker = lazy(async () => {
+  const { ColorPicker: Picker } = await import("#/shared/components/color-picker/color-picker");
+  return { default: Picker };
+});
 
 function createOptions<Value extends string>(
   values: ReadonlyArray<Value>,
