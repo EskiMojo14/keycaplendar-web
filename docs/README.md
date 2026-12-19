@@ -15,7 +15,7 @@ verified project decisions.
 - [Database migrations](database-migrations.md): How migrations reach
   production, the workflow's required settings, and ordering with deploys.
 - [Deploy previews](deploy-previews.md): Which pull requests get Netlify
-  Deploy Previews, and opting Dependabot pull requests in with a label.
+  Deploy Previews, and opting pull requests in with a label.
 - [Catalogue seed](catalogue-seed.md): Repeatable sample import, production
   precautions, and isolated verification.
 - [Linting conventions](linting.md): Import boundaries and custom Oxlint rules

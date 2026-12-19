@@ -33,5 +33,5 @@ Automerge is enabled, using rebase merges, for:
 
 Dependabot major and prerelease updates wait for manual review.
 
-Dependabot pull requests skip Netlify Deploy Previews unless labelled; see
-[Deploy previews](deploy-previews.md).
+Pull requests, including Dependabot's, skip Netlify Deploy Previews unless
+labelled; see [Deploy previews](deploy-previews.md).

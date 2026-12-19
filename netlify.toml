@@ -8,9 +8,9 @@ for = "/assets/*"
 Cache-Control = "public, max-age=31536000, immutable"
 
 [build]
-# Dependabot PRs get Deploy Previews only when labelled "preview".
+# Pull requests get Deploy Previews only when labelled "preview".
 ignore = '''
-case "$HEAD" in dependabot/*) ;; *) exit 1;; esac
+[ "$PULL_REQUEST" = "true" ] || exit 1
 curl -sf "https://api.github.com/repos/EskiMojo14/keycaplendar-web/issues/$REVIEW_ID/labels" \
   | grep -q '"name": *"preview"' && exit 1
 exit 0
