@@ -15,6 +15,8 @@ async function isHydrated(page: Page) {
 }
 
 test("navigation waits for the application to hydrate", async ({ page, context }) => {
+  // Each throttled navigation can take over 10 seconds on CI.
+  test.slow();
   await throttleCpu(page);
   await page.goto("/");
   expect(await isHydrated(page)).toBe(true);
