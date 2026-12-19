@@ -4,9 +4,7 @@ name: Project board
 # their draft state. GitHub's built-in project workflows can't react to draft
 # changes, and they handle merging and closing. See docs/project-board.md.
 on:
-  # pull_request_target gives pull requests from forks access to the token. The
-  # job never checks out or runs pull request code.
-  pull_request_target:
+  pull_request:
     types: [opened, reopened, ready_for_review, converted_to_draft]
 
 permissions: {}
@@ -17,8 +15,10 @@ concurrency:
 
 jobs:
   status:
+    # Pull requests from forks don't receive secrets, so they're added by hand.
     # Dependabot and toolchain bump pull requests aren't tracked.
     if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.user.login != 'dependabot[bot]' &&
       !startsWith(github.event.pull_request.head.ref, 'chore/bump-')
     runs-on: ubuntu-latest

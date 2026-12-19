@@ -41,7 +41,8 @@ each authored pull request to the board when it's opened or reopened, and sets
 its status from its draft state: In progress for drafts, In review otherwise.
 It updates the status again whenever a pull request is marked ready for review
 or converted to a draft. It skips Dependabot pull requests and `chore/bump-*`
-branches.
+branches. Pull requests from forks don't receive repository secrets, so the
+workflow skips them too; add those to the board by hand.
 
 The workflow authenticates with the `PROJECT_BOARD_TOKEN` repository secret, a
 classic personal access token with the `project` scope. The default
