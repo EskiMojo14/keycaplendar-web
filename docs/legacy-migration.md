@@ -114,8 +114,9 @@ keyset's ID cannot be changed. Each run:
   issues survive. Only legacy-owned columns are written, including the sculpt
   and the ship dates and ETAs of keysets and listings, which come from the
   notes. Colours and kit prices read from notes are added but never removed;
-  a price whose amount changes is updated. Manufacturer, material and
-  supplemental images are left as they are. Changes made on this
+  a price whose amount changes is updated. A material named by the profile or
+  colourway is set; otherwise the material is left as it is, as are the
+  manufacturer and supplemental images. Changes made on this
   site to legacy-owned columns are overwritten.
 - Copies each new or changed thumbnail and sales graph to the `keyset-images`
   bucket's `thumbnails/` and `sales-graphs/` folders, extracting thumbnails'
@@ -129,6 +130,9 @@ keyset's ID cannot be changed. Each run:
   copies made at the bucket root before the folders existed. Failed copies
   are retried once; a keyset whose copy still fails keeps the legacy URL until
   a later run copies it.
+- Deletes profiles that keysets used before the run and none use after it,
+  such as `MT3 ABS` once its keysets move to `MT3`. A profile no keyset used
+  before the run is kept.
 - Deletes imported keysets that no longer exist in the legacy data. A keyset
   whose legacy record still exists but is rejected, including one that fails
   validation, is kept.
@@ -147,6 +151,12 @@ account.
 - A colourway ending in an R-number, such as `Burgundy r2`, becomes revision
   `r2`. A leading R-number, such as `R4 Accent Kits`, usually names a row and
   is kept.
+- A profile ending in a catalogue material, such as `MT3 ABS` or
+  `WS Aluminum`, becomes the profile without it, and the material becomes the
+  keyset's, overriding the profile's default. So does a material at the start
+  or end of a colourway, such as `PBT Glow` or `Hangul PBT`. Materials match
+  whole words, ignoring case, so `ePBT` is not split. A colourway naming a
+  different material from its profile is kept as it is.
 - Group-buy launches are read as days, months (`2026-07`, or a day with the
   legacy month flag) or quarters (`Q3 2026`).
 - Vendor regions are split on commas. A vendor end date becomes the listing's
@@ -211,6 +221,7 @@ these review issues:
 | `missing_country`                | Vendor             | The import created the vendor.                                 |
 | `legacy_name_variants`           | Designer or vendor | Legacy records spell the name in more than one way.            |
 | `legacy_revision_in_colorway`    | Keyset             | The colourway may mention a revision elsewhere in the name.    |
+| `legacy_material_conflict`       | Keyset             | The profile and colourway name different materials.            |
 | `legacy_cancellation_unclear`    | Keyset             | The colourway mentions a cancellation that is not a suffix.    |
 | `legacy_invalid_date`            | Keyset             | A launch or end date could not be read and was left empty.     |
 | `legacy_dates_out_of_order`      | Keyset             | The group buy ends before it launches; the end was left empty. |

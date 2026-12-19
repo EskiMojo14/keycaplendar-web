@@ -66,6 +66,11 @@ export interface ImportedKeyset {
   columns: KeysetColumns;
   designers: Array<string>;
   listings: Array<ListingColumns>;
+  /**
+   * The material the profile or colourway names, or `null` to leave the
+   * keyset's material as it is.
+   */
+  material: string | null;
   /** Colours the note names, which the import adds but never removes. */
   colours: Array<KeysetColour>;
   /** Kit prices the note gives, which the import adds or updates but never removes. */
@@ -293,6 +298,7 @@ export function mapLegacyKeyset(legacy: LegacyKeyset): MappedKeyset {
       },
       designers,
       listings: legacy.vendors.map((vendor) => mapListing(vendor, issues)),
+      material: null,
       colours: [],
       prices: [],
       issues,
@@ -367,8 +373,82 @@ export function matchNames({
   };
 }
 
+/** Matches a catalogue material at the end or start of a name, ignoring case. */
+function materialPattern(materials: Iterable<string>) {
+  const names = [...materials];
+  if (!names.length) return undefined;
+  const alternatives = names
+    .toSorted((a, b) => b.length - a.length)
+    .map((name) => RegExp.escape(name))
+    .join("|");
+  const byKey = new Map(names.map((name) => [name.toLowerCase(), name]));
+  const suffix = new RegExp(`^(?<rest>.*\\S)\\s+(?<material>${alternatives})$`, "i");
+  const prefix = new RegExp(`^(?<material>${alternatives})\\s+(?<rest>\\S.*)$`, "i");
+  return {
+    /** Splits a material off the end of a name. */
+    suffix: (name: string) => split(suffix.exec(name)),
+    /** Splits a material off the end or start of a name. */
+    either: (name: string) => split(suffix.exec(name) ?? prefix.exec(name)),
+  };
+
+  function split(match: RegExpExecArray | null) {
+    const { rest, material } = match?.groups ?? {};
+    if (rest === undefined || material === undefined) return undefined;
+    return { rest, material: byKey.get(material.toLowerCase())! };
+  }
+}
+
+export interface MaterialSplit {
+  /** The profile without a trailing material. */
+  profile: string;
+  /** The colourway without a leading or trailing material. */
+  colorway: string;
+  material: string | null;
+  issues: Array<ReviewIssue>;
+}
+
+/**
+ * Splits a catalogue material off the end of a legacy profile, such as
+ * `MT3 ABS`, and off the start or end of a colourway, such as `PBT Foo` or
+ * `Bar PBT`. A colourway naming a different material from its profile is
+ * left as it is, for review.
+ */
+export function splitMaterial({
+  profile,
+  colorway,
+  materials,
+}: {
+  profile: string;
+  colorway: string;
+  materials: Iterable<string>;
+}): MaterialSplit {
+  const result: MaterialSplit = { profile, colorway, material: null, issues: [] };
+  const pattern = materialPattern(materials);
+  if (!pattern) return result;
+
+  const fromProfile = pattern.suffix(profile);
+  if (fromProfile) {
+    result.profile = fromProfile.rest;
+    result.material = fromProfile.material;
+  }
+
+  const fromColorway = pattern.either(colorway);
+  if (!fromColorway) return result;
+  if (fromProfile && fromProfile.material !== fromColorway.material) {
+    result.issues.push({
+      reason: "legacy_material_conflict",
+      details: `The legacy profile "${profile}" names ${fromProfile.material}, but the colourway "${colorway}" names ${fromColorway.material}, so the colourway was imported as it is.`,
+    });
+    return result;
+  }
+  result.colorway = fromColorway.rest;
+  result.material = fromColorway.material;
+  return result;
+}
+
 export interface ExistingCatalogue {
   profiles: Iterable<string>;
+  materials: Iterable<string>;
   designers: Iterable<string>;
   vendors: Iterable<string>;
   /** Colour codes by system. */
@@ -428,6 +508,18 @@ export function transformLegacyKeysets(
     const mapped = mapLegacyKeyset(source);
     if (mapped.success) keysets.push(mapped.keyset);
     else rejected.push(mapped.rejected);
+  }
+
+  for (const keyset of keysets) {
+    const split = splitMaterial({
+      profile: keyset.columns.profile,
+      colorway: keyset.columns.colorway,
+      materials: existing.materials,
+    });
+    keyset.columns.profile = split.profile;
+    keyset.columns.colorway = split.colorway;
+    keyset.material = split.material;
+    keyset.issues.push(...split.issues);
   }
 
   const profiles = matchNames({
