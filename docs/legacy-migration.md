@@ -39,9 +39,9 @@ keyset's ID cannot be changed. Each run:
   Listings are matched by vendor, so listing IDs, prices and listing review
   issues survive. Only legacy-owned columns are written, including the sculpt
   and the ship dates and ETAs of keysets and listings, which come from the
-  notes. Colours
-  read from notes are added but never removed. Manufacturer, material,
-  prices and supplemental images are left as they are. Changes made on this
+  notes. Colours and kit prices read from notes are added but never removed;
+  a price whose amount changes is updated. Manufacturer, material and
+  supplemental images are left as they are. Changes made on this
   site to legacy-owned columns are overwritten.
 - Copies each new or changed thumbnail and sales graph to the `keyset-images`
   bucket's `thumbnails/` and `sales-graphs/` folders, extracting thumbnails'
@@ -100,6 +100,14 @@ the note.
 - A ship date supersedes an ETA for the same keyset or listing, and the ETA
   stays in the note. Several different dates of one kind for one target all
   stay in the note.
+- A price list, a heading such as `NovelKeys' GB pricing (USD):` followed by
+  one `Kit $129` line per kit, becomes kit prices. The currency comes only
+  from the heading's three-letter code, and each line's symbol must suit it.
+  A vendor named in the heading attaches the prices to that vendor's listing.
+  The list stays in the note, with a review issue, unless the heading gives a
+  currency, any vendor matches exactly one listing, and every line is a single
+  price; tiers, minimum orders, ranges, cancelled kits and second currencies
+  all leave it for review.
 - `Sculpt: <rows>` sets the keyset's sculpt. Different sculpts in one note all
   stay in the note.
 - `<system> colors: <codes>` assigns colours in that system: `GMK`, `SP` or
@@ -136,6 +144,7 @@ these review issues:
 | `legacy_note_vendor_unmatched`   | Keyset             | A dated note line names a vendor without exactly one listing.  |
 | `legacy_note_conflicting_dates`  | Keyset             | The note gives several ship dates or ETAs for one target.      |
 | `legacy_note_new_colours`        | Keyset             | The import added the note's colour codes to the catalogue.     |
+| `legacy_note_prices_unread`      | Keyset             | A price list in the note was left for review.                  |
 
 Profiles cannot have review issues, so profile spelling variants appear only in
 the report.

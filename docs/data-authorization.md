@@ -384,8 +384,9 @@ Prices are publicly readable; editors and admins can add, edit and delete them.
 Deleting a keyset deletes its prices. Deleting a listing, including through
 vendor deletion, deletes its attributed prices but preserves unattributed
 prices. Price tiers, uncertain currencies and tax details remain in notes
-rather than being represented as structured prices. Historical notes are not
-automatically imported. PostgreSQL stores the amount exactly, but JavaScript
+rather than being represented as structured prices. The
+[legacy import](legacy-migration.md#facts-read-from-notes) reads only
+unambiguous price lists from legacy notes. PostgreSQL stores the amount exactly, but JavaScript
 `number` values may not preserve arbitrary decimal precision.
 
 ## Keyset update times

@@ -45,6 +45,7 @@ export async function readCurrentState(
           eta_precision, sculpt,
           designs(designer_name),
           keyset_colors(system_name, color_code),
+          kit_prices(name, amount, currency, listings(vendor_name)),
           listings(listing_id, vendor_name, url, regions, gb_end, ship_date,
             ship_date_precision, eta, eta_precision)`,
           )
@@ -67,12 +68,17 @@ export async function readCurrentState(
 
   return {
     keysets: new Map(
-      keysets.map(({ designs, keyset_colors, ...keyset }) => [
+      keysets.map(({ designs, keyset_colors, kit_prices, ...keyset }) => [
         keyset.id,
         {
           ...keyset,
           designers: designs.map((design) => design.designer_name),
           colours: keyset_colors,
+          prices: kit_prices.map(({ listings, amount, ...price }) => ({
+            ...price,
+            amount: String(amount),
+            vendor_name: listings?.vendor_name ?? null,
+          })),
         },
       ]),
     ),
@@ -258,6 +264,21 @@ export async function writeKeyset(db: DatabaseClient, write: KeysetWrite) {
         ${write.colours.map((colour) => colour.color_code)}::text[]
       ) AS colour(system_name, color_code)
       ON CONFLICT DO NOTHING
+    `;
+
+    // Prices name their listing by vendor, which matches exactly one listing.
+    await db.sql`
+      INSERT INTO public.kit_prices (keyset_id, listing_id, name, amount, currency)
+      SELECT ${id}::text, listing.listing_id, price.name, price.amount, price.currency
+      FROM unnest(
+        ${write.prices.map((price) => price.vendor_name)}::text[],
+        ${write.prices.map((price) => price.name)}::text[],
+        ${write.prices.map((price) => price.amount)}::numeric[],
+        ${write.prices.map((price) => price.currency)}::text[]
+      ) AS price(vendor_name, name, amount, currency)
+      LEFT JOIN public.listings AS listing
+        ON listing.keyset_id = ${id} AND listing.vendor_name = price.vendor_name
+      ON CONFLICT (keyset_id, listing_id, name, currency) DO UPDATE SET amount = EXCLUDED.amount
     `;
 
     await db.sql`

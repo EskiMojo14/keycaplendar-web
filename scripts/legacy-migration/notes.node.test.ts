@@ -133,6 +133,7 @@ describe("extractNoteFacts", () => {
         { system_name: "GMK", color_code: "WS1" },
         { system_name: "GMK", color_code: "CR" },
       ],
+      prices: [],
       issues: [],
     });
   });
@@ -259,5 +260,63 @@ describe("legacyNoteToMarkdown", () => {
       String.raw`\# 1 \*best\* set\
 1\. not a list`,
     );
+  });
+});
+
+describe("extractNoteFacts prices", () => {
+  const reasons = (facts: ReturnType<typeof extract>) => facts.issues.map((issue) => issue.reason);
+
+  it("reads a vendor's price list onto its listing", () => {
+    const facts = extract(
+      [
+        "Typemachina's GB pricing (USD):",
+        "• Base $129",
+        "•Dark Alphas: $79.50",
+        "- Extension – $35",
+        "Shipped April 2021",
+      ].join("\n"),
+      ["NovelKeys", "Typemachina"],
+    );
+    const price = { listingIndex: 1, currency: "USD" };
+    expect(facts.prices).toStrictEqual([
+      { ...price, name: "Base", amount: "129" },
+      { ...price, name: "Dark Alphas", amount: "79.50" },
+      { ...price, name: "Extension", amount: "35" },
+    ]);
+    expect(facts.notes).toBeNull();
+    expect(facts.issues).toStrictEqual([]);
+  });
+
+  it("reads a GB price list without a vendor and kit names with slashes", () => {
+    const facts = extract("GB pricing (USD):\n• 40s/Alice $24");
+    expect(facts.prices).toStrictEqual([{ name: "40s/Alice", amount: "24", currency: "USD" }]);
+  });
+
+  it("reads an unattributed price list", () => {
+    const facts = extract("Pricing (EUR):\nBase €99\n\nThanks!");
+    expect(facts.prices).toStrictEqual([{ name: "Base", amount: "99", currency: "EUR" }]);
+    expect(facts.notes).toBe("Thanks!");
+  });
+
+  it.each([
+    ["no currency", "GB pricing:\n• Base $129"],
+    ["an unknown vendor", "Mechs & Co pricing (USD):\n• Base $129"],
+    ["tiers", "Pricing (USD):\n• Base: $137\\125\\112 @250\\500\\1000"],
+    ["a minimum order", "Pricing (USD):\n• Base $129 (MOQ 250)"],
+    ["a cancelled kit", "Pricing (USD):\n• Base $129\n• Numpad: $40 - CANCELED"],
+    ["a mismatched symbol", "Pricing (USD):\n• Base €129"],
+    ["two currencies", "Pricing (USD):\n• Base: $129 / €119"],
+  ])("leaves a list with %s for review", (_, note) => {
+    const facts = extract(note, ["NovelKeys"]);
+    expect(facts.prices).toStrictEqual([]);
+    expect(facts.notes).toBe(note);
+    expect(reasons(facts)).toStrictEqual(["legacy_note_prices_unread"]);
+  });
+
+  it("leaves a price without a heading in the note", () => {
+    const facts = extract("GB price $180 USD");
+    expect(facts.prices).toStrictEqual([]);
+    expect(facts.notes).toBe("GB price $180 USD");
+    expect(facts.issues).toStrictEqual([]);
   });
 });

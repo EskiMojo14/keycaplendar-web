@@ -47,6 +47,7 @@ function imported(overrides: Partial<ImportedKeyset> = {}): ImportedKeyset {
     designers: ["Olivia"],
     listings: [listing({ vendor_name: "NovelKeys", regions: ["America"] })],
     colours: [],
+    prices: [],
     issues: [],
     ...overrides,
   };
@@ -69,6 +70,7 @@ function current(keyset: ImportedKeyset, overrides: Partial<CurrentKeyset> = {})
     seed_color: "#123456",
     designers: keyset.designers,
     colours: keyset.colours,
+    prices: keyset.prices,
     listings: keyset.listings.map((item, index) => ({ ...item, listing_id: index + 1 })),
     ...overrides,
   };
@@ -223,6 +225,43 @@ describe("planKeysetWrites", () => {
     });
     expect(added.writes).toEqual([
       expect.objectContaining({ imageSources: { sales_graph: sales }, seedColor: "#123456" }),
+    ]);
+  });
+
+  it("adds or updates changed prices, keeping matching and other prices", () => {
+    const base = { vendor_name: "NovelKeys", currency: "USD" };
+    const keyset = imported({
+      prices: [
+        { ...base, name: "Base", amount: "129.00" },
+        { ...base, name: "Novelties", amount: "45" },
+        { vendor_name: null, name: "Deskmat", amount: "30", currency: "USD" },
+      ],
+    });
+    const plan = planKeysetWrites({
+      imported: [keyset],
+      current: new Map([
+        [
+          "legacy-one",
+          current(keyset, {
+            prices: [
+              { ...base, name: "Base", amount: "129" },
+              { ...base, name: "Novelties", amount: "40" },
+              { ...base, name: "Spacebars", amount: "35" },
+            ],
+          }),
+        ],
+      ]),
+      importedIds: new Set(["legacy-one"]),
+      isStoredCopy,
+    });
+    expect(plan.writes).toEqual([
+      expect.objectContaining({
+        changedColumns: [],
+        prices: [
+          { ...base, name: "Novelties", amount: "45" },
+          { vendor_name: null, name: "Deskmat", amount: "30", currency: "USD" },
+        ],
+      }),
     ]);
   });
 

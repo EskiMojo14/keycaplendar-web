@@ -68,7 +68,18 @@ export interface ImportedKeyset {
   listings: Array<ListingColumns>;
   /** Colours the note names, which the import adds but never removes. */
   colours: Array<KeysetColour>;
+  /** Kit prices the note gives, which the import adds or updates but never removes. */
+  prices: Array<KeysetPrice>;
   issues: Array<ReviewIssue>;
+}
+
+export interface KeysetPrice {
+  /** The vendor of the listing the price belongs to, or `null` for none. */
+  vendor_name: string | null;
+  name: string;
+  /** The exact decimal amount. */
+  amount: string;
+  currency: string;
 }
 
 const isoDate = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -283,6 +294,7 @@ export function mapLegacyKeyset(legacy: LegacyKeyset): MappedKeyset {
       designers,
       listings: legacy.vendors.map((vendor) => mapListing(vendor, issues)),
       colours: [],
+      prices: [],
       issues,
     },
   };
@@ -398,6 +410,10 @@ function applyNoteFacts(
     listing.eta_precision = dates.eta?.precision ?? null;
   }
   keyset.colours = facts.colours;
+  keyset.prices = facts.prices.map(({ listingIndex, ...price }) => ({
+    vendor_name: listingIndex === undefined ? null : keyset.listings[listingIndex]!.vendor_name,
+    ...price,
+  }));
   keyset.issues.push(...facts.issues);
 }
 

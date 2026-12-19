@@ -176,6 +176,7 @@ describe("mapLegacyKeyset", () => {
         },
       ],
       colours: [],
+      prices: [],
       issues: [],
     });
   });
