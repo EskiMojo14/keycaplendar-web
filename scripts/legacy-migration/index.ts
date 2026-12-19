@@ -107,7 +107,7 @@ const plan = planKeysetWrites({
 });
 const deletions = planDeletions({
   importedIds: current.importedIds,
-  sourceIds: new Set(legacy.keysets.map((keyset) => keyset.id)),
+  sourceIds: legacy.keysetIds,
 });
 const plannedImportedIds = new Set([
   ...current.importedIds,
