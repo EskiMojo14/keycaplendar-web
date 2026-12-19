@@ -14,7 +14,6 @@ test("ARIA state matchers assert pressed and expanded states", async () => {
 
   await expect.element(page.getByRole("button", { name: "Pressed" })).toBePressed();
   await expect.element(page.getByRole("button", { name: "Unpressed" })).not.toBePressed();
-  await expect.element(page.getByRole("button", { name: "Unpressed" })).not.toBePressed();
   await expect.element(page.getByRole("button", { name: "Expanded" })).toBeExpanded();
   await expect.element(page.getByRole("button", { name: "Collapsed" })).not.toBeExpanded();
 });

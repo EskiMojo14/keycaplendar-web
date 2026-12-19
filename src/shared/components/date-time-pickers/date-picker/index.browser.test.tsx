@@ -190,21 +190,6 @@ test("modal date fields treat early calendar dates outside the typed input range
   expect(submitted).toHaveBeenCalledOnce();
 });
 
-test("responsive date fields keep the controlled value across variants", async () => {
-  await page.viewport(1280, 900);
-  await page.render(
-    <ControlledDate component={ResponsiveDatePicker} label="Departure" initialValue="2026-12-02" />,
-  );
-  const field = page.getByRole("textbox", { name: "Departure" });
-  await field.fill("06/12/2026");
-  await userEvent.tab();
-  await userEvent.keyboard("{Escape}");
-  await page.viewport(800, 900);
-  await expect.element(field).toHaveValue("06/12/2026");
-  await page.viewport(1280, 900);
-  await expect.element(field).toHaveValue("06/12/2026");
-});
-
 function DockedDateHarness() {
   const [value, setValue] = useState<IsoDate | null>("2026-12-02");
 

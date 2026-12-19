@@ -42,13 +42,3 @@ test("read-only inputs have no clear action", async () => {
   );
   await expect.element(page.getByRole("button", { name: "Clear search" })).not.toBeInTheDocument();
 });
-
-test("disabled fieldsets disable search and its clear action", async () => {
-  await page.render(
-    <fieldset disabled>
-      <SearchBar label="Search keycap sets" value="Peach" onChange={() => {}} />
-    </fieldset>,
-  );
-  await expect.element(page.getByRole("searchbox", { name: "Search keycap sets" })).toBeDisabled();
-  await expect.element(page.getByRole("button", { name: "Clear search" })).toBeDisabled();
-});

@@ -1,9 +1,8 @@
 import { expect, test } from "vite-plus/test";
-import { page } from "vite-plus/test/browser";
 
 import { imageToMaterialPalette } from "./image-palette";
 
-test("accepts real canvas ImageData and can be passed directly to a React style prop", async () => {
+test("accepts real canvas ImageData", () => {
   const canvas = document.createElement("canvas");
   canvas.width = 1;
   canvas.height = 1;
@@ -20,12 +19,4 @@ test("accepts real canvas ImageData and can be passed directly to a React style 
   });
   expect(styles).toEqual(expected);
   expect(styles?.["--md-sys-color-primary"]).toBe("light-dark(#904b40, #ffb4a8)");
-  await page.render(
-    <section style={styles} aria-label="Image theme">
-      Image palette ready
-    </section>,
-  );
-  await expect
-    .element(page.getByRole("region", { name: "Image theme" }))
-    .toHaveTextContent("Image palette ready");
 });

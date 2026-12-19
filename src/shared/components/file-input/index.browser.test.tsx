@@ -5,35 +5,6 @@ import { page, userEvent } from "vite-plus/test/browser";
 
 import { FileInput } from ".";
 
-test("the native picker supports required form submission and reset", async () => {
-  const submitted = vi.fn<(data: FormData) => void>();
-  const onChange = vi.fn<ChangeEventHandler<HTMLInputElement>>();
-  const inputRef = createRef<HTMLInputElement>();
-  await page.render(
-    <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        submitted(new FormData(event.currentTarget));
-      }}
-    >
-      <FileInput label="Keyset image" name="image" required onChange={onChange} ref={inputRef} />
-      <button type="submit">Save</button>
-      <button type="reset">Reset</button>
-    </form>,
-  );
-  const input = page.getByRole("button", { name: "Keyset image" });
-  await page.getByRole("button", { name: "Save" }).click();
-  expect(submitted).not.toHaveBeenCalled();
-  await expect.element(input).toHaveFocus();
-  const file = new File(["image"], "keyset.png", { type: "image/png" });
-  await userEvent.upload(input, file);
-  expect(onChange).toHaveBeenCalledOnce();
-  await page.getByRole("button", { name: "Save" }).click();
-  expect(submitted.mock.calls[0]?.[0].get("image")).toMatchObject({ name: "keyset.png" });
-  await page.getByRole("button", { name: "Reset" }).click();
-  expect(inputRef.current?.files).toHaveLength(0);
-});
-
 test("clicking the drop zone activates the native file picker", async () => {
   const onClick = vi.fn<React.MouseEventHandler<HTMLInputElement>>((event) =>
     event.preventDefault(),

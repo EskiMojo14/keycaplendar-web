@@ -60,10 +60,11 @@ test("sliders in a disabled fieldset ignore track clicks", async () => {
     .toHaveValue("50");
 });
 
-test("a discrete slider exposes its accessible value and reports keyboard changes", async () => {
+test("a discrete slider exposes its accessible value and reports numeric keyboard changes", async () => {
   using trigger = vi.spyOn(WebHaptics.prototype, "trigger").mockResolvedValue();
   using now = vi.spyOn(performance, "now");
   using onValueChange = vi.fn<(value: number) => void>();
+  using onValueChangeFinished = vi.fn<(value: number) => void>();
   await page.render(
     <ControlledSlider
       aria-label="Brightness"
@@ -72,6 +73,7 @@ test("a discrete slider exposes its accessible value and reports keyboard change
       maxValue={100}
       step={10}
       onValueChange={onValueChange}
+      onValueChangeFinished={onValueChangeFinished}
     />,
   );
 
@@ -83,6 +85,7 @@ test("a discrete slider exposes its accessible value and reports keyboard change
 
   await expect.element(slider).toHaveValue("60");
   expect(onValueChange).toHaveBeenLastCalledWith(60);
+  expect(onValueChangeFinished).toHaveBeenLastCalledWith(60);
   expect(trigger).toHaveBeenCalledExactlyOnceWith("selection");
   await userEvent.keyboard("{ArrowRight}");
   await expect.element(slider).toHaveValue("70");
@@ -94,31 +97,6 @@ test("a discrete slider exposes its accessible value and reports keyboard change
   now.mockReturnValue(1120);
   await userEvent.keyboard("{ArrowRight}");
   expect(trigger).toHaveBeenCalledTimes(2);
-});
-
-test("a single slider reports numeric change and finish callbacks", async () => {
-  using onValueChange = vi.fn<(value: number) => void>();
-  using onValueChangeFinished = vi.fn<(value: number) => void>();
-  await page.render(
-    <ControlledSlider
-      aria-label="Brightness"
-      value={0}
-      minValue={0}
-      maxValue={100}
-      step={10}
-      onValueChange={onValueChange}
-      onValueChangeFinished={onValueChangeFinished}
-    />,
-  );
-
-  const slider = page.getByRole("slider", { name: "Brightness" });
-  await expect.element(slider).toHaveValue("0");
-  await userEvent.tab();
-  await userEvent.keyboard("{ArrowRight}");
-
-  await expect.element(slider).toHaveValue("10");
-  expect(onValueChange).toHaveBeenLastCalledWith(10);
-  expect(onValueChangeFinished).toHaveBeenLastCalledWith(10);
 });
 
 test("range thumbs keep their accessible names and cannot cross", async () => {

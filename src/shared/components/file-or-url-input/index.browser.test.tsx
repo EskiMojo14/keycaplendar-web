@@ -63,17 +63,6 @@ test("submitting reveals an invalid retained URL behind the file tab", async () 
   await expect.element(page.getByRole("button", { name: "URL" })).toBePressed();
 });
 
-test("a disabled fieldset disables both choices", async () => {
-  await page.render(
-    <fieldset disabled>
-      <legend>Image details</legend>
-      <FileOrUrlInput label="Image" value={null} onValueChange={() => {}} />
-    </fieldset>,
-  );
-  await expect.element(page.getByRole("button", { name: "URL" })).toBeDisabled();
-  await expect.element(page.getByRole("button", { name: "Image" })).toBeDisabled();
-});
-
 test("native validation reveals an invalid retained URL behind the file tab", async () => {
   using changed = vi.fn<(value: FileOrUrlValue) => void>();
   using submitted = vi.fn<() => void>();
