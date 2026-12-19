@@ -240,31 +240,6 @@ export const Create = meta.story({
     );
     await expect(await canvas.findByRole("img", { name: "Sales image preview" })).toBeVisible();
     await userEvent.click(canvas.getByRole("checkbox", { name: "Third-party sales image" }));
-    const groupBuy = within(canvas.getByRole("group", { name: "Group buy" }));
-    const precision = within(groupBuy.getByRole("group", { name: "Start precision" }));
-    const gbStart = within(groupBuy.getByRole("group", { name: /^Start$/ }));
-    await userEvent.type(gbStart.getByRole("textbox", { name: "Day" }), "15/03/2026");
-    await userEvent.click(precision.getByRole("button", { name: "Month" }));
-    await userEvent.type(groupBuy.getByRole("textbox", { name: "End" }), "25/04/2026");
-    const eta = within(canvas.getByRole("group", { name: /^ETA$/ }));
-    await userEvent.type(eta.getByRole("textbox", { name: "Day" }), "15/06/2026");
-    await userEvent.click(
-      within(canvas.getByRole("group", { name: "ETA precision" })).getByRole("button", {
-        name: "Quarter",
-      }),
-    );
-    const originalEta = within(canvas.getByRole("group", { name: /^Original ETA$/ }));
-    await userEvent.type(originalEta.getByRole("textbox", { name: "Day" }), "12/05/2026");
-    await userEvent.click(
-      within(canvas.getByRole("group", { name: "Original ETA precision" })).getByRole("button", {
-        name: "Month",
-      }),
-    );
-    await userEvent.click(canvas.getByRole("radio", { name: /^Shipped$/ }));
-    const shipDate = within(canvas.getByRole("group", { name: /^Ship date$/ }));
-    await userEvent.type(shipDate.getByRole("textbox", { name: "Day" }), "12/05/2026");
-    const shipPrecision = within(canvas.getByRole("group", { name: "Ship date precision" }));
-    await userEvent.click(shipPrecision.getByRole("button", { name: "Month" }));
     await userEvent.type(canvas.getByRole("textbox", { name: "Notes" }), "  **Ready**  ");
     await userEvent.click(canvas.getByRole("tab", { name: "Preview" }));
     await expect(canvas.getByText("Ready")).toBeVisible();
@@ -290,16 +265,13 @@ export const Create = meta.story({
         sales_graph: salesImage,
         sales_graph_third_party: true,
         status_override: null,
-        gb_launch: "2026-03-01",
-        gb_launch_precision: "month",
-        gb_end: "2026-04-25",
-        eta: "2026-04-01",
-        eta_precision: "quarter",
-        original_eta: "2026-05-01",
-        original_eta_precision: "month",
-        shipped: true,
-        ship_date: "2026-05-01",
-        ship_date_precision: "month",
+        gb_launch: null,
+        gb_launch_precision: "day",
+        gb_end: null,
+        ...emptyEtaOutput,
+        shipped: null,
+        ship_date: null,
+        ship_date_precision: null,
         notes: "  **Ready**  ",
       });
     });
@@ -1116,6 +1088,67 @@ export const ListingHistory = Listings.extend({
         expect.objectContaining({
           listings: [],
           kit_prices: [expect.objectContaining({ listing_ref: null })],
+        }),
+      );
+    });
+  },
+});
+
+// Kept apart from Create so neither play function nears the test timeout on CI.
+export const Schedule = Edit.extend({
+  args: {
+    initialInput: {
+      ...Edit.input.args.initialInput,
+      gb_launch: null,
+      gb_launch_precision: "day",
+      gb_end: null,
+      ...emptyEtaInput,
+      shipped: null,
+      ship_date: null,
+      ship_date_precision: "day",
+    },
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    const groupBuy = within(canvas.getByRole("group", { name: "Group buy" }));
+    const precision = within(groupBuy.getByRole("group", { name: "Start precision" }));
+    const gbStart = within(groupBuy.getByRole("group", { name: /^Start$/ }));
+    await userEvent.type(gbStart.getByRole("textbox", { name: "Day" }), "15/03/2026");
+    await userEvent.click(precision.getByRole("button", { name: "Month" }));
+    await userEvent.type(groupBuy.getByRole("textbox", { name: "End" }), "25/04/2026");
+    const eta = within(canvas.getByRole("group", { name: /^ETA$/ }));
+    await userEvent.type(eta.getByRole("textbox", { name: "Day" }), "15/06/2026");
+    await userEvent.click(
+      within(canvas.getByRole("group", { name: "ETA precision" })).getByRole("button", {
+        name: "Quarter",
+      }),
+    );
+    const originalEta = within(canvas.getByRole("group", { name: /^Original ETA$/ }));
+    await userEvent.type(originalEta.getByRole("textbox", { name: "Day" }), "12/05/2026");
+    await userEvent.click(
+      within(canvas.getByRole("group", { name: "Original ETA precision" })).getByRole("button", {
+        name: "Month",
+      }),
+    );
+    await userEvent.click(canvas.getByRole("radio", { name: /^Shipped$/ }));
+    const shipDate = within(canvas.getByRole("group", { name: /^Ship date$/ }));
+    await userEvent.type(shipDate.getByRole("textbox", { name: "Day" }), "12/05/2026");
+    const shipPrecision = within(canvas.getByRole("group", { name: "Ship date precision" }));
+    await userEvent.click(shipPrecision.getByRole("button", { name: "Month" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+
+    await waitFor(async () => {
+      await expect(args.onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          gb_launch: "2026-03-01",
+          gb_launch_precision: "month",
+          gb_end: "2026-04-25",
+          eta: "2026-04-01",
+          eta_precision: "quarter",
+          original_eta: "2026-05-01",
+          original_eta_precision: "month",
+          shipped: true,
+          ship_date: "2026-05-01",
+          ship_date_precision: "month",
         }),
       );
     });
