@@ -11,6 +11,7 @@ import type { Database } from "#types/supabase";
 
 import {
   createNames,
+  deleteEmptyProfiles,
   deleteKeysets,
   keysetImagesRoot,
   raiseIssues,
@@ -24,7 +25,13 @@ import {
 } from "./database";
 import { copyImages, type ImageCopy, importedImagePath, isStoredCopy } from "./images";
 import { readLegacyData, type RejectedSource } from "./legacy-source";
-import { type ImageColumn, imageColumns, planDeletions, planKeysetWrites } from "./plan";
+import {
+  type ImageColumn,
+  imageColumns,
+  planDeletions,
+  planEmptiedProfiles,
+  planKeysetWrites,
+} from "./plan";
 import { planSavedSets } from "./saved-sets";
 import { type NameMatches, type ReviewIssue, transformLegacyKeysets } from "./transform";
 
@@ -120,6 +127,11 @@ const deletions = planDeletions({
   importedIds: current.importedIds,
   sourceIds: legacy.keysetIds,
 });
+const emptiedProfiles = planEmptiedProfiles({
+  current: current.keysets,
+  writes: plan.writes,
+  deletions,
+});
 const plannedImportedIds = new Set([
   ...current.importedIds,
   ...plan.writes.map((write) => write.keysetId),
@@ -141,6 +153,7 @@ const report = {
     vendors: transformed.vendors.created,
     colours: transformed.colours,
   },
+  deletedProfiles: emptiedProfiles,
   nameVariants: {
     profiles: Object.fromEntries(transformed.profiles.variants),
     designers: Object.fromEntries(transformed.designers.variants),
@@ -185,6 +198,7 @@ function printSummary() {
       `Legacy keysets: ${report.legacyKeysets}, rejected: ${rejected.length}`,
       `Keysets: ${keysets.created.length} new, ${keysets.updated.length} changed, ${keysets.unchanged} unchanged, ${keysets.deleted.length} deleted, ${keysets.failed.length} failed`,
       `New records: ${created.profiles.length} profiles, ${created.designers.length} designers, ${created.vendors.length} vendors, ${created.colours.length} colour codes`,
+      `Profiles left without keysets, deleted: ${report.deletedProfiles.length}`,
       `Names merged from variant spellings: ${transformed.profiles.variants.size} profiles, ${transformed.designers.variants.size} designers, ${transformed.vendors.variants.size} vendors`,
       `Images to copy: ${report.imagesToCopy.thumbnail} thumbnails, ${report.imagesToCopy.sales_graph} sales graphs`,
       `Keysets with review issues: ${plan.issues.size}`,
@@ -293,6 +307,8 @@ for (const keysetId of deletions) {
   for (const column of unsafeKeys(imageColumns)) noteReplacedImage(keyset?.[column]);
 }
 await deleteKeysets(supabase, deletions);
+// A failed write leaves its keyset on its old profile, which is then kept.
+report.deletedProfiles = await deleteEmptyProfiles(db, emptiedProfiles);
 const removedImages = await removeUnusedImages({ supabase, db, paths: replacedImages });
 console.log(`Removed ${removedImages} unused image copies.`);
 

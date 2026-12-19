@@ -19,6 +19,7 @@ export type CurrentListing = ListingColumns & Pick<Tables<"listings">, "listing_
 export interface CurrentKeyset extends KeysetColumns {
   id: string;
   seed_color: string | null;
+  material: string | null;
   designers: Array<string>;
   listings: Array<CurrentListing>;
   colours: Array<KeysetColour>;
@@ -85,11 +86,13 @@ export interface KeysetWrite {
   seedColor: string | null;
   designers: Array<string>;
   listings: ListingChanges;
+  /** The material to set, or `null` to leave the keyset's material as it is. */
+  material: string | null;
   /** Colours to add; existing colours are never removed. */
   colours: Array<KeysetColour>;
   /** Prices to add or update; existing prices are never removed. */
   prices: Array<KeysetPrice>;
-  changedColumns: Array<keyof KeysetColumns>;
+  changedColumns: Array<keyof KeysetColumns | "material">;
 }
 
 export interface KeysetPlan {
@@ -150,9 +153,12 @@ export function planKeysetWrites({
     if (issues.length) plan.issues.set(keysetId, issues);
 
     const listings = reconcileListings(existing?.listings ?? [], keyset.listings);
-    const changedColumns = unsafeKeys(columns).filter(
+    const changedColumns: KeysetWrite["changedColumns"] = unsafeKeys(columns).filter(
       (column) => !existing || existing[column] !== columns[column],
     );
+    if (keyset.material !== null && existing?.material !== keyset.material) {
+      changedColumns.push("material");
+    }
     const designersChanged =
       !existing ||
       !util.isDeepStrictEqual(existing.designers.toSorted(), keyset.designers.toSorted());
@@ -198,6 +204,7 @@ export function planKeysetWrites({
       seedColor: imageSources.thumbnail === undefined ? (existing?.seed_color ?? null) : null,
       designers: keyset.designers,
       listings,
+      material: keyset.material,
       colours,
       prices,
       changedColumns,
@@ -219,4 +226,28 @@ export function planDeletions({
   sourceIds: ReadonlySet<string>;
 }) {
   return [...importedIds].filter((id) => !sourceIds.has(id));
+}
+
+/**
+ * Profiles that keysets use now but none will once the writes and deletions
+ * are applied, such as `MT3 ABS` after its keysets move to `MT3`. Profiles
+ * that no keyset used before are left, since an editor may have just added
+ * them.
+ */
+export function planEmptiedProfiles({
+  current,
+  writes,
+  deletions,
+}: {
+  current: ReadonlyMap<string, Pick<CurrentKeyset, "profile">>;
+  writes: ReadonlyArray<Pick<KeysetWrite, "keysetId" | "columns">>;
+  deletions: ReadonlyArray<string>;
+}) {
+  const after = new Map(Array.from(current, ([id, keyset]) => [id, keyset.profile]));
+  for (const id of deletions) after.delete(id);
+  for (const write of writes) after.set(write.keysetId, write.columns.profile);
+  const used = new Set(after.values());
+  return [...new Set(Array.from(current.values(), (keyset) => keyset.profile))]
+    .filter((profile) => !used.has(profile))
+    .toSorted();
 }

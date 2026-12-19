@@ -2,7 +2,13 @@ import { describe, expect, it } from "vite-plus/test";
 
 import type { KeysetImageKind } from "#/routes/_signed-in/manage/keysets/-image-paths";
 
-import { type CurrentKeyset, planDeletions, planKeysetWrites, reconcileListings } from "./plan";
+import {
+  type CurrentKeyset,
+  planDeletions,
+  planEmptiedProfiles,
+  planKeysetWrites,
+  reconcileListings,
+} from "./plan";
 import type { ImportedKeyset, ListingColumns } from "./transform";
 
 function listing(overrides: Partial<ListingColumns> = {}): ListingColumns {
@@ -46,6 +52,7 @@ function imported(overrides: Partial<ImportedKeyset> = {}): ImportedKeyset {
     },
     designers: ["Olivia"],
     listings: [listing({ vendor_name: "NovelKeys", regions: ["America"] })],
+    material: null,
     colours: [],
     prices: [],
     issues: [],
@@ -68,6 +75,7 @@ function current(keyset: ImportedKeyset, overrides: Partial<CurrentKeyset> = {})
         : storedCopy(keyset.columns.sales_graph, "salesGraph"),
     id: keyset.id,
     seed_color: "#123456",
+    material: keyset.material,
     designers: keyset.designers,
     colours: keyset.colours,
     prices: keyset.prices,
@@ -125,6 +133,31 @@ describe("planKeysetWrites", () => {
         listings: { insert: keyset.listings, update: [], delete: [] },
       }),
     ]);
+  });
+
+  it("sets a material the legacy data names, but leaves one it does not", () => {
+    const named = imported({ material: "PBT" });
+    const unnamed = imported({
+      id: "legacy-two",
+      columns: { ...named.columns, short_id: "aliasTwo02" },
+    });
+    const plan = planKeysetWrites({
+      imported: [named, unnamed],
+      current: new Map([
+        ["legacy-one", current(named, { material: "ABS" })],
+        ["legacy-two", current(unnamed, { material: "ABS" })],
+      ]),
+      importedIds: new Set(["legacy-one", "legacy-two"]),
+      isStoredCopy,
+    });
+    expect(plan.writes).toEqual([
+      expect.objectContaining({
+        keysetId: "legacy-one",
+        material: "PBT",
+        changedColumns: ["material"],
+      }),
+    ]);
+    expect(plan.unchanged).toBe(1);
   });
 
   it("skips a tracked keyset that already matches", () => {
@@ -367,5 +400,21 @@ describe("planDeletions", () => {
         sourceIds: new Set(["kept"]),
       }),
     ).toEqual(["gone"]);
+  });
+});
+
+describe("planEmptiedProfiles", () => {
+  it("lists profiles that keysets stop using after the writes and deletions", () => {
+    const profiles = new Map([
+      ["moved", { profile: "MT3 ABS" }],
+      ["kept", { profile: "MT3 PBT" }],
+      ["deleted", { profile: "DCS PBT" }],
+      ["other", { profile: "GMK" }],
+    ]);
+    const writes = [{ keysetId: "moved", columns: { ...imported().columns, profile: "MT3" } }];
+    expect(planEmptiedProfiles({ current: profiles, writes, deletions: ["deleted"] })).toEqual([
+      "DCS PBT",
+      "MT3 ABS",
+    ]);
   });
 });

@@ -11,6 +11,7 @@ import { combineIssues, type ReviewIssue } from "./transform";
 export interface CurrentState {
   keysets: Map<string, CurrentKeyset>;
   profiles: Set<string>;
+  materials: Set<string>;
   designers: Set<string>;
   vendors: Set<string>;
   /** Colour codes by system. */
@@ -33,8 +34,8 @@ export async function readCurrentState(
   db: DatabaseClient,
   signal: AbortSignal,
 ): Promise<CurrentState> {
-  const [keysets, profiles, designers, vendors, colours, importedIds, accounts] = await Promise.all(
-    [
+  const [keysets, profiles, materials, designers, vendors, colours, importedIds, accounts] =
+    await Promise.all([
       batchQuery(
         supabase
           .from("keysets")
@@ -42,7 +43,7 @@ export async function readCurrentState(
             `id, short_id, profile, colorway, revision, status_override, ic_date, gb_launch,
           gb_launch_precision, gb_end, thumbnail, seed_color, details, sales_graph,
           sales_graph_third_party, notes, shipped, ship_date, ship_date_precision, eta,
-          eta_precision, sculpt,
+          eta_precision, sculpt, material,
           designs(designer_name),
           keyset_colors(system_name, color_code),
           kit_prices(name, amount, currency, listings(vendor_name)),
@@ -53,6 +54,7 @@ export async function readCurrentState(
         signal,
       ),
       batchQuery(supabase.from("profiles").select("name").order("name"), signal),
+      batchQuery(supabase.from("materials").select("name").order("name"), signal),
       batchQuery(supabase.from("designers").select("username").order("username"), signal),
       batchQuery(supabase.from("vendors").select("name").order("name"), signal),
       batchQuery(
@@ -63,8 +65,7 @@ export async function readCurrentState(
       db.sql<{ email: string }>`
       SELECT DISTINCT lower(email) AS email FROM auth.users WHERE email IS NOT NULL
     `,
-    ],
-  );
+    ]);
 
   return {
     keysets: new Map(
@@ -83,6 +84,7 @@ export async function readCurrentState(
       ]),
     ),
     profiles: new Set(profiles.map((profile) => profile.name)),
+    materials: new Set(materials.map((material) => material.name)),
     designers: new Set(designers.map((designer) => designer.username)),
     vendors: new Set(vendors.map((vendor) => vendor.name)),
     colours: colours.reduce((systems, colour) => {
@@ -182,7 +184,7 @@ export async function writeKeyset(db: DatabaseClient, write: KeysetWrite) {
         id, profile, colorway, revision, status_override, ic_date, gb_launch,
         gb_launch_precision, gb_end, thumbnail, seed_color, details, sales_graph,
         sales_graph_third_party, notes, shipped, short_id, ship_date, ship_date_precision,
-        eta, eta_precision, sculpt
+        eta, eta_precision, sculpt, material
       )
       VALUES (
         ${id}, ${c.profile}, ${c.colorway}, ${c.revision},
@@ -191,7 +193,7 @@ export async function writeKeyset(db: DatabaseClient, write: KeysetWrite) {
         ${write.seedColor}, ${c.details}, ${c.sales_graph}, ${c.sales_graph_third_party},
         ${c.notes}, ${c.shipped}, ${c.short_id}, ${c.ship_date}::date,
         ${c.ship_date_precision}::public.date_precision, ${c.eta}::date,
-        ${c.eta_precision}::public.date_precision, ${c.sculpt}
+        ${c.eta_precision}::public.date_precision, ${c.sculpt}, ${write.material}
       )
       ON CONFLICT (id) DO UPDATE SET
         profile = EXCLUDED.profile,
@@ -214,7 +216,8 @@ export async function writeKeyset(db: DatabaseClient, write: KeysetWrite) {
         ship_date_precision = EXCLUDED.ship_date_precision,
         eta = EXCLUDED.eta,
         eta_precision = EXCLUDED.eta_precision,
-        sculpt = EXCLUDED.sculpt
+        sculpt = EXCLUDED.sculpt,
+        material = COALESCE(EXCLUDED.material, keysets.material)
     `;
 
     await db.sql`
@@ -290,6 +293,17 @@ export async function writeKeyset(db: DatabaseClient, write: KeysetWrite) {
 }
 
 const deleteBatchSize = 100;
+
+/** Deletes the given profiles that no keyset uses, returning those deleted. */
+export async function deleteEmptyProfiles(db: DatabaseClient, names: ReadonlyArray<string>) {
+  const { rows } = await db.sql<{ name: string }>`
+    DELETE FROM public.profiles AS profile
+    WHERE name = ANY(${names}::text[])
+      AND NOT EXISTS (SELECT 1 FROM public.keysets WHERE keysets.profile = profile.name)
+    RETURNING name
+  `;
+  return rows.map((row) => row.name).toSorted();
+}
 
 export async function deleteKeysets(supabase: AppSupabaseClient, ids: ReadonlyArray<string>) {
   for (let start = 0; start < ids.length; start += deleteBatchSize) {
