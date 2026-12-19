@@ -412,7 +412,9 @@ Keyset statuses use the `public.keyset_status` enum. The status view uses
 dates. `canceled` is an explicit override and is not inferred from dates.
 An end date in the past takes precedence over the launch date. For an
 imprecise launch, the set stays `future` until the last day of the indicated
-period, when it becomes `ongoing`.
+period, when it becomes `ongoing`. When such a set has no end date, the last
+day of its launch period stands in as the end date, so it is `closed` from the
+following day. Sets with a day-precision launch and no end date stay `ongoing`.
 
 `gb_launch_precision` uses the existing `date_precision` enum (`day`, `week`,
 `month`, `quarter`, or `year`) and defaults to `day`, including for existing

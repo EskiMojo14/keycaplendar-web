@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(39);
+SELECT plan(41);
 
 INSERT INTO public.profiles (name) VALUES ('Precision Test Profile');
 INSERT INTO public.vendors (name) VALUES ('Country Unknown');
@@ -19,6 +19,7 @@ VALUES
   ('tomorrow', 'Precision Test Profile', 'Black', '2026-01-01', 'thumbnail', 'details', CURRENT_DATE + 1, 'day'),
   ('month', 'Precision Test Profile', 'Black', '2026-01-01', 'thumbnail', 'details', date_trunc('month', CURRENT_DATE)::date, 'month'),
   ('past-month', 'Precision Test Profile', 'Black', '2026-01-01', 'thumbnail', 'details', (date_trunc('month', CURRENT_DATE) - interval '1 month')::date, 'month'),
+  ('past-day', 'Precision Test Profile', 'Black', '2026-01-01', 'thumbnail', 'details', CURRENT_DATE - 400, 'day'),
   ('quarter', 'Precision Test Profile', 'Black', '2026-01-01', 'thumbnail', 'details', date_trunc('quarter', CURRENT_DATE)::date, 'quarter'),
   ('year', 'Precision Test Profile', 'Black', '2026-01-01', 'thumbnail', 'details', date_trunc('year', CURRENT_DATE)::date, 'year');
 
@@ -89,8 +90,13 @@ SELECT is(
 );
 SELECT is(
   (SELECT status FROM public.keysets_with_status WHERE id = 'past-month'),
+  'closed'::public.keyset_status,
+  'an imprecise launch without an end date closes after its period'
+);
+SELECT is(
+  (SELECT status FROM public.keysets_with_status WHERE id = 'past-day'),
   'ongoing'::public.keyset_status,
-  'a launch after its imprecise period is ongoing'
+  'an exact launch without an end date stays ongoing'
 );
 SELECT is(
   (SELECT status FROM public.keysets_with_status WHERE id = 'quarter'),
@@ -153,6 +159,12 @@ SELECT results_eq(
   $$VALUES ('2026-04-01'::date, 'month'::public.date_precision, '2026-07-01'::date,
     'quarter'::public.date_precision, '2026-01-01'::date, 'year'::public.date_precision)$$,
   'catalogue reads return the stored dates and precisions'
+);
+UPDATE public.keysets SET gb_end = CURRENT_DATE WHERE id = 'past-month';
+SELECT is(
+  (SELECT status FROM public.keysets_with_status WHERE id = 'past-month'),
+  'ongoing'::public.keyset_status,
+  'a known end date takes precedence over an imprecise launch period'
 );
 UPDATE public.keysets SET status_override = 'canceled' WHERE id = 'month';
 SELECT is((SELECT status FROM public.keysets_with_status WHERE id = 'month'), 'canceled'::public.keyset_status, 'a status override takes precedence over precision');
