@@ -42,14 +42,18 @@ keyset's ID cannot be changed. Each run:
   read from notes are added but never removed. Manufacturer, material, sculpt,
   prices and supplemental images are left as they are. Changes made on this
   site to legacy-owned columns are overwritten.
-- Copies each new or changed thumbnail to the `keyset-images` bucket and
-  extracts its seed colour, as the keyset form does. The legacy site kept only
-  480 × 270 thumbnails under `thumbs/`, deleting the originals, so these are
-  the only copies. Each copy is named with a name-based (version 5) UUID of its
-  legacy URL; the form names uploads with random version 4 UUIDs. A keyset
-  whose thumbnail is that URL's copy needs no new copy, and a copy that is no
-  longer used is removed. Failed copies are retried once; a keyset whose copy
-  still fails keeps the legacy URL until a later run copies it.
+- Copies each new or changed thumbnail and sales graph to the `keyset-images`
+  bucket's `thumbnails/` and `sales-graphs/` folders, extracting thumbnails'
+  seed colours as the keyset form does. The legacy site kept only 480 × 270
+  thumbnails under `thumbs/`, deleting the originals, so these are the only
+  copies; most sales graphs are on third-party image hosts. Each copy is named
+  with a name-based (version 5) UUID of its legacy URL; the form names uploads
+  with random version 4 UUIDs. An image that is already its legacy URL's copy
+  in the right folder needs no new copy. A copy that no keyset uses as a
+  thumbnail, sales graph or supplemental image any more is removed, including
+  copies made at the bucket root before the folders existed. Failed copies
+  are retried once; a keyset whose copy still fails keeps the legacy URL until
+  a later run copies it.
 - Deletes imported keysets that no longer exist in the legacy data. A keyset
   whose legacy record still exists but is rejected, including one that fails
   validation, is kept.
@@ -107,23 +111,25 @@ an imported subject.
 
 A run leaves an existing issue with the same subject and reason as it is,
 including a resolved one, but resolves an open `legacy_thumbnail_unavailable`
-issue once the thumbnail is copied, and reopens a resolved one, with new
-details, when a later copy fails. Issues with the same subject and reason are
-combined into one that gives every detail. It raises these review issues:
+or `legacy_sales_graph_unavailable` issue once the image is copied, and reopens
+a resolved one, with new details, when a later copy fails. Issues with the same
+subject and reason are combined into one that gives every detail. It raises
+these review issues:
 
-| Reason                          | Subject            | Raised when                                                    |
-| ------------------------------- | ------------------ | -------------------------------------------------------------- |
-| `missing_country`               | Vendor             | The import created the vendor.                                 |
-| `legacy_name_variants`          | Designer or vendor | Legacy records spell the name in more than one way.            |
-| `legacy_revision_in_colorway`   | Keyset             | The colourway may mention a revision elsewhere in the name.    |
-| `legacy_cancellation_unclear`   | Keyset             | The colourway mentions a cancellation that is not a suffix.    |
-| `legacy_invalid_date`           | Keyset             | A launch or end date could not be read and was left empty.     |
-| `legacy_dates_out_of_order`     | Keyset             | The group buy ends before it launches; the end was left empty. |
-| `legacy_short_id_conflict`      | Keyset             | Another keyset already uses the legacy alias.                  |
-| `legacy_thumbnail_unavailable`  | Keyset             | The thumbnail could not be copied to storage.                  |
-| `legacy_note_vendor_unmatched`  | Keyset             | A dated note line names a vendor without exactly one listing.  |
-| `legacy_note_conflicting_dates` | Keyset             | The note gives several ship dates or ETAs for one target.      |
-| `legacy_note_new_colours`       | Keyset             | The import added the note's colour codes to the catalogue.     |
+| Reason                           | Subject            | Raised when                                                    |
+| -------------------------------- | ------------------ | -------------------------------------------------------------- |
+| `missing_country`                | Vendor             | The import created the vendor.                                 |
+| `legacy_name_variants`           | Designer or vendor | Legacy records spell the name in more than one way.            |
+| `legacy_revision_in_colorway`    | Keyset             | The colourway may mention a revision elsewhere in the name.    |
+| `legacy_cancellation_unclear`    | Keyset             | The colourway mentions a cancellation that is not a suffix.    |
+| `legacy_invalid_date`            | Keyset             | A launch or end date could not be read and was left empty.     |
+| `legacy_dates_out_of_order`      | Keyset             | The group buy ends before it launches; the end was left empty. |
+| `legacy_short_id_conflict`       | Keyset             | Another keyset already uses the legacy alias.                  |
+| `legacy_thumbnail_unavailable`   | Keyset             | The thumbnail could not be copied to storage.                  |
+| `legacy_sales_graph_unavailable` | Keyset             | The sales graph could not be copied to storage.                |
+| `legacy_note_vendor_unmatched`   | Keyset             | A dated note line names a vendor without exactly one listing.  |
+| `legacy_note_conflicting_dates`  | Keyset             | The note gives several ship dates or ETAs for one target.      |
+| `legacy_note_new_colours`        | Keyset             | The import added the note's colour codes to the catalogue.     |
 
 Profiles cannot have review issues, so profile spelling variants appear only in
 the report.

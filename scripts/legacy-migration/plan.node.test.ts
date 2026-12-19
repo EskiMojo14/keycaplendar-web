@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
+import type { KeysetImageKind } from "#/routes/_signed-in/manage/keysets/-image-paths";
+
 import { type CurrentKeyset, planDeletions, planKeysetWrites, reconcileListings } from "./plan";
 import type { ImportedKeyset, ListingColumns } from "./transform";
 
@@ -49,13 +51,19 @@ function imported(overrides: Partial<ImportedKeyset> = {}): ImportedKeyset {
   };
 }
 
-const storedCopy = (source: string) => `https://storage.example.com/copy-of/${source}`;
-const isStoredCopy = (url: string, source: string) => url === storedCopy(source);
+const storedCopy = (source: string, kind: KeysetImageKind = "thumbnail") =>
+  `https://storage.example.com/${kind}/copy-of/${source}`;
+const isStoredCopy = (url: string, source: string, kind: KeysetImageKind) =>
+  url === storedCopy(source, kind);
 
 function current(keyset: ImportedKeyset, overrides: Partial<CurrentKeyset> = {}): CurrentKeyset {
   return {
     ...keyset.columns,
     thumbnail: storedCopy(keyset.columns.thumbnail),
+    sales_graph:
+      keyset.columns.sales_graph === null
+        ? null
+        : storedCopy(keyset.columns.sales_graph, "salesGraph"),
     id: keyset.id,
     seed_color: "#123456",
     designers: keyset.designers,
@@ -110,8 +118,7 @@ describe("planKeysetWrites", () => {
       expect.objectContaining({
         keysetId: "legacy-one",
         isNew: true,
-        thumbnailSource: keyset.columns.thumbnail,
-        copyThumbnail: true,
+        imageSources: { thumbnail: keyset.columns.thumbnail },
         listings: { insert: keyset.listings, update: [], delete: [] },
       }),
     ]);
@@ -137,7 +144,7 @@ describe("planKeysetWrites", () => {
       isStoredCopy,
     });
     expect(plan.writes).toEqual([
-      expect.objectContaining({ isNew: false, changedColumns: [], copyThumbnail: false }),
+      expect.objectContaining({ isNew: false, changedColumns: [], imageSources: {} }),
     ]);
   });
 
@@ -153,7 +160,7 @@ describe("planKeysetWrites", () => {
       expect.objectContaining({
         keysetId: "legacy-one",
         changedColumns: ["colorway"],
-        copyThumbnail: false,
+        imageSources: {},
         seedColor: "#123456",
       }),
     ]);
@@ -170,7 +177,10 @@ describe("planKeysetWrites", () => {
       importedIds: new Set(["legacy-one"]),
       isStoredCopy,
     });
-    expect(plan.writes[0]).toMatchObject({ copyThumbnail: true, seedColor: null });
+    expect(plan.writes[0]).toMatchObject({
+      imageSources: { thumbnail: keyset.columns.thumbnail },
+      seedColor: null,
+    });
   });
 
   it("retries a thumbnail still at its legacy URL, such as after a failed copy", () => {
@@ -184,7 +194,49 @@ describe("planKeysetWrites", () => {
       isStoredCopy,
     });
     expect(plan.writes).toEqual([
-      expect.objectContaining({ changedColumns: [], copyThumbnail: true }),
+      expect.objectContaining({
+        changedColumns: [],
+        imageSources: { thumbnail: keyset.columns.thumbnail },
+      }),
+    ]);
+  });
+
+  it("copies a new sales graph and keeps a copied one", () => {
+    const sales = "https://i.postimg.cc/sales.png";
+    const keyset = imported();
+    keyset.columns.sales_graph = sales;
+    const stored = current(keyset);
+    const unchanged = planKeysetWrites({
+      imported: [keyset],
+      current: new Map([["legacy-one", stored]]),
+      importedIds: new Set(["legacy-one"]),
+      isStoredCopy,
+    });
+    expect(unchanged).toMatchObject({ writes: [], unchanged: 1 });
+
+    const added = planKeysetWrites({
+      imported: [keyset],
+      current: new Map([["legacy-one", { ...stored, sales_graph: null }]]),
+      importedIds: new Set(["legacy-one"]),
+      isStoredCopy,
+    });
+    expect(added.writes).toEqual([
+      expect.objectContaining({ imageSources: { sales_graph: sales }, seedColor: "#123456" }),
+    ]);
+  });
+
+  it("clears a sales graph the legacy keyset no longer has", () => {
+    const keyset = imported();
+    const plan = planKeysetWrites({
+      imported: [keyset],
+      current: new Map([
+        ["legacy-one", current(keyset, { sales_graph: storedCopy("https://a.example/s.png") })],
+      ]),
+      importedIds: new Set(["legacy-one"]),
+      isStoredCopy,
+    });
+    expect(plan.writes).toEqual([
+      expect.objectContaining({ changedColumns: ["sales_graph"], imageSources: {} }),
     ]);
   });
 

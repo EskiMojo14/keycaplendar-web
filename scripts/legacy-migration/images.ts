@@ -1,0 +1,113 @@
+import pMap from "p-map";
+// oxlint-disable-next-line e18e/ban-dependencies -- Node only generates random UUIDs; this needs name-based version 5 UUIDs.
+import { v5 as uuidv5, version as uuidVersion } from "uuid";
+
+import {
+  type KeysetImageKind,
+  keysetImageFolders,
+  keysetImagePath,
+  parseStoredImageUrl,
+} from "#/routes/_signed-in/manage/keysets/-image-paths";
+import {
+  extractThumbnailSeed,
+  readKeysetImage,
+} from "#/routes/_signed-in/manage/keysets/-images.server";
+
+/**
+ * Names a legacy image's stored copy with a name-based (version 5) UUID of its
+ * legacy URL. The keyset form names uploads with random version 4 UUIDs, so
+ * the import can recognise its own copies.
+ */
+export function legacyImageId(source: string) {
+  return uuidv5(source, uuidv5.URL);
+}
+
+/** The storage path of an import-owned image copy, if the URL is one. */
+export function importedImagePath(url: string, publicRoot: string) {
+  const stored = parseStoredImageUrl(url, publicRoot);
+  return stored && uuidVersion(stored.id) === 5 ? stored.path : undefined;
+}
+
+/** Whether an image URL is the stored copy of a legacy image of that kind. */
+export function isStoredCopy({
+  url,
+  source,
+  kind,
+  publicRoot,
+}: {
+  url: string;
+  source: string;
+  kind: KeysetImageKind;
+  publicRoot: string;
+}) {
+  const stored = parseStoredImageUrl(url, publicRoot);
+  return stored?.folder === keysetImageFolders[kind] && stored.id === legacyImageId(source);
+}
+
+export type ImageCopy =
+  | { success: true; url: string; seed: string | null }
+  | { success: false; reason: string };
+
+const downloadTimeout = 30_000;
+const concurrency = 8;
+
+/**
+ * Copies legacy images of one kind to storage, a few at a time, retrying
+ * failures once. Thumbnails also have their seed colours extracted. Keysets
+ * sharing an image share one copy.
+ */
+export async function copyImages({
+  kind,
+  sources,
+  upload,
+  onProgress,
+}: {
+  kind: KeysetImageKind;
+  /** Legacy image URLs by keyset ID. */
+  sources: ReadonlyMap<string, string>;
+  /** Stores an image and returns its public URL. */
+  upload: (path: string, bytes: Buffer, contentType: string) => Promise<string>;
+  onProgress: (done: number) => void;
+}) {
+  const copies = new Map<string, ImageCopy>();
+  async function copy(source: string): Promise<ImageCopy> {
+    try {
+      const image = await readKeysetImage(source, AbortSignal.timeout(downloadTimeout));
+      const path = keysetImagePath({ kind, id: legacyImageId(source), extension: image.extension });
+      const [url, seed] = await Promise.all([
+        upload(path, image.bytes, image.type),
+        kind === "thumbnail" ? extractThumbnailSeed(image.bytes) : null,
+      ]);
+      return { success: true, url, seed };
+    } catch (error) {
+      return { success: false, reason: error instanceof Error ? error.message : String(error) };
+    }
+  }
+
+  let done = 0;
+  await pMap(
+    new Set(sources.values()),
+    async (source) => {
+      copies.set(source, await copy(source));
+      onProgress(++done);
+    },
+    { concurrency },
+  );
+
+  // Retry failures once, since most are transient network errors.
+  const failed = [...copies].filter(([, result]) => !result.success).map(([source]) => source);
+  await pMap(
+    failed,
+    async (source) => {
+      copies.set(source, await copy(source));
+    },
+    { concurrency },
+  );
+
+  return new Map(
+    Array.from(sources, ([keysetId, source]): [string, ImageCopy] => [
+      keysetId,
+      copies.get(source)!,
+    ]),
+  );
+}

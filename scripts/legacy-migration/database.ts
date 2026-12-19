@@ -1,3 +1,4 @@
+import { keysetImageBucket } from "#/routes/_signed-in/manage/keysets/-image-paths";
 import { batchQuery } from "#/shared/lib/supabase-pagination";
 import type { DatabaseClient } from "#e2e/fixtures/database";
 import type { AppSupabaseClient, TablesInsert } from "#types/supabase";
@@ -354,44 +355,52 @@ export async function replaceHeldSavedSets(db: DatabaseClient, rows: ReadonlyArr
   });
 }
 
-const keysetImages = "keyset-images";
-
 export function keysetImagesRoot(supabase: AppSupabaseClient) {
-  return supabase.storage.from(keysetImages).getPublicUrl("").data.publicUrl;
+  return supabase.storage.from(keysetImageBucket).getPublicUrl("").data.publicUrl;
 }
 
-/** Stores a thumbnail copy, replacing an earlier upload of the same copy. */
-export async function uploadThumbnail(
+/** Stores an image copy, replacing an earlier upload of the same copy. */
+export async function uploadImage(
   supabase: AppSupabaseClient,
   path: string,
   bytes: Buffer,
   contentType: string,
 ) {
-  const bucket = supabase.storage.from(keysetImages);
+  const bucket = supabase.storage.from(keysetImageBucket);
   const { error } = await bucket.upload(path, bytes, { contentType, upsert: true });
   if (error) throw error;
   return bucket.getPublicUrl(path).data.publicUrl;
 }
 
-/** Removes import-owned thumbnail copies that no keyset uses any more. */
-export async function removeUnusedThumbnails(
-  supabase: AppSupabaseClient,
-  paths: ReadonlyMap<string, string>,
-) {
-  const urls = [...paths.keys()];
-  const used = new Set<string>();
-  for (let start = 0; start < urls.length; start += deleteBatchSize) {
-    const { data } = await supabase
-      .from("keysets")
-      .select("thumbnail")
-      .in("thumbnail", urls.slice(start, start + deleteBatchSize))
-      .throwOnError();
-    for (const row of data) used.add(row.thumbnail);
-  }
+/**
+ * Removes import-owned image copies that no keyset uses any more. The keyset
+ * form keeps stored URLs as they are, so a copy may also be in use as another
+ * kind of image.
+ */
+export async function removeUnusedImages({
+  supabase,
+  db,
+  paths,
+}: {
+  supabase: AppSupabaseClient;
+  db: DatabaseClient;
+  /** Storage paths by URL. */
+  paths: ReadonlyMap<string, string>;
+}) {
+  const { rows } = await db.sql<{ url: string }>`
+    SELECT url
+    FROM unnest(${[...paths.keys()]}::text[]) AS url
+    WHERE EXISTS (
+      SELECT 1
+      FROM public.keysets
+      WHERE thumbnail = url OR sales_graph = url OR url = ANY (supplemental_images)
+    )
+  `;
+  const used = new Set(rows.map((row) => row.url));
   const unused = [...paths].filter(([url]) => !used.has(url)).map(([, path]) => path);
   for (let start = 0; start < unused.length; start += deleteBatchSize) {
     const { error } = await supabase.storage
-      .from(keysetImages)
+      .from(keysetImageBucket)
       .remove(unused.slice(start, start + deleteBatchSize));
     if (error) throw error;
   }
