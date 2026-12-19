@@ -4,7 +4,7 @@ import type { AppSupabaseClient, TablesInsert } from "#types/supabase";
 
 import type { CurrentKeyset, KeysetWrite } from "./plan";
 import type { HeldSavedSet } from "./saved-sets";
-import type { ReviewIssue } from "./transform";
+import { combineIssues, type ReviewIssue } from "./transform";
 
 export interface CurrentState {
   keysets: Map<string, CurrentKeyset>;
@@ -216,8 +216,9 @@ export async function deleteKeysets(supabase: AppSupabaseClient, ids: ReadonlyAr
 type IssueSubject = "keyset_id" | "vendor_name" | "designer_name";
 
 /**
- * Raises review issues. An issue that already exists for the same subject and
- * reason is left as it is, including a resolved one.
+ * Raises review issues, combining those with the same subject and reason. An
+ * issue that already exists for the same subject and reason is left as it is,
+ * including a resolved one.
  */
 export async function raiseIssues(
   supabase: AppSupabaseClient,
@@ -225,7 +226,7 @@ export async function raiseIssues(
   issues: ReadonlyMap<string, ReadonlyArray<ReviewIssue>>,
 ) {
   const rows = [...issues].flatMap(([id, subjectIssues]) =>
-    subjectIssues.map((issue): TablesInsert<"catalog_review_issues"> => ({
+    combineIssues(subjectIssues).map((issue): TablesInsert<"catalog_review_issues"> => ({
       [subject]: id,
       ...issue,
     })),

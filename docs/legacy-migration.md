@@ -73,7 +73,8 @@ write are listed as failed. Neither has a review issue, since an issue needs
 an imported subject.
 
 A run raises these review issues, and leaves an existing issue with the same
-subject and reason as it is, including a resolved one:
+subject and reason as it is, including a resolved one. Issues with the same
+subject and reason are combined into one that gives every detail:
 
 | Reason                         | Subject            | Raised when                                                    |
 | ------------------------------ | ------------------ | -------------------------------------------------------------- |
