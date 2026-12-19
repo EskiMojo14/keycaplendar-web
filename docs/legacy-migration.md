@@ -43,13 +43,15 @@ keyset's ID cannot be changed. Each run:
 - Extracts a seed colour for each new or changed thumbnail, as the keyset form
   does. Thumbnails are the resized copies the legacy site kept under `thumbs/`.
 - Deletes imported keysets that no longer exist in the legacy data. A keyset
-  whose legacy record still exists but is rejected is kept.
+  whose legacy record still exists but is rejected, including one that fails
+  validation, is kept.
 - Raises review issues and replaces the
   [held legacy saved sets](data-authorization.md#legacy-saved-sets).
 
 Saved sets whose keyset is not imported are dropped. Saved sets for an address
-that already has an account are added to it; a run never removes saved sets
-from an account.
+that already has an account are added to it once, so a later run does not add
+back a saved set its owner removed; a run never removes saved sets from an
+account.
 
 ## Mapping
 
