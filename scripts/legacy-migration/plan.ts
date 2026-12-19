@@ -1,6 +1,7 @@
 import * as crypto from "node:crypto";
 import * as util from "node:util";
 
+import type { KeysetImageKind } from "#/routes/_signed-in/manage/keysets/-image-paths";
 import { unsafeKeys } from "#/utils";
 import type { Tables } from "#types/supabase";
 
@@ -56,17 +57,24 @@ export function reconcileListings(
   return changes;
 }
 
+/** The keyset image columns the legacy site owns, with their storage kinds. */
+export const imageColumns = {
+  thumbnail: "thumbnail",
+  sales_graph: "salesGraph",
+} as const satisfies Partial<Record<keyof KeysetColumns, KeysetImageKind>>;
+
+export type ImageColumn = keyof typeof imageColumns;
+
 export interface KeysetWrite {
   keysetId: string;
   isNew: boolean;
   columns: KeysetColumns;
-  /** The legacy thumbnail URL. */
-  thumbnailSource: string;
   /**
-   * Whether the thumbnail must be copied to storage, which also extracts its
-   * seed colour. Until it is, `columns.thumbnail` is the legacy URL.
+   * Legacy image URLs still to be copied to storage, by column. Until an image
+   * is copied, its column holds the legacy URL. Copying a thumbnail also
+   * extracts its seed colour.
    */
-  copyThumbnail: boolean;
+  imageSources: Partial<Record<ImageColumn, string>>;
   seedColor: string | null;
   designers: Array<string>;
   listings: ListingChanges;
@@ -98,8 +106,8 @@ export function planKeysetWrites({
   current: ReadonlyMap<string, CurrentKeyset>;
   /** Keysets recorded as imported by an earlier run. */
   importedIds: ReadonlySet<string>;
-  /** Whether a thumbnail URL is the stored copy of a legacy thumbnail. */
-  isStoredCopy: (url: string, source: string) => boolean;
+  /** Whether an image URL is the stored copy of a legacy image of that kind. */
+  isStoredCopy: (url: string, source: string, kind: KeysetImageKind) => boolean;
   generateId?: () => string;
 }): KeysetPlan {
   const shortIds = new Map(Array.from(current.values(), (keyset) => [keyset.short_id, keyset.id]));
@@ -110,10 +118,16 @@ export function planKeysetWrites({
     const existing = current.get(keysetId);
     const issues = [...keyset.issues];
     const columns = { ...keyset.columns };
-    const thumbnailSource = keyset.columns.thumbnail;
-    const thumbnailCopied =
-      existing !== undefined && isStoredCopy(existing.thumbnail, thumbnailSource);
-    if (thumbnailCopied) columns.thumbnail = existing.thumbnail;
+    const imageSources: KeysetWrite["imageSources"] = {};
+    for (const column of unsafeKeys(imageColumns)) {
+      const source = keyset.columns[column];
+      if (source === null) continue;
+      const stored = existing?.[column];
+      if (stored != null && isStoredCopy(stored, source, imageColumns[column])) {
+        columns[column] = stored;
+      } else imageSources[column] = source;
+    }
+    const imagesCopied = !Object.keys(imageSources).length;
 
     const shortIdOwner = shortIds.get(columns.short_id);
     if (shortIdOwner !== undefined && shortIdOwner !== keysetId) {
@@ -146,7 +160,7 @@ export function planKeysetWrites({
     if (
       existing &&
       importedIds.has(keysetId) &&
-      thumbnailCopied &&
+      imagesCopied &&
       !changedColumns.length &&
       !designersChanged &&
       !listingsChanged &&
@@ -160,9 +174,8 @@ export function planKeysetWrites({
       keysetId,
       isNew: !existing,
       columns,
-      thumbnailSource,
-      copyThumbnail: !thumbnailCopied,
-      seedColor: thumbnailCopied ? existing.seed_color : null,
+      imageSources,
+      seedColor: imageSources.thumbnail === undefined ? (existing?.seed_color ?? null) : null,
       designers: keyset.designers,
       listings,
       colours,
