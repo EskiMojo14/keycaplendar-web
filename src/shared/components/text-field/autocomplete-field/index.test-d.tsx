@@ -12,7 +12,7 @@ test("option literals determine single and multiple selection types", () => {
   <AutocompleteField
     label="Profile"
     options={options}
-    defaultValue="cherry"
+    value="cherry"
     onValueChange={(value) => {
       expectTypeOf(value).toEqualTypeOf<ProfileValue | "">();
     }}
@@ -21,7 +21,7 @@ test("option literals determine single and multiple selection types", () => {
     label="Profiles"
     options={options}
     multiple
-    defaultValue={["cherry"]}
+    value={["cherry"]}
     formatSelection={(selected) => {
       expectTypeOf(selected).toEqualTypeOf<ReadonlyArray<{ value: ProfileValue; label: string }>>();
       return "";
@@ -31,13 +31,29 @@ test("option literals determine single and multiple selection types", () => {
     }}
   />;
   // @ts-expect-error Values cannot widen the option union.
-  <AutocompleteField label="Invalid" options={options} value="other" />;
-  // @ts-expect-error Defaults cannot widen the option union.
-  <AutocompleteField label="Invalid" options={options} defaultValue="other" />;
+  <AutocompleteField label="Invalid" options={options} value="other" onValueChange={() => {}} />;
   // @ts-expect-error Multiple values must belong to the option union.
-  <AutocompleteField label="Invalid" options={options} multiple value={["other"]} />;
-  // @ts-expect-error Callbacks cannot widen the option union.
-  <AutocompleteField label="Invalid" options={options} onValueChange={(_value: "other") => {}} />;
+  <AutocompleteField
+    label="Invalid"
+    options={options}
+    multiple
+    value={["other"]}
+    onValueChange={() => {}}
+  />;
+  <AutocompleteField
+    label="Invalid"
+    options={options}
+    value=""
+    // @ts-expect-error Callbacks cannot widen the option union.
+    onValueChange={(_value: "other") => {}}
+  />;
+});
+
+test("selections are controlled", () => {
+  // @ts-expect-error A value is required.
+  <AutocompleteField label="Profile" options={options} onValueChange={() => {}} />;
+  // @ts-expect-error A change callback is required.
+  <AutocompleteField label="Profile" options={options} value="" />;
 });
 
 test("freeform selections use string values", () => {
@@ -45,6 +61,7 @@ test("freeform selections use string values", () => {
     label="Profile"
     options={options}
     allowUnknown
+    value="custom"
     onValueChange={(value) => {
       expectTypeOf(value).toEqualTypeOf<string>();
     }}
@@ -54,6 +71,7 @@ test("freeform selections use string values", () => {
     options={options}
     allowUnknown
     multiple
+    value={["custom"]}
     formatSelection={(selected) => {
       expectTypeOf(selected).toEqualTypeOf<ReadonlyArray<{ value: string; label: string }>>();
       return "";

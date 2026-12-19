@@ -6,7 +6,6 @@ import BEMHelper from "react-bem-helper";
 import { useSliderState } from "react-stately";
 import type { SliderState } from "react-stately";
 
-import { useNativeFormValue } from "#/shared/hooks/use-native-form-value";
 import { useHapticFeedback } from "#/shared/lib/feedback/haptics";
 
 import * as copy from "./copy";
@@ -50,16 +49,13 @@ type SliderOptions = Omit<
   | "onChangeEnd"
   | "value"
 > & {
-  defaultValue?: number;
   formatOptions?: Intl.NumberFormatOptions;
-  form?: string;
   className?: string;
-  name?: string;
-  onValueChange?: (value: number) => void;
+  onValueChange: (value: number) => void;
   onValueChangeFinished?: (value: number) => void;
   size?: SliderSize;
   style?: CSSProperties;
-  value?: number;
+  value: number;
 };
 
 export type SliderProps = SliderNameProps &
@@ -81,17 +77,14 @@ type RangeSliderOptions = Omit<
   | "orientation"
   | "value"
 > & {
-  defaultValue?: [number, number];
   formatOptions?: Intl.NumberFormatOptions;
-  form?: string;
   className?: string;
-  name?: string;
-  onValueChange?: (value: [number, number]) => void;
+  onValueChange: (value: [number, number]) => void;
   onValueChangeFinished?: (value: [number, number]) => void;
   size?: SliderSize;
   style?: CSSProperties;
   thumbLabels?: [string, string];
-  value?: [number, number];
+  value: [number, number];
 };
 
 export type RangeSliderProps = SliderNameProps & RangeSliderOptions;
@@ -107,9 +100,7 @@ interface SliderVisualProps {
   label?: ReactNode;
   maxValue: number;
   minValue: number;
-  name?: string;
   orientation: "horizontal" | "vertical";
-  form?: string;
   range: boolean;
   size: SliderSize;
   state: SliderState;
@@ -121,9 +112,7 @@ interface SliderVisualProps {
 interface SliderThumbProps {
   inputRef?: RefObject<HTMLInputElement | null>;
   ariaLabel?: string;
-  form?: string;
   index: number;
-  name?: string;
   state: SliderState;
   thumbLabel?: string;
   trackRef: RefObject<HTMLDivElement | null>;
@@ -222,10 +211,8 @@ function getRailPosition(percent: number) {
 
 function SliderThumb({
   ariaLabel,
-  form,
   index,
   inputRef: suppliedRef,
-  name,
   state,
   thumbLabel,
   trackRef,
@@ -239,8 +226,6 @@ function SliderThumb({
       index,
       isDisabled: state.isDisabled,
       inputRef,
-      form,
-      name,
       trackRef,
     },
     state,
@@ -292,9 +277,7 @@ function SliderVisual({
   label,
   maxValue,
   minValue,
-  name,
   orientation,
-  form,
   range,
   size,
   state,
@@ -490,22 +473,13 @@ function SliderVisual({
           <SliderThumb
             inputRef={inputRef}
             ariaLabel={undefined}
-            form={form}
             index={0}
-            name={name}
             state={state}
             thumbLabel={range ? thumbLabels[0] : undefined}
             trackRef={trackRef}
           />
           {range && (
-            <SliderThumb
-              form={form}
-              index={1}
-              name={name}
-              state={state}
-              thumbLabel={thumbLabels[1]}
-              trackRef={trackRef}
-            />
+            <SliderThumb index={1} state={state} thumbLabel={thumbLabels[1]} trackRef={trackRef} />
           )}
         </div>
       </div>
@@ -516,8 +490,6 @@ function SliderVisual({
 export function Slider({
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
-  defaultValue,
-  form,
   formatOptions,
   icon,
   minValueIcon,
@@ -525,7 +497,6 @@ export function Slider({
   label,
   maxValue = 1,
   minValue = 0,
-  name,
   onValueChange,
   onValueChangeFinished,
   orientation = "horizontal",
@@ -539,20 +510,7 @@ export function Slider({
 }: SliderProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const giveStepFeedback = useSliderHaptics(step);
-  const { value: selectedValue, setValue } = useNativeFormValue({
-    ref: inputRef,
-    value,
-    defaultValue: defaultValue ?? minValue,
-    onValueChange: (next) => {
-      if (next !== selectedValue) giveStepFeedback();
-      onValueChange?.(next);
-    },
-    onReset: (restored) => {
-      if (inputRef.current) inputRef.current.value = String(restored);
-    },
-  });
   const effectiveStep = getEffectiveStep(minValue, maxValue, step);
-  const initialValue = defaultValue ?? (value === undefined ? minValue : undefined);
   const numberFormatter = useMemo(
     () =>
       new Intl.NumberFormat("en-GB", {
@@ -563,10 +521,11 @@ export function Slider({
   );
   const state = useSliderState({
     ...props,
-    defaultValue: initialValue,
-    value: selectedValue,
+    value,
     onChange: (next) => {
-      if (!inputRef.current?.matches(":disabled")) setValue(next);
+      if (inputRef.current?.matches(":disabled")) return;
+      if (next !== value) giveStepFeedback();
+      onValueChange(next);
     },
     onChangeEnd: (next) => {
       if (!inputRef.current?.matches(":disabled")) onValueChangeFinished?.(next);
@@ -602,9 +561,7 @@ export function Slider({
       label={label}
       maxValue={maxValue}
       minValue={minValue}
-      name={name}
       orientation={orientation}
-      form={form}
       range={false}
       size={size}
       state={state}
@@ -618,14 +575,11 @@ export function Slider({
 export function RangeSlider({
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
-  defaultValue,
-  form,
   formatOptions,
   isDisabled = false,
   label,
   maxValue = 1,
   minValue = 0,
-  name,
   onValueChange,
   onValueChangeFinished,
   size = "xs",
@@ -639,20 +593,6 @@ export function RangeSlider({
   const inputRef = useRef<HTMLInputElement>(null);
   const giveStepFeedback = useSliderHaptics(step);
   const effectiveStep = getEffectiveStep(minValue, maxValue, step);
-  const fullRange: [number, number] = [minValue, maxValue];
-  const { value: selectedValue, setValue } = useNativeFormValue({
-    ref: inputRef,
-    value,
-    defaultValue: defaultValue ?? fullRange,
-    onValueChange: (next) => {
-      if (next[0] !== selectedValue[0] || next[1] !== selectedValue[1]) giveStepFeedback();
-      onValueChange?.(next);
-    },
-    onReset: (restored) => {
-      if (inputRef.current) inputRef.current.value = String(restored[0]);
-    },
-  });
-  const initialValue = defaultValue ?? (value === undefined ? fullRange : undefined);
   const numberFormatter = useMemo(
     () =>
       new Intl.NumberFormat("en-GB", {
@@ -663,10 +603,11 @@ export function RangeSlider({
   );
   const state = useSliderState({
     ...props,
-    defaultValue: initialValue,
-    value: selectedValue,
+    value,
     onChange: (next) => {
-      if (!inputRef.current?.matches(":disabled")) setValue(next);
+      if (inputRef.current?.matches(":disabled")) return;
+      if (next[0] !== value[0] || next[1] !== value[1]) giveStepFeedback();
+      onValueChange(next);
     },
     onChangeEnd: (next) => {
       if (!inputRef.current?.matches(":disabled")) onValueChangeFinished?.(next);
@@ -700,9 +641,7 @@ export function RangeSlider({
       label={label}
       maxValue={maxValue}
       minValue={minValue}
-      name={name}
       orientation="horizontal"
-      form={form}
       range
       size={size}
       state={state}

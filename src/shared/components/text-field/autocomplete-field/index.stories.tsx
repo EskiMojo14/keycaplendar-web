@@ -11,7 +11,7 @@ import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
 import { AutocompleteField } from ".";
-import type { AutocompleteFieldOption } from ".";
+import type { AutocompleteFieldOption, AutocompleteFieldProps } from ".";
 
 const options = [
   { value: "cherry", label: "Cherry" },
@@ -23,14 +23,47 @@ const options = [
 
 type ProfileValue = (typeof options)[number]["value"];
 
+function StatefulAutocomplete(props: AutocompleteFieldProps) {
+  const [singleValue, setSingleValue] = useState(props.multiple ? "" : props.value);
+  const [multipleValues, setMultipleValues] = useState(props.multiple ? props.value : []);
+  if (props.multiple) {
+    const { onValueChange } = props;
+    return (
+      <AutocompleteField
+        {...props}
+        multiple
+        value={multipleValues}
+        onValueChange={(next) => {
+          setMultipleValues(next);
+          onValueChange(next);
+        }}
+      />
+    );
+  }
+  const { onValueChange } = props;
+  return (
+    <AutocompleteField
+      {...props}
+      multiple={false}
+      value={singleValue}
+      onValueChange={(next) => {
+        setSingleValue(next);
+        onValueChange(next);
+      }}
+    />
+  );
+}
+
 const meta = preview.meta({
   title: "Components/Text field/Autocomplete field",
   component: AutocompleteField,
+  render: (args) => <StatefulAutocomplete {...args} />,
   args: {
     label: "Profile",
     color: "standard" as const,
     options,
     supportingText: "Choose a profile.",
+    value: "",
     onValueChange: fn(),
   },
   argTypes: {
@@ -49,7 +82,7 @@ const meta = preview.meta({
     multiple: { table: { disable: true } },
     formatSelection: { control: false },
     value: { table: { disable: true } },
-    defaultValue: { table: { disable: true } },
+    onValueChange: { table: { disable: true } },
   },
   parameters: {
     controls: {
@@ -70,7 +103,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "Outlined or filled text field with a suggestion list, supporting single or multiple selection and standard or vibrant vertical-menu colours. Typing filters labels without changing selection; choose a suggestion or finish an exact label to commit a typed value. Opt into allowUnknown for freeform autocomplete. Native forms validate and submit committed values.",
+          "Outlined or filled text field with a suggestion list, supporting single or multiple selection and standard or vibrant vertical-menu colours. Typing filters labels without changing selection; choose a suggestion or finish an exact label to commit a typed value. Opt into allowUnknown for freeform autocomplete. Required fields take part in native constraint validation.",
       },
     },
   },
@@ -117,9 +150,9 @@ export const LongOptions = meta.story({
     await expect(args.onValueChange).not.toHaveBeenCalled();
   },
 });
-export const Selected = meta.story({ args: { defaultValue: "cherry" } });
+export const Selected = meta.story({ args: { value: "cherry" } });
 export const ClearSelection = meta.story({
-  args: { defaultValue: "cherry" },
+  args: { value: "cherry" },
   play: async ({ args, canvas, userEvent }) => {
     const field = canvas.getByRole("combobox", { name: "Profile" });
     await userEvent.clear(field);
@@ -132,7 +165,7 @@ export const Filtering = meta.story({
   argTypes: { options: { control: false } },
   args: {
     label: "Phone type",
-    defaultValue: "mobile",
+    value: "mobile",
     supportingText: "Type to filter, then choose an option or finish an exact label.",
     options: [
       { value: "business", label: "Business", icon: <MdSymbol>business_center</MdSymbol> },
@@ -158,14 +191,14 @@ export const Filtering = meta.story({
 export const Autocomplete = meta.story({
   args: {
     allowUnknown: true,
-    defaultValue: "Custom",
+    value: "Custom",
     supportingText:
       "Choose a suggestion or type your own profile. Enter or leave the field to save.",
     emptyText: "No suggestions. Your text is allowed.",
   },
 });
 export const Multiple = meta.story({
-  args: { label: "Profiles", multiple: true, defaultValue: ["cherry", "sa"] },
+  args: { label: "Profiles", multiple: true, value: ["cherry", "sa"] },
   play: async ({ args, canvas, userEvent }) => {
     const field = canvas.getByRole("combobox", { name: "Profiles" });
     await userEvent.click(field);
@@ -186,6 +219,7 @@ export const GroupedOptions = meta.story({
   args: {
     label: "Colours",
     multiple: true,
+    value: [],
     options: [
       {
         value: "generic-blue",
@@ -225,7 +259,7 @@ export const FormattedSelection = meta.story({
   args: {
     label: "Profiles",
     multiple: true,
-    defaultValue: ["cherry", "sa"],
+    value: ["cherry", "sa"],
     formatSelection: (selected) => `${selected.length} profiles selected`,
   },
   play: async ({ args, canvas, userEvent }) => {
@@ -362,7 +396,7 @@ export const FilterChipMenu = meta.story({
 });
 
 export const AutocompleteMultiple = Autocomplete.extend({
-  args: { label: "Profiles", multiple: true, defaultValue: ["cherry", "custom"] },
+  args: { label: "Profiles", multiple: true, value: ["cherry", "custom"] },
 });
 export const Vibrant = Selected.extend({ args: { color: "vibrant" } });
 export const VibrantMultiple = Multiple.extend({ args: { color: "vibrant" } });
@@ -379,7 +413,7 @@ export const WithIcons = meta.story({
   },
 });
 export const MultipleWithIcons = WithIcons.extend({
-  args: { label: "Profiles", multiple: true, defaultValue: ["cherry"] },
+  args: { label: "Profiles", multiple: true, value: ["cherry"] },
 });
 export const Disabled = Selected.extend({ args: { disabled: true } });
 export const Error = meta.story({
@@ -394,17 +428,14 @@ export const Error = meta.story({
 });
 export const Required = meta.story({
   argTypes: { style: { table: { disable: true } } },
-  args: { name: "profile", required: true },
+  args: { required: true },
   render: (args) => (
     <form
       style={{ display: "flex", flexWrap: "wrap", gap: 16, inlineSize: "min(360px, 100%)" }}
       onSubmit={(event) => event.preventDefault()}
     >
-      <AutocompleteField {...args} style={{ inlineSize: "100%" }} />
+      <StatefulAutocomplete {...args} style={{ inlineSize: "100%" }} />
       <Button type="submit">Continue</Button>
-      <Button type="reset" color="text">
-        Reset
-      </Button>
     </form>
   ),
 });
@@ -417,11 +448,11 @@ export const Responsive = Multiple.extend({
       ...options,
       { value: "long", label: "A longer profile name that wraps instead of overflowing" },
     ],
-    defaultValue: ["cherry", "sa", "long"],
+    value: ["cherry", "sa", "long"],
   },
   render: (args) => (
     <div style={{ inlineSize: "min(240px, 100%)" }}>
-      <AutocompleteField {...args} style={{ inlineSize: "100%" }} />
+      <StatefulAutocomplete {...args} style={{ inlineSize: "100%" }} />
     </div>
   ),
 });

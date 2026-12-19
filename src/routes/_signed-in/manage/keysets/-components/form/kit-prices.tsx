@@ -194,7 +194,6 @@ export function KitPriceDialog({ form, index, onClose }: KitPriceDialogProps) {
               {(field) => (
                 <AutocompleteField
                   label={copy.fields.listing}
-                  name={field.props.name}
                   ref={field.props.ref}
                   options={options}
                   value={field.input ?? ""}

@@ -1,5 +1,5 @@
 import { radEventListeners } from "rad-event-listeners";
-import { Fragment, useEffect, useEffectEvent, useId, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { KeyboardEventHandler, ReactNode } from "react";
 import { mergeProps } from "react-aria/mergeProps";
 import { useButton } from "react-aria/useButton";
@@ -47,6 +47,8 @@ interface AutocompleteFieldAppearance<TValue extends string> extends Omit<
   | "value"
   | "color"
   | "defaultValue"
+  | "name"
+  | "form"
   | "onChange"
   | "onInvalid"
   | "autoComplete"
@@ -75,16 +77,14 @@ interface AutocompleteFieldAppearance<TValue extends string> extends Omit<
 type AutocompleteFieldSelection<TValue extends string> =
   | {
       multiple?: false;
-      value?: NoInfer<TValue> | "";
-      defaultValue?: NoInfer<TValue> | "";
-      onValueChange?: (value: NoInfer<TValue> | "") => void;
+      value: NoInfer<TValue> | "";
+      onValueChange: (value: NoInfer<TValue> | "") => void;
       formatSelection?: never;
     }
   | {
       multiple: true;
-      value?: ReadonlyArray<NoInfer<TValue>>;
-      defaultValue?: ReadonlyArray<NoInfer<TValue>>;
-      onValueChange?: (values: ReadonlyArray<NoInfer<TValue>>) => void;
+      value: ReadonlyArray<NoInfer<TValue>>;
+      onValueChange: (values: ReadonlyArray<NoInfer<TValue>>) => void;
       formatSelection?: (
         selected: ReadonlyArray<AutocompleteFieldSelectedOption<NoInfer<TValue>>>,
       ) => string;
@@ -152,17 +152,14 @@ export function AutocompleteField<const TValue extends string = string>(
     allowUnknown = false,
     className,
     color = "standard",
-    defaultValue: _defaultValue,
     dir,
     disabled,
     emptyText = copy.empty,
     error,
     formatSelection: _formatSelection,
-    form,
     id: idProp,
     label,
     multiple = false,
-    name,
     onBlur,
     onClick,
     onFocus,
@@ -185,28 +182,15 @@ export function AutocompleteField<const TValue extends string = string>(
   const popupRef = useRef<HTMLDivElement>(null);
   const nativeRef = useRef<HTMLSelectElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const resetting = useRef(false);
   const mergedRef = useMemo(() => mergeRefs(inputRef, ref), [inputRef, ref]);
-  const controlled = props.value !== undefined;
   const blocked = disabled || ariaDisabled === true || ariaDisabled === "true";
-  const defaults = useMemo(
-    () =>
-      props.multiple
-        ? [...(props.defaultValue ?? [])]
-        : props.defaultValue
-          ? [props.defaultValue]
-          : [],
-    [props.multiple, props.defaultValue],
-  );
-  const [uncontrolledValues, setUncontrolledValues] = useState(defaults);
   const [query, setQuery] = useState<string | null>(null);
   const [validationMessage, setValidationMessage] = useState<string | null>(null);
   const { isFocusVisible } = useFocusVisible();
   const values = useMemo(() => {
-    if (props.value === undefined) return uncontrolledValues;
     if (props.multiple) return [...props.value];
     return props.value ? [props.value] : [];
-  }, [props.value, props.multiple, uncontrolledValues]);
+  }, [props.value, props.multiple]);
   const optionMap = new Map<string, AutocompleteFieldOption<TValue>>();
   for (const option of options) {
     if (!option.value || !option.label.trim() || optionMap.has(option.value)) {
@@ -265,7 +249,6 @@ export function AutocompleteField<const TValue extends string = string>(
     inputValue: query ?? selectedLabels,
     menuTrigger: "manual",
     onChange: (selection) => {
-      if (resetting.current) return;
       const next = selection === null ? [] : Array.isArray(selection) ? selection : [selection];
       const nextValues = next.map((key) => {
         if (typeof key !== "string") throw new TypeError("Autocomplete values must be strings.");
@@ -364,14 +347,13 @@ export function AutocompleteField<const TValue extends string = string>(
       }
       if (option) selectedValues.push(option.value);
     }
-    if (props.value === undefined) setUncontrolledValues(next);
     if (props.allowUnknown) {
-      if (props.multiple) props.onValueChange?.(next);
-      else props.onValueChange?.(next[0] ?? "");
+      if (props.multiple) props.onValueChange(next);
+      else props.onValueChange(next[0] ?? "");
       return;
     }
-    if (props.multiple) props.onValueChange?.(selectedValues);
-    else props.onValueChange?.(selectedValues[0] ?? "");
+    if (props.multiple) props.onValueChange(selectedValues);
+    else props.onValueChange(selectedValues[0] ?? "");
   }
 
   function finalizeQuery() {
@@ -498,46 +480,6 @@ export function AutocompleteField<const TValue extends string = string>(
     }
   }, [selectedLabels, query]);
 
-  const restoreAfterReset = useEffectEvent((event: Event) => {
-    const native = nativeRef.current;
-    if (event.defaultPrevented || !native || event.target !== native.form) return;
-    const popup = popupRef.current;
-    if (popup && isPopoverOpen(popup)) popup.hidePopover();
-    // Native reset changes DOM selection even when controlled React values stay the same.
-    const restored = controlled ? values : defaults;
-    if (multiple) {
-      for (const option of native.options) option.selected = restored.includes(option.value);
-    } else {
-      native.value = restored[0] ?? "";
-    }
-    if (!controlled) setUncontrolledValues(defaults);
-    closeMenu();
-    setValidationMessage(null);
-  });
-
-  useEffect(() => {
-    const eventRoot = nativeRef.current?.getRootNode();
-    if (!eventRoot) return undefined;
-    const pending = new Set<number>();
-    const reset = (event: Event) => {
-      if (event.target !== nativeRef.current?.form) return;
-      // React Aria also observes reset; the native bridge owns cancelable resets here.
-      resetting.current = true;
-      // Microtasks can run between listeners, before cancellation and native reset finish.
-      const timer = window.setTimeout(() => {
-        pending.delete(timer);
-        restoreAfterReset(event);
-        resetting.current = false;
-      }, 0);
-      pending.add(timer);
-    };
-    eventRoot.addEventListener("reset", reset, true);
-    return () => {
-      eventRoot.removeEventListener("reset", reset, true);
-      for (const timer of pending) window.clearTimeout(timer);
-    };
-  }, [nativeRef]);
-
   return (
     <div
       {...overlayProps}
@@ -643,8 +585,6 @@ export function AutocompleteField<const TValue extends string = string>(
       </div>
       <select
         ref={nativeRef}
-        name={name}
-        form={form}
         multiple={multiple}
         value={multiple ? values : (values[0] ?? "")}
         required={required}

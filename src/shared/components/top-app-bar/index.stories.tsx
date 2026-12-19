@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { expect, fn, screen } from "storybook/test";
 
 import { IconButton } from "#/shared/components/buttons/icon-button";
@@ -10,6 +11,17 @@ import preview from "#storybook/preview";
 import { TopAppBar } from ".";
 
 import "./stories.css";
+
+function StorySearchBar({ label }: { label: string }) {
+  const [value, setValue] = useState("");
+  return (
+    <SearchBar
+      label={label}
+      value={value}
+      onChange={(event) => setValue(event.currentTarget.value)}
+    />
+  );
+}
 
 const meta = preview.meta({
   title: "Components/Top app bar",
@@ -98,7 +110,7 @@ export const WithSearch = meta.story({
     title: undefined,
     subtitle: undefined,
     navigation: undefined,
-    search: <SearchBar label="Search keysets" />,
+    search: <StorySearchBar label="Search keysets" />,
     actions: (
       <>
         <IconButton
@@ -147,7 +159,7 @@ export const WithSearchAndNavigation = meta.story({
   args: {
     title: undefined,
     subtitle: undefined,
-    search: <SearchBar label="Search keysets" />,
+    search: <StorySearchBar label="Search keysets" />,
     actions: (
       <IconButton tooltip="Account" color="standard" icon={<MdSymbol>account_circle</MdSymbol>} />
     ),

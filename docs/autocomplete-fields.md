@@ -15,20 +15,26 @@ const options = [
   { value: "kat", label: "KAT", disabled: true },
 ] as const satisfies ReadonlyArray<AutocompleteFieldOption>;
 
+const [profile, setProfile] = useState<(typeof options)[number]["value"] | "">("cherry");
+const [profiles, setProfiles] = useState<ReadonlyArray<(typeof options)[number]["value"]>>([
+  "cherry",
+  "sa",
+]);
+
 <AutocompleteField
   label="Profile"
-  name="profile"
   options={options}
-  defaultValue="cherry"
+  value={profile}
+  onValueChange={setProfile}
   supportingText="Choose a profile."
 />;
 
 <AutocompleteField
   label="Profiles"
-  name="profiles"
   options={options}
   multiple
-  defaultValue={["cherry", "sa"]}
+  value={profiles}
+  onValueChange={setProfiles}
   formatSelection={(selected) => `${selected.length} profiles selected`}
   required
 />;
@@ -43,18 +49,17 @@ const options = [
   option arrays with `as const satisfies ReadonlyArray<AutocompleteFieldOption>`, or
   annotate them with `AutocompleteFieldOption<YourValueUnion>`. Single callbacks receive
   that union plus `""`; multiple callbacks receive a readonly array of the union.
-  `value` and `defaultValue` cannot widen the inferred union to accept unrelated
+  `value` cannot widen the inferred union to accept unrelated
   strings. You can also specify `AutocompleteField<YourValueUnion>` or
   `AutocompleteFieldProps<YourValueUnion>` explicitly. Arrays already widened to
   `AutocompleteFieldOption<string>` intentionally allow any string at compile time;
   runtime membership validation still applies.
-- Provide `value` and `onValueChange` for controlled selection. Without `value`,
-  the picker owns selection, initialized by `defaultValue`. Controlled values
-  remain authoritative even if the parent doesn't accept a proposed selection.
+- Selection is controlled: `value` and `onValueChange` are required, and `value`
+  remains authoritative even if the parent doesn't accept a proposed selection.
   Changing the controlled selection closes the single-selection menu and restores
   the new labels, discarding any pending query.
-- Keep `allowUnknown`, selection mode and controlled/uncontrolled mode fixed after mounting.
-  Use a new React `key` when changing either mode.
+- Keep `allowUnknown` and selection mode fixed after mounting. Use a new React
+  `key` when changing either.
 - Each option has a unique, non-empty `value`, a meaningful `label`, and optional
   decorative `icon` and `disabled` state. Selected values must exist in `options`
   unless `allowUnknown` is true, and must not repeat. Multiple values cannot
@@ -100,18 +105,18 @@ const options = [
 
 ## Freeform autocomplete
 
-Set `allowUnknown` to accept text outside the options. `value`, `defaultValue`
-and `onValueChange` then use `string` for single selection or
+Set `allowUnknown` to accept text outside the options. `value` and
+`onValueChange` then use `string` for single selection or
 `ReadonlyArray<string>` for multiple selection, rather than the inferred option
 union. The default remains `allowUnknown={false}`.
 
 ```tsx
 <AutocompleteField
   label="Profile or custom name"
-  name="profile"
   options={options}
   allowUnknown
-  defaultValue="Custom"
+  value={profileName}
+  onValueChange={setProfileName}
 />
 ```
 
@@ -124,10 +129,9 @@ does not duplicate or toggle it off.
 
 Known saved values display their option labels; unknown saved values display
 their text. The [Autocomplete stories](../src/shared/components/text-field/autocomplete-field/index.stories.tsx)
-demonstrate both modes. Saved unknown values have native form-bridge options so
-submission, required validation and reset still work; they are not added to the
-suggestion list. Known options submit in option order, followed by unknown values
-in their saved order.
+demonstrate both modes. Saved unknown values have options in the hidden native
+`<select>` so required validation still works; they are not added to the
+suggestion list.
 
 React Stately's `useComboBoxState` owns the option collection, filtering,
 open state and selection manager. React Aria's `useComboBox`, `useListBox`,
@@ -136,10 +140,9 @@ selection interactions and accessible relationships. `useOverlay` handles
 outside dismissal. The existing native popover and MD3 styles own presentation.
 
 The adapter retains the string-valued public API, default comma-separated display,
-exact-label/freeform commits, feedback and native form bridge. Its local React
-state stores uncontrolled values, a pending query and validation feedback.
-A null query derives the display directly from effective selected labels;
-controlled values come directly from props. Input changes explicitly open the
+exact-label/freeform commits, feedback and native validation bridge. Its local
+React state stores a pending query and validation feedback. A null query derives
+the display directly from the selected labels in `value`. Input changes explicitly open the
 menu, so library-internal input resets cannot reopen it or overwrite a draft.
 The [Controlled story](../src/shared/components/text-field/autocomplete-field/index.stories.tsx)
 shows a parent using `useLocalSlice` to own multiple selection.
@@ -187,11 +190,9 @@ viewport clamping and RTL placement when anchor positioning is unavailable.
 
 ## Forms and validation
 
-An inert, hidden native `select` owns `name`, `form`, selected values and
-`required` validation. The display text isn't submitted in place of option values.
-In freeform mode, committed unknown text is submitted as its value.
-Multiple selections produce repeated form entries, in
-option order, as a native multiple select does.
+An inert, hidden native `select` mirrors the selected values and owns
+`required` validation, so an invalid form submission can report and focus the
+field.
 
 Required feedback starts neutral. After an invalid submit, the picker displays
 the browser's localized validation message, links it to the input, exposes
@@ -199,15 +200,9 @@ the browser's localized validation message, links it to the input, exposes
 selected, that generated error disappears. An explicit `error` prop overrides
 generated feedback and supporting text; callers own validation beyond `required`.
 
-Native form reset restores uncontrolled defaults, closes the menu and clears feedback.
-Canceled reset preserves selection; controlled values stay unchanged unless the
-parent updates them. Reset restoration waits until event cancellation and the
-browser's reset action finish, then reapplies the effective native selection
-even when React's controlled value hasn't changed.
-
 `disabled` prevents focus and interaction. `aria-disabled` prevents editing and
-selection while retaining input focus. Both disable the native bridge and omit
-its values from form data; native disabled fieldsets also apply.
+selection while retaining input focus. Both disable the native bridge, so the
+field skips validation; native disabled fieldsets also apply.
 Input refs and ordinary input focus/keyboard props reach the editable display.
 `className`, `style` and `dir` apply to the whole picker.
 

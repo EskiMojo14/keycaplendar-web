@@ -1,4 +1,4 @@
-import { createRef } from "react";
+import { createRef, useState } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { expect, onTestFinished, test, vi } from "vite-plus/test";
@@ -8,7 +8,40 @@ import { Button } from "#/shared/components/buttons/button";
 import { code } from "#/utils";
 
 import { AutocompleteField } from ".";
-import type { AutocompleteFieldOption } from ".";
+import type { AutocompleteFieldOption, AutocompleteFieldProps } from ".";
+
+function StatefulAutocomplete(props: AutocompleteFieldProps) {
+  const [singleValue, setSingleValue] = useState(props.multiple ? "" : props.value);
+  const [multipleValues, setMultipleValues] = useState(props.multiple ? props.value : []);
+  if (props.multiple) {
+    const { onValueChange } = props;
+    return (
+      <AutocompleteField
+        {...props}
+        multiple
+        value={multipleValues}
+        onValueChange={(next) => {
+          setMultipleValues(next);
+          onValueChange(next);
+        }}
+      />
+    );
+  }
+  const { onValueChange } = props;
+  return (
+    <AutocompleteField
+      {...props}
+      multiple={false}
+      value={singleValue}
+      onValueChange={(next) => {
+        setSingleValue(next);
+        onValueChange(next);
+      }}
+    />
+  );
+}
+
+const noop = () => {};
 
 const options: ReadonlyArray<AutocompleteFieldOption> = [
   { value: "cherry", label: "Cherry" },
@@ -21,7 +54,9 @@ test("hydrates without a mismatch after pointer interaction and supports keyboar
   const container = document.createElement("div");
   document.body.append(container);
   onTestFinished(() => container.remove());
-  const field = <AutocompleteField label="Profile" options={options} />;
+  const field = (
+    <StatefulAutocomplete label="Profile" options={options} value="" onValueChange={noop} />
+  );
   container.innerHTML = renderToString(field);
   document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
   using consoleError = vi.spyOn(console, "error");
@@ -34,28 +69,17 @@ test("hydrates without a mismatch after pointer interaction and supports keyboar
   expect(consoleError).not.toHaveBeenCalled();
 });
 
-test("the editable field retains its label while open and submits the chosen option", async () => {
+test("the editable field retains its label while open and reports the chosen option", async () => {
   const inputRef = createRef<HTMLInputElement>();
-  const submitted = vi.fn<(data: FormData) => void>();
-  const changed = vi.fn<(value: string) => void>();
+  using changed = vi.fn<(value: string) => void>();
   await page.render(
-    <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        const data = new FormData(event.currentTarget);
-        submitted(data);
-      }}
-    >
-      <AutocompleteField
-        label="Profile"
-        name="profile"
-        options={options}
-        defaultValue="cherry"
-        ref={inputRef}
-        onValueChange={changed}
-      />
-      <Button type="submit">Save</Button>
-    </form>,
+    <StatefulAutocomplete
+      label="Profile"
+      options={options}
+      value="cherry"
+      ref={inputRef}
+      onValueChange={changed}
+    />,
   );
   const input = page.getByRole("combobox", { name: "Profile" });
   expect(inputRef.current).toBe(input.element());
@@ -71,18 +95,15 @@ test("the editable field retains its label while open and submits the chosen opt
   await expect.element(input).toHaveFocus();
   await expect.element(input).not.toBeExpanded();
   expect(changed).toHaveBeenCalledExactlyOnceWith("cafe");
-  await page.getByRole("button", { name: "Save" }).click();
-  expect(submitted.mock.calls[0]?.[0].get("profile")).toBe("cafe");
-  expect(submitted.mock.calls[0]?.[0].getAll("profile")).toEqual(["cafe"]);
 });
 
 test("clearing an optional selection commits an empty value on blur", async () => {
-  const changed = vi.fn<(value: string) => void>();
+  using changed = vi.fn<(value: string) => void>();
   await page.render(
-    <AutocompleteField
+    <StatefulAutocomplete
       label="Manufacturer"
       options={options}
-      defaultValue="gmk"
+      value="gmk"
       onValueChange={changed}
     />,
   );
@@ -96,7 +117,13 @@ test("clearing an optional selection commits an empty value on blur", async () =
 
 test("the open suggestion list leaves supporting text unobscured", async () => {
   await page.render(
-    <AutocompleteField label="Profile" options={options} supportingText="Choose a profile." />,
+    <AutocompleteField
+      onValueChange={noop}
+      value=""
+      label="Profile"
+      options={options}
+      supportingText="Choose a profile."
+    />,
   );
   const input = page.getByRole("combobox", { name: "Profile" });
   await input.click();
@@ -116,14 +143,14 @@ test("the open suggestion list leaves supporting text unobscured", async () => {
 });
 
 test("the toggle opens a long list without covering the field or selecting an option", async () => {
-  const changed = vi.fn<(value: string) => void>();
+  using changed = vi.fn<(value: string) => void>();
   const manyOptions = Array.from({ length: 30 }, (_, index) => ({
     value: `profile-${index}`,
     label: `Profile ${index}`,
   }));
   await page.render(
     <div data-testid="field" style={{ position: "fixed", top: "45vh", left: 16 }}>
-      <AutocompleteField label="Profile" options={manyOptions} onValueChange={changed} />
+      <AutocompleteField value="" label="Profile" options={manyOptions} onValueChange={changed} />
     </div>,
   );
   const input = page.getByRole("combobox", { name: "Profile" });
@@ -145,7 +172,7 @@ test("a long list is capped at eight rows and scrolls to later choices", async (
   }));
   await page.render(
     <div style={{ position: "fixed", top: 24, left: 16 }}>
-      <AutocompleteField label="Profile" options={manyOptions} />
+      <StatefulAutocomplete onValueChange={noop} value="" label="Profile" options={manyOptions} />
     </div>,
   );
   const input = page.getByRole("combobox", { name: "Profile" });
@@ -177,7 +204,13 @@ test("the list opens above a field near the bottom of a small viewport", async (
   }));
   await page.render(
     <div data-testid="field" style={{ position: "fixed", bottom: 24, left: 16 }}>
-      <AutocompleteField label="Profile" options={manyOptions} supportingText="Choose a profile." />
+      <AutocompleteField
+        onValueChange={noop}
+        value=""
+        label="Profile"
+        options={manyOptions}
+        supportingText="Choose a profile."
+      />
     </div>,
   );
   await page.getByRole("button", { name: "Toggle Profile options" }).click();
@@ -197,7 +230,7 @@ test("a capped list stays below when its visible height fits, including after re
   }));
   await page.render(
     <div data-testid="field" style={{ position: "fixed", top: 800, left: 16 }}>
-      <AutocompleteField label="Profile" options={manyOptions} />
+      <AutocompleteField onValueChange={noop} value="" label="Profile" options={manyOptions} />
     </div>,
   );
   await page.getByRole("button", { name: "Toggle Profile options" }).click();
@@ -223,7 +256,7 @@ test("the positioning fallback keeps a long list above the field without selecti
     if (property === "position-area: block-end") return false;
     return value === undefined ? supports(property) : supports(property, value);
   });
-  const changed = vi.fn<(value: string) => void>();
+  using changed = vi.fn<(value: string) => void>();
   const manyOptions = Array.from({ length: 20 }, (_, index) => ({
     value: `profile-${index}`,
     label: `Profile ${index}`,
@@ -238,7 +271,7 @@ test("the positioning fallback keeps a long list above the field without selecti
         }
       `}</style>
       <div data-testid="field" style={{ position: "fixed", bottom: 24, left: 16 }}>
-        <AutocompleteField label="Profile" options={manyOptions} onValueChange={changed} />
+        <AutocompleteField value="" label="Profile" options={manyOptions} onValueChange={changed} />
       </div>
     </>,
   );
@@ -254,15 +287,10 @@ test("the positioning fallback keeps a long list above the field without selecti
 });
 
 test("arrows skip disabled options without selecting, composing Enter is ignored, and Escape/Tab dismiss", async () => {
-  const changed = vi.fn<(value: string) => void>();
+  using changed = vi.fn<(value: string) => void>();
   await page.render(
     <>
-      <AutocompleteField
-        label="Profile"
-        options={options}
-        defaultValue="gmk"
-        onValueChange={changed}
-      />
+      <StatefulAutocomplete label="Profile" options={options} value="gmk" onValueChange={changed} />
       <Button>Next</Button>
     </>,
   );
@@ -307,6 +335,8 @@ test("arrows skip disabled options without selecting, composing Enter is ignored
 test("opening starts on the first enabled option", async () => {
   await page.render(
     <AutocompleteField
+      onValueChange={noop}
+      value=""
       label="Profile"
       options={[
         { value: "unavailable", label: "Unavailable", disabled: true },
@@ -322,25 +352,17 @@ test("opening starts on the first enabled option", async () => {
   await expect.element(input).toHaveAttribute("aria-activedescendant", available.element().id);
 });
 
-test("multiple selection shows comma-separated labels, toggles in place, and submits repeated values", async () => {
-  const submitted = vi.fn<(data: FormData) => void>();
+test("multiple selection shows comma-separated labels and toggles in place", async () => {
+  using changed = vi.fn<(values: ReadonlyArray<string>) => void>();
   await page.render(
-    <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        const data = new FormData(event.currentTarget);
-        submitted(data);
-      }}
-    >
-      <AutocompleteField
-        label="Profiles"
-        name="profiles"
-        options={options}
-        multiple
-        color="vibrant"
-      />
-      <Button type="submit">Save</Button>
-    </form>,
+    <StatefulAutocomplete
+      label="Profiles"
+      options={options}
+      multiple
+      value={[]}
+      onValueChange={changed}
+      color="vibrant"
+    />,
   );
   const input = page.getByRole("combobox", { name: "Profiles" });
   await input.click();
@@ -364,48 +386,32 @@ test("multiple selection shows comma-separated labels, toggles in place, and sub
   await page.getByRole("option", { name: "GMK" }).click();
   await expect.element(input).toHaveValue("Cherry");
   await page.getByRole("option", { name: "GMK" }).click();
-  await userEvent.keyboard("{Escape}");
-  await page.getByRole("button", { name: "Save" }).click();
-  expect(submitted.mock.calls[0]?.[0].getAll("profiles")).toEqual(["cherry", "gmk"]);
-  await input.click();
+  expect(changed).toHaveBeenLastCalledWith(["cherry", "gmk"]);
   await page.getByRole("option", { name: "Cherry" }).click();
   await page.getByRole("option", { name: "GMK" }).click();
   await expect.element(input).toHaveFocus();
   await expect.element(input).toHaveValue("");
+  expect(changed).toHaveBeenLastCalledWith([]);
   await expect.element(page.getByRole("button", { name: /^Remove/ })).not.toBeInTheDocument();
-  await userEvent.keyboard("{Escape}");
-  await page.getByRole("button", { name: "Save" }).click();
-  expect(submitted.mock.calls[1]?.[0].getAll("profiles")).toEqual([]);
 });
 
-test("a custom selection summary preserves searching, selection, and form values", async () => {
-  const submitted = vi.fn<(data: FormData) => void>();
-  const changed = vi.fn<(values: ReadonlyArray<string>) => void>();
+test("a custom selection summary preserves searching and selection", async () => {
+  using changed = vi.fn<(values: ReadonlyArray<string>) => void>();
   await page.render(
-    <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        submitted(new FormData(event.currentTarget));
-      }}
-    >
-      <AutocompleteField
-        label="Profiles"
-        name="profiles"
-        options={options}
-        multiple
-        defaultValue={["cherry", "gmk"]}
-        formatSelection={(selected) =>
-          selected.length === 0
-            ? "No profiles selected"
-            : selected.length === 1
-              ? selected.map((option) => option.label).join("")
-              : `${selected.length} profiles selected`
-        }
-        onValueChange={changed}
-      />
-      <Button type="submit">Save</Button>
-      <Button type="reset">Reset</Button>
-    </form>,
+    <StatefulAutocomplete
+      label="Profiles"
+      options={options}
+      multiple
+      value={["cherry", "gmk"]}
+      formatSelection={(selected) =>
+        selected.length === 0
+          ? "No profiles selected"
+          : selected.length === 1
+            ? selected.map((option) => option.label).join("")
+            : `${selected.length} profiles selected`
+      }
+      onValueChange={changed}
+    />,
   );
   const input = page.getByRole("combobox", { name: "Profiles" });
   await expect.element(input).toHaveValue("2 profiles selected");
@@ -434,23 +440,21 @@ test("a custom selection summary preserves searching, selection, and form values
   await userEvent.keyboard("caf");
   await expect.element(input).toHaveValue("caf");
   await userEvent.keyboard("{Escape}");
-  await page.getByRole("button", { name: "Reset" }).click();
-  await expect.element(input).toHaveValue("2 profiles selected");
   await input.click();
   await userEvent.keyboard("Café{Tab}");
-  await expect.element(input).toHaveValue("3 profiles selected");
-  await page.getByRole("button", { name: "Save" }).click();
-  expect(submitted.mock.calls[0]?.[0].getAll("profiles")).toEqual(["cherry", "gmk", "cafe"]);
+  await expect.element(input).toHaveValue("Café");
+  expect(changed).toHaveBeenLastCalledWith(["cafe"]);
 });
 
 test("custom summaries include saved freeform values and their labels", async () => {
   await page.render(
-    <AutocompleteField
+    <StatefulAutocomplete
+      onValueChange={noop}
       label="Profiles"
       options={options}
       multiple
       allowUnknown
-      defaultValue={["cherry", "custom"]}
+      value={["cherry", "custom"]}
       formatSelection={(selected) =>
         selected.map((option) => `${option.label} (${option.value})`).join(" / ")
       }
@@ -471,11 +475,12 @@ test("pasting a search replaces the custom selection summary", async () => {
         defaultValue="caf"
         onFocus={(event) => event.currentTarget.select()}
       />
-      <AutocompleteField
+      <StatefulAutocomplete
+        onValueChange={noop}
         label="Profiles"
         options={options}
         multiple
-        defaultValue={["cherry", "gmk"]}
+        value={["cherry", "gmk"]}
         formatSelection={(selected) => `${selected.length} profiles selected`}
       />
     </>,
@@ -490,31 +495,19 @@ test("pasting a search replaces the custom selection summary", async () => {
   await expect.element(page.getByRole("option", { name: "Café" })).toBeVisible();
 });
 
-test("controlled values remain authoritative after choosing, rerendering, and native reset", async () => {
-  const changed = vi.fn<(value: string) => void>();
-  const submitted = vi.fn<(data: FormData) => void>();
+test("controlled values remain authoritative after choosing and rerendering", async () => {
+  using changed = vi.fn<(value: string) => void>();
   const inputRef = createRef<HTMLInputElement>();
-  const renderForm = (value: string) => (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        const data = new FormData(event.currentTarget);
-        submitted(data);
-      }}
-    >
-      <AutocompleteField
-        label="Profile"
-        name="profile"
-        options={options}
-        value={value}
-        ref={inputRef}
-        onValueChange={changed}
-      />
-      <Button type="reset">Reset</Button>
-      <Button type="submit">Save</Button>
-    </form>
+  const renderField = (value: string) => (
+    <AutocompleteField
+      label="Profile"
+      options={options}
+      value={value}
+      ref={inputRef}
+      onValueChange={changed}
+    />
   );
-  const { rerender } = await page.render(renderForm("gmk"));
+  const { rerender } = await page.render(renderField("gmk"));
   const input = page.getByRole("combobox", { name: "Profile" });
   const original = inputRef.current;
   await input.click();
@@ -522,36 +515,43 @@ test("controlled values remain authoritative after choosing, rerendering, and na
   expect(changed).toHaveBeenCalledExactlyOnceWith("cherry");
   await expect.element(input).toHaveValue("GMK");
   await input.fill("caf");
-  await rerender(renderForm("cherry"));
+  await rerender(renderField("cherry"));
   expect(inputRef.current).toBe(original);
   await expect.element(input).toHaveValue("Cherry");
   await userEvent.keyboard("{Escape}");
   await expect.element(input).toHaveValue("Cherry");
   expect(changed).toHaveBeenCalledTimes(1);
-  await page.getByRole("button", { name: "Reset" }).click();
-  await expect.element(input).toHaveValue("Cherry");
   await input.fill("cafe");
   await userEvent.tab();
   expect(changed).toHaveBeenLastCalledWith("cafe");
   await expect.element(input).toHaveValue("Cherry");
-  await page.getByRole("button", { name: "Save" }).click();
-  expect(submitted.mock.calls[0]?.[0].get("profile")).toBe("cherry");
 });
 
 test("required selection blocks submission, shows feedback, and focuses the first field", async () => {
   const formRef = createRef<HTMLFormElement>();
-  const submitted = vi.fn<(data: FormData) => void>();
+  using submitted = vi.fn<() => void>();
   await page.render(
     <form
       ref={formRef}
       onSubmit={(event) => {
         event.preventDefault();
-        const data = new FormData(event.currentTarget);
-        submitted(data);
+        submitted();
       }}
     >
-      <AutocompleteField label="Profile" name="profile" options={options} required />
-      <AutocompleteField label="Another profile" name="other" options={options} required />
+      <StatefulAutocomplete
+        label="Profile"
+        options={options}
+        value=""
+        onValueChange={noop}
+        required
+      />
+      <StatefulAutocomplete
+        label="Another profile"
+        options={options}
+        value=""
+        onValueChange={noop}
+        required
+      />
       <Button type="submit">Save</Button>
     </form>,
   );
@@ -562,8 +562,8 @@ test("required selection blocks submission, shows feedback, and focuses the firs
   expect(submitted).not.toHaveBeenCalled();
   await expect.element(input).toHaveFocus();
   await expect.element(input).toHaveAttribute("aria-invalid", "true");
-  const native = formRef.current?.elements.namedItem("profile");
-  if (!(native instanceof HTMLSelectElement)) throw new Error("Missing profile form control.");
+  const native = formRef.current?.querySelector("select");
+  if (!native) throw new Error("Missing profile validation control.");
   await expect
     .element(input)
     .toHaveAccessibleDescription(expect.stringContaining(native.validationMessage));
@@ -576,96 +576,42 @@ test("required selection blocks submission, shows feedback, and focuses the firs
     .getByRole("option", { name: "Cherry" })
     .click();
   await page.getByRole("button", { name: "Save" }).click();
-  expect(submitted.mock.calls[0]?.[0].get("profile")).toBe("gmk");
-  expect(submitted.mock.calls[0]?.[0].get("other")).toBe("cherry");
+  expect(submitted).toHaveBeenCalledOnce();
 });
 
-test("external forms reset defaults repeatedly and canceled reset preserves the current selection", async () => {
-  const submitted = vi.fn<(data: FormData) => void>();
-  const renderForm = (cancel: boolean) => (
-    <>
-      <AutocompleteField
-        label="Profile"
-        name="profile"
-        form="external"
-        options={options}
-        defaultValue="cherry"
-      />
-      <form
-        id="external"
-        onReset={(event) => {
-          if (cancel) event.preventDefault();
-        }}
-        onSubmit={(event) => {
-          event.preventDefault();
-          const data = new FormData(event.currentTarget);
-          submitted(data);
-        }}
-      >
-        <Button type="reset">Reset</Button>
-        <Button type="submit">Save</Button>
-      </form>
-    </>
-  );
-  const { rerender } = await page.render(renderForm(true));
-  const input = page.getByRole("combobox", { name: "Profile" });
-  await input.click();
-  await page.getByRole("option", { name: "GMK" }).click();
-  await page.getByRole("button", { name: "Reset" }).click();
-  await expect.element(input).toHaveValue("GMK");
-  await page.getByRole("button", { name: "Save" }).click();
-  expect(submitted.mock.calls[0]?.[0].get("profile")).toBe("gmk");
-  await rerender(renderForm(false));
-  await page.getByRole("button", { name: "Reset" }).click();
-  await expect.element(input).toHaveValue("Cherry");
-  await page.getByRole("button", { name: "Reset" }).click();
-  await page.getByRole("button", { name: "Save" }).click();
-  expect(submitted.mock.calls[1]?.[0].get("profile")).toBe("cherry");
-});
+const renderFields = (disabled: boolean) => (
+  <>
+    <AutocompleteField
+      label="Profile"
+      options={options}
+      value="gmk"
+      onValueChange={noop}
+      disabled={disabled}
+    />
+    <fieldset disabled>
+      <legend>Unavailable</legend>
+      <AutocompleteField label="Other" options={options} value="cherry" onValueChange={noop} />
+    </fieldset>
+  </>
+);
 
-test("disabling an open picker closes it and disabled fields are omitted from form data", async () => {
-  const submitted = vi.fn<(data: FormData) => void>();
-  const renderForm = (disabled: boolean) => (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        const data = new FormData(event.currentTarget);
-        submitted(data);
-      }}
-    >
-      <AutocompleteField
-        label="Profile"
-        name="profile"
-        options={options}
-        defaultValue="gmk"
-        disabled={disabled}
-      />
-      <fieldset disabled>
-        <legend>Unavailable</legend>
-        <AutocompleteField label="Other" name="other" options={options} defaultValue="cherry" />
-      </fieldset>
-      <Button type="submit">Save</Button>
-    </form>
-  );
-  const { rerender } = await page.render(renderForm(false));
+test("disabling an open picker closes it and disabled fieldsets disable the field", async () => {
+  const { rerender } = await page.render(renderFields(false));
   const input = page.getByRole("combobox", { name: "Profile" });
   await input.click();
   await expect.element(input).toBeExpanded();
-  await rerender(renderForm(true));
+  await rerender(renderFields(true));
   await expect.element(input).toBeDisabled();
   await expect.element(input).not.toBeExpanded();
   await expect.element(page.getByRole("combobox", { name: "Other" })).toBeDisabled();
-  await page.getByRole("button", { name: "Save" }).click();
-  expect(submitted.mock.calls[0]?.[0].has("profile")).toBe(false);
-  expect(submitted.mock.calls[0]?.[0].has("other")).toBe(false);
 });
 
 test("typing filters labels by case-insensitive and accent-insensitive substrings without selecting", async () => {
-  const changed = vi.fn<(value: string) => void>();
+  using changed = vi.fn<(value: string) => void>();
   await page.render(
-    <AutocompleteField
+    <StatefulAutocomplete
       label="Profile"
-      defaultValue="gmk"
+      value="gmk"
       onValueChange={changed}
       options={[
         { value: "cherry", label: "Cherry" },
@@ -721,7 +667,9 @@ test("typing filters labels by case-insensitive and accent-insensitive substring
 });
 
 test("text editing keys preserve the field while arrows open an empty menu", async () => {
-  await page.render(<AutocompleteField label="Profile" options={[]} />);
+  await page.render(
+    <AutocompleteField onValueChange={noop} value="" label="Profile" options={[]} />,
+  );
   const input = page.getByRole("combobox", { name: "Profile" });
   await userEvent.tab();
   await userEvent.keyboard("{Home}{End}");
@@ -739,46 +687,37 @@ test("text editing keys preserve the field while arrows open an empty menu", asy
   await expect.element(input).toHaveFocus();
 });
 
-test("blur commits an exact enabled label once and submits its option value, not the query", async () => {
-  const changed = vi.fn<(value: string) => void>();
-  const submitted = vi.fn<(data: FormData) => void>();
+test("blur commits an exact enabled label once as its option value, not the query", async () => {
+  using changed = vi.fn<(value: string) => void>();
   await page.render(
-    <form
-      style={{ display: "flex", alignItems: "flex-start", gap: 16 }}
-      onSubmit={(event) => {
-        event.preventDefault();
-        const data = new FormData(event.currentTarget);
-        submitted(data);
-      }}
-    >
-      <AutocompleteField
+    <div style={{ display: "flex", alignItems: "flex-start", gap: 16 }}>
+      <StatefulAutocomplete
         label="Profile"
-        name="profile"
         options={options}
+        value=""
         required
         onValueChange={changed}
       />
-      <Button type="submit">Save</Button>
-    </form>,
+      <Button>Next</Button>
+    </div>,
   );
   const input = page.getByRole("combobox", { name: "Profile" });
   await input.fill("  CAFE  ");
   expect(changed).not.toHaveBeenCalled();
-  await page.getByText("Save", { exact: true }).click();
+  await page.getByText("Next", { exact: true }).click();
   expect(changed).toHaveBeenCalledExactlyOnceWith("cafe");
-  expect(submitted.mock.calls[0]?.[0].get("profile")).toBe("cafe");
   await expect.element(input).toHaveValue("Café");
   await expect.element(input).not.toBeExpanded();
 });
 
 test("blur discards partial, unknown, disabled and ambiguous labels without changing selection", async () => {
-  const changed = vi.fn<(value: string) => void>();
+  using changed = vi.fn<(value: string) => void>();
   await page.render(
     <div style={{ display: "flex", alignItems: "flex-start", gap: 16 }}>
-      <AutocompleteField
+      <StatefulAutocomplete
         label="Profile"
         options={[...options, { value: "another-gmk", label: "GMK" }]}
-        defaultValue="cherry"
+        value="cherry"
         onValueChange={changed}
       />
       <Button>Next</Button>
@@ -803,14 +742,14 @@ test("blur discards partial, unknown, disabled and ambiguous labels without chan
 });
 
 test("multiple filtering adds exact matches on blur and clears the query after an explicit choice", async () => {
-  const changed = vi.fn<(values: ReadonlyArray<string>) => void>();
+  using changed = vi.fn<(values: ReadonlyArray<string>) => void>();
   await page.render(
     <>
-      <AutocompleteField
+      <StatefulAutocomplete
         label="Profiles"
         options={options}
         multiple
-        defaultValue={["cherry"]}
+        value={["cherry"]}
         onValueChange={changed}
       />
       <Button>Next</Button>
@@ -838,38 +777,27 @@ test("multiple filtering adds exact matches on blur and clears the query after a
   await expect.element(input).toHaveValue("Cherry, Café");
 });
 
-test("freeform mode commits unknown text, resolves known labels and submits or resets saved values", async () => {
-  const changed = vi.fn<(value: string) => void>();
-  const submitted = vi.fn<(data: FormData) => void>();
+test("freeform mode commits unknown text and resolves known labels", async () => {
+  using changed = vi.fn<(value: string) => void>();
   await page.render(
-    <form
-      style={{ display: "flex", alignItems: "flex-start", gap: 16 }}
-      onSubmit={(event) => {
-        event.preventDefault();
-        const data = new FormData(event.currentTarget);
-        submitted(data);
-      }}
-    >
-      <AutocompleteField
+    <div style={{ display: "flex", alignItems: "flex-start", gap: 16 }}>
+      <StatefulAutocomplete
         label="Profile"
-        name="profile"
         options={options}
         allowUnknown
         required
-        defaultValue="Custom"
+        value="Custom"
         onValueChange={changed}
       />
-      <Button type="submit">Save</Button>
-      <Button type="reset">Reset</Button>
-    </form>,
+      <Button>Next</Button>
+    </div>,
   );
   const input = page.getByRole("combobox", { name: "Profile" });
   await expect.element(input).toHaveValue("Custom");
   await input.fill("Another custom");
   expect(changed).not.toHaveBeenCalled();
-  await page.getByText("Save", { exact: true }).click();
+  await page.getByText("Next", { exact: true }).click();
   expect(changed).toHaveBeenCalledExactlyOnceWith("Another custom");
-  expect(submitted.mock.calls[0]?.[0].get("profile")).toBe("Another custom");
   await input.fill("KAT");
   await userEvent.keyboard("{Enter}");
   await expect.element(input).toHaveValue("Another custom");
@@ -880,42 +808,28 @@ test("freeform mode commits unknown text, resolves known labels and submits or r
   expect(changed).toHaveBeenLastCalledWith("Ch");
   await expect.element(input).toHaveValue("Ch");
   await input.fill("GMK");
-  await page.getByText("Save", { exact: true }).click();
+  await page.getByText("Next", { exact: true }).click();
   expect(changed).toHaveBeenLastCalledWith("gmk");
-  expect(submitted.mock.calls[1]?.[0].get("profile")).toBe("gmk");
   await input.fill("");
   await userEvent.keyboard("{Enter}");
   expect(changed).toHaveBeenLastCalledWith("");
   await expect.element(input).toHaveValue("");
-  await page.getByRole("button", { name: "Reset" }).click();
-  await expect.element(input).toHaveValue("Custom");
-  await page.getByRole("button", { name: "Save" }).click();
-  expect(submitted.mock.calls[2]?.[0].get("profile")).toBe("Custom");
 });
 
-test("multiple freeform values commit on Enter or blur and submit alongside known option values", async () => {
-  const changed = vi.fn<(values: ReadonlyArray<string>) => void>();
-  const submitted = vi.fn<(data: FormData) => void>();
+test("multiple freeform values commit on Enter or blur alongside known option values", async () => {
+  using changed = vi.fn<(values: ReadonlyArray<string>) => void>();
   await page.render(
-    <form
-      style={{ display: "flex", alignItems: "flex-start", gap: 16 }}
-      onSubmit={(event) => {
-        event.preventDefault();
-        const data = new FormData(event.currentTarget);
-        submitted(data);
-      }}
-    >
-      <AutocompleteField
+    <div style={{ display: "flex", alignItems: "flex-start", gap: 16 }}>
+      <StatefulAutocomplete
         label="Profiles"
-        name="profiles"
         options={options}
         multiple
         allowUnknown
-        defaultValue={["cherry", "custom"]}
+        value={["cherry", "custom"]}
         onValueChange={changed}
       />
-      <Button type="submit">Save</Button>
-    </form>,
+      <Button>Next</Button>
+    </div>,
   );
   const input = page.getByRole("combobox", { name: "Profiles" });
   await input.fill("another");
@@ -924,14 +838,8 @@ test("multiple freeform values commit on Enter or blur and submit alongside know
   expect(changed).toHaveBeenCalledExactlyOnceWith(["cherry", "custom", "another"]);
   await expect.element(input).toHaveValue("Cherry, custom, another");
   await input.fill("CAFE");
-  await page.getByText("Save", { exact: true }).click();
+  await page.getByText("Next", { exact: true }).click();
   expect(changed).toHaveBeenLastCalledWith(["cherry", "custom", "another", "cafe"]);
-  expect(submitted.mock.calls[0]?.[0].getAll("profiles")).toEqual([
-    "cherry",
-    "cafe",
-    "custom",
-    "another",
-  ]);
   await input.fill("custom");
   await userEvent.tab();
   expect(changed).toHaveBeenCalledTimes(2);
@@ -944,16 +852,16 @@ test("single, multiple, and freeform selections report their values", async () =
     { value: "gmk", label: "GMK" },
   ] as const satisfies ReadonlyArray<AutocompleteFieldOption>;
   type ProfileValue = (typeof typedOptions)[number]["value"];
-  const singleChanged = vi.fn<(value: ProfileValue | "") => void>();
-  const multipleChanged = vi.fn<(values: ReadonlyArray<ProfileValue>) => void>();
-  const freeformChanged = vi.fn<(value: string) => void>();
-  const freeformMultipleChanged = vi.fn<(values: ReadonlyArray<string>) => void>();
+  using singleChanged = vi.fn<(value: ProfileValue | "") => void>();
+  using multipleChanged = vi.fn<(values: ReadonlyArray<ProfileValue>) => void>();
+  using freeformChanged = vi.fn<(value: string) => void>();
+  using freeformMultipleChanged = vi.fn<(values: ReadonlyArray<string>) => void>();
   await page.render(
     <>
       <AutocompleteField
         label="Profile"
         options={typedOptions}
-        defaultValue="cherry"
+        value="cherry"
         onValueChange={(value) => {
           singleChanged(value);
         }}
@@ -962,7 +870,7 @@ test("single, multiple, and freeform selections report their values", async () =
         label="Profiles"
         options={typedOptions}
         multiple
-        defaultValue={["cherry"]}
+        value={["cherry"]}
         formatSelection={(selected) => {
           return selected.map((option) => option.label).join(", ");
         }}
@@ -974,7 +882,7 @@ test("single, multiple, and freeform selections report their values", async () =
         label="Freeform profile"
         options={typedOptions}
         allowUnknown
-        defaultValue="custom"
+        value="custom"
         onValueChange={(value) => {
           freeformChanged(value);
         }}
@@ -984,7 +892,7 @@ test("single, multiple, and freeform selections report their values", async () =
         options={typedOptions}
         allowUnknown
         multiple
-        defaultValue={["custom"]}
+        value={["custom"]}
         formatSelection={(selected) => {
           return selected.map((option) => option.label).join(", ");
         }}
