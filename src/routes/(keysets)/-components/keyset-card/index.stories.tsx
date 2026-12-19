@@ -116,6 +116,22 @@ export const Revision = meta.story({
   },
 });
 
+export const Material = meta.story({
+  args: {
+    keysetOverrides: {
+      profile: "MT3",
+      colorway: "Susuwatari",
+      material: "PBT",
+      non_default_material: "PBT",
+    },
+  },
+  play: async ({ canvas }) => {
+    const link = canvas.getByRole("link", { name: "MT3 PBT Susuwatari" });
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute("href", `/keysets/${katLich.id}/MT3%20Susuwatari`);
+  },
+});
+
 export const Narrow = Default.extend({
   args: { containerWidth: 220 },
 });

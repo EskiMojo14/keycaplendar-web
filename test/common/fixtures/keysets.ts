@@ -23,6 +23,7 @@ export const katLich: KeysetDetailData = {
   shipped: true,
   manufacturer: null,
   material: null,
+  non_default_material: null,
   revision: null,
   seed_color: "#493c59",
   keyset_colors: [
@@ -79,6 +80,7 @@ export const wsMizu: KeysetDetailData = {
   shipped: true,
   manufacturer: null,
   material: null,
+  non_default_material: null,
   revision: null,
   seed_color: "#2e516b",
   keyset_colors: [],

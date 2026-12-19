@@ -483,6 +483,25 @@ export const RevisionOnPhone = Revision.extend({
   globals: { viewport: { value: "mobile2", isRotated: false } },
 });
 
+export const Material = meta.story({
+  args: {
+    keyset: {
+      ...katLich,
+      profile: "MT3",
+      colorway: "Susuwatari",
+      material: "PBT",
+      non_default_material: "PBT",
+      thumbnail: katLichThumbnail,
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("heading", { name: "MT3 PBT Susuwatari", level: 1 }),
+    ).toBeVisible();
+    await expect(canvas.getByRole("img", { name: "MT3 Susuwatari keycaps" })).toBeVisible();
+  },
+});
+
 export const SignedOut = meta.story({
   args: {
     actions: <PublicDetailActions shareUrl={shareUrl} seedColor="#dfcde7" accentColor="#eec06e" />,

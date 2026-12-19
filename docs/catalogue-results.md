@@ -41,6 +41,14 @@ catalogue results. Profile changes affect inheriting sets without changing their
 individual `updated_at` timestamps. The sculpt is non-empty free text (for
 example `1-2-3-4-5`); the editor chooses its formatting. Defaults and overrides
 do not change profile filtering or grouping.
+A keyset's heading on cards, list items and its detail page names its material
+between the profile and colourway, such as `MT3 PBT Susuwatari`, when the
+keyset sets a material that differs from its profile's default. The view's
+`non_default_material` column gives that material, or null when the keyset
+inherits the default or matches it. URLs, page titles and image descriptions
+keep the name without the material, so setting one does not change a
+keyset's URL. Card and detail headings contain the same text, so they
+transition as one piece.
 Keyset details show **Cherry** in the profile specification when the profile's
 `cherry` flag is set; otherwise they show its name. The set title retains the
 profile name in both cases.
