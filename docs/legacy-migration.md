@@ -24,6 +24,66 @@ apply the current migrations first.
 A run refuses to delete more keysets than `--max-deletions` (25 by default),
 which protects against importing an incomplete read of the legacy data.
 
+### Running against production
+
+The **Import legacy data** workflow runs the import against production from
+GitHub Actions. Start it from the Actions tab; it is a dry run unless **Write
+the changes** is ticked. Before an import that writes, it dumps the database
+schema and data, because the Supabase plan has no backups, encrypts the dump
+with `BACKUP_PASSPHRASE`, and uploads it as a workflow artifact kept for 30
+days. The repository is public, so the dump is never uploaded unencrypted.
+Every run uploads the JSON report, which leaves out email addresses.
+
+It uses these settings on the `production` environment, alongside the
+repository's `SUPABASE_SECRET_KEY` secret and the existing
+`SUPABASE_PROJECT_REF` variable:
+
+| Name                             | Kind     | Value                                                                                                           |
+| -------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                   | Secret   | The project's session pooler connection string, on port 5432. Direct connections need IPv6, which runners lack. |
+| `BACKUP_PASSPHRASE`              | Secret   | A long random passphrase for the backups. Keep a copy outside GitHub; without it a backup cannot be decrypted.  |
+| `GCP_WORKLOAD_IDENTITY_PROVIDER` | Variable | The full resource name of the Workload Identity provider below.                                                 |
+| `GCP_SERVICE_ACCOUNT`            | Variable | The email of the service account below.                                                                         |
+
+The workflow reads Firebase through Workload Identity Federation, so no Google
+key is stored in GitHub. Set it up once in the `keycaplendar` Google Cloud
+project, allowing only this repository's `production` environment:
+
+```sh
+gcloud services enable iamcredentials.googleapis.com sts.googleapis.com --project=keycaplendar
+gcloud iam service-accounts create legacy-migration --project=keycaplendar
+for role in roles/datastore.viewer roles/firebaseauth.viewer; do
+  gcloud projects add-iam-policy-binding keycaplendar --role="$role" \
+    --member=serviceAccount:legacy-migration@keycaplendar.iam.gserviceaccount.com
+done
+gcloud iam workload-identity-pools create github --location=global --project=keycaplendar
+gcloud iam workload-identity-pools providers create-oidc keycaplendar-web \
+  --location=global --workload-identity-pool=github --project=keycaplendar \
+  --issuer-uri=https://token.actions.githubusercontent.com \
+  --attribute-mapping=google.subject=assertion.sub \
+  --attribute-condition="assertion.sub == 'repo:EskiMojo14/keycaplendar-web:environment:production'"
+gcloud iam service-accounts add-iam-policy-binding \
+  legacy-migration@keycaplendar.iam.gserviceaccount.com --project=keycaplendar \
+  --role=roles/iam.workloadIdentityUser \
+  --member="principal://iam.googleapis.com/projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/github/subject/repo:EskiMojo14/keycaplendar-web:environment:production"
+```
+
+Replace `PROJECT_NUMBER` with the project's number from
+`gcloud projects describe keycaplendar --format='value(projectNumber)'`. The
+provider's resource name is
+`projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/github/providers/keycaplendar-web`.
+
+To restore a backup, download its artifact and decrypt it with the passphrase:
+
+```sh
+gpg --decrypt production-backup.tar.gz.gpg | tar -xz
+```
+
+This gives `backup/schema.sql` and `backup/data.sql`. Restore them into a new
+project as Supabase's
+[backup restore guide](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore)
+describes, or restore the data of individual tables from `data.sql`.
+
 ## What a run changes
 
 Keysets keep their legacy IDs, and their legacy aliases become short IDs.
