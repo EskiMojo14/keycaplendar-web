@@ -38,6 +38,8 @@ permissions:
   "@tanstack/oracles":
     skills:
       [oracles-design, oracles-evaluate-review, oracles-explore, oracles-review, oracles-setup]
+  "@tanstack/react-hotkeys":
+    skills: true
   "@tanstack/react-router":
     skills: [react-router, router-query]
   "@tanstack/react-start":
