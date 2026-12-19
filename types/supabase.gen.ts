@@ -826,6 +826,7 @@ export type Database = {
           id: string;
           manufacturer: string | null;
           material: string | null;
+          non_default_material: string | null;
           notes: string | null;
           original_eta: string | null;
           original_eta_precision: Database["public"]["Enums"]["date_precision"] | null;
@@ -872,6 +873,7 @@ export type Database = {
           id: string;
           manufacturer: string | null;
           material: string | null;
+          non_default_material: string | null;
           notes: string | null;
           original_eta: string | null;
           original_eta_precision: Database["public"]["Enums"]["date_precision"] | null;
@@ -987,6 +989,7 @@ export type Database = {
           id: string;
           manufacturer: string | null;
           material: string | null;
+          non_default_material: string | null;
           notes: string | null;
           original_eta: string | null;
           original_eta_precision: Database["public"]["Enums"]["date_precision"] | null;
@@ -1085,6 +1088,7 @@ export type Database = {
           id: string;
           manufacturer: string | null;
           material: string | null;
+          non_default_material: string | null;
           notes: string | null;
           original_eta: string | null;
           original_eta_precision: Database["public"]["Enums"]["date_precision"] | null;
@@ -1139,6 +1143,7 @@ export type Database = {
           id: string;
           manufacturer: string | null;
           material: string | null;
+          non_default_material: string | null;
           notes: string | null;
           original_eta: string | null;
           original_eta_precision: Database["public"]["Enums"]["date_precision"] | null;
