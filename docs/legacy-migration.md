@@ -151,9 +151,12 @@ account.
 - A colourway ending in an R-number, such as `Burgundy r2`, becomes revision
   `r2`. A leading R-number, such as `R4 Accent Kits`, usually names a row and
   is kept.
+- `SA-R3` becomes SA with the sculpt `3-3-3-3-3-3`, and `SA-P` becomes SA
+  in PBT.
 - A profile ending in a catalogue material, such as `MT3 ABS` or
-  `WS Aluminum`, becomes the profile without it, and the material becomes the
-  keyset's, overriding the profile's default. So does a material at the start
+  `WS Aluminium`, becomes the profile without it, and the material becomes the
+  keyset's, overriding the profile's default. `Aluminum` is read as
+  Aluminium. So does a material at the start
   or end of a colourway, such as `PBT Glow` or `Hangul PBT`. Materials match
   whole words, ignoring case, so `ePBT` is not split. A colourway naming a
   different material from its profile is kept as it is.
@@ -194,7 +197,10 @@ the note.
   all leave it for review. Any other price, such as a one-line
   `GB price $180 USD`, also stays in the note for review. One issue per keyset
   lists every price left in its note.
-- `Sculpt: <rows>` sets the keyset's sculpt. Different sculpts in one note all
+- `Sculpt: <rows>` sets the keyset's sculpt, as does `Uniform R3` at the end
+  of a line, such as `Signature Plastics uniform R3`, which sets
+  `3-3-3-3-3-3`; the rest of that line stays in the note. A sculpt from the
+  note replaces one from the profile. Different sculpts in one note all
   stay in the note.
 - `<system> colors: <codes>` assigns colours in that system: `GMK`, `SP` or
   `Signature Plastics` for Signature Plastics ABS, `Pantone`, and `RAL`, whose

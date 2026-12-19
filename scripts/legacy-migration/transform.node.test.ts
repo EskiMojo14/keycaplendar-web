@@ -7,7 +7,7 @@ import {
   matchNames,
   parseColorway,
   parseLaunch,
-  splitMaterial,
+  readProfileDetails,
   thumbnailUrl,
   transformLegacyKeysets,
 } from "./transform";
@@ -277,17 +277,22 @@ describe("matchNames", () => {
   });
 });
 
-describe("splitMaterial", () => {
-  const materials = ["ABS", "PBT", "Aluminum"];
+describe("readProfileDetails", () => {
+  const materials = ["ABS", "PBT", "Aluminium"];
 
   it.each([
     ["MT3 ABS", "Susuwatari", { profile: "MT3", colorway: "Susuwatari", material: "ABS" }],
-    ["WS Aluminum", "Iceberg", { profile: "WS", colorway: "Iceberg", material: "Aluminum" }],
+    ["WS Aluminum", "Iceberg", { profile: "WS", colorway: "Iceberg", material: "Aluminium" }],
+    ["WS Aluminium", "Iceberg", { profile: "WS", colorway: "Iceberg", material: "Aluminium" }],
     ["Cherry", "BoW PBT", { profile: "Cherry", colorway: "BoW", material: "PBT" }],
     ["SA", "pbt Glow", { profile: "SA", colorway: "Glow", material: "PBT" }],
     ["MT3 PBT", "Foo PBT", { profile: "MT3", colorway: "Foo", material: "PBT" }],
   ])("splits %j and %j", (profile, colorway, expected) => {
-    expect(splitMaterial({ profile, colorway, materials })).toEqual({ ...expected, issues: [] });
+    expect(readProfileDetails({ profile, colorway, materials })).toEqual({
+      ...expected,
+      sculpt: null,
+      issues: [],
+    });
   });
 
   it.each([
@@ -297,19 +302,33 @@ describe("splitMaterial", () => {
     ["Cherry", "PBTastic"],
     ["Awekeys", "Full Metal: Wild Ice"],
   ])("leaves %j and %j without a separate material word", (profile, colorway) => {
-    expect(splitMaterial({ profile, colorway, materials })).toEqual({
+    expect(readProfileDetails({ profile, colorway, materials })).toEqual({
       profile,
       colorway,
       material: null,
+      sculpt: null,
+      issues: [],
+    });
+  });
+
+  it.each([
+    ["SA-R3", "1976", { colorway: "1976", sculpt: "3-3-3-3-3-3", material: null }],
+    ["SA R3", "Mizu PBT", { colorway: "Mizu", sculpt: "3-3-3-3-3-3", material: "PBT" }],
+    ["SA-P", "Stratus", { colorway: "Stratus", sculpt: null, material: "PBT" }],
+  ])("reads the %j variant of SA", (profile, colorway, expected) => {
+    expect(readProfileDetails({ profile, colorway, materials })).toEqual({
+      profile: "SA",
+      ...expected,
       issues: [],
     });
   });
 
   it("keeps a colourway naming a different material from the profile, for review", () => {
-    expect(splitMaterial({ profile: "MT3 ABS", colorway: "Foo PBT", materials })).toEqual({
+    expect(readProfileDetails({ profile: "MT3 ABS", colorway: "Foo PBT", materials })).toEqual({
       profile: "MT3",
       colorway: "Foo PBT",
       material: "ABS",
+      sculpt: null,
       issues: [expect.objectContaining({ reason: "legacy_material_conflict" })],
     });
   });
@@ -352,6 +371,20 @@ describe("transformLegacyKeysets", () => {
       material: "ABS",
     });
     expect(result.profiles.created).toEqual([]);
+  });
+
+  it("keeps a variant's sculpt unless the note gives one", () => {
+    const result = transformLegacyKeysets(
+      [
+        legacyKeyset({ profile: "SA-R3" }),
+        legacyKeyset({ id: "legacy-two", profile: "SA-R3", notes: "Sculpt: 3-3-3-3-3" }),
+      ],
+      { profiles: ["SA"], materials: [], designers: [], vendors: [], colours: new Map() },
+    );
+    expect(result.keysets.map((keyset) => keyset.columns.sculpt)).toEqual([
+      "3-3-3-3-3-3",
+      "3-3-3-3-3",
+    ]);
   });
 
   it("extracts note facts using the matched vendor names", () => {

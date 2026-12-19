@@ -199,6 +199,17 @@ export interface ListingDates {
 }
 
 const sculptLine = /^sculpt:?\s+(\S.*?)\.?$/i;
+// Ends a line such as `Signature Plastics uniform R3`.
+const uniformRow = /^(?<rest>.*?)\s*\buniform\s+r(?<row>\d)\.?$/i;
+
+/** The sculpt a line gives, and the rest of the line, which stays in the note. */
+function parseSculpt(line: string) {
+  const sculpt = sculptLine.exec(line)?.[1];
+  if (sculpt !== undefined) return { sculpt, rest: "" };
+  const uniform = uniformRow.exec(line)?.groups;
+  if (uniform) return { sculpt: Array(6).fill(uniform.row).join("-"), rest: uniform.rest! };
+  return undefined;
+}
 
 export interface NotePrice {
   /** The listing the price belongs to, by its index in the keyset's listings. */
@@ -369,11 +380,11 @@ export function extractNoteFacts({
   for (const lineIndex of priceLines) replacements.set(lineIndex, "");
   const candidates: Array<Candidate> = [];
 
-  const sculpts = new Map<number, string>();
+  const sculpts = new Map<number, { sculpt: string; rest: string }>();
   for (const [lineIndex, line] of lines.entries()) {
     if (priceLines.has(lineIndex)) continue;
-    const sculpt = sculptLine.exec(line)?.[1];
-    if (sculpt !== undefined) {
+    const sculpt = parseSculpt(line);
+    if (sculpt) {
       sculpts.set(lineIndex, sculpt);
       continue;
     }
@@ -417,9 +428,10 @@ export function extractNoteFacts({
   }
 
   // Several different sculpts make the note ambiguous, so they stay in it.
-  if (new Set(sculpts.values()).size === 1) {
-    facts.sculpt = sculpts.values().next().value;
-    for (const lineIndex of sculpts.keys()) replacements.set(lineIndex, "");
+  const sculptValues = new Set(Array.from(sculpts.values(), ({ sculpt }) => sculpt));
+  if (sculptValues.size === 1) {
+    [facts.sculpt] = sculptValues;
+    for (const [lineIndex, { rest }] of sculpts) replacements.set(lineIndex, rest);
   }
 
   // Each target takes one date of each kind; several make the note ambiguous.
