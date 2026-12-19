@@ -256,7 +256,11 @@ await deleteKeysets(supabase, deletions);
 const removedThumbnails = await removeUnusedThumbnails(supabase, replacedThumbnails);
 console.log(`Removed ${removedThumbnails} unused thumbnail copies.`);
 
-await raiseIssues(supabase, "keyset_id", plan.issues);
+// The import resolves these itself once the copy succeeds, so it reopens them
+// when a later copy fails.
+await raiseIssues(supabase, "keyset_id", plan.issues, {
+  reopen: new Set(["legacy_thumbnail_unavailable"]),
+});
 await resolveIssues(
   supabase,
   "legacy_thumbnail_unavailable",

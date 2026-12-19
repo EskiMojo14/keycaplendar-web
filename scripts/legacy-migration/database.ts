@@ -218,12 +218,14 @@ type IssueSubject = "keyset_id" | "vendor_name" | "designer_name";
 /**
  * Raises review issues, combining those with the same subject and reason. An
  * issue that already exists for the same subject and reason is left as it is,
- * including a resolved one.
+ * including a resolved one, unless its reason is in `reopen`: those are
+ * reopened with the new details.
  */
 export async function raiseIssues(
   supabase: AppSupabaseClient,
   subject: IssueSubject,
   issues: ReadonlyMap<string, ReadonlyArray<ReviewIssue>>,
+  { reopen = new Set() }: { reopen?: ReadonlySet<string> } = {},
 ) {
   const rows = [...issues].flatMap(([id, subjectIssues]) =>
     combineIssues(subjectIssues).map((issue): TablesInsert<"catalog_review_issues"> => ({
@@ -231,10 +233,22 @@ export async function raiseIssues(
       ...issue,
     })),
   );
-  await insertInBatches(rows, (batch) =>
+  const { reopened = [], kept = [] } = Object.groupBy(rows, (row) =>
+    reopen.has(row.reason) ? "reopened" : "kept",
+  );
+  await insertInBatches(kept, (batch) =>
     supabase
       .from("catalog_review_issues")
       .upsert(batch, { onConflict: `${subject},reason`, ignoreDuplicates: true })
+      .throwOnError(),
+  );
+  await insertInBatches(reopened, (batch) =>
+    supabase
+      .from("catalog_review_issues")
+      .upsert(
+        batch.map((row) => ({ ...row, resolved_at: null })),
+        { onConflict: `${subject},reason` },
+      )
       .throwOnError(),
   );
   return rows.length;
