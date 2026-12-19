@@ -263,9 +263,11 @@ describe("legacyNoteToMarkdown", () => {
   });
 });
 
-describe("extractNoteFacts prices", () => {
-  const reasons = (facts: ReturnType<typeof extract>) => facts.issues.map((issue) => issue.reason);
+function reasons(facts: ReturnType<typeof extract>) {
+  return facts.issues.map((issue) => issue.reason);
+}
 
+describe("extractNoteFacts prices", () => {
   it("reads a vendor's price list onto its listing", () => {
     const facts = extract(
       [
