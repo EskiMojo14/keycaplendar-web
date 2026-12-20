@@ -59,6 +59,12 @@ elsewhere. On large tablets it is centred within a 56.5rem maximum width,
 including 2rem horizontal padding. Laptops use 12.5rem side margins; desktops
 centre the content at a maximum width of 1024px. These widths and margins are
 relative to the space remaining beside the navigation rail.
+Browsing pages, such as keyset grids, use `contentWidth="wide"` to make more
+of wide windows: laptops keep the 2rem margins, and desktops centre the
+content at a maximum width of 100rem. Routes opt in with
+`staticData.contentWidth`; the deepest match that sets it wins. Explore, Search
+and My Sets are wide; reading pages, forms and management lists keep the
+default width.
 When `TabPanels` is a direct child of `main`, its transition boundary fills
 that space and its individual panels receive the margins and width instead.
 

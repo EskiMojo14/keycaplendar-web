@@ -131,6 +131,7 @@ declare module "@tanstack/react-router" {
     appBar?: RouteAppBarData;
     fab?: ReactElement | null;
     hideMobileNavigation?: boolean;
+    contentWidth?: "default" | "wide";
   }
 }
 
@@ -499,7 +500,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const { supabase, queryClient } = router.options.context;
   const [sessionAccount, setSessionAccount] = useState<AccountSource | null | undefined>(undefined);
-  const { appBar, fab, palette, initialAccount, hideMobileNavigation } = useMatches({
+  const { appBar, fab, palette, initialAccount, hideMobileNavigation, contentWidth } = useMatches({
     select: (matches) => {
       const accountFromServer = matches[0]?.context.account ?? null;
       if (
@@ -515,6 +516,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
           palette: undefined,
           initialAccount: accountFromServer,
           hideMobileNavigation: false,
+          contentWidth: undefined,
         };
       }
       const mergedAppBar = matches.reduce<RouteAppBarData | undefined>((previous, match) => {
@@ -535,6 +537,8 @@ export function RootLayout({ children }: { children: ReactNode }) {
         hideMobileNavigation: matches.some(
           (match) => match.status === "success" && match.staticData.hideMobileNavigation,
         ),
+        contentWidth: matches.findLast((match) => match.staticData.contentWidth !== undefined)
+          ?.staticData.contentWidth,
       };
     },
   });
@@ -600,6 +604,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
   return (
     <NavigationRailLayout
       data-palette={palette}
+      contentWidth={contentWidth}
       header={
         <RouteAppBar
           appBar={appBar}

@@ -162,6 +162,7 @@ export const Route = createFileRoute("/(keysets)/(explore)/{-$tab}")({
     };
   },
   staticData: {
+    contentWidth: "wide",
     appBar: {
       title: <Wordmark />,
       actions: <ExploreFilters />,

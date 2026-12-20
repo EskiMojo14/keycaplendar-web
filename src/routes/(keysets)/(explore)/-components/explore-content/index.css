@@ -52,12 +52,12 @@
   }
 
   @media (--laptop) {
-    margin-inline: 12.5rem;
+    margin-inline: var(--main-laptop-margin, 12.5rem);
   }
 
   @media (--desktop) {
     inline-size: 100%;
-    max-inline-size: 1024px;
+    max-inline-size: var(--main-desktop-max-inline-size, 1024px);
     margin-inline: auto;
     padding-inline: var(--main-margin);
   }

@@ -117,6 +117,7 @@ export const Route = createFileRoute("/(keysets)/search/")({
     };
   },
   staticData: {
+    contentWidth: "wide",
     appBar: {
       search: <SearchAppBar />,
       actions: <SearchSortAction />,

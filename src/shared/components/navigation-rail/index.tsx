@@ -211,6 +211,8 @@ export interface NavigationRailLayoutProps extends ComponentPropsWithRef<"div"> 
   header?: ReactNode;
   footer?: ReactNode;
   contentProps?: Omit<ComponentPropsWithRef<"main">, "children">;
+  /** `wide` lets browsing content, such as keyset grids, use more of wide windows. */
+  contentWidth?: "default" | "wide";
 }
 
 export function NavigationRailLayout({
@@ -220,6 +222,7 @@ export function NavigationRailLayout({
   children,
   className,
   contentProps,
+  contentWidth = "default",
   ...props
 }: NavigationRailLayoutProps) {
   return (
@@ -229,7 +232,11 @@ export function NavigationRailLayout({
         {header}
         <main
           {...contentProps}
-          {...layoutBem({ element: "main", extra: contentProps?.className })}
+          {...layoutBem({
+            element: "main",
+            modifiers: { wide: contentWidth === "wide" },
+            extra: contentProps?.className,
+          })}
           tabIndex={contentProps?.tabIndex ?? 0}
         >
           {children}

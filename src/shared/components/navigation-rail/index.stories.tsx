@@ -17,6 +17,7 @@ import {
   ExternalLinkNavigationItem,
   NavigationRail,
   NavigationRailLayout,
+  type NavigationRailLayoutProps,
   type NavigationRailProps,
 } from ".";
 
@@ -47,6 +48,7 @@ interface NavigationDemoProps extends NavigationRailProps {
   toggleNavigation?: boolean;
   alternateFab?: ReactElement;
   managementNavigation?: boolean;
+  contentWidth?: NavigationRailLayoutProps["contentWidth"];
 }
 
 interface NavigationStoryProviderProps {
@@ -61,6 +63,7 @@ function NavigationDemo({
   toggleNavigation = false,
   alternateFab,
   managementNavigation = false,
+  contentWidth,
   fab,
   ...props
 }: NavigationDemoProps) {
@@ -72,6 +75,7 @@ function NavigationDemo({
   const currentFab = showAlternateFab ? alternateFab : fab;
   return (
     <NavigationRailLayout
+      contentWidth={contentWidth}
       navigation={
         <NavigationRail
           {...props}
@@ -251,6 +255,11 @@ export const FiveDestinations = meta.story({
 
 export const LongLabels = meta.story({
   render: (args) => <NavigationDemo {...args} count={5} longLabels />,
+});
+
+/** Browsing content, such as keyset grids, opts into a wider maximum on laptops and desktops. */
+export const WideContent = meta.story({
+  render: (args) => <NavigationDemo {...args} contentWidth="wide" />,
 });
 
 export const DisabledDestination = meta.story({
