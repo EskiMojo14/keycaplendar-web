@@ -5,13 +5,19 @@ import { promiseAllKeyed } from "#/utils";
 
 import { createSecretClient, readSupabaseTarget } from "../supabase-target";
 import { type ColourHexLookup, defaultLookupPath, uploadColourHexLookup } from "./lookup";
-import { readPantoneChart, readRalClassicChart, readRalDesignBook } from "./sources";
+import {
+  readGmkChart,
+  readPantoneChart,
+  readRalClassicChart,
+  readRalDesignBook,
+  readSignaturePlasticsAbsChart,
+} from "./sources";
 
 const usage = `Usage: vpx ./scripts/colour-hex/build-lookup.ts [--output <file>] [--upload [--remote]]
 
-Downloads Pantone, RAL Classic and RAL Design hex approximations from third-party
-charts into a local lookup file (${defaultLookupPath} by default). Do not commit
-or publish it. --upload also stores it in the private colour-hex bucket of local
+Downloads GMK, Signature Plastics ABS, Pantone, RAL Classic and RAL Design hex
+approximations from third-party charts into a local lookup file
+(${defaultLookupPath} by default). Do not commit or publish it. --upload also stores it in the private colour-hex bucket of local
 Supabase, or with --remote of the project named by SUPABASE_URL,
 SUPABASE_SECRET_KEY and DATABASE_URL, for imports that run without the file.`;
 
@@ -37,6 +43,12 @@ async function download(url: string) {
 }
 
 const sources = await promiseAllKeyed({
+  GMK: download("https://matrixzj.github.io/docs/gmk-keycaps/ColorCodes/").then(async (response) =>
+    readGmkChart(await response.text()),
+  ),
+  "Signature Plastics ABS": download("https://matrixzj.github.io/docs/sa-keycaps/ColorCodes/").then(
+    async (response) => readSignaturePlasticsAbsChart(await response.text()),
+  ),
   Pantone: download(
     "https://columbiaomnistudio.com/pages/pantone-graphics-colors-hex-rgb-cmyk-chart",
   ).then(async (response) => readPantoneChart(await response.text())),

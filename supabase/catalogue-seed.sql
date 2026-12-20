@@ -1386,6 +1386,23 @@ VALUES
   ('Pantone', '4119 C', '#3f3843')
 ON CONFLICT (system_name, code) DO NOTHING;
 
+-- Palette colours need a hex value. Other codes get theirs from the colour hex
+-- lookup, which is not committed.
+INSERT INTO public.colors (system_name, code, hex)
+VALUES
+  ('GMK', 'WS1', NULL),
+  ('GMK', 'CR', NULL),
+  ('Signature Plastics ABS', 'WA', NULL),
+  ('Signature Plastics ABS', 'GTL', NULL),
+  ('Signature Plastics ABS', 'RA', NULL),
+  ('Signature Plastics ABS', 'VCJ', NULL),
+  ('Signature Plastics ABS', 'BFK', NULL),
+  ('Signature Plastics ABS', 'YDB', NULL),
+  ('Signature Plastics ABS', 'BFP', '#0073a2'),
+  ('Signature Plastics ABS', 'GD', '#63696a'),
+  ('Signature Plastics ABS', 'WCK', NULL)
+ON CONFLICT (system_name, code) DO NOTHING;
+
 INSERT INTO public.keyset_colors (keyset_id, system_name, color_code)
 SELECT seed.keyset_id, seed.system_name, seed.color_code
 FROM (VALUES

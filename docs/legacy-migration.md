@@ -26,8 +26,10 @@ which protects against importing an incomplete read of the legacy data.
 
 ### Colour hex values
 
-Colour codes the import adds have no hex value. To fill Pantone, RAL Classic
-and RAL Design hex values, build a local lookup and pass it to the import:
+No GMK, Signature Plastics, Pantone or RAL codes are seeded; the import adds
+the codes notes use, without hex values. To fill their hex values, build a
+local lookup from GMK, Signature Plastics ABS, Pantone, RAL Classic and RAL
+Design charts and pass it to the import:
 
 ```sh
 vpx ./scripts/colour-hex/build-lookup.ts
@@ -139,7 +141,7 @@ keyset's ID cannot be changed. Each run:
 - Adds missing profiles, designers and vendors. Names are matched to existing
   records ignoring case, spacing and punctuation; otherwise the most common
   legacy spelling is used. Also adds colour codes that notes use but the
-  catalogue lacks, without hex values.
+  catalogue lacks, without hex values, which the colour hex lookup fills.
 - Creates or updates each keyset whose legacy data differs from the database,
   writing the keyset, its designers and its listings in one transaction.
   Listings are matched by vendor, so listing IDs, prices and listing review
@@ -270,7 +272,7 @@ these review issues:
 | `legacy_sales_graph_unavailable` | Keyset             | The sales graph could not be copied to storage.                |
 | `legacy_note_vendor_unmatched`   | Keyset             | A dated note line names a vendor without exactly one listing.  |
 | `legacy_note_conflicting_dates`  | Keyset             | The note gives several ship dates or ETAs for one target.      |
-| `legacy_note_new_colours`        | Keyset             | The import added the note's colour codes to the catalogue.     |
+| `legacy_note_new_colours`        | Keyset             | The import added note colour codes that no colour chart lists. |
 | `legacy_note_prices_unread`      | Keyset             | A price list in the note was left for review.                  |
 
 Profiles cannot have review issues, so profile spelling variants appear only in

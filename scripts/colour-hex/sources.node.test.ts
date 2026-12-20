@@ -3,7 +3,13 @@ import { describe, expect, it } from "vite-plus/test";
 import { code } from "#/utils";
 
 import { matchMissingHex } from "./lookup";
-import { readPantoneChart, readRalClassicChart, readRalDesignBook } from "./sources";
+import {
+  readGmkChart,
+  readPantoneChart,
+  readRalClassicChart,
+  readRalDesignBook,
+  readSignaturePlasticsAbsChart,
+} from "./sources";
 
 describe("readPantoneChart", () => {
   it("reads linked and plain entries with lower-case hex", () => {
@@ -55,6 +61,42 @@ describe("readRalDesignBook", () => {
 
   it("rejects a book that is not a list", () => {
     expect(() => readRalDesignBook({})).toThrow("not a list");
+  });
+});
+
+describe("readGmkChart", () => {
+  it("reads each row's code and hex", () => {
+    const html = code.html`
+      <table><thead><tr><th>Code<th>R<th>G<th>B<th>Hex<tbody>
+      <tr><td style="text-align: center">GE1<td>235<td>212<td>0<td>#EBD400
+      <tr><td style="text-align: center">WS1<td>247<td>242<td>234<td>#f7f2ea
+      </table>
+    `;
+    expect(readGmkChart(html)).toEqual(
+      new Map([
+        ["GE1", "#ebd400"],
+        ["WS1", "#f7f2ea"],
+      ]),
+    );
+  });
+});
+
+describe("readSignaturePlasticsAbsChart", () => {
+  it("reads each row's code and hex, ignoring remarks after the code", () => {
+    const html = code.html`
+      <table><tr><th>Color Sample<th>Color Code<th>RGB Code<th>HEX Code<th>Color Chip
+      <tr><th>&#160;<th><b> RAC </b><th>164, 33, 27 &#173;<th>#A4211B<th><img alt="colorRAC" />
+      <tr><th>&#160;<th><b> YCA (glow) </b><th>194, 192, 169 &#173;<th>#c2c0a9<th><img alt="colorYCA" />
+      <tr><th>&#160;<th><b> RR <br />(No longer active)</b><th>202, 26, 14 &#173;<th>#ca1a0e<th><img alt="colorRR" />
+      </table>
+    `;
+    expect(readSignaturePlasticsAbsChart(html)).toEqual(
+      new Map([
+        ["RAC", "#a4211b"],
+        ["YCA", "#c2c0a9"],
+        ["RR", "#ca1a0e"],
+      ]),
+    );
   });
 });
 
