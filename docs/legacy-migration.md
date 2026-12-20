@@ -197,9 +197,10 @@ the note.
   all leave it for review. Any other price, such as a one-line
   `GB price $180 USD`, also stays in the note for review. One issue per keyset
   lists every price left in its note.
-- `Sculpt: <rows>` sets the keyset's sculpt, as does `Uniform R3` at the end
-  of a line, such as `Signature Plastics uniform R3`, which sets
-  `3-3-3-3-3-3`; the rest of that line stays in the note. A sculpt from the
+- `Sculpt: <rows>` sets the keyset's sculpt, as does a line that is only
+  `Uniform R3`, optionally after Signature Plastics' name, such as
+  `Signature Plastics uniform R3`, which sets `3-3-3-3-3-3`; the name stays in
+  the note. A sculpt from the
   note replaces one from the profile. Different sculpts in one note all
   stay in the note.
 - `<system> colors: <codes>` assigns colours in that system: `GMK`, `SP` or

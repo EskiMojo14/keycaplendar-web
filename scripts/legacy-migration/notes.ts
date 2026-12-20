@@ -199,15 +199,15 @@ export interface ListingDates {
 }
 
 const sculptLine = /^sculpt:?\s+(\S.*?)\.?$/i;
-// Ends a line such as `Signature Plastics uniform R3`.
-const uniformRow = /^(?<rest>.*?)\s*\buniform\s+r(?<row>\d)\.?$/i;
+// A line that is only `Uniform R3`, optionally after Signature Plastics' name.
+const uniformRow = /^(?:(?<rest>signature plastics|sp)\s+)?uniform\s+r(?<row>\d)\.?$/i;
 
 /** The sculpt a line gives, and the rest of the line, which stays in the note. */
 function parseSculpt(line: string) {
   const sculpt = sculptLine.exec(line)?.[1];
   if (sculpt !== undefined) return { sculpt, rest: "" };
   const uniform = uniformRow.exec(line)?.groups;
-  if (uniform) return { sculpt: Array(6).fill(uniform.row).join("-"), rest: uniform.rest! };
+  if (uniform) return { sculpt: Array(6).fill(uniform.row).join("-"), rest: uniform.rest ?? "" };
   return undefined;
 }
 
