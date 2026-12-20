@@ -1061,6 +1061,7 @@ export type Database = {
           p_exclude_regions?: boolean;
           p_exclude_vendors?: boolean;
           p_group_by?: string;
+          p_materials?: string[];
           p_profiles?: string[];
           p_query?: string;
           p_regions?: string[];

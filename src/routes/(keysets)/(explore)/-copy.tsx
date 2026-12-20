@@ -17,6 +17,7 @@ export const filters = {
     unshipped: "Unshipped",
     profiles: "Profiles",
     anyCherry: "Any Cherry",
+    materials: "Materials",
     regions: "Regions",
     vendors: "Vendors",
     designers: "Designers",

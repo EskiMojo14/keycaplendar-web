@@ -36,8 +36,8 @@ const supabase = createClient<Database>("https://explore.storybook.test", "story
 const endpoint = "https://explore.storybook.test/rest/v1/rpc/keyset_results";
 const favouritesEndpoint = "https://explore.storybook.test/rest/v1/user_keysets";
 const examples = [
-  { ...katLich, thumbnail: katLichThumbnail, group_count: 1 },
-  { ...wsMizu, shipped: null, thumbnail: wsMizuThumbnail, group_count: 1 },
+  { ...katLich, material: "PBT", thumbnail: katLichThumbnail, group_count: 1 },
+  { ...wsMizu, material: "ABS", shipped: null, thumbnail: wsMizuThumbnail, group_count: 1 },
 ];
 
 type ExploreStoryProps = ComponentProps<typeof ExploreContent>;
@@ -45,6 +45,7 @@ interface ResultRequest {
   p_group_by: string;
   p_sort_dir?: "asc" | "desc";
   p_profiles?: Array<string>;
+  p_materials?: Array<string>;
   p_regions?: Array<string>;
   p_exclude_regions?: boolean;
   p_vendors?: Array<string>;
@@ -80,6 +81,7 @@ function ExploreStory(args: ExploreStoryProps) {
     groupBy: args.groupBy,
     profiles: args.profiles,
     cherry: args.cherry,
+    materials: args.materials,
     regions: args.regions,
     excludeRegions: args.excludeRegions,
     vendors: args.vendors,
@@ -106,6 +108,7 @@ function ExploreStory(args: ExploreStoryProps) {
             filtersModified={
               selection.profiles !== undefined ||
               Boolean(selection.cherry) ||
+              selection.materials !== undefined ||
               selection.regions !== undefined ||
               Boolean(selection.excludeRegions) ||
               selection.vendors !== undefined ||
@@ -150,6 +153,10 @@ function ExploreStory(args: ExploreStoryProps) {
         onProfilesChange={(profiles) => {
           setSelection((previous) => ({ ...previous, profiles, cherry: false }));
           args.onProfilesChange(profiles);
+        }}
+        onMaterialsChange={(materials) => {
+          setSelection((previous) => ({ ...previous, materials }));
+          args.onMaterialsChange(materials);
         }}
         onCherryChange={(cherry) => {
           setSelection((previous) => ({ ...previous, profiles: undefined, cherry }));
@@ -220,6 +227,7 @@ const meta = preview.meta({
     onResetSort: fn(),
     onProfilesChange: fn(),
     onCherryChange: fn(),
+    onMaterialsChange: fn(),
     onRegionsChange: fn(),
     onExcludeRegionsChange: fn(),
     onVendorsChange: fn(),
@@ -259,6 +267,7 @@ const meta = preview.meta({
         const {
           p_group_by: groupBy,
           p_profiles: profiles,
+          p_materials: materials,
           p_regions: regions,
           p_exclude_regions: excludeRegions,
           p_vendors: vendors,
@@ -287,6 +296,7 @@ const meta = preview.meta({
               (savedCategories.includes("bought") && item.id === wsMizu.id)) &&
             (shipped === undefined || (item.shipped ?? false) === shipped) &&
             (profiles === undefined || profiles.includes(item.profile)) &&
+            (materials === undefined || materials.includes(item.material)) &&
             ((regions === undefined && vendors === undefined) ||
               listings.some(
                 (listing) =>
@@ -313,6 +323,9 @@ const meta = preview.meta({
           { name: "KAT", cherry: false },
           { name: "WS", cherry: true },
         ]),
+      ),
+      http.get("https://explore.storybook.test/rest/v1/materials", () =>
+        HttpResponse.json([{ name: "ABS" }, { name: "Aluminium" }, { name: "PBT" }]),
       ),
       http.get("https://explore.storybook.test/rest/v1/colors", () =>
         HttpResponse.json([
@@ -499,6 +512,27 @@ export const ProfileFiltering = meta.story({
       expect(canvas.queryByRole("heading", { name: "WS Mizu" })).not.toBeInTheDocument(),
     );
     await expect(args.onProfilesChange).toHaveBeenLastCalledWith(["KAT"]);
+    await expect(
+      canvas.getByRole("button", { name: "Sort and filter" }),
+    ).toHaveAccessibleDescription("Filters changed");
+  },
+});
+
+export const MaterialFiltering = meta.story({
+  play: async ({ canvas, userEvent, args }) => {
+    await expect(canvas.findByRole("heading", { name: "KAT Lich" })).resolves.toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Sort and filter" }));
+    await expect(canvas.findByRole("combobox", { name: "Materials" })).resolves.toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Select no Materials" }));
+    await expect(canvas.findByRole("heading", { name: "No matching sets" })).resolves.toBeVisible();
+    await userEvent.click(canvas.getByRole("combobox", { name: "Materials" }));
+    await userEvent.click(canvas.getByRole("option", { name: "PBT" }));
+    await userEvent.keyboard("{Escape}");
+    await expect(canvas.findByRole("heading", { name: "KAT Lich" })).resolves.toBeVisible();
+    await waitFor(() =>
+      expect(canvas.queryByRole("heading", { name: "WS Mizu" })).not.toBeInTheDocument(),
+    );
+    await expect(args.onMaterialsChange).toHaveBeenLastCalledWith(["PBT"]);
     await expect(
       canvas.getByRole("button", { name: "Sort and filter" }),
     ).toHaveAccessibleDescription("Filters changed");

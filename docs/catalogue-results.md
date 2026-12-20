@@ -22,7 +22,10 @@ unrestricted. Group totals reflect the remaining occurrences.
 Duplicate and blank URL selections are removed; selected values no longer in
 the catalogue remain visible and removable until the user clears them.
 Profile, designer, vendor and colour options include only entries linked to at
-least one set; regions come from listings. These choices cover the whole
+least one set; regions come from listings. Material options list every
+catalogue material, since sets also take their profile's default. The material
+filter matches a set's own material or, failing that, its profile's default;
+sets with neither match no selection. These choices cover the whole
 catalogue, regardless of the current tab or other filters. Paginated queries
 avoid Data API row limits, and regions are read through an invoker-security RPC.
 When grouping by designer, the designer filter retains only the selected

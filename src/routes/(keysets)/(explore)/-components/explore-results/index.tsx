@@ -35,6 +35,7 @@ export interface ExploreResultsProps {
   groupBy: KeysetGrouping;
   profiles?: ReadonlyArray<string>;
   cherry?: boolean;
+  materials?: ReadonlyArray<string>;
   regions?: ReadonlyArray<string>;
   excludeRegions?: boolean;
   vendors?: ReadonlyArray<string>;
@@ -61,6 +62,7 @@ export function ExploreResults(props: ExploreResultsProps) {
               props.groupBy,
               props.profiles,
               props.cherry,
+              props.materials,
               props.regions,
               props.excludeRegions,
               props.vendors,
@@ -120,6 +122,7 @@ function ResultsData({
   groupBy,
   profiles,
   cherry,
+  materials,
   regions,
   excludeRegions,
   vendors,
@@ -141,6 +144,7 @@ function ResultsData({
       sort,
       groupBy,
       profiles,
+      materials,
       regions,
       vendors,
       designers,
@@ -179,6 +183,7 @@ function ResultsData({
         title={
           profiles === undefined &&
           !cherry &&
+          materials === undefined &&
           regions === undefined &&
           vendors === undefined &&
           designers === undefined &&
