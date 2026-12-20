@@ -2,7 +2,12 @@ import type { Enums, Tables } from "#types/supabase";
 
 import type { ColourHexLookup } from "../colour-hex/lookup";
 import type { LegacyKeyset, LegacyVendor, RejectedSource } from "./legacy-source";
-import { extractNoteFacts, type KeysetColour, legacyNoteToMarkdown } from "./notes";
+import {
+  manufacturerColourSystem,
+  extractNoteFacts,
+  type KeysetColour,
+  legacyNoteToMarkdown,
+} from "./notes";
 
 type DatePrecision = Enums<"date_precision">;
 
@@ -468,8 +473,15 @@ export function readProfileDetails({
   return result;
 }
 
+export interface ProfileDefaults {
+  manufacturer: string | null;
+  material: string | null;
+}
+
 export interface ExistingCatalogue {
   profiles: Iterable<string>;
+  /** Defaults of existing profiles, by name. */
+  profileDefaults: ReadonlyMap<string, ProfileDefaults>;
   materials: Iterable<string>;
   designers: Iterable<string>;
   vendors: Iterable<string>;
@@ -488,14 +500,16 @@ export interface TransformResult {
 }
 
 /** Moves facts the note states into their columns, leaving the rest of the note. */
-function applyNoteFacts(
-  keyset: ImportedKeyset,
-  colourCatalogue: ReadonlyMap<string, ReadonlySet<string>>,
-) {
+function applyNoteFacts(keyset: ImportedKeyset, existing: ExistingCatalogue) {
+  const defaults = existing.profileDefaults.get(keyset.columns.profile);
   const facts = extractNoteFacts({
     notes: keyset.columns.notes,
     vendorKeys: keyset.listings.map((listing) => nameKey(listing.vendor_name)),
-    colourCatalogue,
+    colourCatalogue: existing.colours,
+    defaultColourSystem: manufacturerColourSystem({
+      manufacturer: defaults?.manufacturer ?? null,
+      material: keyset.material ?? defaults?.material ?? null,
+    }),
     nameKey,
   });
   keyset.columns.notes = facts.notes === null ? null : legacyNoteToMarkdown(facts.notes);
@@ -586,7 +600,7 @@ export function transformLegacyKeysets(
     keyset.designers = [...new Set(keyset.designers.map((name) => designers.resolve(name)))];
     for (const listing of keyset.listings)
       listing.vendor_name = vendors.resolve(listing.vendor_name);
-    applyNoteFacts(keyset, colourCatalogue);
+    applyNoteFacts(keyset, { ...existing, colours: colourCatalogue });
   }
 
   const colours = new Map<string, KeysetColour>();

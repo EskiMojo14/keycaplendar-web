@@ -118,6 +118,8 @@ const ralDesignCode = /^(\d{3})[ .](\d{2})[ .](\d{2})$/;
 
 const colourSystems: Array<{
   names: RegExp;
+  /** The material of the caps the codes describe, when the system is for one. */
+  material?: string;
   resolve: (code: string) => { system: string; code: string } | undefined;
 }> = [
   {
@@ -127,6 +129,7 @@ const colourSystems: Array<{
   },
   {
     names: /^(sp|signature plastics)$/i,
+    material: "ABS",
     resolve: (code) =>
       shortCode.test(code)
         ? { system: "Signature Plastics ABS", code: code.toUpperCase() }
@@ -168,10 +171,27 @@ export interface ColourStatement {
   unknown: Array<KeysetColour>;
 }
 
-type ColourSystem = (typeof colourSystems)[number];
+export type ColourSystem = (typeof colourSystems)[number];
 
 function findColourSystem(name: string) {
   return colourSystems.find((system) => system.names.test(name.replace(possessive, "")));
+}
+
+/**
+ * The colour system a manufacturer's codes belong to, for lists that give codes
+ * without naming a system. None when the manufacturer has no system, or its
+ * system is for a different material.
+ */
+export function manufacturerColourSystem({
+  manufacturer,
+  material,
+}: {
+  manufacturer: string | null;
+  material: string | null;
+}): ColourSystem | undefined {
+  const system = manufacturer === null ? undefined : findColourSystem(manufacturer);
+  if (system?.material && material !== null && material !== system.material) return undefined;
+  return system;
 }
 
 /**
@@ -191,9 +211,10 @@ function splitSystemPrefix(item: string): { system: ColourSystem; code: string }
 /**
  * The codes of a colour line with the system each belongs to: one system
  * before `colors`, or a plain `Colors:` list where a system before a code
- * carries on to the codes after it.
+ * carries on to the codes after it. Codes before any system in a list belong
+ * to `defaultSystem`, the keyset manufacturer's system.
  */
-function readColourItems(line: string) {
+function readColourItems(line: string, defaultSystem: ColourSystem | undefined) {
   const items: Array<{ system: ColourSystem; code: string }> = [];
   const single = colourLine.exec(line);
   const singleSystem = single && findColourSystem(single[1]!.trim());
@@ -206,7 +227,7 @@ function readColourItems(line: string) {
 
   const list = colourListLine.exec(line);
   if (!list) return undefined;
-  let system: ColourSystem | undefined;
+  let system = defaultSystem;
   for (const item of list[1]!.split(codeSeparator).filter(Boolean)) {
     const prefixed = splitSystemPrefix(item.trim());
     if (prefixed) system = prefixed.system;
@@ -218,15 +239,17 @@ function readColourItems(line: string) {
 
 /**
  * Reads `GMK colors: WS1, CR` and similar lines naming one colour system, and
- * `Colors: GMK L9, RAL 8019` lists naming a system before their codes.
+ * `Colors: GMK L9, RAL 8019` lists naming a system before their codes, or
+ * starting with codes in `defaultSystem`.
  * Returns `undefined` for lines it does not understand, including codes that do
  * not fit their system's format.
  */
 export function parseColourStatement(
   line: string,
   catalogue: ReadonlyMap<string, ReadonlySet<string>>,
+  defaultSystem?: ColourSystem,
 ): ColourStatement | undefined {
-  const items = readColourItems(line);
+  const items = readColourItems(line, defaultSystem);
   if (!items?.length) return undefined;
 
   const colours: Array<KeysetColour> = [];
@@ -406,12 +429,15 @@ export function extractNoteFacts({
   notes,
   vendorKeys,
   colourCatalogue,
+  defaultColourSystem,
   nameKey,
 }: {
   notes: string | null;
   /** Loose name keys of the keyset's listing vendors, in listing order. */
   vendorKeys: ReadonlyArray<string>;
   colourCatalogue: ReadonlyMap<string, ReadonlySet<string>>;
+  /** The system of codes a `Colors:` list gives without naming one. */
+  defaultColourSystem?: ColourSystem | undefined;
   nameKey: (name: string) => string;
 }): NoteFacts {
   const facts: NoteFacts = {
@@ -462,7 +488,7 @@ export function extractNoteFacts({
       continue;
     }
 
-    const colours = parseColourStatement(line, colourCatalogue);
+    const colours = parseColourStatement(line, colourCatalogue, defaultColourSystem);
     if (!colours) continue;
     facts.colours.push(...colours.colours);
     replacements.set(lineIndex, "");

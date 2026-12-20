@@ -525,6 +525,12 @@ SET cherry = true
 WHERE name IN ('GMK', 'ePBT', 'PBTfans', 'WS', 'Cherry', 'SWG', 'IFK')
   AND name IN (SELECT name FROM seed_profiles);
 
+-- Signature Plastics makes SA, DSA and DCS; a migration also creates them.
+UPDATE public.profiles
+SET default_manufacturer = 'Signature Plastics'
+WHERE name IN ('SA', 'DSA', 'DCS')
+  AND default_manufacturer IS NULL;
+
 INSERT INTO public.designers (username)
 VALUES
   ('JSaintS'),
