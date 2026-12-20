@@ -24,6 +24,23 @@ apply the current migrations first.
 A run refuses to delete more keysets than `--max-deletions` (25 by default),
 which protects against importing an incomplete read of the legacy data.
 
+### Colour hex values
+
+Colour codes the import adds have no hex value. To fill Pantone, RAL Classic
+and RAL Design hex values, build a local lookup and pass it to the import:
+
+```sh
+vpx ./scripts/colour-hex/build-lookup.ts
+vpx ./scripts/legacy-migration/index.ts --colour-hex colour-hex.json.local
+```
+
+The lookup holds approximations downloaded from third-party charts that do not
+grant reuse, so it is gitignored and must not be committed or published. Only
+the hex values of codes in the catalogue reach the database. The import, and
+`vpx ./scripts/colour-hex/fill.ts` on its own, fill only colours without a hex,
+so values set by editors are kept. `fill.ts` reports without `--apply` and
+takes `--remote` with `DATABASE_URL` for a hosted project.
+
 ### Running against production
 
 The **Import legacy data** workflow runs the import against production from

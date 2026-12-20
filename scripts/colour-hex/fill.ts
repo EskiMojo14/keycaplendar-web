@@ -1,0 +1,46 @@
+import * as util from "node:util";
+
+import * as v from "valibot";
+
+import { connectDatabase } from "#e2e/fixtures/database";
+import { getLocalSupabase } from "#e2e/fixtures/local-supabase";
+
+import { defaultLookupPath, fillMissingHex, readColourHexLookup } from "./lookup";
+
+const usage = `Usage: vpx ./scripts/colour-hex/fill.ts [--apply] [--remote] [--lookup <file>]
+
+Gives catalogue colours without a hex the value from a lookup file
+(${defaultLookupPath} by default), keeping hex values already set. Without
+--apply, reports what would change. Targets local Supabase unless --remote is
+given, which reads DATABASE_URL.`;
+
+const { values: options } = util.parseArgs({
+  options: {
+    apply: { type: "boolean", default: false },
+    remote: { type: "boolean", default: false },
+    lookup: { type: "string", default: defaultLookupPath },
+    help: { type: "boolean", default: false },
+  },
+  strict: true,
+});
+
+if (options.help) {
+  console.log(usage);
+  process.exit(0);
+}
+
+// Tooling may read the process environment directly; see AGENTS.md.
+const databaseUrl = options.remote
+  ? v.parse(v.pipe(v.string(), v.url()), process.env.DATABASE_URL)
+  : getLocalSupabase().databaseUrl;
+
+const lookup = await readColourHexLookup(options.lookup);
+await using db = await connectDatabase(databaseUrl);
+const { found, missing } = await fillMissingHex(db, { lookup, apply: options.apply });
+
+console.log(`${options.apply ? "Filled" : "Would fill"} ${found.length} colours.`);
+for (const colour of found) console.log(`  ${colour.system_name} ${colour.code}: ${colour.hex}`);
+if (missing.length) {
+  console.log(`Not in the lookup (${missing.length}):`);
+  for (const colour of missing) console.log(`  ${colour.system_name} ${colour.code}`);
+}
