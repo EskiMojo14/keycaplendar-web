@@ -34,13 +34,22 @@ export async function readCurrentState(
   db: DatabaseClient,
   signal: AbortSignal,
 ): Promise<CurrentState> {
-  const [keysets, profiles, materials, designers, vendors, colours, importedIds, accounts] =
-    await Promise.all([
-      batchQuery(
-        supabase
-          .from("keysets")
-          .select(
-            `id, short_id, profile, colorway, revision, status_override, ic_date, gb_launch,
+  const [
+    keysets,
+    profiles,
+    materials,
+    designers,
+    vendors,
+    colourSystems,
+    colours,
+    importedIds,
+    accounts,
+  ] = await Promise.all([
+    batchQuery(
+      supabase
+        .from("keysets")
+        .select(
+          `id, short_id, profile, colorway, revision, status_override, ic_date, gb_launch,
           gb_launch_precision, gb_end, thumbnail, seed_color, details, sales_graph,
           sales_graph_third_party, notes, shipped, ship_date, ship_date_precision, eta,
           eta_precision, sculpt, material,
@@ -49,23 +58,24 @@ export async function readCurrentState(
           kit_prices(name, amount, currency, listings(vendor_name)),
           listings(listing_id, vendor_name, url, regions, gb_end, ship_date,
             ship_date_precision, eta, eta_precision)`,
-          )
-          .order("id"),
-        signal,
-      ),
-      batchQuery(supabase.from("profiles").select("name").order("name"), signal),
-      batchQuery(supabase.from("materials").select("name").order("name"), signal),
-      batchQuery(supabase.from("designers").select("username").order("username"), signal),
-      batchQuery(supabase.from("vendors").select("name").order("name"), signal),
-      batchQuery(
-        supabase.from("colors").select("system_name, code").order("system_name").order("code"),
-        signal,
-      ),
-      readImportedIds(db),
-      db.sql<{ email: string }>`
+        )
+        .order("id"),
+      signal,
+    ),
+    batchQuery(supabase.from("profiles").select("name").order("name"), signal),
+    batchQuery(supabase.from("materials").select("name").order("name"), signal),
+    batchQuery(supabase.from("designers").select("username").order("username"), signal),
+    batchQuery(supabase.from("vendors").select("name").order("name"), signal),
+    batchQuery(supabase.from("color_systems").select("name").order("name"), signal),
+    batchQuery(
+      supabase.from("colors").select("system_name, code").order("system_name").order("code"),
+      signal,
+    ),
+    readImportedIds(db),
+    db.sql<{ email: string }>`
       SELECT DISTINCT lower(email) AS email FROM auth.users WHERE email IS NOT NULL
     `,
-    ]);
+  ]);
 
   return {
     keysets: new Map(
@@ -87,14 +97,32 @@ export async function readCurrentState(
     materials: new Set(materials.map((material) => material.name)),
     designers: new Set(designers.map((designer) => designer.username)),
     vendors: new Set(vendors.map((vendor) => vendor.name)),
-    colours: colours.reduce((systems, colour) => {
-      const codes = systems.get(colour.system_name) ?? new Set<string>();
-      systems.set(colour.system_name, codes.add(colour.code));
-      return systems;
-    }, new Map<string, Set<string>>()),
+    colours: colourCatalogue({
+      systems: colourSystems.map((system) => system.name),
+      colours: colours.map((colour) => ({ system: colour.system_name, code: colour.code })),
+    }),
     importedIds,
     accountEmails: new Set(accounts.rows.map((row) => row.email)),
   };
+}
+
+/**
+ * Colour codes by system. Every system is included, even one without codes
+ * yet, such as RAL, so notes can add its first codes.
+ */
+export function colourCatalogue({
+  systems,
+  colours,
+}: {
+  systems: Iterable<string>;
+  colours: Iterable<{ system: string; code: string }>;
+}) {
+  const catalogue = new Map(Array.from(systems, (system) => [system, new Set<string>()]));
+  for (const { system, code } of colours) {
+    const codes = catalogue.get(system) ?? new Set<string>();
+    catalogue.set(system, codes.add(code));
+  }
+  return catalogue;
 }
 
 const insertBatchSize = 500;
