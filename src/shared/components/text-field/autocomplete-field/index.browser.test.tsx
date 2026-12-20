@@ -196,6 +196,109 @@ test("a long list is capped at eight rows and scrolls to later choices", async (
   await expect.element(input).toHaveValue("Profile 8");
 });
 
+function renderedOptions() {
+  return document.querySelectorAll('[role="option"]').length;
+}
+
+function activeOption(input: Element) {
+  const id = input.getAttribute("aria-activedescendant");
+  return id ? document.getElementById(id) : null;
+}
+
+test("large lists render only nearby options and keep the active option rendered", async () => {
+  await page.viewport(1000, 900);
+  const manyOptions = Array.from({ length: 1000 }, (_, index) => ({
+    value: `designer-${index}`,
+    label: `Designer ${index}`,
+  }));
+  await page.render(
+    <div style={{ position: "fixed", top: 24, left: 16 }}>
+      <StatefulAutocomplete onValueChange={noop} value="" label="Designer" options={manyOptions} />
+    </div>,
+  );
+  expect(renderedOptions()).toBeLessThan(30);
+
+  const input = page.getByRole("combobox", { name: "Designer" });
+  await input.click();
+  const listbox = page.getByRole("listbox", { name: "Designer" });
+  await expect.element(listbox).toBeVisible();
+  await expect.element(page.getByRole("option", { name: "Designer 7", exact: true })).toBeVisible();
+  expect(renderedOptions()).toBeLessThan(30);
+
+  for (let step = 0; step < 20; step += 1) await userEvent.keyboard("{PageDown}");
+  const active = activeOption(input.element());
+  expect(active).not.toBeNull();
+  const position = Number(active?.getAttribute("aria-posinset"));
+  expect(position).toBeGreaterThan(100);
+  expect(active).toHaveAttribute("aria-setsize", "1000");
+  await expect
+    .poll(() => {
+      const popupBounds = listbox.element().getBoundingClientRect();
+      const activeBounds = active?.getBoundingClientRect();
+      return (
+        !!activeBounds &&
+        activeBounds.top >= popupBounds.top - 1 &&
+        activeBounds.bottom <= popupBounds.bottom + 1
+      );
+    })
+    .toBe(true);
+  expect(renderedOptions()).toBeLessThan(40);
+
+  await userEvent.keyboard("{Enter}");
+  await expect.element(input).toHaveValue(`Designer ${position - 1}`);
+});
+
+test("virtualized options stay in their labelled group", async () => {
+  await page.viewport(1000, 900);
+  const groupedOptions = ["Alpha", "Beta", "Gamma"].flatMap((group) =>
+    Array.from({ length: 100 }, (_, index) => ({
+      value: `${group}-${index}`,
+      label: `${group} ${index}`,
+      group,
+    })),
+  );
+  await page.render(
+    <div style={{ position: "fixed", top: 24, left: 16 }}>
+      <StatefulAutocomplete onValueChange={noop} value="" label="Colour" options={groupedOptions} />
+    </div>,
+  );
+  const input = page.getByRole("combobox", { name: "Colour" });
+  await input.click();
+  await expect
+    .element(page.getByRole("group", { name: "Alpha" }).getByRole("option", { name: "Alpha 0" }))
+    .toBeVisible();
+
+  for (let step = 0; step < 20; step += 1) await userEvent.keyboard("{PageDown}");
+  const active = activeOption(input.element());
+  expect(active).toHaveAccessibleName(/^Beta/);
+  expect(active?.closest('[role="group"]')).toHaveAccessibleName("Beta");
+});
+
+test("the hidden native select mirrors only the selected values", async () => {
+  const manyOptions = Array.from({ length: 200 }, (_, index) => ({
+    value: `vendor-${index}`,
+    label: `Vendor ${index}`,
+  }));
+  const result = await page.render(
+    <form>
+      <StatefulAutocomplete
+        onValueChange={noop}
+        multiple
+        value={["vendor-3", "vendor-150"]}
+        label="Vendors"
+        options={manyOptions}
+        required
+      />
+    </form>,
+  );
+  const select = result.container.querySelector("select");
+  expect([...(select?.options ?? [])].map((option) => option.value)).toEqual([
+    "vendor-3",
+    "vendor-150",
+  ]);
+  expect(select?.checkValidity()).toBe(true);
+});
+
 test("the list opens above a field near the bottom of a small viewport", async () => {
   await page.viewport(375, 500);
   const manyOptions = Array.from({ length: 20 }, (_, index) => ({

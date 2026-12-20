@@ -21,9 +21,52 @@
       position-try-fallbacks: flip-inline;
     }
 
+    /* The virtualizer adds the menu's 2px vertical padding around its rows. */
+    &.menu-sheet {
+      padding-block: 0;
+    }
+
     &.menu-sheet,
     &.menu-sheet:is(:popover-open, .\:popover-open) {
       translate: none;
+    }
+  }
+
+  &__rows {
+    position: relative;
+    inline-size: 100%;
+  }
+
+  /* Groups only label their options; rows are positioned by the list. */
+  &__group {
+    display: contents;
+  }
+
+  &__row {
+    position: absolute;
+    inset-inline: 0;
+    display: flow-root;
+
+    /*
+     * Each option is alone in its row, so the menu's first/last-child corners would round every
+     * option. Group positions decide the medium corners instead, as in an unvirtualized menu.
+     */
+    > .autocomplete-field__option.menu-item.menu-item:not([hidden]) {
+      border-radius: var(--md-sys-shape-extra-small);
+
+      &[data-group-start] {
+        border-start-start-radius: var(--md-sys-shape-medium);
+        border-start-end-radius: var(--md-sys-shape-medium);
+      }
+
+      &[data-group-end] {
+        border-end-start-radius: var(--md-sys-shape-medium);
+        border-end-end-radius: var(--md-sys-shape-medium);
+      }
+
+      &[aria-selected="true"] {
+        border-radius: var(--md-sys-shape-medium);
+      }
     }
   }
 
@@ -32,13 +75,6 @@
     padding: 16px;
     font: var(--md-sys-typescale-body-large);
     letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
-  }
-
-  &__group {
-    min-inline-size: 0;
-    margin: 0;
-    padding: 0;
-    border: 0;
   }
 
   &__group-label {

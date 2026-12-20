@@ -1,5 +1,11 @@
+import {
+  defaultRangeExtractor,
+  observeElementRect,
+  useVirtualizer,
+  type VirtualItem,
+} from "@tanstack/react-virtual";
 import { radEventListeners } from "rad-event-listeners";
-import { Fragment, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { KeyboardEventHandler, ReactNode } from "react";
 import { mergeProps } from "react-aria/mergeProps";
 import { useButton } from "react-aria/useButton";
@@ -99,13 +105,63 @@ export type AutocompleteFieldProps<TValue extends string = string> =
     );
 
 type AutocompleteState = ComboBoxState<AutocompleteFieldOption, "single" | "multiple">;
+type LayoutDelegate = NonNullable<Parameters<typeof useComboBox>[0]["layoutDelegate"]>;
+
+/** Rows of the virtualized suggestion list: group headings and the options that follow them. */
+type SuggestionRow =
+  | { kind: "heading"; key: string; group: string | undefined; divider: boolean }
+  | {
+      kind: "option";
+      key: string;
+      option: AutocompleteFieldOption;
+      groupStart: boolean;
+      groupEnd: boolean;
+    };
+
+// Estimates only place unmeasured rows; rendered rows are measured.
+const estimatedOptionSize = 48;
+const estimatedHeadingSize = 36;
+const estimatedDividerSize = 17;
+const listPadding = 2;
+// A closed popup has no size, so render the rows it shows when opened at its tallest.
+const closedListHeight = 8 * 56 + 2 * listPadding;
+
+function estimateRowSize(row: SuggestionRow | undefined) {
+  if (row?.kind !== "heading") return estimatedOptionSize;
+  return (
+    (row.group === undefined ? 0 : estimatedHeadingSize) + (row.divider ? estimatedDividerSize : 0)
+  );
+}
+
+function rowGroup(row: SuggestionRow | undefined) {
+  return row?.kind === "heading" ? row.group : row?.option.group;
+}
+
+/** Splits rendered rows into consecutive runs from the same group, so options keep their group. */
+function groupRuns(items: Array<VirtualItem>, rows: Array<SuggestionRow>) {
+  const runs: Array<{ group: string | undefined; items: Array<VirtualItem> }> = [];
+  for (const item of items) {
+    const group = rowGroup(rows[item.index]);
+    const previous = runs.at(-1);
+    if (previous && previous.group === group) previous.items.push(item);
+    else runs.push({ group, items: [item] });
+  }
+  return runs;
+}
 
 interface AutocompleteFieldOptionItemProps {
   option: AutocompleteFieldOption;
   state: AutocompleteState;
+  groupStart: boolean;
+  groupEnd: boolean;
 }
 
-function AutocompleteFieldOptionItem({ option, state }: AutocompleteFieldOptionItemProps) {
+function AutocompleteFieldOptionItem({
+  option,
+  state,
+  groupStart,
+  groupEnd,
+}: AutocompleteFieldOptionItemProps) {
   const ref = useRef<HTMLButtonElement>(null);
   const { optionProps, labelProps, isSelected, isDisabled, isFocused } = useOption(
     { key: option.value },
@@ -125,6 +181,8 @@ function AutocompleteFieldOptionItem({ option, state }: AutocompleteFieldOptionI
       type="button"
       disabled={isDisabled}
       data-active={isFocused || undefined}
+      data-group-start={groupStart || undefined}
+      data-group-end={groupEnd || undefined}
     >
       {ripple}
       <span
@@ -225,7 +283,6 @@ export function AutocompleteField<const TValue extends string = string>(
       ? props.formatSelection(selectedOptions)
       : props.formatSelection(knownSelected);
   }
-  const unknownValues = values.filter((value) => !optionMap.has(value));
   const disabledKeys = options.filter((option) => option.disabled).map((option) => option.value);
   const optionGroups = new Map<string | undefined, Array<AutocompleteFieldOption<TValue>>>();
   for (const option of options) {
@@ -276,6 +333,73 @@ export function AutocompleteField<const TValue extends string = string>(
     isDisabled: disabled,
     isReadOnly: blocked,
   });
+  const visibleGroups = new Map<string | undefined, Array<AutocompleteFieldOption>>();
+  for (const item of state.collection) {
+    if (!item.value) continue;
+    const group = item.value.group;
+    const items = visibleGroups.get(group) ?? [];
+    items.push(item.value);
+    visibleGroups.set(group, items);
+  }
+  const rows: Array<SuggestionRow> = [];
+  const rowIndexes = new Map<string, number>();
+  for (const [groupIndex, [group, items]] of [...visibleGroups].entries()) {
+    if (group !== undefined || groupIndex > 0) {
+      rows.push({ kind: "heading", key: `group:${group ?? ""}`, group, divider: groupIndex > 0 });
+    }
+    for (const [index, option] of items.entries()) {
+      rowIndexes.set(option.value, rows.length);
+      rows.push({
+        kind: "option",
+        key: option.value,
+        option,
+        groupStart: index === 0,
+        groupEnd: index === items.length - 1,
+      });
+    }
+  }
+  const focusedKey = state.selectionManager.focusedKey;
+  const focusedRow = focusedKey === null ? undefined : rowIndexes.get(String(focusedKey));
+  // Large option lists render only the rows near the visible part of the popup.
+  // oxlint-disable-next-line react/incompatible-library -- Keep the mutable virtualizer inside this non-memoized component.
+  const virtualizer = useVirtualizer<HTMLDivElement, HTMLDivElement>({
+    count: rows.length,
+    getScrollElement: () => popupRef.current,
+    getItemKey: (index) => rows[index]?.key ?? index,
+    estimateSize: (index) => estimateRowSize(rows[index]),
+    paddingStart: listPadding,
+    paddingEnd: listPadding,
+    overscan: 6,
+    // Hidden rows measure as zero, which would make every row look visible and render them all.
+    measureElement: (element) =>
+      element.getBoundingClientRect().height ||
+      estimateRowSize(rows[Number((element as HTMLElement).dataset.index)]),
+    observeElementRect: (instance, onChange) =>
+      observeElementRect(instance, (rect) =>
+        onChange(rect.height ? rect : { ...rect, height: closedListHeight }),
+      ),
+    rangeExtractor: (range) => {
+      const indexes = defaultRangeExtractor(range);
+      if (focusedRow === undefined || indexes.includes(focusedRow)) return indexes;
+      // `aria-activedescendant` must always reference a rendered option.
+      return [...indexes, focusedRow].toSorted((a, b) => a - b);
+    },
+  });
+  // Page Up and Page Down measure rows from the virtualizer, as most rows are not rendered.
+  const layoutDelegate: LayoutDelegate = {
+    getItemRect: (key) => {
+      const index = rowIndexes.get(String(key));
+      const row = index === undefined ? undefined : virtualizer.measurementsCache[index];
+      return row ? { x: 0, y: row.start, width: 0, height: row.size } : null;
+    },
+    getVisibleRect: () => ({
+      x: 0,
+      y: virtualizer.scrollOffset ?? 0,
+      width: 0,
+      height: virtualizer.scrollRect?.height ?? 0,
+    }),
+    getContentSize: () => ({ width: 0, height: virtualizer.getTotalSize() }),
+  };
   const { inputProps, buttonProps, listBoxProps } = useComboBox(
     {
       id,
@@ -285,6 +409,7 @@ export function AutocompleteField<const TValue extends string = string>(
       buttonRef,
       listBoxRef: popupRef,
       popoverRef: rootRef,
+      layoutDelegate,
       isDisabled: disabled,
       isReadOnly: blocked,
       shouldFocusWrap: false,
@@ -304,18 +429,12 @@ export function AutocompleteField<const TValue extends string = string>(
       "aria-labelledby": undefined,
       // The popover stays mounted for exit motion; opening sets MD3's initial virtual focus.
       autoFocus: false,
+      isVirtualized: true,
+      layoutDelegate,
     },
     state,
     popupRef,
   );
-  const visibleGroups = new Map<string | undefined, Array<AutocompleteFieldOption>>();
-  for (const item of state.collection) {
-    if (!item.value) continue;
-    const group = item.value.group;
-    const items = visibleGroups.get(group) ?? [];
-    items.push(item.value);
-    visibleGroups.set(group, items);
-  }
   const { overlayProps } = useOverlay(
     {
       isOpen: state.isOpen,
@@ -578,25 +697,66 @@ export function AutocompleteField<const TValue extends string = string>(
         aria-hidden={!state.isOpen}
         data-keyboard-navigation={state.isOpen ? isFocusVisible : undefined}
       >
-        {Array.from(visibleGroups, ([group, items], index) => (
-          <Fragment key={group === undefined ? "ungrouped" : `group:${group}`}>
-            {index > 0 && (
-              <hr {...autocompleteFieldBem({ element: "divider" })} aria-hidden="true" />
-            )}
-            {group === undefined ? (
-              items.map((option) => (
-                <AutocompleteFieldOptionItem key={option.value} option={option} state={state} />
-              ))
+        <div
+          {...autocompleteFieldBem({ element: "rows" })}
+          role="presentation"
+          style={{ blockSize: virtualizer.getTotalSize() }}
+        >
+          {groupRuns(virtualizer.getVirtualItems(), rows).map(({ group, items }) => {
+            const rendered = items.map((item) => {
+              const row = rows[item.index];
+              if (!row) return null;
+              return (
+                <div
+                  key={item.key}
+                  {...autocompleteFieldBem({ element: "row" })}
+                  ref={virtualizer.measureElement}
+                  role="presentation"
+                  data-index={item.index}
+                  style={{ insetBlockStart: item.start }}
+                >
+                  {row.kind === "heading" ? (
+                    <>
+                      {row.divider && (
+                        <hr {...autocompleteFieldBem({ element: "divider" })} aria-hidden="true" />
+                      )}
+                      {row.group !== undefined && (
+                        <div
+                          {...autocompleteFieldBem({ element: "group-label" })}
+                          aria-hidden="true"
+                        >
+                          {row.group}
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <AutocompleteFieldOptionItem
+                      option={row.option}
+                      state={state}
+                      groupStart={row.groupStart}
+                      groupEnd={row.groupEnd}
+                    />
+                  )}
+                </div>
+              );
+            });
+            const firstKey = items[0]?.key ?? "";
+            return group === undefined ? (
+              rendered
             ) : (
-              <fieldset {...autocompleteFieldBem({ element: "group" })}>
-                <legend {...autocompleteFieldBem({ element: "group-label" })}>{group}</legend>
-                {items.map((option) => (
-                  <AutocompleteFieldOptionItem key={option.value} option={option} state={state} />
-                ))}
-              </fieldset>
-            )}
-          </Fragment>
-        ))}
+              // Rows stay positioned by the list; the group only labels the options it contains.
+              <div
+                key={`group:${String(firstKey)}`}
+                {...autocompleteFieldBem({ element: "group" })}
+                // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- A fieldset's legend and box would break the virtual layout.
+                role="group"
+                aria-label={group}
+              >
+                {rendered}
+              </div>
+            );
+          })}
+        </div>
         {!state.collection.size && (
           <output {...autocompleteFieldBem({ element: "empty" })}>{emptyText}</output>
         )}
@@ -640,14 +800,10 @@ export function AutocompleteField<const TValue extends string = string>(
         }}
       >
         {!multiple && <option value="">{placeholder || label}</option>}
-        {options.map((option) => (
-          <option key={option.value} value={option.value} disabled={option.disabled}>
-            {option.label}
-          </option>
-        ))}
-        {unknownValues.map((value) => (
-          <option key={value} value={value}>
-            {value}
+        {/* Validation only needs the selected values; mirroring every option would be costly. */}
+        {selectedOptions.map(({ value: selected, label: selectedLabel }) => (
+          <option key={selected} value={selected}>
+            {selectedLabel}
           </option>
         ))}
       </select>
