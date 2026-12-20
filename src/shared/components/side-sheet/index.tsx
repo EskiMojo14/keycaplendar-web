@@ -1,7 +1,9 @@
 import {
+  Activity,
   useEffect,
   useId,
   useRef,
+  useState,
   useSyncExternalStore,
   type PointerEvent,
   type ReactNode,
@@ -98,6 +100,11 @@ export interface SideSheetProps {
    * `side-sheet-layout` view transition type.
    */
   animateLayout?: boolean;
+  /**
+   * Renders the content before the sheet first opens, hidden and at low priority, so opening can
+   * reveal it at once. Set it when the user shows intent to open, such as hovering its trigger.
+   */
+  preload?: boolean;
 }
 
 export function SideSheet({
@@ -109,6 +116,7 @@ export function SideSheet({
   onBack,
   detached = false,
   animateLayout = false,
+  preload = false,
 }: SideSheetProps) {
   const titleId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -118,6 +126,16 @@ export function SideSheet({
 
   const requested = useRef({ open, standard });
   const layoutTransition = useRef<ViewTransition | null>(null);
+
+  // Content mounts on first open or preload, then stays mounted and is hidden once fully closed.
+  const [contentMounted, setContentMounted] = useState(open || preload);
+  if ((open || preload) && !contentMounted) setContentMounted(true);
+  const [previousOpen, setPreviousOpen] = useState(open);
+  const [closing, setClosing] = useState(false);
+  if (open !== previousOpen) {
+    setPreviousOpen(open);
+    setClosing(!open);
+  }
 
   useEffect(
     () => () => {
@@ -150,10 +168,20 @@ export function SideSheet({
       }
     }
 
+    // Keeps the content visible until the sheet has finished leaving.
+    const settleClosed = () => {
+      if (!requested.current.open) setClosing(false);
+    };
+
     const scope = dialog.parentElement;
     const standardToggle = standard && dialog.open !== open && !dialog.matches(":modal");
     if (!animateLayout || !standardToggle || !canAnimateLayout(scope)) {
       reconcile(dialog);
+      if (!open) {
+        void Promise.allSettled(dialog.getAnimations().map(({ finished }) => finished)).then(
+          settleClosed,
+        );
+      }
       return;
     }
 
@@ -169,6 +197,7 @@ export function SideSheet({
       clearOffscreen(scope);
     };
     void transition.finished.then(clear, clear);
+    if (!open) void transition.finished.then(settleClosed, settleClosed);
     void transition.ready.catch((error: unknown) => {
       if (!(error instanceof DOMException && error.name === "AbortError")) {
         console.error("Side sheet layout transition could not start.", error);
@@ -233,7 +262,11 @@ export function SideSheet({
             onClick={() => onOpenChange(false)}
           />
         </header>
-        <div {...bem({ element: "body" })}>{children}</div>
+        <div {...bem({ element: "body" })}>
+          {contentMounted && (
+            <Activity mode={open || closing ? "visible" : "hidden"}>{children}</Activity>
+          )}
+        </div>
         {actions && <footer {...bem({ element: "actions" })}>{actions}</footer>}
       </div>
     </dialog>
