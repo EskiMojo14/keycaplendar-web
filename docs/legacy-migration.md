@@ -247,8 +247,8 @@ the note.
   A system carries on to the codes after it until another system is named.
   Codes before any system belong to the system of the profile's default
   manufacturer: GMK for GMK, and Signature Plastics ABS for Signature Plastics
-  unless the keyset is another material. SA, DSA and DCS default to Signature
-  Plastics.
+  unless the keyset is another material. SA, DSA, DCS and DSS default to
+  Signature Plastics.
 - A colour line with a code that does not fit its system's format, or a code
   without a system, is not read.
 

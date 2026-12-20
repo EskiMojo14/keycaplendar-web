@@ -160,10 +160,13 @@ describe("parseColourStatement", () => {
     });
   });
 
-  it("reads a two-word system name in a list", () => {
-    expect(parseColourStatement("Colors: Signature Plastics WAN, GTL", catalogue)).toStrictEqual({
+  it("reads a two-word, plural possessive system name in a list", () => {
+    expect(
+      parseColourStatement("Colors: GMK CR; Signature Plastics' WAN, GTL", catalogue),
+    ).toStrictEqual({
       unknown: [],
       colours: [
+        { system_name: "GMK", color_code: "CR" },
         { system_name: "Signature Plastics ABS", color_code: "WAN" },
         { system_name: "Signature Plastics ABS", color_code: "GTL" },
       ],
