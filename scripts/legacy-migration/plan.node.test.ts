@@ -404,17 +404,28 @@ describe("planDeletions", () => {
 });
 
 describe("planEmptiedProfiles", () => {
-  it("lists profiles that keysets stop using after the writes and deletions", () => {
+  it("lists profiles that keysets move away from and stop using", () => {
     const profiles = new Map([
       ["moved", { profile: "MT3 ABS" }],
+      ["moved-and-deleted", { profile: "DSA PBT" }],
+      ["deleted", { profile: "DSA PBT" }],
       ["kept", { profile: "MT3 PBT" }],
-      ["deleted", { profile: "DCS PBT" }],
       ["other", { profile: "GMK" }],
     ]);
-    const writes = [{ keysetId: "moved", columns: { ...imported().columns, profile: "MT3" } }];
+    const writes = [
+      { keysetId: "moved", columns: { ...imported().columns, profile: "MT3" } },
+      { keysetId: "moved-and-deleted", columns: { ...imported().columns, profile: "DSA" } },
+    ];
     expect(planEmptiedProfiles({ current: profiles, writes, deletions: ["deleted"] })).toEqual([
-      "DCS PBT",
+      "DSA PBT",
       "MT3 ABS",
     ]);
+  });
+
+  it("keeps profiles emptied only by deletions", () => {
+    const profiles = new Map([["deleted", { profile: "DCS" }]]);
+    expect(planEmptiedProfiles({ current: profiles, writes: [], deletions: ["deleted"] })).toEqual(
+      [],
+    );
   });
 });
