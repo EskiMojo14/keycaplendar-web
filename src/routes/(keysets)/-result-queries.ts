@@ -27,6 +27,7 @@ interface KeysetResultSelection {
   query?: string;
   category?: UserKeysetCategory;
   profiles?: ReadonlyArray<string>;
+  materials?: ReadonlyArray<string>;
   regions?: ReadonlyArray<string>;
   excludeRegions?: boolean;
   vendors?: ReadonlyArray<string>;
@@ -58,6 +59,7 @@ export function keysetResultsOptions(
         query,
         category,
         profiles,
+        materials,
         regions,
         excludeRegions,
         vendors,
@@ -79,6 +81,7 @@ export function keysetResultsOptions(
           p_query: query,
           p_category: category,
           p_profiles: profiles ? [...profiles] : undefined,
+          p_materials: materials ? [...materials] : undefined,
           p_regions: regions ? [...regions] : undefined,
           p_exclude_regions: excludeRegions,
           p_vendors: vendors ? [...vendors] : undefined,

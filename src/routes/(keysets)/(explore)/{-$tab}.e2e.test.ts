@@ -197,6 +197,61 @@ catalogueTest(
   },
 );
 
+catalogueTest(
+  "material filters match a set's own material or its profile's default",
+  async ({ page, supabaseAdmin, testStack }) => {
+    const suffix = crypto.randomUUID();
+    const profile = `Material filter ${suffix}`;
+    const keysets = [
+      { id: `inherited-${suffix}`, colorway: "Inherited", material: null },
+      { id: `own-${suffix}`, colorway: "Own", material: "PBT" },
+      { id: `other-${suffix}`, colorway: "Other", material: "ABS" },
+    ];
+    testStack.defer(async () => {
+      await supabaseAdmin.from("profiles").delete().eq("name", profile).throwOnError();
+    });
+    testStack.defer(async () => {
+      await supabaseAdmin
+        .from("keysets")
+        .delete()
+        .in(
+          "id",
+          keysets.map(({ id }) => id),
+        )
+        .throwOnError();
+    });
+    await supabaseAdmin
+      .from("profiles")
+      .insert({ name: profile, default_material: "PBT" })
+      .throwOnError();
+    await seedKeysets(
+      keysets.map((keyset) => ({
+        ...keyset,
+        profile,
+        ic_date: "2020-01-01",
+        thumbnail: "",
+        details: "",
+        designers: katLich.designers,
+      })),
+    );
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const search = new URLSearchParams({ profiles: JSON.stringify([profile]) });
+    await page.goto(`/archive?${search}`);
+    const main = page.getByRole("main");
+    await expect(main.getByRole("heading", { name: `${profile} ABS Other` })).toBeVisible();
+
+    await page.getByRole("button", { name: "Sort and filter" }).click();
+    await page.getByRole("button", { name: "Select no Materials" }).click();
+    await page.getByRole("combobox", { name: "Materials" }).click();
+    await page.getByRole("option", { name: "PBT", exact: true }).click();
+    await page.keyboard.press("Escape");
+    await expect(page).toHaveURL((url) => url.searchParams.get("materials") === '["PBT"]');
+    await expect(main.getByRole("heading", { name: `${profile} Inherited` })).toBeVisible();
+    await expect(main.getByRole("heading", { name: `${profile} Own` })).toBeVisible();
+    await expect(main.getByRole("heading", { name: `${profile} ABS Other` })).toBeHidden();
+  },
+);
+
 test("tab transitions work when the current URL has search parameters", async ({
   page,
   explorePage,

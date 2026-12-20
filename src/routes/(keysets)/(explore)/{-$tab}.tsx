@@ -54,6 +54,7 @@ const searchSchema = v.looseObject({
   groupBy: v.fallback(v.optional(keysetGroupingSchema), undefined),
   profiles: v.fallback(v.optional(filterSelectionSchema), undefined),
   cherry: v.fallback(v.optional(v.literal(true)), undefined),
+  materials: v.fallback(v.optional(filterSelectionSchema), undefined),
   regions: v.fallback(v.optional(filterSelectionSchema), undefined),
   excludeRegions: v.fallback(v.optional(v.literal(true)), undefined),
   vendors: v.fallback(v.optional(filterSelectionSchema), undefined),
@@ -78,6 +79,7 @@ export const Route = createFileRoute("/(keysets)/(explore)/{-$tab}")({
     groupBy: search.groupBy,
     profiles: search.profiles,
     cherry: search.cherry,
+    materials: search.materials,
     regions: search.regions,
     excludeRegions: search.excludeRegions,
     vendors: search.vendors,
@@ -102,6 +104,7 @@ export const Route = createFileRoute("/(keysets)/(explore)/{-$tab}")({
       sort: { sortBy, sortDir },
       groupBy,
       profiles: deps.profiles,
+      materials: deps.materials,
       regions: deps.regions,
       vendors: deps.vendors,
       designers: deps.designers,
@@ -227,6 +230,7 @@ function ExploreFilters() {
   const {
     profiles,
     cherry,
+    materials,
     regions,
     excludeRegions,
     vendors,
@@ -242,6 +246,7 @@ function ExploreFilters() {
   const filtersModified =
     profiles !== undefined ||
     cherry !== undefined ||
+    materials !== undefined ||
     regions !== undefined ||
     vendors !== undefined ||
     designers !== undefined ||
@@ -262,6 +267,7 @@ function RouteComponent() {
   const {
     profiles,
     cherry,
+    materials,
     regions,
     excludeRegions,
     vendors,
@@ -280,6 +286,7 @@ function RouteComponent() {
       {...selection}
       profiles={profiles}
       cherry={cherry}
+      materials={materials}
       regions={regions}
       excludeRegions={excludeRegions}
       vendors={vendors}
@@ -339,6 +346,14 @@ function RouteComponent() {
           resetScroll: false,
           viewTransition: false,
         }).catch((error: unknown) => console.error("Could not update profile filters.", error));
+      }}
+      onMaterialsChange={(next) => {
+        void navigate({
+          search: (previous) => ({ ...previous, materials: next ? [...next] : undefined }),
+          replace: true,
+          resetScroll: false,
+          viewTransition: false,
+        }).catch((error: unknown) => console.error("Could not update material filters.", error));
       }}
       onCherryChange={(next) => {
         void navigate({

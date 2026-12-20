@@ -53,6 +53,8 @@ export interface ExploreFilterDrawerProps extends SortSelection<KeysetSortBy> {
   onProfilesChange: (profiles: ReadonlyArray<string> | undefined) => void;
   cherry?: boolean;
   onCherryChange: (cherry: boolean) => void;
+  materials?: ReadonlyArray<string>;
+  onMaterialsChange: (materials: ReadonlyArray<string> | undefined) => void;
   regions?: ReadonlyArray<string>;
   onRegionsChange: (regions: ReadonlyArray<string> | undefined) => void;
   excludeRegions?: boolean;
@@ -127,6 +129,8 @@ export function ExploreFilterDrawer({
   onProfilesChange,
   cherry,
   onCherryChange,
+  materials,
+  onMaterialsChange,
   regions,
   onRegionsChange,
   excludeRegions,
@@ -230,6 +234,13 @@ export function ExploreFilterDrawer({
               cherry={cherry}
               onCherryChange={onCherryChange}
               icon={<MdSymbol>keyboard_keys</MdSymbol>}
+            />
+            <hr aria-hidden="true" />
+            <CatalogueFilter
+              kind="materials"
+              value={materials}
+              onChange={onMaterialsChange}
+              icon={<MdSymbol>texture</MdSymbol>}
             />
             <hr aria-hidden="true" />
             <ColourFilter
@@ -401,6 +412,7 @@ function ColourFilterData({
 
 const filterErrors = {
   designers: DesignersError,
+  materials: MaterialsError,
   profiles: ProfilesError,
   regions: RegionsError,
   vendors: VendorsError,
@@ -438,6 +450,10 @@ function CatalogueFilter(props: CatalogueFilterProps) {
 
 function ProfilesError({ reset }: ErrorComponentProps) {
   return <FilterError reset={reset} label={copy.filters.filter.profiles} />;
+}
+
+function MaterialsError({ reset }: ErrorComponentProps) {
+  return <FilterError reset={reset} label={copy.filters.filter.materials} />;
 }
 
 function DesignersError({ reset }: ErrorComponentProps) {
