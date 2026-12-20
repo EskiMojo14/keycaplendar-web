@@ -151,6 +151,8 @@ be set to an assigned colour with a hex value, or cleared; they can be the same
 colour. Existing assignments without a hex value remain until changed or removed.
 Manufacturer, material, and sculpt can be overridden per keyset; blank fields
 leave the profile defaults in effect. Sculpt formatting is chosen by the editor.
+The keyset editor can also create a manufacturer or material beside its field;
+the refreshed entry is then available to select.
 Manufacturers can also record an optional headquarters country with the same
 two-letter code format; it does not identify where an individual keyset was made.
 Manufacturer and material lists count direct keyset assignments and profile

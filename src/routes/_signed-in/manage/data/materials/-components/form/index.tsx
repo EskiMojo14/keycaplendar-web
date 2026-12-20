@@ -18,7 +18,7 @@ import { TextField } from "#/shared/components/text-field";
 import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
 import { modalClosed, modalOpened, selectModalProps } from "#/shared/store/ui";
 
-const routeApi = getRouteApi("/_signed-in/manage/data/materials/");
+const routeApi = getRouteApi("/_signed-in/manage");
 const formSchema = v.object({
   name: v.pipe(v.string(), v.trim(), v.minLength(1, copy.nameRequired)),
 });
@@ -38,9 +38,10 @@ export function CreateMaterialFab() {
 
 interface MaterialFormProps {
   original?: Material;
+  onClose?: () => void;
 }
 
-function MaterialForm({ original }: MaterialFormProps) {
+function MaterialForm({ original, onClose }: MaterialFormProps) {
   const { supabase } = routeApi.useRouteContext();
   const dispatch = useAppDispatch();
   const formId = useId();
@@ -60,7 +61,10 @@ function MaterialForm({ original }: MaterialFormProps) {
       onCancel={(event) => {
         if (form.isSubmitting) event.preventDefault();
       }}
-      onClose={() => dispatch(modalClosed("material"))}
+      onClose={() => {
+        dispatch(modalClosed("material"));
+        onClose?.();
+      }}
     >
       {({ close, requestClose }) => (
         <DialogContent
@@ -110,15 +114,27 @@ function MaterialForm({ original }: MaterialFormProps) {
   );
 }
 
-function SelectedMaterialDialog({ name }: { name: string }) {
+interface SelectedMaterialDialogProps {
+  name: string;
+  onClose?: () => void;
+}
+
+function SelectedMaterialDialog({ name, onClose }: SelectedMaterialDialogProps) {
   const { supabase } = routeApi.useRouteContext();
   const dispatch = useAppDispatch();
   const { data } = useSuspenseQuery(getAllMaterials(supabase));
   const [material] = useState(() => data.find((item) => item.name === name));
-  if (material) return <MaterialForm original={material} />;
+  if (material) return <MaterialForm original={material} onClose={onClose} />;
 
   return (
-    <Dialog open closedby="closerequest" onClose={() => dispatch(modalClosed("material"))}>
+    <Dialog
+      open
+      closedby="closerequest"
+      onClose={() => {
+        dispatch(modalClosed("material"));
+        onClose?.();
+      }}
+    >
       {({ requestClose }) => (
         <DialogContent
           title={copy.edit}
@@ -135,12 +151,17 @@ function SelectedMaterialDialog({ name }: { name: string }) {
   );
 }
 
-export function MaterialDialogs() {
+interface MaterialDialogsProps {
+  /** Called after either dialog closes, such as to return focus to the control that opened it. */
+  onClose?: () => void;
+}
+
+export function MaterialDialogs({ onClose }: MaterialDialogsProps) {
   const selected = useAppSelector((state) => selectModalProps(state, "material"));
   if (!selected) return null;
   return selected.name === undefined ? (
-    <MaterialForm />
+    <MaterialForm onClose={onClose} />
   ) : (
-    <SelectedMaterialDialog key={selected.name} name={selected.name} />
+    <SelectedMaterialDialog key={selected.name} name={selected.name} onClose={onClose} />
   );
 }

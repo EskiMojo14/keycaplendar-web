@@ -19,7 +19,7 @@ import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
 import { modalClosed, modalOpened, selectModalProps } from "#/shared/store/ui";
 import { countryCodeToFlag, hasCountryCodeFormat } from "#/utils";
 
-const routeApi = getRouteApi("/_signed-in/manage/data/manufacturers/");
+const routeApi = getRouteApi("/_signed-in/manage");
 const formSchema = v.object({
   name: v.pipe(v.string(), v.trim(), v.minLength(1, copy.nameRequired)),
   country: v.pipe(
@@ -46,9 +46,10 @@ export function CreateManufacturerFab() {
 
 interface ManufacturerFormProps {
   original?: Manufacturer;
+  onClose?: () => void;
 }
 
-function ManufacturerForm({ original }: ManufacturerFormProps) {
+function ManufacturerForm({ original, onClose }: ManufacturerFormProps) {
   const { supabase } = routeApi.useRouteContext();
   const dispatch = useAppDispatch();
   const formId = useId();
@@ -68,7 +69,10 @@ function ManufacturerForm({ original }: ManufacturerFormProps) {
       onCancel={(event) => {
         if (form.isSubmitting) event.preventDefault();
       }}
-      onClose={() => dispatch(modalClosed("manufacturer"))}
+      onClose={() => {
+        dispatch(modalClosed("manufacturer"));
+        onClose?.();
+      }}
     >
       {({ close, requestClose }) => (
         <DialogContent
@@ -147,15 +151,27 @@ function ManufacturerForm({ original }: ManufacturerFormProps) {
   );
 }
 
-function SelectedManufacturerDialog({ name }: { name: string }) {
+interface SelectedManufacturerDialogProps {
+  name: string;
+  onClose?: () => void;
+}
+
+function SelectedManufacturerDialog({ name, onClose }: SelectedManufacturerDialogProps) {
   const { supabase } = routeApi.useRouteContext();
   const dispatch = useAppDispatch();
   const { data } = useSuspenseQuery(getAllManufacturers(supabase));
   const [manufacturer] = useState(() => data.find((item) => item.name === name));
-  if (manufacturer) return <ManufacturerForm original={manufacturer} />;
+  if (manufacturer) return <ManufacturerForm original={manufacturer} onClose={onClose} />;
 
   return (
-    <Dialog open closedby="closerequest" onClose={() => dispatch(modalClosed("manufacturer"))}>
+    <Dialog
+      open
+      closedby="closerequest"
+      onClose={() => {
+        dispatch(modalClosed("manufacturer"));
+        onClose?.();
+      }}
+    >
       {({ requestClose }) => (
         <DialogContent
           title={copy.edit}
@@ -172,12 +188,17 @@ function SelectedManufacturerDialog({ name }: { name: string }) {
   );
 }
 
-export function ManufacturerDialogs() {
+interface ManufacturerDialogsProps {
+  /** Called after either dialog closes, such as to return focus to the control that opened it. */
+  onClose?: () => void;
+}
+
+export function ManufacturerDialogs({ onClose }: ManufacturerDialogsProps) {
   const selected = useAppSelector((state) => selectModalProps(state, "manufacturer"));
   if (!selected) return null;
   return selected.name === undefined ? (
-    <ManufacturerForm />
+    <ManufacturerForm onClose={onClose} />
   ) : (
-    <SelectedManufacturerDialog key={selected.name} name={selected.name} />
+    <SelectedManufacturerDialog key={selected.name} name={selected.name} onClose={onClose} />
   );
 }
