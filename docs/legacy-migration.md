@@ -241,8 +241,12 @@ the note.
 - `<system> colors: <codes>` assigns colours in that system: `GMK`, `SP` or
   `Signature Plastics` for Signature Plastics ABS, `Pantone`, and `RAL`, whose
   four-digit codes are RAL Classic and `000 90 00` codes RAL Design. Pantone
-  codes are normalised, so `PQ-533c` becomes `533 C`. A line with a code that
-  does not fit its system's format, or that names no system, is not read.
+  codes are normalised, so `PQ-533c` becomes `533 C`.
+- A plain `Colors:` list names the system before its codes, such as
+  `Colors: GMK L9, RAL 8019` or `Colors: GMK's CR & WS1; Pantones 389C & 2592C`.
+  A system carries on to the codes after it until another system is named.
+- A colour line with a code that does not fit its system's format, or a code
+  before any system is named, is not read.
 
 ## Rejected records and review issues
 
