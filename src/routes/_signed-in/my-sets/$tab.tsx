@@ -102,6 +102,7 @@ export const Route = createFileRoute("/_signed-in/my-sets/$tab")({
     };
   },
   staticData: {
+    contentWidth: "wide",
     appBar: {
       title: copy.title,
       actions: <MySetsSort />,
