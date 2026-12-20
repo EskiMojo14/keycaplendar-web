@@ -6,11 +6,12 @@ import type { AppSupabaseClient, TablesInsert } from "#types/supabase";
 import type { KeysetColour } from "./notes";
 import type { CurrentKeyset, KeysetWrite } from "./plan";
 import type { HeldSavedSet } from "./saved-sets";
-import { combineIssues, type ReviewIssue } from "./transform";
+import { combineIssues, type ProfileDefaults, type ReviewIssue } from "./transform";
 
 export interface CurrentState {
   keysets: Map<string, CurrentKeyset>;
   profiles: Set<string>;
+  profileDefaults: Map<string, ProfileDefaults>;
   materials: Set<string>;
   designers: Set<string>;
   vendors: Set<string>;
@@ -62,7 +63,13 @@ export async function readCurrentState(
         .order("id"),
       signal,
     ),
-    batchQuery(supabase.from("profiles").select("name").order("name"), signal),
+    batchQuery(
+      supabase
+        .from("profiles")
+        .select("name, default_manufacturer, default_material")
+        .order("name"),
+      signal,
+    ),
     batchQuery(supabase.from("materials").select("name").order("name"), signal),
     batchQuery(supabase.from("designers").select("username").order("username"), signal),
     batchQuery(supabase.from("vendors").select("name").order("name"), signal),
@@ -94,6 +101,12 @@ export async function readCurrentState(
       ]),
     ),
     profiles: new Set(profiles.map((profile) => profile.name)),
+    profileDefaults: new Map(
+      profiles.map((profile) => [
+        profile.name,
+        { manufacturer: profile.default_manufacturer, material: profile.default_material },
+      ]),
+    ),
     materials: new Set(materials.map((material) => material.name)),
     designers: new Set(designers.map((designer) => designer.username)),
     vendors: new Set(vendors.map((vendor) => vendor.name)),

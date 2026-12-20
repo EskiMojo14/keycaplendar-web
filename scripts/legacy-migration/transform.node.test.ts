@@ -346,6 +346,7 @@ describe("transformLegacyKeysets", () => {
       ],
       {
         profiles: ["GMK"],
+        profileDefaults: new Map(),
         materials: [],
         designers: ["Bowl"],
         vendors: ["NovelKeys"],
@@ -364,7 +365,14 @@ describe("transformLegacyKeysets", () => {
   it("splits materials before matching profile names", () => {
     const result = transformLegacyKeysets(
       [legacyKeyset({ profile: "mt3 abs", colorway: "Susuwatari PBT" })],
-      { profiles: ["MT3"], materials: ["ABS"], designers: [], vendors: [], colours: new Map() },
+      {
+        profiles: ["MT3"],
+        profileDefaults: new Map(),
+        materials: ["ABS"],
+        designers: [],
+        vendors: [],
+        colours: new Map(),
+      },
     );
     expect(result.keysets[0]).toMatchObject({
       columns: { profile: "MT3", colorway: "Susuwatari PBT" },
@@ -379,11 +387,62 @@ describe("transformLegacyKeysets", () => {
         legacyKeyset({ profile: "SA-R3" }),
         legacyKeyset({ id: "legacy-two", profile: "SA-R3", notes: "Sculpt: 3-3-3-3-3" }),
       ],
-      { profiles: ["SA"], materials: [], designers: [], vendors: [], colours: new Map() },
+      {
+        profiles: ["SA"],
+        profileDefaults: new Map(),
+        materials: [],
+        designers: [],
+        vendors: [],
+        colours: new Map(),
+      },
     );
     expect(result.keysets.map((keyset) => keyset.columns.sculpt)).toEqual([
       "3-3-3-3-3-3",
       "3-3-3-3-3",
+    ]);
+  });
+
+  it("reads codes without a system as the profile manufacturer's", () => {
+    const result = transformLegacyKeysets(
+      [
+        legacyKeyset({ notes: "Colors: CR, WS1, RAL 9010" }),
+        legacyKeyset({ id: "legacy-sa", profile: "SA", notes: "Colors: WAN, BBJ" }),
+        legacyKeyset({ id: "legacy-sa-pbt", profile: "SA PBT", notes: "Colors: WAN" }),
+      ],
+      {
+        profiles: ["GMK", "SA"],
+        profileDefaults: new Map([
+          ["GMK", { manufacturer: "GMK", material: "ABS" }],
+          ["SA", { manufacturer: "Signature Plastics", material: null }],
+        ]),
+        materials: ["PBT"],
+        designers: [],
+        vendors: [],
+        colours: new Map([
+          ["GMK", new Set(["CR", "WS1"])],
+          ["Signature Plastics ABS", new Set(["WAN", "BBJ"])],
+          ["RAL Classic", new Set(["9010"])],
+        ]),
+      },
+    );
+    expect(result.keysets.map((keyset) => [keyset.colours, keyset.columns.notes])).toStrictEqual([
+      [
+        [
+          { system_name: "GMK", color_code: "CR" },
+          { system_name: "GMK", color_code: "WS1" },
+          { system_name: "RAL Classic", color_code: "9010" },
+        ],
+        null,
+      ],
+      [
+        [
+          { system_name: "Signature Plastics ABS", color_code: "WAN" },
+          { system_name: "Signature Plastics ABS", color_code: "BBJ" },
+        ],
+        null,
+      ],
+      // Signature Plastics' ABS codes do not describe a PBT set.
+      [[], "Colors: WAN"],
     ]);
   });
 
@@ -398,6 +457,7 @@ describe("transformLegacyKeysets", () => {
       ],
       {
         profiles: ["GMK"],
+        profileDefaults: new Map(),
         materials: [],
         designers: [],
         vendors: ["NovelKeys"],

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   extractNoteFacts,
   legacyNoteToMarkdown,
+  manufacturerColourSystem,
   parseColourStatement,
   parseDateStatement,
   parseNoteDate,
@@ -142,6 +143,23 @@ describe("parseColourStatement", () => {
     });
   });
 
+  it("reads codes before any system in the default system", () => {
+    expect(
+      parseColourStatement(
+        "Colors: CR, WS1, RAL 9010",
+        catalogue,
+        manufacturerColourSystem({ manufacturer: "GMK", material: null }),
+      ),
+    ).toStrictEqual({
+      unknown: [],
+      colours: [
+        { system_name: "GMK", color_code: "CR" },
+        { system_name: "GMK", color_code: "WS1" },
+        { system_name: "RAL Classic", color_code: "9010" },
+      ],
+    });
+  });
+
   it("reads a two-word system name in a list", () => {
     expect(parseColourStatement("Colors: Signature Plastics WAN, GTL", catalogue)).toStrictEqual({
       unknown: [],
@@ -161,6 +179,27 @@ describe("parseColourStatement", () => {
     "Cherry colors: WS1",
   ])("ignores %s", (line) => {
     expect(parseColourStatement(line, catalogue)).toBeUndefined();
+  });
+});
+
+describe("manufacturerColourSystem", () => {
+  it("gives Signature Plastics' ABS system unless the set is another material", () => {
+    expect(
+      manufacturerColourSystem({ manufacturer: "Signature Plastics", material: "ABS" }),
+    ).toBeDefined();
+    expect(
+      manufacturerColourSystem({ manufacturer: "Signature Plastics", material: null }),
+    ).toBeDefined();
+    expect(
+      manufacturerColourSystem({ manufacturer: "Signature Plastics", material: "PBT" }),
+    ).toBeUndefined();
+  });
+
+  it("gives no system for manufacturers without one", () => {
+    expect(
+      manufacturerColourSystem({ manufacturer: "Keyreative", material: null }),
+    ).toBeUndefined();
+    expect(manufacturerColourSystem({ manufacturer: null, material: null })).toBeUndefined();
   });
 });
 
