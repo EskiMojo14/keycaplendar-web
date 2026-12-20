@@ -113,7 +113,7 @@ const { legacy, current } = await promiseAllKeyed({
   current: readCurrentState(supabase, db, signal),
 });
 
-const transformed = transformLegacyKeysets(legacy.keysets, current);
+const transformed = transformLegacyKeysets(legacy.keysets, current, { colourHexLookup });
 const publicRoot = keysetImagesRoot(supabase);
 const plan = planKeysetWrites({
   imported: transformed.keysets,

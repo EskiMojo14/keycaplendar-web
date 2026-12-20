@@ -412,4 +412,28 @@ describe("transformLegacyKeysets", () => {
       { system_name: "Signature Plastics ABS", color_code: "BBJ" },
     ]);
   });
+
+  it("adds colour codes the lookup knows without a review issue", () => {
+    const result = transformLegacyKeysets(
+      [legacyKeyset({ notes: "GMK colors: WS1, ZZ9" })],
+      {
+        profiles: ["GMK"],
+        materials: [],
+        designers: [],
+        vendors: [],
+        colours: new Map([["GMK", new Set<string>()]]),
+      },
+      { colourHexLookup: { GMK: { WS1: "#f7f2ea" } } },
+    );
+    expect(result.colours).toStrictEqual([
+      { system_name: "GMK", color_code: "WS1" },
+      { system_name: "GMK", color_code: "ZZ9" },
+    ]);
+    expect(result.keysets[0]!.issues).toStrictEqual([
+      expect.objectContaining({
+        reason: "legacy_note_new_colours",
+        details: expect.stringContaining("GMK ZZ9."),
+      }),
+    ]);
+  });
 });

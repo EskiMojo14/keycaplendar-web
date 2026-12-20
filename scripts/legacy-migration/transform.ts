@@ -1,5 +1,6 @@
 import type { Enums, Tables } from "#types/supabase";
 
+import type { ColourHexLookup } from "../colour-hex/lookup";
 import type { LegacyKeyset, LegacyVendor, RejectedSource } from "./legacy-source";
 import { extractNoteFacts, type KeysetColour, legacyNoteToMarkdown } from "./notes";
 
@@ -518,10 +519,32 @@ function applyNoteFacts(
   keyset.issues.push(...facts.issues);
 }
 
-/** Maps every legacy keyset and matches its names against existing records. */
+/**
+ * The catalogue's colour codes, with those a colour chart lists, which are
+ * stock colours and so need no review.
+ */
+function knownColours(
+  catalogue: ReadonlyMap<string, ReadonlySet<string>>,
+  colourHexLookup: ColourHexLookup | undefined,
+): ReadonlyMap<string, ReadonlySet<string>> {
+  if (!colourHexLookup) return catalogue;
+  return new Map(
+    Array.from(catalogue, ([system, codes]) => [
+      system,
+      codes.union(new Set(Object.keys(colourHexLookup[system] ?? {}))),
+    ]),
+  );
+}
+
+/**
+ * Maps every legacy keyset and matches its names against existing records.
+ * Colour codes the lookup knows are still added to the catalogue, but raise no
+ * review issue.
+ */
 export function transformLegacyKeysets(
   legacy: ReadonlyArray<LegacyKeyset>,
   existing: ExistingCatalogue,
+  { colourHexLookup }: { colourHexLookup?: ColourHexLookup } = {},
 ): TransformResult {
   const keysets: Array<ImportedKeyset> = [];
   const rejected: Array<RejectedSource> = [];
@@ -557,12 +580,13 @@ export function transformLegacyKeysets(
     used: keysets.flatMap((keyset) => keyset.listings.map((listing) => listing.vendor_name)),
   });
 
+  const colourCatalogue = knownColours(existing.colours, colourHexLookup);
   for (const keyset of keysets) {
     keyset.columns.profile = profiles.resolve(keyset.columns.profile);
     keyset.designers = [...new Set(keyset.designers.map((name) => designers.resolve(name)))];
     for (const listing of keyset.listings)
       listing.vendor_name = vendors.resolve(listing.vendor_name);
-    applyNoteFacts(keyset, existing.colours);
+    applyNoteFacts(keyset, colourCatalogue);
   }
 
   const colours = new Map<string, KeysetColour>();

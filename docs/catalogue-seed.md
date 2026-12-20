@@ -2,9 +2,11 @@
 
 `supabase/catalogue-seed.sql` imports the sample catalogue independently of
 the local-only test admin. It contains 109 sampled keysets and their designers,
-vendor listings, prices, and colour assignments, with a few sample Pantone
-codes; it is not the complete legacy catalogue. The GMK and Signature Plastics
-ABS codes it assigns come from migrations. Supabase runs it before `local-test-admin-seed.sql` on local resets.
+vendor listings, prices, and colour assignments, with the GMK, Signature
+Plastics ABS, and sample Pantone codes they use; it is not the complete legacy
+catalogue. Apart from palette colours, which need one, the GMK and Signature
+Plastics ABS codes have no hex values, which come from the
+[colour hex lookup](legacy-migration.md#colour-hex-values). Supabase runs it before `local-test-admin-seed.sql` on local resets.
 
 The catalogue seed is a single transaction. It inserts missing reference data
 and keysets, and adds details and relationships only to keysets inserted in
