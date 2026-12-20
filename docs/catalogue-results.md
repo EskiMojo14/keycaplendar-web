@@ -45,9 +45,10 @@ A keyset's heading on cards, list items and its detail page names its material
 between the profile and colourway, such as `MT3 PBT Susuwatari`, when the
 keyset sets a material that differs from its profile's default. The view's
 `non_default_material` column gives that material, or null when the keyset
-inherits the default or matches it. URLs, page titles and image descriptions
-keep the name without the material, so setting one does not change a
-keyset's URL. Card and detail headings contain the same text, so they
+inherits the default or matches it. Labels, image descriptions, the URL's display
+name and the page title all name the keyset as its heading does, which tells
+apart sets that differ only by material. The display name is descriptive only,
+so changing a material corrects the URL without breaking older links. Card and detail headings contain the same text, so they
 transition as one piece.
 Keyset details show **Cherry** in the profile specification when the profile's
 `cherry` flag is set; otherwise they show its name. The set title retains the

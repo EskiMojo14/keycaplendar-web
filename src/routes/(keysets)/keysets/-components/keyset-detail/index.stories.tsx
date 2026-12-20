@@ -498,7 +498,7 @@ export const Material = meta.story({
     await expect(
       canvas.getByRole("heading", { name: "MT3 PBT Susuwatari", level: 1 }),
     ).toBeVisible();
-    await expect(canvas.getByRole("img", { name: "MT3 Susuwatari keycaps" })).toBeVisible();
+    await expect(canvas.getByRole("img", { name: "MT3 PBT Susuwatari keycaps" })).toBeVisible();
   },
 });
 
