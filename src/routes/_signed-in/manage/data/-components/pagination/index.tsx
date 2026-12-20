@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { startTransition, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
 import * as copy from "#/routes/_signed-in/manage/data/-copy";
@@ -25,7 +25,9 @@ export function DataPagination<T>({ items, children }: DataPaginationProps<T>) {
   const loadMore = useCallback(() => {
     if (pending.current) return;
     pending.current = true;
-    setVisibleCount((count) => count + pageSize);
+    // A transition keeps the loaded items visible while the next page suspends,
+    // such as on the stylesheets its rows link to.
+    startTransition(() => setVisibleCount((count) => count + pageSize));
   }, []);
 
   useEffect(() => {
