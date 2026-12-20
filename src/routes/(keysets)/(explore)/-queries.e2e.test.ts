@@ -3,6 +3,7 @@ import * as crypto from "node:crypto";
 import { QueryClient } from "@tanstack/react-query";
 
 import { keysetResultsOptions } from "#/routes/(keysets)/-result-queries";
+import { AutocompleteField } from "#/shared/components/text-field/autocomplete-field/index.e2e.model";
 import {
   seedKeysets,
   supabaseFixtures,
@@ -124,11 +125,14 @@ test("filter options only include catalogue values linked to a set", async ({
     await page.goto("/archive");
     await page.getByRole("button", { name: "Sort and filter" }).click();
     const sheet = page.getByRole("dialog", { name: "Sort and filter" });
-    await sheet.getByRole("combobox", { name: "Colours" }).click();
-    const group = page.getByRole("group", { name: system });
+    const colourField = new AutocompleteField(sheet.getByRole("combobox", { name: "Colours" }));
+    // Typing narrows the list to the "Used" and "Unused" colours of every system.
+    await colourField.search("used");
+    const group = colourField.getGroup(system);
+    expect(await colourField.scrollToOption(group)).toBe(true);
     await expect(group.getByRole("option", { name: "Used", exact: true })).toBeVisible();
-    await expect(page.getByRole("group", { name: unusedSystem })).toHaveCount(0);
     await expect(group.getByRole("option", { name: "Unused", exact: true })).toHaveCount(0);
+    expect(await colourField.scrollToOption(colourField.getGroup(unusedSystem))).toBe(false);
     await page.keyboard.press("Escape");
   }
 });

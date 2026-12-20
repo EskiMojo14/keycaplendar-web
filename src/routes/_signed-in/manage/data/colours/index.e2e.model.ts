@@ -1,26 +1,22 @@
 import type { Locator, Page } from "@playwright/test";
 
 import { DataDialog, DataManagementPage } from "#/routes/_signed-in/manage/data/route.e2e.model";
+import { AutocompleteField } from "#/shared/components/text-field/autocomplete-field/index.e2e.model";
 
 import * as copy from "./-copy";
 
 class ColourDialog extends DataDialog {
-  system: Locator;
+  system: AutocompleteField;
   code: Locator;
   hex: Locator;
   picker: Locator;
 
   constructor(root: Locator, submitLabel: string) {
     super(root, submitLabel);
-    this.system = root.getByRole("combobox", { name: copy.system });
+    this.system = new AutocompleteField(root.getByRole("combobox", { name: copy.system }));
     this.code = root.getByRole("textbox", { name: copy.code });
     this.hex = root.getByRole("textbox", { name: copy.hex });
     this.picker = root.getByLabel("Choose colour");
-  }
-
-  async selectSystem(name: string) {
-    await this.system.click();
-    await this.root.getByRole("option", { name }).click();
   }
 }
 

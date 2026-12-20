@@ -85,8 +85,8 @@ editorTest(
     `;
     expect(created.rows).toEqual([{ name: material }]);
 
-    await editKeysetPage.selectMaterial(material);
-    await expect(editKeysetPage.material).toHaveValue(material);
+    await editKeysetPage.material.choose(material);
+    await expect(editKeysetPage.material.combobox).toHaveValue(material);
     await expect(editKeysetPage.colourway).toHaveValue(`Draft ${suffix}`);
   },
 );

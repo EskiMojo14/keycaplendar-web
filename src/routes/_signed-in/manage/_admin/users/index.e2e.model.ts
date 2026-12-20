@@ -1,4 +1,5 @@
 import * as confirmCopy from "#/shared/components/confirm/copy";
+import { AutocompleteField } from "#/shared/components/text-field/autocomplete-field/index.e2e.model";
 import type { Role } from "#/shared/lib/auth/account";
 import { pageTitle } from "#/shared/lib/metadata/copy";
 import type { SortDir } from "#/shared/lib/sort";
@@ -20,8 +21,12 @@ export class UsersPage extends PageObjectModel {
   retryLoad = this.main.getByRole("button", { name: copy.list.retry });
   loadMore = this.page.getByRole("button", { name: copy.list.loadMore });
   sortButton = this.page.getByRole("button", { name: copy.sortLabel });
-  sortBy = this.page.getByRole("combobox", { name: copy.sortOptions.sortBy });
-  designerRecord = this.page.getByRole("combobox", { name: userItem.designer.label });
+  sortBy = new AutocompleteField(
+    this.page.getByRole("combobox", { name: copy.sortOptions.sortBy }),
+  );
+  designerRecord = new AutocompleteField(
+    this.page.getByRole("combobox", { name: userItem.designer.label }),
+  );
   grantEditor = this.page.getByRole("button", {
     name: userItem.editorAccess.grant.label,
     exact: true,
@@ -50,11 +55,8 @@ export class UsersPage extends PageObjectModel {
     return this.page.getByRole("button", { name: copy.roleFilters.roles[role].label, exact: true });
   }
 
-  getSortOption(field: SortBy) {
-    return this.page.getByRole("option", {
-      name: copy.sortOptions.options[field].label,
-      exact: true,
-    });
+  async chooseSort(field: SortBy) {
+    await this.sortBy.choose(copy.sortOptions.options[field].label);
   }
 
   getSortOrder(field: SortBy, direction: SortDir) {
@@ -69,10 +71,6 @@ export class UsersPage extends PageObjectModel {
 
   getAdminToggle(name: string) {
     return this.page.getByRole("button", { name: userItem.adminAccess.accessibleLabel(name) });
-  }
-
-  getDesignerOption(designer: string) {
-    return this.page.getByRole("option", { name: designer, exact: true });
   }
 
   getResetProfileButton(name: string) {
@@ -114,8 +112,7 @@ export class UsersPage extends PageObjectModel {
   async sortUsersBy(field: SortBy) {
     await this.waitForSearchToSettle();
     await this.sortButton.click();
-    await this.sortBy.click();
-    await this.getSortOption(field).click();
+    await this.chooseSort(field);
     await this.sortButton.click();
   }
 
@@ -127,7 +124,6 @@ export class UsersPage extends PageObjectModel {
   }
 
   async linkDesigner(designer: string) {
-    await this.designerRecord.click();
-    await this.getDesignerOption(designer).click();
+    await this.designerRecord.choose(designer);
   }
 }
