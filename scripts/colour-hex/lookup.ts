@@ -1,5 +1,6 @@
 import * as fs from "node:fs/promises";
 
+import { StorageApiError } from "@supabase/supabase-js";
 import * as v from "valibot";
 
 import type { DatabaseClient } from "#e2e/fixtures/database";
@@ -39,8 +40,8 @@ export async function downloadColourHexLookup(
     .from(storedLookup.bucket)
     .download(storedLookup.path);
   if (error) {
-    // Storage reports a missing object as status 400 with status code 404.
-    if (error.status === 404 || error.statusCode === "404") return undefined;
+    // A missing bucket also has status code 404, but means migrations are missing.
+    if (error instanceof StorageApiError && error.code === "NoSuchKey") return undefined;
     throw error;
   }
   return v.parse(lookupSchema, JSON.parse(await data.text()));

@@ -50,7 +50,8 @@ vpx ./scripts/colour-hex/build-lookup.ts --upload --remote
 
 The import's `--stored-colour-hex` reads that copy, and the workflow passes it;
 without a stored lookup, the import carries on and leaves new codes without a
-hex. The import, and `vpx ./scripts/colour-hex/fill.ts` on its own, fill only
+hex. A missing bucket, which means the migrations have not been applied, stops
+it. The import, and `vpx ./scripts/colour-hex/fill.ts` on its own, fill only
 colours without a hex, so values set by editors are kept. `fill.ts` reports
 without `--apply`, reads the stored lookup with `--stored`, and takes
 `--remote` for a hosted project.
