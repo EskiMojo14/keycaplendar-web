@@ -85,7 +85,10 @@ lookahead occurrence to detect the next page. Explore and My Sets display up to
 Groups follow the selected sort direction, with undated groups last. The
 selected sorting orders sets within each group, with an ascending ID tie-breaker.
 Search reuses `search_keysets` and its result ordinality to preserve relevance
-ranking, including within a group.
+ranking, including within a group. `search_keysets` matches each form of a name a
+keyset shows, with or without its revision and its heading's material, so
+`MT3 PBT Susuwatari`, `MT3 Susuwatari` and `SA Pulse r3.10` all match
+exactly. A material alone matches only keysets whose heading names it.
 
 Launch-month grouping keeps month, quarter and year buckets distinct. A set
 with several designers has one occurrence per designer, but every card or row
