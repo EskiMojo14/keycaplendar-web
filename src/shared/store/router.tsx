@@ -51,7 +51,9 @@ export function setupReduxIntegration<TRouter extends AnyRouter>({
     const [matchedRoutes] = router.getMatchedRoutes(pathname);
     return matchedRoutes.at(-1)?.id;
   };
-  router.subscribe("onBeforeLoad", ({ fromLocation, toLocation, pathChanged }) => {
+  // Commits run just before the new matches render, and only for the navigation that wins,
+  // so dialogs opened while it loads close, and a redirect back to the same page keeps them.
+  router.subscribe("onBeforeRouteMount", ({ fromLocation, toLocation, pathChanged }) => {
     if (!fromLocation || !pathChanged) return;
     if (pageRouteId(fromLocation.pathname) !== pageRouteId(toLocation.pathname)) {
       store.dispatch(pageLeft());
