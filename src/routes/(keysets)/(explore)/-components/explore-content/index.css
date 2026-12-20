@@ -40,6 +40,23 @@
   }
 }
 
+/* Opening or closing the filter sheet moves the results to their new columns. */
+.explore-page:active-view-transition-type(side-sheet-layout) {
+  .tabs__panels,
+  :is(.search-results__grid, .search-results__list) {
+    view-transition-scope: none;
+  }
+
+  :is(.search-results__grid, .search-results__list) li[data-keyset] {
+    view-transition-name: var(--keyset-transition-name);
+  }
+
+  :is(.search-results__grid, .search-results__list) .search-results__group-heading,
+  .search-results__more {
+    view-transition-name: match-element;
+  }
+}
+
 .explore-page__content > .tabs__panels > .tabs__route-panel {
   margin-inline: var(--main-margin, 2rem);
   padding-block: var(--main-margin, 2rem);

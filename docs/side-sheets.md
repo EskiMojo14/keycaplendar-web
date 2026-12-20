@@ -34,5 +34,23 @@ support overscroll containment on non-scrolling containers. The modal leaves
 the page without compressing its contents, and the modal slides in from the trailing edge; reduced motion removes
 the movement. Browsers without top-layer exit transitions close immediately.
 
+Set `animateLayout` when opening the standard sheet reflows the page beside
+it, such as a card grid that changes its number of columns. Opening and closing
+the standard sheet then runs an element-scoped view transition on the sheet's
+parent, with the `side-sheet-layout` type. The sheet reaches its final width at
+once, so the new layout can be captured, and slides and fades from the trailing
+edge instead. The parent's stylesheet chooses what moves: give elements a
+`view-transition-name` under `:active-view-transition-type(side-sheet-layout)`,
+and lift any `view-transition-scope` between them and the parent. Explore's
+filter sheet names its result cards, group headings and pagination button.
+
+Only visible named elements are captured, plus those that start within the
+height of the tallest visible one below the viewport, so the next row can move
+up into view as the sheet closes. Others are marked
+`data-side-sheet-offscreen` for the transition, which removes their names. The
+sheet keeps its CSS width transition when the browser lacks element-scoped view
+transitions, when reduced motion is preferred, when the sheet switches between
+standard and modal, and while another view transition is active in the parent.
+
 References: [MD3 side sheets](https://m3.material.io/components/side-sheets/overview)
 and [Kyra Labs side sheets](https://m3e.kyralabs.dev/components/side-sheet/).

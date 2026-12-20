@@ -12,12 +12,14 @@ interface SideSheetDemoProps {
   withBack?: boolean;
   longContent?: boolean;
   detached?: boolean;
+  animateLayout?: boolean;
 }
 
 function SideSheetDemo({
   withBack = false,
   longContent = false,
   detached = false,
+  animateLayout = false,
 }: SideSheetDemoProps) {
   const [open, setOpen] = useState(false);
   const [page, setPage] = useState("Details");
@@ -28,12 +30,22 @@ function SideSheetDemo({
         <h1>Release calendar</h1>
         <p>View the details alongside the calendar on a larger screen.</p>
         <Button onClick={() => setOpen(true)}>Show details</Button>
+        {animateLayout && (
+          <ol className="side-sheet-story__releases">
+            {Array.from({ length: 12 }, (_, index) => (
+              <li key={index} style={{ "--release-transition-name": `release-${index}` }}>
+                Release {index + 1}
+              </li>
+            ))}
+          </ol>
+        )}
       </main>
       <SideSheet
         open={open}
         onOpenChange={setOpen}
         title={page}
         detached={detached}
+        animateLayout={animateLayout}
         onBack={withBack ? () => setPage("Details") : undefined}
         actions={
           <>
@@ -60,10 +72,10 @@ function SideSheetDemo({
 const meta = preview.meta({
   title: "Components/Side Sheet",
   component: SideSheetDemo,
-  args: { withBack: false, longContent: false, detached: false },
+  args: { withBack: false, longContent: false, detached: false, animateLayout: false },
   parameters: {
     layout: "fullscreen",
-    controls: { include: ["withBack", "longContent", "detached"] },
+    controls: { include: ["withBack", "longContent", "detached", "animateLayout"] },
   },
 });
 
@@ -84,6 +96,25 @@ export const Detached = meta.story({
   args: { detached: true },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Show details" }));
+    await waitFor(() => expect(canvas.getByRole("dialog", { name: "Details" })).toBeVisible());
+    await userEvent.click(canvas.getByRole("button", { name: "Close" }));
+    await waitFor(() =>
+      expect(canvas.queryByRole("dialog", { name: "Details" })).not.toBeInTheDocument(),
+    );
+  },
+});
+
+/** At 1240px and wider, the releases move to their new columns as the sheet opens and closes. */
+export const AnimatedLayout = meta.story({
+  args: { animateLayout: true },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const page = canvasElement.querySelector<HTMLElement>(".side-sheet-story");
+    const standard = matchMedia("(min-width: 1240px)").matches;
+    const supported = Boolean(page?.startViewTransition);
+    await userEvent.click(canvas.getByRole("button", { name: "Show details" }));
+    if (standard && supported) {
+      await waitFor(() => expect(page?.matches(":active-view-transition")).toBe(true));
+    }
     await waitFor(() => expect(canvas.getByRole("dialog", { name: "Details" })).toBeVisible());
     await userEvent.click(canvas.getByRole("button", { name: "Close" }));
     await waitFor(() =>

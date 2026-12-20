@@ -102,3 +102,51 @@ test("backdrop fallback dismisses only when both pointer events are outside", as
   await expect.element(sheet).not.toBeVisible();
   expect(has).toHaveBeenCalled();
 });
+
+function AnimatedExample() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div data-testid="scope" style={{ display: "flex", minHeight: "100vh" }}>
+      <main style={{ flex: 1 }}>
+        <button onClick={() => setOpen(true)}>Show details</button>
+        <ol style={{ margin: 0, padding: 0, listStyle: "none" }}>
+          {Array.from({ length: 12 }, (_, index) => (
+            <li
+              key={index}
+              data-testid={`release-${index}`}
+              style={{ blockSize: 300, viewTransitionName: `release-${index}` }}
+            >
+              Release {index + 1}
+            </li>
+          ))}
+        </ol>
+      </main>
+      <SideSheet open={open} onOpenChange={setOpen} title="Details" animateLayout>
+        <p>Supplementary content</p>
+      </SideSheet>
+    </div>
+  );
+}
+
+test.runIf("startViewTransition" in Element.prototype)(
+  "animates the standard sheet's layout, capturing visible elements and the next row",
+  async () => {
+    await page.viewport(1240, 800);
+    const result = await page.render(<AnimatedExample />);
+    const scope = result.getByTestId("scope").element();
+    await result.getByRole("button", { name: "Show details" }).click();
+
+    await expect.poll(() => scope.matches(":active-view-transition")).toBe(true);
+    // 300px rows in an 800px viewport: rows 0–2 are visible and row 3 starts the next one.
+    for (const index of [0, 1, 2, 3]) {
+      expect(result.getByTestId(`release-${index}`).element()).not.toHaveAttribute(
+        "data-side-sheet-offscreen",
+      );
+    }
+    expect(result.getByTestId("release-4").element()).toHaveAttribute("data-side-sheet-offscreen");
+
+    await expect.poll(() => scope.matches(":active-view-transition")).toBe(false);
+    expect(scope.querySelector("[data-side-sheet-offscreen]")).toBeNull();
+    await expect.element(result.getByRole("dialog", { name: "Details" })).toBeVisible();
+  },
+);
