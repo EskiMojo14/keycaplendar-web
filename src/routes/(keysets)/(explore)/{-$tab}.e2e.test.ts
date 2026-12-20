@@ -950,6 +950,15 @@ test("the standard filter drawer and catalogue scroll independently", async ({ p
   const body = sheet.locator(".side-sheet__body");
   const pageScroller = page.locator(".navigation-rail-layout__content");
   await expect(sheet.getByRole("combobox", { name: "Vendors" })).toBeAttached();
+  // The opening transition covers the page, so a wheel during it scrolls the page instead.
+  await expect(sheet).toBeVisible();
+  await expect
+    .poll(() =>
+      page
+        .locator(".explore-page")
+        .evaluate((element) => element.matches(":active-view-transition")),
+    )
+    .toBe(false);
   await body.hover();
   await page.mouse.wheel(0, 800);
   await expect.poll(() => body.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
