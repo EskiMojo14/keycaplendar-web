@@ -26,12 +26,17 @@
     white-space: nowrap;
   }
 
+  /* Cards span two MD3 layout columns: 12, 8 and 4 columns give 6, 4 and 2 cards. */
+  &__grid-container {
+    container: keyset-cards / inline-size;
+  }
+
   &__grid {
     --search-card-rows: 4;
+    --search-card-columns: 1;
 
-    container: keyset-cards / inline-size;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr));
+    grid-template-columns: repeat(var(--search-card-columns), minmax(0, 1fr));
     gap: 8px;
     margin: 0;
     padding: 0;
@@ -75,6 +80,19 @@
 
     &:has(> li[data-keyset] > .keyset-card > footer) {
       --search-card-rows: 5;
+    }
+
+    /* Below 388px, a single column uses the card's horizontal layout. */
+    @container keyset-cards (width >= 388px) {
+      --search-card-columns: 2;
+    }
+
+    @container keyset-cards (width >= 704px) {
+      --search-card-columns: 4;
+    }
+
+    @container keyset-cards (width >= 1120px) {
+      --search-card-columns: 6;
     }
 
     > li[data-keyset] {

@@ -254,9 +254,12 @@ Each card owns a unique SVG clip ID, including repeated keysets in different gro
 The image stays strictly square: it fills the main region's height when the text
 fits, while the region grows around it when longer text needs more space.
 When present, the action footer remains a separate full-width region below.
-Wider result containers keep their multi-column grid of stacked cards;
-388px is the point at which two 190px columns and their 8px gap fit.
-The results grid supplies the `keyset-cards` size container; standalone previews
+Wider result containers use a grid of stacked cards in which each card spans
+two MD3 layout columns: two cards from 388px (four layout columns), four from
+704px (eight) and six from 1120px (twelve). 388px is the point at which two 190px
+columns and their 8px gap fit; the wider steps keep cards at least 170px wide.
+The results grid's wrapper supplies the `keyset-cards` size container, as a grid
+cannot query its own width to choose its columns; standalone previews
 supply the same container around a card. Do not put size containment on the card
 itself: that disables its row subgrid and clips the content. Horizontal primary
 regions use their own content rows; stacked cards retain shared row alignment.

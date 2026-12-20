@@ -45,49 +45,55 @@ export function KeysetGrid({
   return (
     <>
       {renderSummary?.(displayedIds.size)}
-      <ol {...bem("grid")} ref={gridRef} data-keyset-detail-source={detailSource ? "" : undefined}>
-        {displayedEntries.flatMap(({ keyset, group, groupCount }, index) => {
-          const previousGroup = displayedEntries[index - 1]?.group;
-          const heading = group !== undefined && group !== previousGroup;
-          const firstInstance = !renderedIds.has(keyset.id);
-          const occurrence = JSON.stringify([group, keyset.id]);
-          const detailTransitionEnabled =
-            selectedEntry?.keyset.id === keyset.id
-              ? occurrence === detailSource?.occurrence
-              : firstInstance;
-          renderedIds.add(keyset.id);
-          return [
-            ...(heading
-              ? [
-                  <li key={`heading-${group}`} {...bem("group-heading")} role="presentation">
-                    <h2>
-                      {group} <span className="count">{copy.grouping.count(groupCount)}</span>
-                    </h2>
-                  </li>,
-                ]
-              : []),
-            <li
-              key={occurrence}
-              data-keyset=""
-              style={{
-                "--keyset-transition-name": firstInstance
-                  ? keysetTransitionName(keyset.id)
-                  : "none",
-              }}
-            >
-              <KeysetCard
-                keyset={keyset}
-                headingLevel={displayedGroupBy ? 3 : 2}
-                suspendPalette={suspendPalette}
-                transitionEnabled={detailTransitionEnabled}
-                transitionOccurrence={occurrence}
-                thumbnailLoading={thumbnailLoadingAt(index)}
-                favouriteSelected={favourites?.get(keyset.id)}
-              />
-            </li>,
-          ];
-        })}
-      </ol>
+      <div {...bem("grid-container")}>
+        <ol
+          {...bem("grid")}
+          ref={gridRef}
+          data-keyset-detail-source={detailSource ? "" : undefined}
+        >
+          {displayedEntries.flatMap(({ keyset, group, groupCount }, index) => {
+            const previousGroup = displayedEntries[index - 1]?.group;
+            const heading = group !== undefined && group !== previousGroup;
+            const firstInstance = !renderedIds.has(keyset.id);
+            const occurrence = JSON.stringify([group, keyset.id]);
+            const detailTransitionEnabled =
+              selectedEntry?.keyset.id === keyset.id
+                ? occurrence === detailSource?.occurrence
+                : firstInstance;
+            renderedIds.add(keyset.id);
+            return [
+              ...(heading
+                ? [
+                    <li key={`heading-${group}`} {...bem("group-heading")} role="presentation">
+                      <h2>
+                        {group} <span className="count">{copy.grouping.count(groupCount)}</span>
+                      </h2>
+                    </li>,
+                  ]
+                : []),
+              <li
+                key={occurrence}
+                data-keyset=""
+                style={{
+                  "--keyset-transition-name": firstInstance
+                    ? keysetTransitionName(keyset.id)
+                    : "none",
+                }}
+              >
+                <KeysetCard
+                  keyset={keyset}
+                  headingLevel={displayedGroupBy ? 3 : 2}
+                  suspendPalette={suspendPalette}
+                  transitionEnabled={detailTransitionEnabled}
+                  transitionOccurrence={occurrence}
+                  thumbnailLoading={thumbnailLoadingAt(index)}
+                  favouriteSelected={favourites?.get(keyset.id)}
+                />
+              </li>,
+            ];
+          })}
+        </ol>
+      </div>
     </>
   );
 }
