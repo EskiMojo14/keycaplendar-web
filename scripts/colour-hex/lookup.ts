@@ -3,6 +3,7 @@ import * as fs from "node:fs/promises";
 import * as v from "valibot";
 
 import type { DatabaseClient } from "#e2e/fixtures/database";
+import type { AppSupabaseClient } from "#types/supabase";
 
 /** Where `build-lookup.ts` writes the lookup by default. It is not committed. */
 export const defaultLookupPath = "colour-hex.json.local";
@@ -15,6 +16,34 @@ export type ColourHexLookup = v.InferOutput<typeof lookupSchema>;
 
 export async function readColourHexLookup(path: string): Promise<ColourHexLookup> {
   return v.parse(lookupSchema, JSON.parse(await fs.readFile(path, "utf8")));
+}
+
+/** The private bucket that keeps the lookup for runs without the local file. */
+const storedLookup = { bucket: "colour-hex", path: "lookup.json" };
+
+export async function uploadColourHexLookup(supabase: AppSupabaseClient, lookup: ColourHexLookup) {
+  const { error } = await supabase.storage
+    .from(storedLookup.bucket)
+    .upload(storedLookup.path, JSON.stringify(lookup), {
+      contentType: "application/json",
+      upsert: true,
+    });
+  if (error) throw error;
+}
+
+/** The stored lookup, or `undefined` when none has been uploaded. */
+export async function downloadColourHexLookup(
+  supabase: AppSupabaseClient,
+): Promise<ColourHexLookup | undefined> {
+  const { data, error } = await supabase.storage
+    .from(storedLookup.bucket)
+    .download(storedLookup.path);
+  if (error) {
+    // Storage reports a missing object as status 400 with status code 404.
+    if (error.status === 404 || error.statusCode === "404") return undefined;
+    throw error;
+  }
+  return v.parse(lookupSchema, JSON.parse(await data.text()));
 }
 
 export interface ColourHex {

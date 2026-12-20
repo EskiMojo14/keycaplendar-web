@@ -36,10 +36,24 @@ vpx ./scripts/legacy-migration/index.ts --colour-hex colour-hex.json.local
 
 The lookup holds approximations downloaded from third-party charts that do not
 grant reuse, so it is gitignored and must not be committed or published. Only
-the hex values of codes in the catalogue reach the database. The import, and
-`vpx ./scripts/colour-hex/fill.ts` on its own, fill only colours without a hex,
-so values set by editors are kept. `fill.ts` reports without `--apply` and
-takes `--remote` with `DATABASE_URL` for a hosted project.
+the hex values of codes in the catalogue reach the database.
+
+For runs without the file, such as the production workflow, `--upload` also
+stores the lookup in the target's private `colour-hex` bucket, which has no
+storage policies, so only the service role can read it. Pass `--remote` with
+`SUPABASE_URL`, `SUPABASE_SECRET_KEY` and `DATABASE_URL` to upload to a hosted
+project:
+
+```sh
+vpx ./scripts/colour-hex/build-lookup.ts --upload --remote
+```
+
+The import's `--stored-colour-hex` reads that copy, and the workflow passes it;
+without a stored lookup, the import carries on and leaves new codes without a
+hex. The import, and `vpx ./scripts/colour-hex/fill.ts` on its own, fill only
+colours without a hex, so values set by editors are kept. `fill.ts` reports
+without `--apply`, reads the stored lookup with `--stored`, and takes
+`--remote` for a hosted project.
 
 ### Running against production
 
