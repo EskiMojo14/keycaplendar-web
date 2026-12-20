@@ -114,12 +114,54 @@ describe("parseColourStatement", () => {
     });
   });
 
-  it.each(["Colors: WS1, CR", "GMK colors: something custom", "Cherry colors: WS1"])(
-    "ignores %s",
-    (line) => {
-      expect(parseColourStatement(line, catalogue)).toBeUndefined();
-    },
-  );
+  it("reads a list naming the system before each code", () => {
+    expect(
+      parseColourStatement("Colors: GMK CR, RAL 9010, RAL 000 90 00", catalogue),
+    ).toStrictEqual({
+      unknown: [],
+      colours: [
+        { system_name: "GMK", color_code: "CR" },
+        { system_name: "RAL Classic", color_code: "9010" },
+        { system_name: "RAL Design", color_code: "000 90 00" },
+      ],
+    });
+  });
+
+  it("carries a list's system on to the codes after it", () => {
+    expect(
+      parseColourStatement("Colors: GMK's WS1, cr, & N9; Pantones PQ-533c and 7422 U", catalogue),
+    ).toStrictEqual({
+      unknown: [{ system_name: "Pantone", color_code: "7422 U" }],
+      colours: [
+        { system_name: "GMK", color_code: "WS1" },
+        { system_name: "GMK", color_code: "CR" },
+        { system_name: "GMK", color_code: "N9" },
+        { system_name: "Pantone", color_code: "533 C" },
+        { system_name: "Pantone", color_code: "7422 U" },
+      ],
+    });
+  });
+
+  it("reads a two-word system name in a list", () => {
+    expect(parseColourStatement("Colors: Signature Plastics WAN, GTL", catalogue)).toStrictEqual({
+      unknown: [],
+      colours: [
+        { system_name: "Signature Plastics ABS", color_code: "WAN" },
+        { system_name: "Signature Plastics ABS", color_code: "GTL" },
+      ],
+    });
+  });
+
+  it.each([
+    "Colors: WS1, CR",
+    "Colors: GMK T9 off-white, CR black",
+    "Colors: GMK CR, custom Purple",
+    "Colors: Pantone 13-0630 TN, GMK CR",
+    "GMK colors: something custom",
+    "Cherry colors: WS1",
+  ])("ignores %s", (line) => {
+    expect(parseColourStatement(line, catalogue)).toBeUndefined();
+  });
 });
 
 describe("extractNoteFacts", () => {

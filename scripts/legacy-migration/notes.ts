@@ -152,6 +152,9 @@ const colourSystems: Array<{
 ];
 
 const colourLine = /^(.+?)\s+colou?rs?\s*:?\s+(.+?)\.?$/i;
+const colourListLine = /^colou?rs?\s*:\s*(.+?)\.?$/i;
+const possessive = /['’]s$/i;
+const whitespace = /\s+/;
 const codeSeparator = /\s*(?:,\s*(?:&|and)?|&|\band\b|;)\s*/i;
 
 export interface KeysetColour {
@@ -165,27 +168,73 @@ export interface ColourStatement {
   unknown: Array<KeysetColour>;
 }
 
+type ColourSystem = (typeof colourSystems)[number];
+
+function findColourSystem(name: string) {
+  return colourSystems.find((system) => system.names.test(name.replace(possessive, "")));
+}
+
 /**
- * Reads `GMK colors: WS1, CR` and similar lines naming one colour system.
+ * Splits `GMK L9` or `Signature Plastics BBJ` into its system and code, trying
+ * the longer system name first. Returns `undefined` when it names no system.
+ */
+function splitSystemPrefix(item: string): { system: ColourSystem; code: string } | undefined {
+  const words = item.split(whitespace);
+  for (const length of [2, 1]) {
+    if (words.length <= length) continue;
+    const system = findColourSystem(words.slice(0, length).join(" "));
+    if (system) return { system, code: words.slice(length).join(" ") };
+  }
+  return undefined;
+}
+
+/**
+ * The codes of a colour line with the system each belongs to: one system
+ * before `colors`, or a plain `Colors:` list where a system before a code
+ * carries on to the codes after it.
+ */
+function readColourItems(line: string) {
+  const items: Array<{ system: ColourSystem; code: string }> = [];
+  const single = colourLine.exec(line);
+  const singleSystem = single && findColourSystem(single[1]!.trim());
+  if (singleSystem) {
+    for (const code of single[2]!.split(codeSeparator).filter(Boolean)) {
+      items.push({ system: singleSystem, code: code.trim() });
+    }
+    return items;
+  }
+
+  const list = colourListLine.exec(line);
+  if (!list) return undefined;
+  let system: ColourSystem | undefined;
+  for (const item of list[1]!.split(codeSeparator).filter(Boolean)) {
+    const prefixed = splitSystemPrefix(item.trim());
+    if (prefixed) system = prefixed.system;
+    if (!system) return undefined;
+    items.push({ system, code: prefixed?.code ?? item.trim() });
+  }
+  return items;
+}
+
+/**
+ * Reads `GMK colors: WS1, CR` and similar lines naming one colour system, and
+ * `Colors: GMK L9, RAL 8019` lists naming a system before their codes.
  * Returns `undefined` for lines it does not understand, including codes that do
- * not fit the system's format.
+ * not fit their system's format.
  */
 export function parseColourStatement(
   line: string,
   catalogue: ReadonlyMap<string, ReadonlySet<string>>,
 ): ColourStatement | undefined {
-  const match = colourLine.exec(line);
-  if (!match) return undefined;
-  const system = colourSystems.find((candidate) => candidate.names.test(match[1]!.trim()));
-  if (!system) return undefined;
+  const items = readColourItems(line);
+  if (!items?.length) return undefined;
 
   const colours: Array<KeysetColour> = [];
-  for (const code of match[2]!.split(codeSeparator).filter(Boolean)) {
-    const resolved = system.resolve(code.trim());
+  for (const { system, code } of items) {
+    const resolved = system.resolve(code);
     if (!resolved || !catalogue.has(resolved.system)) return undefined;
     colours.push({ system_name: resolved.system, color_code: resolved.code });
   }
-  if (!colours.length) return undefined;
 
   const unknown = colours.filter(
     (colour) => !catalogue.get(colour.system_name)?.has(colour.color_code),
