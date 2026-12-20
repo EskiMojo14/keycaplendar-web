@@ -97,9 +97,9 @@ WHERE k.id = matched.id
 DROP TABLE profile_materials;
 DROP TABLE material_patterns;
 
--- Imported notes ending a line with `Uniform R3` give the sculpt, which the
--- import now reads. Lines end with a Markdown hard break, `\`, apart from the
--- last.
+-- Imported note lines that are only `Uniform R3`, optionally after Signature
+-- Plastics' name, give the sculpt, which the import now reads. Lines end with
+-- a Markdown hard break, `\`, apart from the last.
 WITH uniform AS (
   SELECT
     k.id,
@@ -110,7 +110,7 @@ WITH uniform AS (
             regexp_replace(k.notes, '^[ \t]*uniform[ \t]+r3\.?\\\n', '', 'gin'),
             '\\\n[ \t]*uniform[ \t]+r3\.?$', '', 'i'
           ),
-          '[ \t]*\yuniform[ \t]+r3\.?(\\?)$', '\1', 'gin'
+          '^([ \t]*(?:signature plastics|sp))[ \t]+uniform[ \t]+r3\.?(\\?)$', '\1\2', 'gin'
         ),
         E' \t\n'
       ),
@@ -118,7 +118,9 @@ WITH uniform AS (
     ) AS notes
   FROM public.keysets AS k
   JOIN private.legacy_keysets AS legacy ON legacy.keyset_id = k.id
-  WHERE regexp_like(k.notes, '\yuniform[ \t]+r3\.?\\?$', 'in')
+  WHERE regexp_like(
+      k.notes, '^[ \t]*(?:(?:signature plastics|sp)[ \t]+)?uniform[ \t]+r3\.?\\?$', 'in'
+    )
     AND coalesce(k.sculpt, '3-3-3-3-3-3') = '3-3-3-3-3-3'
 )
 UPDATE public.keysets AS k

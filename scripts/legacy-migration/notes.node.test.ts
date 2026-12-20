@@ -231,6 +231,15 @@ describe("extractNoteFacts sculpts", () => {
     expect(facts.notes).toBe(notes);
   });
 
+  it.each(["Alphas also available in uniform R3", "(CADR Base is Uniform R3)"])(
+    "keeps %j, which does not describe the whole set, in the note",
+    (line) => {
+      const facts = extract(line);
+      expect(facts.sculpt).toBeUndefined();
+      expect(facts.notes).toBe(line);
+    },
+  );
+
   it("keeps different sculpts in the note", () => {
     const facts = extract("Sculpt: 1-1-2-3-4-4\nSculpt: 1-2-3-4-4-4");
     expect(facts.sculpt).toBeUndefined();
