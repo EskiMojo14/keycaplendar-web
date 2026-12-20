@@ -19,16 +19,19 @@ For queued app feedback, see [Snackbars](snackbars.md).
 The `ui` slice holds transient state shared across the application shell and
 route content. Its modal actions identify each modal by name; `modalOpened`
 accepts any required props, `modalClosed` removes them, and `selectModalOpen`
-and `selectModalProps` read their state. Explore resets its filter sheet when
-its content unmounts, so
-the sheet stays open across Explore tabs but closes when leaving the route.
-The profile, designer, vendor, material, and manufacturer dialogs also close
-when leaving their routes. Each has one modal state: without a name (or designer
+and `selectModalProps` read their state. The Redux router integration
+dispatches `pageLeft` when a navigation starts loading a different page, meaning
+its deepest matched route changes, and the `ui` slice then closes every modal.
+Changing only params or search stays on the page, so the Explore filter sheet
+stays open across Explore tabs but closes when leaving Explore. Routes do not
+close their own modals in `onLeave`.
+The profile, designer, vendor, material, and manufacturer dialogs each have one
+modal state: without a name (or designer
 username) it creates an item; with one it edits that item. Editing dialogs read
 initial values from their queries and retain drafts during refreshes.
 The colour and colour-system dialogs likewise use one modal state each; an
 optional original record selects edit mode and preserves its initial values
-while catalogue queries refresh. Both close when leaving the colours route.
+while catalogue queries refresh.
 This state is not persisted or included in server hydration.
 It also holds the active keyset detail-transition source. The router sets it
 synchronously before taking a navigation snapshot, so both a departing grid and

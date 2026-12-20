@@ -5,7 +5,7 @@ import type { SnackbarMessage } from "#/shared/lib/snackbar";
 import { selectSerializeableSnackbars } from "#/shared/lib/snackbar";
 
 import type { AppStore } from ".";
-import { hydrated } from "./actions";
+import { hydrated, pageLeft } from "./actions";
 
 export interface Options<TRouter extends AnyRouter> {
   router: TRouter;
@@ -46,6 +46,17 @@ export function setupReduxIntegration<TRouter extends AnyRouter>({
 
     return;
   }
+
+  const pageRouteId = (pathname: string) => {
+    const [matchedRoutes] = router.getMatchedRoutes(pathname);
+    return matchedRoutes.at(-1)?.id;
+  };
+  router.subscribe("onBeforeLoad", ({ fromLocation, toLocation, pathChanged }) => {
+    if (!fromLocation || !pathChanged) return;
+    if (pageRouteId(fromLocation.pathname) !== pageRouteId(toLocation.pathname)) {
+      store.dispatch(pageLeft());
+    }
+  });
 
   const originalHydrate = router.options.hydrate;
   router.options.hydrate = async (dehydrated) => {

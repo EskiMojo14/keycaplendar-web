@@ -29,7 +29,7 @@ import { MdSymbol } from "#/shared/components/symbol";
 import { pageMetadata } from "#/shared/lib/metadata";
 import { showSnackbar } from "#/shared/lib/snackbar";
 import { useAppDispatch } from "#/shared/store/hooks";
-import { modalClosed, modalOpened } from "#/shared/store/ui";
+import { modalOpened } from "#/shared/store/ui";
 import { promiseAllKeyed } from "#/utils";
 
 import styles from "#/routes/_signed-in/manage/data/-styles.css?url";
@@ -49,10 +49,6 @@ export const Route = createFileRoute("/_signed-in/manage/data/colours/")({
       systems: queryClient.query({ ...getColourSystems(supabase), staleTime: "static" }),
       colours: queryClient.query({ ...getColours(supabase), staleTime: "static" }),
     });
-  },
-  onLeave: ({ context }) => {
-    context.store.dispatch(modalClosed("colour"));
-    context.store.dispatch(modalClosed("colourSystem"));
   },
   head: () => {
     const metadata = pageMetadata({
