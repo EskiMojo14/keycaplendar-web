@@ -168,6 +168,7 @@ export function ExploreFilterDrawer({
         dispatch(open ? modalOpened("exploreFilters") : modalClosed("exploreFilters"))
       }
       title={copy.filters.label}
+      animateLayout
     >
       <section {...bem({ element: "section" })}>
         <div {...bem({ element: "heading" })}>

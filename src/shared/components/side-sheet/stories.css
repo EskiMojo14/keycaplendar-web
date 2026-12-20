@@ -8,4 +8,23 @@
     min-inline-size: 0;
     padding: 24px;
   }
+
+  &__releases {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 8px;
+    margin: 24px 0 0;
+    padding: 0;
+    list-style: none;
+
+    > li {
+      padding: 48px 16px;
+      border-radius: var(--md-sys-shape-medium);
+      background: var(--md-sys-color-surface-container);
+    }
+  }
+
+  &:active-view-transition-type(side-sheet-layout) &__releases > li {
+    view-transition-name: var(--release-transition-name);
+  }
 }

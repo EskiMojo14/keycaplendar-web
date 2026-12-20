@@ -188,3 +188,84 @@
     }
   }
 }
+
+/* `animateLayout`: the sheet's parent is the scope of a `side-sheet-layout` view transition. */
+:active-view-transition-type(side-sheet-layout) {
+  --side-sheet-direction: 1;
+
+  &:dir(rtl) {
+    --side-sheet-direction: -1;
+  }
+
+  /* The sheet must reach its final size at once, so the new layout can be captured. */
+  > .side-sheet {
+    view-transition-name: side-sheet;
+    transition: none;
+  }
+
+  [data-side-sheet-offscreen] {
+    view-transition-name: none !important;
+  }
+
+  &::view-transition-group(*) {
+    animation-duration: var(--md-sys-motion-spring-default-spatial-duration);
+    animation-timing-function: var(--md-sys-motion-spring-default-spatial);
+  }
+
+  /* Like the standard sheet's width transition, it enters from the trailing edge, clipped there. */
+  &::view-transition-new(side-sheet):only-child {
+    animation:
+      side-sheet-slide-in var(--md-sys-motion-spring-default-spatial-duration)
+        var(--md-sys-motion-spring-default-spatial) both,
+      side-sheet-fade-in var(--md-sys-motion-spring-default-effects-duration)
+        var(--md-sys-motion-spring-default-effects) both;
+  }
+
+  &::view-transition-old(side-sheet):only-child {
+    animation:
+      side-sheet-slide-out var(--md-sys-motion-spring-default-spatial-duration)
+        var(--md-sys-motion-spring-default-spatial) both,
+      side-sheet-fade-out var(--md-sys-motion-spring-default-effects-duration)
+        var(--md-sys-motion-spring-default-effects) both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::view-transition-group(*),
+    &::view-transition-old(*),
+    &::view-transition-new(*) {
+      animation: none !important;
+    }
+  }
+}
+
+@keyframes side-sheet-slide-in {
+  from {
+    translate: calc(100% * var(--side-sheet-direction, 1)) 0;
+    clip-path: inset(
+      0 max(0%, 100% * var(--side-sheet-direction, 1)) 0
+        max(0%, -100% * var(--side-sheet-direction, 1))
+    );
+  }
+}
+
+@keyframes side-sheet-slide-out {
+  to {
+    translate: calc(100% * var(--side-sheet-direction, 1)) 0;
+    clip-path: inset(
+      0 max(0%, 100% * var(--side-sheet-direction, 1)) 0
+        max(0%, -100% * var(--side-sheet-direction, 1))
+    );
+  }
+}
+
+@keyframes side-sheet-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes side-sheet-fade-out {
+  to {
+    opacity: 0;
+  }
+}

@@ -41,6 +41,49 @@ function isOutside(event: PointerEvent<HTMLDialogElement>) {
   );
 }
 
+const layoutTransitionType = "side-sheet-layout";
+const offscreenAttribute = "data-side-sheet-offscreen";
+
+function clearOffscreen(scope: HTMLElement) {
+  for (const element of scope.querySelectorAll(`[${offscreenAttribute}]`)) {
+    element.removeAttribute(offscreenAttribute);
+  }
+}
+
+/**
+ * Skips capturing named elements that cannot be seen. Elements below the viewport are kept when
+ * they start within the height of the tallest visible element, so the next row can move up.
+ */
+function markOffscreen(scope: HTMLElement, sheet: HTMLElement) {
+  clearOffscreen(scope);
+  const bounds = scope.getBoundingClientRect();
+  const top = Math.max(bounds.top, 0);
+  const bottom = Math.min(bounds.bottom, innerHeight);
+  const named = [...scope.querySelectorAll<HTMLElement>("*")]
+    .filter(
+      (element) => element !== sheet && getComputedStyle(element).viewTransitionName !== "none",
+    )
+    .map((element) => ({ element, rect: element.getBoundingClientRect() }));
+  const visible = named.filter(({ rect }) => rect.bottom > top && rect.top < bottom);
+  const nextRowLimit = bottom + Math.max(0, ...visible.map(({ rect }) => rect.height));
+  for (const { element, rect } of named) {
+    if (rect.bottom <= top || rect.top >= nextRowLimit) {
+      element.setAttribute(offscreenAttribute, "");
+    }
+  }
+}
+
+type TransitionScope = HTMLElement & Required<Pick<HTMLElement, "startViewTransition">>;
+
+function canAnimateLayout(scope: HTMLElement | null): scope is TransitionScope {
+  return (
+    !!scope?.startViewTransition &&
+    !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+    // An active inner transition keeps its names to itself, so its elements could not move.
+    !scope.matches(":active-view-transition, :has(:active-view-transition)")
+  );
+}
+
 export interface SideSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -49,6 +92,12 @@ export interface SideSheetProps {
   actions?: ReactNode;
   onBack?: () => void;
   detached?: boolean;
+  /**
+   * Animates the standard sheet's parent as the sheet opens or closes, so named elements beside
+   * the sheet move to their new positions. The parent opts elements in during the
+   * `side-sheet-layout` view transition type.
+   */
+  animateLayout?: boolean;
 }
 
 export function SideSheet({
@@ -59,6 +108,7 @@ export function SideSheet({
   actions,
   onBack,
   detached = false,
+  animateLayout = false,
 }: SideSheetProps) {
   const titleId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -66,25 +116,65 @@ export function SideSheet({
   const outsidePress = useRef<number | null>(null);
   const standard = useSyncExternalStore(subscribeToStandard, isStandard, serverIsStandard);
 
+  const requested = useRef({ open, standard });
+  const layoutTransition = useRef<ViewTransition | null>(null);
+
+  useEffect(
+    () => () => {
+      layoutTransition.current?.skipTransition();
+    },
+    [],
+  );
+
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
+    requested.current = { open, standard };
 
-    const modal = dialog.matches(":modal");
-    if (dialog.open && (!open || modal === standard)) {
-      const focused = dialog.contains(document.activeElement) ? document.activeElement : null;
-      ignoredCloseEvents.current += 1;
-      dialog.close();
-      if (open) {
-        if (standard) dialog.show();
-        else dialog.showModal();
-        if (focused instanceof HTMLElement) focused.focus({ preventScroll: true });
+    // Reads the latest request, as a delayed transition update can run after another change.
+    function reconcile(target: HTMLDialogElement) {
+      const request = requested.current;
+      const modal = target.matches(":modal");
+      if (target.open && (!request.open || modal === request.standard)) {
+        const focused = target.contains(document.activeElement) ? document.activeElement : null;
+        ignoredCloseEvents.current += 1;
+        target.close();
+        if (request.open) {
+          if (request.standard) target.show();
+          else target.showModal();
+          if (focused instanceof HTMLElement) focused.focus({ preventScroll: true });
+        }
+      } else if (request.open && !target.open) {
+        if (request.standard) target.show();
+        else target.showModal();
       }
-    } else if (open && !dialog.open) {
-      if (standard) dialog.show();
-      else dialog.showModal();
     }
-  }, [open, standard]);
+
+    const scope = dialog.parentElement;
+    const standardToggle = standard && dialog.open !== open && !dialog.matches(":modal");
+    if (!animateLayout || !standardToggle || !canAnimateLayout(scope)) {
+      reconcile(dialog);
+      return;
+    }
+
+    const transition = scope.startViewTransition({
+      types: [layoutTransitionType],
+      update: () => reconcile(dialog),
+    });
+    layoutTransition.current = transition;
+    markOffscreen(scope, dialog);
+    const clear = () => {
+      if (layoutTransition.current !== transition) return;
+      layoutTransition.current = null;
+      clearOffscreen(scope);
+    };
+    void transition.finished.then(clear, clear);
+    void transition.ready.catch((error: unknown) => {
+      if (!(error instanceof DOMException && error.name === "AbortError")) {
+        console.error("Side sheet layout transition could not start.", error);
+      }
+    });
+  }, [open, standard, animateLayout]);
 
   return (
     <dialog
@@ -140,7 +230,7 @@ export function SideSheet({
             color="standard"
             tooltip={copy.close}
             icon={<MdSymbol>close</MdSymbol>}
-            onClick={() => dialogRef.current?.close()}
+            onClick={() => onOpenChange(false)}
           />
         </header>
         <div {...bem({ element: "body" })}>{children}</div>
