@@ -56,6 +56,7 @@ import { RadioButton } from "#/shared/components/radio-button";
 import { MdSymbol } from "#/shared/components/symbol";
 import { AutocompleteField, TextField } from "#/shared/components/text-field";
 import { Toolbar } from "#/shared/components/toolbar";
+import { useKeyboardInset } from "#/shared/hooks/use-keyboard-inset";
 import { mergeRefs } from "#/shared/lib/merge-refs";
 import { useAppDispatch } from "#/shared/store/hooks";
 import { modalOpened } from "#/shared/store/ui";
@@ -370,6 +371,7 @@ export function KeysetForm({
       ? thumbnailCandidatesOptions(candidateImage, keysetId)
       : undefined;
   const history = useKeysetHistory(form);
+  useKeyboardInset();
   const canUseHistory = () => !form.isSubmitting && !document.querySelector("dialog:modal");
   useHotkeys(
     [
