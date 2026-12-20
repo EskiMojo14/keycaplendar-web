@@ -4,7 +4,7 @@ import {
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import { CatchBoundary, getRouteApi, type ErrorComponentProps } from "@tanstack/react-router";
-import { Suspense } from "react";
+import { Suspense, useDeferredValue } from "react";
 import BEMHelper from "react-bem-helper";
 import * as v from "valibot";
 
@@ -30,6 +30,7 @@ import { ButtonGroup } from "#/shared/components/buttons/button-group";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { FilterChip } from "#/shared/components/chip";
 import { FilterControls } from "#/shared/components/filter-controls";
+import { useView } from "#/shared/components/prefs/context";
 import { SideSheet } from "#/shared/components/side-sheet";
 import { SortControls, type SortSelection } from "#/shared/components/sort-modal";
 import { MdSymbol } from "#/shared/components/symbol";
@@ -154,6 +155,10 @@ export function ExploreFilterDrawer({
 }: ExploreFilterDrawerProps) {
   const { account } = rootRouteApi.useRouteContext();
   const filtersOpen = useAppSelector((state) => selectModalOpen(state, "exploreFilters"));
+  // The sheet opens before its filter controls render, so rendering them doesn't delay the click.
+  const controlsOpen = useDeferredValue(filtersOpen);
+  // Grid cards move to their new columns; list rows only change width, so they keep the plain sheet animation.
+  const { view } = useView();
   const dispatch = useAppDispatch();
 
   const defaults = exploreSortDefaults[tab];
@@ -168,7 +173,7 @@ export function ExploreFilterDrawer({
         dispatch(open ? modalOpened("exploreFilters") : modalClosed("exploreFilters"))
       }
       title={copy.filters.label}
-      animateLayout
+      animateLayout={view === "card"}
     >
       <section {...bem({ element: "section" })}>
         <div {...bem({ element: "heading" })}>
@@ -200,7 +205,7 @@ export function ExploreFilterDrawer({
       </section>
       <section {...bem({ element: "section" })}>
         <h2>{copy.filters.filter.heading}</h2>
-        {filtersOpen && (
+        {filtersOpen && controlsOpen && (
           <div {...bem({ element: "filters" })}>
             {account && (
               <>

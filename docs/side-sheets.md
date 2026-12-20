@@ -42,7 +42,12 @@ once, so the new layout can be captured, and slides and fades from the trailing
 edge instead. The parent's stylesheet chooses what moves: give elements a
 `view-transition-name` under `:active-view-transition-type(side-sheet-layout)`,
 and lift any `view-transition-scope` between them and the parent. Explore's
-filter sheet names its result cards, group headings and pagination button.
+filter sheet animates its layout in card view only: cards move to their new
+columns, while group headings and the pagination button show their final
+rendering at its own size instead of a stretched crossfade. List rows only
+change width, so list view keeps the CSS width transition. Explore also renders
+the filter controls at low priority after the sheet opens, so rendering them
+doesn't delay the transition.
 
 Only visible named elements are captured, plus those that start within the
 height of the tallest visible one below the viewport, so the next row can move
