@@ -10,6 +10,12 @@ import { getLocalSupabase } from "#e2e/fixtures/local-supabase";
 import type { Database } from "#types/supabase";
 
 import {
+  type ColourHexLookup,
+  fillMissingHex,
+  matchMissingHex,
+  readColourHexLookup,
+} from "../colour-hex/lookup";
+import {
   createNames,
   deleteEmptyProfiles,
   deleteKeysets,
@@ -35,11 +41,13 @@ import {
 import { planSavedSets } from "./saved-sets";
 import { type NameMatches, type ReviewIssue, transformLegacyKeysets } from "./transform";
 
-const usage = `Usage: vpx ./scripts/legacy-migration/index.ts [--apply] [--remote] [--report <file>] [--max-deletions <n>]
+const usage = `Usage: vpx ./scripts/legacy-migration/index.ts [--apply] [--remote] [--report <file>] [--max-deletions <n>] [--colour-hex <file>]
 
 Imports keysets and saved sets from the legacy Firebase project. Without --apply,
 reports what would change and writes nothing. Targets local Supabase unless
---remote is given, which reads SUPABASE_URL, SUPABASE_SECRET_KEY and DATABASE_URL.`;
+--remote is given, which reads SUPABASE_URL, SUPABASE_SECRET_KEY and DATABASE_URL.
+--colour-hex gives colours without a hex the values from a lookup file built by
+scripts/colour-hex/build-lookup.ts.`;
 
 const { values: options } = util.parseArgs({
   options: {
@@ -47,6 +55,7 @@ const { values: options } = util.parseArgs({
     remote: { type: "boolean", default: false },
     report: { type: "string" },
     "max-deletions": { type: "string", default: "25" },
+    "colour-hex": { type: "string" },
     help: { type: "boolean", default: false },
   },
   strict: true,
@@ -101,6 +110,11 @@ function variantIssues(names: NameMatches) {
     ]),
   );
 }
+
+const colourHexLookup: ColourHexLookup | undefined =
+  options["colour-hex"] === undefined
+    ? undefined
+    : await readColourHexLookup(options["colour-hex"]);
 
 const target = readTarget();
 const supabase = createClient<Database>(target.url, target.secretKey, {
@@ -198,6 +212,19 @@ function printSummary() {
       `Legacy keysets: ${report.legacyKeysets}, rejected: ${rejected.length}`,
       `Keysets: ${keysets.created.length} new, ${keysets.updated.length} changed, ${keysets.unchanged} unchanged, ${keysets.deleted.length} deleted, ${keysets.failed.length} failed`,
       `New records: ${created.profiles.length} profiles, ${created.designers.length} designers, ${created.vendors.length} vendors, ${created.colours.length} colour codes`,
+      ...(colourHexLookup
+        ? [
+            `New colour codes with a hex from the lookup: ${
+              matchMissingHex(
+                colourHexLookup,
+                created.colours.map((colour) => ({
+                  system_name: colour.system_name,
+                  code: colour.color_code,
+                })),
+              ).found.length
+            }`,
+          ]
+        : []),
       `Profiles left without keysets, deleted: ${report.deletedProfiles.length}`,
       `Names merged from variant spellings: ${transformed.profiles.variants.size} profiles, ${transformed.designers.variants.size} designers, ${transformed.vendors.variants.size} vendors`,
       `Images to copy: ${report.imagesToCopy.thumbnail} thumbnails, ${report.imagesToCopy.sales_graph} sales graphs`,
@@ -230,6 +257,10 @@ if (!options.apply) {
 }
 
 await createNames(supabase, report.created);
+if (colourHexLookup) {
+  const { found } = await fillMissingHex(db, { lookup: colourHexLookup, apply: true });
+  console.log(`Gave ${found.length} colour codes a hex from the lookup.`);
+}
 
 const imageLabels = {
   thumbnail: { plural: "thumbnails", unavailable: "legacy_thumbnail_unavailable" },
