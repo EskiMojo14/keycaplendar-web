@@ -229,10 +229,10 @@ export function planDeletions({
 }
 
 /**
- * Profiles that keysets use now but none will once the writes and deletions
- * are applied, such as `MT3 ABS` after its keysets move to `MT3`. Profiles
- * that no keyset used before are left, since an editor may have just added
- * them.
+ * Profiles that keysets move away from and none will use once the writes and
+ * deletions are applied, such as `MT3 ABS` after its keysets move to `MT3`.
+ * Profiles emptied only by deletions keep their settings, and profiles that no
+ * keyset used before are left, since an editor may have just added them.
  */
 export function planEmptiedProfiles({
   current,
@@ -245,9 +245,12 @@ export function planEmptiedProfiles({
 }) {
   const after = new Map(Array.from(current, ([id, keyset]) => [id, keyset.profile]));
   for (const id of deletions) after.delete(id);
-  for (const write of writes) after.set(write.keysetId, write.columns.profile);
+  const vacated = new Set<string>();
+  for (const write of writes) {
+    const before = current.get(write.keysetId)?.profile;
+    if (before !== undefined && before !== write.columns.profile) vacated.add(before);
+    after.set(write.keysetId, write.columns.profile);
+  }
   const used = new Set(after.values());
-  return [...new Set(Array.from(current.values(), (keyset) => keyset.profile))]
-    .filter((profile) => !used.has(profile))
-    .toSorted();
+  return [...vacated].filter((profile) => !used.has(profile)).toSorted();
 }

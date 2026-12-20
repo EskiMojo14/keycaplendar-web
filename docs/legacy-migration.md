@@ -130,9 +130,10 @@ keyset's ID cannot be changed. Each run:
   copies made at the bucket root before the folders existed. Failed copies
   are retried once; a keyset whose copy still fails keeps the legacy URL until
   a later run copies it.
-- Deletes profiles that keysets used before the run and none use after it,
-  such as `MT3 ABS` once its keysets move to `MT3`. A profile no keyset used
-  before the run is kept.
+- Deletes profiles that keysets move away from and none use after the run,
+  such as `MT3 ABS` once its keysets move to `MT3`. A profile left empty only
+  because its keysets were deleted keeps its settings, and a profile no keyset
+  used before the run is kept.
 - Deletes imported keysets that no longer exist in the legacy data. A keyset
   whose legacy record still exists but is rejected, including one that fails
   validation, is kept.
