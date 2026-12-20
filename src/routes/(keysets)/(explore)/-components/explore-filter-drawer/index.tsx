@@ -4,7 +4,7 @@ import {
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import { CatchBoundary, getRouteApi, type ErrorComponentProps } from "@tanstack/react-router";
-import { Suspense, useDeferredValue } from "react";
+import { Suspense } from "react";
 import BEMHelper from "react-bem-helper";
 import * as v from "valibot";
 
@@ -38,7 +38,14 @@ import { CherriesSymbol } from "#/shared/components/symbol/cherries";
 import { ShippingOffSymbol } from "#/shared/components/symbol/shipping-off";
 import { AutocompleteField } from "#/shared/components/text-field/autocomplete-field";
 import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
-import { selectModalOpen, modalOpened, modalClosed, modalToggled } from "#/shared/store/ui";
+import {
+  selectModalOpen,
+  selectModalPrepared,
+  modalOpened,
+  modalClosed,
+  modalPrepared,
+  modalToggled,
+} from "#/shared/store/ui";
 
 const bem = BEMHelper("explore-filter-drawer");
 const rootRouteApi = getRouteApi("__root__");
@@ -89,6 +96,7 @@ export function ExploreFiltersAction({
 }: ExploreFiltersActionProps) {
   const filtersOpen = useAppSelector((state) => selectModalOpen(state, "exploreFilters"));
   const dispatch = useAppDispatch();
+  const prepare = () => dispatch(modalPrepared("exploreFilters"));
 
   return (
     <IconButton
@@ -112,6 +120,9 @@ export function ExploreFiltersAction({
           <MdSymbol>filter_list</MdSymbol>
         </BadgedBox>
       }
+      onPointerEnter={prepare}
+      onFocus={prepare}
+      onPointerDown={prepare}
       onClick={() => dispatch(modalToggled("exploreFilters"))}
     />
   );
@@ -155,8 +166,8 @@ export function ExploreFilterDrawer({
 }: ExploreFilterDrawerProps) {
   const { account } = rootRouteApi.useRouteContext();
   const filtersOpen = useAppSelector((state) => selectModalOpen(state, "exploreFilters"));
-  // The sheet opens before its filter controls render, so rendering them doesn't delay the click.
-  const controlsOpen = useDeferredValue(filtersOpen);
+  // Reaching for the filters button renders the controls and loads their options ahead of opening.
+  const filtersPrepared = useAppSelector((state) => selectModalPrepared(state, "exploreFilters"));
   // Grid cards move to their new columns; list rows only change width, so they keep the plain sheet animation.
   const { view } = useView();
   const dispatch = useAppDispatch();
@@ -174,6 +185,7 @@ export function ExploreFilterDrawer({
       }
       title={copy.filters.label}
       animateLayout={view === "card"}
+      preload={filtersPrepared}
     >
       <section {...bem({ element: "section" })}>
         <div {...bem({ element: "heading" })}>
@@ -205,107 +217,105 @@ export function ExploreFilterDrawer({
       </section>
       <section {...bem({ element: "section" })}>
         <h2>{copy.filters.filter.heading}</h2>
-        {filtersOpen && controlsOpen && (
-          <div {...bem({ element: "filters" })}>
-            {account && (
-              <>
-                <fieldset {...bem({ element: "chip-group" })}>
-                  <legend {...bem({ element: "filter-label" })}>{copy.filters.filter.saved}</legend>
-                  <div {...bem({ element: "chips" })}>
-                    <FilterChip
-                      type="button"
-                      selected={savedCategories?.includes("favorites") ?? false}
-                      icon={<MdSymbol>star</MdSymbol>}
-                      onClick={() => onSavedCategoryToggle("favorites")}
-                    >
-                      {copy.filters.filter.favorites}
-                    </FilterChip>
-                    <FilterChip
-                      type="button"
-                      selected={savedCategories?.includes("bought") ?? false}
-                      icon={<MdSymbol>shopping_cart</MdSymbol>}
-                      onClick={() => onSavedCategoryToggle("bought")}
-                    >
-                      {copy.filters.filter.bought}
-                    </FilterChip>
-                  </div>
-                </fieldset>
-                <hr aria-hidden="true" />
-              </>
-            )}
-            <CatalogueFilter
-              kind="profiles"
-              value={profiles}
-              onChange={onProfilesChange}
-              cherry={cherry}
-              onCherryChange={onCherryChange}
-              icon={<MdSymbol>keyboard_keys</MdSymbol>}
-            />
-            <hr aria-hidden="true" />
-            <CatalogueFilter
-              kind="materials"
-              value={materials}
-              onChange={onMaterialsChange}
-              icon={<MdSymbol>texture</MdSymbol>}
-            />
-            <hr aria-hidden="true" />
-            <ColourFilter
-              colours={colours}
-              onColoursChange={onColoursChange}
-              everyColour={everyColour}
-              onEveryColourChange={onEveryColourChange}
-            />
-            <hr aria-hidden="true" />
-            <fieldset {...bem({ element: "chip-group" })}>
-              <legend {...bem({ element: "filter-label" })}>{copy.filters.filter.shipping}</legend>
-              <div {...bem({ element: "chips" })}>
-                <FilterChip
-                  type="button"
-                  selected={shipped === true}
-                  icon={<MdSymbol>local_shipping</MdSymbol>}
-                  onClick={() => onShippedChange(shipped === true ? undefined : true)}
-                >
-                  {copy.filters.filter.shipped}
-                </FilterChip>
-                <FilterChip
-                  type="button"
-                  selected={shipped === false}
-                  icon={<ShippingOffSymbol />}
-                  onClick={() => onShippedChange(shipped === false ? undefined : false)}
-                >
-                  {copy.filters.filter.unshipped}
-                </FilterChip>
-              </div>
-            </fieldset>
-            <hr aria-hidden="true" />
-            <CatalogueFilter
-              kind="designers"
-              value={designers}
-              onChange={onDesignersChange}
-              exclude={excludeDesigners}
-              onExcludeChange={onExcludeDesignersChange}
-              icon={<MdSymbol>person</MdSymbol>}
-            />
-            <hr aria-hidden="true" />
-            <CatalogueFilter
-              kind="regions"
-              value={regions}
-              onChange={onRegionsChange}
-              exclude={excludeRegions}
-              onExcludeChange={onExcludeRegionsChange}
-              icon={<MdSymbol>public</MdSymbol>}
-            />
-            <hr aria-hidden="true" />
-            <CatalogueFilter
-              kind="vendors"
-              value={vendors}
-              onChange={onVendorsChange}
-              exclude={excludeVendors}
-              onExcludeChange={onExcludeVendorsChange}
-              icon={<MdSymbol>store</MdSymbol>}
-            />
-          </div>
-        )}
+        <div {...bem({ element: "filters" })}>
+          {account && (
+            <>
+              <fieldset {...bem({ element: "chip-group" })}>
+                <legend {...bem({ element: "filter-label" })}>{copy.filters.filter.saved}</legend>
+                <div {...bem({ element: "chips" })}>
+                  <FilterChip
+                    type="button"
+                    selected={savedCategories?.includes("favorites") ?? false}
+                    icon={<MdSymbol>star</MdSymbol>}
+                    onClick={() => onSavedCategoryToggle("favorites")}
+                  >
+                    {copy.filters.filter.favorites}
+                  </FilterChip>
+                  <FilterChip
+                    type="button"
+                    selected={savedCategories?.includes("bought") ?? false}
+                    icon={<MdSymbol>shopping_cart</MdSymbol>}
+                    onClick={() => onSavedCategoryToggle("bought")}
+                  >
+                    {copy.filters.filter.bought}
+                  </FilterChip>
+                </div>
+              </fieldset>
+              <hr aria-hidden="true" />
+            </>
+          )}
+          <CatalogueFilter
+            kind="profiles"
+            value={profiles}
+            onChange={onProfilesChange}
+            cherry={cherry}
+            onCherryChange={onCherryChange}
+            icon={<MdSymbol>keyboard_keys</MdSymbol>}
+          />
+          <hr aria-hidden="true" />
+          <CatalogueFilter
+            kind="materials"
+            value={materials}
+            onChange={onMaterialsChange}
+            icon={<MdSymbol>texture</MdSymbol>}
+          />
+          <hr aria-hidden="true" />
+          <ColourFilter
+            colours={colours}
+            onColoursChange={onColoursChange}
+            everyColour={everyColour}
+            onEveryColourChange={onEveryColourChange}
+          />
+          <hr aria-hidden="true" />
+          <fieldset {...bem({ element: "chip-group" })}>
+            <legend {...bem({ element: "filter-label" })}>{copy.filters.filter.shipping}</legend>
+            <div {...bem({ element: "chips" })}>
+              <FilterChip
+                type="button"
+                selected={shipped === true}
+                icon={<MdSymbol>local_shipping</MdSymbol>}
+                onClick={() => onShippedChange(shipped === true ? undefined : true)}
+              >
+                {copy.filters.filter.shipped}
+              </FilterChip>
+              <FilterChip
+                type="button"
+                selected={shipped === false}
+                icon={<ShippingOffSymbol />}
+                onClick={() => onShippedChange(shipped === false ? undefined : false)}
+              >
+                {copy.filters.filter.unshipped}
+              </FilterChip>
+            </div>
+          </fieldset>
+          <hr aria-hidden="true" />
+          <CatalogueFilter
+            kind="designers"
+            value={designers}
+            onChange={onDesignersChange}
+            exclude={excludeDesigners}
+            onExcludeChange={onExcludeDesignersChange}
+            icon={<MdSymbol>person</MdSymbol>}
+          />
+          <hr aria-hidden="true" />
+          <CatalogueFilter
+            kind="regions"
+            value={regions}
+            onChange={onRegionsChange}
+            exclude={excludeRegions}
+            onExcludeChange={onExcludeRegionsChange}
+            icon={<MdSymbol>public</MdSymbol>}
+          />
+          <hr aria-hidden="true" />
+          <CatalogueFilter
+            kind="vendors"
+            value={vendors}
+            onChange={onVendorsChange}
+            exclude={excludeVendors}
+            onExcludeChange={onExcludeVendorsChange}
+            icon={<MdSymbol>store</MdSymbol>}
+          />
+        </div>
       </section>
     </SideSheet>
   );

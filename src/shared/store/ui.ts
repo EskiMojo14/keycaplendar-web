@@ -34,11 +34,14 @@ export interface KeysetDetailTransitionSource {
 
 interface UiState {
   modals: Partial<ModalProps>;
+  /** Modals whose content may render ahead of opening, such as when the user reaches for them. */
+  preparedModals: Partial<Record<Modal, true>>;
   keysetDetailTransitionSource: KeysetDetailTransitionSource | null;
 }
 
 const initialState: UiState = {
   modals: {},
+  preparedModals: {},
   keysetDetailTransitionSource: null,
 };
 
@@ -72,6 +75,9 @@ export const uiSlice = createSlice({
         }
       },
     ),
+    modalPrepared: create.reducer<Modal>((state, action) => {
+      state.preparedModals[action.payload] = true;
+    }),
     keysetDetailTransitionSourceChanged: create.reducer<KeysetDetailTransitionSource | null>(
       (state, action) => {
         state.keysetDetailTransitionSource = action.payload;
@@ -81,17 +87,26 @@ export const uiSlice = createSlice({
   extraReducers: (builder) => {
     builder.addCase(pageLeft, (state) => {
       state.modals = {};
+      state.preparedModals = {};
     });
   },
   selectors: {
     selectModalOpen: (state, modal: Modal) => !!state.modals[modal],
+    selectModalPrepared: (state, modal: Modal) =>
+      !!state.preparedModals[modal] || !!state.modals[modal],
     selectKeysetDetailTransitionSource: (state) => state.keysetDetailTransitionSource,
   },
 });
 
-export const { modalOpened, modalClosed, modalToggled, keysetDetailTransitionSourceChanged } =
-  uiSlice.actions;
-export const { selectModalOpen, selectKeysetDetailTransitionSource } = uiSlice.selectors;
+export const {
+  modalOpened,
+  modalClosed,
+  modalToggled,
+  modalPrepared,
+  keysetDetailTransitionSourceChanged,
+} = uiSlice.actions;
+export const { selectModalOpen, selectModalPrepared, selectKeysetDetailTransitionSource } =
+  uiSlice.selectors;
 
 export const selectModalProps = <TModal extends Modal>(state: RootState, modal: TModal) =>
   uiSlice.selectSlice(state).modals[modal];
