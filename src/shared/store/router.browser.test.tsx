@@ -4,6 +4,7 @@ import {
   createRootRoute,
   createRoute,
   createRouter,
+  redirect,
   RouterProvider,
 } from "@tanstack/react-router";
 import type { ReactNode } from "react";
@@ -182,4 +183,60 @@ test("closes modals when navigation leaves the page, but not when it changes par
 
   await router.navigate({ to: "/manage" });
   expect(selectModalOpen(store.getState(), "exploreFilters")).toBe(false);
+});
+
+test("closes modals opened while a navigation to another page loads", async () => {
+  const store = makeStore();
+  const { promise: loaderGate, resolve: openLoaderGate } = Promise.withResolvers<void>();
+  const rootRoute = createRootRoute();
+  const homeRoute = createRoute({ getParentRoute: () => rootRoute, path: "/" });
+  const manageRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/manage",
+    loader: () => loaderGate,
+  });
+  const router = createRouter({
+    history: createMemoryHistory({ initialEntries: ["/"] }),
+    routeTree: rootRoute.addChildren([homeRoute, manageRoute]),
+  });
+
+  if (router.isServer) throw new Error("Expected a browser router.");
+
+  setupReduxIntegration({ router, store });
+  await router.load();
+
+  const navigation = router.navigate({ to: "/manage" });
+  store.dispatch(modalOpened("material"));
+  expect(selectModalOpen(store.getState(), "material")).toBe(true);
+
+  openLoaderGate();
+  await navigation;
+  expect(selectModalOpen(store.getState(), "material")).toBe(false);
+});
+
+test("keeps modals open when a navigation redirects back to the page it started on", async () => {
+  const store = makeStore();
+  const rootRoute = createRootRoute();
+  const homeRoute = createRoute({ getParentRoute: () => rootRoute, path: "/" });
+  const manageRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/manage",
+    beforeLoad: () => {
+      throw redirect({ to: "/" });
+    },
+  });
+  const router = createRouter({
+    history: createMemoryHistory({ initialEntries: ["/"] }),
+    routeTree: rootRoute.addChildren([homeRoute, manageRoute]),
+  });
+
+  if (router.isServer) throw new Error("Expected a browser router.");
+
+  setupReduxIntegration({ router, store });
+  await router.load();
+  store.dispatch(modalOpened("material"));
+
+  await router.navigate({ to: "/manage" });
+  expect(router.state.location.pathname).toBe("/");
+  expect(selectModalOpen(store.getState(), "material")).toBe(true);
 });

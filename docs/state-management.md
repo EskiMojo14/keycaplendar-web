@@ -20,8 +20,10 @@ The `ui` slice holds transient state shared across the application shell and
 route content. Its modal actions identify each modal by name; `modalOpened`
 accepts any required props, `modalClosed` removes them, and `selectModalOpen`
 and `selectModalProps` read their state. The Redux router integration
-dispatches `pageLeft` when a navigation starts loading a different page, meaning
-its deepest matched route changes, and the `ui` slice then closes every modal.
+dispatches `pageLeft` when a navigation to a different page commits, just before
+the new page renders, meaning its deepest matched route changes; the `ui` slice
+then closes every modal. Modals opened while that navigation loads close too,
+and a navigation redirected back to the page it started on keeps them open.
 Changing only params or search stays on the page, so the Explore filter sheet
 stays open across Explore tabs but closes when leaving Explore. Routes do not
 close their own modals in `onLeave`.
