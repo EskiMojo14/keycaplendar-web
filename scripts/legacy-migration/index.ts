@@ -1,20 +1,17 @@
 import * as fs from "node:fs/promises";
 import * as util from "node:util";
 
-import { createClient } from "@supabase/supabase-js";
-import * as v from "valibot";
-
 import { promiseAllKeyed, unsafeKeys } from "#/utils";
 import { connectDatabase } from "#e2e/fixtures/database";
-import { getLocalSupabase } from "#e2e/fixtures/local-supabase";
-import type { Database } from "#types/supabase";
 
 import {
   type ColourHexLookup,
+  downloadColourHexLookup,
   fillMissingHex,
   matchMissingHex,
   readColourHexLookup,
 } from "../colour-hex/lookup";
+import { createSecretClient, readSupabaseTarget } from "../supabase-target";
 import {
   createNames,
   deleteEmptyProfiles,
@@ -41,13 +38,14 @@ import {
 import { planSavedSets } from "./saved-sets";
 import { type NameMatches, type ReviewIssue, transformLegacyKeysets } from "./transform";
 
-const usage = `Usage: vpx ./scripts/legacy-migration/index.ts [--apply] [--remote] [--report <file>] [--max-deletions <n>] [--colour-hex <file>]
+const usage = `Usage: vpx ./scripts/legacy-migration/index.ts [--apply] [--remote] [--report <file>] [--max-deletions <n>] [--colour-hex <file> | --stored-colour-hex]
 
 Imports keysets and saved sets from the legacy Firebase project. Without --apply,
 reports what would change and writes nothing. Targets local Supabase unless
 --remote is given, which reads SUPABASE_URL, SUPABASE_SECRET_KEY and DATABASE_URL.
 --colour-hex gives colours without a hex the values from a lookup file built by
-scripts/colour-hex/build-lookup.ts.`;
+scripts/colour-hex/build-lookup.ts; --stored-colour-hex uses the lookup it
+uploaded to the target, if there is one.`;
 
 const { values: options } = util.parseArgs({
   options: {
@@ -56,6 +54,7 @@ const { values: options } = util.parseArgs({
     report: { type: "string" },
     "max-deletions": { type: "string", default: "25" },
     "colour-hex": { type: "string" },
+    "stored-colour-hex": { type: "boolean", default: false },
     help: { type: "boolean", default: false },
   },
   strict: true,
@@ -69,27 +68,6 @@ if (options.help) {
 const maxDeletions = Number(options["max-deletions"]);
 if (!Number.isInteger(maxDeletions) || maxDeletions < 0) {
   throw new Error(`--max-deletions must be a whole number.\n\n${usage}`);
-}
-
-function readTarget() {
-  if (!options.remote) {
-    const local = getLocalSupabase();
-    return { url: local.url, secretKey: local.serviceRoleKey, databaseUrl: local.databaseUrl };
-  }
-  // Tooling may read the process environment directly; see AGENTS.md.
-  const env = v.parse(
-    v.object({
-      SUPABASE_URL: v.pipe(v.string(), v.url()),
-      SUPABASE_SECRET_KEY: v.pipe(v.string(), v.minLength(1)),
-      DATABASE_URL: v.pipe(v.string(), v.url()),
-    }),
-    process.env,
-  );
-  return {
-    url: env.SUPABASE_URL,
-    secretKey: env.SUPABASE_SECRET_KEY,
-    databaseUrl: env.DATABASE_URL,
-  };
 }
 
 /** Saved-set counts for the report, which leaves out the owners' email addresses. */
@@ -111,15 +89,21 @@ function variantIssues(names: NameMatches) {
   );
 }
 
-const colourHexLookup: ColourHexLookup | undefined =
-  options["colour-hex"] === undefined
-    ? undefined
-    : await readColourHexLookup(options["colour-hex"]);
+if (options["colour-hex"] !== undefined && options["stored-colour-hex"]) {
+  throw new Error(`Pass --colour-hex or --stored-colour-hex, not both.\n\n${usage}`);
+}
 
-const target = readTarget();
-const supabase = createClient<Database>(target.url, target.secretKey, {
-  auth: { persistSession: false, autoRefreshToken: false },
-});
+const target = readSupabaseTarget(options.remote);
+const supabase = createSecretClient(target);
+
+async function readColourHex(): Promise<ColourHexLookup | undefined> {
+  if (options["colour-hex"] !== undefined) return readColourHexLookup(options["colour-hex"]);
+  if (!options["stored-colour-hex"]) return undefined;
+  const stored = await downloadColourHexLookup(supabase);
+  if (!stored) console.log("No colour hex lookup is stored, so new colour codes get no hex.");
+  return stored;
+}
+const colourHexLookup = await readColourHex();
 await using db = await connectDatabase(target.databaseUrl);
 const signal = AbortSignal.timeout(10 * 60_000);
 

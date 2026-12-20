@@ -93,7 +93,7 @@ jobs:
           : "${SUPABASE_SECRET_KEY:?Set the SUPABASE_SECRET_KEY secret.}"
           : "${DATABASE_URL:?Set the DATABASE_URL secret on the production environment.}"
           export SUPABASE_URL="https://$SUPABASE_PROJECT_REF.supabase.co"
-          args=(--remote --report "$RUNNER_TEMP/legacy-migration-report.json" --max-deletions "$MAX_DELETIONS")
+          args=(--remote --report "$RUNNER_TEMP/legacy-migration-report.json" --max-deletions "$MAX_DELETIONS" --stored-colour-hex)
           if [ "$APPLY" = "true" ]; then args+=(--apply); fi
           vpx ./scripts/legacy-migration/index.ts "${args[@]}"
 
