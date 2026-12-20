@@ -25,7 +25,9 @@ import { ColourForm, SystemForm } from "#/routes/_signed-in/manage/data/colours/
 import { getColours, getColourSystems } from "#/routes/_signed-in/manage/data/colours/-query";
 import { DesignerDialogs } from "#/routes/_signed-in/manage/data/designers/-components/form";
 import { getAllDesigners } from "#/routes/_signed-in/manage/data/designers/-query";
+import { ManufacturerDialogs } from "#/routes/_signed-in/manage/data/manufacturers/-components/form";
 import { getAllManufacturers } from "#/routes/_signed-in/manage/data/manufacturers/-query";
+import { MaterialDialogs } from "#/routes/_signed-in/manage/data/materials/-components/form";
 import { getAllMaterials } from "#/routes/_signed-in/manage/data/materials/-query";
 import { ProfileDialogs } from "#/routes/_signed-in/manage/data/profiles/-components/form";
 import { VendorDialogs } from "#/routes/_signed-in/manage/data/vendors/-components/form";
@@ -240,6 +242,8 @@ export function KeysetForm({
   >([]);
   const addProfileRef = useRef<HTMLButtonElement>(null);
   const addDesignerRef = useRef<HTMLButtonElement>(null);
+  const addManufacturerRef = useRef<HTMLButtonElement>(null);
+  const addMaterialRef = useRef<HTMLButtonElement>(null);
   const addVendorRef = useRef<HTMLButtonElement>(null);
   const createColourRef = useRef<HTMLButtonElement>(null);
   const addColourSystemRef = useRef<HTMLButtonElement>(null);
@@ -637,46 +641,72 @@ export function KeysetForm({
             const selectedProfile = profiles.data.find(({ name }) => name === profileField.input);
             return (
               <div {...bem({ element: "specification-fields" })}>
-                <f.Field of={form} path={["manufacturer"]}>
-                  {(field) => (
-                    <AutocompleteField
-                      label={copy.fields.manufacturer}
-                      supportingText={copy.fields.profileDefaultHelp(
-                        selectedProfile?.default_manufacturer,
-                      )}
-                      ref={field.props.ref}
-                      options={
-                        field.input &&
-                        !manufacturerOptions.some((option) => option.value === field.input)
-                          ? [...manufacturerOptions, { value: field.input, label: field.input }]
-                          : manufacturerOptions
-                      }
-                      value={field.input ?? ""}
-                      onValueChange={(value) => field.onChange(value || null)}
-                      disabled={form.isSubmitting}
-                    />
-                  )}
-                </f.Field>
-                <f.Field of={form} path={["material"]}>
-                  {(field) => (
-                    <AutocompleteField
-                      label={copy.fields.material}
-                      supportingText={copy.fields.profileDefaultHelp(
-                        selectedProfile?.default_material,
-                      )}
-                      ref={field.props.ref}
-                      options={
-                        field.input &&
-                        !materialOptions.some((option) => option.value === field.input)
-                          ? [...materialOptions, { value: field.input, label: field.input }]
-                          : materialOptions
-                      }
-                      value={field.input ?? ""}
-                      onValueChange={(value) => field.onChange(value || null)}
-                      disabled={form.isSubmitting}
-                    />
-                  )}
-                </f.Field>
+                <div {...bem({ element: "specification-group" })}>
+                  <f.Field of={form} path={["manufacturer"]}>
+                    {(field) => (
+                      <AutocompleteField
+                        label={copy.fields.manufacturer}
+                        supportingText={copy.fields.profileDefaultHelp(
+                          selectedProfile?.default_manufacturer,
+                        )}
+                        ref={field.props.ref}
+                        options={
+                          field.input &&
+                          !manufacturerOptions.some((option) => option.value === field.input)
+                            ? [...manufacturerOptions, { value: field.input, label: field.input }]
+                            : manufacturerOptions
+                        }
+                        value={field.input ?? ""}
+                        onValueChange={(value) => field.onChange(value || null)}
+                        disabled={form.isSubmitting}
+                      />
+                    )}
+                  </f.Field>
+                  <Button
+                    ref={addManufacturerRef}
+                    type="button"
+                    color="text"
+                    size="extra-small"
+                    icon={<MdSymbol>add</MdSymbol>}
+                    disabled={form.isSubmitting}
+                    onClick={() => dispatch(modalOpened("manufacturer"))}
+                  >
+                    {copy.fields.addManufacturer}
+                  </Button>
+                </div>
+                <div {...bem({ element: "specification-group" })}>
+                  <f.Field of={form} path={["material"]}>
+                    {(field) => (
+                      <AutocompleteField
+                        label={copy.fields.material}
+                        supportingText={copy.fields.profileDefaultHelp(
+                          selectedProfile?.default_material,
+                        )}
+                        ref={field.props.ref}
+                        options={
+                          field.input &&
+                          !materialOptions.some((option) => option.value === field.input)
+                            ? [...materialOptions, { value: field.input, label: field.input }]
+                            : materialOptions
+                        }
+                        value={field.input ?? ""}
+                        onValueChange={(value) => field.onChange(value || null)}
+                        disabled={form.isSubmitting}
+                      />
+                    )}
+                  </f.Field>
+                  <Button
+                    ref={addMaterialRef}
+                    type="button"
+                    color="text"
+                    size="extra-small"
+                    icon={<MdSymbol>add</MdSymbol>}
+                    disabled={form.isSubmitting}
+                    onClick={() => dispatch(modalOpened("material"))}
+                  >
+                    {copy.fields.addMaterial}
+                  </Button>
+                </div>
                 <f.Field of={form} path={["sculpt"]}>
                   {(field) => (
                     <TextField
@@ -1028,6 +1058,10 @@ export function KeysetForm({
       )}
       <ProfileDialogs onClose={() => queueMicrotask(() => addProfileRef.current?.focus())} />
       <DesignerDialogs onClose={() => queueMicrotask(() => addDesignerRef.current?.focus())} />
+      <ManufacturerDialogs
+        onClose={() => queueMicrotask(() => addManufacturerRef.current?.focus())}
+      />
+      <MaterialDialogs onClose={() => queueMicrotask(() => addMaterialRef.current?.focus())} />
       <VendorDialogs onClose={() => queueMicrotask(() => addVendorRef.current?.focus())} />
     </>
   );

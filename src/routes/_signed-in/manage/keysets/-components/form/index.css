@@ -371,14 +371,16 @@
   }
 
   &__profile-group,
-  &__designers-group {
+  &__designers-group,
+  &__specification-group {
     display: grid;
     gap: 0.25rem;
     justify-items: start;
     min-inline-size: 0;
   }
 
-  &__designers-group > .autocomplete-field {
+  &__designers-group > .autocomplete-field,
+  &__specification-group > .autocomplete-field {
     inline-size: 100%;
   }
 

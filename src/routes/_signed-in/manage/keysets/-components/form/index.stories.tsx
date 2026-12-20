@@ -2117,6 +2117,93 @@ export const AddVendor = meta.story({
   },
 });
 
+export const AddManufacturer = meta.story({
+  args: { onSubmit: fn() },
+  beforeEach({ msw }) {
+    const rows: Array<
+      Omit<(typeof manufacturerRows)[number], "country"> & { country: string | null }
+    > = [...manufacturerRows];
+    const manufacturerEndpoint = "https://keysets.storybook.test/rest/v1/manufacturers";
+    msw.use(
+      http.get(manufacturerEndpoint, () => HttpResponse.json(rows)),
+      http.post<Record<string, string>, { name: string; country: string | null }>(
+        manufacturerEndpoint,
+        async ({ request }) => {
+          const manufacturer = await request.json();
+          rows.push({
+            ...manufacturer,
+            created_at: "2026-01-01",
+            keysets: [{ count: 0 }],
+            profiles: [{ count: 0 }],
+          });
+          return new HttpResponse(null, { status: 201 });
+        },
+      ),
+    );
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    const colourway = canvas.getByRole("textbox", { name: "Colourway" });
+    await userEvent.type(colourway, "Retro");
+    const addManufacturer = canvas.getByRole("button", { name: "Create manufacturer" });
+    await userEvent.click(addManufacturer);
+    await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(addManufacturer).toHaveFocus());
+    await userEvent.click(addManufacturer);
+    await userEvent.type(canvas.getByRole("textbox", { name: "Name" }), "New Maker");
+    await userEvent.click(canvas.getByRole("button", { name: /^Create$/ }));
+    await waitFor(() =>
+      expect(canvas.queryByRole("dialog", { name: "Create manufacturer" })).not.toBeInTheDocument(),
+    );
+    await waitFor(() => expect(addManufacturer).toHaveFocus());
+    await userEvent.click(canvas.getByRole("combobox", { name: "Manufacturer" }));
+    await userEvent.click(canvas.getByRole("option", { name: "New Maker" }));
+    await expect(canvas.getByRole("combobox", { name: "Manufacturer" })).toHaveValue("New Maker");
+    await expect(colourway).toHaveValue("Retro");
+    await expect(args.onSubmit).not.toHaveBeenCalled();
+  },
+});
+
+export const AddMaterial = meta.story({
+  args: { onSubmit: fn() },
+  beforeEach({ msw }) {
+    const rows = [...materialRows];
+    const materialEndpoint = "https://keysets.storybook.test/rest/v1/materials";
+    msw.use(
+      http.get(materialEndpoint, () => HttpResponse.json(rows)),
+      http.post<Record<string, string>, { name: string }>(materialEndpoint, async ({ request }) => {
+        const material = await request.json();
+        rows.push({
+          ...material,
+          created_at: "2026-01-01",
+          keysets: [{ count: 0 }],
+          profiles: [{ count: 0 }],
+        });
+        return new HttpResponse(null, { status: 201 });
+      }),
+    );
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    const colourway = canvas.getByRole("textbox", { name: "Colourway" });
+    await userEvent.type(colourway, "Retro");
+    const addMaterial = canvas.getByRole("button", { name: "Create material" });
+    await userEvent.click(addMaterial);
+    await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(addMaterial).toHaveFocus());
+    await userEvent.click(addMaterial);
+    await userEvent.type(canvas.getByRole("textbox", { name: "Name" }), "POM");
+    await userEvent.click(canvas.getByRole("button", { name: /^Create$/ }));
+    await waitFor(() =>
+      expect(canvas.queryByRole("dialog", { name: "Create material" })).not.toBeInTheDocument(),
+    );
+    await waitFor(() => expect(addMaterial).toHaveFocus());
+    await userEvent.click(canvas.getByRole("combobox", { name: "Material" }));
+    await userEvent.click(canvas.getByRole("option", { name: "POM" }));
+    await expect(canvas.getByRole("combobox", { name: "Material" })).toHaveValue("POM");
+    await expect(colourway).toHaveValue("Retro");
+    await expect(args.onSubmit).not.toHaveBeenCalled();
+  },
+});
+
 export const AddProfile = meta.story({
   args: { onSubmit: fn() },
   beforeEach({ msw }) {
