@@ -19,8 +19,11 @@
     }
   }
 
+  /* Keep focused fields clear of the mobile toolbar, which sits above the keyboard. */
   .navigation-rail-layout__content:has(.keyset-form) {
-    scroll-padding-block-end: 112px;
+    scroll-padding-block-end: calc(
+      112px + max(env(safe-area-inset-bottom), var(--keyboard-inset-block-end, 0px))
+    );
   }
 }
 
