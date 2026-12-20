@@ -137,14 +137,23 @@ function rowGroup(row: SuggestionRow | undefined) {
   return row?.kind === "heading" ? row.group : row?.option.group;
 }
 
-/** Splits rendered rows into consecutive runs from the same group, so options keep their group. */
+/**
+ * Splits rendered rows into consecutive runs from the same group, so options keep their group.
+ * Each run's key stays stable while its rows scroll, so the group's options are not remounted.
+ */
 function groupRuns(items: Array<VirtualItem>, rows: Array<SuggestionRow>) {
-  const runs: Array<{ group: string | undefined; items: Array<VirtualItem> }> = [];
+  const runs: Array<{ key: string; group: string | undefined; items: Array<VirtualItem> }> = [];
+  const occurrences = new Map<string | undefined, number>();
   for (const item of items) {
     const group = rowGroup(rows[item.index]);
     const previous = runs.at(-1);
-    if (previous && previous.group === group) previous.items.push(item);
-    else runs.push({ group, items: [item] });
+    if (previous && previous.group === group) {
+      previous.items.push(item);
+      continue;
+    }
+    const occurrence = occurrences.get(group) ?? 0;
+    occurrences.set(group, occurrence + 1);
+    runs.push({ key: `group:${group}:${occurrence}`, group, items: [item] });
   }
   return runs;
 }
@@ -702,7 +711,7 @@ export function AutocompleteField<const TValue extends string = string>(
           role="presentation"
           style={{ blockSize: virtualizer.getTotalSize() }}
         >
-          {groupRuns(virtualizer.getVirtualItems(), rows).map(({ group, items }) => {
+          {groupRuns(virtualizer.getVirtualItems(), rows).map(({ key, group, items }) => {
             const rendered = items.map((item) => {
               const row = rows[item.index];
               if (!row) return null;
@@ -740,13 +749,12 @@ export function AutocompleteField<const TValue extends string = string>(
                 </div>
               );
             });
-            const firstKey = items[0]?.key ?? "";
             return group === undefined ? (
               rendered
             ) : (
               // Rows stay positioned by the list; the group only labels the options it contains.
               <div
-                key={`group:${String(firstKey)}`}
+                key={key}
                 {...autocompleteFieldBem({ element: "group" })}
                 // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- A fieldset's legend and box would break the virtual layout.
                 role="group"

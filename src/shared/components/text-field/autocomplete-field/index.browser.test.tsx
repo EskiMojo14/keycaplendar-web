@@ -274,6 +274,32 @@ test("virtualized options stay in their labelled group", async () => {
   expect(active?.closest('[role="group"]')).toHaveAccessibleName("Beta");
 });
 
+test("scrolling a group keeps its rendered options mounted", async () => {
+  await page.viewport(1000, 900);
+  const groupedOptions = Array.from({ length: 100 }, (_, index) => ({
+    value: `alpha-${index}`,
+    label: `Alpha ${index}`,
+    group: "Alpha",
+  }));
+  await page.render(
+    <div style={{ position: "fixed", top: 24, left: 16 }}>
+      <StatefulAutocomplete onValueChange={noop} value="" label="Colour" options={groupedOptions} />
+    </div>,
+  );
+  await page.getByRole("combobox", { name: "Colour" }).click();
+  const listbox = page.getByRole("listbox", { name: "Colour" });
+  const kept = page.getByRole("option", { name: "Alpha 12", exact: true });
+  await expect.element(kept).toBeInTheDocument();
+  const before = kept.element();
+
+  listbox.element().scrollTop = before.getBoundingClientRect().height * 10;
+  // The active first option stays rendered, so wait for the next one to leave.
+  await expect
+    .element(page.getByRole("option", { name: "Alpha 1", exact: true }))
+    .not.toBeInTheDocument();
+  expect(kept.element()).toBe(before);
+});
+
 test("the hidden native select mirrors only the selected values", async () => {
   const manyOptions = Array.from({ length: 200 }, (_, index) => ({
     value: `vendor-${index}`,
