@@ -32,7 +32,7 @@ import { useAppDispatch } from "#/shared/store/hooks";
 import { promiseAllKeyed } from "#/utils";
 
 interface UseFavouriteActionProps {
-  keyset: Pick<Keyset, "id" | "profile" | "colorway" | "revision">;
+  keyset: Pick<Keyset, "id" | "profile" | "non_default_material" | "colorway" | "revision">;
   accountId: string;
   selected: boolean | undefined;
 }

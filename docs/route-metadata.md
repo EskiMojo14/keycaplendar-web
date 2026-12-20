@@ -40,8 +40,10 @@ supplies its own canonical path without search parameters or fragments.
 path so it doesn't add a second canonical link to child pages.
 
 Keyset detail URLs use `/keysets/$id/{-$displayName}`. The optional final segment
-is the human-readable profile, colourway and recorded revision, encoded as a
-single path parameter (for example, `SA Pulse r3`).
+is the keyset's name as its heading shows it: the profile, a material that
+differs from the profile's default, the colourway and the recorded revision,
+encoded as a single path parameter (for example, `SA Pulse r3` or
+`MT3 PBT Susuwatari`).
 Revisions are complete labels stored as text and displayed verbatim, preserving
 styles such as `r3.10`, `V3.1` and `MK II`.
 The segment never participates in catalogue queries or identifies a different keyset:

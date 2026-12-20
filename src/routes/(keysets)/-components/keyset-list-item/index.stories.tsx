@@ -175,7 +175,11 @@ export const Material = SignedIn.extend({
   play: async ({ canvas }) => {
     const link = canvas.getByRole("link", { name: "MT3 PBT Susuwatari" });
     await expect(link).toBeVisible();
-    await expect(link).toHaveAttribute("href", `/keysets/${katLich.id}/MT3%20Susuwatari`);
+    await expect(link).toHaveAttribute("href", `/keysets/${katLich.id}/MT3%20PBT%20Susuwatari`);
+    await expect(canvas.getByRole("img", { name: "MT3 PBT Susuwatari keycaps" })).toBeVisible();
+    await expect(
+      canvas.getByRole("button", { name: "Favourite MT3 PBT Susuwatari" }),
+    ).toBeVisible();
   },
 });
 export const WithoutSeedColour = meta.story({

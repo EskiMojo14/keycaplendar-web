@@ -128,7 +128,8 @@ export const Material = meta.story({
   play: async ({ canvas }) => {
     const link = canvas.getByRole("link", { name: "MT3 PBT Susuwatari" });
     await expect(link).toBeVisible();
-    await expect(link).toHaveAttribute("href", `/keysets/${katLich.id}/MT3%20Susuwatari`);
+    await expect(link).toHaveAttribute("href", `/keysets/${katLich.id}/MT3%20PBT%20Susuwatari`);
+    await expect(canvas.getByRole("img", { name: "MT3 PBT Susuwatari keycaps" })).toBeVisible();
   },
 });
 

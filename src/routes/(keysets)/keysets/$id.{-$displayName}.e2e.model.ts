@@ -16,13 +16,14 @@ export class KeysetDetailPage extends PageObjectModel {
   readonly heading;
   readonly editKeyset = this.page.getByRole("link", { name: actionsCopy.editKeyset });
 
-  constructor(page: Page, keyset: DetailKeyset) {
+  constructor(page: Page, detailKeyset: DetailKeyset) {
     super(page);
+    const keyset = { non_default_material: null, ...detailKeyset };
     this.url = `/keysets/${encodeURIComponent(keyset.id)}`;
     this.title = pageTitle(keysetNameCopy.name(keyset));
     this.heading = page.getByRole("heading", {
       level: 1,
-      name: keysetNameCopy.headingName({ non_default_material: null, ...keyset }),
+      name: keysetNameCopy.name(keyset),
       exact: true,
     });
   }
