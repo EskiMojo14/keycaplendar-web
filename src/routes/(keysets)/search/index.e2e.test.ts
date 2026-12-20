@@ -520,6 +520,14 @@ catalogueTest(
       ).toBeVisible();
     }
 
+    const heading = searchPage.getResultHeading({
+      ...keysets[0]!,
+      profile,
+      non_default_material: "PBT",
+    });
+    await searchPage.search.fill(`${profile} PBT ${keysets[0]!.colorway}`);
+    await expect(heading).toBeVisible();
+
     const detail = keysetDetailPages.getKeyset({
       ...keysets[0]!,
       profile,

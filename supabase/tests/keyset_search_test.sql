@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(9);
+SELECT plan(15);
 
 INSERT INTO public.profiles (name) VALUES ('QNN'), ('QNNX'), ('QMN');
 INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, details)
@@ -10,6 +10,11 @@ VALUES
   ('search-one-edit', 'QMN', 'Maroon', '2026-01-01', 'thumbnail', 'details'),
   ('search-rank-exact', 'QNN', 'Maroonz', '2026-01-01', 'thumbnail', 'details'),
   ('search-rank-fuzzy', 'QNN', 'Maroonxyz', '2026-01-01', 'thumbnail', 'details');
+UPDATE public.profiles SET default_material = 'ABS' WHERE name = 'QNN';
+INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, details, material, revision)
+VALUES
+  ('search-material', 'QNN', 'Teal', '2026-01-01', 'thumbnail', 'details', 'PBT', 'r2'),
+  ('search-default-material', 'QNN', 'Plum', '2026-01-01', 'thumbnail', 'details', 'ABS', NULL);
 INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, details)
 VALUES ('search-long', 'QNN', repeat('x', 256), '2026-01-01', 'thumbnail', 'details');
 
@@ -54,6 +59,35 @@ SELECT lives_ok(
 SELECT lives_ok(
   $$SELECT id FROM public.search_keysets(repeat('x', 254) || 'y')$$,
   'names longer than the Levenshtein limit do not fail'
+);
+
+SELECT is(
+  (SELECT id FROM public.search_keysets('QNN PBT Teal r2') LIMIT 1),
+  'search-material',
+  'a heading with its material and revision is an exact match'
+);
+SELECT ok(
+  EXISTS (SELECT 1 FROM public.search_keysets('QNN Teal r2') WHERE id = 'search-material'),
+  'a name with its revision but no material matches'
+);
+SELECT ok(
+  EXISTS (SELECT 1 FROM public.search_keysets('QNN PBT Tea') WHERE id = 'search-material'),
+  'a heading prefix with the material matches'
+);
+SELECT ok(
+  EXISTS (SELECT 1 FROM public.search_keysets('QN PBT Teal') WHERE id = 'search-material'),
+  'a partial profile followed by the material and colourway matches'
+);
+SELECT ok(
+  EXISTS (SELECT 1 FROM public.search_keysets('QNN PBT Teall') WHERE id = 'search-material'),
+  'a heading with one extra character matches'
+);
+SELECT ok(
+  EXISTS (SELECT 1 FROM public.search_keysets('PBT') WHERE id = 'search-material')
+    AND NOT EXISTS (
+      SELECT 1 FROM public.search_keysets('ABS') WHERE id = 'search-default-material'
+    ),
+  'a material matches only keysets whose heading names it'
 );
 
 SELECT * FROM finish();
