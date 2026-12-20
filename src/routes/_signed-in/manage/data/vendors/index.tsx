@@ -22,7 +22,7 @@ import { MdSymbol } from "#/shared/components/symbol";
 import { pageMetadata } from "#/shared/lib/metadata";
 import { showSnackbar } from "#/shared/lib/snackbar";
 import { useAppDispatch } from "#/shared/store/hooks";
-import { modalClosed, modalOpened } from "#/shared/store/ui";
+import { modalOpened } from "#/shared/store/ui";
 
 import * as copy from "./-copy";
 
@@ -41,7 +41,6 @@ export const Route = createFileRoute("/_signed-in/manage/data/vendors/")({
   loader: async ({ context: { supabase, queryClient } }) => {
     await queryClient.query({ ...getAllVendors(supabase), staleTime: "static" });
   },
-  onLeave: ({ context }) => context.store.dispatch(modalClosed("vendor")),
   head: () => {
     const metadata = pageMetadata({
       title: copy.title,

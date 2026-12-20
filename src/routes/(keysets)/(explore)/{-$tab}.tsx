@@ -15,7 +15,6 @@ import { keysetPalette } from "#/shared/lib/keysets";
 import { pageMetadata } from "#/shared/lib/metadata";
 import { getQueryDataForRender } from "#/shared/lib/query";
 import { sortDirSchema } from "#/shared/lib/sort";
-import { modalClosed } from "#/shared/store/ui";
 import { parseParams } from "#/utils/route";
 
 import { colourValueSchema } from "./-colour-filter";
@@ -143,7 +142,6 @@ export const Route = createFileRoute("/(keysets)/(explore)/{-$tab}")({
     );
     return { palettes: [...palettes] };
   },
-  onLeave: ({ context }) => context.store.dispatch(modalClosed("exploreFilters")),
   head: ({ params: { tab = "calendar" }, loaderData }) => {
     const canonicalPath = tab === "calendar" ? "/" : `/${tab}`;
     const metadata = pageMetadata({ ...copy.metadata[tab], canonicalPath });

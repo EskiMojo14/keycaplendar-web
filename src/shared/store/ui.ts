@@ -1,6 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
 
 import type { RootState } from "#/shared/store";
+import { pageLeft } from "#/shared/store/actions";
 import type { Tables } from "#types/supabase";
 
 type ModalProps = {
@@ -77,6 +78,11 @@ export const uiSlice = createSlice({
       },
     ),
   }),
+  extraReducers: (builder) => {
+    builder.addCase(pageLeft, (state) => {
+      state.modals = {};
+    });
+  },
   selectors: {
     selectModalOpen: (state, modal: Modal) => !!state.modals[modal],
     selectKeysetDetailTransitionSource: (state) => state.keysetDetailTransitionSource,

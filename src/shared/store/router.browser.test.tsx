@@ -2,6 +2,7 @@ import { createListenerMiddleware } from "@reduxjs/toolkit";
 import {
   createMemoryHistory,
   createRootRoute,
+  createRoute,
   createRouter,
   RouterProvider,
 } from "@tanstack/react-router";
@@ -17,6 +18,7 @@ import { makeStore } from ".";
 import { hydrated } from "./actions";
 import { useAppSelector, useAppStore } from "./hooks";
 import { setupReduxIntegration, type DehydratedReduxOpts } from "./router";
+import { modalOpened, selectModalOpen } from "./ui";
 
 interface StoreStatusProps {
   expectedStore: ReturnType<typeof makeStore>;
@@ -154,4 +156,30 @@ test("client hydration skips Redux dispatch when there is no Redux payload", asy
   await hydrate({});
 
   expect(dispatch).not.toHaveBeenCalled();
+});
+
+test("closes modals when navigation leaves the page, but not when it changes params or search", async () => {
+  const store = makeStore();
+  const rootRoute = createRootRoute();
+  const tabRoute = createRoute({ getParentRoute: () => rootRoute, path: "/{-$tab}" });
+  const manageRoute = createRoute({ getParentRoute: () => rootRoute, path: "/manage" });
+  const router = createRouter({
+    history: createMemoryHistory({ initialEntries: ["/"] }),
+    routeTree: rootRoute.addChildren([tabRoute, manageRoute]),
+  });
+
+  if (router.isServer) throw new Error("Expected a browser router.");
+
+  setupReduxIntegration({ router, store });
+  await router.load();
+  store.dispatch(modalOpened("exploreFilters"));
+
+  await router.navigate({ to: "/{-$tab}", params: { tab: "timeline" } });
+  expect(selectModalOpen(store.getState(), "exploreFilters")).toBe(true);
+
+  await router.navigate({ to: "/{-$tab}", params: { tab: "timeline" }, search: { q: "retro" } });
+  expect(selectModalOpen(store.getState(), "exploreFilters")).toBe(true);
+
+  await router.navigate({ to: "/manage" });
+  expect(selectModalOpen(store.getState(), "exploreFilters")).toBe(false);
 });
