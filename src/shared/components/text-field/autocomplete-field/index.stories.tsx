@@ -150,6 +150,47 @@ export const LongOptions = meta.story({
     await expect(args.onValueChange).not.toHaveBeenCalled();
   },
 });
+/** Large lists render only the options near the visible part of the menu. */
+export const ManyOptions = meta.story({
+  argTypes: { options: { control: false } },
+  args: {
+    label: "Designer",
+    options: Array.from({ length: 1000 }, (_, index) => ({
+      value: `designer-${index}`,
+      label: `Designer ${index + 1}`,
+    })),
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("combobox", { name: "Designer" }));
+    await waitFor(() => expect(canvas.getByRole("listbox", { name: "Designer" })).toBeVisible());
+    await expect(canvas.getAllByRole("option").length).toBeLessThan(40);
+    await userEvent.keyboard("{PageDown}{PageDown}{PageDown}{Enter}");
+    await expect(args.onValueChange).toHaveBeenCalledOnce();
+  },
+});
+
+export const ManyGroupedOptions = meta.story({
+  argTypes: { options: { control: false } },
+  args: {
+    label: "Colours",
+    multiple: true,
+    value: [],
+    options: ["GMK", "Pantone", "RAL"].flatMap((group) =>
+      Array.from({ length: 300 }, (_, index) => ({
+        value: `${group}-${index}`,
+        label: `${group} ${index + 1}`,
+        group,
+      })),
+    ),
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("combobox", { name: "Colours" }));
+    await waitFor(() => expect(canvas.getByRole("group", { name: "GMK" })).toBeVisible());
+    await userEvent.keyboard("{PageDown}".repeat(40));
+    await waitFor(() => expect(canvas.getByRole("group", { name: "Pantone" })).toBeVisible());
+  },
+});
+
 export const Selected = meta.story({ args: { value: "cherry" } });
 export const ClearSelection = meta.story({
   args: { value: "cherry" },

@@ -147,6 +147,28 @@ menu, so library-internal input resets cannot reopen it or overwrite a draft.
 The [Controlled story](../src/shared/components/text-field/autocomplete-field/index.stories.tsx)
 shows a parent using `useLocalSlice` to own multiple selection.
 
+## Large lists
+
+TanStack Virtual renders only the suggestion rows near the visible part of the
+popup, so lists with hundreds or thousands of options stay cheap to mount,
+open and filter. Group headings and options are flat, absolutely positioned
+rows measured as they render. While the popup is closed it has no size, so
+the virtualizer assumes its tallest open height and falls back to estimated
+row sizes; opening then shows a full first screen of rows straight away.
+
+The virtually focused option is always rendered, even outside the visible
+range, so `aria-activedescendant` never references a missing element. Options
+expose `aria-posinset` and `aria-setsize` for their place in the whole filtered
+list. Page Up and Page Down use a layout delegate built from the virtualizer's
+measurements instead of rendered rows. Each run of rendered rows from the same
+group sits in a `display: contents` element with `role="group"` and the group's
+name, so options keep their labelled group without affecting the virtual
+layout; the visible group headings are decorative. The menu's first and last
+row corners follow each group's first and last options rather than DOM order.
+
+The hidden native `select` holds `<option>` elements for the selected values
+only, rather than every suggestion.
+
 ## Keyboard and accessibility
 
 The editable native input owns the visible label and `combobox` semantics,
