@@ -49,10 +49,14 @@ change width, so list view keeps the CSS width transition. Explore also renders
 the filter controls at low priority after the sheet opens, so rendering them
 doesn't delay the transition.
 
-Only visible named elements are captured, plus those that start within the
-height of the tallest visible one below the viewport, so the next row can move
-up into view as the sheet closes. Others are marked
-`data-side-sheet-offscreen` for the transition, which removes their names. The
+Only named elements visible before or after the change are captured. Before
+the transition captures the page, the sheet briefly takes its next size through
+`data-side-sheet-preview`, so the page can be measured, and is restored before
+anything renders. Cards that move into view from several rows away are
+therefore captured as well. Others are marked `data-side-sheet-offscreen` for
+the transition, which removes their names. Snapshots scroll with the parent, so
+scroll anchoring is turned off inside it during the transition; otherwise the
+reflow would change the scroll position and move every snapshot with it. The
 sheet keeps its CSS width transition when the browser lacks element-scoped view
 transitions, when reduced motion is preferred, when the sheet switches between
 standard and modal, and while another view transition is active in the parent.

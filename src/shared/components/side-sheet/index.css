@@ -32,11 +32,19 @@
     pointer-events: none;
   }
 
-  &[open] {
+  /* The preview lets a layout transition measure the page at the standard sheet's next size. */
+  &:is([open], [data-side-sheet-preview="open"]) {
     display: flex;
     flex-basis: min(400px, 100%);
     inline-size: min(400px, 100%);
     opacity: 1;
+  }
+
+  /* Collapses rather than hides, so focus and starting styles are untouched. */
+  &[data-side-sheet-preview="closed"] {
+    flex-basis: 0px;
+    inline-size: 0;
+    border: 0;
   }
 
   @media (max-width: 1239px) {
@@ -192,6 +200,9 @@
 /* `animateLayout`: the sheet's parent is the scope of a `side-sheet-layout` view transition. */
 :active-view-transition-type(side-sheet-layout) {
   --side-sheet-direction: 1;
+
+  /* Snapshots scroll with the scope, so anchoring the reflowed page would shift them all. */
+  overflow-anchor: none;
 
   &:dir(rtl) {
     --side-sheet-direction: -1;

@@ -45,6 +45,7 @@ function isOutside(event: PointerEvent<HTMLDialogElement>) {
 
 const layoutTransitionType = "side-sheet-layout";
 const offscreenAttribute = "data-side-sheet-offscreen";
+const previewAttribute = "data-side-sheet-preview";
 
 function clearOffscreen(scope: HTMLElement) {
   for (const element of scope.querySelectorAll(`[${offscreenAttribute}]`)) {
@@ -52,26 +53,55 @@ function clearOffscreen(scope: HTMLElement) {
   }
 }
 
-/**
- * Skips capturing named elements that cannot be seen. Elements below the viewport are kept when
- * they start within the height of the tallest visible element, so the next row can move up.
- */
-function markOffscreen(scope: HTMLElement, sheet: HTMLElement) {
-  clearOffscreen(scope);
+function visibleElements(scope: HTMLElement, elements: Array<HTMLElement>) {
   const bounds = scope.getBoundingClientRect();
   const top = Math.max(bounds.top, 0);
   const bottom = Math.min(bounds.bottom, innerHeight);
-  const named = [...scope.querySelectorAll<HTMLElement>("*")]
-    .filter(
-      (element) => element !== sheet && getComputedStyle(element).viewTransitionName !== "none",
-    )
-    .map((element) => ({ element, rect: element.getBoundingClientRect() }));
-  const visible = named.filter(({ rect }) => rect.bottom > top && rect.top < bottom);
-  const nextRowLimit = bottom + Math.max(0, ...visible.map(({ rect }) => rect.height));
-  for (const { element, rect } of named) {
-    if (rect.bottom <= top || rect.top >= nextRowLimit) {
-      element.setAttribute(offscreenAttribute, "");
-    }
+  return elements.filter((element) => {
+    const rect = element.getBoundingClientRect();
+    return rect.bottom > top && rect.top < bottom;
+  });
+}
+
+interface PreviewOptions {
+  scope: HTMLElement;
+  sheet: HTMLElement;
+  open: boolean;
+  elements: Array<HTMLElement>;
+}
+
+/**
+ * Lays the page out with the sheet at its next size and returns the elements visible there. The
+ * preview is undone before the browser renders, so nothing paints, resizes or transitions.
+ */
+function visibleAfterToggle({ scope, sheet, open, elements }: PreviewOptions) {
+  sheet.style.setProperty("transition", "none");
+  sheet.setAttribute(previewAttribute, open ? "open" : "closed");
+  try {
+    return visibleElements(scope, elements);
+  } finally {
+    sheet.removeAttribute(previewAttribute);
+    // Applies the restored size while transitions are off, so it doesn't animate from the preview.
+    getComputedStyle(sheet).getPropertyValue("inline-size");
+    sheet.style.removeProperty("transition");
+  }
+}
+
+/**
+ * Skips capturing named elements that cannot be seen before or after the sheet opens or closes.
+ * Elements that move into view, such as cards from later rows as columns are added, are kept.
+ */
+function markOffscreen(scope: HTMLElement, sheet: HTMLElement, open: boolean) {
+  clearOffscreen(scope);
+  const named = [...scope.querySelectorAll<HTMLElement>("*")].filter(
+    (element) => element !== sheet && getComputedStyle(element).viewTransitionName !== "none",
+  );
+  const visible = new Set([
+    ...visibleElements(scope, named),
+    ...visibleAfterToggle({ scope, sheet, open, elements: named }),
+  ]);
+  for (const element of named) {
+    if (!visible.has(element)) element.setAttribute(offscreenAttribute, "");
   }
 }
 
@@ -190,7 +220,7 @@ export function SideSheet({
       update: () => reconcile(dialog),
     });
     layoutTransition.current = transition;
-    markOffscreen(scope, dialog);
+    markOffscreen(scope, dialog, open);
     const clear = () => {
       if (layoutTransition.current !== transition) return;
       layoutTransition.current = null;
