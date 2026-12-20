@@ -1,6 +1,7 @@
 import * as crypto from "node:crypto";
 
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
+import { AutocompleteField } from "#/shared/components/text-field/autocomplete-field/index.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
 import {
   authenticationFixtures,
@@ -242,8 +243,7 @@ catalogueTest(
 
     await page.getByRole("button", { name: "Sort and filter" }).click();
     await page.getByRole("button", { name: "Select no Materials" }).click();
-    await page.getByRole("combobox", { name: "Materials" }).click();
-    await page.getByRole("option", { name: "PBT", exact: true }).click();
+    await new AutocompleteField(page.getByRole("combobox", { name: "Materials" })).choose("PBT");
     await page.keyboard.press("Escape");
     await expect(page).toHaveURL((url) => url.searchParams.get("materials") === '["PBT"]');
     await expect(main.getByRole("heading", { name: `${profile} Inherited` })).toBeVisible();
@@ -692,8 +692,7 @@ catalogueTest(
     const sheet = page.getByRole("dialog", { name: "Sort and filter" });
     await sheet.getByRole("button", { name: "Select no Designers" }).click();
     const designers = sheet.getByRole("combobox", { name: "Designers" });
-    await designers.click();
-    await page.getByRole("option", { name: designer, exact: true }).click();
+    await new AutocompleteField(designers).choose(designer);
     await page.keyboard.press("Escape");
 
     await expect(page.getByRole("heading", { name: `${profile} Selected` })).toBeVisible();
@@ -739,8 +738,7 @@ test("stale and malformed filter selections remain editable", async ({ page }) =
   await expect(vendors).toHaveValue("Old vendor");
   await expect(designers).toHaveValue("Old designer");
 
-  await profiles.click();
-  await page.getByRole("option", { name: "Old profile" }).click();
+  await new AutocompleteField(profiles).choose("Old profile");
   await page.keyboard.press("Escape");
   await expect(profiles).toHaveValue("None selected");
   await expect(page).toHaveURL(

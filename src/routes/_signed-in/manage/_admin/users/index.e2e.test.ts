@@ -112,7 +112,7 @@ adminTest(
     await page.reload();
     await expect(editorToggle).toBePressed();
     await user.click();
-    await expect(usersPage.designerRecord).toHaveValue(designer);
+    await expect(usersPage.designerRecord.combobox).toHaveValue(designer);
     const adminToggle = usersPage.getAdminToggle("List user 01");
     await expect(adminToggle).not.toBePressed();
     await adminToggle.click();
@@ -126,7 +126,7 @@ adminTest(
     await expect(adminToggle).not.toBePressed();
     await expect(editorToggle).toBeEnabled();
     await expect(editorToggle).toBePressed();
-    await expect(usersPage.designerRecord).toHaveValue(designer);
+    await expect(usersPage.designerRecord.combobox).toHaveValue(designer);
   },
 );
 
@@ -914,10 +914,9 @@ adminTest(
     await expect(page).toHaveURL((url) => url.searchParams.has("filter"));
     await usersPage.sortButton.click();
     const { sortBy } = usersPage;
-    await expect(sortBy).toHaveValue("Last sign-in");
+    await expect(sortBy.combobox).toHaveValue("Last sign-in");
     await expect(usersPage.getSortOrder("last_sign_in_at", "desc")).toBePressed();
-    await sortBy.click();
-    await usersPage.getSortOption("name").click();
+    await usersPage.chooseSort("name");
     await expect(usersPage.getSortOrder("name", "asc")).toBePressed();
     await usersPage.getSortOrder("name", "desc").click();
     await expect(page).toHaveURL(/sortBy=name/);
@@ -926,10 +925,9 @@ adminTest(
     await expect(usersPage.search).toHaveValue("Alex");
     await expect(designerFilter).toBePressed();
     await usersPage.sortButton.click();
-    await expect(sortBy).toHaveValue("Name");
+    await expect(sortBy.combobox).toHaveValue("Name");
     await expect(usersPage.getSortOrder("name", "desc")).toBePressed();
-    await sortBy.click();
-    await usersPage.getSortOption("created_at").click();
+    await usersPage.chooseSort("created_at");
     await expect(usersPage.getSortOrder("created_at", "desc")).toBePressed();
   },
 );

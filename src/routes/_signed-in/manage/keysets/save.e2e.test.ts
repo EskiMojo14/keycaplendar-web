@@ -4,6 +4,7 @@ import sharp from "sharp";
 
 import { ExplorePage } from "#/routes/(keysets)/(explore)/{-$tab}.e2e.model";
 import { KeysetDetailPages } from "#/routes/(keysets)/keysets/$id.{-$displayName}.e2e.model";
+import { AutocompleteField } from "#/shared/components/text-field/autocomplete-field/index.e2e.model";
 import {
   authenticationFixtures,
   createTest,
@@ -71,12 +72,13 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
 
   await explorePage.goto();
   await page.goto("/manage/keysets/create");
-  await page.getByRole("combobox", { name: "Profile" }).click();
-  await page.getByRole("option", { name: katLich.profile, exact: true }).click();
+  await new AutocompleteField(page.getByRole("combobox", { name: "Profile" })).choose(
+    katLich.profile,
+  );
   await page.getByRole("textbox", { name: "Colourway" }).fill(colourway);
   await page.getByRole("textbox", { name: "Sculpt" }).fill("R-1 / R2--R3");
-  await page.getByRole("combobox", { name: "Designers" }).click();
-  await page.getByRole("option", { name: katLich.designers[0], exact: true }).click();
+  const designers = new AutocompleteField(page.getByRole("combobox", { name: "Designers" }));
+  for (const designer of katLich.designers) await designers.choose(designer);
   await page.keyboard.press("Escape");
   const icDate = page.getByRole("textbox", { name: "IC date" });
   await icDate.pressSequentially("31/10/2019");

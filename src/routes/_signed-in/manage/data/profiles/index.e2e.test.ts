@@ -5,6 +5,7 @@ import { http, HttpResponse, passthrough } from "msw";
 import { ManagePage } from "#/routes/_signed-in/manage/index.e2e.model";
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
 import { Snackbar } from "#/shared/components/snackbar/index.e2e.model";
+import { AutocompleteField } from "#/shared/components/text-field/autocomplete-field/index.e2e.model";
 import {
   adminFixtures,
   authenticationFixtures,
@@ -170,10 +171,8 @@ test("saves and clears profile defaults", async ({
   await profilesPage.search.fill(suffix);
   const create = await profilesPage.openCreateDialog();
   await create.name.fill(profile);
-  await create.manufacturer.click();
-  await create.getOption(manufacturer).click();
-  await create.material.click();
-  await create.getOption(material).click();
+  await create.manufacturer.choose(manufacturer);
+  await create.material.choose(material);
   await create.sculpt.fill("0-1-2-3-4-5");
   await create.submit.click();
   await expect(create.root).not.toBeVisible();
@@ -208,9 +207,9 @@ test("saves and clears profile defaults", async ({
   expect(unchanged.default_sculpt).toBe("R-1-R2");
 
   await profilesPage.getEditButton(profile).click();
-  await edit.manufacturer.clear();
+  await edit.manufacturer.combobox.clear();
   await page.keyboard.press("Tab");
-  await edit.material.clear();
+  await edit.material.combobox.clear();
   await page.keyboard.press("Tab");
   await edit.sculpt.fill(" ");
   await edit.submit.click();
@@ -531,8 +530,9 @@ test("refreshes Explore profile options after creation and deletion", async ({
   await page.goto("/");
   await page.getByRole("button", { name: "Sort and filter" }).click();
   const sheet = page.getByRole("dialog", { name: "Sort and filter" });
-  await sheet.getByRole("combobox", { name: "Profiles" }).click();
-  await expect(page.getByRole("option", { name: "Cherry", exact: true })).toBeVisible();
+  const profileFilter = new AutocompleteField(sheet.getByRole("combobox", { name: "Profiles" }));
+  await profileFilter.search("Cherry");
+  await expect(profileFilter.getOption("Cherry")).toBeVisible();
   await page.keyboard.press("Escape");
   await page.keyboard.press("Escape");
 
@@ -559,8 +559,8 @@ test("refreshes Explore profile options after creation and deletion", async ({
 
   await navigationBar.getLink("Explore").click();
   await page.getByRole("button", { name: "Sort and filter" }).click();
-  await sheet.getByRole("combobox", { name: "Profiles" }).click();
-  await expect(page.getByRole("option", { name: profile, exact: true })).toBeVisible();
+  await profileFilter.search(profile);
+  await expect(profileFilter.getOption(profile)).toBeVisible();
   await page.keyboard.press("Escape");
   await page.keyboard.press("Escape");
 
@@ -573,7 +573,8 @@ test("refreshes Explore profile options after creation and deletion", async ({
 
   await navigationBar.getLink("Explore").click();
   await page.getByRole("button", { name: "Sort and filter" }).click();
-  await sheet.getByRole("combobox", { name: "Profiles" }).click();
-  await expect(page.getByRole("option", { name: "Cherry", exact: true })).toBeVisible();
-  await expect(page.getByRole("option", { name: profile, exact: true })).toHaveCount(0);
+  await profileFilter.search("Cherry");
+  await expect(profileFilter.getOption("Cherry")).toBeVisible();
+  await profileFilter.search(profile);
+  await expect(profileFilter.getOption(profile)).toHaveCount(0);
 });

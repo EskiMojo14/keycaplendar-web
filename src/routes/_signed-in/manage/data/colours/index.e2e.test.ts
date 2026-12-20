@@ -66,7 +66,7 @@ test("manages colour systems and colours while preserving keyset links until del
   await expect(coloursPage.getEditSystemButton(system)).toBeVisible();
 
   const createColour = await coloursPage.openCreateColourDialog();
-  await createColour.selectSystem(system);
+  await createColour.system.choose(system);
   await createColour.code.fill(code);
   await createColour.hex.fill("ggg");
   await createColour.submit.click();

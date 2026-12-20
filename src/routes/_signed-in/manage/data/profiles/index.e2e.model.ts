@@ -1,25 +1,24 @@
 import type { Locator, Page } from "@playwright/test";
 
 import { DataDialog, DataListPage } from "#/routes/_signed-in/manage/data/route.e2e.model";
+import { AutocompleteField } from "#/shared/components/text-field/autocomplete-field/index.e2e.model";
 
 import * as copy from "./-copy";
 
 class ProfileDialog extends DataDialog {
   cherry: Locator;
-  manufacturer: Locator;
-  material: Locator;
+  manufacturer: AutocompleteField;
+  material: AutocompleteField;
   sculpt: Locator;
 
   constructor(root: Locator, submitLabel: string) {
     super(root, submitLabel);
     this.cherry = root.getByRole("checkbox", { name: copy.cherry });
-    this.manufacturer = root.getByRole("combobox", { name: copy.manufacturer });
-    this.material = root.getByRole("combobox", { name: copy.material });
+    this.manufacturer = new AutocompleteField(
+      root.getByRole("combobox", { name: copy.manufacturer }),
+    );
+    this.material = new AutocompleteField(root.getByRole("combobox", { name: copy.material }));
     this.sculpt = root.getByRole("textbox", { name: copy.sculpt });
-  }
-
-  getOption(name: string) {
-    return this.root.getByRole("option", { name, exact: true });
   }
 }
 
