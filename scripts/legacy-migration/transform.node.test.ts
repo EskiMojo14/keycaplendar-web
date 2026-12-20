@@ -482,6 +482,7 @@ describe("transformLegacyKeysets", () => {
         designers: [],
         vendors: [],
         colours: new Map([["GMK", new Set<string>()]]),
+        profileDefaults: new Map(),
       },
       { colourHexLookup: { GMK: { WS1: "#f7f2ea" } } },
     );

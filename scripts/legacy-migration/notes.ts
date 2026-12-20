@@ -156,7 +156,7 @@ const colourSystems: Array<{
 
 const colourLine = /^(.+?)\s+colou?rs?\s*:?\s+(.+?)\.?$/i;
 const colourListLine = /^colou?rs?\s*:\s*(.+?)\.?$/i;
-const possessive = /['’]s$/i;
+const possessive = /['’]s?$/i;
 const whitespace = /\s+/;
 const codeSeparator = /\s*(?:,\s*(?:&|and)?|&|\band\b|;)\s*/i;
 
