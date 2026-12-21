@@ -42,7 +42,8 @@ const usage = `Usage: vpx ./scripts/legacy-migration/index.ts [--apply] [--remot
 
 Imports keysets and saved sets from the legacy Firebase project. Without --apply,
 reports what would change and writes nothing. Targets local Supabase unless
---remote is given, which reads SUPABASE_URL, SUPABASE_SECRET_KEY and DATABASE_URL.
+--remote is given, which reads SUPABASE_URL, SUPABASE_SECRET_KEY and DATABASE_URL,
+or asks for them when unset.
 --colour-hex gives colours without a hex the values from a lookup file built by
 scripts/colour-hex/build-lookup.ts; --stored-colour-hex uses the lookup it
 uploaded to the target, if there is one.`;
@@ -93,7 +94,7 @@ if (options["colour-hex"] !== undefined && options["stored-colour-hex"]) {
   throw new Error(`Pass --colour-hex or --stored-colour-hex, not both.\n\n${usage}`);
 }
 
-const target = readSupabaseTarget(options.remote);
+const target = await readSupabaseTarget(options.remote);
 const supabase = createSecretClient(target);
 
 async function readColourHex(): Promise<ColourHexLookup | undefined> {

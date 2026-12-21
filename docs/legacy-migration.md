@@ -17,9 +17,10 @@ GOOGLE_CLOUD_QUOTA_PROJECT=keycaplendar vpx ./scripts/legacy-migration/index.ts 
 
 Without `--apply`, the script reports what would change and writes nothing.
 Review the summary and the JSON report, then rerun with `--apply`. It targets
-local Supabase by default. For a hosted project, pass `--remote` and provide
-`SUPABASE_URL`, `SUPABASE_SECRET_KEY` and `DATABASE_URL` in the environment;
-apply the current migrations first.
+local Supabase by default. For a hosted project, pass `--remote`; it reads
+`SUPABASE_URL`, `SUPABASE_SECRET_KEY` and `DATABASE_URL` from the environment,
+or asks for them at a terminal, hiding the key and connection string. Apply
+the current migrations first.
 
 A run refuses to delete more keysets than `--max-deletions` (25 by default),
 which protects against importing an incomplete read of the legacy data.
@@ -42,9 +43,9 @@ the hex values of codes in the catalogue reach the database.
 
 For runs without the file, such as the production workflow, `--upload` also
 stores the lookup in the target's private `colour-hex` bucket, which has no
-storage policies, so only the service role can read it. Pass `--remote` with
-`SUPABASE_URL`, `SUPABASE_SECRET_KEY` and `DATABASE_URL` to upload to a hosted
-project:
+storage policies, so only the service role can read it. Pass `--remote` to
+upload to a hosted project, which reads or asks for `SUPABASE_URL`,
+`SUPABASE_SECRET_KEY` and `DATABASE_URL`:
 
 ```sh
 vpx ./scripts/colour-hex/build-lookup.ts --upload --remote

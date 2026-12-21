@@ -19,7 +19,8 @@ Downloads GMK, Signature Plastics ABS, Pantone, RAL Classic and RAL Design hex
 approximations from third-party charts into a local lookup file
 (${defaultLookupPath} by default). Do not commit or publish it. --upload also stores it in the private colour-hex bucket of local
 Supabase, or with --remote of the project named by SUPABASE_URL,
-SUPABASE_SECRET_KEY and DATABASE_URL, for imports that run without the file.`;
+SUPABASE_SECRET_KEY and DATABASE_URL, asked for when unset, for imports that run
+without the file.`;
 
 const { values: options } = util.parseArgs({
   options: {
@@ -72,7 +73,7 @@ await fs.writeFile(options.output, `${JSON.stringify(lookup, null, 2)}\n`);
 console.log(`Wrote ${options.output}.`);
 
 if (options.upload) {
-  const target = readSupabaseTarget(options.remote);
+  const target = await readSupabaseTarget(options.remote);
   await uploadColourHexLookup(createSecretClient(target), lookup);
   console.log(`Uploaded the lookup to ${options.remote ? target.url : "local Supabase"}.`);
 }

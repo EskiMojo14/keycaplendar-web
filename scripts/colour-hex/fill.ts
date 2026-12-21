@@ -16,7 +16,7 @@ Gives catalogue colours without a hex the value from a lookup file
 (${defaultLookupPath} by default), or with --stored the lookup uploaded to the
 target, keeping hex values already set. Without --apply, reports what would
 change. Targets local Supabase unless --remote is given, which reads
-SUPABASE_URL, SUPABASE_SECRET_KEY and DATABASE_URL.`;
+SUPABASE_URL, SUPABASE_SECRET_KEY and DATABASE_URL, or asks for them when unset.`;
 
 const { values: options } = util.parseArgs({
   options: {
@@ -34,7 +34,7 @@ if (options.help) {
   process.exit(0);
 }
 
-const target = readSupabaseTarget(options.remote);
+const target = await readSupabaseTarget(options.remote);
 const lookup = options.stored
   ? await downloadColourHexLookup(createSecretClient(target))
   : await readColourHexLookup(options.lookup);
