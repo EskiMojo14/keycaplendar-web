@@ -159,7 +159,9 @@ await run("psql", [
   "-c",
   "SET session_replication_role = replica",
   "-c",
-  `TRUNCATE ${[...tables].join(", ")}`,
+  // Local storage can be newer than production's, with tables the dump lacks
+  // that reference tables it fills. They are empty after the reset.
+  `TRUNCATE ${[...tables].join(", ")} CASCADE`,
   "-f",
   dumpFile,
 ]);
