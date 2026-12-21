@@ -20,6 +20,8 @@ verified project decisions.
   Deploy Previews, and opting pull requests in with a label.
 - [Project board](project-board.md): Which issues and pull requests are
   tracked, what each status means, and updating the board with `gh`.
+- [Production data locally](production-data.md): Replacing the local database
+  with production data, and what it holds.
 - [Catalogue seed](catalogue-seed.md): Repeatable sample import, production
   precautions, and isolated verification.
 - [Linting conventions](linting.md): Import boundaries and custom Oxlint rules

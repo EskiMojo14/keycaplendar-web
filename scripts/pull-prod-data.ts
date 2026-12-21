@@ -1,0 +1,204 @@
+import * as childProcess from "node:child_process";
+import * as fs from "node:fs/promises";
+import * as os from "node:os";
+import * as path from "node:path";
+import * as readline from "node:readline/promises";
+import * as util from "node:util";
+
+import pMap from "p-map";
+import * as v from "valibot";
+
+import { connectDatabase } from "#e2e/fixtures/database";
+
+import { createSecretClient, readSupabaseTarget } from "./supabase-target";
+
+const usage = `Usage: vpx ./scripts/pull-prod-data.ts [--storage] [--yes]
+
+Replaces the local Supabase database with the production data. Reads the
+production session pooler connection string from DATABASE_URL.
+
+Resets local Supabase to the last migration production has applied, loads the
+production data, then applies the newer local migrations. Everything in the
+local database is lost, including the seeded catalogue and test admin.
+
+  --storage  Also copy the stored files, such as avatars, which needs
+             SUPABASE_URL and SUPABASE_SECRET_KEY too. Keyset images are
+             stored as production URLs, so they show without it.
+  --yes      Do not ask for confirmation.`;
+
+const { values: options } = util.parseArgs({
+  options: {
+    storage: { type: "boolean", default: false },
+    yes: { type: "boolean", default: false },
+    help: { type: "boolean", default: false },
+  },
+  strict: true,
+});
+
+if (options.help) {
+  console.log(usage);
+  process.exit(0);
+}
+
+const remoteStorageTarget = options.storage ? readSupabaseTarget(true) : undefined;
+const remote = {
+  // Tooling may read the process environment directly; see AGENTS.md.
+  databaseUrl: v.parse(
+    v.pipe(v.string(`Set DATABASE_URL.\n\n${usage}`), v.url()),
+    process.env.DATABASE_URL,
+  ),
+};
+const local = readSupabaseTarget(false);
+
+function run(command: string, args: Array<string>) {
+  return new Promise<void>((resolve, reject) => {
+    const child = childProcess.spawn(command, args, { stdio: "inherit" });
+    child.once("error", reject);
+    child.once("close", (exitCode) =>
+      exitCode === 0 ? resolve() : reject(new Error(`${command} exited with code ${exitCode}.`)),
+    );
+  });
+}
+
+const supabase = (...args: Array<string>) => run("pnpm", ["exec", "supabase", ...args]);
+
+/** Migration versions production has applied, oldest first. */
+async function readRemoteMigrations() {
+  await using client = await connectDatabase(remote.databaseUrl);
+  const { rows } = await client.sql<{ version: string }>`
+    SELECT version FROM supabase_migrations.schema_migrations ORDER BY version
+  `;
+  return rows.map(({ version }) => version);
+}
+
+async function readLocalMigrations() {
+  const files = await fs.readdir(path.resolve(import.meta.dirname, "../supabase/migrations"));
+  return files
+    .filter((file) => file.endsWith(".sql"))
+    .map((file) => file.split("_", 1)[0]!)
+    .toSorted();
+}
+
+const [remoteMigrations, localMigrations] = await Promise.all([
+  readRemoteMigrations(),
+  readLocalMigrations(),
+]);
+const missing = remoteMigrations.filter((version) => !localMigrations.includes(version));
+if (missing.length) {
+  throw new Error(
+    `Production has applied migrations this checkout lacks: ${missing.join(", ")}. Update the branch first.`,
+  );
+}
+const remoteVersion = remoteMigrations.at(-1);
+if (remoteVersion === undefined) throw new Error("Production has no applied migrations.");
+const unapplied = localMigrations.filter(
+  (version) => version < remoteVersion && !remoteMigrations.includes(version),
+);
+if (unapplied.length) {
+  console.warn(
+    `These local migrations are older than production's latest but not applied there, so they run before the data loads: ${unapplied.join(", ")}.`,
+  );
+}
+
+if (!options.yes) {
+  const prompt = readline.createInterface({ input: process.stdin, output: process.stdout });
+  const answer = await prompt.question(
+    `Replace everything in the local database with data from ${new URL(remote.databaseUrl).host}? [y/N] `,
+  );
+  prompt.close();
+  if (!/^y(es)?$/i.test(answer.trim())) process.exit(1);
+}
+
+await using workDir = await fs.mkdtempDisposable(path.join(os.tmpdir(), "prod-data-"));
+const dumpFile = path.join(workDir.path, "data.sql");
+console.log("Dumping the production data…");
+await supabase(
+  "db",
+  "dump",
+  `--remote=${remote.databaseUrl}`,
+  "--data-only",
+  "--use-copy",
+  "--file",
+  dumpFile,
+);
+
+// The dump quotes every identifier and has a COPY for every table it covers,
+// even empty ones, so these are the tables to empty before loading it.
+const tables = new Set(
+  Array.from(
+    (await fs.readFile(dumpFile, "utf8")).matchAll(/^COPY ("(?:[^"]|"")+"\."(?:[^"]|"")+") /gm),
+    ([, table]) => table!,
+  ),
+);
+if (!tables.size) throw new Error("The dump has no tables.");
+
+console.log(`Resetting the local database to migration ${remoteVersion}…`);
+await supabase("db", "reset", "--no-seed", "--version", remoteVersion);
+
+console.log("Loading the production data…");
+await run("psql", [
+  local.databaseUrl,
+  "-X",
+  "--quiet",
+  "-v",
+  "ON_ERROR_STOP=1",
+  "--single-transaction",
+  // Migrations insert some rows, such as storage buckets, which the dump would
+  // duplicate. Replica mode skips triggers, as the dump does.
+  "-c",
+  "SET session_replication_role = replica",
+  "-c",
+  `TRUNCATE ${[...tables].join(", ")}`,
+  "-f",
+  dumpFile,
+]);
+
+// Production has no placeholder admin, which the E2E suite needs; see
+// docs/e2e-testing.md. The seed is idempotent and only adds the placeholder.
+console.log("Adding the local test admin…");
+await run("psql", [
+  local.databaseUrl,
+  "-X",
+  "--quiet",
+  "-v",
+  "ON_ERROR_STOP=1",
+  "-f",
+  path.resolve(import.meta.dirname, "../supabase/local-test-admin-seed.sql"),
+]);
+
+if (localMigrations.at(-1)! > remoteVersion) {
+  console.log("Applying the newer local migrations…");
+  await supabase("migration", "up");
+}
+
+if (remoteStorageTarget) {
+  await using client = await connectDatabase(local.databaseUrl);
+  const { rows: objects } = await client.sql<{ bucket_id: string; name: string }>`
+    SELECT bucket_id, name FROM storage.objects ORDER BY bucket_id, name
+  `;
+  const remoteStorage = createSecretClient(remoteStorageTarget).storage;
+  const localStorage = createSecretClient(local).storage;
+  console.log(`Copying ${objects.length} stored files…`);
+  const failures: Array<string> = [];
+  await pMap(
+    objects,
+    async ({ bucket_id: bucket, name }) => {
+      const download = await remoteStorage.from(bucket).download(name);
+      if (download.error) {
+        failures.push(`${bucket}/${name}: ${download.error.message}`);
+        return;
+      }
+      const { error } = await localStorage
+        .from(bucket)
+        .upload(name, download.data, { contentType: download.data.type, upsert: true });
+      if (error) failures.push(`${bucket}/${name}: ${error.message}`);
+    },
+    { concurrency: 8 },
+  );
+  if (failures.length) {
+    console.warn(`Could not copy ${failures.length} files:\n${failures.join("\n")}`);
+    process.exitCode = 1;
+  }
+}
+
+console.log("Done. Sign in with your own account; local Supabase delivers its email to Mailpit.");
