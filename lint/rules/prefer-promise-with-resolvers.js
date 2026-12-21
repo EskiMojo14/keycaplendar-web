@@ -2,13 +2,10 @@
 
 import { defineRule } from "vite-plus/lint/plugins";
 
-import { normalizedFilename, propertyName } from "./helpers.js";
+import { propertyName } from "./helpers.js";
 
 /** @typedef {import("vite-plus/lint/plugins").ESTree.FunctionBody} FunctionBody */
 /** @typedef {import("vite-plus/lint/plugins").ESTree.Expression} Expression */
-
-const testSupportFilename =
-  /(?:^|\/)(?:test|e2e)\/|\.(?:browser|node|e2e)\.test\.[jt]sx?$|\.e2e\.model\.[jt]s$|\.stories\.[jt]sx?$/;
 
 /**
  * Whether an executor body only starts a timer.
@@ -34,10 +31,22 @@ export default defineRule({
       preferWithResolvers:
         "Use an existing promise API or Promise.withResolvers() instead of a Promise executor. Keep the constructor for one-line adapters, such as new Promise(requestAnimationFrame).",
     },
+    schema: [
+      {
+        type: "object",
+        properties: { preferDelay: { type: "boolean" } },
+        additionalProperties: false,
+      },
+    ],
+    defaultOptions: [{ preferDelay: false }],
   },
   create(context) {
-    // msw is a development dependency, so only test support code can use its delay.
-    const testSupport = testSupportFilename.test(normalizedFilename(context.filename));
+    const [options] = context.options;
+    const preferDelay =
+      typeof options === "object" &&
+      options !== null &&
+      !Array.isArray(options) &&
+      options.preferDelay === true;
     return {
       NewExpression(node) {
         if (node.callee.type !== "Identifier" || node.callee.name !== "Promise") return;
@@ -46,7 +55,7 @@ export default defineRule({
           return;
         const { body } = executor;
         if (!body) return;
-        if (testSupport && onlyStartsTimer(body)) {
+        if (preferDelay && onlyStartsTimer(body)) {
           context.report({ node, messageId: "preferDelay" });
           return;
         }

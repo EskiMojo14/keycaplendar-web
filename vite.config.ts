@@ -198,6 +198,17 @@ const config = defineConfig(({ command }) => ({
         },
       },
       {
+        files: [
+          "**/*.{browser,node,e2e}.test.{ts,tsx}",
+          "**/*.stories.tsx",
+          "**/*.e2e.model.ts",
+          "e2e/**",
+          "test/**",
+        ],
+        // msw is a development dependency, so only test support code can use its delay.
+        rules: { "project/prefer-promise-with-resolvers": ["error", { preferDelay: true }] },
+      },
+      {
         files: ["types/supabase.ts"],
         rules: { "no-restricted-imports": "off" },
       },

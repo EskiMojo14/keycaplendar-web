@@ -2,7 +2,9 @@ import { code } from "#/utils";
 import project from "#lint/project-plugin";
 import { ruleTester } from "#lint/rule-tester";
 
+// A TypeScript filename lets the cases use type arguments.
 const filename = "/project/src/shared/lib/promises.ts";
+const preferDelay = [{ preferDelay: true }];
 
 ruleTester.run("prefer-promise-with-resolvers", project.rules["prefer-promise-with-resolvers"], {
   valid: [
@@ -16,31 +18,14 @@ ruleTester.run("prefer-promise-with-resolvers", project.rules["prefer-promise-wi
       filename,
     },
     { code: code.ts`const pending = new Promise(executor);`, filename },
+    { code: code.ts`await delay(100);`, options: preferDelay, filename },
     {
-      code: code.ts`await delay(100);`,
-      filename: "/project/src/shared/components/bar.browser.test.tsx",
+      code: code.ts`await new Promise((resolve) => requestAnimationFrame(resolve));`,
+      options: preferDelay,
+      filename,
     },
   ],
   invalid: [
-    {
-      code: code.ts`await new Promise((resolve) => setTimeout(resolve, 100));`,
-      filename: "/project/src/shared/components/bar.browser.test.tsx",
-      errors: [{ messageId: "preferDelay" }],
-    },
-    {
-      code: code.ts`
-        await new Promise<void>((resolve) => {
-          window.setTimeout(() => resolve(), 100);
-        });
-      `,
-      filename: "/project/e2e/fixtures/timing.ts",
-      errors: [{ messageId: "preferDelay" }],
-    },
-    {
-      code: code.ts`await new Promise((resolve) => setTimeout(resolve, 100));`,
-      filename: "/project/src/shared/components/bar.stories.tsx",
-      errors: [{ messageId: "preferDelay" }],
-    },
     {
       code: code.ts`
         const loaded = new Promise<void>((resolve, reject) => {
@@ -53,7 +38,7 @@ ruleTester.run("prefer-promise-with-resolvers", project.rules["prefer-promise-wi
     },
     {
       code: code.ts`mock.mockReturnValue(new Promise(() => {}));`,
-      filename: "/project/src/shared/components/bar.stories.tsx",
+      filename,
       errors: [{ messageId: "preferWithResolvers" }],
     },
     {
@@ -64,6 +49,22 @@ ruleTester.run("prefer-promise-with-resolvers", project.rules["prefer-promise-wi
       `,
       filename,
       errors: [{ messageId: "preferWithResolvers" }],
+    },
+    {
+      code: code.ts`await new Promise((resolve) => setTimeout(resolve, 100));`,
+      options: preferDelay,
+      filename,
+      errors: [{ messageId: "preferDelay" }],
+    },
+    {
+      code: code.ts`
+        await new Promise<void>((resolve) => {
+          window.setTimeout(() => resolve(), 100);
+        });
+      `,
+      options: preferDelay,
+      filename,
+      errors: [{ messageId: "preferDelay" }],
     },
   ],
 });
