@@ -26,7 +26,7 @@ const catalogueTest = test.extend(supabaseFixtures);
 
 /**
  * Seeds enough sets under their own profile to fill Timeline and Archive, and
- * returns the search that shows only them, whatever the catalogue holds.
+ * returns the search that shows only them, whatever other tests have seeded.
  */
 async function seedLongResults({
   supabaseAdmin,

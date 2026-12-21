@@ -46,13 +46,11 @@ another branch, pass its ID prefix from `pnpm exec supabase stack list`:
 the stack's connection values from `getE2eSupabase()`, except
 `supabase:promote-local-admin`, which promotes a development account.
 
-Tests do not depend on what the database holds. The E2E stack starts empty,
-and the suite must also pass against the [sample catalogue](catalogue-seed.md)
-and production data. A test that needs sets, such as searching for results or
-scrolling a long list, seeds its own uniquely named keysets and filters to them
-rather than relying on catalogue sets. So does a test that needs a set to be
-absent, or checks values the import may store differently, such as seed
-colours.
+The E2E stack starts empty, so a test seeds the data it needs. Tests run in
+parallel against the same stack, which keeps data between runs, so a test that
+needs sets, such as searching for results or scrolling a long list, seeds its
+own uniquely named keysets and filters to them. So does a test that needs a set
+to be absent.
 
 `seedOwnKeyset` seeds one set under a profile of its own and removes both after
 the test; `seedKeysets` seeds several at once. `seedKeysets` adds any

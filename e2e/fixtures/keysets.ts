@@ -89,8 +89,7 @@ export async function seedKeysets(keysets: ReadonlyArray<SeedKeyset>) {
 
 /**
  * Seeds a keyset under its own profile, so its name, searches, and values do
- * not depend on which catalogue the database holds, and removes both after
- * the test.
+ * not depend on other tests' data, and removes both after the test.
  */
 export async function seedOwnKeyset({
   admin,
