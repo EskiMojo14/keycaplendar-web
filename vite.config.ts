@@ -94,6 +94,7 @@ const config = defineConfig(({ command }) => ({
       "project/no-hardcoded-ui-copy": "warn",
       "project/prefer-directory-imports": "error",
       "project/prefer-node-namespace-imports": "error",
+      "project/prefer-promise-with-resolvers": "error",
       "project/prefer-rad-event-listeners": "error",
       "jsx-a11y/label-has-associated-control": [
         "warn",
