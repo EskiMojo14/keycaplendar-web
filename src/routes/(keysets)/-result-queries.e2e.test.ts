@@ -180,7 +180,11 @@ test("grouped pagination completes each group before starting the next", async (
   const firstId = ids[0];
   const undatedId = ids[12];
   const quarterId = ids[4];
-  if (!firstId || !undatedId || !quarterId) throw new Error("Keyset fixtures are required.");
+  const februaryId = ids[8];
+  const monthId = ids[16];
+  if (!firstId || !undatedId || !quarterId || !februaryId || !monthId) {
+    throw new Error("Keyset fixtures are required.");
+  }
   testStack.defer(async () => {
     await admin.from("profiles").delete().in("name", profiles).throwOnError();
     await admin.from("designers").delete().in("username", designers).throwOnError();
@@ -293,24 +297,72 @@ test("grouped pagination completes each group before starting the next", async (
     .update({ gb_launch_precision: "quarter" })
     .eq("id", quarterId)
     .throwOnError();
+  await admin
+    .from("keysets")
+    .update({ gb_launch_precision: "month" })
+    .eq("id", monthId)
+    .throwOnError();
+  await admin
+    .from("keysets")
+    .update({ gb_launch: "1000-02-01" })
+    .eq("id", februaryId)
+    .throwOnError();
   await admin.from("keysets").update({ gb_launch: null }).eq("id", undatedId).throwOnError();
-  const precisions = await client.infiniteQuery({
+  const ascendingPrecisions = await client.infiniteQuery({
     ...keysetSearchOptions({
       supabase,
       accountId: null,
       searchTerm: search,
-      sort: { sortBy: "name", sortDir: "asc" },
+      sort: { sortBy: "gb_launch", sortDir: "asc" },
       groupBy: "gb_launch",
     }),
     pages: 3,
   });
-  expect(groupRuns(precisions.pages.flatMap((page) => page.entries))).toEqual([
+  const ascendingEntries = ascendingPrecisions.pages.flatMap((page) => page.entries);
+  expect(groupRuns(ascendingEntries)).toEqual([
     "January 1000",
+    "February 1000",
     "Q1 1000",
     "1000",
     "February 1001",
     "No date",
   ]);
+  const descendingPrecisions = await client.infiniteQuery({
+    ...keysetSearchOptions({
+      supabase,
+      accountId: null,
+      searchTerm: search,
+      sort: { sortBy: "gb_launch", sortDir: "desc" },
+      groupBy: "gb_launch",
+    }),
+    pages: 3,
+  });
+  const descendingEntries = descendingPrecisions.pages.flatMap((page) => page.entries);
+  expect(groupRuns(descendingEntries)).toEqual([
+    "February 1001",
+    "February 1000",
+    "January 1000",
+    "Q1 1000",
+    "1000",
+    "No date",
+  ]);
+  for (const entries of [ascendingEntries, descendingEntries]) {
+    expect(entries.findLast(({ group }) => group === "January 1000")?.keyset.id).toBe(monthId);
+  }
+  const ungrouped = await client.infiniteQuery({
+    ...keysetSearchOptions({
+      supabase,
+      accountId: null,
+      searchTerm: search,
+      sort: { sortBy: "gb_launch", sortDir: "asc" },
+      groupBy: "none",
+    }),
+    pages: 3,
+  });
+  const launchOrder = ungrouped.pages
+    .flatMap((page) => page.entries.map(({ keyset }) => keyset.id))
+    .filter((id) => [firstId, quarterId, februaryId, monthId].includes(id));
+  expect(launchOrder).toEqual([monthId, februaryId, quarterId, firstId]);
 
   await admin
     .from("user_keysets")
