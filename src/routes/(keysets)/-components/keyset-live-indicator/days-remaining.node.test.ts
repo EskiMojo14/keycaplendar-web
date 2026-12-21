@@ -15,7 +15,7 @@ test.each([
   { end: "2026-12-21", expected: 1 },
   { end: "2026-12-27", expected: 7 },
   { end: "2026-12-28", expected: null },
-  { end: "2026-12-20", expected: null },
+  { end: "2026-12-20", expected: "ended" },
   { end: null, expected: null },
 ])("shows a countdown for $end: $expected", ({ end, expected }) => {
   expect(groupBuyCountdown(end, current)).toBe(expected);

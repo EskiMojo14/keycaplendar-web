@@ -80,6 +80,7 @@ import { pageMetadata } from "#/shared/lib/metadata";
 import { getPreferences } from "#/shared/lib/preferences";
 import { queryWithBackgroundRefresh } from "#/shared/lib/query";
 import { showSnackbar } from "#/shared/lib/snackbar";
+import { currentUtcDate, RenderUtcDateContext } from "#/shared/lib/utc-today";
 import type { AppStore } from "#/shared/store";
 import { useAppDispatch } from "#/shared/store/hooks";
 import { promiseAllKeyed } from "#/utils";
@@ -159,11 +160,17 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
   beforeLoad: async ({ context: { queryClient } }) => ({
     account: await queryWithBackgroundRefresh(queryClient, getCurrentAccount()),
   }),
-  loader: ({ context }) =>
-    queryWithBackgroundRefresh(context.queryClient, getPreferences(context.account?.id ?? null)),
+  loader: async ({ context }) => ({
+    preferences: await queryWithBackgroundRefresh(
+      context.queryClient,
+      getPreferences(context.account?.id ?? null),
+    ),
+    // Hydration reuses the server's date, which can differ from the browser's after caching.
+    utcDate: currentUtcDate(),
+  }),
   head: ({ loaderData }) => {
     const metadata = pageMetadata({ description: copy.pageDescription });
-    const theme = loaderData?.theme ?? themePreference.defaultValue;
+    const theme = loaderData?.preferences?.theme ?? themePreference.defaultValue;
     return {
       ...metadata,
       meta: [
@@ -664,30 +671,34 @@ export function RootLayout({ children }: { children: ReactNode }) {
 }
 
 function RootDocument({ children }: { children: ReactNode }) {
-  const preferences = Route.useLoaderData();
+  // The root error view renders without loader data.
+  const loaderData = Route.useLoaderData();
+  const preferences = loaderData?.preferences;
   return (
-    <SeedColorPreviewProvider>
-      <ThemeProvider value={preferences?.theme ?? themePreference.defaultValue}>
-        <ContrastProvider value={preferences?.contrast ?? contrastPreference.defaultValue}>
-          <DensityProvider value={preferences?.density ?? densityPreference.defaultValue}>
-            <ViewProvider value={preferences?.view ?? viewPreference.defaultValue}>
-              <SeedColorProvider
-                value={{
-                  seedColor: preferences?.seedColor ?? seedColorPreference.defaultValue,
-                  accentColor: preferences?.accentColor ?? null,
-                }}
-              >
-                <SoundProvider value={preferences?.sound ?? soundPreference.defaultValue}>
-                  <HapticsProvider value={preferences?.haptics ?? hapticsPreference.defaultValue}>
-                    <PreferenceDocument>{children}</PreferenceDocument>
-                  </HapticsProvider>
-                </SoundProvider>
-              </SeedColorProvider>
-            </ViewProvider>
-          </DensityProvider>
-        </ContrastProvider>
-      </ThemeProvider>
-    </SeedColorPreviewProvider>
+    <RenderUtcDateContext value={loaderData?.utcDate}>
+      <SeedColorPreviewProvider>
+        <ThemeProvider value={preferences?.theme ?? themePreference.defaultValue}>
+          <ContrastProvider value={preferences?.contrast ?? contrastPreference.defaultValue}>
+            <DensityProvider value={preferences?.density ?? densityPreference.defaultValue}>
+              <ViewProvider value={preferences?.view ?? viewPreference.defaultValue}>
+                <SeedColorProvider
+                  value={{
+                    seedColor: preferences?.seedColor ?? seedColorPreference.defaultValue,
+                    accentColor: preferences?.accentColor ?? null,
+                  }}
+                >
+                  <SoundProvider value={preferences?.sound ?? soundPreference.defaultValue}>
+                    <HapticsProvider value={preferences?.haptics ?? hapticsPreference.defaultValue}>
+                      <PreferenceDocument>{children}</PreferenceDocument>
+                    </HapticsProvider>
+                  </SoundProvider>
+                </SeedColorProvider>
+              </ViewProvider>
+            </DensityProvider>
+          </ContrastProvider>
+        </ThemeProvider>
+      </SeedColorPreviewProvider>
+    </RenderUtcDateContext>
   );
 }
 
