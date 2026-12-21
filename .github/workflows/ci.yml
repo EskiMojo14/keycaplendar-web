@@ -82,33 +82,25 @@ jobs:
           chromium: "true"
 
       - name: Start local Supabase for end-to-end tests
-        # Skipping services the tests don't use cuts image pulls, which can hit
-        # the registry's rate limit when several runs start at once. A failed
-        # pull can leave a half-started stack holding ports, so retry once
-        # from a clean stop. Image pull progress is only useful on failure.
+        # The E2E stack leaves out services the tests don't use, which cuts
+        # image pulls that can hit the registry's rate limit when several runs
+        # start at once. A failed pull can leave a half-started stack holding
+        # ports, so retry once from a stop. Pull progress is only useful on
+        # failure.
         run: |
           start_supabase() {
-            vpx supabase start \
-              -x realtime,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor \
-              > "$RUNNER_TEMP/supabase-start.log" 2>&1
+            vp run test:e2e:supabase > "$RUNNER_TEMP/supabase-start.log" 2>&1
           }
           if ! start_supabase; then
             cat "$RUNNER_TEMP/supabase-start.log"
             echo "::warning::Local Supabase failed to start; retrying once."
-            vpx supabase stop --no-backup
+            vpx supabase stop --stack e2e
             sleep 30
             if ! start_supabase; then
               cat "$RUNNER_TEMP/supabase-start.log"
               exit 1
             fi
           fi
-        env:
-          SUPABASE_AUTH_EXTERNAL_GITHUB_CLIENT_ID: e2e-unused
-          SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET: e2e-unused
-
-      - name: Remove the seeded data
-        # Tests seed what they need, so they must pass against any catalogue.
-        run: vpx supabase db reset --no-seed
         env:
           SUPABASE_AUTH_EXTERNAL_GITHUB_CLIENT_ID: e2e-unused
           SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET: e2e-unused

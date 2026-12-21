@@ -16,6 +16,7 @@
     "test:storybook": "vp test --project=storybook",
     "pretest:e2e": "vpx ./e2e/build.ts",
     "test:e2e": "playwright test",
+    "test:e2e:supabase": "vpx ./e2e/start-supabase.ts",
     "test:watch": "vp test watch",
     "dev": "vp dev --port 3001",
     "decrypt-backup": "vpx ./scripts/decrypt-backup.ts",

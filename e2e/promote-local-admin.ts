@@ -1,13 +1,14 @@
 import * as util from "node:util";
 
-import { makeDbClient } from "./fixtures/database";
+import { connectDatabase } from "./fixtures/database";
+import { getLocalSupabase } from "./fixtures/local-supabase";
 
 interface LocalAuthUser {
   id: string;
 }
 
 async function promoteLocalAdmin(email: string): Promise<void> {
-  await using database = await makeDbClient();
+  await using database = await connectDatabase(getLocalSupabase().databaseUrl);
   const { rows } = await database.sql<LocalAuthUser>`
     SELECT id FROM auth.users WHERE lower(email) = lower(${email})
   `;

@@ -14,22 +14,37 @@ work can overwrite the fixture.
 
 ## Setup and run
 
-Install Chromium once and start local Supabase before running the E2E suite:
+Install Chromium once and start the E2E Supabase stack before running the E2E
+suite:
 
 ```bash
 pnpm exec playwright install chromium
-pnpm exec supabase start
-pnpm test:e2e
+vp run test:e2e:supabase
+vp run test:e2e
 ```
 
-Tests do not depend on what the local database holds. CI resets local Supabase
-without seeds, and the suite must also pass against the
-[sample catalogue](catalogue-seed.md) and the
-[production data](production-data.md). A test that needs sets, such as
-searching for results or scrolling a long list, seeds its own uniquely named
-keysets and filters to them rather than relying on catalogue sets. So does a
-test that needs a set to be absent, or checks values the import may store
-differently, such as seed colours.
+E2E tests use their own local Supabase stack, named `e2e`, so they never touch
+the development stack's data, and the development stack can be reset or
+filled with [production data](production-data.md) while tests run. The
+project uses the Supabase CLI's experimental managed stacks, enabled under
+`experimental.stack` in `supabase/config.jsonc`, which can run several named
+stacks from one config.
+
+`e2e/start-supabase.ts` starts the stack on ports beside the development
+stack's, from 55320 up, leaves out services the tests do not use, and starts
+every service at once so tests do not wait for a cold start. It applies the
+migrations without seeds. The stack keeps its ports and data between runs;
+`pnpm exec supabase stop --stack e2e` stops it. Every helper in `e2e/` reads
+the stack's connection values from `getE2eSupabase()`, except
+`supabase:promote-local-admin`, which promotes a development account.
+
+Tests do not depend on what the database holds. The E2E stack starts empty,
+and the suite must also pass against the [sample catalogue](catalogue-seed.md)
+and production data. A test that needs sets, such as searching for results or
+scrolling a long list, seeds its own uniquely named keysets and filters to them
+rather than relying on catalogue sets. So does a test that needs a set to be
+absent, or checks values the import may store differently, such as seed
+colours.
 
 `seedOwnKeyset` seeds one set under a profile of its own and removes both after
 the test; `seedKeysets` seeds several at once. `seedKeysets` adds any
@@ -44,19 +59,9 @@ Playwright's global setup adds a local test admin: a banned placeholder that
 cannot sign in. Disposable test admins can then be removed without bypassing
 last-admin protection. The admin user list hides it locally, but it still
 counts for the last-admin safeguard. It stays after the run, so concurrent runs
-sharing the database never remove it from under each other. It is only ever
-added to the local database.
+sharing the stack never remove it from under each other. It is only ever added
+to the E2E stack.
 
-The sample catalogue includes 109 sets sampled from `keysets.json.local`, enough
-to exercise Archive's infinite scrolling across three 48-set pages. Reapplying
-it adds missing keysets without replacing existing catalogue edits.
-All source vendor listings for these sets are included: 431 listings across
-108 vendors, retaining URLs, individual regions and vendor-specific end dates.
-Listings without an end-date override use the set's group-buy end date.
-Sets with no source listings remain unlisted. Reapplying the seed does not
-alter listings on existing keysets.
-Thumbnail seed colours use the shared 128px browser extractor. Three sampled
-images have no qualifying colour and retain `null`, inheriting the default theme.
 Admin tests use a parameterised PostgreSQL connection to the verified local
 database for role setup and cleanup; role assignment is not exposed as an
 application API. Extend an authenticated test with `databaseFixtures` and then

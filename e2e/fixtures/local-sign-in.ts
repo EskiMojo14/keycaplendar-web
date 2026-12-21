@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import * as v from "valibot";
 
-import { getLocalSupabase } from "./local-supabase";
+import { getE2eSupabase } from "./local-supabase";
 import { expect, waitForHydration } from "./test";
 
 const signInLink = /href="([^"]+)"/;
@@ -19,7 +19,7 @@ export interface SignInEmail {
  * Reads a disposable user's local sign-in emails from Mailpit. Disposing it deletes them.
  */
 export function localMailbox(page: Page, email: string) {
-  const supabase = getLocalSupabase();
+  const supabase = getE2eSupabase();
   const request = page.context().request;
   const search = new URL("/api/v1/search", supabase.mailpitUrl);
   search.searchParams.set("query", `to:${email}`);
@@ -88,7 +88,7 @@ export async function localOAuth(
   email: string,
   options: LocalOAuthOptions = {},
 ): Promise<AsyncDisposable> {
-  const supabase = getLocalSupabase();
+  const supabase = getE2eSupabase();
   const request = page.context().request;
   await using stack = new AsyncDisposableStack();
   const mailbox = stack.use(localMailbox(page, email));

@@ -7,6 +7,16 @@ catalogue. Apart from palette colours, which need one, the GMK and Signature
 Plastics ABS codes have no hex values, which come from the
 [colour hex lookup](legacy-migration.md#colour-hex-values). Supabase runs it on local resets.
 
+The sample is drawn from `keysets.json.local`, enough to exercise Archive's infinite scrolling across three 48-set pages. Reapplying
+it adds missing keysets without replacing existing catalogue edits.
+All source vendor listings for these sets are included: 431 listings across
+108 vendors, retaining URLs, individual regions and vendor-specific end dates.
+Listings without an end-date override use the set's group-buy end date.
+Sets with no source listings remain unlisted. Reapplying the seed does not
+alter listings on existing keysets.
+Thumbnail seed colours use the shared 128px browser extractor. Three sampled
+images have no qualifying colour and retain `null`, inheriting the default theme.
+
 The catalogue seed is a single transaction. It inserts missing reference data
 and keysets, and adds details and relationships only to keysets inserted in
 that run. It does not update existing profiles, keysets, or their relationships,
