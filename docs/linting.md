@@ -76,6 +76,12 @@ JSDoc types from Vite+'s bundled Oxlint API.
   `on*` property for an event, add an optional shim to
   [`types/non-baseline.d.ts`](../types/non-baseline.d.ts) so the event type can
   be inferred.
+- Promises come from an existing promise API, such as `events.once`, or from
+  `Promise.withResolvers()`, rather than a `Promise` constructor with an
+  executor function. The constructor remains for one-line adapters: a function
+  passed by reference, such as `new Promise(requestAnimationFrame)`, or an
+  arrow function whose body is a single expression. The rule cannot tell when
+  an existing promise API would fit, so reviews still check for one.
 - Local JavaScript and TypeScript imports omit file extensions and import
   directories instead of their `index` modules. The custom rule autofixes
   import, re-export, and dynamic-import specifiers. The JavaScript Oxlint plugin
