@@ -5,7 +5,8 @@ import { addLocalTestAdmin, removeLocalTestAdmin } from "./fixtures/local-test-a
 export default async function globalSetup() {
   const added = await (async () => {
     await using client = await makeDbClient();
-    return addLocalTestAdmin(client);
+    // Await inside the scope, or the client closes while the query runs.
+    return await addLocalTestAdmin(client);
   })();
   return async () => {
     if (!added) return;
