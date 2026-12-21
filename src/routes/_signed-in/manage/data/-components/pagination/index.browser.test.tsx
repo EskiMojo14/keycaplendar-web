@@ -2,6 +2,8 @@ import { Suspense, use } from "react";
 import { expect, test } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
+import { wait } from "#/utils";
+
 import { DataPagination } from ".";
 
 const designers = Array.from({ length: 120 }, (_, index) => `Designer ${index + 1}`);
@@ -12,7 +14,7 @@ test("keeps the loaded items visible while the next page suspends", async () => 
     if (index >= 48) {
       let ready = pending.get(name);
       if (!ready) {
-        ready = new Promise((resolve) => setTimeout(resolve, 200));
+        ready = wait(200);
         pending.set(name, ready);
       }
       use(ready);

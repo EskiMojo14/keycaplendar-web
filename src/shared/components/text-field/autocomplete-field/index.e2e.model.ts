@@ -58,9 +58,8 @@ export class AutocompleteField extends ComponentObjectModel {
         const atEnd = element.scrollTop + element.clientHeight >= element.scrollHeight - 1;
         element.scrollBy({ top: element.clientHeight });
         // Let the virtualizer render the rows that scrolled into view.
-        await new Promise((resolve) => {
-          requestAnimationFrame(() => requestAnimationFrame(resolve));
-        });
+        await new Promise(requestAnimationFrame);
+        await new Promise(requestAnimationFrame);
         return atEnd;
       });
     }

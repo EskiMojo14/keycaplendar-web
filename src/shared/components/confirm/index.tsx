@@ -125,30 +125,28 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
   );
 
   const request = useCallback(
-    (owner: symbol, options: ConfirmOptions) =>
-      new Promise<boolean>((resolve) => {
-        if (options.signal?.aborted) {
-          resolve(false);
-          return;
-        }
-        const id = nextIdRef.current++;
-        const abort = () => cancelRequest(id);
-        options.signal?.addEventListener("abort", abort, { once: true });
-        pendingRef.current.set(id, {
-          owner,
-          resolve,
-          removeAbort: () => options.signal?.removeEventListener("abort", abort),
-        });
-        transition.requested({
-          id,
-          title: options.title,
-          description: options.description,
-          heroIcon: options.heroIcon,
-          confirmLabel: options.confirmLabel,
-          cancelLabel: options.cancelLabel,
-          destructive: options.destructive,
-        });
-      }),
+    (owner: symbol, options: ConfirmOptions) => {
+      if (options.signal?.aborted) return Promise.resolve(false);
+      const { promise, resolve } = Promise.withResolvers<boolean>();
+      const id = nextIdRef.current++;
+      const abort = () => cancelRequest(id);
+      options.signal?.addEventListener("abort", abort, { once: true });
+      pendingRef.current.set(id, {
+        owner,
+        resolve,
+        removeAbort: () => options.signal?.removeEventListener("abort", abort),
+      });
+      transition.requested({
+        id,
+        title: options.title,
+        description: options.description,
+        heroIcon: options.heroIcon,
+        confirmLabel: options.confirmLabel,
+        cancelLabel: options.cancelLabel,
+        destructive: options.destructive,
+      });
+      return promise;
+    },
     [cancelRequest, transition],
   );
 
@@ -171,13 +169,11 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
     const animations = dialog
       .getAnimations({ subtree: true })
       .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity);
-    let timeout: ReturnType<typeof setTimeout>;
-    const deadline = new Promise<void>((resolve) => {
-      timeout = setTimeout(resolve, 2000);
-    });
+    const deadline = Promise.withResolvers<void>();
+    const timeout = setTimeout(deadline.resolve, 2000);
     void Promise.race([
       Promise.allSettled(animations.map((animation) => animation.finished)),
-      deadline,
+      deadline.promise,
     ]).then(() => {
       clearTimeout(timeout);
       if (mountedRef.current) transition.exitFinished(id);

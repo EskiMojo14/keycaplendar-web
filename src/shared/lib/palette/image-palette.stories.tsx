@@ -314,12 +314,12 @@ export const UploadInteraction = UploadableImage.extend({
     if (!context) throw new Error("Canvas 2D context is unavailable");
     context.fillStyle = "#ff0000";
     context.fillRect(0, 0, 2, 2);
-    const blob = await new Promise<Blob>((resolve, reject) => {
-      image.toBlob((result) => {
-        if (result) resolve(result);
-        else reject(new Error("Could not encode the test image"));
-      }, "image/png");
-    });
+    const encoded = Promise.withResolvers<Blob>();
+    image.toBlob((result) => {
+      if (result) encoded.resolve(result);
+      else encoded.reject(new Error("Could not encode the test image"));
+    }, "image/png");
+    const blob = await encoded.promise;
     const validImage = new File([blob], "red.png", { type: "image/png" });
     await userEvent.upload(input, validImage);
     await waitFor(() =>

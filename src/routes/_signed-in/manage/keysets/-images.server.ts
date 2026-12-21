@@ -1,10 +1,12 @@
 import * as crypto from "node:crypto";
 import * as dns from "node:dns/promises";
+import * as events from "node:events";
 import * as http from "node:http";
 import * as https from "node:https";
 import * as net from "node:net";
 
 import { imageToSeedColors } from "#/shared/lib/palette/image-palette";
+import { assert } from "#/utils";
 
 const imageLimit = 8 * 1024 * 1024;
 export class KeysetImageValidationError extends Error {}
@@ -75,21 +77,16 @@ async function downloadImage(source: string, signal: AbortSignal) {
     }
 
     const get = url.protocol === "https:" ? https.get : http.get;
-    const response = await new Promise<http.IncomingMessage>((resolve, reject) => {
-      const request = get(
-        url,
-        {
-          agent: false,
-          signal,
-          family: destination.family,
-          // Use the address we validated, not a second DNS lookup at connection time.
-          lookup: (_hostname, _options, callback) =>
-            callback(null, destination.address, destination.family),
-        },
-        resolve,
-      );
-      request.once("error", reject);
+    const request = get(url, {
+      agent: false,
+      signal,
+      family: destination.family,
+      // Use the address we validated, not a second DNS lookup at connection time.
+      lookup: (_hostname, _options, callback) =>
+        callback(null, destination.address, destination.family),
     });
+    const [response] = await events.once(request, "response");
+    assert(response instanceof http.IncomingMessage);
 
     const status = response.statusCode ?? 0;
     if ([301, 302, 303, 307, 308].includes(status) && response.headers.location) {

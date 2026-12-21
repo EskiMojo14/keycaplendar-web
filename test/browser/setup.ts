@@ -64,20 +64,19 @@ beforeAll(async () => {
   const stylesheet = document.createElement("link");
   stylesheet.rel = "stylesheet";
   stylesheet.href = symbolsUrl;
-  const stylesheetLoaded = new Promise<void>((resolve, reject) => {
-    const unsubscribe = radEventListeners(stylesheet, {
-      load: () => {
-        unsubscribe();
-        resolve();
-      },
-      error: () => {
-        unsubscribe();
-        reject(new Error("Failed to load the Material Symbols stylesheet"));
-      },
-    });
+  const stylesheetLoaded = Promise.withResolvers<void>();
+  const unsubscribe = radEventListeners(stylesheet, {
+    load: () => {
+      unsubscribe();
+      stylesheetLoaded.resolve();
+    },
+    error: () => {
+      unsubscribe();
+      stylesheetLoaded.reject(new Error("Failed to load the Material Symbols stylesheet"));
+    },
   });
   document.head.append(stylesheet);
-  await stylesheetLoaded;
+  await stylesheetLoaded.promise;
 
   const fonts = await document.fonts.load('24px "Material Symbols Rounded"', "keyboard_arrow_down");
   if (fonts.length === 0) throw new Error("Material Symbols font is not available");

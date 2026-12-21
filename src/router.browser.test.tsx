@@ -340,15 +340,14 @@ test("clicking the current link does not start a view transition", async () => {
   await finishViewTransition(transitions);
   transitions.mockClear();
 
-  const resolved = new Promise<void>((resolve) => {
-    const unsubscribe = router.subscribe("onResolved", () => {
-      unsubscribe();
-      resolve();
-    });
+  const resolved = Promise.withResolvers<void>();
+  const unsubscribe = router.subscribe("onResolved", () => {
+    unsubscribe();
+    resolved.resolve();
   });
   const home = page.getByRole("link", { name: "Home", exact: true });
   await home.click();
-  await resolved;
+  await resolved.promise;
 
   expect(transitions).not.toHaveBeenCalled();
   await expect.element(home).toHaveFocus();
@@ -495,14 +494,13 @@ test("navigation tabs select directional panel transitions for links and browser
   await finishViewTransition(transitions);
   transitions.mockClear();
   panels.mockClear();
-  const resolved = new Promise<void>((resolve) => {
-    const unsubscribe = router.subscribe("onResolved", () => {
-      unsubscribe();
-      resolve();
-    });
+  const resolved = Promise.withResolvers<void>();
+  const unsubscribe = router.subscribe("onResolved", () => {
+    unsubscribe();
+    resolved.resolve();
   });
   await page.getByRole("link", { name: "Summary", exact: true }).click();
-  await resolved;
+  await resolved.promise;
   expect(transitions).not.toHaveBeenCalled();
   expect(panels).not.toHaveBeenCalled();
 
