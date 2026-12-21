@@ -43,9 +43,9 @@ and browser tests, which the database may not hold.
 Playwright's global setup adds a local test admin: a banned placeholder that
 cannot sign in. Disposable test admins can then be removed without bypassing
 last-admin protection. The admin user list hides it locally, but it still
-counts for the last-admin safeguard. Global teardown removes it if that run
-added it, unless it is the only admin left. It is only ever added to the local
-database.
+counts for the last-admin safeguard. It stays after the run, so concurrent runs
+sharing the database never remove it from under each other. It is only ever
+added to the local database.
 
 The sample catalogue includes 109 sets sampled from `keysets.json.local`, enough
 to exercise Archive's infinite scrolling across three 48-set pages. Reapplying
