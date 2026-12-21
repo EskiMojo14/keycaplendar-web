@@ -30,6 +30,11 @@
     view-transition-scope: none;
   }
 
+  /* Keep the pieces in flight beneath the app bar they scroll under. */
+  & .navigation-rail-layout__content > .top-app-bar {
+    view-transition-name: app-bar;
+  }
+
   & .keyset-card__name[data-keyset-detail-match],
   & .keyset-card__designer[data-keyset-detail-match],
   & .keyset-card__period[data-keyset-detail-match],
@@ -41,6 +46,14 @@
   & .keyset-detail__period {
     view-transition-name: var(--keyset-detail-transition);
     view-transition-class: keyset-detail-text;
+  }
+
+  /* Its own class keeps the indicator above the thumbnail it overlays. */
+  & .keyset-card__live[data-keyset-detail-match],
+  & .keyset-list-item__live[data-keyset-detail-match],
+  & .keyset-detail__live {
+    view-transition-name: var(--keyset-detail-transition);
+    view-transition-class: keyset-detail-text keyset-detail-overlay;
   }
 
   & .keyset-card__thumbnail[data-keyset-detail-match],
@@ -68,14 +81,26 @@
 
 ::view-transition-group(primary-navigation),
 ::view-transition-group(site-footer),
+::view-transition-group(app-bar),
 ::view-transition-group(app-bar-preferences),
 ::view-transition-group(app-bar-account) {
   animation: none;
   z-index: 1;
 }
 
-::view-transition-group(primary-navigation) {
+::view-transition-group(.keyset-detail-overlay) {
   z-index: 3;
+}
+
+::view-transition-group(app-bar) {
+  z-index: 4;
+}
+
+/* The app bar's actions are captured apart from its background, so they stay above it. */
+::view-transition-group(primary-navigation),
+::view-transition-group(app-bar-preferences),
+::view-transition-group(app-bar-account) {
+  z-index: 5;
 }
 
 ::view-transition-group(detail-toolbar) {
@@ -151,8 +176,22 @@
 }
 
 ::view-transition-old(root),
-::view-transition-new(root) {
+::view-transition-new(root),
+::view-transition-old(app-bar),
+::view-transition-new(app-bar) {
   mix-blend-mode: normal;
+}
+
+/* The app bar fades through with the page around it. */
+::view-transition-old(app-bar) {
+  animation: navigation-fade-out var(--md-sys-motion-spring-fast-effects-duration)
+    var(--md-sys-motion-spring-fast-effects) both;
+}
+
+::view-transition-new(app-bar) {
+  animation: navigation-fade-in var(--md-sys-motion-spring-default-effects-duration)
+    var(--md-sys-motion-spring-default-effects) var(--md-sys-motion-spring-fast-effects-duration)
+    both;
 }
 
 ::view-transition-old(root) {

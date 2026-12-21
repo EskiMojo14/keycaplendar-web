@@ -309,8 +309,13 @@ using the default effects spring. Both phases use matching duration/easing
 tokens. The incoming snapshot stays transparent during the outgoing phase;
 normal blending replaces the browser's default overlapping crossfade.
 There is no slide, scale, or inferred route hierarchy for ordinary navigation.
-When opening a keyset card, its title and designer names use shared-element
-transitions into the detail page. Returning to search or My Sets pairs them
+When opening a keyset card, its title, designer names, period, image and live
+indicator use shared-element transitions into the detail page.
+The live indicator stays above the image it overlays, and during these
+transitions the whole app bar uses its own `app-bar` snapshot above every
+moving piece, fading through with the page, so pieces pass beneath it as they
+do when scrolling. The persistent app-bar actions and the primary navigation
+stay above the bar. Returning to search or My Sets pairs them
 with the matching card, when it is present. Transition names are derived from
 the keyset ID. Before each capture, the router marks only the card or list
 pieces whose names match the keyset being opened or left
