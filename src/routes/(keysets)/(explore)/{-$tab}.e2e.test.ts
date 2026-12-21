@@ -548,85 +548,95 @@ catalogueTest(
   },
 );
 
-test("sorting keeps the current results visible until the new order loads", async ({
-  page,
-  testStack,
-}) => {
-  const requestStarted = Promise.withResolvers<void>();
-  const response = Promise.withResolvers<void>();
-  testStack.defer(() => response.resolve());
-  await page.route("**/rest/v1/rpc/keyset_results*", async (route) => {
-    const request = route.request().postDataJSON();
-    if (request.p_sort_dir === "desc") {
-      requestStarted.resolve();
-      await response.promise;
-    }
-    await route.continue();
-  });
-  await page.goto("/timeline");
-  await expect(page.getByRole("article").first()).toBeVisible();
-  await page.getByRole("button", { name: "Sort and filter" }).click();
-  await page.getByRole("button", { name: "Newest", exact: true }).click();
-  await requestStarted.promise;
-  await expect(page.locator("article").first()).toBeVisible();
-  await expect(page.getByRole("status").filter({ hasText: "Updating sort order" })).toHaveCount(1);
-  await expect(page.getByRole("progressbar", { name: "Loading sets" })).toHaveCount(0);
-  response.resolve();
-  await expect(page.getByRole("status").filter({ hasText: "Updating sort order" })).toHaveCount(0);
-  await expect(page.getByRole("article").first()).toBeVisible();
-});
+catalogueTest(
+  "sorting keeps the current results visible until the new order loads",
+  async ({ page, supabaseAdmin, testStack }) => {
+    const search = await seedLongResults({ supabaseAdmin, testStack });
+    const requestStarted = Promise.withResolvers<void>();
+    const response = Promise.withResolvers<void>();
+    testStack.defer(() => response.resolve());
+    await page.route("**/rest/v1/rpc/keyset_results*", async (route) => {
+      const request = route.request().postDataJSON();
+      if (request.p_sort_dir === "desc") {
+        requestStarted.resolve();
+        await response.promise;
+      }
+      await route.continue();
+    });
+    await page.goto(`/timeline?${search}`);
+    await expect(page.getByRole("article").first()).toBeVisible();
+    await page.getByRole("button", { name: "Sort and filter" }).click();
+    await page.getByRole("button", { name: "Newest", exact: true }).click();
+    await requestStarted.promise;
+    await expect(page.locator("article").first()).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: "Updating sort order" })).toHaveCount(
+      1,
+    );
+    await expect(page.getByRole("progressbar", { name: "Loading sets" })).toHaveCount(0);
+    response.resolve();
+    await expect(page.getByRole("status").filter({ hasText: "Updating sort order" })).toHaveCount(
+      0,
+    );
+    await expect(page.getByRole("article").first()).toBeVisible();
+  },
+);
 
-test("switching to a tab that is still loading shows its loading indicator instead of the previous tab", async ({
-  page,
-  testStack,
-}) => {
-  const requestStarted = Promise.withResolvers<void>();
-  const response = Promise.withResolvers<void>();
-  testStack.defer(() => response.resolve());
-  await page.route("**/rest/v1/rpc/keyset_results*", async (route) => {
-    if (route.request().postDataJSON()?.p_tab === "archive") {
-      requestStarted.resolve();
-      await response.promise;
-    }
-    await route.continue();
-  });
-  await page.goto("/timeline");
-  const previousResult = page.getByRole("article").first();
-  await expect(previousResult).toBeVisible();
-  // Hovering starts an intent preload, which the navigation adopts.
-  const archive = page.getByRole("link", { name: "Archive", exact: true });
-  await archive.hover();
-  await requestStarted.promise;
-  await archive.click();
-  await expect(page).toHaveURL(/\/archive/);
-  await expect(page.getByRole("progressbar", { name: "Loading sets" })).toBeVisible();
-  await expect(page.getByRole("article")).toHaveCount(0);
-  response.resolve();
-  await expect(page.getByRole("article").first()).toBeVisible();
-});
+catalogueTest(
+  "switching to a tab that is still loading shows its loading indicator instead of the previous tab",
+  async ({ page, supabaseAdmin, testStack }) => {
+    const search = await seedLongResults({ supabaseAdmin, testStack });
+    const requestStarted = Promise.withResolvers<void>();
+    const response = Promise.withResolvers<void>();
+    testStack.defer(() => response.resolve());
+    await page.route("**/rest/v1/rpc/keyset_results*", async (route) => {
+      if (route.request().postDataJSON()?.p_tab === "archive") {
+        requestStarted.resolve();
+        await response.promise;
+      }
+      await route.continue();
+    });
+    await page.goto(`/timeline?${search}`);
+    const previousResult = page.getByRole("article").first();
+    await expect(previousResult).toBeVisible();
+    // Hovering starts an intent preload, which the navigation adopts.
+    const archive = page.getByRole("link", { name: "Archive", exact: true });
+    await archive.hover();
+    await requestStarted.promise;
+    await archive.click();
+    await expect(page).toHaveURL(/\/archive/);
+    await expect(page.getByRole("progressbar", { name: "Loading sets" })).toBeVisible();
+    await expect(page.getByRole("article")).toHaveCount(0);
+    response.resolve();
+    await expect(page.getByRole("article").first()).toBeVisible();
+  },
+);
 
-test("switching to a tab whose preload failed fetches its results again", async ({ page }) => {
-  let archiveRequests = 0;
-  const preloadFailed = Promise.withResolvers<void>();
-  await page.route("**/rest/v1/rpc/keyset_results*", async (route) => {
-    // The results query retries once, so the preload fails only after two failed requests.
-    if (route.request().postDataJSON()?.p_tab === "archive" && archiveRequests < 2) {
-      archiveRequests += 1;
-      await route.fulfill({ status: 500, json: { message: "Unavailable" } });
-      if (archiveRequests === 2) preloadFailed.resolve();
-      return;
-    }
-    await route.continue();
-  });
-  await page.goto("/timeline");
-  await expect(page.getByRole("article").first()).toBeVisible();
-  const archive = page.getByRole("link", { name: "Archive", exact: true });
-  await archive.hover();
-  await preloadFailed.promise;
-  await archive.click();
-  await expect(page).toHaveURL(/\/archive/);
-  await expect(page.getByRole("article").first()).toBeVisible();
-});
+catalogueTest(
+  "switching to a tab whose preload failed fetches its results again",
+  async ({ page, supabaseAdmin, testStack }) => {
+    const search = await seedLongResults({ supabaseAdmin, testStack });
+    let archiveRequests = 0;
+    const preloadFailed = Promise.withResolvers<void>();
+    await page.route("**/rest/v1/rpc/keyset_results*", async (route) => {
+      // The results query retries once, so the preload fails only after two failed requests.
+      if (route.request().postDataJSON()?.p_tab === "archive" && archiveRequests < 2) {
+        archiveRequests += 1;
+        await route.fulfill({ status: 500, json: { message: "Unavailable" } });
+        if (archiveRequests === 2) preloadFailed.resolve();
+        return;
+      }
+      await route.continue();
+    });
+    await page.goto(`/timeline?${search}`);
+    await expect(page.getByRole("article").first()).toBeVisible();
+    const archive = page.getByRole("link", { name: "Archive", exact: true });
+    await archive.hover();
+    await preloadFailed.promise;
+    await archive.click();
+    await expect(page).toHaveURL(/\/archive/);
+    await expect(page.getByRole("article").first()).toBeVisible();
+  },
+);
 
 test("filters remain available alongside the explore views", async ({
   explorePage,
@@ -655,16 +665,21 @@ test("filters remain available alongside the explore views", async ({
   await expect(sheet).toBeHidden();
 });
 
-test("saved filters in a shared URL do not restrict signed-out visitors", async ({ page }) => {
-  const saved = encodeURIComponent(JSON.stringify(["favorites"]));
-  await page.goto(`/archive?saved=${saved}`);
-  await expect(page.getByRole("heading", { name: "Could not load sets" })).toHaveCount(0);
-  await expect(page.getByRole("article").first()).toBeVisible();
-  const filter = page.getByRole("button", { name: "Sort and filter" });
-  await expect(filter).not.toHaveAccessibleDescription("Filters changed");
-  await filter.click();
-  await expect(page.getByRole("button", { name: "Favourites", exact: true })).toHaveCount(0);
-});
+catalogueTest(
+  "saved filters in a shared URL do not restrict signed-out visitors",
+  async ({ page, supabaseAdmin, testStack }) => {
+    // Left unfiltered, since a profile filter would mark the filters as changed.
+    await seedLongResults({ supabaseAdmin, testStack });
+    const saved = encodeURIComponent(JSON.stringify(["favorites"]));
+    await page.goto(`/archive?saved=${saved}`);
+    await expect(page.getByRole("heading", { name: "Could not load sets" })).toHaveCount(0);
+    await expect(page.getByRole("article").first()).toBeVisible();
+    const filter = page.getByRole("button", { name: "Sort and filter" });
+    await expect(filter).not.toHaveAccessibleDescription("Filters changed");
+    await filter.click();
+    await expect(page.getByRole("button", { name: "Favourites", exact: true })).toHaveCount(0);
+  },
+);
 
 test("profile filters persist across tabs and reloads", async ({ explorePage, page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });

@@ -50,8 +50,21 @@ async function seedPaletteKeyset({
   await admin
     .from("keyset_colors")
     .insert([
-      { keyset_id: keyset.id, system_name: system, color_code: "Primary", is_primary: true },
-      { keyset_id: keyset.id, system_name: system, color_code: "Accent", is_accent: true },
+      // Bulk inserts send null for fields a row leaves out, so each row sets both flags.
+      {
+        keyset_id: keyset.id,
+        system_name: system,
+        color_code: "Primary",
+        is_primary: true,
+        is_accent: false,
+      },
+      {
+        keyset_id: keyset.id,
+        system_name: system,
+        color_code: "Accent",
+        is_primary: false,
+        is_accent: true,
+      },
     ])
     .throwOnError();
   return keyset;
