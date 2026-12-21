@@ -1,15 +1,6 @@
-import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it } from "vite-plus/test";
 
-import {
-  assert,
-  code,
-  countryCodeToFlag,
-  pluralise,
-  promiseAllKeyed,
-  uniqBy,
-  unsafeKeys,
-  wait,
-} from ".";
+import { assert, code, countryCodeToFlag, pluralise, promiseAllKeyed, uniqBy, unsafeKeys } from ".";
 
 describe("countryCodeToFlag", () => {
   it("converts uppercase and lowercase country codes to flag emoji", () => {
@@ -45,26 +36,6 @@ describe("unsafeKeys", () => {
     const keys = unsafeKeys(source);
 
     expect(keys).toEqual(["visible"]);
-  });
-});
-
-describe("wait", () => {
-  afterEach(() => vi.useRealTimers());
-
-  it("resolves only after the requested duration", async () => {
-    vi.useFakeTimers();
-
-    let resolved = false;
-    const pending = wait(100).then(() => {
-      resolved = true;
-    });
-
-    await vi.advanceTimersByTimeAsync(99);
-    expect(resolved).toBe(false);
-
-    await vi.advanceTimersByTimeAsync(1);
-    await pending;
-    expect(resolved).toBe(true);
   });
 });
 

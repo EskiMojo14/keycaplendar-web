@@ -1,13 +1,11 @@
 import { materialShape } from "@kyralabs/m3e-shapes";
 import { createFileRoute } from "@tanstack/react-router";
-import { use } from "react";
 import * as v from "valibot";
 
 import { EmptyState } from "#/shared/components/empty-state";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TabNav, TabPanels, InternalLinkTab } from "#/shared/components/tabs";
 import { pageMetadata } from "#/shared/lib/metadata";
-import { wait } from "#/utils";
 import { parseParams } from "#/utils/route";
 
 import { tabsSchema, type Tab } from "./-constants";
@@ -21,16 +19,11 @@ const panelId = "statistics-tab-content";
 const backdrop = materialShape("Clover4Leaf");
 const iconMotion: Partial<Record<Tab, string>> = { shipped: "shipped", timelines: "timeline" };
 
-const promiseCache = new Map<string, Promise<void>>();
-
 export const Route = createFileRoute("/statistics/$tab")({
   params: {
     // Wrapping the parser preserves the narrowed parameter type in route inference.
     parse: (params) => parseStatisticsParams(params),
   },
-  loader: ({ params: { tab } }) => ({
-    slowPromise: promiseCache.getOrInsertComputed(tab, () => wait(3000)),
-  }),
   head: ({ params: { tab } }) =>
     pageMetadata({ ...copy.metadata[tab], canonicalPath: `/statistics/${tab}` }),
   staticData: { appBar: { title: copy.title, tabs: <StatisticsTabs /> } },
@@ -61,18 +54,10 @@ function StatisticsTabs() {
 }
 
 // oxlint-disable-next-line react/only-export-components
-function Suspend() {
-  const { slowPromise } = Route.useLoaderData();
-  use(slowPromise);
-  return null;
-}
-
-// oxlint-disable-next-line react/only-export-components
 function RouteComponent() {
   const { tab } = Route.useParams();
   return (
     <TabPanels id={panelId}>
-      <Suspend />
       <EmptyState
         backdrop={backdrop}
         icon={
