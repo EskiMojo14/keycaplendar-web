@@ -13,6 +13,7 @@ import {
   databaseFixtures,
   expect,
   seedKeysets,
+  seedOwnKeyset,
   supabaseFixtures,
 } from "#e2e/fixtures";
 
@@ -521,6 +522,8 @@ test("refreshes Explore profile options after creation and deletion", async ({
   const profile = `Filter ${suffix}`;
   const keysetId = `filter-profile-${crypto.randomUUID()}`;
   const designer = `Filter designer ${crypto.randomUUID()}`;
+  // A profile with a set of its own shows that the options have loaded.
+  const { profile: loadedProfile } = await seedOwnKeyset({ admin: supabaseAdmin, testStack });
   testStack.defer(async () => {
     await supabaseAdmin.from("keysets").delete().eq("id", keysetId).throwOnError();
     await supabaseAdmin.from("profiles").delete().eq("name", profile).throwOnError();
@@ -531,8 +534,8 @@ test("refreshes Explore profile options after creation and deletion", async ({
   await page.getByRole("button", { name: "Sort and filter" }).click();
   const sheet = page.getByRole("dialog", { name: "Sort and filter" });
   const profileFilter = new AutocompleteField(sheet.getByRole("combobox", { name: "Profiles" }));
-  await profileFilter.search("Cherry");
-  await expect(profileFilter.getOption("Cherry")).toBeVisible();
+  await profileFilter.search(loadedProfile);
+  await expect(profileFilter.getOption(loadedProfile)).toBeVisible();
   await page.keyboard.press("Escape");
   await page.keyboard.press("Escape");
 
@@ -573,8 +576,8 @@ test("refreshes Explore profile options after creation and deletion", async ({
 
   await navigationBar.getLink("Explore").click();
   await page.getByRole("button", { name: "Sort and filter" }).click();
-  await profileFilter.search("Cherry");
-  await expect(profileFilter.getOption("Cherry")).toBeVisible();
+  await profileFilter.search(loadedProfile);
+  await expect(profileFilter.getOption(loadedProfile)).toBeVisible();
   await profileFilter.search(profile);
   await expect(profileFilter.getOption(profile)).toHaveCount(0);
 });
