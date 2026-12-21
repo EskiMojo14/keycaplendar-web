@@ -193,18 +193,37 @@ if (remoteStorageTarget) {
   const localStorage = createSecretClient(local).storage;
   console.log(`Copying ${objects.length} stored files…`);
   const failures: Array<string> = [];
+  let settled = 0;
+  // A terminal shows a count updated in place; other output gets a line
+  // every 100 files, so logs stay short.
+  function reportProgress() {
+    const line = `Copied ${settled - failures.length} of ${objects.length} files${
+      failures.length ? `, ${failures.length} failed` : ""
+    }`;
+    if (process.stdout.isTTY) {
+      process.stdout.write(`\r${line}`);
+      if (settled === objects.length) process.stdout.write("\n");
+    } else if (settled % 100 === 0 || settled === objects.length) {
+      console.log(line);
+    }
+  }
   await pMap(
     objects,
     async ({ bucket_id: bucket, name }) => {
-      const download = await remoteStorage.from(bucket).download(name);
-      if (download.error) {
-        failures.push(`${bucket}/${name}: ${download.error.message}`);
-        return;
+      try {
+        const download = await remoteStorage.from(bucket).download(name);
+        if (download.error) {
+          failures.push(`${bucket}/${name}: ${download.error.message}`);
+          return;
+        }
+        const { error } = await localStorage
+          .from(bucket)
+          .upload(name, download.data, { contentType: download.data.type, upsert: true });
+        if (error) failures.push(`${bucket}/${name}: ${error.message}`);
+      } finally {
+        settled++;
+        reportProgress();
       }
-      const { error } = await localStorage
-        .from(bucket)
-        .upload(name, download.data, { contentType: download.data.type, upsert: true });
-      if (error) failures.push(`${bucket}/${name}: ${error.message}`);
     },
     { concurrency: 8 },
   );
