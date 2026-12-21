@@ -56,6 +56,9 @@ Each custom Oxlint rule has its own implementation and focused rule tests under
 Use `#lint/*` instead of parent-relative imports when importing lint modules.
 The JavaScript rules are included in TypeScript's `checkJs` project and use
 JSDoc types from Vite+'s bundled Oxlint API.
+A rule that takes options validates them with `meta.schema`, and
+[`lint/project-plugin.d.ts`](../lint/project-plugin.d.ts) adds the same shape to
+Oxlint's `DummyRuleMap`, so `lint.rules` in `vite.config.ts` is type checked.
 
 - Static Node.js imports use namespaces, such as `import * as fs from "node:fs"`.
   This also applies to type-only imports; side-effect imports are allowed.
