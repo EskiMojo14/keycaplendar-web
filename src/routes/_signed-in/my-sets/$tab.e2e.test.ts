@@ -16,12 +16,13 @@ import {
   createTest,
   expect,
   seedKeysets,
+  seedOwnKeyset,
   supabaseFixtures,
+  testDesigners,
   testUserFixtures,
 } from "#e2e/fixtures";
 import { signInWithLocalEmail } from "#e2e/fixtures/local-sign-in";
 import { getLocalSupabase } from "#e2e/fixtures/local-supabase";
-import { katLich, wsMizu } from "#test/common/fixtures/keysets";
 
 import { MySetsPage } from "./$tab.e2e.model";
 import { savedSetsOptions } from "./-queries";
@@ -225,7 +226,7 @@ authenticatedTest(
         gb_launch: "2021-01-01",
         thumbnail: "",
         details: "",
-        designers: katLich.designers,
+        designers: testDesigners,
       },
       {
         id: ids[1],
@@ -235,7 +236,7 @@ authenticatedTest(
         gb_launch: null,
         thumbnail: "",
         details: "",
-        designers: katLich.designers,
+        designers: testDesigners,
       },
       {
         id: ids[2],
@@ -245,7 +246,7 @@ authenticatedTest(
         gb_launch: "2023-01-01",
         thumbnail: "",
         details: "",
-        designers: katLich.designers,
+        designers: testDesigners,
       },
     ]);
     await admin
@@ -348,7 +349,12 @@ authenticatedTest(
 for (const view of ["card", "list"] as const) {
   authenticatedTest(
     `sorting, tab changes and opening a saved set animate ${view} results appropriately`,
-    async ({ page, mySetsPage, supabaseAdmin: admin, testUser }) => {
+    async ({ page, mySetsPage, supabaseAdmin: admin, testUser, testStack }) => {
+      // Profiles fix the name order, from other to first to last.
+      const suffix = crypto.randomUUID();
+      const other = await seedOwnKeyset({ admin, testStack, profile: `Alpha ${suffix}` });
+      const first = await seedOwnKeyset({ admin, testStack, profile: `Middle ${suffix}` });
+      const last = await seedOwnKeyset({ admin, testStack, profile: `Zulu ${suffix}` });
       const transitions: Array<{
         scope: string;
         animations: Array<string>;
@@ -422,46 +428,40 @@ for (const view of ["card", "list"] as const) {
           },
         });
       });
-      const { data: otherKeyset, error: otherKeysetError } = await admin
-        .from("keysets")
-        .select("id")
-        .eq("id", "0DUMr7B0I7PmPddsM3w8")
-        .single();
-      if (otherKeysetError) throw otherKeysetError;
       await admin
         .from("user_keysets")
         .insert([
-          { user_id: testUser.id, keyset_id: katLich.id, category: "favorites" },
-          { user_id: testUser.id, keyset_id: wsMizu.id, category: "favorites" },
-          { user_id: testUser.id, keyset_id: katLich.id, category: "bought" },
-          { user_id: testUser.id, keyset_id: otherKeyset.id, category: "bought" },
+          { user_id: testUser.id, keyset_id: first.id, category: "favorites" },
+          { user_id: testUser.id, keyset_id: last.id, category: "favorites" },
+          { user_id: testUser.id, keyset_id: first.id, category: "bought" },
+          { user_id: testUser.id, keyset_id: other.id, category: "bought" },
         ])
         .throwOnError();
       await admin.from("user_settings").upsert({ user_id: testUser.id, view }).throwOnError();
       await mySetsPage.goto();
-      await expect(page.getByRole("link", { name: "KAT Lich", exact: true })).toBeVisible();
+      await expect(page.getByRole("link", { name: first.name, exact: true })).toBeVisible();
       await page.getByRole("button", { name: "Sort", exact: true }).click();
       await page.getByRole("button", { name: "Z-A" }).click();
       const results = view === "card" ? page.getByRole("article") : page.locator("li[data-keyset]");
       await expect(
-        results.nth(0).getByRole("link", { name: "WS Mizu", exact: true }),
+        results.nth(0).getByRole("link", { name: last.name, exact: true }),
       ).toBeVisible();
-      const lichName = keysetTransitionName(katLich.id);
+      const firstName = keysetTransitionName(first.id);
       await expect
         .poll(() =>
           transitions.some(
             ({ scope, animations }) =>
-              scope === "grid" && animations.includes(`::view-transition-group(${lichName})`),
+              scope === "grid" && animations.includes(`::view-transition-group(${firstName})`),
           ),
         )
         .toBe(true);
       await page.keyboard.press("Escape");
-      await page.getByRole("link", { name: "KAT Lich", exact: true }).click();
-      await expect(page.getByRole("heading", { name: "KAT Lich", level: 1 })).toBeVisible();
-      const textGroup = `::view-transition-group(${lichName}-name)`;
-      const oldText = `::view-transition-old(${lichName}-name)`;
-      const newText = `::view-transition-new(${lichName}-name)`;
-      const mediaGroup = `::view-transition-group(${lichName}-media)`;
+      await page.getByRole("link", { name: first.name, exact: true }).click();
+      await expect(page.getByRole("heading", { name: first.name, level: 1 })).toBeVisible();
+      const textGroup = `::view-transition-group(${firstName}-name)`;
+      const oldText = `::view-transition-old(${firstName}-name)`;
+      const newText = `::view-transition-new(${firstName}-name)`;
+      const mediaGroup = `::view-transition-group(${firstName}-media)`;
       await expect
         .poll(
           () =>
@@ -476,7 +476,7 @@ for (const view of ["card", "list"] as const) {
         )
         .toBe(1);
       await page.goBack();
-      await expect(page.getByRole("link", { name: "KAT Lich", exact: true })).toBeVisible();
+      await expect(page.getByRole("link", { name: first.name, exact: true })).toBeVisible();
       await expect
         .poll(
           () =>
@@ -490,10 +490,10 @@ for (const view of ["card", "list"] as const) {
             ).length,
         )
         .toBe(2);
-      await using previousLich = await page
-        .getByRole("link", { name: "KAT Lich", exact: true })
+      await using previousFirst = await page
+        .getByRole("link", { name: first.name, exact: true })
         .elementHandle();
-      if (!previousLich) throw new Error("The shared keyset was not found.");
+      if (!previousFirst) throw new Error("The shared keyset was not found.");
       // Preload the tab so the slide is between populated panels, not into its loading indicator.
       const boughtPreloaded = page.waitForResponse(
         (response) =>
@@ -505,7 +505,7 @@ for (const view of ["card", "list"] as const) {
       await mySetsPage.tabs.getByRole("link", { name: "Bought" }).click();
       await expect(page).toHaveURL(/\/my-sets\/bought/);
       await expect(results).toHaveCount(2);
-      await expect.poll(() => previousLich.evaluate((element) => element.isConnected)).toBe(false);
+      await expect.poll(() => previousFirst.evaluate((element) => element.isConnected)).toBe(false);
       await expect
         .poll(() => transitions.find(({ scope }) => scope === "tabs"))
         .toMatchObject({
@@ -515,11 +515,11 @@ for (const view of ["card", "list"] as const) {
           ]),
         });
       expect(transitions.find(({ scope }) => scope === "tabs")?.animations).not.toContain(
-        `::view-transition-group(${lichName})`,
+        `::view-transition-group(${firstName})`,
       );
       await mySetsPage.tabs.getByRole("link", { name: "Favourites" }).click();
       await expect(
-        results.nth(0).getByRole("link", { name: "WS Mizu", exact: true }),
+        results.nth(0).getByRole("link", { name: last.name, exact: true }),
       ).toBeVisible();
       await expect
         .poll(() => transitions.filter(({ scope }) => scope === "tabs")[1])
@@ -535,7 +535,7 @@ for (const view of ["card", "list"] as const) {
       const ascending = page.getByRole("button", { name: "A-Z" });
       await ascending.click();
       await expect(
-        results.nth(0).getByRole("link", { name: "KAT Lich", exact: true }),
+        results.nth(0).getByRole("link", { name: first.name, exact: true }),
       ).toBeVisible();
       await expect(ascending).toBeFocused();
       expect(transitions.filter(({ scope }) => scope === "grid")).toHaveLength(gridTransitionCount);
@@ -546,11 +546,13 @@ for (const view of ["card", "list"] as const) {
 authenticatedTest(
   "switching to a tab that is still loading shows its loading indicator instead of the previous tab",
   async ({ page, mySetsPage, supabaseAdmin: admin, testUser, testStack }) => {
+    const favourite = await seedOwnKeyset({ admin, testStack });
+    const bought = await seedOwnKeyset({ admin, testStack });
     await admin
       .from("user_keysets")
       .insert([
-        { user_id: testUser.id, keyset_id: katLich.id, category: "favorites" },
-        { user_id: testUser.id, keyset_id: wsMizu.id, category: "bought" },
+        { user_id: testUser.id, keyset_id: favourite.id, category: "favorites" },
+        { user_id: testUser.id, keyset_id: bought.id, category: "bought" },
       ])
       .throwOnError();
     const requestStarted = Promise.withResolvers<void>();
@@ -564,17 +566,17 @@ authenticatedTest(
       await route.continue();
     });
     await mySetsPage.goto();
-    await expect(page.getByRole("link", { name: "KAT Lich", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: favourite.name, exact: true })).toBeVisible();
     // Hovering starts an intent preload, which the navigation adopts.
-    const bought = mySetsPage.tabs.getByRole("link", { name: "Bought" });
-    await bought.hover();
+    const boughtTab = mySetsPage.tabs.getByRole("link", { name: "Bought" });
+    await boughtTab.hover();
     await requestStarted.promise;
-    await bought.click();
+    await boughtTab.click();
     await expect(page).toHaveURL(/\/my-sets\/bought/);
     await expect(page.getByRole("progressbar", { name: "Loading saved sets…" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "KAT Lich", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: favourite.name, exact: true })).toHaveCount(0);
     response.resolve();
-    await expect(page.getByRole("link", { name: "WS Mizu", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: bought.name, exact: true })).toBeVisible();
   },
 );
 
@@ -716,7 +718,7 @@ queryTest(
         ic_date: "2020-01-01",
         thumbnail: "",
         details: "",
-        designers: katLich.designers,
+        designers: testDesigners,
       })),
     );
     await admin

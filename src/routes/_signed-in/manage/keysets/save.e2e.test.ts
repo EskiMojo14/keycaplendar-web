@@ -12,8 +12,8 @@ import {
   expect,
   seedKeysets,
   supabaseFixtures,
+  testDesigners,
 } from "#e2e/fixtures";
-import { katLich } from "#test/common/fixtures/keysets";
 
 import { keysetImageBucket } from "./-image-paths";
 import { EditKeysetPage } from "./edit.$id.e2e.model";
@@ -43,6 +43,15 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
 }) => {
   test.slow();
   const suffix = crypto.randomUUID();
+  const profile = `Save ${suffix}`;
+  const designer = `Designer ${suffix}`;
+  // Registered first, so it runs after the keysets that use them are deleted.
+  testStack.defer(async () => {
+    await supabaseAdmin.from("profiles").delete().eq("name", profile).throwOnError();
+    await supabaseAdmin.from("designers").delete().eq("username", designer).throwOnError();
+  });
+  await supabaseAdmin.from("profiles").insert({ name: profile }).throwOnError();
+  await supabaseAdmin.from("designers").insert({ username: designer }).throwOnError();
   const colourway = `New ${suffix}`;
   const editedColourway = `Edited ${suffix}`;
   const bucket = supabaseAdmin.storage.from(keysetImageBucket);
@@ -72,13 +81,11 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
 
   await explorePage.goto();
   await page.goto("/manage/keysets/create");
-  await new AutocompleteField(page.getByRole("combobox", { name: "Profile" })).choose(
-    katLich.profile,
-  );
+  await new AutocompleteField(page.getByRole("combobox", { name: "Profile" })).choose(profile);
   await page.getByRole("textbox", { name: "Colourway" }).fill(colourway);
   await page.getByRole("textbox", { name: "Sculpt" }).fill("R-1 / R2--R3");
   const designers = new AutocompleteField(page.getByRole("combobox", { name: "Designers" }));
-  for (const designer of katLich.designers) await designers.choose(designer);
+  await designers.choose(designer);
   await page.keyboard.press("Escape");
   const icDate = page.getByRole("textbox", { name: "IC date" });
   await icDate.pressSequentially("31/10/2019");
@@ -158,7 +165,7 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
   await notes.clear();
   await save.click();
   const createdHeading = page.getByRole("heading", {
-    name: `${katLich.profile} ${colourway}`,
+    name: `${profile} ${colourway}`,
     level: 1,
   });
   await expect(createdHeading).toBeVisible();
@@ -206,7 +213,7 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
   await page.getByRole("textbox", { name: "Colourway" }).fill(editedColourway);
   await save.click();
   const editedHeading = page.getByRole("heading", {
-    name: `${katLich.profile} ${editedColourway}`,
+    name: `${profile} ${editedColourway}`,
     level: 1,
   });
   await expect(editedHeading).toBeVisible();
@@ -300,6 +307,11 @@ test("keeps root images on edit and returns to the detail page that opened the e
   supabaseAdmin,
 }) => {
   const suffix = crypto.randomUUID();
+  const profile = `Root images ${suffix}`;
+  // Registered first, so it runs after the keyset that uses it is deleted.
+  testStack.defer(async () => {
+    await supabaseAdmin.from("profiles").delete().eq("name", profile).throwOnError();
+  });
   const keysetId = `root-images-${suffix}`;
   const editedColourway = `Edited ${suffix}`;
   const bucket = supabaseAdmin.storage.from(keysetImageBucket);
@@ -343,10 +355,10 @@ test("keeps root images on edit and returns to the detail page that opened the e
   await seedKeysets([
     {
       id: keysetId,
-      profile: katLich.profile,
+      profile,
       colorway: `Root images ${suffix}`,
-      designers: katLich.designers,
-      ic_date: katLich.ic_date,
+      designers: testDesigners,
+      ic_date: "2019-10-31",
       details: "https://example.com/details",
       thumbnail,
     },
@@ -362,7 +374,7 @@ test("keeps root images on edit and returns to the detail page that opened the e
   });
 
   await explorePage.goto();
-  const keyset = { id: keysetId, profile: katLich.profile, revision: null };
+  const keyset = { id: keysetId, profile, revision: null };
   const originalDetail = keysetDetailPages.getKeyset({
     ...keyset,
     colorway: `Root images ${suffix}`,

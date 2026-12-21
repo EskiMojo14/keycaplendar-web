@@ -3,10 +3,17 @@ import * as crypto from "node:crypto";
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
 import { Snackbar } from "#/shared/components/snackbar/index.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
-import { authenticationFixtures, createTest, expect, supabaseFixtures } from "#e2e/fixtures";
+import {
+  authenticationFixtures,
+  createTest,
+  expect,
+  seedOwnKeyset,
+  supabaseFixtures,
+} from "#e2e/fixtures";
 import { signInWithLocalEmail } from "#e2e/fixtures/local-sign-in";
 import { mockServerFn } from "#e2e/fixtures/msw";
 import { serverFns } from "#e2e/fixtures/server-fns.gen";
+import type { AppSupabaseClient } from "#types/supabase";
 
 import { PreferencesDialog } from "./dialog.e2e.model";
 
@@ -16,7 +23,39 @@ const test = createTest({
   navigationBar: NavigationBar,
   appBar: AppBar,
 });
+const catalogueTest = test.extend(supabaseFixtures);
 const signedInTest = test.extend(authenticationFixtures).extend(supabaseFixtures);
+
+/** Seeds a keyset with primary and accent colours in a colour system of its own. */
+async function seedPaletteKeyset({
+  admin,
+  testStack,
+}: {
+  admin: AppSupabaseClient;
+  testStack: AsyncDisposableStack;
+}) {
+  const system = `Palette ${crypto.randomUUID()}`;
+  testStack.defer(async () => {
+    await admin.from("color_systems").delete().eq("name", system).throwOnError();
+  });
+  await admin.from("color_systems").insert({ name: system }).throwOnError();
+  await admin
+    .from("colors")
+    .insert([
+      { system_name: system, code: "Primary", hex: "#dfcde7" },
+      { system_name: system, code: "Accent", hex: "#eec06e" },
+    ])
+    .throwOnError();
+  const keyset = await seedOwnKeyset({ admin, testStack });
+  await admin
+    .from("keyset_colors")
+    .insert([
+      { keyset_id: keyset.id, system_name: system, color_code: "Primary", is_primary: true },
+      { keyset_id: keyset.id, system_name: system, color_code: "Accent", is_accent: true },
+    ])
+    .throwOnError();
+  return keyset;
+}
 
 test("navigation reuses preferences and a save refreshes the cache", async ({
   page,
@@ -254,30 +293,31 @@ test("a seed edit is saved only after it settles", async ({ page, preferences, c
   await expect(preferences.hexColour).toHaveValue("#CC8844");
 });
 
-test("applying a set palette saves both colours and a manual seed clears the accent", async ({
-  page,
-  preferences,
-  context,
-}) => {
-  await page.goto("/keysets/4RISZuuZy4k9O6467FHm/KAT%20Lich");
-  await page.getByRole("button", { name: "Seed colour" }).click();
-  await expect(context).toHaveCookie("keycaplendar-seed_color", "%23dfcde7");
-  await expect(context).toHaveCookie("keycaplendar-accent_color", "%23eec06e");
-  await page.reload();
-  await preferences.open();
-  await preferences.seedTab.click();
-  await expect(preferences.hexColour).toHaveValue("#DFCDE7");
-  await preferences.hexColour.fill("#123456");
-  await expect(context).toHaveCookie("keycaplendar-seed_color", "%23123456");
-  await expect(context).not.toHaveCookie("keycaplendar-accent_color");
-});
+catalogueTest(
+  "applying a set palette saves both colours and a manual seed clears the accent",
+  async ({ page, preferences, context, supabaseAdmin, testStack }) => {
+    const keyset = await seedPaletteKeyset({ admin: supabaseAdmin, testStack });
+    await page.goto(`/keysets/${keyset.id}`);
+    await page.getByRole("button", { name: "Seed colour" }).click();
+    await expect(context).toHaveCookie("keycaplendar-seed_color", "%23dfcde7");
+    await expect(context).toHaveCookie("keycaplendar-accent_color", "%23eec06e");
+    await page.reload();
+    await preferences.open();
+    await preferences.seedTab.click();
+    await expect(preferences.hexColour).toHaveValue("#DFCDE7");
+    await preferences.hexColour.fill("#123456");
+    await expect(context).toHaveCookie("keycaplendar-seed_color", "%23123456");
+    await expect(context).not.toHaveCookie("keycaplendar-accent_color");
+  },
+);
 
 signedInTest(
   "applying a set palette persists both colours to the account",
-  async ({ page, context, testUser, supabase: client }) => {
+  async ({ page, context, testUser, supabase: client, supabaseAdmin, testStack }) => {
+    const keyset = await seedPaletteKeyset({ admin: supabaseAdmin, testStack });
     const { error: signInError } = await client.auth.signInWithPassword(testUser);
     if (signInError) throw signInError;
-    await page.goto("/keysets/4RISZuuZy4k9O6467FHm/KAT%20Lich");
+    await page.goto(`/keysets/${keyset.id}`);
     await page.getByRole("button", { name: "Seed colour" }).click();
     await expect(context).toHaveCookie("keycaplendar-accent_color", "%23eec06e");
     const { data } = await client
@@ -288,7 +328,7 @@ signedInTest(
       .throwOnError();
     expect(data).toEqual({ seed_color: "#dfcde7", accent_color: "#eec06e" });
     await page.reload();
-    await expect(page.getByRole("heading", { name: "KAT Lich" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: keyset.name })).toBeVisible();
   },
 );
 

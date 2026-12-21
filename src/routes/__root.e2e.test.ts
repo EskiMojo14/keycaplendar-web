@@ -1,7 +1,13 @@
 import { ExplorePage } from "#/routes/(keysets)/(explore)/{-$tab}.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
-import { authenticationFixtures, createTest, databaseFixtures, expect } from "#e2e/fixtures";
-import { katLich } from "#test/common/fixtures/keysets";
+import {
+  authenticationFixtures,
+  createTest,
+  databaseFixtures,
+  expect,
+  seedOwnKeyset,
+  supabaseFixtures,
+} from "#e2e/fixtures";
 
 import { NotFoundPage } from "./__root.e2e.model";
 
@@ -9,7 +15,7 @@ const test = createTest({
   notFoundPage: NotFoundPage,
   explorePage: ExplorePage,
   appBar: AppBar,
-});
+}).extend(supabaseFixtures);
 const authenticatedTest = test.extend(authenticationFixtures);
 const roleTest = authenticatedTest.extend(databaseFixtures);
 
@@ -27,24 +33,34 @@ test("choosing the default teal preset saves it as an explicit preference", asyn
   await expect(context).toHaveCookie("keycaplendar-seed_color", encodeURIComponent("#009688"));
 });
 
-test("catalogue FABs are hidden when signed out", async ({ page }) => {
+test("catalogue FABs are hidden when signed out", async ({ page, supabaseAdmin, testStack }) => {
+  const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack });
   await page.goto("/");
   await expect(page.getByRole("link", { name: "Add keyset", exact: true })).toBeHidden();
-  await page.goto(`/keysets/${katLich.id}`);
-  await expect(page.getByRole("heading", { name: "KAT Lich", level: 1 })).toBeVisible();
+  await page.goto(`/keysets/${keyset.id}`);
+  await expect(page.getByRole("heading", { name: keyset.name, level: 1 })).toBeVisible();
   await expect(page.getByRole("link", { name: "Edit keyset" })).toBeHidden();
 });
 
-authenticatedTest("catalogue FABs are hidden for ordinary accounts", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.getByRole("link", { name: "Add keyset", exact: true })).toBeHidden();
-  await page.goto(`/keysets/${katLich.id}`);
-  await expect(page.getByRole("button", { name: "Favourite", exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Edit keyset" })).toBeHidden();
-});
+authenticatedTest(
+  "catalogue FABs are hidden for ordinary accounts",
+  async ({ page, supabaseAdmin, testStack }) => {
+    const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack });
+    await page.goto("/");
+    await expect(page.getByRole("link", { name: "Add keyset", exact: true })).toBeHidden();
+    await page.goto(`/keysets/${keyset.id}`);
+    await expect(page.getByRole("button", { name: "Favourite", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Edit keyset" })).toBeHidden();
+  },
+);
 
-test("editor routes require sign-in and preserve the requested destination", async ({ page }) => {
-  for (const path of ["/manage/keysets/create", `/manage/keysets/edit/${katLich.id}`]) {
+test("editor routes require sign-in and preserve the requested destination", async ({
+  page,
+  supabaseAdmin,
+  testStack,
+}) => {
+  const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack });
+  for (const path of ["/manage/keysets/create", `/manage/keysets/edit/${keyset.id}`]) {
     await page.goto(path);
     await expect(page).toHaveURL(
       (url) => url.pathname === "/sign-in" && url.searchParams.get("redirect") === path,
@@ -53,18 +69,23 @@ test("editor routes require sign-in and preserve the requested destination", asy
   }
 });
 
-authenticatedTest("editor routes redirect ordinary accounts to Explore", async ({ page }) => {
-  for (const path of ["/manage/keysets/create", `/manage/keysets/edit/${katLich.id}`]) {
-    await page.goto(path);
-    await expect(page).toHaveURL("/");
-    await expect(page.getByRole("textbox", { name: "Colourway" })).toBeHidden();
-  }
-});
+authenticatedTest(
+  "editor routes redirect ordinary accounts to Explore",
+  async ({ page, supabaseAdmin, testStack }) => {
+    const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack });
+    for (const path of ["/manage/keysets/create", `/manage/keysets/edit/${keyset.id}`]) {
+      await page.goto(path);
+      await expect(page).toHaveURL("/");
+      await expect(page.getByRole("textbox", { name: "Colourway" })).toBeHidden();
+    }
+  },
+);
 
 for (const role of ["editor", "admin"] as const) {
   roleTest(
     `catalogue FABs follow the ${role} role and responsive layout`,
-    async ({ page, localDatabase, testUser }) => {
+    async ({ page, localDatabase, testUser, supabaseAdmin, testStack }) => {
+      const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack });
       async function revoke() {
         await localDatabase.sql`DELETE FROM private.user_roles WHERE user_id = ${testUser.id} AND role = ${role}`;
       }
@@ -106,21 +127,21 @@ for (const role of ["editor", "admin"] as const) {
       await page.goto("/not-a-page");
       await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
       await expect(add).toBeHidden();
-      await page.goto(`/keysets/${katLich.id}`);
+      await page.goto(`/keysets/${keyset.id}`);
       await expect(page.getByRole("button", { name: "Favourite", exact: true })).toBeVisible();
       await expect(add).toBeVisible();
       await expect(edit).toBeVisible();
-      await expect(edit).toHaveAttribute("href", `/manage/keysets/edit/${katLich.id}`);
+      await expect(edit).toHaveAttribute("href", `/manage/keysets/edit/${keyset.id}`);
 
       await page.setViewportSize({ width: 390, height: 844 });
       await expect(add).toBeHidden();
       await expect(edit).toBeVisible();
       await edit.click();
-      await expect(page).toHaveURL(`/manage/keysets/edit/${katLich.id}`);
-      await expect(page.getByRole("textbox", { name: "Colourway" })).toHaveValue(katLich.colorway);
-      await expect(page.getByRole("combobox", { name: "Profile" })).toHaveValue(katLich.profile);
+      await expect(page).toHaveURL(`/manage/keysets/edit/${keyset.id}`);
+      await expect(page.getByRole("textbox", { name: "Colourway" })).toHaveValue(keyset.colorway);
+      await expect(page.getByRole("combobox", { name: "Profile" })).toHaveValue(keyset.profile);
       await expect(page.getByRole("combobox", { name: "Designers" })).toHaveValue(
-        katLich.designers.join(", "),
+        keyset.designers.join(", "),
       );
       await expect(
         page
@@ -129,7 +150,7 @@ for (const role of ["editor", "admin"] as const) {
       ).toBeVisible();
       await expect(page.getByRole("link", { name: "Explore", exact: true })).toBeHidden();
       await page.reload();
-      await expect(page.getByRole("textbox", { name: "Colourway" })).toHaveValue(katLich.colorway);
+      await expect(page.getByRole("textbox", { name: "Colourway" })).toHaveValue(keyset.colorway);
       await revoke();
       await page.reload();
       await expect(page).toHaveURL("/");
