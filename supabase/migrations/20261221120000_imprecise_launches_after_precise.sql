@@ -213,7 +213,7 @@ BEGIN
   ORDER BY
     CASE WHEN p_group_by = 'gb_launch' AND p_sort_dir = 'asc' THEN launch_group.last_day END ASC NULLS LAST,
     CASE WHEN p_group_by = 'gb_launch' AND p_sort_dir = 'desc' THEN launch_group.first_day END DESC NULLS LAST,
-    CASE WHEN p_group_by = 'gb_launch' THEN launch.group_precision END,
+    CASE WHEN p_group_by = 'gb_launch' AND entries.gb_launch IS NOT NULL THEN launch.group_precision END,
     CASE WHEN p_sort_dir = 'asc' THEN entries.group_sort END ASC NULLS LAST,
     CASE WHEN p_sort_dir = 'desc' THEN entries.group_sort END DESC NULLS LAST,
     CASE WHEN p_sort_dir = 'asc' THEN entries.group_value END ASC NULLS LAST,
@@ -233,7 +233,7 @@ BEGIN
     CASE WHEN p_sort_by = 'vendor' THEN entries.colorway END,
     CASE WHEN p_sort_by = 'gb_launch' AND p_sort_dir = 'asc' THEN launch.last_day END ASC NULLS LAST,
     CASE WHEN p_sort_by = 'gb_launch' AND p_sort_dir = 'desc' THEN entries.gb_launch END DESC NULLS LAST,
-    CASE WHEN p_sort_by = 'gb_launch' THEN entries.gb_launch_precision END,
+    CASE WHEN p_sort_by = 'gb_launch' AND entries.gb_launch IS NOT NULL THEN entries.gb_launch_precision END,
     CASE WHEN p_sort_by = 'ic_date' AND p_sort_dir = 'asc' THEN entries.ic_date END ASC NULLS LAST,
     CASE WHEN p_sort_by = 'ic_date' AND p_sort_dir = 'desc' THEN entries.ic_date END DESC NULLS LAST,
     entries.id;
