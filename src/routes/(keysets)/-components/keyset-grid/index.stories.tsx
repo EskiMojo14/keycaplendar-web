@@ -8,6 +8,7 @@ import { makeQueryClient } from "#/shared/lib/query";
 import { makeStore } from "#/shared/store";
 import { keysetDetailTransitionSourceChanged } from "#/shared/store/ui";
 import preview from "#storybook/preview";
+import { testAccount } from "#test/common/fixtures/account";
 import katLichThumbnail from "#test/common/fixtures/kat-lich.png?url";
 import { katLich, wsMizu } from "#test/common/fixtures/keysets";
 import wsMizuThumbnail from "#test/common/fixtures/ws-mizu.jpg?url";
@@ -200,40 +201,36 @@ export const ServerOrderedGroup = meta.story({
   },
 });
 
-export const SignedIn = meta.story({
-  args: {
-    favourites: new Map([
-      [katLich.id, true],
-      [wsMizu.id, false],
-    ]),
-  },
+export const Editor = meta.story({
   parameters: {
     tanstack: {
       router: {
         context: {
-          account: {
+          account: testAccount({
             id: "storybook-account",
-            name: "Example user",
-            metadata: { avatar_color: null },
-            roles: new Set(),
-          },
+            name: "Example editor",
+            metadata: { avatar_color: "blue" },
+            roles: ["editor"],
+          }),
         },
       },
     },
   },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("button", { name: "Favourite KAT Lich" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    await expect(canvas.getByRole("button", { name: "Favourite WS Mizu" })).toHaveAttribute(
-      "aria-pressed",
-      "false",
-    );
+    for (const [name, keyset] of [
+      ["KAT Lich", katLich],
+      ["WS Mizu", wsMizu],
+    ] as const) {
+      await expect(canvas.getByRole("link", { name: `Edit ${name}` })).toBeVisible();
+      await expect(canvas.getByRole("link", { name: `Open page for ${name}` })).toHaveAttribute(
+        "href",
+        keyset.details,
+      );
+    }
   },
 });
 
-export const CompactSignedIn = SignedIn.extend({
+export const CompactEditor = Editor.extend({
   render: (args) => (
     <div style={{ inlineSize: "min(360px, 100%)" }}>
       <KeysetGrid {...args} />
@@ -241,7 +238,7 @@ export const CompactSignedIn = SignedIn.extend({
   ),
 });
 
-export const CompactWithoutActions = Ungrouped.extend({
+export const Compact = Ungrouped.extend({
   render: (args) => (
     <div style={{ inlineSize: "min(360px, 100%)" }}>
       <KeysetGrid {...args} />

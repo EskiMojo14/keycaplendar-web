@@ -32,7 +32,7 @@
   }
 
   &__grid {
-    --search-card-rows: 4;
+    --search-card-rows: 5;
     --search-card-columns: 1;
 
     display: grid;
@@ -78,10 +78,6 @@
       }
     }
 
-    &:has(> li[data-keyset] > .keyset-card > footer) {
-      --search-card-rows: 5;
-    }
-
     /* Below 388px, a single column uses the card's horizontal layout. */
     @container keyset-cards (width >= 388px) {
       --search-card-columns: 2;
@@ -111,13 +107,6 @@
           display: grid;
           grid-row: media / actions;
           grid-template-rows: var(--keyset-card-primary-rows, subgrid);
-        }
-
-        &:not(:has(> footer)) {
-          grid-template-rows: var(
-            --keyset-card-primary-rows,
-            subgrid [media] [designer] [name] [period] [actions]
-          );
         }
       }
     }

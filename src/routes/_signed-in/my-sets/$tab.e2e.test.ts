@@ -5,7 +5,7 @@ import * as v from "valibot";
 
 import { ExplorePage } from "#/routes/(keysets)/(explore)/{-$tab}.e2e.model";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
-import { favouriteKeysetsOptions, keysetSearchOptions } from "#/routes/(keysets)/search/-queries";
+import { keysetSearchOptions } from "#/routes/(keysets)/search/-queries";
 import { SignInPage } from "#/routes/sign-in.e2e.model";
 import { StatisticsPage } from "#/routes/statistics/$tab.e2e.model";
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
@@ -321,7 +321,7 @@ authenticatedTest(
     await mySetsPage.tabs.getByRole("link", { name: "Hidden" }).click();
     await expect(cards).toHaveCount(1);
     await expect(cards.nth(0)).toHaveAccessibleName(`${profile} Beta`);
-    await page.getByRole("link", { name: `${profile} Beta` }).click();
+    await page.getByRole("link", { name: `${profile} Beta`, exact: true }).click();
     const hidden = page.getByRole("button", { name: "Hidden", exact: true });
     await expect(hidden).toBePressed();
     await hidden.click();
@@ -331,9 +331,8 @@ authenticatedTest(
     await expect(page.getByRole("heading", { name: "No hidden sets yet" })).toBeVisible();
     await mySetsPage.tabs.getByRole("link", { name: "Favourites" }).click();
     await expect(cards).toHaveCount(2);
-    await page.getByRole("link", { name: "Search", exact: true }).click();
-    await page.getByRole("searchbox", { name: "Search keysets" }).fill(`${profile} Beta`);
-    const favourite = page.getByRole("button", { name: `Favourite ${profile} Beta` });
+    await page.getByRole("link", { name: `${profile} Beta`, exact: true }).click();
+    const favourite = page.getByRole("button", { name: "Favourite", exact: true });
     await expect(favourite).toBePressed();
     await favourite.click();
     await expect(favourite).toHaveAttribute("aria-disabled", "false");
@@ -538,19 +537,6 @@ for (const view of ["card", "list"] as const) {
       ).toBeVisible();
       await expect(ascending).toBeFocused();
       expect(transitions.filter(({ scope }) => scope === "grid")).toHaveLength(gridTransitionCount);
-      if (view === "list") {
-        await page.keyboard.press("Escape");
-        await page.getByRole("button", { name: "Favourite KAT Lich" }).click();
-        await expect(page.getByRole("link", { name: "KAT Lich", exact: true })).toHaveCount(0);
-        await mySetsPage.tabs.getByRole("link", { name: "Bought" }).click();
-        const favourite = page.getByRole("button", { name: "Favourite KAT Lich" });
-        await expect(favourite).not.toBePressed();
-        await favourite.click();
-        await expect(favourite).toBePressed();
-        await expect(favourite).toHaveAttribute("aria-disabled", "false");
-        await page.reload();
-        await expect(page.getByRole("button", { name: "Favourite KAT Lich" })).toBePressed();
-      }
     },
   );
 }
@@ -758,8 +744,6 @@ queryTest(
     expect(
       results.pages.every((page) => page.entries.every(({ groupCount }) => groupCount === 1001)),
     ).toBe(true);
-    const favourites = await client.query(favouriteKeysetsOptions(supabase, testUser.id, ids));
-    expect(new Set(favourites)).toEqual(new Set(ids));
   },
 );
 

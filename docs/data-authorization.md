@@ -629,11 +629,9 @@ await removeUserKeyset({ data: { keysetId: "example", category: "favorites" } })
 
 Adding an existing membership and removing an absent one are idempotent.
 Callers should serialize changes to the same membership; concurrent requests
-from different clients have no guaranteed ordering. Search reads favourites
-for the displayed results in one account-scoped query and invalidates that
-account's favourite queries after a change. The keyset detail page reads all
-three memberships for the current account and synchronises changes with search
-and My Sets. My Sets reads each category's memberships through the shared
+from different clients have no guaranteed ordering. The keyset detail page
+reads all three memberships for the current account and synchronises changes
+with search, Explore and My Sets. My Sets reads each category's memberships through the shared
 [catalogue results](catalogue-results.md) RPC, using `auth.uid()` and RLS.
 It initially loads 48 group occurrences and loads more near the end, rather than
 fetching the whole saved collection before rendering.

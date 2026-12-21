@@ -53,7 +53,7 @@ catalogueTest(
     await page.getByRole("option", { name: "Name", exact: true }).click();
     await expect(page).toHaveURL(/sortBy=name/);
     await expect(search).not.toBeFocused();
-    await page.getByRole("link", { name: "WS Mizu" }).click();
+    await page.getByRole("link", { name: "WS Mizu", exact: true }).click();
     await expect(page.getByRole("heading", { name: "WS Mizu", level: 1 })).toBeFocused();
     await page.goBack();
     await expect(page.getByRole("main")).toBeFocused();
@@ -65,9 +65,14 @@ catalogueTest(
   },
 );
 
-catalogueTest("signed-out search results do not offer favourites", async ({ page }) => {
+catalogueTest("signed-out search results offer to share or open each set", async ({ page }) => {
   await page.goto("/search?query=Mizu");
   await expect(page.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^(Share|Copy link to) WS Mizu$/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Open page for WS Mizu" })).toHaveAttribute(
+    "href",
+    wsMizu.details,
+  );
   await expect(page.getByRole("button", { name: "Favourite WS Mizu" })).toHaveCount(0);
 });
 
@@ -135,7 +140,7 @@ catalogueTest(
     const group = page.getByRole("list", { name: "WS" });
     const link = group.getByRole("link", { name: "WS Mizu", exact: true });
     await expect(link).toBeVisible();
-    await expect(group.getByRole("button", { name: "Favourite WS Mizu" })).toHaveCount(0);
+    await expect(group.getByRole("link", { name: "Open page for WS Mizu" })).toBeVisible();
     await link.click();
     await expect(page.getByRole("heading", { name: "WS Mizu", level: 1 })).toBeVisible();
     await page.goBack();
@@ -157,7 +162,10 @@ catalogueTest(
     );
     await page.goto("/search?query=Mizu");
     const card = page.getByRole("article", { name: "WS Mizu" });
-    await expect(card.getByRole("link", { name: "Open page" })).toHaveCount(0);
+    await expect(card.getByRole("link", { name: "Open page for WS Mizu" })).toHaveAttribute(
+      "href",
+      wsMizu.details,
+    );
     await card.getByRole("link", { name: "WS Mizu", exact: true }).click();
     await expect(page.getByRole("heading", { name: "WS Mizu", level: 1 })).toBeVisible();
     const detailUrl = page.url();
@@ -345,38 +353,6 @@ catalogueTest(
   },
 );
 
-authenticatedTest(
-  "keeps search results visible while new favourites load",
-  async ({ page, network, testStack }) => {
-    await page.goto("/search?query=Mizu");
-    // Wait for the initial favourites, so the mock below only sees the new results' request.
-    await expect(page.getByRole("button", { name: "Favourite WS Mizu" })).toBeEnabled();
-    const requestStarted = Promise.withResolvers<void>();
-    const response = Promise.withResolvers<void>();
-    testStack.defer(() => response.resolve());
-    network.use(
-      http.post("*/rest/v1/rpc/keyset_results", () =>
-        HttpResponse.json([{ ...katLich, thumbnail: "", seed_color: null, group_count: 1 }]),
-      ),
-      http.get("*/rest/v1/user_keysets", async () => {
-        requestStarted.resolve();
-        await response.promise;
-        return HttpResponse.json([]);
-      }),
-    );
-    await page.clock.install();
-    await page.getByRole("searchbox", { name: "Search keysets" }).fill("Lich");
-    await page.clock.fastForward(300);
-    await requestStarted.promise;
-    await page.clock.fastForward(2000);
-    await expect(page.getByRole("heading", { name: "KAT Lich" })).toBeVisible();
-    await expect(page.getByRole("progressbar", { name: "Loading keysets…" })).toHaveCount(0);
-    await expect(page.getByRole("progressbar", { name: "Searching…" })).toHaveCount(1);
-    response.resolve();
-    await expect(page.getByRole("button", { name: "Favourite KAT Lich" })).toBeVisible();
-  },
-);
-
 catalogueTest("a card opens its keyset using pointer and keyboard", async ({ page }) => {
   await page.goto("/search?query=Mizu");
   const appBar = await page.getByRole("banner").elementHandle();
@@ -396,13 +372,13 @@ catalogueTest("a card opens its keyset using pointer and keyboard", async ({ pag
   expect(await appBar.evaluate((element) => element.isConnected)).toBe(true);
   expect(await footer.evaluate((element) => element.isConnected)).toBe(true);
   expect(await preferences.evaluate((element) => element.isConnected)).toBe(true);
-  const link = page.getByRole("link", { name: "WS Mizu" });
+  const link = page.getByRole("link", { name: "WS Mizu", exact: true });
   await link.focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(`/keysets/${wsMizu.id}/WS%20Mizu`);
   await expect(page.getByRole("heading", { name: "WS Mizu", level: 1 })).toBeVisible();
   await page.goBack();
-  await expect(page.getByRole("link", { name: "WS Mizu" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "WS Mizu", exact: true })).toBeVisible();
 });
 
 catalogueTest("a directly opened keyset goes back to Explore", async ({ page }) => {
@@ -627,7 +603,7 @@ authenticatedTest("mobile detail replaces navigation until the user returns", as
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto("/search?query=Mizu");
   await expect(page.getByRole("link", { name: "Search", exact: true })).toBeVisible();
-  await page.getByRole("link", { name: "WS Mizu" }).click();
+  await page.getByRole("link", { name: "WS Mizu", exact: true }).click();
   await expect(page.getByRole("toolbar", { name: "Keyset actions" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Search", exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Seed colour" }).click();
@@ -662,7 +638,7 @@ authenticatedTest(
       }),
     );
 
-    await page.getByRole("link", { name: "WS Mizu" }).click();
+    await page.getByRole("link", { name: "WS Mizu", exact: true }).click();
     await requestStarted.promise;
     await expect(page.getByRole("toolbar", { name: "Keyset actions" })).toHaveCount(0);
     response.resolve();
@@ -689,7 +665,7 @@ authenticatedTest(
           : HttpResponse.json([]);
       }),
     );
-    await page.getByRole("link", { name: "WS Mizu" }).click();
+    await page.getByRole("link", { name: "WS Mizu", exact: true }).click();
     response.resolve();
     await expect(
       page
@@ -710,7 +686,7 @@ authenticatedTest(
 );
 
 authenticatedTest(
-  "detail saved sets persist independently and update search",
+  "detail saved sets persist independently",
   async ({ page, supabaseAdmin, testUser }) => {
     async function savedCategories() {
       const { data, error } = await supabaseAdmin
@@ -722,9 +698,7 @@ authenticatedTest(
       return data.map(({ category }) => category).toSorted();
     }
     await page.goto("/search?query=Mizu");
-    const searchFavourite = page.getByRole("button", { name: "Favourite WS Mizu" });
-    await expect(searchFavourite).not.toBePressed();
-    await page.getByRole("link", { name: "WS Mizu" }).click();
+    await page.getByRole("link", { name: "WS Mizu", exact: true }).click();
     const favourite = page.getByRole("button", { name: "Favourite", exact: true });
     const bought = page.getByRole("button", { name: "Bought", exact: true });
     const hidden = page.getByRole("button", { name: "Hidden", exact: true });
@@ -742,19 +716,12 @@ authenticatedTest(
     await expect(favourite).toBePressed();
     await expect(bought).toBePressed();
     await expect(hidden).not.toBePressed();
-    await page.goBack();
-    await expect(searchFavourite).toBePressed();
-    await searchFavourite.click();
-    await expect(searchFavourite).toHaveAttribute("aria-disabled", "false");
-    await expect(searchFavourite).not.toBePressed();
-    await page.getByRole("link", { name: "WS Mizu" }).click();
-    await expect(favourite).not.toBePressed();
-    await expect(bought).toBePressed();
     await favourite.click();
     await expect(favourite).toHaveAttribute("aria-disabled", "false");
-    await expect.poll(savedCategories).toEqual(["bought", "favorites"]);
+    await expect(favourite).not.toBePressed();
+    await expect.poll(savedCategories).toEqual(["bought"]);
     await page.reload();
-    await expect(favourite).toBePressed();
+    await expect(favourite).not.toBePressed();
     await expect(bought).toBePressed();
     await expect(hidden).not.toBePressed();
   },
@@ -774,7 +741,7 @@ authenticatedTest(
       return count === 1;
     }
     await page.goto("/search?query=Mizu");
-    await page.getByRole("link", { name: "WS Mizu" }).click();
+    await page.getByRole("link", { name: "WS Mizu", exact: true }).click();
     const hidden = page.getByRole("button", { name: "Hidden", exact: true });
     await hidden.click();
     await expect(hidden).toBePressed();
@@ -789,7 +756,7 @@ authenticatedTest(
     await expect(page).toHaveURL(/\/my-sets\/favorites(?:\?|$)/);
     await expect(page.getByRole("heading", { name: "No favourite sets yet" })).toBeVisible();
     await page.getByRole("link", { name: "Hidden", exact: true }).click();
-    await page.getByRole("link", { name: "WS Mizu" }).click();
+    await page.getByRole("link", { name: "WS Mizu", exact: true }).click();
     await hidden.click();
     await expect(hidden).not.toBePressed();
     await expect(hidden).toHaveAttribute("aria-disabled", "false");
@@ -802,7 +769,7 @@ authenticatedTest(
     await expect(page.getByRole("heading", { name: "No favourite sets yet" })).toBeVisible();
     await page.goBack();
     await expect(page).toHaveURL(/\/search\?query=Mizu$/);
-    await expect(page.getByRole("link", { name: "WS Mizu" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "WS Mizu", exact: true })).toBeVisible();
   },
 );
 
@@ -993,7 +960,7 @@ authenticatedTest(
       }),
     );
     await page.goto("/search?query=Mizu");
-    await page.getByRole("link", { name: "WS Mizu" }).click();
+    await page.getByRole("link", { name: "WS Mizu", exact: true }).click();
     await page.clock.pauseAt(new Date());
     await page.getByRole("button", { name: "Favourite", exact: true }).click();
     await page.goBack();
@@ -1035,7 +1002,7 @@ authenticatedTest(
       }),
     );
     await page.goto("/search?query=Mizu");
-    await page.getByRole("link", { name: "WS Mizu" }).click();
+    await page.getByRole("link", { name: "WS Mizu", exact: true }).click();
     const favourite = page.getByRole("button", { name: "Favourite", exact: true });
     const bought = page.getByRole("button", { name: "Bought", exact: true });
     await expect(favourite).toHaveCount(1);
@@ -1073,10 +1040,10 @@ authenticatedTest(
       })
       .toEqual(["bought", "favorites"]);
     await page.goBack();
-    await expect(page.getByRole("button", { name: "Favourite WS Mizu" })).toBeEnabled();
+    await expect(page.getByRole("link", { name: "WS Mizu", exact: true })).toBeVisible();
     expect(removeStarted).toBe(false);
     expect(addCount).toBe(2);
-    await page.getByRole("link", { name: "WS Mizu" }).click();
+    await page.getByRole("link", { name: "WS Mizu", exact: true }).click();
     await expect(favourite).toBePressed();
     await expect(bought).toBePressed();
   },
@@ -1166,54 +1133,6 @@ authenticatedTest(
   },
 );
 
-authenticatedTest(
-  "a detail toggle follows a pending search favourite",
-  async ({ page, network, supabaseAdmin, testUser }) => {
-    const started = Promise.withResolvers<void>();
-    using response = createDisposablePromise();
-    network.use(
-      http.post(
-        serverFns["src/shared/lib/user-keysets.ts"].addUserKeyset.url,
-        async () => {
-          started.resolve();
-          await response.promise;
-          return passthrough();
-        },
-        { once: true },
-      ),
-    );
-    await page.goto("/search?query=Mizu");
-    await page.getByRole("button", { name: "Favourite WS Mizu" }).click();
-    await started.promise;
-    await page.getByRole("link", { name: "WS Mizu" }).click();
-    const favourite = page.getByRole("button", { name: "Favourite", exact: true });
-    await expect(favourite).toBePressed();
-    await favourite.click();
-    await expect(favourite).not.toBePressed();
-    const removal = page.waitForResponse((result) =>
-      result
-        .url()
-        .includes(serverFns["src/shared/lib/user-keysets.ts"].removeUserKeyset.url.slice(1)),
-    );
-    response.resolve();
-    await removal;
-    await expect
-      .poll(async () => {
-        const { data, error } = await supabaseAdmin
-          .from("user_keysets")
-          .select("category")
-          .eq("user_id", testUser.id)
-          .eq("keyset_id", wsMizu.id)
-          .eq("category", "favorites");
-        if (error) throw error;
-        return data.length;
-      })
-      .toBe(0);
-    await page.goBack();
-    await expect(page.getByRole("button", { name: "Favourite WS Mizu" })).not.toBePressed();
-  },
-);
-
 catalogueTest(
   "keyset detail loads its name and stored palette",
   async ({ page, supabaseAdmin: admin, testStack }) => {
@@ -1264,51 +1183,7 @@ catalogueTest(
 );
 
 authenticatedTest(
-  "favourites can be added and removed from search results",
-  async ({ page, network, testStack }) => {
-    await page.goto("/search?query=Mizu");
-    const favourite = page.getByRole("button", { name: "Favourite WS Mizu" });
-    await expect(favourite).not.toBePressed();
-    // Key presses do not wait for saved-set status to enable the button.
-    await expect(favourite).toBeEnabled();
-    const progress = page.getByRole("progressbar", { name: "Searching…" });
-    await expect(progress).toHaveCount(0);
-    const requestStarted = Promise.withResolvers<void>();
-    const response = Promise.withResolvers<void>();
-    testStack.defer(() => response.resolve());
-    network.use(
-      http.post(
-        serverFns["src/shared/lib/user-keysets.ts"].addUserKeyset.url,
-        async () => {
-          requestStarted.resolve();
-          await response.promise;
-          return passthrough();
-        },
-        { once: true },
-      ),
-    );
-    await page.clock.install();
-    await favourite.focus();
-    await page.keyboard.press("Space");
-    await requestStarted.promise;
-    await page.clock.fastForward(500);
-    await expect(favourite).toBePressed();
-    await expect(progress).toHaveCount(0);
-    response.resolve();
-    await expect(favourite).toHaveAttribute("aria-disabled", "false");
-    await expect(progress).toHaveCount(0);
-    await expect(page).toHaveURL("/search?query=Mizu");
-    await page.reload();
-    await expect(favourite).toBePressed();
-    await favourite.click();
-    await expect(favourite).not.toBePressed();
-    await page.reload();
-    await expect(favourite).not.toBePressed();
-  },
-);
-
-authenticatedTest(
-  "a failed favourite save rolls back its optimistic state",
+  "a failed detail favourite save rolls back its optimistic state",
   async ({ page, network, testStack }) => {
     const response = Promise.withResolvers<void>();
     testStack.defer(() => response.resolve());
@@ -1318,17 +1193,15 @@ authenticatedTest(
         throw new Error("Save unavailable");
       }),
     );
-    await page.goto("/search?query=Mizu");
-    const favourite = page.getByRole("button", { name: "Favourite WS Mizu" });
+    await page.goto(`/keysets/${wsMizu.id}`);
+    const favourite = page.getByRole("button", { name: "Favourite", exact: true });
+    await expect(favourite).toHaveAttribute("aria-disabled", "false");
     await expect(favourite).not.toBePressed();
     await favourite.click();
     await expect(favourite).toBePressed();
-    await expect(favourite).toHaveAttribute("aria-disabled", "true");
     response.resolve();
     await expect(favourite).not.toBePressed();
-    await expect(
-      page.getByText("Could not update this favourite. Please try again."),
-    ).toBeVisible();
+    await expect(page.getByText("Could not update this keyset. Please try again.")).toBeVisible();
   },
 );
 
@@ -1627,7 +1500,7 @@ catalogueTest(
     await page.reload();
     await expect(page.getByRole("article")).toHaveCount(3);
     const copies = page.getByRole("article", { name: `${profile} Alpha` });
-    const lastLink = copies.last().getByRole("link", { name: `${profile} Alpha` });
+    const lastLink = copies.last().getByRole("link", { name: `${profile} Alpha`, exact: true });
     await lastLink.scrollIntoViewIfNeeded();
     const clickedImage = await copies.last().getByRole("img").boundingBox();
     if (!clickedImage) throw new Error("Clicked card image unavailable.");
@@ -1654,7 +1527,7 @@ catalogueTest(
     await page.goBack();
     await expect(copies).toHaveCount(2);
     await expect.poll(() => mediaTransitions.length).toBe(4);
-    const firstLink = copies.first().getByRole("link", { name: `${profile} Alpha` });
+    const firstLink = copies.first().getByRole("link", { name: `${profile} Alpha`, exact: true });
     await expect(page.getByRole("heading", { level: 2 }).first()).toHaveText(`${collaborator} (2)`);
     await firstLink.scrollIntoViewIfNeeded();
     const firstImage = await copies.first().getByRole("img").boundingBox();

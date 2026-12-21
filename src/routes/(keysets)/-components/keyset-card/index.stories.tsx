@@ -1,16 +1,15 @@
 import { today } from "@internationalized/date";
-import { QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
 import { Provider } from "react-redux";
-import { expect } from "storybook/test";
+import { expect, fn } from "storybook/test";
 
 import { SnackbarHost } from "#/shared/components/snackbar";
-import { makeQueryClient } from "#/shared/lib/query";
 import { makeStore } from "#/shared/store";
 import preview from "#storybook/preview";
 import katLichThumbnail from "#test/common/fixtures/kat-lich.png?url";
 import { katLich, wsMizu } from "#test/common/fixtures/keysets";
 import wsMizuThumbnail from "#test/common/fixtures/ws-mizu.jpg?url";
+import { mockShareSupport } from "#test/common/share-support";
 
 import { KeysetCard } from ".";
 import type { KeysetCardData, KeysetCardProps } from ".";
@@ -36,24 +35,26 @@ const meta = preview.meta({
     containerWidth: 360,
     suspendPalette: true,
   },
-  parameters: {
-    a11y: { test: "error" },
-    tanstack: { router: { context: { account: null } } },
+  // Sharing reports its outcome in a snackbar; stories copy links unless they opt into native sharing.
+  beforeEach() {
+    const cleanup = mockShareSupport(undefined, undefined);
+    return () => cleanup.dispose();
   },
   decorators: [
     (Story) => {
       const [store] = useState(makeStore);
-      const [queryClient] = useState(makeQueryClient);
       return (
         <Provider store={store}>
-          <QueryClientProvider client={queryClient}>
-            <Story />
-            <SnackbarHost />
-          </QueryClientProvider>
+          <Story />
+          <SnackbarHost />
         </Provider>
       );
     },
   ],
+  parameters: {
+    a11y: { test: "error" },
+    tanstack: { router: { context: { account: null } } },
+  },
   argTypes: {
     keyset: { table: { disable: true } },
     fixture: { control: "select", options: ["katLich", "wsMizu"] },
@@ -90,7 +91,13 @@ export const Default = meta.story({
       `/keysets/${katLich.id}/KAT%20Lich`,
     );
     await expect(canvas.getByText("eskimojo")).toBeVisible();
-    await expect(canvas.queryByRole("link", { name: "Open page" })).not.toBeInTheDocument();
+    const openPage = canvas.getByRole("link", { name: "Open page for KAT Lich" });
+    await expect(openPage).toHaveAttribute("href", katLich.details);
+    await expect(openPage).toHaveAttribute("target", "_blank");
+    await expect(canvas.queryByRole("link", { name: /^Edit / })).not.toBeInTheDocument();
+    await expect(canvas.getByRole("button", { name: "Copy link to KAT Lich" })).toHaveTextContent(
+      "Copy link",
+    );
     await expect(canvas.queryByText("Closed")).not.toBeInTheDocument();
     await expect(canvas.queryByText("Shipped")).not.toBeInTheDocument();
     await expect(canvas.queryByText("Live")).not.toBeInTheDocument();
@@ -239,7 +246,6 @@ export const LongName = meta.story({
 });
 
 export const SignedIn = meta.story({
-  args: { favouriteSelected: false },
   parameters: {
     tanstack: {
       router: {
@@ -258,19 +264,10 @@ export const SignedIn = meta.story({
     await userEvent.tab();
     await expect(canvas.getByRole("link", { name: "KAT Lich" })).toHaveFocus();
     await userEvent.tab();
-    const favourite = canvas.getByRole("button", { name: "Favourite KAT Lich" });
-    await expect(favourite).toHaveFocus();
-    await expect(favourite).toHaveAttribute("aria-pressed", "false");
-  },
-});
-
-export const Favourite = SignedIn.extend({
-  args: { favouriteSelected: true },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("button", { name: "Favourite KAT Lich" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    await expect(canvas.getByRole("button", { name: "Copy link to KAT Lich" })).toHaveFocus();
+    await userEvent.tab();
+    await expect(canvas.getByRole("link", { name: "Open page for KAT Lich" })).toHaveFocus();
+    await expect(canvas.queryByRole("button", { name: /^Favourite / })).not.toBeInTheDocument();
   },
 });
 
@@ -295,7 +292,23 @@ export const Editor = SignedIn.extend({
     const edit = canvas.getByRole("link", { name: "Edit KAT Lich" });
     await expect(edit).toHaveFocus();
     await expect(edit).toHaveAttribute("href", `/manage/keysets/edit/${katLich.id}`);
+    await expect(canvas.queryByRole("button", { name: /^Copy link / })).not.toBeInTheDocument();
     await userEvent.tab();
-    await expect(canvas.getByRole("button", { name: "Favourite KAT Lich" })).toHaveFocus();
+    await expect(canvas.getByRole("link", { name: "Open page for KAT Lich" })).toHaveFocus();
+  },
+});
+
+const share = fn(async (_data: ShareData) => {});
+
+export const NativeShare = meta.story({
+  beforeEach() {
+    const cleanup = mockShareSupport(share, () => true);
+    return () => cleanup.dispose();
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Share KAT Lich" }));
+    await expect(share).toHaveBeenCalledWith({
+      url: `https://keycaplendar.eskimojo.dev/keysets/${katLich.id}/KAT%20Lich`,
+    });
   },
 });

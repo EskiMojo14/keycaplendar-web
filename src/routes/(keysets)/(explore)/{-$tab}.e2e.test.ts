@@ -891,9 +891,13 @@ signedInTest(
     await page.getByRole("button", { name: "Sort and filter" }).click();
     await expect(favourites).toHaveAttribute("aria-pressed", "true");
     await expect(bought).toHaveAttribute("aria-pressed", "true");
-    const favouriteAction = page.getByRole("button", { name: `Favourite ${profile} Example 0` });
+    await page.getByRole("link", { name: `${profile} Example 0`, exact: true }).click();
+    const favouriteAction = page.getByRole("button", { name: "Favourite", exact: true });
     await expect(favouriteAction).toHaveAttribute("aria-disabled", "false");
     await favouriteAction.click();
+    await expect(favouriteAction).not.toBePressed();
+    await expect(favouriteAction).toHaveAttribute("aria-disabled", "false");
+    await page.goBack();
     await expect(page.getByRole("heading", { name: `${profile} Example 0` })).toHaveCount(0);
     await expect(page.getByRole("heading", { name: `${profile} Example 1` })).toBeVisible();
   },

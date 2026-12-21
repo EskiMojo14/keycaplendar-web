@@ -1,20 +1,12 @@
-import { http, HttpResponse } from "msw";
-import { network } from "virtual:msw";
 import { expect, test, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 
-import { getRouter } from "#/router";
-import { useFavourites } from "#/routes/(keysets)/-components/favourite-action/use-favourites";
 import { KeysetList } from "#/routes/(keysets)/-components/keyset-list";
-import type { KeysetResultPage } from "#/routes/(keysets)/-result-queries";
-import { addUserKeyset, removeUserKeyset } from "#/shared/lib/user-keysets";
-import { mockServerFn } from "#test/browser/msw";
 import { createRouteContextWrapper } from "#test/browser/route-context";
 import { testAccount } from "#test/common/fixtures/account";
 import katLichThumbnail from "#test/common/fixtures/kat-lich.png?url";
 import { katLich, wsMizu } from "#test/common/fixtures/keysets";
 import wsMizuThumbnail from "#test/common/fixtures/ws-mizu.jpg?url";
-import type { AppSupabaseClient } from "#types/supabase";
 
 import { KeysetGrid } from ".";
 
@@ -24,62 +16,32 @@ const keysets = [
   { ...katLich, thumbnail: katLichThumbnail },
   { ...wsMizu, thumbnail: wsMizuThumbnail },
 ];
-const pages: Array<KeysetResultPage> = [
-  {
-    entries: keysets.map((keyset) => ({ keyset, group: undefined, groupCount: 1 })),
-    next: undefined,
-  },
-];
 
-interface FavouriteResultsProps {
-  Results: typeof KeysetGrid;
-  supabase: AppSupabaseClient;
-}
-
-function FavouriteResults({ Results, supabase }: FavouriteResultsProps) {
-  const favourites = useFavourites(supabase, "test-account", pages);
-  return <Results keysets={keysets} favourites={favourites} />;
-}
+const signedIn = testAccount({ id: "test-account", name: "Example user" });
 
 test.each([
-  { view: "card", Results: KeysetGrid },
-  { view: "list", Results: KeysetList },
-])("signed-in users can favourite and unfavourite every $view result", async ({ Results }) => {
-  let selected: Array<string> = [];
-  network.use(
-    http.get("*/rest/v1/user_keysets", () =>
-      HttpResponse.json(selected.map((keyset_id) => ({ keyset_id }))),
-    ),
-    mockServerFn(addUserKeyset, ({ keysetId, category }) => {
-      expect(category).toBe("favorites");
-      selected.push(keysetId);
-    }),
-    mockServerFn(removeUserKeyset, ({ keysetId, category }) => {
-      expect(category).toBe("favorites");
-      selected = selected.filter((id) => id !== keysetId);
-    }),
-  );
-  const { Wrapper } = await createRouteContextWrapper(
-    testAccount({ id: "test-account", name: "Example user", metadata: { avatar_color: "blue" } }),
-  );
-  const router = getRouter();
-  await page.renderWithProviders(
-    <FavouriteResults Results={Results} supabase={router.options.context.supabase} />,
-    { router, wrapper: Wrapper },
-  );
-  const favourite = page.getByRole("button", { name: "Favourite KAT Lich", exact: true });
-  await expect.element(favourite).toHaveAttribute("aria-disabled", "false");
-  await expect.element(page.getByRole("button", { name: "Favourite WS Mizu" })).toBeVisible();
-  await expect.element(page.getByRole("link", { name: /^Edit / })).not.toBeInTheDocument();
-  await favourite.click();
-  await expect.element(favourite).toHaveAttribute("aria-pressed", "true");
-  await expect.element(favourite).toHaveAttribute("aria-disabled", "false");
-  expect(selected).toEqual([katLich.id]);
-  await favourite.click();
-  await expect.element(favourite).toHaveAttribute("aria-pressed", "false");
-  await expect.element(favourite).toHaveAttribute("aria-disabled", "false");
-  expect(selected).toEqual([]);
-});
+  { view: "card", Results: KeysetGrid, viewer: "signed-out", account: null },
+  { view: "list", Results: KeysetList, viewer: "signed-out", account: null },
+  { view: "card", Results: KeysetGrid, viewer: "signed-in", account: signedIn },
+  { view: "list", Results: KeysetList, viewer: "signed-in", account: signedIn },
+])(
+  "$viewer users can open every $view result's page in a new tab",
+  async ({ Results, account }) => {
+    const { Wrapper } = await createRouteContextWrapper(account);
+    await page.renderWithProviders(<Results keysets={keysets} />, { wrapper: Wrapper });
+    for (const [name, keyset] of [
+      ["KAT Lich", katLich],
+      ["WS Mizu", wsMizu],
+    ] as const) {
+      const openPage = page.getByRole("link", { name: `Open page for ${name}` });
+      await expect.element(openPage).toHaveAttribute("href", keyset.details);
+      await expect.element(openPage).toHaveAttribute("target", "_blank");
+      await expect.element(openPage).toHaveAttribute("rel", "noopener noreferrer");
+    }
+    await expect.element(page.getByRole("button", { name: /^Favourite / })).not.toBeInTheDocument();
+    await expect.element(page.getByRole("link", { name: /^Edit / })).not.toBeInTheDocument();
+  },
+);
 
 test.each([
   { view: "card", Results: KeysetGrid, role: "editor" as const },
@@ -95,20 +57,17 @@ test.each([
       roles: [role],
     }),
   );
-  await page.renderWithProviders(
-    <Results keysets={keysets} favourites={new Map(keysets.map(({ id }) => [id, false]))} />,
-    { wrapper: Wrapper },
-  );
+  await page.renderWithProviders(<Results keysets={keysets} />, { wrapper: Wrapper });
   await expect
     .element(page.getByRole("link", { name: "Edit KAT Lich" }))
     .toHaveAttribute("href", `/manage/keysets/edit/${katLich.id}`);
   await expect
     .element(page.getByRole("link", { name: "Edit WS Mizu" }))
     .toHaveAttribute("href", `/manage/keysets/edit/${wsMizu.id}`);
-  await expect.element(page.getByRole("button", { name: "Favourite KAT Lich" })).toBeVisible();
+  await expect.element(page.getByRole("link", { name: "Open page for KAT Lich" })).toBeVisible();
 });
 
-test("signed-out users can open a card from its bottom edge", async () => {
+test("a card opens from the bottom edge of its content, above the actions", async () => {
   const first = { ...katLich, thumbnail: katLichThumbnail };
   const next = { ...wsMizu, thumbnail: wsMizuThumbnail };
   const { Wrapper, history } = await createRouteContextWrapper();
@@ -116,8 +75,10 @@ test("signed-out users can open a card from its bottom edge", async () => {
     wrapper: Wrapper,
   });
   const card = page.getByRole("article", { name: "WS Mizu" });
-  const { width, height } = card.element().getBoundingClientRect();
-  await card.click({ position: { x: width / 2, y: height - 4 } });
+  const content = card.element().querySelector(".card__primary")!;
+  const { top, height } = content.getBoundingClientRect();
+  const cardTop = card.element().getBoundingClientRect().top;
+  await card.click({ position: { x: 8, y: top - cardTop + height - 4 } });
   await expect.poll(() => history.location.pathname).toBe(`/keysets/${next.id}/WS%20Mizu`);
 });
 

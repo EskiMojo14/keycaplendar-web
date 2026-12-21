@@ -198,9 +198,9 @@ shows static, multi-action, link, expansion, and single/multiple selection examp
 
 `KeysetListItem` uses the stored keyset palette and thumbnail, with the designer
 above the name and the launch period below it. The row links to the keyset
-detail page; its external-page link and optional favourite button are separate
-actions. The list owner supplies `favourite` only for a signed-in user and owns
-its selected state, save operation and error feedback. Text wraps when space is
+detail page; its trailing share (or edit, for editors and admins) and
+external-page icon buttons are separate actions, matching the card footer.
+Text wraps when space is
 limited so the item can grow beyond the three-line minimum.
 
 Search and My Sets render `KeysetList` when the saved view preference is
@@ -210,8 +210,7 @@ grouping and sorting with the card grid, including repeated
 entries for sets with multiple designers. Scoped view transitions animate
 result changes, and the selected row's thumbnail and text transition to and
 from the detail page. Unsupported transitions and reduced motion update
-immediately. Signed-in lists use the same favourite mutation and feedback as
-Search.
+immediately.
 Wide lists follow list and keyboard order from left to right, then top to bottom.
 Appending results fills the next available cell without rebalancing existing
 items between columns. Each column has rounded outer corners, including when

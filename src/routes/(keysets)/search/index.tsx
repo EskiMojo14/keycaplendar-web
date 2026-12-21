@@ -31,7 +31,7 @@ import { useAppDispatch } from "#/shared/store/hooks";
 import { SearchResults } from "./-components/results";
 import { SearchSort } from "./-components/sort";
 import * as copy from "./-copy";
-import { favouriteKeysetsAccountOptions, keysetSearchOptions } from "./-queries";
+import { keysetSearchOptions } from "./-queries";
 import { searchSortBySchema } from "./-sort-constants";
 
 import resultsStyles from "#/routes/(keysets)/-components/keyset-results/index.css?url";
@@ -272,14 +272,7 @@ function SearchAppBar() {
     groupBy,
   });
   const fetchingResults = useIsFetching({ queryKey: options.queryKey, exact: true });
-  const favourites = favouriteKeysetsAccountOptions(account?.id ?? null);
-  const loadingFavourites = useIsFetching({
-    queryKey: favourites.queryKey,
-    predicate: ({ state }) => state.status === "pending",
-  });
-  const searching = useSearchProgress(
-    !!query.trim() && (fetchingResults > 0 || loadingFavourites > 0),
-  );
+  const searching = useSearchProgress(!!query.trim() && fetchingResults > 0);
   const navigate = Route.useNavigate();
   const dispatch = useAppDispatch();
   const [history, setHistory] = useState<Array<string>>([]);

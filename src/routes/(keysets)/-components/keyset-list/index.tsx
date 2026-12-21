@@ -16,7 +16,6 @@ export function KeysetList({
   designerOrder,
   orderedEntries,
   suspendPalette = false,
-  favourites,
   renderSummary,
 }: KeysetGridProps) {
   const detailSource = useAppSelector(selectKeysetDetailTransitionSource);
@@ -72,7 +71,6 @@ export function KeysetList({
                       columnStart={memberIndex < 2}
                       columnEnd={memberIndex >= members.length - 2}
                       thumbnailLoading={thumbnailLoadingAt(entryIndexes.get(entry)!)}
-                      favouriteSelected={favourites?.get(keyset.id)}
                     />
                   );
                 })}

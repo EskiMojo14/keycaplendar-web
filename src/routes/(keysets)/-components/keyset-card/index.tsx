@@ -3,8 +3,8 @@ import { getRouteApi } from "@tanstack/react-router";
 import { useId, useState } from "react";
 import BEMHelper from "react-bem-helper";
 
-import { FavouriteIconButton } from "#/routes/(keysets)/-components/favourite-action";
 import { KeysetLiveIndicator } from "#/routes/(keysets)/-components/keyset-live-indicator";
+import { KeysetShareButton } from "#/routes/(keysets)/-components/keyset-share-action";
 import { formatKeysetDesigners } from "#/routes/(keysets)/-keyset-designers";
 import * as keysetNameCopy from "#/routes/(keysets)/-keyset-name-copy";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
@@ -13,6 +13,7 @@ import {
   type ThumbnailLoading,
 } from "#/routes/(keysets)/-thumbnail-loading";
 import { InternalLinkButton } from "#/shared/components/buttons/button";
+import { ExternalLinkIconButton } from "#/shared/components/buttons/icon-button";
 import {
   Card,
   CardPrimary,
@@ -53,7 +54,6 @@ export type KeysetCardData = Pick<
 export interface KeysetCardProps extends Omit<CardProps, "children" | "variant"> {
   keyset: KeysetCardData;
   headingLevel?: 2 | 3 | 4 | 5 | 6;
-  favouriteSelected?: boolean;
   suspendPalette?: boolean;
   transitionEnabled?: boolean;
   transitionOccurrence?: string;
@@ -64,7 +64,6 @@ const routeApi = getRouteApi("__root__");
 export function KeysetCard({
   keyset,
   headingLevel = 2,
-  favouriteSelected,
   suspendPalette = false,
   transitionEnabled = true,
   transitionOccurrence,
@@ -200,31 +199,31 @@ export function KeysetCard({
         {...bem({ extra: className })}
         data-palette={palette?.selector}
       >
-        {account ? (
-          <>
-            <CardPrimary>{content}</CardPrimary>
-            <footer>
-              {canEdit && (
-                <InternalLinkButton
-                  to="/manage/keysets/edit/$id"
-                  params={{ id: keyset.id }}
-                  icon={<MdSymbol>edit</MdSymbol>}
-                  aria-label={copy.editLabel(name)}
-                >
-                  {copy.edit}
-                </InternalLinkButton>
-              )}
-              <FavouriteIconButton
-                keyset={keyset}
-                accountId={account.id}
-                selected={favouriteSelected}
-                color="tonal"
-              />
-            </footer>
-          </>
-        ) : (
-          content
-        )}
+        <CardPrimary>{content}</CardPrimary>
+        <footer>
+          {canEdit ? (
+            <InternalLinkButton
+              to="/manage/keysets/edit/$id"
+              params={{ id: keyset.id }}
+              icon={<MdSymbol>edit</MdSymbol>}
+              aria-label={copy.editLabel(name)}
+            >
+              {copy.edit}
+            </InternalLinkButton>
+          ) : (
+            <KeysetShareButton keysetId={keyset.id} name={name} />
+          )}
+          <ExternalLinkIconButton
+            href={keyset.details}
+            target="_blank"
+            rel="noopener noreferrer"
+            icon={<MdSymbol>open_in_new</MdSymbol>}
+            tooltip={copy.openPage}
+            tooltipAsLabel={false}
+            aria-label={copy.openPageLabel(name)}
+            color="tonal"
+          />
+        </footer>
       </Card>
     </>
   );

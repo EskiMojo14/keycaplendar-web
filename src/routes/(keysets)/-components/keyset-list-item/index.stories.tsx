@@ -1,18 +1,17 @@
 import { today } from "@internationalized/date";
-import { QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
 import { Provider } from "react-redux";
-import { expect } from "storybook/test";
+import { expect, fn } from "storybook/test";
 
 import { List } from "#/shared/components/list";
 import { SnackbarHost } from "#/shared/components/snackbar";
-import { makeQueryClient } from "#/shared/lib/query";
 import { makeStore } from "#/shared/store";
 import preview from "#storybook/preview";
 import { testAccount } from "#test/common/fixtures/account";
 import katLichThumbnail from "#test/common/fixtures/kat-lich.png?url";
 import { katLich, wsMizu } from "#test/common/fixtures/keysets";
 import wsMizuThumbnail from "#test/common/fixtures/ws-mizu.jpg?url";
+import { mockShareSupport } from "#test/common/share-support";
 
 import { KeysetListItem } from ".";
 import type { KeysetListItemProps } from ".";
@@ -24,29 +23,17 @@ const fixtures = {
 
 interface StoryArgs {
   fixture: keyof typeof fixtures;
-  initiallyFavourite: boolean;
-  busy: boolean;
   keysetOverrides?: Partial<KeysetListItemProps["keyset"]>;
   /** The list's width in pixels, before fitting it to the viewport. */
   width?: number;
 }
 
-function ListItemStory({
-  fixture,
-  initiallyFavourite,
-  busy,
-  keysetOverrides,
-  width = 600,
-}: StoryArgs) {
+function ListItemStory({ fixture, keysetOverrides, width = 600 }: StoryArgs) {
   const keyset = { ...fixtures[fixture], ...keysetOverrides };
 
   return (
     <List aria-label="Keycap sets" style={{ inlineSize: `min(${width}px, calc(100vw - 32px))` }}>
-      <KeysetListItem
-        keyset={keyset}
-        favouriteSelected={busy ? undefined : initiallyFavourite}
-        suspendPalette
-      />
+      <KeysetListItem keyset={keyset} suspendPalette />
     </List>
   );
 }
@@ -56,32 +43,32 @@ const meta = preview.meta({
   component: ListItemStory,
   args: {
     fixture: "katLich",
-    initiallyFavourite: false,
-    busy: false,
   },
   argTypes: {
     fixture: { control: "select", options: ["katLich", "wsMizu"] },
     keysetOverrides: { table: { disable: true } },
     width: { control: { type: "range", min: 280, max: 600, step: 8 } },
   },
-  parameters: {
-    a11y: { test: "error" },
-    tanstack: { router: { context: { account: null } } },
+  // Sharing reports its outcome in a snackbar; stories copy links unless they opt into native sharing.
+  beforeEach() {
+    const cleanup = mockShareSupport(undefined, undefined);
+    return () => cleanup.dispose();
   },
   decorators: [
     (Story) => {
       const [store] = useState(makeStore);
-      const [queryClient] = useState(makeQueryClient);
       return (
         <Provider store={store}>
-          <QueryClientProvider client={queryClient}>
-            <Story />
-            <SnackbarHost />
-          </QueryClientProvider>
+          <Story />
+          <SnackbarHost />
         </Provider>
       );
     },
   ],
+  parameters: {
+    a11y: { test: "error" },
+    tanstack: { router: { context: { account: null } } },
+  },
 });
 
 export const SignedOut = meta.story({
@@ -91,12 +78,11 @@ export const SignedOut = meta.story({
     await expect(canvas.getByText("eskimojo")).toBeVisible();
     await expect(canvas.getByText("7 Jan until 31 Jan 2020")).toBeVisible();
     await expect(canvas.getByRole("img", { name: "KAT Lich keycaps" })).toBeVisible();
-    await expect(
-      canvas.queryByRole("button", { name: "Favourite KAT Lich" }),
-    ).not.toBeInTheDocument();
-    await expect(
-      canvas.queryByRole("link", { name: /Open page for KAT Lich/ }),
-    ).not.toBeInTheDocument();
+    const openPage = canvas.getByRole("link", { name: "Open page for KAT Lich" });
+    await expect(openPage).toHaveAttribute("href", katLich.details);
+    await expect(openPage).toHaveAttribute("target", "_blank");
+    await expect(canvas.queryByRole("link", { name: /^Edit / })).not.toBeInTheDocument();
+    await expect(canvas.getByRole("button", { name: "Copy link to KAT Lich" })).toBeVisible();
   },
 });
 
@@ -116,17 +102,16 @@ export const SignedIn = meta.story({
     },
   },
   play: async ({ canvas, userEvent }) => {
-    const favourite = canvas.getByRole("button", { name: "Favourite KAT Lich" });
-    await expect(favourite).toHaveAttribute("aria-pressed", "false");
     await userEvent.tab();
     await expect(canvas.getByRole("link", { name: /^KAT Lich$/ })).toHaveFocus();
     await userEvent.tab();
-    await expect(favourite).toHaveFocus();
-    await expect(favourite).toHaveAccessibleName("Favourite KAT Lich");
+    await expect(canvas.getByRole("button", { name: "Copy link to KAT Lich" })).toHaveFocus();
+    await userEvent.tab();
+    await expect(canvas.getByRole("link", { name: "Open page for KAT Lich" })).toHaveFocus();
+    await expect(canvas.queryByRole("button", { name: /^Favourite / })).not.toBeInTheDocument();
   },
 });
 
-export const Favourite = SignedIn.extend({ args: { initiallyFavourite: true }, play: undefined });
 export const Editor = SignedIn.extend({
   parameters: {
     tanstack: {
@@ -148,17 +133,9 @@ export const Editor = SignedIn.extend({
     const edit = canvas.getByRole("link", { name: "Edit KAT Lich" });
     await expect(edit).toHaveFocus();
     await expect(edit).toHaveAttribute("href", `/manage/keysets/edit/${katLich.id}`);
+    await expect(canvas.queryByRole("button", { name: /^Copy link / })).not.toBeInTheDocument();
     await userEvent.tab();
-    await expect(canvas.getByRole("button", { name: "Favourite KAT Lich" })).toHaveFocus();
-  },
-});
-export const LoadingFavourite = SignedIn.extend({
-  args: { busy: true },
-  play: async ({ canvas, userEvent }) => {
-    const favourite = canvas.getByRole("button", { name: "Favourite KAT Lich" });
-    await expect(favourite).toHaveAttribute("aria-disabled", "true");
-    await userEvent.click(favourite);
-    await expect(favourite).not.toHaveAttribute("aria-pressed", "true");
+    await expect(canvas.getByRole("link", { name: "Open page for KAT Lich" })).toHaveFocus();
   },
 });
 export const Mizu = meta.story({ args: { fixture: "wsMizu" } });
@@ -170,7 +147,7 @@ export const Revision = SignedIn.extend({
     const link = canvas.getByRole("link", { name: "SA Pulse MK II" });
     await expect(link).toBeVisible();
     await expect(link).toHaveAttribute("href", `/keysets/${katLich.id}/SA%20Pulse%20MK%20II`);
-    await expect(canvas.getByRole("button", { name: "Favourite SA Pulse MK II" })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Open page for SA Pulse MK II" })).toBeVisible();
   },
 });
 export const Material = SignedIn.extend({
@@ -188,7 +165,7 @@ export const Material = SignedIn.extend({
     await expect(link).toHaveAttribute("href", `/keysets/${katLich.id}/MT3%20PBT%20Susuwatari`);
     await expect(canvas.getByRole("img", { name: "MT3 PBT Susuwatari keycaps" })).toBeVisible();
     await expect(
-      canvas.getByRole("button", { name: "Favourite MT3 PBT Susuwatari" }),
+      canvas.getByRole("link", { name: "Open page for MT3 PBT Susuwatari" }),
     ).toBeVisible();
   },
 });
@@ -210,7 +187,7 @@ export const LongName = SignedIn.extend({
     },
   },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("button", { name: /^Favourite KAT Lich with/ })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: /^Open page for KAT Lich with/ })).toBeVisible();
   },
 });
 
@@ -235,7 +212,7 @@ export const FinalWeek = SignedIn.extend({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("img", { name: "Live" })).toBeVisible();
     await expect(canvas.getByText("3 days left")).toBeVisible();
-    await expect(canvas.getByRole("button", { name: "Favourite KAT Lich" })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Open page for KAT Lich" })).toBeVisible();
   },
 });
 export const NarrowFinalWeek = FinalWeek.extend({
@@ -245,5 +222,20 @@ export const NarrowFinalWeek = FinalWeek.extend({
     // Assistive technology still reads the visually hidden countdown.
     await expect(canvas.getByText("3 days left")).toBeInTheDocument();
     await expect(canvas.getByRole("link", { name: "KAT Lich" })).toBeVisible();
+  },
+});
+
+const share = fn(async (_data: ShareData) => {});
+
+export const NativeShare = meta.story({
+  beforeEach() {
+    const cleanup = mockShareSupport(share, () => true);
+    return () => cleanup.dispose();
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Share KAT Lich" }));
+    await expect(share).toHaveBeenCalledWith({
+      url: `https://keycaplendar.eskimojo.dev/keysets/${katLich.id}/KAT%20Lich`,
+    });
   },
 });
