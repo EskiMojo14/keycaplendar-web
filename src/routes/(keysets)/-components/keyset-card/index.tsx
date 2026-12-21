@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { FavouriteIconButton } from "#/routes/(keysets)/-components/favourite-action";
+import { KeysetLiveIndicator } from "#/routes/(keysets)/-components/keyset-live-indicator";
 import { formatKeysetDesigners } from "#/routes/(keysets)/-keyset-designers";
 import * as keysetNameCopy from "#/routes/(keysets)/-keyset-name-copy";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
@@ -42,6 +43,7 @@ export type KeysetCardData = Pick<
   | "gb_launch"
   | "gb_launch_precision"
   | "gb_end"
+  | "status"
   | "designers"
   | "seed_color"
   | "keyset_colors"
@@ -85,6 +87,7 @@ export function KeysetCard({
   const designerTransition = transitionEnabled ? `${transitionName}-designer` : "none";
   const nameTransition = transitionEnabled ? `${transitionName}-name` : "none";
   const periodTransition = transitionEnabled ? `${transitionName}-period` : "none";
+  const liveTransition = transitionEnabled ? `${transitionName}-live` : "none";
   const period = formatKeysetSupportingDate({
     icDate: keyset.ic_date,
     start: keyset.gb_launch,
@@ -163,6 +166,7 @@ export function KeysetCard({
           {period}
         </p>
       )}
+      <KeysetLiveIndicator {...bem("live")} keyset={keyset} transitionName={liveTransition} />
     </>
   );
 

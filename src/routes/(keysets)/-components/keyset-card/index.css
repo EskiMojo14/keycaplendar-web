@@ -11,6 +11,12 @@
       padding-inline-start: 0;
     }
 
+    /* Keep the text clear of the live indicator in the top trailing corner. */
+    &:not(:has(> footer)):has(.keyset-card__live),
+    > .card__primary:has(.keyset-card__live) {
+      --keyset-card-primary-rows: [live] 24px [designer] 1fr [name] auto [period] 1fr;
+    }
+
     & &__designer,
     & &__name,
     &__period {
@@ -114,5 +120,13 @@
 
   &__image-symbol {
     --icon-size: 48;
+  }
+
+  /* Sits in the top trailing corner, over the thumbnail when it is full-bleed. */
+  & &__live {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: 8px;
+    inset-inline-end: 8px;
   }
 }

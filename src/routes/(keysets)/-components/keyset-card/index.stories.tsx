@@ -1,3 +1,4 @@
+import { today } from "@internationalized/date";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
 import { Provider } from "react-redux";
@@ -92,6 +93,7 @@ export const Default = meta.story({
     await expect(canvas.queryByRole("link", { name: "Open page" })).not.toBeInTheDocument();
     await expect(canvas.queryByText("Closed")).not.toBeInTheDocument();
     await expect(canvas.queryByText("Shipped")).not.toBeInTheDocument();
+    await expect(canvas.queryByText("Live")).not.toBeInTheDocument();
   },
 });
 
@@ -136,6 +138,33 @@ export const Material = meta.story({
 export const Narrow = Default.extend({
   args: { containerWidth: 220 },
 });
+
+function groupBuyEndingIn(days: number): Partial<KeysetCardData> {
+  const current = today("UTC");
+  return {
+    status: "ongoing",
+    gb_launch: current.subtract({ days: 14 }).toString(),
+    gb_launch_precision: "day",
+    gb_end: current.add({ days: days - 1 }).toString(),
+  };
+}
+
+export const Live = meta.story({
+  args: { keysetOverrides: groupBuyEndingIn(21) },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("Live")).toBeVisible();
+  },
+});
+
+export const FinalWeek = meta.story({
+  args: { keysetOverrides: groupBuyEndingIn(3) },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("img", { name: "Live" })).toBeVisible();
+    await expect(canvas.getByText("3 days left")).toBeVisible();
+  },
+});
+
+export const FinalWeekNarrow = FinalWeek.extend({ args: { containerWidth: 300 } });
 
 export const DesignerAndPeriod = meta.story({
   args: {

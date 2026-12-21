@@ -1,0 +1,20 @@
+/* Inverse colours stand out against images and tonal surfaces alike. */
+.keyset-live-indicator {
+  display: inline-flex;
+  flex: none;
+  gap: 4px;
+  align-items: center;
+  padding: 4px 8px 4px 4px;
+  border-radius: var(--md-sys-shape-full);
+  background-color: var(--md-sys-color-inverse-surface);
+  color: var(--md-sys-color-inverse-on-surface);
+  font: var(--md-sys-typescale-label-medium);
+  letter-spacing: var(--md-sys-typescale-label-medium-letter-spacing);
+  white-space: nowrap;
+  /* Let the pointer reach the card or list item's action beneath. */
+  pointer-events: none;
+
+  .md-symbol {
+    color: var(--md-sys-color-inverse-primary);
+  }
+}
