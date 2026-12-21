@@ -4,13 +4,18 @@
 the production data:
 
 ```sh
-DATABASE_URL='<production session pooler URL>' vp run supabase:pull-prod-data
+vp run supabase:pull-prod-data
 ```
 
+It asks for the production session pooler URL without echoing it, unless
+`DATABASE_URL` is set.
+
 It resets local Supabase to the last migration production has applied, without
-seeds, then loads a data-only dump of production in one transaction. After
-that it applies the newer local migrations and adds the
-[local test admin](e2e-testing.md#setup-and-run), so the E2E suite still runs.
+seeds, then loads a data-only dump of production in one transaction. The dump
+leaves out Supabase's vector bucket tables, which the local `postgres` role
+cannot write and the project does not use. After that it applies the newer
+local migrations and adds the [local test admin](e2e-testing.md#setup-and-run),
+so the E2E suite still runs.
 It stops before changing anything if production has applied a migration that
 the checkout lacks, and asks for confirmation unless given `--yes`.
 
@@ -24,5 +29,5 @@ the script removes. Do not copy production data anywhere else.
 
 Keyset images are stored as production URLs, so they show without copying
 storage. Other files, such as avatars, are addressed relative to the Supabase
-URL. `--storage` copies every stored file too, which also needs
-`SUPABASE_URL` and `SUPABASE_SECRET_KEY` for production.
+URL. `--storage` copies every stored file too, which also asks for
+production's `SUPABASE_URL` and `SUPABASE_SECRET_KEY` unless they are set.
