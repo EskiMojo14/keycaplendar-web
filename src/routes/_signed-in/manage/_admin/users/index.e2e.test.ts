@@ -17,6 +17,7 @@ import {
   makeDbClient,
   supabaseFixtures,
 } from "#e2e/fixtures";
+import { localTestAdmin } from "#e2e/fixtures/local-test-admin";
 import { serverFns } from "#e2e/fixtures/server-fns.gen";
 
 import { UsersPage } from "./index.e2e.model";
@@ -730,10 +731,10 @@ adminTest.describe("independent search scenarios", () => {
     "the local test admin is hidden from the user list",
     async ({ localDatabase, usersPage }) => {
       const result =
-        await localDatabase.sql`SELECT id FROM auth.users WHERE id = ${"b6288c4c-f49d-4c54-8666-290b8451a3e2"} AND email = ${"e2e-admin@example.invalid"}`;
+        await localDatabase.sql`SELECT id FROM auth.users WHERE id = ${localTestAdmin.id} AND email = ${localTestAdmin.email}`;
       expect(result.rowCount).toBe(1);
       await usersPage.goto();
-      await usersPage.search.fill("e2e-admin@example.invalid");
+      await usersPage.search.fill(localTestAdmin.email);
       await expect(usersPage.noResults).toBeVisible();
     },
   );

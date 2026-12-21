@@ -106,6 +106,13 @@ jobs:
           SUPABASE_AUTH_EXTERNAL_GITHUB_CLIENT_ID: e2e-unused
           SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET: e2e-unused
 
+      - name: Remove the seeded data
+        # Tests seed what they need, so they must pass against any catalogue.
+        run: vpx supabase db reset --no-seed
+        env:
+          SUPABASE_AUTH_EXTERNAL_GITHUB_CLIENT_ID: e2e-unused
+          SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET: e2e-unused
+
       - name: Run end-to-end tests
         run: vp run test:e2e --shard=${{ matrix.shard }}/3
 

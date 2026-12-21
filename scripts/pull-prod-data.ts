@@ -22,7 +22,7 @@ without echoing it.
 
 Resets local Supabase to the last migration production has applied, loads the
 production data, then applies the newer local migrations. Everything in the
-local database is lost, including the seeded catalogue and test admin.
+local database is lost, including the seeded catalogue.
 
   --storage  Also copy the stored files, such as avatars, which needs
              SUPABASE_URL and SUPABASE_SECRET_KEY too, asked for if unset.
@@ -172,19 +172,6 @@ await run("psql", [
   `TRUNCATE ${[...tables].join(", ")} CASCADE`,
   "-f",
   dumpFile,
-]);
-
-// Production has no placeholder admin, which the E2E suite needs; see
-// docs/e2e-testing.md. The seed is idempotent and only adds the placeholder.
-console.log("Adding the local test admin…");
-await run("psql", [
-  local.databaseUrl,
-  "-X",
-  "--quiet",
-  "-v",
-  "ON_ERROR_STOP=1",
-  "-f",
-  path.resolve(import.meta.dirname, "../supabase/local-test-admin-seed.sql"),
 ]);
 
 if (localMigrations.at(-1)! > remoteVersion) {
