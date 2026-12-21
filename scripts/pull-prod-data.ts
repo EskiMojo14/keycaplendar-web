@@ -53,7 +53,7 @@ const remoteStorageTarget = options.storage
       secretKey: await readEnvOrAsk("SUPABASE_SECRET_KEY", { secret: true }),
     }
   : undefined;
-const local = readSupabaseTarget(false);
+const local = await readSupabaseTarget(false);
 
 function run(command: string, args: Array<string>) {
   return new Promise<void>((resolve, reject) => {
