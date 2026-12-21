@@ -1,14 +1,17 @@
 # Catalogue seed
 
-`supabase/catalogue-seed.sql` imports the sample catalogue. It contains 109 sampled keysets and their designers,
-vendor listings, prices, and colour assignments, with the GMK, Signature
-Plastics ABS, and sample Pantone codes they use; it is not the complete legacy
-catalogue. Apart from palette colours, which need one, the GMK and Signature
-Plastics ABS codes have no hex values, which come from the
-[colour hex lookup](legacy-migration.md#colour-hex-values). Supabase runs it on local resets.
+`supabase/catalogue-seed.sql` imports the sample catalogue. It contains 109
+sampled keysets and their designers, vendor listings, prices, and colour
+assignments, with the GMK, Signature Plastics ABS, and sample Pantone codes
+they use; it is not the complete legacy catalogue. Apart from palette colours,
+which need one, the GMK and Signature Plastics ABS codes have no hex values,
+which come from the [colour hex lookup](legacy-migration.md#colour-hex-values).
+Supabase runs it when the development stack starts and on local resets; the
+[E2E stack](e2e-testing.md#setup-and-run) starts without it.
 
-The sample is drawn from `keysets.json.local`, enough to exercise Archive's infinite scrolling across three 48-set pages. Reapplying
-it adds missing keysets without replacing existing catalogue edits.
+The sample is drawn from `keysets.json.local`, enough to exercise Archive's
+infinite scrolling across three 48-set pages. Reapplying it adds missing
+keysets without replacing existing catalogue edits.
 All source vendor listings for these sets are included: 431 listings across
 108 vendors, retaining URLs, individual regions and vendor-specific end dates.
 Listings without an end-date override use the set's group-buy end date.
