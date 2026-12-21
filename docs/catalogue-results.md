@@ -63,7 +63,8 @@ when it derives status. Server rendering and hydration use the date the root
 loader rendered with, so cached HTML hydrates without a mismatch; the browser's
 date then takes over and updates at UTC midnight (`useUtcToday`). Once the end
 date has passed, the indicator hides even if cached data still reports the
-group buy as live.
+group buy as live. Narrow list rows show only the symbol so the title keeps its
+room, while the label remains available to assistive technology.
 Keyset details show **Cherry** in the profile specification when the profile's
 `cherry` flag is set; otherwise they show its name. The set title retains the
 profile name in both cases.

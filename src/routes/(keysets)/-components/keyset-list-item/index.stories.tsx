@@ -27,13 +27,21 @@ interface StoryArgs {
   initiallyFavourite: boolean;
   busy: boolean;
   keysetOverrides?: Partial<KeysetListItemProps["keyset"]>;
+  /** The list's width in pixels, before fitting it to the viewport. */
+  width?: number;
 }
 
-function ListItemStory({ fixture, initiallyFavourite, busy, keysetOverrides }: StoryArgs) {
+function ListItemStory({
+  fixture,
+  initiallyFavourite,
+  busy,
+  keysetOverrides,
+  width = 600,
+}: StoryArgs) {
   const keyset = { ...fixtures[fixture], ...keysetOverrides };
 
   return (
-    <List aria-label="Keycap sets" style={{ inlineSize: "min(600px, calc(100vw - 32px))" }}>
+    <List aria-label="Keycap sets" style={{ inlineSize: `min(${width}px, calc(100vw - 32px))` }}>
       <KeysetListItem
         keyset={keyset}
         favouriteSelected={busy ? undefined : initiallyFavourite}
@@ -54,6 +62,7 @@ const meta = preview.meta({
   argTypes: {
     fixture: { control: "select", options: ["katLich", "wsMizu"] },
     keysetOverrides: { table: { disable: true } },
+    width: { control: { type: "range", min: 280, max: 600, step: 8 } },
   },
   parameters: {
     a11y: { test: "error" },
@@ -227,5 +236,14 @@ export const FinalWeek = SignedIn.extend({
     await expect(canvas.getByRole("img", { name: "Live" })).toBeVisible();
     await expect(canvas.getByText("3 days left")).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Favourite KAT Lich" })).toBeVisible();
+  },
+});
+export const NarrowFinalWeek = FinalWeek.extend({
+  args: { width: 360 },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("img", { name: "Live" })).toBeVisible();
+    // Assistive technology still reads the visually hidden countdown.
+    await expect(canvas.getByText("3 days left")).toBeInTheDocument();
+    await expect(canvas.getByRole("link", { name: "KAT Lich" })).toBeVisible();
   },
 });
