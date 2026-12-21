@@ -1,6 +1,6 @@
 import * as childProcess from "node:child_process";
 
-import { e2eStack } from "./fixtures/local-supabase";
+import { e2eStack, resolveLocalStack } from "./fixtures/local-supabase";
 
 /**
  * Ports for the E2E stack, apart from the development stack's ports in
@@ -24,7 +24,7 @@ const start = childProcess.spawnSync(
     "supabase",
     "start",
     "--stack",
-    e2eStack,
+    resolveLocalStack(e2eStack),
     // Start every service now and keep it running, so tests do not wait on
     // a cold start or an idle stop.
     "--eager",

@@ -28,6 +28,14 @@ of `.env`. These values are for local development and are separate from the
 environment variables configured for hosted deployments. Open the local
 Supabase Studio at <http://127.0.0.1:54323>.
 
+The CLI's managed stacks, enabled in `supabase/config.jsonc`, tie a stack to
+the Git branch it was started on, so on another branch `supabase start` would
+create a second, empty stack on the same ports. To keep one development stack
+across branches, set `SUPABASE_STACK` to its ID prefix from
+`vpx supabase stack list` in your shell. Project scripts, such as
+`supabase:promote-local-admin` and the production data pull, find the
+development stack on any branch without it.
+
 Stop the local services when you're done:
 
 ```bash
