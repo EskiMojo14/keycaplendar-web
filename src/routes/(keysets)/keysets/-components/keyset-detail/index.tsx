@@ -7,6 +7,7 @@ import {
   formatInterestCheckDate,
   formatKeysetPeriod,
 } from "#/routes/(keysets)/-components/keyset-card/period";
+import { KeysetLiveIndicator } from "#/routes/(keysets)/-components/keyset-live-indicator";
 import { formatKeysetDesigners } from "#/routes/(keysets)/-keyset-designers";
 import * as keysetNameCopy from "#/routes/(keysets)/-keyset-name-copy";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
@@ -148,12 +149,20 @@ export function KeysetDetail({ keyset, actions, suspendPalette = false }: Keyset
               </span>
             </p>
             <div {...bem("actions")}>
-              <StatusChip
-                icon={<MdSymbol registered>{copy.statusLabels[keyset.status].icon}</MdSymbol>}
-                color={statusColors[keyset.status]}
-              >
-                {copy.statusLabels[keyset.status].label}
-              </StatusChip>
+              {keyset.status === "ongoing" ? (
+                <KeysetLiveIndicator
+                  {...bem("live")}
+                  keyset={keyset}
+                  transitionName={`${transitionName}-live`}
+                />
+              ) : (
+                <StatusChip
+                  icon={<MdSymbol registered>{copy.statusLabels[keyset.status].icon}</MdSymbol>}
+                  color={statusColors[keyset.status]}
+                >
+                  {copy.statusLabels[keyset.status].label}
+                </StatusChip>
+              )}
               {keyset.shipped && (
                 <StatusChip color="green" icon={<MdSymbol>local_shipping</MdSymbol>}>
                   {copy.shipped}

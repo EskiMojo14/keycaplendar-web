@@ -10,9 +10,22 @@
     color: var(--md-sys-color-tertiary);
   }
 
+  &__live {
+    margin-inline: 8px;
+  }
+
   &__revision {
     font: var(--md-sys-typescale-body-medium);
     letter-spacing: var(--md-sys-typescale-body-medium-letter-spacing);
+  }
+
+  /* The list raises the trailing area above the row's action for its buttons; let the rest of it pass the pointer through. */
+  .list-item__trailing {
+    pointer-events: none;
+
+    > :not(.keyset-list-item__live) {
+      pointer-events: auto;
+    }
   }
 
   .list-item__overline,

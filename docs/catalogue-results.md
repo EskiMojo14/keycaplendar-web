@@ -53,6 +53,13 @@ name and the page title all name the keyset as its heading does, which tells
 apart sets that differ only by material. The display name is descriptive only,
 so changing a material corrects the URL without breaking older links. Card and detail headings contain the same text, so they
 transition as one piece.
+Cards and list items mark a live group buy (status `ongoing`, including status
+overrides) with the `release_alert` symbol and **Live**. During the final seven
+days the days left replace **Live**, counting the end date, so a group buy
+ending today has one day left; the symbol is then labelled **Live** for
+assistive technology. The detail page shows the same indicator in
+place of the **Live** status chip. The count uses the UTC date, as the view does
+when it derives status.
 Keyset details show **Cherry** in the profile specification when the profile's
 `cherry` flag is set; otherwise they show its name. The set title retains the
 profile name in both cases.

@@ -6,6 +6,7 @@ import { FavouriteIconButton } from "#/routes/(keysets)/-components/favourite-ac
 import type { KeysetCardData } from "#/routes/(keysets)/-components/keyset-card";
 import * as cardCopy from "#/routes/(keysets)/-components/keyset-card/copy";
 import { formatKeysetSupportingDate } from "#/routes/(keysets)/-components/keyset-card/period";
+import { KeysetLiveIndicator } from "#/routes/(keysets)/-components/keyset-live-indicator";
 import { formatKeysetDesigners } from "#/routes/(keysets)/-keyset-designers";
 import * as keysetNameCopy from "#/routes/(keysets)/-keyset-name-copy";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
@@ -136,6 +137,11 @@ export function KeysetListItem({
       }
       trailing={
         <>
+          <KeysetLiveIndicator
+            {...bem("live")}
+            keyset={keyset}
+            transitionName={transitionEnabled ? `${transitionName}-live` : "none"}
+          />
           {canEdit && (
             <InternalLinkIconButton
               to="/manage/keysets/edit/$id"

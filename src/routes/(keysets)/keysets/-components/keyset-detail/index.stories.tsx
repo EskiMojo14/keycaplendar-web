@@ -1,3 +1,4 @@
+import { today } from "@internationalized/date";
 import { useState, type PropsWithChildren } from "react";
 import { Provider } from "react-redux";
 import { expect, fn, waitFor } from "storybook/test";
@@ -452,6 +453,34 @@ export const Unshipped = meta.story({
   args: { keyset: { ...katLich, thumbnail: katLichThumbnail, shipped: false } },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Not shipped", { exact: true })).toBeVisible();
+  },
+});
+
+function liveKeyset(daysLeft: number) {
+  const current = today("UTC");
+  return {
+    ...katLich,
+    thumbnail: katLichThumbnail,
+    status: "ongoing",
+    shipped: null,
+    gb_launch: current.subtract({ days: 14 }).toString(),
+    gb_launch_precision: "day",
+    gb_end: current.add({ days: daysLeft - 1 }).toString(),
+  } as const;
+}
+
+export const Live = meta.story({
+  args: { keyset: liveKeyset(21) },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("Live", { exact: true })).toBeVisible();
+  },
+});
+
+export const LiveFinalWeek = meta.story({
+  args: { keyset: liveKeyset(3) },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("img", { name: "Live" })).toBeVisible();
+    await expect(canvas.getByText("3 days left")).toBeVisible();
   },
 });
 

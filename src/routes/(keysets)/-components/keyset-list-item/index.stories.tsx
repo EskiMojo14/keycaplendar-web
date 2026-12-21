@@ -1,3 +1,4 @@
+import { today } from "@internationalized/date";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
 import { Provider } from "react-redux";
@@ -201,5 +202,30 @@ export const LongName = SignedIn.extend({
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("button", { name: /^Favourite KAT Lich with/ })).toBeVisible();
+  },
+});
+
+function groupBuyEndingIn(days: number): Partial<KeysetListItemProps["keyset"]> {
+  const current = today("UTC");
+  return {
+    status: "ongoing",
+    gb_launch: current.subtract({ days: 14 }).toString(),
+    gb_launch_precision: "day",
+    gb_end: current.add({ days: days - 1 }).toString(),
+  };
+}
+
+export const Live = meta.story({
+  args: { keysetOverrides: groupBuyEndingIn(21) },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("Live")).toBeVisible();
+  },
+});
+export const FinalWeek = SignedIn.extend({
+  args: { keysetOverrides: groupBuyEndingIn(3) },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("img", { name: "Live" })).toBeVisible();
+    await expect(canvas.getByText("3 days left")).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Favourite KAT Lich" })).toBeVisible();
   },
 });
