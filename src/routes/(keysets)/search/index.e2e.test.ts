@@ -19,6 +19,7 @@ import { mockServerFn } from "#e2e/fixtures/msw";
 import { serverFns } from "#e2e/fixtures/server-fns.gen";
 import { createDisposablePromise } from "#test/common/disposable-promise";
 import { katLich, wsMizu } from "#test/common/fixtures/keysets";
+import type { AppSupabaseClient } from "#types/supabase";
 
 import { SearchPage } from "./index.e2e.model";
 
@@ -31,8 +32,44 @@ const test = createTest({
 });
 const catalogueTest = test.extend(supabaseFixtures);
 const authenticatedTest = test.extend(authenticationFixtures).extend(supabaseFixtures);
-const mizuSeedColour = wsMizu.seed_color;
-if (!mizuSeedColour) throw new Error("The Mizu fixture requires a stored seed colour.");
+const ownSeedColour = "#2e516b";
+
+/**
+ * Seeds a keyset whose name no catalogue shares, so a test's searches and
+ * seed colour do not depend on which catalogue the local database holds.
+ */
+async function seedOwnKeyset({
+  admin,
+  testStack,
+  profile = `Own ${crypto.randomUUID()}`,
+}: {
+  admin: AppSupabaseClient;
+  testStack: AsyncDisposableStack;
+  profile?: string;
+}) {
+  const id = `own-${crypto.randomUUID()}`;
+  const colorway = `Set ${crypto.randomUUID()}`;
+  testStack.defer(async () => {
+    await admin.from("profiles").delete().eq("name", profile).throwOnError();
+  });
+  testStack.defer(async () => {
+    await admin.from("keysets").delete().eq("id", id).throwOnError();
+  });
+  await admin.from("profiles").insert({ name: profile }).throwOnError();
+  await seedKeysets([
+    {
+      id,
+      profile,
+      colorway,
+      ic_date: "2024-07-10",
+      thumbnail: "https://example.test/own-keyset.png",
+      details: "https://example.test/own-keyset",
+      seed_color: ownSeedColour,
+      designers: katLich.designers,
+    },
+  ]);
+  return { id, colorway, name: `${profile} ${colorway}` };
+}
 
 catalogueTest(
   "entering search focuses its input without stealing focus on sort changes",
@@ -87,49 +124,54 @@ catalogueTest("keyset specifications show the profile or Cherry", async ({ page 
 
 catalogueTest(
   "the detail seed action saves colours without leaving the keyset",
-  async ({ page, context }) => {
-    await page.goto(`/keysets/${wsMizu.id}/WS%20Mizu`);
+  async ({ page, context, supabaseAdmin, testStack }) => {
+    const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack });
+    await page.goto(`/keysets/${keyset.id}/${encodeURIComponent(keyset.name)}`);
     const url = page.url();
     const colour = page.getByRole("button", { name: "Seed colour", exact: true });
     await colour.focus();
     await colour.press("Enter");
     await expect(context).toHaveCookie(
       "keycaplendar-seed_color",
-      encodeURIComponent(mizuSeedColour),
+      encodeURIComponent(ownSeedColour),
     );
     await expect(colour).toBeFocused();
     await expect(page).toHaveURL(url);
-    await expect(page.getByRole("heading", { name: "WS Mizu", level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: keyset.name, level: 1 })).toBeVisible();
     await page.reload();
     await page.getByRole("button", { name: "Preferences" }).click();
     await page.getByRole("tab", { name: "Seed colour" }).click();
     await expect(page.getByRole("textbox", { name: "Hex colour" })).toHaveValue(
-      mizuSeedColour.toUpperCase(),
+      ownSeedColour.toUpperCase(),
     );
   },
 );
 
 for (const fallback of ["reduced motion", "no View Transitions support"] as const) {
-  catalogueTest(`detail colours still apply with ${fallback}`, async ({ page, context }) => {
-    if (fallback === "reduced motion") {
-      await page.emulateMedia({ reducedMotion: "reduce" });
-    } else {
-      await page.addInitScript(() => {
-        Object.defineProperty(Document.prototype, "startViewTransition", {
-          configurable: true,
-          value: undefined,
+  catalogueTest(
+    `detail colours still apply with ${fallback}`,
+    async ({ page, context, supabaseAdmin, testStack }) => {
+      const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack });
+      if (fallback === "reduced motion") {
+        await page.emulateMedia({ reducedMotion: "reduce" });
+      } else {
+        await page.addInitScript(() => {
+          Object.defineProperty(Document.prototype, "startViewTransition", {
+            configurable: true,
+            value: undefined,
+          });
         });
-      });
-    }
-    await page.goto(`/keysets/${wsMizu.id}/WS%20Mizu`);
-    const colour = page.getByRole("button", { name: "Seed colour", exact: true });
-    await colour.click();
-    await expect(context).toHaveCookie(
-      "keycaplendar-seed_color",
-      encodeURIComponent(mizuSeedColour),
-    );
-    await expect(page.getByRole("heading", { name: "WS Mizu", level: 1 })).toBeVisible();
-  });
+      }
+      await page.goto(`/keysets/${keyset.id}/${encodeURIComponent(keyset.name)}`);
+      const colour = page.getByRole("button", { name: "Seed colour", exact: true });
+      await colour.click();
+      await expect(context).toHaveCookie(
+        "keycaplendar-seed_color",
+        encodeURIComponent(ownSeedColour),
+      );
+      await expect(page.getByRole("heading", { name: keyset.name, level: 1 })).toBeVisible();
+    },
+  );
 }
 
 catalogueTest(
@@ -362,7 +404,8 @@ catalogueTest("a card opens its keyset using pointer and keyboard", async ({ pag
   const card = page.getByRole("article", { name: "WS Mizu" });
   await card.click({ position: { x: 40, y: 40 } });
   await expect(page).toHaveURL(`/keysets/${wsMizu.id}/WS%20Mizu`);
-  await expect(page.getByRole("main").getByRole("heading", { name: "WS Mizu" })).toBeVisible();
+  // Wait for the detail heading: until the detail renders, result cards also show designers.
+  await expect(page.getByRole("heading", { name: "WS Mizu", level: 1 })).toBeVisible();
   expect(await appBar.evaluate((element) => element.isConnected)).toBe(true);
   expect(await footer.evaluate((element) => element.isConnected)).toBe(true);
   expect(await preferences.evaluate((element) => element.isConnected)).toBe(true);
@@ -566,62 +609,79 @@ catalogueTest(
   },
 );
 
-catalogueTest("signed-out detail offers only copying and seed-colour actions", async ({ page }) => {
-  await page.addInitScript(() => {
-    Object.defineProperty(Navigator.prototype, "share", { configurable: true, value: undefined });
-  });
-  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.setViewportSize({ width: 390, height: 800 });
-  await page.goto(`/keysets/${wsMizu.id}?ref=shared#keyset`);
-  await expect(page.getByRole("heading", { name: "WS Mizu", level: 1 })).toBeVisible();
-  const toolbar = page.getByRole("toolbar", { name: "Keyset actions" });
-  await expect(toolbar).toBeVisible();
-  await expect(toolbar.getByRole("button")).toHaveCount(2);
-  await expect(toolbar.getByRole("button", { name: "Seed colour" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Favourite", exact: true })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Bought", exact: true })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Hidden", exact: true })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Edit keyset" })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Search", exact: true })).toHaveCount(0);
-  await toolbar.getByRole("button", { name: "Copy link to clipboard" }).focus();
-  await page.keyboard.press("Enter");
-  await expect(page.getByText("Link copied to clipboard.", { exact: true })).toBeVisible();
-  const copied = await page.evaluate(() => navigator.clipboard.readText());
-  expect(copied).toBe(`https://keycaplendar.eskimojo.dev/keysets/${wsMizu.id}/WS%20Mizu`);
-  await toolbar.getByRole("button", { name: "Seed colour" }).click();
-  await page.getByRole("button", { name: "Preferences" }).click();
-  await page.getByRole("tab", { name: "Seed colour" }).click();
-  await expect(page.getByRole("textbox", { name: "Hex colour" })).toHaveValue("#2E516B");
-  await page.getByRole("button", { name: "Done" }).click();
-  await page.setViewportSize({ width: 905, height: 800 });
-  await expect(toolbar).toBeVisible();
-  await expect(toolbar.getByRole("button")).toHaveCount(2);
-  await expect(page.getByRole("link", { name: "Search", exact: true })).toBeVisible();
-});
+catalogueTest(
+  "signed-out detail offers only copying and seed-colour actions",
+  async ({ page, supabaseAdmin, testStack }) => {
+    const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack });
+    await page.addInitScript(() => {
+      Object.defineProperty(Navigator.prototype, "share", { configurable: true, value: undefined });
+    });
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto(`/keysets/${keyset.id}?ref=shared#keyset`);
+    await expect(page.getByRole("heading", { name: keyset.name, level: 1 })).toBeVisible();
+    const toolbar = page.getByRole("toolbar", { name: "Keyset actions" });
+    await expect(toolbar).toBeVisible();
+    await expect(toolbar.getByRole("button")).toHaveCount(2);
+    await expect(toolbar.getByRole("button", { name: "Seed colour" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Favourite", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Bought", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Hidden", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Edit keyset" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Search", exact: true })).toHaveCount(0);
+    await toolbar.getByRole("button", { name: "Copy link to clipboard" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByText("Link copied to clipboard.", { exact: true })).toBeVisible();
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    expect(copied).toBe(
+      `https://keycaplendar.eskimojo.dev/keysets/${keyset.id}/${encodeURIComponent(keyset.name)}`,
+    );
+    await toolbar.getByRole("button", { name: "Seed colour" }).click();
+    await page.getByRole("button", { name: "Preferences" }).click();
+    await page.getByRole("tab", { name: "Seed colour" }).click();
+    await expect(page.getByRole("textbox", { name: "Hex colour" })).toHaveValue(
+      ownSeedColour.toUpperCase(),
+    );
+    await page.getByRole("button", { name: "Done" }).click();
+    await page.setViewportSize({ width: 905, height: 800 });
+    await expect(toolbar).toBeVisible();
+    await expect(toolbar.getByRole("button")).toHaveCount(2);
+    await expect(page.getByRole("link", { name: "Search", exact: true })).toBeVisible();
+  },
+);
 
-authenticatedTest("mobile detail replaces navigation until the user returns", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 800 });
-  await page.goto("/search?query=Mizu");
-  await expect(page.getByRole("link", { name: "Search", exact: true })).toBeVisible();
-  await page.getByRole("link", { name: "WS Mizu", exact: true }).click();
-  await expect(page.getByRole("toolbar", { name: "Keyset actions" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Search", exact: true })).toHaveCount(0);
-  await page.getByRole("button", { name: "Seed colour" }).click();
-  await expect(page.context()).toHaveCookie("keycaplendar-seed_color", "%232e516b");
-  await page.getByRole("button", { name: "Preferences" }).click();
-  await page.getByRole("tab", { name: "Seed colour" }).click();
-  await expect(page.getByRole("textbox", { name: "Hex colour" })).toHaveValue("#2E516B");
-  await page.getByRole("button", { name: "Done" }).click();
-  await page.setViewportSize({ width: 905, height: 800 });
-  await expect(page.getByRole("link", { name: "Search", exact: true })).toBeVisible();
-  await page.setViewportSize({ width: 390, height: 800 });
-  await expect(page.getByRole("link", { name: "Search", exact: true })).toHaveCount(0);
-  await page.getByRole("button", { name: "Go back" }).click();
-  await expect(page.getByRole("link", { name: "Search", exact: true })).toBeVisible();
-  await expect(page.getByRole("main")).toBeFocused();
-  await page.goto("/keysets/not-a-real-keyset");
-  await expect(page.getByRole("link", { name: "Search", exact: true })).toBeVisible();
-});
+authenticatedTest(
+  "mobile detail replaces navigation until the user returns",
+  async ({ page, supabaseAdmin, testStack }) => {
+    const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack });
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto(`/search?query=${encodeURIComponent(keyset.colorway)}`);
+    await expect(page.getByRole("link", { name: "Search", exact: true })).toBeVisible();
+    await page.getByRole("link", { name: keyset.name, exact: true }).click();
+    await expect(page.getByRole("toolbar", { name: "Keyset actions" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Search", exact: true })).toHaveCount(0);
+    await page.getByRole("button", { name: "Seed colour" }).click();
+    await expect(page.context()).toHaveCookie(
+      "keycaplendar-seed_color",
+      encodeURIComponent(ownSeedColour),
+    );
+    await page.getByRole("button", { name: "Preferences" }).click();
+    await page.getByRole("tab", { name: "Seed colour" }).click();
+    await expect(page.getByRole("textbox", { name: "Hex colour" })).toHaveValue(
+      ownSeedColour.toUpperCase(),
+    );
+    await page.getByRole("button", { name: "Done" }).click();
+    await page.setViewportSize({ width: 905, height: 800 });
+    await expect(page.getByRole("link", { name: "Search", exact: true })).toBeVisible();
+    await page.setViewportSize({ width: 390, height: 800 });
+    await expect(page.getByRole("link", { name: "Search", exact: true })).toHaveCount(0);
+    await page.getByRole("button", { name: "Go back" }).click();
+    await expect(page.getByRole("link", { name: "Search", exact: true })).toBeVisible();
+    await expect(page.getByRole("main")).toBeFocused();
+    await page.goto("/keysets/not-a-real-keyset");
+    await expect(page.getByRole("link", { name: "Search", exact: true })).toBeVisible();
+  },
+);
 
 authenticatedTest(
   "preloads saved-set status before showing the detail toolbar",
@@ -729,19 +789,20 @@ authenticatedTest(
 
 authenticatedTest(
   "hidden sets disappear from search and return when unhidden",
-  async ({ page, supabaseAdmin, testUser }) => {
+  async ({ page, supabaseAdmin, testUser, testStack }) => {
+    const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack });
     async function isHidden() {
       const { count, error } = await supabaseAdmin
         .from("user_keysets")
         .select("*", { count: "exact", head: true })
         .eq("user_id", testUser.id)
-        .eq("keyset_id", wsMizu.id)
+        .eq("keyset_id", keyset.id)
         .eq("category", "hidden");
       if (error) throw error;
       return count === 1;
     }
-    await page.goto("/search?query=Mizu");
-    await page.getByRole("link", { name: "WS Mizu", exact: true }).click();
+    await page.goto(`/search?query=${encodeURIComponent(keyset.colorway)}`);
+    await page.getByRole("link", { name: keyset.name, exact: true }).click();
     const hidden = page.getByRole("button", { name: "Hidden", exact: true });
     await hidden.click();
     await expect(hidden).toBePressed();
@@ -756,7 +817,7 @@ authenticatedTest(
     await expect(page).toHaveURL(/\/my-sets\/favorites(?:\?|$)/);
     await expect(page.getByRole("heading", { name: "No favourite sets yet" })).toBeVisible();
     await page.getByRole("link", { name: "Hidden", exact: true }).click();
-    await page.getByRole("link", { name: "WS Mizu", exact: true }).click();
+    await page.getByRole("link", { name: keyset.name, exact: true }).click();
     await hidden.click();
     await expect(hidden).not.toBePressed();
     await expect(hidden).toHaveAttribute("aria-disabled", "false");
@@ -768,8 +829,13 @@ authenticatedTest(
     await expect(page).toHaveURL(/\/my-sets\/favorites(?:\?|$)/);
     await expect(page.getByRole("heading", { name: "No favourite sets yet" })).toBeVisible();
     await page.goBack();
-    await expect(page).toHaveURL(/\/search\?query=Mizu$/);
-    await expect(page.getByRole("link", { name: "WS Mizu", exact: true })).toBeVisible();
+    await expect(page).toHaveURL(
+      (url) =>
+        url.pathname === "/search" &&
+        [...url.searchParams].length === 1 &&
+        url.searchParams.get("query") === keyset.colorway,
+    );
+    await expect(page.getByRole("link", { name: keyset.name, exact: true })).toBeVisible();
   },
 );
 
@@ -1258,12 +1324,17 @@ catalogueTest("finds a keyset from a misspelled name", async ({ searchPage, page
   await expect(page.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
 });
 
-catalogueTest("finds short profiles with a typing mistake", async ({ page }) => {
-  await page.goto("/search?query=gnk");
-  await expect(page.getByRole("heading", { name: "GMK Bingsu" })).toBeVisible();
-  await page.goto("/search?query=hmk");
-  await expect(page.getByRole("heading", { name: "GMK Bingsu" })).toBeVisible();
-});
+catalogueTest(
+  "finds short profiles with a typing mistake",
+  async ({ page, supabaseAdmin, testStack }) => {
+    // A rare profile keeps the set among the first results in any catalogue.
+    const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack, profile: "JQV" });
+    await page.goto("/search?query=jyv");
+    await expect(page.getByRole("heading", { name: keyset.name })).toBeVisible();
+    await page.goto("/search?query=wqv");
+    await expect(page.getByRole("heading", { name: keyset.name })).toBeVisible();
+  },
+);
 
 catalogueTest(
   "groups search matches independently of their sort and preserves grouping on reload",
