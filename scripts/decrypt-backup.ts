@@ -1,4 +1,5 @@
 import * as childProcess from "node:child_process";
+import * as events from "node:events";
 import * as fs from "node:fs/promises";
 import * as os from "node:os";
 import * as path from "node:path";
@@ -87,13 +88,9 @@ const tar = childProcess.spawn("tar", ["-xz", "-C", output], {
   stdio: ["pipe", "inherit", "inherit"],
 });
 
-function exited(child: childProcess.ChildProcess, name: string) {
-  return new Promise<void>((resolve, reject) => {
-    child.once("error", reject);
-    child.once("close", (code) =>
-      code === 0 ? resolve() : reject(new Error(`${name} exited with code ${code}.`)),
-    );
-  });
+async function exited(child: childProcess.ChildProcess, name: string) {
+  const [code] = await events.once(child, "close");
+  if (code !== 0) throw new Error(`${name} exited with code ${code}.`);
 }
 
 try {

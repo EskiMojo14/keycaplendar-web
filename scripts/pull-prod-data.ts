@@ -1,4 +1,5 @@
 import * as childProcess from "node:child_process";
+import * as events from "node:events";
 import * as fs from "node:fs/promises";
 import * as os from "node:os";
 import * as path from "node:path";
@@ -55,14 +56,10 @@ const remoteStorageTarget = options.storage
   : undefined;
 const local = await readSupabaseTarget(false);
 
-function run(command: string, args: Array<string>) {
-  return new Promise<void>((resolve, reject) => {
-    const child = childProcess.spawn(command, args, { stdio: "inherit" });
-    child.once("error", reject);
-    child.once("close", (exitCode) =>
-      exitCode === 0 ? resolve() : reject(new Error(`${command} exited with code ${exitCode}.`)),
-    );
-  });
+async function run(command: string, args: Array<string>) {
+  const child = childProcess.spawn(command, args, { stdio: "inherit" });
+  const [exitCode] = await events.once(child, "close");
+  if (exitCode !== 0) throw new Error(`${command} exited with code ${exitCode}.`);
 }
 
 const supabase = (...args: Array<string>) => run("pnpm", ["exec", "supabase", ...args]);
