@@ -16,8 +16,31 @@ ruleTester.run("prefer-promise-with-resolvers", project.rules["prefer-promise-wi
       filename,
     },
     { code: code.ts`const pending = new Promise(executor);`, filename },
+    {
+      code: code.ts`await delay(100);`,
+      filename: "/project/src/shared/components/bar.browser.test.tsx",
+    },
   ],
   invalid: [
+    {
+      code: code.ts`await new Promise((resolve) => setTimeout(resolve, 100));`,
+      filename: "/project/src/shared/components/bar.browser.test.tsx",
+      errors: [{ messageId: "preferDelay" }],
+    },
+    {
+      code: code.ts`
+        await new Promise<void>((resolve) => {
+          window.setTimeout(() => resolve(), 100);
+        });
+      `,
+      filename: "/project/e2e/fixtures/timing.ts",
+      errors: [{ messageId: "preferDelay" }],
+    },
+    {
+      code: code.ts`await new Promise((resolve) => setTimeout(resolve, 100));`,
+      filename: "/project/src/shared/components/bar.stories.tsx",
+      errors: [{ messageId: "preferDelay" }],
+    },
     {
       code: code.ts`
         const loaded = new Promise<void>((resolve, reject) => {
