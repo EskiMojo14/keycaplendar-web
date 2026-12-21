@@ -79,6 +79,11 @@ Oxlint's `DummyRuleMap`, so `lint.rules` in `vite.config.ts` is type checked.
   `on*` property for an event, add an optional shim to
   [`types/non-baseline.d.ts`](../types/non-baseline.d.ts) so the event type can
   be inferred.
+- Destructuring a `Promise.all` result by position, as in
+  `const [a, b] = await Promise.all([...])`, warns in favour of
+  `promiseAllKeyed` from `#/utils`, which names each result. Disable the
+  warning where result order matters. Calls whose results are ignored or follow
+  a mapped array are not reported.
 - Promises come from an existing promise API, such as `events.once`, or from
   `Promise.withResolvers()`, rather than a `Promise` constructor with an
   executor function. The constructor remains for one-line adapters: a function

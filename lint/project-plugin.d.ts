@@ -8,6 +8,7 @@ type ProjectRules = {
   "prefer-rad-event-listeners": Rule;
   "prefer-directory-imports": Rule;
   "prefer-node-namespace-imports": Rule;
+  "prefer-promise-all-keyed": Rule;
   "prefer-promise-with-resolvers": Rule;
 };
 
