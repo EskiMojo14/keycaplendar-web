@@ -41,6 +41,8 @@ const queryTest = test.extend(supabaseFixtures).extend(testUserFixtures);
 authenticatedTest(
   "the account menu reflects profile changes after sign-in",
   async ({ page, appBar, testUser, supabaseAdmin }) => {
+    // Four emailed-code sign-ins can exceed the default timeout under full-suite load.
+    authenticatedTest.slow();
     async function updateUserMetadata(data: Record<string, string>) {
       const { error } = await supabaseAdmin.auth.admin.updateUserById(testUser.id, {
         user_metadata: data,

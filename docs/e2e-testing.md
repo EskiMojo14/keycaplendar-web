@@ -39,6 +39,10 @@ Sets with no source listings remain unlisted. Reapplying the seed does not
 alter listings on existing keysets.
 Thumbnail seed colours use the shared 128px browser extractor. Three sampled
 images have no qualifying colour and retain `null`, inheriting the default theme.
+The suite must also pass against a local database holding the full catalogue
+import. A test that searches for results, needs a set to be absent, or checks
+values the import may store differently, such as seed colours, seeds its own
+uniquely named keysets with `seedKeysets` rather than relying on catalogue sets.
 The placeholder counts as an admin locally, so real local accounts will not
 be considered the last admin. It is hidden from the local admin user list, but
 still counts for the last-admin safeguard. Never apply the local test-admin seed
