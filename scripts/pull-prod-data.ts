@@ -56,8 +56,8 @@ const remoteStorageTarget = options.storage
   : undefined;
 const local = await readSupabaseTarget(false);
 
-async function run(command: string, args: Array<string>) {
-  const child = childProcess.spawn(command, args, { stdio: "inherit" });
+async function run(command: string, args: Array<string>, env?: NodeJS.ProcessEnv) {
+  const child = childProcess.spawn(command, args, { stdio: "inherit", env });
   const [exitCode] = await events.once(child, "close");
   if (exitCode !== 0) throw new Error(`${command} exited with code ${exitCode}.`);
 }
@@ -114,20 +114,31 @@ if (!options.yes) {
 await using workDir = await fs.mkdtempDisposable(path.join(os.tmpdir(), "prod-data-"));
 const dumpFile = path.join(workDir.path, "data.sql");
 console.log("Dumping the production data…");
-await supabase(
-  "db",
-  "dump",
-  `--remote=${remote.databaseUrl}`,
-  "--data-only",
-  "--use-copy",
-  // Vector buckets belong to Supabase's storage admin, which the local
-  // postgres role cannot write to; the project does not use them.
-  "--exclude",
-  "storage.buckets_vectors",
-  "--exclude",
-  "storage.vector_indexes",
-  "--file",
-  dumpFile,
+// Pass the password through the environment: other local processes can read
+// command-line arguments.
+const dumpUrl = new URL(remote.databaseUrl);
+const dumpPassword = decodeURIComponent(dumpUrl.password);
+dumpUrl.password = "";
+await run(
+  "pnpm",
+  [
+    "exec",
+    "supabase",
+    "db",
+    "dump",
+    `--remote=${dumpUrl}`,
+    "--data-only",
+    "--use-copy",
+    // Vector buckets belong to Supabase's storage admin, which the local
+    // postgres role cannot write to; the project does not use them.
+    "--exclude",
+    "storage.buckets_vectors",
+    "--exclude",
+    "storage.vector_indexes",
+    "--file",
+    dumpFile,
+  ],
+  { ...process.env, PGPASSWORD: dumpPassword },
 );
 
 // The dump quotes every identifier and has a COPY for every table it covers,
