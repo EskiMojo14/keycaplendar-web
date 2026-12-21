@@ -1,5 +1,6 @@
 import { keysetImageBucket } from "#/routes/_signed-in/manage/keysets/-image-paths";
 import { batchQuery } from "#/shared/lib/supabase-pagination";
+import { promiseAllKeyed } from "#/utils";
 import type { DatabaseClient } from "#e2e/fixtures/database";
 import type { AppSupabaseClient, TablesInsert } from "#types/supabase";
 
@@ -35,7 +36,7 @@ export async function readCurrentState(
   db: DatabaseClient,
   signal: AbortSignal,
 ): Promise<CurrentState> {
-  const [
+  const {
     keysets,
     profiles,
     materials,
@@ -45,8 +46,8 @@ export async function readCurrentState(
     colours,
     importedIds,
     accounts,
-  ] = await Promise.all([
-    batchQuery(
+  } = await promiseAllKeyed({
+    keysets: batchQuery(
       supabase
         .from("keysets")
         .select(
@@ -63,26 +64,26 @@ export async function readCurrentState(
         .order("id"),
       signal,
     ),
-    batchQuery(
+    profiles: batchQuery(
       supabase
         .from("profiles")
         .select("name, default_manufacturer, default_material")
         .order("name"),
       signal,
     ),
-    batchQuery(supabase.from("materials").select("name").order("name"), signal),
-    batchQuery(supabase.from("designers").select("username").order("username"), signal),
-    batchQuery(supabase.from("vendors").select("name").order("name"), signal),
-    batchQuery(supabase.from("color_systems").select("name").order("name"), signal),
-    batchQuery(
+    materials: batchQuery(supabase.from("materials").select("name").order("name"), signal),
+    designers: batchQuery(supabase.from("designers").select("username").order("username"), signal),
+    vendors: batchQuery(supabase.from("vendors").select("name").order("name"), signal),
+    colourSystems: batchQuery(supabase.from("color_systems").select("name").order("name"), signal),
+    colours: batchQuery(
       supabase.from("colors").select("system_name, code").order("system_name").order("code"),
       signal,
     ),
-    readImportedIds(db),
-    db.sql<{ email: string }>`
+    importedIds: readImportedIds(db),
+    accounts: db.sql<{ email: string }>`
       SELECT DISTINCT lower(email) AS email FROM auth.users WHERE email IS NOT NULL
     `,
-  ]);
+  });
 
   return {
     keysets: new Map(

@@ -9,6 +9,7 @@ import * as util from "node:util";
 import pMap from "p-map";
 import * as v from "valibot";
 
+import { promiseAllKeyed } from "#/utils";
 import { connectDatabase } from "#e2e/fixtures/database";
 import { developmentStack, resolveLocalStack } from "#e2e/fixtures/local-supabase";
 
@@ -85,10 +86,10 @@ async function readLocalMigrations() {
     .toSorted();
 }
 
-const [remoteMigrations, localMigrations] = await Promise.all([
-  readRemoteMigrations(),
-  readLocalMigrations(),
-]);
+const { remoteMigrations, localMigrations } = await promiseAllKeyed({
+  remoteMigrations: readRemoteMigrations(),
+  localMigrations: readLocalMigrations(),
+});
 const missing = remoteMigrations.filter((version) => !localMigrations.includes(version));
 if (missing.length) {
   throw new Error(
