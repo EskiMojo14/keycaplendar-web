@@ -33,8 +33,16 @@ stacks from one config.
 `e2e/start-supabase.ts` starts the stack on ports beside the development
 stack's, from 55320 up, leaves out services the tests do not use, and starts
 every service at once so tests do not wait for a cold start. It applies the
-migrations without seeds. The stack keeps its ports and data between runs;
-`pnpm exec supabase stop --stack e2e` stops it. Every helper in `e2e/` reads
+migrations without seeds. The stack keeps its ports and data between runs.
+
+The Supabase CLI ties each stack to the Git branch it was started on, and
+finds a stack by name only on that branch. `resolveLocalStack` in
+`e2e/fixtures/local-supabase.ts` finds this project's stack by name on any
+branch and returns its ID, so one `e2e` stack serves every branch. If several
+stacks share a name, from before this lookup, it lists their IDs to destroy
+with `pnpm exec supabase stack destroy --stack <id>`. To stop the stack from
+another branch, pass its ID prefix from `pnpm exec supabase stack list`:
+`pnpm exec supabase stop --stack <id>`. Every helper in `e2e/` reads
 the stack's connection values from `getE2eSupabase()`, except
 `supabase:promote-local-admin`, which promotes a development account.
 

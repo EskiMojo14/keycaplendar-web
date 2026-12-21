@@ -10,6 +10,7 @@ import pMap from "p-map";
 import * as v from "valibot";
 
 import { connectDatabase } from "#e2e/fixtures/database";
+import { developmentStack, resolveLocalStack } from "#e2e/fixtures/local-supabase";
 
 import { readEnvOrAsk } from "./prompt";
 import { createSecretClient, readSupabaseTarget } from "./supabase-target";
@@ -62,7 +63,10 @@ async function run(command: string, args: Array<string>, env?: NodeJS.ProcessEnv
   if (exitCode !== 0) throw new Error(`${command} exited with code ${exitCode}.`);
 }
 
-const supabase = (...args: Array<string>) => run("pnpm", ["exec", "supabase", ...args]);
+// Target the development stack whichever Git branch started it.
+const supabaseEnv = { ...process.env, SUPABASE_STACK: resolveLocalStack(developmentStack) };
+const supabase = (...args: Array<string>) =>
+  run("pnpm", ["exec", "supabase", ...args], supabaseEnv);
 
 /** Migration versions production has applied, oldest first. */
 async function readRemoteMigrations() {

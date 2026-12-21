@@ -1,9 +1,53 @@
 import * as childProcess from "node:child_process";
+import * as fs from "node:fs";
+import * as path from "node:path";
 
 import * as v from "valibot";
 
 /** The managed local stack E2E tests use, apart from the development stack. */
 export const e2eStack = "e2e";
+
+/** The name the Supabase CLI gives a project's stack when none is named. */
+export const developmentStack = "default";
+
+const projectRoot = fs.realpathSync(path.resolve(import.meta.dirname, "../.."));
+
+const stackListSchema = v.object({
+  stacks: v.array(v.object({ id: v.string(), project_root: v.string(), name: v.string() })),
+});
+
+const resolvedStacks = new Map<string, string>();
+
+/**
+ * The stack to pass to the Supabase CLI for this project's stack named `name`.
+ *
+ * The CLI ties a stack to the Git branch it was started on and only finds it
+ * by name on that branch. This finds it on any branch and returns its ID, so
+ * one stack serves every branch. Before the stack exists, it returns `name`,
+ * which creates the stack when passed to `supabase start`.
+ */
+export function resolveLocalStack(name: string) {
+  const resolved = resolvedStacks.get(name);
+  if (resolved !== undefined) return resolved;
+  const listOutput = childProcess.execFileSync(
+    "pnpm",
+    ["exec", "supabase", "stack", "list", "--output-format", "json"],
+    { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] },
+  );
+  const matches = v
+    .parse(stackListSchema, JSON.parse(listOutput))
+    .stacks.filter((stack) => stack.project_root === projectRoot && stack.name === name);
+  if (matches.length > 1) {
+    const ids = matches.map((stack) => stack.id.slice(0, 8));
+    throw new Error(
+      `Found ${matches.length} local Supabase stacks named "${name}" (${ids.join(", ")}), one per Git branch. ` +
+        "Destroy the ones you no longer need with `pnpm exec supabase stack destroy --stack <id>`.",
+    );
+  }
+  const stack = matches[0]?.id ?? name;
+  resolvedStacks.set(name, stack);
+  return stack;
+}
 
 const statusSchema = v.object({
   API_URL: v.pipe(v.string(), v.url()),
@@ -16,10 +60,10 @@ const statusSchema = v.object({
 const localHosts = ["127.0.0.1", "localhost", "[::1]"];
 
 /**
- * Connection values for a local Supabase stack: the development stack unless
- * `stack` names another.
+ * Connection values for this project's local Supabase stack named `stack`: the
+ * development stack unless another is named.
  */
-export function getLocalSupabase({ stack }: { stack?: string } = {}) {
+export function getLocalSupabase({ stack = developmentStack }: { stack?: string } = {}) {
   const statusOutput = childProcess.execFileSync(
     "pnpm",
     [
@@ -29,7 +73,8 @@ export function getLocalSupabase({ stack }: { stack?: string } = {}) {
       "--env",
       "--output-format",
       "json",
-      ...(stack === undefined ? [] : ["--stack", stack]),
+      "--stack",
+      resolveLocalStack(stack),
     ],
     {
       encoding: "utf8",
