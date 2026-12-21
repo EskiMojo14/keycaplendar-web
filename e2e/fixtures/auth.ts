@@ -11,7 +11,7 @@ import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import { getLocalSupabase } from "./local-supabase";
+import { getE2eSupabase } from "./local-supabase";
 
 export type TestUser = { id: string; email: string; password: string };
 type AuthFixtures = { testUser: TestUser; signedIn: void };
@@ -30,7 +30,7 @@ export const testUserFixtures: Fixtures<
 > = {
   testUser: async ({ baseURL }, provide) => {
     if (!baseURL) throw new Error("An E2E base URL is required.");
-    const supabase = getLocalSupabase();
+    const supabase = getE2eSupabase();
     const admin = createClient(supabase.url, supabase.serviceRoleKey, {
       auth: { autoRefreshToken: false, persistSession: false },
     });
@@ -61,7 +61,7 @@ export const authenticationFixtures: Fixtures<
   signedIn: [
     async ({ page, baseURL, testUser }, provide) => {
       if (!baseURL) throw new Error("An E2E base URL is required.");
-      const supabase = getLocalSupabase();
+      const supabase = getE2eSupabase();
       const cookies = new Map<string, string>();
       const client = createServerClient(supabase.url, supabase.publishableKey, {
         cookies: {

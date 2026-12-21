@@ -1,8 +1,8 @@
 import * as childProcess from "node:child_process";
 
-import { getLocalSupabase } from "./fixtures/local-supabase";
+import { getE2eSupabase } from "./fixtures/local-supabase";
 
-const supabase = getLocalSupabase();
+const supabase = getE2eSupabase();
 // Warnings and errors only: the asset list adds hundreds of lines to test output.
 const build = childProcess.spawnSync("vp", ["build", "--logLevel", "warn"], {
   stdio: "inherit",

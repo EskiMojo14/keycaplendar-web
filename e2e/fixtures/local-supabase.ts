@@ -2,6 +2,9 @@ import * as childProcess from "node:child_process";
 
 import * as v from "valibot";
 
+/** The managed local stack E2E tests use, apart from the development stack. */
+export const e2eStack = "e2e";
+
 const statusSchema = v.object({
   API_URL: v.pipe(v.string(), v.url()),
   ANON_KEY: v.pipe(v.string(), v.minLength(1)),
@@ -10,10 +13,24 @@ const statusSchema = v.object({
   DB_URL: v.pipe(v.string(), v.url()),
 });
 
-export function getLocalSupabase() {
+const localHosts = ["127.0.0.1", "localhost", "[::1]"];
+
+/**
+ * Connection values for a local Supabase stack: the development stack unless
+ * `stack` names another.
+ */
+export function getLocalSupabase({ stack }: { stack?: string } = {}) {
   const statusOutput = childProcess.execFileSync(
     "pnpm",
-    ["exec", "supabase", "status", "-o", "json"],
+    [
+      "exec",
+      "supabase",
+      "status",
+      "--env",
+      "--output-format",
+      "json",
+      ...(stack === undefined ? [] : ["--stack", stack]),
+    ],
     {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"],
@@ -25,14 +42,12 @@ export function getLocalSupabase() {
   const databaseUrl = new URL(status.DB_URL);
   if (
     [url, mailpitUrl].some(
-      (address) =>
-        address.protocol !== "http:" ||
-        !["127.0.0.1", "localhost", "[::1]"].includes(address.hostname),
+      (address) => address.protocol !== "http:" || !localHosts.includes(address.hostname),
     ) ||
     !["postgres:", "postgresql:"].includes(databaseUrl.protocol) ||
-    !["127.0.0.1", "localhost", "[::1]"].includes(databaseUrl.hostname)
+    !localHosts.includes(databaseUrl.hostname)
   ) {
-    throw new Error("End-to-end tests require a local Supabase instance.");
+    throw new Error("Expected a local Supabase stack.");
   }
   return {
     url: url.origin,
@@ -41,4 +56,9 @@ export function getLocalSupabase() {
     mailpitUrl: mailpitUrl.origin,
     databaseUrl: databaseUrl.href,
   };
+}
+
+/** Connection values for the E2E stack; see docs/e2e-testing.md. */
+export function getE2eSupabase() {
+  return getLocalSupabase({ stack: e2eStack });
 }

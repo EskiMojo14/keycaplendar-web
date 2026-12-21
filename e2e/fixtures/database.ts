@@ -7,7 +7,7 @@ import type {
 } from "@playwright/test";
 import { Client, type QueryResult, type QueryResultRow } from "pg";
 
-import { getLocalSupabase } from "./local-supabase";
+import { getE2eSupabase } from "./local-supabase";
 
 export type DatabaseClient = Pick<DisposableClient, "sql" | typeof Symbol.asyncDispose>;
 
@@ -34,7 +34,7 @@ export async function connectDatabase(connectionString: string): Promise<Databas
 }
 
 export async function makeDbClient(): Promise<DatabaseClient> {
-  return connectDatabase(getLocalSupabase().databaseUrl);
+  return connectDatabase(getE2eSupabase().databaseUrl);
 }
 
 export const databaseFixtures: Fixtures<

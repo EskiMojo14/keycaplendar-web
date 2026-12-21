@@ -477,6 +477,10 @@
 
   // Experimental features may be deprecated any time
   "experimental": {
+    // Managed local stacks, so E2E tests run in their own named stack.
+    "stack": {
+      "enabled": true,
+    },
     // Configures S3 bucket URL, eg. <bucket_name>.s3-<region>.amazonaws.com
     "s3_host": "env(S3_HOST)",
     // Configures S3 bucket region, eg. us-east-1

@@ -1,8 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
-import { getLocalSupabase } from "./e2e/fixtures/local-supabase";
+import { getE2eSupabase } from "./e2e/fixtures/local-supabase";
 
-const supabase = getLocalSupabase();
+const supabase = getE2eSupabase();
 const port = 3002;
 const baseURL = `http://127.0.0.1:${port}`;
 

@@ -22,7 +22,7 @@ import {
   testUserFixtures,
 } from "#e2e/fixtures";
 import { signInWithLocalEmail } from "#e2e/fixtures/local-sign-in";
-import { getLocalSupabase } from "#e2e/fixtures/local-supabase";
+import { getE2eSupabase } from "#e2e/fixtures/local-supabase";
 
 import { MySetsPage } from "./$tab.e2e.model";
 import { savedSetsOptions } from "./-queries";
@@ -792,7 +792,7 @@ authenticatedTest(
 authenticatedTest(
   "failed remote sign-out shows a dismissible snackbar after signing out locally",
   async ({ mySetsPage, navigationBar, appBar, snackbar, page }) => {
-    const supabase = getLocalSupabase();
+    const supabase = getE2eSupabase();
     const logoutUrl = `${supabase.url}/auth/v1/logout?scope=local`;
     await page.route(logoutUrl, (route) =>
       route.fulfill({
