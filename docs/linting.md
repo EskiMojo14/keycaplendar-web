@@ -80,10 +80,11 @@ JSDoc types from Vite+'s bundled Oxlint API.
   `Promise.withResolvers()`, rather than a `Promise` constructor with an
   executor function. The constructor remains for one-line adapters: a function
   passed by reference, such as `new Promise(requestAnimationFrame)`, or an
-  arrow function whose body is a single expression. Tests, stories, and E2E
-  support code use `delay` from `msw` instead of a `Promise` around
-  `setTimeout`; production code cannot, because `msw` is a development
-  dependency. The rule cannot tell when an existing promise API would fit, so
+  arrow function whose body is a single expression. Its `preferDelay` option,
+  enabled for tests, stories, and E2E and test support code in
+  [`vite.config.ts`](../vite.config.ts), reports a `Promise` around
+  `setTimeout` and recommends `delay` from `msw`. Production code keeps the
+  one-line adapter, because `msw` is a development dependency. The rule cannot tell when an existing promise API would fit, so
   reviews still check for one.
 - Local JavaScript and TypeScript imports omit file extensions and import
   directories instead of their `index` modules. The custom rule autofixes
