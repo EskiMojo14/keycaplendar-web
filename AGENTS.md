@@ -113,8 +113,8 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
 
 ## Creating promises
 
-- Prefer an existing promise API, such as `events.once` or `wait` from
-  `#/utils`, over adapting callbacks yourself.
+- Prefer an existing promise API, such as `events.once` or msw's `delay` in
+  tests, over adapting callbacks yourself.
 - Otherwise, prefer `Promise.withResolvers()` to the `new Promise` constructor.
   Keep `new Promise` only for one-line adapters, such as
   `new Promise(requestAnimationFrame)`.

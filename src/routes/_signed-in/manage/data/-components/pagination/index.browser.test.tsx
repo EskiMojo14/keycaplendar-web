@@ -1,8 +1,7 @@
+import { delay } from "msw";
 import { Suspense, use } from "react";
 import { expect, test } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
-
-import { wait } from "#/utils";
 
 import { DataPagination } from ".";
 
@@ -14,7 +13,7 @@ test("keeps the loaded items visible while the next page suspends", async () => 
     if (index >= 48) {
       let ready = pending.get(name);
       if (!ready) {
-        ready = wait(200);
+        ready = delay();
         pending.set(name, ready);
       }
       use(ready);
