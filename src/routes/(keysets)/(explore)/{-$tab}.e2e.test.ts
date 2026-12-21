@@ -12,6 +12,7 @@ import {
 } from "#e2e/fixtures";
 import { createDisposablePromise } from "#test/common/disposable-promise";
 import { katLich } from "#test/common/fixtures/keysets";
+import type { AppSupabaseClient } from "#types/supabase";
 
 import { ExplorePage } from "./{-$tab}.e2e.model";
 
@@ -22,6 +23,42 @@ const test = createTest({
 });
 const signedInTest = test.extend(authenticationFixtures).extend(supabaseFixtures);
 const catalogueTest = test.extend(supabaseFixtures);
+
+/**
+ * Seeds enough sets under their own profile to fill Timeline and Archive, and
+ * returns the search that shows only them, whatever the catalogue holds.
+ */
+async function seedLongResults({
+  supabaseAdmin,
+  testStack,
+}: {
+  supabaseAdmin: AppSupabaseClient;
+  testStack: AsyncDisposableStack;
+}) {
+  const suffix = crypto.randomUUID();
+  const profile = `Long ${suffix}`;
+  const ids = Array.from({ length: 40 }, (_, index) => `long-${suffix}-${index}`);
+  testStack.defer(async () => {
+    await supabaseAdmin.from("profiles").delete().eq("name", profile).throwOnError();
+  });
+  testStack.defer(async () => {
+    await supabaseAdmin.from("keysets").delete().in("id", ids).throwOnError();
+  });
+  await supabaseAdmin.from("profiles").insert({ name: profile }).throwOnError();
+  await seedKeysets(
+    ids.map((id, index) => ({
+      id,
+      profile,
+      colorway: `Example ${index.toString().padStart(2, "0")}`,
+      ic_date: "2020-01-01",
+      gb_launch: "2021-01-01",
+      thumbnail: "",
+      details: "",
+      designers: katLich.designers,
+    })),
+  );
+  return new URLSearchParams({ profiles: JSON.stringify([profile]) });
+}
 
 catalogueTest(
   "opening an Explore result preloads its detail palette and colour stylesheets",
@@ -285,152 +322,156 @@ test("tab transitions work when the current URL has search parameters", async ({
     .toContainEqual(expect.arrayContaining(["tabs-navigation", "tabs-backward"]));
 });
 
-test("long Explore results slide between tabs without capturing oversized scopes", async ({
-  page,
-}) => {
-  const transitions: Array<Array<string>> = [];
-  const captures: Array<{ type: string; name: string; height: number; viewport: number }> = [];
-  page.on("console", (message) => {
-    if (message.text().startsWith("explore-transition:")) {
-      transitions.push(JSON.parse(message.text().slice("explore-transition:".length)));
-    }
-    if (message.text().startsWith("explore-capture:")) {
-      captures.push(JSON.parse(message.text().slice("explore-capture:".length)));
-    }
-  });
-  await page.addInitScript(() => {
-    const startViewTransition = Element.prototype.startViewTransition;
-    if (!startViewTransition) throw new Error("Element view transitions are not supported.");
-    Element.prototype.startViewTransition = new Proxy(startViewTransition, {
-      apply(target, scope: Element, args) {
-        const options = args[0];
-        const type = options.types?.find((value: string) =>
-          ["tabs-navigation", "keyset-results"].includes(value),
-        );
-        if (type) {
-          const update = options.update;
-          args[0] = {
-            ...options,
-            update: () => {
+catalogueTest(
+  "long Explore results slide between tabs without capturing oversized scopes",
+  async ({ page, supabaseAdmin, testStack }) => {
+    const search = await seedLongResults({ supabaseAdmin, testStack });
+    const transitions: Array<Array<string>> = [];
+    const captures: Array<{ type: string; name: string; height: number; viewport: number }> = [];
+    page.on("console", (message) => {
+      if (message.text().startsWith("explore-transition:")) {
+        transitions.push(JSON.parse(message.text().slice("explore-transition:".length)));
+      }
+      if (message.text().startsWith("explore-capture:")) {
+        captures.push(JSON.parse(message.text().slice("explore-capture:".length)));
+      }
+    });
+    await page.addInitScript(() => {
+      const startViewTransition = Element.prototype.startViewTransition;
+      if (!startViewTransition) throw new Error("Element view transitions are not supported.");
+      Element.prototype.startViewTransition = new Proxy(startViewTransition, {
+        apply(target, scope: Element, args) {
+          const options = args[0];
+          const type = options.types?.find((value: string) =>
+            ["tabs-navigation", "keyset-results"].includes(value),
+          );
+          if (type) {
+            const update = options.update;
+            args[0] = {
+              ...options,
+              update: () => {
+                console.debug(
+                  `explore-capture:${JSON.stringify({
+                    type,
+                    name: getComputedStyle(scope).viewTransitionName,
+                    height: scope.getBoundingClientRect().height,
+                    viewport: innerHeight,
+                  })}`,
+                );
+                return update?.();
+              },
+            };
+          }
+          const transition: ViewTransition = Reflect.apply(target, scope, args);
+          if (transition.types.has("tabs-navigation")) {
+            void transition.ready.then(() => {
+              const snapshots = scope
+                .getAnimations({ subtree: true })
+                .flatMap((animation) =>
+                  animation instanceof CSSAnimation && animation.effect instanceof KeyframeEffect
+                    ? [`${animation.effect.pseudoElement}:${animation.animationName}`]
+                    : [],
+                );
+              console.debug(`explore-transition:${JSON.stringify(snapshots)}`);
+            });
+          }
+          return transition;
+        },
+      });
+    });
+    await page.goto(`/timeline?${search}`);
+    await expect.poll(() => page.getByRole("article").count()).toBeGreaterThan(20);
+    await page.getByRole("link", { name: "Archive", exact: true }).click();
+    await expect(page).toHaveURL(/\/archive/);
+    await expect.poll(() => transitions.length).toBe(1);
+    expect(transitions[0]).toContain("::view-transition-old(match-element):tabs-panel-slide-out");
+    expect(transitions[0]?.some((name) => name.includes("::view-transition-old(keyset-"))).toBe(
+      false,
+    );
+    expect(transitions[0]?.some((name) => name.includes("::view-transition-old(tabs-panel)"))).toBe(
+      false,
+    );
+    await expect
+      .poll(() => captures.find((capture) => capture.type === "tabs-navigation"))
+      .toEqual(expect.objectContaining({ name: "none" }));
+    const tabCapture = captures.find((capture) => capture.type === "tabs-navigation");
+    expect(tabCapture!.height).toBeGreaterThan(tabCapture!.viewport);
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(page.getByRole("article").first()).toBeVisible();
+    await page.getByRole("button", { name: "Sort and filter" }).click();
+    await page
+      .getByRole("dialog", { name: "Sort and filter" })
+      .getByRole("button", { name: "Z-A" })
+      .click();
+    await expect
+      .poll(() => captures.find((capture) => capture.type === "keyset-results"))
+      .toEqual(expect.objectContaining({ name: "none" }));
+    const resultsCapture = captures.find((capture) => capture.type === "keyset-results");
+    expect(resultsCapture!.height).toBeGreaterThan(resultsCapture!.viewport);
+  },
+);
+
+catalogueTest(
+  "tab changes capture only visible results and open the next tab at the top",
+  async ({ page, supabaseAdmin, testStack }) => {
+    const search = await seedLongResults({ supabaseAdmin, testStack });
+    const snapshots: Array<{ old: number; new: number }> = [];
+    page.on("console", (message) => {
+      if (!message.text().startsWith("tab-snapshots:")) return;
+      snapshots.push(JSON.parse(message.text().slice("tab-snapshots:".length)));
+    });
+    await page.addInitScript(() => {
+      const startViewTransition = Element.prototype.startViewTransition;
+      if (!startViewTransition) throw new Error("Element view transitions are not supported.");
+      Element.prototype.startViewTransition = new Proxy(startViewTransition, {
+        apply(target, scope: Element, args) {
+          const transition: ViewTransition = Reflect.apply(target, scope, args);
+          if (transition.types.has("tabs-navigation")) {
+            void transition.ready.then(() => {
+              const slides = scope
+                .getAnimations({ subtree: true })
+                .flatMap((animation) =>
+                  animation instanceof CSSAnimation ? [animation.animationName] : [],
+                );
+              const count = (name: string) => slides.filter((slide) => slide === name).length;
               console.debug(
-                `explore-capture:${JSON.stringify({
-                  type,
-                  name: getComputedStyle(scope).viewTransitionName,
-                  height: scope.getBoundingClientRect().height,
-                  viewport: innerHeight,
+                `tab-snapshots:${JSON.stringify({
+                  old: count("tabs-panel-slide-out"),
+                  new: count("tabs-panel-slide-in"),
                 })}`,
               );
-              return update?.();
-            },
-          };
-        }
-        const transition: ViewTransition = Reflect.apply(target, scope, args);
-        if (transition.types.has("tabs-navigation")) {
-          void transition.ready.then(() => {
-            const snapshots = scope
-              .getAnimations({ subtree: true })
-              .flatMap((animation) =>
-                animation instanceof CSSAnimation && animation.effect instanceof KeyframeEffect
-                  ? [`${animation.effect.pseudoElement}:${animation.animationName}`]
-                  : [],
-              );
-            console.debug(`explore-transition:${JSON.stringify(snapshots)}`);
-          });
-        }
-        return transition;
-      },
+            });
+          }
+          return transition;
+        },
+      });
     });
-  });
-  await page.goto("/timeline");
-  await expect.poll(() => page.getByRole("article").count()).toBeGreaterThan(20);
-  await page.getByRole("link", { name: "Archive", exact: true }).click();
-  await expect(page).toHaveURL(/\/archive/);
-  await expect.poll(() => transitions.length).toBe(1);
-  expect(transitions[0]).toContain("::view-transition-old(match-element):tabs-panel-slide-out");
-  expect(transitions[0]?.some((name) => name.includes("::view-transition-old(keyset-"))).toBe(
-    false,
-  );
-  expect(transitions[0]?.some((name) => name.includes("::view-transition-old(tabs-panel)"))).toBe(
-    false,
-  );
-  await expect
-    .poll(() => captures.find((capture) => capture.type === "tabs-navigation"))
-    .toEqual(expect.objectContaining({ name: "none" }));
-  const tabCapture = captures.find((capture) => capture.type === "tabs-navigation");
-  expect(tabCapture!.height).toBeGreaterThan(tabCapture!.viewport);
-
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await expect(page.getByRole("article").first()).toBeVisible();
-  await page.getByRole("button", { name: "Sort and filter" }).click();
-  await page
-    .getByRole("dialog", { name: "Sort and filter" })
-    .getByRole("button", { name: "Z-A" })
-    .click();
-  await expect
-    .poll(() => captures.find((capture) => capture.type === "keyset-results"))
-    .toEqual(expect.objectContaining({ name: "none" }));
-  const resultsCapture = captures.find((capture) => capture.type === "keyset-results");
-  expect(resultsCapture!.height).toBeGreaterThan(resultsCapture!.viewport);
-});
-
-test("tab changes capture only visible results and open the next tab at the top", async ({
-  page,
-}) => {
-  const snapshots: Array<{ old: number; new: number }> = [];
-  page.on("console", (message) => {
-    if (!message.text().startsWith("tab-snapshots:")) return;
-    snapshots.push(JSON.parse(message.text().slice("tab-snapshots:".length)));
-  });
-  await page.addInitScript(() => {
-    const startViewTransition = Element.prototype.startViewTransition;
-    if (!startViewTransition) throw new Error("Element view transitions are not supported.");
-    Element.prototype.startViewTransition = new Proxy(startViewTransition, {
-      apply(target, scope: Element, args) {
-        const transition: ViewTransition = Reflect.apply(target, scope, args);
-        if (transition.types.has("tabs-navigation")) {
-          void transition.ready.then(() => {
-            const slides = scope
-              .getAnimations({ subtree: true })
-              .flatMap((animation) =>
-                animation instanceof CSSAnimation ? [animation.animationName] : [],
-              );
-            const count = (name: string) => slides.filter((slide) => slide === name).length;
-            console.debug(
-              `tab-snapshots:${JSON.stringify({
-                old: count("tabs-panel-slide-out"),
-                new: count("tabs-panel-slide-in"),
-              })}`,
-            );
-          });
-        }
-        return transition;
-      },
+    await page.goto(`/timeline?${search}`);
+    await expect.poll(() => page.getByRole("article").count()).toBeGreaterThan(20);
+    const results = await page.getByRole("article").count();
+    const scroller = page.locator(".navigation-rail-layout__content");
+    await scroller.evaluate((element) => {
+      element.scrollTop = element.scrollHeight / 2;
     });
-  });
-  await page.goto("/timeline");
-  await expect.poll(() => page.getByRole("article").count()).toBeGreaterThan(20);
-  const results = await page.getByRole("article").count();
-  const scroller = page.locator(".navigation-rail-layout__content");
-  await scroller.evaluate((element) => {
-    element.scrollTop = element.scrollHeight / 2;
-  });
-  await expect.poll(() => scroller.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+    await expect.poll(() => scroller.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
 
-  await page.getByRole("link", { name: "Archive", exact: true }).click();
-  await expect(page).toHaveURL(/\/archive/);
-  await expect.poll(() => snapshots.length).toBe(1);
-  expect(snapshots[0]!.old).toBeGreaterThan(0);
-  expect(snapshots[0]!.old).toBeLessThan(results / 2);
-  await expect.poll(() => scroller.evaluate((element) => element.scrollTop)).toBe(0);
+    await page.getByRole("link", { name: "Archive", exact: true }).click();
+    await expect(page).toHaveURL(/\/archive/);
+    await expect.poll(() => snapshots.length).toBe(1);
+    expect(snapshots[0]!.old).toBeGreaterThan(0);
+    expect(snapshots[0]!.old).toBeLessThan(results / 2);
+    await expect.poll(() => scroller.evaluate((element) => element.scrollTop)).toBe(0);
 
-  await scroller.evaluate((element) => {
-    element.scrollTop = element.scrollHeight / 2;
-  });
-  await page.goBack();
-  await expect(page).toHaveURL(/\/timeline/);
-  await expect.poll(() => snapshots.length).toBe(2);
-  await expect.poll(() => scroller.evaluate((element) => element.scrollTop)).toBe(0);
-});
+    await scroller.evaluate((element) => {
+      element.scrollTop = element.scrollHeight / 2;
+    });
+    await page.goBack();
+    await expect(page).toHaveURL(/\/timeline/);
+    await expect.poll(() => snapshots.length).toBe(2);
+    await expect.poll(() => scroller.evaluate((element) => element.scrollTop)).toBe(0);
+  },
+);
 
 catalogueTest(
   "opening and leaving a keyset captures only that keyset's card pieces",
@@ -946,36 +987,42 @@ test("shipping filter persists across tabs and reloads", async ({ explorePage, p
   await expect(page).toHaveURL((url) => !url.searchParams.has("shipped"));
 });
 
-test("the standard filter drawer and catalogue scroll independently", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 650 });
-  await page.goto("/archive");
-  await page.getByRole("button", { name: "Sort and filter" }).click();
-  const sheet = page.getByRole("dialog", { name: "Sort and filter" });
-  const body = sheet.locator(".side-sheet__body");
-  const pageScroller = page.locator(".navigation-rail-layout__content");
-  await expect(sheet.getByRole("combobox", { name: "Vendors" })).toBeAttached();
-  // The opening transition covers the page, so a wheel during it scrolls the page instead.
-  await expect(sheet).toBeVisible();
-  await expect
-    .poll(() =>
-      page
-        .locator(".explore-page")
-        .evaluate((element) => element.matches(":active-view-transition")),
-    )
-    .toBe(false);
-  await body.hover();
-  await page.mouse.wheel(0, 800);
-  await expect.poll(() => body.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
-  expect(await pageScroller.evaluate((element) => element.scrollTop)).toBe(0);
-  const vendors = sheet.getByRole("combobox", { name: "Vendors" });
-  await vendors.scrollIntoViewIfNeeded();
-  await expect(vendors).toBeInViewport();
-  await page.getByRole("main").hover({ position: { x: 30, y: 200 } });
-  await page.mouse.wheel(0, 700);
-  await expect.poll(() => pageScroller.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
-  await expect(sheet.getByRole("button", { name: "Close" })).toBeInViewport();
-  await expect(sheet.getByRole("combobox", { name: "Vendors" })).toBeInViewport();
-});
+catalogueTest(
+  "the standard filter drawer and catalogue scroll independently",
+  async ({ page, supabaseAdmin, testStack }) => {
+    const search = await seedLongResults({ supabaseAdmin, testStack });
+    await page.setViewportSize({ width: 1440, height: 650 });
+    await page.goto(`/archive?${search}`);
+    await page.getByRole("button", { name: "Sort and filter" }).click();
+    const sheet = page.getByRole("dialog", { name: "Sort and filter" });
+    const body = sheet.locator(".side-sheet__body");
+    const pageScroller = page.locator(".navigation-rail-layout__content");
+    await expect(sheet.getByRole("combobox", { name: "Vendors" })).toBeAttached();
+    // The opening transition covers the page, so a wheel during it scrolls the page instead.
+    await expect(sheet).toBeVisible();
+    await expect
+      .poll(() =>
+        page
+          .locator(".explore-page")
+          .evaluate((element) => element.matches(":active-view-transition")),
+      )
+      .toBe(false);
+    await body.hover();
+    await page.mouse.wheel(0, 800);
+    await expect.poll(() => body.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+    expect(await pageScroller.evaluate((element) => element.scrollTop)).toBe(0);
+    const vendors = sheet.getByRole("combobox", { name: "Vendors" });
+    await vendors.scrollIntoViewIfNeeded();
+    await expect(vendors).toBeInViewport();
+    await page.getByRole("main").hover({ position: { x: 30, y: 200 } });
+    await page.mouse.wheel(0, 700);
+    await expect
+      .poll(() => pageScroller.evaluate((element) => element.scrollTop))
+      .toBeGreaterThan(0);
+    await expect(sheet.getByRole("button", { name: "Close" })).toBeInViewport();
+    await expect(sheet.getByRole("combobox", { name: "Vendors" })).toBeInViewport();
+  },
+);
 
 test("Explore uses each tab's defaults when the URL has no sort overrides", async ({
   explorePage,

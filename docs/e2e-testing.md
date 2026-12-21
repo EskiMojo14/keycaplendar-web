@@ -19,17 +19,26 @@ Install Chromium once and start local Supabase before running the E2E suite:
 ```bash
 pnpm exec playwright install chromium
 pnpm exec supabase start
-psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -X -v ON_ERROR_STOP=1 -f supabase/catalogue-seed.sql -f supabase/local-test-admin-seed.sql
 pnpm test:e2e
 ```
 
-The local test-admin seed creates a non-sign-in placeholder admin. This lets disposable
-test admins be removed without bypassing last-admin protection. Run the seed
-command after starting an existing local stack as well; it is idempotent.
-The `psql` command uses the default local database connection; adjust it if your
-local stack uses different connection settings. Each seed runs in its own
-transaction, including on CLI versions that reject multi-statement query files.
-The catalogue seed includes 109 sets sampled from `keysets.json.local`, enough
+Tests do not depend on what the local database holds. CI resets local Supabase
+without seeds, and the suite must also pass against the
+[sample catalogue](catalogue-seed.md) and the
+[production data](production-data.md). A test that needs sets, such as
+searching for results or scrolling a long list, seeds its own uniquely named
+keysets with `seedKeysets` and filters to them rather than relying on
+catalogue sets. So does a test that needs a set to be absent, or checks values
+the import may store differently, such as seed colours.
+
+Playwright's global setup adds a local test admin: a banned placeholder that
+cannot sign in. Disposable test admins can then be removed without bypassing
+last-admin protection. The admin user list hides it locally, but it still
+counts for the last-admin safeguard. Global teardown removes it if that run
+added it, unless it is the only admin left. It is only ever added to the local
+database.
+
+The sample catalogue includes 109 sets sampled from `keysets.json.local`, enough
 to exercise Archive's infinite scrolling across three 48-set pages. Reapplying
 it adds missing keysets without replacing existing catalogue edits.
 All source vendor listings for these sets are included: 431 listings across
@@ -39,15 +48,6 @@ Sets with no source listings remain unlisted. Reapplying the seed does not
 alter listings on existing keysets.
 Thumbnail seed colours use the shared 128px browser extractor. Three sampled
 images have no qualifying colour and retain `null`, inheriting the default theme.
-The suite must also pass against a local database holding the full catalogue
-import. A test that searches for results, needs a set to be absent, or checks
-values the import may store differently, such as seed colours, seeds its own
-uniquely named keysets with `seedKeysets` rather than relying on catalogue sets.
-The placeholder counts as an admin locally, so real local accounts will not
-be considered the last admin. It is hidden from the local admin user list, but
-still counts for the last-admin safeguard. Never apply the local test-admin seed
-to a hosted database. See [Catalogue seed](catalogue-seed.md) for the separate
-repeatable catalogue import and its limitations.
 Admin tests use a parameterised PostgreSQL connection to the verified local
 database for role setup and cleanup; role assignment is not exposed as an
 application API. Extend an authenticated test with `databaseFixtures` and then

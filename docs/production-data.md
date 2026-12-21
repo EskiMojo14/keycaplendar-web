@@ -14,8 +14,7 @@ It resets local Supabase to the last migration production has applied, without
 seeds, then loads a data-only dump of production in one transaction. The dump
 leaves out Supabase's vector bucket tables, which the local `postgres` role
 cannot write and the project does not use. After that it applies the newer
-local migrations and adds the [local test admin](e2e-testing.md#setup-and-run),
-so the E2E suite still runs.
+local migrations.
 It stops before changing anything if production has applied a migration that
 the checkout lacks, and asks for confirmation unless given `--yes`.
 
