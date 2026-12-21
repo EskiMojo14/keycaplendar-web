@@ -192,79 +192,77 @@ test("data searches filter names, reset between tabs and restore from browser hi
   }
 });
 
-test("each data list loads more results and searches the complete catalogue", async ({
-  page,
-  managePage,
-  network,
-}) => {
-  const names = Array.from(
-    { length: 120 },
-    (_, index) => `Entry ${String(index).padStart(3, "0")}`,
-  );
-  const created_at = "2026-01-01T00:00:00Z";
-  network.use(
-    http.get("*/rest/v1/profiles", () =>
-      HttpResponse.json(
-        names.map((name) => ({ name, created_at, cherry: false, keysets: [{ count: 0 }] })),
+for (const { title, Model } of pages) {
+  test(`${title} loads more results and searches the complete catalogue`, async ({
+    page,
+    managePage,
+    network,
+  }) => {
+    const names = Array.from(
+      { length: 120 },
+      (_, index) => `Entry ${String(index).padStart(3, "0")}`,
+    );
+    const created_at = "2026-01-01T00:00:00Z";
+    network.use(
+      http.get("*/rest/v1/profiles", () =>
+        HttpResponse.json(
+          names.map((name) => ({ name, created_at, cherry: false, keysets: [{ count: 0 }] })),
+        ),
       ),
-    ),
-    http.post("*/rest/v1/rpc/designer_management_list", () =>
-      HttpResponse.json(
-        names.map((username) => ({ username, created_at, keyset_count: 0, can_delete: true })),
+      http.post("*/rest/v1/rpc/designer_management_list", () =>
+        HttpResponse.json(
+          names.map((username) => ({ username, created_at, keyset_count: 0, can_delete: true })),
+        ),
       ),
-    ),
-    http.get("*/rest/v1/vendors", () =>
-      HttpResponse.json(
-        names.map((name) => ({ name, created_at, country: null, listings: [{ count: 0 }] })),
+      http.get("*/rest/v1/vendors", () =>
+        HttpResponse.json(
+          names.map((name) => ({ name, created_at, country: null, listings: [{ count: 0 }] })),
+        ),
       ),
-    ),
-    http.get("*/rest/v1/materials", () =>
-      HttpResponse.json(
-        names.map((name) => ({
-          name,
-          created_at,
-          keysets: [{ count: 0 }],
-          profiles: [{ count: 0 }],
-        })),
+      http.get("*/rest/v1/materials", () =>
+        HttpResponse.json(
+          names.map((name) => ({
+            name,
+            created_at,
+            keysets: [{ count: 0 }],
+            profiles: [{ count: 0 }],
+          })),
+        ),
       ),
-    ),
-    http.get("*/rest/v1/manufacturers", () =>
-      HttpResponse.json(
-        names.map((name) => ({
-          name,
-          created_at,
-          keysets: [{ count: 0 }],
-          profiles: [{ count: 0 }],
-        })),
+      http.get("*/rest/v1/manufacturers", () =>
+        HttpResponse.json(
+          names.map((name) => ({
+            name,
+            created_at,
+            keysets: [{ count: 0 }],
+            profiles: [{ count: 0 }],
+          })),
+        ),
       ),
-    ),
-  );
-  await page.addInitScript(() => {
-    Object.defineProperty(window, "IntersectionObserver", { value: undefined });
-  });
-  await managePage.goto();
-  await managePage.dataLink.click();
-  for (const { title, Model } of pages) {
-    await test.step(title, async () => {
-      const dataPage = new Model(page);
-      if (title !== "Profiles") await dataPage.tab.select();
-      await expect(dataPage.getText("Entry 047")).toBeVisible();
-      await expect(dataPage.getText("Entry 048")).toHaveCount(0);
-      await dataPage.loadMore.click();
-      await expect(dataPage.getText("Entry 048")).toBeVisible();
-      await dataPage.loadMore.focus();
-      await page.keyboard.press("Enter");
-      await expect(dataPage.getText("Entry 119")).toBeVisible();
-      await expect(dataPage.allResultsLoaded).toBeFocused();
-      await expect(dataPage.allResultsLoaded).toBeDisabled();
-      await dataPage.search.fill("Entry 119");
-      await expect(dataPage.getText("Entry 119")).toBeVisible();
-      await expect(dataPage.loadMore).toHaveCount(0);
-      await dataPage.search.clear();
-      await expect(dataPage.getText("Entry 048")).toHaveCount(0);
+    );
+    await page.addInitScript(() => {
+      Object.defineProperty(window, "IntersectionObserver", { value: undefined });
     });
-  }
-});
+    await managePage.goto();
+    await managePage.dataLink.click();
+    const dataPage = new Model(page);
+    if (title !== "Profiles") await dataPage.tab.select();
+    await expect(dataPage.getText("Entry 047")).toBeVisible();
+    await expect(dataPage.getText("Entry 048")).toHaveCount(0);
+    await dataPage.loadMore.click();
+    await expect(dataPage.getText("Entry 048")).toBeVisible();
+    await dataPage.loadMore.focus();
+    await page.keyboard.press("Enter");
+    await expect(dataPage.getText("Entry 119")).toBeVisible();
+    await expect(dataPage.allResultsLoaded).toBeFocused();
+    await expect(dataPage.allResultsLoaded).toBeDisabled();
+    await dataPage.search.fill("Entry 119");
+    await expect(dataPage.getText("Entry 119")).toBeVisible();
+    await expect(dataPage.loadMore).toHaveCount(0);
+    await dataPage.search.clear();
+    await expect(dataPage.getText("Entry 048")).toHaveCount(0);
+  });
+}
 
 test("scrolling near the end loads more data automatically", async ({
   managePage,
