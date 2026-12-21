@@ -12,6 +12,7 @@ import {
   extractThumbnailSeed,
   readKeysetImage,
 } from "#/routes/_signed-in/manage/keysets/-images.server";
+import { promiseAllKeyed } from "#/utils";
 
 /**
  * Names a legacy image's stored copy with a name-based (version 5) UUID of its
@@ -74,10 +75,10 @@ export async function copyImages({
     try {
       const image = await readKeysetImage(source, AbortSignal.timeout(downloadTimeout));
       const path = keysetImagePath({ kind, id: legacyImageId(source), extension: image.extension });
-      const [url, seed] = await Promise.all([
-        upload(path, image.bytes, image.type),
-        kind === "thumbnail" ? extractThumbnailSeed(image.bytes) : null,
-      ]);
+      const { url, seed } = await promiseAllKeyed({
+        url: upload(path, image.bytes, image.type),
+        seed: kind === "thumbnail" ? extractThumbnailSeed(image.bytes) : null,
+      });
       return { success: true, url, seed };
     } catch (error) {
       return { success: false, reason: error instanceof Error ? error.message : String(error) };

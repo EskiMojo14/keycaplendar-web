@@ -2,6 +2,7 @@ import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
 import * as v from "valibot";
 
+import { promiseAllKeyed } from "#/utils";
 import type { Enums } from "#types/supabase";
 
 import { legacyFirebase } from "../legacy-firebase";
@@ -80,10 +81,10 @@ async function lookUpEmails(uids: Array<string>) {
 /** Reads keysets and saved sets from the legacy Firestore database and Firebase Auth. */
 export async function readLegacyData(): Promise<LegacyData> {
   const firestore = getFirestore(legacyFirebase);
-  const [keysetDocs, userDocs] = await Promise.all([
-    firestore.collection("keysets").get(),
-    firestore.collection("users").get(),
-  ]);
+  const { keysetDocs, userDocs } = await promiseAllKeyed({
+    keysetDocs: firestore.collection("keysets").get(),
+    userDocs: firestore.collection("users").get(),
+  });
 
   const rejected: Array<RejectedSource> = [];
   const keysets: Array<LegacyKeyset> = [];
