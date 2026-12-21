@@ -197,11 +197,14 @@ describe("root color-scheme metadata", () => {
     const router = createNavigationRouter();
     let theme: ThemePreference = "system";
     router.routeTree.options.loader = () => ({
-      theme,
-      contrast: "system",
-      density: "medium",
-      view: "card",
-      seedColor: null,
+      preferences: {
+        theme,
+        contrast: "system",
+        density: "medium",
+        view: "card",
+        seedColor: null,
+      },
+      utcDate: "2026-12-21",
     });
     router.update({
       ...router.options,

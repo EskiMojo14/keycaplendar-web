@@ -59,7 +59,11 @@ days the days left replace **Live**, counting the end date, so a group buy
 ending today has one day left; the symbol is then labelled **Live** for
 assistive technology. The detail page shows the same indicator in
 place of the **Live** status chip. The count uses the UTC date, as the view does
-when it derives status.
+when it derives status. Server rendering and hydration use the date the root
+loader rendered with, so cached HTML hydrates without a mismatch; the browser's
+date then takes over and updates at UTC midnight (`useUtcToday`). Once the end
+date has passed, the indicator hides even if cached data still reports the
+group buy as live.
 Keyset details show **Cherry** in the profile specification when the profile's
 `cherry` flag is set; otherwise they show its name. The set title retains the
 profile name in both cases.

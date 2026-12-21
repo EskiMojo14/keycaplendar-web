@@ -45,6 +45,13 @@ export const LastDay = meta.story({
   },
 });
 
+export const Ended = meta.story({
+  args: { keyset: { status: "ongoing", gb_end: endInDays(0) } },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByText(/^Live|left$/)).not.toBeInTheDocument();
+  },
+});
+
 export const NotLive = meta.story({
   args: { keyset: { status: "future", gb_end: endInDays(3) } },
   play: async ({ canvas }) => {

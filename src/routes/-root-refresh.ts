@@ -41,7 +41,8 @@ export function setupRootRefresh({ router, queryClient }: RootRefreshOptions) {
     // Compare by value: hydrated loader data and the hydrated cache are separate objects.
     const preferencesChanged =
       cachedPreferences !== undefined &&
-      replaceEqualDeep(root.loaderData, cachedPreferences) !== root.loaderData;
+      replaceEqualDeep(root.loaderData?.preferences, cachedPreferences) !==
+        root.loaderData?.preferences;
     if (!accountChanged && !preferencesChanged) return;
 
     router.invalidate().catch((error: unknown) => {
