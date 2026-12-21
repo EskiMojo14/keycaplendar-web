@@ -8,6 +8,7 @@ import { ManagePage } from "#/routes/_signed-in/manage/index.e2e.model";
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
 import { Snackbar } from "#/shared/components/snackbar/index.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
+import { wait } from "#/utils";
 import {
   adminFixtures,
   authenticationFixtures,
@@ -495,7 +496,7 @@ adminTest(
 
     network.use(
       http.post("*/rest/v1/rpc/grant_editor", async () => {
-        await new Promise((resolve) => setTimeout(resolve, 750));
+        await wait(750);
         return passthrough();
       }),
     );
@@ -681,7 +682,7 @@ adminTest.describe("independent search scenarios", () => {
           const body = await request.json();
           if (body.p_query === "no-such-list-us") {
             firstSearchStarted = true;
-            await new Promise((resolve) => setTimeout(resolve, 800));
+            await wait(800);
           }
           return passthrough();
         },

@@ -213,12 +213,10 @@ catalogueTest(
     const result = page.getByRole("main").locator('a[href^="/keysets/"]').nth(15);
     await result.scrollIntoViewIfNeeded();
     await expect.poll(() => scroller.evaluate((element) => element.scrollTop)).toBeGreaterThan(400);
-    await page.evaluate(
-      () =>
-        new Promise<void>((resolve) =>
-          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
-        ),
-    );
+    await page.evaluate(async () => {
+      await new Promise(requestAnimationFrame);
+      await new Promise(requestAnimationFrame);
+    });
     const resultPosition = await scroller.evaluate((element) => element.scrollTop);
 
     await result.click();

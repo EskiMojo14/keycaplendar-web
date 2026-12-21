@@ -15,6 +15,7 @@ import { RadioButton } from "#/shared/components/radio-button";
 import { Switch } from "#/shared/components/switch";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TopAppBar } from "#/shared/components/top-app-bar";
+import { wait } from "#/utils";
 
 import {
   ExpandableListItem,
@@ -539,7 +540,7 @@ test("single selection starts at the selected option and uses keyboard selection
   await expect.element(page.getByRole("option", { name: "Dog Friendly" })).toHaveFocus();
   await userEvent.keyboard("c");
   // A fresh typeahead sequence matches the headline rather than the leading icon.
-  await new Promise((resolve) => setTimeout(resolve, 550));
+  await wait(550);
   await userEvent.keyboard("c");
   await expect.element(page.getByRole("option", { name: "Cat" })).toHaveFocus();
 });

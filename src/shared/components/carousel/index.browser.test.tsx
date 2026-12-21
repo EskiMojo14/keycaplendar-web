@@ -578,9 +578,8 @@ test("releasing outside the carousel does not start a drag on later hover", asyn
   ]);
   const leftBeforeHover = lake.getBoundingClientRect().left;
   await userEvent.pointer({ coords: { x: bounds.right - 60, y: start.y } });
-  await new Promise<void>((resolve) => {
-    requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
-  });
+  await new Promise(requestAnimationFrame);
+  await new Promise(requestAnimationFrame);
   expect(lake.getBoundingClientRect().left).toBeCloseTo(leftBeforeHover, 1);
 });
 
@@ -642,9 +641,8 @@ test("an item's caption remains visible while dragging resizes it", async () => 
   const end = { x: start.x - 40, y: start.y };
   await userEvent.pointer({ coords: start, keys: "[MouseLeft>]" });
   await userEvent.pointer({ coords: end });
-  await new Promise<void>((resolve) => {
-    requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
-  });
+  await new Promise(requestAnimationFrame);
+  await new Promise(requestAnimationFrame);
   await expect.element(page.getByText("Lake caption")).toBeVisible();
   await userEvent.pointer("[/MouseLeft]");
 });

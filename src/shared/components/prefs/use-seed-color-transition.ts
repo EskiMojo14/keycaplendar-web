@@ -26,14 +26,13 @@ export async function loadSeedPalette(seedColor: string, accentColor?: string | 
       stylesheet = link;
       link.rel = "stylesheet";
       link.href = href;
-      const loaded = new Promise<void>((resolve, reject) => {
-        unsubscribe = radEventListeners(link, {
-          load: () => resolve(),
-          error: () => reject(new Error("Could not load the seed colour stylesheet.")),
-        });
+      const loaded = Promise.withResolvers<void>();
+      unsubscribe = radEventListeners(link, {
+        load: () => loaded.resolve(),
+        error: () => loaded.reject(new Error("Could not load the seed colour stylesheet.")),
       });
       document.head.append(link);
-      await loaded;
+      await loaded.promise;
     }
   } finally {
     unsubscribe?.();

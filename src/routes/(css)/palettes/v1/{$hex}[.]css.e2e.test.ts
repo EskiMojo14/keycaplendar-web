@@ -59,12 +59,11 @@ test("serves a scoped, immutable stylesheet with a custom tertiary seed", async 
       const link = document.createElement("link");
       link.rel = "stylesheet";
       link.href = `/palettes/v1/${seed}/${accent}.css`;
-      const loaded = new Promise((resolve, reject) => {
-        link.addEventListener("load", resolve, { once: true });
-        link.addEventListener("error", reject, { once: true });
-      });
+      const loaded = Promise.withResolvers();
+      link.addEventListener("load", loaded.resolve, { once: true });
+      link.addEventListener("error", loaded.reject, { once: true });
       document.head.append(link);
-      await loaded;
+      await loaded.promise;
       return ["standard", "medium", "high"].map((contrast) => {
         const wrapper = document.createElement("div");
         wrapper.dataset.contrast = contrast;
@@ -101,12 +100,11 @@ test("applies the palette for each theme and contrast", async ({ page }) => {
     const link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = `/palettes/v1/${paletteHex}.css`;
-    const loaded = new Promise((resolve, reject) => {
-      link.addEventListener("load", resolve, { once: true });
-      link.addEventListener("error", reject, { once: true });
-    });
+    const loaded = Promise.withResolvers();
+    link.addEventListener("load", loaded.resolve, { once: true });
+    link.addEventListener("error", loaded.reject, { once: true });
     document.head.append(link);
-    await loaded;
+    await loaded.promise;
   }, hex);
 
   const cases = [

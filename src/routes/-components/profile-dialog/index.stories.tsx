@@ -221,7 +221,7 @@ export const SaveError = meta.story({
 
 export const Saving = meta.story({
   beforeEach() {
-    mocked(updateProfileFn).mockReturnValue(new Promise(() => {}));
+    mocked(updateProfileFn).mockReturnValue(Promise.withResolvers<never>().promise);
   },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
