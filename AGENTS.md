@@ -111,6 +111,14 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
 - Prefer `promiseAllKeyed` from `#/utils` over `Promise.all` unless result order
   is important.
 
+## Creating promises
+
+- Prefer an existing promise API, such as `events.once` or `wait` from
+  `#/utils`, over adapting callbacks yourself.
+- Otherwise, prefer `Promise.withResolvers()` to the `new Promise` constructor.
+  Keep `new Promise` only for one-line adapters, such as
+  `new Promise(requestAnimationFrame)`.
+
 ## Inline code
 
 - Use the `code` helper from `#/utils` for authored code strings, including
