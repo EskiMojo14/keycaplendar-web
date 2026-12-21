@@ -105,7 +105,14 @@ keyset shows, with or without its revision and its heading's material, so
 `MT3 PBT Susuwatari`, `MT3 Susuwatari` and `SA Pulse r3.10` all match
 exactly. A material alone matches only keysets whose heading names it.
 
-Launch-month grouping keeps month, quarter and year buckets distinct. A set
+Launch-month grouping keeps month, quarter and year buckets distinct. An
+imprecise launch follows the more precise launches within its period, in
+either direction: ascending order compares a period's last day and descending
+order its first day, with finer precision first on a tie. Ascending groups run
+March, Q1, April and so on, ending with December, Q4 and the year; descending
+groups run December, Q4 2026 and so on, ending with January, Q1 and the year.
+Sorting by launch orders sets the same way, so a month-precision set follows
+the day-precision sets of its month. A set
 with several designers has one occurrence per designer, but every card or row
 retains all designer credits. Pagination counts occurrences rather than unique
 sets. A group can continue on the next page; later pages do not reopen earlier
