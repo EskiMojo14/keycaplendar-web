@@ -9,9 +9,9 @@ import {
   expect,
   seedKeysets,
   supabaseFixtures,
+  testDesigners,
 } from "#e2e/fixtures";
 import { createDisposablePromise } from "#test/common/disposable-promise";
-import { katLich } from "#test/common/fixtures/keysets";
 import type { AppSupabaseClient } from "#types/supabase";
 
 import { ExplorePage } from "./{-$tab}.e2e.model";
@@ -54,7 +54,7 @@ async function seedLongResults({
       gb_launch: "2021-01-01",
       thumbnail: "",
       details: "",
-      designers: katLich.designers,
+      designers: testDesigners,
     })),
   );
   return new URLSearchParams({ profiles: JSON.stringify([profile]) });
@@ -92,7 +92,7 @@ catalogueTest(
         thumbnail: "",
         details: "",
         seed_color: "#6750a4",
-        designers: katLich.designers,
+        designers: testDesigners,
       },
     ]);
     await supabaseAdmin
@@ -198,7 +198,7 @@ catalogueTest(
         gb_launch: "2021-01-01",
         thumbnail: "",
         details: "",
-        designers: katLich.designers,
+        designers: testDesigners,
       })),
     );
     await supabaseAdmin
@@ -269,7 +269,7 @@ catalogueTest(
         ic_date: "2020-01-01",
         thumbnail: "",
         details: "",
-        designers: katLich.designers,
+        designers: testDesigners,
       })),
     );
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -496,7 +496,7 @@ catalogueTest(
         ic_date: "2020-01-01",
         thumbnail: "",
         details: "",
-        designers: katLich.designers,
+        designers: testDesigners,
       })),
     );
     const captures: Array<Array<string>> = [];
@@ -905,7 +905,7 @@ signedInTest(
         ic_date: "2020-01-01",
         thumbnail: "",
         details: "",
-        designers: ["eskimojo"],
+        designers: testDesigners,
       })),
     );
     await supabaseAdmin

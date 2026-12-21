@@ -1,8 +1,7 @@
 import * as crypto from "node:crypto";
 
 import { keysetColumns, keysetsQuery, searchKeysetsQuery, type Keyset } from "#/shared/lib/keysets";
-import { expect, seedKeysets, supabaseFixtures, test as base } from "#e2e/fixtures";
-import { katLich } from "#test/common/fixtures/keysets";
+import { expect, seedKeysets, supabaseFixtures, test as base, testDesigners } from "#e2e/fixtures";
 
 const test = base.extend(supabaseFixtures);
 
@@ -65,7 +64,7 @@ test("searches keysets and related designers and colours through the Data API", 
       ic_date: "2026-01-01",
       thumbnail: "thumbnail",
       details: "",
-      designers: katLich.designers,
+      designers: testDesigners,
     },
   ]);
   await admin
@@ -97,7 +96,7 @@ test("searches keysets and related designers and colours through the Data API", 
       expect.arrayContaining([designer, collaborator]),
     );
     expect(keysets.find(({ id }) => id === firstId)?.designers).toHaveLength(2);
-    expect(keysets.find(({ id }) => id === secondId)?.designers).toEqual(katLich.designers);
+    expect(keysets.find(({ id }) => id === secondId)?.designers).toEqual(testDesigners);
     expect(keysets.find(({ id }) => id === firstId)?.keyset_colors).toEqual([
       {
         system_name: colorSystem,
@@ -183,7 +182,7 @@ test("ranks name matches ahead of related matches before limiting results", asyn
       ic_date: "2026-01-01",
       thumbnail: "",
       details: "",
-      designers: katLich.designers,
+      designers: testDesigners,
     },
     {
       id: ids.prefix,
@@ -192,7 +191,7 @@ test("ranks name matches ahead of related matches before limiting results", asyn
       ic_date: "2026-01-01",
       thumbnail: "",
       details: "",
-      designers: katLich.designers,
+      designers: testDesigners,
     },
     {
       id: ids.exact,
@@ -201,7 +200,7 @@ test("ranks name matches ahead of related matches before limiting results", asyn
       ic_date: "2026-01-01",
       thumbnail: "",
       details: "",
-      designers: katLich.designers,
+      designers: testDesigners,
     },
   ]);
 
@@ -258,7 +257,7 @@ test("finds misspelled names after literal matches", async ({
       ic_date: "2026-01-01",
       thumbnail: "",
       details: "",
-      designers: katLich.designers,
+      designers: testDesigners,
     },
     {
       id: typoId,
@@ -267,7 +266,7 @@ test("finds misspelled names after literal matches", async ({
       ic_date: "2026-01-01",
       thumbnail: "",
       details: "",
-      designers: katLich.designers,
+      designers: testDesigners,
     },
     {
       id: unrelatedId,
@@ -276,7 +275,7 @@ test("finds misspelled names after literal matches", async ({
       ic_date: "2026-01-01",
       thumbnail: "",
       details: "",
-      designers: katLich.designers,
+      designers: testDesigners,
     },
   ]);
 

@@ -6,11 +6,12 @@ import type { KeysetGridEntry } from "#/routes/(keysets)/-components/keyset-grou
 import { keysetSearchOptions } from "#/routes/(keysets)/search/-queries";
 import { savedSetsOptions } from "#/routes/_signed-in/my-sets/-queries";
 import {
+  test as base,
   expect,
   seedKeysets,
   supabaseFixtures,
+  testDesigners,
   testUserFixtures,
-  test as base,
 } from "#e2e/fixtures";
 
 const test = base.extend(supabaseFixtures).extend(testUserFixtures);
@@ -53,7 +54,7 @@ test("vendor grouping deduplicates listings and sorts by the first vendor before
       ic_date: "2020-01-01",
       thumbnail: "",
       details: "",
-      designers: ["eskimojo"],
+      designers: testDesigners,
     })),
   );
   await admin

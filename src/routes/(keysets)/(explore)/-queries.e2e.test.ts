@@ -5,11 +5,12 @@ import { QueryClient } from "@tanstack/react-query";
 import { keysetResultsOptions } from "#/routes/(keysets)/-result-queries";
 import { AutocompleteField } from "#/shared/components/text-field/autocomplete-field/index.e2e.model";
 import {
-  seedKeysets,
-  supabaseFixtures,
-  testUserFixtures,
   test as base,
   expect,
+  seedKeysets,
+  supabaseFixtures,
+  testDesigners,
+  testUserFixtures,
 } from "#e2e/fixtures";
 
 import { catalogueColourOptions, catalogueFilterOptions, exploreKeysetsOptions } from "./-queries";
@@ -181,7 +182,7 @@ test("colour filters match exact systems before counting and pagination", async 
       ic_date: "2020-01-01",
       thumbnail: "",
       details: "",
-      designers: ["eskimojo"],
+      designers: testDesigners,
     })),
   );
   await supabaseAdmin
@@ -272,7 +273,7 @@ test("Explore filters statuses and pages in the requested order", async ({
       gb_launch: index === 50 || index === 52 ? null : "2025-01-01",
       thumbnail: "",
       details: "",
-      designers: ["eskimojo"],
+      designers: testDesigners,
     })),
   );
   await supabaseAdmin
@@ -386,7 +387,7 @@ test("saved filters combine categories before pagination and respect account and
       ic_date: "2020-01-01",
       thumbnail: "",
       details: "",
-      designers: ["eskimojo"],
+      designers: testDesigners,
     })),
   );
   await supabaseAdmin
@@ -482,7 +483,7 @@ test("profile filters apply before group counts and pagination", async ({
       gb_launch: "2025-01-01",
       thumbnail: "",
       details: "",
-      designers: ["eskimojo"],
+      designers: testDesigners,
     })),
   );
   const client = new QueryClient();
@@ -673,7 +674,7 @@ test("Any Cherry follows profile tags before grouping and pagination", async ({
       ic_date: "2020-01-01",
       thumbnail: "",
       details: "",
-      designers: ["eskimojo"],
+      designers: testDesigners,
     })),
   );
   const client = new QueryClient();
@@ -737,7 +738,7 @@ test("shipping filters include unknown status as unshipped before counts and pag
       ic_date: "2020-01-01",
       thumbnail: "",
       details: "",
-      designers: ["eskimojo"],
+      designers: testDesigners,
     })),
   );
   await supabaseAdmin.from("keysets").update({ shipped: true }).eq("id", ids[0]!).throwOnError();
@@ -826,7 +827,7 @@ test("listing filters match one listing and count matching vendor occurrences be
       ic_date: "2020-01-01",
       thumbnail: "",
       details: "",
-      designers: ["eskimojo"],
+      designers: testDesigners,
     })),
   );
   await admin

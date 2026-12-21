@@ -7,19 +7,20 @@ import { KeysetDetailPages } from "#/routes/(keysets)/keysets/$id.{-$displayName
 import { StatisticsPage } from "#/routes/statistics/$tab.e2e.model";
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
+import type { KeysetDetailData } from "#/shared/lib/keysets";
 import { code } from "#/utils";
 import {
   authenticationFixtures,
   createTest,
   expect,
   seedKeysets,
+  seedOwnKeyset as seedOwnKeysetFixture,
   supabaseFixtures,
+  testDesigners,
 } from "#e2e/fixtures";
 import { mockServerFn } from "#e2e/fixtures/msw";
 import { serverFns } from "#e2e/fixtures/server-fns.gen";
 import { createDisposablePromise } from "#test/common/disposable-promise";
-import { katLich, wsMizu } from "#test/common/fixtures/keysets";
-import type { AppSupabaseClient } from "#types/supabase";
 
 import { SearchPage } from "./index.e2e.model";
 
@@ -34,46 +35,57 @@ const catalogueTest = test.extend(supabaseFixtures);
 const authenticatedTest = test.extend(authenticationFixtures).extend(supabaseFixtures);
 const ownSeedColour = "#2e516b";
 
-/**
- * Seeds a keyset whose name no catalogue shares, so a test's searches and
- * seed colour do not depend on which catalogue the local database holds.
- */
-async function seedOwnKeyset({
-  admin,
-  testStack,
-  profile = `Own ${crypto.randomUUID()}`,
-}: {
-  admin: AppSupabaseClient;
-  testStack: AsyncDisposableStack;
-  profile?: string;
-}) {
-  const id = `own-${crypto.randomUUID()}`;
-  const colorway = `Set ${crypto.randomUUID()}`;
-  testStack.defer(async () => {
-    await admin.from("profiles").delete().eq("name", profile).throwOnError();
-  });
-  testStack.defer(async () => {
-    await admin.from("keysets").delete().eq("id", id).throwOnError();
-  });
-  await admin.from("profiles").insert({ name: profile }).throwOnError();
-  await seedKeysets([
-    {
-      id,
-      profile,
-      colorway,
-      ic_date: "2024-07-10",
-      thumbnail: "https://example.test/own-keyset.png",
-      details: "https://example.test/own-keyset",
-      seed_color: ownSeedColour,
-      designers: katLich.designers,
-    },
-  ]);
-  return { id, colorway, name: `${profile} ${colorway}` };
+/** Seeds a keyset of the test's own, with a known seed colour. */
+function seedOwnKeyset(options: Parameters<typeof seedOwnKeysetFixture>[0]) {
+  return seedOwnKeysetFixture({ seedColour: ownSeedColour, ...options });
 }
+
+/** A search result that mocked searches return; it is not in the database. */
+const mockedResult = {
+  id: "mocked-result",
+  short_id: "mockedresult",
+  profile: "Mocked",
+  profile_info: { cherry: false },
+  sculpt: null,
+  colorway: "Result",
+  designers: [...testDesigners],
+  ic_date: "2024-07-10",
+  gb_launch: null,
+  gb_launch_precision: "day",
+  gb_end: null,
+  status: "ic",
+  status_override: null,
+  thumbnail: "",
+  details: "https://example.test/mocked-result",
+  sales_graph: null,
+  sales_graph_third_party: null,
+  notes: null,
+  shipped: false,
+  manufacturer: null,
+  material: null,
+  non_default_material: null,
+  revision: null,
+  seed_color: null,
+  keyset_colors: [],
+  listings: [],
+  kit_prices: [],
+  supplemental_images: [],
+  eta: null,
+  eta_precision: null,
+  original_eta: null,
+  original_eta_precision: null,
+  ship_date: null,
+  ship_date_precision: null,
+  created_at: "2024-07-10T00:00:00.000Z",
+  updated_at: "2024-07-10T00:00:00.000Z",
+  group_count: 1,
+} satisfies KeysetDetailData & { group_count: number };
+const mockedResultName = `${mockedResult.profile} ${mockedResult.colorway}`;
 
 catalogueTest(
   "entering search focuses its input without stealing focus on sort changes",
-  async ({ page, statisticsPage }) => {
+  async ({ page, statisticsPage, supabaseAdmin, testStack }) => {
+    const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack });
     await page.goto("/");
     await page.getByRole("link", { name: "Search", exact: true }).click();
     const search = page.getByRole("searchbox", { name: "Search keysets" });
@@ -81,8 +93,8 @@ catalogueTest(
     await page.keyboard.press("Tab");
     await page.keyboard.press("Shift+Tab");
     await expect(search).toBeFocused();
-    await search.fill("Mizu");
-    await expect(page.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
+    await search.fill(keyset.colorway);
+    await expect(page.getByRole("heading", { name: keyset.name })).toBeVisible();
     const sort = page.getByRole("button", { name: "Sort", exact: true });
     await sort.click();
     const sortBy = page.getByRole("combobox", { name: "Sort by" });
@@ -90,8 +102,8 @@ catalogueTest(
     await page.getByRole("option", { name: "Name", exact: true }).click();
     await expect(page).toHaveURL(/sortBy=name/);
     await expect(search).not.toBeFocused();
-    await page.getByRole("link", { name: "WS Mizu", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "WS Mizu", level: 1 })).toBeFocused();
+    await page.getByRole("link", { name: keyset.name, exact: true }).click();
+    await expect(page.getByRole("heading", { name: keyset.name, level: 1 })).toBeFocused();
     await page.goBack();
     await expect(page.getByRole("main")).toBeFocused();
     await page.getByRole("link", { name: "Statistics", exact: true }).click();
@@ -102,25 +114,38 @@ catalogueTest(
   },
 );
 
-catalogueTest("signed-out search results offer to share or open each set", async ({ page }) => {
-  await page.goto("/search?query=Mizu");
-  await expect(page.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
-  await expect(page.getByRole("button", { name: /^(Share|Copy link to) WS Mizu$/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Open page for WS Mizu" })).toHaveAttribute(
-    "href",
-    wsMizu.details,
-  );
-  await expect(page.getByRole("button", { name: "Favourite WS Mizu" })).toHaveCount(0);
-});
+catalogueTest(
+  "signed-out search results offer to share or open each set",
+  async ({ page, supabaseAdmin, testStack }) => {
+    const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack });
+    await page.goto(`/search?query=${encodeURIComponent(keyset.colorway)}`);
+    await expect(page.getByRole("heading", { name: keyset.name })).toBeVisible();
+    await expect(
+      page.getByRole("button", {
+        name: new RegExp(`^(Share|Copy link to) ${RegExp.escape(keyset.name)}$`),
+      }),
+    ).toBeVisible();
+    await expect(page.getByRole("link", { name: `Open page for ${keyset.name}` })).toHaveAttribute(
+      "href",
+      keyset.details,
+    );
+    await expect(page.getByRole("button", { name: `Favourite ${keyset.name}` })).toHaveCount(0);
+  },
+);
 
-catalogueTest("keyset specifications show the profile or Cherry", async ({ page }) => {
-  await page.goto(`/keysets/${katLich.id}/KAT%20Lich`);
-  await expect(page.getByRole("definition").filter({ hasText: "KAT" })).toBeVisible();
+catalogueTest(
+  "keyset specifications show the profile or Cherry",
+  async ({ page, supabaseAdmin, testStack }) => {
+    const profiled = await seedOwnKeyset({ admin: supabaseAdmin, testStack });
+    const cherry = await seedOwnKeyset({ admin: supabaseAdmin, testStack, cherry: true });
+    await page.goto(`/keysets/${profiled.id}`);
+    await expect(page.getByRole("definition").filter({ hasText: profiled.profile })).toBeVisible();
 
-  await page.goto(`/keysets/${wsMizu.id}/WS%20Mizu`);
-  await expect(page.getByRole("heading", { name: "WS Mizu", level: 1 })).toBeVisible();
-  await expect(page.getByRole("definition").filter({ hasText: "Cherry" })).toBeVisible();
-});
+    await page.goto(`/keysets/${cherry.id}`);
+    await expect(page.getByRole("heading", { name: cherry.name, level: 1 })).toBeVisible();
+    await expect(page.getByRole("definition").filter({ hasText: "Cherry" })).toBeVisible();
+  },
+);
 
 catalogueTest(
   "the detail seed action saves colours without leaving the keyset",
@@ -176,24 +201,28 @@ for (const fallback of ["reduced motion", "no View Transitions support"] as cons
 
 catalogueTest(
   "search honours list view and returns to the grouped list",
-  async ({ page, context, baseURL }) => {
+  async ({ page, context, baseURL, supabaseAdmin, testStack }) => {
+    const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack });
     await context.addCookies([{ name: "keycaplendar-view", value: "list", url: baseURL }]);
-    await page.goto("/search?query=Mizu&sortBy=name&groupBy=profile");
-    const group = page.getByRole("list", { name: "WS" });
-    const link = group.getByRole("link", { name: "WS Mizu", exact: true });
+    await page.goto(
+      `/search?query=${encodeURIComponent(keyset.colorway)}&sortBy=name&groupBy=profile`,
+    );
+    const group = page.getByRole("list", { name: keyset.profile });
+    const link = group.getByRole("link", { name: keyset.name, exact: true });
     await expect(link).toBeVisible();
-    await expect(group.getByRole("link", { name: "Open page for WS Mizu" })).toBeVisible();
+    await expect(group.getByRole("link", { name: `Open page for ${keyset.name}` })).toBeVisible();
     await link.click();
-    await expect(page.getByRole("heading", { name: "WS Mizu", level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: keyset.name, level: 1 })).toBeVisible();
     await page.goBack();
-    await expect(page.getByRole("list", { name: "WS" })).toBeVisible();
+    await expect(page.getByRole("list", { name: keyset.profile })).toBeVisible();
   },
 );
 
 catalogueTest(
   "detail Open page link opens the stored website without leaving the application",
-  async ({ page }) => {
-    await page.context().route(wsMizu.details, (route) =>
+  async ({ page, supabaseAdmin, testStack }) => {
+    const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack });
+    await page.context().route(keyset.details, (route) =>
       route.fulfill({
         contentType: "text/html",
         body: code.html`
@@ -202,19 +231,19 @@ catalogueTest(
         `,
       }),
     );
-    await page.goto("/search?query=Mizu");
-    const card = page.getByRole("article", { name: "WS Mizu" });
-    await expect(card.getByRole("link", { name: "Open page for WS Mizu" })).toHaveAttribute(
+    await page.goto(`/search?query=${encodeURIComponent(keyset.colorway)}`);
+    const card = page.getByRole("article", { name: keyset.name });
+    await expect(card.getByRole("link", { name: `Open page for ${keyset.name}` })).toHaveAttribute(
       "href",
-      wsMizu.details,
+      keyset.details,
     );
-    await card.getByRole("link", { name: "WS Mizu", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "WS Mizu", level: 1 })).toBeVisible();
+    await card.getByRole("link", { name: keyset.name, exact: true }).click();
+    await expect(page.getByRole("heading", { name: keyset.name, level: 1 })).toBeVisible();
     const detailUrl = page.url();
     const detailPopup = page.waitForEvent("popup");
     await page.getByRole("link", { name: "Open page" }).click();
     const detailWebsite = await detailPopup;
-    await expect(detailWebsite).toHaveURL(wsMizu.details);
+    await expect(detailWebsite).toHaveURL(keyset.details);
     await expect(detailWebsite).toHaveTitle("Keyset website");
     const detailWebsiteContext = await detailWebsite.evaluate(() => ({
       hasOpener: window.opener !== null,
@@ -239,25 +268,26 @@ test("shows initial loading before the first search results", async ({
     http.post("*/rest/v1/rpc/keyset_results", async () => {
       requestStarted.resolve();
       await response.promise;
-      return HttpResponse.json([{ ...katLich, thumbnail: "", seed_color: null, group_count: 1 }]);
+      return HttpResponse.json([mockedResult]);
     }),
   );
   await page.clock.install();
-  await page.getByRole("searchbox", { name: "Search keysets" }).fill("Lich");
+  await page.getByRole("searchbox", { name: "Search keysets" }).fill(mockedResult.colorway);
   await page.clock.fastForward(300);
   await requestStarted.promise;
   await expect(page.getByRole("progressbar", { name: "Loading keysets…" })).toBeVisible();
   response.resolve();
-  await expect(page.getByRole("heading", { name: "KAT Lich" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: mockedResultName })).toBeVisible();
   await page.clock.fastForward(500);
   await expect(page.getByRole("progressbar")).toHaveCount(0);
 });
 
 catalogueTest(
   "keeps search progress visible briefly after a fast search",
-  async ({ page, network, testStack }) => {
-    await page.goto("/search?query=Mizu");
-    await expect(page.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
+  async ({ page, network, supabaseAdmin, testStack }) => {
+    const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack });
+    await page.goto(`/search?query=${encodeURIComponent(keyset.colorway)}`);
+    await expect(page.getByRole("heading", { name: keyset.name })).toBeVisible();
     const requestStarted = Promise.withResolvers<void>();
     const response = Promise.withResolvers<void>();
     testStack.defer(() => response.resolve());
@@ -265,18 +295,18 @@ catalogueTest(
       http.post("*/rest/v1/rpc/keyset_results", async () => {
         requestStarted.resolve();
         await response.promise;
-        return HttpResponse.json([{ ...katLich, thumbnail: "", seed_color: null, group_count: 1 }]);
+        return HttpResponse.json([mockedResult]);
       }),
     );
     await page.clock.pauseAt(new Date());
-    await page.getByRole("searchbox", { name: "Search keysets" }).fill("Lich");
+    await page.getByRole("searchbox", { name: "Search keysets" }).fill(mockedResult.colorway);
     await page.clock.fastForward(300);
     await requestStarted.promise;
     await page.clock.runFor(1);
     const progress = page.getByRole("progressbar", { name: "Searching…" });
     await expect(progress).toHaveCount(1);
     response.resolve();
-    await expect(page.getByRole("heading", { name: "KAT Lich" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: mockedResultName })).toBeVisible();
     await page.clock.fastForward(498);
     await expect(progress).toHaveCount(1);
     await page.clock.fastForward(2);
@@ -286,9 +316,10 @@ catalogueTest(
 
 catalogueTest(
   "keeps previous search results visible while the next search loads",
-  async ({ page, network, testStack }) => {
-    await page.goto("/search?query=Mizu");
-    await expect(page.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
+  async ({ page, network, supabaseAdmin, testStack }) => {
+    const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack });
+    await page.goto(`/search?query=${encodeURIComponent(keyset.colorway)}`);
+    await expect(page.getByRole("heading", { name: keyset.name })).toBeVisible();
     const requestStarted = Promise.withResolvers<void>();
     const response = Promise.withResolvers<void>();
     testStack.defer(() => response.resolve());
@@ -296,30 +327,31 @@ catalogueTest(
       http.post("*/rest/v1/rpc/keyset_results", async () => {
         requestStarted.resolve();
         await response.promise;
-        return HttpResponse.json([{ ...katLich, thumbnail: "", seed_color: null, group_count: 1 }]);
+        return HttpResponse.json([mockedResult]);
       }),
     );
     await page.clock.install();
-    await page.getByRole("searchbox", { name: "Search keysets" }).fill("Lich");
+    await page.getByRole("searchbox", { name: "Search keysets" }).fill(mockedResult.colorway);
     await page.clock.fastForward(300);
     await requestStarted.promise;
     await page.clock.fastForward(2000);
-    await expect(page.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: keyset.name })).toBeVisible();
     await expect(page.getByRole("progressbar", { name: "Loading page" })).toHaveCount(0);
     await expect(page.getByRole("progressbar", { name: "Loading keysets…" })).toHaveCount(0);
     await expect(page.getByRole("progressbar", { name: "Searching…" })).toHaveCount(1);
     response.resolve();
-    await expect(page.getByRole("heading", { name: "KAT Lich" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "WS Mizu" })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: mockedResultName })).toBeVisible();
+    await expect(page.getByRole("heading", { name: keyset.name })).toHaveCount(0);
     await expect(page.getByRole("progressbar", { name: "Searching…" })).toHaveCount(0);
   },
 );
 
 catalogueTest(
   "keeps search results visible while a new sort order loads",
-  async ({ page, network, testStack }) => {
-    await page.goto("/search?query=Mizu");
-    await expect(page.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
+  async ({ page, network, supabaseAdmin, testStack }) => {
+    const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack });
+    await page.goto(`/search?query=${encodeURIComponent(keyset.colorway)}`);
+    await expect(page.getByRole("heading", { name: keyset.name })).toBeVisible();
     const requestStarted = Promise.withResolvers<void>();
     const response = Promise.withResolvers<void>();
     testStack.defer(() => response.resolve());
@@ -327,7 +359,7 @@ catalogueTest(
       http.post("*/rest/v1/rpc/keyset_results", async () => {
         requestStarted.resolve();
         await response.promise;
-        return HttpResponse.json([{ ...katLich, thumbnail: "", seed_color: null, group_count: 1 }]);
+        return HttpResponse.json([mockedResult]);
       }),
     );
     await page.clock.install();
@@ -336,37 +368,42 @@ catalogueTest(
     await page.getByRole("option", { name: "Name", exact: true }).click();
     await requestStarted.promise;
     await page.clock.fastForward(2000);
-    await expect(page.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: keyset.name })).toBeVisible();
     await expect(page.getByRole("progressbar", { name: "Loading page" })).toHaveCount(0);
     await expect(page.getByRole("progressbar", { name: "Loading keysets…" })).toHaveCount(0);
     await expect(page.getByRole("progressbar", { name: "Searching…" })).toHaveCount(1);
     response.resolve();
-    await expect(page.getByRole("heading", { name: "KAT Lich" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "WS Mizu" })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: mockedResultName })).toBeVisible();
+    await expect(page.getByRole("heading", { name: keyset.name })).toHaveCount(0);
     await expect(page.getByRole("progressbar", { name: "Searching…" })).toHaveCount(0);
   },
 );
 
-catalogueTest("reports an error if the next search fails", async ({ page, network }) => {
-  await page.goto("/search?query=Mizu");
-  await expect(page.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
-  network.use(
-    http.post("*/rest/v1/rpc/keyset_results", () =>
-      HttpResponse.json({ message: "Unavailable" }, { status: 503 }),
-    ),
-  );
-  await page.getByRole("searchbox", { name: "Search keysets" }).fill("Lich");
-  await expect(
-    page.getByRole("heading", { name: "Search results could not be loaded" }),
-  ).toBeVisible();
-  await expect(page.getByRole("button", { name: "Retry search" })).toBeVisible();
-});
+catalogueTest(
+  "reports an error if the next search fails",
+  async ({ page, network, supabaseAdmin, testStack }) => {
+    const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack });
+    await page.goto(`/search?query=${encodeURIComponent(keyset.colorway)}`);
+    await expect(page.getByRole("heading", { name: keyset.name })).toBeVisible();
+    network.use(
+      http.post("*/rest/v1/rpc/keyset_results", () =>
+        HttpResponse.json({ message: "Unavailable" }, { status: 503 }),
+      ),
+    );
+    await page.getByRole("searchbox", { name: "Search keysets" }).fill(mockedResult.colorway);
+    await expect(
+      page.getByRole("heading", { name: "Search results could not be loaded" }),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Retry search" })).toBeVisible();
+  },
+);
 
 catalogueTest(
   "clearing a pending search does not restore its results",
-  async ({ page, network, testStack }) => {
-    await page.goto("/search?query=Mizu");
-    await expect(page.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
+  async ({ page, network, supabaseAdmin, testStack }) => {
+    const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack });
+    await page.goto(`/search?query=${encodeURIComponent(keyset.colorway)}`);
+    await expect(page.getByRole("heading", { name: keyset.name })).toBeVisible();
     const requestStarted = Promise.withResolvers<void>();
     const response = Promise.withResolvers<void>();
     const responseSent = Promise.withResolvers<void>();
@@ -376,11 +413,11 @@ catalogueTest(
         requestStarted.resolve();
         await response.promise;
         responseSent.resolve();
-        return HttpResponse.json([{ ...katLich, thumbnail: "", seed_color: null, group_count: 1 }]);
+        return HttpResponse.json([mockedResult]);
       }),
     );
     await page.clock.install();
-    await page.getByRole("searchbox", { name: "Search keysets" }).fill("Lich");
+    await page.getByRole("searchbox", { name: "Search keysets" }).fill(mockedResult.colorway);
     await page.clock.fastForward(300);
     await requestStarted.promise;
     await page.getByRole("button", { name: "Clear search" }).click();
@@ -390,62 +427,78 @@ catalogueTest(
     ).toBeVisible();
     response.resolve();
     await responseSent.promise;
-    await expect(page.getByRole("heading", { name: "KAT Lich" })).toHaveCount(0);
-    await expect(page.getByRole("heading", { name: "WS Mizu" })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: mockedResultName })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: keyset.name })).toHaveCount(0);
   },
 );
 
-catalogueTest("a card opens its keyset using pointer and keyboard", async ({ page }) => {
-  await page.goto("/search?query=Mizu");
-  const appBar = await page.getByRole("banner").elementHandle();
-  const footer = await page.getByRole("contentinfo").elementHandle();
-  const preferences = await page.getByRole("button", { name: "Preferences" }).elementHandle();
-  if (!appBar || !footer || !preferences) throw new Error("Application shell unavailable.");
-  const card = page.getByRole("article", { name: "WS Mizu" });
-  await card.click({ position: { x: 40, y: 40 } });
-  await expect(page).toHaveURL(`/keysets/${wsMizu.id}/WS%20Mizu`);
-  // Wait for the detail heading: until the detail renders, result cards also show designers.
-  await expect(page.getByRole("heading", { name: "WS Mizu", level: 1 })).toBeVisible();
-  expect(await appBar.evaluate((element) => element.isConnected)).toBe(true);
-  expect(await footer.evaluate((element) => element.isConnected)).toBe(true);
-  expect(await preferences.evaluate((element) => element.isConnected)).toBe(true);
-  await expect(page.getByText("Rensuya", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Go back" }).click();
-  await expect(page).toHaveURL("/search?query=Mizu");
-  expect(await appBar.evaluate((element) => element.isConnected)).toBe(true);
-  expect(await footer.evaluate((element) => element.isConnected)).toBe(true);
-  expect(await preferences.evaluate((element) => element.isConnected)).toBe(true);
-  const link = page.getByRole("link", { name: "WS Mizu", exact: true });
-  await link.focus();
-  await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(`/keysets/${wsMizu.id}/WS%20Mizu`);
-  await expect(page.getByRole("heading", { name: "WS Mizu", level: 1 })).toBeVisible();
-  await page.goBack();
-  await expect(page.getByRole("link", { name: "WS Mizu", exact: true })).toBeVisible();
-});
+catalogueTest(
+  "a card opens its keyset using pointer and keyboard",
+  async ({ page, supabaseAdmin, testStack }) => {
+    const designer = `Designer ${crypto.randomUUID()}`;
+    const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack, designers: [designer] });
+    const searchPath = `/search?query=${encodeURIComponent(keyset.colorway)}`;
+    const detailPath = `/keysets/${keyset.id}/${encodeURIComponent(keyset.name)}`;
+    await page.goto(searchPath);
+    const appBar = await page.getByRole("banner").elementHandle();
+    const footer = await page.getByRole("contentinfo").elementHandle();
+    const preferences = await page.getByRole("button", { name: "Preferences" }).elementHandle();
+    if (!appBar || !footer || !preferences) throw new Error("Application shell unavailable.");
+    const card = page.getByRole("article", { name: keyset.name });
+    await card.click({ position: { x: 40, y: 40 } });
+    await expect(page).toHaveURL(detailPath);
+    // Wait for the detail heading: until the detail renders, result cards also show designers.
+    await expect(page.getByRole("heading", { name: keyset.name, level: 1 })).toBeVisible();
+    expect(await appBar.evaluate((element) => element.isConnected)).toBe(true);
+    expect(await footer.evaluate((element) => element.isConnected)).toBe(true);
+    expect(await preferences.evaluate((element) => element.isConnected)).toBe(true);
+    await expect(page.getByText(designer, { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Go back" }).click();
+    await expect(page).toHaveURL(searchPath);
+    expect(await appBar.evaluate((element) => element.isConnected)).toBe(true);
+    expect(await footer.evaluate((element) => element.isConnected)).toBe(true);
+    expect(await preferences.evaluate((element) => element.isConnected)).toBe(true);
+    const link = page.getByRole("link", { name: keyset.name, exact: true });
+    await link.focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(detailPath);
+    await expect(page.getByRole("heading", { name: keyset.name, level: 1 })).toBeVisible();
+    await page.goBack();
+    await expect(page.getByRole("link", { name: keyset.name, exact: true })).toBeVisible();
+  },
+);
 
-catalogueTest("a directly opened keyset goes back to Explore", async ({ page }) => {
-  await page.goto(`/keysets/${wsMizu.id}`);
-  const back = page.getByRole("button", { name: "Go back" });
-  await back.focus();
-  await page.keyboard.press("Enter");
-  await expect(page).toHaveURL("/");
-});
+catalogueTest(
+  "a directly opened keyset goes back to Explore",
+  async ({ page, supabaseAdmin, testStack }) => {
+    const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack });
+    await page.goto(`/keysets/${keyset.id}`);
+    const back = page.getByRole("button", { name: "Go back" });
+    await back.focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL("/");
+  },
+);
 
-catalogueTest("detail URLs add the current name without using it for lookup", async ({ page }) => {
-  await page.goto(`/keysets/${wsMizu.id}?ref=shared#keyset`);
-  await expect(page).toHaveURL(`/keysets/${wsMizu.id}/WS%20Mizu?ref=shared#keyset`);
-  await expect(page.getByRole("heading", { name: "WS Mizu", level: 1 })).toBeVisible();
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
-    "href",
-    `https://keycaplendar.eskimojo.dev/keysets/${wsMizu.id}/WS%20Mizu`,
-  );
-  await page.goto(`/keysets/${wsMizu.id}/KAT%20Lich`);
-  await expect(page).toHaveURL(`/keysets/${wsMizu.id}/WS%20Mizu`);
-  await expect(page.getByRole("heading", { name: "WS Mizu", level: 1 })).toBeVisible();
-  await page.goto("/keysets/not-a-real-keyset/WS%20Mizu");
-  await expect(page.getByRole("heading", { name: "Page not found", exact: true })).toBeVisible();
-});
+catalogueTest(
+  "detail URLs add the current name without using it for lookup",
+  async ({ page, supabaseAdmin, testStack }) => {
+    const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack });
+    const detailPath = `/keysets/${keyset.id}/${encodeURIComponent(keyset.name)}`;
+    await page.goto(`/keysets/${keyset.id}?ref=shared#keyset`);
+    await expect(page).toHaveURL(`${detailPath}?ref=shared#keyset`);
+    await expect(page.getByRole("heading", { name: keyset.name, level: 1 })).toBeVisible();
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      `https://keycaplendar.eskimojo.dev${detailPath}`,
+    );
+    await page.goto(`/keysets/${keyset.id}/Another%20Name`);
+    await expect(page).toHaveURL(detailPath);
+    await expect(page.getByRole("heading", { name: keyset.name, level: 1 })).toBeVisible();
+    await page.goto(`/keysets/not-a-real-keyset/${encodeURIComponent(keyset.name)}`);
+    await expect(page.getByRole("heading", { name: "Page not found", exact: true })).toBeVisible();
+  },
+);
 
 for (const revision of ["r3.10", "MK II"]) {
   catalogueTest(
@@ -454,21 +507,25 @@ for (const revision of ["r3.10", "MK II"]) {
       const suffix = crypto.randomUUID();
       const id = `revision-${suffix}`;
       const colorway = `Example ${suffix}`;
-      const name = `${wsMizu.profile} ${colorway} ${revision}`;
+      const profile = `Revision ${suffix}`;
+      const name = `${profile} ${colorway} ${revision}`;
       const path = `/keysets/${id}/${encodeURIComponent(name)}`;
       const canonical = `https://keycaplendar.eskimojo.dev${path}`;
+      testStack.defer(async () => {
+        await admin.from("profiles").delete().eq("name", profile).throwOnError();
+      });
       testStack.defer(async () => {
         await admin.from("keysets").delete().eq("id", id).throwOnError();
       });
       await seedKeysets([
         {
           id,
-          profile: wsMizu.profile,
+          profile,
           colorway,
           ic_date: "2026-01-01",
           thumbnail: "",
           details: "",
-          designers: wsMizu.designers,
+          designers: testDesigners,
         },
       ]);
       await admin.from("keysets").update({ revision }).eq("id", id).throwOnError();
@@ -565,21 +622,25 @@ catalogueTest(
     const id = `renamed-${suffix}`;
     const colorway = `Original / 50% + #? café ${suffix}`;
     const latestColorway = `Renamed / 50% + #? café ${suffix}`;
-    const name = `${wsMizu.profile} ${colorway}`;
-    const latestName = `${wsMizu.profile} ${latestColorway}`;
+    const profile = `Renamed ${suffix}`;
+    const name = `${profile} ${colorway}`;
+    const latestName = `${profile} ${latestColorway}`;
     const searchUrl = `/search?query=${suffix}`;
+    testStack.defer(async () => {
+      await admin.from("profiles").delete().eq("name", profile).throwOnError();
+    });
     testStack.defer(async () => {
       await admin.from("keysets").delete().eq("id", id).throwOnError();
     });
     await seedKeysets([
       {
         id,
-        profile: wsMizu.profile,
+        profile,
         colorway,
         ic_date: "2026-01-01",
         thumbnail: "",
         details: "",
-        designers: wsMizu.designers,
+        designers: testDesigners,
       },
     ]);
     await page.goto(searchUrl);
@@ -685,9 +746,10 @@ authenticatedTest(
 
 authenticatedTest(
   "preloads saved-set status before showing the detail toolbar",
-  async ({ page, network }) => {
+  async ({ page, network, supabaseAdmin, testStack }) => {
+    const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack });
     await page.setViewportSize({ width: 390, height: 800 });
-    await page.goto("/search?query=Mizu");
+    await page.goto(`/search?query=${encodeURIComponent(keyset.colorway)}`);
     const requestStarted = Promise.withResolvers<void>();
     using response = createDisposablePromise();
     network.use(
@@ -698,7 +760,7 @@ authenticatedTest(
       }),
     );
 
-    await page.getByRole("link", { name: "WS Mizu", exact: true }).click();
+    await page.getByRole("link", { name: keyset.name, exact: true }).click();
     await requestStarted.promise;
     await expect(page.getByRole("toolbar", { name: "Keyset actions" })).toHaveCount(0);
     response.resolve();
@@ -712,11 +774,12 @@ authenticatedTest(
 
 authenticatedTest(
   "mobile detail keeps the seed action available while saved-set status fails and retries",
-  async ({ page, network }) => {
+  async ({ page, network, supabaseAdmin, testStack }) => {
+    const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack });
     await page.setViewportSize({ width: 390, height: 800 });
     using response = createDisposablePromise();
     let failing = true;
-    await page.goto("/search?query=Mizu");
+    await page.goto(`/search?query=${encodeURIComponent(keyset.colorway)}`);
     network.use(
       http.get("*/rest/v1/user_keysets", async () => {
         await response.promise;
@@ -725,7 +788,7 @@ authenticatedTest(
           : HttpResponse.json([]);
       }),
     );
-    await page.getByRole("link", { name: "WS Mizu", exact: true }).click();
+    await page.getByRole("link", { name: keyset.name, exact: true }).click();
     response.resolve();
     await expect(
       page
@@ -747,18 +810,19 @@ authenticatedTest(
 
 authenticatedTest(
   "detail saved sets persist independently",
-  async ({ page, supabaseAdmin, testUser }) => {
+  async ({ page, supabaseAdmin, testUser, testStack }) => {
+    const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack });
     async function savedCategories() {
       const { data, error } = await supabaseAdmin
         .from("user_keysets")
         .select("category")
         .eq("user_id", testUser.id)
-        .eq("keyset_id", wsMizu.id);
+        .eq("keyset_id", keyset.id);
       if (error) throw error;
       return data.map(({ category }) => category).toSorted();
     }
-    await page.goto("/search?query=Mizu");
-    await page.getByRole("link", { name: "WS Mizu", exact: true }).click();
+    await page.goto(`/search?query=${encodeURIComponent(keyset.colorway)}`);
+    await page.getByRole("link", { name: keyset.name, exact: true }).click();
     const favourite = page.getByRole("button", { name: "Favourite", exact: true });
     const bought = page.getByRole("button", { name: "Bought", exact: true });
     const hidden = page.getByRole("button", { name: "Hidden", exact: true });
@@ -869,7 +933,7 @@ authenticatedTest(
         ic_date: "2026-01-01",
         thumbnail: "",
         details: "",
-        designers: katLich.designers,
+        designers: testDesigners,
       })),
     );
     const { data: other, error } = await admin.auth.admin.createUser({
@@ -910,7 +974,8 @@ authenticatedTest(
 
 authenticatedTest(
   "failed detail toggle restores its selection",
-  async ({ page, network, testStack }) => {
+  async ({ page, network, testStack, supabaseAdmin }) => {
+    const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack });
     const response = Promise.withResolvers<void>();
     testStack.defer(() => response.resolve());
     network.use(
@@ -919,7 +984,7 @@ authenticatedTest(
         throw new Error("Save unavailable");
       }),
     );
-    await page.goto(`/keysets/${wsMizu.id}`);
+    await page.goto(`/keysets/${keyset.id}`);
     const hidden = page.getByRole("button", { name: "Hidden", exact: true });
     await expect(hidden).not.toBePressed();
     await hidden.click();
@@ -933,7 +998,8 @@ authenticatedTest(
 
 authenticatedTest(
   "debounces rapid detail toggles before sending a save",
-  async ({ page, network, supabaseAdmin, testUser }) => {
+  async ({ page, network, supabaseAdmin, testUser, testStack }) => {
+    const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack });
     let saves = 0;
     network.use(
       http.post(serverFns["src/shared/lib/user-keysets.ts"].addUserKeyset.url, () => {
@@ -945,7 +1011,7 @@ authenticatedTest(
         return passthrough();
       }),
     );
-    await page.goto(`/keysets/${wsMizu.id}`);
+    await page.goto(`/keysets/${keyset.id}`);
     const favourite = page.getByRole("button", { name: "Favourite", exact: true });
     await expect(favourite).not.toBePressed();
     await page.clock.pauseAt(new Date());
@@ -966,7 +1032,7 @@ authenticatedTest(
           .from("user_keysets")
           .select("category")
           .eq("user_id", testUser.id)
-          .eq("keyset_id", wsMizu.id)
+          .eq("keyset_id", keyset.id)
           .eq("category", "favorites");
         if (error) throw error;
         return data.length;
@@ -978,7 +1044,8 @@ authenticatedTest(
 
 authenticatedTest(
   "debounced categories save independently and skip reverted changes",
-  async ({ page, network, supabaseAdmin, testUser }) => {
+  async ({ page, network, supabaseAdmin, testUser, testStack }) => {
+    const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack });
     let saves = 0;
     network.use(
       http.post(serverFns["src/shared/lib/user-keysets.ts"].addUserKeyset.url, () => {
@@ -990,7 +1057,7 @@ authenticatedTest(
         return passthrough();
       }),
     );
-    await page.goto(`/keysets/${wsMizu.id}`);
+    await page.goto(`/keysets/${keyset.id}`);
     const favourite = page.getByRole("button", { name: "Favourite", exact: true });
     const bought = page.getByRole("button", { name: "Bought", exact: true });
     await page.clock.pauseAt(new Date());
@@ -1006,7 +1073,7 @@ authenticatedTest(
           .from("user_keysets")
           .select("category")
           .eq("user_id", testUser.id)
-          .eq("keyset_id", wsMizu.id);
+          .eq("keyset_id", keyset.id);
         if (error) throw error;
         return data.map(({ category }) => category);
       })
@@ -1017,7 +1084,8 @@ authenticatedTest(
 
 authenticatedTest(
   "leaving detail submits a debounced change",
-  async ({ page, network, supabaseAdmin, testUser }) => {
+  async ({ page, network, supabaseAdmin, testUser, testStack }) => {
+    const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack });
     const started = Promise.withResolvers<void>();
     network.use(
       http.post(serverFns["src/shared/lib/user-keysets.ts"].addUserKeyset.url, () => {
@@ -1025,8 +1093,8 @@ authenticatedTest(
         return passthrough();
       }),
     );
-    await page.goto("/search?query=Mizu");
-    await page.getByRole("link", { name: "WS Mizu", exact: true }).click();
+    await page.goto(`/search?query=${encodeURIComponent(keyset.colorway)}`);
+    await page.getByRole("link", { name: keyset.name, exact: true }).click();
     await page.clock.pauseAt(new Date());
     await page.getByRole("button", { name: "Favourite", exact: true }).click();
     await page.goBack();
@@ -1037,7 +1105,7 @@ authenticatedTest(
           .from("user_keysets")
           .select("category")
           .eq("user_id", testUser.id)
-          .eq("keyset_id", wsMizu.id)
+          .eq("keyset_id", keyset.id)
           .eq("category", "favorites");
         if (error) throw error;
         return data.length;
@@ -1048,7 +1116,8 @@ authenticatedTest(
 
 authenticatedTest(
   "detail toggles stay responsive and coalesce rapid changes",
-  async ({ page, network, supabaseAdmin, testUser }) => {
+  async ({ page, network, supabaseAdmin, testUser, testStack }) => {
+    const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack });
     const started = Promise.withResolvers<void>();
     using response = createDisposablePromise();
     let removeStarted = false;
@@ -1067,8 +1136,8 @@ authenticatedTest(
         return passthrough();
       }),
     );
-    await page.goto("/search?query=Mizu");
-    await page.getByRole("link", { name: "WS Mizu", exact: true }).click();
+    await page.goto(`/search?query=${encodeURIComponent(keyset.colorway)}`);
+    await page.getByRole("link", { name: keyset.name, exact: true }).click();
     const favourite = page.getByRole("button", { name: "Favourite", exact: true });
     const bought = page.getByRole("button", { name: "Bought", exact: true });
     await expect(favourite).toHaveCount(1);
@@ -1100,16 +1169,16 @@ authenticatedTest(
           .from("user_keysets")
           .select("category")
           .eq("user_id", testUser.id)
-          .eq("keyset_id", wsMizu.id);
+          .eq("keyset_id", keyset.id);
         if (error) throw error;
         return data.map(({ category }) => category).toSorted();
       })
       .toEqual(["bought", "favorites"]);
     await page.goBack();
-    await expect(page.getByRole("link", { name: "WS Mizu", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: keyset.name, exact: true })).toBeVisible();
     expect(removeStarted).toBe(false);
     expect(addCount).toBe(2);
-    await page.getByRole("link", { name: "WS Mizu", exact: true }).click();
+    await page.getByRole("link", { name: keyset.name, exact: true }).click();
     await expect(favourite).toBePressed();
     await expect(bought).toBePressed();
   },
@@ -1117,7 +1186,8 @@ authenticatedTest(
 
 authenticatedTest(
   "a failed queued toggle restores the last successful selection",
-  async ({ page, network }) => {
+  async ({ page, network, supabaseAdmin, testStack }) => {
+    const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack });
     const started = Promise.withResolvers<void>();
     using response = createDisposablePromise();
     network.use(
@@ -1134,7 +1204,7 @@ authenticatedTest(
         throw new Error("Save unavailable");
       }),
     );
-    await page.goto(`/keysets/${wsMizu.id}`);
+    await page.goto(`/keysets/${keyset.id}`);
     const favourite = page.getByRole("button", { name: "Favourite", exact: true });
     await favourite.click();
     await started.promise;
@@ -1150,7 +1220,8 @@ authenticatedTest(
 
 authenticatedTest(
   "a failed save does not discard a newer selection",
-  async ({ page, network, supabaseAdmin, testUser }) => {
+  async ({ page, network, supabaseAdmin, testUser, testStack }) => {
+    const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack });
     const firstStarted = Promise.withResolvers<void>();
     const latestStarted = Promise.withResolvers<void>();
     using firstResponse = createDisposablePromise();
@@ -1169,7 +1240,7 @@ authenticatedTest(
         return passthrough();
       }),
     );
-    await page.goto(`/keysets/${wsMizu.id}`);
+    await page.goto(`/keysets/${keyset.id}`);
     const favourite = page.getByRole("button", { name: "Favourite", exact: true });
     await favourite.click();
     await firstStarted.promise;
@@ -1188,7 +1259,7 @@ authenticatedTest(
           .from("user_keysets")
           .select("category")
           .eq("user_id", testUser.id)
-          .eq("keyset_id", wsMizu.id)
+          .eq("keyset_id", keyset.id)
           .eq("category", "favorites");
         if (error) throw error;
         return data.length;
@@ -1222,7 +1293,7 @@ catalogueTest(
         thumbnail: "",
         details: "",
         seed_color: "#6750a4",
-        designers: katLich.designers,
+        designers: testDesigners,
       },
       {
         id: plainId,
@@ -1231,7 +1302,7 @@ catalogueTest(
         ic_date: "2026-01-01",
         thumbnail: "",
         details: "",
-        designers: katLich.designers,
+        designers: testDesigners,
       },
     ]);
 
@@ -1250,7 +1321,8 @@ catalogueTest(
 
 authenticatedTest(
   "a failed detail favourite save rolls back its optimistic state",
-  async ({ page, network, testStack }) => {
+  async ({ page, network, testStack, supabaseAdmin }) => {
+    const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack });
     const response = Promise.withResolvers<void>();
     testStack.defer(() => response.resolve());
     network.use(
@@ -1259,7 +1331,7 @@ authenticatedTest(
         throw new Error("Save unavailable");
       }),
     );
-    await page.goto(`/keysets/${wsMizu.id}`);
+    await page.goto(`/keysets/${keyset.id}`);
     const favourite = page.getByRole("button", { name: "Favourite", exact: true });
     await expect(favourite).toHaveAttribute("aria-disabled", "false");
     await expect(favourite).not.toBePressed();
@@ -1294,7 +1366,7 @@ catalogueTest(
         ic_date: "2026-01-01",
         thumbnail: "",
         details: "",
-        designers: katLich.designers,
+        designers: testDesigners,
       },
     ]);
 
@@ -1318,11 +1390,16 @@ catalogueTest(
   },
 );
 
-catalogueTest("finds a keyset from a misspelled name", async ({ searchPage, page }) => {
-  await searchPage.goto();
-  await searchPage.search.fill("Mizuu");
-  await expect(page.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
-});
+catalogueTest(
+  "finds a keyset from a misspelled name",
+  async ({ searchPage, page, supabaseAdmin, testStack }) => {
+    // A made-up colourway keeps the set among the first results in any catalogue.
+    const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack, colorway: "Vellumire" });
+    await searchPage.goto();
+    await searchPage.search.fill("Vellumiire");
+    await expect(page.getByRole("heading", { name: keyset.name })).toBeVisible();
+  },
+);
 
 catalogueTest(
   "finds short profiles with a typing mistake",
@@ -1353,7 +1430,7 @@ catalogueTest(
       ic_date: "2019-10-31",
       thumbnail: "",
       details: "",
-      designers: katLich.designers,
+      designers: testDesigners,
     }));
     testStack.defer(async () => {
       await supabaseAdmin.from("profiles").delete().eq("name", profile).throwOnError();
@@ -1658,7 +1735,7 @@ catalogueTest(
         gb_launch: index < 23 ? `2026-02-${String(index + 1).padStart(2, "0")}` : null,
         thumbnail: "",
         details: "",
-        designers: katLich.designers,
+        designers: testDesigners,
       })),
     );
 
@@ -1777,7 +1854,7 @@ catalogueTest(
       thumbnail: "",
       details: "",
       seed_color: index < 24 ? "#6750a4" : "#ff0000",
-      designers: index === 0 ? [designer] : katLich.designers,
+      designers: index === 0 ? [designer] : testDesigners,
     }));
     testStack.defer(async () => {
       await admin.from("profiles").delete().eq("name", profile).throwOnError();

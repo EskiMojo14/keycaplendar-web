@@ -27,9 +27,18 @@ without seeds, and the suite must also pass against the
 [sample catalogue](catalogue-seed.md) and the
 [production data](production-data.md). A test that needs sets, such as
 searching for results or scrolling a long list, seeds its own uniquely named
-keysets with `seedKeysets` and filters to them rather than relying on
-catalogue sets. So does a test that needs a set to be absent, or checks values
-the import may store differently, such as seed colours.
+keysets and filters to them rather than relying on catalogue sets. So does a
+test that needs a set to be absent, or checks values the import may store
+differently, such as seed colours.
+
+`seedOwnKeyset` seeds one set under a profile of its own and removes both after
+the test; `seedKeysets` seeds several at once. `seedKeysets` adds any
+designers, profiles, manufacturers, and materials its sets use that the
+database lacks, and leaves them, since concurrent tests may share them.
+`testDesigners` names a designer for sets whose designer a test does not
+check. E2E tests do not use the keyset fixtures in
+`test/common/fixtures/keysets.ts`: they copy real catalogue sets for stories
+and browser tests, which the database may not hold.
 
 Playwright's global setup adds a local test admin: a banned placeholder that
 cannot sign in. Disposable test admins can then be removed without bypassing

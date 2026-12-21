@@ -1,4 +1,6 @@
-import type { TablesInsert } from "#types/supabase";
+import * as crypto from "node:crypto";
+
+import type { AppSupabaseClient, TablesInsert } from "#types/supabase";
 
 import { makeDbClient } from "./database";
 
@@ -15,6 +17,15 @@ type SeedKeyset = Pick<
   | "material"
 > & { id: string; designers: ReadonlyArray<string> };
 
+/** A designer for sets whose designer a test does not care about. */
+export const testDesigners: ReadonlyArray<string> = ["e2e-designer"];
+
+/**
+ * Inserts keysets and their designs, adding any designers, profiles,
+ * manufacturers, and materials they use that the database lacks. Those
+ * reference records stay, since concurrent tests may share them; they only
+ * appear in the catalogue when a set uses them.
+ */
 export async function seedKeysets(keysets: ReadonlyArray<SeedKeyset>) {
   for (const keyset of keysets) {
     if (!keyset.designers.length) {
@@ -28,6 +39,33 @@ export async function seedKeysets(keysets: ReadonlyArray<SeedKeyset>) {
   cleanup.defer(async () => {
     await client.sql`ROLLBACK`;
   });
+  await client.sql`
+    INSERT INTO public.designers (username)
+    SELECT DISTINCT designer
+    FROM jsonb_array_elements(${rows}::jsonb) AS fixture,
+      LATERAL jsonb_array_elements_text(fixture->'designers') AS designer
+    ON CONFLICT DO NOTHING
+  `;
+  await client.sql`
+    INSERT INTO public.manufacturers (name)
+    SELECT DISTINCT fixture->>'manufacturer'
+    FROM jsonb_array_elements(${rows}::jsonb) AS fixture
+    WHERE fixture->>'manufacturer' IS NOT NULL
+    ON CONFLICT DO NOTHING
+  `;
+  await client.sql`
+    INSERT INTO public.materials (name)
+    SELECT DISTINCT fixture->>'material'
+    FROM jsonb_array_elements(${rows}::jsonb) AS fixture
+    WHERE fixture->>'material' IS NOT NULL
+    ON CONFLICT DO NOTHING
+  `;
+  await client.sql`
+    INSERT INTO public.profiles (name)
+    SELECT DISTINCT fixture->>'profile'
+    FROM jsonb_array_elements(${rows}::jsonb) AS fixture
+    ON CONFLICT DO NOTHING
+  `;
   await client.sql`
     INSERT INTO public.keysets (
       id, profile, colorway, ic_date, thumbnail, details, gb_launch, seed_color, manufacturer,
@@ -47,4 +85,56 @@ export async function seedKeysets(keysets: ReadonlyArray<SeedKeyset>) {
       LATERAL jsonb_array_elements_text(fixture->'designers') AS designer
   `;
   await client.sql`COMMIT`;
+}
+
+/**
+ * Seeds a keyset under its own profile, so its name, searches, and values do
+ * not depend on which catalogue the database holds, and removes both after
+ * the test.
+ */
+export async function seedOwnKeyset({
+  admin,
+  testStack,
+  profile = `Own ${crypto.randomUUID()}`,
+  cherry = false,
+  colorway = `Set ${crypto.randomUUID()}`,
+  designers = testDesigners,
+  icDate = "2024-07-10",
+  gbLaunch,
+  seedColour = null,
+}: {
+  admin: AppSupabaseClient;
+  testStack: AsyncDisposableStack;
+  profile?: string;
+  cherry?: boolean;
+  colorway?: string;
+  designers?: ReadonlyArray<string>;
+  icDate?: string;
+  gbLaunch?: string;
+  seedColour?: string | null;
+}) {
+  const id = `own-${crypto.randomUUID()}`;
+  const details = `https://example.test/${id}`;
+  const thumbnail = `https://example.test/${id}.png`;
+  testStack.defer(async () => {
+    await admin.from("profiles").delete().eq("name", profile).throwOnError();
+  });
+  testStack.defer(async () => {
+    await admin.from("keysets").delete().eq("id", id).throwOnError();
+  });
+  await admin.from("profiles").insert({ name: profile, cherry }).throwOnError();
+  await seedKeysets([
+    {
+      id,
+      profile,
+      colorway,
+      ic_date: icDate,
+      gb_launch: gbLaunch,
+      thumbnail,
+      details,
+      seed_color: seedColour,
+      designers,
+    },
+  ]);
+  return { id, profile, colorway, designers, details, thumbnail, name: `${profile} ${colorway}` };
 }
