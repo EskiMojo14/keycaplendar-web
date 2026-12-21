@@ -36,7 +36,7 @@ const start = childProcess.spawnSync(
     env: {
       ...process.env,
       ...portOverrides,
-      // Tests seed what they need, so they must pass against any data.
+      // Tests seed what they need.
       SUPABASE_DB_SEED_ENABLED: "false",
     },
   },
