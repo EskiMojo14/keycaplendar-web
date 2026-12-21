@@ -500,7 +500,7 @@ catalogueTest(
     for (const names of captures) {
       expect(names.length).toBeGreaterThan(0);
       const keysets = new Set(
-        names.map((name) => name.replace(/-(?:media|name|designer|period)(?:-\d+)?$/, "")),
+        names.map((name) => name.replace(/-(?:media|name|designer|period|live)(?:-\d+)?$/, "")),
       );
       expect(keysets.size).toBe(1);
     }
