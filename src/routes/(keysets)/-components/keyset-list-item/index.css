@@ -1,4 +1,6 @@
 .keyset-list-item {
+  container: keyset-list-item / inline-size;
+
   &__name,
   &__designer,
   &__period {
@@ -12,6 +14,23 @@
 
   &__live {
     margin-inline: 8px;
+
+    /* Narrow rows show only the symbol, keeping room for the title; assistive technology still reads the label. */
+    @container keyset-list-item (inline-size < 560px) {
+      /* Outranks the indicator's own padding, whatever order the stylesheets load in. */
+      &.keyset-live-indicator {
+        padding: 4px;
+      }
+
+      .keyset-live-indicator__label {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+    }
   }
 
   &__revision {
