@@ -149,23 +149,14 @@ shape and relationship metadata; only the RPC populates filtered totals.
 The local grouping path counts complete supplied arrays. Keep raw group names
 as occurrence identities rather than including the displayed count.
 
-Favourites are fetched once per unique loaded set, not once per occurrence.
-Every signed-in user has a favourite icon for every result in card and list
-views, including all My Sets categories. Editors and admins also have an
-independent edit link. Both icons use set-specific tooltip labels.
-Each page adds independent, cached membership batches of at most 100 new IDs,
-so appending does not refetch earlier sets or exceed URL or Data API limits.
-Repeated designer/vendor occurrences do not add membership requests.
-The catalogue itself uses Suspense; optional favourite controls use independent
-`useQueries` results so a failed batch cannot hide the catalogue or disable
-previously resolved controls. Unresolved controls stay disabled, and a persistent
-snackbar retries only failed active batches. Cached selections remain available
-when a background membership refresh fails.
+Every result in card and list views offers a share action (or an edit link,
+for editors and admins) and a link to the keyset's external page, with
+set-specific labels. These need no per-account data, so results load no saved-set
+memberships; favourites and other saved sets are changed on the detail page.
 
 The shared pagination control loads more near the end and provides a manual
 button. A failed page keeps existing results and offers a retry through a
-snackbar. Appending results preserves their DOM nodes; adding favourites data
-does not replace existing results. Wide lists fill left-to-right, avoiding
+snackbar. Appending results preserves their DOM nodes. Wide lists fill left-to-right, avoiding
 column rebalancing as a group grows.
 
 Paging currently uses offsets. Catalogue or membership changes between requests

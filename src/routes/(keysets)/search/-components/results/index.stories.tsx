@@ -186,61 +186,6 @@ export const Paginated = meta.story({
   },
 });
 
-export const PaginatedFavouritesError = meta.story({
-  parameters: signedInParameters,
-  args: { accountId: "example-account" },
-  beforeEach({ msw }) {
-    msw.use(
-      http.post(endpoint, ({ request }) => {
-        const offset = Number(new URL(request.url).searchParams.get("offset") ?? 0);
-        return HttpResponse.json(paginatedKeysets.slice(offset, offset + 25));
-      }),
-      http.get("https://search.storybook.test/rest/v1/user_keysets", () =>
-        HttpResponse.json([{ keyset_id: "search-page-0" }]),
-      ),
-    );
-  },
-  play: async ({ canvas, userEvent, msw }) => {
-    const first = await canvas.findByRole("link", { name: "KAT Colourway 1" });
-    const favourite = canvas.getByRole("button", { name: "Favourite KAT Colourway 1" });
-    await waitFor(() => expect(favourite).toHaveAttribute("aria-pressed", "true"));
-    const requestedIds: Array<string | null> = [];
-    msw.use(
-      http.get("https://search.storybook.test/rest/v1/user_keysets", ({ request }) => {
-        requestedIds.push(new URL(request.url).searchParams.get("keyset_id"));
-        return HttpResponse.json({ message: "Unavailable" }, { status: 400 });
-      }),
-    );
-    await userEvent.click(canvas.getByRole("button", { name: "Load more sets" }));
-    await waitFor(() => expect(canvas.getByText("Favourites could not be loaded.")).toBeVisible(), {
-      timeout: 5000,
-    });
-    await expect(canvas.getByRole("link", { name: "KAT Colourway 1" })).toBe(first);
-    await expect(favourite).toHaveAttribute("aria-pressed", "true");
-    await expect(favourite).toHaveAttribute("aria-disabled", "false");
-    await expect(requestedIds).toEqual(["in.(search-page-24)", "in.(search-page-24)"]);
-    const next = canvas.getByRole("button", { name: "Favourite KAT Colourway 25" });
-    await expect(next).toHaveAttribute("aria-disabled", "true");
-    msw.use(
-      http.get("https://search.storybook.test/rest/v1/user_keysets", ({ request }) => {
-        requestedIds.push(new URL(request.url).searchParams.get("keyset_id"));
-        return HttpResponse.json([{ keyset_id: "search-page-24" }]);
-      }),
-    );
-    await userEvent.click(canvas.getByRole("button", { name: "Retry favourites" }));
-    await waitFor(() => expect(next).toHaveAttribute("aria-pressed", "true"));
-    await expect(favourite).toHaveAttribute("aria-pressed", "true");
-    await expect(requestedIds).toEqual([
-      "in.(search-page-24)",
-      "in.(search-page-24)",
-      "in.(search-page-24)",
-    ]);
-    await waitFor(() =>
-      expect(canvas.queryByText("Favourites could not be loaded.")).not.toBeInTheDocument(),
-    );
-  },
-});
-
 export const ListPreference = meta.story({
   beforeEach({ msw }) {
     msw.use(http.post(endpoint, () => HttpResponse.json(keysets)));
@@ -313,56 +258,6 @@ export const MonthGroupingWithNameSort = meta.story({
   },
 });
 
-export const SignedIn = meta.story({
-  parameters: signedInParameters,
-  args: { accountId: "example-account" },
-  beforeEach({ msw }) {
-    msw.use(
-      http.post(endpoint, () => HttpResponse.json(keysets)),
-      http.get("https://search.storybook.test/rest/v1/user_keysets", () =>
-        HttpResponse.json([{ keyset_id: katLich.id }]),
-      ),
-    );
-  },
-  play: async ({ canvas }) => {
-    const favourite = await canvas.findByRole("button", { name: "Favourite KAT Lich" });
-    await waitFor(() => expect(favourite).toHaveAttribute("aria-pressed", "true"));
-    await expect(canvas.getByRole("button", { name: "Favourite WS Mizu" })).toHaveAttribute(
-      "aria-pressed",
-      "false",
-    );
-  },
-});
-
-export const FavouritesError = meta.story({
-  parameters: signedInParameters,
-  args: { accountId: "example-account" },
-  beforeEach({ msw }) {
-    msw.use(
-      http.post(endpoint, () => HttpResponse.json(keysets)),
-      http.get("https://search.storybook.test/rest/v1/user_keysets", () =>
-        HttpResponse.json({ message: "Unavailable" }, { status: 400 }),
-      ),
-    );
-  },
-  play: async ({ canvas, userEvent, msw }) => {
-    await waitFor(() => expect(canvas.getByText("Favourites could not be loaded.")).toBeVisible(), {
-      timeout: 5000,
-    });
-    await expect(canvas.getByRole("link", { name: "KAT Lich" })).toBeVisible();
-    msw.use(
-      http.get("https://search.storybook.test/rest/v1/user_keysets", () => HttpResponse.json([])),
-    );
-    await userEvent.click(canvas.getByRole("button", { name: "Retry favourites" }));
-    await waitFor(() =>
-      expect(canvas.getByRole("button", { name: "Favourite KAT Lich" })).toHaveAttribute(
-        "aria-pressed",
-        "false",
-      ),
-    );
-  },
-});
-
 export const VariedContent = meta.story({
   beforeEach({ msw }) {
     msw.use(http.post(endpoint, () => HttpResponse.json(variedKeysets)));
@@ -380,10 +275,7 @@ export const SignedInVariedContent = meta.story({
   parameters: signedInParameters,
   args: { accountId: "example-account" },
   beforeEach({ msw }) {
-    msw.use(
-      http.post(endpoint, () => HttpResponse.json(variedKeysets)),
-      http.get("https://search.storybook.test/rest/v1/user_keysets", () => HttpResponse.json([])),
-    );
+    msw.use(http.post(endpoint, () => HttpResponse.json(variedKeysets)));
   },
   play: async ({ canvas }) => {
     await expect(
@@ -462,34 +354,20 @@ export const Refreshing = meta.story({
 });
 
 export const Reordered = meta.story({
-  parameters: signedInParameters,
-  args: { accountId: "example-account" },
   render: (args) => <RefreshableResults {...args} />,
   beforeEach({ msw }) {
-    msw.use(
-      http.post(endpoint, () => HttpResponse.json(keysets)),
-      http.get("https://search.storybook.test/rest/v1/user_keysets", () =>
-        HttpResponse.json([{ keyset_id: katLich.id }]),
-      ),
-    );
+    msw.use(http.post(endpoint, () => HttpResponse.json(keysets)));
   },
   play: async ({ canvas, userEvent, msw }) => {
-    const lichFavourite = await canvas.findByRole("button", { name: "Favourite KAT Lich" });
-    await waitFor(() => expect(lichFavourite).toHaveAttribute("aria-pressed", "true"));
+    const lich = await canvas.findByRole("link", { name: "KAT Lich" });
     msw.use(http.post(endpoint, () => HttpResponse.json([mizuResult, lichResult])));
     await userEvent.click(canvas.getByRole("button", { name: "Refresh results" }));
     await waitFor(async () => {
       const headings = canvas.getAllByRole("heading", { level: 2 });
       await expect(headings.map((heading) => heading.textContent)).toEqual(["WS Mizu", "KAT Lich"]);
     });
-    await expect(canvas.getByRole("button", { name: "Favourite KAT Lich" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    await expect(canvas.getByRole("button", { name: "Favourite WS Mizu" })).toHaveAttribute(
-      "aria-pressed",
-      "false",
-    );
+    // Reordering moves the existing result rather than replacing it.
+    await expect(canvas.getByRole("link", { name: "KAT Lich" })).toBe(lich);
   },
 });
 

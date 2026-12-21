@@ -11,7 +11,6 @@ import type { Tab } from "#/routes/(keysets)/(explore)/-constants";
 import * as copy from "#/routes/(keysets)/(explore)/-copy";
 import { exploreKeysetsOptions } from "#/routes/(keysets)/(explore)/-queries";
 import type { ExploreSavedCategory } from "#/routes/(keysets)/(explore)/-queries";
-import { useFavourites } from "#/routes/(keysets)/-components/favourite-action/use-favourites";
 import { KeysetGrid } from "#/routes/(keysets)/-components/keyset-grid";
 import type { KeysetGridEntry, KeysetGrouping } from "#/routes/(keysets)/-components/keyset-group";
 import { KeysetList } from "#/routes/(keysets)/-components/keyset-list";
@@ -158,7 +157,6 @@ function ResultsData({
       everyColour,
     }),
   );
-  const favourites = useFavourites(supabase, accountId, results.data.pages);
   const entries = useMemo(
     () => results.data.pages.flatMap((page) => page.entries),
     [results.data.pages],
@@ -200,7 +198,7 @@ function ResultsData({
   const listProps = { keysets, entries, groupBy };
   return (
     <div className="explore-page__results">
-      <ResultItems {...listProps} favourites={favourites} />
+      <ResultItems {...listProps} />
       <KeysetPagination {...results} />
     </div>
   );
@@ -210,10 +208,9 @@ interface ResultItemsProps {
   keysets: Array<Keyset>;
   entries: Array<KeysetGridEntry>;
   groupBy: KeysetGrouping;
-  favourites: ReadonlyMap<string, boolean>;
 }
 
-function ResultItems({ keysets, entries, groupBy, favourites }: ResultItemsProps) {
+function ResultItems({ keysets, entries, groupBy }: ResultItemsProps) {
   const { view } = useView();
   const Results = view === "list" ? KeysetList : KeysetGrid;
   return (
@@ -222,7 +219,6 @@ function ResultItems({ keysets, entries, groupBy, favourites }: ResultItemsProps
       orderedEntries={entries}
       groupBy={groupBy === "none" ? undefined : groupBy}
       suspendPalette={false}
-      favourites={favourites}
     />
   );
 }

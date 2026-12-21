@@ -67,9 +67,8 @@ front. History stays on the device and can be removed from the suggestions.
 Direct links and browser navigation restore the query without saving it.
 The results page searches the catalogue as the query changes; the suggestion
 panel contains recent searches only. The search icon shows progress while the
-current catalogue results are being fetched or their favourites are loading for
-the first time, and stays visible for at least 500 ms to avoid a distracting
-flash. Refreshing existing favourites after saving does not show search progress.
+current catalogue results are being fetched, and stays visible for at least
+500 ms to avoid a distracting flash.
 Results update as soon as they are ready.
 Signed-in users' hidden sets are excluded before pagination. Search initially
 shows up to 24 group occurrences and loads more near the end of the results,

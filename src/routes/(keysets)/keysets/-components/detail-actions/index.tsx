@@ -18,10 +18,7 @@ import {
   type ExploreKeysetPage,
 } from "#/routes/(keysets)/(explore)/-queries";
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
-import {
-  favouriteKeysetsAccountOptions,
-  keysetSearchAccountKey,
-} from "#/routes/(keysets)/search/-queries";
+import { keysetSearchAccountKey } from "#/routes/(keysets)/search/-queries";
 import { InternalLinkFab } from "#/shared/components/buttons/fab";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { ShareButton } from "#/shared/components/buttons/share-button";
@@ -424,9 +421,6 @@ function SavedSetsData({
     onMutate: async ({ category }) => {
       await promiseAllKeyed({
         memberships: queryClient.cancelQueries({ queryKey: options.queryKey }),
-        favourites: queryClient.cancelQueries({
-          queryKey: favouriteKeysetsAccountOptions(accountId).queryKey,
-        }),
         savedSets: queryClient.cancelQueries({ queryKey: savedSetsAccountKey(accountId) }),
         search:
           category === "hidden"
@@ -445,21 +439,6 @@ function SavedSetsData({
         if (selected) return previous.filter((item) => item !== category);
         return previous.includes(category) ? previous : [...previous, category];
       });
-      const favourites = favouriteKeysetsAccountOptions(accountId);
-      if (category === "favorites") {
-        queryClient.setQueriesData<Array<string>>(
-          {
-            queryKey: favourites.queryKey,
-            predicate: ({ queryKey }) =>
-              Array.isArray(queryKey[2]) && queryKey[2].includes(keysetId),
-          },
-          (previous) => {
-            if (!previous) return previous;
-            if (selected) return previous.filter((id) => id !== keysetId);
-            return previous.includes(keysetId) ? previous : [...previous, keysetId];
-          },
-        );
-      }
       if (category === "hidden" && !selected) {
         queryClient.setQueriesData<InfiniteData<ExploreKeysetPage, number>>(
           { queryKey: keysetSearchAccountKey(accountId) },
@@ -490,9 +469,6 @@ function SavedSetsData({
       await promiseAllKeyed({
         memberships: queryClient.invalidateQueries({ queryKey: options.queryKey }),
         savedSets: queryClient.invalidateQueries({ queryKey: savedSetsAccountKey(accountId) }),
-        favourites: queryClient.invalidateQueries({
-          queryKey: favouriteKeysetsAccountOptions(accountId).queryKey,
-        }),
         search: queryClient.invalidateQueries({ queryKey: keysetSearchAccountKey(accountId) }),
         explore: queryClient.invalidateQueries({ queryKey: exploreKeysetsAccountKey(accountId) }),
       });

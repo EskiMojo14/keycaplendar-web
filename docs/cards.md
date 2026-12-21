@@ -156,12 +156,15 @@ surface for Explore, Search and My Sets. It accepts a `keyset` with `profile`,
 at least one designer name as a string. It does not fetch catalogue data or own
 navigation and collection membership.
 
-The card links to the keyset's internal detail page. Signed-in users have a
-favourite icon in a separate footer, and editors and admins also have an edit
-link to `/manage/keysets/edit/$id`. The primary link is bounded to the content
-above that footer. Signed-out visitors have no footer and the whole card is
-the link target. Favourite and edit icons use tooltips as their accessible
-labels, including the set name: **Favourite KAT Lich** and **Edit KAT Lich**.
+The card links to the keyset's internal detail page. Every card has a separate
+footer: editors and admins get an **Edit** link to `/manage/keysets/edit/$id`,
+and everyone else gets a **Share** button in the same style, which reads
+**Copy link** where the browser cannot share natively. A tonal icon link then
+opens the keyset's external page in a new tab. The primary link is bounded to
+the content above the footer. Footer controls include the set name in their
+accessible labels, such as **Edit KAT Lich**, **Share KAT Lich**, **Copy link
+to KAT Lich** and **Open page for KAT Lich**. Shared links point to the
+keyset's canonical detail URL (`keysetShareUrl`).
 
 The detail heading contains the same **Open page** link. It does not participate
 in the shared-element transition between catalogue results and details; only
@@ -201,10 +204,9 @@ the search input; new cards load their own palette stylesheets. Blank searches s
 catalogue reads. The query cache keeps results for each search separate;
 initial errors offer a retry, and failed background refreshes leave the last
 loaded cards visible with a snackbar.
-Signed-in users can toggle favourites in each result's footer, including My Sets.
-List views expose the same favourite and role-gated edit controls as trailing
-actions. The results grid
-reserves a shared footer row when cards have independent controls.
+List views expose the same share, role-gated edit and open-page controls as
+trailing actions. The results grid reserves a shared footer row for every card.
+Favourites, bought and hidden sets are saved from the keyset detail page.
 
 The `(keysets)` route group contains Explore and Search without adding a URL
 segment. My Sets lives separately under the `_signed-in` layout.
@@ -232,12 +234,9 @@ Keyset cards are always elevated and do not expose a `variant` prop.
 The heading defaults to `h2`; set `headingLevel` to match the surrounding hierarchy.
 Its native internal link uses `/keysets/$id/{-$displayName}`, with the ID as the
 lookup key and the current name as a descriptive segment. `CardPrimary` bounds
-the internal navigation target when signed-in controls are present.
-`KeysetGrid` and `KeysetList` accept the loaded `favourites` map and pass each
-set's selection to their card or row. Action composition belongs to the card
-or row, not to a caller-provided renderer. An unresolved `favouriteSelected`
-keeps its icon visible but disabled until membership loading succeeds.
-There is no `onOpen` callback.
+the internal navigation target above the footer. Action composition belongs to
+the card or row, not to a caller-provided renderer. There is no `onOpen`
+callback.
 
 Thumbnail media is lazy-loaded by default. `KeysetGrid` and `KeysetList` set
 `thumbnailLoading` from each result's position: the first two load eagerly with

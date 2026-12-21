@@ -20,7 +20,6 @@ export interface KeysetGridProps {
   designerOrder?: "asc" | "desc";
   orderedEntries?: Array<KeysetGridEntry>;
   suspendPalette?: boolean;
-  favourites?: ReadonlyMap<string, boolean>;
   renderSummary?: (displayedCount: number) => ReactNode;
 }
 
@@ -30,7 +29,6 @@ export function KeysetGrid({
   designerOrder,
   orderedEntries,
   suspendPalette = false,
-  favourites,
   renderSummary,
 }: KeysetGridProps) {
   const detailSource = useAppSelector(selectKeysetDetailTransitionSource);
@@ -87,7 +85,6 @@ export function KeysetGrid({
                   transitionEnabled={detailTransitionEnabled}
                   transitionOccurrence={occurrence}
                   thumbnailLoading={thumbnailLoadingAt(index)}
-                  favouriteSelected={favourites?.get(keyset.id)}
                 />
               </li>,
             ];

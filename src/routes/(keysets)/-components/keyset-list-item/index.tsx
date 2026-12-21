@@ -2,11 +2,11 @@ import { getRouteApi } from "@tanstack/react-router";
 import { useState } from "react";
 import BEMHelper from "react-bem-helper";
 
-import { FavouriteIconButton } from "#/routes/(keysets)/-components/favourite-action";
 import type { KeysetCardData } from "#/routes/(keysets)/-components/keyset-card";
 import * as cardCopy from "#/routes/(keysets)/-components/keyset-card/copy";
 import { formatKeysetSupportingDate } from "#/routes/(keysets)/-components/keyset-card/period";
 import { KeysetLiveIndicator } from "#/routes/(keysets)/-components/keyset-live-indicator";
+import { KeysetShareIconButton } from "#/routes/(keysets)/-components/keyset-share-action";
 import { formatKeysetDesigners } from "#/routes/(keysets)/-keyset-designers";
 import * as keysetNameCopy from "#/routes/(keysets)/-keyset-name-copy";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
@@ -14,7 +14,10 @@ import {
   thumbnailLoadingProps,
   type ThumbnailLoading,
 } from "#/routes/(keysets)/-thumbnail-loading";
-import { InternalLinkIconButton } from "#/shared/components/buttons/icon-button";
+import {
+  ExternalLinkIconButton,
+  InternalLinkIconButton,
+} from "#/shared/components/buttons/icon-button";
 import { InternalLinkListItemAction, ListItem } from "#/shared/components/list";
 import { MdSymbol } from "#/shared/components/symbol";
 import { canEditKeysets } from "#/shared/lib/auth/account";
@@ -26,7 +29,6 @@ const bem = BEMHelper("keyset-list-item");
 
 export interface KeysetListItemProps {
   keyset: KeysetCardData;
-  favouriteSelected?: boolean;
   suspendPalette?: boolean;
   transitionEnabled?: boolean;
   transitionOccurrence?: string;
@@ -39,7 +41,6 @@ export interface KeysetListItemProps {
 const routeApi = getRouteApi("__root__");
 export function KeysetListItem({
   keyset,
-  favouriteSelected,
   suspendPalette = false,
   transitionEnabled = true,
   transitionOccurrence,
@@ -142,7 +143,7 @@ export function KeysetListItem({
             keyset={keyset}
             transitionName={transitionEnabled ? `${transitionName}-live` : "none"}
           />
-          {canEdit && (
+          {canEdit ? (
             <InternalLinkIconButton
               to="/manage/keysets/edit/$id"
               params={{ id: keyset.id }}
@@ -151,15 +152,19 @@ export function KeysetListItem({
               tooltipAsLabel={false}
               aria-label={copy.edit(name)}
             />
+          ) : (
+            <KeysetShareIconButton keysetId={keyset.id} name={name} />
           )}
-          {account && (
-            <FavouriteIconButton
-              keyset={keyset}
-              accountId={account.id}
-              selected={favouriteSelected}
-              color="tonal"
-            />
-          )}
+          <ExternalLinkIconButton
+            href={keyset.details}
+            target="_blank"
+            rel="noopener noreferrer"
+            icon={<MdSymbol>open_in_new</MdSymbol>}
+            tooltip={cardCopy.openPage}
+            tooltipAsLabel={false}
+            aria-label={cardCopy.openPageLabel(name)}
+            color="tonal"
+          />
         </>
       }
     >

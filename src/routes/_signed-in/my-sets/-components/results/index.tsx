@@ -7,7 +7,6 @@ import {
 import { CatchBoundary, type ErrorComponentProps } from "@tanstack/react-router";
 import { Suspense, useMemo } from "react";
 
-import { useFavourites } from "#/routes/(keysets)/-components/favourite-action/use-favourites";
 import { KeysetGrid } from "#/routes/(keysets)/-components/keyset-grid";
 import type { KeysetGrouping } from "#/routes/(keysets)/-components/keyset-group";
 import { KeysetList } from "#/routes/(keysets)/-components/keyset-list";
@@ -90,7 +89,6 @@ function ResultsData({ tab, accountId, supabase, sort, groupBy }: MySetsResultsP
   const results = useSuspenseInfiniteQuery(
     savedSetsOptions({ supabase, accountId, category: tab, sort, groupBy }),
   );
-  const favourites = useFavourites(supabase, accountId, results.data.pages);
   const entries = useMemo(
     () => results.data.pages.flatMap((page) => page.entries),
     [results.data.pages],
@@ -137,7 +135,6 @@ function ResultsData({ tab, accountId, supabase, sort, groupBy }: MySetsResultsP
     orderedEntries: entries,
     groupBy: groupBy === "none" ? undefined : groupBy,
     suspendPalette: false,
-    favourites,
   };
   return (
     <div className="search-results">

@@ -10,7 +10,6 @@ import { Suspense, useId, useMemo, useState } from "react";
 import BEMHelper from "react-bem-helper";
 import { useLocalSlice } from "use-local-slice";
 
-import { useFavourites } from "#/routes/(keysets)/-components/favourite-action/use-favourites";
 import { KeysetGrid } from "#/routes/(keysets)/-components/keyset-grid";
 import type { KeysetGridEntry, KeysetGrouping } from "#/routes/(keysets)/-components/keyset-group";
 import { KeysetList } from "#/routes/(keysets)/-components/keyset-list";
@@ -108,7 +107,6 @@ function SearchResultsData({ query, supabase, accountId, sort, groupBy }: Search
   const results = useSuspenseInfiniteQuery(
     keysetSearchOptions({ supabase, accountId, searchTerm: query, sort, groupBy }),
   );
-  const favourites = useFavourites(supabase, accountId, results.data.pages);
   const entries = useMemo(
     () => results.data.pages.flatMap((page) => page.entries),
     [results.data.pages],
@@ -131,7 +129,6 @@ function SearchResultsData({ query, supabase, accountId, sort, groupBy }: Search
         query={query}
         keysets={keysets}
         entries={entries}
-        favourites={favourites}
         sort={sort}
         groupBy={groupBy}
       />
@@ -144,12 +141,11 @@ interface ResultsGridProps {
   query: string;
   keysets: Array<Keyset>;
   entries: Array<KeysetGridEntry>;
-  favourites: ReadonlyMap<string, boolean>;
   sort: SortSelection<SearchSortBy>;
   groupBy: KeysetGrouping;
 }
 
-function ResultsGrid({ query, keysets, entries, favourites, sort, groupBy }: ResultsGridProps) {
+function ResultsGrid({ query, keysets, entries, sort, groupBy }: ResultsGridProps) {
   const { view } = useView();
   const Results = view === "list" ? KeysetList : KeysetGrid;
   const headingId = useId();
@@ -183,7 +179,6 @@ function ResultsGrid({ query, keysets, entries, favourites, sort, groupBy }: Res
           orderedEntries={entries}
           suspendPalette={false}
           groupBy={resolvedGroupBy}
-          favourites={favourites}
           renderSummary={(displayedCount) => (
             <output {...bem("summary")}>
               <SearchSummary key={query} count={displayedCount} expectedCount={keysets.length} />
