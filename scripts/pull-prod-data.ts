@@ -10,20 +10,23 @@ import * as v from "valibot";
 
 import { connectDatabase } from "#e2e/fixtures/database";
 
+import { readEnvOrAsk } from "./prompt";
 import { createSecretClient, readSupabaseTarget } from "./supabase-target";
 
 const usage = `Usage: vpx ./scripts/pull-prod-data.ts [--storage] [--yes]
 
 Replaces the local Supabase database with the production data. Reads the
-production session pooler connection string from DATABASE_URL.
+production session pooler connection string from DATABASE_URL, or asks for it
+without echoing it.
 
 Resets local Supabase to the last migration production has applied, loads the
 production data, then applies the newer local migrations. Everything in the
 local database is lost, including the seeded catalogue and test admin.
 
   --storage  Also copy the stored files, such as avatars, which needs
-             SUPABASE_URL and SUPABASE_SECRET_KEY too. Keyset images are
-             stored as production URLs, so they show without it.
+             SUPABASE_URL and SUPABASE_SECRET_KEY too, asked for if unset.
+             Keyset images are stored as production URLs, so they show
+             without it.
   --yes      Do not ask for confirmation.`;
 
 const { values: options } = util.parseArgs({
@@ -40,14 +43,16 @@ if (options.help) {
   process.exit(0);
 }
 
-const remoteStorageTarget = options.storage ? readSupabaseTarget(true) : undefined;
+const url = v.pipe(v.string(), v.url());
 const remote = {
-  // Tooling may read the process environment directly; see AGENTS.md.
-  databaseUrl: v.parse(
-    v.pipe(v.string(`Set DATABASE_URL.\n\n${usage}`), v.url()),
-    process.env.DATABASE_URL,
-  ),
+  databaseUrl: v.parse(url, await readEnvOrAsk("DATABASE_URL", { secret: true })),
 };
+const remoteStorageTarget = options.storage
+  ? {
+      url: v.parse(url, await readEnvOrAsk("SUPABASE_URL", { secret: false })),
+      secretKey: await readEnvOrAsk("SUPABASE_SECRET_KEY", { secret: true }),
+    }
+  : undefined;
 const local = readSupabaseTarget(false);
 
 function run(command: string, args: Array<string>) {
@@ -118,6 +123,12 @@ await supabase(
   `--remote=${remote.databaseUrl}`,
   "--data-only",
   "--use-copy",
+  // Vector buckets belong to Supabase's storage admin, which the local
+  // postgres role cannot write to; the project does not use them.
+  "--exclude",
+  "storage.buckets_vectors",
+  "--exclude",
+  "storage.vector_indexes",
   "--file",
   dumpFile,
 );
