@@ -50,7 +50,10 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
 - Do not push without explicit permission. Do not rebase, force push, or
   otherwise rewrite published history.
 - If you find a bug unrelated to the changes you’re making, mention it briefly
-  and open a new issue to track it. Don’t stop to fix it.
+  and track it in an issue. Don’t stop to fix it.
+- Before opening an issue, search open and recently closed issues for the same
+  problem, such as the same failing test or error message. If one exists,
+  comment on it with your findings instead of opening a duplicate.
 - Keep the [project board](docs/project-board.md) current. Add every issue you
   open and update its status when its state changes. A workflow adds authored
   pull requests and keeps their status in step with their draft state; check
