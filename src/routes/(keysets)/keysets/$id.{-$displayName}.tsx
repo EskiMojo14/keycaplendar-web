@@ -2,10 +2,11 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
 import * as keysetNameCopy from "#/routes/(keysets)/-keyset-name-copy";
+import { keysetShareUrl } from "#/routes/(keysets)/-keyset-share-url";
 import { Wordmark } from "#/shared/components/wordmark";
 import { canEditKeysets } from "#/shared/lib/auth/account";
 import { keysetPalette } from "#/shared/lib/keysets";
-import { applicationOrigin, pageMetadata } from "#/shared/lib/metadata";
+import { pageMetadata } from "#/shared/lib/metadata";
 import { savedSetMembershipOptions } from "#/shared/lib/user-keyset-queries";
 import { promiseAllKeyed } from "#/utils";
 
@@ -106,8 +107,7 @@ function RouteComponent() {
   const refreshedPalette = palette?.href !== loadedPalette?.href ? palette : undefined;
   const { supabase, account } = Route.useRouteContext();
   const displayName = keysetNameCopy.name(keyset);
-  const sharePath = `/keysets/${encodeURIComponent(keyset.id)}/${encodeURIComponent(displayName)}`;
-  const shareUrl = new URL(sharePath, applicationOrigin).href;
+  const shareUrl = keysetShareUrl(keyset.id, displayName);
   const actions = account ? (
     <DetailActions
       keysetId={keyset.id}
