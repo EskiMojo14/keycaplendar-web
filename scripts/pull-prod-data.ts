@@ -142,7 +142,7 @@ await run(
     "--file",
     dumpFile,
   ],
-  { ...process.env, PGPASSWORD: dumpPassword },
+  { ...supabaseEnv, PGPASSWORD: dumpPassword },
 );
 
 // The dump quotes every identifier and has a COPY for every table it covers,
