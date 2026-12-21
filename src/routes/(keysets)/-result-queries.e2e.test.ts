@@ -179,10 +179,11 @@ test("grouped pagination completes each group before starting the next", async (
   const ids = Array.from({ length: 54 }, (_, index) => `group-${suffix}-${index}`);
   const firstId = ids[0];
   const undatedId = ids[12];
+  const staleUndatedId = ids[2];
   const quarterId = ids[4];
   const februaryId = ids[8];
   const monthId = ids[16];
-  if (!firstId || !undatedId || !quarterId || !februaryId || !monthId) {
+  if (!firstId || !undatedId || !staleUndatedId || !quarterId || !februaryId || !monthId) {
     throw new Error("Keyset fixtures are required.");
   }
   testStack.defer(async () => {
@@ -308,6 +309,11 @@ test("grouped pagination completes each group before starting the next", async (
     .eq("id", februaryId)
     .throwOnError();
   await admin.from("keysets").update({ gb_launch: null }).eq("id", undatedId).throwOnError();
+  await admin
+    .from("keysets")
+    .update({ gb_launch: null, gb_launch_precision: "quarter" })
+    .eq("id", staleUndatedId)
+    .throwOnError();
   const ascendingPrecisions = await client.infiniteQuery({
     ...keysetSearchOptions({
       supabase,
@@ -349,6 +355,22 @@ test("grouped pagination completes each group before starting the next", async (
   for (const entries of [ascendingEntries, descendingEntries]) {
     expect(entries.findLast(({ group }) => group === "January 1000")?.keyset.id).toBe(monthId);
   }
+  const undatedByName = await client.infiniteQuery({
+    ...keysetSearchOptions({
+      supabase,
+      accountId: null,
+      searchTerm: search,
+      sort: { sortBy: "name", sortDir: "asc" },
+      groupBy: "gb_launch",
+    }),
+    pages: 3,
+  });
+  expect(
+    undatedByName.pages
+      .flatMap((page) => page.entries)
+      .filter(({ group }) => group === "No date")
+      .map(({ keyset }) => keyset.id),
+  ).toEqual([staleUndatedId, undatedId]);
   const ungrouped = await client.infiniteQuery({
     ...keysetSearchOptions({
       supabase,
