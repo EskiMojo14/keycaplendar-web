@@ -1,9 +1,9 @@
 import BEMHelper from "react-bem-helper";
 
+import { ReviewIssueList } from "#/routes/_signed-in/manage/review/-components/review-issue-list";
 import * as copy from "#/routes/_signed-in/manage/review/-copy";
 import type { ReviewIssue, ReviewSubject } from "#/routes/_signed-in/manage/review/-query";
 import { Button, InternalLinkButton } from "#/shared/components/buttons/button";
-import { Card } from "#/shared/components/card";
 import { MdSymbol } from "#/shared/components/symbol";
 
 const bem = BEMHelper("review-subject-detail");
@@ -83,27 +83,7 @@ export function ReviewSubjectDetail({
           <EditLink subject={subject} />
         </div>
       </header>
-      <ul {...bem("issues")}>
-        {subject.issues.map((issue) => (
-          <li key={issue.id}>
-            <Card {...bem("issue")}>
-              <h3>{copy.reason(issue.reason)}</h3>
-              {issue.details && <p {...bem("details")}>{issue.details}</p>}
-              <footer>
-                <Button
-                  color="text"
-                  icon={<MdSymbol>check</MdSymbol>}
-                  loading={dismissing.has(issue.id)}
-                  aria-label={copy.dismiss.label(copy.reason(issue.reason))}
-                  onClick={() => onDismiss([issue])}
-                >
-                  {copy.dismiss.action}
-                </Button>
-              </footer>
-            </Card>
-          </li>
-        ))}
-      </ul>
+      <ReviewIssueList issues={subject.issues} onDismiss={onDismiss} dismissing={dismissing} />
     </section>
   );
 }

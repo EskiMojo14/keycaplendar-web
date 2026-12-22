@@ -5,6 +5,7 @@ import preview from "#storybook/preview";
 
 import { ReviewSubjectDetail } from ".";
 
+import "#/routes/_signed-in/manage/review/-components/review-issue-list/index.css";
 import "./index.css";
 
 const [lich, , , novelKeys, oblotzky] = reviewSubjects;

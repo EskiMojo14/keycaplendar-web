@@ -35,16 +35,4 @@
     letter-spacing: var(--md-sys-typescale-headline-small-letter-spacing);
     overflow-wrap: anywhere;
   }
-
-  &__issues {
-    display: grid;
-    gap: 8px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  &__details {
-    white-space: pre-line;
-  }
 }
