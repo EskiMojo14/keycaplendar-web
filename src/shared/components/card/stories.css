@@ -2,6 +2,12 @@
   inline-size: min(360px, 100%);
 }
 
+.card-story-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .card-story-media {
   overflow: clip;
   border-radius: var(--md-sys-shape-medium);

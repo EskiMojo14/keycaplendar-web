@@ -73,6 +73,15 @@
     --card-outline-color: var(--md-sys-color-outline-variant);
   }
 
+  /* A current primary action, such as the open item of a list-detail view, marks the whole card. */
+  &:has(.card__action[aria-current]:not([aria-current="false"])) {
+    --card-container-color: var(--md-sys-color-secondary-container);
+    --card-outline-color: transparent;
+    --card-supporting-color: var(--md-sys-color-on-secondary-container);
+
+    color: var(--md-sys-color-on-secondary-container);
+  }
+
   &:has(.card__action) {
     min-inline-size: 48px;
     min-block-size: 48px;
@@ -147,9 +156,25 @@
 
   :is(&, &__primary) > :where(h1, h2, h3, h4, h5, h6),
   :is(&, &__primary) > :where(hgroup, header) > :where(h1, h2, h3, h4, h5, h6) {
+    --unselected-font: var(--md-sys-typescale-title-large);
+    --unselected-font-letter-spacing: var(--md-sys-typescale-title-large-letter-spacing);
+    --selected-font: var(--md-sys-typescale-emphasized-title-large);
+    --selected-font-letter-spacing: var(--md-sys-typescale-emphasized-title-large-letter-spacing);
+
     margin: 0;
-    font: var(--md-sys-typescale-title-large);
-    letter-spacing: var(--md-sys-typescale-title-large-letter-spacing);
+    font: var(--unselected-font);
+    letter-spacing: var(--unselected-font-letter-spacing);
+  }
+
+  :is(&, &__primary)
+    > :where(h1, h2, h3, h4, h5, h6):has(> .card__action[aria-current]:not([aria-current="false"])),
+  :is(&, &__primary)
+    > :where(hgroup, header)
+    > :where(h1, h2, h3, h4, h5, h6):has(
+      > .card__action[aria-current]:not([aria-current="false"])
+    ) {
+    font: var(--selected-font);
+    letter-spacing: var(--selected-font-letter-spacing);
   }
 
   :is(&, &__primary) > p,
@@ -293,6 +318,10 @@
 @media (forced-colors: active) {
   .card {
     --card-outline-color: CanvasText;
+
+    &:has(.card__action[aria-current]:not([aria-current="false"]))::after {
+      border: 2px solid Highlight;
+    }
 
     &:where(:not(:has(.card__primary)):has(.card__action:focus-visible)) {
       outline-color: Highlight;

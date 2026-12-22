@@ -1,6 +1,7 @@
-import { fn } from "storybook/test";
+import { expect, fn } from "storybook/test";
 
 import { Button } from "#/shared/components/buttons/button";
+import { WillEmphasize } from "#/shared/components/will-emphasize";
 import preview from "#storybook/preview";
 
 import { Card, CardAction, CardPrimary, ExternalLinkCardAction, InternalLinkCardAction } from ".";
@@ -165,6 +166,42 @@ export const Links = meta.story({
       </Card>
     </div>
   ),
+});
+
+const reviewCards = [
+  { id: "gmk-olivia", name: "GMK Olivia", issue: "The launch date could not be read." },
+  { id: "kat-lich", name: "KAT Lich", issue: "A price list was left in the note." },
+  { id: "sa-mizu", name: "SA Mizu", issue: "The thumbnail could not be copied." },
+];
+
+export const Current = meta.story({
+  argTypes: { children: { table: { disable: true } } },
+  render: (args) => (
+    <div className="card-story-single card-story-stack">
+      {reviewCards.map(({ id, name, issue }) => (
+        <Card {...args} key={id}>
+          <h2>
+            <ExternalLinkCardAction
+              href={`#${id}`}
+              aria-current={id === "kat-lich" ? "page" : undefined}
+            >
+              <WillEmphasize>{name}</WillEmphasize>
+            </ExternalLinkCardAction>
+          </h2>
+          <p>{issue}</p>
+        </Card>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("link", { name: "KAT Lich" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await expect(canvas.getByRole("link", { name: "GMK Olivia" })).not.toHaveAttribute(
+      "aria-current",
+    );
+  },
 });
 
 export const Disabled = meta.story({

@@ -78,6 +78,25 @@ Disabled links omit their destination and block auxiliary activation too.
 Disabling a primary action updates the surface appearance; disabling an ordinary
 button inside a content card does not disable the whole card.
 
+A primary action with a non-false `aria-current` marks the whole card as the
+current item, such as the open item of a list-detail view. The card uses the
+secondary container and on-secondary-container content without an outline, and
+the heading switches to emphasized title-large. Typed internal links set
+`aria-current="page"` when they match the current location; set it yourself on
+external links and buttons. Wrap a text label in `WillEmphasize` inside the
+action, so it reserves both widths and animates the weight change:
+
+```tsx
+<Card>
+  <h2>
+    <InternalLinkCardAction to="/manage/keysets/edit/$id" params={{ id }}>
+      <WillEmphasize>{name}</WillEmphasize>
+    </InternalLinkCardAction>
+  </h2>
+  <p>{summary}</p>
+</Card>
+```
+
 ## Primary region with separate actions
 
 For a card with a large primary target and independent footer controls, wrap the
