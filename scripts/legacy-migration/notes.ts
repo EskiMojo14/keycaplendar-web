@@ -322,7 +322,7 @@ function readPriceBlocks({
   facts,
 }: {
   lines: ReadonlyArray<string>;
-  vendorKeys: ReadonlyArray<string>;
+  vendorKeys: ReadonlyArray<ReadonlyArray<string>>;
   nameKey: (name: string) => string;
   facts: NoteFacts;
 }) {
@@ -349,7 +349,9 @@ function readPriceBlocks({
     const vendor = match[1]?.replace(vendorPossessive, "").trim();
     let listingIndex: number | undefined;
     if (vendor) {
-      const matches = vendorKeys.flatMap((key, index) => (key === nameKey(vendor) ? [index] : []));
+      const matches = vendorKeys.flatMap((listingKeys, index) =>
+        listingKeys.includes(nameKey(vendor)) ? [index] : [],
+      );
       if (matches.length !== 1) {
         unread(`${vendor} does not match exactly one of the keyset's listings`);
         continue;
@@ -433,8 +435,11 @@ export function extractNoteFacts({
   nameKey,
 }: {
   notes: string | null;
-  /** Loose name keys of the keyset's listing vendors, in listing order. */
-  vendorKeys: ReadonlyArray<string>;
+  /**
+   * Loose name keys of the legacy vendor names each of the keyset's listings
+   * came from, in listing order.
+   */
+  vendorKeys: ReadonlyArray<ReadonlyArray<string>>;
   colourCatalogue: ReadonlyMap<string, ReadonlySet<string>>;
   /** The system of codes a `Colors:` list gives without naming one. */
   defaultColourSystem?: ColourSystem | undefined;
@@ -473,7 +478,7 @@ export function extractNoteFacts({
       // A statement naming several vendors applies to each of their listings.
       const vendors = statement.vendor.split(vendorSeparator).filter(Boolean);
       const matches = vendors.map((vendor) =>
-        vendorKeys.flatMap((key, index) => (key === nameKey(vendor) ? [index] : [])),
+        vendorKeys.flatMap((keys, index) => (keys.includes(nameKey(vendor)) ? [index] : [])),
       );
       const unplaced = vendors.filter((_, index) => matches[index]!.length !== 1);
       if (unplaced.length) {

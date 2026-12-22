@@ -16,6 +16,7 @@ import {
   createNames,
   deleteEmptyProfiles,
   deleteKeysets,
+  deleteUnusedVendors,
   keysetImagesRoot,
   readCurrentState,
   readImportedIds,
@@ -152,6 +153,9 @@ const report = {
     colours: transformed.colours,
   },
   deletedProfiles: emptiedProfiles,
+  regionalVendors: Object.fromEntries(transformed.regionalVendors),
+  /** Regional vendors merged into their base vendor that no listing uses any more. */
+  deletedVendors: [] as Array<string>,
   nameVariants: {
     profiles: Object.fromEntries(transformed.profiles.variants),
     designers: Object.fromEntries(transformed.designers.variants),
@@ -210,6 +214,7 @@ function printSummary() {
           ]
         : []),
       `Profiles left without keysets, deleted: ${report.deletedProfiles.length}`,
+      `Regional vendor names merged into their base vendor: ${transformed.regionalVendors.size}`,
       `Names merged from variant spellings: ${transformed.profiles.variants.size} profiles, ${transformed.designers.variants.size} designers, ${transformed.vendors.variants.size} vendors`,
       `Images to copy: ${report.imagesToCopy.thumbnail} thumbnails, ${report.imagesToCopy.sales_graph} sales graphs`,
       `Keysets with review issues: ${plan.issues.size}`,
@@ -324,6 +329,9 @@ for (const keysetId of deletions) {
 await deleteKeysets(supabase, deletions);
 // A failed write leaves its keyset on its old profile, which is then kept.
 report.deletedProfiles = await deleteEmptyProfiles(db, emptiedProfiles);
+// A failed write leaves its listings with the regional vendor, which is then kept.
+report.deletedVendors = await deleteUnusedVendors(db, [...transformed.regionalVendors.keys()]);
+console.log(`Deleted ${report.deletedVendors.length} merged regional vendors.`);
 const removedImages = await removeUnusedImages({ supabase, db, paths: replacedImages });
 console.log(`Removed ${removedImages} unused image copies.`);
 

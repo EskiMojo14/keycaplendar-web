@@ -145,8 +145,8 @@ keyset's ID cannot be changed. Each run:
   catalogue lacks, without hex values, which the colour hex lookup fills.
 - Creates or updates each keyset whose legacy data differs from the database,
   writing the keyset, its designers and its listings in one transaction.
-  Listings are matched by vendor, so listing IDs, prices and listing review
-  issues survive. Only legacy-owned columns are written, including the sculpt
+  Listings are matched by vendor, and a vendor's listings by URL and regions,
+  then in order, so listing IDs, prices and listing review issues survive. Only legacy-owned columns are written, including the sculpt
   and the ship dates and ETAs of keysets and listings, which come from the
   notes. Colours and kit prices read from notes are added but never removed;
   a price whose amount changes is updated. A material named by the profile or
@@ -169,6 +169,8 @@ keyset's ID cannot be changed. Each run:
   such as `MT3 ABS` once its keysets move to `MT3`. A profile left empty only
   because its keysets were deleted keeps its settings, and a profile no keyset
   used before the run is kept.
+- Deletes regional vendors, such as `zFrontier (CN)`, once their listings move
+  to the base vendor and no listing uses them.
 - Deletes imported keysets that no longer exist in the legacy data. A keyset
   whose legacy record still exists but is rejected, including one that fails
   validation, is kept.
@@ -200,6 +202,12 @@ account.
   legacy month flag) or quarters (`Q3 2026`).
 - Vendor regions are split on commas. A vendor end date becomes the listing's
   end date; listings without one have none.
+- The legacy site allowed one listing per vendor, so a vendor's other regions
+  were listed under names such as `zFrontier (CN)`. A name ending in a
+  two-letter code in brackets becomes a listing of the base vendor, such as
+  `zFrontier`, when that vendor is also used or already exists, so a keyset can
+  have several listings from one vendor. Two listings of one vendor with the
+  same regions and URL become one, keeping the base vendor's listing.
 - Notes are imported without the facts read from them, following
   `scripts/legacy-migration/notes.ts`, and converted to Markdown, which the
   site renders notes as. Line breaks are kept, lines starting with `•` become
@@ -209,7 +217,8 @@ account.
 ### Facts read from notes
 
 Each line of a note is read separately; lines that are not understood stay in
-the note.
+the note. A note names a listing by any legacy vendor name it came from, so
+`zFrontier (CN)` names the listing that came from it.
 
 - `Shipped <date>` sets the keyset's ship date and `ETA <date>` its ETA. Dates
   are read as days (`12 April 2021`, `April 12, 2021`, `2021-04-12`), months
@@ -286,6 +295,7 @@ detail. It raises these review issues:
 | `legacy_note_conflicting_dates`  | Keyset             | The note gives several ship dates or ETAs for one target.      |
 | `legacy_note_new_colours`        | Keyset             | The import added note colour codes that no colour chart lists. |
 | `legacy_note_prices_unread`      | Keyset             | A price list in the note was left for review.                  |
+| `legacy_listing_regions_shared`  | Keyset             | Listings of one vendor share a region, or both have none.      |
 
 Profiles cannot have review issues, so profile spelling variants appear only in
 the report.

@@ -1,3 +1,5 @@
+import * as util from "node:util";
+
 import type { Enums, Tables } from "#types/supabase";
 
 import type { ColourHexLookup } from "../colour-hex/lookup";
@@ -85,8 +87,8 @@ export interface ImportedKeyset {
 }
 
 export interface KeysetPrice {
-  /** The vendor of the listing the price belongs to, or `null` for none. */
-  vendor_name: string | null;
+  /** The index of the keyset's listing the price belongs to, or `null` for none. */
+  listing: number | null;
   name: string;
   /** The exact decimal amount. */
   amount: string;
@@ -495,16 +497,25 @@ export interface TransformResult {
   profiles: NameMatches;
   designers: NameMatches;
   vendors: NameMatches;
+  /** Base vendors that regional legacy vendor names were merged into, by regional name. */
+  regionalVendors: Map<string, string>;
   /** Colour codes the notes use that are not in the catalogue yet. */
   colours: Array<KeysetColour>;
 }
 
-/** Moves facts the note states into their columns, leaving the rest of the note. */
-function applyNoteFacts(keyset: ImportedKeyset, existing: ExistingCatalogue) {
+/**
+ * Moves facts the note states into their columns, leaving the rest of the
+ * note. A note names a listing by any legacy vendor name it came from.
+ */
+function applyNoteFacts(
+  keyset: ImportedKeyset,
+  existing: ExistingCatalogue,
+  legacyVendorNames: ReadonlyArray<ReadonlyArray<string>>,
+) {
   const defaults = existing.profileDefaults.get(keyset.columns.profile);
   const facts = extractNoteFacts({
     notes: keyset.columns.notes,
-    vendorKeys: keyset.listings.map((listing) => nameKey(listing.vendor_name)),
+    vendorKeys: legacyVendorNames.map((names) => names.map(nameKey)),
     colourCatalogue: existing.colours,
     defaultColourSystem: manufacturerColourSystem({
       manufacturer: defaults?.manufacturer ?? null,
@@ -527,7 +538,7 @@ function applyNoteFacts(keyset: ImportedKeyset, existing: ExistingCatalogue) {
   }
   keyset.colours = facts.colours;
   keyset.prices = facts.prices.map(({ listingIndex, ...price }) => ({
-    vendor_name: listingIndex === undefined ? null : keyset.listings[listingIndex]!.vendor_name,
+    listing: listingIndex ?? null,
     ...price,
   }));
   keyset.issues.push(...facts.issues);
@@ -548,6 +559,93 @@ function knownColours(
       codes.union(new Set(Object.keys(colourHexLookup[system] ?? {}))),
     ]),
   );
+}
+
+/** A legacy vendor name ending in a country code, such as `zFrontier (CN)`. */
+const regionalVendorName = /^(?<base>.*\S)\s*\((?<country>[A-Z]{2})\)$/;
+
+/**
+ * The legacy site allowed one listing per vendor, so a vendor's other regions
+ * were listed under names such as `zFrontier (CN)`. Maps each such name to its
+ * base vendor's name, when the base is also used or already exists.
+ */
+export function regionalVendorBases({
+  used,
+  existing,
+}: {
+  used: ReadonlySet<string>;
+  existing: Iterable<string>;
+}) {
+  const known = new Set(Array.from(used, nameKey)).union(new Set(Array.from(existing, nameKey)));
+  const bases = new Map<string, string>();
+  for (const name of used) {
+    const base = regionalVendorName.exec(name)?.groups?.base;
+    if (base !== undefined && known.has(nameKey(base))) bases.set(name, base);
+  }
+  return bases;
+}
+
+function sameRegions(a: ReadonlyArray<string> | null, b: ReadonlyArray<string> | null) {
+  return util.isDeepStrictEqual(a?.toSorted() ?? null, b?.toSorted() ?? null);
+}
+
+/**
+ * Combines a keyset's listings for one vendor that have the same regions and
+ * URL, which merging regional vendor names can produce, keeping the base
+ * vendor's listing. Returns the legacy vendor names each remaining listing came
+ * from, and raises an issue for listings of one vendor that still share a
+ * region.
+ */
+function combineVendorListings({
+  keyset,
+  legacyVendorNames,
+  isRegional,
+}: {
+  keyset: ImportedKeyset;
+  /** The legacy vendor name of each listing, in listing order. */
+  legacyVendorNames: ReadonlyArray<string>;
+  isRegional: (legacyName: string) => boolean;
+}): Array<Array<string>> {
+  const listings: Array<ListingColumns> = [];
+  const names: Array<Array<string>> = [];
+  for (const [index, listing] of keyset.listings.entries()) {
+    const same = listings.findIndex(
+      (kept) =>
+        kept.vendor_name === listing.vendor_name &&
+        kept.url === listing.url &&
+        sameRegions(kept.regions, listing.regions),
+    );
+    const name = legacyVendorNames[index]!;
+    if (same === -1) {
+      listings.push(listing);
+      names.push([name]);
+    } else if (isRegional(names[same]![0]!) && !isRegional(name)) {
+      listings[same] = listing;
+      names[same]!.unshift(name);
+    } else names[same]!.push(name);
+  }
+  keyset.listings = listings;
+
+  for (const [index, listing] of listings.entries()) {
+    for (const [otherIndex, other] of listings.entries()) {
+      if (otherIndex <= index || other.vendor_name !== listing.vendor_name) continue;
+      const shared =
+        listing.regions === null || other.regions === null
+          ? []
+          : listing.regions.filter((region) => other.regions!.includes(region));
+      if (!shared.length && !(listing.regions === null && other.regions === null)) continue;
+      const from = new Intl.ListFormat("en-US", { type: "conjunction" }).format(
+        [...names[index]!, ...names[otherIndex]!].map((name) => `"${name}"`),
+      );
+      keyset.issues.push({
+        reason: "legacy_listing_regions_shared",
+        details: shared.length
+          ? `The ${listing.vendor_name} listings from ${from} share ${shared.join(", ")}.`
+          : `The ${listing.vendor_name} listings from ${from} both have no region.`,
+      });
+    }
+  }
+  return names;
 }
 
 /**
@@ -589,6 +687,17 @@ export function transformLegacyKeysets(
     existing: existing.designers,
     used: keysets.flatMap((keyset) => keyset.designers),
   });
+  const legacyVendorNames = new Map(
+    keysets.map((keyset) => [keyset, keyset.listings.map((listing) => listing.vendor_name)]),
+  );
+  const regionalBases = regionalVendorBases({
+    used: new Set(
+      keysets.flatMap((keyset) => keyset.listings.map((listing) => listing.vendor_name)),
+    ),
+    existing: existing.vendors,
+  });
+  for (const listing of keysets.flatMap((keyset) => keyset.listings))
+    listing.vendor_name = regionalBases.get(listing.vendor_name) ?? listing.vendor_name;
   const vendors = matchNames({
     existing: existing.vendors,
     used: keysets.flatMap((keyset) => keyset.listings.map((listing) => listing.vendor_name)),
@@ -600,7 +709,12 @@ export function transformLegacyKeysets(
     keyset.designers = [...new Set(keyset.designers.map((name) => designers.resolve(name)))];
     for (const listing of keyset.listings)
       listing.vendor_name = vendors.resolve(listing.vendor_name);
-    applyNoteFacts(keyset, { ...existing, colours: colourCatalogue });
+    const listingNames = combineVendorListings({
+      keyset,
+      legacyVendorNames: legacyVendorNames.get(keyset)!,
+      isRegional: (name) => regionalBases.has(name),
+    });
+    applyNoteFacts(keyset, { ...existing, colours: colourCatalogue }, listingNames);
   }
 
   const colours = new Map<string, KeysetColour>();
@@ -609,5 +723,16 @@ export function transformLegacyKeysets(
       colours.set(`${colour.system_name}\0${colour.color_code}`, colour);
   }
 
-  return { keysets, rejected, profiles, designers, vendors, colours: [...colours.values()] };
+  const regionalVendors = new Map(
+    Array.from(regionalBases, ([name, base]) => [name, vendors.resolve(base)]),
+  );
+  return {
+    keysets,
+    rejected,
+    profiles,
+    designers,
+    vendors,
+    regionalVendors,
+    colours: [...colours.values()],
+  };
 }

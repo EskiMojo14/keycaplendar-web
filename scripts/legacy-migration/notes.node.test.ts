@@ -21,7 +21,7 @@ const catalogue = new Map<string, ReadonlySet<string>>([
 function extract(notes: string | null, vendors: Array<string> = []) {
   return extractNoteFacts({
     notes,
-    vendorKeys: vendors.map(nameKey),
+    vendorKeys: vendors.map((vendor) => [nameKey(vendor)]),
     colourCatalogue: catalogue,
     nameKey,
   });

@@ -16,6 +16,8 @@ import type {
 
 export type CurrentListing = ListingColumns & Pick<Tables<"listings">, "listing_id">;
 
+export type CurrentPrice = Omit<KeysetPrice, "listing"> & Pick<Tables<"kit_prices">, "listing_id">;
+
 export interface CurrentKeyset extends KeysetColumns {
   id: string;
   seed_color: string | null;
@@ -23,19 +25,25 @@ export interface CurrentKeyset extends KeysetColumns {
   designers: Array<string>;
   listings: Array<CurrentListing>;
   colours: Array<KeysetColour>;
-  prices: Array<KeysetPrice>;
+  prices: Array<CurrentPrice>;
 }
 
 export interface ListingChanges {
   insert: Array<ListingColumns>;
   update: Array<CurrentListing>;
   delete: Array<number>;
+  /**
+   * The existing listing each desired listing matched, in listing order, or
+   * `null` for one to insert.
+   */
+  ids: Array<number | null>;
 }
 
 /**
- * Matches desired listings to existing ones by vendor, pairing repeated
- * vendors in order. Matching keeps listing IDs, so prices and review issues
- * attached to a listing survive an import.
+ * Matches desired listings to existing ones by vendor. A vendor with several
+ * listings pairs them by URL and regions, then in order. Matching keeps
+ * listing IDs, so prices and review issues attached to a listing survive an
+ * import.
  */
 export function reconcileListings(
   existing: ReadonlyArray<CurrentListing>,
@@ -48,9 +56,20 @@ export function reconcileListings(
     available.set(listing.vendor_name, listings);
   }
 
-  const changes: ListingChanges = { insert: [], update: [], delete: [] };
+  const changes: ListingChanges = { insert: [], update: [], delete: [], ids: [] };
+  const matchOrder = [
+    (match: CurrentListing, listing: ListingColumns) =>
+      match.url === listing.url && util.isDeepStrictEqual(match.regions, listing.regions),
+    (match: CurrentListing, listing: ListingColumns) => match.url === listing.url,
+    () => true,
+  ];
   for (const listing of desired) {
-    const match = available.get(listing.vendor_name)?.shift();
+    const candidates = available.get(listing.vendor_name) ?? [];
+    const index = matchOrder
+      .map((matches) => candidates.findIndex((match) => matches(match, listing)))
+      .find((found) => found !== -1);
+    const match = index === undefined ? undefined : candidates.splice(index, 1)[0];
+    changes.ids.push(match?.listing_id ?? null);
     if (!match) {
       changes.insert.push(listing);
     } else if (
@@ -174,9 +193,11 @@ export function planKeysetWrites({
     );
     const prices = keyset.prices.filter(
       (price) =>
+        // A price of a listing to insert is new, even if it matches a stored keyset price.
+        (price.listing === null || listings.ids[price.listing] !== null) &&
         !existing?.prices.some(
           (stored) =>
-            stored.vendor_name === price.vendor_name &&
+            stored.listing_id === (price.listing === null ? null : listings.ids[price.listing]) &&
             stored.name === price.name &&
             stored.currency === price.currency &&
             Number(stored.amount) === Number(price.amount),
