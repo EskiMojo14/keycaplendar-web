@@ -7,6 +7,7 @@ import {
   reviewSubjectKinds,
   type ReviewSubjectKind,
 } from "#/routes/_signed-in/manage/review/-query";
+import { reviewFilterTransitionType } from "#/routes/_signed-in/manage/review/-transitions";
 import { FilterChip } from "#/shared/components/chip";
 import { MdSymbol } from "#/shared/components/symbol";
 
@@ -70,7 +71,7 @@ export function ReviewTypeFilters() {
               search: (previous) => ({ ...previous, types: toggleType(types, type) }),
               replace: true,
               resetScroll: false,
-              viewTransition: false,
+              viewTransition: { types: [reviewFilterTransitionType] },
             });
           } catch (error) {
             console.error("Could not update the review filter.", error);

@@ -243,6 +243,61 @@
   }
 }
 
+/*
+ * The review queue shows its list and the open item side by side from the
+ * expanded width, so changing the open item only crossfades the detail pane.
+ * It follows the Manage rules above to override their slide.
+ */
+@media (--tablet-large), (--laptop), (--desktop) {
+  :root:active-view-transition-type(review-detail) {
+    &::view-transition-old(root),
+    &::view-transition-old(app-bar) {
+      display: none;
+    }
+
+    &::view-transition-new(root),
+    &::view-transition-new(app-bar) {
+      animation: none;
+    }
+
+    &::view-transition-old(review-detail) {
+      animation: navigation-fade-out var(--md-sys-motion-spring-default-effects-duration)
+        var(--md-sys-motion-spring-default-effects) both;
+    }
+
+    &::view-transition-new(review-detail) {
+      animation: navigation-fade-in var(--md-sys-motion-spring-default-effects-duration)
+        var(--md-sys-motion-spring-default-effects) both;
+    }
+  }
+}
+
+/*
+ * Filtering the review queue keeps the page live and crossfades the list.
+ */
+:root:active-view-transition-type(review-filter) {
+  &::view-transition-old(root),
+  &::view-transition-old(app-bar) {
+    display: none;
+  }
+
+  &::view-transition-new(root),
+  &::view-transition-new(app-bar) {
+    animation: none;
+  }
+
+  /* Matching timings keep rows that appear in both images steady. */
+  &::view-transition-old(review-subjects) {
+    animation: navigation-fade-out var(--md-sys-motion-spring-default-effects-duration)
+      var(--md-sys-motion-spring-default-effects) both;
+  }
+
+  &::view-transition-new(review-subjects) {
+    animation: navigation-fade-in var(--md-sys-motion-spring-default-effects-duration)
+      var(--md-sys-motion-spring-default-effects) both;
+  }
+}
+
 @keyframes navigation-fade-out {
   from {
     opacity: 1;

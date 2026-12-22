@@ -570,6 +570,97 @@ test("Manage navigation transitions follow hierarchy and browser history", async
   await finishViewTransition(transitions);
 });
 
+test("review navigation marks detail and filter changes and moves through Manage", async () => {
+  using transitions = vi.spyOn(document, "startViewTransition");
+  const keyset = {
+    id: "kat-lich",
+    profile: "KAT",
+    non_default_material: null,
+    colorway: "Lich",
+    revision: null,
+    thumbnail: "",
+  };
+  network.use(
+    http.get("*/rest/v1/catalog_review_issues", () =>
+      HttpResponse.json([
+        {
+          id: 1,
+          reason: "legacy_invalid_date",
+          details: null,
+          created_at: "2026-12-22T00:00:00Z",
+          vendor_name: null,
+          designer_name: null,
+          keyset,
+          listing: null,
+        },
+        {
+          id: 2,
+          reason: "legacy_name_variants",
+          details: null,
+          created_at: "2026-12-22T00:00:00Z",
+          vendor_name: "NovelKeys",
+          designer_name: null,
+          keyset: null,
+          listing: null,
+        },
+      ]),
+    ),
+  );
+  const router = createNavigationRouter();
+  const signedIn = router.routesById["/_signed-in"];
+  const beforeLoad = signedIn.options.beforeLoad;
+  signedIn.options.beforeLoad = () => ({
+    account: { ...authenticatedAccount, roles: new Set<Role>(["editor"]) },
+  });
+  onTestFinished(() => {
+    signedIn.options.beforeLoad = beforeLoad;
+  });
+  router.update({
+    ...router.options,
+    history: createMemoryHistory({ initialEntries: ["/manage/review"] }),
+  });
+  await page.render(<RouterProvider router={router} />);
+  await expect.element(page.getByRole("link", { name: "KAT Lich" })).toBeVisible();
+  await finishViewTransition(transitions);
+  transitions.mockClear();
+
+  const typesOfLast = () => [...(transitions.mock.results.at(-1)?.value.types ?? [])];
+
+  await router.navigate({
+    to: "/manage/review/$type/$id",
+    params: { type: "keyset", id: "kat-lich" },
+  });
+  await expect.element(page.getByRole("heading", { name: "Unreadable date" })).toBeVisible();
+  expect(typesOfLast()).toEqual(["manage-forward", "review-detail"]);
+  await finishViewTransition(transitions);
+
+  await router.navigate({
+    to: "/manage/review/$type/$id",
+    params: { type: "vendor", id: "NovelKeys" },
+  });
+  await expect
+    .element(page.getByRole("heading", { name: "Name spelt several ways" }))
+    .toBeVisible();
+  expect(typesOfLast()).toEqual(["review-detail"]);
+  await finishViewTransition(transitions);
+
+  router.history.back();
+  await expect.element(page.getByRole("heading", { name: "Unreadable date" })).toBeVisible();
+  await finishViewTransition(transitions);
+  router.history.back();
+  await expect
+    .element(page.getByRole("heading", { name: "Choose something to review" }))
+    .toBeVisible();
+  expect(typesOfLast()).toEqual(["manage-backward", "review-detail"]);
+  await finishViewTransition(transitions);
+
+  await userEvent.click(
+    page.getByRole("group", { name: "Filter by type" }).getByRole("button", { name: "Vendors" }),
+  );
+  await expect.element(page.getByRole("link", { name: "KAT Lich" })).not.toBeInTheDocument();
+  expect(typesOfLast()).toEqual(["review-filter"]);
+});
+
 test("keyset editor routes submit new and existing form values", async () => {
   await page.viewport(1024, 800);
   using error = vi.spyOn(console, "error").mockImplementation(() => {});

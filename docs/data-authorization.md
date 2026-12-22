@@ -176,7 +176,10 @@ keyset, vendor, designer, or listing still deletes its issues, and the legacy
 import still removes `legacy_` issues whose cause it no longer finds.
 
 From the expanded width the list and the open item show side by side, each
-scrolling on its own below the filter chips. Narrower windows show one
+scrolling on its own below the filter chips, and changing the open item
+crossfades only the detail pane through the `review-detail` view transition
+type. Changing the filter crossfades only the list through the `review-filter`
+type. Narrower windows show one
 pane at a time, moving between them like other Manage pages, and the app bar's
 back returns from the open item to the list.
 

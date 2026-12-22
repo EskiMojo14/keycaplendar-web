@@ -6,6 +6,7 @@ import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query
 import { setupKeysetDetailTransitions } from "#/routes/(keysets)/-detail-transitions";
 import { setupRootRefresh } from "#/routes/-root-refresh";
 import { manageTransitionType } from "#/routes/_signed-in/manage/-transitions";
+import { reviewTransitionTypes } from "#/routes/_signed-in/manage/review/-transitions";
 import { setupTabNavigationTransitions } from "#/shared/components/tabs/transitions";
 import { makeQueryClient } from "#/shared/lib/query";
 import { consumeSnackbarFlash } from "#/shared/lib/snackbar/flash";
@@ -84,8 +85,12 @@ export function getRouter({
       }
       const preference = router.shouldViewTransition ?? router.options.defaultViewTransition;
       if (from && preference === true) {
-        const type = manageTransitionType(from.pathname, router.latestLocation.pathname);
-        if (type) router.shouldViewTransition = { types: [type] };
+        const to = router.latestLocation.pathname;
+        const types = [
+          manageTransitionType(from.pathname, to),
+          ...reviewTransitionTypes(from.pathname, to),
+        ].filter((type) => type !== undefined);
+        if (types.length) router.shouldViewTransition = { types };
       }
       return holdCssTransitions(() => startViewTransition(update));
     };
