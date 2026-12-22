@@ -268,8 +268,7 @@ the note. A note names a listing by any legacy vendor name it came from, so
   `Signature Plastics` for Signature Plastics ABS, `Pantone`, and `RAL`, whose
   four-digit codes are RAL Classic and `000 90 00` codes RAL Design. Codes are
   stored in their system's [standard form](data-authorization.md#colour-codes),
-  so `PQ-533c` becomes Pantone `533 C`. A line with a code outside its
-  system's format, such as `alphas PQ-9064c`, stays in the note.
+  so `PQ-533c` becomes Pantone `533 C`.
 - A plain `Colors:` list names the system before its codes, such as
   `Colors: GMK L9, RAL 8019` or `Colors: GMK's CR & WS1; Pantones 389C & 2592C`.
   A system carries on to the codes after it until another system is named.
@@ -277,8 +276,11 @@ the note. A note names a listing by any legacy vendor name it came from, so
   manufacturer: GMK for GMK, and Signature Plastics ABS for Signature Plastics
   unless the keyset is another material. SA, DSA, DCS and DSS default to
   Signature Plastics.
-- A colour line with a code that does not fit its system's format, or a code
-  without a system, is not read.
+- A colour line with a code that does not fit its system's format, such as
+  `alphas PQ-9064c`, or a code without a system, is not read. It stays in the
+  note, with a review issue when the line starts with `Colors` or a system and
+  `colors`, including a heading such as `GMK colors:` whose codes follow on
+  other lines. One issue per keyset lists every such line.
 
 ## Rejected records and review issues
 
@@ -312,6 +314,7 @@ detail. It raises these review issues:
 | `legacy_note_vendor_unmatched`   | Keyset             | A dated note line names a vendor without exactly one listing.  |
 | `legacy_note_conflicting_dates`  | Keyset             | The note gives several ship dates or ETAs for one target.      |
 | `legacy_note_new_colours`        | Keyset             | The import added note colour codes that no colour chart lists. |
+| `legacy_note_colours_unread`     | Keyset             | A colour line in the note could not be read.                   |
 | `legacy_note_prices_unread`      | Keyset             | A price list in the note was left for review.                  |
 | `legacy_listing_regions_shared`  | Keyset             | Listings of one vendor share a region, or both have none.      |
 

@@ -276,6 +276,29 @@ describe("extractNoteFacts", () => {
     expect(facts.issues.map((issue) => issue.reason)).toStrictEqual(["legacy_note_new_colours"]);
   });
 
+  it("raises one issue for the colour lines it cannot read", () => {
+    const facts = extract(
+      "GMK colors: RO2, CR, metallic gold\nGMK Colours:\nWS1, CR\nColors: GMK WS1",
+    );
+    expect(facts.colours).toStrictEqual([{ system_name: "GMK", color_code: "WS1" }]);
+    expect(facts.notes).toBe("GMK colors: RO2, CR, metallic gold\nGMK Colours:\nWS1, CR");
+    expect(facts.issues).toStrictEqual([
+      {
+        reason: "legacy_note_colours_unread",
+        details:
+          'The colours in "GMK colors: RO2, CR, metallic gold", "GMK Colours:" stayed in the note because the import could not read them. Assign them to the keyset by hand.',
+      },
+    ]);
+  });
+
+  it.each([
+    "Keycap colors: Base/Legend",
+    "Three GMK colors: RO1, 2B, and N5",
+    "Colorway inspired by dusk",
+  ])("raises no issue for %j, which is not labelled as colours", (line) => {
+    expect(extract(line).issues).toStrictEqual([]);
+  });
+
   it("puts a date naming several vendors on each of their listings", () => {
     const facts = extract("Shipped Jan 2021 - CannonKeys & Desk[H]ero", [
       "Desk[H]ero",
