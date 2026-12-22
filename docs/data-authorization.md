@@ -439,20 +439,19 @@ to null if unknown, before applying this constraint.
 Data API only to editors and admins. Each issue refers to exactly one existing
 keyset, vendor, designer, or listing, and has a non-empty reason code and
 optional details. A subject can have multiple reasons, but only one issue per
-reason, including resolved issues. Subject renames follow foreign keys; deleting
-a subject also deletes its issues.
+reason. Subject renames follow foreign keys; deleting a subject also deletes its
+issues.
 
-An issue is open while `resolved_at` is null. Editors and admins can resolve or
-reopen it explicitly; editing the catalogue does not resolve it automatically.
-The vendor-country backfill records `missing_country` for each vendor whose
-country is null. Null remains a valid unknown value, so a reviewer may resolve
-the issue without inventing a country.
+Every issue is open. Editors and admins resolve an issue by deleting it, after
+which the same reason can be raised again; editing the catalogue does not
+resolve it automatically. Review waits until the last legacy import, which
+raises again any issue whose cause is still in the legacy data and deletes
+those whose cause it no longer finds.
 
 The [legacy migration](legacy-migration.md) raises issues alongside the
-records it imports, including `missing_country` for each vendor it creates,
-and reports rejected source records separately. It does not infer a vendor's
-country from listing regions or link designer identities to accounts. No
-review screen is implemented yet.
+records it imports and reports rejected source records separately. It does not
+infer a vendor's country from listing regions or link designer identities to
+accounts. No review screen is implemented yet.
 
 ## Keyset colours
 
