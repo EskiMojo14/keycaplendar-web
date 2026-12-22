@@ -17,7 +17,7 @@ The Supabase CLI is pinned as a project dev dependency. Start Docker, then run
 the local Supabase stack:
 
 ```bash
-vpx supabase start
+vpr supabase:start
 vpx supabase status
 ```
 
@@ -30,11 +30,12 @@ Supabase Studio at <http://127.0.0.1:54323>.
 
 The CLI's managed stacks, enabled in `supabase/config.jsonc`, tie a stack to
 the Git branch it was started on, so on another branch `supabase start` would
-create a second, empty stack on the same ports. To keep one development stack
-across branches, set `SUPABASE_STACK` to its ID prefix from
-`vpx supabase stack list` in your shell. Project scripts, such as
-`supabase:promote-local-admin` and the production data pull, find the
-development stack on any branch without it.
+create a second, empty stack on the same ports. `supabase:start` finds the
+development stack on any branch and starts it by ID, so one stack serves every
+branch; project scripts, such as `supabase:promote-local-admin` and the
+production data pull, find it the same way. For other CLI commands on another
+branch, pass `--stack` with its ID prefix from `vpx supabase stack list`, or
+set `SUPABASE_STACK` to it in your shell.
 
 Stop the local services when you're done:
 

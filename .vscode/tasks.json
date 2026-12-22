@@ -26,8 +26,8 @@
     {
       "label": "Start Supabase",
       "type": "process",
-      "command": "vpx",
-      "args": ["supabase", "start"],
+      "command": "vpr",
+      "args": ["supabase:start"],
       "problemMatcher": [],
       "presentation": {
         "group": "development-services",

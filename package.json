@@ -28,6 +28,7 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "prepare": "vp config",
+    "supabase:start": "vpx ./scripts/start-supabase.ts",
     "supabase:pull-prod-data": "vpx ./scripts/pull-prod-data.ts",
     "supabase:promote-local-admin": "vpx ./e2e/promote-local-admin.ts",
     "supabase:gen-types": "supabase gen types typescript > types/supabase.gen.ts"
