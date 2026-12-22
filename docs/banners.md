@@ -39,8 +39,8 @@ const id = dispatch(
     message: copy.resetNotice.message,
     icon: "account_circle",
     actions: [
-      { label: copy.resetNotice.dismiss, onClick: acknowledgeReset },
-      { label: copy.resetNotice.edit, onClick: openProfile },
+      { label: copy.resetNotice.dismiss },
+      { label: copy.resetNotice.action, onClick: openProfile },
     ],
   }),
 );
