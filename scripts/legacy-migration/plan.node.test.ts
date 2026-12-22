@@ -78,7 +78,10 @@ function current(keyset: ImportedKeyset, overrides: Partial<CurrentKeyset> = {})
     material: keyset.material,
     designers: keyset.designers,
     colours: keyset.colours,
-    prices: keyset.prices,
+    prices: keyset.prices.map(({ listing: index, ...price }) => ({
+      ...price,
+      listing_id: index === null ? null : index + 1,
+    })),
     listings: keyset.listings.map((item, index) => ({ ...item, listing_id: index + 1 })),
     ...overrides,
   };
@@ -102,7 +105,21 @@ describe("reconcileListings", () => {
       update: [{ ...listing({ url: "https://drop.com/c" }), listing_id: 7 }],
       insert: [listing({ vendor_name: "NovelKeys", regions: ["America"] })],
       delete: [5],
+      ids: [3, 7, null],
     });
+  });
+
+  it("pairs a vendor's listings by URL and regions before order", () => {
+    const korea = listing({ url: "https://drop.com/kr", regions: ["South Korea"] });
+    const global = listing({ url: "https://drop.com/kr", regions: ["Global"] });
+    const changes = reconcileListings(
+      [
+        { ...korea, listing_id: 1 },
+        { ...global, listing_id: 2 },
+      ],
+      [global, korea],
+    );
+    expect(changes).toEqual({ insert: [], update: [], delete: [], ids: [2, 1] });
   });
 
   it("updates a listing whose ship date or ETA changes", () => {
@@ -130,7 +147,7 @@ describe("planKeysetWrites", () => {
         keysetId: "legacy-one",
         isNew: true,
         imageSources: { thumbnail: keyset.columns.thumbnail },
-        listings: { insert: keyset.listings, update: [], delete: [] },
+        listings: { insert: keyset.listings, update: [], delete: [], ids: [null] },
       }),
     ]);
   });
@@ -262,12 +279,13 @@ describe("planKeysetWrites", () => {
   });
 
   it("adds or updates changed prices, keeping matching and other prices", () => {
-    const base = { vendor_name: "NovelKeys", currency: "USD" };
+    const base = { listing: 0, currency: "USD" };
+    const stored = { listing_id: 1, currency: "USD" };
     const keyset = imported({
       prices: [
         { ...base, name: "Base", amount: "129.00" },
         { ...base, name: "Novelties", amount: "45" },
-        { vendor_name: null, name: "Deskmat", amount: "30", currency: "USD" },
+        { listing: null, name: "Deskmat", amount: "30", currency: "USD" },
       ],
     });
     const plan = planKeysetWrites({
@@ -277,9 +295,9 @@ describe("planKeysetWrites", () => {
           "legacy-one",
           current(keyset, {
             prices: [
-              { ...base, name: "Base", amount: "129" },
-              { ...base, name: "Novelties", amount: "40" },
-              { ...base, name: "Spacebars", amount: "35" },
+              { ...stored, name: "Base", amount: "129" },
+              { ...stored, name: "Novelties", amount: "40" },
+              { ...stored, name: "Spacebars", amount: "35" },
             ],
           }),
         ],
@@ -292,8 +310,38 @@ describe("planKeysetWrites", () => {
         changedColumns: [],
         prices: [
           { ...base, name: "Novelties", amount: "45" },
-          { vendor_name: null, name: "Deskmat", amount: "30", currency: "USD" },
+          { listing: null, name: "Deskmat", amount: "30", currency: "USD" },
         ],
+      }),
+    ]);
+  });
+
+  it("keeps a price with the listing it belongs to when a vendor has several", () => {
+    const china = listing({ vendor_name: "zFrontier", url: "https://zfrontier.com/a" });
+    const global = listing({ vendor_name: "zFrontier", url: "https://en.zfrontier.com/a" });
+    const price = { name: "Base", amount: "129", currency: "USD" };
+    const keyset = imported({ listings: [global, china], prices: [{ ...price, listing: 1 }] });
+    const plan = planKeysetWrites({
+      imported: [keyset],
+      current: new Map([
+        [
+          "legacy-one",
+          current(keyset, {
+            listings: [
+              { ...china, listing_id: 4 },
+              { ...global, listing_id: 9 },
+            ],
+            prices: [{ ...price, listing_id: 9 }],
+          }),
+        ],
+      ]),
+      importedIds: new Set(["legacy-one"]),
+      isStoredCopy,
+    });
+    expect(plan.writes).toEqual([
+      expect.objectContaining({
+        listings: { insert: [], update: [], delete: [], ids: [9, 4] },
+        prices: [{ ...price, listing: 1 }],
       }),
     ]);
   });

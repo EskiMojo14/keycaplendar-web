@@ -57,7 +57,7 @@ export async function readCurrentState(
           eta_precision, sculpt, material,
           designs(designer_name),
           keyset_colors(system_name, color_code),
-          kit_prices(name, amount, currency, listings(vendor_name)),
+          kit_prices(listing_id, name, amount, currency),
           listings(listing_id, vendor_name, url, regions, gb_end, ship_date,
             ship_date_precision, eta, eta_precision)`,
         )
@@ -93,11 +93,7 @@ export async function readCurrentState(
           ...keyset,
           designers: designs.map((design) => design.designer_name),
           colours: keyset_colors,
-          prices: kit_prices.map(({ listings, amount, ...price }) => ({
-            ...price,
-            amount: String(amount),
-            vendor_name: listings?.vendor_name ?? null,
-          })),
+          prices: kit_prices.map(({ amount, ...price }) => ({ ...price, amount: String(amount) })),
         },
       ]),
     ),
@@ -286,8 +282,9 @@ export async function writeKeyset(db: DatabaseClient, write: KeysetWrite) {
         WHERE listing_id = ${listing.listing_id} AND keyset_id = ${id}
       `;
     }
+    const listingIds = [...listings.ids];
     for (const listing of listings.insert) {
-      await db.sql`
+      const { rows } = await db.sql<{ listing_id: number }>`
         INSERT INTO public.listings (
           keyset_id, vendor_name, url, regions, gb_end, ship_date, ship_date_precision, eta,
           eta_precision
@@ -298,7 +295,9 @@ export async function writeKeyset(db: DatabaseClient, write: KeysetWrite) {
           ${listing.ship_date_precision}::public.date_precision, ${listing.eta}::date,
           ${listing.eta_precision}::public.date_precision
         )
+        RETURNING listing_id
       `;
+      listingIds[listingIds.indexOf(null)] = rows[0]!.listing_id;
     }
 
     await db.sql`
@@ -311,18 +310,15 @@ export async function writeKeyset(db: DatabaseClient, write: KeysetWrite) {
       ON CONFLICT DO NOTHING
     `;
 
-    // Prices name their listing by vendor, which matches exactly one listing.
     await db.sql`
       INSERT INTO public.kit_prices (keyset_id, listing_id, name, amount, currency)
-      SELECT ${id}::text, listing.listing_id, price.name, price.amount, price.currency
+      SELECT ${id}::text, price.listing_id, price.name, price.amount, price.currency
       FROM unnest(
-        ${write.prices.map((price) => price.vendor_name)}::text[],
+        ${write.prices.map((price) => (price.listing === null ? null : listingIds[price.listing]))}::bigint[],
         ${write.prices.map((price) => price.name)}::text[],
         ${write.prices.map((price) => price.amount)}::numeric[],
         ${write.prices.map((price) => price.currency)}::text[]
-      ) AS price(vendor_name, name, amount, currency)
-      LEFT JOIN public.listings AS listing
-        ON listing.keyset_id = ${id} AND listing.vendor_name = price.vendor_name
+      ) AS price(listing_id, name, amount, currency)
       ON CONFLICT (keyset_id, listing_id, name, currency) DO UPDATE SET amount = EXCLUDED.amount
     `;
 
@@ -342,6 +338,17 @@ export async function deleteEmptyProfiles(db: DatabaseClient, names: ReadonlyArr
     DELETE FROM public.profiles AS profile
     WHERE name = ANY(${names}::text[])
       AND NOT EXISTS (SELECT 1 FROM public.keysets WHERE keysets.profile = profile.name)
+    RETURNING name
+  `;
+  return rows.map((row) => row.name).toSorted();
+}
+
+/** Deletes the given vendors that no listing uses, returning those deleted. */
+export async function deleteUnusedVendors(db: DatabaseClient, names: ReadonlyArray<string>) {
+  const { rows } = await db.sql<{ name: string }>`
+    DELETE FROM public.vendors AS vendor
+    WHERE name = ANY(${names}::text[])
+      AND NOT EXISTS (SELECT 1 FROM public.listings WHERE listings.vendor_name = vendor.name)
     RETURNING name
   `;
   return rows.map((row) => row.name).toSorted();

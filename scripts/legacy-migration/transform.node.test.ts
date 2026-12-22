@@ -3,6 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import type { LegacyKeyset } from "./legacy-source";
 import {
   combineIssues,
+  type ExistingCatalogue,
   mapLegacyKeyset,
   matchNames,
   parseColorway,
@@ -496,5 +497,82 @@ describe("transformLegacyKeysets", () => {
         details: expect.stringContaining("GMK ZZ9."),
       }),
     ]);
+  });
+
+  describe("regional vendor names", () => {
+    const catalogue: ExistingCatalogue = {
+      profiles: ["GMK"],
+      profileDefaults: new Map(),
+      materials: [],
+      designers: ["Olivia"],
+      vendors: ["zFrontier"],
+      colours: new Map(),
+    };
+    const global = { name: "zFrontier", region: "Asia", storeLink: "https://en.zfrontier.com/a" };
+    const china = { name: "zFrontier (CN)", region: "China", storeLink: "https://zfrontier.com/a" };
+
+    it("merges a regional name into its base vendor, keeping both listings", () => {
+      const result = transformLegacyKeysets(
+        [
+          legacyKeyset({
+            vendors: [global, china],
+            notes: "Shipped March 2022 - zFrontier (CN)",
+          }),
+        ],
+        catalogue,
+      );
+      expect(result.keysets[0]).toMatchObject({
+        listings: [
+          { vendor_name: "zFrontier", regions: ["Asia"], ship_date: null },
+          { vendor_name: "zFrontier", regions: ["China"], ship_date: "2022-03-01" },
+        ],
+        issues: [],
+      });
+      expect(result.regionalVendors).toEqual(new Map([["zFrontier (CN)", "zFrontier"]]));
+      expect(result.vendors.created).toEqual([]);
+    });
+
+    it("keeps a name whose base vendor is unknown", () => {
+      const result = transformLegacyKeysets(
+        [legacyKeyset({ vendors: [{ ...china, name: "Unknown (CN)" }] })],
+        catalogue,
+      );
+      expect(result.keysets[0]!.listings).toMatchObject([{ vendor_name: "Unknown (CN)" }]);
+      expect(result.regionalVendors).toEqual(new Map());
+    });
+
+    it("keeps the base vendor's listing when the regions and URL are the same", () => {
+      const result = transformLegacyKeysets(
+        [
+          legacyKeyset({
+            vendors: [
+              { ...global, name: "zFrontier (CN)", region: "China" },
+              { ...global, region: "China", endDate: "2026-03-01" },
+            ],
+            notes: "Shipped March 2022 - zFrontier (CN)",
+          }),
+        ],
+        catalogue,
+      );
+      expect(result.keysets[0]).toMatchObject({
+        listings: [{ vendor_name: "zFrontier", gb_end: "2026-03-01", ship_date: "2022-03-01" }],
+        issues: [],
+      });
+      expect(result.keysets[0]!.listings).toHaveLength(1);
+    });
+
+    it("raises an issue when listings of one vendor share a region", () => {
+      const result = transformLegacyKeysets(
+        [legacyKeyset({ vendors: [{ ...global, region: "China, Asia" }, china] })],
+        catalogue,
+      );
+      expect(result.keysets[0]!.listings).toHaveLength(2);
+      expect(result.keysets[0]!.issues).toStrictEqual([
+        {
+          reason: "legacy_listing_regions_shared",
+          details: 'The zFrontier listings from "zFrontier" and "zFrontier (CN)" share China.',
+        },
+      ]);
+    });
   });
 });
