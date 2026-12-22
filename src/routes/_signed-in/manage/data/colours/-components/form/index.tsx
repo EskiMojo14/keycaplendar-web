@@ -181,15 +181,24 @@ export function ColourForm({ supabase, systems, original, onClose }: ColourFormP
   const options = systems.map((system) => ({ value: system.name, label: system.name }));
   const suggestHex = useHexSuggestion(form, systems);
 
-  /** Shows a valid code in its system's standard form, such as `100c` as `100 C`. */
+  /**
+   * The code as the editor last typed it, so choosing another system
+   * standardises that rather than another system's form of it.
+   */
+  const typedCode = useRef(original?.code ?? "");
+
+  /**
+   * Shows the typed code in its system's standard form, such as `100c` as
+   * `100 C`, or as typed when it does not fit the system.
+   */
   function standardiseCode() {
-    const code = f.getInput(form, { path: ["code"] }) ?? "";
     const normalized = normalizeColourCode({
       system_name: f.getInput(form, { path: ["system_name"] }) ?? "",
-      code,
+      code: typedCode.current,
     });
-    if (normalized.success && normalized.code && normalized.code !== code) {
-      f.setInput(form, { path: ["code"], input: normalized.code });
+    const code = normalized.success && normalized.code ? normalized.code : typedCode.current;
+    if (code !== f.getInput(form, { path: ["code"] })) {
+      f.setInput(form, { path: ["code"], input: code });
     }
   }
 
@@ -256,6 +265,10 @@ export function ColourForm({ supabase, systems, original, onClose }: ColourFormP
                   {(field) => (
                     <TextField
                       {...field.props}
+                      onChange={(event) => {
+                        typedCode.current = event.currentTarget.value;
+                        field.props.onChange(event);
+                      }}
                       onBlur={() => {
                         field.props.onBlur();
                         standardiseCode();

@@ -507,7 +507,9 @@ themselves are not deleted.
 seeded system's codes one standard form, so variants such as `100c` and
 `PMS 100 C` are stored as one colour. The colour dialog tidies the code when the
 code field is left or the system changes, rejects codes that do not fit the
-system with an example, and saves the standard form. The colour hex lookup and
+system with an example, and saves the standard form. A system change
+standardises the code as the editor typed it, so switching back to another
+system restores it. The colour hex lookup and
 the legacy import use the same rules.
 
 | System                 | Standard form                                                                 | Accepted variants                     |
