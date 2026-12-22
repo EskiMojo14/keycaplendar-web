@@ -118,7 +118,7 @@ export const Month = meta.story({
     await expect(args.onPrecisionChange).not.toHaveBeenCalled();
   },
 });
-export const Filled = Month.extend({ args: { textFieldVariant: "filled" } });
+export const Outlined = Month.extend({ args: { textFieldVariant: "outlined" } });
 
 export const WithLeadingIcon = Day.extend({
   args: { leadingIcon: <MdSymbol>calendar_month</MdSymbol> },

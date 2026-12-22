@@ -176,6 +176,7 @@ export function SupplementalImageDialog({ form, index, onClose }: SupplementalIm
             }}
           >
             <FileOrUrlInput
+              variant="outlined"
               label={copy.fields.supplementalImage}
               accept="image/*"
               required

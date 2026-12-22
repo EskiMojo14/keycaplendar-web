@@ -290,8 +290,9 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
 
 ## Native forms
 
-- Consider filled fields for greater emphasis, such as in dialogs or short forms,
-  and outlined fields for quieter long forms. Keep one variant within a section.
+- Use the default filled text fields, except inside dialogs and sheets, where
+  filled containers lack contrast: pass `variant="outlined"` (or
+  `textFieldVariant`) there. Keep one variant per form.
   See [Text fields](docs/text-fields.md#choosing-a-variant).
 - Keep composite fields controlled, with required `value` and `onValueChange`;
   forms own submission and reset. Forward `ref` to the first visible input so

@@ -51,7 +51,7 @@ export function ModalDatePicker({
   onValueChange,
   label = copy.date,
   leadingIcon,
-  textFieldVariant,
+  textFieldVariant = "outlined",
   min,
   max,
   isDateDisabled,

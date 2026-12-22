@@ -151,7 +151,7 @@ function ProfileForm({ original }: ProfileFormProps) {
               {(field) => (
                 <TextField
                   {...field.props}
-                  variant="filled"
+                  variant="outlined"
                   leadingIcon={<MdSymbol>keyboard_keys</MdSymbol>}
                   label={copy.nameLabel}
                   required
@@ -165,7 +165,7 @@ function ProfileForm({ original }: ProfileFormProps) {
               {(field) => (
                 <AutocompleteField
                   label={copy.manufacturer}
-                  variant="filled"
+                  variant="outlined"
                   ref={field.props.ref}
                   options={
                     field.input &&
@@ -183,7 +183,7 @@ function ProfileForm({ original }: ProfileFormProps) {
               {(field) => (
                 <AutocompleteField
                   label={copy.material}
-                  variant="filled"
+                  variant="outlined"
                   ref={field.props.ref}
                   options={
                     field.input && !materialOptions.some((option) => option.value === field.input)
@@ -200,7 +200,7 @@ function ProfileForm({ original }: ProfileFormProps) {
               {(field) => (
                 <TextField
                   {...field.props}
-                  variant="filled"
+                  variant="outlined"
                   label={copy.sculpt}
                   supportingText={copy.sculptHint}
                   disabled={mutation.isPending}

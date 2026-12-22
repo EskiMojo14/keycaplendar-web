@@ -86,7 +86,7 @@ function DateRangePickerContent({
   onOpenChange,
   onValueChange,
   leadingIcon,
-  textFieldVariant,
+  textFieldVariant = "outlined",
   min,
   max,
   isDateDisabled,

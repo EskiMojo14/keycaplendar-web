@@ -182,7 +182,7 @@ function ProfileForm({
         </section>
         <TextField
           {...profileBem({ element: "name" })}
-          variant="filled"
+          variant="outlined"
           name="display_name"
           label={copy.profile.displayName.label}
           leadingIcon={<MdSymbol>badge</MdSymbol>}

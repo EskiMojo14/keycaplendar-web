@@ -4,7 +4,7 @@
 inside an outlined, rounded container. Edit and Preview are separate panels;
 switching tabs preserves the native textarea and its selection.
 The label appears above the tabs in both modes and remains associated with the textarea.
-Set `variant="filled"` to use a filled text field; the default is `"outlined"`.
+Set `variant="outlined"` to use an outlined text field; the default is `"filled"`.
 
 The Markdown components live together under `shared/components/markdown` and
 appear under `Components/Markdown` in Storybook. Existing editor consumers

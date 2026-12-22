@@ -32,6 +32,7 @@ export function FilterControls<Value extends string>({
   return (
     <div {...bem()}>
       <AutocompleteField
+        variant="outlined"
         label={label}
         leadingIcon={icon}
         options={options}

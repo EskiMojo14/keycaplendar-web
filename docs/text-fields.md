@@ -1,7 +1,7 @@
 # Text fields
 
-`TextField` is an outlined or filled MD3 field built around a native input, or
-a native textarea when `multiline` is true. Outlined is the default.
+`TextField` is a filled or outlined MD3 Expressive field built around a native
+input, or a native textarea when `multiline` is true. Filled is the default.
 It preserves native editing, selection, autofill, constraints and form submission.
 
 ```tsx
@@ -20,26 +20,27 @@ import { TextField } from "#/shared/components/text-field";
 
 ## Choosing a variant
 
-Choose the field's visual emphasis for its context, following
-[MD3's guidance](https://m3.material.io/components/text-fields/overview):
+Use filled fields by default, following
+[MD3's guidance](https://m3.material.io/components/text-fields/guidelines).
+Use outlined fields only where a filled container would have low contrast
+against its surroundings.
 
-- **Filled** fields stand out more, making them useful in dialogs and short forms.
-- **Outlined** fields are less prominent and can simplify longer forms with
-  many fields.
+- **Dialogs and sheets** use outlined fields. The surface-container fill
+  barely differs from their surfaces, so pass `variant="outlined"`, or
+  `textFieldVariant="outlined"` to pickers, for every field inside one.
+  `ModalDatePicker` and `DateRangePicker` default their text entry to
+  outlined because it renders inside their own dialog. `SortControls` and
+  `FilterControls` always use outlined fields, as they only appear in the sort
+  dialog and the explore filter sheet.
+- Everywhere else, including long forms and pages, keep the filled default.
 
-These are guidelines rather than strict form-length thresholds. Use one variant
-consistently within a section; different sections of the same interface can use
-different variants. This also applies to fields inside pickers and other composites.
-Both variants provide the same functionality. Check that the chosen field is
-clearly distinguishable from its surroundings; an outlined field can help in
-contexts where its outline has at least 3:1 contrast against the background.
+Use one variant per form. Both variants provide the same functionality.
 See [MD3 text-field accessibility](https://m3.material.io/components/text-fields/accessibility).
 
 ## API and accessibility
 
-- Set `variant="filled"` for a filled container with a bottom indicator and an
-  internal floating label. Use `variant="outlined"` or omit it for the outlined
-  field. `AutocompleteField`, `ColorField`, and `MarkdownEditor` accept the same
+- Omit `variant`, or set `variant="filled"`, for a filled container. Set
+  `variant="outlined"` for an unfilled container with an outline. `AutocompleteField`, `ColorField`, and `MarkdownEditor` accept the same
   option. Date and time field pickers and `ColorPicker` use `textFieldVariant`
   for their composed text fields.
 - `label` is required and uses a real `label`/`input` relationship. Required

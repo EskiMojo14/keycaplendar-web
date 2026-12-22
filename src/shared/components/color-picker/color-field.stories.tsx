@@ -44,8 +44,8 @@ const meta = preview.meta({
 
 export const Default = meta.story();
 export const Empty = Default.extend({ args: { value: "" } });
-export const Filled = Default.extend({
-  args: { variant: "filled", value: "" },
+export const Outlined = Default.extend({
+  args: { variant: "outlined", value: "" },
   play: async ({ canvas, userEvent }) => {
     const field = canvas.getByRole("textbox", { name: "Hex colour" });
     await userEvent.type(field, "abc");

@@ -406,6 +406,7 @@ function ColourFilterData({
         </ButtonGroup>
       </div>
       <AutocompleteField
+        variant="outlined"
         label={copy.filters.filter.colours}
         options={options}
         multiple

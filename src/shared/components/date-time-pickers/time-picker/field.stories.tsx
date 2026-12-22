@@ -44,4 +44,4 @@ export const TimeFieldOpensPicker = meta.story({
     await expect(canvas.getByRole("dialog", { name: "Start time" })).toBeInTheDocument();
   },
 });
-export const Filled = TimeFieldOpensPicker.extend({ args: { textFieldVariant: "filled" } });
+export const Outlined = TimeFieldOpensPicker.extend({ args: { textFieldVariant: "outlined" } });

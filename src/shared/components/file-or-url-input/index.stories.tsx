@@ -108,7 +108,7 @@ export const ValidateRetainedSource = meta.story({
     await expect(url).toHaveAccessibleDescription("Enter a valid URL.");
   },
 });
-export const Filled = meta.story({ args: { value: "", variant: "filled" } });
+export const Outlined = meta.story({ args: { value: "", variant: "outlined" } });
 export const ErrorState = meta.story({
   name: "Error",
   args: { error: "Choose an image before continuing." },

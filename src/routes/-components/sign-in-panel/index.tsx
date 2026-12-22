@@ -187,7 +187,6 @@ export function SignInPanel({
           >
             <TextField
               ref={codeRef}
-              variant="filled"
               label={copy.checkEmail.code}
               name="code"
               required
@@ -245,7 +244,6 @@ export function SignInPanel({
           <form {...panelBem({ element: "form" })} onSubmit={handleEmailSubmit}>
             <TextField
               ref={emailRef}
-              variant="filled"
               type="email"
               label={copy.signIn.email}
               name="email"

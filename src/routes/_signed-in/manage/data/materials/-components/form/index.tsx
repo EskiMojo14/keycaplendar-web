@@ -97,7 +97,7 @@ function MaterialForm({ original, onClose }: MaterialFormProps) {
               {(field) => (
                 <TextField
                   {...field.props}
-                  variant="filled"
+                  variant="outlined"
                   leadingIcon={<MdSymbol>texture</MdSymbol>}
                   label={copy.nameLabel}
                   required

@@ -156,6 +156,7 @@ export function KitPriceDialog({ form, index, onClose }: KitPriceDialogProps) {
             <f.Field of={draft} path={["name"]}>
               {(field) => (
                 <TextField
+                  variant="outlined"
                   {...field.props}
                   label={copy.fields.kitName}
                   value={field.input}
@@ -167,6 +168,7 @@ export function KitPriceDialog({ form, index, onClose }: KitPriceDialogProps) {
             <f.Field of={draft} path={["amount"]}>
               {(field) => (
                 <TextField
+                  variant="outlined"
                   label={copy.fields.kitAmount}
                   name={field.props.name}
                   ref={field.props.ref}
@@ -181,6 +183,7 @@ export function KitPriceDialog({ form, index, onClose }: KitPriceDialogProps) {
             <f.Field of={draft} path={["currency"]}>
               {(field) => (
                 <TextField
+                  variant="outlined"
                   {...field.props}
                   label={copy.fields.kitCurrency}
                   supportingText={copy.fields.kitCurrencyExample}
@@ -193,6 +196,7 @@ export function KitPriceDialog({ form, index, onClose }: KitPriceDialogProps) {
             <f.Field of={draft} path={["listing_ref"]}>
               {(field) => (
                 <AutocompleteField
+                  variant="outlined"
                   label={copy.fields.listing}
                   ref={field.props.ref}
                   options={options}

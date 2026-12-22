@@ -231,6 +231,7 @@ export function ColourDialog({ form, colours, onClose }: ColourDialogProps) {
           }
         >
           <AutocompleteField
+            variant="outlined"
             label={copy.fields.colour}
             options={options}
             value={selected}
