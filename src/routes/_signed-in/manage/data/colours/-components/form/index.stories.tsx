@@ -27,6 +27,8 @@ const supabase = createClient<Database>("https://colours.storybook.test", "story
 });
 const system = { name: "Example", is_generic: false, created_at: "2026-01-01T00:00:00Z" };
 const gmk = { name: "GMK", is_generic: false, created_at: "2026-01-01T00:00:00Z" };
+/** Receives the body of each colour the stories create. */
+const saved = fn();
 const colour = {
   system_name: "Example",
   code: "Blue",
@@ -92,6 +94,7 @@ const meta = preview.meta({
     ),
   ],
   beforeEach() {
+    saved.mockClear();
     mocked(lookUpColourHexFn).mockImplementation(async ({ data }) =>
       data.system_name === "GMK" && data.code.toUpperCase() === "WS1" ? "#f6f1e7" : null,
     );
@@ -142,6 +145,52 @@ export const AutofillsHex = meta.story({
     await userEvent.tab();
     await waitFor(() => expect(hex).toHaveValue(""));
     await expect(canvas.getByText("e.g. abc or ff0000")).toBeVisible();
+  },
+});
+
+export const ClearsStaleHex = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(canvas.getByRole("combobox", { name: "Colour system" }), "GMK");
+    await userEvent.click(await canvas.findByRole("option", { name: "GMK" }));
+    const code = canvas.getByRole("textbox", { name: "Colour code" });
+    const hex = canvas.getByRole("textbox", { name: "Hex colour" });
+    await userEvent.type(code, "WS1");
+    await userEvent.tab();
+    await waitFor(() => expect(hex).toHaveValue("#f6f1e7"));
+
+    mocked(lookUpColourHexFn).mockRejectedValue(new Error("Network error"));
+    await userEvent.clear(code);
+    await userEvent.type(code, "WS2");
+    await userEvent.tab();
+    await expect(hex).toHaveValue("");
+    await expect(
+      await canvas.findByText("Could not look up this colour. Enter its hex manually."),
+    ).toBeVisible();
+    await expect(
+      canvas.queryByText("Approximated from a GMK colour chart"),
+    ).not.toBeInTheDocument();
+  },
+});
+
+export const SubmitsLookedUpHex = meta.story({
+  beforeEach({ msw }) {
+    msw.use(
+      http.post("https://colours.storybook.test/rest/v1/colors", async ({ request }) => {
+        saved(await request.json());
+        return new HttpResponse(null, { status: 201 });
+      }),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(canvas.getByRole("combobox", { name: "Colour system" }), "GMK");
+    await userEvent.click(await canvas.findByRole("option", { name: "GMK" }));
+    await userEvent.type(canvas.getByRole("textbox", { name: "Colour code" }), "WS1");
+    await userEvent.click(canvas.getByRole("button", { name: "Create" }));
+    await waitFor(() =>
+      expect(saved).toHaveBeenCalledWith(
+        expect.objectContaining({ system_name: "GMK", code: "WS1", hex: "#f6f1e7" }),
+      ),
+    );
   },
 });
 

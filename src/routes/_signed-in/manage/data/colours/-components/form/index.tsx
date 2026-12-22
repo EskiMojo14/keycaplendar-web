@@ -184,9 +184,12 @@ export function ColourForm({ supabase, systems, original, onClose }: ColourFormP
             id={id}
             className="data-management-form"
             of={form}
-            onSubmit={({ hex, ...colour }) =>
-              mutation.mutateAsync({ ...colour, hex: hex || null }).then(() => close())
-            }
+            onSubmit={async ({ hex, ...colour }) => {
+              // Enter or a click on Create can submit before a lookup has started or finished.
+              const settled = await suggestHex.settledHex(hex);
+              await mutation.mutateAsync({ ...colour, hex: settled || null });
+              close();
+            }}
           >
             {/* Fields must remain enabled during validation so Formisch can focus errors. */}
             <f.Field of={form} path={["system_name"]}>
@@ -251,14 +254,28 @@ export function ColourForm({ supabase, systems, original, onClose }: ColourFormP
 
 type ColourFormStore = f.FormStore<typeof colourSchema>;
 
+function keyOf(colour: { system_name: string; code: string }) {
+  return JSON.stringify([colour.system_name, colour.code]);
+}
+
 /**
  * Fills the hex field from the stored lookup once a known system and a code
  * are entered. It replaces only an empty hex or one it filled itself, so a hex
- * the editor typed, or the colour already had, is kept.
+ * the editor typed, or the colour already had, is kept. A hex it filled for
+ * another system or code is cleared as soon as either changes.
  */
 function useHexSuggestion(form: ColourFormStore, systems: ReadonlyArray<ColourSystem>) {
   const queryClient = useQueryClient();
   const filled = useRef<string | null>(null);
+  /**
+   * The latest lookup, keyed by its system and code, so a repeat reuses it.
+   * It starts as the colour's own, so a saved colour is looked up only once
+   * its system or code changes.
+   */
+  const latest = useRef<{ key: string; promise: Promise<void> } | null>({
+    key: keyOf(current()),
+    promise: Promise.resolve(),
+  });
   const [suggestion, setSuggestion] = useState<{ hex: string; systemName: string } | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -274,26 +291,58 @@ function useHexSuggestion(form: ColourFormStore, systems: ReadonlyArray<ColourSy
     return !hex || hex === filled.current;
   }
 
-  async function lookUp() {
+  function fill(hex: string | null, systemName: string) {
+    filled.current = hex;
+    setSuggestion(hex ? { hex, systemName } : null);
+    f.setInput(form, { path: ["hex"], input: hex ?? "" });
+  }
+
+  function lookUp(): Promise<void> {
     const colour = current();
-    if (!colour.code || !systems.some((system) => system.name === colour.system_name)) return;
-    if (!replaceable(colour.hex)) return;
+    const key = keyOf(colour);
+    if (latest.current?.key === key) return latest.current.promise;
+    latest.current = null;
+    if (!replaceable(colour.hex)) return Promise.resolve();
+    setFailed(false);
+    if (colour.hex) fill(null, colour.system_name);
+    if (!colour.code || !systems.some((system) => system.name === colour.system_name)) {
+      return Promise.resolve();
+    }
+    const promise = request(colour, key);
+    latest.current = { key, promise };
+    return promise;
+  }
+
+  async function request(colour: { system_name: string; code: string }, key: string) {
     let hex: string | null;
     try {
       hex = await queryClient.query(lookUpColourHex(colour));
     } catch (error) {
+      if (latest.current?.key !== key) return;
       console.error("Could not look up a colour hex", error);
+      // Let the next blur or submission try again.
+      latest.current = null;
       setFailed(true);
       return;
     }
-    setFailed(false);
-    const latest = current();
     // Ignore a result for a system or code that has changed since, or a hex typed meanwhile.
-    if (latest.system_name !== colour.system_name || latest.code !== colour.code) return;
-    if (!replaceable(latest.hex)) return;
-    filled.current = hex;
-    setSuggestion(hex ? { hex, systemName: colour.system_name } : null);
-    f.setInput(form, { path: ["hex"], input: hex ?? "" });
+    if (latest.current?.key !== key) return;
+    const now = current();
+    if (keyOf(now) !== key) {
+      latest.current = null;
+      return;
+    }
+    if (replaceable(now.hex)) fill(hex, colour.system_name);
+  }
+
+  /**
+   * The hex to save once any lookup for the current system and code has
+   * finished: the lookup's, if it filled the field, or else `validated`.
+   */
+  async function settledHex(validated: string) {
+    await lookUp();
+    const result = v.safeParse(colourSchema.entries.hex, current().hex);
+    return result.success ? result.output : validated;
   }
 
   function hint(hex: string) {
@@ -302,5 +351,5 @@ function useHexSuggestion(form: ColourFormStore, systems: ReadonlyArray<ColourSy
     return copy.hexHint;
   }
 
-  return { lookUp, hint };
+  return { lookUp, settledHex, hint };
 }

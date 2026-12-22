@@ -62,8 +62,10 @@ without `--apply`, reads the stored lookup with `--stored`, and takes
 The colour dialog on the Colours data page also reads the stored lookup. When
 an editor enters a code in a system the lookup covers and the hex field is
 empty, leaving the code field, or choosing the system once a code is entered,
-fills the hex and says it is an approximation. It replaces only a hex it filled
-itself, never one the editor entered or the colour already had. Codes match
+fills the hex and says it is an approximation. Submitting the dialog waits for
+that lookup, starting it if the code field has not been left. It replaces only
+a hex it filled itself, never one the editor entered or the colour already had,
+and clears a hex it filled once the system or code changes. Codes match
 ignoring case, spacing and a leading `PMS`, `Pantone` or `RAL`. The
 `lookUpColourHexFn` server function returns one code's hex to editors and
 admins, so the lookup itself never reaches the browser; each server instance
