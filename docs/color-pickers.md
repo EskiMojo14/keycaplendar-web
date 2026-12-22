@@ -3,7 +3,8 @@
 `ColorField` provides the hex text field and native colour swatch without HCT
 sliders or preset controls. It accepts a text value (including an empty value)
 and reports text edits and native picker selections through `onValueChange`.
-The field shows `#` as a prefix and holds only the digits; it restores the `#`
+The field shows `#` as a prefix, which assistive technology doesn't read, and
+holds only the digits; it restores the `#`
 to the value it reports, whether or not the editor typed or pasted one. Valid
 three- or six-digit values normalise to lowercase `#rrggbb` on blur. The text field owns form submission and validation;
 the swatch has no separate submitted value. An empty or invalid value leaves

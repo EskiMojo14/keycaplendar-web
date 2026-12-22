@@ -33,6 +33,7 @@ export function ColorField({
     <TextField
       {...props}
       prefix="#"
+      readPrefix={false}
       value={hexFieldText(value)}
       onChange={(event) => onValueChange(hexFromFieldText(event.currentTarget.value))}
       disabled={disabled}
