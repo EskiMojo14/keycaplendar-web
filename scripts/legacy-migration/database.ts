@@ -275,7 +275,8 @@ export async function writeKeyset(db: DatabaseClient, write: KeysetWrite) {
     for (const listing of listings.update) {
       await db.sql`
         UPDATE public.listings
-        SET url = ${listing.url}, regions = ${listing.regions}::text[],
+        SET vendor_name = ${listing.vendor_name}, url = ${listing.url},
+          regions = ${listing.regions}::text[],
           gb_end = ${listing.gb_end}::date, ship_date = ${listing.ship_date}::date,
           ship_date_precision = ${listing.ship_date_precision}::public.date_precision,
           eta = ${listing.eta}::date, eta_precision = ${listing.eta_precision}::public.date_precision
