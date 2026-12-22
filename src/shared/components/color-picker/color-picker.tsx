@@ -271,6 +271,7 @@ export function ColorPicker({
         label={copy.hex}
         variant={textFieldVariant}
         prefix="#"
+        readPrefix={false}
         value={fieldText("hex")}
         onChange={handleHexChange}
         onBlur={pickerActions.draftCleared}

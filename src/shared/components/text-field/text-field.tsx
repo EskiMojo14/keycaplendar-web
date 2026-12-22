@@ -31,6 +31,12 @@ export interface SingleLineTextFieldProps
   type?: TextFieldType;
   /** Text shown before the input once the label floats, such as a currency symbol. */
   prefix?: string;
+  /**
+   * Whether assistive technology reads the prefix with the input. Turn it off
+   * when the prefix only restates the value's format, such as the `#` of a hex
+   * colour. Defaults to `true`.
+   */
+  readPrefix?: boolean;
   /** Text shown after the input once the label floats, such as a unit. */
   suffix?: string;
 }
@@ -42,6 +48,7 @@ export interface MultilineTextFieldProps
   multiline: true;
   type?: never;
   prefix?: never;
+  readPrefix?: never;
   suffix?: never;
 }
 
@@ -63,6 +70,7 @@ export function TextField({
   placeholder,
   prefix,
   readOnly,
+  readPrefix = true,
   required,
   style,
   suffix,
@@ -85,7 +93,7 @@ export function TextField({
   const message = error || requirement.supportingText;
   const description = [
     describedBy,
-    prefix ? prefixId : undefined,
+    prefix && readPrefix ? prefixId : undefined,
     suffix ? suffixId : undefined,
     message ? supportingId : undefined,
   ]
@@ -144,7 +152,11 @@ export function TextField({
           </span>
         )}
         {prefix && (
-          <span {...fieldBem({ element: "prefix" })} id={prefixId}>
+          <span
+            {...fieldBem({ element: "prefix" })}
+            id={prefixId}
+            aria-hidden={readPrefix ? undefined : true}
+          >
             {prefix}
           </span>
         )}

@@ -80,7 +80,8 @@ See [MD3 text-field accessibility](https://m3.material.io/components/text-fields
   such as a currency symbol or unit. They appear with the floating label, 2px
   from the input text, so they don't crowd the resting label. Both join the
   input's description, before its supporting text, so assistive technology
-  reads them too.
+  reads them too. Pass `readPrefix={false}` when the prefix only restates the
+  value's format, such as the `#` of a hex colour, so it isn't read out.
 - `leadingIcon` is decorative unless `interactiveLeadingIcon` is set for a labelled control.
   `trailingIcon` accepts a decorative `MdSymbol` or
   an accessible standard-color `IconButton`, such as a clear or password-visibility action.

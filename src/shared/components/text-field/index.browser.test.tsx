@@ -214,3 +214,13 @@ test("prefixes and suffixes describe the input before its supporting text", asyn
     .element(page.getByRole("textbox", { name: "Price" }))
     .toHaveAccessibleDescription("$ each Before shipping.");
 });
+
+test("readPrefix={false} leaves the prefix out of the description", async () => {
+  await page.render(
+    <TextField label="Hex" prefix="#" readPrefix={false} supportingText="e.g. ff0000" />,
+  );
+
+  await expect
+    .element(page.getByRole("textbox", { name: "Hex" }))
+    .toHaveAccessibleDescription("e.g. ff0000");
+});

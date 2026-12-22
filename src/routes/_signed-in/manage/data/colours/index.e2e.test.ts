@@ -267,9 +267,8 @@ test("fills the hex of a new colour from the stored lookup", async ({
   await dialog.code.fill("ab12");
   await dialog.code.blur();
   await expect(dialog.hex).toHaveValue("f6f1e7");
-  // The field describes its "#" prefix before its supporting text.
   await expect(dialog.hex).toHaveAccessibleDescription(
-    `# ${joinRequirementText(requirementCopy.optional, copy.hexSuggestedHint(lookupSystem))}`,
+    joinRequirementText(requirementCopy.optional, copy.hexSuggestedHint(lookupSystem)),
   );
 
   await dialog.hex.fill("#123456");
