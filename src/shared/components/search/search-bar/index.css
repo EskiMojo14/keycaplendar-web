@@ -63,7 +63,6 @@
     outline: 0;
     background: transparent;
     color: var(--md-sys-color-on-surface);
-    caret-color: var(--md-sys-color-primary);
     font: var(--md-sys-typescale-body-large);
     letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
     transition: color var(--md-sys-motion-spring-fast-effects-duration)

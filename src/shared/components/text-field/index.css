@@ -314,10 +314,6 @@
       opacity: 1;
       color: var(--text-field-placeholder-color);
     }
-
-    &::selection {
-      background: color-mix(in srgb, var(--md-sys-color-primary) 40%, transparent);
-    }
   }
 
   /* Affixes only appear with the floating label, level with the input text. */
