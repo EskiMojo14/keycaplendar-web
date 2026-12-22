@@ -65,8 +65,9 @@ empty, leaving the code field, or choosing the system once a code is entered,
 fills the hex and says it is an approximation. Submitting the dialog waits for
 that lookup, starting it if the code field has not been left. It replaces only
 a hex it filled itself, never one the editor entered or the colour already had,
-and clears a hex it filled once the system or code changes. Codes match
-ignoring case, spacing and a leading `PMS`, `Pantone` or `RAL`. The
+and clears a hex it filled once the system or code changes. Codes are put in
+their [standard form](data-authorization.md#colour-codes) and then match
+ignoring case and spacing, so `PMS 100c` finds Pantone `100 C`. The
 `lookUpColourHexFn` server function returns one code's hex to editors and
 admins, so the lookup itself never reaches the browser; each server instance
 keeps the downloaded lookup for ten minutes, and re-reads a missing one on every
@@ -265,8 +266,10 @@ the note. A note names a listing by any legacy vendor name it came from, so
   stay in the note.
 - `<system> colors: <codes>` assigns colours in that system: `GMK`, `SP` or
   `Signature Plastics` for Signature Plastics ABS, `Pantone`, and `RAL`, whose
-  four-digit codes are RAL Classic and `000 90 00` codes RAL Design. Pantone
-  codes are normalised, so `PQ-533c` becomes `533 C`.
+  four-digit codes are RAL Classic and `000 90 00` codes RAL Design. Codes are
+  stored in their system's [standard form](data-authorization.md#colour-codes),
+  so `PQ-533c` becomes Pantone `533 C`. GMK and Signature Plastics codes must
+  also be one to four letters or digits.
 - A plain `Colors:` list names the system before its codes, such as
   `Colors: GMK L9, RAL 8019` or `Colors: GMK's CR & WS1; Pantones 389C & 2592C`.
   A system carries on to the codes after it until another system is named.
