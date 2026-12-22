@@ -14,6 +14,10 @@ describe("normalizeColourCode", () => {
     ["Pantone", "PMS 100c", "100 C"],
     ["Pantone", "pantone100  c", "100 C"],
     ["Pantone", "PQ-100C", "100 C"],
+    ["Pantone", "PQ413c", "413 C"],
+    ["Pantone", "10393c", "10393 C"],
+    ["Pantone", "p100-1c", "P 100-1 C"],
+    ["Pantone", "P 52-8 C", "P 52-8 C"],
     ["Pantone", "100cp", "100 CP"],
     ["Pantone", "100 up", "100 UP"],
     ["Pantone", "802 xgc", "802 XGC"],
@@ -40,6 +44,12 @@ describe("normalizeColourCode", () => {
     ["RAL Classic", "RAL", "8019"],
     ["RAL Design", "010 80", "010 80 20"],
     ["GMK", "  ", "WS1"],
+    ["GMK", "light blue", "WS1"],
+    ["GMK", "CR N9", "WS1"],
+    ["Signature Plastics ABS", "SP BFKXY", "BFK"],
+    ["Pantone", "6C", "100 C"],
+    ["Pantone", "alphas PQ-9064c", "100 C"],
+    ["Pantone", "Mods PQ-2274 C", "100 C"],
   ])("rejects %s %j", (system_name, code, example) => {
     expect(normalizeColourCode({ system_name, code })).toEqual({ success: false, example });
   });

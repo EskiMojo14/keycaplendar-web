@@ -510,16 +510,19 @@ code field is left or the system changes, rejects codes that do not fit the
 system with an example, and saves the standard form. The colour hex lookup and
 the legacy import use the same rules.
 
-| System                 | Standard form                                                                 | Accepted variants                      |
-| ---------------------- | ----------------------------------------------------------------------------- | -------------------------------------- |
-| GMK                    | Uppercase, without spaces, such as `WS1`                                      | `GMK ws1`                              |
-| Signature Plastics ABS | Uppercase, without spaces, such as `BFK`                                      | `SP bfk`, `Signature Plastics BFK`     |
-| Pantone                | Name and uppercase suffix, such as `100 C`, `Cool Gray 11 C` or `19-4052 TCX` | `PMS 100c`, `PQ-100C`, `cool gray 11c` |
-| RAL Classic            | Four digits, such as `8019`                                                   | `RAL 8019`                             |
-| RAL Design             | Hue, lightness and chroma, such as `010 80 20`                                | `RAL 0108020`, `010.80.20`             |
+| System                 | Standard form                                                                 | Accepted variants                     |
+| ---------------------- | ----------------------------------------------------------------------------- | ------------------------------------- |
+| GMK                    | One to four uppercase letters or digits, such as `WS1`                        | `GMK ws1`                             |
+| Signature Plastics ABS | One to four uppercase letters or digits, such as `BFK`                        | `SP bfk`, `Signature Plastics BFK`    |
+| Pantone                | Name and uppercase suffix, such as `100 C`, `Cool Gray 11 C` or `19-4052 TCX` | `PMS 100c`, `PQ413c`, `cool gray 11c` |
+| RAL Classic            | Four digits, such as `8019`                                                   | `RAL 8019`                            |
+| RAL Design             | Hue, lightness and chroma, such as `010 80 20`                                | `RAL 0108020`, `010.80.20`            |
 
 Pantone codes need one of the suffixes `C`, `U`, `CP`, `UP`, `XGC`, `TCX`,
-`TPX` or `TPG`. Rules are matched by system name, so a renamed system loses
+`TPX` or `TPG`, after a name of one of these forms: a three- to five-digit
+number such as `100` or `10393`, a textile number such as `19-4052`, a Pantone
+Plus number such as `P 100-1`, or words with an optional number such as
+`Cool Gray 11`. Rules are matched by system name, so a renamed system loses
 its rules. Codes in other systems only have their whitespace trimmed and
 collapsed. The database does not apply these rules: it only rejects a code that
 differs from another in the same system by case or spacing.

@@ -111,15 +111,13 @@ export function parseDateStatement(line: string): DateStatement | undefined {
   return undefined;
 }
 
-/** Colour systems by how notes name them, with each system's code format. */
-const shortCode = /^[A-Z0-9]{1,4}$/i;
-
 /** The code in the named system's standard form, if it is one of its codes. */
 function resolveCode(system_name: string, code: string) {
   const normalized = normalizeColourCode({ system_name, code });
   return normalized.success ? { system: system_name, code: normalized.code } : undefined;
 }
 
+/** Colour systems by how notes name them, with each system's code format. */
 const colourSystems: Array<{
   names: RegExp;
   /** The material of the caps the codes describe, when the system is for one. */
@@ -128,13 +126,12 @@ const colourSystems: Array<{
 }> = [
   {
     names: /^gmk$/i,
-    resolve: (code) => (shortCode.test(code) ? resolveCode("GMK", code) : undefined),
+    resolve: (code) => resolveCode("GMK", code),
   },
   {
     names: /^(sp|signature plastics)$/i,
     material: "ABS",
-    resolve: (code) =>
-      shortCode.test(code) ? resolveCode("Signature Plastics ABS", code) : undefined,
+    resolve: (code) => resolveCode("Signature Plastics ABS", code),
   },
   {
     names: /^pantones?$/i,
