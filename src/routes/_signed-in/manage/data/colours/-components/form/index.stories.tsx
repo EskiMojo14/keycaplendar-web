@@ -163,9 +163,7 @@ export const ClearsStaleHex = meta.story({
     await userEvent.type(code, "WS2");
     await userEvent.tab();
     await expect(hex).toHaveValue("");
-    await expect(
-      await canvas.findByText("Optional, could not look up this colour. Enter its hex manually."),
-    ).toBeVisible();
+    await expect(await canvas.findByText("Optional, e.g. abc or ff0000")).toBeVisible();
     await expect(
       canvas.queryByText("Optional, approximated from a GMK colour chart"),
     ).not.toBeInTheDocument();
@@ -215,9 +213,9 @@ export const LookupError = meta.story({
     await userEvent.click(await canvas.findByRole("option", { name: "GMK" }));
     await userEvent.type(canvas.getByRole("textbox", { name: "Colour code" }), "WS1");
     await userEvent.tab();
-    await expect(
-      await canvas.findByText("Optional, could not look up this colour. Enter its hex manually."),
-    ).toBeVisible();
+    // A failed lookup leaves the ordinary hint, as the editor can still enter the hex.
+    await waitFor(() => expect(lookUpColourHexFn).toHaveBeenCalled());
+    await expect(canvas.getByText("Optional, e.g. abc or ff0000")).toBeVisible();
     await expect(canvas.getByRole("textbox", { name: "Hex colour" })).toHaveValue("");
   },
 });
