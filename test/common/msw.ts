@@ -1,4 +1,4 @@
-import { http, HttpResponse, isCommonAssetRequest } from "msw";
+import { http, HttpResponse, isCommonAssetRequest, type AnyHandler } from "msw";
 import {
   HttpNetworkFrame,
   NetworkReadyState,
@@ -10,6 +10,7 @@ import { network } from "virtual:msw";
 import { hexToExtendedColorStylesheet } from "#/shared/lib/palette/extended-color-stylesheet";
 import { hexToHarmonizedColorStylesheet } from "#/shared/lib/palette/harmonized-color-stylesheet";
 import { hexToPaletteStylesheet, isPaletteHex } from "#/shared/lib/palette/palette-stylesheet";
+import { code } from "#/utils";
 
 type UnhandledFrameCallback = NonNullable<DefineNetworkOptions<[]>["onUnhandledFrame"]>;
 
@@ -68,6 +69,23 @@ const harmonizedColorStylesheetHandler = http.get(
   },
 );
 
+const placeholderImage = code.html`<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"></svg>`;
+
+/**
+ * Answer images from other hosts, such as fixture thumbnails, with a local placeholder.
+ * A passed-through request that never settles keeps the Service Worker from closing the
+ * client, so `network.disable()` would hang until the hook times out.
+ */
+export const externalImageHandler = http.get(
+  ({ request }) =>
+    new URL(request.url).origin !== location.origin &&
+    (request.headers.get("accept")?.startsWith("image/") ?? false),
+  () =>
+    new HttpResponse(placeholderImage, {
+      headers: { "Content-Type": "image/svg+xml" },
+    }),
+);
+
 export const devAppUrls = [
   "http://localhost:3000",
   "http://localhost:3001",
@@ -107,7 +125,12 @@ export function bypassLocalRequests(appUrls: ReadonlyArray<string>): UnhandledFr
   };
 }
 
-export function enableMsw() {
+interface EnableMswOptions {
+  /** Handlers to keep alongside the palette stylesheet handlers. */
+  handlers?: ReadonlyArray<AnyHandler>;
+}
+
+export function enableMsw({ handlers = [] }: EnableMswOptions = {}) {
   if (network.readyState === NetworkReadyState.DISABLED)
     network.configure({
       context: { quiet: true },
@@ -116,6 +139,7 @@ export function enableMsw() {
         twoSeedPaletteStylesheetHandler,
         extendedColorStylesheetHandler,
         harmonizedColorStylesheetHandler,
+        ...handlers,
       ],
     });
   return network.enable();

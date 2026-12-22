@@ -6,7 +6,7 @@ import { page } from "vite-plus/test/browser";
 
 import { symbolsUrl } from "#/shared/components/symbol";
 import { loadBrowserPolyfills } from "#/shared/lib/browser-polyfills";
-import { bypassLocalRequests, devAppUrls, enableMsw } from "#test/common/msw";
+import { bypassLocalRequests, devAppUrls, enableMsw, externalImageHandler } from "#test/common/msw";
 
 import { renderWithProviders } from "./render";
 
@@ -81,7 +81,8 @@ beforeAll(async () => {
   const fonts = await document.fonts.load('24px "Material Symbols Rounded"', "keyboard_arrow_down");
   if (fonts.length === 0) throw new Error("Material Symbols font is not available");
   await document.fonts.ready;
-  await enableMsw();
+  // Tests never wait on third-party image hosts; Storybook still shows the real images.
+  await enableMsw({ handlers: [externalImageHandler] });
 });
 // Renderer cleanup is registered first, so its effects still have this test's handlers.
 beforeEach(() => network.resetHandlers());
