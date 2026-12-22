@@ -22,6 +22,7 @@ import { Route as SignedInManageDataRouteRouteImport } from './routes/_signed-in
 import { Route as SignedInManageKeysetsRouteRouteImport } from './routes/_signed-in/manage/keysets/route'
 import { Route as SignedInMySetsTabRouteImport } from './routes/_signed-in/my-sets/$tab'
 import { Route as cssExtendedColorsV1Char123hexChar125DotcssRouteImport } from './routes/(css)/extended-colors/v1/{$hex}[.]css'
+import { Route as cssHarmonizedColorsV1Char123hexChar125DotcssRouteImport } from './routes/(css)/harmonized-colors/v1/{$hex}[.]css'
 import { Route as cssPalettesV1Char123hexChar125DotcssRouteImport } from './routes/(css)/palettes/v1/{$hex}[.]css'
 import { Route as keysetsKeysetsIdChar123DisplayNameChar125RouteImport } from './routes/(keysets)/keysets/$id.{-$displayName}'
 import { Route as SignedInManageDataIndexRouteImport } from './routes/_signed-in/manage/data/index'
@@ -102,6 +103,12 @@ const cssExtendedColorsV1Char123hexChar125DotcssRoute =
   cssExtendedColorsV1Char123hexChar125DotcssRouteImport.update({
     id: '/(css)/extended-colors/v1/{$hex}.css',
     path: '/extended-colors/v1/{$hex}.css',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const cssHarmonizedColorsV1Char123hexChar125DotcssRoute =
+  cssHarmonizedColorsV1Char123hexChar125DotcssRouteImport.update({
+    id: '/(css)/harmonized-colors/v1/{$hex}.css',
+    path: '/harmonized-colors/v1/{$hex}.css',
     getParentRoute: () => rootRouteImport,
   } as any)
 const cssPalettesV1Char123hexChar125DotcssRoute =
@@ -201,6 +208,7 @@ export interface FileRoutesByFullPath {
   '/search/': typeof keysetsSearchIndexRoute
   '/manage/': typeof SignedInManageIndexRoute
   '/extended-colors/v1/{$hex}.css': typeof cssExtendedColorsV1Char123hexChar125DotcssRoute
+  '/harmonized-colors/v1/{$hex}.css': typeof cssHarmonizedColorsV1Char123hexChar125DotcssRoute
   '/palettes/v1/{$hex}.css': typeof cssPalettesV1Char123hexChar125DotcssRoute
   '/keysets/$id/{-$displayName}': typeof keysetsKeysetsIdChar123DisplayNameChar125Route
   '/manage/keysets/create': typeof SignedInManageKeysetsCreateRoute
@@ -227,6 +235,7 @@ export interface FileRoutesByTo {
   '/my-sets/$tab': typeof SignedInMySetsTabRoute
   '/search': typeof keysetsSearchIndexRoute
   '/extended-colors/v1/{$hex}.css': typeof cssExtendedColorsV1Char123hexChar125DotcssRoute
+  '/harmonized-colors/v1/{$hex}.css': typeof cssHarmonizedColorsV1Char123hexChar125DotcssRoute
   '/palettes/v1/{$hex}.css': typeof cssPalettesV1Char123hexChar125DotcssRoute
   '/keysets/$id/{-$displayName}': typeof keysetsKeysetsIdChar123DisplayNameChar125Route
   '/manage/keysets/create': typeof SignedInManageKeysetsCreateRoute
@@ -257,6 +266,7 @@ export interface FileRoutesById {
   '/(keysets)/search/': typeof keysetsSearchIndexRoute
   '/_signed-in/manage/': typeof SignedInManageIndexRoute
   '/(css)/extended-colors/v1/{$hex}.css': typeof cssExtendedColorsV1Char123hexChar125DotcssRoute
+  '/(css)/harmonized-colors/v1/{$hex}.css': typeof cssHarmonizedColorsV1Char123hexChar125DotcssRoute
   '/(css)/palettes/v1/{$hex}.css': typeof cssPalettesV1Char123hexChar125DotcssRoute
   '/(keysets)/keysets/$id/{-$displayName}': typeof keysetsKeysetsIdChar123DisplayNameChar125Route
   '/_signed-in/manage/keysets/create': typeof SignedInManageKeysetsCreateRoute
@@ -287,6 +297,7 @@ export interface FileRouteTypes {
     | '/search/'
     | '/manage/'
     | '/extended-colors/v1/{$hex}.css'
+    | '/harmonized-colors/v1/{$hex}.css'
     | '/palettes/v1/{$hex}.css'
     | '/keysets/$id/{-$displayName}'
     | '/manage/keysets/create'
@@ -313,6 +324,7 @@ export interface FileRouteTypes {
     | '/my-sets/$tab'
     | '/search'
     | '/extended-colors/v1/{$hex}.css'
+    | '/harmonized-colors/v1/{$hex}.css'
     | '/palettes/v1/{$hex}.css'
     | '/keysets/$id/{-$displayName}'
     | '/manage/keysets/create'
@@ -342,6 +354,7 @@ export interface FileRouteTypes {
     | '/(keysets)/search/'
     | '/_signed-in/manage/'
     | '/(css)/extended-colors/v1/{$hex}.css'
+    | '/(css)/harmonized-colors/v1/{$hex}.css'
     | '/(css)/palettes/v1/{$hex}.css'
     | '/(keysets)/keysets/$id/{-$displayName}'
     | '/_signed-in/manage/keysets/create'
@@ -366,6 +379,7 @@ export interface RootRouteChildren {
   keysetsexploreChar123TabChar125Route: typeof keysetsexploreChar123TabChar125Route
   keysetsSearchIndexRoute: typeof keysetsSearchIndexRoute
   cssExtendedColorsV1Char123hexChar125DotcssRoute: typeof cssExtendedColorsV1Char123hexChar125DotcssRoute
+  cssHarmonizedColorsV1Char123hexChar125DotcssRoute: typeof cssHarmonizedColorsV1Char123hexChar125DotcssRoute
   cssPalettesV1Char123hexChar125DotcssRoute: typeof cssPalettesV1Char123hexChar125DotcssRoute
   keysetsKeysetsIdChar123DisplayNameChar125Route: typeof keysetsKeysetsIdChar123DisplayNameChar125Route
   cssPalettesV1SeedChar123tertiaryChar125DotcssRoute: typeof cssPalettesV1SeedChar123tertiaryChar125DotcssRoute
@@ -462,6 +476,13 @@ declare module '@tanstack/react-router' {
       path: '/extended-colors/v1/{$hex}.css'
       fullPath: '/extended-colors/v1/{$hex}.css'
       preLoaderRoute: typeof cssExtendedColorsV1Char123hexChar125DotcssRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/(css)/harmonized-colors/v1/{$hex}.css': {
+      id: '/(css)/harmonized-colors/v1/{$hex}.css'
+      path: '/harmonized-colors/v1/{$hex}.css'
+      fullPath: '/harmonized-colors/v1/{$hex}.css'
+      preLoaderRoute: typeof cssHarmonizedColorsV1Char123hexChar125DotcssRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/(css)/palettes/v1/{$hex}.css': {
@@ -667,6 +688,8 @@ const rootRouteChildren: RootRouteChildren = {
   keysetsSearchIndexRoute: keysetsSearchIndexRoute,
   cssExtendedColorsV1Char123hexChar125DotcssRoute:
     cssExtendedColorsV1Char123hexChar125DotcssRoute,
+  cssHarmonizedColorsV1Char123hexChar125DotcssRoute:
+    cssHarmonizedColorsV1Char123hexChar125DotcssRoute,
   cssPalettesV1Char123hexChar125DotcssRoute:
     cssPalettesV1Char123hexChar125DotcssRoute,
   keysetsKeysetsIdChar123DisplayNameChar125Route:

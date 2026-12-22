@@ -210,6 +210,166 @@
   --md-extended-color-beige-tonal-color-container: light-dark(#ffdea2, #5c4200);
   --md-extended-color-beige-on-color-container: light-dark(#52452d, #f4e0bf);
   --md-extended-color-beige-tonal-on-color-container: light-dark(#5c4200, #ffdea2);
+  --md-extended-color-red-harmonized-color: light-dark(#a53c00, #ffb597);
+  --md-extended-color-red-harmonized-tonal-color: light-dark(#8e4d30, #ffb597);
+  --md-extended-color-red-harmonized-on-color: light-dark(#ffffff, #591d00);
+  --md-extended-color-red-harmonized-tonal-on-color: light-dark(#ffffff, #552007);
+  --md-extended-color-red-harmonized-color-container: light-dark(#ffdbcd, #7e2c00);
+  --md-extended-color-red-harmonized-tonal-color-container: light-dark(#ffdbcd, #71361b);
+  --md-extended-color-red-harmonized-on-color-container: light-dark(#7e2c00, #ffdbcd);
+  --md-extended-color-red-harmonized-tonal-on-color-container: light-dark(#71361b, #ffdbcd);
+  --md-extended-color-pink-harmonized-color: light-dark(#c00019, #ffb3ad);
+  --md-extended-color-pink-harmonized-tonal-color: light-dark(#904a45, #ffb3ad);
+  --md-extended-color-pink-harmonized-on-color: light-dark(#ffffff, #680009);
+  --md-extended-color-pink-harmonized-tonal-on-color: light-dark(#ffffff, #571e1b);
+  --md-extended-color-pink-harmonized-color-container: light-dark(#ffdad6, #930011);
+  --md-extended-color-pink-harmonized-tonal-color-container: light-dark(#ffdad6, #73332f);
+  --md-extended-color-pink-harmonized-on-color-container: light-dark(#930011, #ffdad6);
+  --md-extended-color-pink-harmonized-tonal-on-color-container: light-dark(#73332f, #ffdad6);
+  --md-extended-color-purple-harmonized-color: light-dark(#852eca, #e0b7ff);
+  --md-extended-color-purple-harmonized-tonal-color: light-dark(#705289, #ddb9f8);
+  --md-extended-color-purple-harmonized-on-color: light-dark(#ffffff, #4b007d);
+  --md-extended-color-purple-harmonized-tonal-on-color: light-dark(#ffffff, #402357);
+  --md-extended-color-purple-harmonized-color-container: light-dark(#f1daff, #6b00af);
+  --md-extended-color-purple-harmonized-tonal-color-container: light-dark(#f1daff, #573a70);
+  --md-extended-color-purple-harmonized-on-color-container: light-dark(#6b00af, #f1daff);
+  --md-extended-color-purple-harmonized-tonal-on-color-container: light-dark(#573a70, #f1daff);
+  --md-extended-color-deep-purple-harmonized-color: light-dark(#524cca, #c3c0ff);
+  --md-extended-color-deep-purple-harmonized-tonal-color: light-dark(#5a5891, #c3c0ff);
+  --md-extended-color-deep-purple-harmonized-on-color: light-dark(#ffffff, #210d9c);
+  --md-extended-color-deep-purple-harmonized-tonal-on-color: light-dark(#ffffff, #2c2a60);
+  --md-extended-color-deep-purple-harmonized-color-container: light-dark(#e3dfff, #3a31b1);
+  --md-extended-color-deep-purple-harmonized-tonal-color-container: light-dark(#e3dfff, #424078);
+  --md-extended-color-deep-purple-harmonized-on-color-container: light-dark(#3a31b1, #e3dfff);
+  --md-extended-color-deep-purple-harmonized-tonal-on-color-container: light-dark(#424078, #e3dfff);
+  --md-extended-color-indigo-harmonized-color: light-dark(#0e5cb7, #abc7ff);
+  --md-extended-color-indigo-harmonized-tonal-color: light-dark(#425e91, #abc7ff);
+  --md-extended-color-indigo-harmonized-on-color: light-dark(#ffffff, #002f66);
+  --md-extended-color-indigo-harmonized-tonal-on-color: light-dark(#ffffff, #0c305f);
+  --md-extended-color-indigo-harmonized-color-container: light-dark(#d7e2ff, #00458f);
+  --md-extended-color-indigo-harmonized-tonal-color-container: light-dark(#d7e2ff, #284677);
+  --md-extended-color-indigo-harmonized-on-color-container: light-dark(#00458f, #d7e2ff);
+  --md-extended-color-indigo-harmonized-tonal-on-color-container: light-dark(#284677, #d7e2ff);
+  --md-extended-color-blue-harmonized-color: light-dark(#00658f, #86cfff);
+  --md-extended-color-blue-harmonized-tonal-color: light-dark(#236488, #93cdf6);
+  --md-extended-color-blue-harmonized-on-color: light-dark(#ffffff, #00344c);
+  --md-extended-color-blue-harmonized-tonal-on-color: light-dark(#ffffff, #00344c);
+  --md-extended-color-blue-harmonized-color-container: light-dark(#c7e7ff, #004c6d);
+  --md-extended-color-blue-harmonized-tonal-color-container: light-dark(#c7e7ff, #004c6d);
+  --md-extended-color-blue-harmonized-on-color-container: light-dark(#004c6d, #c7e7ff);
+  --md-extended-color-blue-harmonized-tonal-on-color-container: light-dark(#004c6d, #c7e7ff);
+  --md-extended-color-light-blue-harmonized-color: light-dark(#006783, #64d3ff);
+  --md-extended-color-light-blue-harmonized-tonal-color: light-dark(#106681, #8ad0ef);
+  --md-extended-color-light-blue-harmonized-on-color: light-dark(#ffffff, #003546);
+  --md-extended-color-light-blue-harmonized-tonal-on-color: light-dark(#ffffff, #003546);
+  --md-extended-color-light-blue-harmonized-color-container: light-dark(#bce9ff, #004d63);
+  --md-extended-color-light-blue-harmonized-tonal-color-container: light-dark(#bce9ff, #004d63);
+  --md-extended-color-light-blue-harmonized-on-color-container: light-dark(#004d63, #bce9ff);
+  --md-extended-color-light-blue-harmonized-tonal-on-color-container: light-dark(#004d63, #bce9ff);
+  --md-extended-color-cyan-harmonized-color: light-dark(#00696c, #43dade);
+  --md-extended-color-cyan-harmonized-tonal-color: light-dark(#00696c, #80d4d6);
+  --md-extended-color-cyan-harmonized-on-color: light-dark(#ffffff, #003738);
+  --md-extended-color-cyan-harmonized-tonal-on-color: light-dark(#ffffff, #003738);
+  --md-extended-color-cyan-harmonized-color-container: light-dark(#68f7fb, #004f51);
+  --md-extended-color-cyan-harmonized-tonal-color-container: light-dark(#9cf1f3, #004f51);
+  --md-extended-color-cyan-harmonized-on-color-container: light-dark(#004f51, #68f7fb);
+  --md-extended-color-cyan-harmonized-tonal-on-color-container: light-dark(#004f51, #9cf1f3);
+  --md-extended-color-teal-harmonized-color: light-dark(#006a60, #67d9c9);
+  --md-extended-color-teal-harmonized-tonal-color: light-dark(#006a60, #82d5c8);
+  --md-extended-color-teal-harmonized-on-color: light-dark(#ffffff, #003731);
+  --md-extended-color-teal-harmonized-tonal-on-color: light-dark(#ffffff, #003731);
+  --md-extended-color-teal-harmonized-color-container: light-dark(#85f6e5, #005048);
+  --md-extended-color-teal-harmonized-tonal-color-container: light-dark(#9ef2e4, #005048);
+  --md-extended-color-teal-harmonized-on-color-container: light-dark(#005048, #85f6e5);
+  --md-extended-color-teal-harmonized-tonal-on-color-container: light-dark(#005048, #9ef2e4);
+  --md-extended-color-green-harmonized-color: light-dark(#006d43, #52df9a);
+  --md-extended-color-green-harmonized-tonal-color: light-dark(#286a49, #92d5ac);
+  --md-extended-color-green-harmonized-on-color: light-dark(#ffffff, #003921);
+  --md-extended-color-green-harmonized-tonal-on-color: light-dark(#ffffff, #003921);
+  --md-extended-color-green-harmonized-color-container: light-dark(#72fcb4, #005232);
+  --md-extended-color-green-harmonized-tonal-color-container: light-dark(#adf2c7, #055232);
+  --md-extended-color-green-harmonized-on-color-container: light-dark(#005232, #72fcb4);
+  --md-extended-color-green-harmonized-tonal-on-color-container: light-dark(#055232, #adf2c7);
+  --md-extended-color-light-green-harmonized-color: light-dark(#006e22, #77dc7c);
+  --md-extended-color-light-green-harmonized-tonal-color: light-dark(#3a693b, #9fd49b);
+  --md-extended-color-light-green-harmonized-on-color: light-dark(#ffffff, #00390e);
+  --md-extended-color-light-green-harmonized-tonal-on-color: light-dark(#ffffff, #073911);
+  --md-extended-color-light-green-harmonized-color-container: light-dark(#92f995, #005318);
+  --md-extended-color-light-green-harmonized-tonal-color-container: light-dark(#bbf0b6, #215025);
+  --md-extended-color-light-green-harmonized-on-color-container: light-dark(#005318, #92f995);
+  --md-extended-color-light-green-harmonized-tonal-on-color-container: light-dark(#215025, #bbf0b6);
+  --md-extended-color-lime-harmonized-color: light-dark(#406900, #9dd852);
+  --md-extended-color-lime-harmonized-tonal-color: light-dark(#4c662b, #b2d189);
+  --md-extended-color-lime-harmonized-on-color: light-dark(#ffffff, #1f3700);
+  --md-extended-color-lime-harmonized-tonal-on-color: light-dark(#ffffff, #1f3701);
+  --md-extended-color-lime-harmonized-color-container: light-dark(#b7f56b, #2f4f00);
+  --md-extended-color-lime-harmonized-tonal-color-container: light-dark(#cdeda3, #354e15);
+  --md-extended-color-lime-harmonized-on-color-container: light-dark(#2f4f00, #b7f56b);
+  --md-extended-color-lime-harmonized-tonal-on-color-container: light-dark(#354e15, #cdeda3);
+  --md-extended-color-yellow-harmonized-color: light-dark(#586400, #bbd138);
+  --md-extended-color-yellow-harmonized-tonal-color: light-dark(#59631f, #c1cd7d);
+  --md-extended-color-yellow-harmonized-on-color: light-dark(#ffffff, #2d3400);
+  --md-extended-color-yellow-harmonized-tonal-on-color: light-dark(#ffffff, #2d3400);
+  --md-extended-color-yellow-harmonized-color-container: light-dark(#d7ee53, #424b00);
+  --md-extended-color-yellow-harmonized-tonal-color-container: light-dark(#ddea96, #424b07);
+  --md-extended-color-yellow-harmonized-on-color-container: light-dark(#424b00, #d7ee53);
+  --md-extended-color-yellow-harmonized-tonal-on-color-container: light-dark(#424b07, #ddea96);
+  --md-extended-color-amber-harmonized-color: light-dark(#6c5e00, #e0c714);
+  --md-extended-color-amber-harmonized-tonal-color: light-dark(#6b5f10, #d8c770);
+  --md-extended-color-amber-harmonized-on-color: light-dark(#ffffff, #383000);
+  --md-extended-color-amber-harmonized-tonal-on-color: light-dark(#ffffff, #383000);
+  --md-extended-color-amber-harmonized-color-container: light-dark(#fee338, #514700);
+  --md-extended-color-amber-harmonized-tonal-color-container: light-dark(#f5e389, #514700);
+  --md-extended-color-amber-harmonized-on-color-container: light-dark(#514700, #fee338);
+  --md-extended-color-amber-harmonized-tonal-on-color-container: light-dark(#514700, #f5e389);
+  --md-extended-color-orange-harmonized-color: light-dark(#7e5700, #ffba35);
+  --md-extended-color-orange-harmonized-tonal-color: light-dark(#7c580d, #f0bf6d);
+  --md-extended-color-orange-harmonized-on-color: light-dark(#ffffff, #432c00);
+  --md-extended-color-orange-harmonized-tonal-on-color: light-dark(#ffffff, #432c00);
+  --md-extended-color-orange-harmonized-color-container: light-dark(#ffdeac, #5f4100);
+  --md-extended-color-orange-harmonized-tonal-color-container: light-dark(#ffdeac, #5f4100);
+  --md-extended-color-orange-harmonized-on-color-container: light-dark(#5f4100, #ffdeac);
+  --md-extended-color-orange-harmonized-tonal-on-color-container: light-dark(#5f4100, #ffdeac);
+  --md-extended-color-deep-orange-harmonized-color: light-dark(#9a4600, #ffb68c);
+  --md-extended-color-deep-orange-harmonized-tonal-color: light-dark(#8c4f27, #ffb68c);
+  --md-extended-color-deep-orange-harmonized-on-color: light-dark(#ffffff, #532200);
+  --md-extended-color-deep-orange-harmonized-tonal-on-color: light-dark(#ffffff, #532200);
+  --md-extended-color-deep-orange-harmonized-color-container: light-dark(#ffdbc9, #753400);
+  --md-extended-color-deep-orange-harmonized-tonal-color-container: light-dark(#ffdbc9, #6f3812);
+  --md-extended-color-deep-orange-harmonized-on-color-container: light-dark(#753400, #ffdbc9);
+  --md-extended-color-deep-orange-harmonized-tonal-on-color-container: light-dark(#6f3812, #ffdbc9);
+  --md-extended-color-brown-harmonized-color: light-dark(#785841, #e8bea3);
+  --md-extended-color-brown-harmonized-tonal-color: light-dark(#8a5022, #ffb784);
+  --md-extended-color-brown-harmonized-on-color: light-dark(#ffffff, #442a18);
+  --md-extended-color-brown-harmonized-tonal-on-color: light-dark(#ffffff, #4f2500);
+  --md-extended-color-brown-harmonized-color-container: light-dark(#ffdcc6, #5d402c);
+  --md-extended-color-brown-harmonized-tonal-color-container: light-dark(#ffdcc6, #6d390c);
+  --md-extended-color-brown-harmonized-on-color-container: light-dark(#5d402c, #ffdcc6);
+  --md-extended-color-brown-harmonized-tonal-on-color-container: light-dark(#6d390c, #ffdcc6);
+  --md-extended-color-grey-harmonized-color: light-dark(#5e5e5f, #c7c6c6);
+  --md-extended-color-grey-harmonized-tonal-color: light-dark(#006874, #82d3e0);
+  --md-extended-color-grey-harmonized-on-color: light-dark(#ffffff, #2f3131);
+  --md-extended-color-grey-harmonized-tonal-on-color: light-dark(#ffffff, #00363d);
+  --md-extended-color-grey-harmonized-color-container: light-dark(#e3e2e2, #464747);
+  --md-extended-color-grey-harmonized-tonal-color-container: light-dark(#9eeffd, #004f58);
+  --md-extended-color-grey-harmonized-on-color-container: light-dark(#464747, #e3e2e2);
+  --md-extended-color-grey-harmonized-tonal-on-color-container: light-dark(#004f58, #9eeffd);
+  --md-extended-color-blue-grey-harmonized-color: light-dark(#43636b, #aaccd5);
+  --md-extended-color-blue-grey-harmonized-tonal-color: light-dark(#006878, #83d2e4);
+  --md-extended-color-blue-grey-harmonized-on-color: light-dark(#ffffff, #12353c);
+  --md-extended-color-blue-grey-harmonized-tonal-on-color: light-dark(#ffffff, #00363f);
+  --md-extended-color-blue-grey-harmonized-color-container: light-dark(#c6e8f1, #2b4c53);
+  --md-extended-color-blue-grey-harmonized-tonal-color-container: light-dark(#a5eeff, #004e5a);
+  --md-extended-color-blue-grey-harmonized-on-color-container: light-dark(#2b4c53, #c6e8f1);
+  --md-extended-color-blue-grey-harmonized-tonal-on-color-container: light-dark(#004e5a, #a5eeff);
+  --md-extended-color-beige-harmonized-color: light-dark(#655e43, #d0c6a5);
+  --md-extended-color-beige-harmonized-tonal-color: light-dark(#6d5e0f, #dbc66f);
+  --md-extended-color-beige-harmonized-on-color: light-dark(#ffffff, #363019);
+  --md-extended-color-beige-harmonized-tonal-on-color: light-dark(#ffffff, #393000);
+  --md-extended-color-beige-harmonized-color-container: light-dark(#ede2c0, #4d472d);
+  --md-extended-color-beige-harmonized-tonal-color-container: light-dark(#f8e287, #534600);
+  --md-extended-color-beige-harmonized-on-color-container: light-dark(#4d472d, #ede2c0);
+  --md-extended-color-beige-harmonized-tonal-on-color-container: light-dark(#534600, #f8e287);
 
   --md-sys-color-primary-is-light-in-light: 0;
   --md-sys-color-primary-is-light-in-dark: 1;
@@ -629,6 +789,326 @@
   --md-extended-color-beige-on-color-container-is-light-in-dark: 1;
   --md-extended-color-beige-tonal-on-color-container-is-light-in-light: 0;
   --md-extended-color-beige-tonal-on-color-container-is-light-in-dark: 1;
+  --md-extended-color-red-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-red-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-red-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-red-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-red-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-red-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-red-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-red-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-red-harmonized-color-container-is-light-in-light: 1;
+  --md-extended-color-red-harmonized-color-container-is-light-in-dark: 0;
+  --md-extended-color-red-harmonized-tonal-color-container-is-light-in-light: 1;
+  --md-extended-color-red-harmonized-tonal-color-container-is-light-in-dark: 0;
+  --md-extended-color-red-harmonized-on-color-container-is-light-in-light: 0;
+  --md-extended-color-red-harmonized-on-color-container-is-light-in-dark: 1;
+  --md-extended-color-red-harmonized-tonal-on-color-container-is-light-in-light: 0;
+  --md-extended-color-red-harmonized-tonal-on-color-container-is-light-in-dark: 1;
+  --md-extended-color-pink-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-pink-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-pink-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-pink-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-pink-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-pink-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-pink-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-pink-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-pink-harmonized-color-container-is-light-in-light: 1;
+  --md-extended-color-pink-harmonized-color-container-is-light-in-dark: 0;
+  --md-extended-color-pink-harmonized-tonal-color-container-is-light-in-light: 1;
+  --md-extended-color-pink-harmonized-tonal-color-container-is-light-in-dark: 0;
+  --md-extended-color-pink-harmonized-on-color-container-is-light-in-light: 0;
+  --md-extended-color-pink-harmonized-on-color-container-is-light-in-dark: 1;
+  --md-extended-color-pink-harmonized-tonal-on-color-container-is-light-in-light: 0;
+  --md-extended-color-pink-harmonized-tonal-on-color-container-is-light-in-dark: 1;
+  --md-extended-color-purple-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-purple-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-purple-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-purple-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-purple-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-purple-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-purple-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-purple-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-purple-harmonized-color-container-is-light-in-light: 1;
+  --md-extended-color-purple-harmonized-color-container-is-light-in-dark: 0;
+  --md-extended-color-purple-harmonized-tonal-color-container-is-light-in-light: 1;
+  --md-extended-color-purple-harmonized-tonal-color-container-is-light-in-dark: 0;
+  --md-extended-color-purple-harmonized-on-color-container-is-light-in-light: 0;
+  --md-extended-color-purple-harmonized-on-color-container-is-light-in-dark: 1;
+  --md-extended-color-purple-harmonized-tonal-on-color-container-is-light-in-light: 0;
+  --md-extended-color-purple-harmonized-tonal-on-color-container-is-light-in-dark: 1;
+  --md-extended-color-deep-purple-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-deep-purple-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-deep-purple-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-deep-purple-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-deep-purple-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-deep-purple-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-deep-purple-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-deep-purple-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-deep-purple-harmonized-color-container-is-light-in-light: 1;
+  --md-extended-color-deep-purple-harmonized-color-container-is-light-in-dark: 0;
+  --md-extended-color-deep-purple-harmonized-tonal-color-container-is-light-in-light: 1;
+  --md-extended-color-deep-purple-harmonized-tonal-color-container-is-light-in-dark: 0;
+  --md-extended-color-deep-purple-harmonized-on-color-container-is-light-in-light: 0;
+  --md-extended-color-deep-purple-harmonized-on-color-container-is-light-in-dark: 1;
+  --md-extended-color-deep-purple-harmonized-tonal-on-color-container-is-light-in-light: 0;
+  --md-extended-color-deep-purple-harmonized-tonal-on-color-container-is-light-in-dark: 1;
+  --md-extended-color-indigo-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-indigo-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-indigo-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-indigo-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-indigo-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-indigo-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-indigo-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-indigo-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-indigo-harmonized-color-container-is-light-in-light: 1;
+  --md-extended-color-indigo-harmonized-color-container-is-light-in-dark: 0;
+  --md-extended-color-indigo-harmonized-tonal-color-container-is-light-in-light: 1;
+  --md-extended-color-indigo-harmonized-tonal-color-container-is-light-in-dark: 0;
+  --md-extended-color-indigo-harmonized-on-color-container-is-light-in-light: 0;
+  --md-extended-color-indigo-harmonized-on-color-container-is-light-in-dark: 1;
+  --md-extended-color-indigo-harmonized-tonal-on-color-container-is-light-in-light: 0;
+  --md-extended-color-indigo-harmonized-tonal-on-color-container-is-light-in-dark: 1;
+  --md-extended-color-blue-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-blue-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-blue-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-blue-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-blue-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-blue-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-blue-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-blue-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-blue-harmonized-color-container-is-light-in-light: 1;
+  --md-extended-color-blue-harmonized-color-container-is-light-in-dark: 0;
+  --md-extended-color-blue-harmonized-tonal-color-container-is-light-in-light: 1;
+  --md-extended-color-blue-harmonized-tonal-color-container-is-light-in-dark: 0;
+  --md-extended-color-blue-harmonized-on-color-container-is-light-in-light: 0;
+  --md-extended-color-blue-harmonized-on-color-container-is-light-in-dark: 1;
+  --md-extended-color-blue-harmonized-tonal-on-color-container-is-light-in-light: 0;
+  --md-extended-color-blue-harmonized-tonal-on-color-container-is-light-in-dark: 1;
+  --md-extended-color-light-blue-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-light-blue-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-light-blue-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-light-blue-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-light-blue-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-light-blue-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-light-blue-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-light-blue-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-light-blue-harmonized-color-container-is-light-in-light: 1;
+  --md-extended-color-light-blue-harmonized-color-container-is-light-in-dark: 0;
+  --md-extended-color-light-blue-harmonized-tonal-color-container-is-light-in-light: 1;
+  --md-extended-color-light-blue-harmonized-tonal-color-container-is-light-in-dark: 0;
+  --md-extended-color-light-blue-harmonized-on-color-container-is-light-in-light: 0;
+  --md-extended-color-light-blue-harmonized-on-color-container-is-light-in-dark: 1;
+  --md-extended-color-light-blue-harmonized-tonal-on-color-container-is-light-in-light: 0;
+  --md-extended-color-light-blue-harmonized-tonal-on-color-container-is-light-in-dark: 1;
+  --md-extended-color-cyan-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-cyan-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-cyan-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-cyan-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-cyan-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-cyan-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-cyan-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-cyan-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-cyan-harmonized-color-container-is-light-in-light: 1;
+  --md-extended-color-cyan-harmonized-color-container-is-light-in-dark: 0;
+  --md-extended-color-cyan-harmonized-tonal-color-container-is-light-in-light: 1;
+  --md-extended-color-cyan-harmonized-tonal-color-container-is-light-in-dark: 0;
+  --md-extended-color-cyan-harmonized-on-color-container-is-light-in-light: 0;
+  --md-extended-color-cyan-harmonized-on-color-container-is-light-in-dark: 1;
+  --md-extended-color-cyan-harmonized-tonal-on-color-container-is-light-in-light: 0;
+  --md-extended-color-cyan-harmonized-tonal-on-color-container-is-light-in-dark: 1;
+  --md-extended-color-teal-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-teal-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-teal-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-teal-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-teal-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-teal-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-teal-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-teal-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-teal-harmonized-color-container-is-light-in-light: 1;
+  --md-extended-color-teal-harmonized-color-container-is-light-in-dark: 0;
+  --md-extended-color-teal-harmonized-tonal-color-container-is-light-in-light: 1;
+  --md-extended-color-teal-harmonized-tonal-color-container-is-light-in-dark: 0;
+  --md-extended-color-teal-harmonized-on-color-container-is-light-in-light: 0;
+  --md-extended-color-teal-harmonized-on-color-container-is-light-in-dark: 1;
+  --md-extended-color-teal-harmonized-tonal-on-color-container-is-light-in-light: 0;
+  --md-extended-color-teal-harmonized-tonal-on-color-container-is-light-in-dark: 1;
+  --md-extended-color-green-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-green-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-green-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-green-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-green-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-green-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-green-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-green-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-green-harmonized-color-container-is-light-in-light: 1;
+  --md-extended-color-green-harmonized-color-container-is-light-in-dark: 0;
+  --md-extended-color-green-harmonized-tonal-color-container-is-light-in-light: 1;
+  --md-extended-color-green-harmonized-tonal-color-container-is-light-in-dark: 0;
+  --md-extended-color-green-harmonized-on-color-container-is-light-in-light: 0;
+  --md-extended-color-green-harmonized-on-color-container-is-light-in-dark: 1;
+  --md-extended-color-green-harmonized-tonal-on-color-container-is-light-in-light: 0;
+  --md-extended-color-green-harmonized-tonal-on-color-container-is-light-in-dark: 1;
+  --md-extended-color-light-green-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-light-green-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-light-green-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-light-green-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-light-green-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-light-green-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-light-green-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-light-green-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-light-green-harmonized-color-container-is-light-in-light: 1;
+  --md-extended-color-light-green-harmonized-color-container-is-light-in-dark: 0;
+  --md-extended-color-light-green-harmonized-tonal-color-container-is-light-in-light: 1;
+  --md-extended-color-light-green-harmonized-tonal-color-container-is-light-in-dark: 0;
+  --md-extended-color-light-green-harmonized-on-color-container-is-light-in-light: 0;
+  --md-extended-color-light-green-harmonized-on-color-container-is-light-in-dark: 1;
+  --md-extended-color-light-green-harmonized-tonal-on-color-container-is-light-in-light: 0;
+  --md-extended-color-light-green-harmonized-tonal-on-color-container-is-light-in-dark: 1;
+  --md-extended-color-lime-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-lime-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-lime-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-lime-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-lime-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-lime-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-lime-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-lime-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-lime-harmonized-color-container-is-light-in-light: 1;
+  --md-extended-color-lime-harmonized-color-container-is-light-in-dark: 0;
+  --md-extended-color-lime-harmonized-tonal-color-container-is-light-in-light: 1;
+  --md-extended-color-lime-harmonized-tonal-color-container-is-light-in-dark: 0;
+  --md-extended-color-lime-harmonized-on-color-container-is-light-in-light: 0;
+  --md-extended-color-lime-harmonized-on-color-container-is-light-in-dark: 1;
+  --md-extended-color-lime-harmonized-tonal-on-color-container-is-light-in-light: 0;
+  --md-extended-color-lime-harmonized-tonal-on-color-container-is-light-in-dark: 1;
+  --md-extended-color-yellow-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-yellow-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-yellow-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-yellow-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-yellow-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-yellow-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-yellow-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-yellow-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-yellow-harmonized-color-container-is-light-in-light: 1;
+  --md-extended-color-yellow-harmonized-color-container-is-light-in-dark: 0;
+  --md-extended-color-yellow-harmonized-tonal-color-container-is-light-in-light: 1;
+  --md-extended-color-yellow-harmonized-tonal-color-container-is-light-in-dark: 0;
+  --md-extended-color-yellow-harmonized-on-color-container-is-light-in-light: 0;
+  --md-extended-color-yellow-harmonized-on-color-container-is-light-in-dark: 1;
+  --md-extended-color-yellow-harmonized-tonal-on-color-container-is-light-in-light: 0;
+  --md-extended-color-yellow-harmonized-tonal-on-color-container-is-light-in-dark: 1;
+  --md-extended-color-amber-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-amber-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-amber-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-amber-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-amber-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-amber-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-amber-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-amber-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-amber-harmonized-color-container-is-light-in-light: 1;
+  --md-extended-color-amber-harmonized-color-container-is-light-in-dark: 0;
+  --md-extended-color-amber-harmonized-tonal-color-container-is-light-in-light: 1;
+  --md-extended-color-amber-harmonized-tonal-color-container-is-light-in-dark: 0;
+  --md-extended-color-amber-harmonized-on-color-container-is-light-in-light: 0;
+  --md-extended-color-amber-harmonized-on-color-container-is-light-in-dark: 1;
+  --md-extended-color-amber-harmonized-tonal-on-color-container-is-light-in-light: 0;
+  --md-extended-color-amber-harmonized-tonal-on-color-container-is-light-in-dark: 1;
+  --md-extended-color-orange-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-orange-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-orange-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-orange-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-orange-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-orange-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-orange-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-orange-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-orange-harmonized-color-container-is-light-in-light: 1;
+  --md-extended-color-orange-harmonized-color-container-is-light-in-dark: 0;
+  --md-extended-color-orange-harmonized-tonal-color-container-is-light-in-light: 1;
+  --md-extended-color-orange-harmonized-tonal-color-container-is-light-in-dark: 0;
+  --md-extended-color-orange-harmonized-on-color-container-is-light-in-light: 0;
+  --md-extended-color-orange-harmonized-on-color-container-is-light-in-dark: 1;
+  --md-extended-color-orange-harmonized-tonal-on-color-container-is-light-in-light: 0;
+  --md-extended-color-orange-harmonized-tonal-on-color-container-is-light-in-dark: 1;
+  --md-extended-color-deep-orange-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-deep-orange-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-deep-orange-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-deep-orange-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-deep-orange-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-deep-orange-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-deep-orange-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-deep-orange-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-deep-orange-harmonized-color-container-is-light-in-light: 1;
+  --md-extended-color-deep-orange-harmonized-color-container-is-light-in-dark: 0;
+  --md-extended-color-deep-orange-harmonized-tonal-color-container-is-light-in-light: 1;
+  --md-extended-color-deep-orange-harmonized-tonal-color-container-is-light-in-dark: 0;
+  --md-extended-color-deep-orange-harmonized-on-color-container-is-light-in-light: 0;
+  --md-extended-color-deep-orange-harmonized-on-color-container-is-light-in-dark: 1;
+  --md-extended-color-deep-orange-harmonized-tonal-on-color-container-is-light-in-light: 0;
+  --md-extended-color-deep-orange-harmonized-tonal-on-color-container-is-light-in-dark: 1;
+  --md-extended-color-brown-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-brown-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-brown-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-brown-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-brown-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-brown-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-brown-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-brown-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-brown-harmonized-color-container-is-light-in-light: 1;
+  --md-extended-color-brown-harmonized-color-container-is-light-in-dark: 0;
+  --md-extended-color-brown-harmonized-tonal-color-container-is-light-in-light: 1;
+  --md-extended-color-brown-harmonized-tonal-color-container-is-light-in-dark: 0;
+  --md-extended-color-brown-harmonized-on-color-container-is-light-in-light: 0;
+  --md-extended-color-brown-harmonized-on-color-container-is-light-in-dark: 1;
+  --md-extended-color-brown-harmonized-tonal-on-color-container-is-light-in-light: 0;
+  --md-extended-color-brown-harmonized-tonal-on-color-container-is-light-in-dark: 1;
+  --md-extended-color-grey-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-grey-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-grey-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-grey-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-grey-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-grey-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-grey-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-grey-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-grey-harmonized-color-container-is-light-in-light: 1;
+  --md-extended-color-grey-harmonized-color-container-is-light-in-dark: 0;
+  --md-extended-color-grey-harmonized-tonal-color-container-is-light-in-light: 1;
+  --md-extended-color-grey-harmonized-tonal-color-container-is-light-in-dark: 0;
+  --md-extended-color-grey-harmonized-on-color-container-is-light-in-light: 0;
+  --md-extended-color-grey-harmonized-on-color-container-is-light-in-dark: 1;
+  --md-extended-color-grey-harmonized-tonal-on-color-container-is-light-in-light: 0;
+  --md-extended-color-grey-harmonized-tonal-on-color-container-is-light-in-dark: 1;
+  --md-extended-color-blue-grey-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-blue-grey-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-blue-grey-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-blue-grey-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-blue-grey-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-blue-grey-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-blue-grey-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-blue-grey-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-blue-grey-harmonized-color-container-is-light-in-light: 1;
+  --md-extended-color-blue-grey-harmonized-color-container-is-light-in-dark: 0;
+  --md-extended-color-blue-grey-harmonized-tonal-color-container-is-light-in-light: 1;
+  --md-extended-color-blue-grey-harmonized-tonal-color-container-is-light-in-dark: 0;
+  --md-extended-color-blue-grey-harmonized-on-color-container-is-light-in-light: 0;
+  --md-extended-color-blue-grey-harmonized-on-color-container-is-light-in-dark: 1;
+  --md-extended-color-blue-grey-harmonized-tonal-on-color-container-is-light-in-light: 0;
+  --md-extended-color-blue-grey-harmonized-tonal-on-color-container-is-light-in-dark: 1;
+  --md-extended-color-beige-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-beige-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-beige-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-beige-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-beige-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-beige-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-beige-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-beige-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-beige-harmonized-color-container-is-light-in-light: 1;
+  --md-extended-color-beige-harmonized-color-container-is-light-in-dark: 0;
+  --md-extended-color-beige-harmonized-tonal-color-container-is-light-in-light: 1;
+  --md-extended-color-beige-harmonized-tonal-color-container-is-light-in-dark: 0;
+  --md-extended-color-beige-harmonized-on-color-container-is-light-in-light: 0;
+  --md-extended-color-beige-harmonized-on-color-container-is-light-in-dark: 1;
+  --md-extended-color-beige-harmonized-tonal-on-color-container-is-light-in-light: 0;
+  --md-extended-color-beige-harmonized-tonal-on-color-container-is-light-in-dark: 1;
 }
 
 %medium {
@@ -841,6 +1321,166 @@
   --md-extended-color-beige-tonal-color-container: light-dark(#89681c, #b08b3d);
   --md-extended-color-beige-on-color-container: light-dark(#ffffff, #000000);
   --md-extended-color-beige-tonal-on-color-container: light-dark(#ffffff, #000000);
+  --md-extended-color-red-harmonized-color: light-dark(#622100, #ffd3c2);
+  --md-extended-color-red-harmonized-tonal-color: light-dark(#5c260c, #ffd3c2);
+  --md-extended-color-red-harmonized-on-color: light-dark(#ffffff, #471600);
+  --md-extended-color-red-harmonized-tonal-on-color: light-dark(#ffffff, #471601);
+  --md-extended-color-red-harmonized-color-container: light-dark(#bd4600, #f56212);
+  --md-extended-color-red-harmonized-tonal-color-container: light-dark(#a05b3d, #ca7d5d);
+  --md-extended-color-red-harmonized-on-color-container: light-dark(#ffffff, #000000);
+  --md-extended-color-red-harmonized-tonal-on-color-container: light-dark(#ffffff, #000000);
+  --md-extended-color-pink-harmonized-color: light-dark(#73000b, #ffd2cd);
+  --md-extended-color-pink-harmonized-tonal-color: light-dark(#5e2320, #ffd2cd);
+  --md-extended-color-pink-harmonized-on-color: light-dark(#ffffff, #540005);
+  --md-extended-color-pink-harmonized-tonal-on-color: light-dark(#ffffff, #481311);
+  --md-extended-color-pink-harmonized-color-container: light-dark(#d61b26, #ff544f);
+  --md-extended-color-pink-harmonized-tonal-color-container: light-dark(#a15853, #cc7b74);
+  --md-extended-color-pink-harmonized-on-color-container: light-dark(#ffffff, #000000);
+  --md-extended-color-pink-harmonized-tonal-on-color-container: light-dark(#ffffff, #000000);
+  --md-extended-color-purple-harmonized-color: light-dark(#53008a, #eed3ff);
+  --md-extended-color-purple-harmonized-tonal-color: light-dark(#46295e, #eed3ff);
+  --md-extended-color-purple-harmonized-on-color: light-dark(#ffffff, #3c0065);
+  --md-extended-color-purple-harmonized-tonal-on-color: light-dark(#ffffff, #34184c);
+  --md-extended-color-purple-harmonized-color-container: light-dark(#9541db, #bb6aff);
+  --md-extended-color-purple-harmonized-tonal-color-container: light-dark(#806099, #a584bf);
+  --md-extended-color-purple-harmonized-on-color-container: light-dark(#ffffff, #000000);
+  --md-extended-color-purple-harmonized-tonal-on-color-container: light-dark(#ffffff, #000000);
+  --md-extended-color-deep-purple-harmonized-color: light-dark(#2819a1, #dcd8ff);
+  --md-extended-color-deep-purple-harmonized-tonal-color: light-dark(#312f66, #dcd8ff);
+  --md-extended-color-deep-purple-harmonized-on-color: light-dark(#ffffff, #170086);
+  --md-extended-color-deep-purple-harmonized-tonal-on-color: light-dark(#ffffff, #211e54);
+  --md-extended-color-deep-purple-harmonized-color-container: light-dark(#625cda, #8681ff);
+  --md-extended-color-deep-purple-harmonized-tonal-color-container: light-dark(#6967a1, #8d8bc8);
+  --md-extended-color-deep-purple-harmonized-on-color-container: light-dark(#ffffff, #000000);
+  --md-extended-color-deep-purple-harmonized-tonal-on-color-container: light-dark(#ffffff, #000000);
+  --md-extended-color-indigo-harmonized-color: light-dark(#003570, #cddcff);
+  --md-extended-color-indigo-harmonized-tonal-color: light-dark(#143666, #cddcff);
+  --md-extended-color-indigo-harmonized-on-color: light-dark(#ffffff, #002552);
+  --md-extended-color-indigo-harmonized-tonal-on-color: light-dark(#ffffff, #002552);
+  --md-extended-color-indigo-harmonized-color-container: light-dark(#2a6cc7, #5690ee);
+  --md-extended-color-indigo-harmonized-tonal-color-container: light-dark(#516da1, #7591c7);
+  --md-extended-color-indigo-harmonized-on-color-container: light-dark(#ffffff, #000000);
+  --md-extended-color-indigo-harmonized-tonal-on-color-container: light-dark(#ffffff, #000000);
+  --md-extended-color-blue-harmonized-color: light-dark(#003a55, #bae1ff);
+  --md-extended-color-blue-harmonized-tonal-color: light-dark(#003a55, #bae1ff);
+  --md-extended-color-blue-harmonized-on-color: light-dark(#ffffff, #00293d);
+  --md-extended-color-blue-harmonized-tonal-on-color: light-dark(#ffffff, #00293d);
+  --md-extended-color-blue-harmonized-color-container: light-dark(#0074a4, #009ad8);
+  --md-extended-color-blue-harmonized-tonal-color-container: light-dark(#357398, #5c97bd);
+  --md-extended-color-blue-harmonized-on-color-container: light-dark(#ffffff, #000000);
+  --md-extended-color-blue-harmonized-tonal-on-color-container: light-dark(#ffffff, #000000);
+  --md-extended-color-light-blue-harmonized-color: light-dark(#003b4d, #ace4ff);
+  --md-extended-color-light-blue-harmonized-tonal-color: light-dark(#003b4d, #ace4ff);
+  --md-extended-color-light-blue-harmonized-on-color: light-dark(#ffffff, #002a37);
+  --md-extended-color-light-blue-harmonized-tonal-on-color: light-dark(#ffffff, #002a37);
+  --md-extended-color-light-blue-harmonized-color-container: light-dark(#007697, #009dc7);
+  --md-extended-color-light-blue-harmonized-tonal-color-container: light-dark(#297591, #5399b6);
+  --md-extended-color-light-blue-harmonized-on-color-container: light-dark(#ffffff, #000000);
+  --md-extended-color-light-blue-harmonized-tonal-on-color-container: light-dark(#ffffff, #000000);
+  --md-extended-color-cyan-harmonized-color: light-dark(#003d3f, #61f1f4);
+  --md-extended-color-cyan-harmonized-tonal-color: light-dark(#003d3f, #96eaed);
+  --md-extended-color-cyan-harmonized-on-color: light-dark(#ffffff, #002b2c);
+  --md-extended-color-cyan-harmonized-tonal-on-color: light-dark(#ffffff, #002b2c);
+  --md-extended-color-cyan-harmonized-color-container: light-dark(#007a7c, #00a1a4);
+  --md-extended-color-cyan-harmonized-tonal-color-container: light-dark(#16797b, #479da0);
+  --md-extended-color-cyan-harmonized-on-color-container: light-dark(#ffffff, #000000);
+  --md-extended-color-cyan-harmonized-tonal-on-color-container: light-dark(#ffffff, #000000);
+  --md-extended-color-teal-harmonized-color: light-dark(#003e37, #7fefdf);
+  --md-extended-color-teal-harmonized-tonal-color: light-dark(#003e37, #98ecde);
+  --md-extended-color-teal-harmonized-on-color: light-dark(#ffffff, #002b26);
+  --md-extended-color-teal-harmonized-tonal-on-color: light-dark(#ffffff, #002b26);
+  --md-extended-color-teal-harmonized-color-container: light-dark(#007b6f, #21a293);
+  --md-extended-color-teal-harmonized-tonal-color-container: light-dark(#1d7a6f, #4a9e93);
+  --md-extended-color-teal-harmonized-on-color-container: light-dark(#ffffff, #000000);
+  --md-extended-color-teal-harmonized-tonal-on-color-container: light-dark(#ffffff, #000000);
+  --md-extended-color-green-harmonized-color: light-dark(#003f25, #6bf5ae);
+  --md-extended-color-green-harmonized-tonal-color: light-dark(#003f25, #a7ebc1);
+  --md-extended-color-green-harmonized-on-color: light-dark(#ffffff, #002c19);
+  --md-extended-color-green-harmonized-tonal-on-color: light-dark(#ffffff, #002c19);
+  --md-extended-color-green-harmonized-color-container: light-dark(#007d4f, #00a669);
+  --md-extended-color-green-harmonized-tonal-color-container: light-dark(#387956, #5c9e78);
+  --md-extended-color-green-harmonized-on-color-container: light-dark(#ffffff, #000000);
+  --md-extended-color-green-harmonized-tonal-on-color-container: light-dark(#ffffff, #000000);
+  --md-extended-color-light-green-harmonized-color: light-dark(#004010, #8cf38f);
+  --md-extended-color-light-green-harmonized-tonal-color: light-dark(#0e3f16, #b5eab0);
+  --md-extended-color-light-green-harmonized-on-color: light-dark(#ffffff, #002d09);
+  --md-extended-color-light-green-harmonized-tonal-on-color: light-dark(#ffffff, #002d09);
+  --md-extended-color-light-green-harmonized-color-container: light-dark(#0b7e2b, #3fa44b);
+  --md-extended-color-light-green-harmonized-tonal-color-container: light-dark(#487848, #6b9d69);
+  --md-extended-color-light-green-harmonized-on-color-container: light-dark(#ffffff, #000000);
+  --md-extended-color-light-green-harmonized-tonal-on-color-container: light-dark(#ffffff, #000000);
+  --md-extended-color-lime-harmonized-color: light-dark(#233d00, #b2ee66);
+  --md-extended-color-lime-harmonized-tonal-color: light-dark(#253d05, #c7e79d);
+  --md-extended-color-lime-harmonized-on-color: light-dark(#ffffff, #172b00);
+  --md-extended-color-lime-harmonized-tonal-on-color: light-dark(#ffffff, #172b00);
+  --md-extended-color-lime-harmonized-color-container: light-dark(#4b7900, #69a01e);
+  --md-extended-color-lime-harmonized-tonal-color-container: light-dark(#5a7538, #7d9a59);
+  --md-extended-color-lime-harmonized-on-color-container: light-dark(#ffffff, #000000);
+  --md-extended-color-lime-harmonized-tonal-on-color-container: light-dark(#ffffff, #000000);
+  --md-extended-color-yellow-harmonized-color: light-dark(#323a00, #d1e84d);
+  --md-extended-color-yellow-harmonized-tonal-color: light-dark(#323a00, #d7e390);
+  --md-extended-color-yellow-harmonized-on-color: light-dark(#ffffff, #222800);
+  --md-extended-color-yellow-harmonized-tonal-on-color: light-dark(#ffffff, #222800);
+  --md-extended-color-yellow-harmonized-color-container: light-dark(#667400, #879a00);
+  --md-extended-color-yellow-harmonized-tonal-color-container: light-dark(#68722d, #8c974d);
+  --md-extended-color-yellow-harmonized-on-color-container: light-dark(#ffffff, #000000);
+  --md-extended-color-yellow-harmonized-tonal-on-color-container: light-dark(#ffffff, #000000);
+  --md-extended-color-amber-harmonized-color: light-dark(#3f3600, #f8dd32);
+  --md-extended-color-amber-harmonized-tonal-color: light-dark(#3f3600, #efdd83);
+  --md-extended-color-amber-harmonized-on-color: light-dark(#ffffff, #2c2600);
+  --md-extended-color-amber-harmonized-tonal-on-color: light-dark(#ffffff, #2c2600);
+  --md-extended-color-amber-harmonized-color-container: light-dark(#7c6d00, #a49100);
+  --md-extended-color-amber-harmonized-tonal-color-container: light-dark(#7a6d1f, #a09140);
+  --md-extended-color-amber-harmonized-on-color-container: light-dark(#ffffff, #000000);
+  --md-extended-color-amber-harmonized-tonal-on-color-container: light-dark(#ffffff, #000000);
+  --md-extended-color-orange-harmonized-color: light-dark(#4a3200, #ffd696);
+  --md-extended-color-orange-harmonized-tonal-color: light-dark(#4a3200, #ffd696);
+  --md-extended-color-orange-harmonized-on-color: light-dark(#ffffff, #352200);
+  --md-extended-color-orange-harmonized-tonal-on-color: light-dark(#ffffff, #352200);
+  --md-extended-color-orange-harmonized-color-container: light-dark(#916500, #bf8600);
+  --md-extended-color-orange-harmonized-tonal-color-container: light-dark(#8d661d, #b5893e);
+  --md-extended-color-orange-harmonized-on-color-container: light-dark(#ffffff, #000000);
+  --md-extended-color-orange-harmonized-tonal-on-color-container: light-dark(#ffffff, #000000);
+  --md-extended-color-deep-orange-harmonized-color: light-dark(#5c2700, #ffd3bc);
+  --md-extended-color-deep-orange-harmonized-tonal-color: light-dark(#5a2803, #ffd3bc);
+  --md-extended-color-deep-orange-harmonized-on-color: light-dark(#ffffff, #421a00);
+  --md-extended-color-deep-orange-harmonized-tonal-on-color: light-dark(#ffffff, #421a00);
+  --md-extended-color-deep-orange-harmonized-color-container: light-dark(#b15100, #e86d00);
+  --md-extended-color-deep-orange-harmonized-tonal-color-container: light-dark(#9d5d34, #c77f54);
+  --md-extended-color-deep-orange-harmonized-on-color-container: light-dark(#ffffff, #000000);
+  --md-extended-color-deep-orange-harmonized-tonal-on-color-container: light-dark(#ffffff, #000000);
+  --md-extended-color-brown-harmonized-color: light-dark(#4b301d, #ffd4b8);
+  --md-extended-color-brown-harmonized-tonal-color: light-dark(#582900, #ffd4b8);
+  --md-extended-color-brown-harmonized-on-color: light-dark(#ffffff, #38200e);
+  --md-extended-color-brown-harmonized-tonal-on-color: light-dark(#ffffff, #3f1c00);
+  --md-extended-color-brown-harmonized-color-container: light-dark(#88664f, #ae8970);
+  --md-extended-color-brown-harmonized-tonal-color-container: light-dark(#9c5e2f, #c5814e);
+  --md-extended-color-brown-harmonized-on-color-container: light-dark(#ffffff, #000000);
+  --md-extended-color-brown-harmonized-tonal-on-color-container: light-dark(#ffffff, #000000);
+  --md-extended-color-grey-harmonized-color: light-dark(#353636, #dddcdc);
+  --md-extended-color-grey-harmonized-tonal-color: light-dark(#003c44, #98e9f7);
+  --md-extended-color-grey-harmonized-on-color: light-dark(#ffffff, #252626);
+  --md-extended-color-grey-harmonized-tonal-on-color: light-dark(#ffffff, #002a30);
+  --md-extended-color-grey-harmonized-color-container: light-dark(#6c6d6d, #909191);
+  --md-extended-color-grey-harmonized-tonal-color-container: light-dark(#187884, #499ca9);
+  --md-extended-color-grey-harmonized-on-color-container: light-dark(#ffffff, #000000);
+  --md-extended-color-grey-harmonized-tonal-on-color-container: light-dark(#ffffff, #000000);
+  --md-extended-color-blue-grey-harmonized-color: light-dark(#193b42, #bfe2eb);
+  --md-extended-color-blue-grey-harmonized-tonal-color: light-dark(#003c46, #99e8fb);
+  --md-extended-color-blue-grey-harmonized-on-color: light-dark(#ffffff, #042a31);
+  --md-extended-color-blue-grey-harmonized-tonal-on-color: light-dark(#ffffff, #002a32);
+  --md-extended-color-blue-grey-harmonized-color-container: light-dark(#51727a, #75969e);
+  --md-extended-color-blue-grey-harmonized-tonal-color-container: light-dark(#1c7788, #4a9cad);
+  --md-extended-color-blue-grey-harmonized-on-color-container: light-dark(#ffffff, #000000);
+  --md-extended-color-blue-grey-harmonized-tonal-on-color-container: light-dark(#ffffff, #000000);
+  --md-extended-color-beige-harmonized-color: light-dark(#3c361e, #e7dcba);
+  --md-extended-color-beige-harmonized-tonal-color: light-dark(#403600, #f2dc82);
+  --md-extended-color-beige-harmonized-on-color: light-dark(#ffffff, #2b260f);
+  --md-extended-color-beige-harmonized-tonal-on-color: light-dark(#ffffff, #2d2500);
+  --md-extended-color-beige-harmonized-color-container: light-dark(#756d51, #999172);
+  --md-extended-color-beige-harmonized-tonal-color-container: light-dark(#7d6c1e, #a2903f);
+  --md-extended-color-beige-harmonized-on-color-container: light-dark(#ffffff, #000000);
+  --md-extended-color-beige-harmonized-tonal-on-color-container: light-dark(#ffffff, #000000);
 
   --md-sys-color-primary-is-light-in-light: 0;
   --md-sys-color-primary-is-light-in-dark: 1;
@@ -1260,6 +1900,326 @@
   --md-extended-color-beige-on-color-container-is-light-in-dark: 0;
   --md-extended-color-beige-tonal-on-color-container-is-light-in-light: 1;
   --md-extended-color-beige-tonal-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-red-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-red-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-red-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-red-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-red-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-red-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-red-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-red-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-red-harmonized-color-container-is-light-in-light: 0;
+  --md-extended-color-red-harmonized-color-container-is-light-in-dark: 1;
+  --md-extended-color-red-harmonized-tonal-color-container-is-light-in-light: 0;
+  --md-extended-color-red-harmonized-tonal-color-container-is-light-in-dark: 1;
+  --md-extended-color-red-harmonized-on-color-container-is-light-in-light: 1;
+  --md-extended-color-red-harmonized-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-red-harmonized-tonal-on-color-container-is-light-in-light: 1;
+  --md-extended-color-red-harmonized-tonal-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-pink-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-pink-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-pink-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-pink-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-pink-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-pink-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-pink-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-pink-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-pink-harmonized-color-container-is-light-in-light: 0;
+  --md-extended-color-pink-harmonized-color-container-is-light-in-dark: 1;
+  --md-extended-color-pink-harmonized-tonal-color-container-is-light-in-light: 0;
+  --md-extended-color-pink-harmonized-tonal-color-container-is-light-in-dark: 1;
+  --md-extended-color-pink-harmonized-on-color-container-is-light-in-light: 1;
+  --md-extended-color-pink-harmonized-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-pink-harmonized-tonal-on-color-container-is-light-in-light: 1;
+  --md-extended-color-pink-harmonized-tonal-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-purple-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-purple-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-purple-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-purple-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-purple-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-purple-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-purple-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-purple-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-purple-harmonized-color-container-is-light-in-light: 0;
+  --md-extended-color-purple-harmonized-color-container-is-light-in-dark: 1;
+  --md-extended-color-purple-harmonized-tonal-color-container-is-light-in-light: 0;
+  --md-extended-color-purple-harmonized-tonal-color-container-is-light-in-dark: 1;
+  --md-extended-color-purple-harmonized-on-color-container-is-light-in-light: 1;
+  --md-extended-color-purple-harmonized-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-purple-harmonized-tonal-on-color-container-is-light-in-light: 1;
+  --md-extended-color-purple-harmonized-tonal-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-deep-purple-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-deep-purple-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-deep-purple-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-deep-purple-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-deep-purple-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-deep-purple-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-deep-purple-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-deep-purple-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-deep-purple-harmonized-color-container-is-light-in-light: 0;
+  --md-extended-color-deep-purple-harmonized-color-container-is-light-in-dark: 1;
+  --md-extended-color-deep-purple-harmonized-tonal-color-container-is-light-in-light: 0;
+  --md-extended-color-deep-purple-harmonized-tonal-color-container-is-light-in-dark: 1;
+  --md-extended-color-deep-purple-harmonized-on-color-container-is-light-in-light: 1;
+  --md-extended-color-deep-purple-harmonized-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-deep-purple-harmonized-tonal-on-color-container-is-light-in-light: 1;
+  --md-extended-color-deep-purple-harmonized-tonal-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-indigo-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-indigo-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-indigo-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-indigo-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-indigo-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-indigo-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-indigo-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-indigo-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-indigo-harmonized-color-container-is-light-in-light: 0;
+  --md-extended-color-indigo-harmonized-color-container-is-light-in-dark: 1;
+  --md-extended-color-indigo-harmonized-tonal-color-container-is-light-in-light: 0;
+  --md-extended-color-indigo-harmonized-tonal-color-container-is-light-in-dark: 1;
+  --md-extended-color-indigo-harmonized-on-color-container-is-light-in-light: 1;
+  --md-extended-color-indigo-harmonized-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-indigo-harmonized-tonal-on-color-container-is-light-in-light: 1;
+  --md-extended-color-indigo-harmonized-tonal-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-blue-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-blue-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-blue-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-blue-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-blue-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-blue-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-blue-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-blue-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-blue-harmonized-color-container-is-light-in-light: 0;
+  --md-extended-color-blue-harmonized-color-container-is-light-in-dark: 1;
+  --md-extended-color-blue-harmonized-tonal-color-container-is-light-in-light: 0;
+  --md-extended-color-blue-harmonized-tonal-color-container-is-light-in-dark: 1;
+  --md-extended-color-blue-harmonized-on-color-container-is-light-in-light: 1;
+  --md-extended-color-blue-harmonized-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-blue-harmonized-tonal-on-color-container-is-light-in-light: 1;
+  --md-extended-color-blue-harmonized-tonal-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-light-blue-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-light-blue-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-light-blue-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-light-blue-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-light-blue-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-light-blue-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-light-blue-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-light-blue-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-light-blue-harmonized-color-container-is-light-in-light: 0;
+  --md-extended-color-light-blue-harmonized-color-container-is-light-in-dark: 1;
+  --md-extended-color-light-blue-harmonized-tonal-color-container-is-light-in-light: 0;
+  --md-extended-color-light-blue-harmonized-tonal-color-container-is-light-in-dark: 1;
+  --md-extended-color-light-blue-harmonized-on-color-container-is-light-in-light: 1;
+  --md-extended-color-light-blue-harmonized-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-light-blue-harmonized-tonal-on-color-container-is-light-in-light: 1;
+  --md-extended-color-light-blue-harmonized-tonal-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-cyan-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-cyan-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-cyan-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-cyan-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-cyan-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-cyan-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-cyan-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-cyan-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-cyan-harmonized-color-container-is-light-in-light: 0;
+  --md-extended-color-cyan-harmonized-color-container-is-light-in-dark: 1;
+  --md-extended-color-cyan-harmonized-tonal-color-container-is-light-in-light: 0;
+  --md-extended-color-cyan-harmonized-tonal-color-container-is-light-in-dark: 1;
+  --md-extended-color-cyan-harmonized-on-color-container-is-light-in-light: 1;
+  --md-extended-color-cyan-harmonized-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-cyan-harmonized-tonal-on-color-container-is-light-in-light: 1;
+  --md-extended-color-cyan-harmonized-tonal-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-teal-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-teal-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-teal-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-teal-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-teal-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-teal-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-teal-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-teal-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-teal-harmonized-color-container-is-light-in-light: 0;
+  --md-extended-color-teal-harmonized-color-container-is-light-in-dark: 1;
+  --md-extended-color-teal-harmonized-tonal-color-container-is-light-in-light: 0;
+  --md-extended-color-teal-harmonized-tonal-color-container-is-light-in-dark: 1;
+  --md-extended-color-teal-harmonized-on-color-container-is-light-in-light: 1;
+  --md-extended-color-teal-harmonized-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-teal-harmonized-tonal-on-color-container-is-light-in-light: 1;
+  --md-extended-color-teal-harmonized-tonal-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-green-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-green-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-green-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-green-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-green-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-green-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-green-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-green-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-green-harmonized-color-container-is-light-in-light: 0;
+  --md-extended-color-green-harmonized-color-container-is-light-in-dark: 1;
+  --md-extended-color-green-harmonized-tonal-color-container-is-light-in-light: 0;
+  --md-extended-color-green-harmonized-tonal-color-container-is-light-in-dark: 1;
+  --md-extended-color-green-harmonized-on-color-container-is-light-in-light: 1;
+  --md-extended-color-green-harmonized-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-green-harmonized-tonal-on-color-container-is-light-in-light: 1;
+  --md-extended-color-green-harmonized-tonal-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-light-green-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-light-green-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-light-green-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-light-green-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-light-green-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-light-green-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-light-green-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-light-green-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-light-green-harmonized-color-container-is-light-in-light: 0;
+  --md-extended-color-light-green-harmonized-color-container-is-light-in-dark: 1;
+  --md-extended-color-light-green-harmonized-tonal-color-container-is-light-in-light: 0;
+  --md-extended-color-light-green-harmonized-tonal-color-container-is-light-in-dark: 1;
+  --md-extended-color-light-green-harmonized-on-color-container-is-light-in-light: 1;
+  --md-extended-color-light-green-harmonized-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-light-green-harmonized-tonal-on-color-container-is-light-in-light: 1;
+  --md-extended-color-light-green-harmonized-tonal-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-lime-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-lime-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-lime-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-lime-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-lime-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-lime-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-lime-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-lime-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-lime-harmonized-color-container-is-light-in-light: 0;
+  --md-extended-color-lime-harmonized-color-container-is-light-in-dark: 1;
+  --md-extended-color-lime-harmonized-tonal-color-container-is-light-in-light: 0;
+  --md-extended-color-lime-harmonized-tonal-color-container-is-light-in-dark: 1;
+  --md-extended-color-lime-harmonized-on-color-container-is-light-in-light: 1;
+  --md-extended-color-lime-harmonized-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-lime-harmonized-tonal-on-color-container-is-light-in-light: 1;
+  --md-extended-color-lime-harmonized-tonal-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-yellow-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-yellow-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-yellow-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-yellow-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-yellow-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-yellow-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-yellow-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-yellow-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-yellow-harmonized-color-container-is-light-in-light: 0;
+  --md-extended-color-yellow-harmonized-color-container-is-light-in-dark: 1;
+  --md-extended-color-yellow-harmonized-tonal-color-container-is-light-in-light: 0;
+  --md-extended-color-yellow-harmonized-tonal-color-container-is-light-in-dark: 1;
+  --md-extended-color-yellow-harmonized-on-color-container-is-light-in-light: 1;
+  --md-extended-color-yellow-harmonized-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-yellow-harmonized-tonal-on-color-container-is-light-in-light: 1;
+  --md-extended-color-yellow-harmonized-tonal-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-amber-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-amber-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-amber-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-amber-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-amber-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-amber-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-amber-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-amber-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-amber-harmonized-color-container-is-light-in-light: 0;
+  --md-extended-color-amber-harmonized-color-container-is-light-in-dark: 1;
+  --md-extended-color-amber-harmonized-tonal-color-container-is-light-in-light: 0;
+  --md-extended-color-amber-harmonized-tonal-color-container-is-light-in-dark: 1;
+  --md-extended-color-amber-harmonized-on-color-container-is-light-in-light: 1;
+  --md-extended-color-amber-harmonized-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-amber-harmonized-tonal-on-color-container-is-light-in-light: 1;
+  --md-extended-color-amber-harmonized-tonal-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-orange-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-orange-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-orange-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-orange-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-orange-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-orange-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-orange-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-orange-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-orange-harmonized-color-container-is-light-in-light: 0;
+  --md-extended-color-orange-harmonized-color-container-is-light-in-dark: 1;
+  --md-extended-color-orange-harmonized-tonal-color-container-is-light-in-light: 0;
+  --md-extended-color-orange-harmonized-tonal-color-container-is-light-in-dark: 1;
+  --md-extended-color-orange-harmonized-on-color-container-is-light-in-light: 1;
+  --md-extended-color-orange-harmonized-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-orange-harmonized-tonal-on-color-container-is-light-in-light: 1;
+  --md-extended-color-orange-harmonized-tonal-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-deep-orange-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-deep-orange-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-deep-orange-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-deep-orange-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-deep-orange-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-deep-orange-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-deep-orange-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-deep-orange-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-deep-orange-harmonized-color-container-is-light-in-light: 0;
+  --md-extended-color-deep-orange-harmonized-color-container-is-light-in-dark: 1;
+  --md-extended-color-deep-orange-harmonized-tonal-color-container-is-light-in-light: 0;
+  --md-extended-color-deep-orange-harmonized-tonal-color-container-is-light-in-dark: 1;
+  --md-extended-color-deep-orange-harmonized-on-color-container-is-light-in-light: 1;
+  --md-extended-color-deep-orange-harmonized-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-deep-orange-harmonized-tonal-on-color-container-is-light-in-light: 1;
+  --md-extended-color-deep-orange-harmonized-tonal-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-brown-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-brown-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-brown-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-brown-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-brown-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-brown-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-brown-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-brown-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-brown-harmonized-color-container-is-light-in-light: 0;
+  --md-extended-color-brown-harmonized-color-container-is-light-in-dark: 1;
+  --md-extended-color-brown-harmonized-tonal-color-container-is-light-in-light: 0;
+  --md-extended-color-brown-harmonized-tonal-color-container-is-light-in-dark: 1;
+  --md-extended-color-brown-harmonized-on-color-container-is-light-in-light: 1;
+  --md-extended-color-brown-harmonized-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-brown-harmonized-tonal-on-color-container-is-light-in-light: 1;
+  --md-extended-color-brown-harmonized-tonal-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-grey-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-grey-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-grey-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-grey-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-grey-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-grey-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-grey-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-grey-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-grey-harmonized-color-container-is-light-in-light: 0;
+  --md-extended-color-grey-harmonized-color-container-is-light-in-dark: 1;
+  --md-extended-color-grey-harmonized-tonal-color-container-is-light-in-light: 0;
+  --md-extended-color-grey-harmonized-tonal-color-container-is-light-in-dark: 1;
+  --md-extended-color-grey-harmonized-on-color-container-is-light-in-light: 1;
+  --md-extended-color-grey-harmonized-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-grey-harmonized-tonal-on-color-container-is-light-in-light: 1;
+  --md-extended-color-grey-harmonized-tonal-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-blue-grey-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-blue-grey-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-blue-grey-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-blue-grey-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-blue-grey-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-blue-grey-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-blue-grey-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-blue-grey-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-blue-grey-harmonized-color-container-is-light-in-light: 0;
+  --md-extended-color-blue-grey-harmonized-color-container-is-light-in-dark: 1;
+  --md-extended-color-blue-grey-harmonized-tonal-color-container-is-light-in-light: 0;
+  --md-extended-color-blue-grey-harmonized-tonal-color-container-is-light-in-dark: 1;
+  --md-extended-color-blue-grey-harmonized-on-color-container-is-light-in-light: 1;
+  --md-extended-color-blue-grey-harmonized-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-blue-grey-harmonized-tonal-on-color-container-is-light-in-light: 1;
+  --md-extended-color-blue-grey-harmonized-tonal-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-beige-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-beige-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-beige-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-beige-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-beige-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-beige-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-beige-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-beige-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-beige-harmonized-color-container-is-light-in-light: 0;
+  --md-extended-color-beige-harmonized-color-container-is-light-in-dark: 1;
+  --md-extended-color-beige-harmonized-tonal-color-container-is-light-in-light: 0;
+  --md-extended-color-beige-harmonized-tonal-color-container-is-light-in-dark: 1;
+  --md-extended-color-beige-harmonized-on-color-container-is-light-in-light: 1;
+  --md-extended-color-beige-harmonized-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-beige-harmonized-tonal-on-color-container-is-light-in-light: 1;
+  --md-extended-color-beige-harmonized-tonal-on-color-container-is-light-in-dark: 0;
 }
 
 %high {
@@ -1472,6 +2432,166 @@
   --md-extended-color-beige-tonal-color-container: light-dark(#5f4500, #e7bd69);
   --md-extended-color-beige-on-color-container: light-dark(#ffffff, #120a00);
   --md-extended-color-beige-tonal-on-color-container: light-dark(#ffffff, #120a00);
+  --md-extended-color-red-harmonized-color: light-dark(#521a00, #ffece6);
+  --md-extended-color-red-harmonized-tonal-color: light-dark(#4f1c04, #ffece6);
+  --md-extended-color-red-harmonized-on-color: light-dark(#ffffff, #000000);
+  --md-extended-color-red-harmonized-tonal-on-color: light-dark(#ffffff, #000000);
+  --md-extended-color-red-harmonized-color-container: light-dark(#822e00, #ffb08f);
+  --md-extended-color-red-harmonized-tonal-color-container: light-dark(#74381d, #ffb08f);
+  --md-extended-color-red-harmonized-on-color-container: light-dark(#ffffff, #1b0500);
+  --md-extended-color-red-harmonized-tonal-on-color-container: light-dark(#ffffff, #1b0500);
+  --md-extended-color-pink-harmonized-color: light-dark(#600007, #ffecea);
+  --md-extended-color-pink-harmonized-tonal-color: light-dark(#511917, #ffecea);
+  --md-extended-color-pink-harmonized-on-color: light-dark(#ffffff, #000000);
+  --md-extended-color-pink-harmonized-tonal-on-color: light-dark(#ffffff, #000000);
+  --md-extended-color-pink-harmonized-color-container: light-dark(#970012, #ffaea7);
+  --md-extended-color-pink-harmonized-tonal-color-container: light-dark(#763631, #ffaea7);
+  --md-extended-color-pink-harmonized-on-color-container: light-dark(#ffffff, #220001);
+  --md-extended-color-pink-harmonized-tonal-on-color-container: light-dark(#ffffff, #220001);
+  --md-extended-color-purple-harmonized-color: light-dark(#450074, #faebff);
+  --md-extended-color-purple-harmonized-tonal-color: light-dark(#3b1f53, #faebff);
+  --md-extended-color-purple-harmonized-on-color: light-dark(#ffffff, #000000);
+  --md-extended-color-purple-harmonized-tonal-on-color: light-dark(#ffffff, #000000);
+  --md-extended-color-purple-harmonized-color-container: light-dark(#6e03b3, #ddb1ff);
+  --md-extended-color-purple-harmonized-tonal-color-container: light-dark(#5a3c72, #d9b5f4);
+  --md-extended-color-purple-harmonized-on-color-container: light-dark(#ffffff, #16002a);
+  --md-extended-color-purple-harmonized-tonal-on-color-container: light-dark(#ffffff, #16002a);
+  --md-extended-color-deep-purple-harmonized-color: light-dark(#1c0098, #f2eeff);
+  --md-extended-color-deep-purple-harmonized-tonal-color: light-dark(#27255b, #f2eeff);
+  --md-extended-color-deep-purple-harmonized-on-color: light-dark(#ffffff, #000000);
+  --md-extended-color-deep-purple-harmonized-tonal-on-color: light-dark(#ffffff, #000000);
+  --md-extended-color-deep-purple-harmonized-color-container: light-dark(#3c34b3, #bfbcff);
+  --md-extended-color-deep-purple-harmonized-tonal-color-container: light-dark(#45437b, #bfbcfd);
+  --md-extended-color-deep-purple-harmonized-on-color-container: light-dark(#ffffff, #05003a);
+  --md-extended-color-deep-purple-harmonized-tonal-on-color-container: light-dark(#ffffff, #05003a);
+  --md-extended-color-indigo-harmonized-color: light-dark(#002b5e, #ebf0ff);
+  --md-extended-color-indigo-harmonized-tonal-color: light-dark(#052b5b, #ebf0ff);
+  --md-extended-color-indigo-harmonized-on-color: light-dark(#ffffff, #000000);
+  --md-extended-color-indigo-harmonized-tonal-on-color: light-dark(#ffffff, #000000);
+  --md-extended-color-indigo-harmonized-color-container: light-dark(#004794, #a5c3ff);
+  --md-extended-color-indigo-harmonized-tonal-color-container: light-dark(#2b497a, #a6c3fc);
+  --md-extended-color-indigo-harmonized-on-color-container: light-dark(#ffffff, #000b21);
+  --md-extended-color-indigo-harmonized-tonal-on-color-container: light-dark(#ffffff, #000b21);
+  --md-extended-color-blue-harmonized-color: light-dark(#003046, #e3f2ff);
+  --md-extended-color-blue-harmonized-tonal-color: light-dark(#003046, #e3f2ff);
+  --md-extended-color-blue-harmonized-on-color: light-dark(#ffffff, #000000);
+  --md-extended-color-blue-harmonized-tonal-on-color: light-dark(#ffffff, #000000);
+  --md-extended-color-blue-harmonized-color-container: light-dark(#004e70, #7bcbff);
+  --md-extended-color-blue-harmonized-tonal-color-container: light-dark(#004e70, #8fc9f2);
+  --md-extended-color-blue-harmonized-on-color-container: light-dark(#ffffff, #000d16);
+  --md-extended-color-blue-harmonized-tonal-on-color-container: light-dark(#ffffff, #000d16);
+  --md-extended-color-light-blue-harmonized-color: light-dark(#003040, #def3ff);
+  --md-extended-color-light-blue-harmonized-tonal-color: light-dark(#003040, #def3ff);
+  --md-extended-color-light-blue-harmonized-on-color: light-dark(#ffffff, #000000);
+  --md-extended-color-light-blue-harmonized-tonal-on-color: light-dark(#ffffff, #000000);
+  --md-extended-color-light-blue-harmonized-color-container: light-dark(#005067, #51d0ff);
+  --md-extended-color-light-blue-harmonized-tonal-color-container: light-dark(#005067, #86cceb);
+  --md-extended-color-light-blue-harmonized-on-color-container: light-dark(#ffffff, #000d14);
+  --md-extended-color-light-blue-harmonized-tonal-on-color-container: light-dark(#ffffff, #000d14);
+  --md-extended-color-cyan-harmonized-color: light-dark(#003233, #b2fdff);
+  --md-extended-color-cyan-harmonized-tonal-color: light-dark(#003233, #b2fdff);
+  --md-extended-color-cyan-harmonized-on-color: light-dark(#ffffff, #000000);
+  --md-extended-color-cyan-harmonized-tonal-on-color: light-dark(#ffffff, #000000);
+  --md-extended-color-cyan-harmonized-color-container: light-dark(#005254, #3ed6da);
+  --md-extended-color-cyan-harmonized-tonal-color-container: light-dark(#005254, #7cd0d3);
+  --md-extended-color-cyan-harmonized-on-color-container: light-dark(#ffffff, #000e0e);
+  --md-extended-color-cyan-harmonized-tonal-on-color-container: light-dark(#ffffff, #000e0e);
+  --md-extended-color-teal-harmonized-color: light-dark(#00332d, #affff2);
+  --md-extended-color-teal-harmonized-tonal-color: light-dark(#00332d, #affff2);
+  --md-extended-color-teal-harmonized-on-color: light-dark(#ffffff, #000000);
+  --md-extended-color-teal-harmonized-tonal-on-color: light-dark(#ffffff, #000000);
+  --md-extended-color-teal-harmonized-color-container: light-dark(#00534b, #63d5c5);
+  --md-extended-color-teal-harmonized-tonal-color-container: light-dark(#00534b, #7ed1c4);
+  --md-extended-color-teal-harmonized-on-color-container: light-dark(#ffffff, #000e0c);
+  --md-extended-color-teal-harmonized-tonal-on-color-container: light-dark(#ffffff, #000e0c);
+  --md-extended-color-green-harmonized-color: light-dark(#00341e, #bcffd5);
+  --md-extended-color-green-harmonized-tonal-color: light-dark(#00341e, #bcffd5);
+  --md-extended-color-green-harmonized-on-color: light-dark(#ffffff, #000000);
+  --md-extended-color-green-harmonized-tonal-on-color: light-dark(#ffffff, #000000);
+  --md-extended-color-green-harmonized-color-container: light-dark(#005533, #4ddb96);
+  --md-extended-color-green-harmonized-tonal-color-container: light-dark(#0a5434, #8ed1a8);
+  --md-extended-color-green-harmonized-on-color-container: light-dark(#ffffff, #000e06);
+  --md-extended-color-green-harmonized-tonal-on-color-container: light-dark(#ffffff, #000e06);
+  --md-extended-color-light-green-harmonized-color: light-dark(#00340c, #c4ffbf);
+  --md-extended-color-light-green-harmonized-tonal-color: light-dark(#02340d, #c8fec3);
+  --md-extended-color-light-green-harmonized-on-color: light-dark(#ffffff, #000000);
+  --md-extended-color-light-green-harmonized-tonal-on-color: light-dark(#ffffff, #000000);
+  --md-extended-color-light-green-harmonized-color-container: light-dark(#005619, #73d878);
+  --md-extended-color-light-green-harmonized-tonal-color-container: light-dark(#245327, #9bd098);
+  --md-extended-color-light-green-harmonized-on-color-container: light-dark(#ffffff, #000f02);
+  --md-extended-color-light-green-harmonized-tonal-on-color-container: light-dark(#ffffff, #000f02);
+  --md-extended-color-lime-harmonized-color: light-dark(#1c3200, #d0ff94);
+  --md-extended-color-lime-harmonized-tonal-color: light-dark(#1c3200, #dbfbaf);
+  --md-extended-color-lime-harmonized-on-color: light-dark(#ffffff, #000000);
+  --md-extended-color-lime-harmonized-tonal-on-color: light-dark(#ffffff, #000000);
+  --md-extended-color-lime-harmonized-color-container: light-dark(#315200, #99d44f);
+  --md-extended-color-lime-harmonized-tonal-color-container: light-dark(#375018, #aecd86);
+  --md-extended-color-lime-harmonized-on-color-container: light-dark(#ffffff, #050e00);
+  --md-extended-color-lime-harmonized-tonal-on-color-container: light-dark(#ffffff, #050e00);
+  --md-extended-color-yellow-harmonized-color: light-dark(#292f00, #e5fc5f);
+  --md-extended-color-yellow-harmonized-tonal-color: light-dark(#292f00, #ebf7a2);
+  --md-extended-color-yellow-harmonized-on-color: light-dark(#ffffff, #000000);
+  --md-extended-color-yellow-harmonized-tonal-on-color: light-dark(#ffffff, #000000);
+  --md-extended-color-yellow-harmonized-color-container: light-dark(#444e00, #b8cd34);
+  --md-extended-color-yellow-harmonized-tonal-color-container: light-dark(#444e09, #bec979);
+  --md-extended-color-yellow-harmonized-on-color-container: light-dark(#ffffff, #0a0d00);
+  --md-extended-color-yellow-harmonized-tonal-on-color-container: light-dark(#ffffff, #0a0d00);
+  --md-extended-color-amber-harmonized-color: light-dark(#332c00, #fff1ad);
+  --md-extended-color-amber-harmonized-tonal-color: light-dark(#332c00, #fff1ad);
+  --md-extended-color-amber-harmonized-on-color: light-dark(#ffffff, #000000);
+  --md-extended-color-amber-harmonized-tonal-on-color: light-dark(#ffffff, #000000);
+  --md-extended-color-amber-harmonized-color-container: light-dark(#544900, #dcc30b);
+  --md-extended-color-amber-harmonized-tonal-color-container: light-dark(#544900, #d4c36c);
+  --md-extended-color-amber-harmonized-on-color-container: light-dark(#ffffff, #0e0b00);
+  --md-extended-color-amber-harmonized-tonal-on-color-container: light-dark(#ffffff, #0e0b00);
+  --md-extended-color-orange-harmonized-color: light-dark(#3d2800, #ffedd7);
+  --md-extended-color-orange-harmonized-tonal-color: light-dark(#3d2800, #ffedd7);
+  --md-extended-color-orange-harmonized-on-color: light-dark(#ffffff, #000000);
+  --md-extended-color-orange-harmonized-tonal-on-color: light-dark(#ffffff, #000000);
+  --md-extended-color-orange-harmonized-color-container: light-dark(#634300, #fdb521);
+  --md-extended-color-orange-harmonized-tonal-color-container: light-dark(#634300, #ebbb6a);
+  --md-extended-color-orange-harmonized-on-color-container: light-dark(#ffffff, #130900);
+  --md-extended-color-orange-harmonized-tonal-on-color-container: light-dark(#ffffff, #130900);
+  --md-extended-color-deep-orange-harmonized-color: light-dark(#4c1f00, #ffece4);
+  --md-extended-color-deep-orange-harmonized-tonal-color: light-dark(#4c1f00, #ffece4);
+  --md-extended-color-deep-orange-harmonized-on-color: light-dark(#ffffff, #000000);
+  --md-extended-color-deep-orange-harmonized-tonal-on-color: light-dark(#ffffff, #000000);
+  --md-extended-color-deep-orange-harmonized-color-container: light-dark(#793600, #ffb183);
+  --md-extended-color-deep-orange-harmonized-tonal-color-container: light-dark(#723a14, #ffb183);
+  --md-extended-color-deep-orange-harmonized-on-color-container: light-dark(#ffffff, #190600);
+  --md-extended-color-deep-orange-harmonized-tonal-on-color-container: light-dark(#ffffff, #190600);
+  --md-extended-color-brown-harmonized-color: light-dark(#3f2614, #ffece2);
+  --md-extended-color-brown-harmonized-tonal-color: light-dark(#492100, #ffece2);
+  --md-extended-color-brown-harmonized-on-color: light-dark(#ffffff, #000000);
+  --md-extended-color-brown-harmonized-tonal-on-color: light-dark(#ffffff, #000000);
+  --md-extended-color-brown-harmonized-color-container: light-dark(#60432e, #e4ba9f);
+  --md-extended-color-brown-harmonized-tonal-color-container: light-dark(#703b0e, #feb17b);
+  --md-extended-color-brown-harmonized-on-color-container: light-dark(#ffffff, #180700);
+  --md-extended-color-brown-harmonized-tonal-on-color-container: light-dark(#ffffff, #180700);
+  --md-extended-color-grey-harmonized-color: light-dark(#2b2c2c, #f1f0ef);
+  --md-extended-color-grey-harmonized-tonal-color: light-dark(#003238, #cdf7ff);
+  --md-extended-color-grey-harmonized-on-color: light-dark(#ffffff, #000000);
+  --md-extended-color-grey-harmonized-tonal-on-color: light-dark(#ffffff, #000000);
+  --md-extended-color-grey-harmonized-color-container: light-dark(#484949, #c3c2c2);
+  --md-extended-color-grey-harmonized-tonal-color-container: light-dark(#00515a, #7ecfdc);
+  --md-extended-color-grey-harmonized-on-color-container: light-dark(#ffffff, #0a0b0c);
+  --md-extended-color-grey-harmonized-tonal-on-color-container: light-dark(#ffffff, #000e10);
+  --md-extended-color-blue-grey-harmonized-color: light-dark(#0c3138, #d3f6ff);
+  --md-extended-color-blue-grey-harmonized-tonal-color: light-dark(#00313a, #d3f6ff);
+  --md-extended-color-blue-grey-harmonized-on-color: light-dark(#ffffff, #000000);
+  --md-extended-color-blue-grey-harmonized-tonal-on-color: light-dark(#ffffff, #000000);
+  --md-extended-color-blue-grey-harmonized-color-container: light-dark(#2d4e55, #a6c8d1);
+  --md-extended-color-blue-grey-harmonized-tonal-color-container: light-dark(#00515d, #7fcee0);
+  --md-extended-color-blue-grey-harmonized-on-color-container: light-dark(#ffffff, #000d11);
+  --md-extended-color-blue-grey-harmonized-tonal-on-color-container: light-dark(#ffffff, #000d11);
+  --md-extended-color-beige-harmonized-color: light-dark(#312c15, #fbf0cd);
+  --md-extended-color-beige-harmonized-tonal-color: light-dark(#352c00, #fff0b9);
+  --md-extended-color-beige-harmonized-on-color: light-dark(#ffffff, #000000);
+  --md-extended-color-beige-harmonized-tonal-on-color: light-dark(#ffffff, #000000);
+  --md-extended-color-beige-harmonized-color-container: light-dark(#504930, #ccc2a2);
+  --md-extended-color-beige-harmonized-tonal-color-container: light-dark(#564900, #d7c26b);
+  --md-extended-color-beige-harmonized-on-color-container: light-dark(#ffffff, #0f0b00);
+  --md-extended-color-beige-harmonized-tonal-on-color-container: light-dark(#ffffff, #0f0b00);
 
   --md-sys-color-primary-is-light-in-light: 0;
   --md-sys-color-primary-is-light-in-dark: 1;
@@ -1891,6 +3011,326 @@
   --md-extended-color-beige-on-color-container-is-light-in-dark: 0;
   --md-extended-color-beige-tonal-on-color-container-is-light-in-light: 1;
   --md-extended-color-beige-tonal-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-red-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-red-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-red-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-red-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-red-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-red-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-red-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-red-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-red-harmonized-color-container-is-light-in-light: 0;
+  --md-extended-color-red-harmonized-color-container-is-light-in-dark: 1;
+  --md-extended-color-red-harmonized-tonal-color-container-is-light-in-light: 0;
+  --md-extended-color-red-harmonized-tonal-color-container-is-light-in-dark: 1;
+  --md-extended-color-red-harmonized-on-color-container-is-light-in-light: 1;
+  --md-extended-color-red-harmonized-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-red-harmonized-tonal-on-color-container-is-light-in-light: 1;
+  --md-extended-color-red-harmonized-tonal-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-pink-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-pink-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-pink-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-pink-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-pink-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-pink-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-pink-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-pink-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-pink-harmonized-color-container-is-light-in-light: 0;
+  --md-extended-color-pink-harmonized-color-container-is-light-in-dark: 1;
+  --md-extended-color-pink-harmonized-tonal-color-container-is-light-in-light: 0;
+  --md-extended-color-pink-harmonized-tonal-color-container-is-light-in-dark: 1;
+  --md-extended-color-pink-harmonized-on-color-container-is-light-in-light: 1;
+  --md-extended-color-pink-harmonized-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-pink-harmonized-tonal-on-color-container-is-light-in-light: 1;
+  --md-extended-color-pink-harmonized-tonal-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-purple-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-purple-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-purple-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-purple-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-purple-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-purple-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-purple-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-purple-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-purple-harmonized-color-container-is-light-in-light: 0;
+  --md-extended-color-purple-harmonized-color-container-is-light-in-dark: 1;
+  --md-extended-color-purple-harmonized-tonal-color-container-is-light-in-light: 0;
+  --md-extended-color-purple-harmonized-tonal-color-container-is-light-in-dark: 1;
+  --md-extended-color-purple-harmonized-on-color-container-is-light-in-light: 1;
+  --md-extended-color-purple-harmonized-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-purple-harmonized-tonal-on-color-container-is-light-in-light: 1;
+  --md-extended-color-purple-harmonized-tonal-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-deep-purple-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-deep-purple-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-deep-purple-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-deep-purple-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-deep-purple-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-deep-purple-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-deep-purple-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-deep-purple-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-deep-purple-harmonized-color-container-is-light-in-light: 0;
+  --md-extended-color-deep-purple-harmonized-color-container-is-light-in-dark: 1;
+  --md-extended-color-deep-purple-harmonized-tonal-color-container-is-light-in-light: 0;
+  --md-extended-color-deep-purple-harmonized-tonal-color-container-is-light-in-dark: 1;
+  --md-extended-color-deep-purple-harmonized-on-color-container-is-light-in-light: 1;
+  --md-extended-color-deep-purple-harmonized-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-deep-purple-harmonized-tonal-on-color-container-is-light-in-light: 1;
+  --md-extended-color-deep-purple-harmonized-tonal-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-indigo-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-indigo-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-indigo-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-indigo-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-indigo-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-indigo-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-indigo-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-indigo-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-indigo-harmonized-color-container-is-light-in-light: 0;
+  --md-extended-color-indigo-harmonized-color-container-is-light-in-dark: 1;
+  --md-extended-color-indigo-harmonized-tonal-color-container-is-light-in-light: 0;
+  --md-extended-color-indigo-harmonized-tonal-color-container-is-light-in-dark: 1;
+  --md-extended-color-indigo-harmonized-on-color-container-is-light-in-light: 1;
+  --md-extended-color-indigo-harmonized-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-indigo-harmonized-tonal-on-color-container-is-light-in-light: 1;
+  --md-extended-color-indigo-harmonized-tonal-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-blue-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-blue-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-blue-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-blue-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-blue-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-blue-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-blue-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-blue-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-blue-harmonized-color-container-is-light-in-light: 0;
+  --md-extended-color-blue-harmonized-color-container-is-light-in-dark: 1;
+  --md-extended-color-blue-harmonized-tonal-color-container-is-light-in-light: 0;
+  --md-extended-color-blue-harmonized-tonal-color-container-is-light-in-dark: 1;
+  --md-extended-color-blue-harmonized-on-color-container-is-light-in-light: 1;
+  --md-extended-color-blue-harmonized-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-blue-harmonized-tonal-on-color-container-is-light-in-light: 1;
+  --md-extended-color-blue-harmonized-tonal-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-light-blue-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-light-blue-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-light-blue-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-light-blue-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-light-blue-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-light-blue-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-light-blue-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-light-blue-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-light-blue-harmonized-color-container-is-light-in-light: 0;
+  --md-extended-color-light-blue-harmonized-color-container-is-light-in-dark: 1;
+  --md-extended-color-light-blue-harmonized-tonal-color-container-is-light-in-light: 0;
+  --md-extended-color-light-blue-harmonized-tonal-color-container-is-light-in-dark: 1;
+  --md-extended-color-light-blue-harmonized-on-color-container-is-light-in-light: 1;
+  --md-extended-color-light-blue-harmonized-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-light-blue-harmonized-tonal-on-color-container-is-light-in-light: 1;
+  --md-extended-color-light-blue-harmonized-tonal-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-cyan-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-cyan-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-cyan-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-cyan-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-cyan-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-cyan-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-cyan-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-cyan-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-cyan-harmonized-color-container-is-light-in-light: 0;
+  --md-extended-color-cyan-harmonized-color-container-is-light-in-dark: 1;
+  --md-extended-color-cyan-harmonized-tonal-color-container-is-light-in-light: 0;
+  --md-extended-color-cyan-harmonized-tonal-color-container-is-light-in-dark: 1;
+  --md-extended-color-cyan-harmonized-on-color-container-is-light-in-light: 1;
+  --md-extended-color-cyan-harmonized-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-cyan-harmonized-tonal-on-color-container-is-light-in-light: 1;
+  --md-extended-color-cyan-harmonized-tonal-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-teal-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-teal-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-teal-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-teal-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-teal-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-teal-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-teal-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-teal-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-teal-harmonized-color-container-is-light-in-light: 0;
+  --md-extended-color-teal-harmonized-color-container-is-light-in-dark: 1;
+  --md-extended-color-teal-harmonized-tonal-color-container-is-light-in-light: 0;
+  --md-extended-color-teal-harmonized-tonal-color-container-is-light-in-dark: 1;
+  --md-extended-color-teal-harmonized-on-color-container-is-light-in-light: 1;
+  --md-extended-color-teal-harmonized-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-teal-harmonized-tonal-on-color-container-is-light-in-light: 1;
+  --md-extended-color-teal-harmonized-tonal-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-green-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-green-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-green-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-green-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-green-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-green-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-green-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-green-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-green-harmonized-color-container-is-light-in-light: 0;
+  --md-extended-color-green-harmonized-color-container-is-light-in-dark: 1;
+  --md-extended-color-green-harmonized-tonal-color-container-is-light-in-light: 0;
+  --md-extended-color-green-harmonized-tonal-color-container-is-light-in-dark: 1;
+  --md-extended-color-green-harmonized-on-color-container-is-light-in-light: 1;
+  --md-extended-color-green-harmonized-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-green-harmonized-tonal-on-color-container-is-light-in-light: 1;
+  --md-extended-color-green-harmonized-tonal-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-light-green-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-light-green-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-light-green-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-light-green-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-light-green-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-light-green-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-light-green-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-light-green-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-light-green-harmonized-color-container-is-light-in-light: 0;
+  --md-extended-color-light-green-harmonized-color-container-is-light-in-dark: 1;
+  --md-extended-color-light-green-harmonized-tonal-color-container-is-light-in-light: 0;
+  --md-extended-color-light-green-harmonized-tonal-color-container-is-light-in-dark: 1;
+  --md-extended-color-light-green-harmonized-on-color-container-is-light-in-light: 1;
+  --md-extended-color-light-green-harmonized-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-light-green-harmonized-tonal-on-color-container-is-light-in-light: 1;
+  --md-extended-color-light-green-harmonized-tonal-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-lime-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-lime-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-lime-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-lime-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-lime-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-lime-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-lime-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-lime-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-lime-harmonized-color-container-is-light-in-light: 0;
+  --md-extended-color-lime-harmonized-color-container-is-light-in-dark: 1;
+  --md-extended-color-lime-harmonized-tonal-color-container-is-light-in-light: 0;
+  --md-extended-color-lime-harmonized-tonal-color-container-is-light-in-dark: 1;
+  --md-extended-color-lime-harmonized-on-color-container-is-light-in-light: 1;
+  --md-extended-color-lime-harmonized-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-lime-harmonized-tonal-on-color-container-is-light-in-light: 1;
+  --md-extended-color-lime-harmonized-tonal-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-yellow-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-yellow-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-yellow-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-yellow-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-yellow-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-yellow-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-yellow-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-yellow-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-yellow-harmonized-color-container-is-light-in-light: 0;
+  --md-extended-color-yellow-harmonized-color-container-is-light-in-dark: 1;
+  --md-extended-color-yellow-harmonized-tonal-color-container-is-light-in-light: 0;
+  --md-extended-color-yellow-harmonized-tonal-color-container-is-light-in-dark: 1;
+  --md-extended-color-yellow-harmonized-on-color-container-is-light-in-light: 1;
+  --md-extended-color-yellow-harmonized-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-yellow-harmonized-tonal-on-color-container-is-light-in-light: 1;
+  --md-extended-color-yellow-harmonized-tonal-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-amber-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-amber-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-amber-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-amber-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-amber-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-amber-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-amber-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-amber-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-amber-harmonized-color-container-is-light-in-light: 0;
+  --md-extended-color-amber-harmonized-color-container-is-light-in-dark: 1;
+  --md-extended-color-amber-harmonized-tonal-color-container-is-light-in-light: 0;
+  --md-extended-color-amber-harmonized-tonal-color-container-is-light-in-dark: 1;
+  --md-extended-color-amber-harmonized-on-color-container-is-light-in-light: 1;
+  --md-extended-color-amber-harmonized-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-amber-harmonized-tonal-on-color-container-is-light-in-light: 1;
+  --md-extended-color-amber-harmonized-tonal-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-orange-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-orange-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-orange-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-orange-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-orange-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-orange-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-orange-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-orange-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-orange-harmonized-color-container-is-light-in-light: 0;
+  --md-extended-color-orange-harmonized-color-container-is-light-in-dark: 1;
+  --md-extended-color-orange-harmonized-tonal-color-container-is-light-in-light: 0;
+  --md-extended-color-orange-harmonized-tonal-color-container-is-light-in-dark: 1;
+  --md-extended-color-orange-harmonized-on-color-container-is-light-in-light: 1;
+  --md-extended-color-orange-harmonized-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-orange-harmonized-tonal-on-color-container-is-light-in-light: 1;
+  --md-extended-color-orange-harmonized-tonal-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-deep-orange-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-deep-orange-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-deep-orange-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-deep-orange-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-deep-orange-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-deep-orange-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-deep-orange-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-deep-orange-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-deep-orange-harmonized-color-container-is-light-in-light: 0;
+  --md-extended-color-deep-orange-harmonized-color-container-is-light-in-dark: 1;
+  --md-extended-color-deep-orange-harmonized-tonal-color-container-is-light-in-light: 0;
+  --md-extended-color-deep-orange-harmonized-tonal-color-container-is-light-in-dark: 1;
+  --md-extended-color-deep-orange-harmonized-on-color-container-is-light-in-light: 1;
+  --md-extended-color-deep-orange-harmonized-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-deep-orange-harmonized-tonal-on-color-container-is-light-in-light: 1;
+  --md-extended-color-deep-orange-harmonized-tonal-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-brown-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-brown-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-brown-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-brown-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-brown-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-brown-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-brown-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-brown-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-brown-harmonized-color-container-is-light-in-light: 0;
+  --md-extended-color-brown-harmonized-color-container-is-light-in-dark: 1;
+  --md-extended-color-brown-harmonized-tonal-color-container-is-light-in-light: 0;
+  --md-extended-color-brown-harmonized-tonal-color-container-is-light-in-dark: 1;
+  --md-extended-color-brown-harmonized-on-color-container-is-light-in-light: 1;
+  --md-extended-color-brown-harmonized-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-brown-harmonized-tonal-on-color-container-is-light-in-light: 1;
+  --md-extended-color-brown-harmonized-tonal-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-grey-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-grey-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-grey-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-grey-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-grey-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-grey-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-grey-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-grey-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-grey-harmonized-color-container-is-light-in-light: 0;
+  --md-extended-color-grey-harmonized-color-container-is-light-in-dark: 1;
+  --md-extended-color-grey-harmonized-tonal-color-container-is-light-in-light: 0;
+  --md-extended-color-grey-harmonized-tonal-color-container-is-light-in-dark: 1;
+  --md-extended-color-grey-harmonized-on-color-container-is-light-in-light: 1;
+  --md-extended-color-grey-harmonized-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-grey-harmonized-tonal-on-color-container-is-light-in-light: 1;
+  --md-extended-color-grey-harmonized-tonal-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-blue-grey-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-blue-grey-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-blue-grey-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-blue-grey-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-blue-grey-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-blue-grey-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-blue-grey-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-blue-grey-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-blue-grey-harmonized-color-container-is-light-in-light: 0;
+  --md-extended-color-blue-grey-harmonized-color-container-is-light-in-dark: 1;
+  --md-extended-color-blue-grey-harmonized-tonal-color-container-is-light-in-light: 0;
+  --md-extended-color-blue-grey-harmonized-tonal-color-container-is-light-in-dark: 1;
+  --md-extended-color-blue-grey-harmonized-on-color-container-is-light-in-light: 1;
+  --md-extended-color-blue-grey-harmonized-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-blue-grey-harmonized-tonal-on-color-container-is-light-in-light: 1;
+  --md-extended-color-blue-grey-harmonized-tonal-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-beige-harmonized-color-is-light-in-light: 0;
+  --md-extended-color-beige-harmonized-color-is-light-in-dark: 1;
+  --md-extended-color-beige-harmonized-tonal-color-is-light-in-light: 0;
+  --md-extended-color-beige-harmonized-tonal-color-is-light-in-dark: 1;
+  --md-extended-color-beige-harmonized-on-color-is-light-in-light: 1;
+  --md-extended-color-beige-harmonized-on-color-is-light-in-dark: 0;
+  --md-extended-color-beige-harmonized-tonal-on-color-is-light-in-light: 1;
+  --md-extended-color-beige-harmonized-tonal-on-color-is-light-in-dark: 0;
+  --md-extended-color-beige-harmonized-color-container-is-light-in-light: 0;
+  --md-extended-color-beige-harmonized-color-container-is-light-in-dark: 1;
+  --md-extended-color-beige-harmonized-tonal-color-container-is-light-in-light: 0;
+  --md-extended-color-beige-harmonized-tonal-color-container-is-light-in-dark: 1;
+  --md-extended-color-beige-harmonized-on-color-container-is-light-in-light: 1;
+  --md-extended-color-beige-harmonized-on-color-container-is-light-in-dark: 0;
+  --md-extended-color-beige-harmonized-tonal-on-color-container-is-light-in-light: 1;
+  --md-extended-color-beige-harmonized-tonal-on-color-container-is-light-in-dark: 0;
 }
 
 [data-palette] {
@@ -2304,6 +3744,1286 @@
   --md-sys-color-scrim-is-light: calc(
     var(--md-sys-color-scrim-is-light-in-light) +
       (var(--md-sys-color-scrim-is-light-in-dark) - var(--md-sys-color-scrim-is-light-in-light)) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-red-harmonized-color-is-light: calc(
+    var(--md-extended-color-red-harmonized-color-is-light-in-light) +
+      (
+        var(--md-extended-color-red-harmonized-color-is-light-in-dark) -
+          var(--md-extended-color-red-harmonized-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-red-harmonized-tonal-color-is-light: calc(
+    var(--md-extended-color-red-harmonized-tonal-color-is-light-in-light) +
+      (
+        var(--md-extended-color-red-harmonized-tonal-color-is-light-in-dark) -
+          var(--md-extended-color-red-harmonized-tonal-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-red-harmonized-on-color-is-light: calc(
+    var(--md-extended-color-red-harmonized-on-color-is-light-in-light) +
+      (
+        var(--md-extended-color-red-harmonized-on-color-is-light-in-dark) -
+          var(--md-extended-color-red-harmonized-on-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-red-harmonized-tonal-on-color-is-light: calc(
+    var(--md-extended-color-red-harmonized-tonal-on-color-is-light-in-light) +
+      (
+        var(--md-extended-color-red-harmonized-tonal-on-color-is-light-in-dark) -
+          var(--md-extended-color-red-harmonized-tonal-on-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-red-harmonized-color-container-is-light: calc(
+    var(--md-extended-color-red-harmonized-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-red-harmonized-color-container-is-light-in-dark) -
+          var(--md-extended-color-red-harmonized-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-red-harmonized-tonal-color-container-is-light: calc(
+    var(--md-extended-color-red-harmonized-tonal-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-red-harmonized-tonal-color-container-is-light-in-dark) -
+          var(--md-extended-color-red-harmonized-tonal-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-red-harmonized-on-color-container-is-light: calc(
+    var(--md-extended-color-red-harmonized-on-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-red-harmonized-on-color-container-is-light-in-dark) -
+          var(--md-extended-color-red-harmonized-on-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-red-harmonized-tonal-on-color-container-is-light: calc(
+    var(--md-extended-color-red-harmonized-tonal-on-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-red-harmonized-tonal-on-color-container-is-light-in-dark) -
+          var(--md-extended-color-red-harmonized-tonal-on-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-pink-harmonized-color-is-light: calc(
+    var(--md-extended-color-pink-harmonized-color-is-light-in-light) +
+      (
+        var(--md-extended-color-pink-harmonized-color-is-light-in-dark) -
+          var(--md-extended-color-pink-harmonized-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-pink-harmonized-tonal-color-is-light: calc(
+    var(--md-extended-color-pink-harmonized-tonal-color-is-light-in-light) +
+      (
+        var(--md-extended-color-pink-harmonized-tonal-color-is-light-in-dark) -
+          var(--md-extended-color-pink-harmonized-tonal-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-pink-harmonized-on-color-is-light: calc(
+    var(--md-extended-color-pink-harmonized-on-color-is-light-in-light) +
+      (
+        var(--md-extended-color-pink-harmonized-on-color-is-light-in-dark) -
+          var(--md-extended-color-pink-harmonized-on-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-pink-harmonized-tonal-on-color-is-light: calc(
+    var(--md-extended-color-pink-harmonized-tonal-on-color-is-light-in-light) +
+      (
+        var(--md-extended-color-pink-harmonized-tonal-on-color-is-light-in-dark) -
+          var(--md-extended-color-pink-harmonized-tonal-on-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-pink-harmonized-color-container-is-light: calc(
+    var(--md-extended-color-pink-harmonized-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-pink-harmonized-color-container-is-light-in-dark) -
+          var(--md-extended-color-pink-harmonized-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-pink-harmonized-tonal-color-container-is-light: calc(
+    var(--md-extended-color-pink-harmonized-tonal-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-pink-harmonized-tonal-color-container-is-light-in-dark) -
+          var(--md-extended-color-pink-harmonized-tonal-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-pink-harmonized-on-color-container-is-light: calc(
+    var(--md-extended-color-pink-harmonized-on-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-pink-harmonized-on-color-container-is-light-in-dark) -
+          var(--md-extended-color-pink-harmonized-on-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-pink-harmonized-tonal-on-color-container-is-light: calc(
+    var(--md-extended-color-pink-harmonized-tonal-on-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-pink-harmonized-tonal-on-color-container-is-light-in-dark) -
+          var(--md-extended-color-pink-harmonized-tonal-on-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-purple-harmonized-color-is-light: calc(
+    var(--md-extended-color-purple-harmonized-color-is-light-in-light) +
+      (
+        var(--md-extended-color-purple-harmonized-color-is-light-in-dark) -
+          var(--md-extended-color-purple-harmonized-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-purple-harmonized-tonal-color-is-light: calc(
+    var(--md-extended-color-purple-harmonized-tonal-color-is-light-in-light) +
+      (
+        var(--md-extended-color-purple-harmonized-tonal-color-is-light-in-dark) -
+          var(--md-extended-color-purple-harmonized-tonal-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-purple-harmonized-on-color-is-light: calc(
+    var(--md-extended-color-purple-harmonized-on-color-is-light-in-light) +
+      (
+        var(--md-extended-color-purple-harmonized-on-color-is-light-in-dark) -
+          var(--md-extended-color-purple-harmonized-on-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-purple-harmonized-tonal-on-color-is-light: calc(
+    var(--md-extended-color-purple-harmonized-tonal-on-color-is-light-in-light) +
+      (
+        var(--md-extended-color-purple-harmonized-tonal-on-color-is-light-in-dark) -
+          var(--md-extended-color-purple-harmonized-tonal-on-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-purple-harmonized-color-container-is-light: calc(
+    var(--md-extended-color-purple-harmonized-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-purple-harmonized-color-container-is-light-in-dark) -
+          var(--md-extended-color-purple-harmonized-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-purple-harmonized-tonal-color-container-is-light: calc(
+    var(--md-extended-color-purple-harmonized-tonal-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-purple-harmonized-tonal-color-container-is-light-in-dark) -
+          var(--md-extended-color-purple-harmonized-tonal-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-purple-harmonized-on-color-container-is-light: calc(
+    var(--md-extended-color-purple-harmonized-on-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-purple-harmonized-on-color-container-is-light-in-dark) -
+          var(--md-extended-color-purple-harmonized-on-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-purple-harmonized-tonal-on-color-container-is-light: calc(
+    var(--md-extended-color-purple-harmonized-tonal-on-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-purple-harmonized-tonal-on-color-container-is-light-in-dark) -
+          var(--md-extended-color-purple-harmonized-tonal-on-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-deep-purple-harmonized-color-is-light: calc(
+    var(--md-extended-color-deep-purple-harmonized-color-is-light-in-light) +
+      (
+        var(--md-extended-color-deep-purple-harmonized-color-is-light-in-dark) -
+          var(--md-extended-color-deep-purple-harmonized-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-deep-purple-harmonized-tonal-color-is-light: calc(
+    var(--md-extended-color-deep-purple-harmonized-tonal-color-is-light-in-light) +
+      (
+        var(--md-extended-color-deep-purple-harmonized-tonal-color-is-light-in-dark) -
+          var(--md-extended-color-deep-purple-harmonized-tonal-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-deep-purple-harmonized-on-color-is-light: calc(
+    var(--md-extended-color-deep-purple-harmonized-on-color-is-light-in-light) +
+      (
+        var(--md-extended-color-deep-purple-harmonized-on-color-is-light-in-dark) -
+          var(--md-extended-color-deep-purple-harmonized-on-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-deep-purple-harmonized-tonal-on-color-is-light: calc(
+    var(--md-extended-color-deep-purple-harmonized-tonal-on-color-is-light-in-light) +
+      (
+        var(--md-extended-color-deep-purple-harmonized-tonal-on-color-is-light-in-dark) -
+          var(--md-extended-color-deep-purple-harmonized-tonal-on-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-deep-purple-harmonized-color-container-is-light: calc(
+    var(--md-extended-color-deep-purple-harmonized-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-deep-purple-harmonized-color-container-is-light-in-dark) -
+          var(--md-extended-color-deep-purple-harmonized-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-deep-purple-harmonized-tonal-color-container-is-light: calc(
+    var(--md-extended-color-deep-purple-harmonized-tonal-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-deep-purple-harmonized-tonal-color-container-is-light-in-dark) -
+          var(--md-extended-color-deep-purple-harmonized-tonal-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-deep-purple-harmonized-on-color-container-is-light: calc(
+    var(--md-extended-color-deep-purple-harmonized-on-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-deep-purple-harmonized-on-color-container-is-light-in-dark) -
+          var(--md-extended-color-deep-purple-harmonized-on-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-deep-purple-harmonized-tonal-on-color-container-is-light: calc(
+    var(--md-extended-color-deep-purple-harmonized-tonal-on-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-deep-purple-harmonized-tonal-on-color-container-is-light-in-dark) -
+          var(--md-extended-color-deep-purple-harmonized-tonal-on-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-indigo-harmonized-color-is-light: calc(
+    var(--md-extended-color-indigo-harmonized-color-is-light-in-light) +
+      (
+        var(--md-extended-color-indigo-harmonized-color-is-light-in-dark) -
+          var(--md-extended-color-indigo-harmonized-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-indigo-harmonized-tonal-color-is-light: calc(
+    var(--md-extended-color-indigo-harmonized-tonal-color-is-light-in-light) +
+      (
+        var(--md-extended-color-indigo-harmonized-tonal-color-is-light-in-dark) -
+          var(--md-extended-color-indigo-harmonized-tonal-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-indigo-harmonized-on-color-is-light: calc(
+    var(--md-extended-color-indigo-harmonized-on-color-is-light-in-light) +
+      (
+        var(--md-extended-color-indigo-harmonized-on-color-is-light-in-dark) -
+          var(--md-extended-color-indigo-harmonized-on-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-indigo-harmonized-tonal-on-color-is-light: calc(
+    var(--md-extended-color-indigo-harmonized-tonal-on-color-is-light-in-light) +
+      (
+        var(--md-extended-color-indigo-harmonized-tonal-on-color-is-light-in-dark) -
+          var(--md-extended-color-indigo-harmonized-tonal-on-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-indigo-harmonized-color-container-is-light: calc(
+    var(--md-extended-color-indigo-harmonized-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-indigo-harmonized-color-container-is-light-in-dark) -
+          var(--md-extended-color-indigo-harmonized-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-indigo-harmonized-tonal-color-container-is-light: calc(
+    var(--md-extended-color-indigo-harmonized-tonal-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-indigo-harmonized-tonal-color-container-is-light-in-dark) -
+          var(--md-extended-color-indigo-harmonized-tonal-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-indigo-harmonized-on-color-container-is-light: calc(
+    var(--md-extended-color-indigo-harmonized-on-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-indigo-harmonized-on-color-container-is-light-in-dark) -
+          var(--md-extended-color-indigo-harmonized-on-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-indigo-harmonized-tonal-on-color-container-is-light: calc(
+    var(--md-extended-color-indigo-harmonized-tonal-on-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-indigo-harmonized-tonal-on-color-container-is-light-in-dark) -
+          var(--md-extended-color-indigo-harmonized-tonal-on-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-blue-harmonized-color-is-light: calc(
+    var(--md-extended-color-blue-harmonized-color-is-light-in-light) +
+      (
+        var(--md-extended-color-blue-harmonized-color-is-light-in-dark) -
+          var(--md-extended-color-blue-harmonized-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-blue-harmonized-tonal-color-is-light: calc(
+    var(--md-extended-color-blue-harmonized-tonal-color-is-light-in-light) +
+      (
+        var(--md-extended-color-blue-harmonized-tonal-color-is-light-in-dark) -
+          var(--md-extended-color-blue-harmonized-tonal-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-blue-harmonized-on-color-is-light: calc(
+    var(--md-extended-color-blue-harmonized-on-color-is-light-in-light) +
+      (
+        var(--md-extended-color-blue-harmonized-on-color-is-light-in-dark) -
+          var(--md-extended-color-blue-harmonized-on-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-blue-harmonized-tonal-on-color-is-light: calc(
+    var(--md-extended-color-blue-harmonized-tonal-on-color-is-light-in-light) +
+      (
+        var(--md-extended-color-blue-harmonized-tonal-on-color-is-light-in-dark) -
+          var(--md-extended-color-blue-harmonized-tonal-on-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-blue-harmonized-color-container-is-light: calc(
+    var(--md-extended-color-blue-harmonized-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-blue-harmonized-color-container-is-light-in-dark) -
+          var(--md-extended-color-blue-harmonized-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-blue-harmonized-tonal-color-container-is-light: calc(
+    var(--md-extended-color-blue-harmonized-tonal-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-blue-harmonized-tonal-color-container-is-light-in-dark) -
+          var(--md-extended-color-blue-harmonized-tonal-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-blue-harmonized-on-color-container-is-light: calc(
+    var(--md-extended-color-blue-harmonized-on-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-blue-harmonized-on-color-container-is-light-in-dark) -
+          var(--md-extended-color-blue-harmonized-on-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-blue-harmonized-tonal-on-color-container-is-light: calc(
+    var(--md-extended-color-blue-harmonized-tonal-on-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-blue-harmonized-tonal-on-color-container-is-light-in-dark) -
+          var(--md-extended-color-blue-harmonized-tonal-on-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-light-blue-harmonized-color-is-light: calc(
+    var(--md-extended-color-light-blue-harmonized-color-is-light-in-light) +
+      (
+        var(--md-extended-color-light-blue-harmonized-color-is-light-in-dark) -
+          var(--md-extended-color-light-blue-harmonized-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-light-blue-harmonized-tonal-color-is-light: calc(
+    var(--md-extended-color-light-blue-harmonized-tonal-color-is-light-in-light) +
+      (
+        var(--md-extended-color-light-blue-harmonized-tonal-color-is-light-in-dark) -
+          var(--md-extended-color-light-blue-harmonized-tonal-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-light-blue-harmonized-on-color-is-light: calc(
+    var(--md-extended-color-light-blue-harmonized-on-color-is-light-in-light) +
+      (
+        var(--md-extended-color-light-blue-harmonized-on-color-is-light-in-dark) -
+          var(--md-extended-color-light-blue-harmonized-on-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-light-blue-harmonized-tonal-on-color-is-light: calc(
+    var(--md-extended-color-light-blue-harmonized-tonal-on-color-is-light-in-light) +
+      (
+        var(--md-extended-color-light-blue-harmonized-tonal-on-color-is-light-in-dark) -
+          var(--md-extended-color-light-blue-harmonized-tonal-on-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-light-blue-harmonized-color-container-is-light: calc(
+    var(--md-extended-color-light-blue-harmonized-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-light-blue-harmonized-color-container-is-light-in-dark) -
+          var(--md-extended-color-light-blue-harmonized-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-light-blue-harmonized-tonal-color-container-is-light: calc(
+    var(--md-extended-color-light-blue-harmonized-tonal-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-light-blue-harmonized-tonal-color-container-is-light-in-dark) -
+          var(--md-extended-color-light-blue-harmonized-tonal-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-light-blue-harmonized-on-color-container-is-light: calc(
+    var(--md-extended-color-light-blue-harmonized-on-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-light-blue-harmonized-on-color-container-is-light-in-dark) -
+          var(--md-extended-color-light-blue-harmonized-on-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-light-blue-harmonized-tonal-on-color-container-is-light: calc(
+    var(--md-extended-color-light-blue-harmonized-tonal-on-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-light-blue-harmonized-tonal-on-color-container-is-light-in-dark) -
+          var(--md-extended-color-light-blue-harmonized-tonal-on-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-cyan-harmonized-color-is-light: calc(
+    var(--md-extended-color-cyan-harmonized-color-is-light-in-light) +
+      (
+        var(--md-extended-color-cyan-harmonized-color-is-light-in-dark) -
+          var(--md-extended-color-cyan-harmonized-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-cyan-harmonized-tonal-color-is-light: calc(
+    var(--md-extended-color-cyan-harmonized-tonal-color-is-light-in-light) +
+      (
+        var(--md-extended-color-cyan-harmonized-tonal-color-is-light-in-dark) -
+          var(--md-extended-color-cyan-harmonized-tonal-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-cyan-harmonized-on-color-is-light: calc(
+    var(--md-extended-color-cyan-harmonized-on-color-is-light-in-light) +
+      (
+        var(--md-extended-color-cyan-harmonized-on-color-is-light-in-dark) -
+          var(--md-extended-color-cyan-harmonized-on-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-cyan-harmonized-tonal-on-color-is-light: calc(
+    var(--md-extended-color-cyan-harmonized-tonal-on-color-is-light-in-light) +
+      (
+        var(--md-extended-color-cyan-harmonized-tonal-on-color-is-light-in-dark) -
+          var(--md-extended-color-cyan-harmonized-tonal-on-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-cyan-harmonized-color-container-is-light: calc(
+    var(--md-extended-color-cyan-harmonized-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-cyan-harmonized-color-container-is-light-in-dark) -
+          var(--md-extended-color-cyan-harmonized-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-cyan-harmonized-tonal-color-container-is-light: calc(
+    var(--md-extended-color-cyan-harmonized-tonal-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-cyan-harmonized-tonal-color-container-is-light-in-dark) -
+          var(--md-extended-color-cyan-harmonized-tonal-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-cyan-harmonized-on-color-container-is-light: calc(
+    var(--md-extended-color-cyan-harmonized-on-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-cyan-harmonized-on-color-container-is-light-in-dark) -
+          var(--md-extended-color-cyan-harmonized-on-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-cyan-harmonized-tonal-on-color-container-is-light: calc(
+    var(--md-extended-color-cyan-harmonized-tonal-on-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-cyan-harmonized-tonal-on-color-container-is-light-in-dark) -
+          var(--md-extended-color-cyan-harmonized-tonal-on-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-teal-harmonized-color-is-light: calc(
+    var(--md-extended-color-teal-harmonized-color-is-light-in-light) +
+      (
+        var(--md-extended-color-teal-harmonized-color-is-light-in-dark) -
+          var(--md-extended-color-teal-harmonized-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-teal-harmonized-tonal-color-is-light: calc(
+    var(--md-extended-color-teal-harmonized-tonal-color-is-light-in-light) +
+      (
+        var(--md-extended-color-teal-harmonized-tonal-color-is-light-in-dark) -
+          var(--md-extended-color-teal-harmonized-tonal-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-teal-harmonized-on-color-is-light: calc(
+    var(--md-extended-color-teal-harmonized-on-color-is-light-in-light) +
+      (
+        var(--md-extended-color-teal-harmonized-on-color-is-light-in-dark) -
+          var(--md-extended-color-teal-harmonized-on-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-teal-harmonized-tonal-on-color-is-light: calc(
+    var(--md-extended-color-teal-harmonized-tonal-on-color-is-light-in-light) +
+      (
+        var(--md-extended-color-teal-harmonized-tonal-on-color-is-light-in-dark) -
+          var(--md-extended-color-teal-harmonized-tonal-on-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-teal-harmonized-color-container-is-light: calc(
+    var(--md-extended-color-teal-harmonized-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-teal-harmonized-color-container-is-light-in-dark) -
+          var(--md-extended-color-teal-harmonized-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-teal-harmonized-tonal-color-container-is-light: calc(
+    var(--md-extended-color-teal-harmonized-tonal-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-teal-harmonized-tonal-color-container-is-light-in-dark) -
+          var(--md-extended-color-teal-harmonized-tonal-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-teal-harmonized-on-color-container-is-light: calc(
+    var(--md-extended-color-teal-harmonized-on-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-teal-harmonized-on-color-container-is-light-in-dark) -
+          var(--md-extended-color-teal-harmonized-on-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-teal-harmonized-tonal-on-color-container-is-light: calc(
+    var(--md-extended-color-teal-harmonized-tonal-on-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-teal-harmonized-tonal-on-color-container-is-light-in-dark) -
+          var(--md-extended-color-teal-harmonized-tonal-on-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-green-harmonized-color-is-light: calc(
+    var(--md-extended-color-green-harmonized-color-is-light-in-light) +
+      (
+        var(--md-extended-color-green-harmonized-color-is-light-in-dark) -
+          var(--md-extended-color-green-harmonized-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-green-harmonized-tonal-color-is-light: calc(
+    var(--md-extended-color-green-harmonized-tonal-color-is-light-in-light) +
+      (
+        var(--md-extended-color-green-harmonized-tonal-color-is-light-in-dark) -
+          var(--md-extended-color-green-harmonized-tonal-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-green-harmonized-on-color-is-light: calc(
+    var(--md-extended-color-green-harmonized-on-color-is-light-in-light) +
+      (
+        var(--md-extended-color-green-harmonized-on-color-is-light-in-dark) -
+          var(--md-extended-color-green-harmonized-on-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-green-harmonized-tonal-on-color-is-light: calc(
+    var(--md-extended-color-green-harmonized-tonal-on-color-is-light-in-light) +
+      (
+        var(--md-extended-color-green-harmonized-tonal-on-color-is-light-in-dark) -
+          var(--md-extended-color-green-harmonized-tonal-on-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-green-harmonized-color-container-is-light: calc(
+    var(--md-extended-color-green-harmonized-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-green-harmonized-color-container-is-light-in-dark) -
+          var(--md-extended-color-green-harmonized-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-green-harmonized-tonal-color-container-is-light: calc(
+    var(--md-extended-color-green-harmonized-tonal-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-green-harmonized-tonal-color-container-is-light-in-dark) -
+          var(--md-extended-color-green-harmonized-tonal-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-green-harmonized-on-color-container-is-light: calc(
+    var(--md-extended-color-green-harmonized-on-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-green-harmonized-on-color-container-is-light-in-dark) -
+          var(--md-extended-color-green-harmonized-on-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-green-harmonized-tonal-on-color-container-is-light: calc(
+    var(--md-extended-color-green-harmonized-tonal-on-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-green-harmonized-tonal-on-color-container-is-light-in-dark) -
+          var(--md-extended-color-green-harmonized-tonal-on-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-light-green-harmonized-color-is-light: calc(
+    var(--md-extended-color-light-green-harmonized-color-is-light-in-light) +
+      (
+        var(--md-extended-color-light-green-harmonized-color-is-light-in-dark) -
+          var(--md-extended-color-light-green-harmonized-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-light-green-harmonized-tonal-color-is-light: calc(
+    var(--md-extended-color-light-green-harmonized-tonal-color-is-light-in-light) +
+      (
+        var(--md-extended-color-light-green-harmonized-tonal-color-is-light-in-dark) -
+          var(--md-extended-color-light-green-harmonized-tonal-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-light-green-harmonized-on-color-is-light: calc(
+    var(--md-extended-color-light-green-harmonized-on-color-is-light-in-light) +
+      (
+        var(--md-extended-color-light-green-harmonized-on-color-is-light-in-dark) -
+          var(--md-extended-color-light-green-harmonized-on-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-light-green-harmonized-tonal-on-color-is-light: calc(
+    var(--md-extended-color-light-green-harmonized-tonal-on-color-is-light-in-light) +
+      (
+        var(--md-extended-color-light-green-harmonized-tonal-on-color-is-light-in-dark) -
+          var(--md-extended-color-light-green-harmonized-tonal-on-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-light-green-harmonized-color-container-is-light: calc(
+    var(--md-extended-color-light-green-harmonized-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-light-green-harmonized-color-container-is-light-in-dark) -
+          var(--md-extended-color-light-green-harmonized-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-light-green-harmonized-tonal-color-container-is-light: calc(
+    var(--md-extended-color-light-green-harmonized-tonal-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-light-green-harmonized-tonal-color-container-is-light-in-dark) -
+          var(--md-extended-color-light-green-harmonized-tonal-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-light-green-harmonized-on-color-container-is-light: calc(
+    var(--md-extended-color-light-green-harmonized-on-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-light-green-harmonized-on-color-container-is-light-in-dark) -
+          var(--md-extended-color-light-green-harmonized-on-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-light-green-harmonized-tonal-on-color-container-is-light: calc(
+    var(--md-extended-color-light-green-harmonized-tonal-on-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-light-green-harmonized-tonal-on-color-container-is-light-in-dark) -
+          var(--md-extended-color-light-green-harmonized-tonal-on-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-lime-harmonized-color-is-light: calc(
+    var(--md-extended-color-lime-harmonized-color-is-light-in-light) +
+      (
+        var(--md-extended-color-lime-harmonized-color-is-light-in-dark) -
+          var(--md-extended-color-lime-harmonized-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-lime-harmonized-tonal-color-is-light: calc(
+    var(--md-extended-color-lime-harmonized-tonal-color-is-light-in-light) +
+      (
+        var(--md-extended-color-lime-harmonized-tonal-color-is-light-in-dark) -
+          var(--md-extended-color-lime-harmonized-tonal-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-lime-harmonized-on-color-is-light: calc(
+    var(--md-extended-color-lime-harmonized-on-color-is-light-in-light) +
+      (
+        var(--md-extended-color-lime-harmonized-on-color-is-light-in-dark) -
+          var(--md-extended-color-lime-harmonized-on-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-lime-harmonized-tonal-on-color-is-light: calc(
+    var(--md-extended-color-lime-harmonized-tonal-on-color-is-light-in-light) +
+      (
+        var(--md-extended-color-lime-harmonized-tonal-on-color-is-light-in-dark) -
+          var(--md-extended-color-lime-harmonized-tonal-on-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-lime-harmonized-color-container-is-light: calc(
+    var(--md-extended-color-lime-harmonized-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-lime-harmonized-color-container-is-light-in-dark) -
+          var(--md-extended-color-lime-harmonized-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-lime-harmonized-tonal-color-container-is-light: calc(
+    var(--md-extended-color-lime-harmonized-tonal-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-lime-harmonized-tonal-color-container-is-light-in-dark) -
+          var(--md-extended-color-lime-harmonized-tonal-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-lime-harmonized-on-color-container-is-light: calc(
+    var(--md-extended-color-lime-harmonized-on-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-lime-harmonized-on-color-container-is-light-in-dark) -
+          var(--md-extended-color-lime-harmonized-on-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-lime-harmonized-tonal-on-color-container-is-light: calc(
+    var(--md-extended-color-lime-harmonized-tonal-on-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-lime-harmonized-tonal-on-color-container-is-light-in-dark) -
+          var(--md-extended-color-lime-harmonized-tonal-on-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-yellow-harmonized-color-is-light: calc(
+    var(--md-extended-color-yellow-harmonized-color-is-light-in-light) +
+      (
+        var(--md-extended-color-yellow-harmonized-color-is-light-in-dark) -
+          var(--md-extended-color-yellow-harmonized-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-yellow-harmonized-tonal-color-is-light: calc(
+    var(--md-extended-color-yellow-harmonized-tonal-color-is-light-in-light) +
+      (
+        var(--md-extended-color-yellow-harmonized-tonal-color-is-light-in-dark) -
+          var(--md-extended-color-yellow-harmonized-tonal-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-yellow-harmonized-on-color-is-light: calc(
+    var(--md-extended-color-yellow-harmonized-on-color-is-light-in-light) +
+      (
+        var(--md-extended-color-yellow-harmonized-on-color-is-light-in-dark) -
+          var(--md-extended-color-yellow-harmonized-on-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-yellow-harmonized-tonal-on-color-is-light: calc(
+    var(--md-extended-color-yellow-harmonized-tonal-on-color-is-light-in-light) +
+      (
+        var(--md-extended-color-yellow-harmonized-tonal-on-color-is-light-in-dark) -
+          var(--md-extended-color-yellow-harmonized-tonal-on-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-yellow-harmonized-color-container-is-light: calc(
+    var(--md-extended-color-yellow-harmonized-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-yellow-harmonized-color-container-is-light-in-dark) -
+          var(--md-extended-color-yellow-harmonized-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-yellow-harmonized-tonal-color-container-is-light: calc(
+    var(--md-extended-color-yellow-harmonized-tonal-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-yellow-harmonized-tonal-color-container-is-light-in-dark) -
+          var(--md-extended-color-yellow-harmonized-tonal-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-yellow-harmonized-on-color-container-is-light: calc(
+    var(--md-extended-color-yellow-harmonized-on-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-yellow-harmonized-on-color-container-is-light-in-dark) -
+          var(--md-extended-color-yellow-harmonized-on-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-yellow-harmonized-tonal-on-color-container-is-light: calc(
+    var(--md-extended-color-yellow-harmonized-tonal-on-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-yellow-harmonized-tonal-on-color-container-is-light-in-dark) -
+          var(--md-extended-color-yellow-harmonized-tonal-on-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-amber-harmonized-color-is-light: calc(
+    var(--md-extended-color-amber-harmonized-color-is-light-in-light) +
+      (
+        var(--md-extended-color-amber-harmonized-color-is-light-in-dark) -
+          var(--md-extended-color-amber-harmonized-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-amber-harmonized-tonal-color-is-light: calc(
+    var(--md-extended-color-amber-harmonized-tonal-color-is-light-in-light) +
+      (
+        var(--md-extended-color-amber-harmonized-tonal-color-is-light-in-dark) -
+          var(--md-extended-color-amber-harmonized-tonal-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-amber-harmonized-on-color-is-light: calc(
+    var(--md-extended-color-amber-harmonized-on-color-is-light-in-light) +
+      (
+        var(--md-extended-color-amber-harmonized-on-color-is-light-in-dark) -
+          var(--md-extended-color-amber-harmonized-on-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-amber-harmonized-tonal-on-color-is-light: calc(
+    var(--md-extended-color-amber-harmonized-tonal-on-color-is-light-in-light) +
+      (
+        var(--md-extended-color-amber-harmonized-tonal-on-color-is-light-in-dark) -
+          var(--md-extended-color-amber-harmonized-tonal-on-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-amber-harmonized-color-container-is-light: calc(
+    var(--md-extended-color-amber-harmonized-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-amber-harmonized-color-container-is-light-in-dark) -
+          var(--md-extended-color-amber-harmonized-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-amber-harmonized-tonal-color-container-is-light: calc(
+    var(--md-extended-color-amber-harmonized-tonal-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-amber-harmonized-tonal-color-container-is-light-in-dark) -
+          var(--md-extended-color-amber-harmonized-tonal-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-amber-harmonized-on-color-container-is-light: calc(
+    var(--md-extended-color-amber-harmonized-on-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-amber-harmonized-on-color-container-is-light-in-dark) -
+          var(--md-extended-color-amber-harmonized-on-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-amber-harmonized-tonal-on-color-container-is-light: calc(
+    var(--md-extended-color-amber-harmonized-tonal-on-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-amber-harmonized-tonal-on-color-container-is-light-in-dark) -
+          var(--md-extended-color-amber-harmonized-tonal-on-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-orange-harmonized-color-is-light: calc(
+    var(--md-extended-color-orange-harmonized-color-is-light-in-light) +
+      (
+        var(--md-extended-color-orange-harmonized-color-is-light-in-dark) -
+          var(--md-extended-color-orange-harmonized-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-orange-harmonized-tonal-color-is-light: calc(
+    var(--md-extended-color-orange-harmonized-tonal-color-is-light-in-light) +
+      (
+        var(--md-extended-color-orange-harmonized-tonal-color-is-light-in-dark) -
+          var(--md-extended-color-orange-harmonized-tonal-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-orange-harmonized-on-color-is-light: calc(
+    var(--md-extended-color-orange-harmonized-on-color-is-light-in-light) +
+      (
+        var(--md-extended-color-orange-harmonized-on-color-is-light-in-dark) -
+          var(--md-extended-color-orange-harmonized-on-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-orange-harmonized-tonal-on-color-is-light: calc(
+    var(--md-extended-color-orange-harmonized-tonal-on-color-is-light-in-light) +
+      (
+        var(--md-extended-color-orange-harmonized-tonal-on-color-is-light-in-dark) -
+          var(--md-extended-color-orange-harmonized-tonal-on-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-orange-harmonized-color-container-is-light: calc(
+    var(--md-extended-color-orange-harmonized-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-orange-harmonized-color-container-is-light-in-dark) -
+          var(--md-extended-color-orange-harmonized-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-orange-harmonized-tonal-color-container-is-light: calc(
+    var(--md-extended-color-orange-harmonized-tonal-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-orange-harmonized-tonal-color-container-is-light-in-dark) -
+          var(--md-extended-color-orange-harmonized-tonal-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-orange-harmonized-on-color-container-is-light: calc(
+    var(--md-extended-color-orange-harmonized-on-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-orange-harmonized-on-color-container-is-light-in-dark) -
+          var(--md-extended-color-orange-harmonized-on-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-orange-harmonized-tonal-on-color-container-is-light: calc(
+    var(--md-extended-color-orange-harmonized-tonal-on-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-orange-harmonized-tonal-on-color-container-is-light-in-dark) -
+          var(--md-extended-color-orange-harmonized-tonal-on-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-deep-orange-harmonized-color-is-light: calc(
+    var(--md-extended-color-deep-orange-harmonized-color-is-light-in-light) +
+      (
+        var(--md-extended-color-deep-orange-harmonized-color-is-light-in-dark) -
+          var(--md-extended-color-deep-orange-harmonized-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-deep-orange-harmonized-tonal-color-is-light: calc(
+    var(--md-extended-color-deep-orange-harmonized-tonal-color-is-light-in-light) +
+      (
+        var(--md-extended-color-deep-orange-harmonized-tonal-color-is-light-in-dark) -
+          var(--md-extended-color-deep-orange-harmonized-tonal-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-deep-orange-harmonized-on-color-is-light: calc(
+    var(--md-extended-color-deep-orange-harmonized-on-color-is-light-in-light) +
+      (
+        var(--md-extended-color-deep-orange-harmonized-on-color-is-light-in-dark) -
+          var(--md-extended-color-deep-orange-harmonized-on-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-deep-orange-harmonized-tonal-on-color-is-light: calc(
+    var(--md-extended-color-deep-orange-harmonized-tonal-on-color-is-light-in-light) +
+      (
+        var(--md-extended-color-deep-orange-harmonized-tonal-on-color-is-light-in-dark) -
+          var(--md-extended-color-deep-orange-harmonized-tonal-on-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-deep-orange-harmonized-color-container-is-light: calc(
+    var(--md-extended-color-deep-orange-harmonized-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-deep-orange-harmonized-color-container-is-light-in-dark) -
+          var(--md-extended-color-deep-orange-harmonized-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-deep-orange-harmonized-tonal-color-container-is-light: calc(
+    var(--md-extended-color-deep-orange-harmonized-tonal-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-deep-orange-harmonized-tonal-color-container-is-light-in-dark) -
+          var(--md-extended-color-deep-orange-harmonized-tonal-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-deep-orange-harmonized-on-color-container-is-light: calc(
+    var(--md-extended-color-deep-orange-harmonized-on-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-deep-orange-harmonized-on-color-container-is-light-in-dark) -
+          var(--md-extended-color-deep-orange-harmonized-on-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-deep-orange-harmonized-tonal-on-color-container-is-light: calc(
+    var(--md-extended-color-deep-orange-harmonized-tonal-on-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-deep-orange-harmonized-tonal-on-color-container-is-light-in-dark) -
+          var(--md-extended-color-deep-orange-harmonized-tonal-on-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-brown-harmonized-color-is-light: calc(
+    var(--md-extended-color-brown-harmonized-color-is-light-in-light) +
+      (
+        var(--md-extended-color-brown-harmonized-color-is-light-in-dark) -
+          var(--md-extended-color-brown-harmonized-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-brown-harmonized-tonal-color-is-light: calc(
+    var(--md-extended-color-brown-harmonized-tonal-color-is-light-in-light) +
+      (
+        var(--md-extended-color-brown-harmonized-tonal-color-is-light-in-dark) -
+          var(--md-extended-color-brown-harmonized-tonal-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-brown-harmonized-on-color-is-light: calc(
+    var(--md-extended-color-brown-harmonized-on-color-is-light-in-light) +
+      (
+        var(--md-extended-color-brown-harmonized-on-color-is-light-in-dark) -
+          var(--md-extended-color-brown-harmonized-on-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-brown-harmonized-tonal-on-color-is-light: calc(
+    var(--md-extended-color-brown-harmonized-tonal-on-color-is-light-in-light) +
+      (
+        var(--md-extended-color-brown-harmonized-tonal-on-color-is-light-in-dark) -
+          var(--md-extended-color-brown-harmonized-tonal-on-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-brown-harmonized-color-container-is-light: calc(
+    var(--md-extended-color-brown-harmonized-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-brown-harmonized-color-container-is-light-in-dark) -
+          var(--md-extended-color-brown-harmonized-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-brown-harmonized-tonal-color-container-is-light: calc(
+    var(--md-extended-color-brown-harmonized-tonal-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-brown-harmonized-tonal-color-container-is-light-in-dark) -
+          var(--md-extended-color-brown-harmonized-tonal-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-brown-harmonized-on-color-container-is-light: calc(
+    var(--md-extended-color-brown-harmonized-on-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-brown-harmonized-on-color-container-is-light-in-dark) -
+          var(--md-extended-color-brown-harmonized-on-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-brown-harmonized-tonal-on-color-container-is-light: calc(
+    var(--md-extended-color-brown-harmonized-tonal-on-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-brown-harmonized-tonal-on-color-container-is-light-in-dark) -
+          var(--md-extended-color-brown-harmonized-tonal-on-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-grey-harmonized-color-is-light: calc(
+    var(--md-extended-color-grey-harmonized-color-is-light-in-light) +
+      (
+        var(--md-extended-color-grey-harmonized-color-is-light-in-dark) -
+          var(--md-extended-color-grey-harmonized-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-grey-harmonized-tonal-color-is-light: calc(
+    var(--md-extended-color-grey-harmonized-tonal-color-is-light-in-light) +
+      (
+        var(--md-extended-color-grey-harmonized-tonal-color-is-light-in-dark) -
+          var(--md-extended-color-grey-harmonized-tonal-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-grey-harmonized-on-color-is-light: calc(
+    var(--md-extended-color-grey-harmonized-on-color-is-light-in-light) +
+      (
+        var(--md-extended-color-grey-harmonized-on-color-is-light-in-dark) -
+          var(--md-extended-color-grey-harmonized-on-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-grey-harmonized-tonal-on-color-is-light: calc(
+    var(--md-extended-color-grey-harmonized-tonal-on-color-is-light-in-light) +
+      (
+        var(--md-extended-color-grey-harmonized-tonal-on-color-is-light-in-dark) -
+          var(--md-extended-color-grey-harmonized-tonal-on-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-grey-harmonized-color-container-is-light: calc(
+    var(--md-extended-color-grey-harmonized-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-grey-harmonized-color-container-is-light-in-dark) -
+          var(--md-extended-color-grey-harmonized-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-grey-harmonized-tonal-color-container-is-light: calc(
+    var(--md-extended-color-grey-harmonized-tonal-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-grey-harmonized-tonal-color-container-is-light-in-dark) -
+          var(--md-extended-color-grey-harmonized-tonal-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-grey-harmonized-on-color-container-is-light: calc(
+    var(--md-extended-color-grey-harmonized-on-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-grey-harmonized-on-color-container-is-light-in-dark) -
+          var(--md-extended-color-grey-harmonized-on-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-grey-harmonized-tonal-on-color-container-is-light: calc(
+    var(--md-extended-color-grey-harmonized-tonal-on-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-grey-harmonized-tonal-on-color-container-is-light-in-dark) -
+          var(--md-extended-color-grey-harmonized-tonal-on-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-blue-grey-harmonized-color-is-light: calc(
+    var(--md-extended-color-blue-grey-harmonized-color-is-light-in-light) +
+      (
+        var(--md-extended-color-blue-grey-harmonized-color-is-light-in-dark) -
+          var(--md-extended-color-blue-grey-harmonized-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-blue-grey-harmonized-tonal-color-is-light: calc(
+    var(--md-extended-color-blue-grey-harmonized-tonal-color-is-light-in-light) +
+      (
+        var(--md-extended-color-blue-grey-harmonized-tonal-color-is-light-in-dark) -
+          var(--md-extended-color-blue-grey-harmonized-tonal-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-blue-grey-harmonized-on-color-is-light: calc(
+    var(--md-extended-color-blue-grey-harmonized-on-color-is-light-in-light) +
+      (
+        var(--md-extended-color-blue-grey-harmonized-on-color-is-light-in-dark) -
+          var(--md-extended-color-blue-grey-harmonized-on-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-blue-grey-harmonized-tonal-on-color-is-light: calc(
+    var(--md-extended-color-blue-grey-harmonized-tonal-on-color-is-light-in-light) +
+      (
+        var(--md-extended-color-blue-grey-harmonized-tonal-on-color-is-light-in-dark) -
+          var(--md-extended-color-blue-grey-harmonized-tonal-on-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-blue-grey-harmonized-color-container-is-light: calc(
+    var(--md-extended-color-blue-grey-harmonized-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-blue-grey-harmonized-color-container-is-light-in-dark) -
+          var(--md-extended-color-blue-grey-harmonized-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-blue-grey-harmonized-tonal-color-container-is-light: calc(
+    var(--md-extended-color-blue-grey-harmonized-tonal-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-blue-grey-harmonized-tonal-color-container-is-light-in-dark) -
+          var(--md-extended-color-blue-grey-harmonized-tonal-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-blue-grey-harmonized-on-color-container-is-light: calc(
+    var(--md-extended-color-blue-grey-harmonized-on-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-blue-grey-harmonized-on-color-container-is-light-in-dark) -
+          var(--md-extended-color-blue-grey-harmonized-on-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-blue-grey-harmonized-tonal-on-color-container-is-light: calc(
+    var(--md-extended-color-blue-grey-harmonized-tonal-on-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-blue-grey-harmonized-tonal-on-color-container-is-light-in-dark) -
+          var(--md-extended-color-blue-grey-harmonized-tonal-on-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-beige-harmonized-color-is-light: calc(
+    var(--md-extended-color-beige-harmonized-color-is-light-in-light) +
+      (
+        var(--md-extended-color-beige-harmonized-color-is-light-in-dark) -
+          var(--md-extended-color-beige-harmonized-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-beige-harmonized-tonal-color-is-light: calc(
+    var(--md-extended-color-beige-harmonized-tonal-color-is-light-in-light) +
+      (
+        var(--md-extended-color-beige-harmonized-tonal-color-is-light-in-dark) -
+          var(--md-extended-color-beige-harmonized-tonal-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-beige-harmonized-on-color-is-light: calc(
+    var(--md-extended-color-beige-harmonized-on-color-is-light-in-light) +
+      (
+        var(--md-extended-color-beige-harmonized-on-color-is-light-in-dark) -
+          var(--md-extended-color-beige-harmonized-on-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-beige-harmonized-tonal-on-color-is-light: calc(
+    var(--md-extended-color-beige-harmonized-tonal-on-color-is-light-in-light) +
+      (
+        var(--md-extended-color-beige-harmonized-tonal-on-color-is-light-in-dark) -
+          var(--md-extended-color-beige-harmonized-tonal-on-color-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-beige-harmonized-color-container-is-light: calc(
+    var(--md-extended-color-beige-harmonized-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-beige-harmonized-color-container-is-light-in-dark) -
+          var(--md-extended-color-beige-harmonized-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-beige-harmonized-tonal-color-container-is-light: calc(
+    var(--md-extended-color-beige-harmonized-tonal-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-beige-harmonized-tonal-color-container-is-light-in-dark) -
+          var(--md-extended-color-beige-harmonized-tonal-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-beige-harmonized-on-color-container-is-light: calc(
+    var(--md-extended-color-beige-harmonized-on-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-beige-harmonized-on-color-container-is-light-in-dark) -
+          var(--md-extended-color-beige-harmonized-on-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-extended-color-beige-harmonized-tonal-on-color-container-is-light: calc(
+    var(--md-extended-color-beige-harmonized-tonal-on-color-container-is-light-in-light) +
+      (
+        var(--md-extended-color-beige-harmonized-tonal-on-color-container-is-light-in-dark) -
+          var(--md-extended-color-beige-harmonized-tonal-on-color-container-is-light-in-light)
+      ) *
       var(--md-sys-color-scheme-is-dark, 0)
   );
 }

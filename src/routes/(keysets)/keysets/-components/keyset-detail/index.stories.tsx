@@ -51,7 +51,12 @@ const meta = preview.meta({
       const palette = keysetPalette(args.keyset);
       return (
         <DetailStoryProvider>
-          {palette && <link rel="stylesheet" href={palette.href} />}
+          {palette && (
+            <>
+              <link rel="stylesheet" href={palette.href} />
+              <link rel="stylesheet" href={palette.harmonizedHref} />
+            </>
+          )}
           <Story />
         </DetailStoryProvider>
       );

@@ -65,5 +65,7 @@ export function keysetPalette(keyset: KeysetPaletteInput) {
     href: accentHex
       ? `/palettes/v1/${primaryHex}/${accentHex}.css`
       : `/palettes/v1/${primaryHex}.css`,
+    /** Named extended colours harmonised with the primary, for semantic colours such as statuses. */
+    harmonizedHref: `/harmonized-colors/v1/${primaryHex}.css`,
   };
 }

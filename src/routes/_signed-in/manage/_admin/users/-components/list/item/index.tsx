@@ -321,7 +321,14 @@ export function AdminUserItem({
       }
     >
       {palette && (
-        <link rel="stylesheet" href={`/palettes/v1/${palette}.css`} precedence="palette" />
+        <>
+          <link rel="stylesheet" href={`/palettes/v1/${palette}.css`} precedence="palette" />
+          <link
+            rel="stylesheet"
+            href={`/harmonized-colors/v1/${palette}.css`}
+            precedence="palette"
+          />
+        </>
       )}
       {(detailsMounted || open) && (
         <List aria-label={copy.userItem.detailsLabel(displayName)}>

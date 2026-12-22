@@ -83,7 +83,12 @@ export const Route = createFileRoute("/(keysets)/keysets/$id/{-$displayName}")({
       links: [
         ...metadata.links,
         { rel: "stylesheet", href: detailStyles },
-        ...(palette ? [{ rel: "stylesheet", href: palette.href, disabled: false }] : []),
+        ...(palette
+          ? [
+              { rel: "stylesheet", href: palette.href, disabled: false },
+              { rel: "stylesheet", href: palette.harmonizedHref, disabled: false },
+            ]
+          : []),
         ...extendedColorPreloads,
       ],
     };
@@ -127,7 +132,12 @@ function RouteComponent() {
   );
   return (
     <>
-      {refreshedPalette && <link rel="stylesheet" href={refreshedPalette.href} />}
+      {refreshedPalette && (
+        <>
+          <link rel="stylesheet" href={refreshedPalette.href} />
+          <link rel="stylesheet" href={refreshedPalette.harmonizedHref} />
+        </>
+      )}
       <KeysetDetail keyset={keyset} actions={actions} />
     </>
   );

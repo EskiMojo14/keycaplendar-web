@@ -159,10 +159,18 @@
    * Disabled fields keep their disabled colours, and the error rule below overrides this one.
    */
   &:where(:has(.text-field__input:autofill:not(:disabled, [aria-disabled="true"]))) {
-    --text-field-container-color: var(--md-extended-color-light-blue-tonal-color-container);
-    --text-field-input-color: var(--md-extended-color-light-blue-tonal-on-color-container);
-    --text-field-leading-color: var(--md-extended-color-light-blue-tonal-on-color-container);
-    --text-field-trailing-color: var(--md-extended-color-light-blue-tonal-on-color-container);
+    --text-field-container-color: var(
+      --md-extended-color-light-blue-harmonized-tonal-color-container
+    );
+    --text-field-input-color: var(
+      --md-extended-color-light-blue-harmonized-tonal-on-color-container
+    );
+    --text-field-leading-color: var(
+      --md-extended-color-light-blue-harmonized-tonal-on-color-container
+    );
+    --text-field-trailing-color: var(
+      --md-extended-color-light-blue-harmonized-tonal-on-color-container
+    );
 
     .text-field__container {
       background: var(--text-field-container-color);

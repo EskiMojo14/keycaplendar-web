@@ -31,6 +31,7 @@ import {
   type ViewPreference,
 } from "#/shared/constants/preferences";
 import { loadBrowserPolyfills } from "#/shared/lib/browser-polyfills";
+import { hexToHarmonizedColorStylesheet } from "#/shared/lib/palette/harmonized-color-stylesheet";
 import { hexToPaletteStylesheet, paletteAttribute } from "#/shared/lib/palette/palette-stylesheet";
 import { unsafeKeys } from "#/utils";
 import { bypassLocalRequests, devAppUrls, enableMsw } from "#test/common/msw";
@@ -49,7 +50,7 @@ function useSeedPalette(seedColor: string | null) {
     const { body } = document;
     const previousPalette = body.getAttribute(paletteAttribute);
     const style = document.createElement("style");
-    style.textContent = hexToPaletteStylesheet(hex);
+    style.textContent = `${hexToPaletteStylesheet(hex)}\n${hexToHarmonizedColorStylesheet(hex)}`;
     document.head.append(style);
     body.setAttribute(paletteAttribute, hex);
 

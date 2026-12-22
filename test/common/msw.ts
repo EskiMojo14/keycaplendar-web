@@ -8,6 +8,7 @@ import {
 import { network } from "virtual:msw";
 
 import { hexToExtendedColorStylesheet } from "#/shared/lib/palette/extended-color-stylesheet";
+import { hexToHarmonizedColorStylesheet } from "#/shared/lib/palette/harmonized-color-stylesheet";
 import { hexToPaletteStylesheet, isPaletteHex } from "#/shared/lib/palette/palette-stylesheet";
 
 type UnhandledFrameCallback = NonNullable<DefineNetworkOptions<[]>["onUnhandledFrame"]>;
@@ -51,6 +52,21 @@ const extendedColorStylesheetHandler = http.get("/extended-colors/v1/:hex.css", 
     headers: { "Content-Type": "text/css; charset=utf-8" },
   });
 });
+
+const harmonizedColorStylesheetHandler = http.get(
+  "/harmonized-colors/v1/:hex.css",
+  ({ params }) => {
+    const { hex } = params;
+    if (typeof hex !== "string" || !isPaletteHex(hex)) {
+      return new HttpResponse(null, { status: 404 });
+    }
+
+    const stylesheet = hexToHarmonizedColorStylesheet(hex);
+    return new HttpResponse(stylesheet, {
+      headers: { "Content-Type": "text/css; charset=utf-8" },
+    });
+  },
+);
 
 export const devAppUrls = [
   "http://localhost:3000",
@@ -99,6 +115,7 @@ export function enableMsw() {
         paletteStylesheetHandler,
         twoSeedPaletteStylesheetHandler,
         extendedColorStylesheetHandler,
+        harmonizedColorStylesheetHandler,
       ],
     });
   return network.enable();

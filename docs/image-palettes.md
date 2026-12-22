@@ -138,9 +138,9 @@ Only lowercase six-digit hex values are served; anything else returns 404, so
 each palette has a single cacheable URL. Responses are `immutable` for a year in
 browsers and are kept in Netlify's durable CDN cache, shared by every edge, so
 functions only generate a stylesheet the first time any visitor requests it.
-The extended-colour stylesheet uses the same caching.
+The extended-colour and harmonised-colour stylesheets use the same caching.
 Each response sets a `Netlify-Cache-ID` naming its family and URL version,
-`palettes-v1` or `extended-colors-v1`, so deploys do not invalidate the CDN copy.
+such as `palettes-v1`, so deploys do not invalidate the CDN copy.
 Increment the `v1` path segment, and its cache ID, whenever the generated output
 changes, such as after upgrading Material Color Utilities or changing the role
 list or lightness flags. Otherwise, browsers and the CDN will keep serving stale
@@ -172,8 +172,8 @@ CORS, or scored, the item's avatar colour supplies its Material 500 seed
 remains in use. Each seed loads the cacheable palette stylesheet described above,
 and themes the entire item. Palettes follow the current theme and contrast
 preference; changing an avatar cannot apply an older image's result to the item.
-Storybook and browser tests intercept both palette and extended-colour stylesheet
-requests with shared MSW handlers in `test/common/msw.ts`, using the same
+Storybook and browser tests intercept palette, extended-colour and harmonised-colour
+stylesheet requests with shared MSW handlers in `test/common/msw.ts`, using the same
 generators. `enableMsw` registers them as initial handlers before enabling the
 network, so resetting story or test handlers preserves stylesheet loading.
 The handlers also support
@@ -312,6 +312,56 @@ a source colour and compare the four roles with the theme and contrast
 toolbars. The demo loads the extended-colour stylesheet endpoint, applies its
 variables to the swatches and chip, and reads those variables for the value
 labels. The displayed values include both light and dark colours.
+
+## Harmonised extended colours
+
+Semantic and decorative colours follow the surrounding palette's hue instead of
+keeping their seed's. For each named colour, the global palette also includes
+`--md-extended-color-<name>-harmonized-<role>` and
+`--md-extended-color-<name>-harmonized-tonal-<role>`, with the same roles and
+lightness flags as the original families. Material Color Utilities'
+`Blend.harmonize` rotates each seed's hue towards the source colour by at most
+15° before generating the roles. Globally, the source is the default theme's
+primary.
+
+### Choosing harmonised or original colours
+
+Ask whether the colour must look like a particular colour, or whether it only
+needs to be recognisably red, green or blue:
+
+- **Harmonise** semantic colours, where the hue carries a meaning such as
+  status, success or error, and decorative colours, such as avatars and
+  category accents. A small hue shift keeps them recognisable and helps them sit
+  within the palette. Status chips, avatars and the text-field autofill tint
+  use the harmonised roles.
+- **Keep the original** for colours that represent a real colour, where users
+  judge or choose the colour itself. Keyset colour codes, colour picker presets
+  and seed swatches use the original roles; harmonising them would misrepresent
+  the colour.
+- **Use system roles** such as `--md-sys-color-error` when one fits. Reach for
+  an extended colour only when the system roles don't cover the meaning.
+
+Choose between the plain and tonal variants independently: tonal suits large,
+quiet surfaces such as avatars, while the plain roles keep more of the seed's
+chroma for small, emphatic elements such as status chips. Never rely on colour
+alone to convey meaning.
+
+Inside a `[data-palette]` scope, link `/harmonized-colors/v1/<primary-hex>.css`
+alongside the palette stylesheet. It redeclares every harmonised role for
+palettes with that primary, with or without a custom tertiary seed, so link one
+stylesheet per primary. Without it, the scope inherits its ancestor's
+harmonised colours. The theme declares the `-is-light` aliases on
+`[data-palette]`. `hexToHarmonizedColorStylesheet` in
+`src/shared/lib/palette/harmonized-color-stylesheet.ts` builds the same CSS, and
+`namedExtendedColorTokens` returns either family's values in JavaScript.
+
+The stylesheet is kept apart from the palette stylesheet because it is several
+times larger. Link it only where harmonised colours render: the saved user
+palette, keyset detail pages and admin user list items. Keyset cards and list
+items don't link it. `keysetPalette` returns its URL as `harmonizedHref`. The
+preference preview generates it in the browser alongside the preview palette,
+and the seed colour reveal loads both stylesheets before capturing the new
+palette.
 
 ## Storybook demo
 
