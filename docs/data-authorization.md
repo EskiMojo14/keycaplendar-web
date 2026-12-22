@@ -168,6 +168,17 @@ choice in the `types` search parameter. The open item is part of the path,
 name, and opening another item keeps the filter. Each item links to the page
 where it is fixed.
 
+The keyset editor lists that keyset's open issues, including its listings', in
+a **Review issues** side sheet, so they can be dismissed while editing. An app
+bar button badged with the issue count toggles the sheet, whose open state is
+the editor's `issues` search parameter; the queue's **Edit keyset** link sets
+it, so the sheet opens on arrival. From 1240px wide the sheet sits beside the
+form, which spans the page so the sheet takes its width from the form's
+margins, and the floating edit toolbar moves aside for it. Narrower windows
+show it as a modal, where a dismissal's **Undo** snackbar waits until the sheet
+closes. The issues load without delaying the editor: a failure shows inline in
+the open sheet, or in a retryable snackbar while it is closed.
+
 Editing a record never resolves its issues. An editor dismisses each issue once
 they have checked it, or all of an item's issues at once with **Dismiss all**,
 which deletes them; the snackbar's **Undo** raises them again with their

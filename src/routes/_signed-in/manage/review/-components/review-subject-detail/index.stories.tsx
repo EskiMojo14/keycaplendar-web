@@ -30,7 +30,7 @@ export const Keyset = meta.story({
     await expect(canvas.getByRole("heading", { level: 3, name: "Unreadable date" })).toBeVisible();
     await expect(canvas.getByRole("link", { name: "Edit keyset" })).toHaveAttribute(
       "href",
-      "/manage/keysets/edit/kat-lich",
+      "/manage/keysets/edit/kat-lich?issues=true",
     );
   },
 });

@@ -4,7 +4,7 @@
 }
 
 @media (--tablet-large) {
-  .navigation-rail-layout__main:has(> .keyset-form) {
+  .navigation-rail-layout__main:has(> .keyset-form, > .keyset-editor) {
     padding-inline-end: 112px;
   }
 }
