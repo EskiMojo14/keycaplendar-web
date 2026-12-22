@@ -265,6 +265,10 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
   stories and isolated tests; only application providers own persistence.
   See [Preference injection](docs/state-management.md#preference-injection).
 
+- Give every `position: absolute` element, including visually hidden text, a
+  positioned ancestor within its own component, usually the root with
+  `position: relative`. Otherwise it escapes the content scroller and adds a
+  second page scrollbar. See [Absolutely positioned elements](docs/positioned-elements.md).
 - Use `react-bem-helper` to generate BEM component classes.
 - Use emphasized typography tokens for selected text states. Always wrap labels
   switching between regular and emphasized typography in `WillEmphasize`; it
