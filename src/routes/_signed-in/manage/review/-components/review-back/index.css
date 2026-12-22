@@ -1,0 +1,12 @@
+/* Matches the review queue, which shows one pane at a time below the expanded width. */
+@media (--phone), (--tablet-small) {
+  .review-back--manage {
+    display: none;
+  }
+}
+
+@media (--tablet-large), (--laptop), (--desktop) {
+  .review-back--queue {
+    display: none;
+  }
+}

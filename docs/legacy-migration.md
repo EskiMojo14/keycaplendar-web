@@ -293,7 +293,8 @@ Each run makes the import's review issues, those whose reason starts with
 `legacy_`, match the legacy data. It gives an existing issue with the same
 subject and reason the new details, and raises again an issue that was
 resolved, since resolving deletes it. Review issues therefore wait until the
-last run. It deletes the import's issues that a keyset, designer, or vendor no
+last run, then editors work through them on the
+[review page](data-authorization.md). It deletes the import's issues that a keyset, designer, or vendor no
 longer has, such as an unavailable image once it is copied, since their cause
 is fixed. A keyset that is rejected or fails to write keeps its issues, since
 the run could not check them. Issues with other reasons are left alone. Issues

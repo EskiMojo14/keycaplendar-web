@@ -1,0 +1,39 @@
+.review-subject-list {
+  display: grid;
+  gap: 16px;
+  min-inline-size: 0;
+
+  &__group {
+    display: grid;
+    gap: 8px;
+    min-inline-size: 0;
+  }
+
+  &__heading {
+    margin: 0;
+    padding-inline: 16px;
+    color: var(--md-sys-color-on-surface-variant);
+    font: var(--md-sys-typescale-title-small);
+    letter-spacing: var(--md-sys-typescale-title-small-letter-spacing);
+  }
+
+  &__thumbnail,
+  &__image-placeholder {
+    display: block;
+    flex: none;
+    inline-size: 72px;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--md-sys-shape-small);
+    background: var(--md-sys-color-surface-container);
+  }
+
+  &__thumbnail {
+    object-fit: cover;
+  }
+
+  &__image-placeholder {
+    display: grid;
+    place-items: center;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+}

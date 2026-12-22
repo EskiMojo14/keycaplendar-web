@@ -8,6 +8,10 @@ export const editorList = {
       title: "Data",
       description: "Manage catalogue data.",
     },
+    review: {
+      title: "Review",
+      description: "Check data that didn't carry over cleanly.",
+    },
   },
 };
 
