@@ -254,6 +254,19 @@ export function parseColourStatement(
   return { colours, unknown };
 }
 
+/** `Colors`, or a colour system's name and `colors`, starting a line. */
+const colourLabel = /^(?:(.+?)\s+)?colou?rs?(?:\s*:|\s|$)/i;
+
+/**
+ * Whether a line is labelled as giving colours, such as `Colors: …`,
+ * `GMK colors: …` or a `Pantone colors:` heading, whether or not
+ * `parseColourStatement` can read it.
+ */
+export function namesColours(line: string) {
+  const label = colourLabel.exec(line);
+  return label !== null && (label[1] === undefined || findColourSystem(label[1]) !== undefined);
+}
+
 export interface ListingDates {
   ship?: NoteDate;
   eta?: NoteDate;
@@ -449,6 +462,7 @@ export function extractNoteFacts({
   for (const lineIndex of priceLines) replacements.set(lineIndex, "");
   const candidates: Array<Candidate> = [];
 
+  const unreadColours: Array<string> = [];
   const sculpts = new Map<number, { sculpt: string; rest: string }>();
   for (const [lineIndex, line] of lines.entries()) {
     if (priceLines.has(lineIndex)) continue;
@@ -483,7 +497,10 @@ export function extractNoteFacts({
     }
 
     const colours = parseColourStatement(line, colourCatalogue, defaultColourSystem);
-    if (!colours) continue;
+    if (!colours) {
+      if (namesColours(line)) unreadColours.push(line);
+      continue;
+    }
     facts.colours.push(...colours.colours);
     replacements.set(lineIndex, "");
     if (colours.unknown.length) {
@@ -494,6 +511,13 @@ export function extractNoteFacts({
           .join(", ")}. Check them for typos and add their hex values.`,
       });
     }
+  }
+
+  if (unreadColours.length) {
+    facts.issues.push({
+      reason: "legacy_note_colours_unread",
+      details: `The colours in ${unreadColours.map((line) => `"${line}"`).join(", ")} stayed in the note because the import could not read them. Assign them to the keyset by hand.`,
+    });
   }
 
   // Several different sculpts make the note ambiguous, so they stay in it.
