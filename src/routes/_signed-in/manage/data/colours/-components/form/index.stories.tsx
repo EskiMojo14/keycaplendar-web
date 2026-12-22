@@ -246,6 +246,28 @@ export const InvalidCode = meta.story({
   },
 });
 
+export const RestoresTypedCode = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    const systemField = canvas.getByRole("combobox", { name: "Colour system" });
+    await userEvent.type(systemField, "Example");
+    await userEvent.click(await canvas.findByRole("option", { name: "Example" }));
+    const code = canvas.getByRole("textbox", { name: "Colour code" });
+    await userEvent.type(code, "pms 100c");
+    await userEvent.tab();
+    await expect(code).toHaveValue("pms 100c");
+
+    await userEvent.clear(systemField);
+    await userEvent.type(systemField, "Pantone");
+    await userEvent.click(await canvas.findByRole("option", { name: "Pantone" }));
+    await expect(code).toHaveValue("100 C");
+
+    await userEvent.clear(systemField);
+    await userEvent.type(systemField, "Example");
+    await userEvent.click(await canvas.findByRole("option", { name: "Example" }));
+    await expect(code).toHaveValue("pms 100c");
+  },
+});
+
 export const MissingSystem = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.type(canvas.getByRole("textbox", { name: "Colour code" }), "Blue");
