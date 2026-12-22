@@ -479,13 +479,12 @@ Migrations also add the GMK, Signature Plastics ABS, Pantone, RAL Classic and
 RAL Design systems, and the GMK and Signature Plastics ABS codes with
 approximate hex values from Matrix Zou's colour charts. They likewise keep
 existing codes and fill only missing hex values. Pantone and RAL codes are
-added by editors once verified. RAL Classic codes are four digits, such as
-`8019`; RAL Design codes give hue, lightness and chroma, such as `010 80 20`.
+added by editors once verified.
 Editors and admins manage shared systems and codes; linked designers can assign
 existing colours only to their own sets. Everyone can read the systems, codes,
 and links.
-System names and codes are unique ignoring case within their scope and cannot
-have surrounding spaces. Renaming a system or code preserves its links;
+System names are unique ignoring case, and codes ignoring case and spacing
+within their system; neither can have surrounding spaces. Renaming a system or code preserves its links;
 deleting one removes its dependent colours or links. Each set may designate
 one assigned colour as primary and one as accent; the same colour can serve
 both roles. A selection must have a hex value when chosen. Editors, admins,
@@ -500,6 +499,30 @@ results as it is scrolled. Editors can manage colour codes with optional hex
 values. The generic system cannot be renamed or deleted there. Deletion
 confirmations warn that dependent associations will be removed; keysets
 themselves are not deleted.
+
+### Colour codes
+
+`normalizeColourCode` in
+[`src/shared/lib/colour-codes.ts`](../src/shared/lib/colour-codes.ts) gives each
+seeded system's codes one standard form, so variants such as `100c` and
+`PMS 100 C` are stored as one colour. The colour dialog tidies the code when the
+code field is left or the system changes, rejects codes that do not fit the
+system with an example, and saves the standard form. The colour hex lookup and
+the legacy import use the same rules.
+
+| System                 | Standard form                                                                 | Accepted variants                      |
+| ---------------------- | ----------------------------------------------------------------------------- | -------------------------------------- |
+| GMK                    | Uppercase, without spaces, such as `WS1`                                      | `GMK ws1`                              |
+| Signature Plastics ABS | Uppercase, without spaces, such as `BFK`                                      | `SP bfk`, `Signature Plastics BFK`     |
+| Pantone                | Name and uppercase suffix, such as `100 C`, `Cool Gray 11 C` or `19-4052 TCX` | `PMS 100c`, `PQ-100C`, `cool gray 11c` |
+| RAL Classic            | Four digits, such as `8019`                                                   | `RAL 8019`                             |
+| RAL Design             | Hue, lightness and chroma, such as `010 80 20`                                | `RAL 0108020`, `010.80.20`             |
+
+Pantone codes need one of the suffixes `C`, `U`, `CP`, `UP`, `XGC`, `TCX`,
+`TPX` or `TPG`. Rules are matched by system name, so a renamed system loses
+its rules. Codes in other systems only have their whitespace trimmed and
+collapsed. The database does not apply these rules: it only rejects a code that
+differs from another in the same system by case or spacing.
 
 ## Keyset materials
 
