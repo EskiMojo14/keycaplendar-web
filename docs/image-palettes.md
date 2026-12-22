@@ -209,7 +209,12 @@ portaled outside the shell and retains the user's global palette. The shell
 keeps its app bar and footer mounted across navigation and uses the deepest
 matched loader's resolved palette for its palette. This is the loader's
 snapshot; a background query refresh alone does not update the shell until the
-loader runs again. The local catalogue seeds contain colours extracted from
+loader runs again. Returning to a cached detail page, such as after saving the
+keyset, renders it at once and reruns the loader in the background, so the
+detail query must not consume its `AbortSignal`. Otherwise the page's observer
+leaving during that fetch, as React StrictMode does in development, cancels and
+reverts it, and the loader resolves with the outdated palette. The local
+catalogue seeds contain colours extracted from
 their thumbnails with the same 128px browser helper.
 
 The detail toolbar offers a palette action that saves the set's resolved

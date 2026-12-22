@@ -11,13 +11,13 @@ export function keysetDetailOptions(supabase: AppSupabaseClient, id: string) {
   return queryOptions({
     queryKey: [keysetQueryRoots.detail, id],
     retry: 1,
-    queryFn: async ({ signal }) => {
-      const { data, error } = await keysetDetailQuery(supabase)
-        .eq("id", id)
-        .abortSignal(signal)
-        .maybeSingle();
+    // Don't consume the abort signal. The detail loader awaits this fetch while the cached page
+    // renders, and the last observer leaving would cancel a fetch that consumed it and revert
+    // the query, resolving the loader with outdated details for the app shell's palette.
+    queryFn: async () => {
+      const { data, error } = await keysetDetailQuery(supabase).eq("id", id).maybeSingle();
       if (error) {
-        if (!signal.aborted) console.error("Could not load keyset details.", error);
+        console.error("Could not load keyset details.", error);
         throw error;
       }
       if (!data) throw notFound();
