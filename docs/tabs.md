@@ -204,7 +204,11 @@ Vertical lists use a static inline-end indicator.
 
 Colour management groups matching colours into secondary tabs by colour system.
 Each panel loads its own batches of 48 colours and preserves its loaded results
-when switching systems. Changing the search resets the tabs and their pagination.
+when switching systems. Each system lists its colours in rainbow order by OKLCH
+hue, starting from red, with pinks after purples. Neutrals (chroma below 0.02)
+follow from light to dark, then colours without a hex by code. Each item with a
+hex applies that colour's [palette stylesheet](image-palettes.md#palette-stylesheets).
+Changing the search resets the tabs and their pagination.
 If the selected system disappears after an edit or deletion, the first remaining
 system becomes active. Colour-system management remains a separate list.
 

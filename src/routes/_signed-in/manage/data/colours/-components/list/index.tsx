@@ -13,6 +13,8 @@ import { List, ListItem } from "#/shared/components/list";
 import { MdSymbol } from "#/shared/components/symbol";
 import { Tab, TabList, TabPanel, TabPanels, Tabs } from "#/shared/components/tabs";
 
+import { sortByRainbow } from "./rainbow";
+
 interface ColourSystemsListProps {
   systems: ReadonlyArray<ColourSystem>;
   onCreate: () => void;
@@ -103,7 +105,7 @@ export function ColourList({ colours, onEdit, onDelete }: ColourListProps) {
         {Array.from(groups, ([system, items]) => (
           <TabPanel key={system} value={system} tabIndex={-1}>
             <div className="data-management-colour-group">
-              <DataPagination items={items}>
+              <DataPagination items={sortByRainbow(items)}>
                 {(visible) => (
                   <ColourGroupList colours={visible} onEdit={onEdit} onDelete={onDelete} />
                 )}
