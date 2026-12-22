@@ -106,7 +106,7 @@ export const Year = meta.story({
 export const MonthWithLeadingIcon = Month.extend({
   args: { leadingIcon: <MdSymbol>calendar_month</MdSymbol> },
 });
-export const Filled = Month.extend({ args: { textFieldVariant: "filled" } });
+export const Outlined = Month.extend({ args: { textFieldVariant: "outlined" } });
 export const QuarterWithLeadingIcon = Quarter.extend({
   args: { leadingIcon: <MdSymbol>calendar_month</MdSymbol> },
 });

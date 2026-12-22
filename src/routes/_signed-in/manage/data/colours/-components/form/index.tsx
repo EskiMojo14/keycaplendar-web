@@ -117,7 +117,7 @@ export function SystemForm({ supabase, original, onClose }: SystemFormProps) {
               {(field) => (
                 <TextField
                   {...field.props}
-                  variant="filled"
+                  variant="outlined"
                   label={copy.nameLabel}
                   required
                   disabled={form.isSubmitting}
@@ -196,7 +196,7 @@ export function ColourForm({ supabase, systems, original, onClose }: ColourFormP
               {(field) => (
                 <AutocompleteField
                   label={copy.system}
-                  variant="filled"
+                  variant="outlined"
                   ref={field.props.ref}
                   options={options}
                   value={field.input ?? ""}
@@ -218,7 +218,7 @@ export function ColourForm({ supabase, systems, original, onClose }: ColourFormP
                     field.props.onBlur();
                     void suggestHex.lookUp();
                   }}
-                  variant="filled"
+                  variant="outlined"
                   label={copy.code}
                   required
                   disabled={mutation.isPending}
@@ -233,7 +233,7 @@ export function ColourForm({ supabase, systems, original, onClose }: ColourFormP
                 return (
                   <ColorField
                     {...fieldProps}
-                    variant="filled"
+                    variant="outlined"
                     onBlur={onBlur}
                     label={copy.hex}
                     supportingText={suggestHex.hint(field.input ?? "")}

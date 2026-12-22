@@ -122,6 +122,7 @@ function PreferencePicker<Value extends string>({
         </ButtonGroup>
       </div>
       <AutocompleteField
+        variant="outlined"
         {...preferencesBem({ element: "field" })}
         label={label}
         leadingIcon={selectedOption?.icon}
@@ -254,6 +255,7 @@ function SeedColorEditor() {
   return (
     <div {...preferencesBem({ element: "seed" })}>
       <ColorPicker
+        textFieldVariant="outlined"
         label={copy.seedColor}
         hideLabel
         value={selected}

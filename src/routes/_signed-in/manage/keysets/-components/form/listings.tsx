@@ -196,6 +196,7 @@ export function ListingDialog({ form, index, vendors, regions, onClose }: Listin
             <f.Field of={draft} path={["vendor_name"]}>
               {(field) => (
                 <AutocompleteField
+                  variant="outlined"
                   label={copy.fields.vendor}
                   ref={field.props.ref}
                   options={
@@ -213,6 +214,7 @@ export function ListingDialog({ form, index, vendors, regions, onClose }: Listin
             <f.Field of={draft} path={["regions"]}>
               {(field) => (
                 <AutocompleteField
+                  variant="outlined"
                   label={copy.fields.regions}
                   ref={field.props.ref}
                   options={regions}
@@ -226,6 +228,7 @@ export function ListingDialog({ form, index, vendors, regions, onClose }: Listin
             <f.Field of={draft} path={["url"]}>
               {(field) => (
                 <TextField
+                  variant="outlined"
                   {...field.props}
                   label={copy.fields.listingUrl}
                   type="url"
@@ -237,6 +240,7 @@ export function ListingDialog({ form, index, vendors, regions, onClose }: Listin
             <f.Field of={draft} path={["gb_end"]}>
               {(field) => (
                 <ResponsiveDatePicker
+                  textFieldVariant="outlined"
                   className={dateDraftClass}
                   label={copy.fields.gbEnd}
                   ref={field.props.ref}
@@ -251,6 +255,7 @@ export function ListingDialog({ form, index, vendors, regions, onClose }: Listin
                 <f.Field of={draft} path={["eta_precision"]}>
                   {(precision) => (
                     <PrecisionDatePicker
+                      textFieldVariant="outlined"
                       className={dateDraftClass}
                       label={copy.fields.eta}
                       ref={date.props.ref}
@@ -269,6 +274,7 @@ export function ListingDialog({ form, index, vendors, regions, onClose }: Listin
                 <f.Field of={draft} path={["ship_date_precision"]}>
                   {(precision) => (
                     <PrecisionDatePicker
+                      textFieldVariant="outlined"
                       className={dateDraftClass}
                       label={copy.fields.shipDate}
                       ref={date.props.ref}

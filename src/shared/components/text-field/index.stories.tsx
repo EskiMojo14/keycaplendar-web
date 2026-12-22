@@ -47,7 +47,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "Outlined or filled MD3 native text field with a 56px single-line container and body-large input text. Multiline uses a textarea that grows natively from 3 to 10 lines, bounded by the viewport. Uses real labels, native constraints and CSS-driven floating labels.",
+          "Filled or outlined MD3 Expressive native text field with a 56px single-line container and body-large input text. Multiline uses a textarea that grows natively from 3 to 10 lines, bounded by the viewport. Uses real labels, native constraints and CSS-driven floating labels.",
       },
     },
   },
@@ -57,8 +57,8 @@ export const Default = meta.story({
   args: { label: "Keyset name", supportingText: "Use the public name." },
 });
 export const Populated = Default.extend({ args: { defaultValue: "GMK Example" } });
-export const Filled = Default.extend({
-  args: { variant: "filled" },
+export const Outlined = Default.extend({
+  args: { variant: "outlined" },
   play: async ({ args, canvas, userEvent }) => {
     const field = canvas.getByRole("textbox", { name: "Keyset name" });
     await userEvent.click(field);
@@ -67,24 +67,24 @@ export const Filled = Default.extend({
     await expect(args.onChange).toHaveBeenCalled();
   },
 });
-export const FilledPopulated = Populated.extend({ args: { variant: "filled" } });
-export const FilledWithIcons = Default.extend({
+export const OutlinedPopulated = Populated.extend({ args: { variant: "outlined" } });
+export const OutlinedWithIcons = Default.extend({
   args: {
-    variant: "filled",
+    variant: "outlined",
     leadingIcon: <MdSymbol>search</MdSymbol>,
     trailingIcon: <MdSymbol>info</MdSymbol>,
   },
 });
-export const FilledError = Default.extend({
+export const OutlinedError = Default.extend({
   args: {
-    variant: "filled",
+    variant: "outlined",
     label: "Email",
     defaultValue: "example",
     error: "Enter a full email address.",
     trailingIcon: <MdSymbol>error</MdSymbol>,
   },
 });
-export const FilledDisabled = FilledPopulated.extend({ args: { disabled: true } });
+export const OutlinedDisabled = OutlinedPopulated.extend({ args: { disabled: true } });
 export const WithIcons = Default.extend({
   args: {
     leadingIcon: <MdSymbol>search</MdSymbol>,
@@ -159,8 +159,8 @@ export const MultilineWithIcons = MultilinePopulated.extend({
 export const MultilineError = Multiline.extend({
   args: { error: "Add a description before continuing.", required: true },
 });
-export const FilledMultiline = MultilineWithIcons.extend({
-  args: { variant: "filled" },
+export const OutlinedMultiline = MultilineWithIcons.extend({
+  args: { variant: "outlined" },
   play: async ({ args, canvas, userEvent }) => {
     const field = canvas.getByRole("textbox", { name: "Description" });
     await userEvent.clear(field);

@@ -50,7 +50,7 @@ export function TextField({
   style,
   supportingText,
   trailingIcon,
-  variant = "outlined",
+  variant = "filled",
   ...fieldProps
 }: TextFieldProps) {
   const generatedId = useId();

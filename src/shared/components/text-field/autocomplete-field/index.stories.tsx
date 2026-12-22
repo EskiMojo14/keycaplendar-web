@@ -110,8 +110,8 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story({});
-export const Filled = meta.story({
-  args: { variant: "filled" },
+export const Outlined = meta.story({
+  args: { variant: "outlined" },
   play: async ({ args, canvas, userEvent }) => {
     const field = canvas.getByRole("combobox", { name: "Profile" });
     await userEvent.click(field);

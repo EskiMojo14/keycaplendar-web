@@ -62,9 +62,11 @@ Import from `#/shared/components/date-time-pickers/date-picker`:
 `ModalDatePicker` and `DateRangePicker` also accept it for their text-entry
 fields; the range picker applies it to both start and end dates.
 
-Set `textFieldVariant="filled"` on a date field or picker to use filled text
-fields; the default is `"outlined"`. This also applies to the modal's text
-entry and to both range inputs. `ImpreciseDatePicker` and
+Set `textFieldVariant="outlined"` on a date field or picker to use outlined
+text fields; the default is `"filled"`. `ModalDatePicker` and
+`DateRangePicker` render their text entry inside a dialog, so they default to
+`"outlined"` instead. A `DateField` passes its own `textFieldVariant` to its
+modal only when one is set. `ImpreciseDatePicker` and
 `PrecisionDatePicker` apply it to all their date fields, including when
 precision or responsive layout changes. `TimeField` accepts the same option
 for its field; the clock picker's own time-entry controls are separate.

@@ -67,4 +67,4 @@ export const DirectEntry = meta.story({
 export const ResponsiveWithLeadingIcon = Responsive.extend({
   args: { leadingIcon: <MdSymbol>calendar_month</MdSymbol> },
 });
-export const Filled = Responsive.extend({ args: { textFieldVariant: "filled" } });
+export const Outlined = Responsive.extend({ args: { textFieldVariant: "outlined" } });

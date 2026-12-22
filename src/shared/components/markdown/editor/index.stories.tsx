@@ -111,7 +111,7 @@ export const FormattingToolbar = meta.story({
     await expect(canvas.getByRole("heading", { level: 2, name: "Peach" })).toBeVisible();
   },
 });
-export const Filled = Default.extend({ args: { variant: "filled" } });
+export const Outlined = Default.extend({ args: { variant: "outlined" } });
 
 export const Required = meta.story({
   args: { required: true },

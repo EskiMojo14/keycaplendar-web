@@ -77,6 +77,7 @@ export function SortControls<Value extends string, GroupValue extends string = s
   return (
     <div {...controlsBem()}>
       <AutocompleteField
+        variant="outlined"
         label={sortByLabel}
         options={options}
         value={sortBy}
@@ -119,6 +120,7 @@ export function SortControls<Value extends string, GroupValue extends string = s
       {grouping && (
         <div {...controlsBem({ element: "grouping" })}>
           <AutocompleteField
+            variant="outlined"
             label={grouping.label}
             value={grouping.value}
             options={grouping.options}

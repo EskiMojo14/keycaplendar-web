@@ -89,7 +89,7 @@ const [profiles, setProfiles] = useState<ReadonlyArray<(typeof options)[number][
   After a choice, the query clears and the full list and saved labels return.
 - Escape cancels the query without changing saved values. Controlled selection
   remains authoritative even when a parent rejects a proposed value.
-- `variant="outlined"` (default) or `variant="filled"` selects the field style.
+- `variant="filled"` (default) or `variant="outlined"` selects the field style.
   `color="standard"` (default) or `color="vibrant"` independently selects the popup's
   vertical-menu color scheme. Give options a `group` string
   to display and announce a labelled group. Groups follow first appearance,
