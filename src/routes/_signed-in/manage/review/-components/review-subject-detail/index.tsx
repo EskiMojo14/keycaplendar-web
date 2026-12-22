@@ -86,7 +86,7 @@ export function ReviewSubjectDetail({
       <ul {...bem("issues")}>
         {subject.issues.map((issue) => (
           <li key={issue.id}>
-            <Card variant="outlined" {...bem("issue")}>
+            <Card {...bem("issue")}>
               <h3>{copy.reason(issue.reason)}</h3>
               {issue.details && <p {...bem("details")}>{issue.details}</p>}
               <footer>
