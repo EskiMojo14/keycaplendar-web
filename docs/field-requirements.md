@@ -62,3 +62,8 @@ Composites whose inner fields become required as the user types, such as
 `ImpreciseDatePicker` and `FileOrUrlInput`, wrap those fields in
 `FieldRequirementScope`. Inner fields are then marked from the composite's own
 `required` prop, so "Optional" does not disappear once one part is filled in.
+
+Helper fields that belong to a picker rather than the form, such as the modal
+date picker's Date input, the date range dialog's fields and `ColorPicker`'s hex
+and HCT channel fields, are wrapped in `UnmarkedFields`. They show neither an
+asterisk nor "Optional" or "Required" text, whatever the surrounding marking.

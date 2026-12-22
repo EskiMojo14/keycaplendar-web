@@ -5,6 +5,7 @@ import BEMHelper from "react-bem-helper";
 import { Button } from "#/shared/components/buttons/button";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { Dialog } from "#/shared/components/dialog";
+import { UnmarkedFields } from "#/shared/components/field-requirements";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field";
 import type { SingleLineTextFieldProps } from "#/shared/components/text-field";
@@ -64,18 +65,20 @@ export function ModalDatePicker({
       aria-label={label}
       onClose={() => onOpenChange(false)}
     >
-      {open && (
-        <ModalDatePickerContent
-          value={value}
-          onOpenChange={onOpenChange}
-          onValueChange={onValueChange}
-          leadingIcon={leadingIcon}
-          textFieldVariant={textFieldVariant}
-          min={min}
-          max={max}
-          isDateDisabled={isDateDisabled}
-        />
-      )}
+      <UnmarkedFields>
+        {open && (
+          <ModalDatePickerContent
+            value={value}
+            onOpenChange={onOpenChange}
+            onValueChange={onValueChange}
+            leadingIcon={leadingIcon}
+            textFieldVariant={textFieldVariant}
+            min={min}
+            max={max}
+            isDateDisabled={isDateDisabled}
+          />
+        )}
+      </UnmarkedFields>
     </Dialog>
   );
 }

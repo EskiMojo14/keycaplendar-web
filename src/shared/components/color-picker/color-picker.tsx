@@ -5,6 +5,7 @@ import BEMHelper from "react-bem-helper";
 import { useLocalSlice } from "use-local-slice";
 
 import { IconButton } from "#/shared/components/buttons/icon-button";
+import { UnmarkedFields } from "#/shared/components/field-requirements";
 import { MenuSheet } from "#/shared/components/menu";
 import type { MenuSheetTriggerProps } from "#/shared/components/menu";
 import { MdSymbol } from "#/shared/components/symbol";
@@ -260,77 +261,79 @@ export function ColorPicker({
   };
 
   return (
-    <fieldset
-      {...pickerBem({ extra: className ?? "" })}
-      aria-label={hideLabel ? label : undefined}
-      {...fieldsetProps}
-    >
-      {!hideLabel && <legend {...pickerBem({ element: "label" })}>{label}</legend>}
-      <TextField
-        {...pickerBem({ element: "field", modifier: "hex" })}
-        label={copy.hex}
-        variant={textFieldVariant}
-        prefix="#"
-        readPrefix={false}
-        value={fieldText("hex")}
-        onChange={handleHexChange}
-        onBlur={pickerActions.draftCleared}
-        autoComplete="off"
-        spellCheck={false}
-        // Leaves room to paste a hex with its `#`, which the field removes.
-        maxLength={7}
-        trailingIcon={
-          <PresetColorPalette
-            selectedHex={selectedPreset === undefined ? hex : selectedPreset}
-            onSelect={handlePresetSelect}
-            resetAction={resetAction}
-          />
-        }
-        interactiveLeadingIcon
-        leadingIcon={
-          <ColorSwatch
-            value={hex}
-            onChange={(event) => {
-              pickerActions.draftCleared();
-              commitHex(event.currentTarget.value);
-            }}
-          />
-        }
-      />
-      {channels.map((channel) => {
-        const { min, max } = channelRanges[channel];
-        const channelLabel = channelLabels[channel];
-        // Match the native step so the browser doesn't sanitize React's controlled value.
-        const sliderValue = Math.round(color[channel]);
-        const gradient = channelGradient(color, channel, sliderValue, hex);
-        return (
-          <div key={channel} {...pickerBem({ element: "channel", modifier: channel })}>
-            <TextField
-              {...pickerBem({ element: "field" })}
-              label={channelLabel}
-              variant={textFieldVariant}
-              suffix={channel === "hue" ? copy.degreesSuffix : undefined}
-              type="number"
-              inputMode="decimal"
-              min={min}
-              max={max}
-              step="any"
-              value={fieldText(channel)}
-              onChange={(event) => handleChannelText(channel, event)}
-              onBlur={pickerActions.draftCleared}
+    <UnmarkedFields>
+      <fieldset
+        {...pickerBem({ extra: className ?? "" })}
+        aria-label={hideLabel ? label : undefined}
+        {...fieldsetProps}
+      >
+        {!hideLabel && <legend {...pickerBem({ element: "label" })}>{label}</legend>}
+        <TextField
+          {...pickerBem({ element: "field", modifier: "hex" })}
+          label={copy.hex}
+          variant={textFieldVariant}
+          prefix="#"
+          readPrefix={false}
+          value={fieldText("hex")}
+          onChange={handleHexChange}
+          onBlur={pickerActions.draftCleared}
+          autoComplete="off"
+          spellCheck={false}
+          // Leaves room to paste a hex with its `#`, which the field removes.
+          maxLength={7}
+          trailingIcon={
+            <PresetColorPalette
+              selectedHex={selectedPreset === undefined ? hex : selectedPreset}
+              onSelect={handlePresetSelect}
+              resetAction={resetAction}
             />
-            <ColorSlider
-              label={channelLabel}
-              valueText={channel === "hue" ? copy.hueValueText(sliderValue) : undefined}
-              min={min}
-              max={max}
-              value={sliderValue}
-              gradient={gradient}
-              onValueChange={(channelValue) => handleSlider(channel, channelValue)}
+          }
+          interactiveLeadingIcon
+          leadingIcon={
+            <ColorSwatch
+              value={hex}
+              onChange={(event) => {
+                pickerActions.draftCleared();
+                commitHex(event.currentTarget.value);
+              }}
             />
-          </div>
-        );
-      })}
-    </fieldset>
+          }
+        />
+        {channels.map((channel) => {
+          const { min, max } = channelRanges[channel];
+          const channelLabel = channelLabels[channel];
+          // Match the native step so the browser doesn't sanitize React's controlled value.
+          const sliderValue = Math.round(color[channel]);
+          const gradient = channelGradient(color, channel, sliderValue, hex);
+          return (
+            <div key={channel} {...pickerBem({ element: "channel", modifier: channel })}>
+              <TextField
+                {...pickerBem({ element: "field" })}
+                label={channelLabel}
+                variant={textFieldVariant}
+                suffix={channel === "hue" ? copy.degreesSuffix : undefined}
+                type="number"
+                inputMode="decimal"
+                min={min}
+                max={max}
+                step="any"
+                value={fieldText(channel)}
+                onChange={(event) => handleChannelText(channel, event)}
+                onBlur={pickerActions.draftCleared}
+              />
+              <ColorSlider
+                label={channelLabel}
+                valueText={channel === "hue" ? copy.hueValueText(sliderValue) : undefined}
+                min={min}
+                max={max}
+                value={sliderValue}
+                gradient={gradient}
+                onValueChange={(channelValue) => handleSlider(channel, channelValue)}
+              />
+            </div>
+          );
+        })}
+      </fieldset>
+    </UnmarkedFields>
   );
 }

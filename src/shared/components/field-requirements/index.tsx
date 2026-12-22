@@ -36,6 +36,22 @@ export function FieldRequirementScope({ required, children }: FieldRequirementSc
   );
 }
 
+export interface UnmarkedFieldsProps {
+  children: ReactNode;
+}
+
+/**
+ * Leaves a composite's helper fields, such as a picker dialog's inputs, unmarked, so the
+ * surrounding form's marking applies only to the composite itself.
+ */
+export function UnmarkedFields({ children }: UnmarkedFieldsProps) {
+  return (
+    <FieldRequirementsContext value={{ marking: "asterisk", required: false }}>
+      {children}
+    </FieldRequirementsContext>
+  );
+}
+
 export function RequiredIndicator({ required }: { required: boolean }) {
   const { showAsterisk } = useFieldRequirement({ required });
   return showAsterisk ? <span aria-hidden="true">{copy.requiredIndicator}</span> : null;
