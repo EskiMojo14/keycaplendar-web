@@ -19,6 +19,7 @@ import {
   migrateKeysetGrouping,
   type KeysetGrouping,
 } from "#/routes/(keysets)/-components/keyset-group";
+import { resultsPaneScrollId } from "#/routes/(keysets)/-results-pane";
 import { SearchSuggestions } from "#/shared/components/search/search-suggestions";
 import { MdSymbol } from "#/shared/components/symbol";
 import { keysetPalette } from "#/shared/lib/keysets";
@@ -132,15 +133,20 @@ function SearchPage() {
   const { supabase, account } = Route.useRouteContext();
   // The first non-empty search needs its own loading boundary.
   return (
-    <DeferredSearchResults
-      key={query?.trim() ? "search" : "empty"}
-      query={query ?? ""}
-      sortBy={sortBy}
-      sortDir={sortDir}
-      groupBy={groupBy}
-      supabase={supabase}
-      accountId={account?.id ?? null}
-    />
+    <div
+      className="search-page keyset-results-pane"
+      data-scroll-restoration-id={resultsPaneScrollId}
+    >
+      <DeferredSearchResults
+        key={query?.trim() ? "search" : "empty"}
+        query={query ?? ""}
+        sortBy={sortBy}
+        sortDir={sortDir}
+        groupBy={groupBy}
+        supabase={supabase}
+        accountId={account?.id ?? null}
+      />
+    </div>
   );
 }
 

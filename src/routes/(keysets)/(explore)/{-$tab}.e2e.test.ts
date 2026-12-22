@@ -178,7 +178,7 @@ test("the explore page opens the Live view", async ({ explorePage, navigationBar
 
 catalogueTest(
   "opening a keyset starts at the top and returning restores the results position",
-  async ({ page, supabaseAdmin, testStack }) => {
+  async ({ page, explorePage, supabaseAdmin, testStack }) => {
     const suffix = crypto.randomUUID();
     const profile = `Scroll ${suffix}`;
     const ids = Array.from({ length: 20 }, (_, index) => `scroll-${suffix}-${index}`);
@@ -209,7 +209,8 @@ catalogueTest(
     await page.setViewportSize({ width: 1280, height: 650 });
     const search = new URLSearchParams({ profiles: JSON.stringify([profile]) });
     await page.goto(`/archive?${search}`);
-    const scroller = page.locator(".navigation-rail-layout__content");
+    const scroller = explorePage.resultsPane;
+    const detailScroller = page.locator(".navigation-rail-layout__content");
     const result = page.getByRole("main").locator('a[href^="/keysets/"]').nth(15);
     await result.scrollIntoViewIfNeeded();
     await expect.poll(() => scroller.evaluate((element) => element.scrollTop)).toBeGreaterThan(400);
@@ -221,7 +222,7 @@ catalogueTest(
 
     await result.click();
     await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toBeInViewport();
-    await expect.poll(() => scroller.evaluate((element) => element.scrollTop)).toBe(0);
+    await expect.poll(() => detailScroller.evaluate((element) => element.scrollTop)).toBe(0);
 
     await page.goBack();
     await expect(page).toHaveURL(/\/archive/);
@@ -412,7 +413,7 @@ catalogueTest(
 
 catalogueTest(
   "tab changes capture only visible results and open the next tab at the top",
-  async ({ page, supabaseAdmin, testStack }) => {
+  async ({ page, explorePage, supabaseAdmin, testStack }) => {
     const search = await seedLongResults({ supabaseAdmin, testStack });
     const snapshots: Array<{ old: number; new: number }> = [];
     page.on("console", (message) => {
@@ -448,7 +449,7 @@ catalogueTest(
     await page.goto(`/timeline?${search}`);
     await expect.poll(() => page.getByRole("article").count()).toBeGreaterThan(20);
     const results = await page.getByRole("article").count();
-    const scroller = page.locator(".navigation-rail-layout__content");
+    const scroller = explorePage.resultsPane;
     await scroller.evaluate((element) => {
       element.scrollTop = element.scrollHeight / 2;
     });
@@ -1002,24 +1003,16 @@ test("shipping filter persists across tabs and reloads", async ({ explorePage, p
 
 catalogueTest(
   "the standard filter drawer and catalogue scroll independently",
-  async ({ page, supabaseAdmin, testStack }) => {
+  async ({ page, explorePage, supabaseAdmin, testStack }) => {
     const search = await seedLongResults({ supabaseAdmin, testStack });
     await page.setViewportSize({ width: 1440, height: 650 });
     await page.goto(`/archive?${search}`);
     await page.getByRole("button", { name: "Sort and filter" }).click();
     const sheet = page.getByRole("dialog", { name: "Sort and filter" });
     const body = sheet.locator(".side-sheet__body");
-    const pageScroller = page.locator(".navigation-rail-layout__content");
+    const pageScroller = explorePage.resultsPane;
     await expect(sheet.getByRole("combobox", { name: "Vendors" })).toBeAttached();
-    // The opening transition covers the page, so a wheel during it scrolls the page instead.
     await expect(sheet).toBeVisible();
-    await expect
-      .poll(() =>
-        page
-          .locator(".explore-page")
-          .evaluate((element) => element.matches(":active-view-transition")),
-      )
-      .toBe(false);
     await body.hover();
     await page.mouse.wheel(0, 800);
     await expect.poll(() => body.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
