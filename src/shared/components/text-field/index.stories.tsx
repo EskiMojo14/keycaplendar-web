@@ -207,3 +207,22 @@ export const Responsive = Default.extend({
     </div>
   ),
 });
+
+export const Connected = meta.story({
+  render: () => (
+    <div style={{ display: "flex", gap: "var(--text-field-connected-spacing)", inlineSize: 360 }}>
+      <TextField
+        label="Amount"
+        inputMode="decimal"
+        defaultValue="120"
+        connectedEdges={["inline-end"]}
+      />
+      <TextField
+        label="Currency"
+        defaultValue="USD"
+        supportingText="e.g. USD"
+        connectedEdges={["inline-start"]}
+      />
+    </div>
+  ),
+});

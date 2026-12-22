@@ -6,6 +6,9 @@ import { useFieldRequirement } from "#/shared/components/field-requirements/use-
 
 const fieldBem = BEMHelper("text-field");
 
+/** A side of the field joined to a neighbouring field. */
+export type TextFieldEdge = "inline-start" | "inline-end" | "block-start" | "block-end";
+
 export type TextFieldType = "text" | "email" | "number" | "password" | "search" | "tel" | "url";
 
 interface TextFieldAppearance {
@@ -16,6 +19,8 @@ interface TextFieldAppearance {
   leadingIcon?: ReactNode;
   interactiveLeadingIcon?: boolean;
   trailingIcon?: ReactNode;
+  /** Edges joined to neighbouring fields in a connected group, which get small corners. */
+  connectedEdges?: ReadonlyArray<TextFieldEdge>;
 }
 
 export interface SingleLineTextFieldProps
@@ -39,6 +44,7 @@ export function TextField({
   "aria-disabled": ariaDisabled,
   "aria-invalid": ariaInvalid,
   className,
+  connectedEdges = [],
   dir,
   disabled,
   error,
@@ -95,6 +101,7 @@ export function TextField({
           ...(leadingIcon ? ["with-leading-icon"] : []),
           ...(trailingIcon ? ["with-trailing-icon"] : []),
           ...(placeholder ? ["with-placeholder"] : []),
+          ...connectedEdges.map((edge) => `connected-${edge}`),
         ],
         extra: className ?? "",
       })}

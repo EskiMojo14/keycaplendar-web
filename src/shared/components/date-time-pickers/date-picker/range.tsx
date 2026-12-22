@@ -269,6 +269,7 @@ function DateRangePickerContent({
           <div {...bem({ element: "input" })}>
             <TextField
               label={copy.range.startDate}
+              connectedEdges={["inline-end"]}
               variant={textFieldVariant}
               leadingIcon={leadingIcon}
               value={startText}
@@ -284,6 +285,7 @@ function DateRangePickerContent({
             />
             <TextField
               label={copy.range.endDate}
+              connectedEdges={["inline-start"]}
               variant={textFieldVariant}
               leadingIcon={leadingIcon}
               value={endText}

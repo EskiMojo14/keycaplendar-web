@@ -167,34 +167,38 @@ export function KitPriceDialog({ form, index, onClose }: KitPriceDialogProps) {
                   />
                 )}
               </f.Field>
-              <f.Field of={draft} path={["amount"]}>
-                {(field) => (
-                  <TextField
-                    variant="outlined"
-                    label={copy.fields.kitAmount}
-                    name={field.props.name}
-                    ref={field.props.ref}
-                    inputMode="decimal"
-                    value={String(field.input ?? "")}
-                    onChange={(event) => field.onChange(event.currentTarget.value)}
-                    required
-                    error={f.getDeepError(draft, { path: ["amount"] }) ?? undefined}
-                  />
-                )}
-              </f.Field>
-              <f.Field of={draft} path={["currency"]}>
-                {(field) => (
-                  <TextField
-                    variant="outlined"
-                    {...field.props}
-                    label={copy.fields.kitCurrency}
-                    supportingText={copy.fields.kitCurrencyExample}
-                    value={field.input}
-                    required
-                    error={f.getDeepError(draft, { path: ["currency"] }) ?? undefined}
-                  />
-                )}
-              </f.Field>
+              <div className="keyset-form__kit-price-amount">
+                <f.Field of={draft} path={["amount"]}>
+                  {(field) => (
+                    <TextField
+                      variant="outlined"
+                      label={copy.fields.kitAmount}
+                      connectedEdges={["inline-end"]}
+                      name={field.props.name}
+                      ref={field.props.ref}
+                      inputMode="decimal"
+                      value={String(field.input ?? "")}
+                      onChange={(event) => field.onChange(event.currentTarget.value)}
+                      required
+                      error={f.getDeepError(draft, { path: ["amount"] }) ?? undefined}
+                    />
+                  )}
+                </f.Field>
+                <f.Field of={draft} path={["currency"]}>
+                  {(field) => (
+                    <TextField
+                      variant="outlined"
+                      {...field.props}
+                      label={copy.fields.kitCurrency}
+                      connectedEdges={["inline-start"]}
+                      supportingText={copy.fields.kitCurrencyExample}
+                      value={field.input}
+                      required
+                      error={f.getDeepError(draft, { path: ["currency"] }) ?? undefined}
+                    />
+                  )}
+                </f.Field>
+              </div>
               <f.Field of={draft} path={["listing_ref"]}>
                 {(field) => (
                   <AutocompleteField

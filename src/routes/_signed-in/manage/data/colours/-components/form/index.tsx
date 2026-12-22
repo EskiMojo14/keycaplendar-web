@@ -196,41 +196,46 @@ export function ColourForm({ supabase, systems, original, onClose }: ColourFormP
               }}
             >
               {/* Fields must remain enabled during validation so Formisch can focus errors. */}
-              <f.Field of={form} path={["system_name"]}>
-                {(field) => (
-                  <AutocompleteField
-                    label={copy.system}
-                    variant="outlined"
-                    ref={field.props.ref}
-                    options={options}
-                    value={field.input ?? ""}
-                    onValueChange={(value) => {
-                      field.onChange(value);
-                      void suggestHex.lookUp();
-                    }}
-                    required
-                    disabled={mutation.isPending}
-                    error={f.getDeepError(form, { path: ["system_name"] }) ?? undefined}
-                  />
-                )}
-              </f.Field>
-              <f.Field of={form} path={["code"]}>
-                {(field) => (
-                  <TextField
-                    {...field.props}
-                    onBlur={() => {
-                      field.props.onBlur();
-                      void suggestHex.lookUp();
-                    }}
-                    variant="outlined"
-                    label={copy.code}
-                    required
-                    disabled={mutation.isPending}
-                    value={field.input}
-                    error={f.getDeepError(form, { path: ["code"] }) ?? undefined}
-                  />
-                )}
-              </f.Field>
+              {/* The system and code together identify the colour. */}
+              <div className="data-management-form__connected">
+                <f.Field of={form} path={["system_name"]}>
+                  {(field) => (
+                    <AutocompleteField
+                      label={copy.system}
+                      connectedEdges={["block-end"]}
+                      variant="outlined"
+                      ref={field.props.ref}
+                      options={options}
+                      value={field.input ?? ""}
+                      onValueChange={(value) => {
+                        field.onChange(value);
+                        void suggestHex.lookUp();
+                      }}
+                      required
+                      disabled={mutation.isPending}
+                      error={f.getDeepError(form, { path: ["system_name"] }) ?? undefined}
+                    />
+                  )}
+                </f.Field>
+                <f.Field of={form} path={["code"]}>
+                  {(field) => (
+                    <TextField
+                      {...field.props}
+                      onBlur={() => {
+                        field.props.onBlur();
+                        void suggestHex.lookUp();
+                      }}
+                      variant="outlined"
+                      label={copy.code}
+                      connectedEdges={["block-start"]}
+                      required
+                      disabled={mutation.isPending}
+                      value={field.input}
+                      error={f.getDeepError(form, { path: ["code"] }) ?? undefined}
+                    />
+                  )}
+                </f.Field>
+              </div>
               <f.Field of={form} path={["hex"]}>
                 {(field) => {
                   const { onBlur, onChange: _onChange, ...fieldProps } = field.props;

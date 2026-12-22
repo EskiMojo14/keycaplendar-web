@@ -49,7 +49,12 @@
 
 .data-management-form {
   display: grid;
-  gap: 1rem;
+  gap: var(--text-field-spacing);
+
+  &__connected {
+    display: grid;
+    gap: var(--text-field-connected-spacing);
+  }
 }
 
 .data-management-colour-swatch {

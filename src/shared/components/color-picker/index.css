@@ -2,7 +2,7 @@
   --color-slider-state-size: 40px;
 
   display: grid;
-  gap: 16px;
+  gap: var(--text-field-spacing);
   inline-size: calc(280px + var(--color-slider-state-size));
   max-inline-size: 100%;
   min-inline-size: 0;
