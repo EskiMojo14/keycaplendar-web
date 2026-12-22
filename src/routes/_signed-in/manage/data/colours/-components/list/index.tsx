@@ -12,8 +12,7 @@ import { EmptyState } from "#/shared/components/empty-state";
 import { List, ListItem } from "#/shared/components/list";
 import { MdSymbol } from "#/shared/components/symbol";
 import { Tab, TabList, TabPanel, TabPanels, Tabs } from "#/shared/components/tabs";
-
-import { sortByRainbow } from "./rainbow";
+import { sortByRainbow } from "#/shared/lib/palette/rainbow";
 
 interface ColourSystemsListProps {
   systems: ReadonlyArray<ColourSystem>;

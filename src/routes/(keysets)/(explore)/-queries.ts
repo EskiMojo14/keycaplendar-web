@@ -6,6 +6,7 @@ import type { KeysetSortBy } from "#/routes/(keysets)/-components/keyset-sort";
 import { keysetResultsOptions } from "#/routes/(keysets)/-result-queries";
 import type { SortSelection } from "#/shared/components/sort-modal";
 import { keysetQueryRoots } from "#/shared/lib/keyset-query-keys";
+import { sortByRainbow } from "#/shared/lib/palette/rainbow";
 import { batchQuery } from "#/shared/lib/supabase-pagination";
 import type { UserKeysetCategory } from "#/shared/lib/user-keysets";
 import type { AppSupabaseClient } from "#types/supabase";
@@ -25,12 +26,16 @@ export function catalogueColourOptions(supabase: AppSupabaseClient) {
         .order("system_name")
         .order("code");
       const colours = await batchQuery(query, signal);
-      return colours.map(({ system_name, code, hex }) => ({
-        value: JSON.stringify([system_name, code]),
-        label: code,
-        group: system_name,
-        hex,
-      }));
+      // Keep systems alphabetical, with each system's colours in rainbow order.
+      const systems = Map.groupBy(colours, (colour) => colour.system_name);
+      return Array.from(systems.values(), sortByRainbow)
+        .flat()
+        .map(({ system_name, code, hex }) => ({
+          value: JSON.stringify([system_name, code]),
+          label: code,
+          group: system_name,
+          hex,
+        }));
     },
   });
 }
