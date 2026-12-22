@@ -77,10 +77,6 @@
     block-size: 20px;
     border: 1px solid var(--md-sys-color-outline);
     border-radius: 50%;
-
-    &--empty {
-      border: 0;
-    }
   }
 
   &__chips {

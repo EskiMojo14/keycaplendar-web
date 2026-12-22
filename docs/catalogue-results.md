@@ -77,7 +77,10 @@ is URL-backed and combines with the other filters before counts and pagination.
 Signed-in users can filter to favourites, bought sets, or their union. These
 URL-backed chips combine with other filters and still exclude hidden sets.
 Signed-out visitors ignore the saved-set selection until they sign in.
-The colour filter groups linked colours by system.
+The colour filter groups linked colours by system, alphabetically. Within each
+system, colours follow the rainbow order described for colour management in
+[Tabs](tabs.md); `sortByRainbow` in `src/shared/lib/palette/rainbow.ts` implements it. Each option shows its hex swatch, or a paint-fill icon when it
+has no hex.
 Each selection identifies both its system and code; identical codes in different
 systems are distinct. Some matches at least one selection and Every matches all
 selections. No selected colours leaves results unrestricted in either mode.
