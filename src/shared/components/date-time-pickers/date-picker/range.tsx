@@ -5,6 +5,7 @@ import BEMHelper from "react-bem-helper";
 import { Button } from "#/shared/components/buttons/button";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { Dialog } from "#/shared/components/dialog";
+import { UnmarkedFields } from "#/shared/components/field-requirements";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field";
 import type { SingleLineTextFieldProps } from "#/shared/components/text-field";
@@ -64,7 +65,7 @@ export function DateRangePicker({ open, ...props }: DateRangePickerProps) {
       aria-label={copy.rangeTitle}
       onClose={() => props.onOpenChange(false)}
     >
-      {open && <DateRangePickerContent {...props} />}
+      <UnmarkedFields>{open && <DateRangePickerContent {...props} />}</UnmarkedFields>
     </Dialog>
   );
 }

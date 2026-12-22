@@ -2,6 +2,8 @@ import { useState } from "react";
 import { expect, test } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
+import { ColorPicker } from "#/shared/components/color-picker";
+import { ModalDatePicker } from "#/shared/components/date-time-pickers/date-picker";
 import { ImpreciseDatePicker } from "#/shared/components/date-time-pickers/imprecise-date-picker";
 import { TextField } from "#/shared/components/text-field";
 
@@ -100,4 +102,25 @@ test("composite fields keep their requirement text while their parts become requ
   await expect
     .element(page.getByRole("combobox", { name: "Month" }))
     .toHaveAccessibleDescription(/^Optional/);
+});
+
+test("picker helper fields are not marked as form fields", async () => {
+  await page.render(
+    <FieldRequirements marking="optional">
+      <ColorPicker label="Seed colour" value="#336699" onValueChange={() => {}} />
+      <ModalDatePicker open value="2026-12-02" onOpenChange={() => {}} onValueChange={() => {}} />
+    </FieldRequirements>,
+  );
+
+  await expect
+    .element(page.getByRole("textbox", { name: "Hex colour" }))
+    .not.toHaveAccessibleDescription(/Optional/);
+  await expect
+    .element(page.getByRole("spinbutton", { name: "Tone" }))
+    .not.toHaveAccessibleDescription(/Optional/);
+
+  await userEvent.click(page.getByRole("button", { name: "Switch to text input" }));
+  await expect
+    .element(page.getByRole("textbox", { name: "Date" }))
+    .not.toHaveAccessibleDescription(/Optional/);
 });
