@@ -52,3 +52,18 @@ export const Grouped = meta.story({
     await expect(canvas.getByRole("button", { name: "Edit No swatch Unspecified" })).toBeVisible();
   },
 });
+
+export const ItemPalettes = meta.story({
+  args: {
+    colours: [
+      ["Beige", "#d6c3a3"],
+      ["Black", "#000000"],
+      ["Blue", "#2196f3"],
+      ["Green", "#4caf50"],
+      ["Orange", "#ff9800"],
+      ["Pink", "#e91e63"],
+      ["White", "#ffffff"],
+      ["Yellow", "#ffeb3b"],
+    ].map(([code = "", hex = null]) => ({ ...colour, system_name: "Generic", code, hex })),
+  },
+});

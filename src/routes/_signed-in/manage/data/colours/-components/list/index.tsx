@@ -117,24 +117,21 @@ export function ColourList({ colours, onEdit, onDelete }: ColourListProps) {
 }
 
 function ColourGroupList({ colours, onEdit, onDelete }: ColourListProps) {
-  const extendedColorHexes = new Set<string>();
+  const paletteHexes = new Set<string>();
   for (const colour of colours) {
-    if (colour.hex) extendedColorHexes.add(colour.hex.slice(1));
+    if (colour.hex) paletteHexes.add(colour.hex.slice(1));
   }
   return (
     <>
-      {Array.from(extendedColorHexes, (hex) => (
-        <link
-          key={hex}
-          rel="stylesheet"
-          href={`/extended-colors/v1/${hex}.css`}
-          precedence="extended-color"
-        />
+      {Array.from(paletteHexes, (hex) => (
+        <link key={hex} rel="stylesheet" href={`/palettes/v1/${hex}.css`} precedence="palette" />
       ))}
       <List {...listBem()}>
         {colours.map((colour) => (
           <ListItem
             key={colour.code}
+            // Each colour themes its own item, so its actions preview the colour.
+            data-palette={colour.hex?.slice(1)}
             supporting={colour.hex ?? undefined}
             leading={
               colour.hex ? (
@@ -151,8 +148,6 @@ function ColourGroupList({ colours, onEdit, onDelete }: ColourListProps) {
               <>
                 <IconButton
                   width="narrow"
-                  className="data-management-colour-edit-button"
-                  data-extended-color={colour.hex?.slice(1)}
                   icon={<MdSymbol>edit</MdSymbol>}
                   tooltip={dataCopy.edit}
                   tooltipAsLabel={false}
