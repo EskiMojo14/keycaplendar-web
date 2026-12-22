@@ -58,6 +58,12 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
   open and update its status when its state changes. A workflow adds authored
   pull requests and keeps their status in step with their draft state; check
   that it did.
+- For pull requests and issues with visible changes, capture real screenshots or
+  short videos (for example from Storybook) and upload them with `gh`'s
+  `--attach` flag on `gh pr create`, `gh pr edit` or `gh pr comment`. Reference
+  each local file in the body, such as `![Outlined field](./shot.png)`, and
+  `gh` replaces the path with the uploaded URL. Add alt text with
+  `--attach './shot.png#Alt text'`.
 
 ## Generated files
 
