@@ -1,5 +1,7 @@
 .snackbar-host {
   position: absolute;
+  /* Pin the host, so its in-flow position cannot place its hidden announcement beyond the page. */
+  inset: 0 auto auto 0;
 }
 
 .snackbar {
