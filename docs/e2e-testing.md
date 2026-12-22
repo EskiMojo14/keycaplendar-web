@@ -30,10 +30,12 @@ project uses the Supabase CLI's experimental managed stacks, enabled under
 `experimental.stack` in `supabase/config.jsonc`, which can run several named
 stacks from one config.
 
-`e2e/start-supabase.ts` starts the stack on ports beside the development
-stack's, from 55320 up, leaves out services the tests do not use, and starts
-every service at once so tests do not wait for a cold start. It applies the
-migrations without seeds. The stack keeps its ports and data between runs.
+`e2e/start-supabase.ts` starts the stack on its own ports, from 25320 up. They
+are below the ephemeral port ranges of Linux and macOS, so an outgoing
+connection cannot already hold one when the stack starts. It leaves out
+services the tests do not use, and starts every service at once so tests do
+not wait for a cold start. It applies the migrations without seeds. The stack
+keeps its ports and data between runs.
 
 The Supabase CLI ties each stack to the Git branch it was started on, and
 finds a stack by name only on that branch. `resolveLocalStack` in
