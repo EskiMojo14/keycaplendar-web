@@ -27,6 +27,7 @@ const supabase = createClient<Database>("https://colours.storybook.test", "story
 });
 const system = { name: "Example", is_generic: false, created_at: "2026-01-01T00:00:00Z" };
 const gmk = { name: "GMK", is_generic: false, created_at: "2026-01-01T00:00:00Z" };
+const pantone = { name: "Pantone", is_generic: false, created_at: "2026-01-01T00:00:00Z" };
 /** Receives the body of each colour the stories create. */
 const saved = fn();
 const colour = {
@@ -79,7 +80,7 @@ function ManageDialogsStory() {
 const meta = preview.meta({
   title: "Features/Manage/Colours/Form",
   component: ColourForm,
-  args: { supabase, systems: [system, gmk], onClose: fn() },
+  args: { supabase, systems: [system, gmk, pantone], onClose: fn() },
   argTypes: {
     supabase: { control: false },
     systems: { control: false },
@@ -217,6 +218,31 @@ export const LookupError = meta.story({
     await waitFor(() => expect(lookUpColourHexFn).toHaveBeenCalled());
     await expect(canvas.getByText("Optional, e.g. abc or ff0000")).toBeVisible();
     await expect(canvas.getByRole("textbox", { name: "Hex colour" })).toHaveValue("");
+  },
+});
+
+export const StandardisesCode = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(canvas.getByRole("combobox", { name: "Colour system" }), "Pantone");
+    await userEvent.click(await canvas.findByRole("option", { name: "Pantone" }));
+    const code = canvas.getByRole("textbox", { name: "Colour code" });
+    await expect(code).toHaveAccessibleDescription("e.g. 100 C");
+    await userEvent.type(code, "pms 100c");
+    await userEvent.tab();
+    await expect(code).toHaveValue("100 C");
+  },
+});
+
+export const InvalidCode = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(canvas.getByRole("combobox", { name: "Colour system" }), "Pantone");
+    await userEvent.click(await canvas.findByRole("option", { name: "Pantone" }));
+    const code = canvas.getByRole("textbox", { name: "Colour code" });
+    await userEvent.type(code, "100");
+    await userEvent.click(canvas.getByRole("button", { name: "Create" }));
+    await waitFor(() => expect(code).toHaveFocus());
+    await expect(code).toHaveValue("100");
+    await expect(canvas.getByText("Enter a Pantone code, such as 100 C")).toBeVisible();
   },
 });
 

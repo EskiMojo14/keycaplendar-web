@@ -9,6 +9,9 @@ export const editColour = "Edit colour";
 export const editSystem = "Edit colour system";
 export const nameLabel = "Name";
 export const code = "Colour code";
+export const codeHint = (example: string) => `e.g. ${example}`;
+export const invalidCode = (systemName: string, example: string) =>
+  `Enter a ${systemName} code, such as ${example}`;
 export const colour = "Colour";
 export const system = "Colour system";
 export const hex = "Hex colour";

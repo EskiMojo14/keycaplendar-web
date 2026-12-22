@@ -18,6 +18,7 @@ import { Dialog, DialogContent } from "#/shared/components/dialog";
 import { FieldRequirements } from "#/shared/components/field-requirements";
 import { TextField } from "#/shared/components/text-field";
 import { AutocompleteField } from "#/shared/components/text-field/autocomplete-field";
+import { colourCodeExample, normalizeColourCode } from "#/shared/lib/colour-codes";
 import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
 import { modalClosed, selectModalProps } from "#/shared/store/ui";
 import type { AppSupabaseClient } from "#types/supabase";
@@ -26,7 +27,7 @@ const systemSchema = v.object({
   name: v.pipe(v.string(), v.trim(), v.nonEmpty(copy.required)),
 });
 
-const colourSchema = v.object({
+const colourFields = v.object({
   system_name: v.pipe(v.string(), v.nonEmpty(copy.required)),
   code: v.pipe(v.string(), v.trim(), v.nonEmpty(copy.required)),
   hex: v.pipe(
@@ -36,6 +37,26 @@ const colourSchema = v.object({
     v.transform((value) => (value ? normalizeHex(value) : value)),
   ),
 });
+
+// Codes are saved in their system's standard form, so `100c` and `100 C` are one colour.
+const colourSchema = v.pipe(
+  colourFields,
+  v.forward(
+    v.partialCheck(
+      [["system_name"], ["code"]],
+      (colour) => normalizeColourCode(colour).success,
+      (issue) => {
+        const { system_name } = issue.input;
+        return copy.invalidCode(system_name, colourCodeExample(system_name) ?? "");
+      },
+    ),
+    ["code"],
+  ),
+  v.transform((colour) => {
+    const normalized = normalizeColourCode(colour);
+    return normalized.success ? { ...colour, code: normalized.code } : colour;
+  }),
+);
 
 interface ColourDialogsProps {
   supabase: AppSupabaseClient;
@@ -159,6 +180,19 @@ export function ColourForm({ supabase, systems, original, onClose }: ColourFormP
   });
   const options = systems.map((system) => ({ value: system.name, label: system.name }));
   const suggestHex = useHexSuggestion(form, systems);
+
+  /** Shows a valid code in its system's standard form, such as `100c` as `100 C`. */
+  function standardiseCode() {
+    const code = f.getInput(form, { path: ["code"] }) ?? "";
+    const normalized = normalizeColourCode({
+      system_name: f.getInput(form, { path: ["system_name"] }) ?? "",
+      code,
+    });
+    if (normalized.success && normalized.code && normalized.code !== code) {
+      f.setInput(form, { path: ["code"], input: normalized.code });
+    }
+  }
+
   return (
     <Dialog
       open
@@ -209,6 +243,7 @@ export function ColourForm({ supabase, systems, original, onClose }: ColourFormP
                       value={field.input ?? ""}
                       onValueChange={(value) => {
                         field.onChange(value);
+                        standardiseCode();
                         void suggestHex.lookUp();
                       }}
                       required
@@ -223,10 +258,12 @@ export function ColourForm({ supabase, systems, original, onClose }: ColourFormP
                       {...field.props}
                       onBlur={() => {
                         field.props.onBlur();
+                        standardiseCode();
                         void suggestHex.lookUp();
                       }}
                       variant="outlined"
                       label={copy.code}
+                      supportingText={codeHint(f.getInput(form, { path: ["system_name"] }) ?? "")}
                       connectedEdges={["block-start"]}
                       required
                       disabled={mutation.isPending}
@@ -263,6 +300,11 @@ export function ColourForm({ supabase, systems, original, onClose }: ColourFormP
 }
 
 type ColourFormStore = f.FormStore<typeof colourSchema>;
+
+function codeHint(systemName: string) {
+  const example = colourCodeExample(systemName);
+  return example === undefined ? undefined : copy.codeHint(example);
+}
 
 function keyOf(colour: { system_name: string; code: string }) {
   return JSON.stringify([colour.system_name, colour.code]);
@@ -349,7 +391,7 @@ function useHexSuggestion(form: ColourFormStore, systems: ReadonlyArray<ColourSy
    */
   async function settledHex(validated: string) {
     await lookUp();
-    const result = v.safeParse(colourSchema.entries.hex, current().hex);
+    const result = v.safeParse(colourFields.entries.hex, current().hex);
     return result.success ? result.output : validated;
   }
 
