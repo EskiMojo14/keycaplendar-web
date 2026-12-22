@@ -4,7 +4,8 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) max-content;
   align-items: start;
-  gap: 12px;
+  /* The month or quarter and year fields are connected. */
+  gap: 12px var(--text-field-connected-spacing);
   min-inline-size: 0;
   margin: 0;
   padding: 0;

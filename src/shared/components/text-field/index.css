@@ -1,3 +1,9 @@
+/* MD3 Expressive spacing between neighbouring fields, standard and connected. */
+:root {
+  --text-field-spacing: 20px;
+  --text-field-connected-spacing: 2px;
+}
+
 .text-field {
   --text-field-container-base: transparent;
   --text-field-container-color: var(--text-field-container-base);
@@ -73,6 +79,30 @@
   }
 
   /* Icons keep 16px from the container edge and from the text. */
+  /*
+   * Connected groups keep large outer corners and small corners where fields meet. Layouts whose
+   * connections change with their size set these corner properties from their own CSS instead.
+   */
+  &--connected-inline-start {
+    --text-field-start-start-radius: var(--md-sys-shape-extra-small);
+    --text-field-end-start-radius: var(--md-sys-shape-extra-small);
+  }
+
+  &--connected-inline-end {
+    --text-field-start-end-radius: var(--md-sys-shape-extra-small);
+    --text-field-end-end-radius: var(--md-sys-shape-extra-small);
+  }
+
+  &--connected-block-start {
+    --text-field-start-start-radius: var(--md-sys-shape-extra-small);
+    --text-field-start-end-radius: var(--md-sys-shape-extra-small);
+  }
+
+  &--connected-block-end {
+    --text-field-end-start-radius: var(--md-sys-shape-extra-small);
+    --text-field-end-end-radius: var(--md-sys-shape-extra-small);
+  }
+
   &--with-leading-icon {
     --text-field-label-start: 56px;
   }
@@ -203,7 +233,10 @@
     gap: 16px;
     min-inline-size: 0;
     padding-inline: var(--text-field-start-space) var(--text-field-end-space);
-    border-radius: var(--md-sys-shape-large);
+    border-start-start-radius: var(--text-field-start-start-radius, var(--md-sys-shape-large));
+    border-start-end-radius: var(--text-field-start-end-radius, var(--md-sys-shape-large));
+    border-end-start-radius: var(--text-field-end-start-radius, var(--md-sys-shape-large));
+    border-end-end-radius: var(--text-field-end-end-radius, var(--md-sys-shape-large));
     background: var(--text-field-container-color);
     cursor: var(--text-field-cursor);
     transition: background-color var(--md-sys-motion-spring-fast-effects-duration)

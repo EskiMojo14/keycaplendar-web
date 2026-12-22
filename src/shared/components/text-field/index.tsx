@@ -9,5 +9,6 @@ export type {
   MultilineTextFieldProps,
   SingleLineTextFieldProps,
   TextFieldProps,
+  TextFieldEdge,
   TextFieldType,
 } from "./text-field";

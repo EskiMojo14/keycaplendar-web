@@ -60,7 +60,7 @@
   &__pickers {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 1.5rem;
+    gap: var(--text-field-spacing);
     padding: 1rem 0.25rem 0.25rem;
   }
 

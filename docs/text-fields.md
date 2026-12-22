@@ -98,6 +98,41 @@ label kept floating even when unfocused. Omitted or empty placeholders allow the
 resting, un-floated label. Keep labels brief; narrow layouts truncate visual labels
 but retain their full accessible name. Supporting/error text wraps.
 
+## Spacing and connected fields
+
+Separate neighbouring fields by `--text-field-spacing` (20px) in both
+directions. Connect up to three closely related fields, such as a month and
+year, by placing them `--text-field-connected-spacing` (2px) apart and setting
+`connectedEdges` on each field to the sides that meet a neighbour:
+
+```tsx
+<div style={{ display: "flex", gap: "var(--text-field-connected-spacing)" }}>
+  <TextField label="Month" connectedEdges={["inline-end"]} />
+  <TextField label="Year" connectedEdges={["inline-start"]} />
+</div>
+```
+
+Connected edges use extra-small (4px) corners; outer corners stay large.
+Edges are `inline-start`, `inline-end`, `block-start` and `block-end`, so a
+middle field in a group of three sets both sides.
+
+Each layout sets its own edges. When a group wraps or stacks at some widths,
+set the corner properties `--text-field-start-start-radius`,
+`--text-field-start-end-radius`, `--text-field-end-start-radius` and
+`--text-field-end-end-radius` from the layout's CSS instead of passing
+`connectedEdges`, and reset them to `initial` where the fields separate. The
+keyset form's profile, colourway and revision row does this: connected side by
+side, and separate fields 20px apart once stacked, where the add profile button
+falls between them.
+
+Connected groups:
+
+- `ImpreciseDatePicker`: month or quarter and year.
+- `DateRangePicker` text entry: start and end dates.
+- Colour dialog: colour system and code.
+- Kit price dialog: amount and currency.
+- Keyset form: profile, colourway and revision, while in one row.
+
 ## Multiline fields
 
 ```tsx

@@ -30,7 +30,7 @@
 .keyset-form__listing-dialog,
 .keyset-form__kit-price-dialog {
   display: grid;
-  gap: 1rem;
+  gap: var(--text-field-spacing);
   min-inline-size: 0;
 
   > * {
@@ -45,6 +45,17 @@
 
   @media (min-width: 48rem) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* The amount and currency together make one price. */
+.keyset-form__kit-price-amount {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--text-field-connected-spacing);
+
+  > .text-field {
+    inline-size: 100%;
   }
 }
 
@@ -99,20 +110,40 @@
     }
   }
 
+  /* The profile, colorway and revision make up the name, so they're connected in one row. */
   &__name-fields {
+    --small: var(--md-sys-shape-extra-small);
+
     display: grid;
     grid-template-columns: fit-content(35%) minmax(0, 1fr) fit-content(35%);
-    gap: 1rem;
+    gap: var(--text-field-connected-spacing);
 
     > * {
       min-inline-size: 0;
+    }
+
+    > :first-child {
+      --text-field-start-end-radius: var(--small);
+      --text-field-end-end-radius: var(--small);
+    }
+
+    > :nth-child(2) {
+      --text-field-start-start-radius: var(--small);
+      --text-field-start-end-radius: var(--small);
+      --text-field-end-start-radius: var(--small);
+      --text-field-end-end-radius: var(--small);
+    }
+
+    > :last-child {
+      --text-field-start-start-radius: var(--small);
+      --text-field-end-start-radius: var(--small);
     }
   }
 
   &__date-link-fields {
     display: grid;
     grid-template-columns: max-content minmax(0, 1fr);
-    gap: 1rem;
+    gap: var(--text-field-spacing);
 
     > * {
       inline-size: 100%;
@@ -123,7 +154,7 @@
   &__specification-fields {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
+    gap: var(--text-field-spacing);
 
     > * {
       inline-size: 100%;
@@ -135,7 +166,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) max-content;
     align-items: start;
-    gap: 1rem;
+    gap: var(--text-field-spacing);
 
     > * {
       min-inline-size: 0;
@@ -146,7 +177,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) max-content;
     align-items: end;
-    gap: 1rem;
+    gap: var(--text-field-spacing);
 
     > * {
       min-inline-size: 0;
@@ -185,7 +216,7 @@
   &__palette-fields {
     display: flex;
     flex-wrap: wrap;
-    gap: 1rem;
+    gap: var(--text-field-spacing);
     margin-block: 1rem;
 
     > * {
@@ -275,14 +306,14 @@
 
   &__section-content {
     display: grid;
-    gap: 1rem;
+    gap: var(--text-field-spacing);
     container: keyset-section / inline-size;
   }
 
   &__shipping-fields {
     display: grid;
     grid-template-columns: max-content minmax(0, 1fr);
-    gap: 1rem;
+    gap: var(--text-field-spacing);
   }
 
   &__shipped {
@@ -302,7 +333,7 @@
   &__eta-fields {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
+    gap: var(--text-field-spacing);
   }
 
   &__colorway {
@@ -421,6 +452,19 @@
   }
 
   @container keyset-form (inline-size < 40rem) {
+    /* Stacked, the add profile button sits between the fields, so they stand apart instead. */
+    &__name-fields {
+      gap: var(--text-field-spacing);
+
+      /* Matches the specificity of the connected corners above. */
+      > :nth-child(n) {
+        --text-field-start-start-radius: initial;
+        --text-field-start-end-radius: initial;
+        --text-field-end-start-radius: initial;
+        --text-field-end-end-radius: initial;
+      }
+    }
+
     &__name-fields,
     &__specification-fields,
     &__designer-status-fields,

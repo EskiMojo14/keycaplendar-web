@@ -113,6 +113,7 @@ export function ImpreciseDatePicker({
             onValueChange={(period) => updateParts({ ...parts, period })}
             disabled={disabled}
             required={periodRequired}
+            connectedEdges={["inline-end"]}
           />
         )}
         <TextField
@@ -133,6 +134,7 @@ export function ImpreciseDatePicker({
           aria-describedby={message ? messageId : undefined}
           disabled={disabled}
           required={yearRequired}
+          connectedEdges={precision === "year" ? [] : ["inline-start"]}
         />
       </FieldRequirementScope>
       <p {...bem({ element: "message" })} id={messageId} aria-live="polite">

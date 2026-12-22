@@ -655,7 +655,8 @@ dialog:is(.date-picker-dialog, .date-range-dialog) {
   &__input {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+    /* The start and end dates are connected. */
+    gap: var(--text-field-connected-spacing);
     padding: 16px 24px;
   }
 
