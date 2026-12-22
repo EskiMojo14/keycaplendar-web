@@ -1,0 +1,78 @@
+@import "./-components/review-subject-list/index.css";
+@import "./-components/review-subject-detail/index.css";
+@import "./-components/review-back/index.css";
+@import "./-components/review-type-filters/index.css";
+
+/* The queue fills the window above the footer, so its panes scroll instead of the page. */
+@media (--tablet-large), (--laptop), (--desktop) {
+  .navigation-rail-layout__main:has(> .review-queue) {
+    flex: 1 1 0;
+  }
+}
+
+.review-queue {
+  position: relative;
+  display: grid;
+  gap: 24px;
+  min-inline-size: 0;
+
+  &__title {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  &__list {
+    display: grid;
+    align-content: start;
+    gap: 16px;
+    min-inline-size: 0;
+  }
+
+  /* One pane at a time below the expanded width: the list, or the open item. */
+  @media (--phone), (--tablet-small) {
+    &--open > &__list,
+    &:not(&--open) > &__detail {
+      display: none;
+    }
+  }
+
+  /* Both panes show from the expanded width, each scrolling on its own within the window. */
+  @media (--tablet-large), (--laptop), (--desktop) {
+    grid-template-columns: minmax(18rem, 2fr) 3fr;
+    grid-template-rows: minmax(0, 1fr);
+    flex: 1;
+    min-block-size: 20rem;
+    /* Otherwise the list's height sets the page's minimum, and the page scrolls. */
+    contain: size;
+
+    /* The filters stay above the list's own scroll container. */
+    &__list {
+      grid-template-rows: auto minmax(0, 1fr);
+      min-block-size: 0;
+
+      /* Lines up with the list inside the scroll container's padding. */
+      > .review-type-filters {
+        padding-inline: 4px;
+      }
+    }
+
+    &__subjects,
+    &__detail {
+      min-block-size: 0;
+      overflow: auto;
+      overscroll-behavior: contain;
+      /* Room for focus outlines, which the scroll container would clip. */
+      padding: 4px;
+    }
+
+    &__subjects:has(> .empty-state),
+    &__detail:has(> .empty-state) {
+      display: grid;
+      align-content: safe center;
+    }
+  }
+}

@@ -20,6 +20,7 @@ import { Route as SignedInManageIndexRouteImport } from './routes/_signed-in/man
 import { Route as SignedInManageAdminRouteRouteImport } from './routes/_signed-in/manage/_admin/route'
 import { Route as SignedInManageDataRouteRouteImport } from './routes/_signed-in/manage/data/route'
 import { Route as SignedInManageKeysetsRouteRouteImport } from './routes/_signed-in/manage/keysets/route'
+import { Route as SignedInManageReviewRouteRouteImport } from './routes/_signed-in/manage/review/route'
 import { Route as SignedInMySetsTabRouteImport } from './routes/_signed-in/my-sets/$tab'
 import { Route as cssExtendedColorsV1Char123hexChar125DotcssRouteImport } from './routes/(css)/extended-colors/v1/{$hex}[.]css'
 import { Route as cssHarmonizedColorsV1Char123hexChar125DotcssRouteImport } from './routes/(css)/harmonized-colors/v1/{$hex}[.]css'
@@ -28,6 +29,7 @@ import { Route as keysetsKeysetsIdChar123DisplayNameChar125RouteImport } from '.
 import { Route as SignedInManageDataIndexRouteImport } from './routes/_signed-in/manage/data/index'
 import { Route as SignedInManageKeysetsCreateRouteImport } from './routes/_signed-in/manage/keysets/create'
 import { Route as SignedInManageKeysetsThumbnailCandidatesRouteImport } from './routes/_signed-in/manage/keysets/thumbnail-candidates'
+import { Route as SignedInManageReviewIndexRouteImport } from './routes/_signed-in/manage/review/index'
 import { Route as cssPalettesV1SeedChar123tertiaryChar125DotcssRouteImport } from './routes/(css)/palettes/v1/$seed.{$tertiary}[.]css'
 import { Route as SignedInManageAdminUsersIndexRouteImport } from './routes/_signed-in/manage/_admin/users/index'
 import { Route as SignedInManageDataColoursIndexRouteImport } from './routes/_signed-in/manage/data/colours/index'
@@ -37,6 +39,7 @@ import { Route as SignedInManageDataMaterialsIndexRouteImport } from './routes/_
 import { Route as SignedInManageDataProfilesIndexRouteImport } from './routes/_signed-in/manage/data/profiles/index'
 import { Route as SignedInManageDataVendorsIndexRouteImport } from './routes/_signed-in/manage/data/vendors/index'
 import { Route as SignedInManageKeysetsEditIdRouteImport } from './routes/_signed-in/manage/keysets/edit.$id'
+import { Route as SignedInManageReviewTypeIdRouteImport } from './routes/_signed-in/manage/review/$type/$id'
 
 const SignedInRouteRoute = SignedInRouteRouteImport.update({
   id: '/_signed-in',
@@ -94,6 +97,12 @@ const SignedInManageKeysetsRouteRoute =
     path: '/keysets',
     getParentRoute: () => SignedInManageRouteRoute,
   } as any)
+const SignedInManageReviewRouteRoute =
+  SignedInManageReviewRouteRouteImport.update({
+    id: '/review',
+    path: '/review',
+    getParentRoute: () => SignedInManageRouteRoute,
+  } as any)
 const SignedInMySetsTabRoute = SignedInMySetsTabRouteImport.update({
   id: '/my-sets/$tab',
   path: '/my-sets/$tab',
@@ -139,6 +148,12 @@ const SignedInManageKeysetsThumbnailCandidatesRoute =
     id: '/thumbnail-candidates',
     path: '/thumbnail-candidates',
     getParentRoute: () => SignedInManageKeysetsRouteRoute,
+  } as any)
+const SignedInManageReviewIndexRoute =
+  SignedInManageReviewIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => SignedInManageReviewRouteRoute,
   } as any)
 const cssPalettesV1SeedChar123tertiaryChar125DotcssRoute =
   cssPalettesV1SeedChar123tertiaryChar125DotcssRouteImport.update({
@@ -194,6 +209,12 @@ const SignedInManageKeysetsEditIdRoute =
     path: '/edit/$id',
     getParentRoute: () => SignedInManageKeysetsRouteRoute,
   } as any)
+const SignedInManageReviewTypeIdRoute =
+  SignedInManageReviewTypeIdRouteImport.update({
+    id: '/$type/$id',
+    path: '/$type/$id',
+    getParentRoute: () => SignedInManageReviewRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof SignedInRouteRouteWithChildren
@@ -203,6 +224,7 @@ export interface FileRoutesByFullPath {
   '/statistics/$tab': typeof StatisticsTabRoute
   '/manage/data': typeof SignedInManageDataRouteRouteWithChildren
   '/manage/keysets': typeof SignedInManageKeysetsRouteRouteWithChildren
+  '/manage/review': typeof SignedInManageReviewRouteRouteWithChildren
   '/{-$tab}': typeof keysetsexploreChar123TabChar125Route
   '/my-sets/$tab': typeof SignedInMySetsTabRoute
   '/search/': typeof keysetsSearchIndexRoute
@@ -214,8 +236,10 @@ export interface FileRoutesByFullPath {
   '/manage/keysets/create': typeof SignedInManageKeysetsCreateRoute
   '/manage/keysets/thumbnail-candidates': typeof SignedInManageKeysetsThumbnailCandidatesRoute
   '/manage/data/': typeof SignedInManageDataIndexRoute
+  '/manage/review/': typeof SignedInManageReviewIndexRoute
   '/palettes/v1/$seed/{$tertiary}.css': typeof cssPalettesV1SeedChar123tertiaryChar125DotcssRoute
   '/manage/keysets/edit/$id': typeof SignedInManageKeysetsEditIdRoute
+  '/manage/review/$type/$id': typeof SignedInManageReviewTypeIdRoute
   '/manage/users/': typeof SignedInManageAdminUsersIndexRoute
   '/manage/data/colours/': typeof SignedInManageDataColoursIndexRoute
   '/manage/data/designers/': typeof SignedInManageDataDesignersIndexRoute
@@ -241,8 +265,10 @@ export interface FileRoutesByTo {
   '/manage/keysets/create': typeof SignedInManageKeysetsCreateRoute
   '/manage/keysets/thumbnail-candidates': typeof SignedInManageKeysetsThumbnailCandidatesRoute
   '/manage/data': typeof SignedInManageDataIndexRoute
+  '/manage/review': typeof SignedInManageReviewIndexRoute
   '/palettes/v1/$seed/{$tertiary}.css': typeof cssPalettesV1SeedChar123tertiaryChar125DotcssRoute
   '/manage/keysets/edit/$id': typeof SignedInManageKeysetsEditIdRoute
+  '/manage/review/$type/$id': typeof SignedInManageReviewTypeIdRoute
   '/manage/users': typeof SignedInManageAdminUsersIndexRoute
   '/manage/data/colours': typeof SignedInManageDataColoursIndexRoute
   '/manage/data/designers': typeof SignedInManageDataDesignersIndexRoute
@@ -261,6 +287,7 @@ export interface FileRoutesById {
   '/_signed-in/manage/_admin': typeof SignedInManageAdminRouteRouteWithChildren
   '/_signed-in/manage/data': typeof SignedInManageDataRouteRouteWithChildren
   '/_signed-in/manage/keysets': typeof SignedInManageKeysetsRouteRouteWithChildren
+  '/_signed-in/manage/review': typeof SignedInManageReviewRouteRouteWithChildren
   '/(keysets)/(explore)/{-$tab}': typeof keysetsexploreChar123TabChar125Route
   '/_signed-in/my-sets/$tab': typeof SignedInMySetsTabRoute
   '/(keysets)/search/': typeof keysetsSearchIndexRoute
@@ -272,8 +299,10 @@ export interface FileRoutesById {
   '/_signed-in/manage/keysets/create': typeof SignedInManageKeysetsCreateRoute
   '/_signed-in/manage/keysets/thumbnail-candidates': typeof SignedInManageKeysetsThumbnailCandidatesRoute
   '/_signed-in/manage/data/': typeof SignedInManageDataIndexRoute
+  '/_signed-in/manage/review/': typeof SignedInManageReviewIndexRoute
   '/(css)/palettes/v1/$seed/{$tertiary}.css': typeof cssPalettesV1SeedChar123tertiaryChar125DotcssRoute
   '/_signed-in/manage/keysets/edit/$id': typeof SignedInManageKeysetsEditIdRoute
+  '/_signed-in/manage/review/$type/$id': typeof SignedInManageReviewTypeIdRoute
   '/_signed-in/manage/_admin/users/': typeof SignedInManageAdminUsersIndexRoute
   '/_signed-in/manage/data/colours/': typeof SignedInManageDataColoursIndexRoute
   '/_signed-in/manage/data/designers/': typeof SignedInManageDataDesignersIndexRoute
@@ -292,6 +321,7 @@ export interface FileRouteTypes {
     | '/statistics/$tab'
     | '/manage/data'
     | '/manage/keysets'
+    | '/manage/review'
     | '/{-$tab}'
     | '/my-sets/$tab'
     | '/search/'
@@ -303,8 +333,10 @@ export interface FileRouteTypes {
     | '/manage/keysets/create'
     | '/manage/keysets/thumbnail-candidates'
     | '/manage/data/'
+    | '/manage/review/'
     | '/palettes/v1/$seed/{$tertiary}.css'
     | '/manage/keysets/edit/$id'
+    | '/manage/review/$type/$id'
     | '/manage/users/'
     | '/manage/data/colours/'
     | '/manage/data/designers/'
@@ -330,8 +362,10 @@ export interface FileRouteTypes {
     | '/manage/keysets/create'
     | '/manage/keysets/thumbnail-candidates'
     | '/manage/data'
+    | '/manage/review'
     | '/palettes/v1/$seed/{$tertiary}.css'
     | '/manage/keysets/edit/$id'
+    | '/manage/review/$type/$id'
     | '/manage/users'
     | '/manage/data/colours'
     | '/manage/data/designers'
@@ -349,6 +383,7 @@ export interface FileRouteTypes {
     | '/_signed-in/manage/_admin'
     | '/_signed-in/manage/data'
     | '/_signed-in/manage/keysets'
+    | '/_signed-in/manage/review'
     | '/(keysets)/(explore)/{-$tab}'
     | '/_signed-in/my-sets/$tab'
     | '/(keysets)/search/'
@@ -360,8 +395,10 @@ export interface FileRouteTypes {
     | '/_signed-in/manage/keysets/create'
     | '/_signed-in/manage/keysets/thumbnail-candidates'
     | '/_signed-in/manage/data/'
+    | '/_signed-in/manage/review/'
     | '/(css)/palettes/v1/$seed/{$tertiary}.css'
     | '/_signed-in/manage/keysets/edit/$id'
+    | '/_signed-in/manage/review/$type/$id'
     | '/_signed-in/manage/_admin/users/'
     | '/_signed-in/manage/data/colours/'
     | '/_signed-in/manage/data/designers/'
@@ -464,6 +501,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignedInManageKeysetsRouteRouteImport
       parentRoute: typeof SignedInManageRouteRoute
     }
+    '/_signed-in/manage/review': {
+      id: '/_signed-in/manage/review'
+      path: '/review'
+      fullPath: '/manage/review'
+      preLoaderRoute: typeof SignedInManageReviewRouteRouteImport
+      parentRoute: typeof SignedInManageRouteRoute
+    }
     '/_signed-in/my-sets/$tab': {
       id: '/_signed-in/my-sets/$tab'
       path: '/my-sets/$tab'
@@ -519,6 +563,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/manage/keysets/thumbnail-candidates'
       preLoaderRoute: typeof SignedInManageKeysetsThumbnailCandidatesRouteImport
       parentRoute: typeof SignedInManageKeysetsRouteRoute
+    }
+    '/_signed-in/manage/review/': {
+      id: '/_signed-in/manage/review/'
+      path: '/'
+      fullPath: '/manage/review/'
+      preLoaderRoute: typeof SignedInManageReviewIndexRouteImport
+      parentRoute: typeof SignedInManageReviewRouteRoute
     }
     '/(css)/palettes/v1/$seed/{$tertiary}.css': {
       id: '/(css)/palettes/v1/$seed/{$tertiary}.css'
@@ -582,6 +633,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/manage/keysets/edit/$id'
       preLoaderRoute: typeof SignedInManageKeysetsEditIdRouteImport
       parentRoute: typeof SignedInManageKeysetsRouteRoute
+    }
+    '/_signed-in/manage/review/$type/$id': {
+      id: '/_signed-in/manage/review/$type/$id'
+      path: '/$type/$id'
+      fullPath: '/manage/review/$type/$id'
+      preLoaderRoute: typeof SignedInManageReviewTypeIdRouteImport
+      parentRoute: typeof SignedInManageReviewRouteRoute
     }
   }
 }
@@ -648,10 +706,27 @@ const SignedInManageKeysetsRouteRouteWithChildren =
     SignedInManageKeysetsRouteRouteChildren,
   )
 
+interface SignedInManageReviewRouteRouteChildren {
+  SignedInManageReviewIndexRoute: typeof SignedInManageReviewIndexRoute
+  SignedInManageReviewTypeIdRoute: typeof SignedInManageReviewTypeIdRoute
+}
+
+const SignedInManageReviewRouteRouteChildren: SignedInManageReviewRouteRouteChildren =
+  {
+    SignedInManageReviewIndexRoute: SignedInManageReviewIndexRoute,
+    SignedInManageReviewTypeIdRoute: SignedInManageReviewTypeIdRoute,
+  }
+
+const SignedInManageReviewRouteRouteWithChildren =
+  SignedInManageReviewRouteRoute._addFileChildren(
+    SignedInManageReviewRouteRouteChildren,
+  )
+
 interface SignedInManageRouteRouteChildren {
   SignedInManageAdminRouteRoute: typeof SignedInManageAdminRouteRouteWithChildren
   SignedInManageDataRouteRoute: typeof SignedInManageDataRouteRouteWithChildren
   SignedInManageKeysetsRouteRoute: typeof SignedInManageKeysetsRouteRouteWithChildren
+  SignedInManageReviewRouteRoute: typeof SignedInManageReviewRouteRouteWithChildren
   SignedInManageIndexRoute: typeof SignedInManageIndexRoute
 }
 
@@ -659,6 +734,7 @@ const SignedInManageRouteRouteChildren: SignedInManageRouteRouteChildren = {
   SignedInManageAdminRouteRoute: SignedInManageAdminRouteRouteWithChildren,
   SignedInManageDataRouteRoute: SignedInManageDataRouteRouteWithChildren,
   SignedInManageKeysetsRouteRoute: SignedInManageKeysetsRouteRouteWithChildren,
+  SignedInManageReviewRouteRoute: SignedInManageReviewRouteRouteWithChildren,
   SignedInManageIndexRoute: SignedInManageIndexRoute,
 }
 

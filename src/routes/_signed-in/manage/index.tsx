@@ -13,6 +13,7 @@ import routeStyles from "./index.css?url";
 const manageBem = BEMHelper("manage-destinations");
 const backdrops = {
   data: materialShape("Gem"),
+  review: materialShape("Bun"),
   users: materialShape("Oval"),
 };
 
@@ -50,6 +51,13 @@ function RouteComponent() {
             backdrop={backdrops.data}
             title={copy.editorList.destinations.data.title}
             description={copy.editorList.destinations.data.description}
+          />
+          <DestinationCard
+            to="/manage/review"
+            icon={<MdSymbol>rate_review</MdSymbol>}
+            backdrop={backdrops.review}
+            title={copy.editorList.destinations.review.title}
+            description={copy.editorList.destinations.review.description}
           />
         </div>
       </section>

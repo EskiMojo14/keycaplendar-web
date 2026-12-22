@@ -158,6 +158,28 @@ two-letter code format; it does not identify where an individual keyset was made
 Manufacturer and material lists count direct keyset assignments and profile
 defaults separately. A referenced entry cannot be deleted while either count
 is non-zero, and renaming it cascades to both kinds of assignment.
+
+Editors and admins work through catalogue review issues at `/manage/review`.
+It groups issues by the keyset, vendor, or designer they are about, putting a
+listing's issues with its keyset. The list has a subheading for each type and
+orders each type by most issues, then by name; type filter chips keep their
+choice in the `types` search parameter. The open item is part of the path,
+`/manage/review/$type/$id`, where the ID is a keyset ID or a vendor or designer
+name, and opening another item keeps the filter. Each item links to the page
+where it is fixed.
+
+Editing a record never resolves its issues. An editor dismisses each issue once
+they have checked it, or all of an item's issues at once with **Dismiss all**,
+which deletes them; the snackbar's **Undo** raises them again with their
+original subject, reason, details, and creation time. Deleting a
+keyset, vendor, designer, or listing still deletes its issues, and the legacy
+import still removes `legacy_` issues whose cause it no longer finds.
+
+From the expanded width the list and the open item show side by side, each
+scrolling on its own below the filter chips. Narrower windows show one
+pane at a time, moving between them like other Manage pages, and the app bar's
+back returns from the open item to the list.
+
 The `/manage/users` page additionally
 requires the admin role. Signed-out visitors are sent to sign-in with their
 requested destination; signed-in users without the required role are sent to
@@ -451,7 +473,8 @@ those whose cause it no longer finds.
 The [legacy migration](legacy-migration.md) raises issues alongside the
 records it imports and reports rejected source records separately. It does not
 infer a vendor's country from listing regions or link designer identities to
-accounts. No review screen is implemented yet.
+accounts. Editors work through the issues on the review page at
+`/manage/review`, described above.
 
 ## Keyset colours
 

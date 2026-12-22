@@ -10,6 +10,10 @@ export class ManagePage extends PageObjectModel {
     name: copy.editorList.destinations.data.title,
     exact: true,
   });
+  reviewLink = this.page.getByRole("link", {
+    name: copy.editorList.destinations.review.title,
+    exact: true,
+  });
   usersLink = this.page.getByRole("link", {
     name: copy.adminList.destinations.users.title,
     exact: true,
