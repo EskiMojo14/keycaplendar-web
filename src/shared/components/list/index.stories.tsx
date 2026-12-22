@@ -389,6 +389,42 @@ export const Links = meta.story({
   ),
 });
 
+export const CurrentLink = meta.story({
+  render: ({ variant }) => (
+    <List
+      variant={variant}
+      keyboardNavigation
+      aria-label="Keysets to review"
+      style={{
+        width: "min(400px, 90vw)",
+        background: "var(--md-sys-color-surface-container-low)",
+        padding: 8,
+      }}
+    >
+      <ListItem leading={<MdSymbol>keyboard</MdSymbol>} supporting="Invalid launch date">
+        <ExternalLinkListItemAction href="#gmk-olivia">GMK Olivia</ExternalLinkListItemAction>
+      </ListItem>
+      <ListItem leading={<MdSymbol>keyboard</MdSymbol>} supporting="Price list left in the note">
+        <ExternalLinkListItemAction href="#kat-lich" aria-current="page">
+          KAT Lich
+        </ExternalLinkListItemAction>
+      </ListItem>
+      <ListItem leading={<MdSymbol>keyboard</MdSymbol>} supporting="Thumbnail unavailable">
+        <ExternalLinkListItemAction href="#sa-mizu">SA Mizu</ExternalLinkListItemAction>
+      </ListItem>
+    </List>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("link", { name: "KAT Lich" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await expect(canvas.getByRole("link", { name: "GMK Olivia" })).not.toHaveAttribute(
+      "aria-current",
+    );
+  },
+});
+
 export const Expansion = meta.story({
   render: ({ variant }) => (
     <List

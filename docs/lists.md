@@ -27,6 +27,14 @@ For navigation, put an `ExternalLinkListItemAction href="..."` or typed
 These are real links, including normal Enter, context-menu, and open-in-new-tab
 behavior.
 
+A row whose action has a non-false `aria-current` looks selected: the
+secondary container, large corners and emphasized headline typography of a
+selected option. Use it for the open item of a list-detail view. Typed internal
+links set `aria-current="page"` when they match the current location, so use
+router `activeOptions`, such as `exact` and `includeSearch`, to control
+matching. Set `aria-current` yourself on external links or buttons. This is navigation state, not selection: do not use it in place of a
+selection list.
+
 ## Draggable lists
 
 `DraggableList` renders an ordered collection with a drag handle and delegates
