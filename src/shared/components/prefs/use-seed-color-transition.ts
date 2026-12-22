@@ -33,6 +33,11 @@ async function loadStylesheet(path: string) {
   }
 }
 
+/**
+ * Loads the stylesheets for a seed colour, rejecting only when its palette fails. The harmonised
+ * colours are optional: without them, semantic colours keep their original hues until the
+ * stylesheet the preferences render loads.
+ */
 export async function loadSeedPalette(seedColor: string, accentColor?: string | null) {
   const primary = seedColor.slice(1);
   const accent = accentColor?.slice(1);
@@ -40,7 +45,9 @@ export async function loadSeedPalette(seedColor: string, accentColor?: string | 
     palette: loadStylesheet(
       accent ? `/palettes/v1/${primary}/${accent}.css` : `/palettes/v1/${primary}.css`,
     ),
-    harmonized: loadStylesheet(`/harmonized-colors/v1/${primary}.css`),
+    harmonized: loadStylesheet(`/harmonized-colors/v1/${primary}.css`).catch((error: unknown) => {
+      console.error("Could not load the harmonised colours for the seed colour.", error);
+    }),
   });
 }
 
