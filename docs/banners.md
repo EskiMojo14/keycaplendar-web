@@ -81,8 +81,8 @@ serialized from server rendering.
 
 Banners are full-width strips directly below the top app bar, including its
 tabs, on the app bar's `surface` colour with an `outline-variant` divider below.
-Their content aligns with the main content column at every breakpoint,
-including wide browsing layouts. A full-width strip, rather than an inset card,
+Their content has the same width as the main content column at every
+breakpoint, including wide browsing layouts, rather than MD2's fixed insets. A full-width strip, rather than an inset card,
 keeps them distinct from snackbars.
 
 - **Phones and small tablets**: the banner scrolls away with the content, as in
@@ -97,7 +97,7 @@ In every layout:
 - An optional 40px icon sits on a full-shape backdrop: `secondary-container`,
   or `error-container` for the error tone.
 - The message uses body-medium. One or two text buttons follow it, 8px apart
-  and at least 8px from the end edge, with the primary action last.
+  with the primary action last.
 - On phones and small tablets, the buttons share the message's row only when
   a single line and the buttons fit with 36px between them. Otherwise they wrap
   12px below the message, aligned to the end. Keep messages to two lines.

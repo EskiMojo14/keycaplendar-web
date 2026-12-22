@@ -79,8 +79,8 @@
     /* The message's line padding plus the row gap leaves 12px above wrapped buttons. */
     gap: 2px 36px;
     padding-block: 8px;
-    /* Align the message with the content column; text buttons supply their own end padding. */
-    padding-inline: var(--banner-align) max(8px, var(--banner-align) - 12px);
+    /* Match the page content's width. */
+    padding-inline: var(--banner-align);
 
     /* Wider layouts keep up to three lines of text beside the buttons. */
     @media (--tablet-large), (--laptop), (--desktop) {
