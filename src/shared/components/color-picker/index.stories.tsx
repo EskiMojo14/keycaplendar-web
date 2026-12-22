@@ -54,7 +54,7 @@ export const Outlined = Default.extend({
     await userEvent.clear(field);
     await userEvent.type(field, "#abcdef");
     await expect(args.onValueChange).toHaveBeenLastCalledWith("#abcdef");
-    await expect(field).toHaveValue("#abcdef");
+    await expect(field).toHaveValue("abcdef");
   },
 });
 export const PresetPalette = Default.extend({
@@ -72,7 +72,7 @@ export const GreyPreset = PresetPalette.extend({
       "aria-pressed",
       "true",
     );
-    await expect(canvas.getByRole("textbox", { name: "Hex colour" })).toHaveValue("#9E9E9E");
+    await expect(canvas.getByRole("textbox", { name: "Hex colour" })).toHaveValue("9E9E9E");
   },
 });
 export const BeigePreset = PresetPalette.extend({
@@ -83,7 +83,7 @@ export const BeigePreset = PresetPalette.extend({
       "aria-pressed",
       "true",
     );
-    await expect(canvas.getByRole("textbox", { name: "Hex colour" })).toHaveValue("#D6C3A3");
+    await expect(canvas.getByRole("textbox", { name: "Hex colour" })).toHaveValue("D6C3A3");
   },
 });
 const resetPalette = fn();

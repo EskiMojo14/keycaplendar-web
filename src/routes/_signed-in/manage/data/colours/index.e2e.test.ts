@@ -86,7 +86,7 @@ test("manages colour systems and colours while preserving keyset links until del
     createColour.root.getByText("Enter a three- or six-digit hex colour, such as abc or ff0000"),
   ).toBeVisible();
   await createColour.picker.fill("#123456");
-  await expect(createColour.hex).toHaveValue("#123456");
+  await expect(createColour.hex).toHaveValue("123456");
   await createColour.hex.fill("ABCDEF");
   await expect(createColour.hex).toHaveValue("ABCDEF");
   await createColour.submit.click();
@@ -102,7 +102,7 @@ test("manages colour systems and colours while preserving keyset links until del
   await expect(coloursPage.getEditColourButton(renamedSystem, code)).toBeVisible();
   await coloursPage.getEditColourButton(renamedSystem, code).click();
   const editColour = coloursPage.editColourDialog;
-  await expect(editColour.hex).toHaveValue("#abcdef");
+  await expect(editColour.hex).toHaveValue("abcdef");
   await editColour.code.fill(renamedCode);
   await editColour.hex.clear();
   await editColour.submit.click();
@@ -266,13 +266,14 @@ test("fills the hex of a new colour from the stored lookup", async ({
   await dialog.system.choose(lookupSystem);
   await dialog.code.fill("ab12");
   await dialog.code.blur();
-  await expect(dialog.hex).toHaveValue("#f6f1e7");
+  await expect(dialog.hex).toHaveValue("f6f1e7");
+  // The field describes its "#" prefix before its supporting text.
   await expect(dialog.hex).toHaveAccessibleDescription(
-    joinRequirementText(requirementCopy.optional, copy.hexSuggestedHint(lookupSystem)),
+    `# ${joinRequirementText(requirementCopy.optional, copy.hexSuggestedHint(lookupSystem))}`,
   );
 
   await dialog.hex.fill("#123456");
   await dialog.code.fill("Unknown");
   await dialog.code.blur();
-  await expect(dialog.hex).toHaveValue("#123456");
+  await expect(dialog.hex).toHaveValue("123456");
 });

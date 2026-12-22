@@ -50,7 +50,7 @@ export const Outlined = Default.extend({
     const field = canvas.getByRole("textbox", { name: "Hex colour" });
     await userEvent.type(field, "abc");
     await userEvent.tab();
-    await expect(field).toHaveValue("#aabbcc");
+    await expect(field).toHaveValue("aabbcc");
   },
 });
 export const Invalid = Default.extend({
@@ -64,6 +64,6 @@ export const NormalizesOnBlur = meta.story({
     await userEvent.type(field, "abc");
     await expect(field).toHaveValue("abc");
     await userEvent.tab();
-    await expect(field).toHaveValue("#aabbcc");
+    await expect(field).toHaveValue("aabbcc");
   },
 });

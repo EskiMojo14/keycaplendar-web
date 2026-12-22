@@ -24,6 +24,17 @@ const hexPattern = /^#?(?:[\da-f]{3}|[\da-f]{6})$/i;
 
 export const isHexColor = (value: string) => hexPattern.test(value.trim());
 
+const leadingHash = /^#/;
+
+/** Hex fields show their `#` as a prefix, so the input holds only the digits. */
+export const hexFieldText = (value: string) => value.replace(leadingHash, "");
+
+/** Restores the `#` to a hex field's text, whether or not the editor typed or pasted one. */
+export function hexFromFieldText(text: string): string {
+  const digits = hexFieldText(text);
+  return digits && `#${digits}`;
+}
+
 /** Lowercase `#rrggbb`, expanding shorthand and adding a missing `#`. */
 export function normalizeHex(value: string): string {
   const argb = argbFromHex(value.trim());

@@ -3,8 +3,9 @@
 `ColorField` provides the hex text field and native colour swatch without HCT
 sliders or preset controls. It accepts a text value (including an empty value)
 and reports text edits and native picker selections through `onValueChange`.
-Valid three- or six-digit values accept an optional `#` and normalise to
-lowercase `#rrggbb` on blur. The text field owns form submission and validation;
+The field shows `#` as a prefix and holds only the digits; it restores the `#`
+to the value it reports, whether or not the editor typed or pasted one. Valid
+three- or six-digit values normalise to lowercase `#rrggbb` on blur. The text field owns form submission and validation;
 the swatch has no separate submitted value. An empty or invalid value leaves
 the swatch unfilled.
 Set `variant="outlined"` to use the outlined text-field appearance; the default
@@ -70,7 +71,8 @@ import { ColorPicker } from "#/shared/components/color-picker";
   finite numbers apply immediately; numbers are clamped to the channel range.
   Invalid text reverts on blur.
 - Ranges: hue 0-360, chroma 0-150 and tone 0-100. Fields display up to two
-  decimal places.
+  decimal places. The hex field shows its `#` as a prefix, like `ColorField`,
+  and the hue field shows a `°` suffix.
 
 ## Sliders
 

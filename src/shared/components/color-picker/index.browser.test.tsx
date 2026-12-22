@@ -50,7 +50,7 @@ test("choosing a native color updates the hex field and HCT controls", async () 
   await expect.element(swatch).toHaveValue("#aabbcc");
   await swatch.fill("#ffffff");
   expect(onValueChange).toHaveBeenLastCalledWith("#ffffff");
-  await expect.element(page.getByRole("textbox", { name: "Hex colour" })).toHaveValue("#FFFFFF");
+  await expect.element(page.getByRole("textbox", { name: "Hex colour" })).toHaveValue("FFFFFF");
   await expect.element(page.getByRole("slider", { name: "Tone" })).toHaveValue("100");
 });
 
@@ -75,7 +75,7 @@ test("choosing a preset color keeps the palette open until dismissed", async () 
   await userEvent.keyboard("{Enter}");
 
   expect(onValueChange).toHaveBeenLastCalledWith("#f44336");
-  await expect.element(page.getByRole("textbox", { name: "Hex colour" })).toHaveValue("#F44336");
+  await expect.element(page.getByRole("textbox", { name: "Hex colour" })).toHaveValue("F44336");
   await expect.element(trigger).toBeExpanded();
   await expect.element(redPreset).toBePressed();
   await expect.element(redPreset).toHaveFocus();
@@ -99,7 +99,7 @@ test("choosing beige emits its seed and selects the swatch", async () => {
   await userEvent.click(beige);
   expect(onValueChange).toHaveBeenLastCalledWith("#d6c3a3");
   await expect.element(beige).toBePressed();
-  await expect.element(page.getByRole("textbox", { name: "Hex colour" })).toHaveValue("#D6C3A3");
+  await expect.element(page.getByRole("textbox", { name: "Hex colour" })).toHaveValue("D6C3A3");
 });
 
 test("small-density swatches keep their expanded targets separate", async () => {
@@ -202,7 +202,7 @@ test("sliders change the color from the keyboard", async () => {
   await userEvent.click(toneSlider);
   await userEvent.keyboard("{End}");
   expect(onValueChange).toHaveBeenLastCalledWith("#ffffff");
-  await expect.element(page.getByRole("textbox", { name: "Hex colour" })).toHaveValue("#FFFFFF");
+  await expect.element(page.getByRole("textbox", { name: "Hex colour" })).toHaveValue("FFFFFF");
 });
 
 test("hue is kept while chroma passes through zero", async () => {
@@ -230,7 +230,7 @@ test("an outside value change replaces the edited channels", async () => {
   );
   await page.getByRole("textbox", { name: "Hex colour" }).fill("#oops");
   await rerender(<ColorPicker label="Seed colour" value="#000" onValueChange={onValueChange} />);
-  await expect.element(page.getByRole("textbox", { name: "Hex colour" })).toHaveValue("#000000");
+  await expect.element(page.getByRole("textbox", { name: "Hex colour" })).toHaveValue("000000");
   await expect.element(page.getByRole("spinbutton", { name: "Tone" })).toHaveValue(0);
   expect(onValueChange).not.toHaveBeenCalled();
 });
