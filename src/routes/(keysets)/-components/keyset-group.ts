@@ -43,6 +43,7 @@ export function migrateKeysetGrouping(search: Record<string, unknown>) {
 
 export function defaultKeysetGrouping(sortBy: KeysetSortBy | "relevance"): KeysetGrouping {
   if (sortBy === "relevance") return "none";
+  if (sortBy === "gb_end") return "gb_launch";
   return sortBy === "name" ? "profile" : sortBy;
 }
 

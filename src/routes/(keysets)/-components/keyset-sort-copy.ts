@@ -9,6 +9,7 @@ export const sort = {
   designer: "Designer",
   vendor: "Vendor",
   groupBuy: "Group-buy launch",
+  groupBuyEnd: "Group-buy end",
   interestCheck: "IC date",
   ascending: "A-Z",
   descending: "Z-A",

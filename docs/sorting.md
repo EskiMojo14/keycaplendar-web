@@ -70,7 +70,7 @@ such as the admin user list, omit the prop.
 Explore, Search and My Sets offer **None**, **Profile**, **Designer**, **Vendor**,
 **Group-buy month** and **IC month**. Picking a different sort field resets grouping to its default:
 Profile for Name, Designer for Designer, Vendor for Vendor, the matching month for a date field,
-and None for Best match.
+Group-buy month for Group-buy end, and None for Best match.
 After that, grouping can be overridden independently, including when sorting by
 Best match. Changing only sort direction preserves the grouping selection.
 
@@ -97,6 +97,11 @@ Sorting by Vendor follows the same first-member rule using distinct listing
 vendors. Vendor grouping repeats sets once per vendor, not once per listing.
 Sets without listings use **No vendor** and remain last in either direction.
 Vendor sorting defaults to A–Z; set name and ID break ties.
+
+Sorting by Group-buy end orders sets by their end date, defaulting to oldest
+first. Sets without an end date remain last in either direction, and ID
+breaks ties. It groups by Group-buy month by default, so sets are ordered by
+end date within each launch month.
 
 All three routes persist grouping in `groupBy`, with values `none`, `profile`,
 `designer`, `vendor`, `gb_launch` and `ic_date`. When absent, it uses the current sort's default.

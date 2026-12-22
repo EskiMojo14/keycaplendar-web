@@ -10,6 +10,7 @@ export const keysetSortBySchema = v.picklist([
   "designer",
   "vendor",
   "gb_launch",
+  "gb_end",
   "ic_date",
 ]);
 export type KeysetSortBy = v.InferOutput<typeof keysetSortBySchema>;
@@ -64,6 +65,13 @@ export const keysetSortOptions: ReadonlyArray<SortOption<KeysetSortBy>> = [
     label: copy.sort.groupBuy,
     defaultOrder: "desc",
     icon: <MdSymbol>event</MdSymbol>,
+    order: dateOrder,
+  },
+  {
+    value: "gb_end",
+    label: copy.sort.groupBuyEnd,
+    defaultOrder: "asc",
+    icon: <MdSymbol>event_busy</MdSymbol>,
     order: dateOrder,
   },
   {

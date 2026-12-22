@@ -155,6 +155,7 @@ function ResultsGrid({ query, keysets, entries, sort, groupBy }: ResultsGridProp
     designer: copy.sort.designer,
     vendor: copy.sort.vendor,
     gb_launch: copy.sort.groupBuy,
+    gb_end: copy.sort.groupBuyEnd,
     ic_date: copy.sort.interestCheck,
   };
   const sortOrder =
