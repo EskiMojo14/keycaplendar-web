@@ -76,7 +76,7 @@ export function AdminUserItem({
   const [detailsMounted, setDetailsMounted] = useState(open ?? false);
   const confirm = useConfirm();
   const prepareSoundEffect = usePrepareSoundEffect();
-  const seed = useAvatarPaletteSeed(user.avatarUrl, user.avatarColor);
+  const avatarPalette = useAvatarPaletteSeed(user.avatarUrl, user.avatarColor);
   const editorTooltipRef = useRef<HTMLDivElement>(null);
   const editorConfirmation = useRef<EditorConfirmation | null>(null);
   const adminConfirmation = useRef<{
@@ -266,7 +266,7 @@ export function AdminUserItem({
     { value: noDesignerValue, label: copy.userItem.designer.none },
     ...designers,
   ];
-  const palette = seed?.slice(1);
+  const palette = avatarPalette?.seed.slice(1);
   const containerProps = {
     "data-palette": palette,
     style: { "--user-transition-name": `user-${user.id}` },
@@ -321,14 +321,11 @@ export function AdminUserItem({
       }
     >
       {palette && (
-        <>
-          <link rel="stylesheet" href={`/palettes/v1/${palette}.css`} precedence="palette" />
-          <link
-            rel="stylesheet"
-            href={`/harmonized-colors/v1/${palette}.css`}
-            precedence="palette"
-          />
-        </>
+        <link rel="stylesheet" href={`/palettes/v1/${palette}.css`} precedence="palette" />
+      )}
+      {/* Only the coloured initial uses harmonised colours; an avatar image hides it. */}
+      {avatarPalette && !avatarPalette.fromImage && (
+        <link rel="stylesheet" href={`/harmonized-colors/v1/${palette}.css`} precedence="palette" />
       )}
       {(detailsMounted || open) && (
         <List aria-label={copy.userItem.detailsLabel(displayName)}>
