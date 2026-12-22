@@ -74,6 +74,8 @@ test("filter options only include catalogue values linked to a set", async ({
     .from("colors")
     .insert([
       { system_name: system, code: "Used", hex: "#123456" },
+      { system_name: system, code: "Blue", hex: "#2196f3" },
+      { system_name: system, code: "Red", hex: "#f44336" },
       { system_name: system, code: "Unused" },
       { system_name: unusedSystem, code: "Used" },
     ])
@@ -91,7 +93,15 @@ test("filter options only include catalogue values linked to a set", async ({
   );
   await supabaseAdmin
     .from("keyset_colors")
-    .insert(ids.map((keyset_id) => ({ keyset_id, system_name: system, color_code: "Used" })))
+    .insert(
+      ids.flatMap((keyset_id) =>
+        ["Used", "Blue", "Red"].map((color_code) => ({
+          keyset_id,
+          system_name: system,
+          color_code,
+        })),
+      ),
+    )
     .throwOnError();
   await supabaseAdmin
     .from("listings")
@@ -109,6 +119,12 @@ test("filter options only include catalogue values linked to a set", async ({
     { value: colourValue, label: "Used", group: system, hex: "#123456" },
   ]);
   expect(colours.map(({ value }) => value)).not.toContain(JSON.stringify([system, "Unused"]));
+  // Each system lists its colours in rainbow order rather than alphabetically.
+  expect(colours.filter(({ group }) => group === system).map(({ label }) => label)).toEqual([
+    "Red",
+    "Blue",
+    "Used",
+  ]);
   expect(colours.map(({ value }) => value)).not.toContain(JSON.stringify([unusedSystem, "Used"]));
 
   for (const [kind, used, unused] of [
