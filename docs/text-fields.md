@@ -82,7 +82,8 @@ float inside the container instead. The visible label floats from CSS
 focus, populated and autofill states. No React state mirrors the input value,
 so native form reset and programmatic value updates retain the correct label.
 
-Autofilled fields show the tonal light-blue extended container colour across the whole
+Autofilled fields show the [harmonised](image-palettes.md#harmonised-extended-colours)
+tonal light-blue extended container colour across the whole
 container, including any icons, instead of the browser's own autofill colour
 behind the input alone. Browsers apply that colour with `!important`, so the
 input delays its background and text-colour transitions indefinitely to keep

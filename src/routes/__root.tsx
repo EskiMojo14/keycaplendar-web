@@ -718,6 +718,7 @@ function PreferenceDocument({ children }: { children: ReactNode }) {
       ? `/palettes/v1/${primaryHex}/${accentHex}.css`
       : `/palettes/v1/${primaryHex}.css`
     : undefined;
+  const savedHarmonizedHref = primaryHex && `/harmonized-colors/v1/${primaryHex}.css`;
   const preview = usePreviewPalette(previewColor);
   const palette = preview?.palette ?? savedPalette;
   return (
@@ -733,6 +734,7 @@ function PreferenceDocument({ children }: { children: ReactNode }) {
       <head>
         <HeadContent />
         {savedPaletteHref && <link rel="stylesheet" href={savedPaletteHref} />}
+        {savedHarmonizedHref && <link rel="stylesheet" href={savedHarmonizedHref} />}
         {preview && <style>{preview.stylesheet}</style>}
       </head>
       <body data-palette={palette}>

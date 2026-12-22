@@ -2,15 +2,13 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import * as nodeUrl from "node:url";
 
-import { argbFromHex, argbFromRgb } from "@material/material-color-utilities";
-import colors from "material-colors/dist/colors.json";
+import { argbFromRgb, hexFromArgb } from "@material/material-color-utilities";
 import { parse } from "postcss";
 
-import { customExtendedColorSeeds } from "#/shared/constants/colors";
-import { extendedColorTokens } from "#/shared/lib/palette/extended-color";
 import { lightnessProperty, schemeLightnessValue } from "#/shared/lib/palette/foreground-lightness";
-import { materialPaletteRoles, seedToMaterialPalette } from "#/shared/lib/palette/image-palette";
+import { materialPaletteRoles } from "#/shared/lib/palette/image-palette";
 import { schemeLightnessTokens } from "#/shared/lib/palette/lightness-tokens";
+import { namedExtendedColorTokens } from "#/shared/lib/palette/named-extended-colors";
 import { code } from "#/utils";
 
 import { writeFormatted } from "./write-formatted";
@@ -48,14 +46,6 @@ function readTokens(css: string, filename: string): Map<string, string> {
 }
 
 const rgbValuePattern = /^rgb\((\d+) (\d+) (\d+)\)$/;
-const colorSeeds = [
-  ...Object.entries(colors).flatMap(([name, shades]) =>
-    typeof shades === "object" && "500" in shades
-      ? [[name, shades[500].toLowerCase()] as const]
-      : [],
-  ),
-  ...Object.entries(customExtendedColorSeeds),
-];
 
 function argbFromRgbValue(value: string, filename: string, key: string): number {
   const match = rgbValuePattern.exec(value);
@@ -64,7 +54,15 @@ function argbFromRgbValue(value: string, filename: string, key: string): number 
   return argbFromRgb(red ?? 0, green ?? 0, blue ?? 0);
 }
 
+/** The source colour that harmonised extended colours follow outside `[data-palette]`. */
+function defaultHarmonizationSource(exports: ThemeExports): string {
+  const primary = readTokens(exports["light.css"], "light.css").get("--md-sys-color-primary");
+  if (!primary) throw new Error("light.css is missing token --md-sys-color-primary");
+  return hexFromArgb(argbFromRgbValue(primary, "light.css", "--md-sys-color-primary"));
+}
+
 export function generatePalette(exports: ThemeExports): string {
+  const defaultSource = defaultHarmonizationSource(exports);
   let reference: Map<string, string> | undefined;
   const sections = themes.map(({ name, light, dark }) => {
     const lightTokens = readTokens(exports[light], light);
@@ -105,28 +103,14 @@ export function generatePalette(exports: ThemeExports): string {
       );
     }
 
-    for (const [color, seed] of colorSeeds) {
-      const tokens = extendedColorTokens(seed, name);
-      const tonal = seedToMaterialPalette(seed, name);
-      for (const [role, value, tonalValue] of [
-        ["color", tokens.color, tonal["--md-sys-color-primary"]],
-        ["on-color", tokens.onColor, tonal["--md-sys-color-on-primary"]],
-        ["color-container", tokens.colorContainer, tonal["--md-sys-color-primary-container"]],
-        [
-          "on-color-container",
-          tokens.onColorContainer,
-          tonal["--md-sys-color-on-primary-container"],
-        ],
-      ] as const) {
-        for (const [variant, variantValue] of [
-          ["", value],
-          ["-tonal", tonalValue],
-        ] as const) {
-          const property = `--md-extended-color-${color}${variant}-${role}`;
-          if (!variantValue) throw new Error(`Missing value for ${property}`);
-          const [lightHex, darkHex] = variantValue.match(/#[0-9a-f]{6}/g) ?? [];
-          if (!lightHex || !darkHex) throw new Error(`Missing light/dark colours for ${property}`);
-          addToken(property, variantValue, argbFromHex(lightHex), argbFromHex(darkHex));
+    for (const harmonizeWith of [undefined, defaultSource]) {
+      for (const { property, value, flags } of namedExtendedColorTokens({
+        contrast: name,
+        harmonizeWith,
+      })) {
+        declarations.push(code.css`${property}: ${value};`);
+        for (const [flag, flagValue] of Object.entries(flags)) {
+          lightnessDeclarations.push(code.css`${flag}: ${flagValue};`);
         }
       }
     }
@@ -139,8 +123,15 @@ export function generatePalette(exports: ThemeExports): string {
     `;
   });
 
-  const aliases = materialPaletteRoles().map(
-    ({ property }) => code.css`${lightnessProperty(property)}: ${schemeLightnessValue(property)};`,
+  // Palette stylesheets redeclare these roles, so their aliases must resolve in each palette scope.
+  const paletteProperties = [
+    ...materialPaletteRoles().map(({ property }) => property),
+    ...namedExtendedColorTokens({ contrast: "standard", harmonizeWith: defaultSource }).map(
+      ({ property }) => property,
+    ),
+  ];
+  const aliases = paletteProperties.map(
+    (property) => code.css`${lightnessProperty(property)}: ${schemeLightnessValue(property)};`,
   );
   sections.push(code.css`
     [data-palette] {

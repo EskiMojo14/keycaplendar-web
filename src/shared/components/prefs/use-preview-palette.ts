@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import type { hexToPaletteStylesheet } from "#/shared/lib/palette/palette-stylesheet";
+import { promiseAllKeyed } from "#/utils";
 
 export interface PreviewPalette {
   /** The `data-palette` value the preview stylesheet targets. */
@@ -8,7 +8,7 @@ export interface PreviewPalette {
   stylesheet: string;
 }
 
-type Generator = typeof hexToPaletteStylesheet;
+type Generator = (hex: string) => string;
 
 let generator: Generator | undefined;
 let generatorRequest: Promise<void> | undefined;
@@ -21,9 +21,13 @@ let lastPreview: PreviewPalette | undefined;
  * logged rather than thrown; the saved colour still applies once it is saved.
  */
 export function loadPreviewPalette(): Promise<void> {
-  generatorRequest ??= import("#/shared/lib/palette/palette-stylesheet").then(
-    (module) => {
-      generator = module.hexToPaletteStylesheet;
+  generatorRequest ??= promiseAllKeyed({
+    palette: import("#/shared/lib/palette/palette-stylesheet"),
+    harmonized: import("#/shared/lib/palette/harmonized-color-stylesheet"),
+  }).then(
+    ({ palette, harmonized }) => {
+      generator = (hex) =>
+        `${palette.hexToPaletteStylesheet(hex)}\n${harmonized.hexToHarmonizedColorStylesheet(hex)}`;
     },
     (error: unknown) => {
       generatorRequest = undefined;

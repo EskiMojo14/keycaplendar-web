@@ -20,9 +20,10 @@ export function StatusChip({
   style,
   ...props
 }: StatusChipProps) {
-  const foreground = `--md-extended-color-${color}-on-color-container`;
+  // Status colours are semantic, so they follow the surrounding palette's hue.
+  const foreground = `--md-extended-color-${color}-harmonized-on-color-container`;
   const colorStyle = {
-    "--chip-status-background": `var(--md-extended-color-${color}-color-container)`,
+    "--chip-status-background": `var(--md-extended-color-${color}-harmonized-color-container)`,
     "--chip-status-foreground": `var(${foreground})`,
     "--chip-status-foreground-is-light": schemeLightnessValue(foreground),
   };

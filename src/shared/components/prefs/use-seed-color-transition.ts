@@ -4,6 +4,7 @@ import { flushSync } from "react-dom";
 
 import { showSnackbar } from "#/shared/lib/snackbar";
 import { useAppDispatch } from "#/shared/store/hooks";
+import { promiseAllKeyed } from "#/utils";
 
 import { useSeedColor } from "./context";
 import * as copy from "./copy";
@@ -11,34 +12,36 @@ import * as copy from "./copy";
 let latestRequest = 0;
 let activeTransition: ViewTransition | undefined;
 
+async function loadStylesheet(path: string) {
+  const href = new URL(path, document.baseURI).href;
+  if ([...document.styleSheets].some((sheet) => sheet.href === href)) return;
+  const link = document.createElement("link");
+  link.rel = "stylesheet";
+  link.href = href;
+  const loaded = Promise.withResolvers<void>();
+  const unsubscribe = radEventListeners(link, {
+    load: () => loaded.resolve(),
+    error: () => loaded.reject(new Error("Could not load the seed colour stylesheet.")),
+  });
+  try {
+    document.head.append(link);
+    await loaded.promise;
+  } finally {
+    unsubscribe();
+    // React can adopt an existing stylesheet when the preference updates.
+    if (!link.sheet) link.remove();
+  }
+}
+
 export async function loadSeedPalette(seedColor: string, accentColor?: string | null) {
   const primary = seedColor.slice(1);
   const accent = accentColor?.slice(1);
-  const path = accent ? `/palettes/v1/${primary}/${accent}.css` : `/palettes/v1/${primary}.css`;
-  const href = new URL(path, document.baseURI).href;
-  const paletteLoaded = [...document.styleSheets].some((sheet) => sheet.href === href);
-  let stylesheet: HTMLLinkElement | undefined;
-  let unsubscribe: (() => void) | undefined;
-
-  try {
-    if (!paletteLoaded) {
-      const link = document.createElement("link");
-      stylesheet = link;
-      link.rel = "stylesheet";
-      link.href = href;
-      const loaded = Promise.withResolvers<void>();
-      unsubscribe = radEventListeners(link, {
-        load: () => loaded.resolve(),
-        error: () => loaded.reject(new Error("Could not load the seed colour stylesheet.")),
-      });
-      document.head.append(link);
-      await loaded.promise;
-    }
-  } finally {
-    unsubscribe?.();
-    // React can adopt an existing stylesheet when the preference updates.
-    if (stylesheet && !stylesheet.sheet) stylesheet.remove();
-  }
+  await promiseAllKeyed({
+    palette: loadStylesheet(
+      accent ? `/palettes/v1/${primary}/${accent}.css` : `/palettes/v1/${primary}.css`,
+    ),
+    harmonized: loadStylesheet(`/harmonized-colors/v1/${primary}.css`),
+  });
 }
 
 export async function revealSeedColor(origin: HTMLElement, update: () => void) {

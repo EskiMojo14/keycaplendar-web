@@ -30,7 +30,8 @@ Sign-in, all My Sets tabs, Manage, Users, and the editor's
 `noIndex: true`. Layouts without page heads inherit metadata from their children.
 The authentication callback is a server-only redirect endpoint, not an HTML
 page, so it does not generate a document head. Likewise, palette stylesheets
-under `/palettes/v1/` and `/extended-colors/v1/` are server-only CSS responses.
+under `/palettes/v1/`, `/extended-colors/v1/`, and `/harmonized-colors/v1/` are
+server-only CSS responses.
 
 Canonical links, Open Graph page URLs, and the shared 512px PNG social image
 resolve against `https://keycaplendar.eskimojo.dev`, independent of the request

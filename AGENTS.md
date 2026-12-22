@@ -248,6 +248,10 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
   consumers. Extract image seeds as needed, and call generators directly when
   a stylesheet cannot meet the need, such as obtaining colour values in
   JavaScript. Follow [Image palettes](docs/image-palettes.md).
+- Use harmonised extended colours for semantic and decorative colours, and the
+  original families for colours that represent a real colour. Link the
+  harmonised-colour stylesheet wherever they render inside a palette scope. See
+  [Choosing harmonised or original colours](docs/image-palettes.md#choosing-harmonised-or-original-colours).
 
 ## Component CSS
 

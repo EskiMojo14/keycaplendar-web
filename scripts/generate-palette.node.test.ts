@@ -10,8 +10,10 @@ import postcss, { parse } from "postcss";
 import { expect, test } from "vite-plus/test";
 
 import { extendedColorTokens } from "#/shared/lib/palette/extended-color";
+import { schemeLightnessValue } from "#/shared/lib/palette/foreground-lightness";
 import { seedToMaterialPalette } from "#/shared/lib/palette/image-palette";
 import { schemeLightnessTokens } from "#/shared/lib/palette/lightness-tokens";
+import { namedExtendedColorTokens } from "#/shared/lib/palette/named-extended-colors";
 import { code } from "#/utils";
 
 import { cssConfig } from "../config/css.config";
@@ -103,7 +105,19 @@ test("generates system and extended colours for each scheme", async () => {
         }
       }
     }
-    // Both families have a lightness flag for each color scheme.
+    // Outside a palette scope, the harmonised family follows the default theme's primary.
+    for (const { property, value, flags } of namedExtendedColorTokens({
+      contrast: name,
+      harmonizeWith: "#006a60",
+    })) {
+      expect(property).toContain("-harmonized-");
+      expect(actual.get(property)).toBe(value);
+      for (const [flag, expected] of Object.entries(flags)) {
+        expect(actual.get(flag)).toBe(expected);
+      }
+      extendedCount++;
+    }
+    // Each family has a lightness flag for each color scheme.
     expect(actual.size).toBe((count + extendedCount) * 3);
   }
 
@@ -176,4 +190,17 @@ test("generated placeholders work with the configured PostCSS extend plugin", as
     code.css`--md-sys-color-primary: light-dark(rgb(0 106 96), rgb(130 213 200))`,
   );
   expect(result.css).not.toContain("%standard");
+});
+
+test("resolves harmonised lightness aliases in each palette scope", () => {
+  const root = parse(generatePalette(exports));
+  const aliases = new Map<string, string>();
+  root.walkRules("[data-palette]", (rule) => {
+    rule.walkDecls((decl) => {
+      aliases.set(decl.prop, decl.value);
+    });
+  });
+  const property = "--md-extended-color-red-harmonized-tonal-on-color-container";
+  expect(aliases.get(`${property}-is-light`)).toBe(schemeLightnessValue(property));
+  expect(aliases.has("--md-extended-color-red-on-color-container-is-light")).toBe(false);
 });

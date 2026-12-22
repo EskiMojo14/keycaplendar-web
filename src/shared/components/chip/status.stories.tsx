@@ -20,7 +20,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "A non-interactive status label using shared chip geometry and named extended colours. It has no button role, tab stop, ripple or automatic live announcement.",
+          "A non-interactive status label using shared chip geometry and named extended colours harmonised with the surrounding palette. It has no button role, tab stop, ripple or automatic live announcement. Use the seed colour toolbar to compare palettes.",
       },
     },
   },
@@ -30,6 +30,22 @@ export const Shipped = meta.story({});
 
 export const WithIcon = meta.story({
   args: { icon: <MdSymbol>local_shipping</MdSymbol> },
+});
+
+export const Statuses = meta.story({
+  argTypes: { children: { control: false }, color: { control: false } },
+  render: () => (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+      <StatusChip color="green">Upcoming</StatusChip>
+      <StatusChip color="purple">Interest check</StatusChip>
+      <StatusChip color="blue">Ongoing</StatusChip>
+      <StatusChip color="blue-grey">Closed</StatusChip>
+      <StatusChip color="red">Cancelled</StatusChip>
+      <StatusChip color="green" icon={<MdSymbol>local_shipping</MdSymbol>}>
+        Shipped
+      </StatusChip>
+    </div>
+  ),
 });
 
 export const LongLabel = meta.story({

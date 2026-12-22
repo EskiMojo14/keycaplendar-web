@@ -1309,7 +1309,9 @@ catalogueTest(
     const response = await page.goto(`/keysets/${colouredId}`);
     if (!response) throw new Error("Keyset document response unavailable.");
     const html = await response.text();
-    expect(html.slice(0, html.indexOf("</head>"))).toContain("/palettes/v1/6750a4.css");
+    const head = html.slice(0, html.indexOf("</head>"));
+    expect(head).toContain("/palettes/v1/6750a4.css");
+    expect(head).toContain("/harmonized-colors/v1/6750a4.css");
     await expect(page.getByRole("heading", { name: `${profile} Colour`, level: 1 })).toBeVisible();
 
     await page.goto(`/keysets/${plainId}`);
@@ -1895,6 +1897,8 @@ catalogueTest(
     const head = html.slice(0, html.indexOf("</head>"));
     expect(head.match(/href="\/palettes\/v1\/6750a4\.css"/g)).toHaveLength(1);
     expect(head).not.toContain('href="/palettes/v1/ff0000.css"');
+    // Cards render no harmonised colours, so they don't load the larger stylesheet.
+    expect(head).not.toContain("/harmonized-colors/");
     const results = page.getByRole("region", { name: "Search results", exact: true });
     await expect(results.getByRole("article")).toHaveCount(24);
     const expectedNames = keysets.slice(0, 24).map(({ colorway }) => `${profile} ${colorway}`);
