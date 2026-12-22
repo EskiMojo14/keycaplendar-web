@@ -1,4 +1,6 @@
 .imprecise-date-picker {
+  /* Contains the visually hidden legend, so it cannot escape a scrolling ancestor and extend the page. */
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) max-content;
   align-items: start;

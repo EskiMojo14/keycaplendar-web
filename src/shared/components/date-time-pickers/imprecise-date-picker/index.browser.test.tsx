@@ -5,6 +5,8 @@ import { page, userEvent } from "vite-plus/test/browser";
 import { ImpreciseDatePicker } from ".";
 import type { ImpreciseDatePickerProps } from ".";
 
+import "./index.css";
+
 function PickerHarness(props: ImpreciseDatePickerProps) {
   const [value, setValue] = useState(props.value);
   return (
@@ -173,3 +175,24 @@ test("the ref receives the first visible input for each precision", async () => 
   );
   expect(ref.current).toBe(page.getByRole("textbox", { name: "Year" }).element());
 });
+
+test.each(["month", "quarter", "year"] as const)(
+  "a %s picker inside a scrolling region does not make the page scroll",
+  async (precision) => {
+    await page.render(
+      <div style={{ blockSize: "50vh", overflow: "auto" }}>
+        <div style={{ blockSize: "200vh" }} />
+        <ImpreciseDatePicker
+          label="Estimated arrival"
+          precision={precision}
+          value={null}
+          onValueChange={() => {}}
+        />
+      </div>,
+    );
+    await expect
+      .element(page.getByRole("group", { name: "Estimated arrival" }))
+      .toBeInTheDocument();
+    expect(document.documentElement.scrollHeight).toBeLessThanOrEqual(innerHeight);
+  },
+);
