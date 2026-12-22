@@ -25,6 +25,8 @@ const meta = preview.meta({
     readOnly: { control: "boolean" },
     required: { control: "boolean" },
     placeholder: { control: "text" },
+    prefix: { control: "text" },
+    suffix: { control: "text" },
     leadingIcon: { control: false },
     trailingIcon: { control: false },
   },
@@ -40,6 +42,8 @@ const meta = preview.meta({
         "readOnly",
         "required",
         "placeholder",
+        "prefix",
+        "suffix",
         "leadingIcon",
         "trailingIcon",
       ],
@@ -85,6 +89,34 @@ export const OutlinedError = Default.extend({
   },
 });
 export const OutlinedDisabled = OutlinedPopulated.extend({ args: { disabled: true } });
+export const Prefix = Default.extend({
+  args: {
+    label: "Price",
+    supportingText: undefined,
+    inputMode: "decimal",
+    defaultValue: "1.43",
+    prefix: "$",
+  },
+});
+export const Suffix = Default.extend({
+  args: {
+    label: "Weight",
+    supportingText: undefined,
+    inputMode: "numeric",
+    defaultValue: "23",
+    suffix: "lbs",
+  },
+});
+export const EmptyWithSuffix = Suffix.extend({
+  args: { defaultValue: undefined },
+  play: async ({ canvas, userEvent }) => {
+    // Affixes wait for the floating label, so they appear once the field is focused.
+    const field = canvas.getByRole("textbox", { name: "Weight" });
+    await userEvent.click(field);
+    await expect(field).toHaveFocus();
+    await expect(field).toHaveAccessibleDescription("lbs");
+  },
+});
 export const WithIcons = Default.extend({
   args: {
     leadingIcon: <MdSymbol>search</MdSymbol>,

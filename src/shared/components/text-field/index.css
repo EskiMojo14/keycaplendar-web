@@ -13,6 +13,7 @@
   --text-field-label-color: var(--md-sys-color-on-surface-variant);
   --text-field-input-color: var(--md-sys-color-on-surface);
   --text-field-placeholder-color: var(--md-sys-color-on-surface-variant);
+  --text-field-affix-color: var(--md-sys-color-on-surface-variant);
   --text-field-leading-color: var(--md-sys-color-on-surface-variant);
   --text-field-trailing-color: var(--md-sys-color-on-surface-variant);
   --text-field-supporting-color: var(--md-sys-color-on-surface-variant);
@@ -186,6 +187,7 @@
     --text-field-label-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
     --text-field-input-color: var(--text-field-label-color);
     --text-field-placeholder-color: var(--text-field-label-color);
+    --text-field-affix-color: var(--text-field-label-color);
     --text-field-leading-color: var(--text-field-label-color);
     --text-field-trailing-color: var(--text-field-label-color);
     --text-field-supporting-color: var(--text-field-label-color);
@@ -209,6 +211,11 @@
     .text-field__input {
       padding-block: calc(var(--text-field-padding-block) + 8px)
         calc(var(--text-field-padding-block) - 8px);
+    }
+
+    .text-field__prefix,
+    .text-field__suffix {
+      opacity: 1;
     }
   }
 
@@ -313,6 +320,33 @@
     }
   }
 
+  /* Affixes only appear with the floating label, level with the input text. */
+  &__prefix,
+  &__suffix {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    padding-block: calc(var(--text-field-padding-block) + 8px)
+      calc(var(--text-field-padding-block) - 8px);
+    opacity: 0;
+    color: var(--text-field-affix-color);
+    font: var(--md-sys-typescale-body-large);
+    letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
+    white-space: nowrap;
+    pointer-events: none;
+    transition: opacity var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects);
+  }
+
+  /* Cancel most of the container's 16px gap, leaving 2px between the affix and the text. */
+  &__prefix {
+    margin-inline-end: -14px;
+  }
+
+  &__suffix {
+    margin-inline-start: -14px;
+  }
+
   &__leading,
   &__trailing {
     --icon-size: 24;
@@ -363,6 +397,8 @@
   @media (prefers-reduced-motion: reduce) {
     &__container,
     &__label-text,
+    &__prefix,
+    &__suffix,
     &__outline {
       transition: none;
     }
@@ -376,6 +412,7 @@
     --text-field-label-color: CanvasText;
     --text-field-input-color: CanvasText;
     --text-field-placeholder-color: CanvasText;
+    --text-field-affix-color: CanvasText;
     --text-field-leading-color: CanvasText;
     --text-field-trailing-color: CanvasText;
     --text-field-supporting-color: CanvasText;
@@ -390,6 +427,7 @@
       --text-field-label-color: GrayText;
       --text-field-input-color: GrayText;
       --text-field-placeholder-color: GrayText;
+      --text-field-affix-color: GrayText;
       --text-field-leading-color: GrayText;
       --text-field-trailing-color: GrayText;
       --text-field-supporting-color: GrayText;

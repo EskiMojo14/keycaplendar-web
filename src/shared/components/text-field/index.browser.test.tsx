@@ -204,3 +204,13 @@ test("controlled multiline updates retain the textarea and accessible validation
   await expect.element(textarea).toHaveAttribute("placeholder", "Write here");
   await expect.element(textarea).not.toHaveAttribute("aria-invalid", "true");
 });
+
+test("prefixes and suffixes describe the input before its supporting text", async () => {
+  await page.render(
+    <TextField label="Price" prefix="$" suffix="each" supportingText="Before shipping." />,
+  );
+
+  await expect
+    .element(page.getByRole("textbox", { name: "Price" }))
+    .toHaveAccessibleDescription("$ each Before shipping.");
+});
