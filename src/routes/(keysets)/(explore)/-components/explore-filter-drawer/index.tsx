@@ -30,7 +30,6 @@ import { ButtonGroup } from "#/shared/components/buttons/button-group";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { FilterChip } from "#/shared/components/chip";
 import { FilterControls } from "#/shared/components/filter-controls";
-import { useView } from "#/shared/components/prefs/context";
 import { SideSheet } from "#/shared/components/side-sheet";
 import { SortControls, type SortSelection } from "#/shared/components/sort-modal";
 import { MdSymbol } from "#/shared/components/symbol";
@@ -169,7 +168,6 @@ export function ExploreFilterDrawer({
   // Reaching for the filters button renders the controls and loads their options ahead of opening.
   const filtersPrepared = useAppSelector((state) => selectModalPrepared(state, "exploreFilters"));
   // Grid cards move to their new columns; list rows only change width, so they keep the plain sheet animation.
-  const { view } = useView();
   const dispatch = useAppDispatch();
 
   const defaults = exploreSortDefaults[tab];
@@ -184,7 +182,6 @@ export function ExploreFilterDrawer({
         dispatch(open ? modalOpened("exploreFilters") : modalClosed("exploreFilters"))
       }
       title={copy.filters.label}
-      animateLayout={view === "card"}
       preload={filtersPrepared}
     >
       <section {...bem({ element: "section" })}>

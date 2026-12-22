@@ -136,6 +136,11 @@ sets or eagerly expanding all their designer memberships. Their existing
 client-grouping path remains available to callers with complete local data.
 Explore, Search and My Sets load the shared result stylesheet from the
 keyset-results component directory in their route heads.
+From 905px, each page's results sit in a `keyset-results-pane`: a rounded
+`surface` pane over a `surface-container` page that fills the window above the
+footer and scrolls on its own, so the tabs, app bar and filter sheet stay put.
+Keyset cards use the filled variant, so a card cut off by the pane's edge reads
+as content to scroll to rather than a floating surface.
 Explore and My Sets wait for their first results page and palette stylesheets
 only during server rendering. In the browser, intent preloads start the results
 query without waiting for it, because a navigation adopts an in-flight preload

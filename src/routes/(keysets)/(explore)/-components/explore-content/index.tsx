@@ -8,6 +8,7 @@ import {
 import { ExploreResults } from "#/routes/(keysets)/(explore)/-components/explore-results";
 import { panelId } from "#/routes/(keysets)/(explore)/-constants";
 import * as copy from "#/routes/(keysets)/(explore)/-copy";
+import { resultsPaneScrollId } from "#/routes/(keysets)/-results-pane";
 import { TabPanels } from "#/shared/components/tabs";
 
 const bem = BEMHelper("explore-page");
@@ -23,7 +24,10 @@ export function ExploreContent({ tab, ...filters }: ExploreFilterDrawerProps) {
 
   return (
     <div {...bem()}>
-      <div {...bem({ element: "content" })}>
+      <div
+        {...bem({ element: "content", extra: "keyset-results-pane" })}
+        data-scroll-restoration-id={resultsPaneScrollId}
+      >
         <TabPanels id={panelId}>
           <div {...bem({ element: "results-boundary" })}>
             <output className="search-results__announcement">

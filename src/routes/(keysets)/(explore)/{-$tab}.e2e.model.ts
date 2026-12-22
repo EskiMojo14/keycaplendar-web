@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 
+import { resultsPaneSelector } from "#/routes/(keysets)/-results-pane";
 import { pageTitle } from "#/shared/lib/metadata/copy";
 import { expect } from "#e2e/fixtures";
 import { PageObjectModel, TabObjectModel } from "#e2e/fixtures/base";
@@ -44,6 +45,8 @@ export class ExplorePage extends PageObjectModel {
   url = "/";
   title = pageTitle(copy.metadata.calendar.title);
   tabs = this.page.getByRole("navigation", { name: copy.tabs.label, exact: true });
+  /** Scrolls the results on its own from 905px, beside the filter sheet. */
+  resultsPane = this.page.locator(resultsPaneSelector);
 
   getTab(tab: Tab) {
     return new ExploreTab(this.page, this, tab);

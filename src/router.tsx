@@ -4,6 +4,7 @@ import type { RouterHistory } from "@tanstack/react-router";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
 
 import { setupKeysetDetailTransitions } from "#/routes/(keysets)/-detail-transitions";
+import { resultsPaneSelector } from "#/routes/(keysets)/-results-pane";
 import { setupRootRefresh } from "#/routes/-root-refresh";
 import { manageTransitionType } from "#/routes/_signed-in/manage/-transitions";
 import { reviewTransitionTypes } from "#/routes/_signed-in/manage/review/-transitions";
@@ -52,6 +53,7 @@ export function getRouter({
         keysetDetailPath.test(window.location.pathname)
           ? document.querySelector(".navigation-rail-layout__content")
           : null,
+      resultsPaneSelector,
     ],
     defaultViewTransition: true,
     defaultErrorComponent: routeTree.options.errorComponent || undefined,
