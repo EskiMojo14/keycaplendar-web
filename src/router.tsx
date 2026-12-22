@@ -10,6 +10,7 @@ import { setupTabNavigationTransitions } from "#/shared/components/tabs/transiti
 import { makeQueryClient } from "#/shared/lib/query";
 import { consumeSnackbarFlash } from "#/shared/lib/snackbar/flash";
 import { createClient } from "#/shared/lib/supabase";
+import { holdCssTransitions } from "#/shared/lib/view-transitions";
 import { makeStore } from "#/shared/store";
 import type { AppStore } from "#/shared/store";
 import { setupReduxIntegration } from "#/shared/store/router";
@@ -86,7 +87,7 @@ export function getRouter({
         const type = manageTransitionType(from.pathname, router.latestLocation.pathname);
         if (type) router.shouldViewTransition = { types: [type] };
       }
-      return startViewTransition(update);
+      return holdCssTransitions(() => startViewTransition(update));
     };
 
     router.subscribe("onResolved", ({ fromLocation, toLocation, pathChanged }) => {

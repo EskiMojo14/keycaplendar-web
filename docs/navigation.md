@@ -303,6 +303,14 @@ Changes to the path, search, or hash remain eligible for transitions.
 Individual links or navigations can opt out with `viewTransition={false}` or
 `navigate({ ..., viewTransition: false })`.
 
+Rendering pauses while a view transition captures the old page and runs the
+router's update, but CSS transitions keep running meanwhile. So that state
+changes made by the navigation, such as a list row taking the current-item
+style, still animate on a slow render, the router pauses running CSS
+transitions from the start of each navigation until the update finishes
+(`holdCssTransitions` in `src/shared/lib/view-transitions.ts`). Content that
+stays live during the view transition then animates once rendering resumes.
+
 The root snapshot follows MD3's **top level** fade-through pattern: the old
 screen fades out using the fast effects spring, then the new screen fades in
 using the default effects spring. Both phases use matching duration/easing
