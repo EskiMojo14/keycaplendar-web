@@ -32,6 +32,9 @@ against its surroundings.
   outlined because it renders inside their own dialog. `SortControls` and
   `FilterControls` always use outlined fields, as they only appear in the sort
   dialog and the explore filter sheet.
+- **Expanded list items** use outlined fields too. An expanded item's
+  container is as tonal as a filled field, such as the designer record field in
+  the admin users list.
 - Everywhere else, including long forms and pages, keep the filled default.
 
 Use one variant per form. Both variants provide the same functionality.
