@@ -1,22 +1,42 @@
+import { useDebouncedValue } from "@tanstack/react-pacer";
 import { useEffect, useState } from "react";
 
+import type { hexToHarmonizedColorStylesheet } from "#/shared/lib/palette/harmonized-color-stylesheet";
+import type { hexToPaletteStylesheet } from "#/shared/lib/palette/palette-stylesheet";
 import { promiseAllKeyed } from "#/utils";
 
 export interface PreviewPalette {
   /** The `data-palette` value the preview stylesheet targets. */
   palette: string;
   stylesheet: string;
+  /**
+   * The harmonised extended colours for the page's palette scope, or `undefined` until the preview
+   * colour settles. Keyset palette scopes keep their own harmonised colours.
+   */
+  harmonizedStylesheet: string | undefined;
 }
 
-type Generator = (hex: string) => string;
-
-let generator: Generator | undefined;
-let generatorRequest: Promise<void> | undefined;
-let lastPreview: PreviewPalette | undefined;
+interface Generators {
+  palette: typeof hexToPaletteStylesheet;
+  harmonized: typeof hexToHarmonizedColorStylesheet;
+}
 
 /**
- * Loads the preview stylesheet generator, which brings the colour maths
- * library. Once it has loaded, every preview applies in the same render that
+ * Harmonised colours take far longer to generate than a palette, so they follow the preview only
+ * once it pauses, rather than on every frame of a drag.
+ */
+const harmonizedPreviewWait = 150;
+/** Matches only the document's palette scope, so the stylesheet stays the same as the palette changes. */
+const harmonizedPreviewSelector = "body[data-palette]";
+
+let generators: Generators | undefined;
+let generatorRequest: Promise<void> | undefined;
+let lastPalette: { palette: string; stylesheet: string } | undefined;
+let lastHarmonized: { palette: string; stylesheet: string } | undefined;
+
+/**
+ * Loads the preview stylesheet generators, which bring the colour maths
+ * library. Once they have loaded, every preview applies in the same render that
  * sets it, so a view transition can capture the new palette. Failures are
  * logged rather than thrown; the saved colour still applies once it is saved.
  */
@@ -26,8 +46,10 @@ export function loadPreviewPalette(): Promise<void> {
     harmonized: import("#/shared/lib/palette/harmonized-color-stylesheet"),
   }).then(
     ({ palette, harmonized }) => {
-      generator = (hex) =>
-        `${palette.hexToPaletteStylesheet(hex)}\n${harmonized.hexToHarmonizedColorStylesheet(hex)}`;
+      generators = {
+        palette: palette.hexToPaletteStylesheet,
+        harmonized: harmonized.hexToHarmonizedColorStylesheet,
+      };
     },
     (error: unknown) => {
       generatorRequest = undefined;
@@ -38,37 +60,60 @@ export function loadPreviewPalette(): Promise<void> {
 }
 
 /**
- * Generates the stylesheet for a seed colour preview. The generator loads on
+ * Generates the stylesheets for a seed colour preview. The generators load on
  * the first preview rather than with every page; until then the saved palette
  * stays applied.
  */
 export function usePreviewPalette(previewColor: string | undefined): PreviewPalette | undefined {
-  const [loadedGenerator, setLoadedGenerator] = useState<Generator>();
+  const [loadedGenerators, setLoadedGenerators] = useState<Generators>();
+  const [settledColor] = useDebouncedValue(previewColor, { wait: harmonizedPreviewWait });
 
   useEffect(() => {
-    if (previewColor === undefined || generator) return undefined;
+    if (previewColor === undefined || generators) return undefined;
     let cancelled = false;
     void loadPreviewPalette().then(() => {
-      if (!cancelled && generator) setLoadedGenerator(() => generator);
+      if (!cancelled && generators) setLoadedGenerators(generators);
     });
     return () => {
       cancelled = true;
     };
   }, [previewColor]);
 
-  // Pass the generator this hook loaded, so the compiler recomputes the
-  // preview when it arrives; one loaded before the preview began is read directly.
+  // Pass the generators this hook loaded, so the compiler recomputes the
+  // preview when they arrive; ones loaded before the preview began are read directly.
   return previewColor === undefined
     ? undefined
-    : previewPalette(previewColor.slice(1), loadedGenerator);
+    : previewPalette({
+        palette: previewColor.slice(1),
+        harmonizedPalette: settledColor?.slice(1),
+        loadedGenerators,
+      });
 }
 
-/** Generates a preview once the generator has loaded, reusing the latest result. */
-function previewPalette(palette: string, loadedGenerator: Generator | undefined) {
-  const generate = loadedGenerator ?? generator;
+/** Generates a preview once the generators have loaded, reusing the latest results. */
+function previewPalette({
+  palette,
+  harmonizedPalette,
+  loadedGenerators,
+}: {
+  palette: string;
+  harmonizedPalette: string | undefined;
+  loadedGenerators: Generators | undefined;
+}): PreviewPalette | undefined {
+  const generate = loadedGenerators ?? generators;
   if (!generate) return undefined;
-  if (lastPreview?.palette !== palette) {
-    lastPreview = { palette, stylesheet: generate(palette) };
+  if (lastPalette?.palette !== palette) {
+    lastPalette = { palette, stylesheet: generate.palette(palette) };
   }
-  return lastPreview;
+  if (harmonizedPalette !== undefined && lastHarmonized?.palette !== harmonizedPalette) {
+    lastHarmonized = {
+      palette: harmonizedPalette,
+      stylesheet: generate.harmonized(harmonizedPalette, { selector: harmonizedPreviewSelector }),
+    };
+  }
+  return {
+    palette,
+    stylesheet: lastPalette.stylesheet,
+    harmonizedStylesheet: harmonizedPalette === undefined ? undefined : lastHarmonized?.stylesheet,
+  };
 }
