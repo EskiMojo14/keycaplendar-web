@@ -3,13 +3,14 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { http, HttpResponse } from "msw";
 import { useState } from "react";
 import { Provider } from "react-redux";
-import { expect, fn, waitFor } from "storybook/test";
+import { expect, fn, mocked, waitFor } from "storybook/test";
 
 import { CreateColourFab } from "#/routes/_signed-in/manage/data/colours/-components/create-fab";
 import {
   ColourList,
   ColourSystemsList,
 } from "#/routes/_signed-in/manage/data/colours/-components/list";
+import { lookUpColourHexFn } from "#/routes/_signed-in/manage/data/colours/-hex-lookup";
 import { makeQueryClient } from "#/shared/lib/query";
 import { makeStore } from "#/shared/store";
 import { useAppDispatch } from "#/shared/store/hooks";
@@ -25,6 +26,7 @@ const supabase = createClient<Database>("https://colours.storybook.test", "story
   auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
 });
 const system = { name: "Example", is_generic: false, created_at: "2026-01-01T00:00:00Z" };
+const gmk = { name: "GMK", is_generic: false, created_at: "2026-01-01T00:00:00Z" };
 const colour = {
   system_name: "Example",
   code: "Blue",
@@ -75,7 +77,7 @@ function ManageDialogsStory() {
 const meta = preview.meta({
   title: "Features/Manage/Colours/Form",
   component: ColourForm,
-  args: { supabase, systems: [system], onClose: fn() },
+  args: { supabase, systems: [system, gmk], onClose: fn() },
   argTypes: {
     supabase: { control: false },
     systems: { control: false },
@@ -89,6 +91,11 @@ const meta = preview.meta({
       </Providers>
     ),
   ],
+  beforeEach() {
+    mocked(lookUpColourHexFn).mockImplementation(async ({ data }) =>
+      data.system_name === "GMK" && data.code.toUpperCase() === "WS1" ? "#f6f1e7" : null,
+    );
+  },
 });
 
 export const CreateColour = meta.story({
@@ -116,6 +123,53 @@ export const EditColour = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("textbox", { name: "Colour code" })).toHaveValue("Blue");
     await expect(canvas.getByRole("textbox", { name: "Hex colour" })).toHaveValue("#123456");
+  },
+});
+
+export const AutofillsHex = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(canvas.getByRole("combobox", { name: "Colour system" }), "GMK");
+    await userEvent.click(await canvas.findByRole("option", { name: "GMK" }));
+    const code = canvas.getByRole("textbox", { name: "Colour code" });
+    const hex = canvas.getByRole("textbox", { name: "Hex colour" });
+    await userEvent.type(code, "ws1");
+    await userEvent.tab();
+    await waitFor(() => expect(hex).toHaveValue("#f6f1e7"));
+    await expect(canvas.getByText("Approximated from a GMK colour chart")).toBeVisible();
+
+    await userEvent.clear(code);
+    await userEvent.type(code, "Unknown");
+    await userEvent.tab();
+    await waitFor(() => expect(hex).toHaveValue(""));
+    await expect(canvas.getByText("e.g. abc or ff0000")).toBeVisible();
+  },
+});
+
+export const KeepsEnteredHex = meta.story({
+  args: { original: { ...colour, system_name: "GMK", code: "Blue" } },
+  play: async ({ canvas, userEvent }) => {
+    const code = canvas.getByRole("textbox", { name: "Colour code" });
+    await userEvent.clear(code);
+    await userEvent.type(code, "WS1");
+    await userEvent.tab();
+    await expect(canvas.getByRole("textbox", { name: "Hex colour" })).toHaveValue("#123456");
+    await expect(lookUpColourHexFn).not.toHaveBeenCalled();
+  },
+});
+
+export const LookupError = meta.story({
+  beforeEach() {
+    mocked(lookUpColourHexFn).mockRejectedValue(new Error("Network error"));
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(canvas.getByRole("combobox", { name: "Colour system" }), "GMK");
+    await userEvent.click(await canvas.findByRole("option", { name: "GMK" }));
+    await userEvent.type(canvas.getByRole("textbox", { name: "Colour code" }), "WS1");
+    await userEvent.tab();
+    await expect(
+      await canvas.findByText("Could not look up this colour. Enter its hex manually."),
+    ).toBeVisible();
+    await expect(canvas.getByRole("textbox", { name: "Hex colour" })).toHaveValue("");
   },
 });
 
