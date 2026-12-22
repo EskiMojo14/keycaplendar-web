@@ -1,6 +1,7 @@
 import { StorageApiError } from "@supabase/supabase-js";
 import * as v from "valibot";
 
+import { normalizeColourCode } from "#/shared/lib/colour-codes";
 import type { AppSupabaseClient } from "#types/supabase";
 
 const hexSchema = v.pipe(v.string(), v.regex(/^#[0-9a-f]{6}$/));
@@ -40,17 +41,16 @@ export async function downloadColourHexLookup(
   return v.parse(colourHexLookupSchema, JSON.parse(await data.text()));
 }
 
-const codePrefix = /^(?:PMS|PANTONE|RAL)(?:\s+(?=\S)|(?=\d))/;
 const whitespace = /\s+/g;
 
 /**
- * A code as typed, reduced so that variants of the catalogue's form match it:
- * case, spacing and a leading `PMS`, `Pantone` or `RAL` are ignored, so
- * `pms 100c` and `PMS100C` find Pantone `100 C`, and `RAL 1000` and `RAL1000`
- * find RAL Classic `1000`.
+ * A code reduced so that variants of the catalogue's form match it: it is put
+ * in its system's standard form, so `pms 100c` finds Pantone `100 C`, and then
+ * case and spacing are ignored.
  */
-function codeKey(code: string) {
-  return code.trim().toUpperCase().replace(codePrefix, "").replace(whitespace, "");
+function codeKey(colour: { system_name: string; code: string }) {
+  const normalized = normalizeColourCode(colour);
+  return (normalized.success ? normalized.code : colour.code).toUpperCase().replace(whitespace, "");
 }
 
 export type ColourHexIndex = ReadonlyMap<string, ReadonlyMap<string, string>>;
@@ -58,14 +58,14 @@ export type ColourHexIndex = ReadonlyMap<string, ReadonlyMap<string, string>>;
 /** Indexes a lookup by system and loosely matched code; see `findColourHex`. */
 export function indexColourHexLookup(lookup: ColourHexLookup): ColourHexIndex {
   return new Map(
-    Object.entries(lookup).map(([system, colours]) => {
+    Object.entries(lookup).map(([system_name, colours]) => {
       const byKey = new Map<string, string>();
       for (const [code, hex] of Object.entries(colours)) {
-        const key = codeKey(code);
+        const key = codeKey({ system_name, code });
         // Codes that differ only in case or spacing are the same colour; keep the first.
         if (!byKey.has(key)) byKey.set(key, hex);
       }
-      return [system, byKey];
+      return [system_name, byKey];
     }),
   );
 }
@@ -73,7 +73,7 @@ export function indexColourHexLookup(lookup: ColourHexLookup): ColourHexIndex {
 /** The hex approximation for a code, ignoring case, spacing and prefixes such as `PMS`. */
 export function findColourHex(
   index: ColourHexIndex,
-  { system_name, code }: { system_name: string; code: string },
+  colour: { system_name: string; code: string },
 ) {
-  return index.get(system_name)?.get(codeKey(code)) ?? null;
+  return index.get(colour.system_name)?.get(codeKey(colour)) ?? null;
 }

@@ -1,6 +1,7 @@
 import type { BlockContent, List, Paragraph, PhrasingContent, Root } from "mdast";
 import { toMarkdown } from "mdast-util-to-markdown";
 
+import { normalizeColourCode } from "#/shared/lib/colour-codes";
 import type { Enums } from "#types/supabase";
 
 import type { ReviewIssue } from "./transform";
@@ -112,9 +113,12 @@ export function parseDateStatement(line: string): DateStatement | undefined {
 
 /** Colour systems by how notes name them, with each system's code format. */
 const shortCode = /^[A-Z0-9]{1,4}$/i;
-const pantoneCode = /^(?:PQ-)?(\d{3,4})\s*(C|U|UP|XGC|TCX|TPX)$/i;
-const ralClassicCode = /^\d{4}$/;
-const ralDesignCode = /^(\d{3})[ .](\d{2})[ .](\d{2})$/;
+
+/** The code in the named system's standard form, if it is one of its codes. */
+function resolveCode(system_name: string, code: string) {
+  const normalized = normalizeColourCode({ system_name, code });
+  return normalized.success ? { system: system_name, code: normalized.code } : undefined;
+}
 
 const colourSystems: Array<{
   names: RegExp;
@@ -124,33 +128,21 @@ const colourSystems: Array<{
 }> = [
   {
     names: /^gmk$/i,
-    resolve: (code) =>
-      shortCode.test(code) ? { system: "GMK", code: code.toUpperCase() } : undefined,
+    resolve: (code) => (shortCode.test(code) ? resolveCode("GMK", code) : undefined),
   },
   {
     names: /^(sp|signature plastics)$/i,
     material: "ABS",
     resolve: (code) =>
-      shortCode.test(code)
-        ? { system: "Signature Plastics ABS", code: code.toUpperCase() }
-        : undefined,
+      shortCode.test(code) ? resolveCode("Signature Plastics ABS", code) : undefined,
   },
   {
     names: /^pantones?$/i,
-    resolve: (code) => {
-      const match = pantoneCode.exec(code);
-      return match
-        ? { system: "Pantone", code: `${match[1]} ${match[2]!.toUpperCase()}` }
-        : undefined;
-    },
+    resolve: (code) => resolveCode("Pantone", code),
   },
   {
     names: /^rals?$/i,
-    resolve: (code) => {
-      if (ralClassicCode.test(code)) return { system: "RAL Classic", code };
-      const design = ralDesignCode.exec(code);
-      return design ? { system: "RAL Design", code: design.slice(1).join(" ") } : undefined;
-    },
+    resolve: (code) => resolveCode("RAL Classic", code) ?? resolveCode("RAL Design", code),
   },
 ];
 
