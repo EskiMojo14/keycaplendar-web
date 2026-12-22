@@ -12,6 +12,18 @@
   }
 }
 
+/*
+ * Carets and selections follow the nearest palette scope's primary colour.
+ * Components can still override them, such as an error caret on an invalid field.
+ */
+:where(input, textarea, [contenteditable]) {
+  caret-color: var(--md-sys-color-primary);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--md-sys-color-primary) 40%, transparent);
+}
+
 [data-theme="light"] {
   color-scheme: light;
   --md-sys-color-scheme-is-dark: 0;

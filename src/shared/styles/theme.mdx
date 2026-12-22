@@ -92,6 +92,10 @@ small-text use. Check light/dark and standard/medium/high contrast, not only the
 same tokens. "System" follows OS preferences; this is **not** a wallpaper-based
 dynamic colour generator.
 
+Text carets and selections use the primary colour of the nearest palette scope.
+The caret rule has no specificity, so components can still override it, such as
+the error caret of an invalid text field.
+
 The Figma exports contain system colours only. The generator produces both extended
 colour families from Material 500 seeds and the project-specific beige seed (`#d6c3a3`).
 Change source exports, shared seeds or the generator and run
