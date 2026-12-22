@@ -11,6 +11,7 @@ describe("keyset palettes", () => {
       accent: "#eec06e",
       selector: "dfcde7.eec06e",
       href: "/palettes/v1/dfcde7/eec06e.css",
+      harmonizedHref: "/harmonized-colors/v1/dfcde7.css",
     });
   });
 
@@ -26,6 +27,7 @@ describe("keyset palettes", () => {
       accent: "#eec06e",
       selector: "493c59.eec06e",
       href: "/palettes/v1/493c59/eec06e.css",
+      harmonizedHref: "/harmonized-colors/v1/493c59.css",
     });
   });
 
