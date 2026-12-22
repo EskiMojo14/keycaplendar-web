@@ -292,8 +292,8 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
 
 ## Native forms
 
-- Use the default filled text fields, except inside dialogs and sheets, where
-  filled containers lack contrast: pass `variant="outlined"` (or
+- Use the default filled text fields, except inside dialogs, sheets and
+  expanded list items, where filled containers lack contrast: pass `variant="outlined"` (or
   `textFieldVariant`) there. Keep one variant per form.
   See [Text fields](docs/text-fields.md#choosing-a-variant).
 - Keep composite fields controlled, with required `value` and `onValueChange`;

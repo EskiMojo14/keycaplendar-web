@@ -359,6 +359,7 @@ export function AdminUserItem({
           </ListItem>
           <li {...userItemBem({ element: "designer" })}>
             <AutocompleteField
+              variant="outlined"
               label={copy.userItem.designer.label}
               leadingIcon={<MdSymbol>brush</MdSymbol>}
               supportingText={copy.userItem.designer.description}
