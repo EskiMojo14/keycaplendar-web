@@ -37,6 +37,8 @@ verified project decisions.
   listener middleware, TanStack Router integration, and preference injection.
 - [Snackbars](snackbars.md): Choosing snackbars versus inline feedback, queued
   messages, actions, timing, and MD3 styling.
+- [Banners](banners.md): When to use a banner, the queue and callbacks, and its
+  MD3 adaptation of the MD2 banner.
 - [Design references](design-references.md): Official MD3 guidelines and Kyra
   Labs M3 Expressive Web implementation references.
 - [Shape foundations](../src/shared/styles/shape.mdx): Corner tokens, Material

@@ -189,6 +189,8 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
   normal cancellation or add a snackbar when the result is already obvious.
 - Follow [Snackbars](docs/snackbars.md#choosing-snackbars-or-inline-feedback)
   for the full decision rules and accessibility requirements.
+- Use a banner for an important, persistent condition the user should address,
+  and remove it when the condition resolves. See [Banners](docs/banners.md).
 
 ## Route APIs
 
