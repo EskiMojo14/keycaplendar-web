@@ -195,7 +195,6 @@ export function KeysetCard({
       <Card
         aria-labelledby={titleId}
         {...props}
-        variant="elevated"
         {...bem({ extra: className })}
         data-palette={palette?.selector}
       >
