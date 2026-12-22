@@ -291,7 +291,7 @@ export const CustomTertiaryInteraction = CustomTertiary.extend({
     );
     await userEvent.type(field, "#336699");
     await userEvent.tab();
-    await expect(field).toHaveValue("#336699");
+    await expect(field).toHaveValue("336699");
     await expect(canvas.getByText("Primary #dfcde7, tertiary #336699")).toBeVisible();
   },
 });

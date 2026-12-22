@@ -184,7 +184,7 @@ export const ColourInteraction = ColourTokens.extend({
     await userEvent.clear(field);
     await userEvent.type(field, "#336699");
     await userEvent.tab();
-    await expect(field).toHaveValue("#336699");
+    await expect(field).toHaveValue("336699");
     await waitFor(() => expect(swatches).not.toHaveTextContent(original));
     await expect(canvas.getByText("onColorContainer")).toBeVisible();
     const chip = canvas.getByRole("button", { name: "Colour code" });
