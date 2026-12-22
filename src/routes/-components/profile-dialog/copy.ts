@@ -23,5 +23,7 @@ export const profile = {
 
 export const resetNotice = {
   message: "An admin reset your display name and profile picture.",
+  dismiss: "Dismiss",
   action: "Edit profile",
+  acknowledgeError: "Couldn't dismiss the notice.",
 } as const;

@@ -4,6 +4,7 @@ import sharp from "sharp";
 
 import * as usersCopy from "#/routes/_signed-in/manage/_admin/users/-copy";
 import { UsersPage } from "#/routes/_signed-in/manage/_admin/users/index.e2e.model";
+import { Banner } from "#/shared/components/banner/index.e2e.model";
 import { Snackbar } from "#/shared/components/snackbar/index.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
 import {
@@ -27,6 +28,7 @@ const landscape = "test/common/fixtures/kat-lich.png";
 
 const test = createTest({
   appBar: AppBar,
+  banner: Banner,
   profileDialog: ProfileDialog,
   snackbar: Snackbar,
   usersPage: UsersPage,
@@ -242,8 +244,8 @@ profileTest(
 );
 
 adminTest(
-  "an admin can reset a profile, and its owner is told once",
-  async ({ page, profileDialog, snackbar, supabaseAdmin, testStack, usersPage }) => {
+  "an admin can reset a profile, and its owner is told until they act on it",
+  async ({ page, banner, profileDialog, snackbar, supabaseAdmin, testStack, usersPage }) => {
     const email = `reset-${crypto.randomUUID()}@example.com`;
     const { data, error } = await supabaseAdmin.auth.admin.createUser({
       email,
@@ -290,15 +292,19 @@ adminTest(
     expect(reset.profile_reset_at).not.toBeNull();
     await expect.poll(() => storedAvatars(supabaseAdmin, userId)).toEqual([]);
 
-    await test.step("the user is told on their next visit", async () => {
+    await test.step("the user is told until they act on the notice", async () => {
       await signInWithLocalEmail(page, email);
-      await expect(snackbar.getMessage(copy.resetNotice.message)).toBeVisible();
+      await expect(banner.getMessage(copy.resetNotice.message)).toBeVisible();
+      await page.reload();
+      await expect(banner.getMessage(copy.resetNotice.message)).toBeVisible();
+      expect((await readProfile(supabaseAdmin, userId)).profile_reset_at).not.toBeNull();
+
+      await banner.getAction(copy.resetNotice.action).click();
+      await expect(profileDialog.root).toBeVisible();
+      await expect(profileDialog.getFallbackHint("Provider Name")).toBeVisible();
       await expect
         .poll(async () => (await readProfile(supabaseAdmin, userId)).profile_reset_at)
         .toBeNull();
-      await snackbar.getAction(copy.resetNotice.action).click();
-      await expect(profileDialog.root).toBeVisible();
-      await expect(profileDialog.getFallbackHint("Provider Name")).toBeVisible();
       await profileDialog.cancel.click();
     });
 
@@ -307,7 +313,7 @@ adminTest(
       // Opening the dialog waits for hydration, after which the notice would have been shown.
       await profileDialog.open();
       await profileDialog.cancel.click();
-      await expect(snackbar.getMessage(copy.resetNotice.message)).toBeHidden();
+      await expect(banner.getMessage(copy.resetNotice.message)).toBeHidden();
     });
   },
 );

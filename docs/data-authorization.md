@@ -624,9 +624,10 @@ provider name and picture, and records `profile_reset_at`; the
 `resetUserProfileFn` server function then removes the avatar the reset cleared.
 The admin users RPC's `has_custom_profile` enables the action only when there
 is something to reset. Users may clear their own `profile_reset_at`. The next
-time the app loads for them, a persistent snackbar explains the reset and
-offers **Edit profile**, and the app clears the timestamp so the notice is shown
-once. Saving a profile clears it too.
+time the app loads for them, a [banner](banners.md) explains the reset and
+offers **Edit profile**. It stays on every visit until they dismiss it or
+choose to edit, which clears the timestamp. Saving a profile clears it too,
+which removes the banner.
 
 `getAccount` in [`account.ts`](../src/shared/lib/auth/account.ts) resolves the
 shown name and picture: the user's choice, then the provider's, then the email.
