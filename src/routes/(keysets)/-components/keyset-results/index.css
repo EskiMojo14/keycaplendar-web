@@ -32,7 +32,6 @@
   }
 
   &__grid {
-    --search-card-rows: 5;
     --search-card-columns: 1;
 
     display: grid;
@@ -91,17 +90,16 @@
       --search-card-columns: 6;
     }
 
+    /* Each card stacks its own details from the top; cards in a row share a height, so their
+       actions line up along the bottom. */
     > li[data-keyset] {
       display: grid;
-      grid-row: span var(--search-card-rows);
-      grid-template-rows: subgrid;
-      row-gap: 8px;
       min-inline-size: 0;
 
       > .keyset-card {
         display: grid;
-        grid-row: span var(--search-card-rows);
-        grid-template-rows: subgrid [media] [designer] [name] [period] [actions];
+        grid-template-rows: [media] auto [designer] auto [name] auto [period] auto 1fr [actions] auto;
+        row-gap: 8px;
 
         > .card__primary {
           display: grid;

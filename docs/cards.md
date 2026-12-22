@@ -213,9 +213,10 @@ abort signals to these builders; do not replace their select with one that omits
 designers.
 
 The Search page preloads the top 24 ranked matches through its route loader on
-initial navigation, then renders them as cards in a responsive grid. Nested row
-subgrids align the media, designer, name and period across each row of cards, reserving their
-positions when optional details are absent. The loader supplies each
+initial navigation, then renders them as cards in a responsive grid. Each card
+stacks its media, designer, name and period from the top, sized to its own
+content; cards in a row share a height, so their actions line up along the
+bottom. The loader supplies each
 distinct stored seed's palette stylesheet to the route head, alongside the
 results layout stylesheet. On subsequent query or sort changes, the previous
 results stay visible until the new results are ready, with compact progress in
@@ -279,8 +280,8 @@ columns and their 8px gap fit; the wider steps keep cards at least 170px wide.
 The results grid's wrapper supplies the `keyset-cards` size container, as a grid
 cannot query its own width to choose its columns; standalone previews
 supply the same container around a card. Do not put size containment on the card
-itself: that disables its row subgrid and clips the content. Horizontal primary
-regions use their own content rows; stacked cards retain shared row alignment.
+itself: that clips its content. Horizontal primary regions use their own
+content rows.
 The heading keeps the profile and colourway together in headline-small typography.
 Designer names use title-medium subhead typography in on-surface colour.
 The group-buy period uses body-medium supporting text in on-surface-variant;
