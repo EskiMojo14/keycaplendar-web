@@ -30,7 +30,8 @@
 
   & .text-field__trailing > &__preset-trigger {
     inline-size: var(--icon-button-height);
-    margin-inline-end: 8px;
+    /* With the field's 4px end space, the visible container stays 8px from the edge. */
+    margin-inline-end: 4px;
   }
 
   &__preset-popover {

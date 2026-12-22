@@ -76,10 +76,10 @@ See [MD3 text-field accessibility](https://m3.material.io/components/text-fields
   Hide other decorative SVGs with `aria-hidden`; don't hide interactive actions.
   Trailing content becomes inert when the field is disabled.
 
-For outlined fields, an invisible, ARIA-hidden fieldset/legend draws a real
-notch, without painting a surface-colored patch behind the label. Filled labels
-float inside the container instead. The visible label floats from CSS
-focus, populated and autofill states. No React state mirrors the input value,
+Both variants float the label inside the container, above the input, so
+outlined fields have no notch. An ARIA-hidden element draws the outline and the
+focus indicator. The visible label floats from CSS focus, populated and
+autofill states. No React state mirrors the input value,
 so native form reset and programmatic value updates retain the correct label.
 
 Autofilled fields show the [harmonised](image-palettes.md#harmonised-extended-colours)
@@ -120,8 +120,8 @@ native scrollbar and resize handle sit at the outline rather than 16px inside it
 Fields with a trailing icon retain the separate icon slot.
 
 Labels and icons align with the first line instead of centering within the
-expanded field. Focused, populated and placeholder labels float inside filled
-fields or into the outlined notch. Enter inserts a newline; native constraints, form submission and reset
+expanded field. Focused, populated and placeholder labels float inside the
+container above the text. Enter inserts a newline; native constraints, form submission and reset
 continue to work. Controlled values use ordinary textarea `onChange` events.
 
 MD3 recommends fixed-height, vertically scrolling text areas on the web.
@@ -133,44 +133,42 @@ JavaScript or measurement observer is needed.
 
 ## Measurements and color roles
 
-| Part                                   | Measurement / token                                                        |
-| -------------------------------------- | -------------------------------------------------------------------------- |
-| Container                              | 56px default minimum height; transparent or surface-container-highest fill |
-| Multiline container                    | 3-10 body-large lines plus vertical padding, constrained to viewport       |
-| Corners                                | Extra small, 4px; filled fields have square bottom corners                 |
-| Resting / focused outline or indicator | 1px / 2px                                                                  |
-| Input and resting label                | Body large, 16px / 24px                                                    |
-| Floating label and supporting text     | Body small, 12px / 16px                                                    |
-| Input vertical padding                 | 16px each side; filled floating labels use 24px top / 8px bottom           |
-| Horizontal padding without icons       | 16px                                                                       |
-| Horizontal padding on an icon side     | 12px                                                                       |
-| Decorative icons                       | 24px; 16px from text                                                       |
-| Floating-label notch padding           | 4px each side                                                              |
-| Supporting text                        | 4px below the container, 16px inset                                        |
+| Part                               | Measurement / token                                                  |
+| ---------------------------------- | -------------------------------------------------------------------- |
+| Container                          | 56px default minimum height; surface-container fill or transparent   |
+| Multiline container                | 3-10 body-large lines plus vertical padding, constrained to viewport |
+| Corners                            | Large, 16px, on every corner of both variants                        |
+| Outline                            | Outlined: 1px; focused: 2px. Filled: none; focused: 2px              |
+| Input and resting label            | Body large, 16px / 24px                                              |
+| Floating label and supporting text | Body small, 12px / 16px                                              |
+| Input vertical padding             | 16px each side; with a floating label, 24px top / 8px bottom         |
+| Floating label                     | 8px from the top of the container, aligned with the input            |
+| Horizontal padding                 | 16px, with or without icons                                          |
+| Decorative icons                   | 24px; 16px from the edge and from the text                           |
+| Supporting text                    | 2px below the container, 16px inset                                  |
 
-Outlined fields reserve half a body-small line above the container for the floating
-label (8px at default text size); filled fields keep the label inside. Density changes the container to 48px/56px/64px
-without scaling type or icons. Larger text can grow the container further.
-Interactive trailing buttons use a 48px slot, preserving 12px icon edge spacing
-and 16px icon-to-text spacing.
+Density changes the container to 48px/56px/64px without scaling type or icons.
+Larger text can grow the container further. Interactive trailing buttons use a
+48px slot with a 4px end inset, keeping their icon 16px from the edge and from the text.
 
-| State       | Outline / label                         | Other roles                                                              |
-| ----------- | --------------------------------------- | ------------------------------------------------------------------------ |
-| Enabled     | Outline / on-surface-variant            | Input: on-surface; icons/help: on-surface-variant                        |
-| Hover       | On-surface / on-surface                 | Input, icons and help unchanged                                          |
-| Focus       | Primary / primary                       | Primary caret; input and icons unchanged                                 |
-| Error       | Error / error                           | Error caret, trailing icon and supporting text; input remains on-surface |
-| Error hover | On-error-container / on-error-container | Trailing icon: on-error-container; supporting text: error                |
-| Disabled    | On-surface 12% / on-surface 38%         | Input, icons and help: on-surface 38%                                    |
+| State       | Container                               | Outline / label                         | Other roles                                           |
+| ----------- | --------------------------------------- | --------------------------------------- | ----------------------------------------------------- |
+| Enabled     | Filled: surface-container               | Outline / on-surface-variant            | Input: on-surface; icons and help: on-surface-variant |
+| Hover       | 8% on-surface state layer over the fill | Unchanged                               | Unchanged                                             |
+| Focus       | Unchanged                               | Primary 2px / unchanged                 | Primary caret                                         |
+| Error       | Filled: error-container                 | Error / error                           | Error caret, trailing icon and supporting text        |
+| Error hover | 8% state layer over the error fill      | On-error-container / on-error-container | Trailing icon: on-error-container                     |
+| Disabled    | Filled: on-surface 4%                   | On-surface 12% / on-surface 38%         | Input, icons and help: on-surface 38%                 |
 
+Filled errors use on-error-container for the input and leading icon.
 Focus wins over hover; error wins over normal focus; disabled wins over error.
-Filled fields use an on-surface-variant resting indicator and hovered label,
-an 8% on-surface hover layer over the container, and an on-surface 4% disabled
-container.
-The 2px focus width follows MD3's generated/Compose tokens rather than Material
-Web's web-specific 3px override. Project fonts and squircle corners are retained.
-Reduced motion removes label/outline transitions. Forced colors provide a
-separate Highlight keyboard outline and GrayText disabled styling.
+
+MD3 Expressive removes the focus indicator. This component keeps a 2px primary
+outline on focus, for both variants, so keyboard focus remains clearly visible;
+the label keeps its colour, as in MD3 Expressive. Project fonts and squircle corners are
+retained. Reduced motion removes container, label and outline transitions.
+Forced colours give both variants a 1px outline, a separate Highlight keyboard
+outline and GrayText disabled styling.
 
 ## References
 

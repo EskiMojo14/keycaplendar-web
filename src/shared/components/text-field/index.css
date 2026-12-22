@@ -1,6 +1,9 @@
 .text-field {
+  --text-field-container-base: transparent;
+  --text-field-container-color: var(--text-field-container-base);
   --text-field-outline-color: var(--md-sys-color-outline);
-  --text-field-outline-width: 1px;
+  --text-field-resting-outline-width: 1px;
+  --text-field-outline-width: var(--text-field-resting-outline-width);
   --text-field-label-color: var(--md-sys-color-on-surface-variant);
   --text-field-input-color: var(--md-sys-color-on-surface);
   --text-field-placeholder-color: var(--md-sys-color-on-surface-variant);
@@ -20,65 +23,13 @@
   inline-size: 280px;
   min-inline-size: 0;
   max-inline-size: 100%;
-  padding-block-start: 0.5lh;
   font: var(--md-sys-typescale-body-small);
   letter-spacing: var(--md-sys-typescale-body-small-letter-spacing);
   vertical-align: top;
 
   &--filled {
-    --text-field-outline-color: var(--md-sys-color-on-surface-variant);
-    --text-field-container-color: var(--md-sys-color-surface-container-highest);
-
-    padding-block-start: 0;
-
-    .text-field__container {
-      border-radius: var(--md-sys-shape-extra-small) var(--md-sys-shape-extra-small) 0 0;
-      background: var(--text-field-container-color);
-    }
-
-    .text-field__outline {
-      inset: 0;
-      padding: 0;
-      border: 0;
-      border-block-end: var(--text-field-outline-width) solid var(--text-field-outline-color);
-      border-radius: 0;
-    }
-
-    .text-field__notch {
-      display: none;
-    }
-
-    &.text-field--with-placeholder,
-    &:is(.text-field):has(.text-field__input:is(:focus, :not(:placeholder-shown), :autofill)) {
-      .text-field__label-text {
-        inset-block-start: var(--text-field-padding-block);
-        inset-inline-start: var(--text-field-label-start);
-        max-inline-size: calc(100% - var(--text-field-label-start) - var(--text-field-label-end));
-      }
-
-      .text-field__input {
-        padding-block: calc(var(--text-field-padding-block) + 8px)
-          calc(var(--text-field-padding-block) - 8px);
-      }
-    }
-
-    @media (hover: hover) {
-      &:where(:hover:has(.text-field__input:not(:disabled, [aria-disabled="true"]))) {
-        --text-field-container-color: color-mix(
-          in srgb,
-          var(--md-sys-color-on-surface) 8%,
-          var(--md-sys-color-surface-container-highest)
-        );
-      }
-    }
-
-    &:where(:has(.text-field__input:is(:disabled, [aria-disabled="true"]))) {
-      --text-field-container-color: color-mix(
-        in srgb,
-        var(--md-sys-color-on-surface) 4%,
-        transparent
-      );
-    }
+    --text-field-container-base: var(--md-sys-color-surface-container);
+    --text-field-resting-outline-width: 0px;
   }
 
   &--multiline {
@@ -121,20 +72,22 @@
     }
   }
 
+  /* Icons keep 16px from the container edge and from the text. */
   &--with-leading-icon {
-    --text-field-start-space: 12px;
-    --text-field-label-start: 52px;
+    --text-field-label-start: 56px;
   }
 
   &--with-trailing-icon {
-    --text-field-end-space: 12px;
-    --text-field-label-end: 52px;
+    --text-field-label-end: 56px;
   }
 
   @media (hover: hover) {
     &:where(:hover:has(.text-field__input:not(:disabled, [aria-disabled="true"]))) {
-      --text-field-outline-color: var(--md-sys-color-on-surface);
-      --text-field-label-color: var(--md-sys-color-on-surface);
+      --text-field-container-color: color-mix(
+        in srgb,
+        var(--md-sys-color-on-surface) 8%,
+        var(--text-field-container-base)
+      );
     }
   }
 
@@ -143,15 +96,6 @@
   ) {
     --text-field-outline-color: var(--md-sys-color-primary);
     --text-field-outline-width: 2px;
-    --text-field-label-color: var(--md-sys-color-primary);
-  }
-
-  &--filled:where(
-    :hover:not(:has(.text-field__input:focus)):has(
-        .text-field__input:not(:disabled, [aria-disabled="true"])
-      )
-  ) {
-    --text-field-label-color: var(--md-sys-color-on-surface-variant);
   }
 
   /*
@@ -159,7 +103,7 @@
    * Disabled fields keep their disabled colours, and the error rule below overrides this one.
    */
   &:where(:has(.text-field__input:autofill:not(:disabled, [aria-disabled="true"]))) {
-    --text-field-container-color: var(
+    --text-field-container-base: var(
       --md-extended-color-light-blue-harmonized-tonal-color-container
     );
     --text-field-input-color: var(
@@ -171,14 +115,6 @@
     --text-field-trailing-color: var(
       --md-extended-color-light-blue-harmonized-tonal-on-color-container
     );
-
-    .text-field__container {
-      background: var(--text-field-container-color);
-    }
-
-    &:not(.text-field--filled) .text-field__container {
-      border-radius: var(--md-sys-shape-extra-small);
-    }
   }
 
   /* Equal state specificity lets disabled override error, focus and hover. */
@@ -202,9 +138,21 @@
     }
   }
 
+  &--filled:where(
+    :has(.text-field__input:is(:user-invalid, [aria-invalid]:not([aria-invalid="false"])))
+  ) {
+    --text-field-container-base: var(--md-sys-color-error-container);
+    --text-field-input-color: var(--md-sys-color-on-error-container);
+    --text-field-leading-color: var(--md-sys-color-on-error-container);
+  }
+
+  &--filled:where(:has(.text-field__input:is(:disabled, [aria-disabled="true"]))) {
+    --text-field-container-base: color-mix(in srgb, var(--md-sys-color-on-surface) 4%, transparent);
+  }
+
   &:where(:has(.text-field__input:is(:disabled, [aria-disabled="true"]))) {
     --text-field-outline-color: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
-    --text-field-outline-width: 1px;
+    --text-field-outline-width: var(--text-field-resting-outline-width);
     --text-field-label-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
     --text-field-input-color: var(--text-field-label-color);
     --text-field-placeholder-color: var(--text-field-label-color);
@@ -219,23 +167,24 @@
     outline-offset: 2px;
   }
 
+  /* Floating labels stay inside the container, 8px from the top, above the input. */
   &--with-placeholder,
   &:has(.text-field__input:is(:focus, :not(:placeholder-shown), :autofill)) {
     .text-field__label-text {
-      inset-block-start: 0;
-      inset-inline-start: 16px;
-      max-inline-size: calc(100% - 32px);
+      inset-block-start: var(--text-field-padding-block);
       font: var(--md-sys-typescale-body-small);
       letter-spacing: var(--md-sys-typescale-body-small-letter-spacing);
     }
 
-    .text-field__notch {
-      max-inline-size: 100%;
+    .text-field__input {
+      padding-block: calc(var(--text-field-padding-block) + 8px)
+        calc(var(--text-field-padding-block) - 8px);
     }
   }
 
+  /* The 48px button centres its icon, so 4px keeps the icon 16px from the edge. */
   &:has(.text-field__trailing > .icon-button) {
-    --text-field-end-space: 0px;
+    --text-field-end-space: 4px;
 
     .text-field__trailing {
       margin-inline-start: -12px;
@@ -254,7 +203,11 @@
     gap: 16px;
     min-inline-size: 0;
     padding-inline: var(--text-field-start-space) var(--text-field-end-space);
+    border-radius: var(--md-sys-shape-large);
+    background: var(--text-field-container-color);
     cursor: var(--text-field-cursor);
+    transition: background-color var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects);
   }
 
   &__label {
@@ -356,31 +309,12 @@
 
   &__outline {
     position: absolute;
-    inset-block: -0.5lh 0;
-    inset-inline: 0;
-    min-inline-size: 0;
-    margin: 0;
-    padding: 0 calc(12px - var(--text-field-outline-width));
+    inset: 0;
     border: var(--text-field-outline-width) solid var(--text-field-outline-color);
-    border-radius: var(--md-sys-shape-extra-small);
+    border-radius: inherit;
     pointer-events: none;
     transition: border-color var(--md-sys-motion-spring-fast-effects-duration)
       var(--md-sys-motion-spring-fast-effects);
-  }
-
-  &__notch {
-    display: block;
-    max-inline-size: 0;
-    block-size: 1lh;
-    padding: 0;
-    overflow: hidden;
-    visibility: hidden;
-    white-space: nowrap;
-
-    > span {
-      display: inline-block;
-      padding-inline: 4px;
-    }
   }
 
   &__supporting {
@@ -389,11 +323,12 @@
     overflow-wrap: anywhere;
 
     &:has(> .text-field__supporting-text:not(:empty)) {
-      padding-block-start: 4px;
+      padding-block-start: 2px;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
+    &__container,
     &__label-text,
     &__outline {
       transition: none;
@@ -401,6 +336,9 @@
   }
 
   @media (forced-colors: active) {
+    /* Forced colours remove the filled container, so every variant needs its outline. */
+    --text-field-resting-outline-width: 1px;
+
     --text-field-outline-color: CanvasText;
     --text-field-label-color: CanvasText;
     --text-field-input-color: CanvasText;

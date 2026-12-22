@@ -63,20 +63,12 @@
       inline-size: 100%;
     }
 
-    .text-field__label,
-    .text-field__notch {
+    .text-field__label {
       display: none;
     }
 
-    .text-field {
-      padding-block-start: 0;
-    }
-
-    .text-field__outline {
-      inset-block-start: 0;
-    }
-
-    .text-field--filled:is(
+    /* Without a visible label, the input keeps its resting padding instead of making room for it. */
+    .text-field:is(
         .text-field--with-placeholder,
         :has(.text-field__input:is(:focus, :not(:placeholder-shown), :autofill))
       )
