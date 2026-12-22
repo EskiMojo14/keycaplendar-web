@@ -40,13 +40,14 @@ export async function downloadColourHexLookup(
   return v.parse(colourHexLookupSchema, JSON.parse(await data.text()));
 }
 
-const codePrefix = /^(?:PMS|PANTONE|RAL)\s+(?=\S)/;
+const codePrefix = /^(?:PMS|PANTONE|RAL)(?:\s+(?=\S)|(?=\d))/;
 const whitespace = /\s+/g;
 
 /**
  * A code as typed, reduced so that variants of the catalogue's form match it:
  * case, spacing and a leading `PMS`, `Pantone` or `RAL` are ignored, so
- * `pms 100c` finds Pantone `100 C` and `RAL 1000` finds RAL Classic `1000`.
+ * `pms 100c` and `PMS100C` find Pantone `100 C`, and `RAL 1000` and `RAL1000`
+ * find RAL Classic `1000`.
  */
 function codeKey(code: string) {
   return code.trim().toUpperCase().replace(codePrefix, "").replace(whitespace, "");
