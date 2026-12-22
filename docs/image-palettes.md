@@ -94,7 +94,12 @@ Keyset reads include their assigned colours, roles and hex values in the same
 request, including paginated catalogue results. Use the assigned primary's
 hex when present, otherwise the thumbnail seed. Use the assigned accent's
 hex as the tertiary seed when present. If neither primary nor thumbnail seed
-is available, use the default theme even when an accent is assigned. Shared
+is available, use the default theme even when an accent is assigned. When the
+keyset has no assigned primary or accent and its thumbnail seed is
+near-neutral (OKLCH chroma below 0.02, about HCT chroma 6), also use the
+default theme. A grey, white or black seed has no meaningful hue, so its
+palette would take an unrelated tint. Assigned colours always apply, however
+neutral they are. Shared
 colour edits invalidate keyset queries; the stylesheet URL changes with the
 resolved hex values. Shared colour edits do not update `keysets.updated_at`.
 
