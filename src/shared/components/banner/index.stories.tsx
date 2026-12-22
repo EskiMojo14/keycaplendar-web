@@ -183,7 +183,7 @@ export const LongMessage = meta.story({
     banners: [
       {
         message:
-          "Keycaplendar will be read-only on Saturday from 09:00 to 11:00 while we move to a new database. You can still browse sets, but saving sets and editing keysets will be unavailable during this time.",
+          "KeycapLendar will be read-only on Saturday from 09:00 to 11:00 while we move to a new database. You can still browse sets, but saving sets and editing keysets will be unavailable during this time.",
         icon: "info",
         actions: [{ label: "Got it" }, { label: "Learn more", onClick: fn() }],
         sound: "none",
