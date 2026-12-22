@@ -282,8 +282,9 @@ test("saves colour codes in their system's standard form", async ({
   coloursPage,
   managePage,
 }) => {
-  // Pantone accepts any number before its suffix, so a random one avoids concurrent runs.
-  const number = String(crypto.randomInt(100_000, 1_000_000));
+  // Pantone accepts any three- to five-digit number before its suffix, so a random one avoids
+  // concurrent runs. Real Pantone numbers stop well below 20000.
+  const number = String(crypto.randomInt(20_000, 100_000));
   const code = `${number} C`;
   await using cleanup = new AsyncDisposableStack();
   cleanup.defer(async () => {
