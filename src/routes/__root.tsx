@@ -736,6 +736,7 @@ function PreferenceDocument({ children }: { children: ReactNode }) {
         {savedPaletteHref && <link rel="stylesheet" href={savedPaletteHref} />}
         {savedHarmonizedHref && <link rel="stylesheet" href={savedHarmonizedHref} />}
         {preview && <style>{preview.stylesheet}</style>}
+        {preview?.harmonizedStylesheet && <style>{preview.harmonizedStylesheet}</style>}
       </head>
       <body data-palette={palette}>
         <ConfirmProvider>

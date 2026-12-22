@@ -362,11 +362,19 @@ harmonised colours. The theme declares the `-is-light` aliases on
 
 The stylesheet is kept apart from the palette stylesheet because it is several
 times larger. Link it only where harmonised colours render: the saved user
-palette, keyset detail pages and admin user list items. Keyset cards and list
-items don't link it. `keysetPalette` returns its URL as `harmonizedHref`. The
-preference preview generates it in the browser alongside the preview palette,
-and the seed colour reveal loads both stylesheets before capturing the new
-palette.
+palette, keyset detail pages and admin user list items whose palette comes
+from the avatar colour. An avatar image hides the coloured initial, so items
+seeded from the image don't link it. Keyset cards and list items don't link it
+either. `keysetPalette` returns its URL as `harmonizedHref`.
+
+The preference preview generates the palette in the browser on every change.
+It takes far longer to generate harmonised colours, so it generates them only
+once the preview colour pauses. They target `body[data-palette]`, which keeps
+their stylesheet unchanged while the palette changes; nested keyset scopes keep
+their own. Until a preview colour settles, the page inherits the default
+harmonised colours. The seed colour reveal loads both stylesheets before
+capturing the new palette, but applies the colour even if only the harmonised
+stylesheet fails.
 
 ## Storybook demo
 
