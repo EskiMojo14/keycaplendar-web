@@ -74,5 +74,15 @@
       display: grid;
       align-content: safe center;
     }
+
+    /* Named only for its own transition, so Manage navigation still moves it with the page. */
+    :root:active-view-transition-type(review-detail) &__detail {
+      view-transition-name: review-detail;
+    }
   }
+}
+
+/* A filter change crossfades the list on its own. */
+:root:active-view-transition-type(review-filter) .review-queue__subjects {
+  view-transition-name: review-subjects;
 }
