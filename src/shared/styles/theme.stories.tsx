@@ -36,6 +36,20 @@ const extendedColors = [
   "grey",
   "blue-grey",
 ] as const;
+const extendedVariants = [
+  { variant: "chroma-preserving", heading: "Chroma-preserving extended colours", infix: "" },
+  { variant: "tonal", heading: "Tonal extended colours", infix: "-tonal" },
+  {
+    variant: "harmonised chroma-preserving",
+    heading: "Harmonised chroma-preserving extended colours",
+    infix: "-harmonized",
+  },
+  {
+    variant: "harmonised tonal",
+    heading: "Harmonised tonal extended colours",
+    infix: "-harmonized-tonal",
+  },
+] as const;
 const surfaces: Array<Swatch> = [
   { label: "Surface Dim", background: "surface-dim", foreground: "on-surface" },
   { label: "Surface", background: "surface", foreground: "on-surface" },
@@ -172,22 +186,20 @@ function ThemePalette() {
           })}
         </div>
       </section>
-      {(["chroma-preserving", "tonal"] as const).map((variant) => (
+      {extendedVariants.map(({ variant, heading, infix }) => (
         <section
           className="theme-token-section"
-          aria-labelledby={`theme-extended-${variant}`}
+          aria-labelledby={`theme-extended-${variant.replaceAll(" ", "-")}`}
           key={variant}
         >
-          <h2 id={`theme-extended-${variant}`}>
-            {variant === "tonal" ? "Tonal extended colours" : "Chroma-preserving extended colours"}
-          </h2>
+          <h2 id={`theme-extended-${variant.replaceAll(" ", "-")}`}>{heading}</h2>
           <div className="theme-extended-grid">
             {extendedColors.map((color) => {
               const label = color
                 .split("-")
                 .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
                 .join(" ");
-              const token = variant === "tonal" ? `${color}-tonal` : color;
+              const token = `${color}${infix}`;
               return (
                 <section
                   className="theme-accent"
@@ -260,6 +272,18 @@ export const Colours = meta.story({
       }
       await expect(fixed.offsetHeight).toBeGreaterThan(onFixed.offsetHeight);
       await expect(fixedDim.offsetHeight).toBeGreaterThan(onFixedVariant.offsetHeight);
+    }
+
+    for (const { variant, heading, infix } of extendedVariants) {
+      const section = canvas.getByRole("region", { name: heading });
+      const red = section.querySelector<HTMLElement>(`[aria-label="Red ${variant} colours"]`);
+      const tokens = [...(red?.querySelectorAll<HTMLElement>("[data-color-token]") ?? [])];
+      await expect(tokens.map((swatch) => swatch.dataset.colorToken)).toEqual([
+        `red${infix}-color`,
+        `red${infix}-on-color`,
+        `red${infix}-color-container`,
+        `red${infix}-on-color-container`,
+      ]);
     }
   },
 });
