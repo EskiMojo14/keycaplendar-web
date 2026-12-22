@@ -178,7 +178,7 @@ describe("Preferences dialog", () => {
     await userEvent.keyboard("{ArrowRight}{Enter}");
     const panel = page.getByRole("tabpanel", { name: "Seed colour" });
     const hex = panel.getByRole("textbox", { name: "Hex colour" });
-    await expect.element(hex).toHaveValue("#009688");
+    await expect.element(hex).toHaveValue("009688");
     const input = hex.element();
     if (!(input instanceof HTMLInputElement)) throw new Error("The colour field is not an input.");
     {
@@ -196,7 +196,7 @@ describe("Preferences dialog", () => {
       };
       act(() => replaceColour("#abcdef"));
       act(() => replaceColour("#123456"));
-      expect(input.value).toBe("#123456");
+      expect(input.value).toBe("123456");
       expect(saved).not.toHaveBeenCalled();
       fakeTimers.advanceTimersByTime(449);
       expect(saved).not.toHaveBeenCalled();
@@ -211,11 +211,11 @@ describe("Preferences dialog", () => {
       expect(saved).toHaveBeenLastCalledWith("#445566");
     });
     await trigger.click();
-    await expect.element(hex).toHaveValue("#445566");
+    await expect.element(hex).toHaveValue("445566");
     await panel.getByRole("button", { name: "Preset colours" }).click();
     await panel.getByRole("button", { name: "Use default palette" }).click();
     expect(saved).toHaveBeenLastCalledWith(null);
-    await expect.element(hex).toHaveValue("#009688");
+    await expect.element(hex).toHaveValue("009688");
   });
 
   it("distinguishes no seed color from an explicit teal preset", async () => {
@@ -255,7 +255,7 @@ describe("Preferences dialog", () => {
     await userEvent.keyboard("{ArrowRight}{Enter}{ArrowLeft}{Enter}{ArrowRight}{Enter}");
     const seed = page.getByRole("tab", { name: "Seed colour" });
     await expect.element(seed).toHaveAttribute("aria-selected", "true");
-    await expect.element(page.getByRole("textbox", { name: "Hex colour" })).toHaveValue("#009688");
+    await expect.element(page.getByRole("textbox", { name: "Hex colour" })).toHaveValue("009688");
     await page.getByRole("button", { name: "Done" }).click();
     await expect.element(trigger).toHaveFocus();
   });

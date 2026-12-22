@@ -29,7 +29,7 @@ test("the swatch describes an empty field and fills it with the chosen colour", 
     .toHaveAccessibleDescription("No valid hex colour entered. The picker starts at black.");
 
   await swatch.fill("#123456");
-  await expect.element(field).toHaveValue("#123456");
+  await expect.element(field).toHaveValue("123456");
   expect(changed).toHaveBeenLastCalledWith("#123456");
 });
 
@@ -52,9 +52,9 @@ test("valid hex text normalizes on blur", async () => {
   const field = page.getByRole("textbox", { name: "Hex colour" });
   await field.fill("abc");
   await expect.element(field).toHaveValue("abc");
-  expect(changed).toHaveBeenLastCalledWith("abc");
+  expect(changed).toHaveBeenLastCalledWith("#abc");
 
   await page.getByRole("button", { name: "Continue" }).click();
-  await expect.element(field).toHaveValue("#aabbcc");
+  await expect.element(field).toHaveValue("aabbcc");
   expect(changed).toHaveBeenLastCalledWith("#aabbcc");
 });

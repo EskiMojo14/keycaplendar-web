@@ -222,7 +222,7 @@ test("guests retain their preferences and discard invalid cookies", async ({
   await expect(preferences.option("Density", "Small")).toBePressed();
   await expect(preferences.haptics).not.toBeChecked();
   await preferences.seedTab.click();
-  await expect(preferences.hexColour).toHaveValue("#CC8844");
+  await expect(preferences.hexColour).toHaveValue("CC8844");
   await preferences.presetColours.click();
   await preferences.restorePalette.click();
   await expect(context).not.toHaveCookie("keycaplendar-seed_color");
@@ -303,7 +303,7 @@ test("a seed edit is saved only after it settles", async ({ page, preferences, c
   await page.reload();
   await preferences.open();
   await preferences.seedTab.click();
-  await expect(preferences.hexColour).toHaveValue("#CC8844");
+  await expect(preferences.hexColour).toHaveValue("CC8844");
 });
 
 catalogueTest(
@@ -317,7 +317,7 @@ catalogueTest(
     await page.reload();
     await preferences.open();
     await preferences.seedTab.click();
-    await expect(preferences.hexColour).toHaveValue("#DFCDE7");
+    await expect(preferences.hexColour).toHaveValue("DFCDE7");
     await preferences.hexColour.fill("#123456");
     await expect(context).toHaveCookie("keycaplendar-seed_color", "%23123456");
     await expect(context).not.toHaveCookie("keycaplendar-accent_color");

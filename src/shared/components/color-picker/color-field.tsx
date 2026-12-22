@@ -1,7 +1,7 @@
 import { TextField } from "#/shared/components/text-field";
 import type { SingleLineTextFieldProps } from "#/shared/components/text-field/text-field";
 
-import { isHexColor, normalizeHex } from "./hct";
+import { hexFieldText, hexFromFieldText, isHexColor, normalizeHex } from "./hct";
 import { ColorSwatch } from "./swatch";
 
 export interface ColorFieldProps extends Omit<
@@ -32,8 +32,9 @@ export function ColorField({
   return (
     <TextField
       {...props}
-      value={value}
-      onChange={(event) => onValueChange(event.currentTarget.value)}
+      prefix="#"
+      value={hexFieldText(value)}
+      onChange={(event) => onValueChange(hexFromFieldText(event.currentTarget.value))}
       disabled={disabled}
       readOnly={readOnly}
       interactiveLeadingIcon

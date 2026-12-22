@@ -9,6 +9,7 @@ export const chroma = "Chroma";
 export const tone = "Tone";
 export const presetColors = "Preset colours";
 
+export const degreesSuffix = "°";
 export const hueValueText = (degrees: number) => pluralise`${degrees} ${[degrees, "degree"]}`;
 
 export const colourLabels: Record<ExtendedColor, string> = {

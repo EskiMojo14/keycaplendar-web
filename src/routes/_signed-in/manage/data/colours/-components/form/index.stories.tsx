@@ -111,13 +111,13 @@ export const CreateColour = meta.story({
     await userEvent.type(hex, "abc");
     await expect(hex).toHaveValue("abc");
     await userEvent.tab();
-    await expect(hex).toHaveValue("#aabbcc");
+    await expect(hex).toHaveValue("aabbcc");
     await userEvent.click(hex);
     await userEvent.clear(hex);
     await userEvent.type(hex, "ff0000");
     await expect(hex).toHaveValue("ff0000");
     await userEvent.tab();
-    await expect(hex).toHaveValue("#ff0000");
+    await expect(hex).toHaveValue("ff0000");
   },
 });
 
@@ -125,7 +125,7 @@ export const EditColour = meta.story({
   args: { original: colour },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("textbox", { name: "Colour code" })).toHaveValue("Blue");
-    await expect(canvas.getByRole("textbox", { name: "Hex colour" })).toHaveValue("#123456");
+    await expect(canvas.getByRole("textbox", { name: "Hex colour" })).toHaveValue("123456");
   },
 });
 
@@ -137,7 +137,7 @@ export const AutofillsHex = meta.story({
     const hex = canvas.getByRole("textbox", { name: "Hex colour" });
     await userEvent.type(code, "ws1");
     await userEvent.tab();
-    await waitFor(() => expect(hex).toHaveValue("#f6f1e7"));
+    await waitFor(() => expect(hex).toHaveValue("f6f1e7"));
     await expect(canvas.getByText("Optional, approximated from a GMK colour chart")).toBeVisible();
 
     await userEvent.clear(code);
@@ -156,7 +156,7 @@ export const ClearsStaleHex = meta.story({
     const hex = canvas.getByRole("textbox", { name: "Hex colour" });
     await userEvent.type(code, "WS1");
     await userEvent.tab();
-    await waitFor(() => expect(hex).toHaveValue("#f6f1e7"));
+    await waitFor(() => expect(hex).toHaveValue("f6f1e7"));
 
     mocked(lookUpColourHexFn).mockRejectedValue(new Error("Network error"));
     await userEvent.clear(code);
@@ -199,7 +199,7 @@ export const KeepsEnteredHex = meta.story({
     await userEvent.clear(code);
     await userEvent.type(code, "WS1");
     await userEvent.tab();
-    await expect(canvas.getByRole("textbox", { name: "Hex colour" })).toHaveValue("#123456");
+    await expect(canvas.getByRole("textbox", { name: "Hex colour" })).toHaveValue("123456");
     await expect(lookUpColourHexFn).not.toHaveBeenCalled();
   },
 });
@@ -297,7 +297,7 @@ export const EditAndCreate = meta.story({
 
     await userEvent.click(canvas.getByRole("button", { name: "Edit Example Blue" }));
     await expect(canvas.getByRole("textbox", { name: "Colour code" })).toHaveValue("Blue");
-    await expect(canvas.getByRole("textbox", { name: "Hex colour" })).toHaveValue("#123456");
+    await expect(canvas.getByRole("textbox", { name: "Hex colour" })).toHaveValue("123456");
     await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));
     await waitFor(() =>
       expect(canvas.queryByRole("dialog", { name: "Edit colour" })).not.toBeInTheDocument(),

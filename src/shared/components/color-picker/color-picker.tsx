@@ -22,6 +22,8 @@ import {
   clampChannel,
   formatChannel,
   hctFromHex,
+  hexFieldText,
+  hexFromFieldText,
   hexFromHct,
   isHexColor,
   normalizeHex,
@@ -223,7 +225,7 @@ export function ColorPicker({
 
   const fieldText = (field: PickerField) => {
     if (picker.draft?.field === field) return picker.draft.text;
-    if (field === "hex") return hex.toUpperCase();
+    if (field === "hex") return hexFieldText(hex.toUpperCase());
     return formatChannel(color[field]);
   };
 
@@ -239,9 +241,9 @@ export function ColorPicker({
   };
 
   const handleHexChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const text = event.currentTarget.value;
+    const text = hexFieldText(event.currentTarget.value);
     pickerActions.fieldEdited({ field: "hex", text });
-    if (isHexColor(text)) commitHex(text);
+    if (isHexColor(text)) commitHex(hexFromFieldText(text));
   };
 
   const handleChannelText = (channel: HctChannel, event: ChangeEvent<HTMLInputElement>) => {
@@ -268,11 +270,13 @@ export function ColorPicker({
         {...pickerBem({ element: "field", modifier: "hex" })}
         label={copy.hex}
         variant={textFieldVariant}
+        prefix="#"
         value={fieldText("hex")}
         onChange={handleHexChange}
         onBlur={pickerActions.draftCleared}
         autoComplete="off"
         spellCheck={false}
+        // Leaves room to paste a hex with its `#`, which the field removes.
         maxLength={7}
         trailingIcon={
           <PresetColorPalette
@@ -304,6 +308,7 @@ export function ColorPicker({
               {...pickerBem({ element: "field" })}
               label={channelLabel}
               variant={textFieldVariant}
+              suffix={channel === "hue" ? copy.degreesSuffix : undefined}
               type="number"
               inputMode="decimal"
               min={min}
