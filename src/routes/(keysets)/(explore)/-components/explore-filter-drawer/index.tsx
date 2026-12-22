@@ -372,11 +372,10 @@ function ColourFilterData({
     });
   const options = [...result.data, ...unavailable].map(({ hex, ...option }) => ({
     ...option,
-    icon: (
-      <span
-        {...bem({ element: "colour-swatch", modifiers: { empty: !hex } })}
-        style={hex ? { backgroundColor: hex } : undefined}
-      />
+    icon: hex ? (
+      <span {...bem({ element: "colour-swatch" })} style={{ backgroundColor: hex }} />
+    ) : (
+      <MdSymbol>format_color_fill</MdSymbol>
     ),
   }));
   return (
