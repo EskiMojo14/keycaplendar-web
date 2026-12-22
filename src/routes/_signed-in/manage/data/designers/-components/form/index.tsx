@@ -9,6 +9,7 @@ import { getAllDesigners, saveDesigner } from "#/routes/_signed-in/manage/data/d
 import { Button } from "#/shared/components/buttons/button";
 import { Fab } from "#/shared/components/buttons/fab";
 import { Dialog, DialogContent } from "#/shared/components/dialog";
+import { FieldRequirements } from "#/shared/components/field-requirements";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field";
 import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
@@ -80,27 +81,29 @@ function DesignerForm({ original, onClose }: DesignerFormProps) {
             </>
           }
         >
-          <f.Form
-            id={formId}
-            className="data-management-form"
-            of={form}
-            onSubmit={({ username }) => mutation.mutateAsync(username).then(() => close())}
-          >
-            <f.Field of={form} path={["username"]}>
-              {(field) => (
-                <TextField
-                  {...field.props}
-                  variant="outlined"
-                  leadingIcon={<MdSymbol>person</MdSymbol>}
-                  label={copy.username}
-                  required
-                  disabled={form.isSubmitting}
-                  value={field.input}
-                  error={f.getDeepError(form, { path: ["username"] }) ?? undefined}
-                />
-              )}
-            </f.Field>
-          </f.Form>
+          <FieldRequirements marking="optional">
+            <f.Form
+              id={formId}
+              className="data-management-form"
+              of={form}
+              onSubmit={({ username }) => mutation.mutateAsync(username).then(() => close())}
+            >
+              <f.Field of={form} path={["username"]}>
+                {(field) => (
+                  <TextField
+                    {...field.props}
+                    variant="outlined"
+                    leadingIcon={<MdSymbol>person</MdSymbol>}
+                    label={copy.username}
+                    required
+                    disabled={form.isSubmitting}
+                    value={field.input}
+                    error={f.getDeepError(form, { path: ["username"] }) ?? undefined}
+                  />
+                )}
+              </f.Field>
+            </f.Form>
+          </FieldRequirements>
         </DialogContent>
       )}
     </Dialog>

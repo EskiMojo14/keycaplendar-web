@@ -13,6 +13,7 @@ import {
 import { Button } from "#/shared/components/buttons/button";
 import { Fab } from "#/shared/components/buttons/fab";
 import { Dialog, DialogContent } from "#/shared/components/dialog";
+import { FieldRequirements } from "#/shared/components/field-requirements";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field";
 import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
@@ -95,56 +96,58 @@ function VendorForm({ original, onClose }: VendorFormProps) {
             </>
           }
         >
-          <f.Form
-            id={formId}
-            className="data-management-form"
-            of={form}
-            onSubmit={(vendor) => mutation.mutateAsync(vendor).then(() => close())}
-          >
-            <f.Field of={form} path={["name"]}>
-              {(field) => (
-                <TextField
-                  {...field.props}
-                  variant="outlined"
-                  leadingIcon={<MdSymbol>store</MdSymbol>}
-                  label={copy.nameLabel}
-                  required
-                  disabled={form.isSubmitting}
-                  value={field.input}
-                  error={f.getDeepError(form, { path: ["name"] }) ?? undefined}
-                />
-              )}
-            </f.Field>
-            <f.Field of={form} path={["country"]}>
-              {(field) => {
-                const countryCode = field.input?.trim() ?? "";
-                const flag = hasCountryCodeFormat(countryCode)
-                  ? countryCodeToFlag(countryCode)
-                  : undefined;
-                return (
+          <FieldRequirements marking="optional">
+            <f.Form
+              id={formId}
+              className="data-management-form"
+              of={form}
+              onSubmit={(vendor) => mutation.mutateAsync(vendor).then(() => close())}
+            >
+              <f.Field of={form} path={["name"]}>
+                {(field) => (
                   <TextField
                     {...field.props}
                     variant="outlined"
-                    leadingIcon={<MdSymbol>public</MdSymbol>}
-                    label={copy.country}
-                    supportingText={copy.countryHint}
+                    leadingIcon={<MdSymbol>store</MdSymbol>}
+                    label={copy.nameLabel}
+                    required
                     disabled={form.isSubmitting}
                     value={field.input}
-                    error={f.getDeepError(form, { path: ["country"] }) ?? undefined}
-                    autoCapitalize="characters"
-                    spellCheck={false}
-                    trailingIcon={
-                      flag && (
-                        <span className="data-management-country-flag" aria-hidden="true">
-                          {flag}
-                        </span>
-                      )
-                    }
+                    error={f.getDeepError(form, { path: ["name"] }) ?? undefined}
                   />
-                );
-              }}
-            </f.Field>
-          </f.Form>
+                )}
+              </f.Field>
+              <f.Field of={form} path={["country"]}>
+                {(field) => {
+                  const countryCode = field.input?.trim() ?? "";
+                  const flag = hasCountryCodeFormat(countryCode)
+                    ? countryCodeToFlag(countryCode)
+                    : undefined;
+                  return (
+                    <TextField
+                      {...field.props}
+                      variant="outlined"
+                      leadingIcon={<MdSymbol>public</MdSymbol>}
+                      label={copy.country}
+                      supportingText={copy.countryHint}
+                      disabled={form.isSubmitting}
+                      value={field.input}
+                      error={f.getDeepError(form, { path: ["country"] }) ?? undefined}
+                      autoCapitalize="characters"
+                      spellCheck={false}
+                      trailingIcon={
+                        flag && (
+                          <span className="data-management-country-flag" aria-hidden="true">
+                            {flag}
+                          </span>
+                        )
+                      }
+                    />
+                  );
+                }}
+              </f.Field>
+            </f.Form>
+          </FieldRequirements>
         </DialogContent>
       )}
     </Dialog>

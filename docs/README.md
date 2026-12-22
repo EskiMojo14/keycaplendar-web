@@ -108,6 +108,8 @@ verified project decisions.
   selected states and layout-stable labels with `WillEmphasize`.
 - [Text pulse](text-pulse.md): One-shot text emphasis, continuous work labels,
   replay boundaries, and accessible, restrained use.
+- [Field requirements](field-requirements.md): Choosing asterisks, "Optional" or "Required"
+  to identify required fields, and the context that applies it to a form.
 - [Text fields](text-fields.md): Filled-by-default MD3 Expressive inputs, outlined fields in dialogs and sheets,
   bounded auto-growing textareas, floating labels, supporting/error text, native forms and accessible icon actions.
 - [Search bar](search-bar.md): Controlled search input, adaptive suggestions and trailing actions.

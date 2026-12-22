@@ -138,13 +138,13 @@ export const AutofillsHex = meta.story({
     await userEvent.type(code, "ws1");
     await userEvent.tab();
     await waitFor(() => expect(hex).toHaveValue("#f6f1e7"));
-    await expect(canvas.getByText("Approximated from a GMK colour chart")).toBeVisible();
+    await expect(canvas.getByText("Optional, approximated from a GMK colour chart")).toBeVisible();
 
     await userEvent.clear(code);
     await userEvent.type(code, "Unknown");
     await userEvent.tab();
     await waitFor(() => expect(hex).toHaveValue(""));
-    await expect(canvas.getByText("e.g. abc or ff0000")).toBeVisible();
+    await expect(canvas.getByText("Optional, e.g. abc or ff0000")).toBeVisible();
   },
 });
 
@@ -164,10 +164,10 @@ export const ClearsStaleHex = meta.story({
     await userEvent.tab();
     await expect(hex).toHaveValue("");
     await expect(
-      await canvas.findByText("Could not look up this colour. Enter its hex manually."),
+      await canvas.findByText("Optional, could not look up this colour. Enter its hex manually."),
     ).toBeVisible();
     await expect(
-      canvas.queryByText("Approximated from a GMK colour chart"),
+      canvas.queryByText("Optional, approximated from a GMK colour chart"),
     ).not.toBeInTheDocument();
   },
 });
@@ -216,7 +216,7 @@ export const LookupError = meta.story({
     await userEvent.type(canvas.getByRole("textbox", { name: "Colour code" }), "WS1");
     await userEvent.tab();
     await expect(
-      await canvas.findByText("Could not look up this colour. Enter its hex manually."),
+      await canvas.findByText("Optional, could not look up this colour. Enter its hex manually."),
     ).toBeVisible();
     await expect(canvas.getByRole("textbox", { name: "Hex colour" })).toHaveValue("");
   },

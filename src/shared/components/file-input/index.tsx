@@ -2,6 +2,7 @@ import { useId, useMemo, useRef, useState } from "react";
 import type { ComponentPropsWithRef, DragEvent } from "react";
 import BEMHelper from "react-bem-helper";
 
+import { useFieldRequirement } from "#/shared/components/field-requirements/use-field-requirement";
 import { MdSymbol } from "#/shared/components/symbol";
 import { useNativeFormReset } from "#/shared/hooks/use-native-form-reset";
 import { mergeRefs } from "#/shared/lib/merge-refs";
@@ -48,7 +49,8 @@ export function FileInput({
   const mergedRef = useMemo(() => mergeRefs(inputRef, ref), [ref]);
   const [dragging, setDragging] = useState(false);
   const [dropError, setDropError] = useState("");
-  const message = error || dropError || supportingText;
+  const requirement = useFieldRequirement({ required: Boolean(required), supportingText });
+  const message = error || dropError || requirement.supportingText;
   const description = [describedBy, instructionsId, message ? messageId : undefined]
     .filter(Boolean)
     .join(" ");
@@ -107,7 +109,7 @@ export function FileInput({
         <MdSymbol {...fileInputBem({ element: "icon" })}>upload_file</MdSymbol>
         <span {...fileInputBem({ element: "label" })} id={labelId}>
           {label}
-          {required && <span aria-hidden="true"> *</span>}
+          {requirement.showAsterisk && <span aria-hidden="true"> *</span>}
         </span>
         <span {...fileInputBem({ element: "instructions" })} id={instructionsId}>
           {multiple ? copy.instructions : copy.singleInstructions}

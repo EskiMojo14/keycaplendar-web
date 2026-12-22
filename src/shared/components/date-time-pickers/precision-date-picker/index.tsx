@@ -10,6 +10,7 @@ import type {
   DatePrecision as ImpreciseDatePrecision,
   ImpreciseDatePickerProps,
 } from "#/shared/components/date-time-pickers/imprecise-date-picker";
+import { FieldRequirementScope, RequiredIndicator } from "#/shared/components/field-requirements";
 
 import * as copy from "./copy";
 
@@ -70,7 +71,7 @@ export function PrecisionDatePicker({
     <fieldset {...bem({ extra: className })} disabled={disabled}>
       <legend {...bem({ element: "label" })}>
         {label}
-        {required && <span aria-hidden="true">{copy.requiredIndicator}</span>}
+        <RequiredIndicator required={Boolean(required)} />
       </legend>
       <ButtonGroup
         {...bem({ element: "precision" })}
@@ -101,11 +102,13 @@ export function PrecisionDatePicker({
           </Button>
         ))}
       </ButtonGroup>
-      {precision === "day" ? (
-        <ResponsiveDatePicker {...pickerProps} {...bem({ element: "day" })} label={copy.day} />
-      ) : (
-        <ImpreciseDatePicker {...pickerProps} precision={precision} />
-      )}
+      <FieldRequirementScope required={Boolean(required)}>
+        {precision === "day" ? (
+          <ResponsiveDatePicker {...pickerProps} {...bem({ element: "day" })} label={copy.day} />
+        ) : (
+          <ImpreciseDatePicker {...pickerProps} precision={precision} />
+        )}
+      </FieldRequirementScope>
     </fieldset>
   );
 }

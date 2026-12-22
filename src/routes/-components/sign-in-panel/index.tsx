@@ -6,6 +6,7 @@ import BEMHelper from "react-bem-helper";
 import GithubIcon from "#/shared/assets/icons/github.svg?react";
 import { Button } from "#/shared/components/buttons/button";
 import { EmptyState } from "#/shared/components/empty-state";
+import { FieldRequirements } from "#/shared/components/field-requirements";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field";
 
@@ -181,42 +182,44 @@ export function SignInPanel({
           </>
         }
         action={
-          <form
-            {...panelBem({ element: "form" })}
-            onSubmit={(event) => handleCodeSubmit(event, step.email)}
-          >
-            <TextField
-              ref={codeRef}
-              label={copy.checkEmail.code}
-              name="code"
-              required
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              pattern="[0-9]{6,10}"
-              maxLength={10}
-              aria-describedby={sentId}
-              supportingText={copy.checkEmail.codeHint}
-              error={codeError}
-              onChange={() => setCodeError(undefined)}
-              leadingIcon={<MdSymbol>key</MdSymbol>}
-            />
-            <Button
-              type="submit"
-              color="filled"
-              loading={verifying || redirecting}
-              icon={<MdSymbol>login</MdSymbol>}
+          <FieldRequirements marking="optional">
+            <form
+              {...panelBem({ element: "form" })}
+              onSubmit={(event) => handleCodeSubmit(event, step.email)}
             >
-              {copy.checkEmail.verify}
-            </Button>
-            <Button
-              type="button"
-              color="text"
-              disabled={verifying || redirecting}
-              onClick={() => setStep({ name: "email" })}
-            >
-              {copy.checkEmail.differentEmail}
-            </Button>
-          </form>
+              <TextField
+                ref={codeRef}
+                label={copy.checkEmail.code}
+                name="code"
+                required
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="[0-9]{6,10}"
+                maxLength={10}
+                aria-describedby={sentId}
+                supportingText={copy.checkEmail.codeHint}
+                error={codeError}
+                onChange={() => setCodeError(undefined)}
+                leadingIcon={<MdSymbol>key</MdSymbol>}
+              />
+              <Button
+                type="submit"
+                color="filled"
+                loading={verifying || redirecting}
+                icon={<MdSymbol>login</MdSymbol>}
+              >
+                {copy.checkEmail.verify}
+              </Button>
+              <Button
+                type="button"
+                color="text"
+                disabled={verifying || redirecting}
+                onClick={() => setStep({ name: "email" })}
+              >
+                {copy.checkEmail.differentEmail}
+              </Button>
+            </form>
+          </FieldRequirements>
         }
       />
     );
@@ -241,28 +244,30 @@ export function SignInPanel({
       }
       action={
         <div {...panelBem({ element: "methods" })}>
-          <form {...panelBem({ element: "form" })} onSubmit={handleEmailSubmit}>
-            <TextField
-              ref={emailRef}
-              type="email"
-              label={copy.signIn.email}
-              name="email"
-              required
-              autoComplete="email"
-              value={email}
-              onChange={(event) => setEmail(event.currentTarget.value)}
-              leadingIcon={<MdSymbol>mail</MdSymbol>}
-            />
-            <Button
-              type="submit"
-              color="filled"
-              loading={sending}
-              disabled={githubBusy}
-              icon={<MdSymbol>send</MdSymbol>}
-            >
-              {copy.signIn.sendEmail}
-            </Button>
-          </form>
+          <FieldRequirements marking="optional">
+            <form {...panelBem({ element: "form" })} onSubmit={handleEmailSubmit}>
+              <TextField
+                ref={emailRef}
+                type="email"
+                label={copy.signIn.email}
+                name="email"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(event) => setEmail(event.currentTarget.value)}
+                leadingIcon={<MdSymbol>mail</MdSymbol>}
+              />
+              <Button
+                type="submit"
+                color="filled"
+                loading={sending}
+                disabled={githubBusy}
+                icon={<MdSymbol>send</MdSymbol>}
+              >
+                {copy.signIn.sendEmail}
+              </Button>
+            </form>
+          </FieldRequirements>
           <p {...panelBem({ element: "separator" })}>{copy.signIn.separator}</p>
           <Button
             color="outlined"

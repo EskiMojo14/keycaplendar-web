@@ -20,9 +20,9 @@ Keep the tone warm and light-hearted where appropriate, rather than formally
 professional. Labels, validation, and consequential warnings should remain
 clear and direct.
 
-When a form has required fields marked with an asterisk, do not label its other
-fields as optional. The lack of an asterisk already communicates that those
-fields are optional.
+Identify required fields with the form's requirement marking rather than
+writing "Optional" or "Required" into supporting text. See
+[Field requirements](field-requirements.md).
 
 When an example adequately communicates an input format, use the example alone
 in help text instead of also describing the format.

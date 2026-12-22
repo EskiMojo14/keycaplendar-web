@@ -15,6 +15,7 @@ import { Button } from "#/shared/components/buttons/button";
 import { ColorField } from "#/shared/components/color-picker";
 import { normalizeHex } from "#/shared/components/color-picker/hct";
 import { Dialog, DialogContent } from "#/shared/components/dialog";
+import { FieldRequirements } from "#/shared/components/field-requirements";
 import { TextField } from "#/shared/components/text-field";
 import { AutocompleteField } from "#/shared/components/text-field/autocomplete-field";
 import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
@@ -107,26 +108,28 @@ export function SystemForm({ supabase, original, onClose }: SystemFormProps) {
             </>
           }
         >
-          <f.Form
-            id={id}
-            className="data-management-form"
-            of={form}
-            onSubmit={({ name }) => mutation.mutateAsync(name).then(() => close())}
-          >
-            <f.Field of={form} path={["name"]}>
-              {(field) => (
-                <TextField
-                  {...field.props}
-                  variant="outlined"
-                  label={copy.nameLabel}
-                  required
-                  disabled={form.isSubmitting}
-                  value={field.input}
-                  error={f.getDeepError(form, { path: ["name"] }) ?? undefined}
-                />
-              )}
-            </f.Field>
-          </f.Form>
+          <FieldRequirements marking="optional">
+            <f.Form
+              id={id}
+              className="data-management-form"
+              of={form}
+              onSubmit={({ name }) => mutation.mutateAsync(name).then(() => close())}
+            >
+              <f.Field of={form} path={["name"]}>
+                {(field) => (
+                  <TextField
+                    {...field.props}
+                    variant="outlined"
+                    label={copy.nameLabel}
+                    required
+                    disabled={form.isSubmitting}
+                    value={field.input}
+                    error={f.getDeepError(form, { path: ["name"] }) ?? undefined}
+                  />
+                )}
+              </f.Field>
+            </f.Form>
+          </FieldRequirements>
         </DialogContent>
       )}
     </Dialog>
@@ -180,72 +183,74 @@ export function ColourForm({ supabase, systems, original, onClose }: ColourFormP
             </>
           }
         >
-          <f.Form
-            id={id}
-            className="data-management-form"
-            of={form}
-            onSubmit={async ({ hex, ...colour }) => {
-              // Enter or a click on Create can submit before a lookup has started or finished.
-              const settled = await suggestHex.settledHex(hex);
-              await mutation.mutateAsync({ ...colour, hex: settled || null });
-              close();
-            }}
-          >
-            {/* Fields must remain enabled during validation so Formisch can focus errors. */}
-            <f.Field of={form} path={["system_name"]}>
-              {(field) => (
-                <AutocompleteField
-                  label={copy.system}
-                  variant="outlined"
-                  ref={field.props.ref}
-                  options={options}
-                  value={field.input ?? ""}
-                  onValueChange={(value) => {
-                    field.onChange(value);
-                    void suggestHex.lookUp();
-                  }}
-                  required
-                  disabled={mutation.isPending}
-                  error={f.getDeepError(form, { path: ["system_name"] }) ?? undefined}
-                />
-              )}
-            </f.Field>
-            <f.Field of={form} path={["code"]}>
-              {(field) => (
-                <TextField
-                  {...field.props}
-                  onBlur={() => {
-                    field.props.onBlur();
-                    void suggestHex.lookUp();
-                  }}
-                  variant="outlined"
-                  label={copy.code}
-                  required
-                  disabled={mutation.isPending}
-                  value={field.input}
-                  error={f.getDeepError(form, { path: ["code"] }) ?? undefined}
-                />
-              )}
-            </f.Field>
-            <f.Field of={form} path={["hex"]}>
-              {(field) => {
-                const { onBlur, onChange: _onChange, ...fieldProps } = field.props;
-                return (
-                  <ColorField
-                    {...fieldProps}
-                    variant="outlined"
-                    onBlur={onBlur}
-                    label={copy.hex}
-                    supportingText={suggestHex.hint(field.input ?? "")}
-                    disabled={mutation.isPending}
-                    value={field.input ?? ""}
-                    onValueChange={field.onChange}
-                    error={f.getDeepError(form, { path: ["hex"] }) ?? undefined}
-                  />
-                );
+          <FieldRequirements marking="optional">
+            <f.Form
+              id={id}
+              className="data-management-form"
+              of={form}
+              onSubmit={async ({ hex, ...colour }) => {
+                // Enter or a click on Create can submit before a lookup has started or finished.
+                const settled = await suggestHex.settledHex(hex);
+                await mutation.mutateAsync({ ...colour, hex: settled || null });
+                close();
               }}
-            </f.Field>
-          </f.Form>
+            >
+              {/* Fields must remain enabled during validation so Formisch can focus errors. */}
+              <f.Field of={form} path={["system_name"]}>
+                {(field) => (
+                  <AutocompleteField
+                    label={copy.system}
+                    variant="outlined"
+                    ref={field.props.ref}
+                    options={options}
+                    value={field.input ?? ""}
+                    onValueChange={(value) => {
+                      field.onChange(value);
+                      void suggestHex.lookUp();
+                    }}
+                    required
+                    disabled={mutation.isPending}
+                    error={f.getDeepError(form, { path: ["system_name"] }) ?? undefined}
+                  />
+                )}
+              </f.Field>
+              <f.Field of={form} path={["code"]}>
+                {(field) => (
+                  <TextField
+                    {...field.props}
+                    onBlur={() => {
+                      field.props.onBlur();
+                      void suggestHex.lookUp();
+                    }}
+                    variant="outlined"
+                    label={copy.code}
+                    required
+                    disabled={mutation.isPending}
+                    value={field.input}
+                    error={f.getDeepError(form, { path: ["code"] }) ?? undefined}
+                  />
+                )}
+              </f.Field>
+              <f.Field of={form} path={["hex"]}>
+                {(field) => {
+                  const { onBlur, onChange: _onChange, ...fieldProps } = field.props;
+                  return (
+                    <ColorField
+                      {...fieldProps}
+                      variant="outlined"
+                      onBlur={onBlur}
+                      label={copy.hex}
+                      supportingText={suggestHex.hint(field.input ?? "")}
+                      disabled={mutation.isPending}
+                      value={field.input ?? ""}
+                      onValueChange={field.onChange}
+                      error={f.getDeepError(form, { path: ["hex"] }) ?? undefined}
+                    />
+                  );
+                }}
+              </f.Field>
+            </f.Form>
+          </FieldRequirements>
         </DialogContent>
       )}
     </Dialog>

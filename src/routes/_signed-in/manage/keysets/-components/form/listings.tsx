@@ -8,6 +8,7 @@ import { IconButton } from "#/shared/components/buttons/icon-button";
 import { ResponsiveDatePicker } from "#/shared/components/date-time-pickers/date-picker";
 import { PrecisionDatePicker } from "#/shared/components/date-time-pickers/precision-date-picker";
 import { Dialog, DialogContent } from "#/shared/components/dialog";
+import { FieldRequirements, RequiredFieldsKey } from "#/shared/components/field-requirements";
 import { List, ListItem } from "#/shared/components/list";
 import { MdSymbol } from "#/shared/components/symbol";
 import { AutocompleteField, TextField } from "#/shared/components/text-field";
@@ -171,124 +172,127 @@ export function ListingDialog({ form, index, vendors, regions, onClose }: Listin
             </>
           }
         >
-          <f.Form
-            id={formId}
-            className="keyset-form__listing-dialog"
-            of={draft}
-            onSubmitCapture={(event) => {
-              if (reportInvalidDateDraft(event.currentTarget)) {
-                event.preventDefault();
-                event.stopPropagation();
-              }
-            }}
-            onSubmit={(output) => {
-              if (index === "new") {
-                f.insert(form, {
-                  path: ["listings"],
-                  initialInput: { ...output, draft_id: crypto.randomUUID() },
-                });
-              } else {
-                f.setInput(form, { path: ["listings", index], input: output });
-              }
-              close();
-            }}
-          >
-            <f.Field of={draft} path={["vendor_name"]}>
-              {(field) => (
-                <AutocompleteField
-                  variant="outlined"
-                  label={copy.fields.vendor}
-                  ref={field.props.ref}
-                  options={
-                    field.input && !vendors.some((option) => option.value === field.input)
-                      ? [...vendors, { value: field.input, label: field.input }]
-                      : vendors
-                  }
-                  value={field.input ?? ""}
-                  onValueChange={field.onChange}
-                  required
-                  error={f.getDeepError(draft, { path: ["vendor_name"] }) ?? undefined}
-                />
-              )}
-            </f.Field>
-            <f.Field of={draft} path={["regions"]}>
-              {(field) => (
-                <AutocompleteField
-                  variant="outlined"
-                  label={copy.fields.regions}
-                  ref={field.props.ref}
-                  options={regions}
-                  value={field.input ?? []}
-                  onValueChange={(values) => field.onChange([...values])}
-                  multiple
-                  allowUnknown
-                />
-              )}
-            </f.Field>
-            <f.Field of={draft} path={["url"]}>
-              {(field) => (
-                <TextField
-                  variant="outlined"
-                  {...field.props}
-                  label={copy.fields.listingUrl}
-                  type="url"
-                  value={field.input ?? ""}
-                  error={f.getDeepError(draft, { path: ["url"] }) ?? undefined}
-                />
-              )}
-            </f.Field>
-            <f.Field of={draft} path={["gb_end"]}>
-              {(field) => (
-                <ResponsiveDatePicker
-                  textFieldVariant="outlined"
-                  className={dateDraftClass}
-                  label={copy.fields.gbEnd}
-                  ref={field.props.ref}
-                  value={field.input ?? null}
-                  onValueChange={field.onChange}
-                  error={f.getDeepError(draft, { path: ["gb_end"] }) ?? undefined}
-                />
-              )}
-            </f.Field>
-            <f.Field of={draft} path={["eta"]}>
-              {(date) => (
-                <f.Field of={draft} path={["eta_precision"]}>
-                  {(precision) => (
-                    <PrecisionDatePicker
-                      textFieldVariant="outlined"
-                      className={dateDraftClass}
-                      label={copy.fields.eta}
-                      ref={date.props.ref}
-                      value={date.input ?? null}
-                      onValueChange={date.onChange}
-                      precision={precision.input ?? "day"}
-                      onPrecisionChange={precision.onChange}
-                      error={f.getDeepError(draft, { path: ["eta"] }) ?? undefined}
-                    />
-                  )}
-                </f.Field>
-              )}
-            </f.Field>
-            <f.Field of={draft} path={["ship_date"]}>
-              {(date) => (
-                <f.Field of={draft} path={["ship_date_precision"]}>
-                  {(precision) => (
-                    <PrecisionDatePicker
-                      textFieldVariant="outlined"
-                      className={dateDraftClass}
-                      label={copy.fields.shipDate}
-                      ref={date.props.ref}
-                      value={date.input ?? null}
-                      onValueChange={date.onChange}
-                      precision={precision.input ?? "day"}
-                      onPrecisionChange={precision.onChange}
-                      error={f.getDeepError(draft, { path: ["ship_date"] }) ?? undefined}
-                    />
-                  )}
-                </f.Field>
-              )}
-            </f.Field>
-          </f.Form>
+          <FieldRequirements marking="asterisk">
+            <f.Form
+              id={formId}
+              className="keyset-form__listing-dialog"
+              of={draft}
+              onSubmitCapture={(event) => {
+                if (reportInvalidDateDraft(event.currentTarget)) {
+                  event.preventDefault();
+                  event.stopPropagation();
+                }
+              }}
+              onSubmit={(output) => {
+                if (index === "new") {
+                  f.insert(form, {
+                    path: ["listings"],
+                    initialInput: { ...output, draft_id: crypto.randomUUID() },
+                  });
+                } else {
+                  f.setInput(form, { path: ["listings", index], input: output });
+                }
+                close();
+              }}
+            >
+              <RequiredFieldsKey />
+              <f.Field of={draft} path={["vendor_name"]}>
+                {(field) => (
+                  <AutocompleteField
+                    variant="outlined"
+                    label={copy.fields.vendor}
+                    ref={field.props.ref}
+                    options={
+                      field.input && !vendors.some((option) => option.value === field.input)
+                        ? [...vendors, { value: field.input, label: field.input }]
+                        : vendors
+                    }
+                    value={field.input ?? ""}
+                    onValueChange={field.onChange}
+                    required
+                    error={f.getDeepError(draft, { path: ["vendor_name"] }) ?? undefined}
+                  />
+                )}
+              </f.Field>
+              <f.Field of={draft} path={["regions"]}>
+                {(field) => (
+                  <AutocompleteField
+                    variant="outlined"
+                    label={copy.fields.regions}
+                    ref={field.props.ref}
+                    options={regions}
+                    value={field.input ?? []}
+                    onValueChange={(values) => field.onChange([...values])}
+                    multiple
+                    allowUnknown
+                  />
+                )}
+              </f.Field>
+              <f.Field of={draft} path={["url"]}>
+                {(field) => (
+                  <TextField
+                    variant="outlined"
+                    {...field.props}
+                    label={copy.fields.listingUrl}
+                    type="url"
+                    value={field.input ?? ""}
+                    error={f.getDeepError(draft, { path: ["url"] }) ?? undefined}
+                  />
+                )}
+              </f.Field>
+              <f.Field of={draft} path={["gb_end"]}>
+                {(field) => (
+                  <ResponsiveDatePicker
+                    textFieldVariant="outlined"
+                    className={dateDraftClass}
+                    label={copy.fields.gbEnd}
+                    ref={field.props.ref}
+                    value={field.input ?? null}
+                    onValueChange={field.onChange}
+                    error={f.getDeepError(draft, { path: ["gb_end"] }) ?? undefined}
+                  />
+                )}
+              </f.Field>
+              <f.Field of={draft} path={["eta"]}>
+                {(date) => (
+                  <f.Field of={draft} path={["eta_precision"]}>
+                    {(precision) => (
+                      <PrecisionDatePicker
+                        textFieldVariant="outlined"
+                        className={dateDraftClass}
+                        label={copy.fields.eta}
+                        ref={date.props.ref}
+                        value={date.input ?? null}
+                        onValueChange={date.onChange}
+                        precision={precision.input ?? "day"}
+                        onPrecisionChange={precision.onChange}
+                        error={f.getDeepError(draft, { path: ["eta"] }) ?? undefined}
+                      />
+                    )}
+                  </f.Field>
+                )}
+              </f.Field>
+              <f.Field of={draft} path={["ship_date"]}>
+                {(date) => (
+                  <f.Field of={draft} path={["ship_date_precision"]}>
+                    {(precision) => (
+                      <PrecisionDatePicker
+                        textFieldVariant="outlined"
+                        className={dateDraftClass}
+                        label={copy.fields.shipDate}
+                        ref={date.props.ref}
+                        value={date.input ?? null}
+                        onValueChange={date.onChange}
+                        precision={precision.input ?? "day"}
+                        onPrecisionChange={precision.onChange}
+                        error={f.getDeepError(draft, { path: ["ship_date"] }) ?? undefined}
+                      />
+                    )}
+                  </f.Field>
+                )}
+              </f.Field>
+            </f.Form>
+          </FieldRequirements>
         </DialogContent>
       )}
     </Dialog>
