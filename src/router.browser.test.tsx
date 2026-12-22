@@ -710,6 +710,9 @@ test("keyset editor routes submit new and existing form values", async () => {
       ]),
     ),
     http.get("*/rest/v1/color_systems", () => HttpResponse.json([])),
+    // The editor's review issues sheet loads in the background; a failure there would take the
+    // snackbar the failed save reports in.
+    http.get("*/rest/v1/catalog_review_issues", () => HttpResponse.json([])),
     http.post("*/rest/v1/rpc/listing_regions", () => HttpResponse.json([])),
     http.get("*/rest/v1/keysets", ({ request }) => {
       editorSelect = new URL(request.url).searchParams.get("select") ?? "";
