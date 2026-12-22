@@ -57,6 +57,36 @@
     --fab-content: var(--md-sys-color-on-tertiary);
   }
 
+  &--color-primary-fixed {
+    --fab-container: var(--md-sys-color-primary-fixed);
+    --fab-content: var(--md-sys-color-on-primary-fixed);
+  }
+
+  &--color-secondary-fixed {
+    --fab-container: var(--md-sys-color-secondary-fixed);
+    --fab-content: var(--md-sys-color-on-secondary-fixed);
+  }
+
+  &--color-tertiary-fixed {
+    --fab-container: var(--md-sys-color-tertiary-fixed);
+    --fab-content: var(--md-sys-color-on-tertiary-fixed);
+  }
+
+  &--color-primary-fixed-dim {
+    --fab-container: var(--md-sys-color-primary-fixed-dim);
+    --fab-content: var(--md-sys-color-on-primary-fixed);
+  }
+
+  &--color-secondary-fixed-dim {
+    --fab-container: var(--md-sys-color-secondary-fixed-dim);
+    --fab-content: var(--md-sys-color-on-secondary-fixed);
+  }
+
+  &--color-tertiary-fixed-dim {
+    --fab-container: var(--md-sys-color-tertiary-fixed-dim);
+    --fab-content: var(--md-sys-color-on-tertiary-fixed);
+  }
+
   @media (hover: hover) {
     &:not(:disabled, [aria-disabled="true"]):hover {
       box-shadow: var(--md-sys-elevation-shadow-level4);

@@ -12,7 +12,10 @@ import { MdSymbol } from "#/shared/components/symbol";
 
 The default baseline size is 56px; `size="medium"` and `size="large"` use 80px
 and 96px containers. The default color is `primary-container`; secondary and
-tertiary containers and their solid colors are also available. FABs retain the
+tertiary containers, their solid colors, and their fixed and fixed-dim colors,
+such as `primary-fixed` and `primary-fixed-dim`, are also available. Fixed
+colors keep the same tone in light and dark themes and pair with `on-*-fixed`
+content. FABs retain the
 project's squircle corners and use the shared icon button's ripple,
 tooltip, loading, disabled, ref, and native button behavior. Set
 `loadingShape="wavy"` to opt into a wavy [loading indicator](progress.md#loading-buttons).

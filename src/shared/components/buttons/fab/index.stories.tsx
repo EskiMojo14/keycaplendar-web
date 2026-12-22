@@ -12,6 +12,12 @@ const colors = [
   "primary",
   "secondary",
   "tertiary",
+  "primary-fixed",
+  "secondary-fixed",
+  "tertiary-fixed",
+  "primary-fixed-dim",
+  "secondary-fixed-dim",
+  "tertiary-fixed-dim",
 ] as const;
 const sizes = ["baseline", "medium", "large"] as const;
 const flower = materialShape("Flower");

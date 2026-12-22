@@ -16,7 +16,13 @@ export type FabColor =
   | "tertiary-container"
   | "primary"
   | "secondary"
-  | "tertiary";
+  | "tertiary"
+  | "primary-fixed"
+  | "secondary-fixed"
+  | "tertiary-fixed"
+  | "primary-fixed-dim"
+  | "secondary-fixed-dim"
+  | "tertiary-fixed-dim";
 export type FabSize = "baseline" | "medium" | "large";
 
 type FabHostProps<Props> = Props extends IconButtonProps | ExternalLinkIconButtonProps
