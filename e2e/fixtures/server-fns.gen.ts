@@ -2,6 +2,9 @@
 import { serverFnRef } from "#e2e/fixtures/msw";
 
 export const serverFns = {
+  "src/routes/_signed-in/manage/data/colours/-hex-lookup.ts": {
+    "lookUpColourHexFn": serverFnRef<typeof import("#/routes/_signed-in/manage/data/colours/-hex-lookup.ts")["lookUpColourHexFn"]>("*/_serverFn/6f81de4d69d0aebd253e3d7e43b724b0681805eb2dda62375461fe8bcae2dbdc"),
+  },
   "src/routes/_signed-in/manage/keysets/-save.ts": {
     "saveKeysetFn": serverFnRef<typeof import("#/routes/_signed-in/manage/keysets/-save.ts")["saveKeysetFn"]>("*/_serverFn/c9504e2ace93914173af454987dd3baabf368092ee769d522f03eaaa5be9a839"),
   },

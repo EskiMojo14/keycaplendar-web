@@ -3,6 +3,7 @@ import * as crypto from "node:crypto";
 import { http, HttpResponse } from "msw";
 
 import { ManagePage } from "#/routes/_signed-in/manage/index.e2e.model";
+import { uploadColourHexLookup } from "#/shared/lib/colour-hex-lookup.server";
 import {
   adminFixtures,
   authenticationFixtures,
@@ -10,14 +11,23 @@ import {
   databaseFixtures,
   expect,
   seedKeysets,
+  supabaseFixtures,
 } from "#e2e/fixtures";
 
+import * as copy from "./-copy";
 import { ColoursPage } from "./index.e2e.model";
 
 const test = createTest({ coloursPage: ColoursPage, managePage: ManagePage })
   .extend(authenticationFixtures)
   .extend(databaseFixtures)
-  .extend(adminFixtures);
+  .extend(adminFixtures)
+  .extend(supabaseFixtures);
+
+/**
+ * A system only the lookup test uses. Concurrent runs share it and the stored
+ * lookup, so both stay the same between runs and are left in place.
+ */
+const lookupSystem = "E2E colour chart";
 
 test("manages colour systems and colours while preserving keyset links until deletion", async ({
   localDatabase,
@@ -235,4 +245,30 @@ test("paginates colour system tabs independently and filters their contents", as
   await coloursPage.search.fill("Second colour 48");
   await expect(coloursPage.getSystemTab("First")).toHaveCount(0);
   await expect(secondGroup.getByText("Second colour 48", { exact: true })).toBeVisible();
+});
+
+test("fills the hex of a new colour from the stored lookup", async ({
+  localDatabase,
+  supabaseAdmin,
+  coloursPage,
+  managePage,
+}) => {
+  await localDatabase.sql`INSERT INTO public.color_systems (name) VALUES (${lookupSystem})
+    ON CONFLICT DO NOTHING`;
+  await uploadColourHexLookup(supabaseAdmin, { [lookupSystem]: { "AB 12": "#f6f1e7" } });
+
+  await managePage.goto();
+  await managePage.dataLink.click();
+  await coloursPage.tab.select();
+  const dialog = await coloursPage.openCreateColourDialog();
+  await dialog.system.choose(lookupSystem);
+  await dialog.code.fill("ab12");
+  await dialog.code.blur();
+  await expect(dialog.hex).toHaveValue("#f6f1e7");
+  await expect(dialog.hex).toHaveAccessibleDescription(copy.hexSuggestedHint(lookupSystem));
+
+  await dialog.hex.fill("#123456");
+  await dialog.code.fill("Unknown");
+  await dialog.code.blur();
+  await expect(dialog.hex).toHaveValue("#123456");
 });

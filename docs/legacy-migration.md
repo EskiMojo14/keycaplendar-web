@@ -59,6 +59,17 @@ colours without a hex, so values set by editors are kept. `fill.ts` reports
 without `--apply`, reads the stored lookup with `--stored`, and takes
 `--remote` for a hosted project.
 
+The colour dialog on the Colours data page also reads the stored lookup. When
+an editor enters a code in a system the lookup covers and the hex field is
+empty, leaving the code field, or choosing the system once a code is entered,
+fills the hex and says it is an approximation. It replaces only a hex it filled
+itself, never one the editor entered or the colour already had. Codes match
+ignoring case, spacing and a leading `PMS`, `Pantone` or `RAL`. The
+`lookUpColourHexFn` server function returns one code's hex to editors and
+admins, so the lookup itself never reaches the browser; each server instance
+keeps the downloaded lookup for ten minutes, and re-reads a missing one on every
+request.
+
 ### Running against production
 
 The **Import legacy data** workflow runs the import against production from

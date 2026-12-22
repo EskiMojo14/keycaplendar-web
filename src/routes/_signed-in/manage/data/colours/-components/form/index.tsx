@@ -1,9 +1,10 @@
 import * as f from "@formisch/react";
-import { useMutation } from "@tanstack/react-query";
-import { useId } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useId, useRef, useState } from "react";
 import * as v from "valibot";
 
 import * as copy from "#/routes/_signed-in/manage/data/colours/-copy";
+import { lookUpColourHex } from "#/routes/_signed-in/manage/data/colours/-hex-lookup";
 import {
   saveColour,
   saveColourSystem,
@@ -154,6 +155,7 @@ export function ColourForm({ supabase, systems, original, onClose }: ColourFormP
     onError: (error) => console.error("Could not save colour", error),
   });
   const options = systems.map((system) => ({ value: system.name, label: system.name }));
+  const suggestHex = useHexSuggestion(form, systems);
   return (
     <Dialog
       open
@@ -195,7 +197,10 @@ export function ColourForm({ supabase, systems, original, onClose }: ColourFormP
                   ref={field.props.ref}
                   options={options}
                   value={field.input ?? ""}
-                  onValueChange={field.onChange}
+                  onValueChange={(value) => {
+                    field.onChange(value);
+                    void suggestHex.lookUp();
+                  }}
                   required
                   disabled={mutation.isPending}
                   error={f.getDeepError(form, { path: ["system_name"] }) ?? undefined}
@@ -206,6 +211,10 @@ export function ColourForm({ supabase, systems, original, onClose }: ColourFormP
               {(field) => (
                 <TextField
                   {...field.props}
+                  onBlur={() => {
+                    field.props.onBlur();
+                    void suggestHex.lookUp();
+                  }}
                   variant="filled"
                   label={copy.code}
                   required
@@ -224,7 +233,7 @@ export function ColourForm({ supabase, systems, original, onClose }: ColourFormP
                     variant="filled"
                     onBlur={onBlur}
                     label={copy.hex}
-                    supportingText={copy.hexHint}
+                    supportingText={suggestHex.hint(field.input ?? "")}
                     disabled={mutation.isPending}
                     value={field.input ?? ""}
                     onValueChange={field.onChange}
@@ -238,4 +247,60 @@ export function ColourForm({ supabase, systems, original, onClose }: ColourFormP
       )}
     </Dialog>
   );
+}
+
+type ColourFormStore = f.FormStore<typeof colourSchema>;
+
+/**
+ * Fills the hex field from the stored lookup once a known system and a code
+ * are entered. It replaces only an empty hex or one it filled itself, so a hex
+ * the editor typed, or the colour already had, is kept.
+ */
+function useHexSuggestion(form: ColourFormStore, systems: ReadonlyArray<ColourSystem>) {
+  const queryClient = useQueryClient();
+  const filled = useRef<string | null>(null);
+  const [suggestion, setSuggestion] = useState<{ hex: string; systemName: string } | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  function current() {
+    return {
+      system_name: f.getInput(form, { path: ["system_name"] }) ?? "",
+      code: (f.getInput(form, { path: ["code"] }) ?? "").trim(),
+      hex: f.getInput(form, { path: ["hex"] }) ?? "",
+    };
+  }
+
+  function replaceable(hex: string) {
+    return !hex || hex === filled.current;
+  }
+
+  async function lookUp() {
+    const colour = current();
+    if (!colour.code || !systems.some((system) => system.name === colour.system_name)) return;
+    if (!replaceable(colour.hex)) return;
+    let hex: string | null;
+    try {
+      hex = await queryClient.query(lookUpColourHex(colour));
+    } catch (error) {
+      console.error("Could not look up a colour hex", error);
+      setFailed(true);
+      return;
+    }
+    setFailed(false);
+    const latest = current();
+    // Ignore a result for a system or code that has changed since, or a hex typed meanwhile.
+    if (latest.system_name !== colour.system_name || latest.code !== colour.code) return;
+    if (!replaceable(latest.hex)) return;
+    filled.current = hex;
+    setSuggestion(hex ? { hex, systemName: colour.system_name } : null);
+    f.setInput(form, { path: ["hex"], input: hex ?? "" });
+  }
+
+  function hint(hex: string) {
+    if (suggestion && hex === suggestion.hex) return copy.hexSuggestedHint(suggestion.systemName);
+    if (failed && !hex) return copy.hexLookupError;
+    return copy.hexHint;
+  }
+
+  return { lookUp, hint };
 }

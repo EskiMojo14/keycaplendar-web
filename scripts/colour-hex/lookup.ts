@@ -1,50 +1,21 @@
 import * as fs from "node:fs/promises";
 
-import { StorageApiError } from "@supabase/supabase-js";
 import * as v from "valibot";
 
+import { colourHexLookupSchema, type ColourHexLookup } from "#/shared/lib/colour-hex-lookup.server";
 import type { DatabaseClient } from "#e2e/fixtures/database";
-import type { AppSupabaseClient } from "#types/supabase";
+
+export {
+  type ColourHexLookup,
+  downloadColourHexLookup,
+  uploadColourHexLookup,
+} from "#/shared/lib/colour-hex-lookup.server";
 
 /** Where `build-lookup.ts` writes the lookup by default. It is not committed. */
 export const defaultLookupPath = "colour-hex.json.local";
 
-const hexSchema = v.pipe(v.string(), v.regex(/^#[0-9a-f]{6}$/));
-const lookupSchema = v.record(v.string(), v.record(v.string(), hexSchema));
-
-/** Hex approximations by colour system name, then by code as the catalogue stores it. */
-export type ColourHexLookup = v.InferOutput<typeof lookupSchema>;
-
 export async function readColourHexLookup(path: string): Promise<ColourHexLookup> {
-  return v.parse(lookupSchema, JSON.parse(await fs.readFile(path, "utf8")));
-}
-
-/** The private bucket that keeps the lookup for runs without the local file. */
-const storedLookup = { bucket: "colour-hex", path: "lookup.json" };
-
-export async function uploadColourHexLookup(supabase: AppSupabaseClient, lookup: ColourHexLookup) {
-  const { error } = await supabase.storage
-    .from(storedLookup.bucket)
-    .upload(storedLookup.path, JSON.stringify(lookup), {
-      contentType: "application/json",
-      upsert: true,
-    });
-  if (error) throw error;
-}
-
-/** The stored lookup, or `undefined` when none has been uploaded. */
-export async function downloadColourHexLookup(
-  supabase: AppSupabaseClient,
-): Promise<ColourHexLookup | undefined> {
-  const { data, error } = await supabase.storage
-    .from(storedLookup.bucket)
-    .download(storedLookup.path);
-  if (error) {
-    // A missing bucket also has status code 404, but means migrations are missing.
-    if (error instanceof StorageApiError && error.code === "NoSuchKey") return undefined;
-    throw error;
-  }
-  return v.parse(lookupSchema, JSON.parse(await data.text()));
+  return v.parse(colourHexLookupSchema, JSON.parse(await fs.readFile(path, "utf8")));
 }
 
 export interface ColourHex {
