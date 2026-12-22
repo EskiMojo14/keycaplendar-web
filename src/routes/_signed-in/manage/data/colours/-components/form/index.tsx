@@ -287,7 +287,6 @@ function useHexSuggestion(form: ColourFormStore, systems: ReadonlyArray<ColourSy
     promise: Promise.resolve(),
   });
   const [suggestion, setSuggestion] = useState<{ hex: string; systemName: string } | null>(null);
-  const [failed, setFailed] = useState(false);
 
   function current() {
     return {
@@ -313,7 +312,6 @@ function useHexSuggestion(form: ColourFormStore, systems: ReadonlyArray<ColourSy
     if (latest.current?.key === key) return latest.current.promise;
     latest.current = null;
     if (!replaceable(colour.hex)) return Promise.resolve();
-    setFailed(false);
     if (colour.hex) fill(null, colour.system_name);
     if (!colour.code || !systems.some((system) => system.name === colour.system_name)) {
       return Promise.resolve();
@@ -329,10 +327,10 @@ function useHexSuggestion(form: ColourFormStore, systems: ReadonlyArray<ColourSy
       hex = await queryClient.query(lookUpColourHex(colour));
     } catch (error) {
       if (latest.current?.key !== key) return;
+      // The lookup is only a convenience, so the editor can still enter the hex themselves.
       console.error("Could not look up a colour hex", error);
       // Let the next blur or submission try again.
       latest.current = null;
-      setFailed(true);
       return;
     }
     // Ignore a result for a system or code that has changed since, or a hex typed meanwhile.
@@ -357,7 +355,6 @@ function useHexSuggestion(form: ColourFormStore, systems: ReadonlyArray<ColourSy
 
   function hint(hex: string) {
     if (suggestion && hex === suggestion.hex) return copy.hexSuggestedHint(suggestion.systemName);
-    if (failed && !hex) return copy.hexLookupError;
     return copy.hexHint;
   }
 
