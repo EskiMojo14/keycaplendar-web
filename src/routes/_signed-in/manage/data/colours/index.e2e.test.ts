@@ -276,3 +276,39 @@ test("fills the hex of a new colour from the stored lookup", async ({
   await dialog.code.blur();
   await expect(dialog.hex).toHaveValue("123456");
 });
+
+test("saves colour codes in their system's standard form", async ({
+  localDatabase,
+  coloursPage,
+  managePage,
+}) => {
+  // Pantone accepts any number before its suffix, so a random one avoids concurrent runs.
+  const number = String(crypto.randomInt(100_000, 1_000_000));
+  const code = `${number} C`;
+  await using cleanup = new AsyncDisposableStack();
+  cleanup.defer(async () => {
+    await localDatabase.sql`DELETE FROM public.colors
+      WHERE system_name = 'Pantone' AND code = ${code}`;
+  });
+
+  await managePage.goto();
+  await managePage.dataLink.click();
+  await coloursPage.tab.select();
+  await coloursPage.search.fill(number);
+  const dialog = await coloursPage.openCreateColourDialog();
+  await dialog.system.choose("Pantone");
+  await expect(dialog.code).toHaveAccessibleDescription(copy.codeHint("100 C"));
+  await dialog.code.fill(number);
+  await dialog.submit.click();
+  await expect(dialog.root.getByText(copy.invalidCode("Pantone", "100 C"))).toBeVisible();
+
+  await dialog.code.fill(`pms ${number}c`);
+  await dialog.code.blur();
+  await expect(dialog.code).toHaveValue(code);
+  await dialog.submit.click();
+  await expect(coloursPage.getEditColourButton("Pantone", code)).toBeVisible();
+  const saved = await localDatabase.sql<{ code: string }>`
+    SELECT code FROM public.colors WHERE system_name = 'Pantone' AND code ILIKE ${`%${number}%`}
+  `;
+  expect(saved.rows).toEqual([{ code }]);
+});
