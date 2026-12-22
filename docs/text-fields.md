@@ -44,9 +44,11 @@ See [MD3 text-field accessibility](https://m3.material.io/components/text-fields
   option. Date and time field pickers and `ColorPicker` use `textFieldVariant`
   for their composed text fields.
 - `label` is required and uses a real `label`/`input` relationship. Required
-  fields show an asterisk; native `required` exposes the state to assistive tech.
-  `aria-required` also shows the asterisk without enabling native input
-  validation, for composites whose selected value is validated separately.
+  fields are marked as the surrounding
+  [field requirements](field-requirements.md) specify: an asterisk by default.
+  Native `required` exposes the state to assistive tech. `aria-required` is
+  marked the same way without enabling native input validation, for composites
+  whose selected value is validated separately.
 - Native input props and refs reach the input, including `name`, `value`,
   `defaultValue`, `onChange`, `autoComplete`, `inputMode` and constraints.
   `className`, `style` and `dir` apply to the whole component.

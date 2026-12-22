@@ -7,6 +7,7 @@ import type { keysetFormSchema } from "#/routes/_signed-in/manage/keysets/-const
 import { Button } from "#/shared/components/buttons/button";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { Dialog, DialogContent } from "#/shared/components/dialog";
+import { FieldRequirements } from "#/shared/components/field-requirements";
 import { FileOrUrlInput } from "#/shared/components/file-or-url-input";
 import type { FileOrUrlValue } from "#/shared/components/file-or-url-input";
 import { DraggableList } from "#/shared/components/list/draggable";
@@ -157,39 +158,41 @@ export function SupplementalImageDialog({ form, index, onClose }: SupplementalIm
             </>
           }
         >
-          <form
-            id={formId}
-            noValidate
-            onSubmit={(event) => {
-              event.preventDefault();
-              const result = v.safeParse(supplementalImageSchema, value);
-              if (!result.success) {
-                setError(result.issues[0].message);
-                return;
-              }
-              if (index === "new") {
-                f.insert(form, { path: ["supplemental_images"], initialInput: result.output });
-              } else {
-                f.setInput(form, { path: ["supplemental_images", index], input: result.output });
-              }
-              close();
-            }}
-          >
-            <FileOrUrlInput
-              variant="outlined"
-              label={copy.fields.supplementalImage}
-              accept="image/*"
-              required
-              value={value}
-              onValueChange={(next) => {
-                setValue(next);
-                setError(undefined);
+          <FieldRequirements marking="optional">
+            <form
+              id={formId}
+              noValidate
+              onSubmit={(event) => {
+                event.preventDefault();
+                const result = v.safeParse(supplementalImageSchema, value);
+                if (!result.success) {
+                  setError(result.issues[0].message);
+                  return;
+                }
+                if (index === "new") {
+                  f.insert(form, { path: ["supplemental_images"], initialInput: result.output });
+                } else {
+                  f.setInput(form, { path: ["supplemental_images", index], input: result.output });
+                }
+                close();
               }}
-              error={error}
             >
-              <ImagePreview value={value} label={copy.supplementalImagePreview} />
-            </FileOrUrlInput>
-          </form>
+              <FileOrUrlInput
+                variant="outlined"
+                label={copy.fields.supplementalImage}
+                accept="image/*"
+                required
+                value={value}
+                onValueChange={(next) => {
+                  setValue(next);
+                  setError(undefined);
+                }}
+                error={error}
+              >
+                <ImagePreview value={value} label={copy.supplementalImagePreview} />
+              </FileOrUrlInput>
+            </form>
+          </FieldRequirements>
         </DialogContent>
       )}
     </Dialog>

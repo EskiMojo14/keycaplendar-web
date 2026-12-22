@@ -6,6 +6,7 @@ import type { keysetFormSchema } from "#/routes/_signed-in/manage/keysets/-const
 import { Button } from "#/shared/components/buttons/button";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { Dialog, DialogContent } from "#/shared/components/dialog";
+import { FieldRequirements } from "#/shared/components/field-requirements";
 import { List, ListItem } from "#/shared/components/list";
 import { MdSymbol } from "#/shared/components/symbol";
 import { AutocompleteField, TextField } from "#/shared/components/text-field";
@@ -129,83 +130,85 @@ export function KitPriceDialog({ form, index, onClose }: KitPriceDialogProps) {
             </>
           }
         >
-          <f.Form
-            id={formId}
-            className="keyset-form__kit-price-dialog"
-            of={draft}
-            onSubmit={(output) => {
-              const duplicate = prices.some(
-                (price, priceIndex) =>
-                  priceIndex !== index &&
-                  price?.listing_ref === output.listing_ref &&
-                  price?.name?.trim() === output.name &&
-                  price?.currency?.trim().toUpperCase() === output.currency,
-              );
-              if (duplicate) {
-                f.setErrors(draft, { path: ["name"], errors: [copy.duplicateKitPrice] });
-                return;
-              }
-              if (index === "new") {
-                f.insert(form, { path: ["kit_prices"], initialInput: output });
-              } else {
-                f.setInput(form, { path: ["kit_prices", index], input: output });
-              }
-              close();
-            }}
-          >
-            <f.Field of={draft} path={["name"]}>
-              {(field) => (
-                <TextField
-                  variant="outlined"
-                  {...field.props}
-                  label={copy.fields.kitName}
-                  value={field.input}
-                  required
-                  error={f.getDeepError(draft, { path: ["name"] }) ?? undefined}
-                />
-              )}
-            </f.Field>
-            <f.Field of={draft} path={["amount"]}>
-              {(field) => (
-                <TextField
-                  variant="outlined"
-                  label={copy.fields.kitAmount}
-                  name={field.props.name}
-                  ref={field.props.ref}
-                  inputMode="decimal"
-                  value={String(field.input ?? "")}
-                  onChange={(event) => field.onChange(event.currentTarget.value)}
-                  required
-                  error={f.getDeepError(draft, { path: ["amount"] }) ?? undefined}
-                />
-              )}
-            </f.Field>
-            <f.Field of={draft} path={["currency"]}>
-              {(field) => (
-                <TextField
-                  variant="outlined"
-                  {...field.props}
-                  label={copy.fields.kitCurrency}
-                  supportingText={copy.fields.kitCurrencyExample}
-                  value={field.input}
-                  required
-                  error={f.getDeepError(draft, { path: ["currency"] }) ?? undefined}
-                />
-              )}
-            </f.Field>
-            <f.Field of={draft} path={["listing_ref"]}>
-              {(field) => (
-                <AutocompleteField
-                  variant="outlined"
-                  label={copy.fields.listing}
-                  ref={field.props.ref}
-                  options={options}
-                  value={field.input ?? ""}
-                  onValueChange={(value) => field.onChange(value || null)}
-                />
-              )}
-            </f.Field>
-          </f.Form>
+          <FieldRequirements marking="optional">
+            <f.Form
+              id={formId}
+              className="keyset-form__kit-price-dialog"
+              of={draft}
+              onSubmit={(output) => {
+                const duplicate = prices.some(
+                  (price, priceIndex) =>
+                    priceIndex !== index &&
+                    price?.listing_ref === output.listing_ref &&
+                    price?.name?.trim() === output.name &&
+                    price?.currency?.trim().toUpperCase() === output.currency,
+                );
+                if (duplicate) {
+                  f.setErrors(draft, { path: ["name"], errors: [copy.duplicateKitPrice] });
+                  return;
+                }
+                if (index === "new") {
+                  f.insert(form, { path: ["kit_prices"], initialInput: output });
+                } else {
+                  f.setInput(form, { path: ["kit_prices", index], input: output });
+                }
+                close();
+              }}
+            >
+              <f.Field of={draft} path={["name"]}>
+                {(field) => (
+                  <TextField
+                    variant="outlined"
+                    {...field.props}
+                    label={copy.fields.kitName}
+                    value={field.input}
+                    required
+                    error={f.getDeepError(draft, { path: ["name"] }) ?? undefined}
+                  />
+                )}
+              </f.Field>
+              <f.Field of={draft} path={["amount"]}>
+                {(field) => (
+                  <TextField
+                    variant="outlined"
+                    label={copy.fields.kitAmount}
+                    name={field.props.name}
+                    ref={field.props.ref}
+                    inputMode="decimal"
+                    value={String(field.input ?? "")}
+                    onChange={(event) => field.onChange(event.currentTarget.value)}
+                    required
+                    error={f.getDeepError(draft, { path: ["amount"] }) ?? undefined}
+                  />
+                )}
+              </f.Field>
+              <f.Field of={draft} path={["currency"]}>
+                {(field) => (
+                  <TextField
+                    variant="outlined"
+                    {...field.props}
+                    label={copy.fields.kitCurrency}
+                    supportingText={copy.fields.kitCurrencyExample}
+                    value={field.input}
+                    required
+                    error={f.getDeepError(draft, { path: ["currency"] }) ?? undefined}
+                  />
+                )}
+              </f.Field>
+              <f.Field of={draft} path={["listing_ref"]}>
+                {(field) => (
+                  <AutocompleteField
+                    variant="outlined"
+                    label={copy.fields.listing}
+                    ref={field.props.ref}
+                    options={options}
+                    value={field.input ?? ""}
+                    onValueChange={(value) => field.onChange(value || null)}
+                  />
+                )}
+              </f.Field>
+            </f.Form>
+          </FieldRequirements>
         </DialogContent>
       )}
     </Dialog>

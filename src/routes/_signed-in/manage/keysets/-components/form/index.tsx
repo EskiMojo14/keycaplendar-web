@@ -49,6 +49,7 @@ import { IconButton } from "#/shared/components/buttons/icon-button";
 import { Checkbox } from "#/shared/components/checkbox";
 import { ResponsiveDatePicker } from "#/shared/components/date-time-pickers/date-picker";
 import { PrecisionDatePicker } from "#/shared/components/date-time-pickers/precision-date-picker";
+import { FieldRequirements, RequiredFieldsKey } from "#/shared/components/field-requirements";
 import { FileOrUrlInput } from "#/shared/components/file-or-url-input";
 import { MarkdownEditor } from "#/shared/components/markdown/editor";
 import { CircularProgress } from "#/shared/components/progress";
@@ -408,611 +409,615 @@ export function KeysetForm({
 
   return (
     <>
-      <f.Form
-        {...bem()}
-        id={keysetFormId}
-        of={form}
-        onSubmitCapture={(event) => {
-          if (form.isSubmitting || reportInvalidDateDraft(event.currentTarget)) {
-            event.preventDefault();
-            event.stopPropagation();
-          }
-        }}
-        onSubmit={async (output) => {
-          setThumbnailValidationError(undefined);
-          let resolvedSeed = output.seed_color;
-          const previous = createAttempts.current.find(
-            (attempt) =>
-              attempt.thumbnail === output.thumbnail && attempt.selectedSeed === output.seed_color,
-          );
-          if (keysetId === undefined && previous) {
-            resolvedSeed = previous.resolvedSeed;
-          } else if (resolvedSeed === null) {
-            try {
-              const options = thumbnailCandidatesOptions(output.thumbnail, keysetId);
-              const candidates = await queryClient.query({ ...options, staleTime: "static" });
-              resolvedSeed = candidates[0] ?? null;
-            } catch (error) {
-              console.error("Could not find thumbnail colours.", error);
-              if (
-                error instanceof ThumbnailCandidateSizeError ||
-                error instanceof ThumbnailCandidateImageError
-              ) {
-                setThumbnailValidationError(error.message);
-              } else {
-                setSeedError(true);
-              }
-              return;
+      <FieldRequirements marking="asterisk">
+        <f.Form
+          {...bem()}
+          id={keysetFormId}
+          of={form}
+          onSubmitCapture={(event) => {
+            if (form.isSubmitting || reportInvalidDateDraft(event.currentTarget)) {
+              event.preventDefault();
+              event.stopPropagation();
             }
-          }
-          setSeedError(false);
-          if (keysetId === undefined && !previous) {
-            createAttempts.current.push({
-              thumbnail: output.thumbnail,
-              selectedSeed: output.seed_color,
-              resolvedSeed,
-            });
-          }
-          await onSubmit({ ...output, seed_color: resolvedSeed });
-        }}
-      >
-        {missingConflict && (
-          <p {...bem({ element: "conflict" })} role="alert">
-            {missingSaveError}
-          </p>
-        )}
-        {isStale && (
-          <p {...bem({ element: "conflict" })} role="alert">
-            {staleSaveError}
-          </p>
-        )}
-        {createConflict && (
-          <p {...bem({ element: "conflict" })} role="alert">
-            {createRetryConflict}
-          </p>
-        )}
-        <Toolbar
-          {...bem({ element: "mobile-toolbar" })}
-          aria-label={copy.historyToolbar}
-          aria-controls={keysetFormId}
-          color="vibrant"
-          fab={<KeysetSaveFab loading={form.isSubmitting} />}
+          }}
+          onSubmit={async (output) => {
+            setThumbnailValidationError(undefined);
+            let resolvedSeed = output.seed_color;
+            const previous = createAttempts.current.find(
+              (attempt) =>
+                attempt.thumbnail === output.thumbnail &&
+                attempt.selectedSeed === output.seed_color,
+            );
+            if (keysetId === undefined && previous) {
+              resolvedSeed = previous.resolvedSeed;
+            } else if (resolvedSeed === null) {
+              try {
+                const options = thumbnailCandidatesOptions(output.thumbnail, keysetId);
+                const candidates = await queryClient.query({ ...options, staleTime: "static" });
+                resolvedSeed = candidates[0] ?? null;
+              } catch (error) {
+                console.error("Could not find thumbnail colours.", error);
+                if (
+                  error instanceof ThumbnailCandidateSizeError ||
+                  error instanceof ThumbnailCandidateImageError
+                ) {
+                  setThumbnailValidationError(error.message);
+                } else {
+                  setSeedError(true);
+                }
+                return;
+              }
+            }
+            setSeedError(false);
+            if (keysetId === undefined && !previous) {
+              createAttempts.current.push({
+                thumbnail: output.thumbnail,
+                selectedSeed: output.seed_color,
+                resolvedSeed,
+              });
+            }
+            await onSubmit({ ...output, seed_color: resolvedSeed });
+          }}
         >
-          <HistoryButtons history={history} disabled={form.isSubmitting} />
-        </Toolbar>
-        <Toolbar
-          {...bem({ element: "toolbar" })}
-          aria-label={copy.historyToolbar}
-          aria-controls={keysetFormId}
-          color="vibrant"
-          orientation="vertical"
-          fab={<KeysetSaveFab loading={form.isSubmitting} />}
-        >
-          <HistoryButtons history={history} disabled={form.isSubmitting} vertical />
-        </Toolbar>
-        <div {...bem({ element: "name-fields" })}>
-          <div {...bem({ element: "profile-group" })}>
-            <f.Field of={form} path={["profile"]}>
+          <RequiredFieldsKey />
+          {missingConflict && (
+            <p {...bem({ element: "conflict" })} role="alert">
+              {missingSaveError}
+            </p>
+          )}
+          {isStale && (
+            <p {...bem({ element: "conflict" })} role="alert">
+              {staleSaveError}
+            </p>
+          )}
+          {createConflict && (
+            <p {...bem({ element: "conflict" })} role="alert">
+              {createRetryConflict}
+            </p>
+          )}
+          <Toolbar
+            {...bem({ element: "mobile-toolbar" })}
+            aria-label={copy.historyToolbar}
+            aria-controls={keysetFormId}
+            color="vibrant"
+            fab={<KeysetSaveFab loading={form.isSubmitting} />}
+          >
+            <HistoryButtons history={history} disabled={form.isSubmitting} />
+          </Toolbar>
+          <Toolbar
+            {...bem({ element: "toolbar" })}
+            aria-label={copy.historyToolbar}
+            aria-controls={keysetFormId}
+            color="vibrant"
+            orientation="vertical"
+            fab={<KeysetSaveFab loading={form.isSubmitting} />}
+          >
+            <HistoryButtons history={history} disabled={form.isSubmitting} vertical />
+          </Toolbar>
+          <div {...bem({ element: "name-fields" })}>
+            <div {...bem({ element: "profile-group" })}>
+              <f.Field of={form} path={["profile"]}>
+                {(field) => (
+                  <AutocompleteField
+                    {...bem({ element: "profile" })}
+                    label={copy.fields.profile}
+                    leadingIcon={<MdSymbol>keyboard_keys</MdSymbol>}
+                    ref={field.props.ref}
+                    options={
+                      field.input && !profileOptions.some((option) => option.value === field.input)
+                        ? [...profileOptions, { value: field.input, label: field.input }]
+                        : profileOptions
+                    }
+                    value={field.input ?? ""}
+                    onValueChange={field.onChange}
+                    placeholder={copy.fields.profilePlaceholder}
+                    required
+                    disabled={form.isSubmitting && !form.isValidating}
+                    error={f.getDeepError(form, { path: ["profile"] }) ?? undefined}
+                  />
+                )}
+              </f.Field>
+              <Button
+                ref={addProfileRef}
+                type="button"
+                color="text"
+                size="extra-small"
+                icon={<MdSymbol>add</MdSymbol>}
+                disabled={form.isSubmitting}
+                onClick={() => dispatch(modalOpened("profile"))}
+              >
+                {copy.fields.addProfile}
+              </Button>
+            </div>
+            <f.Field of={form} path={["colorway"]}>
               {(field) => (
-                <AutocompleteField
-                  {...bem({ element: "profile" })}
-                  label={copy.fields.profile}
-                  leadingIcon={<MdSymbol>keyboard_keys</MdSymbol>}
-                  ref={field.props.ref}
-                  options={
-                    field.input && !profileOptions.some((option) => option.value === field.input)
-                      ? [...profileOptions, { value: field.input, label: field.input }]
-                      : profileOptions
-                  }
-                  value={field.input ?? ""}
-                  onValueChange={field.onChange}
-                  placeholder={copy.fields.profilePlaceholder}
+                <TextField
+                  {...field.props}
+                  {...bem({ element: "colorway" })}
+                  label={copy.fields.colorway}
+                  leadingIcon={<MdSymbol>palette</MdSymbol>}
+                  value={field.input}
                   required
                   disabled={form.isSubmitting && !form.isValidating}
-                  error={f.getDeepError(form, { path: ["profile"] }) ?? undefined}
+                  error={f.getDeepError(form, { path: ["colorway"] }) ?? undefined}
                 />
               )}
             </f.Field>
-            <Button
-              ref={addProfileRef}
-              type="button"
-              color="text"
-              size="extra-small"
-              icon={<MdSymbol>add</MdSymbol>}
-              disabled={form.isSubmitting}
-              onClick={() => dispatch(modalOpened("profile"))}
-            >
-              {copy.fields.addProfile}
-            </Button>
-          </div>
-          <f.Field of={form} path={["colorway"]}>
-            {(field) => (
-              <TextField
-                {...field.props}
-                {...bem({ element: "colorway" })}
-                label={copy.fields.colorway}
-                leadingIcon={<MdSymbol>palette</MdSymbol>}
-                value={field.input}
-                required
-                disabled={form.isSubmitting && !form.isValidating}
-                error={f.getDeepError(form, { path: ["colorway"] }) ?? undefined}
-              />
-            )}
-          </f.Field>
-          <f.Field of={form} path={["revision"]}>
-            {(field) => (
-              <TextField
-                {...field.props}
-                {...bem({ element: "revision" })}
-                label={copy.fields.revision}
-                leadingIcon={<MdSymbol>change_history</MdSymbol>}
-                supportingText={copy.fields.revisionExample}
-                value={field.input ?? ""}
-                disabled={form.isSubmitting}
-                error={f.getDeepError(form, { path: ["revision"] }) ?? undefined}
-              />
-            )}
-          </f.Field>
-        </div>
-        <div {...bem({ element: "designer-status-fields" })}>
-          <div {...bem({ element: "designers-group" })}>
-            <f.Field of={form} path={["designers"]}>
-              {(field) => {
-                const selected = field.input ?? [];
-                const missingOptions = selected
-                  .filter((name) => !designerOptions.some((option) => option.value === name))
-                  .map((name) => ({ value: name, label: name }));
-                return (
-                  <AutocompleteField
-                    label={copy.fields.designers}
-                    leadingIcon={<MdSymbol>person</MdSymbol>}
-                    ref={field.props.ref}
-                    options={[...designerOptions, ...missingOptions]}
-                    multiple
-                    value={selected}
-                    onValueChange={(values) => field.onChange([...values])}
-                    required
-                    disabled={form.isSubmitting && !form.isValidating}
-                    error={f.getDeepError(form, { path: ["designers"] }) ?? undefined}
-                  />
-                );
-              }}
-            </f.Field>
-            <Button
-              ref={addDesignerRef}
-              type="button"
-              color="text"
-              size="extra-small"
-              icon={<MdSymbol>add</MdSymbol>}
-              disabled={form.isSubmitting}
-              onClick={() => dispatch(modalOpened("designer"))}
-            >
-              {copy.fields.addDesigner}
-            </Button>
-          </div>
-          <f.Field of={form} path={["status_override"]}>
-            {(field) => (
-              <AutocompleteField
-                label={copy.fields.statusOverride}
-                supportingText={copy.fields.statusOverrideHelp}
-                ref={field.props.ref}
-                options={statusOptions}
-                value={field.input ?? "automatic"}
-                onValueChange={(value) =>
-                  field.onChange(value === "automatic" || !value ? null : value)
-                }
-                disabled={form.isSubmitting}
-                error={f.getDeepError(form, { path: ["status_override"] }) ?? undefined}
-              />
-            )}
-          </f.Field>
-        </div>
-        <div {...bem({ element: "date-link-fields" })}>
-          <f.Field of={form} path={["ic_date"]}>
-            {(field) => (
-              <ResponsiveDatePicker
-                {...bem({ element: "ic-date", extra: dateDraftClass })}
-                leadingIcon={<MdSymbol>forum</MdSymbol>}
-                label={copy.fields.icDate}
-                ref={field.props.ref}
-                value={field.input || null}
-                onValueChange={(value) => field.onChange(value ?? "")}
-                required
-                disabled={form.isSubmitting}
-                error={f.getDeepError(form, { path: ["ic_date"] }) ?? undefined}
-              />
-            )}
-          </f.Field>
-          <f.Field of={form} path={["details"]}>
-            {(field) => (
-              <TextField
-                {...field.props}
-                type="url"
-                label={copy.fields.details}
-                leadingIcon={<MdSymbol>link</MdSymbol>}
-                value={field.input}
-                required
-                disabled={form.isSubmitting && !form.isValidating}
-                error={f.getDeepError(form, { path: ["details"] }) ?? undefined}
-              />
-            )}
-          </f.Field>
-        </div>
-        <f.Field of={form} path={["profile"]}>
-          {(profileField) => {
-            const selectedProfile = profiles.data.find(({ name }) => name === profileField.input);
-            return (
-              <div {...bem({ element: "specification-fields" })}>
-                <div {...bem({ element: "specification-group" })}>
-                  <f.Field of={form} path={["manufacturer"]}>
-                    {(field) => (
-                      <AutocompleteField
-                        label={copy.fields.manufacturer}
-                        supportingText={copy.fields.profileDefaultHelp(
-                          selectedProfile?.default_manufacturer,
-                        )}
-                        ref={field.props.ref}
-                        options={
-                          field.input &&
-                          !manufacturerOptions.some((option) => option.value === field.input)
-                            ? [...manufacturerOptions, { value: field.input, label: field.input }]
-                            : manufacturerOptions
-                        }
-                        value={field.input ?? ""}
-                        onValueChange={(value) => field.onChange(value || null)}
-                        disabled={form.isSubmitting}
-                      />
-                    )}
-                  </f.Field>
-                  <Button
-                    ref={addManufacturerRef}
-                    type="button"
-                    color="text"
-                    size="extra-small"
-                    icon={<MdSymbol>add</MdSymbol>}
-                    disabled={form.isSubmitting}
-                    onClick={() => dispatch(modalOpened("manufacturer"))}
-                  >
-                    {copy.fields.addManufacturer}
-                  </Button>
-                </div>
-                <div {...bem({ element: "specification-group" })}>
-                  <f.Field of={form} path={["material"]}>
-                    {(field) => (
-                      <AutocompleteField
-                        label={copy.fields.material}
-                        supportingText={copy.fields.profileDefaultHelp(
-                          selectedProfile?.default_material,
-                        )}
-                        ref={field.props.ref}
-                        options={
-                          field.input &&
-                          !materialOptions.some((option) => option.value === field.input)
-                            ? [...materialOptions, { value: field.input, label: field.input }]
-                            : materialOptions
-                        }
-                        value={field.input ?? ""}
-                        onValueChange={(value) => field.onChange(value || null)}
-                        disabled={form.isSubmitting}
-                      />
-                    )}
-                  </f.Field>
-                  <Button
-                    ref={addMaterialRef}
-                    type="button"
-                    color="text"
-                    size="extra-small"
-                    icon={<MdSymbol>add</MdSymbol>}
-                    disabled={form.isSubmitting}
-                    onClick={() => dispatch(modalOpened("material"))}
-                  >
-                    {copy.fields.addMaterial}
-                  </Button>
-                </div>
-                <f.Field of={form} path={["sculpt"]}>
-                  {(field) => (
-                    <TextField
-                      {...field.props}
-                      label={copy.fields.sculpt}
-                      supportingText={copy.fields.sculptHelp(selectedProfile?.default_sculpt)}
-                      value={field.input ?? ""}
-                      disabled={form.isSubmitting}
-                      error={f.getDeepError(form, { path: ["sculpt"] }) ?? undefined}
-                    />
-                  )}
-                </f.Field>
-              </div>
-            );
-          }}
-        </f.Field>
-        <f.Field of={form} path={["thumbnail"]}>
-          {(field) => (
-            <FileOrUrlInput
-              ref={field.props.ref}
-              label={copy.fields.thumbnail}
-              accept="image/*"
-              value={field.input ?? null}
-              onValueChange={(value) => {
-                onThumbnailChange?.();
-                field.onChange(value ?? undefined);
-                seed.onChange(null);
-                setSeedError(false);
-                setThumbnailValidationError(undefined);
-              }}
-              required
-              disabled={form.isSubmitting && !form.isValidating}
-              error={
-                f.getDeepError(form, { path: ["thumbnail"] }) ??
-                thumbnailValidationError ??
-                thumbnailError
-              }
-            >
-              <ImagePreview value={field.input ?? null} label={copy.imagePreview} crop />
-              {!thumbnailValidationError && (candidateOptions || seedError) && (
-                <fieldset {...bem({ element: "seed-colours" })} disabled={form.isSubmitting}>
-                  <legend>{copy.fields.seedColour}</legend>
-                  <p {...bem({ element: "seed-help" })}>{copy.fields.seedColourHelp}</p>
-                  {candidateOptions && candidateImage ? (
-                    <ClientOnly fallback={<SeedCandidatesLoading />}>
-                      <QueryErrorResetBoundary>
-                        {() => (
-                          <CatchBoundary
-                            getResetKey={() => JSON.stringify(candidateOptions.queryKey)}
-                            onCatch={(error) =>
-                              console.error("Could not find thumbnail colours.", error)
-                            }
-                            errorComponent={SeedCandidatesError}
-                          >
-                            <Suspense fallback={<SeedCandidatesLoading />}>
-                              <SeedCandidates
-                                image={candidateImage}
-                                keysetId={keysetId}
-                                value={seedValue}
-                                savedColour={
-                                  candidateImage === initialInput?.thumbnail
-                                    ? (initialInput.seed_color ?? null)
-                                    : null
-                                }
-                                disabled={form.isSubmitting}
-                                onChange={seed.onChange}
-                              />
-                            </Suspense>
-                          </CatchBoundary>
-                        )}
-                      </QueryErrorResetBoundary>
-                    </ClientOnly>
-                  ) : (
-                    <p {...bem({ element: "seed-message" })} role="alert">
-                      {copy.fields.seedColourError}
-                    </p>
-                  )}
-                </fieldset>
+            <f.Field of={form} path={["revision"]}>
+              {(field) => (
+                <TextField
+                  {...field.props}
+                  {...bem({ element: "revision" })}
+                  label={copy.fields.revision}
+                  leadingIcon={<MdSymbol>change_history</MdSymbol>}
+                  supportingText={copy.fields.revisionExample}
+                  value={field.input ?? ""}
+                  disabled={form.isSubmitting}
+                  error={f.getDeepError(form, { path: ["revision"] }) ?? undefined}
+                />
               )}
-            </FileOrUrlInput>
-          )}
-        </f.Field>
-        <div {...bem({ element: "section" })}>
-          <fieldset {...bem({ element: "section-group" })}>
-            <legend {...bem({ element: "section-label" })}>{copy.fields.groupBuy}</legend>
-            <div {...bem({ element: "section-content" })}>
-              <div {...bem({ element: "gb-fields" })}>
-                <f.Field of={form} path={["gb_launch"]}>
-                  {(dateField) => (
-                    <f.Field of={form} path={["gb_launch_precision"]}>
-                      {(precisionField) => (
-                        <PrecisionDatePicker
-                          className={dateDraftClass}
-                          leadingIcon={<MdSymbol>start</MdSymbol>}
-                          label={copy.fields.gbStart}
-                          ref={dateField.props.ref}
-                          value={dateField.input ?? null}
-                          onValueChange={dateField.onChange}
-                          precision={precisionField.input ?? "day"}
-                          onPrecisionChange={precisionField.onChange}
-                          disabled={form.isSubmitting}
-                          error={f.getDeepError(form, { path: ["gb_launch"] }) ?? undefined}
-                        />
-                      )}
-                    </f.Field>
-                  )}
-                </f.Field>
-                <f.Field of={form} path={["gb_end"]}>
-                  {(field) => (
-                    <ResponsiveDatePicker
-                      {...bem({ element: "gb-end", extra: dateDraftClass })}
-                      leadingIcon={<MdSymbol>horizontal_align_right</MdSymbol>}
-                      label={copy.fields.gbEnd}
+            </f.Field>
+          </div>
+          <div {...bem({ element: "designer-status-fields" })}>
+            <div {...bem({ element: "designers-group" })}>
+              <f.Field of={form} path={["designers"]}>
+                {(field) => {
+                  const selected = field.input ?? [];
+                  const missingOptions = selected
+                    .filter((name) => !designerOptions.some((option) => option.value === name))
+                    .map((name) => ({ value: name, label: name }));
+                  return (
+                    <AutocompleteField
+                      label={copy.fields.designers}
+                      leadingIcon={<MdSymbol>person</MdSymbol>}
                       ref={field.props.ref}
-                      value={field.input ?? null}
-                      onValueChange={field.onChange}
+                      options={[...designerOptions, ...missingOptions]}
+                      multiple
+                      value={selected}
+                      onValueChange={(values) => field.onChange([...values])}
+                      required
                       disabled={form.isSubmitting && !form.isValidating}
-                      error={f.getDeepError(form, { path: ["gb_end"] }) ?? undefined}
+                      error={f.getDeepError(form, { path: ["designers"] }) ?? undefined}
                     />
-                  )}
-                </f.Field>
-              </div>
+                  );
+                }}
+              </f.Field>
+              <Button
+                ref={addDesignerRef}
+                type="button"
+                color="text"
+                size="extra-small"
+                icon={<MdSymbol>add</MdSymbol>}
+                disabled={form.isSubmitting}
+                onClick={() => dispatch(modalOpened("designer"))}
+              >
+                {copy.fields.addDesigner}
+              </Button>
             </div>
-          </fieldset>
-        </div>
-        <div {...bem({ element: "section" })}>
-          <fieldset {...bem({ element: "section-group" })}>
-            <legend {...bem({ element: "section-label" })}>{copy.fields.shipping}</legend>
-            <div {...bem({ element: "section-content" })}>
-              <div {...bem({ element: "eta-fields" })}>
-                <f.Field of={form} path={["eta"]}>
-                  {(dateField) => (
-                    <f.Field of={form} path={["eta_precision"]}>
-                      {(precisionField) => (
-                        <PrecisionDatePicker
-                          className={dateDraftClass}
-                          leadingIcon={<MdSymbol>share_eta</MdSymbol>}
-                          label={copy.fields.eta}
-                          ref={dateField.props.ref}
-                          value={dateField.input ?? null}
-                          onValueChange={dateField.onChange}
-                          precision={precisionField.input ?? "day"}
-                          onPrecisionChange={precisionField.onChange}
-                          disabled={form.isSubmitting}
-                          error={f.getDeepError(form, { path: ["eta"] }) ?? undefined}
-                        />
-                      )}
-                    </f.Field>
-                  )}
-                </f.Field>
-                <f.Field of={form} path={["original_eta"]}>
-                  {(dateField) => (
-                    <f.Field of={form} path={["original_eta_precision"]}>
-                      {(precisionField) => (
-                        <PrecisionDatePicker
-                          className={dateDraftClass}
-                          leadingIcon={<MdSymbol>history</MdSymbol>}
-                          label={copy.fields.originalEta}
-                          ref={dateField.props.ref}
-                          value={dateField.input ?? null}
-                          onValueChange={dateField.onChange}
-                          precision={precisionField.input ?? "day"}
-                          onPrecisionChange={precisionField.onChange}
-                          disabled={form.isSubmitting}
-                          error={f.getDeepError(form, { path: ["original_eta"] }) ?? undefined}
-                        />
-                      )}
-                    </f.Field>
-                  )}
-                </f.Field>
-              </div>
-              <div {...bem({ element: "shipping-fields" })}>
-                <f.Field of={form} path={["shipped"]}>
-                  {(field) => (
-                    <fieldset {...bem({ element: "shipped" })} disabled={form.isSubmitting}>
-                      <legend>{copy.fields.shippingStatus}</legend>
-                      <RadioButton
-                        name={field.props.name}
-                        value="unknown"
-                        checked={field.input === null}
-                        onChange={() => field.onChange(null)}
-                      >
-                        {copy.fields.unknownShipping}
-                      </RadioButton>
-                      <RadioButton
-                        name={field.props.name}
-                        value="not-shipped"
-                        checked={field.input === false}
-                        onChange={() => field.onChange(false)}
-                      >
-                        {copy.fields.notShipped}
-                      </RadioButton>
-                      <RadioButton
-                        name={field.props.name}
-                        value="shipped"
-                        checked={field.input === true}
-                        onChange={() => field.onChange(true)}
-                      >
-                        {copy.fields.shipped}
-                      </RadioButton>
-                    </fieldset>
-                  )}
-                </f.Field>
-                <f.Field of={form} path={["shipped"]}>
-                  {(shippedField) => (
-                    <f.Field of={form} path={["ship_date"]}>
-                      {(dateField) => (
-                        <f.Field of={form} path={["ship_date_precision"]}>
-                          {(precisionField) => (
-                            <PrecisionDatePicker
-                              className={dateDraftClass}
-                              leadingIcon={<MdSymbol>local_shipping</MdSymbol>}
-                              label={copy.fields.shipDate}
-                              ref={dateField.props.ref}
-                              value={dateField.input ?? null}
-                              onValueChange={dateField.onChange}
-                              precision={precisionField.input ?? "day"}
-                              onPrecisionChange={precisionField.onChange}
-                              disabled={form.isSubmitting || shippedField.input !== true}
-                              error={f.getDeepError(form, { path: ["ship_date"] }) ?? undefined}
-                            />
+            <f.Field of={form} path={["status_override"]}>
+              {(field) => (
+                <AutocompleteField
+                  label={copy.fields.statusOverride}
+                  supportingText={copy.fields.statusOverrideHelp}
+                  ref={field.props.ref}
+                  options={statusOptions}
+                  value={field.input ?? "automatic"}
+                  onValueChange={(value) =>
+                    field.onChange(value === "automatic" || !value ? null : value)
+                  }
+                  disabled={form.isSubmitting}
+                  error={f.getDeepError(form, { path: ["status_override"] }) ?? undefined}
+                />
+              )}
+            </f.Field>
+          </div>
+          <div {...bem({ element: "date-link-fields" })}>
+            <f.Field of={form} path={["ic_date"]}>
+              {(field) => (
+                <ResponsiveDatePicker
+                  {...bem({ element: "ic-date", extra: dateDraftClass })}
+                  leadingIcon={<MdSymbol>forum</MdSymbol>}
+                  label={copy.fields.icDate}
+                  ref={field.props.ref}
+                  value={field.input || null}
+                  onValueChange={(value) => field.onChange(value ?? "")}
+                  required
+                  disabled={form.isSubmitting}
+                  error={f.getDeepError(form, { path: ["ic_date"] }) ?? undefined}
+                />
+              )}
+            </f.Field>
+            <f.Field of={form} path={["details"]}>
+              {(field) => (
+                <TextField
+                  {...field.props}
+                  type="url"
+                  label={copy.fields.details}
+                  leadingIcon={<MdSymbol>link</MdSymbol>}
+                  value={field.input}
+                  required
+                  disabled={form.isSubmitting && !form.isValidating}
+                  error={f.getDeepError(form, { path: ["details"] }) ?? undefined}
+                />
+              )}
+            </f.Field>
+          </div>
+          <f.Field of={form} path={["profile"]}>
+            {(profileField) => {
+              const selectedProfile = profiles.data.find(({ name }) => name === profileField.input);
+              return (
+                <div {...bem({ element: "specification-fields" })}>
+                  <div {...bem({ element: "specification-group" })}>
+                    <f.Field of={form} path={["manufacturer"]}>
+                      {(field) => (
+                        <AutocompleteField
+                          label={copy.fields.manufacturer}
+                          supportingText={copy.fields.profileDefaultHelp(
+                            selectedProfile?.default_manufacturer,
                           )}
-                        </f.Field>
+                          ref={field.props.ref}
+                          options={
+                            field.input &&
+                            !manufacturerOptions.some((option) => option.value === field.input)
+                              ? [...manufacturerOptions, { value: field.input, label: field.input }]
+                              : manufacturerOptions
+                          }
+                          value={field.input ?? ""}
+                          onValueChange={(value) => field.onChange(value || null)}
+                          disabled={form.isSubmitting}
+                        />
                       )}
                     </f.Field>
-                  )}
-                </f.Field>
-              </div>
-            </div>
-          </fieldset>
-        </div>
-        <Listings
-          form={form}
-          onEdit={setListingDialog}
-          onAddVendor={() => dispatch(modalOpened("vendor"))}
-          addVendorRef={addVendorRef}
-        />
-        <KitPrices form={form} onEdit={setKitPriceDialog} />
-        <Colours
-          form={form}
-          catalogue={colours.data}
-          onAddColour={() => setColourDialog(true)}
-          onCreateColour={() => setCreateColourDialog(true)}
-          onAddSystem={() => setColourSystemDialog(true)}
-          createColourRef={createColourRef}
-          addSystemRef={addColourSystemRef}
-        />
-        <f.Field of={form} path={["notes"]}>
-          {(field) => (
-            <MarkdownEditor
-              leadingIcon={<MdSymbol>notes</MdSymbol>}
-              label={copy.fields.notes}
-              ref={field.props.ref}
-              value={field.input ?? ""}
-              onValueChange={field.onChange}
-              disabled={form.isSubmitting}
-              error={f.getDeepError(form, { path: ["notes"] }) ?? undefined}
-            />
-          )}
-        </f.Field>
-        <SupplementalImages form={form} onEdit={setImageDialog} />
-        <f.Field of={form} path={["sales_graph"]}>
-          {(field) => (
-            <FileOrUrlInput
-              ref={field.props.ref}
-              label={copy.fields.salesImage}
-              accept="image/*"
-              value={field.input ?? null}
-              onValueChange={(value) => field.onChange(value)}
-              disabled={form.isSubmitting && !form.isValidating}
-              error={f.getDeepError(form, { path: ["sales_graph"] }) ?? undefined}
-            >
-              <div {...bem({ element: "sales-image-content" })}>
-                <ImagePreview value={field.input ?? null} label={copy.salesImagePreview} />
-                {field.input && (
-                  <Button
-                    color="text"
-                    size="extra-small"
-                    disabled={form.isSubmitting}
-                    onClick={() => {
-                      field.onChange(null);
-                      salesThirdPartyRef.current?.focus();
-                    }}
-                  >
-                    {copy.fields.removeSalesImage}
-                  </Button>
-                )}
-                <f.Field of={form} path={["sales_graph_third_party"]}>
-                  {(thirdParty) => (
-                    <Checkbox
-                      {...thirdParty.props}
-                      ref={mergeRefs(thirdParty.props.ref, salesThirdPartyRef)}
-                      checked={thirdParty.input === true}
+                    <Button
+                      ref={addManufacturerRef}
+                      type="button"
+                      color="text"
+                      size="extra-small"
+                      icon={<MdSymbol>add</MdSymbol>}
                       disabled={form.isSubmitting}
+                      onClick={() => dispatch(modalOpened("manufacturer"))}
                     >
-                      {copy.fields.salesImageThirdParty}
-                    </Checkbox>
-                  )}
-                </f.Field>
+                      {copy.fields.addManufacturer}
+                    </Button>
+                  </div>
+                  <div {...bem({ element: "specification-group" })}>
+                    <f.Field of={form} path={["material"]}>
+                      {(field) => (
+                        <AutocompleteField
+                          label={copy.fields.material}
+                          supportingText={copy.fields.profileDefaultHelp(
+                            selectedProfile?.default_material,
+                          )}
+                          ref={field.props.ref}
+                          options={
+                            field.input &&
+                            !materialOptions.some((option) => option.value === field.input)
+                              ? [...materialOptions, { value: field.input, label: field.input }]
+                              : materialOptions
+                          }
+                          value={field.input ?? ""}
+                          onValueChange={(value) => field.onChange(value || null)}
+                          disabled={form.isSubmitting}
+                        />
+                      )}
+                    </f.Field>
+                    <Button
+                      ref={addMaterialRef}
+                      type="button"
+                      color="text"
+                      size="extra-small"
+                      icon={<MdSymbol>add</MdSymbol>}
+                      disabled={form.isSubmitting}
+                      onClick={() => dispatch(modalOpened("material"))}
+                    >
+                      {copy.fields.addMaterial}
+                    </Button>
+                  </div>
+                  <f.Field of={form} path={["sculpt"]}>
+                    {(field) => (
+                      <TextField
+                        {...field.props}
+                        label={copy.fields.sculpt}
+                        supportingText={copy.fields.sculptHelp(selectedProfile?.default_sculpt)}
+                        value={field.input ?? ""}
+                        disabled={form.isSubmitting}
+                        error={f.getDeepError(form, { path: ["sculpt"] }) ?? undefined}
+                      />
+                    )}
+                  </f.Field>
+                </div>
+              );
+            }}
+          </f.Field>
+          <f.Field of={form} path={["thumbnail"]}>
+            {(field) => (
+              <FileOrUrlInput
+                ref={field.props.ref}
+                label={copy.fields.thumbnail}
+                accept="image/*"
+                value={field.input ?? null}
+                onValueChange={(value) => {
+                  onThumbnailChange?.();
+                  field.onChange(value ?? undefined);
+                  seed.onChange(null);
+                  setSeedError(false);
+                  setThumbnailValidationError(undefined);
+                }}
+                required
+                disabled={form.isSubmitting && !form.isValidating}
+                error={
+                  f.getDeepError(form, { path: ["thumbnail"] }) ??
+                  thumbnailValidationError ??
+                  thumbnailError
+                }
+              >
+                <ImagePreview value={field.input ?? null} label={copy.imagePreview} crop />
+                {!thumbnailValidationError && (candidateOptions || seedError) && (
+                  <fieldset {...bem({ element: "seed-colours" })} disabled={form.isSubmitting}>
+                    <legend>{copy.fields.seedColour}</legend>
+                    <p {...bem({ element: "seed-help" })}>{copy.fields.seedColourHelp}</p>
+                    {candidateOptions && candidateImage ? (
+                      <ClientOnly fallback={<SeedCandidatesLoading />}>
+                        <QueryErrorResetBoundary>
+                          {() => (
+                            <CatchBoundary
+                              getResetKey={() => JSON.stringify(candidateOptions.queryKey)}
+                              onCatch={(error) =>
+                                console.error("Could not find thumbnail colours.", error)
+                              }
+                              errorComponent={SeedCandidatesError}
+                            >
+                              <Suspense fallback={<SeedCandidatesLoading />}>
+                                <SeedCandidates
+                                  image={candidateImage}
+                                  keysetId={keysetId}
+                                  value={seedValue}
+                                  savedColour={
+                                    candidateImage === initialInput?.thumbnail
+                                      ? (initialInput.seed_color ?? null)
+                                      : null
+                                  }
+                                  disabled={form.isSubmitting}
+                                  onChange={seed.onChange}
+                                />
+                              </Suspense>
+                            </CatchBoundary>
+                          )}
+                        </QueryErrorResetBoundary>
+                      </ClientOnly>
+                    ) : (
+                      <p {...bem({ element: "seed-message" })} role="alert">
+                        {copy.fields.seedColourError}
+                      </p>
+                    )}
+                  </fieldset>
+                )}
+              </FileOrUrlInput>
+            )}
+          </f.Field>
+          <div {...bem({ element: "section" })}>
+            <fieldset {...bem({ element: "section-group" })}>
+              <legend {...bem({ element: "section-label" })}>{copy.fields.groupBuy}</legend>
+              <div {...bem({ element: "section-content" })}>
+                <div {...bem({ element: "gb-fields" })}>
+                  <f.Field of={form} path={["gb_launch"]}>
+                    {(dateField) => (
+                      <f.Field of={form} path={["gb_launch_precision"]}>
+                        {(precisionField) => (
+                          <PrecisionDatePicker
+                            className={dateDraftClass}
+                            leadingIcon={<MdSymbol>start</MdSymbol>}
+                            label={copy.fields.gbStart}
+                            ref={dateField.props.ref}
+                            value={dateField.input ?? null}
+                            onValueChange={dateField.onChange}
+                            precision={precisionField.input ?? "day"}
+                            onPrecisionChange={precisionField.onChange}
+                            disabled={form.isSubmitting}
+                            error={f.getDeepError(form, { path: ["gb_launch"] }) ?? undefined}
+                          />
+                        )}
+                      </f.Field>
+                    )}
+                  </f.Field>
+                  <f.Field of={form} path={["gb_end"]}>
+                    {(field) => (
+                      <ResponsiveDatePicker
+                        {...bem({ element: "gb-end", extra: dateDraftClass })}
+                        leadingIcon={<MdSymbol>horizontal_align_right</MdSymbol>}
+                        label={copy.fields.gbEnd}
+                        ref={field.props.ref}
+                        value={field.input ?? null}
+                        onValueChange={field.onChange}
+                        disabled={form.isSubmitting && !form.isValidating}
+                        error={f.getDeepError(form, { path: ["gb_end"] }) ?? undefined}
+                      />
+                    )}
+                  </f.Field>
+                </div>
               </div>
-            </FileOrUrlInput>
-          )}
-        </f.Field>
-      </f.Form>
+            </fieldset>
+          </div>
+          <div {...bem({ element: "section" })}>
+            <fieldset {...bem({ element: "section-group" })}>
+              <legend {...bem({ element: "section-label" })}>{copy.fields.shipping}</legend>
+              <div {...bem({ element: "section-content" })}>
+                <div {...bem({ element: "eta-fields" })}>
+                  <f.Field of={form} path={["eta"]}>
+                    {(dateField) => (
+                      <f.Field of={form} path={["eta_precision"]}>
+                        {(precisionField) => (
+                          <PrecisionDatePicker
+                            className={dateDraftClass}
+                            leadingIcon={<MdSymbol>share_eta</MdSymbol>}
+                            label={copy.fields.eta}
+                            ref={dateField.props.ref}
+                            value={dateField.input ?? null}
+                            onValueChange={dateField.onChange}
+                            precision={precisionField.input ?? "day"}
+                            onPrecisionChange={precisionField.onChange}
+                            disabled={form.isSubmitting}
+                            error={f.getDeepError(form, { path: ["eta"] }) ?? undefined}
+                          />
+                        )}
+                      </f.Field>
+                    )}
+                  </f.Field>
+                  <f.Field of={form} path={["original_eta"]}>
+                    {(dateField) => (
+                      <f.Field of={form} path={["original_eta_precision"]}>
+                        {(precisionField) => (
+                          <PrecisionDatePicker
+                            className={dateDraftClass}
+                            leadingIcon={<MdSymbol>history</MdSymbol>}
+                            label={copy.fields.originalEta}
+                            ref={dateField.props.ref}
+                            value={dateField.input ?? null}
+                            onValueChange={dateField.onChange}
+                            precision={precisionField.input ?? "day"}
+                            onPrecisionChange={precisionField.onChange}
+                            disabled={form.isSubmitting}
+                            error={f.getDeepError(form, { path: ["original_eta"] }) ?? undefined}
+                          />
+                        )}
+                      </f.Field>
+                    )}
+                  </f.Field>
+                </div>
+                <div {...bem({ element: "shipping-fields" })}>
+                  <f.Field of={form} path={["shipped"]}>
+                    {(field) => (
+                      <fieldset {...bem({ element: "shipped" })} disabled={form.isSubmitting}>
+                        <legend>{copy.fields.shippingStatus}</legend>
+                        <RadioButton
+                          name={field.props.name}
+                          value="unknown"
+                          checked={field.input === null}
+                          onChange={() => field.onChange(null)}
+                        >
+                          {copy.fields.unknownShipping}
+                        </RadioButton>
+                        <RadioButton
+                          name={field.props.name}
+                          value="not-shipped"
+                          checked={field.input === false}
+                          onChange={() => field.onChange(false)}
+                        >
+                          {copy.fields.notShipped}
+                        </RadioButton>
+                        <RadioButton
+                          name={field.props.name}
+                          value="shipped"
+                          checked={field.input === true}
+                          onChange={() => field.onChange(true)}
+                        >
+                          {copy.fields.shipped}
+                        </RadioButton>
+                      </fieldset>
+                    )}
+                  </f.Field>
+                  <f.Field of={form} path={["shipped"]}>
+                    {(shippedField) => (
+                      <f.Field of={form} path={["ship_date"]}>
+                        {(dateField) => (
+                          <f.Field of={form} path={["ship_date_precision"]}>
+                            {(precisionField) => (
+                              <PrecisionDatePicker
+                                className={dateDraftClass}
+                                leadingIcon={<MdSymbol>local_shipping</MdSymbol>}
+                                label={copy.fields.shipDate}
+                                ref={dateField.props.ref}
+                                value={dateField.input ?? null}
+                                onValueChange={dateField.onChange}
+                                precision={precisionField.input ?? "day"}
+                                onPrecisionChange={precisionField.onChange}
+                                disabled={form.isSubmitting || shippedField.input !== true}
+                                error={f.getDeepError(form, { path: ["ship_date"] }) ?? undefined}
+                              />
+                            )}
+                          </f.Field>
+                        )}
+                      </f.Field>
+                    )}
+                  </f.Field>
+                </div>
+              </div>
+            </fieldset>
+          </div>
+          <Listings
+            form={form}
+            onEdit={setListingDialog}
+            onAddVendor={() => dispatch(modalOpened("vendor"))}
+            addVendorRef={addVendorRef}
+          />
+          <KitPrices form={form} onEdit={setKitPriceDialog} />
+          <Colours
+            form={form}
+            catalogue={colours.data}
+            onAddColour={() => setColourDialog(true)}
+            onCreateColour={() => setCreateColourDialog(true)}
+            onAddSystem={() => setColourSystemDialog(true)}
+            createColourRef={createColourRef}
+            addSystemRef={addColourSystemRef}
+          />
+          <f.Field of={form} path={["notes"]}>
+            {(field) => (
+              <MarkdownEditor
+                leadingIcon={<MdSymbol>notes</MdSymbol>}
+                label={copy.fields.notes}
+                ref={field.props.ref}
+                value={field.input ?? ""}
+                onValueChange={field.onChange}
+                disabled={form.isSubmitting}
+                error={f.getDeepError(form, { path: ["notes"] }) ?? undefined}
+              />
+            )}
+          </f.Field>
+          <SupplementalImages form={form} onEdit={setImageDialog} />
+          <f.Field of={form} path={["sales_graph"]}>
+            {(field) => (
+              <FileOrUrlInput
+                ref={field.props.ref}
+                label={copy.fields.salesImage}
+                accept="image/*"
+                value={field.input ?? null}
+                onValueChange={(value) => field.onChange(value)}
+                disabled={form.isSubmitting && !form.isValidating}
+                error={f.getDeepError(form, { path: ["sales_graph"] }) ?? undefined}
+              >
+                <div {...bem({ element: "sales-image-content" })}>
+                  <ImagePreview value={field.input ?? null} label={copy.salesImagePreview} />
+                  {field.input && (
+                    <Button
+                      color="text"
+                      size="extra-small"
+                      disabled={form.isSubmitting}
+                      onClick={() => {
+                        field.onChange(null);
+                        salesThirdPartyRef.current?.focus();
+                      }}
+                    >
+                      {copy.fields.removeSalesImage}
+                    </Button>
+                  )}
+                  <f.Field of={form} path={["sales_graph_third_party"]}>
+                    {(thirdParty) => (
+                      <Checkbox
+                        {...thirdParty.props}
+                        ref={mergeRefs(thirdParty.props.ref, salesThirdPartyRef)}
+                        checked={thirdParty.input === true}
+                        disabled={form.isSubmitting}
+                      >
+                        {copy.fields.salesImageThirdParty}
+                      </Checkbox>
+                    )}
+                  </f.Field>
+                </div>
+              </FileOrUrlInput>
+            )}
+          </f.Field>
+        </f.Form>
+      </FieldRequirements>
       {imageDialog !== null && (
         <SupplementalImageDialog
           form={form}

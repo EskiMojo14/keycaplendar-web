@@ -3,6 +3,8 @@ import * as crypto from "node:crypto";
 import { http, HttpResponse } from "msw";
 
 import { ManagePage } from "#/routes/_signed-in/manage/index.e2e.model";
+import * as requirementCopy from "#/shared/components/field-requirements/copy";
+import { joinRequirementText } from "#/shared/components/field-requirements/requirement-text";
 import { uploadColourHexLookup } from "#/shared/lib/colour-hex-lookup.server";
 import {
   adminFixtures,
@@ -265,7 +267,9 @@ test("fills the hex of a new colour from the stored lookup", async ({
   await dialog.code.fill("ab12");
   await dialog.code.blur();
   await expect(dialog.hex).toHaveValue("#f6f1e7");
-  await expect(dialog.hex).toHaveAccessibleDescription(copy.hexSuggestedHint(lookupSystem));
+  await expect(dialog.hex).toHaveAccessibleDescription(
+    joinRequirementText(requirementCopy.optional, copy.hexSuggestedHint(lookupSystem)),
+  );
 
   await dialog.hex.fill("#123456");
   await dialog.code.fill("Unknown");

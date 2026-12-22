@@ -2,6 +2,8 @@ import { useId } from "react";
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
+import { useFieldRequirement } from "#/shared/components/field-requirements/use-field-requirement";
+
 const fieldBem = BEMHelper("text-field");
 
 export type TextFieldType = "text" | "email" | "number" | "password" | "search" | "tel" | "url";
@@ -56,11 +58,14 @@ export function TextField({
   const generatedId = useId();
   const id = idProp ?? generatedId;
   const supportingId = `${id}-supporting`;
-  const message = error || supportingText;
-  const description = [describedBy, message ? supportingId : undefined].filter(Boolean).join(" ");
   const blocked = disabled || ariaDisabled === true || ariaDisabled === "true";
   const visiblyRequired =
-    required || fieldProps["aria-required"] === true || fieldProps["aria-required"] === "true";
+    Boolean(required) ||
+    fieldProps["aria-required"] === true ||
+    fieldProps["aria-required"] === "true";
+  const requirement = useFieldRequirement({ required: visiblyRequired, supportingText });
+  const message = error || requirement.supportingText;
+  const description = [describedBy, message ? supportingId : undefined].filter(Boolean).join(" ");
   const controlProps = {
     ...fieldBem({ element: "input" }),
     "aria-describedby": description || undefined,
@@ -100,7 +105,7 @@ export function TextField({
         <label {...fieldBem({ element: "label" })} htmlFor={id}>
           <span {...fieldBem({ element: "label-text" })}>
             {label}
-            {visiblyRequired && <span aria-hidden="true"> *</span>}
+            {requirement.showAsterisk && <span aria-hidden="true"> *</span>}
           </span>
         </label>
         {leadingIcon && (

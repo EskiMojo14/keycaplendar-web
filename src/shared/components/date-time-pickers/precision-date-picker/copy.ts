@@ -1,6 +1,5 @@
 export const date = "Date";
 export const day = "Day";
-export const requiredIndicator = " *";
 export const precisionLabel = (label: string) => `${label} precision`;
 
 export const precisions = [

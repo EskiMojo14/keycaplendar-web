@@ -5,6 +5,7 @@ import BEMHelper from "react-bem-helper";
 
 import { getMonthNames } from "#/shared/components/date-time-pickers/date-picker/lib";
 import type { IsoDate } from "#/shared/components/date-time-pickers/date-picker/lib";
+import { FieldRequirementScope } from "#/shared/components/field-requirements";
 import { AutocompleteField, TextField } from "#/shared/components/text-field";
 import type { SingleLineTextFieldProps } from "#/shared/components/text-field";
 
@@ -97,41 +98,43 @@ export function ImpreciseDatePicker({
   return (
     <fieldset {...bem({ modifiers: precision, extra: className })}>
       <legend {...bem({ element: "legend" })}>{label}</legend>
-      {precision !== "year" && (
-        <AutocompleteField
-          key={precision}
-          ref={ref}
-          label={precision === "month" ? copy.month : copy.quarter}
+      <FieldRequirementScope required={Boolean(required)}>
+        {precision !== "year" && (
+          <AutocompleteField
+            key={precision}
+            ref={ref}
+            label={precision === "month" ? copy.month : copy.quarter}
+            variant={textFieldVariant}
+            placeholder={precision === "month" ? copy.chooseMonth : copy.chooseQuarter}
+            supportingText={precision === "month" ? copy.monthFormat : copy.quarterFormat}
+            leadingIcon={leadingIcon}
+            options={precision === "month" ? months : copy.quarters}
+            value={parts.period}
+            onValueChange={(period) => updateParts({ ...parts, period })}
+            disabled={disabled}
+            required={periodRequired}
+          />
+        )}
+        <TextField
+          {...bem({ element: "year" })}
+          label={copy.year}
           variant={textFieldVariant}
-          placeholder={precision === "month" ? copy.chooseMonth : copy.chooseQuarter}
-          supportingText={precision === "month" ? copy.monthFormat : copy.quarterFormat}
-          leadingIcon={leadingIcon}
-          options={precision === "month" ? months : copy.quarters}
-          value={parts.period}
-          onValueChange={(period) => updateParts({ ...parts, period })}
+          leadingIcon={precision === "year" ? leadingIcon : undefined}
+          supportingText={message ? undefined : copy.yearFormat}
+          value={parts.year}
+          ref={precision === "year" ? ref : undefined}
+          onChange={(event) => updateParts({ ...parts, year: event.currentTarget.value })}
+          onBlur={() => setYearBlurred(true)}
+          onInvalid={() => setYearBlurred(true)}
+          inputMode="numeric"
+          pattern={yearPattern}
+          placeholder={copy.yearFormat}
+          aria-invalid={message ? true : undefined}
+          aria-describedby={message ? messageId : undefined}
           disabled={disabled}
-          required={periodRequired}
+          required={yearRequired}
         />
-      )}
-      <TextField
-        {...bem({ element: "year" })}
-        label={copy.year}
-        variant={textFieldVariant}
-        leadingIcon={precision === "year" ? leadingIcon : undefined}
-        supportingText={message ? undefined : copy.yearFormat}
-        value={parts.year}
-        ref={precision === "year" ? ref : undefined}
-        onChange={(event) => updateParts({ ...parts, year: event.currentTarget.value })}
-        onBlur={() => setYearBlurred(true)}
-        onInvalid={() => setYearBlurred(true)}
-        inputMode="numeric"
-        pattern={yearPattern}
-        placeholder={copy.yearFormat}
-        aria-invalid={message ? true : undefined}
-        aria-describedby={message ? messageId : undefined}
-        disabled={disabled}
-        required={yearRequired}
-      />
+      </FieldRequirementScope>
       <p {...bem({ element: "message" })} id={messageId} aria-live="polite">
         {message}
       </p>

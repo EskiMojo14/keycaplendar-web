@@ -216,8 +216,10 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
   [Production copy](docs/production-copy.md) for placement, tone and formatting.
 - For English lists using `Intl.ListFormat`, use `en-US` with the long style
   for the Oxford comma and spelled-out `and` or `or`.
-- When a form has required fields marked with an asterisk, do not label its
-  other fields as optional; the lack of an asterisk already communicates that.
+- Mark required fields with `FieldRequirements`: when most of a form's fields
+  are required, use `marking="optional"`; when most are optional, use asterisks
+  with `RequiredFieldsKey`, or `marking="required"`. Never write "Optional" or
+  "Required" into supporting text. See [Field requirements](docs/field-requirements.md).
 - When an example adequately communicates an input format, use the example
   alone in help text instead of also describing the format.
 - Use `pluralise` from `#/utils` for count-dependent singular and plural copy.

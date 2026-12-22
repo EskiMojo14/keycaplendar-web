@@ -24,6 +24,7 @@ import { Button } from "#/shared/components/buttons/button";
 import { Fab } from "#/shared/components/buttons/fab";
 import { Checkbox } from "#/shared/components/checkbox";
 import { Dialog, DialogContent } from "#/shared/components/dialog";
+import { FieldRequirements, RequiredFieldsKey } from "#/shared/components/field-requirements";
 import { MdSymbol } from "#/shared/components/symbol";
 import { AutocompleteField, TextField } from "#/shared/components/text-field";
 import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
@@ -132,96 +133,99 @@ function ProfileForm({ original }: ProfileFormProps) {
             </>
           }
         >
-          <f.Form
-            id={formId}
-            className="data-management-form"
-            of={form}
-            onSubmit={({ default_manufacturer, default_material, default_sculpt, ...profile }) =>
-              mutation
-                .mutateAsync({
-                  ...profile,
-                  default_manufacturer: default_manufacturer || null,
-                  default_material: default_material || null,
-                  default_sculpt: default_sculpt.trim() || null,
-                })
-                .then(() => close())
-            }
-          >
-            <f.Field of={form} path={["name"]}>
-              {(field) => (
-                <TextField
-                  {...field.props}
-                  variant="outlined"
-                  leadingIcon={<MdSymbol>keyboard_keys</MdSymbol>}
-                  label={copy.nameLabel}
-                  required
-                  disabled={form.isSubmitting}
-                  value={field.input}
-                  error={f.getDeepError(form, { path: ["name"] }) ?? undefined}
-                />
-              )}
-            </f.Field>
-            <f.Field of={form} path={["default_manufacturer"]}>
-              {(field) => (
-                <AutocompleteField
-                  label={copy.manufacturer}
-                  variant="outlined"
-                  ref={field.props.ref}
-                  options={
-                    field.input &&
-                    !manufacturerOptions.some((option) => option.value === field.input)
-                      ? [...manufacturerOptions, { value: field.input, label: field.input }]
-                      : manufacturerOptions
-                  }
-                  value={field.input ?? ""}
-                  onValueChange={field.onChange}
-                  disabled={form.isSubmitting}
-                />
-              )}
-            </f.Field>
-            <f.Field of={form} path={["default_material"]}>
-              {(field) => (
-                <AutocompleteField
-                  label={copy.material}
-                  variant="outlined"
-                  ref={field.props.ref}
-                  options={
-                    field.input && !materialOptions.some((option) => option.value === field.input)
-                      ? [...materialOptions, { value: field.input, label: field.input }]
-                      : materialOptions
-                  }
-                  value={field.input ?? ""}
-                  onValueChange={field.onChange}
-                  disabled={form.isSubmitting}
-                />
-              )}
-            </f.Field>
-            <f.Field of={form} path={["default_sculpt"]}>
-              {(field) => (
-                <TextField
-                  {...field.props}
-                  variant="outlined"
-                  label={copy.sculpt}
-                  supportingText={copy.sculptHint}
-                  disabled={mutation.isPending}
-                  value={field.input}
-                  error={f.getDeepError(form, { path: ["default_sculpt"] }) ?? undefined}
-                />
-              )}
-            </f.Field>
-            <f.Field of={form} path={["cherry"]}>
-              {(field) => (
-                <Checkbox
-                  name="cherry"
-                  checked={field.input}
-                  disabled={form.isSubmitting}
-                  onChange={field.props.onChange}
-                >
-                  {copy.cherry}
-                </Checkbox>
-              )}
-            </f.Field>
-          </f.Form>
+          <FieldRequirements marking="asterisk">
+            <f.Form
+              id={formId}
+              className="data-management-form"
+              of={form}
+              onSubmit={({ default_manufacturer, default_material, default_sculpt, ...profile }) =>
+                mutation
+                  .mutateAsync({
+                    ...profile,
+                    default_manufacturer: default_manufacturer || null,
+                    default_material: default_material || null,
+                    default_sculpt: default_sculpt.trim() || null,
+                  })
+                  .then(() => close())
+              }
+            >
+              <RequiredFieldsKey />
+              <f.Field of={form} path={["name"]}>
+                {(field) => (
+                  <TextField
+                    {...field.props}
+                    variant="outlined"
+                    leadingIcon={<MdSymbol>keyboard_keys</MdSymbol>}
+                    label={copy.nameLabel}
+                    required
+                    disabled={form.isSubmitting}
+                    value={field.input}
+                    error={f.getDeepError(form, { path: ["name"] }) ?? undefined}
+                  />
+                )}
+              </f.Field>
+              <f.Field of={form} path={["default_manufacturer"]}>
+                {(field) => (
+                  <AutocompleteField
+                    label={copy.manufacturer}
+                    variant="outlined"
+                    ref={field.props.ref}
+                    options={
+                      field.input &&
+                      !manufacturerOptions.some((option) => option.value === field.input)
+                        ? [...manufacturerOptions, { value: field.input, label: field.input }]
+                        : manufacturerOptions
+                    }
+                    value={field.input ?? ""}
+                    onValueChange={field.onChange}
+                    disabled={form.isSubmitting}
+                  />
+                )}
+              </f.Field>
+              <f.Field of={form} path={["default_material"]}>
+                {(field) => (
+                  <AutocompleteField
+                    label={copy.material}
+                    variant="outlined"
+                    ref={field.props.ref}
+                    options={
+                      field.input && !materialOptions.some((option) => option.value === field.input)
+                        ? [...materialOptions, { value: field.input, label: field.input }]
+                        : materialOptions
+                    }
+                    value={field.input ?? ""}
+                    onValueChange={field.onChange}
+                    disabled={form.isSubmitting}
+                  />
+                )}
+              </f.Field>
+              <f.Field of={form} path={["default_sculpt"]}>
+                {(field) => (
+                  <TextField
+                    {...field.props}
+                    variant="outlined"
+                    label={copy.sculpt}
+                    supportingText={copy.sculptHint}
+                    disabled={mutation.isPending}
+                    value={field.input}
+                    error={f.getDeepError(form, { path: ["default_sculpt"] }) ?? undefined}
+                  />
+                )}
+              </f.Field>
+              <f.Field of={form} path={["cherry"]}>
+                {(field) => (
+                  <Checkbox
+                    name="cherry"
+                    checked={field.input}
+                    disabled={form.isSubmitting}
+                    onChange={field.props.onChange}
+                  >
+                    {copy.cherry}
+                  </Checkbox>
+                )}
+              </f.Field>
+            </f.Form>
+          </FieldRequirements>
         </DialogContent>
       )}
     </Dialog>

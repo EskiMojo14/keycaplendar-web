@@ -7,6 +7,7 @@ import { flushSync } from "react-dom";
 import { useLocalSlice } from "use-local-slice";
 
 import { EmptyState } from "#/shared/components/empty-state";
+import { RequiredIndicator } from "#/shared/components/field-requirements";
 import { MarkdownPreview } from "#/shared/components/markdown/preview";
 import { MdSymbol } from "#/shared/components/symbol";
 import { Tabs, TabList, Tab, TabPanels, TabPanel } from "#/shared/components/tabs";
@@ -201,7 +202,7 @@ export function MarkdownEditor({
     >
       <label {...editorBem({ element: "label" })} htmlFor={id} id={`${id}-label`}>
         {label}
-        {props.required && <span aria-hidden="true"> *</span>}
+        <RequiredIndicator required={Boolean(props.required)} />
       </label>
       <Tabs
         {...editorBem({ element: "tabs" })}

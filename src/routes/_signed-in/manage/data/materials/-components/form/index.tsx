@@ -13,6 +13,7 @@ import {
 import { Button } from "#/shared/components/buttons/button";
 import { Fab } from "#/shared/components/buttons/fab";
 import { Dialog, DialogContent } from "#/shared/components/dialog";
+import { FieldRequirements } from "#/shared/components/field-requirements";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field";
 import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
@@ -87,27 +88,29 @@ function MaterialForm({ original, onClose }: MaterialFormProps) {
             </>
           }
         >
-          <f.Form
-            id={formId}
-            className="data-management-form"
-            of={form}
-            onSubmit={(material) => mutation.mutateAsync(material).then(() => close())}
-          >
-            <f.Field of={form} path={["name"]}>
-              {(field) => (
-                <TextField
-                  {...field.props}
-                  variant="outlined"
-                  leadingIcon={<MdSymbol>texture</MdSymbol>}
-                  label={copy.nameLabel}
-                  required
-                  disabled={form.isSubmitting}
-                  value={field.input}
-                  error={f.getDeepError(form, { path: ["name"] }) ?? undefined}
-                />
-              )}
-            </f.Field>
-          </f.Form>
+          <FieldRequirements marking="optional">
+            <f.Form
+              id={formId}
+              className="data-management-form"
+              of={form}
+              onSubmit={(material) => mutation.mutateAsync(material).then(() => close())}
+            >
+              <f.Field of={form} path={["name"]}>
+                {(field) => (
+                  <TextField
+                    {...field.props}
+                    variant="outlined"
+                    leadingIcon={<MdSymbol>texture</MdSymbol>}
+                    label={copy.nameLabel}
+                    required
+                    disabled={form.isSubmitting}
+                    value={field.input}
+                    error={f.getDeepError(form, { path: ["name"] }) ?? undefined}
+                  />
+                )}
+              </f.Field>
+            </f.Form>
+          </FieldRequirements>
         </DialogContent>
       )}
     </Dialog>

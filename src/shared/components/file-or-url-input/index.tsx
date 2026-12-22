@@ -8,6 +8,7 @@ import { useLocalSlice } from "use-local-slice";
 
 import { Button } from "#/shared/components/buttons/button";
 import { ButtonGroup } from "#/shared/components/buttons/button-group";
+import { FieldRequirementScope, RequiredIndicator } from "#/shared/components/field-requirements";
 import { FileInput } from "#/shared/components/file-input";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field";
@@ -127,7 +128,7 @@ export function FileOrUrlInput({
     <div {...inputBem({ modifiers: error ? ["error"] : [] })}>
       <label {...inputBem({ element: "label" })} htmlFor={`${id}-${selectedSource}`} id={labelId}>
         {label}
-        {required && <span aria-hidden="true"> *</span>}
+        <RequiredIndicator required={Boolean(required)} />
       </label>
       {children && <div {...inputBem({ element: "preview" })}>{children}</div>}
       <div {...inputBem({ element: "source-group" })}>
@@ -150,50 +151,52 @@ export function FileOrUrlInput({
           </Button>
         </ButtonGroup>
       </div>
-      <div hidden={selectedSource !== "file"} {...inputBem({ element: "panel" })}>
-        <FileInput
-          ref={mergeRefs(fileRef, submittedSource === "file" ? ref : undefined)}
-          id={`${id}-file`}
-          aria-labelledby={labelId}
-          label={label}
-          accept={accept}
-          required={required && submittedSource === "file"}
-          disabled={disabled || (selectedSource !== "file" && submittedSource !== "file")}
-          supportingText={supportingText}
-          error={error}
-          onChange={(event) => {
-            const selectedFile = event.currentTarget.files?.[0] ?? null;
-            onValueChange(selectedFile);
-            setFile(event.currentTarget, file);
-          }}
-        />
-      </div>
-      <div hidden={selectedSource !== "url"} {...inputBem({ element: "panel" })}>
-        <TextField
-          ref={mergeRefs(urlRef, submittedSource === "url" ? ref : undefined)}
-          id={`${id}-url`}
-          aria-labelledby={labelId}
-          label={label}
-          type="url"
-          required={required && submittedSource === "url"}
-          disabled={disabled || (selectedSource !== "url" && submittedSource !== "url")}
-          supportingText={supportingText}
-          error={error}
-          placeholder={placeholder}
-          variant={variant}
-          value={isUrl ? value : ""}
-          onChange={(event) => onValueChange(event.currentTarget.value)}
-          onInvalid={(event) => {
-            if (selectedSource === "url") return;
-            // Native validation cancels submit before the submit listener runs, so reveal here.
-            event.preventDefault();
-            const input = event.currentTarget;
-            flushSync(() => selectionActions.sourceSelected("url"));
-            input.focus();
-            input.reportValidity();
-          }}
-        />
-      </div>
+      <FieldRequirementScope required={Boolean(required)}>
+        <div hidden={selectedSource !== "file"} {...inputBem({ element: "panel" })}>
+          <FileInput
+            ref={mergeRefs(fileRef, submittedSource === "file" ? ref : undefined)}
+            id={`${id}-file`}
+            aria-labelledby={labelId}
+            label={label}
+            accept={accept}
+            required={required && submittedSource === "file"}
+            disabled={disabled || (selectedSource !== "file" && submittedSource !== "file")}
+            supportingText={supportingText}
+            error={error}
+            onChange={(event) => {
+              const selectedFile = event.currentTarget.files?.[0] ?? null;
+              onValueChange(selectedFile);
+              setFile(event.currentTarget, file);
+            }}
+          />
+        </div>
+        <div hidden={selectedSource !== "url"} {...inputBem({ element: "panel" })}>
+          <TextField
+            ref={mergeRefs(urlRef, submittedSource === "url" ? ref : undefined)}
+            id={`${id}-url`}
+            aria-labelledby={labelId}
+            label={label}
+            type="url"
+            required={required && submittedSource === "url"}
+            disabled={disabled || (selectedSource !== "url" && submittedSource !== "url")}
+            supportingText={supportingText}
+            error={error}
+            placeholder={placeholder}
+            variant={variant}
+            value={isUrl ? value : ""}
+            onChange={(event) => onValueChange(event.currentTarget.value)}
+            onInvalid={(event) => {
+              if (selectedSource === "url") return;
+              // Native validation cancels submit before the submit listener runs, so reveal here.
+              event.preventDefault();
+              const input = event.currentTarget;
+              flushSync(() => selectionActions.sourceSelected("url"));
+              input.focus();
+              input.reportValidity();
+            }}
+          />
+        </div>
+      </FieldRequirementScope>
     </div>
   );
 }
