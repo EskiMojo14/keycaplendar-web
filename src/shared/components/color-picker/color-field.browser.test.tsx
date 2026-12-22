@@ -58,3 +58,12 @@ test("valid hex text normalizes on blur", async () => {
   await expect.element(field).toHaveValue("aabbcc");
   expect(changed).toHaveBeenLastCalledWith("#aabbcc");
 });
+
+test("pasted hex text ignores surrounding whitespace", async () => {
+  using changed = vi.fn<(value: string) => void>();
+  await page.render(<ControlledColorField label="Hex colour" value="" onValueChange={changed} />);
+  const field = page.getByRole("textbox", { name: "Hex colour" });
+  await field.fill("  #abc");
+  await expect.element(field).toHaveValue("abc");
+  expect(changed).toHaveBeenLastCalledWith("#abc");
+});
