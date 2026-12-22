@@ -1,4 +1,6 @@
 .carousel {
+  /* Contains the visually hidden status, so it cannot escape a scrolling ancestor and extend the page. */
+  position: relative;
   --carousel-fallback-item-width: 240px;
   --carousel-item-height: 240px;
   --carousel-item-shape: var(--md-sys-shape-extra-large);

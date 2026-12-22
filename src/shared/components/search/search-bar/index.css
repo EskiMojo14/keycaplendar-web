@@ -1,4 +1,6 @@
 .search-bar {
+  /* Contains the visually hidden label, so it cannot escape a scrolling ancestor and extend the page. */
+  position: relative;
   display: flex;
   align-items: center;
   gap: 4px;
