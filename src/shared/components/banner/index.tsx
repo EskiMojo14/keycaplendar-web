@@ -24,6 +24,8 @@ function Banner({ banner, announce, exiting, onExited }: BannerProps) {
   const dispatch = useAppDispatch();
   const rootRef = useRef<HTMLElement>(null);
   const previousFocusRef = useRef<Element | null>(null);
+  // Strict Mode reruns effects on the same instance; notify only on the first run.
+  const notifiedRef = useRef(false);
   const playSoundEffect = useSoundEffect();
   const notify = useEffectEvent(() => {
     if (banner.sound !== "none") playSoundEffect(banner.sound === "error" ? "error" : "notify");
@@ -34,7 +36,10 @@ function Banner({ banner, announce, exiting, onExited }: BannerProps) {
   useLayoutEffect(() => {
     const root = rootRef.current;
     if (!root) return undefined;
-    notify();
+    if (!notifiedRef.current) {
+      notifiedRef.current = true;
+      notify();
+    }
 
     const listeners = new AbortController();
     radEventListeners(
@@ -52,11 +57,9 @@ function Banner({ banner, announce, exiting, onExited }: BannerProps) {
       },
       { signal: listeners.signal },
     );
-    return () => {
-      listeners.abort();
-      announce(null);
-    };
-  }, [announce]);
+    // The host shows the fallback announcement only while its banner is queued.
+    return () => listeners.abort();
+  }, []);
 
   useLayoutEffect(() => {
     const root = rootRef.current;
