@@ -2,6 +2,8 @@ import type { QueryData } from "@supabase/supabase-js";
 
 import type { AppSupabaseClient } from "#types/supabase";
 
+import { isNeutralColor } from "./palette/neutral";
+
 const keysetBaseColumns = "*, ...designers(designers:username)";
 export const keysetColumns = `${keysetBaseColumns}, keyset_colors(system_name, color_code, is_primary, is_accent, ...colors(hex))`;
 
@@ -52,10 +54,17 @@ export type Keyset = Omit<KeysetQueryData, "sales_graph_third_party"> & {
 
 type KeysetPaletteInput = Pick<Keyset, "seed_color" | "keyset_colors">;
 
+/**
+ * The palette for a keyset's selected primary and accent colours, falling back to its thumbnail
+ * seed. A near-neutral thumbnail seed leaves the default theme in place, because its hue is
+ * noise; selected colours always apply.
+ */
 export function keysetPalette(keyset: KeysetPaletteInput) {
-  const primary = keyset.keyset_colors.find((color) => color.is_primary)?.hex ?? keyset.seed_color;
+  const selectedPrimary = keyset.keyset_colors.find((color) => color.is_primary)?.hex;
   const accent = keyset.keyset_colors.find((color) => color.is_accent)?.hex;
+  const primary = selectedPrimary ?? keyset.seed_color;
   if (!primary) return undefined;
+  if (!selectedPrimary && !accent && isNeutralColor(primary)) return undefined;
   const primaryHex = primary.slice(1);
   const accentHex = accent?.slice(1);
   return {
