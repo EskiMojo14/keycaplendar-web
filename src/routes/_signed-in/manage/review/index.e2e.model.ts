@@ -32,6 +32,7 @@ export class ReviewPage extends PageObjectModel {
   }
 
   dismissAllButton = this.page.getByRole("button", { name: copy.dismiss.all });
+  editKeysetLink = this.page.getByRole("link", { name: copy.edit.keyset });
   resolvedState = this.page.getByRole("heading", { name: copy.subjectResolved.title });
 
   getDismissedMessage(count: number) {

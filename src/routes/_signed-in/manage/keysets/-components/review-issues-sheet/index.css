@@ -1,0 +1,65 @@
+.keyset-editor {
+  display: flex;
+  align-items: flex-start;
+  min-inline-size: 0;
+
+  > .keyset-form {
+    flex: 1;
+    min-inline-size: 0;
+  }
+}
+
+/*
+ * From the standard sheet's width the editor spans the page, so the open sheet sits at its edge
+ * and takes its width from the form's margins rather than squeezing the form.
+ */
+@media (--laptop), (--desktop) {
+  .navigation-rail-layout__main:has(> .keyset-editor) {
+    inline-size: auto;
+    max-inline-size: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .keyset-editor {
+    flex: 1;
+
+    > .keyset-form {
+      box-sizing: border-box;
+      max-inline-size: calc(60rem + 2rem + 112px);
+      margin-inline: auto;
+      /* The end padding keeps the form clear of the floating toolbar. */
+      padding-block: 2rem;
+      padding-inline: 2rem 112px;
+    }
+
+    > .side-sheet:not(:modal) {
+      position: sticky;
+      inset-block-start: var(--app-bar-block-size, 0px);
+      align-self: flex-start;
+      block-size: max(0px, 100dvh - var(--app-bar-block-size, 0px));
+    }
+
+    .keyset-form__toolbar.toolbar {
+      transition: inset-inline-end var(--md-sys-motion-spring-default-spatial-duration)
+        var(--md-sys-motion-spring-default-spatial);
+    }
+
+    /* The floating toolbar moves aside for the open sheet. */
+    &:has(> .side-sheet[open]:not(:modal)) .keyset-form__toolbar.toolbar {
+      inset-inline-end: calc(24px + min(400px, 100%));
+    }
+  }
+}
+
+.review-issues-sheet {
+  display: grid;
+  align-content: start;
+  min-block-size: 100%;
+  padding: 0 16px 16px;
+
+  &:has(> .empty-state, > .loading-indicator) {
+    align-content: safe center;
+    justify-items: center;
+  }
+}

@@ -26,6 +26,9 @@ export class EditKeysetPage extends PageObjectModel {
   save = this.page
     .getByRole("toolbar", { name: formCopy.historyToolbar })
     .getByRole("button", { name: formCopy.save });
+  reviewIssuesToggle = this.page.getByRole("button", { name: copy.reviewIssues.toggle });
+  reviewIssuesSheet = this.page.getByRole("dialog", { name: copy.reviewIssues.title });
+  reviewIssuesClose = this.reviewIssuesSheet.getByRole("button", { name: "Close" });
 
   get url() {
     return `/manage/keysets/edit/${encodeURIComponent(this.keysetId)}`;

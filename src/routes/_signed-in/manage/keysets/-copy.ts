@@ -1,3 +1,5 @@
+import { pluralise } from "#/utils";
+
 export const create = {
   title: "Add keyset",
   description: "Create a keyset in the KeycapLendar catalogue.",
@@ -20,3 +22,17 @@ export const thumbnailInvalidError =
   "The image could not be read. Use a valid PNG, JPEG, WebP, GIF, or AVIF file up to 8 MB.";
 export const createRetryConflict =
   "An earlier attempt may already have saved this keyset. Copy your edits and check the catalogue before creating another.";
+
+export const reviewIssues = {
+  title: "Review issues",
+  toggle: "Review issues",
+  count: (count: number) =>
+    pluralise`${count.toLocaleString("en-GB")} ${[count, "issue"]} to review`,
+  loading: "Loading review issues",
+  loadError: "Couldn't load this keyset's review issues.",
+  retry: "Retry",
+  empty: {
+    title: "Nothing left to review",
+    supporting: "Every issue for this keyset has been dismissed.",
+  },
+} as const;

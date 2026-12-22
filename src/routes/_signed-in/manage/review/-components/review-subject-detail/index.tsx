@@ -18,6 +18,7 @@ function EditLink({ subject }: { subject: ReviewSubject }) {
           icon={icon}
           to="/manage/keysets/edit/$id"
           params={{ id: subject.id }}
+          search={{ issues: true }}
         >
           {copy.edit.keyset}
         </InternalLinkButton>
