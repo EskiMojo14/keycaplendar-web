@@ -1733,6 +1733,7 @@ catalogueTest(
         colorway: `Set ${String(index).padStart(2, "0")}`,
         ic_date: `2026-01-${String(index + 1).padStart(2, "0")}`,
         gb_launch: index < 23 ? `2026-02-${String(index + 1).padStart(2, "0")}` : null,
+        gb_end: index < 23 ? `2026-03-${String(26 - index).padStart(2, "0")}` : null,
         thumbnail: "",
         details: "",
         designers: testDesigners,
@@ -1778,6 +1779,18 @@ catalogueTest(
     await expect(headings.first()).toHaveText(name(22));
     await expect(headings.last()).toHaveText(name(23));
     await page.getByRole("button", { name: "Oldest" }).click();
+    await expect(headings.first()).toHaveText(name(0));
+    await expect(headings.last()).toHaveText(name(23));
+    await page.getByRole("combobox", { name: "Sort by" }).click();
+    await page.getByRole("option", { name: "Group-buy end" }).click();
+    await expect(page).toHaveURL(/sortBy=gb_end/);
+    await expect(grouping).toHaveValue("Group-buy month");
+    await expect(page.getByRole("button", { name: "Oldest" })).toBePressed();
+    await expect(page.getByRole("heading", { name: "February 2026" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "No date" })).toBeVisible();
+    await expect(headings.first()).toHaveText(name(22));
+    await expect(headings.last()).toHaveText(name(23));
+    await page.getByRole("button", { name: "Newest" }).click();
     await expect(headings.first()).toHaveText(name(0));
     await expect(headings.last()).toHaveText(name(23));
     await page.getByRole("combobox", { name: "Sort by" }).click();

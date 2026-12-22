@@ -109,6 +109,7 @@ function ResultsData({ tab, accountId, supabase, sort, groupBy }: MySetsResultsP
     designer: sortCopy.sort.designer,
     vendor: sortCopy.sort.vendor,
     gb_launch: sortCopy.sort.groupBuy,
+    gb_end: sortCopy.sort.groupBuyEnd,
     ic_date: sortCopy.sort.interestCheck,
   };
   const order =
