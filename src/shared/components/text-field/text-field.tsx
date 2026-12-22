@@ -24,17 +24,25 @@ interface TextFieldAppearance {
 }
 
 export interface SingleLineTextFieldProps
-  extends TextFieldAppearance, Omit<ComponentPropsWithRef<"input">, "children" | "size" | "type"> {
+  extends
+    TextFieldAppearance,
+    Omit<ComponentPropsWithRef<"input">, "children" | "size" | "type" | "prefix"> {
   multiline?: false;
   type?: TextFieldType;
+  /** Text shown before the input once the label floats, such as a currency symbol. */
+  prefix?: string;
+  /** Text shown after the input once the label floats, such as a unit. */
+  suffix?: string;
 }
 
 export interface MultilineTextFieldProps
   extends
     TextFieldAppearance,
-    Omit<ComponentPropsWithRef<"textarea">, "children" | "rows" | "cols"> {
+    Omit<ComponentPropsWithRef<"textarea">, "children" | "rows" | "cols" | "prefix"> {
   multiline: true;
   type?: never;
+  prefix?: never;
+  suffix?: never;
 }
 
 export type TextFieldProps = SingleLineTextFieldProps | MultilineTextFieldProps;
@@ -53,9 +61,11 @@ export function TextField({
   leadingIcon,
   interactiveLeadingIcon,
   placeholder,
+  prefix,
   readOnly,
   required,
   style,
+  suffix,
   supportingText,
   trailingIcon,
   variant = "filled",
@@ -64,6 +74,8 @@ export function TextField({
   const generatedId = useId();
   const id = idProp ?? generatedId;
   const supportingId = `${id}-supporting`;
+  const prefixId = `${id}-prefix`;
+  const suffixId = `${id}-suffix`;
   const blocked = disabled || ariaDisabled === true || ariaDisabled === "true";
   const visiblyRequired =
     Boolean(required) ||
@@ -71,7 +83,14 @@ export function TextField({
     fieldProps["aria-required"] === "true";
   const requirement = useFieldRequirement({ required: visiblyRequired, supportingText });
   const message = error || requirement.supportingText;
-  const description = [describedBy, message ? supportingId : undefined].filter(Boolean).join(" ");
+  const description = [
+    describedBy,
+    prefix ? prefixId : undefined,
+    suffix ? suffixId : undefined,
+    message ? supportingId : undefined,
+  ]
+    .filter(Boolean)
+    .join(" ");
   const controlProps = {
     ...fieldBem({ element: "input" }),
     "aria-describedby": description || undefined,
@@ -124,7 +143,17 @@ export function TextField({
             {leadingIcon}
           </span>
         )}
+        {prefix && (
+          <span {...fieldBem({ element: "prefix" })} id={prefixId}>
+            {prefix}
+          </span>
+        )}
         {control}
+        {suffix && (
+          <span {...fieldBem({ element: "suffix" })} id={suffixId}>
+            {suffix}
+          </span>
+        )}
         {trailingIcon && (
           <div {...fieldBem({ element: "trailing" })} inert={blocked}>
             {trailingIcon}
