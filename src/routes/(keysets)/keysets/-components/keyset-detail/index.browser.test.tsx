@@ -820,7 +820,7 @@ test("the seed-colour action updates the preference shown in the dialog", async 
   await seed.click();
   await page.getByRole("button", { name: "Preferences" }).click();
   await page.getByRole("tab", { name: "Seed colour" }).click();
-  await expect.element(page.getByRole("textbox", { name: "Hex colour" })).toHaveValue("#493C59");
+  await expect.element(page.getByRole("textbox", { name: "Hex colour" })).toHaveValue("493C59");
 });
 
 test("a keyset without a seed colour cannot change the preference", async () => {
@@ -842,5 +842,5 @@ test("a keyset without a seed colour cannot change the preference", async () => 
   await userEvent.keyboard("{Enter}");
   await page.getByRole("button", { name: "Preferences" }).click();
   await page.getByRole("tab", { name: "Seed colour" }).click();
-  await expect.element(page.getByRole("textbox", { name: "Hex colour" })).toHaveValue("#009688");
+  await expect.element(page.getByRole("textbox", { name: "Hex colour" })).toHaveValue("009688");
 });

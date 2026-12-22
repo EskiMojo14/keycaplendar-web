@@ -167,7 +167,7 @@ catalogueTest(
     await page.getByRole("button", { name: "Preferences" }).click();
     await page.getByRole("tab", { name: "Seed colour" }).click();
     await expect(page.getByRole("textbox", { name: "Hex colour" })).toHaveValue(
-      ownSeedColour.toUpperCase(),
+      ownSeedColour.slice(1).toUpperCase(),
     );
   },
 );
@@ -701,7 +701,7 @@ catalogueTest(
     await page.getByRole("button", { name: "Preferences" }).click();
     await page.getByRole("tab", { name: "Seed colour" }).click();
     await expect(page.getByRole("textbox", { name: "Hex colour" })).toHaveValue(
-      ownSeedColour.toUpperCase(),
+      ownSeedColour.slice(1).toUpperCase(),
     );
     await page.getByRole("button", { name: "Done" }).click();
     await page.setViewportSize({ width: 905, height: 800 });
@@ -729,7 +729,7 @@ authenticatedTest(
     await page.getByRole("button", { name: "Preferences" }).click();
     await page.getByRole("tab", { name: "Seed colour" }).click();
     await expect(page.getByRole("textbox", { name: "Hex colour" })).toHaveValue(
-      ownSeedColour.toUpperCase(),
+      ownSeedColour.slice(1).toUpperCase(),
     );
     await page.getByRole("button", { name: "Done" }).click();
     await page.setViewportSize({ width: 905, height: 800 });
