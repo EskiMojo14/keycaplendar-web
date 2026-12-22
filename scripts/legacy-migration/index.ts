@@ -17,12 +17,11 @@ import {
   deleteEmptyProfiles,
   deleteKeysets,
   keysetImagesRoot,
-  raiseIssues,
   readCurrentState,
   readImportedIds,
   removeUnusedImages,
   replaceHeldSavedSets,
-  resolveIssues,
+  syncIssues,
   uploadImage,
   writeKeyset,
 } from "./database";
@@ -328,31 +327,29 @@ report.deletedProfiles = await deleteEmptyProfiles(db, emptiedProfiles);
 const removedImages = await removeUnusedImages({ supabase, db, paths: replacedImages });
 console.log(`Removed ${removedImages} unused image copies.`);
 
-// The import resolves these itself once the copy succeeds, so it reopens them
-// when a later copy fails.
-await raiseIssues(supabase, "keyset_id", plan.issues, {
-  reopen: new Set(Object.values(imageLabels).map((labels) => labels.unavailable)),
-});
-for (const [column, columnCopies] of copies) {
-  await resolveIssues(
-    supabase,
-    imageLabels[column].unavailable,
-    [...columnCopies]
-      .filter(([keysetId, copy]) => copy.success && !failedIds.has(keysetId))
-      .map(([keysetId]) => keysetId),
-  );
-}
-await raiseIssues(supabase, "designer_name", variantIssues(transformed.designers));
-await raiseIssues(supabase, "vendor_name", variantIssues(transformed.vendors));
-await raiseIssues(
-  supabase,
-  "vendor_name",
-  new Map(
-    transformed.vendors.created.map((name): [string, Array<ReviewIssue>] => [
-      name,
-      [{ reason: "missing_country", details: "Imported from the legacy site without a country." }],
-    ]),
+// The run's reads may have used most of `signal` by now.
+const issuesSignal = AbortSignal.timeout(5 * 60_000);
+// A failed write may leave a keyset as it was, so its issues are kept.
+const keysetIssues = await syncIssues(supabase, {
+  subject: "keyset_id",
+  issues: plan.issues,
+  checked: new Set(
+    transformed.keysets.map((keyset) => keyset.id).filter((id) => !failedIds.has(id)),
   ),
+  signal: issuesSignal,
+});
+const designerIssues = await syncIssues(supabase, {
+  subject: "designer_name",
+  issues: variantIssues(transformed.designers),
+  signal: issuesSignal,
+});
+const vendorIssues = await syncIssues(supabase, {
+  subject: "vendor_name",
+  issues: variantIssues(transformed.vendors),
+  signal: issuesSignal,
+});
+console.log(
+  `Review issues: ${keysetIssues.raised + designerIssues.raised + vendorIssues.raised} raised, ${keysetIssues.deleted + designerIssues.deleted + vendorIssues.deleted} fixed and deleted.`,
 );
 report.issues = Object.fromEntries(plan.issues);
 

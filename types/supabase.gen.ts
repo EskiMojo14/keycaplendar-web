@@ -32,7 +32,6 @@ export type Database = {
           keyset_id: string | null;
           listing_id: number | null;
           reason: string;
-          resolved_at: string | null;
           vendor_name: string | null;
         };
         ComputedFields: never;
@@ -44,7 +43,6 @@ export type Database = {
           keyset_id?: string | null;
           listing_id?: number | null;
           reason: string;
-          resolved_at?: string | null;
           vendor_name?: string | null;
         };
         Update: {
@@ -55,7 +53,6 @@ export type Database = {
           keyset_id?: string | null;
           listing_id?: number | null;
           reason?: string;
-          resolved_at?: string | null;
           vendor_name?: string | null;
         };
         Relationships: [

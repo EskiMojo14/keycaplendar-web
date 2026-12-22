@@ -359,43 +359,98 @@ export async function deleteKeysets(supabase: AppSupabaseClient, ids: ReadonlyAr
 
 type IssueSubject = "keyset_id" | "vendor_name" | "designer_name";
 
+/** The prefix of every reason the import raises, which tells its issues apart from others. */
+export const importIssuePrefix = "legacy_";
+
+export interface StoredIssue {
+  id: number;
+  subject: string;
+  reason: string;
+}
+
 /**
- * Raises review issues, combining those with the same subject and reason. An
- * issue that already exists for the same subject and reason is left as it is,
- * including a resolved one, unless its reason is in `reopen`: those are
- * reopened with the new details.
+ * Picks the import's stored issues that a checked subject no longer has.
+ * Issues with other reasons, and those of unchecked subjects, are kept.
  */
-export async function raiseIssues(
+export function staleIssueIds({
+  stored,
+  raised,
+  checked,
+}: {
+  stored: ReadonlyArray<StoredIssue>;
+  /** Reasons raised by subject. */
+  raised: ReadonlyMap<string, ReadonlyArray<ReviewIssue>>;
+  /** Subjects the run checked, or `undefined` for every subject. */
+  checked: ReadonlySet<string> | undefined;
+}) {
+  return stored
+    .filter(
+      (issue) =>
+        issue.reason.startsWith(importIssuePrefix) &&
+        (checked?.has(issue.subject) ?? true) &&
+        !raised.get(issue.subject)?.some((raisedIssue) => raisedIssue.reason === issue.reason),
+    )
+    .map((issue) => issue.id);
+}
+
+/**
+ * Makes the import's review issues match those this run raises. Issues with
+ * the same subject and reason are combined, and an existing issue gets the new
+ * details. The import's issues that a checked subject no longer has are
+ * deleted, since their cause is fixed; resolving an issue also deletes it, so
+ * a later run raises it again if its cause is still there.
+ */
+export async function syncIssues(
   supabase: AppSupabaseClient,
-  subject: IssueSubject,
-  issues: ReadonlyMap<string, ReadonlyArray<ReviewIssue>>,
-  { reopen = new Set() }: { reopen?: ReadonlySet<string> } = {},
+  {
+    subject,
+    issues,
+    checked,
+    signal,
+  }: {
+    subject: IssueSubject;
+    issues: ReadonlyMap<string, ReadonlyArray<ReviewIssue>>;
+    /** Subjects the run checked, or `undefined` for every subject. */
+    checked?: ReadonlySet<string>;
+    signal: AbortSignal;
+  },
 ) {
-  const rows = [...issues].flatMap(([id, subjectIssues]) =>
+  const rows = await batchQuery(
+    supabase
+      .from("catalog_review_issues")
+      .select("id, keyset_id, vendor_name, designer_name, reason")
+      .not(subject, "is", null)
+      .order("id"),
+    signal,
+  );
+  const stale = staleIssueIds({
+    stored: rows.flatMap((row) => {
+      const id = row[subject];
+      return id === null ? [] : [{ id: row.id, subject: id, reason: row.reason }];
+    }),
+    raised: issues,
+    checked,
+  });
+  for (let start = 0; start < stale.length; start += deleteBatchSize) {
+    await supabase
+      .from("catalog_review_issues")
+      .delete()
+      .in("id", stale.slice(start, start + deleteBatchSize))
+      .throwOnError();
+  }
+  const inserts = [...issues].flatMap(([id, subjectIssues]) =>
     combineIssues(subjectIssues).map((issue): TablesInsert<"catalog_review_issues"> => ({
       [subject]: id,
       ...issue,
     })),
   );
-  const { reopened = [], kept = [] } = Object.groupBy(rows, (row) =>
-    reopen.has(row.reason) ? "reopened" : "kept",
-  );
-  await insertInBatches(kept, (batch) =>
+  await insertInBatches(inserts, (batch) =>
     supabase
       .from("catalog_review_issues")
-      .upsert(batch, { onConflict: `${subject},reason`, ignoreDuplicates: true })
+      .upsert(batch, { onConflict: `${subject},reason` })
       .throwOnError(),
   );
-  await insertInBatches(reopened, (batch) =>
-    supabase
-      .from("catalog_review_issues")
-      .upsert(
-        batch.map((row) => ({ ...row, resolved_at: null })),
-        { onConflict: `${subject},reason` },
-      )
-      .throwOnError(),
-  );
-  return rows.length;
+  return { raised: inserts.length, deleted: stale.length };
 }
 
 /**
@@ -483,21 +538,4 @@ export async function removeUnusedImages({
     if (error) throw error;
   }
   return unused.length;
-}
-
-/** Resolves a keyset review issue the import raised once its cause is fixed. */
-export async function resolveIssues(
-  supabase: AppSupabaseClient,
-  reason: string,
-  keysetIds: ReadonlyArray<string>,
-) {
-  for (let start = 0; start < keysetIds.length; start += deleteBatchSize) {
-    await supabase
-      .from("catalog_review_issues")
-      .update({ resolved_at: new Date().toISOString() })
-      .eq("reason", reason)
-      .is("resolved_at", null)
-      .in("keyset_id", keysetIds.slice(start, start + deleteBatchSize))
-      .throwOnError();
-  }
 }

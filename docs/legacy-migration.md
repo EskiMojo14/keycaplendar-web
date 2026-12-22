@@ -172,8 +172,8 @@ keyset's ID cannot be changed. Each run:
 - Deletes imported keysets that no longer exist in the legacy data. A keyset
   whose legacy record still exists but is rejected, including one that fails
   validation, is kept.
-- Raises review issues and replaces the
-  [held legacy saved sets](data-authorization.md#legacy-saved-sets).
+- Raises and deletes [review issues](#rejected-records-and-review-issues) and
+  replaces the [held legacy saved sets](data-authorization.md#legacy-saved-sets).
 
 Saved sets whose keyset is not imported are dropped. Saved sets for an address
 that already has an account are added to it once, so a later run does not add
@@ -260,16 +260,19 @@ a designer or an alias, are listed in the report and not written. Keysets that f
 write are listed as failed. Neither has a review issue, since an issue needs
 an imported subject.
 
-A run leaves an existing issue with the same subject and reason as it is,
-including a resolved one, but resolves an open `legacy_thumbnail_unavailable`
-or `legacy_sales_graph_unavailable` issue once the image is copied, and reopens
-a resolved one, with new details, when a later copy fails. Issues with the same
-subject and reason are combined into one that gives every detail. It raises
-these review issues:
+Each run makes the import's review issues, those whose reason starts with
+`legacy_`, match the legacy data. It gives an existing issue with the same
+subject and reason the new details, and raises again an issue that was
+resolved, since resolving deletes it. Review issues therefore wait until the
+last run. It deletes the import's issues that a keyset, designer, or vendor no
+longer has, such as an unavailable image once it is copied, since their cause
+is fixed. A keyset that is rejected or fails to write keeps its issues, since
+the run could not check them. Issues with other reasons are left alone. Issues
+with the same subject and reason are combined into one that gives every
+detail. It raises these review issues:
 
 | Reason                           | Subject            | Raised when                                                    |
 | -------------------------------- | ------------------ | -------------------------------------------------------------- |
-| `missing_country`                | Vendor             | The import created the vendor.                                 |
 | `legacy_name_variants`           | Designer or vendor | Legacy records spell the name in more than one way.            |
 | `legacy_revision_in_colorway`    | Keyset             | The colourway may mention a revision elsewhere in the name.    |
 | `legacy_material_conflict`       | Keyset             | The profile and colourway name different materials.            |

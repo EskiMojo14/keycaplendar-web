@@ -25,7 +25,7 @@ VALUES ('review-designer', 'review-keyset');
 INSERT INTO public.listings (keyset_id, vendor_name)
 VALUES ('review-keyset', 'Review Unknown Vendor');
 INSERT INTO public.catalog_review_issues (vendor_name, reason)
-VALUES ('Review Unknown Vendor', 'missing_country');
+VALUES ('Review Unknown Vendor', 'legacy_name_variants');
 SELECT throws_ok(
   $$INSERT INTO public.catalog_review_issues (reason) VALUES ('missing_subject')$$,
   '23514', NULL, 'an issue must reference a subject'
@@ -42,7 +42,7 @@ SELECT throws_ok(
 );
 SELECT throws_ok(
   $$INSERT INTO public.catalog_review_issues (vendor_name, reason)
-    VALUES ('Review Unknown Vendor', 'missing_country')$$,
+    VALUES ('Review Unknown Vendor', 'legacy_name_variants')$$,
   '23505', NULL, 'the same reason cannot be duplicated for a subject'
 );
 SELECT lives_ok(
@@ -73,7 +73,7 @@ SELECT throws_ok(
   '42501', NULL, 'ordinary users cannot create issues'
 );
 SELECT is_empty(
-  $$UPDATE public.catalog_review_issues SET resolved_at = now()
+  $$DELETE FROM public.catalog_review_issues
     WHERE vendor_name = 'Review Unknown Vendor' RETURNING id$$,
   'ordinary users cannot resolve issues'
 );
@@ -93,7 +93,7 @@ SET LOCAL request.jwt.claim.sub = '018f0000-0000-4000-8000-000000000002';
 SELECT results_eq(
   $$SELECT reason FROM public.catalog_review_issues
     WHERE vendor_name = 'Review Unknown Vendor'$$,
-  ARRAY['missing_country'],
+  ARRAY['legacy_name_variants'],
   'editors can read issues'
 );
 SELECT lives_ok(
@@ -102,25 +102,23 @@ SELECT lives_ok(
   'editors can create issues'
 );
 SELECT results_eq(
-  $$UPDATE public.catalog_review_issues SET resolved_at = now()
-    WHERE vendor_name = 'Review Unknown Vendor' AND reason = 'missing_country'
-    RETURNING resolved_at IS NOT NULL$$,
-  ARRAY[true],
-  'editors can resolve an issue'
+  $$DELETE FROM public.catalog_review_issues
+    WHERE vendor_name = 'Review Unknown Vendor' AND reason = 'possible_duplicate'
+    RETURNING reason$$,
+  ARRAY['possible_duplicate'],
+  'editors can resolve an issue by deleting it'
 );
-SELECT results_eq(
-  $$UPDATE public.catalog_review_issues SET resolved_at = NULL
-    WHERE vendor_name = 'Review Unknown Vendor' AND reason = 'missing_country'
-    RETURNING resolved_at IS NULL$$,
-  ARRAY[true],
-  'editors can reopen an issue'
+SELECT lives_ok(
+  $$INSERT INTO public.catalog_review_issues (vendor_name, reason)
+    VALUES ('Review Unknown Vendor', 'possible_duplicate')$$,
+  'a resolved issue can be raised again'
 );
 
 SET LOCAL request.jwt.claim.sub = '018f0000-0000-4000-8000-000000000001';
 SELECT results_eq(
   $$SELECT reason FROM public.catalog_review_issues
-    WHERE vendor_name = 'Review Unknown Vendor' AND reason = 'missing_country'$$,
-  ARRAY['missing_country'],
+    WHERE vendor_name = 'Review Unknown Vendor' AND reason = 'legacy_name_variants'$$,
+  ARRAY['legacy_name_variants'],
   'admins can read issues'
 );
 SELECT results_eq(
@@ -137,7 +135,7 @@ WHERE name = 'Review Unknown Vendor';
 SELECT results_eq(
   $$SELECT reason FROM public.catalog_review_issues
     WHERE vendor_name = 'Review Renamed Vendor'$$,
-  ARRAY['missing_country'],
+  ARRAY['legacy_name_variants'],
   'renaming a subject preserves its issues'
 );
 DELETE FROM public.vendors WHERE name = 'Review Renamed Vendor';
