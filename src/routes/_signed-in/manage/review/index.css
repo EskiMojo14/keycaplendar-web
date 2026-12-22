@@ -5,6 +5,12 @@
 
 /* The queue fills the window above the footer, so its panes scroll instead of the page. */
 @media (--tablet-large), (--laptop), (--desktop) {
+  body:has(.review-queue) {
+    &,
+    .top-app-bar {
+      background-color: var(--md-sys-color-surface-container);
+    }
+  }
   .navigation-rail-layout__main:has(> .review-queue) {
     flex: 1 1 0;
   }
@@ -53,11 +59,24 @@
     &__list {
       grid-template-rows: auto minmax(0, 1fr);
       min-block-size: 0;
-
-      /* Lines up with the list inside the scroll container's padding. */
+      padding: 12px;
+      padding-block-end: 0;
+      background-color: var(--md-sys-color-surface-container-low);
+      border-radius: var(--md-sys-shape-large-increased);
       > .review-type-filters {
         padding-inline: 4px;
       }
+    }
+
+    &__detail {
+      background-color: var(--md-sys-color-surface);
+      border-radius: var(--md-sys-shape-large-increased);
+      padding: 16px;
+    }
+
+    &__subjects {
+      /* Room for focus outlines, which the scroll container would clip. */
+      padding: 4px 4px 16px;
     }
 
     &__subjects,
@@ -65,8 +84,6 @@
       min-block-size: 0;
       overflow: auto;
       overscroll-behavior: contain;
-      /* Room for focus outlines, which the scroll container would clip. */
-      padding: 4px;
     }
 
     &__subjects:has(> .empty-state),
