@@ -89,18 +89,18 @@ function current(keyset: ImportedKeyset, overrides: Partial<CurrentKeyset> = {})
 
 describe("reconcileListings", () => {
   it("keeps matching listings and pairs repeated vendors in order", () => {
-    const changes = reconcileListings(
-      [
+    const changes = reconcileListings({
+      existing: [
         { ...listing({ url: "https://drop.com/b" }), listing_id: 7 },
         { ...listing({ url: "https://drop.com/a" }), listing_id: 3 },
         { ...listing({ vendor_name: "KBDfans" }), listing_id: 5 },
       ],
-      [
+      desired: [
         listing({ url: "https://drop.com/a" }),
         listing({ url: "https://drop.com/c" }),
         listing({ vendor_name: "NovelKeys", regions: ["America"] }),
       ],
-    );
+    });
     expect(changes).toEqual({
       update: [{ ...listing({ url: "https://drop.com/c" }), listing_id: 7 }],
       insert: [listing({ vendor_name: "NovelKeys", regions: ["America"] })],
@@ -112,24 +112,39 @@ describe("reconcileListings", () => {
   it("pairs a vendor's listings by URL and regions before order", () => {
     const korea = listing({ url: "https://drop.com/kr", regions: ["South Korea"] });
     const global = listing({ url: "https://drop.com/kr", regions: ["Global"] });
-    const changes = reconcileListings(
-      [
+    const changes = reconcileListings({
+      existing: [
         { ...korea, listing_id: 1 },
         { ...global, listing_id: 2 },
       ],
-      [global, korea],
-    );
+      desired: [global, korea],
+    });
     expect(changes).toEqual({ insert: [], update: [], delete: [], ids: [2, 1] });
   });
 
   it("updates a listing whose ship date or ETA changes", () => {
-    const changes = reconcileListings(
-      [{ ...listing(), listing_id: 1 }],
-      [listing({ ship_date: "2022-01-01", ship_date_precision: "month" })],
-    );
+    const changes = reconcileListings({
+      existing: [{ ...listing(), listing_id: 1 }],
+      desired: [listing({ ship_date: "2022-01-01", ship_date_precision: "month" })],
+    });
     expect(changes.update).toEqual([
       { ...listing({ ship_date: "2022-01-01", ship_date_precision: "month" }), listing_id: 1 },
     ]);
+  });
+
+  it("moves a regional vendor's listing to its base vendor in place", () => {
+    const regional = listing({ vendor_name: "zFrontier (CN)", regions: ["China"] });
+    const changes = reconcileListings({
+      existing: [{ ...regional, listing_id: 42 }],
+      desired: [{ ...regional, vendor_name: "zFrontier" }],
+      baseVendor: (name) => (name === "zFrontier (CN)" ? "zFrontier" : name),
+    });
+    expect(changes).toEqual({
+      insert: [],
+      update: [{ ...regional, vendor_name: "zFrontier", listing_id: 42 }],
+      delete: [],
+      ids: [42],
+    });
   });
 });
 
@@ -342,6 +357,53 @@ describe("planKeysetWrites", () => {
       expect.objectContaining({
         listings: { insert: [], update: [], delete: [], ids: [9, 4] },
         prices: [{ ...price, listing: 1 }],
+      }),
+    ]);
+  });
+
+  it("adds the prices of listings to insert", () => {
+    const price = { listing: 0, name: "Base", amount: "129", currency: "USD" };
+    const keyset = imported({ prices: [price] });
+    const plan = planKeysetWrites({
+      imported: [keyset],
+      current: new Map(),
+      importedIds: new Set(),
+      isStoredCopy,
+    });
+    expect(plan.writes).toEqual([expect.objectContaining({ isNew: true, prices: [price] })]);
+  });
+
+  it("keeps the prices of a regional vendor's listing moving to its base vendor", () => {
+    const regional = listing({ vendor_name: "zFrontier (CN)", regions: ["China"] });
+    const price = { listing: 0, name: "Base", amount: "129", currency: "USD" };
+    const keyset = imported({
+      listings: [{ ...regional, vendor_name: "zFrontier" }],
+      prices: [price],
+    });
+    const plan = planKeysetWrites({
+      imported: [keyset],
+      current: new Map([
+        [
+          "legacy-one",
+          current(keyset, {
+            listings: [{ ...regional, listing_id: 42 }],
+            prices: [{ name: "Base", amount: "129", currency: "USD", listing_id: 42 }],
+          }),
+        ],
+      ]),
+      importedIds: new Set(["legacy-one"]),
+      isStoredCopy,
+      regionalVendors: new Map([["zFrontier (CN)", "zFrontier"]]),
+    });
+    expect(plan.writes).toEqual([
+      expect.objectContaining({
+        listings: {
+          insert: [],
+          update: [{ ...regional, vendor_name: "zFrontier", listing_id: 42 }],
+          delete: [],
+          ids: [42],
+        },
+        prices: [],
       }),
     ]);
   });

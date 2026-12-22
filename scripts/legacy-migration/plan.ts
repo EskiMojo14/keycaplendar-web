@@ -6,12 +6,13 @@ import { unsafeKeys } from "#/utils";
 import type { Tables } from "#types/supabase";
 
 import type { KeysetColour } from "./notes";
-import type {
-  ImportedKeyset,
-  KeysetColumns,
-  KeysetPrice,
-  ListingColumns,
-  ReviewIssue,
+import {
+  type ImportedKeyset,
+  type KeysetColumns,
+  type KeysetPrice,
+  type ListingColumns,
+  nameKey,
+  type ReviewIssue,
 } from "./transform";
 
 export type CurrentListing = ListingColumns & Pick<Tables<"listings">, "listing_id">;
@@ -40,20 +41,28 @@ export interface ListingChanges {
 }
 
 /**
- * Matches desired listings to existing ones by vendor. A vendor with several
- * listings pairs them by URL and regions, then in order. Matching keeps
- * listing IDs, so prices and review issues attached to a listing survive an
- * import.
+ * Matches desired listings to existing ones by vendor, treating a listing of a
+ * regional vendor as one of its base vendor. A vendor with several listings
+ * pairs them by URL and regions, then in order. Matching keeps listing IDs, so
+ * prices and review issues attached to a listing survive an import, including
+ * one moving from a regional vendor to its base vendor.
  */
-export function reconcileListings(
-  existing: ReadonlyArray<CurrentListing>,
-  desired: ReadonlyArray<ListingColumns>,
-): ListingChanges {
+export function reconcileListings({
+  existing,
+  desired,
+  baseVendor = (name) => name,
+}: {
+  existing: ReadonlyArray<CurrentListing>;
+  desired: ReadonlyArray<ListingColumns>;
+  /** The vendor a stored vendor name is merged into, or the name itself. */
+  baseVendor?: (name: string) => string;
+}): ListingChanges {
   const available = new Map<string, Array<CurrentListing>>();
   for (const listing of existing.toSorted((a, b) => a.listing_id - b.listing_id)) {
-    const listings = available.get(listing.vendor_name) ?? [];
+    const vendor = baseVendor(listing.vendor_name);
+    const listings = available.get(vendor) ?? [];
     listings.push(listing);
-    available.set(listing.vendor_name, listings);
+    available.set(vendor, listings);
   }
 
   const changes: ListingChanges = { insert: [], update: [], delete: [], ids: [] };
@@ -131,10 +140,13 @@ export function planKeysetWrites({
   current,
   importedIds,
   isStoredCopy,
+  regionalVendors = new Map(),
   generateId = generateShortId,
 }: {
   imported: ReadonlyArray<ImportedKeyset>;
   current: ReadonlyMap<string, CurrentKeyset>;
+  /** Regional vendor names merged into their base vendor, by regional name. */
+  regionalVendors?: ReadonlyMap<string, string>;
   /** Keysets recorded as imported by an earlier run. */
   importedIds: ReadonlySet<string>;
   /** Whether an image URL is the stored copy of a legacy image of that kind. */
@@ -143,6 +155,10 @@ export function planKeysetWrites({
 }): KeysetPlan {
   const shortIds = new Map(Array.from(current.values(), (keyset) => [keyset.short_id, keyset.id]));
   const plan: KeysetPlan = { writes: [], unchanged: 0, issues: new Map() };
+  const regionalBases = new Map(
+    Array.from(regionalVendors, ([name, base]) => [nameKey(name), base]),
+  );
+  const baseVendor = (name: string) => regionalBases.get(nameKey(name)) ?? name;
 
   for (const keyset of imported) {
     const keysetId = keyset.id;
@@ -171,7 +187,11 @@ export function planKeysetWrites({
     shortIds.set(columns.short_id, keysetId);
     if (issues.length) plan.issues.set(keysetId, issues);
 
-    const listings = reconcileListings(existing?.listings ?? [], keyset.listings);
+    const listings = reconcileListings({
+      existing: existing?.listings ?? [],
+      desired: keyset.listings,
+      baseVendor,
+    });
     const changedColumns: KeysetWrite["changedColumns"] = unsafeKeys(columns).filter(
       (column) => !existing || existing[column] !== columns[column],
     );
@@ -194,7 +214,7 @@ export function planKeysetWrites({
     const prices = keyset.prices.filter(
       (price) =>
         // A price of a listing to insert is new, even if it matches a stored keyset price.
-        (price.listing === null || listings.ids[price.listing] !== null) &&
+        (price.listing !== null && listings.ids[price.listing] === null) ||
         !existing?.prices.some(
           (stored) =>
             stored.listing_id === (price.listing === null ? null : listings.ids[price.listing]) &&

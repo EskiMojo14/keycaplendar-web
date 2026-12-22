@@ -146,7 +146,9 @@ keyset's ID cannot be changed. Each run:
 - Creates or updates each keyset whose legacy data differs from the database,
   writing the keyset, its designers and its listings in one transaction.
   Listings are matched by vendor, and a vendor's listings by URL and regions,
-  then in order, so listing IDs, prices and listing review issues survive. Only legacy-owned columns are written, including the sculpt
+  then in order, so listing IDs, prices and listing review issues survive. A
+  stored listing of a regional vendor matches as one of its base vendor, so it
+  moves to the base vendor in place. Only legacy-owned columns are written, including the sculpt
   and the ship dates and ETAs of keysets and listings, which come from the
   notes. Colours and kit prices read from notes are added but never removed;
   a price whose amount changes is updated. A material named by the profile or

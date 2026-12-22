@@ -121,6 +121,7 @@ const plan = planKeysetWrites({
   current: current.keysets,
   importedIds: current.importedIds,
   isStoredCopy: (url, source, kind) => isStoredCopy({ url, source, kind, publicRoot }),
+  regionalVendors: transformed.regionalVendors,
 });
 const deletions = planDeletions({
   importedIds: current.importedIds,
