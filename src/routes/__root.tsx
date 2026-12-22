@@ -19,6 +19,7 @@ import BEMHelper from "react-bem-helper";
 import * as v from "valibot";
 
 import { Avatar } from "#/shared/components/avatar";
+import { BannerHost } from "#/shared/components/banner";
 import { Button, InternalLinkButton } from "#/shared/components/buttons/button";
 import { InternalLinkFab } from "#/shared/components/buttons/fab";
 import { IconButton, InternalLinkIconButton } from "#/shared/components/buttons/icon-button";
@@ -613,12 +614,15 @@ export function RootLayout({ children }: { children: ReactNode }) {
       data-palette={palette}
       contentWidth={contentWidth}
       header={
-        <RouteAppBar
-          appBar={appBar}
-          account={account}
-          accountLoading={accountLoading}
-          palette={palette}
-        />
+        <>
+          <RouteAppBar
+            appBar={appBar}
+            account={account}
+            accountLoading={accountLoading}
+            palette={palette}
+          />
+          <BannerHost />
+        </>
       }
       footer={<Footer data-palette={palette} />}
       navigation={

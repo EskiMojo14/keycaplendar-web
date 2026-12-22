@@ -1,0 +1,170 @@
+.banner-host {
+  --banner-margin: 2rem;
+  /* The inline start of the main content column; keep in step with .navigation-rail-layout__main. */
+  --banner-align: var(--banner-margin);
+
+  position: relative;
+
+  @media (--phone) {
+    --banner-margin: 1rem;
+  }
+
+  @media (--tablet-large) {
+    --banner-align: calc(max(0px, (100% - 56.5rem) / 2) + var(--banner-margin));
+  }
+
+  @media (--laptop) {
+    --banner-align: var(--banner-laptop-margin, 12.5rem);
+  }
+
+  @media (--desktop) {
+    --banner-align: calc(
+      max(0px, (100% - var(--banner-desktop-max-inline-size, 1024px)) / 2) + var(--banner-margin)
+    );
+  }
+
+  /* Wide layouts keep the banner on screen under the app bar, as part of the app bar's surface. */
+  @media (--tablet-large), (--laptop), (--desktop) {
+    position: sticky;
+    z-index: 1;
+    inset-block-start: var(--app-bar-block-size, 0px);
+  }
+}
+
+.navigation-rail-layout__content:has(> .navigation-rail-layout__main--wide) > .banner-host {
+  --banner-laptop-margin: 2rem;
+  --banner-desktop-max-inline-size: 100rem;
+}
+
+.banner {
+  --banner-icon-color: var(--md-sys-color-on-secondary-container);
+  --banner-icon-container-color: var(--md-sys-color-secondary-container);
+
+  display: grid;
+  grid-template-rows: 1fr;
+
+  &--error {
+    --banner-icon-color: var(--md-sys-color-on-error-container);
+    --banner-icon-container-color: var(--md-sys-color-error-container);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: banner-enter var(--md-sys-motion-duration-medium4)
+      var(--md-sys-motion-easing-emphasized-decelerate) backwards;
+
+    &[data-exiting] {
+      animation: banner-exit var(--md-sys-motion-duration-short4)
+        var(--md-sys-motion-easing-emphasized-accelerate) both;
+    }
+  }
+
+  &__clip {
+    min-block-size: 0;
+    overflow: clip;
+    border-block-end: 1px solid var(--md-sys-color-outline-variant);
+    background-color: var(--md-sys-color-surface);
+    color: var(--md-sys-color-on-surface);
+    transition: background-color var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects);
+
+    @media (forced-colors: active) {
+      border-block-end-color: CanvasText;
+    }
+  }
+
+  &__content {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    /* The message's line padding plus the row gap leaves 12px above wrapped buttons. */
+    gap: 2px 36px;
+    padding-block: 8px;
+    /* Align the message with the content column; text buttons supply their own end padding. */
+    padding-inline: var(--banner-align) max(8px, var(--banner-align) - 12px);
+
+    /* Wider layouts keep up to three lines of text beside the buttons. */
+    @media (--tablet-large), (--laptop), (--desktop) {
+      flex-wrap: nowrap;
+      column-gap: 90px;
+    }
+  }
+
+  &__body {
+    display: flex;
+    /* On narrower layouts, the buttons wrap below a message too long to share their row. */
+    flex: 1 1 auto;
+    align-items: flex-start;
+    gap: 16px;
+    min-inline-size: 0;
+
+    &:has(> .banner__icon) {
+      padding-block: 8px;
+    }
+
+    @media (--tablet-large), (--laptop), (--desktop) {
+      flex-basis: 0;
+      gap: 24px;
+    }
+  }
+
+  &__icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 40px;
+    block-size: 40px;
+    border-radius: var(--md-sys-shape-full);
+    background-color: var(--banner-icon-container-color);
+    color: var(--banner-icon-color);
+  }
+
+  &__message {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    margin: 0;
+    /* Centre a single line against the 40px icon and buttons. */
+    padding-block: calc((40px - 1lh) / 2);
+    font: var(--md-sys-typescale-body-medium);
+    letter-spacing: var(--md-sys-typescale-body-medium-letter-spacing);
+    overflow-wrap: anywhere;
+  }
+
+  &__actions {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    max-inline-size: 100%;
+    margin-inline-start: auto;
+  }
+
+  &__announcement {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  @keyframes banner-enter {
+    from {
+      grid-template-rows: 0fr;
+      opacity: 0;
+    }
+  }
+
+  @keyframes banner-exit {
+    to {
+      grid-template-rows: 0fr;
+      opacity: 0;
+    }
+  }
+}
+
+/* Match the app bar's scrolled container colour while the banner is sticky beneath it. */
+@media (--tablet-large), (--laptop), (--desktop) {
+  .navigation-rail-layout__content:has(> .top-app-bar[data-scrolled]) > .banner-host .banner__clip {
+    background-color: var(--md-sys-color-surface-container);
+  }
+}

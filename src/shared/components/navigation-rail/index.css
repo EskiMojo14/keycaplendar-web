@@ -31,6 +31,13 @@
     overscroll-behavior: contain;
     scrollbar-gutter: stable;
     scroll-padding-block-start: var(--app-bar-block-size, 0px);
+
+    /* Banners stay under the app bar in wide layouts. */
+    @media (--tablet-large), (--laptop), (--desktop) {
+      scroll-padding-block-start: calc(
+        var(--app-bar-block-size, 0px) + var(--banner-block-size, 0px)
+      );
+    }
   }
 
   &__main {

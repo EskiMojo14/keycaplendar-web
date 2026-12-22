@@ -27,6 +27,12 @@ is needed to understand or complete the current task.**
 - Feedback belongs to a modal. Keep it inside the modal, where it remains
   accessible.
 
+### Use a banner when
+
+- An important condition needs the user's attention until they act on it or it
+  resolves, and it is not tied to one field, region or modal. See
+  [Banners](banners.md#when-to-use-a-banner).
+
 ### Shared rules
 
 - Don't add a snackbar when the result is already clear from the interface.

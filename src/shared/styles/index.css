@@ -56,6 +56,7 @@
 @import "#/shared/components/prefs/dialog.css";
 @import "#/shared/components/navigation-rail/index.css";
 @import "#/shared/components/ripple/index.css";
+@import "#/shared/components/banner/index.css";
 @import "#/shared/components/snackbar/index.css";
 @import "#/shared/components/symbol/index.css";
 @import "#/shared/components/symbol/tune.css";
