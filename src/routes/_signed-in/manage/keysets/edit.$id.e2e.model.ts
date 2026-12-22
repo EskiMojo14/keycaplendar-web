@@ -19,6 +19,10 @@ export class EditKeysetPage extends PageObjectModel {
     this.page.getByRole("dialog", { name: materialsCopy.create }),
     materialsCopy.createAction,
   );
+  /** The image theme colours found in the thumbnail, named by hex; excludes a saved colour the image lacks. */
+  seedColours = this.page
+    .getByRole("group", { name: formCopy.fields.seedColour })
+    .getByRole("button", { name: /^#[0-9a-f]{6}$/ });
   save = this.page
     .getByRole("toolbar", { name: formCopy.historyToolbar })
     .getByRole("button", { name: formCopy.save });

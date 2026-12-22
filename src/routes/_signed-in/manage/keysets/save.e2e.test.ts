@@ -296,6 +296,85 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
   await expect(colourwayInput).toHaveValue(`Unsaved ${suffix}`);
 });
 
+test("returns to a detail page that uses the saved seed colour throughout", async ({
+  page,
+  editKeysetPage,
+  keysetDetailPages,
+  localDatabase,
+  testUser,
+  testStack,
+  supabaseAdmin,
+}) => {
+  const suffix = crypto.randomUUID();
+  const profile = `Seed colour ${suffix}`;
+  const keysetId = `seed-colour-${suffix}`;
+  testStack.defer(async () => {
+    await supabaseAdmin.from("profiles").delete().eq("name", profile).throwOnError();
+  });
+  const bucket = supabaseAdmin.storage.from(keysetImageBucket);
+  const path = `${crypto.randomUUID()}.png`;
+  const image = await sharp("test/common/fixtures/kat-lich.png").resize(480, 270).png().toBuffer();
+  testStack.defer(async () => {
+    const { error } = await bucket.remove([path]);
+    if (error) throw error;
+  });
+  const { error: uploadError } = await bucket.upload(path, image, { contentType: "image/png" });
+  if (uploadError) throw uploadError;
+  testStack.defer(async () => {
+    await supabaseAdmin.from("keysets").delete().eq("id", keysetId).throwOnError();
+  });
+  await seedKeysets([
+    {
+      id: keysetId,
+      profile,
+      colorway: suffix,
+      designers: testDesigners,
+      ic_date: "2019-10-31",
+      details: "https://example.com/details",
+      thumbnail: bucket.getPublicUrl(path).data.publicUrl,
+    },
+  ]);
+  await localDatabase.sql`INSERT INTO private.user_roles (user_id, role) VALUES (${testUser.id}, 'editor')`;
+  testStack.defer(async () => {
+    await localDatabase.sql`DELETE FROM private.user_roles WHERE user_id = ${testUser.id} AND role = 'editor'`;
+  });
+
+  const detail = keysetDetailPages.getKeyset({
+    id: keysetId,
+    profile,
+    colorway: suffix,
+    revision: null,
+  });
+  await detail.goto();
+  await expect(detail.heading).toBeVisible();
+  const original = await detail.paletteColours();
+  expect(original.content).toBe(original.shell);
+
+  await detail.editKeyset.click();
+  await expect(page).toHaveTitle(editKeysetPage.title);
+  const candidate = editKeysetPage.seedColours.first();
+  const seedColour = await candidate.getAttribute("aria-label");
+  expect(seedColour).toMatch(/^#[0-9a-f]{6}$/);
+  await candidate.click();
+  await editKeysetPage.save.click();
+  await expect(page).toHaveTitle(detail.title);
+
+  await expect
+    .poll(async () => {
+      const { data } = await supabaseAdmin
+        .from("keysets")
+        .select("seed_color")
+        .eq("id", keysetId)
+        .single()
+        .throwOnError();
+      return data.seed_color;
+    })
+    .toBe(seedColour);
+  await expect.poll(async () => (await detail.paletteColours()).content).not.toBe(original.content);
+  const { content } = await detail.paletteColours();
+  await expect.poll(async () => (await detail.paletteColours()).shell).toBe(content);
+});
+
 test("keeps root images on edit and returns to the detail page that opened the editor", async ({
   page,
   editKeysetPage,

@@ -1,14 +1,20 @@
 import type { Page } from "@playwright/test";
 
 import * as keysetNameCopy from "#/routes/(keysets)/-keyset-name-copy";
+import * as rootCopy from "#/routes/-copy";
 import type { Keyset } from "#/shared/lib/keysets";
 import { pageTitle } from "#/shared/lib/metadata/copy";
+import { promiseAllKeyed } from "#/utils";
 import { ComponentObjectModel, PageObjectModel } from "#e2e/fixtures/base";
 
 import * as actionsCopy from "./-components/detail-actions/copy";
 
 type DetailKeyset = Pick<Keyset, "id" | "profile" | "colorway" | "revision"> &
   Partial<Pick<Keyset, "non_default_material">>;
+
+function tertiaryContainer(element: Element) {
+  return getComputedStyle(element).getPropertyValue("--md-sys-color-tertiary-container").trim();
+}
 
 export class KeysetDetailPage extends PageObjectModel {
   readonly url: string;
@@ -25,6 +31,19 @@ export class KeysetDetailPage extends PageObjectModel {
       level: 1,
       name: keysetNameCopy.name(keyset),
       exact: true,
+    });
+  }
+
+  /**
+   * The tertiary container colour the detail content resolves, beside the one the app shell's
+   * add-keyset FAB resolves, to compare the palettes each applies.
+   */
+  async paletteColours() {
+    return promiseAllKeyed({
+      content: this.heading.evaluate(tertiaryContainer),
+      shell: this.page
+        .getByRole("link", { name: rootCopy.navigation.addKeyset })
+        .evaluate(tertiaryContainer),
     });
   }
 
