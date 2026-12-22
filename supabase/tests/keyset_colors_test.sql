@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(45);
+SELECT plan(46);
 
 INSERT INTO auth.users (id, email)
 VALUES
@@ -125,6 +125,10 @@ SELECT throws_ok(
 SELECT throws_ok(
   $$INSERT INTO public.colors (system_name, code) VALUES ('Colour Test System', 'u9')$$,
   '23505', NULL, 'codes cannot differ only by case within a system'
+);
+SELECT throws_ok(
+  $$INSERT INTO public.colors (system_name, code) VALUES ('Colour Test System', 'U 9')$$,
+  '23505', NULL, 'codes cannot differ only by spacing within a system'
 );
 SELECT throws_ok(
   $$INSERT INTO public.colors (system_name, code) VALUES ('Colour Test System', ' U9 ')$$,
