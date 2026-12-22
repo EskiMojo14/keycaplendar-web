@@ -61,7 +61,6 @@ export function TextField({
   const blocked = disabled || ariaDisabled === true || ariaDisabled === "true";
   const visiblyRequired =
     required || fieldProps["aria-required"] === true || fieldProps["aria-required"] === "true";
-  const notchLabel = visiblyRequired ? `${label} *` : label;
   const controlProps = {
     ...fieldBem({ element: "input" }),
     "aria-describedby": description || undefined,
@@ -119,11 +118,7 @@ export function TextField({
             {trailingIcon}
           </div>
         )}
-        <fieldset {...fieldBem({ element: "outline" })} aria-hidden="true">
-          <legend {...fieldBem({ element: "notch" })}>
-            <span>{notchLabel}</span>
-          </legend>
-        </fieldset>
+        <span {...fieldBem({ element: "outline" })} aria-hidden="true" />
       </div>
       <div {...fieldBem({ element: "supporting" })} aria-live="polite" aria-atomic="true">
         <span {...fieldBem({ element: "supporting-text" })} id={supportingId}>
