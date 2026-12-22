@@ -268,8 +268,8 @@ the note. A note names a listing by any legacy vendor name it came from, so
   `Signature Plastics` for Signature Plastics ABS, `Pantone`, and `RAL`, whose
   four-digit codes are RAL Classic and `000 90 00` codes RAL Design. Codes are
   stored in their system's [standard form](data-authorization.md#colour-codes),
-  so `PQ-533c` becomes Pantone `533 C`. GMK and Signature Plastics codes must
-  also be one to four letters or digits.
+  so `PQ-533c` becomes Pantone `533 C`. A line with a code outside its
+  system's format, such as `alphas PQ-9064c`, stays in the note.
 - A plain `Colors:` list names the system before its codes, such as
   `Colors: GMK L9, RAL 8019` or `Colors: GMK's CR & WS1; Pantones 389C & 2592C`.
   A system carries on to the codes after it until another system is named.

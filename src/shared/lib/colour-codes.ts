@@ -19,17 +19,34 @@ function withoutPrefix(code: string, prefix: RegExp) {
   return code.replace(prefix, "") || code;
 }
 
-const pantonePrefix = /^(?:(?:PMS|Pantone)\s*)?(?:PQ-)?/i;
+const pantonePrefix = /^(?:(?:PMS|Pantone)\s*)?(?:PQ-?)?/i;
 /**
  * A name and a suffix such as `C` or `TCX`, right after a digit, as in `100C`,
  * or after a space, as in `Process Blue C`.
  */
 const pantoneCode = /^(.*\d) ?(XGC|TCX|TPX|TPG|CP|UP|C|U)$|^(.+) (XGC|TCX|TPX|TPG|CP|UP|C|U)$/i;
 const hasDigit = /\d/;
+/**
+ * The names a Pantone code can have before its suffix: a number such as `100`
+ * or `10393`, a textile number such as `19-4052`, a Pantone Plus number such as
+ * `P 100-1`, or words with an optional number, such as `Cool Gray 11`. Anything
+ * else, such as `6` or `alphas PQ-9064`, is not a code.
+ */
+const pantoneNames = [
+  /^\d{3,5}$/,
+  /^\d{2}-\d{4}$/,
+  /^P ?\d{1,3}-\d{1,2}$/i,
+  /^[a-z]+(?: [a-z]+)*(?: \d{1,4})?$/i,
+];
+const pantonePlus = /^P ?(?=\d)/i;
 
-/** `cool gray 11` becomes `Cool Gray 11`; numbers such as `19-4052` keep their form. */
+/**
+ * `cool gray 11` becomes `Cool Gray 11` and `p100-1` becomes `P 100-1`;
+ * numbers such as `19-4052` keep their form.
+ */
 function pantoneName(name: string) {
   return name
+    .replace(pantonePlus, "P ")
     .split(" ")
     .map((word) =>
       hasDigit.test(word)
@@ -43,11 +60,20 @@ const ralPrefix = /^RAL\s*/i;
 const ralClassicCode = /^\d{4}$/;
 const ralDesignCode = /^(\d{3})[\s.]*(\d{2})[\s.]*(\d{2})$/;
 
-/** Short manufacturer codes such as `WS1`, without a leading system name. */
+const manufacturerCode = /^[A-Z0-9]{1,4}$/;
+
+/**
+ * Manufacturer codes of one to four letters or digits, such as `WS1`, without
+ * a leading system name. Codes with spaces, such as `CR N9`, are rejected, as
+ * they are usually two codes.
+ */
 function manufacturerFormat(example: string, prefix: RegExp): ColourCodeFormat {
   return {
     example,
-    normalize: (code) => withoutPrefix(code, prefix).replace(whitespace, "").toUpperCase(),
+    normalize: (code) => {
+      const normalized = withoutPrefix(code, prefix).toUpperCase();
+      return manufacturerCode.test(normalized) ? normalized : undefined;
+    },
   };
 }
 
@@ -61,6 +87,7 @@ const formats: Record<string, ColourCodeFormat> = {
       if (!match) return undefined;
       const name = match[1] ?? match[3]!;
       const suffix = match[2] ?? match[4]!;
+      if (!pantoneNames.some((pattern) => pattern.test(name))) return undefined;
       return `${pantoneName(name)} ${suffix.toUpperCase()}`;
     },
   },

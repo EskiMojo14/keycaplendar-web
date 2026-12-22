@@ -105,6 +105,14 @@ describe("parseColourStatement", () => {
     });
   });
 
+  it.each([
+    "Pantone colors: alphas PQ-9064c & 7493c, mods PQ-2274c & 4197c",
+    "Pantone colors: 487C, 202C, 6C",
+    "GMK colors: CR N9",
+  ])("leaves %j, with a code outside its system's format, in the note", (line) => {
+    expect(parseColourStatement(line, catalogue)).toBeUndefined();
+  });
+
   it("reports codes missing from the catalogue", () => {
     expect(parseColourStatement("SP colors: WAN, BBJ", catalogue)).toStrictEqual({
       colours: [
