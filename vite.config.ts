@@ -13,6 +13,7 @@ import { msw } from "msw/vite";
 import svgr from "vite-plugin-svgr";
 import { defineConfig, lazyPlugins } from "vite-plus";
 import { playwright } from "vite-plus/test/browser-playwright";
+import { configDefaults } from "vite-plus/test/config";
 
 import { cssConfig } from "./config/css.config";
 import fmtConfig from "./config/fmt.config";
@@ -23,6 +24,9 @@ const dirname =
   typeof __dirname !== "undefined"
     ? __dirname
     : path.dirname(nodeUrl.fileURLToPath(import.meta.url));
+
+// Vitest does not read .gitignore. Relative to the root, so a worktree still finds its own tests.
+const nestedWorktrees = ".claude/worktrees/**";
 
 export const nodeTestConfig = {
   name: "node",
@@ -274,6 +278,7 @@ const config = defineConfig(({ command }) => ({
   ]),
   css: cssConfig,
   test: {
+    exclude: [...configDefaults.exclude, nestedWorktrees],
     projects: [
       {
         extends: true,
@@ -341,6 +346,7 @@ const config = defineConfig(({ command }) => ({
           typecheck: {
             enabled: true,
             only: true,
+            exclude: [...configDefaults.typecheck.exclude, nestedWorktrees],
           },
         },
       },

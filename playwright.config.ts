@@ -9,6 +9,8 @@ const baseURL = `http://127.0.0.1:${port}`;
 export default defineConfig({
   testDir: ".",
   testMatch: "**/*.e2e.test.ts",
+  // Setting `testDir` turns this off, which would run the tests of nested worktrees.
+  respectGitIgnore: true,
   globalSetup: "./e2e/global-setup.ts",
   forbidOnly: Boolean(process.env.CI),
   reporter: "list",
