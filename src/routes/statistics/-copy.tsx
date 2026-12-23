@@ -181,8 +181,6 @@ export const timelines = {
     legend: {
       label: "Sets per month",
       none: "None",
-      range: (first: number, last: number) =>
-        first === last ? integer.format(first) : `${integer.format(first)}–${integer.format(last)}`,
     },
     /** The tooltip's label for a month's count. */
     sets: "Sets",

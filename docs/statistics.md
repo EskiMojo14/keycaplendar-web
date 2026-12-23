@@ -86,7 +86,7 @@ the new data rather than crossfading the pane. It uses the page's default
 spatial spring, solved in
 [`src/shared/lib/springs.ts`](../src/shared/lib/springs.ts), the same module
 that generates the CSS spring tokens. The library doesn't tween colours, so the
-heatmap's cells fade between levels with a CSS transition instead. Both are
+heatmaps' cells fade between colours with a CSS transition instead. Both are
 skipped for reduced motion.
 
 ## Years
@@ -101,8 +101,9 @@ the current bounds still count.
 
 [Timelines](../src/routes/statistics/timelines) count sets by the month their
 group buy launched or their interest check started, chosen by the `timeline`
-search param. A heatmap shows every month of the chosen years, with five
-colour steps scaled to the busiest month.
+search param. A heatmap shows every month of the chosen years. Each cell's
+colour mixes from a faint tint to the primary colour by its count relative to
+the busiest month, and months without sets are only outlined.
 
 The breakdown below it shows each month by the chosen group, as stacked bars or
 one line per group:
