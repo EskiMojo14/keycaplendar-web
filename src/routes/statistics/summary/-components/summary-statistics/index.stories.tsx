@@ -128,7 +128,7 @@ export const Default = meta.story({
   },
 });
 
-/** No set has an original ETA, so there's no delay to take a median of. */
+/** No set has an original ETA, so the median delay is left out. */
 export const NoDelays = meta.story({
   name: "No delays",
   beforeEach({ msw }) {
@@ -140,7 +140,8 @@ export const NoDelays = meta.story({
     );
   },
   play: async ({ canvas }) => {
-    await expect(canvas.findByText("None recorded")).resolves.toBeVisible();
+    await expect(canvas.findByText("Median GB length")).resolves.toBeVisible();
+    await expect(canvas.queryByText("Median delay")).not.toBeInTheDocument();
   },
 });
 
