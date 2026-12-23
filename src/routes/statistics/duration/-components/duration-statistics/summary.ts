@@ -45,15 +45,34 @@ export interface HistogramBin {
   overflow: boolean;
 }
 
+/** The smallest duration that at least `fraction` of the sorted sets are no longer than. */
+function percentile(sorted: ReadonlyArray<number>, fraction: number) {
+  return sorted[Math.max(0, Math.ceil(sorted.length * fraction) - 1)]!;
+}
+
+/** The narrowest spread, in bins, that counts as typical, so close durations keep their own bins. */
+const minimumSpread = 10;
+
 /**
- * One bin per duration up to the 99th percentile, including empty ones. Longer durations gather in a
- * final bin, so a few extreme sets don't squash the rest of the chart.
+ * The longest duration with a bin of its own. The 99th percentile of fewer than 100 sets is always
+ * the longest, so durations far beyond the spread of the shortest three quarters are left out too.
+ */
+function longestBin(sorted: ReadonlyArray<number>, min: number) {
+  const upperQuartile = percentile(sorted, 0.75);
+  const fence = upperQuartile + 3 * Math.max(upperQuartile - min, minimumSpread);
+  const longestTypical = sorted.findLast((value) => value <= fence) ?? min;
+  return Math.min(percentile(sorted, 0.99), longestTypical);
+}
+
+/**
+ * One bin per duration, including empty ones, up to the longest that isn't extreme. Longer durations
+ * gather in a final bin, so a few extreme sets don't squash the rest of the chart.
  */
 export function histogramBins(sorted: ReadonlyArray<number>): Array<HistogramBin> {
   const min = sorted[0];
   const max = sorted.at(-1);
   if (min === undefined || max === undefined) return [];
-  const cap = sorted[Math.max(0, Math.ceil(sorted.length * 0.99) - 1)]!;
+  const cap = longestBin(sorted, min);
   const counts = new Map<number, number>();
   for (const value of sorted) {
     const key = Math.min(value, cap + 1);
