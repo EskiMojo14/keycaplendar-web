@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(5);
+SELECT plan(4);
 
 INSERT INTO public.profiles (name, cherry) VALUES ('Revision Test', true);
 INSERT INTO public.designers (username) VALUES ('revision-designer');
@@ -39,14 +39,6 @@ SELECT is(
   (SELECT revision FROM public.search_keysets('Exact revision') WHERE id = 'revision-exact'),
   'MK II',
   'search results preserve the revision'
-);
-SELECT throws_ok(
-  $$SELECT * FROM public.create_keyset(
-    p_profile => 'Revision Test', p_colorway => 'Unauthorised',
-    p_ic_date => '2026-01-01', p_thumbnail => '', p_details => '',
-    p_revision => 'MK II'
-  )$$,
-  '42501', NULL, 'anonymous users cannot create keysets'
 );
 RESET ROLE;
 

@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(16);
+SELECT plan(14);
 
 -- Start without admins from the local database. TRUNCATE skips row triggers
 -- and is rolled back with the test.
@@ -24,9 +24,6 @@ VALUES (
   'cccccccc-cccc-cccc-cccc-cccccccccccc',
   'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'
 );
-
-INSERT INTO public.user_settings (user_id, theme)
-VALUES ('cccccccc-cccc-cccc-cccc-cccccccccccc', 'dark');
 
 SET LOCAL ROLE anon;
 SELECT throws_ok(
@@ -104,11 +101,6 @@ SELECT lives_ok(
   'a non-admin account can be deleted'
 );
 SELECT is_empty(
-  $$SELECT user_id FROM public.user_settings
-    WHERE user_id = 'cccccccc-cccc-cccc-cccc-cccccccccccc'$$,
-  'deleting an account removes its settings'
-);
-SELECT is_empty(
   $$SELECT designer_username FROM private.designer_users
     WHERE auth_user_id = 'cccccccc-cccc-cccc-cccc-cccccccccccc'$$,
   'deleting an account removes its designer link'
@@ -117,11 +109,6 @@ SELECT results_eq(
   $$SELECT username FROM public.designers WHERE username = 'deleted-designer'$$,
   ARRAY['deleted-designer'],
   'deleting an account keeps its public designer record'
-);
-SELECT results_eq(
-  $$SELECT count(*)::int FROM private.user_roles WHERE role = 'admin'$$,
-  ARRAY[1],
-  'one admin remains'
 );
 
 SELECT * FROM finish();

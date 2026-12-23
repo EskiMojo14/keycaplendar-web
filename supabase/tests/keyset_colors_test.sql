@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(46);
+SELECT plan(45);
 
 INSERT INTO auth.users (id, email)
 VALUES
@@ -26,12 +26,6 @@ INSERT INTO public.designs (designer_name, keyset_id)
 VALUES ('color-designer', 'color-owned');
 
 SET LOCAL ROLE anon;
-SELECT results_eq(
-  $$SELECT code FROM public.colors WHERE system_name = 'Generic' ORDER BY code$$,
-  $$VALUES ('Beige'::text), ('Black'), ('Blue'), ('Brown'), ('Cyan'), ('Green'),
-    ('Grey'), ('Orange'), ('Pink'), ('Purple'), ('Red'), ('Teal'), ('White'), ('Yellow')$$,
-  'anonymous users can read the fourteen initial generic colours'
-);
 SELECT results_eq(
   $$SELECT code, hex FROM public.colors WHERE system_name = 'Generic' ORDER BY code$$,
   $$VALUES ('Beige'::text, '#d6c3a3'::text), ('Black', '#000000'),

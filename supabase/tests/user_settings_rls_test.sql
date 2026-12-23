@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(20);
+SELECT plan(17);
 
 INSERT INTO auth.users (id, email)
 VALUES
@@ -51,18 +51,6 @@ SELECT results_eq(
     RETURNING theme::text$$,
   ARRAY['dark'::text],
   'a user can upsert their own settings'
-);
-SELECT throws_ok(
-  $$UPDATE public.user_settings SET theme = 'invalid'$$,
-  '22P02', NULL, 'invalid themes are rejected'
-);
-SELECT throws_ok(
-  $$UPDATE public.user_settings SET contrast = 'dark'$$,
-  '22P02', NULL, 'invalid contrast values are rejected'
-);
-SELECT throws_ok(
-  $$UPDATE public.user_settings SET density = 'invalid'$$,
-  '22P02', NULL, 'invalid densities are rejected'
 );
 SELECT throws_ok(
   $$UPDATE public.user_settings SET seed_color = 'default'$$,

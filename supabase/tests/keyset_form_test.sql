@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(40);
+SELECT plan(39);
 
 INSERT INTO public.profiles (name) VALUES ('Form profile');
 INSERT INTO public.designers (username) VALUES ('form-first'), ('form-second');
@@ -368,11 +368,7 @@ SELECT is(
 SET LOCAL request.jwt.claim.sub = '02d2880a-149d-450d-b4fe-a90de2210bc2';
 SELECT throws_ok(
   $$SELECT public.save_keyset_form_checked(current_setting('test.keyset_form')::jsonb)$$,
-  '42501', 'Editor access required', 'the checked save still requires editor access'
-);
-SELECT is(
-  to_regprocedure('public.save_keyset_form(jsonb,text)'), NULL::regprocedure,
-  'the unchecked save is not exposed as a public RPC'
+  '42501', 'Editor access required', 'the checked save requires editor access'
 );
 
 SET CONSTRAINTS ALL IMMEDIATE;

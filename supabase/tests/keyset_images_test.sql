@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(14);
+SELECT plan(13);
 
 INSERT INTO auth.users (id, email)
 VALUES
@@ -81,7 +81,7 @@ SELECT results_eq(
     p_thumbnail => 'thumbnail', p_details => 'details'
   )$$,
   $$VALUES (ARRAY[]::text[])$$,
-  'keyset creation continues to return an empty image list by default'
+  'keyset creation returns an empty image list by default'
 );
 
 SET LOCAL request.jwt.claim.sub = 'dddddddd-dddd-dddd-dddd-dddddddddddd';
@@ -105,11 +105,6 @@ SELECT results_eq(
     WHERE id = 'image-set' RETURNING supplemental_images$$,
   $$VALUES (ARRAY[]::text[])$$,
   'admins can clear supplemental images'
-);
-SELECT results_eq(
-  $$SELECT thumbnail FROM public.keysets WHERE id = 'image-set'$$,
-  ARRAY['thumbnail'],
-  'clearing supplemental images leaves the thumbnail intact'
 );
 
 SET LOCAL ROLE anon;

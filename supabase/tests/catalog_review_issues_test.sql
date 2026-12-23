@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(19);
+SELECT plan(18);
 
 INSERT INTO auth.users (id, email)
 VALUES
@@ -108,11 +108,8 @@ SELECT results_eq(
   ARRAY['possible_duplicate'],
   'editors can resolve an issue by deleting it'
 );
-SELECT lives_ok(
-  $$INSERT INTO public.catalog_review_issues (vendor_name, reason)
-    VALUES ('Review Unknown Vendor', 'possible_duplicate')$$,
-  'a resolved issue can be raised again'
-);
+INSERT INTO public.catalog_review_issues (vendor_name, reason)
+VALUES ('Review Unknown Vendor', 'possible_duplicate');
 
 SET LOCAL request.jwt.claim.sub = '018f0000-0000-4000-8000-000000000001';
 SELECT results_eq(

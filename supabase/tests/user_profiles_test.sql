@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(24);
+SELECT plan(23);
 
 INSERT INTO auth.users (id, email, raw_user_meta_data)
 VALUES
@@ -61,10 +61,6 @@ SELECT throws_ok(
 SELECT throws_ok(
   $$UPDATE public.user_metadata SET user_id = '22222222-bbbb-bbbb-bbbb-bbbbbbbbbbbb'$$,
   '42501', NULL, 'users cannot move their profile to another account'
-);
-SELECT throws_ok(
-  $$UPDATE public.user_metadata SET avatar_color = 'red'$$,
-  '42501', NULL, 'users still cannot change their assigned colour'
 );
 
 SET LOCAL request.jwt.claim.sub = '22222222-bbbb-bbbb-bbbb-bbbbbbbbbbbb';

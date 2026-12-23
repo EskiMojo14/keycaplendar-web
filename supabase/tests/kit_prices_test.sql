@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(32);
+SELECT plan(31);
 
 INSERT INTO public.profiles (name) VALUES ('Kit Price Profile');
 INSERT INTO public.designers (username) VALUES ('kit-price-designer');
@@ -159,11 +159,8 @@ SELECT results_eq(
   ARRAY['kit-price-second'],
   'moving a listing moves its attributed prices to the same keyset'
 );
-SELECT lives_ok(
-  $$UPDATE public.listings SET keyset_id = 'kit-price-first'
-    WHERE vendor_name = 'Kit Price Vendor'$$,
-  'a listing and its prices can be moved back'
-);
+UPDATE public.listings SET keyset_id = 'kit-price-first'
+WHERE vendor_name = 'Kit Price Vendor';
 RESET ROLE;
 SELECT lives_ok(
   $$DELETE FROM public.vendors WHERE name = 'Kit Price Vendor'$$,

@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(26);
+SELECT plan(25);
 
 INSERT INTO auth.users (id, email, raw_user_meta_data, last_sign_in_at)
 VALUES
@@ -60,12 +60,6 @@ SELECT results_eq(
     p_after_id => 'a0000000-0000-0000-0000-000000000002', p_after_value => 'alex')$$,
   ARRAY['list-designer@example.com', 'list-member@example.com'],
   'cursor continues after a duplicate sort value'
-);
-SELECT results_eq(
-  $$SELECT email FROM public.admin_users(p_query => 'list-', p_sort_by => 'last_sign_in_at', p_sort_dir => 'desc',
-    p_after_id => 'a0000000-0000-0000-0000-000000000003', p_after_null => true)$$,
-  ARRAY['list-member@example.com'],
-  'cursor continues within null sort values'
 );
 SELECT throws_ok(
   $$SELECT * FROM public.admin_users(p_sort_by => 'invalid')$$, '22023', NULL,

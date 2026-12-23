@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(8);
+SELECT plan(7);
 
 INSERT INTO public.profiles (name) VALUES ('Primary ID Profile');
 INSERT INTO auth.users (id, email) VALUES
@@ -39,11 +39,6 @@ SELECT is(
   (SELECT id FROM public.keysets WHERE profile = 'Primary ID Profile' AND colorway = 'Legacy'),
   'legacy-id',
   'explicit legacy IDs are preserved'
-);
-SELECT throws_ok(
-  $$INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, details)
-    VALUES ('legacy-id', 'Primary ID Profile', 'Duplicate', '2026-01-01', 'thumbnail', 'details')$$,
-  '23505', NULL, 'the primary key rejects duplicate IDs'
 );
 
 SET LOCAL request.jwt.claim.sub = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';

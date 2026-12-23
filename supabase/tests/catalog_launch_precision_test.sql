@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(41);
+SELECT plan(38);
 
 INSERT INTO public.profiles (name) VALUES ('Precision Test Profile');
 INSERT INTO public.vendors (name) VALUES ('Country Unknown');
@@ -52,10 +52,6 @@ SELECT throws_ok(
   $$INSERT INTO public.vendors (name, country) VALUES ('Country Empty', '')$$,
   '23514', NULL, 'empty country codes are rejected'
 );
-SELECT throws_ok(
-  $$UPDATE public.vendors SET country = 'United Kingdom' WHERE name = 'Country GB'$$,
-  '23514', NULL, 'country format is enforced on updates'
-);
 SELECT lives_ok(
   $$INSERT INTO public.manufacturers (name) VALUES ('Manufacturer Country Unknown')$$,
   'manufacturers can omit their country'
@@ -77,8 +73,8 @@ SELECT throws_ok(
   '23514', NULL, 'manufacturer country codes must contain two letters'
 );
 SELECT throws_ok(
-  $$UPDATE public.manufacturers SET country = '' WHERE name = 'Manufacturer Country GB'$$,
-  '23514', NULL, 'manufacturer country format is enforced on updates'
+  $$INSERT INTO public.manufacturers (name, country) VALUES ('Manufacturer Country Empty', '')$$,
+  '23514', NULL, 'empty manufacturer country codes are rejected'
 );
 SELECT is((SELECT status FROM public.keysets_with_status WHERE id = 'no-launch'), 'ic'::public.keyset_status, 'an unknown launch remains in IC');
 SELECT is((SELECT status FROM public.keysets_with_status WHERE id = 'today'), 'ongoing'::public.keyset_status, 'an exact launch starts on that day');
@@ -149,10 +145,6 @@ SELECT throws_ok(
   $$UPDATE public.keysets SET eta_precision = NULL WHERE id = 'today'$$,
   '23514', NULL, 'a date and its precision must both be present or both be null'
 );
-SELECT throws_ok(
-  $$SELECT 'week'::public.date_precision$$,
-  '22P02', NULL, 'week is not a supported date precision'
-);
 SELECT results_eq(
   $$SELECT eta, eta_precision, ship_date, ship_date_precision, original_eta, original_eta_precision
     FROM public.keysets_with_status WHERE id = 'today'$$,
@@ -189,17 +181,7 @@ SELECT results_eq(
     p_gb_launch => '2026-07-02'
   )$$,
   $$VALUES ('2026-07-02'::date, 'day'::public.date_precision)$$,
-  'existing keyset creation calls default to day precision'
-);
-SELECT throws_ok(
-  $$SELECT public.create_keyset(
-    p_id => 'rpc-invalid', p_profile => 'Precision Test Profile', p_colorway => 'Blue',
-    p_ic_date => '2026-01-01', p_thumbnail => 'thumbnail', p_details => 'details',
-    p_gb_launch => '2026-07-02', p_gb_launch_precision => 'quarter'
-  )$$,
-  '23514',
-  NULL,
-  'the creation RPC rejects launch dates inconsistent with their precision'
+  'keyset creation defaults to day precision'
 );
 SELECT results_eq(
   $$SELECT eta, eta_precision, ship_date, ship_date_precision

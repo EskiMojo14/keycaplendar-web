@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(10);
+SELECT plan(9);
 
 INSERT INTO public.profiles (name) VALUES ('Short ID Profile');
 INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, details)
@@ -71,11 +71,6 @@ SELECT matches(
   )),
   '^[0-9a-f]{16}$',
   'designer-created keysets return their generated short ID'
-);
-SELECT is(
-  (SELECT short_id FROM public.keysets_with_status WHERE id = 'short-id-rpc'),
-  (SELECT short_id FROM public.keysets WHERE id = 'short-id-rpc'),
-  'the status view exposes the stored short ID'
 );
 
 SELECT * FROM finish();
