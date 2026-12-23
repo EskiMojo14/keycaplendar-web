@@ -119,9 +119,18 @@ function ShippingData({ filters, years, groupBy, children }: ShippingStatisticsP
     retry: () => Promise.all([overall.refetch(), groups.refetch()]),
   });
 
-  const { months, shipped, unshipped, noEnd } = overall.data;
+  const { months, shipped, unshipped, noEnd, cancelled } = overall.data;
   if (shipped + unshipped === 0) {
-    return (
+    // Cancelled sets that match need explaining, not the filters loosening.
+    return cancelled > 0 ? (
+      <EmptyState
+        backdrop={emptyBackdrop}
+        icon={<MdSymbol>event_busy</MdSymbol>}
+        title={copy.shipping.allCancelled}
+        supporting={copy.shipping.allCancelledHelp(cancelled)}
+        headingLevel={2}
+      />
+    ) : (
       <EmptyState
         backdrop={emptyBackdrop}
         icon={<MdSymbol>filter_alt_off</MdSymbol>}
@@ -157,12 +166,34 @@ interface MonthsCardProps {
 
 function MonthsCard({ months, shipped, unshipped, noEnd, yearRange }: MonthsCardProps) {
   const [view, setView] = useState<"chart" | "table">("chart");
+  const summary = copy.shipping.months.summary(shipped + unshipped, shipped);
+  const note = [copy.shipping.months.cancelled, noEnd > 0 && copy.shipping.months.noEnd(noEnd)]
+    .filter(Boolean)
+    .join(" ");
+  // Every set can lack a GB end, even when some have shipped.
+  if (months.length === 0) {
+    return (
+      <Card variant="outlined" {...bem({ element: "card" })}>
+        <div {...bem({ element: "heading" })}>
+          <h2>{copy.shipping.months.heading}</h2>
+          <p>{summary}</p>
+        </div>
+        <EmptyState
+          backdrop={emptyBackdrop}
+          icon={<MdSymbol>event_busy</MdSymbol>}
+          title={copy.shipping.months.empty}
+          headingLevel={3}
+        />
+        <p {...bem({ element: "note" })}>{note}</p>
+      </Card>
+    );
+  }
   return (
     <Card variant="outlined" {...bem({ element: "card", modifier: view })}>
       <div {...bem({ element: "header" })}>
         <div {...bem({ element: "heading" })}>
           <h2>{copy.shipping.months.heading}</h2>
-          <p>{copy.shipping.months.summary(shipped + unshipped, shipped)}</p>
+          <p>{summary}</p>
         </div>
         <ButtonGroup
           variant="connected"
@@ -198,11 +229,7 @@ function MonthsCard({ months, shipped, unshipped, noEnd, yearRange }: MonthsCard
           stickyHeader
         />
       )}
-      <p {...bem({ element: "note" })}>
-        {[copy.shipping.months.cancelled, noEnd > 0 && copy.shipping.months.noEnd(noEnd)]
-          .filter(Boolean)
-          .join(" ")}
-      </p>
+      <p {...bem({ element: "note" })}>{note}</p>
     </Card>
   );
 }

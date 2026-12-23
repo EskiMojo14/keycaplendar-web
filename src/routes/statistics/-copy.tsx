@@ -358,6 +358,10 @@ export const shipping = {
   retry: "Retry",
   empty: "No sets match these filters",
   emptyHelp: "Try more years or fewer filters.",
+  /** Shown when sets match, but all of them were cancelled. */
+  allCancelled: "No shipping statistics to show",
+  allCancelledHelp: (keysets: number) =>
+    pluralise`${integer.format(keysets)} ${[keysets, "set isn't", "sets aren't"]} counted, because ${[keysets, "it was", "they were"]} cancelled.`,
   /** The filter sheet's choice of what the durations below measure. */
   measures: {
     ship: { label: "Time to ship", icon: "local_shipping" },
@@ -370,6 +374,8 @@ export const shipping = {
     summary: (keysets: number, shipped: number) =>
       pluralise`${integer.format(keysets)} ${[keysets, "set"]}, ${percent.format(keysets ? shipped / keysets : 0)} shipped`,
     cancelled: "Cancelled sets aren't counted.",
+    /** Sets match, but none has a GB end to chart. */
+    empty: "No sets with a known GB end",
     noEnd: (keysets: number) =>
       pluralise`${integer.format(keysets)} ${[keysets, "set isn't", "sets aren't"]} shown, because ${[keysets, "its", "their"]} GB end isn't known.`,
     views: {

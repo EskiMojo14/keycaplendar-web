@@ -1,6 +1,13 @@
 import * as crypto from "node:crypto";
 
-import { createTest, expect, seedKeysets, supabaseFixtures, testDesigners } from "#e2e/fixtures";
+import {
+  createTest,
+  expect,
+  seedKeysets,
+  seedOwnKeyset,
+  supabaseFixtures,
+  testDesigners,
+} from "#e2e/fixtures";
 
 import { ShippingStatisticsPage } from "./index.e2e.model";
 
@@ -76,6 +83,27 @@ test("shipping counts the filtered sets shipped, their time to ship, and their d
   await expect(shippingPage.getSummaryTotal("delay")).toHaveText("2 sets");
   await expect(shippingPage.getFigure("median")).toHaveText("2.5 months");
   await expect(shippingPage.getFigure("range")).toHaveText("2–3 months");
+});
+
+test("shipping explains when every matching set was cancelled", async ({
+  supabaseAdmin,
+  testStack,
+  shippingPage,
+}) => {
+  const keyset = await seedOwnKeyset({
+    admin: supabaseAdmin,
+    testStack,
+    icDate: "2022-12-01",
+    gbLaunch: "2023-03-01",
+  });
+  await supabaseAdmin
+    .from("keysets")
+    .update({ status_override: "canceled" })
+    .eq("id", keyset.id)
+    .throwOnError();
+
+  await shippingPage.gotoFiltered({ profiles: [keyset.profile] });
+  await expect(shippingPage.allCancelledHeading).toBeVisible();
 });
 
 test("filter changes made while shipping statistics load all apply", async ({

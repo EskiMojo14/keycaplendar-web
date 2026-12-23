@@ -145,6 +145,60 @@ export const PartOfAYear = meta.story({
   },
 });
 
+/** No matching set has a GB end, so there are no months to chart. */
+export const NoKnownEnds = meta.story({
+  name: "No known GB ends",
+  beforeEach({ msw }) {
+    msw.use(
+      http.post<never, { p_group_by?: string }>(endpoint, async ({ request }) => {
+        const { p_group_by: groupBy } = await request.json();
+        return HttpResponse.json([
+          {
+            month: null,
+            group_value: groupBy === undefined ? null : "GMK",
+            shipped: false,
+            keysets: 2,
+          },
+        ]);
+      }),
+    );
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.findByRole("heading", { name: "No sets with a known GB end" }),
+    ).resolves.toBeVisible();
+    await expect(canvas.getByText("2 sets, 0% shipped")).toBeVisible();
+    await expect(
+      canvas.getByRole("table", { name: "Sets shipped for each profile" }),
+    ).toBeVisible();
+  },
+});
+
+/** Sets match, but all of them were cancelled, so the empty state says why. */
+export const AllCancelled = meta.story({
+  name: "All cancelled",
+  beforeEach({ msw }) {
+    msw.use(
+      http.post<never, { p_group_by?: string }>(endpoint, async ({ request }) => {
+        const { p_group_by: groupBy } = await request.json();
+        return HttpResponse.json(
+          groupBy === undefined
+            ? [{ month: null, group_value: null, shipped: null, keysets: 3 }]
+            : [],
+        );
+      }),
+    );
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.findByRole("heading", { name: "No shipping statistics to show" }),
+    ).resolves.toBeVisible();
+    await expect(
+      canvas.getByText("3 sets aren't counted, because they were cancelled."),
+    ).toBeVisible();
+  },
+});
+
 /** No sets match the filters. */
 export const Empty = meta.story({
   beforeEach({ msw }) {

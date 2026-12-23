@@ -47,9 +47,11 @@ small typed row set, so generated types stay precise:
     the month. A delay can be negative, when a set shipped or is now expected
     earlier than first planned.
 - `statistics_shipped`: shipped and unshipped sets, anchored on `gb`, per
-  GB-end month or for each group of a chosen dimension. Cancelled sets are left
-  out, since they'll never ship, and the page says so. Sets without a GB end
-  come back with a `NULL` month, so the page says how many it leaves out.
+  GB-end month or for each group of a chosen dimension. Cancelled sets will
+  never ship, so groups leave them out. Overall, they come back as one row with
+  a `NULL` month and shipped flag, so the page can say when every matching set
+  was cancelled. Sets without a GB end come back with a `NULL` month, so the
+  page says how many it leaves out.
 - `statistics_year_bounds`: the first and last years with dated sets, or the
   current year when no set is dated later. The year slider spans these, so
   older sets added later widen it without a code change. When both are the same
@@ -181,7 +183,8 @@ live with the shared statistics components, because Shipping uses them too.
 ## Shipping
 
 [Shipping](../src/routes/statistics/shipping) shows how many sets have shipped
-for each GB-end month, as stacked bars or a table, and for each group. Below,
+for each GB-end month, as stacked bars or a table, and for each group. When no
+matching set has a GB end, an empty state replaces the months. Below,
 the Duration components measure time to ship or delay, chosen by the `shipping`
 search param.
 

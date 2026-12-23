@@ -323,13 +323,16 @@ export interface Shipped {
   unshipped: number;
   /** Sets without a GB end, which no month shows. */
   noEnd: number;
+  /** Cancelled sets, which no other count includes. */
+  cancelled: number;
 }
 
-// The generated types miss that sets without a GB end, and every grouped row, have no month.
+// The generated types miss that sets without a GB end, and every grouped row, have no month, and
+// that cancelled sets are neither shipped nor unshipped.
 interface ShippedRow {
   month: string | null;
   group_value: string | null;
-  shipped: boolean;
+  shipped: boolean | null;
   keysets: number;
 }
 
@@ -350,10 +353,14 @@ export function shippedOptions({ supabase, selection }: ShippedOptions) {
         signal,
       )) as Array<ShippedRow>;
       const counts = new Map<string, ShippedMonth>();
-      const totals = { shipped: 0, unshipped: 0, noEnd: 0 };
+      const totals = { shipped: 0, unshipped: 0, noEnd: 0, cancelled: 0 };
       let first: string | undefined;
       let last: string | undefined;
       for (const row of rows) {
+        if (row.shipped === null) {
+          totals.cancelled += row.keysets;
+          continue;
+        }
         totals[row.shipped ? "shipped" : "unshipped"] += row.keysets;
         if (row.month === null) {
           totals.noEnd += row.keysets;

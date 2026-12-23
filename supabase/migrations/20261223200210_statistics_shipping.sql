@@ -126,8 +126,9 @@ $function$;
 --   without a GB end come back with a NULL month.
 --   By group: one row per group and shipped flag, with a NULL month. A set
 --   counts once for each of its groups.
--- A set counts as shipped only when it's marked shipped. Cancelled sets are left
--- out, since they'll never ship.
+-- A set counts as shipped only when it's marked shipped. Cancelled sets will never
+-- ship, so groups leave them out, and overall they come back as one row with a
+-- NULL month and shipped flag.
 CREATE FUNCTION public.statistics_shipped(
   p_group_by text DEFAULT 'none',
   p_from date DEFAULT NULL,
@@ -175,13 +176,16 @@ BEGIN
       p_exclude_designers => p_exclude_designers,
       p_shipped => p_shipped
     )
-    WHERE status <> 'canceled'
   ),
   rows AS (
     SELECT
-      date_trunc('month', selected.gb_end)::date AS month,
+      CASE WHEN selected.status <> 'canceled'
+        THEN date_trunc('month', selected.gb_end)::date
+      END AS month,
       NULL::text AS group_value,
-      coalesce(selected.shipped, false) AS shipped
+      CASE WHEN selected.status <> 'canceled'
+        THEN coalesce(selected.shipped, false)
+      END AS shipped
     FROM selected
     WHERE p_group_by = 'none'
     UNION ALL
@@ -197,7 +201,7 @@ BEGIN
       p_designers => p_designers,
       p_exclude_designers => p_exclude_designers
     ) AS value(group_value)
-    WHERE p_group_by <> 'none'
+    WHERE p_group_by <> 'none' AND selected.status <> 'canceled'
   )
   SELECT rows.month, rows.group_value, rows.shipped, count(*)::integer
   FROM rows
