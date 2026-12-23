@@ -1,5 +1,6 @@
 import { mutationOptions, queryOptions, type QueryClient } from "@tanstack/react-query";
 
+import { catalogueFilterOptions } from "#/routes/(keysets)/(explore)/-queries";
 import { invalidateCatalogueData } from "#/routes/_signed-in/manage/data/-invalidate";
 import { batchQuery } from "#/shared/lib/supabase";
 import type { AppSupabaseClient, Tables } from "#types/supabase";
@@ -31,7 +32,11 @@ export function getAllMaterials(supabase: AppSupabaseClient) {
 
 function invalidateMaterials(client: QueryClient, supabase: AppSupabaseClient) {
   return invalidateCatalogueData(client, {
-    queryKeys: [getAllMaterials(supabase).queryKey, ["profiles"]],
+    queryKeys: [
+      getAllMaterials(supabase).queryKey,
+      catalogueFilterOptions(supabase, "materials").queryKey,
+      ["profiles"],
+    ],
   });
 }
 
