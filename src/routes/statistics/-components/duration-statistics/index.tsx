@@ -286,9 +286,7 @@ function BreakdownCard({
   const help = [
     view === "chart" &&
       plotted.length < groups.length &&
-      (chosen.length > 0
-        ? copy.duration.breakdown.limitedChosen(groupBy, boxPlotLimit)
-        : copy.duration.breakdown.limited(groupBy, plotted.length)),
+      copy.duration.breakdown.limited(groupBy, plotted.length),
     view === "chart" &&
       plotted.some(({ durations }) => (durations.at(-1) ?? 0) > edge) &&
       copy.duration.breakdown.clamped(measure, edge),

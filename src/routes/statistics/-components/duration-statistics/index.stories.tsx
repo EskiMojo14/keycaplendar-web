@@ -165,17 +165,6 @@ export const ChosenGroups = meta.story({
   args: { filters: { profiles: ["KAT", "GMK", "MT3"] } },
 });
 
-/** With more than ten chosen profiles, the box plot shows the first ten chosen, not the largest. */
-export const ManyChosenGroups = meta.story({
-  name: "Many chosen groups",
-  args: { filters: { profiles: profiles.toReversed() } },
-  play: async ({ canvas }) => {
-    await expect(
-      canvas.findByText(/The chart shows up to 10 of the chosen profiles/),
-    ).resolves.toBeVisible();
-  },
-});
-
 /** Every GB ran for between 8 and 13 days, so no length is a whole number of weeks. */
 export const NarrowRange = meta.story({
   name: "Narrow range",
