@@ -5,7 +5,7 @@ import {
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import { CatchBoundary, getRouteApi, type ErrorComponentProps } from "@tanstack/react-router";
-import { startTransition, Suspense, useOptimistic, useState } from "react";
+import { Suspense, useState } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
@@ -17,17 +17,23 @@ import {
 } from "#/routes/statistics/-constants";
 import * as copy from "#/routes/statistics/-copy";
 import {
-  rankedOptions,
   statisticsYearBoundsOptions,
+  timelineGroupsOptions,
   timelineOptions,
-  type RankedGroup,
   type StatisticsFilters,
 } from "#/routes/statistics/-queries";
+import { groupFilterValues } from "#/routes/statistics/-search";
 import {
-  groupFilterSearch,
-  groupFilterValues,
-  withoutGroupFilter,
-} from "#/routes/statistics/-search";
+  TimelineBreakdown,
+  type BreakdownView,
+} from "#/routes/statistics/timelines/-components/timeline-breakdown";
+import {
+  breakdown,
+  breakdownLimit,
+  seriesLabel,
+  type BreakdownPoint,
+  type BreakdownSeries,
+} from "#/routes/statistics/timelines/-components/timeline-breakdown/series";
 import { TimelineHeatmap } from "#/routes/statistics/timelines/-components/timeline-heatmap";
 import {
   heatmapCells,
@@ -44,7 +50,6 @@ import { MdSymbol } from "#/shared/components/symbol";
 
 const bem = BEMHelper("timeline-statistics");
 const rootRouteApi = getRouteApi("__root__");
-const routeApi = getRouteApi("/statistics/timelines/");
 const errorBackdrop = materialShape("Cookie4Sided");
 const emptyBackdrop = materialShape("Puffy");
 
@@ -54,6 +59,11 @@ const monthNames = Array.from({ length: 12 }, (_, month) =>
     Date.UTC(2000, month, 1),
   ),
 );
+const monthYear = new Intl.DateTimeFormat("en-GB", {
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
 const categories = ["gb", "ic"] as const satisfies ReadonlyArray<TimelineCategory>;
 
 export interface TimelineStatisticsProps {
@@ -64,7 +74,7 @@ export interface TimelineStatisticsProps {
   category: TimelineCategory;
 }
 
-/** Sets per month of their group buy or interest check, and the groups with the most sets. */
+/** Sets per month of their group buy or interest check, overall and for each group. */
 export function TimelineStatistics({ category, ...props }: TimelineStatisticsProps) {
   return (
     <div {...bem()}>
@@ -140,25 +150,22 @@ function TimelineData({ filters, years, groupBy, category }: TimelineStatisticsP
   const shownYears = statisticsYears(years, bounds);
   const selection = { ...filters, ...statisticsDateRange(shownYears, bounds) };
   const timeline = useSuspenseQuery(timelineOptions({ supabase, selection, category }));
-  // Every group stays listed, so readers can choose more.
-  const rankedSelection = {
-    ...withoutGroupFilter(groupBy, filters),
-    ...statisticsDateRange(shownYears, bounds),
-  };
-  const ranked = useSuspenseQuery(
-    rankedOptions({ supabase, selection: rankedSelection, groupBy, anchor: category }),
-  );
-  const navigate = routeApi.useNavigate();
-  // Ticks show at once, while the chart waits for the new counts.
-  const [chosen, setChosen] = useOptimistic<ReadonlySet<string>>(
-    new Set(groupFilterValues(groupBy, filters)),
+  const chosen = groupFilterValues(groupBy, filters);
+  const groups = useSuspenseQuery(
+    timelineGroupsOptions({
+      supabase,
+      selection,
+      category,
+      groupBy,
+      limit: breakdownLimit(chosen),
+    }),
   );
   useFetchErrorSnackbar({
-    failed: timeline.isRefetchError || ranked.isRefetchError,
-    errorUpdatedAt: Math.max(timeline.errorUpdatedAt, ranked.errorUpdatedAt),
+    failed: timeline.isRefetchError || groups.isRefetchError,
+    errorUpdatedAt: Math.max(timeline.errorUpdatedAt, groups.errorUpdatedAt),
     message: copy.timelines.refreshError,
     retryLabel: copy.timelines.retry,
-    retry: () => Promise.all([timeline.refetch(), ranked.refetch()]),
+    retry: () => Promise.all([timeline.refetch(), groups.refetch()]),
   });
 
   const dated = timeline.data.months.reduce((sum, { keysets }) => sum + keysets, 0);
@@ -184,42 +191,13 @@ function TimelineData({ filters, years, groupBy, category }: TimelineStatisticsP
         total={total}
         years={shownYears}
       />
-      <Card variant="outlined" {...bem({ element: "card", modifier: "table" })}>
-        <h2>{copy.timelines.ranked.heading(groupBy)}</h2>
-        <p>
-          {copy.timelines.ranked.help(groupBy)} {copy.timelines.ranked.note(groupBy)}
-        </p>
-        <DataTable
-          caption={copy.timelines.ranked.caption(groupBy)}
-          hideCaption
-          data={ranked.data}
-          columns={rankedColumns(groupBy)}
-          options={rankedTableOptions}
-          pageSize={10}
-          stickyHeader
-          selection={{
-            selected: chosen,
-            onSelectedChange: (next) => {
-              startTransition(async () => {
-                setChosen(next);
-                await navigate({
-                  to: "/statistics/timelines",
-                  search: (previous) => ({
-                    ...previous,
-                    ...groupFilterSearch(groupBy, [...next]),
-                  }),
-                  replace: true,
-                  resetScroll: false,
-                }).catch((error: unknown) =>
-                  console.error("Could not filter timeline statistics.", error),
-                );
-              });
-            },
-            label: (group) => copy.timelines.ranked.choose(group.value),
-            allLabel: copy.timelines.ranked.chooseAll(groupBy),
-          }}
-        />
-      </Card>
+      <BreakdownCard
+        category={category}
+        groupBy={groupBy}
+        chosen={chosen.length > 0}
+        years={shownYears}
+        {...breakdown({ rows: groups.data, chosen, years: shownYears })}
+      />
     </>
   );
 }
@@ -317,20 +295,143 @@ const yearColumns = yearHelper.columns([
   }),
 ]);
 
-const rankedHelper = createDataTableColumnHelper<RankedGroup>();
-const rankedTableOptions = {
-  initialState: { sorting: [{ id: "keysets", desc: true }] },
-  getRowId: (group: RankedGroup) => group.value,
+interface BreakdownCardProps {
+  category: TimelineCategory;
+  groupBy: StatisticsGroupBy;
+  /** Whether the reader chose the groups, rather than seeing the largest. */
+  chosen: boolean;
+  years: [number, number];
+  series: ReadonlyArray<BreakdownSeries>;
+  months: ReadonlyArray<Date>;
+  points: ReadonlyArray<BreakdownPoint>;
+}
+
+const breakdownViews = ["bars", "lines", "table"] as const;
+
+function BreakdownCard({
+  category,
+  groupBy,
+  chosen,
+  years,
+  series,
+  months,
+  points,
+}: BreakdownCardProps) {
+  const [view, setView] = useState<BreakdownView | "table">("bars");
+  const named = series.filter(({ group }) => group !== undefined).length;
+  const folded = chosen && series.length > named;
+  return (
+    <Card variant="outlined" {...bem({ element: "card", modifier: view })}>
+      <div {...bem({ element: "header" })}>
+        <div {...bem({ element: "heading" })}>
+          <h2>{copy.timelines.breakdown.heading(groupBy)}</h2>
+          <p>
+            {[
+              copy.timelines.breakdown.help(groupBy, named, chosen),
+              folded && copy.timelines.breakdown.folded(named),
+              copy.timelines.breakdown.note(groupBy),
+            ]
+              .filter(Boolean)
+              .join(" ")}
+          </p>
+        </div>
+        <ButtonGroup
+          variant="connected"
+          size="extra-small"
+          aria-label={copy.timelines.breakdown.views.label}
+          {...bem({ element: "views", modifier: "breakdown" })}
+        >
+          {breakdownViews.map((option) => (
+            <Button
+              key={option}
+              color="outlined"
+              selected={option === view}
+              onClick={() => setView(option)}
+            >
+              {copy.timelines.breakdown.views[option]}
+            </Button>
+          ))}
+        </ButtonGroup>
+      </div>
+      {view === "table" ? (
+        <DataTable
+          caption={copy.timelines.breakdown.caption(category, groupBy)}
+          hideCaption
+          data={breakdownRows(series, points)}
+          columns={breakdownColumns(series)}
+          options={breakdownTableOptions}
+          pageSize={25}
+          stickyHeader
+        />
+      ) : (
+        <TimelineBreakdown
+          category={category}
+          groupBy={groupBy}
+          view={view}
+          series={series}
+          months={months}
+          points={points}
+          yearRange={copy.filters.years.range(...years)}
+        />
+      )}
+    </Card>
+  );
+}
+
+interface BreakdownRow {
+  month: Date;
+  /** Sets for each series, in series order. */
+  counts: Array<number>;
+  total: number;
+}
+
+/** A row for each month with any sets. */
+function breakdownRows(
+  series: ReadonlyArray<BreakdownSeries>,
+  points: ReadonlyArray<BreakdownPoint>,
+): Array<BreakdownRow> {
+  const order = new Map(series.map(({ key }, index) => [key, index]));
+  const rows = new Map<number, BreakdownRow>();
+  for (const point of points) {
+    const time = point.month.getTime();
+    const row = rows.get(time) ?? {
+      month: point.month,
+      counts: series.map(() => 0),
+      total: 0,
+    };
+    row.counts[order.get(point.series) ?? 0] = point.keysets;
+    row.total += point.keysets;
+    rows.set(time, row);
+  }
+  return [...rows.values()].filter((row) => row.total > 0);
+}
+
+const breakdownHelper = createDataTableColumnHelper<BreakdownRow>();
+const breakdownTableOptions = {
+  initialState: { sorting: [{ id: "month", desc: true }] },
 };
 
-function rankedColumns(groupBy: StatisticsGroupBy) {
-  return rankedHelper.columns([
-    rankedHelper.accessor("value", {
-      header: copy.filters.groupBy.options[groupBy],
-      sortFn: "collated",
+function breakdownColumns(series: ReadonlyArray<BreakdownSeries>) {
+  return breakdownHelper.columns([
+    breakdownHelper.accessor((row) => row.month.getTime(), {
+      id: "month",
+      header: copy.timelines.breakdown.month,
+      sortFn: "basic",
+      sortDescFirst: true,
+      cell: (info) => monthYear.format(info.getValue()),
     }),
-    rankedHelper.accessor("keysets", {
-      header: copy.timelines.ranked.sets,
+    ...series.map((entry, index) =>
+      breakdownHelper.accessor((row) => row.counts[index] ?? 0, {
+        id: `series-${index}`,
+        header: seriesLabel(entry),
+        sortFn: "basic",
+        sortDescFirst: true,
+        meta: { numeric: true },
+        cell: (info) => integer.format(info.getValue()),
+      }),
+    ),
+    breakdownHelper.accessor("total", {
+      header: copy.timelines.breakdown.total,
       sortFn: "basic",
       sortDescFirst: true,
       meta: { numeric: true },

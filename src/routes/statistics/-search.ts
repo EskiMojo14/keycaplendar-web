@@ -100,26 +100,3 @@ export function groupFilterValues(groupBy: StatisticsGroupBy, filters: Statistic
   const { values, exclude } = groupFilterKeys[groupBy];
   return exclude && filters[exclude] ? [] : (filters[values] ?? []);
 }
-
-/** Search params that include only these groups, or every group when there are none. */
-export function groupFilterSearch(
-  groupBy: StatisticsGroupBy,
-  values: ReadonlyArray<string>,
-): Partial<StatisticsSearch> {
-  const { values: key, exclude } = groupFilterKeys[groupBy];
-  return {
-    [key]: values.length > 0 ? [...values] : undefined,
-    ...(exclude && { [exclude]: undefined }),
-  };
-}
-
-/** The filters without the grouping's own, so a breakdown can list every group to choose from. */
-export function withoutGroupFilter(
-  groupBy: StatisticsGroupBy,
-  filters: StatisticsFilters,
-): StatisticsFilters {
-  const { values, exclude } = groupFilterKeys[groupBy];
-  const { [values]: _values, ...rest } = filters;
-  if (exclude) delete rest[exclude];
-  return rest;
-}
