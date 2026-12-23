@@ -1,8 +1,8 @@
 -- Sets per month, anchored on their IC or GB launch. A GB launch only known to
 -- the quarter or year has no month: its sets come back with a NULL month, so
 -- charts can say how many they leave out. With a group, a set counts once for
--- each of its groups; groups are ranked by size, and those after the largest
--- p_limit come back with a NULL group_value, to show as "Other".
+-- each of its groups; groups are ranked by their sets with a month, and those
+-- after the largest p_limit come back with a NULL group_value, to show as "Other".
 CREATE FUNCTION public.statistics_timeline(
   p_category text,
   p_group_by text DEFAULT 'none',
@@ -72,13 +72,22 @@ BEGIN
     SELECT bucketed.month, value.group_value
     FROM selected
     JOIN bucketed ON bucketed.id = selected.id
-    CROSS JOIN LATERAL public.statistics_group_values(p_group_by, selected) AS value(group_value)
+    CROSS JOIN LATERAL public.statistics_group_values(
+      p_group_by => p_group_by,
+      p_keyset => selected,
+      p_vendors => p_vendors,
+      p_exclude_vendors => p_exclude_vendors,
+      p_regions => p_regions,
+      p_exclude_regions => p_exclude_regions,
+      p_designers => p_designers,
+      p_exclude_designers => p_exclude_designers
+    ) AS value(group_value)
     WHERE p_group_by <> 'none'
   ),
   ranked AS (
     SELECT
       grouped.group_value,
-      row_number() OVER (ORDER BY count(*) DESC, grouped.group_value) AS rank
+      row_number() OVER (ORDER BY count(grouped.month) DESC, grouped.group_value) AS rank
     FROM grouped
     GROUP BY grouped.group_value
   ),

@@ -1186,11 +1186,17 @@ export type Database = {
       };
       statistics_group_values: {
         Args: {
+          p_designers?: string[];
+          p_exclude_designers?: boolean;
+          p_exclude_regions?: boolean;
+          p_exclude_vendors?: boolean;
           p_group_by: string;
           p_keyset: Omit<
             Database["public"]["Views"]["keysets_with_status"]["Row"],
             Database["public"]["Views"]["keysets_with_status"]["ComputedFields"]
           >;
+          p_regions?: string[];
+          p_vendors?: string[];
         };
         Returns: string[];
       };

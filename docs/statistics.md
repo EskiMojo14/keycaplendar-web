@@ -28,11 +28,17 @@ small typed row set, so generated types stay precise:
   for each group of a chosen dimension. A group buy launch known only to the
   quarter or year has no month, so its sets come back with a `NULL` month and
   the page says how many it leaves out. With `p_limit`, groups past the largest
-  `p_limit` come back with a `NULL` group, shown as Other.
+  `p_limit` come back with a `NULL` group, shown as Other. Only sets with a month
+  count towards a group's size here.
 - `statistics_year_bounds`: the first and last years with dated sets, or the
   current year when no set is dated later. The year slider spans these, so
   older sets added later widen it without a code change. When both are the same
   year, the filter sheet names it instead of showing a slider.
+
+`statistics_group_values` gives the groups a set counts towards. It takes the
+vendor, region and designer filters too, so a breakdown lists only the vendors
+or designers that match them, as Explore does. Pass them from every aggregate
+that groups sets.
 
 A breakdown has a row for each group and status, which can pass the Data API's
 row limit, so [`-queries.ts`](../src/routes/statistics/-queries.ts) pages
