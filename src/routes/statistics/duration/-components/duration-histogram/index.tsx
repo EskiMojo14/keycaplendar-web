@@ -1,0 +1,89 @@
+import { barY, defineChart } from "@tanstack/charts";
+import { Chart } from "@tanstack/charts/react/tooltip";
+import { scaleBand } from "@tanstack/charts/scales/band";
+import { scaleLinear } from "@tanstack/charts/scales/linear";
+import { tooltip } from "@tanstack/charts/tooltip";
+import BEMHelper from "react-bem-helper";
+
+import { ChartTooltipBody } from "#/routes/statistics/-components/chart-tooltip";
+import type { DurationMeasure } from "#/routes/statistics/-constants";
+import * as copy from "#/routes/statistics/-copy";
+import type { HistogramBin } from "#/routes/statistics/duration/-components/duration-statistics/summary";
+
+const bem = BEMHelper("duration-histogram");
+const integer = new Intl.NumberFormat("en-GB");
+
+/** Axis ticks fall on whole weeks for days and quarters for months. */
+const tickStep: Record<DurationMeasure, number> = { gb: 7, ic: 3 };
+
+export interface DurationHistogramProps {
+  measure: DurationMeasure;
+  bins: ReadonlyArray<HistogramBin>;
+  /** The years shown, as text for the chart's name. */
+  yearRange: string;
+}
+
+function binLabel(bin: HistogramBin) {
+  return bin.overflow ? copy.duration.summary.overflow(bin.value) : integer.format(bin.value);
+}
+
+/** How many sets took each length, with the longest gathered into a final bar. */
+export function DurationHistogram({ measure, bins, yearRange }: DurationHistogramProps) {
+  const values = bins.map(({ value }) => value);
+  const labels = new Map(bins.map((bin) => [bin.value, binLabel(bin)]));
+  const definition = defineChart({
+    marks: [
+      barY(bins, {
+        x: "value",
+        y: "keysets",
+        key: "value",
+        fill: "var(--duration-histogram-bar)",
+        inset: 1,
+        radius: 2,
+      }),
+    ],
+    scales: {
+      x: {
+        scale: () => scaleBand<number>().domain(values).padding(0.1),
+        axis: {
+          label: copy.duration.unit(measure),
+          ticks: {
+            values: bins
+              .filter((bin) => bin.overflow || bin.value % tickStep[measure] === 0)
+              .map(({ value }) => value),
+            format: (value: number) => labels.get(value) ?? "",
+          },
+        },
+      },
+      y: {
+        scale: scaleLinear,
+        nice: true,
+        grid: true,
+        axis: { label: copy.duration.summary.sets },
+      },
+    },
+    tooltip: {
+      use: tooltip,
+      content: (focused) => {
+        const bin = focused[0]?.datum;
+        if (!bin) return { title: "", rows: [] };
+        return {
+          title: bin.overflow
+            ? `${copy.duration.value(measure, bin.value)}+`
+            : copy.duration.value(measure, bin.value),
+          rows: [{ label: copy.duration.summary.sets, value: integer.format(bin.keysets) }],
+        };
+      },
+    },
+  });
+  return (
+    <Chart
+      {...bem()}
+      definition={definition}
+      renderTooltipBody={({ content }) => <ChartTooltipBody content={content} />}
+      ariaLabel={copy.duration.summary.chartLabel(measure, yearRange)}
+      ariaDescription={copy.duration.summary.chartDescription}
+      height={260}
+    />
+  );
+}

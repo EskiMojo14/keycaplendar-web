@@ -31,7 +31,7 @@ type SheetProps = ComponentProps<typeof StatisticsFilterSheet>;
 /** Keeps the sheet's choices in state, as the statistics route keeps them in the URL. */
 function FilterSheetStory(args: SheetProps) {
   const [years, setYears] = useState(args.years);
-  const [timeline, setTimeline] = useState(args.timeline);
+  const [choice, setChoice] = useState(args.choice);
   const [groupBy, setGroupBy] = useState(args.groupBy);
   const [filters, setFilters] = useState(args.filters);
   const modified =
@@ -51,10 +51,10 @@ function FilterSheetStory(args: SheetProps) {
             setYears(next);
             args.onYearsChange(next);
           }}
-          timeline={timeline}
-          onTimelineChange={(next) => {
-            setTimeline(next);
-            args.onTimelineChange(next);
+          choice={choice}
+          onChoiceChange={(next) => {
+            setChoice((previous) => previous && { ...previous, value: next });
+            args.onChoiceChange(next);
           }}
           groupBy={groupBy}
           onGroupByChange={(next) => {
@@ -89,7 +89,7 @@ const meta = preview.meta({
     filters: {},
     modified: false,
     onYearsChange: fn(),
-    onTimelineChange: fn(),
+    onChoiceChange: fn(),
     onGroupByChange: fn(),
     onFiltersChange: fn(),
     onReset: fn(),
@@ -210,16 +210,26 @@ export const Modified = meta.story({
 });
 
 /**
- * On Timelines, the sheet also chooses whether to count group buys or interest checks. It's a
- * view setting rather than a filter, so it shows no badge.
+ * Some views also take a choice of what they show, such as Timelines counting group buys or
+ * interest checks. It's a view setting rather than a filter, so it shows no badge.
  */
-export const Timelines = meta.story({
-  args: { timeline: "gb" },
+export const ViewChoice = meta.story({
+  name: "View choice",
+  args: {
+    choice: {
+      heading: "Count sets by",
+      value: "gb",
+      options: [
+        { value: "gb", label: "Group buys", icon: "shopping_cart" },
+        { value: "ic", label: "Interest checks", icon: "forum" },
+      ],
+    },
+  },
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Filter statistics" }));
     const interestChecks = await canvas.findByRole("button", { name: "Interest checks" });
     await userEvent.click(interestChecks);
-    await expect(args.onTimelineChange).toHaveBeenCalledExactlyOnceWith("ic");
+    await expect(args.onChoiceChange).toHaveBeenCalledExactlyOnceWith("ic");
     await expect(interestChecks).toHaveAttribute("aria-pressed", "true");
   },
 });

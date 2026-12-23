@@ -1,0 +1,104 @@
+.duration-statistics {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  &__card {
+    gap: 12px;
+
+    h2 {
+      margin: 0;
+      font: var(--md-sys-typescale-title-large);
+      letter-spacing: var(--md-sys-typescale-title-large-letter-spacing);
+    }
+
+    p {
+      margin: 0;
+      color: var(--card-supporting-color);
+    }
+
+    /* Tables run to the card's edges, so the card is their only container. Cells keep their own
+       16px inset, which lines them up with the card's text. */
+    > .data-table {
+      --data-table-container-color: var(--card-container-color);
+      /* Rows scroll beneath the sticky header within roughly the window's visible content. */
+      --data-table-max-block-size: max(320px, 100dvh - 20rem);
+
+      margin: 0 -16px -16px;
+      max-inline-size: none;
+      border: 0;
+      border-radius: 0;
+    }
+  }
+
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    justify-content: space-between;
+    gap: 12px 16px;
+  }
+
+  &__views {
+    flex: none;
+    inline-size: max-content;
+
+    /* Connected groups share their width evenly, which would squeeze the longer labels. */
+    > .button {
+      flex: none;
+    }
+  }
+
+  &__heading {
+    flex: 1 1 240px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-inline-size: 0;
+  }
+
+  &__figures {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+    gap: 8px;
+    margin: 0;
+  }
+
+  &__figure {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-inline-size: 0;
+    padding: 12px 16px;
+    border-radius: var(--md-sys-shape-medium);
+    background-color: var(--md-sys-color-surface-container-high);
+
+    > dd {
+      margin: 0;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  &__figure-label {
+    color: var(--md-sys-color-on-surface-variant);
+    font: var(--md-sys-typescale-title-small);
+    letter-spacing: var(--md-sys-typescale-title-small-letter-spacing);
+  }
+
+  &__figure-value {
+    color: var(--md-sys-color-on-surface);
+    font: var(--md-sys-typescale-title-large);
+    letter-spacing: var(--md-sys-typescale-title-large-letter-spacing);
+  }
+
+  &__note {
+    font: var(--md-sys-typescale-body-small);
+    letter-spacing: var(--md-sys-typescale-body-small-letter-spacing);
+  }
+
+  &__loading {
+    display: grid;
+    place-items: center;
+    padding: 48px;
+  }
+}

@@ -1,6 +1,6 @@
 import { pluralise } from "#/utils";
 
-import type { StatisticsGroupBy, Tab, TimelineCategory } from "./-constants";
+import type { DurationMeasure, StatisticsGroupBy, Tab, TimelineCategory } from "./-constants";
 import type { KeysetStatus } from "./-queries";
 
 export const title = "Statistics";
@@ -226,5 +226,88 @@ export const timelines = {
     share: "Share",
     month: "Month",
     total: "Total",
+  },
+};
+
+const durationHeadings: Record<DurationMeasure, string> = {
+  gb: "GB length",
+  ic: "Time from IC to GB",
+};
+
+const decimal = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 1 });
+
+/** A duration with its unit: days for GB length, months for IC to GB. */
+function durationValue(measure: DurationMeasure, value: number) {
+  const unit = measure === "gb" ? "day" : "month";
+  return pluralise`${decimal.format(value)} ${[value, unit]}`;
+}
+
+export const duration = {
+  loading: "Loading duration statistics",
+  error: "Could not load duration statistics",
+  refreshError: "Could not refresh duration statistics.",
+  retry: "Retry",
+  empty: "No sets match these filters",
+  emptyHelp: "Try more years or fewer filters.",
+  measures: {
+    label: "Measure",
+    options: {
+      gb: { label: "GB length", icon: "timer" },
+      ic: { label: "IC to GB", icon: "hourglass_top" },
+    } satisfies Record<DurationMeasure, { label: string; icon: string }>,
+  },
+  value: durationValue,
+  /** A unit on its own, for an axis or column. */
+  unit: (measure: DurationMeasure) => (measure === "gb" ? "Days" : "Months"),
+  summary: {
+    heading: (measure: DurationMeasure) => durationHeadings[measure],
+    total: (keysets: number) => pluralise`${integer.format(keysets)} ${[keysets, "set"]}`,
+    unmeasured: (measure: DurationMeasure, keysets: number) =>
+      measure === "gb"
+        ? pluralise`${integer.format(keysets)} ${[keysets, "set isn't", "sets aren't"]} shown, because ${[keysets, "its", "their"]} launch day or end date isn't known, or ${[keysets, "it was", "they were"]} cancelled.`
+        : pluralise`${integer.format(keysets)} ${[keysets, "launch is", "launches are"]} only known to the quarter or year, so ${[keysets, "it isn't", "they aren't"]} shown.`,
+    figures: "Averages",
+    mean: "Mean",
+    median: "Median",
+    mode: "Mode",
+    range: "Range",
+    deviation: "Standard deviation",
+    rangeValue: (measure: DurationMeasure, min: number, max: number) =>
+      min === max
+        ? durationValue(measure, min)
+        : `${decimal.format(min)}–${durationValue(measure, max)}`,
+    chartLabel: (measure: DurationMeasure, years: string) =>
+      `${durationHeadings[measure]}, ${years}`,
+    chartDescription: "Each bar is a length, as tall as the number of sets that took it.",
+    /** The final bar, which gathers the longest durations. */
+    overflow: (value: number) => `${integer.format(value)}+`,
+    sets: "Sets",
+  },
+  breakdown: {
+    heading: (measure: DurationMeasure, groupBy: StatisticsGroupBy) =>
+      `${durationHeadings[measure]} by ${groupSingulars[groupBy]}`,
+    /** Shown when the chart leaves groups to the table. */
+    limited: (groupBy: StatisticsGroupBy, shown: number) =>
+      `The chart shows the ${shown} ${groupPlurals[groupBy]} with the most sets; the table lists them all.`,
+    note: (groupBy: StatisticsGroupBy) => groupNotes[groupBy],
+    /** Shown when sets past the axis's end are drawn at its edge. */
+    clamped: (measure: DurationMeasure, edge: number) =>
+      `Sets taking ${durationValue(measure, edge)} or more sit at the right edge.`,
+    views: {
+      label: "View",
+      options: {
+        chart: { label: "Chart", icon: "candlestick_chart" },
+        table: { label: "Table", icon: "table" },
+      },
+    },
+    chartLabel: (measure: DurationMeasure, groupBy: StatisticsGroupBy, years: string) =>
+      `${durationHeadings[measure]} by ${groupSingulars[groupBy]}, ${years}`,
+    chartDescription:
+      "Each row is a group. Its box spans the middle half of its sets, with a line at the median. Whiskers reach the furthest sets within one and a half box lengths, and dots mark sets beyond them.",
+    caption: (measure: DurationMeasure, groupBy: StatisticsGroupBy) =>
+      `${durationHeadings[measure]} for each ${groupSingulars[groupBy]}`,
+    sets: "Sets",
+    quartiles: "Middle half",
+    outlier: "Outlier",
   },
 };

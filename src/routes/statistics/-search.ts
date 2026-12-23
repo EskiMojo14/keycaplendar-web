@@ -1,8 +1,10 @@
 import * as v from "valibot";
 
 import {
+  defaultDurationMeasure,
   defaultStatisticsGroupBy,
   defaultTimelineCategory,
+  durationMeasureSchema,
   statisticsDateRange,
   statisticsGroupBySchema,
   statisticsYears,
@@ -30,6 +32,11 @@ export const statisticsSearchSchema = v.looseObject({
   timeline: v.fallback(
     v.optional(timelineCategorySchema, defaultTimelineCategory),
     defaultTimelineCategory,
+  ),
+  /** What Duration measures, a view setting rather than a filter. */
+  duration: v.fallback(
+    v.optional(durationMeasureSchema, defaultDurationMeasure),
+    defaultDurationMeasure,
   ),
   profiles: v.fallback(v.optional(filterSelectionSchema), undefined),
   cherry: v.fallback(v.optional(v.literal(true)), undefined),
