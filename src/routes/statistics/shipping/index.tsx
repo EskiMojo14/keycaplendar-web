@@ -55,11 +55,14 @@ export const Route = createFileRoute("/statistics/shipping/")({
         }),
       });
     };
-    await preload().catch((error: unknown) => {
+    const loading = preload().catch((error: unknown) => {
       console.error("Could not preload shipping statistics.", error);
       // The statistics boundaries retry in the browser, so later visitors must not share this render.
       preventSharedCaching();
     });
+    // Browser loads must not wait: the filter sheet shows a change only once the navigation commits,
+    // and the statistics boundary shows its own loading indicator.
+    if (typeof window === "undefined") await loading;
   },
   head: () => {
     const metadata = pageMetadata({
