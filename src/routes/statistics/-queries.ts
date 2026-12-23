@@ -2,7 +2,7 @@ import { queryOptions } from "@tanstack/react-query";
 
 import type { AppSupabaseClient, Database } from "#types/supabase";
 
-import type { StatisticsGroupBy } from "./-constants";
+import type { StatisticsGroupBy, StatisticsYearBounds } from "./-constants";
 
 export interface StatisticsFilters {
   profiles?: Array<string>;
@@ -19,17 +19,20 @@ export interface StatisticsFilters {
 }
 
 export interface StatisticsSelection extends StatisticsFilters {
-  /** The first anchor date included, as an ISO date, or `undefined` for every set. */
+  /** The first anchor date included, as an ISO date, or `undefined` for no lower bound. */
   from?: string;
+  /** The first anchor date excluded, as an ISO date, or `undefined` for no upper bound. */
+  to?: string;
 }
 
 export type KeysetStatus = Database["public"]["Enums"]["keyset_status"];
 
 export const statisticsQueryRoot = "statistics";
 
-function filterArgs({ from, ...filters }: StatisticsSelection) {
+function filterArgs({ from, to, ...filters }: StatisticsSelection) {
   return {
     p_from: from,
+    p_to: to,
     p_profiles: filters.profiles,
     p_cherry: filters.cherry ?? false,
     p_materials: filters.materials,
@@ -42,6 +45,21 @@ function filterArgs({ from, ...filters }: StatisticsSelection) {
     p_exclude_designers: filters.excludeDesigners ?? false,
     p_shipped: filters.shipped,
   };
+}
+
+/** The years statistics can cover. They only change when sets are added or redated. */
+export function statisticsYearBoundsOptions(supabase: AppSupabaseClient) {
+  return queryOptions({
+    queryKey: [statisticsQueryRoot, "year-bounds"] as const,
+    queryFn: async ({ signal }): Promise<StatisticsYearBounds> => {
+      const { data, error } = await supabase
+        .rpc("statistics_year_bounds")
+        .abortSignal(signal)
+        .single();
+      if (error) throw error;
+      return { min: data.first_year, max: data.last_year };
+    },
+  });
 }
 
 export interface StatusCount {

@@ -1,12 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import * as copy from "#/routes/statistics/-copy";
-import { statusGroupsOptions, statusTotalsOptions } from "#/routes/statistics/-queries";
-import { selectionFromSearch } from "#/routes/statistics/-search";
+import {
+  statisticsYearBoundsOptions,
+  statusGroupsOptions,
+  statusTotalsOptions,
+} from "#/routes/statistics/-queries";
+import { filtersFromSearch, selectionFromSearch } from "#/routes/statistics/-search";
 import { StatusStatistics } from "#/routes/statistics/status/-components/status-statistics";
 import { preventSharedCaching } from "#/shared/lib/html-cache";
 import { pageMetadata } from "#/shared/lib/metadata";
-import { currentUtcDate, useUtcToday } from "#/shared/lib/utc-today";
+import { currentUtcDate } from "#/shared/lib/utc-today";
 import { promiseAllKeyed } from "#/utils";
 
 import catalogueFilterCss from "#/routes/(keysets)/-components/catalogue-filter/index.css?url";
@@ -18,17 +22,24 @@ import filterControlsCss from "#/shared/components/filter-controls/index.css?url
 export const Route = createFileRoute("/statistics/status/")({
   loaderDeps: ({ search }) => search,
   loader: async ({ context: { queryClient, supabase }, deps }) => {
-    const selection = selectionFromSearch(deps, currentUtcDate());
-    await promiseAllKeyed({
-      totals: queryClient.query({
-        ...statusTotalsOptions({ supabase, selection }),
+    const preload = async () => {
+      const bounds = await queryClient.query({
+        ...statisticsYearBoundsOptions(supabase),
         staleTime: "static",
-      }),
-      groups: queryClient.query({
-        ...statusGroupsOptions({ supabase, selection, groupBy: deps.groupBy }),
-        staleTime: "static",
-      }),
-    }).catch((error: unknown) => {
+      });
+      const selection = selectionFromSearch(deps, bounds, currentUtcDate());
+      await promiseAllKeyed({
+        totals: queryClient.query({
+          ...statusTotalsOptions({ supabase, selection }),
+          staleTime: "static",
+        }),
+        groups: queryClient.query({
+          ...statusGroupsOptions({ supabase, selection, groupBy: deps.groupBy }),
+          staleTime: "static",
+        }),
+      });
+    };
+    await preload().catch((error: unknown) => {
       console.error("Could not preload status statistics.", error);
       // The statistics boundary retries in the browser, so later visitors must not share this render.
       preventSharedCaching();
@@ -55,8 +66,11 @@ export const Route = createFileRoute("/statistics/status/")({
 // oxlint-disable-next-line react/only-export-components
 function StatusRoute() {
   const search = Route.useSearch();
-  const today = useUtcToday();
   return (
-    <StatusStatistics selection={selectionFromSearch(search, today)} groupBy={search.groupBy} />
+    <StatusStatistics
+      filters={filtersFromSearch(search)}
+      years={{ from: search.from, to: search.to }}
+      groupBy={search.groupBy}
+    />
   );
 }
