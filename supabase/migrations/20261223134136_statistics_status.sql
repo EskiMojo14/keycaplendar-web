@@ -135,11 +135,12 @@ REVOKE ALL ON FUNCTION public.statistics_group_values(text, public.keysets_with_
 GRANT EXECUTE ON FUNCTION public.statistics_group_values(text, public.keysets_with_status) TO anon, authenticated, postgres, service_role;
 
 -- Sets per status, anchored on their GB launch, or their IC when they have not
--- launched. With a group, only the largest p_limit groups are returned, and
--- group_keysets counts each group's sets across every status.
+-- launched. With a group, groups come largest first, limited to the largest
+-- p_limit when given, and group_keysets counts each group's sets across every
+-- status.
 CREATE FUNCTION public.statistics_status(
   p_group_by text DEFAULT 'none',
-  p_limit integer DEFAULT 10,
+  p_limit integer DEFAULT NULL,
   p_from date DEFAULT NULL,
   p_to date DEFAULT NULL,
   p_profiles text[] DEFAULT NULL,
@@ -162,7 +163,7 @@ AS $function$
 BEGIN
   IF p_group_by IS NULL
     OR p_group_by NOT IN ('none', 'profile', 'designer', 'vendor', 'manufacturer', 'material')
-    OR p_limit IS NULL OR p_limit < 1
+    OR p_limit < 1
   THEN
     RAISE EXCEPTION 'Invalid statistics selection' USING ERRCODE = '22023';
   END IF;
