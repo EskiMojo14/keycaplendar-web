@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(35);
+SELECT plan(36);
 
 INSERT INTO public.profiles (name) VALUES ('Statistics Test');
 INSERT INTO public.manufacturers (name) VALUES ('Statistics Maker');
@@ -272,6 +272,16 @@ SELECT results_eq(
     WHERE month IS NULL$$,
   $$VALUES ('stats-one', false, 1), ('stats-one', true, 1), ('stats-two', false, 1), ('stats-two', true, 1)$$,
   'grouped shipping counts a set once for each of its groups'
+);
+
+SELECT results_eq(
+  $$SELECT DISTINCT group_value
+    FROM public.statistics_shipped(
+      'vendor', p_profiles => ARRAY['Statistics Test'],
+      p_vendors => ARRAY['Stats Vendor B'], p_exclude_vendors => true
+    )$$,
+  ARRAY['Stats Vendor A'],
+  'an excluded vendor is left out of grouped shipping for sets others also sell'
 );
 
 SELECT throws_ok(
