@@ -441,22 +441,19 @@ catalogueTest(
     const detailPath = `/keysets/${keyset.id}/${encodeURIComponent(keyset.name)}`;
     await page.goto(searchPath);
     const appBar = await page.getByRole("banner").elementHandle();
-    const footer = await page.getByRole("contentinfo").elementHandle();
     const preferences = await page.getByRole("button", { name: "Preferences" }).elementHandle();
-    if (!appBar || !footer || !preferences) throw new Error("Application shell unavailable.");
+    if (!appBar || !preferences) throw new Error("Application shell unavailable.");
     const card = page.getByRole("article", { name: keyset.name });
     await card.click({ position: { x: 40, y: 40 } });
     await expect(page).toHaveURL(detailPath);
     // Wait for the detail heading: until the detail renders, result cards also show designers.
     await expect(page.getByRole("heading", { name: keyset.name, level: 1 })).toBeVisible();
     expect(await appBar.evaluate((element) => element.isConnected)).toBe(true);
-    expect(await footer.evaluate((element) => element.isConnected)).toBe(true);
     expect(await preferences.evaluate((element) => element.isConnected)).toBe(true);
     await expect(page.getByText(designer, { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Go back" }).click();
     await expect(page).toHaveURL(searchPath);
     expect(await appBar.evaluate((element) => element.isConnected)).toBe(true);
-    expect(await footer.evaluate((element) => element.isConnected)).toBe(true);
     expect(await preferences.evaluate((element) => element.isConnected)).toBe(true);
     const link = page.getByRole("link", { name: keyset.name, exact: true });
     await link.focus();

@@ -2,7 +2,7 @@
 
 From 905px, pages whose content scrolls beside the app bar and tabs place it in
 a pane: a rounded `surface` pane over a `surface-container` page. The pane fills
-the window above the footer and scrolls on its own, so the tabs, app bar and
+the window below the tabs and scrolls on its own, so the tabs, app bar and
 any filter sheet stay put. The tab divider is dropped, as the pane's edge
 separates the content from the tabs. Below 905px the page scrolls as usual.
 Explore, Search, My Sets and Statistics use one.
@@ -14,8 +14,17 @@ Give the scrolling element the `pane` class and set its
 ```tsx
 <div className="explore-page__content pane" data-scroll-restoration-id={paneScrollId}>
   {children}
+  <PaneFooter />
 </div>
 ```
+
+End the pane with
+[`PaneFooter`](../src/shared/components/pane/footer.tsx). From 905px the site
+footer is the last thing in the pane, pushed to its bottom when the content is
+short, and the layout's own footer is hidden. Below 905px the pane footer is
+hidden and the layout's footer shows instead. When `TabPanels` is the pane, pass
+the footer as its `footer` prop, so it spans the pane rather than the route
+panel's inset content.
 
 The router resets the pane when a navigation resets scroll, and restores its
 position on history navigation. A page has at most one pane. The
