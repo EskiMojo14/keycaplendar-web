@@ -1,0 +1,37 @@
+.catalogue-filter {
+  &__list {
+    display: grid;
+    gap: 16px;
+
+    > hr {
+      margin: 0;
+      margin-inline-start: 16px;
+      border: 0;
+      border-block-start: 1px solid var(--md-sys-color-outline-variant);
+    }
+  }
+
+  &__group {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  &__label {
+    margin: 0 0 8px;
+    font: var(--md-sys-typescale-title-small);
+    letter-spacing: var(--md-sys-typescale-title-small-letter-spacing);
+  }
+
+  &__mode-group {
+    display: grid;
+    justify-items: start;
+  }
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+}

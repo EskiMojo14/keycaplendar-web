@@ -1,8 +1,4 @@
-import {
-  QueryErrorResetBoundary,
-  useQueryErrorResetBoundary,
-  useSuspenseQuery,
-} from "@tanstack/react-query";
+import { QueryErrorResetBoundary, useSuspenseQuery } from "@tanstack/react-query";
 import { CatchBoundary, getRouteApi, type ErrorComponentProps } from "@tanstack/react-router";
 import { Suspense } from "react";
 import BEMHelper from "react-bem-helper";
@@ -12,11 +8,16 @@ import { colourValueSchema } from "#/routes/(keysets)/(explore)/-colour-filter";
 import { exploreSortDefaults, type Tab } from "#/routes/(keysets)/(explore)/-constants";
 import * as copy from "#/routes/(keysets)/(explore)/-copy";
 import {
-  catalogueFilterOptions,
   catalogueColourOptions,
   type ExploreSavedCategory,
-  type FilterKind,
 } from "#/routes/(keysets)/(explore)/-queries";
+import {
+  CatalogueFilter,
+  CatalogueFilterList,
+  FilterError,
+  ShippingFilter,
+} from "#/routes/(keysets)/-components/catalogue-filter";
+import * as filterCopy from "#/routes/(keysets)/-components/catalogue-filter/copy";
 import {
   keysetGroupingOptions,
   type KeysetGrouping,
@@ -29,12 +30,9 @@ import { Button } from "#/shared/components/buttons/button";
 import { ButtonGroup } from "#/shared/components/buttons/button-group";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { FilterChip } from "#/shared/components/chip";
-import { FilterControls } from "#/shared/components/filter-controls";
 import { SideSheet } from "#/shared/components/side-sheet";
 import { SortControls, type SortSelection } from "#/shared/components/sort-modal";
 import { MdSymbol } from "#/shared/components/symbol";
-import { CherriesSymbol } from "#/shared/components/symbol/cherries";
-import { ShippingOffSymbol } from "#/shared/components/symbol/shipping-off";
 import { AutocompleteField } from "#/shared/components/text-field/autocomplete-field";
 import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
 import {
@@ -214,7 +212,7 @@ export function ExploreFilterDrawer({
       </section>
       <section {...bem({ element: "section" })}>
         <h2>{copy.filters.filter.heading}</h2>
-        <div {...bem({ element: "filters" })}>
+        <CatalogueFilterList>
           {account && (
             <>
               <fieldset {...bem({ element: "chip-group" })}>
@@ -264,27 +262,7 @@ export function ExploreFilterDrawer({
             onEveryColourChange={onEveryColourChange}
           />
           <hr aria-hidden="true" />
-          <fieldset {...bem({ element: "chip-group" })}>
-            <legend {...bem({ element: "filter-label" })}>{copy.filters.filter.shipping}</legend>
-            <div {...bem({ element: "chips" })}>
-              <FilterChip
-                type="button"
-                selected={shipped === true}
-                icon={<MdSymbol>local_shipping</MdSymbol>}
-                onClick={() => onShippedChange(shipped === true ? undefined : true)}
-              >
-                {copy.filters.filter.shipped}
-              </FilterChip>
-              <FilterChip
-                type="button"
-                selected={shipped === false}
-                icon={<ShippingOffSymbol />}
-                onClick={() => onShippedChange(shipped === false ? undefined : false)}
-              >
-                {copy.filters.filter.unshipped}
-              </FilterChip>
-            </div>
-          </fieldset>
+          <ShippingFilter shipped={shipped} onShippedChange={onShippedChange} />
           <hr aria-hidden="true" />
           <CatalogueFilter
             kind="designers"
@@ -312,7 +290,7 @@ export function ExploreFilterDrawer({
             onExcludeChange={onExcludeVendorsChange}
             icon={<MdSymbol>store</MdSymbol>}
           />
-        </div>
+        </CatalogueFilterList>
       </section>
     </SideSheet>
   );
@@ -332,7 +310,7 @@ function ColourFilter(props: ColourFilterProps) {
           errorComponent={ColoursError}
           onCatch={(error) => console.error("Could not load colour filters.", error)}
         >
-          <Suspense fallback={<p>{copy.filters.filter.loading(copy.filters.filter.colours)}</p>}>
+          <Suspense fallback={<p>{filterCopy.loading(copy.filters.filter.colours)}</p>}>
             <ColourFilterData {...props} />
           </Suspense>
         </CatchBoundary>
@@ -356,8 +334,8 @@ function ColourFilterData({
   useFetchErrorSnackbar({
     failed: result.isRefetchError,
     errorUpdatedAt: result.errorUpdatedAt,
-    message: copy.filters.filter.refreshError(copy.filters.filter.colours),
-    retryLabel: copy.filters.filter.retry,
+    message: filterCopy.refreshError(copy.filters.filter.colours),
+    retryLabel: filterCopy.retry,
     retry: result.refetch,
   });
   const known = new Set(result.data.map((option) => option.value));
@@ -421,181 +399,4 @@ function ColourFilterData({
       </Button>
     </div>
   );
-}
-
-const filterErrors = {
-  designers: DesignersError,
-  materials: MaterialsError,
-  profiles: ProfilesError,
-  regions: RegionsError,
-  vendors: VendorsError,
-};
-
-interface CatalogueFilterProps {
-  kind: FilterKind;
-  value?: ReadonlyArray<string>;
-  onChange: (value: ReadonlyArray<string> | undefined) => void;
-  cherry?: boolean;
-  onCherryChange?: (cherry: boolean) => void;
-  exclude?: boolean;
-  onExcludeChange?: (exclude: boolean) => void;
-  icon?: React.ReactNode;
-}
-
-function CatalogueFilter(props: CatalogueFilterProps) {
-  const label = copy.filters.filter[props.kind];
-  return (
-    <QueryErrorResetBoundary>
-      {() => (
-        <CatchBoundary
-          getResetKey={() => props.kind}
-          errorComponent={filterErrors[props.kind]}
-          onCatch={(error) => console.error(`Could not load ${props.kind} filters.`, error)}
-        >
-          <Suspense fallback={<p>{copy.filters.filter.loading(label)}</p>}>
-            <CatalogueFilterData {...props} />
-          </Suspense>
-        </CatchBoundary>
-      )}
-    </QueryErrorResetBoundary>
-  );
-}
-
-function ProfilesError({ reset }: ErrorComponentProps) {
-  return <FilterError reset={reset} label={copy.filters.filter.profiles} />;
-}
-
-function MaterialsError({ reset }: ErrorComponentProps) {
-  return <FilterError reset={reset} label={copy.filters.filter.materials} />;
-}
-
-function DesignersError({ reset }: ErrorComponentProps) {
-  return <FilterError reset={reset} label={copy.filters.filter.designers} />;
-}
-
-function RegionsError({ reset }: ErrorComponentProps) {
-  return <FilterError reset={reset} label={copy.filters.filter.regions} />;
-}
-
-function VendorsError({ reset }: ErrorComponentProps) {
-  return <FilterError reset={reset} label={copy.filters.filter.vendors} />;
-}
-
-interface FilterErrorProps {
-  reset: () => void;
-  label: string;
-}
-
-function FilterError({ reset, label }: FilterErrorProps) {
-  const queryReset = useQueryErrorResetBoundary();
-  return (
-    <div>
-      <p>{copy.filters.filter.error(label)}</p>
-      <Button
-        color="text"
-        onClick={() => {
-          queryReset.reset();
-          reset();
-        }}
-      >
-        {copy.filters.filter.retry}
-      </Button>
-    </div>
-  );
-}
-
-function CatalogueFilterData({
-  kind,
-  value,
-  onChange,
-  cherry,
-  onCherryChange,
-  exclude = false,
-  onExcludeChange,
-  icon,
-}: CatalogueFilterProps) {
-  const { supabase } = rootRouteApi.useRouteContext();
-  const label = copy.filters.filter[kind];
-  const result = useSuspenseQuery(catalogueFilterOptions(supabase, kind));
-  useFetchErrorSnackbar({
-    failed: result.isRefetchError,
-    errorUpdatedAt: result.errorUpdatedAt,
-    message: copy.filters.filter.refreshError(label),
-    retryLabel: copy.filters.filter.retry,
-    retry: result.refetch,
-  });
-  const selected =
-    cherry && value === undefined
-      ? result.data
-          .filter((option) => "cherry" in option && option.cherry)
-          .map((option) => option.value)
-      : value;
-  const controlSelection = mapFilterSelection(selected, exclude);
-  const knownValues = new Set(result.data.map((option) => option.value));
-  const unavailable = selected?.filter((item) => !knownValues.has(item)) ?? [];
-  const options = [...result.data, ...unavailable.map((item) => ({ value: item, label: item }))];
-  return (
-    <>
-      {onExcludeChange && (
-        <div {...bem({ element: "mode-group" })}>
-          <h3 {...bem({ element: "filter-label" })}>{label}</h3>
-          <ButtonGroup
-            variant="connected"
-            size="small"
-            aria-label={copy.filters.filter.selectionMode(label)}
-          >
-            <Button
-              type="button"
-              color="tonal"
-              aria-label={copy.filters.filter.includeMode(label)}
-              icon={<MdSymbol>check_circle</MdSymbol>}
-              selected={!exclude}
-              onClick={() => onExcludeChange(false)}
-            >
-              {copy.filters.filter.include}
-            </Button>
-            <Button
-              type="button"
-              color="tonal"
-              aria-label={copy.filters.filter.excludeMode(label)}
-              icon={<MdSymbol>block</MdSymbol>}
-              selected={exclude}
-              onClick={() => onExcludeChange(true)}
-            >
-              {copy.filters.filter.exclude}
-            </Button>
-          </ButtonGroup>
-        </div>
-      )}
-      <FilterControls
-        label={label}
-        options={options}
-        value={controlSelection}
-        onChange={(next) => onChange(mapFilterSelection(next, exclude))}
-        icon={icon}
-      />
-      {kind === "profiles" && onCherryChange && (
-        <Button
-          type="button"
-          size="small"
-          color="tonal"
-          icon={<CherriesSymbol />}
-          selected={Boolean(cherry)}
-          onClick={() => onCherryChange(!cherry)}
-        >
-          {copy.filters.filter.anyCherry}
-        </Button>
-      )}
-    </>
-  );
-}
-
-function mapFilterSelection(
-  selection: ReadonlyArray<string> | undefined,
-  exclude: boolean,
-): ReadonlyArray<string> | undefined {
-  if (!exclude) return selection;
-  if (selection === undefined) return [];
-  if (selection.length === 0) return undefined;
-  return selection;
 }
