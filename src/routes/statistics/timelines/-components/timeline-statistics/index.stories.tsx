@@ -1,10 +1,12 @@
 import { createClient } from "@supabase/supabase-js";
-import { QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { http, HttpResponse } from "msw";
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { Provider } from "react-redux";
-import { expect } from "storybook/test";
+import { expect, waitFor } from "storybook/test";
 
+import { Button } from "#/shared/components/buttons/button";
+import { SnackbarHost } from "#/shared/components/snackbar";
 import { makeQueryClient } from "#/shared/lib/query";
 import { makeStore } from "#/shared/store";
 import preview from "#storybook/preview";
@@ -83,6 +85,17 @@ const timelineHandler = http.post<never, TimelineArgs>(endpoint, async ({ reques
     }),
   );
 });
+
+function RefreshableStatistics(props: ComponentProps<typeof TimelineStatistics>) {
+  const queryClient = useQueryClient();
+  return (
+    <>
+      <Button onClick={() => void queryClient.invalidateQueries()}>Refresh statistics</Button>
+      <TimelineStatistics {...props} />
+      <SnackbarHost />
+    </>
+  );
+}
 
 const meta = preview.meta({
   title: "Features/Statistics/Timelines",
@@ -180,6 +193,36 @@ export const TableLoadError = meta.story({
     msw.use(timelineHandler);
     await userEvent.click(retry);
     await expect(canvas.findByText(/ sets in June 2021\.$/)).resolves.toBeVisible();
+  },
+});
+
+/** The table's rows fail to refresh. Once dismissed, the error stays away as months are picked. */
+export const TableRefreshError = meta.story({
+  name: "Table refresh error",
+  render: (args) => <RefreshableStatistics {...args} />,
+  play: async ({ canvas, userEvent, msw }) => {
+    const [, breakdownTable] = await canvas.findAllByRole("button", { name: "Table" });
+    await userEvent.click(breakdownTable!);
+    await canvas.findByText(/ sets in June 2021\.$/);
+
+    msw.use(
+      http.post<never, TimelineArgs>(endpoint, async ({ request }) => {
+        const { p_group_by: groupBy, p_limit: limit } = await request.clone().json();
+        // Only the table asks for every group.
+        if (groupBy === undefined || limit !== undefined) return undefined;
+        return HttpResponse.json({ message: "Unavailable" }, { status: 503 });
+      }),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Refresh statistics" }));
+    const message = "Could not refresh timeline statistics.";
+    await waitFor(() => expect(canvas.getByText(message)).toBeVisible());
+    await userEvent.click(canvas.getByRole("button", { name: "Dismiss notification" }));
+    await waitFor(() => expect(canvas.queryByText(message)).not.toBeInTheDocument());
+
+    await userEvent.click(canvas.getByRole("combobox", { name: "Month" }));
+    await userEvent.click(await canvas.findByRole("option", { name: "March" }));
+    await expect(canvas.findByText(/ sets? in March 2021\.$/)).resolves.toBeVisible();
+    await expect(canvas.queryByText(message)).not.toBeInTheDocument();
   },
 });
 

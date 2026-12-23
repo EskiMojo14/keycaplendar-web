@@ -452,7 +452,8 @@ function BreakdownTable({ category, groupBy, selection, chosen, totals }: Breakd
     errorUpdatedAt: groups.errorUpdatedAt,
     message: copy.timelines.refreshError,
     retryLabel: copy.timelines.retry,
-    retry: () => groups.refetch(),
+    // Stable between renders, so picking a month doesn't report the failure again.
+    retry: groups.refetch,
   });
   const [picked, setPicked] = useState<PickedMonth>();
   // Opens on the busiest month, until the reader picks another.
