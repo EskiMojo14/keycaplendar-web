@@ -134,10 +134,17 @@ export function monthBreakdown({ rows, chosen, month }: MonthBreakdownOptions) {
   return { groups, total };
 }
 
-/** The latest month with any sets, as `YYYY-MM`, if there is one. */
-export function latestMonth(rows: ReadonlyArray<TimelineGroupMonth>) {
-  return rows.reduce<string | undefined>((latest, { month, keysets }) => {
+/**
+ * The month a breakdown opens on, as `YYYY-MM`: the current month if it has sets, otherwise the
+ * latest month that does. Undefined when no month has sets.
+ */
+export function defaultMonth(rows: ReadonlyArray<TimelineGroupMonth>, current: string) {
+  let latest: string | undefined;
+  for (const { month, keysets } of rows) {
+    if (keysets === 0) continue;
     const key = month.slice(0, 7);
-    return keysets > 0 && (latest === undefined || key > latest) ? key : latest;
-  }, undefined);
+    if (key === current) return current;
+    if (latest === undefined || key > latest) latest = key;
+  }
+  return latest;
 }
