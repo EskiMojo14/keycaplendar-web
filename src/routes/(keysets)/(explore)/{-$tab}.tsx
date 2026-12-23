@@ -24,6 +24,7 @@ import { defaultExploreSortDir, exploreSortDefaults, panelId, tabsSchema } from 
 import * as copy from "./-copy";
 import { exploreKeysetsOptions } from "./-queries";
 
+import catalogueFilterCss from "#/routes/(keysets)/-components/catalogue-filter/index.css?url";
 import resultsCss from "#/routes/(keysets)/-components/keyset-results/index.css?url";
 import filterControlsCss from "#/shared/components/filter-controls/index.css?url";
 import exploreCss from "./-components/explore-content/index.css?url";
@@ -151,6 +152,7 @@ export const Route = createFileRoute("/(keysets)/(explore)/{-$tab}")({
         ...metadata.links,
         { rel: "stylesheet", href: exploreCss },
         { rel: "stylesheet", href: exploreFiltersCss },
+        { rel: "stylesheet", href: catalogueFilterCss },
         { rel: "stylesheet", href: filterControlsCss },
         { rel: "stylesheet", href: resultsCss },
         ...(loaderData?.palettes.map((palette) => ({

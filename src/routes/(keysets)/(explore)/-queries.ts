@@ -40,7 +40,13 @@ export function catalogueColourOptions(supabase: AppSupabaseClient) {
   });
 }
 
-export type FilterKind = "designers" | "materials" | "profiles" | "regions" | "vendors";
+export type FilterKind =
+  | "designers"
+  | "manufacturers"
+  | "materials"
+  | "profiles"
+  | "regions"
+  | "vendors";
 
 export function catalogueFilterOptions(supabase: AppSupabaseClient, kind: FilterKind) {
   return queryOptions({
@@ -57,6 +63,12 @@ export function catalogueFilterOptions(supabase: AppSupabaseClient, kind: Filter
       if (kind === "materials") {
         // Sets also take their profile's default material, so list every material.
         const query = supabase.from("materials").select("name").order("name");
+        const data = await batchQuery(query, signal);
+        return data.map(({ name }) => ({ value: name, label: name }));
+      }
+      if (kind === "manufacturers") {
+        // Sets also take their profile's default manufacturer, so list every manufacturer.
+        const query = supabase.from("manufacturers").select("name").order("name");
         const data = await batchQuery(query, signal);
         return data.map(({ name }) => ({ value: name, label: name }));
       }
