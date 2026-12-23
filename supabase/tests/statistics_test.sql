@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(19);
+SELECT plan(23);
 
 INSERT INTO public.profiles (name) VALUES ('Statistics Test');
 INSERT INTO public.manufacturers (name) VALUES ('Statistics Maker');
@@ -122,6 +122,34 @@ SELECT results_eq(
 
 SELECT results_eq(
   $$SELECT DISTINCT group_value
+    FROM public.statistics_status(
+      p_group_by => 'designer', p_profiles => ARRAY['Statistics Test'], p_designers => ARRAY['stats-two']
+    )$$,
+  ARRAY['stats-two'],
+  'filtering by a designer leaves their co-designers out of the designer breakdown'
+);
+
+SELECT results_eq(
+  $$SELECT DISTINCT group_value
+    FROM public.statistics_status(
+      p_group_by => 'vendor', p_profiles => ARRAY['Statistics Test'],
+      p_vendors => ARRAY['Stats Vendor B'], p_exclude_vendors => true
+    )$$,
+  ARRAY['Stats Vendor A'],
+  'an excluded vendor is left out of the vendor breakdown of sets others also sell'
+);
+
+SELECT results_eq(
+  $$SELECT DISTINCT group_value
+    FROM public.statistics_timeline(
+      'gb', 'vendor', p_profiles => ARRAY['Statistics Test'], p_regions => ARRAY['Oceania']
+    )$$,
+  ARRAY['Stats Vendor A'],
+  'filtering by region leaves vendors selling elsewhere out of the vendor breakdown'
+);
+
+SELECT results_eq(
+  $$SELECT DISTINCT group_value
     FROM public.statistics_status(p_group_by => 'designer', p_limit => 1, p_profiles => ARRAY['Statistics Test'])$$,
   ARRAY['stats-one'],
   'a limited breakdown keeps only the largest groups'
@@ -170,6 +198,16 @@ INSERT INTO public.keysets (id, profile, colorway, ic_date, gb_launch, gb_launch
 VALUES
   ('stats-ancient', 'Statistics Test', 'Ancient', '1999-05-01', NULL, 'day', '', ''),
   ('stats-quarter', 'Statistics Test', 'Quarter', '2025-02-01', '2026-04-01', 'quarter', '', '');
+-- More sets than stats-one, but no more with a month.
+INSERT INTO public.designs (keyset_id, designer_name) VALUES ('stats-quarter', 'stats-two');
+
+SELECT results_eq(
+  $$SELECT DISTINCT group_value
+    FROM public.statistics_timeline('gb', 'designer', 1, p_profiles => ARRAY['Statistics Test'])
+    WHERE group_value IS NOT NULL$$,
+  ARRAY['stats-one'],
+  'a limited timeline ranks groups by their sets with a month'
+);
 
 SELECT results_eq(
   $$SELECT keysets FROM public.statistics_timeline('gb', p_profiles => ARRAY['Statistics Test'])

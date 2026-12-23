@@ -109,8 +109,19 @@ REVOKE ALL ON FUNCTION public.statistics_keysets(text, date, date, text[], boole
 GRANT EXECUTE ON FUNCTION public.statistics_keysets(text, date, date, text[], boolean, text[], text[], text[], boolean, text[], boolean, text[], boolean, boolean) TO anon, authenticated, postgres, service_role;
 
 -- The groups a set belongs to for a breakdown. A set counts once for each of
--- its designers or vendors, and in no group when the value is unknown.
-CREATE FUNCTION public.statistics_group_values(p_group_by text, p_keyset public.keysets_with_status)
+-- its designers or vendors, and in no group when the value is unknown. The
+-- vendor, region and designer filters limit the groups as well as the sets, as
+-- in Explore: a set chosen for one vendor isn't also grouped under its others.
+CREATE FUNCTION public.statistics_group_values(
+  p_group_by text,
+  p_keyset public.keysets_with_status,
+  p_vendors text[] DEFAULT NULL,
+  p_exclude_vendors boolean DEFAULT false,
+  p_regions text[] DEFAULT NULL,
+  p_exclude_regions boolean DEFAULT false,
+  p_designers text[] DEFAULT NULL,
+  p_exclude_designers boolean DEFAULT false
+)
 RETURNS SETOF text
 LANGUAGE sql
 STABLE
@@ -124,15 +135,29 @@ AS $function$
   UNION ALL
   SELECT design.designer_name
   FROM public.designs AS design
-  WHERE p_group_by = 'designer' AND design.keyset_id = p_keyset.id
+  WHERE p_group_by = 'designer'
+    AND design.keyset_id = p_keyset.id
+    AND (
+      p_designers IS NULL
+      OR (design.designer_name = ANY(p_designers)) <> coalesce(p_exclude_designers, false)
+    )
   UNION ALL
   SELECT DISTINCT listing.vendor_name
   FROM public.listings AS listing
-  WHERE p_group_by = 'vendor' AND listing.keyset_id = p_keyset.id
+  WHERE p_group_by = 'vendor'
+    AND listing.keyset_id = p_keyset.id
+    AND (
+      p_vendors IS NULL
+      OR (listing.vendor_name = ANY(p_vendors)) <> coalesce(p_exclude_vendors, false)
+    )
+    AND (
+      p_regions IS NULL
+      OR coalesce(listing.regions && p_regions, false) <> coalesce(p_exclude_regions, false)
+    )
 $function$;
 
-REVOKE ALL ON FUNCTION public.statistics_group_values(text, public.keysets_with_status) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.statistics_group_values(text, public.keysets_with_status) TO anon, authenticated, postgres, service_role;
+REVOKE ALL ON FUNCTION public.statistics_group_values(text, public.keysets_with_status, text[], boolean, text[], boolean, text[], boolean) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.statistics_group_values(text, public.keysets_with_status, text[], boolean, text[], boolean, text[], boolean) TO anon, authenticated, postgres, service_role;
 
 -- Sets per status, anchored on their GB launch, or their IC when they have not
 -- launched. With a group, groups come largest first, limited to the largest
@@ -195,7 +220,16 @@ BEGIN
     UNION ALL
     SELECT value.group_value, selected.status
     FROM selected
-    CROSS JOIN LATERAL public.statistics_group_values(p_group_by, selected) AS value(group_value)
+    CROSS JOIN LATERAL public.statistics_group_values(
+      p_group_by => p_group_by,
+      p_keyset => selected,
+      p_vendors => p_vendors,
+      p_exclude_vendors => p_exclude_vendors,
+      p_regions => p_regions,
+      p_exclude_regions => p_exclude_regions,
+      p_designers => p_designers,
+      p_exclude_designers => p_exclude_designers
+    ) AS value(group_value)
     WHERE p_group_by <> 'none'
   ),
   totals AS (
