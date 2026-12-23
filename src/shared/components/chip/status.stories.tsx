@@ -1,4 +1,5 @@
 import { MdSymbol } from "#/shared/components/symbol";
+import { keysetStatusColors } from "#/shared/constants/keyset-status";
 import preview from "#storybook/preview";
 
 import { StatusChip } from ".";
@@ -12,7 +13,7 @@ const meta = preview.meta({
     icon: { control: false },
     color: {
       control: "select",
-      options: ["blue", "purple", "teal", "green", "blue-grey", "red"],
+      options: ["purple", "amber", "green", "grey", "red", "blue-grey"],
     },
   },
   parameters: {
@@ -32,11 +33,11 @@ export const Statuses = meta.story({
   argTypes: { children: { control: false }, color: { control: false } },
   render: () => (
     <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-      <StatusChip color="green">Upcoming</StatusChip>
-      <StatusChip color="purple">Interest check</StatusChip>
-      <StatusChip color="blue">Ongoing</StatusChip>
-      <StatusChip color="blue-grey">Closed</StatusChip>
-      <StatusChip color="red">Cancelled</StatusChip>
+      <StatusChip color={keysetStatusColors.ic}>Interest check</StatusChip>
+      <StatusChip color={keysetStatusColors.future}>Upcoming</StatusChip>
+      <StatusChip color={keysetStatusColors.ongoing}>Live</StatusChip>
+      <StatusChip color={keysetStatusColors.closed}>Closed</StatusChip>
+      <StatusChip color={keysetStatusColors.canceled}>Cancelled</StatusChip>
       <StatusChip color="green" icon={<MdSymbol>local_shipping</MdSymbol>}>
         Shipped
       </StatusChip>
