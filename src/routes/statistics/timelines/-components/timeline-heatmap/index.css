@@ -1,28 +1,14 @@
 .timeline-heatmap {
-  /* One hue, mixed into the empty cell colour, so stronger colours mean more sets in either
-     scheme. */
-  --timeline-heatmap-level-0: var(--md-sys-color-surface-container-highest);
-  --timeline-heatmap-level-1: color-mix(
+  /* Months without sets are only outlined. Filled cells mix from a faint tint to the primary
+     colour by their count relative to the busiest month, so stronger colours mean more sets in
+     either scheme. */
+  --timeline-heatmap-empty: var(--md-sys-color-outline-variant);
+  --timeline-heatmap-fewest: color-mix(
     in oklab,
-    var(--md-sys-color-primary) 30%,
-    var(--timeline-heatmap-level-0)
+    var(--md-sys-color-primary) 15%,
+    var(--md-sys-color-surface-container-highest)
   );
-  --timeline-heatmap-level-2: color-mix(
-    in oklab,
-    var(--md-sys-color-primary) 50%,
-    var(--timeline-heatmap-level-0)
-  );
-  --timeline-heatmap-level-3: color-mix(
-    in oklab,
-    var(--md-sys-color-primary) 70%,
-    var(--timeline-heatmap-level-0)
-  );
-  --timeline-heatmap-level-4: color-mix(
-    in oklab,
-    var(--md-sys-color-primary) 85%,
-    var(--timeline-heatmap-level-0)
-  );
-  --timeline-heatmap-level-5: var(--md-sys-color-primary);
+  --timeline-heatmap-most: var(--md-sys-color-primary);
 
   display: flex;
   flex-direction: column;
@@ -35,7 +21,7 @@
     font: var(--md-sys-typescale-body-small);
     letter-spacing: var(--md-sys-typescale-body-small-letter-spacing);
 
-    /* The chart tweens geometry but not colour, so cells fade between levels themselves. */
+    /* The chart tweens geometry but not colour, so cells fade between colours themselves. */
     @media (prefers-reduced-motion: no-preference) {
       & rect {
         transition: fill var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-standard);
@@ -66,7 +52,23 @@
     gap: 6px;
   }
 
+  &__gradient {
+    inline-size: 96px;
+    block-size: 16px;
+    border-radius: 4px;
+    background: linear-gradient(
+      in oklab to right,
+      var(--timeline-heatmap-fewest),
+      var(--timeline-heatmap-most)
+    );
+  }
+
   &__swatch {
+    &--empty {
+      box-sizing: border-box;
+      border: 1px solid var(--timeline-heatmap-empty);
+    }
+
     inline-size: 16px;
     block-size: 16px;
     border-radius: 4px;

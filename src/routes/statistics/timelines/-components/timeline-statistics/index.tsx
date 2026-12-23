@@ -209,7 +209,7 @@ interface MonthsCardProps {
 
 function MonthsCard({ category, months, undated, total, years }: MonthsCardProps) {
   const [view, setView] = useState<"chart" | "table">("chart");
-  const { cells, levels } = heatmapCells(months, years);
+  const { cells, busiest } = heatmapCells(months, years);
   const yearRange = copy.filters.years.range(...years);
   return (
     <Card variant="outlined" {...bem({ element: "card", modifier: view })}>
@@ -240,7 +240,12 @@ function MonthsCard({ category, months, undated, total, years }: MonthsCardProps
         </ButtonGroup>
       </div>
       {view === "chart" ? (
-        <TimelineHeatmap category={category} cells={cells} levels={levels} yearRange={yearRange} />
+        <TimelineHeatmap
+          category={category}
+          cells={cells}
+          busiest={busiest}
+          yearRange={yearRange}
+        />
       ) : (
         <DataTable
           caption={copy.timelines.months.caption(category)}

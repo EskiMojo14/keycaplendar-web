@@ -10,7 +10,7 @@ import { ChartTooltipBody } from "#/routes/statistics/-components/chart-tooltip"
 import type { TimelineCategory } from "#/routes/statistics/-constants";
 import * as copy from "#/routes/statistics/-copy";
 
-import { levels, type HeatmapCell, type HeatmapLevel } from "./cells";
+import type { HeatmapCell } from "./cells";
 
 const bem = BEMHelper("timeline-heatmap");
 const integer = new Intl.NumberFormat("en-GB");
@@ -26,9 +26,11 @@ const monthYear = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC",
 });
 
-const levelColor = scaleOrdinal<number, string>()
-  .domain(levels)
-  .range(levels.map((level) => `var(--timeline-heatmap-level-${level})`));
+const emptyStroke = "var(--timeline-heatmap-empty)";
+
+/** Mixes the full colour into the faintest by the month's count relative to the busiest. */
+const intensityColor = (intensity: number) =>
+  `color-mix(in oklab, var(--timeline-heatmap-most) ${intensity}%, var(--timeline-heatmap-fewest))`;
 
 /** Height of one year's row, in pixels. */
 const rowHeight = 28;
@@ -38,36 +40,43 @@ const axisHeight = 32;
 export interface TimelineHeatmapProps {
   category: TimelineCategory;
   cells: ReadonlyArray<HeatmapCell>;
-  levels: ReadonlyArray<HeatmapLevel>;
+  /** The busiest month's count, which the strongest colour stands for. */
+  busiest: number;
   /** The years shown, as text for the chart's name. */
   yearRange: string;
 }
 
 /** Sets per month as a grid of years by months, coloured by count. */
-export function TimelineHeatmap({
-  category,
-  cells,
-  levels: used,
-  yearRange,
-}: TimelineHeatmapProps) {
+export function TimelineHeatmap({ category, cells, busiest, yearRange }: TimelineHeatmapProps) {
   const years = [...new Set(cells.map((heatmapCell) => heatmapCell.year))];
+  const filled = cells.filter(({ keysets }) => keysets > 0);
+  const intensities = [...new Set(filled.map(({ intensity }) => intensity))];
+  const colors = scaleOrdinal<number, string>()
+    .domain(intensities)
+    .range(intensities.map(intensityColor));
+  const cellOptions = {
+    x: (heatmapCell: HeatmapCell) => monthNames[heatmapCell.month],
+    y: "year",
+    key: (heatmapCell: HeatmapCell) => `${heatmapCell.year}-${heatmapCell.month}`,
+    inset: 1.5,
+    radius: 4,
+  } as const;
   const definition = defineChart({
     svgAnimation: chartAnimation,
     marks: [
-      cell(cells, {
-        x: (heatmapCell) => monthNames[heatmapCell.month],
-        y: "year",
-        color: "level",
-        key: (heatmapCell) => `${heatmapCell.year}-${heatmapCell.month}`,
-        inset: 1.5,
-        radius: 4,
-      }),
+      // Months without sets are only outlined, so no fill can be mistaken for one.
+      cell(
+        cells.filter(({ keysets }) => keysets === 0),
+        { ...cellOptions, fill: "none", stroke: emptyStroke, strokeWidth: 1 },
+      ),
+      cell(filled, { ...cellOptions, color: "intensity" }),
     ],
     scales: {
-      x: { scale: () => scaleBand().domain(monthNames).padding(0) },
-      y: { scale: () => scaleBand().domain(years).padding(0) },
+      // Instances keep these orders; a factory would take the order the two marks first show.
+      x: { scale: scaleBand().domain(monthNames).padding(0) },
+      y: { scale: scaleBand().domain(years).padding(0) },
     },
-    color: { scale: levelColor },
+    color: { scale: colors },
     tooltip: {
       use: tooltip,
       content: ([focused]) => ({
@@ -94,21 +103,16 @@ export function TimelineHeatmap({
       <div {...bem({ element: "legend" })}>
         <span {...bem({ element: "legend-label" })}>{copy.timelines.months.legend.label}</span>
         <span {...bem({ element: "legend-item" })}>
-          <span
-            {...bem({ element: "swatch" })}
-            style={{ backgroundColor: "var(--timeline-heatmap-level-0)" }}
-          />
+          <span {...bem({ element: "swatch", modifier: "empty" })} />
           {copy.timelines.months.legend.none}
         </span>
-        {used.map(({ level, first, last }) => (
-          <span key={level} {...bem({ element: "legend-item" })}>
-            <span
-              {...bem({ element: "swatch" })}
-              style={{ backgroundColor: `var(--timeline-heatmap-level-${level})` }}
-            />
-            {copy.timelines.months.legend.range(first, last)}
+        {busiest > 0 ? (
+          <span {...bem({ element: "legend-item" })}>
+            {integer.format(1)}
+            <span {...bem({ element: "gradient" })} />
+            {integer.format(busiest)}
           </span>
-        ))}
+        ) : null}
       </div>
     </div>
   );
