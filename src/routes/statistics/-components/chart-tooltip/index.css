@@ -1,5 +1,9 @@
 /* Every view with charts loads this stylesheet, so it also gives them the app's focus ring in place
-   of the browser's. */
+   of the browser's. Chrome outlines a focused SVG even after a click, so remove that first. */
+.ts-chart:focus {
+  outline: none;
+}
+
 .ts-chart:focus-visible {
   border-radius: var(--md-sys-shape-small);
   outline: 3px solid var(--md-sys-color-secondary);
