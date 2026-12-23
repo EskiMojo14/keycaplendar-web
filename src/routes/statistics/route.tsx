@@ -13,6 +13,7 @@ import { StatisticsPage } from "./-components/statistics-page";
 import {
   builtTabs,
   durationMeasureSchema,
+  shippingMeasureSchema,
   panelId,
   tabs,
   timelineCategorySchema,
@@ -30,7 +31,7 @@ import {
 
 import statisticsPageCss from "./-components/statistics-page/index.css?url";
 
-const iconMotion: Partial<Record<Tab, string>> = { shipped: "shipped", timelines: "timeline" };
+const iconMotion: Partial<Record<Tab, string>> = { shipping: "shipped", timelines: "timeline" };
 
 export const Route = createFileRoute("/statistics")({
   validateSearch: statisticsSearchSchema,
@@ -84,6 +85,12 @@ function viewChoice(
         value: search.duration,
         options: choiceOptions(copy.duration.measures.options),
       };
+    case "shipping":
+      return {
+        heading: copy.duration.measures.label,
+        value: search.shipping,
+        options: choiceOptions(copy.shipping.measures),
+      };
     default:
       return undefined;
   }
@@ -96,6 +103,8 @@ function choiceSearch(tab: Tab | undefined, value: string): Partial<StatisticsSe
       return { timeline: v.parse(timelineCategorySchema, value) };
     case "duration":
       return { duration: v.parse(durationMeasureSchema, value) };
+    case "shipping":
+      return { shipping: v.parse(shippingMeasureSchema, value) };
     default:
       return {};
   }
@@ -188,7 +197,7 @@ function StatisticsLayout() {
               void navigate({
                 to: viewPath,
                 // Each view's own choice is a view setting, not a filter.
-                search: ({ timeline, duration }) => ({ timeline, duration }),
+                search: ({ timeline, duration, shipping }) => ({ timeline, duration, shipping }),
                 replace: true,
                 resetScroll: false,
                 viewTransition: false,

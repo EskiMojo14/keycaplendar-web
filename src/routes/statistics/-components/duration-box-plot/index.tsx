@@ -19,6 +19,8 @@ export interface DurationBoxPlotProps {
   measure: DurationMeasure;
   groupBy: StatisticsGroupBy;
   groups: ReadonlyArray<DurationGroup>;
+  /** Where the axis starts: zero, or below it for measures that can be negative. */
+  start: number;
   /** Where the axis ends. Longer durations sit at its edge, so a few extreme sets can't squash the boxes. */
   edge: number;
   /** The years shown, as text for the chart's name. */
@@ -36,6 +38,7 @@ export function DurationBoxPlot({
   measure,
   groupBy,
   groups,
+  start,
   edge,
   yearRange,
 }: DurationBoxPlotProps) {
@@ -56,7 +59,7 @@ export function DurationBoxPlot({
     ],
     scales: {
       x: {
-        scale: scaleLinear().domain([0, edge]).clamp(true),
+        scale: scaleLinear().domain([start, edge]).clamp(true),
         grid: true,
         axis: { label: copy.duration.unit(measure) },
       },

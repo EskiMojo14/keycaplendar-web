@@ -2,9 +2,11 @@ import * as v from "valibot";
 
 import {
   defaultDurationMeasure,
+  defaultShippingMeasure,
   defaultStatisticsGroupBy,
   defaultTimelineCategory,
   durationMeasureSchema,
+  shippingMeasureSchema,
   statisticsDateRange,
   statisticsGroupBySchema,
   statisticsYears,
@@ -37,6 +39,11 @@ export const statisticsSearchSchema = v.looseObject({
   duration: v.fallback(
     v.optional(durationMeasureSchema, defaultDurationMeasure),
     defaultDurationMeasure,
+  ),
+  /** What Shipping's durations measure, a view setting rather than a filter. */
+  shipping: v.fallback(
+    v.optional(shippingMeasureSchema, defaultShippingMeasure),
+    defaultShippingMeasure,
   ),
   profiles: v.fallback(v.optional(filterSelectionSchema), undefined),
   cherry: v.fallback(v.optional(v.literal(true)), undefined),

@@ -31,7 +31,7 @@ export class DurationStatisticsPage extends PageObjectModel {
   }
 
   /** Measures GB length or the time from IC to GB, from the filter sheet. */
-  async chooseMeasure(measure: DurationMeasure) {
+  async chooseMeasure(measure: keyof typeof copy.duration.measures.options) {
     await this.openFilters();
     await this.filterSheet.getChoice(copy.duration.measures.options[measure].label).click();
   }

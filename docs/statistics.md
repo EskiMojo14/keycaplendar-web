@@ -39,6 +39,15 @@ small typed row set, so generated types stay precise:
     Cancelled sets are left out, since their planned end isn't how long they
     ran.
   - IC to GB needs a launch known to the month, no earlier than the IC.
+  - `ship`, time to ship, counts calendar months from the GB end to the ship
+    date. It needs a ship date known to the month, no earlier than the GB end.
+  - `delay` counts calendar months from the original ETA to the ship date or,
+    for a set that hasn't shipped, its current ETA. Both need to be known to
+    the month. A delay can be negative, when a set shipped or is now expected
+    earlier than first planned.
+- `statistics_shipped`: shipped and unshipped sets, anchored on `gb`, per
+  GB-end month or for each group of a chosen dimension. Sets without a GB end
+  come back with a `NULL` month, so the page says how many it leaves out.
 - `statistics_year_bounds`: the first and last years with dated sets, or the
   current year when no set is dated later. The year slider spans these, so
   older sets added later widen it without a code change. When both are the same
@@ -163,3 +172,17 @@ set passes the Data API's row limit.
   longer sets sit at its edge; the boxes still use every set.
 - Its table view lists every group's averages, sortable by any of them.
 - When no measured set has a known group, the breakdown shows an empty state.
+
+The [Duration components](../src/routes/statistics/-components/duration-statistics)
+live with the shared statistics components, because Shipping uses them too.
+
+## Shipping
+
+[Shipping](../src/routes/statistics/shipping) shows how many sets have shipped
+for each GB-end month, as stacked bars or a table, and for each group. Below,
+the Duration components measure time to ship or delay, chosen by the `shipping`
+search param.
+
+Only sets with an original ETA have a delay, and editors record it by hand, so
+the delay view shows an empty state until they do. It says how many sets it
+leaves out.

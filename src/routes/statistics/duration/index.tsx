@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { DurationStatistics } from "#/routes/statistics/-components/duration-statistics";
 import * as copy from "#/routes/statistics/-copy";
 import {
   durationGroupsOptions,
@@ -7,17 +8,16 @@ import {
   statisticsYearBoundsOptions,
 } from "#/routes/statistics/-queries";
 import { filtersFromSearch, selectionFromSearch } from "#/routes/statistics/-search";
-import { DurationStatistics } from "#/routes/statistics/duration/-components/duration-statistics";
 import { preventSharedCaching } from "#/shared/lib/html-cache";
 import { pageMetadata } from "#/shared/lib/metadata";
 import { promiseAllKeyed } from "#/utils";
 
 import catalogueFilterCss from "#/routes/(keysets)/-components/catalogue-filter/index.css?url";
 import chartTooltipCss from "#/routes/statistics/-components/chart-tooltip/index.css?url";
+import boxPlotCss from "#/routes/statistics/-components/duration-box-plot/index.css?url";
+import histogramCss from "#/routes/statistics/-components/duration-histogram/index.css?url";
+import durationCss from "#/routes/statistics/-components/duration-statistics/index.css?url";
 import filterSheetCss from "#/routes/statistics/-components/statistics-filter-sheet/index.css?url";
-import boxPlotCss from "#/routes/statistics/duration/-components/duration-box-plot/index.css?url";
-import histogramCss from "#/routes/statistics/duration/-components/duration-histogram/index.css?url";
-import durationCss from "#/routes/statistics/duration/-components/duration-statistics/index.css?url";
 import dataTableCss from "#/shared/components/data-table/index.css?url";
 import filterControlsCss from "#/shared/components/filter-controls/index.css?url";
 

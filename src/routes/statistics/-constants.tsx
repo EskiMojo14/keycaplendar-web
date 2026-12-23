@@ -1,13 +1,13 @@
 import * as v from "valibot";
 
-export const tabs = ["summary", "timelines", "status", "shipped", "duration", "vendors"] as const;
+export const tabs = ["summary", "timelines", "status", "shipping", "duration", "vendors"] as const;
 
 export type Tab = (typeof tabs)[number];
 
 export const panelId = "statistics-tab-content";
 
 /** Tabs whose statistics are built; the rest show a placeholder without filters. */
-export const builtTabs = new Set<Tab>(["status", "timelines", "duration"]);
+export const builtTabs = new Set<Tab>(["status", "timelines", "duration", "shipping"]);
 
 /** The years statistics can cover, from the catalogue's earliest dated set to its latest. */
 export interface StatisticsYearBounds {
@@ -51,7 +51,16 @@ export const timelineCategorySchema = v.picklist(["gb", "ic"]);
 export type TimelineCategory = v.InferOutput<typeof timelineCategorySchema>;
 export const defaultTimelineCategory: TimelineCategory = "gb";
 
-/** What Duration measures: each GB's length in days, or the months from IC to GB launch. */
+/**
+ * What a duration measures: a GB's length in days, or in calendar months the time from IC to GB
+ * launch, from GB end to shipping, or from the original ETA to shipping or the current ETA.
+ */
+export type DurationMeasure = "gb" | "ic" | "ship" | "delay";
+
+/** The Duration tab's measures. */
 export const durationMeasureSchema = v.picklist(["gb", "ic"]);
-export type DurationMeasure = v.InferOutput<typeof durationMeasureSchema>;
-export const defaultDurationMeasure: DurationMeasure = "gb";
+export const defaultDurationMeasure = "gb" satisfies DurationMeasure;
+
+/** The Shipping tab's measures. */
+export const shippingMeasureSchema = v.picklist(["ship", "delay"]);
+export const defaultShippingMeasure = "ship" satisfies DurationMeasure;
