@@ -1,12 +1,5 @@
-import * as v from "valibot";
+export const tabs = ["summary", "timelines", "status", "shipped", "duration", "vendors"] as const;
 
-export const tabsSchema = v.picklist([
-  "summary",
-  "timelines",
-  "status",
-  "shipped",
-  "duration",
-  "vendors",
-]);
+export type Tab = (typeof tabs)[number];
 
-export type Tab = v.InferOutput<typeof tabsSchema>;
+export const panelId = "statistics-tab-content";

@@ -92,7 +92,7 @@ const linkItems: Array<CarouselItem> = [
   {
     id: "summary",
     label: "Explore statistics",
-    ...linkOptions({ to: "/statistics/$tab", params: { tab: "summary" }, preload: "intent" }),
+    ...linkOptions({ to: "/statistics/summary", preload: "intent" }),
     content: (
       <>
         <img src={lake} alt="" draggable={false} />
@@ -123,7 +123,7 @@ const linkItems: Array<CarouselItem> = [
     id: "timelines",
     label: "Statistics timelines unavailable",
     disabled: true,
-    ...linkOptions({ to: "/statistics/$tab", params: { tab: "timelines" } }),
+    ...linkOptions({ to: "/statistics/timelines" }),
     content: (
       <>
         <img src={forest} alt="" draggable={false} />

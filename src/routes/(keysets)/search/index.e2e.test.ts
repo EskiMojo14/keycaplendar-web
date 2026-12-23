@@ -4,7 +4,7 @@ import { http, HttpResponse, passthrough } from "msw";
 
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
 import { KeysetDetailPages } from "#/routes/(keysets)/keysets/$id.{-$displayName}.e2e.model";
-import { StatisticsPage } from "#/routes/statistics/$tab.e2e.model";
+import { StatisticsPage } from "#/routes/statistics/route.e2e.model";
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
 import type { KeysetDetailData } from "#/shared/lib/keysets";
