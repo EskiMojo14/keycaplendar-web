@@ -1,0 +1,33 @@
+.navigation-rail-layout__main:has(> .statistics-page) {
+  inline-size: auto;
+  max-inline-size: none;
+  margin: 0;
+  padding: 0;
+}
+
+.statistics-page {
+  container-type: inline-size;
+  display: flex;
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: 0;
+
+  > .side-sheet:not(:modal) {
+    position: sticky;
+    inset-block-start: var(--app-bar-block-size, 0px);
+    align-self: flex-start;
+    block-size: max(0px, 100dvh - var(--app-bar-block-size, 0px));
+  }
+
+  &__content {
+    flex: 1;
+    min-inline-size: 0;
+
+    > .tabs__panels > .tabs__route-panel {
+      inline-size: 100%;
+      max-inline-size: var(--main-desktop-max-inline-size, 1024px);
+      margin-inline: auto;
+      padding: var(--main-margin, 16px);
+    }
+  }
+}

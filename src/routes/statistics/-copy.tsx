@@ -1,4 +1,5 @@
-import type { Tab } from "./-constants";
+import type { StatisticsGroupBy, StatisticsWindow, Tab } from "./-constants";
+import type { KeysetStatus } from "./-queries";
 
 export const title = "Statistics";
 
@@ -52,3 +53,89 @@ export const tabs = {
   label: "Statistics views",
   tab,
 } as const;
+
+export const filters = {
+  label: "Filters",
+  action: "Filter statistics",
+  modified: "Filters changed",
+  reset: "Reset",
+  window: {
+    heading: "Time window",
+    options: {
+      "1y": "1 year",
+      "2y": "2 years",
+      "5y": "5 years",
+      all: "All time",
+    } satisfies Record<StatisticsWindow, string>,
+  },
+  groupBy: {
+    heading: "Group by",
+    options: {
+      profile: "Profile",
+      designer: "Designer",
+      vendor: "Vendor",
+      manufacturer: "Manufacturer",
+      material: "Material",
+    } satisfies Record<StatisticsGroupBy, string>,
+  },
+  filter: { heading: "Filters" },
+};
+
+export const statusLabels = {
+  ic: "Interest check",
+  future: "Future",
+  ongoing: "Live",
+  closed: "Closed",
+  canceled: "Cancelled",
+} satisfies Record<KeysetStatus, string>;
+
+export const status = {
+  loading: "Loading status statistics",
+  error: "Could not load status statistics",
+  refreshError: "Could not refresh status statistics.",
+  retry: "Retry",
+  empty: "No sets match these filters",
+  emptyHelp: "Try a longer time window or fewer filters.",
+  totals: {
+    heading: "Sets by status",
+    anchor: "Sets count from their group buy launch, or their interest check until they launch.",
+    caption: "Sets by status",
+    status: "Status",
+    sets: "Sets",
+    share: "Share",
+  },
+  groups: {
+    heading: (groupBy: StatisticsGroupBy) =>
+      `Status by ${filters.groupBy.options[groupBy].toLowerCase()}`,
+    caption: (groupBy: StatisticsGroupBy) => `Sets by status for each ${groupSingulars[groupBy]}`,
+    help: (groupBy: StatisticsGroupBy) =>
+      [`${groupPlurals[groupBy]} with the most sets come first.`, groupNotes[groupBy]]
+        .filter(Boolean)
+        .join(" "),
+    total: "Total",
+  },
+};
+
+const groupSingulars: Record<StatisticsGroupBy, string> = {
+  profile: "profile",
+  designer: "designer",
+  vendor: "vendor",
+  manufacturer: "manufacturer",
+  material: "material",
+};
+
+const groupPlurals: Record<StatisticsGroupBy, string> = {
+  profile: "Profiles",
+  designer: "Designers",
+  vendor: "Vendors",
+  manufacturer: "Manufacturers",
+  material: "Materials",
+};
+
+const groupNotes: Record<StatisticsGroupBy, string> = {
+  profile: "",
+  designer: "A set counts once for each of its designers.",
+  vendor: "A set counts once for each of its vendors.",
+  manufacturer: "Sets without a known manufacturer are left out.",
+  material: "Sets without a known material are left out.",
+};

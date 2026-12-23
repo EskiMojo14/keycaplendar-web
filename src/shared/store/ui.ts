@@ -6,6 +6,7 @@ import type { Tables } from "#types/supabase";
 
 type ModalProps = {
   exploreFilters: unknown;
+  statisticsFilters: unknown;
   profile: { name?: string } | undefined;
   designer: { username?: string } | undefined;
   vendor: { name?: string } | undefined;
