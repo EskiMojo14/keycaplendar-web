@@ -1,25 +1,26 @@
 .shipped-chart {
-  --shipped-chart-shipped: var(--md-sys-color-primary);
-  --shipped-chart-unshipped: var(--md-sys-color-outline);
+  /* Months without sets are only outlined. Filled cells mix from a neutral 0% to the primary
+     colour by the exact share shipped, so stronger colours mean more has shipped in either
+     scheme. */
+  --shipped-chart-empty: var(--md-sys-color-outline-variant);
+  --shipped-chart-none: var(--md-sys-color-surface-container-highest);
+  --shipped-chart-all: var(--md-sys-color-primary);
 
-  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: 12px;
   min-inline-size: 0;
 
   &__chart {
+    /* Axis text follows the chart's current colour. */
     color: var(--md-sys-color-on-surface-variant);
     font: var(--md-sys-typescale-body-small);
     letter-spacing: var(--md-sys-typescale-body-small-letter-spacing);
 
-    /* Separates stacked segments with the card's colour, while bars are wide enough to spare it. */
-    .ts-chart__bar-y rect {
-      stroke: var(--card-container-color);
-      stroke-width: 1px;
-
-      @container (width < 720px) {
-        stroke: none;
+    /* The chart tweens geometry but not colour, so cells fade between levels themselves. */
+    @media (prefers-reduced-motion: no-preference) {
+      & rect {
+        transition: fill var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-standard);
       }
     }
   }
@@ -27,13 +28,18 @@
   &__legend {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 8px 16px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    color: var(--md-sys-color-on-surface);
+    color: var(--md-sys-color-on-surface-variant);
     font: var(--md-sys-typescale-body-small);
     letter-spacing: var(--md-sys-typescale-body-small-letter-spacing);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__legend-label {
+    color: var(--md-sys-color-on-surface);
+    font: var(--md-sys-typescale-label-medium);
+    letter-spacing: var(--md-sys-typescale-label-medium-letter-spacing);
   }
 
   &__legend-item {
@@ -42,9 +48,25 @@
     gap: 6px;
   }
 
+  &__gradient {
+    inline-size: 96px;
+    block-size: 16px;
+    border-radius: 4px;
+    background: linear-gradient(
+      in oklab to right,
+      var(--shipped-chart-none),
+      var(--shipped-chart-all)
+    );
+  }
+
   &__swatch {
-    inline-size: 12px;
-    block-size: 12px;
-    border-radius: 3px;
+    &--empty {
+      box-sizing: border-box;
+      border: 1px solid var(--shipped-chart-empty);
+    }
+
+    inline-size: 16px;
+    block-size: 16px;
+    border-radius: 4px;
   }
 }

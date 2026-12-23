@@ -381,14 +381,18 @@ export const shipping = {
     views: {
       label: "View",
       options: {
-        chart: { label: "Chart", icon: "bar_chart" },
+        chart: { label: "Chart", icon: "calendar_view_month" },
         table: { label: "Table", icon: "table" },
       },
     },
-    legend: "Key",
-    chartLabel: (years: string) => `Sets shipped by GB end month, ${years}`,
+    shareShipped: "Share shipped",
+    legend: {
+      label: "Shipped",
+      none: "No sets",
+    },
+    chartLabel: (years: string) => `Share of sets shipped by GB end month, ${years}`,
     chartDescription:
-      "Each bar is a month, split into the sets that have shipped and the sets that haven't.",
+      "Each cell is a month, coloured by the share of sets ending their GB that month that have shipped.",
     caption: "Sets shipped by GB end month",
     month: "GB end",
     total: "Total",

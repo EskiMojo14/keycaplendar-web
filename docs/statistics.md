@@ -183,8 +183,11 @@ live with the shared statistics components, because Shipping uses them too.
 ## Shipping
 
 [Shipping](../src/routes/statistics/shipping) shows how many sets have shipped
-for each GB-end month, as stacked bars or a table, and for each group. When no
-matching set has a GB end, an empty state replaces the months. Below,
+for each GB-end month, and for each group. The months show as a grid of years by
+months or as a table. Each cell's colour mixes from a neutral 0% to the primary
+colour by the exact share shipped; a partly shipped month never rounds to 0% or
+100%, and months without sets are only outlined. When no matching set has a GB
+end, an empty state replaces the months. Below,
 the Duration components measure time to ship or delay, chosen by the `shipping`
 search param.
 
