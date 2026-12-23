@@ -358,7 +358,7 @@ function BreakdownCard({
           caption={copy.timelines.breakdown.caption(category, groupBy)}
           hideCaption
           data={breakdownRows(series, points)}
-          columns={breakdownColumns(series)}
+          columns={breakdownColumns(groupBy, series)}
           options={breakdownTableOptions}
           pageSize={25}
           stickyHeader
@@ -411,7 +411,7 @@ const breakdownTableOptions = {
   initialState: { sorting: [{ id: "month", desc: true }] },
 };
 
-function breakdownColumns(series: ReadonlyArray<BreakdownSeries>) {
+function breakdownColumns(groupBy: StatisticsGroupBy, series: ReadonlyArray<BreakdownSeries>) {
   return breakdownHelper.columns([
     breakdownHelper.accessor((row) => row.month.getTime(), {
       id: "month",
@@ -420,16 +420,22 @@ function breakdownColumns(series: ReadonlyArray<BreakdownSeries>) {
       sortDescFirst: true,
       cell: (info) => monthYear.format(info.getValue()),
     }),
-    ...series.map((entry, index) =>
-      breakdownHelper.accessor((row) => row.counts[index] ?? 0, {
-        id: `series-${index}`,
-        header: seriesLabel(entry),
-        sortFn: "basic",
-        sortDescFirst: true,
-        meta: { numeric: true },
-        cell: (info) => integer.format(info.getValue()),
-      }),
-    ),
+    breakdownHelper.group({
+      id: "groups",
+      header: copy.filters.groupBy.options[groupBy],
+      columns: breakdownHelper.columns(
+        series.map((entry, index) =>
+          breakdownHelper.accessor((row) => row.counts[index] ?? 0, {
+            id: `series-${index}`,
+            header: seriesLabel(entry),
+            sortFn: "basic",
+            sortDescFirst: true,
+            meta: { numeric: true },
+            cell: (info) => integer.format(info.getValue()),
+          }),
+        ),
+      ),
+    }),
     breakdownHelper.accessor("total", {
       header: copy.timelines.breakdown.total,
       sortFn: "basic",
