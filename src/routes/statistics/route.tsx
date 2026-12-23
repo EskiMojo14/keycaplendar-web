@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet, stripSearchParams, useLocation } from "@tanstack/react-router";
+import { createFileRoute, Outlet, stripSearchParams, useMatches } from "@tanstack/react-router";
 
 import { MdSymbol } from "#/shared/components/symbol";
 import { TabNav, TabPanels, InternalLinkTab } from "#/shared/components/tabs";
@@ -32,10 +32,14 @@ export const Route = createFileRoute("/statistics")({
   component: StatisticsLayout,
 });
 
-/** The statistics view being shown, if any. */
+/**
+ * The statistics view being shown, if any. It comes from the committed matches rather than the
+ * location, which changes as soon as a navigation starts, while this view is still on screen.
+ */
 function useStatisticsTab() {
-  return useLocation({
-    select: ({ pathname }) => tabs.find((tab) => pathname === `/statistics/${tab}`),
+  return useMatches({
+    select: (matches) =>
+      tabs.find((tab) => matches.some(({ routeId }) => routeId === `/statistics/${tab}/`)),
   });
 }
 

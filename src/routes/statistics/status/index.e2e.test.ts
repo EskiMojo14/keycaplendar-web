@@ -1,10 +1,17 @@
 import * as crypto from "node:crypto";
 
+import * as rootCopy from "#/routes/-copy";
+import { StatisticsPage } from "#/routes/statistics/route.e2e.model";
+import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
 import { createTest, expect, seedKeysets, supabaseFixtures, testDesigners } from "#e2e/fixtures";
 
 import { StatusStatisticsPage } from "./index.e2e.model";
 
-const test = createTest({ statusPage: StatusStatisticsPage }).extend(supabaseFixtures);
+const test = createTest({
+  navigationBar: NavigationBar,
+  statisticsPage: StatisticsPage,
+  statusPage: StatusStatisticsPage,
+}).extend(supabaseFixtures);
 
 /** An ISO date `days` days before today, in UTC. */
 function daysAgo(days: number) {
@@ -150,4 +157,35 @@ test("filter changes made while statistics load all apply", async ({
   await statusPage.filterSheet.profiles.combobox.press("Escape");
   await expect(statusPage.getStatusCount("ic")).toHaveText("1");
   await expect(statusPage.getGroupTotal("profile", third!)).toHaveText("1");
+});
+
+test("the filter sheet stays until the next page is ready", async ({
+  navigationBar,
+  page,
+  statisticsPage,
+  statusPage,
+  testStack,
+}) => {
+  await page.goto(`/search?query=${crypto.randomUUID()}`);
+  await navigationBar.getLink(rootCopy.navigation.statistics).click();
+  await statisticsPage.getTab("status").click();
+  await expect(page).toHaveURL(statusPage.url);
+  // Forget the search results, so going back has to load them again.
+  await page.reload();
+  await statusPage.openFilters();
+
+  const requestStarted = Promise.withResolvers<void>();
+  const response = Promise.withResolvers<void>();
+  testStack.defer(() => response.resolve());
+  await page.route("**/rest/v1/rpc/keyset_results*", async (route) => {
+    requestStarted.resolve();
+    await response.promise;
+    await route.continue();
+  });
+  // Past the summary, which opened before Status.
+  await page.evaluate(() => history.go(-2));
+  await requestStarted.promise;
+  await expect(statusPage.filterSheet.root).toBeVisible();
+  response.resolve();
+  await expect(statusPage.filterSheet.root).toHaveCount(0);
 });
