@@ -30,4 +30,15 @@ describe("histogramBins", () => {
       { value: 4, keysets: 1, overflow: true },
     ]);
   });
+
+  it("gathers an extreme duration when there are too few sets for a 99th percentile", () => {
+    const bins = histogramBins([25, 28, 30, 30, 31, 35, 700]);
+    expect(bins).toHaveLength(12);
+    expect(bins.at(-1)).toEqual({ value: 36, keysets: 1, overflow: true });
+  });
+
+  it("keeps a bin for each duration when none is far from the rest", () => {
+    const bins = histogramBins([30, 30, 30, 30, 31, 45]);
+    expect(bins.at(-1)).toEqual({ value: 45, keysets: 1, overflow: false });
+  });
 });
