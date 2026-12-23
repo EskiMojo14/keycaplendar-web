@@ -1,5 +1,6 @@
 import * as crypto from "node:crypto";
 
+import * as copy from "#/routes/statistics/-copy";
 import { createTest, expect, seedKeysets, supabaseFixtures, testDesigners } from "#e2e/fixtures";
 
 import { SummaryStatisticsPage } from "./index.e2e.model";
@@ -73,4 +74,19 @@ test("the summary totals the filtered sets and links to each view with the filte
   await summaryPage.getMoreLink("shipping").click();
   await expect(page).toHaveURL(/\/statistics\/shipping\?/);
   expect(new URL(page.url()).searchParams.get("profiles")).toBe(JSON.stringify([profile]));
+});
+
+test("the summary neither counts nor resets a grouping it doesn't offer", async ({
+  page,
+  summaryPage,
+}) => {
+  await summaryPage.gotoFiltered({ groupBy: "vendor", cherry: true });
+  await expect(summaryPage.filtersButton).toHaveAccessibleDescription(copy.filters.modified);
+  await summaryPage.openFilters();
+  await summaryPage.filterSheet.reset.click();
+  await expect(page).toHaveURL(
+    ({ searchParams }) => !searchParams.has("cherry") && searchParams.get("groupBy") === "vendor",
+  );
+  await expect(summaryPage.filterSheet.reset).toBeDisabled();
+  await expect(summaryPage.filtersButton).not.toHaveAccessibleDescription(copy.filters.modified);
 });

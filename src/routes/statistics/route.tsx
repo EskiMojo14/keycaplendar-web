@@ -23,6 +23,7 @@ import type { StatisticsFilters } from "./-queries";
 import {
   filtersFromSearch,
   isModified,
+  showsGroups,
   statisticsSearchDefaults,
   statisticsSearchSchema,
   type StatisticsSearch,
@@ -143,8 +144,9 @@ function StatisticsTabs() {
 // oxlint-disable-next-line react/only-export-components
 function StatisticsFilters() {
   const search = Route.useSearch();
+  const tab = useStatisticsTab();
   if (!useFilterable()) return null;
-  return <StatisticsFiltersAction modified={isModified(search)} />;
+  return <StatisticsFiltersAction modified={isModified(search, tab)} />;
 }
 
 // oxlint-disable-next-line react/only-export-components
@@ -186,17 +188,22 @@ function StatisticsLayout() {
                 viewTransition: false,
               }).catch((error: unknown) => console.error("Could not change view.", error));
             }}
-            // The summary shows no groups.
-            groupBy={tab === "summary" ? undefined : search.groupBy}
+            groupBy={showsGroups(tab) ? search.groupBy : undefined}
             onGroupByChange={(groupBy) => updateSearch({ groupBy }, "grouping")}
             filters={filtersFromSearch(search)}
             onFiltersChange={(filters) => updateSearch(filters, "statistics filters")}
-            modified={isModified(search)}
+            modified={isModified(search, tab)}
             onReset={() => {
               void navigate({
                 to: viewPath,
-                // Each view's own choice is a view setting, not a filter.
-                search: ({ timeline, duration, shipping }) => ({ timeline, duration, shipping }),
+                // Each view's own choice is a view setting, not a filter. A grouping this view
+                // doesn't offer is kept for those that do.
+                search: ({ timeline, duration, shipping, groupBy }) => ({
+                  timeline,
+                  duration,
+                  shipping,
+                  ...(!showsGroups(tab) && { groupBy }),
+                }),
                 replace: true,
                 resetScroll: false,
                 viewTransition: false,

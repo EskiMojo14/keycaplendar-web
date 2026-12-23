@@ -93,7 +93,8 @@ Each view is its own route under `/statistics`. The
   [`statisticsSearchSchema`](../src/routes/statistics/-search.ts), so switching
   views keeps the chosen years and filters;
 - the app bar's filter button and the filter sheet beside the pane. Group by
-  is left out on Summary, which shows no groups;
+  is left out on Summary, which shows no groups, so a grouping chosen elsewhere
+  neither badges the button nor is lost to Reset there;
 - each view's own choice in the sheet, such as which date Timelines count by.
   `viewChoice` in the layout route lists them. They live in the URL but aren't
   filters, so they don't badge the filter button and Reset keeps them.
