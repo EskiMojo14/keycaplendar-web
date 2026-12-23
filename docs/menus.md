@@ -4,12 +4,11 @@
 `Button`, `IconButton`, or another component that forwards native button
 attributes and its ref.
 
-Shared menu-item styling gives selected options, such as autocomplete choices,
-emphasized body-large typography. Plain-text labels reserve both widths with
+Shared menu-item styling gives selected items, such as autocomplete choices and
+[selectable menu items](#selectable-items), a selected container, a checkmark
+and emphasized body-large typography. Plain-text labels reserve both widths with
 `WillEmphasize`, which also owns typography transitions and disables them for
-reduced motion. This
-styling does not add selection semantics to command menu items; each picker owns
-its option state. See [Selection typography](selection-typography.md).
+reduced motion. See [Selection typography](selection-typography.md).
 
 ```tsx
 import { Button } from "#/shared/components/buttons/button";
@@ -167,11 +166,35 @@ Items accept native button props, an optional decorative leading `icon` or
 that shortcut. Trailing icons and shortcut text are decorative and hidden from
 assistive technology, so the item label must convey the action. Both can appear
 together. This API doesn't implement
-nested menus or checkable selections. Link items accept native anchor props
+nested menus. Link items accept native anchor props
 instead of button props; internal links also accept the router's typed route props.
 Each `MenuGroup` independently reserves a leading icon slot only when one of
 its items has an icon, aligning labels within that group. Ungrouped items share
 one slot across the continuous menu, including across dividers.
+
+## Selectable items
+
+Pass `selected` to make a `MenuItem` a choice rather than a command. The menu
+doesn't hold the selection: the consumer owns it and updates `selected` from the
+item's `onClick`.
+
+```tsx
+<Menu trigger={(props) => <Button {...props}>{pageSize}</Button>}>
+  {[10, 25, 50].map((size) => (
+    <MenuItem key={size} selected={size === pageSize} onClick={() => setPageSize(size)}>
+      {size}
+    </MenuItem>
+  ))}
+</Menu>
+```
+
+Items are exclusive choices by default and render as `menuitemradio`. Pass
+`selection="multiple"` for independent choices, rendered as `menuitemcheckbox`.
+Both set `aria-checked`. Selected items look like selected
+[autocomplete options](autocomplete-fields.md): the selected container colour,
+emphasized label and a leading checkmark. An item with an `icon` swaps it for the
+checkmark while selected; an item without one reveals the checkmark slot only
+while selected, so unselected labels stay aligned with the menu's other items.
 
 ## Styling and references
 
