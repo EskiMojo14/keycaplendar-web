@@ -143,10 +143,11 @@ export function timelineOptions({ supabase, selection, category }: TimelineOptio
   return queryOptions({
     queryKey: [statisticsQueryRoot, "timeline", category, selection] as const,
     queryFn: async ({ signal }): Promise<Timeline> => {
-      const { data, error } = await supabase
-        .rpc("statistics_timeline", { ...filterArgs(selection), p_category: category })
-        .abortSignal(signal);
-      if (error) throw error;
+      // Every month since the earliest set can pass the Data API's row limit, so fetch every page.
+      const data = await batchQuery(
+        supabase.rpc("statistics_timeline", { ...filterArgs(selection), p_category: category }),
+        signal,
+      );
       const months: Array<TimelineMonth> = [];
       let undated = 0;
       // The generated types miss that undated sets come back without a month.
@@ -191,15 +192,16 @@ export function timelineGroupsOptions({
       selection,
     ] as const,
     queryFn: async ({ signal }): Promise<Array<TimelineGroupMonth>> => {
-      const { data, error } = await supabase
-        .rpc("statistics_timeline", {
+      // A row per group and month passes the Data API's row limit, so fetch every page.
+      const data = await batchQuery(
+        supabase.rpc("statistics_timeline", {
           ...filterArgs(selection),
           p_category: category,
           p_group_by: groupBy,
           p_limit: limit,
-        })
-        .abortSignal(signal);
-      if (error) throw error;
+        }),
+        signal,
+      );
       // The generated types miss that months and groups can be absent.
       const rows = data as Array<{
         month: string | null;
