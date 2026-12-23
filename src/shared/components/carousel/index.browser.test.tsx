@@ -10,7 +10,7 @@ import type { MouseEventHandler, ReactNode } from "react";
 import { expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
-import type { Tab as StatisticsTab } from "#/routes/statistics/-constants";
+import type { Tab as MySetsTab } from "#/routes/_signed-in/my-sets/-constants";
 
 import { Carousel } from ".";
 import type { CarouselItem } from ".";
@@ -24,11 +24,11 @@ const items: Array<CarouselItem> = [
 
 interface CarouselTestRouterOptions {
   initialEntry?: string;
-  onStatisticsLoad?: () => void;
+  onMySetsLoad?: () => void;
 }
 
-interface StatisticsParams {
-  tab: StatisticsTab;
+interface MySetsParams {
+  tab: MySetsTab;
 }
 
 interface SignInSearch {
@@ -37,23 +37,23 @@ interface SignInSearch {
 
 function createCarouselTestRouter(
   carousel: ReactNode,
-  { initialEntry = "/", onStatisticsLoad }: CarouselTestRouterOptions = {},
+  { initialEntry = "/", onMySetsLoad }: CarouselTestRouterOptions = {},
 ) {
   const root = createRootRoute({ component: () => carousel });
-  const statistics = createRoute({
+  const mySets = createRoute({
     getParentRoute: () => root,
-    path: "statistics/$tab",
-    loader: () => onStatisticsLoad?.(),
+    path: "my-sets/$tab",
+    loader: () => onMySetsLoad?.(),
   });
   const signIn = createRoute({ getParentRoute: () => root, path: "sign-in" });
-  const routeTree = root.addChildren([statistics, signIn]);
+  const routeTree = root.addChildren([mySets, signIn]);
   const history = createMemoryHistory({ initialEntries: [initialEntry] });
   return createRouter({ routeTree, history });
 }
 
 test("internal links navigate with their route parameters, search, hash and history options", async () => {
   let modifiedClickPrevented: boolean | undefined;
-  let statisticsLoads = 0;
+  let mySetsLoads = 0;
   const router = createCarouselTestRouter(
     <div style={{ width: 540 }}>
       <Carousel
@@ -68,12 +68,12 @@ test("internal links navigate with their route parameters, search, hash and hist
         }}
         items={[
           {
-            id: "summary",
-            label: "Statistics summary",
-            content: "Statistics summary",
+            id: "favorites",
+            label: "Favourite sets",
+            content: "Favourite sets",
             ...linkOptions({
-              to: "/statistics/$tab",
-              params: { tab: "summary" },
+              to: "/my-sets/$tab",
+              params: { tab: "favorites" },
               hash: "overview",
               preload: "intent",
             }),
@@ -92,23 +92,23 @@ test("internal links navigate with their route parameters, search, hash and hist
         ]}
       />
     </div>,
-    { onStatisticsLoad: () => statisticsLoads++ },
+    { onMySetsLoad: () => mySetsLoads++ },
   );
   await router.load();
   await page.render(<RouterProvider router={router} />);
 
-  const summary = page.getByRole("link", { name: "Statistics summary" });
-  await expect.element(summary).toHaveAttribute("href", "/statistics/summary#overview");
-  await summary.hover();
-  await expect.poll(() => statisticsLoads).toBe(1);
+  const favourites = page.getByRole("link", { name: "Favourite sets" });
+  await expect.element(favourites).toHaveAttribute("href", "/my-sets/favorites#overview");
+  await favourites.hover();
+  await expect.poll(() => mySetsLoads).toBe(1);
   await userEvent.keyboard("{Meta>}");
-  await summary.click();
+  await favourites.click();
   await userEvent.keyboard("{/Meta}");
   expect(modifiedClickPrevented).toBe(false);
   expect(router.state.location.pathname).toBe("/");
 
-  await summary.click();
-  await expect.poll(() => router.state.location.pathname).toBe("/statistics/summary");
+  await favourites.click();
+  await expect.poll(() => router.state.location.pathname).toBe("/my-sets/favorites");
   expect(router.state.location.hash).toBe("overview");
 
   await page.getByRole("link", { name: "Sign in" }).click();
@@ -128,27 +128,27 @@ test("internal links support route-specific parameter updaters", async () => {
         itemHeight={160}
         items={[
           {
-            id: "vendors",
-            label: "Other statistics",
-            content: "Other statistics",
+            id: "bought",
+            label: "Other sets",
+            content: "Other sets",
             ...linkOptions({
-              from: "/statistics/$tab",
-              to: "/statistics/$tab",
-              params: (previous: StatisticsParams) => ({
-                tab: previous.tab.toUpperCase() === "SUMMARY" ? "vendors" : "summary",
+              from: "/my-sets/$tab",
+              to: "/my-sets/$tab",
+              params: (previous: MySetsParams) => ({
+                tab: previous.tab.toUpperCase() === "FAVORITES" ? "bought" : "favorites",
               }),
             }),
           },
         ]}
       />
     </div>,
-    { initialEntry: "/statistics/summary" },
+    { initialEntry: "/my-sets/favorites" },
   );
   await router.load();
   await page.render(<RouterProvider router={router} />);
 
-  await page.getByRole("link", { name: "Other statistics" }).click();
-  await expect.poll(() => router.state.location.pathname).toBe("/statistics/vendors");
+  await page.getByRole("link", { name: "Other sets" }).click();
+  await expect.poll(() => router.state.location.pathname).toBe("/my-sets/bought");
 });
 
 test("internal links support route-specific search updaters", async () => {
@@ -186,12 +186,12 @@ test("disabled router links remain focusable and do not navigate", async () => {
       label="Explore"
       items={[
         {
-          id: "summary",
-          label: "Statistics summary",
-          content: "Statistics summary",
+          id: "favorites",
+          label: "Favourite sets",
+          content: "Favourite sets",
           disabled: true,
           onClick: activate,
-          ...linkOptions({ to: "/statistics/$tab", params: { tab: "summary" } }),
+          ...linkOptions({ to: "/my-sets/$tab", params: { tab: "favorites" } }),
         },
       ]}
     />,
@@ -199,14 +199,14 @@ test("disabled router links remain focusable and do not navigate", async () => {
   await router.load();
   await page.render(<RouterProvider router={router} />);
 
-  const summary = page.getByRole("link", { name: "Statistics summary" });
-  await expect.element(summary).toHaveAttribute("aria-disabled", "true");
-  await expect.element(summary).not.toHaveAttribute("href");
+  const favourites = page.getByRole("link", { name: "Favourite sets" });
+  await expect.element(favourites).toHaveAttribute("aria-disabled", "true");
+  await expect.element(favourites).not.toHaveAttribute("href");
   await userEvent.tab();
-  await expect.element(summary).toHaveFocus();
+  await expect.element(favourites).toHaveFocus();
   await userEvent.keyboard("{Enter}");
-  await summary.click({ force: true });
-  await summary.click({ button: "middle", force: true });
+  await favourites.click({ force: true });
+  await favourites.click({ button: "middle", force: true });
   expect(activate).not.toHaveBeenCalled();
   expect(router.state.location.pathname).toBe("/");
 });
@@ -221,11 +221,11 @@ test("dragging a router link scrolls the carousel without navigating", async () 
         itemHeight={160}
         items={[
           {
-            id: "summary",
-            label: "Statistics summary",
-            content: "Statistics summary",
+            id: "favorites",
+            label: "Favourite sets",
+            content: "Favourite sets",
             onClick: activate,
-            ...linkOptions({ to: "/statistics/$tab", params: { tab: "summary" } }),
+            ...linkOptions({ to: "/my-sets/$tab", params: { tab: "favorites" } }),
           },
           { id: "coast", label: "Coast", content: "Coast", onClick: () => {} },
           { id: "forest", label: "Forest", content: "Forest", onClick: () => {} },
@@ -240,7 +240,7 @@ test("dragging a router link scrolls the carousel without navigating", async () 
     .element(page.getByRole("button", { name: "Next item" }))
     .toHaveAttribute("aria-disabled", "false");
   const bounds = page
-    .getByRole("link", { name: "Statistics summary" })
+    .getByRole("link", { name: "Favourite sets" })
     .element()
     .getBoundingClientRect();
   const start = { x: bounds.left + bounds.width * 0.75, y: bounds.top + 80 };

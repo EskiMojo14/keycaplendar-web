@@ -1,11 +1,11 @@
 import {
   createMemoryHistory,
-  getRouteApi,
   HeadContent,
   Link,
   rootRouteId,
   RouterProvider,
   useLocation,
+  useRouterState,
   type RootRouteOptions,
 } from "@tanstack/react-router";
 import { http, HttpResponse } from "msw";
@@ -39,8 +39,6 @@ import { RootLayout } from "./routes/__root";
 import "./routes/_signed-in/manage/keysets/-components/form/index.css";
 import "./shared/components/navigation-rail/index.css";
 
-const statisticsRouteApi = getRouteApi("/statistics/$tab");
-
 const authenticatedAccount = testAccount();
 
 afterEach(() => {
@@ -60,9 +58,7 @@ function NavigationTestLayout({ children, showHeading }: NavigationTestLayoutPro
       </header>
       <nav aria-label="Primary">
         <Link to="/{-$tab}">Home</Link>
-        <Link to="/statistics/$tab" params={{ tab: "summary" }}>
-          Statistics
-        </Link>
+        <Link to="/statistics/summary">Statistics</Link>
         <Link to="/{-$tab}" hash="details">
           Home details
         </Link>
@@ -77,25 +73,19 @@ function NavigationTestLayout({ children, showHeading }: NavigationTestLayoutPro
 }
 
 function NavigationTabTestLayout({ children }: PropsWithChildren) {
-  const tab = statisticsRouteApi.useMatch({
-    shouldThrow: false,
-    select: (match) => match.params.tab,
-  });
+  // The resolved location changes when navigation commits, unlike the location.
+  const pathname = useRouterState({ select: (state) => state.resolvedLocation?.pathname });
   return (
     <main>
       <TabNav aria-label="Statistics views" panelId="statistics-content">
-        <InternalLinkTab to="/statistics/$tab" params={{ tab: "summary" }}>
-          Summary
-        </InternalLinkTab>
-        <InternalLinkTab to="/statistics/$tab" params={{ tab: "timelines" }}>
-          Timelines
-        </InternalLinkTab>
-        <InternalLinkTab to="/statistics/$tab" params={{ tab: "vendors" }} disabled>
+        <InternalLinkTab to="/statistics/summary">Summary</InternalLinkTab>
+        <InternalLinkTab to="/statistics/timelines">Timelines</InternalLinkTab>
+        <InternalLinkTab to="/statistics/vendors" disabled>
           Vendors
         </InternalLinkTab>
       </TabNav>
       <TabPanels id="statistics-content">
-        <h1>{tab ? `/statistics/${tab}` : "Loading statistics"}</h1>
+        <h1>{pathname ?? "Loading statistics"}</h1>
         {children}
       </TabPanels>
     </main>
@@ -236,7 +226,7 @@ test("page and social metadata update on navigation without duplicate tags", asy
   await page.render(<RouterProvider router={router} />);
   await expect.poll(() => document.title).toBe("Keycap Calendar | KeycapLendar");
 
-  await router.navigate({ to: "/statistics/$tab", params: { tab: "vendors" } });
+  await router.navigate({ to: "/statistics/vendors" });
   await expect.poll(() => document.title).toBe("Keycap Vendor Statistics | KeycapLendar");
   const canonical = document.head.querySelectorAll('link[rel="canonical"]');
   expect(canonical).toHaveLength(1);
@@ -384,8 +374,7 @@ test("navigation holds running CSS transitions only while a view transition star
   using pause = vi.spyOn(transition, "pause");
 
   await router.navigate({
-    to: "/statistics/$tab",
-    params: { tab: "summary" },
+    to: "/statistics/summary",
     viewTransition: false,
   });
   expect(pause).not.toHaveBeenCalled();
@@ -420,8 +409,8 @@ test("rapid navigation can supersede an unfinished transition without unhandled 
     .toBeVisible();
   await finishViewTransition(startViewTransition);
 
-  await router.navigate({ to: "/statistics/$tab", params: { tab: "summary" } });
-  await router.navigate({ to: "/statistics/$tab", params: { tab: "timelines" } });
+  await router.navigate({ to: "/statistics/summary" });
+  await router.navigate({ to: "/statistics/timelines" });
   await router.navigate({ to: "/{-$tab}", params: { tab: undefined } });
 
   await expect
@@ -438,14 +427,14 @@ test("pathname changes focus main when the destination has no heading", async ()
     .element(page.getByRole("heading", { name: "No current or upcoming sets" }))
     .toBeVisible();
 
-  await router.navigate({ to: "/statistics/$tab", params: { tab: "summary" } });
+  await router.navigate({ to: "/statistics/summary" });
   await expect.element(page.getByRole("main", { name: "Page content" })).toHaveFocus();
 });
 
 test("a failed route loader shows the global error and retry loads the page", async () => {
   const router = createNavigationRouter(false, true);
   router.update({ ...router.options, defaultViewTransition: false });
-  const route = router.routesById["/statistics/$tab"];
+  const route = router.routesById["/statistics/summary/"];
   const originalLoader = route.options.loader;
   let fail = true;
   route.options.loader = () => {
@@ -476,7 +465,7 @@ test("a failed route loader shows the global error and retry loads the page", as
 test("retry recovers from a route render error", async () => {
   const router = createNavigationRouter(false, true);
   router.update({ ...router.options, defaultViewTransition: false });
-  const route = router.routesById["/statistics/$tab"];
+  const route = router.routesById["/statistics/summary/"];
   const originalComponent = route.options.component;
   let fail = true;
   route.options.component = () => {
@@ -1122,7 +1111,7 @@ test("route app bar navigation and actions are interactive and change with the r
   await userEvent.tab();
   await expect.element(page.getByRole("link", { name: "Account" })).toHaveFocus();
 
-  await router.navigate({ to: "/statistics/$tab", params: { tab: "summary" } });
+  await router.navigate({ to: "/statistics/summary" });
   await expect.element(page.getByRole("heading", { name: "Statistics" })).toBeVisible();
   await expect.element(page.getByRole("link", { name: "Account" })).toBeVisible();
   await expect.element(navigation).not.toBeInTheDocument();
@@ -1296,7 +1285,7 @@ test("personal set routes show a placeholder sort action with app bar tooltips",
   await expect.element(page.getByRole("link", { name: "Account" })).toHaveFocus();
   await expect.element(page.getByRole("tooltip", { name: "Account" })).toBeVisible();
 
-  await router.navigate({ to: "/statistics/$tab", params: { tab: "summary" } });
+  await router.navigate({ to: "/statistics/summary" });
   await expect.element(sort).not.toBeInTheDocument();
 });
 
@@ -1304,7 +1293,7 @@ test("route FABs change with navigation and disappear on an unknown page", async
   const router = createNavigationRouter();
   router.update({ ...router.options, InnerWrap: RootLayout, defaultViewTransition: false });
   const explore = router.routesById["/(keysets)/(explore)/{-$tab}"];
-  const statistics = router.routesById["/statistics/$tab"];
+  const statistics = router.routesById["/statistics/summary/"];
   const originalExplore = explore.options.staticData;
   const originalStatistics = statistics.options.staticData;
   const create = vi.fn<() => void>();
@@ -1325,7 +1314,7 @@ test("route FABs change with navigation and disappear on an unknown page", async
   const createFab = page.getByRole("button", { name: "Create set" });
   await createFab.click();
   expect(create).toHaveBeenCalledOnce();
-  await router.navigate({ to: "/statistics/$tab", params: { tab: "summary" } });
+  await router.navigate({ to: "/statistics/summary" });
   await expect.element(createFab).not.toBeInTheDocument();
   const editFab = page.getByRole("button", { name: "Edit statistics" });
   await expect.element(editFab).toBeVisible();
@@ -1338,7 +1327,7 @@ test("a route can clear an inherited FAB", async () => {
   const router = createNavigationRouter();
   router.update({ ...router.options, InnerWrap: RootLayout, defaultViewTransition: false });
   const root = router.routeTree;
-  const statistics = router.routesById["/statistics/$tab"];
+  const statistics = router.routesById["/statistics/summary/"];
   const originalRoot = root.options.staticData;
   const originalStatistics = statistics.options.staticData;
   root.options.staticData = {
@@ -1354,7 +1343,7 @@ test("a route can clear an inherited FAB", async () => {
   await page.render(<RouterProvider router={router} />);
   const fab = page.getByRole("button", { name: "Create set" });
   await expect.element(fab).toBeVisible();
-  await router.navigate({ to: "/statistics/$tab", params: { tab: "summary" } });
+  await router.navigate({ to: "/statistics/summary" });
   await expect.element(fab).not.toBeInTheDocument();
   await router.navigate({ to: "/{-$tab}", params: { tab: undefined } });
   await expect.element(fab).toBeVisible();
@@ -1363,7 +1352,7 @@ test("a route can clear an inherited FAB", async () => {
 test("the shell restores the route app bar after a loader error is retried", async () => {
   const router = createNavigationRouter(false, true);
   router.update({ ...router.options, InnerWrap: RootLayout, defaultViewTransition: false });
-  const route = router.routesById["/statistics/$tab"];
+  const route = router.routesById["/statistics/summary/"];
   const originalLoader = route.options.loader;
   let fail = true;
   route.options.loader = () => {
@@ -1387,7 +1376,7 @@ test("the shell restores the route app bar after a loader error is retried", asy
 test("the shell gives the error fallback the page heading when a route fails to render", async () => {
   const router = createNavigationRouter();
   router.update({ ...router.options, InnerWrap: RootLayout, defaultViewTransition: false });
-  const route = router.routesById["/statistics/$tab"];
+  const route = router.routesById["/statistics/summary/"];
   const originalComponent = route.options.component;
   const originalStaticData = route.options.staticData;
   route.options.staticData = {
@@ -1406,7 +1395,7 @@ test("the shell gives the error fallback the page heading when a route fails to 
 
   await page.render(<RouterProvider router={router} />);
   await expect.element(page.getByRole("heading", { name: "KeycapLendar", level: 1 })).toBeVisible();
-  await router.navigate({ to: "/statistics/$tab", params: { tab: "summary" } });
+  await router.navigate({ to: "/statistics/summary" });
   await expect
     .element(page.getByRole("heading", { name: "Something went wrong", level: 1 }))
     .toBeVisible();

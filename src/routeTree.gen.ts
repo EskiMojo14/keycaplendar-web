@@ -11,9 +11,10 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SignedInRouteRouteImport } from './routes/_signed-in/route'
 import { Route as SignInRouteImport } from './routes/sign-in'
+import { Route as StatisticsRouteRouteImport } from './routes/statistics/route'
 import { Route as SignedInManageRouteRouteImport } from './routes/_signed-in/manage/route'
 import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
-import { Route as StatisticsTabRouteImport } from './routes/statistics/$tab'
+import { Route as StatisticsIndexRouteImport } from './routes/statistics/index'
 import { Route as keysetsexploreChar123TabChar125RouteImport } from './routes/(keysets)/(explore)/{-$tab}'
 import { Route as keysetsSearchIndexRouteImport } from './routes/(keysets)/search/index'
 import { Route as SignedInManageIndexRouteImport } from './routes/_signed-in/manage/index'
@@ -22,6 +23,12 @@ import { Route as SignedInManageDataRouteRouteImport } from './routes/_signed-in
 import { Route as SignedInManageKeysetsRouteRouteImport } from './routes/_signed-in/manage/keysets/route'
 import { Route as SignedInManageReviewRouteRouteImport } from './routes/_signed-in/manage/review/route'
 import { Route as SignedInMySetsTabRouteImport } from './routes/_signed-in/my-sets/$tab'
+import { Route as StatisticsDurationIndexRouteImport } from './routes/statistics/duration/index'
+import { Route as StatisticsShippedIndexRouteImport } from './routes/statistics/shipped/index'
+import { Route as StatisticsStatusIndexRouteImport } from './routes/statistics/status/index'
+import { Route as StatisticsSummaryIndexRouteImport } from './routes/statistics/summary/index'
+import { Route as StatisticsTimelinesIndexRouteImport } from './routes/statistics/timelines/index'
+import { Route as StatisticsVendorsIndexRouteImport } from './routes/statistics/vendors/index'
 import { Route as cssExtendedColorsV1Char123hexChar125DotcssRouteImport } from './routes/(css)/extended-colors/v1/{$hex}[.]css'
 import { Route as cssHarmonizedColorsV1Char123hexChar125DotcssRouteImport } from './routes/(css)/harmonized-colors/v1/{$hex}[.]css'
 import { Route as cssPalettesV1Char123hexChar125DotcssRouteImport } from './routes/(css)/palettes/v1/{$hex}[.]css'
@@ -50,6 +57,11 @@ const SignInRoute = SignInRouteImport.update({
   path: '/sign-in',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StatisticsRouteRoute = StatisticsRouteRouteImport.update({
+  id: '/statistics',
+  path: '/statistics',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SignedInManageRouteRoute = SignedInManageRouteRouteImport.update({
   id: '/manage',
   path: '/manage',
@@ -60,10 +72,10 @@ const AuthCallbackRoute = AuthCallbackRouteImport.update({
   path: '/auth/callback',
   getParentRoute: () => rootRouteImport,
 } as any)
-const StatisticsTabRoute = StatisticsTabRouteImport.update({
-  id: '/statistics/$tab',
-  path: '/statistics/$tab',
-  getParentRoute: () => rootRouteImport,
+const StatisticsIndexRoute = StatisticsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => StatisticsRouteRoute,
 } as any)
 const keysetsexploreChar123TabChar125Route =
   keysetsexploreChar123TabChar125RouteImport.update({
@@ -107,6 +119,37 @@ const SignedInMySetsTabRoute = SignedInMySetsTabRouteImport.update({
   id: '/my-sets/$tab',
   path: '/my-sets/$tab',
   getParentRoute: () => SignedInRouteRoute,
+} as any)
+const StatisticsDurationIndexRoute = StatisticsDurationIndexRouteImport.update({
+  id: '/duration/',
+  path: '/duration/',
+  getParentRoute: () => StatisticsRouteRoute,
+} as any)
+const StatisticsShippedIndexRoute = StatisticsShippedIndexRouteImport.update({
+  id: '/shipped/',
+  path: '/shipped/',
+  getParentRoute: () => StatisticsRouteRoute,
+} as any)
+const StatisticsStatusIndexRoute = StatisticsStatusIndexRouteImport.update({
+  id: '/status/',
+  path: '/status/',
+  getParentRoute: () => StatisticsRouteRoute,
+} as any)
+const StatisticsSummaryIndexRoute = StatisticsSummaryIndexRouteImport.update({
+  id: '/summary/',
+  path: '/summary/',
+  getParentRoute: () => StatisticsRouteRoute,
+} as any)
+const StatisticsTimelinesIndexRoute =
+  StatisticsTimelinesIndexRouteImport.update({
+    id: '/timelines/',
+    path: '/timelines/',
+    getParentRoute: () => StatisticsRouteRoute,
+  } as any)
+const StatisticsVendorsIndexRoute = StatisticsVendorsIndexRouteImport.update({
+  id: '/vendors/',
+  path: '/vendors/',
+  getParentRoute: () => StatisticsRouteRoute,
 } as any)
 const cssExtendedColorsV1Char123hexChar125DotcssRoute =
   cssExtendedColorsV1Char123hexChar125DotcssRouteImport.update({
@@ -218,10 +261,11 @@ const SignedInManageReviewTypeIdRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof SignedInRouteRouteWithChildren
+  '/statistics': typeof StatisticsRouteRouteWithChildren
   '/sign-in': typeof SignInRoute
   '/manage': typeof SignedInManageRouteRouteWithChildren
   '/auth/callback': typeof AuthCallbackRoute
-  '/statistics/$tab': typeof StatisticsTabRoute
+  '/statistics/': typeof StatisticsIndexRoute
   '/manage/data': typeof SignedInManageDataRouteRouteWithChildren
   '/manage/keysets': typeof SignedInManageKeysetsRouteRouteWithChildren
   '/manage/review': typeof SignedInManageReviewRouteRouteWithChildren
@@ -229,6 +273,12 @@ export interface FileRoutesByFullPath {
   '/my-sets/$tab': typeof SignedInMySetsTabRoute
   '/search/': typeof keysetsSearchIndexRoute
   '/manage/': typeof SignedInManageIndexRoute
+  '/statistics/duration/': typeof StatisticsDurationIndexRoute
+  '/statistics/shipped/': typeof StatisticsShippedIndexRoute
+  '/statistics/status/': typeof StatisticsStatusIndexRoute
+  '/statistics/summary/': typeof StatisticsSummaryIndexRoute
+  '/statistics/timelines/': typeof StatisticsTimelinesIndexRoute
+  '/statistics/vendors/': typeof StatisticsVendorsIndexRoute
   '/extended-colors/v1/{$hex}.css': typeof cssExtendedColorsV1Char123hexChar125DotcssRoute
   '/harmonized-colors/v1/{$hex}.css': typeof cssHarmonizedColorsV1Char123hexChar125DotcssRoute
   '/palettes/v1/{$hex}.css': typeof cssPalettesV1Char123hexChar125DotcssRoute
@@ -252,12 +302,18 @@ export interface FileRoutesByTo {
   '/': typeof SignedInRouteRouteWithChildren
   '/sign-in': typeof SignInRoute
   '/auth/callback': typeof AuthCallbackRoute
-  '/statistics/$tab': typeof StatisticsTabRoute
+  '/statistics': typeof StatisticsIndexRoute
   '/manage': typeof SignedInManageIndexRoute
   '/manage/keysets': typeof SignedInManageKeysetsRouteRouteWithChildren
   '/{-$tab}': typeof keysetsexploreChar123TabChar125Route
   '/my-sets/$tab': typeof SignedInMySetsTabRoute
   '/search': typeof keysetsSearchIndexRoute
+  '/statistics/duration': typeof StatisticsDurationIndexRoute
+  '/statistics/shipped': typeof StatisticsShippedIndexRoute
+  '/statistics/status': typeof StatisticsStatusIndexRoute
+  '/statistics/summary': typeof StatisticsSummaryIndexRoute
+  '/statistics/timelines': typeof StatisticsTimelinesIndexRoute
+  '/statistics/vendors': typeof StatisticsVendorsIndexRoute
   '/extended-colors/v1/{$hex}.css': typeof cssExtendedColorsV1Char123hexChar125DotcssRoute
   '/harmonized-colors/v1/{$hex}.css': typeof cssHarmonizedColorsV1Char123hexChar125DotcssRoute
   '/palettes/v1/{$hex}.css': typeof cssPalettesV1Char123hexChar125DotcssRoute
@@ -280,10 +336,11 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_signed-in': typeof SignedInRouteRouteWithChildren
+  '/statistics': typeof StatisticsRouteRouteWithChildren
   '/sign-in': typeof SignInRoute
   '/_signed-in/manage': typeof SignedInManageRouteRouteWithChildren
   '/auth/callback': typeof AuthCallbackRoute
-  '/statistics/$tab': typeof StatisticsTabRoute
+  '/statistics/': typeof StatisticsIndexRoute
   '/_signed-in/manage/_admin': typeof SignedInManageAdminRouteRouteWithChildren
   '/_signed-in/manage/data': typeof SignedInManageDataRouteRouteWithChildren
   '/_signed-in/manage/keysets': typeof SignedInManageKeysetsRouteRouteWithChildren
@@ -292,6 +349,12 @@ export interface FileRoutesById {
   '/_signed-in/my-sets/$tab': typeof SignedInMySetsTabRoute
   '/(keysets)/search/': typeof keysetsSearchIndexRoute
   '/_signed-in/manage/': typeof SignedInManageIndexRoute
+  '/statistics/duration/': typeof StatisticsDurationIndexRoute
+  '/statistics/shipped/': typeof StatisticsShippedIndexRoute
+  '/statistics/status/': typeof StatisticsStatusIndexRoute
+  '/statistics/summary/': typeof StatisticsSummaryIndexRoute
+  '/statistics/timelines/': typeof StatisticsTimelinesIndexRoute
+  '/statistics/vendors/': typeof StatisticsVendorsIndexRoute
   '/(css)/extended-colors/v1/{$hex}.css': typeof cssExtendedColorsV1Char123hexChar125DotcssRoute
   '/(css)/harmonized-colors/v1/{$hex}.css': typeof cssHarmonizedColorsV1Char123hexChar125DotcssRoute
   '/(css)/palettes/v1/{$hex}.css': typeof cssPalettesV1Char123hexChar125DotcssRoute
@@ -315,10 +378,11 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/statistics'
     | '/sign-in'
     | '/manage'
     | '/auth/callback'
-    | '/statistics/$tab'
+    | '/statistics/'
     | '/manage/data'
     | '/manage/keysets'
     | '/manage/review'
@@ -326,6 +390,12 @@ export interface FileRouteTypes {
     | '/my-sets/$tab'
     | '/search/'
     | '/manage/'
+    | '/statistics/duration/'
+    | '/statistics/shipped/'
+    | '/statistics/status/'
+    | '/statistics/summary/'
+    | '/statistics/timelines/'
+    | '/statistics/vendors/'
     | '/extended-colors/v1/{$hex}.css'
     | '/harmonized-colors/v1/{$hex}.css'
     | '/palettes/v1/{$hex}.css'
@@ -349,12 +419,18 @@ export interface FileRouteTypes {
     | '/'
     | '/sign-in'
     | '/auth/callback'
-    | '/statistics/$tab'
+    | '/statistics'
     | '/manage'
     | '/manage/keysets'
     | '/{-$tab}'
     | '/my-sets/$tab'
     | '/search'
+    | '/statistics/duration'
+    | '/statistics/shipped'
+    | '/statistics/status'
+    | '/statistics/summary'
+    | '/statistics/timelines'
+    | '/statistics/vendors'
     | '/extended-colors/v1/{$hex}.css'
     | '/harmonized-colors/v1/{$hex}.css'
     | '/palettes/v1/{$hex}.css'
@@ -376,10 +452,11 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_signed-in'
+    | '/statistics'
     | '/sign-in'
     | '/_signed-in/manage'
     | '/auth/callback'
-    | '/statistics/$tab'
+    | '/statistics/'
     | '/_signed-in/manage/_admin'
     | '/_signed-in/manage/data'
     | '/_signed-in/manage/keysets'
@@ -388,6 +465,12 @@ export interface FileRouteTypes {
     | '/_signed-in/my-sets/$tab'
     | '/(keysets)/search/'
     | '/_signed-in/manage/'
+    | '/statistics/duration/'
+    | '/statistics/shipped/'
+    | '/statistics/status/'
+    | '/statistics/summary/'
+    | '/statistics/timelines/'
+    | '/statistics/vendors/'
     | '/(css)/extended-colors/v1/{$hex}.css'
     | '/(css)/harmonized-colors/v1/{$hex}.css'
     | '/(css)/palettes/v1/{$hex}.css'
@@ -410,9 +493,9 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   SignedInRouteRoute: typeof SignedInRouteRouteWithChildren
+  StatisticsRouteRoute: typeof StatisticsRouteRouteWithChildren
   SignInRoute: typeof SignInRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
-  StatisticsTabRoute: typeof StatisticsTabRoute
   keysetsexploreChar123TabChar125Route: typeof keysetsexploreChar123TabChar125Route
   keysetsSearchIndexRoute: typeof keysetsSearchIndexRoute
   cssExtendedColorsV1Char123hexChar125DotcssRoute: typeof cssExtendedColorsV1Char123hexChar125DotcssRoute
@@ -438,6 +521,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignInRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/statistics': {
+      id: '/statistics'
+      path: '/statistics'
+      fullPath: '/statistics'
+      preLoaderRoute: typeof StatisticsRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_signed-in/manage': {
       id: '/_signed-in/manage'
       path: '/manage'
@@ -452,12 +542,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/statistics/$tab': {
-      id: '/statistics/$tab'
-      path: '/statistics/$tab'
-      fullPath: '/statistics/$tab'
-      preLoaderRoute: typeof StatisticsTabRouteImport
-      parentRoute: typeof rootRouteImport
+    '/statistics/': {
+      id: '/statistics/'
+      path: '/'
+      fullPath: '/statistics/'
+      preLoaderRoute: typeof StatisticsIndexRouteImport
+      parentRoute: typeof StatisticsRouteRoute
     }
     '/(keysets)/(explore)/{-$tab}': {
       id: '/(keysets)/(explore)/{-$tab}'
@@ -514,6 +604,48 @@ declare module '@tanstack/react-router' {
       fullPath: '/my-sets/$tab'
       preLoaderRoute: typeof SignedInMySetsTabRouteImport
       parentRoute: typeof SignedInRouteRoute
+    }
+    '/statistics/duration/': {
+      id: '/statistics/duration/'
+      path: '/duration'
+      fullPath: '/statistics/duration/'
+      preLoaderRoute: typeof StatisticsDurationIndexRouteImport
+      parentRoute: typeof StatisticsRouteRoute
+    }
+    '/statistics/shipped/': {
+      id: '/statistics/shipped/'
+      path: '/shipped'
+      fullPath: '/statistics/shipped/'
+      preLoaderRoute: typeof StatisticsShippedIndexRouteImport
+      parentRoute: typeof StatisticsRouteRoute
+    }
+    '/statistics/status/': {
+      id: '/statistics/status/'
+      path: '/status'
+      fullPath: '/statistics/status/'
+      preLoaderRoute: typeof StatisticsStatusIndexRouteImport
+      parentRoute: typeof StatisticsRouteRoute
+    }
+    '/statistics/summary/': {
+      id: '/statistics/summary/'
+      path: '/summary'
+      fullPath: '/statistics/summary/'
+      preLoaderRoute: typeof StatisticsSummaryIndexRouteImport
+      parentRoute: typeof StatisticsRouteRoute
+    }
+    '/statistics/timelines/': {
+      id: '/statistics/timelines/'
+      path: '/timelines'
+      fullPath: '/statistics/timelines/'
+      preLoaderRoute: typeof StatisticsTimelinesIndexRouteImport
+      parentRoute: typeof StatisticsRouteRoute
+    }
+    '/statistics/vendors/': {
+      id: '/statistics/vendors/'
+      path: '/vendors'
+      fullPath: '/statistics/vendors/'
+      preLoaderRoute: typeof StatisticsVendorsIndexRouteImport
+      parentRoute: typeof StatisticsRouteRoute
     }
     '/(css)/extended-colors/v1/{$hex}.css': {
       id: '/(css)/extended-colors/v1/{$hex}.css'
@@ -755,11 +887,35 @@ const SignedInRouteRouteWithChildren = SignedInRouteRoute._addFileChildren(
   SignedInRouteRouteChildren,
 )
 
+interface StatisticsRouteRouteChildren {
+  StatisticsIndexRoute: typeof StatisticsIndexRoute
+  StatisticsDurationIndexRoute: typeof StatisticsDurationIndexRoute
+  StatisticsShippedIndexRoute: typeof StatisticsShippedIndexRoute
+  StatisticsStatusIndexRoute: typeof StatisticsStatusIndexRoute
+  StatisticsSummaryIndexRoute: typeof StatisticsSummaryIndexRoute
+  StatisticsTimelinesIndexRoute: typeof StatisticsTimelinesIndexRoute
+  StatisticsVendorsIndexRoute: typeof StatisticsVendorsIndexRoute
+}
+
+const StatisticsRouteRouteChildren: StatisticsRouteRouteChildren = {
+  StatisticsIndexRoute: StatisticsIndexRoute,
+  StatisticsDurationIndexRoute: StatisticsDurationIndexRoute,
+  StatisticsShippedIndexRoute: StatisticsShippedIndexRoute,
+  StatisticsStatusIndexRoute: StatisticsStatusIndexRoute,
+  StatisticsSummaryIndexRoute: StatisticsSummaryIndexRoute,
+  StatisticsTimelinesIndexRoute: StatisticsTimelinesIndexRoute,
+  StatisticsVendorsIndexRoute: StatisticsVendorsIndexRoute,
+}
+
+const StatisticsRouteRouteWithChildren = StatisticsRouteRoute._addFileChildren(
+  StatisticsRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   SignedInRouteRoute: SignedInRouteRouteWithChildren,
+  StatisticsRouteRoute: StatisticsRouteRouteWithChildren,
   SignInRoute: SignInRoute,
   AuthCallbackRoute: AuthCallbackRoute,
-  StatisticsTabRoute: StatisticsTabRoute,
   keysetsexploreChar123TabChar125Route: keysetsexploreChar123TabChar125Route,
   keysetsSearchIndexRoute: keysetsSearchIndexRoute,
   cssExtendedColorsV1Char123hexChar125DotcssRoute:

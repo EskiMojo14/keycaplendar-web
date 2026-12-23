@@ -6,12 +6,13 @@ descriptions, Open Graph, and Twitter summary metadata consistent. Page titles
 receive the ` | KeycapLendar` suffix; the root uses the application name alone.
 
 Keep titles and descriptions in the owning route's copy module. Tabbed routes
-select metadata using their validated tab parameter. The explore route uses
+with a tab parameter select metadata using it; routes with a file per tab,
+such as Statistics, give each tab its own head. The explore route uses
 calendar metadata for both `/` and `/calendar`.
 
 ```ts
-head: ({ params: { tab } }) =>
-  pageMetadata({ ...copy.metadata[tab], canonicalPath: `/statistics/${tab}` }),
+head: () =>
+  pageMetadata({ ...copy.metadata.summary, canonicalPath: "/statistics/summary" }),
 ```
 
 The root provides fallback metadata and retains its encoding, viewport,

@@ -7,7 +7,7 @@ import { ExplorePage } from "#/routes/(keysets)/(explore)/{-$tab}.e2e.model";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
 import { keysetSearchOptions } from "#/routes/(keysets)/search/-queries";
 import { SignInPage } from "#/routes/sign-in.e2e.model";
-import { StatisticsPage } from "#/routes/statistics/$tab.e2e.model";
+import { StatisticsPage } from "#/routes/statistics/route.e2e.model";
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
 import { Snackbar } from "#/shared/components/snackbar/index.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";

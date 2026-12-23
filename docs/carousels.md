@@ -15,7 +15,7 @@ import { linkOptions } from "@tanstack/react-router";
     {
       id: "statistics",
       label: "Keycap statistics",
-      ...linkOptions({ to: "/statistics/$tab", params: { tab: "summary" } }),
+      ...linkOptions({ to: "/statistics/summary" }),
       content: <p>Explore statistics</p>,
     },
     {

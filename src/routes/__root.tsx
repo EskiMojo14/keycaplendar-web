@@ -8,6 +8,7 @@ import {
   Scripts,
   createRootRouteWithContext,
   useHydrated,
+  useLocation,
   useMatches,
   useRouter,
 } from "@tanstack/react-router";
@@ -95,7 +96,7 @@ import { ProfileDialog } from "./-components/profile-dialog";
 import { useProfileResetNotice } from "./-components/profile-dialog/use-profile-reset-notice";
 import * as copy from "./-copy";
 import { tabsSchema as mySetsTabsSchema } from "./_signed-in/my-sets/-constants";
-import { tabsSchema as statisticsTabsSchema } from "./statistics/-constants";
+import { tabs as statisticsTabs } from "./statistics/-constants";
 
 import appCss from "#/shared/styles/index.css?url";
 
@@ -561,6 +562,11 @@ export function RootLayout({ children }: { children: ReactNode }) {
           }
         : null;
   const accountLoading = Boolean(sessionAccount && sessionAccount.id !== initialAccount?.id);
+  // Returning to Statistics keeps the current view, as the other tabbed destinations do.
+  const statisticsTab =
+    useLocation({
+      select: ({ pathname }) => statisticsTabs.find((tab) => pathname === `/statistics/${tab}`),
+    }) ?? statisticsTabs[0];
 
   useEffect(() => {
     let currentUserId = initialAccount?.id;
@@ -653,10 +659,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
           )}
           <InternalLinkNavigationItem
             icon={<BarChartNavigationIcon />}
-            to="/statistics/$tab"
-            params={({ tab }) => ({
-              tab: defaultTab(statisticsTabsSchema, tab, statisticsTabsSchema.options[0]),
-            })}
+            to={`/statistics/${statisticsTab}`}
           >
             {copy.navigation.statistics}
           </InternalLinkNavigationItem>

@@ -1,8 +1,8 @@
 import { expectTypeOf, test } from "vite-plus/test";
 
-import type { Route as StatisticsRoute } from "#/routes/statistics/$tab";
-import type { Tab } from "#/routes/statistics/-constants";
+import type { Route as MySetsRoute } from "#/routes/_signed-in/my-sets/$tab";
+import type { Tab } from "#/routes/_signed-in/my-sets/-constants";
 
-test("statistics route exposes its validated tab type", () => {
-  expectTypeOf<typeof StatisticsRoute.types.params.tab>().toEqualTypeOf<Tab>();
+test("a parsed tab parameter keeps its validated type", () => {
+  expectTypeOf<typeof MySetsRoute.types.params.tab>().toEqualTypeOf<Tab>();
 });
