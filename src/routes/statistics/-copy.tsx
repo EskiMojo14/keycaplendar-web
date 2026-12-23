@@ -464,6 +464,8 @@ export const summary = {
   retry: "Retry",
   empty: "No sets match these filters",
   emptyHelp: "Try more years or fewer filters.",
+  /** Names the status card's legend. */
+  statusLegend: "Key",
   figures: {
     heading: "Overview",
     sets: "Sets",

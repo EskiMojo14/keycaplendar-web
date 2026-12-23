@@ -170,7 +170,7 @@ function SummaryData({ filters, years }: SummaryStatisticsProps) {
       </Card>
       <SummaryCard tab="status" heading={copy.status.totals.heading}>
         <StatusBar counts={statusRows} />
-        <ul {...bem({ element: "legend" })} aria-label={copy.shipping.months.legend}>
+        <ul {...bem({ element: "legend" })} aria-label={copy.summary.statusLegend}>
           {statusRows.map(({ status, keysets }) => (
             <li key={status} {...bem({ element: "legend-item" })}>
               <span
