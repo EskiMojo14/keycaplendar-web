@@ -141,6 +141,20 @@ export const Table = meta.story({
   },
 });
 
+/** With more profiles chosen than the box plot fits, it shows the largest, not the first chosen. */
+export const LargestChosenGroups = meta.story({
+  name: "Largest chosen groups",
+  args: { filters: { profiles: profiles.toReversed() } },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.findByText(/The chart shows the 10 profiles with the most sets/),
+    ).resolves.toBeVisible();
+    const chart = canvas.getByRole("img", { name: /^GB length by profile, / });
+    await expect(chart).toHaveTextContent("GMK");
+    await expect(chart).not.toHaveTextContent("CRP");
+  },
+});
+
 /** Chosen profiles appear in the box plot in the order they were chosen. */
 export const ChosenGroups = meta.story({
   name: "Chosen groups",

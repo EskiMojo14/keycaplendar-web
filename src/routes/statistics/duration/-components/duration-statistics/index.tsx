@@ -217,11 +217,14 @@ interface BreakdownCardProps {
   yearRange: string;
 }
 
-/** The groups the box plot shows: the chosen ones in their order, or else the largest. */
+/**
+ * The groups the box plot shows: the chosen ones in their order if they all fit, or else the
+ * largest. Removing one group from a filter that starts with them all chooses every other group.
+ */
 function plottedGroups(groups: ReadonlyArray<DurationGroup>, chosen: ReadonlyArray<string>) {
   const byValue = new Map(groups.map((group) => [group.value, group]));
   const picked =
-    chosen.length > 0
+    chosen.length > 0 && chosen.length <= boxPlotLimit
       ? chosen.flatMap((value) => {
           const group = byValue.get(value);
           return group ? [group] : [];

@@ -158,8 +158,8 @@ set passes the Data API's row limit.
   few extreme sets don't squash the rest. With fewer than 100 sets that
   percentile is the longest one, so durations far beyond the spread of the
   shortest three quarters gather there too.
-- A box plot compares the ten largest groups, or the chosen ones in the order
-  they were chosen. Its axis ends where the histogram's final bar starts, and
+- A box plot compares the ten largest groups, or up to ten chosen ones in the
+  order they were chosen. Its axis ends where the histogram's final bar starts, and
   longer sets sit at its edge; the boxes still use every set.
 - Its table view lists every group's averages, sortable by any of them.
 - When no measured set has a known group, the breakdown shows an empty state.
