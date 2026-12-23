@@ -67,6 +67,31 @@
     min-inline-size: 0;
   }
 
+  &__month-table {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  &__month-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: 8px 24px;
+  }
+
+  &__month-picker {
+    flex: 0 1 320px;
+  }
+
+  &__month-total {
+    /* Centred on the fields, ignoring their supporting text. */
+    margin: 18px 0 0;
+    color: var(--md-sys-color-on-surface-variant);
+    font: var(--md-sys-typescale-body-medium);
+    letter-spacing: var(--md-sys-typescale-body-medium-letter-spacing);
+  }
+
   &__note {
     font: var(--md-sys-typescale-body-small);
     letter-spacing: var(--md-sys-typescale-body-small-letter-spacing);
