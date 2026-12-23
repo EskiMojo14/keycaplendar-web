@@ -16,6 +16,7 @@ import { flushSync } from "react-dom";
 
 import { Button } from "#/shared/components/buttons/button";
 import { IconButton } from "#/shared/components/buttons/icon-button";
+import { Checkbox } from "#/shared/components/checkbox";
 import { EmptyState } from "#/shared/components/empty-state";
 import { Menu, MenuItem, type MenuTriggerProps } from "#/shared/components/menu";
 import { MdSymbol } from "#/shared/components/symbol";
@@ -38,6 +39,16 @@ const emptyBackdrop = materialShape("Puffy");
 /** Changes the page size, keeping the first visible row on the new page. */
 function resizePage({ pageIndex, pageSize }: PaginationState, size: number): PaginationState {
   return { pageIndex: Math.floor((pageIndex * pageSize) / size), pageSize: size };
+}
+
+export interface DataTableSelection<TData extends RowData> {
+  /** The chosen rows' IDs, as `options.getRowId` gives them. */
+  selected: ReadonlySet<string>;
+  onSelectedChange: (selected: Set<string>) => void;
+  /** Names a row's checkbox, such as "Select GMK". */
+  label: (row: TData) => string;
+  /** Names the header checkbox, which chooses every row or clears the choice. */
+  allLabel: string;
 }
 
 export interface DataTableProps<TData extends RowData> extends Omit<
@@ -63,6 +74,11 @@ export interface DataTableProps<TData extends RowData> extends Omit<
    * replaces the size the reader chose.
    */
   pageSize?: DataTablePageSize;
+  /**
+   * Adds a checkbox to each row, for choosing rows. The caller owns the choice. Rows need stable
+   * IDs, so pass `options.getRowId`.
+   */
+  selection?: DataTableSelection<TData>;
 }
 
 export function DataTable<TData extends RowData>({
@@ -73,6 +89,7 @@ export function DataTable<TData extends RowData>({
   hideCaption = false,
   stickyHeader = false,
   pageSize,
+  selection,
   empty = (
     <EmptyState
       icon={<MdSymbol>table_rows</MdSymbol>}
@@ -136,6 +153,9 @@ export function DataTable<TData extends RowData>({
     manualPagination: pageSize === undefined,
   });
   const rows = table.getRowModel().rows;
+  const allRowIds = selection ? table.getCoreRowModel().rows.map((row) => row.id) : [];
+  const selectedCount = allRowIds.filter((id) => selection?.selected.has(id)).length;
+  const headerRowCount = table.getHeaderGroups().length;
   const paginated = pageSize !== undefined && rowCount > dataTablePageSizes[0];
   return (
     <div {...props} {...bem({ modifiers: { "sticky-header": stickyHeader }, extra: className })}>
@@ -154,6 +174,18 @@ export function DataTable<TData extends RowData>({
                 // A sticky header stacks its rows, so grouped headers stay above their columns.
                 style={{ "--data-table-header-depth": group.depth }}
               >
+                {selection && group.depth === 0 && (
+                  <td rowSpan={headerRowCount} {...bem("header-cell", "checkbox")}>
+                    <Checkbox
+                      aria-label={selection.allLabel}
+                      checked={selectedCount > 0 && selectedCount === allRowIds.length}
+                      indeterminate={selectedCount > 0 && selectedCount < allRowIds.length}
+                      onChange={() =>
+                        selection.onSelectedChange(new Set(selectedCount > 0 ? [] : allRowIds))
+                      }
+                    />
+                  </td>
+                )}
                 {group.headers.map((header) => (
                   <HeaderCell
                     key={header.id}
@@ -168,7 +200,21 @@ export function DataTable<TData extends RowData>({
           <tbody ref={bodyRef} {...bem("body")}>
             {rows.length ? (
               rows.map((row) => (
-                <tr key={row.id} {...bem("row")}>
+                <tr key={row.id} {...bem("row", { selected: !!selection?.selected.has(row.id) })}>
+                  {selection && (
+                    <td {...bem("cell", "checkbox")}>
+                      <Checkbox
+                        aria-label={selection.label(row.original)}
+                        checked={selection.selected.has(row.id)}
+                        onChange={(event) => {
+                          const next = new Set(selection.selected);
+                          if (event.currentTarget.checked) next.add(row.id);
+                          else next.delete(row.id);
+                          selection.onSelectedChange(next);
+                        }}
+                      />
+                    </td>
+                  )}
                   {row.getAllCells().map((cell) => (
                     <td
                       key={cell.id}
@@ -181,7 +227,10 @@ export function DataTable<TData extends RowData>({
               ))
             ) : (
               <tr {...bem("row", "empty")}>
-                <td {...bem("cell", "empty")} colSpan={table.getAllLeafColumns().length}>
+                <td
+                  {...bem("cell", "empty")}
+                  colSpan={table.getAllLeafColumns().length + (selection ? 1 : 0)}
+                >
                   {empty}
                 </td>
               </tr>
