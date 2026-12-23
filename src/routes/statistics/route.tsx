@@ -61,6 +61,8 @@ function StatisticsTabs() {
           key={tab}
           to={`/statistics/${tab}`}
           search={search}
+          // The link carries the current search params, which lag a search change by a render.
+          activeOptions={{ includeSearch: false }}
           data-icon-motion={iconMotion[tab]}
           icon={
             <MdSymbol registered canFill={copy.tabs.tab[tab].canFill}>
