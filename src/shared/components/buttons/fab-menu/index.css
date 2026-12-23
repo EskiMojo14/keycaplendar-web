@@ -226,24 +226,32 @@
           var(--fab-menu-item-delay, 0ms), var(--fab-menu-item-delay, 0ms),
           var(--fab-menu-item-delay, 0ms), 0ms, 0ms;
 
-        &:nth-last-child(2) {
-          --fab-menu-item-delay: 25ms;
+        /* Items open from the bottom up, 25ms apart. Feature queries need a
+         * literal time: var() always parses, which makes the check pass. */
+        @supports (transition-delay: calc(sibling-index() * 1ms)) {
+          --fab-menu-item-delay: calc((sibling-count() - sibling-index()) * 25ms);
         }
 
-        &:nth-last-child(3) {
-          --fab-menu-item-delay: 50ms;
-        }
+        @supports not (transition-delay: calc(sibling-index() * 1ms)) {
+          &:nth-last-child(2) {
+            --fab-menu-item-delay: 25ms;
+          }
 
-        &:nth-last-child(4) {
-          --fab-menu-item-delay: 75ms;
-        }
+          &:nth-last-child(3) {
+            --fab-menu-item-delay: 50ms;
+          }
 
-        &:nth-last-child(5) {
-          --fab-menu-item-delay: 100ms;
-        }
+          &:nth-last-child(4) {
+            --fab-menu-item-delay: 75ms;
+          }
 
-        &:nth-last-child(6) {
-          --fab-menu-item-delay: 125ms;
+          &:nth-last-child(5) {
+            --fab-menu-item-delay: 100ms;
+          }
+
+          &:nth-last-child(6) {
+            --fab-menu-item-delay: 125ms;
+          }
         }
       }
     }
