@@ -4,6 +4,7 @@ import {
   functionalUpdate,
   useTable,
   type Header,
+  type PaginationState,
   type RowData,
   type SortDirection,
   type SortingState,
@@ -13,7 +14,10 @@ import { useId, useRef, useState, type ComponentPropsWithRef, type ReactNode } f
 import BEMHelper from "react-bem-helper";
 import { flushSync } from "react-dom";
 
+import { Button } from "#/shared/components/buttons/button";
+import { IconButton } from "#/shared/components/buttons/icon-button";
 import { EmptyState } from "#/shared/components/empty-state";
+import { Menu, MenuItem, type MenuTriggerProps } from "#/shared/components/menu";
 import { MdSymbol } from "#/shared/components/symbol";
 import { WillEmphasize } from "#/shared/components/will-emphasize";
 
@@ -21,6 +25,8 @@ import * as copy from "./copy";
 import { crossfadeRows } from "./crossfade";
 import {
   dataTableFeatures,
+  dataTablePageSizes,
+  type DataTablePageSize,
   type DataTableColumns,
   type DataTableFeatures,
   type DataTableOptions,
@@ -46,6 +52,11 @@ export interface DataTableProps<TData extends RowData> extends Omit<
   stickyHeader?: boolean;
   /** Replaces the default empty state shown when there are no rows, such as with a more specific `EmptyState`. */
   empty?: ReactNode;
+  /**
+   * Splits the rows into pages of this many rows, with controls to change page and page size.
+   * The controls appear once there are more rows than the smallest page size.
+   */
+  pageSize?: DataTablePageSize;
 }
 
 export function DataTable<TData extends RowData>({
@@ -55,6 +66,7 @@ export function DataTable<TData extends RowData>({
   caption,
   hideCaption = false,
   stickyHeader = false,
+  pageSize,
   empty = (
     <EmptyState
       icon={<MdSymbol>table_rows</MdSymbol>}
@@ -71,14 +83,26 @@ export function DataTable<TData extends RowData>({
   const bodyRef = useRef<HTMLTableSectionElement>(null);
   const outgoingRef = useRef<HTMLDivElement>(null);
   const [sorting, setSorting] = useState<SortingState>(() => options?.initialState?.sorting ?? []);
-  const changeSorting = (updater: Updater<SortingState>) => {
-    const next = functionalUpdate(updater, sorting);
+  const [pagination, setPagination] = useState<PaginationState>(() => ({
+    pageIndex: 0,
+    pageSize: pageSize ?? dataTablePageSizes[0],
+  }));
+  /** Crossfades the rows while `update` changes which rows show. */
+  const changeRows = (update: () => void) => {
     const [table, body, overlay] = [tableRef.current, bodyRef.current, outgoingRef.current];
     if (!table || !body || !overlay) {
-      setSorting(next);
+      update();
       return;
     }
-    crossfadeRows({ table, body, overlay, update: () => flushSync(() => setSorting(next)) });
+    crossfadeRows({ table, body, overlay, update: () => flushSync(update) });
+  };
+  const changeSorting = (updater: Updater<SortingState>) => {
+    const next = functionalUpdate(updater, sorting);
+    changeRows(() => {
+      setSorting(next);
+      // A new order starts from its first page.
+      setPagination((current) => ({ ...current, pageIndex: 0 }));
+    });
   };
   // The table value changes whenever sorting does, so reads from it here stay current under
   // React Compiler. Children receive plain values rather than stable header objects.
@@ -87,10 +111,15 @@ export function DataTable<TData extends RowData>({
     features: dataTableFeatures,
     data,
     columns,
-    state: { sorting },
+    state: { sorting, pagination },
     onSortingChange: changeSorting,
+    // The table resets the page itself when its rows change, so this doesn't crossfade.
+    onPaginationChange: setPagination,
+    manualPagination: pageSize === undefined,
   });
   const rows = table.getRowModel().rows;
+  const rowCount = table.getRowCount();
+  const paginated = pageSize !== undefined && rowCount > dataTablePageSizes[0];
   return (
     <div {...props} {...bem({ modifiers: { "sticky-header": stickyHeader }, extra: className })}>
       {/* Wide tables scroll sideways, so keyboard users must be able to focus the scroller. */}
@@ -139,7 +168,124 @@ export function DataTable<TData extends RowData>({
         </table>
         <div ref={outgoingRef} {...bem("outgoing")} aria-hidden inert />
       </section>
+      {paginated && (
+        <Pagination
+          pageIndex={pagination.pageIndex}
+          pageSize={pagination.pageSize}
+          rowCount={rowCount}
+          canPrevious={table.getCanPreviousPage()}
+          canNext={table.getCanNextPage()}
+          onPageIndexChange={(pageIndex) =>
+            changeRows(() => setPagination((current) => ({ ...current, pageIndex })))
+          }
+          onPageSizeChange={(size) =>
+            changeRows(() =>
+              // Keep the first visible row on the new page.
+              setPagination((current) => ({
+                pageIndex: Math.floor((current.pageIndex * current.pageSize) / size),
+                pageSize: size,
+              })),
+            )
+          }
+          lastPageIndex={Math.max(0, table.getPageCount() - 1)}
+        />
+      )}
     </div>
+  );
+}
+
+interface PaginationProps {
+  pageIndex: number;
+  pageSize: number;
+  rowCount: number;
+  lastPageIndex: number;
+  canPrevious: boolean;
+  canNext: boolean;
+  onPageIndexChange: (pageIndex: number) => void;
+  onPageSizeChange: (pageSize: DataTablePageSize) => void;
+}
+
+function Pagination({
+  pageIndex,
+  pageSize,
+  rowCount,
+  lastPageIndex,
+  canPrevious,
+  canNext,
+  onPageIndexChange,
+  onPageSizeChange,
+}: PaginationProps) {
+  const sizeLabelId = useId();
+  const first = pageIndex * pageSize + 1;
+  const last = Math.min(rowCount, first + pageSize - 1);
+  function renderSizeTrigger(props: MenuTriggerProps) {
+    return (
+      <Button
+        {...props}
+        type="button"
+        color="text"
+        size="small"
+        aria-labelledby={`${sizeLabelId} ${props.id}`}
+      >
+        {pageSize}
+        <MdSymbol>arrow_drop_down</MdSymbol>
+      </Button>
+    );
+  }
+  return (
+    <nav aria-label={copy.pagination.label} {...bem("pagination")}>
+      <div {...bem("page-size")}>
+        <span id={sizeLabelId}>{copy.pagination.rowsPerPage}</span>
+        <Menu align="end" trigger={renderSizeTrigger}>
+          {dataTablePageSizes.map((size) => (
+            <MenuItem
+              key={size}
+              selected={size === pageSize}
+              onClick={() => {
+                if (size !== pageSize) onPageSizeChange(size);
+              }}
+            >
+              {size}
+            </MenuItem>
+          ))}
+        </Menu>
+      </div>
+      <output {...bem("range")}>{copy.pagination.range(first, last, rowCount)}</output>
+      <div {...bem("page-buttons")}>
+        <IconButton
+          type="button"
+          color="standard"
+          tooltip={copy.pagination.first}
+          icon={<MdSymbol>first_page</MdSymbol>}
+          disabled={!canPrevious}
+          onClick={() => onPageIndexChange(0)}
+        />
+        <IconButton
+          type="button"
+          color="standard"
+          tooltip={copy.pagination.previous}
+          icon={<MdSymbol>chevron_left</MdSymbol>}
+          disabled={!canPrevious}
+          onClick={() => onPageIndexChange(pageIndex - 1)}
+        />
+        <IconButton
+          type="button"
+          color="standard"
+          tooltip={copy.pagination.next}
+          icon={<MdSymbol>chevron_right</MdSymbol>}
+          disabled={!canNext}
+          onClick={() => onPageIndexChange(pageIndex + 1)}
+        />
+        <IconButton
+          type="button"
+          color="standard"
+          tooltip={copy.pagination.last}
+          icon={<MdSymbol>last_page</MdSymbol>}
+          disabled={!canNext}
+          onClick={() => onPageIndexChange(lastPageIndex)}
+        />
+      </div>
+    </nav>
   );
 }
 
