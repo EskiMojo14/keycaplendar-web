@@ -26,7 +26,8 @@ small typed row set, so generated types stay precise:
   each group of a chosen dimension, largest first.
 - `statistics_year_bounds`: the first and last years with dated sets, or the
   current year when no set is dated later. The year slider spans these, so
-  older sets added later widen it without a code change.
+  older sets added later widen it without a code change. When both are the same
+  year, the filter sheet names it instead of showing a slider.
 
 A breakdown has a row for each group and status, which can pass the Data API's
 row limit, so [`-queries.ts`](../src/routes/statistics/-queries.ts) pages

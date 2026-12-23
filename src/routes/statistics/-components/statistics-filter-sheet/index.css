@@ -14,6 +14,7 @@
     }
 
     > .statistics-filter-sheet__years {
+      margin: 0;
       color: var(--md-sys-color-on-surface-variant);
       font: var(--md-sys-typescale-body-medium);
       letter-spacing: var(--md-sys-typescale-body-medium-letter-spacing);
