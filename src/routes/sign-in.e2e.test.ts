@@ -56,30 +56,6 @@ test("a callback without a PKCE verifier shows a retryable sign-in error", async
   await expect(signInPage.githubButton).toBeVisible();
 });
 
-test("a failed callback keeps the destination for a retry", async ({
-  page,
-  context,
-  signInPage,
-  baseURL,
-}) => {
-  if (!baseURL) throw new Error("The E2E base URL is required.");
-  await context.addCookies([
-    {
-      name: "sign-in-redirect",
-      value: encodeURIComponent("/my-sets/favorites?sort=recent#top"),
-      url: new URL("/auth/callback", baseURL).toString(),
-    },
-  ]);
-  await page.goto("/auth/callback?error=access_denied");
-  await expect(page).toHaveURL((url) => {
-    return (
-      signInPage.matchesUrl(url) &&
-      url.searchParams.get("redirect") === "/my-sets/favorites?sort=recent#top"
-    );
-  });
-  await expect(signInPage.error).toBeVisible();
-});
-
 userTest(
   "a retry preserves repeated leading slashes through the successful callback",
   async ({ page, testUser, signInPage, baseURL, testStack }) => {

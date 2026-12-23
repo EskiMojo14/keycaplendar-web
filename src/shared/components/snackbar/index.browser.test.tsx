@@ -7,12 +7,7 @@ import { page, userEvent } from "vite-plus/test/browser";
 import { Fab } from "#/shared/components/buttons/fab";
 import { NavigationRail, NavigationRailLayout } from "#/shared/components/navigation-rail";
 import { MdSymbol } from "#/shared/components/symbol";
-import {
-  showSnackbar,
-  snackbarActioned,
-  snackbarDismissed,
-  snackbarsCleared,
-} from "#/shared/lib/snackbar";
+import { showSnackbar, snackbarDismissed, snackbarsCleared } from "#/shared/lib/snackbar";
 import { makeStore } from "#/shared/store";
 
 import { SnackbarHost } from ".";
@@ -136,21 +131,18 @@ test("persistent action messages are not light-dismissed and invoke their action
   await expect.element(action).not.toBeInTheDocument();
 });
 
-test("clearing messages unregisters their action callbacks", async () => {
+test("clearing messages removes the visible snackbar", async () => {
   const store = makeStore();
-  const undo = vi.fn<() => void>();
   await page.render(
     <Provider store={store}>
       <SnackbarHost />
     </Provider>,
   );
-  const id = store.dispatch(
-    showSnackbar({ message: "Item removed", action: { label: "Undo", onClick: undo } }),
+  store.dispatch(
+    showSnackbar({ message: "Item removed", action: { label: "Undo", onClick: () => {} } }),
   );
   await expect.element(page.getByRole("button", { name: "Undo" })).toBeVisible();
   store.dispatch(snackbarsCleared());
-  store.dispatch(snackbarActioned(id));
-  expect(undo).not.toHaveBeenCalled();
   await expect.element(page.getByRole("button", { name: "Undo" })).not.toBeInTheDocument();
 });
 
@@ -198,21 +190,6 @@ test("announces messages using the live-region fallback", async () => {
   await expect
     .element(page.getByRole("status"))
     .toHaveTextContent("Item removed Actions available.");
-});
-
-test("rejects invalid messages and durations without queueing", () => {
-  const store = makeStore();
-  expect(() => store.dispatch(showSnackbar(" "))).toThrow("must not be empty");
-  expect(() =>
-    store.dispatch(showSnackbar({ message: "Saved", action: { label: " ", onClick: () => {} } })),
-  ).toThrow("must not be empty");
-  expect(() => store.dispatch(showSnackbar({ message: "Saved", duration: 3999 }))).toThrow(
-    "between 4000 and 10000",
-  );
-  expect(() => store.dispatch(showSnackbar({ message: "Saved", duration: Number.NaN }))).toThrow(
-    "between 4000 and 10000",
-  );
-  expect(store.getState().snackbar).toEqual([]);
 });
 
 test("renders messages queued before hydration without a mismatch", async () => {

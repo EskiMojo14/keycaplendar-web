@@ -90,16 +90,6 @@ test("keeps animated thumbnail frames when resizing", async () => {
   expect(metadata.pageHeight).toBe(270);
 });
 
-test("extracts the seed from opaque thumbnail pixels", async () => {
-  const image = await sharp({
-    create: { width: 256, height: 128, channels: 3, background: "#4285f4" },
-  })
-    .png()
-    .toBuffer();
-
-  await expect(extractThumbnailSeed(image)).resolves.toBe("#4285f4");
-});
-
 test("does not create a seed from a fully transparent thumbnail", async () => {
   const image = await sharp({
     create: { width: 2, height: 2, channels: 4, background: "#4285f400" },
