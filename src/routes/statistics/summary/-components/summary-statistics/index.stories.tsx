@@ -66,6 +66,8 @@ const handlers = [
     HttpResponse.json([
       { month: "2022-01-01", group_value: null, shipped: true, keysets: 240 },
       { month: "2023-01-01", group_value: null, shipped: false, keysets: 48 },
+      // Sets without a GB end, which the shipped share leaves out.
+      { month: null, group_value: null, shipped: false, keysets: 57 },
     ]),
   ),
   http.post(rpc("statistics_timeline"), () => HttpResponse.json(months)),
