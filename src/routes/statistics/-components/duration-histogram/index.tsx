@@ -17,6 +17,13 @@ const integer = new Intl.NumberFormat("en-GB");
 /** Axis ticks fall on whole weeks for days and quarters for months. */
 const tickStep: Record<DurationMeasure, number> = { gb: 7, ic: 3, ship: 3, delay: 3 };
 
+/** The bins on whole steps and the final overflow, or every bin when none falls on a step. */
+function tickValues(measure: DurationMeasure, bins: ReadonlyArray<HistogramBin>) {
+  const onStep = (bin: HistogramBin) => !bin.overflow && bin.value % tickStep[measure] === 0;
+  const ticks = bins.some(onStep) ? bins.filter((bin) => bin.overflow || onStep(bin)) : bins;
+  return ticks.map(({ value }) => value);
+}
+
 export interface DurationHistogramProps {
   measure: DurationMeasure;
   bins: ReadonlyArray<HistogramBin>;
@@ -50,9 +57,7 @@ export function DurationHistogram({ measure, bins, yearRange }: DurationHistogra
         axis: {
           label: copy.duration.unit(measure),
           ticks: {
-            values: bins
-              .filter((bin) => bin.overflow || bin.value % tickStep[measure] === 0)
-              .map(({ value }) => value),
+            values: tickValues(measure, bins),
             format: (value: number) => labels.get(value) ?? "",
           },
         },
