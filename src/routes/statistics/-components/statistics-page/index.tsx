@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
+import { paneScrollId } from "#/shared/components/pane";
+
 const bem = BEMHelper("statistics-page");
 
 export interface StatisticsPageProps {
@@ -9,11 +11,16 @@ export interface StatisticsPageProps {
   sheet?: ReactNode;
 }
 
-/** Lays out statistics beside their filter sheet. */
+/** Lays out statistics in a scrolling pane beside their filter sheet. */
 export function StatisticsPage({ children, sheet }: StatisticsPageProps) {
   return (
     <div {...bem()}>
-      <div {...bem({ element: "content" })}>{children}</div>
+      <div
+        {...bem({ element: "content", extra: "pane" })}
+        data-scroll-restoration-id={paneScrollId}
+      >
+        {children}
+      </div>
       {sheet}
     </div>
   );
