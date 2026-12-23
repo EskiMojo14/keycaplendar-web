@@ -215,3 +215,26 @@ $function$;
 
 REVOKE ALL ON FUNCTION public.statistics_status(text, integer, date, date, text[], boolean, text[], text[], text[], boolean, text[], boolean, text[], boolean, boolean) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.statistics_status(text, integer, date, date, text[], boolean, text[], text[], text[], boolean, text[], boolean, text[], boolean, boolean) TO anon, authenticated, postgres, service_role;
+
+-- The years statistics can cover: from the earliest year any set has a date in,
+-- to the latest, or the current year if no set is dated later.
+CREATE FUNCTION public.statistics_year_bounds()
+RETURNS TABLE (first_year integer, last_year integer)
+LANGUAGE sql
+STABLE
+SET search_path TO ''
+AS $function$
+  SELECT
+    coalesce(
+      extract(year FROM min(least(keyset.ic_date, keyset.gb_launch)))::integer,
+      extract(year FROM current_date)::integer
+    ),
+    greatest(
+      extract(year FROM max(greatest(keyset.ic_date, keyset.gb_launch)))::integer,
+      extract(year FROM current_date)::integer
+    )
+  FROM public.keysets AS keyset
+$function$;
+
+REVOKE ALL ON FUNCTION public.statistics_year_bounds() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.statistics_year_bounds() TO anon, authenticated, postgres, service_role;

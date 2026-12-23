@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(13);
+SELECT plan(14);
 
 INSERT INTO public.profiles (name) VALUES ('Statistics Test');
 INSERT INTO public.manufacturers (name) VALUES ('Statistics Maker');
@@ -136,6 +136,15 @@ SELECT results_eq(
 );
 
 RESET ROLE;
+
+INSERT INTO public.keysets (id, profile, colorway, ic_date, gb_launch_precision, thumbnail, details)
+VALUES ('stats-ancient', 'Statistics Test', 'Ancient', '1999-05-01', 'day', '', '');
+
+SELECT results_eq(
+  $$SELECT first_year FROM public.statistics_year_bounds()$$,
+  ARRAY[1999],
+  'the year bounds reach back to the earliest set'
+);
 
 SELECT * FROM finish();
 ROLLBACK;
