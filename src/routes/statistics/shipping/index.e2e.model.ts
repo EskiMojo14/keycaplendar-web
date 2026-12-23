@@ -13,7 +13,7 @@ export class ShippingStatisticsPage extends DurationStatisticsPage {
 
   /** Measures time to ship or delay, from the filter sheet. */
   async chooseShippingMeasure(measure: keyof typeof copy.shipping.measures) {
-    await this.filtersButton.click();
+    await this.openFilters();
     await this.filterSheet.getChoice(copy.shipping.measures[measure].label).click();
   }
 }
