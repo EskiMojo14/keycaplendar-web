@@ -297,3 +297,30 @@ function MultipleSelectionMenu(props: Parameters<typeof Menu>[0]) {
 export const MultipleSelection = base.extend({
   render: (args) => <MultipleSelectionMenu {...args} />,
 });
+
+const mixedChoices = (
+  <>
+    <MenuItem onClick={fn()}>Reset columns</MenuItem>
+    <MenuItem selection="multiple" selected onClick={fn()}>
+      Designer
+    </MenuItem>
+    <MenuItem selection="multiple" selected={false} onClick={fn()}>
+      Vendor
+    </MenuItem>
+  </>
+);
+
+export const MixedChoicesAndCommands = base.extend({ args: { children: mixedChoices } });
+
+export const MixedChoicesWithIcons = base.extend({
+  args: {
+    children: (
+      <>
+        <MenuItem icon={<MdSymbol>settings</MdSymbol>} onClick={fn()}>
+          Settings
+        </MenuItem>
+        {mixedChoices}
+      </>
+    ),
+  },
+});

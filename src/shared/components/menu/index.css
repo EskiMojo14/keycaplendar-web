@@ -325,9 +325,12 @@
     transition: color var(--md-sys-motion-spring-fast-effects-duration)
       var(--md-sys-motion-spring-fast-effects);
 
-    :is(.menu__items, .menu__group):not(:has(> .menu-item > .menu-item__icon:not(:empty)))
+    /* Checkmark slots don't count as icons, because they collapse while unselected. */
+    :is(.menu__items, .menu__group):not(
+        :has(> .menu-item > .menu-item__icon:not(:empty, .menu-item__icon--checkmark))
+      )
       > .menu-item
-      > & {
+      > &:not(.menu-item__icon--checkmark) {
       display: none;
     }
 
@@ -345,6 +348,24 @@
       .menu-item:is([aria-selected="true"], [aria-checked="true"]) > & {
         inline-size: 20px;
         margin-inline-end: 0;
+      }
+
+      /* Beside items with icons, keep the slot so every label lines up. */
+      :is(.menu__items, .menu__group):has(
+          > .menu-item > .menu-item__icon:not(:empty, .menu-item__icon--checkmark)
+        )
+        > .menu-item
+        > & {
+        inline-size: 20px;
+        margin-inline-end: 0;
+      }
+
+      :is(.menu__items, .menu__group):has(
+          > .menu-item > .menu-item__icon:not(:empty, .menu-item__icon--checkmark)
+        )
+        > .menu-item:not([aria-checked="true"])
+        > & {
+        visibility: hidden;
       }
 
       @media (prefers-reduced-motion: no-preference) {
