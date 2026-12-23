@@ -32,6 +32,8 @@ export interface TimelineBreakdownProps {
   series: ReadonlyArray<BreakdownSeries>;
   months: ReadonlyArray<Date>;
   points: ReadonlyArray<BreakdownPoint>;
+  /** The sets in each month, by `YYYY-MM`, counting each once. */
+  totals: ReadonlyMap<string, number>;
   /** The years shown, as text for the chart's name. */
   yearRange: string;
 }
@@ -59,6 +61,7 @@ export function TimelineBreakdown({
   series,
   months,
   points,
+  totals,
   yearRange,
 }: TimelineBreakdownProps) {
   const labels = new Map(series.map((entry) => [entry.key, seriesLabel(entry)]));
@@ -109,7 +112,7 @@ export function TimelineBreakdown({
           value: integer.format(datum.keysets),
           color: colors(datum.series),
         }));
-        const total = shown.reduce((sum, { datum }) => sum + datum.keysets, 0);
+        const total = (month && totals.get(month.toISOString().slice(0, 7))) ?? 0;
         return {
           title: month ? monthYear.format(month) : "",
           rows:

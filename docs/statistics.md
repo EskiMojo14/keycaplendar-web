@@ -121,3 +121,9 @@ one line per group:
 Its table view lists every group for one month, picked with a month picker,
 and opens on the month with the most sets. That query asks for every group, so
 it loads only when the table opens.
+
+A month's total, in the table and the chart's tooltip, comes from the ungrouped
+timeline rather than from adding up its groups. A set counts once for each of its
+designers or vendors, so their shares can add up to more than 100%, and sets
+without a known manufacturer or material belong to no group. When no set has
+both a month and a group, the breakdown shows an empty state.

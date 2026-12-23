@@ -33,6 +33,7 @@ import {
   breakdownLimit,
   defaultMonth,
   monthBreakdown,
+  monthTotals,
   type MonthGroup,
   type BreakdownPoint,
   type BreakdownSeries,
@@ -181,6 +182,7 @@ function TimelineData({ filters, years, groupBy, category }: TimelineStatisticsP
         selection={selection}
         chosen={chosen}
         years={shownYears}
+        totals={monthTotals(timeline.data.months)}
         {...breakdown({ rows: groups.data, chosen, years: shownYears })}
       />
     </>
@@ -288,6 +290,8 @@ interface BreakdownCardProps {
   /** Groups the reader chose in the filters, in their order. */
   chosen: ReadonlyArray<string>;
   years: [number, number];
+  /** The sets in each month, by `YYYY-MM`, counting each once. */
+  totals: ReadonlyMap<string, number>;
   series: ReadonlyArray<BreakdownSeries>;
   months: ReadonlyArray<Date>;
   points: ReadonlyArray<BreakdownPoint>;
@@ -301,11 +305,30 @@ function BreakdownCard({
   selection,
   chosen,
   years,
+  totals,
   series,
   months,
   points,
 }: BreakdownCardProps) {
   const [view, setView] = useState<BreakdownView | "table">("bars");
+  // Every set can lack a month or a known group, even when some match the filters.
+  if (points.every(({ keysets }) => keysets === 0)) {
+    return (
+      <Card variant="outlined" {...bem({ element: "card" })}>
+        <h2>{copy.timelines.breakdown.heading(groupBy)}</h2>
+        <EmptyState
+          backdrop={emptyBackdrop}
+          icon={<MdSymbol>event_busy</MdSymbol>}
+          title={
+            totals.size === 0
+              ? copy.timelines.breakdown.emptyDates
+              : copy.timelines.breakdown.emptyGroups(groupBy)
+          }
+          headingLevel={3}
+        />
+      </Card>
+    );
+  }
   const named = series.filter(({ group }) => group !== undefined).length;
   const folded = chosen.length > 0 && series.length > named;
   const help = [
@@ -357,6 +380,7 @@ function BreakdownCard({
             groupBy={groupBy}
             selection={selection}
             chosen={chosen}
+            totals={totals}
           />
         </Suspense>
       ) : (
@@ -367,6 +391,7 @@ function BreakdownCard({
           series={series}
           months={months}
           points={points}
+          totals={totals}
           yearRange={copy.filters.years.range(...years)}
         />
       )}
@@ -379,10 +404,12 @@ interface BreakdownTableProps {
   groupBy: StatisticsGroupBy;
   selection: StatisticsSelection;
   chosen: ReadonlyArray<string>;
+  /** The sets in each month, by `YYYY-MM`, counting each once. */
+  totals: ReadonlyMap<string, number>;
 }
 
 /** Every group's sets in one month, which the reader picks, rather than only those charted. */
-function BreakdownTable({ category, groupBy, selection, chosen }: BreakdownTableProps) {
+function BreakdownTable({ category, groupBy, selection, chosen, totals }: BreakdownTableProps) {
   const { supabase } = rootRouteApi.useRouteContext();
   const groups = useSuspenseQuery(
     timelineGroupsOptions({ supabase, selection, category, groupBy }),
@@ -396,9 +423,10 @@ function BreakdownTable({ category, groupBy, selection, chosen }: BreakdownTable
   });
   const [picked, setPicked] = useState<string>();
   // Opens on the busiest month, until the reader picks another.
-  const month = picked ?? defaultMonth(groups.data) ?? "";
+  const month = picked ?? defaultMonth(groups.data, totals) ?? "";
   const monthLabel = month ? monthName.format(new Date(`${month}-01T00:00:00Z`)) : "";
-  const { groups: rows, total } = monthBreakdown({ rows: groups.data, chosen, month });
+  const total = totals.get(month) ?? 0;
+  const rows = monthBreakdown({ rows: groups.data, chosen, month, total });
   return (
     <div {...bem({ element: "month-table" })}>
       <div {...bem({ element: "month-header" })}>
@@ -428,7 +456,11 @@ function BreakdownTable({ category, groupBy, selection, chosen }: BreakdownTable
           <EmptyState
             backdrop={emptyBackdrop}
             icon={<MdSymbol>event_busy</MdSymbol>}
-            title={copy.timelines.breakdown.emptyMonth(monthLabel)}
+            title={
+              total === 0
+                ? copy.timelines.breakdown.emptyMonth(monthLabel)
+                : copy.timelines.breakdown.emptyMonthGroups(groupBy, monthLabel)
+            }
             headingLevel={3}
           />
         }
