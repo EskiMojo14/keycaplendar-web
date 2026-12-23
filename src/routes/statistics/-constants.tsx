@@ -7,7 +7,7 @@ export type Tab = (typeof tabs)[number];
 export const panelId = "statistics-tab-content";
 
 /** Tabs whose statistics are built; the rest show a placeholder without filters. */
-export const builtTabs = new Set<Tab>(["status", "timelines"]);
+export const builtTabs = new Set<Tab>(["status", "timelines", "duration"]);
 
 /** The years statistics can cover, from the catalogue's earliest dated set to its latest. */
 export interface StatisticsYearBounds {
@@ -50,3 +50,8 @@ export const defaultStatisticsGroupBy: StatisticsGroupBy = "profile";
 export const timelineCategorySchema = v.picklist(["gb", "ic"]);
 export type TimelineCategory = v.InferOutput<typeof timelineCategorySchema>;
 export const defaultTimelineCategory: TimelineCategory = "gb";
+
+/** What Duration measures: each GB's length in days, or the months from IC to GB launch. */
+export const durationMeasureSchema = v.picklist(["gb", "ic"]);
+export type DurationMeasure = v.InferOutput<typeof durationMeasureSchema>;
+export const defaultDurationMeasure: DurationMeasure = "gb";

@@ -1,0 +1,106 @@
+import { boxX, defineChart } from "@tanstack/charts";
+import { Chart } from "@tanstack/charts/react/tooltip";
+import { scaleBand } from "@tanstack/charts/scales/band";
+import { scaleLinear } from "@tanstack/charts/scales/linear";
+import { tooltip } from "@tanstack/charts/tooltip";
+import BEMHelper from "react-bem-helper";
+
+import { ChartTooltipBody } from "#/routes/statistics/-components/chart-tooltip";
+import type { DurationMeasure, StatisticsGroupBy } from "#/routes/statistics/-constants";
+import * as copy from "#/routes/statistics/-copy";
+import type { DurationGroup } from "#/routes/statistics/-queries";
+
+const bem = BEMHelper("duration-box-plot");
+const integer = new Intl.NumberFormat("en-GB");
+const rowHeight = 36;
+
+export interface DurationBoxPlotProps {
+  measure: DurationMeasure;
+  groupBy: StatisticsGroupBy;
+  groups: ReadonlyArray<DurationGroup>;
+  /** Where the axis ends. Longer durations sit at its edge, so a few extreme sets can't squash the boxes. */
+  edge: number;
+  /** The years shown, as text for the chart's name. */
+  yearRange: string;
+}
+
+interface Observation {
+  group: string;
+  duration: number;
+  key: string;
+}
+
+/** Each group's spread of durations, as a horizontal box plot. */
+export function DurationBoxPlot({
+  measure,
+  groupBy,
+  groups,
+  edge,
+  yearRange,
+}: DurationBoxPlotProps) {
+  const observations: Array<Observation> = groups.flatMap(({ value, durations }) =>
+    durations.map((duration, index) => ({ group: value, duration, key: `${value}|${index}` })),
+  );
+  const definition = defineChart({
+    marks: [
+      boxX(observations, {
+        x: "duration",
+        y: "group",
+        key: "key",
+        fill: "var(--duration-box-plot-box)",
+        stroke: "var(--duration-box-plot-line)",
+        inset: 8,
+      }),
+    ],
+    scales: {
+      x: {
+        scale: scaleLinear().domain([0, edge]).clamp(true),
+        grid: true,
+        axis: { label: copy.duration.unit(measure) },
+      },
+      y: { scale: () => scaleBand().domain(groups.map(({ value }) => value)) },
+    },
+    tooltip: {
+      use: tooltip,
+      content: (focused) => {
+        const datum = focused[0]?.datum;
+        if (!datum) return { title: "", rows: [] };
+        if (datum.kind === "outlier") {
+          return {
+            title: datum.category,
+            rows: [
+              {
+                label: copy.duration.breakdown.outlier,
+                value: copy.duration.value(measure, datum.value),
+              },
+            ],
+          };
+        }
+        return {
+          title: datum.category,
+          rows: [
+            { label: copy.duration.breakdown.sets, value: integer.format(datum.count) },
+            {
+              label: copy.duration.summary.median,
+              value: copy.duration.value(measure, datum.median),
+            },
+            {
+              label: copy.duration.breakdown.quartiles,
+              value: copy.duration.summary.rangeValue(measure, datum.q1, datum.q3),
+            },
+          ],
+        };
+      },
+    },
+  });
+  return (
+    <Chart
+      {...bem()}
+      definition={definition}
+      renderTooltipBody={({ content }) => <ChartTooltipBody content={content} />}
+      ariaLabel={copy.duration.breakdown.chartLabel(measure, groupBy, yearRange)}
+      ariaDescription={copy.duration.breakdown.chartDescription}
+      height={groups.length * rowHeight + 56}
+    />
+  );
+}

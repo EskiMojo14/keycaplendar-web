@@ -1,12 +1,23 @@
 import { createFileRoute, Outlet, stripSearchParams, useMatches } from "@tanstack/react-router";
+import * as v from "valibot";
 
 import { MdSymbol } from "#/shared/components/symbol";
 import { TabNav, TabPanels, InternalLinkTab } from "#/shared/components/tabs";
 
-import { StatisticsFilterSheet } from "./-components/statistics-filter-sheet";
+import {
+  StatisticsFilterSheet,
+  type StatisticsViewChoice,
+} from "./-components/statistics-filter-sheet";
 import { StatisticsFiltersAction } from "./-components/statistics-filters-action";
 import { StatisticsPage } from "./-components/statistics-page";
-import { builtTabs, panelId, tabs, type Tab } from "./-constants";
+import {
+  builtTabs,
+  durationMeasureSchema,
+  panelId,
+  tabs,
+  timelineCategorySchema,
+  type Tab,
+} from "./-constants";
 import * as copy from "./-copy";
 import type { StatisticsFilters } from "./-queries";
 import {
@@ -49,6 +60,45 @@ function useStatisticsTab() {
 function useFilterable() {
   const tab = useStatisticsTab();
   return tab !== undefined && builtTabs.has(tab);
+}
+
+function choiceOptions(options: Record<string, { label: string; icon: string }>) {
+  return Object.entries(options).map(([value, option]) => ({ value, ...option }));
+}
+
+/** The view's own setting, such as which date Timelines count by, if it has one. */
+function viewChoice(
+  tab: Tab | undefined,
+  search: StatisticsSearch,
+): StatisticsViewChoice | undefined {
+  switch (tab) {
+    case "timelines":
+      return {
+        heading: copy.timelines.categories.label,
+        value: search.timeline,
+        options: choiceOptions(copy.timelines.categories.options),
+      };
+    case "duration":
+      return {
+        heading: copy.duration.measures.label,
+        value: search.duration,
+        options: choiceOptions(copy.duration.measures.options),
+      };
+    default:
+      return undefined;
+  }
+}
+
+/** The search params a view choice sets. */
+function choiceSearch(tab: Tab | undefined, value: string): Partial<StatisticsSearch> {
+  switch (tab) {
+    case "timelines":
+      return { timeline: v.parse(timelineCategorySchema, value) };
+    case "duration":
+      return { duration: v.parse(durationMeasureSchema, value) };
+    default:
+      return {};
+  }
 }
 
 /** The path that keeps the current view when filters change, rather than opening the layout. */
@@ -118,16 +168,16 @@ function StatisticsLayout() {
           <StatisticsFilterSheet
             years={{ from: search.from, to: search.to }}
             onYearsChange={(years) => updateSearch(years, "years")}
-            timeline={tab === "timelines" ? search.timeline : undefined}
-            onTimelineChange={(timeline) => {
+            choice={viewChoice(tab, search)}
+            onChoiceChange={(value) => {
               // The charts animate to the new data, so the pane doesn't crossfade too.
               void navigate({
                 to: viewPath,
-                search: (previous) => ({ ...previous, timeline }),
+                search: (previous) => ({ ...previous, ...choiceSearch(tab, value) }),
                 replace: true,
                 resetScroll: false,
                 viewTransition: false,
-              }).catch((error: unknown) => console.error("Could not change timeline.", error));
+              }).catch((error: unknown) => console.error("Could not change view.", error));
             }}
             groupBy={search.groupBy}
             onGroupByChange={(groupBy) => updateSearch({ groupBy }, "grouping")}
@@ -137,8 +187,8 @@ function StatisticsLayout() {
             onReset={() => {
               void navigate({
                 to: viewPath,
-                // Timelines' choice of date is a view setting, not a filter.
-                search: ({ timeline }) => ({ timeline }),
+                // Each view's own choice is a view setting, not a filter.
+                search: ({ timeline, duration }) => ({ timeline, duration }),
                 replace: true,
                 resetScroll: false,
                 viewTransition: false,

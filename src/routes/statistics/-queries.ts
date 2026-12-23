@@ -4,7 +4,12 @@ import { keysetQueryRoots } from "#/shared/lib/keyset-query-keys";
 import { batchQuery } from "#/shared/lib/supabase-pagination";
 import type { AppSupabaseClient, Database } from "#types/supabase";
 
-import type { StatisticsGroupBy, StatisticsYearBounds, TimelineCategory } from "./-constants";
+import type {
+  DurationMeasure,
+  StatisticsGroupBy,
+  StatisticsYearBounds,
+  TimelineCategory,
+} from "./-constants";
 
 export interface StatisticsFilters {
   profiles?: Array<string>;
@@ -210,6 +215,95 @@ export function timelineGroupsOptions({
       }>;
       return rows.flatMap(({ month, group_value, keysets }) =>
         month === null ? [] : [{ month, group: group_value, keysets }],
+      );
+    },
+  });
+}
+
+/** Measured durations: days for GB length, months for IC to GB. */
+export interface Durations {
+  /** Each measured set's duration, shortest first. */
+  durations: Array<number>;
+  /** Sets that can't be measured, such as launches known only to the quarter. */
+  unmeasured: number;
+}
+
+interface DurationOptions {
+  supabase: AppSupabaseClient;
+  selection: StatisticsSelection;
+  measure: DurationMeasure;
+}
+
+// The generated types miss that sets that can't be measured come back without a duration.
+interface DurationRow {
+  group_value: string | null;
+  duration: number | null;
+}
+
+const ascending = (a: number, b: number) => a - b;
+
+/** How long each set took, for the whole selection. */
+export function durationOptions({ supabase, selection, measure }: DurationOptions) {
+  return queryOptions({
+    queryKey: [statisticsQueryRoot, "duration", measure, selection] as const,
+    queryFn: async ({ signal }): Promise<Durations> => {
+      // A row per set can pass the Data API's row limit, so fetch every page.
+      const rows = await batchQuery(
+        supabase.rpc("statistics_durations", { ...filterArgs(selection), p_measure: measure }),
+        signal,
+      );
+      const durations: Array<number> = [];
+      let unmeasured = 0;
+      for (const { duration } of rows as Array<DurationRow>) {
+        if (duration === null) unmeasured++;
+        else durations.push(duration);
+      }
+      return { durations: durations.toSorted(ascending), unmeasured };
+    },
+  });
+}
+
+export interface DurationGroup {
+  value: string;
+  /** Each measured set's duration, shortest first. */
+  durations: Array<number>;
+}
+
+interface DurationGroupsOptions extends DurationOptions {
+  groupBy: StatisticsGroupBy;
+}
+
+/** How long each set took in every group, largest group first. Unmeasured sets are left out. */
+export function durationGroupsOptions({
+  supabase,
+  selection,
+  measure,
+  groupBy,
+}: DurationGroupsOptions) {
+  return queryOptions({
+    queryKey: [statisticsQueryRoot, "duration", measure, groupBy, selection] as const,
+    queryFn: async ({ signal }): Promise<Array<DurationGroup>> => {
+      const fetched = await batchQuery(
+        supabase.rpc("statistics_durations", {
+          ...filterArgs(selection),
+          p_measure: measure,
+          p_group_by: groupBy,
+        }),
+        signal,
+      );
+      const measured = (fetched as Array<DurationRow>).filter(
+        (row): row is { group_value: string; duration: number } =>
+          row.group_value !== null && row.duration !== null,
+      );
+      return Array.from(
+        Map.groupBy(measured, (row) => row.group_value),
+        ([value, rows]) => ({
+          value,
+          durations: rows.map((row) => row.duration).toSorted(ascending),
+        }),
+      ).toSorted(
+        (a, b) =>
+          b.durations.length - a.durations.length || a.value.localeCompare(b.value, "en-GB"),
       );
     },
   });
