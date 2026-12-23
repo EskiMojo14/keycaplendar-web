@@ -108,9 +108,11 @@ The breakdown below it shows each month by the chosen group, as stacked bars or
 one line per group:
 
 - Without groups chosen in the filters, it names the eight largest groups for
-  the chosen years and counts the rest as Other. With groups chosen, it shows
-  those in the order they were chosen, so choosing another doesn't recolour the
-  ones already shown; past the eighth, they count as Other.
+  the chosen years and counts the rest as Other. With up to eight chosen, it
+  shows those in the order they were chosen, so choosing another doesn't
+  recolour the ones already shown. With more, it names the eight largest of
+  them, since removing one group from a filter that starts with them all chooses
+  every other group.
 - Groups take colours from an eight-colour palette checked for colour-blind
   separation in light and dark mode, which is why the chart stops at eight.
   The theme's harmonised colours all lean towards one hue, so they couldn't
