@@ -36,7 +36,8 @@ interface BreakdownOptions {
 /**
  * The series to draw and a point for every series in every month. Chosen groups keep their order,
  * so choosing another doesn't recolour those already shown. Without a choice, the largest groups
- * come first and the rest gather as Other.
+ * come first and the rest gather as Other. Months run from the first year to the last month with
+ * sets.
  */
 export function breakdown({ rows, chosen, years: [first, last] }: BreakdownOptions) {
   let named: Array<string>;
@@ -76,9 +77,16 @@ export function breakdown({ rows, chosen, years: [first, last] }: BreakdownOptio
   if ([...counts.keys()].some((id) => id.startsWith(`${otherKey}|`)))
     series.push({ key: otherKey });
 
+  // Run to the last month with sets, rather than leaving the rest of its year empty.
+  const latest = [...counts.keys()].reduce((max, id) => {
+    const month = id.slice(id.lastIndexOf("|") + 1);
+    return month > max ? month : max;
+  }, "");
+  const end = latest ? new Date(`${latest}-01T00:00:00Z`) : new Date(Date.UTC(last, 11, 1));
   const months: Array<Date> = [];
-  for (let year = first; year <= last; year++) {
-    for (let month = 0; month < 12; month++) months.push(new Date(Date.UTC(year, month, 1)));
+  for (let month = new Date(Date.UTC(first, 0, 1)); month <= end;) {
+    months.push(month);
+    month = new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + 1, 1));
   }
   const points: Array<BreakdownPoint> = series.flatMap(({ key }) =>
     months.map((month) => ({
