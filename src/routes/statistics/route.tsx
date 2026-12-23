@@ -47,6 +47,12 @@ function useFilterable() {
   return tab !== undefined && builtTabs.has(tab);
 }
 
+/** The path that keeps the current view when filters change, rather than opening the layout. */
+function useCurrentViewPath() {
+  const tab = useStatisticsTab() ?? tabs[0];
+  return `/statistics/${tab}` as const;
+}
+
 // oxlint-disable-next-line react/only-export-components
 function StatisticsTabs() {
   const search = Route.useSearch();
@@ -81,6 +87,7 @@ function StatisticsFilters() {
 // oxlint-disable-next-line react/only-export-components
 function StatisticsLayout() {
   const filterable = useFilterable();
+  const viewPath = useCurrentViewPath();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
 
@@ -89,7 +96,7 @@ function StatisticsLayout() {
     description: string,
   ) => {
     void navigate({
-      to: ".",
+      to: viewPath,
       search: (previous) => ({ ...previous, ...next }),
       replace: true,
       resetScroll: false,
@@ -111,7 +118,7 @@ function StatisticsLayout() {
             modified={isModified(search)}
             onReset={() => {
               void navigate({
-                to: ".",
+                to: viewPath,
                 search: {},
                 replace: true,
                 resetScroll: false,
