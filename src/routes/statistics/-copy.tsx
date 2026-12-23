@@ -125,6 +125,14 @@ const groupSingulars: Record<StatisticsGroupBy, string> = {
   material: "material",
 };
 
+const groupPlurals: Record<StatisticsGroupBy, string> = {
+  profile: "profiles",
+  designer: "designers",
+  vendor: "vendors",
+  manufacturer: "manufacturers",
+  material: "materials",
+};
+
 const groupNotes: Record<StatisticsGroupBy, string> = {
   profile: "",
   designer: "A set counts once for each of its designers.",
@@ -180,10 +188,12 @@ export const timelines = {
   ranked: {
     heading: (groupBy: StatisticsGroupBy) =>
       `Sets by ${filters.groupBy.options[groupBy].toLowerCase()}`,
+    help: (groupBy: StatisticsGroupBy) =>
+      `Choose ${groupPlurals[groupBy]} to show only their sets in the chart. With none chosen, it shows every set.`,
     caption: (groupBy: StatisticsGroupBy) => `Sets for each ${groupSingulars[groupBy]}`,
     note: (groupBy: StatisticsGroupBy) => groupNotes[groupBy],
     sets: "Sets",
-    share: "Share",
-    filter: (value: string) => `Show only ${value}`,
+    choose: (value: string) => `Show ${value}`,
+    chooseAll: (groupBy: StatisticsGroupBy) => `Show every ${groupSingulars[groupBy]}`,
   },
 };
