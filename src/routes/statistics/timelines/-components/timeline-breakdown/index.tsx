@@ -1,10 +1,11 @@
-import { barY, defineChart, lineY, stack } from "@tanstack/charts";
+import { barY, d3Curve, defineChart, lineY, stack } from "@tanstack/charts";
 import { Chart } from "@tanstack/charts/react";
 import { scaleBand } from "@tanstack/charts/scales/band";
 import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { scaleOrdinal } from "@tanstack/charts/scales/ordinal";
 import { scalePoint } from "@tanstack/charts/scales/point";
 import { tooltip } from "@tanstack/charts/tooltip";
+import { curveMonotoneX } from "d3-shape";
 import BEMHelper from "react-bem-helper";
 
 import type { StatisticsGroupBy, TimelineCategory } from "#/routes/statistics/-constants";
@@ -78,6 +79,8 @@ export function TimelineBreakdown({
             z: "series",
             color: "series",
             key: (point) => `${point.series}|${point.month.getTime()}`,
+            // Passes through every month without overshooting, so lines never dip below zero.
+            curve: d3Curve(curveMonotoneX),
             strokeWidth: 2,
           }),
     ],
