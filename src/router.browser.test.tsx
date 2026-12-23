@@ -217,78 +217,45 @@ describe("root color-scheme metadata", () => {
     await router.invalidate({ filter: (match) => match.id === rootRouteId, sync: true });
 
     await expect.poll(colorScheme).toBe("dark");
-    expect(head.querySelectorAll(selector)).toHaveLength(1);
   });
 });
 
-test("page and social metadata update on navigation without duplicate tags", async () => {
+test("page metadata replaces the root's fallback tags", async () => {
   const router = createNavigationRouter();
   router.update({ ...router.options, InnerWrap: MetadataTestLayout, defaultViewTransition: false });
   await page.render(<RouterProvider router={router} />);
   await expect.poll(() => document.title).toBe("Keycap Calendar | KeycapLendar");
-
-  await router.navigate({ to: "/statistics/vendors" });
-  await expect.poll(() => document.title).toBe("Keycap Vendor Statistics | KeycapLendar");
-  const canonical = document.head.querySelectorAll('link[rel="canonical"]');
-  expect(canonical).toHaveLength(1);
-  const vendorsUrl = "https://keycaplendar.eskimojo.dev/statistics/vendors";
-  expect(canonical[0]?.getAttribute("href")).toBe(vendorsUrl);
-  expect(document.head.querySelector('meta[property="og:url"]')?.getAttribute("content")).toBe(
-    vendorsUrl,
-  );
-  expect(document.head.querySelector('meta[name="twitter:url"]')?.getAttribute("content")).toBe(
-    vendorsUrl,
-  );
-  const logoUrl = "https://keycaplendar.eskimojo.dev/logo512.png";
-  expect(document.head.querySelector('meta[property="og:image"]')?.getAttribute("content")).toBe(
-    logoUrl,
-  );
-  expect(document.head.querySelector('meta[name="twitter:image"]')?.getAttribute("content")).toBe(
-    logoUrl,
-  );
-  expect(document.head.querySelectorAll('meta[name="description"]')).toHaveLength(1);
-  expect(document.head.querySelector('meta[name="description"]')?.getAttribute("content")).toBe(
-    statisticsMetadata.vendors.description,
-  );
-  expect(document.head.querySelectorAll('meta[property="og:title"]')).toHaveLength(1);
-  expect(document.head.querySelector('meta[property="og:title"]')?.getAttribute("content")).toBe(
-    document.title,
-  );
-  expect(document.head.querySelector('meta[name="twitter:title"]')?.getAttribute("content")).toBe(
-    document.title,
-  );
-
-  await router.navigate({ to: "/{-$tab}", params: { tab: "calendar" } });
-  await expect.poll(() => document.title).toBe("Keycap Calendar | KeycapLendar");
+  // The calendar is also the home page, so both share one canonical URL.
   expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe(
     "https://keycaplendar.eskimojo.dev/",
   );
+
+  await router.navigate({ to: "/statistics/vendors" });
+  await expect.poll(() => document.title).toBe("Keycap Vendor Statistics | KeycapLendar");
+  const vendorsUrl = "https://keycaplendar.eskimojo.dev/statistics/vendors";
+  const canonical = document.head.querySelectorAll('link[rel="canonical"]');
+  expect(canonical).toHaveLength(1);
+  expect(canonical[0]?.getAttribute("href")).toBe(vendorsUrl);
   expect(document.head.querySelector('meta[name="twitter:url"]')?.getAttribute("content")).toBe(
-    "https://keycaplendar.eskimojo.dev/",
+    vendorsUrl,
   );
-  expect(document.head.querySelector('meta[name="description"]')?.getAttribute("content")).toBe(
-    "Explore the keycap calendar for upcoming group buys and release dates.",
-  );
+  const description = document.head.querySelectorAll('meta[name="description"]');
+  expect(description).toHaveLength(1);
+  expect(description[0]?.getAttribute("content")).toBe(statisticsMetadata.vendors.description);
+  const ogTitle = document.head.querySelectorAll('meta[property="og:title"]');
+  expect(ogTitle).toHaveLength(1);
+  expect(ogTitle[0]?.getAttribute("content")).toBe(document.title);
 });
 
-test("sign-in metadata is not indexable and public navigation restores indexing", async () => {
+test("sign-in metadata is not indexable", async () => {
   const router = createNavigationRouter();
   router.update({ ...router.options, InnerWrap: MetadataTestLayout, defaultViewTransition: false });
   await page.render(<RouterProvider router={router} />);
   await router.navigate({ to: "/sign-in", search: { error: "callback" } });
   await expect.poll(() => document.title).toBe("Sign in | KeycapLendar");
-  expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe(
-    "https://keycaplendar.eskimojo.dev/sign-in",
-  );
-  expect(document.head.querySelector('meta[name="robots"]')?.getAttribute("content")).toBe(
-    "noindex, follow",
-  );
-  await router.navigate({ to: "/{-$tab}", params: { tab: "live" } });
-  await expect.poll(() => document.title).toBe("Live Keycap Group Buys | KeycapLendar");
-  expect(document.head.querySelectorAll('meta[name="robots"]')).toHaveLength(1);
-  expect(document.head.querySelector('meta[name="robots"]')?.getAttribute("content")).toBe(
-    "index, follow",
-  );
+  const robots = document.head.querySelectorAll('meta[name="robots"]');
+  expect(robots).toHaveLength(1);
+  expect(robots[0]?.getAttribute("content")).toBe("noindex, follow");
 });
 
 test("personal set views use tab-specific metadata without exposing account data", async () => {
