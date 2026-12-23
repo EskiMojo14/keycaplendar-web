@@ -1251,6 +1251,29 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      statistics_ranked: {
+        Args: {
+          p_anchor?: string;
+          p_cherry?: boolean;
+          p_designers?: string[];
+          p_exclude_designers?: boolean;
+          p_exclude_regions?: boolean;
+          p_exclude_vendors?: boolean;
+          p_from?: string;
+          p_group_by: string;
+          p_manufacturers?: string[];
+          p_materials?: string[];
+          p_profiles?: string[];
+          p_regions?: string[];
+          p_shipped?: boolean;
+          p_to?: string;
+          p_vendors?: string[];
+        };
+        Returns: {
+          group_value: string;
+          keysets: number;
+        }[];
+      };
       statistics_status: {
         Args: {
           p_cherry?: boolean;
@@ -1274,6 +1297,31 @@ export type Database = {
           group_value: string;
           keysets: number;
           status: Database["public"]["Enums"]["keyset_status"];
+        }[];
+      };
+      statistics_timeline: {
+        Args: {
+          p_category: string;
+          p_cherry?: boolean;
+          p_designers?: string[];
+          p_exclude_designers?: boolean;
+          p_exclude_regions?: boolean;
+          p_exclude_vendors?: boolean;
+          p_from?: string;
+          p_group_by?: string;
+          p_limit?: number;
+          p_manufacturers?: string[];
+          p_materials?: string[];
+          p_profiles?: string[];
+          p_regions?: string[];
+          p_shipped?: boolean;
+          p_to?: string;
+          p_vendors?: string[];
+        };
+        Returns: {
+          group_value: string;
+          keysets: number;
+          month: string;
         }[];
       };
       statistics_year_bounds: {
